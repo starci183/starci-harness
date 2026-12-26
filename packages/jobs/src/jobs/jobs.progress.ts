@@ -22,7 +22,7 @@ export class JobProgressService implements JobProgress {
 
     async report(job: ClaimedJob, done: number, total: number, labelKey: string): Promise<void> {
         const { jobId, fencingToken: token } = job
-        const manager = managerInFence(jobId, this.#store.manager)
+        const manager = managerInFence({ jobId, expectedFencingToken: token }, this.#store.manager)
         const rows = await callFunction<LiveRow>(manager, this.#store.schema, "job_progress", [jobId, token, JSON.stringify({ done, total, labelKey }), this.#host.clock.now()])
         if (rows.length === 0) throw new JobsError({ code: JOBS_ERROR_CODES.FencedOut, params: { jobId, token } })
         this.#frames.changed(manager, rows)

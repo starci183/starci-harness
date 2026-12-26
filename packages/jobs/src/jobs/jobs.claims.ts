@@ -12,7 +12,7 @@ import type { JobsHost } from "../host.ts"
 import { NO_FRAMES } from "../live/live.frames.ts"
 import type { JobFrames, LiveRow } from "../live/live.frames.ts"
 import type { JobsStore } from "../schema-version.ts"
-import { insideFence, managerInFence } from "./fence.scope.ts"
+import { inFence, managerInFence } from "./fence.scope.ts"
 import { isRunKey } from "./jobs.contracts.ts"
 import type { AdvanceWrite, ClaimAnswer, ClaimedJob, ClaimParams, FailWrite, GuardedWrite, ParkedJob, ParkResult, ParkWrite, ResumedJob, ResumeFilter, RunKey } from "./jobs.contracts.ts"
 import { JOBS_LOG_EVENTS } from "./jobs.log-events.ts"
@@ -188,10 +188,10 @@ export class JobClaimService implements JobClaims {
     }
 
     async advance(write: AdvanceWrite): Promise<void> {
-        await this.#guarded(managerInFence(write.jobId, this.#store.manager), "job_advance", write, [write.step, this.#now()])
+        await this.#guarded(managerInFence(write, this.#store.manager), "job_advance", write, [write.step, this.#now()])
     }
 
-    async complete(write: GuardedWrite, tx: EntityManager = managerInFence(write.jobId, this.#store.manager)): Promise<void> {
+    async complete(write: GuardedWrite, tx: EntityManager = managerInFence(write, this.#store.manager)): Promise<void> {
         await this.#guarded(tx, "job_complete", write, [this.#now()])
     }
 
@@ -227,12 +227,8 @@ export class JobClaimService implements JobClaims {
         return rows.length === 1
     }
 
-    /** Inside a transaction that holds the fence of this job already it is a savepoint of that one. */
     withFence<T>(job: GuardedWrite, work: FencedWork<T>): Promise<T> {
-        return managerInFence(job.jobId, this.#store.manager).transaction(async (tx) => {
-            await this.#guarded(tx, "job_fence", job, [])
-            return insideFence({ jobId: job.jobId, tx }, () => work(tx))
-        })
+        return inFence(job, this.#store.manager, (tx) => this.#guarded(tx, "job_fence", job, []), work)
     }
 
     finish<T>(job: GuardedWrite, work: FencedWork<T>): Promise<T> {

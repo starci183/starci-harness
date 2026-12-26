@@ -10,7 +10,7 @@ import { after, afterEach, before, describe, it } from "node:test"
 import { setTimeout as sleep } from "node:timers/promises"
 import type { EntityManager } from "typeorm"
 import { actOf, JOBS_ERROR_CODES, JOBS_LOG_EVENTS, JobsError, outsideCall, QUEUE_LOG_EVENTS } from "../src/index.ts"
-import type { ClaimedJob, ClosedJob, ClosedJobItems } from "../src/index.ts"
+import type { ClaimedJob, ClosedJob, ClosedJobItems, GuardedWrite } from "../src/index.ts"
 import { LET_GO_TOKENS_MAX } from "../src/jobs/jobs.claims.ts"
 import { JOB_LADDERS } from "../src/jobs/jobs.ladders.ts"
 import { definitionOf } from "./jobs-declarations.ts"
@@ -543,6 +543,92 @@ void describe("the faults a review of the package found, on a real Postgres and 
             assert.deepEqual((await store.admin<{ readonly what: string }>(`select what from ${store.schema}.acts order by what`)).map(({ what }) => what), ["inner", "outer"])
         })
     }
+
+    describe("a fenced block inside another one, on the connections and savepoints of a real database", () => {
+        const isCoded = (code: string) => (cause: unknown): boolean => cause instanceof JobsError && cause.code === code
+        /** Two claimed jobs, and a table whose lines show what became of each block. A wait for a lock ends after a second, so that a block that waits for itself is seen. */
+        const ground = async (): Promise<{ readonly app: JobsApp; readonly fences: readonly GuardedWrite[]; readonly write: (tx: EntityManager, what: string) => Promise<unknown>; readonly written: () => Promise<readonly string[]>; readonly open: () => Promise<number> }> => {
+            const store = await world.store()
+            await store.admin(`create table ${store.schema}.acts (what text); grant select, insert on ${store.schema}.acts to ${APP_ROLE}; alter role ${APP_ROLE} in database "${store.database}" set lock_timeout = '1s'`)
+            // the connections opened before the setting do not have it
+            await store.admin(`select pg_terminate_backend(pid) from pg_stat_activity where datname = current_database() and usename = '${APP_ROLE}'`)
+            await until("a new connection has it", async () => (await store.manager.query<{ readonly lock_timeout: string }[]>("show lock_timeout").catch(() => []))[0]?.lock_timeout === "1s")
+            const app = await appOf(store, { queues: { only: ["none"] } }).runs(definitionOf("one"), () => Promise.resolve()).runs(definitionOf("two"), () => Promise.resolve()).start()
+            const fences: GuardedWrite[] = []
+            for (const queue of ["one", "two"]) {
+                await app.write(queue, {})
+                const { jobId, fencingToken } = await claimOf(app, store, queue)
+                fences.push({ jobId, expectedFencingToken: fencingToken })
+            }
+            return {
+                app,
+                fences,
+                write: (tx, what) => tx.query(`insert into ${store.schema}.acts values ('${what}')`),
+                written: async () => (await store.admin<{ readonly what: string }>(`select what from ${store.schema}.acts order by what`)).map(({ what }) => what),
+                open: async () => (await store.admin(`select 1 from pg_stat_activity where datname = current_database() and usename = '${APP_ROLE}' and state like 'idle in transaction%'`)).length,
+            }
+        }
+
+        void it("joins the transaction of its job over a block of another job, by the scoped doors as well", async () => {
+            const { app: { claims }, fences: [one, two], write, written } = await ground()
+            assert.ok(one !== undefined && two !== undefined)
+            await claims.fencedScope(one, () => claims.fenced(async (tx) => {
+                await write(tx, "outer")
+                await claims.withFence(two, async (other) => {
+                    await write(other, "other")
+                    await claims.fenced((inner) => write(inner, "inner"))
+                    await claims.advance({ ...one, step: "two" })
+                })
+            }))
+            assert.deepEqual(await written(), ["inner", "other", "outer"])
+        })
+
+        void it("rolls the outer one back with an error nobody catches", async () => {
+            const { app: { claims }, fences: [one], write, written, open } = await ground()
+            assert.ok(one !== undefined)
+            await assert.rejects(claims.withFence(one, async (tx) => {
+                await write(tx, "outer")
+                await claims.withFence(one, async (inner) => { await write(inner, "lost"); throw new Error("inner") })
+            }), /inner/u)
+            await assert.rejects(claims.fencedScope(one, () => claims.fenced(async () => {
+                await claims.finishScoped((inner) => write(inner, "next job"))
+                await assert.rejects(claims.fenced(() => Promise.resolve()), isCoded(JOBS_ERROR_CODES.FencedOut), "the job is over")
+                throw new Error("outer")
+            })), /outer/u)
+            assert.deepEqual([await written(), await open()], [[], 0])
+            await claims.finish(one, (tx) => write(tx, "again"))
+            assert.deepEqual(await written(), ["again"], "the end of the job was undone with the block")
+        })
+
+        void it("is refused beside another one, whose writes stay", async () => {
+            const { app: { claims }, fences: [one], write, written } = await ground()
+            assert.ok(one !== undefined)
+            await claims.withFence(one, async () => {
+                const [first, second] = await Promise.allSettled([
+                    claims.withFence(one, async (tx) => { await write(tx, "first"); await sleep(50) }),
+                    claims.withFence(one, async (tx) => { await write(tx, "second"); await sleep(100); throw new Error("second") }),
+                ])
+                assert.equal(first.status, "fulfilled")
+                assert.ok(second.status === "rejected" && isCoded(JOBS_ERROR_CODES.FenceParallel)(second.reason))
+            })
+            assert.deepEqual(await written(), ["first"])
+        })
+
+        void it("left behind by the outer work it leaves no transaction open, and one that starts later has its own", async () => {
+            const { app: { claims }, fences: [one], write, written, open } = await ground()
+            assert.ok(one !== undefined)
+            const left: { work?: Promise<unknown> } = {}
+            await assert.rejects(claims.withFence(one, async (tx) => {
+                await write(tx, "outer")
+                left.work = claims.withFence(one, async (inner) => { await sleep(100); await write(inner, "left") })
+            }), isCoded(JOBS_ERROR_CODES.FenceParallel))
+            await left.work
+            assert.deepEqual([await written(), await open()], [[], 0])
+            await claims.withFence(one, (tx) => { left.work = sleep(100).then(() => claims.withFence(one, (inner) => write(inner, "late"))); return write(tx, "outer") })
+            await left.work
+            assert.deepEqual(await written(), ["late", "outer"])
+        })
+    })
 
     void it("a job the new build resumes in a rollout is not set aside again by a process of the old one", async () => {
         const store = await world.store()

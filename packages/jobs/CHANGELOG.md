@@ -10,6 +10,9 @@
 - Fixed: `outsideCall` took a name that is not found for a request that may have been made when the client gives it a code of its own, as `nodemailer` does (`EDNS`). It counts as not made.
 - Changed: `bullmq` 6.9.0 instead of 6.3.11, whose `semver` 7.8.5 has a known fault (moderate); 6.9.0 takes 7.8.6. Nothing of the package's own code changes, and what stands in Redis keeps its form.
 - Documented: the request in `outsideCall` must not follow a redirect (`redirect: "error"` or `"manual"`). One that was taken and redirected to a side that is away fails with the very error of one that never left.
+- Fixed: a fenced block of a job that was opened inside a block of another job, itself inside one of the first, waited for its own row without end. A block now finds the open one of its job and token however deep it stands. A block under another token no longer joins.
+- Changed: fenced blocks of one job side by side inside another one are refused (`JOBS_FENCE_PARALLEL`), and so are a step and a progress written beside one. They share one connection, and the failure of one could undo what another had written and reported as done. Wait for one before the next starts.
+- Fixed: an inner block the outer work did not wait for gave the connection back to the pool with its transaction open and the row of the job held. It is waited for, and the whole is refused with the same code.
 - Fixed: the sweep counted every resume of a job, so three presses of a person used up its three tries. It counts its own since a person last started the job.
 - Fixed: a stop gave no start back once a job had been claimed twenty times in its life, so after a few presses a deploy cost the job a try. It counts from the last time the job was handed back.
 - Fixed: a delivery from before a resume is over at its claim. It could claim the job of the newer one, which then had to wait for it.

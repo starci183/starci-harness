@@ -17,6 +17,8 @@ export const JOBS_ERROR_CODES = {
     ConfigInvalid: "JOBS_CONFIG_INVALID",
     /** A scoped fenced write ran outside `fencedScope`: no job token is in force. */
     ScopeMissing: "JOBS_SCOPE_MISSING",
+    /** Something of a job ran beside a fenced block that is part of the same transaction, or a block ended while one inside it still ran. */
+    FenceParallel: "JOBS_FENCE_PARALLEL",
     /** A schema or function name is no plain database identifier. */
     SchemaNameInvalid: "JOBS_CONFIG_SCHEMA_NAME",
     /** The database lacks the migration this version of the package needs, or part of it. */
@@ -55,6 +57,7 @@ export const JOBS_ERROR_KINDS: Readonly<Record<JobsErrorCode, ErrorKind>> = {
     JOBS_PROCESSOR_DUPLICATE: "internal",
     JOBS_CONFIG_INVALID: "invalid",
     JOBS_SCOPE_MISSING: "internal",
+    JOBS_FENCE_PARALLEL: "internal",
     JOBS_CONFIG_SCHEMA_NAME: "internal",
     JOBS_CONFIG_SCHEMA_OUTDATED: "internal",
     JOBS_CONFIG_SCHEMA_TOO_NEW: "internal",
