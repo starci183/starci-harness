@@ -9,7 +9,7 @@ import { gunzipSync, gzipSync } from "node:zlib"
 import { captureGitSync } from "../../shared/git.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
 import { SOURCE_FIELD, stampArchive, tarballName } from "../../shared/packages/pack-stamped.js"
-import { onMainOrFollowsIt, pooled } from "./publish.js"
+import { npmSaid, onMainOrFollowsIt, pooled } from "./publish.js"
 
 const header = (name: string, size: number): Buffer => {
     const block = Buffer.alloc(512)
@@ -106,4 +106,9 @@ void test("a commit on the remote main, or the one cli-follow commit on its tip,
 
     const second = commit(root, { "CHANGELOG.md": "# Changelog\n\n## 1.0.2\n" }, "two commits above the tip")
     assert.equal(await onMainOrFollowsIt(root, second), false)
+})
+
+void test("what an accepted npm publish said is kept: its + line, or everything when there is none", () => {
+    assert.equal(npmSaid({ stdout: "+ starci-harness@1.0.0\n", stderr: "npm notice total files: 3" }), "+ starci-harness@1.0.0")
+    assert.match(npmSaid({ stdout: "", stderr: "npm notice publishing\nnpm warn something" }), /printed no "\+" line: npm notice publishing \| npm warn something/u)
 })

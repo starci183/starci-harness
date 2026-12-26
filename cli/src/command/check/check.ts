@@ -18,6 +18,7 @@ import { bookOf, CACHED_STEPS, FORGED, hasGreen, isCachedKind, listVerifyRuns, l
 import type { KeyParts, Trust, VerifyRun } from "../../shared/release/check-cache.js"
 import { CLI_DIR, npmLabel, CLI_TESTS, TAIL_LINES, runStep, codeOf, findingLines } from "../../shared/release/check-steps.js"
 import type { GateStep, StepRunner, StepRun } from "../../shared/release/check-steps.js"
+import { OWN_VERSION_NOTE } from "./pins.js"
 
 /**
  * The harness's own two-level gate, the harness counterpart of `app check --level dev|full`. The FAST level (`dev`) is what landing on the harness's `dev` runs once per lane, before the
@@ -55,6 +56,13 @@ export const ciLightGates = (workflow: string): LightGate[] => {
     if (!parsed.success) throw new Refusal("HARNESS_GATE_CI_LIST", `${CI_WORKFLOW} has no jobs.gates.strategy.matrix.include with a run each, the list of the light gates: ${parsed.error.issues.map((issue) => `${issue.path.join(".")} ${issue.message}`).join("; ")}`)
     return parsed.data.jobs.gates.strategy.matrix.include.map((gate) => gate.run.split(/\s+/u))
 }
+
+/**
+ * The light gates as a gate runs them. The run that proves the cache (`--fresh --verdict`, cache-verify.yml) judges records, so there `check pins` writes a CLI that trails
+ * this repository's own versions as a note: it would be green or red by what npm serves at that minute. Every other gate keeps it as CI lists it. Pure.
+ */
+export const verifyLightGates = (light: readonly LightGate[], proving: boolean): LightGate[] =>
+    light.map((gate) => (proving && gate.join(" ") === "check pins" ? [...gate, `--${OWN_VERSION_NOTE}`] : gate))
 
 /** The gate CI's list does not hold, run at the full level only: it loads every back-end package from its built dist, so it needs all of them built. */
 export const ESM_DIST: LightGate = ["check", "esm-dist"]
@@ -356,7 +364,7 @@ export const checkVerb = defineVerb({
         const plan = await affectedBy(root, base ?? "", undefined)
         const all = listPackages(root)
         const scriptsOf = (dir: string): Readonly<Record<string, string>> => all.find((pkg) => pkg.relativeDir === dir)?.scripts ?? {}
-        const light = ciLightGates(readFileSync(join(root, CI_WORKFLOW), "utf8"))
+        const light = verifyLightGates(ciLightGates(readFileSync(join(root, CI_WORKFLOW), "utf8")), flags.fresh && flags.verdict !== undefined)
         const cache = await openGateCache(root, plan, level, flags.fresh, plan.head)
         const gate = await runHarnessGate(root, plan, level, scriptsOf, light, runStep, context.progress, cache.reusable, recordPlan)
         const written = await cache.record(gate)

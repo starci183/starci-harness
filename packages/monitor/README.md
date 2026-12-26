@@ -76,11 +76,11 @@ A label brings the closed list of its values. The start is refused (`MONITOR_MET
 
 ### Jobs and events
 
-`JOBS_METRICS` (`@starci/monitor/jobs`) and `BUS_METRICS` (`@starci/monitor/bus`) are tokens of small ports. `@starci/jobs` takes the first as `host.metrics`, `@starci/bus` the second as `metrics`; a queue or a bus of an app's own calls the same methods.
+`JOBS_METRICS` (`@starci/monitor/jobs`) and `BUS_METRICS` (`@starci/monitor/bus`) are tokens of small ports. `@starci/jobs` takes the first as `host.metrics`, `@starci/bus` the second as `metrics`; a queue or a bus of an app's own calls the same methods. `starci_jobs_long_running_seconds` has a sample for every queue a process works: with `job_type="none"` and 0 while no job of it runs very long, so a queue without the series is not wired. A process that only writes jobs has none.
 
 ### Errors
 
-What a request, a GraphQL field or a job did not catch is sent once, with its stack, `<app>@<version>`, the route template and the correlation id. A refusal (`DomainError`, an `HttpException` below 500) is none. E-mails, phone numbers, tokens and long numbers are taken out of the message; a name in a sentence cannot be told from another word, so write none.
+What a request, a GraphQL field or a job did not catch is sent once, with its stack, `<app>@<version>`, the route template and the correlation id. A refusal (`DomainError`, an `HttpException` below 500) is none. In the browser a GraphQL error or a 4xx answer is none either, nobody caught it or `reportBrowserError` was given it, and it is left out of the causes of a fault. E-mails, phone numbers, tokens and long numbers are taken out of the message; a name in a sentence cannot be told from another word, so write none. The error that ends the process is sent before it ends; a listener to `uncaughtException` of the app is taken to keep the process alive. One that ends it itself (it waits for the output, then exits) sets `Symbol.for("starci.ends-process")` to true on the function, or that error is lost.
 
 ### Traces
 

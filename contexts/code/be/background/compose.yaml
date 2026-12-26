@@ -1,10 +1,11 @@
 ask: How does an app compose the queue modules?
+answer: With one `JobsModule.register` of `platform/jobs`, the glue of `@starci/jobs`, in each app that writes, reads or runs jobs. It is the worker unless it says `mode` "client".
 rows:
-  - { when: an `api` that resumes no jobs, then: "`QueueModule.register({ isGlobal: true, outboxOnly: true, schema })`" }
-  - when: an `api` or `cli` that resumes jobs
-    then: "the same and `JobsModule.register({ requestsOnly: true, connection, schema })`"
-  - when: "`worker`"
-    then: "`QueueModule` with `outboxOnly: false`, `JobsModule` with `requestsOnly: false`, its `QueueSchedulerDefinition`s and every queue, reactor and
-      saga module in `compose/jobs.ts`, in the change that adds them"
+  - when: "`api` or `cli`"
+    then: "`JobsModule.register({ isGlobal: true, mode: \"client\", connection, schema })`: it writes, reads, asks for a resume, prunes and closes, and touches no Redis"
+  - when: "a `cli` whose one command prunes several databases"
+    then: "the same with `alsoPrunes`, one entry for each further database"
+  - when: "`worker`, or a `server` with `jobs`"
+    then: "the same registration without `mode`, with `redis`, `relay`, `queues` and its `schedulers`, and `worker`; every queue, reactor and saga module stands in `compose/jobs.ts`, in the change that adds them"
 held: [ "feature-not-composed: R31" ]
-see: [ code/be/queues/broker, code/be/jobs/resume ]
+see: [ code/be/queues/broker, code/be/jobs/resume, code/be/background/app-kind ]

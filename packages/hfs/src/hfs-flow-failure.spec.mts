@@ -11,7 +11,18 @@ import { ALL_CHECK_CODES } from '../runtime/scripts/hfs/check.mjs';
 
 type FlowInput = Parameters<typeof flowFailureFindings>[0];
 
-const TEMPLATE_RUNNER = path.join(import.meta.dirname, '..', 'templates', 'be', 'patterns', 'jobs', 'platform', 'job-runner.service.ts.tpl');
+/** A runner that logs a failure and then parks the job: the failure is accounted for. */
+const RUNNER = `export class JobRunnerService {
+    async run(job: ClaimedJob): Promise<void> {
+        try {
+            await this.processor.process(job)
+        } catch (cause) {
+            this.logger.error("job failed", cause)
+            await this.claims.park(job.jobId, cause)
+        }
+    }
+}
+`;
 
 // A step that logged and returned: the job completed, nothing retried, nothing parked, nobody alerted.
 const SWALLOWING_STEP = `export class SendStep implements JobStep {
@@ -65,7 +76,7 @@ test(`${BE_FLOW_FAILURE_SWALLOWED}: refuses a flow file that swallows a failure 
 
 test(`${BE_FLOW_FAILURE_SWALLOWED}: accepts the runner, a catch that rethrows or parks, comments, specs and other files`, (t) => {
   const context = fixture(t, {
-    'be/src/modules/platform/jobs/job-runner.service.ts': fs.readFileSync(TEMPLATE_RUNNER, 'utf8'),
+    'be/src/modules/platform/jobs/job-runner.service.ts': RUNNER,
     'be/src/features/events/orders/transport/message/order-placed.consumer.ts': HANDING_ON_CONSUMER,
     'be/src/features/jobs/digest/transport/queue/digest.processor.ts': 'try { await run() } catch (cause) { await this.claims.park(write(cause)) }\n// catch { } removeOnFail\n',
     'be/src/features/jobs/digest/steps/send.step.spec.ts': SWALLOWING_STEP,

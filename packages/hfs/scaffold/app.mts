@@ -467,8 +467,8 @@ const declaresCliApp = (app: SkeletonApp) => app.sides!.be.apps.some(entry => en
 /**
  * The be files a generator writes when it first needs them, never the starter, so a fresh app carries no file and no export that
  * nothing reads (R25): the entity bases of platform/database (abstract.entity.ts, contexts/code/be/persistence/base-entity.yaml), written by
- * the first table whose entity extends them, since no starter table has both timestamps; and the cli's runners, the in-order
- * relay, and the sql tag of platform/database, which only the table, queue, jobs and webhook capabilities call; a fresh app reads and
+ * the first table whose entity extends them, since no starter table has both timestamps; and the cli's runners and
+ * the sql tag of platform/database, which only the table and webhook capabilities call; a fresh app reads and
  * writes through entities and, for the account doors of its sign-in, the database-function call of database.client.ts (R334).
  */
 export const ENTITY_BASE_FILE = 'src/modules/platform/database/abstract.entity.ts';
@@ -481,7 +481,6 @@ const DEFERRED_GENERATOR_FILES = new Set([
   'src/modules/platform/database/seed-runner.service.spec.ts',
   'src/modules/platform/logging/command-failure.service.ts',
   'src/modules/platform/logging/command-failure.service.spec.ts',
-  'src/modules/platform/primitives/sequence.policy.ts',
 ]);
 /** The be sources the add verbs copy when an app first needs them (`add cli`), never the starter: the cli runners and the cli app head. */
 const ADD_VERB_SOURCES = new Set([

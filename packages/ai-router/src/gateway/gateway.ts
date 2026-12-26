@@ -4,7 +4,7 @@ import { createServer } from "node:http"
 import type { IncomingMessage, Server, ServerResponse } from "node:http"
 import type { AddressInfo } from "node:net"
 import { AiRouterError } from "../errors.ts"
-import type { AiRouter, AnthropicMessagesRequest, AnthropicStreamEvent, CallOptions, CatalogModel, ChatCompletionChunk, ChatCompletionRequest, EmbeddingsRequest, MaybePromise, ModelPolicy, RouterCatalog, Usage } from "../types.ts"
+import type { AiRouter, AnthropicMessagesRequest, AnthropicStreamEvent, CallOptions, CatalogModel, ChatCompletionChunk, ChatCompletionRequest, EmbeddingsRequest, MaybePromise, ModelPolicy, RequestOutcome, RouterCatalog, Usage } from "../types.ts"
 import { dayOf, KeyAdmin, KeyAdminError } from "./keys.ts"
 import type { KeySpec, KeyStore, MountedKeySpec, StoredKey } from "./keys.ts"
 
@@ -53,13 +53,16 @@ class GatewayError extends Error {
     readonly type: string
     readonly code: string
     readonly retryAfter: number | undefined
+    /** Whether a provider may have done the request; absent: the gateway refused it before it asked one. */
+    readonly requestOutcome: RequestOutcome | undefined
 
-    constructor(status: number, code: string, message: string, options: { type?: string; retryAfter?: number } = {}) {
+    constructor(status: number, code: string, message: string, options: { type?: string; retryAfter?: number | undefined; requestOutcome?: RequestOutcome } = {}) {
         super(message)
         this.status = status
         this.code = code
         this.type = options.type ?? (status === 401 ? "authentication_error" : status === 403 ? "permission_error" : status === 429 ? "rate_limit_error" : status >= 500 ? "api_error" : "invalid_request_error")
         this.retryAfter = options.retryAfter
+        this.requestOutcome = options.requestOutcome
     }
 
     /** The outcome a usage row records for this refusal. */
@@ -71,8 +74,20 @@ class GatewayError extends Error {
 const DEFAULT_MAX_BODY = 4 * 1024 * 1024
 const MINUTE = 60_000
 
-function errorBody(error: GatewayError): { error: { message: string; type: string; param: null; code: string } } {
-    return { error: { message: error.message, type: error.type, param: null, code: error.code } }
+/** What became of the request, as the error object says it. */
+const outcomeField = ({ requestOutcome }: GatewayError): { outcome?: RequestOutcome } => (requestOutcome === undefined ? {} : { outcome: requestOutcome })
+
+function errorBody(error: GatewayError): { error: { message: string; type: string; param: null; code: string; outcome?: RequestOutcome } } {
+    return { error: { message: error.message, type: error.type, param: null, code: error.code, ...outcomeField(error) } }
+}
+
+/** The headers of an error answer. The SDKs of OpenAI and Anthropic ask again after a 5xx by themselves unless `x-should-retry` is `false`: after a request that may have been done they must not. */
+function errorHeaders(error: GatewayError, headers: Readonly<Record<string, string>>): Record<string, string> {
+    return {
+        ...headers,
+        ...(error.retryAfter === undefined ? {} : { "retry-after": String(error.retryAfter) }),
+        ...(error.requestOutcome === "unknown" ? { "x-should-retry": "false" } : {}),
+    }
 }
 
 function send(response: ServerResponse, status: number, body: unknown, headers: Readonly<Record<string, string>> = {}): void {
@@ -82,7 +97,7 @@ function send(response: ServerResponse, status: number, body: unknown, headers: 
 }
 
 function sendError(response: ServerResponse, error: GatewayError, headers: Readonly<Record<string, string>> = {}): void {
-    send(response, error.status, errorBody(error), error.retryAfter === undefined ? headers : { ...headers, "retry-after": String(error.retryAfter) })
+    send(response, error.status, errorBody(error), errorHeaders(error, headers))
 }
 
 function secondsUntil(at: number, now: number): number {
@@ -96,8 +111,14 @@ function retryAfterOf(error: AiRouterError, now: number): number {
     return error.retryAt === undefined ? BLACKLISTED_RETRY_AFTER_S : secondsUntil(error.retryAt, now)
 }
 
-/** Maps a router failure to the status a client can act on; the message is the router's, which never holds a key value. */
+/** A router failure as the gateway answers it: its status, and whether a provider may have done the request. */
 function fromRouterError(error: unknown, now: number): GatewayError {
+    const { status, code, message, type, retryAfter } = statusError(error, now)
+    return new GatewayError(status, code, message, { type, retryAfter, requestOutcome: error instanceof AiRouterError ? error.outcome : "unknown" })
+}
+
+/** Maps a router failure to the status a client can act on; the message is the router's, which never holds a key value. */
+function statusError(error: unknown, now: number): GatewayError {
     if (!(error instanceof AiRouterError)) return new GatewayError(502, "upstream_error", "the pool failed to answer")
     const retry = error.retryAt === undefined ? {} : { retryAfter: secondsUntil(error.retryAt, now) }
     switch (error.errorClass) {
@@ -253,8 +274,8 @@ function withRouting(usage: unknown, served: Served | undefined): unknown {
 }
 
 /** A refusal in Anthropic's error shape, for a client that speaks the Messages API. */
-function nativeErrorBody(error: GatewayError): { type: "error"; error: { type: string; message: string; code: string } } {
-    return { type: "error", error: { type: error.type, message: error.message, code: error.code } }
+function nativeErrorBody(error: GatewayError): { type: "error"; error: { type: string; message: string; code: string; outcome?: RequestOutcome } } {
+    return { type: "error", error: { type: error.type, message: error.message, code: error.code, ...outcomeField(error) } }
 }
 
 function servedHeaders(served: Served): Record<string, string> {
@@ -529,7 +550,7 @@ export function createGateway(router: AiRouter, options: GatewayOptions): AiRout
     }
 
     function sendNativeError(response: ServerResponse, error: GatewayError, headers: Readonly<Record<string, string>> = {}): void {
-        send(response, error.status, nativeErrorBody(error), error.retryAfter === undefined ? headers : { ...headers, "retry-after": String(error.retryAfter) })
+        send(response, error.status, nativeErrorBody(error), errorHeaders(error, headers))
     }
 
     /** The headers of an Anthropic client the provider must see: its beta features. */

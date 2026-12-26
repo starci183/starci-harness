@@ -152,8 +152,8 @@ describe("error statuses in the OpenAI error shape", () => {
     })
 
     test("502 when every attempt fails upstream, with no upstream detail beyond the scrubbed message", async () => {
-        h.fake.on({ model: "m1" }, { status: 500 })
-        h.fake.on({ model: "m2" }, { status: 500 })
+        h.fake.on({ model: "m1" }, { status: 503 })
+        h.fake.on({ model: "m2" }, { status: 503 })
         const reply = await http(h.url, "/v1/chat/completions", { key, body: chatBody("chat") })
         assert.equal(reply.status, 502)
         assert.equal(errorOf(reply).code, "upstream_error")
@@ -183,8 +183,8 @@ describe("error statuses in the OpenAI error shape", () => {
     })
 
     test("a stream that fails before its first token is an ordinary error response", async () => {
-        h.fake.on({ model: "m1" }, { status: 500 })
-        h.fake.on({ model: "m2" }, { status: 500 })
+        h.fake.on({ model: "m1" }, { status: 503 })
+        h.fake.on({ model: "m2" }, { status: 503 })
         const reply = await http(h.url, "/v1/chat/completions", { key, body: chatBody("chat", { stream: true }) })
         assert.equal(reply.status, 502)
         assert.equal(errorOf(reply).code, "upstream_error")
@@ -238,7 +238,7 @@ describe("profile and model routing under a key's fallback binding", () => {
 
     test("a profile falls back to its fallback model", async () => {
         const key = await h.key({ profiles: ["chat"], models: [] })
-        h.fake.on({ model: "m1" }, { status: 500 })
+        h.fake.on({ model: "m1" }, { status: 503 })
         const reply = await http(h.url, "/v1/chat/completions", { key, body: chatBody("chat") })
         assert.equal(reply.status, 200)
         assert.equal(reply.headers.get("x-ai-router-model"), "m2")
@@ -249,7 +249,7 @@ describe("profile and model routing under a key's fallback binding", () => {
         const key = await h.key({ profiles: ["chat"], models: [], allowFallback: false })
         h.fake.reset()
         await h.router.reset()
-        h.fake.on({ model: "m1" }, { status: 500 })
+        h.fake.on({ model: "m1" }, { status: 503 })
         const reply = await http(h.url, "/v1/chat/completions", { key, body: chatBody("chat") })
         assert.equal(reply.status, 502)
         assert.ok(h.fake.calls.every((call) => call.model === "m1"))
@@ -260,7 +260,7 @@ describe("profile and model routing under a key's fallback binding", () => {
         const narrow = await h.key({ profiles: [], models: ["m1"] })
         h.fake.reset()
         await h.router.reset()
-        h.fake.on({ model: "m1" }, { status: 500 })
+        h.fake.on({ model: "m1" }, { status: 503 })
         assert.equal((await http(h.url, "/v1/chat/completions", { key: narrow, body: chatBody("m1") })).status, 502)
         assert.ok(h.fake.calls.every((call) => call.model === "m1"))
         const wide = await h.key({ profiles: [], models: ["m1", "m2"] })

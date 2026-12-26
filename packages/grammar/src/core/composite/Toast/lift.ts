@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useLayoutEffect, type RefObject } from "react"
+import { useEffect, useLayoutEffect, useSyncExternalStore, type RefObject } from "react"
 
 /** What a page pins at its foot: the composer or the decisions of a chat, and a `PinnedActionBar`. */
 const PINNED_FOOT = ".starci-core-chat-frame-footer, .starci-core-pinned-action-bar"
@@ -11,6 +11,40 @@ const LIFT = "--starci-core-toaster-lift"
 /** A narrow window, where the toasts stand in one band across it: under the top bar, or along the foot. */
 const NARROW_BELOW_PX = 1024
 const NARROW = `(max-width: ${String(NARROW_BELOW_PX - 0.02)}px)`
+
+/** What an open `Dialog`, `AlertDialog`, `Drawer` or lightbox lays over the page; the last one in the page is on top. */
+const OVERLAY = "[data-grammar-overlay-backdrop]"
+
+const OVERLAY_FOOT = ".starci-core-overlay-footer"
+
+/** The head, with the close button, and the commands of the overlay on top: both stay reachable. */
+const overlayEnds = (page: Document): ReadonlyArray<Element> => {
+    const top = Array.from(page.querySelectorAll(OVERLAY)).at(-1)
+    return top === undefined ? [] : Array.from(top.querySelectorAll(`.starci-core-overlay-header, ${OVERLAY_FOOT}`))
+}
+
+const isOverOverlayNow = (): boolean => window.matchMedia?.(NARROW).matches === true && document.querySelector(OVERLAY) !== null
+
+/** Tells when an overlay opens or closes, whether before or after the toasts came, and when the window turns narrow or wide. */
+const watchOverlay = (changed: () => void): (() => void) => {
+    const mounts = new MutationObserver(changed)
+    mounts.observe(document.body, { childList: true, subtree: true })
+    const narrow = window.matchMedia?.(NARROW)
+    narrow?.addEventListener("change", changed)
+    return () => {
+        mounts.disconnect()
+        narrow?.removeEventListener("change", changed)
+    }
+}
+
+/** One toast or none takes no more room over an overlay than anywhere: nothing is watched. */
+const watchNothing = (): (() => void) => () => undefined
+
+/**
+ * Whether an overlay is open on a narrow window. There is no room there for a stack beside its head and its commands: the toaster draws the newest toast
+ * alone and counts the others, which come back one by one as it is closed.
+ */
+export const useOverOverlay = (isNeeded: boolean): boolean => useSyncExternalStore(isNeeded ? watchOverlay : watchNothing, isOverOverlayNow, () => false)
 
 /** What a person presses, or presses Enter in, to do something. */
 const PRESSABLE = 'button, [role="button"], a[href], input, textarea, select'
@@ -54,7 +88,7 @@ const HIDDEN_BOTTOM = "--starci-core-toaster-hidden-bottom"
 
 /**
  * On a narrow window a toast stays where it is seen and lies on nothing it answers: inside the part of the window the keyboard leaves, and in the band
- * that covers least of the control just pressed, then of the field in focus and of the form's own errors. Read from the band the page gives it, so it
+ * that covers least of the control just pressed, then of the head and the commands of an open overlay, then of the field in focus and of the form's own errors. Read from the band the page gives it, so it
  * goes back once that band is free.
  */
 const stepAside = (toaster: HTMLElement): void => {
@@ -68,9 +102,10 @@ const stepAside = (toaster: HTMLElement): void => {
     toaster.style.setProperty(HIDDEN_TOP, `${Math.max(0, seenTop)}px`)
     toaster.style.setProperty(HIDDEN_BOTTOM, `${Math.max(0, view.innerHeight - seenBottom)}px`)
     const focused = page.activeElement?.matches(FIELDS) === true ? page.activeElement : null
-    // the pressed control outweighs everything else together
+    // the pressed control outweighs everything else together, and the head and commands of an overlay the fields
     const kept: ReadonlyArray<readonly [Element | null, number]> = [
-        [answering?.isConnected === true ? answering : null, 100],
+        [answering?.isConnected === true ? answering : null, 1000],
+        ...overlayEnds(page).map((node) => [node, 10] as const),
         [focused, 1],
         ...Array.from(page.querySelectorAll(FIELD_ERRORS), (node) => [node, 1] as const),
     ]
@@ -88,6 +123,17 @@ const stepAside = (toaster: HTMLElement): void => {
     if (here === 0) return
     toaster.setAttribute(AWAY, toaster.getBoundingClientRect().top < (seenTop + seenBottom) / 2 ? "bottom" : "top")
     if (covered() >= here) toaster.removeAttribute(AWAY)
+    standAbove(toaster, overlayEnds(page).find((node) => node.matches(OVERLAY_FOOT)), view.innerHeight)
+}
+
+/** An overlay as tall as the window leaves neither band free: where the toasts still lie on its commands, they stand right above them, over its body. */
+const standAbove = (toaster: HTMLElement, commands: Element | undefined, height: number): void => {
+    if (commands === undefined) return
+    const foot = commands.getBoundingClientRect()
+    const box = toaster.getBoundingClientRect()
+    if (box.bottom <= foot.top || box.top >= foot.bottom) return
+    toaster.setAttribute(AWAY, "bottom")
+    toaster.style.setProperty(HIDDEN_BOTTOM, `${String(height - foot.top)}px`)
 }
 
 /**
@@ -133,12 +179,19 @@ export const useToasterLift = (ref: RefObject<HTMLElement | null>): void => {
             sizes.disconnect()
             for (const node of [toaster, page.body, ...page.querySelectorAll(PINNED_FOOT)]) sizes.observe(node)
         }
-        const mounts = new MutationObserver(watch)
+        // an overlay may open after the toasts came, and the page need not change its size for it
+        const mounts = new MutationObserver(() => {
+            watch()
+            later()
+        })
         measure()
         watch()
         mounts.observe(page.body, { childList: true, subtree: true })
         window.addEventListener("resize", later)
         page.addEventListener("focusin", later)
+        // an overlay is measured where it ends up, not where its entrance starts
+        page.addEventListener("animationend", later, true)
+        page.addEventListener("transitionend", later, true)
         window.visualViewport?.addEventListener("resize", later)
         window.visualViewport?.addEventListener("scroll", later)
         page.addEventListener("scroll", later, { capture: true, passive: true })
@@ -148,6 +201,8 @@ export const useToasterLift = (ref: RefObject<HTMLElement | null>): void => {
             mounts.disconnect()
             window.removeEventListener("resize", later)
             page.removeEventListener("focusin", later)
+            page.removeEventListener("animationend", later, true)
+            page.removeEventListener("transitionend", later, true)
             window.visualViewport?.removeEventListener("resize", later)
             window.visualViewport?.removeEventListener("scroll", later)
             page.removeEventListener("scroll", later, { capture: true })

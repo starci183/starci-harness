@@ -2,7 +2,7 @@ ask: How do a service's log lines reach Loki?
 answer: "One way, never both."
 rows:
   - { when: "`logs` and not in `logPush`", then: "the container label `starci.monitor.logs=true`, by which the host's collector keeps its stdout" }
-  - { when: "in `logPush`", then: "`LOKI_URL=http://starci-collector:3100`, `LOKI_APP` (stack), `LOKI_ENV`, `LOKI_SERVICE` (`<stack>_<service>`) and the network; the Winston adapter (`code/be/logging/port`) pushes the line it writes to stdout, labelled `stack`, `service`, `env`, `level`, `event`" }
+  - { when: "in `logPush`", then: "`LOKI_URL=http://starci-collector:3100`, `LOKI_APP` (stack), `LOKI_ENV`, `LOKI_SERVICE` (`<stack>_<service>`) and the network; the Winston adapter (`code/be/logging/port`) pushes of each line it writes the fields that name no one (`code/be/logging/loki`, so no error message or stack reaches Grafana or the bot: they stand in the container's own log), labelled `stack`, `service`, `env`, `level`, `event`" }
 why: >-
   The collector takes the lines on the monitoring network without auth, the network being private to the server's stacks, and sends them on with the server's token. A service moves to `logPush` once its back end carries the adapter.
 held: ['R40: log-push refuses the declaration otherwise']

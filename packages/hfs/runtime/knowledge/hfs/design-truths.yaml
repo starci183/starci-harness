@@ -59,7 +59,6 @@ budgets:
         be.domain: {"indexExports": 60}
         be.platform: {"indexExports": 60}
         be.platform.event-bus: {"indexExports": 60}
-        be.platform.queue: {"indexExports": 60}
         be.platform.jobs: {"indexExports": 60}
         be.integrations: {"indexExports": 80}
         fe.feature: {"component.tsx": 300, "index.tsx": 200, "dataHooks": 6, "useState": 6}

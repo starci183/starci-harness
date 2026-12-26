@@ -1,3 +1,4 @@
+import type { Server } from "node:http"
 import { NestFactory } from "@nestjs/core"
 import { SwaggerModule } from "@nestjs/swagger"
 import { SystemClockService } from "@modules/platform/clock"
@@ -8,6 +9,7 @@ import {
     applyCorrelation,
     createJsonLogger,
     createNestLogger,
+    drainOutputAtExit,
     LOGGER,
     LoggingLogEvent,
     type Logger,
@@ -28,6 +30,12 @@ const bootstrap = async (): Promise<void> => {
     })
     const logger = app.get<Logger>(LOGGER)
     app.useLogger(createNestLogger(logger))
+    // The listener first: the close of the app reaches it only after the workers have drained.
+    drainOutputAtExit(logger, () => {
+        const server: Server = app.getHttpServer()
+        server.close()
+        return app.close()
+    })
     applyCorrelation(app)
     applyHttpSecurity(app, options.httpSecurity, { trustProxy: 1 })
     // Serves the OpenAPI document of the rest contract over the head the emit reads (contexts/code/be/transport/openapi.yaml).

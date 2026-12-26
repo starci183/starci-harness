@@ -47,11 +47,25 @@ const settledOnRegistry = async (pkg: WorkspacePackage, root: string, deadline: 
     return settledOnRegistry(pkg, root, deadline)
 }
 
+/** What one `npm publish` said: its `+ name@version` line, or all it said when that line is missing, so an accepted publish never reads like a silent one. */
+export const npmSaid = (run: { readonly stdout: string; readonly stderr: string }): string => {
+    const lines = `${run.stdout}\n${run.stderr}`.split("\n").map((line) => line.trim()).filter((line) => line !== "")
+    const accepted = lines.find((line) => line.startsWith("+ "))
+    return accepted ?? `npm exited 0 and printed no "+" line: ${lines.slice(-20).join(" | ")}`
+}
+
+/** What became of one row's `npm publish`: the failure line when it was refused, else what npm said, and all of it for a row npm never serves. */
+interface Sent {
+    readonly failure?: string
+    readonly said?: string
+    readonly output?: string
+}
+
 /**
  * Packs one row in its folder (its lifecycle scripts run there), stamps the source digest of the commit into the tarball's manifest (`packStamped`: the key the check cache
- * reads, equal for this build and the local-registry build of one source) and runs `npm publish` on it; the failure line when npm refuses it. Reading it back is the batch's (settleBatch).
+ * reads, equal for this build and the local-registry build of one source) and runs `npm publish` on it; the failure line when npm refuses it, else what npm said. Reading it back is the batch's (settleBatch).
  */
-const publishRow = async (pkg: WorkspacePackage, row: PlanRow, root: string, tarballs: string | undefined): Promise<string | undefined> => {
+const publishRow = async (pkg: WorkspacePackage, row: PlanRow, root: string, tarballs: string | undefined): Promise<Sent> => {
     // Provenance needs a CI identity (GitHub Actions OIDC): CI's publish job signs every tarball, Debug's fallback from a workstation goes without it.
     const provenance = process.env.GITHUB_ACTIONS === "true" ? ["--provenance"] : ["--provenance=false"]
     const scratch = mkdtempSync(join(tmpdir(), "starci-publish-"))
@@ -63,9 +77,10 @@ const publishRow = async (pkg: WorkspacePackage, row: PlanRow, root: string, tar
         const tarball = prebuilt !== undefined && existsSync(prebuilt) ? await stampArchive({ pkg, root, archive: prebuilt, scratch, name, gitHead }) : await packStamped({ pkg, root, scratch, name, gitHead })
         if (row.dir === CLI_DIR) await assertCliLoads({ tarball, name: row.package, dir: pkg.dir, registry: NPMJS_FLAGS })
         const run = await captureNpm(["publish", tarball, "--tag", row.distTag, ...provenance, ...NPMJS_FLAGS], scratch)
-        return run.exitCode === 0 ? undefined : `${row.package}@${row.version}: ${(run.stderr || run.stdout).split("\n").slice(-3).join(" ")}`
+        if (run.exitCode !== 0) return { failure: `${row.package}@${row.version}: ${(run.stderr || run.stdout).split("\n").slice(-3).join(" ")}` }
+        return { said: npmSaid(run), output: `${run.stdout}\n${run.stderr}`.trim() }
     } catch (error: unknown) {
-        return `${row.package}@${row.version}: ${error instanceof Error ? error.message.split("\n").slice(-3).join(" ") : "packing failed"}`
+        return { failure: `${row.package}@${row.version}: ${error instanceof Error ? error.message.split("\n").slice(-3).join(" ") : "packing failed"}` }
     } finally {
         rmSync(scratch, { recursive: true, force: true })
     }
@@ -98,18 +113,23 @@ interface BatchOutcome {
  * npm does not need the dependency readable to accept the dependent), and one refusal holds back only that row. Then every
  * published row is polled at once against one shared deadline, so the registry's delay is paid once per batch, not once per package.
  */
-const settleBatch = async (rows: readonly PlanRow[], packages: readonly WorkspacePackage[], root: string, tarballs: string | undefined): Promise<BatchOutcome> => {
+const settleBatch = async (rows: readonly PlanRow[], packages: readonly WorkspacePackage[], root: string, tarballs: string | undefined, say: (line: string) => void): Promise<BatchOutcome> => {
     const failed: string[] = []
-    const sent: { readonly row: PlanRow; readonly pkg: WorkspacePackage }[] = []
+    const sent: { readonly row: PlanRow; readonly pkg: WorkspacePackage; readonly output: string }[] = []
     await pooled(rows, PUBLISH_CONCURRENCY, async (row) => {
         const pkg = packages.find((candidate) => candidate.name === row.package)
         if (pkg === undefined) return
-        const refusal = await publishRow(pkg, row, root, tarballs)
-        if (refusal === undefined) sent.push({ row, pkg })
-        else failed.push(refusal)
+        const { failure, said, output } = await publishRow(pkg, row, root, tarballs)
+        if (failure !== undefined) {
+            failed.push(failure)
+            return
+        }
+        say(`${row.package}@${row.version}: ${said ?? ""}`)
+        sent.push({ row, pkg, output: output ?? "" })
     })
     const deadline = Date.now() + REGISTRY_SETTLE_MS
-    const read = await Promise.all(sent.map(async ({ row, pkg }) => ({ name: `${row.package}@${row.version}`, served: await settledOnRegistry(pkg, root, deadline) })))
+    const read = await Promise.all(sent.map(async ({ row, pkg, output }) => ({ name: `${row.package}@${row.version}`, output, served: await settledOnRegistry(pkg, root, deadline) })))
+    for (const item of read) if (!item.served) say(`${item.name}: not served; npm publish had said:\n${item.output}`)
     return { published: read.filter((item) => item.served).map((item) => item.name), failed, unconfirmed: read.filter((item) => !item.served).map((item) => item.name) }
 }
 
@@ -125,13 +145,13 @@ const HELD_DIR = CLI_DIR
  * from npm). Every row gets its attempt; the refusal afterwards names each one npm refused or never served, and a rerun
  * publishes what is left.
  */
-const publishDue = async (due: readonly PlanRow[], packages: readonly WorkspacePackage[], root: string, published: string[], tarballs: string | undefined): Promise<void> => {
-    const siblings = await settleBatch(due.filter((row) => row.dir !== HELD_DIR), packages, root, tarballs)
+const publishDue = async (due: readonly PlanRow[], packages: readonly WorkspacePackage[], root: string, published: string[], tarballs: string | undefined, say: (line: string) => void): Promise<void> => {
+    const siblings = await settleBatch(due.filter((row) => row.dir !== HELD_DIR), packages, root, tarballs, say)
     published.push(...siblings.published)
     const held = due.filter((row) => row.dir === HELD_DIR)
     const blocked = siblings.failed.length > 0 || siblings.unconfirmed.length > 0
     if (held.length > 0 && !blocked) assertCliPins(root)
-    const cli = held.length > 0 && !blocked ? await settleBatch(held, packages, root, undefined) : { published: [], failed: [], unconfirmed: [] }
+    const cli = held.length > 0 && !blocked ? await settleBatch(held, packages, root, undefined, say) : { published: [], failed: [], unconfirmed: [] }
     published.push(...cli.published)
     const failed = [...siblings.failed, ...cli.failed]
     const unconfirmed = [...siblings.unconfirmed, ...cli.unconfirmed]
@@ -274,7 +294,7 @@ export const releasePublishVerb = defineVerb({
                 throw new Refusal("PUBLISH_NOT_ON_REMOTE_MAIN", "push the commit first (starci release promote --execute); a published version must come from a commit on main")
             }
             await requireCiGreen(context, root, "release.publish", head)
-            await publishDue(due, all, root, published, flags.tarballs)
+            await publishDue(due, all, root, published, flags.tarballs, context.progress)
         }
         const data: PublishData = { mode: flags.execute ? "publish" : "plan", rows, published }
         const table = formatTable([["PACKAGE", "VERSION", "TAG", "ACTION", "REASON"], ...rows.map((row) => [row.package, row.version, row.distTag, row.action, row.reason])])

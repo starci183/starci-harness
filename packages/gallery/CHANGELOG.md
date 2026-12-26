@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.1.81 - 2026-12-26
+
+- Changed: requires `@starci/grammar` 0.64.136. App follow-up: none.
+
 ## 0.1.80 - 2026-12-26
 
 - Pins Grammar 0.64.135. App follow-up: none.

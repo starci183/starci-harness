@@ -3,7 +3,7 @@ answer: No. The port declares which of its members are reads; a member it does n
   excuse the act.
 rows:
   - when: a port with a contract
-    then: it extends `OutsideReads<"member" | ...>` of `platform/effects`, and a class that implements it holds its declaration
+    then: it extends `OutsideReads<"member" | ...>` of `@starci/jobs`, and a class that implements it holds its declaration
   - { when: a client class without one, then: an interface of its own name that extends `OutsideReads` is merged with it }
 why: A read changes nothing; declared on the port, that judgement stands beside the members it judges, never with the caller.
 held: [ "job-effect-piece: R159", "review: that a declared read changes nothing outside" ]

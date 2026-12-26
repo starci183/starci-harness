@@ -36,8 +36,18 @@ export const ownerNameOf = (hfs: HfsView, file: string): string | null | undefin
 /** True when the file belongs to the named capability of the named tier (`platform`, `clock`). */
 export const isOwnedBy = (hfs: HfsView, file: string, tier: string | null, capability: string | null | undefined): boolean => hfs.tierOf(file) === tier && ownerNameOf(hfs, file) === capability
 
+/** The packages that carry platform capabilities whole: what one declares counts as declared by the app's own `platform/<capability>`. */
+const CAPABILITY_PACKAGES: ReadonlyMap<string, ReadonlyArray<string>> = new Map([["@starci/jobs", ["jobs", "queue", "effects"]]])
+
+/** True when a declaration file belongs to `platform/<capability>`: the app's own owner folder, or the package that carries that capability. */
+export const isCapabilityFile = (hfs: HfsView, file: string, capability: string): boolean => {
+    const from = packageOfFile(file)
+    return from === null ? isOwnedBy(hfs, file, "platform", capability) : (CAPABILITY_PACKAGES.get(from) ?? []).includes(capability)
+}
+
 /**
- * True when the node's type is `name` declared inside the repository by the given owner (a platform port, a brand).
+ * True when the node's type is `name` declared by the given owner (a platform port, a brand): inside the repository, or by the
+ * package that carries the platform capability.
  *
  * @param {object} context - The ESLint rule context.
  * @param {object} node - The expression or type node to type.
@@ -47,10 +57,10 @@ export const isOwnedBy = (hfs: HfsView, file: string, tier: string | null, capab
 export const isOwnedType = (context: Context, node: Node, { name, capability, tier }: { name: string; capability: string; tier?: string }): boolean => {
     const hfs = hfsOf(context)
     return typeOrigins(context, node).some((origin) =>
-        origin.module === null
-        && origin.name === name
-        && ownerNameOf(hfs, origin.file) === capability
-        && (tier === undefined || hfs.tierOf(origin.file) === tier))
+        origin.name === name
+        && (origin.module === null
+            ? ownerNameOf(hfs, origin.file) === capability && (tier === undefined || hfs.tierOf(origin.file) === tier)
+            : (tier === undefined || tier === "platform") && isCapabilityFile(hfs, origin.file, capability)))
 }
 
 /** The `Logger` port of `platform/logging`. */

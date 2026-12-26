@@ -19,28 +19,25 @@ import { NestFactory } from "@nestjs/core"
 import { SystemClockService } from "@modules/platform/clock"
 import { EnvSource } from "@modules/platform/config"
 import { SystemIds } from "@modules/platform/ids"
-import { createJsonLogger, createNestLogger, LoggingLogEvent } from "@modules/platform/logging"
+import { createJsonLogger, createNestLogger, drainOutputAtExit, LoggingLogEvent, type Logger } from "@modules/platform/logging"
 import { AppModule } from "./app.module"
 import { readWorkerEnv } from "./worker.env"
-import { createWorkerOptions } from "./worker.options"
 
 /** The background worker of the back end: runs queue relays, schedulers and job processors without an HTTP listener. */
 const bootstrap = async (): Promise<void> => {
-    const options = createWorkerOptions(readWorkerEnv(EnvSource.fromProcess()))
+    const options = readWorkerEnv(EnvSource.fromProcess())
     const logger = createJsonLogger(new SystemClockService(), new SystemIds())
     const app = await NestFactory.createApplicationContext(AppModule.register(options), {
         logger: createNestLogger(logger),
     })
     app.enableShutdownHooks()
+    drainOutputAtExit(logger, () => app.close())
     await app.init()
 }
 
 bootstrap().catch((error: unknown) => {
-    createJsonLogger(new SystemClockService(), new SystemIds()).error(
-        LoggingLogEvent.StartupFailed,
-        error,
-        { service: "worker" },
-    )
+    const fallback: Logger = createJsonLogger(new SystemClockService(), new SystemIds())
+    fallback.error(LoggingLogEvent.StartupFailed, error, { service: "worker" })
     process.exit(1)
 })
 `;
@@ -63,85 +60,60 @@ export class AppModule {
 }
 `;
 
-const workerEnv = (database: string, { hasQueue, hasJobs }: { hasQueue: boolean; hasJobs: boolean }): string => {
-  const imports = [
-    'import type { EnvSource } from "@modules/platform/config"',
-    'import { parseDatabaseConfig } from "@modules/platform/database"',
-    ...(hasJobs ? ['import { parseJobsConfig } from "@modules/platform/jobs"'] : []),
-    'import { parseLoggingConfig } from "@modules/platform/logging"',
-    ...(hasQueue ? ['import { parseQueueConfig } from "@modules/platform/queue"'] : []),
-  ];
-  const fields = [
-    "    /** Where log lines go besides stdout and stderr: Loki when LOKI_URL is declared. */",
-    "    readonly logging: ReturnType<typeof parseLoggingConfig>",
-    "    /** The least-privilege PostgreSQL connection to the app's own database. */",
-    "    readonly database: ReturnType<typeof parseDatabaseConfig>",
-    ...(hasQueue ? [
-      "    /** The BullMQ queue transport and relay settings on the declared Redis. */",
-      "    readonly queue: ReturnType<typeof parseQueueConfig>",
-    ] : []),
-    ...(hasJobs ? [
-      "    /** The fenced jobs worker identity, lease length and build version. */",
-      "    readonly jobs: ReturnType<typeof parseJobsConfig>",
-    ] : []),
-  ];
-  const values = [
-    '    logging: parseLoggingConfig(env, "worker"),',
-    `    database: parseDatabaseConfig(env, ${JSON.stringify(database)}),`,
-    ...(hasQueue ? ["    queue: parseQueueConfig(env),"] : []),
-    ...(hasJobs ? ["    jobs: parseJobsConfig(env),"] : []),
-  ];
-  return `${imports.join("\n")}\n\n/** The worker environment values required before composition. */\nexport interface WorkerEnv {\n${fields.join("\n")}\n}\n\n/** Reads the worker environment; missing or invalid values fail boot, and secrets use \`_FILE\` first. */\nexport const readWorkerEnv = (env: EnvSource): WorkerEnv => ({\n${values.join("\n")}\n})\n`;
-};
+/** The members of the environment and of the options of the worker: the same values, named once by what is read and once by what is composed. */
+const workerMembers = (hasJobs: boolean): string => `    /** Where log lines go besides stdout and stderr: Loki when LOKI_URL is declared. */
+    readonly logging: ReturnType<typeof parseLoggingConfig>
+    /** The least-privilege PostgreSQL connection to the app's own database. */
+    readonly database: ReturnType<typeof parseDatabaseConfig>
+${hasJobs ? "    /** The declared Redis, the relay, the queues this process works, and who it is: its name, lease and build. */\n    readonly jobs: ReturnType<typeof parseJobsOptions>\n" : ''}`;
 
-const workerOptions = (): string => `import type { WorkerEnv } from "./worker.env"
+const workerEnv = (database: string, { hasJobs }: { hasJobs: boolean }): string => `import type { EnvSource } from "@modules/platform/config"
+import { parseDatabaseConfig } from "@modules/platform/database"
+${hasJobs ? 'import { parseJobsOptions } from "@modules/platform/jobs"\n' : ''}import { parseLoggingConfig } from "@modules/platform/logging"
 
-/** Everything the worker needs to compose its platform and job modules. */
-export type WorkerOptions = WorkerEnv
+/** The worker environment values required before composition. */
+export interface WorkerEnv {
+${workerMembers(hasJobs)}}
 
-/** Builds the worker composition options from its validated environment. */
-export const createWorkerOptions = (env: WorkerEnv): WorkerOptions => env
+/** Reads the worker environment; missing or invalid values fail boot, and secrets use \`_FILE\` first. */
+export const readWorkerEnv = (env: EnvSource): WorkerEnv => ({
+    logging: parseLoggingConfig(env, "worker"),
+    database: parseDatabaseConfig(env, ${JSON.stringify(database)}),
+${hasJobs ? '    jobs: parseJobsOptions(env),\n' : ''}})
+`;
+
+const workerOptions = ({ hasJobs }: { hasJobs: boolean }): string => `import type { parseDatabaseConfig } from "@modules/platform/database"
+${hasJobs ? 'import type { parseJobsOptions } from "@modules/platform/jobs"\n' : ''}import type { parseLoggingConfig } from "@modules/platform/logging"
+
+/** Everything the worker is composed from, parsed by \`worker.env.ts\` and handed to \`AppModule.register\`. */
+export interface WorkerOptions {
+${workerMembers(hasJobs)}}
 `;
 
 const workerComposePlatform = (
   { name: database, schema }: { readonly name: string; readonly schema: string },
   entitiesConst: string,
-  { hasQueue, hasJobs }: { hasQueue: boolean; hasJobs: boolean },
+  { hasJobs }: { hasJobs: boolean },
 ): string => {
-  const dbImports = hasQueue || hasJobs ? "DatabaseModule, entityManagerToken" : "DatabaseModule";
+  const dbImports = hasJobs ? "DatabaseModule, entityManagerToken" : "DatabaseModule";
   const imports = [
     'import type { DynamicModule } from "@nestjs/common"',
     'import { ClockModule } from "@modules/platform/clock"',
     `import { ${dbImports} } from "@modules/platform/database"`,
     `import { ${entitiesConst} } from "@modules/platform/database/entities"`,
     'import { IdsModule } from "@modules/platform/ids"',
-    ...(hasJobs ? ['import { JobsModule, PARKED_JOBS_SWEEP_QUEUE } from "@modules/platform/jobs"'] : []),
+    ...(hasJobs ? ['import { JobsModule } from "@modules/platform/jobs"'] : []),
     'import { LoggingModule } from "@modules/platform/logging"',
-    ...(hasQueue ? ['import { QueueModule } from "@modules/platform/queue"'] : []),
-    ...(hasJobs ? ['import { RetryModule } from "@modules/platform/retry"'] : []),
     'import type { WorkerOptions } from "../worker.options"',
   ];
-  const schedulers = hasJobs
-    ? '[{ queue: PARKED_JOBS_SWEEP_QUEUE, id: "parked-jobs:sweep", cron: "*/15 * * * *", tz: "UTC" }]'
-    : "[]";
   const modules = [
     "    ClockModule.register({ isGlobal: true }),",
     "    IdsModule.register({ isGlobal: true }),",
     "    LoggingModule.register({ isGlobal: true, ...options.logging }),",
-    ...(hasJobs ? ["    RetryModule.register({ isGlobal: true }),"] : []),
     "    DatabaseModule.register({",
     "        isGlobal: true,",
     `        connections: [{ ...options.database, entities: ${entitiesConst} }],`,
     "    }),",
-    ...(hasQueue ? [
-      "    QueueModule.register({",
-      "        isGlobal: true,",
-      "        ...options.queue,",
-      `        connections: [entityManagerToken(${JSON.stringify(database)})],`,
-      `        schema: ${JSON.stringify(schema)},`,
-      `        schedulers: ${schedulers},`,
-      "    }),",
-    ] : []),
     ...(hasJobs ? [
       "    JobsModule.register({",
       "        isGlobal: true,",
@@ -151,7 +123,7 @@ const workerComposePlatform = (
       "    }),",
     ] : []),
   ];
-  return `${imports.join("\n")}\n\n/** The platform area of the worker: clock, ids, logging, database, queue relay and fenced jobs. */\nexport const platformModules = (options: WorkerOptions): Array<DynamicModule> => [\n${modules.join("\n")}\n]\n`;
+  return `${imports.join("\n")}\n\n/** The platform area of the worker: clock, ids, logging, database and jobs. */\nexport const platformModules = (options: WorkerOptions): Array<DynamicModule> => [\n${modules.join("\n")}\n]\n`;
 };
 
 const workerComposeJobs = (): string => `import type { DynamicModule } from "@nestjs/common"
@@ -191,14 +163,13 @@ export function ensureWorkerApp({ root, manifest = loadSlotManifest() }: { root:
   }
   const db = databaseOf(root);
   const entitiesConst = entitiesListOf(db);
-  const hasQueue = fs.existsSync(path.join(root, "be", "src", "modules", "platform", "queue", "index.ts"));
   const hasJobs = fs.existsSync(path.join(root, "be", "src", "modules", "platform", "jobs", "index.ts"));
   const files: Array<[string, string]> = [
     ["be/apps/worker/src/main.ts", workerMain()],
     ["be/apps/worker/src/app.module.ts", workerAppModule()],
-    ["be/apps/worker/src/worker.env.ts", workerEnv(db.name, { hasQueue, hasJobs })],
-    ["be/apps/worker/src/worker.options.ts", workerOptions()],
-    ["be/apps/worker/src/compose/platform.ts", workerComposePlatform(db, entitiesConst, { hasQueue, hasJobs })],
+    ["be/apps/worker/src/worker.env.ts", workerEnv(db.name, { hasJobs })],
+    ["be/apps/worker/src/worker.options.ts", workerOptions({ hasJobs })],
+    ["be/apps/worker/src/compose/platform.ts", workerComposePlatform(db, entitiesConst, { hasJobs })],
     ["be/apps/worker/src/compose/jobs.ts", workerComposeJobs()],
   ];
 

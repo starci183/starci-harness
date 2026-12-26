@@ -70,8 +70,8 @@ describe("the work profile", () => {
 
     test("allowFallback false keeps it on its first tier", async () => {
         const { fake, router } = setup()
-        fake.on({ path: "/messages" }, { status: 500 })
-        fake.on({ key: "sk-openrouter-o1" }, { status: 500 })
+        fake.on({ path: "/messages" }, { status: 503 })
+        fake.on({ key: "sk-openrouter-o1" }, { status: 503 })
         await assert.rejects(router.chat(chat, { profile: "work", policy: { allowFallback: false } }), (error: unknown) => error instanceof AiRouterError && error.errorClass === "transient")
         assert.ok(fake.calls.every((call) => !call.url.includes("deepseek")))
     })
@@ -118,7 +118,7 @@ describe("the pinned embed profile", () => {
         const attempts = record(router, "attempt")
         fake.on({ key: "sk-openai-k1" }, { embedding: [1, 2, 3, 4] })
         fake.on({ key: "sk-openai-k2" }, { embedding: [1, 2, 3, 4] })
-        const result = await router.embeddings({ input: "a" }, { profile: "embed" })
+        const result = await router.embeddings({ input: "a" }, { profile: "embed", policy: { repeatUnknown: true } })
         assert.equal(result.routing.provider, "openrouter")
         assert.ok(attempts.some((event) => event.outcome === "failure" && event.errorClass === "transient"))
         assert.equal(result.data[0]?.embedding.length, 3)
@@ -134,7 +134,7 @@ describe("the pinned embed profile", () => {
 
     test("an embeddings call without a profile stays on the first model's identity, never a fallback of another", async () => {
         const { fake, router } = setup({ defaults: { fallbacks: ["text-embedding-3-large"] } })
-        fake.on({ model: "text-embedding-3-small" }, { status: 500 })
+        fake.on({ model: "text-embedding-3-small" }, { status: 503 })
         await assert.rejects(router.embeddings({ model: "text-embedding-3-small", input: "a" }), (error: unknown) => error instanceof AiRouterError && error.errorClass === "transient")
         assert.ok(fake.calls.every((call) => call.model !== "text-embedding-3-large"))
     })
@@ -227,8 +227,8 @@ describe("virtual key scopes at the gateway", () => {
     test("a direct embeddings model never falls back to another model", async () => {
         const h = await harness({}, (fake) => ({ providers: providers(), defaults: { fallbacks: ["text-embedding-3-large"] }, fetch: fake.fetch, random: () => 0.5, resilience: { backoff: { baseMs: 1, maxMs: 1 } } }))
         const key = await h.key({ profiles: [], models: ["text-embedding-3-small", "text-embedding-3-large"] })
-        h.fake.on({ model: "text-embedding-3-small" }, { status: 500 })
-        h.fake.on({ model: "openai/text-embedding-3-small" }, { status: 500 })
+        h.fake.on({ model: "text-embedding-3-small" }, { status: 503 })
+        h.fake.on({ model: "openai/text-embedding-3-small" }, { status: 503 })
         const reply = await http(h.url, "/v1/embeddings", { key, body: { model: "text-embedding-3-small", input: "a" } })
         assert.equal(reply.status, 502)
         assert.ok(h.fake.calls.every((call) => call.model !== "text-embedding-3-large"))

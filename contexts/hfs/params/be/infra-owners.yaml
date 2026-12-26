@@ -43,15 +43,16 @@ data:
     "@keyv/redis": [integrations/cache, integrations/redis]
     cache-manager-redis-yet: [integrations/cache, integrations/redis]
     cache-manager-ioredis-yet: [integrations/cache, integrations/redis] # the Redis hub and the sharded socket.io adapter of platform/realtime
-    bullmq: [platform/queue] # pattern queue: BullMQ jobs and job schedulers (the relay of the outbox into queues)
+    "@starci/jobs": [platform/jobs] # patterns queue and fenced-job: the outbox, its relay, BullMQ, the fence and the effects, registered by its one glue
+    bullmq: [platform/queue] # a dependency of @starci/jobs; `platform/queue` is the copy of an app that has not adopted the package yet
     "@nestjs/bullmq": [platform/queue]
     bull: [platform/queue]
     "@nestjs/bull": [platform/queue]
     kafkajs: [] # pattern event-bus: Kafka is the only event transport
     "@starci/bus": [platform/event-bus, integrations/bus]
     nats: []
-    "@nestjs/schedule": [] # schedules are BullMQ job schedulers of platform/queue, never in-process Nest cron
-    cron: [] # schedules are BullMQ job schedulers of platform/queue, never node cron
+    "@nestjs/schedule": [] # schedules are job schedulers of @starci/jobs, never in-process Nest cron
+    cron: [] # schedules are job schedulers of @starci/jobs, never node cron
     eventemitter2: []
     setInterval: [platform/retry, platform/event-bus, platform/queue, platform/http, platform/realtime]
     setTimeout: [platform/retry, platform/event-bus, platform/queue, platform/http]

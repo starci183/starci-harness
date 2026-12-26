@@ -1,2 +1,2 @@
 holds: which capability may import a library, calls to the outside, the folder of a provider, cache keys
-slots: [be.platform.event-bus, be.platform.queue, be.platform.jobs, be.platform, be.integrations]
+slots: [be.platform.event-bus, be.platform.jobs, be.platform, be.integrations]

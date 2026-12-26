@@ -1,3 +1,3 @@
-export { @@Queue@@Module } from "./@@queue@@.module"
-export { @@Queue@@Queue, @@queueUpper@@_QUEUE } from "./@@queue@@.queue"
-export type { @@Queue@@Payload } from "./@@queue@@.queue"
+export { @@queueUpper@@_JOB } from "./@@queue@@.contracts"
+export { @@Queue@@ProducerModule } from "./@@queue@@.module"
+export { @@Queue@@Queue } from "./@@queue@@.queue"

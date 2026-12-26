@@ -1,5 +1,5 @@
 ask: What does BE_JOB_WRITE_OUTSIDE_OWNER require?
-answer: The job entity is written only by `platform/jobs`.
+answer: The job entity is written only by `platform/jobs`, whose writes are those of `@starci/jobs`.
 data:
   code: "BE_JOB_WRITE_OUTSIDE_OWNER"
   failureCodes: ["BE_JOB_WRITE_OUTSIDE_OWNER"]

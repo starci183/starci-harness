@@ -1,6 +1,6 @@
-// `starci app add queue|job` in an app (R212): the queue is the BullMQ adapter on the declared Redis. The outbox and job tables are a
-// db migration; the SQL names the schema hfs.json `databases` gives the database; and the queue options read the Redis password of its sealed secret. The verb also
-// declares redis in hfs.json sides.be.backing with its bullmq client, and renders the one declared Redis into every docker-swarm
+// `starci app add queue|job` in an app (R212): the queues and jobs are @starci/jobs on the declared Redis, and platform/jobs is its glue. The outbox and job
+// tables are a copy of the package's migration; the SQL names the schema hfs.json `databases` gives the database; and the settings read the Redis password of its sealed secret. The verb also
+// declares redis in hfs.json sides.be.backing, adds the package at its canon pin, and renders the one declared Redis into every docker-swarm
 // environment of the stack: the stateful component, its backup and restore record, the sealed redis-password member and its grants,
 // the AOF service on a named volume and an internal network, and the images lock.
 import { databaseOf, migrationsDirOf } from './migrations-dir.mjs';
@@ -11,9 +11,8 @@ import path from 'node:path';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { configuredRecipients } from '../runtime/scripts/hfs/secret-init.mjs';
 import { materializeDeclaredPlaceholders } from '../runtime/scripts/hfs/sealed-members.mjs';
-import { REDIS_IMAGE, TEMPLATES_DIR, redisDevScripts, render } from '../managed/index.mjs';
+import { REDIS_IMAGE, TEMPLATES_DIR, redisDevScripts } from '../managed/index.mjs';
 import { byCodeUnit } from '../lint/order.mjs';
-import { withSqlIdentifierError } from './add-database.mjs';
 import { jsonText, packageJsonText } from './app.mjs';
 import { bundledPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 import { registerPackageExports } from './package-exports.mjs';
@@ -46,27 +45,6 @@ interface Repo {
 /** The pattern topics whose templates this package carries; `starci app add` refuses the other adapted topics. */
 export const ADAPTED_TOPICS = Object.freeze(['jobs', 'queues']);
 
-/** The services of platform/jobs the jobs capability adds beside its tree, each with its spec: bounded retention pruning and the closure of handed-over jobs after a restore. */
-export const PRUNE_FILES: ReadonlyArray<readonly [string, string]> = Object.freeze([
-  ['be/src/modules/platform/jobs/job-prune.service.ts', 'jobs/platform/job-prune.service.ts.tpl'],
-  ['be/src/modules/platform/jobs/job-prune.service.spec.ts', 'jobs/platform/job-prune.service.spec.ts.tpl'],
-  ['be/src/modules/platform/jobs/job-closure.service.ts', 'jobs/platform/job-closure.service.ts.tpl'],
-  ['be/src/modules/platform/jobs/job-closure.service.spec.ts', 'jobs/platform/job-closure.service.spec.ts.tpl'],
-]);
-
-/** The first queue takes its retention windows from package.json. Further additions keep the installed policy. */
-function retentionFiles(repoRoot: string): GeneratedFile[] {
-  const base = 'be/src/modules/platform/queue/retention.policy';
-  if (fs.existsSync(path.join(repoRoot, base + '.ts'))) return [];
-  const policy = template('be/patterns/queues/platform/retention.policy.ts.tpl');
-  const spec = template('be/patterns/queues/platform/retention.policy.spec.ts.tpl');
-  const input: unknown = JSON.parse(read(path.join(repoRoot, 'package.json'))).starci?.jobRetention;
-  return [
-    { relative: base + '.ts', text: input === undefined ? policy : renderRetention(input, policy) },
-    { relative: base + '.spec.ts', text: spec },
-  ];
-}
-
 const retentionRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -79,25 +57,29 @@ function retentionWindow(value: unknown): string {
   return '{ ' + fields.map(key => key + ': ' + String(value[key])).join(', ') + ' }';
 }
 
-/** Render only validated numeric values and literal kind names into the policy. */
+/** The jobs settings with the windows of the app's `starci.jobRetention`: only validated numeric values and literal kind names are written. */
 export function renderRetention(input: unknown, source: string): string {
   if (!retentionRecord(input) || input.schema !== 'starci/job-retention' || !retentionRecord(input.kinds) || Object.keys(input).length !== 3) {
     throw new ScaffoldError('HFS_ADD_RETENTION', 'Expected starci/job-retention with default and kinds');
   }
-  const entries = Object.entries(input.kinds).map(([kind, window]) => {
+  const kinds = Object.entries(input.kinds).map(([kind, window]) => {
     if (!/^[a-z][a-z0-9._-]{0,199}$/u.test(kind)) throw new ScaffoldError('HFS_ADD_RETENTION', 'Invalid queue kind');
-    return '    ' + JSON.stringify(kind) + ': ' + retentionWindow(window) + ',';
+    return `        ${JSON.stringify(kind)}: ${retentionWindow(window)},`;
   });
-  return source.replace(/const standard:[\s\S]*?\n\}\n/u, [
-    'const standard: JobRetention = ' + retentionWindow(input.default),
-    'const byKind: Readonly<Record<string, JobRetention>> = {', ...entries, '}', '',
+  return source.replace(/^(export const JOB_RETENTION: JobRetentionPolicy = )\{\n[\s\S]*?^\}$/mu, (_whole, head: string) => [
+    `${head}{`, `    default: ${retentionWindow(input.default)},`, ...(kinds.length === 0 ? ['    kinds: {},'] : ['    kinds: {', ...kinds, '    },']), '}',
   ].join('\n'));
 }
 
-/** The prune files of a jobs capability the verb adds for the first time; an app that already has platform/jobs keeps its own. */
-function pruneFiles({ beRoot, patterns }: { beRoot: string, patterns: readonly string[] }): GeneratedFile[] {
-  if (!patterns.includes('fenced-job') || fs.existsSync(path.join(beRoot, 'src', 'modules', 'platform', 'jobs', 'index.ts'))) return [];
-  return PRUNE_FILES.map(([relative, source]) => ({ relative, text: template(`be/patterns/${source}`) }));
+const JOBS_CONFIG = 'be/src/modules/platform/jobs/jobs.config.ts';
+
+/** The first queue takes its retention windows from package.json, in the settings of platform/jobs the verb just laid down; an app that already has them keeps its own. */
+function retentionPatch(repoRoot: string): (() => void) | null {
+  const input: unknown = JSON.parse(read(path.join(repoRoot, 'package.json'))).starci?.jobRetention;
+  const file = path.join(repoRoot, ...JOBS_CONFIG.split('/'));
+  if (input === undefined || fs.existsSync(file)) return null;
+  renderRetention(input, template('be/patterns/jobs/platform/jobs.config.ts.tpl')); // a wrong window is refused before anything is written
+  return () => fs.writeFileSync(file, renderRetention(input, read(file).replace(/\r\n/g, '\n')));
 }
 
 /** The e2e proof slot an app does not carry from a pattern; a pattern proves itself with optional integration specs (the topic's adapter proof). */
@@ -115,49 +97,24 @@ const quoted = (value: unknown) => JSON.stringify(value);
 const read = (file: string) => fs.readFileSync(file, 'utf8');
 const template = (relative: string) => read(path.join(TEMPLATES_DIR, ...relative.split('/'))).replace(/\r\n/g, '\n');
 
-const DATABASE_ERROR = 'be/src/modules/platform/database/errors/database.error.ts';
-
-/** Skeleton files the starter leaves out and the queue capabilities use, each from its skeleton template. */
-const SKELETON_FILES: ReadonlyArray<readonly [string, string]> = Object.freeze([
-  ['be/src/modules/platform/database/database.sql.ts', 'skeleton/src/modules/platform/database/database.sql.ts'],
-  ['be/src/modules/platform/primitives/sequence.policy.ts', 'skeleton/src/modules/platform/primitives/sequence.policy.ts'],
-]);
-
-/** The sql tag of the outbox and claim statements (with its identifier error) and the in-order relay the queue adapters walk their rows with. */
-function skeletonFiles(repoRoot: string): { created: GeneratedFile[], patches: FilePatch[] } {
-  const created = SKELETON_FILES.filter(([relative]) => !fs.existsSync(path.join(repoRoot, ...relative.split('/'))))
-    .map(([relative, source]) => ({ relative, text: render(template(`be/${source}`), {}) }));
-  const errorFile = path.join(repoRoot, ...DATABASE_ERROR.split('/'));
-  const before = fs.existsSync(errorFile) ? read(errorFile).replace(/\r\n/g, '\n') : null;
-  const after = before === null ? null : withSqlIdentifierError(before);
-  return { created, patches: after !== null && after !== before ? [{ file: errorFile, text: after }] : [] };
-}
-
-/** The capability tables a platform capability the verb adds for the first time needs, as one forward-only db migration. */
-function migrationFiles({ repoRoot, beRoot, patterns, now }: { repoRoot: string, beRoot: string, patterns: readonly string[], now: () => number }): GeneratedFile[] {
-  const candidates: Array<[string, string, string, string]> = [
-    ['queue-outbox', 'queue', 'queues/platform/queue-outbox.sql.tpl', 'queue'],
-    ['jobs', 'fenced-job', 'jobs/platform/jobs.sql.tpl', 'jobs'],
-  ];
-  const sections = candidates.filter(([, pattern, , capability]) => patterns.includes(pattern) && !fs.existsSync(path.join(beRoot, 'src', 'modules', 'platform', capability, 'index.ts')));
-  if (!sections.length) return [];
+/** The tables and functions `@starci/jobs` needs, a copy of its first migration, as one forward-only db migration of an app that has no platform/jobs yet. */
+function migrationFiles({ repoRoot, beRoot, now }: { repoRoot: string, beRoot: string, now: () => number }): GeneratedFile[] {
+  if (fs.existsSync(path.join(beRoot, 'src', 'modules', 'platform', 'jobs', 'index.ts'))) return [];
   const dir = migrationsDirOf(repoRoot);
   const folder = path.join(repoRoot, dir);
   const migrations = fs.existsSync(folder) ? fs.readdirSync(folder).filter((file) => MIGRATION.test(file)).sort(byCodeUnit) : [];
-  const latest = migrations.at(-1)?.slice(0, 14);
-  const stamp = nextMigrationStamp(now, latest);
   const { roles: { app: appRole }, schema } = databaseOf(repoRoot);
-  const text = sections.map(([, , source]) => template(`be/patterns/${source}`).replaceAll('@@appRole@@', appRole).replaceAll('@@schema@@', schema)).join('\n');
-  return [{ relative: `${dir}/${stamp}_${sections.map(([name]) => name).join('-')}.sql`, text }];
+  const text = template('be/patterns/jobs/platform/jobs.sql.tpl').replaceAll('@@appRole@@', appRole).replaceAll('@@schema@@', schema);
+  return [{ relative: `${dir}/${nextMigrationStamp(now, migrations.at(-1)?.slice(0, 14))}_jobs.sql`, text }];
 }
 
-/** The queue imports bullmq, which loads ioredis as an optional peer and cannot connect without it. */
-const QUEUE_CLIENTS = Object.freeze(['bullmq', 'ioredis']);
+/** The queues and jobs are this package's; BullMQ and its Redis client are its dependencies, imported by no app file. */
+const QUEUE_CLIENTS = Object.freeze(['@starci/jobs']);
 
 /**
- * hfs.json declares redis in sides.be.backing; the package.json gains the queue's clients at their canon pins, and the managed
+ * hfs.json declares redis in sides.be.backing; the package.json gains @starci/jobs at its canon pin, and the managed
  * development scripts of the declared Redis that the managed templates render for it. Each is added when it is missing, so a Redis an
- * earlier capability declared (a cache on ioredis) still gains bullmq; a file already complete is left alone.
+ * earlier capability declared (a cache on ioredis) still gains the package; a file already complete is left alone.
  */
 function declarationPatches(repoRoot: string, project: string): FilePatch[] {
   const packageFile = path.join(repoRoot, 'package.json');
@@ -166,7 +123,7 @@ function declarationPatches(repoRoot: string, project: string): FilePatch[] {
   return [backingPatch(repoRoot), { file: packageFile, text: packageJsonText(pkg) }].filter((patch) => patch.text !== read(patch.file));
 }
 
-/** hfs.json with redis in sides.be.backing, the Redis the queue's clients connect to. */
+/** hfs.json with redis in sides.be.backing, the Redis the queues live in. */
 function backingPatch(repoRoot: string): FilePatch {
   const file = path.join(repoRoot, 'hfs.json');
   const declaration = JSON.parse(read(file));
@@ -489,14 +446,17 @@ function stackFiles(repoRoot: string, { project, consumers }: { project: string,
 export function planQueue({ repoRoot, repo, noun, patterns, now }: { repoRoot: string, repo: Repo, noun: string, patterns: readonly string[], now: () => number }): { apply(): string[] } | null {
   if (!['queue', 'job'].includes(noun)) return null;
   const beRoot = path.join(repoRoot, 'be');
+  if (fs.existsSync(path.join(beRoot, 'src', 'modules', 'platform', 'queue', 'index.ts'))) {
+    throw new ScaffoldError('HFS_ADD_JOBS_OWN_PLATFORM', `add ${noun} writes code that stands on @starci/jobs, and this app still carries a platform/queue of its own. Adopt the package first (contexts/code/be/jobs/own-platform.yaml), or write this one after a queue or job beside it`);
+  }
   const needsWorker = !(repo.sides?.be?.apps ?? []).some((app) => app.kind === 'worker');
   const consumers = needsWorker ? ['worker'] : queueServicesOf(repo);
-  const migrations = migrationFiles({ repoRoot, beRoot, patterns, now });
-  const database = skeletonFiles(repoRoot);
+  const migrations = migrationFiles({ repoRoot, beRoot, now });
+  const retain = retentionPatch(repoRoot);
   const declaration = declarationPatches(repoRoot, repo.project);
   const stack = stackFiles(repoRoot, { project: repo.project, consumers });
-  const created = [...migrations, ...retentionFiles(repoRoot), ...pruneFiles({ beRoot, patterns }), ...database.created, ...stack.created];
-  const patches = [...database.patches, ...declaration, ...stack.patches];
+  const created = [...migrations, ...stack.created];
+  const patches = [...declaration, ...stack.patches];
   const clashes = created.filter((entry) => fs.existsSync(path.join(repoRoot, ...entry.relative.split('/')))).map((entry) => entry.relative);
   if (clashes.length) throw new ScaffoldError('HFS_ADD_EXISTS', `add ${noun} would overwrite ${clashes.join(', ')}`);
   return {
@@ -507,11 +467,9 @@ export function planQueue({ repoRoot, repo, noun, patterns, now }: { repoRoot: s
         fs.writeFileSync(target, entry.text);
       }
       for (const patch of patches) fs.writeFileSync(patch.file, patch.text);
+      retain?.();
       const workerFiles = needsWorker ? ensureWorkerApp({ root: repoRoot }) : [];
-      const exported = [
-        ...registerPackageExports({ root: repoRoot, generator: 'queue' }),
-        ...(patterns.includes('fenced-job') ? registerPackageExports({ root: repoRoot, generator: 'jobs' }) : []),
-      ];
+      const exported = ['queue', ...(patterns.includes('fenced-job') ? ['jobs'] : [])].flatMap((generator) => registerPackageExports({ root: repoRoot, generator }));
       const sealed = sealRedisMembers(repoRoot, stack.environments);
       const changed = patches.map((patch) => path.relative(repoRoot, patch.file).split(path.sep).join('/'));
       return [...new Set([...created.map((entry) => entry.relative), ...changed, ...workerFiles, ...exported, ...sealed])];

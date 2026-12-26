@@ -4,6 +4,9 @@ answer: When `LOKI_URL` is set; on a server the stack sets the `LOKI_*` keys of 
 rows:
   - when: a batch cannot be sent
     then: it is dropped, never queued again; the service goes on, and stderr says `platform.logging.loki.unreachable` at most once a minute
+  - when: a line is pushed
+    then: "it carries `level`, `event`, `time`, `correlationId`, `errorName` and `errorCode` alone, each only when shaped like a code; the message, the
+      stack and every field of the caller stay in the line on stdout and stderr"
   - { when: lines pile up, then: at most 10 000 are held; newer ones are dropped and counted }
   - { when: the labels of a stream, then: "`stack`, `app`, `env`, `service`, `level` and `event`; ids stay in the line" }
   - { when: Loki stands behind a door, then: "`LOKI_BASIC_AUTH`, sealed, or `LOKI_BASIC_AUTH_FILE`, and `LOKI_TENANT`" }

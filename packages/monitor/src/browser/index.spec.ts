@@ -4,6 +4,7 @@ import { setTimeout as sleep } from "node:timers/promises"
 import { parseEnvelope } from "@sentry/core"
 import type { Event } from "@sentry/core"
 import { reportBrowserError, startBrowserMonitor } from "./index.ts"
+import { createBrowserCapture } from "./errors.ts"
 import type { BrowserMonitorConfig } from "./index.ts"
 import { openPage } from "../../test/fixtures/page.ts"
 
@@ -46,5 +47,22 @@ describe("startBrowserMonitor", () => {
             assert.equal(init.referrerPolicy, "no-referrer")
             assert.ok(typeof init.body === "string" && !init.body.includes("/orders/7"))
         }
+    })
+})
+
+describe("createBrowserCapture", () => {
+    it("leaves out a refusal of the back end, and sends its failure", async (t) => {
+        const sent: RequestInit[] = []
+        t.mock.method(globalThis, "fetch", (_input: unknown, init: RequestInit) => { sent.push(init); return Promise.resolve(new Response(null, { status: 200 })) })
+        const capture = createBrowserCapture(CONFIG)
+        // what a GraphQL client and its HTTP link throw when nobody catches them: the message is the back end's own sentence
+        capture(Object.assign(new Error("Lan already has an order"), { name: "CombinedGraphQLErrors" }), {}, "/")
+        capture(Object.assign(new Error("you may not see this"), { name: "ServerError", statusCode: 403 }), {}, "/")
+        capture(Object.assign(new Error("the server answered 502"), { name: "ServerError", statusCode: 502 }), {}, "/")
+        const refusal = Object.assign(new Error("Lan has no access"), { name: "CombinedGraphQLErrors" })
+        capture(new Error("the page could not load", { cause: refusal }), {}, "/")
+        await sleep(100)
+        // a fault of the page that holds a refusal is sent without it
+        assert.deepEqual(sent.map((init) => eventOf(init).exception?.values?.map((value) => value.value)), [["the server answered 502"], ["the page could not load"]])
     })
 })

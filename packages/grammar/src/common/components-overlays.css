@@ -607,7 +607,7 @@
      * `--<tone>-soft`, words and mark `--<tone>-soft-foreground`, the border a 24% film of that ink); an info toast (informative, neutral,
      * unavailable, pending) is the white surface with the hairline border and the muted mark. The mark is the bare 24px Heroicon, never a dot.
      * Title 14/20 at 500, at most two description lines 14/20 at 400, the close button level with the title, at most one action under the words.
-     * At most three toasts, newest nearest the edge; the rest are one "+N" row. Bottom end on a desktop; the full-width bottom band on a phone.
+     * At most three toasts (one on a narrow window with an overlay open), newest nearest the edge; the rest are one "+N" row. Bottom end on a desktop; the full-width bottom band on a phone.
      * On a narrow window `useToasterLift` keeps the toasts in the part a keyboard leaves and leaves the band that would lie on the control just pressed, the field in
      * focus or a field's error for the other one (`data-grammar-toaster-away`).
      */

@@ -2,12 +2,17 @@ ask: How does a dead letter run again?
 answer: It goes back to the queue as `<jobKey>.r<resume_count>` and claims its own row, so its recorded steps and their outputs stay, and no outside
   effect repeats.
 rows:
-  - { when: a new build starts, then: "`ParkedJobResumerService` hands back every dead letter at boot, without a new item" }
-  - when: the sweep `parked-jobs:sweep` runs in the worker
-    then: it hands back only transient ones, each a bounded number of times, without a new item
+  - { when: a new build starts, then: "it hands back at boot every dead letter another build set aside, without a new item" }
+  - when: the sweep of `@starci/jobs` runs, every 15 minutes, without the app scheduling it
+    then: "it hands back transient ones, and those another build set aside after this one had started, each a bounded number of times, without a new item"
+  - when: "its declaration says `resume: 'person'`"
+    then: neither a build nor the sweep hands it back
   - { when: a person resumes it, then: "one job, as a new episode with an item of its own; a hand-over that fails is thrown, so the request is tried again and then told, never only logged" }
+  - when: a restore closed it (`JobClosureService`)
+    then: "only a person resumes it, by the id the closing told; its once key stays taken, so a second enqueue does not run it again. What it stood for happens no more by itself, so the app writes an item for its staff
+      from each job `closeSent(report)` hands over, in the transaction of the closing, and `job_belongs` answers whose the job is where the payload does not say it. `cli queues close-sent` takes the item from the provider `closedJobs` names, and closes nothing until there is one"
   - when: an id is made for the broker
     then: "it holds no colon: BullMQ refuses a custom id with one. The tick of a scheduler, whose own id has colons, takes part as `tickDeliveryId` writes it"
 why: "A hand-back the broker refuses leaves the job parked for good, and a stand-in for the broker that takes any id does not show it."
-held: [ "proof-lane: R155 asks for `fenced-job/resumed-job-runs-again`, on the real broker", "review: the platform's specs, and two specs of each chain, one killed between two steps and one that fails for good and is resumed" ]
+held: [ "proof-lane: R155 asks for `fenced-job/resumed-job-runs-again`, on the real broker", "review: the specs of `@starci/jobs`, and two specs of each chain, one killed between two steps and one that fails for good and is resumed" ]
 see: [ code/be/jobs/resume, code/be/jobs/effect ]

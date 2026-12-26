@@ -2,6 +2,18 @@
 
 Earlier history is in git.
 
+## 1.0.49 - 2026-12-26
+
+- Fixed: over an open overlay on a narrow window the toasts leave its head and commands free, with `@starci/grammar` 0.64.136. App follow-up: none.
+- Fixed: `release publish` logs what npm said for each package it accepted, and all of it for one the registry never serves, where an accepted publish left no word in CI's log. App follow-up: none.
+- Fixed: `cache-verify` on main went red at every release, its 40 minute run ending after npm served the pins and before the CLI followed them; it now writes that skew as a note (`check pins --note-own-version`). The release gate and publication refuse it as before. App follow-up: none.
+- Added: `@starci/jobs` 0.1.0, the background jobs of a back end as a package: the outbox a relay follows until each job is done, the claim, its lease and fence, the retries, setting a job aside and running it again, the ledger of outside acts. An app keeps its jobs, its tables and whom to tell; the package refuses to start on a database that lacks the migration it needs, and names the file (`contexts/code/be/jobs/schema-version.yaml`).
+- Changed: `starci app add queue`, `add job` and `add worker` write a thin `platform/jobs` on that package, with `@starci/hfs` and `@starci/eslint-canon-be`. App follow-up: in the changelogs of those packages; nivoos and starci-next each adopt the package in one lane, miamia has nothing to do.
+- Added: `@starci/monitor` 0.1.2: a gauge of how long a long-running job has run, and the error that ends a process reaches the tracker. App follow-up: none.
+- Fixed: the logger of the skeleton loses no waiting line when an app stops or crashes, and a Loki push names no one, with `@starci/hfs` 6.18.97. App follow-up: in its changelog.
+- Breaking: `@starci/ai-router` 0.11.0 does not make a call that may be paid already again by itself. App follow-up: in its changelog.
+- Fixed: `@starci/test-world` 2.2.11 keeps an idle connection of its fakes open. App follow-up: none.
+
 ## 1.0.48 - 2026-12-26
 
 - Added: the chart `charts/monitor` carries the monitoring centre on Kubernetes (Prometheus, Alertmanager, Loki, Grafana, Tempo, blackbox, GlitchTip, the ingest door and the Telegram bot), with the image recipe `images/monitor-bot`. Alerts, boards and the bot's messages are in Vietnamese. App follow-up: none.

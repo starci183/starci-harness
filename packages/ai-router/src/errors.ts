@@ -1,6 +1,7 @@
 import { DomainError } from "@starci/common"
 import { classifyFailure } from "./classify.ts"
-import type { ErrorClass } from "./types.ts"
+import { outcomeOfClass } from "./outcome.ts"
+import type { ErrorClass, RequestOutcome } from "./types.ts"
 
 /** One failed attempt as an error lists it: where it went and why it failed, never a key value. */
 export interface AttemptFailure {
@@ -10,6 +11,8 @@ export interface AttemptFailure {
     readonly errorClass: ErrorClass
     readonly status?: number
     readonly message: string
+    /** Whether the provider may have done this one. */
+    readonly outcome: RequestOutcome
 }
 
 /** The fields an `AiRouterError` is built from. */
@@ -25,6 +28,8 @@ export interface AiRouterErrorInit {
     readonly afterFirstToken?: boolean
     /** Epoch milliseconds a 429 asked to wait until. */
     readonly retryAt?: number
+    /** Whether a provider may have done what the call asked; absent: what the class says by itself. */
+    readonly outcome?: RequestOutcome
 }
 
 const RETRYABLE: ReadonlySet<ErrorClass> = new Set<ErrorClass>(["rate_limit", "quota", "auth", "transient", "timeout", "network", "stream"])
@@ -54,9 +59,12 @@ export const AI_ROUTER_ERROR_CODES: Readonly<Record<ErrorClass, `AI_ROUTER_${Upp
 /** A code of `AiRouterError`: `AI_ROUTER_` and its error class in upper case. */
 export type AiRouterErrorCode = (typeof AI_ROUTER_ERROR_CODES)[ErrorClass]
 
-/** The one error the router throws, a `DomainError` of `@starci/common` coded by its class. `errorClass` says why; `attempts` lists every failed attempt of the call; `message` is the sentence, never the code. */
+/** The one error the router throws, a `DomainError` of `@starci/common` coded by its class. `errorClass` says why; `outcome` whether a provider may have done and billed the request all the same; `attempts` lists every failed attempt of the call; `message` is the sentence, never the code. */
 export class AiRouterError extends DomainError<AiRouterErrorCode> {
     readonly errorClass: ErrorClass
+    /** What became of the whole call, not of its last attempt: `unknown` as soon as one attempt may have been done. */
+    readonly outcome: RequestOutcome
+    /** True when the same call may be made again without paying twice and may then succeed. */
     readonly retryable: boolean
     readonly status: number | undefined
     readonly provider: string | undefined
@@ -73,7 +81,8 @@ export class AiRouterError extends DomainError<AiRouterErrorCode> {
         this.message = init.message
         this.name = "AiRouterError"
         this.errorClass = init.errorClass
-        this.retryable = isRetryable(init.errorClass)
+        this.outcome = init.outcome ?? outcomeOfClass(init.errorClass)
+        this.retryable = this.outcome === "not_made" && isRetryable(init.errorClass)
         this.status = init.status
         this.provider = init.provider
         this.key = init.key

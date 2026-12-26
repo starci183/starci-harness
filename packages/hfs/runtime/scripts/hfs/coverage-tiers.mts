@@ -4,7 +4,7 @@
 // default tier; `newCode.coverage`: the patch bar), read through coverageBar. WHICH module is in which tier is the app's: module
 // names differ per app, so hfs.json declares them in `sides.be.coverageTiers`, a map from a tier to the modules it holds:
 //
-//   "coverageTiers": { "A": ["domain/billing", "platform/outbox"], "C": ["integrations/*", "platform/*"] }
+//   "coverageTiers": { "A": ["domain/billing", "platform/jobs"], "C": ["integrations/*", "platform/*"] }
 //
 // An entry is `<layer>/<module>` (a folder of be/src/modules/<layer>/, where `*` stands for any characters of the module name) or
 // `packages/<name>` (a root workspace package). A module no entry names is in the default tier. When several entries name a module,

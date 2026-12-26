@@ -113,7 +113,7 @@ describe("images", () => {
 
     test("a 503 is transient and retryable, a 401 is auth, a 400 is the caller's", async () => {
         const run = (status: number, body: unknown = {}): Promise<MediaError> => failure(createMedia({ env: { OPENAI_API_KEY: "k" }, fetch: fake(() => json(body, status)).fetch }).generateImage({ prompt: "x", model: "gpt-image-2.5-flare" }))
-        const down = await run(503)
+        const down = await run(503, { error: { message: "busy" } })
         assert.equal(down.failureClass, "transient")
         assert.equal(down.retryable, true)
         assert.equal(down.code, "AI_ROUTER_MEDIA_TRANSIENT")

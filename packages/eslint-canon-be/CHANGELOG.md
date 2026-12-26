@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 3.28.31 - 2026-12-26
+
+- Changed: the rules on jobs, outside acts and text for people know the types of `@starci/jobs` as they know those of an app's own `platform/jobs`, `platform/effects` and `platform/queue`: `FencedProcessor`, `JobStep`, `defineJob`, `JobProgressTopic`, `Effects`, `OutsideReads`. Without it an app that adopts the package would lose them in silence. App follow-up: none.
+
 ## 3.28.30 - 2026-12-25
 
 - Changed: `third-party-import-owner` counts `@starci/monitor` among the shared words of a back end, as `@starci/common`: a metric is declared beside the code it measures.

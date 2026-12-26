@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.2.11 - 2026-12-26
+
+- Fix: the fakes and their control channel no longer close an idle connection after 5 seconds. A spec or an app whose process was busy that long reused the closed connection and failed with `ECONNRESET`.
+
 ## 2.2.10 - 2026-12-26
 
 - New: `stacks: { nats: {} }` runs the stack definition's NATS with JetStream, one container per data slot, and wires it as `w.nats`. `world.infra.nats` has the outages of every service and `loseData()`, which brings the server back empty. A world that does not declare it sees no difference. App follow-up: none.

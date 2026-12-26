@@ -94,7 +94,8 @@ export interface LocalProbeOptions {
 }
 
 function fail(errorClass: ErrorClass, message: string, status?: number): AiRouterError {
-    return new AiRouterError({ errorClass, message, ...(status === undefined ? {} : { status }) })
+    // A question about its models: no model runs for it, so asking again costs nothing.
+    return new AiRouterError({ errorClass, message, outcome: "not_made", ...(status === undefined ? {} : { status }) })
 }
 
 async function get(url: string, options: LocalProbeOptions): Promise<Response> {

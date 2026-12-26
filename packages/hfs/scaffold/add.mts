@@ -31,7 +31,7 @@ import { addFeOverlay } from './add-fe-overlay.mjs';
 import { addFeLayout } from './add-fe-layout.mjs';
 import { ensureCliApp } from './add-cli.mjs';
 import { ensureWorkerApp } from './add-worker.mjs';
-import { ensureQueuesCli } from './queues-cli.mjs';
+import { ensureQueuesCli, queuesCliNotes } from './queues-cli.mjs';
 import { addWebhookInbox } from './add-webhook-inbox.mjs';
 import { ScaffoldRefusal } from './scaffold-gate.mjs';
 import { planQueue } from './add-queue.mjs';
@@ -170,7 +170,7 @@ function writeKind({ repoRoot, noun, name, options, now, manifest, repo, spec: d
   // A graphql door needs the GraphQL server's runtime peers; a rest door is served by the swagger-described controllers the starter already carries.
   const graphqlDoor = noun === 'api' && !rest ? ensureGraphqlPeers(repoRoot) : [];
   const registered = register({ declarationFile, spec: { patterns, trigger: spec.trigger, optionalSlots: noun === 'api' ? [rest ? REST_CONTRACT_SLOT : GRAPHQL_CONTRACT_SLOT] : [] } });
-  const notes = [...(bootstrapCreated.length ? [CLI_INSTALL] : []), ...(noun === 'api' && rest ? [REST_EMIT] : []), ...(noun === 'webhook' ? [WEBHOOK_BUS] : [])];
+  const notes = [...(bootstrapCreated.length ? [CLI_INSTALL] : []), ...(noun === 'api' && rest ? [REST_EMIT] : []), ...(noun === 'webhook' ? [WEBHOOK_BUS] : []), ...queuesCliNotes([...bootstrapCreated, ...queuesCli])];
   return { created: [...bootstrapCreated, ...planned.map((file) => path.relative(repoRoot, file.absolute).replaceAll('\\', '/')), ...platformCreated, ...inboxCreated, ...queueBacking, ...queuesCli, ...graphqlDoor], registered, ...(notes.length ? { notes } : {}) };
 }
 

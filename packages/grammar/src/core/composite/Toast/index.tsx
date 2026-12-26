@@ -11,7 +11,7 @@ import { STATUS_GLYPH } from "../../leaf/Icon/statusGlyph.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { useOverlayContainer } from "../../overlayScope.js"
 import type { NoChildren } from "../../tier.js"
-import { usePressedControl, useToasterLift } from "./lift.js"
+import { useOverOverlay, usePressedControl, useToasterLift } from "./lift.js"
 import { toastTimeoutFor } from "./timeout.js"
 
 export type ToastAction = {
@@ -273,7 +273,7 @@ export type ToasterProps = {
     readonly queue?: ToastQueue
     /** Default `bottom-end`; on a phone every placement is the full-width bottom or top band. */
     readonly placement?: ToasterPlacement
-    /** How many toasts are drawn at once; older ones collapse into the one `moreLabel` row. Default 3. */
+    /** How many toasts are drawn at once; older ones collapse into the one `moreLabel` row. Default 3; one, on a narrow window with an overlay open. */
     readonly maxVisible?: number
 }
 
@@ -373,7 +373,8 @@ export const ToastRegionView = ({
     const [polite, setPolite] = useState(SILENT)
     const [assertive, setAssertive] = useState(SILENT)
     const announced = useRef(new Map<string, number>())
-    const visible = useMemo(() => toasts.slice(0, Math.max(1, maxVisible)), [toasts, maxVisible])
+    const isOverOverlay = useOverOverlay(toasts.length > 1)
+    const visible = useMemo(() => toasts.slice(0, isOverOverlay ? 1 : Math.max(1, maxVisible)), [toasts, maxVisible, isOverOverlay])
 
     useEffect(() => queue.attach({ id, rank }), [queue, id, rank])
     usePressedControl()
@@ -413,7 +414,8 @@ export const ToastRegionView = ({
  * Mount it once inside the app's `GrammarRoot`; wherever that is, it renders into that root, as every overlay does. A
  * queue is drawn by ONE region: when several `Toaster`s attach to the same queue, the first `Toaster` draws and the rest
  * render nothing, so a toast never appears twice. At most `maxVisible` toasts are drawn, newest nearest the screen edge (at the bottom for a
- * bottom placement); the rest collapse into one `moreLabel` row. Bottom end on a desktop, the full-width bottom band on a phone; out of the way of the
+ * bottom placement); the rest collapse into one `moreLabel` row. On a narrow window with an overlay open only the newest is drawn and the others are
+ * counted in that row, so the overlay's head and commands keep their room. Bottom end on a desktop, the full-width bottom band on a phone; out of the way of the
  * commands of an open overlay and of whatever a page pins at its foot.
  * Announcements go through two persistent, visually hidden live regions (polite `role="status"`, assertive `role="alert"`). They and the toasts are React
  * Aria's top layer: with a `Dialog`, an `AlertDialog` or a `Drawer` open they are announced and pressed as ever, and no press on them closes it. F6 moves

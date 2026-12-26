@@ -140,15 +140,23 @@ function jobMethods(env: CanonEnv, declaration: ClassDeclaration, constructor: C
   if (canonicalConstructor(env, constructor)) excluded.add(constructor);
 }
 
+/** Where an app imports the outbox from: the glue of `@starci/jobs`, or the queue platform of an app that has not adopted it yet. */
+const QUEUE_HOMES = ['@modules/platform/jobs', '@modules/platform/queue'];
+
+/** `JOB.onceKey(payload)`, the key that makes a job exist once: the only call the arguments of an outbox write hold. */
+const isOnceKey = (env: CanonEnv, call: CallExpression): boolean => env.ts.isPropertyAccessExpression(call.expression) && call.expression.name.text === 'onceKey'
+  && call.arguments.every(argument => mapping(env, argument));
+
 function queueMethods(env: CanonEnv, declaration: ClassDeclaration, constructor: ConstructorDeclaration | undefined, excluded: Set<Node>): void {
-  const outbox = constructor?.parameters.find(parameter => portType(env, parameter.type, 'QueueOutbox', '@modules/platform/queue')
-    && decoratorsHave(env, parameter, 'InjectQueueOutbox', '@modules/platform/queue'));
+  const outbox = constructor?.parameters.find(parameter => QUEUE_HOMES.some(home => portType(env, parameter.type, 'QueueOutbox', home)
+    && decoratorsHave(env, parameter, 'InjectQueueOutbox', home)));
   if (!outbox || !env.ts.isIdentifier(outbox.name)) return;
+  const onceKey = (call: CallExpression): boolean => isOnceKey(env, call);
   for (const method of declaration.members) {
     if (!env.ts.isMethodDeclaration(method) || method.body?.statements.length !== 1) continue;
     const call = statementCall(env.ts, method.body.statements[0]);
     if (call && env.ts.isCallExpression(call) && receiverMember(env.ts, call) === outbox.name.text && env.ts.isPropertyAccessExpression(call.expression) && call.expression.name.text === 'write'
-      && call.arguments.length === 3 && call.arguments.every(argument => mapping(env, argument))) excluded.add(method);
+      && (call.arguments.length === 3 || call.arguments.length === 4) && call.arguments.every(argument => mapping(env, argument, onceKey))) excluded.add(method);
   }
   if (canonicalConstructor(env, constructor)) excluded.add(constructor);
 }
