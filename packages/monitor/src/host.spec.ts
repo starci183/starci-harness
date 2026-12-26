@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { it } from "node:test"
+import { setTimeout as sleep } from "node:timers/promises"
 import { runInNewContext } from "node:vm"
 import { Logger } from "@nestjs/common"
 import { codeOf, isQuiet, NEST_LOGGER, quietly, QuietLog, textOf } from "./host.ts"
@@ -37,4 +38,12 @@ it("an error of another realm still says what failed", () => {
     assert.equal(textOf(foreign), "Error: listen EACCES")
     assert.equal(codeOf(foreign), "EACCES")
     for (const without of [new Error("x"), "plain", undefined, { code: "not a code" }]) assert.equal(codeOf(without), "unknown")
+})
+
+it("a call that timed out or was aborted still says so", async () => {
+    // the reasons of an AbortSignal are DOMExceptions: errors, with a tag of their own
+    const expired = AbortSignal.timeout(1)
+    await sleep(20)
+    assert.match(textOf(expired.reason), /^TimeoutError: /u)
+    assert.match(textOf(AbortSignal.abort().reason), /^AbortError: /u)
 })

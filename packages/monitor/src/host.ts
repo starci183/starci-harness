@@ -71,10 +71,10 @@ export class QuietLog {
     }
 }
 
-/** The text of a failure of the package itself, for its line in the log. */
-// by the tag of the object and not by `instanceof`: an error of another realm (a test runner's world, a worker) is one all the same
-const isError = (cause: unknown): cause is Error => Object.prototype.toString.call(cause) === "[object Error]"
+// both ways: `instanceof` knows a DOMException (an abort, a time limit), the tag knows an error of another realm (a test runner's world, a worker)
+const isError = (cause: unknown): cause is Error => cause instanceof Error || Object.prototype.toString.call(cause) === "[object Error]"
 
+/** The text of a failure of the package itself, for its line in the log. */
 export const textOf = (cause: unknown): string => (isError(cause) ? `${cause.name}: ${cause.message}`.slice(0, 300) : "unknown failure")
 
 const CODE = /^[A-Z][A-Z0-9_]{1,63}$/u

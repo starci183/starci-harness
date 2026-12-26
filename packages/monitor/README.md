@@ -80,7 +80,7 @@ A label brings the closed list of its values. The start is refused (`MONITOR_MET
 
 ### Errors
 
-What a request, a GraphQL field or a job did not catch is sent once, with its stack, `<app>@<version>`, the route template and the correlation id. A refusal (`DomainError`, an `HttpException` below 500) is none. In the browser a GraphQL error or a 4xx answer nobody caught is none either. E-mails, phone numbers, tokens and long numbers are taken out of the message; a name in a sentence cannot be told from another word, so write none.
+What a request, a GraphQL field or a job did not catch is sent once, with its stack, `<app>@<version>`, the route template and the correlation id. A refusal (`DomainError`, an `HttpException` below 500) is none. In the browser a GraphQL error or a 4xx answer is none either, nobody caught it or `reportBrowserError` was given it, and it is left out of the causes of a fault. E-mails, phone numbers, tokens and long numbers are taken out of the message; a name in a sentence cannot be told from another word, so write none.
 
 ### Traces
 

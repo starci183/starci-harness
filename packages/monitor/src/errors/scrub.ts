@@ -18,7 +18,7 @@ const RULES: readonly (readonly [pattern: RegExp, put: string])[] = [
     [/(Failing row contains )[^]*$/gu, "$1[value]"],
     // The query of an address goes whole, to the next space, and before the credentials: the mark a credential leaves would end the match and
     // keep what stands behind it. A value in quotes right behind a `=` belongs to it.
-    [/\?[^\s"'<>=]{1,200}=(?:(?<==)(?:"[^"]*"?|'[^']*'?)|[^\s"'<>])*/gu, "?[query]"],
+    [/\?[^\s"'<>=]{1,200}=(?:(?<==)(?:"[^"]*"?|'[^']*'?)|[^\s"'<>]|'(?=[\w%&=]))*/gu, "?[query]"],
     // Credentials.
     [/\b([a-z][a-z0-9+.-]{1,20}:\/\/)[^\s/@]{1,300}@/giu, "$1[secret]@"],
     [/\beyJ[\w-]{5,}\.[\w-]+(?:\.[\w-]*)?/gu, "[secret]"],

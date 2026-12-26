@@ -27,6 +27,9 @@ const isClientRefusal = (cause: unknown): boolean => {
     return typeof status === "number" && status >= 400 && status < 500
 }
 
+/** A refusal of the back end: its message is the back end's own sentence, so it leaves neither as a fault nor as the cause of one. */
+const isRefusal = (cause: unknown): boolean => textOf(cause, "name") === "CombinedGraphQLErrors" || isClientRefusal(cause)
+
 /**
  * What is no fault of the page: an error the server rendered and told of itself (Next gives it a `digest`, a redirect and a 404 too), a request
  * the visitor walked away from, the notice of a browser about its own layout loop, a script an extension of the visitor brought, and a
@@ -35,8 +38,7 @@ const isClientRefusal = (cause: unknown): boolean => {
 const isNoFault = (cause: unknown): boolean =>
     textOf(cause, "digest") !== ""
     || textOf(cause, "name") === "AbortError"
-    || textOf(cause, "name") === "CombinedGraphQLErrors"
-    || isClientRefusal(cause)
+    || isRefusal(cause)
     || textOf(cause, "message").startsWith("ResizeObserver loop")
     || /^[^\n]*\n\s*(?:at .*)?[a-z-]+-extension:\/\//u.test(textOf(cause, "stack"))
 
@@ -54,6 +56,7 @@ export const createBrowserCapture = (config: BrowserMonitorConfig): BrowserCaptu
             parser: defaultStackParser,
             file: pageFile,
             debugIds: () => getFilenameToDebugIdMap(defaultStackParser),
+            omit: isRefusal,
         },
         perMinute: PER_MINUTE,
         perFault: PER_FAULT,

@@ -13,6 +13,8 @@ export interface EventOrigin {
     readonly file: (path: string) => FramePlace
     /** The ids a build with source maps gave its files, by the path the stack names. */
     readonly debugIds?: () => Readonly<Record<string, string>>
+    /** An error of the chain that must not leave at all: it is told without it. */
+    readonly omit?: (error: object) => boolean
 }
 
 /** Where a frame stands. */
@@ -115,7 +117,7 @@ const defined = (tags: EventDetails["tags"]): Record<string, string> =>
  * an address, breadcrumbs, the name of the host) can come in.
  */
 export const eventOf = (cause: unknown, origin: EventOrigin, details: EventDetails): Event => {
-    const errors = errorsOf(cause)
+    const errors = errorsOf(cause).filter((error) => origin.omit?.(error) !== true)
     const images = imagesOf(errors, origin)
     const values = errors.length === 0
         ? [{ type: "Error", value: scrubText(`thrown ${typeof cause}: ${String(cause)}`), mechanism: { type: "generic", handled: false } }]

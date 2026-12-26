@@ -4,7 +4,7 @@
 
 - Fixed: the query of an address in an error text is taken out whole before a credential in it is masked; a credential that was not the last parameter left the parameters behind it in the text.
 - Fixed: the line of a metrics port that cannot be taken names the error's code (`code`, such as `EADDRINUSE` or `EACCES`), and an error of another realm is no longer written as `unknown failure`.
-- Fixed: the browser sends no event for a refusal of the back end nobody caught (an error named `CombinedGraphQLErrors`, a `ServerError` with a 4xx status).
+- Fixed: the browser sends no event for a refusal of the back end nobody caught (an error named `CombinedGraphQLErrors`, a `ServerError` with a 4xx status), and leaves one out of the causes of a fault it does send.
 
 App follow-up: none.
 

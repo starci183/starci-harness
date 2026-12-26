@@ -59,7 +59,10 @@ describe("createBrowserCapture", () => {
         capture(Object.assign(new Error("Lan already has an order"), { name: "CombinedGraphQLErrors" }), {}, "/")
         capture(Object.assign(new Error("you may not see this"), { name: "ServerError", statusCode: 403 }), {}, "/")
         capture(Object.assign(new Error("the server answered 502"), { name: "ServerError", statusCode: 502 }), {}, "/")
+        const refusal = Object.assign(new Error("Lan has no access"), { name: "CombinedGraphQLErrors" })
+        capture(new Error("the page could not load", { cause: refusal }), {}, "/")
         await sleep(100)
-        assert.deepEqual(sent.map((init) => eventOf(init).exception?.values?.[0]?.value), ["the server answered 502"])
+        // a fault of the page that holds a refusal is sent without it
+        assert.deepEqual(sent.map((init) => eventOf(init).exception?.values?.map((value) => value.value)), [["the server answered 502"], ["the page could not load"]])
     })
 })
