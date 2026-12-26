@@ -138,3 +138,24 @@ export const tell = (outbox: QueueOutbox, tx: EntityManager, words: string) => o
         invalid: [{ filename: DOMAIN, code: copy("\"Your order is on its way\""), errors: [{ messageId: "notification" }] }],
     })
 })
+
+test("only the request stands inside outsideCall of the package: no database work", () => {
+    const head = `import { outsideCall } from "@starci/jobs"
+import type { EntityManager, Repository } from "typeorm"
+import { MailGateway } from "@modules/integrations/mailer/mail.gateway"
+declare const mail: MailGateway; declare const manager: EntityManager; declare const rows: Repository<{ id: string }>
+declare const load: (manager: EntityManager) => Promise<string>
+`
+    tester.run("job-effect-piece", jobEffectPiece, {
+        valid: [
+            { filename: DOMAIN, code: `${head}export const send = () => outsideCall(() => mail.send("1"))` },
+            { filename: DOMAIN, code: `${head}export const send = async () => { const id = await load(manager); return outsideCall(async () => { const at = id; return mail.send(at) }) }` },
+            { filename: DOMAIN, code: `${head}const outsideCall2 = (request: () => Promise<unknown>) => request(); export const run = () => outsideCall2(() => manager.query("select 1"))` },
+        ],
+        invalid: [
+            { filename: DOMAIN, code: `${head}export const send = () => outsideCall(async () => { await rows.findOneBy({ id: "1" }); return mail.send("1") })`, errors: [{ messageId: "database" }] },
+            { filename: DOMAIN, code: `${head}export const send = () => outsideCall(() => manager.transaction(async (tx) => { await tx.query("select 1"); await mail.send("1") }))`, errors: [{ messageId: "database" }] },
+            { filename: HANDLER, code: `${head}export const send = () => outsideCall(async () => mail.send(await load(manager)))`, errors: [{ messageId: "database" }] },
+        ],
+    })
+})

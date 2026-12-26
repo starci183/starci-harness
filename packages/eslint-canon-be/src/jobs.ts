@@ -16,10 +16,11 @@
 import { existsSync } from "node:fs"
 import ts from "typescript"
 import { keyName, walk } from "./lib/ast.ts"
-import { writtenEntityOrigins } from "./lib/entity-writes.ts"
+import { isDatabaseReceiver } from "./lib/db-writes.ts"
+import { isQueryBuilder, writtenEntityOrigins } from "./lib/entity-writes.ts"
 import { hfsOf, inTestWorld } from "./lib/hfs.ts"
-import { baseName, isCapabilityFile, isJobFollowType, isOwnedType, JOB_FOLLOW_CALLS, ownerNameOf } from "./lib/ports.ts"
-import { originsOfType, resolvedSymbol, typeOrigins, typed } from "./lib/types.ts"
+import { baseName, isCapabilityFile, isJobFollowType, isOwnedType, JOB_FOLLOW_CALLS, ownerNameOf, packageOfFile } from "./lib/ports.ts"
+import { isPackageType, originsOfType, resolvedSymbol, typeOrigins, typed } from "./lib/types.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
 import type { HfsView } from "./lib/hfs.ts"
@@ -38,6 +39,9 @@ const CONFIRM = "confirm"
 const NEXT = "next"
 const PROGRESS = "progress"
 const TOPIC = "topic"
+const OUTSIDE_CALL = "outsideCall"
+/** The `typeorm` repositories: they read and write beside the manager, data source and query runner. */
+const REPOSITORY_CLASSES: ReadonlyArray<string> = ["Repository", "TreeRepository", "MongoRepository"]
 const DEFINE_JOB = "defineJob"
 const PROGRESS_TOPIC = "JobProgressTopic"
 
@@ -262,6 +266,34 @@ const isDeclaredRead = (context: Context, callee: TSESTree.MemberExpression): bo
     return declaredReads(hfsOf(context), checker, checker.getTypeAtLocation(receiver)).has(callee.property.name)
 }
 
+/** True for `outsideCall` of `@starci/jobs`, however the app passes it on: judged by where the called symbol is declared. */
+const isOutsideCall = (context: Context, call: TSESTree.CallExpression): boolean => {
+    const callee = call.callee.type === "MemberExpression" ? call.callee.property : call.callee
+    if (callee.type !== "Identifier" || call.arguments.length !== 1) return false
+    const { checker, toTs } = typed(context)
+    const target = toTs(callee)
+    const symbol = resolvedSymbol(checker, target ? checker.getSymbolAtLocation(target) : undefined)
+    return symbol?.name === OUTSIDE_CALL && (symbol.declarations ?? []).some((declaration) => packageOfFile(declaration.getSourceFile().fileName) === "@starci/jobs")
+}
+
+/** True when the call runs on the database: its receiver, or an argument, is a typeorm manager, data source, repository or query builder. */
+const touchesDatabase = (context: Context, call: TSESTree.CallExpression): boolean => {
+    const onDatabase = (node: Node): boolean =>
+        isDatabaseReceiver(context, node) || isQueryBuilder(context, node) || REPOSITORY_CLASSES.some((name) => isPackageType(context, node, name, "typeorm"))
+    if (call.arguments.some((argument) => argument.type !== "SpreadElement" && onDatabase(argument))) return true
+    return call.callee.type === "MemberExpression" && onDatabase(call.callee.object)
+}
+
+/** The first database call inside the request handed to `outsideCall`, or undefined. A function passed by name is not followed. */
+const databaseCallIn = (context: Context, request: Node | undefined): TSESTree.CallExpression | undefined => {
+    if (request?.type !== "ArrowFunctionExpression" && request?.type !== "FunctionExpression") return undefined
+    let found: TSESTree.CallExpression | undefined
+    walk(request.body, (child) => {
+        if (!found && child.type === "CallExpression" && touchesDatabase(context, child)) found = child
+    })
+    return found
+}
+
 /** An outside call of a job is made by the effects piece: its intent row before the act, its result after. */
 export const jobEffectPiece: RuleModule = {
     meta: {
@@ -270,18 +302,24 @@ export const jobEffectPiece: RuleModule = {
         schema: [],
         messages: {
             outside: "`{{call}}` is an outside call of a job made without the effects piece. An act outside the database (a provider call, a mail, a paid model call, a write to an index) goes through `Effects.once(key, effect, { act, confirm?, ... })` of `@starci/jobs`: its intent row is committed before the act and its result after, so a crash between them is settled as the effect declares (`repeatable`, `confirm` or `person`) and never acted twice blind. A member that only reads the outside world has no intent to protect: its port declares it in `OutsideReads<\"member\">` of `@starci/jobs` (the port's interface extends it; a client class with no contract merges an interface of its own name that extends it); an undeclared member is an act.",
+            database: "`{{call}}` runs on the app's database inside `outsideCall`, which reads a failure of what stands in it as an answer of the other side: a database that refuses the connection would read as a request never sent, and an act that was made would be made again. Only the one request stands inside: read before it (`beforeActing(() => ...)`), write once `Effects.once` has answered.",
         },
     },
     create(context) {
         const hfs = hfsOf(context)
         const file = context.filename
         const inStep = hfs.slotOf(file) === "be.feature.jobs.steps"
-        const inDomain = hfs.tierOf(file) === "domain"
-        if (!inStep && !inDomain) return {}
+        const inJob = inStep || hfs.tierOf(file) === "domain"
+        const inTest = inTestWorld(hfs, file)
         return {
             CallExpression(node) {
+                if (!inTest && isOutsideCall(context, node)) {
+                    const call = databaseCallIn(context, node.arguments[0])
+                    if (call) context.report({ node: call, messageId: "database", data: { call: context.sourceCode.getText(call.callee) } })
+                    return
+                }
                 const callee = node.callee
-                if (callee.type !== "MemberExpression" || callee.computed) return
+                if (!inJob || callee.type !== "MemberExpression" || callee.computed) return
                 if (!inStep && !insideJobFunction(context, node)) return
                 const origins = typeOrigins(context, callee.object)
                 if (!origins.some((origin) => origin.module === null && hfs.tierOf(origin.file) === "integrations")) return

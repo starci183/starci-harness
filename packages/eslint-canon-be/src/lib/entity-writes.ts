@@ -13,7 +13,7 @@ import type { TypeOrigin } from "./types.ts"
 export const WRITE_METHODS = Object.freeze(["update", "save", "insert", "upsert", "delete", "remove", "increment", "decrement", "softDelete", "softRemove", "recover", "restore", "clear"])
 
 /** True when the node's type is a query builder of `typeorm` (`SelectQueryBuilder`, `UpdateQueryBuilder` ...). */
-const isQueryBuilder = (context: Context, node: Node): boolean => typeOrigins(context, node).some((origin) => origin.module === "typeorm" && origin.name.endsWith("QueryBuilder"))
+export const isQueryBuilder = (context: Context, node: Node): boolean => typeOrigins(context, node).some((origin) => origin.module === "typeorm" && origin.name.endsWith("QueryBuilder"))
 
 /** The declarations (class origins) of the entities a database write call targets, or `[]` when the node is not such a call. */
 export const writtenEntityOrigins = (context: Context, node: TSESTree.CallExpression): TypeOrigin[] => {
