@@ -44,4 +44,15 @@ describe("watchProcess", () => {
         stop()
         assert.deepEqual(calls, ["last", "in passing"])
     })
+
+    it("stands still once: the errors that follow while the process ends are sent in passing", () => {
+        const calls: string[] = []
+        const { events, watched } = emitter()
+        const stop = watchProcess(reporterOf(calls), undefined, watched)
+        events.on("uncaughtException", Object.assign(() => undefined, { [Symbol.for("starci.ends-process")]: true }))
+        events.emit("uncaughtExceptionMonitor", new Error("x"))
+        events.emit("uncaughtExceptionMonitor", new Error("y"))
+        stop()
+        assert.deepEqual(calls, ["last", "in passing"])
+    })
 })
