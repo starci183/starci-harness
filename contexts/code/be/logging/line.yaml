@@ -2,4 +2,13 @@ ask: What does a log line contain?
 answer: "One JSON object for each event, written by Winston inside `platform/logging`: the time of the `Clock`, the correlation id, the trace when the app traces (`code/be/monitor/start`), the fields with
   every credential masked (`log-redaction.policy.ts`), and name, message, code and stack of the cause. Information goes to stdout, warnings and errors
   to stderr, always."
+rows:
+  - when: the process ends, on a stop signal or an uncaught error
+    then: "it first waits until stdout and stderr are drained, 5 s at most, then ends (`drainOutputAtExit`, called in main.ts); what a reader has not taken
+      by then is lost, as is all that waits when the process is killed outright. After an uncaught error the listener is closed at once and then the app, so no new
+      connection and no new job is taken while it waits (a request on a connection already open may still arrive); a command line has nothing to close. A stopped process ends by its signal (143 for SIGTERM, not 0), which
+      nothing of ours reads as a fault"
+  - when: whoever reads the output stops reading
+    then: "the process goes on serving, nothing waits for the reader; past about 16 MB waiting on one stream further lines are dropped and counted, and one
+      `platform.logging.output.lost` line says how many once the reader is back. Mend the reader (runtime or collector)"
 held: [ "infra-import-owner: R90" ]

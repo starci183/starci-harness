@@ -8,6 +8,7 @@ import { LoggingLogEvent } from "./logging.log-events"
 import type { LoggingOptions } from "./logging.options"
 import type { LogFields, Logger } from "./logging.port"
 import { BoundedLokiTransport } from "./loki-transport.adapter"
+import { backlogGate } from "./process-output.adapter"
 
 type Level = "info" | "warn" | "error"
 
@@ -16,7 +17,7 @@ const LEVELS: Readonly<Record<Level, number>> = { error: 0, warn: 1, info: 2 }
 
 /** Where winston reads the finished line (triple-beam's MESSAGE) and where the adapter keeps the record it was built from. */
 const MESSAGE = Symbol.for("message")
-const RECORD = Symbol("platform.logging.record")
+const RECORD = Symbol.for("platform.logging.record")
 
 /** How often a Loki outage is reported on stderr at most. */
 const OUTAGE_REPORT_MS = 60_000
@@ -33,19 +34,23 @@ const lineFormat = format((info) => {
     return info
 })
 
-/** Keeps a line only on the transport its level belongs to (info on `out`, warn and error on `err`). */
-const levelsFormat = (levels: ReadonlyArray<string>) => format((info) => (levels.includes(info.level) ? info : false))()
+/**
+ * Keeps a line only on the transport its level belongs to (info on `out`, warn and error on `err`), and only while the gate of that
+ * stream lets it through (process-output.adapter.ts: a reader that stopped must not fill the memory).
+ */
+const levelsFormat = (levels: ReadonlyArray<string>, open: () => boolean) =>
+    format((info) => (levels.includes(info.level) && open() ? info : false))()
 
 /** The two console transports: stdout and stderr keep every line, so `docker logs` reads them whatever Loki does. */
-const consoleTransports = (out: Writable, err: Writable): Array<Transport> => [
-    new transports.Stream({ stream: out, eol: "\n", format: levelsFormat(["info"]) }),
-    new transports.Stream({ stream: err, eol: "\n", format: levelsFormat(["warn", "error"]) }),
+const consoleTransports = (out: Writable, err: Writable, onLost: (lost: number) => void): Array<Transport> => [
+    new transports.Stream({ stream: out, eol: "\n", format: levelsFormat(["info"], backlogGate(out, onLost)) }),
+    new transports.Stream({ stream: err, eol: "\n", format: levelsFormat(["warn", "error"], backlogGate(err, onLost)) }),
 ]
 
 /**
  * The Winston adapter of the Logger port: one JSON object per line, stamped by the Clock and the correlation scope, credentials
- * masked (log-redaction.policy.ts); info goes to `out`, warn and error to `err`, and with `options.loki` every line is also pushed
- * to Loki through winston-loki (loki-transport.adapter.ts), labelled app, env, service, level and event. A Loki outage never reaches the
+ * masked (log-redaction.policy.ts); info goes to `out`, warn and error to `err`, and with `options.loki` every line is also pushed,
+ * cut to the fields that name no one, to Loki through winston-loki (loki-transport.adapter.ts), labelled app, env, service, level and event. A Loki outage never reaches the
  * caller: the push is dropped, reported on stderr at most once a minute, and the console lines go on.
  */
 export class JsonLoggerService implements Logger {
@@ -71,7 +76,10 @@ export class JsonLoggerService implements Logger {
             levels: LEVELS,
             level: "info",
             format: lineFormat(),
-            transports: [...consoleTransports(out, err), ...(this.loki === undefined ? [] : [this.loki])],
+            transports: [
+                ...consoleTransports(out, err, (lost) => this.warn(LoggingLogEvent.OutputLinesLost, { lost })),
+                ...(this.loki === undefined ? [] : [this.loki]),
+            ],
             exitOnError: false,
         })
     }
@@ -140,11 +148,12 @@ export class JsonLoggerService implements Logger {
  * Builds the logger stamping lines with `clock`: info on stdout (or stderr when `options.info` says so), warn and error on stderr,
  * and Loki as well when `options.loki` is given; main.ts uses it before the DI container exists.
  */
-export const createJsonLogger = (clock: Clock, ids: Ids, options: LoggingOptions = {}): JsonLoggerService =>
-    new JsonLoggerService(
+export const createJsonLogger = (clock: Clock, ids: Ids, options: LoggingOptions = {}): JsonLoggerService => {
+    return new JsonLoggerService(
         clock,
         ids,
         options.info === "stderr" ? process.stderr : process.stdout,
         process.stderr,
         options,
     )
+}
