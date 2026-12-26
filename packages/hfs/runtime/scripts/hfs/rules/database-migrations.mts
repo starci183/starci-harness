@@ -11,7 +11,7 @@ import { sameText } from '../../lib/same-text.mjs';
 import { found, readJson, readText } from './read.mjs';
 import { archivedName, DB_DESTRUCTIVE_RULING_UNPROVEN, DB_MIGRATION_DESTRUCTIVE, DB_MIGRATION_SHAPE, isActiveMigration, isArchivedMigration, migrationDatabase, migrationLeaf, MIGRATIONS_DIR } from './database-constants.mjs';
 import { databasesOf } from '../databases.mjs';
-import { baselineResetFindings, migrationUnits, resetChainFiles, resetPending, resetSourceFindings } from './database-reset.mjs';
+import { baselineResetFindings, migrationUnits, resetChainFiles, resetPending, resetRetires, resetSourceFindings } from './database-reset.mjs';
 import type { BaselineReset, MigrationUnit } from './database-reset.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -196,7 +196,7 @@ const identicalSql = (current: string | null, committed: string | null) =>
  * cutover is retired from the ordering chain, not removed. New files append after HEAD's active migrations; timestamps
  * on archived migrations, remote branches and the wall clock do not constrain a replacement baseline.
  */
-export async function migrationShapeFindings({ repoRoot, migrations, archived = [], git, base, reset = null, unchanged = new Set<string>() }: { repoRoot: string; migrations: Parsed; archived?: Parsed; git: Parsed; base?: Parsed; reset?: BaselineReset | null; unchanged?: Set<string> }) {
+export async function migrationShapeFindings({ repoRoot, migrations, archived = [], git, base, resets = [], unchanged = new Set<string>() }: { repoRoot: string; migrations: Parsed; archived?: Parsed; git: Parsed; base?: Parsed; resets?: readonly BaselineReset[]; unchanged?: Set<string> }) {
   const prefix = `${MIGRATIONS_DIR}/`;
   const local = migrations.map((file: string) => {
     const name = file.startsWith(prefix) ? file.slice(prefix.length) : file;
@@ -207,16 +207,20 @@ export async function migrationShapeFindings({ repoRoot, migrations, archived = 
   const headFiles = await migrationFilesAt(git, repoRoot, 'HEAD');
   const baseSha = await baseShaOf(git, repoRoot, base);
   const baseFiles = baseSha ? await migrationFilesAt(git, repoRoot, baseSha.sha) : [];
-  // A declared one-time baseline reset (hfs.json db.baselineReset) that is not yet on the base branch retires the whole older chain: every older active
-  // file is retired from the ordering and its removal is no immutability finding; the declared baseline is the new base chain.
-  const pendingReset = baseSha !== null && reset !== null && resetPending(reset, baseFiles);
-  if (pendingReset) for (const file of [...baseFiles, ...headFiles].filter(isActiveMigration)) retired.add(file.slice(prefix.length));
-  if (reset !== null) findings.push(...baselineResetFindings({ migrations, read: (file: string) => readText(repoRoot, file), reset, baseFiles: baseSha ? baseFiles : [] }));
-  // A pending reset's baseline reproduces the whole active chain of the base, each file one source, unchanged and in stamp order.
-  if (pendingReset && migrations.includes(reset.baseline)) {
-    const chain = new Map<string, string | null>();
-    await eachInOrder(resetChainFiles(reset, baseFiles), async (file: string) => { chain.set(file, await baseFileText(git, repoRoot, baseSha.sha, file)); });
-    findings.push(...resetSourceFindings({ reset, text: readText(repoRoot, reset.baseline) ?? '', chain }));
+  // A declared one-time baseline reset (hfs.json db.baselineReset) that is not yet on the base branch retires the older chain: every older active
+  // file is retired from the ordering and its removal is no immutability finding; the declared baseline is the new base chain. A database whose
+  // own declared reset is already on the base branch is not touched by another one that is pending (resetRetires).
+  const pending = baseSha === null ? [] : resets.filter((reset) => resetPending(reset, baseFiles));
+  const pendingReset = pending.length > 0;
+  if (pendingReset) for (const file of [...baseFiles, ...headFiles].filter(isActiveMigration)) if (resetRetires(resets, baseFiles, file)) retired.add(file.slice(prefix.length));
+  for (const reset of resets) findings.push(...baselineResetFindings({ migrations, read: (file: string) => readText(repoRoot, file), reset, baseFiles: baseSha ? baseFiles : [], declared: resets }));
+  // A pending reset's baseline reproduces the whole active chain of the base in its folder, each file one source, unchanged and in stamp order.
+  if (baseSha !== null) {
+    await eachInOrder(pending.filter((reset) => migrations.includes(reset.baseline)), async (reset: BaselineReset) => {
+      const chain = new Map<string, string | null>();
+      await eachInOrder(resetChainFiles(reset, baseFiles), async (file: string) => { chain.set(file, await baseFileText(git, repoRoot, baseSha.sha, file)); });
+      findings.push(...resetSourceFindings({ reset, text: readText(repoRoot, reset.baseline) ?? '', chain }));
+    });
   }
   const restamps = await verifiedRestamps(local, baseSha ? baseFiles : headFiles, repoRoot, git, baseSha?.sha ?? 'HEAD');
   for (const restamp of restamps) retired.add(restamp.source);
@@ -238,7 +242,7 @@ export async function migrationShapeFindings({ repoRoot, migrations, archived = 
   await eachInOrder(local, async (entry: Parsed) => {
     findings.push(...await baseMigrationEntryFindings(entry, repoRoot, git, baseSha, onBase, unchanged));
   });
-  if (!pendingReset) findings.push(...removedMigrationFindings(local, retired, baseNames, baseSha));
+  findings.push(...removedMigrationFindings(local, retired, baseNames, baseSha));
   return findings;
 }
 

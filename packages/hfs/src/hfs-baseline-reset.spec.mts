@@ -124,3 +124,40 @@ test('the declaration takes db.baselineReset as one baseline file, a ruling id, 
     assert.equal(problems(bad).length, 1, JSON.stringify(bad));
   }
 });
+
+/** Two databases, each with its own chain and baseline, declared as a list. */
+const CORE_OLD = 'db/migrations/core/20260101120000_first.sql';
+const LOG_OLD = 'db/migrations/log/20260102120000_second.sql';
+const LOG_ARCHIVED = 'db/migrations/log/archive/20250101120000_ancient.sql';
+const CORE_BASELINE = 'db/migrations/core/20261106000000_baseline.sql';
+const LOG_BASELINE = 'db/migrations/log/20261106000100_baseline.sql';
+const CORE_SQL = `${HEADER}${source('20260101120000_first.sql', OLD_SQL)}`;
+const LOG_SQL = `-- starci:baseline-reset demo-log-reset\n${source('20260102120000_second.sql', SECOND_SQL)}`;
+const PAIR = [{ ...RESET, baseline: CORE_BASELINE }, { ...RESET, baseline: LOG_BASELINE, ruling: 'demo-log-reset' }];
+const PAIR_BASE = { [CORE_OLD]: OLD_SQL, [LOG_OLD]: SECOND_SQL, [LOG_ARCHIVED]: 'select 1;\n' };
+const PAIR_HEAD = { [CORE_BASELINE]: CORE_SQL, [LOG_BASELINE]: LOG_SQL };
+
+test('a list of resets declares one baseline for each database, and each is judged against its own chain', async () => {
+  assert.deepEqual(await codes(PAIR_HEAD, PAIR_BASE, PAIR), []);
+  assert.deepEqual(await codes({ ...PAIR_HEAD, [LOG_BASELINE]: '-- starci:baseline-reset demo-log-reset\nselect 1;\n' }, PAIR_BASE, PAIR), [`DB_BASELINE_SHAPE ${LOG_BASELINE}`], 'the second baseline reproduces its chain too');
+  const early = 'db/migrations/log/20260301000000_early.sql';
+  assert.ok((await codes({ ...PAIR_HEAD, [early]: 'select 1;\n' }, PAIR_BASE, PAIR)).includes(`DB_MIGRATION_SHAPE ${early}`), 'a stamp before its own database baseline');
+  const stray = 'db/migrations/log/20261107000000_other.sql';
+  assert.ok((await codes({ ...PAIR_HEAD, [stray]: LOG_SQL }, PAIR_BASE, PAIR)).includes(`DB_BASELINE_SHAPE ${stray}`), 'a marker no entry declares');
+  assert.ok((await codes({ [CORE_BASELINE]: CORE_SQL }, PAIR_BASE, PAIR)).includes(`DB_BASELINE_SHAPE ${LOG_BASELINE}`), 'a declared baseline absent');
+});
+
+test('a pending reset of one database leaves the landed baseline of another under the immutability rules', async () => {
+  const landed = { [CORE_BASELINE]: CORE_SQL, 'db/migrations/core/archive/20250101120000_ancient.sql': 'select 1;\n', [LOG_OLD]: SECOND_SQL };
+  const found = await codes({ [LOG_BASELINE]: LOG_SQL }, landed, PAIR);
+  assert.ok(found.includes('DB_ARCHIVE_MUTATED db/migrations/core/archive/20250101120000_ancient.sql'), found.join(', '));
+  assert.ok(found.includes(`DB_MIGRATION_SHAPE ${CORE_BASELINE}`), found.join(', '));
+});
+
+test('a list of resets is refused when empty, when an entry is malformed and when two entries name one database', () => {
+  const problems = (baselineReset: unknown) => declarationShapeProblems({ hfs: 3, kind: 'app', project: 'demo', db: { baselineReset }, sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }], grammar: 'core' } } }, ['be', 'fe']).filter((problem) => problem.startsWith('db.'));
+  assert.deepEqual(problems(PAIR), []);
+  for (const bad of [[], [PAIR[0], { ...PAIR[1], extra: 1 }], [PAIR[0], { ...PAIR[0]!, baseline: 'db/migrations/core/20261107000000_baseline.sql' }]]) {
+    assert.equal(problems(bad).length, 1, JSON.stringify(bad));
+  }
+});

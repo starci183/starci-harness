@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## Unreleased
+
+- `db.baselineReset` takes one entry or a list, at most one for each database folder, so that several chains are folded together. A pending reset leaves the chain of a database whose own reset is already landed under the immutability rules. App follow-up: none.
+
 ## 6.18.97 - 2026-12-26
 
 - Changed: `starci app add queue`, `add job` and `add worker` write code that stands on `@starci/jobs` 0.1.0 and no copy of the platform any more. A new app gets one thin `platform/jobs` (its settings, one registration, its `Inject...()` decorators), the migration of the package, and its own queue and job. The templates went from 4,806 lines to under 1,000, of which 658 are that migration.
