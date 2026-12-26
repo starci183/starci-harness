@@ -83,7 +83,7 @@ it("a parked and an unsent job of a queue no process works are counted once, by 
     const open = new Set([mail, bills])
     t.after(() => Promise.all([...open].map((app) => app.stop())))
     // a worker is known at the broker a moment after its process started
-    await until("each process is known to the other", async () => (await mail.transport.isWorked("bills")) && !(await mail.transport.isWorked("removed")))
+    await until("each process is known to the other", async () => (await mail.transport.isWorked("bills")) === true && !(await mail.transport.isWorked("removed")))
     await mail.write("removed", { n: 2 })
     clock.pass(400_000)
     const [first, second] = await Promise.all([readerOf(mail, clock, own).read(["letters"], []), readerOf(bills, clock, own).read(["bills"], [])])

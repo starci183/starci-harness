@@ -25,6 +25,8 @@ export class QueueWorkers implements QueueWorkerRegistry, QueueRedelivery, OnApp
     readonly #host: JobsHost
     readonly #handlers = new Map<string, QueueHandler>()
     readonly #schedulers: QueueSchedulerDefinition[]
+    /** When this process first saw a tick of a schedule it does not have, by the id of the tick. */
+    readonly #foreignSince = new Map<string, number>()
     #started = false
 
     constructor(options: QueueWorkersOptions, manager: EntityManager, transport: QueueTransport, host: JobsHost) {
@@ -94,7 +96,7 @@ export class QueueWorkers implements QueueWorkerRegistry, QueueRedelivery, OnApp
 
     async #settle(handler: QueueHandler, delivery: QueueDelivery): Promise<QueueHandling> {
         const tick = delivery.registered === true ? tickOf(delivery.id) : null
-        if (tick !== null && !this.#ownSchedulers().some(({ id }) => id === tick.schedulerId)) return this.#foreignTick(delivery.queue, tick)
+        if (tick !== null && !this.#ownSchedulers().some(({ id }) => id === tick.schedulerId)) return this.#foreignTick(delivery, tick)
         const handling = await handler.handle(delivery)
         const row = outboxDeliveryOf(delivery.id)
         if (handling !== undefined || row === null) return handling
@@ -106,11 +108,17 @@ export class QueueWorkers implements QueueWorkerRegistry, QueueRedelivery, OnApp
     }
 
     /**
-     * The tick of a schedule that a process of the app registered and this one does not have. In a rollout the build that has it takes the tick; when nobody took it for `FOREIGN_TICK_MS`, the schedule was dropped from the app,
-     * and the broker, which keeps it, would fire it for ever.
+     * The tick of a schedule that a process of the app registered and this one does not have. In a rollout the build that has it takes the tick; when it still comes here `FOREIGN_TICK_MS` after this process
+     * first saw it, the schedule was dropped from the app, and the broker, which keeps it, would fire it for ever.
      */
-    async #foreignTick(queue: string, { schedulerId, dueAt }: DeliveryTick): Promise<QueueHandling> {
-        if (this.#host.clock.now().getTime() - dueAt < FOREIGN_TICK_MS) return { afterMs: FOREIGN_TICK_WAIT_MS, reason: "foreign-tick" }
+    async #foreignTick({ id, queue }: QueueDelivery, { schedulerId }: DeliveryTick): Promise<QueueHandling> {
+        const now = this.#host.clock.now().getTime()
+        // one that another process took does not come back: its note goes with the next foreign tick
+        for (const [seen, since] of this.#foreignSince) if (since > now || now - since > 2 * FOREIGN_TICK_MS) this.#foreignSince.delete(seen)
+        const since = this.#foreignSince.get(id) ?? now
+        this.#foreignSince.set(id, since)
+        if (now - since < FOREIGN_TICK_MS) return { afterMs: FOREIGN_TICK_WAIT_MS, reason: "foreign-tick" }
+        this.#foreignSince.delete(id)
         await this.#transport.dropScheduler(queue, schedulerId)
         this.#host.logger.warn(QUEUE_LOG_EVENTS.SchedulerDropped, { queue, scheduler: schedulerId })
         return undefined

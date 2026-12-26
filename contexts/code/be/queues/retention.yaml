@@ -1,11 +1,13 @@
 ask: How long do finished jobs stay?
-answer: "As `JOB_RETENTION` of `platform/jobs/jobs.config.ts` says for the name of the queue: seconds in Redis for completed and failed deliveries, days in Postgres for completed
+answer: "As `JOB_RETENTION` of `platform/jobs/jobs.config.ts` says for the name of the queue: seconds and a count in Redis for completed and failed deliveries, days in Postgres for completed
   rows. A scheduler and an outbox delivery use the same policy."
 rows:
   - when: the first queue or job is laid down
     then: it is filled from `starci.jobRetention` of `package.json` (`default` and `kinds`, each with `completedSeconds`, `failedSeconds`,
       `doneDays`); after that it is what you edit
-  - { when: in Redis, then: BullMQ cleans when another job finishes }
+  - when: in Redis
+    then: "BullMQ cleans when another job finishes: what is too old and what is over the count, 1000 completed and 200 failed for a queue unless its window in `jobs.config.ts` names `completedCount` or
+      `failedCount`; finished work alone never fills Redis"
   - when: in Postgres
     then: "`cli queues prune` deletes done rows in bounded batches with their ended outbox rows and settled effects, never work that waits, runs again, is
       parked or unresolved"

@@ -8,9 +8,9 @@ import type { BullmqTransportOptions } from "./bullmq.transport.ts"
 import type { QueueDelivery, QueueHandling } from "./queue.contracts.ts"
 import { QUEUE_ERROR_CODES, QueueError } from "./queue.errors.ts"
 import { QUEUE_LOG_EVENTS } from "./queue.log-events.ts"
-import type { TransportJob } from "./queue.transport.ts"
+import type { BullmqClient, TransportJob } from "./queue.transport.ts"
 
-const KEPT = { attempts: 5, backoff: { type: "exponential", delay: 1000 }, removeOnComplete: { age: 3600 }, removeOnFail: { age: 86_400 } }
+const KEPT = { attempts: 5, backoff: { type: "exponential", delay: 1000 }, removeOnComplete: { age: 3600, count: 1000 }, removeOnFail: { age: 86_400, count: 200 } }
 const job: TransportJob = { queue: "orders", jobId: "id-1", job: "ship", payload: { n: 1 }, correlationId: "req-1", workspaceId: "w", dueAt: 7 }
 const refusedWith = (code: string) => (cause: unknown): boolean => cause instanceof QueueError && cause.code === code
 
@@ -33,7 +33,7 @@ test("queues and workers connect to the Redis of the options, with the password 
     const { factory, transport, working } = world({ redis: { host: "redis", port: 6379, db: 2, prefix: "app", password: { reveal: () => "p" } } })
     await transport.add(job)
     const connection = { host: "redis", port: 6379, db: 2, password: "p", maxRetriesPerRequest: null }
-    assert.deepEqual(factory.queueNamed("orders").options, { prefix: "app:shop:app_jobs", connection })
+    assert.deepEqual(factory.queueNamed("orders").options, { prefix: "app:shop:app_jobs", connection, streams: { events: { maxLen: 100 } } })
     assert.deepEqual((await working()).worker.options, { prefix: "app:shop:app_jobs", connection, concurrency: 3, maxStalledCount: Number.MAX_SAFE_INTEGER })
     const open = world()
     await open.transport.add(job)
@@ -41,13 +41,13 @@ test("queues and workers connect to the Redis of the options, with the password 
 })
 
 test("a job is added under its id and name, with the tries and the retention of its queue", async () => {
-    const { factory, transport } = world({ retention: { default: { completedSeconds: 3600, failedSeconds: 86_400, doneDays: 7 }, kinds: { mail: { completedSeconds: 5, failedSeconds: 6, doneDays: 1 } } } })
+    const { factory, transport } = world({ retention: { default: { completedSeconds: 3600, failedSeconds: 86_400, doneDays: 7 }, kinds: { mail: { completedSeconds: 5, failedSeconds: 6, completedCount: 7, failedCount: 8, doneDays: 1 } } } })
     await transport.add(job)
     assert.deepEqual(factory.queueNamed("orders").added, [
         { name: "ship", data: { schema: "starci/queue", kind: "enqueued", job: "ship", payload: { n: 1 }, correlationId: "req-1", workspaceId: "w", dueAt: 7 }, options: { jobId: "id-1", ...KEPT } },
     ])
     await transport.add({ ...job, queue: "mail" })
-    assert.deepEqual(factory.queueNamed("mail").added[0]?.options, { jobId: "id-1", ...KEPT, removeOnComplete: { age: 5 }, removeOnFail: { age: 6 } })
+    assert.deepEqual(factory.queueNamed("mail").added[0]?.options, { jobId: "id-1", ...KEPT, removeOnComplete: { age: 5, count: 7 }, removeOnFail: { age: 6, count: 8 } })
     await assert.rejects(transport.add({ ...job, correlationId: "a b" }), refusedWith(QUEUE_ERROR_CODES.CorrelationInvalid))
 })
 
@@ -152,6 +152,24 @@ test("the backlog counts what waits and what is delayed", async () => {
     assert.deepEqual(await transport.backlog(["orders"]), [{ queue: "orders", count: 0 }])
 })
 
+test("the next tick of a schedule is no backlog until it is due", async () => {
+    const { host, factory, transport } = world()
+    await transport.backlog(["orders"])
+    const queue = factory.queueNamed("orders")
+    const [later, due] = [host.at.getTime() + 60_000, host.at.getTime() - 1]
+    for (const [counts, ticks, count] of [
+        [{ waiting: 0, delayed: 1 }, [later], 0],
+        [{ waiting: 0, delayed: 3 }, [later, later], 1],
+        [{ waiting: 1, delayed: 1 }, [due], 2],
+        [{ waiting: 0, delayed: 1 }, [due], 1],
+        [{ waiting: 1, delayed: 0 }, [later], 1],
+    ] as const) {
+        queue.counts = counts
+        queue.ticks = ticks.map((next) => ({ next }))
+        assert.deepEqual(await transport.backlog(["orders"]), [{ queue: "orders", count }], JSON.stringify([counts, ticks]))
+    }
+})
+
 test("a stop waits for the running jobs, but no longer than its limit, and closes the workers before the queues", async () => {
     const { host, factory, transport, working } = world()
     await transport.drain()
@@ -221,6 +239,30 @@ test("a dropped schedule is gone, and a queue is worked while somebody works it"
     await transport.dropScheduler("orders", "daily")
     assert.equal(await transport.holdsScheduler(scheduler), false)
     assert.equal(await transport.isWorked("orders"), true)
-    factory.queueNamed("orders").workers = 0
+    factory.queueNamed("orders").clients = () => Promise.resolve([])
     assert.equal(await transport.isWorked("orders"), false)
+})
+
+test("a Redis that refuses to say who is connected is told of once, in words, and is no answer", async () => {
+    const madeUp: BullmqClient & { readonly name: string } = { name: "GCP does not support client list" }
+    const refusals: (() => Promise<readonly BullmqClient[]>)[] = [
+        () => Promise.reject(new Error("NOPERM User app has no permissions to run the 'client|list' command")),
+        () => Promise.reject(new Error("ERR unknown subcommand 'LIST'. Try CLIENT HELP.")),
+        // what BullMQ answers itself for a Redis that does not know the command
+        () => Promise.resolve([madeUp]),
+    ]
+    for (const refusal of refusals) {
+        const { host, factory, transport } = world()
+        await transport.backlog(["orders"])
+        factory.queueNamed("orders").clients = refusal
+        assert.equal(await transport.isWorked("orders"), undefined)
+        assert.equal(await transport.isWorked("orders"), undefined)
+        assert.deepEqual(host.lines.map(({ level, event }) => [level, event]), [["warn", QUEUE_LOG_EVENTS.WorkersNotTold]])
+        assert.match(String(host.lines[0]?.fields?.missing), /no process works/u)
+    }
+    const { host, factory, transport } = world()
+    await transport.backlog(["orders"])
+    factory.queueNamed("orders").clients = () => Promise.reject(new Error("READONLY"))
+    await assert.rejects(transport.isWorked("orders"), /READONLY/u, "any other failure stays one")
+    assert.deepEqual(host.lines, [])
 })

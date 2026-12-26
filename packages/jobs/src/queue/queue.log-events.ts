@@ -14,6 +14,8 @@ export const QUEUE_LOG_EVENTS = {
     Deferred: "queue.delivery.deferred",
     /** Jobs of a queue wait and no process works it: its name is wrong, or no process has it in `only`. */
     NoWorker: "queue.follow.no-worker",
+    /** Redis refuses to say who is connected, as some managed ones do. Jobs run as ever; what cannot be known is named in `missing`. Told once. */
+    WorkersNotTold: "queue.workers.not-told",
     /** The ticks of a schedule that no process registers any more were dropped, and the schedule with them. */
     SchedulerDropped: "queue.scheduler.dropped",
     /** A schedule could not be registered; the relay tries again. */
