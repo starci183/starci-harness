@@ -35,7 +35,22 @@ const DI_FAILURES = new Map([
 ]);
 const COMPILATION_FAILURE = 'module or proof could not be compiled';
 const WORKER_FAILURE = 'proof worker failed or timed out';
-const SAFE_REASONS = new Set([...DI_FAILURES.values(), COMPILATION_FAILURE]);
+// The proof's own refusals: fixed sentences of ours, each the reason it is reported under, with what to do about it.
+const OWN_REFUSALS = {
+  'the actual AppModule is missing': 'export the class AppModule from the app module file',
+  'dynamic AppModule needs fixture options': 'add a wiring fixture whose buildWiringProof returns the options of register',
+  'registration must return the actual AppModule': 'make register return a dynamic module of AppModule itself',
+  'an infrastructure double needs a token and value': 'give each override of the wiring fixture a token and a value',
+  'invalid wiring fixture': 'make buildWiringProof of the wiring fixture return an object',
+  'invalid TypeScript project': 'mend tsconfig.json so the compiler reads it without errors',
+  'invalid TypeScript source': 'mend the syntax errors that the types gate reports',
+  'source is outside the compiled graph': 'import the file statically, so the compiled graph holds it',
+  'wiring needs an infrastructure double': 'override the provider that opens the connection with a double in the wiring fixture',
+} as const;
+type OwnRefusal = keyof typeof OWN_REFUSALS;
+class ProofRefusal extends Error { constructor(readonly sentence: OwnRefusal) { super(sentence); } }
+const isOwn = (reason: string): reason is OwnRefusal => Object.hasOwn(OWN_REFUSALS, reason);
+const SAFE_REASONS = new Set([...DI_FAILURES.values(), COMPILATION_FAILURE, ...Object.keys(OWN_REFUSALS)]);
 const modulePath = (app: string): string => `apps/${app}/src/app.module.ts`;
 export const wiringFixturePath = (app: string): string => `src/tests/fixtures/builders/${app}.builder.ts`;
 
@@ -57,8 +72,8 @@ export interface WiringResult {
 /** One boot-proof finding: a refusal (error) or a timeout (warning). */
 export type WiringFinding = { code: string; level: 'error' | 'warning'; path: string; message: string; reason: string };
 
-const refusal = (file: string, reason: string): WiringFinding => ({ code: BOOT_PROOF_CODE, level: 'error', path: file,
-  message: `${file}: boot proof failed (${reason}); compile the real AppModule with explicit fixture options and infrastructure doubles using starci app check --gate wiring`, reason });
+const refusal = (file: string, reason: string, detail = '', todo = ''): WiringFinding => ({ code: BOOT_PROOF_CODE, level: 'error', path: file,
+  message: `${file}: boot proof failed (${reason}${detail}); ${todo ? `${todo}; then ` : ''}compile the real AppModule with explicit fixture options and infrastructure doubles using starci app check --gate wiring`, reason });
 
 // A ring's text crosses the worker boundary, so each field is held to the shape the worker writes: names of classes, symbols and
 // modules, a relative source path and an edge of the fixed vocabulary of di-ring.mts. Anything else is dropped, never forwarded.
@@ -94,11 +109,52 @@ export function workerBudget(timeout: number, env: NodeJS.ProcessEnv = process.e
   return Number.isInteger(configured) && configured > 0 ? configured : Math.max(60000, timeout * 4) + 2000;
 }
 
+// What the worker tells about a failure beside the reason. Never the text of the exception: only names of code and a source path, each held to its
+// shape on both sides of the worker boundary and dropped otherwise, so a value inside a message cannot come out.
+const SAFE_IDENTIFIER = /^[A-Za-z_$][\w$.:-]{0,79}$/u;
+const DETAIL_FIELDS = [['errorClass', 'error class'], ['provider', 'provider'], ['needs', 'needs'], ['module', 'module'], ['source', 'source']] as const;
+type Detail = Partial<Record<(typeof DETAIL_FIELDS)[number][0], string>>;
+const isSafeField = (field: keyof Detail, value: unknown): value is string => typeof value === 'string'
+  && (field === 'source' ? SAFE_FILE.test(value) && !value.split('/').includes('..') : SAFE_IDENTIFIER.test(value));
+/** The fields of a worker's answer that hold their shape. */
+function safeDetail(raw: unknown): Detail {
+  const given = (raw ?? {}) as Record<string, unknown>;
+  return Object.fromEntries(DETAIL_FIELDS.flatMap(([field]) => isSafeField(field, given[field]) ? [[field, given[field]]] : []));
+}
+const detailText = (detail: Detail, prefix: string): string =>
+  DETAIL_FIELDS.map(([field, label]) => detail[field] === undefined ? '' : `; ${label} ${field === 'source' ? prefix : ''}${detail[field]}`).join('');
+
+/** The name of a class, a token or a symbol, as Nest holds it. */
+const nameOf = (value: unknown): unknown =>
+  typeof value === 'function' ? value.name : typeof value === 'symbol' ? value.description : value;
+
+/** The first frame of the stack that lies in the app's own source, relative to the back-end root. */
+function sourceOf(stack: unknown, root: string): string | undefined {
+  for (const line of typeof stack === 'string' ? stack.split('\n').slice(1) : []) {
+    const file = /^\s+at (?:.*\()?(.+?\.ts):\d+:\d+\)?$/u.exec(line.trimEnd())?.[1];
+    if (file === undefined || !path.isAbsolute(file)) continue;
+    const relative = path.relative(root, file).split(path.sep).join('/');
+    if (!relative.startsWith('..') && !path.isAbsolute(relative) && !relative.includes('node_modules/')) return relative;
+  }
+  return undefined;
+}
+
+/** The shaped fields of an error that is not one of our own refusals. */
+function failureDetail(error: unknown, root: string): Detail {
+  const loose = (error ?? {}) as { constructor?: { name?: string }; message?: unknown; stack?: unknown; type?: unknown; context?: { name?: unknown } };
+  const unresolved = loose.constructor?.name === 'UnknownDependenciesException';
+  return safeDetail({ errorClass: loose.constructor?.name, source: sourceOf(loose.stack, root), ...(unresolved ? {
+    provider: nameOf(loose.type), needs: nameOf(loose.context?.name),
+    module: / in the ([A-Za-z_$][\w$]*) (?:module|context)/u.exec(String(loose.message))?.[1],
+  } : {}) });
+}
+
 /** True when the worker was stopped by its budget (spawnSync's ETIMEDOUT, or the kill signal it sends), not when it ended by itself. */
 const isTimeout = (result: WorkerResult): boolean => result?.error?.code === 'ETIMEDOUT' || (result?.status === null && result?.signal != null);
 
 /** Stable diagnostics never forward exception text, source values or child output. */
 function failureReason(error: unknown): string {
+  if (error instanceof ProofRefusal) return error.sentence;
   // Nest exceptions inherit Error.name; their constructor identifies the refusal.
   const loose = error as { constructor?: { name?: string }; name?: string } | null | undefined;
   return DI_FAILURES.get(loose?.constructor?.name as string) ?? DI_FAILURES.get(loose?.name as string) ?? COMPILATION_FAILURE;
@@ -131,10 +187,10 @@ async function compileGraph(builder: any, Nest: any, request: unknown): Promise<
 /** The real composition root: the AppModule class, or the dynamic module its `register(options)` returns for the AppModule itself. */
 // reason: AppModule is dynamically required from the app's own source.
 async function compositionRoot(AppModule: any, options: unknown): Promise<unknown> {
-  if (typeof AppModule !== 'function') throw new Error('the actual AppModule is missing');
-  if (typeof AppModule.register === 'function' && options === undefined) throw new Error('dynamic AppModule needs fixture options');
+  if (typeof AppModule !== 'function') throw new ProofRefusal('the actual AppModule is missing');
+  if (typeof AppModule.register === 'function' && options === undefined) throw new ProofRefusal('dynamic AppModule needs fixture options');
   const root = typeof AppModule.register === 'function' ? await AppModule.register(options) : AppModule;
-  if (root?.module && root.module !== AppModule) throw new Error('registration must return the actual AppModule');
+  if (root?.module && root.module !== AppModule) throw new ProofRefusal('registration must return the actual AppModule');
   return root;
 }
 
@@ -147,7 +203,7 @@ interface CompileInput {
 async function compileAppModule({ root, overrides = [], request = {}, Test, Nest, timeout = DEFAULT_TIMEOUT }: CompileInput): Promise<void> {
   const builder = Test.createTestingModule({ imports: [root] });
   for (const override of overrides) {
-    if (!override || !Object.hasOwn(override, 'token') || !Object.hasOwn(override, 'value')) throw new Error('an infrastructure double needs a token and value');
+    if (!override || !Object.hasOwn(override, 'token') || !Object.hasOwn(override, 'value')) throw new ProofRefusal('an infrastructure double needs a token and value');
     builder.overrideProvider(override.token).useValue(override.value);
   }
   // compile proves DI. Neither init nor close runs: both invoke application lifecycle hooks.
@@ -174,8 +230,8 @@ export function sourceLoader(repoRoot: string, entry: string, fixture: string | 
   const require = createRequire(path.join(repoRoot, 'package.json'));
   const ts = require('typescript') as typeof import('typescript'); // reason: the app's installed compiler, not this package's
   const config = ts.getParsedCommandLineOfConfigFile(path.join(repoRoot, 'tsconfig.json'), {},
-    { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => { throw new Error('invalid TypeScript project'); } });
-  if (!config || config.errors.length) throw new Error('invalid TypeScript project');
+    { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => { throw new ProofRefusal('invalid TypeScript project'); } });
+  if (!config || config.errors.length) throw new ProofRefusal('invalid TypeScript project');
   const options = { ...config.options, module: ts.ModuleKind.CommonJS, moduleResolution: ts.ModuleResolutionKind.Node10,
     experimentalDecorators: true, emitDecoratorMetadata: true, noEmit: false, noEmitOnError: false,
     declaration: false, declarationMap: false, sourceMap: false, inlineSourceMap: false,
@@ -183,7 +239,7 @@ export function sourceLoader(repoRoot: string, entry: string, fixture: string | 
   const outputs = new Map<string, string>();
   if (!transpileOnly) {
     const program = ts.createProgram({ rootNames: [entry, ...(fixture ? [fixture] : [])], options });
-    if (program.getSyntacticDiagnostics().length) throw new Error('invalid TypeScript source');
+    if (program.getSyntacticDiagnostics().length) throw new ProofRefusal('invalid TypeScript source');
     program.emit(undefined, (file, text, _bom, _error, sources) => {
       if (file.endsWith('.js')) for (const source of sources ?? []) outputs.set(path.resolve(source.fileName), text);
     });
@@ -201,7 +257,7 @@ export function sourceLoader(repoRoot: string, entry: string, fixture: string | 
   // reason: Module#_compile is a private Node internal with no declared type.
   require.extensions['.ts'] = (loaded: NodeJS.Module, file: string) => {
     const output = transpileOnly ? ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: options, fileName: file }).outputText : outputs.get(path.resolve(file));
-    if (output === undefined) throw new Error('source is outside the compiled graph');
+    if (output === undefined) throw new ProofRefusal('source is outside the compiled graph');
     (loaded as NodeJS.Module & CompilableModule)._compile(output, file);
   };
   require('reflect-metadata');
@@ -223,11 +279,11 @@ export function blockNetwork(): void {
     ['node:http', ['request', 'get']], ['node:https', ['request', 'get']]];
   for (const [packageName, methods] of patched) {
     const api = systemRequire(packageName) as Record<string, unknown>;
-    for (const method of methods) api[method] = () => { throw new Error('wiring needs an infrastructure double'); };
+    for (const method of methods) api[method] = () => { throw new ProofRefusal('wiring needs an infrastructure double'); };
   }
-  systemRequire('node:net').Socket.prototype.connect = () => { throw new Error('wiring needs an infrastructure double'); };
-  systemRequire('node:net').Server.prototype.listen = () => { throw new Error('wiring needs an infrastructure double'); };
-  globalThis.fetch = () => { throw new Error('wiring needs an infrastructure double'); };
+  systemRequire('node:net').Socket.prototype.connect = () => { throw new ProofRefusal('wiring needs an infrastructure double'); };
+  systemRequire('node:net').Server.prototype.listen = () => { throw new ProofRefusal('wiring needs an infrastructure double'); };
+  globalThis.fetch = () => { throw new ProofRefusal('wiring needs an infrastructure double'); };
 }
 
 /** The worker's proof: the provider rings of the root (the compile is not started when there is one), or none once the root compiled. */
@@ -238,7 +294,7 @@ async function wiringWorker({ repoRoot, app, fixture, timeout }: WorkerInput): P
   const require = sourceLoader(repoRoot, entry, fixtureFile);
   const { AppModule } = require(entry);
   const proof = fixtureFile ? await require(fixtureFile).buildWiringProof(AppModule) : {};
-  if (!proof || typeof proof !== 'object') throw new Error('invalid wiring fixture');
+  if (!proof || typeof proof !== 'object') throw new ProofRefusal('invalid wiring fixture');
   const root = await compositionRoot(AppModule, proof.options);
   // The scan reads the real graph: the fixture's doubles replace providers only for the compile, never in what boots in production.
   const rings = await withinDeadline(scanProviderRings(root, require, sourceIndex(require.cache, repoRoot)), timeout);
@@ -289,12 +345,16 @@ function* appWiringFinding({ repoRoot, beRoot, prefix, app, files, fixtures, tim
   let result = yield { args, options };
   if (isTimeout(result)) result = yield { args, options };
   if (isTimeout(result)) return { findings: [timedOut(file, budget)], loaded: null };
-  let proof: { ok?: boolean; reason?: string; rings?: unknown; loaded?: unknown } | undefined;
+  let proof: { ok?: boolean; reason?: string; detail?: unknown; rings?: unknown; loaded?: unknown } | undefined;
   try { proof = JSON.parse(result?.stdout ?? ''); } catch { /* Output from app source cannot serve as a proof. */ }
   const loaded = Array.isArray(proof?.loaded) && proof.loaded.every((entry) => typeof entry === 'string') ? proof.loaded as string[] : null;
   const rings = result?.status === 0 && proof?.reason === RING_REASON ? safeRings(proof.rings) : null;
   if (rings) return { findings: rings.map((ring) => ringFinding(file, app, prefix, ring)), loaded };
-  if (result?.status !== 0 || proof?.ok !== true) return { findings: [refusal(file, SAFE_REASONS.has(proof?.reason as string) ? (proof?.reason as string) : WORKER_FAILURE)], loaded };
+  if (result?.status !== 0 || proof?.ok !== true) {
+    const reason = SAFE_REASONS.has(proof?.reason as string) ? (proof?.reason as string) : WORKER_FAILURE;
+    const todo = isOwn(reason) ? `${OWN_REFUSALS[reason]} (app ${app}, fixture ${prefix}${wiringFixturePath(app)})` : '';
+    return { findings: [refusal(file, reason, detailText(safeDetail(proof?.detail), prefix), todo)], loaded };
+  }
   return { findings: [], loaded };
 }
 
@@ -369,10 +429,13 @@ export function appWiringMain(argv: string[], { cwd = invocationDir(), stdout = 
 if (isMain(import.meta.url)) {
   if (process.argv[2] === '--worker') {
     const loaded = (): string[] => loadedModules(Object.keys(createRequire(import.meta.url).cache));
+    let root = process.cwd();
     try {
-      const rings = await wiringWorker(JSON.parse(process.argv[3] as string));
+      const input = JSON.parse(process.argv[3] as string) as WorkerInput;
+      root = input.repoRoot;
+      const rings = await wiringWorker(input);
       process.stdout.write(JSON.stringify(rings.length > 0 ? { ok: false, reason: RING_REASON, rings, loaded: loaded() } : { ok: true, loaded: loaded() }));
     }
-    catch (error) { process.stdout.write(JSON.stringify({ ok: false, reason: failureReason(error), loaded: loaded() })); }
+    catch (error) { process.stdout.write(JSON.stringify({ ok: false, reason: failureReason(error), detail: error instanceof ProofRefusal ? {} : failureDetail(error, root), loaded: loaded() })); }
   } else process.exitCode = appWiringMain(process.argv.slice(2));
 }

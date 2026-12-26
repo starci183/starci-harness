@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## Unreleased
+
+- The boot proof says more inside its guard (no exception text): each of its own refusals is its own reason with what to do, and another failure names the error class, the provider and token Nest names, its module and the source file, each held to its shape.
+- A new app root overrides `ws` 8.23.1 (GHSA-37g9-w4hg-h9qr under `@nestjs/graphql` 13); an existing app adds the override itself.
+
 ## 6.18.97 - 2026-12-26
 
 - Changed: `starci app add queue`, `add job` and `add worker` write code that stands on `@starci/jobs` 0.1.0 and no copy of the platform any more. A new app gets one thin `platform/jobs` (its settings, one registration, its `Inject...()` decorators), the migration of the package, and its own queue and job. The templates went from 4,806 lines to under 1,000, of which 658 are that migration.
