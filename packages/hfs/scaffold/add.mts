@@ -10,6 +10,7 @@
 //   starci app add job send-receipt                      features/jobs/send-receipt: module, processor, one step; the platform jobs and queue capabilities
 //   starci app add reactor payment-status --event payment-settled --from payment --service PaymentStatusService=@modules/domain/order
 //   starci app add queue receipt                          modules/queues/receipt: the typed producer
+//   starci app add job-progress                           the one job-progress door and who may follow (add-job-progress.mts)
 //   starci app add projection order-summary --connection order
 //   starci app add connection <name>                     refused: databases are named in hfs.json `databases`
 //   starci app add block handoff-block --shapes prepared,sent,returned   a front-end unit in the shape-slot pattern (add-fe-unit.mts)
@@ -33,6 +34,7 @@ import { ensureCliApp } from './add-cli.mjs';
 import { ensureWorkerApp } from './add-worker.mjs';
 import { ensureQueuesCli, queuesCliNotes } from './queues-cli.mjs';
 import { addWebhookInbox } from './add-webhook-inbox.mjs';
+import { JOB_PROGRESS_MEMBERS, planJobProgress } from './add-job-progress.mjs';
 import { ScaffoldRefusal } from './scaffold-gate.mjs';
 import { planQueue } from './add-queue.mjs';
 import { addBuiltinCli, fillKnownForms, formsOf, CLI_INSTALL, planKind, readAddContext } from './add-plan.mjs';
@@ -125,6 +127,7 @@ export function addKind({ repoRoot, noun, name, options = {}, now = Date.now }: 
   if (noun === 'worker') {
     return { created: ensureWorkerApp({ root: repoRoot }), registered: { patterns: [], kinds: [] } };
   }
+  if (noun === 'job-progress') return addJobProgress(repoRoot);
   const feOwner = FE_OWNERS[noun];
   if (feOwner !== undefined || Object.hasOwn(FE_UNIT_LAYERS, noun)) {
     const result = feOwner === undefined ? addFeUnit({ repoRoot, noun, name, options }) : feOwner({ repoRoot, name, options });
@@ -135,6 +138,22 @@ export function addKind({ repoRoot, noun, name, options = {}, now = Date.now }: 
   if (builtin) return builtin;
   return writeKind({ ...context, ...planKind(context) });
 }
+
+/** The app's one job-progress door (add-job-progress.mts), composed in the api app like a transport and declared as a realtime kind. */
+function addJobProgress(repoRoot: string): AddResult {
+  const { repo, declarationFile } = readAddContext({ repoRoot, noun: 'realtime', name: 'job-progress', options: {}, now: Date.now });
+  preflightFeatureComposition({ repoRoot, repo, noun: 'api', name: 'job-progress' });
+  const { app } = featureCompositionRoot({ repoRoot, repo, noun: 'job-progress' });
+  const door = planJobProgress({ repoRoot, app: app.name });
+  const exported = ['job-progress'].flatMap((generator) => registerPackageExports({ root: repoRoot, generator }));
+  const written = door.apply();
+  const composed = wireFeature({ repoRoot, repo, noun: 'job-progress', name: 'job-progress', members: JOB_PROGRESS_MEMBERS });
+  const registered = register({ declarationFile, spec: { patterns: [], trigger: 'realtime', optionalSlots: [] } });
+  return { created: [...new Set([...written, ...exported, ...composed])], registered, notes: [JOB_PROGRESS_NEXT] };
+}
+
+/** What the generator cannot do for the app. */
+const JOB_PROGRESS_NEXT = 'declare `progress: { topic }` on the job a person watches, its topic typed `JobProgressTopic` of platform/jobs (R404 refuses a door with nothing to follow); say in domain/job-follow who may follow when the jobs run for a tenant; then starci app check';
 
 function registerFeatureExports({ repoRoot, noun, values }: { repoRoot: string, repo: RepoLike, noun: string, values: Record<string, string>, patterns: readonly string[] }): void {
   // The queue platform imports the correlation helpers of platform/logging; an app registers them with its queue backing.
@@ -313,21 +332,24 @@ function transportComposition(noun: string, name: string, inbox: boolean, rest: 
  * Compose each generated transport in its declared API owner through an explicitly typed area group. The root only spreads
  * the group; it never acquires a second feature list. The inbox capability belongs to its webhook group as well.
  */
-function wireFeature({ repoRoot, repo, noun, name, inbox = false }: { repoRoot: string, repo: RepoLike, noun: string, name: string, inbox?: boolean }): string[] {
+function wireFeature({ repoRoot, repo, noun, name, inbox = false, members }: { repoRoot: string, repo: RepoLike, noun: string, name: string, inbox?: boolean, members?: Readonly<Record<string, readonly ComposeEntry[]>> }): string[] {
   const { app, relative, file, lines } = featureCompositionRoot({ repoRoot, repo, noun });
   const created: string[] = [];
-  const area = noun === 'api' ? 'api' : 'webhooks';
-  const groups = new Map<string, ComposeEntry[]>([...referencedComposeAreas(lines), area].map((group): [string, ComposeEntry[]] => [group, []]));
+  const areas = members ? Object.keys(members) : [noun === 'api' ? 'api' : 'webhooks'];
+  const groups = new Map<string, ComposeEntry[]>([...referencedComposeAreas(lines), ...areas].map((group): [string, ComposeEntry[]] => [group, []]));
   for (const migration of skeletonComposition(lines)) {
     const entries = groups.get(migration.area) ?? [];
     entries.push({ importLine: `import { ${migration.symbol} } from "${migration.source}"`, entry: migration.entry });
     groups.set(migration.area, entries);
     removeSkeletonRegistration(lines, migration);
   }
-  const entries = groups.get(area)!; // set above
-  const rest = apiContract(repo) === 'rest';
-  if (noun === 'api' && !rest) created.push(...ensureGraphqlPlatform(repoRoot));
-  entries.push(...transportComposition(noun, name, inbox, rest, inbox ? databaseOf(repoRoot).name : ''));
+  if (members) {
+    for (const [group, added] of Object.entries(members)) groups.get(group)!.push(...added); // set above
+  } else {
+    const rest = apiContract(repo) === 'rest';
+    if (noun === 'api' && !rest) created.push(...ensureGraphqlPlatform(repoRoot));
+    groups.get(areas[0]!)!.push(...transportComposition(noun, name, inbox, rest, inbox ? databaseOf(repoRoot).name : ''));
+  }
   for (const [group, members] of groups) {
     const symbol = `${group}Modules`;
     const argument = group === 'domain' ? 'verifyAccessToken' : '';
