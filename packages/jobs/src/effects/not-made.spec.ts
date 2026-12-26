@@ -1,31 +1,52 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { beforeActing, isNotMade, notMade } from "./not-made.ts"
+import { beforeActing, isNotMade, notMade, outsideCall } from "./not-made.ts"
 
 const failure = (fields: object, cause?: unknown): Error => Object.assign(new Error("failed", { cause }), fields)
+/** Whether a request that fails so is one that was not made. */
+const isUnmade = async (cause: unknown): Promise<boolean> => outsideCall(() => Promise.reject(cause as Error)).then(() => false, isNotMade)
 
-test("a connection that was never opened and an answer that refuses prove that the act was not made", () => {
-    for (const fields of [
-        { code: "ECONNREFUSED" }, { code: "ENOTFOUND" }, { code: "UND_ERR_CONNECT_TIMEOUT" }, { code: "ETIMEDOUT", syscall: "connect" },
-        { status: 400 }, { statusCode: 429 }, { response: { status: 403 } }, { responseCode: 550 }, { notMade: true },
-    ]) assert.equal(isNotMade(failure(fields)), true, JSON.stringify(fields))
-    assert.equal(isNotMade(failure({}, failure({ code: "ECONNREFUSED" }))), true, "as fetch wraps it")
-})
+const PROVEN = [
+    { code: "ECONNREFUSED" }, { code: "ENOTFOUND" }, { code: "UND_ERR_CONNECT_TIMEOUT" }, { code: "ETIMEDOUT", syscall: "connect" },
+    { status: 400 }, { statusCode: 429 }, { response: { status: 403 } }, { responseCode: 550 },
+]
 
-test("nothing else proves it: the request may have been taken", () => {
-    for (const fields of [{}, { code: "ECONNRESET" }, { code: "ETIMEDOUT" }, { status: 500 }, { status: 503 }, { responseCode: 550, accepted: ["a@example.com"] }, { status: 408 }, { statusCode: 409 }, { response: { status: 409 } }, { response: { status: 408 } }, { notMade: "yes" }])
+test("what an error shows by itself is no word on the act, for it does not say whose error it is", () => {
+    for (const fields of PROVEN) {
         assert.equal(isNotMade(failure(fields)), false, JSON.stringify(fields))
-    for (const cause of [undefined, null, "refused", new DOMException("late", "TimeoutError")]) assert.equal(isNotMade(cause), false)
+        assert.equal(isNotMade(failure({}, failure(fields))), false)
+    }
+    for (const cause of [undefined, null, "refused", failure({ notMade: "yes" })]) assert.equal(isNotMade(cause), false)
 })
 
-test("an answer that does not decide is not covered by the status of the error around it", () => {
-    assert.equal(isNotMade(failure({ status: 422 }, failure({ response: { status: 409 } }))), false)
-    assert.equal(isNotMade(failure({ status: 422 }, failure({ statusCode: 403 }))), true)
+test("of the request itself, a connection that was never opened and an answer that refuses say that it was not made", async () => {
+    for (const fields of PROVEN) assert.equal(await isUnmade(failure(fields)), true, JSON.stringify(fields))
+    assert.equal(await isUnmade(failure({}, failure({ code: "ECONNREFUSED" }))), true, "as fetch wraps it")
+    const attempts = (...codes: readonly string[]): Error => Object.assign(new AggregateError(codes.map((code) => failure({ code }))), { code: codes[0] })
+    assert.equal(await isUnmade(attempts("ECONNREFUSED", "ENOTFOUND")), true, "no address of the name was reached")
+    assert.equal(await isUnmade(attempts("ECONNREFUSED", "ECONNRESET")), false)
+    assert.equal(await isUnmade(attempts()), false)
+    assert.equal((await outsideCall(() => Promise.resolve(7))).value, 7)
 })
 
-test("the word of the owner counts before the error, and a chain of causes has an end", () => {
-    assert.equal(isNotMade(failure({ notMade: false }, failure({ status: 400 }))), false)
-    assert.equal(isNotMade(failure({ notMade: true }, failure({ code: "ECONNRESET" }))), true)
+test("nothing else says it: the request may have been taken", async () => {
+    for (const fields of [{}, { code: "ECONNRESET" }, { code: "ETIMEDOUT" }, { status: 500 }, { status: 503 }, { responseCode: 550, accepted: ["a@example.com"] }, { status: 408 }, { statusCode: 409 }, { response: { status: 409 } }, { response: { status: 408 } }, { notMade: "yes" }])
+        assert.equal(await isUnmade(failure(fields)), false, JSON.stringify(fields))
+    for (const cause of [undefined, null, "refused", new DOMException("late", "TimeoutError")]) assert.equal(await isUnmade(cause), false)
+    const lost = failure({ code: "ECONNRESET" })
+    await assert.rejects(outsideCall(() => Promise.reject(lost)), (cause: unknown) => cause === lost && Reflect.get(lost, "notMade") === false)
+})
+
+test("an answer that does not decide is not covered by the status of the error around it", async () => {
+    assert.equal(await isUnmade(failure({ status: 422 }, failure({ response: { status: 409 } }))), false)
+    assert.equal(await isUnmade(failure({ status: 422 }, failure({ statusCode: 403 }))), true)
+})
+
+test("the outermost word counts, the request keeps one that is there, and a chain of causes has an end", async () => {
+    assert.equal(isNotMade(failure({ notMade: false }, failure({ notMade: true }))), false)
+    assert.equal(isNotMade(failure({}, failure({ notMade: true }, failure({ notMade: false })))), true)
+    assert.equal(await isUnmade(failure({ notMade: false }, failure({ status: 400 }))), false)
+    assert.equal(await isUnmade(failure({ notMade: true }, failure({ code: "ECONNRESET" }))), true)
     const round = failure({})
     round.cause = round
     assert.equal(isNotMade(round), false)

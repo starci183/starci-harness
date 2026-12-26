@@ -6,7 +6,7 @@ import { join } from "node:path"
 import { after, afterEach, before, beforeEach, describe, it } from "node:test"
 import { setTimeout as sleep } from "node:timers/promises"
 import { DataSource } from "typeorm"
-import { actOf, completedIn, JOBS_ERROR_CODES, JOBS_LOG_EVENTS, JobsError } from "../src/index.ts"
+import { actOf, completedIn, JOBS_ERROR_CODES, JOBS_LOG_EVENTS, JobsError, outsideCall } from "../src/index.ts"
 import type { ClaimedJob, ClaimParams } from "../src/index.ts"
 import { FOLLOW_AFTER_MS, FOLLOW_EVERY_MS } from "../src/queue/queue.policy.ts"
 import { JOB_LADDERS } from "../src/jobs/jobs.ladders.ts"
@@ -103,7 +103,7 @@ void describe("the life of a job through JobsModule, on a real Postgres and Redi
         await second
             .runs(definition, async (job) => {
                 attempts.push(job.attempt)
-                await actOf(second.claims, second.effects, job, "send", definition, "send")("1", async () => { await store.admin("insert into app_jobs.acts (worker) values ('second')") })
+                await actOf(second.claims, second.effects, job, "send", definition, "send")("1", () => outsideCall(async () => { await store.admin("insert into app_jobs.acts (worker) values ('second')") }))
             })
             .start()
         await until("the job is done", async () => (await openRows(store)) === 0, 90_000)
@@ -127,7 +127,7 @@ void describe("the life of a job through JobsModule, on a real Postgres and Redi
         const definition = definitionOf("mail", { effects: [{ name: "send", settle: "person" }] })
         const second = app()
         second.runs(definition, async (job) => {
-            await actOf(second.claims, second.effects, job, "send", definition, "send")("1", async () => { await store.admin("insert into app_jobs.acts (worker) values ('second')") })
+            await actOf(second.claims, second.effects, job, "send", definition, "send")("1", () => outsideCall(async () => { await store.admin("insert into app_jobs.acts (worker) values ('second')") }))
         })
         const writer = await app({ queues: { skip: ["mail"] } }).start()
         await writer.write("mail", {})
@@ -216,7 +216,7 @@ void describe("the life of a job through JobsModule, on a real Postgres and Redi
         await worker
             .runs(definition, async (job) => {
                 seen.push(job.currentStep)
-                await actOf(worker.claims, worker.effects, job, "upload", definition, "upload")("file", async () => { await store.admin("insert into app_jobs.acts (worker) values ('upload')") })
+                await actOf(worker.claims, worker.effects, job, "upload", definition, "upload")("file", () => outsideCall(async () => { await store.admin("insert into app_jobs.acts (worker) values ('upload')") }))
                 if (job.currentStep === null) await worker.claims.advance({ ...writeOf(job), step: "uploaded" })
                 if (!fixed) throw new Error("a defect")
             })

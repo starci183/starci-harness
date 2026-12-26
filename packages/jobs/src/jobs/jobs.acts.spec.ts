@@ -4,6 +4,7 @@ import { definitionOf } from "../../test/jobs-declarations.ts"
 import { claimedJob, JOB_ID } from "../../test/jobs-doubles.ts"
 import { RecordingDatabase, RecordingHost } from "../../test/queue-doubles.ts"
 import { EffectsService } from "../effects/effects.service.ts"
+import { outsideCall } from "../effects/not-made.ts"
 import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
 import { actOf, completedIn, inline, payloadOf } from "./jobs.acts.ts"
 import { JobClaimService } from "./jobs.claims.ts"
@@ -20,7 +21,7 @@ const world = () => {
 test("an act runs under a key made of its step and part, settled as its declaration says", async () => {
     const { claims, effects, database } = world()
     const act = actOf(claims, effects, claimedJob(), "send", definitionOf("mail", { effects: [{ name: "smtp", settle: "person" }] }), "smtp")
-    assert.equal(await act("to:a", () => Promise.resolve("sent")), "sent")
+    assert.equal(await act("to:a", () => outsideCall(() => Promise.resolve("sent"))), "sent")
     assert.deepEqual(database.argsOf("job_effect_begin")[0]?.slice(0, 3), [`${JOB_ID}:send:to%3Aa`, "smtp", "person"])
 })
 
@@ -30,7 +31,7 @@ test("an effect the job does not declare is refused before anything is acted", (
 })
 
 test("a caller without a job acts as it is", async () => {
-    assert.equal(await inline("part", () => Promise.resolve(7)), 7)
+    assert.equal(await inline("part", () => outsideCall(() => Promise.resolve(7))), 7)
 })
 
 test("the last work of a job and its end are one commit", async () => {

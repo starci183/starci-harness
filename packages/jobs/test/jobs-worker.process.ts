@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises"
 import { DataSource } from "typeorm"
-import { actOf } from "../src/index.ts"
+import { actOf, outsideCall } from "../src/index.ts"
 import { definitionOf } from "./jobs-declarations.ts"
 import { JobsApp } from "./jobs-app.ts"
 
@@ -22,9 +22,9 @@ const app = new JobsApp({ manager: source.manager, schema, redis: { host, port }
 await app
     .runs(definition, async (job) => {
         const act = actOf(app.claims, app.effects, job, "send", definition, "send")
-        await act("1", async () => {
+        await act("1", () => outsideCall(async () => {
             await source.query(`insert into ${schema}.acts (job_id, worker) values ($1, 'killed')`, [job.jobId])
             await sleep(600_000)
-        })
+        }))
     })
     .start()

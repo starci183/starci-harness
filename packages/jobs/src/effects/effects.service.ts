@@ -6,8 +6,11 @@ import type { JobsHost } from "../host.ts"
 import type { RevealedSecret } from "../queue/index.ts"
 import type { JobsStore } from "../schema-version.ts"
 import { isEffectKey } from "./effect-key.ts"
-import type { EffectCall, Effects, JobEffectDeclaration } from "./effects.port.ts"
+import type { ConfirmedCall, EffectCall, Effects, JobEffectDeclaration } from "./effects.port.ts"
 import { isNotMade } from "./not-made.ts"
+import { OutsideAnswer } from "./outside-answer.ts"
+
+type AnyCall<T> = EffectCall<T> | ConfirmedCall<T>
 
 /** What `job_effect_begin` answers: the intent is new, its result is kept, or its outcome was lost. */
 interface BeginRow<T> {
@@ -36,7 +39,9 @@ export class EffectsService implements Effects {
         this.#sealing = sealing
     }
 
-    async once<T>(key: string, effect: JobEffectDeclaration, call: EffectCall<T>): Promise<T> {
+    once<T>(key: string, effect: JobEffectDeclaration, call: EffectCall<T>): Promise<T>
+    once<T>(key: string, effect: JobEffectDeclaration & { readonly settle: "confirm" }, call: ConfirmedCall<T>): Promise<T>
+    async once<T>(key: string, effect: JobEffectDeclaration, call: AnyCall<T>): Promise<T> {
         this.#check(key, effect, call)
         const [begun] = await callFunction<BeginRow<T>>(this.#store.manager, this.#store.schema, "job_effect_begin", [key, effect.name, effect.settle, this.#host.clock.now()])
         if (begun?.state === "settled") return begun.sealed === null ? begun.result : (JSON.parse(this.#unseal(key, begun.sealed)) as T)
@@ -54,29 +59,35 @@ export class EffectsService implements Effects {
     }
 
     /** What is wrong with the call is told before anything is written or acted. */
-    #check<T>(key: string, effect: JobEffectDeclaration, call: EffectCall<T>): void {
+    #check<T>(key: string, effect: JobEffectDeclaration, call: AnyCall<T>): void {
         if (!isEffectKey(key)) throw new JobsError({ code: JOBS_ERROR_CODES.EffectKeyInvalid, params: { key } })
         if (effect.settle === "confirm" && call.confirm === undefined) throw new JobsError({ code: JOBS_ERROR_CODES.EffectConfirmMissing, params: { key } })
         if (call.secret === true) this.#sealingKey(key)
     }
 
     /**
-     * A failure that proves that the act was not made takes the intent back; any other leaves it, and the next start settles it as declared. Where only a person may settle it no next start can,
+     * A failure that says that the act was not made takes the intent back; any other leaves it, and the next start settles it as declared. Where only a person may settle it no next start can,
      * and the job is told at once. The intent of an act that can be looked up stays in any case: the proof may be that of a later call than the one that got through, and the read tells.
      */
-    async #act<T>(key: string, effect: JobEffectDeclaration, call: EffectCall<T>): Promise<T> {
+    async #act<T>(key: string, effect: JobEffectDeclaration, call: AnyCall<T>): Promise<T> {
         let result: T
         try {
-            result = await call.act()
+            const answer = await call.act()
+            result = answer instanceof OutsideAnswer ? answer.value : answer
         } catch (cause) {
             if (effect.settle !== "confirm" && isNotMade(cause)) await callFunction(this.#store.manager, this.#store.schema, "job_effect_release", [key])
             else if (effect.settle === "person") throw new JobsError({ code: JOBS_ERROR_CODES.EffectOutcomeUnknown, params: { key }, cause })
             throw cause
         }
-        return this.#settle(key, result, call)
+        try {
+            return await this.#settle(key, result, call)
+        } catch (cause) {
+            // the act was made and its answer is lost with this start: nothing may take the error of the database for one of the act
+            throw effect.settle === "person" ? new JobsError({ code: JOBS_ERROR_CODES.EffectOutcomeUnknown, params: { key }, cause }) : cause
+        }
     }
 
-    async #settle<T>(key: string, result: T, call: EffectCall<T>): Promise<T> {
+    async #settle<T>(key: string, result: T, call: AnyCall<T>): Promise<T> {
         const text = JSON.stringify(result ?? null)
         const [plain, sealed] = call.secret === true ? ["null", this.#seal(key, text)] : [text, null]
         await callFunction(this.#store.manager, this.#store.schema, "job_effect_settle", [key, plain, sealed, this.#host.clock.now()])

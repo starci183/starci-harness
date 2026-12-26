@@ -9,7 +9,7 @@ import { join } from "node:path"
 import { after, afterEach, before, describe, it } from "node:test"
 import { setTimeout as sleep } from "node:timers/promises"
 import type { EntityManager } from "typeorm"
-import { actOf, JOBS_ERROR_CODES, JOBS_LOG_EVENTS, JobsError, QUEUE_LOG_EVENTS } from "../src/index.ts"
+import { actOf, JOBS_ERROR_CODES, JOBS_LOG_EVENTS, JobsError, outsideCall, QUEUE_LOG_EVENTS } from "../src/index.ts"
 import type { ClaimedJob, ClosedJob, ClosedJobItems } from "../src/index.ts"
 import { LET_GO_TOKENS_MAX } from "../src/jobs/jobs.claims.ts"
 import { JOB_LADDERS } from "../src/jobs/jobs.ladders.ts"
@@ -420,14 +420,14 @@ void describe("the faults a review of the package found, on a real Postgres and 
         const sent: string[] = []
         const confirm = (): Promise<string | null> => Promise.resolve(sent[0] ?? null)
         const key = app.claims.effectKey(await claimOf(app, store, "mail"), "send")
-        const slow = app.effects.once(key, effect, { act: async () => { await sleep(1500); throw Object.assign(new Error("refused by the provider"), { status: 422 }) }, confirm }).catch(() => undefined)
+        const slow = app.effects.once(key, effect, { act: async () => { await sleep(1500); throw Object.assign(new Error("refused by the provider"), { notMade: true }) }, confirm }).catch(() => undefined)
         await sleep(600)
         await claimOf(app, store, "mail")
         // the second worker acts and does not come to write the result before the first one fails
-        const dying = app.effects.once(key, effect, { act: async () => { sent.push("second"); await sleep(3000); return "second" }, confirm })
+        const dying = app.effects.once(key, effect, { act: () => outsideCall(async () => { sent.push("second"); await sleep(3000); return "second" }), confirm })
         await slow
         await claimOf(app, store, "mail")
-        await app.effects.once(key, effect, { act: () => { sent.push("third"); return Promise.resolve("third") }, confirm })
+        await app.effects.once(key, effect, { act: () => outsideCall(() => { sent.push("third"); return Promise.resolve("third") }), confirm })
         await dying
         assert.deepEqual(sent, ["second"])
     })
@@ -445,7 +445,7 @@ void describe("the faults a review of the package found, on a real Postgres and 
                 await new Promise<void>((resolve) => { provider.listen(0, "127.0.0.1", resolve) })
                 provider.unref() // a red case ends the run all the same
                 const url = `http://127.0.0.1:${String((provider.address() as AddressInfo).port)}`
-                const act = async (): Promise<string> => (await fetch(url, { method: "POST", signal: AbortSignal.timeout(400) })).text()
+                const act = () => outsideCall(async () => (await fetch(url, { method: "POST", signal: AbortSignal.timeout(400) })).text())
                 const effect = { name: "charge", settle }
                 const input = { prefix: `proof-${randomUUID()}` }
                 const processOf = (build: string): JobsApp => {
@@ -490,7 +490,7 @@ void describe("the faults a review of the package found, on a real Postgres and 
             const effect = { name: "charge", settle }
             const app = appOf(store)
             await app.runs(definitionOf("charge", { effects: [effect] }), async (job) => {
-                await app.effects.once(app.claims.effectKey(job, "pay"), effect, { act: async () => (await fetch(`http://127.0.0.1:${String(port)}`, { method: "POST" })).text(), confirm: () => Promise.resolve(null) })
+                await app.effects.once(app.claims.effectKey(job, "pay"), effect, { act: () => outsideCall(async () => (await fetch(`http://127.0.0.1:${String(port)}`, { method: "POST" })).text()), confirm: () => Promise.resolve(null) })
             }).start()
             await app.write("charge", {})
             await until("the first start failed", async () => ["failed", "failed_awaiting_fix"].includes((await statusOf(store, "charge")) ?? ""))
@@ -515,9 +515,9 @@ void describe("the faults a review of the package found, on a real Postgres and 
         const confirm = (): Promise<string | null> => Promise.resolve(sent[0] ?? null)
         const key = app.claims.effectKey(await claimOf(app, store, "mail"), "send")
         await assert.rejects(app.effects.once(key, effect, { act: () => Promise.reject(new Error("timeout")), confirm }), /timeout/u)
-        await assert.rejects(app.effects.once(key, effect, { act: () => Promise.reject(Object.assign(new Error("too many"), { status: 429 })), confirm }), /too many/u)
+        await assert.rejects(app.effects.once(key, effect, { act: () => Promise.reject(Object.assign(new Error("too many"), { notMade: true })), confirm }), /too many/u)
         sent.push("first") // the request of the first try arrives late
-        assert.equal(await app.effects.once(key, effect, { act: () => { sent.push("third"); return Promise.resolve("third") }, confirm }), "first")
+        assert.equal(await app.effects.once(key, effect, { act: () => outsideCall(() => { sent.push("third"); return Promise.resolve("third") }), confirm }), "first")
         assert.deepEqual(sent, ["first"])
     })
 
@@ -565,7 +565,7 @@ void describe("the faults a review of the package found, on a real Postgres and 
         const job = await claimOf(app, store, "two")
         const done: string[] = []
         for (const [step, part] of [["remind", "customer-2"], ["remind-customer", "2"], ["notify", "vip:1"], ["notify", "vip.1"], ["notify", "vip%3A1"]] as const)
-            await actOf(app.claims, app.effects, job, step, definition, "send")(part, () => { done.push(part); return Promise.resolve(null) })
+            await actOf(app.claims, app.effects, job, step, definition, "send")(part, () => outsideCall(() => { done.push(part); return Promise.resolve(null) }))
         assert.equal(done.length, 5)
     })
 

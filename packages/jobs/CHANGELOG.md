@@ -8,6 +8,7 @@
 - Finished jobs are kept in Redis by age and by count (1000 done, 200 failed for each queue; `completedCount` and `failedCount` of `retention`), and BullMQ's list of events is short, so finished work cannot fill it.
 - The tick of a schedule a process does not have waits 15 minutes from when that process first saw it, not from when it was due: after a time in which nothing ran, an older build no longer removes the schedule of a newer one at once.
 - `backlog` leaves out the next tick of a schedule until it is due. It said 1 for every queue with a schedule and nothing to do.
+- An act counts as not made only when its error says so (`notMade`). A refused connection or a 4xx by itself no longer does: it may be the app's own database, and a paid call was made again. `outsideCall` reads those facts round the one request, where it is known whose they are, and an act that leaves it out does not compile (`EffectCall`, `Act`). A result that could not be written after the answer is reported as an outcome nobody knows.
 - A Redis that refuses `CLIENT LIST` works jobs and keeps schedules as any other. What it cannot say is missing and told once as `queue.workers.not-told`; it was counted as a queue somebody works, or stopped the relay before it looked at the schedules.
 
 App follow-up: an app with a `platform/queue` and `platform/jobs` of its own adopts the package in one change: it brings its tables to version 1 with a migration, keeps the thin `platform/jobs`, and deletes its copies. A new app gets all of this from `starci app add queue` or `add job`.
