@@ -171,6 +171,17 @@ test('BE_APP_BOOT_PROOF_MISSING: findings redact exception text and child output
   assert.doesNotMatch(JSON.stringify(forged), /private exception/);
 });
 
+test('BE_APP_BOOT_PROOF_MISSING: a refusal says the first line of the error of the worker, with URL user-info and long opaque runs masked', t => {
+  const opaque = 'k'.repeat(40);
+  const source = `import { Module } from '@nestjs/common';
+throw new Error('cannot read redis://name:hunter2@localhost:6379 with ${opaque}\\nsecond line');
+@Module({}) export class AppModule {}`;
+  const [finding] = bootProofFindings(fixture(t, { [APP_MODULE]: source }));
+  assert.equal(finding!.code, CODE);
+  assert.match(finding!.message, /first error: Error: cannot read redis:\/\/\*\*\*@localhost:6379 with \*\*\*\)/u);
+  assert.doesNotMatch(finding!.message, /hunter2|kkkk|second line/u);
+});
+
 test('BE_APP_BOOT_PROOF_MISSING: absent declared app and untracked source are refused', t => {
   assert.equal(appWiring(fixture(t, {})).findings[0]!.reason, 'app module is missing');
   const context = fixture(t, { [APP_MODULE]: passingModule });
