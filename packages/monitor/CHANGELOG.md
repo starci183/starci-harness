@@ -5,6 +5,7 @@
 - Fixed: the query of an address in an error text is taken out whole before a credential in it is masked; a credential that was not the last parameter left the parameters behind it in the text.
 - Fixed: the line of a metrics port that cannot be taken names the error's code (`code`, such as `EADDRINUSE` or `EACCES`), and an error of another realm is no longer written as `unknown failure`.
 - Fixed: the browser sends no event for a refusal of the back end nobody caught (an error named `CombinedGraphQLErrors`, a `ServerError` with a 4xx status), and leaves one out of the causes of a fault it does send.
+- Fixed: the error that ends a process was sent in passing, so it never left, where the only listener to `uncaughtException` ends the process itself. Such a listener now says so with `Symbol.for("starci.ends-process")` set to true on the function.
 
 App follow-up: none.
 
