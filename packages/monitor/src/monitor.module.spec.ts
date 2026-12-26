@@ -48,11 +48,12 @@ const freePort = async (): Promise<number> => {
 }
 
 const lines: string[] = []
+const warned: { readonly event: string; readonly code?: unknown; readonly error?: unknown }[] = []
 
 const startApp = async (port: number): Promise<{ app: INestApplication; url: string }> => {
     const LOGGER = Symbol("logger")
     class LoggingModule { readonly kind = "logging" }
-    Module({ providers: [{ provide: LOGGER, useValue: { info: (event: string) => { lines.push(event) }, warn: (event: string) => { lines.push(event) } } }], exports: [LOGGER] })(LoggingModule)
+    Module({ providers: [{ provide: LOGGER, useValue: { info: (event: string) => { lines.push(event) }, warn: (event: string, fields: Readonly<Record<string, unknown>> = {}) => { lines.push(event); warned.push({ event, ...fields }) } } }], exports: [LOGGER] })(LoggingModule)
     const logging = { module: LoggingModule, global: true }
     class AppModule { readonly kind = "app" }
     Module({
@@ -174,7 +175,9 @@ describe("a port that is taken", () => {
         await new Promise<void>((resolve) => { holder.listen(0, () => { resolve() }) })
         const { app, url } = await startApp(portOf(holder))
         assert.equal((await fetch(`${url}/orders/1`)).status, 200)
-        assert.ok(lines.includes("monitor.server-failed"))
+        const line = warned.find(({ event }) => event === "monitor.server-failed")
+        assert.equal(line?.code, "EADDRINUSE")
+        assert.match(String(line.error), /EADDRINUSE/u)
         await app.close()
         await new Promise<void>((resolve) => { holder.close(() => { resolve() }) })
     })

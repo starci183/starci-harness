@@ -20,13 +20,23 @@ const textOf = (cause: unknown, name: string): string => {
     return typeof value === "string" ? value : ""
 }
 
+/** An HTTP answer of the 4xx family, as a GraphQL link throws it; a 5xx stays a fault. */
+const isClientRefusal = (cause: unknown): boolean => {
+    if (textOf(cause, "name") !== "ServerError") return false
+    const status: unknown = typeof cause === "object" && cause !== null ? Reflect.get(cause, "statusCode") : undefined
+    return typeof status === "number" && status >= 400 && status < 500
+}
+
 /**
  * What is no fault of the page: an error the server rendered and told of itself (Next gives it a `digest`, a redirect and a 404 too), a request
- * the visitor walked away from, the notice of a browser about its own layout loop, and a script an extension of the visitor brought.
+ * the visitor walked away from, the notice of a browser about its own layout loop, a script an extension of the visitor brought, and a
+ * refusal of the back end that nobody caught (a GraphQL error, a 4xx): it carries the back end's own sentence, and the back end tells its faults itself.
  */
 const isNoFault = (cause: unknown): boolean =>
     textOf(cause, "digest") !== ""
     || textOf(cause, "name") === "AbortError"
+    || textOf(cause, "name") === "CombinedGraphQLErrors"
+    || isClientRefusal(cause)
     || textOf(cause, "message").startsWith("ResizeObserver loop")
     || /^[^\n]*\n\s*(?:at .*)?[a-z-]+-extension:\/\//u.test(textOf(cause, "stack"))
 

@@ -16,6 +16,9 @@ const RULES: readonly (readonly [pattern: RegExp, put: string])[] = [
     [/(Unexpected (?:token|non-whitespace|end)[^,]{0,60}),[^]*?is not valid JSON/gu, "$1, [value] is not valid JSON"],
     [/\)=\([^)]*(?:\)|$)/gu, ")=([value])"],
     [/(Failing row contains )[^]*$/gu, "$1[value]"],
+    // The query of an address goes whole, to the next space, and before the credentials: the mark a credential leaves would end the match and
+    // keep what stands behind it. A value in quotes right behind a `=` belongs to it.
+    [/\?[^\s"'<>=]{1,200}=(?:(?<==)(?:"[^"]*"?|'[^']*'?)|[^\s"'<>])*/gu, "?[query]"],
     // Credentials.
     [/\b([a-z][a-z0-9+.-]{1,20}:\/\/)[^\s/@]{1,300}@/giu, "$1[secret]@"],
     [/\beyJ[\w-]{5,}\.[\w-]+(?:\.[\w-]*)?/gu, "[secret]"],
@@ -29,7 +32,6 @@ const RULES: readonly (readonly [pattern: RegExp, put: string])[] = [
     // A value in quotes behind a colon: `invalid input syntax for type uuid: "..."`, and each text of an object written as JSON.
     [/:(\s*)"(?:[^"\\]|\\.)*(?:"|$)/gu, ":$1\"[value]\""],
     [/:(\s*)'(?:[^'\\]|\\.)*(?:'|$)/gu, ":$1'[value]'"],
-    [/\?[^\s"'<>)\]}=]{1,200}=[^\s"'<>)\]}]*/gu, "?[query]"],
     // People.
     [/[^\s@<>"'`(),:;=[\]{}|\\/]{1,64}(?:@|%40)(?:[\p{L}\p{N}-]{1,63}\.){1,8}\p{L}{2,63}/giu, "[email]"],
     [/\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b/giu, "[id]"],
