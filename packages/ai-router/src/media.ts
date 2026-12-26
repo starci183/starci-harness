@@ -2,7 +2,7 @@ import { DomainError, isPlainRecord } from "@starci/common"
 import { keysFromEnv } from "./env.ts"
 import type { EnvSource } from "./env.ts"
 import { scrub } from "./errors.ts"
-import { outcomeOfFailure, outcomeOfStatus } from "./outcome.ts"
+import { outcomeOfFailure, outcomeOfStatus, redirectMessage, SENT_ONCE } from "./outcome.ts"
 import type { FetchLike, RequestOutcome, ResolverKeyConfig } from "./types.ts"
 
 /**
@@ -289,10 +289,11 @@ export function createMedia(options: MediaOptions = {}): MediaRouter {
         return out
     }
 
-    async function http(entry: CatalogueEntry, key: string, url: string, init: RequestInit, signal: AbortSignal | undefined, limitMs: number): Promise<Response> {
+    /** Sends one request for media: each may be paid. */
+    async function http(entry: CatalogueEntry, key: string, url: string, init: Pick<RequestInit, "headers" | "body">, signal: AbortSignal | undefined, limitMs: number): Promise<Response> {
         const timeout = AbortSignal.timeout(limitMs)
         try {
-            return await fetchFn(url, { ...init, signal: signal === undefined ? timeout : AbortSignal.any([signal, timeout]) })
+            return await fetchFn(url, { ...init, ...SENT_ONCE, signal: signal === undefined ? timeout : AbortSignal.any([signal, timeout]) })
         } catch (error) {
             if (signal?.aborted === true) throw error
             const message = error instanceof Error ? error.message : String(error)
@@ -312,6 +313,11 @@ export function createMedia(options: MediaOptions = {}): MediaRouter {
 
     async function ok(entry: CatalogueEntry, key: string, response: Response): Promise<Response> {
         if (response.ok) return response
+        const redirect = redirectMessage(response)
+        if (redirect !== undefined) {
+            await response.body?.cancel().catch(() => undefined)
+            throw new MediaError({ failureClass: "transient", message: `${entry.provider} answered ${String(response.status)}: ${redirect}`, status: response.status, outcome: "unknown", provider: entry.provider, model: entry.id })
+        }
         const raw = await response.text().catch(() => "")
         let body: unknown = raw
         try {
@@ -374,7 +380,7 @@ export function createMedia(options: MediaOptions = {}): MediaRouter {
         let response: Response
         if (refs.length === 0) {
             const body = { model: entry.id, prompt: request.prompt, ...(request.n === undefined ? {} : { n: request.n }), ...(request.size === undefined ? {} : { size: request.size }) }
-            response = await http(entry, key, `${base}/images/generations`, { method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" }, body: JSON.stringify(body) }, signal, timeoutMs)
+            response = await http(entry, key, `${base}/images/generations`, { headers: { authorization: `Bearer ${key}`, "content-type": "application/json" }, body: JSON.stringify(body) }, signal, timeoutMs)
         } else {
             const form = new FormData()
             form.set("model", entry.id)
@@ -382,7 +388,7 @@ export function createMedia(options: MediaOptions = {}): MediaRouter {
             if (request.n !== undefined) form.set("n", String(request.n))
             if (request.size !== undefined) form.set("size", request.size)
             for (const [index, ref] of refs.entries()) form.append("image[]", new Blob([ref.bytes], { type: ref.mime }), `reference-${String(index + 1)}`)
-            response = await http(entry, key, `${base}/images/edits`, { method: "POST", headers: { authorization: `Bearer ${key}` }, body: form }, signal, timeoutMs)
+            response = await http(entry, key, `${base}/images/edits`, { headers: { authorization: `Bearer ${key}` }, body: form }, signal, timeoutMs)
         }
         const json: unknown = await read(entry, key, (await ok(entry, key, response)).json(), signal)
         const data = field(json, "data")
@@ -416,7 +422,7 @@ export function createMedia(options: MediaOptions = {}): MediaRouter {
     }
 
     async function googleCall(entry: CatalogueEntry, base: string, key: string, body: unknown, limitMs: number, signal: AbortSignal | undefined): Promise<unknown> {
-        const response = await http(entry, key, `${base}/interactions`, { method: "POST", headers: { "x-goog-api-key": key, "content-type": "application/json" }, body: JSON.stringify(body) }, signal, limitMs)
+        const response = await http(entry, key, `${base}/interactions`, { headers: { "x-goog-api-key": key, "content-type": "application/json" }, body: JSON.stringify(body) }, signal, limitMs)
         return read(entry, key, (await ok(entry, key, response)).json(), signal)
     }
 
@@ -442,7 +448,7 @@ export function createMedia(options: MediaOptions = {}): MediaRouter {
     async function openaiSpeech(entry: CatalogueEntry, base: string, key: string, request: SpeechRequest, signal: AbortSignal | undefined): Promise<SpeechResult> {
         const format = request.format ?? "mp3"
         const body = { model: entry.id, input: request.text, voice: request.voice ?? "marin", response_format: format }
-        const response = await ok(entry, key, await http(entry, key, `${base}/audio/speech`, { method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" }, body: JSON.stringify(body) }, signal, timeoutMs))
+        const response = await ok(entry, key, await http(entry, key, `${base}/audio/speech`, { headers: { authorization: `Bearer ${key}`, "content-type": "application/json" }, body: JSON.stringify(body) }, signal, timeoutMs))
         const bytes = new Uint8Array(await read(entry, key, response.arrayBuffer(), signal))
         if (bytes.length === 0) throw transient("openai answered no audio", entry.provider, entry.id)
         return { bytes, mime: response.headers.get("content-type") ?? OPENAI_FORMATS[format] ?? "application/octet-stream", model: entry.id, provider: entry.provider, usage: { characters: request.text.length } }
@@ -451,7 +457,7 @@ export function createMedia(options: MediaOptions = {}): MediaRouter {
     async function elevenSpeech(entry: CatalogueEntry, base: string, key: string, voice: string, request: SpeechRequest, signal: AbortSignal | undefined): Promise<SpeechResult> {
         const format = request.format === undefined || request.format === "mp3" ? undefined : request.format
         const query = format === undefined ? "" : `?output_format=${encodeURIComponent(format)}`
-        const response = await ok(entry, key, await http(entry, key, `${base}/text-to-speech/${encodeURIComponent(voice)}${query}`, { method: "POST", headers: { "xi-api-key": key, "content-type": "application/json" }, body: JSON.stringify({ text: request.text, model_id: entry.id }) }, signal, timeoutMs))
+        const response = await ok(entry, key, await http(entry, key, `${base}/text-to-speech/${encodeURIComponent(voice)}${query}`, { headers: { "xi-api-key": key, "content-type": "application/json" }, body: JSON.stringify({ text: request.text, model_id: entry.id }) }, signal, timeoutMs))
         const bytes = new Uint8Array(await read(entry, key, response.arrayBuffer(), signal))
         if (bytes.length === 0) throw transient("elevenlabs answered no audio", entry.provider, entry.id)
         const fallback = format === undefined || format.startsWith("mp3") ? "audio/mpeg" : format.startsWith("wav") ? "audio/wav" : format.startsWith("opus") ? "audio/opus" : format.startsWith("pcm") ? "audio/pcm" : "application/octet-stream"

@@ -60,6 +60,21 @@ export function outcomeOfStatus(status: number, answer: { readonly body: unknown
     return status >= 400 && !UNDECIDED.has(status) ? "not_made" : "unknown"
 }
 
+/**
+ * How a request that may be paid is sent. `fetch` follows a redirect unless it is told: it would send the request a second
+ * time, and when the address it is sent on to is away, its error is that of a connection that was never opened, while the
+ * provider had taken the request.
+ */
+export const SENT_ONCE = { method: "POST", redirect: "manual" } as const
+
+/** What a redirect answer to such a request says; undefined for any other answer. The rest of the address may hold a secret, so only its origin is named. */
+export function redirectMessage(response: Response): string | undefined {
+    if (response.status < 300 || response.status >= 400) return undefined
+    const location = response.headers.get("location") ?? ""
+    const target = URL.canParse(location) ? ` to ${new URL(location).origin}` : ""
+    return `a redirect${target}, which is not followed: set the base URL to the final address`
+}
+
 const REFUSALS: ReadonlySet<ErrorClass> = new Set<ErrorClass>(["rate_limit", "quota", "auth", "invalid_request", "model_not_found", "no_candidate", "config"])
 
 /** What an error class says by itself, for an error nobody gave an outcome: a refusal was not made, anything else is not known. */

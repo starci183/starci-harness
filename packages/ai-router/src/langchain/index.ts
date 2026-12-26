@@ -1,6 +1,7 @@
 import { DomainError, isPlainRecord } from "@starci/common"
 import type { ChatAnthropic } from "@langchain/anthropic"
 import type { ChatOpenAI, OpenAIEmbeddings } from "@langchain/openai"
+import { SENT_ONCE } from "../outcome.ts"
 
 /**
  * LangChain clients over the gateway (docs/design.md, "The LangChain entry"). An app holds one virtual key and names a
@@ -82,7 +83,8 @@ export interface RoutedChatContext {
     /** The gateway's origin, without a trailing slash. */
     readonly gatewayUrl: string
     readonly virtualKey: string
-    readonly fetch: RoutedFetch | undefined
+    /** The `fetch` of the calls. It does not follow a redirect: the caller gets the status, for the call may be paid. */
+    readonly fetch: RoutedFetch
     readonly timeoutMs: number | undefined
     readonly maxTokens: number | undefined
     /** The headers every request carries: the caller's, and the one that keeps the call on this kind's providers. */
@@ -138,7 +140,7 @@ registerChatKind("openai", async (context) => {
         ...(context.timeoutMs === undefined ? {} : { timeout: context.timeoutMs }),
         ...(context.maxTokens === undefined ? {} : { maxTokens: context.maxTokens }),
         ...context.fields,
-        configuration: { baseURL: `${context.gatewayUrl}/v1`, defaultHeaders: { ...context.headers }, ...(context.fetch === undefined ? {} : { fetch: context.fetch }) },
+        configuration: { baseURL: `${context.gatewayUrl}/v1`, defaultHeaders: { ...context.headers }, fetch: context.fetch },
     })
 })
 
@@ -153,7 +155,7 @@ registerChatKind("anthropic", async (context) => {
         streamUsage: true,
         maxTokens: context.maxTokens ?? ROUTED_ANTHROPIC_MAX_TOKENS,
         ...context.fields,
-        clientOptions: { defaultHeaders: { ...context.headers }, ...(context.timeoutMs === undefined ? {} : { timeout: context.timeoutMs }), ...(context.fetch === undefined ? {} : { fetch: context.fetch }) },
+        clientOptions: { defaultHeaders: { ...context.headers }, ...(context.timeoutMs === undefined ? {} : { timeout: context.timeoutMs }), fetch: context.fetch },
     })
 })
 
@@ -191,6 +193,8 @@ export interface RoutedModels {
 export function createRoutedModels(options: RoutedModelsOptions): RoutedModels {
     const gatewayUrl = options.gatewayUrl.replace(/\/+$/, "").replace(/\/v1$/, "")
     const fetcher: RoutedFetch = options.fetch ?? ((input, init) => fetch(input, init))
+    // Followed, a call that was taken and sent on to an address that is away would fail like one that never left.
+    const calls: RoutedFetch = (input, init) => fetcher(input, { ...init, redirect: SENT_ONCE.redirect })
     let catalog: Promise<Map<string, Listed>> | undefined
 
     async function read(): Promise<Map<string, Listed>> {
@@ -234,7 +238,7 @@ export function createRoutedModels(options: RoutedModelsOptions): RoutedModels {
             name,
             gatewayUrl,
             virtualKey: options.virtualKey,
-            fetch: options.fetch,
+            fetch: calls,
             timeoutMs: call.timeoutMs ?? options.timeoutMs,
             maxTokens: call.maxTokens,
             headers: { ...options.headers, [KIND_HEADER]: kind },
@@ -263,7 +267,7 @@ export function createRoutedModels(options: RoutedModelsOptions): RoutedModels {
                 apiKey: options.virtualKey,
                 maxRetries: 0,
                 ...(options.timeoutMs === undefined ? {} : { timeout: options.timeoutMs }),
-                configuration: { baseURL: `${gatewayUrl}/v1`, defaultHeaders: { ...options.headers }, ...(options.fetch === undefined ? {} : { fetch: options.fetch }) },
+                configuration: { baseURL: `${gatewayUrl}/v1`, defaultHeaders: { ...options.headers }, fetch: calls },
             })
             return { kind: "openai", name, embeddings, dimensions: entry.dimensions }
         },
