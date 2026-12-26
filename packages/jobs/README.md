@@ -105,7 +105,7 @@ stream(@Principal() caller: Caller, @Query() { roots }: FollowQuery): Promise<Ob
 // in the guard of this door: await this.follow.assertMayFollow({ caller, principalId, roots })
 ```
 
-`follow` refuses by itself too. The guard is there for the answer: behind an interceptor Nest has sent its 200 before the promise is refused, and the client would come back for ever instead of getting its 403. Both refuse with `JOBS_FOLLOW_REFUSED` (403) or `JOBS_FOLLOW_INVALID` (400); an app that has not given `JOBS_ERROR_KINDS` and `QUEUE_ERROR_KINDS` to its errors module answers 500 instead.
+The `platform/jobs/index.ts` that `starci app add job` writes does not pass the follow names on: add those your door imports, when you write it. `follow` refuses by itself too. The guard is there for the answer: behind an interceptor Nest has sent its 200 before the promise is refused, and the client would come back for ever instead of getting its 403. Both refuse with `JOBS_FOLLOW_REFUSED` (403) or `JOBS_FOLLOW_INVALID` (400); an app that has not given `JOBS_ERROR_KINDS` and `QUEUE_ERROR_KINDS` to its errors module answers 500 instead.
 
 The client gets `snapshot` first (`{ jobs, cut }`), then `job` for each change, and `beat` when a read found none. A frame holds ids, keys, numbers and times, never a payload or the text of an error: `{ id, jobId, root, queue, job, state, rev, resumeCount, progress, nextTryAt }`. It replaces what the client has of that job.
 
