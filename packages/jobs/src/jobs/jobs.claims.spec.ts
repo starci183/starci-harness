@@ -56,6 +56,7 @@ test("every write names the token, and is refused when the token is no longer th
     await claims.advance({ ...WRITE, step: "paid" })
     await claims.complete(WRITE)
     await claims.fail({ ...WRITE, reason: "late" })
+    await claims.fail({ ...WRITE, reason: "late", nextTryAt: host.at })
     assert.deepEqual(await claims.park({ ...WRITE, failureClass: "code", reason: "broken", build: "b1" }), { alertDue: true, givenUp: true, told: false })
     assert.equal(await claims.heartbeat(WRITE), true)
     await claims.alerted(JOB_ID, 2)
@@ -65,7 +66,8 @@ test("every write names the token, and is refused when the token is no longer th
     assert.deepEqual(database.calls, [
         { name: "job_advance", args: [JOB_ID, 3, "paid", host.at] },
         { name: "job_complete", args: [JOB_ID, 3, host.at] },
-        { name: "job_fail", args: [JOB_ID, 3, "late", host.at] },
+        { name: "job_fail", args: [JOB_ID, 3, "late", host.at, null] },
+        { name: "job_fail", args: [JOB_ID, 3, "late", host.at, host.at] },
         { name: "job_park", args: [JOB_ID, 3, "code", "broken", "b1", host.at, RESUME_SWEEP_MAX] },
         { name: "job_heartbeat", args: [JOB_ID, 3, new Date(host.at.getTime() + 60_000)] },
         { name: "job_alerted", args: [JOB_ID, 2, host.at] },

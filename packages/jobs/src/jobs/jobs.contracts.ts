@@ -88,6 +88,8 @@ export interface AdvanceWrite extends GuardedWrite {
 export interface FailWrite extends GuardedWrite {
     /** Why it failed. */
     readonly reason: string
+    /** When the next start is due; whoever reads how the job stands sees it. */
+    readonly nextTryAt?: Date
 }
 
 /** A guarded write that sets the job aside. */
@@ -204,7 +206,17 @@ const RUN_KEY = /^[^:]+:[^:]+:\d+$/u
 /** True when the text has the shape of a run key. */
 export const isRunKey = (text: string): text is RunKey => RUN_KEY.test(text)
 
-/** Where a job stands for its producer: not claimed yet, running, waiting for its next start, set aside, finished, or closed by a restore before it was over. */
+/** How far a job is, as its worker reported it last. */
+export interface JobProgressState {
+    /** The steps done. */
+    readonly done: number
+    /** The steps there are. */
+    readonly total: number
+    /** The key of the label an app shows; no text a person reads. */
+    readonly labelKey: string
+}
+
+/** Where a job stands for its producer: not claimed yet or handed back and not started again, running, waiting for its next start, set aside, finished, or closed by a restore before it was over. */
 export type JobState = "queued" | "running" | "retrying" | "parked" | "done" | "closed"
 
 /** One job as its producer reads it. */
@@ -227,6 +239,10 @@ export interface JobStateRow {
     readonly payload: object
     /** When it was written. */
     readonly createdAt: Date
+    /** How far it is, as its worker reported it last; null when it never did. */
+    readonly progress: JobProgressState | null
+    /** The earliest time a `queued` or `retrying` job starts, or null; it may have passed. */
+    readonly nextTryAt: Date | null
     /** The once key it was written with. */
     readonly dedupeKey?: string
 }

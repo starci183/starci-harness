@@ -5,8 +5,9 @@ import { RecordingDatabase } from "../../test/queue-doubles.ts"
 import { JobStatesService } from "./jobs.states.ts"
 
 const createdAt = new Date("2026-01-01T00:00:00.000Z")
-const row = { job_id: JOB_ID, queue: "mail", job: "mail", state: "parked", lease_expires_at: null, resume_count: 1, workspace_id: "w-1", payload: { n: 1 }, created_at: createdAt }
-const state = { jobId: JOB_ID, queue: "mail", job: "mail", state: "parked", leaseExpiresAt: null, resumeCount: 1, workspaceId: "w-1", payload: { n: 1 }, createdAt }
+const progress = { done: 1, total: 2, labelKey: "mail.half" }
+const row = { job_id: JOB_ID, queue: "mail", job: "mail", state: "retrying", lease_expires_at: null, resume_count: 1, workspace_id: "w-1", payload: { n: 1 }, created_at: createdAt, progress, next_try_at: createdAt }
+const state = { jobId: JOB_ID, queue: "mail", job: "mail", state: "retrying", leaseExpiresAt: null, resumeCount: 1, workspaceId: "w-1", payload: { n: 1 }, createdAt, progress, nextTryAt: createdAt }
 
 test("a job is found by its id, by its once key and by a field of its payload", async () => {
     const database = new RecordingDatabase({ job_state_by_id: () => [{ ...row, dedupe_key: "mail:1" }], job_state: () => [row], jobs_state_for: () => [{ ...row, dedupe_key: null }] })

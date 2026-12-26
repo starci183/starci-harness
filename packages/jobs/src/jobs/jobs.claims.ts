@@ -189,7 +189,7 @@ export class JobClaimService implements JobClaims {
     }
 
     async fail(write: FailWrite): Promise<void> {
-        await this.#guarded(this.#store.manager, "job_fail", write, [write.reason, this.#now()])
+        await this.#guarded(this.#store.manager, "job_fail", write, [write.reason, this.#now(), write.nextTryAt ?? null])
     }
 
     async letGo(write: GuardedWrite): Promise<void> {

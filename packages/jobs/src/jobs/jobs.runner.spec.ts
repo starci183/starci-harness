@@ -91,10 +91,10 @@ test("a claim the database did not answer is logged, and the delivery comes back
 })
 
 test("a failure that passes waits as the ladder says, also when it could not be written down", async () => {
-    const { database, runner, alerts } = world({ job_claim: () => [claimRow({ starts: 2 })] })
+    const { database, runner, alerts, host } = world({ job_claim: () => [claimRow({ starts: 2 })] })
     runner.add(new SpecProcessor(() => Promise.reject(PASSING)))
     assert.deepEqual(await runner.run(DELIVERY), { afterMs: 10_000, reason: "ladder" })
-    assert.equal(database.argsOf("job_fail")[0]?.[2], "Error: the provider is away")
+    assert.deepEqual(database.argsOf("job_fail")[0]?.slice(2), ["Error: the provider is away", host.at, new Date(host.at.getTime() + 10_000)])
     assert.equal(alerts.length, 0)
     const silent = world({ job_fail: () => { throw new Error("away") } })
     silent.runner.add(new SpecProcessor(() => Promise.reject(PASSING)))

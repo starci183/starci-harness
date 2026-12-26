@@ -1,6 +1,6 @@
 import { callFunction } from "../database.ts"
 import type { JobsStore } from "../schema-version.ts"
-import type { JobState, JobStateRow } from "./jobs.contracts.ts"
+import type { JobProgressState, JobState, JobStateRow } from "./jobs.contracts.ts"
 import type { JobStates } from "./jobs.port.ts"
 
 /** What the state functions answer; `job_state` leaves the once key out, for its caller has it. */
@@ -14,6 +14,8 @@ interface StateRow {
     readonly workspace_id: string | null
     readonly payload: object
     readonly created_at: Date
+    readonly progress: JobProgressState | null
+    readonly next_try_at: Date | null
     readonly dedupe_key?: string | null
 }
 
@@ -27,6 +29,8 @@ const stateOf = (row: StateRow): JobStateRow => ({
     workspaceId: row.workspace_id,
     payload: row.payload,
     createdAt: row.created_at,
+    progress: row.progress,
+    nextTryAt: row.next_try_at,
     ...(typeof row.dedupe_key === "string" ? { dedupeKey: row.dedupe_key } : {}),
 })
 

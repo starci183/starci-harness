@@ -261,7 +261,7 @@ export class JobRunnerService implements JobProcessorRegistry, OnModuleInit, OnM
         if (pauseSeconds === null) return this.#park(job, failureClass, failureTextOf(cause), cause, seconds)
         this.#tell({ ...startOf(job), outcome: "retried", seconds, failureClass, cause })
         this.#host.logger.error(JOBS_LOG_EVENTS.DeliveryFailed, cause, { jobId: job.jobId, queue: job.kind, job: job.job, attempt: job.attempt })
-        await this.#claims.fail({ ...writeOf(job), reason: failureTextOf(cause) }).catch((error: unknown) => {
+        await this.#claims.fail({ ...writeOf(job), reason: failureTextOf(cause), nextTryAt: new Date(this.#host.clock.now().getTime() + pauseSeconds * 1000) }).catch((error: unknown) => {
             // the pause holds all the same, and the next claim finds the row as this start left it: a claim that runs out
             this.#host.logger.error(JOBS_LOG_EVENTS.FailureNotRecorded, error, { jobId: job.jobId })
         })

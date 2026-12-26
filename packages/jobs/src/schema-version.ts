@@ -13,13 +13,17 @@ export const JOBS_SCHEMA_VERSION = 1
 export const JOBS_MIGRATIONS: readonly string[] = ["0001_jobs.sql"]
 
 /**
- * Every function the package calls, as the migrations declare it. The check asks the database for each, so a migration that was copied only in part, or a function with other
+ * Every function the package calls, or that one of them calls, as the migrations declare it; `@@schema@@` stands for the schema, as there. The check asks the database for each, so a migration that was copied only in part, or a function with other
  * parameters under the same name, is found at start and not by the first job.
  */
 export const JOBS_FUNCTIONS: readonly string[] = [
     "job_workspace_inert(uuid)",
     "job_belongs(varchar, varchar, jsonb)",
-    "queue_write(varchar, varchar, jsonb, timestamptz, varchar, varchar, timestamptz, varchar, uuid)",
+    "job_stands(@@schema@@.queue, @@schema@@.jobs)",
+    "job_next_try(@@schema@@.queue, @@schema@@.jobs)",
+    "job_live_of(@@schema@@.queue, @@schema@@.jobs)",
+    "job_live_for(varchar, varchar[], integer)",
+    "queue_write(varchar, varchar, jsonb, timestamptz, varchar, varchar, timestamptz, varchar, uuid, varchar, varchar)",
     "queue_serial_taken(uuid, varchar, varchar, bigint)",
     "queue_waiting(integer, timestamptz, integer)",
     "queue_mark_sent(uuid[], timestamptz)",
@@ -29,11 +33,11 @@ export const JOBS_FUNCTIONS: readonly string[] = [
     "job_state(varchar)",
     "job_state_by_id(uuid)",
     "jobs_state_for(varchar, varchar, text, boolean)",
-    "job_claim(varchar, varchar, varchar, varchar, timestamptz, jsonb, timestamptz, uuid, integer, varchar, boolean)",
+    "job_claim(varchar, varchar, varchar, varchar, timestamptz, jsonb, timestamptz, uuid, integer, varchar, boolean, varchar, varchar)",
     "job_heartbeat(uuid, bigint, timestamptz)",
     "job_advance(uuid, bigint, varchar, timestamptz)",
     "job_complete(uuid, bigint, timestamptz)",
-    "job_fail(uuid, bigint, text, timestamptz)",
+    "job_fail(uuid, bigint, text, timestamptz, timestamptz)",
     "job_let_go(uuid, bigint, timestamptz, integer)",
     "job_fence(uuid, bigint)",
     "job_progress(uuid, bigint, jsonb, timestamptz)",
@@ -78,7 +82,7 @@ const callable = async (manager: JobsQueryRunner, signatures: readonly string[])
 /** The signature as `to_regprocedure` reads it. */
 const signatureIn = (schema: string, signature: string): string => {
     const [name = ""] = signature.split("(", 1)
-    return `${functionName(schema, name)}${signature.slice(name.length)}`
+    return `${functionName(schema, name)}${signature.slice(name.length).replaceAll("@@schema@@", `"${schema}"`)}`
 }
 
 /** The version the database says it is at; 0 when it has none of the migrations. */

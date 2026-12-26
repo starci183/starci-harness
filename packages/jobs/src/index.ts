@@ -32,6 +32,7 @@ export type {
     FlowAlert,
     GuardedWrite,
     JobPark,
+    JobProgressState,
     JobState,
     JobStateRow,
     LongFlowAlert,
