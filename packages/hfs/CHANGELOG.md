@@ -6,6 +6,7 @@ Versioned history starts at beta; earlier history is in git.
 
 - The boot proof says more inside its guard (no exception text): each of its own refusals is its own reason with what to do, and another failure names the error class, the provider and token Nest names, its module and the source file, each held to its shape.
 - A new app root overrides `ws` 8.23.1 (GHSA-37g9-w4hg-h9qr under `@nestjs/graphql` 13); an existing app adds the override itself.
+- `db.baselineReset` takes one entry or a list, at most one for each database folder, so that several chains are folded together. A pending reset leaves the chain of a database whose own reset is already landed under the immutability rules. App follow-up: none.
 
 ## 6.18.97 - 2026-12-26
 

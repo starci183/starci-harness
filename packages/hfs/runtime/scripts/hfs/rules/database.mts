@@ -1,7 +1,7 @@
 // The database rules of an app's db/ tree (design 4.2, L02-L09). SQL migrations are parsed with libpg-query through
 // database-sql.mts; Git history and generated-type checks are split into bounded sibling modules.
 import { found, readJson, readText } from './read.mjs';
-import { baselineResetOf } from './database-reset.mjs';
+import { baselineResetsOf } from './database-reset.mjs';
 import { contractReleaseFindings, defaultGit, migrationShapeFindings } from './database-migrations.mjs';
 import { attachDoStatements, migrationSetPolicyFindings, sqlAnalysis } from './database-sql.mjs';
 import { migrationSetDefinerFindings } from './database-plpgsql.mjs';
@@ -139,7 +139,7 @@ export async function checkDatabase({ repoRoot, files, base, git, db }: { repoRo
   findings.push(...dbPathFindings(files));
   const forceRls = new Set((declared?.forceRls ?? []).map((name: string) => (name.includes('.') ? name : `public.${name}`)));
   const unchanged = new Set<string>();
-  findings.push(...await migrationShapeFindings({ repoRoot, migrations, archived, git: git ?? defaultGit, base, reset: baselineResetOf(declared), unchanged }));
+  findings.push(...await migrationShapeFindings({ repoRoot, migrations, archived, git: git ?? defaultGit, base, resets: baselineResetsOf(declared), unchanged }));
   findings.push(...await contractReleaseFindings({ repoRoot, migrations, git: git ?? defaultGit }));
 
   const analyses = await migrationAnalyses({ repoRoot, migrations, exposed: APP_SCHEMAS, forceRls, findings });
