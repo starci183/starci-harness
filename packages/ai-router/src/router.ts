@@ -7,7 +7,7 @@ import type { ResolvedPolicy, Settings } from "./config.ts"
 import { AiRouterError, isRetryable, scrub } from "./errors.ts"
 import type { AttemptFailure } from "./errors.ts"
 import { Emitter } from "./events.ts"
-import { outcomeOfFailure, outcomeOfStatus } from "./outcome.ts"
+import { outcomeOfFailure, outcomeOfStatus, redirectMessage, SENT_ONCE } from "./outcome.ts"
 import { readRateLimit } from "./headers.ts"
 import type { RateLimitInfo } from "./headers.ts"
 import { PoolState } from "./pool.ts"
@@ -245,6 +245,12 @@ function failureOf(lane: Lane, status: number | undefined, body: unknown, info: 
 
 async function errorOf(lane: Lane, response: Response): Promise<AttemptError> {
     const info = readRateLimit(response.headers, Date.now())
+    const redirect = redirectMessage(response)
+    if (redirect !== undefined) {
+        // The page of a redirect is not the provider's word on the request.
+        await response.body?.cancel().catch(() => undefined)
+        return failureOf(lane, response.status, "", info, redirect)
+    }
     let text = ""
     try {
         text = (await response.text()).slice(0, ERROR_BODY_LIMIT)
@@ -397,7 +403,7 @@ export function createRouter<P extends string = string>(config: PoolConfig<P>): 
             scope.sent = true
             try {
                 return await fetchImpl(`${sent.native === true ? base.replace(/\/v1$/, "") : base}${sent.path}`, {
-                    method: "POST",
+                    ...SENT_ONCE,
                     headers: headers(pick.lane, secret, call, options, operation === "stream" ? "text/event-stream" : "application/json"),
                     body: JSON.stringify(sent.body),
                     signal: scope.controller.signal,
