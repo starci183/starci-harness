@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 - 2026-12-25
+## 0.1.0 - 2026-12-26
 
 - First version: the background jobs of a StarCi back end as a package instead of a copy in every app. It has the outbox and its relay over BullMQ, which follows a job until it is done; the claim, the renewed lease and the fence; the retry ladders; setting a job aside, telling people when that happens, when the machine gives it up and when it runs very long, and handing it back; the ledger of outside acts; serial keys, workspace limits and fair turns; the prune and the closing after a restore.
 - Where a job stands is read and pushed. `JobStateRow` answers its progress and its next try, `JobStates.byRoots` the jobs of a chain, and `JobFollow` is the one call of a door that follows them: what stands now, then each change, over the hub the app names (`JobsModule.register({ hub, followAccess })`). Only the app says who may follow; without its word nobody does. No job waits for the hub or fails with it.

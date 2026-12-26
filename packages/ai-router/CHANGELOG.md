@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.11.0 - unreleased
+## 0.11.0 - 2026-12-26
 
 - Breaking: a call is no longer repeated after an answer that was lost. Until now one call made up to `maxAttempts` (4) requests, also after a 500, a timeout, a broken connection or a broken stream, where the provider may have done and billed the work each time. It now goes on to another key, provider or model only when the one before surely did not do it: 429, 503, 529, 401, 402, 403, Groq's 498, or a connection that was never opened. A 503 or 529 counts only with the provider's own JSON error, for a proxy writes a 503 also when the connection behind it broke.
 - Breaking: `createMedia` no longer asks the next key, model or provider for a picture or speech that may be paid already (a 5xx, a timeout, a broken connection or answer). `MediaError` and the state of a failed video have `outcome`, and `retryable` is `false` when it is `unknown`.

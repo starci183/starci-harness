@@ -14,7 +14,6 @@ App follow-up: none.
 - Added: `starci_jobs_long_running_seconds`, how long the oldest job past twenty of its leases has run, by queue and job; 0 with the job `none` for a queue in which no job runs that long. The port `JobsMetrics` has `longRunning(read)` for it, which `@starci/jobs` calls; a queue of the app's own that has a double of the port adds the method.
 
 App follow-up: none.
-App follow-up: none. `@starci/jobs` works with 0.1.0 as well, which only lacks this gauge.
 
 ## 0.1.0 - 2026-12-25
 

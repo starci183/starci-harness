@@ -4,10 +4,6 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 6.18.97 - 2026-12-26
 
-- Changed: the bundled canon pins name `@starci/grammar` 0.64.136, `@starci/gallery` 0.1.81 and `@starci/monitor` 0.1.1. App follow-up: none.
-
-## NEXT - 2026-12-25
-
 - Changed: `starci app add queue`, `add job` and `add worker` write code that stands on `@starci/jobs` 0.1.0 and no copy of the platform any more. A new app gets one thin `platform/jobs` (its settings, one registration, its `Inject...()` decorators), the migration of the package, and its own queue and job. The templates went from 4,806 lines to under 1,000, of which 658 are that migration.
 - Changed: a queue keeps the `defineJob` of its jobs in `<queue>.contracts.ts`; `<queue>.jobs.ts` had no allowed suffix. The producer module of a generated queue is `<Queue>ProducerModule`, so that a job and its queue may share a name.
 - Changed: `add queue` and `add job` refuse with `HFS_ADD_JOBS_OWN_PLATFORM` in an app that still has a `platform/queue` of its own: two outboxes on one database would each miss the jobs of the other.
@@ -16,12 +12,10 @@ Versioned history starts at beta; earlier history is in git.
 - Removed: the slot `be.platform.queue` and the templates of `platform/outbox`.
 - Added: the pin of `@starci/jobs`; `bullmq` is its dependency and no longer one of a new app.
   App follow-up, for nivoos and starci-next: adopt the package in one change of its own, by the changelog of `@starci/jobs`. Until then the copies in the app go on working and stay judged. miamia: none.
-- Changed: errors and web vitals of a front end go through `@starci/monitor` (`contexts/code/fe/error/tracker.yaml`), a back end measures itself with the same package (`contexts/code/be/monitor/start.yaml`). The pin of `@sentry/nextjs` is gone, and an app that imports it, `@sentry/browser`, `@sentry/react` or `web-vitals` is red.
-## NEXT - 2026-12-26
-
 - Fixed: a back end of the skeleton no longer loses the lines waiting in the pipe when it stops or crashes: `drainOutputAtExit` waits for them, 5 s at most. A reader of the output that stops never holds the process: past 16 MB per stream lines are dropped and counted (`code/be/logging/line`). A stop signal ends the first process of a container with status 143 (130 for SIGINT).
 - Changed: a push of the skeleton logger to Loki carries level, event, time, correlationId, errorName and errorCode alone (`code/be/logging/loki`).
   App follow-up, for every back end that holds the skeleton logger: take `json-logger.service.ts`, `loki-transport.adapter.ts`, `process-output.adapter.ts`, their specs, `logging.log-events.ts` and `index.ts`, and call `drainOutputAtExit` in each server `main.ts` with what closes the listener and then the app, as the template does (`app.close()` alone in a process without a listener, `drainOutputAtExit(logger)` in a command line). The drain needs `@starci/monitor` 0.1.2 in an app that takes the monitor: an older one loses the error that ends the process. A service in `logPush` then shows no error message or stack in Grafana.
+- Changed: the bundled canon pins name `@starci/grammar` 0.64.136, `@starci/gallery` 0.1.81, `@starci/monitor` 0.1.2, `@starci/jobs` 0.1.0, `@starci/eslint-canon-be` 3.28.31, `@starci/ai-router` 0.11.0 and `@starci/test-world` 2.2.11.
 
 ## 6.18.96 - 2026-12-26
 
