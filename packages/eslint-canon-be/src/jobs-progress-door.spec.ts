@@ -55,15 +55,48 @@ const lint = (files: Readonly<Record<string, string>>, file: string): string[] =
 }
 
 const PROGRESS = ", progress: { topic }"
-const door = "export class JobProgressController {}\n"
+const GUARD = "src/modules/domain/job-follow/job-follow.guard.ts"
+const MARK = "src/modules/domain/job-follow/job-follow.decorators.ts"
+const APP = "src/apps.ts"
+const PACKAGES = {
+    "node_modules/@nestjs/core/package.json": JSON.stringify({ name: "@nestjs/core", types: "index.d.ts" }),
+    "node_modules/@nestjs/core/index.d.ts": "export declare const APP_GUARD: string\n",
+}
+
+const plain = "export class JobProgressController {}\n"
+const door = `import { FollowsJobs } from "../../../../../modules/domain/job-follow/job-follow.decorators"
+@FollowsJobs
+export class JobProgressController {}
+`
+const guarded = {
+    ...PACKAGES,
+    [MARK]: "export const FollowsJobs = (target: object): void => void target\n",
+    [GUARD]: `import type { JobFollow } from "@starci/jobs"
+export class JobFollowGuard {
+    constructor(private readonly jobs: JobFollow) {}
+    canActivate(): Promise<void> { return this.jobs.assertMayFollow({ caller: {}, principalId: "p", roots: [] }) }
+}
+`,
+    [APP]: `import { APP_GUARD } from "@nestjs/core"
+import { JobFollowGuard } from "./modules/domain/job-follow/job-follow.guard"
+export const providers = [{ provide: APP_GUARD, useClass: JobFollowGuard }]
+`,
+}
 
 test("a job with progress needs the job-progress door", () => {
     assert.deepEqual(lint({ [JOBS]: job(PROGRESS) }, JOBS), ["noDoor"])
-    assert.deepEqual(lint({ [JOBS]: job(PROGRESS), [DOOR]: door }, JOBS), [])
+    assert.deepEqual(lint({ [JOBS]: job(PROGRESS), [DOOR]: plain }, JOBS), [])
     assert.deepEqual(lint({ [JOBS]: job("") }, JOBS), [])
 })
 
 test("the job-progress door needs a job with progress", () => {
-    assert.deepEqual(lint({ [JOBS]: job(""), [DOOR]: door }, DOOR), ["noProgress"])
-    assert.deepEqual(lint({ [JOBS]: job(PROGRESS), [DOOR]: door }, DOOR), [])
+    assert.deepEqual(lint({ ...guarded, [JOBS]: job(""), [DOOR]: door }, DOOR), ["noProgress"])
+    assert.deepEqual(lint({ ...guarded, [JOBS]: job(PROGRESS), [DOOR]: door }, DOOR), [])
+})
+
+test("the job-progress door needs a registered guard that asks for access, and its mark", () => {
+    const app = { ...guarded, [JOBS]: job(PROGRESS), [DOOR]: door }
+    assert.deepEqual(lint({ ...app, [APP]: "export const providers = []\n" }, DOOR), ["noGuard"])
+    assert.deepEqual(lint({ ...app, [GUARD]: "export class JobFollowGuard {}\n" }, DOOR), ["noGuard"])
+    assert.deepEqual(lint({ ...app, [DOOR]: plain }, DOOR), ["noGuard"])
 })

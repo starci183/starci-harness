@@ -34,7 +34,7 @@ test("the door injects the follow service, and only the door follows", () => {
         valid: [],
         invalid: [
             { filename: OTHER, code: door(SOUND), errors: [{ messageId: "followElsewhere" }] },
-            { filename: DOOR, code: `${head}export class JobProgressController { constructor(private readonly jobs: JobFollow, private readonly audit: { note(): void }) {}\n stream() { this.audit.note() } }`, errors: [{ messageId: "noProgress" }, { messageId: "doorCalls" }] },
+            { filename: DOOR, code: `${head}export class JobProgressController { constructor(private readonly jobs: JobFollow, private readonly audit: { note(): void }) {}\n stream() { this.audit.note() } }`, errors: [{ messageId: "noProgress" }, { messageId: "noGuard" }, { messageId: "doorCalls" }] },
         ],
     })
 })

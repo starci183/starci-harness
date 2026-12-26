@@ -432,6 +432,65 @@ const someJobHasProgress = (context: Context, hfs: HfsView): boolean => {
     return found
 }
 
+/** The declarations a symbol names, after import aliases. */
+const declaredBy = (checker: ts.TypeChecker, node: ts.Node): readonly ts.Declaration[] => resolvedSymbol(checker, checker.getSymbolAtLocation(node))?.declarations ?? []
+
+/** True when the decorator, call or name resolves to `name` declared by the package `pkg`. */
+const isFrom = (checker: ts.TypeChecker, node: ts.Node, name: string, pkg: string): boolean =>
+    declaredBy(checker, node).some((declaration) => nameTextOf(declaration) === name && declaration.getSourceFile().fileName.includes(`/node_modules/${pkg}/`))
+
+/** The name a declaration declares, or "". */
+const nameTextOf = (declaration: ts.Declaration): string => {
+    const name = ts.getNameOfDeclaration(declaration)
+    return name && ts.isIdentifier(name) ? name.text : ""
+}
+
+/** True when the class asks `JobFollow.assertMayFollow`: it is a guard of the door. */
+const asksAccess = (checker: ts.TypeChecker, declaration: ts.ClassDeclaration): boolean => {
+    let found = false
+    const visit = (node: ts.Node): void => {
+        if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === "assertMayFollow"
+            && originsOfType(checker, checker.getTypeAtLocation(node.expression.expression)).some((origin) => origin.name === "JobFollow" && origin.module === "@starci/jobs")) found = true
+        if (!found) ts.forEachChild(node, visit)
+    }
+    visit(declaration)
+    return found
+}
+
+/** The guard classes of the program that ask for access and are provided under `APP_GUARD`, so they run before every handler. */
+const registeredFollowGuards = (context: Context): readonly ts.ClassDeclaration[] => {
+    const { program, checker } = typed(context)
+    const found: ts.ClassDeclaration[] = []
+    const visit = (node: ts.Node): void => {
+        if (ts.isObjectLiteralExpression(node)) {
+            const provide = propertyValue(node, "provide")
+            const used = propertyValue(node, "useClass")
+            if (provide && used && isFrom(checker, provide, "APP_GUARD", "@nestjs/core")) {
+                for (const declaration of declaredBy(checker, used)) {
+                    if (ts.isClassDeclaration(declaration) && asksAccess(checker, declaration)) found.push(declaration)
+                }
+            }
+        }
+        ts.forEachChild(node, visit)
+    }
+    for (const sourceFile of program.getSourceFiles()) {
+        if (!sourceFile.isDeclarationFile && !sourceFile.fileName.includes("/node_modules/")) visit(sourceFile)
+    }
+    return found
+}
+
+/** True when the door class or a method of it carries a decorator of the capability that owns the guard: the mark the guard acts on. */
+const isMarkedFor = (context: Context, hfs: HfsView, door: TSESTree.ClassDeclaration, guards: readonly ts.ClassDeclaration[]): boolean => {
+    const { checker, toTs } = typed(context)
+    const owners = new Set(guards.map((guard) => hfs.ownerOf(guard.getSourceFile().fileName)))
+    const decorators = [door, ...door.body.body].flatMap((member) => ("decorators" in member ? member.decorators ?? [] : []))
+    return decorators.some((decorator) => {
+        const callee = decorator.expression.type === "CallExpression" ? decorator.expression.callee : decorator.expression
+        const tsCallee = toTs(callee)
+        return Boolean(tsCallee) && declaredBy(checker, tsCallee).some((declaration) => owners.has(hfs.ownerOf(declaration.getSourceFile().fileName)))
+    })
+}
+
 /** A job's progress is a view the frame publishes: its topic is built principal-first, and no domain method publishes it itself. */
 export const jobProgressShape: RuleModule = {
     meta: {
@@ -442,6 +501,7 @@ export const jobProgressShape: RuleModule = {
             topic: "The `progress.topic` of this job does not return a `JobProgressTopic` of `@starci/jobs`. A progress topic is principal first, then the chain root, so a client can only read what its principal owns: build it with a function whose declared return type is `JobProgressTopic`, never an object literal or a string.",
             noDoor: "This job declares `progress` but the app has no job-progress door, so nobody can follow it. Add the one door of the app, `be/src/features/realtime/job-progress/transport/sse/job-progress.controller.ts`, or delete `progress`.",
             noProgress: "This job-progress door has nothing to follow: no `defineJob` of the program declares `progress`. Declare `progress: { topic }` on the job a person watches, or delete the door.",
+            noGuard: "This job-progress door has no access guard before it. A refusal from inside the stream answers 200 with an error event once an interceptor stands before the door, so the client comes back for ever. Register a guard that awaits `JobFollow.assertMayFollow` as an `APP_GUARD` of the api app, after `AuthGuard`, and mark the door with the decorator of the capability that owns that guard.",
             followElsewhere: "`{{call}}` follows jobs outside the app's one job-progress door. Delete it: a client follows jobs through `features/realtime/job-progress/`, which takes the roots of any job that declares `progress`.",
             doorCalls: "`{{call}}`: the job-progress door calls the follow service of `@starci/jobs` and nothing else. The service checks access, reads the rows and streams them; move other work out of the door.",
             jobHub: "`{{call}}` publishes to the realtime hub from a job. A job never tells a client itself: declare `progress: { topic }` on the job and report step progress through `JobProgress.report(job, done, total, labelKey)`; the app's one job-progress door follows it.",
@@ -459,7 +519,14 @@ export const jobProgressShape: RuleModule = {
         const { checker, toTs } = typed(context)
         return {
             Program(node) {
-                if (isDoor && !someJobHasProgress(context, hfs)) context.report({ node, messageId: "noProgress" })
+                if (!isDoor) return
+                if (!someJobHasProgress(context, hfs)) context.report({ node, messageId: "noProgress" })
+                const guards = registeredFollowGuards(context)
+                for (const statement of node.body) {
+                    const door = statement.type === "ExportNamedDeclaration" ? statement.declaration : statement
+                    if (door?.type !== "ClassDeclaration") continue
+                    if (guards.length === 0 || !isMarkedFor(context, hfs, door, guards)) context.report({ node: door.id ?? door, messageId: "noGuard" })
+                }
             },
             CallExpression(node) {
                 if (inQueues && isDefineJobNode(context, hfs, node)) {
