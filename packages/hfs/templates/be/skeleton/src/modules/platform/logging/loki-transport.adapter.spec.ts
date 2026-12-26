@@ -17,7 +17,12 @@ const line = (index: number) => ({
 /** A transport to a port that refuses every connection, so what it holds stays readable. */
 const transportTo = (more: Partial<LokiOptions> = {}, onFailure: (cause: unknown) => void = () => undefined) =>
     new BoundedLokiTransport(
-        { url: "http://127.0.0.1:1/", labels: { app: "shop", env: "dev", service: "shop_api" }, timeoutMs: 300, ...more },
+        {
+            url: "http://127.0.0.1:1/",
+            labels: { app: "shop", env: "dev", service: "shop_api" },
+            timeoutMs: 300,
+            ...more,
+        },
         onFailure,
     )
 
@@ -82,7 +87,10 @@ describe("BoundedLokiTransport, what a push carries", () => {
         // a value without the shape of a code is left out too: a phone number for an id, a sentence for a name
         const shaped = { correlationId: "0912345678", errorName: "a name with spaces" }
         transport.log({ ...given, [RECORD]: shaped }, () => undefined)
-        transport.log({ ...given, [RECORD]: { correlationId: "203.0.113.9", errorName: "0912.345.678" } }, () => undefined)
+        transport.log(
+            { ...given, [RECORD]: { correlationId: "203.0.113.9", errorName: "0912.345.678" } },
+            () => undefined,
+        )
         const batch: unknown = Reflect.get(Reflect.get(transport, "batcher"), "batch")
         expect(batch).toMatchObject({
             streams: [{ entries: [{ line: JSON.stringify(kept) }, { line: "{}" }, { line: "{}" }, { line: "{}" }] }],

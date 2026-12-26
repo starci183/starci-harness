@@ -229,8 +229,7 @@ describe("JsonLoggerService with Loki", () => {
     })
 })
 
-describe("createJsonLogger", () => {
-})
+describe("createJsonLogger", () => {})
 
 describe("JsonLoggerService with a Loki push", () => {
     it("hands the push the record of the line, so the push carries its fields and the console keeps the whole", async () => {
@@ -238,7 +237,7 @@ describe("JsonLoggerService with a Loki push", () => {
             loki: { url: "http://127.0.0.1:1", labels: { app: "shop", env: "dev", service: "api" }, timeoutMs: 300 },
         })
         logger.info("cart.opened", { personId: "p-1" })
-        const batch: unknown = Reflect.get(Reflect.get(Reflect.get(logger, "loki") as object, "batcher"), "batch")
+        const batch: unknown = Reflect.get(Reflect.get(Reflect.get(logger, "loki"), "batcher"), "batch")
         const pushed = {
             level: "info",
             event: "cart.opened",
