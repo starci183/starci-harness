@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.136 - 2026-12-26
+
+- Fixed: below 1024 wide with an overlay open, standing toasts covered its submit button until each was closed. The newest is drawn alone and the others are counted in the "+N" row, and the toasts leave the overlay's head and footer free, also for an overlay opened after them. App follow-up: none.
+
 ## 0.64.134 - 2026-12-25
 
 - Fixed: a press on a chat's send left the focus on the page, so a phone closed its keyboard. `ReplyTray mode="compose"` and `AiChatThread` put the focus back in the field when they send. App follow-up: none.

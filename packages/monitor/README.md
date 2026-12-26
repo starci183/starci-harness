@@ -76,7 +76,7 @@ A label brings the closed list of its values. The start is refused (`MONITOR_MET
 
 ### Jobs and events
 
-`JOBS_METRICS` (`@starci/monitor/jobs`) and `BUS_METRICS` (`@starci/monitor/bus`) are tokens of small ports. `@starci/jobs` takes the first as `host.metrics`, `@starci/bus` the second as `metrics`; a queue or a bus of an app's own calls the same methods.
+`JOBS_METRICS` (`@starci/monitor/jobs`) and `BUS_METRICS` (`@starci/monitor/bus`) are tokens of small ports. `@starci/jobs` takes the first as `host.metrics`, `@starci/bus` the second as `metrics`; a queue or a bus of an app's own calls the same methods. `starci_jobs_long_running_seconds` has a sample for every queue a process works: with `job_type="none"` and 0 while no job of it runs very long, so a queue without the series is not wired. A process that only writes jobs has none.
 
 ### Errors
 

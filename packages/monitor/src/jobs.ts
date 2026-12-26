@@ -55,6 +55,13 @@ export interface JobsState {
     readonly schedules?: readonly JobsScheduleState[] | undefined
 }
 
+/** The jobs of one kind that run very long in this process: how long the oldest of them has run; without `job` and with 0, a queue in which none does. */
+export interface LongRunningJobs {
+    readonly queue: string
+    readonly job?: string | undefined
+    readonly seconds: number
+}
+
 /** What a queue tells of its jobs. Nothing here throws by itself. */
 export interface JobsMetrics {
     /** A job was started for the first time this many seconds after it was due. */
@@ -67,6 +74,8 @@ export interface JobsMetrics {
     backlog(read: () => Promise<readonly JobsBacklogEntry[]>): void
     /** Hands over the read of the jobs in the database, once, when the workers start. */
     state(read: () => Promise<JobsState>): void
+    /** Hands over the read of the jobs of this process that run very long, once, before the workers start. */
+    longRunning(read: () => readonly LongRunningJobs[]): void
 }
 
 /** Hands a fault to the reporter. */
@@ -126,6 +135,10 @@ export class MonitorJobs implements JobsMetrics {
 
     backlog(read: () => Promise<readonly JobsBacklogEntry[]>): void {
         this.#registry.read(JOBS_CATALOG.backlog.definition.name, async () => (await read()).map(({ queue, count }) => ({ labels: { queue }, value: count })))
+    }
+
+    longRunning(read: () => readonly LongRunningJobs[]): void {
+        this.#registry.read(JOBS_CATALOG.longRunning.definition.name, () => Promise.resolve(read().map(({ queue, job, seconds }) => ({ labels: { queue, job_type: job ?? "none" }, value: seconds }))))
     }
 
     state(read: () => Promise<JobsState>): void {

@@ -7,7 +7,8 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { blockingFindings } from "../../shared/lane/lane-state.js"
-import { ciLightGates, ESM_DIST, failingTests, failureMessage, harnessGateSteps, runHarnessGate } from "./check.js"
+import { ciLightGates, ESM_DIST, failingTests, failureMessage, harnessGateSteps, runHarnessGate, verifyLightGates } from "./check.js"
+import { judgeSkews } from "./pins.js"
 import { findingLines, tsSpecifierDeclarations } from "../../shared/release/check-steps.js"
 import type { GateStep } from "../../shared/release/check-steps.js"
 import type { Affected } from "../../shared/release/affected.js"
@@ -232,4 +233,19 @@ void test("a family's context counts as the proof of its component's change", ()
     assert.equal(grammarProofNotices(changed, read).length, 1)
     assert.deepEqual(grammarProofNotices([...changed, "contexts/grammar/offset-pop/look/card.tone.yaml"], read), [])
     assert.equal(grammarProofNotices([...changed, "contexts/grammar/core/look/card.tone.yaml"], read).length, 1)
+})
+
+void test("only the run that proves the cache writes a CLI that trails this repository's own versions as a note; the release gate keeps it red", () => {
+    const list = [["check", "shape"], ["check", "pins"]]
+    assert.deepEqual(verifyLightGates(list, true), [["check", "shape"], ["check", "pins", "--note-own-version"]])
+    assert.deepEqual(verifyLightGates(list, false), list)
+    const skew = (name: string, expected: string): Parameters<typeof judgeSkews>[0][number] => ({ code: "CLI_PIN_SKEW", package: name, where: "cli/package.json dependencies", expected, found: "1.0.0" })
+    const own = skew("@starci/hfs", "1.0.1")
+    const foreign = skew("@starci/common", "9.0.0")
+    const due = new Map([["@starci/hfs", "1.0.1"], ["@starci/common", "1.0.4"]])
+    // npm serves both pins: the release gate and `check pins` by itself refuse both
+    assert.deepEqual(judgeSkews([own, foreign], [false, false], due, false), { notes: [], pending: [], red: [own, foreign] })
+    // the verify notes the own one and still refuses a pin that is not this repository's version
+    assert.deepEqual(judgeSkews([own, foreign], [false, false], due, true), { notes: [own], pending: [], red: [foreign] })
+    assert.deepEqual(judgeSkews([own], [true], due, true), { notes: [own], pending: [], red: [] })
 })

@@ -84,6 +84,7 @@ export const JOBS_CATALOG = {
     oldestWaiting: entry("gauge", "starci_jobs_oldest_waiting_seconds", "How long the oldest due job has waited for its first start, by queue.", { queue: CODE_NAME }),
     pickup: entry("histogram", "starci_jobs_pickup_seconds", "From a job being due to its first start, by queue.", { queue: CODE_NAME }, PICKUP_BUCKETS),
     duration: entry("histogram", "starci_jobs_duration_seconds", "How long a start of a job ran, by queue, job and how it ended.", { queue: CODE_NAME, job_type: CODE_NAME, outcome: ["done", "retried", "parked", "lost"] }, JOB_BUCKETS),
+    longRunning: entry("gauge", "starci_jobs_long_running_seconds", "How long the oldest job has run that is past twenty of its leases, by queue and job; 0 with the job `none` for a queue of the process in which no job is.", { queue: CODE_NAME, job_type: CODE_NAME }),
     retries: entry("counter", "starci_jobs_retries_total", "Starts that failed and are tried again, by queue.", { queue: CODE_NAME }),
     parked: entry("gauge", "starci_jobs_parked", "Failed jobs set aside, by queue.", { queue: CODE_NAME }),
     leaseLost: entry("counter", "starci_jobs_lease_lost_total", "Starts whose job was taken over by another worker, by queue.", { queue: CODE_NAME }),

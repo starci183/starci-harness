@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.97 - 2026-12-26
+
+- Changed: the bundled canon pins name `@starci/grammar` 0.64.136, `@starci/gallery` 0.1.81 and `@starci/monitor` 0.1.1. App follow-up: none.
+
 ## 6.18.96 - 2026-12-26
 
 - Changed: errors and web vitals of a front end go through `@starci/monitor` (`contexts/code/fe/error/tracker.yaml`), a back end measures itself with the same package (`contexts/code/be/monitor/start.yaml`). The pin of `@sentry/nextjs` is gone, and an app that imports it, `@sentry/browser`, `@sentry/react` or `web-vitals` is red.

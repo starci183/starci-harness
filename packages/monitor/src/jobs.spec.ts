@@ -53,6 +53,15 @@ describe("the jobs", () => {
         assert.deepEqual(spans.map(({ name, parent, failed }) => [name, parent, failed]), [["mail receipt", parentOf("req-1"), false], ["mail receipt", undefined, true]])
     })
 
+    it("that run very long are one sample a kind, and a queue without them is 0", async () => {
+        const { jobs, series } = world()
+        jobs.longRunning(() => [{ queue: "mail", job: "receipt", seconds: 1500 }, { queue: "orders", seconds: 0 }])
+        assert.deepEqual(await series("starci_jobs_long_running_seconds"), [
+            "starci_jobs_long_running_seconds{queue=\"mail\",job_type=\"receipt\"} 1500",
+            "starci_jobs_long_running_seconds{queue=\"orders\",job_type=\"none\"} 0",
+        ])
+    })
+
     it("stand in the database as one read says, shared by all gauges of a scrape", async () => {
         const { jobs, series } = world()
         let reads = 0
