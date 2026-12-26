@@ -2,11 +2,21 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## Unreleased
+## 6.18.98 - 2026-12-26
 
 - The boot proof says more inside its guard (no exception text): each of its own refusals is its own reason with what to do, and another failure names the error class, the provider and token Nest names, its module and the source file, each held to its shape.
 - A new app root overrides `ws` 8.23.1 (GHSA-37g9-w4hg-h9qr under `@nestjs/graphql` 13); an existing app adds the override itself.
 - `db.baselineReset` takes one entry or a list, at most one for each database folder, so that several chains are folded together. A pending reset leaves the chain of a database whose own reset is already landed under the immutability rules. App follow-up: none.
+- Added: `starci app add job-progress` writes the one job-progress door (`features/realtime/job-progress`), `domain/job-follow` (access rule, mark, guard) and what the api app registers beside them: `followAccess`, the guard after `AuthGuard`, the error kinds and messages of `@starci/jobs` (without them a refused follower is answered 500, not 403). As written a caller follows its own jobs only. `platform/jobs` of a new app no longer passes on follow types; the command adds them, with its own `InjectJobFollow`.
+- Added: the front-end template says when the back end could not be reached, and offers a retry (`contexts/code/fe/transport/auth-client.yaml`). The managed `modules/auth/client.ts` implements `onUnreachable`; the skeleton's contracts, session slice, session effect, `useRetrySession` and `SignInForm` show how an app uses it.
+- Pins `@starci/auth` 0.9.5, where a back end that cannot be reached no longer reads as signed out. An app that takes it without the steps below shows an empty sign-in page while its back end is away.
+  App follow-up, all in one change with `@starci/auth` 0.9.5:
+  1. take `modules/auth/client.ts` as the template has it (a managed copy).
+  2. add `onUnreachable(listener: (unreachable: boolean) => void): () => void` to `AuthClient` in `modules/auth/contracts.ts`, and implement it in every other client of that interface.
+  3. in the session effect subscribe to it too, and keep the flag beside the session status.
+  4. on every surface that waits for `signed-out` or for the first answer: while the flag is set, say the server could not be reached and offer a retry that calls `refreshAccessToken`; a sign-in form stays on screen.
+  5. where nothing is drawn while the first answer is outstanding: after one second mark the answer late (`sessionLate` of the skeleton) and draw the sign-in form without it.
+- Changed: the bundled canon pins name `@starci/grammar` 0.64.137, `@starci/gallery` 0.1.82, `@starci/eslint-canon-be` 3.28.32, `@starci/ai-router` 0.11.1 and `@starci/auth` 0.9.5.
 
 ## 6.18.97 - 2026-12-26
 
@@ -17,22 +27,11 @@ Versioned history starts at beta; earlier history is in git.
 - Changed: `cli queues close-sent`, the step after a restore, closes nothing and fails with `JOBS_CONFIG_CLOSED_JOBS` until the app names `closedJobs` at `JobsModule.register` of its cli: how its staff hear of each closed job. `starci app add` says so when it writes the command.
 - Removed: the slot `be.platform.queue` and the templates of `platform/outbox`.
 - Added: the pin of `@starci/jobs`; `bullmq` is its dependency and no longer one of a new app.
-- Added: `starci app add job-progress` writes the one job-progress door (`features/realtime/job-progress`), `domain/job-follow` (access rule, mark, guard) and what the api app registers beside them: `followAccess`, the guard after `AuthGuard`, the error kinds and messages of `@starci/jobs` (without them a refused follower is answered 500, not 403). As written a caller follows its own jobs only. `platform/jobs` of a new app no longer passes on follow types; the command adds them, with its own `InjectJobFollow`.
   App follow-up, for nivoos and starci-next: adopt the package in one change of its own, by the changelog of `@starci/jobs`. Until then the copies in the app go on working and stay judged. miamia: none.
 - Fixed: a back end of the skeleton no longer loses the lines waiting in the pipe when it stops or crashes: `drainOutputAtExit` waits for them, 5 s at most. A reader of the output that stops never holds the process: past 16 MB per stream lines are dropped and counted (`code/be/logging/line`). A stop signal ends the first process of a container with status 143 (130 for SIGINT).
 - Changed: a push of the skeleton logger to Loki carries level, event, time, correlationId, errorName and errorCode alone (`code/be/logging/loki`).
   App follow-up, for every back end that holds the skeleton logger: take `json-logger.service.ts`, `loki-transport.adapter.ts`, `process-output.adapter.ts`, their specs, `logging.log-events.ts` and `index.ts`, and call `drainOutputAtExit` in each server `main.ts` with what closes the listener and then the app, as the template does (`app.close()` alone in a process without a listener, `drainOutputAtExit(logger)` in a command line). The drain needs `@starci/monitor` 0.1.2 in an app that takes the monitor: an older one loses the error that ends the process. A service in `logPush` then shows no error message or stack in Grafana.
 - Changed: the bundled canon pins name `@starci/grammar` 0.64.136, `@starci/gallery` 0.1.81, `@starci/monitor` 0.1.2, `@starci/jobs` 0.1.0, `@starci/eslint-canon-be` 3.28.31, `@starci/ai-router` 0.11.0 and `@starci/test-world` 2.2.11.
-## 6.18.98 - 2026-12-26
-
-- Added: the front-end template says when the back end could not be reached, and offers a retry (`contexts/code/fe/transport/auth-client.yaml`). The managed `modules/auth/client.ts` implements `onUnreachable`; the skeleton's contracts, session slice, session effect, `useRetrySession` and `SignInForm` show how an app uses it.
-- Pins `@starci/auth` 0.9.5, where a back end that cannot be reached no longer reads as signed out. An app that takes it without the steps below shows an empty sign-in page while its back end is away.
-  App follow-up, all in one change with `@starci/auth` 0.9.5:
-  1. take `modules/auth/client.ts` as the template has it (a managed copy).
-  2. add `onUnreachable(listener: (unreachable: boolean) => void): () => void` to `AuthClient` in `modules/auth/contracts.ts`, and implement it in every other client of that interface.
-  3. in the session effect subscribe to it too, and keep the flag beside the session status.
-  4. on every surface that waits for `signed-out` or for the first answer: while the flag is set, say the server could not be reached and offer a retry that calls `refreshAccessToken`; a sign-in form stays on screen.
-  5. where nothing is drawn while the first answer is outstanding: after one second mark the answer late (`sessionLate` of the skeleton) and draw the sign-in form without it.
 
 ## 6.18.96 - 2026-12-26
 
