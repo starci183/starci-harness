@@ -4,6 +4,8 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 3.28.31 - 2026-12-26
 
+- Added: `job-progress-shape` holds the one job-progress door (a job with `progress` needs it, it needs such a job and a registered access guard, it alone follows jobs and calls nothing else) and refuses a hub call in `features/jobs`; `realtime-read-only` knows `JobFollow`, and `realtime-topic-scope` judges what a follow request names.
+  App follow-up: none while no job declares `progress`.
 - Changed: the rules on jobs, outside acts and text for people know the types of `@starci/jobs` as they know those of an app's own `platform/jobs`, `platform/effects` and `platform/queue`: `FencedProcessor`, `JobStep`, `defineJob`, `JobProgressTopic`, `Effects`, `OutsideReads`. Without it an app that adopts the package would lose them in silence. App follow-up: none.
 
 ## 3.28.30 - 2026-12-25
