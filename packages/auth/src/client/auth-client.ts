@@ -44,12 +44,15 @@ class Overtaken extends Error {
     override readonly name = "AbortError"
 }
 
-/** The name of the browser lock under which a request that writes the session cookie is sent: one at a time in all tabs. */
+/** The name of the browser lock over the requests that write the session cookie, in all tabs. */
 const COOKIE_LOCK = "starci-auth-cookie"
 
-/** The part of the Web Locks API used here; absent on a server and in a browser without it. */
+/** The longest a request waits for that lock before it is sent anyway. */
+const COOKIE_LOCK_WAIT_MS = 2_000
+
+/** The part of the Web Locks API used here; a browser without it has none. */
 interface CookieLocks {
-    request(name: string, held: () => Promise<void>): Promise<unknown>
+    request(name: string, options: { readonly mode: "shared" | "exclusive"; readonly signal: AbortSignal }, held: () => Promise<void>): Promise<unknown>
 }
 
 const locksOf = (): CookieLocks | undefined => (globalThis as { readonly navigator?: { readonly locks?: CookieLocks } }).navigator?.locks
@@ -66,7 +69,7 @@ export interface AuthClientOptions {
     readonly retryAttempts?: number | undefined
     /** The base of the linear backoff between tries, in milliseconds (400). */
     readonly retryBaseMs?: number | undefined
-    /** The longest a refresh waits for its answer (20 seconds). Keep it well under the back end's `reuseGraceMs`; 0 or `Infinity`: no limit. */
+    /** The longest a refresh, a sign-in, a sign-up or a sign-out waits for its answer (20 seconds). Keep it well under the back end's `reuseGraceMs`; 0 or `Infinity`: no limit. */
     readonly refreshTimeoutMs?: number | undefined
     /** The longest a session read waits for its answer (10 seconds). */
     readonly sessionTimeoutMs?: number | undefined
@@ -225,7 +228,7 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
     }
 
     const limitOf = (name: AuthDoorName): number | undefined => {
-        if (name === "refresh") return refreshTimeoutMs
+        if (name === "refresh" || name === "login" || name === "signup" || name === "logout") return refreshTimeoutMs
         return name === "session" ? sessionTimeoutMs : undefined
     }
 
@@ -271,30 +274,40 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
         return token === undefined ? "SIGNED_IN" : "TOKEN_REFRESHED"
     }
 
-    // Runs a request that writes the cookie after every earlier one of any tab has answered, so an older answer never lands on a
-    // newer cookie. The lock is given up when the request settles, is cut, or has held it for the refresh limit.
-    const inCookieOrder = <T>(send: () => Promise<T>, cut?: AbortSignal): Promise<T> => {
+    // A sign-in, a sign-up and a sign-out write the cookie alone; refreshes share the lock among themselves. So an older answer
+    // lands before a newer request leaves. A request waits a short time at most: the back end ends the session a sign-in replaces.
+    const inCookieOrder = <T>(mode: "shared" | "exclusive", send: () => Promise<T>, cut?: AbortSignal): Promise<T> => {
         const locks = locksOf()
         if (locks === undefined) return send()
         return new Promise<T>((resolve, reject) => {
+            let sent: Promise<T> | undefined
+            const go = (): Promise<T> => {
+                sent ??= send()
+                resolve(sent)
+                return sent
+            }
+            const waiting = new AbortController()
+            const timer = setTimeout(() => {
+                waiting.abort()
+                void go().catch(reject)
+            }, COOKIE_LOCK_WAIT_MS)
             locks
-                .request(
-                    COOKIE_LOCK,
-                    () =>
-                        new Promise<void>((release) => {
-                            const timer = refreshTimeoutMs > 0 && refreshTimeoutMs <= TIMER_MAX_MS ? setTimeout(release, refreshTimeoutMs) : undefined
-                            const end = (): void => {
-                                clearTimeout(timer)
-                                release()
-                            }
-                            const sent = send()
-                            sent.then(resolve, reject)
-                            sent.then(end, end)
-                            if (cut?.aborted === true) end()
-                            else cut?.addEventListener("abort", end, { once: true })
-                        }),
-                )
-                .catch(reject)
+                .request(COOKIE_LOCK, { mode, signal: waiting.signal }, () => {
+                    clearTimeout(timer)
+                    const request = go()
+                    return new Promise<void>((release) => {
+                        const end = (): void => {
+                            release()
+                        }
+                        request.then(end, end)
+                        if (cut?.aborted === true) end()
+                        else cut?.addEventListener("abort", end, { once: true })
+                    })
+                })
+                .catch((error: unknown) => {
+                    clearTimeout(timer)
+                    if (!waiting.signal.aborted) reject(error instanceof Error ? error : new Error("the cookie lock failed"))
+                })
         })
     }
 
@@ -308,7 +321,7 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
             return isStale() ? undefined : requestRefresh(since, overtaken, attempt + 1, isResent)
         }
         try {
-            const answer = await inCookieOrder(() => door("refresh", undefined, undefined, overtaken), overtaken)
+            const answer = await inCookieOrder("shared", () => door("refresh", undefined, undefined, overtaken), overtaken)
             if (isStale()) return undefined
             if (answer.status < 200 || answer.status >= 300) {
                 if (isSignedOutStatus(answer.status)) drop()
@@ -374,7 +387,7 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
     const ask: AuthClient["send"] = async (name, body, fallbacks) => {
         try {
             const writes = name === "login" || name === "signup"
-            return outcomeOfAnswer(await (writes ? inCookieOrder(() => door(name, body)) : door(name, body)), fallbacks)
+            return outcomeOfAnswer(await (writes ? inCookieOrder("exclusive", () => door(name, body)) : door(name, body)), fallbacks)
         } catch {
             return authFailure("unavailable", "transport")
         }
@@ -396,7 +409,7 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
 
     const leave = async (): Promise<void> => {
         try {
-            await inCookieOrder(() => door("logout"))
+            await inCookieOrder("exclusive", () => door("logout"))
         } catch {
             // The token is forgotten below even when the door cannot be reached; the cookie then lapses with its session.
         }

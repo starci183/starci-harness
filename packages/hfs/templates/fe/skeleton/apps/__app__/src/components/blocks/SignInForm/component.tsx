@@ -1,5 +1,13 @@
 import { Button, Form, Input, Text } from "@starci/grammar/common"
 
+/** The notice of a back end that cannot be reached, with its retry. */
+export interface SignInFormUnreachable {
+    readonly message: string
+    readonly retryLabel: string
+    /** True while a try runs. */
+    readonly pending: boolean
+}
+
 /** Copy, pending flag and error state rendered by the sign-in form. */
 export interface SignInFormContent {
     readonly title: string
@@ -10,8 +18,8 @@ export interface SignInFormContent {
     readonly pending: boolean
     /** The resolved message of the last refused sign-in, or undefined. */
     readonly errorMessage: string | undefined
-    /** Set while the back end cannot be reached: the notice above the form, its retry and whether a try runs. */
-    readonly unreachable?: { readonly message: string; readonly retryLabel: string; readonly pending: boolean }
+    /** Set while the back end cannot be reached: drawn above the form. */
+    readonly unreachable?: SignInFormUnreachable
 }
 
 /** Actions emitted by the sign-in form. */
