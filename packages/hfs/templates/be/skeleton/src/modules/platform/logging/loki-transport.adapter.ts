@@ -7,6 +7,38 @@ const BATCH_SECONDS = 5
 const TIMEOUT_MS = 5000
 const MAX_BUFFERED = 10_000
 
+/** Where winston reads the finished line (triple-beam's MESSAGE), and where the logger keeps the record it was built from. */
+const MESSAGE = Symbol.for("message")
+const RECORD = Symbol.for("platform.logging.record")
+
+/** The fields of a line that leave with a push: when, what, which request and which error. Every other field may hold what a person typed. */
+const PUSHED_FIELDS = ["level", "event", "time", "correlationId", "errorName", "errorCode"] as const
+
+/** A value of the code's own shape: a name, a code, an id, an instant. No sentence and no address fits it. */
+const PUSHED_VALUE = /^[A-Za-z0-9_.:-]{1,128}$/
+
+/** Eight digits or more and nothing else but dashes: a phone number would pass for an id. */
+const NUMBER_ONLY = /^[\d-]{8,}$/
+
+/** True for a field value a push may carry: a short code-shaped string or number. */
+const isPushed = (value: unknown): boolean =>
+    (typeof value === "string" || typeof value === "number") &&
+    PUSHED_VALUE.test(String(value)) &&
+    !NUMBER_ONLY.test(String(value))
+
+/**
+ * The line a push carries. A push goes past the collector, so past its masking of personal data: only the fields that can name no one
+ * leave, and the whole line stays on stdout and stderr.
+ */
+const pushedLine = (record: unknown): string => {
+    if (typeof record !== "object" || record === null) return "{}"
+    const kept = PUSHED_FIELDS.flatMap((field) => {
+        const value: unknown = Reflect.get(record, field)
+        return isPushed(value) ? [[field, value]] : []
+    })
+    return JSON.stringify(Object.fromEntries(kept))
+}
+
 /** winston-loki's own `log`, which the bounded transport calls once a line fits (its typing declares the method optional). */
 const lokiLog = LokiTransport.prototype.log
 
@@ -50,7 +82,7 @@ export class BoundedLokiTransport extends LokiTransport {
             host: withoutTrailingSlash(options.url),
             // `stack` is the app under the name the collector's lines carry, so one Grafana or bot query reads pushed and collected lines alike
             labels: { stack: options.labels.app, ...options.labels },
-            // a format of its own makes winston-loki push the finished line (MESSAGE) the console wrote, unchanged
+            // a format of its own makes winston-loki push the line under MESSAGE, which `log` below has cut down
             format: format((info) => info)(),
             json: true,
             batching: true,
@@ -78,7 +110,9 @@ export class BoundedLokiTransport extends LokiTransport {
             next()
             return
         }
+        // a copy: the console transports are handed the same object, and keep the whole line
+        const given: object = typeof info === "object" && info !== null ? info : {}
         if (lokiLog === undefined) next()
-        else lokiLog.call(this, info, next)
+        else lokiLog.call(this, { ...given, [MESSAGE]: pushedLine(Reflect.get(given, RECORD)) }, next)
     }
 }

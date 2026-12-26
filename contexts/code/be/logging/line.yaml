@@ -2,4 +2,9 @@ ask: What does a log line contain?
 answer: "One JSON object for each event, written by Winston inside `platform/logging`: the time of the `Clock`, the correlation id, the trace when the app traces (`code/be/monitor/start`), the fields with
   every credential masked (`log-redaction.policy.ts`), and name, message, code and stack of the cause. Information goes to stdout, warnings and errors
   to stderr, always."
+rows:
+  - when: the process ends, on a stop or a crash
+    then: "stdout and stderr were made blocking as the logger was built, so no line waits in a pipe to be lost"
+  - when: whoever reads the output stops reading
+    then: "the process waits for it; `/proc/<pid>/wchan` reads `anon_pipe_write`, which tells it from an app that hangs on its own"
 held: [ "infra-import-owner: R90" ]

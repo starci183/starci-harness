@@ -228,3 +228,20 @@ describe("JsonLoggerService with Loki", () => {
         ])
     })
 })
+
+describe("createJsonLogger", () => {
+    it("makes stdout and stderr blocking, so the last lines of a stopping process are not left in the pipe", () => {
+        const calls = [process.stdout, process.stderr].map((stream) => {
+            const handle: unknown = Reflect.get(stream, "_handle")
+            const setBlocking = jest.fn()
+            Reflect.set(stream, "_handle", { setBlocking })
+            return { stream, handle, setBlocking }
+        })
+        try {
+            createJsonLogger(new FakeClock("2026-05-06T07:08:09.000Z"), fakeIds())
+            expect(calls.map(({ setBlocking }) => setBlocking.mock.calls)).toEqual([[[true]], [[true]]])
+        } finally {
+            for (const { stream, handle } of calls) Reflect.set(stream, "_handle", handle)
+        }
+    })
+})

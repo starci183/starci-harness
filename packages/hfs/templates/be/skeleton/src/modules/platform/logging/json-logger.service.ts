@@ -16,7 +16,7 @@ const LEVELS: Readonly<Record<Level, number>> = { error: 0, warn: 1, info: 2 }
 
 /** Where winston reads the finished line (triple-beam's MESSAGE) and where the adapter keeps the record it was built from. */
 const MESSAGE = Symbol.for("message")
-const RECORD = Symbol("platform.logging.record")
+const RECORD = Symbol.for("platform.logging.record")
 
 /** How often a Loki outage is reported on stderr at most. */
 const OUTAGE_REPORT_MS = 60_000
@@ -44,8 +44,8 @@ const consoleTransports = (out: Writable, err: Writable): Array<Transport> => [
 
 /**
  * The Winston adapter of the Logger port: one JSON object per line, stamped by the Clock and the correlation scope, credentials
- * masked (log-redaction.policy.ts); info goes to `out`, warn and error to `err`, and with `options.loki` every line is also pushed
- * to Loki through winston-loki (loki-transport.adapter.ts), labelled app, env, service, level and event. A Loki outage never reaches the
+ * masked (log-redaction.policy.ts); info goes to `out`, warn and error to `err`, and with `options.loki` every line is also pushed,
+ * cut to the fields that name no one, to Loki through winston-loki (loki-transport.adapter.ts), labelled app, env, service, level and event. A Loki outage never reaches the
  * caller: the push is dropped, reported on stderr at most once a minute, and the console lines go on.
  */
 export class JsonLoggerService implements Logger {
@@ -137,14 +137,28 @@ export class JsonLoggerService implements Logger {
 }
 
 /**
+ * A pipe is written asynchronously on Linux, and what still waits there when the process ends is lost: the last lines of a stop or a crash.
+ * Made blocking, a line is out once it is written. A file or a terminal is written synchronously already; its handle may have no such method.
+ */
+const blockOnWrite = (stream: NodeJS.WriteStream): void => {
+    const handle: unknown = Reflect.get(stream, "_handle")
+    if (typeof handle !== "object" || handle === null) return
+    const setBlocking: unknown = Reflect.get(handle, "setBlocking")
+    if (typeof setBlocking === "function") Reflect.apply(setBlocking, handle, [true])
+}
+
+/**
  * Builds the logger stamping lines with `clock`: info on stdout (or stderr when `options.info` says so), warn and error on stderr,
  * and Loki as well when `options.loki` is given; main.ts uses it before the DI container exists.
  */
-export const createJsonLogger = (clock: Clock, ids: Ids, options: LoggingOptions = {}): JsonLoggerService =>
-    new JsonLoggerService(
+export const createJsonLogger = (clock: Clock, ids: Ids, options: LoggingOptions = {}): JsonLoggerService => {
+    blockOnWrite(process.stdout)
+    blockOnWrite(process.stderr)
+    return new JsonLoggerService(
         clock,
         ids,
         options.info === "stderr" ? process.stderr : process.stdout,
         process.stderr,
         options,
     )
+}
