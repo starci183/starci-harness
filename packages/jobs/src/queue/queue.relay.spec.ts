@@ -118,6 +118,21 @@ test("an open row the broker still has to do is left to it, and an open row is n
     assert.deepEqual([database.argsOf("queue_end"), host.lines], [[], []])
 })
 
+test("a Redis that does not say who works a queue is no queue without a worker, and the schedules are kept all the same", async () => {
+    const { host, transport, kept, relay } = world({ queue_follow: () => [row()] })
+    const look = async (): Promise<void> => {
+        host.pass(FOLLOW_EVERY_MS)
+        await relay.relay()
+    }
+    transport.worked = undefined
+    await look()
+    await look()
+    assert.deepEqual([host.lines, kept.length], [[], 2])
+    transport.worked = false
+    await look()
+    assert.deepEqual(host.lines, [], "the first look that is answered is the first")
+})
+
 test("a queue nobody works is told of from the second look on, until somebody works it", async () => {
     const { host, transport, relay } = world({ queue_follow: () => [row(), row("00000000-0000-4000-8000-000000000002")] })
     const look = async (): Promise<number> => {

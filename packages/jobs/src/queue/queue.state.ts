@@ -99,14 +99,17 @@ export class QueueStateReader {
         }
     }
 
-    /** Those of the queues that no process works, as the broker says; undefined when it does not say so in time, for the numbers of the own queues do not wait for it. */
+    /** Those of the queues that no process works, as the broker says; undefined when it does not say so, or not in time, for the numbers of the own queues do not wait for it. */
     async #unworked(queues: readonly string[]): Promise<readonly string[] | undefined> {
         if (queues.length === 0) return []
-        const asked = Promise.all(queues.map(async (queue) => (isQueueName(queue) && (await this.#broker.isWorked(queue)) ? [] : [queue])))
+        const asked = Promise.all(queues.map(async (queue) => ({ queue, worked: isQueueName(queue) ? await this.#broker.isWorked(queue) : false })))
         let cancel = (): void => undefined
         const late = new Promise<undefined>((resolve) => { cancel = this.#host.timer.schedule(() => { resolve(undefined) }, WORKED_WITHIN_MS) })
         try {
-            return (await Promise.race([asked, late]))?.flat()
+            const answers = await Promise.race([asked, late])
+            // one that is not told would make the sum too low, and a zero would say that all is well
+            if (answers === undefined || answers.some(({ worked }) => worked === undefined)) return undefined
+            return answers.filter(({ worked }) => worked === false).map(({ queue }) => queue)
         } catch {
             return undefined
         } finally {

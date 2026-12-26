@@ -4,11 +4,13 @@ import type { QueueHandler, QueueSchedulerDefinition } from "../src/queue/queue.
 import { QUEUE_ERROR_CODES, QueueError } from "../src/queue/queue.errors.ts"
 import type {
     BrokerHolding,
-    BullmqConnection,
+    BullmqClient,
     BullmqJobData,
     BullmqJobOptions,
     BullmqProcessor,
     BullmqQueue,
+    BullmqQueueOptions,
+    BullmqScheduled,
     BullmqWorkerOptions,
     QueueFactory,
     QueueTransport,
@@ -149,7 +151,7 @@ export class RecordingTransport implements QueueTransport {
     }
 
     readonly dropped: string[] = []
-    worked = true
+    worked: boolean | undefined = true
     silent = false
 
     dropScheduler(queue: string, id: string): Promise<void> {
@@ -157,7 +159,7 @@ export class RecordingTransport implements QueueTransport {
         return Promise.resolve()
     }
 
-    isWorked(): Promise<boolean> {
+    isWorked(): Promise<boolean | undefined> {
         return Promise.resolve(this.worked)
     }
 
@@ -196,10 +198,10 @@ export class RecordingQueue implements BullmqQueue {
         },
     }
     readonly name: string
-    readonly options: BullmqConnection
+    readonly options: BullmqQueueOptions
     readonly #closed: string[]
 
-    constructor(name: string, options: BullmqConnection, closed: string[]) {
+    constructor(name: string, options: BullmqQueueOptions, closed: string[]) {
         this.name = name
         this.options = options
         this.#closed = closed
@@ -233,7 +235,10 @@ export class RecordingQueue implements BullmqQueue {
         return Promise.resolve(this.upserts.find((upsert) => upsert.id === id))
     }
 
-    workers = 1
+    /** Who is connected as a worker of the queue, as BullMQ reads it from Redis. */
+    clients: () => Promise<readonly BullmqClient[]> = () => Promise.resolve([{ rawname: "worker" }])
+    /** When the next tick of each schedule is due. */
+    ticks: readonly BullmqScheduled[] = []
 
     removeJobScheduler(id: string): Promise<void> {
         const at = this.upserts.findIndex((upsert) => upsert.id === id)
@@ -241,8 +246,12 @@ export class RecordingQueue implements BullmqQueue {
         return Promise.resolve()
     }
 
-    getWorkersCount(): Promise<number> {
-        return Promise.resolve(this.workers)
+    getWorkers(): Promise<readonly BullmqClient[]> {
+        return this.clients()
+    }
+
+    getJobSchedulers(): Promise<readonly BullmqScheduled[]> {
+        return Promise.resolve(this.ticks)
     }
 
     getJobCounts(): Promise<Record<string, number>> {
@@ -344,7 +353,7 @@ export class RecordingFactory implements QueueFactory {
         return client
     }
 
-    queue(name: string, options: BullmqConnection): RecordingQueue {
+    queue(name: string, options: BullmqQueueOptions): RecordingQueue {
         const queue = new RecordingQueue(name, options, this.closed)
         this.queues.push(queue)
         return queue

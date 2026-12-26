@@ -171,9 +171,9 @@ export class QueueRelay implements OnApplicationBootstrap, BeforeApplicationShut
         await eachInOrder([...queues], async (queue) => {
             const worked = await this.#transport.isWorked(queue)
             // told from the second time on: right after a start the workers of another process may not be there yet
-            if (!worked && this.#unworked.has(queue)) this.#host.logger.error(QUEUE_LOG_EVENTS.NoWorker, undefined, { queue })
-            if (worked) this.#unworked.delete(queue)
-            else this.#unworked.add(queue)
+            if (worked === false && this.#unworked.has(queue)) this.#host.logger.error(QUEUE_LOG_EVENTS.NoWorker, undefined, { queue })
+            if (worked === false) this.#unworked.add(queue)
+            else this.#unworked.delete(queue)
         })
         await this.#workers.keepSchedulers()
         return rows.length

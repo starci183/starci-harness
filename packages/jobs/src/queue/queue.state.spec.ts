@@ -85,6 +85,12 @@ test("a name no queue can have is worked by nobody, and the broker is not asked 
     assert.deepEqual(broker.asked, [])
 })
 
+test("the rows of queues no process works are left out, not zero, while Redis does not say who works a queue", async () => {
+    const host = new RecordingHost()
+    const { queues } = await new QueueStateReader(mixed(host).manager, "app_jobs", host, { isWorked: () => Promise.resolve(undefined) }).read(["mail"], [])
+    assert.deepEqual(queues.map(({ queue }) => queue), ["mail"])
+})
+
 test("a broker that fails or keeps silent takes nothing from the numbers of the own queues", async () => {
     const own = [{ queue: "mail", parked: 0, outboxPending: 1, outboxOldestSeconds: 5, oldestWaitingSeconds: 5 }]
     const failed = new RecordingHost()

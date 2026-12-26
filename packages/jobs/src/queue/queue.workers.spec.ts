@@ -119,6 +119,28 @@ test("a tick of a schedule this process does not have waits for one that has it,
     assert.equal(ran, 3, "a tick a person handed back runs")
 })
 
+test("a foreign tick waits from the moment this process first saw it, however long it was due, and each tick for itself", async () => {
+    const { host, transport, running } = world()
+    const worker = await running(() => Promise.resolve(undefined))
+    const tick = (id: string, dueAt: number): QueueDelivery => ({ ...delivery(encodeURIComponent(`repeat:${id}:${String(dueAt)}`)), registered: true })
+    const waits = { afterMs: 15_000, reason: "foreign-tick" }
+    // nothing ran for a day, and the build before the rollout is the first to be up again
+    const overdue = tick("daily", host.at.getTime() - 86_400_000)
+    assert.deepEqual(await worker.handle(overdue), waits)
+    host.pass(899_999)
+    assert.deepEqual(await worker.handle(overdue), waits)
+    const next = tick("daily", host.at.getTime())
+    assert.deepEqual(await worker.handle(next), waits, "the build that has the schedule may have taken the one before")
+    assert.deepEqual(transport.dropped, [])
+    host.pass(1)
+    assert.equal(await worker.handle(overdue), undefined)
+    assert.deepEqual(transport.dropped, ["orders/daily"])
+    host.pass(-3_600_000)
+    assert.deepEqual(await worker.handle(next), waits, "a clock that was set back starts the wait again")
+    host.pass(900_000)
+    assert.equal(await worker.handle(next), undefined)
+})
+
 test("the sweep of parked jobs is worked by every process", async () => {
     for (const options of [{ only: ["mail"] }, { skip: ["platform.jobs.sweep"] }]) {
         const { transport, workers } = world({ ...options, schedulers: [every("sweep", "platform.jobs.sweep")] })

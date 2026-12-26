@@ -4,15 +4,16 @@ import { eachInOrder, isRecord } from "@starci/common"
 import type { JobsQueryRunner } from "../database.ts"
 import { tickDeliveryId } from "../delivery-id.ts"
 import type { JobsHost, QueueBacklogEntry } from "../host.ts"
-import { DEFAULT_RETENTION, retentionOf } from "../retention.ts"
+import { COMPLETED_COUNT, DEFAULT_RETENTION, FAILED_COUNT, retentionOf } from "../retention.ts"
 import { QUEUE_ENVELOPE } from "./queue.contracts.ts"
 import type { QueueDelivery, QueueHandler, QueueSchedulerDefinition } from "./queue.contracts.ts"
 import { QUEUE_ERROR_CODES, QueueError } from "./queue.errors.ts"
 import { QUEUE_LOG_EVENTS } from "./queue.log-events.ts"
 import type { QueueRuntimeOptions } from "./queue.options.ts"
-import { ATTEMPTS, BACKOFF_MS, BROKER_TIMEOUT_MS, DRAIN_MS, MAX_STALLED, PERSIST_TIMEOUT_MS, WRITTEN_KEY_SECONDS, isCorrelationId, isQueueName } from "./queue.policy.ts"
+import { ATTEMPTS, BACKOFF_MS, BROKER_TIMEOUT_MS, DRAIN_MS, EVENTS_KEPT, MAX_STALLED, PERSIST_TIMEOUT_MS, WRITTEN_KEY_SECONDS, isCorrelationId, isQueueName } from "./queue.policy.ts"
 import type {
     BrokerHolding,
+    BullmqClient,
     BullmqConnection,
     BullmqJob,
     BullmqQueue,
@@ -37,6 +38,9 @@ const sendsCommands = (client: object): client is RedisCommands => "call" in cli
 /** True for a WAITAOF answer that counts the append-only file of this Redis. */
 const writtenLocally = (answer: unknown): boolean => Array.isArray(answer) && Number(answer[0]) >= 1
 
+/** True for the answer of a Redis that does not let the app ask who is connected: a managed one takes the command away, or the user of the app may not send it. */
+const isRefusedCommand = (cause: unknown): boolean => cause instanceof Error && /^(?:NOPERM|ERR unknown (?:sub)?command)/u.test(cause.message)
+
 /**
  * `QueueTransport` on BullMQ, the only code of the package that speaks to it. Every key starts with the prefix of the app, the name of its database and the schema: two registrations that
  * share a Redis have queues of the same name (the sweep has one everywhere), and a worker of the one would take the jobs of the other, find no row for them and end them.
@@ -50,6 +54,7 @@ export class BullmqTransport implements QueueTransport, OnModuleInit {
     readonly #workers: BullmqWorker[] = []
     #prefix: Promise<string> | undefined
     #writer: RedisClient | undefined
+    #areWorkersTold = true
 
     constructor(options: BullmqTransportOptions, manager: JobsQueryRunner, factory: QueueFactory, host: JobsHost) {
         this.#options = options
@@ -133,8 +138,16 @@ export class BullmqTransport implements QueueTransport, OnModuleInit {
         await this.#asked(queue, (held) => held.removeJobScheduler(id))
     }
 
-    async isWorked(queue: string): Promise<boolean> {
-        return (await this.#asked(queue, (held) => held.getWorkersCount())) > 0
+    async isWorked(queue: string): Promise<boolean | undefined> {
+        const clients = await this.#asked(queue, (held) => held.getWorkers().catch((cause: unknown): readonly BullmqClient[] => {
+            if (!isRefusedCommand(cause)) throw cause
+            return [{}]
+        }))
+        // BullMQ makes up one client for a Redis that does not know the command: by it every queue would count as worked
+        if (clients.every(({ rawname }) => rawname !== undefined)) return clients.length > 0
+        if (this.#areWorkersTold) this.#host.logger.warn(QUEUE_LOG_EVENTS.WorkersNotTold, { missing: "the jobs of queues no process works, and the alarm for such a queue" })
+        this.#areWorkersTold = false
+        return undefined
     }
 
     async answers(): Promise<void> {
@@ -165,10 +178,16 @@ export class BullmqTransport implements QueueTransport, OnModuleInit {
     async backlog(queues: readonly string[]): Promise<readonly QueueBacklogEntry[]> {
         const entries: QueueBacklogEntry[] = []
         await eachInOrder(queues, async (queue) => {
-            const counts = await this.#asked(queue, (held) => held.getJobCounts("waiting", "delayed"))
-            entries.push({ queue, count: (counts.waiting ?? 0) + (counts.delayed ?? 0) })
+            const { waiting = 0, delayed = 0 } = await this.#asked(queue, (held) => held.getJobCounts("waiting", "delayed"))
+            entries.push({ queue, count: waiting + (delayed === 0 ? 0 : Math.max(0, delayed - (await this.#ticksToCome(queue)))) })
         })
         return entries
+    }
+
+    /** How many schedules of the queue have a tick that is not due: BullMQ keeps the next one of each among the delayed jobs. */
+    async #ticksToCome(queue: string): Promise<number> {
+        const now = this.#host.clock.now().getTime()
+        return (await this.#asked(queue, (held) => held.getJobSchedulers())).filter(({ next }) => typeof next === "number" && next > now).length
     }
 
     async drain(): Promise<void> {
@@ -208,8 +227,8 @@ export class BullmqTransport implements QueueTransport, OnModuleInit {
     }
 
     #kept(queue: string): BullmqTickOptions {
-        const { completedSeconds, failedSeconds } = retentionOf(this.#options.retention ?? DEFAULT_RETENTION, queue)
-        return { attempts: ATTEMPTS, backoff: { type: "exponential", delay: BACKOFF_MS }, removeOnComplete: { age: completedSeconds }, removeOnFail: { age: failedSeconds } }
+        const { completedSeconds, failedSeconds, completedCount = COMPLETED_COUNT, failedCount = FAILED_COUNT } = retentionOf(this.#options.retention ?? DEFAULT_RETENTION, queue)
+        return { attempts: ATTEMPTS, backoff: { type: "exponential", delay: BACKOFF_MS }, removeOnComplete: { age: completedSeconds, count: completedCount }, removeOnFail: { age: failedSeconds, count: failedCount } }
     }
 
     #keyPrefix(): Promise<string> {
@@ -242,7 +261,7 @@ export class BullmqTransport implements QueueTransport, OnModuleInit {
         const connection = await this.#connection()
         const known = this.#queues.get(name)
         if (known !== undefined) return known
-        const created = this.#factory.queue(name, connection)
+        const created = this.#factory.queue(name, { ...connection, streams: { events: { maxLen: EVENTS_KEPT } } })
         created.on("error", (cause) => { this.#host.logger.error(QUEUE_LOG_EVENTS.QueueFailed, cause, { queue: name }) })
         this.#queues.set(name, created)
         return created

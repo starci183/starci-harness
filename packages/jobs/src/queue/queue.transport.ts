@@ -36,13 +36,13 @@ export interface QueueTransport {
     holdsScheduler(scheduler: QueueSchedulerDefinition): Promise<boolean>
     /** Removes a schedule; one that is gone changes nothing. */
     dropScheduler(queue: string, id: string): Promise<void>
-    /** True while some process works the queue. */
-    isWorked(queue: string): Promise<boolean>
+    /** True while some process works the queue; undefined when Redis refuses to say who is connected. */
+    isWorked(queue: string): Promise<boolean | undefined>
     /** Resolves when Redis answers; throws when it does not in time. */
     answers(): Promise<void>
     /** Starts a worker of the handler's queue. */
     work(handler: QueueHandler, concurrency: number): Promise<void>
-    /** The jobs waiting or delayed in each of the queues. */
+    /** The jobs waiting or delayed in each of the queues, without the next tick of a schedule, which is not due. */
     backlog(queues: readonly string[]): Promise<readonly QueueBacklogEntry[]>
     /** Takes no more work and gives the running deliveries a bounded time to settle. */
     drain(): Promise<void>
@@ -58,6 +58,12 @@ export interface BullmqConnection {
     readonly connection: { readonly host: string; readonly port: number; readonly db: number; readonly password?: string; readonly maxRetriesPerRequest: null }
 }
 
+/** How a queue is built. */
+export interface BullmqQueueOptions extends BullmqConnection {
+    /** How much of the list of its events BullMQ keeps. */
+    readonly streams: { readonly events: { readonly maxLen: number } }
+}
+
 /** How a worker is built. */
 export interface BullmqWorkerOptions extends BullmqConnection {
     /** How many jobs it runs at once. */
@@ -68,10 +74,10 @@ export interface BullmqWorkerOptions extends BullmqConnection {
 
 /** How a tick is kept and tried. */
 export interface BullmqTickOptions {
-    /** How long a completed job is kept, in seconds. */
-    readonly removeOnComplete: { readonly age: number }
-    /** How long a failed job is kept, in seconds. */
-    readonly removeOnFail: { readonly age: number }
+    /** How long a completed job is kept, in seconds, and how many of them. */
+    readonly removeOnComplete: { readonly age: number; readonly count: number }
+    /** How long a failed job is kept, in seconds, and how many of them. */
+    readonly removeOnFail: { readonly age: number; readonly count: number }
     /** How often a delivery that threw comes again. */
     readonly attempts: number
     /** The wait between two of them. */
@@ -98,6 +104,18 @@ interface BullmqErrorSource {
 /** The interval or cron of a schedule. */
 export type BullmqRepeat = { readonly every: number } | { readonly pattern: string; readonly tz: string }
 
+/** A connected client as BullMQ reads it from Redis. */
+export interface BullmqClient {
+    /** Its name at Redis; absent on the entry BullMQ makes up for a Redis that does not know the command. */
+    readonly rawname?: string
+}
+
+/** A schedule as BullMQ keeps it. */
+export interface BullmqScheduled {
+    /** When its next tick is due, in epoch milliseconds. */
+    readonly next?: number | null
+}
+
 /** A BullMQ queue as the transport uses it. */
 export interface BullmqQueue extends BullmqErrorSource {
     getBackend(): { readonly client: Promise<object> }
@@ -106,7 +124,8 @@ export interface BullmqQueue extends BullmqErrorSource {
     remove(jobId: string): Promise<unknown>
     getJobScheduler(id: string): Promise<unknown>
     removeJobScheduler(id: string): Promise<unknown>
-    getWorkersCount(): Promise<number>
+    getWorkers(): Promise<readonly BullmqClient[]>
+    getJobSchedulers(): Promise<readonly BullmqScheduled[]>
     getJobCounts(...states: string[]): Promise<Record<string, number>>
     /** Ends its connection without a word to Redis. */
     disconnect(): Promise<void>
@@ -148,7 +167,7 @@ export interface QueueFactory {
     /** A client of its own. */
     client(options: BullmqConnection): RedisClient
     /** The queue of that name. */
-    queue(name: string, options: BullmqConnection): BullmqQueue
+    queue(name: string, options: BullmqQueueOptions): BullmqQueue
     /** A worker of that queue. */
     worker(name: string, processor: BullmqProcessor, options: BullmqWorkerOptions): BullmqWorker
 }

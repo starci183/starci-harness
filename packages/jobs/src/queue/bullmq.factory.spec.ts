@@ -21,7 +21,7 @@ test("a job that is over completes, and a deferral moves it with the token of it
 
 test("the real queue and worker are built with the options they are given", async () => {
     const options = { prefix: "app", connection: { host: "127.0.0.1", port: 1, db: 0, maxRetriesPerRequest: null } }
-    const queue = bullmqFactory.queue("orders", options)
+    const queue = bullmqFactory.queue("orders", { ...options, streams: { events: { maxLen: 5 } } })
     const worker = bullmqFactory.worker("orders", () => Promise.resolve(undefined), { ...options, concurrency: 2, maxStalledCount: 9 })
     queue.on("error", () => undefined)
     worker.on("error", () => undefined)

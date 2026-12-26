@@ -25,13 +25,19 @@ export const FOLLOW_EVERY_MS = 10_000
 /** How long the relay waits for Redis to write its jobs to the append-only file; `appendfsync everysec` writes within a second. */
 export const PERSIST_TIMEOUT_MS = 5000
 
+/** About how many entries BullMQ keeps of the list of events it writes for each queue. Nobody reads it here, and its own limit of 10,000 is a megabyte for each queue. */
+export const EVENTS_KEPT = 100
+
 /** How long the key lives that the relay writes before it waits for the file, in seconds. */
 export const WRITTEN_KEY_SECONDS = 60
 
 /** How long one question to Redis may take before the process goes on without its answer: longer than `PERSIST_TIMEOUT_MS`, short enough for a start and a stop while Redis is away. */
 export const BROKER_TIMEOUT_MS = 8000
 
-/** How old a tick is when its schedule counts as dropped: a new schedule's ticks may reach a process of the build before it, and a rollout is over by then. */
+/**
+ * How long a process has known a tick of a schedule it does not have when that schedule counts as dropped: a new schedule's ticks may reach a process of the build before it, and a rollout is over by
+ * then. It is no matter how long the tick was due: after a night in which nothing ran, each is overdue in the first minute of the rollout.
+ */
 export const FOREIGN_TICK_MS = 900_000
 
 /** How long a tick waits that this process has no schedule for, in milliseconds. */

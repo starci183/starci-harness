@@ -12,6 +12,7 @@ import { QueueOutboxWriter } from "../src/queue/queue.outbox.ts"
 import type { QueueWriteOptions } from "../src/queue/queue.port.ts"
 import { QueueRelay } from "../src/queue/queue.relay.ts"
 import { QueueWorkers } from "../src/queue/queue.workers.ts"
+import type { JobRetentionPolicy } from "../src/retention.ts"
 import type { ProofStore, ProofWorld } from "./world.ts"
 
 /** The clock of a proof: the real one, plus what the proof moved it ahead. */
@@ -48,7 +49,7 @@ export class ProofApp {
     readonly #clock: ProofClock
     #started = false
 
-    constructor(world: ProofWorld, store: ProofStore, prefix: string, clock: ProofClock, queues: Partial<JobsQueuesOptions> = {}) {
+    constructor(world: ProofWorld, store: ProofStore, prefix: string, clock: ProofClock, queues: Partial<JobsQueuesOptions> = {}, retention?: JobRetentionPolicy) {
         this.#store = store
         this.#clock = clock
         const quiet = (event: string): void => { this.events.push(event) }
@@ -59,6 +60,7 @@ export class ProofApp {
             redis: { host: world.redis.host, port: world.redis.port, db: 0, prefix },
             relay: { intervalMs: 50, batch: 50 },
             queues: { concurrency: 5, ...queues },
+            ...(retention === undefined ? {} : { retention }),
         }
         this.transport = new BullmqTransport(all, store.manager, bullmqFactory, host)
         this.workers = new QueueWorkers(all, store.manager, this.transport, host)
