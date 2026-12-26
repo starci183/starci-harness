@@ -19,7 +19,7 @@ import { NestFactory } from "@nestjs/core"
 import { SystemClockService } from "@modules/platform/clock"
 import { EnvSource } from "@modules/platform/config"
 import { SystemIds } from "@modules/platform/ids"
-import { createJsonLogger, createNestLogger, LoggingLogEvent } from "@modules/platform/logging"
+import { createJsonLogger, createNestLogger, drainOutputAtExit, LoggingLogEvent } from "@modules/platform/logging"
 import { AppModule } from "./app.module"
 import { readWorkerEnv } from "./worker.env"
 import { createWorkerOptions } from "./worker.options"
@@ -32,6 +32,7 @@ const bootstrap = async (): Promise<void> => {
         logger: createNestLogger(logger),
     })
     app.enableShutdownHooks()
+    drainOutputAtExit(logger, () => app.close())
     await app.init()
 }
 
