@@ -142,6 +142,13 @@ The client gets `snapshot` first (`{ jobs, cut }`), then `job` for each change, 
 
 SQL does not travel with a package. Each file in `migrations/` becomes one migration of the app, with `@@schema@@` and `@@appRole@@` filled in and nothing else changed; it needs no function of the app. Two functions of the copy are the app's to write, `job_workspace_inert` and `job_belongs`; they start with a body that changes nothing.
 
+**A database that already has functions of these names**, from a copy the app made before it had the package: `create or replace` is not enough, and the migration that adopts the package holds two things more.
+
+- A function with the same parameters and another answer is dropped in the same migration, before the part `functions of the queue`; otherwise Postgres stops with "cannot change return type of existing function". `job_complete(uuid, bigint, timestamptz)` is one: it answers where the job stands as well. A build of the app that still runs reads only the columns it knows.
+- A function with other parameters stays beside the new one, and the old build still calls it: `job_fail` with four parameters is one. It goes in a LATER migration, once no process of the old build is left.
+
+`select oid::regprocedure, pg_get_function_result(oid) from pg_proc where pronamespace = '<schema>'::regnamespace`, on the database of the app and on an empty one with the package's file, names them all. Run the migration on a copy of the real schema before you land it: only that shows what the app's own copy differs in. The tables are the app's to bring over as well: the file creates them and changes none.
+
 At its start the package reads the version of the schema. It does not start on a database that lacks what it needs (`JOBS_CONFIG_SCHEMA_OUTDATED`, with the files to add, or with the functions the role of the app may not call) or that has moved on without it (`JOBS_CONFIG_SCHEMA_TOO_NEW`). Migrate first, then start the new version. Only a start checks: a migration that shuts older versions out goes in after the last process of them has stopped.
 
 Leases are instants on the clock of the process that gives them, so the clocks of the workers have to agree. Each worker compares its own with that of the database at the start and every 15 minutes; more than 30 seconds apart is an error in the log (`jobs.clock.skewed`).
