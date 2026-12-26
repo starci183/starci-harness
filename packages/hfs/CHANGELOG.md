@@ -30,6 +30,7 @@ Versioned history starts at beta; earlier history is in git.
   App follow-up, for an app that takes `@starci/monitor`: copy the five files (`logging.options.ts`, `json-logger.service.ts`, `correlation.contracts.ts`, `correlation.policy.ts`, `index.ts`) with their specs, for the slot is the app's own.
 - Fixed: `ENV_PLAIN_UNREAD` and `ENV_SEALED_UNREAD` (R248) reported `APP_ENV`, `METRICS_PORT` or `GLITCHTIP_DSN` where the app hands its environment to `parseMonitorConfig` of `@starci/monitor`, which reads them. App follow-up: none.
 - Added: an entry of `ruleParams.be.specDoubles` may name the `kit` its double comes from. `MONITOR` is answered by `createTestMonitor()` of `@starci/monitor/testing`.
+
 ## 6.18.93 - 2026-12-25
 
 - Changed: the database alone counts the starts of a job and ends it (`contexts/code/be/jobs/start-count.yaml`). In the templates of `platform/queue` and `platform/jobs` the row counts `starts`, the worker names no stall limit of its own, and a delivery that cannot write its claim or its park waits and uses up no try. A job whose worker kept dying was given up by the broker and its row stayed `running` for good; a database that was away for five tries lost the job.

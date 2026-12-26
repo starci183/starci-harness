@@ -39,6 +39,21 @@ class DoorTimeout extends Error {
     override readonly name = "TimeoutError"
 }
 
+/** Why a refresh is cut: something newer settles the session. */
+class Overtaken extends Error {
+    override readonly name = "AbortError"
+}
+
+/** The name of the browser lock under which a request that writes the session cookie is sent: one at a time in all tabs. */
+const COOKIE_LOCK = "starci-auth-cookie"
+
+/** The part of the Web Locks API used here; absent on a server and in a browser without it. */
+interface CookieLocks {
+    request(name: string, held: () => Promise<void>): Promise<unknown>
+}
+
+const locksOf = (): CookieLocks | undefined => (globalThis as { readonly navigator?: { readonly locks?: CookieLocks } }).navigator?.locks
+
 /** The options of the client. */
 export interface AuthClientOptions {
     /** The API origin the doors live on. */
@@ -168,6 +183,9 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
     let user: SessionUser | null = null
     // Counts what settled the session (a grant, a refusal, a sign-out), so a refresh knows whether anything did while it ran.
     let answers = 0
+    // The refresh in flight is cut through this; sign-in, sign-up and sign-out take turns, and no refresh is sent meanwhile.
+    let running = new AbortController()
+    let turn: Promise<void> | undefined
     // The snapshot, the listeners and the watchers are the session store shared with every provider's client (./session.ts); the first
     // answer of a subscription reads this client's facts at call time.
     const store = createSessionStore<SessionUser>({
@@ -186,6 +204,7 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
         expiresAt = now() + grant.expiresIn * MILLISECONDS
         announced = true
         answers += 1
+        running.abort(new Overtaken())
         user = userOf(grant)
         store.signedIn(user)
         store.emit(event, user?.id ?? null)
@@ -195,6 +214,7 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
         const had = token !== undefined
         const first = !announced
         answers += 1
+        running.abort(new Overtaken())
         token = undefined
         expiresAt = 0
         announced = true
@@ -209,10 +229,15 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
         return name === "session" ? sessionTimeoutMs : undefined
     }
 
-    const door = async (name: AuthDoorName, body?: object, cookie?: string): Promise<AuthDoorAnswer> => {
+    const door = async (name: AuthDoorName, body?: object, cookie?: string, overtaken?: AbortSignal): Promise<AuthDoorAnswer> => {
         const get = name === "session" || name === "jwks"
         const limit = limitOf(name)
         const cut = new AbortController()
+        const give = (): void => {
+            cut.abort(overtaken?.reason)
+        }
+        if (overtaken?.aborted === true) give()
+        else overtaken?.addEventListener("abort", give, { once: true })
         // A limit no timer can hold (0, Infinity, more than the longest delay) cuts nothing.
         const timer = limit === undefined || !(limit > 0 && limit <= TIMER_MAX_MS) ? undefined : setTimeout(() => {
                       cut.abort(new DoorTimeout(`no answer from the ${name} door in ${String(limit)} ms`))
@@ -226,7 +251,7 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
                     ...(cookie === undefined ? {} : { cookie }),
                 },
                 ...(get ? {} : { body: JSON.stringify(body ?? {}) }),
-                ...(limit === undefined ? {} : { signal: cut.signal }),
+                ...(limit === undefined && overtaken === undefined ? {} : { signal: cut.signal }),
             })
             const parsed: unknown = await response.json().catch(() => {
                 // A body cut halfway reads as unreadable: then it is the limit that ended it. A whole answer is kept, however late.
@@ -246,15 +271,45 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
         return token === undefined ? "SIGNED_IN" : "TOKEN_REFRESHED"
     }
 
+    // Runs a request that writes the cookie after every earlier one of any tab has answered, so an older answer never lands on a
+    // newer cookie. The lock is given up when the request settles, is cut, or has held it for the refresh limit.
+    const inCookieOrder = <T>(send: () => Promise<T>, cut?: AbortSignal): Promise<T> => {
+        const locks = locksOf()
+        if (locks === undefined) return send()
+        return new Promise<T>((resolve, reject) => {
+            locks
+                .request(
+                    COOKIE_LOCK,
+                    () =>
+                        new Promise<void>((release) => {
+                            const timer = refreshTimeoutMs > 0 && refreshTimeoutMs <= TIMER_MAX_MS ? setTimeout(release, refreshTimeoutMs) : undefined
+                            const end = (): void => {
+                                clearTimeout(timer)
+                                release()
+                            }
+                            const sent = send()
+                            sent.then(resolve, reject)
+                            sent.then(end, end)
+                            if (cut?.aborted === true) end()
+                            else cut?.addEventListener("abort", end, { once: true })
+                        }),
+                )
+                .catch(reject)
+        })
+    }
+
     // A cut send is followed at once by one more, whatever `retryAttempts` says, so a rotation whose answer was lost gets its
-    // successor inside the back end's grace window.
-    const requestRefresh = async (attempt = 1, isResent = false): Promise<string | undefined> => {
+    // successor inside the back end's grace window. `since` is `answers` when the refresh began: once it moved, or the refresh was
+    // cut, neither a grant nor a refusal of this refresh counts and nothing is sent again.
+    const requestRefresh = async (since: number, overtaken: AbortSignal, attempt = 1, isResent = false): Promise<string | undefined> => {
+        const isStale = (): boolean => overtaken.aborted || answers !== since
         const retry = async (): Promise<string | undefined> => {
             await pause(retryBaseMs * attempt)
-            return requestRefresh(attempt + 1, isResent)
+            return isStale() ? undefined : requestRefresh(since, overtaken, attempt + 1, isResent)
         }
         try {
-            const answer = await door("refresh")
+            const answer = await inCookieOrder(() => door("refresh", undefined, undefined, overtaken), overtaken)
+            if (isStale()) return undefined
             if (answer.status < 200 || answer.status >= 300) {
                 if (isSignedOutStatus(answer.status)) drop()
                 else if (isTransientStatus(answer.status) && attempt < attemptsMax) return await retry()
@@ -264,17 +319,43 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
             keep(answer.body, refreshEvent())
             return answer.body.accessToken
         } catch (error) {
-            if (error instanceof DoorTimeout) return isResent ? undefined : requestRefresh(attempt, true)
+            if (isStale()) return undefined
+            if (error instanceof DoorTimeout) return isResent ? undefined : requestRefresh(since, overtaken, attempt, true)
             return attempt < attemptsMax ? retry() : undefined
         }
     }
 
     // Only the back end signs a person out: a refresh that brought neither a grant nor a refusal leaves the session as it was.
+    // A refresh cut by a turn that then settled nothing is asked again.
     const refreshOnce = async (): Promise<string | undefined> => {
         const before = answers
-        const held = await requestRefresh()
-        if (held === undefined && answers === before) store.unreachable()
-        return held
+        for (;;) {
+            while (turn !== undefined) await turn
+            if (answers !== before) return token
+            running = new AbortController()
+            const { signal } = running
+            const held = await requestRefresh(before, signal)
+            if (answers !== before) return token
+            if (signal.aborted) continue
+            if (held === undefined) store.unreachable()
+            return held
+        }
+    }
+
+    // The latest turn wins: the refresh in flight is cut before the request of the turn leaves.
+    const inTurn = <T>(act: () => Promise<T>): Promise<T> => {
+        running.abort(new Overtaken())
+        const run = turn === undefined ? act() : turn.then(act)
+        const done = run
+            .then(
+                () => undefined,
+                () => undefined,
+            )
+            .then(() => {
+                if (turn === done) turn = undefined
+            })
+        turn = done
+        return run
     }
 
     // Many requests answered 401 together refresh once: the others await the one in flight.
@@ -290,16 +371,20 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
         return failureOfStatus(answer.status, typeof code === "string" ? code : undefined, fallbacks)
     }
 
-    const send: AuthClient["send"] = async (name, body, fallbacks) => {
+    const ask: AuthClient["send"] = async (name, body, fallbacks) => {
         try {
-            return outcomeOfAnswer(await door(name, body), fallbacks)
+            const writes = name === "login" || name === "signup"
+            return outcomeOfAnswer(await (writes ? inCookieOrder(() => door(name, body)) : door(name, body)), fallbacks)
         } catch {
             return authFailure("unavailable", "transport")
         }
     }
 
-    const signIn: AuthClient["signIn"] = async (body) => {
-        const outcome = await send("login", body)
+    const send: AuthClient["send"] = (name, body, fallbacks) =>
+        name === "signup" ? inTurn(() => ask(name, body, fallbacks)) : ask(name, body, fallbacks)
+
+    const enter = async (body: object): Promise<AuthOutcome<SessionUser>> => {
+        const outcome = await ask("login", body)
         if (!outcome.success) return outcome
         if (!isGrant(outcome.data)) return authFailure("unavailable", "grant")
         keep(outcome.data, "SIGNED_IN")
@@ -307,14 +392,18 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
         return person === null ? authFailure("unavailable", "grant") : authOk(person)
     }
 
-    const signOut: AuthClient["signOut"] = async () => {
+    const signIn: AuthClient["signIn"] = (body) => inTurn(() => enter(body))
+
+    const leave = async (): Promise<void> => {
         try {
-            await door("logout")
+            await inCookieOrder(() => door("logout"))
         } catch {
             // The token is forgotten below even when the door cannot be reached; the cookie then lapses with its session.
         }
         drop()
     }
+
+    const signOut: AuthClient["signOut"] = () => inTurn(leave)
 
     const checkSession: AuthClient["checkSession"] = async (cookie) => {
         if (cookie === null || cookie === "") return authFailure("refused", "no-session")
