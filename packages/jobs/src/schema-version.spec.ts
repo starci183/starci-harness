@@ -45,8 +45,10 @@ test("a database at the version the package needs, or ahead of it, is accepted",
 test("a database without the migration is refused with the file to add, the schema and what to replace in it", async () => {
     const error = await refusalOf(databaseAt(undefined))
     assert.equal(error.code, JOBS_ERROR_CODES.SchemaOutdated)
-    assert.match(sentenceOf(error), /"app_jobs", and the database has none this role can call\. .*0001_jobs\.sql\. Replace @@schema@@ by app_jobs and @@appRole@@/u)
+    assert.match(sentenceOf(error), /"app_jobs", and the database has none this role can call\. .*0001_jobs\.sql, \S*0002_retry\.sql\. Replace @@schema@@ by app_jobs and @@appRole@@/u)
     assert.match(sentenceOf(await refusalOf(databaseAt({ version: 0, runs_from: 0 }))), /none/u)
+    const before = await refusalOf(databaseAt({ version: 1, runs_from: 1 }))
+    assert.equal(before.params.migration, "node_modules/@starci/jobs/migrations/0002_retry.sql", "only what is missing")
 })
 
 test("a database that says it has the version but lacks a function is refused with the name of the function", async () => {
@@ -67,7 +69,7 @@ test("the check names the store it refuses, and passes on what it cannot judge",
     assert.deepEqual(host.lines.map(({ fields }) => fields), [{ schema: "app_jobs" }])
     const away = { query: () => Promise.reject(new Error("away")) } as unknown as EntityManager
     await assert.rejects(new JobsSchemaCheck([{ manager: away, schema: "app_jobs" }], host).onModuleInit(), /away/u)
-    await new JobsSchemaCheck([{ manager: databaseAt({ version: 1, runs_from: 1 }), schema: "app_jobs" }], host).onModuleInit()
+    await new JobsSchemaCheck([{ manager: databaseAt({ version: JOBS_SCHEMA_VERSION, runs_from: 1 }), schema: "app_jobs" }], host).onModuleInit()
 })
 
 test("a name that is no plain identifier never reaches a statement", () => {

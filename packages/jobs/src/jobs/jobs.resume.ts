@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto"
 import type { OnApplicationBootstrap, OnModuleInit } from "@nestjs/common"
 import { eachInOrder } from "@starci/common"
+import type { EntityManager } from "typeorm"
 import type { JobsHost } from "../host.ts"
 import { PARKED_JOBS_SWEEP_QUEUE } from "../queue/index.ts"
 import type { QueueOutbox, QueueRedelivery, QueueWorkerRegistry } from "../queue/index.ts"
@@ -67,6 +68,11 @@ export class ParkedJobResumerService implements OnApplicationBootstrap {
     }
 }
 
+/** Writes one request of a resume, which a worker carries out: for the job it names, or for a sweep. */
+export const writeResumeRequest = async (outbox: QueueOutbox, tx: EntityManager, payload: object, requestId: string): Promise<void> => {
+    await outbox.write(tx, PARKED_JOBS_SWEEP_QUEUE, payload, { job: PARKED_JOBS_SWEEP_JOB, correlationId: requestId, dedupeKey: requestId })
+}
+
 /** Asks the running app to hand parked jobs back, by one row in the outbox: a cli has no Redis and needs none. */
 export class ParkedJobResumeRequestsService {
     readonly #store: JobsStore
@@ -77,13 +83,11 @@ export class ParkedJobResumeRequestsService {
         this.#outbox = outbox
     }
 
-    /** Asks for the job of this id, or, without one, for a sweep now. */
+    /** Asks for the job of this id at the word of a person, such as a command of the staff, or, without one, for a sweep now. */
     async request(jobId?: string): Promise<void> {
         const payload = jobId === undefined || jobId === "" ? {} : { jobId }
         const requestId = `resume:${randomUUID()}`
-        await this.#store.manager.transaction(async (tx) => {
-            await this.#outbox.write(tx, PARKED_JOBS_SWEEP_QUEUE, payload, { job: PARKED_JOBS_SWEEP_JOB, correlationId: requestId, dedupeKey: requestId })
-        })
+        await this.#store.manager.transaction((tx) => writeResumeRequest(this.#outbox, tx, payload, requestId))
     }
 }
 

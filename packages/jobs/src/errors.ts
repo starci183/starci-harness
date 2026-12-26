@@ -39,6 +39,8 @@ export const JOBS_ERROR_CODES = {
     FollowRefused: "JOBS_FOLLOW_REFUSED",
     /** Somebody asked to follow no chain, more than 20, or one no job can be in. */
     FollowInvalid: "JOBS_FOLLOW_INVALID",
+    /** A person's word on a lost act is neither `made` nor `notMade`. */
+    RetryOutcomeInvalid: "JOBS_RETRY_OUTCOME_INVALID",
 } as const
 
 /** One code of `JOBS_ERROR_CODES`. */
@@ -64,7 +66,11 @@ export const JOBS_ERROR_KINDS: Readonly<Record<JobsErrorCode, ErrorKind>> = {
     JOBS_DECLARATION_DUPLICATE: "internal",
     JOBS_FOLLOW_REFUSED: "forbidden",
     JOBS_FOLLOW_INVALID: "invalid",
+    JOBS_RETRY_OUTCOME_INVALID: "invalid",
 }
 
 /** The coded error of the jobs half and of the schema check. */
 export class JobsError extends DomainError<JobsErrorCode> {}
+
+/** True when the job is no longer this worker's. */
+export const isFencedOut = (cause: unknown): boolean => cause instanceof JobsError && cause.code === JOBS_ERROR_CODES.FencedOut

@@ -97,15 +97,22 @@ const quoted = (value: unknown) => JSON.stringify(value);
 const read = (file: string) => fs.readFileSync(file, 'utf8');
 const template = (relative: string) => read(path.join(TEMPLATES_DIR, ...relative.split('/'))).replace(/\r\n/g, '\n');
 
-/** The tables and functions `@starci/jobs` needs, a copy of its first migration, as one forward-only db migration of an app that has no platform/jobs yet. */
+/** The migrations of `@starci/jobs`, in their order: the template of each, a copy of the package's file, and the name it gets in the app. */
+const JOBS_MIGRATIONS = Object.freeze([['jobs.sql.tpl', 'jobs'], ['jobs-retry.sql.tpl', 'jobs-retry']] as const);
+
+/** The tables and functions `@starci/jobs` needs, one forward-only db migration for each file of the package, for an app that has no platform/jobs yet. */
 function migrationFiles({ repoRoot, beRoot, now }: { repoRoot: string, beRoot: string, now: () => number }): GeneratedFile[] {
   if (fs.existsSync(path.join(beRoot, 'src', 'modules', 'platform', 'jobs', 'index.ts'))) return [];
   const dir = migrationsDirOf(repoRoot);
   const folder = path.join(repoRoot, dir);
   const migrations = fs.existsSync(folder) ? fs.readdirSync(folder).filter((file) => MIGRATION.test(file)).sort(byCodeUnit) : [];
   const { roles: { app: appRole }, schema } = databaseOf(repoRoot);
-  const text = template('be/patterns/jobs/platform/jobs.sql.tpl').replaceAll('@@appRole@@', appRole).replaceAll('@@schema@@', schema);
-  return [{ relative: `${dir}/${nextMigrationStamp(now, migrations.at(-1)?.slice(0, 14))}_jobs.sql`, text }];
+  let latest = migrations.at(-1)?.slice(0, 14);
+  return JOBS_MIGRATIONS.map(([file, name]) => {
+    latest = nextMigrationStamp(now, latest);
+    const text = template(`be/patterns/jobs/platform/${file}`).replaceAll('@@appRole@@', appRole).replaceAll('@@schema@@', schema);
+    return { relative: `${dir}/${latest}_${name}.sql`, text };
+  });
 }
 
 /** The queues and jobs are this package's; BullMQ and its Redis client are its dependencies, imported by no app file. */

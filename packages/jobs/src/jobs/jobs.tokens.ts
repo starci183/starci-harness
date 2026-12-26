@@ -4,7 +4,7 @@ import type { Effects } from "../effects/effects.port.ts"
 import { QUEUE_OUTBOX } from "../queue/index.ts"
 import type { QueueOutbox } from "../queue/index.ts"
 import type { JobClosureService } from "./jobs.closure.ts"
-import type { FlowAlerts, JobClaims, JobProcessorRegistry, JobProgress, JobStates } from "./jobs.port.ts"
+import type { FlowAlerts, JobClaims, JobProcessorRegistry, JobProgress, JobRetries, JobStates } from "./jobs.port.ts"
 import type { JobPruneService } from "./jobs.prune.ts"
 import type { ParkedJobResumeRequestsService } from "./jobs.resume.ts"
 
@@ -19,6 +19,9 @@ export const JOB_CLAIMS: unique symbol = Symbol.for("@starci/jobs/claims")
 
 /** Injection token of `JobStates`. */
 export const JOB_STATES: unique symbol = Symbol.for("@starci/jobs/states")
+
+/** Injection token of `JobRetries`. */
+export const JOB_RETRIES: unique symbol = Symbol.for("@starci/jobs/retries")
 
 /** Injection token of `JobProgress`. */
 export const JOB_PROGRESS: unique symbol = Symbol.for("@starci/jobs/progress")
@@ -51,6 +54,9 @@ export const InjectJobClaims = (): TypedParameterDecorator<JobClaims> => injecto
 
 /** Injects `JobStates`. */
 export const InjectJobStates = (): TypedParameterDecorator<JobStates> => injector(JOB_STATES)
+
+/** Injects `JobRetries`. */
+export const InjectJobRetries = (): TypedParameterDecorator<JobRetries> => injector(JOB_RETRIES)
 
 /** Injects `JobProgress`. */
 export const InjectJobProgress = (): TypedParameterDecorator<JobProgress> => injector(JOB_PROGRESS)

@@ -40,12 +40,16 @@ export interface ClaimParams {
     readonly workspaceLimit: number | null
     /** True when only a person hands the job back after it was set aside. */
     readonly personOnly: boolean
+    /** The longest pause between two sweeps of a job they hand back without limit, in seconds; absent: they do it a few times. */
+    readonly sweepPauseMaxSeconds?: number | undefined
     /** The id of the request that caused the job. */
     readonly correlationId: string
     /** The payload, kept on the row by the first claim. */
     readonly payload: object
     /** Who may follow the job, for a row whose producer did not say it. */
     readonly topic?: JobProgressTopic | null
+    /** Which resume handed the delivery over (0: none). One from before the last resume of the job is over. Absent: it is not asked. */
+    readonly resumeCount?: number
 }
 
 /** Why a job was set aside, and under which build. */
@@ -103,6 +107,18 @@ export interface ParkResult extends ParkStanding {
     /** True when somebody is to be told: of the first park since the job was handed back, and once more when the sweep has given the job up since. */
     readonly alertDue: boolean
 }
+
+/** What a person says of an act whose answer was lost: it was made, or it was not. */
+export type JobRetryOutcome = "made" | "notMade"
+
+/**
+ * What became of a press. `started`: by this one. `running`: a worker holds the job, or it waits for its turn, as after another press. `done`: it is over. `needs-outcome`: the answer of an act was lost, so
+ * the person has to say what became of it. `no-lost-act`: the person said that an act was made, and none is lost any more; nothing was started. `unknown-job`: there is none.
+ */
+export type JobRetryAnswer = "started" | "running" | "done" | "needs-outcome" | "no-lost-act" | "unknown-job"
+
+/** What a stopped job waits for that nobody but a person starts again: the person, or first the person's word on an act whose answer was lost. */
+export type JobWaitsFor = "person" | "outcome"
 
 /** Which parked jobs to hand back: one, at a person's word; those another build than `parkedBefore` set aside; or those the sweep of the build `sweep` may take. */
 export type ResumeFilter = { readonly jobId: string } | { readonly parkedBefore: string } | { readonly sweep: string }
@@ -181,6 +197,8 @@ export interface ParkedFlowAlert extends FlowAlertJob {
     readonly reason: string
     /** True when the sweep takes the job up again by itself; false when it waits for a person or a new build. */
     readonly triedAgain: boolean
+    /** What the job waits for when nobody but a person starts it again; absent when the sweep or a new build may as well. */
+    readonly waitsFor?: JobWaitsFor
     /** What a person may do. */
     readonly action: "resume"
 }

@@ -24,6 +24,7 @@ Earlier history is in git.
 - Fixed: the logger of the skeleton loses no waiting line when an app stops or crashes, and a Loki push names no one, with `@starci/hfs` 6.18.97. App follow-up: in its changelog.
 - Breaking: `@starci/ai-router` 0.11.0 does not make a call that may be paid already again by itself. App follow-up: in its changelog.
 - Fixed: `@starci/test-world` 2.2.11 keeps an idle connection of its fakes open. App follow-up: none.
+- Added: a person starts a stopped job again by one door of `@starci/jobs` 0.1.1, for every job (`contexts/code/be/jobs/person-retry.yaml`), and a job may be swept without a limit. App follow-up: in the changelog of the package.
 
 ## 1.0.48 - 2026-12-26
 

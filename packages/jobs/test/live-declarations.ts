@@ -8,3 +8,8 @@ const textOf = (payload: object, key: string): string => {
 
 /** A job whose payload says who may follow it. */
 export const FOLLOWED = definitionOf("followed", { progress: { topic: (payload) => ({ principalId: textOf(payload, "owner"), root: textOf(payload, "root") }) } })
+
+/** One a person has to start again, and whose act may be lost. */
+export const PERSONAL = definitionOf("personal", {
+    resume: "person", effects: [{ name: "send", settle: "person" }], progress: { topic: (payload) => ({ principalId: textOf(payload, "owner"), root: textOf(payload, "root") }) },
+})

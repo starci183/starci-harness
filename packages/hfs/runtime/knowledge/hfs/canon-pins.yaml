@@ -181,7 +181,7 @@ pins:
     source: packages/bus/package.json
     why: 'the typed event bus of a back end: in-process EventEmitter2 or NATS JetStream, reached only through platform/event-bus or integrations/bus (R90).'
   '@starci/jobs':
-    version: 0.1.0
+    version: 0.1.1
     group: starci
     install: registry
     side: be

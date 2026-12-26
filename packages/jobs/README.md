@@ -107,7 +107,7 @@ stream(@Principal() caller: Caller, @Query() { roots }: FollowQuery): Promise<Ob
 
 The `platform/jobs/index.ts` that `starci app add job` writes does not pass the follow names on: add those your door imports, when you write it. `follow` refuses by itself too. The guard is there for the answer: behind an interceptor Nest has sent its 200 before the promise is refused, and the client would come back for ever instead of getting its 403. Both refuse with `JOBS_FOLLOW_REFUSED` (403) or `JOBS_FOLLOW_INVALID` (400); an app that has not given `JOBS_ERROR_KINDS` and `QUEUE_ERROR_KINDS` to its errors module answers 500 instead.
 
-The client gets `snapshot` first (`{ jobs, cut }`), then `job` for each change, and `beat` when a read found none. A frame holds ids, keys, numbers and times, never a payload or the text of an error: `{ id, jobId, root, queue, job, state, rev, resumeCount, progress, nextTryAt }`. It replaces what the client has of that job.
+The client gets `snapshot` first (`{ jobs, cut }`), then `job` for each change, and `beat` when a read found none. A frame holds ids, keys, numbers and times, never a payload or the text of an error: `{ id, jobId, root, queue, job, state, rev, resumeCount, progress, nextTryAt }`, and `waitsFor` on a `parked` job that only a person starts again. It replaces what the client has of that job.
 
 - **A list page reads its states and follows only what is still open on the screen.** One stream takes 1 to 20 chains; more is refused by name, never cut. A whole workspace cannot be followed. `JobStates.byRoots(principalId, roots)` answers the same frames once.
 - **Access that ends closes the stream at the next read, at most 15 seconds later.** The same read makes good every frame that was lost, so a hub that is away costs a screen up to 15 seconds and a job nothing: a frame goes out after the commit, and no job waits for it, fails with it or runs again because of it.
@@ -115,6 +115,46 @@ The client gets `snapshot` first (`{ jobs, cut }`), then `job` for each change, 
 - A chain of more than 500 jobs is `cut`: those that are not over come first, then the newest.
 - A job that was handed back is `queued` until a worker has it again. The gauge `starci_jobs_parked` still counts it until then.
 - A retry says when it is due in `nextTryAt`; the time may have passed.
+
+## A person starts a stopped job again
+
+`resume` in the declaration says who hands a stopped job back WITHOUT being asked. A person may start every stopped job, whatever stands there, and this is the one door for it:
+
+| `resume` | without being asked |
+|---|---|
+| `"sweep"`, or left out | a new build, and the sweep three times at most for a failure that may pass |
+| `{ sweep: "unlimited", longestPauseMinutes: 30 }` | the same, and the sweep without a limit. The pauses are 5, 10, 20 minutes and so on up to the longest, where they stay; the sweep looks every 15 minutes, so a job may wait that much longer. People are told once, not at every try |
+| `"person"` | nobody. For a job whose failure stands on the screen of the person who can start it again |
+
+```ts
+// inside the transaction that also sets the app's own row from "failed" to "queued"
+const answer = await this.jobs.retry(tx, RECEIPT_JOB, { orderId }, { by: memberId }) // @InjectJobRetries() jobs: JobRetries
+// for a place that knows only the job, such as the item an alert made
+const other = await this.jobs.retryById(tx, jobId, { by: memberId })
+```
+
+| answer | what it means |
+|---|---|
+| `started` | this press started it: the same payload, the steps and acts it has done kept, every start of its ladder. A job that waited between two tries starts now |
+| `running` | a worker holds it, or it waits for its turn, as after another press |
+| `done` | it is over |
+| `needs-outcome` | the answer of an act was lost, and nothing was started. Ask the person whether it was made, and press again with `outcome: "made"` or `"notMade"` (any other text is refused, `JOBS_RETRY_OUTCOME_INVALID`); the word holds for every lost act of the job |
+| `no-lost-act` | the person said `made`, and no act is lost any more; nothing was started |
+| `unknown-job` | there is none: never written, or done and pruned since. Write it with `outbox.write(tx, ...)` if the app's own row says that the work is not done; its `true` means that this press wrote it, `false` that another one did |
+
+- **It checks no right.** Prove first that the job belongs to the workspace of the person, above all with `retryById`, which takes any id.
+- **Call it before you write the app's own row.** A worker locks the job first and then that row, inside its fence; the other way round the two can wait for each other until the database ends one.
+- **It is part of the caller's transaction.** Rolled back, it has started nothing. A process that dies after the commit loses nothing: the relay of any worker hands the job over.
+- **A person may press as often as they like.** Neither the three tries of the sweep nor the starts a deploy gives back become fewer by it.
+- **What still runs from before a press does nothing more.** The old delivery is over at its claim. A worker that lost the job can announce no act, and an answer that comes late to an act a person has spoken of is not kept; `jobs.act.answered-late` is in the log then.
+- **An act that was refused throws.** What an act answers is kept and played back, so a step that answers `{ refused: true }` reads that refusal again after every press. Throw it, with `outsideCall` or `notMade`: then the job stops, and the press makes the act again.
+- **The key of an act for the other side** is the first argument of the act: `act("customer", (key) => outsideCall(() => send(key)))`. It stays the same over the tries of a job, so a request that comes twice is one. After a press a refused act has a new one, for under the old key the other side may answer with the old refusal. An act that was perhaps made keeps its key until a person says that it was not. Two acts keep it in any case: a `confirm` act, whose read tells, and a `repeatable` one that was refused after a try nobody knows the end of. If the other side repeats its refusal under a key, it repeats it for these after every press; nothing is made twice.
+- **When a person says `made`** the act is over and its answer is not known: the step reads what the third argument gives, `act("customer", call, () => "unknown")`, or null.
+- **A screen draws the button from the app's own row, or from the frame of a job with `progress`** (the stream and `JobStates.byRoots`): `waitsFor: "person"` waits for a press, `"outcome"` first for the word on the lost act. Without it on a `parked` job a new build or the sweep may start it as well; the button works all the same. The alert of the job says the same.
+- `cli queues resume --job <id>` is a word of the staff and asks nothing: it starts a job with a lost act as if that had not been made. A product uses the door above.
+- A row that a worker has claimed keeps `"person"` until it is done, though the declaration changes. A change to `"person"` holds for it from the next press on.
+
+The `platform/jobs` that `starci app add job` writes has no `InjectJobRetries()`: add it beside the other decorators with your first button, for the token `JOB_RETRIES`.
 
 ## What happens when something fails
 
@@ -132,16 +172,16 @@ The client gets `snapshot` first (`{ jobs, cut }`), then `job` for each change, 
   - `beforeActing(() => read())` round what the act needs before the request; better still, do it before the act.
   - `throw notMade(error)` where the integration knows more than the status, such as a 503 that the provider's own page calls a refusal. That word counts inside `outsideCall` too.
   - Without a word a failed `person` act goes to a person, even when the provider was only away for a moment. A `person` act is ONE outside call: one that must do more says `notMade: false` once something has left. A `repeatable` act may have several requests inside one `outsideCall`, for it is made again after a failure in any case; each of them must bear being made twice.
-- **A job never ends, and its process closes.** The process waits a few seconds for its jobs and then lets go of them: the `signal` that `process(job, signal)` gets fires, the claim is no longer renewed, and the process ends. Once the claim has run out another worker starts the job, whether the handler returned after the signal or threw: nobody can tell a job that ended from one that stopped halfway. A deploy costs the job no try: a start that a stop has let go of is given back, unless the database is away in that moment. A killed process gives nothing back, and neither does a stop once a job was claimed twenty times, so a job that itself makes its process stop ends set aside. From the first moment of a stop nothing is set aside, for what fails then may have been cut off by it. A handler that wakes up late can no longer write a step, end the job or set it aside; what it does outside the package in that moment, such as a send, is held only by the key of its act (`actOf`), so give the `signal` to what takes long.
+- **A job never ends, and its process closes.** The process waits a few seconds for its jobs and then lets go of them: the `signal` that `process(job, signal)` gets fires, the claim is no longer renewed, and the process ends. Once the claim has run out another worker starts the job, whether the handler returned after the signal or threw: nobody can tell a job that ended from one that stopped halfway. A deploy costs the job no try: a start that a stop has let go of is given back, unless the database is away in that moment. A killed process gives nothing back, and neither does a stop once a job was claimed twenty times since it was last handed back, so a job that itself makes its process stop ends set aside. From the first moment of a stop nothing is set aside, for what fails then may have been cut off by it. A handler that wakes up late can no longer write a step, end the job or set it aside; what it does outside the package in that moment, such as a send, is held only by the key of its act (`actOf`), so give the `signal` to what takes long.
 - **A provider is away for a moment.** A connection that is refused, breaks or takes too long, of `fetch` as well, is tried again by the ladder of the job; any other failure sets it aside at once. An error of your own is a defect of the data unless it says `failureClass: "transient"`.
-- **A job cannot go on.** It is set aside with the class and the text of its failure, and `FlowAlerts` is told. If the worker dies before that, or the alert fails, the next delivery tells it. A new build takes up what another build set aside, and a sweep every 15 minutes takes up failures that pass, three times at most. The alert says whether that will happen (`triedAgain`), and when the last of these tries has failed too, a second one, `flow-given-up`, says that nothing tries the job any more. `FlowAlerts.raise` may be called twice for one alert: `kind`, `jobId` and `resumeCount` name it, for `flow-long` `kind` and `jobId`.
+- **A job cannot go on.** It is set aside with the class and the text of its failure, and `FlowAlerts` is told. If the worker dies before that, or the alert fails, the next delivery tells it. A new build takes up what another build set aside, and a sweep every 15 minutes takes up failures that pass, three times at most since a person last started the job, or without a limit where the declaration says so. The alert says whether that will happen (`triedAgain`), and when the last of these tries has failed too, a second one, `flow-given-up`, says that nothing tries the job any more. `FlowAlerts.raise` may be called twice for one alert: `kind`, `jobId` and `resumeCount` name it, for `flow-long` `kind` and `jobId`.
 - **Nobody works a queue.** While its jobs wait, `queue.follow.no-worker` is an error in the log.
 - **Two builds run side by side.** A job without a processor, and the tick of a schedule this process did not register, wait up to 15 minutes for a process that has it; for a tick they count from when this process first saw it, however long it was due. After that the job is set aside; one that is resumed has the 15 minutes again. The schedule is removed from Redis, for the app no longer has it.
 - **The database was restored from a backup.** Nothing runs a second time by itself. A job that was handed over before the backup may have run since, so the step after a restore, `JobClosureService.closeSent(report)`, closes it, and what it stood for never happens unless a person sees to it. **The app must turn each closed job into something its staff see**; the package cannot, for it does not know who they are. The report gets, before the commit, each job with its `queue`, `job`, `workspaceId`, `createdAt`, `dedupeKey` and, in `belongs`, the ids of its payload and what your function `job_belongs` adds. Write the item for staff with the `tx` the report gets: then no job is closed without its item. An id alone says nothing to a person, so `job_belongs` answers whose the job is, such as the conversation of an event, for every job whose payload does not name it. `JobStates.byJobId(id)` has the whole payload. For a command there is `closeSentInto(process.stdout)`, which writes a line for each as well: name `closedJobs` at `JobsModule.register`, the token of your `ClosedJobItems`, whose `write(jobs, tx)` tells the staff. While you have not, it closes nothing and fails with `JOBS_CONFIG_CLOSED_JOBS`; try it once before you need it. A person who names a closed job for a resume, by its `id`, has it run again.
 
 ## The database
 
-SQL does not travel with a package. Each file in `migrations/` becomes one migration of the app, with `@@schema@@` and `@@appRole@@` filled in and nothing else changed; it needs no function of the app. Two functions of the copy are the app's to write, `job_workspace_inert` and `job_belongs`; they start with a body that changes nothing.
+SQL does not travel with a package. Each file in `migrations/` becomes one migration of the app, with `@@schema@@` and `@@appRole@@` filled in and nothing else changed; it needs no function of the app. `0001_jobs.sql` is version 1, `0002_retry.sql` version 2, which only adds: a process of the version before runs on it as well, so migrate first and raise the package after. Two functions of the copy are the app's to write, `job_workspace_inert` and `job_belongs`; they start with a body that changes nothing.
 
 **A database that already has functions of these names**, from a copy the app made before it had the package: `create or replace` is not enough, and the migration that adopts the package holds two things more.
 
@@ -168,4 +208,4 @@ Who works a queue is asked with `CLIENT LIST`. Some managed Redis servers refuse
 
 ## Proofs
 
-`npm run proof` starts a real Postgres and Redis in Docker and proves the cases above on them, among them a lost broker, a killed worker, a job longer than its lease, two workers at once, a job set aside and run again, and a database without the migration; and for who follows a job: a hub that is away, slow or silent, a process killed between the commit and the frame, a stream that opens while jobs change, and chains of others.
+`npm run proof` starts a real Postgres and Redis in Docker and proves the cases above on them, among them a lost broker, a killed worker, a job longer than its lease, two workers at once, a job set aside and run again, every case of a person's press, and a database without a migration; and for who follows a job: a hub that is away, slow or silent, a process killed between the commit and the frame, a stream that opens while jobs change, and chains of others.

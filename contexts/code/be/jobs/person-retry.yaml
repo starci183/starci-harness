@@ -1,0 +1,16 @@
+ask: How does a person start a stopped job again?
+answer: "By one door of `@starci/jobs` for every job: `JobRetries.retry(tx, JOB, payload, { by })`, or `retryById(tx, jobId, { by })` for a place that knows only the job. It runs in the transaction that
+  also sets the app's own row back, two presses start the job once, and its answer says what became of the press. The app keeps no count of rounds and no check of its own."
+rows:
+  - { when: "the answer is `started`, `running` or `done`", then: "say so; only `started` changes the row of the app" }
+  - { when: "the answer is `needs-outcome`", then: "ask the person whether the act was made, and press again with `outcome`: `made` or `notMade`" }
+  - { when: "the answer is `unknown-job` and the row of the app says that the work is not done", then: "write the job with `outbox.write(tx, ...)`: `true` means this press wrote it, `false` that another one did" }
+  - { when: "the other side refuses the act", then: "the step THROWS, with `outsideCall` or `notMade`. A refusal it answers is kept and read again after every press" }
+  - { when: "the other side takes a key or an id for the request", then: "the first argument of the act: new after a refusal, the same while the act may have been made, and always the same for a `confirm` act" }
+  - { when: "the service that calls the door", then: "proves first that the job belongs to the person's workspace, for the door checks no right; then calls the door; only then writes the row of the app, for a worker locks
+      in that order" }
+  - { when: "the page draws the button", then: "from the row of the app, or from `waitsFor` in the frame of a job with `progress`; the alert says it too" }
+  - { when: "a member of staff does it by a command", then: "`cli queues resume`: it asks nothing and says nothing of a lost act" }
+why: Each app that settled this for one case had a round column, a second key and a race of its own, and the next button began again.
+held: [ "review: that a button calls the door and a refusal throws; the door itself by the proofs of `@starci/jobs`" ]
+see: [ code/be/jobs/declaration, code/be/jobs/hand-back, code/be/jobs/unknown-outcome, code/be/jobs/stopped-page ]

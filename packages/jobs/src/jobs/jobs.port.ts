@@ -2,7 +2,8 @@ import type { EntityManager } from "typeorm"
 import type { EffectKey } from "../effects/effect-key.ts"
 import type { JobFrame } from "../live/live.contracts.ts"
 import type { FencedProcessor } from "./fenced.processor.ts"
-import type { AdvanceWrite, ClaimAnswer, ClaimedJob, ClaimParams, ClosedJob, FailWrite, FlowAlert, GuardedWrite, JobStateRow, ParkedJob, ParkResult, ParkWrite, ResumedJob, ResumeFilter, RunKey } from "./jobs.contracts.ts"
+import type { AdvanceWrite, ClaimAnswer, ClaimedJob, ClaimParams, ClosedJob, FailWrite, FlowAlert, GuardedWrite, JobRetryAnswer, JobRetryOutcome, JobStateRow, ParkedJob, ParkResult, ParkWrite, ResumedJob, ResumeFilter, RunKey } from "./jobs.contracts.ts"
+import type { JobDefinition } from "./jobs.definition.ts"
 
 /** The work of a fenced transaction. */
 export type FencedWork<T> = (tx: EntityManager) => Promise<T>
@@ -66,6 +67,26 @@ export interface JobStates {
     byPayload(queue: string, field: string, value: string, includeDone?: boolean): Promise<readonly JobStateRow[]>
     /** The jobs of up to 20 chains of a principal, as a follower sees them: those that are not over first, then the newest, 500 at most. The caller has made sure who asks. */
     byRoots(principalId: string, roots: readonly string[]): Promise<readonly JobFrame[]>
+}
+
+/** What a person says with a press. */
+export interface JobRetryOptions {
+    /** The id of the person, kept on the row with the time. */
+    readonly by: string
+    /** What became of the acts of the job whose answer was lost; after `needs-outcome`. */
+    readonly outcome?: JobRetryOutcome | undefined
+}
+
+/**
+ * The one way a person starts a stopped job again, whoever else its declaration lets do it. It is a call in the transaction of the caller, so the row the person sees and the start are one commit, and
+ * of two presses one starts the job. The job goes on where it stood, with the same payload and every start of its ladder; an act it has made is not made again, and one that was refused is.
+ * It checks no right: the caller proves first that the job belongs to the person. Call it before the row of the app is written, for a worker locks the job first and then that row.
+ */
+export interface JobRetries {
+    /** Starts the job of this payload, found by the once key its declaration makes of it. */
+    retry<P extends object>(tx: EntityManager, definition: JobDefinition<P>, payload: P, options: JobRetryOptions): Promise<JobRetryAnswer>
+    /** Starts the job of this id: that of an alert, a frame or a state, for a place that knows no more. */
+    retryById(tx: EntityManager, jobId: string, options: JobRetryOptions): Promise<JobRetryAnswer>
 }
 
 /** Where a running job says how far it is. */

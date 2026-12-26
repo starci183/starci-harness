@@ -21,7 +21,7 @@ import type { FencedWork, JobClaims, ScopedWork } from "./jobs.port.ts"
 /** The most times the sweep hands one job back by itself; a person and a new build are not bound by it. */
 export const RESUME_SWEEP_MAX = 3
 
-/** From this claim of a job on a stop gives no start back: a job that itself makes its process stop is set aside in the end. */
+/** From this claim of a job on, counted since it was last handed back, a stop gives no start back: a job that itself makes its process stop is set aside in the end. */
 export const LET_GO_TOKENS_MAX = 20
 
 /** The rest before the sweep first hands a job back, in seconds; it doubles with every resume. */
@@ -38,9 +38,9 @@ const HELD_MAX_MS = 30_000
 /** How long the jobs of a stopped workspace wait before they ask again. */
 const INERT_WAIT_MS = 60_000
 
-/** What `job_claim` answers; a bigint arrives as text. */
+/** What `job_take` answers; a bigint arrives as text. */
 type ClaimRow =
-    | { readonly outcome: "done" | "unknown" | "busy" | "inert" }
+    | { readonly outcome: "done" | "outdated" | "unknown" | "busy" | "inert" }
     | { readonly outcome: "held"; readonly lease_expires_at: Date | null }
     | (LiveRow & {
           readonly outcome: "claimed" | "unalerted"
@@ -159,15 +159,16 @@ export class JobClaimService implements JobClaims {
     }
 
     async claim(params: ClaimParams): Promise<ClaimAnswer> {
-        const { kind, job, jobKey, workspaceId, workspaceLimit, correlationId, payload, personOnly, topic } = params
+        const { kind, job, jobKey, workspaceId, workspaceLimit, correlationId, payload, personOnly, sweepPauseMaxSeconds, topic, resumeCount } = params
         const now = this.#now()
-        const [row] = await this.#call<ClaimRow>("job_claim", [
+        const [row] = await this.#call<ClaimRow>("job_take", [
             kind, job, jobKey, this.#options.id, this.#leaseEnd(now), JSON.stringify(payload), now, workspaceId, workspaceLimit, correlationId, personOnly,
-            topic?.principalId ?? null, topic?.root ?? null,
+            topic?.principalId ?? null, topic?.root ?? null, resumeCount ?? null, sweepPauseMaxSeconds ?? null,
         ])
         switch (row?.outcome) {
             case undefined:
             case "done":
+            case "outdated":
                 return { state: "over" }
             case "unknown":
                 this.#host.logger.error(JOBS_LOG_EVENTS.DeliveryUnknown, undefined, { queue: kind, job, jobKey })

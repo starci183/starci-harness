@@ -86,11 +86,13 @@ export interface ProofWorld {
     stop(): Promise<void>
 }
 
-/** The migrations of the package as an app copies them: with its schema and its role. */
-export const migrationsFor = async (schema: string, appRole: string): Promise<string> => {
-    const files = await Promise.all(JOBS_MIGRATIONS.map((file) => readFile(join(import.meta.dirname, "..", "migrations", file), "utf8")))
-    return files.join("\n").replaceAll("@@schema@@", schema).replaceAll("@@appRole@@", appRole)
-}
+/** One migration of the package as an app copies it: with its schema and its role. */
+export const migrationFor = async (file: string, schema: string, appRole: string): Promise<string> =>
+    (await readFile(join(import.meta.dirname, "..", "migrations", file), "utf8")).replaceAll("@@schema@@", schema).replaceAll("@@appRole@@", appRole)
+
+/** All of them, in their order. */
+export const migrationsFor = async (schema: string, appRole: string): Promise<string> =>
+    (await Promise.all(JOBS_MIGRATIONS.map((file) => migrationFor(file, schema, appRole)))).join("\n")
 
 const connect = async (port: number, username: string, database: string): Promise<DataSource> => {
     const source = new DataSource({ type: "postgres", host: "127.0.0.1", port, username, password: PASSWORD, database, entities: [] })

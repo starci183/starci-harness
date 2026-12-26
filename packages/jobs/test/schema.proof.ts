@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { after, before, describe, it } from "node:test"
 import { JOBS_ERROR_CODES, JobsError } from "../src/errors.ts"
 import { assertJobsSchema, JobsSchemaCheck } from "../src/schema-version.ts"
-import { migrationsFor, startWorld } from "./world.ts"
+import { migrationFor, migrationsFor, startWorld } from "./world.ts"
 import type { ProofWorld } from "./world.ts"
 
 const refusalOf = async (attempt: Promise<void>): Promise<JobsError> => {
@@ -29,8 +29,8 @@ void describe("the schema version on a real Postgres", () => {
         const check = new JobsSchemaCheck([store], { logger: { info: () => undefined, warn: () => undefined, error: (event, cause) => logged.push([event, cause]) } })
         const error = await refusalOf(check.onModuleInit())
         assert.equal(error.code, JOBS_ERROR_CODES.SchemaOutdated)
-        assert.deepEqual(error.params, { schema: "app_jobs", found: 0, needed: 1, migration: "node_modules/@starci/jobs/migrations/0001_jobs.sql" })
-        assert.match(sentenceOf(error), /the database has none this role can call\. Copy into the migrations of this database, in this order: node_modules\/@starci\/jobs\/migrations\/0001_jobs\.sql/u)
+        assert.deepEqual(error.params, { schema: "app_jobs", found: 0, needed: 2, migration: "node_modules/@starci/jobs/migrations/0001_jobs.sql, node_modules/@starci/jobs/migrations/0002_retry.sql" })
+        assert.match(sentenceOf(error), /the database has none this role can call\. Copy into the migrations of this database, in this order: node_modules\/@starci\/jobs\/migrations\/0001_jobs\.sql, node_modules\/@starci\/jobs\/migrations\/0002_retry\.sql/u)
         assert.deepEqual(logged, [["jobs.schema.refused", error.cause]])
     })
 
@@ -44,12 +44,34 @@ void describe("the schema version on a real Postgres", () => {
 
     void it("runs on a newer database whose migration keeps older versions, and refuses one that shut them out", async () => {
         const store = await world.store()
-        await store.admin("create or replace function app_jobs.jobs_schema_version() returns table (version integer, runs_from integer) language sql immutable as 'select 2, 1'")
+        await store.admin("create or replace function app_jobs.jobs_schema_version() returns table (version integer, runs_from integer) language sql immutable as 'select 3, 1'")
         await assertJobsSchema(store.manager, store.schema)
-        await store.admin("create or replace function app_jobs.jobs_schema_version() returns table (version integer, runs_from integer) language sql immutable as 'select 2, 2'")
+        await store.admin("create or replace function app_jobs.jobs_schema_version() returns table (version integer, runs_from integer) language sql immutable as 'select 3, 3'")
         const error = await refusalOf(assertJobsSchema(store.manager, store.schema))
         assert.equal(error.code, JOBS_ERROR_CODES.SchemaTooNew)
         assert.match(sentenceOf(error), /Raise @starci\/jobs/u)
+    })
+
+    void it("refuses a database of the version before and names the one file to add; with it the jobs of before go on, and the version before runs on it too", async () => {
+        const store = await world.store({ migrated: false })
+        const [first = "", second = ""] = await Promise.all(["0001_jobs.sql", "0002_retry.sql"].map((file) => migrationFor(file, "app_jobs", "jobs_app")))
+        await store.admin(first)
+        const error = await refusalOf(assertJobsSchema(store.manager, store.schema))
+        assert.deepEqual(error.params, { schema: "app_jobs", found: 1, needed: 2, migration: "node_modules/@starci/jobs/migrations/0002_retry.sql" })
+        const claim = (key: string): Promise<{ readonly outcome: string; readonly id: string; readonly fencing_token: string }[]> =>
+            store.manager.query("select * from app_jobs.job_claim('mail', 'mail', $1, 'w', now() + interval '1 minute', '{}', now(), null, null, 'r', false)", [key])
+        const [row] = await store.admin<{ readonly id: string }>("insert into app_jobs.queue (queue, job, payload, created_at, correlation_id, dedupe_key, not_before) values ('mail', 'mail', '{}', now(), 'r', 'mail:1', now()) returning id")
+        const [held] = await claim(row?.id ?? "")
+        await store.manager.query("select * from app_jobs.job_effect_begin($1, 'send', 'person', now())", [`${held?.id ?? ""}:send:1`])
+        await store.manager.query("select * from app_jobs.job_park($1, $2, 'input', 'JOBS_EFFECT_OUTCOME_UNKNOWN', 'b1', now(), 3)", [held?.id, held?.fencing_token])
+
+        await store.admin(second)
+        await assertJobsSchema(store.manager, store.schema)
+        const press = (outcome: string | null): Promise<{ readonly answer: string }[]> => store.manager.query("select answer from app_jobs.job_retry(null, 'mail', 'mail', 'mail:1', true, 'anna', $1, now())", [outcome])
+        assert.deepEqual([await press(null), await press("notMade")], [[{ answer: "needs-outcome" }], [{ answer: "started" }]])
+        const [again] = await claim(row?.id ?? "")
+        assert.equal(again?.outcome, "claimed", "a worker of the version before takes it")
+        assert.deepEqual(await store.manager.query("select state from app_jobs.job_effect_begin($1, 'send', 'person', now())", [`${held?.id ?? ""}:send:1`]), [{ state: "new" }])
     })
 
     void it("keeps a hook the app wrote when the functions are written again", async () => {

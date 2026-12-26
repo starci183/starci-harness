@@ -3,12 +3,13 @@ import type { OnModuleDestroy, OnModuleInit } from "@nestjs/common"
 import { DomainError } from "@starci/common"
 import { classifyFailure } from "@starci/nest-kit"
 import type { FailureClass } from "@starci/nest-kit"
-import { jobKeyOf } from "../delivery-id.ts"
-import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
+import { jobKeyOf, resumeCountOf } from "../delivery-id.ts"
+import { isFencedOut, JOBS_ERROR_CODES, JobsError } from "../errors.ts"
 import type { JobRun, JobsHost, JobStart, LongRunningJobs } from "../host.ts"
 import type { QueueDelivery, QueueHandling, QueueWorkerRegistry } from "../queue/index.ts"
+import { underClaim } from "./claim.scope.ts"
 import type { FencedProcessor } from "./fenced.processor.ts"
-import type { ClaimAnswer, ClaimedJob, GuardedWrite, JobPark, ParkedFlowAlert, ParkStanding } from "./jobs.contracts.ts"
+import type { ClaimAnswer, ClaimedJob, GuardedWrite, JobPark, JobWaitsFor, ParkedFlowAlert, ParkStanding } from "./jobs.contracts.ts"
 import { failureTextOf } from "./jobs.failure.ts"
 import type { JobsConfig } from "./jobs.config.ts"
 import { topicOf } from "../live/live.topic.ts"
@@ -64,14 +65,12 @@ interface Refusal {
     readonly reason: string
 }
 
-const isFencedOut = (cause: unknown): boolean => cause instanceof JobsError && cause.code === JOBS_ERROR_CODES.FencedOut
-
 const keyOf = (queue: string, job: string): string => JSON.stringify([queue, job])
 
 const startOf = ({ kind, job, correlationId }: ClaimedJob): JobStart => ({ queue: kind, job, correlationId })
 
 /** What an alert says of the job, whatever happened to it. */
-const alertOf = ({ jobId, kind, job, workspaceId, correlationId, payload, attempt, resumeCount }: ClaimedJob): Omit<ParkedFlowAlert, "kind" | "action" | "triedAgain" | keyof JobPark> => ({
+const alertOf = ({ jobId, kind, job, workspaceId, correlationId, payload, attempt, resumeCount }: ClaimedJob): Omit<ParkedFlowAlert, "kind" | "action" | "triedAgain" | "waitsFor" | keyof JobPark> => ({
     jobId, flowKind: kind, job, workspaceId, correlationId, payload, attempt, resumeCount,
 })
 
@@ -165,7 +164,7 @@ export class JobRunnerService implements JobProcessorRegistry, OnModuleInit, OnM
         const started = this.#host.clock.now().getTime()
         try {
             if (signal.aborted) return this.#lost(job, started)
-            await this.#runInside(startOf(job), () => processor.process(job, signal))
+            await this.#runInside(startOf(job), () => underClaim({ jobId: job.jobId, token: job.fencingToken }, () => processor.process(job, signal)))
             // nobody can tell a job that ended from one that stopped halfway because it was told to
             if (this.#closed) return this.#lost(job, started)
             await this.#claims.complete(writeOf(job))
@@ -192,14 +191,17 @@ export class JobRunnerService implements JobProcessorRegistry, OnModuleInit, OnM
     async #claim(delivery: QueueDelivery, processor: FencedProcessor | undefined, refusal: Refusal | undefined): Promise<ClaimAnswer> {
         const { queue, job, workspaceId, correlationId, payload, id } = delivery
         const limit = this.#options.workspaceConcurrency
+        const resume = processor?.definition.resume
         try {
             return await this.#claims.claim({
                 kind: queue,
                 job,
                 jobKey: jobKeyOf(id),
+                resumeCount: resumeCountOf(id),
                 workspaceId,
                 workspaceLimit: workspaceId === null || refusal !== undefined ? null : (limit?.byQueue?.[queue] ?? limit?.default ?? DEFAULT_WORKSPACE_CONCURRENCY),
-                personOnly: processor?.definition.resume === "person",
+                personOnly: resume === "person",
+                sweepPauseMaxSeconds: typeof resume === "object" ? resume.longestPauseMinutes * 60 : undefined,
                 correlationId,
                 payload,
                 topic: processor === undefined || refusal !== undefined ? null : topicOf(processor.definition, payload, this.#host.logger),
@@ -310,14 +312,21 @@ export class JobRunnerService implements JobProcessorRegistry, OnModuleInit, OnM
     /** Raises the alert of a parked job, and only then writes that it was raised: whatever breaks in between, the delivery comes again and finds a parked job nobody was told of. */
     async #alert(job: ClaimedJob, park: JobPark, { givenUp, told }: ParkStanding): Promise<QueueHandling> {
         const { jobId, resumeCount } = job
+        const waitsFor = this.#waitsFor(job, park)
         try {
-            await this.#alerts.raise({ ...alertOf(job), ...park, kind: told ? "flow-given-up" : "flow-parked", triedAgain: !givenUp, action: "resume" })
+            await this.#alerts.raise({ ...alertOf(job), ...park, kind: told ? "flow-given-up" : "flow-parked", triedAgain: !givenUp, ...(waitsFor === undefined ? {} : { waitsFor }), action: "resume" })
             await this.#claims.alerted(jobId, resumeCount)
             return undefined
         } catch (error) {
             this.#host.logger.error(JOBS_LOG_EVENTS.AlertFailed, error, { jobId })
             return { afterMs: ALERT_WAIT_MS + randomInt(ALERT_SPREAD_MS), reason: "alert" }
         }
+    }
+
+    /** What only a person can give the job: a word on the act whose answer was lost, or the press its declaration leaves to a person. */
+    #waitsFor({ kind, job }: ClaimedJob, { reason }: JobPark): JobWaitsFor | undefined {
+        if (reason.startsWith(JOBS_ERROR_CODES.EffectOutcomeUnknown)) return "outcome"
+        return this.#processors.get(keyOf(kind, job))?.definition.resume === "person" ? "person" : undefined
     }
 
     #longRunning(): readonly LongRunningJobs[] {
