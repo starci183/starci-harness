@@ -135,6 +135,21 @@ export const visibleGraph = <N extends GraphFilterable>(nodes: readonly N[], edg
     return { nodes: shown, edges: links.filter((edge) => ids.has(edge.source) && ids.has(edge.target)) }
 }
 
+/** True when the drawn graph falls into two or more clusters no link joins (a node alone is one): only then does the pull to the centre move anything. */
+export const hasSeveralClusters = (nodes: readonly Pick<GraphViewNode, "id">[], edges: readonly GraphViewEdge[]): boolean => {
+    const first = nodes[0]
+    if (first === undefined) return false
+    const linked = new Map<string, string[]>()
+    for (const edge of edges) {
+        linked.set(edge.source, [...(linked.get(edge.source) ?? []), edge.target])
+        linked.set(edge.target, [...(linked.get(edge.target) ?? []), edge.source])
+    }
+    const reached = new Set<string>([first.id])
+    // a Set yields what is added while it is walked, so this visits the whole cluster of the first node
+    for (const id of reached) for (const next of linked.get(id) ?? []) reached.add(next)
+    return nodes.some((node) => !reached.has(node.id))
+}
+
 /** How far from a node's centre a line toward (dx, dy) leaves it: the rim of a circle, the edge of a square. */
 export const rimDistance = (kind: GraphViewNodeKind, radius: number, dx: number, dy: number): number => {
     if (kind === "note") return radius

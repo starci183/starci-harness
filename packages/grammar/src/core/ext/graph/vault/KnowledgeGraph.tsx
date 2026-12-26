@@ -19,7 +19,7 @@ import { PHONE_CONTROLS_ROOM } from "../shared/canvas.js"
 import { isPhoneScreen } from "../shared/phone.js"
 import { SettingsPanel, type GraphViewLabels } from "./GraphView.js"
 import { fitTitles, knowledgeEdgeLine, neighbourIds, sizeNodes, type KnowledgeGraphNode } from "./boxes.js"
-import { GRAPH_VIEW_DEFAULT_SETTINGS, groupColourOf, visibleGraph, type GraphViewBounds, type GraphViewColour, type GraphViewEdge, type GraphViewSettings } from "./model.js"
+import { GRAPH_VIEW_DEFAULT_SETTINGS, groupColourOf, hasSeveralClusters, visibleGraph, type GraphViewBounds, type GraphViewColour, type GraphViewEdge, type GraphViewSettings } from "./model.js"
 
 /** Every word of the knowledge graph: GraphView's words, the same keys (the canvas name, the zoom and fit buttons, the settings). */
 export type KnowledgeGraphLabels = GraphViewLabels & {
@@ -445,7 +445,7 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
                                     trigger={<IconButton source={HeroAdjustmentsHorizontal} label={labels.settings} />}
                                 >
                                     <div className="starci-knowledge-graph-settings">
-                                        <SettingsPanel settings={settings} onChange={changeSettings} labels={labels} />
+                                        <SettingsPanel settings={settings} onChange={changeSettings} labels={labels} hasClusters={hasSeveralClusters(shown.nodes, shown.edges)} />
                                     </div>
                                 </Popover>
                             </Panel>
