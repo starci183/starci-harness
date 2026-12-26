@@ -1,4 +1,5 @@
 import type { JobEffectDeclaration } from "../effects/effects.port.ts"
+import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
 import { noteDeclaration } from "../live/live.declarations.ts"
 import type { JobLadderName } from "./jobs.ladders.ts"
 
@@ -19,7 +20,7 @@ export interface JobProgressDeclaration<P extends object> {
 /** A job the sweep hands back as long as its failure may pass: a run that nobody may see die of an outage. */
 export interface JobEndlessSweep {
     readonly sweep: "unlimited"
-    /** The longest pause before the sweep hands it back, in whole minutes. The first is five minutes and each is twice the one before until it is this long; the sweep looks every quarter of an hour, so the job may wait that much longer. */
+    /** The longest pause before the sweep hands it back, in whole minutes from 5 to 10080 (a week). The first is five minutes and each is twice the one before until it is this long; the sweep looks every quarter of an hour, so the job may wait that much longer. */
     readonly longestPauseMinutes: number
 }
 
@@ -51,8 +52,19 @@ export interface JobTickPayload {
     readonly tickId: string
 }
 
-/** Declares a job. The outbox finds the declaration by its queue and name, so whoever writes the job need not say who may follow it. */
+const LONGEST_PAUSE_MINUTES = { least: 5, most: 10_080 }
+
+/** Refuses a pause the database could not hold: every claim of the job would fail, and it would wait for ever. */
+const checkPause = ({ queue, name, resume }: Pick<JobDefinition<object>, "queue" | "name" | "resume">): void => {
+    if (typeof resume !== "object") return
+    const { longestPauseMinutes: minutes } = resume
+    if (Number.isInteger(minutes) && minutes >= LONGEST_PAUSE_MINUTES.least && minutes <= LONGEST_PAUSE_MINUTES.most) return
+    throw new JobsError({ code: JOBS_ERROR_CODES.ConfigInvalid, params: { key: `longestPauseMinutes (${queue}/${name})`, value: String(minutes) } })
+}
+
+/** Declares a job; a declaration that cannot be kept is refused when its file is loaded, so the process does not start. The outbox finds the declaration by its queue and name, so whoever writes the job need not say who may follow it. */
 export const defineJob = <P extends object>(definition: JobDefinition<P>): JobDefinition<P> => {
+    checkPause(definition)
     noteDeclaration(definition)
     return Object.freeze(definition)
 }

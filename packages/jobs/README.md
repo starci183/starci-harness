@@ -123,7 +123,7 @@ The client gets `snapshot` first (`{ jobs, cut }`), then `job` for each change, 
 | `resume` | without being asked |
 |---|---|
 | `"sweep"`, or left out | a new build, and the sweep three times at most for a failure that may pass |
-| `{ sweep: "unlimited", longestPauseMinutes: 30 }` | the same, and the sweep without a limit. The pauses are 5, 10, 20 minutes and so on up to the longest, where they stay; the sweep looks every 15 minutes, so a job may wait that much longer. People are told once, not at every try |
+| `{ sweep: "unlimited", longestPauseMinutes: 30 }` | the same, and the sweep without a limit. The pauses are 5, 10, 20 minutes and so on up to the longest, where they stay; the sweep looks every 15 minutes, so a job may wait that much longer. People are told once, not at every try. Whole minutes from 5 to 10080, or the process does not start |
 | `"person"` | nobody. For a job whose failure stands on the screen of the person who can start it again |
 
 ```ts
