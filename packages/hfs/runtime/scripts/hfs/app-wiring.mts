@@ -48,7 +48,10 @@ const OWN_REFUSALS = {
   'wiring needs an infrastructure double': 'override the provider that opens the connection with a double in the wiring fixture',
 } as const;
 type OwnRefusal = keyof typeof OWN_REFUSALS;
-class ProofRefusal extends Error { constructor(readonly sentence: OwnRefusal) { super(sentence); } }
+class ProofRefusal extends Error {
+  readonly sentence: OwnRefusal;
+  constructor(sentence: OwnRefusal) { super(sentence); this.sentence = sentence; }
+}
 const isOwn = (reason: string): reason is OwnRefusal => Object.hasOwn(OWN_REFUSALS, reason);
 const SAFE_REASONS = new Set([...DI_FAILURES.values(), COMPILATION_FAILURE, ...Object.keys(OWN_REFUSALS)]);
 const modulePath = (app: string): string => `apps/${app}/src/app.module.ts`;

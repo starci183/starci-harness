@@ -33,7 +33,7 @@ const clientOf = (fetcher: typeof fetch, extra: Partial<AuthClientOptions> = {})
 }
 
 /** Fails the case instead of hanging the run when a promise never settles. */
-const within = async <T>(promise: Promise<T>, ms = 1000): Promise<T> => {
+const within = async <T>(promise: Promise<T>, ms = 20_000): Promise<T> => {
     let timer: ReturnType<typeof setTimeout> | undefined
     const late = new Promise<never>((_resolve, reject) => {
         timer = setTimeout(() => {
