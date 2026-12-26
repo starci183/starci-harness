@@ -142,20 +142,17 @@ export class KubernetesPods {
         const limit = requireWhole("limitBytes", options.limitBytes ?? DEFAULT_EXEC_LIMIT_BYTES, 1, 104_857_600)
         const timeoutMs = requireWhole("timeoutMs", options.timeoutMs ?? DEFAULT_EXEC_TIMEOUT_MS, 1, 86_400_000)
         const namespace = this.#settings.namespace
+        const context = { operation: "pods.exec", namespace, name: pod }
+        // Heard from before the first wait of this call: a stream that breaks with nobody listening ends the caller's process.
+        const stdin = this.#watched(options.stdin, context)
         const container = options.container === undefined ? await this.#firstContainer(pod) : requireDnsLabel("container", options.container)
         const out = keeper(limit)
         const err = keeper(limit)
         const stdout = options.stdout ?? out.stream
         const stderr = options.stderr ?? err.stream
         let socket: ExecSocket | null = null
-        // set once the wait below stands; a stream breaks no sooner than the next turn of the loop
-        let broken: (error: unknown) => void = () => undefined
-        const feed = this.#feedOf(options.stdin, () => socket, (error) => {
-            broken(error)
-        })
         let cancel = (): void => undefined
         let abort = (): void => undefined
-        const context = { operation: "pods.exec", namespace, name: pod }
         try {
             const exitCode = await new Promise<number>((resolve, reject) => {
                 let settled = false
@@ -168,9 +165,6 @@ export class KubernetesPods {
                 const lost = (): void => {
                     fail(new KubernetesError(KUBERNETES_ERROR_CODES.Unavailable, { detail: "the connection closed before the program ended", context }))
                 }
-                broken = (error): void => {
-                    fail(new KubernetesError(KUBERNETES_ERROR_CODES.StdinFailed, { detail: "stdin broke before all of it was sent", cause: error, context }))
-                }
                 cancel = this.#settings.timer.schedule(() => {
                     fail(new KubernetesError(KUBERNETES_ERROR_CODES.Timeout, { detail: `the program did not end within ${String(timeoutMs)} ms`, context }))
                 }, timeoutMs)
@@ -181,6 +175,8 @@ export class KubernetesPods {
                     abort()
                     return
                 }
+                // Told at once when it broke while the container was looked up; the program is then not started.
+                if (stdin.whenBroken(fail)) return
                 options.signal?.addEventListener("abort", abort, { once: true })
                 const ended = (status: V1Status): void => {
                     if (settled) return
@@ -192,6 +188,7 @@ export class KubernetesPods {
                     settled = true
                     resolve(code)
                 }
+                const feed = this.#feedOf(options.stdin, () => socket)
                 this.#apis.exec
                     .exec(namespace, pod, container, [...command], stdout, stderr, feed, false, ended)
                     .then(
@@ -224,8 +221,32 @@ export class KubernetesPods {
         yield* followLog(this.#apis, { namespace: this.#settings.namespace, pod, container, tailLines: options.tailLines, signal: options.signal })
     }
 
+    /**
+     * Listens to a stdin stream from now on, and refuses one that is broken or gone already: its error event would never come again. `whenBroken` hears of a break,
+     * one that came before it was asked for as well, and then answers true.
+     */
+    #watched(stdin: PodExecOptions["stdin"], context: Readonly<Record<string, unknown>>): { whenBroken: (hear: (error: KubernetesError) => void) => boolean } {
+        const failed = (cause: unknown): KubernetesError => new KubernetesError(KUBERNETES_ERROR_CODES.StdinFailed, { detail: "stdin broke before all of it was sent", cause, context })
+        let broken: KubernetesError | null = null
+        let listener: ((error: KubernetesError) => void) | null = null
+        if (stdin instanceof Readable) {
+            if (stdin.errored !== null || stdin.destroyed) throw failed(stdin.errored ?? undefined)
+            stdin.once("error", (cause) => {
+                broken = failed(cause)
+                listener?.(broken)
+            })
+        }
+        return {
+            whenBroken: (hear) => {
+                listener = hear
+                if (broken !== null) hear(broken)
+                return broken !== null
+            },
+        }
+    }
+
     /** The stdin of an exec, held back while the socket has much to send. */
-    #feedOf(stdin: PodExecOptions["stdin"], socket: () => ExecSocket | null, broke: (error: unknown) => void): Readable | null {
+    #feedOf(stdin: PodExecOptions["stdin"], socket: () => ExecSocket | null): Readable | null {
         if (stdin === undefined) return null
         if (!(stdin instanceof Readable)) {
             const whole = new PassThrough()
@@ -243,10 +264,7 @@ export class KubernetesPods {
             },
         })
         // Destroyed and not ended: an end would tell the program that it has all of its input.
-        stdin.once("error", (error) => {
-            broke(error)
-            paced.destroy()
-        })
+        stdin.once("error", () => paced.destroy())
         return stdin.pipe(paced)
     }
 

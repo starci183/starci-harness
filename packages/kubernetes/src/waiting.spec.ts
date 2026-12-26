@@ -217,6 +217,31 @@ describe("pods.exec with a broken stdin or a refused socket", () => {
         assert.equal(apis.execSocket?.closed, true)
     })
 
+    it("listens to stdin before it looks the container up", async () => {
+        const apis = new FakeApis()
+        apis.execScript = () => undefined
+        apis.pods = [{ metadata: { name: "db" }, spec: { containers: [{ name: "db" }] } }]
+        const stdin = new Readable({ read: () => undefined })
+        const list = apis.core.listNamespacedPod
+        apis.core.listNamespacedPod = async (...args) => {
+            stdin.destroy(new Error("no such file"))
+            await settle()
+            return list(...args)
+        }
+        await assert.rejects(new KubernetesPods(apis, testSettings()).exec("db", ["restore"], { stdin }), refused(KUBERNETES_ERROR_CODES.StdinFailed))
+    })
+
+    it("refuses a stdin that broke before the call", async () => {
+        const apis = new FakeApis()
+        apis.execScript = () => undefined
+        const stdin = new Readable({ read: () => undefined })
+        stdin.on("error", () => undefined)
+        stdin.destroy(new Error("disk read failed"))
+        await settle()
+        await assert.rejects(new KubernetesPods(apis, testSettings()).exec("db", ["restore"], { container: "db", stdin }), refused(KUBERNETES_ERROR_CODES.StdinFailed))
+        assert.equal(apis.callsOf("exec").length, 0)
+    })
+
     it("keeps nothing of the socket's event, and reads a refused connection as unavailable", async () => {
         const apis = new FakeApis()
         const event = { type: "error", message: "connect ECONNREFUSED", error: lost(), target: { url: "wss://api/exec?command=s3cr3t" } }
@@ -249,7 +274,7 @@ describe("limits and refusals", () => {
         assert.deepEqual(lines.map((line) => line.length), [MAX_LOG_LINE_LENGTH, 2])
     })
 
-    it("opens a followed log that stays quiet past the headers timeout of the client's library", () => {
+    it("reads the client library's own two timeouts as timeouts", () => {
         for (const code of ["UND_ERR_HEADERS_TIMEOUT", "UND_ERR_BODY_TIMEOUT"]) {
             assert.equal(mapApiFailure(Object.assign(new Error("x"), { code }), { operation: "pods.follow", sensitive: false, context: {} }).code, KUBERNETES_ERROR_CODES.Timeout)
         }

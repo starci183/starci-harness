@@ -1,6 +1,6 @@
 # @starci/kubernetes
 
-Kubernetes for a StarCi back end over the official client (`@kubernetes/client-node` 2.0.3, Node 22.19 or newer): one package, two entries. A component runs one-off Jobs, works on the workloads, objects and pods of one namespace at a time, of its own cluster or of one it opens,, with secure pod defaults and the narrowest RBAC, and nothing more.
+Kubernetes for a StarCi back end over the official client (`@kubernetes/client-node` 2.0.3, Node 22.19 or newer): one package, two entries. A component runs one-off Jobs, works on the workloads, objects and pods of one namespace at a time, of its own cluster or of one it opens, with secure pod defaults and the narrowest RBAC, and nothing more.
 
 | entry | holds |
 |---|---|
@@ -78,7 +78,7 @@ await jobs.cancel(name) // foreground deletion; false when the Job was already g
 const page = await jobs.list({ labelSelector: `tenant=${tenantId}` }) // only Jobs this package created; page.next for the next page
 ```
 
-`wait` reads the Job, then watches that one Job (`fieldSelector=metadata.name=<name>`) from the read's resource version and answers the event that finishes it; when the stream cannot be opened, or ends or errs before the Job does, it polls every `pollIntervalMs` until `timeoutMs`. A Job deleted while waiting rejects with `KUBERNETES_NOT_FOUND`. `JobStatus.uid` is the Job object's `metadata.uid`.
+`wait` reads the Job, then watches that one Job (`fieldSelector=metadata.name=<name>`) from the read's resource version and answers the event that finishes it; when the stream cannot be opened, ends or errs before the Job does, or says nothing for a minute, it polls every `pollIntervalMs` until `timeoutMs`. A Job deleted while waiting rejects with `KUBERNETES_NOT_FOUND`. `JobStatus.uid` is the Job object's `metadata.uid`.
 
 With a `namePrefix`, `run` names the Job `<namePrefix>-<8 random characters>` and checks the whole spec before it calls the API: the names (RFC 1123), the label and annotation keys and values (no key under `kubernetes.io` or `k8s.io` but `app.kubernetes.io`), the environment names, the quantities, the mount paths and the image. `status` reads the Job's conditions: `Complete` or `SuccessCriteriaMet` is succeeded, `Failed` or `FailureTarget` is failed with the condition's reason and message, a ready pod is running (an active one on a cluster that does not count ready pods), anything else pending. `logs` reads the newest pod of the Job (`job-name=<name>`), container `job`, at most 1000 lines and 1 MiB by default (10000 and 10 MiB at most) and cuts the text to the byte limit.
 
@@ -211,7 +211,7 @@ await workloads.restart("deployment", "api") // or "statefulset"
 
 ## Errors
 
-Every failure rejects with a `KubernetesError` (a `DomainError` of `@starci/common`) whose `code` is stable, whose `kind` is the harness `ErrorKind`, with `status` (the HTTP status, or null), `detail` (the API's Status message or the broken rule) and non-secret `context`: `KUBERNETES_OFF`, `KUBERNETES_CONFIG_INVALID`, `KUBERNETES_SPEC_INVALID`, `KUBERNETES_REJECTED` (400, 422), `KUBERNETES_FORBIDDEN` (401, 403), `KUBERNETES_NOT_FOUND` (404, 410), `KUBERNETES_CONFLICT` (409), `KUBERNETES_RATE_LIMITED` (429), `KUBERNETES_TIMEOUT` (`requestTimeoutMs`, 408, 504), `KUBERNETES_WAIT_TIMEOUT`, `KUBERNETES_UNAVAILABLE` (5xx, a refused or dropped connection), `KUBERNETES_HANDLER_FAILED` (a watch handler threw; only through `onError`), `KUBERNETES_STDIN_FAILED` (the stream given to `exec` broke), `KUBERNETES_JOB_FAILED`, `KUBERNETES_UNKNOWN`.
+Every failure rejects with a `KubernetesError` (a `DomainError` of `@starci/common`) whose `code` is stable, whose `kind` is the harness `ErrorKind`, with `status` (the HTTP status, or null), `detail` (the API's Status message or the broken rule) and non-secret `context`: `KUBERNETES_OFF`, `KUBERNETES_CONFIG_INVALID`, `KUBERNETES_SPEC_INVALID`, `KUBERNETES_REJECTED` (400, 422), `KUBERNETES_FORBIDDEN` (401, 403), `KUBERNETES_NOT_FOUND` (404, 410), `KUBERNETES_CONFLICT` (409), `KUBERNETES_RATE_LIMITED` (429), `KUBERNETES_TIMEOUT` (`requestTimeoutMs`, 408, 504), `KUBERNETES_WAIT_TIMEOUT`, `KUBERNETES_UNAVAILABLE` (5xx, a refused or dropped connection), `KUBERNETES_HANDLER_FAILED` (a watch handler threw; only through `onError`), `KUBERNETES_STDIN_FAILED` (the stream given to `exec` broke; a closed connection ends the program's stdin too, so it may have taken the half it got as its whole input), `KUBERNETES_JOB_FAILED`, `KUBERNETES_UNKNOWN`.
 
 ## RBAC
 
