@@ -62,7 +62,7 @@ describe("drainOutputAtExit", () => {
         const { events, host, out, ended } = fakeProcess()
         const logger = mock<Logger>()
         const cause = new Error("boom")
-        drainOutputAtExit(logger, host, () => new AbortController().signal)
+        drainOutputAtExit(logger, undefined, host, () => new AbortController().signal)
         out.stream.write("a line")
         events.emit("uncaughtException", cause, "unhandledRejection")
         await settle()
@@ -72,10 +72,24 @@ describe("drainOutputAtExit", () => {
         expect(ended).toEqual(["exit 1"])
     })
 
+    it("stops taking work at the crash and exits once that is done", async () => {
+        const { events, host, ended } = fakeProcess()
+        const stops: Array<() => void> = []
+        const stopWork = (): Promise<void> => new Promise((resolve) => stops.push(resolve))
+        drainOutputAtExit(mock<Logger>(), stopWork, host, () => new AbortController().signal)
+        events.emit("uncaughtException", new Error("boom"), "uncaughtException")
+        await settle()
+        expect(stops).toHaveLength(1)
+        expect(ended).toEqual([])
+        stops[0]?.()
+        await settle()
+        expect(ended).toEqual(["exit 1"])
+    })
+
     it("ends at the deadline when the reader stays stopped", async () => {
         const { events, host, out, ended } = fakeProcess()
         const deadline = new AbortController()
-        drainOutputAtExit(mock<Logger>(), host, () => deadline.signal)
+        drainOutputAtExit(mock<Logger>(), undefined, host, () => deadline.signal)
         out.stream.write("a line")
         events.emit("SIGTERM")
         await settle()
@@ -87,7 +101,7 @@ describe("drainOutputAtExit", () => {
 
     it("leaves a stop signal to the shutdown hooks while they still listen", async () => {
         const { events, host, ended } = fakeProcess()
-        drainOutputAtExit(mock<Logger>(), host)
+        drainOutputAtExit(mock<Logger>(), undefined, host)
         const hooks = (): void => undefined
         events.on("SIGINT", hooks)
         events.emit("SIGINT")

@@ -67,10 +67,11 @@ const flushed = (stream: Writable): Promise<void> =>
         else stream.write("", () => resolve())
     })
 
-/** Settles when the deadline passes. */
+/** Settles when the deadline passes, or at once when it already has. */
 const passed = (deadline: AbortSignal): Promise<void> =>
     new Promise((resolve) => {
-        deadline.addEventListener("abort", () => resolve(), { once: true })
+        if (deadline.aborted) resolve()
+        else deadline.addEventListener("abort", () => resolve(), { once: true })
     })
 
 /** Waits until both streams of the process are drained, or until the deadline. */
@@ -79,12 +80,14 @@ const drained = async (host: ProcessHost, deadline: AbortSignal): Promise<void> 
 }
 
 /**
- * Makes the end of the process wait for its output; main.ts calls it once. An uncaught error or rejection is logged, then the process
- * exits 1. A stop signal is acted on only when no one else listens for it any more: the shutdown hooks of the framework run first, then
- * send the signal again. `deadline` is the bound of the wait.
+ * Makes the end of the process wait for its output; main.ts calls it once. An uncaught error or rejection is logged, `stopWork` is
+ * started so that no new work is taken (the app's close: the listener and the job workers), and the process exits 1 once both are done.
+ * A stop signal is acted on only when no one else listens for it any more: the shutdown hooks of the framework run first, then send the
+ * signal again. `deadline` is the bound of the wait.
  */
 export const drainOutputAtExit = (
     logger: Logger,
+    stopWork: () => Promise<unknown> = () => Promise.resolve(),
     host: ProcessHost = process,
     deadline: () => AbortSignal = () => AbortSignal.timeout(DRAIN_MS),
 ): void => {
@@ -93,7 +96,9 @@ export const drainOutputAtExit = (
         logger.error(LoggingLogEvent.ProcessCrashed, cause, { origin })
         if (crashing) return
         crashing = true
-        void drained(host, deadline()).then(() => host.exit(1))
+        const bound = deadline()
+        const stopped = Promise.race([stopWork().catch((error: unknown) => logger.error(LoggingLogEvent.ProcessCrashed, error)), passed(bound)])
+        void stopped.then(() => drained(host, bound)).then(() => host.exit(1))
     })
     for (const [signal, status] of STOP_SIGNALS) {
         const last = (): void => {

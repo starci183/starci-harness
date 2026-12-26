@@ -5,7 +5,9 @@ answer: "One JSON object for each event, written by Winston inside `platform/log
 rows:
   - when: the process ends, on a stop signal or an uncaught error
     then: "it first waits until stdout and stderr are drained, 5 s at most, then ends (`drainOutputAtExit`, called in main.ts); what a reader has not taken
-      by then is lost, as is all that waits when the process is killed outright"
+      by then is lost, as is all that waits when the process is killed outright. After an uncaught error the app is closed at once, so it takes no new
+      request and no new job while it waits; a command line has nothing to close. A stopped process ends by its signal (143 for SIGTERM, not 0), which
+      nothing of ours reads as a fault"
   - when: whoever reads the output stops reading
     then: "the process goes on serving, nothing waits for the reader; past about 16 MB waiting on one stream further lines are dropped and counted, and one
       `platform.logging.output.lost` line says how many once the reader is back. Mend the reader (runtime or collector)"

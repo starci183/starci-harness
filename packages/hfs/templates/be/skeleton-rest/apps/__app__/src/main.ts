@@ -29,7 +29,7 @@ const bootstrap = async (): Promise<void> => {
     })
     const logger = app.get<Logger>(LOGGER)
     app.useLogger(createNestLogger(logger))
-    drainOutputAtExit(logger)
+    drainOutputAtExit(logger, () => app.close())
     applyCorrelation(app)
     applyHttpSecurity(app, options.httpSecurity, { trustProxy: 1 })
     // Serves the OpenAPI document of the rest contract over the head the emit reads (contexts/code/be/transport/openapi.yaml).
