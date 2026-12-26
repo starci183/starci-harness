@@ -302,7 +302,7 @@ export const jobEffectPiece: RuleModule = {
         schema: [],
         messages: {
             outside: "`{{call}}` is an outside call of a job made without the effects piece. An act outside the database (a provider call, a mail, a paid model call, a write to an index) goes through `Effects.once(key, effect, { act, confirm?, ... })` of `@starci/jobs`: its intent row is committed before the act and its result after, so a crash between them is settled as the effect declares (`repeatable`, `confirm` or `person`) and never acted twice blind. A member that only reads the outside world has no intent to protect: its port declares it in `OutsideReads<\"member\">` of `@starci/jobs` (the port's interface extends it; a client class with no contract merges an interface of its own name that extends it); an undeclared member is an act.",
-            database: "`{{call}}` runs on the app's database inside `outsideCall`, which reads a failure of what stands in it as an answer of the other side: a database that refuses the connection would read as a request never sent, and an act that was made would be made again. Only the one request stands inside: read before it (`beforeActing(() => ...)`), write once `Effects.once` has answered.",
+            database: "`{{call}}` runs on the app's database inside `outsideCall`, which reads a failure of what stands in it as an answer of the other side: a database that refuses the connection would read as a request never sent, and an act that was made would be made again. Only the one request stands inside: read before it (`beforeActing(() => ...)`), write once `Effects.once` has answered. An operation of the app that makes the request in one of its layers and has database work of its own that cannot leave the request goes inside `outsideWork(() => ...)` of `@starci/jobs` instead: what its error shows is never read.",
         },
     },
     create(context) {
@@ -502,7 +502,7 @@ const registeredFollowGuards = (context: Context): readonly ts.ClassDeclaration[
     const visit = (node: ts.Node): void => {
         if (ts.isObjectLiteralExpression(node)) {
             const provide = propertyValue(node, "provide")
-            const used = propertyValue(node, "useClass")
+            const used = propertyValue(node, "useClass") ?? propertyValue(node, "useExisting")
             if (provide && used && isFrom(checker, provide, "APP_GUARD", "@nestjs/core")) {
                 for (const declaration of declaredBy(checker, used)) {
                     if (ts.isClassDeclaration(declaration) && asksAccess(checker, declaration)) found.push(declaration)

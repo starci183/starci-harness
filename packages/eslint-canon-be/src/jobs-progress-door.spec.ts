@@ -100,3 +100,8 @@ test("the job-progress door needs a registered guard that asks for access, and i
     assert.deepEqual(lint({ ...app, [GUARD]: "export class JobFollowGuard {}\n" }, DOOR), ["noGuard"])
     assert.deepEqual(lint({ ...app, [DOOR]: plain }, DOOR), ["noGuard"])
 })
+
+test("a guard its own module provides under APP_GUARD by useExisting is registered too", () => {
+    const app = { ...guarded, [JOBS]: job(PROGRESS), [DOOR]: door }
+    assert.deepEqual(lint({ ...app, [APP]: app[APP].replace("useClass", "useExisting") }, DOOR), [])
+})
