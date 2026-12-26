@@ -60,7 +60,7 @@ export type GraphViewProps = {
     readonly labels: GraphViewLabels
     /** The settings, controlled; with `onSettingsChange`. Without them the view keeps its own, from the defaults. */
     readonly settings?: GraphViewSettings
-    /** Every change of the panel. A change of `nodeSize` or a force is the app's to answer: it asks the server for a new layout. */
+    /** Every change of the panel. The view draws `nodeSize` itself; a change of a force is the app's to answer: it asks the server for a new layout. */
     readonly onSettingsChange?: (settings: GraphViewSettings) => void
     /** A node was pressed (a click, or Enter on the focused node). */
     readonly onOpen?: (node: GraphViewNode) => void
@@ -202,8 +202,8 @@ export const SettingsPanel = ({ settings, onChange, labels }: PanelProps) => {
  *
  * The wheel or a pinch zooms, a drag on the ground pans, the view fits the graph on load and by its fit button. Pointing at a node dims every
  * node and link that is not it or a neighbour. Dragging a node moves it and pins it where it is dropped (a double click puts it back); a
- * press opens it (`onOpen`). The settings panel (top end, folding) filters, colours by group, shows labels and arrows, and reports the size
- * and the forces through `onSettingsChange`, which the app answers with a new layout. `compact` is the small local graph of a side panel.
+ * press opens it (`onOpen`). The settings panel (top end, folding) filters, colours by group, shows labels and arrows and scales the nodes (their
+ * press area and their labels follow); it reports the forces through `onSettingsChange`, which the app answers with a new layout. `compact` is the small local graph of a side panel.
  */
 export const GraphView = ({ nodes, edges, bounds, labels, settings: given, onSettingsChange, onOpen, compact = false }: GraphViewProps): ReactElement => {
     const [own, setOwn] = useState<GraphViewSettings>(GRAPH_VIEW_DEFAULT_SETTINGS)
@@ -270,7 +270,9 @@ export const GraphView = ({ nodes, edges, bounds, labels, settings: given, onSet
     }, [])
 
     const shown = useMemo(() => visibleGraph(nodes, edges, settings), [nodes, edges, settings])
-    const placed = useMemo(() => shown.nodes.map((node) => ({ ...node, ...(pins.get(node.id) ?? {}) })), [shown.nodes, pins])
+    // The compact view has no panel: it draws the nodes at their own size.
+    const scale = compact ? 1 : settings.nodeSize
+    const placed = useMemo(() => shown.nodes.map((node) => ({ ...node, radius: node.radius * scale, ...(pins.get(node.id) ?? {}) })), [shown.nodes, pins, scale])
     const byId = useMemo(() => new Map(placed.map((node) => [node.id, node] as const)), [placed])
     const neighbours = useMemo(() => {
         if (hover === null) return null
@@ -358,7 +360,7 @@ export const GraphView = ({ nodes, edges, bounds, labels, settings: given, onSet
     const onNodeKey = (event: KeyboardEvent<SVGGElement>, node: GraphViewNode): void => {
         if (event.key !== "Enter" && event.key !== " ") return
         event.preventDefault()
-        onOpen?.(node)
+        onOpen?.(nodes.find((each) => each.id === node.id) ?? node)
     }
 
     const transform = view === undefined ? undefined : `translate(${String(view.x)} ${String(view.y)}) scale(${String(view.k)})`

@@ -71,25 +71,8 @@ const titleLines = (text: string, room: number, measure: (words: string) => numb
     return lines
 }
 
-/**
- * The nodes with every long title given two lines: a box whose title does not fit one line is made tall enough for two (and, when two lines at its width
- * still cut it, widened up to `TITLE_MAX` of title), then the boxes that would meet are pushed apart along the axis they overlap least, half each, until
- * none does. `wrapped` holds the ids drawn on two lines. A graph whose titles all fit comes back as it was given.
- */
-export const fitTitles = (nodes: readonly KnowledgeGraphNode[], measure: (words: string) => number): { readonly nodes: readonly KnowledgeGraphNode[]; readonly wrapped: ReadonlySet<string> } => {
-    const wrapped = new Set<string>()
-    const boxes = nodes.map((node) => {
-        const size = knowledgeNodeSize(node)
-        const kind = KNOWLEDGE_GRAPH_BOX[node.kind]
-        const chrome = 2 * kind.padding + kind.icon + kind.gap + TITLE_SLACK
-        const room = Math.max(1, size.width - chrome)
-        if (measure(node.label) <= room) return { node, x: node.x, y: node.y, ...size }
-        wrapped.add(node.id)
-        let title = room
-        while (title < TITLE_MAX && titleLines(node.label, title, measure) > 2) title += 4
-        return { node, x: node.x, y: node.y, width: Math.max(size.width, Math.ceil(title) + chrome), height: Math.max(size.height, 2 * TITLE_LINE + kind.padding) }
-    })
-    if (wrapped.size === 0) return { nodes, wrapped }
+/** Pushes the boxes that would meet apart along the axis they overlap least, half each, until none does (at most 200 passes). Moves them in place. */
+const pushApart = (boxes: { x: number; y: number; readonly width: number; readonly height: number }[]): void => {
     for (let pass = 0; pass < 200; pass += 1) {
         let moved = false
         for (let i = 0; i < boxes.length; i += 1)
@@ -113,6 +96,41 @@ export const fitTitles = (nodes: readonly KnowledgeGraphNode[], measure: (words:
             }
         if (!moved) break
     }
+}
+
+/**
+ * The box of every node at the chosen node size (the settings' `nodeSize`): its kind's box, scaled about its centre. Larger boxes that would meet are
+ * pushed apart; at 1 and below no centre moves.
+ */
+export const sizeNodes = (nodes: readonly KnowledgeGraphNode[], scale: number): readonly KnowledgeGraphNode[] => {
+    const boxes = nodes.map((node) => {
+        const size = knowledgeNodeSize(node)
+        return { ...node, width: size.width * scale, height: size.height * scale }
+    })
+    if (scale > 1) pushApart(boxes)
+    return boxes
+}
+
+/**
+ * The nodes with every long title given two lines: a box whose title does not fit one line is made tall enough for two (and, when two lines at its width
+ * still cut it, widened up to `TITLE_MAX` of title), then the boxes that would meet are pushed apart along the axis they overlap least, half each, until
+ * none does. `wrapped` holds the ids drawn on two lines. A graph whose titles all fit comes back as it was given.
+ */
+export const fitTitles = (nodes: readonly KnowledgeGraphNode[], measure: (words: string) => number): { readonly nodes: readonly KnowledgeGraphNode[]; readonly wrapped: ReadonlySet<string> } => {
+    const wrapped = new Set<string>()
+    const boxes = nodes.map((node) => {
+        const size = knowledgeNodeSize(node)
+        const kind = KNOWLEDGE_GRAPH_BOX[node.kind]
+        const chrome = 2 * kind.padding + kind.icon + kind.gap + TITLE_SLACK
+        const room = Math.max(1, size.width - chrome)
+        if (measure(node.label) <= room) return { node, x: node.x, y: node.y, ...size }
+        wrapped.add(node.id)
+        let title = room
+        while (title < TITLE_MAX && titleLines(node.label, title, measure) > 2) title += 4
+        return { node, x: node.x, y: node.y, width: Math.max(size.width, Math.ceil(title) + chrome), height: Math.max(size.height, 2 * TITLE_LINE + kind.padding) }
+    })
+    if (wrapped.size === 0) return { nodes, wrapped }
+    pushApart(boxes)
     return { nodes: boxes.map((box) => ({ ...box.node, x: box.x, y: box.y, width: box.width, height: box.height })), wrapped }
 }
 

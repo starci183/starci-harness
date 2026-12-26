@@ -37,3 +37,14 @@ export const Compact: Story = {
     </div>
   ),
 };
+
+/** The node size at its ends: each mark is scaled, with its press area, and its label stays under its rim. Look at it on a phone and wide. */
+export const NodeSize: StoryObj<{ nodeSize: number }> = {
+  args: { nodeSize: 2 },
+  argTypes: { nodeSize: { control: { type: 'range', min: 0.5, max: 2, step: 0.1 } } },
+  render: ({ nodeSize }) => (
+    <div style={{ height: '30rem' }}>
+      <GraphView nodes={GRAPH_NODES} edges={GRAPH_EDGES} bounds={GRAPH_BOUNDS} labels={GRAPH_LABELS} settings={{ ...GRAPH_VIEW_DEFAULT_SETTINGS, nodeSize }} />
+    </div>
+  ),
+};
