@@ -35,7 +35,7 @@ describe("retries", () => {
         fake.on({ key: "sk-a-k1" }, { error: "network" })
         fake.on({ key: "sk-a-k2" }, { body: "not an object" })
         const attempts = record(router, "attempt")
-        const result = await router.chat(ask())
+        const result = await router.chat(ask(), { policy: { repeatUnknown: true } })
         assert.equal(result.routing.key, "k3")
         assert.deepEqual(attempts.map((event) => event.errorClass), ["network", "transient", undefined])
     })
@@ -44,7 +44,7 @@ describe("retries", () => {
         const { router, fake } = setup(oneProvider())
         fake.on({ key: "sk-a-k1" }, { body: { error: { message: "slow down", type: "rate_limit_exceeded" } } })
         const attempts = record(router, "attempt")
-        await router.chat(ask())
+        await router.chat(ask(), { policy: { repeatUnknown: true } })
         assert.equal(attempts[0]?.errorClass, "rate_limit")
     })
 
@@ -61,7 +61,7 @@ describe("retries", () => {
 
     test("maxAttempts bounds the retries and the error lists every attempt", async () => {
         const { router, fake } = setup(oneProvider(["k1", "k2", "k3"]))
-        fake.on({}, { status: 500 })
+        fake.on({}, { status: 503 })
         await assert.rejects(router.chat(ask(), { policy: { maxAttempts: 2 } }), (error: unknown) => {
             routerError("transient")(error)
             assert.ok(error instanceof AiRouterError)
@@ -74,8 +74,8 @@ describe("retries", () => {
 
     test("transient failures back off with jitter; rate and auth failures do not", async () => {
         const slow = setup(oneProvider(["k1", "k2", "k3"]), { resilience: { backoff: { baseMs: 40, factor: 2, maxMs: 1000 } } })
-        slow.fake.on({ key: "sk-a-k1" }, { status: 500 })
-        slow.fake.on({ key: "sk-a-k2" }, { status: 500 })
+        slow.fake.on({ key: "sk-a-k1" }, { status: 503 })
+        slow.fake.on({ key: "sk-a-k2" }, { status: 503 })
         let started = Date.now()
         await slow.router.chat(ask())
         // random() is 0.5, so each delay is 0.75 of 40 then 80 ms.
@@ -244,7 +244,7 @@ describe("circuit breakers", () => {
     test("a key breaker opens, admits one probe when half-open, and closes on success", async (t) => {
         const clock = stopClock(t)
         const { router, fake } = setup(oneProvider(["k1"]), { resilience: { keyBreaker: { failureThreshold: 2, cooldownMs: 40 } } })
-        fake.on({}, { status: 500 }, { status: 500 }, {})
+        fake.on({}, { status: 503 }, { status: 503 }, {})
         const breakers = record(router, "breaker")
         await assert.rejects(tickUntil(clock, router.chat(ask(), { policy: { maxAttempts: 2 } })), routerError("transient"))
         assert.deepEqual(breakers.map((event) => [event.scope, event.from, event.to]), [["key", "closed", "open"]])
@@ -259,7 +259,7 @@ describe("circuit breakers", () => {
     test("a failed probe reopens the breaker with a doubled cooldown", async (t) => {
         const clock = stopClock(t)
         const { router, fake } = setup(oneProvider(["k1"]), { resilience: { keyBreaker: { failureThreshold: 1, cooldownMs: 30, maxCooldownMs: 1000 } } })
-        fake.on({}, { status: 500 }, { status: 500 }, {})
+        fake.on({}, { status: 503 }, { status: 503 }, {})
         const breakers = record(router, "breaker")
         await assert.rejects(tickUntil(clock, router.chat(ask(), { policy: { maxAttempts: 1 } })), routerError("transient"))
         clock.tick(30)
@@ -281,7 +281,7 @@ describe("circuit breakers", () => {
             return fake.fetch(input, init)
         }
         const { router } = setup(oneProvider(["k1"]), { fetch: timed, resilience: { keyBreaker: { failureThreshold: 1, cooldownMs: 20 } } })
-        fake.on({}, { status: 500 }, { latencyMs: 40 })
+        fake.on({}, { status: 503 }, { latencyMs: 40 })
         await assert.rejects(tickUntil(clock, router.chat(ask(), { policy: { maxAttempts: 1 } })), routerError("transient"))
         clock.tick(20)
         starts.length = 0
@@ -296,7 +296,7 @@ describe("circuit breakers", () => {
         const { router, fake } = setup([provider("a", ["k1", "k2"], [{ id: "m1" }]), provider("b", ["k1"], [{ id: "m1" }], { weight: 1 })], {
             resilience: { providerBreaker: { failureThreshold: 2, cooldownMs: 10_000 }, keyBreaker: { failureThreshold: 5 } },
         })
-        fake.on({ baseUrl: "https://a.test" }, { status: 502 })
+        fake.on({ baseUrl: "https://a.test" }, { status: 503 })
         const breakers = record(router, "breaker")
         await router.chat(ask(), { policy: { providers: ["a", "b"] } })
         await router.chat(ask())
@@ -324,7 +324,7 @@ describe("circuit breakers", () => {
 describe("model fallback", () => {
     test("moves to the fallback model once the preferred one has no healthy lane", async () => {
         const { router, fake } = setup()
-        fake.on({ model: "m1" }, { status: 500 })
+        fake.on({ model: "m1" }, { status: 503 })
         const result = await router.chat(ask(), { policy: { fallbacks: ["m2"], maxAttempts: 5 } })
         assert.equal(result.routing.model, "m2")
         // Every m1 lane (a/k1, a/k2, b/k1) is tried once before m2.
@@ -334,7 +334,7 @@ describe("model fallback", () => {
 
     test("allowFallback false keeps the call on the preferred model", async () => {
         const { router, fake } = setup()
-        fake.on({ model: "m1" }, { status: 500 })
+        fake.on({ model: "m1" }, { status: 503 })
         await assert.rejects(router.chat(ask(), { policy: { fallbacks: ["m2"], allowFallback: false, maxAttempts: 5 } }), routerError("transient"))
         assert.ok(fake.calls.every((call) => call.model === "m1"))
         assert.equal(fake.calls.length, 5)
@@ -350,11 +350,11 @@ describe("deadline and cancellation", () => {
         assert.ok(Date.now() - started < 300)
     })
 
-    test("an attempt timeout is retried on another key", async () => {
+    test("an attempt timeout is repeated on another key where that is allowed", async () => {
         const { router, fake } = setup(oneProvider())
         fake.on({ key: "sk-a-k1" }, { latencyMs: 500 })
         const attempts = record(router, "attempt")
-        const result = await router.chat(ask(), { policy: { timeoutMs: 30 } })
+        const result = await router.chat(ask(), { policy: { timeoutMs: 30, repeatUnknown: true } })
         assert.equal(result.routing.key, "k2")
         assert.equal(attempts[0]?.errorClass, "timeout")
     })
@@ -394,7 +394,7 @@ describe("deadline and cancellation", () => {
 
     test("an abort during backoff cancels the call", async () => {
         const { router, fake } = setup(oneProvider(), { resilience: { backoff: { baseMs: 2000, maxMs: 2000 } } })
-        fake.on({}, { status: 500 })
+        fake.on({}, { status: 503 })
         const controller = new AbortController()
         setTimeout(() => {
             controller.abort()

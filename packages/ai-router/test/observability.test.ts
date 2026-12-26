@@ -30,7 +30,7 @@ describe("embeddings", () => {
 
     test("fail over like chat", async () => {
         const { router, fake } = setup([provider("a", ["k1", "k2"], [{ id: "e", capabilities: ["embeddings"] }])])
-        fake.on({ key: "sk-a-k1" }, { status: 500 })
+        fake.on({ key: "sk-a-k1" }, { status: 503 })
         const result = await router.embeddings({ model: "e", input: "x" })
         assert.equal(result.routing.key, "k2")
         await assert.rejects(router.embeddings({ model: "e", input: "x" }, { policy: { require: ["vision"] } }), /no provider serves/)
@@ -40,7 +40,7 @@ describe("embeddings", () => {
 describe("telemetry", () => {
     test("events carry aliases and numbers, never key values or content", async () => {
         const { router, fake } = setup()
-        fake.on({ key: "sk-a-k1" }, { status: 500, body: { error: { message: "bad key sk-a-k1 for my private prompt 7f3a" } } })
+        fake.on({ key: "sk-a-k1" }, { status: 503, body: { error: { message: "bad key sk-a-k1 for my private prompt 7f3a" } } })
         const seen: unknown[] = []
         for (const name of ["attempt", "breaker", "key-disabled", "request"] as const) router.on(name, (event) => seen.push(event))
         const result = await router.chat(ask(SECRET_PROMPT))
@@ -135,7 +135,7 @@ describe("state store", () => {
         const options = { providers: [provider("a", ["k1", "k2"], [{ id: "m1" }])], fetch: fake.fetch, store, resilience: { keyBreaker: { failureThreshold: 1, cooldownMs: 60_000 } } }
         const first = createRouter(options)
         const second = createRouter(options)
-        fake.on({ key: "sk-a-k1" }, { status: 500 })
+        fake.on({ key: "sk-a-k1" }, { status: 503 })
         await first.chat(ask())
         const health = await second.health()
         assert.equal(health.providers[0]?.keys[0]?.breaker, "open")

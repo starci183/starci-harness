@@ -48,8 +48,8 @@ export interface FakeReply {
     readonly headers?: Readonly<Record<string, string>>
     /** The pause before the response headers; an abort during it rejects like `fetch`. */
     readonly latencyMs?: number
-    /** `network` rejects like `fetch` does when the connection fails. */
-    readonly error?: "network"
+    /** `network` rejects like `fetch` does when the connection breaks, `refused` when it was never opened. */
+    readonly error?: "network" | "refused"
     /** The chat reply text. Default `ok`. */
     readonly text?: string
     /** Tool calls the reply makes (OpenAI `tool_calls`, Anthropic `tool_use` blocks). */
@@ -494,6 +494,7 @@ export function createFakeProvider(): FakeProvider {
             const reply: FakeReply = (script === undefined ? undefined : script.replies.length > 1 ? script.replies.shift() : script.replies[0]) ?? {}
             if (reply.latencyMs !== undefined && reply.latencyMs > 0) await wait(reply.latencyMs, init.signal)
             if (reply.error === "network") throw new TypeError("fetch failed")
+            if (reply.error === "refused") throw new TypeError("fetch failed", { cause: Object.assign(new Error("connect ECONNREFUSED"), { code: "ECONNREFUSED", syscall: "connect" }) })
             const status = reply.status ?? 200
             if (call.stream && status < 400 && reply.body === undefined) {
                 return new Response(streamBody(reply, call, init.signal), { status, headers: { "content-type": "text/event-stream", ...reply.headers } })

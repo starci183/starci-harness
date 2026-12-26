@@ -7,6 +7,7 @@ import type { ResolvedPolicy, Settings } from "./config.ts"
 import { AiRouterError, isRetryable, scrub } from "./errors.ts"
 import type { AttemptFailure } from "./errors.ts"
 import { Emitter } from "./events.ts"
+import { outcomeOfFailure, outcomeOfStatus } from "./outcome.ts"
 import { readRateLimit } from "./headers.ts"
 import type { RateLimitInfo } from "./headers.ts"
 import { PoolState } from "./pool.ts"
@@ -31,6 +32,7 @@ import type {
     FetchLike,
     Operation,
     PoolConfig,
+    RequestOutcome,
     RoutingInfo,
     Usage,
 } from "./types.ts"
@@ -98,6 +100,7 @@ class Call {
             message,
             requestId: this.requestId,
             attempts: [...this.failures],
+            outcome: this.failures.some(({ outcome }) => outcome === "unknown") ? "unknown" : "not_made",
             ...(last === undefined ? {} : { provider: last.provider, key: last.key, model: last.model }),
             ...extra,
         })
@@ -116,6 +119,8 @@ class AttemptScope {
     cause: ErrorClass | null = null
     /** The key value this attempt sends, held only to scrub it from error messages and fingerprint a blacklist. */
     secret: string | undefined
+    /** True from the moment a request of this attempt was handed to `fetch`: what fails before that was not made. */
+    sent = false
     #timer: ReturnType<typeof setTimeout> | undefined
     readonly #call: Call
     readonly #follow = (): void => {
@@ -140,17 +145,19 @@ class AttemptScope {
         }, timeoutMs)
     }
 
-    /** Turns whatever an attempt threw into an `AttemptError`, naming an abort by its cause. */
-    classify(error: unknown): AttemptError {
+    /** Turns whatever an attempt threw into an `AttemptError`, naming an abort by its cause. `outcome` is what an error of the request itself says; any other, such as one of the state store after the answer came, says nothing. */
+    classify(error: unknown, outcome: RequestOutcome = "unknown"): AttemptError {
         const failure =
             error instanceof AttemptError
                 ? error
                 : this.cause !== null
                   ? new AttemptError(this.cause, this.cause === "timeout" ? "the attempt timed out" : `the call was ${this.cause === "deadline" ? "past its deadline" : "cancelled"}`)
-                  : new AttemptError("network", error instanceof Error ? error.message : "the request failed")
+                  : new AttemptError("network", error instanceof Error ? error.message : "the request failed", { outcome })
         // Whatever a provider echoed, the key value never leaves the attempt.
-        if (this.secret === undefined || !failure.message.includes(this.secret)) return failure
-        return failure.withMessage(scrub(failure.message, [this.secret]))
+        return failure.with({
+            message: this.secret === undefined ? failure.message : scrub(failure.message, [this.secret]),
+            outcome: this.sent ? failure.outcome : "not_made",
+        })
     }
 
     /** Stops the timer and the call listener. */
@@ -208,15 +215,27 @@ function statusOf(error: AttemptError): { status?: number } {
     return error.status === undefined ? {} : { status: error.status }
 }
 
-/** The failure an error body describes: its class by the provider's kind, its message, its code and quota window. */
-function failureOf(lane: Lane, status: number | undefined, body: unknown, info: RateLimitInfo | null, fallback: string): AttemptError {
-    const classified = classifyFailure(presetOf(lane.provider).kind, status, body)
+/** True when another key, provider or model may be asked: the class allows it, and the provider surely did not do this one, unless the policy allows repeats. */
+function mayGoOn(call: Call, failure: AttemptError): boolean {
+    return isRetryable(failure.errorClass) && (failure.outcome === "not_made" || call.policy.repeatUnknown)
+}
+
+/** The error of a call that stops at this failure. */
+function ended(call: Call, failure: AttemptError): AiRouterError {
+    const why = failure.outcome === "unknown" && isRetryable(failure.errorClass) ? "; the provider may have done it all the same, so nobody else was asked" : ""
+    return call.error(failure.errorClass, `${failure.message}${why}`, statusOf(failure))
+}
+
+/** The failure an error body describes: its class by the provider's kind, its message, its code and quota window. One without a status came inside a 200, after the provider had taken the request: its outcome is unknown, whatever it names. */
+function failureOf(lane: Lane, status: number | undefined, body: unknown, info: RateLimitInfo | null, fallback: string, shouldRetry: string | null = null): AttemptError {
+    const { kind } = presetOf(lane.provider)
+    const classified = classifyFailure(kind, status, body)
     const root: unknown = Array.isArray(body) ? body[0] : body
     const error = isPlainRecord(root) && isPlainRecord(root.error) ? root.error : root
     const detail = isPlainRecord(error) && typeof error.message === "string" ? error.message : typeof body === "string" && body !== "" ? body : fallback
     const message = status === undefined ? detail : `HTTP ${String(status)}: ${detail}`
     return new AttemptError(classified.errorClass, message, {
-        ...(status === undefined ? {} : { status }),
+        ...(status === undefined ? {} : { status, outcome: outcomeOfStatus(kind, status, shouldRetry) }),
         info,
         ...(classified.code === undefined ? {} : { code: classified.code }),
         ...(classified.window === undefined ? {} : { window: classified.window }),
@@ -237,7 +256,7 @@ async function errorOf(lane: Lane, response: Response): Promise<AttemptError> {
     } catch {
         // Not JSON: the raw text is the message.
     }
-    return failureOf(lane, response.status, body, info, response.statusText || "the provider refused the request")
+    return failureOf(lane, response.status, body, info, response.statusText || "the provider refused the request", response.headers.get("x-should-retry"))
 }
 
 function blacklistMessage(blacklisted: Blacklisted, models: readonly string[]): string {
@@ -374,6 +393,7 @@ export function createRouter<P extends string = string>(config: PoolConfig<P>): 
                   : wire.chat(shapeRequest(body, pick.lane.model), pick.lane.model, streaming, pick.lane.provider)
         const post = async (sent: WireRequest): Promise<Response> => {
             const base = baseUrlOf(pick.lane.provider)
+            scope.sent = true
             try {
                 return await fetchImpl(`${sent.native === true ? base.replace(/\/v1$/, "") : base}${sent.path}`, {
                     method: "POST",
@@ -382,7 +402,7 @@ export function createRouter<P extends string = string>(config: PoolConfig<P>): 
                     signal: scope.controller.signal,
                 })
             } catch (error) {
-                throw scope.classify(error)
+                throw scope.classify(error, outcomeOfFailure(error))
             }
         }
         let response = await post(request)
@@ -410,15 +430,17 @@ export function createRouter<P extends string = string>(config: PoolConfig<P>): 
     }
 
     async function fail(call: Call, pick: Pick, error: AttemptError, secret: string | undefined, latencyMs: number, content: unknown): Promise<void> {
-        await state.failed(pick.lane, error, secret)
+        // Noted before the store is asked: one that is away must not hide that a request may have been done.
         call.failures.push({
             provider: pick.lane.provider.id,
             key: pick.lane.key.alias,
             model: pick.lane.model.id,
             errorClass: error.errorClass,
             message: error.message,
+            outcome: error.outcome,
             ...(error.status === undefined ? {} : { status: error.status }),
         })
+        await state.failed(pick.lane, error, secret)
         emitter.emit("attempt", {
             type: "attempt",
             requestId: call.requestId,
@@ -510,9 +532,7 @@ export function createRouter<P extends string = string>(config: PoolConfig<P>): 
                     const failure = scope.classify(error)
                     await fail(call, pick, failure, scope.secret, Date.now() - started, body)
                     if (failure.errorClass === "cancelled" || failure.errorClass === "deadline") throw call.stopped()
-                    if (!isRetryable(failure.errorClass)) {
-                        throw call.error(failure.errorClass, failure.message, statusOf(failure))
-                    }
+                    if (!mayGoOn(call, failure)) throw ended(call, failure)
                     await backoff(call, failure.errorClass)
                 } finally {
                     scope.dispose()
@@ -591,7 +611,7 @@ export function createRouter<P extends string = string>(config: PoolConfig<P>): 
                     if (firstToken) {
                         throw call.error(failure.errorClass, `the stream failed after its first token: ${failure.message}`, { afterFirstToken: true, ...statusOf(failure) })
                     }
-                    if (!isRetryable(failure.errorClass)) throw call.error(failure.errorClass, failure.message, statusOf(failure))
+                    if (!mayGoOn(call, failure)) throw ended(call, failure)
                     await backoff(call, failure.errorClass)
                 } finally {
                     scope.controller.abort()
