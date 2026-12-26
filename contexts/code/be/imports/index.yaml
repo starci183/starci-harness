@@ -4,7 +4,9 @@ answer: An owner (a capability, a feature, a queue) has one `index.ts`, at its r
 rows:
   - { when: the owner is a feature, then: "only its transport modules: the app composes nothing else" }
   - { when: "a symbol is used only by a test, or an error code only by its own kind table", then: "nothing: it is dead, delete it" }
-why: A second or an oversized index is public surface nobody reviews, and a symbol only tests use is surface nobody maintains.
+  - when: that test is a unit spec or a file of the test world
+    then: "it stays: a spec can only provide a token the entry exports. A fixture builder counts too, and an integration spec for its own integration alone"
+why: A second or an oversized index is public surface nobody reviews, and a symbol nothing runs or unit-tests is surface nobody maintains.
 held:
   [
     "no-folder-reexport: R30",

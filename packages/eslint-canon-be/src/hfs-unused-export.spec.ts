@@ -43,6 +43,36 @@ test(`unit service and logic client specs consume public injection tokens throug
   });
 });
 
+test(`a door spec, a fixture builder, the test world and an own integration spec are readers; an e2e spec and a foreign integration spec are not`, t => {
+  const entry = (name: string) => `export const ${name} = Symbol();`;
+  const reading = (name: string, owner: string) => `import { ${name} } from '@modules/${owner}'; export const x = ${name};`;
+  const files = {
+    'tsconfig.json': JSON.stringify({ compilerOptions: {
+      target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', noEmit: true,
+      paths: { '@modules/*': ['./src/modules/*'] },
+    }, include: ['src/**/*', 'apps/**/*'] }),
+    'apps/core/src/app.module.ts': ['domain/door', 'domain/built', 'domain/world', 'integrations/mailer', 'domain/e2e', 'domain/foreign']
+      .map((owner, index) => `import { Kept${index} } from '../../../src/modules/${owner}';`).join(' ') + ' export const AppModule = [Kept0, Kept1, Kept2, Kept3, Kept4, Kept5];',
+    'src/modules/domain/door/index.ts': `export const Kept0 = 1; ${entry('BY_DOOR')}`,
+    'src/modules/domain/built/index.ts': `export const Kept1 = 1; ${entry('BY_BUILDER')}`,
+    'src/modules/domain/world/index.ts': `export const Kept2 = 1; ${entry('BY_WORLD')}`,
+    'src/modules/integrations/mailer/index.ts': `export const Kept3 = 1; ${entry('BY_OWN')}`,
+    'src/modules/domain/e2e/index.ts': `export const Kept4 = 1; ${entry('BY_E2E')}`,
+    'src/modules/domain/foreign/index.ts': `export const Kept5 = 1; ${entry('BY_FOREIGN')}`,
+    'src/features/webhooks/paid/transport/http/paid.webhook.spec.ts': reading('BY_DOOR', 'domain/door'),
+    'src/tests/fixtures/builders/order.builder.ts': reading('BY_BUILDER', 'domain/built'),
+    'src/tests/world/kit/worker.ts': reading('BY_WORLD', 'domain/world'),
+    'src/tests/integration/mailer/mailer.integration-spec.ts': `${reading('BY_OWN', 'integrations/mailer')} import { BY_FOREIGN } from '@modules/domain/foreign';`,
+    'src/tests/e2e/orders/pay.e2e-spec.ts': reading('BY_E2E', 'domain/e2e'),
+  };
+  const fixture = projectFixture({ profile: 'be', files });
+  t.after(fixture.cleanup);
+  fixture.tester.run('dead-exports', ruleNamed(beRules, 'dead-exports'), {
+    valid: ['domain/door', 'domain/built', 'domain/world', 'integrations/mailer'].map(owner => sourceCase(fixture, files, `src/modules/${owner}/index.ts`)),
+    invalid: ['domain/e2e', 'domain/foreign'].map(owner => ({ ...sourceCase(fixture, files, `src/modules/${owner}/index.ts`), errors: [{ message: /HFS_UNUSED_EXPORT/u }] })),
+  });
+});
+
 test(`back-end dead exports accept consumed exports and reached files and reject unused exports and files`, t => {
   const files = {
     'apps/core/src/app.module.ts': "import { used } from '../../../src/modules/domain/liveness';\nimport { live } from '../../../src/modules/domain/live';\nexport const AppModule = [used, live];\n",
