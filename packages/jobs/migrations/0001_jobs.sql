@@ -759,9 +759,10 @@ as $$
                 where q.id = case when j.job_key ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then j.job_key::uuid end
                   and (q.ended_at is null or q.queue <> j.kind)
            )
+           -- a job that is done starts no more, so of an act without an answer only a person can still say what became of it
            and not exists (
                select 1 from @@schema@@.job_effects as e
-                where e.settled_at is null and split_part(e.key, ':', 1) = j.id::text
+                where e.settled_at is null and e.settle = 'person' and split_part(e.key, ':', 1) = j.id::text
            )
          order by j.finished_at, j.id
          limit least(2000, greatest(0, p_batch))
@@ -772,7 +773,7 @@ as $$
          returning q.id
     ), removed_effects as (
         delete from @@schema@@.job_effects as e using candidates as c
-         where split_part(e.key, ':', 1) = c.id::text and e.settled_at is not null
+         where split_part(e.key, ':', 1) = c.id::text and (e.settled_at is not null or e.settle <> 'person')
          returning e.key
     ), removed_jobs as (
         delete from @@schema@@.jobs as j using candidates as c
