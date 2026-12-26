@@ -7,12 +7,20 @@ of an external identity provider. Every provider and issuer lives here, so a new
 |---|---|
 | `@starci/auth/server` | the NestJS module (`AuthModule.register` / `registerAsync`), the token signer and verifier (EdDSA, multi-key JWKS), rotating sessions, the sign-in budget, the refresh cookie, the passport flows, the sign-in providers (`google`, `github`, `defineProvider`) and the doors that run them, and the API-key strategy (`ApiKeyVerifier`, `issueApiKey`, `registerApiKey`) |
 | `@starci/auth/oidc` | `OidcModule.register` / `registerAsync` (also `createOidc` without Nest): issuer discovery, the provider's JWKS with caching and rotation, the token verifier, `OidcPrincipalVerifier`, role mapping, `OidcClient` (authorization code flow with PKCE, state and nonce), `OidcTokenClient`, `OidcAdminClient`, `OidcBroker`, and the issuer presets (`keycloakIssuer`, `googleIssuer`, `githubActionsIssuer`, `createIssuerVerifier`) |
-| `@starci/auth/client` | `createAuthClient`: access token in memory, one shared refresh, signed out only on 401 or 403 |
+| `@starci/auth/client` | `createAuthClient`: access token in memory, one shared refresh, signed out only on 401 or 403, a time limit on the refresh and the session read |
 | `@starci/auth/client/oidc` | `createOidcClient`: the browser half of a public OIDC client (PKCE redirect, callback, one shared refresh, the token in memory) |
 | `@starci/auth/client/react` | `AuthProvider`, `useAuthSession`, `useAuthClient`, `useWhenSignedIn`, `useCooldown` (context and hooks over the client; no visual) |
 | `@starci/auth/contracts` | door paths, wire codes, claim names and answer shapes both sides read, and the OIDC contract (algorithms, codes, claims, principal) |
 | `@starci/auth/testing` | test keys, a fake clock, in-memory stores, `testAuthOptions`, and `FakeOidcIssuer` (discovery, JWKS, token, revocation and admin endpoints, in memory or on a socket) |
 | `@starci/auth/migrations/*` | the session tables (`identity-sessions.sql`, `identity-refresh-raced-successors.sql`) |
+
+### When the back end does not answer
+
+In `createAuthClient` only an answer of the back end signs a person out (401 or 403 on the refresh door). A refused or cut connection, a 429, a 5xx or anything that is neither a grant nor a refusal leaves `status` as it was (`loading` before the first answer) and sets `unreachable` on the snapshot; no event is sent. `renew()` is the way to try again: a grant signs the person in, a 401 signs them out, and listeners that have heard nothing yet then hear it. `useAuthSession()` and `watch` see the field; a `subscribe` listener does not. `user()` answers null meanwhile, so read `unreachable` before treating null as signed out.
+
+The client stops waiting for a refresh after 20 seconds (`refreshTimeoutMs`) and for a session read after 10 (`sessionTimeoutMs`), and the call rejects with a `TimeoutError`, as a refused connection rejects. A slow back end says nothing about the session, and `checkSession` answers `unavailable`. A `fetch` of the app's own passes `init.signal` on.
+
+A refresh rotates the token, so a cut one may have succeeded without the browser seeing the new cookie. The client sends it once more at once, also with `retryAttempts: 1`; the back end takes the spent cookie for a racing one within its `reuseGraceMs` (30 seconds) and gives it a successor. The limit is 20 seconds so that a back end needing 10 to 20 is not cut, which leaves 10 for the second send to arrive. Each second send is one more use of one cookie, and the back end allows four within the window: several tabs against a back end that rotates and loses every answer reach that sooner, and the session ends. A limit of 0 or `Infinity` cuts nothing. When that second send is cut too, the client stops; a try made later than the grace window after an unseen rotation ends the session, as a reload after a lost answer does.
 
 An app reaches the package only through its glue: `integrations/passport` (and `integrations/keycloak` for an external provider) in the back end,
 `modules/auth/client.ts` in the front end (R328, `BE_AUTH_PASSPORT_OWNER`). The lint refuses `passport*`, `jose`, `bcryptjs`, `@nestjs/jwt`

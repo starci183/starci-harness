@@ -1,3 +1,4 @@
+import { DEFAULT_REFRESH_TIMEOUT_MS } from "../auth-client.ts"
 import { createSessionStore, createSingleFlight } from "../session.ts"
 import type { SessionEvent, SessionListener, SessionSnapshot } from "../session.ts"
 import { OIDC_CLIENT_CODES } from "../../contracts/oidc.ts"
@@ -44,6 +45,8 @@ export interface OidcClientOptions {
     readonly retryAttempts?: number | undefined
     /** The base of the linear backoff between tries, in milliseconds (400). */
     readonly retryBaseMs?: number | undefined
+    /** The longest a request to the provider waits for its answer (20 seconds); 0 or `Infinity`: no limit. A `fetch` of the app's own passes `init.signal` on. */
+    readonly refreshTimeoutMs?: number | undefined
     /** The clock in milliseconds (`Date.now`). */
     readonly now?: (() => number) | undefined
     /** The pause between tries (a timer). */
@@ -114,6 +117,8 @@ const HINT_KEY = "starci.oidc.hint"
 const SILENT_KEY = "starci.oidc.silent"
 const TRANSACTION_TTL_MS = 600_000
 const MILLISECONDS = 1000
+/** The longest delay a timer holds; a longer one fires at once. */
+const TIMER_MAX_MS = 2_147_483_647
 /** The answers of a prompt-less request that mean "sign in on a page", not a failure. */
 const SILENT_ANSWERS: readonly string[] = ["login_required", "interaction_required", "consent_required", "account_selection_required"]
 
@@ -179,6 +184,11 @@ const parseTransaction = (raw: string | null): Transaction | undefined => {
     }
 }
 
+/** A request the limit cut: the provider may have taken it, so a refresh is not sent again. */
+class ProviderTimeout extends Error {
+    override readonly name = "TimeoutError"
+}
+
 /** Creates the one OIDC client of a front end (one instance, like the event stream). */
 export const createOidcClient = (options: OidcClientOptions): OidcAuthClient => {
     const fetcher = options.fetch ?? ((input, init) => fetch(input, init))
@@ -192,6 +202,9 @@ export const createOidcClient = (options: OidcClientOptions): OidcAuthClient => 
     const scope = options.scope ?? "openid"
     const valueOf = (value: string | (() => string)): string => (typeof value === "string" ? value : value())
 
+    // Counts what settled the session (a grant, a sign-out), so a refresh knows whether something newer did while it ran.
+    let turn = 0
+    const limitMs = options.refreshTimeoutMs ?? DEFAULT_REFRESH_TIMEOUT_MS
     let token: string | undefined
     let refreshToken: string | undefined
     let idToken: string | undefined
@@ -222,6 +235,7 @@ export const createOidcClient = (options: OidcClientOptions): OidcAuthClient => 
         refreshToken = grant.refreshToken ?? refreshToken
         idToken = grant.idToken ?? idToken
         expiresAt = now() + grant.expiresIn * MILLISECONDS
+        turn += 1
         announced = true
         user = userOf(grant)
         storage.setItem(HINT_KEY, "1")
@@ -231,6 +245,7 @@ export const createOidcClient = (options: OidcClientOptions): OidcAuthClient => 
 
     const drop = (): void => {
         const had = token !== undefined
+        turn += 1
         token = undefined
         refreshToken = undefined
         idToken = undefined
@@ -246,10 +261,24 @@ export const createOidcClient = (options: OidcClientOptions): OidcAuthClient => 
         return token === undefined ? "SIGNED_IN" : "TOKEN_REFRESHED"
     }
 
+    /** Runs one request to the provider, its answer read, within the limit. */
+    const timed = async <T>(work: (signal: AbortSignal | undefined) => Promise<T>): Promise<T> => {
+        // A limit no timer can hold (0, Infinity, more than the longest delay) cuts nothing.
+        const signal = limitMs > 0 && limitMs <= TIMER_MAX_MS ? AbortSignal.timeout(limitMs) : undefined
+        const result = await work(signal).catch((cause: unknown) => {
+            throw signal?.aborted === true ? new ProviderTimeout("no answer from the provider", { cause }) : cause
+        })
+        if (signal?.aborted === true) throw new ProviderTimeout("no answer from the provider")
+        return result
+    }
+
     const discover = (): Promise<Discovery> => {
         discovered ??= (async (): Promise<Discovery> => {
-            const response = await fetcher(`${valueOf(options.issuer).replace(/\/$/u, "")}/.well-known/openid-configuration`, { headers: { accept: "application/json" } })
-            const document = recordOf(await response.json().catch(() => undefined))
+            const { response, body } = await timed(async (signal) => {
+                const answered = await fetcher(`${valueOf(options.issuer).replace(/\/$/u, "")}/.well-known/openid-configuration`, { headers: { accept: "application/json" }, ...(signal === undefined ? {} : { signal }) })
+                return { response: answered, body: await answered.json().catch(() => undefined) }
+            })
+            const document = recordOf(body)
             const { authorization_endpoint: authorization, token_endpoint: tokenEndpoint, end_session_endpoint: endSession, issuer } = document
             if (!response.ok || issuer !== valueOf(options.issuer) || typeof authorization !== "string" || typeof tokenEndpoint !== "string") throw new Error(OIDC_CLIENT_CODES.Provider)
             return { authorization, token: tokenEndpoint, endSession: typeof endSession === "string" ? endSession : undefined }
@@ -262,21 +291,25 @@ export const createOidcClient = (options: OidcClientOptions): OidcAuthClient => 
 
     const tokenRequest = async (form: Record<string, string>): Promise<{ readonly status: number; readonly body: unknown }> => {
         const { token: endpoint } = await discover()
-        const response = await fetcher(endpoint, {
-            method: "POST",
-            headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
-            body: new URLSearchParams({ client_id: options.clientId, ...form }).toString(),
+        return timed(async (signal) => {
+            const response = await fetcher(endpoint, {
+                method: "POST",
+                headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
+                body: new URLSearchParams({ client_id: options.clientId, ...form }).toString(),
+                ...(signal === undefined ? {} : { signal }),
+            })
+            return { status: response.status, body: await response.json().catch(() => undefined) }
         })
-        return { status: response.status, body: await response.json().catch(() => undefined) }
     }
 
     /** True when the answer to a refresh says the session is over: the provider refused the refresh token (401, 403, or 400 `invalid_grant`). A 429, a 5xx or a lost connection never ends a session. */
     const endsSession = (status: number, body: unknown): boolean => status === 401 || status === 403 || (status === 400 && recordOf(body).error === "invalid_grant")
 
-    const requestRefresh = async (attempt = 1): Promise<string | undefined> => {
+    // `since` is `turn` when the refresh began: once it moved, neither a grant nor a refusal of this refresh counts.
+    const requestRefresh = async (since: number, attempt = 1): Promise<string | undefined> => {
         const retry = async (): Promise<string | undefined> => {
             await pause(retryBaseMs * attempt)
-            return requestRefresh(attempt + 1)
+            return turn === since ? requestRefresh(since, attempt + 1) : token
         }
         const held = refreshToken
         if (held === undefined) {
@@ -285,6 +318,7 @@ export const createOidcClient = (options: OidcClientOptions): OidcAuthClient => 
         }
         try {
             const answer = await tokenRequest({ grant_type: "refresh_token", refresh_token: held })
+            if (turn !== since) return token
             if (answer.status === 200) {
                 const grant = grantOf(answer.body)
                 if (grant === undefined) return undefined
@@ -298,13 +332,15 @@ export const createOidcClient = (options: OidcClientOptions): OidcAuthClient => 
             }
             if ((answer.status === 429 || answer.status >= 500) && attempt < attemptsMax) return await retry()
             return undefined
-        } catch {
+        } catch (error) {
+            if (turn !== since) return token
+            if (error instanceof ProviderTimeout) return undefined
             return attempt < attemptsMax ? retry() : undefined
         }
     }
 
     // Many requests answered 401 together refresh once: the others await the one in flight.
-    const flight = createSingleFlight(() => requestRefresh())
+    const flight = createSingleFlight(() => requestRefresh(turn))
     const renew = (): Promise<string | undefined> => flight.run()
 
     const accessToken = async (): Promise<string | undefined> => (token !== undefined && expiresAt - refreshAheadMs > now() ? token : renew())

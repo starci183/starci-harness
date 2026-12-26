@@ -1,7 +1,7 @@
 "use client"
 
 import { useTranslations } from "next-intl"
-import { useSession, useSignIn, type SignInFailure } from "@/hooks/auth"
+import { useRetrySession, useSession, useSignIn, type SignInFailure } from "@/hooks/auth"
 import { SignInFormBase } from "./component"
 
 interface SignInCredentials {
@@ -16,12 +16,17 @@ const credentialsOf = (input: FormData): SignInCredentials | undefined => {
     return typeof email === "string" && typeof password === "string" ? { email, password } : undefined
 }
 
-/** The sign-in form of a signed-out reader; the session effect moves the reader to signed in on success. */
+/**
+ * The sign-in form of a signed-out reader, of one whose session nobody could be asked about (the form stays usable then, under a
+ * notice with a retry) and of one whose first answer is late. The session effect moves the reader to signed in on success.
+ */
 export const SignInForm = () => {
     const session = useSession()
     const t = useTranslations("app.signIn")
     const { failure, pending, signIn, reject } = useSignIn()
-    if (session.status !== "signed-out") return null
+    const { pending: retrying, retry } = useRetrySession()
+    const isUnreachable = session.unreachable === true
+    if (session.status === "signed-in" || (session.status === "unknown" && !isUnreachable && session.isLate !== true)) return null
     const failureMessages = {
         refused: t("refused"),
         invalid: t("invalid"),
@@ -41,8 +46,9 @@ export const SignInForm = () => {
                 submitLabel: pending ? t("working") : t("submit"),
                 pending,
                 errorMessage: failure === undefined ? undefined : failureMessages[failure],
+                ...(isUnreachable ? { unreachable: { message: t("unreachable"), retryLabel: t("retry"), pending: retrying } } : {}),
             }}
-            on={{ submit }}
+            on={{ submit, retry }}
         />
     )
 }

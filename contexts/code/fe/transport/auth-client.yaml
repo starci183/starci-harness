@@ -1,7 +1,7 @@
 ask: What does `modules/auth` give the app?
 answer: >-
   The session issuer's client: sign-in, sign-up, sign-out and password actions, the session, the access-token getter the
-  Apollo links and the event stream read, and an auth-change subscription, as one `@starci/auth/client` instance
+  Apollo links and the event stream read, and an auth-change subscription and whether the back end could be reached, as one `@starci/auth/client` instance
   (`modules/auth/client.ts`) over the app's own back-end auth doors (`/auth/...`: login, signup, refresh, logout,
   password reset, resend verification).
 rows:
@@ -9,7 +9,9 @@ rows:
   - { when: the refresh token, then: never reaches script; the access token lives in the client's memory }
   - { when: overlapping callers, then: share one refresh }
   - { when: a refresh answers 401 or 403, then: sign the reader out }
-  - { when: "a refresh answers 429, a server error or a lost connection", then: retry and keep the session }
+  - { when: "a refresh answers 429, a server error, a lost connection or nothing within its limit", then: "retry, keep the session and sign nobody out: `onUnreachable` reports it" }
+  - { when: "the back end could not be reached and no session is known", then: "the sign-in surface says so above a form that stays usable, with a retry that calls `refreshAccessToken`; never an empty page" }
+  - { when: the first answer about the session is late (one second), then: "the sign-in form stands without it, and the session still moves the reader to signed in when it comes" }
 why: The back end authorizes every read and write; the front end only proves who the user is and holds no credential.
 held: ["fe-stack-import: R244", "fetch-only-in-api-client: R50", "no-shared-transport-state: R50",
   "`transport-owner` refuses a transport library, `fetch` and module-level state in `modules/auth`: the package owns the doors"]
