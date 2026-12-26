@@ -24,7 +24,7 @@ export const Full: Story = {
         <div style={{ height: '30rem', border: '1px solid var(--separator)' }}>
           <GraphView nodes={GRAPH_NODES} edges={GRAPH_EDGES} bounds={GRAPH_BOUNDS} labels={GRAPH_LABELS} settings={settings} onSettingsChange={setSettings} onOpen={(node) => setOpened(node.label)} />
         </div>
-        <p role="status">Mở: {opened} · cỡ nút {settings.nodeSize} · lực đẩy {settings.repel}</p>
+        <p role="status">Mở: {opened} · cỡ nút {settings.nodeSize} · lực đẩy {settings.repel} · khoảng cách {settings.linkDistance} · hướng tâm {settings.centre}</p>
       </>
     );
   },

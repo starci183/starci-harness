@@ -9,6 +9,7 @@ import {
     GRAPH_VIEW_LABEL,
     edgeLine,
     groupColourOf,
+    hasSeveralClusters,
     visibleGraph,
     type GraphViewBounds,
     type GraphViewColour,
@@ -116,10 +117,10 @@ const SwitchRow = ({ label, isSelected, onChange }: { readonly label: string; re
     </div>
 )
 
-type PanelProps = { readonly settings: GraphViewSettings; readonly onChange: (next: GraphViewSettings) => void; readonly labels: GraphViewLabels }
+type PanelProps = { readonly settings: GraphViewSettings; readonly onChange: (next: GraphViewSettings) => void; readonly labels: GraphViewLabels; /** The drawn graph is in two or more clusters: the centre force is offered. */ readonly hasClusters: boolean }
 
 /** The settings: filters, colour groups, display and forces, each a section that folds (GraphView's floating panel, KnowledgeGraph's popover). */
-export const SettingsPanel = ({ settings, onChange, labels }: PanelProps) => {
+export const SettingsPanel = ({ settings, onChange, labels, hasClusters }: PanelProps) => {
     const set = <K extends keyof GraphViewSettings>(key: K, value: GraphViewSettings[K]): void => onChange({ ...settings, [key]: value })
     const base = useId()
     const setGroup = (index: number, patch: Partial<GraphViewSettings["groups"][number]>): void =>
@@ -186,7 +187,7 @@ export const SettingsPanel = ({ settings, onChange, labels }: PanelProps) => {
                     <div className="starci-graph-view-section">
                         <SliderRow label={labels.repel} value={settings.repel} min={0.2} max={3} step={0.1} onChange={(value) => set("repel", value)} />
                         <SliderRow label={labels.linkDistance} value={settings.linkDistance} min={0.2} max={3} step={0.1} onChange={(value) => set("linkDistance", value)} />
-                        <SliderRow label={labels.centre} value={settings.centre} min={0.2} max={3} step={0.1} onChange={(value) => set("centre", value)} />
+                        {hasClusters ? <SliderRow label={labels.centre} value={settings.centre} min={0.2} max={3} step={0.1} onChange={(value) => set("centre", value)} /> : null}
                     </div>
                 }
             />
@@ -475,7 +476,7 @@ export const GraphView = ({ nodes, edges, bounds, labels, settings: given, onSet
                     <IconButton source={HeroAdjustmentsHorizontal} label={labels.settings} isActive={isPanelOpen} aria-expanded={isPanelOpen} onPress={() => setPanelOpen((open) => !open)} />
                     {isPanelOpen ? (
                         <div className="starci-graph-view-panel" role="region" aria-label={labels.settings}>
-                            <SettingsPanel settings={settings} onChange={changeSettings} labels={labels} />
+                            <SettingsPanel settings={settings} onChange={changeSettings} labels={labels} hasClusters={hasSeveralClusters(shown.nodes, shown.edges)} />
                         </div>
                     ) : null}
                 </div>

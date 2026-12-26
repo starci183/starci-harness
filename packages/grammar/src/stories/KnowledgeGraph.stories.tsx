@@ -25,7 +25,7 @@ export const Full: Story = {
         <div style={{ height: '36rem' }}>
           <KnowledgeGraph nodes={KNOWLEDGE_NODES} edges={KNOWLEDGE_EDGES} bounds={KNOWLEDGE_BOUNDS} labels={{ ...GRAPH_LABELS, minimap: 'Bản đồ thu nhỏ' }} settings={settings} onSettingsChange={setSettings} onOpen={(node) => setOpened(node.label)} />
         </div>
-        <p role="status">Mở: {opened} · cỡ nút {settings.nodeSize} · lực đẩy {settings.repel}</p>
+        <p role="status">Mở: {opened} · cỡ nút {settings.nodeSize} · lực đẩy {settings.repel} · khoảng cách {settings.linkDistance} · hướng tâm {settings.centre}</p>
       </>
     );
   },
