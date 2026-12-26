@@ -616,7 +616,7 @@ pins:
     side: fe
     why: 'the code editor (fe-stack code).'
   'mermaid':
-    version: 11.16.0
+    version: 11.16.1
     group: ui
     side: fe
     why: 'runtime dependency of @starci/grammar for MermaidDiagram (fe-stack diagrams), imported lazily on the first diagram and themed from the grammar root; apps render diagrams through MermaidDiagram and never import mermaid.'
@@ -676,6 +676,11 @@ pins:
     group: framework
     side: be
     why: 'an npm override of every app root and of the examples, never a declared dependency: @nestjs/platform-express 11.2.x (and 12.x) depends on exactly multer 2.4.0, which npm audit --audit-level=high reports (GHSA-q7qp-rjg7-q26m, a denial of service through a pending asynchronous fileFilter after request teardown, published 2026-10-24). 2.5.0 is the fixed release on the same major. DROP this pin and the override when a @nestjs/platform-express release depends on multer 2.5.0 or later.'
+  'ws':
+    version: 8.23.1
+    group: framework
+    side: be
+    why: 'an npm override of every app root, never a declared dependency: @nestjs/graphql 13.x depends on exactly ws 8.21.3, which npm audit --audit-level=high reports (GHSA-37g9-w4hg-h9qr, memory exhaustion through unbounded automatic pongs, fixed in 8.23.0). 8.23.1 is a fixed release on the same major, the one @nestjs/graphql 14 takes. DROP this pin and the override when @nestjs/graphql 14 is adopted.'
   '@nestjs/apollo':
     version: 13.4.5
     group: framework
