@@ -4,6 +4,8 @@ Earlier history is in git.
 
 ## 1.0.49 - 2026-12-26
 
+- Changed: the CLI requires @starci/hfs@6.18.97, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
+
 - Fixed: over an open overlay on a narrow window the toasts leave its head and commands free, with `@starci/grammar` 0.64.136. App follow-up: none.
 - Fixed: `release publish` logs what npm said for each package it accepted, and all of it for one the registry never serves, where an accepted publish left no word in CI's log. App follow-up: none.
 - Fixed: `cache-verify` on main went red at every release, its 40 minute run ending after npm served the pins and before the CLI followed them; it now writes that skew as a note (`check pins --note-own-version`). The release gate and publication refuse it as before. App follow-up: none.
