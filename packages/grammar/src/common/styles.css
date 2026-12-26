@@ -6282,7 +6282,7 @@
     /*
      * MarkerContext (Law 7): when an item IconTile sits inside a Timeline marker (`data-grammar-in-marker`, `data-grammar-marker-host="timeline"`),
      * IconTile itself owns the dot-and-arc presentation: waiting/skipped/notRun draw the bare grey dot without a plate or ring, and running draws
-     * the dot with a thin arc turning around it, both in the running tone (info) (still under reduced motion).
+     * the dot with a thin arc turning around it, both amber (warning) (still under reduced motion).
      */
     .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"] .starci-core-icon-tile-dot {
         display: block;
@@ -9826,13 +9826,13 @@
     }
 
     .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"][data-grammar-mark-state="running"]::before{
-        border: var(--grammar-ring-width) solid var(--info-soft) !important;
-        border-block-start-color: var(--info) !important;
+        border: var(--grammar-ring-width) solid var(--warning-soft) !important;
+        border-block-start-color: var(--warning) !important;
         border-radius: var(--grammar-radius-round) !important;
     }
 
     .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"][data-grammar-mark-state="running"] .starci-core-icon-tile-dot{
-        background: var(--info) !important;
+        background: var(--warning) !important;
     }
 
     @media (forced-colors: active){

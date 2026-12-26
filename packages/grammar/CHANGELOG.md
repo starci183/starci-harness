@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.137 - 2026-12-26
+
+- Changed: the running step of a `Timeline` (the round dot and its turning arc) is amber (`--warning`), no longer info blue. Badges and tiles outside a timeline keep their tone.
+
 ## 0.64.136 - 2026-12-26
 
 - Fixed: below 1024 wide with an overlay open, standing toasts covered its submit button until each was closed. The newest is drawn alone and the others are counted in the "+N" row, and the toasts leave the overlay's head and footer free, also for an overlay opened after them. App follow-up: none.
