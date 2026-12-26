@@ -8,7 +8,7 @@
  * and the guarded writes, and nothing else writes it.
  *
  * Everything is found by TYPE ORIGIN (the `JobClaims`, `JobStep`, `ClaimedJob`, `JobProgressTopic`, `defineJob` and `FencedProcessor`
- * declared by `platform/jobs`, the `Effects` port of `@starci/jobs`, the `RealtimeHub` of `platform/realtime`, the entity class
+ * declared by `platform/jobs` or by `@starci/jobs`, the `Effects` port of `@starci/jobs`, the `RealtimeHub` of `platform/realtime`, the entity class
  * declared by that owner, typeorm receivers and query builders) and by the slot view (`be.feature.jobs.steps`, `be.feature.jobs`,
  * `be.queues`); the only names read are the contract's own members `once` (with its `act` and `confirm`), `next`, `progress`, `topic`,
  * `jobId` and `expectedFencingToken`.
@@ -401,10 +401,11 @@ const returnsProgressTopic = (checker: ts.TypeChecker, hfs: HfsView, type: ts.Ty
 export const jobProgressShape: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "A `defineJob` `progress.topic` is a function whose declared return type is `JobProgressTopic` of `@starci/jobs` (principal first), and a function that takes a `ClaimedJob` never calls the `RealtimeHub`: it reports through `JobProgress`." },
+        docs: { description: "A `defineJob` `progress.topic` is a function whose declared return type is `JobProgressTopic` of `@starci/jobs` (principal first), and a function that takes a `ClaimedJob` never calls the `RealtimeHub`, nor does any file of `features/jobs`: progress is reported through `JobProgress`." },
         schema: [],
         messages: {
             topic: "The `progress.topic` of this job does not return a `JobProgressTopic` of `@starci/jobs`. A progress topic is principal first, then the chain root, so a client can only read what its principal owns: build it with a function whose declared return type is `JobProgressTopic`, never an object literal or a string.",
+            jobHub: "`{{call}}` publishes to the realtime hub from a job. A job never tells a client itself: declare `progress: { topic }` on the job and report step progress through `JobProgress.report(job, done, total, labelKey)`; the app's one job-progress door follows it.",
             hub: "`{{call}}` publishes to the realtime hub from a function that takes a `ClaimedJob`. The progress of a job is a view the jobs frame publishes after commit: report step progress through `JobProgress.report(job, done, total, labelKey)`, which stores it on the job row first.",
         },
     },
@@ -413,7 +414,8 @@ export const jobProgressShape: RuleModule = {
         const file = context.filename
         const inQueues = hfs.slotOf(file) === "be.queues"
         const inDomain = hfs.tierOf(file) === "domain"
-        if (!inQueues && !inDomain) return {}
+        const inJobs = (hfs.slotOf(file) ?? "").startsWith("be.feature.jobs")
+        if (!inQueues && !inDomain && !inJobs) return {}
         const { checker, toTs } = typed(context)
         return {
             CallExpression(node) {
@@ -428,9 +430,9 @@ export const jobProgressShape: RuleModule = {
                     return
                 }
                 const callee = node.callee
-                if (!inDomain || callee.type !== "MemberExpression" || callee.computed) return
-                if (!isRealtimeHubType(context, callee.object) || !insideJobFunction(context, node)) return
-                context.report({ node, messageId: "hub", data: { call: context.sourceCode.getText(callee) } })
+                if (!(inDomain || inJobs) || callee.type !== "MemberExpression" || callee.computed) return
+                if (!isRealtimeHubType(context, callee.object) || (inDomain && !insideJobFunction(context, node))) return
+                context.report({ node, messageId: inJobs ? "jobHub" : "hub", data: { call: context.sourceCode.getText(callee) } })
             },
         }
     },

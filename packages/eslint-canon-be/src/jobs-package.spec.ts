@@ -88,6 +88,23 @@ test("a job declared with the package names only jobs that exist, and a principa
     })
 })
 
+test("a job never calls the hub itself, and the types of the package are known through the app's re-export", () => {
+    const head = `import type { RealtimeHub } from "@modules/platform/realtime"\n`
+    const telling = `${head}export class MailStep { constructor(private readonly hub: RealtimeHub) {}\n run(): void { this.hub.publish("sent:a", {}) } }`
+    const reexported = `import { defineJob, type JobProgressTopic } from "@modules/platform/jobs-reexport"
+const guard = (value: unknown): value is { id: string } => typeof value === "object"
+export const topicOf = (payload: { id: string }): JobProgressTopic => ({ principalId: payload.id, root: payload.id })
+export const OTHER_JOB = defineJob<{ id: string }>({ name: "search.other", queue: "search", ladder: "background", guard, onceKey: (payload) => payload.id, next: [], effects: [], progress: `
+    tester.run("job-progress-shape", jobProgressShape, {
+        valid: [{ filename: QUEUE_JOBS, code: `${reexported}{ topic: topicOf } })` }],
+        invalid: [
+            { filename: STEP, code: telling, errors: [{ messageId: "jobHub" }] },
+            { filename: PROCESSOR, code: telling, errors: [{ messageId: "jobHub" }] },
+            { filename: QUEUE_JOBS, code: `${reexported}{ topic: (payload: { id: string }) => ({ principalId: payload.id, root: payload.id }) } })`, errors: [{ messageId: "topic" }] },
+        ],
+    })
+})
+
 test("the outbox of the package is written in the transaction of a domain service", () => {
     const head = `import type { EntityManager } from "typeorm"\nimport type { QueueOutbox } from "@starci/jobs"\n`
     const write = (tier: string, manager: string): string => `${head}export class ${tier} { constructor(private readonly em: EntityManager, private readonly outbox: QueueOutbox) {}\n async run(tx: EntityManager): Promise<void> { await this.outbox.write(${manager}, "search", { id: "a" }, {}); void tx } }`
