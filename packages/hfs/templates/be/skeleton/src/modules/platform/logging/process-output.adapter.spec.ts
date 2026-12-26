@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events"
 import { Writable } from "node:stream"
 import { mock } from "@starci/jest-preset"
-import { backlogGate, BACKLOG_BYTES, drainOutputAtExit, type ProcessHost } from "./process-output.adapter"
+import { backlogGate, BACKLOG_BYTES, drainOutputAtExit, ENDS_PROCESS, type ProcessHost } from "./process-output.adapter"
 import type { Logger } from "./logging.port"
 
 /** A stream whose reader stands still until `read` is called. */
@@ -70,6 +70,15 @@ describe("drainOutputAtExit", () => {
         expect(ended).toEqual([])
         await out.read()
         expect(ended).toEqual(["exit 1"])
+    })
+
+    it("marks its crash listener as one that ends the process, and says so also for an error already logged", () => {
+        const { events, host } = fakeProcess()
+        const logger = mock<Logger>()
+        drainOutputAtExit(logger, undefined, host, () => new AbortController().signal)
+        expect(events.listeners("uncaughtException").map((listener) => Reflect.get(listener, ENDS_PROCESS))).toEqual([true])
+        events.emit("uncaughtException", new Error("boom"), "uncaughtException")
+        expect(logger.warn).toHaveBeenCalledWith("process.ending", { origin: "uncaughtException" })
     })
 
     it("stops taking work at the crash and exits once that is done", async () => {

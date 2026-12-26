@@ -6,7 +6,7 @@ Versioned history starts at beta; earlier history is in git.
 
 - Fixed: a back end of the skeleton no longer loses the lines waiting in the pipe when it stops or crashes: `drainOutputAtExit` waits for them, 5 s at most. A reader of the output that stops never holds the process: past 16 MB per stream lines are dropped and counted (`code/be/logging/line`). A stop signal ends the first process of a container with status 143 (130 for SIGINT).
 - Changed: a push of the skeleton logger to Loki carries level, event, time, correlationId, errorName and errorCode alone (`code/be/logging/loki`).
-  App follow-up, for every back end that holds the skeleton logger: take `json-logger.service.ts`, `loki-transport.adapter.ts`, `process-output.adapter.ts`, their specs, `logging.log-events.ts` and `index.ts`, and call `drainOutputAtExit(logger, () => app.close())` in each server `main.ts` (`drainOutputAtExit(logger)` in a command line). A service in `logPush` then shows no error message or stack in Grafana.
+  App follow-up, for every back end that holds the skeleton logger: take `json-logger.service.ts`, `loki-transport.adapter.ts`, `process-output.adapter.ts`, their specs, `logging.log-events.ts` and `index.ts`, and call `drainOutputAtExit` in each server `main.ts` with what closes the listener and then the app, as the template does (`app.close()` alone in a process without a listener, `drainOutputAtExit(logger)` in a command line). The drain needs `@starci/monitor` 0.1.2 in an app that takes the monitor: an older one loses the error that ends the process. A service in `logPush` then shows no error message or stack in Grafana.
 
 ## 6.18.96 - 2026-12-26
 

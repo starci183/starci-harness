@@ -22,6 +22,8 @@ export enum LoggingLogEvent {
     LokiUnreachable = "platform.logging.loki.unreachable",
     /** The reader of stdout or stderr fell too far behind: lines were dropped, and this one counts them once it is back. */
     OutputLinesLost = "platform.logging.output.lost",
-    /** An uncaught error or rejection ends the process. */
+    /** An uncaught error or rejection: the error, unless it was logged before. */
     ProcessCrashed = "process.crashed",
+    /** The process ends because of an uncaught error or rejection. */
+    ProcessEnding = "process.ending",
 }

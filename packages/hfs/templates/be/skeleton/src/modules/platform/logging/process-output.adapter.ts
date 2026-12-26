@@ -14,6 +14,12 @@ export const BACKLOG_BYTES: number = 16 * 1024 * 1024
 /** How long the end of the process waits for the reader: under the grace period a platform gives before it kills. */
 export const DRAIN_MS: number = 5_000
 
+/**
+ * The mark of an `uncaughtException` listener that ends the process. A reporter reads it (`@starci/monitor` 0.1.2): without it any listener
+ * means the process lives on, and the error that ends it is sent in passing and lost with the process.
+ */
+export const ENDS_PROCESS: unique symbol = Symbol.for("starci.ends-process")
+
 /** The stop signals and the exit status each stands for. */
 const STOP_SIGNALS = [
     ["SIGTERM", 143],
@@ -92,14 +98,17 @@ export const drainOutputAtExit = (
     deadline: () => AbortSignal = () => AbortSignal.timeout(DRAIN_MS),
 ): void => {
     let crashing = false
-    host.on("uncaughtException", (cause, origin) => {
+    const crashed = (cause: unknown, origin: unknown): void => {
+        // The logger writes a cause once; this line says that the process ends, whoever logged the error before.
+        logger.warn(LoggingLogEvent.ProcessEnding, { origin })
         logger.error(LoggingLogEvent.ProcessCrashed, cause, { origin })
         if (crashing) return
         crashing = true
         const bound = deadline()
         const stopped = Promise.race([stopWork().catch((error: unknown) => logger.error(LoggingLogEvent.ProcessCrashed, error)), passed(bound)])
         void stopped.then(() => drained(host, bound)).then(() => host.exit(1))
-    })
+    }
+    host.on("uncaughtException", Object.assign(crashed, { [ENDS_PROCESS]: true }))
     for (const [signal, status] of STOP_SIGNALS) {
         const last = (): void => {
             if (host.listenerCount(signal) > 1) return
