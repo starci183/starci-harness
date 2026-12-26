@@ -76,9 +76,9 @@ export class QueueWorkers implements QueueWorkerRegistry, QueueRedelivery, OnApp
         await Promise.all(this.#ownSchedulers().map((scheduler) => this.#register(scheduler)))
         this.#started = true
         const queues = this.worked()
-        const { metrics, clock } = this.#host
+        const { metrics } = this.#host
         metrics.backlog(() => this.#transport.backlog(queues))
-        const reader = new QueueStateReader(this.#manager, this.#options.schema, clock)
+        const reader = new QueueStateReader(this.#manager, this.#options.schema, this.#host, this.#transport)
         metrics.state?.(() => reader.read(queues, this.#ownSchedulers()))
     }
 

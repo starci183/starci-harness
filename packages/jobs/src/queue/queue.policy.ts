@@ -40,6 +40,12 @@ export const FOREIGN_TICK_WAIT_MS = 15_000
 /** The queue of the sweep of parked jobs. Every process that works jobs works it, whatever `only` and `skip` say: without it no parked job would be handed back. */
 export const PARKED_JOBS_SWEEP_QUEUE = "platform.jobs.sweep"
 
+/** The name the jobs of every queue that no process works are counted under: a queue whose job was removed, or one that every process skips. No queue of an app has it. */
+export const UNWORKED_QUEUES = "platform.jobs.unworked"
+
+/** How long the read of the state waits for the broker to say who works a queue, in milliseconds: whoever reads it, such as a scrape, waits for the numbers of the database too. */
+export const WORKED_WITHIN_MS = 1000
+
 /** How long a process that stops lets its running jobs settle, while the database is still there. */
 export const DRAIN_MS = 5000
 

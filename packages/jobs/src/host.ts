@@ -89,8 +89,9 @@ export interface JobsScheduleState {
     readonly everySeconds?: number
 }
 
-/** How the jobs of the queues a process works stand in the database. It is the same for every process that works them. */
+/** How the jobs of the queues a process works stand in the database. It is the same for every process that works them, so several processes are read as the greatest of them and never added up. */
 export interface JobsState {
+    /** Every queue the process works, then `UNWORKED_QUEUES`: the rows of the queues no process works, together. That one is left out while the broker does not say who works what. */
     readonly queues: readonly JobsQueueState[]
     readonly schedules: readonly JobsScheduleState[]
 }
