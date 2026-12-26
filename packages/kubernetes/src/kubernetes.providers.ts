@@ -2,12 +2,18 @@ import type { Provider } from "@nestjs/common"
 import type { KubeConfig } from "@kubernetes/client-node"
 import { apisOf, loadKubeConfig, namespaceOf, offApis } from "./client.ts"
 import type { KubernetesApis } from "./client.ts"
+import { KubernetesClusters } from "./clusters.ts"
 import { KubernetesJobs } from "./jobs.ts"
+import { KubernetesObjects } from "./objects.ts"
+import { KubernetesPods } from "./pods.ts"
 import {
     KUBERNETES_APIS,
+    KUBERNETES_CLUSTERS,
     KUBERNETES_CONFIG,
     KUBERNETES_JOBS,
     KUBERNETES_NAMESPACE,
+    KUBERNETES_OBJECTS,
+    KUBERNETES_PODS,
     KUBERNETES_SECRETS,
     KUBERNETES_SETTINGS,
     KUBERNETES_WORKLOADS,
@@ -47,11 +53,14 @@ export const createApisProvider = (): Provider => ({
     useFactory: (config: KubeConfig | null): KubernetesApis => (config === null ? offApis() : apisOf(config)),
 })
 
-/** The three services over the clients. */
+/** The services over the clients, and the opener of further clusters. */
 export const createServiceProviders = (): Provider[] => [
     { provide: KUBERNETES_JOBS, inject: [KUBERNETES_APIS, KUBERNETES_SETTINGS], useFactory: (apis: KubernetesApis, settings: KubernetesSettings): KubernetesJobs => new KubernetesJobs(apis, settings) },
     { provide: KUBERNETES_SECRETS, inject: [KUBERNETES_APIS, KUBERNETES_SETTINGS], useFactory: (apis: KubernetesApis, settings: KubernetesSettings): KubernetesSecrets => new KubernetesSecrets(apis, settings) },
     { provide: KUBERNETES_WORKLOADS, inject: [KUBERNETES_APIS, KUBERNETES_SETTINGS], useFactory: (apis: KubernetesApis, settings: KubernetesSettings): KubernetesWorkloads => new KubernetesWorkloads(apis, settings) },
+    { provide: KUBERNETES_OBJECTS, inject: [KUBERNETES_APIS, KUBERNETES_SETTINGS], useFactory: (apis: KubernetesApis, settings: KubernetesSettings): KubernetesObjects => new KubernetesObjects(apis, settings) },
+    { provide: KUBERNETES_PODS, inject: [KUBERNETES_APIS, KUBERNETES_SETTINGS], useFactory: (apis: KubernetesApis, settings: KubernetesSettings): KubernetesPods => new KubernetesPods(apis, settings) },
+    { provide: KUBERNETES_CLUSTERS, inject: [MODULE_OPTIONS_TOKEN], useFactory: (options: KubernetesOptions): KubernetesClusters => new KubernetesClusters(options) },
 ]
 
 /** The providers of the module and the tokens it exports. */
@@ -63,5 +72,5 @@ export interface KubernetesProviderSet {
 /** Every provider of the module, and the tokens it exports (the services and the namespace; never the raw clients). */
 export const kubernetesProviders = (): KubernetesProviderSet => ({
     providers: [createKubeConfigProvider(), createNamespaceProvider(), createSettingsProvider(), createApisProvider(), ...createServiceProviders()],
-    exports: [KUBERNETES_JOBS, KUBERNETES_SECRETS, KUBERNETES_WORKLOADS, KUBERNETES_NAMESPACE],
+    exports: [KUBERNETES_JOBS, KUBERNETES_SECRETS, KUBERNETES_WORKLOADS, KUBERNETES_OBJECTS, KUBERNETES_PODS, KUBERNETES_CLUSTERS, KUBERNETES_NAMESPACE],
 })

@@ -1,7 +1,10 @@
+import { Readable } from "node:stream"
+import type { Writable } from "node:stream"
 import { ApiException, HttpMethod, RequestContext } from "@kubernetes/client-node"
-import type { ConfigurationOptions, V1Job, V1JobList, V1Pod, V1PodList } from "@kubernetes/client-node"
-import type { AppsApi, CoreApi, JobsApi, KubernetesApis, WatchApi } from "./client.ts"
+import type { ConfigurationOptions, V1Job, V1JobList, V1Pod, V1PodList, V1Status } from "@kubernetes/client-node"
+import type { AppsApi, CoreApi, ExecApi, JobsApi, KubernetesApis, LogApi, LogQuery, ObjectsApi, WatchApi } from "./client.ts"
 import type { KubernetesClock, KubernetesSettings, KubernetesTimer } from "./kubernetes.options.ts"
+import type { WorkloadObject } from "./workloads.ts"
 
 /** One call the fake received: the method, the object parameter and the request options. */
 export interface RecordedCall {
@@ -138,7 +141,7 @@ export class FakeApis implements KubernetesApis {
     /** Opens the stream a `watchHang` call held back. */
     openLate: () => void = () => undefined
     pods: V1Pod[] = []
-    log = ""
+    podLog = ""
     failWith: Error | null = null
     hang = false
 
@@ -159,11 +162,20 @@ export class FakeApis implements KubernetesApis {
 
     readonly core: CoreApi = {
         listNamespacedPod: (param, options) => this.#answer("listNamespacedPod", param, options, (): V1PodList => ({ items: this.pods })),
-        readNamespacedPodLog: (param, options) => this.#answer("readNamespacedPodLog", param, options, () => this.log),
+        readNamespacedPodLog: (param, options) => this.#answer("readNamespacedPodLog", param, options, () => this.podLog),
         patchNamespacedSecret: (param, options) => this.#answer("patchNamespacedSecret", param, options, () => ({ metadata: { name: param.name } })),
     }
 
+    /** The workloads a read answers, in order; the last one repeats. */
+    workloadReads: WorkloadObject[] = []
+
     readonly apps: AppsApi = {
+        readNamespacedDeployment: (param, options) => this.#answer("readNamespacedDeployment", param, options, () => this.#workload()),
+        readNamespacedStatefulSet: (param, options) => this.#answer("readNamespacedStatefulSet", param, options, () => this.#workload()),
+        readNamespacedDaemonSet: (param, options) => this.#answer("readNamespacedDaemonSet", param, options, () => this.#workload()),
+        patchNamespacedDaemonSet: (param, options) => this.#answer("patchNamespacedDaemonSet", param, options, () => ({ metadata: { name: param.name } }) as never),
+        patchNamespacedDeploymentScale: (param, options) => this.#answer("patchNamespacedDeploymentScale", param, options, () => ({ metadata: { name: param.name } })),
+        patchNamespacedStatefulSetScale: (param, options) => this.#answer("patchNamespacedStatefulSetScale", param, options, () => ({ metadata: { name: param.name } })),
         patchNamespacedDeployment: (param, options) => this.#answer("patchNamespacedDeployment", param, options, () => ({ metadata: { name: param.name } })),
         patchNamespacedStatefulSet: (param, options) => this.#answer("patchNamespacedStatefulSet", param, options, () => ({ metadata: { name: param.name } })),
     }
@@ -192,6 +204,78 @@ export class FakeApis implements KubernetesApis {
         },
     }
 
+    /** What `objects.read` answers; null is a 404. */
+    object: Record<string, unknown> | null = null
+    /** What `objects.list` answers, page by page. */
+    objectPages: { items: Record<string, unknown>[]; next?: string }[] = []
+
+    readonly objects: ObjectsApi = {
+        read: ((header: unknown) => {
+            this.calls.push({ method: "objects.read", param: header, options: undefined })
+            if (this.failWith !== null) return Promise.reject(this.failWith)
+            return this.object === null ? Promise.reject(apiFailure(404, "not found", "NotFound")) : Promise.resolve(this.object)
+        }) as ObjectsApi["read"],
+        list: ((...args: unknown[]) =>
+            this.#answer("objects.list", args, undefined, () => {
+                const page = this.objectPages.shift() ?? { items: [] }
+                return { items: page.items, metadata: { _continue: page.next ?? "" } }
+            })) as ObjectsApi["list"],
+        replace: ((body: unknown) => this.#answer("objects.replace", body, undefined, () => body)) as ObjectsApi["replace"],
+        create: ((body: unknown) => this.#answer("objects.create", body, undefined, () => body)) as ObjectsApi["create"],
+        patch: ((body: unknown, ...rest: unknown[]) => this.#answer("objects.patch", [body, ...rest], undefined, () => body)) as ObjectsApi["patch"],
+        delete: (header: unknown, ...rest: unknown[]) =>
+            this.#answer("objects.delete", [header, ...rest], undefined, () => {
+                this.object = null
+                return { kind: "Status" }
+            }),
+    }
+
+    /** What the next exec does with its streams; the default ends with success and no output. */
+    execScript: (io: FakeExecIo) => void = (io) => {
+        io.end({ status: "Success" })
+    }
+    execSocket: FakeSocket | null = null
+
+    readonly exec: ExecApi = {
+        exec: (namespace: string, pod: string, container: string, command: string[], stdout: Writable, stderr: Writable, stdin: Readable | null, _tty: boolean, status: (value: V1Status) => void) => {
+            this.calls.push({ method: "exec", param: { namespace, pod, container, command }, options: undefined })
+            if (this.failWith !== null) return Promise.reject(this.failWith)
+            const socket = new FakeSocket()
+            this.execSocket = socket
+            setImmediate(() => {
+                this.execScript({ stdout, stderr, stdin, socket, end: status })
+            })
+            return Promise.resolve(socket)
+        },
+    }
+
+    /** The followed log: its chunks, and the failure that ends it instead of a clean end. */
+    logChunks: string[] = []
+    logFailure: Error | null = null
+    readonly logQueries: LogQuery[] = []
+
+    readonly log: LogApi = {
+        open: (query) => {
+            this.logQueries.push(query)
+            const failure = this.logFailure
+            const chunks = [...this.logChunks]
+            return Promise.resolve(
+                Readable.from(
+                    (async function* () {
+                        await Promise.resolve()
+                        yield* chunks
+                        if (failure !== null) throw failure
+                    })(),
+                    { objectMode: false },
+                ),
+            )
+        },
+    }
+
+    #workload(): never {
+        return ((this.workloadReads.length > 1 ? this.workloadReads.shift() : this.workloadReads[0]) ?? {}) as never
+    }
+
     /** The newest stream; fails the spec when none was opened. */
     stream(): FakeStream {
         const stream = this.streams.at(-1)
@@ -210,6 +294,35 @@ export class FakeApis implements KubernetesApis {
         if (this.failWith !== null) return Promise.reject(this.failWith)
         return Promise.resolve(value())
     }
+}
+
+/** The socket of a fake exec. */
+export class FakeSocket {
+    bufferedAmount = 0
+    closed = false
+    readonly #listeners = new Map<string, () => void>()
+
+    on(event: "close" | "error", listener: () => void): void {
+        this.#listeners.set(event, listener)
+    }
+
+    close(): void {
+        this.closed = true
+    }
+
+    /** The connection drops. */
+    drop(): void {
+        this.#listeners.get("close")?.()
+    }
+}
+
+/** The streams and the status callback a fake exec hands its script. */
+export interface FakeExecIo {
+    readonly stdout: Writable
+    readonly stderr: Writable
+    readonly stdin: Readable | null
+    readonly socket: FakeSocket
+    readonly end: (status: V1Status) => void
 }
 
 /** The settings of a spec: namespace `jobs`, a short request timeout, the fake clock and timer, and a random source fixed at 0.5. */

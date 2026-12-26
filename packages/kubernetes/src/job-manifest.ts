@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto"
+import { createHash, randomBytes } from "node:crypto"
 import type { V1Container, V1EnvVar, V1Job, V1PodSecurityContext, V1ResourceRequirements, V1SecurityContext, V1Volume, V1VolumeMount } from "@kubernetes/client-node"
 import { invalidSpec } from "./errors.ts"
 import type { JobResources, JobSpec, JobUnsafe, ResourceAmounts } from "./job-spec.ts"
@@ -21,6 +21,8 @@ export const MANAGED_BY_LABEL = "app.kubernetes.io/managed-by"
 export const MANAGED_BY = "starci-kubernetes"
 /** The annotation that records which secure defaults a Job switched off, and why. */
 export const UNSAFE_ANNOTATION = "starci.dev/unsafe"
+/** The annotation of a Job run under a fixed name: the hash of what it was created from. */
+export const SPEC_HASH_ANNOTATION = "starci.dev/spec-sha256"
 /** The name of the Job's one container. */
 export const JOB_CONTAINER = "job"
 
@@ -64,7 +66,7 @@ const envOf = (spec: JobSpec): V1EnvVar[] => {
     const fromSecrets = Object.entries(spec.secretEnv ?? {}).map(
         ([name, source]): V1EnvVar => ({
             name: requireEnvName(name),
-            valueFrom: { secretKeyRef: { name: requireDnsSubdomain("secretEnv.secret", source.secret), key: requireSecretKey(source.key), optional: false } },
+            valueFrom: { secretKeyRef: { name: requireDnsSubdomain("secretEnv.secret", source.secret), key: requireSecretKey(source.key), optional: source.optional === true } },
         }),
     )
     const all = [...plain, ...fromSecrets]
@@ -89,6 +91,12 @@ const volumesOf = (spec: JobSpec): JobVolumes => {
         if (names.has(volume.name) || paths.has(volume.mountPath)) throw invalidSpec("a volume name or mount path is repeated", { field: "volumes" })
         names.add(volume.name)
         paths.add(volume.mountPath)
+        if ("claim" in volume) {
+            const readOnly = volume.readOnly === true
+            volumes.push({ name: volume.name, persistentVolumeClaim: { claimName: requireDnsSubdomain("volumes.claim", volume.claim), readOnly } })
+            mounts.push({ name: volume.name, mountPath: volume.mountPath, ...(readOnly ? { readOnly } : {}) })
+            continue
+        }
         volumes.push({
             name: volume.name,
             emptyDir: { sizeLimit: requireQuantity("volumes.sizeLimit", volume.sizeLimit), ...(volume.medium === undefined ? {} : { medium: volume.medium }) },
@@ -123,6 +131,7 @@ const podSecurityOf = (spec: JobSpec, unsafe: JobUnsafe | undefined): V1PodSecur
         seccompProfile: { type: unsafe?.seccompUnconfined === true ? "Unconfined" : "RuntimeDefault" },
         ...(spec.runAsUser === undefined ? {} : { runAsUser: spec.runAsUser }),
         ...(spec.runAsGroup === undefined ? {} : { runAsGroup: spec.runAsGroup }),
+        ...(spec.fsGroup === undefined ? {} : { fsGroup: requireWhole("fsGroup", spec.fsGroup, 1, 2_147_483_647) }),
     }
 }
 
@@ -133,6 +142,23 @@ const containerSecurityOf = (unsafe: JobUnsafe | undefined): V1SecurityContext =
     privileged: false,
     capabilities: { drop: ["ALL"], ...(unsafe?.addCapabilities === undefined || unsafe.addCapabilities.length === 0 ? {} : { add: [...unsafe.addCapabilities] }) },
 })
+
+/** The same value with its object keys sorted, so two equal specs hash alike. */
+const sorted = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(sorted)
+    if (value === null || typeof value !== "object") return value
+    return Object.fromEntries(
+        Object.entries(value)
+            .sort(([left], [right]) => (left < right ? -1 : 1))
+            .map(([key, entry]) => [key, sorted(entry)]),
+    )
+}
+
+/** The hash of what a Job is created from. */
+const specHashOf = (job: V1Job): string =>
+    createHash("sha256")
+        .update(JSON.stringify(sorted({ labels: job.metadata?.labels, annotations: job.metadata?.annotations, spec: job.spec })))
+        .digest("hex")
 
 /**
  * The batch/v1 Job of a spec, every rule checked before it is built: the name, labels, annotations, image, environment, quantities and
@@ -149,6 +175,8 @@ export const jobManifest = (spec: JobSpec, name: string, namespace: string): V1J
     const podLabels = { ...requireLabels("network.labels", spec.network?.labels ?? {}), ...labels }
     const unsafe = spec.unsafe
     const unsafeFields = unsafe === undefined ? null : unsafeFieldsOf(unsafe)
+    if (spec.annotations?.[SPEC_HASH_ANNOTATION] !== undefined) throw invalidSpec("annotations may not set the spec hash annotation", { field: "annotations", key: SPEC_HASH_ANNOTATION })
+    if ((spec.name === undefined) === (spec.namePrefix === undefined)) throw invalidSpec("a Job takes exactly one of name and namePrefix", { field: "name" })
     if (spec.annotations?.[UNSAFE_ANNOTATION] !== undefined) throw invalidSpec("annotations may not set the unsafe annotation", { field: "annotations", key: UNSAFE_ANNOTATION })
     const annotations = {
         ...requireAnnotations("annotations", spec.annotations ?? {}),
@@ -168,7 +196,7 @@ export const jobManifest = (spec: JobSpec, name: string, namespace: string): V1J
         securityContext: containerSecurityOf(unsafe),
         volumeMounts: mounts,
     }
-    return {
+    const job: V1Job = {
         apiVersion: "batch/v1",
         kind: "Job",
         metadata: { name, namespace, labels, annotations },
@@ -193,4 +221,7 @@ export const jobManifest = (spec: JobSpec, name: string, namespace: string): V1J
             },
         },
     }
+    if (spec.name === undefined) return job
+    job.metadata = { name, namespace, labels, annotations: { ...annotations, [SPEC_HASH_ANNOTATION]: specHashOf(job) } }
+    return job
 }

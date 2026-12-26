@@ -26,3 +26,19 @@ export const InjectKubernetesWorkloads = (): PropertyDecorator & ParameterDecora
 
 /** Injects the namespace the module works in. Parameter type: string. */
 export const InjectKubernetesNamespace = (): PropertyDecorator & ParameterDecorator => Inject(KUBERNETES_NAMESPACE)
+
+/** Token of the `KubernetesObjects` service. */
+export const KUBERNETES_OBJECTS: unique symbol = Symbol.for("@starci/kubernetes/objects")
+/** Token of the `KubernetesPods` service. */
+export const KUBERNETES_PODS: unique symbol = Symbol.for("@starci/kubernetes/pods")
+/** Token of the `KubernetesClusters` opener. */
+export const KUBERNETES_CLUSTERS: unique symbol = Symbol.for("@starci/kubernetes/clusters")
+
+/** Injects the objects service. Parameter type: KubernetesObjects. */
+export const InjectKubernetesObjects = (): PropertyDecorator & ParameterDecorator => Inject(KUBERNETES_OBJECTS)
+
+/** Injects the pods service. Parameter type: KubernetesPods. */
+export const InjectKubernetesPods = (): PropertyDecorator & ParameterDecorator => Inject(KUBERNETES_PODS)
+
+/** Injects the opener of clusters. Parameter type: KubernetesClusters. */
+export const InjectKubernetesClusters = (): PropertyDecorator & ParameterDecorator => Inject(KUBERNETES_CLUSTERS)

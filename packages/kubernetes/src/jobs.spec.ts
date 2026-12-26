@@ -204,7 +204,7 @@ describe("KubernetesJobs.logs", () => {
     it("reads the newest pod's log of the job container with the tail and byte limits", async () => {
         const apis = new FakeApis()
         apis.pods = [pod("import-abcdefgh-old", "2026-12-17T08:00:00Z"), pod("import-abcdefgh-new", "2026-12-17T08:05:00Z"), pod("import-abcdefgh-mid", "2026-12-17T08:02:00Z")]
-        apis.log = "line 1\nline 2\n"
+        apis.podLog = "line 1\nline 2\n"
         const logs = await new KubernetesJobs(apis, testSettings()).logs("import-abcdefgh", { tailLines: 50, limitBytes: 4_096 })
         assert.deepEqual(logs, { pod: "import-abcdefgh-new", text: "line 1\nline 2\n" })
         assert.deepEqual(apis.callsOf("listNamespacedPod")[0]?.param, { namespace: "jobs", labelSelector: "job-name=import-abcdefgh" })
@@ -214,7 +214,7 @@ describe("KubernetesJobs.logs", () => {
     it("defaults to 1000 lines and 1 MiB, and cuts an answer over the byte limit without splitting a character", async () => {
         const apis = new FakeApis()
         apis.pods = [pod("p", "2026-12-17T08:00:00Z")]
-        apis.log = "ab€cd"
+        apis.podLog = "ab€cd"
         const jobs = new KubernetesJobs(apis, testSettings())
         await jobs.logs("import-abcdefgh")
         assert.deepEqual(apis.callsOf("readNamespacedPodLog")[0]?.param, { name: "p", namespace: "jobs", container: "job", tailLines: 1_000, limitBytes: 1_048_576 })

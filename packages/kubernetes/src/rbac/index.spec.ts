@@ -19,13 +19,13 @@ const ruleFor = (rules: readonly PolicyRule[], group: string, resource: string):
     rules.find((rule) => rule.apiGroups.includes(group) && rule.resources.includes(resource))
 
 describe("rbacFor", () => {
-    const rbac = rbacFor({ component: "builder", namespace: "apps", capabilities: everything, labels: { "app.kubernetes.io/part-of": "nivo" } })
+    const rbac = rbacFor({ component: "builder", namespace: "apps", capabilities: everything, labels: { "app.kubernetes.io/part-of": "shop" } })
 
     it("returns one ServiceAccount, one namespaced Role and one RoleBinding of the same name, bound to that account", () => {
         assert.deepEqual(rbac.serviceAccount, {
             apiVersion: "v1",
             kind: "ServiceAccount",
-            metadata: { name: "builder", namespace: "apps", labels: { "app.kubernetes.io/part-of": "nivo", "app.kubernetes.io/component": "builder", "app.kubernetes.io/managed-by": "starci-kubernetes" } },
+            metadata: { name: "builder", namespace: "apps", labels: { "app.kubernetes.io/part-of": "shop", "app.kubernetes.io/component": "builder", "app.kubernetes.io/managed-by": "starci-kubernetes" } },
             automountServiceAccountToken: true,
         })
         assert.equal(rbac.role?.kind, "Role")

@@ -2,6 +2,10 @@
 
 Earlier history is in git.
 
+## Unreleased
+
+- Added back: the package `@starci/kubernetes` (0.3.0), which an app needs again. App follow-up: none.
+
 ## 1.0.49 - 2026-12-26
 
 - Fixed: over an open overlay on a narrow window the toasts leave its head and commands free, with `@starci/grammar` 0.64.136. App follow-up: none.

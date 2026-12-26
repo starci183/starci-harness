@@ -1,9 +1,14 @@
 /**
  * The least-privilege RBAC of one component, as plain manifests: one ServiceAccount, and, when the component needs any access, one
  * namespaced Role and one RoleBinding. Pure functions with no client and no cluster; a chart renders what they return. Never a
- * ClusterRole, never a wildcard, and every Secret and workload rule is narrowed to the objects named.
+ * ClusterRole and never a wildcard. A capability that names one object is narrowed to it; `objects:list`, `objects:create`, the `create`
+ * half of `objects:apply`, `pods:list` and `pods:exec` reach every object of their kind in the namespace (`objects:list:secret` reads every
+ * Secret there). A right to patch answers the whole object, so it can read what it patches; `objects:remove` of one object holds `get` on
+ * it; whoever may create Jobs or pods can mount any Secret of the namespace. Arguments of `exec` stand in the API server's audit log.
  */
 import { invalidSpec } from "../errors.ts"
+import { OBJECT_KINDS, isObjectKind } from "../kinds.ts"
+import type { KindFacts, ObjectKind } from "../kinds.ts"
 
 /** Run Jobs: `create` on `batch/jobs`. */
 export type JobsRunCapability = "jobs:run"
@@ -23,6 +28,23 @@ export type DeploymentRestartCapability = `workloads:restart:deployment/${string
 /** Restart one StatefulSet: `patch` on that StatefulSet alone. */
 export type StatefulSetRestartCapability = `workloads:restart:statefulset/${string}`
 
+/** Read one workload (`waitReady`, `images`): `get` on that object alone. */
+export type WorkloadReadCapability = `workloads:read:${"deployment" | "statefulset" | "daemonset"}/${string}`
+/** Scale one Deployment or StatefulSet: `patch` on its `scale` subresource alone. */
+export type WorkloadScaleCapability = `workloads:scale:${"deployment" | "statefulset"}/${string}`
+/** Restart one DaemonSet. */
+export type DaemonSetRestartCapability = `workloads:restart:daemonset/${string}`
+/** One verb of `objects` on one named object of a namespaced kind. */
+export type ObjectNamedCapability = `objects:${"get" | "apply" | "replace" | "patch" | "remove"}:${ObjectKind}/${string}`
+/** List or create the objects of a namespaced kind: the API cannot narrow either to a name. */
+export type ObjectKindCapability = `objects:${"list" | "create"}:${ObjectKind}`
+/** List pods. */
+export type PodsListCapability = "pods:list"
+/** Read and follow pod logs. */
+export type PodsLogCapability = "pods:log"
+/** Run programs in pods: any pod of the namespace, or one named. */
+export type PodsExecCapability = "pods:exec" | `pods:exec/${string}`
+
 /** One thing a component may do through `@starci/kubernetes`. */
 export type RbacCapability =
     | JobsRunCapability
@@ -32,6 +54,14 @@ export type RbacCapability =
     | SecretsWriteCapability
     | DeploymentRestartCapability
     | StatefulSetRestartCapability
+    | WorkloadReadCapability
+    | WorkloadScaleCapability
+    | DaemonSetRestartCapability
+    | ObjectNamedCapability
+    | ObjectKindCapability
+    | PodsListCapability
+    | PodsLogCapability
+    | PodsExecCapability
 
 /** What `rbacFor` takes. */
 export interface RbacRequest {
@@ -141,6 +171,35 @@ interface MergedRule {
     readonly names: Set<string> | null
 }
 
+const WORKLOAD = /^workloads:(read|scale|restart):(deployment|statefulset|daemonset)\/(.*)$/u
+const OBJECT = /^objects:(get|list|create|apply|replace|patch|remove):([a-z]+)(?:\/(.*))?$/u
+
+const workloadRules = (verb: string, kind: string, name: string): readonly CapabilityRule[] => {
+    const resourceName = subdomain("workloads name", name)
+    const resource = `${kind}s`
+    if (verb === "read") return [{ apiGroup: "apps", resource, verbs: ["get"], resourceName }]
+    if (verb === "restart") return [{ apiGroup: "apps", resource, verbs: ["patch"], resourceName }]
+    if (kind === "daemonset") throw invalidSpec("a DaemonSet is not scaled", { field: "capabilities" })
+    return [{ apiGroup: "apps", resource: `${resource}/scale`, verbs: ["patch"], resourceName }]
+}
+
+const objectRules = (verb: string, kind: string, name: string | undefined): readonly CapabilityRule[] => {
+    if (!isObjectKind(kind)) throw invalidSpec("unknown object kind", { field: "capabilities", kind })
+    const facts: KindFacts = OBJECT_KINDS[kind]
+    if (facts.clusterWide) throw invalidSpec("a cluster-wide kind cannot be granted by a namespaced Role", { field: "capabilities", kind })
+    const perName = verb !== "list" && verb !== "create"
+    if (perName !== (name !== undefined)) throw invalidSpec(perName ? "this verb names one object" : "this verb takes a kind alone", { field: "capabilities" })
+    const rule = (verbs: readonly string[], resourceName: string | null): CapabilityRule => ({ apiGroup: facts.apiGroup, resource: facts.resource, verbs, resourceName })
+    if (name === undefined) return [rule([verb], null)]
+    const named = subdomain("objects name", name)
+    if (verb === "get") return [rule(["get"], named)]
+    if (verb === "patch") return [rule(["patch"], named)]
+    if (verb === "replace") return [rule(["update"], named)]
+    if (verb === "remove") return [rule(["delete", "get"], named)]
+    // A server-side apply patches the object, and creates it when it does not stand; `create` cannot be narrowed to a name.
+    return [rule(["patch"], named), rule(["create"], null)]
+}
+
 /** The rules each capability needs, before rules of the same group, resource and verbs are merged. */
 const rulesOf = (capability: RbacCapability): readonly CapabilityRule[] => {
     if (capability === "jobs:run") return [{ apiGroup: "batch", resource: "jobs", verbs: ["create"], resourceName: null }]
@@ -156,11 +215,31 @@ const rulesOf = (capability: RbacCapability): readonly CapabilityRule[] => {
     if (capability.startsWith("secrets:write:")) {
         return [{ apiGroup: "", resource: "secrets", verbs: ["patch"], resourceName: subdomain("secrets:write name", capability.slice("secrets:write:".length)) }]
     }
-    if (capability.startsWith("workloads:restart:deployment/")) {
-        return [{ apiGroup: "apps", resource: "deployments", verbs: ["patch"], resourceName: subdomain("workloads:restart name", capability.slice("workloads:restart:deployment/".length)) }]
+    const workload = WORKLOAD.exec(capability)
+    if (workload !== null) {
+        const [, verb = "", kind = "", name = ""] = workload
+        return workloadRules(verb, kind, name)
     }
-    if (capability.startsWith("workloads:restart:statefulset/")) {
-        return [{ apiGroup: "apps", resource: "statefulsets", verbs: ["patch"], resourceName: subdomain("workloads:restart name", capability.slice("workloads:restart:statefulset/".length)) }]
+    const object = OBJECT.exec(capability)
+    if (object !== null) {
+        const [, verb = "", kind = "", name] = object
+        return objectRules(verb, kind, name)
+    }
+    if (capability === "pods:list") return [{ apiGroup: "", resource: "pods", verbs: ["get", "list"], resourceName: null }]
+    if (capability === "pods:log") {
+        return [
+            { apiGroup: "", resource: "pods", verbs: ["get", "list"], resourceName: null },
+            { apiGroup: "", resource: "pods/log", verbs: ["get"], resourceName: null },
+        ]
+    }
+    if (capability === "pods:exec" || capability.startsWith("pods:exec/")) {
+        const resourceName = capability === "pods:exec" ? null : subdomain("pods:exec name", capability.slice("pods:exec/".length))
+        // The WebSocket upgrade asks `get`, newer API servers `create` as well. The container is looked up by listing pods, for one pod by
+        // its name alone, which RBAC can narrow.
+        return [
+            { apiGroup: "", resource: "pods", verbs: ["list"], resourceName },
+            { apiGroup: "", resource: "pods/exec", verbs: ["create", "get"], resourceName },
+        ]
     }
     throw invalidSpec("unknown capability", { field: "capabilities", capability })
 }
@@ -188,7 +267,7 @@ export const rulesFor = (capabilities: readonly RbacCapability[]): PolicyRule[] 
 
 /**
  * The ServiceAccount, Role and RoleBinding of one component in one namespace, from the capabilities it needs. Each capability expands to
- * the narrowest verbs it needs, a Secret or workload capability to its one object by `resourceNames`; no rule holds `*` and no object is
+ * the narrowest verbs it needs, one that names an object to that object by `resourceNames`; no rule holds `*` and no object is
  * cluster-wide.
  */
 export const rbacFor = (request: RbacRequest): ComponentRbac => {

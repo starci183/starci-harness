@@ -27,6 +27,10 @@ export const KUBERNETES_ERROR_CODES = {
     Unavailable: "KUBERNETES_UNAVAILABLE",
     /** A watch handler threw or rejected; the watch goes on and the error reaches its `onError`. */
     HandlerFailed: "KUBERNETES_HANDLER_FAILED",
+    /** The stream given to `exec` as stdin broke, so the program got a part of its input at most. */
+    StdinFailed: "KUBERNETES_STDIN_FAILED",
+    /** A Job of the fixed name stands and failed; `whenFailed: "replace"` starts it anew. */
+    JobFailed: "KUBERNETES_JOB_FAILED",
     /** A failure this package does not know. */
     Unknown: "KUBERNETES_UNKNOWN",
 } as const
@@ -51,6 +55,8 @@ export const KUBERNETES_ERROR_KINDS: Readonly<Record<KubernetesErrorCode, Kubern
     KUBERNETES_WAIT_TIMEOUT: "unavailable",
     KUBERNETES_UNAVAILABLE: "unavailable",
     KUBERNETES_HANDLER_FAILED: "internal",
+    KUBERNETES_JOB_FAILED: "conflict",
+    KUBERNETES_STDIN_FAILED: "internal",
     KUBERNETES_UNKNOWN: "internal",
 }
 
@@ -85,6 +91,15 @@ export class KubernetesError extends DomainError<KubernetesErrorCode> {
     }
 }
 
+/** The codes of a failure that a later try may not meet: the API was not reached, did not answer, or asked to be left alone for now. */
+const TRANSIENT: ReadonlySet<string> = new Set([KUBERNETES_ERROR_CODES.Unavailable, KUBERNETES_ERROR_CODES.Timeout, KUBERNETES_ERROR_CODES.RateLimited])
+
+/** True for a failure that a later try may not meet. */
+export const isTransient = (error: unknown): boolean => error instanceof KubernetesError && TRANSIENT.has(error.code)
+
+/** The system codes of a request that was not answered in time. */
+const TIMEOUT_CODES: ReadonlySet<string> = new Set(["ETIMEDOUT", "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_HEADERS_TIMEOUT", "UND_ERR_BODY_TIMEOUT"])
+
 /** A refusal of the request itself, before any API call. */
 export const invalidSpec = (detail: string, context: Readonly<Record<string, unknown>> = {}): KubernetesError =>
     new KubernetesError(KUBERNETES_ERROR_CODES.SpecInvalid, { detail, context })
@@ -101,7 +116,17 @@ export const codeOfStatus = (status: number): KubernetesErrorCode => {
     return KUBERNETES_ERROR_CODES.Unknown
 }
 
-const NETWORK_CODES: ReadonlySet<string> = new Set(["ECONNREFUSED", "ECONNRESET", "ENOTFOUND", "EAI_AGAIN", "EHOSTUNREACH", "ENETUNREACH", "EPIPE", "CERT_HAS_EXPIRED", "DEPTH_ZERO_SELF_SIGNED_CERT", "UNABLE_TO_VERIFY_LEAF_SIGNATURE"])
+const NETWORK_CODES: ReadonlySet<string> = new Set(["ECONNREFUSED", "ECONNRESET", "ENOTFOUND", "EAI_AGAIN", "EHOSTUNREACH", "ENETUNREACH", "EPIPE", "ECONNABORTED", "UND_ERR_SOCKET", "CERT_HAS_EXPIRED", "DEPTH_ZERO_SELF_SIGNED_CERT", "UNABLE_TO_VERIFY_LEAF_SIGNATURE"])
+
+/** The system code of a failure or of what caused it: the client's `fetch` wraps the socket's error in `cause`. */
+const systemCodeOf = (failure: unknown): string | null => {
+    let current: unknown = failure
+    for (let depth = 0; depth < 4 && isRecord(current); depth += 1) {
+        if (typeof current.code === "string") return current.code
+        current = current.cause
+    }
+    return null
+}
 
 const oneLine = (text: string): string => text.replace(/\s+/gu, " ").trim().slice(0, 500)
 
@@ -137,9 +162,8 @@ export const mapApiFailure = (cause: unknown, scope: FailureScope): KubernetesEr
     if (isRecord(cause) && typeof cause.code === "number") {
         return new KubernetesError(codeOfStatus(cause.code), kept({ status: cause.code, detail: statusMessageOf(cause.body) }))
     }
-    if (isRecord(cause) && typeof cause.code === "string") {
-        if (cause.code === "ETIMEDOUT") return new KubernetesError(KUBERNETES_ERROR_CODES.Timeout, kept({ detail: cause.code }))
-        if (NETWORK_CODES.has(cause.code)) return new KubernetesError(KUBERNETES_ERROR_CODES.Unavailable, kept({ detail: cause.code }))
-    }
+    const code = systemCodeOf(cause)
+    if (code !== null && TIMEOUT_CODES.has(code)) return new KubernetesError(KUBERNETES_ERROR_CODES.Timeout, kept({ detail: code }))
+    if (code !== null && NETWORK_CODES.has(code)) return new KubernetesError(KUBERNETES_ERROR_CODES.Unavailable, kept({ detail: code }))
     return new KubernetesError(KUBERNETES_ERROR_CODES.Unknown, kept({}))
 }

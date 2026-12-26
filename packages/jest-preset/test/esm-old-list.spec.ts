@@ -14,7 +14,7 @@ const THIRD_PARTY: ReadonlyArray<{ name: string; version: string; esmOnly: boole
   { name: 'jose', version: '6.2.12', esmOnly: true, shape: { type: 'module', main: './dist/webapi/index.js', exports: { '.': { types: './dist/types/index.d.ts', default: './dist/webapi/index.js' }, './key/import': { types: './dist/types/key/import.d.ts', default: './dist/webapi/key/import.js' }, './jwks/remote': { types: './dist/types/jwks/remote.d.ts', default: './dist/webapi/jwks/remote.js' } } } },
   { name: 'openid-client', version: '6.9.1', esmOnly: true, shape: { type: 'module', main: './build/index.js', exports: { '.': { types: './build/index.d.ts', default: './build/index.js' }, './passport': { types: './build/passport.d.ts', default: './build/passport.js' }, './package.json': './package.json' } } },
   { name: 'oauth4webapi', version: '3.8.9', esmOnly: true, shape: { type: 'module', main: './build/index.js', exports: { '.': { types: './build/index.d.ts', default: './build/index.js' }, './package.json': './package.json' } } },
-  { name: '@kubernetes/client-node', version: '1.4.0', esmOnly: true, shape: { type: 'module', main: 'dist/index.js' } },
+  { name: '@kubernetes/client-node', version: '2.0.3', esmOnly: true, shape: { type: 'module', main: 'dist/index.js' } },
   // nats 2.x is a CommonJS package (no type, main index.js whose source is "use strict" CommonJS): jest loads it as it is, so detection rightly leaves it alone
   { name: 'nats', version: '2.29.3', esmOnly: false, shape: { main: 'index.js' } },
 ];
@@ -29,6 +29,7 @@ const STARCI: ReadonlyArray<{ name: string; esmOnly: boolean }> = [
   { name: 'nest-kit', esmOnly: true },
   { name: 'common', esmOnly: false },
   { name: 'seed', esmOnly: true },
+  { name: 'kubernetes', esmOnly: true },
 ];
 
 test('every package of the old hand-kept list is judged from its own package.json: ESM-only ones are detected, the CommonJS ones (nats 2.x, @starci/common\'s dist/cjs) are rightly left alone', (t) => {

@@ -6,6 +6,8 @@ export interface SecretEnvSource {
     readonly secret: string
     /** The key within it. */
     readonly key: string
+    /** Start without the variable when the Secret or the key is not there. */
+    readonly optional?: boolean
 }
 
 /** CPU and memory for one side of the container's resources. */
@@ -33,6 +35,21 @@ export interface EmptyDirVolume {
     /** `Memory` for a tmpfs, counted against the container's memory; leave out for node disk. */
     readonly medium?: "Memory"
 }
+
+/** A claim that already exists in the namespace (a backup folder); the Job never creates or deletes it. */
+export interface ClaimVolume {
+    /** The volume name, an RFC 1123 label. */
+    readonly name: string
+    /** Where the container sees it: an absolute path. */
+    readonly mountPath: string
+    /** The PersistentVolumeClaim's name. */
+    readonly claim: string
+    /** Mount it read-only. */
+    readonly readOnly?: boolean
+}
+
+/** A volume of a Job: a scratch directory, or an existing claim. */
+export type JobVolume = EmptyDirVolume | ClaimVolume
 
 /** The labels the pod carries so the NetworkPolicies of the chart select it; the package creates no NetworkPolicy. */
 export interface JobNetwork {
@@ -62,9 +79,23 @@ export interface JobUnsafe {
 }
 
 /** One one-off Job: one container, run once, removed `ttlSecondsAfterFinished` after it ends. */
-export interface JobSpec {
-    /** The start of the Job's name; the package appends `-` and a random suffix. An RFC 1123 label of at most 50 characters. */
-    readonly namePrefix: string
+export type JobSpec = JobSpecBase & JobNaming
+
+/** How a Job is named: a prefix the package completes, or a fixed name a second `run` finds again. Exactly one of them. */
+export type JobNaming =
+    | {
+          /** The start of the Job's name; the package appends `-` and a random suffix. An RFC 1123 label of at most 50 characters. */
+          readonly namePrefix: string
+          readonly name?: never
+      }
+    | {
+          /** The Job's whole name (an RFC 1123 label): a second `run` with the same name and spec follows the Job that stands. */
+          readonly name: string
+          readonly namePrefix?: never
+      }
+
+/** Everything of a Job but its name. */
+export interface JobSpecBase {
     /** The image, pinned by digest (`registry/name@sha256:...`) unless `allowTag` is set. */
     readonly image: string
     /** Admit an image by tag; the tag must still be explicit and not `latest`. */
@@ -95,8 +126,10 @@ export interface JobSpec {
     readonly labels?: Readonly<Record<string, string>>
     /** Annotations of the Job and its pod. */
     readonly annotations?: Readonly<Record<string, string>>
-    /** Scratch directories. */
-    readonly volumes?: readonly EmptyDirVolume[]
+    /** Scratch directories and existing claims. */
+    readonly volumes?: readonly JobVolume[]
+    /** The group that owns the mounted volumes, so a non-root Job can write to a claim. */
+    readonly fsGroup?: number
     /** The pod's network labels. */
     readonly network?: JobNetwork
     /** The secure defaults this Job switches off, with the reason. */
@@ -107,6 +140,41 @@ export interface JobSpec {
 export interface JobRef {
     readonly name: string
     readonly namespace: string
+}
+
+/** What `run` answers. */
+export interface JobRun extends JobRef {
+    /** False when a Job of this fixed name and spec already stood and nothing was created. */
+    readonly created: boolean
+}
+
+/** What `run` takes beside the spec; only a fixed name reads it. */
+export interface JobRunOptions {
+    /** What to do when the Job of this name stands and failed: `refuse` (default, `KUBERNETES_JOB_FAILED`) or `replace` it. */
+    readonly whenFailed?: "refuse" | "replace"
+    /** How long to wait for a Job being removed to be gone, in milliseconds. Defaults to 180000. */
+    readonly replaceTimeoutMs?: number
+}
+
+/** The newest pod of a Job. */
+export interface JobPod {
+    readonly name: string
+    /** `Pending`, `Running`, `Succeeded`, `Failed` or `Unknown`. */
+    readonly phase: string
+    /** True while the container runs, so `pods.exec` reaches it. */
+    readonly running: boolean
+    /** The exit code of the container once it ended, else null. */
+    readonly exitCode: number | null
+}
+
+/** What `follow` takes. */
+export interface JobFollowOptions {
+    /** Start this many lines before the end; leave out for the whole log. */
+    readonly tailLines?: number
+    /** Ends the stream; the iteration then returns. */
+    readonly signal?: AbortSignal
+    /** How long to wait for the Job's pod to start, in milliseconds. Defaults to 60000. */
+    readonly waitForPodMs?: number
 }
 
 /** Where a Job is. */
