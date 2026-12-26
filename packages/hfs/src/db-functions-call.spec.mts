@@ -69,8 +69,8 @@ test('every function a template source (its specs aside) hands callDbFunction is
   const called = templateFiles(TEMPLATES).filter((file) => !/.spec.ts(?:.tpl)?$/.test(file)).flatMap((file) => [...fs.readFileSync(file, 'utf8').matchAll(/(?:callDbFunction(?:<[^>]*>)?\([^,]+,\s*|this\.guarded\()(?:"([^"]+)"|`\$\{this\.(?:location|options)\.schema\}\.([a-z_0-9]+)`)/g)].map((match) => match[1] ?? `public.${match[2]!}`));
   assert.ok(called.length > 0);
   for (const name of called) assert.ok(listed.has(name), `${name} is not on ruleParams.be.dbFunctions`);
-  for (const name of ['job_claim', 'job_held_until', 'job_advance', 'job_prune_by_kind', 'queue_write', 'queue_waiting']) assert.ok(called.includes(`public.${name}`), name);
-  assert.equal(called.includes('public.job_tick_claim'), false);
+  for (const name of ['inbox_claim_event', 'event_bus_send']) assert.ok(called.includes(`public.${name}`), name);
+  assert.deepEqual(called.filter((name) => /^public\.(?:job|queue)_/u.test(name)), [], 'the functions of the jobs are called by @starci/jobs, which checks them at its start');
 });
 
 /** The schedule findings of a scratch repository holding `text` at the client's path. */

@@ -25,7 +25,7 @@
 import { isTransportSlot } from "./lib/transport-slots.ts"
 import { keyName, staticText } from "./lib/ast.ts"
 import { hfsOf } from "./lib/hfs.ts"
-import { ownerNameOf } from "./lib/ports.ts"
+import { isCapabilityFile } from "./lib/ports.ts"
 import { typeOrigins, typed } from "./lib/types.ts"
 import { isDeclarationFile } from "./lib/path.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
@@ -59,9 +59,12 @@ const isCustomError = (program: ts.Program, checker: ts.TypeChecker, type: ts.Ty
     return extendsError(type)
 }
 
+/** The platform capabilities that carry a message out of the process. */
+const OUTBOX_CAPABILITIES: ReadonlyArray<string> = ["event-bus", "queue"]
+
 /** Whether a receiver's type is declared by an `integrations` owner or by `platform/event-bus` or `platform/queue`: an outbound port. */
 const isOutboundPort = (context: Context, hfs: HfsView, node: Node) =>
-    typeOrigins(context, node).some((origin) => origin.module === null && (hfs.tierOf(origin.file) === "integrations" || (hfs.tierOf(origin.file) === "platform" && ["event-bus", "queue"].includes(ownerNameOf(hfs, origin.file) ?? ""))))
+    typeOrigins(context, node).some((origin) => (origin.module === null && hfs.tierOf(origin.file) === "integrations") || OUTBOX_CAPABILITIES.some((capability) => isCapabilityFile(hfs, origin.file, capability)))
 
 /** The package whose decorators describe a REST contract: their text is API documentation for developers, not user copy. */
 const SWAGGER = "@nestjs/swagger"

@@ -7,6 +7,8 @@ rows:
   - when: the clock starts business of the app, for one or for many (a nightly mail to the people who need it, a renewal, a report)
     then: "a `QueueSchedulerDefinition` in the worker with `queue`, `job`, a literal `id`, and a literal positive `everyMs` or a literal `cron`. Its job picks who
       is due and enqueues one job for each through the outbox (`code/be/queues/producer`); that job acts by an effect (`code/be/jobs/effect`)"
+  - when: such a definition leaves the code
+    then: "nothing more: a process of the new build that gets its tick waits 15 minutes for one that still has it, then removes it from the broker"
   - when: it looks after the installation and not after somebody's business (the retention of jobs, a copy of data such as a daily backup of the users' pictures)
     then: a container job of the cluster that calls the ops `cli` (`be/apps/cli`; a k8s `CronJob`, a Swarm `replicated-job`), never a worker scheduler
 why: A timer in a process fires once in every replica.

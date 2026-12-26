@@ -1,0 +1,13 @@
+ask: How does the database get what `@starci/jobs` needs?
+answer: "Each file of `node_modules/@starci/jobs/migrations/` becomes one migration of the app, with `@@schema@@` and `@@appRole@@` filled in and nothing else changed. At its start the package
+  reads the version the database has, and does not start on one that lacks what it needs."
+rows:
+  - { when: the first queue or job is laid down, then: the generator of the flow writes the first copy }
+  - when: a new version of the package brings a new file
+    then: "the app adds it in the same change that raises the package, and migrates first; the refusal `JOBS_CONFIG_SCHEMA_OUTDATED` names the files that are missing, in order"
+  - { when: "the database is ahead and shuts this version out", then: "`JOBS_CONFIG_SCHEMA_TOO_NEW`: raise the package" }
+  - when: the app has to stop the jobs of a workspace, or to say whose a closed job was
+    then: "it writes the body of `job_workspace_inert` or `job_belongs`, the only two functions of the copy that are its own"
+why: SQL does not travel with a package. Without the check a worker would run on functions that no longer do what it believes.
+held: [ "review: the start check, by the specs and proofs of `@starci/jobs`; that a copy was not edited, by comparing it" ]
+see: [ code/be/jobs/own-platform, code/be/jobs/row ]

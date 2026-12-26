@@ -1,6 +1,6 @@
 ask: Who speaks to the broker of the queue?
-answer: "Only `platform/queue`: nothing else imports BullMQ or Redis for the queue. Its relay, in the worker, adds each committed outbox row to BullMQ
-  with the outbox id as the job id, marks the row sent only after Redis wrote it to its append-only file, and follows the row until the job ended
+answer: "Only `@starci/jobs`, which the app registers in `platform/jobs`: no app file imports BullMQ or Redis for the queue. Its relay, in the worker, adds each committed outbox row to BullMQ
+  with the outbox id as the job id, marks the row sent, asks beside its looks whether Redis wrote the job to its append-only file, and follows the row until the job ended
   (`code/be/queues/job-end`)."
 why: The relay delivers at least once; a job id that is always the same, and the claim behind it, make it once.
 held: [ "infra-import-owner: R90" ]

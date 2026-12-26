@@ -1,0 +1,104 @@
+import type { EntityManager } from "typeorm"
+import type { EffectKey } from "../effects/effect-key.ts"
+import type { JobFrame } from "../live/live.contracts.ts"
+import type { FencedProcessor } from "./fenced.processor.ts"
+import type { AdvanceWrite, ClaimAnswer, ClaimedJob, ClaimParams, ClosedJob, FailWrite, FlowAlert, GuardedWrite, JobStateRow, ParkedJob, ParkResult, ParkWrite, ResumedJob, ResumeFilter, RunKey } from "./jobs.contracts.ts"
+
+/** The work of a fenced transaction. */
+export type FencedWork<T> = (tx: EntityManager) => Promise<T>
+
+/** The work done while a token is in force. */
+export type ScopedWork<T> = () => Promise<T>
+
+/** The one door to the job rows. A write under a token that is no longer the job's throws `JOBS_FENCED_OUT` and changes nothing. */
+export interface JobClaims {
+    /** Claims a job in one statement and raises its token. */
+    claim(params: ClaimParams): Promise<ClaimAnswer>
+    /** Records a finished step. */
+    advance(write: AdvanceWrite): Promise<void>
+    /** Ends the job, in `tx` when the caller's transaction also writes the next one. */
+    complete(write: GuardedWrite, tx?: EntityManager): Promise<void>
+    /** Ends this start; the job waits for the next. */
+    fail(write: FailWrite): Promise<void>
+    /** Gives the start of this claim back, when the process stops and lets go of the job; the claim itself runs out. It does nothing to a job that has ended, belongs to a newer token or was claimed twenty times. */
+    letGo(write: GuardedWrite): Promise<void>
+    /** Sets the job aside. */
+    park(write: ParkWrite): Promise<ParkResult>
+    /** Writes that the alert of the job, parked at this resume count, was raised; until then every delivery of it raises it again. */
+    alerted(jobId: string, resumeCount: number): Promise<void>
+    /** True while nobody was told that this job, still running under its token, runs very long. */
+    longAlertDue(write: GuardedWrite): Promise<boolean>
+    /** Writes that somebody was told of it; nobody is told of this job a second time. */
+    longAlerted(jobId: string): Promise<void>
+    /** Renews the claim of a running job; false when the token is no longer the job's. */
+    heartbeat(write: GuardedWrite): Promise<boolean>
+    /** Runs `work` in one transaction that holds the job row under the token, so that no other worker can take the job before the commit. */
+    withFence<T>(job: GuardedWrite, work: FencedWork<T>): Promise<T>
+    /** The same, and the job ends in that transaction: the next jobs `work` writes and the end of this one are one commit. */
+    finish<T>(job: GuardedWrite, work: FencedWork<T>): Promise<T>
+    /** Runs `work` with the token of `job` in force: every `fenced` and `finishScoped` inside it, however deep, uses that token. */
+    fencedScope<T>(job: GuardedWrite, work: ScopedWork<T>): Promise<T>
+    /** `withFence` under the token in force; throws `JOBS_SCOPE_MISSING` when there is none. */
+    fenced<T>(work: FencedWork<T>): Promise<T>
+    /** `fenced` when a token is in force, else a plain transaction of `manager`: for a write that is reached from a job and from elsewhere. */
+    fencedOr<T>(manager: EntityManager, work: FencedWork<T>): Promise<T>
+    /** `finish` under the token in force. */
+    finishScoped<T>(work: FencedWork<T>): Promise<T>
+    /** Opens the parked jobs the filter names. */
+    resume(filter: ResumeFilter): Promise<readonly ResumedJob[]>
+    /** The parked ticks whose alert was never raised, as they are handed to the broker once more; it changes nothing. */
+    unalertedTicks(): Promise<readonly ResumedJob[]>
+    /** The parked jobs, oldest first. */
+    awaitingFix(): Promise<readonly ParkedJob[]>
+    /** The key of one act of this claim. */
+    runKey(job: ClaimedJob, step: string): RunKey
+    /** The key of one act of this job, for `Effects.once`. */
+    effectKey(job: ClaimedJob, step: string, part?: string): EffectKey
+}
+
+/** Where a producer reads how its jobs stand. */
+export interface JobStates {
+    /** The job of this id: that of its row, or of the outbox row it was written as. */
+    byJobId(jobId: string): Promise<JobStateRow | null>
+    /** The job written under this once key; null when there is none, or it was deleted after its time. */
+    byDedupeKey(dedupeKey: string): Promise<JobStateRow | null>
+    /** The jobs of a queue whose payload has `value` in `field`, oldest first; the finished ones only when `includeDone`. */
+    byPayload(queue: string, field: string, value: string, includeDone?: boolean): Promise<readonly JobStateRow[]>
+    /** The jobs of up to 20 chains of a principal, as a follower sees them: those that are not over first, then the newest, 500 at most. The caller has made sure who asks. */
+    byRoots(principalId: string, roots: readonly string[]): Promise<readonly JobFrame[]>
+}
+
+/** Where a running job says how far it is. */
+export interface JobProgress {
+    /** Keeps `done` of `total` steps and the key of a label on the row; no text a person reads. */
+    report(job: ClaimedJob, done: number, total: number, labelKey: string): Promise<void>
+}
+
+/** One step of a job. */
+export interface JobStep {
+    /** Does the step for the claimed job. */
+    run(job: ClaimedJob): Promise<void>
+}
+
+/** Whom to tell when a job was set aside, was given up, or runs very long: the app gives it. */
+export interface FlowAlerts {
+    /**
+     * Tells of a job. It is called until it has returned once, so a worker that dies in between makes it come twice, and the second call must do no harm: the same `kind`, `jobId` and
+     * `resumeCount` are one alert, and of `flow-long` the same `jobId`.
+     */
+    raise(alert: FlowAlert): Promise<void>
+}
+
+/** How the staff of the app hear of the jobs a restore closed: the app gives it. */
+export interface ClosedJobItems {
+    /** Writes something staff see for each closed job, with `tx`: it is one commit with the closing, and a throw closes nothing. */
+    write(jobs: readonly ClosedJob[], tx: EntityManager): Promise<void>
+}
+
+/** Where a module registers its processor, before the app has started. */
+export interface JobProcessorRegistry {
+    /** Registers the processor; a second one of the same job is refused. */
+    add(processor: FencedProcessor): void
+    /** True when this process runs the job. */
+    handles(queue: string, job: string): boolean
+}

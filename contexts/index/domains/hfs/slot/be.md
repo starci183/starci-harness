@@ -54,7 +54,6 @@
 - What does slot be.platform.event-bus hold? `contexts/hfs/slot/be/be.platform.event-bus.yaml`
 - What does slot be.platform.jobs hold? `contexts/hfs/slot/be/be.platform.jobs.yaml`
 - What does slot be.platform.logging hold? `contexts/hfs/slot/be/be.platform.logging.yaml`
-- What does slot be.platform.queue hold? `contexts/hfs/slot/be/be.platform.queue.yaml`
 - What does slot be.platform hold? `contexts/hfs/slot/be/be.platform.yaml`
 - What does slot be.projections hold? `contexts/hfs/slot/be/be.projections.yaml`
 - What does slot be.queues hold? `contexts/hfs/slot/be/be.queues.yaml`

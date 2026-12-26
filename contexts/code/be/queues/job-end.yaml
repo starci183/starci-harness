@@ -20,6 +20,6 @@ why: The broker is a copy. A sent row that is forgotten loses its job when Redis
 held:
   [
     "proof-lane: R155 asks for `fenced-job/broker-loses-its-data-runs-once`",
-    "review: every other row, by the specs of `platform/queue` and `platform/jobs` and by the restore script of the app"
+    "review: every other row, by the specs and proofs of `@starci/jobs` and by the restore script of the app"
   ]
 see: [ code/be/jobs/start-count, code/be/jobs/claim, code/be/queues/broker, code/be/queues/retention ]

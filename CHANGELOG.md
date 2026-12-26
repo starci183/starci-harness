@@ -9,6 +9,12 @@ Earlier history is in git.
 - Fixed: `release publish` logs what npm said for each package it accepted, and all of it for one the registry never serves, where an accepted publish left no word in CI's log. App follow-up: none.
 - Fixed: `cache-verify` on main went red at every release, its 40 minute run ending after npm served the pins and before the CLI followed them; it now writes that skew as a note (`check pins --note-own-version`). The release gate and publication refuse it as before. App follow-up: none.
 
+## NEXT - 2026-12-25
+
+- Added: `@starci/jobs` 0.1.0, the background jobs of a back end as a package: the outbox a relay follows until each job is done, the claim, its lease and fence, the retries, setting a job aside and running it again, the ledger of outside acts. An app keeps its jobs, its tables and whom to tell; the package refuses to start on a database that lacks the migration it needs, and names the file (`contexts/code/be/jobs/schema-version.yaml`).
+- Changed: `starci app add queue`, `add job` and `add worker` write a thin `platform/jobs` on that package, with `@starci/hfs` and `@starci/eslint-canon-be`. App follow-up: in the changelogs of those packages; nivoos and starci-next each adopt the package in one lane, miamia has nothing to do.
+
+## 1.0.45 - 2026-12-25
 ## 1.0.48 - 2026-12-26
 
 - Added: the chart `charts/monitor` carries the monitoring centre on Kubernetes (Prometheus, Alertmanager, Loki, Grafana, Tempo, blackbox, GlitchTip, the ingest door and the Telegram bot), with the image recipe `images/monitor-bot`. Alerts, boards and the bot's messages are in Vietnamese. App follow-up: none.

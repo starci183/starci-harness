@@ -3,17 +3,22 @@ answer: "The database alone. The claim counts a start on the job's row before th
   once. The broker always hands the job out again; it counts nothing that ends a job, and its own numbers decide nothing."
 rows:
   - when: the worker stops in the middle of the job
-    then: "its lease ends and the delivery comes again, without a limit of the broker: every worker of `platform/queue` names `maxStalledCount: MAX_STALLED`, which
-      is `Number.MAX_SAFE_INTEGER`. The start after the last one of the ladder parks the job without running it"
+    then: "its lease ends and the delivery comes again, without a limit of the broker: the package gives every worker `maxStalledCount: Number.MAX_SAFE_INTEGER`. The start after the last one of the ladder parks the job without running it"
+  - when: a process stops and lets go of a job that still runs
+    then: "the start is given back in one write under the token, while the database is still there: a deploy is no fault of the job. A write that fails leaves it counted, a kill gives nothing back, and from the
+      twentieth claim of a job a stop gives none back either, so a job that makes its own process stop is parked in the end"
   - when: the claim, the question who holds the job, or the park cannot be written, whatever the reason
     then: "the delivery is put back for some seconds and uses up no try; each wait is the error line `jobs.delivery.waits`. A job the database cannot record has not
       ended, and nobody is told that it has"
   - { when: another worker holds the job, then: the delivery is put back until that claim ends }
+  - when: a job is parked
+    then: "people are told after the park is written, and the row remembers that they were: a worker that dies in between, or an alert that fails, makes the next delivery tell them. The same
+      job and resume count is one alert"
   - { when: a parked job is resumed, then: its starts are counted anew }
 why: With two counters the broker reaches its limit first and ends the job in Redis alone. Its row then stays `running` for good, and nobody is told.
 held:
   [
-    "worker-stall-limit: R466, the options of every worker and the constant, as they are written",
+    "worker-stall-limit: R466, in an app that still has its own `platform/queue`",
     "proof-lane: R155 asks for `fenced-job/stopped-worker-parks-once` and `fenced-job/database-away-loses-no-job`, which show the rest",
     "job-write-owner: R157",
     review

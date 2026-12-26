@@ -1,5 +1,10 @@
-ask: How does a person learn that a job stopped?
-answer: "Through `FlowAlerts`: exactly one item for each park episode, with the job id and the correlation id of the request. The app binds it to the
-  place its person looks at; until then it is a log line. A scheduled job and an event that was buried raise the same item."
+ask: How does a person learn that a job stopped, or does not end?
+answer: "Through `FlowAlerts`, with the job id and the correlation id of the request. The app binds it to the place its person looks at; until then it is a log line. A scheduled job and an
+  event that was buried raise the same items."
+rows:
+  - { when: a job is set aside, then: "`flow-parked`: one item for each park episode; `triedAgain` says whether the sweep takes it up by itself" }
+  - { when: the sweep has tried it for the last time in vain, then: "`flow-given-up`: one item more, for whoever read the first believes that the machine still tries" }
+  - { when: a job has run for twenty of its leases, then: "`flow-long`: one item in the life of the job; a person looks whether its work still moves" }
+  - { when: the same item comes twice, then: "no second one: `kind`, `jobId` and `resumeCount` name it, `kind` and `jobId` a `flow-long`" }
 held: [ "review: that an episode raises one item is proven by the platform's specs" ]
 see: [ code/be/jobs/stopped-page, code/be/event-bus/consumer ]

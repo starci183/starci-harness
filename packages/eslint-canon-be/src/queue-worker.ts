@@ -10,7 +10,7 @@
  */
 import { walk } from "./lib/ast.ts"
 import { hfsOf } from "./lib/hfs.ts"
-import { baseName } from "./lib/ports.ts"
+import { baseName, isOwnedBy } from "./lib/ports.ts"
 import { resolveVariable } from "./lib/transactions.ts"
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
@@ -129,7 +129,7 @@ export const workerStallLimit: RuleModule = {
     },
     create(context) {
         const file = context.filename
-        if (hfsOf(context).slotOf(file) !== "be.platform.queue" || /\.spec\.[cm]?ts$/.test(file)) return {}
+        if (!isOwnedBy(hfsOf(context), file, "platform", "queue") || /\.spec\.[cm]?ts$/.test(file)) return {}
         const judge = (node: TSESTree.CallExpression | TSESTree.NewExpression, handsOn: boolean): void => {
             const options = node.arguments[OPTIONS_AT]
             if (handsOn && options?.type === "Identifier" && isHandedOn(resolveVariable(context.sourceCode, options)?.defs[0])) return

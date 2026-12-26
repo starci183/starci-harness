@@ -5,6 +5,6 @@ data:
   # is its consumer, and none of them may be a dependency while the service is undeclared. `patterns` are the declared
   # patterns that need the service. `images` are the image repositories (the last path segment) a stack runs it from.
   backing:
-    redis: {clients: [bullmq, "@nestjs/bullmq", bull, "@nestjs/bull", ioredis, redis, "@keyv/redis", cache-manager-redis-yet, cache-manager-ioredis-yet, "@socket.io/redis-adapter"], patterns: [queue, fenced-job], images: [redis, redis-stack, redis-stack-server]}
+    redis: {clients: ["@starci/jobs", bullmq, "@nestjs/bullmq", bull, "@nestjs/bull", ioredis, redis, "@keyv/redis", cache-manager-redis-yet, cache-manager-ioredis-yet, "@socket.io/redis-adapter"], patterns: [queue, fenced-job], images: [redis, redis-stack, redis-stack-server]}
     qdrant: {clients: ["@qdrant/js-client-rest", "@qdrant/qdrant-js"], patterns: [], images: [qdrant]}
     nats: {clients: [nats], patterns: [], images: [nats]}

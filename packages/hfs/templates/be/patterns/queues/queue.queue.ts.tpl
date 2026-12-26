@@ -1,22 +1,19 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { InjectQueueOutbox, type QueueOutbox } from "@modules/platform/queue"
-
-/** The queue name: the contract between this producer and the processor of the job. */
-export const @@queueUpper@@_QUEUE = "@@queue@@"
-
-/** The payload of one @@queue@@ job: ids only. */
-export interface @@Queue@@Payload {
-    readonly id: string
-}
+import { InjectQueueOutbox, type QueueOutbox } from "@modules/platform/jobs"
+import { @@queueUpper@@_JOB, type @@Queue@@Payload } from "./@@queue@@.contracts"
 
 @Injectable()
 /** The typed producer of the @@queue@@ queue. */
 export class @@Queue@@Queue {
     constructor(@InjectQueueOutbox() private readonly outbox: QueueOutbox) {}
 
-    /** Enqueues one @@queue@@ job in the transaction of the caller: the job exists exactly when the change that needs it commits. */
-    enqueue@@Queue@@(payload: @@Queue@@Payload, tx: EntityManager, correlationId: string): Promise<void> {
-        return this.outbox.write(tx, @@queueUpper@@_QUEUE, payload, correlationId)
+    /** Enqueues one @@queue@@ job in the transaction of the caller: the job exists exactly when the change that needs it commits. False when it was there already. */
+    enqueue@@Queue@@(payload: @@Queue@@Payload, tx: EntityManager, correlationId: string): Promise<boolean> {
+        return this.outbox.write(tx, @@queueUpper@@_JOB.queue, payload, {
+            correlationId,
+            job: @@queueUpper@@_JOB.name,
+            dedupeKey: @@queueUpper@@_JOB.onceKey(payload),
+        })
     }
 }

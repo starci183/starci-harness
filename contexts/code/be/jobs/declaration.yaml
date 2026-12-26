@@ -1,5 +1,5 @@
 ask: Where is a job declared?
-answer: Once, with `defineJob` of `platform/jobs`, in `modules/queues/<queue>/<queue>.jobs.ts`; the producer and the processor both read it.
+answer: Once, with `defineJob` of `@starci/jobs`, in `modules/queues/<queue>/<queue>.contracts.ts`; the producer and the processor both read it.
 rows:
   - { when: "`name`, `queue`, `ladder`", then: "what it is called, where it waits, how it is tried again" }
   - { when: the guard of its payload, then: a refused payload is a dead letter at once }

@@ -765,7 +765,7 @@ BE_INBOX_DEDUPE_MISSING:
 BE_INFRA_OWNER:
   title: "Infrastructure library used outside its owning capability"
   title_vi: "Thư viện hạ tầng dùng ngoài năng lực sở hữu"
-  meaning_vi: "Mỗi thư viện hạ tầng thô có đúng một năng lực sở hữu: fetch/axios/got/undici/node:http chỉ ở platform/http; cache-manager/redis/ioredis chỉ ở integrations/cache hoặc integrations/redis; bullmq/kafkajs chỉ ở platform/messaging; setTimeout/setInterval/node:timers chỉ ở platform/{scheduling,retry,messaging,http}; winston chỉ ở platform/logging; dayjs/moment chỉ ở platform/{clock,primitives}; @nestjs/config, dotenv, @nestjs/event-emitter và @nestjs/schedule không được dùng."
+  meaning_vi: "Mỗi thư viện hạ tầng thô có đúng một năng lực sở hữu: fetch/axios/got/undici/node:http chỉ ở platform/http; cache-manager/redis/ioredis chỉ ở integrations/cache hoặc integrations/redis; bullmq chỉ qua `@starci/jobs` ở platform/jobs; setTimeout/setInterval/node:timers chỉ ở platform/{scheduling,retry,messaging,http}; winston chỉ ở platform/logging; dayjs/moment chỉ ở platform/{clock,primitives}; @nestjs/config, dotenv, @nestjs/event-emitter và @nestjs/schedule không được dùng."
   causes_vi:
     - "Gọi fetch thẳng trong client tích hợp"
     - "Hẹn giờ bằng setTimeout trong service"
@@ -798,11 +798,11 @@ BE_JOB_FENCE_REQUIRED:
 BE_JOB_EFFECT_PIECE:
   title: "An outside call of a job goes through the effects piece"
   title_vi: "Lời gọi ra ngoài của job không đi qua effects piece"
-  meaning_vi: "Một lời gọi tới integration trong `steps/<step>.step.ts`, hoặc trong hàm nhận `ClaimedJob`, không nằm trong `act` hay `confirm` của một lời gọi `Effects.once` của `platform/effects`, và cổng đó không khai thành viên này là việc đọc (`OutsideReads<'member'>` của `platform/effects`)."
+  meaning_vi: "Một lời gọi tới integration trong `steps/<step>.step.ts`, hoặc trong hàm nhận `ClaimedJob`, không nằm trong `act` hay `confirm` của một lời gọi `Effects.once` của `@starci/jobs`, và cổng đó không khai thành viên này là việc đọc (`OutsideReads<'member'>` của `@starci/jobs`)."
   causes_vi:
     - "Vi phạm luật R159: một tác dụng ra ngoài cơ sở dữ liệu chỉ an toàn khi dòng intent được commit trước khi làm và kết quả được ghi sau; nếu worker chết giữa chừng, effects piece xử lý kết quả chưa rõ theo khai báo của effect (`repeatable`, `confirm` hoặc `person`) thay vì làm lại mù quáng."
     - "Step hoặc phương thức domain gọi thẳng cổng integration."
-  nextStep_vi: "Bọc lời gọi trong `effects.once(key, effect, { act, confirm? })`, khai effect trong `defineJob`; nếu thành viên chỉ ĐỌC bên ngoài (không tạo, không đổi gì), cổng khai nó trong `OutsideReads<'member'>` của `platform/effects`."
+  nextStep_vi: "Bọc lời gọi trong `effects.once(key, effect, { act, confirm? })`, khai effect trong `defineJob`; nếu thành viên chỉ ĐỌC bên ngoài (không tạo, không đổi gì), cổng khai nó trong `OutsideReads<'member'>` của `@starci/jobs`."
   kind: check-finding
 
 BE_JOB_NEXT_DECLARED:
@@ -817,7 +817,7 @@ BE_JOB_NEXT_DECLARED:
 BE_JOB_PROGRESS_SHAPE:
   title: "A job's progress topic is principal first and the frame publishes it"
   title_vi: "Topic tiến độ của job không bắt đầu bằng principal hoặc domain tự phát lên hub"
-  meaning_vi: "`progress.topic` của một `defineJob` không trả về `JobProgressTopic` của `platform/jobs`, hoặc một hàm nhận `ClaimedJob` gọi thẳng `RealtimeHub`."
+  meaning_vi: "`progress.topic` của một `defineJob` không trả về `JobProgressTopic` của `@starci/jobs`, hoặc một hàm nhận `ClaimedJob` gọi thẳng `RealtimeHub`."
   causes_vi:
     - "Vi phạm luật R404: tiến độ là một khung nhìn của các dòng job; topic bắt đầu bằng principal để một client chỉ đọc được thứ principal của nó sở hữu, và khung job phát sau commit."
   nextStep_vi: "Dựng topic bằng hàm có kiểu trả về `JobProgressTopic`, và báo tiến độ bước qua `JobProgress.report(job, done, total, labelKey)`."
@@ -868,7 +868,7 @@ BE_KIND_DECLARATION:
   title_vi: "Loại kích hoạt đang dùng chưa khai báo đủ trong hfs.json"
   meaning_vi: "`sides.be.kinds` của hfs.json không khớp với các loại feature đang có: thiếu một loại đang dùng, khai báo một loại không có feature nào, thiếu pattern mà loại đó cần, hoặc thiếu platform capability của pattern đó."
   causes_vi:
-    - "Vi phạm luật R179: mỗi loại chỉ được sinh ra khi dùng đến (không có boilerplate rỗng), và loại nào đang dùng thì hạ tầng platform của nó phải có (jobs cần platform/jobs và platform/queue, reactors cần platform/event-bus)."
+    - "Vi phạm luật R179: mỗi loại chỉ được sinh ra khi dùng đến (không có boilerplate rỗng), và loại nào đang dùng thì hạ tầng platform của nó phải có (jobs cần platform/jobs, reactors cần platform/event-bus)."
     - "Thành viên đầu tiên của loại được thêm mà không khai báo loại, hoặc thành viên cuối cùng đã bị xoá mà khai báo vẫn còn."
   nextStep_vi: "Khai báo loại vào `sides.be.kinds` và pattern của nó vào `sides.be.patterns` trong cùng thay đổi tạo thành viên đầu tiên, hoặc xoá khai báo của loại không còn dùng khỏi `sides.be.kinds`."
   kind: check-finding
@@ -1145,7 +1145,7 @@ BE_QUEUE_PRODUCER_SHAPE:
 BE_WORKER_STALL_LIMIT:
   title: "A queue worker lets BullMQ end a job"
   title_vi: "Worker của queue để BullMQ tự kết thúc job"
-  meaning_vi: "Một worker BullMQ của `platform/queue` không ghi `maxStalledCount: MAX_STALLED`, hoặc `MAX_STALLED` là một con số có hạn. Khi worker dừng giữa chừng quá số lần đó, BullMQ kết thúc job chỉ trong Redis: dòng job trong database vẫn `running` và không ai được báo."
+  meaning_vi: "Trong app còn `platform/queue` riêng, một worker BullMQ không ghi `maxStalledCount: MAX_STALLED`, hoặc `MAX_STALLED` là một con số có hạn. Khi worker dừng giữa chừng quá số lần đó, BullMQ kết thúc job chỉ trong Redis: dòng job trong database vẫn `running` và không ai được báo."
   causes_vi:
     - "Thiếu `maxStalledCount` trong options của worker, hoặc ghi `ATTEMPTS` hay một con số"
     - "Một spread đứng sau `maxStalledCount` có thể ghi đè nó"

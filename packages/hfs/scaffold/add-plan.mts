@@ -8,6 +8,7 @@ import { refuseOutsideSlots, refuseUntemplatedAdapter } from './scaffold-gate.mj
 import { selectWebhookEntries } from './add-webhook-inbox.mjs';
 import { ADAPTED_TOPICS, selectQueueEntries } from './add-queue.mjs';
 import { ensureCliApp } from './add-cli.mjs';
+import { queuesCliNotes } from './queues-cli.mjs';
 import { isMigrationName, migrationStamp } from '../runtime/scripts/hfs/rules/database-migrations.mjs';
 import { patternFilePath } from './pattern-file-slots.mjs';
 import { contractOf, type ContractKind } from '../runtime/scripts/hfs/contract-kind.mjs';
@@ -106,7 +107,8 @@ export function readAddContext(input: AddInput): AddContext {
 export function addBuiltinCli({ noun, name, repo, repoRoot, manifest }: Pick<AddContext, 'noun' | 'name' | 'repo' | 'repoRoot' | 'manifest'>): { created: string[], registered: { patterns: string[], kinds: string[] }, notes: string[] } | null {
   if (noun !== 'cli' || !['migrate', 'seed'].includes(name)) return null;
   if (repo.sides.be.apps.some((app: { kind: string }) => app.kind === 'cli')) throw new ScaffoldError('HFS_ADD_EXISTS', `the cli already carries its built-in ${name} group`);
-  return { created: ensureCliApp({ root: repoRoot, manifest, repo }), registered: { patterns: [], kinds: ['cli'] }, notes: [CLI_INSTALL] };
+  const created = ensureCliApp({ root: repoRoot, manifest, repo });
+  return { created, registered: { patterns: [], kinds: ['cli'] }, notes: [CLI_INSTALL, ...queuesCliNotes(created)] };
 }
 
 /** The step a new cli app leaves the owner: its runtime dependency is in package.json, not yet installed. */

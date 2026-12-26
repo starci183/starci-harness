@@ -1,6 +1,6 @@
 ask: How often is a job tried, and how long does it wait between?
-answer: As its ladder says. A ladder is declared once for a class of flow in `job-ladders.policy.ts` of `platform/jobs`, never in a job or a flow; the
-  numbers are the app's. The starts are counted on the row of the job; a number of the broker never ends a job (`code/be/jobs/start-count`).
+answer: As its ladder says. The two ladders are `JOB_LADDERS` of `@starci/jobs`, one for each class of flow, and a job names
+  one of them; no app and no job has numbers of its own. The starts are counted on the row of the job; a number of the broker never ends a job (`code/be/jobs/start-count`).
 rows:
   - { when: nobody waits for it, then: "`background`: seconds, such as 5, 10 and 20" }
   - { when: a person waits for it, then: "`waited`: minutes, such as 1, 2, 4 and 8" }

@@ -6,6 +6,17 @@ Versioned history starts at beta; earlier history is in git.
 
 - Changed: the bundled canon pins name `@starci/grammar` 0.64.136, `@starci/gallery` 0.1.81 and `@starci/monitor` 0.1.1. App follow-up: none.
 
+## NEXT - 2026-12-25
+
+- Changed: `starci app add queue`, `add job` and `add worker` write code that stands on `@starci/jobs` 0.1.0 and no copy of the platform any more. A new app gets one thin `platform/jobs` (its settings, one registration, its `Inject...()` decorators), the migration of the package, and its own queue and job. The templates went from 4,806 lines to under 1,000, of which 658 are that migration.
+- Changed: a queue keeps the `defineJob` of its jobs in `<queue>.contracts.ts`; `<queue>.jobs.ts` had no allowed suffix. The producer module of a generated queue is `<Queue>ProducerModule`, so that a job and its queue may share a name.
+- Changed: `add queue` and `add job` refuse with `HFS_ADD_JOBS_OWN_PLATFORM` in an app that still has a `platform/queue` of its own: two outboxes on one database would each miss the jobs of the other.
+- Fixed: a generated worker names its options in an interface of its own, and `cli queues` its own decorators, as the lint of the back end asks; what keeps it from starting is logged through a `Logger` (`starci-be/catch-must-account`). The spec of the templates now type-checks and lints what `add job` writes.
+- Changed: `cli queues close-sent`, the step after a restore, closes nothing and fails with `JOBS_CONFIG_CLOSED_JOBS` until the app names `closedJobs` at `JobsModule.register` of its cli: how its staff hear of each closed job. `starci app add` says so when it writes the command.
+- Removed: the slot `be.platform.queue` and the templates of `platform/outbox`.
+- Added: the pin of `@starci/jobs`; `bullmq` is its dependency and no longer one of a new app.
+  App follow-up, for nivoos and starci-next: adopt the package in one change of its own, by the changelog of `@starci/jobs`. Until then the copies in the app go on working and stay judged. miamia: none.
+- Changed: errors and web vitals of a front end go through `@starci/monitor` (`contexts/code/fe/error/tracker.yaml`), a back end measures itself with the same package (`contexts/code/be/monitor/start.yaml`). The pin of `@sentry/nextjs` is gone, and an app that imports it, `@sentry/browser`, `@sentry/react` or `web-vitals` is red.
 ## 6.18.96 - 2026-12-26
 
 - Changed: errors and web vitals of a front end go through `@starci/monitor` (`contexts/code/fe/error/tracker.yaml`), a back end measures itself with the same package (`contexts/code/be/monitor/start.yaml`). The pin of `@sentry/nextjs` is gone, and an app that imports it, `@sentry/browser`, `@sentry/react` or `web-vitals` is red.

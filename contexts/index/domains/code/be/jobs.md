@@ -13,11 +13,12 @@
 - How does a dead letter run again? `contexts/code/be/jobs/hand-back.yaml`
 - Does a read outside the app need an intent? `contexts/code/be/jobs/outside-read.yaml`
 - Which parts of the jobs platform does the app write itself? `contexts/code/be/jobs/own-platform.yaml`
-- How does a person learn that a job stopped? `contexts/code/be/jobs/person-item.yaml`
+- How does a person learn that a job stopped, or does not end? `contexts/code/be/jobs/person-item.yaml`
 - How can a person watch a job run? `contexts/code/be/jobs/progress.yaml`
 - What proves the fence of a job? `contexts/code/be/jobs/proof.yaml`
 - How does code resume a parked job? `contexts/code/be/jobs/resume.yaml`
 - Who writes the row of a job? `contexts/code/be/jobs/row.yaml`
+- How does the database get what `@starci/jobs` needs? `contexts/code/be/jobs/schema-version.yaml`
 - Who counts the starts of a job, and who ends it? `contexts/code/be/jobs/start-count.yaml`
 - What does a job step do? `contexts/code/be/jobs/step.yaml`
 - Who builds the page where a person sees stopped work? `contexts/code/be/jobs/stopped-page.yaml`
