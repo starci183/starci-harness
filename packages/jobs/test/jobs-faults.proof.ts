@@ -565,7 +565,8 @@ void describe("the faults a review of the package found, on a real Postgres and 
                 fences,
                 write: (tx, what) => tx.query(`insert into ${store.schema}.acts values ('${what}')`),
                 written: async () => (await store.admin<{ readonly what: string }>(`select what from ${store.schema}.acts order by what`)).map(({ what }) => what),
-                open: async () => (await store.admin(`select 1 from pg_stat_activity where datname = current_database() and usename = '${APP_ROLE}' and state like 'idle in transaction%'`)).length,
+                // the relay of the app has short transactions of its own all the time
+                open: async () => (await store.admin(`select 1 from pg_stat_activity where datname = current_database() and usename = '${APP_ROLE}' and state like 'idle in transaction%' and query not like '%"queue\\_%'`)).length,
             }
         }
 
