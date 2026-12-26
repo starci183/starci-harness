@@ -1,9 +1,9 @@
 import "reflect-metadata"
 import assert from "node:assert/strict"
-import { mkdtempSync, writeFileSync } from "node:fs"
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { describe, it } from "node:test"
+import { after, describe, it } from "node:test"
 import { Module } from "@nestjs/common"
 import type { DynamicModule } from "@nestjs/common"
 import { Test } from "@nestjs/testing"
@@ -29,8 +29,15 @@ import type { KubernetesSecrets, KubernetesWorkloads } from "./index.ts"
 const OPTIONS = Symbol("app.kubernetes.options")
 const IMAGE = `ghcr.io/starci/worker@sha256:${"c".repeat(64)}`
 
+/** The folders of the kubeconfig files, removed when the file is done. */
+const folders: string[] = []
+after(() => {
+    for (const folder of folders) rmSync(folder, { recursive: true, force: true })
+})
+
 const kubeconfigFile = (): string => {
     const dir = mkdtempSync(join(tmpdir(), "starci-kubernetes-"))
+    folders.push(dir)
     const file = join(dir, "config")
     writeFileSync(
         file,
