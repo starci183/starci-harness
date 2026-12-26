@@ -76,7 +76,7 @@
     "@typescript-eslint/eslint-plugin": "^8.76.0",
     "@typescript-eslint/parser": "^8.76.0",
     "@typescript-eslint/utils": "^8.76.0",
-    "eslint-plugin-sonarjs": "4.2.1",
+    "eslint-plugin-sonarjs": "4.2.3",
     "eslint-plugin-unicorn": "65.0.0"
   },
   "devDependencies": {
