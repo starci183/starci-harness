@@ -16,9 +16,9 @@ const host = {
     },
     addons: {
         dashboard: { use: "rancher", on: "tools", domains: ["dashboard.example.org"], limits },
-        metrics: { use: "monitor", on: "engine", components: ["prometheus", "grafana"], retention: { prometheus: "7d" }, limits },
+        metrics: { use: "dozzle", on: "engine", limits },
         images: { use: "zot", on: "engine", data: "/srv/registry", limits },
-        archive: { use: "restic", on: "engine", limits, enabled: false },
+        archive: { use: "pgbackrest", on: "engine", limits, enabled: false },
     },
     verify: ["https://dashboard.example.org/healthz"],
 }
@@ -33,7 +33,7 @@ void test("VPS charges each shared guest once and omits disabled services", () =
     assert.equal(spec.resources.reserve.diskGiB, 0)
     const { overhead, stacks, uses } = resolveVpsAddons(spec)
     assert.deepEqual(overhead, { cpus: 5, memoryGiB: 10 })
-    assert.deepEqual(uses, new Set(["rancher", "monitor", "zot"]))
+    assert.deepEqual(uses, new Set(["rancher", "dozzle", "zot"]))
     assert.deepEqual(stacks.map(({ name }) => name), ["dashboard", "metrics", "images"])
     const minimal = parseVpsSpec({ schema: host.schema, resources: host.resources, platforms: { engine: host.platforms.engine }, addons: { metrics: host.addons.metrics } }, file)
     assert.equal(minimal.k3ses, false)
@@ -87,18 +87,15 @@ void test("VPS enforces aggregate per-guest and physical capacity and enabled de
     rejected({ ...host, addons: { ...addons, second: { use: "headlamp", on: "tools", limits: { cpus: 2, memoryGiB: 1 } } } })
     rejected({ ...host, addons: { ...addons, second: { use: "headlamp", on: "tools", limits: { cpus: 1, memoryGiB: 3 } } } })
     const backup = { ...addons, archive: { ...addons.archive, enabled: true } }
-    const gateway = { use: "pushgateway", on: "engine", limits }
+    const database = { use: "postgres", on: "engine", limits }
     rejected({ ...host, addons: backup })
-    rejected({ ...host, addons: { ...backup, gateway: { ...gateway, enabled: false } } })
-    const valid = parseVpsSpec({ ...host, addons: { ...backup, gateway } }, file)
-    assert.equal(resolveVpsAddons(valid).uses.has("restic"), true)
+    rejected({ ...host, addons: { ...backup, database: { ...database, enabled: false } } })
+    const valid = parseVpsSpec({ ...host, addons: { ...backup, database } }, file)
+    assert.equal(resolveVpsAddons(valid).uses.has("pgbackrest"), true)
 })
 
-void test("VPS checks monitor components, role placements and verification ownership", () => {
+void test("VPS checks role placements and verification ownership", () => {
     const { addons } = host
-    for (const components of [[], ["grafana", "grafana"], ["prometheus", "rancher"], ["prometheus", "constructor"], ["grafana"]]) {
-        rejected({ ...host, addons: { ...addons, metrics: { ...addons.metrics, components } } })
-    }
     for (const verify of [["http://dashboard.example.org/"], ["https://elsewhere.example.org/"], ["https://dashboard.example.org/path?other=1"]]) rejected({ ...host, verify })
     rejected({ ...host, addons: { ...addons, dashboard: { ...addons.dashboard, enabled: false } } })
     const extras = { edge: { use: "edge.traefik", on: "engine", limits }, build: { use: "starci.buildkit", on: "engine", limits } }

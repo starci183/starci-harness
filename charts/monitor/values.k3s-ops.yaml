@@ -1,0 +1,54 @@
+# What the ops cluster k3s-ops (one node, 4 vCPU, 12 GiB, k3s with local-path only, Traefik behind the host's edge) really gets.
+# No secret here: every credential is a Secret of the namespace, made before the install (README.md "Secrets").
+global:
+  defaultStorageClass: monitor-retain
+retainClass:
+  create: true
+serverName: k3s-ops
+grafana:
+  existingSecret: monitor-grafana
+glitchtip:
+  existingSecret: monitor-glitchtip
+postgresql:
+  auth:
+    existingSecret: monitor-postgresql
+redis:
+  auth:
+    existingSecret: monitor-redis
+door:
+  existingSecret: monitor-door-tokens
+  apps:
+    starci: {label: starci_host, fixed: [sv-hk-1], machine: true}
+    # NIVO's own control environments push with sealed tokens (keys nivo.control and nivo.control-staging of monitor-door-tokens); what their series
+    # raise goes to the bot of that stack. Customer installs keep the licence check and are held in Grafana.
+    nivo:
+      fixed: [control, control-staging]
+      alertStack: nivo-control
+      twins: [IngestInstanceSilent, IngestPodCrashLooping, IngestDiskFull, PodRestarting, HostMemoryLow, AiErrorRate, AiKeyDropped, JobsParked, JobsWaitingLong,
+        OutboxStuck, ScheduleMissed, ErrorsRising, PostgresDown, PostgresConnectionsNearMax, RedisDown, RedisMemoryNearMax, EdgeErrorRate, BackupLate]
+  # TLS ends at the host's edge, which forwards the name to this Traefik over plain HTTP: no TLS Secret here.
+  ingress: {enabled: true, hostname: ingest.monitor.starci.org}
+# NIVO ends TLS at its host's edge: its addresses and their certificates are watched from here.
+blackbox:
+  targets:
+    - {url: "https://nivo.vn/health/live", stack: nivo-control}
+    - {url: "https://admin.nivo.vn/health/live", stack: nivo-control}
+    - {url: "https://license.nivo.vn/health/live", stack: nivo-control}
+    - {url: "https://launch.nivo.vn/health/live", stack: nivo-control}
+    - {url: "https://launch-api.nivo.vn/health/live", stack: nivo-control}
+    - {url: "https://minio.nivo.vn/health/live", stack: nivo-control}
+    # the owner's other sites, as each one's own declaration names them
+    - {url: "https://next.starci.org/", stack: next-production}
+    - {url: "https://api.next.starci.org/auth/jwks", stack: next-production}
+    - {url: "https://minio.next.starci.org/minio/health/live", stack: next-production}
+    - {url: "https://miamia.starci.org/health/live", stack: miamia-production}
+    - {url: "https://api.miamia.starci.org/health/live", stack: miamia-production}
+    - {url: "https://minio.miamia.starci.org/minio/health/live", stack: miamia-production}
+    - {url: "https://league.starci.org/", stack: league-production}
+    - {url: "https://api.league.starci.org/health", stack: league-production}
+# The image of the bot is published by CI first; record its digest, create its Secret and list its bots, then switch it on.
+bot:
+  enabled: false
+  # Until this is on, every alert goes to `no-receiver`: nobody is messaged. `owner` is the Telegram user name the bot answers to.
+  bots:
+    - {project: nivo, env: production, stack: nivo-control, owner: "", tokenKey: nivo-control.token}

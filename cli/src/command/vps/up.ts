@@ -17,8 +17,6 @@ import { deploy, NO_EXTRAS, recordAdopted, rollback, rollbackUpdate, serverDeplo
 import type { DeployExtras } from "./apply.js"
 import { upCi } from "./up-ci.js"
 import { checkEdgeAddress, setEdgeAddress } from "./up-edge.js"
-import { stackUp } from "./up-monitor.js"
-import { monitorRunFor } from "../../shared/infra/monitor-desired.js"
 import { serviceScope, upService } from "./up-services.js"
 import { upSwarm } from "./up-swarm.js"
 
@@ -69,8 +67,8 @@ export const applyPlan = async (scope: MachineScope, plan: readonly UpStep[], ho
     return [first, ...(await runUpPlan(scope, rest, hooks, options))]
 }
 
-/** A swarm stack of a server that this machine's own swarm can run too: a shared service, the monitoring stack or the CI stack. */
-export type LocalStack = { readonly kind: "service"; readonly name: string } | { readonly kind: "monitor" | "ci" }
+/** A swarm stack of a server that this machine's own swarm can run too: a shared service or the CI stack. */
+export type LocalStack = { readonly kind: "service"; readonly name: string } | { readonly kind: "ci" }
 
 /** What `--service <name>` means: a service of the machine's roles, or on local a swarm stack of this machine. */
 export type Target = { readonly id: string } | { readonly stack: LocalStack }
@@ -83,7 +81,6 @@ export const targetOf = (catalog: HostRoles, shared: readonly string[], site: Si
     const id = role ?? canonicalService(catalog, name)
     const remote = roleService(catalog, id).on.remote
     if (site === "local" && placementOf(catalog, id, "local") === undefined) {
-        if (remote?.via === "vps-monitor") return { stack: { kind: "monitor" } }
         if (remote?.via === "vps-ci") return { stack: { kind: "ci" } }
     }
     return { id }
@@ -95,14 +92,13 @@ const remoteName = (catalog: HostRoles, id: string): string | undefined => {
 }
 
 /** What `--service` must name for a flag of one deployer. */
-const NEEDED_SERVICE: Partial<Record<Placement["via"], string>> = { "vps-service": "a shared service (embed)", "vps-monitor": "a monitoring service (monitor.prometheus)", "vps-edge": "the edge (edge.traefik)" }
+const NEEDED_SERVICE: Partial<Record<Placement["via"], string>> = { "vps-service": "a shared service (embed)", "vps-edge": "the edge (edge.traefik)" }
 
 /** The flags that reach one deployer only, refused when `--service` names another. */
-export const checkFlags = (flags: { readonly service: string | undefined; readonly "acknowledge-reindex": boolean; readonly "key-from-host": string | undefined; readonly app: readonly string[]; readonly ip: string | undefined }, via: Placement["via"] | undefined): void => {
+export const checkFlags = (flags: { readonly service: string | undefined; readonly "acknowledge-reindex": boolean; readonly "key-from-host": string | undefined; readonly ip: string | undefined }, via: Placement["via"] | undefined): void => {
     const given: readonly [boolean, string, Placement["via"]][] = [
         [flags["acknowledge-reindex"], "--acknowledge-reindex", "vps-service"],
         [flags["key-from-host"] !== undefined, "--key-from-host", "vps-service"],
-        [flags.app.length > 0, "--app", "vps-monitor"],
         [flags.ip !== undefined, "--ip", "vps-edge"],
     ]
     for (const [used, flag, needs] of given) {
@@ -178,8 +174,7 @@ const describeUp = (up: MachineUp): string => {
 const localStack = async (stack: LocalStack, extras: DeployExtras, execute: boolean, progress: (line: string) => void): Promise<VerbResult<unknown>> => {
     if (stack.kind === "service") return upService(serviceScope(undefined, stack.name), extras, execute, progress)
     const infraDir = locateFleetInfra()
-    if (stack.kind === "ci") return upCi(infraDir, undefined, execute, progress)
-    return stackUp(monitorRunFor(infraDir, undefined, { with: [], without: [], apps: [] }, "monitor"), "monitor", execute, progress)
+    return upCi(infraDir, undefined, execute, progress)
 }
 
 /** The flags of one `vps up` run that its steps read. */
@@ -188,13 +183,12 @@ interface UpFlags {
     readonly execute: boolean
     readonly "acknowledge-reindex": boolean
     readonly "key-from-host": string | undefined
-    readonly app: readonly string[]
     readonly ip: string | undefined
 }
 
 /** The deployer flags given, which force the named service's deployer to run again; undefined when none is. */
 const forcingFlags = (flags: UpFlags): string | undefined => {
-    const forcing = [...(flags["acknowledge-reindex"] ? ["--acknowledge-reindex"] : []), ...(flags["key-from-host"] === undefined ? [] : ["--key-from-host"]), ...(flags.app.length === 0 ? [] : ["--app"])]
+    const forcing = [...(flags["acknowledge-reindex"] ? ["--acknowledge-reindex"] : []), ...(flags["key-from-host"] === undefined ? [] : ["--key-from-host"])]
     return forcing.length === 0 ? undefined : forcing.join(" ")
 }
 
@@ -227,11 +221,11 @@ const edgeAddress = async (id: string, ip: string, execute: boolean, pending: bo
 const failedUp = (up: MachineUp): boolean => up.outcomes.some((outcome) => outcome.outcome === "failed" || outcome.outcome === "rolled back") || (up.execute && !up.status.reached)
 
 /** The deployer a server-only stack goes through, as `checkFlags` names it. */
-const STACK_VIA: Record<LocalStack["kind"], Placement["via"] | undefined> = { service: "vps-service", ci: "vps-ci", monitor: undefined }
+const STACK_VIA: Record<LocalStack["kind"], Placement["via"] | undefined> = { service: "vps-service", ci: "vps-ci" }
 
 export const vpsUpVerb = defineVerb({
     path: ["vps", "up"],
-    summary: "bring a machine of settings.yaml (local, or a server `starci vps add` registered) to the roles it declares: judges each service of those roles and prints what is missing or drifted; with --execute a server that is no swarm yet is made one, each missing service is deployed and each owned one that drifted is updated, through its deployer, its health is awaited and it is rolled back when it never turns healthy; a service running under another name is adopted, never redeployed or restarted; no app stack is touched and nothing is removed but a job of this machine no role turns on any more; one writer per host (HOST_BUSY). --service <name> does that for one service of the roles, and also adds the components its running stack lacks. `vps up local` also merges [experimental] autoMemoryReclaim=dropcache into %UserProfile%/.wslconfig (other keys kept; effective after the next WSL restart); on local, --service naming a server stack (a shared service, a monitoring or CI service) runs it on this machine's swarm. A dry run until --execute",
+    summary: "bring a machine of settings.yaml (local, or a server `starci vps add` registered) to the roles it declares: judges each service of those roles and prints what is missing or drifted; with --execute a server that is no swarm yet is made one, each missing service is deployed and each owned one that drifted is updated, through its deployer, its health is awaited and it is rolled back when it never turns healthy; a service running under another name is adopted, never redeployed or restarted; no app stack is touched and nothing is removed but a job of this machine no role turns on any more; one writer per host (HOST_BUSY). --service <name> does that for one service of the roles, and also adds the components its running stack lacks. `vps up local` also merges [experimental] autoMemoryReclaim=dropcache into %UserProfile%/.wslconfig (other keys kept; effective after the next WSL restart); on local, --service naming a server stack (a shared service, the CI stack) runs it on this machine's swarm. A dry run until --execute",
     effect: "remote",
     roles: OWNER,
     schema: "starci/vps-up",
@@ -242,7 +236,6 @@ export const vpsUpVerb = defineVerb({
         "no-rollback": { kind: "boolean", summary: "with --execute: keep a deployed service that never turned healthy, for inspection, instead of rolling it back" },
         "acknowledge-reindex": { kind: "boolean", summary: "with --service <shared service>: accept a model variant the server file chooses instead of the pinned default, which forces every app to re-embed its index" },
         "key-from-host": { kind: "string", summary: "with --service <shared service>: take the gate's key once from this harness secret (EMBEDDINGS_API_KEY) instead of generating it; a sealed key is never replaced" },
-        app: { kind: "list", summary: "with --service <monitoring service>: an app checkout whose alert bots (environments.<env>/<stack>.monitoring.alerts) the server's Alertmanager reads, beside the checkouts registered with this harness (repeat)" },
         ip: { kind: "string", summary: "with --service edge.traefik: the address Traefik answers 80/443 on, written as ingress.edgeAddress of the server's file; refused when Traefik does not answer there" },
     },
     run: async (context, flags): Promise<VerbResult<unknown>> => {
@@ -250,7 +243,7 @@ export const vpsUpVerb = defineVerb({
         const infraDir = locateFleetInfra()
         const site = siteOf(flags.id)
         const target = flags.service === undefined ? undefined : targetOf(catalog, serviceNames(loadVpsPolicy(infraDir), infraDir), site, flags.service)
-        const extras: DeployExtras = { ...NO_EXTRAS, acknowledgeReindex: flags["acknowledge-reindex"], keyFromHost: flags["key-from-host"], apps: flags.app }
+        const extras: DeployExtras = { ...NO_EXTRAS, acknowledgeReindex: flags["acknowledge-reindex"], keyFromHost: flags["key-from-host"] }
         if (target !== undefined && "stack" in target) {
             checkFlags(flags, STACK_VIA[target.stack.kind])
             return localStack(target.stack, extras, flags.execute, context.progress)

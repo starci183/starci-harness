@@ -3,4 +3,4 @@ answer: >-
   The bot token, sealed in the member (`ALERTS_TELEGRAM_BOT_TOKEN`), and the owner's Telegram username (`@name`: 5 to 32 letters, digits and
   underscores, a letter first). No chat id: the bot learns it from the owner's first message, since the Bot API cannot message a username:
   once the token is sealed, the owner opens the bot and presses Start.
-held: [cli/src/shared/infra/alerts.ts]
+held: ['cli/src/command/app/alerts.ts']

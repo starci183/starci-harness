@@ -74,7 +74,7 @@ entries:
     sso: {mode: oidc, callback: /oauth_callback}
     health: {path: /minio/health/live, note: "minio 1/1"}
     backup: ["volume:data"]
-    monitor: {scrape: {service: minio, port: 9000, path: /minio/v2/metrics/cluster}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
+    monitor: {scrape: {service: minio, port: 9000, path: /minio/v2/metrics/cluster}, dashboard: deployments, alerts: [TargetDown]}
     idle: "on, no bucket"
   garage:
     title: Garage
@@ -110,7 +110,7 @@ entries:
     postDeploy: "c=$(docker ps -qf label=com.docker.swarm.service.name={{addon}}_garage | head -1); [ -n \"$c\" ] || exit 0; id=$(docker exec \"$c\" /garage -c /run/secrets/garage.toml node id -q 2>/dev/null | cut -d@ -f1); [ -n \"$id\" ] || exit 0; docker exec \"$c\" /garage -c /run/secrets/garage.toml layout show 2>/dev/null | grep -q \"$id\" || { docker exec \"$c\" /garage -c /run/secrets/garage.toml layout assign -z dc1 -c 50G \"$id\" && docker exec \"$c\" /garage -c /run/secrets/garage.toml layout apply --version 1; }"
     health: {note: "garage 1/1 and its one-node layout applied"}
     backup: ["volume:meta", "volume:data"]
-    monitor: {scrape: {service: garage, port: 3903}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
+    monitor: {scrape: {service: garage, port: 3903}, dashboard: deployments, alerts: [TargetDown]}
     idle: "on, no bucket"
   nats:
     title: NATS
@@ -126,7 +126,7 @@ entries:
           limits: {cpus: 0.5, memory: 256m}
     health: {path: /healthz, note: "nats 1/1 (monitoring port 8222)"}
     backup: ["volume:data"]
-    monitor: {dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
+    monitor: {dashboard: deployments, alerts: [TargetDown]}
     idle: "on, no stream"
   rabbitmq:
     title: RabbitMQ
@@ -152,5 +152,5 @@ entries:
     sso: {mode: oidc, callback: /js/oidc-oauth/login-callback.html}
     health: {note: "rabbitmq 1/1"}
     backup: ["volume:data"]
-    monitor: {scrape: {service: rabbitmq, port: 15692}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
+    monitor: {scrape: {service: rabbitmq, port: 15692}, dashboard: deployments, alerts: [TargetDown]}
     idle: "on, no queue"

@@ -1,0 +1,254 @@
+// Written by `starci vps up` (cli/src/shared/infra/collector.ts); a later edit is overwritten.
+// Metrics: the host, its containers, the app services that opted in (scrape labels) and the edge. Logs: the containers of the harness's
+// own stacks and projects and of an opted-in stack (`starci.monitor.logs=true`), and the lines an app pushes itself. Traces: OTLP from the
+// app services. Everything leaves through the one ingest door with this host's token; the door adds the host's label.
+
+prometheus.remote_write "door" {
+  external_labels = {server = "{{server}}"}
+  endpoint {
+    url               = "https://{{door}}/api/v1/write"
+    bearer_token_file = "/run/secrets/push-token"
+    queue_config {
+      max_samples_per_send = 5000
+      max_shards           = 4
+    }
+  }
+}
+
+prometheus.scrape "node" {
+  job_name        = "node"
+  scrape_interval = "30s"
+  targets         = [{"__address__" = "node-exporter:9100", "instance" = "{{server}}"}]
+  forward_to      = [prometheus.remote_write.door.receiver]
+}
+
+prometheus.scrape "cadvisor" {
+  job_name        = "cadvisor"
+  scrape_interval = "30s"
+  targets         = [{"__address__" = "cadvisor:8080", "instance" = "{{server}}"}]
+  forward_to      = [prometheus.relabel.containers.receiver]
+}
+
+// One series per running container: a Swarm task by its stack and service (the slot keeps one series across restarts), a compose
+// container by its project and service.
+prometheus.relabel "containers" {
+  rule {
+    source_labels = ["__name__", "name"]
+    regex         = "container_.*;"
+    action        = "drop"
+  }
+  rule {
+    source_labels = ["container_label_com_docker_stack_namespace", "container_label_com_docker_compose_project"]
+    regex         = "([^;]+);.*|;(.+)"
+    replacement   = "$1$2"
+    target_label  = "stack"
+  }
+  rule {
+    source_labels = ["container_label_com_docker_swarm_service_name", "container_label_com_docker_compose_service", "name"]
+    regex         = "([^;]+);.*|;([^;]+);.*|;;(.+)"
+    replacement   = "$1$2$3"
+    target_label  = "service"
+  }
+  rule {
+    source_labels = ["container_label_com_docker_swarm_task_name"]
+    regex         = "[^.]+[.]([^.]+)[.].*"
+    target_label  = "slot"
+  }
+  rule {
+    regex  = "container_label_com_docker_(stack_namespace|swarm_service_name|swarm_task_name|compose_project|compose_service)|id|name|image"
+    action = "labeldrop"
+  }
+  forward_to = [prometheus.remote_write.door.receiver]
+}
+
+discovery.dockerswarm "tasks" {
+  host             = "tcp://socket-proxy:2375"
+  role             = "tasks"
+  refresh_interval = "30s"
+}
+
+discovery.relabel "apps" {
+  targets = discovery.dockerswarm.tasks.targets
+  rule {
+    source_labels = ["__meta_dockerswarm_task_desired_state", "__meta_dockerswarm_service_label_starci_monitor_scrape", "__meta_dockerswarm_network_name"]
+    regex         = "running;true;{{network}}"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__address__", "__meta_dockerswarm_service_label_starci_monitor_port"]
+    regex         = "([^:]+)(?::\\d+)?;(\\d+)"
+    replacement   = "$1:$2"
+    target_label  = "__address__"
+  }
+  rule {
+    source_labels = ["__meta_dockerswarm_service_label_starci_monitor_path"]
+    regex         = "(.+)"
+    target_label  = "__metrics_path__"
+  }
+  rule {
+    source_labels = ["__meta_dockerswarm_service_label_starci_monitor_stack"]
+    target_label  = "stack"
+  }
+  rule {
+    source_labels = ["__meta_dockerswarm_service_name"]
+    target_label  = "service"
+  }
+  rule {
+    source_labels = ["__meta_dockerswarm_task_slot"]
+    target_label  = "slot"
+  }
+  rule {
+    source_labels = ["__meta_dockerswarm_node_hostname"]
+    target_label  = "node"
+  }
+}
+
+prometheus.scrape "apps" {
+  job_name        = "apps"
+  scrape_interval = "30s"
+  targets         = discovery.relabel.apps.output
+  forward_to      = [prometheus.remote_write.door.receiver]
+}
+
+// The edge's metrics entrypoint; a name that does not resolve gives no target.
+discovery.dns "edge" {
+  names = ["{{edge.host}}"]
+  type  = "A"
+  port  = 8082
+}
+
+prometheus.scrape "edge" {
+  job_name        = "edge"
+  scrape_interval = "30s"
+  targets         = discovery.dns.edge.targets
+  forward_to      = [prometheus.remote_write.door.receiver]
+}
+
+prometheus.exporter.self "collector" { }
+
+prometheus.scrape "collector" {
+  job_name        = "collector"
+  scrape_interval = "30s"
+  targets         = prometheus.exporter.self.collector.targets
+  forward_to      = [prometheus.remote_write.door.receiver]
+}
+
+loki.write "door" {
+  external_labels = {server = "{{server}}"}
+  endpoint {
+    url               = "https://{{door}}/loki/api/v1/push"
+    bearer_token_file = "/run/secrets/push-token"
+    batch_size        = "1MiB"
+  }
+}
+
+discovery.docker "containers" {
+  host             = "tcp://socket-proxy:2375"
+  refresh_interval = "30s"
+}
+
+discovery.relabel "logs" {
+  targets = discovery.docker.containers.targets
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_stack_namespace", "__meta_docker_container_label_com_docker_compose_project", "__meta_docker_container_label_starci_monitor_logs"]
+    regex         = "starci-.*;.*;.*|;(collector|starci-.*);.*|.*;.*;true"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_stack_namespace", "__meta_docker_container_label_com_docker_compose_project"]
+    regex         = "([^;]+);.*|;(.+)"
+    replacement   = "$1$2"
+    target_label  = "stack"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_swarm_service_name", "__meta_docker_container_label_com_docker_compose_service"]
+    regex         = "([^;]+);.*|;(.+)"
+    replacement   = "$1$2"
+    target_label  = "service"
+  }
+  // An app unless it is named as one of the harness's own stacks or a database, cache or proxy: an unknown name gets the stricter rule.
+  rule {
+    replacement  = "app"
+    target_label = "kind"
+  }
+  rule {
+    source_labels = ["stack", "service"]
+    regex         = "(?:collector|starci-(?:ci|ui|edge|monitor));.*|.*;(?:.*_)?(?:db|postgres|postgresql|redis|valkey|nats|minio|storage|traefik|proxy|caddy|mail|qdrant|kafka|keycloak)"
+    replacement   = "infra"
+    target_label  = "kind"
+  }
+}
+
+loki.source.docker "containers" {
+  host          = "tcp://socket-proxy:2375"
+  targets       = discovery.relabel.logs.output
+  relabel_rules = discovery.relabel.logs.rules
+  forward_to    = [loki.process.fields.receiver]
+}
+
+loki.source.api "apps" {
+  http {
+    listen_address = "0.0.0.0"
+    listen_port    = 3100
+  }
+  labels     = {kind = "app"}
+  forward_to = [loki.process.fields.receiver]
+}
+
+// Nothing leaves with a customer's data: only what is known is let through (contexts/code/be/logging/database-rows.yaml is the same rule at
+// the source). A JSON line is rebuilt from the listed fields, each a plain token, the stack reduced to its frames; `message` and every other
+// field stay on this host. The ids that find a customer's case pass only as a UUID; of a proxy's access line the method, status, duration
+// and router name, never the path or the client address. A text line of an app passes only when it is a stack frame. A text line of a database, cache or proxy passes
+// without the parts that quote a row, a statement or a parameter. A line holding an address, a phone number or a token is dropped.
+loki.process "fields" {
+  forward_to = [loki.write.door.receiver]
+
+  stage.template {
+    source   = "kept"
+    template = `{{ $line := .Entry }}{{ $kept := "" }}{{ if hasPrefix "{" $line }}{{ $in := fromJson $line }}{{ $out := dict }}{{ range $k := list "time" "level" "event" "correlationId" "traceId" "spanId" "requestId" "context" "errorName" "errorCode" "status" "statusCode" "method" "durationMs" "attempt" "queue" "job" "jobType" }}{{ if hasKey $in $k }}{{ $v := get $in $k }}{{ $s := "" }}{{ if kindIs "string" $v }}{{ $s = $v }}{{ else }}{{ $s = toJson $v }}{{ end }}{{ if regexMatch "^[A-Za-z0-9_.:/#+-]{1,200}$" $s }}{{ $_ := set $out $k $v }}{{ end }}{{ end }}{{ end }}{{ range $k := list "workspaceId" "userId" "orderId" "runId" "jobId" }}{{ if hasKey $in $k }}{{ $v := toString (get $in $k) }}{{ if regexMatch "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$" $v }}{{ $_ := set $out $k $v }}{{ end }}{{ end }}{{ end }}{{ if eq .kind "infra" }}{{ range $k := list "RequestMethod" "DownstreamStatus" "Duration" "RouterName" }}{{ if hasKey $in $k }}{{ $v := get $in $k }}{{ $s := "" }}{{ if kindIs "string" $v }}{{ $s = $v }}{{ else }}{{ $s = toJson $v }}{{ end }}{{ if regexMatch "^[A-Za-z0-9_.@-]{1,200}$" $s }}{{ $_ := set $out $k $v }}{{ end }}{{ end }}{{ end }}{{ end }}{{ if hasKey $in "stack" }}{{ $frames := regexFindAll "(?m)^\\s+at (?:async )?(?:[^\\n\"'{}]* \\()?[^\\s\"'{}()]+:[0-9]+:[0-9]+\\)?$" (toString (get $in "stack")) -1 }}{{ if $frames }}{{ $_ := set $out "stack" (join "\n" $frames) }}{{ end }}{{ end }}{{ if $out }}{{ $kept = toJson $out }}{{ end }}{{ else if eq .kind "infra" }}{{ if not (regexMatch "^\\s|(?i:detail|hint|context|query|statement|parameters|params):|(?i:execute) [^:]*:|Failing row contains" $line) }}{{ $kept = regexReplaceAll "(: |at or near )\".*" $line "${1}[value]" }}{{ end }}{{ else if regexMatch "^\\s+at (?:async )?(?:[^\\n\"'{}]* \\()?[^\\s\"'{}()]+:[0-9]+:[0-9]+\\)?$" $line }}{{ $kept = $line }}{{ end }}{{ default "-" $kept }}`
+  }
+  stage.output {
+    source = "kept"
+  }
+  stage.drop {
+    expression = `^-?$`
+  }
+  stage.drop {
+    expression = `(?i)([a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}|bearer\s+[a-z0-9._~+/=-]{12,}|eyJ[a-z0-9_-]{8,}\.[a-z0-9_-]{8,}|(api[_-]?key|secret|passw(or)?d|token)["']?\s*[:=]\s*["']?[^\s"']{8,}|(^|[^0-9])(\+?84|0)[35789][0-9]{8}([^0-9]|$))`
+    drop_counter_reason = "pii"
+  }
+  stage.label_drop {
+    values = ["kind"]
+  }
+}
+
+otelcol.receiver.otlp "apps" {
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+  output {
+    traces = [otelcol.processor.batch.apps.input]
+  }
+}
+
+otelcol.processor.batch "apps" {
+  output {
+    traces = [otelcol.exporter.otlphttp.door.input]
+  }
+}
+
+local.file "push_token" {
+  filename  = "/run/secrets/push-token"
+  is_secret = true
+}
+
+otelcol.auth.bearer "door" {
+  token = local.file.push_token.content
+}
+
+otelcol.exporter.otlphttp "door" {
+  client {
+    endpoint = "https://{{door}}"
+    auth     = otelcol.auth.bearer.door.handler
+  }
+}

@@ -1,0 +1,33 @@
+{{- range $part := list "door" "grafana" }}
+{{- $values := get $.Values $part }}
+{{- if and $values.enabled $values.ingress.enabled }}
+{{- $ref := dict "ctx" $ "part" $part }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "monitor.name" $ref }}
+  namespace: {{ include "common.names.namespace" $ | quote }}
+  labels: {{- include "monitor.labels" $ref | nindent 4 }}
+  {{- with $.Values.ingress.annotations }}
+  annotations: {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  ingressClassName: {{ $.Values.ingress.className | quote }}
+  {{- with $values.ingress.tlsSecret }}
+  tls:
+    - hosts: [{{ $values.ingress.hostname | quote }}]
+      secretName: {{ . | quote }}
+  {{- end }}
+  rules:
+    - host: {{ $values.ingress.hostname | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "monitor.name" $ref }}
+                port: {name: http}
+{{- end }}
+{{- end }}

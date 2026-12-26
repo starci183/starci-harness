@@ -2,7 +2,7 @@ ask: How does an app send its errors to an error tracker?
 answer: Through `@starci/monitor`, and only once the owner gave it the address of a project. Without it the back end's errors stand in its log (`code/be/error/log`) and those of the browser are kept nowhere.
 rows:
   - when: which tracker
-    then: "GlitchTip, a component of the server's monitoring, off until that server turns it on with what it requires (`machine/monitoring/toggle`)"
+    then: "GlitchTip, a part of the monitoring centre (`machine/monitoring/components`), reached through the door with the project's DSN"
   - when: "the front end: an error nobody caught, and the web vitals"
     then: "`instrumentation-client.ts` calls `startBrowserMonitor`, `instrumentation.ts` calls `startNextMonitor` and exports `reportRequestError` as `onRequestError`; the
       settings come from `modules/config`"

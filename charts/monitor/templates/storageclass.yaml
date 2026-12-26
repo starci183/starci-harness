@@ -1,0 +1,12 @@
+{{- if .Values.retainClass.create }}
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: {{ .Values.retainClass.name }}
+  labels: {{- include "common.labels.standard" (dict "customLabels" .Values.commonLabels "context" $) | nindent 4 }}
+  annotations:
+    helm.sh/resource-policy: keep
+provisioner: {{ .Values.retainClass.provisioner }}
+reclaimPolicy: Retain
+volumeBindingMode: WaitForFirstConsumer
+{{- end }}

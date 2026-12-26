@@ -1,0 +1,61 @@
+{{- if .Values.tempo.enabled }}
+{{- $part := dict "ctx" . "part" "tempo" }}
+{{- $config := include "monitor.file" (dict "ctx" . "path" "tempo.yaml") | replace "__RETENTION_HOURS__" (toString .Values.tempo.retentionHours) }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "monitor.name" $part }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+data: {{- toYaml (dict "tempo.yaml" $config) | nindent 2 }}
+---
+{{ include "monitor.pvc" (merge (dict "persistence" .Values.tempo.persistence) $part) }}
+---
+{{ include "monitor.service" (merge (dict "ports" (dict "http" 3200 "otlp-grpc" 4317)) $part) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "monitor.name" $part }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+spec:
+  replicas: {{ .Values.tempo.replicaCount }}
+  revisionHistoryLimit: 3
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {{- include "monitor.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "monitor.labels" $part | nindent 8 }}
+      annotations:
+        checksum/config: {{ $config | sha256sum }}
+    spec:
+      {{- include "monitor.podSpec" (dict "ctx" . "uid" 10001 "image" .Values.tempo.image) | nindent 6 }}
+      containers:
+        - name: tempo
+          image: {{ include "monitor.image" (dict "ctx" . "image" .Values.tempo.image) }}
+          imagePullPolicy: {{ .Values.tempo.image.pullPolicy }}
+          {{- include "monitor.containerSecurity" . | nindent 10 }}
+          args: [-config.file=/etc/tempo/tempo.yaml]
+          env:
+            - name: GOMEMLIMIT
+              value: {{ include "monitor.gomemlimit" .Values.tempo.resources.limits.memory | quote }}
+          ports:
+            - {name: http, containerPort: 3200}
+            - {name: otlp-grpc, containerPort: 4317}
+          startupProbe: {httpGet: {path: /ready, port: http}, periodSeconds: 5, failureThreshold: 60}
+          readinessProbe: {httpGet: {path: /ready, port: http}, periodSeconds: 10}
+          resources: {{- toYaml .Values.tempo.resources | nindent 12 }}
+          volumeMounts:
+            - {name: config, mountPath: /etc/tempo, readOnly: true}
+            - {name: data, mountPath: /var/tempo}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: config
+          configMap: {name: {{ include "monitor.name" $part }}}
+        - name: data
+          persistentVolumeClaim: {claimName: {{ include "monitor.name" $part }}}
+        - name: tmp
+          emptyDir: {sizeLimit: 128Mi}
+{{- end }}

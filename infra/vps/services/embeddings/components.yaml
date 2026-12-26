@@ -10,7 +10,7 @@
 # pin when it starts, and refuses to serve on a mismatch. Another variant exists only as an explicit choice of one server's file
 # (`services: {embeddings: {model: <variant>}}`), never as the default, and `vps up` refuses it without --acknowledge-reindex.
 #
-# Per component (the same contract as infra/vps/monitor/components.yaml): its toggle (`default`, `requires`), its image (a pin of
+# Per component (the same contract as infra/vps/ci/components.yaml): its toggle (`default`, `requires`), its image (a pin of
 # contexts/package/stack/pins.yaml, digests only), its limits and reservations, its own update_config and rollback_config, its retention, its volumes
 # and configs, and its service: the compose service without image, deploy and configs, which the plan adds. Tokens in `{{...}}` are filled by
 # the plan: {{stack}}, {{network}}, {{key.file}}, {{model.name}}, {{model.digest}}, {{model.id}}, {{model.manifest}}, {{app.alias}} and

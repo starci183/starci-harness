@@ -28,8 +28,7 @@ import { lookupSecret } from "../config/secret-env.js"
 import { configDriftScript, readConfigDrift } from "../infra/drift.js"
 import type { DesiredFile } from "../infra/drift.js"
 import { sessionFor } from "../infra/fleet.js"
-import { loadMonitorComponents, monitorDesiredFiles } from "../infra/monitor.js"
-import type { StackName } from "../infra/monitor.js"
+import { ciDesiredFiles, loadCiComponents } from "../infra/ci-stack.js"
 import { edgeDesiredFiles, uiDesiredFiles } from "../infra/plan.js"
 import { inventoryDir, loadServer, loadVpsPolicy, resolvePins } from "../infra/policy.js"
 import type { ManagedServer, VpsPolicy } from "../infra/policy.js"
@@ -39,8 +38,7 @@ import { loadService } from "../infra/services.js"
 import type { SshSession } from "../infra/ssh.js"
 import { Refusal } from "../errors.js"
 import { headline } from "../exec.js"
-import { heldLine, registeredRoots, serverAlerts, serverRecipientOf } from "../infra/alerts.js"
-import { monitorRunFor } from "../infra/monitor-desired.js"
+import { ciRunFor } from "../infra/ci-desired.js"
 import { serviceDesired } from "../infra/desired.js"
 import { judgeRunners, readRunnerObservation, runnerObserveScript, runnerSlots } from "../infra/runner.js"
 import { jobState } from "./host-schedule.js"
@@ -169,18 +167,17 @@ export const judgeAll = async (scope: MachineScope, observed: Observed | null, h
     return states
 }
 
-/** The components a run of a stack (monitor, ci) deploys: every component of the machine's services of that stack; all other defaults turned off. */
-export const stackToggles = (policy: VpsPolicy, infraDir: string, wanted: readonly string[], kind: StackName): { readonly with: string[]; readonly without: string[] } => {
-    const components = loadMonitorComponents(policy, infraDir, kind)
-    // A component on by `alert-bots` (the monitor bot) follows whether an app on the server has a bot ready, never forced on by vps up.
-    return { with: wanted.filter((name) => components[name]?.default !== "alert-bots"), without: Object.keys(components).filter((name) => !wanted.includes(name) && components[name]?.default !== false) }
+/** The components a run of the CI stack deploys: every component of the machine's services of it; all other defaults turned off. */
+export const stackToggles = (policy: VpsPolicy, infraDir: string, wanted: readonly string[]): { readonly with: string[]; readonly without: string[] } => {
+    const components = loadCiComponents(policy, infraDir)
+    return { with: [...wanted], without: Object.keys(components).filter((name) => !wanted.includes(name) && components[name]?.default !== false) }
 }
 
-/** Every component of the machine's services of one stack (monitor, ci): one stack, deployed and compared as a whole. */
-export const stackWanted = (scope: MachineScope, kind: StackName): string[] =>
+/** Every component of the machine's CI services: one stack, deployed and compared as a whole. */
+export const stackWanted = (scope: MachineScope): string[] =>
     scope.services.flatMap((id) => {
         const placement = placementOf(scope.catalog, id, scope.site)
-        return placement !== undefined && (placement.via === "vps-monitor" || placement.via === "vps-ci") && stackKindOf(placement) === kind ? placement.components : []
+        return placement?.via === "vps-ci" ? placement.components : []
     })
 
 /**
@@ -188,11 +185,9 @@ export const stackWanted = (scope: MachineScope, kind: StackName): string[] =>
  * it cannot tell (a host-stack service of this machine: compose up --no-recreate).
  */
 const desiredFiles = (scope: MachineScope, reach: Reach, placement: Placement): DesiredFile[] | null => {
-    const stack = stackKindOf(placement)
-    if (stack !== undefined) {
-        const toggles = stackToggles(reach.policy, scope.infraDir, stackWanted(scope, stack), stack)
-        const stackRun = monitorRunFor(scope.infraDir, scope.name, { with: toggles.with, without: toggles.without, apps: [] }, stack)
-        return monitorDesiredFiles(stackRun.render, stackRun.base, stack)
+    if (stackKindOf(placement) !== undefined) {
+        const stackRun = ciRunFor(scope.infraDir, scope.name, stackToggles(reach.policy, scope.infraDir, stackWanted(scope)))
+        return ciDesiredFiles(stackRun.render, stackRun.base)
     }
     if (placement.via === "vps-service") return serviceDesired(scope.infraDir, scope.name, placement.name)
     if (placement.via === "vps-ui") return uiDesiredFiles(reach.policy, resolvePins(reach.policy, scope.infraDir))
@@ -220,7 +215,7 @@ const compareFiles = async (scope: MachineScope, reach: Reach, placement: Placem
 
 /**
  * Reads the config drift of every owned running service of a server, read-only (one sha256 per file the deployer writes, vps/drift.ts); the
- * monitor services share one stack (and the ci services another) and each stack is compared once. A comparison that cannot run is noted in the evidence, never a drift.
+ * ci services share one stack, compared once. A comparison that cannot run is noted in the evidence, never a drift.
  */
 export const withConfigDrifts = async (scope: MachineScope, reach: Reach | null, states: readonly ServiceState[]): Promise<ServiceState[]> => {
     if (reach === null) return [...states]
@@ -428,15 +423,8 @@ const otherReadings = async (scope: MachineScope, id: string, model: ServedModel
     return readings
 }
 
-/** Which app on the server has no alert bot ready: its alerts are held (contexts/machine/monitoring/no-bot.yaml); a warning, never red. */
-const alertBotsCall = (server: ManagedServer, infraDir: string): DoctorCall => {
-    const alerts = serverAlerts(server.projects, registeredRoots(), serverRecipientOf(server.id, infraDir))
-    const ready = alerts.bots.map((bot) => `${bot.project}/${bot.env}`)
-    return { id: "monitor.alert-bots", ok: alerts.lacking.length === 0 ? true : null, evidence: `${ready.length === 0 ? "no app alert bot is ready" : `alert bots ready: ${ready.join(", ")}`}${alerts.lacking.length === 0 ? "" : `; ${heldLine(alerts) ?? ""}`}` }
-}
-
 /**
- * `host doctor --host`: one real call per running service (an embed vector of the pinned dimensions, the Grafana login page, a status API, a
+ * `host doctor --host`: one real call per running service (an embed vector of the pinned dimensions, a status API, a
  * BuildKit ping hook, each Swarm service at its replicas), then the parity of every served model across the machines that serve it.
  */
 export const machineDoctor = async (name: string, cwd: string): Promise<MachineDoctor> => {
@@ -452,7 +440,6 @@ export const machineDoctor = async (name: string, cwd: string): Promise<MachineD
         const states = await withConfigDrifts(scope, reach, await judgeAll(scope, observed, host, cwd))
         findings.push(...findingsOf(states))
         for (const state of states) calls.push(await callOne(scope, reach, host, state, observed, cwd, readings))
-        if (reach !== null && scope.services.includes("monitor.alertmanager")) calls.push(alertBotsCall(reach.server, scope.infraDir))
     } finally {
         reach?.session.close()
     }

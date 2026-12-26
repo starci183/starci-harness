@@ -4,13 +4,12 @@
  * So the bot learns the chat when that user (matched case-insensitively) sends it /start, or any message, in a private chat, and keeps it here:
  * one JSON file on the container's volume, so a restart or a redeploy keeps it. Once learned, a chat is pinned: a later private chat under the
  * same username is ignored (a username can change hands), and a changed owner in the config drops the old chat. Until the chat is known, the
- * environment's alerts wait in a bounded queue in memory, posted when the owner connects.
+ * environment's alerts are refused (bot.ts), never held here.
  */
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs"
 import { dirname } from "node:path"
 import { at } from "./json.js"
 import { normalizeUsername } from "./config.js"
-import type { WebhookPayload } from "./alerting.js"
 
 /** The key of an environment in the store: stable across renders (a slot is not). */
 export const ownerKey = (entry: { readonly project: string; readonly env: string }): string => `${entry.project}/${entry.env}`
@@ -86,37 +85,4 @@ export const fileStore = (file: string | null, log: (line: string) => void): Cha
             log(`the learned owner chats are not persisted (${file}): ${error instanceof Error ? error.message : String(error)}`)
         }
     })
-}
-
-/** How many notifications wait per environment before its owner connects; the oldest is dropped past it. */
-export const QUEUE_LIMIT = 50
-
-/** The notifications that wait for an owner's chat, per environment key. */
-export interface AlertQueue {
-    readonly push: (key: string, payload: WebhookPayload) => void
-    /** Takes every waiting notification of `key`, oldest first, and how many were dropped past the limit. */
-    readonly take: (key: string) => { readonly payloads: WebhookPayload[]; readonly dropped: number }
-    readonly size: (key: string) => number
-}
-
-/** A bounded queue of notifications per key. */
-export const alertQueue = (limit: number = QUEUE_LIMIT): AlertQueue => {
-    const waiting = new Map<string, { payloads: WebhookPayload[]; dropped: number }>()
-    return {
-        push: (key, payload) => {
-            const held = waiting.get(key) ?? { payloads: [], dropped: 0 }
-            held.payloads.push(payload)
-            while (held.payloads.length > limit) {
-                held.payloads.shift()
-                held.dropped += 1
-            }
-            waiting.set(key, held)
-        },
-        take: (key) => {
-            const held = waiting.get(key) ?? { payloads: [], dropped: 0 }
-            waiting.delete(key)
-            return held
-        },
-        size: (key) => waiting.get(key)?.payloads.length ?? 0,
-    }
 }

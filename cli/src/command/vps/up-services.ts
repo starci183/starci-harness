@@ -6,7 +6,7 @@ import { lookupSecret, secretHome } from "../../shared/config/secret-env.js"
 import { runSteps, sessionFor } from "../../shared/infra/fleet.js"
 import type { StepOutcome } from "../../shared/infra/fleet.js"
 import { withPrivateDir } from "../../shared/infra/local.js"
-import { loadMonitorComponents, selectComponents } from "../../shared/infra/monitor.js"
+import { loadCiComponents, selectComponents } from "../../shared/infra/ci-stack.js"
 import { inventoryDir, loadServer, loadVpsPolicy, locateFleetInfra } from "../../shared/infra/policy.js"
 import type { VpsPolicy } from "../../shared/infra/policy.js"
 import { ownerStore, requireKey } from "../../shared/infra/sealed.js"
@@ -18,7 +18,7 @@ import { Refusal, UsageError } from "../../shared/errors.js"
 import { isUnitId } from "../../shared/stack-units.js"
 import type { VerbContext, VerbResult } from "../../shared/verb.js"
 import { runHfs } from "../../shared/hfs/hfs.js"
-import { localSession } from "./up-monitor.js"
+import { localSession } from "./up-ci.js"
 import { planResult } from "./shared.js"
 import type { VpsData } from "./shared.js"
 import { renderUp } from "../../shared/infra/desired.js"
@@ -37,9 +37,18 @@ export const serviceScope = (id: string | undefined, name: string): Scope => {
 
 const keepOf = (policy: VpsPolicy): Keep => ({ memoryMb: megabytes(policy.services.capacity.keepMemory), cpus: policy.services.capacity.keepCpus, diskMb: megabytes(policy.services.capacity.keepDisk) })
 
+/** The CI stack as it runs on the box, counted by its default components' memory limits and CPU reservations. */
+const ciShared = (scope: Scope): RunningShared => {
+    const components = loadCiComponents(scope.policy, scope.infraDir)
+    const selected = selectComponents(components)
+    const memoryMb = selected.reduce((total, name) => total + megabytes(components[name]?.resources.memory ?? "0M"), 0)
+    const reserveCpus = Math.round(selected.reduce((total, name) => total + Number(components[name]?.resources.reserveCpus ?? "0"), 0) * 100) / 100
+    return { stack: scope.policy.ci.stack, memoryMb, reserveCpus }
+}
+
 /**
  * The other shared stacks that run on the box: every other catalog service whose stack exists, with the components and model its server file
- * chooses, and the monitoring and CI stacks with their components; each counted by its memory limits and CPU reservations.
+ * chooses, and the CI stack with its components; each counted by its memory limits and CPU reservations.
  */
 const othersOf = (scope: Scope, measured: Measured): RunningShared[] => {
     const services = serviceNames(scope.policy, scope.infraDir).filter((name) => name !== scope.service.name).map((name) => loadService(scope.policy, scope.infraDir, name)).filter((other) => measured.stacks.includes(other.stack)).map((other): RunningShared => {
@@ -47,13 +56,7 @@ const othersOf = (scope: Scope, measured: Measured): RunningShared[] => {
         const budget = serviceBudget(other, selectServiceComponents(other, choice?.components), chooseModel(other, choice?.model, true))
         return { stack: other.stack, memoryMb: budget.memoryMb, reserveCpus: budget.reserveCpus }
     })
-    const stacks = (["monitor", "ci"] as const).filter((kind) => measured.stacks.includes(scope.policy[kind].stack)).map((kind): RunningShared => {
-        const components = loadMonitorComponents(scope.policy, scope.infraDir, kind)
-        const selected = selectComponents(components, kind === "monitor" ? scope.server?.monitor?.components : undefined)
-        const memoryMb = selected.reduce((total, name) => total + megabytes(components[name]?.resources.memory ?? "0M"), 0)
-        const reserveCpus = Math.round(selected.reduce((total, name) => total + Number(components[name]?.resources.reserveCpus ?? "0"), 0) * 100) / 100
-        return { stack: scope.policy[kind].stack, memoryMb, reserveCpus }
-    })
+    const stacks = measured.stacks.includes(scope.policy.ci.stack) ? [ciShared(scope)] : []
     return [...services, ...stacks]
 }
 

@@ -1,8 +1,6 @@
 /**
- * The config of the monitor bot (`/app/config.json`, a swarm config `vps up` writes and the server fills): the stack's addresses and
- * one entry per app bot. A bot's token is a swarm secret read by file; its admins are filled on the server from the app's sealed alert member
- * (ALERTS_TELEGRAM_ADMIN_IDS). An entry names its owner by the plain Telegram username of `monitoring.alerts.telegram.owner`: the bot learns
- * that user's chat when they write to it (owners.ts). Read and checked by hand: the container has Node's built-ins only.
+ * The config of the monitor bot (`/app/config.json`, the ConfigMap charts/monitor writes): the addresses inside the namespace and one entry
+ * per app bot. A bot's token is a key of an existing Secret, read by file; no secret stands in this file.
  */
 import { asArray, at } from "./json.js"
 import { STACK_NAME } from "./queries.js"
@@ -27,7 +25,6 @@ export interface BotConfig {
     readonly prometheus: string
     readonly loki: string | null
     readonly alertmanager: string
-    readonly docker: string
     readonly grafana: string | null
     /** Whether Grafana's image renderer runs in the stack (no component ships it yet: /chart draws text). */
     readonly renderer: boolean
@@ -84,7 +81,7 @@ export const parseConfig = (text: string): BotConfig => {
     if (!Array.isArray(at(raw, "bots"))) fail("bots", "is no list")
     const entries = asArray(at(raw, "bots")).map((bot, index): BotEntry => {
         const stack = str(bot, "stack")
-        if (!STACK_NAME.test(stack)) fail(`bots[${String(index)}].stack`, "is no swarm stack name")
+        if (!STACK_NAME.test(stack)) fail(`bots[${String(index)}].stack`, "is no stack name")
         const admins = at(bot, "admins")
         return {
             slot: int(bot, "slot", 0, 99),
@@ -102,7 +99,6 @@ export const parseConfig = (text: string): BotConfig => {
         prometheus: url(raw, "prometheus"),
         loki: optionalUrl(raw, "loki"),
         alertmanager: url(raw, "alertmanager"),
-        docker: url(raw, "docker"),
         grafana: optionalUrl(raw, "grafana"),
         renderer: at(raw, "renderer") === true,
         listen: int(raw, "listen", 1, 65_535),

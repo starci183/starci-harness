@@ -125,7 +125,7 @@ const driftOf = (pinned: readonly string[], found: readonly { readonly image: st
     })
 
 /**
- * Judges one service of a server from what its Docker runs. Found under its stack (or compose project) it is running; a vps-monitor or vps-ci service whose
+ * Judges one service of a server from what its Docker runs. Found under its stack (or compose project) it is running; a vps-ci service whose
  * stack runs without its components is partial (an adopted stack `vps up` never changes); found only by its image under another name it is adopted;
  * else it is missing. A host-compose project no adapter is registered for, and not running, is unbuilt.
  */
@@ -133,7 +133,7 @@ export const judgeRemote = (id: string, summary: string, placement: Placement, i
     const base = { id, summary, kind: placement.kind, via: placement.via, images, endpoint: placement.endpoint ?? null }
     const own = placement.kind === "swarm-stack" ? observed.services.filter((service) => service.name.startsWith(`${placement.stack}_`)).map((service) => ({ as: service.name, image: service.image, replicas: service.replicas })) : observed.containers.filter((container) => container.project === placement.stack).map((container) => ({ as: container.name, image: container.image, replicas: null }))
     if (own.length > 0) {
-        if (placement.via === "vps-monitor" || placement.via === "vps-ci") {
+        if (placement.via === "vps-ci") {
             const missing = placement.components.filter((component) => !own.some((item) => item.as === `${placement.stack}_${component}`))
             const mine = own.filter((item) => placement.components.some((component) => item.as === `${placement.stack}_${component}`))
             if (missing.length > 0) return { ...base, state: "partial", evidence: `the stack ${placement.stack} runs without ${missing.join(", ")}; vps up never changes a running stack unless the service is named; starci vps up <name> --service ${id} --execute adds them`, found: mine, drift: driftOf(images, mine), configDrift: [] }
@@ -210,7 +210,6 @@ const rollbackOf = (placement: Placement): string => {
 const deployOf = (placement: Placement): string => {
     if (placement.via === "host-stack") return `starci host up ${placement.ids.join(" ")} (compose up --no-recreate)`
     if (placement.via === "vps-service") return `the shared service ${placement.name}`
-    if (placement.via === "vps-monitor") return `the monitoring stack with ${placement.components.join(", ")}`
     if (placement.via === "vps-ci") return `the CI stack (${placement.components.join(", ")})`
     if (placement.via === "vps-ui") return "the Swarm UI stack"
     if (placement.via === "vps-edge") return "the edge proxy stack"
@@ -235,7 +234,7 @@ export const driftLine = (state: Pick<ServiceState, "drift" | "configDrift">): s
 /**
  * The plan of `vps up`: keep what runs as rendered, update an owned running service whose deployer would render it otherwise (config drift) or
  * whose pinned images moved (image drift), adopt what runs under another name (its drift reported only, never acted on), deploy what is missing
- * (each with its rollback), skip the rest. A partial monitor stack is kept: adding components is the owner's choice.
+ * (each with its rollback), skip the rest. A partial CI stack is kept: adding components is the owner's choice.
  */
 export const planUp = (scope: MachineScope, states: readonly ServiceState[]): UpStep[] =>
     states.map((state): UpStep => {
@@ -276,8 +275,7 @@ export interface UpHooks {
 
 /**
  * Runs the plan of `vps up --execute`: keep, adopt and skip change nothing; a remove takes the job of a service no role turns on away; a deploy or an update goes to its deployer's normal up, then waits for
- * its health and is rolled back (unless `rollback` is off) when it never turns healthy. The monitor services of a machine are one stack, and its ci
- * services another: the first deploy or update of a stack is deployed once and its other services share the outcome.
+ * its health and is rolled back (unless `rollback` is off) when it never turns healthy. The ci services of a machine are one stack: the first deploy or update of a stack is deployed once and its other services share the outcome.
  */
 export const runUpPlan = async (scope: MachineScope, plan: readonly UpStep[], hooks: UpHooks, options: { readonly rollback: boolean }): Promise<UpOutcome[]> => {
     const done: UpOutcome[] = []

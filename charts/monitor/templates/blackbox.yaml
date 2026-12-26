@@ -1,0 +1,47 @@
+{{- if .Values.blackbox.enabled }}
+{{- $part := dict "ctx" . "part" "blackbox" }}
+{{- $config := include "monitor.file" (dict "ctx" . "path" "blackbox.yml") }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "monitor.name" $part }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+data: {{- toYaml (dict "config.yml" $config) | nindent 2 }}
+---
+{{ include "monitor.service" (merge (dict "ports" (dict "http" 9115)) $part) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "monitor.name" $part }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "monitor.labels" $part | nindent 4 }}
+spec:
+  replicas: {{ .Values.blackbox.replicaCount }}
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels: {{- include "monitor.selector" $part | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "monitor.labels" $part | nindent 8 }}
+      annotations:
+        checksum/config: {{ $config | sha256sum }}
+    spec:
+      {{- include "monitor.podSpec" (dict "ctx" . "uid" 65534 "image" .Values.blackbox.image) | nindent 6 }}
+      containers:
+        - name: blackbox
+          image: {{ include "monitor.image" (dict "ctx" . "image" .Values.blackbox.image) }}
+          imagePullPolicy: {{ .Values.blackbox.image.pullPolicy }}
+          {{- include "monitor.containerSecurity" . | nindent 10 }}
+          args: [--config.file=/etc/blackbox_exporter/config.yml]
+          ports:
+            - {name: http, containerPort: 9115}
+          readinessProbe: {httpGet: {path: /-/healthy, port: http}, periodSeconds: 10}
+          resources: {{- toYaml .Values.blackbox.resources | nindent 12 }}
+          volumeMounts:
+            - {name: config, mountPath: /etc/blackbox_exporter, readOnly: true}
+      volumes:
+        - name: config
+          configMap: {name: {{ include "monitor.name" $part }}}
+{{- end }}

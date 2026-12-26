@@ -21,10 +21,6 @@ const addon = z.strictObject({
     use: z.string().regex(/^[a-z][a-z0-9.-]+$/),
     enabled: z.boolean().default(true),
     limits: limits.optional(),
-    components: z.array(name).min(1).optional(),
-    stack: name.optional(),
-    domain: domain.optional(),
-    retention: z.record(name, z.string().regex(/^[1-9][0-9]*[hdw]$/)).optional(),
     adopt: z.string().regex(/^[a-z0-9][a-z0-9_.-]{0,120}$/).optional(),
     domains: z.array(domain).min(1).optional(),
     data: absolute.optional(),
@@ -96,25 +92,13 @@ const checkBudget = (spent: Capacity, total: Capacity, at: string): void => {
     }
 }
 
-const checkMonitor = (spec: Addon, at: string, target: CatalogPlatform, catalog: Catalog): void => {
-    const components = spec.components
-    requireSpec(components?.length === new Set(components).size, at, "monitor needs distinct components")
-    for (const key of Object.keys(spec.retention ?? {})) requireSpec(components.includes(key), at + ".retention", "component is absent")
-    for (const component of components) {
-        const entry = Object.hasOwn(catalog.entries, component) ? catalog.entries[component] : undefined
-        requireSpec(entry?.install.by === "owner-verb" && entry.install.stack === "starci-monitor" && entry.platforms.includes(target), at + ".components", "invalid monitor component or platform")
-    }
-}
-
 const checkAddon = (spec: Addon, at: string, target: CatalogPlatform, catalog: Catalog, roles: HostRoles): void => {
     const { use } = spec
     if (spec.network !== undefined || spec.entrypoint !== undefined || spec.certresolver !== undefined) requireSpec(use === "edge.traefik", at, "edge settings require Traefik")
     if (spec.adopt !== undefined) requireSpec(target === "swarm", at + ".adopt", "only Swarm services can be adopted")
     if (spec.data !== undefined) requireSpec(use === "minio" || use === "zot", at + ".data", "unsupported data directory")
-    if (use !== "monitor") requireSpec(spec.components === undefined && spec.stack === undefined && spec.domain === undefined && spec.retention === undefined, at, "monitor settings require the monitor addon")
     const entry = Object.hasOwn(catalog.entries, use) ? catalog.entries[use] : undefined
-    if (use === "monitor") checkMonitor(spec, at, target, catalog)
-    else if (use === "edge.traefik" || use === "starci.buildkit") {
+    if (use === "edge.traefik" || use === "starci.buildkit") {
         const remote = placementOf(roles, use, "remote")
         requireSpec(remote !== undefined && target !== "k3s" && (remote.kind === "host-compose" || target === "swarm"), at + ".on", "incompatible service platform")
     } else {
@@ -160,7 +144,6 @@ const resolve = (spec: VpsSpec, catalog: Catalog, roles: HostRoles): Resolution 
         uses.add(use)
         stacks.push({ name: id, on, use, ...budget })
         for (const route of item.domains ?? []) claim(routes, route, at, "domain")
-        if (item.domain !== undefined) for (const component of item.components ?? []) claim(routes, component + "." + item.domain, at, "monitor domain")
         // The host has already paid for the VM. Its addons consume the guest's budget only.
         if (budget !== undefined) charge(guests.get(on) ?? overhead, budget)
     }

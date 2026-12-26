@@ -159,6 +159,11 @@ describe("validateDeclaration", () => {
         assert.match(problemsOf(config({ stacks: { kafka: { fakedBy: "llm", reason: "no broker here" } } }), root), /stacks\.kafka: kafka is our own event bus and always runs real/)
     })
 
+    test("nats is own infrastructure and can never be declared as faked", () => {
+        const root = fixture(FILES)
+        assert.match(problemsOf(config({ stacks: { nats: { fakedBy: "llm", reason: "no broker here" } } }), root), /stacks\.nats: NATS is our own event transport and always runs real/)
+    })
+
     test("postgres logical replication is a boolean", () => {
         const root = fixture(FILES)
         assert.doesNotThrow(() => validateDeclaration(config({ stacks: { postgresql: { connections: [{ name: "main" }], logicalReplication: true }, redis: {} } }), root))

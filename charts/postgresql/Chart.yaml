@@ -33,4 +33,4 @@ sources:
   - https://github.com/starci183/starci-harness
   - https://github.com/postgres/postgres
   - https://github.com/docker-library/postgres
-version: 0.1.1
+version: 0.1.2

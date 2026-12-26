@@ -1,9 +1,10 @@
-ask: What does an install send to the ingest?
+ask: What does a sender send to the door?
 rows:
-  - { when: metrics, then: "`POST https://<host>/api/v1/write`, Prometheus remote write 1.0 (snappy protobuf), body at most `metrics.body`" }
-  - { when: logs, then: "`POST https://<host>/loki/api/v1/push` (protobuf or JSON), body at most `logs.body`" }
-  - { when: auth, then: "`Authorization: Bearer <push token>` on every request; nothing else identifies the install" }
-  - { when: must send, then: "`up` of its scrapes, node-exporter, kube-state-metrics and ingress metrics" }
-  - { when: must not send, then: "`<label>` (a series carrying it is refused, a stream's value replaced), a `__` label, `X-Scope-OrgID` (replaced)" }
-  - { when: timestamps, then: "the client's own: a line at most 24h old, 10m ahead, 30m behind its stream's newest; a sample at most 30m out of order. A line outside them is refused, so it is lost, and the rest of the push is stored" }
-held: ['cli/src/shared/infra/monitor-ingest.ts']
+  - { when: metrics, then: "`POST https://<host>/api/v1/write`, Prometheus remote write 1.0, body at most 4m" }
+  - { when: logs, then: "`POST https://<host>/loki/api/v1/push`, body at most 2m" }
+  - { when: traces, then: "`POST https://<host>/v1/traces`, OTLP over HTTP, body at most 4m" }
+  - { when: errors, then: "`POST https://<host>/api/<project>/envelope/`, the DSN's public key, checked by GlitchTip" }
+  - { when: auth, then: "`Authorization: Bearer <push token>`; nothing else identifies the sender" }
+  - { when: must not send, then: "the app's `<label>`, a `__` label or `X-Scope-OrgID`: the door writes them" }
+  - { when: timestamps, then: "at most 30m late or out of order; a later line or sample is lost" }
+held: ['charts/monitor/templates/_door.tpl']

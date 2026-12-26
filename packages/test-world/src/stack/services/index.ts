@@ -6,6 +6,7 @@ import { kafkaService } from "./kafka"
 import { keycloakService } from "./keycloak"
 import { mailService } from "./mail"
 import { minioService } from "./minio"
+import { natsService } from "./nats"
 import { postgresService } from "./postgresql"
 import { qdrantService } from "./qdrant"
 import { redisService } from "./redis"
@@ -24,5 +25,6 @@ export const SERVICE_DEFINITIONS: Readonly<Record<InfraName, AnyServiceDefinitio
     kafka: erase(kafkaService),
     keycloak: erase(keycloakService),
     mail: erase(mailService),
+    nats: erase(natsService),
     debezium: erase(debeziumService),
 }

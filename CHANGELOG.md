@@ -8,7 +8,17 @@ Earlier history is in git.
 - Changed: `starci app add queue`, `add job` and `add worker` write a thin `platform/jobs` on that package, with `@starci/hfs` and `@starci/eslint-canon-be`. App follow-up: in the changelogs of those packages; nivoos and starci-next each adopt the package in one lane, miamia has nothing to do.
 
 ## 1.0.45 - 2026-12-25
+## 1.0.48 - 2026-12-26
+
+- Added: the chart `charts/monitor` carries the monitoring centre on Kubernetes (Prometheus, Alertmanager, Loki, Grafana, Tempo, blackbox, GlitchTip, the ingest door and the Telegram bot), with the image recipe `images/monitor-bot`. Alerts, boards and the bot's messages are in Vietnamese. App follow-up: none.
+- Changed: the monitor bot reads Kubernetes' series by the `stack` label instead of the Docker API, so a first-party sender puts `stack=<app>-<env>` on what it sends. App follow-up: none.
+- Breaking: the Swarm form of the monitoring is gone. `starci vps` and `host doctor` of a remote server refuse a server file or install spec under `.config` that still names it (`monitor.components`, the monitoring addons): delete those lines. App follow-up: none.
+- Added: `lane gate` refuses `RELEASE_DEPENDENCY_SKEW`, a package the next release publishes that requires a sibling at a number the sibling no longer holds.
+- Changed: the truths of the error tracker and of the monitor, with `@starci/hfs` 6.18.96; `@starci/nest-kit` 0.2.10 (a call that failed for a moment is transient), `@starci/test-world` 2.2.10 (NATS with JetStream), `@starci/bus` 0.2.2. App follow-up: in the changelog of each.
+
 ## 1.0.47 - 2026-12-26
+
+- Changed: the CLI requires @starci/hfs@6.18.95, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
 
 - Changed: 1.0.46 and its packages `@starci/bus` 0.2.0 and `@starci/hfs` 6.18.94 were never published: the release train refused bus 0.2.0, which still required the `@starci/nest-kit` of before 1.0.45. Everything under 1.0.46 comes with this version, with `@starci/bus` 0.2.1 (it requires `@starci/nest-kit` 0.2.9), `@starci/hfs` 6.18.95 (its canon pins name that bus) and `@starci/gallery` 0.1.80 (it pins `@starci/grammar` 0.64.135). App follow-up: the one of 1.0.46, with these versions.
 
@@ -39,7 +49,6 @@ Earlier history is in git.
 - Fixed: an `hfs.json` that is no JSON is refused with its path (`CLI_HFS_JSON_UNREADABLE`). The CLI reads the nearest one above the folder it runs in, and said only "Unexpected end of JSON input".
 - Breaking: the `--json` envelope says `"ok": false` when the command's own verdict is red, as its exit code does, and still holds the report in `data`; it said `true` beside an exit code of 2. A refusal is the envelope with a `code`. App follow-up: a script that reads `ok` to tell a refusal reads `code`.
 - Removed: the older query value `next` of a sign-in start, with `@starci/auth` 0.9.4 and `@starci/hfs` 6.18.92; `returnTo` is the one. App follow-up: in the changelog of `@starci/hfs`.
-
 ## 1.0.43 - 2026-12-25
 
 - Changed: the CLI requires @starci/hfs@6.18.91, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).

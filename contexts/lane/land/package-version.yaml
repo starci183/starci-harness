@@ -8,6 +8,8 @@ rows:
   - { when: "another package requires the one that got a new patch", then: "nothing: it goes out alone, a package is raised for its own content (`harness/publish/family`)" }
   - when: npm or the branch already holds that number with other content
     then: "`RELEASE_VERSION_NOT_BUMPED`, with the package, the number to raise to and the files"
+  - when: a package the next release publishes requires a sibling at a number the sibling no longer holds
+    then: "`RELEASE_DEPENDENCY_SKEW`: move the requirement in the lane that raised the sibling; a published dependent keeps its requirement until it is raised itself"
   - { when: a package another lane left unraised, then: "a `REMINDER`, no refusal; it still blocks the next release, so raise it in a lane" }
   - { when: npm does not answer, then: "`DEPS_REGISTRY_UNREACHABLE` when the lane changed a public package: an unknown is never a yes" }
 why: Found here it costs seconds; found by the release train it blocks every release. A README counts as content; specs and the changelog do not.

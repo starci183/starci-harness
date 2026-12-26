@@ -12,7 +12,7 @@ entries:
     sso: {mode: oidc, callback: /zot/auth/callback/oidc}
     health: {path: /v2/, note: "registry_zot 1/1; /v2/ answers 401 without credentials"}
     backup: ["the registry data folder (data:)"]
-    monitor: {scrape: {service: zot, port: 5000}, dashboard: deployments, alerts: [RegistryFull, ServiceReplicasBelowDesired]}
+    monitor: {scrape: {service: zot, port: 5000}, dashboard: deployments, alerts: [RegistryFull, TargetDown]}
     idle: "the active registry"
     promote: "copy every repository to the new registry (regctl image copy per namespace), reissue the robots there, then move the alias"
   harbor:
@@ -67,7 +67,7 @@ entries:
     sso: {mode: own, why: "docker clients reach its API with basic credentials; the edge basic-auth stays"}
     health: {path: /v2/, note: "registry 1/1; /v2/ answers 200"}
     backup: []
-    monitor: {scrape: {service: registry, port: 5001}, dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}
+    monitor: {scrape: {service: registry, port: 5001}, dashboard: deployments, alerts: [TargetDown]}
     idle: "a read-only mirror: nothing is pushed to it"
   gitea-packages:
     title: Gitea packages

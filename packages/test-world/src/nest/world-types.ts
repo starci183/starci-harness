@@ -140,6 +140,12 @@ export interface RedisInfraHandle extends InfraHandle {
     size(): Promise<number>
 }
 
+/** NATS adds the loss of its data. */
+export interface NatsInfraHandle extends InfraHandle {
+    /** Restarts the server without any stream, consumer, bucket or message, and waits until it answers. It takes the outage lock only while it lasts, and between `cut()` and `restore()` it leaves the server unreachable. */
+    loseData(): Promise<void>
+}
+
 /** Keycloak adds a realm knob: rotating a client's secret. */
 export interface KeycloakInfraHandle extends InfraHandle {
     /** Changes the secret of a client of the repository realm on the real Keycloak and answers the new value; an app holding the old one is stale. */
@@ -175,6 +181,8 @@ export interface WorldInfra {
     readonly keycloak: KeycloakInfraHandle
     /** The SMTP side of the mail sink: `stall()` leaves a sender waiting for a greeting that never comes, `cut()` refuses its connection, `latency(ms)` slows it. */
     readonly mail: InfraHandle
+    /** The slot's NATS: `cut()` and `restore()` take it away and bring it back as it was, `loseData()` brings it back empty. */
+    readonly nats: NatsInfraHandle
     /** The slot's Debezium Server: `cut()`, `restore()`, `during(fn)`, `restart()` and `drain()` (no latency or stall: nothing the app talks to goes through it). */
     readonly debezium: DebeziumInfraHandle
 }

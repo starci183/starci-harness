@@ -20,7 +20,7 @@ export interface LokiLabels {
 
 /** Where and how the logger pushes its lines to Loki; absent, lines go to stdout and stderr only. */
 export interface LokiOptions {
-    /** The Loki base URL (`http://starci-monitor_loki:3100`); the transport appends `/loki/api/v1/push`. */
+    /** The Loki base URL (`http://starci-collector:3100`); the transport appends `/loki/api/v1/push`. */
     readonly url: string
     /** Basic auth for a Loki behind a door; the shared stack's private network needs none. */
     readonly basicAuth?: LokiCredential

@@ -29,6 +29,7 @@ import { realPgConnect } from "../stack/pg"
 import type { PgConnect } from "../stack/pg"
 import { redisRoundTrip } from "../stack/resp"
 import { drainDebezium, waitDebeziumStreaming } from "../stack/services/debezium"
+import { restartNatsEmpty } from "../stack/services/nats"
 import type { ServiceNet } from "../stack/services/definition"
 import { createProxyToxics } from "../stack/toxiproxy"
 import type { TestApi, TestCaller, TestHttp } from "./api"
@@ -45,7 +46,7 @@ import { redisSize } from "./redis-probe"
 import { buildWiring, RUN_DIRECTORY } from "./wiring"
 import { WorldLock } from "./world-lock"
 import { lazyRequire } from "../lazy"
-import type { AppHandle, DatabaseOutageHandle, DebeziumInfraHandle, InfraHandle, KeycloakInfraHandle, ModulesWorldSpec, PostgresInfraHandle, PostgresWriteFault, PostgresWriteOperation, ProviderToken, RedisInfraHandle, ServiceHandle, SignedInPerson, WaitForOptions, WorldBucket, WorldInfra, WorldKeycloak, WorldRequestScope, WorldSpec } from "./world-types"
+import type { AppHandle, DatabaseOutageHandle, DebeziumInfraHandle, InfraHandle, KeycloakInfraHandle, ModulesWorldSpec, NatsInfraHandle, PostgresInfraHandle, PostgresWriteFault, PostgresWriteOperation, ProviderToken, RedisInfraHandle, ServiceHandle, SignedInPerson, WaitForOptions, WorldBucket, WorldInfra, WorldKeycloak, WorldRequestScope, WorldSpec } from "./world-types"
 
 const DEFAULT_WAIT_MS = 30_000
 const DEFAULT_POLL_MS = 250
@@ -111,6 +112,7 @@ export const OUTAGE_LOCK_DIRECTORY = "outage-lock"
 
 /** The outage a key rotation causes: it is never restored, so the world holds the lock until it stops. */
 const SECRET_ROTATION = "keycloak:client-secret"
+const NATS_DATA_LOSS = "nats:data"
 
 /** The handle a spec holds; `useTestWorld` builds one per spec file. */
 export class World {
@@ -466,6 +468,14 @@ export class World {
                 drain: () => drainDebezium(net, { postgresql: postgres, redis }, run),
             }
         }
+        const natsLosesData = async (container: string): Promise<void> => {
+            await this.beginOutage(NATS_DATA_LOSS)
+            try {
+                await restartNatsEmpty(this.serviceNet(this.dependencies.docker ?? new Docker()), container)
+            } finally {
+                this.endOutage(NATS_DATA_LOSS)
+            }
+        }
         return {
             get postgresql(): PostgresInfraHandle {
                 return handle("postgresql", postgres?.proxy, postgres?.directPort, () => ({ connection: databaseOutage })) as PostgresInfraHandle
@@ -484,6 +494,12 @@ export class World {
             },
             get mail() {
                 return handle("mail", infra.mail?.proxy, infra.mail?.directPort)
+            },
+            get nats(): NatsInfraHandle {
+                const run = infra.nats
+                return handle("nats", run?.proxy, run?.directPort, () => ({
+                    loseData: () => (run === undefined ? Promise.reject(notDeclared("infra.nats")) : natsLosesData(run.container)),
+                })) as NatsInfraHandle
             },
             get debezium(): DebeziumInfraHandle {
                 return debeziumHandle()
@@ -726,7 +742,7 @@ export class World {
 
     private async restoreInfra(context: RunContext): Promise<void> {
         const { infra } = context
-        const proxies = [infra.postgresql, infra.redis, infra.minio, infra.qdrant, infra.kafka, infra.keycloak, infra.mail].flatMap((entry) => (entry === undefined ? [] : [entry.proxy]))
+        const proxies = [infra.postgresql, infra.redis, infra.minio, infra.qdrant, infra.kafka, infra.keycloak, infra.mail, infra.nats].flatMap((entry) => (entry === undefined ? [] : [entry.proxy]))
         await Promise.all(proxies.map((proxy) => createProxyToxics(infra.toxiproxyApi, proxy).restore().catch(() => undefined)))
         // A connection this world took down and a failed spec never restored lets its apps in again.
         if (infra.postgresql !== undefined && this.downConnections.size > 0) {

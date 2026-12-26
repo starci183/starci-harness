@@ -1,0 +1,145 @@
+suite: the refusals, the switches and the restricted pods
+release:
+  name: monitor
+  namespace: monitor
+set:
+  existingSecretCheck.enabled: false
+  grafana.existingSecret: g
+  glitchtip.existingSecret: gt
+  postgresql.auth.existingSecret: pg
+  redis.auth.existingSecret: rd
+  door.existingSecret: tokens
+  door.apps:
+    probe: {label: probe_instance, fixed: [one]}
+tests:
+  - it: refuses an install without Grafana's Secret, in one sentence
+    template: quota.yaml
+    set:
+      grafana.existingSecret: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: grafana.existingSecret is required; this chart never generates credentials
+  - it: refuses a second app that sets verify
+    template: quota.yaml
+    set:
+      door.apps:
+        other: {label: other_instance, header: X-Other, verify: "https://other.example.org/verify"}
+    asserts:
+      - failedTemplate:
+          errorPattern: only one app may set verify
+  - it: renders no Prometheus when it is off
+    template: prometheus.yaml
+    set:
+      prometheus.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: renders no door when it is off
+    template: door.yaml
+    set:
+      door.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: runs the door restricted, its tokens only from the Secret
+    template: door.yaml
+    documentIndex: 2
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.runAsNonRoot
+          value: true
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: true
+      - contains:
+          path: spec.template.spec.initContainers[0].env
+          content:
+            name: TOKEN_0
+            valueFrom:
+              secretKeyRef: {name: tokens, key: probe.one}
+  - it: keeps every claim after an uninstall
+    template: loki.yaml
+    documentIndex: 1
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/resource-policy"]
+          value: keep
+  - it: publishes only the door and Grafana, and neither by default
+    template: ingress.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: denies all traffic of the namespace first
+    template: networkpolicy.yaml
+    documentIndex: 0
+    asserts:
+      - equal:
+          path: spec.policyTypes
+          value: [Ingress, Egress]
+      - notExists:
+          path: spec.ingress
+  - it: loads an app's own rule file given at install and writes its stack on every rule
+    template: templates/prometheus.yaml
+    documentIndex: 0
+    set:
+      existingSecretCheck.enabled: false
+      door.apps.demo: {label: demo_instance, fixed: [one], alertStack: demo-stack}
+      prometheus.appRules.demo-stack: |
+        groups:
+          - name: demo
+            rules:
+              - alert: DemoMadeUpRule
+                expr: demo_made_up_metric > 0
+                labels: {severity: warning}
+    asserts:
+      - matchRegex: {path: 'data["alerts.yml"]', pattern: "alert: DemoMadeUpRule"}
+      - matchRegex: {path: 'data["alerts.yml"]', pattern: "stack: demo-stack"}
+  - it: refuses rules for a stack nothing declares
+    set:
+      existingSecretCheck.enabled: false
+      prometheus.appRules.nobody.groups: [{name: x, rules: [{alert: X, expr: vector(1)}]}]
+    template: templates/prometheus.yaml
+    asserts:
+      - failedTemplate: {errorPattern: "names no declared stack"}
+  - it: drops the lines a database writes its rows on, before the door stores a log
+    template: templates/collector.yaml
+    documentIndex: 0
+    set:
+      existingSecretCheck.enabled: false
+    asserts:
+      - matchRegex: {path: 'data["config.alloy"]', pattern: "Failing row contains"}
+      - matchRegex: {path: 'data["config.alloy"]', pattern: 'drop_counter_reason = "row"'}
+  - it: writes the bots' routes once, where the file has its place for them
+    template: templates/alertmanager.yaml
+    documentIndex: 0
+    set:
+      existingSecretCheck.enabled: false
+      bot.enabled: true
+      bot.existingSecret: x
+      bot.image.digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+      bot.bots: [{project: a, env: prod, stack: a-prod, owner: o, tokenKey: k}]
+    asserts:
+      - matchRegex: {path: 'data["alertmanager.yml"]', pattern: "receiver: a-prod"}
+      - notMatchRegex: {path: 'data["alertmanager.yml"]', pattern: "(?m)^#.*routes:"}
+
+  - it: keeps the backup pod small enough to be made beside the running parts
+    template: templates/backup.yaml
+    documentIndex: 0
+    set:
+      existingSecretCheck.enabled: false
+      backup.enabled: true
+      backup.s3: {endpoint: "http://s3:9000", bucket: b, existingSecret: x}
+    asserts:
+      - equal: {path: "spec.jobTemplate.spec.template.spec.containers[0].resources.limits.cpu", value: 250m}
+
+  - it: restores GlitchTip by replacing its schema in one transaction, never with pg_restore --clean
+    template: templates/restore.yaml
+    set:
+      existingSecretCheck.enabled: false
+      backup.enabled: true
+      backup.s3: {endpoint: "http://s3:9000", bucket: b, existingSecret: x}
+      restore.enabled: true
+      restore.stamp: s
+    asserts:
+      - matchRegex: {path: "spec.template.spec.initContainers[1].args[0]", pattern: "single-transaction .*DROP SCHEMA public CASCADE"}
+      - notMatchRegex: {path: "spec.template.spec.initContainers[1].args[0]", pattern: "--clean"}
