@@ -49,7 +49,7 @@ function start(t: TestContext, main: string, ...args: string[]) {
   const write = (file: string, text: string): void => fs.writeFileSync(path.join(root, file), compile(text));
   write('main.js', main.replace(/from "@modules\/platform\/logging"/u, 'from "./logging"').replaceAll(/from "@modules\/platform\/[^"]+"/gu, 'from "./platform"').replace('"./cli.options"', '"./platform"').replace('"./cli.env"', '"./platform"'));
   write('platform.js', 'export class SystemClockService {}\nexport class SystemIds {}\nexport class EnvSource { static fromProcess() { return {} } }\nexport const readCliEnv = (env: unknown) => env\nexport const createCliAppOptions = (env: unknown) => env\n');
-  write('logging.js', 'export { createCommandFailureHandler } from "./command-failure"\nexport { LoggingLogEvent } from "./logging.log-events"\nexport const createJsonLogger = (..._: unknown[]) => ({ error: (event: string, error: Error) => { process.stderr.write(event + " " + error.message + "\\n") } })\nexport const createNestLogger = (_: unknown) => false as const\n');
+  write('logging.js', 'export const drainOutputAtExit = () => undefined\nexport { createCommandFailureHandler } from "./command-failure"\nexport { LoggingLogEvent } from "./logging.log-events"\nexport const createJsonLogger = (..._: unknown[]) => ({ error: (event: string, error: Error) => { process.stderr.write(event + " " + error.message + "\\n") } })\nexport const createNestLogger = (_: unknown) => false as const\n');
   write('command-failure.js', template('src/modules/platform/logging/command-failure.service.ts'));
   write('logging.log-events.js', template('src/modules/platform/logging/logging.log-events.ts'));
   write('app.module.js', `import { Module } from "@nestjs/common"

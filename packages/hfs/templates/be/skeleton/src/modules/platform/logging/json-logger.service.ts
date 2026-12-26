@@ -44,7 +44,11 @@ const levelsFormat = (levels: ReadonlyArray<string>, open: () => boolean) =>
 /** The two console transports: stdout and stderr keep every line, so `docker logs` reads them whatever Loki does. */
 const consoleTransports = (out: Writable, err: Writable, onLost: (lost: number) => void): Array<Transport> => [
     new transports.Stream({ stream: out, eol: "\n", format: levelsFormat(["info"], backlogGate(out, onLost)) }),
-    new transports.Stream({ stream: err, eol: "\n", format: levelsFormat(["warn", "error"], backlogGate(err, onLost)) }),
+    new transports.Stream({
+        stream: err,
+        eol: "\n",
+        format: levelsFormat(["warn", "error"], backlogGate(err, onLost)),
+    }),
 ]
 
 /**

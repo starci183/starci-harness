@@ -20,6 +20,12 @@ export const DRAIN_MS: number = 5_000
  */
 export const ENDS_PROCESS: unique symbol = Symbol.for("starci.ends-process")
 
+/** Stops new work at a crash: the app's close. */
+export type StopWork = () => Promise<unknown>
+
+/** The bound of a wait for the output. */
+export type DrainDeadline = () => AbortSignal
+
 /** The stop signals and the exit status each stands for. */
 const STOP_SIGNALS = [
     ["SIGTERM", 143],
@@ -93,9 +99,9 @@ const drained = async (host: ProcessHost, deadline: AbortSignal): Promise<void> 
  */
 export const drainOutputAtExit = (
     logger: Logger,
-    stopWork: () => Promise<unknown> = () => Promise.resolve(),
+    stopWork: StopWork = () => Promise.resolve(),
     host: ProcessHost = process,
-    deadline: () => AbortSignal = () => AbortSignal.timeout(DRAIN_MS),
+    deadline: DrainDeadline = () => AbortSignal.timeout(DRAIN_MS),
 ): void => {
     let crashing = false
     const crashed = (cause: unknown, origin: unknown): void => {
@@ -105,7 +111,10 @@ export const drainOutputAtExit = (
         if (crashing) return
         crashing = true
         const bound = deadline()
-        const stopped = Promise.race([stopWork().catch((error: unknown) => logger.error(LoggingLogEvent.ProcessCrashed, error)), passed(bound)])
+        const stopped = Promise.race([
+            stopWork().catch((error: unknown) => logger.error(LoggingLogEvent.ProcessCrashed, error)),
+            passed(bound),
+        ])
         void stopped.then(() => drained(host, bound)).then(() => host.exit(1))
     }
     host.on("uncaughtException", Object.assign(crashed, { [ENDS_PROCESS]: true }))
