@@ -22,6 +22,12 @@ const GONE: readonly (readonly [what: string, text: string, secret: string])[] =
     ["a provider's key", "key sk-proj-abcdefgh1234 refused", "abcdefgh"],
     ["a cookie", "cookie: sid=12ab", "12ab"],
     ["a query string", "GET https://a.example/x?name=Lan&city=Hue failed", "Lan"],
+    ["a name behind a credential in the query", "GET https://x.test/a?token=abc123&name=Lan&ward=Hue failed", "Lan"],
+    ["a name behind a credential in the middle of the query", "GET /a?page=2&password=x1&name=Lan failed", "Lan"],
+    ["a name behind a bracket in the query", "GET /a?ids=[1,2]&name=Lan failed", "Lan"],
+    ["a name behind a key with brackets", "GET /a?filter[name]=Lan failed", "Lan"],
+    ["a quoted credential behind a question mark", "bad input ?password=\"hu nter2\" refused", "nter2"],
+    ["a name behind an apostrophe in the query", "GET /a?name=O'Brien&ward=Hue failed", "Hue"],
     ["an IPv4 address", "connect ECONNREFUSED 10.1.2.3:5432", "10.1.2.3"],
     ["an IPv6 address", "connect ECONNREFUSED 2001:db8:0:1::7 now", "2001"],
     ["the loopback", "connect ECONNREFUSED ::1 now", "::1"],
@@ -40,6 +46,10 @@ describe("scrubText", () => {
             assert.ok(!clean.includes(secret), `${JSON.stringify(clean)} still holds it`)
         })
     }
+
+    it("ends the query at the quote that closes the address", () => {
+        assert.equal(scrubText("fetch('https://a.example/x?q=1') failed"), "fetch('https://a.example/x?[query]') failed")
+    })
 
     it("leaves what tells a developer where to look", () => {
         for (const text of [

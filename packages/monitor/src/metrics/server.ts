@@ -1,7 +1,7 @@
 import { createServer } from "node:http"
 import type { Server } from "node:http"
 import type { AddressInfo } from "node:net"
-import { MONITOR_LOG_EVENTS, textOf } from "../host.ts"
+import { codeOf, MONITOR_LOG_EVENTS, textOf } from "../host.ts"
 import type { MonitorLogger, QuietLog } from "../host.ts"
 import type { MetricsRegistry } from "./registry.ts"
 
@@ -47,7 +47,7 @@ export class MetricsServer {
             server.listen(port, () => { resolve(undefined) })
         })
         if (failure !== undefined) {
-            this.#log.warn(MONITOR_LOG_EVENTS.ServerFailed, { port, error: textOf(failure) })
+            this.#log.warn(MONITOR_LOG_EVENTS.ServerFailed, { port, code: codeOf(failure), error: textOf(failure) })
             return
         }
         server.on("error", () => undefined)

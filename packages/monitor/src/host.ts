@@ -71,8 +71,19 @@ export class QuietLog {
     }
 }
 
+// both ways: `instanceof` knows a DOMException (an abort, a time limit), the tag knows an error of another realm (a test runner's world, a worker)
+const isError = (cause: unknown): cause is Error => cause instanceof Error || Object.prototype.toString.call(cause) === "[object Error]"
+
 /** The text of a failure of the package itself, for its line in the log. */
-export const textOf = (cause: unknown): string => (cause instanceof Error ? `${cause.name}: ${cause.message}`.slice(0, 300) : "unknown failure")
+export const textOf = (cause: unknown): string => (isError(cause) ? `${cause.name}: ${cause.message}`.slice(0, 300) : "unknown failure")
+
+const CODE = /^[A-Z][A-Z0-9_]{1,63}$/u
+
+/** The code of a failure of the system (`EACCES`, `EADDRINUSE`): it is what tells why. */
+export const codeOf = (cause: unknown): string => {
+    const code: unknown = typeof cause === "object" && cause !== null ? Reflect.get(cause, "code") : undefined
+    return typeof code === "string" && CODE.test(code) ? code : "unknown"
+}
 
 const quiet = new AsyncLocalStorage<true>()
 
