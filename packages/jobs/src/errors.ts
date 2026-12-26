@@ -33,6 +33,12 @@ export const JOBS_ERROR_CODES = {
     EffectSealingKey: "JOBS_CONFIG_SEALING_KEY",
     /** The jobs of a restored database were to be closed, and the app has not said how its staff hear of them. */
     ClosedJobsUntold: "JOBS_CONFIG_CLOSED_JOBS",
+    /** Two declarations of one job name different followers. */
+    DeclarationDuplicate: "JOBS_DECLARATION_DUPLICATE",
+    /** The app did not say yes when somebody asked to follow jobs, or names nobody who could. */
+    FollowRefused: "JOBS_FOLLOW_REFUSED",
+    /** Somebody asked to follow no chain, more than 20, or one no job can be in. */
+    FollowInvalid: "JOBS_FOLLOW_INVALID",
 } as const
 
 /** One code of `JOBS_ERROR_CODES`. */
@@ -55,6 +61,9 @@ export const JOBS_ERROR_KINDS: Readonly<Record<JobsErrorCode, ErrorKind>> = {
     JOBS_EFFECT_OUTCOME_UNKNOWN: "unavailable",
     JOBS_CONFIG_SEALING_KEY: "internal",
     JOBS_CONFIG_CLOSED_JOBS: "internal",
+    JOBS_DECLARATION_DUPLICATE: "internal",
+    JOBS_FOLLOW_REFUSED: "forbidden",
+    JOBS_FOLLOW_INVALID: "invalid",
 }
 
 /** The coded error of the jobs half and of the schema check. */

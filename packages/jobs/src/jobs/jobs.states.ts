@@ -1,4 +1,6 @@
 import { callFunction } from "../database.ts"
+import type { JobFrame } from "../live/live.contracts.ts"
+import { readFollowed } from "../live/live.reader.ts"
 import type { JobsStore } from "../schema-version.ts"
 import type { JobProgressState, JobState, JobStateRow } from "./jobs.contracts.ts"
 import type { JobStates } from "./jobs.port.ts"
@@ -53,6 +55,10 @@ export class JobStatesService implements JobStates {
 
     byPayload(queue: string, field: string, value: string, includeDone = false): Promise<readonly JobStateRow[]> {
         return this.#read("jobs_state_for", [queue, field, value, includeDone])
+    }
+
+    async byRoots(principalId: string, roots: readonly string[]): Promise<readonly JobFrame[]> {
+        return (await readFollowed(this.#store, { principalId, roots })).jobs
     }
 
     async #read(name: string, args: readonly unknown[]): Promise<readonly JobStateRow[]> {

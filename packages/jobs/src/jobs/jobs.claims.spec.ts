@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { EntityManager } from "typeorm"
+import { liveOf, RecordingFrames } from "../../test/live-doubles.ts"
 import { claimedJob, claimRow, JOB_ID } from "../../test/jobs-doubles.ts"
 import { RecordingDatabase, RecordingHost } from "../../test/queue-doubles.ts"
 import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
@@ -22,7 +23,28 @@ const world = (answers: Readonly<Record<string, () => unknown[]>> = {}) => {
 test("a claim names the worker, the lease and the limit of the workspace, and answers the job with its token as a number", async () => {
     const { claims, database, host } = world({ job_claim: () => [claimRow()] })
     assert.deepEqual(await claims.claim(PARAMS), { state: "claimed", job: claimedJob() })
-    assert.deepEqual(database.argsOf("job_claim"), [["mail", "mail", "key", "worker-1", new Date(host.at.getTime() + 60_000), '{"n":1}', host.at, "w-1", 4, "req-1", false]])
+    assert.deepEqual(database.argsOf("job_claim"), [["mail", "mail", "key", "worker-1", new Date(host.at.getTime() + 60_000), '{"n":1}', host.at, "w-1", 4, "req-1", false, null, null]])
+    await claims.claim({ ...PARAMS, topic: { principalId: "anna", root: "order-1" } })
+    assert.deepEqual(database.argsOf("job_claim")[1]?.slice(-2), ["anna", "order-1"])
+})
+
+test("what a claim, an end, a failure, a park and a resume changed is handed on; a claim that got nothing hands on nothing", async () => {
+    const live = liveOf()
+    const answers = { job_complete: () => [{ live }], job_fail: () => [{ live }], job_park: () => [{ live, alert_due: false, given_up: false, told: false }], job_resume: () => [{ live }] }
+    const database = new RecordingDatabase({ ...answers, job_claim: () => [{ ...claimRow(), live }] })
+    const frames = new RecordingFrames()
+    const claims = new JobClaimService({ manager: database.manager, schema: "app_jobs" }, new RecordingHost(), { id: "w", leaseMs: 1000 }, frames)
+    const write = { jobId: "1", expectedFencingToken: 1 }
+    await claims.claim(PARAMS)
+    await claims.complete(write)
+    await claims.fail({ ...write, reason: "away" })
+    await claims.park({ ...write, failureClass: "code", reason: "broken", build: "b1" })
+    await claims.resume({ jobId: "1" })
+    assert.deepEqual(frames.taken, Array.from({ length: 5 }, () => ({ manager: database.manager, live: [live] })))
+    const held = new RecordingFrames()
+    const other = new RecordingDatabase({ job_claim: () => [{ outcome: "held", lease_expires_at: null, live: null }] })
+    await new JobClaimService({ manager: other.manager, schema: "app_jobs" }, new RecordingHost(), { id: "w", leaseMs: 1000 }, held).claim(PARAMS)
+    assert.deepEqual(held.taken, [])
 })
 
 test("a job that cannot be claimed is over, or waits a time that fits the reason", async () => {

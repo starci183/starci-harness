@@ -9,6 +9,8 @@ import { isEffectKey } from "../effects/effect-key.ts"
 import type { EffectKey } from "../effects/effect-key.ts"
 import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
 import type { JobsHost } from "../host.ts"
+import { NO_FRAMES } from "../live/live.frames.ts"
+import type { JobFrames, LiveRow } from "../live/live.frames.ts"
 import type { JobsStore } from "../schema-version.ts"
 import { insideFence, managerInFence } from "./fence.scope.ts"
 import { isRunKey } from "./jobs.contracts.ts"
@@ -40,7 +42,7 @@ const INERT_WAIT_MS = 60_000
 type ClaimRow =
     | { readonly outcome: "done" | "unknown" | "busy" | "inert" }
     | { readonly outcome: "held"; readonly lease_expires_at: Date | null }
-    | {
+    | (LiveRow & {
           readonly outcome: "claimed" | "unalerted"
           readonly id: string
           readonly fencing_token: string
@@ -54,10 +56,10 @@ type ClaimRow =
           readonly parked_build: string | null
           readonly given_up: boolean | null
           readonly told: boolean | null
-      }
+      })
 
 /** What `job_resume` answers. */
-interface ResumedRow {
+interface ResumedRow extends LiveRow {
     readonly id: string
     readonly kind: string
     readonly job: string
@@ -145,20 +147,23 @@ export class JobClaimService implements JobClaims {
     readonly #store: JobsStore
     readonly #host: JobsHost
     readonly #options: JobClaimsOptions
+    readonly #frames: JobFrames
     /** The token in force in this chain of calls. */
     readonly #scope = new AsyncLocalStorage<GuardedWrite>()
 
-    constructor(store: JobsStore, host: JobsHost, options: JobClaimsOptions) {
+    constructor(store: JobsStore, host: JobsHost, options: JobClaimsOptions, frames: JobFrames = NO_FRAMES) {
         this.#store = store
         this.#host = host
         this.#options = options
+        this.#frames = frames
     }
 
     async claim(params: ClaimParams): Promise<ClaimAnswer> {
-        const { kind, job, jobKey, workspaceId, workspaceLimit, correlationId, payload, personOnly } = params
+        const { kind, job, jobKey, workspaceId, workspaceLimit, correlationId, payload, personOnly, topic } = params
         const now = this.#now()
         const [row] = await this.#call<ClaimRow>("job_claim", [
             kind, job, jobKey, this.#options.id, this.#leaseEnd(now), JSON.stringify(payload), now, workspaceId, workspaceLimit, correlationId, personOnly,
+            topic?.principalId ?? null, topic?.root ?? null,
         ])
         switch (row?.outcome) {
             case undefined:
@@ -174,6 +179,7 @@ export class JobClaimService implements JobClaims {
             case "held":
                 return { state: "waits", deferral: { afterMs: heldWait(row.lease_expires_at, now), reason: "held" } }
             case "claimed":
+                this.#frames.changed(this.#store.manager, [row])
                 return { state: "claimed", job: claimedOf(params, row) }
             case "unalerted":
                 return { state: "unalerted", job: claimedOf(params, row), park: { failureClass: row.failure_class ?? "code", reason: row.error ?? "", build: row.parked_build ?? "" }, standing: { givenUp: row.given_up ?? false, told: row.told ?? false } }
@@ -197,7 +203,7 @@ export class JobClaimService implements JobClaims {
     }
 
     async park(write: ParkWrite): Promise<ParkResult> {
-        const row = await this.#guarded<{ readonly alert_due: boolean; readonly given_up: boolean; readonly told: boolean }>(this.#store.manager, "job_park", write, [
+        const row = await this.#guarded<LiveRow & { readonly alert_due: boolean; readonly given_up: boolean; readonly told: boolean }>(this.#store.manager, "job_park", write, [
             write.failureClass, write.reason, write.build, this.#now(), RESUME_SWEEP_MAX,
         ])
         return { alertDue: row.alert_due, givenUp: row.given_up, told: row.told }
@@ -262,6 +268,7 @@ export class JobClaimService implements JobClaims {
             RESUME_SWEEP_MAX,
             RESUME_PAUSE_SECONDS,
         ])
+        this.#frames.changed(this.#store.manager, rows)
         return rows.map(resumedOf)
     }
 
@@ -305,9 +312,10 @@ export class JobClaimService implements JobClaims {
     }
 
     /** Calls a function that writes only while the token is the job's: no row back means that a newer worker owns the job. */
-    async #guarded<Row extends object>(manager: JobsQueryRunner, name: string, write: GuardedWrite, args: readonly unknown[]): Promise<Row> {
+    async #guarded<Row extends LiveRow>(manager: JobsQueryRunner, name: string, write: GuardedWrite, args: readonly unknown[]): Promise<Row> {
         const [row] = await this.#call<Row>(name, [write.jobId, write.expectedFencingToken, ...args], manager)
         if (row === undefined) throw new JobsError({ code: JOBS_ERROR_CODES.FencedOut, params: { jobId: write.jobId, token: write.expectedFencingToken } })
+        this.#frames.changed(manager, [row])
         return row
     }
 }

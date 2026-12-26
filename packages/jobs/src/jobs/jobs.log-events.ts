@@ -34,4 +34,18 @@ export const JOBS_LOG_EVENTS = {
     ClockSkewed: "jobs.clock.skewed",
     /** The database lacks what the package needs, and the process does not start. */
     SchemaRefused: "jobs.schema.refused",
+    /** The declaration of a job did not say who may follow it, for the reason in the cause: the job runs and nobody can follow it. */
+    TopicRefused: "jobs.topic.refused",
+    /** The hub of the app does not take what changed. The jobs go on and who follows them reads it, up to 15 seconds later; one line until it is back. */
+    HubAway: "jobs.hub.away",
+    /** The hub takes it again. */
+    HubBack: "jobs.hub.back",
+    /** Somebody asked to follow jobs, and the app has not named who says whether they may: everybody is refused. */
+    FollowAccessMissing: "jobs.follow.access-missing",
+    /** The app could not say whether somebody may follow, which is a no. */
+    FollowAccessFailed: "jobs.follow.access-failed",
+    /** A subscription at the hub failed; the stream goes on with what it reads and subscribes again at its next read. */
+    FollowHubLost: "jobs.follow.hub-lost",
+    /** A stream could not read where its jobs stand; it tries again at its next read. */
+    FollowReadFailed: "jobs.follow.read-failed",
 } as const

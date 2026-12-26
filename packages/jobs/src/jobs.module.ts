@@ -17,6 +17,11 @@ import { JobRunnerService } from "./jobs/jobs.runner.ts"
 import type { WorkspaceConcurrency } from "./jobs/jobs.runner.ts"
 import { JobStatesService } from "./jobs/jobs.states.ts"
 import { EFFECTS, FLOW_ALERTS, JOB_CLAIMS, JOB_CLOSURE, JOB_PROCESSOR_REGISTRY, JOB_PROGRESS, JOB_PRUNE, JOB_STATES, PARKED_JOB_RESUME_REQUESTS } from "./jobs/jobs.tokens.ts"
+import type { JobFollowAccess, JobFrameHub } from "./live/live.contracts.ts"
+import { JobFollowService } from "./live/live.follow.ts"
+import { HubFrames, NO_FRAMES } from "./live/live.frames.ts"
+import type { JobFrames } from "./live/live.frames.ts"
+import { JOB_FOLLOW, JOB_FRAMES } from "./live/live.tokens.ts"
 import { QUEUE_OUTBOX, QUEUE_REDELIVERY, QUEUE_TRANSPORT, QUEUE_WORKER_REGISTRY, QueueRelay, queueRuntimeProviders, queueWriterProviders } from "./queue/index.ts"
 import type { QueueOutbox, QueueRedelivery, QueueRuntimeOptions, QueueStoreOptions, QueueWorkerRegistry, RevealedSecret } from "./queue/index.ts"
 import type { JobRetentionPolicy } from "./retention.ts"
@@ -35,6 +40,10 @@ interface JobsCommonOptions extends QueueStoreOptions {
     readonly retention?: JobRetentionPolicy
     /** The token of the app's `ClosedJobItems`, for the process that closes jobs after a restore; absent: `closeSentInto` refuses. */
     readonly closedJobs?: InjectionToken
+    /** The token of the app's `JobFrameHub`, which carries each change of a job to who follows it; name it in every process that writes, runs or follows jobs. Absent: whoever follows reads, every 15 seconds. */
+    readonly hub?: InjectionToken
+    /** The token of the app's `JobFollowAccess`, for a process with a door that follows jobs; absent: everybody is refused. */
+    readonly followAccess?: InjectionToken
 }
 
 /** A process that writes jobs, reads how they stand, asks for a resume, prunes, and closes after a restore. It touches no Redis. */
@@ -67,17 +76,31 @@ const storeProvider = ({ connection, schema }: QueueStoreOptions, provide: Injec
     inject: [connection],
 })
 
+/** What carries the changes of the jobs, and what follows them. */
+const liveProviders = ({ hub, followAccess }: JobsModuleOptions): Provider[] => [
+    hub === undefined
+        ? { provide: JOB_FRAMES, useValue: NO_FRAMES }
+        : { provide: JOB_FRAMES, useFactory: (host: JobsHost, port: JobFrameHub) => new HubFrames(port, host), inject: [JOBS_HOST, hub] },
+    {
+        provide: JOB_FOLLOW,
+        useFactory: (store: JobsStore, host: JobsHost, ...ports: unknown[]) =>
+            new JobFollowService(store, host, { hub: hub === undefined ? undefined : (ports[0] as JobFrameHub), access: followAccess === undefined ? undefined : (ports.at(-1) as JobFollowAccess) }),
+        inject: [STORE, JOBS_HOST, ...[hub, followAccess].filter((token) => token !== undefined)],
+    },
+]
+
 /** What a client and a worker both have. */
 const sharedProviders = (options: JobsModuleOptions, claims: Pick<JobsConfig, "id" | "leaseMs">): Provider[] => [
     hostProvider(options.host),
     storeProvider(options),
     ...storesProviders(options),
-    { provide: JOB_CLAIMS, useFactory: (store: JobsStore, host: JobsHost) => new JobClaimService(store, host, claims), inject: [STORE, JOBS_HOST] },
+    ...liveProviders(options),
+    { provide: JOB_CLAIMS, useFactory: (store: JobsStore, host: JobsHost, frames: JobFrames) => new JobClaimService(store, host, claims, frames), inject: [STORE, JOBS_HOST, JOB_FRAMES] },
     { provide: JOB_STATES, useFactory: (store: JobsStore) => new JobStatesService(store), inject: [STORE] },
     {
         provide: JOB_CLOSURE,
-        useFactory: (store: JobsStore, host: JobsHost, items?: ClosedJobItems) => new JobClosureService(store, host, items),
-        inject: [STORE, JOBS_HOST, ...(options.closedJobs === undefined ? [] : [options.closedJobs])],
+        useFactory: (store: JobsStore, host: JobsHost, frames: JobFrames, items?: ClosedJobItems) => new JobClosureService(store, host, items, frames),
+        inject: [STORE, JOBS_HOST, JOB_FRAMES, ...(options.closedJobs === undefined ? [] : [options.closedJobs])],
     },
     { provide: EFFECTS, useFactory: (store: JobsStore, host: JobsHost) => new EffectsService(store, host, options.effectsSealingKey), inject: [STORE, JOBS_HOST] },
     { provide: PARKED_JOB_RESUME_REQUESTS, useFactory: (store: JobsStore, outbox: QueueOutbox) => new ParkedJobResumeRequestsService(store, outbox), inject: [STORE, QUEUE_OUTBOX] },
@@ -94,12 +117,12 @@ const storesProviders = (options: JobsModuleOptions): Provider[] => {
     ]
 }
 
-const SHARED_EXPORTS = [QUEUE_OUTBOX, JOB_CLAIMS, JOB_STATES, JOB_PRUNE, JOB_CLOSURE, EFFECTS, PARKED_JOB_RESUME_REQUESTS]
+const SHARED_EXPORTS = [QUEUE_OUTBOX, JOB_CLAIMS, JOB_STATES, JOB_FOLLOW, JOB_PRUNE, JOB_CLOSURE, EFFECTS, PARKED_JOB_RESUME_REQUESTS]
 
 /** What only a worker has. */
 const workerProviders = (options: JobsWorkerOptions): Provider[] => [
     { provide: ClockWatch, useFactory: (store: JobsStore, host: JobsHost) => new ClockWatch(store, host), inject: [STORE, JOBS_HOST] },
-    { provide: JOB_PROGRESS, useFactory: (store: JobsStore, host: JobsHost) => new JobProgressService(store, host), inject: [STORE, JOBS_HOST] },
+    { provide: JOB_PROGRESS, useFactory: (store: JobsStore, host: JobsHost, frames: JobFrames) => new JobProgressService(store, host, frames), inject: [STORE, JOBS_HOST, JOB_FRAMES] },
     options.alerts === undefined
         ? { provide: FLOW_ALERTS, useFactory: (host: JobsHost) => new LoggedFlowAlerts(host.logger), inject: [JOBS_HOST] }
         : { provide: FLOW_ALERTS, useExisting: options.alerts },

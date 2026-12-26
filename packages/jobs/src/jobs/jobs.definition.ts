@@ -1,4 +1,5 @@
 import type { JobEffectDeclaration } from "../effects/effects.port.ts"
+import { noteDeclaration } from "../live/live.declarations.ts"
 import type { JobLadderName } from "./jobs.ladders.ts"
 
 /** Who may read the progress of a job and of which chain. */
@@ -9,9 +10,9 @@ export interface JobProgressTopic {
     readonly root: string
 }
 
-/** What a job declares so that its progress can be followed. */
+/** What a job declares so that where it stands can be followed. A job without it is followed by nobody. */
 export interface JobProgressDeclaration<P extends object> {
-    /** The topic of the job of this payload. */
+    /** The topic of the job of this payload, from its ids alone: the producer and the worker both ask it. Two texts of 1 to 200 characters. */
     topic(payload: P): JobProgressTopic
 }
 
@@ -43,8 +44,11 @@ export interface JobTickPayload {
     readonly tickId: string
 }
 
-/** Declares a job. */
-export const defineJob = <P extends object>(definition: JobDefinition<P>): JobDefinition<P> => Object.freeze(definition)
+/** Declares a job. The outbox finds the declaration by its queue and name, so whoever writes the job need not say who may follow it. */
+export const defineJob = <P extends object>(definition: JobDefinition<P>): JobDefinition<P> => {
+    noteDeclaration(definition)
+    return Object.freeze(definition)
+}
 
 const isTick = (payload: unknown): payload is JobTickPayload => {
     const tickId: unknown = typeof payload === "object" && payload !== null ? Reflect.get(payload, "tickId") : undefined

@@ -1,5 +1,6 @@
 import type { FailureClass } from "@starci/nest-kit"
 import type { QueueDeferral } from "../queue/index.ts"
+import type { JobProgressTopic } from "./jobs.definition.ts"
 
 /** A job a worker claimed. */
 export interface ClaimedJob {
@@ -43,6 +44,8 @@ export interface ClaimParams {
     readonly correlationId: string
     /** The payload, kept on the row by the first claim. */
     readonly payload: object
+    /** Who may follow the job, for a row whose producer did not say it. */
+    readonly topic?: JobProgressTopic | null
 }
 
 /** Why a job was set aside, and under which build. */

@@ -11,6 +11,7 @@ import type { FencedProcessor } from "./fenced.processor.ts"
 import type { ClaimAnswer, ClaimedJob, GuardedWrite, JobPark, ParkedFlowAlert, ParkStanding } from "./jobs.contracts.ts"
 import { failureTextOf } from "./jobs.failure.ts"
 import type { JobsConfig } from "./jobs.config.ts"
+import { topicOf } from "../live/live.topic.ts"
 import { JOB_LADDERS, pauseAfter } from "./jobs.ladders.ts"
 import type { JobLadder } from "./jobs.ladders.ts"
 import { JOBS_LOG_EVENTS } from "./jobs.log-events.ts"
@@ -201,6 +202,7 @@ export class JobRunnerService implements JobProcessorRegistry, OnModuleInit, OnM
                 personOnly: processor?.definition.resume === "person",
                 correlationId,
                 payload,
+                topic: processor === undefined || refusal !== undefined ? null : topicOf(processor.definition, payload, this.#host.logger),
             })
         } catch (cause) {
             return { state: "waits", deferral: this.#unrecorded(cause, { queue, job, id }) }

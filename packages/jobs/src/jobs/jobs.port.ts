@@ -1,5 +1,6 @@
 import type { EntityManager } from "typeorm"
 import type { EffectKey } from "../effects/effect-key.ts"
+import type { JobFrame } from "../live/live.contracts.ts"
 import type { FencedProcessor } from "./fenced.processor.ts"
 import type { AdvanceWrite, ClaimAnswer, ClaimedJob, ClaimParams, ClosedJob, FailWrite, FlowAlert, GuardedWrite, JobStateRow, ParkedJob, ParkResult, ParkWrite, ResumedJob, ResumeFilter, RunKey } from "./jobs.contracts.ts"
 
@@ -63,6 +64,8 @@ export interface JobStates {
     byDedupeKey(dedupeKey: string): Promise<JobStateRow | null>
     /** The jobs of a queue whose payload has `value` in `field`, oldest first; the finished ones only when `includeDone`. */
     byPayload(queue: string, field: string, value: string, includeDone?: boolean): Promise<readonly JobStateRow[]>
+    /** The jobs of up to 20 chains of a principal, as a follower sees them: those that are not over first, then the newest, 500 at most. The caller has made sure who asks. */
+    byRoots(principalId: string, roots: readonly string[]): Promise<readonly JobFrame[]>
 }
 
 /** Where a running job says how far it is. */

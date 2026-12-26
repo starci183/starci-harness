@@ -6,12 +6,17 @@ import type { DynamicModule } from "@nestjs/common"
 import { Test } from "@nestjs/testing"
 import { RecordingFactory } from "../test/queue-doubles.ts"
 import { DEFAULT_HOST, hostProvider, JOBS_HOST } from "./host.ts"
+import { HubFrames, NO_FRAMES } from "./live/live.frames.ts"
+import type { JobFollow } from "./live/live.follow.ts"
+import { JOB_FOLLOW, JOB_FRAMES } from "./live/live.tokens.ts"
+import { JOBS_ERROR_CODES, JobsError } from "./errors.ts"
+import { MemoryHub } from "../test/live-doubles.ts"
 import { EFFECTS, FLOW_ALERTS, JOB_CLAIMS, JOB_CLOSURE, JOB_PROCESSOR_REGISTRY, JOB_PROGRESS, JOB_PRUNE } from "./jobs/jobs.tokens.ts"
 import { LoggedFlowAlerts } from "./jobs/jobs.alerts.ts"
 import type { JobClosureService } from "./jobs/jobs.closure.ts"
 import { JobPruneService } from "./jobs/jobs.prune.ts"
 import { JobsModule } from "./jobs.module.ts"
-import type { JobsWorkerOptions } from "./jobs.module.ts"
+import type { JobsClientOptions, JobsWorkerOptions } from "./jobs.module.ts"
 import { QUEUE_FACTORY } from "./queue/queue.tokens.ts"
 import { QUEUE_OUTBOX, QUEUE_TRANSPORT } from "./queue/index.ts"
 import { JOBS_FUNCTIONS } from "./schema-version.ts"
@@ -35,7 +40,7 @@ const manager = {
 const raised = { raise: (): Promise<void> => Promise.resolve() }
 const written: unknown[] = []
 const items = { write: (jobs: unknown): Promise<void> => { written.push(jobs); return Promise.resolve() } }
-const database: DynamicModule = { module: DatabaseModule, providers: [{ provide: "MANAGER", useValue: manager }, { provide: "ALERTS", useValue: raised }, { provide: "ITEMS", useValue: items }], exports: ["MANAGER", "ALERTS", "ITEMS"] }
+const database: DynamicModule = { module: DatabaseModule, providers: [{ provide: "MANAGER", useValue: manager }, { provide: "ALERTS", useValue: raised }, { provide: "ITEMS", useValue: items }, { provide: "HUB", useValue: new MemoryHub() }, { provide: "ACCESS", useValue: { mayFollow: () => Promise.resolve(true) } }], exports: ["MANAGER", "ALERTS", "ITEMS", "HUB", "ACCESS"] }
 
 const WORKER: JobsWorkerOptions = {
     connection: "MANAGER",
@@ -55,6 +60,25 @@ test("a worker has every port, and starts its own sweep on its schedule", async 
     assert.deepEqual(factory.workers.map(({ name }) => name), ["platform.jobs.sweep"])
     assert.deepEqual(factory.queueNamed("platform.jobs.sweep").upserts.map(({ id }) => id), ["parked-jobs:sweep"])
     await module.close()
+})
+
+test("both modes follow jobs, with the hub and the access the app names; without access nobody may", async () => {
+    const request = { caller: {}, principalId: "anna", roots: ["order-1"] }
+    const open = async (options: Partial<JobsClientOptions>): Promise<readonly [unknown, unknown]> => {
+        const module = await Test.createTestingModule({ imports: [database, JobsModule.register({ mode: "client", connection: "MANAGER", schema: "app_jobs", ...options })] }).compile()
+        const refused: unknown = await module.get<JobFollow>(JOB_FOLLOW, { strict: false }).assertMayFollow(request).then(() => undefined, (cause: unknown) => cause)
+        return [module.get(JOB_FRAMES, { strict: false }), refused instanceof JobsError ? refused.code : refused]
+    }
+    assert.deepEqual(await open({}), [NO_FRAMES, JOBS_ERROR_CODES.FollowRefused])
+    assert.deepEqual(await open({ hub: "HUB" }).then(([frames, refused]) => [frames instanceof HubFrames, refused]), [true, JOBS_ERROR_CODES.FollowRefused])
+    assert.deepEqual(await open({ followAccess: "ACCESS" }), [NO_FRAMES, undefined])
+    assert.deepEqual(await open({ hub: "HUB", followAccess: "ACCESS" }).then(([frames, refused]) => [frames instanceof HubFrames, refused]), [true, undefined])
+    const worker = await Test.createTestingModule({ imports: [database, JobsModule.register({ ...WORKER, hub: "HUB", followAccess: "ACCESS" })] }).overrideProvider(QUEUE_FACTORY).useValue(new RecordingFactory()).compile()
+    const ends: string[] = []
+    const stream = await worker.get<JobFollow>(JOB_FOLLOW, { strict: false }).follow(request)
+    stream.subscribe({ complete: () => ends.push("complete") })
+    await worker.close()
+    assert.deepEqual(ends, ["complete"], "a server that closes does not wait for the clients of its streams")
 })
 
 test("the alerts are the app's when it names them", async () => {

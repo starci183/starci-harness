@@ -1,5 +1,5 @@
-export { defineJob } from "@starci/jobs"
-export type { JobDefinition, QueueOutbox } from "@starci/jobs"
+export { defineJob, InjectJobFollow } from "@starci/jobs"
+export type { JobDefinition, JobFollow, JobFollowAccess, JobFollowMessage, JobFollowRequest, JobFrame, JobFrameHub, JobFrameTopic, QueueOutbox } from "@starci/jobs"
 export { parseJobsOptions } from "./jobs.config"
 export { InjectQueueOutbox } from "./jobs.decorators"
 export { JobsModule } from "./jobs.module"

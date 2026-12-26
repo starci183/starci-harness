@@ -2,6 +2,8 @@ import type { EntityManager } from "typeorm"
 import { callFunction } from "../database.ts"
 import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
 import type { JobsHost } from "../host.ts"
+import { NO_FRAMES } from "../live/live.frames.ts"
+import type { JobFrames, LiveRow } from "../live/live.frames.ts"
 import type { JobsStore } from "../schema-version.ts"
 import type { ClosedJob } from "./jobs.contracts.ts"
 import type { ClosedJobItems } from "./jobs.port.ts"
@@ -23,18 +25,21 @@ export class JobClosureService {
     readonly #store: JobsStore
     readonly #host: JobsHost
     readonly #items: ClosedJobItems | undefined
+    readonly #frames: JobFrames
 
-    constructor(store: JobsStore, host: JobsHost, items?: ClosedJobItems) {
+    constructor(store: JobsStore, host: JobsHost, items?: ClosedJobItems, frames: JobFrames = NO_FRAMES) {
         this.#store = store
         this.#host = host
         this.#items = items
+        this.#frames = frames
     }
 
     /** Closes every job that was handed over and is not over, and answers how many; `report` runs before the commit, so one that fails closes nothing. */
     closeSent(report: ClosedJobsReport): Promise<number> {
         return this.#store.manager.transaction(async (tx) => {
-            const rows = await callFunction<ClosedJob>(tx, this.#store.schema, "queue_close_sent", [this.#host.clock.now()])
-            // the function answers more than a report may hold
+            const rows = await callFunction<ClosedJob & LiveRow>(tx, this.#store.schema, "queue_close_sent", [this.#host.clock.now()])
+            this.#frames.changed(tx, rows)
+            // the report holds the job and not where it stands
             const jobs = rows.map(({ id, queue, job, workspaceId, createdAt, dedupeKey, belongs }): ClosedJob => ({ id, queue, job, workspaceId, createdAt, dedupeKey, belongs }))
             await report(jobs, tx)
             return jobs.length

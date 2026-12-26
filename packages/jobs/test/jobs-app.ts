@@ -4,7 +4,7 @@ import { Module } from "@nestjs/common"
 import type { DynamicModule, INestApplicationContext } from "@nestjs/common"
 import { NestFactory } from "@nestjs/core"
 import type { EntityManager } from "typeorm"
-import { EFFECTS, FencedProcessor, JOB_CLAIMS, JOB_CLOSURE, JOB_PROCESSOR_REGISTRY, JOB_STATES, JobsModule, PARKED_JOB_RESUME_REQUESTS, QUEUE_OUTBOX } from "../src/index.ts"
+import { EFFECTS, FencedProcessor, JOB_CLAIMS, JOB_CLOSURE, JOB_FOLLOW, JOB_PROCESSOR_REGISTRY, JOB_PROGRESS, JOB_STATES, JobsModule, PARKED_JOB_RESUME_REQUESTS, QUEUE_OUTBOX } from "../src/index.ts"
 import type {
     ClaimedJob,
     ClosedJobItems,
@@ -13,7 +13,11 @@ import type {
     JobClaims,
     JobClosureService,
     JobDefinition,
+    JobFollow,
+    JobFollowAccess,
+    JobFrameHub,
     JobProcessorRegistry,
+    JobProgress,
     JobStates,
     JobsLogFields,
     JobsWorkerOptions,
@@ -31,6 +35,8 @@ const LOGGER = Symbol("proof.logger")
 const CLOCK = Symbol("proof.clock")
 const ALERTS = Symbol("proof.alerts")
 const CLOSED_JOBS = Symbol("proof.closed-jobs")
+const HUB = Symbol("proof.hub")
+const ACCESS = Symbol("proof.access")
 
 /** What an app of the proof provides itself: its connection, logger, clock and alerts. */
 class ProofHostModule {
@@ -78,6 +84,10 @@ export interface JobsAppInput {
     readonly alertFailures?: number
     /** What tells the staff of the jobs a restore closed; absent: the app names none. */
     readonly closedJobs?: ClosedJobItems
+    /** What carries the changes of the jobs; absent: nothing. */
+    readonly hub?: JobFrameHub | undefined
+    /** Who says who may follow; absent: nobody may. */
+    readonly access?: JobFollowAccess
 }
 
 /** One process of an app that runs `JobsModule` through Nest. */
@@ -100,7 +110,7 @@ export class JobsApp {
 
     /** Starts as an app does; `client` starts one that only writes and asks. */
     async start(mode: "worker" | "client" = "worker"): Promise<this> {
-        const { manager, schema, redis, prefix, clock = new ProofClock(), worker = {}, queues = {}, relay = {}, workspaceConcurrency, alertFailures = 0, closedJobs } = this.#input
+        const { manager, schema, redis, prefix, clock = new ProofClock(), worker = {}, queues = {}, relay = {}, workspaceConcurrency, alertFailures = 0, closedJobs, hub, access } = this.#input
         const logger = {
             info: (event: string, fields?: JobsLogFields): void => { this.events.push({ event, fields }) },
             warn: (event: string, fields?: JobsLogFields): void => { this.events.push({ event, fields }) },
@@ -120,10 +130,13 @@ export class JobsApp {
         const host: DynamicModule = {
             module: ProofHostModule,
             global: true,
-            providers: [{ provide: MANAGER, useValue: manager }, { provide: LOGGER, useValue: logger }, { provide: CLOCK, useValue: clock }, { provide: ALERTS, useValue: alerts }, { provide: CLOSED_JOBS, useValue: closedJobs }],
-            exports: [MANAGER, LOGGER, CLOCK, ALERTS, CLOSED_JOBS],
+            providers: [{ provide: MANAGER, useValue: manager }, { provide: LOGGER, useValue: logger }, { provide: CLOCK, useValue: clock }, { provide: ALERTS, useValue: alerts }, { provide: CLOSED_JOBS, useValue: closedJobs }, { provide: HUB, useValue: hub }, { provide: ACCESS, useValue: access }],
+            exports: [MANAGER, LOGGER, CLOCK, ALERTS, CLOSED_JOBS, HUB, ACCESS],
         }
-        const common = { isGlobal: true, connection: MANAGER, schema, host: { logger: LOGGER, clock: CLOCK }, ...(closedJobs === undefined ? {} : { closedJobs: CLOSED_JOBS }) }
+        const common = {
+            isGlobal: true, connection: MANAGER, schema, host: { logger: LOGGER, clock: CLOCK },
+            ...(closedJobs === undefined ? {} : { closedJobs: CLOSED_JOBS }), ...(hub === undefined ? {} : { hub: HUB }), ...(access === undefined ? {} : { followAccess: ACCESS }),
+        }
         const jobs = mode === "client"
             ? JobsModule.register({ ...common, mode })
             : JobsModule.register({
@@ -152,6 +165,8 @@ export class JobsApp {
 
     get claims(): JobClaims { return this.#running.get(JOB_CLAIMS, { strict: false }) }
     get closure(): JobClosureService { return this.#running.get(JOB_CLOSURE, { strict: false }) }
+    get follow(): JobFollow { return this.#running.get(JOB_FOLLOW, { strict: false }) }
+    get progress(): JobProgress { return this.#running.get(JOB_PROGRESS, { strict: false }) }
     get states(): JobStates { return this.#running.get(JOB_STATES, { strict: false }) }
     get effects(): Effects { return this.#running.get(EFFECTS, { strict: false }) }
     get outbox(): QueueOutbox { return this.#running.get(QUEUE_OUTBOX, { strict: false }) }

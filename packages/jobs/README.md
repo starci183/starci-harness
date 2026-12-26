@@ -8,6 +8,7 @@ Background jobs of a StarCi NestJS back end, on the app's own Postgres and BullM
 | the claim, the renewed lease and the fence: a worker that lost its job can no longer write | its tables and functions, as copies of the files in `migrations/` |
 | the retries, setting a job aside, handing it back after a new build, by the sweep or by a person | whom to tell when a job is set aside, is given up or runs very long (`FlowAlerts`) |
 | the ledger of outside acts, so that a mail is not sent twice because a worker died after sending it | its logger, clock, timer, correlation and metrics, each with a default |
+| where each job stands, read and pushed to who may see it | the hub that carries it between its processes, and who may see what |
 | the order inside a serial key, the limit and the fair turn of a workspace, the prune, the closing after a restore | how long finished jobs are kept |
 
 ## Registering
@@ -73,6 +74,48 @@ export class ReceiptProcessor extends FencedProcessor {
 
 `write` also takes `notBefore`, `serialKey` (its jobs run one after the other, in the order they were written) and `workspaceId` (one busy workspace does not hold up the others: of one queue it has about 200 jobs at the broker, the rest waits in the outbox until these end). The order of a serial key is strict: a job of it with a later `notBefore` holds back those written after it.
 
+## Following a job
+
+A screen can show where a job stands without asking again and again. The declaration says who may follow it, from the ids of its payload:
+
+```ts
+export const RECEIPT_JOB = defineJob<ReceiptPayload>({
+    // ...
+    // the owner of the job, and the first job of its chain; two texts of 1 to 200 characters
+    progress: { topic: ({ workspaceId, orderId }) => ({ principalId: workspaceId, root: orderId }) },
+})
+```
+
+Nothing changes for the producer: the outbox finds the declaration by the queue and the name. A process that writes a job without having loaded its declaration writes a job nobody can follow until a worker has claimed it. Two declarations of one job must share the same `progress`, or the process does not start (`JOBS_DECLARATION_DUPLICATE`). A job without `progress` sends nothing and is followed by nobody.
+
+Two ports, both tokens at `JobsModule.register`, in both modes:
+
+| option | what the app gives | without it |
+|---|---|---|
+| `hub` (`JobFrameHub`) | `publish(topic, frame)` and `subscribe(topic)`: what already carries its live pages between its processes. Name it in every process that writes, runs or follows jobs | who follows reads every 15 seconds |
+| `followAccess` (`JobFollowAccess`) | `mayFollow({ caller, principalId, roots })`: whether this caller may see these chains | nobody may follow, and the log says why |
+
+The door is one call, and a guard that refuses before the stream begins:
+
+```ts
+@Sse("stream")
+stream(@Principal() caller: Caller, @Query() { roots }: FollowQuery): Promise<Observable<JobFollowMessage>> {
+    return this.follow.follow({ caller, principalId: caller.workspaceId, roots }) // @InjectJobFollow() follow: JobFollow
+}
+// in the guard of this door: await this.follow.assertMayFollow({ caller, principalId, roots })
+```
+
+`follow` refuses by itself too. The guard is there for the answer: behind an interceptor Nest has sent its 200 before the promise is refused, and the client would come back for ever instead of getting its 403. Both refuse with `JOBS_FOLLOW_REFUSED` (403) or `JOBS_FOLLOW_INVALID` (400); an app that has not given `JOBS_ERROR_KINDS` and `QUEUE_ERROR_KINDS` to its errors module answers 500 instead.
+
+The client gets `snapshot` first (`{ jobs, cut }`), then `job` for each change, and `beat` when a read found none. A frame holds ids, keys, numbers and times, never a payload or the text of an error: `{ id, jobId, root, queue, job, state, rev, resumeCount, progress, nextTryAt }`. It replaces what the client has of that job.
+
+- **A list page reads its states and follows only what is still open on the screen.** One stream takes 1 to 20 chains; more is refused by name, never cut. A whole workspace cannot be followed. `JobStates.byRoots(principalId, roots)` answers the same frames once.
+- **Access that ends closes the stream at the next read, at most 15 seconds later.** The same read makes good every frame that was lost, so a hub that is away costs a screen up to 15 seconds and a job nothing: a frame goes out after the commit, and no job waits for it, fails with it or runs again because of it.
+- **While the hub is slower than the jobs, only the newest state of a job goes out.** A `running` between two others may not be seen; the last state (`done`, `parked`, `closed`) goes first and is sent until the hub takes it.
+- A chain of more than 500 jobs is `cut`: those that are not over come first, then the newest.
+- A job that was handed back is `queued` until a worker has it again. The gauge `starci_jobs_parked` still counts it until then.
+- A retry says when it is due in `nextTryAt`; the time may have passed.
+
 ## What happens when something fails
 
 - **Redis is away or lost its data.** The rows wait in the outbox. A job that was handed over and is not done is handed over again. No question to Redis is waited for longer than 8 seconds, so a process starts and stops without it, and none holds a transaction open meanwhile. A stop takes up to 20 seconds then, so give the process a grace period of 30: `docker stop` kills after 10. After the close no connection is left that would keep the process alive, so a command of a cli ends by itself.
@@ -99,7 +142,7 @@ Leases are instants on the clock of the process that gives them, so the clocks o
 
 ## Its errors
 
-`JobsError` and `QueueError` carry a code of `JOBS_ERROR_CODES` or `QUEUE_ERROR_CODES`; `JOBS_ERROR_KINDS` and `QUEUE_ERROR_KINDS` map them for the transport of the app, and `JOBS_MESSAGES` has a text for every code in Vietnamese and English for its message catalog.
+`JobsError` and `QueueError` carry a code of `JOBS_ERROR_CODES` or `QUEUE_ERROR_CODES`; `JOBS_ERROR_KINDS` and `QUEUE_ERROR_KINDS` map them for the transport of the app; give both to its errors module, or a refusal answers 500 instead of its own status. And `JOBS_MESSAGES` has a text for every code in Vietnamese and English for its message catalog.
 
 ## What it measures
 
@@ -109,4 +152,4 @@ A job of a queue that no process works, because its job was removed or because e
 
 ## Proofs
 
-`npm run proof` starts a real Postgres and Redis in Docker and proves the cases above on them, among them a lost broker, a killed worker, a job longer than its lease, two workers at once, a job set aside and run again, and a database without the migration.
+`npm run proof` starts a real Postgres and Redis in Docker and proves the cases above on them, among them a lost broker, a killed worker, a job longer than its lease, two workers at once, a job set aside and run again, and a database without the migration; and for who follows a job: a hub that is away, slow or silent, a process killed between the commit and the frame, a stream that opens while jobs change, and chains of others.
