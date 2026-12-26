@@ -13,6 +13,7 @@
  * `be.queues`); the only names read are the contract's own members `once` (with its `act` and `confirm`), `next`, `progress`, `topic`,
  * `jobId` and `expectedFencingToken`.
  */
+import { existsSync } from "node:fs"
 import ts from "typescript"
 import { keyName, walk } from "./lib/ast.ts"
 import { writtenEntityOrigins } from "./lib/entity-writes.ts"
@@ -397,6 +398,37 @@ const returnsProgressTopic = (checker: ts.TypeChecker, hfs: HfsView, type: ts.Ty
             origin.name === PROGRESS_TOPIC && isCapabilityFile(hfs, origin.file, "jobs")))
 }
 
+/** The one door of the app for job progress, from the side root. */
+const PROGRESS_DOOR = "src/features/realtime/job-progress/transport/sse/job-progress.controller.ts"
+
+/**
+ * False when a job declared in `file` (of `src/modules/queues/`) has no job-progress door beside it. The disk answers, not the program:
+ * a lint of changed files only, or a program that leaves the door out, cannot report a door that is there.
+ */
+const hasProgressDoor = (file: string): boolean => {
+    const path = file.replaceAll("\\", "/")
+    const at = path.lastIndexOf("/src/modules/queues/")
+    return at < 0 || existsSync(`${path.slice(0, at)}/${PROGRESS_DOOR}`)
+}
+
+/** True when a `defineJob` of the program declares `progress`. */
+const someJobHasProgress = (context: Context, hfs: HfsView): boolean => {
+    const { program, checker } = typed(context)
+    let found = false
+    const visit = (node: ts.Node): void => {
+        if (found) return
+        if (ts.isCallExpression(node) && isDefineJobCall(hfs, checker, node)) {
+            const progress = propertyValue(node.arguments[0], PROGRESS)
+            if (progress && !(ts.isIdentifier(progress) && progress.text === "undefined")) found = true
+        }
+        ts.forEachChild(node, visit)
+    }
+    for (const sourceFile of program.getSourceFiles()) {
+        if (!sourceFile.isDeclarationFile && hfs.slotOf(sourceFile.fileName) === "be.queues") visit(sourceFile)
+    }
+    return found
+}
+
 /** A job's progress is a view the frame publishes: its topic is built principal-first, and no domain method publishes it itself. */
 export const jobProgressShape: RuleModule = {
     meta: {
@@ -405,6 +437,8 @@ export const jobProgressShape: RuleModule = {
         schema: [],
         messages: {
             topic: "The `progress.topic` of this job does not return a `JobProgressTopic` of `@starci/jobs`. A progress topic is principal first, then the chain root, so a client can only read what its principal owns: build it with a function whose declared return type is `JobProgressTopic`, never an object literal or a string.",
+            noDoor: "This job declares `progress` but the app has no job-progress door, so nobody can follow it. Add the one door of the app, `be/src/features/realtime/job-progress/transport/sse/job-progress.controller.ts`, or delete `progress`.",
+            noProgress: "This job-progress door has nothing to follow: no `defineJob` of the program declares `progress`. Declare `progress: { topic }` on the job a person watches, or delete the door.",
             jobHub: "`{{call}}` publishes to the realtime hub from a job. A job never tells a client itself: declare `progress: { topic }` on the job and report step progress through `JobProgress.report(job, done, total, labelKey)`; the app's one job-progress door follows it.",
             hub: "`{{call}}` publishes to the realtime hub from a function that takes a `ClaimedJob`. The progress of a job is a view the jobs frame publishes after commit: report step progress through `JobProgress.report(job, done, total, labelKey)`, which stores it on the job row first.",
         },
@@ -415,14 +449,19 @@ export const jobProgressShape: RuleModule = {
         const inQueues = hfs.slotOf(file) === "be.queues"
         const inDomain = hfs.tierOf(file) === "domain"
         const inJobs = (hfs.slotOf(file) ?? "").startsWith("be.feature.jobs")
-        if (!inQueues && !inDomain && !inJobs) return {}
+        const isDoor = file.replaceAll("\\", "/").endsWith(`/${PROGRESS_DOOR}`)
+        if (!inQueues && !inDomain && !inJobs && !isDoor) return {}
         const { checker, toTs } = typed(context)
         return {
+            Program(node) {
+                if (isDoor && !someJobHasProgress(context, hfs)) context.report({ node, messageId: "noProgress" })
+            },
             CallExpression(node) {
                 if (inQueues && isDefineJobNode(context, hfs, node)) {
                     const [declaration] = node.arguments
                     if (declaration?.type !== "ObjectExpression") return
                     const progress = memberOf(declaration, PROGRESS)
+                    if (progress && !(progress.value.type === "Identifier" && progress.value.name === "undefined") && !hasProgressDoor(file)) context.report({ node: progress, messageId: "noDoor" })
                     if (progress?.value.type !== "ObjectExpression") return
                     const topic = memberOf(progress.value, TOPIC)
                     const tsTopic = topic ? toTs(topic.value) : undefined
