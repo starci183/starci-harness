@@ -47,7 +47,7 @@
     "@apollo/client": "4.1.6",
     "@eslint/js": "10.0.1",
     "@graphql-codegen/cli": "7.4.6",
-    "@graphql-codegen/client-preset": "6.2.3",
+    "@graphql-codegen/client-preset": "7.0.1",
     "@nestjs/common": "11.2.5",
     "@nestjs/core": "11.2.5",
     "@nestjs/graphql": "13.4.5",
