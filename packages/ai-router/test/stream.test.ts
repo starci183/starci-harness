@@ -103,25 +103,25 @@ describe("stream", () => {
         assert.equal(attempts[0].cost, 6)
     })
 
-    test("fails over to another key when the stream breaks before the first token", async () => {
+    test("where repeats are allowed, goes to another key when the stream breaks before the first token", async () => {
         const { router, fake } = setup([provider("a", ["k1", "k2"], [{ id: "m1" }])])
         fake.on({ key: "sk-a-k1" }, { text: "never seen", stream: { failAfter: 0 } })
         fake.on({ key: "sk-a-k2" }, { text: "from two" })
         const chunks: ChatCompletionChunk[] = []
-        for await (const chunk of router.stream(ask())) chunks.push(chunk)
+        for await (const chunk of router.stream(ask(), { policy: { repeatUnknown: true } })) chunks.push(chunk)
         assert.equal(text(chunks), "from two")
         // The first attempt's role chunk was held back, never yielded: one role chunk in the output.
         assert.equal(chunks.filter((chunk) => chunk.choices[0]?.delta.role === "assistant").length, 1)
         assert.deepEqual(fake.calls.map((call) => call.key), ["sk-a-k1", "sk-a-k2"])
     })
 
-    test("fails over on an HTTP error and an error event before the first token", async () => {
+    test("goes on after a refusal, and after an error event before the first token where repeats are allowed", async () => {
         const { router, fake } = setup([provider("a", ["k1", "k2", "k3"], [{ id: "m1" }])])
         fake.on({ key: "sk-a-k1" }, { status: 429 })
         fake.on({ key: "sk-a-k2" }, { stream: { failAfter: 0, failWith: "error-event" } })
         const attempts = record(router, "attempt")
         const chunks: ChatCompletionChunk[] = []
-        for await (const chunk of router.stream(ask())) chunks.push(chunk)
+        for await (const chunk of router.stream(ask(), { policy: { repeatUnknown: true } })) chunks.push(chunk)
         assert.equal(text(chunks), "ok")
         assert.deepEqual(attempts.map((event) => event.errorClass), ["rate_limit", "transient", undefined])
     })
@@ -201,7 +201,7 @@ describe("stream", () => {
         )
     })
 
-    test("non-JSON stream data fails over before the first token", async () => {
+    test("non-JSON stream data is a failed attempt", async () => {
         const fake = createFakeProvider()
         let first = true
         const mixed = async (input: string, init: RequestInit): Promise<Response> => {
@@ -213,7 +213,7 @@ describe("stream", () => {
         }
         const { router } = setup([provider("a", ["k1", "k2"], [{ id: "m1" }])], { fetch: mixed })
         const attempts = record(router, "attempt")
-        await drain(router.stream(ask()))
+        await drain(router.stream(ask(), { policy: { repeatUnknown: true } }))
         assert.equal(attempts[0]?.errorClass, "stream")
     })
 
@@ -226,7 +226,7 @@ describe("stream", () => {
         assert.equal(text(chunks), "hi")
     })
 
-    test("a response without a body fails over", async () => {
+    test("a response without a body is a failed attempt", async () => {
         const fake = createFakeProvider()
         let first = true
         const empty = async (input: string, init: RequestInit): Promise<Response> => {
@@ -238,7 +238,7 @@ describe("stream", () => {
         }
         const { router } = setup([provider("a", ["k1", "k2"], [{ id: "m1" }])], { fetch: empty })
         const chunks: ChatCompletionChunk[] = []
-        for await (const chunk of router.stream(ask())) chunks.push(chunk)
+        for await (const chunk of router.stream(ask(), { policy: { repeatUnknown: true } })) chunks.push(chunk)
         assert.equal(text(chunks), "ok")
     })
 

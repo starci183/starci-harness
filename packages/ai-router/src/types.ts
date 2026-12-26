@@ -173,6 +173,12 @@ export interface ModelPolicy {
     readonly allowFallback?: boolean
     /** The most attempts across keys, providers and models. Default 4. */
     readonly maxAttempts?: number
+    /**
+     * True lets the call go on after an attempt whose outcome is unknown (a 5xx, a timeout, a broken connection), on the
+     * same or another key or provider: the provider may have done and billed that one, so one call may be paid up to
+     * `maxAttempts` times. Default false: the call ends with `outcome: "unknown"` and the caller decides.
+     */
+    readonly repeatUnknown?: boolean
     /** The limit of one attempt in milliseconds (for a stream: until the first token, then between chunks). Default 60000. */
     readonly timeoutMs?: number
     /** The limit of the whole call in milliseconds, waits and retries included. Default 120000. */
@@ -505,6 +511,9 @@ export interface CallOptions<Profiles extends string = string> {
     /** Extra headers for this call; they cannot replace the provider's auth header. */
     readonly headers?: Readonly<Record<string, string>>
 }
+
+/** Whether a second request may be paid twice: `not_made`, the provider surely did not do what it was asked, or says that it does not bill it; `unknown`, it may have done and billed it, and its answer was lost. */
+export type RequestOutcome = "not_made" | "unknown"
 
 /** Why an attempt or a call failed. */
 export type ErrorClass =

@@ -47,6 +47,7 @@ export interface ResolvedPolicy {
     readonly models: readonly string[]
     readonly pinned: boolean
     readonly maxAttempts: number
+    readonly repeatUnknown: boolean
     readonly timeoutMs: number
     readonly deadlineMs: number
     readonly maxCost: number | null
@@ -378,6 +379,7 @@ export function resolvePolicy<P extends string>(config: PoolConfig<P>, options: 
         models,
         pinned,
         maxAttempts: merged.maxAttempts ?? 4,
+        repeatUnknown: merged.repeatUnknown ?? false,
         timeoutMs: merged.timeoutMs ?? 60_000,
         deadlineMs: merged.deadlineMs ?? (served.length > 0 && served.every(isLocal) ? LOCAL_DEADLINE_MS : 120_000),
         maxCost: merged.budget?.maxCost ?? null,

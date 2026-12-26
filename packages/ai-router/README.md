@@ -15,7 +15,7 @@ the OpenAI and the Anthropic protocols. It is usable three ways over one engine:
 - **as a plain Node library**: `createRouter(config)` from `@starci/ai-router/gateway`, with no Nest at all.
 
 The router picks a healthy key for each attempt, backs off what is failing, honours rate limits, blacklists a key whose
-quota or credit is spent until its window ends (or its secret changes), retries on a different key or provider, falls
+quota or credit is spent until its window ends (or its secret changes), asks a different key or provider when one refuses, falls
 back across providers and models by profile, keeps embeddings on one model, and tells you what it did without ever
 exposing a key or a prompt. [docs/design.md](docs/design.md) is the design: the provider matrix, the error
 classification per provider, the blacklist lifecycle, profiles and key scopes, the Anthropic adapter, prompt caching,
@@ -37,7 +37,7 @@ thinking with tools, the native Anthropic route, the LangChain entry and the env
 
 One key hits its rate limit, another is revoked, a provider has a bad five minutes, and a model is briefly overloaded.
 Hand-written retry loops get each of those slightly wrong: they retry a 400, hammer a key that answered 401, ignore
-`retry-after`, or retry the same overloaded key. This package owns that loop once, behind one gateway every app can
+`retry-after`, retry the same overloaded key, or ask again after a lost answer that the provider has done and billed. This package owns that loop once, behind one gateway every app can
 call, or as a Nest capability with a testing module to prove your use of it.
 
 ## Install
@@ -125,7 +125,7 @@ media.auto("image") // the first available model of the kind, the one a call wit
 const { images, model, usage } = await media.generateImage({ prompt: "a red fox", size: "1024x1024", n: 2, referenceImages: [{ bytes, mime: "image/png" }] })
 const speech = await media.synthesizeSpeech({ text: "Hello", voice: "marin", format: "mp3" }) // { bytes, mime, model, provider, usage: { characters } }
 const { jobId } = await media.startVideo({ prompt: "waves at dusk", seconds: 8, size: "16:9" })
-const state = await media.getVideo(jobId) // { status: "running" } | { status: "done", bytes, mime, model } | { status: "failed", error, failureClass }
+const state = await media.getVideo(jobId) // { status: "running" } | { status: "done", bytes, mime, model } | { status: "failed", error, failureClass, outcome }
 ```
 
 | kind | provider (key) | models | documentation read 2026-11-17 |
@@ -136,11 +136,11 @@ const state = await media.getVideo(jobId) // { status: "running" } | { status: "
 | speech | ElevenLabs (`ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` for the default voice) | `eleven_multilingual_v2` | elevenlabs.io/docs/api-reference/text-to-speech/convert |
 | video | Google | `gemini-omni-1.2-flash`, 3 to 15 seconds | aistudio.google.com/docs/omni |
 
-A call without `model` tries the available models of its kind in the order above and each model's keys in order; a 401 or 403 moves to the next key, a 429, 5xx, timeout or network failure to the next model, and a content-policy refusal or an invalid request stops at once. `model` and `provider` pin a call. `OPENAI_BASE_URL` and `createMedia({ baseUrls })` move a base URL; `fetch` replaces the HTTP client (the specs use fakes).
+A call without `model` tries the available models of its kind in the order above and each model's keys in order; a 401 or 403 moves to the next key, a 429, a provider at capacity (503, 529) or a connection that was never opened to the next model or key. A content-policy refusal or an invalid request stops at once, and so does a failure after which the picture may be paid all the same: any other 5xx, a timeout, a connection or an answer that broke off ([a request is paid once](#a-request-is-paid-once)). `model` and `provider` pin a call. `OPENAI_BASE_URL` and `createMedia({ baseUrls })` move a base URL; `fetch` replaces the HTTP client (the specs use fakes).
 
 Usage is what the vendor pages state: images report `units` (the images returned, plus OpenAI's token counts), speech reports `characters` (neither page documents a duration). `size` is `<width>x<height>` for OpenAI and read as an aspect ratio by Google (`16:9` is also accepted); video reads only its orientation.
 
-Every failure is a `MediaError` with `failureClass`: `refused` (content policy: OpenAI's moderation block, Google answering text and no image, a blocked video prompt), `transient` (429, 408, 409, 425, 5xx, timeout, network; `retryable` is true), `auth` (401, 403), `invalid_request` (any other 4xx, a bad argument, a voice or format no available provider serves), `not_found` (an unknown video job) and `unavailable` (no provider with a key serves the kind). Its `code` is `AI_ROUTER_MEDIA_<CLASS>`; no message holds a key.
+Every failure is a `MediaError` with `failureClass`: `refused` (content policy: OpenAI's moderation block, Google answering text and no image, a blocked video prompt), `transient` (429, 408, 409, 425, 5xx, timeout, network), `auth` (401, 403), `invalid_request` (any other 4xx, a bad argument, a voice or format no available provider serves), `not_found` (an unknown video job) and `unavailable` (no provider with a key serves the kind). Its `outcome` says whether the provider may have made and billed it all the same: `not_made` or `unknown`, also on the state of a failed video; `retryable` is true for a `transient` failure that was `not_made`, and never after an `unknown` one. A Google call for several pictures is one request each: when a later one fails, those before it are paid, and the outcome is `unknown`. Its `code` is `AI_ROUTER_MEDIA_<CLASS>`; no message holds a key.
 
 Video is a job: `startVideo` returns `{ jobId, provider }` at once and `getVideo` polls. Google's page documents the video call as one synchronous request with no background mode, so the job is that request held by this process: a restart loses a running job (`getVideo` then answers `not_found`), and a finished job is kept one hour. OpenAI video is not offered because the Sora models and the Videos API are shut down, Google Veo because its preview models are shut down, and fal because its queue page documents no video model, input or output.
 
@@ -193,7 +193,7 @@ What a `local` provider changes, and nothing else:
 | keys | none, or `{ ref, optional: true }`; an unset key sends the request without an `Authorization` header and is never blacklisted as missing. A server that answers 401 is an `auth` failure like any other |
 | cost | 0 in every attempt event, `routing.cost` and `stats()`, with or without a price on the model |
 | embeddings | `POST /v1/embeddings`; when that path answers 404 the call goes to Ollama's `POST /api/embed` (`{ model, input }`, answer `{ embeddings }`), at the server root even when the base URL ends in `/v1` |
-| unreachable server | class `network` (retryable, feeds the key's and the provider's breaker, backs off by the same table as every provider); never decided by message text |
+| unreachable server | class `network` (retryable, feeds the key's and the provider's breaker, backs off by the same table as every provider), as long as the connection was refused; one that broke has an unknown outcome; never decided by message text |
 | a model that is not pulled | class `model_not_found` (`AI_ROUTER_MODEL_NOT_FOUND`, HTTP 404 at the gateway), not retried, so the caller can say `ollama pull <model>`. A server answers 404 with a JSON error for a missing model; a 404 with no JSON body is a wrong path and stays `invalid_request` |
 | first token | a model loads into GPU memory on first use, which takes tens of seconds. An attempt waits at least `firstTokenTimeoutMs` (default 120000, per provider) for the first answer or first token; the policy's `timeoutMs` (default 60000) keeps governing the silence between chunks. A call whose providers are all local gets a 300000 ms deadline unless the policy sets one |
 | isolation | a local provider is never mixed into a hosted chain, nor a hosted one into a local chain, unless a profile lists both as candidates that each name their provider (see below) |
@@ -333,7 +333,12 @@ the router's process can match the call to the router's events; it must be uniqu
 usage chunk only when the client set `stream_options.include_usage`. Nothing is sent before the first chunk, so a pool
 failure before the first token is an ordinary error response; after it, the stream ends with an OpenAI error event.
 
-Errors are OpenAI error objects, `{ "error": { "message", "type", "param", "code" } }`:
+Errors are OpenAI error objects, `{ "error": { "message", "type", "param", "code" } }`. One that comes from the pool also
+has `outcome`, `not_made` or `unknown` ([a request is paid once](#a-request-is-paid-once)). With `unknown` the answer
+carries `x-should-retry: false`: the SDKs of OpenAI and Anthropic ask again after a 5xx by themselves, up to twice, and
+obey that header. A client that does not know it (LangChain's own `maxRetries`, a hand-written loop) reads `outcome`. No
+header arrives when the connection to the gateway itself breaks or the SDK's own timeout passes, and then those two ask
+again as well: a caller that must not pay twice sets `maxRetries: 0` in any SDK.
 
 | status | code | when |
 |---|---|---|
@@ -344,7 +349,7 @@ Errors are OpenAI error objects, `{ "error": { "message", "type", "param", "code
 | 413 | `request_too_large` | a body past `maxBodyBytes` |
 | 429 | `requests_per_minute_exceeded`, `tokens_per_day_exceeded`, `cost_per_day_exceeded`, `cost_per_month_exceeded` | the key's quota, with `Retry-After` |
 | 4xx | `upstream_invalid_request` | the provider refused the request (its status and message, e.g. a context-length error) |
-| 502 | `upstream_error` | every attempt failed upstream |
+| 502 | `upstream_error` | a provider failed, or did not answer (`outcome: "unknown"`), or all of them were overloaded |
 | 503 | `pool_unavailable`, `pool_rate_limited` | no lane can serve it, or every key is rate limited (`Retry-After` when known) |
 | 503 | `pool_quota_exhausted`, `pool_auth_failed` | every key that could serve is blacklisted: its quota or credit spent, or its secret refused (`Retry-After` until the first returns, else 300) |
 | 504 | `pool_timeout` | the policy's deadline passed |
@@ -704,12 +709,13 @@ the options the same way (`AiRouterModuleOptions<"strict">`) to keep the two in 
 | `catalog()` | the pool's profiles (resolved model and fallbacks) and models (ids, aliases, providers), with no key |
 
 `options` is `{ profile?, policy?, signal?, requestId?, headers? }`. `requestId` (generated when absent) is sent as
-`x-request-id` and `idempotency-key` on every attempt of the call, so a provider that deduplicates sees one request.
+`x-request-id` and `idempotency-key` on every attempt of the call. No provider's page promises to deduplicate by it, so the
+router never counts on that.
 `headers` adds headers to this call; it can never replace `authorization`.
 
 Every failure is an `AiRouterError`, a `DomainError` of `@starci/common` whose `code` is `AI_ROUTER_` and its class in upper case
-(`AI_ROUTER_QUOTA`; the table is `AI_ROUTER_ERROR_CODES`) and whose `message` is the sentence. It carries `errorClass`, `retryable`, `status`, `provider`, `key` (alias), `model`,
-`requestId`, `attempts` (every failed attempt: where and why), `afterFirstToken` and `retryAt` (when a 429 said to
+(`AI_ROUTER_QUOTA`; the table is `AI_ROUTER_ERROR_CODES`) and whose `message` is the sentence. It carries `errorClass`, `outcome`, `retryable` (never `true` when the outcome is `unknown`), `status`, `provider`, `key` (alias), `model`,
+`requestId`, `attempts` (every failed attempt: where, why and its own `outcome`), `afterFirstToken` and `retryAt` (when a 429 said to
 come back). `KeyAdminError` and `MountedKeyError` are `DomainError`s too, coded by the values listed for the gateway keys below.
 
 On application shutdown (`app.close()`, or a signal after `enableShutdownHooks()`), the service aborts every call still
@@ -851,6 +857,7 @@ defaults'.
 | `fallbacks` | models tried in order once the preferred one has no usable lane | none |
 | `allowFallback` | `false` pins the call to the preferred model | `true` |
 | `maxAttempts` | attempts across keys, providers and models | 4 |
+| `repeatUnknown` | `true` lets the call go on after an attempt the provider may have done and billed ([a request is paid once](#a-request-is-paid-once)) | `false` |
 | `timeoutMs` | one attempt (a stream: until the first token, then between chunks) | 60000 |
 | `deadlineMs` | the whole call, waits and backoff included | 120000 |
 | `budget.maxCost` | a model whose worst-case cost for this request is higher is no candidate | none |
@@ -889,20 +896,45 @@ waits for it rather than failing. When none will be, it fails at once with the c
 
 ## Resilience
 
-| what happened | class | effect | retried |
+| what happened | class | effect | another lane is asked |
 |---|---|---|---|
 | 429, or a rate error object | `rate_limit` | the lane (key and model) cools down until `retry-after` / `retry-after-ms`, else `rateLimitCooldownMs` | yes, at once, on another lane |
 | 402, or a quota, credit or billing code or message (`insufficient_quota`, `billing_error`, `Arrearage`, ...; per provider in [the classification table](docs/design.md#error-classification)) | `quota` | the key is blacklisted until the provider's window ends (a monthly cap, a daily free tier), else `quotaBlacklistMs`, or until its secret changes; `key-disabled` event with the provider's `code` | yes, at once, on another key |
 | 401, 403, an auth error object | `auth` | the key is blacklisted until its secret changes (or `authDisableMs`); `key-disabled` event | yes, at once, on another key |
 | a resolver that returns nothing or throws, an unset env var | `auth` | the key is blacklisted with reason `missing` until a secret is set; nothing is sent | yes |
-| 408, 409, 425, 498, 5xx (Anthropic's 529) | `transient` | counts toward the key's and the provider's breakers; a `retry-after` also cools the lane | yes, after backoff |
-| connection failure | `network` | as transient | yes, after backoff |
-| attempt timeout | `timeout` | as transient | yes, after backoff |
-| broken or malformed stream before the first token | `stream` (or the streamed error's class) | as transient | yes, after backoff |
+| 503 or 529 with an error of the provider's own, Groq's 498, any 5xx of Gemini and a 500 or 502 of Groq, which do not bill them | `transient` | counts toward the key's and the provider's breakers; a `retry-after` also cools the lane | yes, after backoff |
+| a connection that was never opened (refused, no such host) | `network` | as transient | yes, after backoff |
+| any other 5xx, 408, 409, 425, a 5xx with `x-should-retry: false` or without the provider's own JSON error (a proxy's), a 200 whose body is no answer | `transient` | as transient | no: outcome `unknown` |
+| an error object inside a 200 | the class of the error | the effect of that class | no: outcome `unknown` |
+| a connection that broke | `network` | as transient | no: outcome `unknown` |
+| attempt timeout | `timeout` | as transient | no: outcome `unknown` |
+| broken or malformed stream | `stream` (or the streamed error's class) | as transient | no: outcome `unknown` |
 | a `local` provider's 404 with a JSON error body (the model is not pulled) | `model_not_found` | none | no |
 | 400, 404, 422, other 4xx, an invalid-request error object | `invalid_request` | none | no |
 | the caller's signal aborted | `cancelled` | the attempt in flight is aborted | no |
 | the call's deadline passed | `deadline` | the attempt in flight is aborted | no |
+
+### A request is paid once
+
+A provider that did not answer may still have done the work and billed it. So a call goes on to another key, provider or
+model by itself only when the one before surely did not do it: it refused (429, 503, 529, 401, 402, 403), or the
+connection was never opened. A 5xx of Gemini and a 500 or 502 of Groq go on too, for their pages say that
+they are not billed. After anything else the call ends, and the error says so:
+
+```ts
+try {
+    return await ai.chat(request)
+} catch (error) {
+    if (error instanceof AiRouterError && error.outcome === "not_made") return later(request) // nothing was done: ask again
+    throw error // "unknown": it may be done and paid. A person decides, or a job for which twice does no harm.
+}
+```
+
+`outcome` speaks for the whole call: one attempt that may have been done makes it `unknown`, whatever came after. A caller
+for whom an answer is worth paying twice sets `repeatUnknown: true` in the pool's `defaults`, a profile or one call's
+`policy`; the call then goes on as long as `maxAttempts` allows, and may be paid that many times. A deadline or a
+cancellation that catches a request on its way is `unknown` too. What each provider's page says stands in
+[the design](docs/design.md#a-request-is-paid-once).
 
 Breakers are closed, open or half-open. A closed breaker opens after `failureThreshold` consecutive transient
 failures (a success resets the count), for `cooldownMs` or until a `retry-after`, whichever is later. Past its
@@ -926,8 +958,9 @@ read only when you ask for the next chunk, so a slow consumer holds the connecti
 reply; breaking out of the loop cancels the body and frees the key's slot.
 
 - **Before the first token** (the first chunk whose delta carries anything besides `role`), chunks are held back.
-  If the stream fails then, by HTTP status, a broken connection, malformed data or a streamed `error` object, the
-  attempt fails over like any other and the held chunks are dropped: you never see two role chunks or half an answer.
+  If the provider refuses then, the next lane is asked as for any call. If the stream breaks, carries malformed data or a
+  streamed `error` object, the provider had begun: the call ends with `outcome: "unknown"`. With `repeatUnknown` it goes
+  on, and the held chunks are dropped: you never see two role chunks or half an answer.
 - **After the first token**, chunks are yielded as they arrive and a failure is thrown as an `AiRouterError` with
   `afterFirstToken: true`. The router does not retry it, since a second answer cannot be spliced onto the first; retry
   the whole call if your use allows it.
@@ -1065,7 +1098,10 @@ it a new secret (it comes back at the next pick) or call `service.reset({ provid
 **How do I keep calls on one model?** `allowFallback: false` in the policy or a profile. `providers: [...]` keeps them
 on chosen providers.
 
-**Why does a stream throw instead of failing over?** It had already yielded tokens; see [Streaming](#streaming).
+**Why does a call end after one attempt?** The provider may have done it, and a second one could be paid too; see
+[a request is paid once](#a-request-is-paid-once).
+
+**Why does a stream throw instead of failing over?** The provider had begun; see [Streaming](#streaming).
 
 **Are costs exact?** They are usage times your configured price; the budget check before a call uses an estimate (four
 characters a token, plus `max_tokens`).

@@ -54,6 +54,7 @@ const POLICY: Schema = {
         fallbacks: { list: "string" },
         allowFallback: "boolean",
         maxAttempts: "number",
+        repeatUnknown: "boolean",
         timeoutMs: "number",
         deadlineMs: "number",
         budget: { fields: { maxCost: "number" } },

@@ -74,7 +74,7 @@ describe("a request in the Anthropic Messages shape", () => {
         const attempts = record(router, "attempt")
         fake.on({ key: "sk-ant-test-1" }, PROVIDER_ERRORS.anthropic.overloaded)
         fake.on({ key: "sk-ant-test-2" }, { body: { type: "ping" } }, {})
-        const result = await router.messages(native, { policy: { maxAttempts: 4 } })
+        const result = await router.messages(native, { policy: { maxAttempts: 4, repeatUnknown: true } })
         assert.equal(result.routing.attempts > 1, true)
         assert.equal(attempts.at(-1)?.outcome, "success")
         assert.ok(attempts.some((event) => event.errorClass === "transient" && event.key === "a2"))
@@ -96,11 +96,11 @@ describe("a request in the Anthropic Messages shape", () => {
         assert.deepEqual(attempts[0]?.usage, { prompt_tokens: 400, completion_tokens: 9, total_tokens: 409, prompt_tokens_details: { cached_tokens: 300, cache_write_tokens: 0, cache_write_1h_tokens: 0 }, completion_tokens_details: { reasoning_tokens: 4 } })
     })
 
-    test("a stream fails over before its first content, and after it the error reaches the caller", async () => {
+    test("a stream goes on before its first content where repeats are allowed, and after it the error reaches the caller", async () => {
         const { fake, router } = pool()
         fake.on({ key: "sk-ant-test-1" }, { stream: { chunks: ["a"], failAfter: 0, failWith: "error-event" } })
         fake.on({ key: "sk-ant-test-2" }, { stream: { chunks: ["fine"] } })
-        const seen = await drain(router.messagesStream(native))
+        const seen = await drain(router.messagesStream(native, { policy: { repeatUnknown: true } }))
         assert.equal(seen.filter((event) => event.event === "message_start").length, 1)
         assert.equal(fake.calls.length, 2)
         fake.on({}, { stream: { chunks: ["a", "b"], failAfter: 1, failWith: "error-event" } })
@@ -128,7 +128,7 @@ describe("a request in the Anthropic Messages shape", () => {
             },
         })
         const attempts = record(router, "attempt")
-        await assert.rejects(drain(router.messagesStream(native, { policy: { maxAttempts: 2 } })))
+        await assert.rejects(drain(router.messagesStream(native, { policy: { maxAttempts: 2, repeatUnknown: true } })))
         assert.deepEqual(attempts.map((event) => event.errorClass), ["transient", "stream"])
     })
 })

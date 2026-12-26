@@ -248,12 +248,12 @@ describe("streaming through an Anthropic provider", () => {
         assert.equal(chunks.find((chunk) => chunk.choices[0]?.finish_reason !== null && chunk.choices.length > 0)?.choices[0]?.finish_reason, "tool_calls")
     })
 
-    test("an error event before the first token fails over to the next key", async () => {
+    test("an error event before the first token goes to the next key where repeats are allowed", async () => {
         const { fake, router } = setup()
         fake.on({ key: "sk-ant-test-1" }, { stream: { chunks: ["a"], failAfter: 0, failWith: "error-event" } })
         fake.on({ key: "sk-ant-test-2" }, { stream: { chunks: ["fine"] } })
         const attempts = record(router, "attempt")
-        const chunks = await drain(router.stream(ask))
+        const chunks = await drain(router.stream(ask, { policy: { repeatUnknown: true } }))
         assert.equal(text(chunks), "fine")
         assert.deepEqual(attempts.map((event) => [event.key, event.errorClass]), [["a1", "transient"], ["a2", undefined]])
     })
@@ -271,7 +271,7 @@ describe("streaming through an Anthropic provider", () => {
         assert.ok(seen.includes("a"))
     })
 
-    test("a stream cut before message_stop is a failed attempt, retried", async () => {
+    test("a stream cut before message_stop is a failed attempt, repeated where that is allowed", async () => {
         const fake = createFakeProvider()
         const cut = new ReadableStream<Uint8Array>({
             start(controller) {
@@ -287,7 +287,7 @@ describe("streaming through an Anthropic provider", () => {
         }
         const router = createRouter({ providers: [claude], fetch: fetchOnce, random: () => 0.5, resilience: { backoff: { baseMs: 1, maxMs: 1 } } })
         const attempts = record(router, "attempt")
-        await drain(router.stream(ask))
+        await drain(router.stream(ask, { policy: { repeatUnknown: true } }))
         assert.deepEqual(attempts.map((event) => event.errorClass), ["stream", undefined])
         // The same, without the malformed event: the missing message_stop alone fails the attempt.
         const silent = new ReadableStream<Uint8Array>({

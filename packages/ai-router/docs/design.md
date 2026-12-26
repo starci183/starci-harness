@@ -72,7 +72,7 @@ message, metadata } }`, Gemini object or `[{ error: { code, message, status } }]
 decides in this order: a refused secret, a spent quota (some providers send it as 429 or 400), a rate limit, then the
 status alone.
 
-| class | effect on the key | retried |
+| class | effect on the key | another lane is asked, when the request was not made |
 |---|---|---|
 | `rate_limit` | the lane cools down until `retry-after` (else `rateLimitCooldownMs`) | at once, another lane |
 | `quota` | the key is blacklisted until its window ends or its secret changes | at once, another key |
@@ -96,6 +96,47 @@ status alone.
 Gemini words its per-minute 429 like a spent quota ("You exceeded your current quota"); only a per-day limit or the
 `quota_exceeded` code is treated as one, else a short cooldown would become a day-long blacklist. The fake provider's
 `PROVIDER_ERRORS` holds every row as the provider answers it, and `test/classify.test.ts` holds the table to it.
+
+## A request is paid once
+
+The class says why an attempt failed; its `outcome` (`src/outcome.ts`) says whether the provider may have done it all the
+same. Only `not_made` lets the call go on by itself, for a second request after a lost answer may be billed too.
+
+| `not_made` | `unknown` |
+|---|---|
+| 429, Groq's 498; a 503 or 529 in the provider's own words | any other 5xx, 408, 409, 424, 425, 499 |
+| a 5xx in the words of a provider whose page says that this status is not billed (`unbilledServerErrors` in its preset) | a 5xx with `x-should-retry: false`, or without the provider's own JSON error object |
+| any other 4xx | an attempt timeout, a deadline or a cancellation while the request is on its way |
+| a connection that was never opened: `ECONNREFUSED`, `ENOTFOUND`, `EAI_AGAIN`, undici's connect timeout, any failure of `connect`; of several addresses, all of them | a connection that broke, a stream that broke |
+| what fails before the request is sent: no secret, a request the wire cannot shape | whatever follows a 200: no JSON, no answer in it, an error object, a vector of the wrong length |
+
+What the providers' pages say, read on 2026-12-26:
+
+| provider | a request that failed | what the page leaves open |
+|---|---|---|
+| [Anthropic](https://platform.claude.com/docs/en/api/errors) | 529: overloaded. 504, and some 500: timed out while processing. An error may come in a stream after the 200. Its SDKs follow `x-should-retry` | whether a failed request is billed; what a 503 means, which it only mentions |
+| [OpenAI](https://developers.openai.com/api/docs/guides/error-codes) | 503: no capacity for the request at the moment; stop on `x-should-retry: false`, and do not retry while the outcome is unknown. After a timeout or a lost connection the server may have accepted it | whether a 500 was done, and whether any of them is billed |
+| [Gemini](https://aistudio.google.com/docs/billing) | the tokens of a 4xx or 5xx are not billed; a stream that was cancelled after its first chunk may be | a timeout or a lost connection on the side of the client |
+| [OpenRouter](https://openrouter.ai/docs/api-reference/errors) | the 200 is sent once a provider has accepted the request; a 429 or 503 after that stands in the body. Without an answer the prompt may still be charged | what a 408, 502 or 503 costs |
+| [Groq](https://console.groq.com/docs/errors) | 498: not processed. Server errors are not charged | a timeout or a lost connection |
+| [DeepSeek](https://api-docs.deepseek.com/quick_start/error_codes) | 500 and 503: wait and retry | whether either was done or billed |
+| [Qwen (Model Studio)](https://www.alibabacloud.com/help/en/model-studio/error-code) | 503: saturated or shutting down. Calls time out at 300 seconds | whether any of them was done or billed |
+
+No page documents an idempotency key for these calls, so the `idempotency-key` header is no reason to ask again. A
+page that is silent on a 503 is read as its words: a server that says it has no room has not begun.
+
+Groq says that requests which return a server error code are not charged, and lists 500, 502 and 503; a 504 or a 52x is not
+among them and stays `unknown`. Gemini says that a 4xx or 5xx is billed neither
+for its input tokens nor for its output and thinking tokens, and names no endpoints. A model call changes nothing but the bill, so these are `not_made` even if they had begun. It holds for an answer from the vendor's own
+address; one through a proxy (`baseUrl` elsewhere) is read like that of any other provider. A timeout or a lost connection
+is `unknown` for them too: nothing says what became of it. Pictures and video have another price than tokens, and no page
+says what a failed one costs, so a 5xx to `createMedia` is `unknown` for Google as well.
+
+A 5xx counts only with the provider's own JSON error object. A proxy on the way writes its own: Envoy answers 503 also when
+the connection to the server behind it broke, after that server may have taken the request. The price is a call that ends
+where a provider at capacity answers with an empty body or a page of HTML.
+
+`repeatUnknown` in a policy brings back a call that goes on after `unknown`, up to `maxAttempts`.
 
 ## Blacklist lifecycle
 
@@ -323,7 +364,7 @@ lane's model id, and the model's own shape applies (`params`, `omit`, and `force
 `tool_choice` `any` or `tool` into `auto` with the instruction at the end of `system`). Cache breakpoints, thinking blocks, tool results and
 whatever the API adds later pass through, and so does the client's `anthropic-beta` header. The answer and the stream
 events come back as the provider sent them. The router reads only what it accounts for: usage, the first content
-(failover is over once a `content_block_delta` arrived), an `error` event, a stream cut before `message_stop`.
+(after it nothing goes on to another key, whatever the policy says), an `error` event, a stream cut before `message_stop`.
 
 - **Routing.** The call is narrowed to the providers of the Anthropic protocol; keys rotate and fail over among them as
   for any call. `router.messages()` and `router.messagesStream()` are the same calls in process.
@@ -371,7 +412,7 @@ const usage = usageOf(reply)                      // tokens by part, model, prov
   protocol's providers: the router fails over between keys and providers inside a protocol, and moving to the next
   protocol is the app's retry. The fallbacks are not wrapped into one runnable because LangChain's
   `RunnableWithFallbacks` is no chat model (it has no `bindTools`), so an agent could not take it, and because the
-  clients never retry (`maxRetries: 0`): the app owns its tries and decides which one moves on.
+  clients never retry (`maxRetries: 0`): the app owns its tries and decides which one moves on, by the `outcome` in the error body.
 - **New kinds** extend one interface, `RoutedChatKinds` (module augmentation), and register a factory with
   `registerChatKind`; the core and the built-in kinds are untouched.
 - **Optional peers.** `@langchain/openai`, `@langchain/anthropic` and `@langchain/core` are optional peer dependencies,
@@ -439,7 +480,7 @@ at the lines below, cannot express the behaviour with an existing kind. Line num
 | isolation | `validatePolicy` knows names, not kinds (`config.ts:100`) | `isolationProblem` at load (defaults and profiles) and at each call (`resolvePolicy`) |
 
 What an existing mechanism already does, so nothing was added: an unreachable endpoint is a `fetch` rejection that
-`AttemptScope.classify` turns into a `network` failure (`router.ts:148`), which is retryable (`errors.ts:30`), feeds the key's and
+`AttemptScope.classify` turns into a `network` failure (`router.ts:148`), which is retryable when the connection was refused, feeds the key's and
 the provider's breaker (`pool.ts:580`) and backs off like a `transient` one. That is the class a caller falls back on; a new
 `unavailable` class would repeat it. Health and model discovery are not an attempt, so `probeLocal` (`src/local.ts`) is a
 function beside `fetchOpenRouterModels` (`known-models.ts:99`), not a method of `AiRouter`: a method would break every

@@ -404,10 +404,16 @@ export class PoolState {
         this.#count(lane).attempts++
     }
 
-    /** Ends an in-flight attempt, frees its probe leases and wakes every call waiting for capacity. */
+    /** Ends an in-flight attempt, frees its probe leases and wakes every call waiting for capacity. Never throws: it runs after an answer, which may be paid, and a lease that a store cannot give back expires by itself. */
     async release(lane: Lane, leases: readonly string[]): Promise<void> {
         this.#hold(lane, -1)
-        for (const lease of leases) await this.#store.release(lease)
+        for (const lease of leases) {
+            try {
+                await this.#store.release(lease)
+            } catch {
+                // The store is away: the lease ends with its time.
+            }
+        }
         for (const wake of [...this.#waiters]) wake()
     }
 
