@@ -100,7 +100,7 @@ The door is one call, and a guard that refuses before the stream begins:
 ```ts
 @Sse("stream")
 stream(@Principal() caller: Caller, @Query() { roots }: FollowQuery): Promise<Observable<JobFollowMessage>> {
-    return this.follow.follow({ caller, principalId: caller.workspaceId, roots }) // @InjectJobFollow() follow: JobFollow
+    return this.follow.follow({ caller, principalId: caller.workspaceId, roots }) // follow: JobFollow, by the app's own injector of JOB_FOLLOW
 }
 // in the guard of this door: await this.follow.assertMayFollow({ caller, principalId, roots })
 ```
