@@ -125,7 +125,7 @@ media.auto("image") // the first available model of the kind, the one a call wit
 const { images, model, usage } = await media.generateImage({ prompt: "a red fox", size: "1024x1024", n: 2, referenceImages: [{ bytes, mime: "image/png" }] })
 const speech = await media.synthesizeSpeech({ text: "Hello", voice: "marin", format: "mp3" }) // { bytes, mime, model, provider, usage: { characters } }
 const { jobId } = await media.startVideo({ prompt: "waves at dusk", seconds: 8, size: "16:9" })
-const state = await media.getVideo(jobId) // { status: "running" } | { status: "done", bytes, mime, model } | { status: "failed", error, failureClass }
+const state = await media.getVideo(jobId) // { status: "running" } | { status: "done", bytes, mime, model } | { status: "failed", error, failureClass, outcome }
 ```
 
 | kind | provider (key) | models | documentation read 2026-11-17 |
@@ -136,11 +136,11 @@ const state = await media.getVideo(jobId) // { status: "running" } | { status: "
 | speech | ElevenLabs (`ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` for the default voice) | `eleven_multilingual_v2` | elevenlabs.io/docs/api-reference/text-to-speech/convert |
 | video | Google | `gemini-omni-1.2-flash`, 3 to 15 seconds | aistudio.google.com/docs/omni |
 
-A call without `model` tries the available models of its kind in the order above and each model's keys in order; a 401 or 403 moves to the next key, a 429, 5xx, timeout or network failure to the next model, and a content-policy refusal or an invalid request stops at once. `model` and `provider` pin a call. `OPENAI_BASE_URL` and `createMedia({ baseUrls })` move a base URL; `fetch` replaces the HTTP client (the specs use fakes).
+A call without `model` tries the available models of its kind in the order above and each model's keys in order; a 401 or 403 moves to the next key, a 429, a provider at capacity (503, 529), a connection that was never opened or a 5xx of Google, which does not bill it, to the next model or key. A content-policy refusal or an invalid request stops at once, and so does a failure after which the picture may be paid all the same: any other 5xx, a timeout, a connection or an answer that broke off ([a request is paid once](#a-request-is-paid-once)). `model` and `provider` pin a call. `OPENAI_BASE_URL` and `createMedia({ baseUrls })` move a base URL; `fetch` replaces the HTTP client (the specs use fakes).
 
 Usage is what the vendor pages state: images report `units` (the images returned, plus OpenAI's token counts), speech reports `characters` (neither page documents a duration). `size` is `<width>x<height>` for OpenAI and read as an aspect ratio by Google (`16:9` is also accepted); video reads only its orientation.
 
-Every failure is a `MediaError` with `failureClass`: `refused` (content policy: OpenAI's moderation block, Google answering text and no image, a blocked video prompt), `transient` (429, 408, 409, 425, 5xx, timeout, network; `retryable` is true), `auth` (401, 403), `invalid_request` (any other 4xx, a bad argument, a voice or format no available provider serves), `not_found` (an unknown video job) and `unavailable` (no provider with a key serves the kind). Its `code` is `AI_ROUTER_MEDIA_<CLASS>`; no message holds a key.
+Every failure is a `MediaError` with `failureClass`: `refused` (content policy: OpenAI's moderation block, Google answering text and no image, a blocked video prompt), `transient` (429, 408, 409, 425, 5xx, timeout, network), `auth` (401, 403), `invalid_request` (any other 4xx, a bad argument, a voice or format no available provider serves), `not_found` (an unknown video job) and `unavailable` (no provider with a key serves the kind). Its `outcome` says whether the provider may have made and billed it all the same: `not_made` or `unknown`, also on the state of a failed video; `retryable` is true for a `transient` failure that was `not_made`, and never after an `unknown` one. A Google call for several pictures is one request each: when a later one fails, those before it are paid, and the outcome is `unknown`. Its `code` is `AI_ROUTER_MEDIA_<CLASS>`; no message holds a key.
 
 Video is a job: `startVideo` returns `{ jobId, provider }` at once and `getVideo` polls. Google's page documents the video call as one synchronous request with no background mode, so the job is that request held by this process: a restart loses a running job (`getVideo` then answers `not_found`), and a finished job is kept one hour. OpenAI video is not offered because the Sora models and the Videos API are shut down, Google Veo because its preview models are shut down, and fal because its queue page documents no video model, input or output.
 
@@ -336,7 +336,9 @@ failure before the first token is an ordinary error response; after it, the stre
 Errors are OpenAI error objects, `{ "error": { "message", "type", "param", "code" } }`. One that comes from the pool also
 has `outcome`, `not_made` or `unknown` ([a request is paid once](#a-request-is-paid-once)). With `unknown` the answer
 carries `x-should-retry: false`: the SDKs of OpenAI and Anthropic ask again after a 5xx by themselves, up to twice, and
-obey that header. A client that does not know it (LangChain's own `maxRetries`, a hand-written loop) reads `outcome`.
+obey that header. A client that does not know it (LangChain's own `maxRetries`, a hand-written loop) reads `outcome`. No
+header arrives when the connection to the gateway itself breaks or the SDK's own timeout passes, and then those two ask
+again as well: a caller that must not pay twice sets `maxRetries: 0` in any SDK.
 
 | status | code | when |
 |---|---|---|
@@ -900,9 +902,9 @@ waits for it rather than failing. When none will be, it fails at once with the c
 | 402, or a quota, credit or billing code or message (`insufficient_quota`, `billing_error`, `Arrearage`, ...; per provider in [the classification table](docs/design.md#error-classification)) | `quota` | the key is blacklisted until the provider's window ends (a monthly cap, a daily free tier), else `quotaBlacklistMs`, or until its secret changes; `key-disabled` event with the provider's `code` | yes, at once, on another key |
 | 401, 403, an auth error object | `auth` | the key is blacklisted until its secret changes (or `authDisableMs`); `key-disabled` event | yes, at once, on another key |
 | a resolver that returns nothing or throws, an unset env var | `auth` | the key is blacklisted with reason `missing` until a secret is set; nothing is sent | yes |
-| 503, 529, Groq's 498 | `transient` | counts toward the key's and the provider's breakers; a `retry-after` also cools the lane | yes, after backoff |
+| 503 or 529 with an error of the provider's own, Groq's 498, any 5xx of Gemini or Groq, which do not bill it | `transient` | counts toward the key's and the provider's breakers; a `retry-after` also cools the lane | yes, after backoff |
 | a connection that was never opened (refused, no such host) | `network` | as transient | yes, after backoff |
-| any other 5xx, 408, 409, 425, a 503 or 529 with `x-should-retry: false`, a 200 whose body is no answer | `transient` | as transient | no: outcome `unknown` |
+| any other 5xx, 408, 409, 425, a 5xx with `x-should-retry: false` or without the provider's own JSON error (a proxy's), a 200 whose body is no answer | `transient` | as transient | no: outcome `unknown` |
 | an error object inside a 200 | the class of the error | the effect of that class | no: outcome `unknown` |
 | a connection that broke | `network` | as transient | no: outcome `unknown` |
 | attempt timeout | `timeout` | as transient | no: outcome `unknown` |
@@ -916,7 +918,7 @@ waits for it rather than failing. When none will be, it fails at once with the c
 
 A provider that did not answer may still have done the work and billed it. So a call goes on to another key, provider or
 model by itself only when the one before surely did not do it: it refused (429, 503, 529, 401, 402, 403), or the
-connection was never opened. After anything else the call ends, and the error says so:
+connection was never opened. A 5xx of Gemini or Groq goes on too, for their pages say that it is not billed. After anything else the call ends, and the error says so:
 
 ```ts
 try {

@@ -512,7 +512,7 @@ export interface CallOptions<Profiles extends string = string> {
     readonly headers?: Readonly<Record<string, string>>
 }
 
-/** Whether a provider did what it was asked: `not_made`, it surely did not; `unknown`, it may have done and billed it, and its answer was lost. */
+/** Whether a second request may be paid twice: `not_made`, the provider surely did not do what it was asked, or says that it does not bill it; `unknown`, it may have done and billed it, and its answer was lost. */
 export type RequestOutcome = "not_made" | "unknown"
 
 /** Why an attempt or a call failed. */

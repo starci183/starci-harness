@@ -2,7 +2,10 @@ import { DomainError, isPlainRecord } from "@starci/common"
 import { keysFromEnv } from "./env.ts"
 import type { EnvSource } from "./env.ts"
 import { scrub } from "./errors.ts"
-import type { FetchLike, ResolverKeyConfig } from "./types.ts"
+import { outcomeOfFailure, outcomeOfStatus } from "./outcome.ts"
+import type { Answerer } from "./outcome.ts"
+import { serverErrorsAreFree } from "./providers.ts"
+import type { FetchLike, RequestOutcome, ResolverKeyConfig } from "./types.ts"
 
 /**
  * Media generation beside chat: images, speech and video, key-gated like the chat providers. A provider whose key is not in
@@ -50,20 +53,23 @@ export const AI_ROUTER_MEDIA_ERROR_CODES: Readonly<Record<MediaFailureClass, (ty
 /** A code of `MediaError`. */
 export type MediaErrorCode = (typeof MEDIA_CODES)[MediaFailureClass]
 
-/** The one error a media call throws; `failureClass` says why, `retryable` whether the same call may succeed later. */
+/** The one error a media call throws; `failureClass` says why, `outcome` whether the provider may have made and billed it all the same, `retryable` whether the same call may succeed later without being paid twice. */
 export class MediaError extends DomainError<MediaErrorCode> {
     readonly failureClass: MediaFailureClass
+    readonly outcome: RequestOutcome
     readonly retryable: boolean
     readonly status: number | undefined
     readonly provider: string | undefined
     readonly model: string | undefined
 
-    constructor(init: { readonly failureClass: MediaFailureClass; readonly message: string; readonly status?: number; readonly provider?: string; readonly model?: string }) {
+    /** Without an `outcome`, a `transient` failure is `unknown` and any other `not_made`. */
+    constructor(init: { readonly failureClass: MediaFailureClass; readonly message: string; readonly outcome?: RequestOutcome; readonly status?: number; readonly provider?: string; readonly model?: string }) {
         super({ code: MEDIA_CODES[init.failureClass] })
         this.message = init.message
         this.name = "MediaError"
         this.failureClass = init.failureClass
-        this.retryable = init.failureClass === "transient"
+        this.outcome = init.outcome ?? (init.failureClass === "transient" ? "unknown" : "not_made")
+        this.retryable = this.outcome === "not_made" && init.failureClass === "transient"
         this.status = init.status
         this.provider = init.provider
         this.model = init.model
@@ -133,7 +139,7 @@ export interface VideoJob {
 export type VideoStatus =
     | { readonly status: "running" }
     | ({ readonly status: "done" } & MediaBlob & { readonly model: string })
-    | { readonly status: "failed"; readonly error: string; readonly failureClass: MediaFailureClass }
+    | { readonly status: "failed"; readonly error: string; readonly failureClass: MediaFailureClass; readonly outcome: RequestOutcome }
 
 /** One media model a caller may choose, from the providers whose keys are configured. */
 export interface AvailableMediaModel {
@@ -203,8 +209,9 @@ const JOB_TTL_MS = 3_600_000
 
 type Failure = MediaError
 
-function transient(message: string, provider: string, model: string, status?: number): MediaError {
-    return new MediaError({ failureClass: "transient", message, provider, model, ...(status === undefined ? {} : { status }) })
+/** No answer, or a 200 with nothing in it: the provider may have made and billed it unless `outcome` says otherwise. */
+function transient(message: string, provider: string, model: string, outcome: RequestOutcome = "unknown"): MediaError {
+    return new MediaError({ failureClass: "transient", message, provider, model, outcome })
 }
 
 function bytesOf(base64: string): Uint8Array {
@@ -253,8 +260,9 @@ interface Job {
 /**
  * Media over the providers whose keys are in env (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `ELEVENLABS_API_KEY`, each with `_2`.. or
  * `_API_KEYS` twins). With no key, a provider is absent and nothing fails at boot. A call without `model` tries the available
- * models of its kind in catalogue order and its keys in order, moving on after an `auth` or `transient` failure; a `refused` or
- * `invalid_request` stops at once, since another provider would not make it the caller's right.
+ * models of its kind in catalogue order and its keys in order, moving on after an `auth` or `transient` failure whose outcome is
+ * `not_made`; an unknown one stops at once, for it may be paid, and so does a `refused` or an `invalid_request`, since another
+ * provider would not make it the caller's right.
  */
 export function createMedia(options: MediaOptions = {}): MediaRouter {
     const env = options.env ?? process.env
@@ -290,7 +298,22 @@ export function createMedia(options: MediaOptions = {}): MediaRouter {
         } catch (error) {
             if (signal?.aborted === true) throw error
             const message = error instanceof Error ? error.message : String(error)
-            throw transient(scrub(`${entry.provider} did not answer: ${message}`, [key]), entry.provider, entry.id)
+            throw transient(scrub(`${entry.provider} did not answer: ${message}`, [key]), entry.provider, entry.id, outcomeOfFailure(error))
+        }
+    }
+
+    const answerer = (entry: CatalogueEntry): Answerer => {
+        if (entry.provider !== "google") return { serverErrorsAreFree: false }
+        return { kind: "gemini", serverErrorsAreFree: serverErrorsAreFree("gemini", providers.get("google")?.baseUrl ?? "") }
+    }
+
+    /** Reads the body of a 200; one that breaks off is lost, and the provider had done its work. */
+    async function read<T>(entry: CatalogueEntry, key: string, body: Promise<T>, signal: AbortSignal | undefined): Promise<T> {
+        try {
+            return await body
+        } catch (error) {
+            if (signal?.aborted === true) throw error
+            throw transient(scrub(`${entry.provider} broke off its answer: ${error instanceof Error ? error.message : String(error)}`, [key]), entry.provider, entry.id)
         }
     }
 
@@ -305,7 +328,7 @@ export function createMedia(options: MediaOptions = {}): MediaRouter {
         }
         const failureClass = classifyMediaStatus(response.status, body)
         const detail = scrub(errorText(body) || raw.slice(0, 300), [key])
-        throw new MediaError({ failureClass, message: `${entry.provider} answered ${String(response.status)}${detail === "" ? "" : `: ${detail}`}`, status: response.status, provider: entry.provider, model: entry.id })
+        throw new MediaError({ failureClass, message: `${entry.provider} answered ${String(response.status)}${detail === "" ? "" : `: ${detail}`}`, status: response.status, outcome: outcomeOfStatus(response.status, { body, shouldRetry: response.headers.get("x-should-retry") }, answerer(entry)), provider: entry.provider, model: entry.id })
     }
 
     /** Tries each candidate with each of its keys: `skip` marks a candidate that cannot serve the request. */
@@ -330,6 +353,7 @@ export function createMedia(options: MediaOptions = {}): MediaRouter {
                 } catch (error) {
                     if (!(error instanceof MediaError)) throw error
                     last = error
+                    if (error.outcome === "unknown") throw error
                     if (error.failureClass === "refused" || error.failureClass === "invalid_request") throw error
                     if (error.failureClass === "transient" && error.status === undefined) break
                 }
@@ -365,7 +389,7 @@ export function createMedia(options: MediaOptions = {}): MediaRouter {
             for (const [index, ref] of refs.entries()) form.append("image[]", new Blob([ref.bytes], { type: ref.mime }), `reference-${String(index + 1)}`)
             response = await http(entry, key, `${base}/images/edits`, { method: "POST", headers: { authorization: `Bearer ${key}` }, body: form }, signal, timeoutMs)
         }
-        const json: unknown = await (await ok(entry, key, response)).json().catch(() => undefined)
+        const json: unknown = await read(entry, key, (await ok(entry, key, response)).json(), signal)
         const data = field(json, "data")
         const images: MediaBlob[] = []
         const format = textOf(field(json, "output_format")) || "png"
@@ -398,7 +422,7 @@ export function createMedia(options: MediaOptions = {}): MediaRouter {
 
     async function googleCall(entry: CatalogueEntry, base: string, key: string, body: unknown, limitMs: number, signal: AbortSignal | undefined): Promise<unknown> {
         const response = await http(entry, key, `${base}/interactions`, { method: "POST", headers: { "x-goog-api-key": key, "content-type": "application/json" }, body: JSON.stringify(body) }, signal, limitMs)
-        return (await ok(entry, key, response)).json().catch(() => undefined)
+        return read(entry, key, (await ok(entry, key, response)).json(), signal)
     }
 
     async function googleImage(entry: CatalogueEntry, base: string, key: string, request: ImageRequest, signal: AbortSignal | undefined): Promise<ImageResult> {
@@ -408,11 +432,15 @@ export function createMedia(options: MediaOptions = {}): MediaRouter {
         const images: MediaBlob[] = []
         let refusal = ""
         for (let at = 0; at < (request.n ?? 1); at++) {
-            const { blocks, text } = googleOutputs(await googleCall(entry, base, key, body, timeoutMs, signal), "image")
+            const answer = await googleCall(entry, base, key, body, timeoutMs, signal).catch((error: unknown) => {
+                // One request for each picture: those before this one are made and billed, whatever became of this one.
+                throw at > 0 && error instanceof MediaError ? new MediaError({ failureClass: error.failureClass, message: `${error.message}; ${String(at)} before it of the same call may be paid`, outcome: "unknown", provider: entry.provider, model: entry.id, ...(error.status === undefined ? {} : { status: error.status }) }) : error
+            })
+            const { blocks, text } = googleOutputs(answer, "image")
             for (const block of blocks) images.push({ bytes: bytesOf(textOf(block.data)), mime: textOf(block.mime_type) || "image/png" })
             if (blocks.length === 0) refusal = text
         }
-        if (images.length === 0) throw new MediaError({ failureClass: "refused", message: `google returned no image${refusal === "" ? "" : `: ${refusal.slice(0, 300)}`}`, provider: entry.provider, model: entry.id })
+        if (images.length === 0) throw new MediaError({ failureClass: "refused", message: `google returned no image${refusal === "" ? "" : `: ${refusal.slice(0, 300)}`}`, outcome: "unknown", provider: entry.provider, model: entry.id })
         return { images, model: entry.id, provider: entry.provider, usage: { units: images.length } }
     }
 
@@ -420,7 +448,7 @@ export function createMedia(options: MediaOptions = {}): MediaRouter {
         const format = request.format ?? "mp3"
         const body = { model: entry.id, input: request.text, voice: request.voice ?? "marin", response_format: format }
         const response = await ok(entry, key, await http(entry, key, `${base}/audio/speech`, { method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" }, body: JSON.stringify(body) }, signal, timeoutMs))
-        const bytes = new Uint8Array(await response.arrayBuffer())
+        const bytes = new Uint8Array(await read(entry, key, response.arrayBuffer(), signal))
         if (bytes.length === 0) throw transient("openai answered no audio", entry.provider, entry.id)
         return { bytes, mime: response.headers.get("content-type") ?? OPENAI_FORMATS[format] ?? "application/octet-stream", model: entry.id, provider: entry.provider, usage: { characters: request.text.length } }
     }
@@ -429,7 +457,7 @@ export function createMedia(options: MediaOptions = {}): MediaRouter {
         const format = request.format === undefined || request.format === "mp3" ? undefined : request.format
         const query = format === undefined ? "" : `?output_format=${encodeURIComponent(format)}`
         const response = await ok(entry, key, await http(entry, key, `${base}/text-to-speech/${encodeURIComponent(voice)}${query}`, { method: "POST", headers: { "xi-api-key": key, "content-type": "application/json" }, body: JSON.stringify({ text: request.text, model_id: entry.id }) }, signal, timeoutMs))
-        const bytes = new Uint8Array(await response.arrayBuffer())
+        const bytes = new Uint8Array(await read(entry, key, response.arrayBuffer(), signal))
         if (bytes.length === 0) throw transient("elevenlabs answered no audio", entry.provider, entry.id)
         const fallback = format === undefined || format.startsWith("mp3") ? "audio/mpeg" : format.startsWith("wav") ? "audio/wav" : format.startsWith("opus") ? "audio/opus" : format.startsWith("pcm") ? "audio/pcm" : "application/octet-stream"
         return { bytes, mime: response.headers.get("content-type") ?? fallback, model: entry.id, provider: entry.provider, usage: { characters: request.text.length } }
@@ -481,11 +509,11 @@ export function createMedia(options: MediaOptions = {}): MediaRouter {
                     const { blocks, text } = googleOutputs(json, "video")
                     const block = blocks[0]
                     job.state = block === undefined
-                        ? { status: "failed", failureClass: "refused", error: `google returned no video${text === "" ? "" : `: ${text.slice(0, 300)}`}` }
+                        ? { status: "failed", failureClass: "refused", outcome: "unknown", error: `google returned no video${text === "" ? "" : `: ${text.slice(0, 300)}`}` }
                         : { status: "done", bytes: bytesOf(textOf(block.data)), mime: textOf(block.mime_type) || "video/mp4", model: entry.id }
                 },
                 (error: unknown) => {
-                    job.state = error instanceof MediaError ? { status: "failed", failureClass: error.failureClass, error: error.message } : { status: "failed", failureClass: "transient", error: scrub(error instanceof Error ? error.message : String(error), [key]) }
+                    job.state = error instanceof MediaError ? { status: "failed", failureClass: error.failureClass, outcome: error.outcome, error: error.message } : { status: "failed", failureClass: "transient", outcome: "unknown", error: scrub(error instanceof Error ? error.message : String(error), [key]) }
                 },
             )
             return { jobId, provider: entry.provider }
