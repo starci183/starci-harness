@@ -6,9 +6,11 @@ import { JobClosureService } from "./jobs.closure.ts"
 import type { ClosedJob } from "./jobs.contracts.ts"
 
 const closed = { id: "1", queue: "mail", job: "mail", workspaceId: null, createdAt: new Date(0), dedupeKey: "mail:order-1", belongs: { orderId: "order-1" } }
+/** What the function answers: the job, and where it stands for who follows it. */
+const answered = { ...closed, live: { principalId: "anna", root: "order-1" } }
 
 test("the closed jobs are reported before the commit, and a report that fails closes none", async () => {
-    const database = new RecordingDatabase({ queue_close_sent: () => [closed] })
+    const database = new RecordingDatabase({ queue_close_sent: () => [answered] })
     const closure = new JobClosureService({ manager: database.manager, schema: "app_jobs" }, new RecordingHost())
     const reported: unknown[] = []
     const inside: unknown[] = []
@@ -20,7 +22,7 @@ test("the closed jobs are reported before the commit, and a report that fails cl
 })
 
 test("into an output it writes one line for each closed job, then their count, and no count when none could be closed", async () => {
-    const database = new RecordingDatabase({ queue_close_sent: () => [closed] })
+    const database = new RecordingDatabase({ queue_close_sent: () => [answered] })
     const told: unknown[] = []
     const items = { write: (jobs: readonly ClosedJob[], tx: unknown): Promise<void> => { told.push([jobs, tx, database.transactions.length]); return Promise.resolve() } }
     const closure = new JobClosureService({ manager: database.manager, schema: "app_jobs" }, new RecordingHost(), items)

@@ -424,7 +424,9 @@ as $$
            j.lease_expires_at, coalesce(j.resume_count, 0), q.workspace_id, q.payload, q.created_at, q.dedupe_key, j.progress, @@schema@@.job_next_try(q, j)
       from @@schema@@.queue as q
       left join @@schema@@.jobs as j on j.job_key = q.id::text
-     where q.id = p_id or j.id = p_id
+     where q.id = p_id
+        -- a job of before has an id of its own; asked this way, both ways go by an index
+        or q.id = (select o.job_key::uuid from @@schema@@.jobs as o where o.id = p_id and o.job_key ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$')
 $$;
 
 create or replace function @@schema@@.jobs_state_for(p_queue varchar, p_field varchar, p_value text, p_include_done boolean)

@@ -176,6 +176,27 @@ void describe("where a job stands, as each function answers it, on a real Postgr
         assert.match(plan, /queue_topic_idx/u)
     })
 
+    void it("one job is found by the id of its row and by the id a job of before has, each by an index", async () => {
+        const [byRow, before, plain] = [await write(), await write(), randomUUID()]
+        await claim(byRow.id, AT)
+        await claim(before.id, AT)
+        const own = randomUUID()
+        await store.admin(`update ${store.schema}.jobs set id = '${own}' where job_key = '${before.id}'`)
+        // a key that is no id: the jobs of an app that wrote its rows itself
+        await store.admin(`insert into ${store.schema}.jobs (id, kind, job, job_key, status, fencing_token, payload, created_at, updated_at) values ('${plain}', 'mail', 'send', 'by-hand', 'done', 1, '{}', now(), now())`)
+        const found = async (id: string): Promise<readonly string[]> => (await call<{ readonly job_id: string }>("job_state_by_id", [id])).map(({ job_id: jobId }) => jobId)
+        assert.deepEqual([await found(byRow.id), await found(own), await found(before.id), await found(plain), await found(randomUUID())], [[byRow.id], [own], [own], [], []])
+        await store.admin(`insert into ${store.schema}.queue (queue, job, payload, created_at, correlation_id, not_before) select 'mail', 'send', '{}', now(), 'r', now() from generate_series(1, 5000)`)
+        await store.admin(`insert into ${store.schema}.jobs (id, kind, job, job_key, status, fencing_token, payload, created_at, updated_at) select gen_random_uuid(), 'mail', 'send', q.id::text, 'done', 1, '{}', now(), now() from ${store.schema}.queue as q on conflict do nothing`)
+        await store.admin(`analyze ${store.schema}.queue`)
+        await store.admin(`analyze ${store.schema}.jobs`)
+        // the planner opens the function, so this is the plan of its own text
+        const plan = JSON.stringify(await store.admin(`explain select * from ${store.schema}.job_state_by_id('${own}')`))
+        assert.match(plan, /queue_pkey/u)
+        assert.match(plan, /jobs_pkey/u)
+        assert.doesNotMatch(plan, /Seq Scan|Function Scan/u)
+    })
+
     void it("a call with the nine parameters of before still writes, and the job is one nobody follows", async () => {
         const [row] = await call<object>("queue_write", ["mail", "send", "{}", AT, "req-1", "mail:nine", AT, null, null])
         assert.deepEqual(row, { inserted: true, live: null })

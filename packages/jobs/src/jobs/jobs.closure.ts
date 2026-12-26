@@ -33,7 +33,9 @@ export class JobClosureService {
     /** Closes every job that was handed over and is not over, and answers how many; `report` runs before the commit, so one that fails closes nothing. */
     closeSent(report: ClosedJobsReport): Promise<number> {
         return this.#store.manager.transaction(async (tx) => {
-            const jobs = await callFunction<ClosedJob>(tx, this.#store.schema, "queue_close_sent", [this.#host.clock.now()])
+            const rows = await callFunction<ClosedJob>(tx, this.#store.schema, "queue_close_sent", [this.#host.clock.now()])
+            // the function answers more than a report may hold
+            const jobs = rows.map(({ id, queue, job, workspaceId, createdAt, dedupeKey, belongs }): ClosedJob => ({ id, queue, job, workspaceId, createdAt, dedupeKey, belongs }))
             await report(jobs, tx)
             return jobs.length
         })
