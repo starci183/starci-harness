@@ -1,6 +1,6 @@
 ask: "What proves that the committed records are right?"
 answer: >-
   `cache-verify.yml`, every night on the default branch and by dispatch on any branch: every verdict is computed again without the cache, and a
-  record that differs turns it red, as does a step that fails. A CLI that trails this repository's own versions is only written out there (`check pins --note-own-version`):
+  record that differs turns it red, as does a step that fails. A CLI that trails this repository's own versions is only written out there:
   whether npm serves them yet is not a verdict on a record; the release gate and publication refuse it. A run that was cancelled says nothing.
 held: ["`packages/hfs/release/cache-verify-lock.mts`"]
