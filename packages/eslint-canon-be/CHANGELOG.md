@@ -7,7 +7,7 @@ Versioned history starts at beta; earlier history is in git.
 - Added: `job-effect-piece` refuses a database call inside what is handed to `outsideCall` of `@starci/jobs`: a failing database would read as a request that was never sent.
   App follow-up: move the read before `outsideCall` (`beforeActing`), the write after `Effects.once`.
 
-- Changed: `job-progress-shape` counts a guard registered by `useExisting` as well as `useClass`; `job-effect-piece` names `outsideWork` as the way out for an operation that keeps database work beside its request, and does not judge database calls inside it.
+- Changed: `job-progress-shape` counts a guard registered by `useExisting` as well as `useClass` and lets that registered guard call `assertMayFollow` outside the door folder; `job-effect-piece` names `outsideWork` as the way out for an operation that keeps database work beside its request, and does not judge database calls inside it.
 - Added: `job-progress-shape` holds the one job-progress door (a job with `progress` needs it, it needs such a job and a registered access guard, it alone follows jobs and calls nothing else) and refuses a hub call in `features/jobs`; `realtime-read-only` knows `JobFollow`, and `realtime-topic-scope` judges what a follow request names.
   App follow-up: none while no job declares `progress`.
 - Changed: the rules on jobs, outside acts and text for people know the types of `@starci/jobs` as they know those of an app's own `platform/jobs`, `platform/effects` and `platform/queue`: `FencedProcessor`, `JobStep`, `defineJob`, `JobProgressTopic`, `Effects`, `OutsideReads`. Without it an app that adopts the package would lose them in silence. App follow-up: none.

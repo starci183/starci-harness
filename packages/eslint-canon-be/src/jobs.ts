@@ -517,6 +517,13 @@ const registeredFollowGuards = (context: Context): readonly ts.ClassDeclaration[
     return found
 }
 
+/** True inside a class that is one of the registered follow guards: the guard of the door asks before the stream, from its own capability. */
+const inFollowGuard = (context: Context, node: Node): boolean => {
+    const guards = new Set<ts.Node>(registeredFollowGuards(context))
+    for (let current = typed(context).toTs(node) as ts.Node | undefined; current !== undefined; current = current.parent) if (guards.has(current)) return true
+    return false
+}
+
 /** True when the door class or a method of it carries a decorator of the capability that owns the guard: the mark the guard acts on. */
 const isMarkedFor = (context: Context, hfs: HfsView, door: TSESTree.ClassDeclaration, guards: readonly ts.ClassDeclaration[]): boolean => {
     const { checker, toTs } = typed(context)
@@ -581,7 +588,7 @@ export const jobProgressShape: RuleModule = {
                 const callee = node.callee
                 if (callee.type === "MemberExpression" && !callee.computed && callee.property.type === "Identifier") {
                     const follows = JOB_FOLLOW_CALLS.has(callee.property.name) && isJobFollowType(context, callee.object)
-                    if (follows && !mayFollow) context.report({ node, messageId: "followElsewhere", data: { call: context.sourceCode.getText(callee) } })
+                    if (follows && !mayFollow && !(callee.property.name === "assertMayFollow" && inFollowGuard(context, node))) context.report({ node, messageId: "followElsewhere", data: { call: context.sourceCode.getText(callee) } })
                     // The door calls its follow service and nothing else it holds.
                     if (!follows && isDoor && callee.object.type === "MemberExpression" && callee.object.object.type === "ThisExpression") context.report({ node, messageId: "doorCalls", data: { call: context.sourceCode.getText(callee) } })
                 }

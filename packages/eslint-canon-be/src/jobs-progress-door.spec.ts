@@ -105,3 +105,10 @@ test("a guard its own module provides under APP_GUARD by useExisting is register
     const app = { ...guarded, [JOBS]: job(PROGRESS), [DOOR]: door }
     assert.deepEqual(lint({ ...app, [APP]: app[APP].replace("useClass", "useExisting") }, DOOR), [])
 })
+
+test("the registered guard asks for access outside the door; an unregistered one, and a follow, stay refused", () => {
+    const app = { ...guarded, [JOBS]: job(PROGRESS), [DOOR]: door }
+    assert.deepEqual(lint(app, GUARD), [])
+    assert.deepEqual(lint({ ...app, [APP]: "export const providers = []\n" }, GUARD), ["followElsewhere"])
+    assert.deepEqual(lint({ ...app, [GUARD]: app[GUARD].replace("canActivate(): Promise<void> { return this.jobs.assertMayFollow(", "canActivate(): Promise<void> { void this.jobs.assertMayFollow({ caller: {}, principalId: \"p\", roots: [] }); return this.jobs.follow(") }, GUARD), ["followElsewhere"])
+})
