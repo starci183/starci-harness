@@ -7,6 +7,8 @@ rows:
   - { when: "`next`", then: the names of the jobs it may enqueue; empty at the end of a chain }
   - { when: "`effects`", then: "what it does outside, each with how an unknown outcome is settled" }
   - { when: "`progress`", then: only when somebody may watch it }
+  - { when: "`resume`", then: "who hands it back without being asked: left out, a new build and the sweep a few times; `{ sweep: 'unlimited', longestPauseMinutes }` for work no outage may end; `person` when its failure
+      stands on the screen of the one who can start it again. A person may start each of them (`code/be/jobs/person-retry`)" }
 why: A reader and a checker find in one place what a job is, what follows it and what it does outside.
 held: [ "job-next-declared: R403", "queue-producer-shape: R154" ]
-see: [ code/be/resilience/ladder, code/be/jobs/unknown-outcome, code/be/jobs/progress ]
+see: [ code/be/jobs/person-retry, code/be/resilience/ladder, code/be/jobs/unknown-outcome, code/be/jobs/progress ]

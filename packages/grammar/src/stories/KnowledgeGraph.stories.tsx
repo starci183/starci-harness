@@ -25,7 +25,7 @@ export const Full: Story = {
         <div style={{ height: '36rem' }}>
           <KnowledgeGraph nodes={KNOWLEDGE_NODES} edges={KNOWLEDGE_EDGES} bounds={KNOWLEDGE_BOUNDS} labels={{ ...GRAPH_LABELS, minimap: 'Bản đồ thu nhỏ' }} settings={settings} onSettingsChange={setSettings} onOpen={(node) => setOpened(node.label)} />
         </div>
-        <p role="status">Mở: {opened} · cỡ nút {settings.nodeSize} · lực đẩy {settings.repel}</p>
+        <p role="status">Mở: {opened} · cỡ nút {settings.nodeSize} · lực đẩy {settings.repel} · khoảng cách {settings.linkDistance} · hướng tâm {settings.centre}</p>
       </>
     );
   },
@@ -85,6 +85,17 @@ export const LongTitles: Story = {
         ]}
         edges={[{ source: 'price', target: 'policy' }, { source: 'price', target: 'faq' }, { source: 'price', target: 'hours' }]}
       />
+    </div>
+  ),
+};
+
+/** The node size at its ends: every card is scaled as one piece, with its press area, and no two cards meet. Look at it on a phone and wide. */
+export const NodeSize: StoryObj<{ nodeSize: number }> = {
+  args: { nodeSize: 2 },
+  argTypes: { nodeSize: { control: { type: 'range', min: 0.5, max: 2, step: 0.1 } } },
+  render: ({ nodeSize }) => (
+    <div style={{ height: '36rem' }}>
+      <KnowledgeGraph nodes={KNOWLEDGE_NODES} edges={KNOWLEDGE_EDGES} bounds={KNOWLEDGE_BOUNDS} labels={GRAPH_LABELS} settings={{ ...GRAPH_VIEW_DEFAULT_SETTINGS, nodeSize }} />
     </div>
   ),
 };

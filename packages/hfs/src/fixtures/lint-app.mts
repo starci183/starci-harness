@@ -59,11 +59,15 @@ export function askedFiles(spec: LinterSpec): string[] {
   return files.map((file) => path.join(spec.cwd, file));
 }
 
+/** The variables of the host without those that say a CI job: a fixture app is judged as on a developer's machine, whoever runs the spec.
+ * With them a fresh CI run asks the fixture for a committed cache it cannot hold (HFS_CHECK_CACHE_MISSING). */
+const withoutCi = (env: NodeJS.ProcessEnv): NodeJS.ProcessEnv => Object.fromEntries(Object.entries(env).filter(([name]) => name !== 'CI' && !name.startsWith('GITHUB_')));
+
 /** One `app check` of the gates over `root`, through the verb itself, with ESLint as `lint` answers and each command as `command` runs it. */
 export async function checkApp(root: string, gates: readonly string[], lint: LinterRunner, command: (step: CommandStep) => Promise<StepResult> = nativeCommand): Promise<LintAppReport> {
   let out = '', err = '';
   const exit = await main(['check', ...gates.flatMap((one) => ['--gate', one]), '--json'], {
-    cwd: root, env: { ...process.env, STARCI_CACHE_HOME: path.join(root, 'node_modules', '.home') }, presets: bundledPresets(), runLinter: lint, orchestrate: orchestrateWith(command),
+    cwd: root, env: { ...withoutCi(process.env), STARCI_CACHE_HOME: path.join(root, 'node_modules', '.home') }, presets: bundledPresets(), runLinter: lint, orchestrate: orchestrateWith(command),
     stdout: (text) => { out += text; }, stderr: (text) => { err += text; },
   });
   assert.ok(out.startsWith('{'), err);

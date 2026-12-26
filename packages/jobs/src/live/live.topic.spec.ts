@@ -13,6 +13,7 @@ test("a frame has another id for each change, no principal, and its time in one 
     const frame = frameOf(live)
     assert.deepEqual(frame, { id: "job-1:7", jobId: "job-1", root: "order-1", queue: "mail", job: "send", state: "retrying", rev: 7, resumeCount: 0, progress: null, nextTryAt: "2026-01-01T00:00:00.500Z" })
     assert.deepEqual(frameOf({ ...live, nextTryAt: "2026-01-01T00:00:00.5+00:00" }), frame)
+    assert.deepEqual(frameOf({ ...live, waitsFor: "person" }), { ...frame, waitsFor: "person" })
 })
 
 test("two chains never have one topic, and a topic knows its frames", () => {

@@ -88,6 +88,23 @@ test("a job declared with the package names only jobs that exist, and a principa
     })
 })
 
+test("a job never calls the hub itself, and the types of the package are known through the app's re-export", () => {
+    const head = `import type { RealtimeHub } from "@modules/platform/realtime"\n`
+    const telling = `${head}export class MailStep { constructor(private readonly hub: RealtimeHub) {}\n run(): void { this.hub.publish("sent:a", {}) } }`
+    const reexported = `import { defineJob, type JobProgressTopic } from "@modules/platform/jobs-reexport"
+const guard = (value: unknown): value is { id: string } => typeof value === "object"
+export const topicOf = (payload: { id: string }): JobProgressTopic => ({ principalId: payload.id, root: payload.id })
+export const OTHER_JOB = defineJob<{ id: string }>({ name: "search.other", queue: "search", ladder: "background", guard, onceKey: (payload) => payload.id, next: [], effects: [], progress: `
+    tester.run("job-progress-shape", jobProgressShape, {
+        valid: [{ filename: QUEUE_JOBS, code: `${reexported}{ topic: topicOf } })` }],
+        invalid: [
+            { filename: STEP, code: telling, errors: [{ messageId: "jobHub" }] },
+            { filename: PROCESSOR, code: telling, errors: [{ messageId: "jobHub" }] },
+            { filename: QUEUE_JOBS, code: `${reexported}{ topic: (payload: { id: string }) => ({ principalId: payload.id, root: payload.id }) } })`, errors: [{ messageId: "topic" }] },
+        ],
+    })
+})
+
 test("the outbox of the package is written in the transaction of a domain service", () => {
     const head = `import type { EntityManager } from "typeorm"\nimport type { QueueOutbox } from "@starci/jobs"\n`
     const write = (tier: string, manager: string): string => `${head}export class ${tier} { constructor(private readonly em: EntityManager, private readonly outbox: QueueOutbox) {}\n async run(tx: EntityManager): Promise<void> { await this.outbox.write(${manager}, "search", { id: "a" }, {}); void tx } }`
@@ -119,5 +136,28 @@ export const tell = (outbox: QueueOutbox, tx: EntityManager, words: string) => o
     tester.run("user-copy-through-catalog", userCopyThroughCatalog, {
         valid: [{ filename: DOMAIN, code: copy("words") }],
         invalid: [{ filename: DOMAIN, code: copy("\"Your order is on its way\""), errors: [{ messageId: "notification" }] }],
+    })
+})
+
+test("only the request stands inside outsideCall of the package: no database work", () => {
+    const head = `import { outsideCall } from "@starci/jobs"
+import type { EntityManager, Repository } from "typeorm"
+import { MailGateway } from "@modules/integrations/mailer/mail.gateway"
+declare const mail: MailGateway; declare const manager: EntityManager; declare const rows: Repository<{ id: string }>
+declare const load: (manager: EntityManager) => Promise<string>
+`
+    tester.run("job-effect-piece", jobEffectPiece, {
+        valid: [
+            { filename: DOMAIN, code: `${head}export const send = () => outsideCall(() => mail.send("1"))` },
+            { filename: DOMAIN, code: `${head}import { outsideWork } from "@starci/jobs"\nexport const send = () => outsideWork(async () => { await manager.query("select 1"); return mail.send("1") })` },
+            { filename: DOMAIN, code: `${head}export const send = async () => { const id = await load(manager); return outsideCall(async () => { const at = id; return mail.send(at) }) }` },
+            { filename: DOMAIN, code: `${head}const outsideCall2 = (request: () => Promise<unknown>) => request(); export const run = () => outsideCall2(() => manager.query("select 1"))` },
+        ],
+        invalid: [
+            { filename: DOMAIN, code: `${head}export const send = () => outsideCall(async () => { await rows.findOneBy({ id: "1" }); return mail.send("1") })`, errors: [{ messageId: "database" }] },
+            { filename: DOMAIN, code: `${head}export const send = () => outsideCall(() => manager.transaction(async (tx) => { await tx.query("select 1"); await mail.send("1") }))`, errors: [{ messageId: "database" }] },
+            { filename: HANDLER, code: `${head}export const send = () => outsideCall(async () => mail.send(await load(manager)))`, errors: [{ messageId: "database" }] },
+            { filename: DOMAIN, code: `${head}import { outsideWork } from "@starci/jobs"\nexport const send = () => outsideWork(async () => outsideCall(async () => mail.send(await load(manager))))`, errors: [{ messageId: "database" }] },
+        ],
     })
 })

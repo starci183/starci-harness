@@ -15,6 +15,7 @@ export interface AuthFailure {
  * The identity-provider client of the app: the session, the access token the Apollo
  * link attaches, one forced refresh for the UNAUTHENTICATED replay, the sign-in and sign-out calls (each answers its failure,
  * or undefined when it succeeded) and a change listener that reports the current session on subscribe, then every change.
+ * A back end that could not be reached is no change of session: `onUnreachable` says so, and `refreshAccessToken` tries again.
  * It never reads or writes application data; data goes through modules/api.
  */
 export interface AuthClient {
@@ -24,4 +25,6 @@ export interface AuthClient {
     signInWithPassword(email: string, password: string): Promise<AuthFailure | undefined>
     signOut(): Promise<AuthFailure | undefined>
     onChange(listener: (session: AuthSession | undefined) => void): () => void
+    /** Reports now, then on every change, whether the last try got no answer about the session. Nobody is signed out on that. */
+    onUnreachable(listener: (unreachable: boolean) => void): () => void
 }

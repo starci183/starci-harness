@@ -171,6 +171,35 @@ test('BE_APP_BOOT_PROOF_MISSING: findings redact exception text and child output
   assert.doesNotMatch(JSON.stringify(forged), /private exception/);
 });
 
+test('BE_APP_BOOT_PROOF_MISSING: a refusal of the proof itself is its own reason, with what to do for that app', t => {
+  const source = `import { Module } from '@nestjs/common';
+@Module({}) export class AppModule { static register(options: object) { return { module: AppModule }; } }`;
+  const [finding] = bootProofFindings(fixture(t, { [APP_MODULE]: source }));
+  assert.equal(finding!.reason, 'dynamic AppModule needs fixture options');
+  assert.match(finding!.message, /add a wiring fixture .*app api, fixture src\/tests\/fixtures\/builders\/api\.builder\.ts/u);
+});
+
+test('BE_APP_BOOT_PROOF_MISSING: an unresolved provider is named with what it needs and its module', t => {
+  const [finding] = bootProofFindings(fixture(t, { [APP_MODULE]: missingModule }));
+  assert.match(finding!.message, /error class UnknownDependenciesException; provider Subject; needs Dependency; module AppModule/u);
+});
+
+test('BE_APP_BOOT_PROOF_MISSING: a value inside an exception message never comes out; the class and the source file do', t => {
+  const source = `import { Module } from '@nestjs/common';
+class BadSettings extends Error {}
+const fail = () => { throw new BadSettings('cannot use password hunter2secret for Subject in the AppModule module'); };
+fail();
+@Module({}) export class AppModule {}`;
+  const report = appWiring(fixture(t, { [APP_MODULE]: source }));
+  assert.doesNotMatch(JSON.stringify(report), /hunter2|cannot use|password/u);
+  assert.match(report.findings[0]!.message, /error class BadSettings; source apps\/api\/src\/app\.module\.ts\)/u);
+  const forged = appWiring({ ...fixture(t, { [APP_MODULE]: source }), run() {
+    return { status: 0, stdout: JSON.stringify({ ok: false, reason: 'module or proof could not be compiled',
+      detail: { errorClass: 'two words', provider: 'redis://name:hunter2@host', source: '../outside.ts', other: 'hunter2' } }) };
+  } });
+  assert.doesNotMatch(JSON.stringify(forged), /hunter2|two words|outside/u);
+});
+
 test('BE_APP_BOOT_PROOF_MISSING: absent declared app and untracked source are refused', t => {
   assert.equal(appWiring(fixture(t, {})).findings[0]!.reason, 'app module is missing');
   const context = fixture(t, { [APP_MODULE]: passingModule });

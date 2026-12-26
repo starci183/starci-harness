@@ -17,7 +17,9 @@
       "working": "Signing in",
       "refused": "The credentials were refused.",
       "invalid": "Enter a valid email and password.",
-      "unavailable": "Sign-in is unavailable. Try again shortly."
+      "unavailable": "Sign-in is unavailable. Try again shortly.",
+      "unreachable": "Could not reach the server.",
+      "retry": "Try again"
     },
     "signOut": {
       "signedIn": "Signed in",

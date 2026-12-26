@@ -3,7 +3,7 @@ answer: "Through `Effects.once(key, effect, call)` of `@starci/jobs`, which `act
   model call, a write to an index. It commits an intent row before the act and settles it with the result after. The effect is declared in the job's
   `defineJob`."
 rows:
-  - { when: the key, then: "`<jobId>:<effect>[:<part>]`, the same on every retry and resume, never with the fencing token" }
+  - { when: the key, then: "`<jobId>:<effect>[:<part>]`, the same on every retry and resume, never with the fencing token. The other side gets the key `act` is called with: it differs once a refused act is made again after a hand-back" }
   - { when: the key has a kept result, then: it is answered without acting }
   - { when: the act throws, then: "the intent stays, and `code/be/jobs/unknown-outcome` settles it" }
   - { when: "the act only creates what may be there already, such as a collection", then: "still an act, `repeatable`" }

@@ -1,4 +1,4 @@
-import type { JobProgressState, JobState } from "../jobs/jobs.contracts.ts"
+import type { JobProgressState, JobState, JobWaitsFor } from "../jobs/jobs.contracts.ts"
 
 /** Where one job stands, as those who follow it see it: ids, keys, numbers and times, never a payload or the text of an error. */
 export interface JobFrame {
@@ -22,6 +22,8 @@ export interface JobFrame {
     readonly progress: JobProgressState | null
     /** The earliest time a waiting job starts, ISO 8601, or null; it may have passed. */
     readonly nextTryAt: string | null
+    /** On a `parked` job that nobody but a person starts again: `person`, or `outcome` when the person has to say first what became of an act. The button of a page stands on it. */
+    readonly waitsFor?: JobWaitsFor
 }
 
 /** Where the frames of one chain go. */

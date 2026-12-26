@@ -8,17 +8,19 @@
  * and the guarded writes, and nothing else writes it.
  *
  * Everything is found by TYPE ORIGIN (the `JobClaims`, `JobStep`, `ClaimedJob`, `JobProgressTopic`, `defineJob` and `FencedProcessor`
- * declared by `platform/jobs`, the `Effects` port of `@starci/jobs`, the `RealtimeHub` of `platform/realtime`, the entity class
+ * declared by `platform/jobs` or by `@starci/jobs`, the `Effects` port of `@starci/jobs`, the `RealtimeHub` of `platform/realtime`, the entity class
  * declared by that owner, typeorm receivers and query builders) and by the slot view (`be.feature.jobs.steps`, `be.feature.jobs`,
  * `be.queues`); the only names read are the contract's own members `once` (with its `act` and `confirm`), `next`, `progress`, `topic`,
  * `jobId` and `expectedFencingToken`.
  */
+import { existsSync } from "node:fs"
 import ts from "typescript"
 import { keyName, walk } from "./lib/ast.ts"
-import { writtenEntityOrigins } from "./lib/entity-writes.ts"
+import { isDatabaseReceiver } from "./lib/db-writes.ts"
+import { isQueryBuilder, writtenEntityOrigins } from "./lib/entity-writes.ts"
 import { hfsOf, inTestWorld } from "./lib/hfs.ts"
-import { baseName, isCapabilityFile, isOwnedType, ownerNameOf } from "./lib/ports.ts"
-import { originsOfType, resolvedSymbol, typeOrigins, typed } from "./lib/types.ts"
+import { baseName, isCapabilityFile, isJobFollowType, isOwnedType, JOB_FOLLOW_CALLS, ownerNameOf, packageOfFile } from "./lib/ports.ts"
+import { isPackageType, originsOfType, resolvedSymbol, typeOrigins, typed } from "./lib/types.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
 import type { HfsView } from "./lib/hfs.ts"
@@ -37,6 +39,9 @@ const CONFIRM = "confirm"
 const NEXT = "next"
 const PROGRESS = "progress"
 const TOPIC = "topic"
+const OUTSIDE_CALL = "outsideCall"
+/** The `typeorm` repositories: they read and write beside the manager, data source and query runner. */
+const REPOSITORY_CLASSES: ReadonlyArray<string> = ["Repository", "TreeRepository", "MongoRepository"]
 const DEFINE_JOB = "defineJob"
 const PROGRESS_TOPIC = "JobProgressTopic"
 
@@ -261,6 +266,34 @@ const isDeclaredRead = (context: Context, callee: TSESTree.MemberExpression): bo
     return declaredReads(hfsOf(context), checker, checker.getTypeAtLocation(receiver)).has(callee.property.name)
 }
 
+/** True for `outsideCall` of `@starci/jobs`, however the app passes it on: judged by where the called symbol is declared. */
+const isOutsideCall = (context: Context, call: TSESTree.CallExpression): boolean => {
+    const callee = call.callee.type === "MemberExpression" ? call.callee.property : call.callee
+    if (callee.type !== "Identifier" || call.arguments.length !== 1) return false
+    const { checker, toTs } = typed(context)
+    const target = toTs(callee)
+    const symbol = resolvedSymbol(checker, target ? checker.getSymbolAtLocation(target) : undefined)
+    return symbol?.name === OUTSIDE_CALL && (symbol.declarations ?? []).some((declaration) => packageOfFile(declaration.getSourceFile().fileName) === "@starci/jobs")
+}
+
+/** True when the call runs on the database: its receiver, or an argument, is a typeorm manager, data source, repository or query builder. */
+const touchesDatabase = (context: Context, call: TSESTree.CallExpression): boolean => {
+    const onDatabase = (node: Node): boolean =>
+        isDatabaseReceiver(context, node) || isQueryBuilder(context, node) || REPOSITORY_CLASSES.some((name) => isPackageType(context, node, name, "typeorm"))
+    if (call.arguments.some((argument) => argument.type !== "SpreadElement" && onDatabase(argument))) return true
+    return call.callee.type === "MemberExpression" && onDatabase(call.callee.object)
+}
+
+/** The first database call inside the request handed to `outsideCall`, or undefined. A function passed by name is not followed. */
+const databaseCallIn = (context: Context, request: Node | undefined): TSESTree.CallExpression | undefined => {
+    if (request?.type !== "ArrowFunctionExpression" && request?.type !== "FunctionExpression") return undefined
+    let found: TSESTree.CallExpression | undefined
+    walk(request.body, (child) => {
+        if (!found && child.type === "CallExpression" && touchesDatabase(context, child)) found = child
+    })
+    return found
+}
+
 /** An outside call of a job is made by the effects piece: its intent row before the act, its result after. */
 export const jobEffectPiece: RuleModule = {
     meta: {
@@ -269,18 +302,24 @@ export const jobEffectPiece: RuleModule = {
         schema: [],
         messages: {
             outside: "`{{call}}` is an outside call of a job made without the effects piece. An act outside the database (a provider call, a mail, a paid model call, a write to an index) goes through `Effects.once(key, effect, { act, confirm?, ... })` of `@starci/jobs`: its intent row is committed before the act and its result after, so a crash between them is settled as the effect declares (`repeatable`, `confirm` or `person`) and never acted twice blind. A member that only reads the outside world has no intent to protect: its port declares it in `OutsideReads<\"member\">` of `@starci/jobs` (the port's interface extends it; a client class with no contract merges an interface of its own name that extends it); an undeclared member is an act.",
+            database: "`{{call}}` runs on the app's database inside `outsideCall`, which reads a failure of what stands in it as an answer of the other side: a database that refuses the connection would read as a request never sent, and an act that was made would be made again. Only the one request stands inside: read before it (`beforeActing(() => ...)`), write once `Effects.once` has answered. An operation of the app that makes the request in one of its layers and has database work of its own that cannot leave the request goes inside `outsideWork(() => ...)` of `@starci/jobs` instead: what its error shows is never read.",
         },
     },
     create(context) {
         const hfs = hfsOf(context)
         const file = context.filename
         const inStep = hfs.slotOf(file) === "be.feature.jobs.steps"
-        const inDomain = hfs.tierOf(file) === "domain"
-        if (!inStep && !inDomain) return {}
+        const inJob = inStep || hfs.tierOf(file) === "domain"
+        const inTest = inTestWorld(hfs, file)
         return {
             CallExpression(node) {
+                if (!inTest && isOutsideCall(context, node)) {
+                    const call = databaseCallIn(context, node.arguments[0])
+                    if (call) context.report({ node: call, messageId: "database", data: { call: context.sourceCode.getText(call.callee) } })
+                    return
+                }
                 const callee = node.callee
-                if (callee.type !== "MemberExpression" || callee.computed) return
+                if (!inJob || callee.type !== "MemberExpression" || callee.computed) return
                 if (!inStep && !insideJobFunction(context, node)) return
                 const origins = typeOrigins(context, callee.object)
                 if (!origins.some((origin) => origin.module === null && hfs.tierOf(origin.file) === "integrations")) return
@@ -397,14 +436,120 @@ const returnsProgressTopic = (checker: ts.TypeChecker, hfs: HfsView, type: ts.Ty
             origin.name === PROGRESS_TOPIC && isCapabilityFile(hfs, origin.file, "jobs")))
 }
 
+/** The one door of the app for job progress, from the side root. */
+const PROGRESS_DOOR = "src/features/realtime/job-progress/transport/sse/job-progress.controller.ts"
+
+/**
+ * False when a job declared in `file` (of `src/modules/queues/`) has no job-progress door beside it. The disk answers, not the program:
+ * a lint of changed files only, or a program that leaves the door out, cannot report a door that is there.
+ */
+const hasProgressDoor = (file: string): boolean => {
+    const path = file.replaceAll("\\", "/")
+    const at = path.lastIndexOf("/src/modules/queues/")
+    return at < 0 || existsSync(`${path.slice(0, at)}/${PROGRESS_DOOR}`)
+}
+
+/** The folder of the one job-progress door, from the side root: the only place of a feature that asks the follow service. */
+const PROGRESS_FOLDER = "/src/features/realtime/job-progress/"
+
+/** True when a `defineJob` of the program declares `progress`. */
+const someJobHasProgress = (context: Context, hfs: HfsView): boolean => {
+    const { program, checker } = typed(context)
+    let found = false
+    const visit = (node: ts.Node): void => {
+        if (found) return
+        if (ts.isCallExpression(node) && isDefineJobCall(hfs, checker, node)) {
+            const progress = propertyValue(node.arguments[0], PROGRESS)
+            if (progress && !(ts.isIdentifier(progress) && progress.text === "undefined")) found = true
+        }
+        ts.forEachChild(node, visit)
+    }
+    for (const sourceFile of program.getSourceFiles()) {
+        if (!sourceFile.isDeclarationFile && hfs.slotOf(sourceFile.fileName) === "be.queues") visit(sourceFile)
+    }
+    return found
+}
+
+/** The declarations a symbol names, after import aliases. */
+const declaredBy = (checker: ts.TypeChecker, node: ts.Node): readonly ts.Declaration[] => resolvedSymbol(checker, checker.getSymbolAtLocation(node))?.declarations ?? []
+
+/** True when the decorator, call or name resolves to `name` declared by the package `pkg`. */
+const isFrom = (checker: ts.TypeChecker, node: ts.Node, name: string, pkg: string): boolean =>
+    declaredBy(checker, node).some((declaration) => nameTextOf(declaration) === name && declaration.getSourceFile().fileName.includes(`/node_modules/${pkg}/`))
+
+/** The name a declaration declares, or "". */
+const nameTextOf = (declaration: ts.Declaration): string => {
+    const name = ts.getNameOfDeclaration(declaration)
+    return name && ts.isIdentifier(name) ? name.text : ""
+}
+
+/** True when the class asks `JobFollow.assertMayFollow`: it is a guard of the door. */
+const asksAccess = (checker: ts.TypeChecker, declaration: ts.ClassDeclaration): boolean => {
+    let found = false
+    const visit = (node: ts.Node): void => {
+        if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === "assertMayFollow"
+            && originsOfType(checker, checker.getTypeAtLocation(node.expression.expression)).some((origin) => origin.name === "JobFollow" && origin.module === "@starci/jobs")) found = true
+        if (!found) ts.forEachChild(node, visit)
+    }
+    visit(declaration)
+    return found
+}
+
+/** The guard classes of the program that ask for access and are provided under `APP_GUARD`, so they run before every handler. */
+const registeredFollowGuards = (context: Context): readonly ts.ClassDeclaration[] => {
+    const { program, checker } = typed(context)
+    const found: ts.ClassDeclaration[] = []
+    const visit = (node: ts.Node): void => {
+        if (ts.isObjectLiteralExpression(node)) {
+            const provide = propertyValue(node, "provide")
+            const used = propertyValue(node, "useClass") ?? propertyValue(node, "useExisting")
+            if (provide && used && isFrom(checker, provide, "APP_GUARD", "@nestjs/core")) {
+                for (const declaration of declaredBy(checker, used)) {
+                    if (ts.isClassDeclaration(declaration) && asksAccess(checker, declaration)) found.push(declaration)
+                }
+            }
+        }
+        ts.forEachChild(node, visit)
+    }
+    for (const sourceFile of program.getSourceFiles()) {
+        if (!sourceFile.isDeclarationFile && !sourceFile.fileName.includes("/node_modules/")) visit(sourceFile)
+    }
+    return found
+}
+
+/** True inside a class that is one of the registered follow guards: the guard of the door asks before the stream, from its own capability. */
+const inFollowGuard = (context: Context, node: Node): boolean => {
+    const guards = new Set<ts.Node>(registeredFollowGuards(context))
+    for (let current = typed(context).toTs(node) as ts.Node | undefined; current !== undefined; current = current.parent) if (guards.has(current)) return true
+    return false
+}
+
+/** True when the door class or a method of it carries a decorator of the capability that owns the guard: the mark the guard acts on. */
+const isMarkedFor = (context: Context, hfs: HfsView, door: TSESTree.ClassDeclaration, guards: readonly ts.ClassDeclaration[]): boolean => {
+    const { checker, toTs } = typed(context)
+    const owners = new Set(guards.map((guard) => hfs.ownerOf(guard.getSourceFile().fileName)))
+    const decorators = [door, ...door.body.body].flatMap((member) => ("decorators" in member ? member.decorators ?? [] : []))
+    return decorators.some((decorator) => {
+        const callee = decorator.expression.type === "CallExpression" ? decorator.expression.callee : decorator.expression
+        const tsCallee = toTs(callee)
+        return Boolean(tsCallee) && declaredBy(checker, tsCallee).some((declaration) => owners.has(hfs.ownerOf(declaration.getSourceFile().fileName)))
+    })
+}
+
 /** A job's progress is a view the frame publishes: its topic is built principal-first, and no domain method publishes it itself. */
 export const jobProgressShape: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "A `defineJob` `progress.topic` is a function whose declared return type is `JobProgressTopic` of `@starci/jobs` (principal first), and a function that takes a `ClaimedJob` never calls the `RealtimeHub`: it reports through `JobProgress`." },
+        docs: { description: "A `defineJob` `progress.topic` is a function whose declared return type is `JobProgressTopic` of `@starci/jobs` (principal first), and a function that takes a `ClaimedJob` never calls the `RealtimeHub`, nor does any file of `features/jobs`: progress is reported through `JobProgress`." },
         schema: [],
         messages: {
             topic: "The `progress.topic` of this job does not return a `JobProgressTopic` of `@starci/jobs`. A progress topic is principal first, then the chain root, so a client can only read what its principal owns: build it with a function whose declared return type is `JobProgressTopic`, never an object literal or a string.",
+            noDoor: "This job declares `progress` but the app has no job-progress door, so nobody can follow it. Add the one door of the app, `be/src/features/realtime/job-progress/transport/sse/job-progress.controller.ts`, or delete `progress`.",
+            noProgress: "This job-progress door has nothing to follow: no `defineJob` of the program declares `progress`. Declare `progress: { topic }` on the job a person watches, or delete the door.",
+            noGuard: "This job-progress door has no access guard before it. A refusal from inside the stream answers 200 with an error event once an interceptor stands before the door, so the client comes back for ever. Register a guard that awaits `JobFollow.assertMayFollow` as an `APP_GUARD` of the api app, after `AuthGuard`, and mark the door with the decorator of the capability that owns that guard.",
+            followElsewhere: "`{{call}}` follows jobs outside the app's one job-progress door. Delete it: a client follows jobs through `features/realtime/job-progress/`, which takes the roots of any job that declares `progress`.",
+            doorCalls: "`{{call}}`: the job-progress door calls the follow service of `@starci/jobs` and nothing else. The service checks access, reads the rows and streams them; move other work out of the door.",
+            jobHub: "`{{call}}` publishes to the realtime hub from a job. A job never tells a client itself: declare `progress: { topic }` on the job and report step progress through `JobProgress.report(job, done, total, labelKey)`; the app's one job-progress door follows it.",
             hub: "`{{call}}` publishes to the realtime hub from a function that takes a `ClaimedJob`. The progress of a job is a view the jobs frame publishes after commit: report step progress through `JobProgress.report(job, done, total, labelKey)`, which stores it on the job row first.",
         },
     },
@@ -413,14 +558,27 @@ export const jobProgressShape: RuleModule = {
         const file = context.filename
         const inQueues = hfs.slotOf(file) === "be.queues"
         const inDomain = hfs.tierOf(file) === "domain"
-        if (!inQueues && !inDomain) return {}
+        const inJobs = (hfs.slotOf(file) ?? "").startsWith("be.feature.jobs")
+        const isDoor = file.replaceAll("\\", "/").endsWith(`/${PROGRESS_DOOR}`)
+        const mayFollow = file.replaceAll("\\", "/").includes(PROGRESS_FOLDER) || (hfs.tierOf(file) === "platform" && ownerNameOf(hfs, file) === "jobs") || inTestWorld(hfs, file)
         const { checker, toTs } = typed(context)
         return {
+            Program(node) {
+                if (!isDoor) return
+                if (!someJobHasProgress(context, hfs)) context.report({ node, messageId: "noProgress" })
+                const guards = registeredFollowGuards(context)
+                for (const statement of node.body) {
+                    const door = statement.type === "ExportNamedDeclaration" ? statement.declaration : statement
+                    if (door?.type !== "ClassDeclaration") continue
+                    if (guards.length === 0 || !isMarkedFor(context, hfs, door, guards)) context.report({ node: door.id ?? door, messageId: "noGuard" })
+                }
+            },
             CallExpression(node) {
                 if (inQueues && isDefineJobNode(context, hfs, node)) {
                     const [declaration] = node.arguments
                     if (declaration?.type !== "ObjectExpression") return
                     const progress = memberOf(declaration, PROGRESS)
+                    if (progress && !(progress.value.type === "Identifier" && progress.value.name === "undefined") && !hasProgressDoor(file)) context.report({ node: progress, messageId: "noDoor" })
                     if (progress?.value.type !== "ObjectExpression") return
                     const topic = memberOf(progress.value, TOPIC)
                     const tsTopic = topic ? toTs(topic.value) : undefined
@@ -428,9 +586,15 @@ export const jobProgressShape: RuleModule = {
                     return
                 }
                 const callee = node.callee
-                if (!inDomain || callee.type !== "MemberExpression" || callee.computed) return
-                if (!isRealtimeHubType(context, callee.object) || !insideJobFunction(context, node)) return
-                context.report({ node, messageId: "hub", data: { call: context.sourceCode.getText(callee) } })
+                if (callee.type === "MemberExpression" && !callee.computed && callee.property.type === "Identifier") {
+                    const follows = JOB_FOLLOW_CALLS.has(callee.property.name) && isJobFollowType(context, callee.object)
+                    if (follows && !mayFollow && !(callee.property.name === "assertMayFollow" && inFollowGuard(context, node))) context.report({ node, messageId: "followElsewhere", data: { call: context.sourceCode.getText(callee) } })
+                    // The door calls its follow service and nothing else it holds.
+                    if (!follows && isDoor && callee.object.type === "MemberExpression" && callee.object.object.type === "ThisExpression") context.report({ node, messageId: "doorCalls", data: { call: context.sourceCode.getText(callee) } })
+                }
+                if (!(inDomain || inJobs) || callee.type !== "MemberExpression" || callee.computed) return
+                if (!isRealtimeHubType(context, callee.object) || (inDomain && !insideJobFunction(context, node))) return
+                context.report({ node, messageId: inJobs ? "jobHub" : "hub", data: { call: context.sourceCode.getText(callee) } })
             },
         }
     },

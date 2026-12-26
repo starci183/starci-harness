@@ -18,8 +18,8 @@ import { useGraphScheme } from "../shared/scheme.js"
 import { PHONE_CONTROLS_ROOM } from "../shared/canvas.js"
 import { isPhoneScreen } from "../shared/phone.js"
 import { SettingsPanel, type GraphViewLabels } from "./GraphView.js"
-import { fitTitles, knowledgeEdgeLine, knowledgeNodeSize, neighbourIds, type KnowledgeGraphNode } from "./boxes.js"
-import { GRAPH_VIEW_DEFAULT_SETTINGS, groupColourOf, visibleGraph, type GraphViewBounds, type GraphViewColour, type GraphViewEdge, type GraphViewSettings } from "./model.js"
+import { fitTitles, knowledgeEdgeLine, neighbourIds, sizeNodes, type KnowledgeGraphNode } from "./boxes.js"
+import { GRAPH_VIEW_DEFAULT_SETTINGS, groupColourOf, hasSeveralClusters, visibleGraph, type GraphViewBounds, type GraphViewColour, type GraphViewEdge, type GraphViewSettings } from "./model.js"
 
 /** Every word of the knowledge graph: GraphView's words, the same keys (the canvas name, the zoom and fit buttons, the settings). */
 export type KnowledgeGraphLabels = GraphViewLabels & {
@@ -36,7 +36,7 @@ export type KnowledgeGraphProps = {
     readonly labels: KnowledgeGraphLabels
     /** The settings, controlled; with `onSettingsChange`. Without them the canvas keeps its own, from the defaults. */
     readonly settings?: GraphViewSettings
-    /** Every change of the settings. A change of `nodeSize` or a force is the app's to answer: it asks the server for a new layout. */
+    /** Every change of the settings. The canvas draws `nodeSize` itself; a change of a force is the app's to answer: it asks the server for a new layout. */
     readonly onSettingsChange?: (settings: GraphViewSettings) => void
     /** A node was pressed (a click, or Enter on the focused node). */
     readonly onOpen?: (node: KnowledgeGraphNode) => void
@@ -50,6 +50,8 @@ type NodeData = {
     readonly dim: boolean
     /** 2: the title is drawn on two lines. */
     readonly lines: 1 | 2
+    /** The chosen node size: the node is drawn at its own size and scaled by this. */
+    readonly scale: number
 }
 type KnowledgeRfNode = Node<NodeData, "knowledge">
 
@@ -76,9 +78,11 @@ const ARROW_GAP = 2
 const KIND_ICON = { note: HeroDocumentText, record: HeroCircleStack, file: HeroDocument } as const
 
 /** A node: a note card (IconTile 20 + title) or a record/file chip (glyph 16 + name), in its box, the title on one line or two. */
-const KnowledgeNode = memo(({ id, data }: NodeProps<KnowledgeRfNode>) => {
+const KnowledgeNode = memo(({ id, data, width = 0, height = 0 }: NodeProps<KnowledgeRfNode>) => {
     const open = useContext(OpenContext)
-    const { node, colour, dim, lines } = data
+    const { node, colour, dim, lines, scale } = data
+    // The card is laid out at its own size and scaled as one piece, so its tile, its words and the room between them follow the node size.
+    const scaled = scale === 1 ? undefined : { inlineSize: width / scale, blockSize: height / scale, transform: `scale(${String(scale)})`, transformOrigin: "0 0" }
     const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
         if (event.key !== "Enter" && event.key !== " ") return
         event.preventDefault()
@@ -102,6 +106,7 @@ const KnowledgeNode = memo(({ id, data }: NodeProps<KnowledgeRfNode>) => {
                             data-current={node.isCurrent === true ? "true" : "false"}
                             data-dim={dim ? "true" : "false"}
                             data-lines={lines}
+                            style={scaled}
                             {...(tone === undefined ? {} : { "data-tone": tone })}
                             onKeyDown={onKeyDown}
                         >
@@ -142,14 +147,13 @@ const titleMeasure = (font: string): ((words: string) => number) => {
     return (words) => context.measureText(words).width
 }
 
-/** The box round every node's own box: what the reader sees, so it is what the view fits and centres. The server's bounds, with whatever margin they carry, stand in only for an empty graph. */
+/** The box round every node's own box (as `sizeNodes` gives them): what the reader sees, so it is what the view fits and centres. The server's bounds, with whatever margin they carry, stand in only for an empty graph. */
 const boundsOf = (bounds: GraphViewBounds, nodes: readonly KnowledgeGraphNode[]): GraphViewBounds => {
     if (nodes.length === 0) return bounds
-    const boxes = nodes.map((node) => ({ node, ...knowledgeNodeSize(node) }))
-    const left = Math.min(...boxes.map((box) => box.node.x - box.width / 2))
-    const top = Math.min(...boxes.map((box) => box.node.y - box.height / 2))
-    const right = Math.max(...boxes.map((box) => box.node.x + box.width / 2))
-    const bottom = Math.max(...boxes.map((box) => box.node.y + box.height / 2))
+    const left = Math.min(...nodes.map((node) => node.x - node.width / 2))
+    const top = Math.min(...nodes.map((node) => node.y - node.height / 2))
+    const right = Math.max(...nodes.map((node) => node.x + node.width / 2))
+    const bottom = Math.max(...nodes.map((node) => node.y + node.height / 2))
     return { left, top, width: right - left, height: bottom - top }
 }
 
@@ -192,7 +196,7 @@ export const phoneArrange = (
     pane: { readonly width: number; readonly height: number },
 ): { readonly nodes: readonly KnowledgeGraphNode[]; readonly bounds: GraphViewBounds } | undefined => {
     if (nodes.length === 0 || pane.width <= 0 || pane.height <= 0) return undefined
-    const boxes = nodes.map((node) => ({ node, ...knowledgeNodeSize(node) }))
+    const boxes = nodes.map((node) => ({ node, width: node.width, height: node.height }))
     const lefts = Math.min(...boxes.map((box) => box.node.x - box.width / 2))
     const rights = Math.max(...boxes.map((box) => box.node.x + box.width / 2))
     const tops = Math.min(...boxes.map((box) => box.node.y - box.height / 2))
@@ -313,9 +317,12 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
         }
     }, [])
     const titled = useMemo(() => fitTitles(served, titleMeasure(font)), [served, font])
-    const arranged = useMemo(() => (!compact && isPhoneScreen() ? phoneArrange(titled.nodes, { width: pane.width, height: pane.height - PHONE_CONTROLS_ROOM }) : undefined), [compact, titled, pane])
-    const nodes = arranged?.nodes ?? titled.nodes
-    const bounds = useMemo(() => arranged?.bounds ?? boundsOf(servedBounds, titled.nodes), [arranged, titled, servedBounds])
+    // The compact canvas has no panel: it draws the nodes at their own size.
+    const scale = compact ? 1 : settings.nodeSize
+    const sized = useMemo(() => sizeNodes(titled.nodes, scale), [titled, scale])
+    const arranged = useMemo(() => (!compact && isPhoneScreen() ? phoneArrange(sized, { width: pane.width, height: pane.height - PHONE_CONTROLS_ROOM }) : undefined), [compact, sized, pane])
+    const nodes = arranged?.nodes ?? sized
+    const bounds = useMemo(() => arranged?.bounds ?? boundsOf(servedBounds, sized), [arranged, sized, servedBounds])
 
     const shown = useMemo(() => visibleGraph(nodes, edges, settings), [nodes, edges, settings])
     const byId = useMemo(() => new Map(shown.nodes.map((node) => [node.id, node] as const)), [shown.nodes])
@@ -330,7 +337,7 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
     const rfNodes = useMemo(
         (): KnowledgeRfNode[] =>
             shown.nodes.map((node) => {
-                const { width, height } = knowledgeNodeSize(node)
+                const { width, height } = node
                 const colour = node.isCurrent === true ? undefined : groupColourOf(node, settings.groups)
                 return {
                     id: node.id,
@@ -345,10 +352,10 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
                     selectable: false,
                     connectable: false,
                     focusable: false,
-                    data: { node, ...(colour === undefined ? {} : { colour }), dim: lit !== null && !lit.has(node.id), lines: titled.wrapped.has(node.id) ? 2 : 1 },
+                    data: { node, ...(colour === undefined ? {} : { colour }), dim: lit !== null && !lit.has(node.id), lines: titled.wrapped.has(node.id) ? 2 : 1, scale },
                 }
             }),
-        [shown.nodes, settings.groups, lit, titled],
+        [shown.nodes, settings.groups, lit, titled, scale],
     )
     const rfEdges = useMemo(
         (): KnowledgeRfEdge[] =>
@@ -367,7 +374,7 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
                         className: `starci-knowledge-graph-edge${state}`,
                         selectable: false,
                         focusable: false,
-                        data: { source: { x: source.x, y: source.y, ...knowledgeNodeSize(source) }, target: { x: target.x, y: target.y, ...knowledgeNodeSize(target) }, arrow: settings.showArrows },
+                        data: { source, target, arrow: settings.showArrows },
                         ...(settings.showArrows ? { markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: "var(--_knowledge-graph-line)" } } : {}),
                     },
                 ]
@@ -438,7 +445,7 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
                                     trigger={<IconButton source={HeroAdjustmentsHorizontal} label={labels.settings} />}
                                 >
                                     <div className="starci-knowledge-graph-settings">
-                                        <SettingsPanel settings={settings} onChange={changeSettings} labels={labels} />
+                                        <SettingsPanel settings={settings} onChange={changeSettings} labels={labels} hasClusters={hasSeveralClusters(shown.nodes, shown.edges)} />
                                     </div>
                                 </Popover>
                             </Panel>
@@ -462,8 +469,8 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
  *
  * Pan and zoom, the zoom buttons at the bottom start (in, out, fit), the overview map at the bottom end; the graph opens fitted and centred in its pane, and stays so while the pane settles;
  * nodes are never draggable (graph canvases are laid out by an algorithm). The settings (filters, colour groups, display,
- * forces: GraphView's own panel) open in a Popover from the settings button at the top end; node size and forces are only reported
- * (`onSettingsChange`), the app asks the server for a new layout. `compact`: no settings, no map, small zoom buttons.
+ * forces: GraphView's own panel) open in a Popover from the settings button at the top end. The node size scales every card as one piece and pushes
+ * apart the cards that would meet; the forces are only reported (`onSettingsChange`), the app asks the server for a new layout. `compact`: no settings, no map, small zoom buttons.
  */
 export const KnowledgeGraph = (props: KnowledgeGraphProps): ReactElement => (
     <ReactFlowProvider>

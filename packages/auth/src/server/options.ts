@@ -57,7 +57,10 @@ export interface AuthOptions {
     readonly accessTtlSeconds: number
     /** How long a refresh token lives, in seconds. */
     readonly refreshTtlSeconds: number
-    /** A rotated refresh token presented again within this many milliseconds is a racing tab, not a theft (30 seconds when absent). */
+    /**
+     * A rotated refresh token presented again within this many milliseconds is a racing tab, not a theft (30 seconds when absent). The
+     * browser client sends a refresh it stopped waiting for once more after 20 seconds, so a shorter window signs that person out.
+     */
     readonly reuseGraceMs?: number | undefined
     /** The bcrypt cost of a new password hash. */
     readonly bcryptCost: number

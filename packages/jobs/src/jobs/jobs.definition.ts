@@ -1,4 +1,5 @@
 import type { JobEffectDeclaration } from "../effects/effects.port.ts"
+import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
 import { noteDeclaration } from "../live/live.declarations.ts"
 import type { JobLadderName } from "./jobs.ladders.ts"
 
@@ -14,6 +15,13 @@ export interface JobProgressTopic {
 export interface JobProgressDeclaration<P extends object> {
     /** The topic of the job of this payload, from its ids alone: the producer and the worker both ask it. Two texts of 1 to 200 characters. */
     topic(payload: P): JobProgressTopic
+}
+
+/** A job the sweep hands back as long as its failure may pass: a run that nobody may see die of an outage. */
+export interface JobEndlessSweep {
+    readonly sweep: "unlimited"
+    /** The longest pause before the sweep hands it back, in whole minutes from 5 to 10080 (a week). The first is five minutes and each is twice the one before until it is this long; the sweep looks every quarter of an hour, so the job may wait that much longer. */
+    readonly longestPauseMinutes: number
 }
 
 /** The declaration of one job, which its producer and its processor read. */
@@ -34,8 +42,8 @@ export interface JobDefinition<P extends object> {
     readonly effects: readonly JobEffectDeclaration[]
     /** The topic of its progress. */
     readonly progress?: JobProgressDeclaration<P> | undefined
-    /** Who hands it back after it was set aside: a new build and the sweep (`sweep`, the default) or only a person. */
-    readonly resume?: "sweep" | "person" | undefined
+    /** Who hands it back without being asked after it was set aside: a new build and the sweep, which does it three times at most for a failure that may pass (`sweep`, the default) or without limit (`JobEndlessSweep`), or nobody (`person`). A person can start each again, by `JobRetries`. */
+    readonly resume?: "sweep" | "person" | JobEndlessSweep | undefined
 }
 
 /** The payload of a tick. */
@@ -44,8 +52,19 @@ export interface JobTickPayload {
     readonly tickId: string
 }
 
-/** Declares a job. The outbox finds the declaration by its queue and name, so whoever writes the job need not say who may follow it. */
+const LONGEST_PAUSE_MINUTES = { least: 5, most: 10_080 }
+
+/** Refuses a pause the database could not hold: every claim of the job would fail, and it would wait for ever. */
+const checkPause = ({ queue, name, resume }: Pick<JobDefinition<object>, "queue" | "name" | "resume">): void => {
+    if (typeof resume !== "object") return
+    const { longestPauseMinutes: minutes } = resume
+    if (Number.isInteger(minutes) && minutes >= LONGEST_PAUSE_MINUTES.least && minutes <= LONGEST_PAUSE_MINUTES.most) return
+    throw new JobsError({ code: JOBS_ERROR_CODES.ConfigInvalid, params: { key: `longestPauseMinutes (${queue}/${name})`, value: String(minutes) } })
+}
+
+/** Declares a job; a declaration that cannot be kept is refused when its file is loaded, so the process does not start. The outbox finds the declaration by its queue and name, so whoever writes the job need not say who may follow it. */
 export const defineJob = <P extends object>(definition: JobDefinition<P>): JobDefinition<P> => {
+    checkPause(definition)
     noteDeclaration(definition)
     return Object.freeze(definition)
 }

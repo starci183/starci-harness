@@ -2,6 +2,17 @@
 
 Earlier history is in git.
 
+## 1.0.50 - 2026-12-26
+
+- Added: `starci app add job-progress` writes the one job-progress door, with `@starci/hfs` 6.18.98 and `@starci/eslint-canon-be` 3.28.32. App follow-up: in the changelog of each.
+- Fixed: `@starci/auth` 0.9.5, a back end that cannot be reached no longer reads as signed out, and a late answer no longer replaces a newer sign-in. App follow-up: in the changelog of `@starci/hfs` 6.18.98.
+- Fixed: `@starci/ai-router` 0.11.1, a request that may be paid does not follow a redirect. App follow-up: in its changelog.
+- Added: the boot proof names the cause of a refusal, never the text of an exception; `db.baselineReset` takes one entry for each database, with `@starci/hfs` 6.18.98. App follow-up: none.
+- Changed: `@starci/grammar` 0.64.137 (a running Timeline step is amber, the graph node size works). App follow-up: none.
+- Added: `@starci/jobs` 0.1.1, a person starts a stopped job again, fenced blocks nest, `bullmq` 6.9.0. App follow-up: add `migrations/0002_retry.sql`; in its changelog.
+- Security: `mermaid` 11.16.1 in the Grammar; new app roots override `ws` 8.23.1. App follow-up, for an existing app: add `"ws": "8.23.1"` to its root `overrides`.
+- Added back: the package `@starci/kubernetes` (0.3.0), which an app needs again. App follow-up: none.
+
 ## 1.0.49 - 2026-12-26
 
 - Changed: the CLI requires @starci/hfs@6.18.97, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
@@ -15,6 +26,7 @@ Earlier history is in git.
 - Fixed: the logger of the skeleton loses no waiting line when an app stops or crashes, and a Loki push names no one, with `@starci/hfs` 6.18.97. App follow-up: in its changelog.
 - Breaking: `@starci/ai-router` 0.11.0 does not make a call that may be paid already again by itself. App follow-up: in its changelog.
 - Fixed: `@starci/test-world` 2.2.11 keeps an idle connection of its fakes open. App follow-up: none.
+- Added: a person starts a stopped job again by one door of `@starci/jobs` 0.1.1, for every job (`contexts/code/be/jobs/person-retry.yaml`), and a job may be swept without a limit. App follow-up: in the changelog of the package.
 
 ## 1.0.48 - 2026-12-26
 

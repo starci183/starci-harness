@@ -1,4 +1,4 @@
 export { useAppDispatch, useAppSelector } from "./hooks"
 export { ReduxProvider } from "./ReduxProvider"
-export { sessionChanged } from "./slices/session"
+export { reachChanged, sessionChanged, sessionLate } from "./slices/session"
 export type { SessionState } from "./slices/session"

@@ -11,7 +11,7 @@ import type { JobFollow } from "./live/live.follow.ts"
 import { JOB_FOLLOW, JOB_FRAMES } from "./live/live.tokens.ts"
 import { JOBS_ERROR_CODES, JobsError } from "./errors.ts"
 import { MemoryHub } from "../test/live-doubles.ts"
-import { EFFECTS, FLOW_ALERTS, JOB_CLAIMS, JOB_CLOSURE, JOB_PROCESSOR_REGISTRY, JOB_PROGRESS, JOB_PRUNE } from "./jobs/jobs.tokens.ts"
+import { EFFECTS, FLOW_ALERTS, JOB_CLAIMS, JOB_CLOSURE, JOB_PROCESSOR_REGISTRY, JOB_PROGRESS, JOB_PRUNE, JOB_RETRIES } from "./jobs/jobs.tokens.ts"
 import { LoggedFlowAlerts } from "./jobs/jobs.alerts.ts"
 import type { JobClosureService } from "./jobs/jobs.closure.ts"
 import { JobPruneService } from "./jobs/jobs.prune.ts"
@@ -33,7 +33,7 @@ const manager = {
     query: (sql: string, [signatures]: readonly unknown[] = []): Promise<unknown[]> => {
         asked.push(sql)
         if (sql.includes("to_regprocedure")) return Promise.resolve((signatures as string[]).map((signature) => ({ signature })))
-        return Promise.resolve(sql.includes("jobs_schema_version") ? [{ version: 1, runs_from: 1 }] : [])
+        return Promise.resolve(sql.includes("jobs_schema_version") ? [{ version: 2, runs_from: 1 }] : [])
     },
     transaction: (work: (tx: unknown) => Promise<unknown>): Promise<unknown> => work(manager),
 }
@@ -101,7 +101,7 @@ test("the items of closed jobs are written by the app's provider when it names o
 test("a client has no worker, no relay and no broker", async () => {
     const module = await Test.createTestingModule({ imports: [database, JobsModule.register({ mode: "client", connection: "MANAGER", schema: "app_jobs" })] }).compile()
     await module.init()
-    assert.ok(module.get<object>(QUEUE_OUTBOX, { strict: false }))
+    for (const token of [QUEUE_OUTBOX, JOB_RETRIES]) assert.ok(module.get<object>(token, { strict: false }))
     for (const token of [QUEUE_TRANSPORT, JOB_PROCESSOR_REGISTRY]) assert.throws(() => module.get<object>(token, { strict: false }))
     await module.close()
 })

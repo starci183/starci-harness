@@ -11,7 +11,7 @@ import { mergeBase } from '../../api/git/merge-base.mjs';
 import { sameText } from '../../lib/same-text.mjs';
 import { readJson, readText } from './read.mjs';
 import { defaultGit } from './database-migrations.mjs';
-import { baselineResetOf, baselineSegments, declaredBaselineText, segmentMigration } from './database-reset.mjs';
+import { baselineResetsOf, baselineSegments, declaredBaselineText, segmentMigration } from './database-reset.mjs';
 import type { BaselineSegment } from './database-reset.mjs';
 import { DB_DYNAMIC_DDL, DB_FOREIGN_KEY_INDEX, DB_FOREIGN_KEY_NAME, DB_MIGRATION_DESTRUCTIVE, DB_PRIMARY_KEY_SHAPE, isActiveMigration, MIGRATIONS_DIR } from './database-constants.mjs';
 import type { Parsed } from './rule-types.mjs';
@@ -89,7 +89,7 @@ function landedTwins(repoRoot: string, sha: string, git: Parsed): (file: string)
 
 /** The sources of the declared reset baseline whose text equals their migration at `sha` (or its landed twin): the lines of the baseline that are landed. */
 function landedSources(repoRoot: string, file: string, twinText: (file: string) => string | null): BaselineSegment[] {
-  const text = declaredBaselineText(baselineResetOf(readJson(repoRoot, 'hfs.json')?.db), file, readText(repoRoot, file));
+  const text = declaredBaselineText(baselineResetsOf(readJson(repoRoot, 'hfs.json')?.db), file, readText(repoRoot, file));
   if (text === null) return [];
   return baselineSegments(text).filter((segment) => {
     const migration = segmentMigration(segment, file.slice(0, file.lastIndexOf('/')));

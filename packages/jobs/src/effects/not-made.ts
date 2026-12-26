@@ -4,6 +4,9 @@ import { OutsideAnswer } from "./outside-answer.ts"
 /** The system codes of a connection that was never opened: no request left. */
 const NEVER_OPENED: ReadonlySet<string> = new Set(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "UND_ERR_CONNECT_TIMEOUT"])
 
+/** The system calls that come before a connection: a name that is not found and a side that does not take one. */
+const BEFORE_CONNECTED: ReadonlySet<unknown> = new Set(["connect", "getaddrinfo"])
+
 /** Answers of the 4xx class that do not say whether an earlier request of the same act went through. */
 const UNDECIDED: ReadonlySet<number> = new Set([408, 409, 425])
 
@@ -30,7 +33,7 @@ const isNeverOpened = (cause: unknown): boolean => {
     const attempts = fieldOf(cause, "errors")
     if (Array.isArray(attempts)) return attempts.length > 0 && attempts.every(isNeverOpened)
     const code = fieldOf(cause, "code")
-    return fieldOf(cause, "syscall") === "connect" || (typeof code === "string" && NEVER_OPENED.has(code))
+    return BEFORE_CONNECTED.has(fieldOf(cause, "syscall")) || (typeof code === "string" && NEVER_OPENED.has(code))
 }
 
 /** The error and what caused it, from the outside in. */
@@ -85,8 +88,10 @@ const answerOf = async <T>(work: () => Promise<T>, judge: (cause: unknown) => bo
 /**
  * Makes the one request of an act, and lets its failure say whether it was made: not when no connection was opened or the other side answered that it refuses (4xx, or the refusal of a mail server);
  * perhaps after anything else, a timeout and a broken connection above all. Only the request stands inside: a database of the app that is away in here would be taken for the other side.
- * A client that tries again or follows a redirect by itself makes more than one: switch that off (`redirect: "error"` of `fetch`), for its last error says nothing of the first request. An integration
- * that knows more than the status, such as a 503 that is a refusal, says `notMade` on the error itself, and that word counts. Work that does more than the request goes into `outsideWork`.
+ * The client must not follow a redirect: `redirect: "error"`, or `"manual"` and an error with the status for a 3xx. A request that was taken and answered with a redirect to a side that is away fails with
+ * the very error of one that never left, nothing on it tells them apart, and the act would be made twice. `fetch` follows unless told otherwise. A client that tries again by itself hides its first request
+ * the same way. An integration that knows more than the status, such as a 503 that is a refusal, says `notMade` on the error itself, and that word counts. Work that does more than the request goes into
+ * `outsideWork`.
  */
 export const outsideCall = <T>(request: () => Promise<T>): Promise<OutsideAnswer<T>> => answerOf(request, isRefusedOrUnsent)
 

@@ -58,6 +58,11 @@ export const crossFileInputs: readonly CrossFileInput[] = [
     // the app's own workspace packages (the folders its `workspaces` name, packages/* and the like) are first-party, not third-party: their names are read from their manifests
     { rule: "third-party-import-owner", kind: "content", relativeTo: "side", globs: ["../*/package.json", "../*/*/package.json"], appliesTo: [`**/*.${SOURCE}`], reader: "third-party-owner.ts" },
     { rule: "third-party-import-owner", kind: "exists", relativeTo: "side", globs: ["hfs.json", "../*", "../*/*", "../*/*/package.json"], appliesTo: [`**/*.${SOURCE}`], reader: "third-party-owner.ts" },
+    // a job with `progress` needs the one job-progress door (asked of the disk), and the door needs such a job among the queue declarations
+    { rule: "job-progress-shape", kind: "exists", relativeTo: "side", globs: ["src/features/realtime/job-progress/transport/sse/job-progress.controller.ts"], appliesTo: ["src/modules/queues/**/*.ts"], reader: "jobs.ts" },
+    { rule: "job-progress-shape", kind: "content", relativeTo: "side", globs: ["src/modules/queues/**/*.ts"], appliesTo: ["src/features/realtime/job-progress/transport/sse/*.ts"], reader: "jobs.ts" },
+    // the door also needs a registered guard that asks for access: the guard and its APP_GUARD entry, in the modules and the apps
+    { rule: "job-progress-shape", kind: "content", relativeTo: "side", globs: ["src/**/*.ts", "apps/**/*.ts"], appliesTo: ["src/features/realtime/job-progress/transport/sse/*.ts"], reader: "jobs.ts" },
     // an over-budget file is compared with its size at the merge-base with the base branch
     { rule: "file-size-growth", kind: "git", relativeTo: "side", globs: [], minLines: HISTORY_MIN_LINES, appliesTo: [`**/*.${SOURCE}`], reader: "size-budget.ts" },
 ]

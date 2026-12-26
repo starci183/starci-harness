@@ -3,5 +3,7 @@ answer: "The token it was claimed with: `advance`, `complete` and `fail` take `{
   throws the fenced-out error, and the worker stops. Nothing catches around such a write; the base class `FencedProcessor` owns the failure path."
 rows:
   - { when: a domain write that must not be overtaken, then: "inside `withFence(job, work)`" }
+  - { when: a fenced block is reached from inside another one of the same job, then: "it joins that transaction by itself; each is waited for before the next starts, for side by side they are refused" }
+  - { when: a write that a job and others reach, then: "`fencedOr(manager, work)`, never inside a plain transaction the job opened: the fenced block is the outer one" }
 why: Only the store that takes the write can refuse an old worker, and an optional guard is one somebody forgets.
 held: [ "job-fence-required: R158" ]

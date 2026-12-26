@@ -17,7 +17,9 @@
       "working": "Đang đăng nhập",
       "refused": "Thông tin đăng nhập không đúng.",
       "invalid": "Hãy nhập email và mật khẩu hợp lệ.",
-      "unavailable": "Chưa thể đăng nhập. Hãy thử lại sau."
+      "unavailable": "Chưa thể đăng nhập. Hãy thử lại sau.",
+      "unreachable": "Chưa thể kết nối đến máy chủ.",
+      "retry": "Thử lại"
     },
     "signOut": {
       "signedIn": "Đã đăng nhập",

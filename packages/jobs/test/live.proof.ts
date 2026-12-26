@@ -3,12 +3,13 @@ import { spawn } from "node:child_process"
 import { randomUUID } from "node:crypto"
 import { join } from "node:path"
 import { after, afterEach, before, beforeEach, describe, it } from "node:test"
+import { setTimeout as sleep } from "node:timers/promises"
 import type { Subscription } from "rxjs"
-import { JOBS_ERROR_CODES, JobsError, JOBS_LOG_EVENTS } from "../src/index.ts"
+import { actOf, JOBS_ERROR_CODES, JobsError, JOBS_LOG_EVENTS, notMade, outsideCall } from "../src/index.ts"
 import type { ClaimedJob, JobFollowMessage, JobFollowRequest, JobFrame } from "../src/index.ts"
 import { JobsApp } from "./jobs-app.ts"
 import type { JobsAppInput } from "./jobs-app.ts"
-import { FOLLOWED } from "./live-declarations.ts"
+import { FOLLOWED, PERSONAL } from "./live-declarations.ts"
 import { ProofClock } from "./queue-app.ts"
 import { RedisHub } from "./redis-hub.ts"
 import { startWorld, until } from "./world.ts"
@@ -106,6 +107,37 @@ void describe("the state of a job, pushed and followed, on a real Postgres and R
         assert.deepEqual(client.frames.map(({ id }) => id), hub.published.map(({ id }) => id), "each came by the hub and none by a read")
         assert.doesNotMatch(JSON.stringify([client.frames, hub.published]), /nobody else|broken|away/u)
         assert.deepEqual(await api.states.byRoots("anna", ["order-1"]), [client.frames.at(-1)])
+    })
+
+    void it("a job only a person starts again says so, and what it waits for, by the hub and in the first message; the sweep's own says nothing", async () => {
+        const api = await app().start("client")
+        const client = await connect(api)
+        await listens("jobs:anna:order-1")
+        const failures = [new Error("timeout"), notMade(new Error("refused"))]
+        const worker = app()
+        await worker.runs(FOLLOWED, () => Promise.reject(new Error("broken"))).runs(PERSONAL, async (job: ClaimedJob) => {
+            await actOf(worker.claims, worker.effects, job, "send", PERSONAL, "send")("1", () => outsideCall(() => Promise.reject(failures.shift() ?? new Error("nothing left"))))
+        }).start()
+        const payload = { owner: "anna", root: "order-1" }
+        await write(api)
+        await api.write("personal", payload, { dedupeKey: "personal:1" })
+        const waits = (): readonly (string | undefined)[] => client.frames.filter(({ state, queue }) => state === "parked" && queue === "personal").map(({ waitsFor }) => waitsFor)
+        const first = async (): Promise<readonly (string | undefined)[]> => (await api.states.byRoots("anna", ["order-1"])).filter(({ queue }) => queue === "personal").map(({ waitsFor }) => waitsFor)
+        await until("it waits for a word", () => waits().length === 1)
+        assert.deepEqual([waits(), await first()], [["outcome"], ["outcome"]])
+        const jobId = client.frames.find(({ queue }) => queue === "personal")?.jobId ?? ""
+        assert.equal(await store.manager.transaction((tx) => api.retries.retryById(tx, jobId, { by: "anna", outcome: "notMade" })), "started")
+        await until("it waits for a person", () => waits().length === 2)
+        assert.deepEqual([waits(), await first()], [["outcome", "person"], ["person"]])
+        await until("the other one is stopped too", () => client.frames.some(({ state, queue }) => state === "parked" && queue === "followed"))
+        assert.ok(client.frames.filter(({ state, queue }) => state !== "parked" || queue === "followed").every((frame) => !("waitsFor" in frame)))
+        const before = client.frames.length
+        await assert.rejects(store.manager.transaction(async (tx) => {
+            assert.equal(await api.retries.retryById(tx, jobId, { by: "anna" }), "started")
+            throw new Error("changed my mind")
+        }), /changed my mind/u)
+        await sleep(500)
+        assert.equal(client.frames.length, before, "a press that is rolled back is told to nobody")
     })
 
     void it("the sweep, the closing after a restore, the resume of a closed job and a lease that ran out are changes too", async () => {

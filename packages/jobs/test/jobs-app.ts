@@ -4,7 +4,7 @@ import { Module } from "@nestjs/common"
 import type { DynamicModule, INestApplicationContext } from "@nestjs/common"
 import { NestFactory } from "@nestjs/core"
 import type { EntityManager } from "typeorm"
-import { EFFECTS, FencedProcessor, JOB_CLAIMS, JOB_CLOSURE, JOB_FOLLOW, JOB_PROCESSOR_REGISTRY, JOB_PROGRESS, JOB_STATES, JobsModule, PARKED_JOB_RESUME_REQUESTS, QUEUE_OUTBOX } from "../src/index.ts"
+import { EFFECTS, FencedProcessor, JOB_CLAIMS, JOB_CLOSURE, JOB_FOLLOW, JOB_PROCESSOR_REGISTRY, JOB_PROGRESS, JOB_RETRIES, JOB_STATES, JobsModule, PARKED_JOB_RESUME_REQUESTS, QUEUE_OUTBOX } from "../src/index.ts"
 import type {
     ClaimedJob,
     ClosedJobItems,
@@ -18,6 +18,7 @@ import type {
     JobFrameHub,
     JobProcessorRegistry,
     JobProgress,
+    JobRetries,
     JobStates,
     JobsLogFields,
     JobsWorkerOptions,
@@ -167,6 +168,7 @@ export class JobsApp {
     get closure(): JobClosureService { return this.#running.get(JOB_CLOSURE, { strict: false }) }
     get follow(): JobFollow { return this.#running.get(JOB_FOLLOW, { strict: false }) }
     get progress(): JobProgress { return this.#running.get(JOB_PROGRESS, { strict: false }) }
+    get retries(): JobRetries { return this.#running.get(JOB_RETRIES, { strict: false }) }
     get states(): JobStates { return this.#running.get(JOB_STATES, { strict: false }) }
     get effects(): Effects { return this.#running.get(EFFECTS, { strict: false }) }
     get outbox(): QueueOutbox { return this.#running.get(QUEUE_OUTBOX, { strict: false }) }

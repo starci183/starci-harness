@@ -11,17 +11,19 @@ export interface JobEffectDeclaration {
 
 /** The act, and the read that confirms a lost one. */
 export interface EffectCall<T> {
-    /** Acts outside the database and answers what `outsideCall` gave for the one request, or `outsideWork` for an operation with layers of its own. */
-    readonly act: () => Promise<OutsideAnswer<T>>
+    /** Acts outside the database and answers what `outsideCall` gave for the one request, or `outsideWork` for an operation with layers of its own. `key` is for the other side, as its idempotency key or the id of a message: it stays over the tries of a job, and is a new one after the job was handed back if the act was refused or a person said that it was not made. It stays the same after that too for a `confirm` act, and for a `repeatable` one of which an earlier try may have been made. */
+    readonly act: (key: string) => Promise<OutsideAnswer<T>>
     /** For `confirm`: answers the result when the act happened, or null when it did not, so it is made. */
     readonly confirm?: () => Promise<T | null>
+    /** For `person`: what the act answers when a person said that it was made, for its own answer was lost; absent: null. */
+    readonly made?: () => T
     /** True when the result is a secret: it is kept sealed, never as plain text. */
     readonly secret?: boolean
 }
 
 /** The act of an effect declared `confirm`, which may make several requests: whatever its failure says, the read tells what became of it. */
 export interface ConfirmedCall<T> extends Omit<EffectCall<T>, "act" | "confirm"> {
-    readonly act: () => Promise<T>
+    readonly act: (key: string) => Promise<T>
     readonly confirm: () => Promise<T | null>
 }
 

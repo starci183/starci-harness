@@ -9,6 +9,7 @@ import {
     GRAPH_VIEW_LABEL,
     edgeLine,
     groupColourOf,
+    hasSeveralClusters,
     visibleGraph,
     type GraphViewBounds,
     type GraphViewColour,
@@ -60,7 +61,7 @@ export type GraphViewProps = {
     readonly labels: GraphViewLabels
     /** The settings, controlled; with `onSettingsChange`. Without them the view keeps its own, from the defaults. */
     readonly settings?: GraphViewSettings
-    /** Every change of the panel. A change of `nodeSize` or a force is the app's to answer: it asks the server for a new layout. */
+    /** Every change of the panel. The view draws `nodeSize` itself; a change of a force is the app's to answer: it asks the server for a new layout. */
     readonly onSettingsChange?: (settings: GraphViewSettings) => void
     /** A node was pressed (a click, or Enter on the focused node). */
     readonly onOpen?: (node: GraphViewNode) => void
@@ -116,10 +117,10 @@ const SwitchRow = ({ label, isSelected, onChange }: { readonly label: string; re
     </div>
 )
 
-type PanelProps = { readonly settings: GraphViewSettings; readonly onChange: (next: GraphViewSettings) => void; readonly labels: GraphViewLabels }
+type PanelProps = { readonly settings: GraphViewSettings; readonly onChange: (next: GraphViewSettings) => void; readonly labels: GraphViewLabels; /** The drawn graph is in two or more clusters: the centre force is offered. */ readonly hasClusters: boolean }
 
 /** The settings: filters, colour groups, display and forces, each a section that folds (GraphView's floating panel, KnowledgeGraph's popover). */
-export const SettingsPanel = ({ settings, onChange, labels }: PanelProps) => {
+export const SettingsPanel = ({ settings, onChange, labels, hasClusters }: PanelProps) => {
     const set = <K extends keyof GraphViewSettings>(key: K, value: GraphViewSettings[K]): void => onChange({ ...settings, [key]: value })
     const base = useId()
     const setGroup = (index: number, patch: Partial<GraphViewSettings["groups"][number]>): void =>
@@ -186,7 +187,7 @@ export const SettingsPanel = ({ settings, onChange, labels }: PanelProps) => {
                     <div className="starci-graph-view-section">
                         <SliderRow label={labels.repel} value={settings.repel} min={0.2} max={3} step={0.1} onChange={(value) => set("repel", value)} />
                         <SliderRow label={labels.linkDistance} value={settings.linkDistance} min={0.2} max={3} step={0.1} onChange={(value) => set("linkDistance", value)} />
-                        <SliderRow label={labels.centre} value={settings.centre} min={0.2} max={3} step={0.1} onChange={(value) => set("centre", value)} />
+                        {hasClusters ? <SliderRow label={labels.centre} value={settings.centre} min={0.2} max={3} step={0.1} onChange={(value) => set("centre", value)} /> : null}
                     </div>
                 }
             />
@@ -202,8 +203,8 @@ export const SettingsPanel = ({ settings, onChange, labels }: PanelProps) => {
  *
  * The wheel or a pinch zooms, a drag on the ground pans, the view fits the graph on load and by its fit button. Pointing at a node dims every
  * node and link that is not it or a neighbour. Dragging a node moves it and pins it where it is dropped (a double click puts it back); a
- * press opens it (`onOpen`). The settings panel (top end, folding) filters, colours by group, shows labels and arrows, and reports the size
- * and the forces through `onSettingsChange`, which the app answers with a new layout. `compact` is the small local graph of a side panel.
+ * press opens it (`onOpen`). The settings panel (top end, folding) filters, colours by group, shows labels and arrows and scales the nodes (their
+ * press area and their labels follow); it reports the forces through `onSettingsChange`, which the app answers with a new layout. `compact` is the small local graph of a side panel.
  */
 export const GraphView = ({ nodes, edges, bounds, labels, settings: given, onSettingsChange, onOpen, compact = false }: GraphViewProps): ReactElement => {
     const [own, setOwn] = useState<GraphViewSettings>(GRAPH_VIEW_DEFAULT_SETTINGS)
@@ -270,7 +271,9 @@ export const GraphView = ({ nodes, edges, bounds, labels, settings: given, onSet
     }, [])
 
     const shown = useMemo(() => visibleGraph(nodes, edges, settings), [nodes, edges, settings])
-    const placed = useMemo(() => shown.nodes.map((node) => ({ ...node, ...(pins.get(node.id) ?? {}) })), [shown.nodes, pins])
+    // The compact view has no panel: it draws the nodes at their own size.
+    const scale = compact ? 1 : settings.nodeSize
+    const placed = useMemo(() => shown.nodes.map((node) => ({ ...node, radius: node.radius * scale, ...(pins.get(node.id) ?? {}) })), [shown.nodes, pins, scale])
     const byId = useMemo(() => new Map(placed.map((node) => [node.id, node] as const)), [placed])
     const neighbours = useMemo(() => {
         if (hover === null) return null
@@ -358,7 +361,7 @@ export const GraphView = ({ nodes, edges, bounds, labels, settings: given, onSet
     const onNodeKey = (event: KeyboardEvent<SVGGElement>, node: GraphViewNode): void => {
         if (event.key !== "Enter" && event.key !== " ") return
         event.preventDefault()
-        onOpen?.(node)
+        onOpen?.(nodes.find((each) => each.id === node.id) ?? node)
     }
 
     const transform = view === undefined ? undefined : `translate(${String(view.x)} ${String(view.y)}) scale(${String(view.k)})`
@@ -473,7 +476,7 @@ export const GraphView = ({ nodes, edges, bounds, labels, settings: given, onSet
                     <IconButton source={HeroAdjustmentsHorizontal} label={labels.settings} isActive={isPanelOpen} aria-expanded={isPanelOpen} onPress={() => setPanelOpen((open) => !open)} />
                     {isPanelOpen ? (
                         <div className="starci-graph-view-panel" role="region" aria-label={labels.settings}>
-                            <SettingsPanel settings={settings} onChange={changeSettings} labels={labels} />
+                            <SettingsPanel settings={settings} onChange={changeSettings} labels={labels} hasClusters={hasSeveralClusters(shown.nodes, shown.edges)} />
                         </div>
                     ) : null}
                 </div>

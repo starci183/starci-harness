@@ -21,17 +21,17 @@ const world = (answers: Readonly<Record<string, () => unknown[]>> = {}) => {
 }
 
 test("a claim names the worker, the lease and the limit of the workspace, and answers the job with its token as a number", async () => {
-    const { claims, database, host } = world({ job_claim: () => [claimRow()] })
+    const { claims, database, host } = world({ job_take: () => [claimRow()] })
     assert.deepEqual(await claims.claim(PARAMS), { state: "claimed", job: claimedJob() })
-    assert.deepEqual(database.argsOf("job_claim"), [["mail", "mail", "key", "worker-1", new Date(host.at.getTime() + 60_000), '{"n":1}', host.at, "w-1", 4, "req-1", false, null, null]])
+    assert.deepEqual(database.argsOf("job_take"), [["mail", "mail", "key", "worker-1", new Date(host.at.getTime() + 60_000), '{"n":1}', host.at, "w-1", 4, "req-1", false, null, null, null, null]])
     await claims.claim({ ...PARAMS, topic: { principalId: "anna", root: "order-1" } })
-    assert.deepEqual(database.argsOf("job_claim")[1]?.slice(-2), ["anna", "order-1"])
+    assert.deepEqual(database.argsOf("job_take")[1]?.slice(-4), ["anna", "order-1", null, null])
 })
 
 test("what a claim, an end, a failure, a park and a resume changed is handed on; a claim that got nothing hands on nothing", async () => {
     const live = liveOf()
     const answers = { job_complete: () => [{ live }], job_fail: () => [{ live }], job_park: () => [{ live, alert_due: false, given_up: false, told: false }], job_resume: () => [{ live }] }
-    const database = new RecordingDatabase({ ...answers, job_claim: () => [{ ...claimRow(), live }] })
+    const database = new RecordingDatabase({ ...answers, job_take: () => [{ ...claimRow(), live }] })
     const frames = new RecordingFrames()
     const claims = new JobClaimService({ manager: database.manager, schema: "app_jobs" }, new RecordingHost(), { id: "w", leaseMs: 1000 }, frames)
     const write = { jobId: "1", expectedFencingToken: 1 }
@@ -42,19 +42,19 @@ test("what a claim, an end, a failure, a park and a resume changed is handed on;
     await claims.resume({ jobId: "1" })
     assert.deepEqual(frames.taken, Array.from({ length: 5 }, () => ({ manager: database.manager, live: [live] })))
     const held = new RecordingFrames()
-    const other = new RecordingDatabase({ job_claim: () => [{ outcome: "held", lease_expires_at: null, live: null }] })
+    const other = new RecordingDatabase({ job_take: () => [{ outcome: "held", lease_expires_at: null, live: null }] })
     await new JobClaimService({ manager: other.manager, schema: "app_jobs" }, new RecordingHost(), { id: "w", leaseMs: 1000 }, held).claim(PARAMS)
     assert.deepEqual(held.taken, [])
 })
 
 test("a job that cannot be claimed is over, or waits a time that fits the reason", async () => {
     const waitFor = async (row: object): Promise<readonly [string, number]> => {
-        const { claims } = world({ job_claim: () => [row] })
+        const { claims } = world({ job_take: () => [row] })
         const answer = await claims.claim(PARAMS)
         assert.ok(answer.state === "waits")
         return [answer.deferral.reason, answer.deferral.afterMs]
     }
-    assert.deepEqual(await world({ job_claim: () => [{ outcome: "done" }] }).claims.claim(PARAMS), { state: "over" })
+    assert.deepEqual(await world({ job_take: () => [{ outcome: "done" }] }).claims.claim(PARAMS), { state: "over" })
     assert.deepEqual(await world().claims.claim(PARAMS), { state: "over" })
     const [slot, slotMs] = await waitFor({ outcome: "busy" })
     assert.equal(slot, "slot")
@@ -68,7 +68,7 @@ test("a job that cannot be claimed is over, or waits a time that fits the reason
 })
 
 test("a parked job nobody was told of is answered with why it was set aside", async () => {
-    const { claims } = world({ job_claim: () => [claimRow({ outcome: "unalerted", failure_class: "config", error: "no key", parked_build: "b1", given_up: true, told: true })] })
+    const { claims } = world({ job_take: () => [claimRow({ outcome: "unalerted", failure_class: "config", error: "no key", parked_build: "b1", given_up: true, told: true })] })
     assert.deepEqual(await claims.claim(PARAMS), { state: "unalerted", job: claimedJob(), park: { failureClass: "config", reason: "no key", build: "b1" }, standing: { givenUp: true, told: true } })
 })
 
@@ -160,7 +160,7 @@ test("the key of a run changes with every claim, the key of an act never; a part
 })
 
 test("a delivery whose row the database does not have is over, and an error in the log", async () => {
-    const { claims, host } = world({ job_claim: () => [{ outcome: "unknown" }] })
+    const { claims, host } = world({ job_take: () => [{ outcome: "unknown" }] })
     assert.deepEqual(await claims.claim(PARAMS), { state: "over" })
     assert.deepEqual(host.lines.map(({ level, event }) => [level, event]), [["error", JOBS_LOG_EVENTS.DeliveryUnknown]])
 })

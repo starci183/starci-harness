@@ -5,7 +5,7 @@ import { mergeBase } from '../../api/git/merge-base.mjs';
 import { withoutGitLocalEnv } from '../../lib/git.mjs';
 import { sameText } from '../../lib/same-text.mjs';
 import { found, readJson, readText } from './read.mjs';
-import { baselineResetOf, resetPending } from './database-reset.mjs';
+import { baselineResetsOf, resetRetires } from './database-reset.mjs';
 import type { BaselineReset } from './database-reset.mjs';
 import { migrationStamp } from './database-migrations.mjs';
 import { DB_BASELINE_SHAPE, DB_ARCHIVE_MUTATED, MIGRATIONS_DIR, isArchivedMigration, migrationDatabase } from './database-constants.mjs';
@@ -106,18 +106,19 @@ function chainShapeFindings(repoRoot: string, active: Parsed, archived: Parsed) 
   return { findings, marked };
 }
 
-function archiveFindings(repoRoot: string, current: Parsed, archived: Parsed, marked: Parsed, prior: Parsed, git: Parsed, reset: BaselineReset | null = null) {
+function archiveFindings(repoRoot: string, current: Parsed, archived: Parsed, marked: Parsed, prior: Parsed, git: Parsed, resets: readonly BaselineReset[] = []) {
   if (!prior) return [];
-  // A declared one-time baseline reset not yet on the base branch retires the committed archive with the rest of the older chain (hfs.json db.baselineReset).
-  if (resetPending(reset, prior.files)) return [];
   const findings = [];
   const oldFiles = new Set(prior.files);
-  for (const file of prior.files.filter(isArchivedMigration)) {
+  // A declared one-time baseline reset not yet on the base branch retires the committed archive with the rest of the older chain (hfs.json
+  // db.baselineReset); the archive of a database whose own reset is already landed stays judged (resetRetires).
+  const judged = (file: string) => !resetRetires(resets, prior.files, file);
+  for (const file of prior.files.filter(isArchivedMigration).filter(judged)) {
     if (!current.has(file) || !sameText(readText(repoRoot, file), oldText(repoRoot, git, prior.revision, file))) {
       findings.push(found(DB_ARCHIVE_MUTATED, file, 'an archived migration is immutable: restore its committed path and content'));
     }
   }
-  for (const file of archived.filter((entry: Parsed) => !oldFiles.has(entry))) {
+  for (const file of archived.filter((entry: Parsed) => !oldFiles.has(entry)).filter(judged)) {
     const source = sourceOf(file);
     const newBaseline = marked.some((entry: Parsed) => chainOf(entry.file) === chainOf(file) && !oldFiles.has(entry.file));
     const moved = oldFiles.has(source) && !current.has(source);
@@ -158,6 +159,6 @@ export function databaseBaselineFindings({ repoRoot, files = [], all, isRoot, in
   const active = inventory.filter((file) => ACTIVE.test(file));
   const archived = inventory.filter(isArchivedMigration);
   const { findings, marked } = shapeFindings(repoRoot, active, archived);
-  findings.push(...archiveFindings(repoRoot, new Set(inventory), archived, marked, snapshot(repoRoot, git, base), git, baselineResetOf(readJson(repoRoot, 'hfs.json')?.db)));
+  findings.push(...archiveFindings(repoRoot, new Set(inventory), archived, marked, snapshot(repoRoot, git, base), git, baselineResetsOf(readJson(repoRoot, 'hfs.json')?.db)));
   return typeof inScope === 'function' ? findings.filter((finding) => inScope(finding.path) || finding.path === MIGRATIONS_DIR || inventory.some((file) => file.startsWith(`${MIGRATIONS_DIR}/`) && inScope(file))) : findings;
 }

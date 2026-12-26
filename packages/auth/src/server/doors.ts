@@ -46,9 +46,17 @@ export class AuthDoors {
     /** Email and password through the local strategy; the refresh token goes into the cookie. */
     async login(exchange: HttpExchange): Promise<AccessGrant> {
         const subject = await this.#deps.flows.authenticateLocal(exchange)
+        await this.#replaced(exchange)
         const tokens = await this.#deps.sessions.start(subject, this.#deps.cookie.deviceOf(exchange.req))
         this.#deps.cookie.issue(exchange.res, tokens, exchange.req)
         return accessOf(tokens)
+    }
+
+    /**
+     * Ends the session of the cookie a sign-in replaces: one browser holds one session.
+     */
+    async #replaced(exchange: HttpExchange): Promise<void> {
+        await this.#deps.sessions.end(this.#deps.cookie.read(exchange.req))
     }
 
     /** Rotates the cookie token and sets the successor (every refresh rotates, a racing one included); a cookie that cannot be used is cleared and the refusal rethrown. */
@@ -87,6 +95,7 @@ export class AuthDoors {
     async completeProvider(provider: string, exchange: HttpExchange): Promise<ProviderRedirect> {
         try {
             const completion = await this.#deps.flows.complete(provider, exchange)
+            await this.#replaced(exchange)
             const tokens = await this.#deps.sessions.start(completion.subject, this.#deps.cookie.deviceOf(exchange.req))
             this.#deps.cookie.issue(exchange.res, tokens, exchange.req)
             return { url: `${this.#deps.returnOrigin}${completion.next}`, statusCode: SEE_OTHER }

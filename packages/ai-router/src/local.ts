@@ -2,6 +2,7 @@ import { isPlainRecord } from "@starci/common"
 import { classifyFailure } from "./classify.ts"
 import { keysOf } from "./config.ts"
 import { AiRouterError } from "./errors.ts"
+import { redirectMessage } from "./outcome.ts"
 import { baseUrlOf, PROVIDER_PRESETS } from "./providers.ts"
 import { resolveSecret } from "./secrets.ts"
 import type { ErrorClass, FetchLike, ModelConfig, ProviderConfig } from "./types.ts"
@@ -104,7 +105,8 @@ async function get(url: string, options: LocalProbeOptions): Promise<Response> {
     const timeoutMs = options.timeoutMs ?? 5000
     const timer = setTimeout(() => { controller.abort(); }, timeoutMs)
     try {
-        return await fetchImpl(url, { method: "GET", headers: options.apiKey === undefined ? {} : { authorization: `Bearer ${options.apiKey}` }, signal: controller.signal })
+        // A call does not follow a redirect, so a check that did would call an address good that no call can use.
+        return await fetchImpl(url, { method: "GET", redirect: "manual", headers: options.apiKey === undefined ? {} : { authorization: `Bearer ${options.apiKey}` }, signal: controller.signal })
     } catch (error) {
         // The same classes a call's attempt gets: a server that does not answer is `network` (retryable), one that answers too late `timeout`.
         if (controller.signal.aborted) throw fail("timeout", `${url} did not answer within ${String(timeoutMs)} ms`)
@@ -115,6 +117,11 @@ async function get(url: string, options: LocalProbeOptions): Promise<Response> {
 }
 
 async function failureOf(url: string, response: Response): Promise<AiRouterError> {
+    const redirect = redirectMessage(response)
+    if (redirect !== undefined) {
+        await response.body?.cancel().catch(() => undefined)
+        return fail("transient", `${url} answered HTTP ${String(response.status)}: ${redirect}`, response.status)
+    }
     let body: unknown = ""
     try {
         const text = (await response.text()).slice(0, 4096)
@@ -129,8 +136,8 @@ async function failureOf(url: string, response: Response): Promise<AiRouterError
 /**
  * Asks a self-hosted server which models it holds, which is also its health check: `GET /v1/models`, and when that path
  * is absent (404) Ollama's `GET /api/tags`. A server that does not answer throws an `AiRouterError` of class `network` (or
- * `timeout`), the class a call's attempt gets, so a caller retries or falls back by class; any other refusal is classified by
- * the same table as a call's (`classifyFailure`).
+ * `timeout`), the class a call's attempt gets, so a caller retries or falls back by class. A redirect is refused as a call
+ * refuses it, naming the server to set; any other refusal is classified by the same table as a call's (`classifyFailure`).
  */
 export async function probeLocal(options: LocalProbeOptions = {}): Promise<LocalProbe> {
     const base = (options.baseUrl ?? PROVIDER_PRESETS.local.baseUrl ?? "").replace(/\/+$/, "")

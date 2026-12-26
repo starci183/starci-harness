@@ -45,8 +45,8 @@ pins:
     source: packages/next-data/package.json
     why: 'the SWR data helpers of every front end (fe-stack data): pollingRestart, the viewer and tenant key helpers, viewerSwrConfig and the viewer cache; each operation hook stays in the app and the package holds no component.'
   '@starci/grammar':
-    version: 0.64.136
-    range: '~0.64.136'
+    version: 0.64.137
+    range: '~0.64.137'
     group: starci
     install: registry
     side: fe
@@ -60,8 +60,8 @@ pins:
     source: packages/next-i18n/package.json
     why: 'the next-intl stack of every front end (fe-stack i18n): defineI18n over the locales of the app, the locale-negotiating proxy, the locale-aware navigation, the request config that loads the catalogs of the app and the locale read of the [locale] layout; the app keeps its message catalogs and writes none of the stack.'
   '@starci/eslint-canon-be':
-    version: 3.28.31
-    range: '~3.28.31'
+    version: 3.28.32
+    range: '~3.28.32'
     group: starci
     install: registry
     side: be
@@ -117,7 +117,7 @@ pins:
     source: packages/test-world/package.json
     why: 'the shared e2e library of every back end (R47, R48), a devDependency of every back end: the warm stack behind toxiproxy, the network-edge fakes, the Nest boot, the typed useTestWorld handle, useSandbox for contract specs and the outage lock. A fake declared https (defineHttpFake) serves TLS with the run''s ephemeral in-memory fake CA and publishes its PEM as w.fake.<name>.ca for the app''s own client to trust; verification is never turned off. The mail sink is real own infra (stacks.mail: the stack mailpit, one container per data slot, SMTP behind toxiproxy and its API read directly; world.mail lists, reads and waits for what the app sent, world.mail.refuse(sender|recipient|authentication) makes the sink refuse with a status, and world.infra.<svc>.stall() leaves a client waiting; a stack mail service is never faked, so an smtp fake beside it is refused by R47). Change data capture is real own infra (stacks.debezium with stacks.postgresql.logicalReplication and stacks.redis: WAL, one Debezium Server per slot, a Redis stream; world.infra.debezium cut, restore, restart, drain; never faked, R47). Kafka is real own infra (the one digest-pinned apache/kafka KRaft image, a broker listener and proxy per slot, slot-prefixed topics, consumer groups and client ids) and Postgres is schema-per-context (a schema and a login role per context in a shared database). Each worker has its own data slot (<ns>_w<k>) with its own databases, Keycloak realm, leased Redis DB, bucket/collection/topic prefixes, fakes host, toxiproxy proxies and outage lock; a run provisions the workers its selected kinds declare in .starcistacks/application-stacks.yaml (one when absent, at most 8), or STARCI_TEST_WORLD_WORKERS when asked for, and state file protocol 2 pairs exactly with @starci/jest-preset (TEST_WORLD_PAIR_MISMATCH otherwise). A modules world boots real peer apps beside its modules, world.apps.<name>.during(fn) is the outage of a peer app, w.keycloak.clientSecret(client) answers the run-generated secret of a confidential realm client, world.keycloak.events/sessions read the realm user events and live sessions, world.infra.postgresql.connection(name) takes one database connection down while the others serve, and world.resolve and scope.resolve take any Nest token. Every path a declaration names (`stack`, seeds, the realm, Dockerfiles) resolves from the app root (the directory of hfs.json); the globalSetup registers the path aliases as TypeScript resolves them. Its CLI main is exported at ./cli for starci app stack.'
   '@starci/ai-router':
-    version: 0.11.0
+    version: 0.11.1
     group: starci
     install: registry
     side: be
@@ -131,7 +131,7 @@ pins:
     source: packages/nest-kit/package.json
     why: 'the module definition of every back-end module: defineConfigurableModule and defineCapabilityModule return the module base class, the options token and the options types with their types stated, so a <x>.module-definition.ts is one call that the lint on stated export types (R368) and the duplicate-code check (R21) both accept; LazyRef<T> with @InjectLazy(token) and lazyProvider(token), the one legal break of a constructor cycle (R85: never ModuleRef, a static, a module let or a forwarder); @starci/jest-preset compiles it as an ESM-only dependency.'
   '@starci/auth':
-    version: 0.9.4
+    version: 0.9.5
     group: starci
     install: registry
     side: both
@@ -160,7 +160,7 @@ pins:
     source: packages/seed/package.json
     why: 'the data standard of a project: the StoreAdapter and DriverAdapter ports, one export written to several copies, the copy contract and the line protocol, with the store and driver contract suites (./testing) and the git driver (./git, with renderStandard and runStandardAdapter, the adapter of a standard that keeps raw/: R434); the starter back end implements StoreAdapter for its database in integrations/seed, the one importer of the package (R426, R90), and imports only its types.'
   '@starci/gallery':
-    version: 0.1.81
+    version: 0.1.82
     group: starci
     install: registry
     side: fe
@@ -181,14 +181,14 @@ pins:
     source: packages/bus/package.json
     why: 'the typed event bus of a back end: in-process EventEmitter2 or NATS JetStream, reached only through platform/event-bus or integrations/bus (R90).'
   '@starci/jobs':
-    version: 0.1.0
+    version: 0.1.1
     group: starci
     install: registry
     side: be
     source: packages/jobs/package.json
     why: 'the background jobs of a back end: the outbox and its relay over BullMQ, the claim and its fence, retries, parking and resuming, and the guard for outside effects; it refuses at its start a database that lacks its migrations. Reached only through platform/jobs (R90); starci app add queue|job declares it together with the Redis.'
   '@starci/hfs':
-    version: 6.18.97
+    version: 6.18.98
     group: starci
     install: registry
     side: both
@@ -364,7 +364,7 @@ pins:
     side: be
     why: 'the Postgres driver behind TypeORM; the reference app declares ^8.12.0 and resolves 8.23.1.'
   bullmq:
-    version: 6.3.11
+    version: 6.9.0
     group: framework
     side: be
     why: 'the queue transport of @starci/jobs, its own dependency (R212); an app pins it only while it still has a platform/queue of its own.'
@@ -616,7 +616,7 @@ pins:
     side: fe
     why: 'the code editor (fe-stack code).'
   'mermaid':
-    version: 11.16.0
+    version: 11.16.1
     group: ui
     side: fe
     why: 'runtime dependency of @starci/grammar for MermaidDiagram (fe-stack diagrams), imported lazily on the first diagram and themed from the grammar root; apps render diagrams through MermaidDiagram and never import mermaid.'
@@ -676,6 +676,11 @@ pins:
     group: framework
     side: be
     why: 'an npm override of every app root and of the examples, never a declared dependency: @nestjs/platform-express 11.2.x (and 12.x) depends on exactly multer 2.4.0, which npm audit --audit-level=high reports (GHSA-q7qp-rjg7-q26m, a denial of service through a pending asynchronous fileFilter after request teardown, published 2026-10-24). 2.5.0 is the fixed release on the same major. DROP this pin and the override when a @nestjs/platform-express release depends on multer 2.5.0 or later.'
+  'ws':
+    version: 8.23.1
+    group: framework
+    side: be
+    why: 'an npm override of every app root, never a declared dependency: @nestjs/graphql 13.x depends on exactly ws 8.21.3, which npm audit --audit-level=high reports (GHSA-37g9-w4hg-h9qr, memory exhaustion through unbounded automatic pongs, fixed in 8.23.0). 8.23.1 is a fixed release on the same major, the one @nestjs/graphql 14 takes. DROP this pin and the override when @nestjs/graphql 14 is adopted.'
   '@nestjs/apollo':
     version: 13.4.5
     group: framework

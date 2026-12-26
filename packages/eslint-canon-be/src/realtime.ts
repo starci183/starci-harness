@@ -26,7 +26,7 @@ import { walk } from "./lib/ast.ts"
 import { aliasTarget, callsOf, hasClassDecorator, injectedMembers, methodsDecoratedBy, parametersOf } from "./lib/doors.ts"
 import { hfsOf } from "./lib/hfs.ts"
 import { decoratorCallee } from "./lib/import-source.ts"
-import { baseName, isOwnedType, ownerNameOf } from "./lib/ports.ts"
+import { baseName, isJobFollowType, isOwnedType, JOB_FOLLOW_CALLS, ownerNameOf } from "./lib/ports.ts"
 import { originsOfType, typed } from "./lib/types.ts"
 import ts from "typescript"
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
@@ -61,6 +61,8 @@ const isHidden = (symbol: ts.Symbol): boolean => (symbol.declarations ?? []).som
  * public method and every public method answering an rxjs `Observable`. What the class IS comes from its type, never its name.
  */
 const isStreamReadService = (context: Context, hfs: HfsView, node: Node): boolean => {
+    // The follow service of `@starci/jobs` reads the job rows and streams them; it answers a Promise, so a refusal comes before the response.
+    if (isJobFollowType(context, node)) return true
     const { checker, toTs } = typed(context)
     const tsNode = toTs(node)
     if (!tsNode) return false
@@ -259,6 +261,43 @@ const checkMethodTopics = (context: Context, hfs: HfsView, method: TSESTree.Meth
     }
 }
 
+/** The decorators of a parameter that hand the handler what the client sent. */
+const CLIENT_INPUT = new Set(["Body", "Headers", "Param", "Query", "Req", "Request"])
+
+/** True when the identifier is a parameter the app's own decorator fills (`@WorkspaceId()`): no decorator of a package, and no client input. */
+const isOwnDecorated = (context: Context, identifier: TSESTree.Identifier, method: TSESTree.MethodDefinition): boolean => parametersOf(method).some((param) => {
+    const target = param.type === "AssignmentPattern" ? param.left : param
+    if (target.type !== "Identifier" || !resolvesTo(context, identifier, new Set<Node>([target]))) return false
+    const decorators = param.decorators ?? []
+    return decorators.length > 0 && decorators.every((decorator) => {
+        const callee = decoratorCallee(decorator)
+        if (callee?.type !== "Identifier" || CLIENT_INPUT.has(callee.name)) return false
+        const declarations = aliasTarget(context, callee)?.getDeclarations() ?? []
+        return declarations.length > 0 && declarations.every((declaration) => !declaration.getSourceFile().fileName.includes("/node_modules/"))
+    })
+})
+
+/** A call of the job follow service acts for the authenticated principal, and names an owner no client chose. */
+const checkFollowRequests = (context: Context, hfs: HfsView, method: TSESTree.MethodDefinition): void => {
+    const principals = principalParameters(context, hfs, method, false)
+    const isPrincipal = (node: Node | undefined): boolean => node?.type === "Identifier" && resolvesTo(context, node, principals)
+    for (const { call, receiver, method: called } of callsOf(method)) {
+        if (receiver === null || called === null || !JOB_FOLLOW_CALLS.has(called) || !isJobFollowType(context, receiver)) continue
+        const [request] = call.arguments
+        const members = request?.type === "ObjectExpression" ? request.properties : []
+        const valueOf = (name: string): Node | undefined => {
+            for (const member of members) {
+                if (member.type === "Property" && !member.computed && member.key.type === "Identifier" && member.key.name === name) return member.value
+            }
+            return undefined
+        }
+        const owner = valueOf("principalId")
+        const ownerIsServers = (owner?.type === "MemberExpression" && !owner.computed && owner.property.type === "Identifier" && owner.property.name === "id" && isPrincipal(owner.object))
+            || (owner?.type === "Identifier" && isOwnDecorated(context, owner, method))
+        if (members.some((member) => member.type === "SpreadElement") || !isPrincipal(valueOf("caller")) || !ownerIsServers) context.report({ node: call, messageId: "followScope" })
+    }
+}
+
 /** The topic a client subscribes to is built from the principal the handler receives. */
 export const realtimeTopicScope: RuleModule = {
     meta: {
@@ -266,6 +305,7 @@ export const realtimeTopicScope: RuleModule = {
         docs: { description: "The topic passed to `RealtimeHub.subscribe` is built from the handler's `@CurrentPrincipal()` parameter or the push-only stream's platform `Principal` parameter." },
         schema: [],
         messages: {
+            followScope: "This call of the job follow service takes its identity from the wrong place. Write the request as an object literal: `caller` is the `@CurrentPrincipal()` parameter, and `principalId` is `principal.id` or a parameter filled by a decorator of the app (`@WorkspaceId()`), never a value of the query, the body, a path or a header. Only `roots` comes from the client.",
             serviceScope: "The call to the stream read service does not pass the principal. A realtime handler takes `@CurrentPrincipal() principal` and hands it to the service (`this.stream.open(principal, ...)`), which builds the principal-first topic and checks membership before it reads anything; a call that takes only a client selector is a leak.",
             scope: "The topic of this `subscribe` is not built from the principal. A realtime handler takes `@CurrentPrincipal() principal`, or a push-only stream takes the platform `Principal`, and subscribes to a topic made from `principal.id` (plus any verified id), so one client cannot listen to another's channel. A topic taken only from client input is a leak.",
         },
@@ -278,7 +318,10 @@ export const realtimeTopicScope: RuleModule = {
         return {
             ClassDeclaration(node) {
                 const handlers = methodsDecoratedBy(context, node, source, name)
-                for (const method of handlers) checkMethodTopics(context, hfs, method, false)
+                for (const method of handlers) {
+                    checkMethodTopics(context, hfs, method, false)
+                    checkFollowRequests(context, hfs, method)
+                }
                 if (role !== "gateway") return
                 for (const method of streamMethods(context, node)) {
                     if (!handlers.includes(method)) checkMethodTopics(context, hfs, method, true)

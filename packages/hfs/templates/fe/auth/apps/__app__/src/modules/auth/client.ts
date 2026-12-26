@@ -28,4 +28,9 @@ export const authClient: AuthClient = {
         return undefined
     },
     onChange: (listener) => auth.subscribe(() => listener(sessionOf(auth.getSnapshot().user))),
+    onUnreachable: (listener) => {
+        const report = (): void => listener(auth.getSnapshot().unreachable === true)
+        report()
+        return auth.watch(report)
+    },
 }

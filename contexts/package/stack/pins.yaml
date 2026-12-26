@@ -16,16 +16,17 @@ pins:
   '@starci/visual-effects': {version: 0.1.2, group: starci, side: fe, install: registry, why: "the visual effects of a front end over the Grammar theme, confetti first, on an overlay canvas of their own and skipped for reduced motion"}
   '@starci/object-storage': {version: 0.3.6, group: starci, side: be, install: registry, why: "object storage of a back end: the ObjectStorage port over S3-compatible storage; the only importer of the AWS S3 client libraries"}
   '@starci/nest-kit': {version: 0.2.10, group: starci, side: be, install: registry, why: "the module definition of every back-end module: defineConfigurableModule and defineCapabilityModule, one typed call per <x>.module-definition.ts; LazyRef and @InjectLazy, the one legal break of a constructor cycle"}
-  '@starci/auth': {version: 0.9.4, group: starci, side: both, install: registry, why: "the sign-in package: the server module with its sign-in providers, the front-end clients, contracts and test doubles with the fake issuer; the only importer of the identity libraries"}
+  '@starci/auth': {version: 0.9.5, group: starci, side: both, install: registry, why: "the sign-in package: the server module with its sign-in providers, the front-end clients, contracts and test doubles with the fake issuer; the only importer of the identity libraries"}
   '@starci/mail': {version: 0.3.4, group: starci, side: be, install: registry, why: "outgoing mail of a back end: the Mailer port over SMTP with timeouts, required STARTTLS, attachments, a shared SMTP target policy, coded errors, typed render helpers; the only importer of nodemailer"}
   '@starci/monitor': {version: 0.1.2, group: starci, side: both, install: registry, why: "monitoring from inside an app: metrics of the requests, the database, the calls to others and the jobs without work of the app, its own metrics with closed labels, errors to a Sentry-compatible tracker, traces over OTLP; ./browser and ./next for a front end; the only importer of the Prometheus, Sentry, OpenTelemetry and web-vitals libraries"}
+  '@starci/kubernetes': {version: 0.3.0, group: starci, side: be, install: registry, why: "Kubernetes of a back end over @kubernetes/client-node: one-off Jobs with secure pod defaults, workloads, a closed list of objects, exec and followed logs, clusters opened per use from a kubeconfig text through a tunnel, the narrowest RBAC; the only importer of the client"}
   '@starci/bus': {version: 0.2.2, group: starci, side: be, install: registry, why: "dual-adapter event bus of a back end: EventEmitterTransportAdapter over eventemitter2 for 1-Core server deployments, NatsJetStreamTransportAdapter over nats for multi-service deployments, transactional outbox relay and inbox dedupe ports; the only back-end importer of eventemitter2 and nats"}
-  '@starci/jobs': {version: 0.1.0, group: starci, side: be, install: registry, why: "the background jobs of a back end: the outbox and its relay over BullMQ, the claim and its fence, retries, parking and resuming, and the guard for outside effects; it refuses a database that lacks its migrations; reached only through platform/jobs"}
+  '@starci/jobs': {version: 0.1.1, group: starci, side: be, install: registry, why: "the background jobs of a back end: the outbox and its relay over BullMQ, the claim and its fence, retries, parking and resuming, and the guard for outside effects; it refuses a database that lacks its migrations; reached only through platform/jobs"}
   '@starci/seed': {version: 0.3.5, group: starci, side: both, install: registry, why: "the data standard of a project: the store and driver ports, one export written to several copies, the copy contract and the line protocol, in-memory references with the store and driver contract suites (./testing) and the git driver (./git: renderStandard and runStandardAdapter for a standard that keeps raw/ and an adapter, seed-standard in plaintext, seed-backup sealed with sops and age, the 500 MiB snapshot cap); depends on @starci/common for DomainError"}
-  '@starci/gallery': {version: 0.1.81, group: starci, side: fe, install: registry, why: "the screenshot gallery of an app as one Vite config over the Grammar: the pages, the design canvas frames beside the shots, the status of each screen, its states and explanation, the flow map"}
-  '@starci/grammar': {version: 0.64.136, range: '~0.64.136', group: starci, side: fe, install: registry, why: "the grammar package an app composes (grammars core and offset-pop)"}
+  '@starci/gallery': {version: 0.1.82, group: starci, side: fe, install: registry, why: "the screenshot gallery of an app as one Vite config over the Grammar: the pages, the design canvas frames beside the shots, the status of each screen, its states and explanation, the flow map"}
+  '@starci/grammar': {version: 0.64.137, range: '~0.64.137', group: starci, side: fe, install: registry, why: "the grammar package an app composes (grammars core and offset-pop)"}
   '@starci/next-i18n': {version: 0.1.4, group: starci, side: fe, install: registry, why: "the next-intl stack of a front end: defineI18n, the locale proxy, the navigation, the request config and the locale read of the [locale] layout; the app keeps its catalogs"}
-  '@starci/eslint-canon-be': {version: 3.28.31, range: '~3.28.31', group: starci, side: be, install: registry, why: "the back-end ESLint canon"}
+  '@starci/eslint-canon-be': {version: 3.28.32, range: '~3.28.32', group: starci, side: be, install: registry, why: "the back-end ESLint canon"}
   '@starci/eslint-canon-fe': {version: 9.22.29, range: '~9.22.29', group: starci, side: fe, install: registry, why: "the universal front-end ESLint canon"}
   '@starci/eslint-grammar': {version: 0.64.20, range: '~0.64.20', group: starci, side: fe, install: registry, why: "the Grammar component API lint, one package for every family: every Grammar API check and the Fragment law, versioned with @starci/grammar"}
   '@starci/stylelint-canon': {version: 2.10.5, group: starci, side: fe, install: registry, why: "the front-end stylelint canon"}
@@ -33,8 +34,8 @@ pins:
   '@starci/prettier-config': {version: 1.1.2, group: starci, side: both, install: registry}
   '@starci/jest-preset': {version: 2.13.0, group: starci, side: be, install: registry, why: "the back-end Jest preset; pairs exactly with @starci/test-world"}
   '@starci/test-world': {version: 2.2.11, group: starci, side: be, install: registry, why: "the back-end e2e world; pairs exactly with @starci/jest-preset"}
-  '@starci/ai-router': {version: 0.11.0, group: starci, side: be, install: registry, why: "the AI pool router module of a back end; jest-preset compiles it as ESM"}
-  '@starci/hfs': {version: 6.18.97, group: starci, side: both, install: registry, why: "the app implementation starci-harness runs for starci app"}
+  '@starci/ai-router': {version: 0.11.1, group: starci, side: be, install: registry, why: "the AI pool router module of a back end; jest-preset compiles it as ESM"}
+  '@starci/hfs': {version: 6.18.98, group: starci, side: both, install: registry, why: "the app implementation starci-harness runs for starci app"}
   '@langchain/core': {version: 1.3.5, group: framework, side: be, why: "the LangChain core of the one AI integration (contexts/code/be/ai/chain.yaml)"}
   '@langchain/openai': {version: 1.8.2, group: framework, side: be, why: "ChatOpenAI and OpenAIEmbeddings of the one AI integration, pointed at the ai-router gateway"}
   openai: {version: 7.62.0, group: framework, side: be, why: "the official OpenAI SDK of the bring-your-own-key streaming integration integrations/ai-byok, a workspace's own key only (`code/be/ai/gateway`)"}
@@ -70,7 +71,7 @@ pins:
   '@nestjs/typeorm': {version: 11.0.3, group: framework, side: be, why: "the Nest bridge of TypeORM"}
   typeorm: {version: 0.3.31, group: framework, side: be, why: "the one ORM of a back end"}
   pg: {version: 8.23.1, group: framework, side: be, why: "the Postgres driver behind TypeORM and the realtime Postgres hub"}
-  bullmq: {version: 6.3.11, group: framework, side: be, why: "the queue transport of @starci/jobs, its dependency; an app pins it only while it has a platform/queue of its own"}
+  bullmq: {version: 6.9.0, group: framework, side: be, why: "the queue transport of @starci/jobs, its dependency; an app pins it only while it has a platform/queue of its own"}
   reflect-metadata: {version: 0.2.2, group: framework, side: be}
   rxjs: {version: 7.8.2, group: framework, side: be}
   tslib: {version: 2.9.1, group: framework, side: be, why: "the helper runtime the TypeScript emit references (importHelpers); one copy for the whole install, held by a root override over the exact 2.8.1 that @nestjs 11 declares"}
@@ -119,7 +120,7 @@ pins:
   beautiful-mermaid: {version: 1.1.3, group: ui, side: fe, why: "an optional peer of the grammar's core markdown ext: mermaid drawn to SVG in Node at import time (/core/ext/markdown/prerender); apps never import it"}
   react-shiki: {version: 0.9.2, group: ui, side: fe}
   '@monaco-editor/react': {version: 4.7.0, group: ui, side: fe}
-  mermaid: {version: 11.16.0, group: ui, side: fe, why: "an exact dependency of the grammar's MermaidDiagram"}
+  mermaid: {version: 11.16.1, group: ui, side: fe, why: "an exact dependency of the grammar's MermaidDiagram"}
   hls.js: {version: 1.7.4, group: ui, side: fe, why: "an exact dependency of the grammar's Video (HLS where the platform has no native playback), loaded by dynamic import; apps never import it"}
   dashjs: {version: 5.3.0, group: ui, side: fe, why: "an exact dependency of the grammar's Video (MPEG-DASH), loaded by dynamic import; apps never import it"}
   mdast-util-from-markdown: {version: 2.1.0, group: ui, side: fe, why: "an exact dependency of the grammar's Markdown (course content parsed to a syntax tree and mapped to grammar parts); apps never import it"}
@@ -131,6 +132,7 @@ pins:
   '@nestjs/graphql': {version: 13.4.5, group: framework, side: be, why: "the GraphQL transport; held on the 13 line with an accepted advisory until the 14 upgrade"}
   '@graphql-tools/utils': {version: 12.1.0, group: framework, side: be, why: "an override of every app root, never a dependency: closes an advisory under @nestjs/graphql 13; drop with the 14 upgrade"}
   multer: {version: 2.5.0, group: framework, side: be, why: "an override of every app root, never a dependency: closes an advisory under @nestjs/platform-express; drop when Nest depends on a fixed release"}
+  ws: {version: 8.23.1, group: framework, side: be, why: "an override of every app root, never a dependency: closes an advisory under @nestjs/graphql 13; drop with the 14 upgrade"}
   '@nestjs/apollo': {version: 13.4.5, group: framework, side: be, why: "the Apollo driver, on the @nestjs/graphql line"}
   '@aws-sdk/client-s3': {version: 3.1194.0, group: framework, side: be, why: "the S3 client inside @starci/object-storage, the one ObjectStorage adapter (MinIO); the package depends on it at exactly this version and no app file imports it"}
   '@aws-sdk/s3-request-presigner': {version: 3.1194.0, group: framework, side: be, why: "signs presigned PUT and GET inside @starci/object-storage; the client-s3 release; no app file imports it"}

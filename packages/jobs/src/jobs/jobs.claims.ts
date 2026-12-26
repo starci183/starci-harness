@@ -12,7 +12,7 @@ import type { JobsHost } from "../host.ts"
 import { NO_FRAMES } from "../live/live.frames.ts"
 import type { JobFrames, LiveRow } from "../live/live.frames.ts"
 import type { JobsStore } from "../schema-version.ts"
-import { insideFence, managerInFence } from "./fence.scope.ts"
+import { inFence, managerInFence } from "./fence.scope.ts"
 import { isRunKey } from "./jobs.contracts.ts"
 import type { AdvanceWrite, ClaimAnswer, ClaimedJob, ClaimParams, FailWrite, GuardedWrite, ParkedJob, ParkResult, ParkWrite, ResumedJob, ResumeFilter, RunKey } from "./jobs.contracts.ts"
 import { JOBS_LOG_EVENTS } from "./jobs.log-events.ts"
@@ -21,7 +21,7 @@ import type { FencedWork, JobClaims, ScopedWork } from "./jobs.port.ts"
 /** The most times the sweep hands one job back by itself; a person and a new build are not bound by it. */
 export const RESUME_SWEEP_MAX = 3
 
-/** From this claim of a job on a stop gives no start back: a job that itself makes its process stop is set aside in the end. */
+/** From this claim of a job on, counted since it was last handed back, a stop gives no start back: a job that itself makes its process stop is set aside in the end. */
 export const LET_GO_TOKENS_MAX = 20
 
 /** The rest before the sweep first hands a job back, in seconds; it doubles with every resume. */
@@ -38,9 +38,9 @@ const HELD_MAX_MS = 30_000
 /** How long the jobs of a stopped workspace wait before they ask again. */
 const INERT_WAIT_MS = 60_000
 
-/** What `job_claim` answers; a bigint arrives as text. */
+/** What `job_take` answers; a bigint arrives as text. */
 type ClaimRow =
-    | { readonly outcome: "done" | "unknown" | "busy" | "inert" }
+    | { readonly outcome: "done" | "outdated" | "unknown" | "busy" | "inert" }
     | { readonly outcome: "held"; readonly lease_expires_at: Date | null }
     | (LiveRow & {
           readonly outcome: "claimed" | "unalerted"
@@ -159,15 +159,16 @@ export class JobClaimService implements JobClaims {
     }
 
     async claim(params: ClaimParams): Promise<ClaimAnswer> {
-        const { kind, job, jobKey, workspaceId, workspaceLimit, correlationId, payload, personOnly, topic } = params
+        const { kind, job, jobKey, workspaceId, workspaceLimit, correlationId, payload, personOnly, sweepPauseMaxSeconds, topic, resumeCount } = params
         const now = this.#now()
-        const [row] = await this.#call<ClaimRow>("job_claim", [
+        const [row] = await this.#call<ClaimRow>("job_take", [
             kind, job, jobKey, this.#options.id, this.#leaseEnd(now), JSON.stringify(payload), now, workspaceId, workspaceLimit, correlationId, personOnly,
-            topic?.principalId ?? null, topic?.root ?? null,
+            topic?.principalId ?? null, topic?.root ?? null, resumeCount ?? null, sweepPauseMaxSeconds ?? null,
         ])
         switch (row?.outcome) {
             case undefined:
             case "done":
+            case "outdated":
                 return { state: "over" }
             case "unknown":
                 this.#host.logger.error(JOBS_LOG_EVENTS.DeliveryUnknown, undefined, { queue: kind, job, jobKey })
@@ -187,10 +188,10 @@ export class JobClaimService implements JobClaims {
     }
 
     async advance(write: AdvanceWrite): Promise<void> {
-        await this.#guarded(managerInFence(write.jobId, this.#store.manager), "job_advance", write, [write.step, this.#now()])
+        await this.#guarded(managerInFence(write, this.#store.manager), "job_advance", write, [write.step, this.#now()])
     }
 
-    async complete(write: GuardedWrite, tx: EntityManager = managerInFence(write.jobId, this.#store.manager)): Promise<void> {
+    async complete(write: GuardedWrite, tx: EntityManager = managerInFence(write, this.#store.manager)): Promise<void> {
         await this.#guarded(tx, "job_complete", write, [this.#now()])
     }
 
@@ -226,12 +227,8 @@ export class JobClaimService implements JobClaims {
         return rows.length === 1
     }
 
-    /** Inside a transaction that holds the fence of this job already it is a savepoint of that one. */
     withFence<T>(job: GuardedWrite, work: FencedWork<T>): Promise<T> {
-        return managerInFence(job.jobId, this.#store.manager).transaction(async (tx) => {
-            await this.#guarded(tx, "job_fence", job, [])
-            return insideFence({ jobId: job.jobId, tx }, () => work(tx))
-        })
+        return inFence(job, this.#store.manager, (tx) => this.#guarded(tx, "job_fence", job, []), work)
     }
 
     finish<T>(job: GuardedWrite, work: FencedWork<T>): Promise<T> {

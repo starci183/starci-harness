@@ -1665,7 +1665,7 @@ DB_FUNCTION_MISSING:
   meaning_vi: "File `<path>` gọi theo tên một hàm (ví dụ `public.queue_write`) mà không migration đang hiệu lực nào tạo ra. Code vẫn biên dịch và unit spec vẫn xanh, nhưng lần gọi đầu tiên sẽ lỗi."
   causes_vi:
     - "Vi phạm R332: một năng lực (queue, jobs, event bus) được chép sang mà thiếu migration của nó, thường là khi tách database."
-  nextStep_vi: "Thêm migration của năng lực đó vào `db/migrations/<database>/` của database mà lời gọi chạy trên đó (mẫu: queue-outbox.sql.tpl, jobs.sql.tpl), đúng schema của database."
+  nextStep_vi: "Thêm migration của năng lực đó vào `db/migrations/<database>/` của database mà lời gọi chạy trên đó (mẫu: queue-outbox.sql.tpl, jobs.sql.tpl, jobs-retry.sql.tpl), đúng schema của database."
   kind: check-finding
 
 BE_WORKER_START_EXIT:

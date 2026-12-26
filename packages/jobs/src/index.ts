@@ -37,8 +37,11 @@ export type {
     GuardedWrite,
     JobPark,
     JobProgressState,
+    JobRetryAnswer,
+    JobRetryOutcome,
     JobState,
     JobStateRow,
+    JobWaitsFor,
     LongFlowAlert,
     ParkedFlowAlert,
     ParkedJob,
@@ -50,11 +53,11 @@ export type {
     RunKey,
 } from "./jobs/jobs.contracts.ts"
 export { defineJob, defineTickJob } from "./jobs/jobs.definition.ts"
-export type { JobDefinition, JobProgressDeclaration, JobProgressTopic, JobTickPayload } from "./jobs/jobs.definition.ts"
+export type { JobDefinition, JobEndlessSweep, JobProgressDeclaration, JobProgressTopic, JobTickPayload } from "./jobs/jobs.definition.ts"
 export { JOB_LADDERS, pauseAfter } from "./jobs/jobs.ladders.ts"
 export type { JobLadder, JobLadderName } from "./jobs/jobs.ladders.ts"
 export { JOBS_LOG_EVENTS } from "./jobs/jobs.log-events.ts"
-export type { ClosedJobItems, FencedWork, FlowAlerts, JobClaims, JobProcessorRegistry, JobProgress, JobStates, JobStep, ScopedWork } from "./jobs/jobs.port.ts"
+export type { ClosedJobItems, FencedWork, FlowAlerts, JobClaims, JobProcessorRegistry, JobProgress, JobRetries, JobRetryOptions, JobStates, JobStep, ScopedWork } from "./jobs/jobs.port.ts"
 export type { JobPruneCounts, JobPruneService } from "./jobs/jobs.prune.ts"
 export { PARKED_JOBS_SWEEP_JOB, ParkedJobResumerService } from "./jobs/jobs.resume.ts"
 export type { ParkedJobResumeRequestsService } from "./jobs/jobs.resume.ts"
@@ -68,6 +71,7 @@ export {
     InjectJobProcessorRegistry,
     InjectJobProgress,
     InjectJobPrune,
+    InjectJobRetries,
     InjectJobStates,
     InjectParkedJobResumeRequests,
     InjectQueueOutbox,
@@ -76,6 +80,7 @@ export {
     JOB_PROCESSOR_REGISTRY,
     JOB_PROGRESS,
     JOB_PRUNE,
+    JOB_RETRIES,
     JOB_STATES,
     PARKED_JOB_RESUME_REQUESTS,
 } from "./jobs/jobs.tokens.ts"

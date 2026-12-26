@@ -3,10 +3,10 @@ answer: The app, as an ordinary feature behind its own authorization; the harnes
 rows:
   - { when: the list, then: "`JobClaims.awaitingFix()`, one item for each `ParkedJob`, with its class and its reason" }
   - when: the action "resume now"
-    then: "`ParkedJobResumeRequestsService.request(jobId)`; `false` or 0 means it was no longer parked: say so and refresh"
+    then: "`JobRetries.retryById(tx, jobId, { by })`; its answer says whether it was started, runs already, is over or needs the person's word on a lost act (`code/be/jobs/person-retry`)"
   - when: the one item of an episode
     then: "`FlowAlerts`, bound to the app's notification of the same person, leads to this page"
   - { when: a job stays stopped, then: "the page waits for the person: it never resumes one by itself" }
 why: The harness would only guess who may resume what.
 held: [ review ]
-see: [ code/be/jobs/resume, code/be/jobs/person-item, code/be/api-auth/default-deny ]
+see: [ code/be/jobs/person-retry, code/be/jobs/resume, code/be/jobs/person-item, code/be/api-auth/default-deny ]

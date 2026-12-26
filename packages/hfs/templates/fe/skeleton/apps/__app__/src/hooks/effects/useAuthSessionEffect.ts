@@ -2,13 +2,29 @@
 
 import { useEffect } from "react"
 import { authClient } from "@/modules/auth"
-import { sessionChanged, useAppDispatch } from "@/redux"
+import { reachChanged, sessionChanged, sessionLate, useAppDispatch } from "@/redux"
+
+/** How long the first answer may take before the sign-in form stops waiting for it. */
+const LATE_AFTER_MS = 1000
 
 /**
  * Keeps the redux session slice equal to modules/auth by subscribing to its session events: the subscription reports the
- * session the reader has now, then every change. It starts no load of its own; the unsubscribe ends it.
+ * session the reader has now, then every change, and whether the back end could be reached. A first answer that is late is
+ * said so, and the sign-in form stands without it. The unsubscribes and the cleared timer end it.
  */
 export const useAuthSessionEffect = (): void => {
     const dispatch = useAppDispatch()
-    useEffect(() => authClient.onChange((session) => dispatch(sessionChanged(session))), [dispatch])
+    useEffect(() => {
+        const late = setTimeout(() => dispatch(sessionLate()), LATE_AFTER_MS)
+        const stopSession = authClient.onChange((session) => {
+            clearTimeout(late)
+            dispatch(sessionChanged(session))
+        })
+        const stopReach = authClient.onUnreachable((unreachable) => dispatch(reachChanged(unreachable)))
+        return () => {
+            clearTimeout(late)
+            stopSession()
+            stopReach()
+        }
+    }, [dispatch])
 }

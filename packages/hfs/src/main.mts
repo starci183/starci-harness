@@ -265,7 +265,7 @@ const PARSED: Record<string, ParsedVerb> = {
   add: {
     run: addMain, ...ADD_FLAGS, list: ['--inject'],
     forms: [
-      { operands: '<api|webhook|realtime|saga|job|reactor|queue|projection|cli|table|app|connection|block|frame|composite|branch|leaf|page|overlay|layout> <name>', only: ADD_FLAGS },
+      { operands: '<api|webhook|realtime|saga|job|job-progress|reactor|queue|projection|cli|table|app|connection|block|frame|composite|branch|leaf|page|overlay|layout> <name>', only: ADD_FLAGS },
       { operands: 'service <dir> <name>', only: { list: ['--inject'] } },
       { operands: 'spec <file>.service.ts', flags: [] },
       { operands: 'image', flags: [] },
@@ -1169,7 +1169,9 @@ async function formatTouched(repoRoot: string, before: Map<string, string>, pret
 }
 
 async function addMain(opts: Opts, { cwd: repoRoot, stdout: out, prettier }: AppIo): Promise<number> {
-  const [noun, name, ...extra] = opts.positional;
+  const [noun, given, ...extra] = opts.positional;
+  // an app has one job-progress door, so the noun names it
+  const name = given ?? (noun === 'job-progress' ? noun : undefined);
   if (noun !== undefined) requireSides(repoRoot, addNounSides(noun, { fe: booleanFlag(opts, 'fe') === true, kind: valueFlag(opts, 'kind') }), `starci app add ${noun}`);
   if (noun !== undefined && ADD_FILE_NOUNS.includes(noun)) return addFileNoun(noun, opts, repoRoot, out);
   if (opts.inject !== undefined) throw new UsageError(`starci app add ${noun ?? '<noun>'} takes no --inject; only add service does`);

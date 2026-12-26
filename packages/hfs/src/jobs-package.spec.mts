@@ -1,5 +1,5 @@
 // The jobs package (R90 BE_INFRA_OWNER): @starci/jobs is owned by platform/jobs alone, the stack pins it at its own package version, and what the
-// generator lays into an app is the package's own: the first migration byte for byte, and no import of the broker behind it.
+// generator lays into an app is the package's own: each migration byte for byte, and no import of the broker behind it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -28,9 +28,10 @@ test('the stack and the scaffold pin @starci/jobs, bullmq and ioredis at what th
   for (const client of ['bullmq', 'ioredis']) assert.equal(stack[client].version, declared.dependencies[client], client);
 });
 
-test('the migration an app gets is the first migration of the package', () => {
-  assert.equal(text(PATTERNS, 'jobs', 'platform', 'jobs.sql.tpl'), text(PACKAGE, 'migrations', '0001_jobs.sql'));
-  assert.deepEqual(fs.readdirSync(path.join(PACKAGE, 'migrations')), ['0001_jobs.sql'], 'a second migration needs its copy beside the first, and the generator has to lay both');
+test('the migrations an app gets are those of the package', () => {
+  const copies = { '0001_jobs.sql': 'jobs.sql.tpl', '0002_retry.sql': 'jobs-retry.sql.tpl' };
+  for (const [file, copy] of Object.entries(copies)) assert.equal(text(PATTERNS, 'jobs', 'platform', copy), text(PACKAGE, 'migrations', file));
+  assert.deepEqual(fs.readdirSync(path.join(PACKAGE, 'migrations')).sort(), Object.keys(copies), 'a further migration needs its copy beside these, and the generator has to lay all of them');
 });
 
 test('no template of a queue or a job imports the broker, and only the glue imports the package', () => {

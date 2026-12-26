@@ -1,16 +1,21 @@
 ask: How does a client follow the progress of jobs?
-answer: Through one door of the app for all jobs. It returns one call of the app's stream read service, for the root of one chain, a
-  bounded set of roots, or the workspace, on one connection.
+answer: "Through one door of the app for all jobs, `features/realtime/job-progress`: a server-sent stream of one call,
+  `follow({ caller, principalId, roots })` of `JobFollow` of `@starci/jobs`, for one chain or a set of at most 20. A whole workspace cannot be followed."
 rows:
-  - when: a client opens it late or again
-    then: first the current state of each job from its row, with the time of its next try, then the live frames
+  - { when: a client opens it late or again, then: "every open starts with a `snapshot` of the jobs, with the time of the next try, then `job` for each change and `beat` when nothing changed; there is no `Last-Event-ID`" }
+  - { when: the caller, then: "`principalId` is the authenticated principal or comes from the app's own decorator, never from the body, a header or the query as sent" }
+  - { when: refusing a follower, then: "a guard of the door calls `assertMayFollow` of the same request before the stream begins, registered as `APP_GUARD` after the guard that authenticates: a refusal inside the returned promise would answer 200 behind an interceptor. `follow` refuses too" }
+  - { when: who may follow, then: "the app gives `followAccess` to `JobsModule.register`; without it nobody may" }
+  - { when: more than one process, then: "the app gives `hub`, what carries its live pages between processes, in every process that writes, runs or follows jobs; without it a follower reads every 15 seconds" }
+  - { when: the refusal must answer 403, then: "the errors module of the app takes `JOBS_ERROR_KINDS` and `QUEUE_ERROR_KINDS`" }
+  - { when: a list page, then: "reads the states of its jobs and follows only those still open on the screen" }
   - { when: a domain method makes progress, then: "it reports through the port `JobProgress`, never to the hub" }
-why: One door means one place for isolation, membership and replay.
+why: One door means one place for isolation and access.
 held:
   [
     "realtime-read-only: R185",
     "realtime-topic-scope: R186",
     "job-progress-shape: R404",
-    "review: that the service checks membership first and reads the state before it follows the topic, which its specs prove"
+    "review: that the access check answers from the app's own facts, which its specs prove"
   ]
 see: [ code/be/jobs/progress, code/be/realtime/door ]

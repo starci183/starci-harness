@@ -91,7 +91,7 @@ test('add queue writes the glue of @starci/jobs, its migration, a declared job a
   assert.match(fs.readFileSync(path.join(root, 'be/src/modules/platform/jobs/index.ts'), 'utf8'), /^export \{ InjectQueueOutbox \} from "\.\/jobs\.decorators"$/m);
   assert.doesNotMatch(fs.readFileSync(path.join(root, 'be/src/modules/platform/jobs/index.ts'), 'utf8'), /FencedProcessor|JOB_PRUNE/, 'what no job uses yet is not handed on');
   assert.equal(result.created.some(file => file.startsWith('be/src/modules/platform/queue/')), false, 'the queue is the package, never a copy');
-  assert.ok(result.created.includes('db/migrations/core/20261024000000_jobs.sql'));
+  assert.deepEqual(result.created.filter(file => file.startsWith('db/')), ['db/migrations/core/20261024000000_jobs.sql', 'db/migrations/core/20261024000001_jobs-retry.sql'], 'each migration of the package, in its order');
   assert.match(fs.readFileSync(path.join(root, 'be/src/modules/queues/send-receipt/send-receipt.contracts.ts'), 'utf8'), /export const SEND_RECEIPT_JOB: JobDefinition<SendReceiptPayload> = defineJob<SendReceiptPayload>/);
   assert.match(fs.readFileSync(path.join(root, 'be/src/modules/queues/send-receipt/send-receipt.queue.ts'), 'utf8'), /dedupeKey: SEND_RECEIPT_JOB\.onceKey\(payload\)/);
   assert.equal(result.created.some(file => file.endsWith('.entity.ts')), false, 'the outbox schema is SQL, never a TypeORM entity');
@@ -158,11 +158,12 @@ test('add job stands on @starci/jobs without a schedule of its own, and the queu
   assert.equal(deps['@nestjs/schedule'], undefined);
   assert.equal(deps.cron, undefined);
 
-  const migration = fs.readFileSync(path.join(root, 'db/migrations/core/20261024000000_jobs.sql'), 'utf8');
+  const [migration = '', retry = ''] = ['20261024000000_jobs', '20261024000001_jobs-retry'].map((name) => fs.readFileSync(path.join(root, `db/migrations/core/${name}.sql`), 'utf8'));
   assert.doesNotMatch(migration, /job_ticks|job_tick_claim/);
   assert.match(migration, /create or replace function shop\.job_prune_by_kind/);
   assert.match(migration, /create table shop\.queue/);
-  assert.doesNotMatch(migration, /@@|\bpublic\./, 'the schema of the database, never a fixed one');
+  for (const text of [migration, retry]) assert.doesNotMatch(text, /@@|\bpublic\./, 'the schema of the database, never a fixed one');
+  assert.match(retry, /create or replace function shop\.job_retry/);
   const worker = fs.readFileSync(path.join(root, 'be/apps/worker/src/compose/platform.ts'), 'utf8');
   assert.equal(worker.split('schema: "shop"').length, 2, 'the worker names it to the jobs');
   assert.match(worker, /\.\.\.options\.jobs,/);

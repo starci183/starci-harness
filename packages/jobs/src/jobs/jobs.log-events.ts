@@ -18,6 +18,8 @@ export const JOBS_LOG_EVENTS = {
     GivenUp: "jobs.given-up",
     /** An alert could not be raised: of a parked job its delivery comes again and raises it, of a job that runs very long the worker tries again. */
     AlertFailed: "jobs.parked.alert-failed",
+    /** The answer of an act came after a person had said what became of it. The word stands, the answer is not kept, and the worker stops. */
+    ActAnsweredLate: "jobs.act.answered-late",
     /** Parked jobs were handed back. */
     Resumed: "jobs.resumed",
     /** A resumed job could not be given to the broker. */

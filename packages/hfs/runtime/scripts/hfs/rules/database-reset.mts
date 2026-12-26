@@ -3,6 +3,7 @@
 // is pending: the immutability checks (R213 removed/ordering, R257 archive immutability) accept the removal of every older active and
 // archived file, because the declared baseline is the new base chain. Once the baseline is on the base branch the declaration is spent and
 // every old rule applies to it like to any landed migration. Without the declaration nothing here runs and the old behaviour stays.
+// The key takes one entry, or a list with at most one entry for each database folder: each database is one chain with its own baseline.
 // The baseline is the concatenation of the chain it replaces, each source after a `-- starci:baseline-source <ts14>_<name>.sql` line, so the
 // rules judge it as that chain: while the reset is pending every active migration of the base must be one source, unchanged and in stamp
 // order (resetSourceFindings); a source equal to its landed file keeps the landed treatment of database-landed.mts; and the destructive
@@ -26,9 +27,7 @@ const BASELINE_FILE = /^db\/migrations\/(?:(?!archive\/)[a-z0-9][a-z0-9-]*\/)?(\
 const folderOf = (file: string) => file.slice(0, file.lastIndexOf('/'));
 const RULING = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
-/** True for an absent declaration or a well-formed one: {baseline: db/migrations/<database>/<ts14>_<name>.sql, the reset's id, date: YYYY-MM-DD, reason}. */
-export const baselineResetOk = (value: unknown): boolean => {
-  if (value === undefined) return true;
+const entryOk = (value: unknown): boolean => {
   if (!isPlainObject(value)) return false;
   const entry = value as Record<string, unknown>;
   return Object.keys(entry).sort().join() === 'baseline,date,reason,ruling'
@@ -38,8 +37,18 @@ export const baselineResetOk = (value: unknown): boolean => {
     && typeof entry.reason === 'string' && entry.reason.trim() !== '';
 };
 
-/** The declaration of an hfs.json `db` block, or null when absent or malformed (the declaration shape reports a malformed one). */
-export const baselineResetOf = (db: Parsed): BaselineReset | null => (baselineResetOk(db?.baselineReset) && db?.baselineReset !== undefined ? db.baselineReset as BaselineReset : null);
+/**
+ * True for an absent declaration, one well-formed entry {baseline: db/migrations/<database>/<ts14>_<name>.sql, the reset's id, date: YYYY-MM-DD,
+ * reason}, or a non-empty list of them in which no two name the same database folder.
+ */
+export const baselineResetOk = (value: unknown): boolean => {
+  if (value === undefined) return true;
+  if (!Array.isArray(value)) return entryOk(value);
+  return value.length > 0 && value.every(entryOk) && new Set((value as BaselineReset[]).map((entry) => folderOf(entry.baseline))).size === value.length;
+};
+
+/** The declared resets of an hfs.json `db` block, none when absent or malformed (the declaration shape reports a malformed one). */
+export const baselineResetsOf = (db: Parsed): BaselineReset[] => (baselineResetOk(db?.baselineReset) && db?.baselineReset !== undefined ? [db.baselineReset].flat() as BaselineReset[] : []);
 
 /** The reset ids named by `-- starci:baseline-reset <id>` lines of a file's header comments. */
 export function resetMarkers(text: string): string[] {
@@ -55,13 +64,20 @@ export function resetMarkers(text: string): string[] {
 }
 
 /** Whether the reset is pending: the declared baseline is not yet on the base branch, so the older chain may go. */
-export const resetPending = (reset: BaselineReset | null, baseFiles: readonly string[]): boolean => reset !== null && !baseFiles.includes(reset.baseline);
+export const resetPending = (reset: BaselineReset, baseFiles: readonly string[]): boolean => !baseFiles.includes(reset.baseline);
+
+/**
+ * Whether the pending resets retire `file`: some reset is pending and the file does not belong to a database whose declared reset is already
+ * on the base branch (that chain is landed again and keeps every rule).
+ */
+export const resetRetires = (resets: readonly BaselineReset[], baseFiles: readonly string[], file: string): boolean =>
+  resets.some((reset) => resetPending(reset, baseFiles)) && !resets.some((reset) => !resetPending(reset, baseFiles) && file.startsWith(`${folderOf(reset.baseline)}/`));
 
 /**
  * The findings of a declared reset over the active migrations: the baseline exists and carries the reset's marker, no other file claims to
  * be a baseline reset, and while the reset is pending no older active file stays and every other new migration sorts after the baseline.
  */
-export function baselineResetFindings({ migrations, read, reset, baseFiles }: { migrations: string[]; read: (file: string) => string | null; reset: BaselineReset; baseFiles: readonly string[] }) {
+export function baselineResetFindings({ migrations, read, reset, baseFiles, declared = [reset] }: { migrations: string[]; read: (file: string) => string | null; reset: BaselineReset; baseFiles: readonly string[]; declared?: readonly BaselineReset[] }) {
   const findings = [];
   if (!migrations.includes(reset.baseline)) {
     findings.push(found(DB_BASELINE_SHAPE, reset.baseline, `hfs.json db.baselineReset names ${reset.baseline}, which is not an active migration here; the reset needs its one baseline file`));
@@ -70,8 +86,10 @@ export function baselineResetFindings({ migrations, read, reset, baseFiles }: { 
   if (!resetMarkers(read(reset.baseline) ?? '').includes(reset.ruling)) {
     findings.push(found(DB_BASELINE_SHAPE, reset.baseline, `the baseline must carry a header line "-- starci:baseline-reset ${reset.ruling}" naming the id hfs.json db.baselineReset declares`));
   }
-  for (const file of migrations.filter((entry) => entry !== reset.baseline)) {
-    if (resetMarkers(read(file) ?? '').length > 0) findings.push(found(DB_BASELINE_SHAPE, file, `${file} claims to be a baseline reset, but ${reset.baseline} is the one declared baseline; a reset has exactly one baseline file`));
+  // A marker no entry declares is judged over all the migrations, so once: with the first declared reset.
+  const strays = reset === declared[0] ? migrations.filter((entry) => !declared.some((other) => other.baseline === entry)) : [];
+  for (const file of strays) {
+    if (resetMarkers(read(file) ?? '').length > 0) findings.push(found(DB_BASELINE_SHAPE, file, `${file} claims to be a baseline reset, but it is no declared baseline (hfs.json db.baselineReset); each database is reset by exactly one baseline file`));
   }
   if (!resetPending(reset, baseFiles)) return findings;
   const stamp = BASELINE_FILE.exec(reset.baseline)?.[1] ?? '';
@@ -111,8 +129,9 @@ export function baselineSegments(text: string): BaselineSegment[] {
 /** The migration path a segment stands for: `<folder>/<source>` (the baseline's database folder) for a well-formed source line, else null. */
 export const segmentMigration = (segment: BaselineSegment, folder: string = MIGRATIONS_DIR): string | null => (segment.source !== null && SOURCE_NAME.test(segment.source) ? `${folder}/${segment.source}` : null);
 
-/** The text of a file when it is the declared baseline carrying its ruling marker, else null. */
-export const declaredBaselineText = (reset: BaselineReset | null, file: string, text: string | null): string | null => (reset !== null && file === reset.baseline && text !== null && resetMarkers(text).includes(reset.ruling) ? text : null);
+/** The text of a file when it is a declared baseline carrying its ruling marker, else null. */
+export const declaredBaselineText = (resets: readonly BaselineReset[], file: string, text: string | null): string | null =>
+  (text !== null && resets.some((reset) => file === reset.baseline && resetMarkers(text).includes(reset.ruling)) ? text : null);
 
 /**
  * The findings of a pending reset over its sources: each source line names a `<ts14>_<name>.sql` stamped before the baseline, the sources
@@ -155,12 +174,12 @@ export interface MigrationUnit { file: string; name: string; text: string; offse
  * unit per source (named by the migration it reproduces, so a contract source stays a contract migration) plus the text before the first.
  */
 export function migrationUnits(repoRoot: string, migrations: readonly string[], read: (file: string) => string | null): MigrationUnit[] {
-  const reset = baselineResetOf(readJson(repoRoot, 'hfs.json')?.db);
+  const resets = baselineResetsOf(readJson(repoRoot, 'hfs.json')?.db);
   return migrations.flatMap((file) => {
     const text = read(file);
     if (text === null) return [];
-    const baseline = declaredBaselineText(reset, file, text);
+    const baseline = declaredBaselineText(resets, file, text);
     if (baseline === null) return [{ file, name: file, text, offset: 0 }];
-    return baselineSegments(baseline).map((segment) => ({ file, name: segmentMigration(segment, folderOf(reset?.baseline ?? file)) ?? file, text: segment.text, offset: segment.first - 1 }));
+    return baselineSegments(baseline).map((segment) => ({ file, name: segmentMigration(segment, folderOf(file)) ?? file, text: segment.text, offset: segment.first - 1 }));
   });
 }

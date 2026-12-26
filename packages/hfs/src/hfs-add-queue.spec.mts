@@ -185,5 +185,6 @@ test('add job lays the glue of @starci/jobs, scaffolds the worker app and the cl
   // The step after a database restore has its command.
   assert.match(read(root, 'be/src/features/cli/queues/subs/close-sent.cli.ts'), /@SubCommand\(\{ name: "close-sent"/);
   assert.ok(fs.existsSync(path.join(root, 'be/src/features/cli/queues/subs/close-sent.cli.spec.ts')));
-  assert.equal(migrations.filter((file) => read(root, `db/migrations/core/${file}`).includes('create or replace function public.jobs_schema_version(')).length, 1, 'one copy of the migration of the package');
+  const copies = migrations.filter((file) => read(root, `db/migrations/core/${file}`).includes('create or replace function public.jobs_schema_version(')).sort();
+  assert.deepEqual(copies.map((file) => file.slice('00000000000000_'.length)), ['jobs.sql', 'jobs-retry.sql'], 'one copy of each migration of the package, in its order');
 });

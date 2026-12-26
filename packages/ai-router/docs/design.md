@@ -104,7 +104,7 @@ same. Only `not_made` lets the call go on by itself, for a second request after 
 
 | `not_made` | `unknown` |
 |---|---|
-| 429, Groq's 498; a 503 or 529 in the provider's own words | any other 5xx, 408, 409, 424, 425, 499 |
+| 429, Groq's 498; a 503 or 529 in the provider's own words | any redirect (3xx), any other 5xx, 408, 409, 424, 425, 499 |
 | a 5xx in the words of a provider whose page says that this status is not billed (`unbilledServerErrors` in its preset) | a 5xx with `x-should-retry: false`, or without the provider's own JSON error object |
 | any other 4xx | an attempt timeout, a deadline or a cancellation while the request is on its way |
 | a connection that was never opened: `ECONNREFUSED`, `ENOTFOUND`, `EAI_AGAIN`, undici's connect timeout, any failure of `connect`; of several addresses, all of them | a connection that broke, a stream that broke |
@@ -135,6 +135,13 @@ says what a failed one costs, so a 5xx to `createMedia` is `unknown` for Google 
 A 5xx counts only with the provider's own JSON error object. A proxy on the way writes its own: Envoy answers 503 also when
 the connection to the server behind it broke, after that server may have taken the request. The price is a call that ends
 where a provider at capacity answers with an empty body or a page of HTML.
+
+A request that may be paid does not follow a redirect (`SENT_ONCE` in `src/outcome.ts`). `fetch` follows one by itself, and
+when the address it is sent on to is away, its error is field by field that of a connection that was never opened, although
+the provider had taken the request (measured with Node 24 for 301, 302, 303, 307 and 308). A 307 or 308 most likely was
+not done, but nothing on the answer proves it. The check of a self-hosted server
+(`probeLocal`) refuses a redirect as well, so that it never calls an address good that no call can use; reading a catalog
+costs nothing and follows.
 
 `repeatUnknown` in a policy brings back a call that goes on after `unknown`, up to `maxAttempts`.
 

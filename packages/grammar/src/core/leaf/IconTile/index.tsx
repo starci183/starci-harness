@@ -180,9 +180,10 @@ export const IconTile = (props: IconTileProps) => {
     if (props.state !== undefined && props.isLoading !== true && props.artwork == null) {
         const { state, source, ariaLabel, image } = props
         const isItem = props.size === "item"
-        // Timeline marker host (A13-02): IconTile owns the dot-and-arc / check / x presentation directly via MarkerContext.
+        // Timeline marker host (A13-02): IconTile owns the dot-and-arc / check / x presentation directly via MarkerContext. A running step is amber
+        // here (the owner's rule for a step timeline); a badge keeps the running tone of `MARK_STATE_TONE`.
         if (markerHost === "timeline" && isItem && source === undefined && image === undefined) {
-            const timelineTone = state === "done" ? "success" : state === "running" ? MARK_STATE_TONE.running : state === "error" ? "danger" : "neutral"
+            const timelineTone = state === "done" ? "success" : state === "running" ? "warning" : state === "error" ? "danger" : "neutral"
             return (
                 <StatusTile tone={timelineTone} state={state} label={ariaLabel} size="item">
                     {state === "done" ? <HeroCheck aria-hidden="true" className="starci-core-status-glyph" data-grammar-status-glyph="done" />

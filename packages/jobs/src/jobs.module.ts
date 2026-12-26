@@ -13,10 +13,11 @@ import type { ClosedJobItems, FlowAlerts, JobClaims } from "./jobs/jobs.port.ts"
 import { JobProgressService } from "./jobs/jobs.progress.ts"
 import { JobPruneService } from "./jobs/jobs.prune.ts"
 import { ParkedJobResumeRequestsService, ParkedJobResumerService, ParkedJobsSweepProcessor } from "./jobs/jobs.resume.ts"
+import { JobRetriesService } from "./jobs/jobs.retry.ts"
 import { JobRunnerService } from "./jobs/jobs.runner.ts"
 import type { WorkspaceConcurrency } from "./jobs/jobs.runner.ts"
 import { JobStatesService } from "./jobs/jobs.states.ts"
-import { EFFECTS, FLOW_ALERTS, JOB_CLAIMS, JOB_CLOSURE, JOB_PROCESSOR_REGISTRY, JOB_PROGRESS, JOB_PRUNE, JOB_STATES, PARKED_JOB_RESUME_REQUESTS } from "./jobs/jobs.tokens.ts"
+import { EFFECTS, FLOW_ALERTS, JOB_CLAIMS, JOB_CLOSURE, JOB_PROCESSOR_REGISTRY, JOB_PROGRESS, JOB_PRUNE, JOB_RETRIES, JOB_STATES, PARKED_JOB_RESUME_REQUESTS } from "./jobs/jobs.tokens.ts"
 import type { JobFollowAccess, JobFrameHub } from "./live/live.contracts.ts"
 import { JobFollowService } from "./live/live.follow.ts"
 import { HubFrames, NO_FRAMES } from "./live/live.frames.ts"
@@ -103,6 +104,7 @@ const sharedProviders = (options: JobsModuleOptions, claims: Pick<JobsConfig, "i
         inject: [STORE, JOBS_HOST, JOB_FRAMES, ...(options.closedJobs === undefined ? [] : [options.closedJobs])],
     },
     { provide: EFFECTS, useFactory: (store: JobsStore, host: JobsHost) => new EffectsService(store, host, options.effectsSealingKey), inject: [STORE, JOBS_HOST] },
+    { provide: JOB_RETRIES, useFactory: (store: JobsStore, outbox: QueueOutbox, host: JobsHost, frames: JobFrames) => new JobRetriesService(store, outbox, host, frames), inject: [STORE, QUEUE_OUTBOX, JOBS_HOST, JOB_FRAMES] },
     { provide: PARKED_JOB_RESUME_REQUESTS, useFactory: (store: JobsStore, outbox: QueueOutbox) => new ParkedJobResumeRequestsService(store, outbox), inject: [STORE, QUEUE_OUTBOX] },
 ]
 
@@ -117,7 +119,7 @@ const storesProviders = (options: JobsModuleOptions): Provider[] => {
     ]
 }
 
-const SHARED_EXPORTS = [QUEUE_OUTBOX, JOB_CLAIMS, JOB_STATES, JOB_FOLLOW, JOB_PRUNE, JOB_CLOSURE, EFFECTS, PARKED_JOB_RESUME_REQUESTS]
+const SHARED_EXPORTS = [QUEUE_OUTBOX, JOB_CLAIMS, JOB_STATES, JOB_FOLLOW, JOB_PRUNE, JOB_CLOSURE, JOB_RETRIES, EFFECTS, PARKED_JOB_RESUME_REQUESTS]
 
 /** What only a worker has. */
 const workerProviders = (options: JobsWorkerOptions): Provider[] => [

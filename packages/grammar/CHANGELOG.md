@@ -2,6 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.137 - 2026-12-26
+
+- Changed: the running step of a `Timeline` (the round dot and its turning arc) is amber (`--warning`), no longer info blue. Badges and tiles outside a timeline keep their tone.
+- Security: `mermaid` 11.16.0 to 11.16.1 (GHSA-c4c3-pg64-4m4v, GHSA-6x64-9x62-f2gx, GHSA-3rrr-jr9j-h3q3, GHSA-2v8p-3f2j-5mp7, GHSA-rhh3-jpg6-66xh); Markdown drawn in an app reaches it.
+- Fixed: the node size slider of `KnowledgeGraph` and `GraphView` did nothing; both draw by it now (cards, press area, spacing). `nodeSize` leaves `GRAPH_VIEW_LAYOUT_KEYS`. No app change needed.
+- Changed: the centre force slider of `KnowledgeGraph` and `GraphView` shows only when the drawn graph has two or more separate clusters.
+
 ## 0.64.136 - 2026-12-26
 
 - Fixed: below 1024 wide with an overlay open, standing toasts covered its submit button until each was closed. The newest is drawn alone and the others are counted in the "+N" row, and the toasts leave the overlay's head and footer free, also for an overlay opened after them. App follow-up: none.

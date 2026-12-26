@@ -40,6 +40,13 @@ const REGISTRATIONS: Readonly<Record<string, readonly Registration[]>> = Object.
       names: ["InjectCommandBus"],
     },
   ],
+  "job-progress": [
+    {
+      file: "be/src/modules/domain/identity/index.ts",
+      source: "./identity.decorators",
+      names: ["CurrentPrincipal"],
+    },
+  ],
   table: [
     {
       file: "be/src/modules/platform/database/index.ts",

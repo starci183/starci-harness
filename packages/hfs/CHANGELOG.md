@@ -2,6 +2,25 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.98 - 2026-12-26
+
+- The boot proof says more inside its guard (no exception text): each of its own refusals is its own reason with what to do, and another failure names the error class, the provider and token Nest names, its module and the source file, each held to its shape.
+- A new app root overrides `ws` 8.23.1 (GHSA-37g9-w4hg-h9qr under `@nestjs/graphql` 13); an existing app adds the override itself.
+- `db.baselineReset` takes one entry or a list, at most one for each database folder, so that several chains are folded together. A pending reset leaves the chain of a database whose own reset is already landed under the immutability rules. App follow-up: none.
+- Added: `starci app add job-progress` writes the one job-progress door (`features/realtime/job-progress`), `domain/job-follow` (access rule, mark, guard) and what the api app registers beside them: `followAccess`, the guard after `AuthGuard`, the error kinds and messages of `@starci/jobs` (without them a refused follower is answered 500, not 403). As written a caller follows its own jobs only. `platform/jobs` of a new app no longer passes on follow types; the command adds them, with its own `InjectJobFollow`.
+- Added: the front-end template says when the back end could not be reached, and offers a retry (`contexts/code/fe/transport/auth-client.yaml`). The managed `modules/auth/client.ts` implements `onUnreachable`; the skeleton's contracts, session slice, session effect, `useRetrySession` and `SignInForm` show how an app uses it.
+- Pins `@starci/auth` 0.9.5, where a back end that cannot be reached no longer reads as signed out. An app that takes it without the steps below shows an empty sign-in page while its back end is away.
+  App follow-up, all in one change with `@starci/auth` 0.9.5:
+  1. take `modules/auth/client.ts` as the template has it (a managed copy).
+  2. add `onUnreachable(listener: (unreachable: boolean) => void): () => void` to `AuthClient` in `modules/auth/contracts.ts`, and implement it in every other client of that interface.
+  3. in the session effect subscribe to it too, and keep the flag beside the session status.
+  4. on every surface that waits for `signed-out` or for the first answer: while the flag is set, say the server could not be reached and offer a retry that calls `refreshAccessToken`; a sign-in form stays on screen.
+  5. where nothing is drawn while the first answer is outstanding: after one second mark the answer late (`sessionLate` of the skeleton) and draw the sign-in form without it.
+- Changed: the bundled canon pins name `@starci/grammar` 0.64.137, `@starci/gallery` 0.1.82, `@starci/eslint-canon-be` 3.28.32, `@starci/ai-router` 0.11.1 and `@starci/auth` 0.9.5.
+- Changed: `starci app add queue`, `add job` and `add worker` write code that stands on `@starci/jobs` and no copy of the platform any more. A new app gets one thin `platform/jobs` (its settings, one registration, its `Inject...()` decorators), the migration of the package, and its own queue and job. The templates went from 4,806 lines to under 1,000, of which 658 are that migration.
+- Changed: the first queue or job of an app gets both migrations of `@starci/jobs` 0.1.1, `<stamp>_jobs.sql` and `<stamp>_jobs-retry.sql`.
+- Changed: the bundled canon pins name `@starci/jobs` 0.1.1 and `bullmq` 6.9.0; `db.baselineReset` with a list reports a stray marker once.
+
 ## 6.18.97 - 2026-12-26
 
 - Changed: `starci app add queue`, `add job` and `add worker` write code that stands on `@starci/jobs` 0.1.0 and no copy of the platform any more. A new app gets one thin `platform/jobs` (its settings, one registration, its `Inject...()` decorators), the migration of the package, and its own queue and job. The templates went from 4,806 lines to under 1,000, of which 658 are that migration.
