@@ -43,7 +43,7 @@ export type GraphViewGroup = {
     readonly colour: GraphViewColour
 }
 
-/** What the person set in the settings panel. Filters, groups, labels and arrows the view applies; size and forces it only reports. */
+/** What the person set in the settings panel. Filters, groups, labels, arrows and node size the view applies; the forces it only reports. */
 export type GraphViewSettings = {
     /** Only the nodes whose label or path holds these words. */
     readonly search: string
@@ -56,7 +56,7 @@ export type GraphViewSettings = {
     readonly groups: readonly GraphViewGroup[]
     readonly showLabels: boolean
     readonly showArrows: boolean
-    /** The size of the nodes, 0.5 to 2: the server lays the graph out again (sizes change the boxes). */
+    /** The size of the drawn nodes, 0.5 to 2, default 1: a factor on the size the server gave, applied by the view. */
     readonly nodeSize: number
     /** Below this zoom the labels hide (none: always shown when `showLabels`). */
     readonly labelZoom?: number
@@ -82,7 +82,7 @@ export const GRAPH_VIEW_DEFAULT_SETTINGS: GraphViewSettings = {
 }
 
 /** The settings that change the server's layout: a change of one of them asks the app for a new layout. */
-export const GRAPH_VIEW_LAYOUT_KEYS = ["nodeSize", "repel", "linkDistance", "centre"] as const
+export const GRAPH_VIEW_LAYOUT_KEYS = ["repel", "linkDistance", "centre"] as const
 
 /** The label's line box: its top `LABEL_GAP` under the node, `LABEL_LINE` tall (the text 12, centred in it). */
 export const GRAPH_VIEW_LABEL = { gap: 4, line: 16, size: 12 } as const

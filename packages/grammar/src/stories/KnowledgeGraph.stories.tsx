@@ -88,3 +88,14 @@ export const LongTitles: Story = {
     </div>
   ),
 };
+
+/** The node size at its ends: every card is scaled as one piece, with its press area, and no two cards meet. Look at it on a phone and wide. */
+export const NodeSize: StoryObj<{ nodeSize: number }> = {
+  args: { nodeSize: 2 },
+  argTypes: { nodeSize: { control: { type: 'range', min: 0.5, max: 2, step: 0.1 } } },
+  render: ({ nodeSize }) => (
+    <div style={{ height: '36rem' }}>
+      <KnowledgeGraph nodes={KNOWLEDGE_NODES} edges={KNOWLEDGE_EDGES} bounds={KNOWLEDGE_BOUNDS} labels={GRAPH_LABELS} settings={{ ...GRAPH_VIEW_DEFAULT_SETTINGS, nodeSize }} />
+    </div>
+  ),
+};
