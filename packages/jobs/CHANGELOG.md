@@ -1,6 +1,5 @@
 # Changelog
 
-## 0.1.0 - 2026-12-26
 ## 0.1.1 - 2026-12-26
 
 - Added: a person starts a stopped job again by one door, `JobRetries` (`@InjectJobRetries()` in the app's `platform/jobs`, token `JOB_RETRIES`, in both modes). `retry(tx, JOB, payload, { by, outcome })` finds the job by its once key, `retryById(tx, jobId, ...)` by its id. It runs in the transaction of the caller, two presses start the job once, and it answers what became of the press. It works on every stopped job, whatever `resume` its declaration has, and on one that waits between two tries: that one starts now, with its whole ladder.
@@ -19,7 +18,7 @@
 
 App follow-up: add `migrations/0002_retry.sql` as a migration of the app, in the same change that raises the package, and migrate first. It only adds, so a process of 0.1.0 goes on beside it. While both run, one narrow case is open: a 0.1.0 worker that lost its claim and is refused only after a new start of the job can take away the intent of that start, and its act may be made once more. Then move each button "try again" to `jobs.retry` and delete the app's own count of rounds; an act that is refused must throw, not answer the refusal, for an answer is kept and played back. Give every request inside `outsideCall` its `redirect: "error"`. The door checks no right and comes before the app's own row: the README says how.
 
-## 0.1.0 - 2026-12-25
+## 0.1.0 - 2026-12-26
 
 - First version: the background jobs of a StarCi back end as a package instead of a copy in every app. It has the outbox and its relay over BullMQ, which follows a job until it is done; the claim, the renewed lease and the fence; the retry ladders; setting a job aside, telling people when that happens, when the machine gives it up and when it runs very long, and handing it back; the ledger of outside acts; serial keys, workspace limits and fair turns; the prune and the closing after a restore.
 - Where a job stands is read and pushed. `JobStateRow` answers its progress and its next try, `JobStates.byRoots` the jobs of a chain, and `JobFollow` is the one call of a door that follows them: what stands now, then each change, over the hub the app names (`JobsModule.register({ hub, followAccess })`). Only the app says who may follow; without its word nobody does. No job waits for the hub or fails with it.
