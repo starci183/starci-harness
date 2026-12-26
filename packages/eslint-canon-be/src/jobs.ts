@@ -18,7 +18,7 @@ import ts from "typescript"
 import { keyName, walk } from "./lib/ast.ts"
 import { writtenEntityOrigins } from "./lib/entity-writes.ts"
 import { hfsOf, inTestWorld } from "./lib/hfs.ts"
-import { baseName, isCapabilityFile, isOwnedType, ownerNameOf } from "./lib/ports.ts"
+import { baseName, isCapabilityFile, isJobFollowType, isOwnedType, JOB_FOLLOW_CALLS, ownerNameOf } from "./lib/ports.ts"
 import { originsOfType, resolvedSymbol, typeOrigins, typed } from "./lib/types.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
@@ -411,6 +411,9 @@ const hasProgressDoor = (file: string): boolean => {
     return at < 0 || existsSync(`${path.slice(0, at)}/${PROGRESS_DOOR}`)
 }
 
+/** The folder of the one job-progress door, from the side root: the only place of a feature that asks the follow service. */
+const PROGRESS_FOLDER = "/src/features/realtime/job-progress/"
+
 /** True when a `defineJob` of the program declares `progress`. */
 const someJobHasProgress = (context: Context, hfs: HfsView): boolean => {
     const { program, checker } = typed(context)
@@ -439,6 +442,8 @@ export const jobProgressShape: RuleModule = {
             topic: "The `progress.topic` of this job does not return a `JobProgressTopic` of `@starci/jobs`. A progress topic is principal first, then the chain root, so a client can only read what its principal owns: build it with a function whose declared return type is `JobProgressTopic`, never an object literal or a string.",
             noDoor: "This job declares `progress` but the app has no job-progress door, so nobody can follow it. Add the one door of the app, `be/src/features/realtime/job-progress/transport/sse/job-progress.controller.ts`, or delete `progress`.",
             noProgress: "This job-progress door has nothing to follow: no `defineJob` of the program declares `progress`. Declare `progress: { topic }` on the job a person watches, or delete the door.",
+            followElsewhere: "`{{call}}` follows jobs outside the app's one job-progress door. Delete it: a client follows jobs through `features/realtime/job-progress/`, which takes the roots of any job that declares `progress`.",
+            doorCalls: "`{{call}}`: the job-progress door calls the follow service of `@starci/jobs` and nothing else. The service checks access, reads the rows and streams them; move other work out of the door.",
             jobHub: "`{{call}}` publishes to the realtime hub from a job. A job never tells a client itself: declare `progress: { topic }` on the job and report step progress through `JobProgress.report(job, done, total, labelKey)`; the app's one job-progress door follows it.",
             hub: "`{{call}}` publishes to the realtime hub from a function that takes a `ClaimedJob`. The progress of a job is a view the jobs frame publishes after commit: report step progress through `JobProgress.report(job, done, total, labelKey)`, which stores it on the job row first.",
         },
@@ -450,7 +455,7 @@ export const jobProgressShape: RuleModule = {
         const inDomain = hfs.tierOf(file) === "domain"
         const inJobs = (hfs.slotOf(file) ?? "").startsWith("be.feature.jobs")
         const isDoor = file.replaceAll("\\", "/").endsWith(`/${PROGRESS_DOOR}`)
-        if (!inQueues && !inDomain && !inJobs && !isDoor) return {}
+        const mayFollow = file.replaceAll("\\", "/").includes(PROGRESS_FOLDER) || (hfs.tierOf(file) === "platform" && ownerNameOf(hfs, file) === "jobs") || inTestWorld(hfs, file)
         const { checker, toTs } = typed(context)
         return {
             Program(node) {
@@ -469,6 +474,12 @@ export const jobProgressShape: RuleModule = {
                     return
                 }
                 const callee = node.callee
+                if (callee.type === "MemberExpression" && !callee.computed && callee.property.type === "Identifier") {
+                    const follows = JOB_FOLLOW_CALLS.has(callee.property.name) && isJobFollowType(context, callee.object)
+                    if (follows && !mayFollow) context.report({ node, messageId: "followElsewhere", data: { call: context.sourceCode.getText(callee) } })
+                    // The door calls its follow service and nothing else it holds.
+                    if (!follows && isDoor && callee.object.type === "MemberExpression" && callee.object.object.type === "ThisExpression") context.report({ node, messageId: "doorCalls", data: { call: context.sourceCode.getText(callee) } })
+                }
                 if (!(inDomain || inJobs) || callee.type !== "MemberExpression" || callee.computed) return
                 if (!isRealtimeHubType(context, callee.object) || (inDomain && !insideJobFunction(context, node))) return
                 context.report({ node, messageId: inJobs ? "jobHub" : "hub", data: { call: context.sourceCode.getText(callee) } })

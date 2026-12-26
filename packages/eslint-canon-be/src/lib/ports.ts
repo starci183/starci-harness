@@ -63,6 +63,12 @@ export const isOwnedType = (context: Context, node: Node, { name, capability, ti
             : (tier === undefined || tier === "platform") && isCapabilityFile(hfs, origin.file, capability)))
 }
 
+/** True when the node is typed as the follow service of `@starci/jobs` (`JobFollow`), however the app passes the type on. */
+export const isJobFollowType = (context: Context, node: Node): boolean => typeOrigins(context, node).some((origin) => origin.name === "JobFollow" && origin.module === "@starci/jobs")
+
+/** The members of the follow service that act for a caller. */
+export const JOB_FOLLOW_CALLS: ReadonlySet<string> = new Set(["assertMayFollow", "follow"])
+
 /** The `Logger` port of `platform/logging`. */
 export const isLoggerType = (context: Context, node: Node): boolean => isOwnedType(context, node, { name: "Logger", capability: "logging", tier: "platform" })
 
