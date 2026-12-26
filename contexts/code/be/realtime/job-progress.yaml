@@ -2,7 +2,6 @@ ask: How does a client follow the progress of jobs?
 answer: "Through one door of the app for all jobs, `features/realtime/job-progress`: a server-sent stream of one call,
   `follow({ caller, principalId, roots })` of `JobFollow` of `@starci/jobs`, for one chain or a set of at most 20. A whole workspace cannot be followed."
 rows:
-  - { when: an app gets the door, then: "`starci app add job-progress` writes it, after `platform/jobs` exists and the api app registers `JobsModule`; then declare `progress` on the job and say who may follow" }
   - { when: a client opens it late or again, then: "every open starts with a `snapshot` of the jobs, with the time of the next try, then `job` for each change and `beat` when nothing changed; there is no `Last-Event-ID`" }
   - { when: the caller, then: "`principalId` is the authenticated principal or comes from the app's own decorator, never from the body, a header or the query as sent" }
   - { when: refusing a follower, then: "a guard of the door calls `assertMayFollow` of the same request before the stream begins, registered as `APP_GUARD` after the guard that authenticates: a refusal inside the returned promise would answer 200 behind an interceptor. `follow` refuses too" }
