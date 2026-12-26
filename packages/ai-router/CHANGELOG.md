@@ -6,7 +6,8 @@ Versioned history starts at beta; earlier history is in git.
 
 - Fixed: a request that was taken and answered with a redirect to a server that is away was made again at the next key, provider or model, and could be paid twice. `fetch` follows a redirect by itself, and its error then looks like that of a connection that was never opened. Chat, streams, embeddings, pictures, speech and video no longer follow a redirect (301, 302, 303, 307, 308): the call ends with `outcome: "unknown"`, class `transient`, the status, and a message that names the server the redirect points to. With `repeatUnknown` a call goes on after it, as after any unknown outcome.
 - Fixed: the LangChain clients do not follow a redirect of the gateway or of a proxy before it either; the caller gets an error with the status.
-- Unchanged: reading the models of a server (`probeLocal`, `fetchOpenRouterModels`, the gateway's catalog) follows a redirect, for it costs nothing.
+- Changed: `probeLocal` and `probeLocalProvider` refuse a redirect too, with the server to set in the message. Else the check would call an address good that no call can use.
+- Unchanged: reading a catalog (`fetchOpenRouterModels`, the gateway's `GET /v1/models`) follows a redirect, for it costs nothing.
 - `RoutedChatContext.fetch` is always set now, for a chat kind registered by the app: hand it to its client.
 - App follow-up: a base URL must be the final address. One that worked only through a redirect, such as `http://` sent on to `https://`, now ends each call with an error that names the server to set. A `fetch` of your own that is handed to the router, `createMedia` or `createRoutedModels` must pass on the `redirect` it is given.
 

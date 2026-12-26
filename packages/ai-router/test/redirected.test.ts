@@ -5,6 +5,7 @@ import type { AddressInfo } from "node:net"
 import { after, before, beforeEach, describe, test } from "node:test"
 import { AiRouterError } from "../src/errors.ts"
 import { createRoutedModels } from "../src/langchain/index.ts"
+import { fetchOpenRouterModels } from "../src/known-models.ts"
 import { probeLocal } from "../src/local.ts"
 import { createMedia, MediaError } from "../src/media.ts"
 import { createRouter } from "../src/router.ts"
@@ -163,10 +164,31 @@ void describe("a request that was taken and redirected is sent once", () => {
         }
     })
 
-    void test("a question that costs nothing still follows: the models of a server that moved", async () => {
+    void test("the check of a self-hosted server refuses an address that every call would refuse", async () => {
+        status = 308
+        target = at(portOf(willing))
+        await assert.rejects(probeLocal({ baseUrl: `${at(portOf(sender))}/v1` }), (error: unknown) => {
+            assert.ok(error instanceof AiRouterError, `an AiRouterError, not ${String(error)}`)
+            assert.deepEqual([error.errorClass, error.outcome, error.status], ["transient", "not_made", 308])
+            assert.match(error.message, new RegExp(`redirect.*${target}`))
+            assert.doesNotMatch(error.message, /secret|html/)
+            return true
+        })
+        assert.deepEqual([bySender.length, byWilling.length], [1, 0])
+    })
+
+    void test("a redirect within the same server says so, and one without an address stays readable", async () => {
+        status = 307
+        target = "/moved"
+        const base = at(portOf(sender))
+        await assert.rejects(probeLocal({ baseUrl: `${base}/v1` }), (error: unknown) => error instanceof Error && error.message.endsWith(`a redirect to another path of ${base}, which is not followed: set the base URL to the final address`))
+        const bare = (): Promise<Response> => Promise.resolve(new Response(null, { status: 302 }))
+        await assert.rejects(probeLocal({ baseUrl: `${base}/v1`, fetch: bare }), /HTTP 302: a redirect, which is not followed/)
+    })
+
+    void test("a catalog that costs nothing still follows", async () => {
         status = 302
         target = at(portOf(willing))
-        assert.deepEqual((await probeLocal({ baseUrl: `${at(portOf(sender))}/v1` })).models, [{ id: "m1" }])
-        assert.deepEqual([bySender.length, byWilling.length], [1, 1])
+        assert.deepEqual((await fetchOpenRouterModels({ baseUrl: `${at(portOf(sender))}/v1`, ttlMs: 0 })).map(({ id }) => id), ["m1"])
     })
 })

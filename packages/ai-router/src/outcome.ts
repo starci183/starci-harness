@@ -67,12 +67,14 @@ export function outcomeOfStatus(status: number, answer: { readonly body: unknown
  */
 export const SENT_ONCE = { method: "POST", redirect: "manual" } as const
 
-/** What a redirect answer to such a request says; undefined for any other answer. The rest of the address may hold a secret, so only its origin is named. */
+/** What a redirect answer to such a request says; undefined for any other answer. Only the server is named, for the rest of the address may hold a secret. */
 export function redirectMessage(response: Response): string | undefined {
     if (response.status < 300 || response.status >= 400) return undefined
     const location = response.headers.get("location") ?? ""
-    const target = URL.canParse(location) ? ` to ${new URL(location).origin}` : ""
-    return `a redirect${target}, which is not followed: set the base URL to the final address`
+    const asked = URL.canParse(response.url) ? response.url : undefined
+    const target = URL.canParse(location, asked) ? new URL(location, asked).origin : undefined
+    const where = target === undefined ? "" : asked !== undefined && target === new URL(asked).origin ? ` to another path of ${target}` : ` to ${target}`
+    return `a redirect${where}, which is not followed: set the base URL to the final address`
 }
 
 const REFUSALS: ReadonlySet<ErrorClass> = new Set<ErrorClass>(["rate_limit", "quota", "auth", "invalid_request", "model_not_found", "no_candidate", "config"])

@@ -208,7 +208,8 @@ holdsModel(probe, "qwen3-embedding:8b")
 ```
 
 It asks `GET /v1/models` and, when that is absent, Ollama's `GET /api/tags`. A server that does not answer throws an
-`AiRouterError` of class `network` (`timeout` when it answers late), so a caller falls back by class. `probeLocalProvider(provider)`
+`AiRouterError` of class `network` (`timeout` when it answers late), so a caller falls back by class. An address
+that answers with a redirect is refused too, naming the server to set: a call does not follow one. `probeLocalProvider(provider)`
 probes the server a configured provider points at, with its key.
 
 ### Isolation

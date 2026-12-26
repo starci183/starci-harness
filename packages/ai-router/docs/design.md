@@ -139,7 +139,9 @@ where a provider at capacity answers with an empty body or a page of HTML.
 A request that may be paid does not follow a redirect (`SENT_ONCE` in `src/outcome.ts`). `fetch` follows one by itself, and
 when the address it is sent on to is away, its error is field by field that of a connection that was never opened, although
 the provider had taken the request (measured with Node 24 for 301, 302, 303, 307 and 308). A 307 or 308 most likely was
-not done, but nothing on the answer proves it. Reading the models of a server costs nothing and follows as before.
+not done, but nothing on the answer proves it. The check of a self-hosted server
+(`probeLocal`) refuses a redirect as well, so that it never calls an address good that no call can use; reading a catalog
+costs nothing and follows.
 
 `repeatUnknown` in a policy brings back a call that goes on after `unknown`, up to `maxAttempts`.
 
