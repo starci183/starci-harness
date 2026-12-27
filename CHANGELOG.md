@@ -4,6 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 1.0.54 - 2026-12-28
 
+- Changed: the CLI requires @starci/hfs@6.18.101, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
+
 - On Linux the Harness gate stops at the filesystem root when checking earlier folder removals. Reads before a removal still count. App follow-up: none.
 
 ## 1.0.53 - 2026-12-26
