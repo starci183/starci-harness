@@ -15,7 +15,7 @@ import type { Parsed, Repo, Resolver } from './rule-types.mjs';
 
 const PLAINTEXT_SECRET = 'HFS_PLAINTEXT_SECRET';
 /** Files whose lines are not secrets: a lockfile carries integrity hashes, never a credential. */
-const NOT_SCANNED = /(^|\/)package-lock\.json$/;
+export const secretReadsContent = (file: string): boolean => !/(^|\/)package-lock\.json$/u.test(file);
 
 /** True when the slot `id` of the manifest reports HFS_PLAINTEXT_SECRET for the paths it forbids. */
 export const slotOwnsSecrets = (slot: Parsed) => slot?.rules?.includes(PLAINTEXT_SECRET) === true;
@@ -47,7 +47,7 @@ function cacheRecordFindings(file: string, text: string) {
 export function secretFileFindings({ file, text, manifestText }: { file: string; text: string | null; manifestText?: string | null | undefined }) {
   const being = FORBIDDEN_FILES.find((rule: Parsed) => rule.test(file));
   if (being) return [found(PLAINTEXT_SECRET, file, `${file} is a plaintext secret by being (${being.name}); a secret is committed only as a sops envelope at .starcistacks/<env>/<stack>/secrets/<slug>.enc`, { pattern: being.name })];
-  if (text === null || text === undefined || NOT_SCANNED.test(file)) return [];
+  if (text === null || text === undefined || !secretReadsContent(file)) return [];
   if (SECRETS_CACHE_FILE.test(file)) return cacheRecordFindings(file, text);
   if (/\.enc(?:\.yaml)?$/.test(file)) return isSopsEnvelope(text) ? [] : [found(PLAINTEXT_SECRET, file, `${file} is named like a sealed secret but is not a sops envelope; encrypt the value with sops and commit only the envelope`, { pattern: 'sops-not-envelope' })];
   const findings = [];
@@ -75,7 +75,7 @@ export function secretFindings({ repoRoot, files, resolver }: { repoRoot: string
     }
     const manifestPath = readmeManifestOf(file)?.[0];
     const manifestText = manifestPath === undefined ? undefined : readText(repoRoot, manifestPath);
-    findings.push(...secretFileFindings({ file, text: readText(repoRoot, file), manifestText }));
+    findings.push(...secretFileFindings({ file, text: secretReadsContent(file) ? readText(repoRoot, file) : null, manifestText }));
   }
   return findings;
 }

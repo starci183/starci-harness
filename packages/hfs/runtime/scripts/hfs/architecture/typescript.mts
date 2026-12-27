@@ -10,6 +10,7 @@ import { crossesSide } from './side-boundary.mjs';
 import { sameOrUnder } from '../../lib/path-key.mjs';
 import { createTypeScriptProgram, readTypeScriptProject, resolveTypeScriptModule, sharedInProgramRun, typeScriptProjectReferencePath } from '../typescript-programs.mjs';
 import { readJsonFile } from '../../lib/json.mjs';
+import { unpinnedManifestOr } from '../../lib/unpinned-manifest.mjs';
 import { sourceLocation } from '../../lib/ts-ast.mjs';
 import { locateDeclaration } from '../slots.mjs';
 export { unwrapExpression } from '../../lib/ts-analysis.mjs';
@@ -308,7 +309,7 @@ function workspaceMetadata(config: ArchitectureConfig): WorkspaceRecord[] {
   };
   const roots = config.workspaces.map(create);
   // A side of an app has no package.json: the app root's one manifest names the package the side's root files belong to.
-  const rootPackage = readJson(path.join(config.packageRoot ?? config.root, 'package.json')) ?? {};
+  const rootPackage: PackageJson = unpinnedManifestOr(path.join(config.packageRoot ?? config.root, 'package.json'), {}) ?? {};
   roots.push({ root: canonical(config.root), relative: '.', name: typeof rootPackage.name === 'string' ? rootPackage.name : null, exports: rootPackage.exports,
     app: config.frontend.routes.some(item => isInside(config.root, path.join(config.root, ...item.split('/')))) || config.kinds.includes('backend') });
   return roots.sort((a, b) => b.root.length - a.root.length);

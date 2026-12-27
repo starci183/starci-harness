@@ -3,7 +3,7 @@ answer: >-
   In `.starcistacks/canvas/` (slot `app.starcistacks.canvas`; reserved, never an environment), committed and outside every lint and format scope.
   The repository is the source; a published Artifact is only a view.
 rows:
-  - { when: "`tokens.css`, `canvas.css`", then: "the shared kit: the app's Grammar look as tokens, and frames, labels, notes" }
+  - { when: "`tokens.css`, `canvas.css`", then: "the shared kit: the app's brand as tokens (`media/brand/canvas-tokens`), and frames, labels, notes" }
   - { when: "`briefs/<NN>-<slug>.md`", then: "one brief per page, written by the lead" }
   - { when: "`pages/<NN>-<slug>.html`", then: "one fragment per page, written by its lane; NN is its order; `<slug>` is the base screen's gallery id with `/` as `-`" }
   - { when: "`<app>-design.html`", then: "the assembled canvas" }

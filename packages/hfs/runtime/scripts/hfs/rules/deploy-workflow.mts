@@ -1,7 +1,7 @@
 // R251: product workflow custody, immutable dependencies and release-only triggers,.
 // A release deploys through the reusable stack-deploy.yml: its jobs hold the environment, the age key and the transport; the job of ci.yml that calls it
 // (a deployment caller) holds permissions, concurrency and the environment name it passes. A pull_request run reads and never binds an environment.
-// ci.yml starts on a push of main, the release candidates and the branches the stack declaration gives a branch profile (readBranchProfiles), nothing else.
+// ci.yml starts on a push of main and dev, the release candidates and the branches the stack declaration gives a branch profile (readBranchProfiles), nothing else.
 // An environment declared deploy.custody ci-key (a private repository without Environments) is the one unbound read of SOPS_AGE_KEY: stack-deploy.yml
 // alone (and images.yml's sealed job), behind the release-tag steps, may leave that name without an environment and read the repository's CI key
 // (unboundFindings). Every deployment caller of ci.yml passes its secrets to stack-deploy.yml by `secrets: inherit` (stackDeployCaller): GitHub hands a
@@ -94,7 +94,7 @@ function hasAgeIdentity(job: Parsed, doc: Parsed) {
 const CANDIDATE_BRANCHES = 'release/candidate-*';
 const pushFilterValid = (options: Parsed, ci: Parsed, profiles: readonly string[]) => record(options) && Object.keys(options).length > 0 && Object.keys(options).every((key) => key === 'tags' || key === 'branches')
   && (options.tags === undefined || (Array.isArray(options.tags) && options.tags.length === 1 && options.tags[0] === 'v*'))
-  && (options.branches === undefined || (Array.isArray(options.branches) && options.branches.length > 0 && new Set(options.branches).size === options.branches.length && options.branches.every((branch: Parsed) => branch === CANDIDATE_BRANCHES || (ci && (branch === 'main' || profiles.includes(branch))))));
+  && (options.branches === undefined || (Array.isArray(options.branches) && options.branches.length > 0 && new Set(options.branches).size === options.branches.length && options.branches.every((branch: Parsed) => branch === CANDIDATE_BRANCHES || (ci && (branch === 'main' || branch === 'dev' || profiles.includes(branch))))));
 
 const isCi = (file: string) => /(^|\/)ci\.ya?ml$/.test(file);
 /** The managed nightly verify of the committed check cache, the one app workflow that runs on a schedule. */
@@ -134,7 +134,7 @@ function triggerFindings(doc: Parsed, refuse: Parsed, file = '', profiles: reado
       continue;
     }
     if (!pushFilterValid(options, isCi(file), profiles)) {
-      findings.push(refuse(TRIGGER, `push may contain only tags: [v*] and branches: ['${CANDIDATE_BRANCHES}']; ci.yml may also name main and the branches with a branch profile (${profiles.join(', ') || 'none declared'}); other branch and path filters are forbidden`));
+      findings.push(refuse(TRIGGER, `push may contain only tags: [v*] and branches: ['${CANDIDATE_BRANCHES}']; ci.yml may also name main, dev and the branches with a branch profile (${profiles.join(', ') || 'none declared'}); other branch and path filters are forbidden`));
     }
   }
   return findings;

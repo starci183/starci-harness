@@ -1,6 +1,7 @@
 ask: "How far does an edit of one file reach in the lint?"
 answer: >-
-  To that file alone when only bodies change; to the files that import it when a signature, an export or a doc comment does; further, one step at a
-  time, where a type is inferred. So an export has an explicit type.
+  A rule that reads the text is judged again on that file alone. A rule that reads types is judged again also on the files that import it when a
+  signature, an export or a doc comment changes, and further where a type is inferred, so an export has an explicit type. A rule that reads code in
+  another file is judged again on every file that can reach the edited one through imports, whatever changed.
 held: ["R368: explicit-export-surface"]
 see: [code]

@@ -24,7 +24,7 @@ pins:
     source: packages/common/package.json
     why: 'the shared concepts of every app and package, with no runtime dependency: the coded error base DomainError (code, params, cause) with its guard and ErrorKind, Outcome with ok, refused and unwrapOutcome, the object guards isRecord and isPlainRecord and eachInOrder; the skeleton platform/errors and platform/primitives re-export them, every @starci package derives its error from DomainError, and the canon recognises a coded error by its declaration here (R38).'
   '@starci/heroicons':
-    version: 0.5.2
+    version: 0.5.3
     group: starci
     install: registry
     side: fe
@@ -45,8 +45,8 @@ pins:
     source: packages/next-data/package.json
     why: 'the SWR data helpers of every front end (fe-stack data): pollingRestart, the viewer and tenant key helpers, viewerSwrConfig and the viewer cache; each operation hook stays in the app and the package holds no component.'
   '@starci/grammar':
-    version: 0.64.137
-    range: '~0.64.137'
+    version: 0.64.138
+    range: '~0.64.138'
     group: starci
     install: registry
     side: fe
@@ -60,24 +60,24 @@ pins:
     source: packages/next-i18n/package.json
     why: 'the next-intl stack of every front end (fe-stack i18n): defineI18n over the locales of the app, the locale-negotiating proxy, the locale-aware navigation, the request config that loads the catalogs of the app and the locale read of the [locale] layout; the app keeps its message catalogs and writes none of the stack.'
   '@starci/eslint-canon-be':
-    version: 3.28.32
-    range: '~3.28.32'
+    version: 3.28.33
+    range: '~3.28.33'
     group: starci
     install: registry
     side: be
     source: packages/eslint-canon-be/package.json
     why: 'the back-end ESLint canon: `loadHfs(import.meta.url)` of be/eslint.config.mjs finds the app-root hfs.json (kind app) and gives every linted file the view of the be side, and the project graph is built per side; its bundled runtime copies (slots, canon-pins, failure codes, the architecture machine) put .starcistacks and .sops.yaml at the app root; `starciBeConfig({ hfs: loadHfs(import.meta.url) })` is the typed factory and the BE-CONVENTION laws are its rules.'
   '@starci/eslint-canon-fe':
-    version: 9.22.29
-    range: '~9.22.29'
+    version: 9.22.30
+    range: '~9.22.30'
     group: starci
     install: registry
     side: fe
     source: packages/eslint-canon-fe/package.json
     why: 'the front-end ESLint canon: `loadHfs(import.meta.url)` of fe/eslint.config.mjs finds the app-root hfs.json (kind app) and gives every linted file the view of the fe side, and the project graph is built per side; its bundled runtime copies (slots, canon-pins, failure codes, the architecture machine) put .starcistacks and .sops.yaml at the app root; the front end has no tests (FE_NO_TESTS R97 in hfs) and no-vietnamese-in-source (R91) applies.'
   '@starci/eslint-grammar':
-    version: 0.64.20
-    range: '~0.64.20'
+    version: 0.64.21
+    range: '~0.64.21'
     group: starci
     install: registry
     side: fe
@@ -103,14 +103,14 @@ pins:
     side: both
     source: packages/prettier-config/package.json
   '@starci/jest-preset':
-    version: 2.13.0
+    version: 2.14.0
     group: starci
     install: registry
     side: be
     source: packages/jest-preset/package.json
-    why: 'the Jest preset of a back end: the world runner runs the integration and e2e files on the workers the app declares (`tests.<kind>.workers` of .starcistacks/application-stacks.yaml, one when absent; an exclusive spec runs alone after the parallel batch), each in its own process bound to one data slot of the test world (STARCI_TEST_WORLD_SLOT), and skips a file whose inputs (the spec and its import closure, the be source tree, the world declaration, the lockfile, the stack definition, the test-world and preset versions) are unchanged since its last green run, reporting it cached (records in .starcistacks/cache/test/<kind>/); an app has the same sequence and cache on cache-runner.js, and reads test-world state protocol 2 only: it pairs exactly with @starci/test-world, and any other state file is JEST_PRESET_WORLD_PAIR_MISMATCH. The unit run writes the lcov Sonar and Codecov import (services only); the integration, e2e and contract projects run every spec file in a worker process of its own (world-runner.cjs), so a process-global framework registry (@nestjs/graphql type metadata) never leaks between e2e files; it ships the unit kit (mockEntityManager, fakeTransaction, fakeQueryBuilder, queueQueryBuilders, fakeIds, FakeClock, Outcome matchers) and the recordingOutbox claim side.'
+    why: 'the Jest preset of a back end: the world runner runs the integration and e2e files on the workers the app declares (`tests.<kind>.workers` of .starcistacks/application-stacks.yaml, one when absent; an exclusive spec runs alone after the parallel batch), each in its own process bound to one data slot of the test world (STARCI_TEST_WORLD_SLOT), and skips a file whose inputs (the spec and its import closure, the be source tree, the world declaration, the lockfile, the stack definition, the test-world and preset versions) are unchanged since its last green run, reporting it cached (records in .starcistacks/cache/test/<kind>/); contract specs are cached too, and the key also holds the linked workspace packages, the tags of the images started, the Node major, the digests of the sandbox and @starci/test-world by content; an app has the same sequence and cache on cache-runner.js, and reads test-world state protocol 2 only: it pairs exactly with @starci/test-world, and any other state file is JEST_PRESET_WORLD_PAIR_MISMATCH. The unit run writes the lcov Sonar and Codecov import (services only); the integration, e2e and contract projects run every spec file in a worker process of its own (world-runner.cjs), so a process-global framework registry (@nestjs/graphql type metadata) never leaks between e2e files; it ships the unit kit (mockEntityManager, fakeTransaction, fakeQueryBuilder, queueQueryBuilders, fakeIds, FakeClock, Outcome matchers) and the recordingOutbox claim side.'
   '@starci/test-world':
-    version: 2.2.11
+    version: 2.2.12
     group: starci
     install: registry
     side: be
@@ -131,7 +131,7 @@ pins:
     source: packages/nest-kit/package.json
     why: 'the module definition of every back-end module: defineConfigurableModule and defineCapabilityModule return the module base class, the options token and the options types with their types stated, so a <x>.module-definition.ts is one call that the lint on stated export types (R368) and the duplicate-code check (R21) both accept; LazyRef<T> with @InjectLazy(token) and lazyProvider(token), the one legal break of a constructor cycle (R85: never ModuleRef, a static, a module let or a forwarder); @starci/jest-preset compiles it as an ESM-only dependency.'
   '@starci/auth':
-    version: 0.9.5
+    version: 0.9.6
     group: starci
     install: registry
     side: both
@@ -160,14 +160,14 @@ pins:
     source: packages/seed/package.json
     why: 'the data standard of a project: the StoreAdapter and DriverAdapter ports, one export written to several copies, the copy contract and the line protocol, with the store and driver contract suites (./testing) and the git driver (./git, with renderStandard and runStandardAdapter, the adapter of a standard that keeps raw/: R434); the starter back end implements StoreAdapter for its database in integrations/seed, the one importer of the package (R426, R90), and imports only its types.'
   '@starci/gallery':
-    version: 0.1.82
+    version: 0.1.83
     group: starci
     install: registry
     side: fe
     source: packages/gallery/package.json
     why: 'the screenshot gallery of an app as one Vite config over the Grammar (contexts/media/gallery/app.yaml): the managed gallery/ is a vite.config.js that calls defineGallery from @starci/gallery/vite, a devDependency of gallery/ only (outside the workspaces); it reads gallery/pages, flows.json and the design canvas and draws each screen with its approved frame, shot, status dot, states and explanation.'
   '@starci/monitor':
-    version: 0.1.2
+    version: 0.1.3
     group: starci
     install: registry
     side: both
@@ -181,14 +181,21 @@ pins:
     source: packages/bus/package.json
     why: 'the typed event bus of a back end: in-process EventEmitter2 or NATS JetStream, reached only through platform/event-bus or integrations/bus (R90).'
   '@starci/jobs':
-    version: 0.1.1
+    version: 0.1.2
     group: starci
     install: registry
     side: be
     source: packages/jobs/package.json
     why: 'the background jobs of a back end: the outbox and its relay over BullMQ, the claim and its fence, retries, parking and resuming, and the guard for outside effects; it refuses at its start a database that lacks its migrations. Reached only through platform/jobs (R90); starci app add queue|job declares it together with the Redis.'
+  '@starci/steps':
+    version: 0.1.1
+    group: starci
+    install: registry
+    side: be
+    source: packages/steps/package.json
+    why: 'ordered steps of one run on one machine, kept in a file, for a command-line program that must go on where it was cut; no database and no queue. Reached only through platform/steps (R90).'
   '@starci/hfs':
-    version: 6.18.98
+    version: 6.18.101
     group: starci
     install: registry
     side: both
@@ -496,7 +503,7 @@ pins:
     side: fe
     why: 'the codegen preset of the front-end wire types (fe-stack codegen); the latest registry version on 2026-10-13.'
   'axios':
-    version: 1.21.0
+    version: 1.23.0
     group: framework
     side: fe
     why: 'the REST client of the front end for uploads, presigned URLs and auth endpoints (fe-stack rest).'

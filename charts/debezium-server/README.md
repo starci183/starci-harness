@@ -2,7 +2,7 @@
 
 # StarCi Helm chart for Debezium Server
 
-Debezium Server 3.7 from the upstream [`quay.io/debezium/server`](https://quay.io/repository/debezium/server) image: it reads a PostgreSQL logical replication slot and writes every row change to Redis streams.
+Debezium Server 3.6 from the upstream [`quay.io/debezium/server`](https://quay.io/repository/debezium/server) image: it reads a PostgreSQL logical replication slot and writes every row change to Redis streams.
 Used when an app picks the cdc wake option. There is no Bitnami Debezium chart: this chart follows the layout and the values conventions of the [Bitnami charts](https://github.com/bitnami/charts) and is built on the [Bitnami `common` library chart](https://github.com/bitnami/charts/tree/main/bitnami/common).
 
 ## TL;DR
@@ -19,7 +19,7 @@ helm install my-release oci://ghcr.io/starci183/charts/debezium-server \
 ## Introduction
 
 This chart bootstraps one [Debezium Server](https://debezium.io/documentation/reference/stable/operations/debezium-server.html) on [Kubernetes](https://kubernetes.io) using [Helm](https://helm.sh).
-The image is the upstream `quay.io/debezium/server:3.7.1.Final` (uid 185, group 0), used as is and pinned by its index digest.
+The image is the upstream `quay.io/debezium/server:3.6.4.Final` (uid 185, group 0), used as is and pinned by its index digest. Not 3.7: the 3.7.0 image lacks the jar of the built-in transforms and keeps running after its engine failed, and quay rebuilds 3.7.1 and 3.8 every night and deletes the previous digest.
 
 How it works:
 
@@ -84,8 +84,8 @@ The replication slot outlives the release: when the cdc wake option is turned of
 | ------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `image.registry`    | Debezium Server image registry                                                                                  | `quay.io`                                                                 |
 | `image.repository`  | Debezium Server image repository                                                                                | `debezium/server`                                                         |
-| `image.tag`         | Debezium Server image tag (immutable tags are recommended)                                                      | `3.7.1.Final`                                                             |
-| `image.digest`      | Debezium Server image digest in the way sha256:aa.... Please note this parameter, if set, will override the tag | `sha256:58747e64da5f92301fc96dbdc56effea89a375967f23e07d9afdce1980af45fb` |
+| `image.tag`         | Debezium Server image tag (immutable tags are recommended)                                                      | `3.6.4.Final`                                                             |
+| `image.digest`      | Debezium Server image digest in the way sha256:aa.... Please note this parameter, if set, will override the tag | `sha256:f5ac3c7242a6ce1aa66e57cb7e934548b00b926e05f6e6b467a1593a10d1c6da` |
 | `image.pullPolicy`  | Debezium Server image pull policy                                                                               | `IfNotPresent`                                                            |
 | `image.pullSecrets` | Debezium Server image pull secrets                                                                              | `[]`                                                                      |
 
@@ -119,7 +119,6 @@ The replication slot outlives the release: when the cdc wake option is turned of
 | `sink.redis.existingSecretPasswordKey` | Key in `sink.redis.existingSecret` with the password                                                                               | `redis-password` |
 | `sink.redis.ssl`                       | Connect to Redis with TLS (`debezium.sink.redis.ssl.enabled`)                                                                      | `false`          |
 | `sink.redis.messageFormat`             | Stream entry format (`debezium.sink.redis.message.format`): `compact` (one `key` and `value` field) or `extended` (adds headers)   | `compact`        |
-| `sink.redis.memoryThresholdPercentage` | Stop writing when Redis uses more than this share of `maxmemory` (`debezium.sink.redis.memory.threshold.percentage`), 0 to disable | `85`             |
 
 ### Offset storage
 

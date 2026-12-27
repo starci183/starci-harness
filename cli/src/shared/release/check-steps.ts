@@ -3,6 +3,8 @@ import { join } from "node:path"
 import { asToolRun, run as runHeavy } from "../heavy/index.js"
 import { captureTool } from "../exec.js"
 import { installPackage, tail } from "../packages/packages.js"
+import { READS_FOLDER, READS_ROOT, withRecorder } from "./read-names.js"
+import { splitTest, testCommand } from "./test-script.js"
 
 /** One step of the gate: where it runs and what it runs. */
 export interface GateStep {
@@ -20,15 +22,29 @@ export interface StepRun {
     readonly output: string
 }
 
+/** How the gate wants a step run. */
+export interface StepOptions {
+    /** An empty folder the processes of the step write down what they read in (read-trace.ts); without it nothing is recorded. */
+    readonly notes?: string | undefined
+    /** The spec files that must run, by repository path, of a test step that keeps a verdict for each; without them all of them do. */
+    readonly specs?: readonly string[] | undefined
+    /** The scripts of the folder. */
+    readonly scripts?: Readonly<Record<string, string>> | undefined
+}
+
 /** The seam a spec replaces: runs one step in the repository `root`. */
-export type StepRunner = (root: string, step: GateStep) => Promise<StepRun>
+export type StepRunner = (root: string, step: GateStep, options?: StepOptions) => Promise<StepRun>
+
+/** What loads the recorder into every Node process of a step. */
+const recorder = (root: string, notes: string | undefined): Readonly<Record<string, string>> =>
+    notes === undefined ? {} : { [READS_FOLDER]: notes, [READS_ROOT]: root, NODE_OPTIONS: withRecorder(process.env.NODE_OPTIONS) }
 
 export const npmLabel = (script: string, dir: string): string => `release gate: npm run ${script} ${dir}`
 export const CLI_TESTS = "release gate: the CLI's tests"
 
-const npmStep = async (root: string, dir: string, kind: "tsc" | "eslint" | "test" | "build", script: string): Promise<StepRun> => {
+const npmStep = async (root: string, dir: string, kind: "tsc" | "eslint" | "test" | "build", script: string, notes: string | undefined, argv: readonly string[] = ["npm", "run", script]): Promise<StepRun> => {
     const folder = join(root, dir)
-    const run = asToolRun(await runHeavy({ kind, label: npmLabel(script, dir), cwd: folder, argv: ["npm", "run", script] }))
+    const run = asToolRun(await runHeavy({ kind, label: npmLabel(script, dir), cwd: folder, argv, env: recorder(root, notes) }))
     // A test run hands back its whole output: the names of its failed tests sit anywhere in it, and failureMessage keeps the names and the last lines.
     return { ok: run.exitCode === 0, output: kind === "test" ? [run.stdout, run.stderr].join("\n") : tail(run.stdout, run.stderr) }
 }
@@ -53,25 +69,29 @@ export const tsSpecifierDeclarations = (folder: string): string[] => {
 }
 
 /** The real steps: npm in the folder under the heavy-command governor; the CLI's tests over its build, as CI's harness job runs them. */
-export const runStep: StepRunner = async (root, step) => {
+export const runStep: StepRunner = async (root, step, { notes, specs, scripts } = {}) => {
     const folder = join(root, step.dir)
     try {
         if (step.kind === "install") {
             await installPackage({ name: step.dir, folder })
             return { ok: true, output: "" }
         }
-        if (step.kind === "build") return await npmStep(root, step.dir, "build", "build")
-        if (step.kind === "typecheck") return await npmStep(root, step.dir, "tsc", "typecheck")
+        if (step.kind === "build") return await npmStep(root, step.dir, "build", "build", notes)
+        if (step.kind === "typecheck") return await npmStep(root, step.dir, "tsc", "typecheck", notes)
         if (step.kind === "declarations") {
             const hits = tsSpecifierDeclarations(folder)
             return { ok: hits.length === 0, output: hits.length === 0 ? "" : `a built declaration imports a .ts specifier: ${hits.slice(0, 10).join(", ")}` }
         }
-        if (step.kind === "lint") return await npmStep(root, step.dir, "eslint", "lint")
+        if (step.kind === "lint") return await npmStep(root, step.dir, "eslint", "lint", notes)
         if (step.kind === "test" && step.dir === CLI_DIR) {
-            const run = asToolRun(await runHeavy({ kind: "test", label: CLI_TESTS, cwd: folder, argv: [process.execPath, "--import", "../.github/scripts/spec-temp.mts", "--test", "--test-concurrency=2", "dist/**/*.test.js"] }))
+            const run = asToolRun(await runHeavy({ kind: "test", label: CLI_TESTS, cwd: folder, argv: [process.execPath, "--import", "../.github/scripts/spec-temp.mts", "--test", "--test-concurrency=2", ...(specs === undefined ? ["dist/**/*.test.js"] : specs.map((file) => file.slice(CLI_DIR.length + 1)))], env: recorder(root, notes) }))
             return { ok: run.exitCode === 0, output: tail(run.stdout, run.stderr) }
         }
-        if (step.kind === "test") return await npmStep(root, step.dir, "test", "test")
+        if (step.kind === "test") {
+            const split = scripts === undefined ? undefined : splitTest(scripts)
+            // The parts of `npm test` that are steps of the gate have run as such: what is left runs as npm runs a script.
+            return await npmStep(root, step.dir, "test", "test", notes, split === undefined ? undefined : ["npm", "exec", "--offline", "-c", testCommand(split, step.dir, specs)])
+        }
         const run = await captureTool(process.execPath, [join(root, CLI_DIR, "dist", "main.js"), ...(step.args ?? [])], root)
         return { ok: run.exitCode === 0, output: tail(run.stdout, run.stderr) }
     } catch (error) {

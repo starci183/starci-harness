@@ -33,11 +33,13 @@ export function pruneVerdict(rel: string, text: string, paths: readonly string[]
   const head = parts[0] ?? '';
   if (!OWNED_HEADS.has(head)) return { action: 'remove' };
   const family = familyOfFolder(parts.slice(0, head === 'check' || head === 'lint' ? 2 : 1).join('/'));
+  // the records of the lint lie in the folder of a side; a file right under `lint/` was written before `.beside` (jsonl.mts areaOf) and is read by nobody
+  if (head === 'lint' && parts.length === 2) return { action: 'remove' };
   if (family === null) return head === 'check' ? { action: 'remove' } : { action: 'keep' };
   if (!PATH_KEYED.has(family)) return { action: 'keep' };
   const parsed = parseRecords(text);
   if (parsed.invalid > 0) return { action: 'keep' };
-  const kept = parsed.records.filter((record: CacheRecord) => pathExists(record.path, paths));
+  const kept = parsed.records.filter((record: CacheRecord) => record.path.startsWith('.rules/') || pathExists(record.path, paths));
   if (kept.length === parsed.records.length) return { action: 'keep' };
   return kept.length === 0 ? { action: 'remove' } : { action: 'rewrite', text: serializeRecords(kept) };
 }

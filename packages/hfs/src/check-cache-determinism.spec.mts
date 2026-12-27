@@ -76,15 +76,13 @@ function origin(t: TestContext): { remote: string; older: string } {
   return { remote, older };
 }
 
-/** A checkout of the remote's main with the app's TypeScript installed and the generated code written (`npm ci`, `npm run codegen`). */
+/** A checkout of the remote's main with the app's TypeScript installed (its own copy of the package, as `npm ci` leaves one: a package of another tree is followed by nothing) and the generated code written (`npm ci`, `npm run codegen`). */
 function checkout(t: TestContext, remote: string): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-determinism-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   git(path.dirname(root), ['clone', '-q', remote, root]);
   write(root, GENERATED, 'export const generated = 1;\n');
-  const compiler = createRequire(import.meta.url).resolve('typescript');
-  write(root, 'node_modules/typescript/package.json', JSON.stringify({ name: 'typescript', version: '5.9.3', main: 'index.js' }));
-  write(root, 'node_modules/typescript/index.js', `module.exports = require(${JSON.stringify(compiler)});\n`);
+  fs.cpSync(path.dirname(createRequire(import.meta.url).resolve('typescript/package.json')), path.join(root, 'node_modules', 'typescript'), { recursive: true });
   return root;
 }
 
@@ -96,7 +94,7 @@ async function check(root: string): Promise<{ written: readonly string[]; remove
   const env = { STARCI_CACHE_HOME: path.join(root, 'node_modules', '.tool-cache') };
   const session = createDiskSession({ root, tracked, env, progress: silentProgress, journalRoot: false, fingerprint: PORTABLE });
   await structurePass(session, { repoRoot: root, tracked, hfs: true, secrets: false, presets: bundledPresets(), machine, execute: analysisNode(), harness: { version: '0.0.0' } });
-  const tsc = createTscRunner({ appRoot: root, typescriptFrom: path.resolve(import.meta.dirname, '..', 'package.json'), execute: nativeTestNode });
+  const tsc = createTscRunner({ appRoot: root, typescriptFrom: path.join(root, 'package.json'), execute: nativeTestNode });
   const types = await runTypesForApp(session, { repoRoot: root, tracked, env, tsc });
   await runDbFamily(session, { repoRoot: root, tracked });
   await runProjectChecks({ repoRoot: root, env, session, run: async () => ({ status: 0, stdout: '', stderr: '' }) });
@@ -177,4 +175,34 @@ test('a side key stands for generated code by its codegen inputs, so the gate re
   assert.equal(sideKey(root, index(), 'fe').key, before.key, 'a tree whose codegen has not run yet has the same key');
   write(root, 'contracts/schema.graphql', 'type Query { notes: String }\n');
   assert.notEqual(sideKey(root, index(), 'fe').key, before.key, 'a changed codegen input re-keys the side');
+});
+
+test('a new invalid database path cannot hide behind a warm SQL result', async t => {
+  const { remote } = origin(t);
+  const root = checkout(t, remote);
+  const run = async () => {
+    const tracked = trackedFiles(root);
+    const env = { STARCI_CACHE_HOME: path.join(root, 'node_modules', '.tool-cache') };
+    const session = createDiskSession({ root, tracked, env, progress: silentProgress, journalRoot: false, fingerprint: PORTABLE });
+    const result = await runDbFamily(session, { repoRoot: root, tracked });
+    assert.deepEqual(session.flush().warnings, []);
+    return result;
+  };
+  await run();
+  assert.equal((await run()).report.checked, 0);
+  for (const file of ['supabase', 'outside.sql']) {
+    write(root, file, 'not a migration');
+    git(root, ['add', file]);
+    const changed = await run();
+    assert.ok(changed.findings.some(item => item.code === 'DB_MIGRATION_PATH' && item.path === file), file);
+    assert.match(changed.report.reason, /SQL analysis reused/u);
+    assert.equal(changed.report.checked, 1);
+    const repeat = await run();
+    assert.deepEqual(repeat.findings, changed.findings);
+    assert.equal(repeat.report.checked, 0);
+    commit(root, 'add ' + file);
+    const committed = await run();
+    assert.deepEqual(committed.findings, changed.findings);
+    assert.equal(committed.report.checked, 0, 'a commit of a path violation leaves the SQL inputs unchanged');
+  }
 });

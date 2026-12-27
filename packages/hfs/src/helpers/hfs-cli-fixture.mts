@@ -205,6 +205,7 @@ export function writeCleanRepo(declaration: AppDeclaration = APP, { declare = tr
   const authDir = 'fe/apps/web/src/modules/auth';
   if (fs.existsSync(path.join(dir, authDir, 'client.ts')) && !fs.existsSync(path.join(dir, authDir, 'index.ts'))) put(`${authDir}/index.ts`, 'export {};\n');
   put('.starcistacks/application-stacks.yaml', STACKS_DECLARATION);
+  put('.starcistacks/tech-debt/.gitkeep', '');
   // Dockerfiles are app-owned scaffold output; managed workflows stay identical to sync output.
   // reason: resolveRepoDeclaration returns the RepoView of a declaration that validateHfs would resolve to this ResolvedApp.
   for (const file of imageFiles(resolved as ResolvedApp)) put(file.path, file.content);

@@ -66,40 +66,70 @@ test('the lockfile closure of manifests follows dependencies transitively and le
   assert.deepEqual(lockClosure(root, ['package.json', 'be/package.json']).length, 4);
 });
 
-const BE_FILES = { 'be/package.json': JSON.stringify({ name: 'be', dependencies: { '@nestjs/core': '11' } }), 'be/src/app.ts': 'export {};\n', 'hfs.json': '{}' };
+const BE_FILES: Record<string, string> = {
+  'be/package.json': JSON.stringify({ name: 'be', version: '1.0.0', dependencies: { '@nestjs/core': '11' } }),
+  'be/apps/api/src/app.module.ts': 'export class AppModule {}\n',
+  'be/apps/jobs/src/app.module.ts': 'export class AppModule {}\n',
+  'be/src/app.ts': 'export {};\n',
+  'be/src/jobs.ts': 'export {};\n',
+  'be/src/templates/mail.txt': 'hello\n',
+  'hfs.json': JSON.stringify({ sides: { be: { apps: [{ name: 'api' }, { name: 'jobs' }] } } }),
+};
+const INSTALLS = { 'node_modules/@nestjs/core': { version: '11.0.0' }, 'node_modules/@starci/hfs': { version: '6.1.1' }, 'node_modules/react': { version: '19.0.0' } };
 
-async function wiring(root: string, files: Record<string, string>, stored: readonly CacheRecord[], result: () => WiringResult): Promise<{ proofs: number; records: CacheRecord[] }> {
+/** The proof of one app of the made-up back end: what it loaded is its own module and source. */
+function proofOf(root: string, ok = true): (_root: string, app?: string) => WiringResult {
+  return (_root, app = 'api') => ({
+    ok, status: 'checked', apps: [app],
+    findings: ok ? [] : [{ code: 'BE_APP_BOOT_PROOF_MISSING', level: 'error', path: `be/apps/${app}/src/app.module.ts`, message: 'boot failed', reason: 'unresolved DI provider' }],
+    loaded: [path.join(root, 'node_modules', '@nestjs', 'core'), path.join(root, 'be', 'apps', app, 'src', 'app.module.ts'), path.join(root, 'be', 'src', app === 'api' ? 'app.ts' : 'jobs.ts')],
+  });
+}
+
+async function wiring(root: string, files: Record<string, string>, stored: readonly CacheRecord[], result: (root: string, app?: string) => WiringResult): Promise<{ proofs: string[]; records: CacheRecord[] }> {
+  write(root, files);
   const session = { ...createFakeSession({ files, records: { [WIRING_FOLDER]: stored } }), root };
-  let proofs = 0;
-  await runWiringFamily(session, { repoRoot: root, run: () => { proofs += 1; return result(); } });
+  const proofs: string[] = [];
+  await runWiringFamily(session, { repoRoot: root, files: Object.keys(files), run: (at, app) => { proofs.push(app ?? '*'); return result(at, app); } });
   return { proofs, records: [...(session.replaced.get(WIRING_FOLDER) ?? [])] };
 }
 
-test('the boot proof keys on the back-end side and the packages its workers loaded: a package it did not load keeps the verdict', async (t) => {
-  const installs = { 'node_modules/@nestjs/core': { version: '11.0.0' }, 'node_modules/@starci/hfs': { version: '6.1.1' }, 'node_modules/react': { version: '19.0.0' } };
-  const root = app(t, BE_FILES, installs);
-  const proof = (): WiringResult => ({ ok: true, status: 'checked', apps: ['api'], findings: [], loaded: [path.join(root, 'node_modules', '@nestjs', 'core'), path.join(root, 'be', 'src', 'app.ts')] });
-  const first = await wiring(root, BE_FILES, [], proof);
-  assert.equal(first.proofs, 1);
-  assert.deepEqual((first.records[0]?.data as { reads: unknown }).reads, { packages: ['node_modules/@nestjs/core'], files: [] });
-  assert.equal((await wiring(root, BE_FILES, first.records, proof)).proofs, 0, 'nothing it read changed');
-  lock(root, { ...installs, 'node_modules/@starci/hfs': { version: '6.2.0' }, 'node_modules/react': { version: '19.1.0' } });
-  assert.equal((await wiring(root, BE_FILES, first.records, proof)).proofs, 0, 'an hfs or front-end bump keeps the proof');
-  lock(root, { ...installs, 'node_modules/@nestjs/core': { version: '11.1.0' } });
-  assert.equal((await wiring(root, BE_FILES, first.records, proof)).proofs, 1, 'a package the boot loaded re-runs it');
-  assert.equal((await wiring(root, { ...BE_FILES, 'be/src/app.ts': 'export const x = 1;\n' }, first.records, proof)).proofs, 1, 'a back-end change re-runs it');
+test('the boot proof keeps one record per app over what its worker read: an edit re-runs the apps whose closure holds the file', async (t) => {
+  const root = app(t, BE_FILES, INSTALLS);
+  const first = await wiring(root, BE_FILES, [], proofOf(root));
+  assert.deepEqual(first.proofs, ['api', 'jobs']);
+  assert.deepEqual(first.records.map((record) => record.path).sort(), ['be/apps/api', 'be/apps/jobs']);
+  const again = async (files: Record<string, string> = BE_FILES): Promise<string[]> => (await wiring(root, files, first.records, proofOf(root))).proofs;
+  assert.deepEqual(await again(), [], 'nothing it read changed');
+  assert.deepEqual(await again({ ...BE_FILES, 'be/src/jobs.ts': 'export const x = 1;\n' }), ['jobs']);
+  assert.deepEqual(await again({ ...BE_FILES, 'be/src/templates/mail.txt': 'bye\n' }), ['api', 'jobs'], 'a file a boot may read with no import');
+  assert.deepEqual(await again({ ...BE_FILES, 'be/src/shadow.ts': 'export {};\n' }), ['api', 'jobs'], 'a new file may shadow a module');
+  assert.deepEqual(await again({ ...BE_FILES, 'be/package.json': JSON.stringify({ name: 'be', version: '1.0.1', dependencies: { '@nestjs/core': '12' } }) }), [], 'a version in a manifest is judged by what was loaded');
 });
 
-test('a proof whose workers reported no list keys on every install and file, and a timeout is never stored', async (t) => {
-  const installs = { 'node_modules/@nestjs/core': { version: '11.0.0' }, 'node_modules/react': { version: '19.0.0' } };
-  const root = app(t, BE_FILES, installs);
-  const red = (): WiringResult => ({ ok: false, status: 'checked', apps: ['api'], findings: [{ code: 'BE_APP_BOOT_PROOF_MISSING', level: 'error', path: 'be/apps/api/src/app.module.ts', message: 'boot failed', reason: 'proof worker failed or timed out' }], loaded: null });
-  const first = await wiring(root, BE_FILES, [], red);
-  assert.ok(((first.records[0]?.data as { reads: { packages: string[] } }).reads.packages).includes('node_modules/react'));
-  lock(root, { ...installs, 'node_modules/react': { version: '19.1.0' } });
-  assert.equal((await wiring(root, BE_FILES, first.records, red)).proofs, 1, 'what it might have read moved');
-  const timeout = (): WiringResult => ({ ok: false, status: 'checked', apps: ['api'], findings: [{ code: 'BOOT_PROOF_TIMEOUT', level: 'warning', path: 'be/apps/api/src/app.module.ts', message: 'timed out', reason: 'timeout' }], loaded: null });
-  assert.deepEqual((await wiring(root, BE_FILES, [], timeout)).records, []);
+test('a raise of a package re-runs the proof only of a boot that loaded it; a package that appears re-runs every proof', async (t) => {
+  const root = app(t, BE_FILES, INSTALLS);
+  const first = await wiring(root, BE_FILES, [], proofOf(root));
+  const again = async (installs: Record<string, Install>): Promise<string[]> => { lock(root, installs); return (await wiring(root, BE_FILES, first.records, proofOf(root))).proofs; };
+  assert.deepEqual(await again({ ...INSTALLS, 'node_modules/@starci/hfs': { version: '6.2.0' }, 'node_modules/react': { version: '19.1.0' } }), []);
+  assert.deepEqual(await again({ ...INSTALLS, 'node_modules/@nestjs/core': { version: '11.1.0' } }), ['api', 'jobs']);
+  assert.deepEqual(await again({ ...INSTALLS, 'node_modules/class-validator': { version: '1.0.0' } }), ['api', 'jobs']);
+});
+
+test('a red verdict stands like a green one; a timeout and a proof that said nothing of what it read are not kept', async (t) => {
+  const root = app(t, BE_FILES, INSTALLS);
+  const red = await wiring(root, BE_FILES, [], proofOf(root, false));
+  assert.deepEqual((await wiring(root, BE_FILES, red.records, proofOf(root, false))).proofs, []);
+  assert.deepEqual((await wiring(root, { ...BE_FILES, 'be/src/app.ts': 'export const y = 1;\n' }, red.records, proofOf(root, false))).proofs, ['api']);
+  const late = (_root: string, name = 'api'): WiringResult => ({ ok: false, status: 'checked', apps: [name], findings: [{ code: 'BOOT_PROOF_TIMEOUT', level: 'warning', path: `be/apps/${name}/src/app.module.ts`, message: 'timed out', reason: 'timeout' }], loaded: [] });
+  assert.deepEqual((await wiring(root, BE_FILES, [], late)).records, []);
+  // the worker died, or the module would not compile: the boot judged nothing, so nothing is kept and the next run proves it again
+  for (const reason of ['proof worker failed or timed out', 'module or proof could not be compiled']) {
+    const unjudged = (_root: string, name = 'api'): WiringResult => ({ ok: false, status: 'checked', apps: [name], findings: [{ code: 'BE_APP_BOOT_PROOF_MISSING', level: 'error', path: `be/apps/${name}/src/app.module.ts`, message: reason, reason }], loaded: [] });
+    assert.deepEqual((await wiring(root, BE_FILES, [], unjudged)).records, [], reason);
+  }
+  const silent = (_root: string, name = 'api'): WiringResult => ({ ok: true, status: 'checked', apps: [name], findings: [], loaded: null });
+  assert.deepEqual((await wiring(root, BE_FILES, [], silent)).records, []);
 });
 
 const WORKFLOW = `name: ci
@@ -174,7 +204,7 @@ test('a build step key holds what it builds: its folder, the root, the installs 
 test('the database step key holds the migration chain, the entity closure and its packages, and leaves the rest of the back end out', (t) => {
   const root = app(t, APP_FILES, APP_INSTALLS);
   const step = stepsByName()['database migration checks'] as ParityStep;
-  const key = (files: Record<string, string> = APP_FILES): string => databaseStepKey({ ...createFakeSession({ files }), root }, step, 'none').key;
+  const key = (files: Record<string, string> = APP_FILES): string | undefined => databaseStepKey({ ...createFakeSession({ files }), root }, step, 'none')?.key;
   const base = key();
   assert.equal(key({ ...APP_FILES, 'be/src/modules/billing/billing.service.ts': 'export class BillingService { y = 2 }\n', 'README.md': 'more\n' }), base, 'a service the entities do not import');
   write(root, { 'be/src/modules/billing/persistence/entities/order.entity.ts': "import { Entity } from 'typeorm';\n@Entity() export class Order { id = 1 }\n" });
@@ -185,6 +215,18 @@ test('the database step key holds the migration chain, the entity closure and it
   assert.notEqual(key(), base, 'a package the entity closure loads, transitively');
   lock(root, { ...APP_INSTALLS, 'node_modules/next': { version: '16.0.1' }, 'node_modules/@nestjs/core': { version: '11.1.0' } });
   assert.equal(key(), base, 'a package the drift check does not load');
+  lock(root, { ...APP_INSTALLS, 'node_modules/@starci/hfs': { version: '6.2.0' } });
+  assert.equal(key(), base, 'a version of @starci/hfs alone');
+  const installed = (body: string): Record<string, string> => ({ 'node_modules/@starci/hfs/package.json': '{"name":"@starci/hfs","version":"6.2.0"}\n', 'node_modules/@starci/hfs/db/drift.mjs': body, 'node_modules/@starci/hfs/runtime/scripts/hfs/rules/database.mjs': 'export const rules = 1;\n' });
+  // the digest of a judge is taken once a run, so each installed copy stands in its own app
+  const judged = (body: string): string | undefined => {
+    const at = app(t, APP_FILES, APP_INSTALLS);
+    write(at, installed(body));
+    return databaseStepKey({ ...createFakeSession({ files: APP_FILES }), root: at }, step, 'none')?.key;
+  };
+  assert.equal(judged('export const drift = 1;\n'), judged('export const drift = 1;\n'));
+  assert.notEqual(judged('export const drift = 2;\n'), judged('export const drift = 1;\n'), 'the drift check the app installs');
+  assert.notEqual(key({ ...APP_FILES, 'be/src/modules/billing/persistence/order.sql.ts': 'export const q = `select 1`;\n' }), key(), 'an SQL source');
 });
 
 test('a build verdict is reused while its key holds and judged again when it moves; a run without a database records none', async (t) => {
@@ -238,4 +280,10 @@ test('a build step killed or timed out records no verdict', async (t) => {
   const result = await runParityFamilies(session, { repoRoot: root, families: new Set(['build']), env: { STARCI_CACHE_HOME: path.join(root, '.home') }, run, steps });
   assert.equal(result.findings[0]?.code, 'CI_PARITY_STEP_FAILED');
   assert.deepEqual(session.replaced.get(BUILD_FOLDER), []);
+});
+
+test('a package loaded from outside the app makes the reads unknown', (t) => {
+  const root = app(t, { 'be/src/a.ts': 'a\n' }, {});
+  const elsewhere = path.join(path.dirname(root), 'another-tree', 'node_modules', 'x', 'index.js');
+  assert.equal(readsOfPaths(root, [path.join(root, 'be/src/a.ts'), elsewhere]), null);
 });

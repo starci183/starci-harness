@@ -7,6 +7,8 @@ import fs from "node:fs"
 import path from "node:path"
 import { createRequire } from "node:module"
 import { LOADED_FOLDER, loadedOf, specCoverageFileName } from "./spec-coverage.ts"
+import { notedModule } from "./noting.ts"
+import type { Noter } from "./noting.ts"
 
 const fromJest = createRequire(require.resolve("jest"))
 const fromCore = createRequire(fromJest.resolve("@jest/core"))
@@ -15,6 +17,7 @@ const fromRunner = createRequire(fromCore.resolve("jest-runner"))
 /** The part of jest-runtime this runtime extends. */
 interface RuntimeBase {
   readFileBuffer(filename: string): Buffer
+  _requireCoreModule(moduleName: string, supportPrefix?: boolean): unknown
   teardown(): void
 }
 /** jest-runtime's constructor arguments, as jest-runner passes them: the spec's path and the global config are the ones read here. */
@@ -35,6 +38,25 @@ const filesOf = (runtime: object): Set<string> => {
   return files
 }
 
+/** What each runtime's spec did beside loading modules: the folders it listed, and whether something hid its reads. */
+const listedFolders = new WeakMap<object, Set<string>>()
+const hiddenReads = new WeakMap<object, Set<string>>()
+const copies = new WeakMap<object, Map<string, unknown>>()
+
+const noterOf = (runtime: object): Noter => ({
+  read: (file) => { filesOf(runtime).add(file) },
+  list: (folder) => {
+    let folders = listedFolders.get(runtime)
+    if (folders === undefined) listedFolders.set(runtime, (folders = new Set()))
+    folders.add(folder)
+  },
+  hidden: (reason) => {
+    let reasons = hiddenReads.get(runtime)
+    if (reasons === undefined) hiddenReads.set(runtime, (reasons = new Set()))
+    reasons.add(reason)
+  },
+})
+
 /** jest-runtime with the reads of the spec's module registry recorded and written at teardown. */
 class SpecLoadedRuntime extends JestRuntime {
   constructor(...args: RuntimeArgs) {
@@ -43,6 +65,23 @@ class SpecLoadedRuntime extends JestRuntime {
     const root = args[7].rootDir
     const spec = path.relative(root, args[6]).split(path.sep).join("/")
     if (dir) targets.set(this, { file: path.join(dir, LOADED_FOLDER, specCoverageFileName(spec)), root })
+    // Node hands its built-ins out here too, past the registry.
+    const own = (args[1] as { global?: { process?: { getBuiltinModule?: unknown } } } | undefined)?.global?.process
+    if (own !== undefined && typeof own.getBuiltinModule === "function") {
+      const builtin = own.getBuiltinModule as (id: string) => unknown
+      own.getBuiltinModule = (id: string): unknown => (builtin.call(process, id) === undefined ? undefined : this._requireCoreModule(id, true))
+    }
+  }
+
+  override _requireCoreModule(moduleName: string, supportPrefix?: boolean): unknown {
+    const name = moduleName.replace(/^node:/u, "")
+    let held = copies.get(this)
+    if (held === undefined) copies.set(this, (held = new Map()))
+    if (held.has(name)) return held.get(name)
+    const noted = notedModule(name, (id) => super._requireCoreModule(id, supportPrefix), noterOf(this))
+    if (noted === undefined) return super._requireCoreModule(moduleName, supportPrefix)
+    held.set(name, noted)
+    return noted
   }
 
   override readFileBuffer(filename: string): Buffer {
@@ -54,7 +93,14 @@ class SpecLoadedRuntime extends JestRuntime {
     const target = targets.get(this)
     if (target !== undefined) {
       fs.mkdirSync(path.dirname(target.file), { recursive: true })
-      fs.writeFileSync(target.file, JSON.stringify(loadedOf(filesOf(this), target.root)))
+      const said = [
+        "!noted",
+        // Older readers must still reject every hidden read. Record only the kind, never arguments or paths.
+        ...(hiddenReads.has(this) ? ["!child"] : []),
+        ...[...(hiddenReads.get(this) ?? [])].sort().map((reason) => `!child:${reason}`),
+        ...[...(listedFolders.get(this) ?? [])].map((folder) => `!list:${path.relative(target.root, folder).split(path.sep).join("/")}`).sort(),
+      ]
+      fs.writeFileSync(target.file, JSON.stringify([...said, ...loadedOf(filesOf(this), target.root)]))
     }
     super.teardown()
   }

@@ -4,6 +4,6 @@ rows:
   - { when: "Debug, who merges a batch", then: one round for the batch it lands }
   - { when: "an app session that moves the `main` of its product itself", then: "one round before that push" }
   - { when: anybody who still edits a branch, then: "none: `lane/check/while-you-edit`" }
-why: Heavy work runs once, as late as it can and on the most merged tree there is. What the gate, the full level or the CI runs anyway is left out of the round.
+why: Heavy work runs once, as late as it can and on the most merged tree there is. What the gate or the CI runs anyway is left out of the round.
 held: [review]
-see: [lane/check/round-by-hand, lane/check/full-level, every-task/role]
+see: [lane/check/round-by-hand, lane/check/whole-check, every-task/role]

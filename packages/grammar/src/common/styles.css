@@ -4456,6 +4456,31 @@
         padding-inline: var(--grammar-pane-inset-inline);
     }
 
+    /*
+     * The reading column (column="reading"): the frame and the grounds of its zones stay full width; only the inline padding grows, so head, thread and footer share
+     * one centred column. The thread hides its scrollbar, or it would push its column off the other two. A short talk begins under the head, and so does a first visit (an `empty` that is no lone notice).
+     */
+    .starci-core-chat-frame[data-grammar-chat-column="reading"] :is(.starci-core-chat-frame-header, .starci-core-chat-frame-thread-content, .starci-core-chat-frame-footer) {
+        padding-inline: max(var(--grammar-pane-inset-inline), calc((100% - var(--grammar-reading-column)) / 2));
+    }
+
+    .starci-core-chat-frame[data-grammar-chat-column="reading"] {
+        --grammar-reading-column: 45rem;
+    }
+
+    .starci-core-chat-frame[data-grammar-chat-column="reading"] .starci-core-chat-frame-thread {
+        scrollbar-width: none;
+    }
+
+    .starci-core-chat-frame[data-grammar-chat-column="reading"] .starci-core-chat-frame-thread-content:not([data-grammar-chat-empty="true"], :has(> .starci-core-empty-notice:only-child)) {
+        justify-content: flex-start;
+    }
+
+    .starci-core-chat-frame[data-grammar-chat-column="reading"] .starci-core-chat-frame-thread-content[data-grammar-chat-empty="true"]:not(:has(> :is(.starci-core-empty-notice, [data-component="EmptyNotice"]):only-child)) {
+        justify-content: flex-start;
+        align-items: stretch;
+    }
+
     /* In a pane the frame is the pane's whole content: the pane stands on the one white ground and its stack is bounded by it. */
     /* @grammar-owner: Pane */
 

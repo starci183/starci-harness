@@ -10,7 +10,7 @@ import { notMade, outsideCall, outsideWork } from "../src/index.ts"
 import type { OutsideAnswer } from "../src/index.ts"
 import { definitionOf } from "./jobs-declarations.ts"
 import { jobRows, JobsApp } from "./jobs-app.ts"
-import { APP_ROLE, startWorld, until } from "./world.ts"
+import { APP_ROLE, startWorld, until, waited } from "./world.ts"
 import type { ProofStore, ProofWorld } from "./world.ts"
 
 const EFFECT = { name: "charge", settle: "person" } as const
@@ -119,10 +119,12 @@ void describe("an act the other side has answered, on a real Postgres and Redis"
             if (answer.status === 503) throw notMade(Object.assign(new Error("full, by the page of the vendor"), { status: 503, failureClass: "transient" }))
             return answer.text()
         }))
-        answers = (_, response) => { response.writeHead(paid === 1 ? 503 : 200).end("ok") }
+        const at: number[] = []
+        answers = (_, response) => { at.push(Date.now()); response.writeHead(paid === 1 ? 503 : 200).end("ok") }
         await (await made.start()).write("charge", {})
         await until("it is done", async () => (await status()) === "done", 40_000)
         assert.deepEqual([paid, made.alerts.length], [2, 0])
+        waited(at, [5000])
     })
 
     void it("the connection is cut between the answer and the write of its result", async () => {

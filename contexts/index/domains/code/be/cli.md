@@ -18,3 +18,4 @@
 - Where does a one-off or scheduled action of the cluster run? `contexts/code/be/cli/ops-app.yaml`
 - What does a client cli ship as? `contexts/code/be/cli/package.yaml`
 - Who may parse the command line? `contexts/code/be/cli/parsing.yaml`
+- How does a command do ordered work on its machine that must survive being cut? `contexts/code/be/cli/steps.yaml`

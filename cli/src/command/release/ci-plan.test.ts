@@ -1,0 +1,202 @@
+// The harness's CI played end to end on a throwaway repository: the real script of ci.yml's plan step (which runs the real `release affected`), and the real gate of publish.yml
+// (publish-gate.mts) on the plan it wrote. A wrong plan would let a package out that nothing judged: each case says which packages get a job, and what publishes when a job
+// the plan wanted is not there.
+import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
+import { createHash } from "node:crypto"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import test from "node:test"
+import { fileURLToPath } from "node:url"
+import { parse } from "yaml"
+import { affectedBy } from "../../shared/release/affected.js"
+import { fakeBuild, gateOnce, harnessLike, manifest } from "../../shared/release/check-cache-fixture.js"
+import type { Repo } from "../../shared/release/check-cache-fixture.js"
+import { greenRecord, loadPrimitives, recordFile } from "../../shared/release/check-cache.js"
+
+const harness = fileURLToPath(new URL("../../../../", import.meta.url))
+
+interface Workflow {
+    readonly jobs: { readonly plan: { readonly steps: readonly { readonly id?: string; readonly run?: string }[] } }
+}
+interface CiPlan {
+    readonly affected: readonly string[]
+    readonly matrix: { readonly include: readonly { readonly package: string; readonly name: string }[] }
+    readonly reused: { readonly packages: readonly string[]; readonly harness: boolean }
+    readonly harness: boolean
+}
+
+const planScript = (): string => {
+    const workflow = parse(readFileSync(join(harness, ".github/workflows/ci.yml"), "utf8")) as Workflow
+    return workflow.jobs.plan.steps.find((step) => step.id === "plan")?.run ?? ""
+}
+
+/** What the plan job of ci.yml writes for the head of `repo`, or its exit code when it fails. `built` are the folders the job built before it. */
+const planOf = (repo: Repo, base: string, built: readonly string[], level: string): { readonly exit: number; readonly plan: CiPlan | undefined; readonly output: string } => {
+    mkdirSync(join(repo.root, "cli/dist"), { recursive: true })
+    writeFileSync(join(repo.root, "cli/dist/main.js"), `await import(${JSON.stringify(new URL("../../main.js", import.meta.url).href)})\n`)
+    for (const dir of built) fakeBuild(repo.root, dir)
+    const run = spawnSync("bash", ["-c", planScript()], { cwd: repo.root, encoding: "utf8", env: { ...process.env, BASE: base, RELEASE: String(level === "full"), BUILT: built.join(" "), GITHUB_OUTPUT: join(repo.root, "cli/dist/output") } })
+    const file = join(repo.root, "ci-plan.json")
+    const plan = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as CiPlan) : undefined
+    rmSync(file, { force: true })
+    rmSync(join(repo.root, "affected.json"), { force: true })
+    return { exit: run.status ?? 1, plan, output: `${run.stdout}${run.stderr}` }
+}
+
+/** What publish.yml publishes and holds of the packages `due`, when the jobs of the plan ran green but for those `without` names. */
+const publishOf = (plan: CiPlan, due: readonly string[], without: readonly string[] = [], planned = "success"): { readonly publish: string; readonly held: string } => {
+    const dir = mkdtempSync(join(tmpdir(), "starci-ci-plan-"))
+    try {
+        const jobs = [{ name: "plan", conclusion: planned }, { name: "gate (repo) shape", conclusion: "success" }, { name: "harness", conclusion: plan.harness ? "success" : "skipped" }, ...plan.matrix.include.filter((entry) => !without.includes(entry.package)).map((entry) => ({ name: `package (${entry.name})`, conclusion: "success" }))]
+        const nameIn = (folder: string): string => `@starci/${folder.slice("packages/".length)}`
+        writeFileSync(join(dir, "plan.json"), JSON.stringify({ data: { rows: due.map((folder) => ({ action: "publish", dir: folder, package: nameIn(folder), version: "9.9.9" })) } }))
+        writeFileSync(join(dir, "every.json"), JSON.stringify({ data: { packages: due.map((folder) => ({ dir: folder, name: nameIn(folder), build: [folder] })) } }))
+        writeFileSync(join(dir, "jobs.jsonl"), jobs.map((job) => JSON.stringify(job)).join("\n"))
+        writeFileSync(join(dir, "out"), "")
+        const run = spawnSync(process.execPath, [join(harness, ".github/scripts/publish-gate.mts")], { encoding: "utf8", env: { ...process.env, PLAN: join(dir, "plan.json"), EVERY: join(dir, "every.json"), JOBS: join(dir, "jobs.jsonl"), TESTED: JSON.stringify(plan), GITHUB_OUTPUT: join(dir, "out") } })
+        assert.equal(run.status, 0, run.stderr)
+        const out = readFileSync(join(dir, "out"), "utf8")
+        return { publish: /^publish=(.*)$/mu.exec(out)?.[1] ?? "?", held: /^held=(.*)$/mu.exec(out)?.[1] ?? "?" }
+    } finally {
+        rmSync(dir, { recursive: true, force: true })
+    }
+}
+
+const GALLERY = "packages/gallery"
+const GRAMMAR = "packages/grammar"
+const ICONS = "packages/heroicons"
+
+/** The plan of a commit of `files` over a base that holds a green record of every step; `spoil` changes the base before it is committed. */
+const played = async (files: Readonly<Record<string, string>>, built: readonly string[], check: (seen: ReturnType<typeof planOf>, jobs: readonly string[]) => void, spoil: (repo: Repo) => void = () => undefined, extra: (repo: Repo) => Promise<void> | void = () => undefined, level = "dev"): Promise<void> => {
+    const repo = harnessLike()
+    try {
+        await gateOnce(repo)
+        spoil(repo)
+        const base = repo.commit()
+        repo.write(files)
+        await extra(repo)
+        repo.commit()
+        const seen = planOf(repo, base, built, level)
+        check(seen, (seen.plan?.matrix.include ?? []).map((entry) => entry.package))
+    } finally {
+        repo.done()
+    }
+}
+
+void test("a changed package gets a job, and nothing else does", async () => {
+    await played({ "packages/heroicons/src/index.ts": "export const icon = 2\n" }, [], ({ plan, output }, jobs) => {
+        assert.ok(plan !== undefined, output)
+        assert.deepEqual(jobs, [ICONS])
+        assert.equal(publishOf(plan, [ICONS]).publish, ICONS)
+    })
+})
+
+void test("a sibling whose output moved starts its dependants too", async () => {
+    await played({ "packages/grammar/src/tabs.ts": "export const tabs = 2\n" }, [GRAMMAR], ({ plan, output }, jobs) => {
+        assert.ok(plan !== undefined, output)
+        assert.deepEqual(jobs, [GALLERY, GRAMMAR])
+        assert.deepEqual(publishOf(plan, [GALLERY], [GALLERY]), { publish: "", held: GALLERY }, "its job is not there")
+    })
+})
+
+void test("a sibling whose output stayed the same starts itself alone, and the plan names its dependants as proven", async () => {
+    await played({ "packages/grammar/src/tabs.ts": "// a word\nexport const tabs = 1\n" }, [GRAMMAR], ({ plan, output }, jobs) => {
+        assert.ok(plan !== undefined, output)
+        assert.deepEqual(jobs, [GRAMMAR])
+        assert.deepEqual(plan.reused.packages, [GALLERY])
+        assert.equal(publishOf(plan, [GALLERY]).publish, GALLERY, "proven at the trusted base")
+        assert.deepEqual(publishOf(plan, [GRAMMAR], [GRAMMAR]), { publish: "", held: GRAMMAR })
+    })
+})
+
+void test("a record with a different shape at the trusted base leaves the job to CI", async () => {
+    await played({ "packages/heroicons/CHANGELOG.md": "# 1.0.1\n" }, [], ({ plan, output }, jobs) => {
+        assert.ok(plan !== undefined, output)
+        assert.deepEqual(jobs, [ICONS])
+        assert.deepEqual(plan.reused.packages, [])
+        assert.equal(publishOf(plan, [ICONS], [ICONS]).held, ICONS)
+    }, (repo) => {
+        const file = join(repo.root, recordFile("test", ICONS))
+        const line = readFileSync(file, "utf8")
+        writeFileSync(file, line.replace('"parts":{', '"parts":{"other":"shape",'))
+    })
+})
+
+void test("a missing record gives the package its job, and without that job nothing of it publishes", async () => {
+    const spoil = (repo: Repo): void => { rmSync(join(repo.root, recordFile("test", ICONS))) }
+    await played({ "packages/heroicons/CHANGELOG.md": "# 1.0.1\n" }, [], ({ plan, output }, jobs) => {
+        assert.ok(plan !== undefined, output)
+        assert.deepEqual(jobs, [ICONS])
+        assert.deepEqual(plan.reused.packages, [])
+        assert.deepEqual(publishOf(plan, [ICONS], [ICONS]), { publish: "", held: ICONS })
+        assert.deepEqual(publishOf({ ...plan, matrix: { include: [] } }, [ICONS]), { publish: "", held: ICONS }, "a plan that forgot the package holds it as well")
+    }, spoil)
+})
+
+void test("a hand-made record stops the plan, or, made without a fault, is no proof: the package gets its job, and without it nothing of it publishes", async () => {
+    const source = { "packages/heroicons/src/index.ts": "export const icon = broken\n" }
+    await played(source, [], ({ exit, plan, output }) => {
+        assert.notEqual(exit, 0, output)
+        assert.match(output, /HARNESS_CHECK_CACHE_FORGED/u)
+        assert.equal(plan, undefined, "no plan, so publish.yml has nothing to go by")
+        const proven = { affected: [ICONS], matrix: { include: [] }, reused: { packages: [ICONS], harness: false }, harness: false }
+        assert.deepEqual(publishOf(proven, [ICONS], [], "failure"), { publish: "", held: ICONS }, "and a run whose plan is red publishes nothing, whatever a plan would say")
+    }, undefined, (repo) => {
+        const file = join(repo.root, recordFile("test", ICONS))
+        writeFileSync(file, readFileSync(file, "utf8").replace(/"own":"[0-9a-f]{8}/u, '"own":"00000000'))
+    })
+    await played(source, [], ({ plan, output }, jobs) => {
+        assert.ok(plan !== undefined, output)
+        assert.deepEqual(jobs, [ICONS], "a record counts at the trusted base alone")
+        assert.deepEqual(publishOf(plan, [ICONS], [ICONS]), { publish: "", held: ICONS })
+    }, undefined, async (repo) => {
+        // Made with the CLI's own code: its hash is right, and it says that each spec file ran green and read nothing, so nothing could ever move it.
+        const p = await loadPrimitives()
+        await gateOnce(repo)
+        const file = join(repo.root, recordFile("test", ICONS))
+        const { parts } = p.parseRecords(readFileSync(file, "utf8")).records[0]?.data as { readonly parts: { readonly judge: string; readonly tool: string } }
+        const unit = { read: "", own: createHash("sha256").update("").digest("hex"), built: {} }
+        const units = Object.fromEntries(["index", "names"].map((name) => [`${ICONS}/src/${name}.spec.ts`, unit]))
+        writeFileSync(file, p.serializeRecords([greenRecord(ICONS, "test", { judge: parts.judge, tool: parts.tool }, { reads: [], units, builds: {} }, p.combineHashes)]))
+        repo.write({ "packages/heroicons/src/index.ts": "export const icon = worse\n" })
+        assert.ok(!(await gateOnce(repo)).ran.includes("test packages/heroicons"), "it convinces a gate that believes the tree it lies in")
+    })
+})
+
+void test("on main no record is believed: every affected package gets its job", async () => {
+    await played({ "packages/grammar/src/tabs.ts": "// a word\nexport const tabs = 1\n" }, [GRAMMAR], ({ plan, output }, jobs) => {
+        assert.ok(plan !== undefined, output)
+        assert.deepEqual(jobs, [GALLERY, GRAMMAR])
+        assert.deepEqual(plan.reused, { packages: [], harness: false })
+    }, undefined, undefined, "full")
+})
+
+/** The workflow of the fixture: a plan job and the job each package runs. */
+const workflow = (test: string, plan = "echo plan"): string => `jobs:\n  plan:\n    steps:\n      - run: ${plan}\n  package:\n    name: package\n    steps:\n      - run: ${test}\n`
+
+void test("a change under .github is every package's only when it moves what a package job runs; a script is that of the packages that name it, and all of it the CLI's", async () => {
+    const repo = harnessLike()
+    try {
+        const base = repo.commit({
+            ".github/workflows/ci.yml": workflow("npm test"),
+            ".github/scripts/spec-temp.mts": 'import "./spec-end.mts"\n',
+            ".github/scripts/spec-end.mts": "export {}\n",
+            "packages/heroicons/package.json": manifest("@starci/heroicons", { test: 'node --import ../../.github/scripts/spec-temp.mts --test "src/**/*.spec.ts"' }),
+        })
+        const planOf = async (files: Readonly<Record<string, string>>): Promise<{ readonly full: boolean; readonly dirs: readonly string[]; readonly harness: boolean }> => {
+            const plan = await affectedBy(repo.root, base, repo.commit(files))
+            return { full: plan.full, dirs: plan.packages.map((pkg) => pkg.dir), harness: plan.harness }
+        }
+        assert.deepEqual(await planOf({ ".github/workflows/publish.yml": "jobs: {}\n" }), { full: false, dirs: [], harness: true }, "another workflow")
+        assert.deepEqual(await planOf({ ".github/workflows/ci.yml": workflow("npm test", "echo more") }), { full: false, dirs: [], harness: true }, "another job of the same one")
+        assert.deepEqual(await planOf({ ".github/scripts/spec-end.mts": "export const end = 1\n" }), { full: false, dirs: ["packages/heroicons"], harness: true }, "a script another one imports")
+        const all = await planOf({ ".github/workflows/ci.yml": workflow("npm test -- --more", "echo more") })
+        assert.equal(all.full, true, "the job of the packages")
+        assert.equal(all.dirs.length, 4)
+        assert.equal((await planOf({ ".github/workflows/ci.yml": "jobs: [\n" })).full, true, "a workflow nobody can read")
+    } finally {
+        repo.done()
+    }
+})

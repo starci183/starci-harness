@@ -36,8 +36,9 @@ const isPath = (value: unknown): boolean => typeof value === 'string' && SAFE_PA
 function recordFaults(value: unknown, at: string): string[] {
   if (!isObject(value)) return [`${at} is not a record`];
   const faults: string[] = [];
-  const extra = Object.keys(value).filter((key) => !['path', 'step', 'hash', 'findings'].includes(key));
-  if (extra.length > 0) faults.push(`${at} carries ${extra.join(', ')}; a secrets record holds path, step, hash and findings only`);
+  const extra = Object.keys(value).filter((key) => !['path', 'step', 'hash', 'findings', 'under'].includes(key));
+  if (extra.length > 0) faults.push(`${at} carries ${extra.join(', ')}; a secrets record holds path, step, hash, findings and under only`);
+  if (value['under'] !== undefined && !(typeof value['under'] === 'string' && /^[0-9a-f]{16}$/.test(value['under']))) faults.push(`${at}: under is not a digest of the parts`);
   if (!isPath(value['path'])) faults.push(`${at} path is not a relative posix path`);
   if (value['step'] !== 'secrets') faults.push(`${at} step is not "secrets"`);
   if (typeof value['hash'] !== 'string' || !/^(?:[0-9a-f]{64}|absent)$/.test(value['hash'])) faults.push(`${at} hash is not a sha256`);

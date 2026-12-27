@@ -6,9 +6,9 @@ annotations:
   licenses: Apache-2.0
   images: |
     - name: debezium-server
-      image: quay.io/debezium/server:3.7.1.Final
+      image: quay.io/debezium/server:3.6.4.Final
 apiVersion: v2
-appVersion: 3.7.1.Final
+appVersion: 3.6.4.Final
 dependencies:
   - name: common
     repository: oci://registry-1.docker.io/bitnamicharts
@@ -29,4 +29,4 @@ name: debezium-server
 sources:
   - https://github.com/debezium/debezium-server
   - https://github.com/debezium/container-images
-version: 0.1.0
+version: 0.1.1

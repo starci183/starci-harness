@@ -2,6 +2,7 @@
 // proves: BE_MUTATION_IDEMPOTENT
 import assert from "node:assert/strict"
 import test from "node:test"
+import ts from "typescript"
 import tsParser from "@typescript-eslint/parser"
 import { BE_DECLARATION, TYPED_ROOT, at, ruleTester } from "../fixtures/typed/tester.ts"
 import { appDeclaration } from "../fixtures/app.ts"
@@ -143,3 +144,20 @@ test(`effectful commands and their actual domain transactions are enforced`, () 
           })
       })
   })
+
+test("a handler is judged by the body of the service method it calls, of which the types of the service say nothing", () => {
+    tsParser.clearCaches()
+    const hfs = hfsFromDeclaration({ ...appDeclaration("be", { ...BE_DECLARATION, patterns: ["idempotency"] }) }, TYPED_ROOT)
+    const tester = ruleTester({ root: TYPED_ROOT, hfs })
+    const code = handler("return this.orders.place({ personId: command.params.principal.id, ...command.params.request })")
+    const types = (body: string): string => ts.transpileDeclaration(service(body), { fileName: SERVICE, compilerOptions: {} }).outputText
+    assert.equal(types("return Promise.resolve()"), types(transaction()), "the types of the service say nothing of the change")
+    assert.doesNotThrow(() => {
+        tester.run("mutation-idempotent", mutationIdempotent, { valid: [{ filename: SERVICE, code: service(transaction()) }, { filename: HANDLER, code }], invalid: [] })
+        tester.run("mutation-idempotent", mutationIdempotent, {
+            valid: [],
+            invalid: [{ filename: SERVICE, code: service("return Promise.resolve()"), errors: [{ messageId: "transaction" }] }, { filename: HANDLER, code, errors: [{ messageId: "transaction" }] }],
+        })
+    })
+    tsParser.clearCaches()
+})

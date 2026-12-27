@@ -22,31 +22,45 @@ void test("an empty contract tree does not claim a passed suite", () => {
     }
 })
 
-void test("the contract command selects the live project alone and exposes no world cache flags", () => {
+void test("the contract verb is a world verb like the other two, with the same flags", () => {
     assert.deepEqual(testContractVerb.path, ["test", "contract"])
-    assert.deepEqual(Object.keys(testContractVerb.flags), ["spec"])
     assert.deepEqual(suiteArgv("contract", []), ["npm", "run", "test:contract"])
     assert.deepEqual(suiteArgv("contract", ["billing", "course"]), ["npm", "run", "test:contract", "--", "--testPathPattern=billing|course"])
 })
 
-void test("the verbs are `test integration` and `test e2e`, local-write, on request", () => {
+void test("the verbs are `test integration`, `test e2e` and `test contract`, local-write, on request", () => {
     assert.deepEqual(testIntegrationVerb.path, ["test", "integration"])
     assert.deepEqual(testE2eVerb.path, ["test", "e2e"])
-    for (const verb of [testIntegrationVerb, testE2eVerb]) {
+    for (const verb of [testIntegrationVerb, testE2eVerb, testContractVerb]) {
         assert.equal(verb.effect, "local-write")
-        assert.deepEqual(Object.keys(verb.flags).sort((left, right) => left.localeCompare(right)), ["full", "spec", "workers"])
+        assert.deepEqual(Object.keys(verb.flags).sort((left, right) => left.localeCompare(right)), ["fresh", "spec", "workers"])
     }
 })
 
+void test("a cached spec carries the date of its green run and a spec without a sandbox is named skipped", () => {
+    const lines: WorldLine[] = [
+        { spec: "be/a.contract-spec.ts", kind: "contract", outcome: "cached", ms: 900, why: "", at: "2026-12-27" },
+        { spec: "be/b.contract-spec.ts", kind: "contract", outcome: "skipped", ms: 10, why: "no sandbox" },
+    ]
+    assert.equal(
+        reportOf(lines),
+        [
+            "cached  be/a.contract-spec.ts  green on 2026-12-27 in 900ms",
+            "skipped be/b.contract-spec.ts  no sandbox",
+            "2 spec file(s): 0 ran, 1 cached, 0 failed, 1 skipped; 0ms spent, 900ms saved by the cache",
+        ].join("\n"),
+    )
+})
+
 void test("a run is the app's own script of the kind, on the declared workers and cached unless asked otherwise", () => {
-    const plain = worldRun("integration", { full: false, spec: [], workers: undefined }, "/tmp/report.json")
+    const plain = worldRun("integration", { fresh: false, spec: [], workers: undefined }, "/tmp/report.json")
     assert.deepEqual(plain.argv, ["npm", "run", "test:integration"])
     assert.deepEqual(plain.env, { [REPORT_ENV]: "/tmp/report.json" }, "the workers are the app's own declaration")
     assert.equal(CACHE_ENV in plain.env, false, "the cache is on")
 })
 
-void test("--full turns the cache off, --spec names the files as one escaped --testPathPattern= after `--`, --workers sets the worker count", () => {
-    const run = worldRun("e2e", { full: true, spec: ["be\\src\\tests\\e2e\\todo\\flow.e2e-spec.ts", "other.e2e-spec"], workers: 3 }, "r.json")
+void test("--fresh turns the cache off, --spec names the files as one escaped --testPathPattern= after `--`, --workers sets the worker count", () => {
+    const run = worldRun("e2e", { fresh: true, spec: ["be\\src\\tests\\e2e\\todo\\flow.e2e-spec.ts", "other.e2e-spec"], workers: 3 }, "r.json")
     assert.deepEqual(run.argv, ["npm", "run", "test:e2e", "--", "--testPathPattern=be/src/tests/e2e/todo/flow\\.e2e-spec\\.ts|other\\.e2e-spec"])
     assert.deepEqual(run.env, { [REPORT_ENV]: "r.json", [WORKERS_ENV]: "3", [CACHE_ENV]: "off" })
 })
@@ -108,7 +122,7 @@ void test("the preflight is read through the preset the app has installed, and a
 })
 
 void test("a spec is never a bare argument that jest --selectProjects would read as a project name", () => {
-    const run = worldRun("integration", { full: false, spec: ["src/a(1).spec.ts"], workers: undefined }, "r.json")
+    const run = worldRun("integration", { fresh: false, spec: ["src/a(1).spec.ts"], workers: undefined }, "r.json")
     assert.equal(run.argv.length, 5)
     assert.ok(run.argv[4]?.startsWith("--testPathPattern="))
     assert.equal(new RegExp(run.argv[4]?.slice("--testPathPattern=".length) ?? "").test("D:/app/be/src/a(1).spec.ts"), true)

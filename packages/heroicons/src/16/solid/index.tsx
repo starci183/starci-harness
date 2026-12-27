@@ -116,3 +116,11 @@ export const SandboxIcon = solidIcon("SandboxIcon", (
 export const BrainIcon = solidIcon("BrainIcon", (
     <path fillRule="evenodd" d="M7.4 3.2a1.9 1.9 0 0 0-3.55-.6A1.95 1.95 0 0 0 2.3 5.2a2.1 2.1 0 0 0 .05 3.5A1.95 1.95 0 0 0 4.4 12.1a1.9 1.9 0 0 0 3 .7V3.2Zm1.2 0a1.9 1.9 0 0 1 3.55-.6 1.95 1.95 0 0 1 1.55 2.6 2.1 2.1 0 0 1-.05 3.5 1.95 1.95 0 0 1-2.05 3.4 1.9 1.9 0 0 1-3 .7V3.2Z" clipRule="evenodd" />
 ))
+
+/** Robot micro cut: the filled head with the eyes and the smile cut out, the ears beside it and the antenna above. */
+export const RobotIcon = solidIcon("RobotIcon", (
+    <>
+        <path d="M8 1a1.5 1.5 0 0 1 .75 2.8V5h-1.5V3.8A1.5 1.5 0 0 1 8 1ZM1 8.75a.75.75 0 0 1 1.5 0v2.5a.75.75 0 0 1-1.5 0v-2.5Zm12.5 0a.75.75 0 0 1 1.5 0v2.5a.75.75 0 0 1-1.5 0v-2.5Z" />
+        <path fillRule="evenodd" clipRule="evenodd" d="M5.5 4.5h5A2.5 2.5 0 0 1 13 7v5a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 3 12V7a2.5 2.5 0 0 1 2.5-2.5ZM6 7.25a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Zm4 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Zm-4.1 3.85a.65.65 0 0 0 .1.91c.57.43 1.25.64 2 .64s1.43-.21 2-.64a.65.65 0 0 0-.78-1.04c-.33.25-.73.38-1.22.38s-.89-.13-1.22-.38a.65.65 0 0 0-.88.13Z" />
+    </>
+))

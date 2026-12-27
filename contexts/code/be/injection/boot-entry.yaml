@@ -1,5 +1,5 @@
 ask: How is the wiring of a command that boots its own root proven?
-answer: "The app declares it in `sides.be.apps[].boot` of `hfs.json`, and the gate composes it for real: no doubles, the network shut, every lifecycle
+answer: "The app declares it in `sides.be.apps[].boot` of `hfs.json`, and the CI boot step composes it even when ordinary wiring is off: no doubles, the network shut, every lifecycle
   hook silent. It judges only the wiring."
 rows:
   - when: "`module`, `export` or `factory`"

@@ -9,7 +9,7 @@ import test from "node:test"
 import { captureGitSync } from "../../shared/git.js"
 import { listPackages } from "../../shared/workspace.js"
 import { affectedBy } from "../../shared/release/affected.js"
-import { harnessGateSteps } from "./check.js"
+import { harnessGateSteps } from "../../shared/release/harness-gate.js"
 
 interface Repo {
     readonly root: string
@@ -65,16 +65,16 @@ const harnessLike = (): Repo => {
     }
 }
 
-/** The packages the FAST gate runs `npm test` in for the diff of the last commit, in step order. */
+/** The packages a plan of the diff (CI's selection) has `npm test` run in for the diff of the last commit, in step order. */
 const testedFor = async (repo: Repo, files: Readonly<Record<string, string>>): Promise<string[]> => {
     const base = repo.commit(files)
     const plan = await affectedBy(repo.root, base, undefined)
     const all = listPackages(repo.root)
-    const steps = harnessGateSteps(plan, "dev", (dir) => all.find((pkg) => pkg.relativeDir === dir)?.scripts ?? {}, [])
-    return steps.filter((step) => step.kind === "test").map((step) => step.dir)
+    const steps = harnessGateSteps(plan, (dir) => all.find((pkg) => pkg.relativeDir === dir)?.scripts ?? {}, [])
+    return steps.filter((step) => step.kind === "test" && step.dir !== "cli").map((step) => step.dir)
 }
 
-void test("a grammar change tests grammar and the lint package whose spec pins its version, nothing it does not reach, never the CLI suite", async () => {
+void test("a grammar change tests grammar and the lint package whose spec pins its version, nothing it does not reach", async () => {
     const repo = harnessLike()
     try {
         assert.deepEqual(await testedFor(repo, { "packages/grammar/src/tabs.ts": "export const tabs = 2\n" }), ["packages/eslint-grammar", "packages/grammar"])

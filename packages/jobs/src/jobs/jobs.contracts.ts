@@ -99,6 +99,14 @@ export interface FailWrite extends GuardedWrite {
     readonly nextTryAt?: Date
 }
 
+/** A guarded write that puts back a job which found no place. */
+export interface PutBackWrite extends GuardedWrite {
+    /** What is full. */
+    readonly reason: string
+    /** When the job asks again. */
+    readonly nextTryAt: Date
+}
+
 /** A guarded write that sets the job aside. */
 export interface ParkWrite extends GuardedWrite, JobPark {}
 
@@ -157,8 +165,10 @@ export interface ParkedJob {
     readonly failureClass: FailureClass
     /** Why it failed. */
     readonly reason: string
-    /** Since when. */
+    /** When it was set aside the last time; each try of the sweep that fails moves it. */
     readonly parkedAt: Date
+    /** Since when it stands: the first time it was set aside since a person last handed it back. */
+    readonly parkedSince: Date
     /** The build it failed under. */
     readonly parkedBuild: string
     /** How many times it was handed back before. */
@@ -240,6 +250,14 @@ export interface JobProgressState {
 /** Where a job stands for its producer: not claimed yet or handed back and not started again, running, waiting for its next start, set aside, finished, or closed by a restore before it was over. */
 export type JobState = "queued" | "running" | "retrying" | "parked" | "done" | "closed"
 
+/** That a job waits because what it needs is full, and not because it failed: it spends no try, however long. */
+export interface JobPutBack {
+    /** Since when each of its starts was put back. */
+    readonly since: Date
+    /** What was full the last time. */
+    readonly reason: string
+}
+
 /** One job as its producer reads it. */
 export interface JobStateRow {
     /** The id of the job row; that of the outbox row until the job is first claimed. */
@@ -264,6 +282,10 @@ export interface JobStateRow {
     readonly progress: JobProgressState | null
     /** The earliest time a `queued` or `retrying` job starts, or null; it may have passed. */
     readonly nextTryAt: Date | null
+    /** Why a `retrying` job waits whose last start was put back; absent when it waits after a failure. */
+    readonly putBack?: JobPutBack
+    /** Since when it stands: the first time it was set aside, kept while the sweep or a new build tries it again. Absent once it is done or a person has handed it back. */
+    readonly parkedSince?: Date
     /** The once key it was written with. */
     readonly dedupeKey?: string
 }

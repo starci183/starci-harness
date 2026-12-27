@@ -7,7 +7,8 @@
 //             a red shard no verdict explains (a job that died before its check), a red run no shard explains. That is the default branch of every test below.
 // A family is the unit: the records of a family are one verdict on its own inputs, and the verify runs each family in one job (the unit specs are not sharded there), so a
 // red test job distrusts the test family whole, never a part of it. Pure: the files and the jobs come in as text and rows.
-import { FAMILIES, type FamilyId } from '../cache/types.mjs';
+// A historical CI shard can name a stored family the local command cannot run. Keep the lock and run fresh in that case.
+import { APP_CHECK_FAMILIES as FAMILIES, type FamilyId } from '../cache/types.mjs';
 
 /** The version of the verdict file; another one is unreadable, so it distrusts every record. */
 export const CHECK_VERDICT_SCHEMA = 'hfs/check-verdict';
@@ -80,8 +81,8 @@ export function partialTrust(headSha: string, jobs: readonly VerifyJob[] | null,
   if (verdicts === null) return none('its verdicts cannot be read');
   const shards = jobs.filter((job) => (job.name ?? '').startsWith('verify ('));
   if (shards.length === 0) return none('it has no shard job');
-  // The verdict job only repeats the shards, and the image proof judges image keys, never the check cache; any other job that did not pass is a failure this module cannot read.
-  const unknown = jobs.find((job) => !(job.name ?? '').startsWith('verify (') && job.name !== 'verdict' && !(job.name ?? '').startsWith('image-verify') && job.conclusion !== 'success' && job.conclusion !== 'skipped');
+  // The verdict job only repeats the shards, and the image proof and pin jobs judge images, never the check cache; any other job that did not pass is a failure this module cannot read.
+  const unknown = jobs.find((job) => !(job.name ?? '').startsWith('verify (') && job.name !== 'verdict' && job.name !== 'image-pins' && !(job.name ?? '').startsWith('image-verify') && job.conclusion !== 'success' && job.conclusion !== 'skipped');
   if (unknown !== undefined) return none(`its job "${unknown.name ?? ''}" is not one this release reads and did not pass`);
   const red: FamilyId[] = [];
   for (const job of shards) {

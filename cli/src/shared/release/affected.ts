@@ -4,6 +4,7 @@ import { captureNpm } from "../exec.js"
 import { captureGit, repositoryRoot, resolveSha } from "../git.js"
 import { NPMJS_FLAGS } from "../local-refs.js"
 import { coveredBy, listPackages } from "../workspace.js"
+import { CI_FILE, movesPackageJob, scriptsReaching } from "./ci-files.js"
 import type { WorkspacePackage } from "../workspace.js"
 
 /** The CI nodes of this repository: each package under packages/ and the CLI. */
@@ -11,9 +12,6 @@ const NODE = /^(?:packages\/[^/]+|cli)$/
 
 /** Files of the repository root the CLI's specs read and its tarball does not carry (what it carries stands in `starci.builtFrom` of its manifest), so a change there is the harness job's (the CLI node's). */
 const HARNESS_FILES = ["hfs.json", "AGENTS.md"]
-
-/** Trees whose change makes every node affected: the workflows that run CI. */
-const FULL_TREES = [".github/"]
 
 const SKIPPED = new Set(["node_modules", "dist", "coverage", ".git", ".next", ".turbo"])
 const TEXT = /\.(?:[cm]?[jt]sx?|json|ya?ml|toml|md|css|tpl|properties)$/
@@ -244,18 +242,23 @@ const addNeeders = (hit: Set<string>, needs: ReadonlyMap<string, ReturnType<type
 }
 
 /** Adds each node a changed file belongs to (its folder, or what it is built from), the CLI for a file its specs read, and each node whose text names the file. */
-const addFileHits = (hit: Set<string>, nodes: readonly Node[], file: string): void => {
+const addFileHits = (root: string, hit: Set<string>, nodes: readonly Node[], file: string): void => {
     const owners = nodes.filter((node) => coveredBy([node.pkg.relativeDir, ...node.pkg.builtFrom], file))
     for (const owner of owners) hit.add(owner.pkg.relativeDir)
     if (HARNESS_FILES.includes(file)) hit.add("cli")
+    if (file.startsWith(".github/")) {
+        hit.add("cli")
+        for (const script of scriptsReaching(root, file)) for (const node of nodes) if (node.own.some((text) => text.includes(script))) hit.add(node.pkg.relativeDir)
+        return
+    }
     if (owners.some((owner) => coveredBy([owner.pkg.relativeDir], file))) for (const node of nodes) if (!owners.includes(node) && node.all.some((text) => text.includes(file))) hit.add(node.pkg.relativeDir)
 }
 
 /** The folders of every node a diff affects: the nodes owning a changed file, then each node that needs an affected one. */
-const hitSet = (nodes: readonly Node[], needs: ReadonlyMap<string, ReturnType<typeof needsOf>>, full: boolean, files: readonly string[]): Set<string> => {
+const hitSet = (root: string, nodes: readonly Node[], needs: ReadonlyMap<string, ReturnType<typeof needsOf>>, full: boolean, files: readonly string[]): Set<string> => {
     const hit = new Set<string>(full ? nodes.map((node) => node.pkg.relativeDir) : [])
     for (const file of files) {
-        addFileHits(hit, nodes, file)
+        addFileHits(root, hit, nodes, file)
     }
     addNeeders(hit, needs)
     return hit
@@ -263,8 +266,8 @@ const hitSet = (nodes: readonly Node[], needs: ReadonlyMap<string, ReturnType<ty
 
 /**
  * The CI nodes a diff affects. A file under a node, or one its build ships from outside its folder (`starci.builtFrom`), is that node's; a file under the trees the CLI reads is the CLI's; a node's file
- * whose repository path another node's text names (a canon pin `packages/<name>/package.json`) is that other node's too; a change under .github/, or
- * no base to diff against, affects every node. Every node that needs (`needsOf`) an affected node, transitively, is affected.
+ * whose repository path another node's text names (a canon pin `packages/<name>/package.json`) is that other node's too; a file under .github/ is the CLI's and that of each node that names it, and one that
+ * changes what every package job runs (`movesPackageJob`), like no base to diff against, affects every node. Every node that needs (`needsOf`) an affected node, transitively, is affected.
  */
 export const affectedBy = async (cwd: string, baseFlag: string | undefined, headFlag: string | undefined): Promise<Affected> => {
     const root = await repositoryRoot(cwd)
@@ -275,9 +278,15 @@ export const affectedBy = async (cwd: string, baseFlag: string | undefined, head
         .filter((pkg) => NODE.test(pkg.relativeDir))
         .map((pkg) => ({ pkg, ...textsOf(pkg.dir) }))
     const needs = new Map(nodes.map((node) => [node.pkg.relativeDir, needsOf(node, nodes)]))
-    const full = changed === null || changed.some((file) => FULL_TREES.some((tree) => file.startsWith(tree)))
-    const done = !full && base !== null && (await isDoneFollow(root, base, head, changed))
-    const hit = hitSet(nodes, needs, full, full || done ? [] : changed)
+    /** The workflow at a commit; nothing is read when no file of .github/ changed. */
+    const workflowAt = async (sha: string): Promise<string | undefined> => {
+        if (!(changed ?? []).some((file) => file.startsWith(".github/"))) return undefined
+        const shown = await captureGit(["show", `${sha}:${CI_FILE}`], root)
+        return shown.exitCode === 0 ? shown.stdout : undefined
+    }
+    const full = changed === null || base === null || movesPackageJob(changed, await workflowAt(base), await workflowAt(head))
+    const done = !full && (await isDoneFollow(root, base, head, changed))
+    const hit = hitSet(root, nodes, needs, full, full || done ? [] : changed)
     const packageOnly = (dirs: ReadonlySet<string>): Set<string> => new Set([...dirs].filter((need) => need.startsWith("packages/")))
     const packageNeeds = new Map([...needs].map(([dir, needed]) => [dir, { hard: packageOnly(needed.hard), built: packageOnly(needed.built), soft: packageOnly(needed.soft) }]))
     const edges = buildEdges(packageNeeds)

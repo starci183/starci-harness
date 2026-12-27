@@ -17,7 +17,14 @@ void test("publish.yml starts only when the ci run succeeded, never on a failed 
     assert.doesNotMatch(workflow, /workflow_run\.conclusion == 'failure'/u, "a failed ci run must never start a publication")
 })
 
-const gate = (jobs: readonly { readonly name: string; readonly conclusion: string }[]): Record<string, string> => {
+interface Tested {
+    readonly affected: readonly string[]
+    readonly reused: { readonly packages: readonly string[]; readonly harness: boolean }
+    readonly harness: boolean
+}
+const TESTED: Tested = { affected: ["packages/seed"], reused: { packages: [], harness: false }, harness: true }
+
+const gate = (jobs: readonly { readonly name: string; readonly conclusion: string }[], tested: Tested = TESTED): Record<string, string> => {
     const dir = mkdtempSync(join(tmpdir(), "publish-gate-"))
     try {
         const plan = { data: { rows: [{ action: "publish", dir: "packages/seed", package: "@starci/seed", version: "9.9.9" }] } }
@@ -27,7 +34,7 @@ const gate = (jobs: readonly { readonly name: string; readonly conclusion: strin
         writeFileSync(join(dir, "jobs.jsonl"), jobs.map((job) => JSON.stringify(job)).join("\n"))
         writeFileSync(join(dir, "out"), "")
         const run = spawnSync(process.execPath, [join(repo, ".github", "scripts", "publish-gate.mts")], {
-            env: { ...process.env, PLAN: join(dir, "plan.json"), EVERY: join(dir, "every.json"), JOBS: join(dir, "jobs.jsonl"), MATRIX: JSON.stringify({ include: [{ package: "packages/seed" }] }), GITHUB_OUTPUT: join(dir, "out") },
+            env: { ...process.env, PLAN: join(dir, "plan.json"), EVERY: join(dir, "every.json"), JOBS: join(dir, "jobs.jsonl"), TESTED: JSON.stringify(tested), GITHUB_OUTPUT: join(dir, "out") },
             encoding: "utf8",
         })
         assert.equal(run.status, 0, run.stderr)
@@ -56,4 +63,23 @@ void test("publish-gate publishes a green run, and a red Sonar or harness job ho
         assert.equal(out.held, "packages/seed")
         assert.equal(out.cli, "false")
     }
+})
+
+void test("a package without a job publishes only when the plan names it as proven; one that has neither holds the release, and so does a harness job that was wanted and did not run", () => {
+    const without = GREEN.filter((job) => !job.name.startsWith("package ("))
+    assert.equal(gate(without, { ...TESTED, reused: { packages: ["packages/seed"], harness: false } }).publish, "packages/seed", "proven by a record")
+    const neither = gate(without)
+    assert.equal(neither.publish, "", "affected, with no job and no record")
+    assert.equal(neither.held, "packages/seed")
+    assert.equal(gate(without, { ...TESTED, affected: [] }).publish, "packages/seed", "not affected: as it was at a green base")
+    const skipped = GREEN.map((job) => (job.name === "harness" ? { ...job, conclusion: "skipped" } : job))
+    assert.equal(gate(skipped).cli, "false", "wanted and skipped")
+    assert.equal(gate(skipped, { ...TESTED, harness: false }).cli, "true", "not wanted")
+})
+
+void test("the plan of ci.yml hands publish.yml what it reads, and a reused package takes no runner", () => {
+    const ci = readFileSync(join(repo, ".github", "workflows", "ci.yml"), "utf8")
+    assert.doesNotMatch(ci, /matrix\.cached/u)
+    for (const key of ["affected:", "matrix:", "reused", "harness:"]) assert.ok(/const plan = \{.*\}/u.exec(ci)?.[0].includes(key), key)
+    assert.match(readFileSync(join(repo, ".github", "workflows", "publish.yml"), "utf8"), /jq -c '\{affected, matrix, reused, harness\}'/u)
 })

@@ -1,8 +1,8 @@
 name: ci
 
-# Two lines (contexts/lane/branch/harness-branches.yaml): `dev`, where every harness lane lands, runs the FAST level (the plan's
-# packages built and tested, the CLI typechecked and tested, the light gates; no sonar, no CLI lint); `main`, moved once per
-# release train, runs the FULL level. publish.yml listens to main's runs only, so nothing of dev ever reaches npm.
+# Two lines (contexts/lane/branch/harness-branches.yaml): `dev`, where every harness lane lands, and `main`, moved once per release
+# train, run the same jobs (the plan's packages built, linted and tested, the CLI typechecked, linted and tested, the light gates).
+# They differ in which records the plan believes, and Sonar analyses `main` alone. publish.yml listens to main's runs only, so nothing of dev ever reaches npm.
 on:
   push:
     branches: [main, dev]
@@ -31,7 +31,7 @@ jobs:
       actions: read
     outputs:
       base: ${{ steps.base.outputs.base }}
-      level: ${{ steps.base.outputs.level }}
+      release: ${{ steps.base.outputs.release }}
       matrix: ${{ steps.plan.outputs.matrix }}
       packages: ${{ steps.plan.outputs.packages }}
       harness: ${{ steps.plan.outputs.harness }}
@@ -54,9 +54,9 @@ jobs:
         run: |
           set -euo pipefail
           base=""
-          # The FAST level on dev (a push of dev, a pull request into it), the FULL level on main and on a manual run.
-          level=full
-          if [ "$GITHUB_REF" = refs/heads/dev ] || [ "$GITHUB_BASE_REF" = dev ]; then level=dev; fi
+          # A run whose tarballs publish.yml may publish (main, a pull request into it, a manual run) believes no record.
+          release=true
+          if [ "$GITHUB_REF" = refs/heads/dev ] || [ "$GITHUB_BASE_REF" = dev ]; then release=false; fi
           case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
             pull_request:*)
               base="$PR_BASE" ;;
@@ -71,36 +71,41 @@ jobs:
               fi ;;
           esac
           echo "base=$base" >> "$GITHUB_OUTPUT"
-          echo "level=$level" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
       - name: Install the CLI on this commit's packages
+        id: cli
         uses: ./.github/actions/cli-install
       - name: Build the CLI
         working-directory: cli
         run: npx tsc -p tsconfig.build.json
-      # The FAST level (dev) reuses the harness check cache (contexts/lane/cache/trust.yaml): a package whose every job step has a green
-      # record at the trusted base, under the key this commit computes, gets `cached: "true"` and its job runs no step. The commit's own records are
-      # only checked (a forged one fails this step). The FULL level (main) runs every package job: its job packs the tarball publish.yml ships.
+      # The harness check cache (contexts/lane/cache/trust.yaml) says which affected packages need a job: one whose every job step has a green record at the
+      # trusted base that stands for this commit, because nothing the step read has moved, is named in `reused` and takes no runner. The commit's own records are
+      # only checked (a forged one fails this step). A dependant of a package that moved is judged by what that package's build gives out now: a build the CLI's
+      # install made already, else one made here, once.
       - name: The affected packages and jobs
         id: plan
         env:
           BASE: ${{ steps.base.outputs.base }}
-          LEVEL: ${{ steps.base.outputs.level }}
+          RELEASE: ${{ steps.base.outputs.release }}
+          BUILT: ${{ steps.cli.outputs.built }}
         run: |
           set -euo pipefail
-          cache_base=""
-          if [ "$LEVEL" = dev ]; then cache_base="$BASE"; fi
-          node cli/dist/main.js release affected --base "$BASE" --cache-base "$cache_base" --json > affected.json
+          # What a release needs is unchanged: on main no record is believed, so every affected package runs its job and packs its tarball.
+          cache_base="$BASE"
+          if [ "$RELEASE" = true ]; then cache_base=""; fi
+          node cli/dist/main.js release affected --base "$BASE" --cache-base "$cache_base" --built "$BUILT" --json > affected.json || { cat affected.json; exit 1; }
           node -e '
             const { data } = JSON.parse(require("fs").readFileSync("affected.json", "utf8"))
             for (const line of data.summary) console.log(line)
             const lines = [
               `matrix=${JSON.stringify(data.matrix)}`,
-              `packages=${data.packages.length > 0}`,
+              `packages=${data.matrix.include.length > 0}`,
               `harness=${data.harness}`,
             ]
             require("fs").appendFileSync(process.env.GITHUB_OUTPUT, lines.join("\n") + "\n")
-            // What publish.yml reads back from this run: the base it was measured from and the packages it tested.
-            const plan = { base: process.env.BASE, matrix: data.matrix, packages: data.packages.length > 0, harness: data.harness }
+            // What publish.yml reads back from this run: the base it was measured from, every package the change affects, the ones that got a job and the ones a record proves.
+            const reused = data.cache === undefined ? { packages: [], harness: false } : { packages: data.cache.reused, harness: data.cache.harness }
+            const plan = { base: process.env.BASE, affected: data.packages.map((pkg) => pkg.dir), matrix: data.matrix, reused, harness: data.harness }
             require("fs").writeFileSync("ci-plan.json", JSON.stringify(plan))
           '
       - name: Hand the plan to publish.yml
@@ -165,7 +170,7 @@ jobs:
         # GATE is one of the fixed commands above; word splitting turns it into the verb's arguments.
         run: node cli/dist/main.js $GATE
 
-  # One job per affected package: its build order (the siblings it needs, then itself) is installed and built, its built
+  # One job per affected package no record proves: its build order (the siblings it needs, then itself) is installed and built, its built
   # declarations name `.js` only (tsc keeps a source's `.ts` specifier, which a consumer's tsc cannot read; packages/README.md,
   # build convention), and its specs run.
   package:
@@ -186,33 +191,27 @@ jobs:
           cache-dependency-path: |
             cli/package-lock.json
             packages/*/package-lock.json
-      - name: Reused from the harness check cache
-        if: matrix.cached == 'true'
-        env:
-          PACKAGE: ${{ matrix.package }}
-        run: echo "$PACKAGE is reused, every step of this job has a green record at the trusted base under this commit's key (.cache/check), nothing runs"
       - name: Install and build ${{ matrix.package }} after the siblings it needs
-        if: matrix.cached != 'true'
         env:
           BUILD: ${{ matrix.build }}
         run: for dir in $BUILD; do (cd "$dir" && npm ci --no-audit --no-fund && npm run build --if-present); done
       - name: Declarations name .js
-        if: matrix.cached != 'true'
         env:
           PACKAGE: ${{ matrix.package }}
         run: |
           if [ -d "$PACKAGE/dist" ] && grep -rnE "(from |import\()[\"']\.\.?/[^\"']+\.ts[\"']" "$PACKAGE/dist" --include=*.d.ts; then
             echo "a built declaration imports a .ts specifier"; exit 1
           fi
+      - name: Lint ${{ matrix.package }}
+        working-directory: ${{ matrix.package }}
+        run: npm run lint --if-present
       - name: Test ${{ matrix.package }}
-        if: matrix.cached != 'true'
         working-directory: ${{ matrix.package }}
         run: npm test
       # The tested bits are the bits that publish: the package is packed here, once, after its specs and checks, and publish.yml
       # publishes this tarball as it is (stamped with the commit, never rebuilt). A private package is never published.
       - name: Pack ${{ matrix.package }}
         id: pack
-        if: matrix.cached != 'true'
         working-directory: ${{ matrix.package }}
         run: |
           set -euo pipefail
@@ -254,7 +253,6 @@ jobs:
       - name: Typecheck the CI scripts
         run: node cli/node_modules/typescript/bin/tsc -p .github/scripts/tsconfig.json
       - name: Lint the CLI
-        if: needs.plan.outputs.level == 'full'
         working-directory: cli
         run: npm run lint
       - name: Build the CLI
@@ -265,11 +263,11 @@ jobs:
         working-directory: cli
         run: node --import ../.github/scripts/spec-temp.mts --test --test-concurrency=2 "dist/**/*.test.js"
 
-  # Once per pull request into main and push to main (the FULL level; dev skips it): the CLI is analysed for issues and duplication, never coverage
+  # Once per pull request into main and push to main: the CLI is analysed for issues and duplication, never coverage
   # (sonar-project.properties), so it needs nothing the other jobs build.
   sonar:
     needs: plan
-    if: needs.plan.outputs.level == 'full'
+    if: needs.plan.outputs.release == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -7,7 +7,7 @@ import { jobKeyOf, resumeCountOf } from "../delivery-id.ts"
 import { isFencedOut, JOBS_ERROR_CODES, JobsError } from "../errors.ts"
 import type { JobRun, JobsHost, JobStart, LongRunningJobs } from "../host.ts"
 import type { QueueDelivery, QueueHandling, QueueWorkerRegistry } from "../queue/index.ts"
-import { underClaim } from "./claim.scope.ts"
+import { BegunActs, underClaim } from "./claim.scope.ts"
 import type { FencedProcessor } from "./fenced.processor.ts"
 import type { ClaimAnswer, ClaimedJob, GuardedWrite, JobPark, JobWaitsFor, ParkedFlowAlert, ParkStanding } from "./jobs.contracts.ts"
 import { failureTextOf } from "./jobs.failure.ts"
@@ -17,6 +17,7 @@ import { JOB_LADDERS, pauseAfter } from "./jobs.ladders.ts"
 import type { JobLadder } from "./jobs.ladders.ts"
 import { JOBS_LOG_EVENTS } from "./jobs.log-events.ts"
 import type { FlowAlerts, JobClaims, JobProcessorRegistry } from "./jobs.port.ts"
+import { JobNotNow, NotNowRefusedError } from "./not-now.ts"
 
 /** The most jobs of one queue a workspace runs at once. */
 export interface WorkspaceConcurrency {
@@ -162,9 +163,10 @@ export class JobRunnerService implements JobProcessorRegistry, OnModuleInit, OnM
     async #start(processor: FencedProcessor, job: ClaimedJob, ladder: JobLadder): Promise<QueueHandling> {
         const { signal, stop, giveBack } = this.#keepClaim(job)
         const started = this.#host.clock.now().getTime()
+        const acts = new BegunActs()
         try {
             if (signal.aborted) return this.#lost(job, started)
-            await this.#runInside(startOf(job), () => underClaim({ jobId: job.jobId, token: job.fencingToken }, () => processor.process(job, signal)))
+            await this.#runInside(startOf(job), () => underClaim({ jobId: job.jobId, token: job.fencingToken, acts }, () => processor.process(job, signal)))
             // nobody can tell a job that ended from one that stopped halfway because it was told to
             if (this.#closed) return this.#lost(job, started)
             await this.#claims.complete(writeOf(job))
@@ -172,7 +174,9 @@ export class JobRunnerService implements JobProcessorRegistry, OnModuleInit, OnM
             return undefined
         } catch (cause) {
             stop()
-            return signal.aborted ? this.#lost(job, started) : await this.#settleFailure(job, ladder, cause, started, giveBack)
+            if (signal.aborted) return this.#lost(job, started)
+            if (!(cause instanceof JobNotNow)) return await this.#settleFailure(job, ladder, cause, started, giveBack)
+            return acts.first === undefined ? await this.#putBack(job, cause, started) : await this.#settleFailure(job, ladder, new NotNowRefusedError(cause, acts.first), started, giveBack)
         } finally {
             stop()
         }
@@ -250,6 +254,19 @@ export class JobRunnerService implements JobProcessorRegistry, OnModuleInit, OnM
         } catch (cause) {
             this.#host.logger.warn(JOBS_LOG_EVENTS.MetricsFailed, { error: failureTextOf(cause) })
         }
+    }
+
+    /** The end of a start that found no place before it did anything. When it cannot be written the claim runs out and the start stays counted, as that of a worker that died. */
+    async #putBack(job: ClaimedJob, { afterMs, reason }: JobNotNow, started: number): Promise<QueueHandling> {
+        const { jobId, kind: queue, job: name } = job
+        try {
+            const since = await this.#claims.putBack({ ...writeOf(job), reason, nextTryAt: new Date(this.#host.clock.now().getTime() + afterMs) })
+            this.#host.logger.info(JOBS_LOG_EVENTS.PutBack, { jobId, queue, job: name, reason, afterMs, since })
+        } catch (error) {
+            return isFencedOut(error) ? this.#lost(job, started) : this.#unrecorded(error, { queue, job: name, id: jobId })
+        }
+        this.#tell({ ...startOf(job), outcome: "put-back", seconds: this.#secondsSince(started) })
+        return { afterMs, reason: "not-now" }
     }
 
     async #settleFailure(job: ClaimedJob, ladder: JobLadder, cause: unknown, started: number, giveBack: () => Promise<void>): Promise<QueueHandling> {

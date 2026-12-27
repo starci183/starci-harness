@@ -98,7 +98,7 @@ const read = (file: string) => fs.readFileSync(file, 'utf8');
 const template = (relative: string) => read(path.join(TEMPLATES_DIR, ...relative.split('/'))).replace(/\r\n/g, '\n');
 
 /** The migrations of `@starci/jobs`, in their order: the template of each, a copy of the package's file, and the name it gets in the app. */
-const JOBS_MIGRATIONS = Object.freeze([['jobs.sql.tpl', 'jobs'], ['jobs-retry.sql.tpl', 'jobs-retry']] as const);
+const JOBS_MIGRATIONS = Object.freeze([['jobs.sql.tpl', 'jobs'], ['jobs-retry.sql.tpl', 'jobs-retry'], ['jobs-not-now.sql.tpl', 'jobs-not-now']] as const);
 
 /** The tables and functions `@starci/jobs` needs, one forward-only db migration for each file of the package, for an app that has no platform/jobs yet. */
 function migrationFiles({ repoRoot, beRoot, now }: { repoRoot: string, beRoot: string, now: () => number }): GeneratedFile[] {

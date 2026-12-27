@@ -79,10 +79,11 @@ void test("a helper that dies, or owes an answer for too long, is replaced by on
     assert.deepEqual(await Promise.all([dying("table"), dying("list")]), ["table 1", "list 2"])
     assert.equal(starts, 2)
     starts = 0
+    // Dead sooner than the answer is given up: a timer may fire a millisecond short of the clock, and the next question must find it dead.
     const silent = helperOn(() => {
         starts += 1
         return answering(starts === 1 ? "process.stdin.resume()" : COUNTS)
-    }, { answerMs: 200, deadMs: 200, restMs: 0 })
+    }, { answerMs: 200, deadMs: 100, restMs: 0 })
     assert.equal(await silent("table"), undefined)
     await silent("list")
     assert.equal(starts, 2)

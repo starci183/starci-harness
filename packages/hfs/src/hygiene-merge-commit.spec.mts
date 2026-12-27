@@ -1,5 +1,6 @@
 // proves: HFS_PLAINTEXT_SECRET
 // proves: HFS_BYPASS_MARKER
+// proves: FE_BRAND_CANVAS_LITERAL
 // The staged guard of a MERGE commit (managed/hygiene.mts, `starci app check --staged` in the pre-commit hook) judges what the commit changes against the
 // merged-in parent (MERGE_HEAD), never the content that branch brought in: that content is already on the branch it came from, where that branch's own
 // gates own it (the NIVO dev-green-2 incident: a lane merging dev was refused for findings it did not write). A conflict resolution that adds a
@@ -106,4 +107,39 @@ test('a normal commit with a secret or a bypass marker still fails', async (t) =
   assert.equal(code, 1, lines.join('\n'));
   assert.ok(lines.some((line) => line.startsWith('HFS_PLAINTEXT_SECRET config/.env')), lines.join('\n'));
   assert.ok(lines.some((line) => line.startsWith('HFS_BYPASS_MARKER scripts/bad.mjs')), lines.join('\n'));
+});
+
+const GEN = '.starcistacks/canvas/gen';
+
+test('a commit whose canvas generator writes a colour fails on that file; a token and the board of the kit copy pass', async (t) => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-canvas-hygiene-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  git(root, 'init', '-q', '-b', 'main');
+  write(root, `${GEN}/10-items.mts`, 'export const css = ".card{background:var(--surface)}";\n');
+  write(root, `${GEN}/kit/board.css`, '.board{background:#efefef}\n');
+  write(root, `${GEN}/20-detail.mts`, 'export const width = 1;\nexport const css = ".card{background:oklch(98% 0 0)}";\n');
+  git(root, 'add', '-A');
+  write(root, `${GEN}/20-detail.mts`, 'export const width = 1;\n');
+  const { code, lines } = await hygiene(root);
+  assert.equal(code, 1, lines.join('\n'));
+  assert.deepEqual(lines.filter((line) => line.startsWith('FE_BRAND_CANVAS_LITERAL')).map((line) => line.split(' writes ')[0]), [`FE_BRAND_CANVAS_LITERAL ${GEN}/20-detail.mts ${GEN}/20-detail.mts:2`], 'the index is judged, not the work tree');
+  git(root, 'add', '-A');
+  assert.equal((await hygiene(root)).code, 0);
+});
+
+test('a merge is refused only for the colour it adds itself to a canvas generator', async (t) => {
+  const root = midMerge(t);
+  git(root, 'commit', '-q', '-m', 'merged');
+  git(root, 'checkout', '-q', 'dev');
+  write(root, `${GEN}/10-items.mts`, 'export const css = "color:#fff";\n');
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'dev brings a colour');
+  git(root, 'checkout', '-q', 'lane');
+  git(root, 'merge', '-q', '--no-commit', '--no-ff', 'dev');
+  assert.equal((await hygiene(root)).code, 0);
+  write(root, `${GEN}/20-detail.mts`, 'export const css = "color:#000";\n');
+  git(root, 'add', '-A');
+  const { code, lines } = await hygiene(root);
+  assert.equal(code, 1, lines.join('\n'));
+  assert.deepEqual(lines.filter((line) => line.startsWith('FE_BRAND_CANVAS_LITERAL')).map((line) => line.split(' ')[1]), [`${GEN}/20-detail.mts`]);
 });

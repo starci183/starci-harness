@@ -26,6 +26,8 @@ export interface SurfaceProblem {
 /** The declaration emit of one file: its text (the digest of the type surface) and the exports it could not write explicitly. */
 export interface DeclarationSurface {
   outputText: string;
+  /** Whether an export has the type a helper's declaration gives it for the options type of its call: explicit to a reader, though the emit says nothing of that type. */
+  stated: boolean;
   problems: SurfaceProblem[];
 }
 
@@ -154,10 +156,10 @@ export function declarationSurface(ts: TypeScript, file: string, text: string, m
   if (emit === undefined) return null;
   const declared = emit.call(ts, text, { compilerOptions: { jsx: ts.JsxEmit.Preserve, target: ts.ScriptTarget.Latest, ...(module === undefined ? {} : { module }) }, fileName: file, reportDiagnostics: true });
   const diagnostics = (declared.diagnostics ?? []) as readonly Diagnostic[];
-  if (diagnostics.length === 0) return { outputText: declared.outputText, problems: [] };
+  if (diagnostics.length === 0) return { outputText: declared.outputText, stated: false, problems: [] };
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const problems: SurfaceProblem[] = [];
-  // The emit writes `any` for a destructured export; the call that states its type joins the digest, so a change of the options type reaches the importers.
+  // The emit writes `any` for a destructured export; the call that states its type joins the digest, and `stated` tells the cache to follow every import of the file, the options type among them.
   const stated = new Set<string>();
   for (const diagnostic of diagnostics) {
     const call = diagnostic.code === 9019 && diagnostic.start !== undefined ? statesSurfaceThroughHelper(ts, source, diagnostic.start) : null;
@@ -171,5 +173,5 @@ export function declarationSurface(ts: TypeScript, file: string, text: string, m
     });
   }
   const outputText = stated.size === 0 ? declared.outputText : `${declared.outputText}${[...stated].sort().map((call) => `// stated by ${call}\n`).join('')}`;
-  return { outputText, problems };
+  return { outputText, stated: stated.size > 0, problems };
 }

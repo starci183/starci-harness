@@ -1,4 +1,4 @@
-# promtool cases of BackupLate (ci/alerts.test.sh). Time starts at 0: a CronJob created at 0 was installed then.
+# promtool cases of BackupLate and JobsNoRoom (ci/alerts.test.sh). Time starts at 0: a CronJob created at 0 was installed then.
 rule_files: [rules.yml]
 evaluation_interval: 1m
 tests:
@@ -31,4 +31,27 @@ tests:
         exp_samples: [{labels: "{}", value: 0}]
       - expr: count(ALERTS{alertname="BackupLate", alertstate="firing", cronjob="glitchtip-backup"}) or vector(0)
         eval_time: 30h
+        exp_samples: [{labels: "{}", value: 0}]
+  - name: a job without room alerts though its series ends each time it runs to ask again
+    interval: 15s
+    input_series:
+      - series: 'starci_jobs_put_back_oldest_seconds{stack="s", service="worker", queue="mail"}'
+        values: "1000+15x5 stale stale stale 1135+15x4 stale stale stale 1255+15x4 stale stale stale 1375+15x4 stale stale stale 1495+15x10"
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="JobsNoRoom", alertstate="firing"}) or vector(0)
+        eval_time: 8m
+        exp_samples: [{labels: "{}", value: 1}]
+  - name: a job that found room does not alert afterwards
+    interval: 15s
+    input_series:
+      - {series: 'starci_jobs_put_back_oldest_seconds{stack="s", service="worker", queue="mail"}', values: "905 stale _x60"}
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="JobsNoRoom"}) or vector(0)
+        eval_time: 2m
+        exp_samples: [{labels: "{}", value: 1}]
+      - expr: count(ALERTS{alertname="JobsNoRoom", alertstate="firing"}) or vector(0)
+        eval_time: 5m
+        exp_samples: [{labels: "{}", value: 0}]
+      - expr: count(ALERTS{alertname="JobsNoRoom"}) or vector(0)
+        eval_time: 10m
         exp_samples: [{labels: "{}", value: 0}]

@@ -3,7 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { newCodeSince, runSonarForApp } from '../cache/app-families.mjs';
+import { gitRunner } from '../cache/quality-baselines.mjs';
 import { createFakeSession } from '../cache/fake-session.mjs';
 import { serializeRecords } from '../cache/jsonl.mjs';
 import {
@@ -63,6 +66,44 @@ test('changed lines come from a zero-context diff: added and changed lines per f
     'diff --git a/be/src/c.ts b/be/src/c.ts', '--- /dev/null', '+++ b/be/src/c.ts', '@@ -0,0 +1,2 @@', '+x', '+y', '',
   ].join('\n');
   assert.deepEqual(changedLinesFromDiff(diff), { 'be/src/a.ts': [3, 4], 'be/src/c.ts': [1, 2] });
+});
+
+test('new code counts tracked edits and excludes cache output even after staging', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'quality-diff-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const git = gitRunner(root);
+  assert.notEqual(git(['init', '-b', 'main']), undefined);
+  fs.writeFileSync(path.join(root, '.gitignore'), 'ignored.ts\n');
+  git(['add', '.gitignore']);
+  assert.notEqual(git(['-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'Base']), undefined);
+  fs.writeFileSync(path.join(root, 'ignored.ts'), 'ignored\n');
+  fs.writeFileSync(path.join(root, 'first.ts'), 'a\r\nb\r\n');
+  fs.writeFileSync(path.join(root, 'second.ts'), 'last line');
+  const expected = { 'first.ts': [1, 2], 'second.ts': [1] };
+  assert.deepEqual(newCodeSince(root).changed, {});
+  assert.notEqual(git(['add', 'first.ts', 'second.ts']), undefined);
+  assert.deepEqual(newCodeSince(root).changed, expected);
+  const folder = path.join(root, '.starcistacks/cache/test-coverage');
+  fs.mkdirSync(folder, { recursive: true });
+  fs.writeFileSync(path.join(folder, 'src.jsonl'), '{}\n');
+  assert.deepEqual(newCodeSince(root).changed, expected);
+  assert.notEqual(git(['add', '.']), undefined);
+  assert.deepEqual(newCodeSince(root).changed, expected);
+});
+
+test('Sonar and Codecov use the managed coverage scope while duplication has separate exclusions', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'quality-scope-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(root, 'sonar-project.properties'), PROPERTIES + 'sonar.cpd.exclusions=**/*.service.ts\n');
+  fs.writeFileSync(path.join(root, 'codecov.yml'), CODECOV);
+  const session = createFakeSession();
+  const port = 'be/src/features/time.port.ts';
+  const source = 'be/src/time.service.ts';
+  session.replace('test-coverage', [specRecord('clock', port, 2, [1]), specRecord('service', source, 1, [1])]);
+  const changed = { [port]: [1, 2], [source]: [1], 'be/src/a.spec.ts': [1], 'other/file.ts': [1] };
+  const result = runSonarForApp(session, { repoRoot: root, since: { base: 'a'.repeat(40), git: () => undefined, changed } });
+  assert.deepEqual(result?.predictions.map((item) => item.value), [100, 0, 100, undefined]);
+  assert.equal(result?.predictions[1]?.basis, '0 of 2 changed lines');
 });
 
 const inputs = (over: Partial<QualityInputs> = {}): QualityInputs => ({

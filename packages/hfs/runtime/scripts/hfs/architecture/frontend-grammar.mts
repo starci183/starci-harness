@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { canonical, isInside } from './config.mjs';
-import { readJsonFile as readJson } from '../../lib/json.mjs';
+import { unpinnedManifestOr } from '../../lib/unpinned-manifest.mjs';
 import { exportTargetStrings, isUnshadowedCommonJsRequire, relativePath } from './typescript.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 import { sameOrUnder } from '../../lib/path-key.mjs';
@@ -134,8 +134,8 @@ function grammarConsumers(config: ArchitectureConfig, grammar: GrammarContext, l
   return grammar.consumerManifests.map((relative): GrammarConsumer => {
     const root = path.dirname(path.join(config.root, ...relative.split('/')));
     const packageRoot = local?.root ?? installedPackageRoot(installRoot, grammar.package, root);
-    return { relative, root, packageRoot, packageManifest: readJson(path.join(packageRoot, 'package.json')),
-      manifest: readJson(path.join(config.root, ...relative.split('/'))) ?? {} };
+    return { relative, root, packageRoot, packageManifest: unpinnedManifestOr(path.join(packageRoot, 'package.json')),
+      manifest: unpinnedManifestOr(path.join(config.root, ...relative.split('/'))) ?? {} };
   });
 }
 
@@ -297,7 +297,6 @@ export function checkGrammar(config: ArchitectureConfig, context: TypeContext, m
   const installs = uniqueGrammarInstalls(consumers);
   const packageRoot = grammarPackageRoot(installs, local, installRoot, grammar.package);
   const manifestFile = path.join(packageRoot, 'package.json');
-  readJson(manifestFile);
   const contractProblems: string[] = [];
   const styleBypasses: ArchitectureViolation[] = [];
   for (const install of installs) addInstallContractProblems(install, installs, grammar, config.root, contractProblems);

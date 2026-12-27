@@ -121,7 +121,7 @@ test('S3 a secrets-only run keeps the structure family\'s whole-program records,
 test('a family that runs in full (a changed fingerprint) judges everything and reuses nothing', async (t) => {
   const root = appRepo(t);
   await runPass(root, { secrets: true });
-  const other = { ...PORTABLE, parts: [{ name: 'hfs', sha256: 'h2' }] };
+  const other = { ...PORTABLE, parts: [{ name: 'cache-format', sha256: 'f2' }] };
   const full = await runPass(root, { secrets: true, fingerprint: other });
   assert.equal(full.pass.report?.mode, 'full');
   assert.equal(full.pass.secretsReport?.mode, 'full');

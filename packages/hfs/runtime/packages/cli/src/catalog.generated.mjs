@@ -83,7 +83,12 @@ export const CATALOG = {
             {
               "name": "cache-base",
               "type": "string",
-              "summary": "the trusted commit whose harness check cache (.cache/check) CI may reuse: a matrix entry whose every job step has a green record there under this tree's key gets cached \"true\" and its job runs no step; the work tree's own records are checked, and a forged one fails the plan (HARNESS_CHECK_CACHE_FORGED)"
+              "summary": "the trusted commit whose harness check cache (.cache/check) CI may reuse: a package whose every job step has a green record there that stands for this tree gets no job and is named in `reused`; the work tree's own records are checked, and a forged one fails the plan (HARNESS_CHECK_CACHE_FORGED)"
+            },
+            {
+              "name": "built",
+              "type": "string",
+              "summary": "the folders this fresh checkout has built already, by a blank: with it the plan builds a sibling whose build moved, once, to see whether what its dependants load moved with it; without it such a dependant gets its job"
             }
           ],
           "positional": [],
@@ -168,7 +173,13 @@ export const CATALOG = {
         },
         "pins": {
           "summary": "judge the CLI's own @starci packages against contexts/package/stack/pins.yaml: every requirement of cli/package.json and every copy cli/package-lock.json resolves is at its pin; red names each CLI_PIN_SKEW with the package, where, the pin and the version found; pending (exit 0) when every skew pins a version of this repository that npm does not serve yet, which the commit's publication brings",
-          "flags": [],
+          "flags": [
+            {
+              "name": "note-own-version",
+              "type": "boolean",
+              "summary": "write a skew that pins this repository's own package version as a note, not red, whether npm serves it or not: for the cache's nightly verify, which judges records and not the moment of a release"
+            }
+          ],
           "positional": [],
           "json": "flag"
         },
@@ -255,17 +266,12 @@ export const CATALOG = {
         }
       },
       "self": {
-        "summary": "the harness's own check: --release (the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates; without it (the FAST level of a landing on dev) it installs, builds and typechecks the packages changed since --base and their dependents, the CLI when affected, runs the publish checks (declarations name .js) and each of those packages' own npm test (CI's package jobs; not the CLI's suite); --level full (the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates",
+        "summary": "the harness's own check, one level: CI's light gates, then every package and the CLI with lint and tests, then check esm-dist; a step a committed record proves is reused",
         "flags": [
           {
             "name": "release",
             "type": "boolean",
-            "summary": "the release check of the train: every package and the CLI, with lint, tests and CI's light gates"
-          },
-          {
-            "name": "base",
-            "type": "string",
-            "summary": "the commit the FAST level measures from (default: where HEAD forks from origin/dev, else origin/main); --release ignores it"
+            "summary": "the train's dev -> main merge: the committed records are trusted only as the nightly verify allows"
           },
           {
             "name": "verdict",
@@ -276,6 +282,16 @@ export const CATALOG = {
             "name": "fresh",
             "type": "boolean",
             "summary": "ignore the harness check cache (.cache/check): run every step, rewrite the records, and report a committed record the run contradicts as HARNESS_CHECK_CACHE_FORGED (the nightly verify runs --release --fresh)"
+          },
+          {
+            "name": "base",
+            "type": "string",
+            "summary": "gone: starci check judges the whole tree"
+          },
+          {
+            "name": "level",
+            "type": "string",
+            "summary": "gone: starci check has one level"
           }
         ],
         "positional": [],
@@ -297,7 +313,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "check": {
-          "summary": "--release is the release check: every row of the release on a clean HEAD, reusing the committed check cache while the newest cache verify is green and running fresh otherwise or with --fresh, then with --execute the L4 record and the annotated tag; without --release, run the app ESLint canons and judge the tree, managed output, contracts, formatting and architecture, and run the project checks ext/manifest.json `checks` declares as their own step wherever the hfs gate runs (a red one is HFS_PROJECT_CHECK_FAILED with its exit and output); --level full|dev (default full) is the two-level gate: dev is the FAST level of a landing on dev (a lane push, a push of dev and lane gate): every static gate (the hfs rules without their heavy parts, the secret scan, format, db, the ui-audit list; packages/hfs/cache/gate-cost.mts), the deps gate (local-registry pins allowed where hfs.json deps.devAllowsLocalRegistry is declared; --push-refs <the pre-push stdin> names the target, else dev), types with its package builds and codegen, the lane's own tests (the changed and related unit specs) and db; it prints one line naming the gates it skips, which run once at the main cut, and a tree it already judged green is not judged again (one pass per push); full is every gate, run by a push of main or a release tag, release promote and app release, and with --push-refs it runs the deps gate for that push first (always for main and a release tag); --gate selects, --side limits the lint, --fix fixes it, --out writes the Sonar import, --staged is the pre-commit guard; --env local|prod (default local) judges the same code checks in both (prod first refuses HOST_SERVICE_MISSING when an environment's declared hostServices are hosted by none of its machines in this host's settings.yaml) and only decides whether the findings a local-registry loop alone causes (a pin the lockfile resolved from the local registry, a cache written from a build with no source digest) are report-only (local) or block (prod: the pre-push hook, CI, the release gate); every run is under the branch profile of the branch it judges (`branches` of .starcistacks/application-stacks.yaml, chosen in CI from GITHUB_BASE_REF, where a pull request into main is the full gate, then GITHUB_HEAD_REF, then GITHUB_REF, else the checked-out branch): a gate the profile reports runs and records but never counts, an off gate does not run, and where lint reports the lint ratchet blocks a commit that adds lint findings to a file it touches; --profile prints the profile (with one --gate, that gate's mode), --ratchet is the pre-commit lint ratchet; an app may also declare gates off for the whole app on every branch (`gates` of .starcistacks/application-stacks.yaml: any gate but hfs, secrets and db, each `{ run: off, reason }`, contexts/lane/lint/gate-off.yaml): a declared gate does not run, is listed `off (declared: <reason>)` and is never counted as passed",
+          "summary": "--release is the release check: every row of the release on a clean HEAD, reusing the committed check cache while the newest cache verify is green and running fresh otherwise or with --fresh, then with --execute the L4 record and the annotated tag; without --release, run the app ESLint canons and judge the tree, managed output, contracts, formatting and architecture, and run the project checks ext/manifest.json `checks` declares as their own step wherever the hfs gate runs (a red one is HFS_PROJECT_CHECK_FAILED with its exit and output); there is ONE level: a lane gate, a push of dev or main, the release and CI run the same whole check, which judges the whole tree and reuses every record that still stands (a push first runs the deps gate, always for main and a release tag, and reuses results only after validating the inputs of each gate); audit and the Sonar server answer ask an outside service, so on a person's computer they run only when asked by --gate (CI runs them on every push of dev and main); --gate selects, --side limits the lint, --fix fixes it, --out writes the Sonar import, --staged is the pre-commit guard; --env local|prod (default local) judges the same code checks in both (prod first refuses HOST_SERVICE_MISSING when an environment's declared hostServices are hosted by none of its machines in this host's settings.yaml) and only decides whether the findings a local-registry loop alone causes (a pin the lockfile resolved from the local registry, a cache written from a build with no source digest) are report-only (local) or block (prod: the pre-push hook, CI, the release gate); every run is under the branch profile of the branch it judges (`branches` of .starcistacks/application-stacks.yaml, chosen in CI from GITHUB_BASE_REF, where a pull request into main is the full gate, then GITHUB_HEAD_REF, then GITHUB_REF, else the checked-out branch): a gate the profile reports runs and records but never counts, an off gate does not run, and where lint reports the lint ratchet blocks a commit that adds lint findings to a file it touches; --profile prints the profile (with one --gate, that gate's mode), --ratchet is the pre-commit lint ratchet; an app may also declare gates off for the whole app on every branch (`gates` of .starcistacks/application-stacks.yaml: any gate but hfs, secrets and db, each `{ run: off, reason }`, contexts/lane/lint/gate-off.yaml): a declared gate does not run, is listed `off (declared: <reason>)` and is never counted as passed",
           "flags": [],
           "positional": [
             {
@@ -306,6 +322,12 @@ export const CATALOG = {
               "variadic": true
             }
           ],
+          "json": "flag"
+        },
+        "images verify": {
+          "summary": "ask the registry of every image pinned by digest in the tracked files for its manifest only: a digest that is gone refuses (IMAGES_PIN_GONE); a tag rebuilt since the pin, or a registry that does not answer or limits the question, is a warning",
+          "flags": [],
+          "positional": [],
           "json": "flag"
         },
         "artifact": {
@@ -321,7 +343,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "ci": {
-          "summary": "set declared GitHub CI secrets and variables, verify their custody, or run the managed CI locally",
+          "summary": "verify app boot, manage declared GitHub CI secrets and variables, verify custody, or run managed CI locally",
           "flags": [],
           "positional": [
             {
@@ -450,7 +472,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "push": {
-          "summary": "push once: a landing on dev (every pushed ref dev, a lane branch or the integration branch the repository's lanes land into) runs no check of its own, and its pre-push hook runs the fast level once (app check --level dev); any other push (main, a release tag, another branch) first runs app check --env prod --level full, commits the cache records a real run writes as their own commit, then git push (its pre-push hook finds nothing to refuse); refuses a tree with uncommitted work or a red check",
+          "summary": "Run app check --env prod and commit any updated records before pushing HEAD. The pre-push hook verifies each gate's inputs and reuses valid results. When pushing a different commit, including a landing squash, the hook performs the check. Uncommitted work or a failed check blocks the push.",
           "flags": [],
           "positional": [
             {
@@ -690,12 +712,12 @@ export const CATALOG = {
           "json": "flag"
         },
         "integration": {
-          "summary": "run the integration specs of the app on the world slots application-stacks.yaml declares (tests.integration.workers, one when absent), exclusive specs alone, through the result cache: a spec whose inputs are unchanged since its last green run is skipped and reported cached; --full ignores the cache, --spec runs one regardless; on request only, never in CI or a hook",
+          "summary": "run the integration specs of the app on the world slots application-stacks.yaml declares (tests.integration.workers, one when absent), exclusive specs alone, through the result cache: a spec whose inputs are unchanged since its last green run is skipped and reported cached with the date of that run; --fresh ignores the cache, --spec runs one regardless; on request only, never in CI or a hook",
           "flags": [
             {
-              "name": "full",
+              "name": "fresh",
               "type": "boolean",
-              "summary": "ignore the cache: run every spec file, then record the green ones"
+              "summary": "use no record: run every spec file, then record the green ones"
             },
             {
               "name": "spec",
@@ -712,12 +734,12 @@ export const CATALOG = {
           "json": "flag"
         },
         "e2e": {
-          "summary": "run the e2e specs of the app on the world slots application-stacks.yaml declares (tests.e2e.workers, one when absent), exclusive specs alone, through the result cache: a spec whose inputs are unchanged since its last green run is skipped and reported cached; --full ignores the cache, --spec runs one regardless; on request only, never in CI or a hook",
+          "summary": "run the e2e specs of the app on the world slots application-stacks.yaml declares (tests.e2e.workers, one when absent), exclusive specs alone, through the result cache: a spec whose inputs are unchanged since its last green run is skipped and reported cached with the date of that run; --fresh ignores the cache, --spec runs one regardless; on request only, never in CI or a hook",
           "flags": [
             {
-              "name": "full",
+              "name": "fresh",
               "type": "boolean",
-              "summary": "ignore the cache: run every spec file, then record the green ones"
+              "summary": "use no record: run every spec file, then record the green ones"
             },
             {
               "name": "spec",
@@ -734,12 +756,22 @@ export const CATALOG = {
           "json": "flag"
         },
         "contract": {
-          "summary": "typecheck tests and run the contract Jest project on request, including configured provider sandboxes, without the world result cache",
+          "summary": "run the contract specs of the app on the world slots application-stacks.yaml declares (tests.contract.workers, one when absent), exclusive specs alone, through the result cache: a spec whose inputs are unchanged since its last green run is skipped and reported cached with the date of that run; --fresh ignores the cache, --spec runs one regardless; on request only, never in CI or a hook",
           "flags": [
+            {
+              "name": "fresh",
+              "type": "boolean",
+              "summary": "use no record: run every spec file, then record the green ones"
+            },
             {
               "name": "spec",
               "type": "list",
-              "summary": "select a contract spec by a literal path or a part of it (repeatable)"
+              "summary": "run this spec file (a path, or a part of it) whatever the cache says (repeatable)"
+            },
+            {
+              "name": "workers",
+              "type": "string",
+              "summary": "run this many spec files at once, each on a data slot of its own, instead of the workers application-stacks.yaml declares for the kind"
             }
           ],
           "positional": [],
@@ -1009,7 +1041,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "gate": {
-          "summary": "the local gate of a lane before it lands: merge origin/dev, npm ci when the merge changed a manifest or lockfile, codegen, then the app's own app check --env prod --level dev (the fast level of a landing on dev: every static gate, hfs rules, secrets, format, db, then deps, types and the lane's own tests; the heavy gates run once at the main cut), or --push app push (its pre-push hook runs the fast level once), and --land land it on dev at once (under the dev lock: merge the newest origin/dev, a fast re-check only when dev moved since the gate, ONE squashed commit pushed to dev, never forced; a conflict stops for the lane to fix; then the harness dev publish and the debounced lane pull); a repository whose lanes land into an integration branch (devSync.repos.<repo>.landInto of the local settings, or --into <branch>) merges and lands on that branch instead, under its own lock, with no lane pull and no harness dev publish (starci lane promote moves dev to it); a new gate of the same lane first cancels the lane's running gate (kills its process tree)",
+          "summary": "the local gate of a lane before it lands: merge origin/dev, npm ci when the merge changed a manifest or lockfile, codegen, then the app's own app check --env prod (the one whole check, reusing every record that still stands), or --push app push (check, commit the records, push once), and --land land it on dev at once (under the dev lock: merge the newest origin/dev, a fast re-check only when dev moved since the gate, ONE squashed commit pushed to dev, never forced; a conflict stops for the lane to fix; then the harness dev publish and the debounced lane pull); a repository whose lanes land into an integration branch (devSync.repos.<repo>.landInto of the local settings, or --into <branch>) merges and lands on that branch instead, under its own lock, with no lane pull and no harness dev publish (starci lane promote moves dev to it); a new gate of the same lane first cancels the lane's running gate (kills its process tree)",
           "flags": [
             {
               "name": "ref",
@@ -1324,7 +1356,7 @@ export const CATALOG = {
             {
               "name": "execute",
               "type": "boolean",
-              "summary": "write contexts/index/ (default: a dry run that exits 1 when one differs from the generator or the gate finds a gap)"
+              "summary": "write contexts/index/, then exit 1 when the gate finds a gap (default: a dry run that exits 1 for a gap and for a page that differs from the generator)"
             },
             {
               "name": "only",
@@ -1702,7 +1734,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "up": {
-          "summary": "bring a machine of settings.yaml (local, or a server `starci vps add` registered) to the roles it declares: judges each service of those roles and prints what is missing or drifted; with --execute a server that is no swarm yet is made one, each missing service is deployed and each owned one that drifted is updated, through its deployer, its health is awaited and it is rolled back when it never turns healthy; a service running under another name is adopted, never redeployed or restarted; no app stack is touched and nothing is removed but a job of this machine no role turns on any more; one writer per host (HOST_BUSY). --service <name> does that for one service of the roles, and also adds the components its running stack lacks. `vps up local` also merges [experimental] autoMemoryReclaim=dropcache into %UserProfile%/.wslconfig (other keys kept; effective after the next WSL restart); on local, --service naming a server stack (a shared service, a monitoring or CI service) runs it on this machine's swarm. A dry run until --execute",
+          "summary": "bring a machine of settings.yaml (local, or a server `starci vps add` registered) to the roles it declares: judges each service of those roles and prints what is missing or drifted; with --execute a server that is no swarm yet is made one, each missing service is deployed and each owned one that drifted is updated, through its deployer, its health is awaited and it is rolled back when it never turns healthy; a service running under another name is adopted, never redeployed or restarted; no app stack is touched and nothing is removed but a job of this machine no role turns on any more; one writer per host (HOST_BUSY). --service <name> does that for one service of the roles, and also adds the components its running stack lacks. `vps up local` also merges [experimental] autoMemoryReclaim=dropcache into %UserProfile%/.wslconfig (other keys kept; effective after the next WSL restart); on local, --service naming a server stack (a shared service, the CI stack) runs it on this machine's swarm. A dry run until --execute",
           "flags": [
             {
               "name": "service",
@@ -1728,11 +1760,6 @@ export const CATALOG = {
               "name": "key-from-host",
               "type": "string",
               "summary": "with --service <shared service>: take the gate's key once from this harness secret (EMBEDDINGS_API_KEY) instead of generating it; a sealed key is never replaced"
-            },
-            {
-              "name": "app",
-              "type": "list",
-              "summary": "with --service <monitoring service>: an app checkout whose alert bots (environments.<env>/<stack>.monitoring.alerts) the server's Alertmanager reads, beside the checkouts registered with this harness (repeat)"
             },
             {
               "name": "ip",
@@ -2111,7 +2138,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "publish-local": {
-          "summary": "build the packages changed here (or --package) and publish each to a registry on this machine (127.0.0.1 only) under the version committed in git (refused when npm serves that version with other content), for starci npm install-local; an app whose hfs.json declares publishes publishes exactly the package folders it declares; dry until --execute",
+          "summary": "build the packages changed here (or --package) and publish each to a registry on this machine (127.0.0.1 only) under the version in its package.json (a harness package only under a -dev.N version npm does not serve), for starci npm install-local; an app whose hfs.json declares publishes publishes exactly the package folders it declares; dry until --execute",
           "flags": [
             {
               "name": "execute",

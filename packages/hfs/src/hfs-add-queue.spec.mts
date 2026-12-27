@@ -186,5 +186,5 @@ test('add job lays the glue of @starci/jobs, scaffolds the worker app and the cl
   assert.match(read(root, 'be/src/features/cli/queues/subs/close-sent.cli.ts'), /@SubCommand\(\{ name: "close-sent"/);
   assert.ok(fs.existsSync(path.join(root, 'be/src/features/cli/queues/subs/close-sent.cli.spec.ts')));
   const copies = migrations.filter((file) => read(root, `db/migrations/core/${file}`).includes('create or replace function public.jobs_schema_version(')).sort();
-  assert.deepEqual(copies.map((file) => file.slice('00000000000000_'.length)), ['jobs.sql', 'jobs-retry.sql'], 'one copy of each migration of the package, in its order');
+  assert.deepEqual(copies.map((file) => file.slice('00000000000000_'.length)), ['jobs.sql', 'jobs-retry.sql', 'jobs-not-now.sql'], 'one copy of each migration of the package, in its order');
 });

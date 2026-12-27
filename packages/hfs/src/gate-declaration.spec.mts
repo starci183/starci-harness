@@ -132,7 +132,8 @@ test('CI: a declared-off gate renders as one echo line that says so, a job whose
   assert.deepEqual([none['offLint'], none['offTest'], none['coverageIf'], none['verdictIdle'], none['planGatesOff']], ['', '', '', '', '']);
   assert.equal(none['verdictJobs'], 'fast lint test coverage build');
   const all = ciWorkflowCommands({ files: [], read: read(declaration(ALL_OFF)) });
-  for (const key of ['ciFormatRun', 'ciWiringRun', 'ciTypecheckRun', 'ciTestRun', 'ciBuildBeRun', 'auditCommand', 'ciCoverageProof']) assert.match(all[key] ?? '', new RegExp(`^"echo '[a-z]+: off \\(declared: ${REASON}\\)'"$`, 'u'), key);
+  assert.match(all.ciBootRun ?? '', /starci app ci boot$/u, 'declared roots still run in CI');
+  for (const key of ['ciFormatRun', 'ciTypecheckRun', 'ciTestRun', 'ciBuildBeRun', 'auditCommand', 'ciCoverageProof']) assert.match(all[key] ?? '', new RegExp(`^"echo '[a-z]+: off \\(declared: ${REASON}\\)'"$`, 'u'), key);
   assert.equal(all['verdictJobs'], 'fast build');
   assert.equal(all['verdictIdle'], '\n          expect lint idle\n          expect test idle\n          expect coverage idle');
   assert.equal(all['sonarJob'], '', 'no Sonar job is rendered');

@@ -2,12 +2,13 @@
 // Order: the base port range against the machine's other projects (an overlap refuses before anything starts), host prerequisites, dev custody, setup (install, codegen), compose services and their health, the environment's own database role,
 // migrations with a receipt, the migration runners (seed commands of mode always), the services declared `after: migrate` and their health, the seed levels and the loader of the pinned seed-standards with their receipts, the other seed commands, native app processes, readiness, the dev tunnel routes (contexts/project/ingress/tunnel-route.yaml), origins. Idempotent: what runs is kept, what changed is converged.
 // Native processes run built (their `serve` block: build, then the built artifact) unless `--watch` opts into their own watcher argv (local-run.mts ProcessMode).
-// `compose up --build` rebuilds any custom service image whose build inputs changed and is a cached no-op otherwise; `storage-init` mirrors statics/ once `storage` is healthy.
+// The local Docker engine rebuilds any custom service image whose build inputs changed and is a cached no-op otherwise; `storage-init` mirrors statics/ once `storage` is healthy.
 // A dry run prints the plan. It never generates a replacement secret, never removes a volume and touches only its own compose project.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
+import { devImages, withDevImages } from './local-images.mjs';
 import { firstLine } from './context.mjs';
 import type { RunResult, StackContext } from './context.mjs';
 import { dbTarget } from '../db/postgres.mjs';
@@ -421,9 +422,9 @@ function plan(local: LocalConfig, missing: string[], mode: ProcessMode): string[
   return [
     `plan custody: ${missing.length ? `missing ${missing.join(', ')}: ${missingStep(local, missing)}` : 'open the sealed dev values into host-local files'}`,
     ...local.setup.map((run) => `plan setup ${run.name}: ${run.argv.join(' ')}`),
-    `plan services: compose up -d --build ${local.services.filter((service) => service.after !== 'migrate').map((service) => `${service.name} (wait ${service.wait})`).join(', ')} (a changed build input rebuilds, cached otherwise)`,
+    `plan services: compose up -d --no-build ${local.services.filter((service) => service.after !== 'migrate').map((service) => `${service.name} (wait ${service.wait})`).join(', ')} (a changed build input rebuilds, cached otherwise)`,
     ...(local.database ? [`plan database: ${local.database.name} holding ${local.database.holds === null ? 'every declared database' : local.database.holds.join(', ')}, with the four roles of each (owner, migrator, app, readonly; no login is a superuser), then starci app db adopt --if-pending and starci app db migrate of each`, ...local.databases.map((database) => `plan database (connection ${database.connection}): own role ${database.role}, database ${database.name}`)] : []),
-    ...local.services.filter((service) => service.after === 'migrate').map((service) => `plan service after migrate: compose up -d --build ${service.name} (wait ${service.wait})`),
+    ...local.services.filter((service) => service.after === 'migrate').map((service) => `plan service after migrate: compose up -d --no-build ${service.name} (wait ${service.wait})`),
     ...(local.database ? [`plan seed levels: .starcistacks/seeds, then .starcistacks/${local.env}/seeds, each entry once per content hash (receipts in ${SEED_RECEIPTS})`] : []),
     ...local.seed.map((run) => `plan seed ${run.name}: ${run.argv.join(' ')}`),
     ...local.processes.flatMap((run) => processPlan(run, mode)),
@@ -482,12 +483,13 @@ export async function upLocal(ctx: StackContext, declared: LocalConfig, { execut
   const unknown = named.filter((name) => !declared.processes.some((run) => run.name === name && run.onDemand === true));
   if (unknown.length > 0) throw refusal('STACK_USAGE', `--with names an on-demand process (${declared.processes.filter((run) => run.onDemand === true).map((run) => run.name).join(', ') || 'none declared'}), not ${unknown.join(', ')}`);
   const local = withOnDemand(declared, named);
+  const images = devImages(local, only === undefined ? local.services.map((service) => service.name) : [only]);
   const mode: ProcessMode = watch ? 'watch' : 'serve';
   refuseTakenRange(ctx, local, deps);
   const host = await preflight(ctx, local, deps);
   if (!host.ok) return hostRefusal(host.lines);
   const missing = missingKeys(local);
-  if (!execute) return { ok: missing.length === 0, lines: [...host.lines, ...plan(local, missing, mode), 'dry run: nothing was started; arm it with --execute'], data: { rows: host.rows } };
+  if (!execute) return { ok: missing.length === 0, lines: [...host.lines, ...Object.values(images).map((image) => `local build and push: ${image}`), ...plan(local, missing, mode), 'dry run: nothing was started; arm it with --execute'], data: { rows: host.rows } };
   if (only !== undefined && !local.services.some((service) => service.name === only)) throw refusal('STACK_USAGE', `--only names no service of ${local.env} (${local.services.map((service) => service.name).join(', ')})`);
   const lines = [...host.lines];
   const custody = openCustody(ctx, local);
@@ -500,8 +502,12 @@ export async function upLocal(ctx: StackContext, declared: LocalConfig, { execut
   // compose up never eats a service's window, nor the migrate and the seeds the processes' readiness window (waitReady opens its own).
   const bring = async (names: string[]): Promise<void> => {
     if (names.length === 0) return;
-    const started = await compose(ctx, local, ['up', '-d', '--build', ...names], { values, heavy: true, label: 'compose up' });
-    if (started.status !== 0) throw failure('STACK_LOCAL_COMPOSE', `docker compose up failed: ${(started.stderr.trim().split(/\r?\n/u)[0] ?? '').slice(0, 200)}`);
+    const selected = devImages(local, names);
+    await withDevImages(ctx, local, selected, values, async (configured) => {
+      const started = await compose(ctx, configured, ['up', '-d', '--no-build', ...names], { values, heavy: true, label: 'compose up' });
+      if (started.status !== 0) throw failure('STACK_LOCAL_COMPOSE', `docker compose up failed: ${firstLine(started.stderr).slice(0, 200)}`);
+    });
+    lines.push(...Object.values(selected).map((image) => `published ${image}`));
     const deadline = ctx.now() + timeoutSeconds * 1000;
     for (const name of names) {
       const ready = await serviceReady(ctx, local, name, deadline, deps);

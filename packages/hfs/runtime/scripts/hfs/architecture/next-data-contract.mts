@@ -1,3 +1,4 @@
+import { unpinnedManifest } from '../../lib/unpinned-manifest.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -105,7 +106,7 @@ function parseHook(config: ArchitectureConfig, hook: ParsedJson, label: string, 
 
 export function parseContract(config: ArchitectureConfig): DataLifecycleContract | null {
   // The contract is declared in the app's one package.json (the app root; config.root is the fe side folder).
-  const manifest: ParsedJson = JSON.parse(fs.readFileSync(path.join(config.packageRoot ?? config.root, 'package.json'), 'utf8'));
+  const manifest: ParsedJson = unpinnedManifest(path.join(config.packageRoot ?? config.root, 'package.json'));
   const next = manifest?.starci?.codePatterns?.next;
   const value = next?.dataLifecycle;
   if (value === undefined) return null;

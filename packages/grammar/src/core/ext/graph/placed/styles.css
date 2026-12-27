@@ -30,9 +30,12 @@
      */
     .starci-graph[data-height="pane"][data-room="true"] {
         block-size: var(--starci-graph-room);
+        max-block-size: var(--starci-graph-room);
     }
 
+    /* A canvas that hugs its drawing gives way to what stands under it (the legend), so the frame never outgrows the room. */
     .starci-graph[data-height="pane"][data-room="true"] > .starci-graph-canvas[data-hugs] {
+        flex: 0 1 auto;
         block-size: min(var(--starci-graph-drawn-block-size), var(--starci-graph-room));
         min-block-size: min(22.5rem, var(--starci-graph-room));
     }

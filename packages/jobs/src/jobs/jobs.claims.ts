@@ -14,7 +14,7 @@ import type { JobFrames, LiveRow } from "../live/live.frames.ts"
 import type { JobsStore } from "../schema-version.ts"
 import { inFence, managerInFence } from "./fence.scope.ts"
 import { isRunKey } from "./jobs.contracts.ts"
-import type { AdvanceWrite, ClaimAnswer, ClaimedJob, ClaimParams, FailWrite, GuardedWrite, ParkedJob, ParkResult, ParkWrite, ResumedJob, ResumeFilter, RunKey } from "./jobs.contracts.ts"
+import type { AdvanceWrite, ClaimAnswer, ClaimedJob, ClaimParams, FailWrite, GuardedWrite, ParkedJob, ParkResult, ParkWrite, PutBackWrite, ResumedJob, ResumeFilter, RunKey } from "./jobs.contracts.ts"
 import { JOBS_LOG_EVENTS } from "./jobs.log-events.ts"
 import type { FencedWork, JobClaims, ScopedWork } from "./jobs.port.ts"
 
@@ -80,6 +80,7 @@ interface ParkedRow {
     readonly failure_class: FailureClass
     readonly error: string
     readonly parked_at: Date
+    readonly parked_since: Date
     readonly parked_build: string
     readonly resume_count: number
 }
@@ -108,6 +109,7 @@ const parkedOf = (row: ParkedRow): ParkedJob => ({
     failureClass: row.failure_class,
     reason: row.error,
     parkedAt: row.parked_at,
+    parkedSince: row.parked_since,
     parkedBuild: row.parked_build,
     resumeCount: row.resume_count,
 })
@@ -197,6 +199,11 @@ export class JobClaimService implements JobClaims {
 
     async fail(write: FailWrite): Promise<void> {
         await this.#guarded(this.#store.manager, "job_fail", write, [write.reason, this.#now(), write.nextTryAt ?? null])
+    }
+
+    async putBack(write: PutBackWrite): Promise<Date> {
+        const row = await this.#guarded<LiveRow & { readonly since: Date }>(this.#store.manager, "job_put_back", write, [write.reason, this.#now(), write.nextTryAt])
+        return row.since
     }
 
     async letGo(write: GuardedWrite): Promise<void> {

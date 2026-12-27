@@ -1,49 +1,21 @@
 # Changelog
 
-Versioned history starts at beta; earlier history is in git.
+Earlier release notes are in Git at `85624cbbe`.
 
-## 2.13.0 - 2026-12-25
+## 2.14.0 - 2026-12-27
 
-- Changed: `process.exit`, `process.reallyExit` and `process.abort` throw `JEST_PRESET_PROCESS_ENDED` in a spec of every project, with the file and the test that called. Before, `process.exit(0)` in one spec, or in the code it runs, ended the whole run with code 0 and no report, green even with a red spec beside it. App follow-up: a spec of code that exits puts a mock on the call (`jest.spyOn(process, "exit").mockImplementation(...)`, which replaces the refusal until it is restored) or runs the code in a child process. `process.exitCode` is untouched. Read on their dev, no spec of nivoos, miamia or starci-next-app needs a change.
+- The unit reporter records the files each spec reads in `@starci` packages so the check cache can compare them with the package's file manifest. App follow-up: none.
+- The unit reporter distinguishes processes, workers, globs and cluster access while preserving the marker earlier cache readers use. App follow-up: none.
 
-## 2.12.9 - 2026-12-24
+- Changed: when every selected spec is cached, jest starts no world: no container, migration or app. App follow-up: none.
+- Changed: the preset stands in the key by what it ships, not by its number. App follow-up: none.
+- Changed: a record holds no digest of a sandbox account or address by itself; they stand in its combined key only. App follow-up: none.
+- Changed: contract specs are cached like integration and e2e specs; the key of a spec of a live provider holds the digest of the sandbox values it names, never a value. App follow-up: commit the records below `.starcistacks/cache/test/contract/`; run `starci test contract --fresh` before a version tag.
+- Fixed: every file of a workspace package the lock file links is in the key, built output included (a `fe/` package when the back end imports it): an edit there left the old green. App follow-up: none.
+- Changed: `@starci/test-world` stands in the key by what it ships, not by its number. App follow-up: none.
+- Changed: the key also holds the version of Node and the image id of every tag that is not pinned by digest, of the images `@starci/test-world` says it started (2.2.12 and later), else of every tag of the stack definition. Every record made before runs once again. App follow-up: none.
+- Fixed: a tree whose install is not the one `package-lock.json` names, or is linked from another tree, reads no record and writes none. App follow-up: run `npm ci`.
+- Fixed: a file that passed only on a retry, a live spec that skipped a test, an interrupted run and a file edited while the specs ran leave no record.
+- Changed: `cached` carries the day of the green run; `starci test ... --full` is `--fresh`. App follow-up: say `--fresh`.
 
-- Changed: the messages and comments name the truth that answers, `contexts/<folder>/<question>.yaml`. App follow-up: none.
-- Changed: the README and the refusals name the managed templates where they named `starci app sync`; a refusal says to run `starci app check` and apply what it shows.
-
-## 2.12.8 - 2026-12-18
-
-- Fixed (h-jest-preset-esm-k8s): back-end unit suites that import `@starci/kubernetes` or `@starci/swarm` (0.2.1) no longer fail with "Unexpected token 'export'" (about 40 suites of nivoos).
-- Changed: no list; jest-preset compiles every ESM-only package it finds installed. `ESM_ONLY_DEPENDENCIES` is deleted. The transform and `transformIgnorePatterns` are built from a scan of the installed packages (every `node_modules` from the back end up, nested ones included), by what each package.json says: an entry point (each `exports` subpath, or `main`) that a `require` reaches no CommonJS file of, judged by the target's extension (`.mjs`, `.cjs`) or, for `.js`, the nearest `type`. `.mjs` files are compiled too; a path is judged at its last `node_modules` segment; names are regex-escaped into one alternation; the scan is cached under `node_modules/.cache/starci-jest-preset` by the lockfile content.
-- Added: `import.meta` in a compiled ESM-only dependency is rewritten to `{ url, filename, dirname }` of the CommonJS file (`dist/import-meta.js`, a ts-jest wrapper that rewrites the output), so a package that reads its own location (`createRequire(import.meta.url)`) loads under jest.
-- Changed: `nats` 2.x and `@starci/common` (its `require` entry is `dist/cjs`, marked CommonJS by its own package.json) are CommonJS as installed and are no longer compiled; everything else of the old list is detected.
-- Added specs: a fixture unit suite per kind of ESM-only dependency, the old list found from real package.json shapes, and a check through jest itself (not Node's `require`) that every back-end `@starci` package of the repository is loadable, with a known undetected ESM-only package that must fail it.
-
-## 2.12.7 - 2026-12-16
-
-- Compile `@starci/bus` and `nats` as ESM-only dependencies in the Jest preset transform.
-
-## 2.12.6 - 2026-12-15
-
-- Merge coverage from separate self-hosted runner workspaces by the full path within the same repository.
-
-## 2.12.5 - 2026-12-11
-
-- Fixed (h-world-cache-plan): the result-cache plan no longer re-resolves shared imports for every spec. One run shares a module resolution cache per tsconfig, reads and resolves each file's imports once, and memoises each spec's closure; the file hashes were already memoised. Keys are unchanged. `planSpecs` plans exactly the files jest will run in the invocation and says "planning N specs..." when a plan is long (8 or more).
-
-## 2.12.4 - 2026-12-11
-
-- Changed: version only, for the lite-word removal and doc edits of h-no-lite and h-no-lite-2; no behaviour change.
-
-## 2.12.3 - 2026-12-10
-
-- Changed (train 2026-12-10): the README example provides `entityManagerToken("core")` (h-multi-db); no code changes.
-
-## 2.12.2 - 2026-11-25
-
-- Changed (h-coverage-tiers, owner 2026-11-25, BE-TEST-13): the per-file threshold is the rendered `coverage.perFile` ({ lines, branches, functions, statements }, the canon floor of @starci/hfs knowledge/sonar-gate.yaml) instead of a fixed 100; a scope rendered without it is refused (run `starci app sync`). `COVERAGE_THRESHOLD` is removed.
-
-## 2.12.1 - 2026-11-25
-
-- The StarCi jest config for Nest repositories and the shared unit-test double kit.
-- The ESM-only dependency list names @starci/auth alone for both sign-ins.
+- Changed: the preset notes what a spec reads through `fs`, and that it listed a folder or started a program, so the check cache of `@starci/hfs` judges that spec again when what it read moves. With an older preset no unit spec is kept. App follow-up: take `@starci/jest-preset` 2.14.0 together with `@starci/hfs` 6.18.101.

@@ -390,7 +390,7 @@ const checkModel=({model,ids,spec,manifest,repo,add}: {model: Parsed; ids: Set<s
   if(unresolvedCompose(model))add('compose-placeholder-unresolved','composeModel','rendered Compose still contains an unresolved interpolation placeholder in a host-resolved field');
   checkServiceEnvironment(services,add);
   checkDependencyContainers({services,spec,manifest,repo,add});
-  if(object(spec)&&spec.runtime==='docker-swarm')for(const issue of swarmModelIssues({model,components:manifest.components,bindings:spec.components}))
+  if(object(spec)&&spec.runtime==='docker-swarm')for(const issue of swarmModelIssues({model,components:manifest.components,bindings:spec.components,images:spec.deploy?.images}))
     add('HFS_STACKS_SHAPE',issue.at,issue.message);
 };
 

@@ -44,7 +44,7 @@ tests:
         template: deployment.yaml
       - equal:
           path: spec.template.spec.containers[0].image
-          value: quay.io/debezium/server@sha256:58747e64da5f92301fc96dbdc56effea89a375967f23e07d9afdce1980af45fb
+          value: quay.io/debezium/server@sha256:f5ac3c7242a6ce1aa66e57cb7e934548b00b926e05f6e6b467a1593a10d1c6da
         template: deployment.yaml
   - it: mounts application.properties where run.sh reads it and probes Quarkus health
     template: deployment.yaml

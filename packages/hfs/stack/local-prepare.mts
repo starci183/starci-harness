@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { StackContext } from './context.mjs';
+import { devImages, withDevImages } from './local-images.mjs';
 import { StackError } from './errors.mjs';
 import type { ActionResult } from './remote.mjs';
 import { isAdvisoryRow, type LocalConfig } from './local-config.mjs';
@@ -52,23 +53,25 @@ export async function runSetup(ctx: StackContext, local: LocalConfig, custody: C
 /** Builds the images that have a build context and pulls the rest. */
 export async function prepareImages(ctx: StackContext, local: LocalConfig, custody: Custody | null): Promise<string[]> {
   const values = composeValues(local, custody);
-  const build = await compose(ctx, local, ['build'], { values, heavy: true, label: 'compose build' });
+  const images = devImages(local);
+  await withDevImages(ctx, local, images, values);
   const pull = await compose(ctx, local, ['pull', '--ignore-buildable', '--quiet'], { values, heavy: true, label: 'compose pull' });
-  const lines = [build.status === 0 ? 'images: built' : `images: build failed (${(build.stderr.trim().split(/\r?\n/u)[0] ?? '').slice(0, 160)})`];
+  const lines = Object.values(images).map((image) => `published ${image}`);
   lines.push(pull.status === 0 ? 'images: pulled' : `images: pull failed (${(pull.stderr.trim().split(/\r?\n/u)[0] ?? '').slice(0, 160)})`);
-  if (build.status !== 0 || pull.status !== 0) throw new StackError('STACK_LOCAL_IMAGES', lines.join('; '), 1);
+  if (pull.status !== 0) throw new StackError('STACK_LOCAL_IMAGES', lines.join('; '), 1);
   return lines;
 }
 
 /** `prepare` for a dev environment. */
 export async function prepareLocal(ctx: StackContext, local: LocalConfig, { execute = false }: { execute?: boolean } = {}, deps: LocalDeps = {}): Promise<ActionResult> {
+  const images = devImages(local);
   const host = await preflight(ctx, local, deps);
   if (!host.ok) return hostRefusal(host.lines);
   const lines = [...host.lines];
   const missing = missingKeys(local);
   lines.push(`custody: ${neededKeys(local).length} key(s) read from ${local.env}${missing.length ? `; missing ${missing.join(', ')} (${missingStep(local, missing)})` : ', all sealed'}`);
   if (!execute) {
-    lines.push(...local.setup.map((run) => `plan setup ${run.name}: ${run.argv.join(' ')}`), 'plan images: docker compose build and pull', 'dry run: nothing was changed; arm it with --execute');
+    lines.push(...local.setup.map((run) => `plan setup ${run.name}: ${run.argv.join(' ')}`), ...Object.values(images).map((image) => `local build and push: ${image}`), 'plan images: pull upstream services', 'dry run: nothing was changed; arm it with --execute');
     return { ok: missing.length === 0, lines, data: { rows: host.rows } };
   }
   const custody = openCustody(ctx, local);

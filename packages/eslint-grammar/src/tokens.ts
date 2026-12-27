@@ -5,7 +5,7 @@ import type { Rule } from "eslint"
 import { classTextVisitors } from "./shared/class-text.ts"
 import { hfsOf } from "./shared/hfs.ts"
 import type { HfsView } from "./shared/hfs.ts"
-import { classOf, isProductSource } from "./shared/scope.ts"
+import { isProductSource } from "./shared/scope.ts"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 import type { Node, ReaderContext } from "./lib/types.ts"
 
@@ -71,14 +71,20 @@ const slotPath = (hfs: HfsView, id: string): string => {
   return slot.path
 }
 
-const themeText = (context: ReaderContext): string | null => {
-  const hfs = hfsOf(context)
-  const app = classOf(context).bindings?.app
-  if (app === undefined) return null
-  const candidates = [
+/** Side-relative candidates, including missing files. The reader and its cache ask exactly the same slot view. */
+export const themeFiles = (file: string, hfs: HfsView): readonly string[] => {
+  const app = hfs.classify(file).bindings?.app
+  if (app === undefined) return []
+  return [
     join(slotPath(hfs, "fe.route").replace("<app>", app), "globals.css"),
     slotPath(hfs, "fe.modules.brand").replace("<app>", app),
-  ].map((relative) => join(hfs.repoRoot, relative))
+  ]
+}
+
+const themeText = (context: ReaderContext): string | null => {
+  const hfs = hfsOf(context)
+  const candidates = themeFiles(context.filename, hfs).map((relative) => join(hfs.repoRoot, relative))
+  if (candidates.length === 0) return null
   const key = candidates.join("|")
   if (!themeCache.has(key)) {
     const found = candidates.filter((candidate) => existsSync(candidate)).map((candidate) => readFileSync(candidate, "utf8"))
@@ -100,9 +106,8 @@ export const noUnresolvedTokenClass: Rule.RuleModule = defineRule({
   },
   create(context) {
     if (!isProductSource(context)) return {}
-    const theme = themeText(context)
-    // A reader that cannot find the stylesheet stays quiet rather than calling every token dead.
-    if (theme === null) return {}
+    // Only a token lookup reads the theme. Even an absent theme is remembered for this file.
+    let theme: string | null | undefined
     // The visitor hands (node, text) in that order; reversing them here is how a rule reports the
     // node as its message and the message as its node, and neither complains.
     const check = (node: Node, value: string | null): void => {
@@ -114,7 +119,8 @@ export const noUnresolvedTokenClass: Rule.RuleModule = defineRule({
           const name = match[1] ?? ""
           if (TAILWIND_OWN_NAMES.has(name)) continue
           const variable = family.variable(name)
-          if (theme.includes(variable)) continue
+          if (theme === undefined) theme = themeText(context)
+          if (theme === null || theme.includes(variable)) continue
           context.report({ node, messageId: "unresolved", data: { value: bare, variable } })
         }
       }

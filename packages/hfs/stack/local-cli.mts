@@ -1,5 +1,6 @@
 // local-cli.mts - the dev actions of `starci app stack` (contexts/project/dev-stack/dev-verbs.yaml): doctor, up, down and logs, and prepare, status and verify when the
 // named environment runs docker-compose. Each takes only its own flags; effects (up, down, prepare) are dry runs until --execute.
+//   starci app stack build   --env <env> [--execute]    (local Docker build and push to images.devRegistry.host)
 //   starci app stack doctor  --env <env>
 //   starci app stack prepare --env <env> [--execute]
 //   starci app stack up      --env <env> [--execute] [--timeout <seconds>] [--watch] [--with <on-demand process>[,<name>]]
@@ -11,7 +12,8 @@
 //   starci app stack db-upgrade --env <env> [--old-image <ref>] [--execute]   (contexts/project/data/postgres-major.yaml, local-db-upgrade.mts)
 import { loadLocalConfig, isLocalEnvironment } from './local-config.mjs';
 import type { LocalConfig } from './local-config.mjs';
-import type { StackContext } from './context.mjs';
+import { localEngine } from './local-run.mjs';
+import type { Spawn, SpawnOptions, StackContext } from './context.mjs';
 import { EXIT, refusal } from './errors.mjs';
 import type { ActionResult } from './remote.mjs';
 import type { LocalDeps } from './local-run.mjs';
@@ -19,14 +21,14 @@ import type { LocalDeps } from './local-run.mjs';
 /** The actions that exist only for a dev environment. */
 export const LOCAL_ONLY = Object.freeze(['doctor', 'up', 'restart', 'down', 'logs'] as const);
 /** The actions a swarm environment already has, which a docker-compose environment answers with its dev implementation. */
-export const LOCAL_SHARED = Object.freeze(['prepare', 'status', 'verify', 'db-upgrade'] as const);
+export const LOCAL_SHARED = Object.freeze(['build', 'prepare', 'status', 'verify', 'db-upgrade'] as const);
 /** True when `value` is an action only a dev environment has. */
 export const isLocalOnly = (value: unknown): boolean => (LOCAL_ONLY as readonly unknown[]).includes(value);
 /** True when `value` is an action both kinds have. */
 export const isLocalShared = (value: unknown): boolean => (LOCAL_SHARED as readonly unknown[]).includes(value);
 
 const FLAGS: Readonly<Record<string, readonly string[]>> = Object.freeze({
-  doctor: [], up: ['--execute', '--timeout', '--only', '--watch', '--with'], restart: ['--execute', '--timeout', '--process', '--watch'], down: ['--execute'], logs: ['--service', '--lines'], prepare: ['--execute'], status: [], verify: [], 'db-upgrade': ['--execute', '--old-image'],
+  build: ['--execute'], doctor: [], up: ['--execute', '--timeout', '--only', '--watch', '--with'], restart: ['--execute', '--timeout', '--process', '--watch'], down: ['--execute'], logs: ['--service', '--lines'], prepare: ['--execute'], status: [], verify: [], 'db-upgrade': ['--execute', '--old-image'],
 });
 const VALUES = new Set(['--env', '--timeout', '--service', '--lines', '--old-image', '--only', '--process', '--with']);
 
@@ -66,7 +68,7 @@ type LocalHandler = (ctx: StackContext, local: LocalConfig, options: Record<stri
 
 /** The module of each dev action. */
 const MODULES: Record<string, [string, string]> = {
-  doctor: ['./local-doctor.mjs', 'doctorLocal'], prepare: ['./local-prepare.mjs', 'prepareLocal'], up: ['./local-up.mjs', 'upLocal'], restart: ['./local-restart.mjs', 'restartLocal'], status: ['./local-status.mjs', 'statusLocal'],
+  build: ['./local-images.mjs', 'buildLocal'], doctor: ['./local-doctor.mjs', 'doctorLocal'], prepare: ['./local-prepare.mjs', 'prepareLocal'], up: ['./local-up.mjs', 'upLocal'], restart: ['./local-restart.mjs', 'restartLocal'], status: ['./local-status.mjs', 'statusLocal'],
   logs: ['./local-logs.mjs', 'logsLocal'], verify: ['./local-verify.mjs', 'verifyLocal'], down: ['./local-down.mjs', 'downLocal'],
   'db-upgrade': ['./local-db-upgrade.mjs', 'upgradeLocal'],
 };
@@ -77,7 +79,11 @@ export async function runLocal(ctx: StackContext, action: string, argv: readonly
   const local = loadLocalConfig({ repoRoot: ctx.cwd, env: flags.env as string });
   const [file, name] = MODULES[action] as [string, string];
   const handler = (await import(file) as Record<string, LocalHandler>)[name] as LocalHandler;
-  const result = await handler(ctx, local, { execute: flags.execute, timeoutSeconds: whole(flags.timeout, '--timeout', 180), service: flags.service, only: flags.only, with: flags.with, process: flags.process, watch: flags.watch, lines: whole(flags.lines, '--lines', 200), oldImage: flags['old-image'] }, deps);
+  // Preserve the lazy custody getter. Docker probes, volume commands and Compose must observe the same engine.
+  const spawn = ((command: string, args: readonly string[], options: SpawnOptions = {}) => ctx.spawn(command, args, command === 'docker'
+    ? { ...options, env: localEngine(options.env ?? ctx.env) } : options)) as Spawn;
+  const localContext: StackContext = Object.create(ctx, { spawn: { value: spawn } });
+  const result = await handler(localContext, local, { execute: flags.execute, timeoutSeconds: whole(flags.timeout, '--timeout', 180), service: flags.service, only: flags.only, with: flags.with, process: flags.process, watch: flags.watch, lines: whole(flags.lines, '--lines', 200), oldImage: flags['old-image'] }, deps);
   if (flags.json) ctx.stdout(`${JSON.stringify({ verb: action, ok: result.ok, ...result.data }, null, 2)}\n`);
   else for (const line of result.lines) ctx.stdout(`${line}\n`);
   if (result.refused) {

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { normalizeLocal, LOCAL_CONFIG_CODE, GALLERY_ROUTE } from '../runtime/scripts/hfs/stack-local-config.mjs';
 import type { LocalBlock } from '../runtime/scripts/hfs/stack-local-config.mjs';
+import { devRegistryHost } from '../runtime/scripts/hfs/stack-images-registry.mjs';
 import { galleryParams, galleryPort } from '../runtime/scripts/hfs/gallery.mjs';
 import { readYaml, STACKS_DIR, STACKS_FILE } from './config.mjs';
 import { refusal } from './errors.mjs';
@@ -15,6 +16,7 @@ export interface LocalConfig extends LocalBlock {
   repoRoot: string;
   envDir: string;
   composeFiles: string[];
+  devRegistry?: string | null;
   secretsDir: string;
 }
 
@@ -70,5 +72,5 @@ export function loadLocalConfig({ repoRoot, env }: { repoRoot: string; env: stri
   const composeFiles = ((environment.composeFiles as string[] | undefined) ?? []).map((file) => path.join(envDir, file));
   const served = withGallery(config, repoRoot);
   if (served.tunnel?.routes.some((route) => route.name === GALLERY_ROUTE) && !Object.hasOwn(served.ports, GALLERY_ROUTE)) throw refusal('STACK_LOCAL_TUNNEL_GALLERY', `environments.${env}.local.tunnel routes ${GALLERY_ROUTE}, but the app serves no gallery (no gallery/package.json at the app root, or a taken ${GALLERY_ROUTE} port name): write the gallery files \`starci app check\` shows, or drop the route`);
-  return { ...served, env, appProject, repoRoot, envDir, composeFiles, secretsDir: path.join(envDir, 'secrets') };
+  return { ...served, devRegistry: devRegistryHost(declaration?.images?.devRegistry), env, appProject, repoRoot, envDir, composeFiles, secretsDir: path.join(envDir, 'secrets') };
 }

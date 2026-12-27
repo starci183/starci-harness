@@ -59,6 +59,7 @@
 - What does slot app.starcistacks.canvas hold? `contexts/hfs/slot/app/app.starcistacks.canvas.yaml`
 - What does slot app.starcistacks.concepts hold? `contexts/hfs/slot/app/app.starcistacks.concepts.yaml`
 - What does slot app.starcistacks.security hold? `contexts/hfs/slot/app/app.starcistacks.security.yaml`
+- What does slot app.starcistacks.tech-debt hold? `contexts/hfs/slot/app/app.starcistacks.tech-debt.yaml`
 - What does slot app.starcistacks.uat hold? `contexts/hfs/slot/app/app.starcistacks.uat.yaml`
 - What does slot app.starcistacks.writing hold? `contexts/hfs/slot/app/app.starcistacks.writing.yaml`
 - What does slot app.starcistacks hold? `contexts/hfs/slot/app/app.starcistacks.yaml`

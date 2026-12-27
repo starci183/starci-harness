@@ -16,16 +16,31 @@
 //               never invent new names"); an image is declared by a component's `image:`, a `deploy.images` entry (its published name) or `images.jobs`.
 // A tool missing from the machine is HFS_DIST_TOOL_MISSING naming the install command: a warning on a dev machine (CI judges it), an error in CI (CI or GITHUB_ACTIONS set),
 // where an unrun check would be a green nobody earned. A tool that exits non-zero is HFS_DIST_CHECK_FAILED with its exit and last lines; a name or an image outside the
-// declarations is HFS_DIST_DRIFT. Nothing is cached: a tool reads what it reads (the network for `terraform init` and `helm dependency build`, whose input is the
-// tracked Chart.lock), and an app without a distribution runs none of it.
+// declarations is HFS_DIST_DRIFT. An app without a distribution runs none of it.
+//
+// A green verdict is kept in the store of this machine (machine-store.mts), one per chart, per terraform root and for the install scripts, keyed on the digest of this code
+// (judge-digest.mts), the version the tool prints and the content of every file it reads (distribution-inputs.mts). A red one is not kept, and nothing is in CI. What a tool
+// fetches is in the key only through the lock or digest that pins it; a part that fetches something unpinned runs every time and its line says why. For a chart the
+// record holds what helm rendered: the drift is computed from it on every run (it reads the declarations). kubeconform takes its schemas from one commit (KUBERNETES_SCHEMAS),
+// never from a branch, so its green verdict over one render is kept too, and a schema published overnight turns no check red.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
+import { chartInputs, shellInputs, terraformConfigDigest, terraformInputs, type DistInputs } from './distribution-inputs.mjs';
+import { combineHashes, hashText } from './hash.mjs';
+import { judgeDigest } from './judge-digest.mjs';
+import type { MachineStore } from './machine-store.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
 import type { CommandRun } from './steps.mjs';
 import { isUnitId } from '../runtime/scripts/lib/stack-units.mjs';
+
+/**
+ * Where kubeconform reads the Kubernetes schemas: its own default, at one commit of the schema repository instead of its moving branch. Raising the commit is a change of this
+ * code, which judges every render again.
+ */
+export const KUBERNETES_SCHEMAS = 'https://raw.githubusercontent.com/yannh/kubernetes-json-schema/d1c4696e4196b30341bd6831f1eaead0585ce936/{{ .NormalizedKubernetesVersion }}-standalone{{ .StrictSuffix }}/{{ .ResourceKind }}{{ .KindSuffix }}.json';
 
 /** The findings of the family. */
 export const DIST_TOOL_MISSING = 'HFS_DIST_TOOL_MISSING';
@@ -195,8 +210,17 @@ export function driftOf({ chart, label = chart, rendered, stacks, keys }: { char
   return findings;
 }
 
+/** The kind of the family's entries in the machine store. */
+export const DIST_STORE = 'distribution';
+
 /** The ports the family needs: the governed run, the host's PATH and the files the drift reads. */
-export interface DistributionPorts { readonly repoRoot: string; readonly tracked: readonly string[]; readonly run: CommandRun; readonly env: NodeJS.ProcessEnv; readonly which?: (tool: string, env: NodeJS.ProcessEnv) => string | null; readonly platform?: NodeJS.Platform }
+export interface DistributionPorts {
+  readonly repoRoot: string; readonly tracked: readonly string[]; readonly run: CommandRun; readonly env: NodeJS.ProcessEnv; readonly which?: (tool: string, env: NodeJS.ProcessEnv) => string | null; readonly platform?: NodeJS.Platform;
+  /** The store the green verdicts are kept in; without one nothing is reused or kept. It is never read in CI. */
+  readonly store?: MachineStore | undefined;
+  /** `--fresh`: kept verdicts are not read (they are written again). */
+  readonly fresh?: boolean | undefined;
+}
 
 /** Runs the family: its findings and one line per check. An app that tracks no distribution gets none of either. */
 export async function runDistributionChecks(ports: DistributionPorts): Promise<{ findings: CheckFinding[]; lines: string[] }> {
@@ -237,6 +261,43 @@ export async function runDistributionChecks(ports: DistributionPorts): Promise<{
   const stacks = read(APPLICATION_STACKS);
   const keys = rosterFiles(stacks).map(read).join('\n');
 
+  const store = ci ? undefined : ports.store;
+  let judge: string | null | undefined;
+  const versions = new Map<DistTool, Promise<string | null>>();
+  /** The first line the tool prints of itself; null when it does not say. */
+  const versionOf = (tool: DistTool): Promise<string | null> => {
+    let known = versions.get(tool);
+    if (known === undefined) {
+      const argv = tool === 'helm' ? ['helm', 'version', '--short'] : tool === 'shellcheck' ? ['shellcheck', '--version'] : tool === 'kubeconform' ? ['kubeconform', '-v'] : [tool, 'version'];
+      known = children.of(() => run({ kind: 'build', label: `app check distribution ${tool} version`, cwd: repoRoot, argv, env })).then((result) => {
+        if (result === undefined || result.status !== 0 || result.error !== undefined) return null;
+        // shellcheck names itself on the first line and its version on the second
+        const lines = result.stdout.split(/\r?\n/u).map((line) => line.trim()).filter(Boolean);
+        const line = tool === 'shellcheck' ? lines.find((entry) => entry.startsWith('version:')) : lines[0];
+        // a kubeconform built from source calls itself `development`, which names no version
+        return line === undefined || line === 'development' ? null : line;
+      });
+      versions.set(tool, known);
+    }
+    return known;
+  };
+  /** The key of a part and how to tell that nothing it read moved while it ran; null when it is not to be kept, which the line says. */
+  const keyOf = async (part: string, tool: DistTool, inputs: () => DistInputs, extra: Readonly<Record<string, string>>): Promise<{ key: string; same(): boolean } | null> => {
+    if (store === undefined) return null;
+    const first = inputs();
+    if ('reason' in first) { lines.push(`  distribution ${part}: runs every time, ${first.reason}`); return null; }
+    judge ??= judgeDigest(repoRoot, [new URL('./distribution-checks.mjs', import.meta.url)]);
+    const version = await versionOf(tool);
+    if (judge === null || version === null) { lines.push(`  distribution ${part}: runs every time, ${judge === null ? 'the code that judges could not be read' : `${tool} did not say its version`}`); return null; }
+    const made = (files: Readonly<Record<string, string>>): string => combineHashes({ ...Object.fromEntries(Object.entries(files).map(([file, hash]) => [`file:${file}`, hash])), ...extra, '#part': part, '#judge': judge as string, '#tool': version, '#platform': `${process.platform}-${process.arch}` });
+    const key = made(first.files);
+    return { key, same: () => { const now = inputs(); return 'files' in now && made(now.files) === key; } };
+  };
+  const held = (key: string | undefined): Record<string, unknown> | undefined => {
+    const value = key === undefined || ports.fresh === true ? undefined : store?.read(DIST_STORE, key);
+    return value !== null && typeof value === 'object' ? value as Record<string, unknown> : undefined;
+  };
+
   /**
    * The folder a chart is judged from: the chart itself when it declares no dependencies, else a temporary copy of the tracked charts/ tree whose chart
    * `helm dependency build` filled from its Chart.lock (null when that failed: HFS_DIST_DEPS_FAILED, offline or a broken lock).
@@ -268,46 +329,85 @@ export async function runDistributionChecks(ports: DistributionPorts): Promise<{
     return null;
   };
 
+  /** kubeconform and the drift over one render. */
+  const judgeRender = async (chart: string, label: string, manifestText: string): Promise<void> => {
+    const schema = have('kubeconform', `the schema check of ${label}`, chart)
+      ? { kept: await keyOf(`kubeconform ${label}`, 'kubeconform', () => ({ files: { 'rendered.yaml': hashText(manifestText) } }), {}) }
+      : null;
+    if (schema !== null && held(schema.kept?.key)?.['green'] === true) lines.push(`  distribution kubeconform ${label}: green (reused)`);
+    else if (schema !== null) {
+      const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-dist-'));
+      const manifest = path.join(folder, 'rendered.yaml');
+      try {
+        fs.writeFileSync(manifest, manifestText);
+        const judged = await exec(`kubeconform ${label}`, repoRoot, ['kubeconform', '-strict', '-ignore-missing-schemas', '-schema-location', KUBERNETES_SCHEMAS, '-summary', manifest], chart);
+        if (judged.green && schema.kept !== null) store?.write(DIST_STORE, schema.kept.key, { green: true });
+      } finally { fs.rmSync(folder, { recursive: true, force: true }); }
+    }
+    if (stacks === '') lines.push(`  distribution drift ${label}: not judged, ${APPLICATION_STACKS} is missing`);
+    else {
+      const drift = driftOf({ chart, label, rendered: manifestText, stacks, keys });
+      findings.push(...drift);
+      lines.push(`  distribution drift ${label}: ${drift.length === 0 ? 'green' : `red (${drift.length})`}`);
+    }
+  };
+
   for (const chart of found.charts) {
     if (!have('helm', `helm lint and helm template of ${chart}`, chart)) continue;
+    const renders = chartRenders(chart, ports.tracked, stacks);
+    const labelOf = (name: string): string => `${chart}${name === '' ? '' : ` (${name})`}`;
+    const kept = await keyOf(chart, 'helm', () => chartInputs(repoRoot, chart, ports.tracked, renders.flatMap((render) => render.values)), { '#renders': JSON.stringify(renders) });
+    const record = held(kept?.key)?.['renders'];
+    if (Array.isArray(record) && record.length === renders.length && record.every((entry) => typeof entry === 'string')) {
+      for (const [at, { name }] of renders.entries()) {
+        lines.push(`  distribution helm lint ${labelOf(name)}: green (reused)`, `  distribution helm template ${labelOf(name)}: green (reused)`);
+        await judgeRender(chart, labelOf(name), record[at] as string);
+      }
+      continue;
+    }
     const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-chart-'));
     try {
       const judged = await judgedChart(chart, scratch);
       if (judged === null) continue;
-      for (const { name, values } of chartRenders(chart, ports.tracked, stacks)) {
+      const manifests: string[] = [];
+      for (const { name, values } of renders) {
         const flags = values.flatMap((file) => ['-f', judged === chart ? file : path.join(repoRoot, file)]);
-        const label = `${chart}${name === '' ? '' : ` (${name})`}`;
-        await exec(`helm lint ${label}`, repoRoot, ['helm', 'lint', judged, ...flags], chart);
+        const label = labelOf(name);
+        const linted = await exec(`helm lint ${label}`, repoRoot, ['helm', 'lint', judged, ...flags], chart);
         const rendered = await exec(`helm template ${label}`, repoRoot, ['helm', 'template', 'release', judged, ...flags], chart);
         if (!rendered.green) continue;
-        if (have('kubeconform', `the schema check of ${label}`, chart)) {
-          const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-dist-'));
-          const manifest = path.join(folder, 'rendered.yaml');
-          try {
-            fs.writeFileSync(manifest, rendered.stdout);
-            await exec(`kubeconform ${label}`, repoRoot, ['kubeconform', '-strict', '-ignore-missing-schemas', '-summary', manifest], chart);
-          } finally { fs.rmSync(folder, { recursive: true, force: true }); }
-        }
-        if (stacks === '') lines.push(`  distribution drift ${label}: not judged, ${APPLICATION_STACKS} is missing`);
-        else {
-          const drift = driftOf({ chart, label, rendered: rendered.stdout, stacks, keys });
-          findings.push(...drift);
-          lines.push(`  distribution drift ${label}: ${drift.length === 0 ? 'green' : `red (${drift.length})`}`);
-        }
+        if (linted.green) manifests.push(rendered.stdout);
+        await judgeRender(chart, label, rendered.stdout);
       }
+      if (kept !== null && manifests.length === renders.length && kept.same()) store?.write(DIST_STORE, kept.key, { renders: manifests });
     } finally { fs.rmSync(scratch, { recursive: true, force: true }); }
   }
 
   for (const module of found.modules) {
     if (!have('terraform', `terraform fmt and validate of ${module}`, module)) continue;
     const cwd = path.join(repoRoot, module);
-    await exec(`terraform fmt ${module}`, cwd, ['terraform', 'fmt', '-check', '-diff', '-no-color'], module);
+    const lock = `${module}/.terraform.lock.hcl`;
+    const kept = await keyOf(module, 'terraform', () => terraformInputs(repoRoot), { '#config': terraformConfigDigest(env) });
+    if (held(kept?.key)?.['green'] === true) {
+      lines.push(...['fmt', 'init', 'validate'].map((verb) => `  distribution terraform ${verb} ${module}: green (reused)`));
+      continue;
+    }
+    const format = await exec(`terraform fmt ${module}`, cwd, ['terraform', 'fmt', '-check', '-diff', '-no-color'], module);
     const init = await exec(`terraform init ${module}`, cwd, ['terraform', 'init', '-backend=false', '-input=false', '-no-color'], module, 'install');
-    if (init.green) await exec(`terraform validate ${module}`, cwd, ['terraform', 'validate', '-no-color'], module);
+    const validated = init.green ? await exec(`terraform validate ${module}`, cwd, ['terraform', 'validate', '-no-color'], module) : { green: false };
+    if (kept === null || !format.green || !init.green || !validated.green) continue;
+    // Providers are pinned by the tracked lock alone: an init that wrote or changed it resolved something nothing had pinned.
+    if (!kept.same() || (fs.existsSync(path.join(repoRoot, lock)) && !ports.tracked.includes(lock))) lines.push(`  distribution ${module}: not kept, terraform init resolved providers that no tracked .terraform.lock.hcl pins`);
+    else store?.write(DIST_STORE, kept.key, { green: true });
   }
 
   if (found.scripts.length > 0 && have('shellcheck', `shellcheck of ${found.scripts.join(', ')}`, found.scripts[0] as string)) {
-    await exec('shellcheck deploy/k3s', repoRoot, ['shellcheck', '-x', ...found.scripts], found.scripts[0] as string);
+    const kept = await keyOf('deploy/k3s', 'shellcheck', () => shellInputs(repoRoot, found.scripts, ports.tracked, env), { '#scripts': found.scripts.join('\0'), '#options': env['SHELLCHECK_OPTS'] ?? '' });
+    if (held(kept?.key)?.['green'] === true) lines.push('  distribution shellcheck deploy/k3s: green (reused)');
+    else {
+      const checked = await exec('shellcheck deploy/k3s', repoRoot, ['shellcheck', '-x', ...found.scripts], found.scripts[0] as string);
+      if (kept !== null && checked.green && kept.same()) store?.write(DIST_STORE, kept.key, { green: true });
+    }
   }
   children.end();
   return { findings, lines };

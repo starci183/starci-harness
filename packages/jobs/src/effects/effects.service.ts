@@ -5,7 +5,7 @@ import { isFencedOut, JOBS_ERROR_CODES, JobsError } from "../errors.ts"
 import type { JobsHost } from "../host.ts"
 import type { RevealedSecret } from "../queue/index.ts"
 import type { JobsStore } from "../schema-version.ts"
-import { tokenFor } from "../jobs/claim.scope.ts"
+import { beginAct, tokenFor } from "../jobs/claim.scope.ts"
 import { JOBS_LOG_EVENTS } from "../jobs/jobs.log-events.ts"
 import { isEffectKey, outsideKeyOf } from "./effect-key.ts"
 import type { ConfirmedCall, EffectCall, Effects, JobEffectDeclaration } from "./effects.port.ts"
@@ -34,6 +34,8 @@ const outdated = (key: string): JobsError => new JobsError({ code: JOBS_ERROR_CO
 interface ActRound {
     readonly key: string
     readonly round: number
+    /** Says that this start has not made the act after all. */
+    readonly takeBack: () => void
 }
 
 const CIPHER = "aes-256-gcm"
@@ -60,15 +62,20 @@ export class EffectsService implements Effects {
     once<T>(key: string, effect: JobEffectDeclaration & { readonly settle: "confirm" }, call: ConfirmedCall<T>): Promise<T>
     async once<T>(key: string, effect: JobEffectDeclaration, call: AnyCall<T>): Promise<T> {
         this.#check(key, effect, call)
+        const takeBack = beginAct(key)
         const [begun] = await callFunction<BeginRow<T>>(this.#store.manager, this.#store.schema, "job_effect_open", [key, effect.name, effect.settle, tokenOf(key), this.#host.clock.now()])
         if (begun === undefined || begun.state === "outdated") throw outdated(key)
-        const at: ActRound = { key, round: begun.round }
+        const at: ActRound = { key, round: begun.round, takeBack }
+        if (begun.said || begun.state === "settled") takeBack()
         if (begun.said) return (call.made?.() ?? null) as T
         if (begun.state === "settled") return begun.sealed === null ? begun.result : (JSON.parse(this.#unseal(key, begun.sealed)) as T)
         if (begun.state === "unknown") {
             if (effect.settle === "person") throw new JobsError({ code: JOBS_ERROR_CODES.EffectOutcomeUnknown, params: { key } })
             const found = effect.settle === "confirm" ? await call.confirm?.() : null
-            if (found !== null && found !== undefined) return this.#settle(at, found, call)
+            if (found !== null && found !== undefined) {
+                takeBack()
+                return this.#settle(at, found, call)
+            }
         }
         return this.#act(at, effect, call)
     }
@@ -90,12 +97,13 @@ export class EffectsService implements Effects {
      * and the job is told at once. The intent of an act that can be looked up stays in any case: the proof may be that of a later call than the one that got through, and the read tells.
      */
     async #act<T>(at: ActRound, effect: JobEffectDeclaration, call: AnyCall<T>): Promise<T> {
-        const { key, round } = at
+        const { key, round, takeBack } = at
         let result: T
         try {
             const answer = await call.act(outsideKeyOf(key, round))
             result = answer instanceof OutsideAnswer ? answer.value : answer
         } catch (cause) {
+            if (isNotMade(cause)) takeBack()
             if (effect.settle !== "confirm" && isNotMade(cause)) await callFunction(this.#store.manager, this.#store.schema, "job_effect_undo", [key, round])
             else if (effect.settle === "person") throw new JobsError({ code: JOBS_ERROR_CODES.EffectOutcomeUnknown, params: { key }, cause })
             throw cause

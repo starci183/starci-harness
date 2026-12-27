@@ -26,6 +26,8 @@ const workflowRunning = (run: string) => ({
 
 const WORLD_COMMANDS = [
   'starci test contract',
+  'npm --silent exec -- starci test integration',
+  'npx jest --selectProjects=unit --selectProjects=e2e',
   'npx --no-install starci test e2e',
   'npm ci && npm exec -- starci test integration',
   'node node_modules/starci-harness/dist/main.js test contract --spec provider',
@@ -38,6 +40,9 @@ const WORLD_COMMANDS = [
   'yarn test:e2e',
   'npm test -- --selectProjects integration',
   'npx jest --selectProjects e2e',
+  'npx jest --selectProjects unit integration',
+  'npx jest --selectProjects="contract"',
+  'npx jest --runTestsByPath be/src/tests/e2e/flow.test.ts',
   'npx jest --selectProjects=contract --ci',
   'npx jest be/src/tests/integration/db.integration-spec.ts',
   'npx jest be/src/tests/e2e/flow.e2e-spec.ts',
@@ -45,11 +50,15 @@ const WORLD_COMMANDS = [
 ];
 const CLEAN_COMMANDS = [
   'echo "starci test contract"',
+  'echo "npx jest --selectProjects e2e"',
+  'echo "npm run test:integration" && npm run contract:emit',
+  'eslint be/src/tests/contract/example.contract-spec.ts',
+  'npx jest --selectProjects=unit',
   'starci test contract --help',
   'npm run test:unit',
   'npx jest --selectProjects unit --shard=1/6',
   'npm run typecheck',
-  'npx starci app check --gate wiring',
+  'npx starci app ci boot',
   '# npm run test:e2e is run by hand\nnpm run test:unit',
   'npm run lint',
 ];

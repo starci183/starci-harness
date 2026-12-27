@@ -4,9 +4,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import { createFakeSession } from '../cache/fake-session.mjs';
+import { RecordSet } from '../cache/records.mjs';
+import { createStructureMemo } from '../cache/structure-memo.mjs';
 import { perFileRules, trackedFiles } from '../runtime/scripts/hfs/check.mjs';
 import { createSlotResolver, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
-import { RULE_FILES, appRepo, filesOf, recordFs } from './check-cache-structure-support.mjs';
+import { RULE_FILES, appRepo, filesOf, recordFs, write } from './check-cache-structure-support.mjs';
 
 for (const scope of ['', 'be', 'fe'] as const) {
   test(`per-file rules ${scope === '' ? 'of the app root' : `of the ${scope} side`} judge a file from that file and its declared deps alone`, (t) => {
@@ -48,4 +51,54 @@ test('the README\'s secret findings do read the manifest beside it, and the rule
   assert.ok(filesOf(accessed).has('docs/.starcistacks/application-stacks.yaml'));
   assert.deepEqual(rule.deps?.('docs/README.md'), ['docs/.starcistacks/application-stacks.yaml']);
   assert.deepEqual(rule.deps?.('be/src/clean.ts') ?? [], []);
+});
+
+test('a version move in a lockfile reuses its path verdict only when no rule reads its content', (t) => {
+  const lock = 'package-lock.json', custody = '.secrets/package-lock.json', hook = '.husky/package-lock.json';
+  const initial = JSON.stringify({ packages: { 'node_modules/demo': { version: '1.0.0' } } });
+  const root = appRepo(t, { ...RULE_FILES, [lock]: initial, [custody]: initial, [hook]: 'echo ok\n' });
+  const manifest = loadSlotManifest(), repo = readRepoDeclaration(manifest, root);
+  const rules = perFileRules({ repoRoot: root, repo, resolver: createSlotResolver(manifest, repo), inScope: () => true });
+  const records = new RecordSet();
+  const pass = (file: string, text: string, reuse: boolean, consumers = rules) => {
+    write(root, file, text);
+    const session = createFakeSession({ root, files: { [file]: text } });
+    const { memo, counts } = createStructureMemo({ session, records, reuse, root, tracked: [file], judge: 'same' });
+    const { value, accessed } = recordFs(root, () => memo.files(root, [file], consumers));
+    return { value, files: filesOf(accessed), counts };
+  };
+  const first = pass(lock, initial, false);
+  const raised = initial.replace('1.0.0', '1.0.1');
+  const next = pass(lock, raised, true);
+  assert.equal(next.counts.filesChecked, 0, 'no rule judges the lock contents');
+  assert.equal(next.counts.filesReused, 1, 'the path verdict was reused');
+  assert.deepEqual(next.value, first.value);
+  assert.deepEqual(next.value, pass(lock, raised, false).value);
+  assert.equal(next.files.has(lock), false);
+  assert.equal(records.toArray().length, 1);
+  const refused = pass(custody, raised, true);
+  assert.ok(refused.value.some((item) => item.path === custody && (item.code === 'HFS_SECRET_CUSTODY' || item.code === 'HFS_PLAINTEXT_SECRET')));
+  assert.deepEqual(refused.value, pass(custody, initial, false).value);
+  assert.equal(pass(hook, 'echo ok\n', false).counts.filesChecked, 1);
+  const changed = pass(hook, ['echo ok', '||', 'true\n'].join(' '), true);
+  assert.equal(changed.counts.filesChecked, 1);
+  assert.ok(changed.value.some((item) => item.path === hook && item.code === 'HFS_BYPASS_MARKER'));
+  const extra = [...rules, { id: 'new-reader', run: () => [] }];
+  assert.equal(pass(lock, initial, false, extra).counts.filesChecked, 1);
+  assert.equal(pass(lock, raised, true, extra).counts.filesChecked, 1);
+  assert.equal(pass(lock, raised, true, extra).counts.filesReused, 1);
+});
+
+test('the memo still rejects records when a dependency or the file changes during the check', () => {
+  const file = 'package-lock.json', dep = 'manifest.json';
+  const session = createFakeSession({ files: { [file]: 'old', [dep]: 'base' } });
+  const records = new RecordSet();
+  const { memo, counts } = createStructureMemo({ session, records, reuse: true, root: session.root, tracked: [file, dep], judge: 'same' });
+  const reader = { id: 'manifest-reader', readsContent: () => false, deps: () => [dep], run: () => { session.setFile(dep, 'changed'); return []; } };
+  memo.files(session.root, [file], [reader]);
+  assert.equal(counts.filesChecked, 1);
+  assert.equal(records.toArray().length, 0, 'dependency moved during the check');
+  memo.files(session.root, [file], [{ id: 'content-reader', run: () => { session.setFile(file, 'changed'); return []; } }]);
+  assert.equal(counts.filesChecked, 2);
+  assert.equal(records.toArray().length, 0, 'file moved during the check');
 });

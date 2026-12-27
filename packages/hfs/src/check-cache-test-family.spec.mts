@@ -34,6 +34,8 @@ interface World {
   /** spec -> what the spec covers (source relative to the Jest root -> covered lines of `lines`); a spec in `failing` fails. */
   covers: Record<string, Record<string, { lines: number; covered: number[] }>>;
   failing: Set<string>;
+  /** True for a preset that does not say what a spec read through `fs`. */
+  unnoted?: boolean;
   /** spec -> what its run loaded, relative to the Jest root (an installed package's folder, a file); none when absent. */
   loads?: Record<string, string[]>;
   /** The app's lockfile installs: install path -> version. */
@@ -79,7 +81,7 @@ function fakeJest(w: World, configHash = 'config-1', onRun: () => void = () => u
         const rel = spec.replace(/^be\//u, '');
         const passed = !w.failing.has(spec);
         const sources = passed ? Object.fromEntries(Object.entries(w.covers[spec] ?? {}).map(([name, { lines, covered }]) => [name, source(lines, covered)])) : {};
-        fs.writeFileSync(path.join(dir, `${hashText(rel).slice(0, 12)}.json`), JSON.stringify({ spec: rel, passed, sources, loaded: w.loads?.[spec] ?? [] }));
+        fs.writeFileSync(path.join(dir, `${hashText(rel).slice(0, 12)}.json`), JSON.stringify({ spec: rel, passed, sources, loaded: w.unnoted === true ? (w.loads?.[spec] ?? []) : ['!noted', ...(w.loads?.[spec] ?? [])] }));
       }
       const lines = reporting.map((spec) => (w.failing.has(spec) ? `FAIL ${spec}` : `PASS ${spec}`)).join('\n');
       if (w.diesAfter !== undefined) return { status: 134, output: `${lines}\n<--- Last few GCs --->\n[1234:0x1] 912345 ms: Mark-Compact 4090.1 (4129.5) -> 4087.9 (4131.0) MB\nFATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory\n` };
@@ -417,8 +419,8 @@ test('a spec record keys on the packages its run loaded: an hfs bump keeps every
   };
   const first = await runOnce(w, []);
   assert.deepEqual(stored(first).map((record) => (record.data as { reads: { packages: string[]; files: string[] } }).reads), [
-    { packages: ['node_modules/@nestjs/common'], files: [] },
-    { packages: ['be/node_modules/zod', 'node_modules/@nestjs/common', 'node_modules/typeorm'], files: [] },
+    { packages: ['node_modules/@nestjs/common'], files: [], entries: {} },
+    { packages: ['be/node_modules/zod', 'node_modules/@nestjs/common', 'node_modules/typeorm'], files: [], entries: {} },
   ], 'each spec carries the installs it loaded; the files of its closure are in its key already');
   const rerun = async (bump: Record<string, string>): Promise<string[][]> => {
     w.ran = [];
@@ -443,6 +445,26 @@ test('an app file a spec loaded outside its closure is in its key, and the cover
   w.files['be/src/data.json'] = '{"a":2}\n';
   await runOnce(w, stored(first));
   assert.deepEqual(w.ran, [['be/src/a.service.spec.ts']]);
+});
+
+test('a spec that read a manifest runs again when its scripts change, and no other spec does', async () => {
+  const w = world();
+  w.files['be/package.json'] = '{"name":"be","scripts":{"test":"jest"}}\n';
+  w.loads = { 'be/src/a.service.spec.ts': ['package.json'] };
+  const first = await runOnce(w, []);
+  w.ran = [];
+  w.files['be/package.json'] = '{"name":"be","scripts":{"test":"jest --ci"}}\n';
+  await runOnce(w, stored(first));
+  assert.deepEqual(w.ran, [['be/src/a.service.spec.ts']]);
+});
+
+test('one mismatched reads schema makes the entire unit gate cold', async () => {
+  const w = world();
+  const first = await runOnce(w, []);
+  w.ran = [];
+  const mixed = stored(first).map((record, i) => i === 0 ? { ...record, data: { reads: { packages: [], files: [] } } } : record);
+  await runOnce(w, mixed);
+  assert.deepEqual(w.ran, [['be/src/a.service.spec.ts', 'be/src/b.service.spec.ts']]);
 });
 
 test('a record that carries no reads is run again', async () => {
@@ -485,10 +507,16 @@ function realApp(scope: object = SCOPE, extra: Record<string, string> = {}): str
     fs.writeFileSync(path.join(app, file), text);
   }
   fs.mkdirSync(path.join(app, 'be', 'apps'), { recursive: true });
-  fs.writeFileSync(path.join(app, 'be', 'jest.config.js'), `const config = require(${JSON.stringify(path.join(presetRoot, 'dist', 'index.js'))}).starciJestConfig(${JSON.stringify(scope)})
+  // the app's own copy of Jest and of the preset, as `npm ci` leaves one: a package of another tree is followed by nothing, so its specs would run every time.
+  // The preset's build sits outside node_modules, so that its setup files stay in each spec's closure.
+  fs.cpSync(path.join(presetRoot, 'node_modules'), path.join(app, 'node_modules'), { recursive: true });
+  fs.cpSync(path.join(presetRoot, 'dist'), path.join(app, 'preset', 'dist'), { recursive: true });
+  fs.copyFileSync(path.join(presetRoot, 'package.json'), path.join(app, 'preset', 'package.json'));
+  fs.writeFileSync(path.join(app, 'package.json'), '{}');
+  fs.writeFileSync(path.join(app, 'be', 'jest.config.js'), `const config = require(${JSON.stringify(path.join(app, 'preset', 'dist', 'index.js'))}).starciJestConfig(${JSON.stringify(scope)})
 for (const project of config.projects) {
   delete project.preset
-  for (const entry of Object.values(project.transform)) entry[0] = require.resolve(entry[0], { paths: [${JSON.stringify(path.join(presetRoot, 'node_modules'))}] })
+  for (const entry of Object.values(project.transform)) entry[0] = require.resolve(entry[0], { paths: [${JSON.stringify(path.join(app, 'node_modules'))}] })
 }
 module.exports = config
 `);
@@ -497,8 +525,8 @@ module.exports = config
 
 /** The unsharded unit run of the same app, for its lcov. */
 function fullRunLcov(app: string): string {
-  const jestBin = path.join(presetRoot, 'node_modules', 'jest', 'bin', 'jest.js');
-  const result = spawnSync(process.execPath, [jestBin, '--selectProjects', 'unit', '--coverage', '--ci', '--runInBand', '--coverageThreshold={}', '--coverageDirectory', path.join(app, 'be', 'coverage-whole')], { cwd: path.join(app, 'be'), encoding: 'utf8', env: { ...process.env, NODE_PATH: path.join(presetRoot, 'node_modules') } });
+  const jestBin = path.join(app, 'node_modules', 'jest', 'bin', 'jest.js');
+  const result = spawnSync(process.execPath, [jestBin, '--selectProjects', 'unit', '--coverage', '--ci', '--runInBand', '--coverageThreshold={}', '--coverageDirectory', path.join(app, 'be', 'coverage-whole')], { cwd: path.join(app, 'be'), encoding: 'utf8', env: { ...process.env, NODE_PATH: path.join(app, 'node_modules') } });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   return fs.readFileSync(path.join(app, 'be', 'coverage-whole', 'lcov.info'), 'utf8');
 }
@@ -538,7 +566,7 @@ test('with a real Jest: closures come from its resolver and mapper, warm runs re
   const app = realApp();
   try {
     const requests: HeavyNodeRequest[] = [];
-    const env = await createJestEnvironment({ appRoot: app, side: 'be', jestFrom: path.join(presetRoot, 'package.json'), execute: async request => { requests.push(request); return nativeTestNode(request); } });
+    const env = await createJestEnvironment({ appRoot: app, side: 'be', jestFrom: path.join(app, 'package.json'), execute: async request => { requests.push(request); return nativeTestNode(request); } });
     assert.equal(requests[0]?.kind, 'test');
     assert.ok(requests[0]?.args.includes('--listTests'));
     assert.deepEqual(env.specs, ['alpha', 'beta', 'gamma'].map((name) => `be/src/modules/domain/${name}/${name}.service.spec.ts`));
@@ -551,7 +579,7 @@ test('with a real Jest: closures come from its resolver and mapper, warm runs re
     assert.match(env.configHash, /^[0-9a-f]{64}$/u);
 
     const files = (): Record<string, string> => Object.fromEntries(Object.entries(SOURCES).map(([file]) => [file, fs.readFileSync(path.join(app, file), 'utf8')]));
-    const merge = installedSpecMerge(app, path.join(presetRoot, 'package.json'));
+    const merge = installedSpecMerge(app, path.join(app, 'preset', 'package.json'));
     const proof: JudgeCoverage = (lcov) => {
       const bad = Object.entries(totalsOf(fs.readFileSync(lcov, 'utf8'))).filter(([, line]) => /LF=(\d+) LH=(?!\1\b)/u.test(line));
       return { ok: bad.length === 0, findings: bad.map(([name, line]) => ({ code: 'BE_COVERAGE_BELOW', path: name, message: line })) };
@@ -606,13 +634,13 @@ const PACKAGES_SCOPE = { ...SCOPE, packages: { folders: ['packages/sdk'], files:
 test('with a real Jest: the specs of a root package are discovered, keyed by their own closure and recorded with app-relative sources beside the back end ones', { skip: presetBuilt ? false : 'jest-preset is not built or installed' }, async () => {
   const app = realApp(PACKAGES_SCOPE, PACKAGE_SOURCES);
   try {
-    const env = await createJestEnvironment({ appRoot: app, side: 'be', jestFrom: path.join(presetRoot, 'package.json'), execute: nativeTestNode });
+    const env = await createJestEnvironment({ appRoot: app, side: 'be', jestFrom: path.join(app, 'package.json'), execute: nativeTestNode });
     assert.deepEqual(env.specs, [...['alpha', 'beta', 'gamma'].map((name) => `be/src/modules/domain/${name}/${name}.service.spec.ts`), 'packages/sdk/src/pick.spec.ts'].sort());
     const own = env.specs.find((spec) => spec.startsWith('packages/')) as string;
     assert.ok(env.closureOf(own).includes('packages/sdk/src/pick.ts'), 'the closure of the package spec comes from the resolver of its own project');
     assert.ok(env.closureOf(own).some((file) => file.endsWith('matchers.js')), 'the setup file of its project is in its closure');
     const files = (): Record<string, string> => Object.fromEntries(Object.keys({ ...SOURCES, ...PACKAGE_SOURCES }).map((file) => [file, fs.readFileSync(path.join(app, file), 'utf8')]));
-    const merge = installedSpecMerge(app, path.join(presetRoot, 'package.json'));
+    const merge = installedSpecMerge(app, path.join(app, 'preset', 'package.json'));
     const judge: JudgeCoverage = () => ({ ok: true, findings: [] });
     const run = async (records: readonly CacheRecord[]): Promise<Run['session'] & { result: TestFamilyResult }> => {
       const session = createFakeSession({ files: files(), records: { [TEST_FOLDER]: records } });
@@ -677,4 +705,146 @@ test('runnerDeath names the heap line or an abort exit, and nothing when every s
   assert.equal(runnerDeath({ status: 134, output: heap }, 0), undefined, 'every spec reported: the run judged them all');
   assert.equal(runnerDeath({ status: 1, output: 'FAIL a\n' }, 2), undefined);
   assert.equal(runnerDeath({ status: 1, output: 'worker exited with code 137 (SIGKILL)\n' }, 2), 'worker exited with code 137 (SIGKILL)');
+});
+
+test('a raised test package that ships the same content keeps the specs that loaded it; changed content re-runs them', async () => {
+  const w = world();
+  w.loads = { 'be/src/a.service.spec.ts': ['../node_modules/@starci/jest-preset'] };
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'check-cache-content-'));
+  const install = (version: string, content: string): void => {
+    w.lock = { 'node_modules/@starci/jest-preset': version };
+    writeFiles(root, { 'node_modules/@starci/jest-preset/package.json': JSON.stringify({ name: '@starci/jest-preset', version, starciSource: `source ${version}`, starciContent: content }) });
+  };
+  install('2.0.0', 'same');
+  const first = await runOnce(w, [], { root });
+  for (const [version, content, ran] of [['2.0.1', 'same', []], ['2.0.2', 'moved', [['be/src/a.service.spec.ts']]]] as const) {
+    install(version, content);
+    w.ran = [];
+    await runOnce(w, stored(first), { root });
+    assert.deepEqual(w.ran, ran, `${version} ${content}`);
+  }
+});
+
+/** A packed library with two independently loaded modules, installed outside the app's tracked files. */
+function installLibrary(root: string, w: World, version: string, value = 1, label = 'one'): void {
+  const name = '@starci/common';
+  const install = `node_modules/${name}`;
+  const a = 'module.exports = 1;\n';
+  const b = `module.exports = ${String(value)};\n`;
+  const table = JSON.stringify({ 'dist/a.js': hashText(a), 'dist/b.js': hashText(b) });
+  const starciFiles = hashText(table);
+  const starciContent = hashText(JSON.stringify({ starciFiles, label }));
+  const starciSource = hashText(JSON.stringify({ version, starciContent }));
+  w.lock = { [install]: version };
+  writeFiles(path.join(root, install), {
+    'dist/a.js': a,
+    'dist/b.js': b,
+    'starci-files.json': table,
+    'package.json': JSON.stringify({ name, version, label, starciFiles, starciContent, starciSource }),
+  });
+}
+
+test('a changed module in a stamped package re-runs just the spec that loaded that file', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'check-cache-module-'));
+  const w = world();
+  w.loads = {
+    'be/src/a.service.spec.ts': ['../node_modules/@starci/common/dist/a.js'],
+    'be/src/b.service.spec.ts': ['../node_modules/@starci/common/dist/b.js'],
+  };
+  installLibrary(root, w, '1.0.0');
+  const first = await runOnce(w, [], { root });
+  installLibrary(root, w, '1.0.1', 2);
+  const changed = await runOnce(w, stored(first), { root });
+  assert.deepEqual(changed.result.ran, ['be/src/b.service.spec.ts']);
+  assert.deepEqual(changed.result.reused, ['be/src/a.service.spec.ts']);
+  assert.equal(changed.result.ok, true);
+  const repeat = await runOnce(w, stored(changed), { root });
+  assert.deepEqual(repeat.result.ran, []);
+  const full = await runOnce(w, [], { root, mode: 'full' });
+  assert.equal(serializeRecords(stored(changed)), serializeRecords(stored(full)));
+});
+
+test('a package root from an older preset and a directory listing both keep the whole package in the key', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'check-cache-package-root-'));
+  const w = world();
+  w.loads = {
+    'be/src/a.service.spec.ts': ['../node_modules/@starci/common'],
+    'be/src/b.service.spec.ts': ['!list:../node_modules/@starci/common/dist', '../node_modules/@starci/common/dist/a.js'],
+  };
+  installLibrary(root, w, '1.0.0');
+  const first = await runOnce(w, [], { root });
+  assert.deepEqual((await runOnce(w, stored(first), { root })).result.ran, []);
+  fs.mkdirSync(path.join(root, 'node_modules/@starci/common/dist/empty'));
+  const listing = await runOnce(w, stored(first), { root });
+  assert.deepEqual(listing.result.ran, Object.keys(w.closures), 'directory membership changed without any file bytes changing');
+  installLibrary(root, w, '1.0.1', 2);
+  const changed = await runOnce(w, stored(listing), { root });
+  assert.deepEqual(changed.result.ran, Object.keys(w.closures));
+  assert.equal(changed.result.ok, true);
+});
+
+test('a direct package.json read observes the version and custom fields of a stamped package', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'check-cache-manifest-'));
+  const w = world();
+  w.loads = { 'be/src/a.service.spec.ts': ['../node_modules/@starci/common/package.json'] };
+  installLibrary(root, w, '1.0.0');
+  const first = await runOnce(w, [], { root });
+  assert.deepEqual((await runOnce(w, stored(first), { root })).result.ran, []);
+  for (const [version, label] of [['1.0.1', 'one'], ['1.0.0', 'two']] as const) {
+    installLibrary(root, w, version, 1, label);
+    const changed = await runOnce(w, stored(first), { root });
+    assert.deepEqual(changed.result.ran, ['be/src/a.service.spec.ts'], `${version} ${label}`);
+    assert.equal(changed.result.ok, true);
+  }
+});
+
+test('a spec that lists a folder of the app or starts a process keeps no record and still counts; a listing outside the app is nothing', async () => {
+  const w = world();
+  for (const [entry, stored_] of [['!list:src', 1], ['!list:..', 1], ['!child', 1], ['!child:worker', 1], ['!child:glob', 1], ['!child:future', 1], ['!list:../../elsewhere', 2], ['!list:../node_modules/typeorm', 2]] as const) {
+    w.loads = { 'be/src/a.service.spec.ts': [entry] };
+    const first = await runOnce(w, []);
+    assert.equal(stored(first).length, stored_, entry);
+    if (entry === '!child:worker') assert.match(first.result.report.reason, /worker: 1/u);
+    if (entry === '!child:glob') assert.match(first.result.report.reason, /glob: 1/u);
+    if (entry === '!child:future') assert.doesNotMatch(first.result.report.reason, /future/u);
+    assert.deepEqual(first.result.failed, [], `${entry}: it passed`);
+    assert.equal(first.merge.merged.length, 2, `${entry}: its coverage is in the total`);
+    w.ran = [];
+    await runOnce(w, stored(first));
+    assert.deepEqual(w.ran, stored_ === 1 ? [['be/src/a.service.spec.ts']] : [], entry);
+  }
+});
+
+test('a spec with multiple hidden reads counts once per cause and still leaves no record', async () => {
+  const w = world();
+  w.loads = { 'be/src/a.service.spec.ts': ['!child', '!child:process', '!child:glob', '!child:process', '!child:unknown-value'] };
+  const first = await runOnce(w, []);
+  assert.match(first.result.report.reason, /1 spec leaves no record: glob: 1, process: 1/u);
+  assert.doesNotMatch(first.result.report.reason, /unknown-value/u);
+  assert.equal(stored(first).length, 1);
+  w.ran = [];
+  await runOnce(w, stored(first));
+  assert.deepEqual(w.ran, [['be/src/a.service.spec.ts']]);
+});
+
+test('a file a spec looked for and did not find, and a folder it looked at, are read again when they appear or go', async () => {
+  const w = world();
+  w.loads = { 'be/src/a.service.spec.ts': ['src/flag.json', 'src/rules'] };
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'check-cache-probe-'));
+  const first = await runOnce(w, [], { root });
+  const again = async (): Promise<string[][]> => { w.ran = []; await runOnce(w, stored(first), { root }); return w.ran; };
+  assert.deepEqual(await again(), []);
+  fs.mkdirSync(path.join(root, 'be/src/rules'), { recursive: true });
+  assert.deepEqual(await again(), [['be/src/a.service.spec.ts']], 'the folder appeared');
+  fs.rmSync(path.join(root, 'be/src/rules'), { recursive: true });
+  w.files['be/src/flag.json'] = '{}';
+  assert.deepEqual(await again(), [['be/src/a.service.spec.ts']], 'the file appeared');
+});
+
+test('a preset that does not say what a spec read through fs leaves no record', async () => {
+  const w = world();
+  w.unnoted = true;
+  const first = await runOnce(w, []);
+  assert.deepEqual(stored(first), []);
+  assert.deepEqual(first.result.failed, []);
 });

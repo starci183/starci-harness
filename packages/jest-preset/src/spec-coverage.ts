@@ -1,4 +1,4 @@
-// spec-coverage.ts - the per-spec coverage of the unit run, the input of the committed check cache (`starci app check --test`).
+// spec-coverage.ts - the per-spec coverage of the unit run, the input of the committed check cache (`starci app check --gate test`).
 // The reporter (spec-coverage-reporter.ts) turns the v8 coverage of ONE spec file into the instrumented items of each measured source and whether this spec
 // covered each: a statement, a function and every location of a branch is 1 (covered) or 0 (instrumented, not covered), never a hit count, so the same run
 // writes the same bytes. This module holds that record and its other direction: `mergeSpecCoverage` is the union of the records of every spec (an item is
@@ -42,8 +42,8 @@ export interface SpecCoverageFile {
   /** Per measured source (path relative to the project root, posix), sorted by path. */
   readonly sources: Readonly<Record<string, SourceCoverage>>
   /**
-   * What the spec's module registry read while it ran (spec-loaded-runtime.ts), reduced by `loadedOf` and relative to the project root, posix: the cache keys the
-   * record on the packages among them. Null when the runtime wrote nothing for the spec (it did not run).
+   * What the spec read while it ran (spec-loaded-runtime.ts), reduced by `loadedOf` and relative to the project root, posix.
+   * Null when the runtime wrote nothing for the spec (it did not run).
    */
   readonly loaded: readonly string[] | null
 }
@@ -116,15 +116,15 @@ export function mergeSpecCoverage({ records, outDir, projectRoot, recordRoot = p
 export const LOADED_FOLDER = "loaded"
 
 /**
- * The files a spec loaded, reduced: a file under `node_modules` stands for the root folder of its installed package (the path through its last
- * `node_modules/<name>` or `node_modules/@scope/name`), any other file for itself; each relative to `root`, posix, sorted and unique.
+ * Keep app and @starci paths so a cache with a file manifest can check each read. Other installs keep just their package root.
+ * The last node_modules owns a nested install. Paths are relative to `root`, posix, sorted and unique.
  */
 export function loadedOf(files: Iterable<string>, root: string): string[] {
   const out = new Set<string>()
   for (const file of files) {
     const parts = path.resolve(file).split(/[\\/]/u)
     const at = parts.lastIndexOf("node_modules")
-    const kept = at < 0 ? parts : parts.slice(0, at + ((parts[at + 1] ?? "").startsWith("@") ? 3 : 2))
+    const kept = at < 0 || parts[at + 1] === "@starci" ? parts : parts.slice(0, at + ((parts[at + 1] ?? "").startsWith("@") ? 3 : 2))
     out.add(path.relative(root, kept.join(path.sep)).split(path.sep).join("/"))
   }
   return [...out].sort()

@@ -307,11 +307,14 @@ const usePaneRoom = (ref: { readonly current: HTMLDivElement | null }, enabled: 
                 return
             }
             let foot = 0
-            for (let at = frame.parentElement; at !== null && foot < ROOM_FOOT_MAX_PX && !/auto|scroll/.test(getComputedStyle(at).overflowY); at = at.parentElement) {
+            let at = frame.parentElement
+            for (; at !== null && foot < ROOM_FOOT_MAX_PX && !/auto|scroll/.test(getComputedStyle(at).overflowY); at = at.parentElement) {
                 const style = getComputedStyle(at)
                 foot += (Number.parseFloat(style.paddingBottom) || 0) + (Number.parseFloat(style.borderBottomWidth) || 0)
             }
-            const room = `${String(Math.floor(Math.max(ROOM_MIN_PX, height - offset - Math.min(ROOM_FOOT_MAX_PX, foot))))}px`
+            // The port's own foot and the frame's border are inside its scroll height: left out, the port scrolls by those few pixels.
+            const own = (at === null ? 0 : Number.parseFloat(getComputedStyle(at).paddingBottom) || 0) + frame.offsetHeight - frame.clientHeight
+            const room = `${String(Math.floor(Math.max(ROOM_MIN_PX, height - offset - own - Math.min(ROOM_FOOT_MAX_PX, foot))))}px`
             if (frame.style.getPropertyValue("--starci-graph-room") !== room) frame.style.setProperty("--starci-graph-room", room)
             frame.dataset.room = "true"
         }

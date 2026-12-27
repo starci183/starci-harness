@@ -24,6 +24,7 @@ import { appReleaseVerb } from "./command/app/release.js"
 import { appAutoReleaseVerb } from "./command/app/auto-release.js"
 import { appScaffoldVerb } from "./command/app/scaffold.js"
 import { appAlertsVerb } from "./command/app/alerts.js"
+import { appImagesVerifyVerb } from "./command/app/images.js"
 import { appSecretVerb } from "./command/app/secret.js"
 import { appStackVerb } from "./command/app/stack.js"
 import { appSlotVerb } from "./command/app/slot.js"
@@ -104,6 +105,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     releasePromoteVerb,
     appAddVerb,
     appCheckVerb,
+    appImagesVerifyVerb,
     appArtifactVerb,
     appCiVerb,
     appCoverageVerb,

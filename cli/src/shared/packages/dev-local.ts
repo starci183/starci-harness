@@ -26,19 +26,24 @@ export type DevLocalCode = (typeof DEV_LOCAL_CODES)[number]
 /** Where a push goes: the remote refs it updates (git's pre-push stdin, third field). */
 export interface PushTarget {
     readonly refs: readonly string[]
+    /** The local objects git sends (a commit, or an annotated tag): what the push gate judges. Absent for a target that names none, judged on HEAD. */
+    readonly commits?: readonly string[]
 }
 
 const DEV_REF = "refs/heads/dev"
 const LANE_REF = /^refs\/heads\/lane\/[^\s]+$/
 
 /** The remote refs of git's pre-push stdin (`<local ref> <local sha> <remote ref> <remote sha>` per line); malformed lines are skipped. */
-export const prePushTarget = (text: string): PushTarget => ({
-    refs: text
+export const prePushTarget = (text: string): PushTarget => {
+    const lines = text
         .split(/\r?\n/)
         .map((line) => line.trim().split(/\s+/))
         .filter((parts) => parts.length === 4)
-        .map((parts) => parts[2] ?? ""),
-})
+    const refs = lines.map((parts) => parts[2] ?? "")
+    // A deletion sends no object (all zeros).
+    const commits = lines.map((parts) => parts[1] ?? "").filter((sha) => !/^0+$/.test(sha))
+    return commits.length === 0 ? { refs } : { refs, commits }
+}
 
 /**
  * True when the push lands on dev: at least one ref, and every ref is dev, a lane branch (which lands on dev) or one of `integration`, the repository's

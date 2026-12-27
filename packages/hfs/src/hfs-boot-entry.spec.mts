@@ -103,6 +103,17 @@ export const bootRoot = async () => Root;`;
   assert.equal(bootEntries({ sides: { be: { apps: [{ name: 'api', boot: { env: { PORT: '3000' } } }] } } })[0]?.module, 'apps/api/src/app.module.ts');
 });
 
+test('a large app is judged: the list of what its composition loaded may be longer than a megabyte', async (t) => {
+  const loaded = Array.from({ length: 20_000 }, (_, at) => `D:/work/demo/node_modules/some-package/dist/folder/module-${String(at)}.js`);
+  const stdout = JSON.stringify({ ok: true, loaded });
+  assert.ok(stdout.length > 1024 * 1024);
+  const limited: HeavyNodeRun = async (request) => (stdout.length > (request.maxBuffer ?? 1024 * 1024)
+    ? { status: null, signal: 'SIGTERM', stdout: '', stderr: '', error: Object.assign(new Error('ENOBUFS'), { code: 'ENOBUFS' }) }
+    : { status: 0, signal: null, stdout, stderr: '' });
+  const report = await appBootAsync({ ...fixture(t, { [MODULE]: 'export class AppModule {}\n' }), execute: limited });
+  assert.deepEqual(report.states, [{ app: 'api', state: 'green' }]);
+});
+
 test('a missing module file is an error and an app that declares no boot entry is not run', async (t) => {
   const missing = await appBootAsync(fixture(t, {}));
   assert.equal(missing.findings[0]?.code, BOOT_ENTRY_FAILED);
@@ -143,6 +154,39 @@ async function check(t: TestContext, stored: readonly CacheRecord[], files: Reco
   return { runs, result, records: [...(session.replaced.get(VERDICT_FOLDER) ?? [])] };
 }
 
+test('independent boot entries reach the runner together, return in declaration order and reuse only judged answers', async (t) => {
+  const root = mkdtemp(t, 'starci-boot-list-');
+  const apps = ['alpha', 'beta', 'gamma'].map((name) => ({ name, kind: 'api', boot: {} }));
+  const files = { ...BE_FILES, 'hfs.json': JSON.stringify({ sides: { be: { apps } } }) };
+  fs.writeFileSync(path.join(root, 'hfs.json'), files['hfs.json']);
+  const run = async (stored: readonly CacheRecord[]) => {
+    const started: string[] = [], ended: string[] = [];
+    const session = { ...createFakeSession({ files, records: { [VERDICT_FOLDER]: stored } }), root };
+    const result = await runBootEntryChecks({ repoRoot: root, session, boot: async (repo) => {
+      const app = bootEntries(repo)[0]?.app ?? '';
+      started.push(app);
+      if (app === 'alpha') await new Promise<void>((resolve) => setImmediate(resolve));
+      ended.push(app);
+      return { ...green(), apps: [app], states: [{ app, state: app === 'gamma' ? 'not judged' : 'green' }] };
+    } });
+    return { started, ended, lines: result.lines, records: [...(session.replaced.get(VERDICT_FOLDER) ?? [])] };
+  };
+  const first = await run([]);
+  assert.deepEqual(first.started, ['alpha', 'beta', 'gamma']);
+  assert.deepEqual(first.ended, ['beta', 'gamma', 'alpha']);
+  assert.deepEqual(first.lines, ['  boot entry alpha: green', '  boot entry beta: green', '  boot entry gamma: not judged']);
+  assert.equal(first.records.length, 2);
+  assert.deepEqual((await run(first.records)).started, ['gamma']);
+  const session = { ...createFakeSession({ files }), root };
+  await assert.rejects(runBootEntryChecks({ repoRoot: root, session, boot: async (repo) => {
+    const app = bootEntries(repo)[0]?.app ?? '';
+    if (app === 'alpha') throw Object.assign(new Error('measured'), { code: 'HEAVY_MEASURED' });
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    return { ...green(), apps: [app], states: [{ app, state: 'green' }] };
+  } }), /measured/u);
+  assert.deepEqual((await run(session.replaced.get(VERDICT_FOLDER) ?? [])).started, ['alpha']);
+});
+
 test('the boot entry is a verdict of check/build, run by the hfs gate: its error reaches the findings, an unchanged side reuses it and an app that stops declaring it drops it', async (t) => {
   const first = await check(t, [], BE_FILES, red);
   assert.equal(first.runs, 1);
@@ -163,6 +207,94 @@ test('the boot entry is a verdict of check/build, run by the hfs gate: its error
   assert.deepEqual(undeclared.records, []);
   const timeout = (): BootResult => ({ ...green(), ok: true, findings: [{ code: BOOT_PROOF_TIMEOUT, level: 'warning', path: 'be/apps/api/src/app.module.ts', reason: 'proof worker timed out', message: 'timed out' }], states: [{ app: 'api', state: 'not judged' }] });
   assert.deepEqual((await check(t, [], BE_FILES, timeout)).records, [], 'a timeout is never stored');
+});
+
+test('a worker that died, or a composition that failed before its wiring was judged, leaves no verdict: the next run composes again and finds the fault', async (t) => {
+  const unjudged = { code: BOOT_ENTRY_UNJUDGED, level: 'warning' as const, path: 'be/apps/api/src/app.module.ts', reason: 'no verdict', message: 'no verdict' };
+  const died = (): BootResult => ({ ...green(), findings: [unjudged], loaded: null, states: [{ app: 'api', state: 'not judged' }] });
+  const outside = (): BootResult => ({ ...died(), loaded: [] });
+  for (const without of [died, outside]) {
+    const first = await check(t, [], BE_FILES, without);
+    assert.deepEqual(first.records, []);
+    const second = await check(t, first.records, BE_FILES, red);
+    assert.equal(second.runs, 1);
+    assert.deepEqual(second.result.findings.map((item) => item.code), [BOOT_ENTRY_FAILED]);
+  }
+  const kept = await check(t, [], BE_FILES, green);
+  const old = kept.records.map((record) => ({ ...record, data: { red: false, message: JSON.stringify({ findings: [unjudged], states: [{ app: 'api', state: 'not judged' }] }) } }));
+  assert.equal((await check(t, old, BE_FILES, red)).runs, 1, 'a record of an older harness that says it judged nothing');
+  assert.deepEqual((await check(t, kept.records, BE_FILES, died)).runs, 0, 'a verdict that stands is used');
+});
+
+test('a boot worker of the real check that ends with 134 and no output leaves no verdict', async (t) => {
+  const dead: HeavyNodeRun = async () => ({ status: 134, signal: null, stdout: '', stderr: '' });
+  const first = await boots(t, TWO_APPS, [], dead);
+  assert.deepEqual(first.records, []);
+  assert.deepEqual((await boots(t, TWO_APPS, first.records)).ran, ['api', 'jobs']);
+});
+
+/** Two apps that share one module; what each boot reads is its own. */
+const TWO_APPS = {
+  'hfs.json': JSON.stringify({ kind: 'app', sides: { be: { apps: [{ name: 'api', kind: 'api', boot: {} }, { name: 'jobs', kind: 'api', boot: {} }] } } }),
+  'be/tsconfig.json': JSON.stringify(config),
+  'be/src/shared.ts': `import { Module } from '@nestjs/common';\n@Module({}) export class SharedModule {}\n`,
+  'be/apps/api/src/app.module.ts': `import { Module } from '@nestjs/common';\nimport { SharedModule } from '../../../src/shared';\nimport { ApiModule } from './own/api.module';\n@Module({ imports: [SharedModule, ApiModule] }) export class AppModule {}\n`,
+  'be/apps/api/src/own/api.module.ts': `import { Module } from '@nestjs/common';\n@Module({}) export class ApiModule {}\n`,
+  'be/apps/jobs/src/app.module.ts': `import { Module } from '@nestjs/common';\nimport { SharedModule } from '../../../src/shared';\n@Module({ imports: [SharedModule] }) export class AppModule {}\n`,
+  'be/src/nobody.ts': 'export {};\n',
+  'package-lock.json': JSON.stringify({ packages: { 'node_modules/@starci/hfs': { version: '1.0.0' } } }),
+};
+
+function bootFixture(t: TestContext, files: Record<string, string>) {
+  fs.mkdirSync(FIXTURES, { recursive: true });
+  const root = fs.mkdtempSync(path.join(FIXTURES, 'boot-entries-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 25 }));
+  for (const [file, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.writeFileSync(path.join(root, file), text);
+  }
+  return root;
+}
+
+async function boots(t: TestContext, files: Record<string, string>, stored: readonly CacheRecord[] = [], worker: HeavyNodeRun = execute, root = bootFixture(t, files)) {
+  const session = createFakeSession({ root, files, records: { [VERDICT_FOLDER]: stored } });
+  const { lines } = await runBootEntryChecks({ repoRoot: root, session, execute: worker });
+  return { lines, ran: lines.filter((line) => !line.includes('reused')).map((line) => line.replace(/^ *boot entry (\w+):.*$/u, '$1')), records: [...(session.replaced.get(VERDICT_FOLDER) ?? [])] };
+}
+
+test('an edit after one boot finishes while another waits cannot inherit the earlier verdict', async (t) => {
+  const root = bootFixture(t, TWO_APPS);
+  const files: Record<string, string> = { ...TWO_APPS };
+  const input = path.join(root, 'be', MODULE);
+  delete files[`be/${MODULE}`]; // Present on disk before either boot, absent from the index.
+  fs.utimesSync(input, 1, 1);
+  const worker: HeavyNodeRun = async (request) => {
+    if (request.args[2]?.includes('apps/jobs/')) {
+      // execute uses spawnSync. Let the API's recording finish in the current turn before the edit.
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      fs.writeFileSync(input, unexported(false));
+    }
+    return execute(request);
+  };
+  const first = await boots(t, files, [], worker, root);
+  assert.deepEqual(first.lines, ['  boot entry api: green', '  boot entry jobs: green']);
+  assert.equal(first.records.length, 2);
+  const next = await boots(t, files, first.records, execute, root);
+  assert.deepEqual(next.lines, ['  boot entry api: red', '  boot entry jobs: green (reused, nothing it reads changed)']);
+});
+
+test('each app is composed again only for what its own composition read', async (t) => {
+  const first = await boots(t, TWO_APPS);
+  assert.deepEqual(first.lines, ['  boot entry api: green', '  boot entry jobs: green']);
+  const again = async (change: Record<string, string>): Promise<string[]> => (await boots(t, { ...TWO_APPS, ...change }, first.records)).ran;
+  assert.deepEqual(await again({}), []);
+  assert.deepEqual(await again({ 'package-lock.json': JSON.stringify({ packages: { 'node_modules/@starci/hfs': { version: '2.0.0' } } }) }), [], 'a raise of the harness');
+  assert.deepEqual(await again({ 'be/src/nobody.ts': 'export const x = 1;\n' }), [], 'a file no composition loads');
+  assert.deepEqual(await again({ 'be/apps/api/src/own/api.module.ts': `${TWO_APPS['be/apps/api/src/own/api.module.ts']}export const x = 1;\n` }), ['api']);
+  assert.deepEqual(await again({ 'be/src/shared.ts': `${TWO_APPS['be/src/shared.ts']}export const x = 1;\n` }), ['api', 'jobs']);
+  assert.deepEqual(await again({ 'be/apps/api/src/own.ts': 'export {};\n' }), ['api'], 'a file that appears beside one it resolved');
+  assert.deepEqual(await again({ 'be/tsconfig.json': JSON.stringify({ compilerOptions: { ...config.compilerOptions, emitDecoratorMetadata: false } }) }), ['api', 'jobs']);
+  assert.deepEqual(await again({ 'hfs.json': TWO_APPS['hfs.json'].replace('"jobs","kind":"api","boot":{}', '"jobs","kind":"api","boot":{"env":{"PORT":"1"}}') }), ['jobs'], 'its own declaration');
 });
 
 test('the error tail keeps error lines and frames only, masks every opened value in each form and never prints an env dump or URL credentials', () => {

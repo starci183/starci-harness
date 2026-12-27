@@ -102,6 +102,8 @@ export interface DeployBlock {
   notify: NotifyBlock | null;
   ingress: IngressConfig | null;
   registry: RegistryBlock;
+  /** Only an explicit public GHCR declaration can use the shared image build path. */
+  sharedImages?: boolean;
   /** deploy.renamedFrom (contexts/project/data/rename-declaration.yaml): the old stack, its releases base and the volume map new -> old; absent unless declared. */
   renamedFrom?: RenamedFrom | undefined;
   /** deploy.dbUpgrade (contexts/project/data/postgres-volumes.yaml): the new database volume and the old one it is restored from; absent unless declared. */
@@ -223,6 +225,7 @@ export function loadDeployConfig({ repoRoot, env }: { repoRoot: string; env: str
   // Without added grants and with every source sealed, the secrets are the normalised block itself, so the render is what it was.
   const secrets = grants.length === 0 && split.pending.length === 0 ? {} : { secrets: { ...config.secrets, grants: split.grants } };
   return {
+    sharedImages: imagesRegistry?.host === 'ghcr.io' && imagesRegistryBlock(declaration)?.visibility === 'public' && config.registry.host === 'ghcr.io' && config.registry.visibility === 'public',
     env, project, repoRoot, envDir, stackFile, secretsDir, members, services, edge: edgeOf(environment.ingress, services, env), monitoring, ...config, ...secrets,
     ...(sharedServices.length === 0 ? {} : { sharedServices }),
     ...(split.pending.length === 0 ? {} : { pending: split.pending }),

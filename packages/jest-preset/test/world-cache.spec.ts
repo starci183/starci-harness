@@ -41,7 +41,7 @@ test('the key of a spec moves with its file, its import closure (through the tsc
   const { root, be, put, inputs } = repo();
   try {
     const base = inputs().of(spec(be, 'place'), 'integration');
-    assert.deepEqual(Object.keys(base.parts).sort(), ['closure', 'lock', 'spec', 'stack', 'tree', 'versions', 'world']);
+    assert.deepEqual(Object.keys(base.parts).sort(), ['closure', 'images', 'lock', 'sandbox', 'spec', 'stack', 'tree', 'versions', 'workspaces', 'world']);
     assert.equal(inputs().of(spec(be, 'place'), 'integration').key, base.key, 'the same tree gives the same key');
     assert.notEqual(inputs().of(spec(be, 'place'), 'e2e').key, base.key, 'the kind is part of the key');
     const moved = (change: () => void, part: keyof typeof base.parts): void => {
@@ -82,7 +82,7 @@ test('the key of a spec moves with its file, its import closure (through the tsc
     put('be/node_modules/@starci/test-world/package.json', JSON.stringify({ version: '2.1.0' }));
     const withWorld = inputs().of(spec(be, 'place'), 'integration').key;
     assert.notEqual(withWorld, base.key, 'an installed @starci/test-world is a version part');
-    put('be/node_modules/@starci/test-world/package.json', JSON.stringify({ version: '2.2.0' }));
+    put('be/node_modules/@starci/test-world/package.json', JSON.stringify({ version: '2.2.0', starciContent: 'another' }));
     assert.notEqual(inputs().of(spec(be, 'place'), 'integration').key, withWorld, 'a new @starci/test-world changes the key');
     assert.notEqual(new cache.SpecInputs(be, '@starci/jest-preset@9.9.10', require('typescript')).of(spec(be, 'place'), 'integration').key, withWorld, 'a new preset changes the key');
   } finally {
@@ -124,7 +124,7 @@ test('a spec without typescript in the app has an empty closure and the tree sti
 test('the cache decides, records and forgets: new runs, unchanged is cached with its duration, changed names its parts, red removes the record', () => {
   const { root, be, put, inputs } = repo();
   try {
-    const mode = { full: false, named: false, partial: false };
+    const mode = { fresh: false, named: false, partial: false };
     const place = spec(be, 'place');
     const fresh = new cache.SpecCache(inputs(), mode);
     const first = fresh.plan(place, 'integration');
@@ -142,10 +142,10 @@ test('the cache decides, records and forgets: new runs, unchanged is cached with
     const cancel = new cache.SpecCache(inputs(), mode);
     cancel.green(cancel.plan(spec(be, 'cancel'), 'integration'), 10);
     assert.equal(fs.readFileSync(file, 'utf8').trim().split('\n').length, 2, 'two specs of one area share a file, one line each');
-    const redo = new cache.SpecCache(inputs(), { ...mode, full: true });
+    const redo = new cache.SpecCache(inputs(), { ...mode, fresh: true });
     redo.red(redo.plan(spec(be, 'cancel'), 'integration'));
     assert.deepEqual(fs.readFileSync(file, 'utf8').trim().split('\n').map((line) => (JSON.parse(line) as { spec: string }).spec), ['be/src/tests/integration/orders/place.integration-spec.ts']);
-    const last = new cache.SpecCache(inputs(), { ...mode, full: true });
+    const last = new cache.SpecCache(inputs(), { ...mode, fresh: true });
     last.red(last.plan(place, 'integration'));
     assert.equal(fs.existsSync(file), false, 'the last record of an area takes its file with it');
   } finally {
@@ -153,17 +153,17 @@ test('the cache decides, records and forgets: new runs, unchanged is cached with
   }
 });
 
-test('--full and a named spec run regardless and still record; a name-filtered run records nothing; a live-provider spec is never cached; no app root means no cache', () => {
+test('--fresh and a named spec run regardless and still record; a name-filtered run records nothing; a live-provider spec is never cached; no app root means no cache', () => {
   const { root, be, put, inputs } = repo();
   try {
     const place = spec(be, 'place');
-    const warm = new cache.SpecCache(inputs(), { full: false, named: false, partial: false });
+    const warm = new cache.SpecCache(inputs(), { fresh: false, named: false, partial: false });
     warm.green(warm.plan(place, 'integration'), 5);
-    for (const [mode, why] of [[{ full: true, named: false, partial: false }, 'full run'], [{ full: false, named: true, partial: false }, 'named on the command line']] as const) {
+    for (const [mode, why] of [[{ fresh: true, named: false, partial: false }, 'fresh run'], [{ fresh: false, named: true, partial: false }, 'named on the command line']] as const) {
       const plan = new cache.SpecCache(inputs(), mode).plan(place, 'integration');
       assert.deepEqual([plan.run, plan.run ? plan.why : '', plan.run ? plan.write : false], [true, why, true]);
     }
-    const partial = new cache.SpecCache(inputs(), { full: false, named: true, partial: true });
+    const partial = new cache.SpecCache(inputs(), { fresh: false, named: true, partial: true });
     const plan = partial.plan(place, 'integration');
     assert.equal(plan.run && plan.write, false);
     const file = path.join(root, '.starcistacks', 'cache', 'test', 'integration', 'orders.jsonl');
@@ -172,12 +172,12 @@ test('--full and a named spec run regardless and still record; a name-filtered r
     partial.red(plan);
     assert.equal(fs.readFileSync(file, 'utf8'), before, 'a partial run neither records nor forgets');
     const live = put('be/src/tests/integration/orders/live.integration-spec.ts', "const sandbox = useSandbox('stripe')\n");
-    const sandboxed = new cache.SpecCache(inputs(), { full: false, named: false, partial: false }).plan(live, 'integration');
-    assert.deepEqual([sandboxed.run, sandboxed.run ? sandboxed.why : ''], [true, 'live provider (useSandbox), never cached']);
+    const sandboxed = new cache.SpecCache(inputs(), { fresh: false, named: false, partial: false }).plan(live, 'integration');
+    assert.deepEqual([sandboxed.run, sandboxed.run ? sandboxed.why : ''], [true, 'live provider (useSandbox): its keys cannot be read from the spec, never cached']);
     const lone = fs.mkdtempSync(path.join(os.tmpdir(), 'world-cache-bare-'));
     try {
       fs.mkdirSync(path.join(lone, 'src'), { recursive: true });
-      const bare = new cache.SpecCache(new cache.SpecInputs(lone, 'p'), { full: false, named: false, partial: false });
+      const bare = new cache.SpecCache(new cache.SpecInputs(lone, 'p'), { fresh: false, named: false, partial: false });
       assert.equal(bare.available, false);
       const bareSpec = path.join(lone, 'src', 'a.integration-spec.ts');
       fs.writeFileSync(bareSpec, '');
@@ -198,13 +198,13 @@ test('records are portable and merge-safe: CRLF and LF hash alike, keys are sort
   assert.notEqual(cache.combine({ a: '12' }), cache.combine({ a: '1', 2: '' }));
   const { root, be, inputs } = repo();
   try {
-    const mode = { full: false, named: false, partial: false };
+    const mode = { fresh: false, named: false, partial: false };
     const writer = new cache.SpecCache(inputs(), mode);
     for (const name of ['place', 'cancel']) writer.green(writer.plan(spec(be, name), 'integration'), 7);
     const file = cache.recordFile(root, 'integration', 'be/src/tests/integration/orders/place.integration-spec.ts');
     const lines = fs.readFileSync(file, 'utf8').trim().split('\n');
     assert.deepEqual(lines.map((line) => (JSON.parse(line) as { spec: string }).spec), ['be/src/tests/integration/orders/cancel.integration-spec.ts', 'be/src/tests/integration/orders/place.integration-spec.ts']);
-    for (const line of lines) assert.deepEqual(Object.keys(JSON.parse(line) as object), ['key', 'ms', 'parts', 'result', 'spec']);
+    for (const line of lines) assert.deepEqual(Object.keys(JSON.parse(line) as object), ['at', 'key', 'ms', 'parts', 'result', 'spec']);
     fs.appendFileSync(file, '{"torn": \n');
     assert.equal(cache.readRecords(file).length, 2);
     assert.equal(path.basename(cache.recordFile(root, 'e2e', 'be/src/tests/e2e/flow.e2e-spec.ts')), 'root.jsonl', 'a spec directly under the kind folder is in root.jsonl');
@@ -235,7 +235,7 @@ test('the preflight answers for a whole kind before any jest process: every spec
     assert.deepEqual(cache.listSpecs(be, 'contract'), []);
     const cold = cache.preflight(be, 'integration');
     assert.deepEqual([cold.specs, cold.cached, cold.allCached], [2, 0, false]);
-    const mode = { full: false, named: false, partial: false };
+    const mode = { fresh: false, named: false, partial: false };
     const warm = new cache.SpecCache(new cache.SpecInputs(be, cache.PRESET_ID, require('typescript')), mode);
     for (const name of ['place', 'cancel']) warm.green(warm.plan(spec(be, name), 'integration'), 40);
     // the preflight reads the typescript of the app, which the temporary repository does not have: give it the same closure by keying without one
@@ -356,7 +356,7 @@ test('a run plans only the specs it is given, and says so when the plan is long'
       seen.add(path.basename(from));
       return ts.resolveModuleName(name, from, options, ts.sys, resolution).resolvedModule;
     });
-    const mode = { full: false, named: true, partial: false };
+    const mode = { fresh: false, named: true, partial: false };
     const said: string[] = [];
     const plans = cache.planSpecs(new cache.SpecCache(inputs, mode), [{ path: specs[0] ?? '', kind: 'integration' }], (line) => said.push(line));
     assert.deepEqual([...plans.keys()], [specs[0]]);

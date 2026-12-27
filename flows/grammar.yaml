@@ -20,7 +20,7 @@ steps:
   - do: "a sheet reads or declares another custom property, or another width: in `packages/stylelint-canon`, `starci npm run vocabulary --kind build`, then `starci npm run test`"
   - do: "a DNA law changed: `starci npm run build-storybook --kind build`, then measure it; `not-exercised` asks for a story"
   - run: starci contexts anatomy --execute
-  - do: "try it in the app that reported it, when its dev stack is yours for the task (`lane/stack/may-touch`): `starci npm publish-local --execute` here, `starci lane pull --dir <dev
+  - do: "try it in the app that reported it, when its dev stack is yours for the task (`lane/stack/may-touch`): a `-dev.N` version in its package.json, `starci npm publish-local --execute` here, `starci lane pull --dir <dev
       checkout> --local grammar --execute`, then `starci test shoot` in that app. Without the stack it is looked at after the landing, whose dev line takes it there
       (`release/train/dev-line`). A shape that got worse stops the change"
   - do: "another agent reads the code, the stories, the role with its laws and the truths of the families against each other"

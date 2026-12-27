@@ -12,6 +12,7 @@ import { contextOf } from '../release/index.mjs';
 import { URGENT_SCHEMA, writeUrgent } from '../release/records.mjs';
 import type { DeployConfig } from '../stack/config.mjs';
 import type { ReleaseConfig } from '../release/gate.mjs';
+import { buildImages } from '../stack/build.mjs';
 import { oneCommand, prepareUrgentRelease } from '../stack/urgent-release.mjs';
 import type { UrgentReleaseDeps } from '../stack/urgent-release.mjs';
 
@@ -31,8 +32,8 @@ function repo(t: TestContext) {
   return { root, head: git(root, 'rev-parse', 'HEAD'), ctx: contextOf({ cwd: root, env: { ...process.env } }) };
 }
 
-// reason: the fakes never read the deploy config, so an empty object stands in for it.
-const CONFIG = {} as unknown as DeployConfig;
+// reason: the fakes need only the shared image route.
+const CONFIG = { sharedImages: true } as unknown as DeployConfig;
 
 /** Fakes of the release push and the build that record their calls. */
 function fakes({ pushOk = true, buildOk = true } = {}): { calls: unknown[][]; deps: UrgentReleaseDeps } {
@@ -100,4 +101,16 @@ test('a red release or a red build stops the chain before the deploy', async (t)
   const failed = await prepareUrgentRelease(ctx, CONFIG, { urgent: true, execute: true, reason: 'hotfix' }, broken.deps);
   assert.equal(failed.ok, false);
   assert.equal(failed.images, undefined);
+});
+
+
+test('private applications need VPS CI before a release tag, local build or push', async (t) => {
+  const { ctx } = repo(t);
+  const { deps, calls } = fakes();
+  for (const config of [{} as DeployConfig, { ...CONFIG, sharedImages: false }]) {
+    await assert.rejects(prepareUrgentRelease(ctx, config, { urgent: true, execute: true, reason: 'patch' }, deps), /VPS CI/u);
+    await assert.rejects(buildImages(ctx, config, { execute: true, push: true }), /VPS CI/u);
+    await assert.rejects(buildImages(ctx, config, { execute: true, builderHost: 'other' }), /VPS CI/u);
+  }
+  assert.deepEqual(calls, []);
 });

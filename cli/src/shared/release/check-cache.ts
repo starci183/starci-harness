@@ -1,35 +1,38 @@
+import { createHash } from "node:crypto"
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { pathToFileURL } from "node:url"
 import { captureGit } from "../git.js"
-import { captureTool } from "../exec.js"
+import { captureTool, npmVersion } from "../exec.js"
 import type { GraphNode } from "./affected.js"
+import { inOrder } from "../sequential.js"
+import { judgeId } from "./judging-code.js"
+import { builtId, nodeOf } from "./step-reads.js"
+import type { OwnerReads } from "./step-reads.js"
+import { specsOf, splitTest } from "./test-script.js"
+import { viewTree } from "./tree-view.js"
+import type { TreeView } from "./tree-view.js"
 
 /**
  * The committed check cache of the harness repository itself (contexts/lane/cache/harness.yaml), the harness counterpart of an app's
- * `.starcistacks/cache/` (contexts/lane/cache/what.yaml). It keeps, per CI node (a package folder or `cli`) and per step the harness gate and CI's
- * package jobs run on it, the green verdict of the last real run under a content key, in `.cache/check/<step>/<node slug>.jsonl`. A gate or a CI plan reuses
- * a green record whose key the tree computes now; anything else runs and writes a new record. The record format, the canonical JSON Lines writer and the
- * hash combiner are `@starci/hfs`'s own (`cache/jsonl.mjs`, `cache/hash.mjs`), loaded from the installed package, so the two caches share one format.
+ * `.starcistacks/cache/` (contexts/lane/cache/what.yaml). It keeps, per CI node (a package folder or `cli`) and per step of the harness gate, the green
+ * verdict of the last real run in `.cache/check/<step>/<node slug>.jsonl`, with what that run READ: the gate starts each step with a recorder
+ * (read-trace.ts), and the verdict stands while everything it read and the code that judges (judging-code.ts) are as they were. A test step that starts one
+ * process for each spec file keeps that for each file, so an edit runs the files that read it. What a build wrote counts by its content, not by the sources behind it.
+ * What the recorder cannot name counts as the whole source of the node and of all it can reach. The record format, the canonical JSON Lines writer and the hash combiner
+ * are `@starci/hfs`'s own (`cache/jsonl.mjs`, `cache/hash.mjs`), loaded from the installed package, so the two caches share one format.
  */
 
 /** Where the harness's committed cache lives, repository-relative. */
 export const CACHE_ROOT = ".cache"
 /** The folder of the per-node step verdicts. */
 export const CHECK_FOLDER = `${CACHE_ROOT}/check`
-/** The version of the record format and key recipe: a record of another version never matches. */
-export const CACHE_FORMAT = "harness-check@1"
-/**
- * The version of the cached steps' commands (gate.ts `runStep`, ci.yml's package job). Bump it in the change that alters what a cached step runs or how its
- * verdict is read: every record then misses once and is rewritten by the next real run.
- */
-export const STEPS_VERSION = "1"
 /** An edited, malformed or contradicted record: an error finding wherever it is read. */
 export const FORGED = "HARNESS_CHECK_CACHE_FORGED"
 
-/** The gate step kinds that keep a verdict, and the folder each is kept under. `install` (preparation) and `check` (the repository-wide light gates) keep none. */
+/** The gate step kinds that keep a verdict for each node, and the folder each is kept under. `install` (preparation) and `check` (the repository-wide light gates, but `LOADS`) keep none. */
 export const CACHED_STEPS = {
     build: "build",
     typecheck: "types",
@@ -39,9 +42,17 @@ export const CACHED_STEPS = {
 } as const
 export type CachedKind = keyof typeof CACHED_STEPS
 export type CacheStep = (typeof CACHED_STEPS)[CachedKind]
+/** The one repository-wide check with a record: `check esm-dist`, one verdict for all the packages it loads. */
+export const LOADS = { dir: "packages", step: "esm-dist" } as const
 
 /** Whether a gate step kind keeps a verdict. */
 export const isCachedKind = (kind: string): kind is CachedKind => Object.hasOwn(CACHED_STEPS, kind)
+
+/** The node and the step a gate step keeps its verdict under, or undefined when it keeps none. */
+export const recordOf = (step: { readonly kind: string; readonly dir: string; readonly args?: readonly string[] | undefined }): StepRef | undefined => {
+    if (isCachedKind(step.kind)) return { dir: step.dir, step: CACHED_STEPS[step.kind] }
+    return step.kind === "check" && step.args?.join(" ") === `check ${LOADS.step}` ? LOADS : undefined
+}
 
 /** Path segments whose files never join a key: install and build output, and the cache itself. */
 const EXCLUDED_SEGMENTS = new Set(["node_modules", "dist", CACHE_ROOT])
@@ -55,15 +66,32 @@ export interface HarnessRecord {
     readonly data?: unknown
 }
 
-/** What a key is made of, kept in the record so a reader can recompute the key and see an edit. */
+/** What a record's hash is made of, kept in the record so a reader can recompute it and see an edit. */
 export interface KeyParts {
-    readonly format: string
-    readonly steps: string
+    /** The digest of the code that decides what may be kept. */
+    readonly judge: string
     readonly tool: string
-    /** The digest of the tracked tree of the node and of every node in its closure. */
-    readonly source: string
-    /** The digest of the top-level trees the closure reads outside packages/. */
-    readonly reads: string
+    /** The digest of what the step read and of what it was then (`Proof`). */
+    readonly proof: string
+}
+
+/** What one unit of a step (a spec file, or the whole step under `""`) read, against the list `reads` of its record. */
+export interface Unit {
+    /** Which entries of `reads` it read: a bit for each, base64. */
+    readonly read: string
+    /** The digest of all of them the tree itself answers. */
+    readonly own: string
+    /** For each node whose built files it read, the digest of those files. */
+    readonly built: Readonly<Record<string, string>>
+}
+
+/** What a green step rests on. */
+export interface Proof {
+    /** The inputs any unit read (step-reads.ts), sorted. */
+    readonly reads: readonly string[]
+    readonly units: Readonly<Record<string, Unit>>
+    /** For each node whose built files were read, what the build that wrote them had read: while a build of that stands, its files are the same without looking. */
+    readonly builds: Readonly<Record<string, string>>
 }
 
 /** The `@starci/hfs` cache primitives the harness cache reuses. */
@@ -161,29 +189,48 @@ export const closureOf = (dir: string, graph: readonly GraphNode[]): string[] =>
     return [...seen].toSorted((left, right) => left.localeCompare(right))
 }
 
-/** The Node and npm majors the steps run on: the tool part of every key (each tool a step runs is pinned by the node's own lockfile, inside its source). */
-export const toolPart = (node: string = process.versions.node, npm: string | undefined = process.env.npm_config_user_agent?.match(/npm\/(\d+)/u)?.[1]): string => `node${node.split(".")[0] ?? node} npm${npm ?? "-"}`
+/** The Node and npm majors the steps run on, whoever started the gate: the tool part of every key (each tool a step runs is pinned by the node's own lockfile, inside its source). */
+export const toolPart = (node: string = process.versions.node, npm: string | undefined = npmVersion()): string => `node${node.split(".")[0] ?? node} npm${npm?.split(".")[0] ?? "-"}`
 
-/** The parts of the key of `dir`. Pure over its inputs. */
-export const keyParts = (dir: string, graph: readonly GraphNode[], trees: ReadonlyMap<string, string>, tool: string, combine: Primitives["combineHashes"]): KeyParts => {
+/** The digest of everything `dir`'s steps can reach: the tracked trees of its closure and the top-level trees those read. Pure over its inputs. */
+export const wholeSource = (dir: string, graph: readonly GraphNode[], trees: ReadonlyMap<string, string>, combine: Primitives["combineHashes"]): string => {
     const closure = closureOf(dir, graph)
     const byDir = new Map(graph.map((node) => [node.dir, node]))
-    const source = combine(Object.fromEntries(closure.map((node) => [node, trees.get(node) ?? "absent"])))
     const reads = [...new Set(closure.flatMap((node) => byDir.get(node)?.reads ?? []))]
-    return { format: CACHE_FORMAT, steps: STEPS_VERSION, tool, source, reads: combine(Object.fromEntries(reads.map((top) => [top, trees.get(top) ?? "absent"]))) }
+    return combine(Object.fromEntries([...closure, ...reads].map((each) => [each, trees.get(each) ?? "absent"])))
 }
 
-/** The key of one node's step: its parts with the node and the step. Pure. */
+const sha = (text: string): string => createHash("sha256").update(text).digest("hex")
+
+/** The digest of a proof, whatever the order of its keys. */
+const proofId = ({ reads, units, builds }: Proof): string => {
+    const sorted = <Value>(record: Readonly<Record<string, Value>>): (readonly [string, Value])[] => Object.entries(record).toSorted(([left], [right]) => (left < right ? -1 : 1))
+    return sha(JSON.stringify([reads, sorted(units).map(([name, unit]) => [name, unit.read, unit.own, sorted(unit.built)]), sorted(builds)]))
+}
+
+/** The hash of a record: its parts with the node and the step. Pure. */
 export const keyOf = (parts: KeyParts, dir: string, step: string, combine: Primitives["combineHashes"]): string => combine({ ...parts, path: dir, step })
 
-/** The green record of one step that ran green under `parts`. */
-export const greenRecord = (dir: string, step: string, parts: KeyParts, combine: Primitives["combineHashes"]): HarnessRecord => ({
-    path: dir,
-    step,
-    hash: keyOf(parts, dir, step, combine),
-    findings: [],
-    data: { parts: { ...parts }, verdict: "green" },
-})
+/** What every key of one gate has in common. */
+export type KeyBase = Pick<KeyParts, "judge" | "tool">
+
+/** Consecutive sorted paths share their leading characters. The length is in UTF-16 code units, like slice. */
+const frontCode = (input: string, previous: string): string => {
+    let shared = 0
+    while (shared < input.length && input[shared] === previous[shared]) shared++
+    return `${String(shared)}:${input.slice(shared)}`
+}
+
+/** A spec typically sees very few or almost all of a block of inputs. Only runs of empty or full bits are shortened. */
+const packBits = (bits: string): string => bits.replace(/A{6,}|\/{6,}/gu, (run) => `!${run.charAt(0)}${String(run.length)}.`)
+
+/** The green record of one step that rests on `proof`. */
+export const greenRecord = (dir: string, step: string, base: KeyBase, proof: Proof, combine: Primitives["combineHashes"]): HarnessRecord => {
+    const parts: KeyParts = { ...base, proof: proofId(proof) }
+    const reads = proof.reads.map((input, index) => frontCode(input, proof.reads[index - 1] ?? ""))
+    const units = Object.fromEntries(Object.entries(proof.units).map(([name, unit]) => [name, { ...unit, read: packBits(unit.read) }]))
+    return { path: dir, step, hash: keyOf(parts, dir, step, combine), findings: [], data: { parts, reads, units, builds: proof.builds, verdict: "green" } }
+}
 
 /** One error finding about the cache, in the shape the gate reports. */
 export interface CacheFinding {
@@ -193,24 +240,73 @@ export interface CacheFinding {
     readonly message: string
 }
 
-const isParts = (value: unknown): value is KeyParts => {
-    if (typeof value !== "object" || value === null) return false
-    const parts = value as Record<string, unknown>
-    return ["format", "steps", "tool", "source", "reads"].every((name) => typeof parts[name] === "string") && Object.keys(parts).length === 5
+const isObject = (value: unknown): value is Readonly<Record<string, unknown>> => typeof value === "object" && value !== null && !Array.isArray(value)
+const isTexts = (value: unknown): value is Readonly<Record<string, string>> => isObject(value) && Object.values(value).every((each) => typeof each === "string")
+const isParts = (value: unknown): value is KeyParts => isObject(value) && typeof value.judge === "string" && typeof value.proof === "string" && typeof value.tool === "string"
+const isUnit = (value: unknown): value is Unit => isObject(value) && typeof value.read === "string" && typeof value.own === "string" && isTexts(value.built)
+
+/** Bound expansion before allocating even when the record is damaged. A bitmap has exactly one bit per input, padded to base64. */
+const unpackBits = (packed: string, length: number): string | undefined => {
+    let left = length
+    const bits = packed.replace(/!([A/])(\d+)\./gu, (_run, bit: string, count: string) => {
+        const size = Number(count)
+        if (size > left) return "!"
+        left -= size
+        return bit.repeat(size)
+    })
+    return bits.length === length && !bits.includes("!") && packBits(bits) === packed ? bits : undefined
 }
 
+/** The proof a record's data holds, or undefined when it holds none. The digest covers the original names and bitmaps. */
+const proofIn = (data: unknown): Proof | undefined => {
+    if (!isObject(data) || !Array.isArray(data.reads) || !data.reads.every((each) => typeof each === "string")) return undefined
+    if (!isObject(data.units) || !Object.values(data.units).every(isUnit) || !isTexts(data.builds)) return undefined
+    const width = Math.ceil(data.reads.length / 24) * 4
+    let left = 16 * 1024 * 1024 - width * Object.keys(data.units).length
+    if (left < 0) return undefined
+    const reads: string[] = []
+    let previous = ""
+    for (const line of data.reads) {
+        const colon = line.indexOf(":")
+        const shared = Number(line.slice(0, colon))
+        if (colon < 1 || !Number.isSafeInteger(shared) || shared < 0 || shared > previous.length) return undefined
+        left -= shared + line.length - colon - 1
+        if (left < 0) return undefined
+        const input = previous.slice(0, shared) + line.slice(colon + 1)
+        if (frontCode(input, previous) !== line) return undefined
+        reads.push(input)
+        previous = input
+    }
+    const units = new Map<string, Unit>()
+    for (const [name, unit] of Object.entries(data.units as Proof["units"])) {
+        const read = unpackBits(unit.read, width)
+        if (read === undefined) return undefined
+        units.set(name, { ...unit, read })
+    }
+    return { reads, units: Object.fromEntries(units), builds: data.builds }
+}
+
+const extraFields = (value: unknown, names: readonly string[]): boolean => isObject(value) && Object.keys(value).some((key) => !names.includes(key))
+
 /**
- * Why a record read from `file` cannot be trusted, or undefined when it holds: a record names the node and step its file names, carries no finding,
- * says green, and its hash is the key its own parts make; anything else was edited by hand (or written by something other than a gate). A record of
- * another format or steps version is no fault: it is simply never matched. Pure.
+ * The key parts to verify, a fault, or undefined for a different shape. Every line must belong to its file and claim a green result.
+ * Unknown fields describe another layout. Missing evidence in the layout we write is damage, never a reason to trust the record.
  */
-export const recordFault = (record: HarnessRecord, file: string, combine: Primitives["combineHashes"]): string | undefined => {
-    const [step = "", name = ""] = file.slice(CHECK_FOLDER.length + 1).split("/")
-    if (record.step !== step || `${slugOf(record.path)}.jsonl` !== name) return `names ${record.path} ${record.step}, not the node and step of its file`
-    const data = record.data as { readonly verdict?: unknown; readonly parts?: unknown } | undefined
-    if (data?.verdict !== "green" || record.findings.length !== 0) return "is not a green verdict: only green records are written"
-    if (!isParts(data.parts)) return "carries no key parts"
-    if (keyOf(data.parts, record.path, record.step, combine) !== record.hash) return "has a hash its own parts do not make (edited by hand)"
+const partsOf = (record: HarnessRecord, file: string): KeyParts | string | undefined => {
+    if (file !== recordFile(record.step, record.path)) return `names ${record.path} ${record.step}, not the node and step of its file`
+    const data = record.data
+    if (!isObject(data) || data.verdict !== "green" || record.findings.length !== 0) return "is not a green verdict: only green records are written"
+    if (extraFields(record, ["path", "step", "hash", "findings", "data"]) || extraFields(data, ["parts", "verdict", "reads", "units", "builds"])) return undefined
+    if (extraFields(data.parts, ["judge", "proof", "tool"])) return undefined
+    if (isObject(data.units) && Object.values(data.units).some((unit) => extraFields(unit, ["read", "own", "built"]))) return undefined
+    return isParts(data.parts) ? data.parts : "carries no key parts"
+}
+
+/** Check the proof and hash even when another judge or tool wrote the record. */
+const recordFault = (record: HarnessRecord, parts: KeyParts, combine: Primitives["combineHashes"]): string | undefined => {
+    const proof = proofIn(record.data)
+    if (proof === undefined || proofId(proof) !== parts.proof) return "says it read what its parts do not name (edited by hand)"
+    if (keyOf(parts, record.path, record.step, combine) !== record.hash) return "has a hash its own parts do not make (edited by hand)"
     return undefined
 }
 
@@ -230,7 +326,9 @@ export const bookOf = (files: ReadonlyMap<string, string>, p: Primitives): Book 
         const parsed = p.parseRecords(text)
         if (parsed.invalid > 0) forged.push({ level: "error", code: FORGED, path: file, message: `${String(parsed.invalid)} line(s) of ${file} are not records` })
         for (const record of parsed.records) {
-            const fault = recordFault(record, file, p.combineHashes)
+            const parts = partsOf(record, file)
+            if (parts === undefined) continue
+            const fault = typeof parts === "string" ? parts : recordFault(record, parts, p.combineHashes)
             if (fault !== undefined) {
                 forged.push({ level: "error", code: FORGED, path: file, message: `the record of ${record.path} ${record.step} ${fault}` })
                 continue
@@ -266,41 +364,258 @@ export const readRevFiles = async (root: string, rev: string): Promise<Map<strin
     return files
 }
 
-/** Whether the book holds a trusted green record of `dir`'s `step` under `key`. */
-export const hasGreen = (book: Book, step: string, dir: string, key: string): boolean => (book.records.get(bookKey(step, dir)) ?? []).some((record) => record.hash === key)
-
-/** The keys of a tree: every node's parts, computed once. */
-export interface TreeKeys {
-    readonly parts: ReadonlyMap<string, KeyParts>
-    readonly key: (dir: string, step: string) => string | undefined
+/** A proof of the current shape made by this judging code and these tools. */
+const proofOf = (record: HarnessRecord, base: KeyBase): Proof | undefined => {
+    const parts = partsOf(record, recordFile(record.step, record.path))
+    return typeof parts === "object" && parts.judge === base.judge && parts.tool === base.tool ? proofIn(record.data) : undefined
 }
 
-/** Computes the key parts of every node of `graph` over the work tree of `root`. */
-export const treeKeys = async (root: string, graph: readonly GraphNode[], tool: string = toolPart()): Promise<TreeKeys> => {
-    const p = await loadPrimitives()
-    const trees = treeDigests(await fileIds(root), p.combineHashes)
-    const parts = new Map(graph.map((node) => [node.dir, keyParts(node.dir, graph, trees, tool, p.combineHashes)]))
-    return {
-        parts,
-        key: (dir, step) => {
-            const own = parts.get(dir)
-            return own === undefined ? undefined : keyOf(own, dir, step, p.combineHashes)
-        },
+const bitsOf = (reads: readonly string[], read: ReadonlySet<string>): string => {
+    const bytes = new Uint8Array(Math.ceil(reads.length / 8))
+    reads.forEach((input, at) => {
+        if (read.has(input)) bytes[at >> 3] = (bytes[at >> 3] ?? 0) | (1 << (at & 7))
+    })
+    return Buffer.from(bytes).toString("base64")
+}
+
+const readBy = (reads: readonly string[], unit: Unit): string[] => {
+    const bytes = Buffer.from(unit.read, "base64")
+    return reads.filter((_, at) => ((bytes[at >> 3] ?? 0) & (1 << (at & 7))) !== 0)
+}
+
+/** The step a record is asked for: its node and its name, and the spec files it consists of when the gate keeps one verdict for each. */
+export interface AskedStep {
+    readonly dir: string
+    readonly step: string
+    /** The spec files the tree holds; undefined for a step that is one unit, `built` for spec files a build writes, which only the built tree can list. */
+    readonly specs?: readonly string[] | "built" | undefined
+    /** What the step reads, sorted, when the gate names it itself and no notes do: only a record of exactly these inputs speaks for it. */
+    readonly declared?: readonly string[] | undefined
+}
+
+/** What the records say of a step. `moved` names the units that must run (all of them under `""` for a step of one unit); `ask` the nodes whose build must be there first. */
+export type Answer = { readonly state: "stands" } | { readonly state: "moved"; readonly units: readonly string[] } | { readonly state: "ask"; readonly nodes: readonly string[] }
+
+/** Judges the records of a book against a tree. */
+export interface Judge {
+    readonly tree: TreeView
+    readonly base: KeyBase
+    readonly answer: (asked: AskedStep) => Answer
+    /** The built files of `node` lie on the disk now, made from this tree by this gate. */
+    readonly built: (node: string) => void
+    /** The record of a step from what the units that ran read (by unit), and what stood of it before. Undefined when a unit left no notes. */
+    readonly record: (asked: AskedStep, ran: ReadonlyMap<string, OwnerReads>) => HarnessRecord | undefined
+    /** Takes a green record of this gate into the book, so that what follows it can rest on it. */
+    readonly take: (record: HarnessRecord) => void
+    /** The record a step that stands should have now, or undefined when the one it has names the same builds: a build that ran again and wrote the same files has a new record. */
+    readonly renewed: (asked: AskedStep) => HarnessRecord | undefined
+}
+
+const BUILD = "build"
+
+/** The digest of what a unit read and what it was. */
+const readId = (inputs: readonly string[], unit: Unit): string => sha(JSON.stringify([inputs, unit.own, Object.entries(unit.built).toSorted(([left], [right]) => (left < right ? -1 : 1))]))
+
+/** A unit that stands, with the proof that holds it. */
+interface Standing {
+    readonly unit: Unit
+    readonly inputs: readonly string[]
+}
+
+class Judging implements Judge {
+    readonly tree: TreeView
+    readonly base: KeyBase
+    readonly #root: string
+    readonly #combine: Primitives["combineHashes"]
+    readonly #records: Map<string, HarnessRecord[]>
+    /** Whether a node's built files may be read from the disk when their build does not stand: never in CI's plan, which has none. */
+    readonly #disk: boolean
+    readonly #onDisk = new Set<string>()
+    readonly #builds = new Map<string, string | undefined>()
+
+    constructor(root: string, tree: TreeView, book: Book, base: KeyBase, disk: boolean, combine: Primitives["combineHashes"]) {
+        this.#root = root
+        this.tree = tree
+        this.base = base
+        this.#records = new Map([...book.records].map(([key, records]) => [key, [...records]]))
+        this.#disk = disk
+        this.#combine = combine
+    }
+
+    #ownId(inputs: readonly string[]): string {
+        return sha(inputs.filter((input) => !input.startsWith("O")).map((input) => `${input}\0${this.tree.idOf(input)}`).join("\n"))
+    }
+
+    /** What builds wrote, as it lies on the disk now; `known` keeps the digests of one look, so that spec files that load the same files hash them once. */
+    #builtIds(inputs: readonly string[], known: Map<string, string>): Record<string, string> {
+        const byNode = new Map<string, string[]>()
+        for (const input of inputs) {
+            if (!input.startsWith("O")) continue
+            const path = input.slice(input.indexOf(" ") + 1)
+            const node = nodeOf(path) ?? "."
+            const digest = known.get(input) ?? builtId(this.#root, input.slice(1, input.indexOf(" ")), path, this.tree)
+            known.set(input, digest)
+            byNode.set(node, [...(byNode.get(node) ?? []), `${input}\0${digest}`])
+        }
+        return Object.fromEntries([...byNode].map(([node, lines]) => [node, sha(lines.join("\n"))]))
+    }
+
+    /**
+     * What the build of `node` read, when a record of it stands, else undefined. Two builds that read the same wrote the same, so it is no part of it which record says so.
+     * A build that rests on itself through others stands on nothing.
+     */
+    #buildOf(node: string): string | undefined {
+        if (this.#builds.has(node)) return this.#builds.get(node)
+        this.#builds.set(node, undefined)
+        const [standing] = this.#proofs({ dir: node, step: BUILD }).flatMap((proof) => {
+            const unit = proof.units[""]
+            return unit !== undefined && this.#unit(proof, unit, new Map()).length === 0 ? [readId(readBy(proof.reads, unit), unit)] : []
+        })
+        this.#builds.set(node, standing)
+        return standing
+    }
+
+    /** What keeps a unit from standing: nothing, `""` when something it read moved, else the nodes whose built files must be looked at. */
+    #unit(proof: Proof, unit: Unit, known: Map<string, string>): readonly string[] {
+        const inputs = readBy(proof.reads, unit)
+        if (this.#ownId(inputs) !== unit.own) return [""]
+        const ask: string[] = []
+        for (const [node, digest] of Object.entries(unit.built)) {
+            const built = this.#buildOf(node)
+            if (built !== undefined && built === proof.builds[node]) continue
+            if (!this.#disk) return [""]
+            if (!this.#onDisk.has(node)) ask.push(node)
+            else if (this.#builtIds(inputs.filter((input) => input.startsWith("O") && (nodeOf(input.slice(input.indexOf(" ") + 1)) ?? ".") === node), known)[node] !== digest) return [""]
+        }
+        return ask
+    }
+
+    #proofs({ dir, step }: AskedStep): Proof[] {
+        return (this.#records.get(bookKey(step, dir)) ?? []).flatMap((record) => {
+            const proof = proofOf(record, this.base)
+            return proof === undefined ? [] : [proof]
+        })
+    }
+
+    /** The units of a step that stand, and what is wanted of the others. */
+    #judge(asked: AskedStep): { readonly standing: ReadonlyMap<string, Standing>; readonly moved: readonly string[]; readonly ask: readonly string[] } {
+        const proofs = this.#proofs(asked)
+        const known = new Map<string, string>()
+        const names = asked.specs === "built" ? [...new Set(proofs.flatMap((proof) => Object.keys(proof.units)))] : (asked.specs ?? [""])
+        const standing = new Map<string, Standing>()
+        const moved: string[] = []
+        const ask = new Set<string>()
+        if (asked.specs === "built") {
+            // The list of the files is the build's: it is the recorded one only while that build is.
+            const built = this.#buildOf(asked.dir)
+            if (names.length === 0 || built === undefined || !proofs.some((proof) => proof.builds[asked.dir] === built)) return { standing, moved: this.#disk ? [] : [""], ask: this.#disk ? [asked.dir] : [] }
+        }
+        for (const name of names) {
+            const verdicts = proofs.flatMap((proof) => {
+                const unit = proof.units[name]
+                return unit === undefined || (asked.declared !== undefined && readBy(proof.reads, unit).join("\n") !== asked.declared.join("\n")) ? [] : [{ proof, unit, wants: this.#unit(proof, unit, known) }]
+            })
+            const holds = verdicts.find(({ wants }) => wants.length === 0)
+            const open = verdicts.find(({ wants }) => !wants.includes(""))
+            if (holds !== undefined) standing.set(name, { unit: holds.unit, inputs: readBy(holds.proof.reads, holds.unit) })
+            else if (open === undefined) moved.push(name)
+            else for (const node of open.wants) ask.add(node)
+        }
+        return { standing, moved, ask: [...ask].toSorted((left, right) => left.localeCompare(right)) }
+    }
+
+    answer(asked: AskedStep): Answer {
+        // A pattern no spec file matches: nothing was judged, so nothing stands.
+        if (asked.specs?.length === 0) return { state: "moved", units: [""] }
+        const { moved, ask } = this.#judge(asked)
+        if (ask.length > 0) return { state: "ask", nodes: ask }
+        return moved.length > 0 ? { state: "moved", units: moved } : { state: "stands" }
+    }
+
+    built(node: string): void {
+        this.#onDisk.add(node)
+    }
+
+    #green(asked: AskedStep, units: ReadonlyMap<string, { readonly inputs: readonly string[]; readonly own: string; readonly built: Readonly<Record<string, string>> }>): HarnessRecord {
+        const reads = [...new Set([...units.values()].flatMap(({ inputs }) => inputs))].toSorted((left, right) => (left < right ? -1 : 1))
+        const nodes = new Set([...units.values()].flatMap(({ built }) => Object.keys(built)))
+        const builds = Object.fromEntries([...nodes].flatMap((node) => {
+            const read = this.#buildOf(node)
+            return read === undefined ? [] : [[node, read]]
+        }))
+        const proof: Proof = { reads, builds, units: Object.fromEntries([...units].map(([name, { inputs, own, built }]) => [name, { read: bitsOf(reads, new Set(inputs)), own, built }])) }
+        return greenRecord(asked.dir, asked.step, this.base, proof, this.#combine)
+    }
+
+    /** The inputs of a build: not what it wrote itself. A file of an earlier build that it read and did not write first is an input nothing names. */
+    #ofBuild(dir: string, inputs: readonly string[]): string[] {
+        const isOwn = (input: string): boolean => input.startsWith("O") && nodeOf(input.slice(input.indexOf(" ") + 1)) === dir
+        const stale = inputs.some((input) => isOwn(input) && input.startsWith("Of ") && existsSync(join(this.#root, input.slice("Of ".length))))
+        return [...new Set([...inputs.filter((input) => !isOwn(input)), ...(stale ? [`w ${dir}`] : [])])]
+    }
+
+    record(asked: AskedStep, ran: ReadonlyMap<string, OwnerReads>): HarnessRecord | undefined {
+        // A step that left no notes was not watched: it has no record.
+        if (ran.size === 0) return undefined
+        const run = ran.get("")?.inputs ?? new Set<string>()
+        const known = new Map<string, string>()
+        const own = asked.declared !== undefined ? [] : [`j ${asked.dir}/package.json`, ...(asked.step === "test" && asked.specs === undefined ? [`g ${asked.dir}`, ...(this.tree.nodeBuilds(asked.dir) ? [`Og ${asked.dir}`] : [])] : [])]
+        const names = asked.specs === undefined ? [""] : [...ran.keys()].filter((name) => name !== "")
+        if (names.length === 0) return undefined
+        const units = new Map([...this.#judge(asked).standing].map(([name, { unit, inputs }]) => [name, { inputs, own: unit.own, built: unit.built }]))
+        for (const name of names) {
+            const read = asked.specs === undefined ? [...ran.values()].flatMap(({ inputs }) => [...inputs]) : [...run, ...(ran.get(name)?.inputs ?? [])]
+            // A step's own manifest holds the command it ran, and a run over a pattern of spec files takes every one there is.
+            const all = [...new Set([...own, ...read])]
+            const inputs = (asked.step === BUILD ? this.#ofBuild(asked.dir, all) : all).toSorted((left, right) => (left < right ? -1 : 1))
+            units.set(name, { inputs, own: this.#ownId(inputs), built: this.#builtIds(inputs, known) })
+        }
+        return this.#green(asked, units)
+    }
+
+    take(record: HarnessRecord): void {
+        const key = bookKey(record.step, record.path)
+        this.#records.set(key, [record, ...(this.#records.get(key) ?? [])])
+        if (record.step === BUILD) this.#builds.clear()
+    }
+
+    renewed(asked: AskedStep): HarnessRecord | undefined {
+        const { standing } = this.#judge(asked)
+        const next = this.#green(asked, new Map([...standing].map(([name, { unit, inputs }]) => [name, { inputs, own: unit.own, built: unit.built }])))
+        return (this.#records.get(bookKey(asked.step, asked.dir)) ?? []).some((record) => record.hash === next.hash) ? undefined : next
     }
 }
 
+/** The work tree of `root` as it stands now, for the inputs of the records. */
+export const openTree = async (root: string, graph: readonly GraphNode[]): Promise<TreeView> => {
+    const p = await loadPrimitives()
+    const ids = await fileIds(root)
+    const trees = treeDigests(ids, p.combineHashes)
+    return viewTree(root, ids, (node) => wholeSource(node, graph, trees, p.combineHashes))
+}
+
+/** Whether everything of the tree a record names was the same before and after the run that made it. A file edited while a step ran may have been read in either state. */
+export const readsHold = (record: HarnessRecord, before: TreeView, after: TreeView): boolean => proofIn(record.data)?.reads.every((input) => input.startsWith("O") || before.idOf(input) === after.idOf(input)) === true
+
+/** Opens a judge of each book over the work tree of `root`. `disk`: whether built files may be looked at when no record speaks for them. */
+export const openJudges = async (root: string, graph: readonly GraphNode[], books: readonly Book[], disk: boolean, tool: string = toolPart()): Promise<Judge[]> => {
+    const p = await loadPrimitives()
+    const tree = await openTree(root, graph)
+    const base: KeyBase = { judge: judgeId(root, tree), tool }
+    return books.map((book) => new Judging(root, tree, book, base, disk, p.combineHashes))
+}
+
 /**
- * Writes the green record of each step that ran green, one file per node and step holding that one record (a union merge of two branches may leave
- * two lines in a file: the reader takes the one its key matches, and the next write leaves one), and removes the record a step contradicted (it ran red
- * under the key its record claims green). Given the `graph` of the tree it also prunes (`pruneRecords`): a file of a node that no longer exists or of a step
- * that is no longer cached, and a file whose records are all of another record format or steps version. Returns the files written or removed, repository-relative.
+ * Writes the green records, one file per node and step holding that one record (a union merge of two branches may leave two lines in a file: the reader takes what
+ * stands of each, and the next write leaves one), and removes the record a step contradicted (it ran red while its record claims green). Given the
+ * `graph` of the tree it also prunes (`pruneRecords`). Returns the files written or removed, repository-relative.
  */
-export const writeRecords = async (root: string, green: readonly { readonly dir: string; readonly step: string; readonly parts: KeyParts }[], contradicted: readonly { readonly dir: string; readonly step: string }[] = [], graph?: readonly Pick<GraphNode, "dir">[]): Promise<string[]> => {
+export const writeRecords = async (root: string, green: readonly HarnessRecord[], contradicted: readonly StepRef[] = [], graph?: readonly Pick<GraphNode, "dir">[]): Promise<string[]> => {
     const p = await loadPrimitives()
     const touched: string[] = []
-    for (const { dir, step, parts } of green) {
-        const file = recordFile(step, dir)
-        const text = p.serializeRecords([greenRecord(dir, step, parts, p.combineHashes)])
+    for (const record of green) {
+        const file = recordFile(record.step, record.path)
+        const text = p.serializeRecords([record])
         const absolute = join(root, file)
         if (existsSync(absolute) && readFileSync(absolute, "utf8") === text) continue
         mkdirSync(dirname(absolute), { recursive: true })
@@ -313,21 +628,19 @@ export const writeRecords = async (root: string, green: readonly { readonly dir:
         rmSync(absolute)
         touched.push(recordFile(step, dir))
     }
-    if (graph !== undefined) touched.push(...pruneRecords(root, new Set(graph.map((node) => slugOf(node.dir))), p))
+    if (graph !== undefined) touched.push(...pruneRecords(root, new Set([LOADS.dir, ...graph.map((node) => slugOf(node.dir))]), p))
     return touched
 }
 
 /**
  * Removes the record files nothing can match any more: the file of a node absent from the graph (its package was deleted or renamed), of a folder that is no
- * cached step, and a file whose every record carries the parts of another record format or steps version (a bump of CACHE_FORMAT or STEPS_VERSION: every
- * such record misses for good and the next real run writes its replacement). A file that does not parse, or holds a record of the current version, is left
- * alone: forged-record detection reads it, and a current record is the next run's reuse. Returns the files removed, repository-relative.
+ * cached step, and a file whose every record has another shape. Keep mixed files and damaged evidence for the gate.
  */
 export const pruneRecords = (root: string, liveSlugs: ReadonlySet<string>, p: Pick<Primitives, "parseRecords">): string[] => {
     const removed: string[] = []
     const folder = join(root, CHECK_FOLDER)
     if (!existsSync(folder)) return removed
-    const steps = new Set<string>(Object.values(CACHED_STEPS))
+    const steps = new Set<string>([LOADS.step, ...Object.values(CACHED_STEPS)])
     for (const step of readdirSync(folder, { withFileTypes: true })) {
         if (!step.isDirectory()) continue
         for (const file of readdirSync(join(folder, step.name))) {
@@ -335,7 +648,7 @@ export const pruneRecords = (root: string, liveSlugs: ReadonlySet<string>, p: Pi
             const absolute = join(folder, step.name, file)
             const parsed = p.parseRecords(readFileSync(absolute, "utf8"))
             const gone = !steps.has(step.name) || !liveSlugs.has(file.slice(0, -".jsonl".length))
-            const outdated = parsed.invalid === 0 && parsed.records.length > 0 && parsed.records.every((record) => !isCurrent(record))
+            const outdated = parsed.invalid === 0 && parsed.records.length > 0 && parsed.records.every((record) => partsOf(record, `${CHECK_FOLDER}/${step.name}/${file}`) === undefined)
             if (!gone && !outdated) continue
             rmSync(absolute)
             removed.push(`${CHECK_FOLDER}/${step.name}/${file}`)
@@ -344,11 +657,6 @@ export const pruneRecords = (root: string, liveSlugs: ReadonlySet<string>, p: Pi
     return removed
 }
 
-/** Whether a record's key parts name the record format and steps version this CLI writes. */
-const isCurrent = (record: HarnessRecord): boolean => {
-    const parts = (record.data as { readonly parts?: Partial<KeyParts> } | undefined)?.parts
-    return parts?.format === CACHE_FORMAT && parts.steps === STEPS_VERSION
-}
 
 /** The CI workflow whose green runs prove the committed records (the nightly full run without cache). */
 export const VERIFY_WORKFLOW = "cache-verify.yml"
@@ -391,12 +699,12 @@ export interface Verdict {
 }
 
 /** The verdict of one gate: its cached steps that were neither green nor reused, and the forged findings it carries. Pure. */
-export const verdictOf = (steps: readonly { readonly kind: string; readonly dir: string; readonly ok: boolean | "skipped" | "reused" }[], forged: number, head: string): Verdict => ({
+export const verdictOf = (steps: readonly { readonly kind: string; readonly dir: string; readonly args?: readonly string[] | undefined; readonly ok: boolean | "skipped" | "reused" }[], forged: number, head: string): Verdict => ({
     schema: VERDICT_SCHEMA,
     head,
     forged,
-    unverified: steps.flatMap((step) => (isCachedKind(step.kind) && (step.ok === false || step.ok === "skipped") ? [{ dir: step.dir, step: CACHED_STEPS[step.kind] }] : [])),
-    reused: steps.filter((step) => isCachedKind(step.kind) && step.ok === "reused").length,
+    unverified: steps.flatMap((step) => (step.ok === false || step.ok === "skipped" ? (recordOf(step) ?? []) : [])),
+    reused: steps.filter((step) => recordOf(step) !== undefined && step.ok === "reused").length,
 })
 
 /** The verdict a file holds, or undefined when it is not JSON, not this schema, not for `head`, or not exactly this shape. Pure. */
@@ -504,34 +812,64 @@ export const readRunVerdict = async (root: string, run: VerifyRun): Promise<stri
     }
 }
 
-/** The cached steps CI's `package (...)` job runs on a package, by its npm scripts: its build and the declarations check, its `npm test`. Pure. */
-export const ciPackageSteps = (scripts: Readonly<Record<string, string>>): CacheStep[] => [
-    ...(scripts.build === undefined ? [] : (["build", "declarations"] as const)),
-    ...(scripts.test === undefined ? [] : (["test"] as const)),
-]
+/** The cached steps whose verdicts CI's `package (...)` job repeats, by the npm scripts of the package: its build and the declarations check, and all its `npm test` runs. Pure. */
+export const ciPackageSteps = (scripts: Readonly<Record<string, string>>): CacheStep[] => {
+    const test = splitTest(scripts)
+    return [
+        ...(scripts.build === undefined ? [] : (["build", "declarations"] as const)),
+        ...(test?.typecheck === true ? (["types"] as const) : []),
+        ...(test?.lint === true ? (["lint"] as const) : []),
+        ...(scripts.test === undefined ? [] : (["test"] as const)),
+    ]
+}
 
-/** What CI may reuse: per package of the plan, whether every step its job runs has a green record at the trusted base; and the forged records of the commit. */
+/** The cached steps the `harness` job repeats where CI believes a record: a run that may publish believes none. */
+const CI_HARNESS_STEPS: readonly CacheStep[] = ["build", "types", "lint", "test"]
+
+/** What CI may reuse: the packages of the plan, and the CLI's job, whose every step has a green record at the trusted base; and the forged records of the commit. */
 export interface CiReuse {
     readonly reused: readonly string[]
+    readonly harness: boolean
     readonly forged: readonly CacheFinding[]
 }
 
 /**
  * The reuse of CI's plan job (contexts/lane/cache/trust.yaml). Only the records of the trusted `base` are trusted (the commit's own records
- * are a claim CI has not judged): a package whose every job step has a green record there under the key this commit computes is reused, its job runs no
- * step. The commit's own records are read only to be checked: an edited or malformed one is FORGED, an error that fails the plan.
+ * are a claim CI has not judged): a package whose every job step has a green record there that stands for this commit is reused, and gets no job. The commit's own records are read only to be checked: an edited or malformed one is FORGED, an error that fails the plan.
+ * Where a record rests on the built files of a sibling whose build has moved, only a build of this commit can say whether they moved: `prepare` makes it (once, here, instead of a job for
+ * every dependant) and answers whether it could; without it, or after a red one, the dependant is not reused.
  */
-export const ciReuse = async (root: string, base: string, graph: readonly GraphNode[], packages: readonly string[], scriptsOf: (dir: string) => Readonly<Record<string, string>>): Promise<CiReuse> => {
+export const ciReuse = async (root: string, base: string, graph: readonly GraphNode[], packages: readonly string[], scriptsOf: (dir: string) => Readonly<Record<string, string>>, prepare?: (dir: string) => Promise<boolean>): Promise<CiReuse> => {
     const p = await loadPrimitives()
-    const keys = await treeKeys(root, graph)
-    const trusted = bookOf(await readRevFiles(root, base), p)
+    const [judge] = await openJudges(root, graph, [bookOf(await readRevFiles(root, base), p)], prepare !== undefined)
     const own = bookOf(readTreeFiles(root), p)
-    const reused = packages.filter((dir) => {
-        const steps = ciPackageSteps(scriptsOf(dir))
-        return steps.length > 0 && steps.every((step) => {
-            const key = keys.key(dir, step)
-            return key !== undefined && hasGreen(trusted, step, dir, key)
-        })
-    })
-    return { reused, forged: own.forged }
+    const prepared = new Map<string, boolean>()
+    const built = async (node: string): Promise<boolean> => {
+        const known = prepared.get(node)
+        if (known !== undefined) return known
+        const ok = (await prepare?.(node)) === true
+        prepared.set(node, ok)
+        if (ok) judge?.built(node)
+        return ok
+    }
+    const stands = async (dir: string, step: CacheStep): Promise<boolean> => {
+        const asked = { dir, step, specs: step === "test" ? specsOf(dir, scriptsOf(dir), judge?.tree ?? { ids: new Map() }) : undefined }
+        for (let answer = judge?.answer(asked); answer !== undefined; answer = judge?.answer(asked)) {
+            if (answer.state !== "ask") return answer.state === "stands"
+            // A package whose own build must be made to judge it has moved: its job makes it.
+            const missing = answer.nodes.filter((node) => prepared.get(node) !== true)
+            if (missing.length === 0 || missing.includes(dir)) return false
+            for (const node of missing) if (!(await built(node))) return false
+        }
+        return false
+    }
+    const stand = async (dir: string, steps: readonly CacheStep[]): Promise<boolean> => {
+        // The steps a moved source shows at once come first, so that nothing is built for a package that runs anyway.
+        let open = steps.length > 0
+        await inOrder(steps, async (step) => { open = open && (await stands(dir, step)) })
+        return open
+    }
+    const reused: string[] = []
+    await inOrder(packages, async (dir) => { if (await stand(dir, ciPackageSteps(scriptsOf(dir)))) reused.push(dir) })
+    return { reused, harness: await stand("cli", CI_HARNESS_STEPS), forged: own.forged }
 }

@@ -120,7 +120,8 @@ test('records a run on the local build wrote are reused warm after the restore t
   assert.equal(ci.decide('format').mode, 'diff', 'CI trusts the records of the local run');
   assert.equal(ci.records('check/format').length, 1);
   const rebuilt = createDiskSession(options({ ...printed(app(t, NPM('d'.repeat(64)))), portable: true, localReasons: [] }, { trust, env: { CI: 'true' } }));
-  assert.equal(rebuilt.decide('hfs').mode, 'full', 'a source change reruns the families that read the package');
+  assert.equal(rebuilt.decide('lint').mode, 'full', 'a source change reruns the families that read the package');
+  assert.equal(rebuilt.decide('hfs').mode, 'diff', 'the structure checks key on their own code');
   assert.equal(rebuilt.decide('format').mode, 'diff', 'and no other');
 });
 
@@ -176,17 +177,18 @@ test('local tolerates exactly the listed local findings, prod blocks them, and a
 test('the managed hook, the CI templates and the release gate judge as prod', () => {
   const templates = new URL('../templates/app/', import.meta.url);
   const read = (file: string): string => fs.readFileSync(new URL(file, templates), 'utf8');
-  assert.match(read('hooks/husky/pre-push'), /^STARCI_PUSH_GATE=1 node node_modules\/starci-harness\/dist\/main\.js app check --env prod --push-refs "\$refs"$/mu);
+  assert.match(read('hooks/husky/pre-push'), /^node node_modules\/starci-harness\/dist\/main\.js app check --env prod --push-refs "\$refs"$/mu);
   for (const flavour of ['ci-workflows']) {
     const verify = read(`${flavour}/github/workflows/cache-verify.yml`);
     assert.match(verify, /starci app check --env prod --fresh \$\{\{ matrix\.args \}\} --verdict /mu, 'every shard of the verify judges as prod');
     const ci = read(`${flavour}/github/workflows/ci.yml`);
-    // The format and boot-proof steps are rendered by managed/ci-commands.mts (`ciFormatRun`, `ciWiringRun`: an off gate renders an echo instead, contexts/lane/lint/gate-off-shown.yaml): the placeholder stands for a command that judges as prod.
+    // The format step is rendered by managed/ci-commands.mts (`ciFormatRun`: an off gate renders an echo instead, contexts/lane/lint/gate-off-shown.yaml): the placeholder stands for a command that judges as prod.
     const rendered = ciWorkflowCommands({ files: [], read: () => { throw Object.assign(new Error('absent'), { code: 'ENOENT' }); } });
     const runs = ci.split('\n').filter((line) => /starci app check\b/u.test(line) && !line.trimStart().startsWith('#'));
     assert.ok(runs.length > 0 || ci.includes('{{ciFormatRun}}'));
     for (const line of runs) assert.match(line, /--env prod$/u, line);
-    for (const key of ['ciFormatRun', 'ciWiringRun']) assert.match(rendered[key] ?? '', /--env prod$/u, key);
+    assert.match(rendered.ciFormatRun ?? '', /--env prod$/u);
+    assert.match(rendered.ciBootRun ?? '', /starci app ci boot$/u);
   }
   assert.deepEqual(APP_CHECK_COMMAND.slice(-2), ['--env', 'prod']);
 });

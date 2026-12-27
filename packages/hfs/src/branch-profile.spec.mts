@@ -257,6 +257,18 @@ test('lint off on dev does not run lint and says so; --profile prints the profil
   assert.equal((await check(dev, ['--profile', '--fix'])).exit, 2, '--profile takes only --gate and --json');
 });
 
+test('the ratchet explains missing records only when a file needed lint', async (t) => {
+  const app = scratchApp(t, 'dev');
+  const empty = await check(app, ['--ratchet']);
+  assert.equal(empty.exit, 0, empty.stdout);
+  assert.match(empty.stdout, /0 linted\n$/u);
+  fs.writeFileSync(path.join(app.root, 'be/src/clean.ts'), 'export const c = 2;\n');
+  app.git('add', 'be/src/clean.ts');
+  const changed = await check(app, ['--ratchet']);
+  assert.equal(changed.exit, 0, changed.stdout);
+  assert.match(changed.stdout, /1 linted \(no matching clean record for the index and current inputs\)/u);
+});
+
 test('the ratchet: touching a dirty file without adding findings passes, adding one fails, a new file with a finding fails (pre-commit and range)', async (t) => {
   const app = scratchApp(t, 'dev');
   const stage = (file: string, text: string): void => { fs.writeFileSync(path.join(app.root, file), text); app.git('add', file); };
@@ -296,6 +308,52 @@ test('the ratchet: touching a dirty file without adding findings passes, adding 
   const main = await check(app, ['--gate', 'lint', '--json'], { env: { GITHUB_REF: 'refs/heads/main' } });
   assert.equal((main.report.findings as Doc[]).some((finding) => finding.code === 'LINT_RATCHET_RAISED'), false);
   assert.equal((await check(app, ['--ratchet'], { env: { GITHUB_REF: 'refs/heads/main' } })).stdout, 'lint is blocking on branch main: the lint ratchet applies only where a branch profile reports lint\n');
+});
+
+test('behind its lock file the ratchet reports, builds and keeps nothing; after npm ci the check builds and judges again, and until then app check refuses', async (t) => {
+  const app = scratchApp(t, 'dev');
+  const write = (file: string, text: string): void => { fs.mkdirSync(path.dirname(path.join(app.root, file)), { recursive: true }); fs.writeFileSync(path.join(app.root, file), text); };
+  const lock = (file: string, version: string): void => write(file, JSON.stringify({ lockfileVersion: 3, packages: { 'node_modules/left': { version } } }));
+  write('.gitignore', 'node_modules/\ndist/\n');
+  write('package.json', '{"private":true,"workspaces":["packages/*"]}');
+  write('packages/lib/package.json', JSON.stringify({ name: 'lib', main: './dist/index.js', scripts: { build: `node -e "require('fs').mkdirSync('dist');require('fs').writeFileSync('dist/index.js','')"` } }));
+  lock('package-lock.json', '1.0.1');
+  lock('node_modules/.package-lock.json', '1.0.0');
+  app.git('add', '-A');
+  app.git('commit', '-qm', 'a built package');
+  write('be/src/fresh.ts', 'export const n = "BAD";\n');
+  app.git('add', '-A');
+  const home = mkdtemp(t, 'starci-stamps-');
+  const run = async (argv: string[], real = false): Promise<{ exit: number; said: string }> => {
+    let said = '';
+    const hear = (text: string): void => { said += text; };
+    const exit = await main(['check', ...argv], { orchestrate: nativeOrchestrate, cwd: app.root, env: { PATH: process.env.PATH, STARCI_CACHE_HOME: home }, ...(real ? {} : { checkApp: ({ repoRoot }: { repoRoot: string }) => cleanCheck(repoRoot, []) }), runLinter: counting(), stdout: hear, stderr: hear });
+    return { exit, said };
+  };
+  const output = path.join(app.root, 'packages', 'lib', 'dist', 'index.js');
+  const stamped = (): boolean => fs.readdirSync(home, { recursive: true }).some((entry) => String(entry).endsWith('lib.json'));
+  const ratchet = await run(['--ratchet']);
+  assert.equal(ratchet.exit, 0, ratchet.said);
+  assert.match(ratchet.said, /be\/src\/fresh\.ts: 1 lint error finding/u);
+  assert.match(ratchet.said, /CHECK_INSTALL_BEHIND: .*stops no commit/u);
+  assert.deepEqual([fs.existsSync(output), stamped()], [false, false]);
+  const refused = await run(['--gate', 'lint']);
+  assert.notEqual(refused.exit, 0);
+  assert.match(refused.said, /CHECK_INSTALL_BEHIND/u);
+  lock('node_modules/.package-lock.json', '1.0.1'); // npm ci
+  write('node_modules/left/package.json', '{"name":"left","version":"1.0.1"}');
+  const judged = await run(['--gate', 'lint'], true); // without the seam: the check opens its session and prepares
+  assert.match(judged.said, /this spec runs no npm run build --kind appBuild/u, 'no stamp stands for the package: the check goes to build it');
+});
+
+test('a check in a tree whose node_modules is another tree\'s says it reads and writes no record', async (t) => {
+  const app = scratchApp(t, 'dev');
+  const other = mkdtemp(t, 'starci-other-tree-');
+  fs.renameSync(path.join(app.root, 'node_modules'), path.join(other, 'node_modules'));
+  fs.symlinkSync(path.join(other, 'node_modules'), path.join(app.root, 'node_modules'), 'junction');
+  let said = '';
+  await main(['check', '--gate', 'lint'], { orchestrate: nativeOrchestrate, cwd: app.root, env: { PATH: process.env.PATH }, runLinter: counting(), stdout: () => undefined, stderr: (text: string) => { said += text; } });
+  assert.match(said, /CHECK_INSTALL_LINKED: node_modules is a link to .*no record is read or written/u);
 });
 
 /** One lint finding per line that holds `BAD`, on that line (the finding of `counting` always sits on line 1). */
@@ -378,7 +436,7 @@ test('ESLint lints a text as the file it stands for through a typed config (lint
 test('CI: a push to dev runs the reduced CI (sonar and codecov report, lint through the app check), main and a pull request into main the full gate', (t) => {
   const read = (yaml: string) => (file: string): string => { if (file === '../.starcistacks/application-stacks.yaml') return yaml; throw Object.assign(new Error('absent'), { code: 'ENOENT' }); };
   const dev = ciWorkflowCommands({ files: [], read: read(declaration('branches:\n  dev:\n    gates:\n      lint: report\n      sonar: report\n      codecov: report\n')) });
-  assert.equal(dev['pushProfileBranches'], '      - "dev"');
+  assert.equal(dev['pushProfileBranches'], '', 'the template names dev itself');
   assert.match(dev['planBranchProfiles'] ?? '', /if \[\[ "\$EVENT" == push && "\$REF_TYPE" == branch \]\]; then\n {12}case "\$GITHUB_REF_NAME" in\n {14}"dev"\) sonar=report codecov=report note="branch profile dev: checks only; lint report, sonar report, codecov report/u);
   const none = ciWorkflowCommands({ files: [], read: read(declaration('')) });
   assert.deepEqual([none['pushProfileBranches'], none['planBranchProfiles']], ['', '']);
@@ -392,9 +450,9 @@ test('CI: a push to dev runs the reduced CI (sonar and codecov report, lint thro
   const plan = ci.jobs.plan.steps.find((step: Doc) => step.id === 'plan').run as string;
   assert.match(plan, /"dev"\) sonar=report codecov=blocking/u);
   assert.match(plan, /echo "sonar=\$sonar"; echo "codecov=\$codecov";/u);
-  assert.equal(ci.jobs.sonar.if, "${{ needs.plan.outputs.full == 'true' || needs.plan.outputs.sonar == 'report' }}");
-  assert.equal(ci.jobs.sonar.steps.find((step: Doc) => String(step.uses).startsWith('SonarSource/sonarqube-quality-gate-action@')).if, "${{ !cancelled() && needs.plan.outputs.full == 'true' }}", 'only a full run judges the quality gate');
-  assert.match(ci.jobs.verdict.steps[0].run, /if \[\[ "\$CHECKS" == true && \( "\$FULL" == true \|\| "\$SONAR" == report \) \]\]; then expect sonar success; else expect sonar idle; fi/u);
+  assert.equal(ci.jobs.sonar.if, "${{ needs.plan.outputs.full == 'true' || needs.plan.outputs.sonar == 'report' || needs.plan.outputs.outside == 'true' }}");
+  assert.equal(ci.jobs.sonar.steps.find((step: Doc) => String(step.uses).startsWith('SonarSource/sonarqube-quality-gate-action@')).if, "${{ !cancelled() && (needs.plan.outputs.full == 'true' || (needs.plan.outputs.outside == 'true' && needs.plan.outputs.sonar != 'report')) }}", 'a profile that only reports sonar leaves the quality gate unjudged');
+  assert.match(ci.jobs.verdict.steps[0].run, /if \[\[ "\$CHECKS" == true && \( "\$FULL" == true \|\| "\$SONAR" == report \|\| "\$OUTSIDE" == true \) \]\]; then expect sonar success; else expect sonar idle; fi/u);
   assert.match(ci.jobs.lint.steps.find((step: Doc) => /app check --gate lint/u.test(String(step.run))).run, /npx --no-install starci app check --gate lint --side \$\{\{ matrix\.side \}\}/u, 'the lint job takes the profile itself');
   // R251 takes the push of a profile branch only while the declaration gives it a profile.
   const root = mkdtemp(t, 'starci-branch-ci-');
@@ -405,13 +463,15 @@ test('CI: a push to dev runs the reduced CI (sonar and codecov report, lint thro
   fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), declaration(DEV));
   assert.deepEqual(triggers(), [], `dev has a profile`);
   fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), declaration(''));
-  assert.match(triggers()[0]?.message ?? '', /ci\.yml may also name main and the branches with a branch profile \(none declared\)/u);
+  assert.deepEqual(triggers(), [], 'dev needs no profile: the audit and the Sonar server are asked on every push of it');
+  fs.writeFileSync(path.join(root, '.github', 'workflows', 'ci.yml'), text.replace('      - "dev"', '      - "other"'));
+  assert.match(triggers()[0]?.message ?? '', /ci\.yml may also name main, dev and the branches with a branch profile \(none declared\)/u);
 });
 
 test('CI: a push to a branch a pattern covers runs the reduced plan; the plan matches the pattern as a case glob after the named branches', () => {
   const read = (yaml: string) => (file: string): string => { if (file === '../.starcistacks/application-stacks.yaml') return yaml; throw Object.assign(new Error('absent'), { code: 'ENOENT' }); };
   const commands = ciWorkflowCommands({ files: [], read: read(declaration('branches:\n  "ui/*":\n    gates:\n      lint: report\n      sonar: report\n  dev:\n    gates:\n      lint: report\n')) });
-  assert.equal(commands['pushProfileBranches'], '      - "ui/*"\n      - "dev"');
+  assert.equal(commands['pushProfileBranches'], '      - "ui/*"');
   const plan = commands['planBranchProfiles'] ?? '';
   assert.ok(plan.indexOf('"dev") sonar=blocking') < plan.indexOf('"ui/"*) sonar=report'), plan);
   const script = `GITHUB_REF_NAME="$1"; sonar=blocking; case "$GITHUB_REF_NAME" in\n${plan.split('\n').filter((line) => /^\s+"/u.test(line)).join('\n')}\nesac; echo "$sonar"`;

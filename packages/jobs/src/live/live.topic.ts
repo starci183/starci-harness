@@ -41,7 +41,7 @@ export const isTopic = (topic: JobProgressTopic): boolean => {
 export const frameTopic = (topic: JobProgressTopic): JobFrameTopic => ({ name: nameOf(topic), accepts: isFrame })
 
 /** The frame of what the database answered. */
-export const frameOf = ({ jobId, root, queue, job, state, rev, resumeCount, progress, nextTryAt, waitsFor }: JobLive): JobFrame => ({
+export const frameOf = ({ jobId, root, queue, job, state, rev, resumeCount, progress, nextTryAt, waitsFor, parkedSince }: JobLive): JobFrame => ({
     id: `${jobId}:${String(rev)}`,
     jobId,
     root,
@@ -54,6 +54,7 @@ export const frameOf = ({ jobId, root, queue, job, state, rev, resumeCount, prog
     // the text of a time in jsonb depends on the time zone of the connection
     nextTryAt: nextTryAt === null ? null : new Date(nextTryAt).toISOString(),
     ...(waitsFor === undefined ? {} : { waitsFor }),
+    ...(parkedSince === undefined ? {} : { parkedSince: new Date(parkedSince).toISOString() }),
 })
 
 /**

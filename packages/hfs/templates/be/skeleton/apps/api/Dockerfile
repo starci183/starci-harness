@@ -5,13 +5,13 @@
 #
 # It follows the image canon and diverges from it nowhere. Credentials are mounted at run time and never enter the image.
 
-FROM node:22.20.0-alpine3.21 AS manifests
+FROM node:22.24.0-alpine3.24 AS manifests
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY fe fe
 RUN find fe -type f ! -name package.json -delete
 
-FROM node:22.20.0-alpine3.21 AS build
+FROM node:22.24.0-alpine3.24 AS build
 WORKDIR /app
 COPY --from=manifests /app ./
 RUN npm ci --ignore-scripts
@@ -22,7 +22,7 @@ COPY be/src be/src
 COPY be/apps/api be/apps/api
 {{copyRootInputs}}RUN npm run build:be
 
-FROM node:22.20.0-alpine3.21 AS runtime
+FROM node:22.24.0-alpine3.24 AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000

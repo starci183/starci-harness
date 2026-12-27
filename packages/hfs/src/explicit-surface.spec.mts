@@ -9,7 +9,7 @@ import { surfaceOf, type GraphHost } from '../cache/import-graph.mjs';
 import { declarationSurface } from '../runtime/scripts/lib/declaration-surface.mjs';
 import { explicitSurfaceRule, type SurfaceContext } from '../runtime/scripts/hfs/explicit-surface-rule.mjs';
 
-interface Case { name: string; code: string; open: boolean; annotate: string[] }
+interface Case { name: string; code: string; open: boolean; /** The export has the type a helper gives it for the options type of its call: the rule accepts it, and the cache follows the imports it comes from. */ stated?: boolean; annotate: string[] }
 const { cases } = JSON.parse(readFileSync(new URL('./fixtures/explicit-surface-cases.json', import.meta.url), 'utf8')) as { cases: Case[] };
 
 const host = (compiler: typeof ts = ts): GraphHost => ({ ts: compiler, sideRoot: os.tmpdir(), readText: () => null, fileExists: () => false, hashOf: () => null });
@@ -40,12 +40,13 @@ function reportsOf(code: string, filename: string, compiler: typeof ts = ts): Re
 for (const fixture of cases) {
   test(`the cache and the rule agree: ${fixture.name}`, () => {
     const surface = surfaceOf(host(), {}, 'src/a.tsx', fixture.code);
-    assert.equal(surface.open, fixture.open, 'surfaceOf open');
     const classified = declarationSurface(ts, 'src/a.tsx', fixture.code);
+    assert.equal(classified?.stated, fixture.stated === true, 'stated by a helper');
+    assert.equal(surface.open, fixture.open || fixture.stated === true, 'surfaceOf open');
     assert.deepEqual(classified?.problems.map((problem) => problem.annotate), fixture.annotate, 'the classifier');
     const reported = reportsOf(fixture.code, 'src/a.tsx');
     assert.equal(reported.length, fixture.annotate.length, 'one report per problem');
-    assert.equal(reported.length > 0, surface.open, 'the rule reports exactly the files the cache counts as open');
+    assert.equal(reported.length > 0, fixture.open, 'the rule reports exactly the files whose types nobody wrote down');
     for (const [at, problem] of (classified?.problems ?? []).entries()) {
       const place = reported[at] as Reported;
       const lines = fixture.code.slice(0, problem.start).split('\n');

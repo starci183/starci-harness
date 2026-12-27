@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { frontEndPackages, importableIds, isBackEndEsmPackage } from "./esm-dist.js"
+import { frontEndPackages, isBackEndEsmPackage, shippedOf } from "../../shared/release/built-packages.js"
+import { importableIds } from "./esm-dist.js"
 
 void test("a back-end ESM @starci package is loaded; front-end, tooling, private, CommonJS and the preset itself are not", () => {
     const front = new Set(["grammar"])
@@ -35,4 +36,12 @@ void test("the importable ids are the subpaths whose runtime files are all .js: 
 void test("the front-end packages are read from the pins", () => {
     const pins = "  '@starci/grammar': {version: 1.0.0, group: starci, side: fe, install: registry}\n  '@starci/bus': {version: 0.1.5, group: starci, side: be, install: registry}\n"
     assert.deepEqual([...frontEndPackages(pins)], ["grammar"])
+})
+
+void test("the check copies what a package ships and a module can load: no source, no prose; a files list with a pattern, or none, is the whole package", () => {
+    const files = ["dist", "!dist/**/*.spec.*", "./migrations/", "LICENSE", "README.md", "CHANGELOG.md"]
+    assert.deepEqual(shippedOf({ name: "@starci/x", main: "./dist/index.js", files }), ["package.json", "dist", "migrations"])
+    assert.deepEqual(shippedOf({ name: "@starci/x", files: ["lib"] }), ["package.json", "lib", "index.js"], "npm ships the main file without being told")
+    assert.equal(shippedOf({ name: "@starci/x", files: ["dist/*.js"] }), undefined)
+    assert.equal(shippedOf({ name: "@starci/x" }), undefined)
 })

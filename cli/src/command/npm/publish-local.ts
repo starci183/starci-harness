@@ -72,6 +72,16 @@ export const judgeVersion = (name: string, version: string, digest: string, serv
     throw new Refusal("PUBLISH_LOCAL_VERSION_TAKEN", `npm already serves ${name}@${version} with ${theirs}; this checkout's source is ${digest.slice(0, 12)}. Two contents never share a version: raise the version in package.json (with its CHANGELOG entry) and publish that`)
 }
 
+/**
+ * A package of the harness goes to npm, so the local registry never holds it under a version npm serves or will serve: only `X.Y.Z-<prerelease>` (`-dev.N`). A plain version published
+ * here before npm served it kept other contents under the same number, and every install on this machine got those instead of npm's. An app's own packages never go to npm and keep
+ * their committed version.
+ */
+export const judgeHarnessVersion = (name: string, version: string, served: NpmCopy | undefined): void => {
+    if (served !== undefined) throw new Refusal("PUBLISH_LOCAL_VERSION_TAKEN", `npm already serves ${name}@${version}: the local registry hands that one out. Publish a change of it under a -dev.N version (starci npm publish-dev, or set ${version}-dev.1 in package.json)`)
+    if (!version.includes("-")) throw new Refusal("PUBLISH_LOCAL_VERSION_PLAIN", `${name}@${version} is a release number, which only npm's publish may fill: set ${version}-dev.1 (the next free N) in package.json, or run starci npm publish-dev`)
+}
+
 /** What planning a publish asks of the world: the copy npm serves of a version, and the versions the local registry lists (undefined while it is down). The specs replace it. */
 export interface PlanQuestions {
     readonly served: (name: string, version: string) => Promise<NpmCopy | undefined>
@@ -79,10 +89,11 @@ export interface PlanQuestions {
 }
 
 /** The plan of one package: the version committed in its folder, judged against what npm serves of it, and whether the registry already lists it. */
-export const planOne = async (root: string, pkg: WorkspacePackage, asked: PlanQuestions): Promise<Planned> => {
+export const planOne = async (root: string, pkg: WorkspacePackage, asked: PlanQuestions, line: "harness" | "app" = "app"): Promise<Planned> => {
     const file = join(pkg.dir, "package.json")
     const version = parseManifest(readFileSync(file, "utf8"), file).version ?? pkg.version
     const served = await asked.served(pkg.name, version)
+    if (line === "harness") judgeHarnessVersion(pkg.name, version, served)
     const npm = judgeVersion(pkg.name, version, await sourceDigest(root, pkg.relativeDir), served)
     const replaces = asked.listed === undefined ? undefined : (await asked.listed(pkg.name)).includes(version)
     return { package: pkg.name, version, dir: pkg.relativeDir, npm, replaces, served, pins: [], pinned: new Map() }
@@ -205,16 +216,17 @@ const chosenPackages = async (root: string, all: readonly WorkspacePackage[], na
 
 /**
  * `starci npm publish-local`: builds the packages this checkout changed (or the ones `--package` names) and publishes each to the npm
- * registry on this machine under the version committed in git, so an app installs it with `starci npm install-local` and the pins, the peer
- * ranges and the cache keys are the ones the npm build will have. A version npm serves is published only when npm's copy carries the same
- * source digest (`judgeVersion`); a rebuild of a version replaces the registry's copy. Dry until `--execute`. It is not a release: nothing
+ * registry on this machine under the version in its package.json, so an app installs it with `starci npm install-local`. A package of the
+ * harness is published only under a prerelease npm does not serve (`judgeHarnessVersion`: a release number is npm's to fill); an app's own
+ * package under its committed version, one npm serves only when npm's copy carries the same source digest (`judgeVersion`). A rebuild of a
+ * version replaces the registry's copy. Dry until `--execute`. It is not a release: nothing
  * reaches npm, and no committed file changes. An app (a repository whose hfs.json declares `publishes`) publishes exactly the workspace
  * package folders it declares there, under the same rules; a package it does not declare is refused PUBLISH_LOCAL_UNDECLARED, and a repository
  * that is neither a harness checkout nor declares `publishes` PUBLISH_LOCAL_NOT_HARNESS.
  */
 export const npmPublishLocalVerb = defineVerb({
     path: ["npm", "publish-local"],
-    summary: "build the packages changed here (or --package) and publish each to a registry on this machine (127.0.0.1 only) under the version committed in git (refused when npm serves that version with other content), for starci npm install-local; an app whose hfs.json declares publishes publishes exactly the package folders it declares; dry until --execute",
+    summary: "build the packages changed here (or --package) and publish each to a registry on this machine (127.0.0.1 only) under the version in its package.json (a harness package only under a -dev.N version npm does not serve), for starci npm install-local; an app whose hfs.json declares publishes publishes exactly the package folders it declares; dry until --execute",
     effect: "host",
     roles: EVERYONE,
     schema: "starci/npm-publish-local",
@@ -235,7 +247,7 @@ export const npmPublishLocalVerb = defineVerb({
         const state = await registryState()
         const live = state === "up"
         const asked: PlanQuestions = { served: (name, version) => npmCopy(root, name, version), listed: live ? (name) => registryVersions(name, port, root) : undefined }
-        const rows = await pinRows(await inOrder(chosen, (pkg) => planOne(root, pkg, asked)), all.filter(shippable), asked.listed)
+        const rows = await pinRows(await inOrder(chosen, (pkg) => planOne(root, pkg, asked, declared === undefined ? "harness" : "app")), all.filter(shippable), asked.listed)
         const order = declared === undefined ? await globalOrder(root) : appBuildOrder(chosen)
         const due = rows.toSorted((left, right) => order.indexOf(left.dir) - order.indexOf(right.dir))
         const peerLine: PeerLineVerdict = declared === undefined && (live || flags.execute) ? await peerLineOf(all, due, port) : { refused: [], warned: [] }

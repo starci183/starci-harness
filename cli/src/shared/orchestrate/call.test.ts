@@ -56,8 +56,8 @@ void test("a step is read as the command line a person types, and the command is
     assert.deepEqual(context.step, { kind: "build", env: { A: "1" }, timeoutMs: 5000, maxOutputBytes: 9, restartable: false, priority: 2 })
     // It prints nothing of its own: the answer is the orchestrator's to show.
     assert.deepEqual([context.json, context.cwd, context.verbs], [true, store.dir, verbs])
-    await call(step("app check", ["--level", "dev", "--help"]))()
-    assert.deepEqual([last().path, last().flags], ["app check", { args: ["--level", "dev", "--help"] }])
+    await call(step("app check", ["--gate", "lint", "--help"]))()
+    assert.deepEqual([last().path, last().flags], ["app check", { args: ["--gate", "lint", "--help"] }])
     await call(step("check one", ["a.ts"]))()
     assert.deepEqual(last().flags, { file: "a.ts" })
 })

@@ -12,5 +12,5 @@ export function safeSecretFinding(finding: Finding): Finding {
 
 /** The records as the secrets cache stores them: each finding safe, no `data`. */
 export function safeSecretRecords(records: readonly CacheRecord[]): CacheRecord[] {
-  return records.map((record) => ({ path: record.path, step: record.step, hash: record.hash, findings: record.findings.map(safeSecretFinding) }));
+  return records.map((record) => ({ path: record.path, step: record.step, hash: record.hash, findings: record.findings.map(safeSecretFinding), ...(record.under === undefined ? {} : { under: record.under }) }));
 }

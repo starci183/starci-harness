@@ -10,6 +10,7 @@ import { appDeclaration } from "../../eslint-canon-be/fixtures/app.ts"
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { crossFileInputs } from "./lib/cross-file-inputs.ts"
 import { noFractionalStep, noUnresolvedTokenClass, rules } from "./tokens.ts"
 
 const tester = slotTester()
@@ -77,6 +78,18 @@ const themedTester = new RuleTester({
   settings: { starci: { hfs: hfsFromDeclaration(appDeclaration("fe", FE_DECLARATION), THEMED) } },
 })
 
+test("the token reader declares the two slots of just the file's app, even when absent", () => {
+  const hfs = hfsFromDeclaration(appDeclaration("fe", FE_DECLARATION), THEMED)
+  const input = crossFileInputs.find(({ rule }) => rule === "no-unresolved-token-class")
+  for (const app of ["web", "admin"]) {
+    const source = `apps/${app}/src/features/pages/Reader/component.tsx`
+    assert.deepEqual(input?.targets?.(source, hfs).map((file) => file.replaceAll("\\", "/")), [
+      `apps/${app}/src/app/globals.css`, `apps/${app}/src/modules/brand/brand.css`,
+    ])
+  }
+  assert.deepEqual(input?.targets?.("packages/ui/src/index.ts", hfs), [])
+})
+
 test("a class naming a theme token is dead unless the theme defines it", () => {
   themedTester.run("no-unresolved-token-class", noUnresolvedTokenClass, {
     valid: [
@@ -93,6 +106,8 @@ test("a class naming a theme token is dead unless the theme defines it", () => {
       { filename: `${THEMED}/apps/web/src/lib/x.ts`, code: 'const M = "max-w-app-xl"' },
     ],
     invalid: [
+      { filename: `${THEMED}/apps/web/src/features/pages/Reader/component.tsx`, code: String.raw`const M = "max-\u0077-app-xl"`, errors: [{ messageId: "unresolved" }] },
+      { filename: `${THEMED}/apps/web/src/features/pages/Reader/component.tsx`, code: 'const M = <p className="max-&#119;-app-xl" />', errors: [{ messageId: "unresolved" }] },
       // another app has its own stylesheet: this one's token does not resolve there
       { filename: `${THEMED}/apps/admin/src/features/pages/Reader/component.tsx`, code: 'const M = "max-w-app-sm"', errors: [{ messageId: "unresolved" }] },
       {

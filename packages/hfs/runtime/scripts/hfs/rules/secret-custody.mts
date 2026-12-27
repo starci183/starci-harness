@@ -2,14 +2,13 @@
 // HFS_PLAINTEXT_SECRET judgement, then adds the reduced custody tree and provider-shaped literals
 // in the trees that hold no secret at all (fe/ and db/). Findings name shapes, never captured values.
 import { Buffer } from 'node:buffer';
-import { secretFindings } from './secrets.mjs';
+import { secretFindings, secretReadsContent } from './secrets.mjs';
 import { found, readText } from './read.mjs';
 import type { Finding, Parsed, Repo } from './rule-types.mjs';
 import { UNIT_PATH_SOURCE } from '../../lib/stack-units.mjs';
 
 const SECRET_CUSTODY = 'HFS_SECRET_CUSTODY';
 
-const LOCKFILE = /(^|\/)package-lock\.json$/u;
 const ROOT_ENV = /^\.env(?:\..*)?$/iu;
 const SECRETS_ENV = /^secrets\.env$/iu;
 const SECRETS_DIRECTORY = /^\.secrets(?:\/|$)/iu;
@@ -64,7 +63,7 @@ function custodyPathFinding(file: string, repo: Repo, findings: Finding[]) {
 }
 
 function providerSecretFindings(repoRoot: string, file: string, repo: Repo, findings: Finding[]) {
-  if (!inSecretFreeTree(repo, file) || LOCKFILE.test(file)) return;
+  if (!inSecretFreeTree(repo, file) || !secretReadsContent(file)) return;
   const text = readText(repoRoot, file);
   if (text === null) return;
   const seen = new Set();

@@ -1,4 +1,8 @@
-ask: "Why does the hook not check again after the gate of the lane?"
+ask: "What does a push reuse after the gate of the lane?"
 answer: >-
-  A green fast run on a clean tree is remembered by its content, the harness version and `origin/dev`, so the hook of the push that follows finds
-  it. One push is judged once.
+  Except for the standing hotfix pass, the hook runs the whole check under the active profile. Main and release tags use the main profile.
+  Each gate reuses every result whose inputs still match.
+  A clean Git tree can lose a generated file or gain a new import target. The install, current inputs and any work with incomplete evidence
+  must still be checked, including when the landing commit has the same tree.
+held: ["`cli/src/command/app/check-run.ts`"]
+see: [lane/check/levels, lane/cache/what-is-reused]

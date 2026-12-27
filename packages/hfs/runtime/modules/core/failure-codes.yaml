@@ -272,7 +272,7 @@ BE_APP_BOOT_PROOF_MISSING:
     - "Thiếu provider, thiếu export của module, hoặc import vòng giữa các tệp làm kiểu tham số thành undefined (vòng provider là BE_DI_RING)"
     - "Thiếu AppModule, dữ liệu mẫu cho đăng ký động hoặc đối tượng thay thế hạ tầng"
     - "Tiến trình chứng minh ghép nối thất bại hoặc hết thời gian"
-  nextStep_vi: "Sửa đăng ký và phạm vi provider trong AppModule thật, cung cấp dữ liệu mẫu cùng đối tượng thay thế hạ tầng rồi chạy lại starci app check --gate wiring."
+  nextStep_vi: "Sửa đăng ký và phạm vi provider trong AppModule thật, cung cấp dữ liệu mẫu cùng đối tượng thay thế hạ tầng rồi chạy lại starci app ci boot."
   kind: check-finding
 
 BE_APP_BUSINESS_ROLE:
@@ -359,7 +359,7 @@ BE_BOOT_ENTRY_FAILED:
     - "Một provider tiêm token mà module của nó không import, vì module cung cấp token không export token đó (UnknownDependenciesException)"
     - "Thiếu module, export hoặc factory mà khai báo boot nêu tên, hoặc tệp module không còn"
     - "Vòng phụ thuộc hay module không xác định khi gốc này ghép các module theo cách khác AppModule của proof"
-  nextStep_vi: "Đọc thông báo Nest trong phát hiện, thêm export hoặc import còn thiếu rồi chạy lại starci app check --gate hfs."
+  nextStep_vi: "Đọc thông báo Nest trong phát hiện, thêm export hoặc import còn thiếu rồi chạy lại starci app ci boot."
   kind: check-finding
 
 BE_BOOT_ENTRY_UNJUDGED:
@@ -369,7 +369,7 @@ BE_BOOT_ENTRY_UNJUDGED:
   causes_vi:
     - "Bộ kiểm tra cấu hình cần biến môi trường mà hfs.json sides.be.apps[].boot.env chưa giả lập"
     - "Một import của tệp module ném lỗi khi tải"
-  nextStep_vi: "Khai báo biến còn thiếu trong boot.env bằng giá trị giả không phải bí mật, hoặc sửa import, rồi chạy lại starci app check --gate hfs."
+  nextStep_vi: "Khai báo biến còn thiếu trong boot.env bằng giá trị giả không phải bí mật, hoặc sửa import, rồi chạy lại starci app ci boot."
   kind: check-finding
 
 BE_CLI_BOOTSTRAP:
@@ -587,7 +587,7 @@ BE_DI_RING:
     - "Một token cổng được gắn bằng { provide: TOKEN, useExisting: X } vào một provider X mà X (trực tiếp hoặc gián tiếp) lại tiêm nơi tiêu thụ token đó"
     - "Hai hoặc nhiều service tiêm lẫn nhau theo vòng, kể cả khi một cạnh là @Optional() nhưng vẫn được cung cấp"
     - "Một factory trong danh sách inject của nó cần provider đang cần chính factory đó"
-  nextStep_vi: "Đặt cổng lên provider riêng của nó: gắn token vào một provider mà phần triển khai không tiêm nơi tiêu thụ token (contexts/code/be/injection/ring.yaml), rồi chạy lại starci app check --gate wiring. Không dùng forwardRef (R85)."
+  nextStep_vi: "Đặt cổng lên provider riêng của nó: gắn token vào một provider mà phần triển khai không tiêm nơi tiêu thụ token (contexts/code/be/injection/ring.yaml), rồi chạy lại starci app ci boot. Không dùng forwardRef (R85)."
   kind: check-finding
 
 BE_ENTITY_IN_CONTRACT:
@@ -1628,7 +1628,7 @@ BOOT_PROOF_TIMEOUT:
   meaning_vi: "Tiến trình chứng minh ghép nối Nest chạy quá ngân sách thời gian riêng của nó (STARCI_BOOT_PROOF_TIMEOUT_MS, lấy từ bootProofTimeoutSeconds của .config/heavy.yaml) cả lần đầu lẫn lần thử lại. Đây không phải lỗi ghép nối: máy đang quá tải nên chưa phán được."
   causes_vi:
     - "Máy chủ đang chạy nhiều lệnh nặng cùng lúc nên trình biên dịch TypeScript của bằng chứng chạy quá chậm"
-  nextStep_vi: "Chạy lại starci app check --gate wiring khi máy rảnh hơn; nếu vẫn hết thời gian khi máy rảnh, nâng bootProofTimeoutSeconds trong .config/heavy.yaml."
+  nextStep_vi: "Chạy lại starci app ci boot khi máy rảnh hơn; nếu vẫn hết thời gian khi máy rảnh, nâng bootProofTimeoutSeconds trong .config/heavy.yaml."
   kind: check-finding
 
 CI_DECLARATION_DRIFT:
@@ -1665,7 +1665,7 @@ DB_FUNCTION_MISSING:
   meaning_vi: "File `<path>` gọi theo tên một hàm (ví dụ `public.queue_write`) mà không migration đang hiệu lực nào tạo ra. Code vẫn biên dịch và unit spec vẫn xanh, nhưng lần gọi đầu tiên sẽ lỗi."
   causes_vi:
     - "Vi phạm R332: một năng lực (queue, jobs, event bus) được chép sang mà thiếu migration của nó, thường là khi tách database."
-  nextStep_vi: "Thêm migration của năng lực đó vào `db/migrations/<database>/` của database mà lời gọi chạy trên đó (mẫu: queue-outbox.sql.tpl, jobs.sql.tpl, jobs-retry.sql.tpl), đúng schema của database."
+  nextStep_vi: "Thêm migration của năng lực đó vào `db/migrations/<database>/` của database mà lời gọi chạy trên đó (mẫu: queue-outbox.sql.tpl, jobs.sql.tpl, jobs-retry.sql.tpl, jobs-not-now.sql.tpl), đúng schema của database."
   kind: check-finding
 
 BE_WORKER_START_EXIT:
@@ -4613,6 +4613,15 @@ HFS_CONCEPT_UNCATALOGUED:
   kind: check-finding
   localOnly: true
 
+HFS_TECH_DEBT:
+  title: "A known debt is of another form, stale, or due"
+  title_vi: "Tệp nợ kỹ thuật sai dạng, đã cũ hoặc đã tới hạn"
+  meaning_vi: "`.starcistacks/tech-debt/<id>.yaml` không theo schema `starci/tech-debt` (thiếu trường, thừa trường, sai giá trị), tên không phải id kebab-case, thư mục chứa tệp khác, `paths` trỏ tới đường dẫn không còn, phiên bản đang phát hành đã tới `review`, hoặc `moved` không kết thúc ở `review` hay không ghi lý do. Trường hợp tới hạn chặn mọi lần check, kể cả khi landing."
+  causes_vi:
+    - "Vi phạm R467 (contexts/project/work/tech-debt.yaml): sửa hoặc xóa mã mà không sửa tệp nợ, hoặc nâng phiên bản tới `review` khi nợ chưa trả."
+  nextStep_vi: "Làm theo thông báo: sửa tệp đúng dạng; sửa `paths` hoặc xóa tệp khi nợ đã hết; khi tới hạn thì trả nợ rồi xóa tệp, hoặc dời `review` và thêm `{ from, to, why }` vào `moved`."
+  kind: check-finding
+
 HFS_GATE_DECLARATION_INVALID:
   title: "An app switches off a gate it may not, with no reason, or names no gate"
   title_vi: "Một app tắt gate không được tắt, tắt không nêu lý do, hoặc khai một id không phải gate"
@@ -4950,6 +4959,15 @@ STACKS_IMAGE_JOB_INVALID:
     - "Vi phạm R294: images.jobs được kiểm bằng đúng normalizeImageJobs mà template dùng để dựng images.yml."
     - "Tên job không có thư mục image tương ứng nên images.yml không có Dockerfile để dựng."
   nextStep_vi: "Tạo .starcistacks/images/<tên>/Dockerfile (mọi FROM ghim digest) hoặc bỏ tên khỏi images.jobs; db và storage do harness quản lý, không khai ở đây."
+
+STACKS_IMAGE_CHECK_INVALID:
+  title: "The images.checks block of application-stacks.yaml is not coherent"
+  title_vi: "Khối images.checks trong application-stacks.yaml không nhất quán"
+  meaning_vi: "images.checks (script chạy trên image vừa dựng, trước khi đẩy lên registry) không phải bảng tên image -> đường dẫn script .sh, gọi tên một image app không khai, hoặc script không tồn tại."
+  causes_vi:
+    - "Vi phạm R294: images.checks được kiểm bằng đúng normalizeImageChecks mà template dùng để dựng bước kiểm trong images.yml."
+    - "Script bị đổi tên hay xóa mà khai báo vẫn trỏ tới: images.yml sẽ đỏ ở mỗi image đó."
+  nextStep_vi: "Sửa mục thành <tên image>: <đường dẫn tới script .sh có thật trong repo>, hoặc bỏ mục khỏi images.checks."
 
 STACKS_IMAGE_CHART_INVALID:
   title: "The images.charts list of application-stacks.yaml is not coherent"

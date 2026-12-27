@@ -38,10 +38,12 @@ describe("the jobs", () => {
         jobs.settled({ ...run, failureClass: "code" })
         jobs.settled({ ...run, outcome: "parked" })
         jobs.settled({ queue: "mail", job: "receipt", outcome: "lost", seconds: 1 })
+        jobs.settled({ queue: "mail", job: "receipt", outcome: "put-back", seconds: 1 })
         jobs.pickedUp("mail", 3)
         assert.deepEqual(captured, [[cause, { source: "job", name: "receipt", queue: "mail", correlationId: "req-1" }], [cause, { source: "job", name: "receipt", queue: "mail", correlationId: "req-1" }]])
         assert.deepEqual(await series("starci_jobs_retries_total"), ["starci_jobs_retries_total{queue=\"mail\"} 2"])
         assert.deepEqual(await series("starci_jobs_lease_lost_total"), ["starci_jobs_lease_lost_total{queue=\"mail\"} 1"])
+        assert.deepEqual((await series("starci_jobs_duration_seconds_count")).filter((line) => line.includes("put-back")).length, 1)
         assert.deepEqual(await series("starci_jobs_pickup_seconds_count"), ["starci_jobs_pickup_seconds_count{queue=\"mail\"} 1"])
     })
 
@@ -66,15 +68,19 @@ describe("the jobs", () => {
         const { jobs, series } = world()
         let reads = 0
         const state: JobsState = {
-            queues: [{ queue: "mail", parked: 2, outboxPending: 1, outboxOldestSeconds: 9 }],
+            queues: [{ queue: "mail", parked: 2, putBack: 3, putBackOldestSeconds: 1200, outboxPending: 1, outboxOldestSeconds: 9 }, { queue: "old", parked: 0, outboxPending: 0 }],
             schedules: [{ schedule: "night", lastSuccessAt: new Date(5000), everySeconds: 60 }, { schedule: "never" }],
         }
         jobs.state(() => { reads += 1; return Promise.resolve(state) })
         jobs.backlog(() => Promise.resolve([{ queue: "mail", count: 4 }]))
-        const all = (await Promise.all(["starci_jobs_parked{", "starci_outbox_", "starci_jobs_oldest_waiting_seconds{", "starci_schedule_", "starci_jobs_backlog{"].map((name) => series(name)))).flat()
+        const all = (await Promise.all(["starci_jobs_parked{", "starci_jobs_put_back", "starci_outbox_", "starci_jobs_oldest_waiting_seconds{", "starci_schedule_", "starci_jobs_backlog{"].map((name) => series(name)))).flat()
         assert.deepEqual(all, [
             "starci_jobs_parked{queue=\"mail\"} 2",
+            "starci_jobs_parked{queue=\"old\"} 0",
+            "starci_jobs_put_back{queue=\"mail\"} 3",
+            "starci_jobs_put_back_oldest_seconds{queue=\"mail\"} 1200",
             "starci_outbox_pending{queue=\"mail\"} 1",
+            "starci_outbox_pending{queue=\"old\"} 0",
             "starci_outbox_oldest_seconds{queue=\"mail\"} 9",
             "starci_schedule_last_success_timestamp_seconds{schedule=\"night\"} 5",
             "starci_schedule_interval_seconds{schedule=\"night\"} 60",

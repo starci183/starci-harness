@@ -8,7 +8,7 @@ import { NODE_IMAGE } from '../runtime/scripts/hfs/rules/docker.mjs';
 const TEMPLATES = ['be/image/api', 'be/image/cli', 'be/image/worker', 'be/skeleton/apps/api'];
 
 test('the canon node image is 22.20 on alpine', () => {
-  assert.equal(NODE_IMAGE, 'node:22.20.0-alpine3.21');
+  assert.equal(NODE_IMAGE, 'node:22.24.0-alpine3.24');
 });
 
 test('an image template names no page the harness does not hold', () => {

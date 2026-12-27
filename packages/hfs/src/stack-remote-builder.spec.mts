@@ -31,6 +31,7 @@ type AppSource = NonNullable<NonNullable<Parameters<typeof renderTargets>[2]>['s
 
 const environment = (name: string, platforms = ['linux/amd64']) => ({ name, auto: true, approval: 'none' as const, platforms });
 const STACK: DeclaredStack = {
+  registry: declaredStack({ images: { registry: { host: 'ghcr.io', visibility: 'public' } } }).registry ?? null,
   images: [{ service: 'api', app: 'core', buildArgs: false, sealed: false }, { service: 'web', app: 'web', buildArgs: true, sealed: true }],
   passEnv: [],
   imageEnvironments: { 'prod/app': ['core', 'web'] },
@@ -77,8 +78,10 @@ test('with ci.imageBuilder remote every image job tries the remote builder first
     assert.equal(steps[setup].if, "${{ steps.builder.outputs.remote != 'true' }}");
     assert.equal(steps[cleanup].if, "${{ always() && steps.builder.outputs.remote == 'true' }}");
     const step = steps[remote];
-    assert.deepEqual(Object.values(step.env).map(String), BUILDER_SECRETS.map((name) => `\${{ secrets.${name} }}`));
-    assert.deepEqual(step.env, { BUILDER_KEY: '${{ secrets.STARCI_BUILDER_SSH_KEY }}', BUILDER_HOST: '${{ secrets.STARCI_BUILDER_HOST }}', BUILDER_KNOWN_HOSTS: '${{ secrets.STARCI_BUILDER_KNOWN_HOSTS }}' });
+    const trusted = "!startsWith(github.event_name, 'pull_request') && !startsWith(github.ref, 'refs/pull/')";
+    assert.equal(step.if, `\${{ ${trusted} }}`, 'a pull request uses the fallback without any remote secrets');
+    assert.deepEqual(Object.keys(step.env), ['BUILDER_KEY', 'BUILDER_HOST', 'BUILDER_KNOWN_HOSTS']);
+    assert.deepEqual(Object.values(step.env), BUILDER_SECRETS.map((name) => `\${{ ${trusted} && secrets.${name} || '' }}`));
     const run = String(step.run);
     assert.ok(run.includes(RUNNER_FALLBACK));
     assert.ok(run.includes(`docker buildx create --name "$name" --driver remote ssh://${REMOTE_BUILDER.user}@${REMOTE_BUILDER.alias}`));

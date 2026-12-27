@@ -1,11 +1,11 @@
 ask: "Which gates run at which moment?"
 rows:
   - when: "`git commit`"
-    then: "the staged level: the rules one file alone decides (secrets, bypass markers), and the managed files against their templates"
-  - { when: "a push of `dev` or a lane branch, the gate of a lane", then: the fast level }
-  - { when: "a push of `main` or of a tag, any other branch, a release", then: "the full level: every gate" }
+    then: "the staged guard, which is no level of the check: the rules one file alone decides (secrets, bypass markers, a colour in a canvas generator), and the managed files against their templates"
+  - { when: "the gate of a lane, a push of any branch or tag, a release, CI", then: "the one check: the whole app check against production's rules, over the whole tree, every record that still stands reused" }
+  - { when: "the audit and the Sonar server's answer on a person's computer", then: "only when `--gate audit` or `--gate sonar` names them; CI asks them on every push of `dev` and `main`" }
 why: >-
-  The levels are split by cost and never by subject. What reading a file can find is found in seconds, at the first gate, and never after an hour of
-  CI.
-held: ["`packages/hfs/cache/gate-cost.mts`", "`check-static-level.spec.mts`"]
-see: [lane/check/fast-level, lane/check/full-level]
+  A record makes a gate cost what changed, so nothing is left out to save time. The audit and the Sonar server ask an outside service, and a service that
+  is down must not stop a landing on `dev`.
+held: ["`packages/hfs/cache/outside-gates.mts`", "`packages/hfs/src/check-one-level.spec.mts`", "`cli/src/command/app/check-run.ts`"]
+see: [lane/check/whole-check, lane/check/once-per-push]

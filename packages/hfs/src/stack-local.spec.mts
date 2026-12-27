@@ -188,9 +188,9 @@ test('up --execute runs the steps in order, hands custody over as files, and a s
   assert.equal(first, 0, h.err.join(''));
   const steps = h.calls.map((call) => `${call.command} ${call.args.filter((arg) => !arg.includes(path.sep)).join(' ')}`);
   const index = (needle: string): number => steps.findIndex((step) => step.includes(needle));
-  assert.ok(index('npm') >= 0 && index('npm') < index('up -d --build db'), 'setup before the services');
-  assert.ok(steps.some((step) => /compose.* up -d --build db$/u.test(step) || step.includes('up -d --build db')), 'a changed build input rebuilds: compose up carries --build');
-  assert.ok(index('up -d --build db') > 0 && index('exec -T db') > index('up -d --build db'), 'the database role is provisioned after the service is up');
+  assert.ok(index('npm') >= 0 && index('npm') < index('up -d --no-build db'), 'setup before the services');
+  assert.ok(steps.some((step) => /compose.* up -d --no-build db$/u.test(step) || step.includes('up -d --no-build db')), 'startup never builds an undeclared image');
+  assert.ok(index('up -d --no-build db') > 0 && index('exec -T db') > index('up -d --no-build db'), 'the database role is provisioned after the service is up');
   assert.deepEqual(record, ['migrate DATABASE_URL true']);
   const sql = h.calls.filter((call) => call.args.includes('exec')).map((call) => String(call.input));
   assert.match(sql[0] as string, /CREATE DATABASE "demo_dev_app"/u);
@@ -463,7 +463,7 @@ test('up with a declared baseline starts the database service alone, adopts it, 
   assert.equal(code, 0, h.err.join(''));
   assert.deepEqual(record, ['adopt DATABASE_URL true', 'migrate'], 'adopt runs before migrate');
   const steps = h.calls.map((call) => call.args.join(' '));
-  assert.ok(steps.findIndex((step) => step.includes('up -d --build db')) < steps.findIndex((step) => step.includes('exec -T db')), 'the database service is up before it is provisioned');
+  assert.ok(steps.findIndex((step) => step.includes('up -d --no-build db')) < steps.findIndex((step) => step.includes('exec -T db')), 'the database service is up before it is provisioned');
   assert.match(h.out.join(''), /adopt: core adopted: the history holds/u);
   const refused = host(root);
   const migrated: string[] = [];
@@ -568,15 +568,15 @@ test('a service declared after: migrate starts once the database is migrated and
   const dry = host(root);
   assert.equal(await run(root, ['up', '--env', 'dev/app'], dry), 0, dry.err.join(''));
   const plan = dry.out.join('');
-  assert.match(plan, /plan services: compose up -d --build db \(wait healthy\), mail \(wait healthy\) /u, 'the early services leave the after-migrate one out');
-  assert.ok(plan.indexOf('then starci app db migrate') < plan.indexOf('plan service after migrate: compose up -d --build cdc'), 'the plan names it after the migrate');
+  assert.match(plan, /plan services: compose up -d --no-build db \(wait healthy\), mail \(wait healthy\) /u, 'the early services leave the after-migrate one out');
+  assert.ok(plan.indexOf('then starci app db migrate') < plan.indexOf('plan service after migrate: compose up -d --no-build cdc'), 'the plan names it after the migrate');
   const h = host(root);
   let migrated = -1;
   assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], h, { migrate: async () => { migrated = h.calls.length; return 0; } }), 0, h.err.join(''));
   const steps = h.calls.map((call) => call.args.join(' '));
-  const mail = steps.findIndex((step) => step.endsWith('up -d --build mail'));
+  const mail = steps.findIndex((step) => step.endsWith('up -d --no-build mail'));
   const runner = steps.findIndex((step) => step.includes('typeorm.mjs'));
-  const cdc = steps.findIndex((step) => step.endsWith('up -d --build cdc'));
+  const cdc = steps.findIndex((step) => step.endsWith('up -d --no-build cdc'));
   const level = steps.findIndex((step) => step.includes('create table if not exists public.starci_seed_receipts'));
   assert.ok(mail >= 0 && mail < migrated, `the other services start before the migrate (mail ${String(mail)}, migrate ${String(migrated)})`);
   assert.ok(runner >= migrated && cdc > runner && level > cdc, `migrate ${String(migrated)} < always runner ${String(runner)} < cdc ${String(cdc)} < seed levels ${String(level)}`);
@@ -584,7 +584,7 @@ test('a service declared after: migrate starts once the database is migrated and
   // An already migrated database runs the same order: the migrate is a no-op and the service starts after it.
   const again = host(root);
   assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], again), 0, again.err.join(''));
-  assert.ok(again.calls.some((call) => call.args.join(' ').endsWith('up -d --build cdc')));
+  assert.ok(again.calls.some((call) => call.args.join(' ').endsWith('up -d --no-build cdc')));
 });
 
 test('after is judged: migrate only, and never on the database service', () => {
@@ -936,4 +936,70 @@ test('the edge forwards to a web only once its page and Grammar CSS answer, and 
   successor.closeAllConnections();
   await until(() => status().live === false, 'a web that stops answering sends the edge back to the updating page');
   assert.equal((await get()).status, 503);
+});
+
+function customImage(root: string, hostName?: string): void {
+  const dir = path.join(root, '.starcistacks');
+  if (hostName) fs.appendFileSync(path.join(dir, 'application-stacks.yaml'), `images:\n  devRegistry: {host: "${hostName}"}\n`);
+  fs.writeFileSync(path.join(dir, 'dev/app/infra/compose/compose.yaml'), 'services:\n  db: {build: ., image: external.invalid/db}\n  mail: {image: mail}\n');
+}
+
+test('a dev build needs a declared loopback registry, even for up, and takes no remote builder', async (t) => {
+  for (const name of [undefined, 'registry.starci.org', '127.0.0.1:65536', '127.0.0.1:5000/other', 'localhost:5000']) {
+    const root = app(t);
+    customImage(root, name);
+    for (const action of ['build', 'up', 'prepare']) {
+      const h = host(root);
+      assert.equal(await run(root, [action, '--env', 'dev/app', '--execute'], h), 2);
+      assert.match(h.err.join(''), /images\.devRegistry\.host/u);
+      assert.equal(h.calls.length, 0);
+    }
+  }
+  const root = app(t);
+  customImage(root, '127.0.0.1:5000');
+  const h = host(root);
+  assert.equal(await run(root, ['build', '--env', 'dev/app', '--builder-host', 'remote'], h), 2);
+  assert.equal(h.calls.length, 0);
+});
+
+test('dev builds only custom images, publishes to the declared host, and starts the same image without a second build', async (t) => {
+  const root = app(t);
+  customImage(root, '127.0.0.1:5000');
+  const dry = host(root);
+  assert.equal(await run(root, ['build', '--env', 'dev/app'], dry), 0);
+  assert.match(dry.out.join(''), /127\.0\.0\.1:5000\/demo\/db:/u);
+  assert.equal(dry.calls.length, 0);
+  for (const action of ['build', 'up', 'prepare']) {
+    const h = host(root);
+    Object.assign(h.io.env, { DOCKER_HOST: 'ssh://remote', DOCKER_CONTEXT: 'remote', BUILDKIT_HOST: 'tcp://remote', BUILDX_BUILDER: 'remote' });
+    assert.equal(await run(root, [action, '--env', 'dev/app', '--execute'], h), 0, h.err.join(''));
+    const calls = h.calls.filter((call) => call.command === 'docker' && call.args.some((arg) => ['build', 'push', 'up'].includes(arg)));
+    assert.deepEqual(calls.map((call) => call.args.slice(-2)), [['build', 'db'], ['push', '127.0.0.1:5000/demo/db:dev-app'], ...(action === 'up' ? [['--no-build', 'db']] : [])]);
+    for (const call of h.calls.filter((item) => item.command === 'docker')) {
+      assert.equal(call.env?.DOCKER_CONTEXT, 'default');
+      assert.equal(call.env?.BUILDX_BUILDER, 'default');
+      assert.ok(!call.env?.DOCKER_HOST && !call.env?.BUILDKIT_HOST);
+    }
+  }
+});
+
+test('a failed push stops before startup and removes the temporary local image override', async (t) => {
+  const root = app(t);
+  customImage(root, '127.0.0.1:5000');
+  const h = host(root);
+  const spawn = h.io.spawn;
+  let override = '';
+  h.io.spawn = ((command: string, args: readonly string[], options: { env?: NodeJS.ProcessEnv; background?: boolean } = {}) => {
+    if (command === 'docker' && args.includes('build')) {
+      override = String(args[args.lastIndexOf('-f') + 1]);
+      assert.deepEqual(JSON.parse(fs.readFileSync(override, 'utf8')), { services: { db: { image: '127.0.0.1:5000/demo/db:dev-app', pull_policy: 'never' } } });
+    }
+    if (command === 'docker' && args[0] === 'push') return { status: 1, stdout: '', stderr: 'private detail' };
+    return spawn(command, args, options);
+  }) as Spawn;
+  assert.equal(await run(root, ['up', '--env', 'dev/app', '--execute'], h), 1);
+  assert.match(h.err.join(''), /push failed/u);
+  assert.doesNotMatch(h.err.join(''), /private detail/u);
+  assert.ok(override && !fs.existsSync(override));
+  assert.equal(h.calls.some((call) => call.args.includes('up')), false);
 });

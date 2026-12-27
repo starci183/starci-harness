@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import type { Orchestrate } from '../runtime/scripts/api/node/plan.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { isValidCiDeclaration, readCiDeclaration, sealedKeyNames, serviceBindings, serviceCredentialNames, runtimeGranted } from '../runtime/scripts/hfs/ci-declaration.mjs';
 import { repositoryName, identityQueryEnvironment } from '../runtime/scripts/hfs/repo-identity.mjs';
@@ -18,6 +19,7 @@ export const COMMANDS: Record<string, string[]> = {
   'var set': ['env', 'value', 'repo', 'execute'],
   'var sync': ['execute', 'repo'],
   verify: ['json', 'repo'],
+  boot: [],
 };
 export const BOOLEAN = new Set(['dependabot', 'execute', 'json', 'from-custody']);
 
@@ -25,7 +27,7 @@ export const BOOLEAN = new Set(['dependabot', 'execute', 'json', 'from-custody']
 function parse(argv: readonly string[]): { command: string; options: CiOptions; name: string } {
   const command = argv[0] === 'verify' ? 'verify' : argv.slice(0, 2).join(' ');
   const allowed = COMMANDS[command];
-  if (!allowed) throw refuse('CI_USAGE', 'use secret set, var set, var sync or verify');
+  if (!allowed) throw refuse('CI_USAGE', 'use boot, secret set, var set, var sync or verify');
   const positional: string[] = [], options: Record<string, string | boolean> = {};
   for (let i = command === 'verify' ? 1 : 2; i < argv.length; i += 1) {
     const arg = argv[i] as string, match = /^--([^=]+)(?:=(.*))?$/s.exec(arg);
@@ -49,11 +51,12 @@ function parse(argv: readonly string[]): { command: string; options: CiOptions; 
 }
 
 /** Manifest and sealed key reads remain offline; only github.mts may invoke the GitHub CLI. */
-export async function ciMain(argv: string[], { cwd = process.cwd(), stdout = (s: string): unknown => process.stdout.write(s), stderr = (s: string): unknown => process.stderr.write(s), stdin, env = process.env, tools = {}, hostIdentity, sops, platform = process.platform, inputRedirected }: {
+export async function ciMain(argv: string[], { cwd = process.cwd(), stdout = (s: string): unknown => process.stdout.write(s), stderr = (s: string): unknown => process.stderr.write(s), stdin, env = process.env, tools = {}, orchestrate, hostIdentity, sops, platform = process.platform, inputRedirected }: {
   cwd?: string | undefined; stdout?: ((text: string) => unknown) | undefined; stderr?: ((text: string) => unknown) | undefined; stdin?: StdinSource; env?: NodeJS.ProcessEnv | undefined; tools?: { spawn?: GhSpawn | undefined } | undefined;
   hostIdentity?: AgeHost | null | undefined; sops?: Pick<SecretSops, 'decrypt'> | null | undefined; platform?: NodeJS.Platform | undefined;
-  inputRedirected?: (() => boolean) | undefined;
+  inputRedirected?: (() => boolean) | undefined; orchestrate?: Orchestrate | undefined;
 } = {}): Promise<number> {
+  if (argv[0] === 'boot') return (await import('./boot.mjs')).ciBootMain(argv.slice(1), { cwd, env, stdout, stderr, orchestrate });
   // `ci local` runs the rendered CI on this machine (local.mts): no manifest custody and no GitHub.
   if (argv[0] === 'local') return (await import('./local.mjs')).ciLocalMain(argv.slice(1), { cwd, stdout, stderr, env });
   try {

@@ -44,6 +44,7 @@ data:
     cache-manager-redis-yet: [integrations/cache, integrations/redis]
     cache-manager-ioredis-yet: [integrations/cache, integrations/redis] # the Redis hub and the sharded socket.io adapter of platform/realtime
     "@starci/jobs": [platform/jobs] # patterns queue and fenced-job: the outbox, its relay, BullMQ, the fence and the effects, registered by its one glue
+    "@starci/steps": [platform/steps] # the journal, the lock and the engine of a program that does ordered work on one machine, registered by its one glue
     bullmq: [platform/queue] # a dependency of @starci/jobs; `platform/queue` is the copy of an app that has not adopted the package yet
     "@nestjs/bullmq": [platform/queue]
     bull: [platform/queue]

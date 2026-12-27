@@ -3,7 +3,7 @@
 // the untracked tool cache (never committed), one folder per cache folder, one file per run, kind and context, so parallel runs and parallel writers never
 // share a file: nothing is ever written in the middle of another writer's line.
 //
-// A file starts with one header line `{"journal":1,"kind":"rec"|"raw","fp":<digest>,"ctx":<context>}`; every line after it is one entry: a canonical record line
+// A file starts with one header line `{"kind":"rec"|"raw","fp":<digest>,"ctx":<context>}`; every line after it is one entry: a canonical record line
 // (`rec`, parsed as the cache's own records) or a JSON object of the family's own (`raw`, a linter's result). `fp` is the digest of the fingerprint parts the
 // family reads and `ctx` the family's own content key; a file whose header does not match what the run computes now is never read. A line the kill cut short
 // does not parse and is dropped; the lines before it stand. At the end of a run the family's records are written into the committed cache and the journal of
@@ -18,7 +18,6 @@ export type JournalKind = 'rec' | 'raw';
 
 /** The header line of a journal file. */
 export interface JournalHeader {
-  readonly journal: 1;
   readonly kind: JournalKind;
   readonly fp: string;
   readonly ctx: string;
@@ -41,7 +40,7 @@ export function writeAtomic(file: string, text: string): void {
 function headerOf(first: string): JournalHeader | undefined {
   try {
     const parsed = JSON.parse(first) as Partial<JournalHeader>;
-    return parsed.journal === 1 && (parsed.kind === 'rec' || parsed.kind === 'raw') && typeof parsed.fp === 'string' && typeof parsed.ctx === 'string' ? { journal: 1, kind: parsed.kind, fp: parsed.fp, ctx: parsed.ctx } : undefined;
+    return Object.keys(parsed).length === 3 && (parsed.kind === 'rec' || parsed.kind === 'raw') && typeof parsed.fp === 'string' && typeof parsed.ctx === 'string' ? { kind: parsed.kind, fp: parsed.fp, ctx: parsed.ctx } : undefined;
   } catch {
     return undefined;
   }

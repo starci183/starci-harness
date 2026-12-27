@@ -3,10 +3,9 @@ import { Refusal } from "../errors.js"
 import { isHarnessCheckout } from "../harness-checkout.js"
 
 /**
- * What `lane gate` runs depends on the repository it lands on. An app (the default) is judged with its own pinned CLI (`app check --env prod --level dev`,
- * then `app push origin HEAD:<branch>`, whose pre-push hook runs the fast level once). The harness repository itself has no root install and no app hook: its
- * gate is the harness FAST gate (`starci check`: the build and typecheck of the packages the lane changed and of their dependents and the publish
- * checks, and each affected package's own `npm test` as CI's package jobs run it, never the CLI's suite) run by the lane's own CLI, and its push is a plain `git push origin HEAD:<branch>`.
+ * What `lane gate` runs depends on the repository it lands on. An app (the default) is judged with its own pinned CLI (`app check --env prod`,
+ * or `app push origin HEAD:<branch>`, which runs it and commits its records). The harness repository itself has no root install and no app hook: its
+ * gate is the harness's own check (`starci check`, the whole tree, records reused) run by the lane's own CLI, and its push is a plain `git push origin HEAD:<branch>`.
  */
 export type LandProfileName = "app" | "harness"
 
@@ -19,8 +18,8 @@ export interface ProfileCommand {
 /** How the harness profile gates and pushes a tree. */
 export interface LandProfile {
     readonly name: LandProfileName
-    /** The gate of the tree at `wt`, measured from `base` (the dev commit the lane merged). */
-    readonly gate: (wt: string, base: string) => ProfileCommand
+    /** The gate of the tree at `wt`. */
+    readonly gate: (wt: string) => ProfileCommand
     /** The push of the judged tree at `wt` to `ref`. */
     readonly push: (wt: string, ref: string) => ProfileCommand
     /** How the gate is named in progress lines. */
@@ -33,15 +32,15 @@ export const MIGRATIONS_FOLDER = "db/migrations/"
 /** The app's own pinned CLI: an app is judged with the harness it pins. */
 export const appCli = (wt: string): string => join(wt, "node_modules", "starci-harness", "dist", "main.js")
 
-/** The harness FAST gate's arguments, measured from `base`. */
-export const harnessGateArgs = (base: string): string[] => ["check", "--base", base, "--json"]
+/** The harness gate's arguments. */
+export const harnessGateArgs = (): string[] => ["check", "--json"]
 
-/** The profile of the harness repository: `cliMain` (the lane's own running CLI) runs the harness FAST gate in the tree, and a plain `git push` lands it. */
+/** The profile of the harness repository: `cliMain` (the lane's own running CLI) runs the harness gate in the tree, and a plain `git push` lands it. */
 export const harnessProfile = (cliMain: string): LandProfile => ({
     name: "harness",
-    gate: (_wt, base) => ({ file: process.execPath, args: [cliMain, ...harnessGateArgs(base)] }),
+    gate: () => ({ file: process.execPath, args: [cliMain, ...harnessGateArgs()] }),
     push: (_wt, ref) => ({ file: "git", args: ["push", "origin", `HEAD:${ref}`] }),
-    gateLabel: "check (the harness FAST gate)",
+    gateLabel: "check (the harness gate)",
 })
 
 /**

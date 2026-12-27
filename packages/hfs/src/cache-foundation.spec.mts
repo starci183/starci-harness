@@ -48,6 +48,14 @@ test('two serialisations of one set are identical bytes whatever the input order
   assert.equal(serializeRecords(set), serializeRecords([...set].reverse()));
 });
 
+test('a record matching a different shape is never read as a current result', () => {
+  for (const change of [{ extra: true }, { under: 12 }, { findings: 'empty' }, { findings: [null, null] }, { findings: [{}] }, { findings: [{ rule: 'broken' }] }]) {
+    const parsed = parseRecords(JSON.stringify({ ...record('a.ts', 'h'), ...change }));
+    assert.equal(parsed.invalid, 1);
+    assert.deepEqual(parsed.records, []);
+  }
+});
+
 test('parsing skips and counts the lines that are not records', () => {
   const parsed = parseRecords(`${serializeRecords([record('a.ts', 'h')])}not json\r\n{"path":1}\n\n`);
   assert.equal(parsed.records.length, 1);
@@ -72,6 +80,8 @@ test('records group into area files of the first two folders, a root file in roo
   assert.equal(areaOf('apps/web.ts'), 'apps');
   assert.equal(areaOf('package.json'), 'root');
   assert.equal(areaOf('fe/apps/web/x.ts', 3), 'fe/apps/web');
+  assert.equal(areaOf('../packages/x/a.ts'), '.beside/packages', 'a source beside the side is recorded inside the folder of the side');
+  assert.equal(areaOf('../a.ts'), '.beside');
   const groups = groupByArea([record('package.json', 'h'), record('modules/billing/b.ts', 'h'), record('modules/billing/a.ts', 'h')]);
   assert.deepEqual([...groups.keys()], ['modules/billing.jsonl', 'root.jsonl']);
   assert.deepEqual(groups.get('modules/billing.jsonl')?.map((r) => r.path), ['modules/billing/a.ts', 'modules/billing/b.ts']);

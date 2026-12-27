@@ -702,6 +702,8 @@ void describe("the faults a review of the package found, on a real Postgres and 
         const old = await appOf(store, { prefix, clock }).runs(definitionOf("work"), () => Promise.resolve()).start()
         await old.write("work", {}, { job: "new", notBefore: clock.now() })
         await until("the old process hands it back", () => old.events.some(({ event, fields }) => event === QUEUE_LOG_EVENTS.Deferred && fields?.reason === "no-processor"))
+        await sleep(3000)
+        assert.equal(old.events.filter(({ event }) => event === QUEUE_LOG_EVENTS.Deferred).length, 1, "it waits, and is not handed out again and again")
         assert.deepEqual([old.alerts.length, (await jobRows(store, "work")).length], [0, 0])
         await old.stop()
         await appOf(store, { prefix, clock, worker: { build: "build-2" } }).runs(definitionOf("work", { name: "new" }), () => Promise.resolve()).start()

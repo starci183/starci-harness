@@ -35,7 +35,7 @@ const compliant = (): Workflow => ({
   on: { push: { tags: ['v*'], branches: ['main', 'release/candidate-*'] }, workflow_dispatch: {} },
   jobs: {
     plan: job([checkout, { run: 'echo plan' }]),
-    fast: job([checkout, { name: 'boot proof', run: 'npx --no-install starci app check --gate wiring', env: HEAP }, { run: 'npm run typecheck', env: HEAP }]),
+    fast: job([checkout, { name: 'boot proof', run: 'npx --no-install starci app ci boot', env: HEAP }, { run: 'npm run typecheck', env: HEAP }]),
     lint: job([checkout, baseRef, { run: 'starci app check --gate lint --side ${{ matrix.side }}', env: HEAP }], { strategy: { matrix: { side: ['be', 'fe'] } } }),
     test: job([checkout, { name: 'unit', run: 'npx jest --shard=${{ matrix.shard }}/2', env: { STARCI_COVERAGE_SHARD: '1' } }], { strategy: { matrix: { shard: [1, 2] } } }),
     coverage: job([
@@ -58,13 +58,13 @@ test(`a conforming managed ci.yml is clean`, () => {
   assert.deepEqual(judge(compliant()), []);
 });
 
-test(`the fast job of an app runs the boot proof before its typecheck; full keeps its e2e proof`, () => {
+test(`the fast job of an app runs the boot proof before its typecheck without running end-to-end tests`, () => {
   const missing = compliant();
   missing.jobs.fast = job([checkout, { run: 'npm run typecheck', env: HEAP }]);
   const late = compliant();
-  late.jobs.fast = job([checkout, { run: 'npm run typecheck', env: HEAP }, { run: 'npx starci app check --gate=wiring', env: HEAP }]);
+  late.jobs.fast = job([checkout, { run: 'npm run typecheck', env: HEAP }, { run: 'npx starci app ci boot', env: HEAP }]);
   const alone = compliant();
-  alone.jobs.fast = job([checkout, { run: 'npx starci app check --gate wiring', env: HEAP }]);
+  alone.jobs.fast = job([checkout, { run: 'npx starci app ci boot', env: HEAP }]);
   const noFast = compliant();
   delete noFast.jobs.fast;
   const expected = ['boot-proof'];
@@ -72,6 +72,15 @@ test(`the fast job of an app runs the boot proof before its typecheck; full keep
   assert.deepEqual(items(judge(late)), expected);
   assert.deepEqual(items(judge(alone)), []);
   assert.ok(items(judge(noFast)).filter((item) => item === 'boot-proof').length === expected.length);
+});
+
+test('the CI boot step needs its own heap even when ordinary wiring is off', () => {
+  const doc = compliant();
+  const check = () => items(ciStandardFindings({ doc, file: FILE, scope: 'app-ci', off: { wiring: 'only command roots' } }));
+  doc.jobs.fast = job([checkout, { run: 'npx --no-install starci app ci boot' }]);
+  assert.deepEqual(check(), ['heap-per-step']);
+  doc.jobs.fast = job([checkout]);
+  assert.deepEqual(check(), ['boot-proof']);
 });
 
 test(`the deploy jobs call the reusable stack-deploy.yml after the verdict, and the verdict judges every other job`, () => {

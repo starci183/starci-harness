@@ -126,3 +126,8 @@ test("a file the linted file imports is carried by the import graph, not by a de
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test("the audit preload leaves the canon and graph unloaded until a rule is tested", () => {
+    const preload = readFileSync(join(SRC, "../fixtures/fs-audit-preload.ts"), "utf8")
+    assert.doesNotMatch(preload, /^import\s+(?!type\b).*["']\.\.\/src\/(?:index|project-graph)\.ts["']/mu)
+})

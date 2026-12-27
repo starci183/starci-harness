@@ -41,6 +41,7 @@ import { ciStandardAppFindings } from './ci-standard.mjs';
 import { feBuildArgsFindings } from './fe-build-args.mjs';
 import { appGalleryFindings } from './gallery.mjs';
 import { brandFindings } from './brand.mjs';
+import { techDebtFindings } from './tech-debt.mjs';
 import { restContractFindings } from './rest-contract.mjs';
 import { projectSidesFindings } from './project-sides.mjs';
 import { dataBoundaryFindings } from './data-copies.mjs';
@@ -95,6 +96,7 @@ export const A15_CODES = [
   'HFS_EXT_INVALID', 'HFS_EXT_API_MISMATCH', 'HFS_PACKAGE_SLOTS_INVALID', 'HFS_PACKAGE_SLOT_MISSING', 'HFS_PACKAGE_SLOT_DISALLOWED', 'HFS_PACKAGE_SLOT_UNPLACED',
   'STACKS_INGRESS_INVALID', 'STACKS_SERVICE_POLICY_MISSING',
   'HFS_DATA_COPY_INVALID', 'DATA_STORE_INVALID', 'DATA_SET_INVALID', 'HFS_BRAND_PROMPT_INVALID',
+  'HFS_TECH_DEBT',
   // codes-end
 ];
 
@@ -113,6 +115,7 @@ export const FINDERS = [
   appGalleryFindings,
   brandFindings,
   masterPlanFindings,
+  techDebtFindings,
   appSopsRecipientFindings,
   feBuildArgsFindings,
   workflowContextsFindings,

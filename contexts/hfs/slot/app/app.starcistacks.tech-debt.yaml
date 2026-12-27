@@ -1,0 +1,13 @@
+ask: What does slot app.starcistacks.tech-debt hold?
+data:
+  order: 766
+  profiles: [app]
+  # The known debts of the app (`project/work/tech-debt`): one file a debt, its id the file name, of the schema starci/tech-debt. Written by hand.
+  # Every app has the folder; one with no debt keeps it with `.gitkeep` alone. Every file under it is judged by the rule, so none lies there that is no debt.
+  path: ".starcistacks/tech-debt/"
+  presence: required
+  tracked: tracked
+  tier: none
+  tests: none
+  allows: [".gitkeep", "<id>.yaml"]
+  rules: [HFS_TECH_DEBT]

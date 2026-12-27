@@ -56,7 +56,7 @@ const app = (t: TestContext, { properties = 'sonar.projectKey=product:key\nsonar
 
 const index: ContentIndex = { paths: ['be/a.ts', '.starcistacks/cache/fingerprint.jsonl'], hashOf: (file) => `hash-${file}` };
 
-interface Server { edition?: string; projects?: Set<string>; mainForbidden?: boolean; gateUnreadable?: boolean; createStatus?: number; selectStatus?: number; gate?: 'OK' | 'ERROR'; down?: boolean; log: string[] }
+interface Server { edition?: string; projects?: Set<string>; mainForbidden?: boolean; gateUnreadable?: boolean; createStatus?: number; selectStatus?: number; gate?: 'OK' | 'ERROR'; down?: boolean; version?: string; profiles?: string; log: string[] }
 /** A SonarQube server: status, edition, projects with their gate binding, the compute-engine task and the quality gate verdict. */
 const server = (state: Server) => async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
   const url = new URL(String(input));
@@ -65,7 +65,8 @@ const server = (state: Server) => async (input: string | URL | Request, init?: R
   const reply = (status: number, body: unknown = {}): Response => new Response(status === 204 ? null : JSON.stringify(body), { status });
   if (state.down) throw new Error('connect ECONNREFUSED');
   switch (url.pathname) {
-    case '/api/system/status': return reply(200, { status: 'UP' });
+    case '/api/system/status': return reply(200, { status: 'UP', version: state.version });
+    case '/api/qualityprofiles/search': return reply(200, { profiles: [{ key: 'ts', rulesUpdatedAt: state.profiles }] });
     case '/api/navigation/global': return reply(200, state.edition === undefined ? {} : { edition: state.edition });
     case '/api/components/show': {
       const key = url.searchParams.get('component') ?? '';
@@ -256,10 +257,29 @@ test('a green scan is kept by the scanned content: the same tree is not scanned 
 });
 
 test('the scan key follows the content it scans and ignores the committed cache folder', () => {
-  const base = { repoRoot: tempRoot(), properties: {}, propertiesText: 'a=b', target: 'k@@h', gateDigest: 'g', scanner: '@sonar/scan@4.3.0' };
+  const base = { repoRoot: tempRoot(), properties: {}, propertiesText: 'a=b', target: 'k@@h', gateDigest: 'g', scanner: '@sonar/scan@4.3.0', command: ['sonar'], judge: 'j', server: '10.1', profiles: 'p' };
   const key = scanKey({ ...base, index });
   assert.equal(key, scanKey({ ...base, index: { ...index, hashOf: (file) => (file.startsWith('.starcistacks/cache/') ? 'moved' : `hash-${file}`) } }));
   assert.notEqual(key, scanKey({ ...base, index, gateDigest: 'other' }));
   assert.notEqual(key, scanKey({ ...base, index, target: 'k-local@@h' }));
   assert.notEqual(key, scanKey({ ...base, index, propertiesText: 'a=c' }));
+});
+
+test('a kept green verdict stands on the scanner command, the judge, the server and its quality profiles, never on the token', async (t) => {
+  const root = app(t);
+  const state: Server = { log: [], edition: 'developer', version: '10.1', profiles: '2026-01-01' };
+  const seen: Scanned[] = [];
+  const runs = async (): Promise<number> => { seen.length = 0; await scan(t, root, state, scanner(root, seen)).result; return seen.length; };
+  assert.equal(await runs(), 1);
+  assert.equal(await runs(), 0, 'nothing moved');
+  state.version = '10.2';
+  assert.equal(await runs(), 1, 'the server was upgraded');
+  state.profiles = '2026-02-02';
+  assert.equal(await runs(), 1, 'a quality profile changed');
+});
+
+test('the key of a scan holds the scanner command and the code that judges', () => {
+  const base = { index, repoRoot: '.', properties: {}, propertiesText: '', target: 't', gateDigest: 'g', scanner: 's', command: ['sonar'], judge: 'j', server: '10.1', profiles: 'p' };
+  assert.notEqual(scanKey(base), scanKey({ ...base, command: ['sonar', '-Dsonar.exclusions=be/**'] }));
+  assert.notEqual(scanKey(base), scanKey({ ...base, judge: 'k' }));
 });

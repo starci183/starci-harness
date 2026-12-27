@@ -1,9 +1,11 @@
 ask: Under which version does the local registry hold a package?
 answer: >-
-  The one committed in git, so pins, peer ranges and check-cache keys are those of npm's build. Two contents never share a version.
+  A package of the harness only under a `-dev.N` version: a release number is filled by npm's publish alone, or this machine would keep other
+  contents under it. An app's own package under the version committed in git. Two contents never share a version.
 rows:
-  - { when: npm does not serve the version, then: it is published }
-  - { when: "npm serves it and its `starciSource` digest is the same", then: it is published }
-  - { when: "npm serves it with another digest", then: "refused `PUBLISH_LOCAL_VERSION_TAKEN`: raise the version" }
+  - { when: "a harness package's version has no prerelease", then: "refused `PUBLISH_LOCAL_VERSION_PLAIN`: give it `-dev.N`" }
+  - { when: "npm serves the version of a harness package", then: "refused `PUBLISH_LOCAL_VERSION_TAKEN`: the registry hands out npm's" }
+  - { when: "npm does not serve an app package's version, or serves it with the same `starciSource` digest", then: it is published }
+  - { when: "npm serves an app package's version with another digest", then: "refused `PUBLISH_LOCAL_VERSION_TAKEN`: raise the version" }
   - { when: a rebuild of the same version, then: "it replaces the registry's copy (unpublish, then publish)" }
-held: ["PUBLISH_LOCAL_VERSION_TAKEN"]
+held: ["PUBLISH_LOCAL_VERSION_TAKEN", "PUBLISH_LOCAL_VERSION_PLAIN"]

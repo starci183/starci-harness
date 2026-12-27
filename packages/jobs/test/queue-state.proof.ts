@@ -38,7 +38,7 @@ it("the role of the app reads what waits, what is set aside and when a schedule 
     clock.pass(90_000)
     const [later, idle] = (await reader.read(["mail", "idle"], [])).queues
     assert.ok((later?.oldestWaitingSeconds ?? 0) >= 90, "it is measured by the clock of the app")
-    assert.deepEqual(idle, { queue: "idle", parked: 0, outboxPending: 0 })
+    assert.deepEqual(idle, { queue: "idle", parked: 0, putBack: 0, outboxPending: 0 })
     await app.start()
     await until("one job is done and one set aside", async () => {
         const { queues, schedules } = await reader.read(["mail", "tidy"], [clean])
@@ -65,7 +65,7 @@ it("a job that waits for its serial key is no fault of the relay, and the jobs o
     const off = "00000000-0000-4000-8000-0000000000ff"
     await store.admin(`update ${schema}.queue set workspace_id = '${off}' where ended_at is null and queue = 'orders'`)
     await store.admin(`create or replace function ${schema}.job_workspace_inert(p_workspace_id uuid) returns boolean language sql stable as $$ select p_workspace_id = '${off}' $$`)
-    assert.deepEqual(await read(), { queue: "orders", parked: 0, outboxPending: 0 })
+    assert.deepEqual(await read(), { queue: "orders", parked: 0, putBack: 0, outboxPending: 0 })
 })
 
 it("a parked and an unsent job of a queue no process works are counted once, by every process alike, and those of another process by that one alone", async (t) => {
@@ -88,7 +88,7 @@ it("a parked and an unsent job of a queue no process works are counted once, by 
     clock.pass(400_000)
     const [first, second] = await Promise.all([readerOf(mail, clock, own).read(["letters"], []), readerOf(bills, clock, own).read(["bills"], [])])
     const [letters, nobodys] = first.queues
-    assert.deepEqual(letters, { queue: "letters", parked: 0, outboxPending: 0 })
+    assert.deepEqual(letters, { queue: "letters", parked: 0, putBack: 0, outboxPending: 0 })
     assert.equal(nobodys?.queue, UNWORKED_QUEUES)
     assert.equal(nobodys.parked, 1)
     assert.ok((nobodys.oldestWaitingSeconds ?? 0) >= 400, "handed to the broker, but nobody starts it")

@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto"
 import { after, before, beforeEach, describe, it } from "node:test"
 import type { EntityManager } from "typeorm"
 import { callFunction } from "../src/database.ts"
-import { migrationsFor, startWorld } from "./world.ts"
+import { migrationFor, startWorld } from "./world.ts"
 import type { ProofStore, ProofWorld } from "./world.ts"
 
 /** What the database says of a job somebody may follow. */
@@ -225,7 +225,7 @@ void describe("where a job stands, as each function answers it, on a real Postgr
     })
 
     void it("the twin: an insert that names one of the two indexes does fail at times, and the case above sees it", async () => {
-        const functions = (await migrationsFor(store.schema, "jobs_app")).split("-- == part 2: functions ==")[1] ?? ""
+        const [functions = ""] = /^create or replace function \S+\.job_claim\([\s\S]*?^\$\$;$/mu.exec(await migrationFor("0001_jobs.sql", store.schema, "jobs_app")) ?? []
         const named = functions.replace("on conflict do nothing", "on conflict (job_key) do nothing")
         assert.notEqual(named, functions)
         await store.admin(named)

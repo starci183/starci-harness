@@ -80,6 +80,9 @@
 
         /* A row's title link already presses the whole row, so it keeps its line: a 44 floor would push the title off its second line. */
         .starci-core-list-row-name .starci-core-link[data-grammar-link-content="text"] { min-block-size: 0; }
+
+        /* A link inside a sentence of rendered prose keeps the line it stands in: a 44 floor spreads the whole paragraph, and the target rule leaves such links out. */
+        :is(.starci-core-message-markdown, .starci-core-markdown-article) .starci-core-link[data-grammar-link-content="text"] { display: inline; min-block-size: 0; }
     }
 
     /* ---------- Breadcrumbs ---------- */

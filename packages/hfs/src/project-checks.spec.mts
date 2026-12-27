@@ -94,7 +94,7 @@ test('an app that declares no check runs none and says so in one line; the check
   assert.deepEqual(asked, []);
   assert.deepEqual(declaredChecks(appWith(t, { 'hfs.json': JSON.stringify(DECLARATION), 'ext/manifest.json': '{' })), [], 'an unreadable manifest is the extension check\'s (R381), not this step\'s');
   const step = CHECK_GRAPH.find((spec) => spec.id === 'checks');
-  assert.ok(step?.after.includes('build'), 'they build in place and keep their verdicts beside those of build');
+  assert.ok(step?.after.includes('prepare') && step.after.includes('lint'), 'project checks use generated inputs and the lint report');
   assert.match(step?.cache ?? '', /^none \(never cached/u);
   assert.ok(CHECK_GRAPH.find((spec) => spec.id === 'sonar-scan')?.after.includes('checks'), 'the Sonar scan waits for the project checks like every other finding');
 });
@@ -156,4 +156,80 @@ test('R402 keys reuse on the program, tracked inputs and blocking package covera
   assert.equal((await attempt({ ...files, [moved]: 'original', 'ext/manifest.json': manifestOf([{ ...check, run: moved }]) }, first.records)).calls, 1);
   assert.deepEqual(await attempt({ 'ext/manifest.json': files['ext/manifest.json'], [program]: 'original' }, first.records), { calls: 1, records: [] });
   assert.deepEqual(await attempt({}, first.records), { calls: 0, records: [] });
+});
+
+/** An app whose lockfile resolves two packages, and a check that loads one of them, a helper of its own and a file it does not declare. */
+const LOADING = {
+  'hfs.json': JSON.stringify(DECLARATION),
+  'ext/manifest.json': manifestOf([{ id: 'shape', run: 'ext/checks/shape.mts', why: 'shape', reads: ['data'] }]),
+  'ext/checks/shape.mts': "import fs from 'node:fs';\nimport { limit } from './limit.mts';\nimport { size } from 'used';\nif (fs.readdirSync('data').length > limit || size > 9) process.exit(1);\nif (fs.existsSync('notes/skip.md')) fs.readFileSync('notes/extra.md');\n",
+  'ext/checks/limit.mts': 'export const limit = 5;\n',
+  'data/one': 'x', 'notes/skip.md': 'a', 'notes/extra.md': 'a',
+};
+const PACKAGES = { 'node_modules/used/package.json': JSON.stringify({ name: 'used', version: '1.0.0', type: 'module', exports: './index.js' }), 'node_modules/used/index.js': 'export const size = 1;\n', 'node_modules/unused/package.json': JSON.stringify({ name: 'unused', version: '1.0.0' }) };
+const lockOf = (versions: Record<string, string>): string => JSON.stringify({ lockfileVersion: 3, packages: Object.fromEntries(Object.entries(versions).map(([name, version]) => [`node_modules/${name}`, { version, integrity: `sha512-${name}-${version}` }])) });
+const LOCK = lockOf({ used: '1.0.0', unused: '1.0.0', '@starci/hfs': '1.0.0' });
+
+/** Runs the declared checks for real over `tree`, with the records of an earlier run; answers how many ran. */
+async function judged(t: TestContext, tree: Record<string, string>, records: readonly CacheRecord[] = [], untracked: Record<string, string> = {}): Promise<{ calls: number; records: readonly CacheRecord[]; lines: string[] }> {
+  const repoRoot = appWith(t, { ...tree, ...PACKAGES, ...untracked });
+  const session = createFakeSession({ root: repoRoot, files: tree, records: { [VERDICT_FOLDER]: records } });
+  const { run, asked } = recordingRun();
+  const { lines } = await runProjectChecks({ repoRoot, session, run, env: process.env });
+  return { calls: asked.length, records: session.replaced.get(VERDICT_FOLDER) ?? [], lines };
+}
+
+test('a verdict stands on what the check read: a raise of a package it does not load, or of the harness, repeats nothing', async (t) => {
+  const tree = { ...LOADING, 'package-lock.json': LOCK };
+  const first = await judged(t, tree);
+  assert.deepEqual(first.lines, ['  project check shape (ext/checks/shape.mts): green (exit 0)']);
+  assert.equal((await judged(t, tree, first.records)).calls, 0, 'nothing moved');
+  assert.equal((await judged(t, { ...tree, 'package-lock.json': lockOf({ used: '1.0.0', unused: '2.0.0', '@starci/hfs': '2.0.0' }) }, first.records)).calls, 0, 'neither raise reaches the check');
+  assert.equal((await judged(t, { ...tree, 'other/file.md': 'new' }, first.records)).calls, 0);
+});
+
+test('a verdict falls with anything the check read: a package it loads, a helper it imports, a file it never declared, a file that appears where it looked', async (t) => {
+  const tree = { ...LOADING, 'package-lock.json': LOCK };
+  const first = await judged(t, tree);
+  const again = async (change: Record<string, string>): Promise<number> => (await judged(t, { ...tree, ...change }, first.records)).calls;
+  assert.equal(await again({ 'package-lock.json': lockOf({ used: '1.0.1', unused: '1.0.0', '@starci/hfs': '1.0.0' }) }), 1, 'a package it loads');
+  assert.equal(await again({ 'ext/checks/limit.mts': 'export const limit = 0;\n' }), 1, 'a helper it imports');
+  assert.equal(await again({ 'notes/extra.md': 'b' }), 1, 'a file it read without declaring it');
+  assert.equal(await again({ 'data/two': 'y' }), 1, 'a new file under what it declares');
+  const { 'notes/skip.md': _gone, ...without } = tree;
+  const blind = await judged(t, without);
+  assert.equal((await judged(t, tree, blind.records)).calls, 1, 'a file it looked for and did not find');
+});
+
+test('the output names a check that cannot be followed and one that declares no reads, each with its reason and its seconds', async (t) => {
+  const checks = [{ id: 'shape', run: 'ext/checks/shape.mts', why: 'shape', reads: ['data'] }, { id: 'program', run: 'ext/checks/program.mts', why: 'program', reads: ['data'] }, { id: 'silent', run: 'ext/checks/silent.mts', why: 'silent' }];
+  const tree = { ...LOADING, 'package-lock.json': LOCK, 'ext/manifest.json': manifestOf(checks), 'ext/checks/program.mts': "import { execSync } from 'node:child_process';\nexecSync('node --version');\n", 'ext/checks/silent.mts': 'export {};\n' };
+  const first = await judged(t, tree);
+  const [followed, unkept] = first.lines.slice(-2);
+  assert.match(followed ?? '', /^ {2}project checks that cannot be followed, judged again after a change of any package or of the harness: 1, \d+\.\d s: program \d+\.\d s \(.*node.*\)$/u);
+  assert.match(unkept ?? '', /^ {2}project checks judged on every run: 1, \d+\.\d s: silent \d+\.\d s \(it declares no reads\)$/u);
+  const again = await judged(t, tree, first.records);
+  assert.equal(again.calls, 1);
+  assert.deepEqual(again.lines.filter((line) => line.includes('cannot be followed')), [], 'a verdict that stands repeats nothing');
+});
+
+test('a red whose own child was killed is no verdict: it is judged again, and an older green under its key is gone', async (t) => {
+  // The check answers 1 of itself; the build it started died.
+  const killed = "import { spawnSync } from 'node:child_process';\nimport fs from 'node:fs';\nconst dies = fs.existsSync('low-memory');\nconst { status } = spawnSync(process.execPath, ['-e', dies ? 'process.abort()' : '0']);\nif (status !== 0) process.exit(1);\n";
+  const tree = { ...LOADING, 'package-lock.json': LOCK, 'ext/checks/shape.mts': killed };
+  const red = await judged(t, tree, [], { 'low-memory': '' });
+  assert.match(red.lines[0] ?? '', /red \(exit 1\)/u);
+  assert.deepEqual(red.records, []);
+  const green = await judged(t, tree, red.records);
+  assert.equal(green.calls, 1);
+  assert.equal(green.records.length, 1);
+  const program = { ...tree, 'ext/checks/shape.mts': "import { execSync } from 'node:child_process';\nimport fs from 'node:fs';\nexecSync('node --version');\nif (fs.existsSync('low-memory')) process.exit(1);\n" };
+  assert.deepEqual((await judged(t, program, [], { 'low-memory': '' })).records, [], 'nobody can say whether the children of an unfollowed red lived');
+});
+
+test('a check whose child cannot be followed keeps the key of the whole lockfile and the harness', async (t) => {
+  const tree = { ...LOADING, 'ext/checks/shape.mts': "import { execSync } from 'node:child_process';\nexecSync('node --version');\n", 'package-lock.json': LOCK };
+  const first = await judged(t, tree);
+  assert.equal((await judged(t, tree, first.records)).calls, 0);
+  assert.equal((await judged(t, { ...tree, 'package-lock.json': lockOf({ used: '1.0.0', unused: '2.0.0' }) }, first.records)).calls, 1);
 });

@@ -22,7 +22,8 @@ import type TypeScript from "typescript"
 /** One declaration, as the audit reads it (the shape of every canon's `CrossFileInput`). */
 export interface AuditInput {
     readonly rule: string
-    readonly kind: "content" | "exists" | "git"
+    /** `program`: a walk of the typed program, which reads no file of its own; only one canon declares it. */
+    readonly kind: "content" | "exists" | "git" | "program"
     readonly relativeTo: "file" | "side"
     readonly globs: readonly string[]
     readonly appliesTo: readonly string[]
@@ -174,6 +175,7 @@ const declared = (inputs: readonly AuditInput[], scope: Scope, read: Read): bool
     return inputs.some((input) => {
         if (input.rule !== scope.rule) return false
         if (!expressionsOf(scope.root, input.appliesTo).some((pattern) => pattern.test(posix(path.resolve(scope.root, relative))))) return false
+        if (input.kind === "program") return false
         if (input.kind === "git") {
             // history is read with git; the only file-system reads of that are `exists` probes of the folders above the linted file
             const folder = fold(read.target)

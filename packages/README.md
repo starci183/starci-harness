@@ -47,6 +47,7 @@ What each one does, its API and its limits are in its own README.
 | [`@starci/bus`](bus/README.md) | event bus with outbox, inbox and EventEmitter or NATS transports |
 | [`@starci/kubernetes`](kubernetes/README.md) | Kubernetes of a back end: one-off Jobs, workloads, objects, exec, clusters through a tunnel, RBAC |
 | [`@starci/jobs`](jobs/README.md) | background jobs of a back end: outbox, fenced claims, retries, parking, outside acts |
+| [`@starci/steps`](steps/README.md) | ordered steps of one run on one machine, kept in a file: an installer or a restore that goes on where it was cut |
 | [`@starci/monitor`](monitor/README.md) | metrics, errors and traces of an app, and the errors and web vitals of its pages |
 | [`@starci/object-storage`](object-storage/README.md) | S3-compatible object storage |
 | [`@starci/mail`](mail/README.md) | outgoing mail over SMTP |

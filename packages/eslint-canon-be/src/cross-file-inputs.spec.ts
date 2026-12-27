@@ -34,18 +34,25 @@ const sourceFiles = (folder = SRC): string[] =>
     })
 
 test("every source file that reads the disk is declared or accounted for", () => {
-    const readers = new Set(crossFileInputs.map((input) => input.reader))
+    const readers = new Set(crossFileInputs.filter((input) => input.kind !== "program").map((input) => input.reader))
     const reading = sourceFiles().filter((file) => READS_DISK.test(readFileSync(join(SRC, file), "utf8")))
     const unaccounted = reading.filter((file) => !readers.has(file) && !(file in ACCOUNTED))
     assert.deepEqual(unaccounted, [], "declare these in src/cross-file-inputs.ts, or account for them in ACCOUNTED with the reason they need no declaration")
     for (const file of [...readers, ...Object.keys(ACCOUNTED)]) assert.ok(reading.includes(file), `${file} no longer reads the disk: drop its declaration`)
 })
 
+test("every source file that walks the whole program is declared as a program input, and no other is", () => {
+    const readers = new Set(crossFileInputs.filter((input) => input.kind === "program").map((input) => input.reader))
+    const walking = sourceFiles().filter((file) => /\.getSourceFiles\(/.test(readFileSync(join(SRC, file), "utf8")))
+    assert.deepEqual([...readers].sort(), walking.sort(), "declare the rules that reach the walk in src/lib/cross-file-inputs.ts, kind: \"program\"")
+})
+
 test("every declaration names a published rule, a real reader and well-formed globs", () => {
     for (const input of crossFileInputs) {
         assert.ok(input.rule in rules, `${input.rule} is no rule of this canon`)
-        assert.ok(["content", "exists", "git"].includes(input.kind) && ["file", "side"].includes(input.relativeTo))
+        assert.ok(["content", "exists", "git", "program"].includes(input.kind) && ["file", "side"].includes(input.relativeTo))
         assert.ok((input.kind === "git" || input.globs.length > 0) && input.appliesTo.length > 0, `${input.rule} declares no globs`)
+        assert.ok(input.mentions === undefined || (input.kind === "program" && input.mentions.length > 0 && input.mentions.every((word) => word !== "")), `${input.rule}: mentions are words of a program input`)
         for (const glob of [...input.globs, ...input.appliesTo]) assert.ok(glob !== "" && !glob.includes("\\") && !glob.startsWith("/"), `${input.rule}: ${glob} is not a relative posix glob`)
         assert.ok(sourceFiles().includes(input.reader), `${input.rule}: reader ${input.reader} is no source file`)
     }
@@ -123,4 +130,9 @@ test("a file the linted file imports is carried by the import graph, not by a de
 test("the history declaration starts below the budget at which file-size-growth reads history", () => {
     const budget = hardGrowthLines(fixtureHfs().ruleParams.fileLines)
     assert.ok(Number.isFinite(budget) && HISTORY_MIN_LINES <= budget, `file-size-growth reads history above ${budget} lines; the declaration says ${HISTORY_MIN_LINES}`)
+})
+
+test("the audit preload leaves the canon and graph unloaded until a rule is tested", () => {
+    const preload = readFileSync(join(SRC, "../fixtures/fs-audit-preload.ts"), "utf8")
+    assert.doesNotMatch(preload, /^import\s+(?!type\b).*["']\.\.\/src\/(?:index|project-graph)\.ts["']/mu)
 })

@@ -81,8 +81,8 @@ jobs:
           file="$RUNNER_TEMP/ci-plan/ci-plan.json"
           if [ "${{ steps.gate.outputs.go }}" != true ]; then echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           {
-            echo "go=$(jq -r '.packages or .harness' "$file")"
-            echo "matrix=$(jq -c '.matrix' "$file")"
+            echo "go=$(jq -r '(.affected | length > 0) or .harness or .reused.harness' "$file")"
+            echo "tested=$(jq -c '{affected, matrix, reused, harness}' "$file")"
           } >> "$GITHUB_OUTPUT"
       # Full history: the publish reads that this commit is on origin/main.
       # The bot token (when the owner has added it) is the checkout's credential, so that the cli-follow commit at the end can be
@@ -122,12 +122,13 @@ jobs:
       # serves with other content, RELEASE_DEPENDENCY_SKEW and RELEASE_DEPENDENCY_UNPUBLISHED a due package against its siblings
       # (the CLI requires a sibling npm serves; the CLI phase judges it at its stack pins). A due package then
       # publishes only when every `gate (repo)` job of the ci run is green and the `package` job of each folder of its build order
-      # (itself and the siblings it needs) that the run tested is green; any other due package is held, and named.
+      # (itself and the siblings it needs) that the change affects is green, or the plan names it as proven by a record of its trusted base; an
+      # affected package that has neither, like any other due package, is held, and named.
       - name: Judge the plan and the jobs of the ci run
         if: steps.plan.outputs.go == 'true'
         id: due
         env:
-          MATRIX: ${{ steps.plan.outputs.matrix }}
+          TESTED: ${{ steps.plan.outputs.tested }}
           TARBALLS: ${{ runner.temp }}/tarballs
         run: |
           set -euo pipefail

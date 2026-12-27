@@ -1,106 +1,18 @@
-// The harness check cache (contexts/lane/cache/harness.yaml, shared/release/check-cache.ts): its keying, its reuse by the harness gate, its invalidation
-// when a workspace dependency changes, its reuse by CI's plan from the trusted base only, and forged-record detection. Over a throwaway repository with
-// real commits shaped like the harness, through the real plan (`release affected`), keys, record writer and gate loop; only the steps' commands are
-// replaced by a runner that records what ran. Built with the CLI, run by `npm test`.
+// The harness check cache (contexts/lane/cache/harness.yaml, shared/release/check-cache.ts): what a step read is its key, its reuse by the harness gate, what a change
+// reruns, its reuse by CI's plan from the trusted base only, and forged-record detection. Over a throwaway repository with real commits shaped like the harness,
+// through the real plan (`release affected`), keys, record writer and gate loop; only the steps' commands are replaced: a runner that keeps what ran, writes what a
+// build writes and leaves the notes the recorder leaves (shared/release/read-trace.test.ts runs the real one). Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
-import { captureGitSync } from "../../shared/git.js"
-import { listPackages } from "../../shared/workspace.js"
 import { affectedBy, climbsToRoot, outsideReads } from "../../shared/release/affected.js"
-import type { Affected } from "../../shared/release/affected.js"
-import { bookOf, CACHE_FORMAT, ciReuse, closureOf, FORGED, isCachedKind, keyParts, loadPrimitives, parseVerdict, readTreeFiles, recordFile, STEPS_VERSION, treeKeys, trustOf, VERDICT_SCHEMA, verdictOf, verifyTrust, writeRecords } from "../../shared/release/check-cache.js"
+import { bookOf, ciReuse, closureOf, FORGED, greenRecord, isCachedKind, loadPrimitives, parseVerdict, readTreeFiles, recordFile, trustOf, VERDICT_SCHEMA, verdictOf, verifyTrust, writeRecords } from "../../shared/release/check-cache.js"
 import type { Verdict, VerifyRun } from "../../shared/release/check-cache.js"
-import { openGateCache, runHarnessGate } from "./check.js"
-import type { GateStep, StepRunner } from "../../shared/release/check-steps.js"
-
-interface Repo {
-    readonly root: string
-    readonly write: (files: Readonly<Record<string, string>>) => void
-    readonly commit: (files?: Readonly<Record<string, string>>) => string
-    readonly done: () => void
-}
-
-const manifest = (name: string, scripts: Readonly<Record<string, string>>, extra: object = {}): string => JSON.stringify({ name, version: "1.0.0", scripts, ...extra })
-
-/** grammar; gallery, which installs grammar as a `file:` copy; heroicons, which reads neither; hfs, whose spec reads infra/ from the root; the CLI. */
-const harnessLike = (): Repo => {
-    const root = mkdtempSync(join(tmpdir(), "starci-check-cache-"))
-    const git = (...args: string[]): string => {
-        const result = captureGitSync(["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...args], root)
-        assert.equal(result.exitCode, 0, result.stderr)
-        return result.stdout.trim()
-    }
-    const write = (files: Readonly<Record<string, string>>): void => {
-        for (const [path, text] of Object.entries(files)) {
-            mkdirSync(dirname(join(root, path)), { recursive: true })
-            writeFileSync(join(root, path), text)
-        }
-    }
-    write({
-        "hfs.json": '{ "kind": "runtime" }',
-        "contexts/index/main.md": "# contexts\n",
-        "infra/roles.yaml": "roles: {}\n",
-        "packages/grammar/package.json": manifest("@starci/grammar", { build: "tsc", typecheck: "tsc --noEmit" }),
-        "packages/grammar/src/tabs.ts": "export const tabs = 1\n",
-        "packages/gallery/package.json": manifest("@starci/gallery", { build: "tsc", typecheck: "tsc --noEmit", test: "node --test" }, { devDependencies: { "@starci/grammar": "file:../grammar" } }),
-        "packages/gallery/src/board.ts": "export const board = 1\n",
-        "packages/heroicons/package.json": manifest("@starci/heroicons", { build: "tsc", test: "node --test" }),
-        "packages/heroicons/src/index.ts": "export const icon = 1\n",
-        "packages/hfs/package.json": manifest("@starci/hfs", { test: "node --test" }),
-        "packages/hfs/src/recipients.spec.mts": "const owner = new URL('../../../infra/roles.yaml', import.meta.url)\n",
-        "cli/package.json": manifest("starci-harness", { build: "tsc", typecheck: "tsc --noEmit", test: "node --test" }),
-        "cli/src/main.ts": "export {}\n",
-    })
-    git("init", "-q")
-    git("add", ".")
-    git("commit", "-q", "-m", "base")
-    return {
-        root,
-        write,
-        commit: (files = {}) => {
-            write(files)
-            git("add", "--all", ".")
-            git("commit", "-q", "--allow-empty", "-m", "change")
-            return git("rev-parse", "HEAD")
-        },
-        done: () => {
-            rmSync(root, { recursive: true, force: true })
-        },
-    }
-}
-
-/** The full plan of the repository (every node), as the full gate and the keys see it. */
-const fullPlan = (repo: Repo): Promise<Affected> => affectedBy(repo.root, undefined, undefined)
-
-const scriptsIn = (repo: Repo) => {
-    const all = listPackages(repo.root)
-    return (dir: string): Readonly<Record<string, string>> => all.find((pkg) => pkg.relativeDir === dir)?.scripts ?? {}
-}
-
-/** A runner that runs nothing and answers green, except the steps `red` names (`<kind> <dir>`); it keeps what it was asked to run. */
-const fakeRunner = (red: readonly string[] = []): { readonly run: StepRunner; readonly ran: string[] } => {
-    const ran: string[] = []
-    return {
-        ran,
-        run: (_root: string, step: GateStep) => {
-            ran.push(`${step.kind} ${step.dir}`)
-            return Promise.resolve({ ok: !red.includes(`${step.kind} ${step.dir}`), output: "" })
-        },
-    }
-}
-
-/** One FAST-level gate over the full plan with the cache, the way `starci check` runs it: open, run, record. */
-const gateOnce = async (repo: Repo, options: { readonly fresh?: boolean; readonly red?: readonly string[] } = {}) => {
-    const plan = await fullPlan(repo)
-    const cache = await openGateCache(repo.root, plan, "dev", options.fresh === true, plan.head)
-    const runner = fakeRunner(options.red)
-    const gate = await runHarnessGate(repo.root, plan, "dev", scriptsIn(repo), [], runner.run, () => undefined, cache.reusable)
-    const written = await cache.record(gate)
-    return { gate, ran: runner.ran, written, forged: cache.forged }
-}
+import { openGateCache, runHarnessGate } from "../../shared/release/harness-gate.js"
+import { fakeBuild, fakeRunner, fullPlan, gateOnce, harnessLike, manifest, scriptsIn } from "../../shared/release/check-cache-fixture.js"
+import type { FakeRun, Repo } from "../../shared/release/check-cache-fixture.js"
 
 void test("outside reads: a package's spec that climbs to the root names that top-level tree, and nothing it does not climb to", () => {
     const tops = ["contexts", "infra", "packages", "cli", "README.md"]
@@ -118,43 +30,123 @@ void test("a node whose files climb to the repository root from below its folder
     assert.equal(climbsToRoot("cli", ['join(here, "..", "..", "contexts")']), true)
 })
 
-void test("keying: a key is stable, portable between an uncommitted edit and its commit, and moves only for the node whose tree changed", async () => {
+/** What the gate runs after `change`, over a repository whose every step has a record: the steps, and the spec files of the tests that keep a verdict for each. */
+const rerunAfter = async (change: Readonly<Record<string, string>>, options: FakeRun = {}, warm: FakeRun = {}): Promise<{ readonly ran: readonly string[]; readonly specs: readonly string[] }> => {
     const repo = harnessLike()
     try {
-        const plan = await fullPlan(repo)
-        const before = await treeKeys(repo.root, plan.graph)
-        const again = await treeKeys(repo.root, plan.graph)
-        for (const node of plan.graph) assert.equal(again.key(node.dir, "test"), before.key(node.dir, "test"), `${node.dir} keys alike twice`)
-        assert.notEqual(before.key("packages/heroicons", "test"), before.key("packages/heroicons", "build"), "each step has its own key")
-        repo.write({ "packages/heroicons/src/index.ts": "export const icon = 2\n" })
-        const dirty = await treeKeys(repo.root, plan.graph)
-        assert.notEqual(dirty.key("packages/heroicons", "test"), before.key("packages/heroicons", "test"), "an uncommitted edit moves its node's key")
-        assert.equal(dirty.key("packages/grammar", "test"), before.key("packages/grammar", "test"), "a node that does not read heroicons keeps its key")
+        await gateOnce(repo, warm)
         repo.commit()
-        const committed = await treeKeys(repo.root, plan.graph)
-        assert.equal(committed.key("packages/heroicons", "test"), dirty.key("packages/heroicons", "test"), "the commit of the edit keys as the edit did")
-        repo.write({ "packages/heroicons/node_modules/x/index.js": "x\n", "packages/heroicons/dist/index.js": "built\n", ".cache/check/test/packages-heroicons.jsonl": "" })
-        const noise = await treeKeys(repo.root, plan.graph)
-        assert.equal(noise.key("packages/heroicons", "test"), committed.key("packages/heroicons", "test"), "node_modules, dist and .cache never join a key")
+        repo.commit(change)
+        const { ran, specs } = await gateOnce(repo, options)
+        const last = await gateOnce(repo, options)
+        assert.deepEqual(last.ran.filter((step) => !isPreparationOf(step)), [], "what ran has its record: the gate after it runs nothing again")
+        return { ran, specs }
+    } finally {
+        repo.done()
+    }
+}
+
+const isPreparationOf = (step: string): boolean => step.startsWith("install ") || step.startsWith("build ")
+const manifestIn = (version: string): string => manifest("@starci/grammar", { build: "tsc", typecheck: "tsc --noEmit" }, { version })
+
+void test("what a step read is its key: a version, a changelog and a file nobody read run nothing", async () => {
+    assert.deepEqual(await rerunAfter({ "packages/grammar/package.json": manifestIn("2.0.0") }), { ran: [], specs: [] }, "a version alone")
+    assert.deepEqual(await rerunAfter({ "packages/heroicons/CHANGELOG.md": "# 2.0.0\n" }), { ran: [], specs: [] }, "a changelog")
+    assert.deepEqual(await rerunAfter({ "packages/grammar/src/unread.ts": "export {}\n" }), { ran: [], specs: [] }, "a file no step opened")
+})
+
+void test("a version counts for the step that read it as content, and any other word of a manifest for every step of its package", async () => {
+    const reads = { "typecheck packages/grammar": ["r packages/grammar/package.json"] }
+    assert.deepEqual((await rerunAfter({ "packages/grammar/package.json": manifestIn("2.0.0") }, { reads }, { reads })).ran.filter((step) => !isPreparationOf(step)), ["typecheck packages/grammar"])
+    const scripts = manifest("@starci/grammar", { build: "tsc --pretty", typecheck: "tsc --noEmit" })
+    const { ran } = await rerunAfter({ "packages/grammar/package.json": scripts })
+    assert.deepEqual(ran.filter((step) => step.endsWith("grammar")), ["install packages/grammar", "build packages/grammar", "typecheck packages/grammar", "declarations packages/grammar"])
+})
+
+void test("a dependant follows what its dependency gives out: its tests the built code, its types the declarations, none of them the source", async () => {
+    const body = await rerunAfter({ "packages/grammar/src/tabs.ts": "export const tabs = 2\n" })
+    assert.ok(body.ran.includes("test packages/gallery"), "the built code moved")
+    assert.ok(!body.ran.includes("typecheck packages/gallery") && !body.ran.includes("build packages/gallery") || body.ran.indexOf("build packages/gallery") < body.ran.indexOf("test packages/gallery"), "a build of the dependant is preparation at most")
+    assert.ok(!body.ran.includes("typecheck packages/gallery"), "its declarations did not")
+    const type = await rerunAfter({ "packages/grammar/src/tabs.ts": "export const taps = 1\n" })
+    assert.ok(type.ran.includes("typecheck packages/gallery") && type.ran.includes("test packages/gallery"), "a name in the declarations moved")
+    const reads = { "test packages/gallery": ["r packages/gallery/src/board.ts"] }
+    const apart = await rerunAfter({ "packages/grammar/src/tabs.ts": "export const tabs = 2\n" }, { reads }, { reads })
+    assert.ok(!apart.ran.includes("test packages/gallery"), "a test that never loads the dependency stands")
+})
+
+void test("a test step keeps a verdict for each spec file: the ones that read what moved run, a new one runs, one that is gone is forgotten", async () => {
+    const one = await rerunAfter({ "packages/heroicons/src/index.ts": "export const icon = 2\n" })
+    assert.deepEqual(one.specs, ["packages/heroicons/src/index.spec.ts"])
+    const repo = harnessLike()
+    try {
+        await gateOnce(repo)
+        rmSync(join(repo.root, "packages/heroicons/src/names.spec.ts"))
+        repo.commit()
+        assert.deepEqual((await gateOnce(repo)).ran, [], "a spec that is gone asks for nothing")
+        repo.commit({ "packages/heroicons/src/more.spec.ts": "export {}\n" })
+        assert.deepEqual((await gateOnce(repo)).specs, ["packages/heroicons/src/more.spec.ts"])
     } finally {
         repo.done()
     }
 })
 
-void test("keying: a root tree a package's spec reads joins its key, so an edit there reruns it", async () => {
+void test("a test step that judged nothing is red and keeps no record: a spec file that never ran, a pattern no file matches", async () => {
+    const kept = recordFile("test", "packages/heroicons")
     const repo = harnessLike()
     try {
-        const plan = await fullPlan(repo)
-        const hfs = plan.graph.find((node) => node.dir === "packages/hfs")
-        assert.ok(hfs?.reads.includes("infra") === true && hfs.reads.includes("contexts"), "a spec that climbs to the root may read any tree there: every top-level tree joins its key")
-        assert.deepEqual(hfs.needs, ["cli", "packages/gallery", "packages/grammar", "packages/heroicons"], "and every node")
-        const before = await treeKeys(repo.root, plan.graph)
-        repo.commit({ "infra/roles.yaml": "roles: {a: 1}\n" })
-        const after = await treeKeys(repo.root, plan.graph)
-        assert.notEqual(after.key("packages/hfs", "test"), before.key("packages/hfs", "test"))
-        assert.equal(after.key("packages/heroicons", "test"), before.key("packages/heroicons", "test"))
+        const { gate, written } = await gateOnce(repo, { unrun: ["packages/heroicons/src/names.spec.ts"] })
+        assert.equal(gate.verdict, "red")
+        assert.match(gate.findings.map(({ message }) => message).join("\n"), /not judged: packages\/heroicons\/src\/names\.spec\.ts did not run/u)
+        assert.ok(!written.files.includes(kept))
+        assert.equal((await gateOnce(repo)).gate.verdict, "green")
+        for (const name of ["names", "index"]) rmSync(join(repo.root, `packages/heroicons/src/${name}.spec.ts`))
+        repo.commit()
+        const none = await gateOnce(repo, { unrun: ["packages/heroicons/src/names.spec.ts", "packages/heroicons/src/index.spec.ts"] })
+        assert.ok(none.ran.includes("test packages/heroicons"), "nothing was judged, so nothing stands")
+        assert.match(none.gate.findings.map(({ message }) => message).join("\n"), /not judged: no spec file matches/u)
     } finally {
         repo.done()
+    }
+})
+
+void test("what no note names counts as the whole source: a program that ran in the repository, a file no commit holds; a step without notes keeps no record", async () => {
+    const program = { "typecheck packages/grammar": [`c {"words":["sh","x.sh"],"cwd":"","named":true}`] }
+    const repo = harnessLike()
+    try {
+        const { written } = await gateOnce(repo, { silent: true })
+        assert.deepEqual(written.files.filter((file) => !file.includes("/declarations/")), [], "nothing watched, nothing kept")
+        await gateOnce(repo, { reads: program })
+        assert.match(readFileSync(join(repo.root, recordFile("types", "packages/grammar")), "utf8"), /"0:w packages\/grammar"/u)
+        repo.commit({ "packages/grammar/README.md": "any file of the package\n" })
+        assert.ok((await gateOnce(repo, { reads: program })).ran.includes("typecheck packages/grammar"))
+    } finally {
+        repo.done()
+    }
+    const ignored = { "typecheck packages/grammar": ["r packages/grammar/package.json", "r infra/local.txt"] }
+    const local = harnessLike()
+    try {
+        local.write({ "infra/local.txt": "x\n", ".gitignore": "infra/local.txt\n" })
+        await gateOnce(local, { reads: ignored })
+        assert.match(readFileSync(join(local.root, recordFile("types", "packages/grammar")), "utf8"), /"0:w packages\/grammar"/u)
+    } finally {
+        local.done()
+    }
+})
+
+void test("the code that decides what is kept is in every key: a changed recipe, or a changed hash of @starci/hfs, finds no record", async () => {
+    for (const path of ["cli/src/shared/release/step-reads.ts", "cli/src/shared/release/check-cache.ts", "cli/src/shared/release/harness-gate.ts", "packages/hfs/cache/hash.mts"]) {
+        const repo = harnessLike()
+        try {
+            repo.commit({ [path]: "export const recipe = 1\n" })
+            const first = await gateOnce(repo)
+            repo.commit()
+            assert.deepEqual((await gateOnce(repo)).ran, [], "warm")
+            repo.commit({ [path]: "export const recipe = 2\n" })
+            assert.deepEqual((await gateOnce(repo)).ran, first.ran, `${path}: everything runs again`)
+        } finally {
+            repo.done()
+        }
     }
 })
 
@@ -165,7 +157,7 @@ void test("reuse: the second gate over an unchanged tree reuses every cached ste
         assert.ok(first.ran.includes("test packages/gallery") && first.ran.includes("build packages/grammar"), "a cold cache runs every step")
         assert.ok(first.written.files.includes(recordFile("test", "packages/gallery")), "a green step writes its record")
         const line = readFileSync(join(repo.root, recordFile("test", "packages/gallery")), "utf8")
-        assert.match(line, /^\{"data":\{"parts":\{.*\},"verdict":"green"\},"findings":\[\],"hash":"[0-9a-f]{64}","path":"packages\/gallery","step":"test"\}\n$/u, "the record is hfs's canonical line, one per file")
+        assert.match(line, /^\{"data":\{"builds":\{.*\},"parts":\{.*\},"reads":\[.*\],"units":\{.*\},"verdict":"green"\},"findings":\[\],"hash":"[0-9a-f]{64}","path":"packages\/gallery","step":"test"\}\n$/u, "the record is hfs's canonical line, one per file")
         repo.commit()
         const second = await gateOnce(repo)
         assert.deepEqual(second.ran, [], "nothing runs: every cached step has a green record under its key")
@@ -176,7 +168,7 @@ void test("reuse: the second gate over an unchanged tree reuses every cached ste
     }
 })
 
-void test("invalidation: a change in a workspace dependency reruns its dependents, which rebuild it first; an unrelated package stays reused", async () => {
+void test("invalidation: a change in a workspace dependency reruns the dependents it reaches, which rebuild it first; an unrelated package stays reused", async () => {
     const repo = harnessLike()
     try {
         await gateOnce(repo)
@@ -185,9 +177,23 @@ void test("invalidation: a change in a workspace dependency reruns its dependent
         assert.deepEqual(closureOf("packages/gallery", plan.graph), ["packages/gallery", "packages/grammar"])
         const next = await gateOnce(repo)
         assert.ok(next.ran.includes("typecheck packages/grammar"), "the changed package reruns")
-        assert.ok(next.ran.includes("test packages/gallery") && next.ran.includes("typecheck packages/gallery"), "its dependent's key moved with it, so it reruns")
-        assert.ok(next.ran.indexOf("build packages/grammar") < next.ran.indexOf("test packages/gallery"), "the dependency is built before the dependent runs")
+        assert.ok(next.ran.includes("build packages/grammar") && next.ran.indexOf("build packages/grammar") < next.ran.indexOf("test packages/gallery"), "the dependency is built before its dependent is judged and runs")
         assert.ok(!next.ran.some((step) => step.endsWith("packages/heroicons")), "heroicons reads neither: reused, not even installed")
+    } finally {
+        repo.done()
+    }
+})
+
+void test("a build that ran again and wrote the same files leaves its dependants alone, and their records follow it", async () => {
+    const repo = harnessLike()
+    try {
+        await gateOnce(repo)
+        repo.commit({ "packages/grammar/src/tabs.ts": "// a word more\nexport const tabs = 1\n" })
+        const same = await gateOnce(repo)
+        assert.ok(same.ran.includes("build packages/grammar"), "its source moved, so it is built")
+        assert.ok(!same.ran.some((step) => step.endsWith("packages/gallery")), same.ran.join(", "))
+        repo.commit()
+        assert.deepEqual((await gateOnce(repo)).ran, [])
     } finally {
         repo.done()
     }
@@ -206,6 +212,63 @@ void test("a red step writes no record and reruns next time; the green steps bes
     }
 })
 
+void test("unsupported record shapes are absent, including in a union of current, incompatible and forged lines", async () => {
+    const repo = harnessLike()
+    try {
+        await gateOnce(repo)
+        const p = await loadPrimitives()
+        const file = recordFile("test", "packages/heroicons")
+        const line = readFileSync(join(repo.root, file), "utf8")
+        const book = (text: string, path = file) => bookOf(new Map([[path, text]]), p)
+        const changed = line.replace('"parts":{', '"parts":{"another":"field",')
+        const other = line.replace('"data":{', '"data":{"added":1,')
+        const unit = line.replace('"built":{', '"additional":"input","built":{')
+        for (const text of [changed, other, unit]) {
+            assert.notEqual(text, line)
+            assert.equal(book(text).forged.length, 0)
+            assert.equal(book(text).records.size, 0)
+        }
+        assert.equal(book(changed, recordFile("lint", "packages/heroicons")).forged.length, 1)
+        assert.equal(book(changed.replace('"verdict":"green"', '"verdict":"red"')).forged.length, 1)
+        assert.equal(book(changed.replace('"findings":[]', '"findings":[{"code":"X","level":"error","path":"a","message":"red"}]')).forged.length, 1)
+        assert.equal(book(line.replace(/"proof":"[^"]+",/u, "")).forged.length, 1)
+        const corrupt = line.replace(/"hash":"[^"]+"/u, '"hash":"wrong"')
+        const mixed = book(changed + corrupt + line + unit + "broken\n")
+        assert.equal(mixed.forged.length, 2)
+        assert.equal([...mixed.records.values()].flat().length, 1)
+        writeFileSync(join(repo.root, file), changed)
+        const next = await gateOnce(repo)
+        assert.deepEqual(next.forged, [])
+        assert.ok(next.ran.includes("test packages/heroicons"))
+        assert.deepEqual((await gateOnce(repo)).ran, [])
+        assert.doesNotMatch(line, /"format":/u)
+    } finally {
+        repo.done()
+    }
+})
+
+void test("a large test record fits the scanner with every input and every spec bitmap intact", async () => {
+    const p = await loadPrimitives()
+    const reads = Array.from({ length: 21504 }, (_, i) => `f packages/example/runtime/scripts/path/${String(i).padStart(5, "0")}.mts`)
+    const units = Object.fromEntries(Array.from({ length: 467 }, (_, i) => {
+        const bits = Buffer.alloc(Math.ceil(reads.length / 8), i % 2 === 0 ? 0 : 255)
+        bits[i] = 37
+        return [`spec-${String(i)}`, { read: bits.toString("base64"), own: "same", built: {} }]
+    }))
+    const file = recordFile("test", "packages/example")
+    const record = greenRecord("packages/example", "test", { judge: "now", tool: "node" }, { reads, units, builds: {} }, p.combineHashes)
+    const text = p.serializeRecords([record])
+    const faults = (line: string): number => bookOf(new Map([[file, line]]), p).forged.length
+    assert.ok(Buffer.byteLength(text) < 1048576)
+    assert.equal(faults(text), 0)
+    assert.equal(faults(text.replace("00000.mts", "00000.txt")), 1)
+    assert.equal(faults(text.replace("0:f packages", "9:f packages")), 1)
+    assert.equal(faults(text.replace(/!A\d+\./u, "!A9999999999.")), 1)
+    assert.equal(faults(text.replace(/!A\d+\./u, "!A.")), 1)
+    assert.equal(faults(text.replace('"judge":"now"', '"judge":"different"')), 1)
+    assert.equal(faults(text.replace('"tool":"node"', '"tool":"different"')), 1)
+})
+
 void test("forged: an edited record is HARNESS_CHECK_CACHE_FORGED and never reused; a green record a fresh run contradicts is FORGED and removed", async () => {
     const repo = harnessLike()
     try {
@@ -215,16 +278,35 @@ void test("forged: an edited record is HARNESS_CHECK_CACHE_FORGED and never reus
         const green = readFileSync(file, "utf8")
         writeFileSync(file, green.replace('"verdict":"green"', '"verdict":"red"'))
         assert.equal(bookOf(readTreeFiles(repo.root), p).forged[0]?.code, FORGED, "a verdict edited by hand")
-        writeFileSync(file, green.replace(/"source":"[0-9a-f]{8}/u, '"source":"00000000'))
+        writeFileSync(file, green.replace(/"proof":"[0-9a-f]{8}/u, '"proof":"00000000'))
         const edited = await gateOnce(repo)
-        assert.ok(edited.forged.some((finding) => finding.code === FORGED && finding.message.includes("hash its own parts do not make")), "parts that no longer make the hash")
+        assert.ok(edited.forged.some((finding) => finding.code === FORGED), "parts that no longer make the hash")
         assert.ok(edited.ran.includes("test packages/heroicons"), "a forged record is never reused")
+        writeFileSync(file, green.replace(/"own":"[0-9a-f]{8}/u, '"own":"00000000'))
+        assert.ok(bookOf(readTreeFiles(repo.root), p).forged.some((finding) => finding.message.includes("edited by hand")), "what it read, edited by hand")
+        writeFileSync(file, green)
         writeFileSync(join(repo.root, recordFile("test", "packages/grammar")), "not a record\n")
         assert.ok(bookOf(readTreeFiles(repo.root), p).forged.some((finding) => finding.message.includes("are not records")), "a line that is no record")
         rmSync(join(repo.root, recordFile("test", "packages/grammar")))
         const lied = await gateOnce(repo, { fresh: true, red: ["test packages/gallery"] })
         assert.ok(lied.written.contradicted.some((finding) => finding.code === FORGED && finding.path === "packages/gallery"), "a committed green record whose step now runs red")
         assert.ok(!existsSync(join(repo.root, recordFile("test", "packages/gallery"))), "the contradicted record is removed")
+    } finally {
+        repo.done()
+    }
+})
+
+void test("CI gives the harness job no run only while the CLI's lint is proven too: that job lints the CLI", async () => {
+    const repo = harnessLike()
+    try {
+        const manifest = JSON.parse(readFileSync(join(repo.root, "cli/package.json"), "utf8")) as { scripts: Record<string, string> }
+        repo.commit({ "cli/package.json": JSON.stringify({ ...manifest, scripts: { ...manifest.scripts, lint: "eslint ." } }) })
+        await gateOnce(repo)
+        const base = repo.commit()
+        const harnessAt = async (at: string): Promise<boolean> => (await ciReuse(repo.root, at, (await fullPlan(repo)).graph, [], scriptsIn(repo))).harness
+        assert.equal(await harnessAt(base), true, "build, types, lint and test are proven")
+        rmSync(join(repo.root, recordFile("lint", "cli")))
+        assert.equal(await harnessAt(repo.commit()), false, "a lint nobody proved runs the job")
     } finally {
         repo.done()
     }
@@ -265,9 +347,9 @@ void test("the full gate trusts the records while the newest finished verify run
 const fullGateUnder = async (repo: Repo, verdict: (run: VerifyRun) => Promise<string | undefined>, runs?: VerifyRun[]) => {
     const plan = await fullPlan(repo)
     const red: VerifyRun = { databaseId: 7, status: "completed", conclusion: "failure", headSha: "nightly", headBranch: "main", url: "https://runs/7", createdAt: "2026-12-13T00:00:00Z" }
-    const cache = await openGateCache(repo.root, plan, "full", false, plan.head, () => Promise.resolve(runs ?? [red]), verdict)
+    const cache = await openGateCache(repo.root, plan, true, false, plan.head, scriptsIn(repo), () => Promise.resolve(runs ?? [red]), verdict)
     const runner = fakeRunner()
-    const gate = await runHarnessGate(repo.root, plan, "full", scriptsIn(repo), [], runner.run, () => undefined, cache.reusable)
+    const gate = await runHarnessGate(repo.root, plan, scriptsIn(repo), [], runner.run, () => undefined, cache)
     const cached = gate.steps.filter((step) => isCachedKind(step.kind))
     const label = (step: { readonly kind: string; readonly dir: string }): string => `${step.kind} ${step.dir}`
     return { line: cache.line, reused: cached.filter((step) => step.ok === "reused").map(label).toSorted((left, right) => left.localeCompare(right)), ranFor: (kind: string, dir: string) => cached.some((step) => step.kind === kind && step.dir === dir && step.ok === true) }
@@ -314,7 +396,7 @@ void test("trust per step: a failed build names the steps skipped behind it, so 
         assert.ok(!named.some((step) => step.endsWith("packages/heroicons")), "a package that does not need grammar is verified")
         const under = await fullGateUnder(repo, () => Promise.resolve(JSON.stringify(verdict)))
         for (const step of named) assert.ok(!under.reused.includes(step.replace("types", "typecheck")), `${step} is not reused`)
-        // every build runs in a full gate: `check esm-dist` loads each package from its built dist whatever the cache proves (command/check/check.ts)
+        // every build runs in a full gate: `check esm-dist` loads each package from its built dist whatever the cache proves (shared/release/harness-gate.ts)
         assert.ok(under.reused.includes("test packages/heroicons") && under.reused.includes("declarations packages/heroicons"), "the packages the red build does not touch are reused")
     } finally {
         repo.done()
@@ -396,32 +478,106 @@ void test("the verdict a fresh gate writes names the cached steps that ran red o
     assert.equal(parseVerdict(JSON.stringify(verdict), "other"), undefined)
 })
 
-void test("writing records prunes the files of a node that is gone, of a step no longer cached, and of another format or steps version; it keeps the current ones", async () => {
+void test("writing records prunes the files of a node that is gone, of a step no longer cached, and of another format; it keeps the current ones", async () => {
     const root = mkdtempSync(join(tmpdir(), "starci-check-prune-"))
     try {
         const p = await loadPrimitives()
-        const parts = keyParts("packages/a", [{ dir: "packages/a", needs: [], reads: [] }], new Map([["packages/a", "t"]]), "node24 npm11", p.combineHashes)
-        const put = (step: string, dir: string, mine: typeof parts): void => {
+        const proof = { reads: [], units: {}, builds: {} }
+        const put = (step: string, dir: string, judge = "now"): void => {
             const file = join(root, recordFile(step, dir))
             mkdirSync(dirname(file), { recursive: true })
-            writeFileSync(file, p.serializeRecords([{ path: dir, step, hash: "h", findings: [], data: { parts: mine, verdict: "green" } }]))
+            writeFileSync(file, p.serializeRecords([greenRecord(dir, step, { judge, tool: "node24 npm11" }, proof, p.combineHashes)]))
         }
-        put("test", "packages/a", parts)
-        put("test", "packages/deleted", parts)
-        put("lint", "packages/a", { ...parts, steps: `${STEPS_VERSION}-old` })
-        put("types", "packages/a", { ...parts, format: `${CACHE_FORMAT}-old` })
-        put("retired", "packages/a", parts)
+        put("test", "packages/a")
+        put("test", "packages/deleted")
+        put("lint", "packages/a", "of other judging code")
+        put("types", "packages/a")
+        const types = join(root, recordFile("types", "packages/a"))
+        const current = readFileSync(types, "utf8")
+        const other = current.replace('"parts":{', '"parts":{"other":"shape",')
+        writeFileSync(types, other)
+        const mixed = join(root, recordFile("test", "packages/a"))
+        const line = readFileSync(mixed, "utf8")
+        writeFileSync(mixed, line + line.replace('"parts":{', '"parts":{"other":"shape",'))
+        const wrong = join(root, recordFile("declarations", "packages/a"))
+        mkdirSync(dirname(wrong), { recursive: true })
+        writeFileSync(wrong, other)
+        put("retired", "packages/a")
         const unparsable = join(root, recordFile("build", "packages/a"))
         mkdirSync(dirname(unparsable), { recursive: true })
         writeFileSync(unparsable, "not a record\n")
         const touched = await writeRecords(root, [], [], [{ dir: "packages/a" }])
         const byName = (a: string, b: string) => a.localeCompare(b)
-        assert.deepEqual(touched.toSorted(byName), [recordFile("lint", "packages/a"), recordFile("retired", "packages/a"), recordFile("test", "packages/deleted"), recordFile("types", "packages/a")].toSorted(byName))
+        assert.deepEqual(touched.toSorted(byName), [recordFile("retired", "packages/a"), recordFile("test", "packages/deleted"), recordFile("types", "packages/a")].toSorted(byName))
         assert.equal(existsSync(join(root, recordFile("test", "packages/a"))), true, "the current record of a live node stays")
         assert.equal(existsSync(unparsable), true, "a file that does not parse is left for the forged-record check")
+        assert.equal(existsSync(wrong), true, "the wrong step is a fault even with unfamiliar fields")
+        assert.equal(bookOf(readTreeFiles(root), p).forged.length, 2)
         assert.deepEqual(await writeRecords(root, [], [], [{ dir: "packages/a" }]), [], "a second write prunes nothing more")
         assert.deepEqual(await writeRecords(root, [], []), [], "without a graph nothing is pruned")
     } finally {
         rmSync(root, { recursive: true, force: true })
+    }
+})
+
+void test("a tree whose install is another tree's reads no record and writes none; a link inside the repository is its own", async () => {
+    const repo = harnessLike()
+    const other = mkdtempSync(join(tmpdir(), "starci-other-install-"))
+    try {
+        const { ran } = await gateOnce(repo)
+        repo.commit()
+        mkdirSync(join(repo.root, "packages/gallery/node_modules/@starci"), { recursive: true })
+        symlinkSync(join(repo.root, "packages/grammar"), join(repo.root, "packages/gallery/node_modules/@starci/grammar"), "junction")
+        assert.deepEqual((await gateOnce(repo)).ran, [], "the sibling of this tree")
+        symlinkSync(other, join(repo.root, "packages/heroicons/node_modules"), "junction")
+        const linked = await gateOnce(repo)
+        assert.deepEqual(linked.ran, ran, "every step runs")
+        assert.match(linked.line, /packages\/heroicons\/node_modules leads to /u)
+        assert.deepEqual(linked.written.files, [])
+    } finally {
+        repo.done()
+        rmSync(other, { recursive: true, force: true })
+    }
+})
+
+void test("a file edited while the gate ran leaves no record of the steps that read it", async () => {
+    const repo = harnessLike()
+    try {
+        const first = await gateOnce(repo, { during: (step) => { if (step === "test packages/hfs") repo.write({ "packages/grammar/src/tabs.ts": "export const tabs = 3\n" }) } })
+        assert.ok(!first.written.files.includes(recordFile("types", "packages/grammar")), "its types read the file")
+        assert.ok(first.written.files.includes(recordFile("types", "packages/gallery")), "gallery's read what the build wrote")
+    } finally {
+        repo.done()
+    }
+})
+
+void test("CI gives a runner to what moved: the changed package, and the dependants whose loaded files moved; the CLI's job stands on its own records", async () => {
+    const repo = harnessLike()
+    try {
+        await gateOnce(repo)
+        const base = repo.commit()
+        const jobsAfter = async (files: Readonly<Record<string, string>>, prepare?: (dir: string) => Promise<boolean>): Promise<readonly string[]> => {
+            const plan = await affectedBy(repo.root, base, repo.commit(files))
+            const dirs = plan.packages.map((pkg) => pkg.dir)
+            const { reused } = await ciReuse(repo.root, base, plan.graph, dirs, scriptsIn(repo), prepare)
+            return dirs.filter((dir) => !reused.includes(dir))
+        }
+        const built: string[] = []
+        const build = (dir: string): Promise<boolean> => {
+            built.push(dir)
+            fakeBuild(repo.root, dir)
+            return Promise.resolve(true)
+        }
+        assert.deepEqual(await jobsAfter({ "packages/grammar/package.json": manifestIn("2.0.0"), "packages/grammar/README.md": "prose\n" }, build), [], "a version and prose")
+        assert.deepEqual(await jobsAfter({ "packages/heroicons/src/index.ts": "export const icon = 2\n" }, build), ["packages/heroicons"])
+        assert.deepEqual(built, [], "nothing is built to say so")
+        const inside = { "packages/grammar/src/tabs.ts": "// a word\nexport const tabs = 1\n" }
+        assert.deepEqual(await jobsAfter(inside, build), ["packages/grammar", "packages/heroicons"], "its build writes the same files")
+        assert.deepEqual(built, ["packages/grammar"], "built once for all of its dependants")
+        assert.deepEqual(await jobsAfter(inside, () => Promise.resolve(false)), ["packages/gallery", "packages/grammar", "packages/heroicons"], "a red build proves nothing")
+        assert.deepEqual(await jobsAfter(inside), ["packages/gallery", "packages/grammar", "packages/heroicons"], "nor does none")
+        assert.deepEqual(await jobsAfter({ "packages/grammar/src/tabs.ts": "export const tabs = 2\n" }, build), ["packages/gallery", "packages/grammar", "packages/heroicons"], "a dependant loads what moved")
+    } finally {
+        repo.done()
     }
 })

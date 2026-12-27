@@ -283,6 +283,14 @@ properties:
         type: array
         uniqueItems: true
         items: {type: string, pattern: '^[a-z][a-z0-9-]*$'}
+      checks:
+        description: >-
+          Per published image (an app of a side or a job of images.jobs) a bash script below the repository root that images.yml runs on the image it built, before it pushes it,
+          with the image's reference as the argument and IMAGE_NAME in the environment. A red script fails the job and the image is not pushed. A program can pass every
+          test on the developer's Node and still die at start inside the image, which carries another patch release: only starting it in the built image shows it.
+          R294 judges it (STACKS_IMAGE_CHECK_INVALID).
+        type: object
+        additionalProperties: {type: string, pattern: '\.sh$'}
       charts:
         description: >-
           The Helm charts a release tag run publishes: images.yml packages each `path` (a charts/<name> folder holding a Chart.yaml) with
@@ -632,6 +640,7 @@ $defs:
     additionalProperties: false
     properties:
       timeoutMinutes: {type: integer, minimum: 5, maximum: 360}
+  ciUnit: {type: string, pattern: '^(?:dev|staging|prod)/(?!(?:infra|runtime|secrets|seeds)$)[a-z][a-z0-9-]*$'}
   ciSecret:
     anyOf:
       - type: object
@@ -648,7 +657,7 @@ $defs:
         properties:
           name: {$ref: '#/$defs/ciName'}
           scope: {const: environment}
-          environment: {type: string, pattern: '^[a-z][a-z0-9-]*$'}
+          environment: {$ref: '#/$defs/ciUnit'}
           purpose: {type: string}
           optional: {type: boolean}
   ciVariable:
@@ -671,7 +680,7 @@ $defs:
         properties:
           name: {$ref: '#/$defs/ciName'}
           scope: {const: environment}
-          environment: {type: string, pattern: '^[a-z][a-z0-9-]*$'}
+          environment: {$ref: '#/$defs/ciUnit'}
           value: {type: string}
           purpose: {type: string}
           optional: {type: boolean}
@@ -690,7 +699,7 @@ $defs:
         properties:
           name: {$ref: '#/$defs/ciName'}
           scope: {const: environment}
-          environment: {type: string, pattern: '^[a-z][a-z0-9-]*$'}
+          environment: {$ref: '#/$defs/ciUnit'}
           ownerValue: {const: true}
           purpose: {type: string}
           optional: {type: boolean}
@@ -737,9 +746,9 @@ $defs:
       env names the consuming tool's variable. project references projects[].key for project-scoped tooling;
       ids identify references independently of provider project-key syntax. Username, password and private
       endpoint keys use separate references; operator/admin login lives in a separate authority member and
-      is never an implicit scanner or CI credential. Product Sonar analysis names exactly
-      .starcistacks/<declared-env>/secrets/sonar.enc.yaml; ci-declaration.mjs enforces that service-specific member.
-      Legacy plaintext paths with .enc twins require migration.
+      is never an implicit scanner or CI credential. Product custody names a sealed member of a declared
+      <env>/<stack> unit. For Sonar analysis, ci-declaration.mjs requires exactly
+      .starcistacks/<env>/<stack>/secrets/sonar.enc.yaml.
     type: object
     additionalProperties: false
     required: [id, custody]
@@ -755,7 +764,7 @@ $defs:
         required: [repository, path]
         properties:
           repository: {type: string, pattern: '^[A-Za-z0-9._-]+$'}
-          path: {type: string, pattern: '^(\.starcistacks/[a-z][a-z0-9-]*/(runtime/files|runtime/env|secrets)/[^\s]+|\.claude/ext/[a-z][a-z0-9-]*/secrets/[^\s]+)$'}
+          path: {type: string, pattern: '^(\.starcistacks/(?:dev|staging|prod)/(?!(?:infra|runtime|secrets|seeds)/)[a-z][a-z0-9-]*/secrets/[a-z][a-z0-9-]*\.enc(?:\.yaml)?|\.claude/ext/[a-z][a-z0-9-]*/secrets/[^\s]+)$'}
   serviceCi:
     description: >-
       How GitHub CI gets the service. wiring required - CI calls it now and the named secrets and

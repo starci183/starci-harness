@@ -223,3 +223,15 @@ export const ListCheckIcon = outlineIcon("ListCheckIcon", (
 export const JoinPathsIcon = outlineIcon("JoinPathsIcon", (
     <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h4.5l4.5 5.25-4.5 5.25h-4.5M12.75 12h7.5m0 0-3-3m3 3-3 3" />
 ))
+
+/** A smiling square robot head with ears and an antenna: an agent. */
+export const RobotIcon = outlineIcon("RobotIcon", (
+    <>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 8.25h7.5a3.75 3.75 0 0 1 3.75 3.75v3.75a3.75 3.75 0 0 1-3.75 3.75h-7.5a3.75 3.75 0 0 1-3.75-3.75V12a3.75 3.75 0 0 1 3.75-3.75Z" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 8.25V5.5" />
+        <path fill="currentColor" strokeLinecap="round" strokeLinejoin="round" d="M13 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M9.25 12.25v1.1M14.75 12.25v1.1" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 16.1c.65.5 1.4.75 2.25.75s1.6-.25 2.25-.75" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12.75v2.5M21.75 12.75v2.5" />
+    </>
+))

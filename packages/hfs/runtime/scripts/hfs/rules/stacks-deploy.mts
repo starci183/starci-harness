@@ -8,7 +8,7 @@ import path from 'node:path';
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { findStackDeclaration, readDeclaration, STACK_ROOT } from '../../lib/stack-declaration.mjs';
 import { normalizeDeploy, pendingOf, SEALED_MEMBER_PENDING } from '../stack-deploy-config.mjs';
-import { imageChartsBlock, imageJobsBlock, imagesRegistryBlock, normalizeImageCharts, normalizeImageJobs, normalizeImagesRegistry, type ImagesRegistry } from '../stack-images-registry.mjs';
+import { devRegistryHost, imageChartsBlock, imageChecksBlock, imageJobsBlock, imagesRegistryBlock, normalizeImageCharts, normalizeImageChecks, normalizeImageJobs, normalizeImagesRegistry, type ImagesRegistry } from '../stack-images-registry.mjs';
 import { found, readJson } from './read.mjs';
 import type { Parsed, Repo } from './rule-types.mjs';
 import { UNIT_ID } from '../../lib/stack-units.mjs';
@@ -95,7 +95,9 @@ function judged([environment, spec]: Parsed) {
 /** The findings of the top-level `images.registry` (STACKS_IMAGES_REGISTRY_INVALID), and its normalised form for the environments. */
 function registryOf(doc: Parsed) {
   const { registry, problems } = normalizeImagesRegistry(imagesRegistryBlock(doc));
-  return { registry, findings: problems.map((problem: Parsed) => found(problem.code ?? 'STACKS_IMAGES_REGISTRY_INVALID', DECLARATION, `${problem.at}: ${problem.message}`)) };
+  const findings = problems.map((problem: Parsed) => found(problem.code ?? 'STACKS_IMAGES_REGISTRY_INVALID', DECLARATION, `${problem.at}: ${problem.message}`));
+  if (doc?.images?.devRegistry !== undefined && !devRegistryHost(doc.images.devRegistry)) findings.push(found('STACKS_IMAGES_REGISTRY_INVALID', DECLARATION, 'images.devRegistry.host must name 127.0.0.1 and a valid port'));
+  return { registry, findings };
 }
 
 /** The findings of the top-level `images.jobs` (STACKS_IMAGE_JOB_INVALID): each job image has its Dockerfile folder and shadows no app of a declared side. */
@@ -111,12 +113,20 @@ function imageChartFindings(repoRoot: string, doc: Parsed, registry: ImagesRegis
   return normalizeImageCharts(imageChartsBlock(doc), { registry, hasChart }).problems.map((problem: Parsed) => found(problem.code ?? 'STACKS_IMAGE_CHART_INVALID', DECLARATION, `${problem.at}: ${problem.message}`));
 }
 
+/** The findings of the top-level `images.checks` (STACKS_IMAGE_CHECK_INVALID): each entry names an image of the app (an app of a side or a job) and a script that exists. */
+function imageCheckFindings(repoRoot: string, repo: Repo, doc: Parsed) {
+  const sideApps = (['be', 'fe'] as const).flatMap((side) => (repo.sides?.[side]?.apps ?? []).map((app: Parsed) => String(app.name)));
+  const images = new Set([...sideApps, ...normalizeImageJobs(imageJobsBlock(doc)).jobs]);
+  const hasScript = (script: string) => fs.existsSync(path.join(repoRoot, script));
+  return normalizeImageChecks(imageChecksBlock(doc), { hasScript, images }).problems.map((problem: Parsed) => found(problem.code ?? 'STACKS_IMAGE_CHECK_INVALID', DECLARATION, `${problem.at}: ${problem.message}`));
+}
+
 /** Findings of every declared deploy block of the app root,. */
 export function stacksDeployFindings({ repoRoot, repo, isRoot }: { repoRoot: string; repo: Repo; isRoot: boolean }) {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   const { doc } = findStackDeclaration(repoRoot);
   const project = String(readJson(repoRoot, 'hfs.json')?.project ?? 'app');
   const { registry: imagesRegistry, findings } = registryOf(doc);
-  return [...findings, ...imageJobFindings(repoRoot, repo, doc), ...(findings.length > 0 ? [] : imageChartFindings(repoRoot, doc, imagesRegistry)), ...Object.entries(mapping(mapping(doc).environments)).filter(judged)
+  return [...findings, ...imageJobFindings(repoRoot, repo, doc), ...imageCheckFindings(repoRoot, repo, doc), ...(findings.length > 0 ? [] : imageChartFindings(repoRoot, doc, imagesRegistry)), ...Object.entries(mapping(mapping(doc).environments)).filter(judged)
     .flatMap(([environment, spec]) => environmentFindings({ repoRoot, project, environment, spec, imagesRegistry }))];
 }

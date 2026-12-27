@@ -14,7 +14,7 @@ import { buildTimeArgs } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
 import { byCodeUnit } from '../lint/order.mjs';
 import { declaredBasePort, declaredGalleryHosts } from '../runtime/scripts/hfs/gallery.mjs';
 import { REMOTE_BUILDER, RUNNER_FALLBACK } from '../stack/remote-builder.mjs';
-import { DEFAULT_REGISTRY_HOST, imageChartsBlock, imagePrefix, imagesRegistryBlock, normalizeImageCharts, normalizeImagesRegistry, type ChartPublish, type ImagesRegistry } from '../runtime/scripts/hfs/stack-images-registry.mjs';
+import { DEFAULT_REGISTRY_HOST, imageChartsBlock, imageChecksBlock, imagePrefix, imagesRegistryBlock, normalizeImageCharts, normalizeImageChecks, normalizeImagesRegistry, type ChartPublish, type ImagesRegistry } from '../runtime/scripts/hfs/stack-images-registry.mjs';
 import { declaredRunner, GITHUB_RUNNER, NPM_CACHE, runsOn as runnerRunsOn, type CiRunner } from './ci-runner.mjs';
 import { isUnitId, levelOf, parseUnit, unitSlug, type StackUnit } from '../runtime/scripts/lib/stack-units.mjs';
 
@@ -35,7 +35,7 @@ const publishedName = (image: StackImage): string => image.image ?? image.app;
 /** One environment that deploys: its deploy.kind (swarm or k3s), the deploy.auto, deploy.approval and deploy.platforms keys of its deploy block, and deploy.custody when it is ci-key (absent: environment). */
 export interface DeployEnvironment { name: string; /** Absent: swarm. */ kind?: 'swarm' | 'k3s'; auto: boolean; /** deploy.dispatch.actors of a k3s environment: only a run one of them started deploys it (a manual run of k3s-deploy.yml, and with auto a release tag one of them pushed). */ actors?: string[]; approval: 'none' | 'reviewers'; platforms: string[]; custody?: 'ci-key' }
 /** What the managed workflows render from the declaration. `environments` are the deploying ones in declared order; `imageCache` is ci.imageCache. */
-export interface DeclaredStack { images: StackImage[]; /** `images.jobs`: the job-only stack images (names), each built from .starcistacks/images/<name>/Dockerfile and published, never a Swarm service. */ jobImages?: string[]; passEnv: string[]; imageEnvironments?: Record<string, string[]>; environments?: DeployEnvironment[]; imageCache?: 'gha' | 'registry'; /** ci.imageBuilder: `remote` builds through the server's rootless BuildKit (falling back to the runner), `runner` (default) on the runner alone. */ imageBuilder?: ImageBuilder; /** ci.imageMaxParallel: how many image builds run at once (strategy.max-parallel of images.yml); absent is DEFAULT_IMAGE_MAX_PARALLEL. */ imageMaxParallel?: number; /** ci.runner: where the jobs run (ci-runner.mts); absent is the GitHub-hosted image. */ runner?: CiRunner; /** `local.basePort` of the dev environment (R389); null when none is declared. */ basePort?: number | null; /** The public hosts `local.tunnel.routes[]` named `gallery` declare (contexts/media/gallery/public-host.yaml); empty when none. */ galleryHosts?: string[]; /** The top-level `images.registry` (stack-images-registry.mts); absent or null: ghcr.io. */ registry?: ImagesRegistry | null; /** `images.charts`: the Helm charts a release tag run publishes (an invalid list publishes none; R294 judges it). */ charts?: ChartPublish[]; /** Some environment runs docker-swarm: only then is stack-deploy.yml rendered. */ swarm?: boolean; /** Some k3s environment declares deploy.auto: only then is k3s-deploy.yml rendered. */ k3sCi?: boolean }
+export interface DeclaredStack { imageRunnerVps?: string; imageRegistryConflict?: boolean; images: StackImage[]; /** `images.jobs`: the job-only stack images (names), each built from .starcistacks/images/<name>/Dockerfile and published, never a Swarm service. */ jobImages?: string[]; passEnv: string[]; imageEnvironments?: Record<string, string[]>; environments?: DeployEnvironment[]; imageCache?: 'gha' | 'registry'; /** ci.imageBuilder: `remote` builds through the server's rootless BuildKit (falling back to the runner), `runner` (default) on the runner alone. */ imageBuilder?: ImageBuilder; /** ci.imageMaxParallel: how many image builds run at once (strategy.max-parallel of images.yml); absent is DEFAULT_IMAGE_MAX_PARALLEL. */ imageMaxParallel?: number; /** ci.runner: where the jobs run (ci-runner.mts); absent is the GitHub-hosted image. */ runner?: CiRunner; /** `local.basePort` of the dev environment (R389); null when none is declared. */ basePort?: number | null; /** The public hosts `local.tunnel.routes[]` named `gallery` declare (contexts/media/gallery/public-host.yaml); empty when none. */ galleryHosts?: string[]; /** The top-level `images.registry` (stack-images-registry.mts); absent or null: ghcr.io. */ registry?: ImagesRegistry | null; /** `images.charts`: the Helm charts a release tag run publishes (an invalid list publishes none; R294 judges it). */ charts?: ChartPublish[]; /** `images.checks`: per image the script images.yml runs on what it built before the push (an invalid block checks nothing; R294 judges it). */ checks?: Record<string, string>; /** Some environment runs docker-swarm: only then is stack-deploy.yml rendered. */ swarm?: boolean; /** Some k3s environment declares deploy.auto: only then is k3s-deploy.yml rendered. */ k3sCi?: boolean }
 
 /** Where the images job builds: on the hosted runner (default) or through the remote BuildKit of a managed VPS, with the runner as fallback. */
 /** `runner`: the runner's own builder; `remote`: a managed VPS's BuildKit over ssh; `buildkit-host`: the BuildKit the app's own runner names in BUILDKIT_HOST. */
@@ -177,7 +177,16 @@ export function readDeclaredStack(root: string, { parseYaml = bundledParseYaml a
 export function declaredStack(declaration: Declaration): DeclaredStack {
   const cache = declaration?.ci?.imageCache;
   const registry = normalizeImagesRegistry(imagesRegistryBlock(declaration)).registry;
-  return { swarm: declaresSwarm(declaration), k3sCi: declaresK3sCi(declaration), charts: normalizeImageCharts(imageChartsBlock(declaration), { registry }).charts, images: declaredStackImages(declaration), jobImages: declaredJobImages(declaration), passEnv: declaredPassEnv(declaration), imageEnvironments: imageEnvironments(declaration), environments: deployEnvironments(declaration), imageCache: cache === 'registry' ? 'registry' : 'gha', imageBuilder: declaration?.ci?.imageBuilder === 'remote' || declaration?.ci?.imageBuilder === 'buildkit-host' ? declaration.ci.imageBuilder : 'runner', imageMaxParallel: declaredImageMaxParallel(declaration?.ci?.imageMaxParallel), runner: declaredRunner(declaration), basePort: declaredBasePort(declaration), galleryHosts: declaredGalleryHosts(declaration), registry };
+  const vps = declaration?.ci?.runner?.vps;
+  const conflict = (registry?.host === DEFAULT_REGISTRY_HOST && imagesRegistryBlock(declaration)?.visibility !== 'public') ||
+    Object.entries(record(declaration?.environments) ? declaration.environments : {}).some(([unit, environment]) => {
+      const override = (environment as Declaration)?.deploy?.registry;
+      return levelOf(unit) === 'prod' && override !== undefined && (!record(override) ||
+        (override.host !== undefined && override.host !== registry?.host) ||
+        (override.visibility !== undefined && override.visibility !== registry?.visibility));
+    });
+  return { ...(typeof vps === 'string' ? { imageRunnerVps: vps } : {}), ...(conflict ? { imageRegistryConflict: true } : {}),
+    swarm: declaresSwarm(declaration), k3sCi: declaresK3sCi(declaration), charts: normalizeImageCharts(imageChartsBlock(declaration), { registry }).charts, checks: normalizeImageChecks(imageChecksBlock(declaration)).checks, images: declaredStackImages(declaration), jobImages: declaredJobImages(declaration), passEnv: declaredPassEnv(declaration), imageEnvironments: imageEnvironments(declaration), environments: deployEnvironments(declaration), imageCache: cache === 'registry' ? 'registry' : 'gha', imageBuilder: declaration?.ci?.imageBuilder === 'remote' || declaration?.ci?.imageBuilder === 'buildkit-host' ? declaration.ci.imageBuilder : 'runner', imageMaxParallel: declaredImageMaxParallel(declaration?.ci?.imageMaxParallel), runner: declaredRunner(declaration), basePort: declaredBasePort(declaration), galleryHosts: declaredGalleryHosts(declaration), registry };
 }
 
 const envName = (service: string): string => `IMAGE_${service.toUpperCase().replaceAll('-', '_')}`;
@@ -274,20 +283,20 @@ const TAG_MATCHES_VERSION = 'node -e "const version=require(\'./package.json\').
 /** An app the images workflow builds: its Dockerfile. */
 export interface ImageApp { name: string; file: string; /** A job-only stack image (`images.jobs`): built and published, never a Swarm service. */ job?: boolean }
 /** What the image jobs of one app need: deployed (some deploy.images entry builds from it), args (build values), sealed (they open a sealed member); `argsId` is the canonical text of the release environment's build-arguments declaration; `aliases` the other published names that build from the same Dockerfile with the same arguments (groupPlans). */
-export interface ImagePlan extends ImageApp { deployed: boolean; args: boolean; sealed: boolean; services: string[]; argsId: string; aliases: string[] }
+export interface ImagePlan extends ImageApp { deployed: boolean; args: boolean; sealed: boolean; services: string[]; argsId: string; aliases: string[]; /** `images.checks` of this name: the script its built image is judged by. */ check?: string }
 
 /**
  * Which of the app's images need build values, and from where. The values of the release environment (the sole image environment, or production
  * when several deploy images) are the ones an image is built with; an app that environment does not deploy keeps its Dockerfile defaults.
  */
-function imagePlans(apps: readonly ImageApp[], { images, imageEnvironments: environments = {} }: DeclaredStack): ImagePlan[] {
+function imagePlans(apps: readonly ImageApp[], { images, imageEnvironments: environments = {}, checks = {} }: DeclaredStack): ImagePlan[] {
   const release = releaseEnvironment(environments);
   const selected = new Set(environments[release] ?? []);
   return apps.map((app) => {
     const own = images.filter(image => publishedName(image) === app.name);
     const args = selected.has(app.name) && own.some(image => image.buildArgs);
     const argsId = args ? own.map(image => image.argsIds?.[release] ?? '').find(id => id !== '') ?? '' : '';
-    return { ...app, deployed: own.length > 0, args, sealed: args && own.some(image => image.sealed === true), services: own.map(image => image.service), argsId, aliases: [] };
+    return { ...app, deployed: own.length > 0, args, sealed: args && own.some(image => image.sealed === true), services: own.map(image => image.service), argsId, aliases: [], ...(checks[app.name] === undefined ? {} : { check: checks[app.name] }) };
   });
 }
 
@@ -301,8 +310,12 @@ export function groupPlans(plans: readonly ImagePlan[]): ImagePlan[] {
   for (const plan of plans) {
     const id = JSON.stringify([plan.file, plan.deployed, plan.job === true, plan.args, plan.sealed, plan.argsId]);
     const lead = groups.get(id);
-    if (lead === undefined) groups.set(id, { ...plan, aliases: [...plan.aliases] });
-    else lead.aliases.push(plan.name);
+    const checked = plan.check === undefined ? [] : [`${plan.name}=${plan.check}`];
+    if (lead === undefined) groups.set(id, { ...plan, aliases: [...plan.aliases], ...(checked.length ? { check: checked[0]! } : {}) });
+    else {
+      lead.aliases.push(plan.name);
+      if (checked.length) lead.check = [...(lead.check === undefined ? [] : [lead.check]), ...checked].join(' ');
+    }
   }
   return [...groups.values()];
 }
@@ -310,7 +323,10 @@ export function groupPlans(plans: readonly ImagePlan[]): ImagePlan[] {
 /** Whether some image of the matrix is built once for several published names (`aliases`): only then does the matrix carry the key and the job its steps. */
 const sharesBuilds = (plans: readonly ImagePlan[]): boolean => plans.some(plan => plan.aliases.length > 0);
 
-const matrixEntries = (plans: readonly ImagePlan[]): string[] => plans.flatMap(plan => [`- name: ${plan.name}`, `  file: ${plan.file}`, `  deployed: ${plan.deployed}`, `  args: ${plan.args}`, ...(plan.job === true ? ['  job: true'] : []), ...(sharesBuilds(plans) ? [`  aliases: '${plan.aliases.join(' ')}'`] : [])]);
+/** Whether some image of the matrix has a check (`images.checks`): only then does the matrix carry the key and the job its steps. */
+const checksImages = (plans: readonly ImagePlan[]): boolean => plans.some(plan => plan.check !== undefined);
+
+const matrixEntries = (plans: readonly ImagePlan[]): string[] => plans.flatMap(plan => [`- name: ${plan.name}`, `  file: ${plan.file}`, `  deployed: ${plan.deployed}`, `  args: ${plan.args}`, ...(plan.job === true ? ['  job: true'] : []), ...(sharesBuilds(plans) ? [`  aliases: '${plan.aliases.join(' ')}'`] : []), ...(checksImages(plans) ? [`  check: '${plan.check ?? ''}'`] : [])]);
 
 /** The expression that says an image of the matrix is pushed: a deployed one, and a job-only one when the app declares any (images.jobs). */
 // `matrix.job == true`, never a bare `matrix.job`: an entry without it reads null, `false || null` is null, and build-push-action refuses an empty push.
@@ -322,16 +338,83 @@ function platformsOf(environments: readonly DeployEnvironment[]): string[] {
   return all.size ? [...all].sort(byCodeUnit) : DEFAULT_PLATFORMS;
 }
 
-function imageCacheLines(cache: 'gha' | 'registry'): string[] {
+function imageCacheLines(cache: 'gha' | 'registry', publishes = true): string[] {
   if (cache === 'registry') return [
     'cache-from: type=registry,ref=${{ steps.names.outputs.repo }}:buildcache',
-    "cache-to: ${{ inputs.push && format('type=registry,ref={0}:buildcache,mode=max', steps.names.outputs.repo) || '' }}",
+    !publishes ? 'cache-to: ""' : "cache-to: ${{ inputs.push && format('type=registry,ref={0}:buildcache,mode=max', steps.names.outputs.repo) || '' }}",
   ];
   return ['cache-from: type=gha,scope=${{ matrix.name }}', 'cache-to: type=gha,scope=${{ matrix.name }},mode=max'];
 }
 
+/** The loop that runs the checks of the matrix entry on one image reference, `name=script` each: a red script fails the step, so what follows it never runs. */
+const RUN_CHECKS = 'for check in $CHECKS; do echo "check of ${check%%=*}: ${check#*=} $ref"; IMAGE_NAME="${check%%=*}" bash "${check#*=}" "$ref"; done';
+
+/** The platform a check runs: the runner's own when the app builds it, else the first one it builds. */
+const checkedPlatform = (platforms: readonly string[]): string => (platforms.includes('linux/amd64') ? 'linux/amd64' : platforms[0]!);
+
+/**
+ * The step that runs `images.checks` on the image before the push: the same build loaded into the runner's Docker (the push that follows takes its layers from the
+ * builder), then each script with that reference. A red one fails the job here, so the image is never pushed. A run that pushes nothing is checked too.
+ */
+function checkStep(options: ImageJobOptions): string[] {
+  return [
+    '- name: check the built image',
+    "  if: ${{ matrix.check != '' && steps.reuse.outputs.hit != 'true' }}",
+    '  shell: bash',
+    '  env:',
+    '    DOCKERFILE: ${{ matrix.file }}',
+    '    BUILD_ARGS: ${{ steps.args.outputs.args }}',
+    '    NAME: ${{ matrix.name }}',
+    '    CHECKS: ${{ matrix.check }}',
+    ...imageCacheLines(options.cache).filter(line => line.startsWith('cache-from:')).map(line => `    ${line.replace(/^cache-from:/u, 'CACHE_FROM:')}`),
+    '  run: |',
+    '    set -euo pipefail',
+    ...retryLibrary('    '),
+    '    flags=()',
+    '    while IFS= read -r line; do if [[ -n "$line" ]]; then flags+=(--build-arg "$line"); fi; done <<<"$BUILD_ARGS"',
+    '    if [[ -n "$CACHE_FROM" ]]; then flags+=(--cache-from "$CACHE_FROM"); fi',
+    '    ref="starci-check:$NAME"',
+    '    attempt() {',
+    `      docker buildx build --file "$DOCKERFILE" --platform ${checkedPlatform(options.platforms)} --load --provenance=false --sbom=false --tag "$ref" "\${flags[@]}" . 2>&1 | tee "$ATTEMPT_LOG"`,
+    '    }',
+    '    with_retry "image build of $NAME for its check"',
+    '    rm -f "$ATTEMPT_LOG"',
+    `    ${RUN_CHECKS}`,
+  ];
+}
+
+/** A public GHCR route is opt-in. An omitted registry must never publish an application's images there. */
+const sharedImages = ({ registry, imageRegistryConflict }: DeclaredStack): boolean =>
+  !imageRegistryConflict && registry?.host === DEFAULT_REGISTRY_HOST && registry.visibility === 'public';
+
+/** First step of each publishing job. A reusable workflow can be called independently of ci.yml. */
+export function productionImageGuard(stack: DeclaredStack, checksOnly = false): string[] {
+  const { registry, imageRunnerVps: vps } = stack;
+  const destinations = registry?.host === 'registry.starci.org' && registry.visibility === 'private' && registry.namespace && registry.pushSecret &&
+    !registry.mirrorGhcr && !stack.imageRegistryConflict && (stack.charts ?? []).every(chart => `${chart.repository}/`.startsWith(`oci://${registry.host}/${registry.namespace}/`));
+  const runner = stack.runner && stack.runner.use !== 'github' && vps && /^[a-z][a-z0-9-]{0,30}[a-z0-9]$/u.test(vps);
+  const shared = checksOnly || sharedImages(stack);
+  const refusal = !destinations ? 'declare images.registry private on registry.starci.org with namespace and pushSecret, without mirrors or conflicting deploy registries'
+    : !runner ? 'declare ci.runner for the self-hosted CI VPS, including ci.runner.vps' : '';
+  return [
+    '- name: verify the publishing route',
+    checksOnly ? "  if: ${{ github.ref == 'refs/heads/dev' }}" : "  if: ${{ inputs.push || inputs.release || github.ref == 'refs/heads/dev' }}",
+    '  shell: bash',
+    '  run: |',
+    '    set -euo pipefail',
+    '    [[ "$GITHUB_REF" != refs/heads/dev ]] || { echo "::error::dev images build locally"; exit 1; }',
+    '    [[ "$GITHUB_EVENT_NAME" != pull_request* && "$GITHUB_REF" != refs/pull/* ]] || { echo "::error::pull requests cannot publish images"; exit 1; }',
+    ...(shared ? [] : refusal ? [`    echo "::error::.starcistacks/application-stacks.yaml: ${refusal}"; exit 1`] : [
+      '    [[ "$GITHUB_REF" == refs/tags/v* || "$GITHUB_REF" == refs/heads/release/candidate-* ]] || { echo "::error::expected a release tag or candidate"; exit 1; }',
+      // Managed runners register as <vps>-<number> and use their own rootless Docker socket.
+      `    [[ "$RUNNER_ENVIRONMENT" == self-hosted && "$RUNNER_NAME" =~ ^${vps}-[1-9][0-9]*$ ]] || { echo "::error::expected the declared CI runner"; exit 1; }`,
+      '    [[ "${DOCKER_HOST:-}" == "unix:///run/user/$(id -u)/docker.sock" && -z "${DOCKER_CONTEXT:-}${BUILDX_BUILDER:-}${BUILDKIT_HOST:-}" ]] || { echo "::error::use the CI runner Docker engine without overrides"; exit 1; }',
+    ]),
+  ];
+}
+
 /** `ciKey`: the release environment is declared deploy.custody ci-key, so the sealed job binds no Environment and reads the repository's CI key. `builder` is the builder kind the key names (ci.imageBuilder as rendered). */
-interface ImageJobOptions { builder: ImageBuilder; registry: ImagesRegistry | null; project: string; nodeMajor: string; environment: string; platforms: readonly string[]; cache: 'gha' | 'registry'; remote: boolean; /** ci.imageBuilder buildkit-host on the app's own runner. */ buildkitHost: boolean; ciKey: boolean; /** strategy.max-parallel of the image matrix (ci.imageMaxParallel). */ maxParallel: number; /** The runs-on value of every job of images.yml, which a pull request's ci.yml run calls too. */ runsOn: string; /** The runs-on value of a workflow no pull request starts (the nightly image verify). */ trustedRunsOn: string }
+interface ImageJobOptions { guard: string[]; builder: ImageBuilder; registry: ImagesRegistry | null; project: string; nodeMajor: string; environment: string; platforms: readonly string[]; cache: 'gha' | 'registry'; remote: boolean; /** ci.imageBuilder buildkit-host on the app's own runner. */ buildkitHost: boolean; ciKey: boolean; /** strategy.max-parallel of the image matrix (ci.imageMaxParallel). */ maxParallel: number; /** The runs-on value of every job of images.yml, which a pull request's ci.yml run calls too. */ runsOn: string; /** The runs-on value of a workflow no pull request starts (the nightly image verify). */ trustedRunsOn: string }
 
 
 /**
@@ -348,14 +431,17 @@ interface ImageJobOptions { builder: ImageBuilder; registry: ImagesRegistry | nu
  */
 function remoteBuilderSteps(): string[] {
   const { user, builder, alias, bootstrapSeconds, stateDir } = REMOTE_BUILDER;
+  // A same-repository PR can inherit secrets. Skip SSH and keep credentials out of even a skipped step's environment.
+  const trusted = "!startsWith(github.event_name, 'pull_request') && !startsWith(github.ref, 'refs/pull/')";
   return [
     '- name: remote builder',
     '  id: builder',
+    `  if: \${{ ${trusted} }}`,
     '  shell: bash',
     '  env:',
-    '    BUILDER_KEY: ${{ secrets.STARCI_BUILDER_SSH_KEY }}',
-    '    BUILDER_HOST: ${{ secrets.STARCI_BUILDER_HOST }}',
-    '    BUILDER_KNOWN_HOSTS: ${{ secrets.STARCI_BUILDER_KNOWN_HOSTS }}',
+    `    BUILDER_KEY: \${{ ${trusted} && secrets.STARCI_BUILDER_SSH_KEY || '' }}`,
+    `    BUILDER_HOST: \${{ ${trusted} && secrets.STARCI_BUILDER_HOST || '' }}`,
+    `    BUILDER_KNOWN_HOSTS: \${{ ${trusted} && secrets.STARCI_BUILDER_KNOWN_HOSTS || '' }}`,
     '  run: |',
     '    set -euo pipefail',
     `    dir="$RUNNER_TEMP/${stateDir}"; name="${builder}-\${RUNNER_NAME//[^A-Za-z0-9_.-]/-}"; agent_pid=''`,
@@ -526,6 +612,7 @@ function sourceKeySteps(options: ImageJobOptions): string[] {
  */
 function reuseStep(plans: readonly ImagePlan[], options: ImageJobOptions): string[] {
   const mirror = mirrorsGhcr(options.registry);
+  const checked = checksImages(plans);
   return [
     '- name: reuse the build of this source',
     '  id: reuse',
@@ -535,6 +622,7 @@ function reuseStep(plans: readonly ImagePlan[], options: ImageJobOptions): strin
     '    KEY: ${{ steps.key.outputs.key }}',
     '    REPO: ${{ steps.names.outputs.repo }}',
     ...(mirror ? ['    MIRROR: ${{ steps.names.outputs.mirror }}'] : []),
+    ...(checked ? ['    CHECKS: ${{ matrix.check }}'] : []),
     '  run: |',
     '    set -euo pipefail',
     ...retryLibrary('    '),
@@ -545,6 +633,17 @@ function reuseStep(plans: readonly ImagePlan[], options: ImageJobOptions): strin
     ...(mirror ? ['      if lookup_digest "$MIRROR:in-$KEY"; then mirror_digest=$digest; hit=true; fi'] : ['      hit=true']),
     '    fi',
     '    if [[ "$hit" == true ]]; then',
+    // An image built before its check was declared, or before the script changed, was never judged by it: the held digest is checked before this commit names it.
+    ...(checked ? [
+      '      if [[ -n "$CHECKS" ]]; then',
+      '        ref="$REPO@$own_digest"',
+      '        attempt() {',
+      `          docker pull --platform ${checkedPlatform(options.platforms)} "$ref" 2>&1 | tee "$ATTEMPT_LOG"`,
+      '        }',
+      '        with_retry "pull of $ref for its check"',
+      `        ${RUN_CHECKS}`,
+      '      fi',
+    ] : []),
     '      attempt() {',
     '        docker buildx imagetools create --tag "$REPO:sha-$GITHUB_SHA" "$REPO@$own_digest" 2>&1 | tee "$ATTEMPT_LOG"',
     '      }',
@@ -568,6 +667,7 @@ function reuseStep(plans: readonly ImagePlan[], options: ImageJobOptions): strin
 /** One build job of images.yml: `image` builds with public values and no environment, `image-sealed` opens the sealed build values of the release environment. */
 function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], options: ImageJobOptions): string {
   const { registry, project, nodeMajor, environment, platforms, cache, remote, buildkitHost, ciKey, maxParallel, runsOn } = options;
+  const publishes = plans.some(plan => plan.deployed || plan.job);
   const sealed = id === 'image-sealed';
   const qemu = platforms.some(platform => platform !== 'linux/amd64');
   const mirror = mirrorsGhcr(registry);
@@ -586,6 +686,7 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], opt
     '  steps:',
   ];
   const steps = [
+    ...options.guard,
     `- uses: ${CHECKOUT}`,
     '- name: release tag matches package version',
     '  if: ${{ inputs.release }}',
@@ -613,10 +714,8 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], opt
     ...(mirror ? [`    echo "mirror=${imagePrefix(null, project)}\${NAME}" >> "$GITHUB_OUTPUT"`] : []),
     ...(qemu ? [`- uses: ${SETUP_QEMU}`] : []),
     ...(buildkitHost ? [...buildkitHostSteps(), `- uses: ${SETUP_BUILDX}`, `  if: \${{ !(${OWN_RUNNER}) }}`] : remote ? [...remoteBuilderSteps(), `- uses: ${SETUP_BUILDX}`, "  if: ${{ steps.builder.outputs.remote != 'true' }}"] : [`- uses: ${SETUP_BUILDX}`]),
-    `- uses: ${DOCKER_LOGIN}`,
-    '  if: ${{ inputs.push }}',
-    '  with:', ...loginLines(registry).map(line => `    ${line}`),
-    ...(mirror ? [`- uses: ${DOCKER_LOGIN}`, '  if: ${{ inputs.push }}', '  with:', ...loginLines(null).map(line => `    ${line}`)] : []),
+    ...(publishes ? [`- uses: ${DOCKER_LOGIN}`, '  if: ${{ inputs.push }}', '  with:', ...loginLines(registry).map(line => `    ${line}`)] : []),
+    ...(publishes && mirror ? [`- uses: ${DOCKER_LOGIN}`, '  if: ${{ inputs.push }}', '  with:', ...loginLines(null).map(line => `    ${line}`)] : []),
     // The key is derived by the app's own CLI, so every image installs the app (the build values of a front end need it anyway).
     `- uses: ${SETUP_NODE}`,
     '  with:', `    node-version: ${nodeMajor}`, `    cache: ${NPM_CACHE}`,
@@ -641,6 +740,7 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], opt
     `  run: npx --no-install starci app stack build-args --env ${environment} --image "$IMAGE_NAME"`,
     ...sourceKeySteps(options),
     ...reuseStep(plans, options),
+    ...(checksImages(plans) ? checkStep(options) : []),
     // The build is bash, not docker/build-push-action: a `uses:` step cannot be looped and its output cannot be read, and a failure is retried only when its output says it is
     // transient. Every input of the action is a flag here: file, build-arg, platform, tag, label, SBOM and provenance (mode=max), cache, push.
     ...(cache === 'gha' ? [`- uses: ${GITHUB_RUNTIME}`] : []),
@@ -658,7 +758,7 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], opt
     '    LABEL: ${{ steps.key.outputs.label }}',
     // The reuse step logs `reused <digest>` or `rebuilt`; a build it never looked up for (no source key, force_rebuild, a run that does not push) logs its own line.
     '    LOOKED_UP: ${{ steps.reuse.outcome }}',
-    ...imageCacheLines(cache).map(line => `    ${line.replace(/^cache-from:/u, 'CACHE_FROM:').replace(/^cache-to:/u, 'CACHE_TO:')}`),
+    ...imageCacheLines(cache, publishes).map(line => `    ${line.replace(/^cache-from:/u, 'CACHE_FROM:').replace(/^cache-to:/u, 'CACHE_TO:')}`),
     '  run: |',
     '    set -euo pipefail',
     ...retryLibrary('    '),
@@ -737,6 +837,7 @@ function imageVerifyJob(plans: readonly ImagePlan[], options: ImageJobOptions): 
   const listed = candidates.map(plan => `"${plan.name} ${plan.file} ${plan.args}"`).join(' ');
   return lines([
     'image-verify:',
+    "  if: ${{ github.ref != 'refs/heads/dev' }}",
     '  timeout-minutes: 60',
     `  runs-on: ${runsOn}`,
     '  permissions:', '    contents: read', '    packages: read',
@@ -823,7 +924,7 @@ function imageVerifyJob(plans: readonly ImagePlan[], options: ImageJobOptions): 
 }
 
 /** The collect job: the digests this run pushed under sha-<sha>, as the JSON the deploy takes. The images of sealed build values exist only on a release run. */
-function collectJob(plans: readonly ImagePlan[], jobs: readonly string[], project: string, runsOn: string, registry: ImagesRegistry | null): string {
+function collectJob(plans: readonly ImagePlan[], jobs: readonly string[], project: string, { runsOn, registry, guard }: ImageJobOptions): string {
   const waits = jobs.map(job => (job === 'image' ? "needs.image.result == 'success'" : "(needs.image-sealed.result == 'success' || needs.image-sealed.result == 'skipped')"));
   const list = plans.filter(plan => plan.deployed).flatMap(plan => plan.services.map(service => `${service} ${plan.name} ${plan.sealed}`));
   return lines([
@@ -835,6 +936,7 @@ function collectJob(plans: readonly ImagePlan[], jobs: readonly string[], projec
     '  permissions:', '    contents: read', '    packages: read',
     '  outputs:', '    refs: ${{ steps.refs.outputs.refs }}',
     '  steps:',
+    ...guard.map(step => `    ${step}`),
     `    - uses: ${SETUP_BUILDX}`,
     `    - uses: ${DOCKER_LOGIN}`,
     '      with:', ...loginLines(registry).map(line => `        ${line}`),
@@ -865,7 +967,7 @@ function collectJob(plans: readonly ImagePlan[], jobs: readonly string[], projec
  * `images.charts` is packaged with version and appVersion set to the release version (the tag v<version>, which the release step proved equals package.json's
  * version; the version committed in Chart.yaml is not read), the job logs in to the images' registry with the same login as the image push and `helm push`es it.
  */
-function chartJob(charts: readonly ChartPublish[], imageJobs: readonly string[], registry: ImagesRegistry | null, runsOn: string): string {
+function chartJob(charts: readonly ChartPublish[], imageJobs: readonly string[], { runsOn, registry, guard }: ImageJobOptions): string {
   const waits = imageJobs.map(job => (job === 'image' ? "needs.image.result == 'success'" : "(needs.image-sealed.result == 'success' || needs.image-sealed.result == 'skipped')"));
   const [host = '', user = '', password = ''] = loginLines(registry).map(line => line.slice(line.indexOf(': ') + 2));
   return lines([
@@ -878,6 +980,7 @@ function chartJob(charts: readonly ChartPublish[], imageJobs: readonly string[],
     '  strategy:', '    fail-fast: false', '    matrix:', '      include:',
     ...charts.flatMap(chart => [`        - path: ${chart.path}`, `          repository: ${chart.repository}`]),
     '  steps:',
+    ...guard.map(step => `    ${step}`),
     `    - uses: ${CHECKOUT}`,
     '    - name: release tag matches package version',
     '      shell: bash',
@@ -927,13 +1030,16 @@ function imageWorkflowVariables(stack: DeclaredStack, project: string, apps: rea
   const sealedPlans = built.filter(plan => plan.sealed);
   const platforms = platformsOf(stack.environments ?? []);
   // The remote builder is the server's own architecture, amd64; a multi-architecture build stays on the runner with QEMU.
-  const remote = stack.imageBuilder === 'remote' && platforms.every(platform => platform === 'linux/amd64');
+  const shared = sharedImages(stack);
+  const remote = shared && stack.imageBuilder === 'remote' && platforms.every(platform => platform === 'linux/amd64');
   // The runner's own BuildKit only on the app's own runner, which alone can set BUILDKIT_HOST; on the hosted image the runner's builder stays.
-  const buildkitHost = stack.imageBuilder === 'buildkit-host' && (stack.runner ?? GITHUB_RUNNER).use !== 'github';
+  const buildkitHost = shared && stack.imageBuilder === 'buildkit-host' && (stack.runner ?? GITHUB_RUNNER).use !== 'github';
   const ciKey = (stack.environments ?? []).some(entry => entry.name === environment && entry.custody === 'ci-key');
   // A remote BuildKit caches in the registry: the GitHub Actions cache answers a daemon off the runner with an error page (nivoos v0.0.23, 2026-12-12).
   const cache = remote ? 'registry' : stack.imageCache ?? 'gha';
-  const options: ImageJobOptions = { builder: remote ? 'remote' : buildkitHost ? 'buildkit-host' : 'runner', registry: stack.registry ?? null, project, nodeMajor, environment, platforms, cache, remote, buildkitHost, ciKey, maxParallel: declaredImageMaxParallel(stack.imageMaxParallel), runsOn: runnerRunsOn(stack.runner ?? GITHUB_RUNNER, { pullRequests: true }), trustedRunsOn: runnerRunsOn(stack.runner ?? GITHUB_RUNNER) };
+  const registry = stack.registry?.mirrorGhcr && !shared ? { ...stack.registry, mirrorGhcr: false } : stack.registry ?? null;
+  const checksOnly = !plans.some(plan => plan.deployed || plan.job) && !stack.charts?.length;
+  const options: ImageJobOptions = { guard: productionImageGuard(stack, checksOnly), builder: remote ? 'remote' : buildkitHost ? 'buildkit-host' : 'runner', registry, project, nodeMajor, environment, platforms, cache, remote, buildkitHost, ciKey, maxParallel: declaredImageMaxParallel(stack.imageMaxParallel), runsOn: runnerRunsOn(stack.runner ?? GITHUB_RUNNER, { pullRequests: true }), trustedRunsOn: runnerRunsOn(stack.runner ?? GITHUB_RUNNER) };
   const jobs = [...(publicPlans.length ? ['image'] : []), ...(sealedPlans.length ? ['image-sealed'] : [])];
   const collect = plans.some(plan => plan.deployed) && jobs.length > 0;
   const charts = stack.charts ?? [];
@@ -943,8 +1049,8 @@ function imageWorkflowVariables(stack: DeclaredStack, project: string, apps: rea
     imageJobs: [
       ...(publicPlans.length ? [imageJob('image', publicPlans, options)] : []),
       ...(sealedPlans.length ? [imageJob('image-sealed', sealedPlans, options)] : []),
-      ...(collect ? [collectJob(plans, jobs, project, options.runsOn, options.registry)] : []),
-      ...(charts.length ? [chartJob(charts, jobs, options.registry, options.runsOn)] : []),
+      ...(collect ? [collectJob(plans, jobs, project, options)] : []),
+      ...(charts.length ? [chartJob(charts, jobs, options)] : []),
     ].join('\n\n'),
     imageWorkflowOutputs: collect ? lines(['outputs:', '  refs:', '    description: JSON object, service -> repository@sha256:digest of the images this run pushed', '    value: ${{ jobs.collect.outputs.refs }}'], '    ') : '',
     // The builder secrets and the registry's push login reach the reusable workflow by inheritance: declaring them under workflow_call.secrets would
@@ -1174,13 +1280,14 @@ function releaseEnvironment(environments: Record<string, string[]>): string {
  *   k3sUnits, stackUnits   the declared units (`<env>/<stack>`, space-separated) the first step of each deploy job admits
  * `apps` are the apps images.yml builds, each with its Dockerfile (the sync module knows the layout).
  */
-export function stackWorkflowVariables({ images = [], passEnv = [], imageEnvironments: environments = {}, environments: deploying = [], imageCache = 'gha', imageBuilder = 'runner', imageMaxParallel = DEFAULT_IMAGE_MAX_PARALLEL, runner = GITHUB_RUNNER, registry = null, charts = [] }: DeclaredStack, project: string, apps: readonly ImageApp[] = [], nodeMajor = '22'): Record<string, string> {
+export function stackWorkflowVariables(declaration: DeclaredStack, project: string, apps: readonly ImageApp[] = [], nodeMajor = '22'): Record<string, string> {
+  const { images = [], passEnv = [], imageEnvironments: environments = {}, environments: deploying = [], imageCache = 'gha', imageBuilder = 'runner', imageMaxParallel = DEFAULT_IMAGE_MAX_PARALLEL, runner = GITHUB_RUNNER, registry = null, charts = [], checks = {} } = declaration;
   const guard = images.length ? '' : block([
     '- name: require a declared image',
     '  shell: bash',
     `  run: 'echo "::error::${NO_IMAGES_MESSAGE}"; exit 1'`,
   ]);
-  const stack: DeclaredStack = { images, passEnv, imageEnvironments: environments, environments: deploying, imageCache, imageBuilder, imageMaxParallel, runner, registry, charts };
+  const stack: DeclaredStack = { ...declaration, images, passEnv, imageEnvironments: environments, environments: deploying, imageCache, imageBuilder, imageMaxParallel, runner, registry, charts, checks };
   const [, loginUser = '', loginPassword = ''] = loginLines(registry).map(line => line.slice(line.indexOf(': ') + 2));
   const image = imageWorkflowVariables(stack, project, apps, nodeMajor, releaseEnvironment(environments));
   return {

@@ -5,7 +5,8 @@
 // being, an .enc that is no sops envelope, a line that matches a secret pattern), so no plaintext secret reaches the history whatever
 // .gitignore says (`git add -f`, a path tracked before a rule tightened). There is no override. It also
 // refuses every bypass marker the index holds (R303: an inline disable, a type-check escape, a skipped test, a failure swallowed in a hook or
-// workflow; scripts/lib/bypass-markers.mts), so a bypass fails at the commit and not only at the release. Its data guard (R400,
+// workflow; scripts/lib/bypass-markers.mts), so a bypass fails at the commit and not only at the release, and every canvas generator that writes a colour
+// (R445, scripts/hfs/rules/brand-one.mts). Its data guard (R400,
 // scripts/hfs/rules/data-copies.mts) refuses a copy document in any repository but a copy repository, and in a copy repository
 // an unsealed backup file, a sealed standard, a manifest that disagrees with the data files, a file over 4 MiB or a snapshot over 500 MiB (raw/
 // included), and in a standard with an adapter/ (R434, scripts/hfs/rules/data-adapter.mts) an output the adapter does not write from raw/ or a
@@ -29,11 +30,13 @@ import { activeProfile } from '../runtime/scripts/hfs/branch-profile.mjs';
 import { RESERVED_STACK_FOLDERS } from '../runtime/scripts/hfs/rules/stacks.mjs';
 import { ENVIRONMENT_LEVELS } from '../runtime/scripts/lib/stack-units.mjs';
 import { DATA_MANIFEST, copyManifestOf, copyRepositoryDeclared, dataCopyFindings, dataInCodeFindings } from '../runtime/scripts/hfs/rules/data-copies.mjs';
-import { ADAPTER_DIR, ADAPTER_OUTPUTS, RAW_DIR, adapterDriftOf, adapterGuardFindings, isAdapterOutput, isAdapterRepository } from '../runtime/scripts/hfs/rules/data-adapter.mjs';
+import { ADAPTER_DIR, ADAPTER_OUTPUTS, RAW_DIR, adapterDriftOf, blobId, adapterGuardFindings, isAdapterOutput, isAdapterRepository } from '../runtime/scripts/hfs/rules/data-adapter.mjs';
 import { HFS_BYPASS_MARKER, bypassMessage, productBypassHits } from '../runtime/scripts/hfs/rules/bypass-markers.mjs';
+import { canvasLiteralFindings, isCanvasGenerator } from '../runtime/scripts/hfs/rules/brand-one.mjs';
 import { STACK_ROOT, idleJobs, readGateDeclarations } from '../runtime/scripts/lib/stack-declaration.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { loadSlotManifest } from '../runtime/scripts/hfs/slots.mjs';
+import { ManagedError } from './index.mjs';
 import { runGit } from '../runtime/scripts/api/git/lib.mjs';
 import { loadTypescript } from '../runtime/scripts/lib/package-at.mjs';
 
@@ -54,11 +57,11 @@ const STACKS = '.starcistacks/';
 /** The committed check cache: written by the CLI, judged by what its files hold (secret-records.mts through the secret judgement), never by a `secrets/` folder in its path. */
 const CACHE = '.starcistacks/cache/';
 const GUARDED = (file: string): boolean => file.startsWith(STACKS);
-/** A path the ignore rules guard as Work: concepts/, writing/, uat/, a loose file, or a folder that is neither reserved nor an environment (evidence/, logs/, runs/ ...). */
+/** A path the ignore rules guard as Work: concepts/, writing/, uat/, tech-debt/, a loose file, or a folder that is neither reserved nor an environment (evidence/, logs/, runs/ ...). */
 function isWorkPath(file: string): boolean {
   if (!file.startsWith(STACKS)) return false;
   const [, top = '', ...rest] = file.split('/');
-  if (rest.length === 0 || top === 'concepts' || top === 'writing' || top === 'uat') return true;
+  if (rest.length === 0 || top === 'concepts' || top === 'writing' || top === 'uat' || top === 'tech-debt') return true;
   return !RESERVED_STACK_FOLDERS.has(top) && !(ENVIRONMENT_LEVELS as readonly string[]).includes(top);
 }
 
@@ -155,13 +158,14 @@ const newAgainst = (found: HygieneFinding[], inParent: () => HygieneFinding[], p
 };
 
 /**
- * The per-file rules of `app check` (check.mts perFileRules: a file's findings depend on that file alone) and the judgement of the staged level that runs each
+ * The per-file rules of `app check` (check.mts perFileRules: a file's findings depend on that file alone) and the judgement of the staged guard that runs each
  * over the staged files: every static rule that can be scoped to one file runs at the commit too (contexts/lane/check/levels.yaml), and
- * `check-fast-level.spec.mts` asserts that every member of perFileRules is listed here.
+ * `check-one-level.spec.mts` asserts that every member of perFileRules is listed here.
  */
 export const STAGED_FILE_RULES: Readonly<Record<string, string>> = Object.freeze({
   secret: 'secretGuardFindings: the one secret judgement (rules/secrets.mts) over each staged file read from the index',
   'bypass-marker': 'bypassGuardFindings: the bypass markers (R303) of each staged file read from the index',
+  'canvas-literal': 'canvasGuardFindings: the colour a staged canvas generator writes (R445), read from the index',
 });
 
 /** The secret findings of `files` read from the index (in a merge, only those the merged-in `parent` does not carry already), as {file, code, message}; a file the name check already refused is not reported twice. */
@@ -185,6 +189,67 @@ function bypassGuardFindings(cwd: string, files: readonly string[], parent: stri
     return text === null ? [] : productBypassHits(file, text, idle).map((hit: unknown) => ({ file, code: HFS_BYPASS_MARKER, message: bypassMessage(file, hit) }));
   };
   return files.flatMap((file) => newAgainst(at(file, ''), () => parent !== null && existsAt(cwd, file, parent) ? at(file, parent) : [], parent));
+}
+
+/** The colour literals (R445) of the canvas generators among `files`, read from the index (in a merge, only those the merged-in `parent` does not carry already). */
+function canvasGuardFindings(cwd: string, files: readonly string[], parent: string | null = null): HygieneFinding[] {
+  const at = (file: string, rev: string): HygieneFinding[] => canvasLiteralFindings(file, stagedText(cwd, file, MAX_STAGED_BYTES, rev) ?? '').map((finding) => ({ file, code: finding.code, message: finding.message }));
+  return files.filter(isCanvasGenerator).flatMap((file) => newAgainst(at(file, ''), () => parent !== null && existsAt(cwd, file, parent) ? at(file, parent) : [], parent));
+}
+
+/** A staged or just deleted declaration still requires the app guard when hfs.json is gone from disk. */
+export const indexedApp = (cwd: string): boolean => gitList(cwd, ['ls-files', '-z', '--', 'hfs.json']).length > 0
+  || gitList(cwd, ['diff', '--cached', '--name-only', '--no-renames', '-z', '--', 'hfs.json']).length > 0;
+
+/** One immutable index inventory for the managed guard. The renderer asks only for the files it needs. */
+export interface ManagedIndex {
+  readonly files: ReadonlySet<string>;
+  has(file: string): boolean;
+  get(file: string): string | undefined;
+  list(dir: string): { name: string; isDirectory(): boolean }[];
+  current(): boolean;
+}
+
+export function managedIndex(cwd: string): ManagedIndex {
+  const list = (): string => git(cwd, ['ls-files', '--stage', '-z'], { maxBuffer: MAX_DATA_BYTES });
+  const before = list();
+  const blobs = new Map<string, string>();
+  const folders = new Map<string, Set<string>>();
+  for (const line of before.split('\0').filter(Boolean)) {
+    const tab = line.indexOf('\t');
+    const file = line.slice(tab + 1);
+    const [mode, oid, stage] = line.slice(0, tab).split(' ');
+    if (!oid || stage !== '0') throw new ManagedError('HFS_MANAGED_FILE_DRIFT', `${file} is unresolved in the index`);
+    blobs.set(file, mode === '100644' || mode === '100755' ? oid : '');
+    let dir = '';
+    for (const part of file.split('/')) {
+      if (!folders.has(dir)) folders.set(dir, new Set());
+      folders.get(dir)?.add(part);
+      dir = dir ? dir + '/' + part : part;
+    }
+  }
+  const read = new Map<string, string>();
+  const has = (file: string): boolean => {
+    if (blobs.get(file) === '') throw new ManagedError('HFS_MANAGED_FILE_DRIFT', `${file} is not a regular file in the index`);
+    return blobs.has(file);
+  };
+  const get = (file: string): string | undefined => {
+    if (!has(file)) return undefined;
+    const oid = blobs.get(file) as string;
+    if (!read.has(file)) {
+      // The same proof as the data adapter. A different or absent working file always reads the immutable blob.
+      const full = path.join(cwd, file);
+      const disk = fs.lstatSync(full, { throwIfNoEntry: false })?.isFile() ? fs.readFileSync(full) : undefined;
+      const body: string = disk && blobId(disk) === oid ? disk.toString('utf8') : git(cwd, ['cat-file', 'blob', oid], { maxBuffer: MAX_DATA_BYTES });
+      read.set(file, body);
+    }
+    return read.get(file);
+  };
+  return {
+    files: new Set(blobs.keys()), get, has,
+    list: dir => [...(folders.get(dir) ?? [])].map(name => ({ name, isDirectory: () => folders.has(dir ? dir + '/' + name : name) })),
+    current: () => before === list(),
+  };
 }
 
 const parseJson = (text: string | null): unknown => {
@@ -240,15 +305,15 @@ function dataGuardFindings(cwd: string, files: readonly string[]): HygieneFindin
 }
 
 /**
- * Findings for `files`: the guarded trees, then the secret guard, the bypass guard and the data guard over every file. `parent` is the merged-in
- * commit of a merge in progress: a secret or bypass marker the parent's own version of the file already carries is not the merge's finding (the
+ * Findings for `files`: the guarded trees, then the secret guard, the bypass guard, the canvas guard and the data guard over every file. `parent` is the merged-in
+ * commit of a merge in progress: a secret, bypass marker or canvas colour the parent's own version of the file already carries is not the merge's finding (the
  * merged-in branch's gates own it), so only what the commit adds against it is judged.
  */
 export function judge(cwd: string, files: readonly string[], parent: string | null = null): { checked: number; findings: HygieneFinding[] } {
   const guarded = files.filter(GUARDED);
   const findings = hygieneFindings(guarded, ignoredAmong(cwd, guarded.filter(isWorkPath)));
   const refused = new Set(findings.filter(finding => finding.code === 'HFS_PLAINTEXT_SECRET').map(finding => finding.file));
-  return { checked: files.length, findings: [...findings, ...secretGuardFindings(cwd, files, refused, parent), ...bypassGuardFindings(cwd, files, parent), ...dataGuardFindings(cwd, files)] };
+  return { checked: files.length, findings: [...findings, ...secretGuardFindings(cwd, files, refused, parent), ...bypassGuardFindings(cwd, files, parent), ...canvasGuardFindings(cwd, files, parent), ...dataGuardFindings(cwd, files)] };
 }
 
 // The scripts/housekeeping/ledger-hygiene.mjs of the checkout under judgment: the root git names for `cwd`, which carries

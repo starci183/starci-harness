@@ -40,6 +40,9 @@
 
     .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="incoming"]:not([data-grammar-bubble-content="card"]) .starci-core-message-bubble-stack { max-width: 100% !important; }
 
+    /* Plain words run as wide with a footer (answers, sources) as without one. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="incoming"][data-grammar-bubble-footer="true"]:not([data-grammar-bubble-content="card"]) .starci-core-message-bubble-stack { width: 100% !important; }
+
     /* Words with no name line above them meet the middle of the avatar. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="incoming"][data-grammar-bubble-avatar="true"]:not([data-grammar-bubble-content="card"]) .starci-core-message-bubble-stack:not(:has(> .starci-core-message-bubble-head)) { padding-block-start: var(--grammar-identity-gap) !important; }
 

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
@@ -39,6 +39,11 @@ test("the state file carries every slot, and a process reads the slot the runner
     assert.equal(context.fakes.controlUrl, "http://127.0.0.1:4002")
     assert.match(LIBRARY, /^@starci\/test-world@\d+\.\d+\.\d+/)
     assert.equal(STATE_VERSION, 2)
+})
+
+test("the state file says which images the run started, for the result cache of the preset", () => {
+    const path = writeRunState("run", [slotContext(1)], { e2e: 1 }, ["redis:7.4.11"])
+    assert.deepEqual((JSON.parse(readFileSync(path, "utf8")) as { images?: string[] }).images, ["redis:7.4.11"])
 })
 
 test("a process with no slot, or a slot the run does not have, is a PairMismatch: never a silently shared slot", () => {

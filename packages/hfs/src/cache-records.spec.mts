@@ -45,7 +45,7 @@ test('records of a deleted path are retained away, and keys cover every member a
 test('findings compare as new, known and fixed, and the family prints its line', () => {
   assert.deepEqual(compareFindings([finding('A'), finding('B')], [finding('B'), finding('C')]), { newFindings: 1, knownFindings: 1, fixedFindings: 1 });
   const report = makeReport({ family: 'db', mode: 'diff', reason: 'against the cache', checked: 2, reused: 9, previous: [], current: [finding('A')] });
-  assert.equal(familyLine(report), 'db: diff (against the cache), checked 2, reused 9; findings 1 new, 0 known, 0 fixed');
+  assert.equal(familyLine(report), 'db: diff (against the cache; judged because a database file moved or it holds no record), checked 2, reused 9; findings 1 new, 0 known, 0 fixed');
 });
 
 test('tsc programs are the back end, each front-end workspace and each root workspace package', () => {

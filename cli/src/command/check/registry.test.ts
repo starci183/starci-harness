@@ -158,7 +158,7 @@ void test("contexts/harness/cli/one-name.yaml: a second name of a command and a 
     const check = verbOf(["check"])
     const twin = at("command/release/gate.ts", { ...check, path: ["release", "gate"] })
     assert.match(red([at("command/check/check.ts", check), twin]).join(), /^contexts\/harness\/cli\/one-name\.yaml: starci release gate: it is a second name of "check"/)
-    const flag = verbOf(["check"], { flags: { release: { kind: "boolean", summary: "the same as --level full" }, base: { kind: "string", summary: "the commit to compare with" } } })
+    const flag = verbOf(["check"], { flags: { release: { kind: "boolean", summary: "the same as --full" }, base: { kind: "string", summary: "the commit to compare with" } } })
     assert.match(red([at("command/check/check.ts", flag)]).join(), /^contexts\/harness\/cli\/one-name\.yaml: starci check --release: its help offers an old or second spelling/)
     assert.match(red([at("command/npm/ci.ts", verbOf(["npm", "ci"], { summary: "alias of npm install" }))]).join(), /^contexts\/harness\/cli\/one-name\.yaml: starci npm ci: /)
     assert.deepEqual(red([at("command/host/guard.ts", verbOf(["host", "guard"], { summary: "refuse npm ci, install and their aliases before they run" }))]), [])

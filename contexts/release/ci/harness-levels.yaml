@@ -1,7 +1,6 @@
 ask: "What does the CI of the harness run?"
-rows:
-  - when: "`dev`, and a pull request into it"
-    then: "the fast level: the light gates, and the packages the change reaches; no Sonar and no lint of the CLI"
-  - { when: "`main`", then: "the full level, whose tarballs `publish.yml` ships" }
+answer: >-
+  On `dev`, on a pull request and on `main` the same: the light gates, and the lint and tests of every package and of the CLI, each step reusing its record on `dev` and
+  none on `main`, which also ships the tarballs `publish.yml` publishes and is the only branch Sonar analyses.
 held: ["`.github/workflows/ci.yml`"]
 see: [lane/check/harness-gate]

@@ -1,11 +1,13 @@
 // The types step builds the workspace packages that programs resolve through a build output before it runs `tsc` (contexts/lane/cache/what-is-reused.yaml):
 // a fresh tree holds no dist, so a program that imports one would report every import. The key of such a program changes with the package's tracked sources.
-import test from 'node:test';
+import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import childProcess, { execFileSync } from 'node:child_process';
+import { syncBuiltinESMExports } from 'node:module';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { e2eInAutomaticGate } from '../runtime/scripts/hfs/architecture/automatic-gates.mjs';
 import { runTypesForApp } from '../cache/app-families.mjs';
 import { prepareFindings, prepareInputs } from '../cache/prepare.mjs';
 import { buildPackages, builtPackagesOf, programsWithBuiltReads, TYPES_PACKAGE_BUILD_FAILED } from '../cache/built-packages.mjs';
@@ -67,6 +69,26 @@ test('a package that exports a build output is found, dependencies first; one th
   assert.deepEqual(found[1]?.outputs, ['fe/packages/ui/dist/index.d.ts', 'fe/packages/ui/dist/index.js']);
 });
 
+test('workspace preparation rejects manual suites before spawning npm and ignores dormant builds of source-only packages', async () => {
+  for (const hook of ['prebuild', 'build', 'postbuild']) {
+    const { root, files, tracked } = app();
+    const ui = 'fe/packages/ui/package.json';
+    const source = 'fe/packages/tracked/package.json';
+    files[ui] = built('@app/ui', { scripts: { build: 'tsc', [hook]: 'npm run qa', qa: 'starci test integration' } });
+    files[source] = json({ name: '@app/tracked', main: './index.ts', scripts: { build: 'starci test contract' } });
+    for (const file of [ui, source]) fs.writeFileSync(path.join(root, file), files[file] as string);
+    const findings: string[] = [];
+    const order: string[] = [];
+    const result = await buildPackages({ session: createFakeSession({ root, files }), repoRoot: root, built: builtPackagesOf(root, tracked),
+      toolCacheDir: path.join(root, '.tool'), env: {}, run: builder(root, order) });
+    assert.deepEqual(order, ['fe/packages/i18n'], hook);
+    assert.equal(result.failed.length, 1);
+    assert.match(result.failed[0]?.message ?? '', /HFS_E2E_IN_AUTOMATIC_GATE/u);
+    e2eInAutomaticGate({ root, tree: { files: () => tracked, hasFile: file => tracked.includes(file) }, jestConfig: null, finding: (_, file) => findings.push(file) });
+    assert.deepEqual(findings, [ui], hook);
+  }
+});
+
 test('the key of a program that depends on a built package changes with that package source, and no other program key does', () => {
   const { root, files, tracked } = app();
   const [be, web] = programsWithBuiltReads([BE, WEB], builtPackagesOf(root, tracked), root) as [TypesProgram, TypesProgram];
@@ -77,6 +99,46 @@ test('the key of a program that depends on a built package changes with that pac
   assert.notEqual(programKey(web, before), programKey(web, after));
   assert.equal(programKey(be, before), programKey(be, after));
   assert.equal(programKey(WEB, before), programKey(WEB, after), 'without the built reads the change would not re-key the program: the hole this closes');
+});
+
+test('a prepared workspace body only reruns source readers while a changed declaration reaches its consumer', async () => {
+  const { root, files, tracked } = app();
+  const source = 'fe/packages/i18n/src/index.ts';
+  const declaration = 'fe/packages/i18n/dist/index.d.ts';
+  const config = 'fe/packages/i18n/tsconfig.json';
+  const write = (file: string, text: string): void => {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.writeFileSync(path.join(root, file), text);
+    if (tracked.includes(file)) files[file] = text;
+  };
+  write(declaration, 'export declare const t: number;\n');
+  const env = { STARCI_CACHE_HOME: path.join(root, '.home') };
+  const prepared = await prepareInputs({ session: createFakeSession({ files, root }), repoRoot: root, tracked, env, run: builder(root, []) });
+  let previous: ReturnType<typeof createFakeSession> | undefined;
+  const run = async (ready = true) => {
+    const session = createFakeSession({ files, root, records: Object.fromEntries(previous?.replaced ?? []) });
+    const { result } = await runTypesForApp(session, {
+      repoRoot: root, tracked, env, ...(ready ? { prepared } : {}),
+      tsc: (program) => ({
+        status: 0, output: '',
+        files: [path.join(root, program.name === 'fe/apps/web' ? declaration : program.name === 'be' ? 'be/tsconfig.json' : source)],
+      }),
+    });
+    previous = session;
+    assert.deepEqual(result.incomplete, []);
+    return result.ran;
+  };
+  assert.ok((await run()).includes('fe/apps/web'));
+  assert.deepEqual(await run(), []);
+  write(source, 'export const t = 2;\n');
+  assert.deepEqual(await run(), ['fe/packages/i18n', 'fe/packages/ui']);
+  write(declaration, 'export declare const t: string;\n');
+  assert.deepEqual(await run(), ['fe/apps/web']);
+  write(config, '{"compilerOptions":{"strict":true}}\n');
+  assert.ok((await run()).includes('fe/apps/web'));
+  await run(false);
+  write(source, 'export const t = 3;\n');
+  assert.ok((await run(false)).includes('fe/apps/web'));
 });
 
 test('buildPackages builds dependencies first, skips an unchanged package whose output is present, and rebuilds one whose source changed or whose output is gone', async () => {
@@ -108,7 +170,7 @@ test('a failed package build is one coded failure, its dependents are not built 
   const ran: string[] = [];
   const outcome = await typesAfterPrepare(createFakeSession({ files }), {
     repoRoot: root, tracked, env: { STARCI_CACHE_HOME: path.join(root, '.home') }, run: builder(root, order, new Set(['fe/packages/i18n'])),
-    tsc: (program) => { ran.push(program.name); return { status: 0, output: '', files: [] }; },
+    tsc: (program) => { ran.push(program.name); return { status: 0, output: '', files: ['node_modules/typescript/lib/lib.d.ts'] }; },
   });
   assert.deepEqual(order, ['fe/packages/i18n'], 'ui depends on the failed i18n and is not built');
   assert.deepEqual(outcome.failed.map((found) => [found.code, found.path]), [[TYPES_PACKAGE_BUILD_FAILED, 'fe/packages/i18n/package.json']]);
@@ -123,7 +185,7 @@ test('the prepare step builds the packages before the first tsc, so a program th
   const seen: Record<string, boolean> = {};
   const outcome = await typesAfterPrepare(createFakeSession({ files }), {
     repoRoot: root, tracked, env: { STARCI_CACHE_HOME: path.join(root, '.home') }, run: builder(root, order),
-    tsc: (program) => { seen[program.name] = ['ui', 'i18n'].every((pkg) => fs.existsSync(path.join(root, 'fe/packages', pkg, 'dist/index.d.ts'))); return { status: 0, output: '', files: [] }; },
+    tsc: (program) => { seen[program.name] = ['ui', 'i18n'].every((pkg) => fs.existsSync(path.join(root, 'fe/packages', pkg, 'dist/index.d.ts'))); return { status: 0, output: '', files: ['node_modules/typescript/lib/lib.d.ts'] }; },
   });
   assert.deepEqual(order, ['fe/packages/i18n', 'fe/packages/ui']);
   assert.equal(seen['fe/apps/web'], true);
@@ -159,7 +221,7 @@ test('the prepare step runs the app codegen before the first tsc, skips it while
   const calls: string[] = [];
   const env = { STARCI_CACHE_HOME: path.join(root, '.home') };
   const seen: boolean[] = [];
-  const tsc = (): { status: number; output: string; files: string[] } => { seen.push(fs.existsSync(path.join(root, 'fe/apps/web/src/__generated__/graphql.ts'))); return { status: 0, output: '', files: [] }; };
+  const tsc = (): { status: number; output: string; files: string[] } => { seen.push(fs.existsSync(path.join(root, 'fe/apps/web/src/__generated__/graphql.ts'))); return { status: 0, output: '', files: ['node_modules/typescript/lib/lib.d.ts'] }; };
   const step = (changes: Record<string, string> = {}): ReturnType<typeof typesAfterPrepare> => typesAfterPrepare(createFakeSession({ files: { ...files, ...changes } }), { repoRoot: root, tracked, env, run: generator(root, calls), tsc });
   await step();
   assert.equal(calls[0], 'codegen', 'codegen runs before the package builds and the first tsc');
@@ -178,7 +240,7 @@ test('a failed codegen is one coded failure and no program runs', async () => {
   const ran: string[] = [];
   const outcome = await typesAfterPrepare(createFakeSession({ files }), {
     repoRoot: root, tracked: Object.keys(files).sort(), env: { STARCI_CACHE_HOME: path.join(root, '.home') }, run: generator(root, calls, true),
-    tsc: (program) => { ran.push(program.name); return { status: 0, output: '', files: [] }; },
+    tsc: (program) => { ran.push(program.name); return { status: 0, output: '', files: ['node_modules/typescript/lib/lib.d.ts'] }; },
   });
   assert.deepEqual(outcome.failed.map((found) => found.code), [TYPES_CODEGEN_FAILED]);
   assert.deepEqual(outcome.findings, []);
@@ -197,4 +259,28 @@ test('the key of a program holds the generated files it reads: a changed output 
   const same = programKey({ ...WEB, tsconfig: 'fe/apps/web/tsconfig.json' }, { ...session, root } as never, inputs);
   fs.writeFileSync(generated, 'export type T = 2;\n');
   assert.notEqual(programKey(WEB, { ...session, root } as never, inputs), same);
+});
+
+test('the generated files are listed once for the step, not once per program', async () => {
+  const { root, files } = appWithCodegen();
+  const listings: string[] = [];
+  const real = childProcess.spawnSync;
+  mock.method(childProcess, 'spawnSync', ((...args: Parameters<typeof real>) => {
+    if (Array.isArray(args[1]) && args[1].includes('--ignored') && args[1].some((arg) => String(arg).includes('__generated__'))) listings.push(args[1].join(' '));
+    return real(...args);
+  }) as typeof real);
+  syncBuiltinESMExports();
+  const ran: string[] = [];
+  try {
+    const session = createFakeSession({ files });
+    await runTypesForApp({ ...session, root }, {
+      repoRoot: root, tracked: Object.keys(files).sort(), env: { STARCI_CACHE_HOME: path.join(root, '.home') },
+      tsc: (program) => { ran.push(program.name); return { status: 0, output: '', files: ['node_modules/typescript/lib/lib.d.ts'] }; },
+    });
+  } finally {
+    mock.restoreAll();
+    syncBuiltinESMExports();
+  }
+  assert.ok(ran.length > 1, `more than one program ran: ${ran.join(', ')}`);
+  assert.equal(listings.length, 1, listings.join(' | '));
 });

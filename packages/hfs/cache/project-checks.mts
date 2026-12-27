@@ -4,8 +4,9 @@
 // is green when it exits 0 and red otherwise: its finding HFS_PROJECT_CHECK_FAILED names the check, its file, its exit and the last lines it
 // printed. A check reads what it reads (the tree, a generated file, the network), so by default no cache key could hold its verdict: it runs on every run that
 // selects hfs, never reused. A check that DECLARES what it reads (`reads`: tracked files or folders; `refs`: git revisions `<ref>:<path>` whose object it compares the tree with) is scoped: its verdict
-// is a record of check/build (cache/check-verdicts.mts) keyed on the content of those tracked paths, the objects the refs name, its own file, the Node major, the harness and the lockfile, and an
-// unchanged key reuses it (a check that reads anything else, a generated file or the network, must not declare reads). The shape of the declaration is judged with the rest of the manifest (scripts/lib/project-ext.mts, R381).
+// is a record of check/build (cache/check-verdicts.mts) keyed on the content of those tracked paths, the objects the refs name, its own file, the Node major and what its run read besides (the
+// packages it loaded, its helpers: cache/recorded-reads.mts; the harness version and the whole lockfile when the run could not be followed), and an unchanged key reuses it (a check whose
+// verdict hangs on the network, the clock or the environment must not declare reads). The shape of the declaration is judged with the rest of the manifest (scripts/lib/project-ext.mts, R381).
 import fs from 'node:fs';
 import path from 'node:path';
 import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
@@ -13,7 +14,9 @@ import { hashText } from './hash.mjs';
 import { childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
 import { judgeChecks, PROJECT_EXT_API, PROJECT_EXT_MANIFEST, PROJECT_EXT_SCHEMA, type ExtCheck } from '../runtime/scripts/lib/project-ext.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
-import { revisionSha, under, VerdictBook, verdictKey, type VerdictKey } from './check-verdicts.mjs';
+import { codeOf, judgedByItself, revisionSha, under, VerdictBook, verdictKey, type VerdictKey } from './check-verdicts.mjs';
+import { withRecording } from './recorded-reads.mjs';
+import { timed, unfollowedLines, unkeptLines, type UnfollowedRun } from './unfollowed.mjs';
 import type { CheckSession } from './types.mjs';
 import type { CommandRun } from './steps.mjs';
 
@@ -42,7 +45,7 @@ const tailOf = (text: string): string => text.split(/\r?\n/u).map((line) => line
 /** The key of a check that declares what it reads, and whether its verdict may be stored (every ref it names resolved); undefined for a check that declares no reads. */
 function keyOfCheck(session: CheckSession, repoRoot: string, check: ProjectCheck, packagesKey: string): { key: VerdictKey; complete: boolean } | undefined {
   if (check.reads === undefined) return undefined;
-  const extra: Record<string, string> = { '#program': check.run, '#why': check.why, '#packagesLint': packagesKey };
+  const extra: Record<string, string> = { '#program': check.run, '#why': check.why, '#packagesLint': packagesKey, '#judge': codeOf(runProjectChecks, runChecks, tailOf) };
   let complete = true;
   for (const revision of check.refs ?? []) {
     const sha = revisionSha(repoRoot, revision);
@@ -81,6 +84,7 @@ export async function runProjectChecks({ repoRoot, run, env, session, packagesLi
 async function runChecks(checks: ProjectCheck[], repoRoot: string, run: CommandRun, env: NodeJS.ProcessEnv, session: CheckSession | undefined, book: VerdictBook | undefined, packagesKey: string) {
   const findings: CheckFinding[] = [];
   const lines: string[] = [];
+  const unfollowed: UnfollowedRun[] = [], unkept: UnfollowedRun[] = [];
   const children = childrenInTurn();
   for (const check of checks) {
     if (!fs.statSync(path.join(repoRoot, check.run), { throwIfNoEntry: false })?.isFile()) {
@@ -102,14 +106,25 @@ async function runChecks(checks: ProjectCheck[], repoRoot: string, run: CommandR
       }
       continue;
     }
-    const result = await children.of(() => run({ kind: 'build', label: `app check project check ${check.id}`, cwd: repoRoot, argv: [process.execPath, check.run], env }));
-    if (result === undefined) continue;
+    const launch = (childEnv: NodeJS.ProcessEnv) => children.of(() => timed(() => run({ kind: 'build', label: `app check project check ${check.id}`, cwd: repoRoot, argv: [process.execPath, check.run], env: childEnv }), (facts) => facts));
+    const covered = new Set(keyed?.key.inputs);
+    const { result: ran, reads } = session === undefined || keyed?.complete !== true ? { result: await launch(env), reads: undefined } : await withRecording(async (recording) => ({
+      result: await launch(recording.env(env, path.join(repoRoot, check.run))),
+      // A check that names refs compares the tree with them through git: what it asks git is the commit its key holds.
+      reads: recording.reads(session, { file: (file) => covered.has(file), git: () => local }),
+    }));
+    if (ran === undefined) continue;
+    const { result, seconds } = ran;
+    if (keyed?.complete !== true) unkept.push({ name: check.id, why: check.reads === undefined ? 'it declares no reads' : keyed === undefined ? 'a path it declares holds no tracked file' : 'a git revision it names is not fetched', seconds });
+    else if (reads !== undefined && 'untraced' in reads) unfollowed.push({ name: check.id, why: reads.untraced, seconds });
     const output = tailOf(`${result.stdout}\n${result.stderr}`);
     const exit = result.error === undefined ? `exit ${String(result.status)}` : result.error.message;
     const green = result.status === 0 && result.error === undefined;
-    const settled = result.error === undefined && result.status !== null && result.status >= 0 && result.status < 128;
+    // A red whose children nobody followed may be the end of a killed child, not a verdict: only a green of such a run is kept.
+    const settled = judgedByItself(result) && (green || (reads !== undefined && 'marks' in reads));
     const message = `project check ${check.id} (${check.run}) failed (${exit}); it guards: ${check.why}${output === '' ? '' : `\n${output}`}`;
-    if (keyed?.complete === true && settled) book?.put(recordId, keyed.key, { red: !green, message }, local);
+    if (keyed?.complete === true && settled) book?.put(recordId, keyed.key, { red: !green, message }, local, reads);
+    else book?.forget(recordId);
     if (green) {
       lines.push(`  project check ${check.id} (${check.run}): green (exit 0)${output === '' ? '' : `: ${output.split('\n').at(-1) ?? ''}`}`);
       continue;
@@ -119,5 +134,6 @@ async function runChecks(checks: ProjectCheck[], repoRoot: string, run: CommandR
   }
   book?.finish();
   children.end();
+  if (session !== undefined) lines.push(...unfollowedLines('project checks', unfollowed), ...unkeptLines('project checks', unkept));
   return { findings, lines };
 }

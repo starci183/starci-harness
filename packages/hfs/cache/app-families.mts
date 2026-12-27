@@ -9,6 +9,8 @@ import { createRequire } from 'node:module';
 import { completedNode, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { planClause } from '../runtime/scripts/api/node/memory-plan.mjs';
 import { skillRoot } from '../runtime/engine/runtime-root.mjs';
+import { coverageScopeOf, coverageTargetOf } from '../runtime/scripts/gates/sonar-gate.mjs';
+import { propertiesOf } from './sonar-scan-family.mjs';
 import { coverageFrom } from '../runtime/scripts/hfs/coverage-from.mjs';
 import { readWhy, type CheckFinding } from '../runtime/scripts/hfs/check.mjs';
 import { withWhy } from '../runtime/scripts/hfs/check-results.mjs';
@@ -17,11 +19,12 @@ import { toolCacheDir } from './run-log.mjs';
 import { untrackedProgramInputs } from './side-key.mjs';
 import { createJestEnvironment, installedSpecMerge, runTestFamily, shardArgs, type TestFamilyResult } from './test-family.mjs';
 import { builtPackagesOf, programsDependingOn, programsWithBuiltReads } from './built-packages.mjs';
-import { generatedInputs } from './codegen.mjs';
+import { programSettings } from './build-info.mjs';
+import { generatedFiles } from './codegen.mjs';
 import type { Prepared } from './prepare.mjs';
-import { createTscRunner, runTypesFamily, type TypesFamilyResult, type TypesProgram } from './types-family.mjs';
+import { createTscRunner, readsOf, runTypesFamily, type TypesFamilyResult, type TypesProgram } from './types-family.mjs';
 import { changedLinesFromDiff, gitRunner, lineCoverageOf, recordsAtCommit, runQualityFamily, type ChangedLines, type QualityFamilyResult } from './quality-baselines.mjs';
-import type { CheckSession, Finding } from './types.mjs';
+import { CACHE_DIR, type CheckSession, type Finding } from './types.mjs';
 
 const asFinding = (found: Finding, code: string, level: string, engine: string): CheckFinding => ({ code, level, engine, path: found.path, line: found.line || undefined, column: found.column || undefined, message: `${found.path}${found.line ? `:${found.line}` : ''}: ${found.message}` });
 
@@ -71,18 +74,35 @@ export async function runTypesForApp(session: CheckSession, { repoRoot, tracked,
   const readApp = (file: string): string | undefined => { try { return fs.readFileSync(path.join(repoRoot, file), 'utf8'); } catch { return undefined; } };
   const programs = programsWithBuiltReads(programsOf(tracked, readApp), built, repoRoot);
   const trackedSet = new Set(tracked);
+  // Git walks every ignored folder to list the generated files, so the step lists them once, after `prepare` made them, and every program filters that list.
+  const listed = programs.length === 0 ? [] : generatedFiles(repoRoot);
+  // A built dependency can supply generated imports to a consumer outside its own folder.
+  const generatedUnder = (program: TypesProgram): string[] => listed
+    .filter((file) => readsOf(program).some((folder) => file === folder || file.startsWith(`${folder}/`)));
   const generated = prepared?.generated;
   const failedBuilds = prepared?.builds?.failed ?? [];
+  const ready = new Set([...(prepared?.builds?.built ?? []), ...(prepared?.builds?.skipped ?? [])]);
+  const preparedDirs = new Set(built.filter((pkg) => ready.has(pkg.name)).map((pkg) => pkg.dir));
   const blocked = new Set(generated?.state === 'failed' ? programs.map((program) => program.name) : programsDependingOn(programs, built, new Set(failedBuilds.map((failed) => failed.pkg.name)), repoRoot));
   const result = await runTypesFamily({
-    session, programs, blocked, run: tsc ?? createTscRunner({ appRoot: repoRoot, execute }), toolCacheDir: toolCacheDir(repoRoot, env),
+    session, programs, blocked, generatedOutputs: listed, run: tsc ?? createTscRunner({ appRoot: repoRoot, execute }), toolCacheDir: toolCacheDir(repoRoot, env),
+    settingsOf: (program) => {
+      const settings = programSettings(session.root, path.resolve(session.root, program.tsconfig), (file) => session.index.hashOf(file) !== undefined);
+      const required = settings?.needsContent;
+      const dependencies = readsOf(program).slice(1).filter((dir) => preparedDirs.has(dir));
+      if (settings === null || required === undefined || dependencies.length === 0) return settings;
+      // A prepared dependency can expose just a declaration. Keep the names of its sources and let --listFiles
+      // supply the content of those actually read. Explicit roots, configs and aliased paths stay conservative.
+      return { ...settings, needsContent: (file, generated) => required(file, generated)
+        && (generated === true || !dependencies.some((dir) => file.startsWith(`${dir}/`)) || required(file, true)) };
+    },
     inputsOf: (program) => {
       const rootPackage = program.name.startsWith(`${ROOT_PACKAGES}/`);
       // A root package's script-named tsconfig (`packages/x/tsconfig.spec.json`) reads the untracked inputs its own config includes, in its own folder.
       const side = program.name.startsWith('be') ? 'be' : rootPackage ? path.posix.dirname(program.tsconfig) : 'fe';
       const prefix = `${program.reads?.[0] ?? side}/`;
       const staged = runGitText(repoRoot, ['ls-files', '-s', '-z', '--', prefix]).stdout.split('\0').filter(Boolean).map((line) => line.replace(/^\d+ ([0-9a-f]+) (\d)\t(.*)$/u, '$3:$1:$2'));
-      return { staged, untracked: [...new Set([...untrackedProgramInputs(repoRoot, side, trackedSet, rootPackage ? path.posix.basename(program.tsconfig) : undefined).filter((file) => file.startsWith(prefix)), ...generatedInputs(repoRoot, prefix)])].sort() };
+      return { staged, untracked: [...new Set([...untrackedProgramInputs(repoRoot, side, trackedSet, rootPackage ? path.posix.basename(program.tsconfig) : undefined).filter((file) => file.startsWith(prefix)), ...generatedUnder(program)])].sort() };
     },
   });
   return { result, findings: result.findings.map((found) => asFinding(found, 'TS_DIAGNOSTIC', 'error', 'tsc')), unread: [...blocked] };
@@ -122,14 +142,15 @@ export async function runTestShard(repoRoot: string, index: number, total: numbe
 export function baseContent(git: (args: readonly string[]) => string | undefined, base: string): string {
   const listed = git(['ls-tree', '-r', base]);
   if (listed === undefined) return base;
-  return hashText(listed.split(/\r?\n/u).filter((line) => { const file = line.split('\t')[1]; return file !== undefined && !file.startsWith('.starcistacks/cache/'); }).join('\n'));
+  return hashText(listed.split(/\r?\n/u).filter((line) => { const file = line.split('\t')[1]; return file !== undefined && !file.startsWith(`${CACHE_DIR}/`); }).join('\n'));
 }
 
 /** The commit new code is measured from: the merge-base of HEAD with main (`origin/main`, else `main`), else HEAD itself, and the lines the work tree changed since it. */
 export function newCodeSince(repoRoot: string): { base: string; changed: ChangedLines; git: (args: readonly string[]) => string | undefined } {
   const git = gitRunner(repoRoot);
   const base = ['origin/main', 'main'].map((ref) => git(['merge-base', 'HEAD', ref])?.trim()).find((sha) => sha !== undefined && sha !== '') ?? git(['rev-parse', 'HEAD'])?.trim() ?? 'none';
-  return { base, changed: changedLinesFromDiff(git(['diff', '-U0', '--no-color', base]) ?? ''), git };
+  const diff = git(['diff', '-U0', '--no-color', base, '--', `:(exclude)${CACHE_DIR}`]);
+  return { base, changed: changedLinesFromDiff(diff ?? ''), git };
 }
 
 /** `--sonar`: the Sonar and Codecov baselines and the predictions from the merged coverage records; they never pass or fail a run (a branch profile judges the new-code coverage prediction itself, cache/new-code.mts). */
@@ -141,8 +162,12 @@ export function runSonarForApp(session: CheckSession, { repoRoot, since = newCod
   const gateYaml = fs.readFileSync(path.join(skillRoot, 'knowledge', 'sonar-gate.yaml'), 'utf8');
   const { base, changed, git } = since;
   const baseRecords = recordsAtCommit(base, git);
+  // The managed coverage scope is shared by Sonar and Codecov. Duplication has its own exclusions.
+  const props = propertiesOf(properties);
+  const measured = coverageTargetOf(coverageScopeOf(props));
+  const analysed = coverageTargetOf(coverageScopeOf({ ...props, 'sonar.coverage.exclusions': props['sonar.cpd.exclusions'] }));
   return runQualityFamily({
     session, sources: { baseCommit: base, baseContent: baseContent(git, base), sonarGateYaml: gateYaml, sonarProperties: properties, codecovYaml: codecov },
-    changed, clones: [], baseCoverage: baseRecords.length > 0 ? lineCoverageOf(baseRecords) : undefined,
+    changed, measured, analysed, clones: [], baseCoverage: baseRecords.length > 0 ? lineCoverageOf(baseRecords) : undefined,
   });
 }

@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readJsonFile as readJson } from '../../lib/json.mjs';
+import { unpinnedManifestOr } from '../../lib/unpinned-manifest.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 import { isInside } from '../../lib/walk.mjs';
 import { slash } from '../../lib/path-key.mjs';
@@ -51,7 +52,7 @@ export function packageDirectory(absolute: string): boolean {
 
 /** The folders the `workspaces` of the app root's package.json name that no side owns, as absolute paths in code-unit order. */
 export function rootWorkspaceDirectories(packageRoot: string): string[] {
-  const manifest: { workspaces?: unknown[] | { packages?: unknown[] } } | null = readJson(path.join(packageRoot, 'package.json'));
+  const manifest: { workspaces?: unknown[] | { packages?: unknown[] } } | null = unpinnedManifestOr(path.join(packageRoot, 'package.json'));
   const declared = manifest?.workspaces;
   const patterns = Array.isArray(declared) ? declared : declared?.packages;
   const found = new Set<string>();

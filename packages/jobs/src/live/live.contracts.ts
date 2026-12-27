@@ -24,6 +24,8 @@ export interface JobFrame {
     readonly nextTryAt: string | null
     /** On a `parked` job that nobody but a person starts again: `person`, or `outcome` when the person has to say first what became of an act. The button of a page stands on it. */
     readonly waitsFor?: JobWaitsFor
+    /** Since when it stands, ISO 8601: the first time it was set aside, also while the sweep tries it again. Absent once it is done or a person has handed it back. */
+    readonly parkedSince?: string
 }
 
 /** Where the frames of one chain go. */

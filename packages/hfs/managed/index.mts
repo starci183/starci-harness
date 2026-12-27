@@ -17,6 +17,7 @@
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import type { ManagedIndex } from './hygiene.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { braceVariants } from '../runtime/scripts/lib/glob.mjs';
@@ -336,32 +337,33 @@ const LINE = '\n';
 const SOURCE_FILE = /\.[cm]?ts$/;
 const SOURCE_SKIPPED = new Set(['node_modules', 'dist', 'coverage']);
 
-/**
- * The be source of the app at `root` the coverage components read: { files, read }, `files` be-relative posix paths of every `*.ts` file under
- * be/apps and be/src (build output and dependencies skipped) and `read` their text. `hasImage` identifies authored optional Dockerfiles without reading
- * their content. An app with no be folder has no source files.
- */
-/**
- * The root workspace packages of the app: every folder of `packages/` that holds a `package.json` and a `src/` (an install folder the workspaces
- * leave there, `packages/node_modules`, is none).
- */
-function rootPackagesOf(root: string): string[] {
-  try {
-    return fs.readdirSync(path.join(root, 'packages'), { withFileTypes: true })
-      .filter(entry => entry.isDirectory()
-        && isFile(path.join(root, 'packages', entry.name, 'package.json'), { followLinks: false }) && fs.existsSync(path.join(root, 'packages', entry.name, 'src')))
-      .map(entry => entry.name).sort(byCodeUnit);
-  } catch { return []; }
+/** Disk and staged renders walk the same paths and apply the same filters. */
+type SourceRoot = string | ManagedIndex;
+function entriesOf(root: SourceRoot, dir: string): { name: string; isDirectory(): boolean }[] {
+  if (typeof root !== 'string') return root.list(dir);
+  try { return fs.readdirSync(path.join(root, dir), { withFileTypes: true }); } catch { return []; }
 }
 
-/** The root packages whose `src/` holds at least one `*.spec.ts` (a nested folder counts; build output and installed packages do not). */
-function rootPackageSpecsOf(root: string, names: readonly string[]): string[] {
-  const holdsSpec = (dir: string): boolean => {
-    let entries: fs.Dirent[];
-    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return false; }
-    return entries.some(entry => entry.isDirectory() ? !SOURCE_SKIPPED.has(entry.name) && holdsSpec(path.join(dir, entry.name)) : entry.name.endsWith('.spec.ts'));
-  };
-  return names.filter(name => holdsSpec(path.join(root, 'packages', name, 'src')));
+function optionalText(root: SourceRoot, file: string): string | null {
+  if (typeof root !== 'string') return root.get(file) ?? null;
+  try { return fs.readFileSync(path.join(root, file), 'utf8'); } catch { return null; }
+}
+
+const contains = (root: SourceRoot, file: string): boolean => typeof root === 'string' ? fs.existsSync(path.join(root, file)) : root.has(file) || root.list(file).length > 0;
+const regular = (root: SourceRoot, file: string): boolean => typeof root === 'string' ? isFile(path.join(root, file), { followLinks: false }) : root.has(file);
+
+/** The root workspace packages of the app have both a manifest and a source folder. */
+function rootPackagesOf(root: SourceRoot): string[] {
+  return entriesOf(root, 'packages')
+    .filter(entry => entry.isDirectory() && regular(root, `packages/${entry.name}/package.json`) && contains(root, `packages/${entry.name}/src`))
+    .map(entry => entry.name).sort(byCodeUnit);
+}
+
+/** Only packages with a spec in their sources contribute a spec project. */
+function rootPackageSpecsOf(root: SourceRoot, names: readonly string[]): string[] {
+  const holdsSpec = (dir: string): boolean => entriesOf(root, dir).some(entry =>
+    entry.isDirectory() ? !SOURCE_SKIPPED.has(entry.name) && holdsSpec(dir + '/' + entry.name) : entry.name.endsWith('.spec.ts'));
+  return names.filter(name => holdsSpec(`packages/${name}/src`));
 }
 
 /** The app-relative folders of the root packages, whose logic the back end's unit run measures. */
@@ -397,8 +399,8 @@ export const nivoosSeedIgnore = (app: Pick<ResolvedApp, 'nivoosPackages'>): stri
   (app.nivoosPackages ?? []).map(entry => `packages/${entry.name}/${path.posix.normalize(entry.out).replace(/^(?:\.\/)+/, '').replace(/\/+$/, '')}/`);
 
 /** The i18n routing files an app declares its languages in: the product i18n package of an app, then each web app's i18n module (contexts/code/fe/i18n/stack-owner.yaml). */
-function routingFiles(root: string): string[] {
-  const names = (dir: string): string[] => { try { return fs.readdirSync(path.join(root, dir), { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name).sort(byCodeUnit); } catch { return []; } };
+function routingFiles(root: SourceRoot): string[] {
+  const names = (dir: string): string[] => entriesOf(root, dir).filter(entry => entry.isDirectory()).map(entry => entry.name).sort(byCodeUnit);
   return [
     ...names('fe/packages').filter(name => name.endsWith('-i18n')).map(name => `fe/packages/${name}/src/routing.ts`),
     ...names('fe/apps').map(name => `fe/apps/${name}/src/modules/i18n/routing.ts`),
@@ -406,10 +408,10 @@ function routingFiles(root: string): string[] {
 }
 
 /** The default locale of the app at `root` (its routing source's `DEFAULT_LOCALE`), or null when it declares none. */
-export function appDefaultLocale(root: string): string | null {
+export function appDefaultLocale(root: SourceRoot): string | null {
   for (const file of routingFiles(root)) {
-    let text: string;
-    try { text = fs.readFileSync(path.join(root, file), 'utf8'); } catch { continue; }
+    const text = optionalText(root, file);
+    if (text === null) continue;
     const declared = declaredDefaultLocale(text);
     if (declared !== null) return declared;
   }
@@ -417,49 +419,49 @@ export function appDefaultLocale(root: string): string | null {
 }
 
 /** Tracked seed folders under `.starcistacks/` (shared `.starcistacks/seeds` and unit-scoped `.starcistacks/<level>/<stack>/seeds`), sorted. */
-function cliSeedPathsOf(root: string): string[] {
-  const stacksDir = path.join(root, '.starcistacks');
-  if (!fs.existsSync(stacksDir)) return [];
+function cliSeedPathsOf(root: SourceRoot): string[] {
   const found: string[] = [];
-  if (fs.existsSync(path.join(stacksDir, 'seeds'))) found.push('.starcistacks/seeds');
-  let levels: fs.Dirent[];
-  try { levels = fs.readdirSync(stacksDir, { withFileTypes: true }); } catch { return found; }
-  for (const level of levels) {
+  if (contains(root, '.starcistacks/seeds')) found.push('.starcistacks/seeds');
+  for (const level of entriesOf(root, '.starcistacks')) {
     if (!level.isDirectory() || level.name === 'seeds' || level.name === 'images') continue;
-    let stacks: fs.Dirent[];
-    try { stacks = fs.readdirSync(path.join(stacksDir, level.name), { withFileTypes: true }); } catch { continue; }
-    for (const stack of stacks) {
-      if (!stack.isDirectory()) continue;
-      if (fs.existsSync(path.join(stacksDir, level.name, stack.name, 'seeds'))) {
-        found.push(`.starcistacks/${level.name}/${stack.name}/seeds`);
-      }
+    for (const stack of entriesOf(root, `.starcistacks/${level.name}`)) {
+      const folder = `.starcistacks/${level.name}/${stack.name}/seeds`;
+      if (stack.isDirectory() && contains(root, folder)) found.push(folder);
     }
   }
   return found.sort(byCodeUnit);
 }
 
-export function appSource(root: string, { parseYaml }: { parseYaml?: ParseYaml | undefined } = {}): AppSourceFacts {
+/** Build the source inventory from one tree. In staged mode only the installed preset and verified matching declarations come from disk. */
+export function appSource(root: string, { parseYaml, index }: { parseYaml?: ParseYaml | undefined; index?: ManagedIndex | undefined } = {}): AppSourceFacts {
+  const tree = index ?? root;
   const files: string[] = [];
   const walk = (dir: string): void => {
-    let entries: fs.Dirent[];
-    try { entries = fs.readdirSync(path.join(root, 'be', dir), { withFileTypes: true }); } catch { return; }
-    for (const entry of entries) {
+    for (const entry of entriesOf(tree, 'be/' + dir)) {
       const rel = `${dir}/${entry.name}`;
       if (entry.isDirectory()) { if (!SOURCE_SKIPPED.has(entry.name)) walk(rel); } else if (SOURCE_FILE.test(entry.name)) files.push(rel);
     }
   };
   for (const dir of ['apps', 'src']) walk(dir);
-  return { runtimeExample: isRuntimeExampleApp(root), files: files.sort(byCodeUnit), read: (file: string) => fs.readFileSync(path.join(root, 'be', file), 'utf8'),
-    rootPackages: rootPackagesOf(root),
-    rootPackageSpecs: rootPackageSpecsOf(root, rootPackagesOf(root)),
-    packageScopes: Object.fromEntries(rootPackageFolders({ rootPackages: rootPackagesOf(root) }).flatMap((folder) => {
-      const scope = declaredPackageScopes((file) => { try { return fs.readFileSync(path.join(root, file), 'utf8'); } catch { return null; } })(folder);
+  const read = (file: string): string => {
+    if (!index) return fs.readFileSync(path.join(root, 'be', file), 'utf8');
+    const text = index.get(path.posix.join('be', file));
+    if (text === undefined) throw new Error(`be/${file} is missing in the index`);
+    return text;
+  };
+  const rootPackages = rootPackagesOf(tree);
+  const scopes = declaredPackageScopes(file => optionalText(tree, file));
+  return { runtimeExample: isRuntimeExampleApp(root), files: files.sort(byCodeUnit), read,
+    rootPackages, rootPackageSpecs: rootPackageSpecsOf(tree, rootPackages),
+    packageScopes: Object.fromEntries(rootPackageFolders({ rootPackages }).flatMap((folder) => {
+      const scope = scopes(folder);
       return scope === null ? [] : [[folder, scope]];
     })),
-    hasContracts: fs.existsSync(path.join(root, 'be', 'contracts')), hasBrandStatics: fs.existsSync(path.join(root, 'statics', 'brand')), hasDb: fs.existsSync(path.join(root, 'db')), hasStackManifest: isFile(path.join(root, '.starcistacks', 'application-stacks.yaml'), { followLinks: false }), cliSeedPaths: cliSeedPathsOf(root), hasImage: (file: string) => isFile(path.join(root, file), { followLinks: false }),
+    hasContracts: contains(tree, 'be/contracts'), hasBrandStatics: contains(tree, 'statics/brand'), hasDb: contains(tree, 'db'),
+    hasStackManifest: regular(tree, '.starcistacks/application-stacks.yaml'), cliSeedPaths: cliSeedPathsOf(tree), hasImage: (file: string) => regular(tree, file),
     stack: readDeclaredStack(root, { parseYaml }), quality: readDeclaredQuality(root, { parseYaml }),
     badges: readDeclaredBadges(root, { parseYaml }),
-    defaultLocale: appDefaultLocale(root),
+    defaultLocale: appDefaultLocale(tree),
   };
 }
 
@@ -869,12 +871,13 @@ export function managedPart(mode: string, text: string, markers: Markers = { beg
   return text.slice(start, stop < 0 ? text.length : stop + 1);
 }
 
-/** Compare every rendered target with the disk: [{ path, status: ok | missing | drift, difference? }]; `difference` is what an agent applies by hand. */
-export function checkTargets(root: string, targets: readonly RenderedTarget[]): TargetCheck[] {
+/** Compare every rendered target with disk or the supplied Git index: [{ path, status: ok | missing | drift, difference? }]; `difference` is what an agent applies by hand. */
+export function checkTargets(root: string, targets: readonly RenderedTarget[], index?: ManagedIndex): TargetCheck[] {
   return targets.map((target): TargetCheck => {
     const file = path.join(root, target.path);
-    if (!fs.existsSync(file)) return { path: target.path, status: 'missing', difference: target.content };
-    const text = lf(fs.readFileSync(file, 'utf8'));
+    const raw = index ? index.get(target.path) : fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : undefined;
+    if (raw === undefined) return { path: target.path, status: 'missing', difference: target.content };
+    const text = lf(raw);
     const part = managedPart(target.mode, text, target.markers);
     if (part === null) return { path: target.path, status: 'missing', difference: target.content };
     if (hashOf(part) === target.hash) return { path: target.path, status: 'ok' };
@@ -913,13 +916,13 @@ export function settleSource(source: AppSourceFacts, targets: readonly RenderedT
 }
 
 /** The rendered targets of the app at `root`: its hfs.json, the Sonar key the be side's stack declaration names, the presets it installs. */
-export async function renderRepo(root: string, { presets, parseYaml, manifest = loadSlotManifest() as SlotManifest }: {
-  presets?: Presets | undefined; parseYaml?: ParseYaml | undefined; manifest?: SlotManifest;
+export async function renderRepo(root: string, { presets, parseYaml, index, manifest = loadSlotManifest() as SlotManifest }: {
+  presets?: Presets | undefined; parseYaml?: ParseYaml | undefined; index?: ManagedIndex | undefined; manifest?: SlotManifest;
 } = {}): Promise<{ hfs: Record<string, any>; targets: RenderedTarget[] }> { // reason: hfs is the parsed hfs.json
   const hfs = loadHfs(root, manifest);
   const sonarKey = await readDeclaredSonarKey(root, { parseYaml, fail: (message: string) => { throw new ManagedError('HFS_MANAGED_SONAR_KEY', message); } });
   const installed = presets ?? await loadPresets(root);
-  const source = appSource(root, { parseYaml });
+  const source = appSource(root, { parseYaml, index });
   const settled = settleSource(source, renderTargets(hfs, installed, { sonarKey, manifest, source }));
   return { hfs, targets: renderTargets(hfs, installed, { sonarKey, manifest, source: settled }) };
 }
@@ -936,9 +939,13 @@ export const retiredReason = (file: string): string => (file === STACK_DEPLOY_WO
  * The app-relative conditional managed files that still exist under `root` when their `managedWhen` condition no longer holds;
  * the check asks for their deletion. `swarm` false retires stack-deploy.yml, and `k3sCi` false retires k3s-deploy.yml.
  */
-export function retiredFiles(root: string, { swarm = true, k3sCi = false }: { swarm?: boolean; k3sCi?: boolean } = {}): string[] {
+export function retiredFiles(root: string, { swarm = true, k3sCi = false, index }: { swarm?: boolean; k3sCi?: boolean; index?: ManagedIndex | undefined } = {}): string[] {
   const found: string[] = [];
   const walk = (rel: string): void => {
+    if (index) {
+      for (const file of index.files) if (file === rel || file.startsWith(rel + '/')) found.push(file);
+      return;
+    }
     const full = path.join(root, rel);
     const stat = fs.lstatSync(full, { throwIfNoEntry: false });
     if (!stat) return;

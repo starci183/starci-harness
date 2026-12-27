@@ -13,10 +13,13 @@ import { nativeCommand, orchestrateWith } from './orchestrate.mts';
 
 const tsconfig = JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', jsx: 'preserve', skipLibCheck: true, noEmit: true, experimentalDecorators: true }, include: ['src/**/*', 'apps/**/*'] });
 const SIDES = [['be', 'starciBeConfig', 'jwt-alg-pinned'], ['fe', 'starciFeConfig', 'no-server-action']] as const;
+/** A lint package as the cache reads one: a plugin whose rules a file of its own declares, so what each rule is made of can be followed. */
+const PLUGIN = "import { rules } from './rules.mjs';\nconst plugin = { rules };\nexport default plugin;";
+const rulesOf = (name: string): string => `export const rules = { '${name}': { create: () => ({}) } };\n`;
 const canon = (side: string, factory: string, rule: string): string => [
-  "import fs from 'node:fs';",
+  "import fs from 'node:fs';", PLUGIN,
   `export const loadHfs = (url) => JSON.parse(fs.readFileSync(new URL('../hfs.json', url), 'utf8')).sides.${side};`,
-  `export const ${factory} = () => [{ ignores: ['**/__generated__/**'] }, { files: ['src/**/*.ts', 'apps/**/*.ts'], rules: { 'starci-${side}/${rule}': 'error' } }];`,
+  `export const ${factory} = () => [{ ignores: ['**/__generated__/**'] }, { files: ['src/**/*.ts', 'apps/**/*.ts'], plugins: { 'starci-${side}': plugin }, rules: { 'starci-${side}/${rule}': 'error' } }];`,
   'export const crossFileInputs = [];', 'export const projectGraph = () => ({ byFile: {} });',
 ].join('\n');
 
@@ -38,8 +41,15 @@ export function lintApp(t: TestContext, files: Readonly<Record<string, string>>)
   const install = (name: string, held: Record<string, string>): void => { for (const [file, text] of Object.entries(held)) write(root, `node_modules/${name}/${file}`, text); };
   install('jose', { 'package.json': JSON.stringify({ name: 'jose', version: '1.0.0', types: 'index.d.ts' }), 'index.d.ts': 'export declare function jwtVerify(token: string, key: unknown, options: unknown): Promise<unknown>;\n' });
   install('eslint', { 'package.json': JSON.stringify({ name: 'eslint', version: '9.0.0', bin: { eslint: 'bin.js' } }), 'bin.js': '' });
-  for (const [side, factory, rule] of SIDES) install(`@starci/eslint-canon-${side}`, { 'package.json': JSON.stringify({ name: `@starci/eslint-canon-${side}`, type: 'module', exports: './index.mjs' }), 'index.mjs': canon(side, factory, rule) });
-  install('@starci/eslint-grammar', { 'package.json': JSON.stringify({ name: '@starci/eslint-grammar', type: 'module', exports: './index.mjs' }), 'index.mjs': "export const grammarConfig = () => [{ files: ['src/**/*.tsx'] }];\nexport const crossFileInputs = [];\n" });
+  for (const [side, factory, rule] of SIDES) install(`@starci/eslint-canon-${side}`, { 'package.json': JSON.stringify({ name: `@starci/eslint-canon-${side}`, type: 'module', exports: './index.mjs' }), 'index.mjs': canon(side, factory, rule), 'rules.mjs': rulesOf(rule) });
+  install('@starci/eslint-grammar', { 'package.json': JSON.stringify({ name: '@starci/eslint-grammar', type: 'module', exports: './index.mjs' }), 'index.mjs': `${PLUGIN}\nexport const grammarConfig = () => [{ files: ['src/**/*.tsx'], plugins: { family: plugin }, rules: { 'family/marks-family': 'error' } }];\nexport const crossFileInputs = [];\n`, 'rules.mjs': rulesOf('marks-family') });
+  // What the cache asks @starci/hfs installed beside a canon for: the view of the app's slots its rules are read against. A copy of its own in the app, never a link.
+  install('@starci/hfs', {
+    'package.json': JSON.stringify({ name: '@starci/hfs', type: 'module', exports: { '.': './index.mjs', './package.json': './package.json', './runtime/*': './runtime/*' } }),
+    'index.mjs': 'export default {};\n',
+    'runtime/scripts/hfs/view.mjs': 'const hfsView = (opened) => opened;\nexport const openHfsView = () => hfsView({});\n',
+    'runtime/scripts/hfs/slots.mjs': 'export const createSlotResolver = () => ({});\nexport const ruleParams = () => ({});\nexport const openHfs = () => ({ manifest: {}, repo: {} });\n',
+  });
   return root;
 }
 

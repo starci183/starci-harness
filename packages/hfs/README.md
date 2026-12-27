@@ -17,7 +17,7 @@ starci app add overlay <name> --kind modal|drawer [--form] [--app <fe app>] [--c
 starci app add service <dir> <name> [--inject <binding>...] [--cwd <dir>]
 starci app add spec <file>.service.ts [--cwd <dir>]
 starci app add image [--cwd <dir>]
-starci app check [--cwd <dir>] [--json] [--gate <hfs|format|db|secrets|wiring|types|lint|test|sonar|uiaudit|build|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--fresh] [--fresh-gate <family>]... [--verdict <file>] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
+starci app check [--cwd <dir>] [--json] [--gate <hfs|format|db|secrets|types|lint|test|sonar|uiaudit|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--fresh] [--fresh-gate <family>]... [--verdict <file>] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
 starci app check --staged [--cwd <dir>]
 starci app check --ratchet [--cwd <dir>]
 starci app check --profile [--gate <gate>] [--json] [--cwd <dir>]
@@ -33,6 +33,7 @@ starci app data verify --env <env> --set <id> [--from <commit>] [--json]
 starci app data sync --env <env> --set <id> --from <commit> [--execute] [--json]
 starci app stack <prepare|up|down> --env <dev env> [--execute] | <doctor|status|verify> --env <dev env> | logs --env <dev env> --service <name> [--lines <n>]
 starci app secret init [--env <dev env> [--execute]] | <set|get|unset|rename|remove|materialize|list|verify|recipients|split|audit|server-key> --env <env> ... [--cwd <dir>]
+starci app ci boot
 starci app ci secret set <NAME> [--from-custody] [--env <env>] [--repo <owner/name>] [--execute]
 starci app audit [--omit-dev] [--level <info|low|moderate|high|critical>] [--from <report.json>] [--cwd <dir>]
 ```
@@ -106,8 +107,8 @@ partial tree. `starci app db new|migrate|dump|post-cutover --db-url-env <NAME>` 
 
 The product's Work lives in `.starcistacks/`, beside the stacks: the Master Plan `master-plan.yaml` (R449), `brand/**` (slot `app.starcistacks.brand`),
 `concepts/` (slot `app.starcistacks.concepts`: `README.md`, `<topic>.md`, and the records `index.yaml` and `<name>/index.yaml` of an app that still keeps
-them), `uat/<journey>.yaml` (slot `app.starcistacks.uat`: what a walk of the running app follows, never what came out of it) and, in an app that writes content,
-`writing/**/*.md` (slot `app.starcistacks.writing`). The four folder names are reserved, so no environment takes one. `hfs.json` names the project and its sides. There is no per-feature Work document (`features/`) and no feature catalog (a root `index.yaml`).
+them), `uat/<journey>.yaml` (slot `app.starcistacks.uat`: what a walk of the running app follows, never what came out of it), `tech-debt/<id>.yaml` (slot `app.starcistacks.tech-debt`: one known debt a file) and, in an app that writes content,
+`writing/**/*.md` (slot `app.starcistacks.writing`). The five folder names are reserved, so no environment takes one. `hfs.json` names the project and its sides. There is no per-feature Work document (`features/`) and no feature catalog (a root `index.yaml`).
 An app that still has the retired Work folder beside `.starcistacks/` gets one error that says where each part goes; the app is edited by hand, and no
 command converts it.
 
@@ -270,6 +271,7 @@ Its own checks (`scripts/hfs/check.mts`, `scripts/hfs/rules/`; the rendered-file
 | `HFS_PROJECT_CHECK_FAILED` | error | a project check ext/manifest.json `checks` declares exited other than 0, or its file is missing; the `checks` step of `starci app check` names its exit and last lines (R402) |
 | `HFS_LINT_SUPPRESSION_FILE` | error | an `eslint.suppressions*` file, a `lint:suppressions` script, an eslint suppress flag or a suppressions config (R104) |
 | `HFS_CONCEPT_UNCATALOGUED` | error (report-only in `--env local`) | a tracked `.starcistacks/concepts/<topic>.md` no row of the catalog `.starcistacks/concepts/README.md` links, or a catalog row linking a concept that is not tracked (R433, `contexts/project/concept/catalog.yaml`, `rules/concepts-conventions`) |
+| `HFS_TECH_DEBT` | error | an app without the folder is `HFS_SLOT_REQUIRED_MISSING` (`.gitkeep` alone while it has no debt); a file of `.starcistacks/tech-debt/` that is not `<id>.yaml` of the schema `starci/tech-debt`, a path of it that is gone, a `review` the version has reached, or a `moved` that does not end at `review` with a why (R467, `contexts/project/work/tech-debt.yaml`, `rules/tech-debt`) |
 | `HFS_MASTER_PLAN_INVALID` | error | `.starcistacks/master-plan.yaml` is not YAML or breaks `starci/master-plan` (the nine layers business, tech, patterns, ui, data, testing, security, observability, domains in order, each with `decisions[]`, `reason`, `rules[]` of `{ id, kind, text, enforcedBy? }` (kind `always` or `never`) and an optional `roadmap[]`), repeats a rule id, or names in `enforcedBy` an hfs rule the catalog does not hold (R449, `contexts/project/plan/what-it-holds.yaml`, `rules/master-plan`) |
 | `HFS_MASTER_PLAN_MISSING` | warning | the app root tracks no `.starcistacks/master-plan.yaml` yet; `starci app scaffold` writes the skeleton (R449) |
 | `HFS_CUTOVER_DECLARATION_INVALID` | error | an `environments.<env>/<stack>.cutover` block of `.starcistacks/application-stacks.yaml` that is not `{ state: pending, reason, until: <YYYY-MM-DD>, keep?: [<member> or <member>/<KEY>] }`; an unsound block tolerates nothing and still refuses every deploy (R450, `contexts/project/cutover/cutover-pending.yaml`, `check-cutover`) |
@@ -336,14 +338,16 @@ the source-shape, contract-form and front-end rules, and the repository-tree rul
 finding under the machine's own rule id (`BE_TIER_DIRECTION`, `HFS_UNUSED_EXPORT`, `ARCH_OWNER_EXPORT_BYPASS`, ...). A
 repository without `typescript` installed fails with `ARCH_TYPESCRIPT_MISSING`; the check never passes because it could not run.
 
-With no selector `starci app check` is a whole run: every family diff-only against the committed cache `.starcistacks/cache/` (contexts/lane/cache/what.yaml),
-the CI-parity families (`build`, `audit`) and CI's coverage step, then the cache verdict; it writes what it judged back, and the result equals a full run's.
+A plain `starci app check` judges local source quality and isolated unit tests. It prepares workspace libraries and generated
+types, checks static database rules and merged coverage, and updates the records in `.starcistacks/cache/`.
+The managed CI runs `starci app ci boot`, compiles the deployable applications and checks migrations against a scratch database.
+Integration, e2e and contract tests run only on explicit local request, including when the release declares custom rows.
 A committed cache that run changed or a tree holding uncommitted cache files is `HFS_CHECK_CACHE_UNWARMED`: info, never red, because the run computed and wrote the records (only the
 managed pre-push hook's run, `STARCI_PUSH_GATE=1`, refuses a push for it, and `starci app push` commits the records before it); a host that cannot write a portable cache is
 `HFS_CHECK_CACHE_UNPORTABLE`. `--fresh` is the escape hatch for a broken or suspect cache: it ignores the records, recomputes the selected families (all when none
 is selected) from scratch and writes the refreshed records; never routine. Repeat `--gate <name>` to run those gates alone (a job selector of the managed CI): `hfs`,
-`format`, `db`, `secrets`, `wiring`, `types`, `lint`, `test`, `sonar`, `codecov`, `build` and `audit`. `sonar` and `codecov` dispatch to the same combined prediction family
-and execute it once, so twelve public names retain eleven families. Predictions remain diagnostics. A whole run also runs the app's CI sonar job against its own Sonar server (`cache/sonar-scan-family.mts`, R386: the app's
+`format`, `db`, `secrets`, `types`, `lint`, `test`, `sonar`, `codecov`, `uiaudit` and `audit`. `sonar` and `codecov` dispatch to the same combined prediction family
+and execute it once. Predictions remain diagnostics. CI and an explicit `--gate sonar` also request a server scan (`cache/sonar-scan-family.mts`, R386: the app's
 `sonar-project.properties`, the token from its sealed secrets, the quality gate the server holds for the project, as a `local/<user>` branch or the derived project
 `<projectKey>-local`; a scanner failure or red gate is an error, a missing token, server or permission the warning `CI_PARITY_SONAR_SKIPPED`); Codecov uploads keep their
 existing ownership and verdicts. `app check --staged` remains the separate pre-commit guard. Each family prints `<family>: <full|diff> (<reason>), checked n, reused n;

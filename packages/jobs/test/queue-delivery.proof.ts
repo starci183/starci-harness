@@ -87,7 +87,11 @@ void describe("a job on its way, on a real Postgres and Redis", () => {
         await until("the first run", () => runs === 1)
         await world.loseBroker()
         clock.pass(LOST)
-        await until("the second delivery is handed back", () => worker.events.includes(QUEUE_LOG_EVENTS.Deferred))
+        const handedBack = (): number => worker.events.filter((event) => event === QUEUE_LOG_EVENTS.Deferred).length
+        await until("the second delivery is handed back", () => handedBack() > 0)
+        const before = handedBack()
+        await sleep(1000)
+        assert.ok(handedBack() - before <= 10, "each time it waits its tenth of a second")
         assert.equal(runs, 1)
         finish()
         await until("the row is over", async () => (await openRows(store)) === 0)

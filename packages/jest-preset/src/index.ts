@@ -395,14 +395,19 @@ const underTests = (folder: string): string => String.raw`[\\/]src[\\/]tests[\\/
  * run their spec files on the data slots of the test world the app declares (`tests: { integration: { workers: n }, e2e: { workers: n } }` of `.starcistacks/application-stacks.yaml`, one file at a time when absent), each in a process of its own
  * (`world-runner.js`; a slot's data is reset when a file boots, so no two files ever share a slot); a spec that declares `exclusive: true` in its `useTestWorld` call runs alone after the parallel files.
  * The integration and e2e files go through the result cache (world-cache.ts): a file whose inputs are unchanged since its last green run is skipped and reported cached.
- * An app without a world runs its existing integration, e2e and contract specs without a world: integration and e2e one file at a time on the same cache (`cache-runner.js`), contract on jest's stock runner. The unit project alone has a `setupFilesAfterEnv` (the Outcome matchers).
+ * An app without a world runs its existing integration, e2e and contract specs without a world: integration, e2e and contract one file at a time on the same cache (`cache-runner.js`). The unit project alone has a `setupFilesAfterEnv` (the Outcome matchers).
  * Coverage is collected from the logic roles of the measured roots only (`coverage` option), with the rendered per-file floor (`coverage.perFile`) on lines, branches,
  * functions and statements: the `test` script runs the unit project with `--coverage`, fails below it and writes `coverage/lcov.info` for Sonar. It uses v8: istanbul instruments the helpers TypeScript emits (`__decorate`, `__param`, `__awaiter`, interop wrappers)
  * as thousands of branches no spec can cover, while v8 measures the real source.
  */
 /** The runner of the integration, e2e and contract projects (`world-runner.js`): every spec file in a worker process of its own. */
 const WORLD_RUNNER: string = require.resolve("./world-runner.js")
-/** The runner of the integration and e2e projects of an app without a world globalSetup: the same sequence and result cache, no data slots. */
+/** The world's hooks as the preset configures them: the app's own, unless every selected spec is cached (world-gate.ts). */
+const WORLD_SETUP: string = require.resolve("./world-setup.js")
+const WORLD_TEARDOWN: string = require.resolve("./world-teardown.js")
+/** Notes the files of a run for that decision. */
+const WORLD_SEQUENCER: string = require.resolve("./world-sequencer.js")
+/** The runner of the integration, e2e and contract projects of an app without a world globalSetup: the same sequence and result cache, no data slots. */
 const CACHE_RUNNER: string = require.resolve("./cache-runner.js")
 
 /** True when the repository at `root` has the test world's global setup (`src/tests/world/global-setup.ts`). */
@@ -570,22 +575,22 @@ function starciJestConfig(options: StarciJestOptions): StarciJestConfig {
     ...(runner === undefined ? {} : { runner }),
     ...(world ? {
       runner: WORLD_RUNNER,
-      globalSetup: "<rootDir>/src/tests/world/global-setup.ts",
-      globalTeardown: "<rootDir>/src/tests/world/global-teardown.ts",
+      globalSetup: WORLD_SETUP,
+      globalTeardown: WORLD_TEARDOWN,
     } : {}),
   })
   const testProjects = world ? [suite("integration", "integration-spec"), suite("e2e", "e2e-spec"), suite("contract", "contract-spec")] : []
   if (!world) {
     for (const name of ["integration", "e2e", "contract"]) {
       const suffix = `${name}-spec`
-      // integration and e2e run in sequence with the result cache (world-cache.ts); contract specs run live, on jest's stock runner
-      if (hasCoverageSubjects(root, `src/tests/${name}/**/*.${suffix}.ts`)) testProjects.push(suite(name, suffix, name === "contract" ? undefined : CACHE_RUNNER))
+      // the three kinds run in sequence with the result cache (world-cache.ts)
+      if (hasCoverageSubjects(root, `src/tests/${name}/**/*.${suffix}.ts`)) testProjects.push(suite(name, suffix, CACHE_RUNNER))
     }
   }
   // A shard of the managed CI (STARCI_COVERAGE_SHARD=1, one of npm test -- --shard=i/N) measures only the files its tests load, without the per-file threshold, and
   // writes istanbul JSON: the coverage job merges the shards by source location (merge.ts) and the coverage proof (R273) enforces the per-file floor and the tiers on the merged report. The
   // all-files instrumentation of collectCoverageFrom is off there: it instruments an unloaded file with another transform (other functions and branches).
-  // The check cache's unit run (STARCI_SPEC_COVERAGE_DIR=<folder>, `starci app check --test`) is a partial run too: it runs the specs whose key changed, writes the coverage of
+  // The check cache's unit run (STARCI_SPEC_COVERAGE_DIR=<folder>, `starci app check --gate test`) is a partial run too: it runs the specs whose key changed, writes the coverage of
   // each spec file on its own (spec-coverage-reporter.ts) with the files it loaded (spec-loaded-runtime.ts) and leaves the threshold to the merged total of every spec's record.
   const specCoverageDir = process.env.STARCI_SPEC_COVERAGE_DIR
   const shard = process.env.STARCI_COVERAGE_SHARD === "1" || Boolean(specCoverageDir)
@@ -593,6 +598,7 @@ function starciJestConfig(options: StarciJestOptions): StarciJestConfig {
   const unitRuntime = specCoverageDir ? { runtime: require.resolve("./spec-loaded-runtime.js") } : {}
   return {
     coverageProvider: "v8",
+    ...(world ? { testSequencer: WORLD_SEQUENCER } : {}),
     ...(specCoverageDir ? { reporters: ["default", [require.resolve("./spec-coverage-reporter.js"), { dir: specCoverageDir, include: collectCoverageFrom(coverage, packages) }]] satisfies StarciJestConfig["reporters"] } : {}),
     ...(shard ? {} : {
       collectCoverageFrom: collectCoverageFrom(coverage, packages),

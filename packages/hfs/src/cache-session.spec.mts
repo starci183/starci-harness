@@ -12,6 +12,7 @@ import { hashText } from '../cache/hash.mjs';
 import { git } from '../cache/git.mjs';
 import { toolCacheDir } from '../cache/run-log.mjs';
 import { SPEC_STEP, specKey } from '../cache/test-family.mjs';
+import { recordLine, toLazyRecord } from '../cache/jsonl.mjs';
 import type { CacheRecord, FingerprintPart } from '../cache/types.mjs';
 
 const PORTABLE = { parts: [{ name: 'hfs', sha256: 'h1' }] as FingerprintPart[], portable: true, localReasons: [] };
@@ -34,6 +35,62 @@ function commit(root: string, message: string): string {
 }
 
 const options = (root: string, tracked: string[], extra: object = {}) => ({ root, tracked, env: {}, progress: silentProgress, fingerprint: PORTABLE, journalRoot: false as const, ...extra });
+
+/** A record without the stamp the session writes, to compare what was judged. */
+const bare = (records: readonly CacheRecord[]) => records.map(({ under: _under, ...record }) => record);
+
+test('a foreign row among current records discards the folder across all shards', (t) => {
+  const root = repo({ 'a.ts': 'x', 'src/b.ts': 'y' });
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const open = () => createDiskSession(options(root, ['a.ts', 'src/b.ts']));
+  const first = open();
+  first.replace('check/format', [rec('a.ts', 'x'), rec('src/b.ts', 'y')]);
+  first.flush();
+  const file = path.join(root, '.starcistacks/cache/check/format/root.jsonl');
+  fs.appendFileSync(file, JSON.stringify({ ...rec('c.ts', 'z'), unexpected: true }) + '\n');
+  const next = open();
+  assert.deepEqual(next.records('check/format'), []);
+  next.replace('check/format', [rec('a.ts', 'x')]);
+  next.flush();
+  assert.equal(open().records('check/format').length, 1);
+});
+
+test('a format mismatch discards all incompatible shards even if a different gate runs first', (t) => {
+  const root = repo({ 'a.ts': 'x', 'src/b.ts': 'y' });
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const open = (shared: string, types: string) => createDiskSession(options(root, ['a.ts', 'src/b.ts'], {
+    fingerprint: { ...PORTABLE, parts: [{ name: 'cache-format', sha256: shared }, { name: 'cache-format:types', sha256: types }] },
+  }));
+  const first = open('app', 'old');
+  first.replace('check/types', [rec('a.ts', 'x'), rec('src/b.ts', 'y')]);
+  first.replace('check/format', [rec('a.ts', 'x')]);
+  first.replace('test-coverage', [rec('a.ts', 'x')]);
+  first.replace('sonar-baseline', [rec('a.ts', 'x')]);
+  const shards = first.flush().written.filter((file) => file.includes('/check/types/'));
+  assert.ok(shards.length >= 2);
+  const changed = open('app', 'new');
+  assert.equal(changed.decide('types').mode, 'full');
+  assert.deepEqual(changed.records('check/types'), []);
+  assert.equal(changed.decide('format').mode, 'diff');
+  assert.equal(changed.records('test-coverage').length, 1);
+  changed.replace('check/format', changed.records('check/format'));
+  const dropped = changed.flush();
+  assert.deepEqual([...dropped.removed].sort(), shards.sort());
+  assert.equal(fs.existsSync(path.join(root, '.starcistacks/cache/check/types/made-under.parts')), false);
+  const restored = open('app', 'old');
+  assert.deepEqual(restored.records('check/types'), [], 'switching back must not resurrect old records');
+  const all = open('next', 'new');
+  assert.deepEqual(all.records('test-coverage'), []);
+  assert.equal(all.decide('format').mode, 'full');
+  all.flush();
+  const after = open('next', 'new');
+  assert.deepEqual(after.records('check/format'), []);
+  assert.deepEqual(after.records('test-coverage'), []);
+  assert.equal(after.records('sonar-baseline').length, 1, 'a baseline is not a check result');
+  after.replace('check/types', [rec('a.ts', 'x')]);
+  after.flush();
+  assert.equal(open('next', 'new').records('check/types').length, 1);
+});
 
 test('a tree with no cache runs full, writes the records byte-stably and the next run is diff', (t) => {
   const root = repo({ 'a.ts': 'x\n' });
@@ -65,8 +122,13 @@ test('--fresh, a bypass run and a differing part each force a full run of the fa
   assert.equal(bypass.decide('lint').mode, 'full');
   assert.equal(bypass.writes, false);
   const changed = createDiskSession(options(root, ['a.ts'], { fingerprint: { ...PORTABLE, parts: [{ name: 'hfs', sha256: 'h2' }] } }));
-  assert.match(changed.decide('hfs').reason, /the hfs parts of the fingerprint differ \(hfs\)/);
-  assert.equal(changed.decide('lint').mode, 'diff', 'a new @starci/hfs never re-runs ESLint');
+  assert.equal(changed.decide('hfs').mode, 'diff', 'the structure checks key on their own code and on what they read');
+  assert.equal(changed.decide('lint').mode, 'diff', 'the records of the lint say which code of the canons and of hfs judged them');
+  const linter = createDiskSession(options(root, ['a.ts'], { fingerprint: { ...PORTABLE, parts: [...PORTABLE.parts, { name: 'judge:lint', sha256: 'j2' }] } }));
+  assert.match(linter.decide('lint').reason, /the lint parts of the fingerprint differ \(judge:lint\)/);
+  const format = createDiskSession(options(root, ['a.ts'], { fingerprint: { ...PORTABLE, parts: [...PORTABLE.parts, { name: 'cache-format', sha256: '2' }] } }));
+  assert.match(format.decide('hfs').reason, /the hfs parts of the fingerprint differ \(cache-format\)/);
+  assert.equal(changed.decide('format').mode, 'diff');
   const toolchain = createDiskSession(options(root, ['a.ts'], { fingerprint: { ...PORTABLE, parts: [...PORTABLE.parts, { name: 'lock:lint', sha256: 'eslint-2' }] } }));
   assert.match(toolchain.decide('lint').reason, /the lint parts of the fingerprint differ \(lock:lint\)/);
   assert.equal(toolchain.decide('hfs').mode, 'diff');
@@ -90,24 +152,24 @@ test('the full set used by --fresh writes refreshed records through the existing
   assert.ok(refresh.flush().written.includes('.starcistacks/cache/check/format/root.jsonl'));
   const next = createDiskSession(options(root, ['a.ts']));
   assert.equal(next.decide('format').mode, 'diff');
-  assert.deepEqual(next.records('check/format'), [fresh]);
+  assert.deepEqual(bare(next.records('check/format')), [fresh]);
 });
 
-test('a differing part drops the folders of the families that read it which the run did not rewrite, and keeps the others', (t) => {
+test('a differing part leaves the folders a run did not rewrite beside the parts they were made under', (t) => {
   const root = repo({ 'a.ts': 'x\n' });
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const seed = createDiskSession(options(root, ['a.ts']));
   seed.replace('check/format', [rec('a.ts', 'x\n')]);
-  seed.replace('check/wiring', [rec('a.ts', 'x\n')]);
+  seed.replace('check/hfs', [rec('a.ts', 'x\n')]);
   seed.replace('lint/be', [rec('a.ts', 'x\n')]);
   seed.flush();
-  const next = createDiskSession(options(root, ['a.ts'], { fingerprint: { ...PORTABLE, parts: [{ name: 'hfs', sha256: 'h2' }] } }));
+  const next = createDiskSession(options(root, ['a.ts'], { fingerprint: { ...PORTABLE, parts: [{ name: 'hfs', sha256: 'h2' }, { name: 'judge:lint', sha256: 'j2' }] } }));
   next.replace('check/format', [rec('a.ts', 'x\n')]);
   next.flush();
   assert.ok(fs.existsSync(path.join(root, '.starcistacks/cache/check/format/root.jsonl')));
-  assert.ok(!fs.existsSync(path.join(root, '.starcistacks/cache/check/wiring')), 'wiring is an hfs-run family');
-  assert.ok(fs.existsSync(path.join(root, '.starcistacks/cache/lint/be')), 'ESLint results outlive a new @starci/hfs');
-  assert.deepEqual(parseFingerprint(fs.readFileSync(path.join(root, '.starcistacks/cache/fingerprint.jsonl'), 'utf8')), [{ name: 'hfs', sha256: 'h2' }]);
+  assert.equal(fs.existsSync(path.join(root, '.starcistacks/cache/check/hfs/made-under.parts')), false, 'the structure checks do not read the part: their records are still of now');
+  assert.ok(fs.existsSync(path.join(root, '.starcistacks/cache/lint/be/made-under.parts')), 'another code decided what the lint judges and records, so its records are of the old parts');
+  assert.deepEqual(parseFingerprint(fs.readFileSync(path.join(root, '.starcistacks/cache/fingerprint.jsonl'), 'utf8')), [{ name: 'hfs', sha256: 'h2' }, { name: 'judge:lint', sha256: 'j2' }]);
 });
 
 test('a file edited while the run read it gets no record', (t) => {
@@ -136,12 +198,42 @@ test('flush retains a stable tracked spec under its composite key and drops it w
   first.replace('test-coverage', [record]);
   assert.deepEqual(first.flush().warnings, []);
   const second = createDiskSession(options(root, tracked));
-  assert.deepEqual(second.records('test-coverage'), [record]);
+  assert.deepEqual(bare(second.records('test-coverage')), [record]);
   second.replace('test-coverage', second.records('test-coverage'));
   assert.deepEqual(second.flush().written, []);
   fs.appendFileSync(path.join(root, spec), '// edited during the run\n');
   second.flush();
   assert.deepEqual(createDiskSession(options(root, tracked)).records('test-coverage'), []);
+});
+
+test('stamping coverage keeps its data lazy and its full line current through flush and reload', (t) => {
+  const spec = 'be/src/a.service.spec.ts';
+  const root = repo({ [spec]: 'test("a", () => {});\n' });
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const open = () => createDiskSession(options(root, [spec]));
+  const session = open();
+  const record: CacheRecord = {
+    path: spec, step: SPEC_STEP, hash: hashText('composite'),
+    findings: [{ path: spec, line: 1, column: 2, rule: 'coverage', message: 'measured' }],
+    data: { reads: { files: ['example.ts'], packages: [] }, sources: { 'a.ts': { s: [[1, 2, 3]] } } },
+  };
+  const folder = 'test-coverage';
+  session.replace(folder, [toLazyRecord(record)]);
+  const [held] = session.records(folder);
+  assert.ok(held?.under);
+  assert.equal(typeof Object.getOwnPropertyDescriptor(held, 'data')?.get, 'function');
+  const expected = { ...record, under: held.under };
+  assert.deepEqual(held, expected);
+  assert.equal(recordLine(held), recordLine(expected));
+  session.replace(folder, [toLazyRecord({ ...record, under: 'wrong' })]);
+  const [updated] = session.records(folder);
+  assert.ok(updated);
+  assert.equal(typeof Object.getOwnPropertyDescriptor(updated, 'data')?.get, 'function');
+  assert.equal(recordLine(updated), recordLine(expected));
+  const file = session.flush().written.find((entry) => entry.startsWith('.starcistacks/cache/test-coverage/'));
+  assert.ok(file);
+  assert.equal(fs.readFileSync(path.join(root, file), 'utf8'), recordLine(expected) + '\n');
+  assert.deepEqual(open().records(folder), [expected]);
 });
 
 test('CI still compares composite spec records with the trusted result and rejects forged findings', (t) => {
@@ -155,11 +247,12 @@ test('CI still compares composite spec records with the trusted result and rejec
   const file = seed.flush().written.find((entry) => entry.startsWith('.starcistacks/cache/test-coverage/'));
   assert.ok(file);
   const base = commit(root, 'trusted spec result');
-  fs.writeFileSync(path.join(root, file), JSON.stringify({ ...record, findings: [] }) + '\n');
+  const written = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8')) as CacheRecord;
+  fs.writeFileSync(path.join(root, file), JSON.stringify({ ...written, findings: [] }) + '\n');
   commit(root, 'edited result');
   const ci = createDiskSession(options(root, [spec], { env: { CI: 'true', GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/heads/main' } }));
   assert.equal(ci.trust.base, base);
-  assert.deepEqual(ci.records('test-coverage'), [record]);
+  assert.deepEqual(bare(ci.records('test-coverage')), [record]);
   ci.replace('test-coverage', [record]);
   assert.deepEqual(ci.flush().written, []);
   assert.deepEqual(ci.verdicts().map((verdict) => [verdict.code, verdict.level, verdict.path]), [[FORGED, 'error', spec]]);
@@ -245,4 +338,98 @@ test('progress writes whole lines off a terminal and rewrites running lines on o
 test('the run log lives in the untracked tool cache, named by the app folder and the hash of its real path', () => {
   const dir = toolCacheDir('/some/where/my-app', { STARCI_CACHE_HOME: '/cache' });
   assert.match(dir.replaceAll('\\', '/'), /\/cache\/my-app-[0-9a-f]{12}\/app-check$/);
+});
+
+// A part voids the lint records of the side that reads it: for each part one side that must reuse and one that must not.
+test('a part of one side leaves the lint records of the other side alone, a part of both voids both', (t) => {
+  const root = repo({ 'a.ts': 'x\n' });
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const cases: readonly (readonly [string, readonly string[]])[] = [
+    ['file:be/eslint.config.mjs', ['be']], ['file:fe/eslint.config.mjs', ['fe']], ['file:fe/stylelint.config.mjs', ['fe']],
+    ['lock:lint', ['be', 'fe']], ['judge:lint', ['be', 'fe']], ['cache-format', ['be', 'fe']], ['file:eslint.config.mjs', ['be', 'fe']], ['file:ext/manifest.json', ['be', 'fe']], ['file:ext/rules/eslint/x.mts', ['be', 'fe']],
+  ];
+  const seed = createDiskSession(options(root, ['a.ts']));
+  seed.replace('lint/be', [rec('a.ts', 'x\n')]);
+  seed.replace('lint/fe', [rec('a.ts', 'x\n')]);
+  seed.flush();
+  for (const [part, voided] of cases) {
+    const next = createDiskSession(options(root, ['a.ts'], { fingerprint: { ...PORTABLE, parts: [...PORTABLE.parts, { name: part, sha256: 'changed' }] } }));
+    for (const side of ['be', 'fe']) assert.equal(next.decide('lint', side).mode, voided.includes(side) ? 'full' : 'diff', `${part} for ${side}`);
+    assert.equal(next.decide('lint').mode, 'full', `${part} asked for no side`);
+  }
+  // What the records hold themselves voids neither side (check-cache-lint-door.spec.mts plays what each judges again).
+  for (const part of ['hfs', 'pkg:@starci/hfs', 'pkg:@starci/eslint-canon-be', 'pkg:@starci/eslint-canon-fe', 'pkg:@starci/eslint-grammar', 'pkg:@starci/stylelint-canon', 'pkg:@starci/tsconfig',
+    'file:hfs.json', 'file:be/src/tests/fixtures/x/tsconfig.json', 'shape:package.json', 'shape:fe/apps/web/package.json', 'shape:packages/x/package.json', 'scripts:package.json']) {
+    const next = createDiskSession(options(root, ['a.ts'], { fingerprint: { ...PORTABLE, parts: [...PORTABLE.parts.filter(({ name }) => name !== part), { name: part, sha256: 'changed' }] } }));
+    for (const side of ['be', 'fe', undefined]) assert.equal(next.decide('lint', side).mode, 'diff', `${part} for ${String(side)}`);
+  }
+  // The flush of a run that judged one side drops the other side's records only when the part reaches them.
+  const beOnly = createDiskSession(options(root, ['a.ts'], { fingerprint: { ...PORTABLE, parts: [...PORTABLE.parts, { name: 'file:be/eslint.config.mjs', sha256: 'changed' }] } }));
+  beOnly.replace('lint/be', [rec('a.ts', 'x\n')]);
+  assert.deepEqual(beOnly.flush().removed, []);
+  assert.ok(fs.existsSync(path.join(root, '.starcistacks/cache/lint/fe')));
+});
+
+test('a folder a run did not judge keeps its records and is judged by the parts they were made under', (t) => {
+  const root = repo({ 'a.ts': 'x\n' });
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const moved = { ...PORTABLE, parts: [{ name: 'hfs', sha256: 'h1' }, { name: 'lock:lint', sha256: 'eslint-2' }] };
+  const seed = createDiskSession(options(root, ['a.ts']));
+  seed.replace('lint/fe', [rec('a.ts', 'x\n')]);
+  seed.flush();
+  // A run that judges another folder writes the new fingerprint.
+  const other = createDiskSession(options(root, ['a.ts'], { fingerprint: moved }));
+  other.replace('check/format', [rec('a.ts', 'x\n')]);
+  assert.deepEqual(other.flush().removed, []);
+  const next = createDiskSession(options(root, ['a.ts'], { fingerprint: moved }));
+  assert.match(next.decide('lint', 'fe').reason, /the lint parts of the fingerprint differ \(lock:lint\)/);
+  // Under the parts they were made under again, they are reused.
+  assert.equal(createDiskSession(options(root, ['a.ts'])).decide('lint', 'fe').mode, 'diff');
+  // Judged, the folder follows the fingerprint again.
+  next.replace('lint/fe', [rec('a.ts', 'x\n')]);
+  next.flush();
+  assert.equal(createDiskSession(options(root, ['a.ts'], { fingerprint: moved })).decide('lint', 'fe').mode, 'diff');
+  assert.equal(fs.existsSync(path.join(root, '.starcistacks/cache/lint/fe/made-under.parts')), false);
+});
+
+test('records kept under older parts are never green after the parts moved again, and parts two branches joined prove nothing', (t) => {
+  const root = repo({ 'a.ts': 'x\n' });
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const at = (lock: string) => ({ ...PORTABLE, parts: [{ name: 'hfs', sha256: 'h1' }, { name: 'lock:lint', sha256: lock }] });
+  const run = (lock: string) => createDiskSession(options(root, ['a.ts'], { fingerprint: at(lock) }));
+  const seed = run('one');
+  seed.replace('lint/fe', [rec('a.ts', 'x\n')]);
+  seed.flush();
+  for (const lock of ['two', 'three']) {
+    const other = run(lock);
+    other.replace('check/format', [rec('a.ts', 'x\n')]);
+    other.flush();
+    const next = run(lock);
+    assert.equal(next.decide('lint', 'fe').mode, 'full', lock);
+    assert.deepEqual(next.records('lint/fe'), [], lock);
+  }
+  assert.equal(run('one').decide('lint', 'fe').mode, 'diff');
+  const kept = path.join(root, '.starcistacks/cache/lint/fe/made-under.parts');
+  fs.appendFileSync(kept, `${JSON.stringify({ name: 'lock:lint', sha256: 'three' })}\n`);
+  assert.equal(run('one').decide('lint', 'fe').mode, 'full');
+  assert.equal(run('three').decide('lint', 'fe').mode, 'full');
+});
+
+// Two branches' records joined by the union merge stand under one fingerprint file: each record says what judged it.
+test('a record judged under other parts is not served, whatever fingerprint file stands beside it', (t) => {
+  const root = repo({ 'a.ts': 'x\n', 'b.ts': 'y\n' });
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const under = (lock: string) => createDiskSession(options(root, ['a.ts', 'b.ts'], { fingerprint: { ...PORTABLE, parts: [{ name: 'hfs', sha256: 'h1' }, { name: 'lock:lint', sha256: lock }] } }));
+  const file = path.join(root, '.starcistacks/cache/lint/be/root.jsonl');
+  const old = under('one');
+  old.replace('lint/be', [rec('b.ts', 'y\n')]);
+  old.flush();
+  const branch = fs.readFileSync(file, 'utf8');
+  const raised = under('two');
+  raised.replace('lint/be', [rec('a.ts', 'x\n')]);
+  raised.flush();
+  fs.appendFileSync(file, branch);
+  const next = under('two');
+  assert.equal(next.decide('lint', 'be').mode, 'diff');
+  assert.deepEqual(next.records('lint/be').map((record) => record.path), ['a.ts']);
 });

@@ -1,8 +1,10 @@
 // build.mjs - the assembler of the design canvas (skills/design, contexts/media/canvas/). Run it from the app's
-// .starcistacks/canvas/: it joins tokens.css, canvas.css and every pages/<NN>-<slug>.html in NN order into <app>-design.html, with an index of the
-// screens. It refuses a fragment that holds a <script> or a section without id, data-pid and data-title (exit 1, naming the file).
+// .starcistacks/canvas/: it joins the Grammar's theme, tokens.css, canvas.css and every pages/<NN>-<slug>.html in NN order into <app>-design.html,
+// with an index of the screens. It refuses a fragment that holds a <script> or a section without id, data-pid and data-title, and an app whose
+// Grammar is not installed (exit 1, naming the file).
 // usage: node <harness>/skills/design/kit/build.mjs <app> "<Title>"
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 
 const [app, title = 'Design'] = process.argv.slice(2);
@@ -24,11 +26,37 @@ const fragments = files.map((name) => {
   }
   return html;
 });
+
+// A brand file sets only what differs from the Grammar's theme, so tokens.css alone leaves the neutrals undefined: the sheets that hold the theme come
+// first, as the app's own stylesheets import them. The canvas is always light, whatever its viewer sets, so their rules for the dark mode stay out.
+const APP = path.resolve('../..');
+const read = new Set();
+const theme = [];
+const readTheme = (file, followed) => {
+  if (read.has(file)) return;
+  read.add(file);
+  const sheet = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//gu, '');
+  for (const [, name] of sheet.matchAll(/@import\s+["']([^"']+)["']/gu)) {
+    if (!name.startsWith(followed)) continue;
+    let target;
+    try { target = createRequire(file).resolve(name); } catch {
+      problems.push(`${path.relative(APP, file).replaceAll('\\', '/')} imports ${name}, which is not there: install the app (npm ci at its root)`);
+      continue;
+    }
+    readTheme(target, '.');
+  }
+  if (sheet.includes('@layer starci-grammar-theme {')) theme.push(sheet.replace(/([^{};]*)\{[^{}]*\}/gu, (rule, selectors) => (selectors.split(',').every((one) => /\.dark\b|\[data-theme="dark"\]/u.test(one)) ? '' : rule)));
+};
+const webApps = path.join(APP, 'fe/apps');
+for (const name of fs.existsSync(webApps) ? fs.readdirSync(webApps).sort() : []) {
+  const sheet = path.join(webApps, name, 'src/app/globals.css');
+  if (fs.existsSync(sheet)) readTheme(sheet, '@starci/grammar/');
+}
 if (problems.length > 0) {
   for (const problem of problems) console.error(problem);
   process.exit(1);
 }
-const css = `${fs.readFileSync('tokens.css', 'utf8')}\n${fs.readFileSync('canvas.css', 'utf8')}`;
+const css = [...theme, fs.readFileSync('tokens.css', 'utf8'), fs.readFileSync('canvas.css', 'utf8')].join('\n');
 const html = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
 <style>${css}
 :root{color-scheme:light}html,body{margin:0;background:#fff;font-family:Inter,system-ui,sans-serif}

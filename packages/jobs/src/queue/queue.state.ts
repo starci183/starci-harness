@@ -15,9 +15,11 @@ interface OpenRow {
     readonly waiting_since: Date | null
 }
 
-interface ParkedRow {
+interface StoppedRow {
     readonly queue: string
     readonly parked: string
+    readonly put_back: string
+    readonly put_back_since: Date | null
 }
 
 interface DoneRow {
@@ -29,25 +31,29 @@ interface DoneRow {
 /** What the rows of one queue add up to. */
 interface Standing {
     readonly parked: number
+    readonly putBack: number
+    readonly putBackSince: Date | null
     readonly pending: number
     readonly pendingSince: Date | null
     readonly waitingSince: Date | null
 }
 
-const NOTHING: Standing = { parked: 0, pending: 0, pendingSince: null, waitingSince: null }
+const NOTHING: Standing = { parked: 0, putBack: 0, putBackSince: null, pending: 0, pendingSince: null, waitingSince: null }
 
 const earlier = (one: Date | null, other: Date | null): Date | null => (one === null || (other !== null && other < one) ? other : one)
 
 const together = (one: Standing, other: Standing): Standing => ({
     parked: one.parked + other.parked,
+    putBack: one.putBack + other.putBack,
+    putBackSince: earlier(one.putBackSince, other.putBackSince),
     pending: one.pending + other.pending,
     pendingSince: earlier(one.pendingSince, other.pendingSince),
     waitingSince: earlier(one.waitingSince, other.waitingSince),
 })
 
-const standings = (open: readonly OpenRow[], parked: readonly ParkedRow[]): ReadonlyMap<string, Standing> => {
-    const byQueue = new Map(open.map((row): [string, Standing] => [row.queue, { parked: 0, pending: Number(row.pending), pendingSince: row.pending_since, waitingSince: row.waiting_since }]))
-    for (const row of parked) byQueue.set(row.queue, { ...(byQueue.get(row.queue) ?? NOTHING), parked: Number(row.parked) })
+const standings = (open: readonly OpenRow[], stopped: readonly StoppedRow[]): ReadonlyMap<string, Standing> => {
+    const byQueue = new Map(open.map((row): [string, Standing] => [row.queue, { ...NOTHING, pending: Number(row.pending), pendingSince: row.pending_since, waitingSince: row.waiting_since }]))
+    for (const row of stopped) byQueue.set(row.queue, { ...(byQueue.get(row.queue) ?? NOTHING), parked: Number(row.parked), putBack: Number(row.put_back), putBackSince: row.put_back_since })
     return byQueue
 }
 
@@ -73,19 +79,22 @@ export class QueueStateReader {
      */
     async read(queues: readonly string[], schedulers: readonly QueueSchedulerDefinition[]): Promise<JobsState> {
         const now = this.#host.clock.now()
-        const [open, parked, done] = await Promise.all([this.#open(now), this.#parked(), schedulers.length === 0 ? [] : this.#done(queues)])
-        const byQueue = standings(open, parked)
+        const [open, stopped, done] = await Promise.all([this.#open(now), this.#stopped(), schedulers.length === 0 ? [] : this.#done(queues)])
+        const byQueue = standings(open, stopped)
         const nobodys = await this.#unworked([...byQueue.keys()].filter((queue) => !queues.includes(queue)))
         const secondsSince = (since: Date | null): number | undefined => (since === null ? undefined : Math.max(0, now.getTime() - since.getTime()) / 1000)
         const stateOf = (queue: string, standing: Standing): JobsQueueState => {
             const outboxOldestSeconds = secondsSince(standing.pendingSince)
             const oldestWaitingSeconds = secondsSince(standing.waitingSince)
+            const putBackOldestSeconds = secondsSince(standing.putBackSince)
             return {
                 queue,
                 parked: standing.parked,
+                putBack: standing.putBack,
                 outboxPending: standing.pending,
                 ...(outboxOldestSeconds === undefined ? {} : { outboxOldestSeconds }),
                 ...(oldestWaitingSeconds === undefined ? {} : { oldestWaitingSeconds }),
+                ...(putBackOldestSeconds === undefined ? {} : { putBackOldestSeconds }),
             }
         }
         const of = (queue: string): Standing => byQueue.get(queue) ?? NOTHING
@@ -147,8 +156,28 @@ export class QueueStateReader {
         )
     }
 
-    async #parked(): Promise<readonly ParkedRow[]> {
-        return this.#manager.query<ParkedRow[]>(`select kind as queue, count(*) as parked from ${functionName(this.#schema, "jobs")} where status = 'failed_awaiting_fix' group by kind`)
+    /**
+     * The jobs that go on only when somebody or something else moves: those set aside, and those that wait because what they need is full, ticks as well. Of the latter, those of a workspace that is switched
+     * off wait on purpose, and those a restore closed wait for nothing.
+     */
+    async #stopped(): Promise<readonly StoppedRow[]> {
+        const jobs = functionName(this.#schema, "jobs")
+        return this.#manager.query<StoppedRow[]>(
+            `with waiting as materialized (
+                select kind, workspace_id, put_back_since, case when job_key ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then job_key::uuid end as row_id
+                from ${jobs} where status = 'failed' and put_back_token is not null and put_back_token = fencing_token
+            ), off as (
+                select w.workspace_id from (select distinct workspace_id from waiting where workspace_id is not null) w
+                where ${functionName(this.#schema, "job_workspace_inert")}(w.workspace_id)
+            )
+            select queue, sum(parked) as parked, sum(put_back) as put_back, min(since) as put_back_since from (
+                select kind as queue, count(*) as parked, 0 as put_back, null::timestamptz as since from ${jobs} where status = 'failed_awaiting_fix' group by kind
+                union all
+                select w.kind, 0, count(*), min(w.put_back_since) from waiting w left join ${functionName(this.#schema, "queue")} q on q.id = w.row_id
+                where q.ended_at is null and not exists (select 1 from off where off.workspace_id = w.workspace_id)
+                group by w.kind
+            ) stopped group by queue`,
+        )
     }
 
     async #done(queues: readonly string[]): Promise<readonly DoneRow[]> {

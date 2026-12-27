@@ -18,7 +18,7 @@ import { runTestFamily, TEST_FOLDER, type JestEnvironment, type SpecCoverageOutp
 import { readCacheDir } from '../cache/trust.mjs';
 import type { CacheRecord, FingerprintPart } from '../cache/types.mjs';
 
-const parts = (prettier: string): FingerprintPart[] => [{ name: 'cache-format', sha256: 'f1' }, { name: 'file:.prettierrc', sha256: prettier }];
+const parts = (prettier: string): FingerprintPart[] => [{ name: 'cache-format', sha256: 'f1' }, { name: 'a part every family reads', sha256: prettier }];
 const fingerprint = (prettier = 'p1') => ({ parts: parts(prettier), portable: true, localReasons: [] });
 const rec = (file: string, text: string, step = 'prettier', findings: CacheRecord['findings'] = []): CacheRecord => ({ path: file, step, hash: hashText(text), findings });
 
@@ -38,19 +38,35 @@ function world(t: test.TestContext, files: Record<string, string> = { 'a.ts': 'x
   return { root, journal, open };
 }
 
+/** A record without the stamp the session writes, to compare what was judged. */
+const bare = (records: readonly CacheRecord[]) => records.map(({ under: _under, ...record }) => record);
+
+test('only the exact current journal header is read', (t) => {
+  const { journal } = world(t);
+  const dir = path.join(journal, 'check', 'format');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, 'run1-inc.jsonl');
+  const line = recordLine(rec('a.ts', 'x'));
+  const header = { kind: 'rec', fp: 'fp', ctx: '' };
+  fs.writeFileSync(file, JSON.stringify(header) + '\n' + line + '\n');
+  assert.equal(journaledRecords(dir, 'fp', false).length, 1);
+  fs.writeFileSync(file, JSON.stringify({ ...header, extra: true }) + '\n' + line + '\n');
+  assert.deepEqual(journaledRecords(dir, 'fp', false), []);
+});
+
 test('a torn last line, a foreign fingerprint and a damaged header are never read; the lines before the tear stand', (t) => {
   const { journal } = world(t);
   const dir = path.join(journal, 'check', 'format');
-  const sink = createSink(path.join(dir, 'run1-inc.jsonl'), { journal: 1, kind: 'rec', fp: 'fp1', ctx: '' });
+  const sink = createSink(path.join(dir, 'run1-inc.jsonl'), { kind: 'rec', fp: 'fp1', ctx: '' });
   const [one, two] = [rec('a.ts', 'x\n'), rec('b.ts', 'y\n')];
   sink.append([recordLine(one)]);
   sink.append([recordLine(two)]);
   fs.appendFileSync(sink.file, recordLine(rec('c.ts', 'z\n')).slice(0, 20));
   assert.deepEqual(journaledRecords(dir, 'fp1', false).map((record) => record.path), ['a.ts', 'b.ts'], 'the torn third line is dropped');
   assert.deepEqual(journaledRecords(dir, 'fp2', false), [], 'entries written under other fingerprint parts are not read');
-  fs.writeFileSync(path.join(dir, 'run0-inc.jsonl'), '{"journal":1,"kind":"re');
+  fs.writeFileSync(path.join(dir, 'run0-inc.jsonl'), '{"kind":"re');
   assert.equal(journaledRecords(dir, 'fp1', false).length, 2, 'a file whose header was torn is skipped whole');
-  const raw = createSink(path.join(dir, 'run2-raw-x.jsonl'), { journal: 1, kind: 'raw', fp: 'fp1', ctx: 'c1' });
+  const raw = createSink(path.join(dir, 'run2-raw-x.jsonl'), { kind: 'raw', fp: 'fp1', ctx: 'c1' });
   raw.append(['{"key":"a.ts","messages":[]}']);
   fs.appendFileSync(raw.file, '{"key":"b.ts","mess');
   assert.deepEqual(journaledRaw(dir, 'fp1', 'c1'), [{ key: 'a.ts', messages: [] }]);
@@ -60,8 +76,8 @@ test('a torn last line, a foreign fingerprint and a damaged header are never rea
 test('parallel writers append to files of their own, and the reader serves both, later after earlier', (t) => {
   const { journal } = world(t);
   const dir = path.join(journal, 'check', 'types');
-  const first = createSink(path.join(dir, 'run1-inc.jsonl'), { journal: 1, kind: 'rec', fp: 'fp', ctx: '' });
-  const second = createSink(path.join(dir, 'run2-inc.jsonl'), { journal: 1, kind: 'rec', fp: 'fp', ctx: '' });
+  const first = createSink(path.join(dir, 'run1-inc.jsonl'), { kind: 'rec', fp: 'fp', ctx: '' });
+  const second = createSink(path.join(dir, 'run2-inc.jsonl'), { kind: 'rec', fp: 'fp', ctx: '' });
   for (let at = 0; at < 20; at += 1) {
     first.append([recordLine(rec(`one-${String(at)}.ts`, `one ${String(at)}`, 'tsc'))]);
     second.append([recordLine(rec(`two-${String(at)}.ts`, `two ${String(at)}`, 'tsc'))]);
@@ -112,7 +128,7 @@ test('entries journaled under other fingerprint parts are not served, and a comm
   killed.replace('check/format', [rec('a.ts', 'x\n')], { depth: 3 });
   const rescued = open({ fingerprint: fingerprint('p2') });
   assert.equal(rescued.decide('format').mode, 'diff');
-  assert.deepEqual(rescued.records('check/format'), [rec('a.ts', 'x\n')], 'only the entries computed under the parts now: the committed record is of the old parts');
+  assert.deepEqual(bare(rescued.records('check/format')), [rec('a.ts', 'x\n')], 'only the entries computed under the parts now: the committed record is of the old parts');
   const stale = open({ fingerprint: fingerprint('p3') });
   assert.equal(stale.decide('format').mode, 'full', 'a third set of parts reads neither');
   assert.ok(fs.existsSync(path.join(root, '.starcistacks/cache/check/format')));
@@ -196,7 +212,7 @@ function side(t: test.TestContext): { root: string; files: string[]; run: (optio
   const tree = Object.fromEntries(files.map((file) => [`be/${file}`, fs.readFileSync(path.join(root, file), 'utf8')]));
   const session = createFakeSession({ files: tree, root });
   const fp = 'lint-fp';
-  session.journal = (folder, kind, ctx = '') => createSink(path.join(journalDir, ...folder.split('/'), `run1-${kind}-${hashText(ctx).slice(0, 8)}.jsonl`), { journal: 1, kind, fp, ctx });
+  session.journal = (folder, kind, ctx = '') => createSink(path.join(journalDir, ...folder.split('/'), `run1-${kind}-${hashText(ctx).slice(0, 8)}.jsonl`), { kind, fp, ctx });
   session.journaled = (folder, ctx) => journaledRaw(path.join(journalDir, ...folder.split('/')), fp, ctx);
   const lintOne = (file: string): EslintResult => ({ filePath: path.join(root, file), messages: fs.readFileSync(path.join(root, file), 'utf8').includes('BAD') ? [{ ruleId: 'fake/no-bad', message: `BAD in ${file}`, line: 1, column: 1, severity: 2 }] : [] });
   const run: ReturnType<typeof side>['run'] = (options = {}) => lintSide({
@@ -271,7 +287,7 @@ test('a Jest killed after some specs reported keeps their coverage: the next run
       ran.push([...specs]);
       fs.mkdirSync(dir, { recursive: true });
       for (const spec of specs) {
-        fs.writeFileSync(path.join(dir, `${hashText(spec).slice(0, 8)}.json`), JSON.stringify({ spec: spec.replace(/^be\//u, ''), passed: true, sources: { 'src/x.ts': items }, loaded: [] }));
+        fs.writeFileSync(path.join(dir, `${hashText(spec).slice(0, 8)}.json`), JSON.stringify({ spec: spec.replace(/^be\//u, ''), passed: true, sources: { 'src/x.ts': items }, loaded: ['!noted'] })); // as a preset that notes what a spec reads
         if (dying) {
           await new Promise((resolve) => setTimeout(resolve, 150));
           throw new Error('killed after the first spec');

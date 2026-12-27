@@ -203,8 +203,14 @@ async function checkVisibility(ctx: StackContext, config: DeployConfig, images: 
   return { ok, lines, actual };
 }
 
+/** The generated CI job is the only production application builder. Refuse before even creating an urgent release tag. */
+export function requireSharedBuild(config: DeployConfig): void {
+  if (!config.sharedImages) throw refusal('STACK_BUILD_REGISTRY', 'production application images require VPS CI and registry.starci.org. Use stack build --env dev/<stack> for local images.');
+}
+
 /** `build`: dry run unless execute; pushing needs --push as well. */
 export async function buildImages(ctx: StackContext, config: DeployConfig, { push = false, execute = false, builderHost }: { push?: boolean; execute?: boolean; builderHost?: string | undefined } = {}): Promise<ActionResult> {
+  requireSharedBuild(config);
   if (Object.keys(config.images).length === 0) throw refusal('STACK_BUILD_NO_IMAGES', 'the deploy block declares no images');
   if (config.registry.host !== DEFAULT_REGISTRY_HOST && !config.registry.namespace) throw refusal('STACK_BUILD_REGISTRY', `${config.registry.host} needs images.registry.namespace: the images are <host>/<namespace>/<app> (only ghcr.io names them <owner>/<project>-<app>)`);
   const release = checkout(ctx, config);

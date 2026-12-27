@@ -151,10 +151,17 @@ test('each spec file records the packages and files its module registry loaded, 
     fs.mkdirSync(path.join(be, 'node_modules', '@demo', 'pad', 'lib'), { recursive: true });
     fs.writeFileSync(path.join(be, 'node_modules', '@demo', 'pad', 'package.json'), JSON.stringify({ name: '@demo/pad', version: '1.0.0', main: 'lib/index.js' }));
     fs.writeFileSync(path.join(be, 'node_modules', '@demo', 'pad', 'lib', 'index.js'), 'exports.pad = (text) => ` ${text}`;\n');
+    const library = path.join(be, 'node_modules', '@starci', 'example');
+    fs.mkdirSync(library, { recursive: true });
+    fs.writeFileSync(path.join(library, 'index.js'), 'module.exports = require("./value.json");\n');
+    fs.writeFileSync(path.join(library, 'value.json'), '"loaded"\n');
+    fs.writeFileSync(path.join(library, 'unused.js'), 'throw new Error("unused");\n');
     fs.writeFileSync(path.join(be, 'src/modules/domain/beta/beta.service.spec.ts'), [
       'import { BetaService } from "./beta.service";',
       'test("run", () => {',
       '  const { pad } = require("@demo/pad") as { pad(text: string): string };',
+      '  expect(require("@starci/example")).toBe("loaded");',
+      '  expect(require("node:fs").readdirSync("node_modules/@starci/example")).toContain("unused.js");',
       '  expect([new BetaService().run(true), new BetaService().run(false), pad("x")]).toEqual(["positive", "off", " x"]);',
       '});',
       '',
@@ -168,6 +175,11 @@ test('each spec file records the packages and files its module registry loaded, 
     const beta = records[SPECS[1] as string];
     assert.ok(beta?.loaded?.includes('node_modules/@demo/pad'), JSON.stringify(beta?.loaded));
     assert.ok(beta?.loaded?.includes('src/modules/domain/alpha/alpha.service.ts'), 'a local module is the file itself');
+    assert.deepEqual(beta?.loaded?.filter((file) => file.includes('node_modules/@starci/example')), [
+      '!list:node_modules/@starci/example',
+      'node_modules/@starci/example/index.js',
+      'node_modules/@starci/example/value.json',
+    ]);
     assert.equal(records[SPECS[0] as string]?.loaded?.includes('node_modules/@demo/pad'), false, 'a spec that never required the package does not list it');
     assert.equal(fs.existsSync(path.join(dir, 'loaded')), false, 'the runtime lists are moved onto the spec files');
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(be, 'probe.json'), 'utf8')), { held: 0, results: 3 });
@@ -190,6 +202,40 @@ test('the spec coverage run keeps no threshold and instruments nothing it does n
   } finally {
     delete process.env.STARCI_SPEC_COVERAGE_DIR;
     process.chdir(previous);
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('a spec that reads the repository through fs says what it read, looked for, listed and started', () => {
+  const { root, be } = fixture();
+  const spec = 'src/modules/domain/gamma/gamma.service.spec.ts';
+  fs.writeFileSync(path.join(be, 'rules.txt'), 'one\n');
+  fs.writeFileSync(path.join(be, spec), `import { existsSync, readFileSync, readdirSync, globSync } from "node:fs";
+import * as promises from "fs/promises";
+import { execFileSync } from "child_process";
+import { Worker } from "node:worker_threads";
+import { once } from "node:events";
+import { GammaService } from "./gamma.service";
+test("id", async () => {
+  expect(readFileSync("rules.txt", "utf8")).toContain("one");
+  expect(existsSync("absent.json")).toBe(false);
+  expect(readdirSync("src/modules").length).toBeGreaterThan(0);
+  expect(globSync("rules.txt")).toContain("rules.txt");
+  await once(new Worker("0", { eval: true }), "exit");
+  expect(await promises.readFile("jest.config.js", "utf8")).toContain("module");
+  expect(String(execFileSync(process.execPath, ["-p", "1"]))).toContain("1");
+  expect(new GammaService().id()).toBe("gamma");
+});
+`);
+  try {
+    const dir = path.join(be, 'spec-coverage');
+    jest(be, ['--coverageThreshold={}'], { STARCI_SPEC_COVERAGE_DIR: dir });
+    const records = recordsOf(dir);
+    const loaded = records[spec]?.loaded ?? [];
+    for (const entry of ['!noted', '!child', '!child:process', '!child:glob', '!child:worker', '!list:src/modules', 'rules.txt', 'absent.json', 'jest.config.js']) assert.ok(loaded.includes(entry), `${entry}: ${JSON.stringify(loaded.filter((one) => !one.includes('node_modules')))}`);
+    const quiet = records[SPECS[0] as string]?.loaded ?? [];
+    assert.ok(quiet.includes('!noted') && quiet.every((one) => one === '!noted' || !one.startsWith('!')), 'a spec that only requires modules says nothing more');
+  } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });

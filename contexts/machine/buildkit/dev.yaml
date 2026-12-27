@@ -1,5 +1,7 @@
-ask: Where do the images go that a developer builds on the remote builder?
+ask: Where does the dev stack build application images?
 answer: >-
-  Back to this computer, or straight from the builder to the registry with the operator's credentials forwarded; nothing is stored there. The builder is
-  the ssh destination named for that build, else the one in `STARCI_BUILDER_HOST`.
-held: [packages/hfs/stack/build.mts]
+  On this computer's Docker engine. For the services with a Compose build, declare images.devRegistry.host in application-stacks.yaml as 127.0.0.1 with a port.
+  The host stack provides 127.0.0.1:5000. Both stack build and stack up publish only those images to that host. A missing or invalid host stops the build.
+  The dev path accepts no remote builder and ignores builder and Docker connection overrides.
+held: [packages/hfs/stack/local-images.mts]
+see: [release/image/registry, machine/host-stack/what]

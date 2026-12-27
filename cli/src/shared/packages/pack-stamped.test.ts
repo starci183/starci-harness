@@ -70,6 +70,11 @@ void test("the local build and the npm build of one source carry one version and
 })
 
 const PINS = [{ name: "canon-pins", file: "data/pins.yaml" }] as const
+
+void test("a source manifest cannot supply the file table digest reserved for the packed copy", () => {
+    assert.throws(() => withSource('{"starciFiles":"stale"}', "a".repeat(64)), /starciFiles/u)
+})
+
 const PARTED = { "packages/x/package.json": "{}\n", "packages/x/src/a.ts": "export const a = 1\n", "packages/x/data/pins.yaml": "pins: 1\n", "packages/y/data/pins.yaml": "other: 1\n" }
 
 void test("the source digest in parts: a data file moves its own part and the whole, never the core; any other file moves the core and never the data part", async (t) => {

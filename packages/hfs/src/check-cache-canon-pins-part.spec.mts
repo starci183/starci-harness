@@ -38,7 +38,7 @@ const familiesBetween = (before: { root: string; hfsDir: string }, after: { root
 test('the pins are a part of their own that no family reads; the hfs part is the core of the source', (t) => {
   assert.deepEqual(familiesOfPart('hfs:canon-pins'), []);
   assert.deepEqual(familiesOfPart('pkg:@starci/hfs:canon-pins'), []);
-  assert.deepEqual(familiesOfPart('hfs'), ['hfs', 'secrets', 'wiring', 'db', 'uiaudit']);
+  assert.deepEqual(familiesOfPart('hfs'), ['uiaudit', 'sonar']);
   const one = app(t, { source: digest('1'), parts: { core: digest('c'), 'canon-pins': digest('a') } });
   const names = printed(one).parts.map((part) => part.name);
   assert.ok(names.includes('hfs') && names.includes('hfs:canon-pins') && names.includes('pkg:@starci/hfs') && names.includes('pkg:@starci/hfs:canon-pins'), names.join(', '));
@@ -47,24 +47,24 @@ test('the pins are a part of their own that no family reads; the hfs part is the
   assert.notEqual(core.sha256, printed(app(t, { source: digest('1') })).parts.find((part) => part.name === 'hfs')?.sha256, 'the part is the core, not the whole digest');
 });
 
-test('a change of canon-pins alone leaves every family\'s fingerprint as it was; a change of anything else in hfs re-runs the hfs-run families', (t) => {
+test('a change of canon-pins alone leaves every family\'s fingerprint as it was; a change of anything else in hfs re-runs the families that read the part', (t) => {
   const before = app(t, { source: digest('1'), parts: { core: digest('c'), 'canon-pins': digest('a') } });
   const pinsOnly = app(t, { source: digest('2'), parts: { core: digest('c'), 'canon-pins': digest('b') } });
   assert.deepEqual([...familiesBetween(before, pinsOnly).keys()], [], 'a Grammar-only release moves the whole digest and the pins part, and no family');
   assert.deepEqual(fingerprintDifferences(printed(before).parts, printed(pinsOnly).parts), ['hfs:canon-pins', 'pkg:@starci/hfs:canon-pins']);
   const rules = app(t, { source: digest('3'), parts: { core: digest('d'), 'canon-pins': digest('a') } });
-  assert.deepEqual([...familiesBetween(before, rules).keys()].sort(), ['db', 'hfs', 'secrets', 'uiaudit', 'wiring']);
+  assert.deepEqual([...familiesBetween(before, rules).keys()].sort(), ['lint', 'sonar', 'uiaudit']);
   const both = app(t, { source: digest('4'), parts: { core: digest('d'), 'canon-pins': digest('b') } });
-  assert.deepEqual([...familiesBetween(before, both).keys()].sort(), ['db', 'hfs', 'secrets', 'uiaudit', 'wiring']);
+  assert.deepEqual([...familiesBetween(before, both).keys()].sort(), ['lint', 'sonar', 'uiaudit']);
 });
 
-test('a build packed before the parts existed is keyed by its whole digest, as it was: any change re-runs the hfs-run families', (t) => {
+test('a build packed before the parts existed is keyed by its whole digest, as it was: any change re-runs the families that read the part', (t) => {
   const before = app(t, { source: digest('1') });
   const after = app(t, { source: digest('2') });
-  assert.deepEqual([...familiesBetween(before, after).keys()].sort(), ['db', 'hfs', 'secrets', 'uiaudit', 'wiring']);
+  assert.deepEqual([...familiesBetween(before, after).keys()].sort(), ['lint', 'sonar', 'uiaudit']);
   assert.equal(printed(before).parts.some((part) => part.name.includes('canon-pins')), false);
   const mixed = app(t, { source: digest('1'), parts: { core: digest('c'), 'canon-pins': digest('a') } });
-  assert.deepEqual([...familiesBetween(before, mixed).keys()].sort(), ['db', 'hfs', 'secrets', 'uiaudit', 'wiring'], 'a build with parts never matches one without: the cache is conservative across the change');
+  assert.deepEqual([...familiesBetween(before, mixed).keys()].sort(), ['lint', 'sonar', 'uiaudit'], 'a build with parts never matches one without: the cache is conservative across the change');
 });
 
 test('a manifest whose parts are unreadable, or that lacks the whole digest, is keyed by the whole digest', (t) => {
@@ -95,10 +95,11 @@ test('a pins-only change reuses every structure record and the pin findings are 
   const judge = (version: string) => pinFindings({ repoRoot: root, files: ['package.json'], profile: APP_SCOPE, pins: { zod: { version, side: 'both' } }, only: null });
   assert.deepEqual(judge('3.0.0'), [], 'the old pins accept the manifest');
   assert.deepEqual(judge('3.1.0').map((finding) => finding.code), ['HFS_CANON_PIN_DRIFT'], 'the new pins are judged now, with no record to stand in the way');
-  // And the law's other side: a change of the core still runs the family in full.
+  // The structure steps key on their own code, so a change of the core leaves the family diff-only; a new cache format still runs it in full.
   write(root, 'be/src/notes.ts', 'export const notes = 1;\n');
   const core = { ...PORTABLE, parts: [{ name: 'hfs', sha256: 'core-2' }, { name: 'hfs:canon-pins', sha256: 'pins-2' }, { name: 'pkg:@starci/hfs:canon-pins', sha256: 'pins-2' }] };
-  const full = await runPass(root, { fingerprint: core, secrets: true });
+  assert.equal((await runPass(root, { fingerprint: core, secrets: true })).pass.report?.mode, 'diff');
+  const full = await runPass(root, { fingerprint: { ...core, parts: [...core.parts, { name: 'cache-format', sha256: '2' }] }, secrets: true });
   assert.equal(full.pass.report?.mode, 'full');
   assert.equal(full.pass.report?.reused, 0);
 });
@@ -112,7 +113,7 @@ test('no cached step reads the pin data: the pin rules are the only consumers of
     .map((file) => path.relative(HFS_ROOT, file).split(path.sep).join('/'))
     .sort();
   assert.deepEqual(consumers('cache'), [], 'nothing under cache/ reads the pins: a record can never be derived from them');
-  assert.deepEqual(consumers('runtime/scripts'), ['runtime/scripts/hfs/canon-pins.mts', 'runtime/scripts/hfs/check.mts', 'runtime/scripts/hfs/pin-findings.mts'],
+  assert.deepEqual(consumers('runtime/scripts'), ['runtime/scripts/hfs/canon-pins.mts', 'runtime/scripts/hfs/check-structure.mts', 'runtime/scripts/hfs/pin-findings.mts'],
     'a new consumer of canon-pins is a reader the fingerprint must name: give it a family in SPLIT_PARTS, or keep the pins in the hfs part');
   const memoed = fs.readFileSync(path.join(HFS_ROOT, 'cache', 'structure-memo.mts'), 'utf8');
   assert.match(memoed, /Everything else the pass runs \(the slots, the tree, the pins,/u, 'the memo documents that the pins stay always-run');

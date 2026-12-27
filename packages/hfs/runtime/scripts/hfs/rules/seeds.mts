@@ -17,7 +17,7 @@ import { validateAgainstSchema } from '../../lib/json-schema.mjs';
 import { findStackDeclaration } from '../../lib/stack-declaration.mjs';
 import { databaseExecutableTokens, databaseSqlStatements, databaseSqlTokens } from './database-migrations.mjs';
 import { envelopeOf } from '../secret-document.mjs';
-import { entryFiles, isDocumentEntry, readSeedLevel, resolveSecrets, SEED_SECRET_MEMBER, secretReferences, seedDocuments, seedMemberFile, SEEDS_DIR, SEEDS_KEEP, SEEDS_MANIFEST } from '../stack-seeds-config.mjs';
+import { entryFiles, isDocumentEntry, readSeedLevel, resolveSecrets, SEED_PATH, SEED_SECRET_MEMBER, secretReferences, seedDocuments, seedMemberFile, SEEDS_DIR, SEEDS_KEEP, SEEDS_MANIFEST } from '../stack-seeds-config.mjs';
 import type { SeedEntry, SeedLevel } from '../stack-seeds-config.mjs';
 import { isUnitId } from '../../lib/stack-units.mjs';
 import { found, readText } from './read.mjs';
@@ -27,8 +27,6 @@ export const HFS_SEEDS_SHAPE = 'HFS_SEEDS_SHAPE';
 /** What a secret's value reads as where no value is opened: the schema check and the dry run. */
 const SEALED = '[sealed]';
 
-/** A seed file: `.starcistacks/seeds/<rest>` (the shared level) or `.starcistacks/<env>/<stack>/seeds/<rest>` (a unit's), captured as [level folder, rest]. */
-const SEED_PATH = /^(\.starcistacks\/(?:[^/]+\/[^/]+\/)?seeds)\/(.+)$/u;
 /** Where a file of a level may sit: the manifest, or under one of the kind folders. */
 const LEVEL_FILE = /^(?:seeds\.yaml|(?:sql|data|files)\/.+)$/u;
 /** Custody by its shape: a sealed member, a key or certificate, an env file. */
@@ -41,8 +39,7 @@ const BLOCK_WORDS: ReadonlySet<string> = new Set(['do', 'begin']);
 const TEST_MARKER = /@example\.test\b|^(?:uat|test)[-_]/iu;
 const DOCUMENT = /\.(?:json|ya?ml)$/u;
 
-/** True for a tracked file of a seed level (the `.gitkeep` placeholders aside). */
-export const isSeedFile = (file: string): boolean => SEED_PATH.test(file) && !file.endsWith(`/${SEEDS_KEEP}`);
+export { isSeedFile } from '../stack-seeds-config.mjs';
 
 /** The environments of the stack declaration of `repoRoot` with their runtime, or null when it declares none that parses to a mapping. */
 export function declaredEnvironments(repoRoot: string): Map<string, string> | null {

@@ -7,6 +7,8 @@ rows:
   - when: a process stops and lets go of a job that still runs
     then: "the start is given back in one write under the token, while the database is still there: a deploy is no fault of the job. A write that fails leaves it counted, a kill gives nothing back, and from the
       twentieth claim of a job a stop gives none back either, so a job that makes its own process stop is parked in the end"
+  - when: the work finds, before it did anything, that what it needs is full
+    then: "the start is given back in the write that ends the claim (`code/be/jobs/no-room`)"
   - when: the claim, the question who holds the job, or the park cannot be written, whatever the reason
     then: "the delivery is put back for some seconds and uses up no try; each wait is the error line `jobs.delivery.waits`. A job the database cannot record has not
       ended, and nobody is told that it has"
@@ -23,4 +25,4 @@ held:
     "job-write-owner: R157",
     review
   ]
-see: [ code/be/jobs/claim, code/be/jobs/dead-letter, code/be/resilience/ladder, code/be/queues/job-end ]
+see: [ code/be/jobs/claim, code/be/jobs/no-room, code/be/jobs/dead-letter, code/be/resilience/ladder, code/be/queues/job-end ]

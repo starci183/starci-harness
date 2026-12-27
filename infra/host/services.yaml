@@ -137,6 +137,20 @@ services:
     install:
       kind: none
     requires: [docker]
+  - id: image-registry
+    summary: Docker registry for local application images on 127.0.0.1:5000
+    platform: any
+    stack: starci
+    check:
+      http:
+        url: http://127.0.0.1:5000/v2/
+    start:
+      argv: [docker, compose, --project-directory, "{runtime}/infra/host/stack", -f, "{runtime}/infra/host/stack/image-registry.yaml", up, -d, --no-recreate, image-registry]
+    stop:
+      argv: [docker, stop, starci-image-registry]
+    install:
+      kind: none
+    requires: [docker]
   # The host's embedding model, published as https://embed.starci.org for any app (contexts/machine/host-stack/what.yaml).
   # The model runs in the native Ollama of the host, never in a container (its GPU works natively; Docker Desktop's GPU passthrough
   # on Windows/WSL is fragile; the model is already pulled there); the gate and the tunnel are containers of the stack

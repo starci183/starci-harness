@@ -1,9 +1,19 @@
 // report.mts - what a family says about itself: one diagnosis line, and the comparison of its findings with the ones its records held.
 import { type Finding, type FamilyReport, type FamilyId, type RunMode } from './types.mjs';
 
+/** Why a step that reads the cache judges again, in the words of its key. The lint counts its files in its own reason. */
+const JUDGED_AGAIN: Partial<Record<FamilyId, string>> = {
+  types: 'a file of the side moved or a project holds no record',
+  test: 'an input of the spec moved or it holds no record',
+  wiring: 'an input of the proof moved or it holds no record',
+  db: 'a database file moved or it holds no record',
+  format: 'the file or a format setting moved, or it holds no record',
+};
+
 /** `hfs: diff (against the cache at 1a2b3c4d5e6f), checked 12, reused 3400; findings 1 new, 4 known, 0 fixed` */
 export function familyLine(report: FamilyReport): string {
-  return `${report.family}: ${report.mode} (${report.reason}), checked ${report.checked}, reused ${report.reused}; findings ${report.newFindings} new, ${report.knownFindings} known, ${report.fixedFindings} fixed`;
+  const cause = report.mode === 'diff' && report.checked > 0 ? JUDGED_AGAIN[report.family] : undefined;
+  return `${report.family}: ${report.mode} (${report.reason}${cause === undefined ? '' : `; judged because ${cause}`}), checked ${report.checked}, reused ${report.reused}; findings ${report.newFindings} new, ${report.knownFindings} known, ${report.fixedFindings} fixed`;
 }
 
 const keyOf = (finding: Finding): string => `${finding.path}\0${finding.rule}\0${finding.message}`;

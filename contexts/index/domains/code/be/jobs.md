@@ -11,6 +11,7 @@
 - Which files does a job feature have? `contexts/code/be/jobs/folder.yaml`
 - What must every write to a claimed job carry? `contexts/code/be/jobs/guarded-write.yaml`
 - How does a dead letter run again? `contexts/code/be/jobs/hand-back.yaml`
+- What does a job do when what it needs is full? `contexts/code/be/jobs/no-room.yaml`
 - Does a read outside the app need an intent? `contexts/code/be/jobs/outside-read.yaml`
 - Which parts of the jobs platform does the app write itself? `contexts/code/be/jobs/own-platform.yaml`
 - How does a person learn that a job stopped, or does not end? `contexts/code/be/jobs/person-item.yaml`

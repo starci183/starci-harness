@@ -15,10 +15,15 @@ import { cachedLinters, ESLINT_FILES_PER_HEAP_MB, ESLINT_HEAP_ENV, runLinter, ty
 interface Fixture { root: string; files: Record<string, string[]> }
 interface Call { side: string; files: string[] }
 
-function installedPackage(root: string, name: string, source: string): void {
+/** A lint package as the cache reads one: a plugin whose rules a file of its own declares, so what each rule is made of can be followed. */
+const PLUGIN = "import { rules } from './rules.mjs';\nconst plugin = { rules };\nexport default plugin;";
+const RULES = "const noBad = { create: () => ({}) };\nexport const rules = { 'no-bad': noBad };\n";
+
+function installedPackage(root: string, name: string, source: string, more: Readonly<Record<string, string>> = {}): void {
   const directory = path.join(root, 'node_modules', ...name.split('/'));
   fs.mkdirSync(directory, { recursive: true });
-  fs.writeFileSync(path.join(directory, 'package.json'), JSON.stringify({ name, type: 'module', exports: './index.mjs' }));
+  fs.writeFileSync(path.join(directory, 'package.json'), JSON.stringify({ name, version: '1.0.0', type: 'module', exports: { '.': './index.mjs', './package.json': './package.json', './runtime/*': './runtime/*' } }));
+  for (const [file, text] of Object.entries(more)) { fs.mkdirSync(path.dirname(path.join(directory, file)), { recursive: true }); fs.writeFileSync(path.join(directory, file), text); }
   fs.writeFileSync(path.join(directory, 'index.mjs'), source);
 }
 
@@ -42,17 +47,23 @@ function fixture(context: TestContext, canon: { crossFileInputs: boolean } = { c
     for (const file of files[side] as string[]) fs.writeFileSync(path.join(cwd, file), 'export const value = 1;\n');
     const factory = side === 'be' ? 'starciBeConfig' : 'starciFeConfig';
     installedPackage(root, `@starci/eslint-canon-${side}`, [
+      ...(side === 'fe' ? ["import { grammarConfig } from '@starci/eslint-grammar';"] : []),
       "import fs from 'node:fs';", "import path from 'node:path';", "import { fileURLToPath } from 'node:url';",
       `export const loadHfs = url => JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(url)), '../hfs.json'), 'utf8')).sides.${side};`,
-      `export const ${factory} = () => [{ files: ['src/**/*.ts', 'src/**/*.tsx'] }];`,
+      PLUGIN, `export const ${factory} = () => [{ files: ['src/**/*.ts', 'src/**/*.tsx'], plugins: { fake: plugin }, rules: { 'fake/no-bad': 'error' } }${side === 'fe' ? ', ...grammarConfig()' : ''}];`,
       ...(canon.crossFileInputs ? ['export const crossFileInputs = [];'] : []),
       ...(side === 'be' ? ['export const projectGraph = () => ({ byFile: {} });'] : []),
-    ].join('\n'));
+    ].join('\n'), { 'rules.mjs': RULES });
     fs.writeFileSync(path.join(cwd, 'eslint.config.mjs'), [
       `import { loadHfs, ${factory} } from '@starci/eslint-canon-${side}';`, 'const hfs = loadHfs(import.meta.url);', `export default [...${factory}({ hfs })];`,
     ].join('\n'));
   }
-  installedPackage(root, '@starci/eslint-grammar', "export const grammarConfig = () => [{ files: ['src/**/*.tsx'] }];\nexport const crossFileInputs = [];\n");
+  installedPackage(root, '@starci/eslint-grammar', `${PLUGIN}\nexport const grammarConfig = () => [{ files: ['src/**/*.tsx'], plugins: { family: plugin }, rules: { 'family/no-bad': 'error' } }];\nexport const crossFileInputs = [];\n`, { 'rules.mjs': RULES });
+  installedPackage(root, '@starci/stylelint-canon', 'export default {};\n');
+  installedPackage(root, '@starci/hfs', 'export default {};\n', {
+    'runtime/scripts/hfs/view.mjs': 'const hfsView = (opened) => opened;\nexport const openHfsView = () => hfsView({});\n',
+    'runtime/scripts/hfs/slots.mjs': 'export const createSlotResolver = () => ({});\nexport const ruleParams = () => ({});\nexport const openHfs = () => ({ manifest: {}, repo: {} });\n',
+  });
   return { root, files };
 }
 

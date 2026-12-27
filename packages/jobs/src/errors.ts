@@ -43,6 +43,10 @@ export const JOBS_ERROR_CODES = {
     FollowInvalid: "JOBS_FOLLOW_INVALID",
     /** A person's word on a lost act is neither `made` nor `notMade`. */
     RetryOutcomeInvalid: "JOBS_RETRY_OUTCOME_INVALID",
+    /** What the work of a job needs is full, and it has done nothing yet: the job waits without spending a try. */
+    NotNow: "JOBS_NOT_NOW",
+    /** The work asked to wait after it had begun an outside act, so its start is a failure like any other. */
+    NotNowRefused: "JOBS_NOT_NOW_REFUSED",
 } as const
 
 /** One code of `JOBS_ERROR_CODES`. */
@@ -70,6 +74,8 @@ export const JOBS_ERROR_KINDS: Readonly<Record<JobsErrorCode, ErrorKind>> = {
     JOBS_FOLLOW_REFUSED: "forbidden",
     JOBS_FOLLOW_INVALID: "invalid",
     JOBS_RETRY_OUTCOME_INVALID: "invalid",
+    JOBS_NOT_NOW: "unavailable",
+    JOBS_NOT_NOW_REFUSED: "unavailable",
 }
 
 /** The coded error of the jobs half and of the schema check. */

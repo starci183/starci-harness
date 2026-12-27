@@ -15,11 +15,13 @@ import path from 'node:path';
 import { childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
 import { nivoosPackagesOf, type NivoosPackage } from '../runtime/scripts/hfs/nivoos-side.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
-import { revisionSha, VerdictBook, verdictKey, type VerdictKey } from './check-verdicts.mjs';
+import { judgedByItself, revisionSha, VerdictBook, verdictKey, type VerdictKey } from './check-verdicts.mjs';
 import { hashFile } from './hash.mjs';
+import { contentOfPackage } from './recorded-reads.mjs';
 import { buildPackages, builtPackagesOf } from './built-packages.mjs';
 import { toolCacheDir } from './run-log.mjs';
 import type { CheckSession } from './types.mjs';
+import { timed, unfollowedLines, unkeptLines, type UnfollowedRun } from './unfollowed.mjs';
 import type { CommandRun } from './steps.mjs';
 
 /** The finding of a nivoos package whose check failed or could not run. */
@@ -177,9 +179,10 @@ export function nivoosPackageKey(session: CheckSession, repoRoot: string, entry:
   const folder = `packages/${entry.name}`;
   const owners = workspaceClosure(repoRoot, folder, NIVOOS_CLI_PACKAGES);
   const extra: Record<string, string> = { '#cli': hashFile(cli) ?? 'absent', '#entry': `${entry.entry}|${entry.out}` };
-  // What an installed (registry) CLI or SDK is: its version, since its files are no part of the tracked tree. A workspace one is judged by its tracked files and its built output.
+  // What an installed (registry) CLI or SDK is: its content, since its files are no part of the tracked tree. A workspace one is judged by its tracked files and its built output.
   for (const name of [...NIVOOS_CLI_PACKAGES, '@starci/nivoos-sdk']) {
-    try { extra[`pkg:${name}`] = String((JSON.parse(fs.readFileSync(path.join(repoRoot, 'node_modules', ...name.split('/'), 'package.json'), 'utf8')) as { version?: unknown }).version); } catch { /* not installed */ }
+    const installed = path.join(repoRoot, 'node_modules', ...name.split('/'));
+    if (fs.existsSync(path.join(installed, 'package.json')) && workspaceFolderOf(repoRoot, repoRoot, name) === null) extra[`pkg:${name}`] = contentOfPackage(installed);
   }
   for (const owner of owners) for (const file of filesBelow(repoRoot, path.join(repoRoot, owner, 'dist'))) extra[`built:${file}`] = hashFile(path.join(repoRoot, file)) ?? 'absent';
   const published = revisionSha(repoRoot, `${NIVOOS_PUBLISHED_REF}:${folder}/${entry.out}`);
@@ -213,6 +216,7 @@ export async function runNivoosPackageChecks({ repoRoot, run, env, session }: { 
     if (failed.length > 0) return { findings, lines };
   }
   const book = session === undefined ? undefined : new VerdictBook(session, NIVOOS_PACKAGE_STEP, session.decide('hfs').mode === 'diff');
+  const unfollowed: UnfollowedRun[] = [], unkept: UnfollowedRun[] = [];
   const children = childrenInTurn();
   for (const entry of declared) {
     const folder = `packages/${entry.name}`;
@@ -243,14 +247,19 @@ export async function runNivoosPackageChecks({ repoRoot, run, env, session }: { 
       }
       continue;
     }
-    const result = await children.of(() => run({ kind: 'build', label: `app check nivoos package check ${entry.name}`, cwd: path.join(repoRoot, folder), argv: [process.execPath, cli, 'package', 'check', entry.entry, '--out', entry.out], env }));
-    if (result === undefined) continue;
+    const ran = await children.of(() => timed(() => run({ kind: 'build', label: `app check nivoos package check ${entry.name}`, cwd: path.join(repoRoot, folder), argv: [process.execPath, cli, 'package', 'check', entry.entry, '--out', entry.out], env }), (facts) => facts));
+    if (ran === undefined) continue;
+    const { result, seconds } = ran;
+    if (keyed?.complete === true) unfollowed.push({ name: entry.name, why: 'the nivoos CLI starts programs of its own', seconds });
+    else unkept.push({ name: entry.name, why: `${NIVOOS_PUBLISHED_REF} holds no ${entry.out} of it`, seconds });
     const output = tailOf(`${result.stdout}\n${result.stderr}`);
     const exit = result.error === undefined ? `exit ${String(result.status)}` : result.error.message;
-    const settled = result.error === undefined && result.status !== null && result.status >= 0 && result.status < 128;
+    const green = result.status === 0 && result.error === undefined;
     const message = `nivoos package check ${entry.name} failed (${exit}): the package does not type-check or build, its committed ${entry.out}/ differs from a fresh build (\`npm run build\` in ${folder}, then commit the seed), or a cell, graph or agent changed content under a version the published seed already holds (raise the version)${output === '' ? '' : `\n${output}`}`;
-    if (keyed?.complete === true && settled) book?.put(recordId, keyed.key, { red: !(result.status === 0 && result.error === undefined), message }, true);
-    if (result.status === 0 && result.error === undefined) {
+    // Nobody follows the programs the CLI starts, so its red may be the end of a killed one and not a verdict: only a green is kept.
+    if (keyed?.complete === true && green && judgedByItself(result)) book?.put(recordId, keyed.key, { red: false, message }, true);
+    else book?.forget(recordId);
+    if (green) {
       lines.push(`  nivoos package check ${entry.name}: green (exit 0)${output === '' ? '' : `: ${output.split('\n').at(-1) ?? ''}`}`);
       continue;
     }
@@ -259,5 +268,6 @@ export async function runNivoosPackageChecks({ repoRoot, run, env, session }: { 
   }
   book?.finish();
   children.end();
+  if (session !== undefined) lines.push(...unfollowedLines('nivoos packages', unfollowed), ...unkeptLines('nivoos packages', unkept));
   return { findings, lines };
 }

@@ -32,6 +32,12 @@ export type ChatFrameProps = {
     readonly isLoading?: boolean
     /** The read failed: this takes the place of the thread's messages. Loading comes first, then error. */
     readonly error?: ErrorData
+    /**
+     * `"reading"` for a talk on a wide surface: the frame stays full width while what the head holds, the thread and the footer stand in one centred reading
+     * column, and a short talk begins under the head and grows down (a long one still opens at its newest message and follows it). An `empty` that is more than one
+     * `EmptyNotice` (a first visit) also begins under the head, at the column's width. Omitted, the column is the frame and a short talk stands at the foot.
+     */
+    readonly column?: "reading"
 }
 
 /** How near the foot (px) a reader counts as reading the newest message, so a new one keeps the thread at the foot. */
@@ -43,14 +49,19 @@ const assignRef = (ref: Ref<HTMLDivElement> | undefined, element: HTMLDivElement
     else if (ref !== null && ref !== undefined) (ref as { current: HTMLDivElement | null }).current = element
 }
 
-/** A thread opens at its newest message and follows new ones: on mount the scroller goes to its foot, and whenever its content grows while the reader was at the foot it goes there again; a reader who scrolled up stays where they are. */
-const useFollowNewest = (scrollRef: Ref<HTMLDivElement> | undefined) => {
+/**
+ * A thread opens at its newest message and follows new ones, except while it shows `empty`: that is read from its beginning. Otherwise: on mount the scroller goes to its foot, and whenever its content grows while the reader was at the foot it goes there again; a reader who scrolled up stays where they are. */
+const useFollowNewest = (scrollRef: Ref<HTMLDivElement> | undefined, isEmpty: boolean) => {
     const observer = useRef<ResizeObserver | null>(null)
     return useCallback((element: HTMLDivElement | null) => {
         assignRef(scrollRef, element)
         observer.current?.disconnect()
         observer.current = null
         if (element === null) return
+        if (isEmpty) {
+            element.scrollTop = 0
+            return
+        }
         let atFoot = true
         const toFoot = () => { element.scrollTop = element.scrollHeight }
         element.addEventListener("scroll", () => { atFoot = element.scrollHeight - element.scrollTop - element.clientHeight <= FOOT_SLACK }, { passive: true })
@@ -60,7 +71,7 @@ const useFollowNewest = (scrollRef: Ref<HTMLDivElement> | undefined) => {
         observer.current.observe(element)
         const content = element.firstElementChild
         if (content !== null) observer.current.observe(content)
-    }, [scrollRef])
+    }, [scrollRef, isEmpty])
 }
 
 /**
@@ -69,12 +80,12 @@ const useFollowNewest = (scrollRef: Ref<HTMLDivElement> | undefined) => {
  * 1px full-width line, then the footer zone (omitted with its line when `footer` is omitted). Nothing else in the frame draws a divider. The frame fills the
  * height its host gives it.
  */
-export const ChatFrame = ({ label, header, children: messages, empty, footer, scrollRef, isLoading: ownLoading, error }: ChatFrameProps) => {
+export const ChatFrame = ({ label, header, children: messages, empty, footer, scrollRef, isLoading: ownLoading, error, column }: ChatFrameProps) => {
     useRegisterDrawerChat()
     const isLoading = useIsLoading(ownLoading)
-    const threadRef = useFollowNewest(scrollRef)
     const pageChrome = usePageChrome()
     const isEmpty = !isLoading && error === undefined && empty !== undefined && Children.toArray(messages).length === 0
+    const threadRef = useFollowNewest(scrollRef, isEmpty)
     const content = !isLoading && error !== undefined ? <ErrorView error={error} /> : isEmpty ? empty : <LoadingScope isLoading={isLoading}>{messages}</LoadingScope>
     return (
         <SurfaceNesting host="chat">
@@ -84,6 +95,7 @@ export const ChatFrame = ({ label, header, children: messages, empty, footer, sc
                 data-component="ChatFrame"
                 data-tier="frame"
                 data-grammar-chat-footer={footer === undefined ? "false" : "true"}
+                data-grammar-chat-column={column}
                 aria-busy={isLoading ? true : undefined}
             >
                 <div className="starci-core-chat-frame-header" data-grammar-chat-zone="header">{header}</div>

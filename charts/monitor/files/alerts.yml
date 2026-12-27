@@ -204,6 +204,15 @@ groups:
           title: "Việc nền chờ quá lâu"
           summary: "{{ $labels.stack }} ({{ $labels.service }}): việc cũ nhất của hàng {{ $labels.queue }} đã chờ {{ $value | humanizeDuration }}."
           threshold: "chờ trên 15 phút"
+      - alert: JobsNoRoom
+        # the series is away while the job asks for room again; the window is shorter than `for`, so that one sample alone never rings
+        expr: max without (instance, slot, node) (max_over_time(starci_jobs_put_back_oldest_seconds[4m])) > 900
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          title: "Việc nền chưa có chỗ chạy"
+          summary: "{{ $labels.stack }} ({{ $labels.service }}): việc cũ nhất của hàng {{ $labels.queue }} đã xin chỗ chạy {{ $value | humanizeDuration }} mà chỗ nào cũng đầy."
+          threshold: "không có chỗ trên 15 phút"
       - alert: OutboxStuck
         expr: max without (instance, slot, node) (starci_outbox_oldest_seconds) > 600
         for: 5m

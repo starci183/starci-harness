@@ -91,8 +91,8 @@ void test("host down stops dependents before what they require", () => {
     assert.deepEqual(inStopOrder(config, [postgres]).map((service) => service.id), ["sonar-tunnel", "sonar-bootstrap", "sonar", "sonar-postgres"])
 })
 
-const STACK_FILES = ["sonar.yaml", "tunnel.yaml", "registry.yaml", "embeddings.yaml"]
-const STACK_SERVICES = ["sonar-postgres", "sonar", "sonar-bootstrap", "sonar-tunnel", "local-registry", "embeddings-gate", "embeddings-tunnel"]
+const STACK_FILES = ["sonar.yaml", "tunnel.yaml", "registry.yaml", "image-registry.yaml", "embeddings.yaml"]
+const STACK_SERVICES = ["sonar-postgres", "sonar", "sonar-bootstrap", "sonar-tunnel", "local-registry", "image-registry", "embeddings-gate", "embeddings-tunnel"]
 
 void test("the compose stack stores no secret value and pins every image by digest", () => {
     for (const file of STACK_FILES) {
@@ -127,7 +127,7 @@ void test("a stack selects its services in declaration order, including an optio
     process.env.STARCI_LOCAL_ROOT = join(root, ".runtime")
     const config = loadHost(infraDir)
     assert.deepEqual(selectServices(config, [], "starci").map((service) => service.id), STACK_SERVICES)
-    assert.deepEqual(inRequiresOrder(config, selectServices(config, [], "starci")).map((service) => service.id), ["docker", ...STACK_SERVICES.slice(0, 5), "embeddings", ...STACK_SERVICES.slice(5)])
+    assert.deepEqual(inRequiresOrder(config, selectServices(config, [], "starci")).map((service) => service.id), ["docker", ...STACK_SERVICES.slice(0, 6), "embeddings", ...STACK_SERVICES.slice(6)])
     assert.deepEqual(selectServices(config, ["sonar"], "starci").map((service) => service.id), ["sonar"], "an id narrows the stack")
     assert.throws(() => selectServices(config, [], "nope"), (error: unknown) => error instanceof Error && "code" in error && error.code === "HOST_UNKNOWN_STACK")
     assert.throws(() => selectServices(config, ["unknown"], "starci"), (error: unknown) => error instanceof Error && "code" in error && error.code === "HOST_UNKNOWN_SERVICE")
@@ -144,6 +144,17 @@ void test("a stack selects its services in declaration order, including an optio
     writeFileSync(join(root, "app", "src", "host.ts"), "")
     assert.deepEqual(selectServices(config, [], "starci").map((service) => service.id), [...STACK_SERVICES, "monitor"])
     assert.ok(selectServices(config, []).includes(monitor))
+})
+
+void test("the Docker image registry uses a loopback endpoint and storage separate from npm", () => {
+    const service = serviceOf(loadHost(infraDir), "image-registry")
+    assert.equal(service.check?.http?.url, "http://127.0.0.1:5000/v2/")
+    assert.deepEqual(service.requires, ["docker"])
+    assert.deepEqual(service.stop?.argv, ["docker", "stop", "starci-image-registry"])
+    const text = readFileSync(join(infraDir, "host", "stack", "image-registry.yaml"), "utf8")
+    assert.deepEqual([...text.matchAll(/^ +-[ ]+"([^"]*5000)"$/gm)].map((match) => match[1]), ["127.0.0.1:5000:5000"])
+    assert.match(text, /image-registry-storage:\/var\/lib\/registry/)
+    assert.doesNotMatch(text, /local-registry-storage|network_mode:/)
 })
 
 void test("the local registry is a service of the host stack: ping check on 4873, compose up --no-recreate, docker stop, behind docker, its storage a named volume", () => {

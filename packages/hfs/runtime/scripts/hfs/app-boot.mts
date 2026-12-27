@@ -3,7 +3,7 @@
 // of R272 compiles the AppModule with fixture options and doubles; this one runs the composition a command of the app boots (a seed, a job, the
 // server), so a provider a module injects and another module does not export, which the doubles and the type check both pass, fails the gate
 // instead of the bring-up. Lifecycle hooks (onModuleInit and the rest) never run and the network is shut, so only the wiring is judged; the child
-// gets NODE_ENV=test and the declared stub env, never the host's. cache/boot-entry-check.mts runs it in the `checks` step of the hfs gate and caches its verdict. A Nest wiring exception is BE_BOOT_ENTRY_FAILED with Nest's own message
+// gets NODE_ENV=test and the declared stub env, never the host's. CI uses cache/boot-entry-check.mts without a cache session. A Nest wiring exception is BE_BOOT_ENTRY_FAILED with Nest's own message
 // (redacted: the declared values masked, URL credentials and secret-named pairs blanked); any other failure (an import that throws, a config
 // parser the stub env does not satisfy) is the warning BE_BOOT_ENTRY_UNJUDGED naming it, since it says nothing of the wiring.
 import fs from 'node:fs';
@@ -57,6 +57,9 @@ async function within<T>(work: Promise<T>, timeout: number): Promise<T> {
   try { return await Promise.race([work, expired]); } finally { clearTimeout(deadline); }
 }
 
+/** The most a worker may answer: the list of what a large app loads passes one megabyte. */
+const ANSWER_BYTES = 64 * 1024 * 1024;
+
 interface WorkerInput { repoRoot: string; module: string; export: string; factory: string | undefined; timeout: number }
 interface WorkerAnswer { ok: boolean; wiring?: boolean; name?: string; message?: string; loaded: string[] }
 
@@ -101,7 +104,7 @@ function safeMessage(message: string, entry: BootEntry): string {
 /** The finding of one entry's worker answer, or none when it composed. */
 function findingOf(entry: BootEntry, prefix: string, answer: WorkerAnswer | null, exitOk: boolean): WiringFinding[] {
   const where = `${prefix}${entry.module}`;
-  if (answer === null) return [finding(entry, prefix, BOOT_ENTRY_UNJUDGED, 'warning', 'boot worker answered nothing', `${where}: the boot entry of the ${entry.app} app reached no verdict (its worker ${exitOk ? 'answered nothing readable' : 'failed'}); rerun starci app check`)];
+  if (answer === null) return [finding(entry, prefix, BOOT_ENTRY_UNJUDGED, 'warning', 'boot worker answered nothing', `${where}: the boot entry of the ${entry.app} app reached no verdict (its worker ${exitOk ? 'answered nothing readable' : 'failed'}); rerun starci app ci boot`)];
   if (answer.ok) return [];
   const message = safeMessage(answer.message ?? '', entry);
   if (answer.wiring === true) return [finding(entry, prefix, BOOT_ENTRY_FAILED, 'error', 'Nest refused the composition', `${where}: the boot entry of the ${entry.app} app does not compose (${answer.name ?? 'Error'}): ${message}\nthe stack seed and every command that boots this entry fail with it; the proof of R272 compiles the AppModule with doubles and does not run this composition`)];
@@ -131,13 +134,13 @@ export async function appBootAsync({ repoRoot, repo, execute, timeout }: { repoR
     const budget = workerBudget(limit);
     const args = [WORKER, '--worker', JSON.stringify({ repoRoot: beRoot, module: entry.module, export: entry.export, factory: entry.factory, timeout: limit } satisfies WorkerInput)];
     const env = { NODE_ENV: 'test', ...entry.env };
-    const run = async () => runHeavyNode(execute, { kind: 'test', label: 'app check boot entry', workers: 1, args, cwd: beRoot, env, timeoutMs: budget, maxBuffer: 1024 * 1024 });
+    const run = async () => runHeavyNode(execute, { kind: 'test', label: 'ci boot entry', workers: 1, args, cwd: beRoot, env, timeoutMs: budget, maxBuffer: ANSWER_BYTES });
     let result = await children.of(run);
     if (result === undefined) continue;
     if (result?.error?.code === 'ETIMEDOUT') result = await children.of(run);
     if (result === undefined) continue;
     if (result?.error?.code === 'ETIMEDOUT') {
-      findings.push(finding(entry, prefix, BOOT_PROOF_TIMEOUT, 'warning', 'proof worker timed out', `${prefix}${entry.module}: the boot entry check reached no verdict: its worker ran out of its ${Math.round(budget / 1000)} s budget twice (the host is loaded); rerun starci app check when the host is quieter`));
+      findings.push(finding(entry, prefix, BOOT_PROOF_TIMEOUT, 'warning', 'proof worker timed out', `${prefix}${entry.module}: the boot entry check reached no verdict: its worker ran out of its ${Math.round(budget / 1000)} s budget twice (the host is loaded); rerun starci app ci boot when the host is quieter`));
       settle(entry, findings.slice(-1));
       loaded = null;
       continue;

@@ -17,7 +17,7 @@ steps:
   - do: "read the CHANGELOG from the version the app has to the one it takes. `App follow-up:` is the work list; of the Grammar note the `Look:` lines too, and the records in
       `gallery/shapes` that had no settled review before you came: they are not yours"
   - do: "a version of the `@starci` family: `starci npm install-local <package>@<version>... --execute`, from the registry of this computer. When it is not there yet, `starci npm
-      publish-local --execute` in the worktree of the repository that makes the package. The `-dev` builds each landing puts there are for the dev checkout alone
+      publish-local --execute` in the worktree of the repository that makes the package (a harness package under a `-dev.N` version in its package.json). The `-dev` builds each landing puts there are for the dev checkout alone
       (`release/train/dev-line`), never a pin"
   - do: "any other library: `starci npm install <package>@<version>` in the folder of the `package.json` that needs it, with `--dev` for one only the build uses"
   - do: "generate before you judge, when the app has the script: `starci npm run codegen --kind build`. Without it every use of a generated type is red"

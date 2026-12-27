@@ -86,7 +86,6 @@ debezium.sink.redis.password=${DEBEZIUM_SINK_REDIS_PASSWORD}
 {{- end }}
 debezium.sink.redis.ssl.enabled={{ $redis.ssl }}
 debezium.sink.redis.message.format={{ $redis.messageFormat }}
-debezium.sink.redis.memory.threshold.percentage={{ $redis.memoryThresholdPercentage }}
 # Source: PostgreSQL
 debezium.source.connector.class=io.debezium.connector.postgresql.PostgresConnector
 debezium.source.database.hostname={{ tpl $pg.host . }}

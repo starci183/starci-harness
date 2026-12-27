@@ -39,6 +39,7 @@ updates:
       - /packages/object-storage
       - /packages/prettier-config
       - /packages/seed
+      - /packages/steps
       - /packages/stylelint-canon
       - /packages/test-world
       - /packages/tsconfig

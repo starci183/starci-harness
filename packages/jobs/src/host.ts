@@ -55,8 +55,8 @@ export interface JobStart {
 
 /** A start of a job that ended. */
 export interface JobRun extends JobStart {
-    /** Done; failed and tried again; failed and set aside; or lost, since another worker has the job or this process stops: only the next one to run it can say how it ends. */
-    readonly outcome: "done" | "retried" | "parked" | "lost"
+    /** Done; failed and tried again; put back because what it needs is full; failed and set aside; or lost, since another worker has the job or this process stops: only the next one to run it can say how it ends. */
+    readonly outcome: "done" | "retried" | "put-back" | "parked" | "lost"
     /** How long it ran; 0 for a job that was set aside without a start. */
     readonly seconds: number
     /** Why it failed. */
@@ -71,6 +71,10 @@ export interface JobsQueueState {
     readonly queue: string
     /** Failed jobs set aside. */
     readonly parked: number
+    /** Jobs whose last start was put back because what they need is full. They spend no try, so nothing sets them aside: only this number and the next say that they wait. */
+    readonly putBack: number
+    /** How long the one that waits longest is put back at every start. */
+    readonly putBackOldestSeconds?: number
     /** Due jobs not yet handed to the broker. */
     readonly outboxPending: number
     /** How long the oldest of those is due. */

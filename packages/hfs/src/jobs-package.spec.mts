@@ -29,7 +29,7 @@ test('the stack and the scaffold pin @starci/jobs, bullmq and ioredis at what th
 });
 
 test('the migrations an app gets are those of the package', () => {
-  const copies = { '0001_jobs.sql': 'jobs.sql.tpl', '0002_retry.sql': 'jobs-retry.sql.tpl' };
+  const copies = { '0001_jobs.sql': 'jobs.sql.tpl', '0002_retry.sql': 'jobs-retry.sql.tpl', '0003_not_now.sql': 'jobs-not-now.sql.tpl' };
   for (const [file, copy] of Object.entries(copies)) assert.equal(text(PATTERNS, 'jobs', 'platform', copy), text(PACKAGE, 'migrations', file));
   assert.deepEqual(fs.readdirSync(path.join(PACKAGE, 'migrations')).sort(), Object.keys(copies), 'a further migration needs its copy beside these, and the generator has to lay all of them');
 });

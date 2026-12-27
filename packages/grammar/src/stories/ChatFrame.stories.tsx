@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import { expect } from 'storybook/test';
 import * as G from '../common/index.js';
 import { noop } from './fixtures.js';
@@ -148,3 +149,43 @@ export const InReportPage: Story = {
     </G.Page>
   ),
 };
+
+const ReadingFrame = ({ count }: { readonly count: number }) => (
+  <div style={{ height: 760 }}>
+    <G.ChatFrame column="reading" label="Conversation with Sam Carter" header={<Contact name="Sam Carter" context="Writing from the web chat" />} footer={<Composer placeholder="Write a reply" />}>
+      <Thread count={count} />
+    </G.ChatFrame>
+  </div>
+);
+
+/** A reading column on a wide surface: head, thread and composer share one centred column, and a short talk begins under the head. */
+export const ReadingColumn: Story = { render: () => <ReadingFrame count={2} /> };
+
+/** The same column with a talk longer than the frame: it opens at the newest message and follows new ones. */
+export const ReadingColumnLong: Story = { render: () => <ReadingFrame count={lines.length} /> };
+
+const starters = ['Add an agent', 'Change a rule', 'Remove a workflow'];
+
+/** Sending adds the first message: from then on the thread opens at its newest message and follows again. */
+const FirstVisit = () => {
+  const [sent, setSent] = useState<ReadonlyArray<string>>([]);
+  return (
+    <div style={{ height: 560 }}>
+      <G.ChatFrame
+        column="reading"
+        label="Setting up"
+        header={<Contact name="Assistant" context="Nothing has changed yet" />}
+        footer={<G.Textarea label="Message" isLabelHidden placeholder="Say what to change" send={{ label: 'Send', onPress: () => setSent((before) => [...before, `Change number ${String(before.length + 1)}`]) }} />}
+        empty={<>
+          <G.Heading level={2}>What should change?</G.Heading>
+          {Array.from({ length: 30 }, (_, index) => <G.Text key={index}>{`${starters[index % starters.length] ?? ''}: example ${String(index + 1)}`}</G.Text>)}
+        </>}
+      >
+        {sent.map((text) => <G.MessageBubble key={text} side="outgoing" meta="Now" body={text} />)}
+      </G.ChatFrame>
+    </div>
+  );
+};
+
+/** The first visit, taller than the frame: it is the `empty` slot, so it opens at its beginning and stands at the width of the column. */
+export const ReadingColumnFirstVisit: Story = { render: () => <FirstVisit /> };

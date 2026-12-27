@@ -1,6 +1,7 @@
 import { inOrder } from "../sequential.js"
 import { Refusal } from "../errors.js"
 import { captureNpm } from "../exec.js"
+import { captureGitSync } from "../git.js"
 import { locateTree } from "../tree.js"
 import { declaresDevLocal, devLocalNote, EXACT_VERSION, integrationRefs, landsOnDev, namesLocalRegistry } from "./dev-local.js"
 import type { DevLocalCode, PushTarget } from "./dev-local.js"
@@ -56,7 +57,7 @@ const published = async (root: string, name: string, spec: string): Promise<bool
 }
 
 /**
- * The push gate of an app's `@starci` dependencies, run by `app check --push-refs` (the app's pre-push hook, app/fast-check.ts), `release promote`,
+ * The push gate of an app's `@starci` dependencies, run by `app check --push-refs` (the app's pre-push hook, app/check-run.ts), `release promote`,
  * and `app release`. A pin that names a workspace member of the same repository at exactly its version (the committed lockfile links it,
  * `"link": true`) is satisfied by the workspace and never asked of npm; the member still publishes through the normal release. It refuses DEPS_PIN_UNPUBLISHED when a package.json committed at `revision` pins a
  * `@starci` package to a spec npm cannot install (no published version matches, a path or protocol, a version only the local registry
@@ -105,4 +106,29 @@ export const judgePush = async (root: string, revision = "HEAD", options: PushGa
     }
     if (verdicts.some((pin) => pin.local === true)) accepted.add("DEPS_PIN_UNPUBLISHED")
     return { app: true, revision, pins: verdicts, notes: notesOf(), accepted: [...accepted] }
+}
+
+/** The commits a push of `target` sends, an annotated tag peeled to its commit; HEAD when it names none this repository holds. */
+export const pushedRevisions = (root: string, target: PushTarget | undefined): string[] => {
+    const commits = (target?.commits ?? []).flatMap((object): string[] => {
+        const peeled = captureGitSync(["rev-parse", "--verify", "--quiet", `${object}^{commit}`], root)
+        return peeled.exitCode === 0 ? [peeled.stdout.trim()] : []
+    })
+    return commits.length === 0 ? ["HEAD"] : [...new Set(commits)]
+}
+
+/**
+ * The push gate of a `git push`: `judgePush` on every commit it sends, never on whatever is checked out, so a tag or a branch pushed from another checkout is
+ * judged on what it carries. Returns the note lines; a refusal names the commit.
+ */
+export const judgePushed = async (root: string, target: PushTarget, options: Omit<PushGateOptions, "target"> = {}): Promise<readonly string[]> => {
+    const notes = await inOrder(pushedRevisions(root, target), async (revision) => {
+        try {
+            return (await judgePush(root, revision, { ...options, target })).notes
+        } catch (error) {
+            if (error instanceof Refusal && revision !== "HEAD") throw new Refusal(error.code, `pushed commit ${revision.slice(0, 9)}: ${error.message}`)
+            throw error
+        }
+    })
+    return [...new Set(notes.flat())]
 }

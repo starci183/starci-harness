@@ -17,8 +17,8 @@ export interface JobStart {
 
 /** A start of a job that ended. */
 export interface JobRun extends JobStart {
-    /** Done; failed and tried again; failed and set aside; or taken over by another worker. */
-    readonly outcome: "done" | "retried" | "parked" | "lost"
+    /** Done; failed and tried again; put back because what it needs is full; failed and set aside; or taken over by another worker. */
+    readonly outcome: "done" | "retried" | "put-back" | "parked" | "lost"
     /** How long it ran. */
     readonly seconds: number
     readonly failureClass?: "transient" | "input" | "code" | "config" | undefined
@@ -36,6 +36,9 @@ export interface JobsBacklogEntry {
 export interface JobsQueueState {
     readonly queue: string
     readonly parked: number
+    /** Jobs that wait because what they need is full; absent from a queue that does not count them. */
+    readonly putBack?: number | undefined
+    readonly putBackOldestSeconds?: number | undefined
     readonly outboxPending: number
     readonly outboxOldestSeconds?: number | undefined
     readonly oldestWaitingSeconds?: number | undefined
@@ -81,7 +84,7 @@ export interface JobsMetrics {
 /** Hands a fault to the reporter. */
 export type CaptureJob = (cause: unknown, context: ErrorContext) => void
 
-/** The number of seconds an answer of the database is used for: four gauges ask for the same read. */
+/** The number of seconds an answer of the database is used for: every gauge of the queues and schedules asks for the same read. */
 const SHARED_MS = 5000
 
 /** Makes the series, the spans and the reports of a queue. */
@@ -147,6 +150,8 @@ export class MonitorJobs implements JobsMetrics {
             this.#registry.read(name, async () => (await shared()).queues.flatMap((state) => sample({ queue: state.queue }, value(state))))
         }
         ofQueues(JOBS_CATALOG.parked.definition.name, ({ parked }) => parked)
+        ofQueues(JOBS_CATALOG.putBack.definition.name, ({ putBack }) => putBack)
+        ofQueues(JOBS_CATALOG.putBackOldest.definition.name, ({ putBackOldestSeconds }) => putBackOldestSeconds)
         ofQueues(JOBS_CATALOG.outboxPending.definition.name, ({ outboxPending }) => outboxPending)
         ofQueues(JOBS_CATALOG.outboxOldest.definition.name, ({ outboxOldestSeconds }) => outboxOldestSeconds)
         ofQueues(JOBS_CATALOG.oldestWaiting.definition.name, ({ oldestWaitingSeconds }) => oldestWaitingSeconds)

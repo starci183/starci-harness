@@ -5,9 +5,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parse as parseYaml } from 'yaml';
 import { ciMain } from '../ci/cli.mjs';
 import { verifyCi } from '../ci/verify.mjs';
-import { serviceBindings, qualityServices, serviceCredentialNames, readCiDeclaration, isValidCiDeclaration } from '../runtime/scripts/hfs/ci-declaration.mjs';
+import { serviceBindings, serviceMemberPath, qualityServices, serviceCredentialNames, readCiDeclaration, isValidCiDeclaration } from '../runtime/scripts/hfs/ci-declaration.mjs';
+import { validateAgainstSchema } from '../runtime/scripts/lib/json-schema.mjs';
+import { provisionOperationSchema } from '../runtime/scripts/lib/provision-operation-schema.mjs';
 import { repositoryName, identityQueryEnvironment } from '../runtime/scripts/hfs/repo-identity.mjs';
 import { readDeclaredSonarKey } from '../managed/sonar-key.mjs';
 import { ciWorkflowCommands } from '../managed/ci-commands.mjs';
@@ -38,6 +41,45 @@ function fixture(t: TestContext) {
   write();
   return { root, doc, write };
 }
+
+test('CI environment secrets and both kinds of variable name the same unit as the CI reader', () => {
+  const { $defs } = parseYaml(fs.readFileSync(new URL('../runtime/modules/schemas/application-stacks.schema.yaml', import.meta.url), 'utf8'));
+  for (const [kind, fields] of [['secrets', {}], ['vars', { value: 'sample' }], ['vars', { ownerValue: true }]] as const) {
+    const check = (selector: { scope: string; environment?: string }, valid: boolean) => {
+      const ci = { [kind]: [{ name: 'EXAMPLE', ...selector, ...fields }] };
+      const label = JSON.stringify(ci);
+      assert.equal(isValidCiDeclaration(readCiDeclaration({ ci })), valid, label);
+      assert.equal(validateAgainstSchema(ci, { $ref: '#/$defs/ciDeclaration', $defs }).length === 0, valid, label);
+    };
+    for (const environment of ['dev/app', 'staging/api-2', 'prod/app']) check({ scope: 'environment', environment }, true);
+    for (const environment of ['prod-app', 'prod', 'other/app', 'dev/infra', 'dev/runtime', 'dev/secrets', 'dev/seeds', 'dev/one/two']) {
+      check({ scope: 'environment', environment }, false);
+    }
+    check({ scope: 'environment' }, false);
+    check({ scope: 'repository' }, true);
+    check({ scope: 'repository', environment: 'prod/app' }, false);
+  }
+});
+
+test('service credential custody follows the unit member parser and keeps operator references separate', () => {
+  const schema = provisionOperationSchema().$defs.serviceCredential;
+  const accepts = (file: string) => validateAgainstSchema({ ...CREDENTIAL, custody: { ...CREDENTIAL.custody, path: file } }, schema).length === 0;
+  for (const file of [MEMBER, '.starcistacks/staging/api-2/secrets/analysis.enc', '.starcistacks/prod/web/secrets/sonar-profile.enc.yaml']) {
+    assert.ok(serviceMemberPath(file), file);
+    assert.ok(accepts(file), file);
+  }
+  for (const file of [
+    '.starcistacks/dev/secrets/sonar.enc.yaml', '.starcistacks/other/app/secrets/sonar.enc.yaml',
+    ...['infra', 'runtime', 'secrets', 'seeds', '..', 'one/two'].map((stack) => MEMBER.replace('/app/', `/${stack}/`)),
+    MEMBER.replace('sonar.enc.yaml', 'sonar.yaml'), MEMBER.replace('sonar.enc.yaml', 'other/sonar.enc.yaml'),
+  ]) {
+    assert.equal(serviceMemberPath(file), null, file);
+    assert.equal(accepts(file), false, file);
+  }
+  const operator = '.claude/ext/sonar/secrets/operator.enc.yaml';
+  assert.ok(accepts(operator));
+  assert.equal(serviceMemberPath(operator), null);
+});
 
 test('a service credential explicitly references the selected repository project, independently of id and array order', () => {
   const doc = document(), selected = serviceBindings(doc, 'project-a');

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadTypescript } from '../../lib/package-at.mjs';
+import { provisionsStatics } from '../../lib/swarm-stack.mjs';
 import { walkSqlAst, sqlParser, sqlCallArgument } from '../../lib/sql-ast.mjs';
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { found, readJson, readText } from './read.mjs';
@@ -429,6 +430,7 @@ function scheduledComponentIssues({ doc, environment, spec, model }: { doc: Pars
   for (const id of selected) {
     const component = mapping(components[id]), service = mapping(services[id]);
     const replicated = component.mode === 'replicated-job' || service.deploy?.mode === 'replicated-job';
+    if (provisionsStatics(id, component, service, spec.deploy?.images)) continue;
     if (!replicated && component.schedule === undefined) continue;
     const job = matchingJob(doc, { id, component: true, cadence: component.schedule ?? null });
     const command = cliCommand(service.command);
@@ -439,7 +441,7 @@ function scheduledComponentIssues({ doc, environment, spec, model }: { doc: Pars
   return issues;
 }
 
-/** Recurring sources and rendered replicated-jobs name one manifest job and CLI action. */
+/** Recurring sources and scheduled Swarm jobs name one manifest job and CLI action. */
 export function scheduleIssues({ doc = {}, environment, spec = {}, model = {}, repoRoot, files = [], scanSources = true }: { doc?: Parsed; environment?: Parsed; spec?: Parsed; model?: Parsed; repoRoot: string; files?: string[]; scanSources?: Parsed }) {
   return [...jobIssues(doc), ...(scanSources ? recurringSourceIssues({ doc, repoRoot, files }) : []),
     ...scheduledComponentIssues({ doc, environment, spec, model })];

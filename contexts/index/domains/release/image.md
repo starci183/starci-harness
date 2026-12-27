@@ -6,10 +6,12 @@
 - Which values may a build of an image take? `contexts/release/image/build-values.yaml`
 - Where are images built? `contexts/release/image/builder.yaml`
 - How is a Helm chart of an app published? `contexts/release/image/charts.yaml`
+- How is a built image judged before it is pushed? `contexts/release/image/check.yaml`
 - How is an image built that no service runs? `contexts/release/image/job-image.yaml`
 - Why is an image built again at every commit? `contexts/release/image/key-moves.yaml`
 - Where do the layers of an image build wait for the next one? `contexts/release/image/layer-cache.yaml`
 - How many images are built at once? `contexts/release/image/parallel.yaml`
+- What says that every pinned image can still be pulled? `contexts/release/image/pins-held.yaml`
 - For which platforms is an image built? `contexts/release/image/platforms.yaml`
 - How do I force every image to be built again? `contexts/release/image/rebuild.yaml`
 - To which registry do the images of a project go? `contexts/release/image/registry.yaml`

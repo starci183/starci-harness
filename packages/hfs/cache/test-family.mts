@@ -12,10 +12,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { childrenInTurn, completedNode, isMeasured, runHeavyNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
-import { combineHashes, hashFile } from './hash.mjs';
+import { combineHashes, hashFile, hashText } from './hash.mjs';
 import { canonicalJson, recordLine, toLazyRecord } from './jsonl.mjs';
-import { keyWithReads, readsContext, readsJson, readsOfData, readsOfPaths, sessionReadsContext, type ToolReads } from './package-closure.mjs';
+import { checkedKey, indexToolReads, installOf, readsContext, readsJson, readsOfPaths, sessionReadsContext, type ToolReads } from './package-closure.mjs';
 import type { CacheRecord, CheckSession, FamilyReport, JsonValue } from './types.mjs';
+import { typescriptFrom } from './build-info.mjs';
+import { lockEntries, lockPackageName, packageDigests } from './fingerprint.mjs';
+import { withPackedFiles, contentDigestOf } from './package-content.mjs';
+import { judgeDigest } from './judge-digest.mjs';
+import { randomUUID } from 'node:crypto';
 
 /** The folder of the session that holds the records of this family. */
 export const TEST_FOLDER = 'test-coverage';
@@ -60,6 +65,7 @@ export interface JestEnvironment {
   closureOf(spec: string): readonly string[];
   /** The digest of the unit project's configuration, free of host paths. */
   readonly configHash: string;
+  readonly configUnchanged?: () => boolean;
   /** Runs `specs` (all of them when `specs` is every spec) writing the per-spec coverage into `coverageDir`. */
   run(specs: readonly string[], coverageDir: string): RunOutcome | Promise<RunOutcome>;
   /**
@@ -140,11 +146,51 @@ export function sourcesOf(record: CacheRecord): Record<string, SourceItems> {
   return out;
 }
 
-function recordOf(spec: string, key: string, sources: Readonly<Record<string, SourceItems>>, side: string, reads: ToolReads): CacheRecord {
+function recordOf(spec: string, key: string, sources: Readonly<Record<string, SourceItems>>, side: string, reads: ToolReads, probes: Record<string, 'dir' | 'none'>): CacheRecord {
   const prefixed: Record<string, SourceItems> = {};
   // A source is relative to the Jest root; a root package's (`../packages/<name>/...`) is outside it, so the joined path is normalised to the app root.
   for (const [source, items] of Object.entries(sources)) prefixed[side === '' || side === '.' ? source : path.posix.normalize(`${side}/${source}`)] = items;
-  return { path: spec, step: SPEC_STEP, hash: key, findings: [], data: { reads: readsJson(reads), sources: prefixed as unknown as JsonValue } };
+  return { path: spec, step: SPEC_STEP, hash: key, findings: [], data: { reads: readsJson(reads), probes, sources: prefixed as unknown as JsonValue } };
+}
+
+/**
+ * What the preset's runtime says of a spec's run beside the files it read: `!noted` (it sees what the spec reads through `fs`), `!list:<folder>` (the spec listed
+ * one), `!child` (it started a process or a worker, or globbed: what that reads cannot be seen). Unkept: a verdict that no record may stand for.
+ */
+export function specReads(loaded: readonly string[], appRoot: string, side: string): { paths: string[]; unkept: boolean } {
+  const paths: string[] = [];
+  let unkept = !loaded.includes('!noted');
+  for (const entry of loaded) {
+    if (entry === '!child' || entry.startsWith('!child:')) unkept = true;
+    else if (entry.startsWith('!list:')) {
+      const folder = path.resolve(appRoot, side, entry.slice('!list:'.length));
+      const relative = posix(path.relative(appRoot, folder));
+      if (relative === '..' || relative.startsWith('../') || path.isAbsolute(relative)) continue;
+      // A listing inside an installed package is that package, held by its content; any other folder of the app can gain a file that no record names.
+      if (/(?:^|\/)node_modules\/(?:@[^/]+\/)?[^@/.][^/]*/u.test(relative)) paths.push(path.resolve(appRoot, installOf(relative) ?? relative));
+      else unkept = true;
+    } else if (!entry.startsWith('!')) paths.push(path.resolve(appRoot, side, entry));
+  }
+  return { paths, unkept };
+}
+
+/** What stands at a path: a record holds it for every file it read, since a folder and nothing hash alike. */
+function kindOf(file: string): 'file' | 'dir' | 'none' {
+  try { return fs.statSync(file).isDirectory() ? 'dir' : 'file'; } catch { return 'none'; }
+}
+
+/** Of the files a spec read, those that are no file: the folders it looked at and what it did not find. */
+function probesOf(appRoot: string, files: readonly string[]): Record<string, 'dir' | 'none'> {
+  return Object.fromEntries(files.flatMap((file) => {
+    const kind = kindOf(path.join(appRoot, file));
+    return kind === 'file' ? [] : [[file, kind] as const];
+  }));
+}
+
+/** Whether everything a record's spec looked at still is what it was: a file, a folder, or nothing. */
+function probesHold(appRoot: string, files: readonly string[], data: unknown): boolean {
+  const probes = (data as { probes?: Record<string, string> } | undefined)?.probes ?? {};
+  return files.every((file) => kindOf(path.join(appRoot, file)) === (probes[file] ?? 'file'));
 }
 
 /** The line a V8 heap exhaustion prints (`FATAL ERROR: Reached heap limit ...`, `JavaScript heap out of memory`, the last Mark-Compact). */
@@ -171,17 +217,17 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
   const { session, jest, side, merge, judge } = options;
   const decision = session.decide('test');
   const hashOf = (file: string): string | undefined => session.index.hashOf(file) ?? hashFile(path.join(session.root, file));
-  const context = sessionReadsContext(session);
+  const context = withPackedFiles(session.root, sessionReadsContext(session));
   const keys = new Map(jest.specs.map((spec) => [spec, specKey({ spec, closure: jest.closureOf(spec), configHash: jest.configHash, hashOf })]));
-  const stored = new Map(session.records(TEST_FOLDER).filter((record) => record.step === SPEC_STEP).map((record) => [record.path, record]));
+  const stored = indexToolReads(session.records(TEST_FOLDER), SPEC_STEP);
   /** The reads of each spec's record: a kept record's from its data (parsed once), a fresh one's from its run. */
   const readsBySpec = new Map<string, ToolReads>();
   const reusable = (spec: string): CacheRecord | undefined => {
-    const record = stored.get(spec);
+    const entry = stored.get(spec);
     const local = keys.get(spec);
-    if (decision.mode !== 'diff' || record === undefined || local === undefined) return undefined;
-    const reads = readsOfData(record.data);
-    if (reads === null || record.hash !== keyWithReads(local, reads, context)) return undefined;
+    if (decision.mode !== 'diff' || entry === undefined || local === undefined) return undefined;
+    const { record, reads } = entry;
+    if (record.hash !== checkedKey(local, reads, context) || !probesHold(session.root, reads.files, record.data)) return undefined;
     readsBySpec.set(spec, reads);
     return record;
   };
@@ -193,6 +239,10 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
   progress.tick(kept.length, kept.length, 0);
   const fresh: CacheRecord[] = [];
   const failed: string[] = [];
+  /** Specs whose verdict and coverage count in this run and that leave no record: what they rest on cannot be named. */
+  const unkept = new Set<string>();
+  // Count reasons once per spec. A suite can both glob and launch a child. Never echo a marker supplied by the reporter.
+  const reasons = new Map<string, number>();
   const changed: string[] = [];
   let output = '';
   let died: TestFamilyResult['died'];
@@ -208,20 +258,33 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
       const outcomes = new Map<string, CacheRecord | null>();
       const bySideRelative = new Map(toRun.map((spec) => [posix(path.relative(path.join(session.root, side), path.join(session.root, spec))), spec] as const));
       const collect = (skip: ReadonlySet<string> | undefined): void => {
+        const stable = jest.configUnchanged?.() !== false;
         for (const file of jest.readCoverage(scratch, skip)) {
           if (file.file !== undefined) drained.add(file.file);
           const spec = bySideRelative.get(file.spec);
           const local = spec === undefined ? undefined : keys.get(spec);
           if (spec !== undefined && local !== undefined && !outcomes.has(spec)) {
             const covered = new Set([spec, snapshotOf(spec), ...jest.closureOf(spec)]);
-            const reads = file.passed && file.loaded !== null ? readsOfPaths(session.root, file.loaded.map((entry) => path.resolve(session.root, side, entry)), (entry) => covered.has(entry)) : null;
+            const said = file.passed && file.loaded !== null ? specReads(file.loaded, session.root, side) : null;
+            const observed = said === null || said.unkept ? null : readsOfPaths(session.root, said.paths, (entry) => covered.has(entry), true);
+            const hash = observed === null ? null : checkedKey(local, observed, context);
+            const named = hash === null ? null : observed;
+            const reads = said === null ? null : (named ?? { packages: [], files: [] });
             if (reads === null) outcomes.set(spec, null);
             else {
               // Held as its line from here on (memory plan, streaming): a full run of a large app holds every spec's coverage until the cache is written.
-              const record = toLazyRecord(recordOf(spec, keyWithReads(local, reads, context), file.sources, side, reads));
+              const record = toLazyRecord(recordOf(spec, hash ?? local, file.sources, side, reads, probesOf(session.root, reads.files)));
               readsBySpec.set(spec, reads);
               outcomes.set(spec, record);
-              journal?.append([recordLine(record)]);
+              if (named === null) {
+                unkept.add(spec);
+                const loaded = file.loaded ?? [];
+                const kinds = ['cluster', 'glob', 'process', 'worker'].filter((kind) => loaded.includes(`!child:${kind}`));
+                if (!kinds.length) kinds.push(loaded.some((entry) => entry === '!child' || entry.startsWith('!child:')) ? 'hidden reads'
+                  : !loaded.includes('!noted') ? 'unobserved reads' : said?.unkept ? 'directory listing' : 'unresolved dependencies');
+                for (const kind of kinds) reasons.set(kind, (reasons.get(kind) ?? 0) + 1);
+              }
+              else if (stable) journal?.append([recordLine(record)]);
             }
           }
           if (file.file !== undefined) fs.rmSync(path.join(scratch, file.file), { force: true });
@@ -257,11 +320,12 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
     }
   }
   // Recheck every candidate against disk, including a reused spec whose inputs another running spec could change.
-  const onDisk = readsContext(session.root, () => undefined);
+  const onDisk = withPackedFiles(session.root, readsContext(session.root, () => undefined));
+  const configStable = jest.configUnchanged?.() !== false;
   const records = [...kept, ...fresh].filter((record) => {
     const local = specKey({ spec: record.path, closure: jest.closureOf(record.path), configHash: jest.configHash, hashOf: (file) => hashFile(path.join(session.root, file)) });
     const reads = readsBySpec.get(record.path);
-    if (local === keys.get(record.path) && reads !== undefined && keyWithReads(local, reads, onDisk) === record.hash) return true;
+    if (configStable && local === keys.get(record.path) && reads !== undefined && (unkept.has(record.path) || checkedKey(local, reads, onDisk) === record.hash)) return true;
     failed.push(record.path);
     changed.push(record.path);
     return false;
@@ -271,7 +335,7 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
   progress.tick(jest.specs.length, reused.length, toRun.length);
   progress.end();
 
-  session.replace(TEST_FOLDER, records);
+  session.replace(TEST_FOLDER, records.filter((record) => !unkept.has(record.path)));
 
   let lcov: string | undefined;
   let threshold: TestFamilyResult['threshold'];
@@ -287,7 +351,7 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
   const report: FamilyReport = {
     family: 'test',
     mode: decision.mode,
-    reason: decision.reason,
+    reason: unkept.size === 0 ? decision.reason : `${decision.reason} (${String(unkept.size)} ${unkept.size === 1 ? 'spec leaves' : 'specs leave'} no record: ${[...reasons.keys()].sort().map((kind) => `${kind}: ${String(reasons.get(kind))}`).join(', ')})`,
     checked: toRun.length,
     reused: reused.length,
     newFindings: failed.length + (died === undefined ? 0 : 1) + thresholdFindings,
@@ -314,7 +378,7 @@ interface JestContextLike {
 }
 interface RuntimeLike { createContext(config: ProjectConfigLike, options: Record<string, unknown>): Promise<JestContextLike> }
 interface DependencyResolverLike { resolve(file: string, options?: unknown): string[] }
-interface ReadConfigsResult { readonly configs: readonly ProjectConfigLike[] }
+interface ReadConfigsResult { readonly configs: readonly ProjectConfigLike[]; readonly globalConfig: Readonly<Record<string, unknown>> }
 
 /**
  * The digest of a project config with host paths turned into `<root>` (the Jest root) and `<app>` (the app root, where the install the preset,
@@ -332,12 +396,131 @@ export function projectConfigHash(config: ProjectConfigLike, appRoot: string = p
   return combineHashes({ config: canonicalJson(strip(config)) });
 }
 
+/** The code of this package that decides how a spec is run and what its record holds. */
+export const TEST_JUDGE: readonly URL[] = [new URL('./test-family.mjs', import.meta.url)];
+
+/** The packages whose code runs a spec or builds its config and that no record of the spec's own run names (the runner, the reporter, the resolver). */
+export const TEST_HARNESS = ['@starci/jest-preset', '@starci/test-world'] as const;
+
+/** The settings of the whole Jest run that can change what a spec does or what its record holds; the rest says how a run is shown or how wide it goes. */
+const RUN_SETTINGS = ['collectCoverageFrom', 'coverageProvider', 'coveragePathIgnorePatterns', 'errorOnDeprecated', 'forceExit', 'globalSetup', 'globalTeardown', 'testTimeout', 'testSequencer', 'workerIdleMemoryLimit'] as const;
+
+/** Every string a config holds. */
+function stringsOf(value: unknown, out: string[] = []): string[] {
+  if (typeof value === 'string') out.push(value);
+  else if (Array.isArray(value)) for (const item of value) stringsOf(item, out);
+  else if (typeof value === 'object' && value !== null) for (const item of Object.values(value)) stringsOf(item, out);
+  return out;
+}
+
+/** The files of the app (never of an installed package) that a config names: a transformer, a resolver, a global setup written in the repository. */
+export function configFiles(config: unknown, appRoot: string): string[] {
+  const root = path.resolve(appRoot);
+  const found = new Set<string>();
+  for (const value of stringsOf(config)) {
+    if (!path.isAbsolute(value)) continue;
+    const relative = path.relative(root, value);
+    if (relative === '' || relative.startsWith('..') || path.isAbsolute(relative) || relative.split(/[\\/]/u).includes('node_modules')) continue;
+    try { if (fs.statSync(value).isFile()) found.add(path.resolve(value)); } catch { /* a pattern or a folder, not a file */ }
+  }
+  return [...found].sort();
+}
+
+/** The Jest config files of the folder a run starts from. */
+export function jestConfigFiles(root: string): string[] {
+  return fs.readdirSync(root).filter((name) => /^jest\.config\.[cm]?(?:js|ts|json)$/u.test(name)).sort().map((name) => path.join(root, name));
+}
+
+/** A literal CommonJS export, optionally via the pinned preset, has no app code to execute.
+ * Keep the original bytes for pragmas, dynamic settings and side effects. */
+function declarativeConfig(file: string): string | null {
+  if (!/\.c?js$/u.test(file)) return null;
+  try {
+    const text = fs.readFileSync(file, 'utf8');
+    if (/(?:\/\/|\/\*|\n\s*\*)[^\n]*[!#@]/u.test(text)) return null;
+    const ts = typescriptFrom(path.dirname(file));
+    const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, false, ts.ScriptKind.JS);
+    const [statement] = source.statements;
+    if (source.statements.length !== 1 || !statement || !ts.isExpressionStatement(statement)) return null;
+    const assignment = statement.expression;
+    if (!ts.isBinaryExpression(assignment) || assignment.operatorToken.kind !== ts.SyntaxKind.EqualsToken || assignment.left.getText(source) !== 'module.exports') return null;
+    const value = assignment.right;
+    const data = ts.isCallExpression(value) && value.arguments.length === 1 && /^require\((?:"@starci\/jest-preset"|'@starci\/jest-preset')\)\.starciJestConfig$/u.test(value.expression.getText(source))
+      ? value.arguments[0] : value;
+    const literal = (node: import('typescript').Expression): boolean => {
+      if (ts.isArrayLiteralExpression(node)) return node.elements.every(literal);
+      if (ts.isObjectLiteralExpression(node)) return node.properties.every((item) => ts.isPropertyAssignment(item) && (ts.isIdentifier(item.name) || ts.isStringLiteral(item.name)) && literal(item.initializer));
+      return ts.isStringLiteral(node) || ts.isNumericLiteral(node) || [ts.SyntaxKind.NullKeyword, ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(node.kind);
+    };
+    if (!data || !ts.isObjectLiteralExpression(data) || !literal(data)) return null;
+    return hashText(ts.createPrinter({ removeComments: true }).printFile(source));
+  } catch { return null; }
+}
+
+/**
+ * The resolved compiler options `ts-jest` transpiles a project with: those of the tsconfig a transform names (else the project's own `tsconfig.json`), whatever
+ * file of its `extends` chain sets them. A transform's inline options are part of the project config already.
+ */
+function compilerSettings(config: ProjectConfigLike): unknown {
+  const named = ((config['transform'] ?? []) as readonly unknown[]).flatMap((entry) => {
+    const options = Array.isArray(entry) ? (entry[2] as { tsconfig?: unknown } | undefined) : undefined;
+    return typeof options?.tsconfig === 'string' ? [options.tsconfig] : [];
+  });
+  return [...new Set([path.join(config.rootDir, 'tsconfig.json'), ...named])].sort().map((file) => {
+    if (!fs.existsSync(file)) return null;
+    const ts = typescriptFrom(config.rootDir);
+    const read = ts.readConfigFile(file.split(path.sep).join('/'), ts.sys.readFile);
+    if (read.error !== undefined) return { unreadable: hashFile(file) };
+    const parsed = ts.parseJsonConfigFileContent(read.config, { ...ts.sys, readDirectory: () => [] }, path.dirname(file), undefined, file);
+    const { configFilePath: _own, ...options } = parsed.options;
+    // `include`, `files` and `exclude`, inherited ones too, choose the global declarations a spec is typed with.
+    const { include, files, exclude } = (parsed.raw ?? {}) as { include?: unknown; files?: unknown; exclude?: unknown };
+    return { options, include: include ?? null, files: files ?? null, exclude: exclude ?? null };
+  });
+}
+
+/** The installs of the test harness, each by the content it ships, else by what the lockfile says of it. */
+export function harnessDigests(appRoot: string): Record<string, string> {
+  const lock = lockEntries(appRoot);
+  const names = new Set(Object.keys(lock).map(lockPackageName));
+  const digests = packageDigests(lock, appRoot);
+  return Object.fromEntries(TEST_HARNESS.filter((name) => names.has(name)).map((name) => [name, contentDigestOf(appRoot, name) ?? digests.get(name) ?? 'absent']));
+}
+
+/**
+ * The digest of everything besides a spec's own files that decides what its run does: each project's resolved config and the compiler options it transpiles with,
+ * the run-wide settings, the files of the app the config names, and the test harness by content. Versions are in none of it.
+ */
+export function jestSettingsHash(configs: readonly ProjectConfigLike[], run: Readonly<Record<string, unknown>>, appRoot: string, judge: () => string | null = () => judgeDigest(appRoot, TEST_JUDGE)): string {
+  // A judge nobody can read: a digest of this run alone, so no record holds it.
+  const parts: Record<string, string> = { '#judge': judge() ?? `untraced ${randomUUID()}`, '#harness': canonicalJson(harnessDigests(appRoot)) };
+  for (const [index, config] of configs.entries()) {
+    parts[`project:${String(index)}`] = projectConfigHash(config, appRoot);
+    parts[`compiler:${String(index)}`] = projectConfigHash({ rootDir: config.rootDir, options: compilerSettings(config) }, appRoot);
+  }
+  const rootDir = configs[0]?.rootDir ?? appRoot;
+  parts['#run'] = projectConfigHash({ rootDir, ...Object.fromEntries(RUN_SETTINGS.map((name) => [name, run[name] ?? null])) }, appRoot);
+  // A config can act while loaded. A file named by an option is also an independent raw input.
+  const key = (file: string): string => 'file:' + path.relative(appRoot, file).split(path.sep).join('/');
+  for (const file of jestConfigFiles(rootDir)) parts[key(file)] = declarativeConfig(file) ?? hashFile(file) ?? 'absent';
+  for (const file of configFiles([...configs, ...RUN_SETTINGS.map((name) => run[name])], appRoot)) parts[key(file)] = hashFile(file) ?? 'absent';
+  return combineHashes(parts);
+}
+
 /**
  * The app's own Jest, resolved from `jestFrom` (a package.json or folder inside the app's install): its unit project's configuration, its haste map and resolver
  * (so `moduleNameMapper`, `jest.mock` targets and setup files count as Jest sees them), and its binary to run specs. `side` is the Jest root, app-relative.
  */
 export async function createJestEnvironment({ appRoot, side, jestFrom, project = 'unit', execute }: { appRoot: string; side: string; jestFrom?: string; project?: string; execute?: HeavyNodeRun | undefined }): Promise<JestEnvironment> {
   const root = path.resolve(appRoot, side);
+  // Compare raw inputs within a run even when a settings key ignores comments across runs.
+  const snapshot = (): string => combineHashes(Object.fromEntries(jestConfigFiles(root).map((file) => [file, hashFile(file) ?? 'absent'])));
+  const initial = snapshot();
+  let moved = false;
+  const configUnchanged = (): boolean => {
+    moved ||= initial !== snapshot();
+    return !moved;
+  };
   const fromApp = createRequire(jestFrom ?? path.join(root, 'package.json'));
   const jestPackage = fromApp.resolve('jest/package.json');
   const fromJest = createRequire(jestPackage);
@@ -352,13 +535,15 @@ export async function createJestEnvironment({ appRoot, side, jestFrom, project =
   // (the back end's unit project and the one of the app's root packages, rooted at the app root): each keeps its own haste map and resolver.
   const previous = process.cwd();
   const projects: { config: ProjectConfigLike; resolver: DependencyResolverLike; hasteFS: JestContextLike['hasteFS'] }[] = [];
+  let run: Readonly<Record<string, unknown>> = {};
   try {
     process.chdir(root);
-    const { configs } = await readConfigs({ $0: 'jest', _: [], selectProjects: [project] }, [root]);
+    const { configs, globalConfig } = await readConfigs({ $0: 'jest', _: [], selectProjects: [project] }, [root]);
     for (const config of configs.filter((entry) => entry.displayName?.name === project)) {
       const context = await Runtime.createContext(config, { maxWorkers: 1, watchman: false, console: { log: () => undefined, warn: () => undefined, error: () => undefined } });
       projects.push({ config, resolver: new DependencyResolver(context.resolver, context.hasteFS, undefined), hasteFS: context.hasteFS });
     }
+    run = globalConfig;
     if (projects.length === 0) throw new Error(`the Jest config under ${side} has no project named ${project}`);
   } finally {
     process.chdir(previous);
@@ -378,7 +563,10 @@ export async function createJestEnvironment({ appRoot, side, jestFrom, project =
     return [...seen];
   };
   const relative = (file: string): string => posix(path.relative(appRoot, file));
-  const setupClosures = new Map(projects.map((entry) => [entry, closureFrom([...(entry.config.setupFiles ?? []), ...(entry.config.setupFilesAfterEnv ?? [])], entry).map(relative)]));
+  // Every file of the app the config names (setup files, a global setup, a transformer of its own) is part of every spec's closure, with what it imports.
+  // Remove only synthetic roots covered by the settings key. Ordinary imports of the config still read its bytes.
+  const scripts = jestConfigFiles(root).filter((file) => projects[0]?.config.rootDir !== root || declarativeConfig(file) === null);
+  const setupClosures = new Map(projects.map((entry) => [entry, closureFrom([...(entry.config.setupFiles ?? []), ...(entry.config.setupFilesAfterEnv ?? []), ...scripts, ...configFiles([entry.config, ...RUN_SETTINGS.map((name) => run[name])], appRoot)], entry).map(relative)]));
 
   const listed = completedNode(await runHeavyNode(execute, { kind: 'test', label: `app check test jest ${project} discovery`, workers: 1, args: [jestBin, '--selectProjects', project, '--listTests'], cwd: root, maxBuffer: 64 * 1024 * 1024 }), 'jest discovery');
   if (listed.status !== 0) throw new Error(`jest --listTests failed under ${side}: ${(listed.stderr || listed.stdout).split('\n')[0]}`);
@@ -387,7 +575,8 @@ export async function createJestEnvironment({ appRoot, side, jestFrom, project =
 
   return {
     specs,
-    configHash: projects.length === 1 ? projectConfigHash((projects[0] as (typeof projects)[number]).config, appRoot) : combineHashes(Object.fromEntries(projects.map((entry, index) => [String(index), projectConfigHash(entry.config, appRoot)]))),
+    configHash: jestSettingsHash(projects.map((entry) => entry.config), run, appRoot),
+    configUnchanged,
     closureOf(spec) {
       const cached = closures.get(spec);
       if (cached !== undefined) return cached;

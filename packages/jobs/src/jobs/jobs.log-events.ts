@@ -6,6 +6,8 @@ export const JOBS_LOG_EVENTS = {
     DeliveryUnknown: "jobs.delivery.unknown",
     /** A start failed and the job waits for its next one. */
     DeliveryFailed: "jobs.delivery.failed",
+    /** A claimed job found no place before it did anything: it waits, and its try is given back. */
+    PutBack: "jobs.delivery.put-back",
     /** A claim or a park could not be written, for the reason in the cause: the delivery waits and spends no try. */
     DeliveryWaits: "jobs.delivery.waits",
     /** A failure could not be written on its row; the claim runs out and the job is claimed again. */

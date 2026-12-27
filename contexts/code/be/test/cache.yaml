@@ -1,10 +1,14 @@
 ask: When is a world spec not run again?
-answer: "When nothing it can reach has changed since its last green run: the report says `cached`. The records lie in `.starcistacks/cache/test/` and
-  are committed. What counts as an input stands in the README of `@starci/jest-preset`."
+answer: "When nothing in its key has changed since its last green run: the report says `cached` and the day of that run. Integration, e2e and contract specs
+  alike. The records lie in `.starcistacks/cache/test/` and are committed. What counts as an input stands in the README of `@starci/jest-preset`."
 rows:
-  - { when: run it all the same, then: "when you ask for it: every file, or the ones you name" }
-  - { when: "it was red, boots a live provider (`useSandbox`), or is a contract spec", then: never cached }
+  - { when: run it all the same, then: "`--fresh`: every file, or the ones you name" }
+  - { when: it was red or passed only on a retry, then: never cached }
+  - { when: "it calls a live provider (`useSandbox`, a contract spec)", then: "kept; the sandbox account and address stand in the key by digest, never their value" }
+  - { when: it left a test unrun for want of a sandbox, then: "not green: nothing is recorded, `skipped, no sandbox`" }
+  - { when: a provider may have changed, then: "no key sees it: read the date and run the contract specs with `--fresh`, always before a version tag" }
   - { when: the run filtered by the name of a test (`-t`), then: nothing is recorded }
+  - { when: "the install is stale or linked from another tree", then: "no record is read or written: `npm ci`" }
   - { when: all files of a kind are cached, then: no world is started }
 why: A world spec costs up to minutes, and a green file with the same inputs proves nothing new.
 held: [ "review: `@starci/jest-preset` does it, with specs of its own" ]

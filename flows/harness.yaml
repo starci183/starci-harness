@@ -17,7 +17,7 @@ steps:
   - run: starci contexts anchor --cwd <worktree>      # without --cwd it judges the checkout of the CLI, not yours
   - do: "a changed rule or check: judge a clean copy of each app's `dev` with it, `node <worktree>/cli/dist/main.js app check` there, and write nothing into the app. The commit message
       says which codes turn red and how often"
-  - do: "to try a package in an app: `starci npm publish-local --execute` here, then the flow `package` in a worktree of that app"
+  - do: "to try a package in an app: a `-dev.N` version in the package's package.json, `starci npm publish-local --execute` here, then the flow `package` in a worktree of that app"
   - do: "a package changed: the last commit raises it, `package.json` with its lockfile, a `## <version>` section in its CHANGELOG that ends with `App follow-up:` and the edit or `none`,
       and its rows in `contexts/package/stack/pins.yaml` and `packages/hfs/runtime/knowledge/hfs/canon-pins.yaml`. Then `starci check pins`"
   - do: "a truth, a flow, a hook or a skill changed: the CLI ships it, so the last commit raises `cli/package.json` with its lockfile and the root CHANGELOG. For a truth

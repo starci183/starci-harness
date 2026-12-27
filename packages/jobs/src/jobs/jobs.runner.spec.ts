@@ -6,15 +6,18 @@ import { RecordingDatabase, RecordingHost } from "../../test/queue-doubles.ts"
 import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
 import type { JobRun, JobsHost, JobsMetrics, JobStart, LongRunningJobs } from "../host.ts"
 import type { QueueDelivery, QueueHandler } from "../queue/index.ts"
-import { tokenFor } from "./claim.scope.ts"
+import { beginAct, tokenFor } from "./claim.scope.ts"
 import { JobClaimService } from "./jobs.claims.ts"
 import type { FlowAlert, ParkedFlowAlert } from "./jobs.contracts.ts"
 import { JOBS_LOG_EVENTS } from "./jobs.log-events.ts"
+import { JobNotNow } from "./not-now.ts"
 import { JobRunnerService } from "./jobs.runner.ts"
 import type { JobRunnerOptions } from "./jobs.runner.ts"
 
 const DELIVERY: QueueDelivery = { id: `${JOB_ID}.r1`, queue: "mail", job: "mail", workspaceId: "w-1", correlationId: "req-1", payload: { n: 1 }, dueAt: null }
 const PASSING = Object.assign(new Error("the provider is away"), { code: "ECONNRESET" })
+const SINCE = new Date("2025-12-31T23:00:00.000Z")
+const full = (): Promise<never> => Promise.reject(new JobNotNow({ afterMs: 5000, reason: "full" }))
 const parkedOf = (alerts: readonly FlowAlert[]): readonly ParkedFlowAlert[] => alerts.filter((alert) => alert.kind !== "flow-long")
 const isFencedOut = (cause: unknown): boolean => cause instanceof JobsError && cause.code === JOBS_ERROR_CODES.FencedOut
 const settle = (): Promise<void> => new Promise((resolve) => { setImmediate(resolve) })
@@ -23,7 +26,7 @@ const world = (answers: Readonly<Record<string, () => unknown[]>> = {}, options:
     const host = new RecordingHost()
     const picked: (readonly [string, number])[] = []
     const measured = { logger: host.logger, clock: host.clock, timer: host.timer, correlation: host.correlation, metrics: { backlog: host.metrics.backlog, pickedUp: (queue: string, seconds: number): void => { picked.push([queue, seconds]) } } }
-    const database = new RecordingDatabase({ job_take: () => [claimRow()], job_complete: () => [{}], job_fail: () => [{}], job_park: () => [{ alert_due: true, given_up: true, told: false }], job_long_alert_due: () => [{}], job_heartbeat: () => [{}], ...answers })
+    const database = new RecordingDatabase({ job_take: () => [claimRow()], job_complete: () => [{}], job_fail: () => [{}], job_put_back: () => [{ since: SINCE }], job_park: () => [{ alert_due: true, given_up: true, told: false }], job_long_alert_due: () => [{}], job_heartbeat: () => [{}], ...answers })
     const claims = new JobClaimService({ manager: database.manager, schema: "app_jobs" }, measured, { id: "worker-1", leaseMs: 60_000 })
     const alerts: FlowAlert[] = []
     const ears = { deaf: false }
@@ -101,6 +104,34 @@ test("a failure that passes waits as the ladder says, also when it could not be 
     silent.runner.add(new SpecProcessor(() => Promise.reject(PASSING)))
     assert.deepEqual(await silent.runner.run(DELIVERY), { afterMs: 5000, reason: "ladder" })
     assert.deepEqual(silent.events(), [JOBS_LOG_EVENTS.DeliveryFailed, JOBS_LOG_EVENTS.FailureNotRecorded])
+})
+
+test("a job that finds no place is put back, also on its last start and in a process that stops, and nobody is told", async () => {
+    const { runner, host, database, calls, alerts } = world({ job_take: () => [claimRow({ starts: 4 })] })
+    runner.add(new SpecProcessor(full))
+    runner.onModuleDestroy()
+    assert.deepEqual(await runner.run(DELIVERY), { afterMs: 5000, reason: "not-now" })
+    assert.deepEqual(database.argsOf("job_put_back"), [[JOB_ID, 3, "full", host.at, new Date(host.at.getTime() + 5000)]])
+    assert.deepEqual([calls(), alerts], [["job_take", "job_put_back"], []])
+    assert.deepEqual(host.lines, [{ level: "info", event: JOBS_LOG_EVENTS.PutBack, fields: { jobId: JOB_ID, queue: "mail", job: "mail", reason: "full", afterMs: 5000, since: SINCE } }])
+})
+
+test("one that asks to wait after it had begun an act has failed, and says which act", async () => {
+    const { runner, database, calls } = world()
+    runner.add(new SpecProcessor(() => { beginAct(`${JOB_ID}:send`); return full() }))
+    assert.deepEqual(await runner.run(DELIVERY), { afterMs: 5000, reason: "ladder" })
+    assert.deepEqual(calls(), ["job_take", "job_fail"])
+    assert.equal(database.argsOf("job_fail")[0]?.[2], `JOBS_NOT_NOW_REFUSED: the work asked to wait (full) after this start had begun the outside act ${JOB_ID}:send, so the start counts`)
+})
+
+test("a put-back that lost its claim, or could not be written, leaves the start counted and comes back", async () => {
+    const answered = async (put: () => unknown[]): Promise<unknown> => {
+        const { runner, calls } = world({ job_put_back: put })
+        runner.add(new SpecProcessor(full))
+        return [(await runner.run(DELIVERY))?.reason, calls()]
+    }
+    assert.deepEqual(await answered(() => []), ["held", ["job_take", "job_put_back"]])
+    assert.deepEqual(await answered(() => { throw new Error("away") }), ["unrecorded", ["job_take", "job_put_back"]])
 })
 
 test("a defect, the last start, a job whose every worker died, a refused payload and a job nobody runs are set aside, each with one alert", async () => {
@@ -267,7 +298,7 @@ const measuring = (metrics: Partial<JobsMetrics>, answers: Readonly<Record<strin
     const host = new RecordingHost()
     const runs: JobRun[] = []
     const full: JobsHost = { logger: host.logger, clock: host.clock, timer: host.timer, correlation: host.correlation, metrics: { ...host.metrics, settled: (run) => { runs.push(run) }, ...metrics } }
-    const database = new RecordingDatabase({ job_take: () => [claimRow()], job_complete: () => [{}], job_fail: () => [{}], job_park: () => [{ alert_due: false, given_up: false, told: true }], ...answers })
+    const database = new RecordingDatabase({ job_take: () => [claimRow()], job_complete: () => [{}], job_fail: () => [{}], job_put_back: () => [{ since: SINCE }], job_park: () => [{ alert_due: false, given_up: false, told: true }], ...answers })
     const claims = new JobClaimService({ manager: database.manager, schema: "app_jobs" }, full, { id: "worker-1", leaseMs: 60_000 })
     const queues = { add: (): void => undefined, addScheduler: (): void => undefined, worked: () => [] }
     const runner = new JobRunnerService({ worker: { leaseMs: 60_000, build: "b1" } }, claims, queues, { raise: () => Promise.resolve() }, full)
@@ -275,7 +306,7 @@ const measuring = (metrics: Partial<JobsMetrics>, answers: Readonly<Record<strin
     return { host, runs, run: () => runner.run(DELIVERY) }
 }
 
-test("each start that ends is told once: done, tried again, set aside, or lost to another worker", async () => {
+test("each start that ends is told once: done, tried again, put back, set aside, or lost to another worker", async () => {
     const outcomes = async (answers: Readonly<Record<string, () => unknown[]>>, work: () => Promise<void>): Promise<readonly JobRun[]> => {
         const { run, runs } = measuring({}, answers, work)
         await run()
@@ -286,6 +317,7 @@ test("each start that ends is told once: done, tried again, set aside, or lost t
     assert.deepEqual(await outcomes({}, () => Promise.resolve()), [{ ...start, outcome: "done", seconds: 1.5 }])
     assert.deepEqual(await outcomes({}, () => Promise.reject(PASSING)), [{ ...start, outcome: "retried", seconds: 1.5, failureClass: "transient", cause: PASSING }])
     assert.deepEqual(await outcomes({}, () => Promise.reject(broken)), [{ ...start, outcome: "parked", seconds: 1.5, failureClass: "code", cause: broken }])
+    assert.deepEqual(await outcomes({}, full), [{ ...start, outcome: "put-back", seconds: 1.5 }])
     assert.deepEqual(await outcomes({ job_complete: () => [] }, () => Promise.resolve()), [{ ...start, outcome: "lost", seconds: 1.5 }])
 })
 

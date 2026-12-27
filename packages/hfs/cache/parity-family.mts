@@ -10,19 +10,20 @@
 // A build step's verdict (green, or red with its finding) is a record of `check/build`, never an artifact, keyed on what the step builds from (`buildStepKey`):
 // its command and environment, the Node major, the tracked files of what it builds and the root's, and the lockfile installs its manifests resolve. The
 // database step's is keyed on the migration chain, the scratch image, the entity list's import closure and the packages it loads, the engine manifest, the
-// db rules' baseline at the merge-base and the @starci/hfs that judges (`databaseStepKey`). An unchanged key reuses the verdict; a step killed, timed out or
+// SQL sources of the back end, what the db rules read from git (db-family.mts dbKeyExtras) and the code of the drift check the app installs (`databaseStepKey`). An unchanged key reuses the verdict; a step killed, timed out or
 // without a database stores none. The audit asks the registry's advisories, which change without the tree: it runs whole on every run that selects it.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { loadTypescript } from '../runtime/scripts/lib/package-at.mjs';
 import { ENTITY_LIST } from '../db/entity-list.mjs';
 import { inCacheDir } from './content-index.mjs';
-import { baseInputs, dbMergeBase, isDbInput } from './db-family.mjs';
+import { dbKeyExtras, dbMergeBase, isDbInput } from './db-family.mjs';
 import { combineHashes } from './hash.mjs';
+import { judgeDigest } from './judge-digest.mjs';
 import { compilerOptionsOf, resolveReferences } from './import-graph.mjs';
 import { canonicalJson } from './jsonl.mjs';
 import { lockClosure, lockClosureOf, readsContext } from './package-closure.mjs';
@@ -132,7 +133,14 @@ export function shellArgv(command: string, platform: NodeJS.Platform = process.p
 const tailOf = (text: string): string => text.split('\n').map((line) => line.trim()).filter(Boolean).slice(-5).join(' | ').slice(0, 600);
 
 /** The version of the @starci/hfs that runs: the db rules and `app db drift` it judges with. */
-const HFS_VERSION = String((JSON.parse(fs.readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf8')) as { version?: unknown }).version ?? 'unknown');
+const SQL_SOURCE = /^be\/src\/.+\.(?:sql|entity)\.[cm]?tsx?$/u;
+
+/** The digest of the drift check the step runs (`npx starci` takes the app's installed @starci/hfs, else this one's); null when it cannot be told. */
+function driftJudge(root: string): string | null {
+  const installed = ['db/drift.mjs', 'runtime/scripts/hfs/rules/database.mjs'].map((file) => path.join(root, 'node_modules', '@starci', 'hfs', file));
+  const entries = installed.every((file) => fs.existsSync(file)) ? installed.map((file) => pathToFileURL(file)) : [new URL('../db/drift.mjs', import.meta.url)];
+  return judgeDigest(root, [...entries, new URL('./parity-family.mjs', import.meta.url)]);
+}
 
 /** What a step key is made of: the digest and the tracked files it holds (the ones a run must leave unedited for its verdict to be stored). */
 export interface StepKey {
@@ -212,14 +220,18 @@ function engineManifest(session: CheckSession): string[] {
 /**
  * The key of the database step (`npm run db:lint`, `app db drift`): its command and environment, the db rules' inputs (hfs.json, `db/` and its migration chain,
  * `supabase/`, every `.sql`) and their baseline at the merge-base, the scratch database image, the entity list's import closure and the engine manifest, the
- * installs the drift check loads (the closure's packages, typeorm, typescript, pg) and the @starci/hfs that judges.
+ * installs the drift check loads (the closure's packages, typeorm, typescript, pg) and the code that judges, never a package version. Undefined when that code cannot
+ * be told: the step then runs and stores nothing.
  */
-export function databaseStepKey(session: CheckSession, step: ParityStep, base: string = dbMergeBase(session.root)): StepKey {
+export function databaseStepKey(session: CheckSession, step: ParityStep, base: string = dbMergeBase(session.root)): StepKey | undefined {
+  const judge = driftJudge(session.root);
+  const extras = dbKeyExtras(session.root, base);
+  if (judge === null || extras === null) return undefined;
   const entities = entityClosure(session);
   const manifest = engineManifest(session);
-  const files = [...new Set([...session.index.paths.filter((file) => !inCacheDir(file) && (isDbInput(file) || file === 'be/tsconfig.json' || manifest.includes(file))), ...entities.files])].sort();
+  const files = [...new Set([...session.index.paths.filter((file) => !inCacheDir(file) && (isDbInput(file) || SQL_SOURCE.test(file) || file === 'be/tsconfig.json' || manifest.includes(file))), ...entities.files])].sort();
   const installs = lockClosureOf(session.root, [...entities.packages, 'typeorm', 'typescript', 'pg']);
-  return keyOf(step, session, files, installs, { '#hfs': HFS_VERSION, '#base-inputs': baseInputs(session.root, base) });
+  return keyOf(step, session, files, installs, { '#drift': judge, ...Object.fromEntries(Object.entries(extras).map(([name, value]) => [`#${name}`, value])) });
 }
 
 /** A verdict worth keeping: the step ran to its own exit (no spawn error, no signal or kill status), green or red. */

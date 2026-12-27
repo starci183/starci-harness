@@ -30,6 +30,7 @@ import { FakesHost } from "../fakes/framework/host"
 import { buildWiring, RUN_DIRECTORY, secretOf } from "../nest/wiring"
 import type { AttachRequest, Namespace, RunInfra } from "../stack/contracts"
 import { namespaceOf, runToken } from "../stack/namespace"
+import { startedImages } from "../stack/started-images"
 import { removeSiblings, startSiblings } from "./siblings"
 import type { StartedSibling } from "./siblings"
 import { writeRunState } from "./context"
@@ -329,7 +330,12 @@ export const setupWorld = async (config: AnyTestWorldConfig, rootDirectory: stri
     const count = slotCountOf(config, Math.max(1, ...Object.values(asked)))
     try {
         slots.push(...(await provisionSlots(count, (slot) => setupSlot(plan, slot), (message) => process.stderr.write(`${message}\n`))))
-        writeRunState(plan.runId, slots.map((entry) => entry.context), Object.fromEntries(Object.entries(asked).map(([kind, workers]) => [kind, Math.min(workers, slots.length)])))
+        writeRunState(
+            plan.runId,
+            slots.map((entry) => entry.context),
+            Object.fromEntries(Object.entries(asked).map(([kind, workers]) => [kind, Math.min(workers, slots.length)])),
+            startedImages({ services: plan.images, siblings: plan.siblingImages, cluster: config.k3d?.enable === true }),
+        )
         return { runId: plan.runId, slots, config }
     } catch (cause) {
         for (const made of slots) await disposeSlot(made)

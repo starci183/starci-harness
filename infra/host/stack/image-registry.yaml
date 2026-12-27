@@ -1,0 +1,17 @@
+name: ${STARCI_HOST_PROJECT:-starci}
+
+services:
+  image-registry:
+    image: registry:3.0.0@sha256:6c5666b861f3505b116bb9aa9b25175e71210414bd010d92035ff64018f9457e
+    container_name: ${STARCI_HOST_PROJECT:-starci}-image-registry
+    restart: unless-stopped
+    environment:
+      OTEL_TRACES_EXPORTER: none
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - image-registry-storage:/var/lib/registry
+
+volumes:
+  image-registry-storage:
+    name: ${STARCI_HOST_PROJECT:-starci}-image-registry-storage

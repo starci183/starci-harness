@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { slash } from '../../lib/path-key.mjs';
-import { readJsonFile as readJson } from '../../lib/json.mjs';
+import { unpinnedManifestOr } from '../../lib/unpinned-manifest.mjs';
 import { isInside } from '../../lib/walk.mjs';
 import { createSlotResolver, openHfs, readRepoDeclaration } from '../slots.mjs';
 import { ROOT_PACKAGE_SLOTS, rootPackageRecord, rootWorkspaceDirectories } from './root-packages.mjs';
@@ -246,7 +246,7 @@ function workspaceDirectories(root: string, { packageRoot: appPackageRoot = root
     if (visited.has(packageRoot)) continue;
     visited.add(packageRoot);
     const sideRoot = side !== null && packageRoot === root;
-    const pkg: PackageManifest | null = readJson(path.join(sideRoot ? appPackageRoot : packageRoot, 'package.json'));
+    const pkg: PackageManifest | null = unpinnedManifestOr(path.join(sideRoot ? appPackageRoot : packageRoot, 'package.json'));
     const walk: WorkspaceWalk = { root, appPackageRoot, packageRoot, sideRoot, side, repository, state: { directories, queue } };
     admitPackageWorkspaces(walk, pkg);
     admitFileDependencies(walk, pkg);
@@ -397,11 +397,11 @@ function derivedGrammar(root: string, packageRoot: string, workspaces: string[],
   // declares the Grammar package is a consumer, and so is the app root's manifest when it does.
   const declaresGrammar = (pkg: PackageManifest | null): boolean => Boolean(pkg && [pkg.dependencies, pkg.peerDependencies, pkg.devDependencies].some(section => section && Object.hasOwn(section, contract.package)));
   const appManifest = slash(path.relative(root, path.join(packageRoot, 'package.json')));
-  const consumerManifests = declaresGrammar(readJson(path.join(packageRoot, 'package.json'))) ? [appManifest] : [];
+  const consumerManifests = declaresGrammar(unpinnedManifestOr(path.join(packageRoot, 'package.json'))) ? [appManifest] : [];
   for (const workspace of workspaces) {
     if (!workspace.startsWith('packages/') && !workspace.startsWith('apps/')) continue;
     const manifest = `${workspace}/package.json`;
-    const pkg = readJson(path.join(root, ...manifest.split('/')));
+    const pkg = unpinnedManifestOr(path.join(root, ...manifest.split('/')));
     if (declaresGrammar(pkg)) consumerManifests.push(manifest);
   }
   if (!consumerManifests.length) return null;

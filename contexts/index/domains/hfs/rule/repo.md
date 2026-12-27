@@ -70,4 +70,5 @@
 - What does HFS_DOCS_SITE_UNDECLARED require? `contexts/hfs/rule/repo/R452.yaml`
 - What does HFS_DIST_CHECK_FAILED require? `contexts/hfs/rule/repo/R453.yaml`
 - What does HFS_IMPORTS_FIRST require? `contexts/hfs/rule/repo/R462.yaml`
+- What does HFS_TECH_DEBT require? `contexts/hfs/rule/repo/R467.yaml`
 - What does HFS_DOC_NOT_ENGLISH require? `contexts/hfs/rule/repo/R96.yaml`

@@ -27,8 +27,11 @@ const DOWNLOAD_ARTIFACT = 'actions/download-artifact@d3f86a106a0bac45b974a628896
 // on a full run alone, so a report run analyses and uploads but its findings never fail it.
 const FULL_RUN = "needs.plan.outputs.full == 'true'";
 const reportRun = (gate: 'sonar' | 'codecov'): string => `needs.plan.outputs.${gate} == 'report'`;
-const runsOn = (gate: 'sonar' | 'codecov'): string => `\${{ !cancelled() && (${FULL_RUN} || ${reportRun(gate)}) }}`;
-const JUDGES = `\${{ !cancelled() && ${FULL_RUN} }}`;
+/** A push of dev or main: the Sonar server is asked there on every run (cache/outside-gates.mts), and its gate judges where the branch profile does not only report it. */
+const OUTSIDE_RUN = "needs.plan.outputs.outside == 'true'";
+const sonarRuns = `${FULL_RUN} || ${reportRun('sonar')} || ${OUTSIDE_RUN}`;
+const runsOn = (gate: 'sonar' | 'codecov'): string => `\${{ !cancelled() && (${gate === 'sonar' ? sonarRuns : `${FULL_RUN} || ${reportRun(gate)}`}) }}`;
+const JUDGES = `\${{ !cancelled() && (${FULL_RUN} || (${OUTSIDE_RUN} && needs.plan.outputs.sonar != 'report')) }}`;
 
 /**
  * A run step of a gate the app declares off (`gates`, contexts/lane/lint/gate-off-shown.yaml): one echo that says `off (declared: <reason>)`, as the double-quoted YAML scalar of its line, so the job
@@ -53,7 +56,8 @@ function planBranchProfiles(profiles: BranchProfiles): string {
 }
 
 /** The push filter lines of the profile branches (block-sequence entries under on.push.branches), or nothing. */
-const pushProfileBranches = (profiles: BranchProfiles): string => Object.keys(profiles.profiles).map((branch) => `      - ${JSON.stringify(branch)}`).join('\n');
+/** The template names dev itself (CI runs on every push of dev), so a dev profile adds no second entry. */
+const pushProfileBranches = (profiles: BranchProfiles): string => Object.keys(profiles.profiles).filter((branch) => branch !== 'dev').map((branch) => `      - ${JSON.stringify(branch)}`).join('\n');
 
 /** Codecov uploads on every full run and on a push to a branch whose profile reports codecov, with its required authentication; a missing report, an unavailable endpoint or a rejected upload fails the job. */
 function codecovSteps(lcovReport: string, codecov: Declaration): string {
@@ -84,7 +88,7 @@ function sonarJob(sonar: Declaration, lcovReport: string, lcovArtifact: string, 
   const header = [
     '  sonar:',
     '    needs: [plan, lint, coverage]',
-    `    if: \${{ ${FULL_RUN} || ${reportRun('sonar')} }}`,
+    `    if: \${{ ${sonarRuns} }}`,
     `    timeout-minutes: ${timeout}`,
     `    runs-on: ${ciRunsOn}`,
     '    env:',
@@ -315,7 +319,7 @@ function ciJobSettings(declaration: Declaration, source: CiSource | undefined, s
  */
 export function verifyShards(scopes: readonly string[], off: Partial<Record<ProfileGate, string>> = {}): string {
   // A gate the app declares off writes no records, so the nightly verify has no shard for it.
-  const gates = ['hfs', 'secrets', 'format', 'db', 'wiring', 'types', 'test', 'build'].filter((gate) => off[gate as ProfileGate] === undefined);
+  const gates = ['hfs', 'secrets', 'format', 'db', 'types', 'test'].filter((gate) => off[gate as ProfileGate] === undefined);
   return [...gates.map((gate) => `--gate ${gate}`), ...(off.lint === undefined ? scopes.map((side) => `--gate lint --side ${side}`) : [])].map((args) => `          - ${JSON.stringify(args)}`).join(String.fromCharCode(10));
 }
 
@@ -384,7 +388,7 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
     // wire types are gitignored, so a fresh checkout has none, and the hfs family refuses their absence (FE_WIRE_GENERATED) and locked the release gate every night.
     ciVerifyCodegen: sideDeclared(app, 'fe') ? ['      - name: generate the wire types', "        if: ${{ !startsWith(matrix.args, '--gate lint') }}", '        run: ' + exampleCommand(source, 'npm run codegen --silent')].join('\n') : '',
     ciFormatRun: run('format', 'npx --no-install starci app check --gate format --env prod'),
-    ciWiringRun: run('wiring', 'npx --no-install starci app check --gate wiring --env prod'),
+    ciBootRun: 'npx --no-install starci app ci boot',
     ciTypecheckRun: run('types', 'npm run typecheck'),
     ciTestRun: run('test', 'npm test -- --ci --forceExit --cacheDirectory .jest-cache --shard=${{ matrix.shard }}/' + String(settings.testShardTotal)),
     ciBuildBeRun: run('build', 'npm run build:be'),
@@ -414,7 +418,7 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
     ])].join('\n'),
     codecovSteps: codecovSteps(lcovReport, codecov),
     verdictSonarNeed: sonar ? ', sonar' : '',
-    verdictSonarCheck: sonar ? `\n          if [[ "$CHECKS" == true && ( "$FULL" == true || "$SONAR" == report ) ]]; then expect sonar success; else expect sonar idle; fi` : '',
+    verdictSonarCheck: sonar ? `\n          if [[ "$CHECKS" == true && ( "$FULL" == true || "$SONAR" == report || "$OUTSIDE" == true ) ]]; then expect sonar success; else expect sonar idle; fi` : '',
     sonarJob: sonarJob(sonar, lcovReport, lcovArtifact, nodeMajor, settings.timeoutSonar as string, scopes, libraries, runsOnVariables.ciRunsOn as string),
     lcovArtifact,
   };

@@ -97,6 +97,45 @@ test('the list runner lints the list with the ESLint of the side in one process 
   assert.deepEqual(byName.get('good.js'), []);
 });
 
+test('files that owe some rules only are judged by these alone, each group by its own, with the types or without them, and every other file whole', async (context) => {
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-lint-list-only-'));
+  context.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+  fs.symlinkSync(path.join(import.meta.dirname, '..', 'node_modules'), path.join(cwd, 'node_modules'), 'junction');
+  fs.writeFileSync(path.join(cwd, 'package.json'), '{"name":"side","private":true}');
+  fs.writeFileSync(path.join(cwd, 'tsconfig.json'), '{"compilerOptions":{"strict":true},"include":["*.ts"]}');
+  fs.writeFileSync(path.join(cwd, 'eslint.config.mjs'), `import parser from '@typescript-eslint/parser';
+const says = (text) => ({ create: (context) => ({ Program: (node) => context.report({ node, message: text(context) }) }) });
+const types = says((context) => (context.sourceCode.parserServices.program ? 'typed' : 'untyped'));
+export default [{ files: ['*.ts'], languageOptions: { parser, parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } }, plugins: { x: { rules: { types, one: says(() => 'one'), two: says(() => 'two') } } }, rules: { 'x/types': 'error', 'x/one': 'error', 'x/two': 'error' } }];
+`);
+  for (const file of ['a', 'b', 'c']) fs.writeFileSync(path.join(cwd, `${file}.ts`), 'export const value: number = 1;\n');
+  const judged = async (files: string[], only: { rules: string[]; files: string[]; untyped: boolean }[]): Promise<Record<string, string[]>> => {
+    const linted = await runLinter({ cwd, pkg: 'eslint', bin: 'eslint', args: ['--format', 'json'], list: files, only }, nativeTestNode);
+    assert.equal(linted.error, undefined);
+    return Object.fromEntries((linted.results ?? []).map((result) => [path.basename(result.filePath), result.messages.map((message: { message: string }) => message.message).sort()]));
+  };
+  assert.deepEqual(await judged(['a.ts', 'b.ts', 'c.ts'], [{ rules: ['x/one', 'x/types'], files: ['a.ts'], untyped: false }, { rules: ['x/two'], files: ['b.ts'], untyped: false }]), { 'a.ts': ['one', 'typed'], 'b.ts': ['two'], 'c.ts': ['one', 'two', 'typed'].sort() });
+  assert.deepEqual(await judged(['a.ts', 'b.ts'], [{ rules: ['x/types'], files: ['a.ts', 'b.ts'], untyped: true }]), { 'a.ts': ['untyped'], 'b.ts': ['untyped'] });
+});
+
+test('what a rule was handed of other files lies beside the findings of the file it judged, in the report and in the journal', async (context) => {
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-lint-list-notes-'));
+  context.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+  fs.symlinkSync(path.join(import.meta.dirname, '..', 'node_modules'), path.join(cwd, 'node_modules'), 'junction');
+  fs.writeFileSync(path.join(cwd, 'package.json'), '{"name":"side","private":true}');
+  // the note a canon writes: linted file, rule, then the files by their absolute paths
+  fs.writeFileSync(path.join(cwd, 'eslint.config.mjs'), `const posix = (file) => file.replaceAll('\\\\', '/');
+const reads = (globalThis[Symbol.for('starci.foreign-reads')] ??= new Map());
+const goes = { create: (context) => { if (context.filename.endsWith('a.js')) reads.set(posix(context.filename), new Map([[context.id, new Set([posix(import.meta.dirname) + '/lib/b.js', posix(import.meta.dirname) + '/../kit/c.js', '*'])]])); return {}; } };
+export default [{ files: ['**/*.js'], plugins: { x: { rules: { goes } } }, rules: { 'x/goes': 'error' } }];
+`);
+  for (const file of ['a.js', 'free.js']) fs.writeFileSync(path.join(cwd, file), 'export const value = 1;\n');
+  const journal = path.join(cwd, 'journal.jsonl'), notes = { 'x/goes': ['*', '../kit/c.js', 'lib/b.js'] };
+  const linted = await runLinter({ cwd, pkg: 'eslint', bin: 'eslint', args: ['--format', 'json'], list: ['a.js', 'free.js'], stream: { file: journal, batch: 1 } }, nativeTestNode);
+  assert.deepEqual((linted.results ?? []).map((result) => [path.basename(result.filePath), result['foreign']]), [['a.js', notes], ['free.js', {}]]);
+  assert.deepEqual(fs.readFileSync(journal, 'utf8').trim().split('\n').map((line) => { const { key, foreign } = JSON.parse(line) as { key: string; foreign: object }; return [key, foreign]; }), [['a.js', notes], ['free.js', {}]]);
+});
+
 const SNAPSHOT = { files: 3, byFile: { 'src/a.ts': [{ rule: 'starci-fe/duplicate-code', code: 'HFS_DUPLICATE_CODE', line: 2, column: 1, message: 'copy of src/b.ts' }] } };
 
 test('a run that asks for the project graph goes through the list runner, a whole side as the list `.`, and returns the snapshot the child wrote', async (context) => {
@@ -159,4 +198,20 @@ test('the list runner hands the snapshot of each named canon out after the lint,
   assert.ok(linted.results?.some((result) => path.basename(result.filePath) === 'good.js'));
   assert.deepEqual(Object.keys(linted.graph ?? {}), ['canon']);
   assert.deepEqual(linted.graph?.['canon'], { files: 1, byFile: { 'good.js': [{ rule: 'r', code: 'C', line: 1, column: 1, message: 'built 1 in true' }] } });
+});
+
+test('Stylelint status 2 with warnings reports findings, while fatal and invalid invocations never do', async (context) => {
+  const cwd = side(context);
+  const pkg = path.join(cwd, 'node_modules', 'stylelint');
+  fs.mkdirSync(pkg);
+  fs.writeFileSync(path.join(pkg, 'package.json'), JSON.stringify({ name: 'stylelint', bin: 'cli.mjs' }));
+  const results = [{ source: path.join(cwd, 'app.css'), warnings: [{ rule: 'color-no-invalid-hex', text: 'invalid color', severity: 'error', line: 1, column: 1 }] }];
+  const run = (status: number, stderr = JSON.stringify(results)) => runLinter({ cwd, pkg: 'stylelint', bin: 'stylelint', args: ['--formatter', 'json'] }, async () => ({ status, stderr, stdout: '', signal: null }));
+  const linted = await run(2);
+  assert.equal(linted.error, undefined);
+  assert.deepEqual(linted.results, results);
+  for (const status of [1, 64, 78]) assert.ok((await run(status)).error);
+  for (const malformed of ['invalid', '{}', '[]', '[{"warnings":[]}]', '[{"messages":[{}]}]']) assert.ok((await run(2, malformed)).error);
+  const eslint = await runLinter({ cwd, pkg: 'eslint', bin: 'eslint', args: [] }, async () => ({ status: 2, stderr: '', stdout: '[{"messages":[{}]}]', signal: null }));
+  assert.ok(eslint.error);
 });

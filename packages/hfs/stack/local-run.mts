@@ -64,6 +64,12 @@ export function grantEnvironment(ctx: StackContext, local: LocalConfig): Record<
   return Object.fromEntries(local.grants.map((grant) => [`STACK_GRANT_${grant.name.toUpperCase().replaceAll('-', '_')}`, grantDirectory(directory, grant.name).replaceAll('\\', '/')]));
 }
 
+/** Pin Docker and Buildx to the local default socket even on a workstation that also manages remote builders. */
+export function localEngine(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const local = Object.fromEntries(Object.entries(env).filter(([key]) => !/^(?:DOCKER_HOST|DOCKER_CONTEXT|BUILDKIT_HOST|BUILDX_BUILDER|STARCI_BUILDER_HOST|COMPOSE_BAKE)$/iu.test(key)));
+  return { ...local, DOCKER_CONTEXT: 'default', BUILDX_BUILDER: 'default', COMPOSE_BAKE: 'false' };
+}
+
 /** The docker compose argv of the environment's project and files. */
 export const composeArgs = (local: LocalConfig, args: readonly string[]): string[] =>
   ['compose', '-p', local.project, ...local.composeFiles.flatMap((file) => ['-f', file]), ...args];
@@ -73,7 +79,7 @@ export async function compose(ctx: StackContext, local: LocalConfig, args: reado
   const bare = local.composeEnv.filter((item) => !Object.hasOwn(values, item.name)).map((item) => item.name);
   // A command that creates or enters a container needs the real values; the others only interpolate the file, where a placeholder does.
   if (bare.length && ['up', 'exec', 'run', 'create', 'start', 'restart'].includes(String(args[0]))) throw refusal('STACK_LOCAL_COMPOSE_VALUES', `docker compose ${String(args[0])} needs the custody values of ${bare.join(', ')}`);
-  const env = { ...ctx.env, ...portEnvironment(local.ports), ...grantEnvironment(ctx, local), STACK_DATA_DIR: dataOf(ctx, local).replaceAll('\\', '/'), ...Object.fromEntries(bare.map((name) => [name, 'placeholder'])), ...values };
+  const env = localEngine({ ...ctx.env, ...portEnvironment(local.ports), ...grantEnvironment(ctx, local), STACK_DATA_DIR: dataOf(ctx, local).replaceAll('\\', '/'), ...Object.fromEntries(bare.map((name) => [name, 'placeholder'])), ...values });
   const argv = composeArgs(local, args);
   if (heavy && ctx.heavy) return ctx.heavy({ kind: 'build', label: `${local.project} ${label}`, cwd: local.repoRoot, argv: ['docker', ...argv], env });
   return ctx.spawn('docker', argv, { cwd: local.repoRoot, env, ...(input === undefined ? {} : { input }) });

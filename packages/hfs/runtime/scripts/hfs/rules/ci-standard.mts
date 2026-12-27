@@ -11,7 +11,7 @@
 //   no-world-layers        no run step runs an integration, e2e or contract suite (they run on request only, never in CI: R12)
 //   timeouts               every job declares timeout-minutes
 //   sha-pinned-actions     every remote `uses:` names a 40-hex commit sha (docker:// a sha256 digest; ./ local actions allowed)
-// An item never requires the step of a gate the app's stack declaration switches off (contexts/lane/lint/gate-off.yaml: coverage, test, wiring), since the managed templates render none.
+// Coverage and test may be absent when switched off. The boot step always runs to check declared roots even when ordinary wiring is off.
 // `ciStandardFindings({doc, file, scope})` is the pure core: scope `app-ci` (an app's managed .github/workflows/ci.yml: the example apps and every app through the
 // app check) or `runtime` (the runtime repository's own workflows, scripts/hfs/runtime-rules/runtime-ci-standard.mjs), each checking the items whose `covers` names it.
 import fs from 'node:fs';
@@ -26,7 +26,7 @@ import type { Parsed } from './rule-types.mjs';
 import { sideDeclared } from '../project-sides.mjs';
 import { declaredGatesOff, type ProfileGate } from '../../lib/stack-declaration.mjs';
 
-/** The gates the app's stack declaration switches off (contexts/lane/lint/gate-off.yaml): the render leaves their steps out, so an item never requires the step of an off gate. */
+/** The gates the app's stack declaration switches off (contexts/lane/lint/gate-off.yaml): each item accounts for the parts that remain mandatory. */
 type GatesOff = Partial<Record<ProfileGate, string>>;
 
 export const CI_STANDARD = 'CI_STANDARD';
@@ -183,29 +183,25 @@ function cacheSavedAlways(doc: Parsed, say: Parsed) {
   return out;
 }
 
-/** A command that runs a world layer: a jest project of the layer, a spec file of it, or an npm/pnpm/yarn script named for it (`test:e2e`, `e2e`, `test:integration:ci`). */
-const WORLD_RUN = /--selectProjects[ =]+(?:e2e|integration|contract)\b|\.(?:e2e|integration|contract)-spec\b|\b(?:npm|pnpm|yarn)\s+(?:run(?:-script)?\s+)?(?:[\w-]+:)*(?:e2e|integration|contract)(?::[\w-]+)*(?=\s|$|[;&|])/;
-
 function noWorldLayers(doc: Parsed, say: Parsed) {
   const out = [];
   for (const [id, job] of jobsOf(doc)) {
     for (const step of stepsOf(job)) {
       const command = runOf(step).split('\n').filter((line: string) => !/^\s*#/.test(line)).join('\n');
-      if (WORLD_RUN.test(command) || runsManualSuite(command)) out.push(say('no-world-layers', `job ${id}, step ${step.name ?? command.split('\n')[0].slice(0, 60)}: it runs an integration, e2e or contract suite; those run only on request on a local machine (npm run test:e2e), never in a workflow (R12)`));
+      if (runsManualSuite(command)) out.push(say('no-world-layers', `job ${id}, step ${step.name ?? command.split('\n')[0].slice(0, 60)}: it runs an integration, e2e or contract suite; those run only on request on a local machine (npm run test:e2e), never in a workflow (R12)`));
     }
   }
   return out;
 }
 
-const BOOT_PROOF = /\bapp check\b[^\n]*--gate[ =]wiring\b/;
+const BOOT_PROOF = /\bapp ci boot\b/;
 
-function bootProof(doc: Parsed, say: Parsed, off: GatesOff) {
-  if (off.wiring !== undefined) return [];
+function bootProof(doc: Parsed, say: Parsed) {
   const steps = record(doc.jobs?.fast) ? stepsOf(doc.jobs.fast) : [];
   const proof = steps.findIndex((step: Parsed) => BOOT_PROOF.test(runOf(step)));
   const typecheck = steps.findIndex((step: Parsed) => /\bnpm run typecheck\b/.test(runOf(step)));
   return proof < 0 || (typecheck >= 0 && proof > typecheck)
-    ? [say('boot-proof', 'the fast job runs the boot proof (starci app check --gate wiring) before its typecheck')]
+    ? [say('boot-proof', 'the fast job runs the boot proof (starci app ci boot) before its typecheck')]
     : [];
 }
 
@@ -300,7 +296,7 @@ export function ciStandardFindings({ doc, file, scope, standard = ciStandard(), 
   const say = (item: Parsed, why: string) => found(CI_STANDARD, file, `${CI_STANDARD} ${file}: [${item}] ${why} (knowledge/hfs/ci-standard.yaml)`, { item });
   const checks = {
     'job-shape': () => jobShape(doc, standard, say, off),
-    'boot-proof': () => bootProof(doc, say, off),
+    'boot-proof': () => bootProof(doc, say),
     'full-history-base-ref': () => fullHistory(doc, say),
     'heap-per-step': () => heapPerStep(doc, standard, say),
     'sonar-lint-per-side': () => sonarLintPerSide(doc, say),

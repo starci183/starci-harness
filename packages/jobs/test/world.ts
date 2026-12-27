@@ -1,3 +1,4 @@
+import assert from "node:assert/strict"
 import { execFile } from "node:child_process"
 import { randomBytes } from "node:crypto"
 import { readFile } from "node:fs/promises"
@@ -155,4 +156,10 @@ export const startWorld = async (): Promise<ProofWorld> => {
             await docker("rm", "--force", "--volumes", postgres.id, redis.id)
         },
     }
+}
+
+/** Holds when each start came no sooner after the one before than its pause, on the clock of the computer: the broker waits on that one, whatever the clock of the app says. */
+export const waited = (at: readonly number[], pauses: readonly number[]): void => {
+    const gaps = at.slice(1).map((instant, index) => instant - (at[index] ?? 0))
+    assert.ok(gaps.length === pauses.length && gaps.every((gap, index) => gap >= (pauses[index] ?? 0) - 5), `${JSON.stringify(gaps)} ms between the starts, not ${JSON.stringify(pauses)}`)
 }

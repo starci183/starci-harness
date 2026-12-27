@@ -4,6 +4,7 @@
 // The gate list comes from the optional `release:` block of .starcistacks/application-stacks.yaml, else from the app's managed package scripts.
 // Commands are argument arrays (never shell strings) run through ctx.spawn; a git tool call always goes through the same seam.
 // A row `app check` already judges takes the verdict of the green `app-check` row of the run (coveredBy); a row that still runs a heavy command goes through the governor (ctx.heavy).
+import { runsManualGate } from '../runtime/scripts/hfs/architecture/automatic-gates.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -91,42 +92,32 @@ export const rowCommand = (command: readonly string[], fresh: boolean, freshFami
 };
 const SCRIPT_GATES = ['format:check', 'typecheck', 'build:be', 'lint', 'db:lint', 'build:fe', 'test'];
 // The world layers (integration, e2e and contract: `test:integration`, `test:e2e`, `test:contract`) are no default row of the gate: they run only when someone asks for
-// them (`npm run test:e2e`), never from a hook, a workflow, a lane or this gate (R12). A row an app declares of its own under `release.gates` stays its own choice.
+// them (`npm run test:e2e`), never from a hook, a workflow, a lane or this gate (R12). This includes custom release rows.
 // An app with an entity list (db/entity-list.mts) checks its entities against the migrated schema: a row of every gate, declared or default.
-const DB_DRIFT_COMMAND: readonly string[] = ['npx', 'starci', 'app', 'db', 'drift'];
-const DB_DRIFT: Gate = { name: 'db-drift', command: [...DB_DRIFT_COMMAND], summary: null, env: {} };
+const DB_DRIFT: Gate = { name: 'db-drift', command: ['npx', 'starci', 'app', 'db', 'drift'], summary: null, env: {} };
 
 /**
  * The rows `starci app check` (whole run, `--env prod`) already judges, by gate name: the script or command the row runs by default and the family of `app check`
  * that judges it (contexts/lane/app-check/reads-ci.yaml). A row of this table whose command is the default one runs nothing when
  * the `app-check` row of the same run passed: it takes that row's verdict. A row an app declares with another command under one of these names still runs.
- * Not here, so always real rows: Sonar on the main project key (`app check` scans the derived `<key>-local`), and every row an app declares of its own (a world layer
- * among them, which no default row runs: R12).
+ * The release runs its typecheck script, both deployable builds and entity drift directly. Local types alone cannot certify them.
+ * Not here, so always real rows: Sonar on the main project key (`app check` scans the derived `<key>-local`), and every row an app declares of its own, and the audit: it asks the registry,
+ * which `app check` does on a person's computer only when `--gate audit` names it (cache/outside-gates.mts), so the release's `audit` row is always a real row.
  */
-const COVERED: ReadonlyMap<string, { script?: string; command?: readonly string[]; family: string; needsDatabase?: boolean }> = new Map([
+const COVERED: ReadonlyMap<string, { script: string; family: string }> = new Map([
   ['format-check', { script: 'format:check', family: 'format (Prettier over every tracked file)' }],
-  ['typecheck', { script: 'typecheck', family: 'types and build (the CI typecheck script and the tsc programs)' }],
-  ['build-be', { script: 'build:be', family: 'build (build:be)' }],
-  ['build-fe', { script: 'build:fe', family: 'build (each build fe)' }],
   ['lint', { script: 'lint', family: 'lint (ESLint per side and stylelint)' }],
   ['db-lint', { script: 'db:lint', family: 'db (the database rules)' }],
   ['test', { script: 'test', family: 'test (the unit specs, the merged coverage and its per-file threshold)' }],
-  ['audit', { family: 'audit (the production dependency audit)' }],
-  ['db-drift', { command: DB_DRIFT_COMMAND, family: 'build (the database migration checks and the entity drift)', needsDatabase: true }],
 ]);
-/** The warning `app check` prints when its host had no database for the migration step: the drift row was not judged then. */
-const DATABASE_SKIPPED = 'CI_PARITY_DB_SKIPPED';
 
 const sameCommand = (left: readonly string[], right: readonly string[]): boolean => left.length === right.length && left.every((word, index) => word === right[index]);
 
 /** What `app check` judges for this row, or null when the row is not one it covers (another name, or another command under a covered name). */
-export function coveredBy(gate: Gate): { family: string; needsDatabase: boolean } | null {
+export function coveredBy(gate: Gate): { family: string } | null {
   const covered = COVERED.get(gate.name);
   if (!covered || gate.teardownOf || gate.provider || gate.runDirectly) return null;
-  const same = covered.script ? sameCommand(gate.command, ['npm', 'run', covered.script])
-    : covered.command ? sameCommand(gate.command, covered.command)
-      : (gate.command[0] === 'npm' && gate.command[1] === 'audit') || (gate.command[0] === 'npx' && gate.command.slice(1, 5).join(' ') === '--no-install starci app audit');
-  return same ? { family: covered.family, needsDatabase: covered.needsDatabase === true } : null;
+  return sameCommand(gate.command, ['npm', 'run', covered.script]) ? { family: covered.family } : null;
 }
 
 /** The kind of heavy slot a row's command asks the governor for, or null for a row that is no heavy child: `starci` verbs govern their own steps, `npm audit` is a registry call. */
@@ -254,7 +245,7 @@ function gatesOf(list: unknown, problems: string[]): Gate[] {
 }
 
 /** Judges the optional `release:` block. Absence is fine (defaults). Returns { config } or { problems }. */
-export function normalizeRelease(block: unknown, scripts: Record<string, unknown> | undefined = {}, services: Services = {}, options: { example?: boolean; entities?: boolean; repository?: string } = {}): { config: ReleaseConfig; problems?: undefined } | { config?: undefined; problems: string[] } {
+export function normalizeRelease(block: unknown, scripts: Record<string, unknown> | undefined = {}, services: Services = {}, options: { root?: string; example?: boolean; entities?: boolean; repository?: string } = {}): { config: ReleaseConfig; problems?: undefined } | { config?: undefined; problems: string[] } {
   const given = block ?? {};
   if (!plain(given)) return { problems: ['release: must be a mapping'] };
   const raw: Record<string, any> = given; // reason: the release block is YAML parsed from disk; every field is judged below
@@ -272,6 +263,9 @@ export function normalizeRelease(block: unknown, scripts: Record<string, unknown
   const quality = releaseServices(services, options);
   const audit = auditGate(quality.audit);
   const gates = raw.gates === undefined ? defaultGates(scripts, audit, options.entities === true) : gatesOf(raw.gates, problems);
+  for (const gate of gates) {
+    if (runsManualGate(gate.command, scripts, options.root)) problems.push(`release.gates: ${gate.name} invokes a manual suite or has an unresolved npm target. Run integration, e2e and contract locally only on request (R12).`);
+  }
   if (raw.gates !== undefined && audit && !gates.some((gate) => gate.name === 'audit')) gates.push(audit);
   if (raw.gates !== undefined && options.entities === true && !gates.some((gate) => gate.name === DB_DRIFT.name)) gates.push(DB_DRIFT);
   return problems.length === 0 ? { config: { gates, tagPrefix, defaultBranch, requireCi, services: quality } } : { problems };
@@ -504,7 +498,7 @@ export function inspect(ctx: VerbContext, config: ReleaseConfig, options: { sour
 /** What the plan says a row does: reuses the `app-check` verdict, or runs (and how). */
 function dispositionOf(gate: Gate, appCheck: Gate | undefined): string {
   const covered = appCheck && appCheck !== gate ? coveredBy(gate) : null;
-  if (covered) return `reuses the ${appCheck?.name} verdict, runs no command: ${covered.family}${covered.needsDatabase ? `; runs governed instead when ${appCheck?.name} had no database (${DATABASE_SKIPPED})` : ''}`;
+  if (covered) return `reuses the ${appCheck?.name} verdict, runs no command: ${covered.family}`;
   if (appCheck === gate) return 'runs: app check governs each of its own steps';
   const kind = heavyKindOf(gate);
   if (kind === null) return 'runs as a plain child: it is no heavy command';
@@ -579,15 +573,13 @@ function writeRecord(ctx: VerbContext, { head, tag, results, recordPath, require
 
 /**
  * The row a covered gate takes from the green `app-check` row before it in the same run (same sha: the run is one clean HEAD, `assertUnmoved` judges it
- * stays): it runs nothing and carries that row's log, so the L4 record says which verdict it stands on. Null when the gate is no covered row, no
- * `app-check` row came green before it, or (the drift row) `app check` had no database to judge it on, and the gate then runs.
+ * stays): it runs nothing and carries that row's log, so the L4 record says which verdict it stands on. Otherwise the gate runs directly.
  * The row is not entered in the head's rows (`recordRow`): that file keeps rows that ran their own command, which an urgent push may reuse.
  */
 function reuseRow(gate: Gate, results: readonly GateRow[], head: string): GateRow | null {
   const covered = coveredBy(gate);
   const source = results.find((row) => row.pass && row.reusedFrom === undefined && row.command !== null && row.command === APP_CHECK_COMMAND.join(' ') && row.log !== null);
   if (!covered || !source || source.log === null) return null;
-  if (covered.needsDatabase && fs.readFileSync(source.log, 'utf8').includes(DATABASE_SKIPPED)) return null;
   const detail = `reused from ${source.name} (${covered.family}), no command run`;
   return { name: gate.name, command: gate.command.join(' '), pass: true, detail, seconds: 0, summary: null, log: source.log, logSha256: source.logSha256, env: [],
     reused: true, note: `judged by the ${source.name} row of this run on ${head.slice(0, 12)}: ${covered.family}`, reusedFrom: { gate: source.name, head, command: source.command, log: source.log, logSha256: source.logSha256 } };
@@ -678,11 +670,7 @@ export async function releaseGate(ctx: VerbContext, config: ReleaseConfig, optio
 } = {}): Promise<VerbResult> {
   // The gates the app declares off (contexts/lane/lint/gate-off-shown.yaml) are not rows of this release, each named in the plan and in the L4 record; the build rows stay.
   const off = offRows(ctx.cwd, ctx.env as NodeJS.ProcessEnv);
-  // The build family also owns the CI typecheck script and scratch database drift. Its absence leaves no verdict for these release rows.
-  const buildOff = off.entries.some((entry) => entry.gate === 'build');
-  const gates = config.gates.filter((gate) => !off.dropped.has(gate.name));
-  config = { ...config, gates: gates.map((gate) => buildOff && (ROW_GATE.get(gate.name) === 'build' || gate.name === 'db-drift' || gate.name === 'typecheck')
-    ? { ...gate, runDirectly: true } : gate) };
+  config = { ...config, gates: config.gates.filter((gate) => !off.dropped.has(gate.name)) };
   // Sonar is a row of the managed CI, so it is a row of the local gate whenever the app declares services.sonar; a missing token is a refusal, never a skip.
   if (config.services?.sonar && !off.dropped.has('sonar')) config = { ...config, gates: [...config.gates.filter((gate) => gate.name !== 'sonar'), sonarGate(config.services, ctx, options.execute === true)] };
   const credentialNames: string[] = config.gates.find(gate => gate.provider)?.credentialNames ?? ['SONAR_TOKEN', config.services?.sonar?.token].filter(Boolean);

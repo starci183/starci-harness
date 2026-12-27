@@ -1,7 +1,7 @@
 // schedule.mts - the plan of `starci app check` (contexts/lane/app-check/run.yaml): the steps of the run, what each waits for and its priority, declared once below.
 // `app check` is an orchestrator: it hands this plan to the CLI (steps.mts), which starts every step as soon as the steps it is `after` have ended, whatever they came to, so a
 // red family never stops another and one run reports every finding. Each step is a judge: it reads and decides, and every child it needs (a tsc program, an ESLint chunk, the jest
-// run, a build step, the boot proof) is a CLI command it asks for, all it needs at once. How many children run together, and what a waiting row of another check may take first,
+// run, a project check) is a CLI command it asks for, all it needs at once. How many children run together, and what a waiting row of another check may take first,
 // is the one pool's of the host to decide; the priority only orders the children of this run. The records each step writes stay its family's own folders (one writer each); the
 // fingerprint is taken once before the steps, the flush once after, and what the steps found is folded in the order of this list, whatever order they ended in.
 import { HEAVY_MEASURED, childrenInTurn, isDeferred, isMeasured, judgedRun, type HeavyNodeRun, type HeavyRunFacts } from '../runtime/scripts/api/node/run-node.mjs';
@@ -9,7 +9,7 @@ import type { JudgeStep, More, Orchestrate } from '../runtime/scripts/api/node/p
 import { commandRunOf, nodeRunOf, type CommandRun } from './steps.mjs';
 
 /** A step of the run: a family, a part of one, or a part of the run that reads the results of others. */
-export type StepId = 'prepare' | 'test' | 'types' | 'lint' | 'wiring' | 'analyses' | 'hfs' | 'format' | 'db' | 'checks' | 'audit' | 'coverage' | 'sonar' | 'ratchet' | 'build' | 'sonar-scan' | 'uiaudit';
+export type StepId = 'prepare' | 'test' | 'types' | 'lint' | 'analyses' | 'hfs' | 'format' | 'db' | 'checks' | 'audit' | 'coverage' | 'sonar' | 'ratchet' | 'sonar-scan' | 'uiaudit';
 
 /** One step: what must have ended before it starts, and the place of its children in the queue. */
 export interface StepSpec {
@@ -22,7 +22,7 @@ export interface StepSpec {
 }
 
 /** What reads the sources, the generated code and the built packages: a step that writes any of them in place comes after all of these. */
-const READERS = ['test', 'types', 'lint', 'wiring', 'analyses', 'hfs', 'ratchet'] as const;
+const READERS = ['test', 'types', 'lint', 'analyses', 'hfs', 'ratchet'] as const;
 
 /**
  * The steps of `app check` with what each waits for and its priority. A step waits only for what it reads or would disturb:
@@ -30,9 +30,7 @@ const READERS = ['test', 'types', 'lint', 'wiring', 'analyses', 'hfs', 'ratchet'
  *   - coverage (CI's coverage step) and sonar (the baselines) read the coverage the test family merged: after test.
  *   - ratchet reads the lint records of this run: after lint.
  *   - hfs reads the answers of the analyses, and leaves out what the blocking lint of this run reports itself: after both. The analyses need no lint, so they run beside it.
- *   - build runs CI's typecheck script (build:modules, then codegen, then tsc), `build:be` and each `build fe`, which rewrite the generated code and the packages' dist in place:
- *     after every reader of them.
- *   - checks (the project's own commands) reads the lint coverage of packages/, may read or build anything, and keeps its verdicts in the folder build writes: after the readers and build.
+ *   - checks (the project's own commands) reads the lint coverage of packages/, may read or build anything. It runs after the readers.
  *   - sonar-scan uploads the findings and the lint report of every step but the ratchet and runs only when they are green: after all of them.
  */
 export const CHECK_GRAPH: readonly StepSpec[] = [
@@ -40,19 +38,17 @@ export const CHECK_GRAPH: readonly StepSpec[] = [
   { id: 'test', after: ['prepare'], priority: 90, cache: '.starcistacks/cache/test-coverage' },
   { id: 'types', after: ['prepare'], priority: 60, cache: '.starcistacks/cache/check/types' },
   { id: 'lint', after: ['prepare'], priority: 80, cache: '.starcistacks/cache/lint' },
-  { id: 'wiring', after: ['prepare'], priority: 50, cache: '.starcistacks/cache/check/wiring' },
   { id: 'analyses', after: ['prepare'], priority: 70, cache: '.starcistacks/cache/check/hfs' },
   { id: 'hfs', after: ['prepare', 'analyses', 'lint'], priority: 70, cache: '.starcistacks/cache/check/hfs, check/secrets' },
   { id: 'format', after: [], priority: 40, cache: '.starcistacks/cache/check/format' },
   { id: 'db', after: [], priority: 35, cache: 'tool cache local-records/check/db (keyed on the merge-base with origin/main: machine-local)' },
-  { id: 'checks', after: ['prepare', ...READERS, 'build'], priority: 33, cache: 'none (never cached unless the check declares reads: a project check reads what it reads; one that declares reads and refs is a machine-local record keyed on them, tool cache local-records/check/build)' },
+  { id: 'checks', after: ['prepare', ...READERS], priority: 33, cache: 'none (never cached unless the check declares reads: a project check reads what it reads; one that declares reads and refs is a machine-local record keyed on them, tool cache local-records/check/build)' },
   { id: 'uiaudit', after: [], priority: 34, cache: 'none (diff-only over the screens the diff touches; stores nothing)' },
   { id: 'audit', after: [], priority: 30, cache: 'none (never cached)' },
   { id: 'coverage', after: ['test'], priority: 25, cache: 'none (reads the merged lcov)' },
   { id: 'sonar', after: ['test'], priority: 20, cache: '.starcistacks/cache/sonar-baseline, codecov-baseline' },
   { id: 'ratchet', after: ['prepare', 'lint'], priority: 15, cache: 'none (reads the lint records)' },
-  { id: 'build', after: ['prepare', ...READERS], priority: 45, cache: 'tool cache build-cache' },
-  { id: 'sonar-scan', after: ['prepare', 'test', 'types', 'lint', 'wiring', 'analyses', 'hfs', 'format', 'db', 'checks', 'uiaudit', 'audit', 'coverage', 'sonar', 'build'], priority: 10, cache: 'tool cache sonar-scan' },
+  { id: 'sonar-scan', after: ['prepare', 'test', 'types', 'lint', 'analyses', 'hfs', 'format', 'db', 'checks', 'uiaudit', 'audit', 'coverage', 'sonar'], priority: 10, cache: 'tool cache sonar-scan' },
 ];
 
 /** The steps that read what `prepare` makes: it runs wherever one of them does. */

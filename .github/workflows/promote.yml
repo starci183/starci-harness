@@ -1,12 +1,12 @@
 name: promote
 
 # The harness release train with no human step (contexts/harness/publish/workflows.yaml). It starts when a `ci`
-# run of a push to dev succeeds (never when it failed or was cancelled: every job of dev's FAST level green) and runs `starci release promote --execute` on
+# run of a push to dev succeeds (never when it failed or was cancelled: every job of dev's ci green) and runs `starci release promote --execute` on
 # that run's commit: a dev that moved past it waits for its newer run; a main dev lacks is brought back into dev first; a dev holding nothing main lacks
-# releases nothing; else `starci check --release` (the FULL gate, as the coordinator ran it by hand), the records it wrote committed as the release record,
+# releases nothing; else `starci check --release` (the release gate, as the coordinator ran it by hand), the records it wrote committed as the release record,
 # and the push gate's judgements (clean, fast-forward, no secret, the publish plan: RELEASE_VERSION_NOT_BUMPED, RELEASE_DEPENDENCY_SKEW,
 # RELEASE_PIN_UNPUBLISHED, the anchors) before main is pushed, never forced. A red step pushes nothing and fails the run, which the owner's channel tells as
-# a failure to fix (.config.example/telegram.yaml `release`). main's pushed commit starts main's ci (FULL level), whose green run publish.yml publishes; publish.yml's
+# a failure to fix (.config.example/telegram.yaml `release`). main's pushed commit starts main's ci, whose green run publish.yml publishes; publish.yml's
 # back-merge job then brings main back into dev.
 #
 # The push is made with HARNESS_BOT_TOKEN, the checkout's credential: a push made with GITHUB_TOKEN starts no workflow run, so main's ci (and so

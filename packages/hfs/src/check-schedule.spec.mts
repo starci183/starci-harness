@@ -83,15 +83,15 @@ const before = (id: StepId): Set<StepId> => {
 };
 
 void test('a step waits for what it reads and for what it would disturb, and for nothing else', () => {
-  const readers: StepId[] = ['test', 'types', 'lint', 'wiring', 'analyses', 'hfs', 'ratchet'];
+  const readers: StepId[] = ['test', 'types', 'lint', 'analyses', 'hfs', 'ratchet'];
   for (const reader of readers) assert.ok(before(reader).has('prepare'), `${reader} reads the generated code and the built packages`);
-  for (const writer of ['build', 'checks'] as const) for (const reader of readers) assert.ok(before(writer).has(reader), `${writer} rewrites what ${reader} reads`);
-  assert.ok(before('checks').has('build'), 'both keep their verdicts in one folder and build in place');
+  for (const reader of readers) assert.ok(before('checks').has(reader), `checks may rewrite what ${reader} reads`);
+  for (const id of ['build', 'wiring']) assert.ok(!CHECK_GRAPH.some((spec) => spec.id === id));
   assert.deepEqual([...before('coverage')].sort(), ['prepare', 'test'], 'coverage reads the lcov of the unit run');
   assert.deepEqual([...before('sonar')].sort(), ['prepare', 'test'], 'so do the baselines');
   assert.ok(before('hfs').has('lint') && before('hfs').has('analyses'), 'the rules leave out what lint reports and read the analyses');
   assert.ok(!before('analyses').has('lint'), 'the analyses do not wait for lint');
-  for (const id of ['test', 'types', 'lint', 'wiring', 'analyses'] as const) assert.deepEqual([...before(id)], ['prepare'], `${id} runs beside the others`);
+  for (const id of ['test', 'types', 'lint', 'analyses'] as const) assert.deepEqual([...before(id)], ['prepare'], `${id} runs beside the others`);
   for (const id of ['format', 'db', 'audit', 'uiaudit', 'prepare'] as const) assert.equal(before(id).size, 0, `${id} waits for nothing`);
   assert.deepEqual([...before('sonar-scan')].sort(), CHECK_GRAPH.map((spec) => spec.id).filter((id) => id !== 'sonar-scan').sort(), 'the scan is last');
   for (const spec of CHECK_GRAPH) {
@@ -103,20 +103,20 @@ void test('a step waits for what it reads and for what it would disturb, and for
 
 void test('steps that wait for nothing run together, and the runs come back in graph order whatever order they ended in', async () => {
   const clock = fakeClock();
-  const pool = fakePool(clock, 10, { test: 60_000, types: 5_000, lint: 20_000, analyses: 30_000, build: 4_000 });
-  const bodies = bodiesOf({ build: child('build'), hfs: nothing, analyses: child('analyses'), lint: child('lint'), types: child('types'), test: child('test'), prepare: child('prepare') });
+  const pool = fakePool(clock, 10, { test: 60_000, types: 5_000, lint: 20_000, analyses: 30_000, checks: 4_000 });
+  const bodies = bodiesOf({ checks: child('checks'), hfs: nothing, analyses: child('analyses'), lint: child('lint'), types: child('types'), test: child('test'), prepare: child('prepare') });
   const runs = await clock.drive(runPlan(pool.orchestrate, { bodies, clock }));
-  assert.deepEqual(runs.map((run) => run.id), ['prepare', 'test', 'types', 'lint', 'analyses', 'hfs', 'build']);
+  assert.deepEqual(runs.map((run) => run.id), ['prepare', 'test', 'types', 'lint', 'analyses', 'hfs', 'checks']);
   const at = Object.fromEntries(pool.ran.map((entry) => [entry.label, [entry.start, entry.end]]));
-  assert.deepEqual(at, { prepare: [0, 1000], test: [1000, 61_000], types: [1000, 6_000], lint: [1000, 21_000], analyses: [1000, 31_000], build: [61_000, 65_000] });
+  assert.deepEqual(at, { prepare: [0, 1000], test: [1000, 61_000], types: [1000, 6_000], lint: [1000, 21_000], analyses: [1000, 31_000], checks: [61_000, 65_000] });
   assert.equal(byId(runs, 'hfs').startedAt, 31_000, 'the rules start when the last of what they read has ended');
 });
 
 void test('the children of the more important step are admitted first when the host holds one at a time', async () => {
   const clock = fakeClock();
   const pool = fakePool(clock, 1, {});
-  await clock.drive(runPlan(pool.orchestrate, { bodies: bodiesOf({ format: nothing, types: child('types'), wiring: child('wiring'), analyses: child('analyses'), lint: child('lint'), test: child('test') }), clock }));
-  assert.deepEqual(pool.ran.map((entry) => entry.label), ['test', 'lint', 'analyses', 'types', 'wiring']);
+  await clock.drive(runPlan(pool.orchestrate, { bodies: bodiesOf({ format: nothing, types: child('types'), analyses: child('analyses'), lint: child('lint'), test: child('test') }), clock }));
+  assert.deepEqual(pool.ran.map((entry) => entry.label), ['test', 'lint', 'analyses', 'types']);
 });
 
 void test('a step that is not selected is no step of the plan, and none waits for it', () => {
@@ -158,7 +158,7 @@ void test("a side's ESLint children are asked for at once, and the wait of those
 
 void test('a step with a child that was only measured reaches no verdict, whatever its body answered; the children and the steps after it still run', async () => {
   const clock = fakeClock();
-  const pool = fakePool(clock, 10, {}, ['chunk 1', 'build']);
+  const pool = fakePool(clock, 10, {}, ['chunk 1', 'checks']);
   const seen: string[] = [];
   let unjudged: readonly StepId[] = [];
   const bodies = bodiesOf({
@@ -168,16 +168,16 @@ void test('a step with a child that was only measured reaches no verdict, whatev
       return GREEN;
     },
     types: child('types'),
-    build: async ({ run }) => { await run({ kind: 'build', label: 'build', cwd: '.', argv: ['npm', 'run', 'build'], env: {} }); return GREEN; },
+    checks: async ({ run }) => { await run({ kind: 'build', label: 'checks', cwd: '.', argv: ['npm', 'run', 'build'], env: {} }); return GREEN; },
     'sonar-scan': async (context) => { unjudged = context.unjudged; return GREEN; },
   });
   const { steps, ended } = checkPlan({ bodies, clock });
   const results = await clock.drive(pool.orchestrate(steps));
   assert.deepEqual(seen, ['chunk 0', 'chunk 2']);
-  for (const id of ['lint', 'build'] as const) assert.ok(isMeasured(ended.get(id)?.error), `${id} says it was only measured`);
+  for (const id of ['lint', 'checks'] as const) assert.ok(isMeasured(ended.get(id)?.error), `${id} says it was only measured`);
   assert.equal(ended.get('types')?.status, 'done');
-  assert.deepEqual([...unjudged].sort(), ['build', 'lint'], 'a step after them knows which reached no verdict');
-  assert.deepEqual(results.filter((result) => result.state === 'failed').map((result) => result.id), ['lint', 'build']);
+  assert.deepEqual([...unjudged].sort(), ['checks', 'lint'], 'a step after them knows which reached no verdict');
+  assert.deepEqual(results.filter((result) => result.state === 'failed').map((result) => result.id), ['lint', 'checks']);
   await assert.rejects(clock.drive(runPlan(pool.orchestrate, { bodies, clock })), isMeasured);
 });
 
@@ -226,11 +226,11 @@ void test("a child's share is the files its heap holds, never more than the plan
 void test('a red step says so with its findings and stops no other; a green one says so whatever its children did', async () => {
   const clock = fakeClock();
   const pool = fakePool(clock, 10, {});
-  const bodies = bodiesOf({ lint: async () => ({ findings: [{ rule: 'no-var' }] }), hfs: nothing, build: child('build') });
+  const bodies = bodiesOf({ lint: async () => ({ findings: [{ rule: 'no-var' }] }), hfs: nothing, checks: child('checks') });
   const { steps, ended } = checkPlan({ bodies, clock });
   const results = await clock.drive(pool.orchestrate(steps));
   assert.deepEqual(results.map((result) => [result.id, result.state, result.output]), [
-    ['lint', 'failed', { ok: false, findings: [{ rule: 'no-var' }] }], ['hfs', 'passed', { ok: true, findings: [] }], ['build', 'passed', { ok: true, findings: [] }],
+    ['lint', 'failed', { ok: false, findings: [{ rule: 'no-var' }] }], ['hfs', 'passed', { ok: true, findings: [] }], ['checks', 'passed', { ok: true, findings: [] }],
   ]);
   assert.deepEqual([...ended.values()].map((run) => run.status), ['done', 'done', 'done'], 'a red verdict is a verdict');
 });
@@ -242,17 +242,17 @@ void test('a step that threw stands among the runs with its error; only the host
   const measured = Object.assign(new Error('measured'), { code: 'HEAVY_MEASURED' });
   const endingOf = async (lint: [number, Error], types: [number, Error]): Promise<StepRun[] | Error> => {
     const clock = fakeClock();
-    const pool = fakePool(clock, 10, { build: 9_000 });
+    const pool = fakePool(clock, 10, { checks: 9_000 });
     const failing = ([ms, error]: [number, Error]): StepBody => async () => { await clock.sleep(ms); throw error; };
-    const ending = await clock.drive(runPlan(pool.orchestrate, { bodies: bodiesOf({ lint: failing(lint), types: failing(types), build: child('build') }), clock }).catch((error: Error) => error));
-    assert.equal(pool.ran.length, 1, 'build, after the failed steps, still ran');
+    const ending = await clock.drive(runPlan(pool.orchestrate, { bodies: bodiesOf({ lint: failing(lint), types: failing(types), checks: child('checks') }), clock }).catch((error: Error) => error));
+    assert.equal(pool.ran.length, 1, 'checks, after the failed steps, still ran');
     return ending;
   };
   for (const [lintAt, typesAt] of [[10, 20], [20, 10]] as const) {
     const runs = await endingOf([lintAt, lintError], [typesAt, typesError]);
     assert.ok(Array.isArray(runs));
     assert.deepEqual(brokenSteps(runs).map(({ id, error }) => [id, error]).sort(([a], [b]) => String(a).localeCompare(String(b))), [['lint', lintError], ['types', typesError]]);
-    assert.equal(runs.find((run) => run.id === 'build')?.status, 'done');
+    assert.equal(runs.find((run) => run.id === 'checks')?.status, 'done');
   }
   assert.equal(await endingOf([10, lintError], [20, deferred]), deferred, 'a refusal of the queue outranks both');
   assert.equal(await endingOf([10, measured], [20, typesError]), typesError, 'a child that was only measured comes last');

@@ -20,6 +20,15 @@ const world = (answers: Readonly<Record<string, () => unknown[]>> = {}) => {
     return { host, database, claims: new JobClaimService({ manager: database.manager, schema: "app_jobs" }, host, { id: "worker-1", leaseMs: 60_000 }) }
 }
 
+test("a job that found no place is put back under its token, and says since when", async () => {
+    const since = new Date("2025-12-31T23:00:00.000Z")
+    const { claims, database, host } = world({ job_put_back: () => [{ since }] })
+    const nextTryAt = new Date(host.at.getTime() + 5000)
+    assert.equal(await claims.putBack({ ...WRITE, reason: "full", nextTryAt }), since)
+    assert.deepEqual(database.argsOf("job_put_back"), [[JOB_ID, 3, "full", host.at, nextTryAt]])
+    await assert.rejects(world().claims.putBack({ ...WRITE, reason: "full", nextTryAt }), refusedWith(JOBS_ERROR_CODES.FencedOut))
+})
+
 test("a claim names the worker, the lease and the limit of the workspace, and answers the job with its token as a number", async () => {
     const { claims, database, host } = world({ job_take: () => [claimRow()] })
     assert.deepEqual(await claims.claim(PARAMS), { state: "claimed", job: claimedJob() })
@@ -144,10 +153,10 @@ test("a resume says who asks: a person by the id, a new build by its name, the s
 })
 
 test("the parked jobs are listed with their reason", async () => {
-    const parkedAt = new Date("2026-01-01T00:00:00.000Z")
-    const { claims } = world({ job_awaiting_fix: () => [{ id: JOB_ID, kind: "mail", job: "mail", workspace_id: null, failure_class: "code", error: "broken", parked_at: parkedAt, parked_build: "b1", resume_count: 1 }] })
+    const [parkedAt, parkedSince] = [new Date("2026-01-01T00:00:00.000Z"), new Date("2025-12-31T00:00:00.000Z")]
+    const { claims } = world({ job_awaiting_fix: () => [{ id: JOB_ID, kind: "mail", job: "mail", workspace_id: null, failure_class: "code", error: "broken", parked_at: parkedAt, parked_since: parkedSince, parked_build: "b1", resume_count: 1 }] })
     const [parked] = await claims.awaitingFix()
-    assert.deepEqual([parked?.jobId, parked?.failureClass, parked?.reason, parked?.parkedAt, parked?.parkedBuild, parked?.resumeCount], [JOB_ID, "code", "broken", parkedAt, "b1", 1])
+    assert.deepEqual([parked?.jobId, parked?.failureClass, parked?.reason, parked?.parkedAt, parked?.parkedSince, parked?.parkedBuild, parked?.resumeCount], [JOB_ID, "code", "broken", parkedAt, parkedSince, "b1", 1])
 })
 
 test("the key of a run changes with every claim, the key of an act never; a part with a separator is refused", () => {

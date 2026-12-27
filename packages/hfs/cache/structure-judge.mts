@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
 import { completedNode, runHeavyNode } from '../runtime/scripts/api/node/run-node.mjs';
-import { HFS_FOLDER, SECRETS_FOLDER, judgeStructure, type JudgeInput, type PassResult, type StructureAnalyses } from './hfs-family.mjs';
+import { HFS_FOLDER, SECRETS_FOLDER, hasStableDeclaration, judgeStructure, type JudgeInput, type PassResult, type StructureAnalyses } from './hfs-family.mjs';
 import { hashFile } from './hash.mjs';
 import { silentProgress } from './progress.mjs';
 import { RecordSet } from './records.mjs';
@@ -18,9 +18,9 @@ import type { CacheRecord, CheckSession, FamilyDecision, FamilyReport } from './
 export interface StructureJob {
   readonly answer: string;
   readonly root: string;
-  readonly input: Pick<JudgeInput, 'repoRoot' | 'harness' | 'presets' | 'hfs' | 'secrets' | 'heavy' | 'unmade'>;
+  readonly input: Pick<JudgeInput, 'repoRoot' | 'harness' | 'presets' | 'hfs' | 'secrets' | 'unmade'>;
   readonly nativeLint: readonly (readonly [string, readonly string[]])[] | null;
-  readonly analyses: Pick<StructureAnalyses, 'tracked' | 'previous' | 'contracts' | 'contractFindings' | 'checked' | 'reused' | 'skipped'> & {
+  readonly analyses: Pick<StructureAnalyses, 'tracked' | 'previous' | 'contracts' | 'contractFindings' | 'checked' | 'reused' | 'skipped' | 'unfollowed'> & {
     readonly records: readonly CacheRecord[];
     readonly keys: readonly (readonly [string, SideKey])[];
     readonly sides: readonly (readonly [string, { readonly profile?: string | undefined }])[];
@@ -73,9 +73,9 @@ export async function judgeStructureApart(session: CheckSession, input: Omit<Jud
   try {
     const answer = path.join(folder, 'answer.json');
     const file = path.join(folder, 'job.json');
-    const { repoRoot, harness, presets, hfs, secrets, heavy, unmade, nativeLint } = input;
+    const { repoRoot, harness, presets, hfs, secrets, unmade, nativeLint } = input;
     fs.writeFileSync(file, JSON.stringify({
-      answer, root: session.root, input: { repoRoot, harness, presets, hfs, secrets, heavy, unmade }, nativeLint: nativeLint === undefined ? null : [...nativeLint].map(([side, rules]) => [side, [...rules]] as const),
+      answer, root: session.root, input: { repoRoot, harness, presets, hfs, secrets, unmade }, nativeLint: nativeLint === undefined ? null : [...nativeLint].map(([side, rules]) => [side, [...rules]] as const),
       analyses: { ...analyses, records: analyses.records.toArray(), keys: [...analyses.keys], sides: [...analyses.sides], answers: analyses.answers.entries },
       index: session.index.paths.map((one) => [one, session.index.hashOf(one) ?? null] as const), decisions: { hfs: session.decide('hfs'), secrets: session.decide('secrets') }, secretRecords: secrets ? session.records(SECRETS_FOLDER) : [],
     } satisfies StructureJob));
@@ -84,7 +84,7 @@ export async function judgeStructureApart(session: CheckSession, input: Omit<Jud
     if (ran.status !== 0) throw Object.assign(new Error(`${label} did not complete (exit ${String(ran.status)}): ${ran.stderr.trim().split('\n').slice(-5).join(' | ')}`), { code: 'HFS_NODE_INCOMPLETE' });
     const judged = JSON.parse(fs.readFileSync(answer, 'utf8')) as StructureAnswer;
     if ('error' in judged) throw Object.assign(new Error(judged.error.message), judged.error.code === undefined ? {} : { code: judged.error.code });
-    for (const [name, records] of judged.replaced) session.replace(name, records);
+    if (hasStableDeclaration(session)) for (const [name, records] of judged.replaced) session.replace(name, records);
     for (const report of judged.reports) session.report(report);
     step.tick(analyses.tracked.length, judged.reports[0]?.reused ?? 0, judged.reports[0]?.checked ?? 0);
     return judged.pass;

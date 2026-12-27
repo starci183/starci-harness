@@ -29,6 +29,10 @@ export const SEED_FOLDERS = Object.freeze(['sql', 'data', 'files'] as const);
 export const SEED_MODES = Object.freeze(['once', 'upsert', 'always'] as const);
 /** The placeholder that keeps an empty seed folder tracked. */
 export const SEEDS_KEEP = '.gitkeep';
+/** A seed file: `.starcistacks/seeds/<rest>` (the shared level) or `.starcistacks/<env>/<stack>/seeds/<rest>` (a unit's), captured as [level folder, rest]. */
+export const SEED_PATH = /^(\.starcistacks\/(?:[^/]+\/[^/]+\/)?seeds)\/(.+)$/u;
+/** True for a tracked file of a seed level (the `.gitkeep` placeholders aside). */
+export const isSeedFile = (file: string): boolean => SEED_PATH.test(file) && !file.endsWith(`/${SEEDS_KEEP}`);
 
 /** The kind of one entry. */
 export type SeedKind = (typeof SEED_KINDS)[number];

@@ -8,6 +8,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { combineHashes } from './hash.mjs';
 import { git } from './git.mjs';
+import { installedState } from './built-store.mjs';
+import { installElsewhere } from './install-record.mjs';
 import type { CommandRun } from './steps.mjs';
 import type { CheckSession, ContentIndex } from './types.mjs';
 
@@ -63,14 +65,17 @@ const tailOf = (text: string): string => text.split('\n').map((line) => line.tri
 export async function runCodegen(options: { readonly session: CheckSession; readonly repoRoot: string; readonly toolCacheDir: string; readonly env: NodeJS.ProcessEnv; readonly run: CommandRun }): Promise<CodegenResult> {
   const { session, repoRoot, toolCacheDir, env, run } = options;
   if (codegenScript(repoRoot) === undefined) return { state: 'none' };
-  const key = codegenInputKey(session.index);
+  // the generator is read from node_modules: what npm says is installed stands in the stamp beside the inputs
+  const key = `${codegenInputKey(session.index)}:${installedState(repoRoot, null) ?? ''}`;
   const stamp = stampFile(toolCacheDir);
   let held: { key?: unknown; outputs?: unknown } = {};
   try { held = JSON.parse(fs.readFileSync(stamp, 'utf8')) as typeof held; } catch { /* no stamp */ }
   const outputs = Array.isArray(held.outputs) ? held.outputs.filter((file): file is string => typeof file === 'string') : [];
-  if (held.key === key && outputs.every((file) => fs.existsSync(path.join(repoRoot, file)))) return { state: 'skipped' };
+  const elsewhere = installElsewhere(repoRoot) !== null;
+  if (!elsewhere && held.key === key && outputs.every((file) => fs.existsSync(path.join(repoRoot, file)))) return { state: 'skipped' };
   const result = await run({ kind: 'build', label: 'app check types codegen', cwd: repoRoot, argv: ['npm', 'run', 'codegen'], env });
   if (result.status !== 0 || result.error !== undefined) return { state: 'failed', message: `\`npm run codegen\` failed (exit ${String(result.status)}): ${result.error?.message ?? tailOf(`${result.stdout}\n${result.stderr}`)}` };
+  if (elsewhere) return { state: 'ran' };
   fs.mkdirSync(path.dirname(stamp), { recursive: true });
   fs.writeFileSync(stamp, `${JSON.stringify({ key, outputs: generatedFiles(repoRoot) })}\n`);
   return { state: 'ran' };

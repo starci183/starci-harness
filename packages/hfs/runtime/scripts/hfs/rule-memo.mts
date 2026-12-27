@@ -10,6 +10,8 @@ export interface FileRule {
   readonly id: string;
   /** The findings over `files` (scope-relative tracked paths); every finding's `path` is one of `files`. */
   run(files: string[]): CheckFinding[];
+  /** False only when the rule judges the path without reading this file. Omission requires its full content hash. */
+  readsContent?(file: string): boolean;
   /** Other scope-relative files whose content the findings for `file` read. */
   deps?(file: string): string[];
 }

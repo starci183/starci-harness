@@ -243,7 +243,7 @@ export type BatchGate = (group: BatchGroup) => Promise<GroupGate>
 
 /**
  * The real gate of a batch group: `starci lane gate <branch> [--push]` in its worktree, by the CLI running this verb: the same merge of origin/<into>, the same
- * gate at the same level (the harness FAST gate, or the app's own check and pre-push hook), the same push of the branch. Its refusal of a conflict with the
+ * gate at the same level (the harness gate, or the app's own check and pre-push hook), the same push of the branch. Its refusal of a conflict with the
  * newest land branch is the lanes' (red); any other refusal, out of memory or no verdict blames no lane (unjudged).
  */
 export const realBatchGate = (given: { readonly dir: string; readonly into: string; readonly profile: LandProfileName; readonly push: boolean; readonly wait: string | undefined; readonly say: (line: string) => void }): BatchGate => async (group) => {

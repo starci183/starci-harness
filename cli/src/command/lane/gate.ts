@@ -41,8 +41,8 @@ const INSTALL_MARK = join("node_modules", ".starci-lane-gate-lock")
 /** A file whose change in the merge means node_modules no longer matches the tree. */
 const INSTALL_INPUT = /(?:^|\/)package(?:-lock)?\.json$/
 
-/** The check of `lane gate` (no --push): the FAST level, since a lane lands on dev: every static gate and the lane's own heavy ones (packages/hfs/cache/gate-cost.mts). */
-export const LANE_CHECK_ARGS: readonly string[] = ["app", "check", "--env", "prod", "--level", "dev", "--json"]
+/** The check of `lane gate` (no --push): the one whole check, every record that still stands reused. */
+export const LANE_CHECK_ARGS: readonly string[] = ["app", "check", "--env", "prod", "--json"]
 
 /** How the gate ended: green, red with findings, out of memory (nobody's fault), or no readable verdict. */
 export type GateVerdict = "green" | "red" | "oom" | "no-verdict"
@@ -212,20 +212,19 @@ const reportOf = async (root: string, label: string, run: ToolRun): Promise<{ re
 }
 
 /**
- * The gate of a harness lane: no root install, codegen or app hook. Under the lane's gate lock its own running CLI runs the harness FAST gate
- * (`starci check`) measured from where the lane forks from the dev commit it merged, and with --push a green gate is followed by
+ * The gate of a harness lane: no root install, codegen or app hook. Under the lane's gate lock its own running CLI runs the harness gate
+ * (`starci check`), and with --push a green gate is followed by
  * `git push origin HEAD:<branch>` (the harness has no pre-push hook that would run it again).
  */
 const gateHarness = async (given: { readonly root: string; readonly lane: string; readonly branch: string; readonly ref: string; readonly merging: boolean; readonly push: boolean; readonly slots: string; readonly wait: number | undefined; readonly say: (line: string) => void }): Promise<HarnessGated> => {
     const { root, lane, branch, ref, push, slots, wait, say } = given
     const base = (await gitOut(root, ["rev-parse", given.merging ? ref : "HEAD"])).out
-    const fork = (await gitOut(root, ["merge-base", "HEAD", base])).out
     const profile = harnessProfile(join(runningCliRoot(), "dist", "main.js"))
     // The generated contexts files (contexts/index/) are regenerated on the lane's tree and committed with it, so the gate judges, and dev receives, a tree whose generated files are not stale.
     await commitGenerated(root, say)
     const stale = await staleCli(root, runningCliRoot(), base)
     if (stale !== undefined) say(`WARNING: ${stale}`)
-    const command = profile.gate(root, fork === "" ? base : fork)
+    const command = profile.gate(root)
     const run = await withLock(slots, gateLock(lane), { lane, waitSeconds: wait, say }, (held) => {
         say(profile.gateLabel)
         return captureTool(command.file, command.args, root, { onSpawn: held.spawned })
@@ -252,13 +251,13 @@ const gateHarness = async (given: { readonly root: string; readonly lane: string
 /**
  * `starci lane gate [lane]`: the local gate a lane runs before it lands (hooks/worktree.yaml). It merges the base ref
  * (origin/dev), installs when the merge changed a manifest or lockfile, runs codegen (and build:modules after an
- * install), then, under the lane's gate lock, the app's own `app check --env prod --level dev` (the fast level of a landing on dev) or, with --push, `app push origin
- * HEAD:<branch>`, whose pre-push hook runs the fast level once. A new gate of the same lane cancels the lane's running one (command/lane/supersede.ts). --land then lands the
+ * install), then, under the lane's gate lock, the app's own `app check --env prod` or, with --push, `app push origin
+ * HEAD:<branch>`, whose pre-push hook verifies the inputs of each cached result. A new gate of the same lane cancels the lane's running one (command/lane/supersede.ts). --land then lands the
  * lane on dev itself (command/lane/land-direct.ts).
  */
 export const laneGateVerb = defineVerb({
     path: ["lane", "gate"],
-    summary: "the local gate of a lane before it lands: merge origin/dev, npm ci when the merge changed a manifest or lockfile, codegen, then the app's own app check --env prod --level dev (the fast level of a landing on dev: every static gate, hfs rules, secrets, format, db, then deps, types and the lane's own tests; the heavy gates run once at the main cut), or --push app push (its pre-push hook runs the fast level once), and --land land it on dev at once (under the dev lock: merge the newest origin/dev, a fast re-check only when dev moved since the gate, ONE squashed commit pushed to dev, never forced; a conflict stops for the lane to fix; then the harness dev publish and the debounced lane pull); a repository whose lanes land into an integration branch (devSync.repos.<repo>.landInto of the local settings, or --into <branch>) merges and lands on that branch instead, under its own lock, with no lane pull and no harness dev publish (starci lane promote moves dev to it); a new gate of the same lane first cancels the lane's running gate (kills its process tree)",
+    summary: "the local gate of a lane before it lands: merge origin/dev, npm ci when the merge changed a manifest or lockfile, codegen, then the app's own app check --env prod (the one whole check, reusing every record that still stands), or --push app push (check, commit the records, push once), and --land land it on dev at once (under the dev lock: merge the newest origin/dev, a fast re-check only when dev moved since the gate, ONE squashed commit pushed to dev, never forced; a conflict stops for the lane to fix; then the harness dev publish and the debounced lane pull); a repository whose lanes land into an integration branch (devSync.repos.<repo>.landInto of the local settings, or --into <branch>) merges and lands on that branch instead, under its own lock, with no lane pull and no harness dev publish (starci lane promote moves dev to it); a new gate of the same lane first cancels the lane's running gate (kills its process tree)",
     effect: "remote",
     roles: EVERYONE,
     schema: "starci/lane-gate",
@@ -355,10 +354,10 @@ export const laneGateVerb = defineVerb({
         const prepared = [...preparing.ran]
         if (!existsSync(appCli(root))) throw new Refusal("LANE_GATE_NO_APP_CLI", `${appCli(root)} is missing: the app pins starci-harness; run lane gate --install`)
         const mode = flags.push ? "push" : "check"
-        // A lane lands on dev: the check is the FAST level (app check --level dev), and a push of the lane branch runs it once, in its pre-push hook.
+        // The one whole check; --push runs it through app push, which commits the records it wrote with the lane.
         const args = flags.push ? ["app", "push", "--json", "origin", `HEAD:${branch}`] : [...LANE_CHECK_ARGS]
         const run = await timed(mode === "push" ? "app push" : "app check", () => withLock(slots, gateLock(lane), { lane, waitSeconds: wait, say }, (held) => {
-            say(mode === "push" ? `app push origin HEAD:${branch}` : "app check --env prod --level dev")
+            say(mode === "push" ? `app push origin HEAD:${branch}` : "app check --env prod")
             return captureTool(process.execPath, [appCli(root), ...args], root, { onSpawn: held.spawned })
         }))
         const oom = isOutOfMemory(run.exitCode, run.stderr)
@@ -373,7 +372,7 @@ export const laneGateVerb = defineVerb({
             }
             verdict = pushed ? "green" : verdictOf(oom, false, findings)
         } else {
-            const report = await reportOf(root, "app check --env prod --level dev", run)
+            const report = await reportOf(root, "app check --env prod", run)
             findings = report.findings
             verdict = verdictOf(oom || (!report.unread && findings.some((finding) => isOutOfMemory(undefined, finding.message))), report.unread, findings)
         }

@@ -56,11 +56,23 @@ export function swarmInventoryIssues({ components }: { components: unknown; swar
   return errors;
 }
 
-function serviceSafetyIssues(id: string, service: Mapping, add: AddIssue): void {
+/** A static-assets deployment runs once per image. The inventory reserves mode and schedule for recurring jobs. */
+export function provisionsStatics(id: string, component: Mapping, service: Mapping, images: unknown): boolean {
+  if (id !== 'storage-init' || component.role !== 'job' || component.mode !== undefined || component.schedule !== undefined || component.scheduler !== undefined) return false;
+  if (mapping(images)[id]?.app !== 'static-assets' || !present(service.image) || !PINNED_IMAGE.test(service.image)
+    || !/(?:^|\/)static-assets(?::[\w.-]+)?@sha256:/.test(service.image)) return false;
+  const deploy = mapping(service.deploy), retry = mapping(deploy.restart_policy);
+  return deploy.mode === 'replicated-job' && deploy.replicas === undefined && deploy.update_config === undefined && deploy.rollback_config === undefined
+    && retry.condition === 'on-failure' && Number.isSafeInteger(retry.max_attempts) && retry.max_attempts > 0
+    && ![...composeEntries(deploy.labels), ...composeEntries(service.labels)].some(([key]) => key.startsWith('swarm.cronjob.'));
+}
+
+function serviceSafetyIssues(id: string, service: Mapping, provisioning: boolean, add: AddIssue): void {
   const at = `services.${id}`, deploy = mapping(service.deploy), healthcheck = mapping(service.healthcheck);
   if (!present(service.image)) add(`${at}.image`, 'managed Swarm service needs a nonempty rendered image');
   else if (!PINNED_IMAGE.test(service.image)) add(`${at}.image`, 'Swarm image must be pinned by a sha256 digest');
   if (service.build !== undefined) add(`${at}.build`, 'rendered Swarm model must not retain a build section');
+  if (provisioning) return;
   if (!runnableHealthcheck(healthcheck.test) || healthcheck.disable === true)
     add(`${at}.healthcheck`, 'every Swarm service needs an enabled healthcheck with a test');
   const update = mapping(deploy.update_config);
@@ -106,18 +118,19 @@ function secretIssues(model: Mapping, services: Mapping, add: AddIssue): void {
 }
 
 /** Validate the same deployment model in HFS and the deployment evidence gate. */
-export function swarmModelIssues({ model, components, bindings }: { model: unknown; components: unknown; bindings: unknown }): SwarmIssue[] {
+export function swarmModelIssues({ model, components, bindings, images }: { model: unknown; components: unknown; bindings: unknown; images?: unknown }): SwarmIssue[] {
   const errors: SwarmIssue[] = [], services = mapping(mapping(model)['services']), catalog = mapping(components), bound = mapping(bindings);
   const add: AddIssue = (at, message) => { errors.push({ at, message }); };
   for (const [id, entry] of Object.entries(services)) {
     const service = mapping(entry), component = mapping(catalog[id]);
-    serviceSafetyIssues(id, service, add);
+    const provisioning = provisionsStatics(id, component, service, images);
+    serviceSafetyIssues(id, service, provisioning, add);
     if (!Object.hasOwn(catalog, id)) add(`services.${id}`, 'Swarm service name must be a declared component id');
     if (service.ports !== undefined && !Array.isArray(service.ports))
       add(`services.${id}.ports`, 'Swarm ports must be an array of published port definitions');
     else if (service.ports?.length && component.role !== 'ingress')
       add(`services.${id}.ports`, 'only a component with role ingress may publish Swarm ports');
-    jobServiceIssues(id, service, component, services, bound, add);
+    if (!provisioning) jobServiceIssues(id, service, component, services, bound, add);
   }
   for (const id of Object.keys(bound)) {
     if (!Object.hasOwn(services, id)) add(`services.${id}`, 'environment component binding has no deployed Swarm service');

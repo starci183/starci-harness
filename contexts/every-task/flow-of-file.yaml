@@ -6,6 +6,7 @@ rows:
   - { when: "any other change of a `package.json` or a lockfile, wherever it lies", then: "`package`" }
   - { when: "`.starcistacks/canvas/`, its `design.json` too", then: "`design`" }
   - { when: "`.starcistacks/concepts/`", then: "`docs`" }
+  - { when: "`.starcistacks/tech-debt/`", then: "`docs`" }
   - when: "the `paths` of several flows hold it"
     then: "one that names the file itself goes before one that names only its folder or its ending; of two alike, the one that writes out more of the way"
   - when: "a step of a flow you chose writes that very file and names no other flow for it"

@@ -11,6 +11,7 @@
 - What does every task in an app read before any code? `contexts/project/work/read-first.yaml`
 - Where do the pictures of a running app lie? `contexts/project/work/screenshots.yaml`
 - What does a task's contract say beside the change itself? `contexts/project/work/setup-commands.yaml`
+- What is written down as a debt of an app, and what is not? `contexts/project/work/tech-debt.yaml`
 - Which files of the Work does git keep? `contexts/project/work/tracked.yaml`
 - Which files of `.starcistacks` are the product's Work? `contexts/project/work/tree.yaml`
 - Where does the voice of an app stand? `contexts/project/work/voice.yaml`

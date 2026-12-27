@@ -1,6 +1,6 @@
 // jsonl.mts - the on-disk format of the cache: JSON Lines, one self-contained record per line, sorted by (path, step), keys sorted
 // inside each record, LF endings, a final newline, nothing that varies between runs. Two runs over one tree write identical bytes.
-import type { CacheRecord, Finding, JsonValue } from './types.mjs';
+import { RECORD_SHAPE, type CacheRecord, type Finding, type JsonValue } from './types.mjs';
 
 function compare(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
@@ -57,7 +57,7 @@ export function recordLine(record: CacheRecord): string {
  * seven times larger, and a record the run reuses is written back as the line it was. `line` must be the canonical line of `parsed`.
  */
 export function lazyRecord(line: string, parsed: CacheRecord): CacheRecord {
-  const record = { path: parsed.path, step: parsed.step, hash: parsed.hash, findings: parsed.findings };
+  const record = { path: parsed.path, step: parsed.step, hash: parsed.hash, findings: parsed.findings, ...(parsed.under === undefined ? {} : { under: parsed.under }) };
   Object.defineProperty(record, RAW_LINE, { value: line, enumerable: false });
   if (parsed.data !== undefined) Object.defineProperty(record, 'data', { enumerable: true, get: (): JsonValue | undefined => (JSON.parse(line) as CacheRecord).data });
   return record;
@@ -72,10 +72,21 @@ export function serializeRecords(records: readonly CacheRecord[]): string {
   return lines.length === 0 ? '' : `${lines.join('\n')}\n`;
 }
 
-function isRecord(value: unknown): value is CacheRecord {
+const fields = Object.entries(RECORD_SHAPE);
+function isFinding(value: unknown): boolean {
   if (value === null || typeof value !== 'object') return false;
+  const row = value as Record<string, unknown>;
+  return typeof row['path'] === 'string' && typeof row['rule'] === 'string' && typeof row['message'] === 'string'
+    && typeof row['line'] === 'number' && (typeof row['column'] === 'number' || typeof row['column'] === 'string');
+}
+function isRecord(value: unknown): value is CacheRecord {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
   const v = value as Record<string, unknown>;
-  return typeof v['path'] === 'string' && typeof v['step'] === 'string' && typeof v['hash'] === 'string' && Array.isArray(v['findings']);
+  if (Object.keys(v).some((name) => !Object.hasOwn(RECORD_SHAPE, name))) return false;
+  return fields.every(([key, kind]) => {
+    if (kind === 'json?' || (kind === 'string?' && v[key] === undefined)) return true;
+    return kind === 'array' ? Array.isArray(v[key]) && v[key].every(isFinding) : typeof v[key] === 'string';
+  });
 }
 
 /** What a file held: the records it parsed and how many lines were not one (a half-merged or hand-damaged line). */
@@ -127,10 +138,11 @@ export function reconcile(records: readonly CacheRecord[], currentHash: (path: s
 
 /**
  * The area a record belongs to: the first `depth` folders of its path (`modules/billing` for `modules/billing/a/b.ts`), or
- * `root` for a file with no folder. A change rewrites only the area files it touched.
+ * `root` for a file with no folder. A change rewrites only the area files it touched. A path that leaves the side (`../packages/x.ts`) stays in the folder of
+ * the records all the same, under `.beside`: a file written above that folder is read by nobody, and two sides would write the same one.
  */
 export function areaOf(path: string, depth = 2): string {
-  const folders = path.split('/').slice(0, -1).slice(0, depth);
+  const folders = path.split('/').slice(0, -1).slice(0, depth).map((folder) => (folder === '..' ? '.beside' : folder));
   return folders.length === 0 ? 'root' : folders.join('/');
 }
 

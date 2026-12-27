@@ -1,5 +1,8 @@
 ask: What does HFS_E2E_IN_AUTOMATIC_GATE require?
-answer: The integration, e2e and contract specs (the world layers) run only when a person asks for them, on a local machine (`npm run test:e2e`); no hook, coverage run, CI workflow, release gate row or lane runs them by default, whatever its trigger, and they are no part of CI.
+answer: >-
+  Integration, e2e and contract suites run locally only on a person's explicit request. App checks, hooks, coverage, every CI workflow
+  (including manual triggers), release rows and lane automation must exclude them, including through npm scripts and their lifecycle hooks.
+  Only the unit project runs automatically. Reading a test file for lint does not run the suite.
 data:
   code: "HFS_E2E_IN_AUTOMATIC_GATE"
   failureCodes: ["HFS_E2E_IN_AUTOMATIC_GATE"]

@@ -3,6 +3,7 @@
 // then refuses (the dev stack's gallery never starts). The managed-file check names the mismatch with the command that fixes it. Only a sub-package that already has a package-lock.json is judged: the folder the app
 // installs with `npm install` creates its own.
 import fs from 'node:fs';
+import type { ManagedIndex } from './hygiene.mjs';
 import path from 'node:path';
 
 /** The npm step that resolves a lockfile from its package.json without node_modules or lifecycle scripts. */
@@ -12,8 +13,9 @@ const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'optionalDependenc
 /** One sub-package whose lockfile no longer matches its package.json: the folder and the dependency names that differ. */
 export interface NestedLockDrift { dir: string; lock: string; names: string[] }
 
-const readJson = (file: string): any => {
-  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
+const readJson = (root: string, file: string, index?: ManagedIndex): any => {
+  const staged = index?.get(file);
+  try { return JSON.parse(index ? staged ?? '' : fs.readFileSync(path.join(root, file), 'utf8')); } catch { return null; }
 };
 const declaredOf = (manifest: any, field: string): Record<string, string> => (manifest && typeof manifest[field] === 'object' && manifest[field] !== null ? manifest[field] : {});
 
@@ -36,14 +38,14 @@ export function lockDifference(manifest: unknown, lock: unknown): string[] {
 }
 
 /** The sub-packages of the managed `paths` whose package-lock.json differs from package.json. */
-export function nestedLockDrift(root: string, paths: readonly string[]): NestedLockDrift[] {
+export function nestedLockDrift(root: string, paths: readonly string[], index?: ManagedIndex): NestedLockDrift[] {
   const drift: NestedLockDrift[] = [];
   for (const dir of nestedPackageDirs(paths)) {
     const lock = `${dir}/package-lock.json`;
-    if (!fs.existsSync(path.join(root, lock))) continue;
-    const manifest = readJson(path.join(root, dir, 'package.json'));
+    if (index ? !index.has(lock) : !fs.existsSync(path.join(root, lock))) continue;
+    const manifest = readJson(root, dir + '/package.json', index);
     if (manifest === null) continue;
-    const names = lockDifference(manifest, readJson(path.join(root, lock)));
+    const names = lockDifference(manifest, readJson(root, lock, index));
     if (names.length) drift.push({ dir, lock, names });
   }
   return drift;

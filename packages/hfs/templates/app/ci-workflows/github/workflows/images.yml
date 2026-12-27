@@ -15,7 +15,7 @@
 #              by bash in the step, naming the attempt and the matched pattern; any other failure fails the step at once. The build is `docker buildx build`, not an action, to be retried.
 #   sealed     an image whose public build values live in a sealed member is built by the job bound to the release environment, on a release
 #              tag run only (that environment is restricted to v* tags); every other image builds without an environment or a secret.
-# The workflow is read by anyone when the repository is public: it runs on GitHub-hosted runners only, and nothing it prints names a host.
+# Pull requests build on GitHub-hosted runners. Private application pushes require the declared CI runner and registry.
 name: images
 
 on:

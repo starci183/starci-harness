@@ -9,7 +9,7 @@ import { captureGitSync } from "../git.js"
 import { skipCiOf, skipsCi, withSkipCi } from "../skip-ci.js"
 import { landsOnDev, namesLocalRegistry, prePushTarget } from "./dev-local.js"
 import type { PushTarget } from "./dev-local.js"
-import { judgePush } from "./push-gate.js"
+import { judgePush, judgePushed } from "./push-gate.js"
 import type { PushGateOptions } from "./push-gate.js"
 
 const LOCAL = "0.55.0-content.4"
@@ -112,4 +112,35 @@ void test("a landing's [skip ci] opens nothing: the same commit passes to dev an
     for (const target of [prePushTarget(refs("refs/heads/main")), prePushTarget(refs("refs/tags/v1.2.3")), undefined]) {
         await assert.rejects(judgePush(root, "HEAD", seams(target)), (error: { code?: string }) => error.code === "DEPS_LOCAL_REGISTRY_COMMITTED", JSON.stringify(target))
     }
+})
+
+/** An app with two commits: `dirty` names this machine in its lockfile, `clean` does not; `head` says which one is checked out, the other is tagged. */
+function tagged(head: "clean" | "dirty"): { root: string; stdin: string; done: () => void } {
+    const { root, done } = app(false)
+    const run = (...args: string[]): string => {
+        const result = captureGitSync(["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", ...args], root)
+        assert.equal(result.exitCode, 0, result.stderr)
+        return result.stdout.trim()
+    }
+    const dirty = run("rev-parse", "HEAD")
+    writeFileSync(join(root, "package.json"), JSON.stringify({ name: "app" }))
+    writeFileSync(join(root, "package-lock.json"), JSON.stringify({ name: "app", lockfileVersion: 3, packages: {} }))
+    run("add", ".")
+    run("commit", "-q", "-m", "clean")
+    const clean = run("rev-parse", "HEAD")
+    run("tag", "-a", "v1.0.0", "-m", "notes", head === "clean" ? dirty : clean)
+    if (head === "dirty") run("checkout", "-q", dirty)
+    return { root, stdin: `refs/tags/v1.0.0 ${run("rev-parse", "refs/tags/v1.0.0")} refs/tags/v1.0.0 ${"0".repeat(40)}`, done }
+}
+
+void test("a pushed tag is judged on the commit it names, not on HEAD: a clean checkout does not lend it its lockfile", async (t) => {
+    const { root, stdin, done } = tagged("clean")
+    t.after(done)
+    await assert.rejects(judgePushed(root, prePushTarget(stdin), seams()), (error: { code?: string; message: string }) => error.code === "DEPS_LOCAL_REGISTRY_COMMITTED" && error.message.startsWith("pushed commit "))
+})
+
+void test("a tag on a clean commit passes from a checkout whose own lockfile names this machine", async (t) => {
+    const { root, stdin, done } = tagged("dirty")
+    t.after(done)
+    assert.deepEqual(await judgePushed(root, prePushTarget(stdin), seams()), [])
 })

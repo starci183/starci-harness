@@ -1,0 +1,10 @@
+ask: "What says that every pinned image can still be pulled?"
+answer: >-
+  A check of the harness asks the registry of every image the tracked files pin by digest for its manifest only, no layer. An app's CI runs it
+  on every run of ci.yml, and its cache-verify.yml once a day.
+rows:
+  - { when: "the registry no longer holds the pinned digest", then: "red (`IMAGES_PIN_GONE`): pin the digest the registry holds now" }
+  - { when: "the tag was rebuilt since the pin and the digest still pulls", then: "a warning" }
+  - { when: "the registry does not answer, limits or refuses the question", then: "a warning, never red" }
+held: ["`cli/src/shared/infra/image-pins.ts`", "`packages/hfs/templates/app/ci-workflows/github/workflows/ci.yml`"]
+see: [release/image/base]

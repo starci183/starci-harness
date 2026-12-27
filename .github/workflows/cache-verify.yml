@@ -1,7 +1,7 @@
 name: cache-verify
 
 # The nightly proof of the harness check cache (contexts/lane/cache/verify.yaml), the harness counterpart of an app's
-# managed cache-verify.yml: the FULL gate runs every package and the CLI without the cache (`starci check --release --fresh`), so every verdict is
+# managed cache-verify.yml: the release gate runs every package and the CLI without the cache (`starci check --release --fresh`), so every verdict is
 # recomputed, and a committed record that claims green under a key whose step now runs red, or that was edited by hand, is HARNESS_CHECK_CACHE_FORGED
 # and turns this run red. `starci check --release` (the train's dev -> main gate) trusts the committed records only while the newest finished run of
 # this workflow, on main or for the gated sha, is green (or none has run yet); a red run still lets it trust every record of a step the run verified, when the
@@ -49,7 +49,7 @@ jobs:
       - name: Build the CLI
         working-directory: cli
         run: npm run build
-      - name: The full gate without the cache
+      - name: The release gate without the cache
         run: node cli/dist/main.js check --release --fresh --verdict "${{ runner.temp }}/verify-verdict.json"
       # Red or green: the release check reads which steps did not verify and whether any record was forged (contexts/lane/cache/verify.yaml).
       - name: Publish the verdict

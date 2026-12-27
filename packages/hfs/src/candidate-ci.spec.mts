@@ -136,7 +136,7 @@ test(`generated CI judges pull requests, main, candidates and tags; images and t
   const workflows = targets.filter(target => target.path.startsWith('.github/workflows/'));
   const ci = workflows.find(target => target.path === '.github/workflows/ci.yml') as RenderedTarget;
   const doc = parseWorkflow(ci.content);
-  assert.deepEqual(doc.on.push, { branches: ['main', 'release/candidate-*'], tags: ['v*'] });
+  assert.deepEqual(doc.on.push, { branches: ['main', 'release/candidate-*', 'dev'], tags: ['v*'] });
   assert.deepEqual(doc.on.pull_request, { branches: ['main'] });
   for (const target of workflows) {
     const on = parseWorkflow(target.content).on;

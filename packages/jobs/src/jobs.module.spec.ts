@@ -33,7 +33,7 @@ const manager = {
     query: (sql: string, [signatures]: readonly unknown[] = []): Promise<unknown[]> => {
         asked.push(sql)
         if (sql.includes("to_regprocedure")) return Promise.resolve((signatures as string[]).map((signature) => ({ signature })))
-        return Promise.resolve(sql.includes("jobs_schema_version") ? [{ version: 2, runs_from: 1 }] : [])
+        return Promise.resolve(sql.includes("jobs_schema_version") ? [{ version: 3, runs_from: 1 }] : [])
     },
     transaction: (work: (tx: unknown) => Promise<unknown>): Promise<unknown> => work(manager),
 }

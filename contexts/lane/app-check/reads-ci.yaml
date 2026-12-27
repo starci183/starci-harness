@@ -1,5 +1,6 @@
 ask: "How does a local run know what the CI of the app does?"
 answer: >-
-  It reads the commands out of the rendered `.github/workflows/ci.yml` and runs them: the audit, the type check, the builds, the database checks and
-  the coverage step. A green run is then not followed by a red CI.
+  The local run checks types and unit coverage and reads the managed workflow for an explicitly selected dependency audit.
+  The app's CI additionally runs its typecheck command, builds its back end and front ends, composes its boot entries and
+  checks migrations against a scratch database. Local results cannot certify those jobs.
 held: [R383, R386, CI_PARITY_STEP_FAILED]

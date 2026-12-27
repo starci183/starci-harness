@@ -12,8 +12,14 @@ import { captureGitSync } from "../../shared/git.js"
 
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "main.js")
 
-void test("no flag is the fast level and --release the full one: there is no third", () => {
-    assert.deepEqual(Object.keys(checkVerb.flags), ["release", "base", "verdict", "fresh"])
+void test("starci check has one level: --base and --level are refused with a line that says what to run, --release only changes which records are trusted", () => {
+    assert.deepEqual(Object.keys(checkVerb.flags), ["release", "verdict", "fresh", "base", "level"])
+    for (const flag of ["base", "level"]) {
+        const line = checkVerb.demands?.({ [flag]: "dev" }) ?? ""
+        assert.match(line, new RegExp(`^--${flag} is gone: starci check has one level`, "u"))
+        assert.match(line, /Run `starci check`/u)
+    }
+    assert.equal(checkVerb.demands?.({ release: true }), undefined)
 })
 
 void test("the command line routes starci check and its subcommands, each to its own flags", () => {

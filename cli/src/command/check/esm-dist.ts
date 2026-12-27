@@ -1,29 +1,15 @@
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { tail } from "../../shared/packages/packages.js"
-
-/** The package.json fields the check reads. */
-export interface DistManifest {
-    readonly name: string
-    readonly private?: boolean
-    readonly type?: string
-    readonly main?: string
-    readonly exports?: Record<string, unknown>
-}
-
-/** The packages a back end's unit suite never imports: lint, style and config tooling. */
-const TOOLING = /^(eslint|stylelint|prettier|tsconfig|hfs$)/
+import { loadedPackages, readManifest, shippedOf } from "../../shared/release/built-packages.js"
+import type { DistManifest } from "../../shared/release/built-packages.js"
 
 /** The runtime files a package.json value names (a `types` file is none). */
 const runtimeTargets = (value: unknown): string[] => [...JSON.stringify(value).matchAll(/"(\.\/[^"*]+)"/g)].flatMap((match) => match[1] ?? []).filter((target) => !/\.d\.[cm]?ts$/.test(target))
-
-/** Whether the check loads this package: a published ESM `@starci` package that a back end imports (not a front-end package of the pins, not tooling, not the preset itself). */
-export const isBackEndEsmPackage = (folder: string, manifest: DistManifest, frontEnd: ReadonlySet<string>): boolean =>
-    manifest.private !== true && manifest.type === "module" && manifest.name.startsWith("@starci/") && manifest.name !== "@starci/jest-preset" && !frontEnd.has(folder) && !TOOLING.test(folder)
 
 /** The module ids a back end can import from the package: each subpath of `exports` (or `main`) whose runtime files are all `.js`; wildcard subpaths and `./package.json` are left out. */
 export const importableIds = (manifest: DistManifest): string[] =>
@@ -31,14 +17,14 @@ export const importableIds = (manifest: DistManifest): string[] =>
         .filter(([, value]) => { const targets = runtimeTargets(value); return targets.length > 0 && targets.every((target) => target.endsWith(".js")) })
         .map(([subpath]) => `${manifest.name}${subpath.slice(1)}`)
 
-/** The folders of the pins marked front-end (`side: fe`), which a back end does not import. */
-export const frontEndPackages = (pins: string): Set<string> => new Set([...pins.matchAll(/^\s*'@starci\/([a-z0-9-]+)':\s*\{[^}]*side: fe/gm)].flatMap((match) => match[1] ?? []))
-
-const readJson = (file: string): DistManifest => JSON.parse(readFileSync(file, "utf8")) as DistManifest
-
-/** Copies a built package (its files, never its node_modules) to `destination`. */
-const copyPackage = (source: string, destination: string): void => {
-    cpSync(source, destination, { recursive: true, filter: (path) => !/[\\/]node_modules([\\/]|$)/.test(path.slice(source.length)) })
+/**
+ * Copies to `destination` what a package ships and a module can load, and nothing else: the record of the check names the same files (shared/release/built-packages.ts).
+ * A package npm installed holds what was shipped already, and is copied whole.
+ */
+const copyPackage = (source: string, name: string, destination: string): void => {
+    const shipped = name.startsWith("@starci/") ? shippedOf(readManifest(source)) : undefined
+    const isInstalled = (path: string): boolean => /[\\/]node_modules([\\/]|$)/.test(path.slice(source.length))
+    for (const entry of shipped ?? ["."]) if (existsSync(join(source, entry))) cpSync(join(source, entry), join(destination, entry), { recursive: true, filter: (path) => !isInstalled(path) })
 }
 
 /**
@@ -48,7 +34,7 @@ const copyPackage = (source: string, destination: string): void => {
 const install = (root: string, source: string, name: string, modules: string, seen: Set<string>): void => {
     if (seen.has(name)) return
     seen.add(name)
-    copyPackage(source, join(modules, name))
+    copyPackage(source, name, join(modules, name))
     const own = join(source, "node_modules")
     if (!existsSync(own)) return
     const dependencies = readdirSync(own).filter((entry) => !entry.startsWith(".")).flatMap((entry) => entry.startsWith("@") ? readdirSync(join(own, entry)).filter((inner) => !inner.startsWith(".")).map((inner) => `${entry}/${inner}`) : [entry])
@@ -65,6 +51,7 @@ const install = (root: string, source: string, name: string, modules: string, se
 
 /** What the check needs that this tree lacks, one line each: the preset built and installed, and each package built. */
 const missing = (root: string, folders: readonly string[]): string[] => [
+    ...(folders.length === 0 ? ["packages (no back-end package was found, so nothing was judged)"] : []),
     ...["dist/index.js", "node_modules/jest/bin/jest.js", "node_modules/ts-jest/jest-preset.js", "node_modules/tslib/package.json"].filter((file) => !existsSync(join(root, "packages", "jest-preset", file))).map((file) => `packages/jest-preset/${file} (install and build @starci/jest-preset first)`),
     ...folders.filter((folder) => !existsSync(join(root, "packages", folder, "dist"))).map((folder) => `packages/${folder}/dist (build @starci/${folder} first)`),
 ]
@@ -132,14 +119,12 @@ export const checkEsmDistVerb = defineVerb({
     flags: {},
     run: async (context) => {
         const root = await repositoryRoot(context.cwd)
-        const pins = readFileSync(join(root, "contexts", "package", "stack", "pins.yaml"), "utf8")
-        const frontEnd = frontEndPackages(pins)
-        const folders = readdirSync(join(root, "packages")).filter((folder) => existsSync(join(root, "packages", folder, "package.json")) && isBackEndEsmPackage(folder, readJson(join(root, "packages", folder, "package.json")), frontEnd))
+        const folders = loadedPackages(root)
         const lacking = missing(root, folders)
         if (lacking.length > 0) return { data: { findings: lacking, packages: folders, verdict: "red" }, message: [...lacking.map((line) => `RELEASE_ESM_DIST missing ${line}`), "verdict: red"].join("\n"), exitCode: 1 }
         const findings: string[] = []
         for (const folder of folders) {
-            const manifest = readJson(join(root, "packages", folder, "package.json"))
+            const manifest = readManifest(join(root, "packages", folder))
             const result = await jestRun(root, folder, manifest)
             if (!result.ok) findings.push(`${manifest.name} is not loadable through jest from its built dist:\n${result.output}`)
         }

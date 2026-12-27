@@ -204,6 +204,8 @@ export const createOidcClient = (options: OidcClientOptions): OidcAuthClient => 
 
     // Counts what settled the session (a grant, a sign-out), so a refresh knows whether something newer did while it ran.
     let turn = 0
+    // Counts the sign-outs the app asked for (`signOut`, `drop`), so a code exchange knows that one came while it ran.
+    let left = 0
     const limitMs = options.refreshTimeoutMs ?? DEFAULT_REFRESH_TIMEOUT_MS
     let token: string | undefined
     let refreshToken: string | undefined
@@ -373,6 +375,7 @@ export const createOidcClient = (options: OidcClientOptions): OidcAuthClient => 
     }
 
     const completeSignIn: OidcAuthClient["completeSignIn"] = async (callbackUrl) => {
+        const since = left
         const query = new URL(callbackUrl).searchParams
         const state = query.get("state") ?? ""
         const key = TRANSACTION_KEY + state
@@ -395,6 +398,10 @@ export const createOidcClient = (options: OidcClientOptions): OidcAuthClient => 
             const grant = answer.status === 200 ? grantOf(answer.body) : undefined
             if (grant === undefined) return failure(answer.status >= 500 ? "unavailable" : "refused", answer.status >= 500 ? OIDC_CLIENT_CODES.Transport : OIDC_CLIENT_CODES.Provider)
             if (grant.idToken !== undefined && claimsOf(grant.idToken).nonce !== transaction.nonce) return failure("invalid", OIDC_CLIENT_CODES.Nonce)
+            if (left !== since) return failure("invalid", OIDC_CLIENT_CODES.State)
+            // A sign-in holds what its own grant brings: nothing of the person before.
+            refreshToken = undefined
+            idToken = undefined
             keep(grant, "SIGNED_IN")
             return user === null ? failure("invalid", OIDC_CLIENT_CODES.Token) : success({ user, returnTo: transaction.returnTo })
         } catch {
@@ -420,12 +427,14 @@ export const createOidcClient = (options: OidcClientOptions): OidcAuthClient => 
     const signOut: OidcAuthClient["signOut"] = async () => {
         const hint = idToken
         const target = options.postLogoutRedirectUri
+        left += 1
         storage.removeItem(HINT_KEY)
+        // The session is forgotten first: the provider may take long to say where to leave.
+        drop()
         const endpoint = await discover().then(
             (found) => found.endSession,
             () => undefined,
         )
-        drop()
         if (endpoint === undefined || target === undefined) return
         const url = new URL(endpoint)
         url.search = new URLSearchParams({
@@ -449,7 +458,10 @@ export const createOidcClient = (options: OidcClientOptions): OidcAuthClient => 
             const held = await accessToken()
             return held === undefined ? {} : { authorization: `Bearer ${held}` }
         },
-        drop,
+        drop: () => {
+            left += 1
+            drop()
+        },
         subscribe: store.subscribe,
         getSnapshot: store.getSnapshot,
         getServerSnapshot: store.getServerSnapshot,

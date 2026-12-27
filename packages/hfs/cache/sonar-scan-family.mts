@@ -4,7 +4,7 @@
 // the quality gate from the server (the one the project is bound to). Nothing is stated here.
 // The scan never touches the project's own analysis: a server with branch support receives it as the branch `local/<user>`; a server without (Community) receives it
 // as the derived project `<projectKey>-local`, scanned as it is when the token can analyse it (the main project is not read), else created with the main project's
-// visibility and bound to the main project's quality gate when the token may, else the step is skipped with a warning. The verdict of a green scan is kept in the untracked tool cache keyed by the scanned content, so an unchanged tree is not scanned again.
+// visibility and bound to the main project's quality gate when the token may, else the step is skipped with a warning. The verdict of a green scan is kept in the untracked tool cache keyed by the scanned content, the scanner's command, this module's code, the gate, and the server's version and quality profiles (when the token reads them), so a tree where all of these stand is not scanned again.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,6 +12,7 @@ import { launch, sonarGate } from '../release/gate.mjs';
 import { loadReleaseConfig, contextOf, type VerbIo } from '../release/index.mjs';
 import { sonarQualityGate } from '../release/sonar-quality-gate.mjs';
 import { inCacheDir } from './content-index.mjs';
+import { judgeDigest } from './judge-digest.mjs';
 import { toolCacheDir } from './run-log.mjs';
 import type { CommandRun } from './steps.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
@@ -76,11 +77,11 @@ const tailOf = (text: string): string => text.split('\n').map((line) => line.tri
 const skipped = (message: string): CheckFinding => ({ code: SCAN_SKIPPED, level: 'warning', engine: 'sonar', path: PROPERTIES, message: `the Sonar scan was not run here (${message}); CI runs it, and this run is not reported green for it` });
 
 /** The digest of the scanned content: every tracked file outside the cache folder, the properties, the coverage and lint reports they name. */
-export function scanKey(input: { index: ContentIndex; repoRoot: string; properties: Record<string, string>; propertiesText: string; target: string; gateDigest: string; scanner: string }): string {
+export function scanKey(input: { index: ContentIndex; repoRoot: string; properties: Record<string, string>; propertiesText: string; target: string; gateDigest: string; scanner: string; command: readonly string[]; judge: string; server: string; profiles: string }): string {
   const tree = sha256(input.index.paths.filter((file) => !inCacheDir(file)).slice().sort().map((file) => `${file}\0${input.index.hashOf(file) ?? 'absent'}`).join('\n'));
   const reports = [...(input.properties['sonar.javascript.lcov.reportPaths'] ?? '').split(','), ...(input.properties['sonar.externalIssuesReportPaths'] ?? '').split(',')]
     .map((file) => file.trim()).filter(Boolean).sort().map((file) => `${file}\0${fileDigest(path.join(input.repoRoot, file))}`);
-  return sha256(JSON.stringify({ v: 1, tree, properties: sha256(input.propertiesText), reports, target: input.target, gate: input.gateDigest, scanner: input.scanner }));
+  return sha256(JSON.stringify({ tree, properties: sha256(input.propertiesText), reports, target: input.target, gate: input.gateDigest, scanner: input.scanner, command: input.command, judge: input.judge, server: input.server, profiles: input.profiles }));
 }
 
 interface Answer { readonly status: number; readonly body: any } // reason: SonarQube web API answers are JSON read over HTTP; each reader names the fields it uses
@@ -139,6 +140,12 @@ async function gateDigestOf(fetcher: typeof fetch, host: string, token: string, 
   return sha256(JSON.stringify([name, shown.status === 200 ? (shown.body?.conditions ?? null) : null]));
 }
 
+/** The quality profiles of the project as the server holds them (a rule turned on changes what a scan finds); `unreadable` when the token may not read them. */
+async function profilesDigestOf(fetcher: typeof fetch, host: string, token: string, projectKey: string): Promise<string> {
+  const answer = await api(fetcher, host, token, `api/qualityprofiles/search?project=${q(projectKey)}`);
+  return answer.status === 200 && Array.isArray(answer.body?.profiles) ? sha256(JSON.stringify(answer.body.profiles)) : 'unreadable';
+}
+
 interface Verdict { readonly key: string; readonly detail: string }
 const verdictFile = (repoRoot: string, env: NodeJS.ProcessEnv): string => path.join(toolCacheDir(repoRoot, env), VERDICT_FILE);
 function keptVerdict(repoRoot: string, env: NodeJS.ProcessEnv): Verdict | null {
@@ -188,7 +195,10 @@ export async function runSonarScan(input: SonarScanInput): Promise<SonarScanResu
   const gateDigest = await gateDigestOf(ctx.fetch, host, token, target.key);
   input.writeLintReport();
   const scanner = gate.command.find((word) => word.startsWith('@sonar/')) ?? 'scanner';
-  const key = gateDigest === null ? null : scanKey({ index: input.index, repoRoot, properties, propertiesText, target: `${target.key}@${target.branch ?? ''}@${host}`, gateDigest, scanner });
+  const judge = judgeDigest(repoRoot, [new URL('./sonar-scan-family.mjs', import.meta.url)]);
+  const profiles = await profilesDigestOf(ctx.fetch, host, token, target.key);
+  const words = gate.command.map((word) => word.replaceAll(token, '[REDACTED]'));
+  const key = gateDigest === null || judge === null ? null : scanKey({ index: input.index, repoRoot, properties, propertiesText, target: `${target.key}@${target.branch ?? ''}@${host}`, gateDigest, scanner, command: words, judge, server: String(status.body?.version ?? 'unknown'), profiles });
   const kept = input.fresh || key === null ? null : keptVerdict(repoRoot, env);
   if (key !== null && kept?.key === key) return note(`reused, the scanned content and the quality gate are those of the last green scan (${kept.detail})`);
   const where = target.branch === null ? `project ${target.key}` : `branch ${target.branch} of ${target.key}`;

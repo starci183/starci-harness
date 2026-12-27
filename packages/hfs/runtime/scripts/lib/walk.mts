@@ -2,11 +2,26 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-/** Whether `target` is `root` itself or inside it (filesystem paths, either separator). `includeSelf: false` excludes `target === root`. */
+// The project graph asks containment for every file against every owner: path.relative resolves and lower-cases both sides on each call, and was
+// two fifths of the graph's build. A path is normalised once here, as path.relative compares it, and each pair is then one prefix comparison.
+const keys = new Map<string, string>();
+/** A full path (a drive or share on Windows, a leading slash elsewhere): its key does not depend on the current directory, so it is kept. */
+const FULL = path.sep === '\\' ? /^(?:[A-Za-z]:[\\/]|[\\/]{2})/u : /^\//u;
+function keyOf(file: string): string {
+  const kept = keys.get(file);
+  if (kept !== undefined) return kept;
+  const resolved = path.resolve(file);
+  const key = path.sep === '\\' ? resolved.toLowerCase() : resolved;
+  if (FULL.test(file)) keys.set(file, key);
+  return key;
+}
+
+/** Whether `target` is `root` itself or inside it (filesystem paths, either separator; Windows ignores case). `includeSelf: false` excludes `target === root`. */
 export function isInside(root: string, target: string, { includeSelf = true }: { includeSelf?: boolean } = {}): boolean {
-  const relative = path.relative(root, target);
-  if (relative === '') return includeSelf;
-  return !relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative);
+  const from = keyOf(root);
+  const to = keyOf(target);
+  if (to === from) return includeSelf;
+  return to.startsWith(from.endsWith(path.sep) ? from : from + path.sep);
 }
 /** The options of walkFiles. */
 export interface WalkOptions {

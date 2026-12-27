@@ -1,14 +1,21 @@
 // types.mts - the vocabulary of the committed app check cache (contexts/lane/cache/what.yaml). Every family, step and spec of
 // the cache speaks these types; nothing here reads the disk or the network.
 
-/** The format of the records on disk; a cache of another version is replaced, never read. */
-export const CACHE_FORMAT_VERSION = 2;
+/** The on-disk contracts. Readers and the fingerprint use these same fields. */
+export const RECORD_SHAPE = {
+  path: 'string', step: 'string', hash: 'string', findings: 'array', data: 'json?', under: 'string?',
+} as const satisfies Record<keyof CacheRecord, string>;
+export const READS_SHAPE = {
+  packages: 'string[]', files: 'string[]', entries: 'map<string[]>',
+} as const satisfies Record<keyof import('./package-closure.mjs').ToolReads, string>;
 /** Where the committed cache lives, app-relative and posix. */
 export const CACHE_DIR = '.starcistacks/cache';
 
-/** The families a run selects (`app check --<family>`). */
+/** Record identifiers, including CI families that may still have stored results. */
 export const FAMILIES = ['hfs', 'format', 'db', 'secrets', 'wiring', 'types', 'lint', 'test', 'sonar', 'uiaudit', 'build', 'audit'] as const;
 export type FamilyId = (typeof FAMILIES)[number];
+/** The only families selectable by app check, including its explicit external audit. */
+export const APP_CHECK_FAMILIES: readonly FamilyId[] = FAMILIES.filter((family) => family !== 'build' && family !== 'wiring');
 
 /** Whether a family judged everything (`full`) or only what differs from the trusted cache (`diff`). */
 export type RunMode = 'full' | 'diff';
@@ -35,6 +42,8 @@ export interface CacheRecord {
   readonly hash: string;
   readonly findings: readonly Finding[];
   readonly data?: JsonValue;
+  /** The fingerprint parts the record was judged under, as one digest the session writes: a record of other parts is no answer, whatever joined it into the folder. */
+  readonly under?: string;
 }
 
 /** One part of the fingerprint: a name and the sha256 of what it stands for. */
@@ -108,7 +117,8 @@ export interface CheckSession {
   readonly root: string;
   readonly index: ContentIndex;
   /** Whether the family may read the cache this run, and why not when it may not (no cache, `--fresh`, fingerprint, release). */
-  decide(family: FamilyId): FamilyDecision;
+  /** `side` asks for one side's lint records alone (`lint/<side>`): a part of the other side does not void them. */
+  decide(family: FamilyId, side?: string): FamilyDecision;
   /** The trusted records of a folder (`lint/be`, `check/format`, `test-coverage`), unfiltered: the step compares hashes itself. */
   records(folder: string): readonly CacheRecord[];
   /** Replaces every record of a folder with `records`; written on `flush`. `depth` is how many folders of a path name its area file (default 2). */

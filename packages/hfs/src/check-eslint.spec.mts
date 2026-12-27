@@ -274,9 +274,9 @@ test('a run that does not run the Sonar scan prints one line saying why, in the 
   };
   const selected = await run(['check', '--gate', 'lint']);
   assert.equal(selected.split('\n').filter((line) => line.includes('sonar scan:')).length, 1);
-  assert.match(selected, /^ {2}sonar scan: not run, only a run with no selector, flag or --gate \(a whole run\) runs it$/m);
+  assert.match(selected, /^ {2}sonar scan: not run, the server is asked in CI and by --gate sonar$/m);
   const whole = await run(['check']);
-  assert.match(whole, /^ {2}sonar scan: not run, this run keeps no check cache session$/m);
+  assert.match(whole, /^ {2}sonar scan: not run, the server is asked in CI and by --gate sonar$/m);
   const json = JSON.parse(await run(['check', '--gate', 'lint', '--json'])) as { predictions: string[] };
   assert.equal(json.predictions.length, 1);
 });

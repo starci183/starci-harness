@@ -1,9 +1,9 @@
 // fingerprint.mts - the fingerprint of the app check cache, judged per family. A part is anything a step reads that is not an app source and that no record
 // keys itself, and each part names the families that read it (`familiesOfPart`): a part that differs makes only those families full, so a bump of `@starci/hfs`
-// re-runs the hfs-run checks and never ESLint or a unit spec, and a bump of a library is no part at all (the records that loaded it carry it in their own key,
+// re-runs no check that keys on its own code (the structure and secrets checks, wiring, db) and no unit spec, and a bump of a library is no part at all (the records that loaded it carry it in their own key,
 // package-closure.mts, and the lint family's import graph re-judges the files that import it). Parts are portable (equal on every host for one commit): the cache
 // format, the @starci/hfs that runs, every installed @starci package by version and recorded integrity, each tool family's toolchain as the lockfile resolved it,
-// the Node major the unit specs run on, and the configuration files by normalised content. A harness or tool package (every @starci package, starci-harness) is
+// the Node major lint and the unit specs run on, and the configuration files by normalised content. A harness or tool package (every @starci package, starci-harness) is
 // keyed by its source digest (`starciSource` of its package.json, stamped when it is packed) when it carries one, so the local-registry build and the npm build of
 // one source yield the same keys; one without a digest is keyed by version and integrity. A run whose CLI or any @starci package is linked or copied from a local
 // folder, or resolved from a registry on this machine without a source digest, has no portable fingerprint. A workspace member of the app itself (a lock link
@@ -12,7 +12,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { combineHashes, hashFile, hashText } from './hash.mjs';
-import { CACHE_FORMAT_VERSION, FAMILIES, type FamilyId, type FingerprintPart } from './types.mjs';
+import { codeDigest } from './rule-digest.mjs';
+import { typescriptOf } from './screen-reach.mjs';
+import { RECORD_SHAPE, READS_SHAPE, FAMILIES, type FamilyId, type FingerprintPart } from './types.mjs';
 
 /**
  * The tracked files (by base name) that are parts by content. `package-lock.json` is not one: each tool family reads its own toolchain from it (`lock:<family>`)
@@ -22,7 +24,7 @@ const extensionLintInput = (file: string): boolean => file === 'ext/manifest.jso
 const CONFIG_NAME = /^(hfs\.json|package\.json|tsconfig[^/]*\.json|eslint\.config\.mjs|stylelint\.config\.mjs|jest\.config\.[cm]?[jt]s|jest\.config\.json|\.prettierrc[^/]*|prettier\.config\.[cm]?[jt]s|\.prettierignore|\.editorconfig|sonar-project\.properties|codecov\.yml)$/;
 
 /** The families the code of `@starci/hfs` computes: a new hfs re-runs these and no other. The CLI that runs it computes none of their records. */
-const HFS_RUN: readonly FamilyId[] = ['hfs', 'secrets', 'wiring', 'db', 'uiaudit'];
+const HFS_RUN: readonly FamilyId[] = ['uiaudit']; // hfs, secrets, wiring and db key on the code of their own judge and on what each of them read
 
 /**
  * The pure-data files of `@starci/hfs` that are parts of their own, by part name, with the families whose cached records read them. The package's source digest
@@ -86,25 +88,94 @@ function familiesOfConfig(base: string): readonly FamilyId[] {
 }
 
 /**
- * The families that read a part. `cache-format` is read by every family; `shape:<path>/package.json` (a manifest with every dependency version blanked:
- * workspaces, type, exports, scripts, dependency names) by the structure pass, whose whole-side steps resolve the workspaces through it, and by the tool
- * families; a version bump reaches a family only through its `lock:<family>` part or the reads of the records that loaded the package. `node` is the Node
- * major the unit specs run on.
+ * The families a part voids, before any key of theirs is asked. `cache-format` is read by every family; `shape:<path>/package.json` (a manifest with every
+ * dependency version blanked and its scripts apart: workspaces, type, exports, dependency names) by the tool families (the structure steps record the manifests they read in their own key); a version bump reaches a family only through its `lock:<family>` part or the reads of the records that loaded the package. `node` is the Node
+ * major lint and the unit specs run on. `scripts:<path>/package.json` is read by the lint: a program's key holds the manifests of its folders, a `typecheck` script that
+ * names one more tsconfig makes a program no record stands for, a script that builds or generates shows in the content that is built or generated, and a spec
+ * that reads a manifest holds it in its record. A part a family's own key holds (`HELD_BY_KEY`) voids nothing of that family.
  */
 export function familiesOfPart(name: string): readonly FamilyId[] {
+  return familiesReading(name).filter((family) => !(HELD_BY_KEY[family]?.test(name) ?? false));
+}
+
+/**
+ * The parts each of these gates holds in the key of every record, so the record itself moves where the change reaches. The field of the key, part by part:
+ * - types: `pkg:@starci/tsconfig` and every tsconfig file: `#settings` (`programSettings`: the resolved compiler options, references and file list, whatever
+ *   file of the `extends` chain sets them; a tsconfig under the program's folders is also a tracked file of the key). What a shared package ships as
+ *   declarations is in the record's reads.
+ * - format: `pkg:@starci/prettier-config`, `.prettierrc*`, `prettier.config*`: the options Prettier resolves for the file (`data.settings`, `options`);
+ *   `lock:format` (prettier, its plugins): the content of the install of prettier and of every plugin those options name (`base`, `plugins`); `.editorconfig`:
+ *   `editorconfig` (each one above the file, by text); `.prettierignore`: `base`; a manifest: its `prettier` field and its `type` show in the resolved options.
+ * - test: `pkg:@starci/jest-preset` and `test-world`: `#harness` (the content of their install) beside what each spec loaded; `pkg:@starci/tsconfig` and every
+ *   tsconfig file: `compiler:<n>` (the resolved options and what `include`, `files` and `exclude` say) beside the files a spec read; the Jest config of the
+ *   back end: `project:<n>` (the resolved config) and the spec's closure, which holds the file and what it imports. A Jest config elsewhere is held by none.
+ * - lint (its record of a side; a moved field judges the rules and files it reaches, lint-family.mts): `hfs` and the canons: the code each rule reaches, the slot
+ *   view it asks and the frame of the config (rule-digest.mts), with the project graph built again and compared; `pkg:@starci/stylelint-canon`: `style`;
+ *   `hfs.json`: the slot view, the graph, and `declaration` for a rule that opens it itself; `pkg:@starci/tsconfig` and every tsconfig file: `compilers` (the
+ *   settings each one comes to through what it extends and refers to; the parser asks the project service, which reads no other name); a manifest:
+ *   `manifests` (how it decides what an import resolves to), the inputs a rule declares, and `dependencies` and `scripts` for a rule that opens it itself.
+ *   Held by none, so the side is judged whole: `lock:lint`, the config modules of ESLint and stylelint, the app's own rules (`ext/`), and `judge:lint`.
+ */
+const HELD_BY_KEY: Partial<Record<FamilyId, RegExp>> = {
+  types: /^(?:pkg:@starci\/tsconfig|file:(?:.*\/)?tsconfig[^/]*)$/u,
+  format: /^(?:pkg:@starci\/prettier-config|lock:format|shape:.*|file:(?:.*\/)?(?:\.prettier[^/]*|prettier\.config[^/]*|\.editorconfig))$/u,
+  test: /^(?:pkg:@starci\/(?:jest-preset|test-world|tsconfig)|file:(?:.*\/)?tsconfig[^/]*|file:be\/jest\.config[^/]*)$/u,
+  lint: /^(?:hfs|pkg:@starci\/(?:hfs|eslint-canon-be|eslint-canon-fe|eslint-grammar|stylelint-canon|tsconfig)|shape:.*|scripts:.*|file:hfs\.json|file:(?:.*\/)?tsconfig[^/]*\.json)$/u,
+};
+
+function familiesReading(name: string): readonly FamilyId[] {
   if (name === 'cache-format') return FAMILIES;
-  if (name === 'hfs') return HFS_RUN;
+  if (name.startsWith('cache-format:')) {
+    const owner = FAMILIES.find((family) => name === `cache-format:${family}`);
+    return owner === undefined ? FAMILIES : [owner];
+  }
+  if (name === LINT_JUDGE) return ['lint'];
+  if (name === 'hfs' || name === 'pkg:@starci/hfs') return [...HFS_RUN, 'lint', 'sonar'];
   for (const [part, families] of Object.entries(SPLIT_PARTS)) if (name === `hfs:${part}` || name === `pkg:@starci/hfs:${part}`) return families;
-  if (name === 'node') return ['test', 'sonar'];
+  if (name === 'node') return ['lint', 'test', 'sonar'];
   if (name.startsWith('pkg:@starci/')) return STARCI_FAMILIES[name.slice('pkg:@starci/'.length)] ?? [];
   if (name.startsWith('lock:')) {
     const family = name.slice('lock:'.length);
     return family === 'lint' || family === 'test' ? [family, 'sonar'] : (FAMILIES as readonly string[]).includes(family) ? [family as FamilyId] : [];
   }
-  if (name.startsWith('shape:')) return ['hfs', 'lint', 'types', 'test', 'format', 'sonar'];
+  if (name.startsWith('shape:')) return ['lint', 'types', 'test', 'format', 'sonar'];
+  if (name.startsWith('scripts:')) return ['lint', 'sonar'];
   if (name.startsWith('file:') && extensionLintInput(name.slice('file:'.length))) return ['lint', 'sonar'];
   if (name.startsWith('file:')) return familiesOfConfig(path.posix.basename(name.slice('file:'.length)));
   return FAMILIES;
+}
+
+/** The sides whose lint records are folders of their own (`lint/<side>`). */
+export type LintSide = 'be' | 'fe';
+
+const LINT_SIDES: readonly LintSide[] = ['be', 'fe'];
+/** The @starci lint packages one side alone lints with. */
+const STARCI_LINT_SIDE: Readonly<Record<string, LintSide>> = { 'eslint-canon-be': 'be', 'eslint-canon-fe': 'fe', 'eslint-grammar': 'fe', 'stylelint-canon': 'fe' };
+
+/**
+ * The sides whose lint a part can change, among those of `familiesOfPart` that reads it: a canon reaches the side that lints with it, and a configuration file below
+ * `be/` or `fe/` its own side. `be/contracts/` reaches both (the front end reads it). Every part no rule places (a root file, a manifest's shape, which a rule
+ * of the other side reads (third-party-import-owner), the toolchain, a shared library of the lint) reaches both sides: where the cache cannot prove a verdict, the file is linted.
+ */
+export function lintSidesOfPart(name: string): readonly LintSide[] {
+  if (name.startsWith('pkg:@starci/')) {
+    const own = STARCI_LINT_SIDE[name.slice('pkg:@starci/'.length)];
+    return own === undefined ? LINT_SIDES : [own];
+  }
+  const file = /^file:(.*)$/u.exec(name)?.[1];
+  if (file === undefined || file.startsWith('be/contracts/')) return LINT_SIDES;
+  const own = LINT_SIDES.find((side) => file.startsWith(`${side}/`));
+  return own === undefined ? LINT_SIDES : [own];
+}
+
+/** The part that stands for the code of @starci/hfs that runs the lint, decides what is judged again and makes the records. */
+const LINT_JUDGE = 'judge:lint';
+
+/** By statement, so a raise of hfs that leaves this code alone leaves the part alone; the source digest of hfs where the code cannot be read (then every raise judges whole). */
+function lintJudge(root: string, hfsDir: string, source: string): string {
+  const ts = typescriptOf(root, 'be') ?? typescriptOf(root, 'fe');
+  if (ts === null) return `hfs ${source}`;
+  try { return codeDigest({ ts, hfs: hfsDir, starts: { 'lint/run.mjs': ['cachedLinters'] }, runs: ['lint/eslint-list.cjs', 'lint/bound-sys.cjs'] }); } catch { return `hfs ${source}`; }
 }
 
 /** The fingerprint of a run: its parts, and whether it is portable (and if not, why). */
@@ -130,7 +201,7 @@ export interface FingerprintInput {
   readonly tracked: readonly string[];
   /** Where @starci/hfs runs from; defaults to this package. */
   readonly hfsDir?: string | undefined;
-  /** The Node version the unit specs run on; defaults to this process's. */
+  /** The Node version lint and the unit specs run on; defaults to this process's. */
   readonly nodeVersion?: string | undefined;
 }
 
@@ -206,12 +277,19 @@ export function packageDigests(entries: Readonly<Record<string, LockEntry>>, roo
   return new Map([...installs].map(([name, lines]) => [name, hashText(lines.join('\n'))]));
 }
 
-/** `package.json` with every dependency version blanked: what a family reads of a manifest. */
-function manifestShape(file: string): string {
+/** The `scripts` of a manifest, a part of their own; null when it has none. */
+function manifestScripts(file: string): string | null {
+  const scripts = readJson(file)?.['scripts'];
+  return scripts === undefined ? null : hashText(JSON.stringify(scripts));
+}
+
+/** `package.json` with its own version, every dependency version and every override's version blanked, the names kept, without its scripts (`manifestScripts`). */
+export function manifestShape(file: string): string {
   const manifest = readJson(file);
   if (manifest === undefined) return 'absent';
-  const blank = (value: unknown): unknown => (value !== null && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, ''])) : value);
-  const shape = Object.fromEntries(Object.keys(manifest).sort().map((key) => [key, /^(?:dependencies|devDependencies|peerDependencies|optionalDependencies|version)$/u.test(key) ? blank(manifest[key]) : manifest[key]]));
+  const blank = (value: unknown): unknown => (value !== null && typeof value === 'object' ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)).map(([key, inner]) => [key, blank(inner)])) : '');
+  // A note (`//name`) and the description are read by no check.
+  const shape = Object.fromEntries(Object.keys(manifest).filter((key) => !key.startsWith('//') && key !== 'description' && key !== 'scripts').sort().map((key) => [key, /^(?:dependencies|devDependencies|peerDependencies|optionalDependencies|overrides|version)$/u.test(key) ? blank(manifest[key]) : manifest[key]]));
   return hashText(JSON.stringify(shape));
 }
 
@@ -236,11 +314,14 @@ export function computeFingerprint({ root, tracked, hfsDir = fileURLToPath(new U
   const localReasons: string[] = [];
   let registryOnly = true;
   const add = (name: string, value: string): void => void parts.push({ name, sha256: hashText(value) });
-  add('cache-format', String(CACHE_FORMAT_VERSION));
+  add('cache-format', JSON.stringify(RECORD_SHAPE));
+  for (const family of ['types', 'test', 'wiring']) add(`cache-format:${family}`, JSON.stringify(READS_SHAPE));
   add('node', nodeVersion.split('.')[0] ?? nodeVersion);
   const hfsManifest = readJson(path.join(hfsDir, 'package.json'));
   const hfsParts = sourcePartsOf(hfsManifest);
-  add('hfs', hfsParts?.['core'] ?? sourceOf(hfsManifest) ?? String(hfsManifest?.['version'] ?? 'unknown'));
+  const hfsSource = hfsParts?.['core'] ?? sourceOf(hfsManifest) ?? String(hfsManifest?.['version'] ?? 'unknown');
+  add('hfs', hfsSource);
+  add(LINT_JUDGE, lintJudge(root, hfsDir, hfsSource));
   for (const part of Object.keys(SPLIT_PARTS)) if (hfsParts?.[part] !== undefined) add(`hfs:${part}`, hfsParts[part] as string);
   if (!installedUnderNodeModules(hfsDir)) { localReasons.push(`@starci/hfs runs from a local folder (${path.basename(path.resolve(hfsDir))})`); registryOnly = false; }
   const lock = lockEntries(root);
@@ -269,8 +350,11 @@ export function computeFingerprint({ root, tracked, hfsDir = fileURLToPath(new U
     const base = path.posix.basename(file);
     if ((!CONFIG_NAME.test(base) && !extensionLintInput(file)) || file.startsWith('node_modules/')) continue;
     const absolute = path.join(root, file);
-    if (base === 'package.json') parts.push({ name: `shape:${file}`, sha256: manifestShape(absolute) });
-    else parts.push({ name: `file:${file}`, sha256: hashFile(absolute) ?? 'absent' });
+    if (base === 'package.json') {
+      parts.push({ name: `shape:${file}`, sha256: manifestShape(absolute) });
+      const scripts = manifestScripts(absolute);
+      if (scripts !== null) parts.push({ name: `scripts:${file}`, sha256: scripts });
+    } else parts.push({ name: `file:${file}`, sha256: hashFile(absolute) ?? 'absent' });
   }
   return { parts: sorted(parts), portable: localReasons.length === 0, localReasons, localRegistry: localReasons.length > 0 && registryOnly };
 }

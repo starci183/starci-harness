@@ -66,7 +66,7 @@ const UNWARMED = { code: "HFS_CHECK_CACHE_UNWARMED", level: "info", path: ".star
 
 void test("a cold cache: check writes it, one commit carries it, the proving check writes nothing, then one push", () => {
     const { ports, log } = harness({ checks: [{ exitCode: 0, findings: [UNWARMED], writes: true }, { exitCode: 0, findings: [] }] })
-    const outcome = warmAndPush(ports, ["origin", "dev"])
+    const outcome = warmAndPush(ports, ["origin", "dev"], "dev")
     assert.deepEqual(log, ["check", "add", "commit chore(cache): warm the check cache for sha0", "check", "push origin dev"])
     assert.equal(outcome.pushed, true)
     assert.equal(outcome.exitCode, 0)
@@ -145,38 +145,30 @@ void test("a dirty first line that lost its leading space is reported with its f
 
 const HOOK_REFUSAL = { exitCode: 1, stdout: `[ERROR] ${UNWARMED_CODE} x1: the pushed cache is not the one a run on this tree writes\nhusky - pre-push script failed (code 1)` }
 
-void test("a landing on dev pushes once with no check of its own while the hook's fast level accepts", () => {
+void test("every push of HEAD, a lane branch or dev as main, warms first: check, commit the records, then push", () => {
+    for (const args of [["origin", "HEAD:lane/x"], ["origin", "HEAD:dev"], ["origin", "HEAD:main"]]) {
+        const { ports, log } = harness({ checks: [{ exitCode: 0, findings: [UNWARMED], writes: true }, { exitCode: 0, findings: [] }] })
+        const outcome = warmAndPush(ports, args, "lane/x")
+        assert.deepEqual(log, ["check", "add", "commit chore(cache): warm the check cache for sha0", "check", `push ${args.join(" ")}`])
+        assert.equal(outcome.pushed, true)
+        assert.equal(outcome.runs, 2)
+    }
+})
+
+void test("the landing's squash (a push of a sha, not HEAD) carries no cache commit: it pushes with no run of its own and its hook judges it", () => {
     const { ports, log } = harness({ checks: [{ exitCode: 0, findings: [] }] })
-    const outcome = warmAndPush(ports, ["origin", "HEAD:lane/x"], "dev", "lane/x")
-    assert.deepEqual(log, ["push origin HEAD:lane/x"])
+    const outcome = warmAndPush(ports, ["origin", "abc123:refs/heads/dev"], "lane/x")
+    assert.deepEqual(log, ["push origin abc123:refs/heads/dev"])
     assert.equal(outcome.pushed, true)
     assert.equal(outcome.runs, 0)
 })
 
-void test("a landing the hook refused as unwarmed falls into the warm round: check, commit the records, push again", () => {
-    const { ports, log } = harness({ checks: [{ exitCode: 0, findings: [UNWARMED], writes: true }, { exitCode: 0, findings: [] }], pushes: [HOOK_REFUSAL, { exitCode: 0, stdout: "" }] })
-    const outcome = warmAndPush(ports, ["origin", "HEAD:lane/x"], "dev", "lane/x")
-    assert.deepEqual(log, ["push origin HEAD:lane/x", "check", "add", "commit chore(cache): warm the check cache for sha0", "check", "push origin HEAD:lane/x"])
-    assert.equal(outcome.pushed, true)
-    assert.equal(outcome.commits.length, 1)
-    assert.equal(outcome.runs, 2)
-})
-
-void test("a landing refused for any other reason is reported as it was, with no check and no second push", () => {
-    const { ports, log } = harness({ checks: [{ exitCode: 0, findings: [] }], pushes: [{ exitCode: 1, stdout: "[ERROR] DEPS_PIN_UNSERVED x1" }] })
-    const outcome = warmAndPush(ports, ["origin", "HEAD:lane/x"], "dev", "lane/x")
-    assert.deepEqual(log, ["push origin HEAD:lane/x"])
-    assert.equal(outcome.pushed, false)
-    assert.equal(outcome.exitCode, 1)
-    assert.equal(outcome.output, "[ERROR] DEPS_PIN_UNSERVED x1", "a caller that reads the envelope has what the hook said")
-})
-
-void test("the landing's squash (a push of a sha, not HEAD) refused as unwarmed is refused with a reason, never committed onto the wrong commit", () => {
-    const { ports, log } = harness({ checks: [{ exitCode: 0, findings: [UNWARMED], writes: true }], pushes: [HOOK_REFUSAL] })
-    const outcome = warmAndPush(ports, ["origin", "abc123:refs/heads/dev"], "dev", "lane/x")
+void test("a squash the hook refused is reported with what the hook said, never committed onto the wrong commit", () => {
+    const { ports, log } = harness({ checks: [{ exitCode: 0, findings: [] }], pushes: [HOOK_REFUSAL] })
+    const outcome = warmAndPush(ports, ["origin", "abc123:refs/heads/dev"], "lane/x")
     assert.deepEqual(log, ["push origin abc123:refs/heads/dev"])
     assert.equal(outcome.pushed, false)
-    assert.match(outcome.refusal ?? "", /does not send the checked-out commit/u)
+    assert.match(outcome.output ?? "", new RegExp(UNWARMED_CODE, "u"))
 })
 
 void test("a push sends HEAD when it names no refspec, HEAD, or the current branch", () => {
@@ -272,27 +264,14 @@ void test("gitRejection reads git's own rejection, and only that", () => {
     assert.equal(gitRejection(""), undefined)
 })
 
-void test("a push git rejects is surfaced as git said it: no warm round, no check", () => {
-    const { ports, log } = harness({ checks: [{ exitCode: 0, findings: [] }], pushes: [{ exitCode: 1, stdout: REJECTED }] })
-    const outcome = warmAndPush(ports, ["origin", "HEAD:lane/x"], "dev", "lane/x")
-    assert.equal(outcome.pushed, false)
-    assert.equal(outcome.exitCode, 1)
-    assert.match(outcome.refusal ?? "", /non-fast-forward/u)
-    assert.deepEqual(log, ["push origin HEAD:lane/x"], "one push, no check, no cache commit")
-})
-
-void test("a rejection text that also names the unwarmed code is still a rejection, never a warm round", () => {
-    const { ports, log } = harness({ checks: [{ exitCode: 0, findings: [] }], pushes: [{ exitCode: 1, stdout: `${REJECTED}\n${UNWARMED_CODE}` }] })
-    const outcome = warmAndPush(ports, ["origin", "HEAD:lane/x"], "dev", "lane/x")
-    assert.equal(outcome.pushed, false)
-    assert.deepEqual(log, ["push origin HEAD:lane/x"])
-})
-
-void test("a full-level push git rejects after the warm round says so", () => {
-    const { ports } = harness({ checks: [{ exitCode: 0, findings: [] }], pushes: [{ exitCode: 1, stdout: REJECTED }] })
-    const outcome = warmAndPush(ports, ["origin", "feature"], "full", "feature")
-    assert.equal(outcome.pushed, false)
-    assert.match(outcome.refusal ?? "", /non-fast-forward/u)
+void test("a push git rejects after the warm round is surfaced as git said it, the unwarmed code in its text or not", () => {
+    for (const stdout of [REJECTED, `${REJECTED}\n${UNWARMED_CODE}`]) {
+        const { ports, log } = harness({ checks: [{ exitCode: 0, findings: [] }], pushes: [{ exitCode: 1, stdout }] })
+        const outcome = warmAndPush(ports, ["origin", "HEAD:lane/x"], "lane/x")
+        assert.equal(outcome.pushed, false)
+        assert.match(outcome.refusal ?? "", /non-fast-forward/u)
+        assert.deepEqual(log, ["check", "push origin HEAD:lane/x"], "one push")
+    }
 })
 
 void test("a lane push whose remote head is no ancestor of the commit is refused before any check or push", () => {
@@ -309,11 +288,11 @@ void test("a lane push whose remote head is no ancestor of the commit is refused
             return git(args)
         },
     }
-    assert.throws(() => warmAndPush(diverged, ["origin", "HEAD:lane/x"], "dev", "lane/x"), (error: unknown) => error instanceof Refusal && error.code === "LANE_PUSH_NOT_FAST_FORWARD" && error.message.includes('git merge -s ours origin/lane/x'))
+    assert.throws(() => warmAndPush(diverged, ["origin", "HEAD:lane/x"], "lane/x"), (error: unknown) => error instanceof Refusal && error.code === "LANE_PUSH_NOT_FAST_FORWARD" && error.message.includes('git merge -s ours origin/lane/x'))
     assert.deepEqual(log, [], "no check, no push")
     assert.ok(asked.some((line) => line.startsWith("merge-base --is-ancestor")))
     // A push of dev is no lane push: the ancestry is never read.
     asked.length = 0
-    warmAndPush(diverged, ["origin", "HEAD:dev"], "dev", "dev")
+    warmAndPush(diverged, ["origin", "HEAD:dev"], "dev")
     assert.equal(asked.some((line) => line.startsWith("ls-remote")), false)
 })

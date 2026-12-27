@@ -63,6 +63,63 @@ const LIGHT: Readonly<Record<string, string>> = {
     "shared/lane/run-argv.ts tool === \"node\" ? process.execPath : tool": "a command that names no heavy program (directWorkload); one that does goes through the door",
 }
 
+/**
+ * The one import of all of node's starters under one name (the owner's word, 2026-12-27), by its file and its very text. The recorder of the harness gate puts a watched function in the
+ * place of each starter, so that the processes a step starts are followed too: only the module's own object can be changed, and the synchronous starts are seen in no other way. It starts
+ * nothing. So the file is no owner: each line of it that names the module, its object, the starter it takes (`call`) or the watched one (`watched`) is one of `uses`, by its text and as often as it stands there today, or it is refused,
+ * and so is every start.
+ */
+const WRAPPER = {
+    file: "shared/release/read-trace.ts",
+    object: "childProcess",
+    module: "node:child_process",
+    uses: new Map([
+        ["const call = original as AnyFunction", 1],
+        ["const watched = function (this: unknown, ...args: unknown[]): unknown {", 1],
+        ["return (new.target as unknown) === undefined ? Reflect.apply(call, this, args) : Reflect.construct(call, args, new.target)", 1],
+        ["for (const key of Reflect.ownKeys(call)) {", 3],
+        ["const own = Reflect.getOwnPropertyDescriptor(call, key)", 3],
+        ['if (own !== undefined && key !== "prototype") Reflect.defineProperty(watched, key, own)', 3],
+        ["Reflect.set(holder, name, watched)", 1],
+        ['const native: unknown = Reflect.get(call, "native")', 1],
+        ['Reflect.set(watched, "native", function (this: unknown, ...args: unknown[]): unknown {', 1],
+        ["const call = Reflect.get(childProcess, name) as AnyFunction", 2],
+        ["const watched = function (this: unknown, file: unknown, ...rest: unknown[]): unknown {", 1],
+        ["return Reflect.apply(call, this, [file, args, { ...options, env: environment(options.env) }, ...(callback === undefined ? [] : [callback])])", 1],
+        ["Reflect.set(childProcess, name, watched)", 2],
+        ["const watched = function (this: unknown, command: unknown, ...rest: unknown[]): unknown {", 1],
+        ["return Reflect.apply(call, this, [command, { ...options, env: environment(options.env) }, ...(callback === undefined ? [] : [callback])])", 1],
+    ]),
+} as const
+
+const WRAPPER_IMPORT = `import ${WRAPPER.object} from "${WRAPPER.module}"`
+
+/** What names the module, its object, the starter taken from it or the watched one. */
+const WRAPPED = /child_process|\b(?:childProcess|call|watched)\b/u
+
+/** A comment that begins a line, one after another; what follows it on its last line is code. */
+const LEADING_COMMENTS = /^(?:[ \t]*\/\*[\s\S]*?\*\/)+|^[ \t]*\/\/.*$/gmu
+
+const withoutComments = (source: string): string => source.replaceAll(LEADING_COMMENTS, (comment) => comment.replaceAll(/[^\n]/gu, " "))
+
+/** The lines of the wrapper, with `known` found in them already, that do more than wrap. Its import passes once. */
+const beyondWrapping = (source: string, known: readonly Bypass[]): Bypass[] => {
+    const lines = source.split("\n").map((line) => line.trim())
+    const passes = lines.indexOf(WRAPPER_IMPORT)
+    const found = new Set(known.map(({ line }) => line))
+    const left = new Map<string, number>(WRAPPER.uses)
+    /** Whether the line is the recorder's own, each time it is met. */
+    const isOwn = (text: string): boolean => {
+        const times = left.get(text) ?? 0
+        left.set(text, times - 1)
+        return times > 0
+    }
+    return [
+        ...known.filter(({ line }) => line !== passes + 1),
+        ...lines.flatMap((text, index): Bypass[] => (index === passes || found.has(index + 1) || !WRAPPED.test(text) || isOwn(text) ? [] : [{ file: WRAPPER.file, line: index + 1, text }])),
+    ].toSorted((left, right) => left.line - right.line)
+}
+
 /** The first argument of a call, as written. */
 const toolOf = (call: string): string => {
     const inside = call.slice(call.indexOf("(") + 1, -1)
@@ -106,24 +163,30 @@ interface Bypass {
 const lineOf = (source: string, at: number): number => source.slice(0, at).split("\n").length
 
 /** The starts of one source that run a heavy command, or one nobody can tell from its text, and the imports that hide a start under another name. */
-export const bypassesIn = (file: string, source: string): Bypass[] => [
-    ...[...source.matchAll(RENAMED)].map((found): Bypass => ({ file, line: lineOf(source, found.index), text: found[0] })),
-    ...[...source.matchAll(SPAWN)].flatMap((found): Bypass[] => {
-        const start = source.lastIndexOf("\n", found.index) + 1
-        const line = source.slice(start, source.indexOf("\n", found.index))
-        if (/^\s*(?:\/\/|\/?\*)/u.test(line)) return []
-        const call = callAt(source, found.index)
-        const heavy = ANY_ARGV.test(call) || (NPM.test(call) ? !LIGHT_NPM.test(call) : HEAVY_TOOL.test(call) || CONTAINER.test(call) || unnamed(file, call))
-        return heavy ? [{ file, line: lineOf(source, found.index), text: line.trim() }] : []
-    }),
-]
+export const bypassesIn = (file: string, text: string): Bypass[] => {
+    const source = file === WRAPPER.file ? withoutComments(text) : text
+    const found = [
+        ...[...source.matchAll(RENAMED)].map((found): Bypass => ({ file, line: lineOf(source, found.index), text: found[0] })),
+        ...[...source.matchAll(SPAWN)].flatMap((found): Bypass[] => {
+            const start = source.lastIndexOf("\n", found.index) + 1
+            const line = source.slice(start, source.indexOf("\n", found.index))
+            if (/^\s*(?:\/\/|\/?\*)/u.test(line)) return []
+            const call = callAt(source, found.index)
+            const heavy = ANY_ARGV.test(call) || (NPM.test(call) ? !LIGHT_NPM.test(call) : HEAVY_TOOL.test(call) || CONTAINER.test(call) || unnamed(file, call))
+            return heavy ? [{ file, line: lineOf(source, found.index), text: line.trim() }] : []
+        }),
+    ]
+    return file === WRAPPER.file ? beyondWrapping(source, found) : found
+}
 
 /** The spawn sites of the CLI's own source that go around the one door for heavy work, and the entries of LIGHT whose site is gone. */
 export const heavyBypasses = (source: string): Bypass[] => {
     const sources = new Map(globSync("**/*.ts", { cwd: source }).map((file) => [file.replaceAll("\\", "/"), readFileSync(join(source, file), "utf8")]))
     const standing = new Set([...sources].flatMap(([file, text]) => [...text.matchAll(SPAWN)].map((found) => `${file} ${toolOf(callAt(text, found.index))}`)))
     const gone = Object.keys(LIGHT).filter((entry) => !standing.has(entry)).map((entry): Bypass => ({ file: "command/check/heavy-sites.ts", line: 0, text: `LIGHT names a start that is gone: ${entry}` }))
-    return [...[...sources].filter(([file]) => !OWNERS.has(file)).flatMap(([file, text]) => bypassesIn(file, text)), ...gone]
+    const wrapping = (sources.get(WRAPPER.file) ?? "").split("\n").map((line) => line.trim())
+    const unwrapped = [[WRAPPER_IMPORT, 1] as const, ...WRAPPER.uses].filter(([line, times]) => wrapping.filter((each) => each === line).length < times).map(([line]) => line).map((line): Bypass => ({ file: "command/check/heavy-sites.ts", line: 0, text: `WRAPPER names a line that is gone from ${WRAPPER.file}: ${line}` }))
+    return [...[...sources].filter(([file]) => !OWNERS.has(file)).flatMap(([file, text]) => bypassesIn(file, text)), ...gone, ...unwrapped]
 }
 
 /** `starci check heavy-sites`: every heavy command the CLI spawns goes through the one door (shared/heavy/index.ts `run`); red names each that goes around it. */

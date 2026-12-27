@@ -8,8 +8,10 @@
 //            against the base, the merge-base of HEAD with STARCI_BASE_REF (CI's pushed range), else with origin/<branch>, else HEAD^
 import path from 'node:path';
 import { runGit } from '../runtime/scripts/api/git/lib.mjs';
-import { SIDES } from '../runtime/scripts/hfs/slots.mjs';
-import { PACKAGES, canonScope, installedLintConfig, packagesConfig, runLinter, type LintText, type LinterRunner } from './run.mjs';
+import type { DiskSession } from '../cache/session.mjs';
+import { installDifference, installElsewhere } from '../cache/install-record.mjs';
+import { loadSlotManifest, readRepoDeclaration, SIDES } from '../runtime/scripts/hfs/slots.mjs';
+import { PACKAGES, cachedLinters, canonScope, installedLintConfig, packagesConfig, runLinter, type LintText, type LinterRunner } from './run.mjs';
 import { hashText } from '../cache/hash.mjs';
 import { parseRecords } from '../cache/jsonl.mjs';
 import { lintChunkOf } from '../runtime/scripts/api/node/memory-plan.mjs';
@@ -151,11 +153,32 @@ function scopeOf(file: string): { scope: string; relative: string } | null {
   return file.startsWith(`${PACKAGES}/`) ? { scope: PACKAGES, relative: file } : null;
 }
 
+/** Only a completely unchanged, installed side can certify a clean staged text.
+ * The other parent need not be clean: zero errors cannot increase its count. */
+async function cleanIndex(session: DiskSession, scope: string, branch: string): Promise<Map<string, string>> {
+  const repoRoot = session.root;
+  const eligible = (): boolean => session.writes && scope !== PACKAGES && session.index.hashOf('package-lock.json') !== undefined
+    && git(repoRoot, ['branch', '--show-current'])?.trim() === branch
+    && git(repoRoot, ['diff', '--quiet', '--no-ext-diff', '--']) === ''
+    && git(repoRoot, ['ls-files', '--others', '--exclude-standard', '-z'])?.split('\0').every((file) => !file || file.startsWith('.starcistacks/cache/')) === true
+    && installElsewhere(repoRoot) === null && installDifference(repoRoot) === null;
+  try {
+    if (!eligible() || session.decide('lint', scope).mode !== 'diff') return new Map();
+    const index = git(repoRoot, ['ls-files', '--stage', '-z']);
+    if (!index) return new Map();
+    const clean = new Map<string, string>();
+    await cachedLinters({ repoRoot, app: readRepoDeclaration(loadSlotManifest(), repoRoot), side: scope, session, clean });
+    if (eligible() && index === git(repoRoot, ['ls-files', '--stage', '-z'])) return clean;
+  } catch { /* uncertain proof: compare the two texts */ }
+  return new Map();
+}
+
 /**
  * The ratchet over `touched`: per scope (limited to `side` when given), the files the installed config selects, both texts linted in one child,
  * a finding for each file whose error count rose. `branch` names the profile in the message.
  */
-export async function ratchetFindings({ repoRoot, touched, side, branch, run = runLinter, base, now }: {
+export async function ratchetFindings({ repoRoot, touched, side, branch, run = runLinter, base, now, staged }: {
+  staged?: DiskSession | undefined;
   repoRoot: string; touched: readonly TouchedFile[]; side?: string | undefined; branch: string; run?: LinterRunner | undefined;
   /** The lint records of the base (the committed cache at the base commit) and of this run: a file both hold, with no rule risen, needs no lint. */
   base?: RecordedCounts | undefined; now?: RecordedCounts | undefined;
@@ -177,7 +200,9 @@ export async function ratchetFindings({ repoRoot, touched, side, branch, run = r
     } catch (error) { result.errors.push(`the lint ratchet cannot read the lint scope of ${scope}/: ${String((error as Error | undefined)?.message ?? error)}`); continue; }
     // The trusted records first (the committed cache at the base, this run's lint records now): a file whose recorded findings rose by no rule
     // is settled without a child; only the rest, a file the records lack or one they say rose, is linted, so a first push is not a whole-side lint twice.
+    const clean = staged === undefined || selected.length === 0 ? undefined : await cleanIndex(staged, scope, branch);
     const unsettled = selected.filter(({ file, relative }) => {
+      if (clean !== undefined && clean.get(relative) === hashText(file.current)) { result.compared += 1; result.fromCache += 1; return false; }
       const current = now?.counts(scope, relative, hashText(file.current));
       const before = file.base === null ? new Map<string, number>() : base?.counts(scope, relative, hashText(file.base));
       if (current === undefined || before === undefined || !noRuleRose(before, current)) return true;

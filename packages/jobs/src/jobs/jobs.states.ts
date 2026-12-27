@@ -18,6 +18,9 @@ interface StateRow {
     readonly created_at: Date
     readonly progress: JobProgressState | null
     readonly next_try_at: Date | null
+    readonly put_back_since: Date | null
+    readonly put_back_reason: string | null
+    readonly parked_since: Date | null
     readonly dedupe_key?: string | null
 }
 
@@ -33,6 +36,8 @@ const stateOf = (row: StateRow): JobStateRow => ({
     createdAt: row.created_at,
     progress: row.progress,
     nextTryAt: row.next_try_at,
+    ...(row.put_back_since === null ? {} : { putBack: { since: row.put_back_since, reason: row.put_back_reason ?? "" } }),
+    ...(row.parked_since === null ? {} : { parkedSince: row.parked_since }),
     ...(typeof row.dedupe_key === "string" ? { dedupeKey: row.dedupe_key } : {}),
 })
 

@@ -1,4 +1,4 @@
-// run.mts - the app pass of `starci app check`: the structure, format, db and wiring families as steps of the check graph (schedule.mts), and the one
+// run.mts - the app pass of `starci app check`: the structure, format and static db families as steps of the check graph (schedule.mts), and the one
 // merge of their findings (the Vietnamese why of every code) into the result the verb prints and the gate judges, so the two verbs never hold
 // two answers for one tree.
 import type { HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
@@ -13,11 +13,10 @@ import { runFormatFamily } from './format-family.mjs';
 import { analyseStructure, type PassInput, type PassResult, type StructureAnalyses } from './hfs-family.mjs';
 import { unmadeOf, type Prepared } from './prepare.mjs';
 import { judgeStructureApart } from './structure-judge.mjs';
-import { runWiringFamily } from './wiring-family.mjs';
-import { FAMILIES, type CheckSession, type FamilyId, type FamilyReport } from './types.mjs';
+import { APP_CHECK_FAMILIES, type CheckSession, type FamilyId, type FamilyReport } from './types.mjs';
 
 /** The families of a run with no selector. Families a work package adds register in `extraFamilies`. */
-export const DEFAULT_FAMILIES: readonly FamilyId[] = FAMILIES.filter((family) => ['hfs', 'format', 'db', 'secrets', 'wiring', 'types', 'lint', 'test', 'sonar', 'uiaudit'].includes(family));
+export const DEFAULT_FAMILIES: readonly FamilyId[] = APP_CHECK_FAMILIES.filter((family) => family !== 'audit');
 
 export interface AppRunInput {
   readonly repoRoot: string;
@@ -34,23 +33,18 @@ export interface AppRunInput {
   readonly base?: string | undefined;
   /** What the `prepare` step generated and built. */
   readonly prepared?: Prepared | undefined;
-  /** False at the fast level: the structure step runs without the heavy hfs parts (gate-cost.mts HEAVY_HFS_PARTS). Default true. */
-  readonly heavy?: boolean | undefined;
   readonly nativeLint?: ReadonlyMap<string, ReadonlySet<string>> | undefined;
 }
 
 export interface AppRunResult extends RepositoryResult {
   readonly families: readonly FamilyReport[];
-  /** The wiring proof, when the wiring family ran. */
-  wiring?: { status: string; apps: string[]; findings: CheckFinding[] };
 }
 
-/** What the app pass steps answered, each set by its own step: the structure pass, and the findings of format, db and wiring. */
+/** What the app pass steps answered, each set by its own step: the structure pass, and the findings of format and static db. */
 export interface AppPassParts {
   pass?: PassResult | null;
   format?: CheckFinding[];
   db?: CheckFinding[];
-  wiring?: { status: string; apps: string[]; findings: CheckFinding[] };
 }
 
 const emptyResult = (repoRoot: string, tracked: number): RepositoryResult => ({
@@ -60,7 +54,7 @@ const emptyResult = (repoRoot: string, tracked: number): RepositoryResult => ({
 
 const passInput = (input: AppRunInput): PassInput => ({
   repoRoot: input.repoRoot, harness: input.harness, presets: input.presets, tracked: input.tracked, hfs: input.selected.has('hfs'), secrets: input.selected.has('secrets'),
-  execute: input.execute, heavy: input.heavy, unmade: unmadeOf(input.prepared),
+  execute: input.execute, unmade: unmadeOf(input.prepared),
 });
 
 /**
@@ -85,22 +79,15 @@ export async function runDbStep(input: AppRunInput, parts: AppPassParts): Promis
   parts.db = (await runDbFamily(input.session, { repoRoot: input.repoRoot, tracked: input.tracked, base: input.base })).findings;
 }
 
-/** The wiring step: the boot proof. */
-export async function runWiringStep(input: AppRunInput, parts: AppPassParts): Promise<void> {
-  const proved = await runWiringFamily(input.session, { repoRoot: input.repoRoot, files: input.tracked, execute: input.execute });
-  parts.wiring = { status: proved.wiring.status, apps: proved.wiring.apps, findings: proved.wiring.findings as unknown as CheckFinding[] };
-}
-
 /** Merges what the app pass steps answered into one result, in family order whatever order they ended in. The caller flushes the session. */
 export function mergeAppPass(input: Pick<AppRunInput, 'repoRoot' | 'tracked' | 'base'>, parts: AppPassParts, reports: readonly FamilyReport[]): AppRunResult {
   const { repoRoot } = input;
   const base: RepositoryResult = parts.pass?.result ?? emptyResult(repoRoot, input.tracked.length);
-  const extra: CheckFinding[] = [...(parts.format ?? []), ...(parts.db ?? []), ...(parts.wiring?.findings ?? [])];
+  const extra: CheckFinding[] = [...(parts.format ?? []), ...(parts.db ?? [])];
   const judged = extra.length === 0 ? [] : withWhy(extra, readWhy(skillRoot, [...new Set(extra.map((finding) => finding.code))])) as CheckFinding[];
   // A family's findings reach the result once: the pass already holds the ones the always-run rules produced. A migration already on the
   // base is immutable, so what only a rewrite of it could clear is reported as a known item (R259, database-landed.mts).
   const findings = withLandedMigrationsKnown([...base.findings, ...judged], { repoRoot, base: input.base });
   const counts = summarize(findings);
-  return { ...base, findings, counts, ok: counts.error === 0, families: reports, ...(parts.wiring ? { wiring: parts.wiring } : {}) };
+  return { ...base, findings, counts, ok: counts.error === 0, families: reports };
 }
-

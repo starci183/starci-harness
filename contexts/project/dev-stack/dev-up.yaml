@@ -1,7 +1,7 @@
 ask: In which order does a dev environment come up?
 do:
   - "Check the host table and open the dev custody."
-  - "Run the setup (install, codegen) and start the compose services under the heavy-command governor (database, Mailpit, MinIO), with `docker compose up --build`, and wait for health."
+  - "Run the setup (install, codegen) and start the compose services under the heavy-command governor (database, Mailpit, MinIO), building custom images first (machine/buildkit/dev), and wait for health."
   - "Give the environment its own database role and the app role its own password."
   - "Migrate with a receipt."
   - "Run the `mode: always` seed commands (a migration runner idempotent by its own ledger), then start and wait for each `after: migrate` service."

@@ -10,6 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { releaseBackupIssues, scheduleIssues, stacksReleaseFindings } from '../runtime/scripts/hfs/rules/stacks-release.mjs';
 import type { Parsed } from '../runtime/scripts/hfs/rules/rule-types.mjs';
+import { swarmModelIssues } from '../runtime/scripts/lib/swarm-stack.mjs';
 
 const DECLARATION = '.starcistacks/application-stacks.yaml';
 const STACK = '.starcistacks/prod/app/infra/swarm/stack.yaml';
@@ -254,6 +255,37 @@ test('STACKS_MODEL_UNAVAILABLE: explicit rendered model binds multiple source fi
     saveDeclaration(value);
     assert.deepEqual(findCode(value, 'STACKS_MODEL_UNAVAILABLE'), []);
   });
+});
+
+test('HFS_SCHEDULE_UNDECLARED: a finite static-assets job provisions the bucket without a scheduler', () => {
+  const id = 'storage-init';
+  const image = PINNED.replace('/api@', '/static-assets:v1@');
+  const component = { role: 'job', image };
+  const deploy = { mode: 'replicated-job', restart_policy: { condition: 'on-failure', max_attempts: 3 } };
+  const service = { image, deploy };
+  const check = (changes: Partial<Record<'component' | 'service' | 'deploy', object>> = {}, app = 'static-assets') => {
+    const components = { [id]: { ...component, ...changes.component } };
+    const services = { [id]: { ...service, deploy: { ...deploy, ...changes.deploy }, ...changes.service } };
+    const images = { [id]: { app } };
+    const input = { components, bindings: {}, model: { services }, images };
+    const schedules = scheduleIssues({ doc: { components }, model: input.model, spec: { deploy: { images } }, repoRoot: '.', scanSources: false });
+    return { schedules, shape: swarmModelIssues(input) };
+  };
+  assert.deepEqual(check(), { schedules: [], shape: [] });
+  for (const changed of [
+    check({}, 'api'), check({ component: { role: 'service' } }), check({ component: { schedule: CRON } }),
+    check({ component: { scheduler: 'cron' } }), check({ deploy: { labels: ['swarm.cronjob.enable=true'] } }),
+    check({ service: { image: PINNED } }), check({ service: { image: 'app/static-assets:latest' } }),
+    check({ deploy: { replicas: 0 } }), check({ deploy: { restart_policy: { condition: 'none' } } }),
+    check({ deploy: { restart_policy: { condition: 'on-failure', max_attempts: 0 } } }),
+  ]) {
+    assert.ok(changed.schedules.some(issue => issue.code === 'HFS_SCHEDULE_UNDECLARED'));
+    assert.ok(changed.shape.length > 0);
+  }
+  for (const field of ['build', 'ports', 'secrets']) {
+    const unsafe = check({ service: { [field]: field === 'build' ? '.' : ['value'] } });
+    assert.ok(unsafe.shape.length > 0, field);
+  }
 });
 
 test('HFS_SCHEDULE_UNDECLARED: replicated job binds its schedule and normalized app CLI command', () => {

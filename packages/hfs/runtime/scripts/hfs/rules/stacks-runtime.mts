@@ -133,7 +133,7 @@ export function stacksRuntimeFindings({ repoRoot, files, doc }: { repoRoot: stri
     const rendered = renderedDeployment({ repoRoot, environment, spec, files });
     if (spec.renderedModel !== undefined && !rendered.unavailable) sources.add(rendered.file);
     const file = `.starcistacks/${environment}/${spec.composeFiles?.[0] ?? 'infra/swarm/stack.yaml'}`;
-    findings.push(...swarmModelIssues({ model: loaded.model, components, bindings: spec.components }).map((issue: Parsed) => issueFinding(file, issue)));
+    findings.push(...swarmModelIssues({ model: loaded.model, components, bindings: spec.components, images: spec.deploy?.images }).map((issue: Parsed) => issueFinding(file, issue)));
   }
   findings.push(...undeclaredSwarmFindings(deployments, environments, sources));
   return findings;

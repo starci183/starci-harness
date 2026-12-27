@@ -36,6 +36,7 @@ export type {
     FlowAlert,
     GuardedWrite,
     JobPark,
+    JobPutBack,
     JobProgressState,
     JobRetryAnswer,
     JobRetryOutcome,
@@ -48,6 +49,7 @@ export type {
     ParkResult,
     ParkStanding,
     ParkWrite,
+    PutBackWrite,
     ResumedJob,
     ResumeFilter,
     RunKey,
@@ -56,6 +58,8 @@ export { defineJob, defineTickJob } from "./jobs/jobs.definition.ts"
 export type { JobDefinition, JobEndlessSweep, JobProgressDeclaration, JobProgressTopic, JobTickPayload } from "./jobs/jobs.definition.ts"
 export { JOB_LADDERS, pauseAfter } from "./jobs/jobs.ladders.ts"
 export type { JobLadder, JobLadderName } from "./jobs/jobs.ladders.ts"
+export { JobNotNow } from "./jobs/not-now.ts"
+export type { JobNotNowInit } from "./jobs/not-now.ts"
 export { JOBS_LOG_EVENTS } from "./jobs/jobs.log-events.ts"
 export type { ClosedJobItems, FencedWork, FlowAlerts, JobClaims, JobProcessorRegistry, JobProgress, JobRetries, JobRetryOptions, JobStates, JobStep, ScopedWork } from "./jobs/jobs.port.ts"
 export type { JobPruneCounts, JobPruneService } from "./jobs/jobs.prune.ts"

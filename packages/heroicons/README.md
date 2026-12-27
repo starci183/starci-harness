@@ -11,7 +11,7 @@ import { MindMapIcon as MindMapSolidIcon } from "@starci/heroicons/16/solid"
 Shape cuts include `InsetHomeIcon`, `OpenBookLinesIcon`, `SplitPaneIcon`,
 `CodeWindowIcon`, `CardStackIcon`, `MicNotesIcon`, `FoundationBlocksIcon`,
 `SandboxIcon`, `MindMapIcon`, `PodiumIcon`, and `QuestionAnswerIcon`, plus `BrainIcon`
-(a shared memory). The outline also has the cuts Grammar draws itself: `SplitPaneEndIcon`, `GripVerticalIcon`
+(a shared memory) and `RobotIcon` (an agent). The outline also has the cuts Grammar draws itself: `SplitPaneEndIcon`, `GripVerticalIcon`
 (a drag handle), `QuoteIcon`, `PushPinIcon`, `CloudSlashIcon`, `DocumentQuestionMarkIcon`, `WebhookIcon`,
 `ExclamationMarkIcon`, `ListCheckIcon` and `JoinPathsIcon`.
 

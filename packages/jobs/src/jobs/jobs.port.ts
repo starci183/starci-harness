@@ -2,7 +2,7 @@ import type { EntityManager } from "typeorm"
 import type { EffectKey } from "../effects/effect-key.ts"
 import type { JobFrame } from "../live/live.contracts.ts"
 import type { FencedProcessor } from "./fenced.processor.ts"
-import type { AdvanceWrite, ClaimAnswer, ClaimedJob, ClaimParams, ClosedJob, FailWrite, FlowAlert, GuardedWrite, JobRetryAnswer, JobRetryOutcome, JobStateRow, ParkedJob, ParkResult, ParkWrite, ResumedJob, ResumeFilter, RunKey } from "./jobs.contracts.ts"
+import type { AdvanceWrite, ClaimAnswer, ClaimedJob, ClaimParams, ClosedJob, FailWrite, FlowAlert, GuardedWrite, JobRetryAnswer, JobRetryOutcome, JobStateRow, ParkedJob, ParkResult, ParkWrite, PutBackWrite, ResumedJob, ResumeFilter, RunKey } from "./jobs.contracts.ts"
 import type { JobDefinition } from "./jobs.definition.ts"
 
 /** The work of a fenced transaction. */
@@ -21,6 +21,8 @@ export interface JobClaims {
     complete(write: GuardedWrite, tx?: EntityManager): Promise<void>
     /** Ends this start; the job waits for the next. */
     fail(write: FailWrite): Promise<void>
+    /** Puts back a job that found no place before it did anything: the claim ends and its start is given back in one statement. Answers since when the job is put back, over all its starts in a row. */
+    putBack(write: PutBackWrite): Promise<Date>
     /** Gives the start of this claim back, when the process stops and lets go of the job; the claim itself runs out. It does nothing to a job that has ended, belongs to a newer token or was claimed twenty times. */
     letGo(write: GuardedWrite): Promise<void>
     /** Sets the job aside. */

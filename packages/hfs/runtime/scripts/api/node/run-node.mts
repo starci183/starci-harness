@@ -124,7 +124,8 @@ export function completedNode(result: HeavyNodeResult, label: string): HeavyNode
   return result;
 }
 
-const HEAP_EXHAUSTED = /JavaScript heap out of memory|Reached heap limit|Allocation failed - JavaScript heap|ERR_WORKER_OUT_OF_MEMORY/u;
+/** What V8 prints when a program runs out of its heap. */
+export const HEAP_EXHAUSTED = /JavaScript heap out of memory|Reached heap limit|Allocation failed - JavaScript heap|ERR_WORKER_OUT_OF_MEMORY/u;
 
 /**
  * Why a child ended without a measurement, in one line: the V8 heap it ran out of, the signal that killed it (SIGKILL with no message of its own is

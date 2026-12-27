@@ -1,0 +1,157 @@
+// The one level of `app check`: a lane's gate, a push of dev or main, the release and CI run the same whole check (command/app/check-run.ts,
+// push.ts, command/lane/gate.ts). `--level` is gone and refused; a push judges its pins first and validates the inputs of each gate.
+import assert from "node:assert/strict"
+import test from "node:test"
+import { Refusal } from "../../shared/errors.js"
+import type { VerbResult } from "../../shared/verb.js"
+import type { PushTarget } from "../../shared/packages/dev-local.js"
+import { isWholeRun, pushRefsOf, pushTargetOfArgs, refuseLevel, runAppCheck } from "./check-run.js"
+import type { CheckPorts } from "./check-run.js"
+import { CHECK_ARGS } from "./push.js"
+
+const ZERO = "0".repeat(40)
+const line = (ref: string): string => `refs/heads/x ${"a".repeat(40)} ${ref} ${ZERO}`
+
+interface World {
+    readonly ports: CheckPorts
+    readonly log: string[]
+    readonly targets: PushTarget[]
+    readonly forwarded: (readonly string[])[]
+}
+
+const world = (options: { readonly depsOff?: boolean; readonly deps?: () => readonly string[]; readonly hfsExit?: number } = {}): World => {
+    const log: string[] = []
+    const targets: PushTarget[] = []
+    const forwarded: (readonly string[])[] = []
+    const ports: CheckPorts = {
+        depsOff: () => options.depsOff === true,
+        deps: (target) => {
+            targets.push(target)
+            return Promise.resolve(options.deps?.() ?? [])
+        },
+        hfs: (args): Promise<VerbResult<unknown>> => {
+            forwarded.push(args)
+            log.push("hfs")
+            return Promise.resolve({ data: { findings: [] }, message: "", exitCode: options.hfsExit ?? 0 })
+        },
+        say: (text) => log.push(text),
+    }
+    return { ports, log, targets, forwarded }
+}
+
+const push = (ref: string): string[] => ["--env", "prod", "--push-refs", line(ref)]
+const run = (args: readonly string[], w: World, asMain = false) => runAppCheck(args, w.ports, { asMain, current: "lane/x" })
+
+void test("--level is refused with a line that says what to run, in every spelling", () => {
+    for (const args of [["--level", "dev"], ["--level=full"], ["--env", "prod", "--level"]]) {
+        assert.throws(() => {
+            refuseLevel(args)
+        }, (error: unknown) => error instanceof Refusal && error.code === "CLI_USAGE" && /--level is gone.*starci app check.*--gate/u.test(error.message), args.join(" "))
+    }
+    refuseLevel(["--env", "prod", "--gate", "lint"])
+})
+
+void test("every caller asks for the same whole check: a lane gate, a push, the warm round", () => {
+    assert.deepEqual(CHECK_ARGS, ["app", "check", "--env", "prod", "--json"])
+})
+
+void test("a run is whole with no selector; --gate and --side ask for a part", () => {
+    assert.equal(isWholeRun(["--env", "prod", "--json", "--push-refs", "x"]), true)
+    for (const flag of ["--gate", "--side", "--fix", "--coverage-from", "--shard", "--out", "--fresh", "--fresh-gate", "--staged", "--ratchet", "--profile", "--verdict"]) {
+        assert.equal(isWholeRun([flag, "x"]), false, flag)
+        assert.equal(isWholeRun([`${flag}=x`]), false, flag)
+    }
+})
+
+void test("a push of dev, a lane branch, main and a run with no push all hand @starci/hfs the same arguments", async () => {
+    const forwarded: (readonly string[])[] = []
+    for (const args of [push("refs/heads/dev"), push("refs/heads/lane/x"), push("refs/heads/main"), ["--env", "prod"]]) {
+        const w = world()
+        assert.equal((await run(args, w)).exitCode, 0)
+        forwarded.push(...w.forwarded)
+    }
+    assert.deepEqual(forwarded, [["--env", "prod"], ["--env", "prod"], ["--env", "prod"], ["--env", "prod"]])
+})
+
+void test("the pins are judged for the pushed refs, else for the checked-out branch; a --gate run with no push judges none", async () => {
+    const pushed = world()
+    await run(push("refs/heads/dev"), pushed)
+    const local = world()
+    await run(["--env", "prod"], local)
+    const part = world()
+    await run(["--gate", "lint"], part)
+    assert.deepEqual([pushed.targets.map((t) => t.refs), local.targets.map((t) => t.refs), part.targets], [[["refs/heads/dev"]], [["refs/heads/lane/x"]], []])
+})
+
+void test("a refused pin stops the run before @starci/hfs; a declared-off deps gate is skipped, except on a push judged as main", async () => {
+    const refuses = (): never => {
+        throw new Refusal("DEPS_PIN_UNPUBLISHED", "CI cannot install these committed @starci pins")
+    }
+    const refused = world({ deps: refuses })
+    const answer = await run(["--env", "prod"], refused)
+    assert.equal(answer.exitCode, 1)
+    assert.deepEqual((answer.data as { findings: { code: string; path: string }[] }).findings.map((f) => [f.code, f.path]), [["DEPS_PIN_UNPUBLISHED", "package.json"]])
+    assert.equal(refused.forwarded.length, 0)
+    const off = world({ deps: refuses, depsOff: true })
+    assert.equal((await run(push("refs/heads/dev"), off)).exitCode, 0)
+    assert.ok(off.log.some((text) => text.startsWith("deps: off by declaration")))
+    const main = world({ deps: refuses, depsOff: true })
+    assert.equal((await run(push("refs/heads/main"), main, true)).exitCode, 1)
+    assert.equal(main.forwarded.length, 0)
+    const noted = world({ deps: () => ["dev-local: refs/heads/dev accepts DEPS_PIN_UNPUBLISHED"] })
+    const accepted = await run(["--env", "prod"], noted)
+    assert.deepEqual((accepted.data as { deps?: { notes: string[] } }).deps?.notes, ["dev-local: refs/heads/dev accepts DEPS_PIN_UNPUBLISHED"])
+    assert.equal(pushRefsOf(["--push-refs=abc"]), "abc")
+})
+
+void test("a clean tree can lose an ignored compiler input between a whole check and the push", async () => {
+    const w = world()
+    assert.equal((await run(["--env", "prod"], w)).exitCode, 0)
+    const finding = { code: "TS2322", message: "The fallback declaration has a different type" }
+    const changed: CheckPorts = {
+        ...w.ports,
+        hfs: (args) => {
+            w.forwarded.push(args)
+            return Promise.resolve({ data: { findings: [finding] }, message: finding.message, exitCode: 1 })
+        },
+    }
+    const reply = await runAppCheck(push("refs/heads/dev"), changed, { asMain: false, current: "dev" })
+    assert.equal(reply.exitCode, 1)
+    assert.deepEqual(reply.data, { findings: [finding] })
+    assert.deepEqual(w.forwarded, [["--env", "prod"], ["--env", "prod"]])
+})
+
+void test("a push after a green run checks pins and asks HFS to reuse verified records", async () => {
+    const w = world()
+    for (const args of [["--env", "prod"], push("refs/heads/dev"), push("refs/heads/main")]) {
+        assert.equal((await run(args, w)).exitCode, 0)
+    }
+    assert.deepEqual(w.forwarded, [["--env", "prod"], ["--env", "prod"], ["--env", "prod"]])
+    assert.equal(w.targets.length, 3)
+})
+
+void test("a stale install refusal from HFS survives a previous successful run", async () => {
+    const w = world()
+    await run(["--env", "prod"], w)
+    const stale = world({ hfsExit: 1 })
+    const reply = await runAppCheck(push("refs/heads/dev"), { ...w.ports, hfs: stale.ports.hfs }, { asMain: false, current: "dev" })
+    assert.equal(reply.exitCode, 1)
+    assert.equal(stale.forwarded.length, 1)
+})
+
+void test("a standing hotfix pass skips the check for its one push: no deps gate, no hfs", async () => {
+    const w = world()
+    const covered: CheckPorts = { ...w.ports, hotfix: (refs) => (refs === undefined ? undefined : "hotfix: abc is the one commit of the running starci lane hotfix") }
+    const answer = await runAppCheck(push("refs/heads/dev"), covered, { asMain: false, current: "dev" })
+    assert.equal(answer.exitCode, 0)
+    assert.equal(w.forwarded.length, 0)
+    assert.equal(w.targets.length, 0)
+    assert.match(w.log.at(-1) ?? "", /^hotfix: abc/u)
+    await runAppCheck(["--env", "prod"], covered, { asMain: false, current: "dev" })
+    assert.equal(w.forwarded.length, 1, "a run with no push refs is judged as before")
+})
+
+void test("a lane push names its own branch as the target", () => {
+    assert.deepEqual(pushTargetOfArgs(["-u", "origin", "HEAD"], "lane/x").refs, ["refs/heads/lane/x"])
+    assert.deepEqual(pushTargetOfArgs([], undefined).refs, [])
+})

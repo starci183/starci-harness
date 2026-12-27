@@ -4,9 +4,6 @@ import { Refusal } from "../../shared/errors.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import type { FlagSpec, VerbContext, VerbResult } from "../../shared/verb.js"
 import { appRootOf } from "../../shared/heavy/memory-plan.js"
-import { levelOfTarget, pushTargetOfArgs } from "./fast-check.js"
-import type { CheckLevel } from "./fast-check.js"
-import { integrationRefs } from "../../shared/packages/dev-local.js"
 import { assertLaneFastForward } from "../../shared/lane/lane-fast-forward.js"
 
 /** The committed cache folder of an app. */
@@ -15,11 +12,11 @@ const CACHE_DIR = CHECK_CACHE_DIR.replace(/[/]$/, "")
 /** The check runs a push may take to settle the cache: the run that writes it, the run that proves it (a record can move once the cache commit changes HEAD), one spare. */
 const MAX_RUNS = 3
 
-/** The finding the pre-push hook's full gate raises when the commit lacks the cache records its run wrote (hfs cache/freshness.mts). */
+/** The finding the pre-push hook raises on a push of main when the commit lacks the cache records its run wrote (hfs cache/freshness.mts). */
 export const UNWARMED_CODE = "HFS_CHECK_CACHE_UNWARMED"
 
-/** The check a push of main, a release tag or another branch runs before it pushes: the FULL level, every gate. */
-export const FULL_CHECK_ARGS: readonly string[] = ["app", "check", "--env", "prod", "--level", "full", "--json"]
+/** The check `app push` runs before it pushes: the one whole check, for every branch. */
+export const CHECK_ARGS: readonly string[] = ["app", "check", "--env", "prod", "--json"]
 
 /** A tool run as the verb sees it: exit code and the text it printed (empty when it streamed to the terminal). */
 export interface PushRun {
@@ -30,7 +27,7 @@ export interface PushRun {
 /** What the verb touches, so a spec drives it without a repository: git, the check, and the push. */
 export interface PushPorts {
     readonly git: (args: readonly string[]) => PushRun
-    /** `app check --env prod --level full --json` of the app: exit code and its json report. */
+    /** `app check --env prod --json` of the app: exit code and its json report. */
     readonly check: () => PushRun
     /** `git push <args>`: its exit code and what git and its hook printed (also said as it ran). */
     readonly push: (args: readonly string[]) => PushRun
@@ -119,12 +116,12 @@ const dirtyCache = (ports: PushPorts): string[] =>
     ports.git(["status", "--porcelain", "--untracked-files=all", "--", CACHE_DIR]).stdout.split("\n").map(porcelainPath).filter((line) => line !== "")
 
 /**
- * The warm round itself, with no push: `app check --env prod --level full` on the committed tree, the records it wrote committed as their own commit
+ * The warm round itself, with no push: `app check --env prod` on the committed tree, the records it wrote committed as their own commit
  * (pushed into `commits`), repeated until a run writes nothing (MAX_RUNS at most). A red check or a failed commit is the refusal; nothing is pushed.
  */
 const warmCache = (ports: PushPorts, commits: string[]): { readonly runs: number; readonly exitCode: number; readonly refusal?: string } => {
     for (let runs = 1; runs <= MAX_RUNS; runs += 1) {
-        ports.say(`app push: check run ${String(runs)} (app check --env prod --level full)`)
+        ports.say(`app push: check run ${String(runs)} (app check --env prod)`)
         const run = ports.check()
         const findings = blocking(run.stdout)
         if (findings === null || findings.length > 0 || run.exitCode !== 0) {
@@ -152,14 +149,14 @@ const warmCache = (ports: PushPorts, commits: string[]): { readonly runs: number
 }
 
 /**
- * One round for a push that carries a warm cache. The pre-push hook refuses a push whose cache a real run on its tree changes
- * (its run alone makes HFS_CHECK_CACHE_UNWARMED an error), and it cannot add a commit to a push already under way. So the verb does the
- * run first: `app check --env prod` on the committed tree, where the unwarmed cache is info and the run is green on its own findings;
- * the records it wrote are committed as their own commit (never an amend, the commit hook runs), the run is repeated until it writes
- * nothing, and then `git push` runs, whose hook finds a warm cache and passes. A tree with uncommitted work outside the cache is
- * refused: the records would describe files the push does not carry. Any blocking finding stops the verb before the push, as the hook would.
+ * One round for a push that carries a warm cache. The pre-push hook refuses a push of main or a release tag whose cache a real run on its tree changes
+ * (HFS_CHECK_CACHE_UNWARMED), and it cannot add a commit to a push already under way. So the verb does the run first, for every branch: `app check --env prod`
+ * on the committed tree, the records it wrote committed as their own commit (never an amend, the commit hook runs), repeated until it writes nothing, and then
+ * `git push`, whose hook reuses results after verifying each gate's inputs. A push of another commit than HEAD (the landing's squash, `<sha>:refs/heads/dev`) cannot carry such a
+ * commit: it pushes as it is and its hook judges it. A tree with uncommitted work outside the cache is refused: the records would describe files the push does
+ * not carry. Any blocking finding stops the verb before the push, as the hook would.
  */
-export const warmAndPush = (ports: PushPorts, pushArgs: readonly string[], level: CheckLevel = "full", current?: string): PushOutcome => {
+export const warmAndPush = (ports: PushPorts, pushArgs: readonly string[], current?: string): PushOutcome => {
     const commits: string[] = []
     const dirty = dirtyOutsideCache(ports)
     if (dirty.length > 0) {
@@ -169,34 +166,17 @@ export const warmAndPush = (ports: PushPorts, pushArgs: readonly string[], level
     }
     // A lane push git would reject as non-fast-forward never reaches a check: refused up front, with the way to fix it (LANE_PUSH_NOT_FAST_FORWARD).
     assertLaneFastForward(ports.git, pushArgs, current)
-    // A landing on dev (every ref dev or a lane branch): the pre-push hook runs the fast level ONCE (app check --level dev), which needs no warm cache, so the verb tries the push with no check of its own.
-    // When the hook instead ran its full gate (a pinned hook, a push it judged as main) and refused the commit for lacking the records that run wrote, the push is no landing the fast level can
-    // settle: the records are in the tree now, so the verb falls into the same round a full push takes (check, commit the records, push) and the lane's commit carries them. Only a push of HEAD can
-    // carry that commit; any other source (the landing's squash) is refused as it was.
-    if (level === "dev") {
-        ports.say("app push: a landing on dev: the pre-push hook runs app check --level dev once; no warm-up run, the full gate runs at the main cut")
-        const first = ports.push(pushArgs)
-        if (first.exitCode === 0) return { pushed: true, exitCode: 0, commits, runs: 0 }
-        const rejected = gitRejection(first.stdout)
-        if (rejected !== undefined) {
-            ports.say(`app push: ${rejected}`)
-            return { pushed: false, exitCode: first.exitCode, commits, runs: 0, refusal: rejected, ...printed(first) }
-        }
-        if (!first.stdout.includes(UNWARMED_CODE)) return { pushed: false, exitCode: first.exitCode, commits, runs: 0, ...printed(first) }
-        if (!pushesHead(pushArgs, current)) {
-            const refusal = `the pre-push hook refused the cache as unwarmed (${UNWARMED_CODE}) and the push does not send the checked-out commit, so a cache commit cannot ride with it: push from the lane (lane gate --push), then land`
-            ports.say(`app push: ${refusal}`)
-            return { pushed: false, exitCode: first.exitCode, commits, runs: 0, refusal }
-        }
-        ports.say(`app push: the hook ran its full gate and refused the push (${UNWARMED_CODE}); running the warm round: check, commit the cache records, push`)
-    }
-    const warm = warmCache(ports, commits)
-    if (warm.refusal !== undefined) return { pushed: false, exitCode: warm.exitCode, commits, runs: warm.runs, refusal: warm.refusal }
-    ports.say(commits.length === 0 ? "app push: the committed cache is warm; pushing" : `app push: ${String(commits.length)} cache commit(s) made; pushing`)
+    let runs = 0
+    if (pushesHead(pushArgs, current)) {
+        const warm = warmCache(ports, commits)
+        runs = warm.runs
+        if (warm.refusal !== undefined) return { pushed: false, exitCode: warm.exitCode, commits, runs, refusal: warm.refusal }
+        ports.say(commits.length === 0 ? "app push: the committed cache is warm; pushing" : `app push: ${String(commits.length)} cache commit(s) made; pushing`)
+    } else ports.say("app push: the push does not send the checked-out commit, so no cache commit can ride with it; its pre-push hook judges it")
     const pushed = ports.push(pushArgs)
-    if (pushed.exitCode === 0) return { pushed: true, exitCode: 0, commits, runs: warm.runs }
+    if (pushed.exitCode === 0) return { pushed: true, exitCode: 0, commits, runs }
     const rejected = gitRejection(pushed.stdout)
-    return { pushed: false, exitCode: pushed.exitCode, commits, runs: warm.runs, ...printed(pushed), ...(rejected === undefined ? {} : { refusal: rejected }) }
+    return { pushed: false, exitCode: pushed.exitCode, commits, runs, ...printed(pushed), ...(rejected === undefined ? {} : { refusal: rejected }) }
 }
 
 /** What the release's warm step touches beyond a push: the repository's dev lock, held around the push of the cache commit to dev. */
@@ -264,7 +244,7 @@ export const realPorts = (cwd: string, say: (line: string) => void): PushPorts =
             return { exitCode: run.exitCode, stdout: run.exitCode === 0 ? run.stdout : `${run.stdout}\n${run.stderr}` }
         },
         check: () => {
-            const run = spawnSync(process.execPath, [process.argv[1] ?? "", ...FULL_CHECK_ARGS], { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "inherit"] })
+            const run = spawnSync(process.execPath, [process.argv[1] ?? "", ...CHECK_ARGS], { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "inherit"] })
             return { exitCode: run.status ?? 1, stdout: run.stdout }
         },
         push: (args) => {
@@ -283,7 +263,7 @@ const FLAGS = {
 /** `starci app push`: run the push gate's check first, commit the cache records it writes, then `git push` once. */
 export const appPushVerb = defineVerb({
     path: ["app", "push"],
-    summary: "push once: a landing on dev (every pushed ref dev, a lane branch or the integration branch the repository's lanes land into) runs no check of its own, and its pre-push hook runs the fast level once (app check --level dev); any other push (main, a release tag, another branch) first runs app check --env prod --level full, commits the cache records a real run writes as their own commit, then git push (its pre-push hook finds nothing to refuse); refuses a tree with uncommitted work or a red check",
+    summary: "Run app check --env prod and commit any updated records before pushing HEAD. The pre-push hook verifies each gate's inputs and reuses valid results. When pushing a different commit, including a landing squash, the hook performs the check. Uncommitted work or a failed check blocks the push.",
     effect: "remote",
     roles: EVERYONE,
     schema: "starci/app-push",
@@ -291,8 +271,7 @@ export const appPushVerb = defineVerb({
     run: (context: VerbContext, flags): Promise<VerbResult<PushOutcome>> => {
         const ports = realPorts(context.cwd, context.progress)
         const branch = ports.git(["rev-parse", "--abbrev-ref", "HEAD"]).stdout.trim()
-        const level = levelOfTarget(pushTargetOfArgs(flags.args, branch === "" || branch === "HEAD" ? undefined : branch), integrationRefs(context.cwd))
-        const outcome = warmAndPush(ports, flags.args, level, branch === "" || branch === "HEAD" ? undefined : branch)
+        const outcome = warmAndPush(ports, flags.args, branch === "" || branch === "HEAD" ? undefined : branch)
         return Promise.resolve({ data: outcome, message: outcome.pushed ? "pushed" : (outcome.refusal ?? "not pushed"), exitCode: outcome.exitCode })
     },
 })

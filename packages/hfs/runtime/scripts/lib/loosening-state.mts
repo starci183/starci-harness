@@ -133,7 +133,8 @@ export const inScope = (file: string, truths: TruthsRead): boolean => !truths.ve
 
 /** Whether any reading of the check applies to `file`: only those files are read at all. */
 const extensionless = (file: string): boolean => !file.slice(file.lastIndexOf('/') + 1).includes('.');
-const isJudged = (file: string, truths: TruthsRead): boolean => Boolean(bypassFileKind(file) || configKindOf(file) || maybeTsconfig(file) || extensionless(file) || isExceptionFile(file) || truths.limits?.file === file
+/** Whether the gate configuration check needs the file's text under these limits and budgets. */
+export const isJudged = (file: string, truths: TruthsRead): boolean => Boolean(bypassFileKind(file) || configKindOf(file) || maybeTsconfig(file) || extensionless(file) || isExceptionFile(file) || truths.limits?.file === file
   || truths.budgets.some((pin) => pin.file === file));
 
 const finding = (kind: string, file: string, line: number, detail: string): LooseningFinding => ({ id: `${kind}:${file}:${detail}`, kind, file, line, detail });

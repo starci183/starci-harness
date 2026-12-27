@@ -29,7 +29,7 @@ async function passWith(root: string, judge: Judge, extra: Partial<JudgeInput> =
 }
 
 /** Plain data, as a record file or the printed result holds it, without the time a pass took. */
-const plain = (value: unknown): unknown => JSON.parse(JSON.stringify(value));
+const plain = (value: unknown): unknown => JSON.parse(JSON.stringify(value), (key, held: unknown) => (key === 'seconds' ? undefined : held));
 
 /** An app with a finding of the rules, one of the machine and a secret. */
 const FAULTY = {
@@ -44,7 +44,7 @@ test('the rules judged apart answer, report and record what they do in this proc
     const one = await passWith(here, judgeStructure);
     const other = await passWith(apart, judgeStructureApart);
     // The two apps differ in the name of their folder alone, which a path and the README rule name.
-    const asHere = (value: unknown): unknown => JSON.parse(JSON.stringify(value).replaceAll(path.basename(apart), path.basename(here)));
+    const asHere = (value: unknown): unknown => plain(JSON.parse(JSON.stringify(value).replaceAll(path.basename(apart), path.basename(here))));
     assert.ok(one.pass.result.findings.length > 0, `${round}: the fixture has findings`);
     assert.deepEqual(asHere(other.pass), plain(one.pass), `${round}: the same answer, its findings in the same order`);
     assert.deepEqual(asHere(other.records), plain(one.records), `${round}: the same records`);

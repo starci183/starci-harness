@@ -264,3 +264,49 @@ export const PaneUnderATallHead: Story = {
     </G.Stack>
   ),
 };
+
+/** A flow of `count` steps in one column, as an app places it. */
+const flowOf = (count: number) => {
+  const nodes: PlacedGraphNode[] = Array.from({ length: count }, (_, index) => ({
+    id: `step-${index}`,
+    kind: 'step',
+    position: { x: 140, y: 80 + index * 160 },
+    width: STEP_CARD.width,
+    height: STEP_CARD.height,
+    render: () => (
+      <div>
+        <StepPort port={{ id: 'in', side: 'NORTH' }} />
+        <StepCard kind="action" kindLabel="Action" title={`Step ${index + 1}`} subtitle="Webhook · Shop API" />
+        <StepPort port={{ id: 'out', side: 'SOUTH' }} />
+      </div>
+    ),
+  }));
+  const edges: PlacedGraphEdge[] = Array.from({ length: count - 1 }, (_, index) => ({
+    id: `wire-${index}`,
+    source: `step-${index}`,
+    target: `step-${index + 1}`,
+    sourcePort: 'out',
+    targetPort: 'in',
+    render: () => <StepWire points={[{ x: 140, y: 80 + index * 160 + STEP_CARD.height / 2 }, { x: 140, y: 240 + index * 160 - STEP_CARD.height / 2 }]} run="untaken" />,
+  }));
+  return { nodes, edges };
+};
+
+/** A flow of five steps opens whole: the frame holds it at no less than the zoom a flow is read at. */
+export const FlowOfFive: Story = {
+  render: () => <PlacedGraph label="A flow of five steps" {...flowOf(5)} height="stage" />,
+};
+
+/** A flow of twenty steps opens at the zoom a flow is read at, on its start, and is panned: never shrunk until its words are lost. */
+export const FlowOfTwenty: Story = {
+  render: () => <PlacedGraph label="A flow of twenty steps" {...flowOf(20)} height="stage" />,
+};
+
+/** A frame that fills the room left in a scrolling pane: its last lines and zoom buttons stand clear of the pane's foot, and the pane does not scroll. */
+export const RoomInAScrollingPane: Story = {
+  render: () => (
+    <div style={{ blockSize: 560, overflowY: 'auto', paddingBlockEnd: 24 }}>
+      <PlacedGraph label="A flow that fills its pane" {...flowOf(5)} height="pane" />
+    </div>
+  ),
+};

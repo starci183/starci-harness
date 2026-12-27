@@ -1,7 +1,10 @@
 ask: "How does the harness repository cache its own checks?"
 answer: >-
-  By package and step (`build`, `declarations`, `types`, `lint`, `test`), one record each, keyed by the source of the package and of every package
-  it can read, what it reads outside `packages/`, the majors of Node and npm, and the version of the steps. A change reruns the package and those
-  that depend on it. The install and the light gates keep no record, and a red step writes none.
+  By package and step (`build`, `declarations`, `types`, `lint`, `test`), one record each, and in a test step one verdict for each spec file.
+  The `esm-dist` step keeps one verdict for all the built packages together (`hfs/harness-slot/cache.esm-dist`). A record
+  names what the step read while it ran: files, folders, whether a file was there, installed packages, what a build wrote. It stands while all of
+  that, the code that judges and the majors of Node and npm are unchanged. What the recorder could not follow counts as the whole source of the
+  package and of every package it can read. The install and the light gates keep no record; a red step, a file edited during the run and an install
+  that belongs to another tree write none.
 held: ["`cli/src/shared/release/check-cache.ts`"]
 paths: [.cache/check/**]

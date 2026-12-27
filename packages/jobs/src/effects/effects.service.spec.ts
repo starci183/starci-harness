@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto"
 import { test } from "node:test"
 import { RecordingDatabase, RecordingHost } from "../../test/queue-doubles.ts"
 import { JOBS_ERROR_CODES, JobsError } from "../errors.ts"
-import { underClaim } from "../jobs/claim.scope.ts"
+import { BegunActs, underClaim } from "../jobs/claim.scope.ts"
 import { JOBS_LOG_EVENTS } from "../jobs/jobs.log-events.ts"
 import { isEffectKey } from "./effect-key.ts"
 import type { EffectCall, JobEffectDeclaration } from "./effects.port.ts"
@@ -150,6 +150,29 @@ test("an answer that comes after a person's word is not kept, and the worker sto
         await assert.rejects(effects.once(KEY, effect(settle), { act: () => outsideCall(() => Promise.resolve("sent")) }), refusedWith(JOBS_ERROR_CODES.FencedOut))
         assert.deepEqual(host.lines.map(({ event }) => event), [JOBS_LOG_EVENTS.ActAnsweredLate])
     }
+})
+
+test("an act counts as begun by its start from before its intent, until it is known that this start did not make it", async () => {
+    const begunAfter = async (begin: object | undefined, settle: JobEffectDeclaration["settle"], request: () => Promise<number>, confirm?: () => Promise<number | null>): Promise<string | undefined> => {
+        const acts = new BegunActs()
+        const { effects } = world(begin)
+        await underClaim({ jobId: "job", token: 7, acts }, () => effects.once(KEY, effect(settle), { act: () => outsideCall(() => { assert.equal(acts.first, KEY); return request() }), ...(confirm === undefined ? {} : { confirm }) })).catch(() => undefined)
+        return acts.first
+    }
+    const lost = { state: "unknown", result: null, sealed: null, round: 0, said: false }
+    const made = (): Promise<number> => Promise.resolve(7)
+    const refused = (): Promise<never> => Promise.reject(notMade(new Error("no room")))
+    assert.equal(await begunAfter(undefined, "repeatable", made), KEY)
+    assert.equal(await begunAfter(undefined, "person", () => Promise.reject(new Error("timeout"))), KEY)
+    for (const settle of ["repeatable", "person", "confirm"] as const) assert.equal(await begunAfter(undefined, settle, refused, () => Promise.resolve(null)), undefined, settle)
+    assert.equal(await begunAfter({ ...lost, state: "settled", result: 1 }, "person", made), undefined, "it was made before")
+    assert.equal(await begunAfter({ ...lost, state: "settled", said: true }, "person", made), undefined, "a person said so")
+    assert.equal(await begunAfter(lost, "confirm", made, () => Promise.resolve(1)), undefined, "a read found it")
+    assert.equal(await begunAfter(lost, "person", made), KEY, "nobody knows, and the job must not wait over it")
+    const acts = new BegunActs()
+    acts.begin(KEY)
+    acts.begin(KEY)()
+    assert.equal(acts.first, KEY, "a second call of the same act takes nothing back")
 })
 
 test("a result can be written in the transaction of the caller", async () => {

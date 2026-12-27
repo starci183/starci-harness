@@ -83,3 +83,16 @@ export const FeedbackAndMarksRegionLoading: Story = {
 };
 
 FeedbackAndMarksRegionLoading.parameters = { ...{ layout: 'padded' }, ...FeedbackAndMarksRegionLoading.parameters };
+
+/** Plain words run as wide with a footer (suggested answers, sources) as without one. */
+export const FooterKeepsTheWidth: Story = {
+  render: () => {
+    const words = 'Đơn hoa lan của chị sẽ giao vào sáng thứ Bảy. Cửa hàng gọi trước khi giao, và nếu chị vắng nhà thì người nhận thay chỉ cần đọc số điện thoại đặt hàng.';
+    return (
+      <G.Stack gap="row">
+        <G.MessageBubble side="incoming" body={<G.Text>{words}</G.Text>} />
+        <G.MessageBubble side="incoming" body={<G.Text>{words}</G.Text>} footer={<G.Text role="caption" tone="muted">Nguồn: chính sách giao hàng</G.Text>} />
+      </G.Stack>
+    );
+  },
+};

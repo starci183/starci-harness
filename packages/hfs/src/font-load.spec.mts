@@ -1,6 +1,6 @@
 // proves: FE_FONT_LOAD
-// R464: the typeface is loaded by next/font from the app's own origin. The finder over small front ends, then the level a lane runs before it lands on dev
-// (`app check --env prod --level dev`) through the real hfs family: each fault is an error there and in `--env local`, and the repaired app has none.
+// R464: the typeface is loaded by next/font from the app's own origin. The finder over small front ends, then the check a lane runs before it lands on dev
+// (`app check --env prod`, here narrowed to `--gate hfs`) through the real hfs family: each fault is an error there and in `--env local`, and the repaired app has none.
 import { nativeOrchestrate } from './fixtures/orchestrate.mts';
 import test from 'node:test';
 import type { TestContext } from 'node:test';
@@ -115,7 +115,7 @@ async function check(t: TestContext, files: Readonly<Record<string, string>>, ar
   return { code, errors: report.findings.filter((finding) => finding.level === 'error').map((finding) => `${finding.code} ${finding.path ?? ''}`).sort() };
 }
 
-for (const [name, argv] of [['the level of a landing on dev', ['--env', 'prod', '--level', 'dev']], ['the local hfs gate', ['--env', 'local', '--gate', 'hfs']]] as const) {
+for (const [name, argv] of [['the hfs gate of the landing check', ['--env', 'prod', '--gate', 'hfs']], ['the local hfs gate', ['--env', 'local', '--gate', 'hfs']]] as const) {
   test(`FE_FONT_LOAD: ${name} refuses each fault with an error and exits 1`, { timeout: 600000 }, async (t) => {
     // The fixture lacks the managed files of a whole app, so it is red without a fault too: what a fault adds is exactly its own error.
     const good = await check(t, GOOD, argv);

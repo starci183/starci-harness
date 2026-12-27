@@ -100,13 +100,13 @@ test(`the pipeline renders plan, checks, images, verdict and a deploy call per a
   // The checks never run on a plan that left them out; sonar and the Codecov upload run on every full run and on a push the plan reports them for,
   // and only a full run judges the Sonar quality gate.
   for (const id of ['fast', 'lint', 'test', 'build']) assert.equal(ci.jobs[id].if, "${{ needs.plan.outputs.checks == 'true' }}", id);
-  assert.equal(ci.jobs.sonar.if, "${{ needs.plan.outputs.full == 'true' || needs.plan.outputs.sonar == 'report' }}");
+  assert.equal(ci.jobs.sonar.if, "${{ needs.plan.outputs.full == 'true' || needs.plan.outputs.sonar == 'report' || needs.plan.outputs.outside == 'true' }}");
   const upload = ci.jobs.coverage.steps.find((step: Doc) => step.name === 'coverage upload');
   assert.equal(upload.if, "${{ !cancelled() && (needs.plan.outputs.full == 'true' || needs.plan.outputs.codecov == 'report') }}");
   assert.equal(upload.with.fail_ci_if_error, true, 'an upload that runs is required, report or not');
   const gate = ci.jobs.sonar.steps.find((step: Doc) => String(step.uses).startsWith('SonarSource/sonarqube-quality-gate-action@'));
-  assert.equal(gate.if, "${{ !cancelled() && needs.plan.outputs.full == 'true' }}");
-  assert.deepEqual(ci.on.push.branches, ['main', 'release/candidate-*'], 'no branch profile: main and the candidates');
+  assert.equal(gate.if, "${{ !cancelled() && (needs.plan.outputs.full == 'true' || (needs.plan.outputs.outside == 'true' && needs.plan.outputs.sonar != 'report')) }}");
+  assert.deepEqual(ci.on.push.branches, ['main', 'release/candidate-*', 'dev'], 'no branch profile: main, the candidates and dev');
   assert.equal(ci.jobs.fast.steps.find((step: Doc) => step.name === 'format').run, 'npx --no-install starci app check --gate format --env prod');
 });
 
@@ -365,6 +365,10 @@ test(`an app with no auto environment renders no deploy job; one with no image r
   const images: Doc = parseWorkflow(bare['images']!);
   assert.deepEqual(Object.keys(images.jobs), ['image']);
   assert.equal(images.on.workflow_call.outputs, undefined);
+  assert.equal(images.jobs.image.steps[0].if, "${{ github.ref == 'refs/heads/dev' }}");
+  assert.doesNotMatch(bare['images']!, /docker\/login-action|declare images\.registry/u);
+  const cacheOnly = rendered({ images: [], passEnv: [], imageCache: 'registry' });
+  assert.doesNotMatch(cacheOnly.images!, /type=registry,ref=.*mode=max/u);
   const ci: Doc = parseWorkflow(bare['ci']!);
   assert.equal(Object.keys(ci.jobs).some((id) => id.startsWith('deploy-')), false);
 });
@@ -419,4 +423,64 @@ test('the declaration projects deploy.auto, approval, platforms, ci.imageCache a
   const ciKey = declaredStack({ environments: { 'prod/app': { deploy: { custody: 'ci-key' } }, 'staging/app': { deploy: { custody: 'environment' } } } });
   assert.deepEqual(ciKey.environments?.map((environment) => environment.custody), ['ci-key', undefined], 'custody is carried only when it is ci-key');
   assert.equal(declaredStack({}).imageCache, 'gha');
+});
+
+const productionImages = (registry: Doc, runner: Doc = { use: 'self-hosted', vps: 'box-1', labels: ['build'] }, override?: Doc) => declaredStack({
+  ci: { runner, imageBuilder: 'remote' },
+  images: { registry },
+  environments: { 'prod/app': { deploy: { images: { api: { app: 'core' } }, registry: override } } },
+});
+const privateRegistry = { host: 'registry.starci.org', namespace: 'demo', visibility: 'private', pushSecret: { username: 'CI_USER', password: 'CI_PASSWORD' } };
+
+test('dev push and dispatch run checks without images, a PR builds without pushing, a forced candidate still pushes', (t) => {
+  const cwd = tree(t, {});
+  const plan: Doc = (parseWorkflow(rendered(TWO).ci!) as Doc).jobs.plan.steps.find((step: Doc) => step.id === 'plan');
+  for (const [event, ref, images, push] of [
+    ['push', 'heads/dev', false, false], ['workflow_dispatch', 'heads/dev', false, false],
+    ['pull_request', 'pull/7/merge', true, false], ['workflow_dispatch', 'heads/release/candidate-1.2.3', true, true],
+  ] as const) {
+    const output = 'output-' + event + '-' + ref.replaceAll('/', '-');
+    const result = spawnSync('bash', ['-c', 'git() { return 0; }\n' + plan.run], { cwd, encoding: 'utf8', windowsHide: true, env: {
+      ...process.env, GITHUB_RUN_ID: '7', EVENT: event, REF_TYPE: 'branch', GITHUB_REF: 'refs/' + ref, GITHUB_REF_NAME: ref.slice(6),
+      FORCE_REBUILD: 'true', GITHUB_SHA: 'abcdef', GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: '/dev/null',
+    } });
+    assert.equal(result.status, 0, result.stderr);
+    const outputs = fs.readFileSync(path.join(cwd, output), 'utf8').trim().split('\n');
+    for (const expected of ['images=' + images, 'push=' + push, 'checks=' + !push]) assert.ok(outputs.includes(expected), event + ' ' + ref + ': ' + outputs.join(' '));
+  }
+});
+
+test('the reusable image workflow verifies a private release before checkout or login, even for a direct caller', () => {
+  const jobs = (stack: DeclaredStack) => (parseWorkflow(rendered(stack).images!) as Doc).jobs;
+  const guard = (stack: DeclaredStack, env: Record<string, string> = {}) => {
+    const step = jobs(stack).image.steps[0];
+    assert.equal(step.if, "${{ inputs.push || inputs.release || github.ref == 'refs/heads/dev' }}");
+    const result = spawnSync('bash', ['-c', 'export DOCKER_HOST="${TEST_HOST:-unix:///run/user/$(id -u)/docker.sock}"\n' + step.run], {
+      windowsHide: true, encoding: 'utf8', env: { ...process.env, GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/tags/v1.2.3', RUNNER_NAME: 'box-1-2',
+        RUNNER_ENVIRONMENT: 'self-hosted', TEST_HOST: '', DOCKER_CONTEXT: '', BUILDX_BUILDER: '', BUILDKIT_HOST: '', ...env },
+    });
+    assert.ok(result.status === 0 || result.status === 1, result.stderr);
+    return result.status;
+  };
+  const stack = productionImages(privateRegistry);
+  const shared = productionImages({ host: 'ghcr.io', visibility: 'public' });
+  assert.equal(guard(shared, { GITHUB_REF: 'refs/heads/main', RUNNER_ENVIRONMENT: 'github-hosted' }), 0);
+  for (const route of [shared, stack]) {
+    assert.equal(guard(route, { GITHUB_EVENT_NAME: 'pull_request', GITHUB_REF: 'refs/pull/7/merge' }), 1);
+    assert.equal(guard(route, { GITHUB_EVENT_NAME: 'pull_request_target' }), 1);
+    assert.equal(guard(route, { GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF: 'refs/pull/7/head' }), 1);
+  }
+  assert.equal(guard(stack), 0);
+  assert.equal(guard(stack, { GITHUB_REF: 'refs/heads/release/candidate-1' }), 0);
+  for (const env of [{ RUNNER_NAME: 'box-1-2-1' }, { RUNNER_NAME: 'box-11-2' }, { RUNNER_ENVIRONMENT: 'github-hosted' },
+    { BUILDKIT_HOST: 'tcp://another:1234' }, { BUILDX_BUILDER: 'another' }, { TEST_HOST: 'tcp://another:2375' }, { DOCKER_CONTEXT: 'remote' }, { GITHUB_REF: 'refs/heads/dev' }]) assert.equal(guard(stack, env), 1);
+  for (const invalid of [productionImages(undefined), productionImages({ host: 'ghcr.io' }), productionImages({ ...privateRegistry, host: 'other.test' }), productionImages({ ...privateRegistry, mirrorGhcr: true }),
+    productionImages(privateRegistry, { use: 'self-hosted' }), productionImages(privateRegistry, undefined, { host: 'ghcr.io' })]) assert.equal(guard(invalid), 1);
+  const images = rendered(stack).images!;
+  assert.doesNotMatch(rendered(productionImages({ ...privateRegistry, mirrorGhcr: true })).images!, /ghcr\.io/u);
+  const all = jobs({ ...stack, ...TWO, charts: [{ path: 'charts/demo', repository: 'oci://registry.starci.org/demo/charts' }] });
+  for (const name of ['image', 'image-sealed', 'collect', 'chart']) assert.deepEqual(all[name].steps[0], all.image.steps[0]);
+  assert.match(images, /github\.event_name != 'pull_request'/u);
+  assert.doesNotMatch(images, /STARCI_BUILDER_HOST|ghcr\.io|--driver remote/u);
+  assert.match(rendered(productionImages({ host: 'ghcr.io', visibility: 'public' })).images!, /STARCI_BUILDER_HOST/u);
 });

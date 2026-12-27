@@ -3,10 +3,15 @@ description: >-
   Installs cli/ from its lockfile, which names only sibling versions npm serves, then packs each sibling the CLI requires from
   its folder here and installs it over the registry copy, so every job runs the CLI on the packages of this commit, published
   or not (contexts/harness/publish/workflows.yaml). Scripts stay off until the caller builds the CLI.
+outputs:
+  built:
+    description: The package folders this action built from this commit, by a blank.
+    value: ${{ steps.install.outputs.built }}
 runs:
   using: composite
   steps:
     - name: npm ci in cli/, then its siblings from this commit
+      id: install
       shell: bash
       run: |
         set -euo pipefail
@@ -15,8 +20,10 @@ runs:
         mkdir -p "$packs"
         # Each line is "<pack|build> packages/<dir>", siblings first; the CLI installs itself in the same order (cli/src/shared/packages/packages.ts).
         steps=$(node .github/scripts/cli-siblings.mts)
+        built=""
         while read -r step dir; do
           [ -n "$dir" ] || continue
+          built="$built $dir"
           (
             cd "$dir"
             if node -e 'const s = require("./package.json").scripts ?? {}; process.exit(s.build || s.prepack ? 0 : 1)'; then
@@ -28,6 +35,7 @@ runs:
             fi
           )
         done <<< "$steps"
+        echo "built=${built# }" >> "$GITHUB_OUTPUT"
         if compgen -G "$packs/*.tgz" > /dev/null; then
           (cd cli && npm install --no-save --ignore-scripts --no-audit --no-fund "$packs"/*.tgz)
         fi

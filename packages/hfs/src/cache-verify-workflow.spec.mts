@@ -19,7 +19,7 @@ const lockedOk = (root: string): LockResult => {
   return { ok: true };
 };
 
-const GATES = ['hfs', 'secrets', 'format', 'db', 'wiring', 'types', 'test', 'build'];
+const GATES = ['hfs', 'secrets', 'format', 'db', 'types', 'test'];
 const listed = (block: string | undefined): string[] => (block ?? '').split(String.fromCharCode(10)).map((line) => JSON.parse(line.replace(/^ +- /u, '')) as string);
 const shardsOf = (sides: readonly string[]): string[] => [...GATES.map((gate) => `--gate ${gate}`), ...sides.map((side) => `--gate lint --side ${side}`)];
 
@@ -73,7 +73,7 @@ test(`the templates hold a sharded cache-verify.yml for a app: one fresh job per
   const root = newApp(t);
   const { text, ci } = renderOf(root);
   const doc = parseWorkflow(text) as unknown as { jobs: Record<string, Job> };
-  assert.deepEqual(Object.keys(doc.jobs), ['verify', 'image-verify', 'verdict'], 'an app that builds images also proves its image keys');
+  assert.deepEqual(Object.keys(doc.jobs), ['verify', 'image-verify', 'image-pins', 'verdict', 'night-dev'], 'an app that builds images also proves its image keys, and every app that its pins still pull');
   const verify = doc.jobs.verify as Job;
   assert.deepEqual(verify.strategy?.matrix?.args, shardsOf(['be', 'fe']));
   assert.equal(verify.strategy?.['fail-fast'], false, 'one red family never hides the others');
@@ -95,6 +95,7 @@ test(`the templates hold a sharded cache-verify.yml for a app: one fresh job per
   assert.ok(steps.some((step) => (step.run ?? '').includes('git status --porcelain --untracked-files=all -- .starcistacks/cache')), 'the job asserts the cache folder is unchanged');
   const verdict = doc.jobs.verdict as Job;
   assert.equal(verdict.needs?.toString(), 'verify', 'a red image proof never locks the check cache');
+  assert.equal((doc.jobs['image-pins'] as unknown as Job).steps?.at(-1)?.run, 'npx --no-install starci app images verify', 'the daily question to the registries');
   // The image-verify job: one deployed image at random, the registry's build of its source key against a fresh build with no reuse, compared by paths and layer count.
   const proof = (doc.jobs['image-verify'] as unknown as Job).steps ?? [];
   const named = (name: string) => proof.find((step) => step.name?.startsWith(name))?.run ?? '';
@@ -106,7 +107,10 @@ test(`the templates hold a sharded cache-verify.yml for a app: one fresh job per
   assert.match(named('compare it'), /exit 1/u, 'a difference fails the job');
   assert.match(String(verdict.if), /always\(\)/u);
   assert.match(text, /^ {2}schedule:\n {4}- cron: "17 2 \* \* \*"\n {2}workflow_dispatch:$/mu);
-  assert.doesNotMatch(text, /^ {4}if: .*(default_branch|refs\/heads)/mu, 'no job is skipped off the default branch: a dispatch on dev or a candidate runs the verify');
+  for (const [name, job] of Object.entries(doc.jobs).filter(([name]) => name !== 'night-dev')) {
+    if (name === 'image-verify') assert.equal(job.if, "${{ github.ref != 'refs/heads/dev' }}", 'only dev builds its images locally');
+    else assert.doesNotMatch(String(job.if ?? ''), /default_branch|refs\/heads/u, `${name} runs on dev and on a candidate`);
+  }
   assert.match(text, /group: cache-verify-\$\{\{ github\.ref \}\}/u, 'the concurrency is per ref');
   const lintTimeout = /^ {4}timeout-minutes: (\d+)\n {4}runs-on: ubuntu-latest\n {4}strategy:\n {6}fail-fast: false\n {6}matrix:\n {8}side:/mu.exec(ci)?.[1];
   assert.ok(Number(verify['timeout-minutes']) >= Number(lintTimeout) && Number(verify['timeout-minutes']) < 180, 'a shard takes the time of a CI job, far under the 180 minutes of one whole fresh run');
@@ -147,4 +151,15 @@ test('an app with root packages verifies the packages side as a shard of its own
   assert.deepEqual(verify.strategy?.matrix?.args, shardsOf(['be', 'fe', 'packages']));
   const names = (verify.steps ?? []).map((step) => step.name ?? '');
   assert.ok(names.indexOf('build the workspace packages') >= 0 && names.indexOf('build the workspace packages') < names.indexOf('verify the committed cache'));
+});
+
+test('the night run asks for the run of dev after its own jobs, by dispatch, so that run stands under the head of dev', (t) => {
+  const { text } = renderOf(newApp(t));
+  const { jobs } = parseWorkflow(text) as unknown as { jobs: Record<string, Job> };
+  const night = jobs['night-dev'];
+  assert.deepEqual(night?.needs, ['verify', 'verdict']);
+  assert.match(String(night?.if), /github\.event_name == 'schedule'/u);
+  // Without contents: read a private repository answers 404 for the branch, and the run of dev would never start.
+  assert.deepEqual((night as { permissions?: unknown } | undefined)?.permissions, { actions: 'write', contents: 'read' });
+  assert.match(night?.steps?.[0]?.run ?? '', /actions\/workflows\/cache-verify\.yml\/dispatches" -d '\{"ref":"dev"\}'/u);
 });

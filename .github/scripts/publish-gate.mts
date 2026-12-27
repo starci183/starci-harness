@@ -1,9 +1,10 @@
 // The gate of publish.yml's publish job (contexts/harness/publish/order.yaml): which due packages publish now, and in what order, and whether the CLI may follow.
 // Reads PLAN (`release publish --json`), EVERY (`release affected --json` with no base: every package with its build order),
-// TARBALLS (optional: the folder of tarballs the package jobs packed), JOBS (the jobs of the ci run being published, one `{name, conclusion}` per line) and MATRIX (that run's package matrix). A due package publishes when
+// TARBALLS (optional: the folder of tarballs the package jobs packed), JOBS (the jobs of the ci run being published, one `{name, conclusion}` per line) and TESTED (that run's plan: `affected` packages,
+// the `matrix` of those that got a job, the `reused` ones a green record of the trusted base proves, whether the `harness` job was wanted). A due package publishes when
 // every `gate (repo)` job is green and the `package` job of each folder of its build order (itself and the siblings it needs)
-// that the plan tested is green; a sibling the plan did not test is unchanged since a green base. Every other due package is
-// held. Writes `publish` (folders, a dependency before its dependent), `build` (their build orders), `held` and `cli` (every `gate (` job green and the `harness` job green or skipped: the CLI may be published) to GITHUB_OUTPUT.
+// that the change affects is green, or the plan names it as reused; one with neither, whatever the reason, holds the package. A sibling the change does not affect is as it was at a green base.
+// Every other due package is held. Writes `publish` (folders, a dependency before its dependent), `build` (their build orders), `held` and `cli` (every `gate (` job green and the `harness` job green, or skipped because the plan did not want it: the CLI may be published) to GITHUB_OUTPUT.
 import { appendFileSync, existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
@@ -29,7 +30,14 @@ const read = (variable: string): string => readFileSync(process.env[variable]!, 
 const rows = (JSON.parse(read("PLAN")) as { data: { rows: PlanRow[] } }).data.rows
 const every = (JSON.parse(read("EVERY")) as { data: { packages: EveryPackage[] } }).data.packages
 const jobs = read("JOBS").split("\n").filter((line) => line.trim() !== "").map((line) => JSON.parse(line) as JobRow)
-const tested = new Set((JSON.parse(process.env.MATRIX || '{"include":[]}') as { include: Array<{ package: string }> }).include.map((entry) => entry.package))
+interface Tested {
+    affected: string[]
+    reused: { packages: string[]; harness: boolean }
+    harness: boolean
+}
+const { affected, reused, harness: harnessWanted } = JSON.parse(process.env.TESTED!) as Tested
+const unproven = new Set(affected.filter((dir) => !reused.packages.includes(dir)))
+for (const dir of reused.packages) console.log(`${dir}: proven by a record of the trusted base`)
 
 // The whole run must be green (including Sonar): publish.yml only starts on a successful ci, and this repeats it for a
 // re-run or a manual dispatch, so one red job of the run holds every package and the CLI.
@@ -43,8 +51,8 @@ for (const job of repoGates) console.log(`${job.name}: ${job.conclusion}`)
 
 const buildOf = (dir: string): string[] => every.find((pkg) => pkg.dir === dir)?.build ?? [dir]
 const nameOf = (dir: string): string => every.find((pkg) => pkg.dir === dir)?.name ?? rows.find((row) => row.dir === dir)?.package ?? dir
-/** A folder the plan tested whose package job did not pass (failed, cancelled, skipped or missing). */
-const red = (dir: string): boolean => tested.has(dir) && jobs.find((job) => job.name === `package (${nameOf(dir)})`)?.conclusion !== "success"
+/** A folder the change affects that no record proves and whose package job did not pass (failed, cancelled, skipped or missing). */
+const red = (dir: string): boolean => unproven.has(dir) && jobs.find((job) => job.name === `package (${nameOf(dir)})`)?.conclusion !== "success"
 
 const due = rows.filter((row) => row.action === "publish" && row.dir !== "cli")
 const reasonOf = (row: PlanRow): string | undefined => {
@@ -79,10 +87,10 @@ for (const row of due.filter((candidate) => ready.has(candidate.dir))) {
 }
 for (const row of rows) console.log(`${row.package}@${row.version}: ${ready.has(row.dir) ? "publish" : held.includes(row.dir) ? "held" : row.action}${row.reason === undefined || row.action === "published" ? "" : ` (${row.reason})`}`)
 
-// The CLI's phase follows the packages' (publish.yml): it waits for every gate of either scope, and for the harness job unless the plan skipped it.
+// The CLI's phase follows the packages' (publish.yml): it waits for every gate of either scope, and for the harness job unless the plan did not want it: a skipped job the plan wanted proves nothing.
 const gates = jobs.filter((job) => job.name.startsWith("gate ("))
 const everyGateGreen = gates.length > 0 && gates.every((job) => job.conclusion === "success")
 const harness = jobs.find((job) => job.name === "harness")?.conclusion
-const cli = runGreen && everyGateGreen && (harness === "success" || harness === "skipped")
+const cli = runGreen && everyGateGreen && (harness === "success" || (harness === "skipped" && !harnessWanted))
 console.log(`cli: ${cli ? "ready" : `held (gates ${everyGateGreen ? "green" : "not green"}, harness ${harness ?? "missing"})`}`)
 appendFileSync(process.env.GITHUB_OUTPUT!, `publish=${order.join(" ")}\nbuild=${build.join(" ")}\nheld=${held.join(" ")}\ncli=${String(cli)}\n`)

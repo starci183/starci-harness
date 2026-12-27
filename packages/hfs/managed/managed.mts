@@ -31,7 +31,8 @@
 //   HFS_TS_STRICT (R22)           the root tsconfig.json drift (either profile), named by flag (ts-strict.mts) instead of by hash.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ManagedError, checkTargets, renderRepo, retiredFiles, retiredReason } from './index.mjs';
+import { managedIndex, type ManagedIndex } from './hygiene.mjs';
+import { ManagedError, checkTargets, lf, renderRepo, retiredFiles, retiredReason } from './index.mjs';
 import type { Presets, RenderedTarget, SlotManifest, TargetCheck } from './index.mjs';
 import { parseYaml as bundledParseYaml } from '../runtime/engine/yaml.mjs';
 import { readDeclaredSonarGate, sonarGateName } from './sonar-key.mjs';
@@ -96,15 +97,15 @@ function driftMessage(target: RenderedTarget, status: TargetCheck['status'], abs
 }
 
 /** Every managed target that is missing or differs from its render, as one finding each. */
-function driftFindings(repoRoot: string, targets: readonly RenderedTarget[]): ManagedFinding[] {
+function driftFindings(repoRoot: string, targets: readonly RenderedTarget[], index?: ManagedIndex): ManagedFinding[] {
   const findings: ManagedFinding[] = [];
-  for (const result of checkTargets(repoRoot, targets)) {
+  for (const result of checkTargets(repoRoot, targets, index)) {
     const target = targets.find(candidate => candidate.path === result.path) as RenderedTarget;
     if (result.status === 'ok') continue;
-    const absent = !fs.existsSync(path.join(repoRoot, result.path));
+    const absent = index ? !index.has(result.path) : !fs.existsSync(path.join(repoRoot, result.path));
     // A side's tsconfig.json (be/tsconfig.json, fe/tsconfig.json: the side's own root) is judged by flag (R22).
     if (!absent && target.scope !== 'app' && result.path === `${target.scope}/${TS_STRICT_FILE}`) {
-      const flags = tsStrictFindings(fs.readFileSync(path.join(repoRoot, result.path), 'utf8'), target.content, result.path);
+      const flags = tsStrictFindings(index?.get(result.path) ?? fs.readFileSync(path.join(repoRoot, result.path), 'utf8'), target.content, result.path);
       if (flags.length) {
         findings.push(...flags.map((flag, index) => (index === 0 ? { ...flag, difference: result.difference } : flag)));
         continue;
@@ -117,15 +118,15 @@ function driftFindings(repoRoot: string, targets: readonly RenderedTarget[]): Ma
 }
 
 /** A conditional managed file whose condition no longer holds (a deploy workflow no environment uses): it is deleted. */
-function retiredFindings(repoRoot: string, parseYaml: ParseYaml | undefined): ManagedFinding[] {
+function retiredFindings(repoRoot: string, parseYaml: ParseYaml | undefined, index?: ManagedIndex): ManagedFinding[] {
   const stack = readDeclaredStack(repoRoot, { parseYaml });
-  return retiredFiles(repoRoot, { swarm: stack.swarm !== false, k3sCi: stack.k3sCi === true })
+  return retiredFiles(repoRoot, { swarm: stack.swarm !== false, k3sCi: stack.k3sCi === true, index })
     .map(file => ({ code: 'HFS_MANAGED_FILE_DRIFT', level: 'error', path: file, message: `${file} is no longer used: ${retiredReason(file)}; delete it` }));
 }
 
 /** A managed sub-package whose package-lock.json no longer matches its package.json: `npm ci` there fails. */
-function nestedLockFindings(repoRoot: string, targets: readonly RenderedTarget[]): ManagedFinding[] {
-  return nestedLockDrift(repoRoot, targets.map(target => target.path)).map(item => ({ code: 'HFS_MANAGED_FILE_DRIFT', level: 'error', path: item.lock, message: `${item.lock} does not match ${item.dir}/package.json (${item.names.join(', ')}), so npm ci in ${item.dir}/ fails; run "${nestedLockFix(item.dir)}"` }));
+function nestedLockFindings(repoRoot: string, targets: readonly RenderedTarget[], index?: ManagedIndex): ManagedFinding[] {
+  return nestedLockDrift(repoRoot, targets.map(target => target.path), index).map(item => ({ code: 'HFS_MANAGED_FILE_DRIFT', level: 'error', path: item.lock, message: `${item.lock} does not match ${item.dir}/package.json (${item.names.join(', ')}), so npm ci in ${item.dir}/ fails; run "${nestedLockFix(item.dir)}"` }));
 }
 
 /** R11: the quality gate the be side's stack declaration names is the one gate of the bundled knowledge/sonar-gate.yaml. */
@@ -195,13 +196,45 @@ function flagFindings(repoRoot: string, tracked: readonly string[], managed: Rea
 }
 
 /** The files alone: missing, different from the template, retired, or a lockfile behind its package.json. */
-const fileFindings = (repoRoot: string, targets: readonly RenderedTarget[], parseYaml: ParseYaml | undefined): ManagedFinding[] =>
-  [...driftFindings(repoRoot, targets), ...retiredFindings(repoRoot, parseYaml), ...nestedLockFindings(repoRoot, targets)];
+const fileFindings = (repoRoot: string, targets: readonly RenderedTarget[], parseYaml: ParseYaml | undefined, index?: ManagedIndex): ManagedFinding[] =>
+  [...driftFindings(repoRoot, targets, index), ...retiredFindings(repoRoot, parseYaml, index), ...nestedLockFindings(repoRoot, targets, index)];
 
-/** What the pre-commit guard (`starci app check --staged`) asks of the managed files: `managedFindings` without the rules over every tracked file. */
-export async function managedFileFindings(repoRoot: string, { presets, parseYaml }: { presets?: Presets | undefined; parseYaml?: ParseYaml | undefined } = {}): Promise<ManagedFinding[]> {
+/** The declaration readers also consult repository identity and installed tools. Use them only for matching declarations. */
+function declarationDrift(root: string, index: ManagedIndex): ManagedFinding[] {
+  const part = (file: string, text: string | undefined): string | undefined | null => {
+    if (text === undefined) return undefined;
+    if (file !== 'package.json') return lf(text);
+    // readDeclaredBadges takes only the repository fallback. Scripts have their own managed target.
+    try {
+      const pkg = JSON.parse(text) as { repository?: unknown };
+      return JSON.stringify(pkg.repository);
+    } catch { return null; }
+  };
+  const findings: ManagedFinding[] = [];
+  for (const file of ['hfs.json', '.starcistacks/application-stacks.yaml', 'package.json']) {
+    const full = path.join(root, file);
+    const disk = fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : undefined;
+    const staged = part(file, index.get(file));
+    if (staged === null || staged !== part(file, disk)) {
+      findings.push({ code: 'HFS_MANAGED_FILE_DRIFT', level: 'error', path: file, message: `${file} in the Git index differs from the declaration used to render managed files; stage the declaration and its matching files together` });
+    }
+  }
+  return findings;
+}
+
+/** The original disk guard stays in force. Only --staged also renders and checks the tree the commit will record. */
+export async function managedFileFindings(repoRoot: string, { presets, parseYaml, staged = false }: { staged?: boolean; presets?: Presets | undefined; parseYaml?: ParseYaml | undefined } = {}): Promise<ManagedFinding[]> {
   const { targets } = await renderRepo(repoRoot, { presets, parseYaml });
-  return fileFindings(repoRoot, targets, parseYaml);
+  const disk = fileFindings(repoRoot, targets, parseYaml);
+  if (!staged || disk.length > 0) return disk;
+  const index = managedIndex(repoRoot);
+  const mismatches = declarationDrift(repoRoot, index);
+  if (mismatches.length) return mismatches;
+  const rendered = await renderRepo(repoRoot, { presets, parseYaml, index });
+  const findings = fileFindings(repoRoot, rendered.targets, parseYaml, index);
+  const changed = declarationDrift(repoRoot, index);
+  if (!index.current()) throw new ManagedError('HFS_MANAGED_FILE_DRIFT', 'the Git index changed while checking managed files; repeat the staged check');
+  return [...changed, ...findings.map(finding => ({ ...finding, message: `${finding.message} (Git index)` }))];
 }
 
 /**

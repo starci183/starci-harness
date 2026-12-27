@@ -19,7 +19,7 @@ const job = (name: string, conclusion = 'success', status = 'completed'): Verify
 const shard = (family: string, conclusion = 'success'): VerifyJob => job(`verify (--gate ${family})`, conclusion);
 const verdict = (family: string, over: Partial<CheckVerdict> = {}): string => JSON.stringify({ ...checkVerdictOf({ head: SHA, families: [family as never], side: undefined, ok: true, forged: 0, recordsChanged: false }), ...over });
 /** The jobs and verdicts of a verify run where `red` shards failed: each family a shard, each verdict clean, the red ones saying their check failed. */
-const run = (red: readonly string[], all: readonly string[] = ['hfs', 'format', 'types', 'test', 'build']): { jobs: VerifyJob[]; verdicts: string[] } => ({
+const run = (red: readonly string[], all: readonly string[] = ['hfs', 'format', 'db', 'types', 'test']): { jobs: VerifyJob[]; verdicts: string[] } => ({
   jobs: [...all.map((family) => shard(family, red.includes(family) ? 'failure' : 'success')), job('verdict', 'failure')],
   verdicts: all.map((family) => verdict(family, { ok: !red.includes(family) })),
 });
@@ -58,15 +58,16 @@ test('a missing or unreadable verdict, jobs, or anything unexpected reuses nothi
   assert.equal(trust(['test'], (r) => ({ ...r, verdicts: r.verdicts.filter((text) => !text.includes('"test"')) })).families, undefined, 'the red shard has no verdict');
   assert.equal(trust(['test'], (r) => ({ ...r, verdicts: [...r.verdicts, 'not json'] })).families, undefined, 'a verdict that is not JSON');
   assert.equal(trust(['test'], (r) => ({ ...r, verdicts: [...r.verdicts, JSON.stringify({ schema: 'other' })] })).families, undefined, 'another schema');
-  assert.equal(trust(['test'], (r) => ({ ...r, verdicts: [...r.verdicts, verdict('build', { head: 'b'.repeat(40) })] })).families, undefined, 'a verdict for another sha');
-  assert.equal(trust(['test'], (r) => ({ ...r, verdicts: [...r.verdicts, verdict('build', { recordsChanged: null })] })).families, undefined, 'git could not say');
-  assert.equal(trust(['test'], (r) => ({ ...r, verdicts: [...r.verdicts, JSON.stringify({ ...JSON.parse(verdict('build')), families: ['hfs', 'build'] })] })).families, undefined, 'a verdict naming two families');
+  assert.equal(trust(['test'], (r) => ({ ...r, verdicts: [...r.verdicts, verdict('db', { head: 'b'.repeat(40) })] })).families, undefined, 'a verdict for another sha');
+  assert.equal(trust(['test'], (r) => ({ ...r, verdicts: [...r.verdicts, verdict('db', { recordsChanged: null })] })).families, undefined, 'git could not say');
+  assert.equal(trust(['test'], (r) => ({ ...r, verdicts: [...r.verdicts, JSON.stringify({ ...JSON.parse(verdict('db')), families: ['hfs', 'db'] })] })).families, undefined, 'a verdict naming two families');
   assert.equal(trust(['test'], (r) => ({ ...r, jobs: [...r.jobs, job('verify (--gate nonsense)')] })).families, undefined, 'a shard this release cannot name');
-  assert.equal(trust(['test'], (r) => ({ ...r, jobs: [...r.jobs, job('verify (--gate build)', '', 'in_progress')] })).families, undefined, 'a shard that did not finish');
+  assert.equal(trust(['test'], (r) => ({ ...r, jobs: [...r.jobs, job('verify (--gate db)', '', 'in_progress')] })).families, undefined, 'a shard that did not finish');
   assert.equal(trust(['test'], (r) => ({ ...r, jobs: [...r.jobs, job('publish', 'failure')] })).families, undefined, 'another job that failed');
   assert.equal(trust([]).families, undefined, 'a red run no shard explains');
   assert.equal(partialTrust(SHA, [], []).families, undefined, 'no shard job at all');
   assert.equal(trust(['test'], (r) => ({ ...r, jobs: [...r.jobs, job('image-verify (x)', 'failure')] })).families?.join(), 'test,sonar', 'an image proof judges image keys, not the check cache');
+  assert.equal(trust(['test'], (r) => ({ ...r, jobs: [...r.jobs, job('image-pins', 'failure')] })).families?.join(), 'test,sonar', 'a gone pin says nothing of the check cache');
 });
 
 test('shard names and verdict files are read strictly', () => {
@@ -140,6 +141,21 @@ test('a locked verify becomes partial through the jobs and verdicts gh gives; an
   assert.match(forged.line, /no partial trust: a shard found 1 forged/u);
   assert.equal(refineLock(ghContext(t, { jobs: made.jobs, verdicts: made.verdicts }), lockOf([{ databaseId: 9, status: 'completed', conclusion: 'failure', url: 'u' }])).state, 'locked', 'a run with no sha is never read');
   assert.equal(refineLock(ghContext(t, { jobs: made.jobs, verdicts: made.verdicts }), lockOf([{ ...redRun, conclusion: 'success' }])).state, 'open', 'only a locked verify is refined');
+});
+
+test('a historical build or wiring shard forces a full fresh release check', (t) => {
+  const ctx = ghContext(t, { jobs: [], verdicts: [] });
+  for (const family of ['build', 'wiring']) {
+    assert.equal(shardFamily(shard(family).name!), undefined);
+    assert.equal(parseCheckVerdict(verdict(family)), undefined);
+    const made = run([family], ['types', family]);
+    const lock = refineLock(ctx, lockOf([redRun], [], SHA), { jobs: () => made.jobs, verdicts: () => made.verdicts });
+    assert.equal(lock.state, 'locked');
+    const plan = cachePlan(ctx, 'main', SHA, { readLock: () => lock });
+    assert.equal(plan.fresh, true);
+    assert.deepEqual(plan.freshFamilies, []);
+    assert.deepEqual(rowCommand(APP_CHECK_COMMAND, plan.fresh, plan.freshFamilies), [...APP_CHECK_COMMAND, '--fresh']);
+  }
 });
 
 test('a partial verify plans a diff-only release whose app-check row recomputes the failed families, and a green or locked one is as before', (t) => {

@@ -67,17 +67,21 @@ export function brandOneFindings({ files = [], repo, isRoot = false, inScope = (
   return brands.slice(1).filter((file) => inScope(file)).map((file) => found(FE_BRAND_NOT_ONE, file, `${file} is a second brand file (the front end holds ${brands.join(', ')}): the apps of one product share ONE brand source, so the site and the console show the same colours; keep ${brands[0] as string} and import it from every global stylesheet ${RULE}`, { brands }));
 }
 
+/** Whether `file` (app-relative) is a canvas generator R445 judges: under `gen/`, the kit copy aside. */
+export const isCanvasGenerator = (file: string): boolean => file.startsWith(CANVAS_GEN) && !file.startsWith(CANVAS_KIT) && GENERATOR_FILE.test(file);
+
+/** FE_BRAND_CANVAS_LITERAL of one generator. Its text alone decides it, so the commit judges it too (managed/hygiene.mts). */
+export function canvasLiteralFindings(file: string, text: string): Finding[] {
+  const hit = firstColorLiteral(text);
+  return hit === null ? [] : [found(FE_BRAND_CANVAS_LITERAL, file, `${file}:${hit.line} writes the colour literal \`${hit.sample}\`: a canvas generator holds no colour, it reads the tokens generated from the brand file (\`var(--token)\` over ${CANVAS_TOKENS}) so the canvas shows the brand the app ships ${RULE}`, { line: hit.line })];
+}
+
 /** FE_BRAND_CANVAS_LITERAL and FE_BRAND_CANVAS_TOKENS_STALE over the canvas of an app root. */
 export function canvasBrandFindings({ repoRoot, repo, isRoot, all = [], inScope = () => true }: { repoRoot: string; repo: Repo; isRoot: boolean; all?: readonly string[]; inScope?: (file: string) => boolean }): Finding[] {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   const tracked = [...new Set(all.map((file) => file.replaceAll('\\', '/')))].sort();
   if (!tracked.some((file) => file.startsWith(`${CANVAS_DIR}/`))) return [];
-  const findings: Finding[] = [];
-  for (const file of tracked) {
-    if (!file.startsWith(CANVAS_GEN) || file.startsWith(CANVAS_KIT) || !GENERATOR_FILE.test(file) || !inScope(file)) continue;
-    const hit = firstColorLiteral(readText(repoRoot, file) ?? '');
-    if (hit !== null) findings.push(found(FE_BRAND_CANVAS_LITERAL, file, `${file}:${hit.line} writes the colour literal \`${hit.sample}\`: a canvas generator holds no colour, it reads the tokens generated from the brand file (\`var(--token)\` over ${CANVAS_TOKENS}) so the canvas shows the brand the app ships ${RULE}`, { line: hit.line }));
-  }
+  const findings: Finding[] = tracked.filter((file) => isCanvasGenerator(file) && inScope(file)).flatMap((file) => canvasLiteralFindings(file, readText(repoRoot, file) ?? ''));
   const brand = tracked.find((file) => ROOT_BRAND_FILE.test(file));
   if (brand === undefined || !inScope(CANVAS_TOKENS)) return findings;
   const brandText = readText(repoRoot, brand);

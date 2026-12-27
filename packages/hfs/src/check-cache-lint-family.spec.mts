@@ -106,7 +106,7 @@ class World {
   }
 
   /** Runs the family once over this tree against `records` and answers the outcome with the records it wrote. */
-  async run(records: readonly CacheRecord[], options: { full?: string | null; canon?: CanonDeclarations; write?: boolean; style?: boolean; styleCanon?: CanonDeclarations; gitToken?: string; handOutGraph?: boolean } = {}): Promise<{ outcome: LintSideOutcome; written: readonly CacheRecord[] | undefined }> {
+  async run(records: readonly CacheRecord[], options: { full?: string | null; canon?: CanonDeclarations; write?: boolean; style?: boolean; styleRules?: string; styleCanon?: CanonDeclarations; gitToken?: string; handOutGraph?: boolean } = {}): Promise<{ outcome: LintSideOutcome; written: readonly CacheRecord[] | undefined }> {
     const files: Record<string, string> = {};
     for (const file of this.walk()) files[`${SIDE}/${file}`] = this.text(file);
     const session = createFakeSession({ files, records: { [`lint/${SIDE}`]: records }, root: this.root });
@@ -114,6 +114,7 @@ class World {
     const outcome = await lintSide({
       session, side: SIDE, sideRoot: this.root, scope: this.scope, stylesheets: style ? this.stylesheets : [],
       canons: [options.canon ?? this.canon()], styleCanon: style ? (options.styleCanon ?? this.styleCanon()) : null,
+      ...(options.styleRules === undefined ? {} : { styleRules: options.styleRules }),
       typescript: () => ts, generated: [], gitToken: options.gitToken ?? '', full: options.full ?? null, write: options.write ?? true,
       eslint: async (list) => {
         this.eslintCalls.push(list === null ? null : [...list]);
@@ -125,7 +126,7 @@ class World {
         this.styleCalls.push(list === null ? null : [...list]);
         const results: StylelintResult[] = (list ?? this.stylesheets).map((file) => ({
           source: path.join(this.root, file),
-          warnings: this.text(file).includes('!important') ? [{ rule: 'starci/no-important', text: `${file} uses !important`, line: 1, column: 1, endLine: 1 }] : [],
+          warnings: this.text(file).includes('!important') ? [{ rule: 'starci/no-important', text: `${file} uses !important`, line: 1, column: 1, endLine: 1, severity: 'error' }] : [],
         }));
         return { results, errors: [] };
       } : null,
@@ -181,9 +182,9 @@ test('a changed file is judged again with the files that reach it through import
 test('a bump of an installed package judges the files that import it and their importers, and nothing else', async (context) => {
   const world = new World(context);
   seed(world);
-  const install = (version: string): void => {
+  const install = (version: string, type = 'number'): void => {
     world.write('node_modules/@s/lib/package.json', JSON.stringify({ name: '@s/lib', version, types: 'index.d.ts' }));
-    world.write('node_modules/@s/lib/index.d.ts', 'export declare const lib: number;\n');
+    world.write('node_modules/@s/lib/index.d.ts', `export declare const lib: ${type};\n`);
     world.write('package-lock.json', JSON.stringify({ lockfileVersion: 3, packages: { 'node_modules/@s/lib': { version, integrity: `sha512-${version}` } } }));
   };
   install('1.0.0');
@@ -191,13 +192,16 @@ test('a bump of an installed package judges the files that import it and their i
   const first = await world.run([]);
   const unchanged = await world.run(first.written as CacheRecord[]);
   assert.equal(unchanged.outcome.stats.reason, 'the side key is unchanged');
-  install('1.1.0');
+  install('1.0.1');
   world.eslintCalls.length = 0;
+  await world.run(first.written as CacheRecord[]);
+  assert.deepEqual(world.eslintCalls, [], 'the same declarations under another number');
+  install('1.1.0', 'string');
   const bumped = await world.run(first.written as CacheRecord[]);
   assert.deepEqual(world.eslintCalls, [['src/a.ts', 'src/b.ts', 'src/c.ts']]);
   assert.equal(bumped.outcome.stats.mode, 'diff');
   const meta = (bumped.written ?? []).find((record) => record.path === '.side');
-  assert.deepEqual(Object.keys((meta?.data as { packages?: object } | undefined)?.packages ?? {}), ['@s/lib']);
+  assert.deepEqual(Object.keys((meta?.data as { packages?: object } | undefined)?.packages ?? {}), ['*', '@s/lib lib']);
 });
 
 test('type-only imports, re-exports and dynamic imports carry a change to their importers', async (context) => {
@@ -394,6 +398,40 @@ test('a linter that cannot complete stores nothing and reports its error', async
   });
   assert.deepEqual(outcome.errors, ['eslint could not complete']);
   assert.equal(session.replaced.size, 0);
+});
+
+test('a stylesheet union needs the current declared inputs and matching warnings under the same rules', async (context) => {
+  const world = new World(context);
+  seed(world);
+  const options = { style: true, styleRules: '1234567890abcdef' };
+  world.write('src/one.css', 'a { color: red !important; }\n');
+  world.write('src/globals.css', ':root { --x: 1; }\n');
+  const prior = (await world.run([], options)).written?.find((record) => record.step === 'stylelint' && record.path === 'src/one.css');
+  assert.ok(prior);
+  world.write('src/globals.css', ':root { --x: 2; }\n');
+  const fresh = await world.run([], options);
+  assert.ok(fresh.written);
+  for (const joined of [[prior, ...fresh.written], [...fresh.written, prior]]) {
+    world.styleCalls.length = 0;
+    const merged = await world.run(joined, options);
+    assert.deepEqual(world.styleCalls, []);
+    assert.deepEqual(merged.outcome.stylelint, fresh.outcome.stylelint);
+    assert.deepEqual(merged.written, fresh.written);
+  }
+  world.styleCalls.length = 0;
+  const conflict = await world.run([...fresh.written, { ...prior, findings: [] }], options);
+  assert.deepEqual(world.styleCalls, [['src/one.css']]);
+  assert.deepEqual(conflict.outcome.stylelint, fresh.outcome.stylelint);
+  world.styleCalls.length = 0;
+  await world.run([...fresh.written, prior], { style: true });
+  assert.deepEqual(world.styleCalls, [['src/one.css']]);
+  world.styleCalls.length = 0;
+  await world.run([...fresh.written, prior], { ...options, styleRules: 'abcdef1234567890' });
+  assert.deepEqual(world.styleCalls, [['src/globals.css', 'src/one.css']]);
+  world.styleCalls.length = 0;
+  world.write('src/globals.css', ':root { --x: 3; }\n');
+  await world.run([...fresh.written, prior], options);
+  assert.deepEqual(world.styleCalls, [['src/globals.css', 'src/one.css']]);
 });
 
 test('stylelint: an unchanged stylesheet is reused, a changed one judged, and the stylesheet set changing judges them all', async (context) => {

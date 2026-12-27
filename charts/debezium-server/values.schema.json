@@ -141,12 +141,12 @@
         "tag": {
           "type": "string",
           "description": "Debezium Server image tag (immutable tags are recommended)",
-          "default": "3.7.1.Final"
+          "default": "3.6.4.Final"
         },
         "digest": {
           "type": "string",
           "description": "Debezium Server image digest in the way sha256:aa.... Please note this parameter, if set, will override the tag",
-          "default": "sha256:58747e64da5f92301fc96dbdc56effea89a375967f23e07d9afdce1980af45fb"
+          "default": "sha256:f5ac3c7242a6ce1aa66e57cb7e934548b00b926e05f6e6b467a1593a10d1c6da"
         },
         "pullPolicy": {
           "type": "string",
@@ -281,11 +281,6 @@
               "type": "string",
               "description": "Stream entry format (`debezium.sink.redis.message.format`): `compact` (one `key` and `value` field) or `extended` (adds headers)",
               "default": "compact"
-            },
-            "memoryThresholdPercentage": {
-              "type": "number",
-              "description": "Stop writing when Redis uses more than this share of `maxmemory` (`debezium.sink.redis.memory.threshold.percentage`), 0 to disable",
-              "default": 85
             }
           }
         }

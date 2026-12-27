@@ -4,10 +4,17 @@
 // script of the package, dependencies first. A build is skipped while its stamp (the tracked sources of the package, those of the built packages it depends on and the
 // lockfile) is unchanged and every output is present; the stamp is host state in the untracked tool cache and is never committed. A program's cache key reads the folders of
 // the built packages it depends on, so a source change in one re-keys exactly the programs that read it (programsWithBuiltReads).
+// A fresh worktree takes the outputs over from the machine store when everything the build reads is the same (built-store.mts). For a package built by one `tsc` that key is
+// also its stamp, so a config outside the package rebuilds it.
 import fs from 'node:fs';
 import path from 'node:path';
+import { workspaceOutputs } from '../runtime/scripts/lib/workspace-outputs.mjs';
+import { runsManualGate } from '../runtime/scripts/hfs/architecture/automatic-gates.mjs';
 import { childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
+import { installElsewhere } from './install-record.mjs';
+import { buildIdentity, changedOutside, holdsNoOutput, installedState, keepBuild, packageSnapshot, takeBuild } from './built-store.mjs';
 import { combineHashes } from './hash.mjs';
+import type { MachineStore } from './machine-store.mjs';
 import type { CommandRun } from './steps.mjs';
 import type { CheckSession } from './types.mjs';
 import type { TypesProgram } from './types-family.mjs';
@@ -52,19 +59,6 @@ export function workspaceDirs(rootManifest: Json | undefined, tracked: readonly 
   return dirs.filter((dir) => include.some((pattern) => pattern.test(dir)) && !exclude.some((pattern) => pattern.test(dir))).sort();
 }
 
-/** Every string target a manifest's entry fields name (`exports` at any depth, `main`, `module`, `types`, `typings`). */
-function targetsOf(manifest: Json): string[] {
-  const out: string[] = [];
-  const walk = (value: unknown): void => {
-    if (typeof value === 'string') out.push(value);
-    else if (Array.isArray(value)) value.forEach(walk);
-    else if (value !== null && typeof value === 'object') Object.values(value as Json).forEach(walk);
-  };
-  walk(manifest['exports']);
-  for (const field of ['main', 'module', 'types', 'typings']) walk(manifest[field]);
-  return out.filter((target) => target.startsWith('./') || /^[A-Za-z0-9_@-]/u.test(target));
-}
-
 /**
  * The workspace packages of the app whose manifest points into a build output: a target that is no tracked file (nor a folder holding tracked files). Sorted so a package
  * comes after the built packages it depends on.
@@ -76,18 +70,11 @@ export function builtPackagesOf(root: string, tracked: readonly string[]): Built
   for (const dir of workspaceDirs(readJson(root, 'package.json'), tracked)) {
     const manifest = readJson(root, `${dir}/package.json`);
     if (manifest === undefined || typeof manifest['name'] !== 'string') continue;
-    const outputs = new Set<string>();
-    for (const target of targetsOf(manifest)) {
-      const rel = target.replace(/^\.\//u, '');
-      const full = path.posix.join(dir, rel.includes('*') ? rel.slice(0, rel.indexOf('*')) : rel).replace(/\/$/u, '');
-      if (full === dir || full.includes('node_modules/')) continue;
-      const holdsTracked = trackedSet.has(full) || tracked.some((file) => file.startsWith(`${full}/`));
-      if (!holdsTracked) outputs.add(full);
-    }
-    if (outputs.size === 0) continue;
+    const outputs = workspaceOutputs(manifest, dir, tracked, trackedSet);
+    if (outputs.length === 0) continue;
     const scripts = manifest['scripts'];
     manifests.set(manifest['name'], manifest);
-    found.push({ name: manifest['name'], dir, outputs: [...outputs].sort(), buildable: scripts !== null && typeof scripts === 'object' && typeof (scripts as Json)['build'] === 'string' });
+    found.push({ name: manifest['name'], dir, outputs, buildable: scripts !== null && typeof scripts === 'object' && typeof (scripts as Json)['build'] === 'string' });
   }
   const names = new Set(found.map((pkg) => pkg.name));
   const withNeeds: BuiltPackage[] = found.map((pkg) => ({ ...pkg, needs: DEPENDENCY_FIELDS.flatMap((field) => Object.keys((manifests.get(pkg.name)?.[field] ?? {}) as Json)).filter((name) => names.has(name) && name !== pkg.name) }));
@@ -145,8 +132,9 @@ export interface PackageBuildResult {
 const tailOf = (text: string): string => text.split('\n').map((line) => line.trim()).filter(Boolean).slice(-5).join(' | ').slice(0, 600);
 const stampFile = (toolCacheDir: string, pkg: BuiltPackage): string => path.join(path.resolve(toolCacheDir), 'built-packages', `${pkg.name.replace(/^@/u, '').replaceAll('/', '__')}.json`);
 
-function stampKey(session: CheckSession, pkg: BuiltPackage, built: readonly BuiltPackage[], keys: ReadonlyMap<string, string>): string {
-  const parts: Record<string, string> = { '#lock': session.index.hashOf('package-lock.json') ?? 'none' };
+function stampKey(session: CheckSession, pkg: BuiltPackage, built: readonly BuiltPackage[], keys: ReadonlyMap<string, string>, installed: string | null): string {
+  // what npm says is installed, so a build made before `npm ci` is made again after it; the lockfile stands in only where npm left no record
+  const parts: Record<string, string> = { '#installed': installed ?? `lock:${session.index.hashOf('package-lock.json') ?? 'none'}` };
   for (const file of session.index.paths) if (file.startsWith(`${pkg.dir}/`)) parts[`tracked:${file}`] = session.index.hashOf(file) ?? 'absent';
   for (const need of pkg.needs) parts[`need:${need}`] = keys.get(need) ?? built.find((other) => other.name === need)?.dir ?? 'none';
   return combineHashes(parts);
@@ -157,24 +145,41 @@ function stampKey(session: CheckSession, pkg: BuiltPackage, built: readonly Buil
  * stamp is unchanged and whose outputs are all present is skipped; one whose dependency failed is not run (its failure would be the dependency's). A failed build stores no
  * stamp. Every package builds in turn: the step runs alone and a build is one `tsc`.
  */
-export async function buildPackages(options: { readonly session: CheckSession; readonly repoRoot: string; readonly built: readonly BuiltPackage[]; readonly toolCacheDir: string; readonly env: NodeJS.ProcessEnv; readonly run: CommandRun }): Promise<PackageBuildResult> {
-  const { session, repoRoot, built, toolCacheDir, env, run } = options;
+export async function buildPackages(options: { readonly session: CheckSession; readonly repoRoot: string; readonly built: readonly BuiltPackage[]; readonly toolCacheDir: string; readonly env: NodeJS.ProcessEnv; readonly run: CommandRun; readonly store?: MachineStore | undefined; readonly fresh?: boolean | undefined }): Promise<PackageBuildResult> {
+  const { session, repoRoot, built, toolCacheDir, env, run, store } = options;
   const keys = new Map<string, string>();
+  const identities = new Map<string, string>();
+  // on another tree's install (install-record.mts) what was built from cannot be told: no stamp is read or kept, and nothing is shared
+  const elsewhere = installElsewhere(repoRoot) !== null;
   const done: string[] = [];
   const skipped: string[] = [];
   const failed: { pkg: BuiltPackage; message: string }[] = [];
   const failedNames = new Set<string>();
+  const rawScripts = readJson(repoRoot, 'package.json')?.['scripts'];
+  const scripts = rawScripts && typeof rawScripts === 'object' ? rawScripts as Json : {};
   const children = childrenInTurn();
   for (const pkg of built) {
-    const key = stampKey(session, pkg, built, keys);
+    const identity = buildIdentity(session, repoRoot, pkg, identities, env);
+    const key = identity?.tsc === true ? identity.key : stampKey(session, pkg, built, keys, installedState(repoRoot, null));
     keys.set(pkg.name, key);
+    identities.set(pkg.name, identity?.key ?? key);
     const blocker = pkg.needs.find((need) => failedNames.has(need));
     if (blocker !== undefined) { failedNames.add(pkg.name); continue; }
+    if (pkg.buildable && runsManualGate(['npm', '--prefix', pkg.dir, 'run', 'build'], scripts, repoRoot)) {
+      failedNames.add(pkg.name);
+      failed.push({ pkg, message: `HFS_E2E_IN_AUTOMATIC_GATE: ${pkg.dir}/package.json must keep manual suites out of workspace preparation. Check build, prebuild, postbuild and their script targets.` });
+      continue;
+    }
     const stamp = stampFile(toolCacheDir, pkg);
     let held: unknown;
     try { held = (JSON.parse(fs.readFileSync(stamp, 'utf8')) as Json)['key']; } catch { held = undefined; }
-    if (held === key && pkg.outputs.every((output) => fs.existsSync(path.join(repoRoot, output)))) { skipped.push(pkg.name); continue; }
+    const present = (): boolean => pkg.outputs.every((output) => fs.existsSync(path.join(repoRoot, output)));
+    const stampIt = (): void => { if (elsewhere) return; fs.mkdirSync(path.dirname(stamp), { recursive: true }); fs.writeFileSync(stamp, `${JSON.stringify({ key })}\n`); };
+    if (!elsewhere && held === key && present()) { skipped.push(pkg.name); continue; }
+    if (identity !== null && store !== undefined && options.fresh !== true && takeBuild(store, identity.key, repoRoot, pkg) && present()) { stampIt(); skipped.push(pkg.name); continue; }
     if (!pkg.buildable) { failedNames.add(pkg.name); failed.push({ pkg, message: `${pkg.dir}/package.json exports a build output (${pkg.outputs.join(', ')}) but has no \`build\` script, so nothing can produce it` }); continue; }
+    // What is stored is what one build wrote into a package that held no output; a tree-wide key also asks that it wrote nowhere else git sees.
+    const keep = identity !== null && store !== undefined && holdsNoOutput(repoRoot, pkg) ? { before: packageSnapshot(repoRoot, pkg), outside: identity.tsc ? '' : changedOutside(repoRoot, pkg) } : null;
     const result = await children.of(() => run({ kind: 'build', label: `app check types build ${pkg.name}`, cwd: path.join(repoRoot, pkg.dir), argv: ['npm', 'run', 'build'], env }));
     if (result === undefined) { failedNames.add(pkg.name); continue; }
     const missing = pkg.outputs.filter((output) => !fs.existsSync(path.join(repoRoot, output)));
@@ -184,9 +189,9 @@ export async function buildPackages(options: { readonly session: CheckSession; r
       failed.push({ pkg, message: why });
       continue;
     }
-    fs.mkdirSync(path.dirname(stamp), { recursive: true });
-    fs.writeFileSync(stamp, `${JSON.stringify({ key })}\n`);
+    stampIt();
     done.push(pkg.name);
+    if (keep !== null && (identity?.tsc === true || (keep.outside !== null && changedOutside(repoRoot, pkg) === keep.outside)) && buildIdentity(session, repoRoot, pkg, identities, env)?.key === identity?.key) keepBuild(store as MachineStore, identity?.key as string, repoRoot, pkg, keep.before);
   }
   children.end();
   return { built: done, skipped, failed };

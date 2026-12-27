@@ -36,6 +36,13 @@ const FIELDS = { registry: ['host', 'namespace', 'visibility', 'pushSecret', 'pu
 /** The code of a problem in `images.registry`. */
 export const IMAGES_REGISTRY_CODE = 'STACKS_IMAGES_REGISTRY_INVALID';
 
+/** An absent dev registry is valid only for stacks without custom builds. Never inherit the production destination. */
+export function devRegistryHost(block: unknown): string | null {
+  if (!plain(block) || Object.keys(block).length !== 1 || typeof block.host !== 'string') return null;
+  const match = /^127\.0\.0\.1:([1-9]\d{0,4})$/u.exec(block.host);
+  return match && Number(match[1]) <= 65535 ? block.host : null;
+}
+
 /** `images.registry`: the normalised registry (null when absent) and every problem found. */
 export function normalizeImagesRegistry(block: Block, { members }: { members?: Set<string> } = {}): { registry: ImagesRegistry | null; problems: StackProblem[] } {
   if (block === undefined) return { registry: null, problems: [] };
@@ -161,3 +168,32 @@ export function imageRepository({ registry, owner, project, app }: ImageName): s
 export function imagePrefix(registry: Pick<ImagesRegistry, 'host' | 'namespace'> | null, project: string): string {
   return registry?.namespace ? `${registry.host}/${registry.namespace}/` : `${registry?.host ?? DEFAULT_REGISTRY_HOST}/\${owner}/${project}-`;
 }
+
+/** The code of a problem in `images.checks`. */
+export const IMAGE_CHECKS_CODE = 'STACKS_IMAGE_CHECK_INVALID';
+// A repository-relative bash script: no leading slash, no `..`, no blank and no character a shell or a YAML scalar would read.
+const CHECK_SCRIPT = /^(?!.*(?:^|\/)\.\.(?:\/|$))[A-Za-z0-9_.][A-Za-z0-9_./-]*\.sh$/u;
+
+/**
+ * `images.checks`: per published image the bash script images.yml runs on the image it built, before it pushes it, with the image's reference as the argument. `hasScript` says
+ * whether the file exists in the repository and `images` names the images the app declares; a caller that cannot read the tree leaves both out. An invalid block declares no check.
+ */
+export function normalizeImageChecks(block: Block, { hasScript, images }: { hasScript?: (path: string) => boolean; images?: ReadonlySet<string> } = {}): { checks: Record<string, string>; problems: StackProblem[] } {
+  if (block === undefined) return { checks: {}, problems: [] };
+  const at = 'images.checks';
+  const problems: StackProblem[] = [];
+  const problem = (where: string, message: string): void => { problems.push({ at: where, message, code: IMAGE_CHECKS_CODE } as StackProblem); };
+  if (!plain(block)) { problem(at, 'must map an image name to the script that checks it'); return { checks: {}, problems }; }
+  const checks: Record<string, string> = {};
+  for (const [name, script] of Object.entries(block as Record<string, unknown>).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+    const where = `${at}.${name}`;
+    if (images !== undefined && !images.has(name)) problem(where, `${name} is no image of the app: name an app of a side or a job of images.jobs`);
+    else if (typeof script !== 'string' || !CHECK_SCRIPT.test(script)) problem(where, 'must be the path of a .sh script below the repository root (no blank, no "..")');
+    else if (hasScript !== undefined && !hasScript(script)) problem(where, `${script} does not exist`);
+    else checks[name] = script;
+  }
+  return { checks: problems.length === 0 ? checks : {}, problems };
+}
+
+/** The `images.checks` block of a parsed declaration, or undefined. */
+export const imageChecksBlock = (declaration: Block): Block => (plain(declaration?.images) ? declaration.images.checks : undefined);

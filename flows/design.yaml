@@ -18,7 +18,7 @@ steps:
       asks for at 1440 and at 390 with its note"
   - do: "the canvas has no kit yet, or the brand changed: `canvas.css` from `<harness>/skills/design/kit/`, and the brand as tokens with `node
       node_modules/@starci/hfs/runtime/scripts/hfs/canvas-tokens.mjs`"
-  - do: "assemble the canvas: `node <harness>/skills/design/kit/build.mjs <app> \"<Title>\"`, run in `.starcistacks/canvas/`; it needs no install. It refuses the fragment of another
+  - do: "assemble the canvas: `node <harness>/skills/design/kit/build.mjs <app> \"<Title>\"`, run in `.starcistacks/canvas/`; it reads the Grammar's theme from the install of the app. It refuses the fragment of another
       page: mend the attribute it names there, and nothing else of that page"
   - do: open the assembled canvas, read every frame you drew at full size, mend it and assemble again
   - do: "publish the assembled canvas as a private Artifact, at the address it already has, and set each drawn screen `drafted` in `design.json` with that link. You have no tool for an

@@ -23,6 +23,8 @@ import { slash } from '../runtime/scripts/lib/path-key.mjs';
 
 export interface SideKey {
   readonly key: string;
+  /** `key` without what stands for generated output: for a run that says itself which generated files it read (recorded-reads.mts). */
+  readonly sources: string;
   /** Every path the key covers: tracked paths of the side and the untracked program inputs. */
   readonly inputs: readonly string[];
   /** The hash each input had when the key was computed (`absent` for a missing one): the baseline `session.unchanged` compares an edit-during-the-run against. */
@@ -64,7 +66,6 @@ export function sideKey(root: string, index: ContentIndex, side: string): SideKe
   const codegen = codegenScript(root) !== undefined;
   const untracked = untrackedProgramInputs(root, side, new Set(index.paths)).filter((file) => !(codegen && isGeneratedOutput(file)));
   for (const file of untracked) parts[`untracked:${file}`] = hashFile(path.join(root, file)) ?? 'absent';
-  if (codegen) parts['codegen'] = codegenInputKey(index);
   // A workspace package outside the side that exports a build output (built-packages.mts) is read by the side's program through that output, which is untracked and
   // so no input of its own: its tracked sources stand for it, so a change to one re-keys the side, and the structure step builds it before the machine reads it.
   const built = builtPackagesOf(root, index.paths).filter((pkg) => !`${pkg.dir}/`.startsWith(prefix));
@@ -72,5 +73,5 @@ export function sideKey(root: string, index: ContentIndex, side: string): SideKe
   for (const file of builtPaths) parts[`built:${file}`] = index.hashOf(file) ?? 'absent';
   const hashes: Record<string, string> = {};
   for (const [name, hash] of Object.entries(parts)) if (name.startsWith('tracked:') || name.startsWith('untracked:') || name.startsWith('built:')) hashes[name.slice(name.indexOf(':') + 1)] = hash;
-  return { key: combineHashes(parts), inputs: [...trackedPaths, ...untracked, ...builtPaths], hashes };
+  return { key: codegen ? combineHashes({ ...parts, codegen: codegenInputKey(index) }) : combineHashes(parts), sources: combineHashes(parts), inputs: [...trackedPaths, ...untracked, ...builtPaths], hashes };
 }

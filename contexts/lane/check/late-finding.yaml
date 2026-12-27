@@ -1,3 +1,5 @@
-ask: "What if a release finds what the fast level could have read?"
-answer: "That is a defect of the harness: the gate's cost is declared wrong. Declare it; never add a check for the one case."
-held: ["`check-static-level.spec.mts`"]
+ask: "What if a release finds what the gate of the lane could have found?"
+answer: >-
+  That is a defect of the harness, unless only the audit or the Sonar server can say it: a record stood that should not have, or a gate did not run.
+  Mend the key or the gate; never add a check for the one case.
+held: ["`packages/hfs/src/check-one-level.spec.mts`"]
