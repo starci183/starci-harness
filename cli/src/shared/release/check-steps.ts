@@ -90,7 +90,7 @@ export const runStep: StepRunner = async (root, step, { notes, specs, scripts } 
         if (step.kind === "test") {
             const split = scripts === undefined ? undefined : splitTest(scripts)
             // The parts of `npm test` that are steps of the gate have run as such: what is left runs as npm runs a script.
-            return await npmStep(root, step.dir, "test", "test", notes, split === undefined ? undefined : ["npm", "exec", "--offline", "-c", testCommand(split, step.dir, specs)])
+            return await npmStep(root, step.dir, "test", "test", notes, split === undefined ? undefined : ["npm", "exec", "-c", testCommand(split, step.dir, specs)])
         }
         const run = await captureTool(process.execPath, [join(root, CLI_DIR, "dist", "main.js"), ...(step.args ?? [])], root)
         return { ok: run.exitCode === 0, output: tail(run.stdout, run.stderr) }

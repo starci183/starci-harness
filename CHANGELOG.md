@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.55 - 2026-12-28
+
+- Split tests respect the caller's npm offline setting. A clean runner can fetch missing dependencies for the scaffold test. App follow-up: none.
+
 ## 1.0.54 - 2026-12-28
 
 - Changed: the CLI requires @starci/hfs@6.18.101, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
