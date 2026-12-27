@@ -84,7 +84,7 @@ test('an install that is not the lock file, or is a link to another tree, reads 
     const linked = made.planner().plan(made.place, 'integration');
     assert.deepEqual([linked.run, linked.run && linked.write], [true, false]);
     assert.match(linked.run ? linked.why : '', /not cached: node_modules is a link to /);
-    fs.rmdirSync(path.join(made.root, 'node_modules'));
+    fs.unlinkSync(path.join(made.root, 'node_modules'));
   } finally {
     made.gone();
     other.gone();
@@ -271,7 +271,7 @@ test('a workspace package counts by every file it holds, however the app reaches
     before = key();
     made.put('fe/packages/ui/src/a.ts', 'export const a = 4\n');
     assert.notEqual(key(), before, 'the spec imports it');
-    for (const name of ['be', 'proto', 'ui']) fs.rmdirSync(path.join(made.root, 'node_modules', '@app', name));
+    for (const name of ['be', 'proto', 'ui']) fs.unlinkSync(path.join(made.root, 'node_modules', '@app', name));
   } finally {
     made.gone();
   }

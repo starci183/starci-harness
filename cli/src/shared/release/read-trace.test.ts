@@ -144,6 +144,28 @@ void test("what a step wrote before it read it is its own work, what it cannot b
     assert.ok(inputsOf('import { execSync } from "node:child_process"; execSync("echo x")').has(WHOLE), "a shell")
 })
 
+void test("a POSIX read before removal reaches the root and remains an input, a later read under the removal does not", () => {
+    const notes = mkdtempSync(join(tmpdir(), "starci-posix-"))
+    try {
+        const dist = "/repo/packages/a/dist"
+        writeFileSync(join(notes, "build.reads"), ["{}", `r\t1\t${dist}/old.js`, `d\t2\t${dist}`, `s\t3\t${dist}/new.js`].join("\n"))
+        // A synchronous loop at the root would also block the test runner's timer.
+        const code = `
+            import { ownerReads } from ${JSON.stringify(new URL("./step-reads.js", import.meta.url).href)}
+            import { viewTree } from ${JSON.stringify(new URL("./tree-view.js", import.meta.url).href)}
+            const tree = viewTree("/repo", new Map(), () => "whole")
+            const reads = ownerReads(process.argv[1], { root: "/repo", dir: "packages/a", tree })
+            console.log(JSON.stringify([...reads.get("").inputs]))
+        `
+        const run = spawnSync(process.execPath, ["--input-type=module", "-e", code, notes], { timeout: 10000, encoding: "utf8" })
+        assert.ifError(run.error)
+        assert.equal(run.status, 0, run.stderr)
+        assert.deepEqual(JSON.parse(run.stdout), ["Of packages/a/dist/old.js"])
+    } finally {
+        rmSync(notes, { recursive: true, force: true })
+    }
+})
+
 void test("what lies in a folder the step emptied itself is its own work: a build that begins by removing its output reads nothing of an earlier one", () => {
     const loose = { "packages/a/dist/old.js": "1\n" }
     const inDist = (code: string): string[] => [...inputsOf(`import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"; ${code}`, { loose })].filter((input) => /packages\/a\/(?:dist|data)/u.test(input))

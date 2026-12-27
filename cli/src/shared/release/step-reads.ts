@@ -302,7 +302,12 @@ const isBefore = (first: First | undefined, { process, place, at }: Moment): boo
 const isOwnWork = (path: string, read: Moment, written: ReadonlyMap<string, First>, removed: ReadonlyMap<string, First>): boolean => {
     if (isBefore(written.get(path), read)) return true
     if (removed.size === 0) return false
-    for (let folder = path; folder.includes("/"); folder = posix.dirname(folder)) if (isBefore(removed.get(folder), read)) return true
+    for (let folder = path; folder.includes("/");) {
+        if (isBefore(removed.get(folder), read)) return true
+        const parent = posix.dirname(folder)
+        if (parent === folder) break
+        folder = parent
+    }
     return false
 }
 

@@ -266,10 +266,11 @@ for (const code of ['CLI_TOOL_INCOMPLETE', 'HFS_NODE_GOVERNOR_MISSING', 'HEAVY_D
 }
 
 test('a run that does not run the Sonar scan prints one line saying why, in the text report and in the JSON predictions', async context => {
-  const app = fixture(context);
-  const run = async (argv: string[]) => {
+  const run = async (argv: string[], env: NodeJS.ProcessEnv = {}) => {
+    const app = fixture(context);
     let stdout = '';
-    await main(argv, { orchestrate: nativeOrchestrate, cwd: app.root, checkApp: ({ repoRoot }) => cleanCheck(repoRoot), runLinter: transport(app, []), stdout: (text) => { stdout += text; }, stderr: () => undefined });
+    await main(argv, { env, orchestrate: nativeOrchestrate, cwd: app.root, checkApp: ({ repoRoot }) => cleanCheck(repoRoot), runLinter: transport(app, []), stdout: (text) => { stdout += text; }, stderr: () => undefined });
+    assert.doesNotMatch(stdout, /ESLint tool error/);
     return stdout;
   };
   const selected = await run(['check', '--gate', 'lint']);
@@ -277,6 +278,13 @@ test('a run that does not run the Sonar scan prints one line saying why, in the 
   assert.match(selected, /^ {2}sonar scan: not run, the server is asked in CI and by --gate sonar$/m);
   const whole = await run(['check']);
   assert.match(whole, /^ {2}sonar scan: not run, the server is asked in CI and by --gate sonar$/m);
-  const json = JSON.parse(await run(['check', '--gate', 'lint', '--json'])) as { predictions: string[] };
-  assert.equal(json.predictions.length, 1);
+  const ci = { CI: 'true' };
+  assert.match(await run(['check'], ci), /^ {2}sonar scan: not run, this run keeps no check cache session$/m);
+  const predictions = async (argv: string[], env: NodeJS.ProcessEnv) => {
+    const json = JSON.parse(await run([...argv, '--json'], env)) as Report & { predictions: string[] };
+    assert.deepEqual(json.eslint.errors, []);
+    return json.predictions;
+  };
+  assert.deepEqual(await predictions(['check', '--gate', 'lint'], {}), ['  sonar scan: not run, the server is asked in CI and by --gate sonar']);
+  assert.deepEqual(await predictions(['check'], ci), ['  sonar scan: not run, this run keeps no check cache session']);
 });

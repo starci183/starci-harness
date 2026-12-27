@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.54 - 2026-12-28
+
+- On Linux the Harness gate stops at the filesystem root when checking earlier folder removals. Reads before a removal still count. App follow-up: none.
+
 ## 1.0.53 - 2026-12-26
 
 - The Harness gate uses a whole-source check for ambiguous file URL probes and failed lookups with machine paths. Portable records retain the other verified reads. App follow-up: none.
