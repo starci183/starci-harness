@@ -41,6 +41,7 @@ import { isPackageType, typed } from "./lib/types.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
 import type { HfsView } from "./lib/hfs.ts"
+import { declarationsOf, sourceFileOf } from "./lib/foreign.ts"
 
 /** True when the file sits in a transport slot inside a `dto/` folder, judged by the slot and the owner-relative path. */
 const isTransportDto = (hfs: HfsView, filename: string): boolean => {
@@ -110,7 +111,7 @@ const NOT_VALIDATORS = new Set(["@nestjs/graphql", "@nestjs/swagger", "class-tra
 
 /** The module a decorator's name is imported from, or null when its file declares it. */
 const importedFrom = (checker: ts.TypeChecker, callee: ts.Node): string | null => {
-    let node: ts.Node | undefined = checker.getSymbolAtLocation(callee)?.getDeclarations()?.[0]
+    let node: ts.Node | undefined = declarationsOf(checker.getSymbolAtLocation(callee))[0]
     while (node && !ts.isImportDeclaration(node)) node = node.parent
     return node && ts.isStringLiteral(node.moduleSpecifier) ? node.moduleSpecifier.text : null
 }
@@ -118,7 +119,7 @@ const importedFrom = (checker: ts.TypeChecker, callee: ts.Node): string | null =
 /** True when the class (its inherited and mapped members too) has a property `class-validator` knows. */
 const hasValidatedProperty = (checker: ts.TypeChecker, symbol: ts.Symbol): boolean =>
     checker.getPropertiesOfType(checker.getDeclaredTypeOfSymbol(symbol)).some((property) =>
-        (property.getDeclarations() ?? []).some((declaration) =>
+        (declarationsOf(property)).some((declaration) =>
             ts.canHaveDecorators(declaration) && (ts.getDecorators(declaration) ?? []).some(({ expression }) => {
                 const callee = ts.isCallExpression(expression) ? expression.expression : expression
                 const source = importedFrom(checker, callee)
@@ -151,7 +152,7 @@ const graphqlExport = (context: Context, node: Node, check: (symbol: ts.Symbol) 
     const symbol = symbolOf(checker, toTs(node))
     if (!symbol || !check(symbol)) return false
     const hfs = hfsOf(context)
-    return (symbol.getDeclarations() ?? []).some((declaration) => isOwnedBy(hfs, declaration.getSourceFile().fileName, "platform", "graphql"))
+    return (declarationsOf(symbol)).some((declaration) => isOwnedBy(hfs, sourceFileOf(declaration).fileName, "platform", "graphql"))
 }
 
 /**

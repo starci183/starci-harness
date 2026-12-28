@@ -50,6 +50,26 @@ export interface DiskSession extends CheckSession {
   verdicts(): readonly CacheVerdict[];
 }
 
+/** Read-only inspection. A matching schema permits record validation but never implies a passing verdict. */
+export function cacheStatus(session: DiskSession, gates: readonly FamilyId[]) {
+  const files = session.trust.files();
+  const parts = provableParts(files.get(FINGERPRINT_FILE) ?? '') ?? [];
+  const formats = session.fingerprint.parts.filter(part => formatChanged([part.name])).map(({ name, sha256 }) => {
+    const saved = parts.find(part => part.name === name)?.sha256 ?? null;
+    return { name, expected: sha256, saved, compatible: saved === sha256 };
+  });
+  const folders = new Set([...files.keys()].filter(file => file.endsWith('.jsonl') && file !== FINGERPRINT_FILE).map(folderOfFile));
+  const decisions = gates.map(gate => {
+    const family = gate;
+    const decision = session.decide(family);
+    const candidates = [...folders].filter(folder => familyOfFolder(folder) === family && !folder.endsWith('-baseline'));
+    const records = decision.mode === 'diff' ? candidates.reduce((sum, folder) => sum + session.records(folder).length, 0) : 0;
+    const usable = records > 0;
+    return { gate, ...decision, records, usable, ...(!usable && decision.mode === 'diff' ? { reason: 'no compatible local records' } : {}) };
+  });
+  return { formats, decisions };
+}
+
 /** The parts a folder's records were made under, kept beside them when a run that did not judge the folder wrote newer parts into the fingerprint. */
 const MADE_UNDER = 'made-under.parts';
 const formatChanged = (parts: readonly string[]): boolean => parts.some((part) => part === 'cache-format' || part.startsWith('cache-format:'));

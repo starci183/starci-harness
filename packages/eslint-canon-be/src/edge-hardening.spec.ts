@@ -100,6 +100,5 @@ test("R261 publishes each rule at error", () => {
     }
     assert.ok(lawOwners.includes("edge-hardening"))
     assert.ok(plugin.rules["ready-real"])
-    assert.ok(plugin.rules["health-signals"])
     assert.ok(plugin.rules["jwt-alg-pinned"])
 })

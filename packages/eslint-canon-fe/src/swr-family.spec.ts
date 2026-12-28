@@ -11,7 +11,7 @@ import tsParser from "@typescript-eslint/parser"
 import { at, canonTester, fixtureHfs, WEB_FE_DECLARATION, type CanonRuleTester } from "../fixtures/typed/tester.ts"
 import { hfsFromDeclaration } from "./lib/hfs.ts"
 import { appDeclaration } from "../../eslint-canon-be/fixtures/app.ts"
-import { operationsOnlyInSwrHooks, rules, subscriptionRefetchesSnapshot, swrOnlyInFamily } from "./swr-family.ts"
+import { operationsOnlyInSwrHooks, rules, subscriptionRefetchesSnapshot, } from "./swr-family.ts"
 
 const COMPONENT = at("apps/web/src/components/blocks/Orders/index.tsx")
 const HOOK = at("apps/web/src/hooks/orders/useOrders.ts")
@@ -23,35 +23,6 @@ const tester: CanonRuleTester = canonTester(new RuleTester({
   languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module", parserOptions: { ecmaFeatures: { jsx: true } } },
   settings: { starci: { hfs: fixtureHfs(WEB_FE_DECLARATION) } },
 }))
-
-test(`R285 FE_SWR_OUTSIDE_FAMILY: consumers call wrappers`, () => {
-  assert.doesNotThrow(() => tester.run("swr-only-in-family", swrOnlyInFamily, {
-    valid: [
-      { filename: WRAPPER, code: 'import useSWR from "swr"; export const useQueryOrdersSwr = () => useSWR("orders", queryOrders)' },
-      { filename: COMPONENT, code: 'import { SWRConfig, useSWRConfig, mutate } from "swr"; export const Orders = () => null' },
-      { filename: SUBSCRIPTION, code: 'import useSWRSubscription from "swr/subscription"; export const useSubscribeOrderStatusSwr = () => useSWRSubscription("order", () => () => 1)' },
-      { filename: COMPONENT, code: 'import * as cache from "swr"; const Config = cache.SWRConfig' },
-      { filename: HOOK, code: 'import { useQueryOrdersSwr } from "@/hooks/swr"; export const useOrders = () => useQueryOrdersSwr()' },
-      { filename: HOOK, code: 'import type { SWRResponse } from "swr"; export const useOrders = () => 1' },
-      { filename: HOOK, code: 'const useSWR = () => 1; export const useOrders = () => useSWR()' },
-      { filename: HOOK, code: 'export { SWRConfig } from "swr"' },
-    ],
-    invalid: [
-      { filename: COMPONENT, code: 'import useSWR from "swr"; export const Orders = () => useSWR("orders", load)', errors: [{ messageId: "outside" }] },
-      { filename: HOOK, code: 'import { default as query } from "swr"; export const useOrders = () => query("orders", load)', errors: [{ messageId: "outside" }] },
-      { filename: HOOK, code: 'import useMutation from "swr/mutation"; export const useOrders = () => useMutation("orders", save)', errors: [{ messageId: "outside" }] },
-      { filename: HOOK, code: 'import useSWRSubscription from "swr/subscription"; export const useOrders = () => useSWRSubscription("orders", () => () => 1)', errors: [{ messageId: "outside" }] },
-      { filename: COMPONENT, code: 'import { default as listen } from "swr/subscription"; export const Orders = () => listen("orders", () => () => 1)', errors: [{ messageId: "outside" }] },
-      { filename: COMPONENT, code: 'import * as swr from "swr"; export const Orders = () => swr.default("orders", load)', errors: [{ messageId: "outside" }] },
-      { filename: COMPONENT, code: 'import * as swr from "swr"; const { default: useRequest } = swr', errors: [{ messageId: "outside" }] },
-      { filename: at("apps/web/src/hooks/swr/SwrSideEffects.tsx"), code: 'import useSWR from "swr"', errors: [{ messageId: "outside" }] },
-      { filename: HOOK, code: 'export { default as useRequest } from "swr"', errors: [{ messageId: "outside" }] },
-      { filename: HOOK, code: 'export * from "swr"', errors: [{ messageId: "outside" }] },
-      { filename: HOOK, code: 'const request = import("swr/mutation")', errors: [{ messageId: "outside" }] },
-      { filename: HOOK, code: 'const request = require("swr/infinite")', errors: [{ messageId: "outside" }] },
-    ],
-  }))
-})
 
 test(`R285 FE_OP_OUTSIDE_SWR_HOOK: only wrappers consume operations`, () => {
   assert.doesNotThrow(() => tester.run("operations-only-in-swr-hooks", operationsOnlyInSwrHooks, {

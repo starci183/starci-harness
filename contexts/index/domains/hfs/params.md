@@ -13,6 +13,7 @@
 - Which infraOwners parameters do the be rules read? `contexts/hfs/params/be/infra-owners.yaml`
 - Which kindPatterns parameters do the be rules read? `contexts/hfs/params/be/kind-patterns.yaml`
 - Which logicRoles parameters do the be rules read? `contexts/hfs/params/be/logic-roles.yaml`
+- Which back-end capabilities use a StarCi package when the app chooses them? `contexts/hfs/params/be/package-use.yaml`
 - Which paramNames parameters do the be rules read? `contexts/hfs/params/be/param-names.yaml`
 - Which patternScenarios parameters do the be rules read? `contexts/hfs/params/be/pattern-scenarios.yaml`
 - Which schemaAuthority parameters do the be rules read? `contexts/hfs/params/be/schema-authority.yaml`

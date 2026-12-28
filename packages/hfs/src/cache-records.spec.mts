@@ -11,9 +11,9 @@ const finding = (rule: string, path = 'a.ts', message = 'm'): Finding => ({ path
 
 test('a scoped step reuses a record whose key matches and computes otherwise', async () => {
   const session = createFakeSession({ files: { 'db/a.sql': 'x' } });
-  const records = new RecordSet([{ path: 'db', step: 'db-rules', hash: 'k1', findings: [], data: [{ stale: true }] }]);
+  const records = new RecordSet([{ path: 'format', step: 'format', hash: 'k1', findings: [], data: [{ stale: true }] }]);
   let runs = 0;
-  const step = (key: string, reuse = true) => scopedStep(session, records, { path: 'db', step: 'db-rules', key, reuse, inputs: ['db/a.sql'], compute: () => { runs += 1; return [{ fresh: true }]; }, compact: () => [] });
+  const step = (key: string, reuse = true) => scopedStep(session, records, { path: 'format', step: 'format', key, reuse, inputs: ['db/a.sql'], compute: () => { runs += 1; return [{ fresh: true }]; }, compact: () => [] });
   assert.deepEqual(await step('k1'), { value: [{ stale: true }], reused: true });
   assert.equal(runs, 0);
   assert.deepEqual((await step('k2')).reused, false);
@@ -44,8 +44,8 @@ test('records of a deleted path are retained away, and keys cover every member a
 
 test('findings compare as new, known and fixed, and the family prints its line', () => {
   assert.deepEqual(compareFindings([finding('A'), finding('B')], [finding('B'), finding('C')]), { newFindings: 1, knownFindings: 1, fixedFindings: 1 });
-  const report = makeReport({ family: 'db', mode: 'diff', reason: 'against the cache', checked: 2, reused: 9, previous: [], current: [finding('A')] });
-  assert.equal(familyLine(report), 'db: diff (against the cache; judged because a database file moved or it holds no record), checked 2, reused 9; findings 1 new, 0 known, 0 fixed');
+  const report = makeReport({ family: 'format', mode: 'diff', reason: 'against the cache', checked: 2, reused: 9, previous: [], current: [finding('A')] });
+  assert.equal(familyLine(report), 'format: diff (against the cache; judged because the file or a format setting moved, or it holds no record), checked 2, reused 9; findings 1 new, 0 known, 0 fixed');
 });
 
 test('tsc programs are the back end, each front-end workspace and each root workspace package', () => {

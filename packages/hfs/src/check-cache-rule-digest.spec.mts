@@ -200,14 +200,15 @@ test('a rule that may read the code of a declaration in another file is deep; on
   assert.deepEqual([opens.deep, opens.disk], [['x/law'], ['x/law']]);
 });
 
-test('a rule that goes to other files only through the door of its canon stands by its notes; one name past the door puts it back', async (context) => {
-  const door = { [`${CANON}/dist/lib/foreign.js`]: 'export const declarationsOf = (symbol) => symbol.getDeclarations()\nexport const sourcesOf = (program) => program.getSourceFiles()\n' };
-  const typed = (body: string): Record<string, string> => ({ ...door, [`${CANON}/dist/typed.js`]: `import { declarationsOf, sourcesOf } from "./lib/foreign.js"\n${(INSTALL[`${CANON}/dist/typed.js`] ?? '').replace('const types = { create: (context) => helper(context.sourceCode.parserServices) }', `const types = { create: (context) => ${body} }`)}` });
+test('a rule that goes to other files only through the door of its canon stands by its notes; one name past the door asks the imports as well', async (context) => {
+  const door = { [`${CANON}/dist/lib/foreign.js`]: 'export const declarationsOf = (symbol) => symbol.getDeclarations()\nexport const programSourcesOf = (program) => program.getSourceFiles()\n' };
+  const typed = (body: string): Record<string, string> => ({ ...door, [`${CANON}/dist/typed.js`]: `import { declarationsOf, programSourcesOf } from "./lib/foreign.js"\n${(INSTALL[`${CANON}/dist/typed.js`] ?? '').replace('const types = { create: (context) => helper(context.sourceCode.parserServices) }', `const types = { create: (context) => ${body} }`)}` });
   const through = await tableOf(context, typed('declarationsOf(context.sourceCode.parserServices.symbol)[0].initializer'));
   assert.deepEqual([through.noted, through.deep, through.program], [['x/types'], [], ['x/every']]);
-  assert.deepEqual((await tableOf(context, typed('sourcesOf(context.sourceCode.parserServices.program)'))).noted, ['x/types']);
+  assert.deepEqual((await tableOf(context, typed('programSourcesOf(context.sourceCode.parserServices.program)'))).noted, ['x/types']);
   const past = await tableOf(context, typed('declarationsOf(context.sourceCode.parserServices.symbol)[0].initializer ?? context.symbol.valueDeclaration.body'));
-  assert.deepEqual([past.noted, past.deep], [[], ['x/types']]);
+  // past the door the rule is `deep`, and what it read through the door (a walk, a file opened by hand) still stands by the notes beside that
+  assert.deepEqual([past.noted, past.deep, past.program], [['x/types'], ['x/types'], ['x/every']]);
   assert.equal(through.untyped.includes('x/types'), false);
 });
 

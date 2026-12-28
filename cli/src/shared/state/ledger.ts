@@ -5,7 +5,7 @@ import { basename, dirname, join, resolve } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 import { fileURLToPath } from "node:url"
 import { Refusal } from "../errors.js"
-import { captureGitSync } from "../git.js"
+import { captureGitSync, checkoutOfSync, worktreeListingSync } from "../git.js"
 import { isHarnessCheckout } from "../harness-checkout.js"
 import { HOST_FILE, HOST_SCHEMA, PROJECT_FILE, PROJECT_SCHEMA, dropUnusedStores } from "./schema.js"
 
@@ -207,11 +207,15 @@ const projectOf = (root: string): Project => {
     const known = projects.get(at)
     if (known !== undefined) return known
     let project: Project = { root: at, key: pathKey(at) }
-    const dirs = captureGitSync(["rev-parse", "--path-format=absolute", "--git-common-dir"], at)
-    const commonDir = dirs.stdout.trim()
-    if (dirs.exitCode === 0 && commonDir !== "") {
+    // Outside a work tree (a bare repository, `.git` itself) there is still a common dir, asked on its own.
+    const dirs = checkoutOfSync(at) ?? (() => {
+        const run = captureGitSync(["rev-parse", "--path-format=absolute", "--git-common-dir"], at)
+        return run.exitCode === 0 ? { common: run.stdout.trim() } : undefined
+    })()
+    const commonDir = dirs?.common ?? ""
+    if (commonDir !== "") {
         // The first entry of the worktree list is the main checkout (the repository itself when it is bare).
-        const main = /^worktree (.+)$/m.exec(captureGitSync(["worktree", "list", "--porcelain"], at).stdout)?.[1]
+        const main = /^worktree (.+)$/m.exec(worktreeListingSync(at))?.[1]
         project = { root: main === undefined ? dirname(resolve(commonDir)) : resolve(main.trim()), key: pathKey(commonDir) }
     }
     projects.set(at, project)

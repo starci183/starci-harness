@@ -23,7 +23,7 @@ import { loadHfs as loadBeHfs, starciBeConfig } from '../../eslint-canon-be/dist
 import { loadHfs as loadFeHfs, starciFeConfig } from '../../eslint-canon-fe/dist/index.js';
 
 const HFS = path.resolve(import.meta.dirname, '..');
-const SIBLINGS = ['jest-preset', 'auth', 'mail', 'nest-kit'];
+const SIBLINGS = ['jest-preset', 'common', 'auth', 'mail', 'nest-kit'];
 // test-world's installs carry @nestjs/cqrs, whose bus types the door rules compare.
 const INSTALLS = [HFS, path.resolve(HFS, '..', 'test-world'), ...SIBLINGS.map((name) => path.resolve(HFS, '..', name))].map((dir) => path.join(dir, 'node_modules'));
 
@@ -47,7 +47,7 @@ const lintProject = (side: string) => {
   const file = path.join(side, 'tsconfig.canon.json');
   fs.writeFileSync(file, JSON.stringify({ extends: './tsconfig.json', compilerOptions: {
     typeRoots: INSTALLS.map((dir) => path.join(dir, '@types')), types: ['node', 'jest'],
-    ...(paths === undefined ? {} : { paths: { ...paths, '@starci/nest-kit': [path.resolve(HFS, '..', 'nest-kit', 'dist', 'index.d.ts')], '*': INSTALLS.map((dir) => path.join(dir, '*')) } }),
+    ...(paths === undefined ? {} : { paths: { ...paths, '@starci/nest-kit': [path.resolve(HFS, '..', 'nest-kit', 'dist', 'index.d.ts')], '@starci/common': [path.join(side, '..', 'node_modules', '@starci', 'common')], '*': INSTALLS.map((dir) => path.join(dir, '*')) } }),
   } }));
   return file;
 };
@@ -66,6 +66,8 @@ test(`every managed TypeScript file of an app is a fixed point of the canon`, { 
   addTable(root);
   gitAdd(installTypeScript(root));
   for (const name of SIBLINGS) installBuilt(root, name);
+  // The machine's molds read the side's own tsconfig, not the canon one: what they compare types of has to be installed where an app installs it.
+  fs.symlinkSync(path.resolve(HFS, '..', 'test-world', 'node_modules', '@nestjs'), path.join(root, 'node_modules', '@nestjs'), 'junction');
   const { targets } = await renderRepo(root, { presets: bundledPresets() });
   const managed = targets.filter((target) => /^(?:be|fe)\//u.test(target.path) && /\.(?:ts|tsx|mts)$/u.test(target.path) && target.mode !== 'block');
   // The render is what sync writes: put it on disk exactly as sync would, then judge the disk.

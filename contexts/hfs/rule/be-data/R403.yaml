@@ -4,5 +4,5 @@ data:
   code: "BE_JOB_NEXT_DECLARED"
   failureCodes: ["BE_JOB_NEXT_DECLARED"]
   enforcers:
-    - {kind: eslint-be, id: job-next-declared}
-  covers: code/be-job-next-declared
+    - {kind: machine, id: job-next-declared, at: scripts/hfs/architecture/job-declarations.mjs}
+  covers: repo/be-job-next-declared

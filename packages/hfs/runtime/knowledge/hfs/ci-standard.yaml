@@ -48,7 +48,7 @@ suitesPerShard: 150
 # The steps that need a raised Node heap on the GitHub runner, matched on their `run` text, and the least heap they must declare in NODE_OPTIONS.
 heap:
   minMiB: 6144
-  steps: ['npm run typecheck', 'app ci boot', 'npm run lint', 'app check --gate lint', 'app coverage verify', 'npm run db:lint']
+  steps: ['npm run typecheck', 'app ci boot', 'npm run lint', 'app check --gate lint', 'app coverage verify']
 
 items:
   - id: candidate-trigger

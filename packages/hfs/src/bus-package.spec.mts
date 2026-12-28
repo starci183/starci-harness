@@ -1,4 +1,4 @@
-// The bus package (R90 BE_INFRA_OWNER): @starci/bus is owned by platform/event-bus and integrations/bus alone,
+// The bus package (R90 BE_INFRA_OWNER): @starci/bus is owned by platform/event-bus alone,
 // eventemitter2 and nats are owned by nobody, and the stack pins @starci/bus at its own package version.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,9 +18,9 @@ const sources = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: 
   return /\.(?:ts|tsx|partial|tpl)$/.test(entry.name) ? [full] : [];
 });
 
-test('the manifest gives @starci/bus to platform/event-bus and integrations/bus, and eventemitter2 and nats to nobody', () => {
+test('the manifest gives @starci/bus to platform/event-bus, and eventemitter2 and nats to nobody', () => {
   const owners = manifest.ruleParams.be.infraOwners;
-  assert.deepEqual(owners['@starci/bus'], ['platform/event-bus', 'integrations/bus']);
+  assert.deepEqual(owners['@starci/bus'], ['platform/event-bus']);
   assert.deepEqual(owners.eventemitter2, []);
   assert.deepEqual(owners.nats, []);
 });

@@ -1,6 +1,8 @@
 import { sourceLocation } from '../../lib/ts-ast.mjs';
 import type { ExpressionStatement, Node, SourceFile, Statement, StringLiteral } from 'typescript';
 import type { TypeScriptApi } from './config.mjs';
+import type { TypeContext } from './type-context.mjs';
+import { feFiles } from './mold-fe.mjs';
 import type { ArchitectureViolation, CheckInput, GraphFile } from './hfs-graph.mjs';
 
 /** A leading string-literal expression statement of a body or file. */
@@ -59,7 +61,7 @@ function serverDirectives(ts: TypeScriptApi, sourceFile: SourceFile): ServerDire
   return found;
 }
 
-function serverActionViolations(ts: TypeScriptApi, file: GraphFile): ArchitectureViolation[] {
+function serverActionViolations(ts: TypeScriptApi, file: Pick<GraphFile, 'rel' | 'sourceFile'>): ArchitectureViolation[] {
   return serverDirectives(ts, file.sourceFile).map(({ node, level }) => ({
     ruleId: SERVER_ACTION, path: file.rel, ...sourceLocation(file.sourceFile, node), level,
     message: `${file.rel} declares a ${level}-level "use server" directive: the front end runs no Server Action. Call the back end through a modules/api GraphQL operation (or a rest call) from an SWR hook, and move the server work into a be feature.`,
@@ -77,15 +79,21 @@ function routeHandlerViolation(file: GraphFile): ArchitectureViolation | null {
 }
 
 /** The FE machine check of both bans over every source file of the front-end program. */
-export function checkServerActions({ graph, context }: Pick<CheckInput, 'graph' | 'context'>) {
+export function checkServerActions({ config, graph, context }: Pick<CheckInput, 'graph' | 'context'> & Partial<Pick<CheckInput, 'config'>>) {
   const ts = context.ts;
   const violations: ArchitectureViolation[] = [];
   let routes = 0;
-  for (const file of graph.files.values()) {
-    violations.push(...serverActionViolations(ts, file));
-    const route = routeHandlerViolation(file);
-    if (ROUTE_FILE.test(file.rel)) routes += 1;
+  // Specs and root packages too; without a side configuration the files of the graph are all there is.
+  const sources: readonly Pick<GraphFile, 'rel' | 'sourceFile'>[] = config ? feFiles(config, context as TypeContext) : [];
+  const judged = new Map(sources.map((file) => [file.rel, file]));
+  const files = new Set([...[...graph.files.values()].map((file) => file.rel), ...judged.keys()]);
+  for (const rel of files) {
+    const file = graph.files.get(rel);
+    const source = judged.get(rel) ?? file;
+    if (source && source.sourceFile.text.includes('use server')) violations.push(...serverActionViolations(ts, source));
+    const route = file ? routeHandlerViolation(file) : null;
+    if (ROUTE_FILE.test(rel)) routes += 1;
     if (route) violations.push(route);
   }
-  return { violations, coverage: { status: 'checked', files: graph.files.size, routes } };
+  return { violations, coverage: { status: 'checked', files: files.size, routes } };
 }

@@ -7,6 +7,7 @@
  *
  * Published IDs identify their owning law; a rule has one id and no alias.
  */
+import { noted } from "./lib/foreign.ts"
 import { extEslintConfigs } from "@starci/hfs/runtime/scripts/lib/project-ext.mjs"
 import { createRequire } from "node:module"
 import { join } from "node:path"
@@ -20,11 +21,9 @@ import { recommended as clientBoundaryRecommended, rules as clientBoundaryRules 
 import { recommended as commentsRecommended, rules as commentsRules } from "./comments.ts"
 import { recommended as classNamesRecommended, rules as classNamesRules } from "./class-names.ts"
 import { recommended as envOwnerRecommended, rules as envOwnerRules } from "./env-owner.ts"
-import { recommended as feStackRecommended, rules as feStackRules } from "./fe-stack.ts"
 import { recommended as fileLayoutRecommended, rules as fileLayoutRules } from "./file-layout.ts"
 import { recommended as formattingRecommended, rules as formattingRules } from "./formatting.ts"
 import { recommended as grammarShimRecommended, rules as grammarShimRules } from "./grammar-shim.ts"
-import { recommended as hooksFolderRecommended, rules as hooksFolderRules } from "./hooks-folder.ts"
 import { recommended as swrFamilyRecommended, rules as swrFamilyRules } from "./swr-family.ts"
 import { recommended as hygieneRecommended, rules as hygieneRules } from "./hygiene.ts"
 import { recommended as landmarkRecommended, rules as landmarkRules } from "./landmark.ts"
@@ -56,7 +55,7 @@ import { recommended as projectGraphRecommended, rules as projectGraphRules } fr
 import { recommended as sonarParityRecommended, rules as sonarParityRules } from "./sonar-parity.ts"
 import { recommended as spacingRecommended, rules as spacingRules } from "./spacing.ts"
 import type { ESLint, Linter } from "eslint"
-import { buildFeConfig, buildPlainSourceConfig, scopeToPackages, type CanonPlugin, type SonarPlugins } from "./lib/config.ts"
+import { PLAIN_TREE_RULES, buildFeConfig, buildPlainSourceConfig, scopeToPackages, type CanonPlugin, type SonarPlugins } from "./lib/config.ts"
 import type { Rule, Rules } from "./lib/rule.ts"
 import { why } from "./lib/why.ts"
 import { recommended as uiRulingsRecommended, rules as uiRulingsRules } from "./ui-rulings.ts"
@@ -91,11 +90,9 @@ const CONTRIBUTIONS: Contribution[] = [
     recommended: classNamesRecommended,
   },
   { law: "env-owner", rules: envOwnerRules, recommended: envOwnerRecommended },
-  { law: "fe-stack", rules: exemptFragmentRules(feStackRules), recommended: feStackRecommended },
   { law: "file-layout", rules: fileLayoutRules, recommended: fileLayoutRecommended },
   { law: "formatting", rules: formattingRules, recommended: formattingRecommended },
   { law: "grammar-shim", rules: exemptFragmentRules(grammarShimRules), recommended: grammarShimRecommended },
-  { law: "hooks-folder", rules: hooksFolderRules, recommended: hooksFolderRecommended },
   { law: "swr-family", rules: swrFamilyRules, recommended: swrFamilyRecommended },
   { law: "hygiene", rules: hygieneRules, recommended: hygieneRecommended },
   { law: "landmark", rules: exemptFragmentRules(landmarkRules), recommended: landmarkRecommended },
@@ -269,12 +266,15 @@ export const reactHooksRules = (reactHooks: unknown): Record<string, "error"> =>
   return Object.fromEntries(Object.keys(configured).map((name) => [name, "error"]))
 }
 
+/** The canon's levels in an app and its root packages: all but the rules of a plain tree, which the machine judges there. */
+const appLevels = (): Record<string, "error"> => Object.fromEntries(Object.entries(recommended).filter(([name]) => !PLAIN_TREE_RULES.includes(name.slice("starci-fe/".length))))
+
 /**
  * The universal portion of a frontend's flat config, composed with its selected Grammar-family factory.
  *
  * It owns nothing the repository could choose: which files are linted comes from the HFS profile (every app's and every
  * workspace package's `src/`), not which rules are on, not their level, not whether an inline comment may
- * switch one off. NO RULE IS OFF - the factory throws rather than emit a block in which a published rule is missing or
+ * switch one off. NO RULE IS OFF BUT THOSE OF A PLAIN TREE (`PLAIN_TREE_RULES`, which `starci app check` judges here) - the factory throws rather than emit a block in which another published rule is missing or
  * below error, so a rule added to this package reaches every repository or the build of this package fails.
  *
  * @param input - The HFS view of the repository (`loadHfs(import.meta.url)`).
@@ -294,7 +294,7 @@ export const starciFeConfig = ({ hfs }: { readonly hfs?: unknown } = {}): Linter
       reactHooks,
       tsPlugin: loadTsPlugin(),
       sonar: loadSonarPlugins(),
-      source: { ...recommended, ...reactHooksRules(reactHooks) },
+      source: { ...appLevels(), ...reactHooksRules(reactHooks) },
     }),
     ...withExtRules(hfs, "fe"),
   ]
@@ -325,7 +325,7 @@ const withExtRules = (hfs: unknown, side: "fe"): Linter.Config[] => {
 export const starciFePackagesConfig = ({ hfs }: { readonly hfs?: unknown } = {}): Linter.Config[] => {
   const reactHooks = loadReactHooks()
   const graph = new Set(Object.keys(projectGraphRecommended))
-  const source = { ...Object.fromEntries(Object.entries(recommended).filter(([name]) => !graph.has(name))), ...reactHooksRules(reactHooks) }
+  const source = { ...Object.fromEntries(Object.entries(appLevels()).filter(([name]) => !graph.has(name))), ...reactHooksRules(reactHooks) }
   // The pack rules of the root packages come once, with starciBePackagesConfig of the same root config (one plugin per pack).
   return scopeToPackages(buildFeConfig({ hfs, plugin, reactHooks, tsPlugin: loadTsPlugin(), sonar: loadSonarPlugins(), source }), hfs)
 }
@@ -364,6 +364,9 @@ ruleDeclarations.push(...Object.keys(functionBudgetRules).map((name) => ({ law: 
 Object.assign(ruleOwners, Object.fromEntries(Object.keys(functionBudgetRules).map((name) => [name, "function-budget"])))
 Object.assign(rules, functionBudgetRules)
 Object.assign(recommended, functionBudgetRecommended)
+
+// every rule runs under its own name, so what it reads through lib/foreign.ts is written down for it
+noted(rules)
 // The result cache of `starci app check --gate lint` (contexts/lane/cache/what.yaml) reads these two declarations of the installed canon.
 export { crossFileInputs } from "./lib/cross-file-inputs.ts"
 export type { CrossFileInput } from "./lib/cross-file-inputs.ts"

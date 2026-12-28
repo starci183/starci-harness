@@ -13,6 +13,7 @@ import { moduleOf, typed } from "./lib/types.ts"
 import type { Typed } from "./lib/types.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { Recommended, RuleModule, Rules } from "./lib/rule.ts"
+import { signatureDeclarationOf, sourceFileOf } from "./lib/foreign.ts"
 
 /** The packages whose response types declare the cookie writers: Express with its typings, and Fastify with its cookie plugin. */
 const RESPONSE_PACKAGES = new Set([
@@ -32,9 +33,9 @@ const SAME_SITE = new Set(["lax", "strict"])
 /** The declaration a call resolves to, when it is a method of a response type of the express or fastify family; else null. */
 const responseMethodOf = (checker: ts.TypeChecker, toTs: Typed["toTs"], call: TSESTree.CallExpression) => {
     const tsCall = toTs(call)
-    const declaration = tsCall ? checker.getResolvedSignature(tsCall)?.declaration : undefined
+    const declaration = tsCall ? signatureDeclarationOf(checker.getResolvedSignature(tsCall)) : undefined
     if (!declaration || !(ts.isMethodSignature(declaration) || ts.isMethodDeclaration(declaration)) || !declaration.name) return null
-    const file = String(declaration.getSourceFile().fileName).split("\\").join("/")
+    const file = String(sourceFileOf(declaration).fileName).split("\\").join("/")
     const pkg = moduleOf(declaration, file)
     return pkg !== null && RESPONSE_PACKAGES.has(pkg) ? declaration.name.getText() : null
 }

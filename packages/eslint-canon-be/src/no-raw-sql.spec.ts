@@ -26,7 +26,6 @@ const DOMAIN = at("src/modules/domain/order/order.service.ts")
 const FEATURE = at("src/features/api/orders/application/list-orders.handler.ts")
 const DATABASE = at("src/modules/platform/database/migration-runner.service.ts")
 const COMPOSER = at("src/modules/platform/database/database.client.ts")
-const TAG_MODULE = at("src/modules/platform/database/database.sql.ts")
 const SEED_RUNNER = at("src/modules/platform/database/seed-runner.service.ts")
 const SPEC = at("src/tests/integration/order/order.integration-spec.ts")
 const BUILDER = at("src/tests/fixtures/builders/order.builder.ts")
@@ -127,24 +126,6 @@ test("no-raw-sql: a pass-through file is refused when no list names it", () => {
     })
 })
 
-test("no-raw-sql: a *.sql.ts file and an import of the sql tag belong to the test world alone", () => {
-    tester.run("no-raw-sql", noRawSql, {
-        valid: [
-            { filename: WORLD_SQL_FILE, code: "export const QUEUE_DEPTH = 1" },
-            { filename: TAG_MODULE, code: "export const PAGE_SIZE_MAX = 100" },
-            { filename: DOMAIN, code: "import { LIST_ROWS_MAX } from \"../limits\"\nexport const rows = LIST_ROWS_MAX" },
-            { filename: WORLD, code: "import { sql } from \"../database\"\nexport const probe = sql" },
-            { filename: WORLD_SQL_FILE, code: "import { ident, type SqlText } from \"../database\"\nexport type Probe = SqlText\nexport const name = ident" },
-        ],
-        invalid: [
-            { filename: at("src/modules/domain/order/order.sql.ts"), code: "export const ORDER_COLUMNS = \"id\"", errors: [{ messageId: "sqlFile" }] },
-            { filename: at("src/modules/platform/database/persistence/rate-limit.sql.ts"), code: "export const RATE_LIMIT = 1", errors: [{ messageId: "sqlFile" }] },
-            { filename: DOMAIN, code: "import { sql } from \"../database\"\nexport const text = sql", errors: [{ messageId: "sqlTagImport" }] },
-            { filename: DATABASE, code: "import { ident as identifier } from \"../database\"\nexport const name = identifier", errors: [{ messageId: "sqlTagImport" }] },
-            { filename: BUILDER, code: "import type { SqlText, SqlIdent } from \"../database\"\nexport type Pair = [SqlText, SqlIdent]", errors: [{ messageId: "sqlTagImport" }, { messageId: "sqlTagImport" }] },
-        ],
-    })
-})
 
 test("no-raw-sql: the test world keeps raw SQL for probes; plain CRUD and listed function calls go through entities and callDbFunction", () => {
     tester.run("no-raw-sql", noRawSql, {

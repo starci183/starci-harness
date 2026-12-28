@@ -49,7 +49,6 @@ test(`event-consumer-shape accepts typed message doors and rejects missing ids o
     ],
     invalid: [
       { filename: consumer, code: consumerImports + 'export class OrderPlacedConsumer implements EventConsumer<OrderPlacedEvent> { readonly event = OrderPlacedEvent; async handle(delivery: EventDelivery<OrderPlacedEvent>): Promise<void> { void delivery.attempt; } }', errors: [{ messageId: 'noEventId' }] },
-      { filename: at('src/features/api/checkout/application/order-placed.consumer.ts'), code: consumerImports + 'export class OrderPlacedConsumer implements EventConsumer<OrderPlacedEvent> { readonly event = OrderPlacedEvent; async handle(delivery: EventDelivery<OrderPlacedEvent>): Promise<void> { void delivery.eventId; } }', errors: [{ messageId: 'placement' }] },
     ],
   });
 });

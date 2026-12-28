@@ -6,11 +6,11 @@
 //          `npm run build:be` and each `build fe` step (a `next build` per front-end app, its server prerender and route config included).
 // A build runs under the heavy governor (`build` kind, sized by the memory plan) with its own SWC cache root (LOCALAPPDATA and XDG_CACHE_HOME under
 // the app's untracked tool cache): Windows' hardened loader refuses the SWC binary that next build loads from a %LOCALAPPDATA%\swc the user does not
-// own. The database step (`npm run db:lint`, `app db drift`) runs when the host has Docker or a `--db-url-env` database and is the warning CI_PARITY_DB_SKIPPED otherwise.
+// own. The database step (`app db drift`) runs when the host has Docker or a `--db-url-env` database and is the warning CI_PARITY_DB_SKIPPED otherwise.
 // A build step's verdict (green, or red with its finding) is a record of `check/build`, never an artifact, keyed on what the step builds from (`buildStepKey`):
 // its command and environment, the Node major, the tracked files of what it builds and the root's, and the lockfile installs its manifests resolve. The
 // database step's is keyed on the migration chain, the scratch image, the entity list's import closure and the packages it loads, the engine manifest, the
-// SQL sources of the back end, what the db rules read from git (db-family.mts dbKeyExtras) and the code of the drift check the app installs (`databaseStepKey`). An unchanged key reuses the verdict; a step killed, timed out or
+// SQL sources of the back end, what the db rules read from git (drift-inputs.mts dbKeyExtras) and the code of the drift check the app installs (`databaseStepKey`). An unchanged key reuses the verdict; a step killed, timed out or
 // without a database stores none. The audit asks the registry's advisories, which change without the tree: it runs whole on every run that selects it.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -21,7 +21,7 @@ import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { loadTypescript } from '../runtime/scripts/lib/package-at.mjs';
 import { ENTITY_LIST } from '../db/entity-list.mjs';
 import { inCacheDir } from './content-index.mjs';
-import { dbKeyExtras, dbMergeBase, isDbInput } from './db-family.mjs';
+import { dbKeyExtras, dbMergeBase, isDbInput } from './drift-inputs.mjs';
 import { combineHashes } from './hash.mjs';
 import { judgeDigest } from './judge-digest.mjs';
 import { compilerOptionsOf, resolveReferences } from './import-graph.mjs';
@@ -49,7 +49,7 @@ export interface ParityStep {
   readonly env: Readonly<Record<string, string>>;
 }
 
-/** The build job's database step (`npm run db:lint`, and `app db drift` for an app with an entity list): the migrations applied to a scratch database and checked against the entity manifest. */
+/** The build job's database step (`app db drift` for an app with an entity list): the migrations applied to a scratch database and checked against the entity manifest. */
 export const DATABASE_STEP = 'database migration checks';
 /** The refusal `app db drift` gives a host with no Docker and no `--db-url-env` database: no verdict, never a green. */
 export const NEEDS_DATABASE = 'DB_DRIFT_NEEDS_DATABASE';
@@ -137,7 +137,7 @@ const SQL_SOURCE = /^be\/src\/.+\.(?:sql|entity)\.[cm]?tsx?$/u;
 
 /** The digest of the drift check the step runs (`npx starci` takes the app's installed @starci/hfs, else this one's); null when it cannot be told. */
 function driftJudge(root: string): string | null {
-  const installed = ['db/drift.mjs', 'runtime/scripts/hfs/rules/database.mjs'].map((file) => path.join(root, 'node_modules', '@starci', 'hfs', file));
+  const installed = ['db/drift.mjs'].map((file) => path.join(root, 'node_modules', '@starci', 'hfs', file));
   const entries = installed.every((file) => fs.existsSync(file)) ? installed.map((file) => pathToFileURL(file)) : [new URL('../db/drift.mjs', import.meta.url)];
   return judgeDigest(root, [...entries, new URL('./parity-family.mjs', import.meta.url)]);
 }
@@ -218,7 +218,7 @@ function engineManifest(session: CheckSession): string[] {
 }
 
 /**
- * The key of the database step (`npm run db:lint`, `app db drift`): its command and environment, the db rules' inputs (hfs.json, `db/` and its migration chain,
+ * The key of the database step (`app db drift`): its command and environment, the db rules' inputs (hfs.json, `db/` and its migration chain,
  * `supabase/`, every `.sql`) and their baseline at the merge-base, the scratch database image, the entity list's import closure and the engine manifest, the
  * installs the drift check loads (the closure's packages, typeorm, typescript, pg) and the code that judges, never a package version. Undefined when that code cannot
  * be told: the step then runs and stores nothing.

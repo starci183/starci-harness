@@ -6,17 +6,8 @@ import { appDeclaration } from "../fixtures/app.ts"
 import { BE_DECLARATION, TYPED_ROOT, at, typedTester } from "../fixtures/typed/tester.ts"
 import { hfsFromDeclaration } from "./lib/hfs.ts"
 import { specNoSourceRead } from "./spec-quality.ts"
-import {
-    e2eUsesProductionTransport,
-    noBranchInFlowStep,
-    noSleepInFlow,
-    noWiringInFlowSpec,
-} from "./e2e-flow.ts"
-import {
-    e2eAssertsPersistedState,
-    noCallOnlySpec,
-    noModelCallInE2e,
-} from "./testing.ts"
+import { noBranchInFlowStep, noSleepInFlow, noWiringInFlowSpec } from "./e2e-flow.ts"
+import { e2eAssertsPersistedState, noCallOnlySpec } from "./testing.ts"
 import { canonRuleTester } from "../fixtures/rule-tester.ts"
 
 const tester = canonRuleTester({
@@ -41,22 +32,6 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
               settings,
               code: "import { readFileSync } from 'node:fs'\nexpect(readFileSync('src/modules/domain/order/order.service.ts', 'utf8')).toContain('save')",
               errors: [{ messageId: "read" }],
-          }],
-      })
-  })
-
-  test(`R48 accepts production transport and rejects an internal dispatcher`, () => {
-      typed.run("e2e-uses-production-transport", e2eUsesProductionTransport, {
-          valid: [{
-              filename: FLOW,
-              settings,
-              code: "declare const request: (app: object) => { post(path: string): { send(body: object): Promise<void> } }\ndeclare const app: object\nawait request(app).post('/graphql').send({})",
-          }],
-          invalid: [{
-              filename: FLOW,
-              settings,
-              code: "import { CommandBus } from '@nestjs/cqrs'\ndeclare const bus: CommandBus\nawait bus.execute({})",
-              errors: [{ messageId: "busImport" }, { messageId: "direct" }],
           }],
       })
   })
@@ -137,18 +112,6 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
               settings,
               code: "it('charges the order', () => { expect(payments.charge).toHaveBeenCalledWith(5000) })",
               errors: [{ messageId: "callOnly" }],
-          }],
-      })
-  })
-
-  test(`R48 accepts the world model fake and rejects a provider in an e2e`, () => {
-      tester.run("no-model-call-in-e2e", noModelCallInE2e, {
-          valid: [{ filename: FLOW, settings, code: "import { useTestWorld } from '../../world/use-test-world'\nconst world = useTestWorld()" }],
-          invalid: [{
-              filename: FLOW,
-              settings,
-              code: "import Anthropic from '@anthropic-ai/sdk'",
-              errors: [{ messageId: "provider" }],
           }],
       })
   })

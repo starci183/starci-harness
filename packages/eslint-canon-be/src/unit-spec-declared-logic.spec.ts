@@ -9,31 +9,13 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { projectFixture } from "../fixtures/project/tester.ts"
 import { BE_DECLARATION, TYPED_ROOT, at, ruleTester } from "../fixtures/typed/tester.ts"
 import { appDeclaration } from "../fixtures/app.ts"
 import { hfsFromDeclaration } from "./lib/hfs.ts"
 import { unitRoleOfSpec } from "./lib/unit-spec.ts"
-import { unitTestColocated } from "./testing.ts"
 import { specBuildsWithTestingModule } from "./unit-spec.ts"
 
 const PASSPORT = "src/modules/integrations/passport/"
-const code = "export {};"
-const subjects = Object.fromEntries(["passport.kit.ts", "passport.config.ts"].map((file) => [`${PASSPORT}${file}`, code]))
-
-test("the spec beside each declared passport logic file is a unit spec; beside an undeclared file of no logic role it is not", (t) => {
-    const fixture = projectFixture({ files: { ...subjects, "src/modules/integrations/mail/mail.tokens.ts": code } })
-    t.after(fixture.cleanup)
-    fixture.tester.run("unit-test-colocated", unitTestColocated, {
-        valid: ["passport.kit"].map((stem) => ({ filename: fixture.at(`${PASSPORT}${stem}.spec.ts`), code })),
-        invalid: [
-            { filename: fixture.at(`${PASSPORT}passport.config.spec.ts`), code, errors: [{ messageId: "notService" }] },
-            { filename: fixture.at(`${PASSPORT}passport.options.spec.ts`), code, errors: [{ messageId: "notService" }] },
-            // the declaration names one file, not a role: another integration's `*.tokens.ts` gains no spec
-            { filename: fixture.at("src/modules/integrations/mail/mail.kit.spec.ts"), code, errors: [{ messageId: "notService" }] },
-        ],
-    })
-})
 
 test("the view gives the declared-logic spec its subject's part as an optional spec role", () => {
     const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)

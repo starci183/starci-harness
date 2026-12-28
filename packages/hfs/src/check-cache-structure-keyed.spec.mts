@@ -75,7 +75,7 @@ test('S2 a one-file edit re-runs that file\'s per-file rules and the cross-file 
   const rewritten = steps(changed(cold.hfs, next.hfs));
   const reads = (step: string): string[] => Object.keys(((next.hfs.find((record) => record.path === '.' && record.step === step)?.data ?? {}) as { reads?: object }).reads ?? {});
   assert.ok(!reads('rule:databaseConfigFindings').includes('fe/src/list.ts'), 'the database configuration rule never read it');
-  assert.deepEqual(rewritten.filter((key) => !key.startsWith('. rule:')), sorted([...FILE_RULES(['fe/src/list.ts']), ...WHOLE_PROGRAM('fe')]));
+  assert.deepEqual(rewritten.filter((key) => !key.startsWith('. rule:')), sorted([...FILE_RULES(['fe/src/list.ts']), 'fe/src/list.ts unit:package-imports', ...WHOLE_PROGRAM('fe')]));
   assert.ok(!rewritten.includes('. rule:databaseConfigFindings'), 'a cross-file rule that did not read the file keeps its record');
 });
 

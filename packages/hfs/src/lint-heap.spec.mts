@@ -18,6 +18,7 @@ function side(t: TestContext) {
   fs.writeFileSync(path.join(root, 'package.json'), '{"name":"side","private":true}');
   fs.writeFileSync(path.join(pkg, 'package.json'), JSON.stringify({ name: 'eslint', version: '0.0.0', bin: { eslint: 'bin/eslint.js' } }));
   fs.writeFileSync(path.join(pkg, 'bin', 'eslint.js'), "process.stdout.write(JSON.stringify([{ filePath: 'a.ts', messages: [{ message: process.execArgv.join(' ') }] }])); process.exitCode = 1;\n");
+  fs.writeFileSync(path.join(pkg, 'index.js'), "exports.ESLint = class { async lintFiles() { return [{ filePath: 'a.ts', errorCount: 1, messages: [{ message: process.execArgv.join(' ') }] }]; } };\n");
   return root;
 }
 

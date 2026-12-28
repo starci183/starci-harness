@@ -11,20 +11,17 @@
  * and feature composition may also take named `render` callbacks inside `props` to render supplied
  * blocks. A layout takes the router's `children`; the proven one-level connected root of a route Page and its Base take that owner's children into the Page body.
  *
- * ONLY ITS OWN INDEX MAY IMPORT IT. Other tiers use the connected export, so the pure half stays a
- * private drawing surface that audit can render from a fixture.
- *
  * Every rule reads one file. Types imported from elsewhere are trusted as data; only names this
  * file declares are followed, which is exact for the tree the convention produces and silent,
  * never wrong, beyond it.
  */
 
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
-import { defineRule, type Node, type Rules, type Recommended } from "./lib/rule.ts"
-import { classifyImport, inSlot, roleOfFile, tierOfFile } from "./lib/scope.ts"
+import { defineRule, type Rules, type Recommended } from "./lib/rule.ts"
+import { inSlot, tierOfFile } from "./lib/scope.ts"
 
 import { rootPageChildren } from "./lib/root-page.ts"
-import { inSplitTier, pureHalf } from "./lib/drawing-scope.ts"
+import { pureHalf } from "./lib/drawing-scope.ts"
 
 /** Type names that carry a rendered tree rather than data. */
 const NON_ATOM_TYPE = /^(?:ReactNode|ReactElement|ReactPortal|JSX\.Element|Element|ComponentType|FC|FunctionComponent|ElementType|ComponentProps|RenderFunction)$/
@@ -252,61 +249,6 @@ export const basePropsAtom = defineRule({
   },
 })
 
-/** The name of an export specifier's identifier; undefined for a string-literal name. */
-const identifierName = (node: TSESTree.Identifier | TSESTree.StringLiteral): string | undefined => (node.type === "Identifier" ? node.name : undefined)
-
-// -- contexts/code/fe/function/split-unit.yaml -----------------------------------------------------
-
-/** Only the sibling `index.tsx` (and its specs) may reach `component.tsx`; only `X` leaves the folder. */
-export const baseImportPair = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "A pure `component.tsx` is imported only by its sibling `index.tsx`, which never re-exports `XBase`." },
-    schema: [],
-    messages: {
-      reach:
-        "`{{source}}` reaches into another surface's pure half. Import that surface's connected export from its folder; the pure half is a private drawing surface.",
-      reexport:
-        "`index.tsx` re-exports `{{name}}`. The folder exports only its connected `X`; the pure `XBase` stays behind it so no other tier can bypass the owner.",
-    },
-  },
-  create(context) {
-    const isOwnIndex = roleOfFile(context) === "entry"
-    const inTier = inSplitTier(context)
-    // An import reaches a pure half when the file it resolves to has the `drawing` role of its slot.
-    const reachesPure = (source: string): boolean => classifyImport(context, source)?.role === "drawing"
-
-    const check = (node: Node, source: unknown): void => {
-      if (typeof source !== "string" || !reachesPure(source)) return
-      const isSibling = /^\.\/[^/]+$/.test(source)
-      if (isSibling && isOwnIndex) return
-      if (isSibling && !inTier) return
-      context.report({ node, messageId: "reach", data: { source } })
-    }
-
-    return {
-      ImportDeclaration(node) {
-        check(node, node.source?.value)
-      },
-      ExportAllDeclaration(node) {
-        check(node, node.source?.value)
-      },
-      ExportNamedDeclaration(node) {
-        const source = node.source?.value
-        if (!source) return
-        check(node, source)
-        if (!isOwnIndex || !inTier || node.exportKind === "type") return
-        for (const specifier of node.specifiers ?? []) {
-          const name = identifierName(specifier.exported) ?? identifierName(specifier.local)
-          if (specifier.exportKind !== "type" && name !== undefined && /^[A-Z][A-Za-z0-9]*Base$/.test(name)) {
-            context.report({ node: specifier, messageId: "reexport", data: { name } })
-          }
-        }
-      },
-    }
-  },
-})
-
 // -- contexts/code/fe/function/axes.yaml -----------------------------------------------------------
 
 /** Words that name a data status or an open/closed lifecycle, never a drawn shape. */
@@ -455,7 +397,6 @@ export const noViewDataStatus = defineRule({
 /** The rules this law contributes to the plugin. */
 export const rules: Rules = {
   "base-props-atom": basePropsAtom,
-  "base-import-pair": baseImportPair,
   "no-data-status-shape": noDataStatusShape,
   "no-view-data-status": noViewDataStatus,
 }

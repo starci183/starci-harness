@@ -269,7 +269,7 @@ test('--side packages lints the root packages alone, and a packages child that d
   assert.deepEqual(failed.packagesLint, []);
 });
 
-test('the cached lint asks the child of each side for the project graph of the installed canon and writes its graph records from the answer', async (context) => {
+test('cached lint leaves the StarCi graph to HFS and retains a custom plugin snapshot when supplied', async (context) => {
   const app = fixture(context);
   const asked: { side: string; graph: { name: string; entry: string }[] | undefined }[] = [];
   const finding = { rule: 'starci-be/duplicate-code', code: 'HFS_DUPLICATE_CODE', line: 3, column: 1, message: 'copy of src/other.ts' };
@@ -282,12 +282,13 @@ test('the cached lint asks the child of each side for the project graph of the i
   const first = await lint(app, undefined, {}, [], 'diff', answering);
   assert.deepEqual(asked.map((entry) => entry.side), ['be', 'fe']);
   for (const entry of asked) {
-    assert.equal(entry.graph?.length, 1);
-    assert.equal(entry.graph?.[0]?.name, `@starci/eslint-canon-${entry.side}`);
-    assert.equal(fs.realpathSync(entry.graph?.[0]?.entry ?? ''), fs.realpathSync(path.join(app.root, 'node_modules', '@starci', `eslint-canon-${entry.side}`, 'index.mjs')));
+    assert.equal(entry.graph, undefined);
+    const records = first.session.replaced.get('lint/' + entry.side) ?? [];
+    assert.ok(records.some(record => record.step === 'eslint'));
+    const graph = records.filter(record => record.step === 'graph');
+    assert.deepEqual(graph.map(record => [record.path, record.findings.map(item => [item.rule, item.line, item.column])]),
+      entry.side === 'be' ? [['src/backend.ts', [['HFS_DUPLICATE_CODE', 3, 1]]]] : []);
   }
-  const graphRecords = (first.session.replaced.get('lint/be') ?? []).filter((record) => record.step === 'graph');
-  assert.deepEqual(graphRecords.map((record) => [record.path, record.findings.map((entry) => [entry.rule, entry.line, entry.column])]), [['src/backend.ts', [['HFS_DUPLICATE_CODE', 3, 1]]]]);
 });
 
 /** A heap whose share is one file a child, for the length of a test. */
@@ -348,7 +349,7 @@ function installEslint(app: Fixture): void {
 
 const fatal = 'FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory';
 
-test('a fatal V8 abort bisects only the failed list, preserves journal separation and asks the first leaf for the graph', async (context) => {
+test('a fatal V8 abort bisects only the failed list, preserves journal separation and never asks ESLint for the HFS graph', async (context) => {
   const app = fixture(context);
   installEslint(app);
   fs.writeFileSync(path.join(app.root, 'fe/src/a.ts'), 'export const a = 0;');
@@ -374,7 +375,7 @@ test('a fatal V8 abort bisects only the failed list, preserves journal separatio
   const a = 'src/a.ts', b = 'src/family.tsx', c = 'src/universal.ts';
   assert.deepEqual(requests, [[a, b, c], [a], [b, c], [b], [c]]);
   assert.deepEqual(journals, ['journal-0', 'journal-1', 'journal-2', 'journal-3', 'journal-4']);
-  assert.deepEqual(graph, [true, true, false, false, false]);
+  assert.deepEqual(graph, [false, false, false, false, false]);
 });
 
 test('a whole-side OOM stops at the first exhausted singleton with its path and cause', async (context) => {

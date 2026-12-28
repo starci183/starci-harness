@@ -5,7 +5,7 @@
 import { readdirSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { getHeapStatistics } from "node:v8"
-import { captureGitSync } from "../git.js"
+import { checkoutOfSync } from "../git.js"
 import { testRunSizing, type HeavyRules } from "./rules.js"
 import { workloadAt } from "./workload.js"
 
@@ -74,10 +74,7 @@ export const measureScope = (appRoot: string): Scope => {
 }
 
 /** The root of the checkout holding `cwd` (the app an app check judges); `cwd` itself outside a git checkout. */
-export const appRootOf = (cwd: string): string => {
-    const top = captureGitSync(["rev-parse", "--show-toplevel"], cwd)
-    return top.exitCode === 0 && top.stdout.trim() !== "" ? top.stdout.trim() : cwd
-}
+export const appRootOf = (cwd: string): string => checkoutOfSync(cwd)?.top ?? cwd
 
 /** The plan for `scope` under the constants of `rules.plan`. */
 export const planMemory = (scope: Scope, rules: Pick<HeavyRules, "plan" | "bytesPerLine">): MemoryPlan => {

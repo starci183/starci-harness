@@ -48,15 +48,22 @@ function slotEntries(config: ArchitectureConfig, owner: OwnerRecord): { exact: s
 }
 
 /** The owner's public entries: its declared entry, the `entries` its slot declares, plus every source file its package.json `exports` maps when the owner is a workspace package. */
-function ownerDeclarations(config: ArchitectureConfig, context: TypeContext): OwnerDeclaration[] {
+type OwnerEdge = Pick<ImportEdge, 'from' | 'to' | 'reexport' | 'line' | 'column' | 'specifier'>;
+type OwnerInputs = Pick<TypeContext, 'ts' | 'workspaces' | 'files'> & { edges: ReadonlyMap<string, readonly OwnerEdge[]> };
+
+export function ownerDeclarations(config: ArchitectureConfig, context: OwnerInputs, fixed?: Map<string, OwnerDeclaration>): OwnerDeclaration[] {
   return config.owners.map((owner): OwnerDeclaration => {
+    const cached = fixed?.get(owner.id);
+    if (cached) return cached;
     const root = absolute(config.root, owner.root);
     const entry = absolute(config.root, owner.entry);
     const workspace = context.workspaces?.find(item => item.root === root);
     const { exact: declared, patterns } = slotEntries(config, owner);
     const entries = new Set([entry, ...declared, ...(workspace ? workspaceExportSources(context.ts, workspace) : [])]);
     const isEntry = (file: string): boolean => entries.has(file) || patterns.some(pattern => pattern.test(posixPath(file)));
-    return { ...owner, root, entry, entries, isEntry, declared };
+    const record = { ...owner, root, entry, entries, isEntry, declared };
+    if (!workspace) fixed?.set(owner.id, record);
+    return record;
   }).sort((a, b) => b.root.length - a.root.length);
 }
 
@@ -64,11 +71,11 @@ function ownerOf(owners: OwnerDeclaration[], file: string): OwnerDeclaration | n
   return owners.find(owner => isInside(owner.root, file)) ?? null;
 }
 
-function reexportSteps(context: TypeContext, current: ReexportStep): ReexportStep[] {
+function reexportSteps(context: OwnerInputs, current: ReexportStep): ReexportStep[] {
   return (context.edges.get(current.file) ?? []).filter(candidate => candidate.reexport).map(candidate => ({ file: candidate.to, chain: [...current.chain, candidate.to] }));
 }
 
-function privateOwnerChain(context: TypeContext, owners: OwnerDeclaration[], edge: ImportEdge): OwnerBypass | null {
+function privateOwnerChain(context: OwnerInputs, owners: OwnerDeclaration[], edge: OwnerEdge): OwnerBypass | null {
   const sourceOwner = ownerOf(owners, edge.from);
   const queue: ReexportStep[] = [{ file: edge.to, chain: [edge.from, edge.to] }];
   const visited = new Set<string>();
@@ -130,11 +137,11 @@ function publicEntryViolations(config: ArchitectureConfig, context: TypeContext,
   return violations;
 }
 
-function ownerImportViolations(config: ArchitectureConfig, context: TypeContext, owners: OwnerDeclaration[]): ArchitectureViolation[] {
+export function ownerImportViolations(config: ArchitectureConfig, context: OwnerInputs, owners = ownerDeclarations(config, context), starts: OwnerInputs['edges'] = context.edges): ArchitectureViolation[] {
   const violations: ArchitectureViolation[] = [];
   for (const sourceFile of context.files) {
     const from = canonical(sourceFile.fileName);
-    for (const edge of context.edges.get(from) ?? []) {
+    for (const edge of starts.get(from) ?? []) {
       const bypass = privateOwnerChain(context, owners, edge);
       if (!bypass) continue;
       const target = bypass.chain.at(-1) ?? edge.to;

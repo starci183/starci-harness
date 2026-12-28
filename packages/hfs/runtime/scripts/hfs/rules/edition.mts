@@ -71,6 +71,8 @@ function dependencyFindings(rel: string, pkg: Parsed, { catalog, declared }: { c
     const deps = pkg[section];
     if (!isPlainObject(deps)) continue;
     for (const name of Object.keys(deps)) {
+      // R212 judges StarCi clients at their use sites. A tooling install alone needs no service.
+      if (name.startsWith('@starci/')) continue;
       const service = serviceOfClient(catalog, name);
       if (service !== null && !declared.has(service)) findings.push(found(HFS_BACKING_UNDECLARED, rel, `${rel} ${section} has ${name}, a client of ${service}, which hfs.json sides.be.backing does not declare: declare ${service} for the capability that needs it, or remove the dependency`, { section, name, service }));
     }

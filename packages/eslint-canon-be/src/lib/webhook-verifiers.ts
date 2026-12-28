@@ -7,6 +7,7 @@ import { originsOfType, typeOrigins, typed } from "./types.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node } from "./rule.ts"
 import type { HfsView } from "./hfs.ts"
+import { declarationsOf, sourceFileOf, sourceFileAt } from "./foreign.ts"
 
 /** A webhook challenge handler's first statements: the verification call, the bound result and the echoing return. */
 export interface WebhookChallenge {
@@ -41,8 +42,8 @@ const isDomainVerifierType = (context: Context, hfs: HfsView, receiver: Node): b
     const { checker, toTs } = typed(context)
     const type = checker.getTypeAtLocation(toTs(receiver))
     const parts = type.isUnion() ? type.types : [type]
-    return parts.every((part) => part.getSymbol()?.getDeclarations()?.some((declaration) => {
-        const file = declaration.getSourceFile().fileName.replace(/\\/g, "/")
+    return parts.every((part) => declarationsOf(part.getSymbol()).some((declaration) => {
+        const file = sourceFileOf(declaration).fileName.replace(/\\/g, "/")
         return ts.isClassDeclaration(declaration) && declaration.name && /(?:Verifier|verify)$/.test(declaration.name.text)
             && hfs.tierOf(file) === "domain" && baseName(file).endsWith(".service.ts")
     }))
@@ -62,11 +63,9 @@ const declaresMethod = (checker: ts.TypeChecker, statement: ts.Statement, method
 }
 
 /** The module declaration is adjacent to this exact provider door, not another feature's proof list. */
-const isProviderModule = (context: Context, source: ts.SourceFile): boolean => {
-    const file = source.fileName.replace(/\\/g, "/")
+const providerModuleOf = (context: Context, program: ts.Program): ts.SourceFile | undefined => {
     const directory = dirname(context.filename).replace(/\\/g, "/")
-    const moduleName = `${baseName(context.filename).slice(0, -".webhook.ts".length)}-http.module.ts`
-    return dirname(file).replace(/\\/g, "/") === directory && baseName(file) === moduleName
+    return sourceFileAt(program, `${directory}/${baseName(context.filename).slice(0, -".webhook.ts".length)}-http.module.ts`)
 }
 
 /** A general domain service method is a verifier only when this provider's module declares its resolved symbol. */
@@ -74,8 +73,7 @@ const isModuleDeclaredVerifier = (context: Context, call: TSESTree.CallExpressio
     const { program, checker, toTs } = typed(context)
     const method = methodSymbol(checker, toTs(call.callee))
     if (method === null) return false
-    return program.getSourceFiles().some((source) => isProviderModule(context, source)
-        && source.statements.some((statement) => declaresMethod(checker, statement, method)))
+    return providerModuleOf(context, program)?.statements.some((statement) => declaresMethod(checker, statement, method)) ?? false
 }
 
 /** A direct, unconditional method call to the shared proof or a declared domain verifier. */

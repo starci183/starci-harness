@@ -11,7 +11,7 @@
 // never a pass, so `projectGraph` throws the machine's own message and the lint run stops.
 import fs from 'node:fs';
 import path from 'node:path';
-import { checkArchitecture } from '@starci/hfs/runtime/scripts/hfs/architecture/index.mjs';
+import { checkArchitecture, FRONTEND_MOLDS } from '@starci/hfs/runtime/scripts/hfs/architecture/index.mjs';
 import { loadArchitectureConfig } from '@starci/hfs/runtime/scripts/hfs/architecture/config.mjs';
 import { buildTypeScriptContext } from '@starci/hfs/runtime/scripts/hfs/architecture/typescript.mjs';
 import { withTypeScriptProgramRun } from '@starci/hfs/runtime/scripts/hfs/typescript-programs.mjs';
@@ -39,7 +39,6 @@ import { checkRenderPropAcrossServer } from '@starci/hfs/runtime/scripts/hfs/arc
 import { checkCrossAppDuplicate } from '@starci/hfs/runtime/scripts/hfs/architecture/cross-app-duplicate.mjs';
 import { checkFeSlotAllows } from '@starci/hfs/runtime/scripts/hfs/architecture/fe-slot-allows.mjs';
 import { checkI18nKeys } from '@starci/hfs/runtime/scripts/hfs/architecture/i18n-keys.mjs';
-import { checkServerActions } from '@starci/hfs/runtime/scripts/hfs/architecture/server-action.mjs';
 import { checkGrammarTiers } from '@starci/hfs/runtime/scripts/hfs/architecture/component-tiers.mjs';
 import { openHfs } from '@starci/hfs/runtime/scripts/hfs/slots.mjs';
 import { pathFindings } from '@starci/hfs/runtime/scripts/hfs/path-findings.mjs';
@@ -136,9 +135,7 @@ function checkScopedFrontendApp({ key, opened, injectedTypeScript, scope, tracke
         () => checkClones(input),
         () => checkSymbols(input),
         () => checkDocLanguage(input),
-        () => checkTransportOwner(input),
         () => checkRouteFilesThin(input),
-        () => checkHooksAreHooks(input),
         () => checkPackageShape(input),
         () => checkClientReachesServer(input),
         () => checkServerSafeEntry(input),
@@ -146,10 +143,12 @@ function checkScopedFrontendApp({ key, opened, injectedTypeScript, scope, tracke
         () => checkRenderPropAcrossServer(input),
         () => checkFeSlotAllows(input),
         () => checkI18nKeys(input),
-        () => checkServerActions(input),
         () => checkGrammarTiers(input),
       ];
       for (const run of checks) violations.push(...run().violations);
+      // A rule that shares its code with another is told apart by the check that found it.
+      const named = [['transportOwner', checkTransportOwner], ['hooksAreHooks', checkHooksAreHooks], ...Object.entries(FRONTEND_MOLDS).map(([name, [check]]) => [name, check])];
+      for (const [name, check] of named) violations.push(...check(input).violations.map((violation) => ({ ...violation, check: name })));
       violations.push(...crossAppDuplicateFindings(key, tracked, graph, context));
     }
     const scopedViolations = violations.filter((item) => inScope(item) && onLintSurface(key, item));

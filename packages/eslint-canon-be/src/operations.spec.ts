@@ -10,10 +10,8 @@
 // proves: BE_REST_ROUTE_UNDECLARED
 import assert from "node:assert/strict"
 import test from "node:test"
-import { appDeclaration } from "../fixtures/app.ts"
-import { BE_DECLARATION, TYPED_ROOT, at, ruleTester, typedTester } from "../fixtures/typed/tester.ts"
-import { hfsFromDeclaration } from "./lib/hfs.ts"
-import { operationContractDecidable, operationRouteDrivenByTable, restRouteDeclared, recommended, rules } from "./operations.ts"
+import { at, typedTester } from "../fixtures/typed/tester.ts"
+import { operationContractDecidable, operationRouteDrivenByTable, recommended, rules } from "./operations.ts"
 
 const tester = typedTester()
 const TABLE = at("src/features/api/plan/plan.operations.ts")
@@ -22,9 +20,9 @@ const CANON = at("src/modules/platform/operations/operation-bounds.ts")
 const OPS = `import { defineOperations, mutation, query } from "@modules/platform/operations"\n`
 const TYPES = `export interface PlanAsk { readonly planId: string }\nexport interface PlanView { readonly revision: number; readonly items: ReadonlyArray<{ readonly name: string }> }\n`
 
-test("the law ships four rules, all at error", () => {
-    assert.deepEqual(Object.keys(rules), ["operation-contract-decidable", "operation-table-schemas", "operation-route-driven-by-table", "rest-route-declared"])
-    assert.deepEqual(Object.values(recommended), ["error", "error", "error", "error"])
+test("the law ships three rules, all at error", () => {
+    assert.deepEqual(Object.keys(rules), ["operation-contract-decidable", "operation-table-schemas", "operation-route-driven-by-table",])
+    assert.deepEqual(Object.values(recommended), ["error", "error", "error"])
 })
 
 test("operation-contract-decidable: an operation names closed input, output and refusal types", () => {
@@ -78,71 +76,3 @@ test("operation-route-driven-by-table: a route takes OperationRequest<Table> and
 test("the message of a half-typed route names the missing side", () => {
     assert.match(operationRouteDrivenByTable.meta.messages.half ?? "", /OperationRequest<Table>/)
 })
-
-test(`BE_REST_ROUTE_UNDECLARED: requires actual defineOperations provenance`, () => {
-      const hfs = hfsFromDeclaration({ ...appDeclaration("be", { ...BE_DECLARATION, patterns: ["webhooks"] }) }, TYPED_ROOT)
-      const editionTester = ruleTester({ root: TYPED_ROOT, hfs })
-      const head = `import { Body, Controller, Get, Post, Redirect, StreamableFile } from "@nestjs/common"\nimport { Public, PublicReason } from "@modules/domain/identity"\n`
-      const contracts = `import { query } from "@modules/platform/operations"\nimport type { OperationRequest, OperationReply } from "@modules/platform/operations"\n`
-      const cred = head.replace("{ Public, PublicReason }", "{ Credential, Public, PublicReason }")
-      assert.doesNotThrow(() => {
-          editionTester.run("rest-route-declared", restRouteDeclared, {
-              valid: [
-                  { filename: CONTROLLER, code: `${cred}@Controller("loyalty") class C { @Credential({ kind: "api-key" }) @Post() earn() { return { ok: true } } }` },
-                  { filename: CONTROLLER, code: `${cred}@Credential({ kind: "run-token" }) @Controller("n8n") class C { @Post("a") a() { return 1 } @Credential({ kind: "run-token", workflow: "x" }) @Post("b") b() { return 1 } }` },
-                  { filename: CONTROLLER, code: `${cred}import { Credential as Door } from "@modules/domain/identity"
-    @Controller("tools") class C { @Door({ kind: "tool-token" }) @Post() run() { return 1 } }` },
-                  { filename: CONTROLLER, code: `${ROUTE_HEAD}@Controller("api/v1") class C { @Post("operations") async handle(@Body() request: OperationRequest<Table>): Promise<OperationReply<Table>> { return null as never } }` },
-                  { filename: CONTROLLER, code: `${head}${contracts}import { defineOperations as register } from "@modules/platform/operations"\nconst entries = { "plan.read@1": query<{ readonly id: string }, { readonly ok: boolean }>() }; const OPS = register(entries)\n@Controller("api/v1") class C { @Post("operations") async handle(@Body() request: OperationRequest<typeof OPS>): Promise<OperationReply<typeof OPS>> { return null as never } }` },
-                  { filename: CONTROLLER, code: `${head}@Controller("health") class C { @Public({ reason: PublicReason.Health }) @Get() live() { return { ok: true } } }` },
-                  { filename: CONTROLLER, code: `${head}@Controller("auth") class C { @Public({ reason: PublicReason.AuthHandshake }) @Post() auth() { return { ok: true } } }` },
-                  { filename: at("src/features/webhooks/payment/transport/http/payment.webhook.ts"), code: `${head}@Controller("hooks") class C { @Public({ reason: PublicReason.SignedWebhook }) @Post() hook() { return { ok: true } } }` },
-                  { filename: CONTROLLER, code: `${head}@Controller("files") class C { @Get() file() { return new StreamableFile(Buffer.from("")) } }` },
-                  { filename: CONTROLLER, code: `${head}import { createReadStream } from "node:fs"\n@Controller("files") class C { @Get() file() { return createReadStream("file.bin") } }` },
-                  { filename: CONTROLLER, code: `${head}@Controller("oauth") class C { @Redirect() @Get() auth() { return { url: "/" } } }` },
-                  { filename: CONTROLLER, code: `${head}import { UseInterceptors } from "@nestjs/common"\nimport { FileInterceptor } from "@nestjs/platform-express"\n@Controller("files") class C { @UseInterceptors(FileInterceptor("file")) @Post() upload() { return { accepted: true } } }` },
-                  { filename: TABLE, code: `${head}@Controller("api/v1") class C { @Get() list() { return { ok: true } } }` },
-                  { filename: CONTROLLER, code: `${head}class C { @Get() helper() { return { ok: true } } }` },
-              ],
-              invalid: [
-                  // unguarded route
-                  { filename: CONTROLLER, code: `${cred}@Controller("loyalty") class C { @Post() earn() { return { ok: true } } }`, errors: [{ messageId: "undeclared" }] },
-                  // a guard that is not the credential guard proves nothing
-                  { filename: CONTROLLER, code: `${cred}import { UseGuards } from "@nestjs/common"
-    class PlainGuard { canActivate() { return true } }
-    @Controller("loyalty") class C { @UseGuards(PlainGuard) @Post() earn() { return 1 } }`, errors: [{ messageId: "undeclared" }] },
-                  // a same-named local decorator is not the identity capability credential
-                  { filename: CONTROLLER, code: `${head}const Credential = (_o: { kind: string }): MethodDecorator => () => undefined
-    @Controller("loyalty") class C { @Credential({ kind: "api-key" }) @Post() earn() { return 1 } }`, errors: [{ messageId: "undeclared" }] },
-                  // the kind is declared as a literal, not computed
-                  { filename: CONTROLLER, code: `${cred}const kind = String(1)
-    @Controller("loyalty") class C { @Credential({ kind }) @Post() earn() { return 1 } }`, errors: [{ messageId: "undeclared" }] },
-                  // an anonymous route without a closed PublicReason still fails
-                  { filename: CONTROLLER, code: `${cred}@Controller("loyalty") class C { @Public({ reason: "ToolToken" as never }) @Get() list() { return 1 } }`, errors: [{ messageId: "undeclared" }] },
-                  { filename: CONTROLLER, code: `${head}@Controller("api/v1") class C { @Get("orders") list() { return { items: [] } } }`, errors: [{ messageId: "undeclared" }] },
-                  // a table a spec exports is no declared table of the app
-                  { filename: CONTROLLER, code: `${head}import { OperationValidationPolicy } from "@modules/platform/operations"\nimport type { OperationRequest, OperationReply } from "@modules/platform/operations"\nimport { SHADOW } from "@modules/platform/operations/shadow.spec"\n@Controller("api/v1") class C { @Post("purge") async handle(@Body(new OperationValidationPolicy(SHADOW)) request: OperationRequest<typeof SHADOW>): Promise<OperationReply<typeof SHADOW>> { return null as never } }`, errors: [{ messageId: "undeclared" }] },
-                  { filename: CONTROLLER, code: `${ROUTE_HEAD}@Controller("api/v1") class C { @Post() list(@Body() body: { id: string }) { return body } }`, errors: [{ messageId: "undeclared" }] },
-                  { filename: CONTROLLER, code: `${ROUTE_HEAD}@Controller("api/v1") class C { @Post() async handle(@Body() request: OperationRequest<Table>): Promise<OperationReply<typeof OTHER>> { return null as never } }`, errors: [{ messageId: "undeclared" }] },
-                  { filename: CONTROLLER, code: `${head}${contracts}const OPS = { "plan.read@1": query<{ readonly id: string }, { readonly ok: boolean }>() }\n@Controller("api/v1") class C { @Post() async handle(@Body() request: OperationRequest<typeof OPS>): Promise<OperationReply<typeof OPS>> { return null as never } }`, errors: [{ messageId: "undeclared" }] },
-                  { filename: CONTROLLER, code: `${head}${contracts}const defineOperations = <T,>(entries: T): T => entries; const OPS = defineOperations({ "plan.read@1": query<{ readonly id: string }, { readonly ok: boolean }>() })\n@Controller("api/v1") class C { @Post() async handle(@Body() request: OperationRequest<typeof OPS>): Promise<OperationReply<typeof OPS>> { return null as never } }`, errors: [{ messageId: "undeclared" }] },
-                  { filename: CONTROLLER, code: `${head}${contracts}import { defineOperations } from "@modules/platform/operations"\nconst OPS = defineOperations({})\n@Controller("api/v1") class C { @Post() async handle(@Body() request: OperationRequest<typeof OPS>): Promise<OperationReply<typeof OPS>> { return null as never } }`, errors: [{ messageId: "undeclared" }] },
-                  { filename: CONTROLLER, code: `${head}@Public({ reason: PublicReason.Health }) @Controller("api/v1") class C { @Get() list() { return { items: [] } } }`, errors: [{ messageId: "undeclared" }] },
-                  { filename: CONTROLLER, code: `${head}@Controller("api/v1") class C { @Get("file") file() { return new StreamableFile(Buffer.from("")) } @Get() list() { return { items: [] } } }`, errors: [{ messageId: "undeclared" }] },
-              ],
-          })
-      })
-  })
-
-  test(`BE_REST_ROUTE_UNDECLARED: lets the @Sse stream of the sse slot stand without an operation table`, () => {
-      const hfs = hfsFromDeclaration({ ...appDeclaration("be", { ...BE_DECLARATION, patterns: ["realtime"] }) }, TYPED_ROOT)
-      const editionTester = ruleTester({ root: TYPED_ROOT, hfs })
-      const code = `import { Controller, Sse } from "@nestjs/common"
-@Controller("orders") class C { @Sse("stream") stream() { return [] as never } }`
-      assert.doesNotThrow(() => {
-          editionTester.run("rest-route-declared", restRouteDeclared, {
-              valid: [{ filename: at("src/features/realtime/orders/transport/sse/orders.controller.ts"), code }],
-              invalid: [{ filename: CONTROLLER, code, errors: [{ messageId: "undeclared" }] }],
-          })
-      })
-  })

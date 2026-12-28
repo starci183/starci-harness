@@ -6,6 +6,7 @@
  */
 import ts from "typescript"
 import type { AnyContext, Node } from "./rule.ts"
+import { declarationsOf as declarationsOfSymbol, sourceFileOf } from "./foreign.ts"
 
 /** The TypeScript services of a linted file: its program, the checker and the ESTree to TS node map. */
 export interface Typed {
@@ -60,7 +61,7 @@ export const declarationsOf = (context: AnyContext, identifier: Node): ts.Declar
   let symbol = checker.getSymbolAtLocation(tsNode)
   if (!symbol) return []
   if ((symbol.flags & ts.SymbolFlags.Alias) !== 0) symbol = checker.getAliasedSymbol(symbol)
-  return symbol.getDeclarations() ?? []
+  return [...declarationsOfSymbol(symbol)]
 }
 
 /**
@@ -69,4 +70,4 @@ export const declarationsOf = (context: AnyContext, identifier: Node): ts.Declar
  * @param declaration - A TypeScript declaration.
  * @returns Its source file name.
  */
-export const fileOf = (declaration: ts.Node): string => String(declaration.getSourceFile().fileName).split("\\").join("/")
+export const fileOf = (declaration: ts.Node): string => String(sourceFileOf(declaration).fileName).split("\\").join("/")

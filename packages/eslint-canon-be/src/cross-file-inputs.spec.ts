@@ -21,7 +21,10 @@ const SRC = import.meta.dirname
 
 /** Source files that name the disk or TypeScript's `sys` but read nothing a declaration is needed for, and why. */
 const ACCOUNTED: Readonly<Record<string, string>> = {
-    "transport.ts": "ts.resolveModuleName on an import of the linted file: module resolution, carried by the import graph",
+    "lib/foreign.ts": "ts.resolveModuleName for a rule, on a specifier of the linted file: module resolution, carried by the import graph (and written down in the note)",
+    "health-ready.ts": "notes every module it follows and every listing it takes through the door (lib/foreign.ts)",
+    "lib/schema-values.ts": "notes the sibling it reads through the door",
+    "lib/subject-values.ts": "notes the sibling it reads through the door",
 }
 
 const READS_DISK = /from\s+["'](?:node:)?fs(?:\/promises)?["']|\bts\.sys\b|recorded-lines\.mjs/
@@ -34,25 +37,24 @@ const sourceFiles = (folder = SRC): string[] =>
     })
 
 test("every source file that reads the disk is declared or accounted for", () => {
-    const readers = new Set(crossFileInputs.filter((input) => input.kind !== "program").map((input) => input.reader))
+    const readers = new Set(crossFileInputs.map((input) => input.reader))
     const reading = sourceFiles().filter((file) => READS_DISK.test(readFileSync(join(SRC, file), "utf8")))
     const unaccounted = reading.filter((file) => !readers.has(file) && !(file in ACCOUNTED))
     assert.deepEqual(unaccounted, [], "declare these in src/cross-file-inputs.ts, or account for them in ACCOUNTED with the reason they need no declaration")
     for (const file of [...readers, ...Object.keys(ACCOUNTED)]) assert.ok(reading.includes(file), `${file} no longer reads the disk: drop its declaration`)
 })
 
-test("every source file that walks the whole program is declared as a program input, and no other is", () => {
-    const readers = new Set(crossFileInputs.filter((input) => input.kind === "program").map((input) => input.reader))
-    const walking = sourceFiles().filter((file) => /\.getSourceFiles\(/.test(readFileSync(join(SRC, file), "utf8")))
-    assert.deepEqual([...readers].sort(), walking.sort(), "declare the rules that reach the walk in src/lib/cross-file-inputs.ts, kind: \"program\"")
+// builders.ts asks entity tables of any class TypeORM decorates, which no path or word narrows: it waits for that rule to move to HFS
+test("a walk of every source names its sources, but for the one that cannot", () => {
+    const walking = sourceFiles().filter((file) => file !== "lib/foreign.ts" && /\bprogramSourcesOf\(/.test(readFileSync(join(SRC, file), "utf8")))
+    assert.deepEqual(walking, ["builders.ts"], "ask lib/foreign.ts for sourcesMatching a query")
 })
 
 test("every declaration names a published rule, a real reader and well-formed globs", () => {
     for (const input of crossFileInputs) {
         assert.ok(input.rule in rules, `${input.rule} is no rule of this canon`)
-        assert.ok(["content", "exists", "git", "program"].includes(input.kind) && ["file", "side"].includes(input.relativeTo))
+        assert.ok(["content", "exists", "git"].includes(input.kind) && ["file", "side"].includes(input.relativeTo))
         assert.ok((input.kind === "git" || input.globs.length > 0) && input.appliesTo.length > 0, `${input.rule} declares no globs`)
-        assert.ok(input.mentions === undefined || (input.kind === "program" && input.mentions.length > 0 && input.mentions.every((word) => word !== "")), `${input.rule}: mentions are words of a program input`)
         for (const glob of [...input.globs, ...input.appliesTo]) assert.ok(glob !== "" && !glob.includes("\\") && !glob.startsWith("/"), `${input.rule}: ${glob} is not a relative posix glob`)
         assert.ok(sourceFiles().includes(input.reader), `${input.rule}: reader ${input.reader} is no source file`)
     }

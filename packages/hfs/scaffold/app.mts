@@ -229,12 +229,11 @@ const STARTER_DEPENDENCIES = Object.freeze({
 });
 
 /**
- * The runtime dependencies of every fe app workspace beyond the fe stack's core packages (its next-intl stack is @starci/next-i18n's,
- * a core package of the fe stack). It holds no identity SDK: modules/auth talks only to the app's own back-end auth doors.
+ * Every FE workspace has the UI base. The product template adds a sign-in client, viewer cache and locale routing.
  */
 const FE_APP_DEPENDENCIES = Object.freeze({
-  '@heroicons/react': null, '@heroui/react': null, '@heroui/styles': null, '@starci/auth': null, '@starci/grammar': null, '@starci/heroicons': null, '@xyflow/react': null, 'react-aria-components': null,
-  next: null, 'next-intl': null, react: null, 'react-dom': null,
+  '@heroui/react': null, '@heroui/styles': null, '@starci/grammar': null, '@xyflow/react': null, 'react-aria-components': null,
+  next: null, react: null, 'react-dom': null,
 });
 
 /**
@@ -370,7 +369,7 @@ const workspaceSection = (entries: DependencyEntries, project: string, pins: Pin
  * dependencies. A product app (`core`, it carries the shared app core) also takes every core runtime package of the fe stack.
  */
 function feAppManifest(project: string, app: string, pins: Pins, { core = true, stack = coreFeStackPackages() }: { core?: boolean, stack?: CoreFeStackPackages } = {}) {
-  const base = FE_APP_DEPENDENCIES;
+  const base = { ...FE_APP_DEPENDENCIES, ...(core ? { '@starci/auth': null, '@starci/next-data': null, swr: null, '@starci/next-i18n': null, 'next-intl': null } : {}) };
   const dependencies = { ...base, ...(core ? Object.fromEntries(stack.app.filter(name => !Object.hasOwn(base, name)).map(name => [name, null])) : {}) };
   return { name: feAppPackageName(project, app), version: '0.0.0', private: true, scripts: { ...FE_APP_SCRIPTS }, dependencies: workspaceSection(dependencies, project, pins) };
 }

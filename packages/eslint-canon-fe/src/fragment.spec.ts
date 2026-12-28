@@ -39,13 +39,6 @@ test("no-arbitrary-value: anything inside Fragment, Grammar components included;
   }))
 })
 
-test("fe-stack-import: a forbidden library used only inside Fragment is not judged; used outside it is", () => {
-  assert.doesNotThrow(() => tester.run("fe-stack-import", rule("fe-stack-import"), {
-    valid: [{ filename: BLOCK, code: GRAMMAR + "import { useSpring } from \"@react-spring/web\"\nexport const A = () => <Fragment reason=\"spring\"><div style={useSpring({ opacity: 1 })} /></Fragment>" }],
-    invalid: [{ filename: BLOCK, code: "import gsap from \"gsap\"\nexport const A = () => { gsap.to(\"a\", {}); return null }", errors: [{ messageId: "forbidden" }] }],
-  }))
-})
-
 test("a class-name constant of the same file that only a Fragment reads counts as inside; one read outside, or exported, stays judged", () => {
   const PAINT = "const PAINT = \"text-muted max-w-[67.5rem]\"\n"
   assert.doesNotThrow(() => tester.run("no-arbitrary-value", rule("no-arbitrary-value"), {

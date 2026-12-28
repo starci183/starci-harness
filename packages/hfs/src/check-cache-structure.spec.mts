@@ -48,7 +48,18 @@ test("S2 a one-file edit re-runs that file's per-file rules and the side's whole
   write(root, 'fe/src/list.ts', 'export const list = 3;\n');
   const next = await runPass(root);
   assert.deepEqual(next.calls, ['fe']);
-  assert.deepEqual(steps(changed(cold.hfs, next.hfs)).filter((key) => !key.includes(' rule:')), sorted([...FILE_RULES(['fe/src/list.ts']), ...WHOLE_PROGRAM('fe')]));
+  assert.deepEqual(steps(changed(cold.hfs, next.hfs)).filter((key) => !key.includes(' rule:')), sorted([...FILE_RULES(['fe/src/list.ts']), 'fe/src/list.ts unit:package-imports', ...WHOLE_PROGRAM('fe')]));
+});
+
+test('S2 package evidence follows the edited file and the current dependency alias on cache hits', async (t) => {
+  const root = appRepo(t, { ...FILES, 'package.json': '{}', 'be/src/notes.ts': "import 'sender'" });
+  const inspect = async () => (await runPass(root)).pass.result.findings.filter(item => item.code.startsWith('HFS_PACKAGE_')).map(item => item.code);
+  assert.deepEqual(await inspect(), []);
+  write(root, 'package.json', '{"dependencies":{"sender":"npm:nodemailer@7"}}');
+  assert.deepEqual(await inspect(), ['HFS_PACKAGE_BYPASS']);
+  assert.deepEqual(await inspect(), ['HFS_PACKAGE_BYPASS']);
+  write(root, 'be/src/notes.ts', 'export const note = 1;');
+  assert.deepEqual(await inspect(), []);
 });
 
 test('S2 a deleted file drops its records and an added file gets its own; the files nobody touched keep theirs', async (t) => {

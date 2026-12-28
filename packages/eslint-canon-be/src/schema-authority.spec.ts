@@ -146,9 +146,6 @@ test("an ORM entity never appears in a boundary type", () => {
             // the handler's execute is the boundary
             { filename: HANDLER, code: `${ENTITY}class H { async execute(params: { id: string }): Promise<OrderEntity> { return new OrderEntity() } }`, errors: [{ messageId: "entity" }] },
             { filename: HANDLER, code: `${ENTITY}class H { async execute(params: OrderEntity): Promise<string> { return params.id } }`, errors: [{ messageId: "entity" }] },
-            // entity files keep GraphQL and validators out
-            { filename: ENTITY_FILE, code: 'import { Field } from "@nestjs/graphql"\nexport class Row {}', errors: [{ messageId: "entityImport" }] },
-            { filename: ENTITY_FILE, code: 'import { IsString } from "class-validator"\nexport class Row {}', errors: [{ messageId: "entityImport" }] },
             // specs are not exempt
             { filename: at("src/features/api/checkout/transport/graphql/get-order.resolver.spec.ts"), code: `${ENTITY}class R { get(): Promise<OrderEntity> { return Promise.resolve(new OrderEntity()) } }`, errors: [{ messageId: "entity" }] },
         ],

@@ -1,0 +1,27 @@
+[
+  { "rule": "swr-only-in-family",
+    "valid": [
+      {"path":"apps/web/src/hooks/swr/api/graphql/queries/useQueryOrdersSwr.ts","code":"import useSWR from \"swr\"; export const useQueryOrdersSwr = () => useSWR(\"orders\", queryOrders)","apps":["web"],"packages":false},
+      {"path":"apps/web/src/components/blocks/Orders/index.tsx","code":"import { SWRConfig, useSWRConfig, mutate } from \"swr\"; export const Orders = () => null","apps":["web"],"packages":false},
+      {"path":"apps/web/src/hooks/swr/api/sse/subscriptions/useSubscribeOrderStatusSwr.ts","code":"import useSWRSubscription from \"swr/subscription\"; export const useSubscribeOrderStatusSwr = () => useSWRSubscription(\"order\", () => () => 1)","apps":["web"],"packages":false},
+      {"path":"apps/web/src/components/blocks/Orders/index.tsx","code":"import * as cache from \"swr\"; const Config = cache.SWRConfig","apps":["web"],"packages":false},
+      {"path":"apps/web/src/hooks/orders/useOrders.ts","code":"import { useQueryOrdersSwr } from \"@/hooks/swr\"; export const useOrders = () => useQueryOrdersSwr()","apps":["web"],"packages":false},
+      {"path":"apps/web/src/hooks/orders/useOrders.ts","code":"import type { SWRResponse } from \"swr\"; export const useOrders = () => 1","apps":["web"],"packages":false},
+      {"path":"apps/web/src/hooks/orders/useOrders.ts","code":"const useSWR = () => 1; export const useOrders = () => useSWR()","apps":["web"],"packages":false},
+      {"path":"apps/web/src/hooks/orders/useOrders.ts","code":"export { SWRConfig } from \"swr\"","apps":["web"],"packages":false}
+    ],
+    "invalid": [
+      {"path":"apps/web/src/components/blocks/Orders/index.tsx","code":"import useSWR from \"swr\"; export const Orders = () => useSWR(\"orders\", load)","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/hooks/orders/useOrders.ts","code":"import { default as query } from \"swr\"; export const useOrders = () => query(\"orders\", load)","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/hooks/orders/useOrders.ts","code":"import useMutation from \"swr/mutation\"; export const useOrders = () => useMutation(\"orders\", save)","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/hooks/orders/useOrders.ts","code":"import useSWRSubscription from \"swr/subscription\"; export const useOrders = () => useSWRSubscription(\"orders\", () => () => 1)","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Orders/index.tsx","code":"import { default as listen } from \"swr/subscription\"; export const Orders = () => listen(\"orders\", () => () => 1)","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Orders/index.tsx","code":"import * as swr from \"swr\"; export const Orders = () => swr.default(\"orders\", load)","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Orders/index.tsx","code":"import * as swr from \"swr\"; const { default: useRequest } = swr","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/hooks/swr/SwrSideEffects.tsx","code":"import useSWR from \"swr\"","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/hooks/orders/useOrders.ts","code":"export { default as useRequest } from \"swr\"","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/hooks/orders/useOrders.ts","code":"export * from \"swr\"","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/hooks/orders/useOrders.ts","code":"const request = import(\"swr/mutation\")","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/hooks/orders/useOrders.ts","code":"const request = require(\"swr/infinite\")","apps":["web"],"packages":false,"errors":1}
+    ] }
+]

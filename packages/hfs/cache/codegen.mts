@@ -30,6 +30,8 @@ export function codegenScript(root: string): string | undefined {
   }
 }
 
+export const inRepository = (folder: string): boolean => fs.existsSync(path.join(folder, '.git')) || (path.dirname(folder) !== folder && inRepository(path.dirname(folder)));
+
 /** The untracked generated files of the work tree, app-relative posix, sorted. */
 export function generatedFiles(root: string): string[] {
   const out = git(root, ['ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--', GENERATED]).stdout;

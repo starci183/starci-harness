@@ -8,11 +8,10 @@
  */
 import test from "node:test"
 import { at, typedTester } from "../fixtures/typed/tester.ts"
-import { catchMustAccount, errorFamilyShape, errorHome, replacementThrowCarriesCause, throwDomainError } from "./error-handling.ts"
+import { catchMustAccount, replacementThrowCarriesCause, throwDomainError } from "./error-handling.ts"
 
 const tester = typedTester()
 const SERVICE = at("src/modules/domain/plan/plan.service.ts")
-const PURCHASE_ERROR = at("src/modules/domain/purchase/errors/purchase.error.ts")
 
 const LOGGER_IMPORT = 'import type { Logger } from "@modules/platform/logging"\n'
 const HEAD = `${LOGGER_IMPORT}declare const logger: Logger\ndeclare const renamed: Logger\ndeclare const other: { error(e: string): void }\ndeclare function a(): void\ndeclare function fail(k: string, e: unknown): unknown\ndeclare const p: Promise<void>\ndeclare function handle(e: unknown): void\n`
@@ -52,61 +51,6 @@ test("a catch rethrows, calls a method on a Logger receiver, or returns an outco
 })
 
 const ERR_HEAD = 'import { DomainError } from "@modules/platform/errors"\nenum PlanErrorCode { X = "PLAN_X" }\n'
-
-test("a DomainError subclass is declared only in errors/<capability>.error.ts of its owner", () => {
-    tester.run("error-home", errorHome, {
-        valid: [
-            { filename: at("src/modules/domain/plan/errors/plan.error.ts"), code: `${ERR_HEAD}export class PlanError extends DomainError<PlanErrorCode> {}` },
-            { filename: at("src/features/api/checkout/errors/checkout.error.ts"), code: `${ERR_HEAD.replace("PlanErrorCode", "CheckoutErrorCode")}export class CheckoutError extends DomainError<CheckoutErrorCode> {}` },
-            // the test world is a composition root with one error class at its root
-            { filename: at("src/tests/world/test-world.error.ts"), code: `${ERR_HEAD}export class TestWorldError extends DomainError<PlanErrorCode> {}` },
-            // the base is @starci/common's, wherever the subclass imports it from
-            { filename: at("src/modules/domain/plan/errors/plan.error.ts"), code: `import { DomainError } from "@starci/common"
-enum PlanErrorCode { X = "PLAN_X" }
-export class PlanError extends DomainError<PlanErrorCode> {}` },
-            // a spec-local sample subclass of the base is a test double, not an error family
-            { filename: at("src/modules/platform/primitives/outcome.mapper.spec.ts"), code: `${ERR_HEAD}class SampleError extends DomainError<PlanErrorCode> {}
-export {}` },
-            // a class that is not an error
-            { filename: SERVICE, code: "class PlanService {}" },
-            // a class named ...Error that is not an Error subtype is not judged by its name
-            { filename: SERVICE, code: "class PlanError { code = 1 }" },
-        ],
-        invalid: [
-            {
-                filename: SERVICE,
-                code: `${ERR_HEAD}class PlanError extends DomainError<PlanErrorCode> {}`,
-                errors: [{ messageId: "place" }],
-            },
-            // the world's home is its root file only; the same class elsewhere in the world, in a spec or in a domain file stays refused
-            { filename: at("src/tests/world/kit/poll.ts"), code: `${ERR_HEAD}export class TestWorldError extends DomainError<PlanErrorCode> {}`, errors: [{ messageId: "place" }] },
-            { filename: at("src/tests/world/fakes/x/test-world.error.ts"), code: `${ERR_HEAD}export class TestWorldError extends DomainError<PlanErrorCode> {}`, errors: [{ messageId: "place" }] },
-            { filename: at("src/tests/e2e/flows/x.e2e-spec.ts"), code: `${ERR_HEAD}class TestWorldError extends DomainError<PlanErrorCode> {}`, errors: [{ messageId: "place" }] },
-            // in a unit spec the sample class stays local: exported, it is a second error family
-            { filename: at("src/modules/domain/plan/plan.service.spec.ts"), code: `${ERR_HEAD}export class SampleError extends DomainError<PlanErrorCode> {}`, errors: [{ messageId: "place" }] },
-            { filename: at("src/modules/domain/plan/plan.service.spec.ts"), code: `${ERR_HEAD}class SampleError extends DomainError<PlanErrorCode> {}
-export { SampleError }`, errors: [{ messageId: "place" }] },
-            // right folder, wrong file name for the owner
-            {
-                filename: at("src/modules/domain/plan/errors/other.error.ts"),
-                code: `${ERR_HEAD}export class OtherError extends DomainError<PlanErrorCode> {}`,
-                errors: [{ messageId: "place" }],
-            },
-            // a class named DomainError that @starci/common does not declare is a bare Error subclass, even in platform/errors
-            { filename: at("src/modules/platform/errors/domain-error.ts"), code: "export abstract class DomainError<C extends string> extends Error { readonly code!: C }", errors: [{ messageId: "mustExtendDomainError" }] },
-            // a lookalike name that does not derive from DomainError but from Error
-            { filename: at("src/modules/domain/plan/errors/plan.error.ts"), code: "export class PlanFailure extends Error {}", errors: [{ messageId: "mustExtendDomainError" }] },
-            { filename: SERVICE, code: "class AbstractException extends Error {}\nclass PlanException extends AbstractException {}", errors: [{ messageId: "mustExtendDomainError" }, { messageId: "mustExtendDomainError" }] },
-            {
-                filename: SERVICE,
-                code: 'import { HttpException } from "@nestjs/common"\nclass PlanHttp extends HttpException {}',
-                errors: [{ messageId: "mustExtendDomainError" }],
-            },
-            // a spec is not exempt
-            { filename: at("src/modules/domain/plan/plan.service.spec.ts"), code: "class Boom extends Error {}", errors: [{ messageId: "mustExtendDomainError" }] },
-        ],
-    })
-})
 
 const THROW_HEAD = `${ERR_HEAD}class PlanError extends DomainError<PlanErrorCode> {}\n`
 
@@ -174,56 +118,6 @@ test("a thrown value's type derives from DomainError", () => {
                 code: 'import { ConfigError, ConfigErrorCode } from "@modules/platform/config/errors/config.error"\nfunction f() { throw new ConfigError({ code: ConfigErrorCode.KeyMissing }) }',
                 errors: [{ messageId: "platformThrown" }],
             },
-        ],
-    })
-})
-
-const FAMILY = `import { DomainError } from "@modules/platform/errors"
-import type { ErrorKind } from "@modules/platform/errors"
-
-/** Codes. */
-export enum PurchaseErrorCode {
-    /** Missing. */
-    OfferNotFound = "PURCHASE_OFFER_NOT_FOUND",
-}
-
-/** Kinds. */
-export const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {
-    [PurchaseErrorCode.OfferNotFound]: "not-found",
-}
-
-/** The error. */
-export class PurchaseError extends DomainError<PurchaseErrorCode> {}
-`
-
-test("errors/<c>.error.ts holds one code enum, one Record<Code, ErrorKind> table and one empty class", () => {
-    tester.run("error-family-shape", errorFamilyShape, {
-        valid: [
-            { filename: PURCHASE_ERROR, code: FAMILY },
-            // a multi-word capability
-            {
-                filename: at("src/modules/platform/http-security/errors/http-security.error.ts"),
-                code: FAMILY.replaceAll("PurchaseError", "HttpSecurityError").replaceAll("PURCHASE_ERROR_KINDS", "HTTP_SECURITY_ERROR_KINDS").replaceAll("PurchaseErrorCode", "HttpSecurityErrorCode").replace("PURCHASE_OFFER", "HTTP_SECURITY_OFFER"),
-            },
-            // not an error home: not judged
-            { filename: SERVICE, code: "export enum Whatever { A = 1 }" },
-        ],
-        invalid: [
-            { filename: PURCHASE_ERROR, code: FAMILY.replace("PurchaseErrorCode {", "OtherCode {").replace("Record<PurchaseErrorCode", "Record<OtherCode").replace("[PurchaseErrorCode.OfferNotFound]", "[OtherCode.OfferNotFound]").replace("DomainError<PurchaseErrorCode>", "DomainError<OtherCode>"), errors: [{ messageId: "noCode" }, { messageId: "extra" }, { messageId: "kindsType" }, { messageId: "classShape" }] },
-            { filename: PURCHASE_ERROR, code: FAMILY.replace('"PURCHASE_OFFER_NOT_FOUND"', '"OFFER_NOT_FOUND"'), errors: [{ messageId: "memberValue" }] },
-            { filename: PURCHASE_ERROR, code: FAMILY.replace('"PURCHASE_OFFER_NOT_FOUND"', '"PURCHASE_OFFER_NOT_FOUND_ERROR"'), errors: [{ messageId: "memberValue" }] },
-            { filename: PURCHASE_ERROR, code: FAMILY.replace('"PURCHASE_OFFER_NOT_FOUND"', '"PURCHASE_OFFER_NOT_FOUND_EXCEPTION"'), errors: [{ messageId: "memberValue" }] },
-            { filename: PURCHASE_ERROR, code: FAMILY.replace('= "PURCHASE_OFFER_NOT_FOUND"', ""), errors: [{ messageId: "memberValue" }] },
-            // the table is not annotated as the exhaustive Record
-            { filename: PURCHASE_ERROR, code: FAMILY.replace(": Record<PurchaseErrorCode, ErrorKind>", ""), errors: [{ messageId: "kindsType" }] },
-            { filename: PURCHASE_ERROR, code: FAMILY.replace("Record<PurchaseErrorCode, ErrorKind>", "Record<PurchaseErrorCode, string>"), errors: [{ messageId: "kindsType" }] },
-            { filename: PURCHASE_ERROR, code: FAMILY.replace("export const PURCHASE_ERROR_KINDS", "export const KINDS"), errors: [{ messageId: "noKinds" }, { messageId: "extra" }] },
-            // a class with a body
-            { filename: PURCHASE_ERROR, code: FAMILY.replace("{}\n", "{ extra = 1 }\n"), errors: [{ messageId: "classShape" }] },
-            // a second class in the family file
-            { filename: PURCHASE_ERROR, code: `${FAMILY}export class OtherError extends DomainError<PurchaseErrorCode> {}\n`, errors: [{ messageId: "extra" }] },
-            // an unrelated base
-            { filename: PURCHASE_ERROR, code: FAMILY.replace("extends DomainError<PurchaseErrorCode>", "extends Error"), errors: [{ messageId: "classShape" }] },
         ],
     })
 })

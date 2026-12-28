@@ -2,12 +2,8 @@
 // file that imports a capability's `<c>Entities` from its index.ts, and the one file reached by deep path, only from app composition
 // and the test world. Every other import of the same shapes stays refused,.
 import test from "node:test"
-import { appDeclaration } from "../fixtures/app.ts"
-import { at, BE_DECLARATION, ruleTester, TYPED_ROOT } from "../fixtures/typed/tester.ts"
 import { projectFixture } from "../fixtures/project/tester.ts"
 import { ruleNamed } from "../fixtures/rule-tester.ts"
-import { hfsFromDeclaration } from "./lib/hfs.ts"
-import { importOwnerEntry } from "./module-layering.ts"
 import { rules } from "./project-graph.ts"
 import type { TestContext } from "node:test"
 import type { ProjectFixture } from "../fixtures/project/tester.ts"
@@ -94,27 +90,6 @@ test("ARCH_OWNER_EXPORT_BYPASS: app composition and the test world reach the reg
             bad(f, importerFiles, DOMAIN_IMPORTER, /\[ARCH_OWNER_EXPORT_BYPASS\]/),
             bad(f, importerFiles, FEATURE_IMPORTER, /\[ARCH_OWNER_EXPORT_BYPASS\]/),
             bad(f, importerFiles, PLATFORM_IMPORTER, /\[ARCH_OWNER_EXPORT_BYPASS\]/),
-        ],
-    })
-})
-
-const DEEP = "import { CORE_ENTITIES } from '@modules/platform/database/entities'"
-
-test("import-owner-entry: the deep path @modules/platform/database/entities is admitted from app composition and the test world only", () => {
-    const tester = ruleTester({ root: TYPED_ROOT, hfs: hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT) })
-    tester.run("import-owner-entry", importOwnerEntry, {
-        valid: [
-            { filename: at("apps/api/src/compose/platform.ts"), code: DEEP },
-            { filename: at("apps/cli/src/compose/modules.ts"), code: DEEP },
-            { filename: at("apps/api/src/app.module.ts"), code: DEEP },
-            { filename: at("src/tests/world/world.service.ts"), code: DEEP },
-        ],
-        invalid: [
-            { filename: at("src/modules/domain/plan/plan.service.ts"), code: DEEP, errors: [{ messageId: "deep" }] },
-            { filename: at("src/features/api/checkout/application/place.handler.ts"), code: DEEP, errors: [{ messageId: "deep" }] },
-            { filename: at("src/modules/platform/config/config.service.ts"), code: DEEP, errors: [{ messageId: "deep" }] },
-            { filename: at("apps/api/src/main.ts"), code: DEEP, errors: [{ messageId: "deep" }] },
-            { filename: at("apps/api/src/compose/platform.ts"), code: "import { DatabaseModule } from '@modules/platform/database/database.module'", errors: [{ messageId: "deep" }] },
         ],
     })
 })

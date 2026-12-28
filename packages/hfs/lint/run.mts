@@ -1,8 +1,6 @@
 // The linters of `starci app check --gate lint`: ESLint once per side (and once for the root workspace packages) and stylelint over the fe stylesheets, through the app's own install.
 //
-//   1. ESLint runs from the side folder with that side's eslint.config.mjs (be/ the be canon, fe/ the fe canon: the per-file rules and the
-//      project-graph rules of the architecture machine, findings on the line of the offending TypeScript file); each side lints only its own
-//      files, so the be rules never see fe/ and the fe rules never see be/;
+//   1. Each side's ESLint checks file rules. APP CHECK runs the shared architecture machine in HFS.
 //   1b. the root workspace packages (packages/<pkg>/src/**) are a third scope: ESLint runs from the app root with the managed root eslint.config.mjs (sync renders it), the files
 //      app-relative, whole on every run (no result records), the project graph left to the sides;
 //   2. stylelint judges the fe side's stylesheets (sync STYLE_GLOB) from fe/ with its stylelint.config.mjs.
@@ -15,7 +13,7 @@ import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
 import { allChildren, completedNode, isDeferred, isMeasured, isNodeExecutionRefusal, runHeavyNode, type HeavyNodeResult, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { appRelativeMessages, declaredAppSides, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
-import { NATIVE_ENFORCERS, TS_SOURCE } from '../runtime/scripts/hfs/architecture/surface.mjs';
+import { HFS_EDITOR_RULES, NATIVE_ENFORCERS, TS_SOURCE } from '../runtime/scripts/hfs/architecture/surface.mjs';
 import { STYLE_GLOB } from '../managed/index.mjs';
 import { eslintBudgetMinutes } from '../managed/ci-commands.mjs';
 import { byCodeUnit } from './order.mjs';
@@ -116,12 +114,12 @@ export async function runLinter({ cacheMode, cwd, workloadDir, pkg, bin, args, b
   }
   // A named list, or a run that hands its project graph out, goes through the list runner: the job is a file it reads (ESLint lints all of it in one
   // process, no command line holds a path), the whole side is the list `.`, and the graph snapshots come back in a file beside the job.
-  const listed = pkg === 'eslint' && (list !== undefined || graph !== undefined || texts !== undefined || stream !== undefined) ? makeTempDir('starci-eslint-') : null;
+  const listed = pkg === 'eslint' && (bound !== null || list !== undefined || graph !== undefined || texts !== undefined || stream !== undefined) ? makeTempDir('starci-eslint-') : null;
   let childArgs: string[] = [entry, ...args];
   const snapshotFile = listed === null || graph === undefined ? null : path.join(listed, 'graph.json');
   if (listed !== null) {
     const job = path.join(listed, 'job.json');
-    fs.writeFileSync(job, JSON.stringify({ files: texts === undefined ? list ?? ['.'] : [], fix: args.includes('--fix'), ...(texts === undefined ? {} : { texts }), ...(snapshotFile === null || graph === undefined ? {} : { graph: { out: snapshotFile, canons: graph } }), ...(stream === undefined || texts !== undefined || args.includes('--fix') ? {} : { stream }), ...(only === undefined || only.length === 0 ? {} : { only }) }));
+    fs.writeFileSync(job, JSON.stringify({ exclude: [...HFS_EDITOR_RULES], files: texts === undefined ? list ?? [args.at(-1) === PACKAGES ? PACKAGES : '.'] : [], fix: args.includes('--fix'), ...(texts === undefined ? {} : { texts }), ...(snapshotFile === null || graph === undefined ? {} : { graph: { out: snapshotFile, canons: graph } }), ...(stream === undefined || texts !== undefined || args.includes('--fix') ? {} : { stream }), ...(only === undefined || only.length === 0 ? {} : { only }) }));
     childArgs = [LIST_RUNNER, job];
   }
   const count = files ?? texts?.length ?? list?.length;
@@ -501,7 +499,9 @@ const declarationOf = (name: string, installed: Dynamic, graphRules: boolean, vi
 export async function canonDeclarations({ repoRoot, cwd, side }: { repoRoot: string; cwd: string; side: string }): Promise<CanonDeclarations[]> {
   const name = `@starci/eslint-canon-${side}`;
   const canon = await import(pathToFileURL(ownCanonEntry({ repoRoot, cwd }, name)).href);
-  const declarations = [declarationOf(name, canon, true)];
+  // Other plugins may own graph rules of their own. Only the canonical StarCi editor graph moves to HFS.
+  const customGraph = canon.default?.meta?.name !== `eslint-plugin-starci-${side}` && typeof canon.projectGraph === 'function';
+  const declarations = [declarationOf(name, canon, customGraph)];
   if (side !== 'fe') return declarations;
   const view = canon.loadHfs(pathToFileURL(path.join(cwd, 'eslint.config.mjs')).href);
   const family = grammarLintFor(view.grammar);
@@ -516,9 +516,44 @@ async function styleDeclaration({ repoRoot, cwd }: { repoRoot: string; cwd: stri
   catch { return declarationOf(name, null, false); }
 }
 
+const stylePatterns = (braceVariants(STYLE_GLOB) as string[]).map(globExpression)
+const isStylesheet = (file: string): boolean => stylePatterns.some(pattern => pattern.test(file))
+
+/** Name only files the installed canons select. No lint session, history or graph records. */
+export async function lintSelectedFiles(repoRoot: string, files: string[], run: LinterRunner, explain: (reason: string) => void,
+    scopes?: Map<string, (file: string) => boolean>, app: RepoDeclaration = readRepoDeclaration(loadSlotManifest(), repoRoot)) {
+    const sides = declaredAppSides(app)
+    const sources: string[] = []
+    for (const side of [...sides, ...(hasPackagesLint(repoRoot) ? [PACKAGES] : [])]) {
+        const candidates = files.filter(file => file.startsWith(side + "/") && /\.(?:[cm]?[jt]sx?)$/u.test(file))
+        if (!candidates.length) continue
+        const key = path.join(repoRoot, side)
+        const scope = scopes?.get(key) ?? await lintScopeOf({ repoRoot, side })
+        scopes?.set(key, scope)
+        sources.push(...candidates.filter(scope))
+    }
+    if (sources.length) explain("ESLint checks the selected sources and may read their TypeScript programs for context.")
+    const eslint = await eslintRepository({ repoRoot, app, changed: files, existing: sources, run })
+    if (eslint.errors.length) throw new Error(eslint.errors.join("\n"))
+    if (eslint.raw.length !== sources.length) throw new Error("ESLint did not return one result per selected source.")
+    const styles = sides.includes("fe") ? onSide(files, "fe").filter(isStylesheet) : []
+    const cwd = path.join(repoRoot, "fe")
+    const style = styles.length ? await run({ cwd, cacheMode: "no-cache", pkg: "stylelint", bin: "stylelint", args: [...styles, "--formatter", "json"] }) : undefined
+    if (style?.error) throw new Error(style.error)
+    const expected = new Set(styles.map(file => fileKey(path.join(cwd, file))))
+    const results = style?.results ?? []
+    for (const result of results) {
+        if (typeof result?.source !== "string" || !path.isAbsolute(result.source) || !expected.delete(fileKey(result.source))
+            || result.ignored || !Array.isArray(result.warnings) || result.warnings.some((warning: Dynamic) => typeof warning?.text !== "string")) {
+            throw new Error("stylelint returned an invalid or unexpected file result.")
+        }
+    }
+    if (expected.size) throw new Error("stylelint did not return one result per selected stylesheet.")
+    return { eslint: eslint.findings, stylelint: results, checked: sources.length + styles.length, linted: sources }
+}
+
 /** The stylesheets of the fe side (sync STYLE_GLOB), side-relative, from the disk. */
 function stylesheetsOf(cwd: string): string[] {
-  const patterns = (braceVariants(STYLE_GLOB) as string[]).map(globExpression);
   const found: string[] = [];
   const visit = (folder: string): void => {
     let children: fs.Dirent[];
@@ -527,7 +562,7 @@ function stylesheetsOf(cwd: string): string[] {
       if (child.name === 'node_modules' || child.name.startsWith('.git')) continue;
       const file = posix(path.join(folder, child.name));
       if (child.isDirectory()) visit(file);
-      else if (child.isFile() && patterns.some((pattern) => pattern.test(file))) found.push(file);
+      else if (child.isFile() && isStylesheet(file)) found.push(file)
     }
   };
   for (const container of ['apps', 'packages']) visit(container);
@@ -621,12 +656,12 @@ async function chunkedEslint({ repoRoot, app, side, scope, files, journal, run, 
   const scopes = { [side]: scope };
   let nextJournal = parts.length;
   type Answer = Awaited<ReturnType<typeof eslintRepository>>;
-  const attempt = async (paths: string[], index: number, first: boolean, whole = false): Promise<Answer | undefined> => {
+  const attempt = async (paths: string[], index: number, whole = false): Promise<Answer | undefined> => {
     const journaled = journal === undefined || whole ? undefined : journal.part(index);
     const stream = journaled === undefined ? {} : { stream: { file: journaled, batch: STREAM_BATCH } };
     const label = index >= parts.length ? `retry ${String(paths.length)} files` : parts.length > 1 ? `chunk ${String(index + 1)}/${String(parts.length)}` : undefined;
     try {
-      return await eslintRepository({ repoRoot, app, opts: { side }, changed: whole ? null : paths, existing: whole ? [] : paths, run: scoped, scopes, handOutGraph: first && ask.graph && !paths.every((file) => free.has(file.slice(side.length + 1))), ...stream, part: label, ...(ask.only.length === 0 ? {} : { only: onlyOf(paths) }) });
+      return await eslintRepository({ repoRoot, app, opts: { side }, changed: whole ? null : paths, existing: whole ? [] : paths, run: scoped, scopes, ...stream, part: label, ...(ask.only.length === 0 ? {} : { only: onlyOf(paths) }) });
     } catch (error) {
       // What a measured child had streamed is no record either.
       if (isMeasured(error) && journaled !== undefined) fs.rmSync(journaled, { force: true });
@@ -638,24 +673,23 @@ async function chunkedEslint({ repoRoot, app, side, scope, files, journal, run, 
   // Every batch ends first. Only one that exhausted its heap is bisected, strictly serially and at most down to one file.
   let initial: (Answer | undefined)[];
   try {
-    initial = await allChildren(parts.map((part, index) => () => attempt(part, index, index === 0, files === null && parts.length === 1)));
+    initial = await allChildren(parts.map((part, index) => () => attempt(part, index, files === null && parts.length === 1)));
   } catch (error) {
     if (!isMeasured(error)) throw error;
     return { results: [], errors: [scopeFailure(error, side)] };
   }
   const subs: Answer[] = [];
-  const bisect = async (paths: string[], first: boolean): Promise<void> => {
+  const bisect = async (paths: string[]): Promise<void> => {
     const mid = Math.floor(paths.length / 2);
     for (const half of [paths.slice(0, mid), paths.slice(mid)]) {
-      const answer = await attempt(half, nextJournal++, first);
-      if (answer === undefined) await bisect(half, first);
+      const answer = await attempt(half, nextJournal++);
+      if (answer === undefined) await bisect(half);
       else subs.push(answer);
-      first = false;
     }
   };
   for (const [index, paths] of parts.entries()) {
     const answer = initial[index];
-    if (answer === undefined) await bisect(paths, index === 0);
+    if (answer === undefined) await bisect(paths);
     else subs.push(answer);
   }
   const graph = subs[0]?.graphs[side];

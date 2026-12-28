@@ -13,6 +13,7 @@
 //   - for a rule that reads `settings`, the slot view: the code that answers it and the value of the manifest and the declaration it was opened with.
 // A rule whose code cannot be followed (evaluated text, a module named at run time, a published rule no law module declares) takes the content of all these packages:
 // it moves with each of them and is named in `unfollowed`.
+import { HFS_EDITOR_RULES } from '../runtime/scripts/hfs/architecture/surface.mjs';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -321,10 +322,10 @@ class Installed {
   }
 
   /** Every module of the @starci packages that `entry` imports, itself among them. */
-  files(entry: string): Module[] {
+  files(entry: string, stop: (file: string) => boolean = () => false): Module[] {
     const found = new Map<string, Module>(), queue = [entry];
     for (let file = queue.pop(); file !== undefined; file = queue.pop()) {
-      if (found.has(file)) continue;
+      if (found.has(file) || stop(file)) continue;
       const module = this.module(file);
       found.set(file, module);
       for (const target of [...module.imports.values(), ...module.exports.values(), ...module.stars, ...module.bare]) if (!('local' in target) && target.file !== null) queue.push(target.file);
@@ -693,8 +694,11 @@ function deferred(ts: Ts, node: TypeScript.Statement): boolean {
 
 /** The digest of a tool that is judged by as a whole (the stylesheet judge): the code of every module its entry reaches, the data these name, and its packages from elsewhere. */
 export function toolDigest({ ts, entry, sideRoot, tools, fileRules }: { ts: Ts; entry: string; sideRoot: string; tools: readonly string[]; fileRules?: Map<string, string> }): string {
-  const installed = new Installed(ts), outside = new Map<string, string>(), modules = installed.files(entry), lines = new Set<string>();
+  const installed = new Installed(ts), outside = new Map<string, string>(), lines = new Set<string>();
   const hfs = packageFolder(entry, '@starci/hfs');
+  // The content rules (the run that asks `fileRules`) never call the architecture machine, whose verdicts have records of their own: a changed mold judges no file again.
+  const machine = fileRules === undefined ? null : path.join(path.dirname(entry), 'architecture', 'index.mjs');
+  const modules = installed.files(entry, (file) => machine !== null && path.resolve(file) === path.resolve(machine));
   const data = hfs === null ? (): string => '' : dataFiles(path.join(hfs, 'runtime'));
   const owners = fileRules ? fileRuleOwners(ts, installed, entry, modules) : undefined;
   const privateCode = new Map<string, string[]>();
@@ -748,7 +752,7 @@ export async function ruleTable({ ts, packages, config, sideRoot, appRoot, manif
   const behavior: Record<string, string> = {};
   const rules: Record<string, string> = {}, graph: string[] = [], program: string[] = [], deep: string[] = [], noted: string[] = [], disk: string[] = [], scripts: string[] = [], declaration: string[] = [], untyped: string[] = [], unfollowed: string[] = [];
   const settingsOf = (rule: string): string => portable(config.flatMap((block) => (block.rules !== undefined && rule in block.rules ? [{ files: block['files'], ignores: block['ignores'], entry: block.rules[rule] }] : [])), appRoot);
-  const configured = [...new Set(config.flatMap((block) => Object.keys(block.rules ?? {})))].sort();
+  const configured = [...new Set(config.flatMap((block) => Object.keys(block.rules ?? {})))].filter(rule => !HFS_EDITOR_RULES.has(rule)).sort();
   const first = packages[0];
   if (first === undefined) throw new Error('no lint package is installed');
   const hfs = packageFolder(first.entry, '@starci/hfs');
@@ -818,7 +822,10 @@ export async function ruleTable({ ts, packages, config, sideRoot, appRoot, manif
       if (isGraph) graph.push(full);
       else {
         if (names([PROGRAM_SOURCES])) program.push(full);
-        const door = modules.some((module) => DOOR.test(module.file)) && !names(PAST_DOOR), throughDoor = door && [...reach.statements.values()].some(({ module }) => DOOR.test(module.file));
+        const opens = [...reach.statements.values()].some(({ module }) => DOOR.test(module.file));
+        const door = modules.some((module) => DOOR.test(module.file)) && !names(PAST_DOOR), throughDoor = door && opens;
+        // beside the door a rule also goes past, its notes do not say all it read: they are asked as well, never instead
+        if (!door && opens) noted.push(full);
         if (!names(NEEDS_PROGRAM) && !throughDoor) untyped.push(full);
         else if (door) { if (throughDoor) noted.push(full); }
         else if (names(TO_DECLARATION) && names(BEYOND_TYPES)) deep.push(full);

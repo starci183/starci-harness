@@ -2,6 +2,53 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.111 - 2026-12-29
+
+- HFS holds the mold of a file (its folder, imports, class, base, library, declarations that match another place); the lint canons keep the logic inside one file. The structure machine now judges what 80 and more canon rules judged, under the same rule ids in the editor. It is stricter than the canon was on some spellings: parentheses, bracket names, namespaces, renaming re-exports and path aliases no longer pass. App follow-up: raise both canons with this version; a disable comment for a rule that left the canon no longer has an effect, so mend the file or record the exception where HFS reads it.
+- `starci app check --files` and `--compute-diff` judge the files that depend on a changed signature in types and lint, say where a named file is misplaced and which of its imports do not resolve, and say why a check worker gave no answer. App follow-up: none.
+- A structure verdict is due again when the declarations of an installed @starci package or generated code git ignores changed, and is not kept over a question to git that no key holds. The resident lint and HFS workers see an imported file, a package.json or a file that was absent as they are now; a watcher ends with its folder. App follow-up: none.
+- HFS reports every structure finding, those the lint showed before included, so `--gate hfs` lists more and `--gate lint` less. Generated code stays out of them, and a nivoos package keeps its specs beside its flows. App follow-up: none.
+- Raising a package of StarCi runs again only the lint rules and structure steps whose own code moved. App follow-up: none.
+
+## 6.18.110 - 2026-12-28
+
+- Remove static database checks from APP CHECK, its cache, managed scripts and CI shards. Entity drift runs independently in CI. App follow-up: remove db:lint from package scripts, remove db-lint from custom release lists and update the managed workflows and pre-commit hook.
+- Local HFS and lint comparisons skip unrelated StarCi library updates. Recreate the local comparison point with `starci app check --save-baseline` after upgrading.
+- R212 checks production imports, driver aliases, module registration, workspace dependencies and backing services. File checks reuse the import graph. Unused packages warn. A new starter omits unused icon packages. The npm archive includes the file checks and resident worker. App follow-up: move raw queue imports to @starci/jobs in platform/jobs, move bus registration to platform/event-bus and declare the packages used by each workspace.
+
+## 6.18.109 - 2026-12-28
+
+- Local HFS checks limit reader diagnostics to affected imports and re-export chains. Local ESLint checks reuse worker setup and treat file names literally. App follow-up: none.
+
+## 6.18.108 - 2026-12-28
+
+- Local file diagnostics reuse graph lookups, owner metadata and unchanged package versions in managed workers. Each request checks file metadata and both npm records. Full checks keep their direct installation checks. App follow-up: none.
+
+## 6.18.107 - 2026-12-28
+
+- Local HFS file checks reuse the slot resolver, project layout and owner cycle index across body edits. A changed import or diagnostic location refreshes cycle witnesses. Graphs on disk are isolated by the HFS build. App follow-up: none.
+
+## 6.18.106 - 2026-12-28
+
+- The local HFS worker watches sources between `app check --gate hfs --files` runs. It verifies file metadata, hashes changed sources and reuses resolved imports when possible. A lost watch triggers a full reconciliation. App follow-up: none.
+
+## 6.18.105 - 2026-12-28
+
+- Local `app check --files` reuses managed workers for TypeScript, ESLint, unit tests and HFS. Run `starci app daemon restart` after rebuilding tools or `starci app daemon stop` to release them. Full checks and coverage keep their existing execution paths. App follow-up: none.
+
+## 6.18.104 - 2026-12-28
+
+- APP CHECK reports architecture in HFS and keeps editor rules in standalone ESLint. Local `--files` checks use a separate import index for tiers, owner entries and cycles. Types requests diagnostics for selected sources. Test prefers matching specs. Shared settings and coverage can expand the selection. App follow-up: none.
+
+## 6.18.103 - 2026-12-28
+
+- Run independent `app check --files` lint, type and unit checks concurrently under the CLI memory governor. Resolve repeated paths once per architecture pass and Jest dependencies once per project per selection. Per-gate timings can overlap. App follow-up: none.
+
+## 6.18.102 - 2026-12-28
+
+- `starci app check --save-baseline` snapshots local input hashes. `--compute-diff` compares tracked files and installed StarCi packages against this marker. `--cache-status` reports compatibility. App follow-up: none.
+- `starci app check --gate <gate> --files <path>[,<path>...]` inspects tracked files locally across one or more gates. The PARTIAL report explains scope expansions and shows timings per gate. It uses no APP CHECK cache and supplies no verdict. App follow-up: none.
+
 ## 6.18.101 - 2026-12-26
 
 - HFS reuses slot checks when only JSON spacing changes. DB checks follow database settings and migration history. The raw declaration remains subject to file checks and changes during a run cannot seed the cache. App follow-up: none.

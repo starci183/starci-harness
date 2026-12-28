@@ -8,8 +8,7 @@
  * other screens and breaks the label / content hierarchy.
  *
  * THE FACE IS THE BRAND'S (contexts/media/brand/typeface-module.yaml, HFS R464). A font family is named in no component or page: not by a style, an SVG
- * `fontFamily` attribute, a style object kept in a const, nor a family utility (`font-serif`, `font-(...)`, `[font-family:...]`). `next/font` is
- * imported by the one brand font module (`brand/font.ts`, `packages/brand/src/font.mts`) or the root layout alone (`next-font-owner`).
+ * `fontFamily` attribute, a style object kept in a const, nor a family utility (`font-serif`, `font-(...)`, `[font-family:...]`).
  *
  * WHAT IT DELIBERATELY LEAVES ALONE: text colour utilities (`text-foreground`, `text-muted`), alignment (`text-center`),
  * wrapping and truncation (`truncate`, `line-clamp-2`, `whitespace-*`), and monospace (`font-mono`, used by code surfaces).
@@ -28,9 +27,6 @@ const FONT_KEYS = new Set(["fontSize", "fontWeight", "fontFamily", "fontStyle", 
 
 /** A family value that names no face: a token or a keyword. */
 const NEUTRAL_FAMILY = /^(?:var\(--[\w-]+\)|inherit|initial|unset|revert)$/
-
-/** The files that may import `next/font`: the brand font module of an app or of a shared brand package, and the root layout. */
-const FONT_OWNER = /(?:^|\/)(?:brand\/(?:src\/)?font\.[cm]?[jt]sx?|src\/app\/(?:\[[^/\]]+\]\/)?layout\.[jt]sx?)$/
 
 /** Calls whose string arguments are class lists. */
 const CLASS_CALLS = new Set(["cn", "clsx", "cva", "twMerge", "classNames"])
@@ -94,30 +90,8 @@ export const noRawFont = defineRule({
   },
 })
 
-/** `next/font` is imported by the brand font module or the root layout alone. */
-export const nextFontOwner = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "R464: `next/font` is imported only by the one brand font module or the root layout." },
-    schema: [],
-    messages: {
-      owner:
-        "`{{from}}` is imported outside the brand font module. One module loads the app's face (`modules/brand/font.ts`, or `font` of the shared brand package) and the root layout puts its class on `<body>` (contexts/media/brand/typeface-module.yaml): a second import is a second face and a second download.",
-    },
-  },
-  create(context) {
-    if (isContentFile(context) || FONT_OWNER.test(context.filename.replaceAll("\\", "/"))) return {}
-    return {
-      ImportDeclaration(node: TSESTree.ImportDeclaration) {
-        if (node.importKind !== "type" && /^next\/font(?:\/|$)/.test(node.source.value)) context.report({ node, messageId: "owner", data: { from: node.source.value } })
-      },
-    }
-  },
-})
-
 /** The rules this law contributes to the plugin. */
 export const rules = {
-  "next-font-owner": nextFontOwner,
   "no-raw-font": noRawFont,
 } satisfies Rules
 

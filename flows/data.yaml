@@ -25,7 +25,7 @@ steps:
       since it reads every role and schema and rows that row security hides from the migrator; read the report and repeat with `--execute`"
   - do: "a migration from another branch stands before one that is on `dev`, or shares its stamp: `starci app db restamp --map <restamp.yaml>`, with `--database <name>` when the app has
       more than one, dry, then with `--execute`. The map gives each old stamp `{ to: <new stamp>, applied: false }`, `to` after the last file of the chain; without `to` it moves by a
-      second only, and without `applied` it is recorded as run. `applied: true` only where the database of `DATABASE_URL` ran it already. Then `starci app check --gate db`"
+      second only, and without `applied` it is recorded as run. `applied: true` only where the database of `DATABASE_URL` ran it already."
   - do: "a database whose tables were built before it had a name: the bring-up of the stack takes it over by itself. For one it does not reach, name how far it stands when nobody
       recorded that (`code/be/database/adopt`), then `starci app db adopt --database <name> --db-url-env <NAME>`; read what it would record, then repeat with `--execute`"
   - do: "a database that goes to a new major of Postgres: stop its environment, `starci app stack standby --env <unit>` on a server and `starci app stack down --env <unit>` for dev, then

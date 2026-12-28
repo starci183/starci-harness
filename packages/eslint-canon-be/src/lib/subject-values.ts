@@ -6,6 +6,7 @@ import { importOf } from "./import-source.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import { typed } from "./types.ts"
 import type { Context, Node } from "./rule.ts"
+import { declarationsOf, noteFile } from "./foreign.ts"
 
 /** The exported real function of a function-only sibling subject, with aliases resolved by TypeScript. */
 const realSubjectFunction = (context: Context, value: Node): string | null => {
@@ -16,11 +17,11 @@ const realSubjectFunction = (context: Context, value: Node): string | null => {
     const tsNode = toTs(value)
     const symbol = ts.isShorthandPropertyAssignment(tsNode.parent)
         ? checker.getShorthandAssignmentValueSymbol(tsNode.parent) : checker.getSymbolAtLocation(tsNode)
-    const declaration = symbol?.declarations?.find(ts.isImportSpecifier)
+    const declaration = declarationsOf(symbol).find(ts.isImportSpecifier)
     if (!declaration || declaration.isTypeOnly || declaration.parent.parent.isTypeOnly) return null
     const importedModule = checker.getSymbolAtLocation(declaration.parent.parent.parent.moduleSpecifier)
     const sibling = context.filename.replace(/\.spec\.ts$/u, ".ts")
-    const sourceFile = importedModule?.declarations?.find((candidate): candidate is ts.SourceFile => ts.isSourceFile(candidate)
+    const sourceFile = declarationsOf(importedModule).find((candidate): candidate is ts.SourceFile => ts.isSourceFile(candidate)
         && path.resolve(candidate.fileName) === path.resolve(sibling))
     if (!sourceFile) return null
     const names = functionSubjectExports(ts, sourceFile, checker)
@@ -32,6 +33,7 @@ const VALUE_OBJECTS = new Map<string, { stamp: number; names: string[] }>()
 /** The sibling module's value-object classes (undecorated, no constructor injection token), read from disk once per file; `[]` when none. */
 export const valueObjectsOfSibling = (context: Context): string[] => {
     const sibling = path.resolve(context.filename.replace(/\.spec\.ts$/u, ".ts"))
+    noteFile(sibling)
     const stamp = fs.existsSync(sibling) ? fs.statSync(sibling).mtimeMs : -1
     const cached = VALUE_OBJECTS.get(sibling)
     if (cached?.stamp === stamp) return cached.names

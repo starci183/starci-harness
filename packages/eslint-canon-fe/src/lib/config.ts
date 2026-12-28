@@ -130,6 +130,12 @@ export const SLOT_FREE_RULES = Object.freeze([
   "single-commit-per-render", "no-commit-in-collection-item",
 ])
 
+/**
+ * The slot-free rules that judge a plain tree alone: in an app and its root packages the HFS machine judges the same thing, and is its
+ * one judge.
+ */
+export const PLAIN_TREE_RULES: readonly string[] = Object.freeze(["client-no-server-import", "no-server-action", "no-second-i18n-stack"])
+
 /** The source of a plain front-end tree: its `src/`. */
 export const PLAIN_SOURCE_FILES = Object.freeze(["src/**/*.{ts,tsx}"])
 const PLAIN_SPEC_FILES = Object.freeze(["src/**/*.{spec,e2e-spec}.{ts,tsx}"])

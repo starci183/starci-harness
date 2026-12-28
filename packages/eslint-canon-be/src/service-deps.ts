@@ -9,31 +9,19 @@
  *     decorator) is typed by a CLASS (the token Nest resolves), or carries an `Inject<Thing>()` decorator bound to a
  *     named token. A primitive, a union, a `Map`, a function type, an interface or a type alias has no runtime
  *     token: it is either a broken provider or a raw string/number injection.
- *   - `no-repository-class` (R83): a class that receives or returns an `EntityManager`, a typeorm `Repository`, a
- *     `DataSource` or a `QueryRunner` in any member lives only where the manager may be held (an application handler,
- *     a domain service, a platform persistence capability), in the cli app or in the test world.
- *     A per-entity persistence class anywhere else is a repository under another name.
- *   - `no-test-double-in-source` (R89): a class, function or constant of production source is not named as a test
- *     double (`Mock`, `Fake`, `Stub` as a PascalCase or camelCase word). A double lives in a spec or `src/tests`;
- *     a production offline driver is an options-driven adapter of the port, named for what it does.
  *
  * Every question about a type asks where the type is DECLARED (`typeOrigins`), every question about a path asks the HFS
- * slot view. A name is read only for the fixed vocabulary of the double markers, as whole words.
+ * slot view.
  */
 import ts from "typescript"
 import type { TSESTree } from "@typescript-eslint/utils"
 import { paramParts } from "./lib/ast.ts"
-import { hfsOf, inTestWorld } from "./lib/hfs.ts"
-import { isSpecFile, normalizePath } from "./lib/path.ts"
-import { inCli, mayHoldEntityManager } from "./lib/persistence.ts"
 import { typed, typeOrigins } from "./lib/types.ts"
-import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
+import type { Context, Recommended, RuleModule, Rules } from "./lib/rule.ts"
+import { declarationsOf } from "./lib/foreign.ts"
 
 /** A class of either form. */
 type ClassNode = TSESTree.ClassDeclaration | TSESTree.ClassExpression
-
-/** A class member that can take, hold or return a value. */
-type TypedMember = TSESTree.PropertyDefinition | TSESTree.AccessorProperty | TSESTree.MethodDefinition
 
 // -- provider-param-token --------------------------------------------------------------------------
 
@@ -68,7 +56,7 @@ const isClassToken = (context: Context, annotation: TSESTree.TypeNode): boolean 
     const type = checker.getTypeFromTypeNode(tsNode)
     const symbol = type.getSymbol()
     if (!symbol || (symbol.flags & ts.SymbolFlags.Class) === 0) return false
-    const declaration = symbol.declarations?.find((entry) => ts.isClassDeclaration(entry) || ts.isClassExpression(entry))
+    const declaration = declarationsOf(symbol).find((entry) => ts.isClassDeclaration(entry) || ts.isClassExpression(entry))
     return Boolean(declaration)
 }
 
@@ -105,88 +93,6 @@ export const providerParamToken: RuleModule = {
     },
 }
 
-// -- no-repository-class ---------------------------------------------------------------------------
-
-/** The typeorm types whose presence in a member makes the class a persistence class. */
-const PERSISTENCE_TYPES = new Set(["EntityManager", "Repository", "TreeRepository", "MongoRepository", "DataSource", "QueryRunner"])
-
-/** The persistence type a written type annotation names (by declaration origin), else null. */
-const persistenceTypeOf = (context: Context, annotation: Node | null | undefined): string | null => {
-    if (!annotation) return null
-    const origin = typeOrigins(context, annotation).find((entry) => entry.module === "typeorm" && PERSISTENCE_TYPES.has(entry.name))
-    return origin ? origin.name : null
-}
-
-/** The first member of a class that takes, holds or returns a persistence type: `{ member, type }`, else null. */
-const persistenceMember = (context: Context, classNode: ClassNode): { member: TypedMember; type: string } | null => {
-    for (const member of classNode.body.body) {
-        if (member.type === "PropertyDefinition" || member.type === "AccessorProperty") {
-            const type = persistenceTypeOf(context, member.typeAnnotation?.typeAnnotation)
-            if (type) return { member, type }
-            continue
-        }
-        if (member.type !== "MethodDefinition" || !member.value) continue
-        const fn = member.value
-        for (const param of fn.params ?? []) {
-            const { target } = paramParts(param)
-            const type = persistenceTypeOf(context, target.typeAnnotation?.typeAnnotation)
-            if (type) return { member, type }
-        }
-        const returned = persistenceTypeOf(context, fn.returnType?.typeAnnotation)
-        if (returned) return { member, type: returned }
-    }
-    return null
-}
-
-/** A persistence class exists only where the manager may be held. */
-export const noRepositoryClass: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "A class with a member typed `EntityManager`, `Repository`, `DataSource` or `QueryRunner` lives only in an application handler, a domain service, a platform persistence capability, the cli app or the test world." },
-        schema: [],
-        messages: {
-            statements:
-                "`{{name}}` is exported and takes an `EntityManager` as its first parameter: a statement module is a repository without a class. Put the SQL text in `<name>.sql.ts` and run it with `this.entityManager.query(...)` from the capability `*.service.ts` or the application `*.handler.ts`; only `platform/database`, the cli (`apps/cli`, `src/features/cli`) and `src/tests` take a manager in a free function.",
-            repository:
-                "`{{name}}` takes or holds a `{{type}}` in `{{member}}` but is not an application handler, a domain service or a platform persistence capability. A class wrapping the manager per entity is a repository whatever it is called: it hides which connection and transaction a call runs in and cannot be unit-tested with a token double. Move the queries into the handler or the domain service that owns the use, and call the injected EntityManager directly.",
-        },
-    },
-    create(context) {
-        const hfs = hfsOf(context)
-        const filename = context.filename
-        const file = normalizePath(filename)
-        if (mayHoldEntityManager(hfs, file) || inCli(hfs, file) || inTestWorld(hfs, file) || (hfs.slotOf(file) ?? "").startsWith("be.tests.")) return {}
-        const check = (node: ClassNode): void => {
-            const found = persistenceMember(context, node)
-            if (!found) return
-            const key = found.member.key
-            const member = "kind" in found.member && found.member.kind === "constructor" ? "constructor" : key?.type === "Identifier" ? key.name : "a member"
-            context.report({ node: node.id ?? node, messageId: "repository", data: { name: node.id?.name ?? "this class", type: found.type, member } })
-        }
-        /** An exported function whose first parameter is an EntityManager is a statement module: the same wrapper without a class. */
-        const checkFunction = (fn: TSESTree.FunctionDeclaration | TSESTree.ArrowFunctionExpression | TSESTree.FunctionExpression, id: TSESTree.Identifier): void => {
-            const first = fn.params?.[0]
-            if (!first) return
-            const { target } = paramParts(first)
-            if (persistenceTypeOf(context, target.typeAnnotation?.typeAnnotation) !== "EntityManager") return
-            context.report({ node: id, messageId: "statements", data: { name: id.name ?? "this function" } })
-        }
-        return {
-            ClassDeclaration: check,
-            ClassExpression: check,
-            ExportNamedDeclaration(node) {
-                const declaration = node.declaration
-                if (declaration?.type === "FunctionDeclaration" && declaration.id) checkFunction(declaration, declaration.id)
-                if (declaration?.type === "VariableDeclaration") {
-                    for (const entry of declaration.declarations) {
-                        if (entry.id.type === "Identifier" && entry.init && (entry.init.type === "ArrowFunctionExpression" || entry.init.type === "FunctionExpression")) checkFunction(entry.init, entry.id)
-                    }
-                }
-            },
-        }
-    },
-}
-
 // -- no-test-double-in-source ----------------------------------------------------------------------
 
 /** The words that mark a test double. */
@@ -205,46 +111,12 @@ const wordsOf = (name: string): string[] =>
 /** The double marker word an identifier carries, else null. */
 export const doubleWordOf = (name: string): string | null => wordsOf(name).find((word) => DOUBLE_WORDS.has(word.toLowerCase())) ?? null
 
-/** Production source names no test double. */
-export const noTestDoubleInSource: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "A class, function or constant of production source is not named `Mock*`, `Fake*` or `Stub*`." },
-        schema: [],
-        messages: {
-            double:
-                "`{{name}}` carries the test-double word `{{word}}` in production source. A double belongs in a spec or `src/tests`; a production offline or deterministic driver is an options-driven adapter of the port (its behaviour chosen by the module's options), renamed for what it does (`TemplateCatalogAdapter`, `OfflineDrafter`), and selected by configuration, never by being a mock.",
-        },
-    },
-    create(context) {
-        const hfs = hfsOf(context)
-        const filename = context.filename
-        if (isSpecFile(filename) || (hfs.slotOf(filename) ?? "").startsWith("be.tests.")) return {}
-        const report = (id: TSESTree.Identifier): void => {
-            const word = doubleWordOf(id.name)
-            if (word) context.report({ node: id, messageId: "double", data: { name: id.name, word } })
-        }
-        return {
-            ClassDeclaration(node) { if (node.id) report(node.id) },
-            ClassExpression(node) { if (node.id) report(node.id) },
-            FunctionDeclaration(node) { if (node.id) report(node.id) },
-            VariableDeclarator(node) {
-                if (node.id.type === "Identifier" && node.parent?.parent?.type === "ExportNamedDeclaration") report(node.id)
-            },
-        }
-    },
-}
-
 /** The rules this law contributes to the plugin. */
 export const rules = {
     "provider-param-token": providerParamToken,
-    "no-repository-class": noRepositoryClass,
-    "no-test-double-in-source": noTestDoubleInSource,
 } satisfies Rules
 
 /** Every rule of this law ships at `error`. */
 export const recommended: Recommended = {
     "starci-be/provider-param-token": "error",
-    "starci-be/no-repository-class": "error",
-    "starci-be/no-test-double-in-source": "error",
 }

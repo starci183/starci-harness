@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
+import fs from 'node:fs';
 import path from 'node:path';
 import type * as TypeScript from 'typescript';
 import { byCodeUnit } from '../lib/list.mjs';
@@ -97,6 +98,55 @@ export function readTypeScriptProject(ts: TsApi, configFile: string, readFile: (
   // A build artifact the include globs reach (git ignores it, it is no generated code) is no root of the program: every checkout of one commit builds the same one.
   const fileNames = withoutBuildArtifacts(path.dirname(configFile), parsed.fileNames);
   return { read: read as typeof read & { error?: undefined }, parsed: fileNames.length === parsed.fileNames.length ? parsed : { ...parsed, fileNames } };
+}
+
+interface KeptProject { read: ProjectRead; marks: ReadonlyMap<string, string | undefined> }
+const keptProjects = new WeakMap<TsApi, Map<string, KeptProject>>();
+
+/** What changes when a file is edited, or when a folder gains, loses or renames an entry. */
+function mark(file: string): string | undefined {
+  const stat = fs.statSync(file, { bigint: true, throwIfNoEntry: false });
+  return stat && [stat.ino, stat.size, stat.mtimeNs].join('/');
+}
+
+/** Every folder an include of the config walks, and every folder of a file it names. */
+function includeFolders(parsed: TypeScript.ParsedCommandLine, found: (folder: string) => void): void {
+  for (const name of parsed.fileNames) found(path.dirname(path.resolve(name)));
+  const walk = (folder: string): void => {
+    found(folder);
+    if (!fs.existsSync(folder)) return;
+    for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+      if (entry.isDirectory() && entry.name !== 'node_modules' && entry.name !== '.git') walk(path.join(folder, entry.name));
+    }
+  };
+  for (const [folder, flag] of Object.entries(parsed.wildcardDirectories ?? {})) {
+    if (flag === 1) walk(path.resolve(folder));
+    else found(path.resolve(folder));
+  }
+}
+
+/**
+ * `readTypeScriptProject` for a resident worker: the last answer while the config files it read and the folders it walked
+ * are unchanged, so an edit of a source walks nothing.
+ */
+export function keptTypeScriptProject(ts: TsApi, configFile: string): ProjectRead {
+  const kept = keptProjects.get(ts) ?? new Map<string, KeptProject>();
+  keptProjects.set(ts, kept);
+  const old = kept.get(configFile);
+  if (old && [...old.marks].every(([file, known]) => mark(file) === known)) return old.read;
+  const marks = new Map<string, string | undefined>();
+  const stamp = (file: string): void => { if (!marks.has(file)) marks.set(file, mark(file)); };
+  const reading = (): ProjectRead => readTypeScriptProject(ts, configFile, (file) => { stamp(path.resolve(file)); return ts.sys.readFile(file); });
+  const first = reading();
+  if (!first.parsed) return first;
+  includeFolders(first.parsed, stamp);
+  // A folder is marked before it is walked, and the config is read once more after the marks: the answer is kept only when
+  // both readings agree, so a change made while reading is read again and a later one moves a mark.
+  const read = reading();
+  const answer = (of: ProjectRead): string => JSON.stringify(of.parsed && [of.parsed.options, of.parsed.fileNames]);
+  if (answer(read) === answer(first)) kept.set(configFile, { read, marks });
+  else kept.delete(configFile);
+  return read;
 }
 
 /** Resolve a project reference with the compiler's API, including older compiler fallback. */

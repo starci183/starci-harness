@@ -1,50 +1,9 @@
 import test from "node:test"
-import tsParser from "@typescript-eslint/parser"
-import { canonRuleTester } from "../fixtures/rule-tester.ts"
-import { at, fixtureHfs, typedTester } from "../fixtures/typed/tester.ts"
-import { aiClientThroughGateway, providerKeyCustody } from "./ai-gateway.ts"
-import { infraImportOwner } from "./infra-owner.ts"
-
-const tester = canonRuleTester({
-    languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" },
-    settings: { starci: { hfs: fixtureHfs() } },
-})
+import { at, typedTester } from "../fixtures/typed/tester.ts"
+import { aiClientThroughGateway } from "./ai-gateway.ts"
 const typed = typedTester()
-
-const CUSTODY = at("src/modules/integrations/ai-gateway/ai-gateway.config.ts")
-const CUSTODY_SPEC = at("src/modules/integrations/ai-gateway/ai-gateway.config.spec.ts")
 const AI = at("src/modules/integrations/ai/ai.client.ts")
-const AI_SPEC = at("src/modules/integrations/ai/ai.client.spec.ts")
-const BYOK = at("src/modules/integrations/ai-byok/ai-byok.client.ts")
 const DOMAIN = at("src/modules/domain/order/order.service.ts")
-const CONFIG = at("src/modules/platform/config/env-source.config.ts")
-const OTHER = at("src/modules/integrations/beta-pay/beta-pay.config.ts")
-const ENV = at("apps/api/src/api.env.ts")
-const WORLD = at("src/tests/world/use-test-world.ts")
-
-test("provider-key-custody: only the gateway's custody owner names a provider key", () => {
-    tester.run("provider-key-custody", providerKeyCustody, {
-        valid: [
-            { filename: CUSTODY, code: `export const parse = (env: { secret(key: string): unknown }) => ({ openrouter: env.secret("OPENROUTER_API_KEY") })` },
-            { filename: CUSTODY, code: "export const file = `OPENAI_API_KEY_FILE`" },
-            { filename: CUSTODY_SPEC, code: `export const values = { OPENROUTER_API_KEY: "test" }` },
-            // the gateway's own virtual key and base URL are what the rest of the app reads
-            { filename: AI, code: `export const parse = (env: { secret(key: string): unknown; url(key: string): string }) => ({ key: env.secret("AI_GATEWAY_KEY"), url: env.url("AI_GATEWAY_URL") })` },
-            // a word that only contains a key name is not the key
-            { filename: DOMAIN, code: `export const label = "OPENAI_API_KEY is held by the gateway"` },
-        ],
-        invalid: [
-            { filename: AI, code: `export const parse = (env: { secret(key: string): unknown }) => env.secret("OPENAI_API_KEY")`, errors: [{ messageId: "custody" }] },
-            { filename: OTHER, code: "export const key = `OPENROUTER_API_KEY`", errors: [{ messageId: "custody" }] },
-            { filename: ENV, code: `export const file = "ANTHROPIC_API_KEY_FILE"`, errors: [{ messageId: "custody" }] },
-            { filename: CONFIG, code: `export const read = () => process.env.OPENAI_API_KEY`, errors: [{ messageId: "custody" }] },
-            { filename: DOMAIN, code: `export const read = (env: Record<string, string>) => { const { GEMINI_API_KEY } = env; return GEMINI_API_KEY }`, errors: [{ messageId: "custody" }] },
-            { filename: AI_SPEC, code: `export const values = { key: "OPENROUTER_API_KEY" }`, errors: [{ messageId: "custody" }] },
-            { filename: WORLD, code: `export const env = ["OPENAI_API_KEY"]`, errors: [{ messageId: "custody" }] },
-            { filename: DOMAIN, code: `export const values = { OPENAI_API_KEY: 1 }`, errors: [{ messageId: "custody" }] },
-        ],
-    })
-})
 
 const IMPORTS = [
     'import { ChatOpenAI, OpenAIEmbeddings, AzureChatOpenAI } from "@langchain/openai"',
@@ -97,37 +56,11 @@ test("ai-client-through-gateway: the LangChain clients point at the gateway with
                 errors: [{ messageId: "inline" }],
             },
             { filename: AI, code: client("chat = new ChatOpenAI()"), errors: [{ messageId: "inline" }] },
-            { filename: AI, code: client("chat = new AzureChatOpenAI({ model: this.options.chatModel })"), errors: [{ messageId: "client" }] },
             {
                 filename: AI,
                 code: client('embeddings = new lc.OpenAIEmbeddings({ apiKey: this.options.virtualKey.reveal(), configuration: { baseURL: "https://api.openai.com/v1" } })'),
                 errors: [{ messageId: "baseUrl" }],
             },
-        ],
-    })
-})
-
-test("infra-import-owner: LangChain lives in integrations/ai, the gateway in its custody owner, the official openai and Anthropic SDKs only in integrations/ai-byok, and no other provider SDK or agent framework anywhere", () => {
-    tester.run("infra-import-owner", infraImportOwner, {
-        valid: [
-            { filename: AI, code: `import { ChatOpenAI } from "@langchain/openai"\nimport { ChatPromptTemplate } from "@langchain/core/prompts"\nexport { ChatOpenAI, ChatPromptTemplate }` },
-            { filename: AI, code: `import { BaseRetriever } from "@langchain/core/retrievers"\nexport { BaseRetriever }` },
-            { filename: CUSTODY, code: `import { AiRouterModule, AiRouterGatewayModule } from "@starci/ai-router"\nexport { AiRouterModule, AiRouterGatewayModule }` },
-            { filename: AI_SPEC, code: `import { AiRouterTestingModule } from "@starci/ai-router/testing"\nexport { AiRouterTestingModule }` },
-            { filename: BYOK, code: `import OpenAI from "openai"\nimport Anthropic from "@anthropic-ai/sdk"\nexport { OpenAI, Anthropic }` },
-        ],
-        invalid: [
-            { filename: DOMAIN, code: `import { ChatOpenAI } from "@langchain/openai"\nexport { ChatOpenAI }`, errors: [{ messageId: "foreign" }] },
-            { filename: CUSTODY, code: `import { ChatPromptTemplate } from "@langchain/core/prompts"\nexport { ChatPromptTemplate }`, errors: [{ messageId: "foreign" }] },
-            { filename: AI, code: `import { AiRouterGatewayModule } from "@starci/ai-router"\nexport { AiRouterGatewayModule }`, errors: [{ messageId: "foreign" }] },
-            { filename: AI, code: `import OpenAI from "openai"\nexport { OpenAI }`, errors: [{ messageId: "foreign" }] },
-            { filename: DOMAIN, code: `import OpenAI from "openai"\nexport { OpenAI }`, errors: [{ messageId: "foreign" }] },
-            { filename: AI, code: `import { StateGraph } from "@langchain/langgraph"\nexport { StateGraph }`, errors: [{ messageId: "nowhere" }] },
-            { filename: AI, code: `import { createAgent } from "langchain"\nexport { createAgent }`, errors: [{ messageId: "nowhere" }] },
-            { filename: AI, code: `import { PGVectorStore } from "@langchain/community/vectorstores/pgvector"\nexport { PGVectorStore }`, errors: [{ messageId: "nowhere" }] },
-            { filename: CUSTODY, code: `import Anthropic from "@anthropic-ai/sdk"\nexport { Anthropic }`, errors: [{ messageId: "foreign" }] },
-            { filename: BYOK, code: `import { GoogleGenAI } from "@google/genai"\nexport { GoogleGenAI }`, errors: [{ messageId: "nowhere" }] },
-            { filename: AI, code: `import { generateText } from "ai"\nimport { openai } from "@ai-sdk/openai"\nexport { generateText, openai }`, errors: [{ messageId: "nowhere" }, { messageId: "nowhere" }] },
         ],
     })
 })

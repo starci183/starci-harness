@@ -1,0 +1,10 @@
+[
+{"file":"src/modules/domain/plan/plan.service.ts","code":"import { X } from './plan-entitlement.service'","findings":[]},
+{"file":"src/modules/domain/plan/plan.service.ts","code":"import { X } from './balancer/use-api.service'","findings":[]},
+{"file":"src/modules/domain/plan/balancer/use-api.service.ts","code":"import { X } from '../plan-entitlement.service'","findings":[]},
+{"file":"src/modules/domain/plan/plan.service.ts","code":"import { X } from '@modules/platform/database'","findings":[]},
+{"file":"apps/api/src/app.module.ts","code":"import { X } from '../shared/util'","findings":[]},
+{"file":"src/modules/domain/plan/plan.service.ts","code":"import { X } from '../task/completion-authority.contracts'","findings":[{"line":1,"message":"`../task/completion-authority.contracts` is a relative import that leaves the `src/modules/domain/plan` owner and reaches `src/modules/domain/task`. Cross an owner boundary through the other owner's public entry (its alias), never by walking out with `../`."}]},
+{"file":"src/modules/platform/logging/json-logger.service.ts","code":"import { X } from '../config/env-source.config'","findings":[{"line":1,"message":"`../config/env-source.config` is a relative import that leaves the `src/modules/platform/logging` owner and reaches `src/modules/platform/config`. Cross an owner boundary through the other owner's public entry (its alias), never by walking out with `../`."}]},
+{"file":"src/features/api/checkout/application/place.handler.ts","code":"import { X } from '../../cart/application/add.handler'","findings":[{"line":1,"message":"`../../cart/application/add.handler` is a relative import that leaves the `src/features/api/checkout` owner and reaches `src/features/api/cart`. Cross an owner boundary through the other owner's public entry (its alias), never by walking out with `../`."}]}
+]

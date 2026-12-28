@@ -7,10 +7,11 @@ import ts from "typescript"
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { AnyContext, Node } from "./rule.ts"
 import { typed } from "./types.ts"
+import { declarationsOf, sourceFileOf } from "./foreign.ts"
 
 /** True when a declaration sits in the default lib, in a global script declaration file, or in a `declare global` block. */
 const isGlobalDeclaration = (program: ts.Program, declaration: ts.Declaration): boolean => {
-  const file = declaration.getSourceFile()
+  const file = sourceFileOf(declaration)
   if (program.isSourceFileDefaultLibrary(file)) return true
   for (let current: ts.Node | undefined = declaration.parent; current; current = current.parent) {
     if (ts.isModuleDeclaration(current) && (current.flags & ts.NodeFlags.GlobalAugmentation) !== 0) return true
@@ -31,7 +32,7 @@ export const isPlatform = (context: AnyContext, node: TSESTree.Identifier | TSES
   const tsNode = toTs(target)
   if (!tsNode) return false
   const symbol = checker.getSymbolAtLocation(tsNode)
-  const declarations = symbol?.getDeclarations() ?? []
+  const declarations = declarationsOf(symbol) ?? []
   return declarations.length > 0 && declarations.every((declaration) => isGlobalDeclaration(program, declaration))
 }
 

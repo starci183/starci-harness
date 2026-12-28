@@ -6,7 +6,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, slotTester } from "../fixtures/typed/tester.ts"
-import { nextFontOwner, noRawFont, rules } from "./type-scale.ts"
+import { noRawFont, rules } from "./type-scale.ts"
 
 const tester = slotTester()
 const BLOCK = at("apps/web/src/components/blocks/Feed/index.tsx")
@@ -54,23 +54,6 @@ test("contexts/media/brand/typeface-name.yaml: no component or page names a font
         { filename: BLOCK, code: "const E = () => <div className=\"font-serif\" />", errors: [{ messageId: "utility" }] },
         { filename: BLOCK, code: "const E = () => <div className=\"font-(family-name:--face)\" />", errors: [{ messageId: "utility" }] },
         { filename: BLOCK, code: "const E = () => <div className=\"[font-family:Arial]\" />", errors: [{ messageId: "utility" }] },
-      ],
-    })
-  })
-})
-
-test("contexts/media/brand/typeface-module.yaml: next/font is imported by the brand font module or the root layout alone", () => {
-  const code = "import { Inter } from \"next/font/google\""
-  assert.doesNotThrow(() => {
-    tester.run("next-font-owner", nextFontOwner, {
-      valid: [
-        ...["apps/web/src/modules/brand/font.ts", "packages/brand/src/font.mts", "src/app/layout.jsx", "apps/web/src/app/[locale]/layout.tsx"].map((file) => ({ filename: at(file), code })),
-        { filename: BLOCK, code: "import type { NextFont } from \"next/font\"" },
-      ],
-      invalid: [
-        { filename: BLOCK, code, errors: [{ messageId: "owner" }] },
-        { filename: at("apps/web/src/app/[locale]/(site)/layout.tsx"), code: "import local from \"next/font/local\"", errors: [{ messageId: "owner" }] },
-        { filename: at("packages/app-ui/src/leaves/Demo/pure/phone-font.ts"), code, errors: [{ messageId: "owner" }] },
       ],
     })
   })

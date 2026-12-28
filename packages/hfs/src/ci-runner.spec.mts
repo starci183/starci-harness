@@ -32,9 +32,9 @@ const STACK: DeclaredStack = {
   imageCache: 'gha',
 };
 
-function rendered(runner?: CiRunner): Record<string, string> {
+function rendered(runner?: CiRunner, files: string[] = []): Record<string, string> {
   const stack = runner ? { ...STACK, runner } : STACK;
-  const source = { files: [], read: () => '', stack, hasImage: () => true } as unknown as AppSource;
+  const source = { files, read: () => '', stack, hasImage: () => true } as unknown as AppSource;
   const targets = renderTargets({ ...structuredClone(APP) }, PRESETS, { source });
   return Object.fromEntries(targets.filter((target) => target.path.startsWith('.github/workflows/')).map((target) => [path.basename(target.path, '.yml'), target.content]));
 }
@@ -75,13 +75,16 @@ test('cache restores inherit caller ownership only inside the isolated coverage 
 
 test('the opt-in compiler image is pinned, restricted to a self-hosted build and leaves the database check on the host', () => {
   const runner = { use: 'self-hosted', labels: ['builder'], containerizedFrontend: true } as const;
-  const { ci } = rendered(runner);
+  const { ci } = rendered(runner, ['src/modules/platform/database/entities.ts']);
   const steps = (parseWorkflow(ci!) as Doc).jobs.build.steps;
   const run = steps.find((step: Doc) => step.name === 'build fe').run;
   assert.match(run, /runner\.environment.*self-hosted/u);
   assert.match(run, /docker run .*node:22-bookworm@sha256:[a-f0-9]{64} .*npm run build:fe/u);
   assert.doesNotMatch(run, /docker\.sock|--privileged|--env-file|SOPS_AGE_KEY/u);
-  assert.doesNotMatch(steps.find((step: Doc) => step.name === 'database migration checks').run, /docker run/u);
+  const drift = steps.find((step: Doc) => step.name === 'database migration checks').run;
+  assert.match(drift, /starci app db drift/u);
+  assert.doesNotMatch(drift, /docker run/u);
+  assert.doesNotMatch(rendered(runner).ci!, /database migration checks/u);
   assert.deepEqual(declaredRunner({ ci: { runner } }), runner);
   assert.deepEqual(declaredRunner({ ci: { runner, github: { visibility: 'public' } } }), GITHUB_RUNNER);
   assert.doesNotMatch(rendered({ ...runner, containerizedFrontend: false }).ci!, /node:22-bookworm/u);

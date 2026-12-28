@@ -98,7 +98,7 @@ test('the CI standard refuses continue-on-error, a probe, a secret-gated provide
   for (const needle of ['continue-on-error', 'codecov-availability', 'gated on a secret', 'fail_ci_if_error', 'passWithNoTests']) assert.ok(messages.includes(needle), needle);
 });
 
-const SCRIPTS = Object.fromEntries(['format:check', 'typecheck', 'build:be', 'lint', 'db:lint', 'build:fe', 'test', 'test:integration', 'test:e2e', 'test:contract'].map((name) => [name, 'x']));
+const SCRIPTS = Object.fromEntries(['format:check', 'typecheck', 'build:be', 'lint', 'build:fe', 'test', 'test:integration', 'test:e2e', 'test:contract'].map((name) => [name, 'x']));
 const SERVICES = { sonar: { provider: 'sonarqube', mode: 'hosted', host: { public: 'https://sonar.example.invalid' } } };
 /** The release config a spec's scripts and services normalize to; a refusal to normalize fails the spec. */
 const configOf = (block: unknown, scripts: Record<string, unknown>) => {
@@ -111,7 +111,7 @@ const gateNames = (requireCi: boolean | undefined) => configOf({ requireCi }, SC
 test('requireCi does not change the local gate: every CI row runs whether or not the push waits for the candidate CI', () => {
   assert.deepEqual(gateNames(false), gateNames(true));
   assert.deepEqual(gateNames(undefined), gateNames(true));
-  for (const row of ['app-check', 'audit', 'format-check', 'typecheck', 'build-be', 'lint', 'db-lint', 'build-fe', 'test']) {
+  for (const row of ['app-check', 'audit', 'format-check', 'typecheck', 'build-be', 'lint', 'build-fe', 'test']) {
     assert.ok(gateNames(false).includes(row), row);
   }
   for (const row of ['test-integration', 'test-e2e', 'test-contract']) assert.equal(gateNames(false).includes(row), false, `${row} runs on request only (R12), no default row`);

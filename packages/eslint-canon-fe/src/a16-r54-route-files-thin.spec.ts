@@ -17,7 +17,6 @@
 import test from "node:test"
 import { canonTester } from "../fixtures/typed/tester.ts"
 import { projectFixture } from "../../eslint-canon-be/fixtures/project/tester.ts"
-import { pageExportsMetadata } from "./next-conventions.ts"
 import { rules } from "./project-graph.ts"
 import type { Rule, Rules } from "./lib/rule.ts"
 
@@ -32,19 +31,6 @@ const APP = "apps/web/src/app"
 const LOCALE = `${APP}/[locale]`
 const HOME = "import { HomePage } from '../../features/pages/HomePage';\nexport default function Route() { return <HomePage />; }\n"
 const layoutAt = (up: number, body: string): string => `import { Shell } from '@fixture/shell';\nimport { ShopLayout } from '${"../".repeat(up)}features/layouts/ShopLayout';\n${body}\n`
-
-test(`R54: valid page metadata and invalid missing page metadata`, (t) => {
-      const files = {
-          [`${LOCALE}/page.tsx`]: "export const metadata = { title: 'Home' };\nexport default function Page() {}\n",
-          [`${LOCALE}/missing/page.tsx`]: "export default function Page() {}\n",
-      }
-      const fixture = projectFixture({ profile: "fe", files })
-      t.after(() => fixture.cleanup())
-      canonTester(fixture.tester).run("page-exports-metadata", pageExportsMetadata, {
-          valid: [{ filename: fixture.at(`${LOCALE}/page.tsx`), code: files[`${LOCALE}/page.tsx`] }],
-          invalid: [{ filename: fixture.at(`${LOCALE}/missing/page.tsx`), code: files[`${LOCALE}/missing/page.tsx`], errors: [{ messageId: "metadata" }] }],
-      })
-  })
 
   test(`R54: valid thin routes and invalid route drawing or hooks`, (t) => {
       const files = {

@@ -15,7 +15,7 @@ import { findStackDeclaration, optionalGatePolicy, profileFor, profilePolicy, re
  */
 export interface ActiveProfile { branch: string | null; source: string; profile: string | null; modes: Record<ProfileGate, GateMode>; declaredOff: Partial<Record<ProfileGate, string>> }
 
-const FULL_GATE: Record<ProfileGate, GateMode> = Object.freeze({ hfs: 'blocking', format: 'blocking', db: 'blocking', secrets: 'blocking', wiring: 'blocking', types: 'blocking', lint: 'blocking', test: 'blocking', sonar: 'blocking', codecov: 'blocking', build: 'blocking', audit: 'blocking', checks: 'blocking', coverage: 'blocking', deps: 'blocking', uiaudit: 'report' });
+const FULL_GATE: Record<ProfileGate, GateMode> = Object.freeze({ hfs: 'blocking', format: 'blocking', secrets: 'blocking', wiring: 'blocking', types: 'blocking', lint: 'blocking', test: 'blocking', sonar: 'blocking', codecov: 'blocking', build: 'blocking', audit: 'blocking', checks: 'blocking', coverage: 'blocking', deps: 'blocking', uiaudit: 'report' });
 const set = (value: string | undefined): string | null => (value !== undefined && value.trim() !== '' ? value.trim() : null);
 
 /** The branch a run judges and how it was chosen: a pull request into `defaultBranch` is judged as the default branch. */
@@ -39,9 +39,18 @@ export function judgedBranch(repoRoot: string, env: NodeJS.ProcessEnv, defaultBr
  * of that block, so `app check`, the hooks, the release gate and the rendered CI agree). A gate declared off is off on the default branch too, and wins over any branch profile.
  */
 export function activeProfile(repoRoot: string, env: NodeJS.ProcessEnv = process.env): ActiveProfile {
+  return resolveProfile(repoRoot, env)
+}
+
+/** Only the selected modes are needed for local file checks. Avoid spawning Git if no branch can change any of them. */
+export function selectedModes<G extends ProfileGate>(repoRoot: string, env: NodeJS.ProcessEnv, gates: readonly G[]): Pick<ActiveProfile["modes"], G> {
+    return resolveProfile(repoRoot, env, gates).modes
+}
+
+function resolveProfile(repoRoot: string, env: NodeJS.ProcessEnv, gates?: readonly ProfileGate[]): ActiveProfile {
   const declaration = findStackDeclaration(repoRoot);
   const switched = readGateDeclarations(declaration.doc, optionalGatePolicy(env));
-  const profile = branchProfile(repoRoot, env, declaration.doc);
+  const profile = branchProfile(repoRoot, env, declaration.doc, gates)
   const modes = { ...profile.modes };
   for (const gate of Object.keys(switched.off) as ProfileGate[]) modes[gate] = 'off';
   // The UI audit never blocks: a profile that names it blocking still only reports it.
@@ -49,8 +58,11 @@ export function activeProfile(repoRoot: string, env: NodeJS.ProcessEnv = process
   return { ...profile, modes, declaredOff: switched.off };
 }
 
-function branchProfile(repoRoot: string, env: NodeJS.ProcessEnv, doc: unknown): Omit<ActiveProfile, 'declaredOff'> {
+function branchProfile(repoRoot: string, env: NodeJS.ProcessEnv, doc: unknown, gates?: readonly ProfileGate[]): Omit<ActiveProfile, "declaredOff"> {
   const read = readBranchProfiles(doc, profilePolicy(env));
+  if (gates && !Object.values(read.profiles).some(profile => gates.some(gate => profile[gate] !== undefined))) {
+      return { branch: null, source: "the selected gates have no branch overrides", profile: null, modes: { ...FULL_GATE } }
+  }
   const defaultBranch = set(env.STARCI_DEFAULT_BRANCH) ?? read.defaultBranch;
   const { branch, source } = judgedBranch(repoRoot, env, defaultBranch);
   // The default branch never takes a profile, whatever a pattern would match (the reader refuses such a pattern too; STARCI_DEFAULT_BRANCH may name another branch).

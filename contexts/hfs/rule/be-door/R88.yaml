@@ -10,4 +10,7 @@ data:
     - {kind: eslint-be, id: no-response-envelope}
     - {kind: eslint-be, id: no-graphql-json}
     - {kind: eslint-be, id: em-injection-slots}
-  covers: code/be-transport-shape
+    - {kind: machine, id: transport-injections, at: scripts/hfs/architecture/mold-door-imports.mjs}
+    - {kind: machine, id: graphql-json-scalar, at: scripts/hfs/architecture/mold-door-ownership.mjs}
+  covers: split/be-transport-shape
+  split: HFS judges what a transport class has injected and the JSON scalar a door imports; eslint-be judges the body of a transport handler.

@@ -2,6 +2,7 @@
 # hfs/slot), the pattern rule that teaches its use when there is a decision beyond the choice, and the
 # alternatives a front end never depends on. Versions are package/stack/pins.yaml only. `core` packages are installed by every
 # scaffold; `opt` packages when a feature needs the concern. The lint rule fe-stack-import (R244) refuses `forbids`;
+# R212 requires the data companion with SWR. The shared i18n workspace may own routing for several apps.
 # R288 refuses a dependency listed nowhere here and undeclared in hfs.json fe.extraPackages. Both, and the scaffold, read the copy
 # the build of @starci/hfs makes of this list (packages/hfs/scripts/bundle-catalog.mts).
 ask: Which one library serves each concern of a front end, and which are never used for it?
@@ -43,7 +44,7 @@ data:
       forbids: [ky, superagent, node-fetch, cross-fetch, isomorphic-fetch]
       why: one HTTP client, only for what GraphQL cannot carry.
     - id: data
-      tier: core
+      tier: opt
       packages: [swr, '@starci/next-data']
       home: [fe.hooks.swr]
       pattern: code/fe/data/read-hook
@@ -92,18 +93,19 @@ data:
       forbids: ['@microsoft/fetch-event-source', eventsource, event-source-polyfill, eventsource-parser, reconnecting-eventsource, 'sse.js', 'fetch-sse', 'sse-ts']
       why: the one server-sent-events client; no hand-written stream reader.
     - id: auth
-      tier: core
+      tier: opt
       packages: ['@starci/auth']
       home: [fe.modules.auth]
       pattern: code/fe/transport/auth-client
       forbids: ['@supabase/supabase-js', '@supabase/ssr', '@supabase/auth-js', jose, jwt-decode, next-auth, '@auth/core', keycloak-js, oidc-client-ts]
       why: the session issuer's client of the app (one @starci/auth client over the app's own back-end auth doors); identity only, never data.
     - id: i18n
-      tier: core
+      tier: opt
       packages: [next-intl, '@starci/next-i18n']
       home: [fe.modules.i18n]
       pattern: code/fe/i18n/stack-owner
       forbids: [i18next, react-i18next, next-i18next, react-intl, '@lingui/react']
+      forbiddenImports: [next-intl/routing, next-intl/navigation, next-intl/middleware]
       why: one catalog, plural syntax and formatter per locale; the routing, the proxy, the navigation, the request config and the locale read of the layout come from @starci/next-i18n, never written in the app.
     - id: ui
       tier: core
@@ -113,7 +115,7 @@ data:
       forbids: ['@mantine/core', '@mui/material', '@chakra-ui/react', antd, styled-components, '@emotion/react', '@emotion/styled']
       why: the grammar over HeroUI and Tailwind, whose packages are its required peers; what app code may import of them stands in code/fe/imports/vendor-owner.
     - id: icons
-      tier: core
+      tier: opt
       packages: ['@heroicons/react', '@starci/heroicons']
       home: [fe.components]
       pattern: code/fe/ui/glyphs

@@ -8,7 +8,7 @@ import { join } from "node:path"
 import type { Readable, Writable } from "node:stream"
 import test from "node:test"
 import { fileURLToPath, pathToFileURL } from "node:url"
-import { helperOn, listedOf, lastReading, readHost, readingOf } from "./host-reader.js"
+import { borrowReading, helperAsked, helperOn, listedOf, lastReading, readHost, readingOf } from "./host-reader.js"
 import { listProcesses } from "./process-table.js"
 import { selfStartMs } from "./process-start.js"
 
@@ -17,6 +17,37 @@ const onWindows = { skip: process.platform === "win32" ? false : "Windows only" 
 /** A helper that answers each question with its number, or ends at the word `table` when told to. */
 const answering = (code: string): ChildProcessByStdio<Writable, Readable, null> => spawn(process.execPath, ["-e", code], { stdio: ["pipe", "pipe", "ignore"] })
 const COUNTS = "let n=0;require('node:readline').createInterface({input:process.stdin}).on('line',(q)=>console.log(q+' '+(++n)))"
+
+// These run first: they speak of a process that has not asked its own helper yet.
+void test("a lent reading that is stale, from the future, malformed or absent is no reading", () => {
+    const now = 1_000_000
+    const good = "8192,1024|4,0,1048576,0,10000"
+    const refused: unknown[] = [undefined, null, "x", {}, { askedMs: now }, { line: good }, { askedMs: now - 5000, line: good }, { askedMs: now + 1, line: good },
+        { askedMs: "1000000", line: good }, { askedMs: now, line: "" }, { askedMs: now, line: "8192,1024" }, { askedMs: now, line: "0,1024|4,0,1,0,0" },
+        { askedMs: now, line: "8192,1024|x,0,1,0,0" }, { askedMs: now, line: "8192,1024|4,0,1,0" }, { askedMs: now, line: 7 }]
+    for (const lent of refused) assert.equal(borrowReading(lent, 5000, now), false, JSON.stringify(lent))
+    assert.equal(lastReading(), undefined)
+})
+
+void test("a fresh lent reading serves this process, which starts no helper for it", async () => {
+    const askedMs = Date.now() - 100
+    assert.equal(borrowReading({ askedMs, line: "8192,1024|4,0,1048576,0,10000" }, 60_000), true)
+    assert.deepEqual((await readHost())?.commit, { freeMb: 8192, pageFileMb: 1024 })
+    assert.equal((await readHost())?.askedMs, askedMs)
+    assert.equal(helperAsked(), false)
+    // An older one never replaces it.
+    assert.equal(borrowReading({ askedMs: askedMs - 1, line: "1,1|4,0,1,0,0" }, 60_000), false)
+    assert.equal(lastReading()?.commit.freeMb, 8192)
+})
+
+void test("a lent reading serves until its age is the limit, then the process reads the host itself", onWindows, async () => {
+    const askedMs = Date.now()
+    assert.equal(borrowReading({ askedMs, line: "8192,1024|4,0,1048576,0,10000" }, 40), true)
+    await new Promise((resolve) => setTimeout(resolve, 60))
+    const own = await readHost()
+    assert.equal(helperAsked(), true)
+    assert.ok((own?.askedMs ?? 0) > askedMs && (own?.rows.length ?? 0) > 1)
+})
 
 void test("a process asks one helper however much it asks, and each question gets its own answer", async () => {
     let starts = 0

@@ -6,6 +6,7 @@ import { childNode, moduleOf, originsOfType, resolvedSymbol, typed } from "./typ
 import { isTransportSlot } from "./transport-slots.ts"
 import type { Context, RuleModule } from "./rule.ts"
 import type { HfsView } from "./hfs.ts"
+import { declarationsOf, foreignMemo, signatureDeclarationOf, sourceFileOf, valueDeclarationOf, sourcesMatching } from "./foreign.ts"
 
 /** Where an object's property comes from: a written property's value, or a property of a spread (or of a whole) base. */
 type Mapping =
@@ -30,7 +31,7 @@ const valueSymbol = (checker: ts.TypeChecker, expression: ts.Node | undefined, s
     const symbol = name.parent && ts.isShorthandPropertyAssignment(name.parent) && name.parent.name === name
         ? checker.getShorthandAssignmentValueSymbol(name.parent) : checker.getSymbolAtLocation(name)
     const target = resolvedSymbol(checker, symbol)
-    const alias = target?.getDeclarations()?.find((declaration): declaration is ts.VariableDeclaration => ts.isVariableDeclaration(declaration)
+    const alias = declarationsOf(target).find((declaration): declaration is ts.VariableDeclaration => ts.isVariableDeclaration(declaration)
         && Boolean(declaration.parent.flags & ts.NodeFlags.Const) && Boolean(declaration.initializer)
         && (declaration.initializer !== undefined && (ts.isIdentifier(declaration.initializer) || ts.isPropertyAccessExpression(declaration.initializer))))
     return alias ? valueSymbol(checker, alias.initializer, seen) : target
@@ -39,8 +40,8 @@ const valueSymbol = (checker: ts.TypeChecker, expression: ts.Node | undefined, s
 /** The genuine decorator belongs to its platform capability, rather than merely sharing a name. */
 const ownedValue = (checker: ts.TypeChecker, hfs: HfsView, expression: ts.Node | undefined, name: string, capability: string) => {
     const symbol = valueSymbol(checker, expression)
-    return symbol?.name === name && symbol.getDeclarations()?.some((declaration) => {
-        const file = declaration.getSourceFile().fileName
+    return symbol?.name === name && declarationsOf(symbol).some((declaration) => {
+        const file = sourceFileOf(declaration).fileName
         return moduleOf(declaration, file) === null && hfs.tierOf(file) === "platform" && ownerNameOf(hfs, file) === capability
     })
 }
@@ -60,7 +61,7 @@ const effectful = (checker: ts.TypeChecker, hfs: HfsView, node: ts.HasDecorators
 /** A package declaration establishes framework identity even through an import alias. */
 const fromPackage = (checker: ts.TypeChecker, expression: ts.Node, name: string, pkg: string) => {
     const symbol = valueSymbol(checker, expression)
-    return symbol?.name === name && symbol.getDeclarations()?.some((declaration) => moduleOf(declaration, declaration.getSourceFile().fileName) === pkg)
+    return symbol?.name === name && declarationsOf(symbol).some((declaration) => moduleOf(declaration, sourceFileOf(declaration).fileName) === pkg)
 }
 
 /** Class inheritance keeps the Nest Command identity without relying on local spelling. */
@@ -75,7 +76,7 @@ const commandType = (checker: ts.TypeChecker, type: ts.Type | undefined, seen = 
 const requiredString = (checker: ts.TypeChecker, type: ts.Type, property: string): boolean => {
     const member = checker.getPropertyOfType(type, property)
     if (!member || member.flags & ts.SymbolFlags.Optional) return false
-    const declaration = member.valueDeclaration ?? member.declarations?.[0]
+    const declaration = valueDeclarationOf(member) ?? declarationsOf(member)[0]
     if (!declaration) return false
     const value = checker.getTypeOfSymbolAtLocation(member, declaration)
     return (value.isUnion() ? value.types : [value]).every((part) => !!(part.flags & ts.TypeFlags.StringLike))
@@ -85,7 +86,7 @@ const requiredString = (checker: ts.TypeChecker, type: ts.Type, property: string
 const keyContract = (checker: ts.TypeChecker, type: ts.Type): boolean => {
     if (requiredString(checker, type, "idempotencyKey")) return true
     const request = checker.getPropertyOfType(type, "request")
-    const declaration = request?.valueDeclaration ?? request?.declarations?.[0]
+    const declaration = valueDeclarationOf(request) ?? declarationsOf(request)[0]
     return !!declaration && !!request && !(request.flags & ts.SymbolFlags.Optional)
         && requiredString(checker, checker.getTypeOfSymbolAtLocation(request, declaration), "idempotencyKey")
 }
@@ -160,7 +161,7 @@ const pureEnvelope = (checker: ts.TypeChecker, expression: ts.Node): boolean => 
             || ts.isBinaryExpression(node) && node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && node.operatorToken.kind <= ts.SyntaxKind.LastAssignment
             || ts.isPrefixUnaryExpression(node) && ASSIGNING_PREFIXES.includes(node.operator)
             || ts.isPostfixUnaryExpression(node)) pure = false
-        if (ts.isPropertyAccessExpression(node) && valueSymbol(checker, node)?.getDeclarations()?.some(ts.isGetAccessorDeclaration)) pure = false
+        if (ts.isPropertyAccessExpression(node) && declarationsOf(valueSymbol(checker, node)).some(ts.isGetAccessorDeclaration)) pure = false
         ts.forEachChild(node, visit)
     }
     visit(expression)
@@ -202,7 +203,7 @@ const transactionalClient = (checker: ts.TypeChecker, hfs: HfsView, method: ts.M
 const handledCommand = (checker: ts.TypeChecker, hfs: HfsView, node: ts.ClassDeclaration): ts.ClassDeclaration | null => {
     for (const decorator of decorators(checker, node)) {
         if (!fromPackage(checker, decorator.expression, "CommandHandler", "@nestjs/cqrs") || decorator.args.length !== 1) continue
-        const command = valueSymbol(checker, decorator.args[0])?.getDeclarations()?.find(ts.isClassDeclaration)
+        const command = declarationsOf(valueSymbol(checker, decorator.args[0])).find(ts.isClassDeclaration)
         if (command && effectful(checker, hfs, command)) return command
     }
     return null
@@ -215,20 +216,19 @@ const delegatedMethod = (checker: ts.TypeChecker, hfs: HfsView, handler: ts.Clas
     const command = process?.parameters[0]
     if (!process || process.parameters.length !== 1 || !command || !ts.isIdentifier(command.name)
         || !call || !ts.isCallExpression(call) || call.questionDotToken || childNode(call.expression, "questionDotToken") || call.arguments.length !== 1) return null
-    const method = checker.getResolvedSignature(call)?.declaration
+    const method = signatureDeclarationOf(checker.getResolvedSignature(call))
     if (!method || !ts.isMethodDeclaration(method) || !method.body
-        || hfs.tierOf(method.getSourceFile().fileName) !== "domain" || !baseName(method.getSourceFile().fileName).endsWith(".service.ts")) return null
+        || hfs.tierOf(sourceFileOf(method).fileName) !== "domain" || !baseName(sourceFileOf(method).fileName).endsWith(".service.ts")) return null
     const mapping = propertyValue(checker, call.arguments[0], "idempotencyKey")
     return mappedFrom(checker, mapping, command, [["params", "idempotencyKey"], ["params", "request", "idempotencyKey"]]) ? method : null
 }
 
 /** Every reached service method is judged when that file is linted, including changed domain files. */
-const reachedByProgram = new WeakMap<ts.Program, Set<ts.Node>>()
+const reachedByProgram = foreignMemo<Set<ts.Node>>()
 const reachedServices = (checker: ts.TypeChecker, program: ts.Program, hfs: HfsView): Set<ts.Node> => {
-    const cached = reachedByProgram.get(program)
-    if (cached) return cached
+    return reachedByProgram(program, () => {
     const methods = new Set<ts.Node>()
-    for (const source of program.getSourceFiles()) {
+    for (const source of sourcesMatching(program, { paths: ["**/application/**"] })) {
         if (hfs.slotOf(source.fileName) !== "be.feature.application") continue
         const visit = (node: ts.Node): void => {
             if (ts.isClassDeclaration(node) && handledCommand(checker, hfs, node)) {
@@ -239,8 +239,8 @@ const reachedServices = (checker: ts.TypeChecker, program: ts.Program, hfs: HfsV
         }
         visit(source)
     }
-    reachedByProgram.set(program, methods)
     return methods
+    })
 }
 
 /** Genuine validators must reject empty, optional and overlong wire keys. */
@@ -248,7 +248,7 @@ const boundedKey = (checker: ts.TypeChecker, declaration: ts.Node | undefined): 
     if (!declaration || !ts.isPropertyDeclaration(declaration) || declaration.questionToken) return false
     const key = propertyName(declaration.name)
     if (key === null || !requiredString(checker, checker.getTypeAtLocation(declaration.parent), key)) return false
-    const validators = decorators(checker, declaration).filter((decorator) => decorator.called && decorator.symbol?.getDeclarations()?.some((item) => moduleOf(item, item.getSourceFile().fileName) === "class-validator"))
+    const validators = decorators(checker, declaration).filter((decorator) => decorator.called && declarationsOf(decorator.symbol).some((item) => moduleOf(item, sourceFileOf(item).fileName) === "class-validator"))
     const has = (name: string): boolean => validators.some((decorator) => decorator.symbol?.name === name)
     const bound = (name: string, accepts: (value: number) => boolean): boolean => validators.some((decorator) => {
         const first = decorator.args[0]
@@ -273,7 +273,7 @@ const propertySymbol = (checker: ts.TypeChecker, expression: ts.Node, path: read
     let symbol: ts.Symbol | undefined
     for (const name of path) {
         symbol = checker.getPropertyOfType(type, name)
-        const declaration = symbol?.valueDeclaration ?? symbol?.declarations?.[0]
+        const declaration = valueDeclarationOf(symbol) ?? declarationsOf(symbol)[0]
         if (!declaration || !symbol) return undefined
         type = checker.getTypeOfSymbolAtLocation(symbol, declaration)
     }
@@ -297,7 +297,7 @@ const mappedKeySymbol = (checker: ts.TypeChecker, mapping: Mapping | null, bindi
 /** A mapper is proved by its sole pure return expression and original argument bindings, not its function name. */
 const requestKey = (checker: ts.TypeChecker, expression: ts.Node): ts.Symbol | undefined => {
     if (!ts.isCallExpression(expression)) return mappedKeySymbol(checker, propertyValue(checker, expression, "idempotencyKey"))
-    const mapper = checker.getResolvedSignature(expression)?.declaration
+    const mapper = signatureDeclarationOf(checker.getResolvedSignature(expression))
     const body = returned(childNode(mapper, "body"))
     if (!mapper || !body || expression.questionDotToken || mapper.parameters.length !== expression.arguments.length
         || (ts.canHaveModifiers(mapper) ? ts.getModifiers(mapper) : undefined)?.some((modifier) => modifier.kind === ts.SyntaxKind.AsyncKeyword)
@@ -317,7 +317,7 @@ const constructionKey = (checker: ts.TypeChecker, construction: ts.NewExpression
     let nestedSymbol: ts.Symbol | undefined
     if (request?.base) {
         const property = checker.getPropertyOfType(checker.getTypeAtLocation(request.base), request.name)
-        const declaration = property?.valueDeclaration ?? property?.declarations?.[0]
+        const declaration = valueDeclarationOf(property) ?? declarationsOf(property)[0]
         if (declaration && property) nestedSymbol = checker.getPropertyOfType(checker.getTypeOfSymbolAtLocation(property, declaration), "idempotencyKey")
     }
     return nestedSymbol ?? (request?.expression ? requestKey(checker, request.expression)
@@ -325,26 +325,25 @@ const constructionKey = (checker: ts.TypeChecker, construction: ts.NewExpression
 }
 
 /** Only DTO key declarations that reach an effectful command carry this rule's transport obligation. */
-const keysByProgram = new WeakMap<ts.Program, Set<ts.Node>>()
+const keysByProgram = foreignMemo<Set<ts.Node>>()
 const reachedKeys = (checker: ts.TypeChecker, program: ts.Program, hfs: HfsView): Set<ts.Node> => {
-    const cached = keysByProgram.get(program)
-    if (cached) return cached
+    return keysByProgram(program, () => {
     const keys = new Set<ts.Node>()
-    for (const source of program.getSourceFiles()) {
+    for (const source of sourcesMatching(program, { paths: ["**/transport/**"] })) {
         if (!isTransportSlot(hfs.slotOf(source.fileName))) continue
         const visit = (node: ts.Node): void => {
             if (ts.isNewExpression(node)) {
-                const command = valueSymbol(checker, node.expression)?.getDeclarations()?.find(ts.isClassDeclaration)
+                const command = declarationsOf(valueSymbol(checker, node.expression)).find(ts.isClassDeclaration)
                 if (command && effectful(checker, hfs, command)) {
-                    for (const declaration of constructionKey(checker, node)?.getDeclarations() ?? []) keys.add(declaration)
+                    for (const declaration of declarationsOf(constructionKey(checker, node))) keys.add(declaration)
                 }
             }
             ts.forEachChild(node, visit)
         }
         visit(source)
     }
-    keysByProgram.set(program, keys)
     return keys
+    })
 }
 
 /** Effectful commands carry a bounded client key to the one atomic domain inbox execution. */
@@ -420,10 +419,10 @@ export const mutationIdempotent: RuleModule = {
             NewExpression(node) {
                 if (!isTransportSlot(slot)) return
                 const construction = toTs(node)
-                const command = valueSymbol(checker, construction.expression)?.getDeclarations()?.find(ts.isClassDeclaration)
+                const command = declarationsOf(valueSymbol(checker, construction.expression)).find(ts.isClassDeclaration)
                 if (!command || !effectful(checker, hfs, command)) return
-                const declarations = constructionKey(checker, construction)?.getDeclarations() ?? []
-                const localProperty = declarations.some((declaration) => ts.isPropertyDeclaration(declaration) && declaration.getSourceFile() === construction.getSourceFile())
+                const declarations = declarationsOf(constructionKey(checker, construction))
+                const localProperty = declarations.some((declaration) => ts.isPropertyDeclaration(declaration) && sourceFileOf(declaration) === sourceFileOf(construction))
                 if (!localProperty && !declarations.some((declaration) => boundedKey(checker, declaration))) context.report({ node, messageId: "validation" })
             },
         }

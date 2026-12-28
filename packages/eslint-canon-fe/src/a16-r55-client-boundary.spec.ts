@@ -18,9 +18,6 @@ import { projectFixture } from '../../eslint-canon-be/fixtures/project/tester.ts
 import {
   clientNoServerImport,
   noDangerousHtml,
-  serverModuleMarksServerOnly,
-  useClientOnlyAtBoundary,
-  webStorageOnlyInModules,
 } from './client-boundary.ts';
 import { rules as graphRules } from './project-graph.ts';
 import { PACKAGE_ENTRY_DECLARATION, PACKAGE_ENTRY_FILES } from '../fixtures/typed/package-entries.ts';
@@ -36,20 +33,6 @@ const named = (published: Rules, rule: string): Rule => {
 test(`R55: valid and invalid client boundaries and browser surfaces`, (t) => {
   const fixture = projectFixture({ profile: 'fe' });
   t.after(fixture.cleanup);
-  canonTester(fixture.tester).run('use-client-only-at-boundary', useClientOnlyAtBoundary, {
-    valid: [
-      { filename: fixture.at('apps/web/src/components/blocks/Feed/index.tsx'), code: '"use client"; export const Feed = () => null;' },
-      { filename: fixture.at('apps/web/src/features/pages/Home/index.tsx'), code: 'export const Home = () => null;' },
-      // A page owner stays a server component and renders the client block that carries the directive.
-      { filename: fixture.at('apps/web/src/features/pages/Home/index.tsx'), code: 'import { Feed } from "@/components/blocks/Feed"; export const Home = () => <Feed />;' },
-    ],
-    invalid: [
-      { filename: fixture.at('apps/web/src/features/pages/Home/index.tsx'), code: '"use client"; export const Home = () => null;', errors: [{ messageId: 'slot', data: { slot: 'page owner' } }] },
-      { filename: fixture.at('apps/web/src/features/layouts/Shell/index.tsx'), code: '"use client"; export const Shell = () => null;', errors: [{ messageId: 'slot', data: { slot: 'layout owner' } }] },
-      { filename: fixture.at('apps/web/src/app/page.tsx'), code: '"use client"; export default function Page() { return null; }', errors: [{ messageId: 'slot' }] },
-      { filename: fixture.at('apps/web/src/components/blocks/Feed/component.tsx'), code: '"use client"; export const FeedView = () => null;', errors: [{ messageId: 'elsewhere' }] },
-    ],
-  });
   canonTester(fixture.tester).run('client-no-server-import', clientNoServerImport, {
     valid: [
       { filename: fixture.at('apps/web/src/components/blocks/Feed/index.tsx'), code: '"use client"; import type { NextRequest } from "next/server";' },
@@ -58,25 +41,6 @@ test(`R55: valid and invalid client boundaries and browser surfaces`, (t) => {
     invalid: [
       { filename: fixture.at('apps/web/src/components/blocks/Feed/index.tsx'), code: '"use client"; import { headers } from "next/headers";', errors: [{ messageId: 'server' }] },
       { filename: fixture.at('apps/web/src/components/blocks/Feed/index.tsx'), code: '"use client"; import fs from "node:fs";', errors: [{ messageId: 'server' }] },
-    ],
-  });
-  canonTester(fixture.tester).run('server-module-marks-server-only', serverModuleMarksServerOnly, {
-    valid: [
-      { filename: fixture.at('apps/web/src/modules/session/read-session.ts'), code: 'import "server-only"; import { headers } from "next/headers"; export const readSession = () => headers();' },
-      { filename: fixture.at('apps/web/src/modules/session/read-session.ts'), code: 'import type { NextRequest } from "next/server"; export type SessionRequest = NextRequest;' },
-    ],
-    invalid: [
-      { filename: fixture.at('apps/web/src/modules/session/read-session.ts'), code: 'import { headers } from "next/headers"; export const readSession = () => headers();', errors: [{ messageId: 'mark' }] },
-      { filename: fixture.at('apps/web/src/modules/session/read-session.ts'), code: 'import { headers } from "next/headers"; import "server-only"; export const readSession = () => headers();', errors: [{ messageId: 'mark' }] },
-    ],
-  });
-  canonTester(fixture.tester).run('web-storage-only-in-modules', webStorageOnlyInModules, {
-    valid: [
-      { filename: fixture.at('apps/web/src/modules/storage/index.ts'), code: 'export const readTheme = () => window.localStorage.getItem("theme");' },
-    ],
-    invalid: [
-      { filename: fixture.at('apps/web/src/components/blocks/Feed/index.tsx'), code: 'const theme = window.localStorage.getItem("theme");', errors: [{ messageId: 'storage' }] },
-      { filename: fixture.at('apps/web/src/hooks/session/useSession.ts'), code: 'sessionStorage.setItem("session", "value");', errors: [{ messageId: 'storage' }] },
     ],
   });
   canonTester(fixture.tester).run('no-dangerous-html', noDangerousHtml, {

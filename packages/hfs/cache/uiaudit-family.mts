@@ -49,11 +49,11 @@ function slotsOf(repoRoot: string): (file: string) => { renders: boolean; slot: 
   } catch { return () => ({ renders: true, slot: null }); }
 }
 
-/** The screens `changed` (app-root relative files since the base) touches, judged against their audits. `base` null (no base) judges nothing. */
-export function uiAuditFindings({ repoRoot, changed, base }: { repoRoot: string; changed: readonly string[]; base: string | null }): { findings: CheckFinding[]; touched: string[]; grandfathered: number; pending?: string[]; capped?: string[] } {
+/** Explicit targets count whole, even without a base. An ordinary run without a base has no diff to judge. */
+export function uiAuditFindings({ repoRoot, changed, base, explicit = false }: { repoRoot: string; changed: readonly string[]; base: string | null; explicit?: boolean }): { findings: CheckFinding[]; touched: string[]; grandfathered: number; pending?: string[]; capped?: string[] } {
   const findings: CheckFinding[] = [];
   const touched: string[] = [];
-  if (base === null || changed.length === 0) return { findings, touched, grandfathered: 0 };
+  if ((!explicit && base === null) || changed.length === 0) return { findings, touched, grandfathered: 0 };
   let params;
   try { params = galleryParams(); } catch { return { findings, touched, grandfathered: 0 }; }
   const { screens } = galleryScreens(repoRoot, params);
@@ -70,13 +70,13 @@ export function uiAuditFindings({ repoRoot, changed, base }: { repoRoot: string;
   const slotOf = slotsOf(repoRoot);
   // a reached module that is no barrel counts only for the names the screen takes from it that changed since the base (symbol-diff.mts); a side-effect import, a module the diff cannot read and a new one count whole
   const diffs = new Map<string, SymbolDiff>();
-  const baseResolves = git(repoRoot, ['rev-parse', '--verify', '--quiet', `${base as string}^{commit}`]).ok;
+  const baseResolves = !explicit && git(repoRoot, ['rev-parse', '--verify', '--quiet', `${base as string}^{commit}`]).ok;
   const diffOf = (ts: NonNullable<ReturnType<typeof typescriptOf>>, file: string): SymbolDiff => {
     let known = diffs.get(file);
     if (known === undefined) {
-      const before = git(repoRoot, ['show', `${base as string}:${file}`]);
+      const before = baseResolves ? git(repoRoot, ['show', `${base as string}:${file}`]) : undefined;
       // a base text that cannot be read for a base that resolves is a file the base did not have; with no resolvable base nothing can be compared, so the file counts whole
-      known = baseResolves ? changedSymbols(ts, file, before.ok ? before.stdout : null, headText(repoRoot, file)) : { all: true, names: new Set<string>() };
+      known = before ? changedSymbols(ts, file, before.ok ? before.stdout : null, headText(repoRoot, file)) : { all: true, names: new Set<string>() };
       diffs.set(file, known);
     }
     return known;
@@ -86,8 +86,8 @@ export function uiAuditFindings({ repoRoot, changed, base }: { repoRoot: string;
   const catalogAffects = (ts: NonNullable<ReturnType<typeof typescriptOf>>, catalog: string, reached: ReadonlySet<string>): boolean => {
     let diff = catalogDiffs.get(catalog);
     if (diff === undefined) {
-      const before = git(repoRoot, ['show', `${base as string}:${catalog}`]);
-      diff = baseResolves ? catalogDiff(before.ok ? before.stdout : null, headText(repoRoot, catalog)) : { all: true, keys: new Set<string>() };
+      const before = baseResolves ? git(repoRoot, ['show', `${base as string}:${catalog}`]) : undefined;
+      diff = before ? catalogDiff(before.ok ? before.stdout : null, headText(repoRoot, catalog)) : { all: true, keys: new Set<string>() };
       catalogDiffs.set(catalog, diff);
     }
     if (diff.all) return true;

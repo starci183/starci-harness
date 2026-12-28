@@ -1,7 +1,7 @@
 // The committed check cache is a function of the commit (contexts/lane/cache/machine-local.yaml): two checkouts of one commit write
 // byte-identical records into .starcistacks/cache whatever each built or fetched. One checkout is clean; the other has what a framework build leaves (a
 // git-ignored environment declaration that imports the build folder's route types, the types themselves, one of them ill-typed) and remote refs that
-// moved (origin/dev and origin/main at another commit). Both run the structure pass, the types family with the real tsc, the db family and a project
+// moved (origin/dev and origin/main at another commit). Both run the structure pass, the types family with the real tsc and a project
 // check that names a ref, then their committed caches are compared byte for byte; the ref-keyed verdicts are kept machine-local in the tool cache.
 import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,7 +14,6 @@ import { silentProgress } from '../cache/progress.mjs';
 import { createDiskSession } from '../cache/session.mjs';
 import { runTypesForApp } from '../cache/app-families.mjs';
 import { createTscRunner } from '../cache/types-family.mjs';
-import { runDbFamily, DB_FOLDER } from '../cache/db-family.mjs';
 import { runProjectChecks } from '../cache/project-checks.mjs';
 import { VERDICT_FOLDER } from '../cache/check-verdicts.mjs';
 import { sideKey, untrackedProgramInputs } from '../cache/side-key.mjs';
@@ -96,7 +95,6 @@ async function check(root: string): Promise<{ written: readonly string[]; remove
   await structurePass(session, { repoRoot: root, tracked, hfs: true, secrets: false, presets: bundledPresets(), machine, execute: analysisNode(), harness: { version: '0.0.0' } });
   const tsc = createTscRunner({ appRoot: root, typescriptFrom: path.join(root, 'package.json'), execute: nativeTestNode });
   const types = await runTypesForApp(session, { repoRoot: root, tracked, env, tsc });
-  await runDbFamily(session, { repoRoot: root, tracked });
   await runProjectChecks({ repoRoot: root, env, session, run: async () => ({ status: 0, stdout: '', stderr: '' }) });
   const flushed = session.flush();
   assert.deepEqual(flushed.warnings, []);
@@ -129,11 +127,8 @@ test('a checkout of the cache-warm commit with build artifacts and moved remote 
   }
   const files = [...committedCache(clean).keys()];
   assert.ok(files.some((file) => file.startsWith('check/types/')), `the types family recorded: ${files.join(', ')}`);
-  assert.ok(!files.some((file) => file.startsWith(`${DB_FOLDER}/`)), 'the db record is machine-local, never committed');
   const verdicts = [...committedCache(clean)].filter(([file]) => file.startsWith(`${VERDICT_FOLDER}/`)).map(([, text]) => text).join('');
   assert.ok(!verdicts.includes('project-check/published-seed'), 'a verdict keyed on a ref is machine-local, never committed');
-  const kept = fs.readdirSync(path.join(clean, 'node_modules', '.tool-cache'), { recursive: true, encoding: 'utf8' }).map((name) => name.split(path.sep).join('/'));
-  assert.ok(kept.some((name) => name.endsWith('local-records/check/db.jsonl')), `the db record is kept locally: ${kept.join(', ')}`);
 
   // Another checkout of that commit, after a framework build and with other remote refs fetched.
   const built = checkout(t, clean);
@@ -175,34 +170,4 @@ test('a side key stands for generated code by its codegen inputs, so the gate re
   assert.equal(sideKey(root, index(), 'fe').key, before.key, 'a tree whose codegen has not run yet has the same key');
   write(root, 'contracts/schema.graphql', 'type Query { notes: String }\n');
   assert.notEqual(sideKey(root, index(), 'fe').key, before.key, 'a changed codegen input re-keys the side');
-});
-
-test('a new invalid database path cannot hide behind a warm SQL result', async t => {
-  const { remote } = origin(t);
-  const root = checkout(t, remote);
-  const run = async () => {
-    const tracked = trackedFiles(root);
-    const env = { STARCI_CACHE_HOME: path.join(root, 'node_modules', '.tool-cache') };
-    const session = createDiskSession({ root, tracked, env, progress: silentProgress, journalRoot: false, fingerprint: PORTABLE });
-    const result = await runDbFamily(session, { repoRoot: root, tracked });
-    assert.deepEqual(session.flush().warnings, []);
-    return result;
-  };
-  await run();
-  assert.equal((await run()).report.checked, 0);
-  for (const file of ['supabase', 'outside.sql']) {
-    write(root, file, 'not a migration');
-    git(root, ['add', file]);
-    const changed = await run();
-    assert.ok(changed.findings.some(item => item.code === 'DB_MIGRATION_PATH' && item.path === file), file);
-    assert.match(changed.report.reason, /SQL analysis reused/u);
-    assert.equal(changed.report.checked, 1);
-    const repeat = await run();
-    assert.deepEqual(repeat.findings, changed.findings);
-    assert.equal(repeat.report.checked, 0);
-    commit(root, 'add ' + file);
-    const committed = await run();
-    assert.deepEqual(committed.findings, changed.findings);
-    assert.equal(committed.report.checked, 0, 'a commit of a path violation leaves the SQL inputs unchanged');
-  }
 });

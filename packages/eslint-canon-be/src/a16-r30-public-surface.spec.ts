@@ -9,20 +9,10 @@
 // proves: ARCH_PACKAGE_EXPORT_BYPASS
 // proves: ARCH_PACKAGE_EXPORT_BYPASS
 import test from "node:test"
-import { appDeclaration } from "../fixtures/app.ts"
-import { at, BE_DECLARATION, ruleTester, TYPED_ROOT } from "../fixtures/typed/tester.ts"
 import { projectFixture } from "../fixtures/project/tester.ts"
-import { hfsFromDeclaration } from "./lib/hfs.ts"
-import { importOwnerEntry, noFolderReexport, noRelativeCapabilityEscape, noSelfModuleAlias } from "./module-layering.ts"
 import { rules as beGraphRules } from "./project-graph.ts"
 import { fePlugin } from "../fixtures/sibling-canon.ts"
 import { ruleNamed } from "../fixtures/rule-tester.ts"
-
-const plan = at("src/modules/domain/plan/plan.service.ts")
-const planIndex = at("src/modules/domain/plan/index.ts")
-const integrationIndex = at("src/modules/integrations/data-sources/index.ts")
-const feature = at("src/features/api/checkout/application/place.handler.ts")
-const namedExports = (count: number) => "export { " + Array.from({ length: count }, (_, index) => "Name" + index).join(", ") + " } from './names'"
 
 /** The text of a fixture file the test wrote (a missing one is a broken fixture, not a case). */
 const fileCode = (files: Readonly<Record<string, string>>, rel: string): string => {
@@ -59,45 +49,6 @@ const packageFiles = (profile: "be" | "fe") => ({
     "packages/ui/src/public/index.ts": "export const Public = 1\n",
     "packages/ui/src/private/index.ts": "export const Private = 1\n",
 })
-
-test(`R30 accepts valid owner entries and rejects invalid public-surface syntax`, () => {
-      const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
-      const tester = ruleTester({ root: TYPED_ROOT, hfs })
-      tester.run("import-owner-entry", importOwnerEntry, {
-          valid: [
-              { filename: feature, code: "import { Plan } from '@modules/domain/plan'" },
-              { filename: plan, code: "import { Plan } from './plan.contracts'" },
-          ],
-          invalid: [
-              { filename: feature, code: "import { Plan } from '@modules/domain/plan/plan.service'", errors: [{ messageId: "deep" }] },
-              { filename: feature, code: "import { Plan } from '@modules/domain'", errors: [{ messageId: "barrel" }] },
-              { filename: plan, code: "import { Plan } from './index'", errors: [{ messageId: "ownIndex" }] },
-          ],
-      })
-      tester.run("no-self-module-alias", noSelfModuleAlias, {
-          valid: [{ filename: plan, code: "import { Plan } from './plan.contracts'" }],
-          invalid: [{ filename: plan, code: "import { Plan } from '@modules/domain/plan'", errors: [{ messageId: "self" }] }],
-      })
-      tester.run("no-relative-capability-escape", noRelativeCapabilityEscape, {
-          valid: [{ filename: plan, code: "import { Plan } from './plan.contracts'" }],
-          invalid: [{ filename: plan, code: "import { Task } from '../task/task.service'", errors: [{ messageId: "escape" }] }],
-      })
-      tester.run("no-folder-reexport", noFolderReexport, {
-          valid: [
-              { filename: planIndex, code: "export { Plan } from './plan.service'\nexport type { PlanSummary } from './plan.contracts'" },
-              { filename: planIndex, code: namedExports(60) },
-              { filename: integrationIndex, code: namedExports(80) },
-          ],
-          invalid: [
-              { filename: plan, code: "export * from './'", errors: [{ messageId: "bareSpecifier" }] },
-              { filename: planIndex, code: "export * from './plan.service'", errors: [{ messageId: "indexBarrel" }] },
-              { filename: planIndex, code: "export const Plan = 1", errors: [{ messageId: "onlyNamedExports" }] },
-              { filename: at("src/modules/domain/plan/persistence/index.ts"), code: "export { Plan } from './plan.entity'", errors: [{ messageId: "nestedIndex" }] },
-              { filename: planIndex, code: namedExports(61), errors: [{ messageId: "tooWide", data: { count: 61, max: 60 } }] },
-              { filename: integrationIndex, code: namedExports(81), errors: [{ messageId: "tooWide", data: { count: 81, max: 80 } }] },
-          ],
-      })
-  })
 
   test(`R30 BE accepts valid public imports and rejects invalid owner bypass and export star`, t => {
       const files = {

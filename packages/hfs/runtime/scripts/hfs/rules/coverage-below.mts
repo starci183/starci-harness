@@ -68,7 +68,7 @@ function recordData(record: Parsed, tag: string, value: Parsed, line: number, pr
 }
 
 /** Parse conventional lcov records without executing or reading any referenced source path. */
-function parseLcov(text: string) {
+export function parseLcov(text: string) {
   const records: Parsed[] = [];
   const problems = [];
   let current: Parsed = null;

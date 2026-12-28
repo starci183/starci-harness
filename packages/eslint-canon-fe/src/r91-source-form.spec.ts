@@ -11,14 +11,7 @@ import { projectFixture } from "../../eslint-canon-be/fixtures/project/tester.ts
 import { at, FE_DECLARATION, fixtureHfs, canonTester } from "../fixtures/typed/tester.ts"
 import { noEmojiInSource, noVietnameseInSource, requireExportJsdoc } from "./comments.ts"
 import {
-  exportMatchesFolder,
-  monorepoTierBelongsToItsSide,
-  noHelperFolderInComponents,
   noRuntimeNamespace,
-  routeSlotFixedName,
-  routeTreeHoldsRoutesOnly,
-  sourceTierMarkerMatchesFolder,
-  surfaceFolderTwoFilesOnly,
 } from "./file-layout.ts"
 import { handlerOnPrefix, noDirectConstAlias, preferArrowExport } from "./naming.ts"
 import { rules as graphRules } from "./project-graph.ts"
@@ -28,9 +21,6 @@ const frontendSourceLayout = graphRules["frontend-source-layout"]
 assert.ok(frontendSourceLayout, "the R91 rules are published")
 
 const LEAF = at("apps/web/src/components/leaves/Text/index.tsx")
-const BRANCH = at("apps/web/src/components/branches/ModalBranch/index.tsx")
-const PAGE = at("apps/web/src/features/pages/HomePage/index.tsx")
-const ROUTE = at("apps/web/src/app/[locale]/page.tsx")
 
 test(`R91 accepts valid source and rejects invalid authoring`, () => {
   const hfs = fixtureHfs(FE_DECLARATION)
@@ -50,37 +40,9 @@ test(`R91 accepts valid source and rejects invalid authoring`, () => {
     valid: [{ filename: LEAF, code: 'const message = "Deadline passed"' }],
     invalid: [{ filename: LEAF, code: 'const message = "h\u1ea1n cu\u1ed1i"', errors: [{ messageId: "vietnamese" }] }],
   })
-  tester.run("source-tier-marker-matches-folder", sourceTierMarkerMatchesFolder, {
-    valid: [{ filename: BRANCH, code: "export const meta = { shape: 'branch' } as const" }],
-    invalid: [{ filename: BRANCH, code: "export const meta = { shape: 'shell' } as const", errors: [{ messageId: "mismatch" }] }],
-  })
-  tester.run("surface-folder-two-files-only", surfaceFolderTwoFilesOnly, {
-    valid: [{ filename: PAGE, code: "export const HomePage = () => null" }],
-    invalid: [{ filename: at("apps/web/src/features/pages/HomePage/helper.ts"), code: "export const helper = () => null", errors: [{ messageId: "extra" }] }],
-  })
-  tester.run("route-tree-holds-routes-only", routeTreeHoldsRoutesOnly, {
-    valid: [{ filename: ROUTE, code: "const Page = () => null; export default Page" }],
-    invalid: [{ filename: at("apps/web/src/app/[locale]/helper.ts"), code: "export const helper = () => null", errors: [{ messageId: "stray" }] }],
-  })
-  tester.run("route-slot-fixed-name", routeSlotFixedName, {
-    valid: [{ filename: ROUTE, code: "const Page = () => null; export default Page" }],
-    invalid: [{ filename: ROUTE, code: "const LandingPage = () => null; export default LandingPage", errors: [{ messageId: "wrong" }] }],
-  })
-  tester.run("no-helper-folder-in-components", noHelperFolderInComponents, {
-    valid: [{ filename: at("apps/web/src/modules/utils/format.ts"), code: "export const format = () => null" }],
-    invalid: [{ filename: at("apps/web/src/components/leaves/Text/utils/format.ts"), code: "export const format = () => null", errors: [{ messageId: "helper" }] }],
-  })
-  tester.run("export-matches-folder", exportMatchesFolder, {
-    valid: [{ filename: LEAF, code: "export const Text = () => null" }],
-    invalid: [{ filename: LEAF, code: "export const Paragraph = () => null", errors: [{ messageId: "mismatch" }] }],
-  })
   tester.run("no-runtime-namespace", noRuntimeNamespace, {
     valid: ["export const CardRoot = () => null; export const CardHeader = () => null"],
     invalid: [{ code: "export const Card = { Root: CardRoot, Header: CardHeader }", errors: [{ messageId: "namespace" }] }],
-  })
-  tester.run("monorepo-tier-belongs-to-its-side", monorepoTierBelongsToItsSide, {
-    valid: [{ filename: at("packages/app-ui/src/leaves/Text/index.tsx"), code: "export const Text = () => null" }],
-    invalid: [{ filename: LEAF, code: "export const Text = () => null", errors: [{ messageId: "vocabularyInApp" }] }],
   })
   tester.run("prefer-arrow-export", preferArrowExport, {
     valid: ["export const Text = () => null"],

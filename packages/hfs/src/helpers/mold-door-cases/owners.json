@@ -1,0 +1,1727 @@
+[
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/api/checkout/transport/message/order-placed.consumer.ts",
+  "code": "import { Injectable } from \"@nestjs/common\"\nimport type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\"\nimport { InstallationChangedEvent, OrderPlacedEvent } from \"@modules/events/order\"\n@Injectable()\nexport class OrderPlacedConsumer implements EventConsumer<OrderPlacedEvent> {\n readonly event = OrderPlacedEvent\n async handle(delivery: EventDelivery<OrderPlacedEvent>): Promise<void> { void delivery.eventId } }"
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/modules/domain/order/placing.service.ts",
+  "code": "export class NotAConsumer { handle(): void {} }"
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/reactors/installation-sync/transport/message/installation-changed.consumer.ts",
+  "code": "import { Injectable } from \"@nestjs/common\"\nimport type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\"\nimport { InstallationChangedEvent, OrderPlacedEvent } from \"@modules/events/order\"\nexport class InstallationChangedConsumer implements EventConsumer<InstallationChangedEvent> {\n readonly event = InstallationChangedEvent\n async handle(delivery: EventDelivery<InstallationChangedEvent>): Promise<void> { void delivery.eventId } }"
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/reactors/installation-sync/transport/message/installation_changed.consumer.ts",
+  "code": "import { Injectable } from \"@nestjs/common\"\nimport type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\"\nimport { InstallationChangedEvent, OrderPlacedEvent } from \"@modules/events/order\"\nexport class InstallationChangedConsumer implements EventConsumer<InstallationChangedEvent> {\n readonly event = InstallationChangedEvent\n async handle(delivery: EventDelivery<InstallationChangedEvent>): Promise<void> { void delivery.eventId } }",
+  "ids": [
+   "stem"
+  ]
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/api/checkout/application/order-placed.consumer.ts",
+  "code": "import { Injectable } from \"@nestjs/common\"\nimport type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\"\nimport { InstallationChangedEvent, OrderPlacedEvent } from \"@modules/events/order\"\nexport class OrderPlacedConsumer implements EventConsumer<OrderPlacedEvent> {\n readonly event = OrderPlacedEvent\n async handle(delivery: EventDelivery<OrderPlacedEvent>): Promise<void> { void delivery.eventId } }",
+  "ids": [
+   "placement"
+  ]
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/api/checkout/transport/message/placed.consumer.ts",
+  "code": "import { Injectable } from \"@nestjs/common\"\nimport type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\"\nimport { InstallationChangedEvent, OrderPlacedEvent } from \"@modules/events/order\"\nexport class PlacedConsumer implements EventConsumer<OrderPlacedEvent> {\n readonly event = OrderPlacedEvent\n async handle(delivery: EventDelivery<OrderPlacedEvent>): Promise<void> { void delivery.eventId } }",
+  "ids": [
+   "stem"
+  ]
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/api/checkout/transport/message/order-placed.consumer.ts",
+  "code": "import { Injectable } from \"@nestjs/common\"\nimport type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\"\nimport { InstallationChangedEvent, OrderPlacedEvent } from \"@modules/events/order\"\nexport class OrderPlacedConsumer implements EventConsumer<OrderPlacedEvent> {\n readonly event = OrderPlacedEvent\n async handle(delivery: EventDelivery<OrderPlacedEvent>): Promise<void> { void delivery.attempt } }",
+  "ids": [
+   "noEventId"
+  ]
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/api/checkout/transport/message/order-placed.consumer.ts",
+  "code": "import { Injectable } from \"@nestjs/common\"\nimport type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\"\nimport { InstallationChangedEvent, OrderPlacedEvent } from \"@modules/events/order\"\nexport class OrderPlacedConsumer implements EventConsumer<OrderPlacedEvent> {\n readonly event = { eventName: \"order.placed\", version: 1, parse: OrderPlacedEvent.parse }\n async handle(delivery: EventDelivery<OrderPlacedEvent>): Promise<void> { void delivery.eventId } }",
+  "ids": [
+   "eventUnknown"
+  ]
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/api/checkout/transport/message/order-placed.consumer.ts",
+  "code": "export class Plain { run(): number { return 1 } }",
+  "ids": [
+   "notConsumer"
+  ]
+ },
+ {
+  "rule": "event-dedupe-key",
+  "file": "src/modules/events/billing/order-paid.event.ts",
+  "code": "import { BaseEvent } from \"@modules/platform/event-bus\"\nimport type { EventPayload } from \"@modules/platform/event-bus\"\nexport interface OrderPaidPayload { readonly dedupeKey: string; readonly orderId: string }\nexport class OrderPaidEvent extends BaseEvent {\n    readonly eventId = \"e\"\n    readonly eventName = \"billing.order-paid\"\n    constructor(readonly payload: OrderPaidPayload) { super() }\n}\n"
+ },
+ {
+  "rule": "event-dedupe-key",
+  "file": "src/modules/events/billing/order-paid.event.ts",
+  "code": "import { BaseEvent } from \"@modules/platform/event-bus\"\nimport type { EventPayload } from \"@modules/platform/event-bus\"\ninterface OrderPaidPayload extends EventPayload { readonly orderId: string }\nexport class OrderPaidEvent extends BaseEvent {\n    readonly eventId = \"e\"\n    readonly eventName = \"billing.order-paid\"\n    constructor(readonly payload: OrderPaidPayload) { super() }\n}\n"
+ },
+ {
+  "rule": "event-dedupe-key",
+  "file": "src/modules/events/billing/order-paid.event.ts",
+  "code": "import { BaseEvent } from \"@modules/platform/event-bus\"\nimport type { EventPayload } from \"@modules/platform/event-bus\"\n\nexport class OrderPaidEvent extends BaseEvent {\n    readonly eventId = \"e\"\n    readonly eventName = \"billing.order-paid\"\n    constructor(readonly payload: { readonly dedupeKey: string }) { super() }\n}\n"
+ },
+ {
+  "rule": "event-dedupe-key",
+  "file": "src/modules/events/billing/order-paid.event.ts",
+  "code": "import { BaseEvent } from \"@modules/platform/event-bus\"\nimport type { EventPayload } from \"@modules/platform/event-bus\"\n\nexport class OrderPaidEvent extends BaseEvent {\n    readonly eventId = \"e\"\n    readonly eventName = \"billing.order-paid\"\n    constructor(readonly payload: EventPayload & { readonly orderId: string }) { super() }\n}\n"
+ },
+ {
+  "rule": "event-dedupe-key",
+  "file": "src/modules/events/billing/order-paid.event.ts",
+  "code": "import { BaseEvent } from \"@modules/platform/event-bus\"\nimport type { EventPayload } from \"@modules/platform/event-bus\"\ninterface Keyed { readonly dedupeKey: string }\ntype Paid = Keyed & { readonly orderId: string }\nexport class OrderPaidEvent extends BaseEvent {\n    readonly eventId = \"e\"\n    readonly eventName = \"billing.order-paid\"\n    constructor(readonly payload: Paid) { super() }\n}\n"
+ },
+ {
+  "rule": "event-dedupe-key",
+  "file": "src/modules/events/stripe/stripe-delivery-recorded.event.ts",
+  "code": "import { BaseEvent, type ParsedEvent } from \"@modules/platform/event-bus\"\n\n/** A durable receipt reference; processing reads the provider payload after the intake commits. */\nexport interface StripeDeliveryRecordedPayload {\n    /** The business key a consumer's inbox claims: the receipt, once per consumer however often it is delivered. */\n    readonly dedupeKey: string\n    readonly receiptId: string\n}\n\n/** Version 1 of `stripe.delivery-recorded`, published once by the provider inbox intake. */\nexport class StripeDeliveryRecordedEvent extends BaseEvent {\n    static readonly eventName: string = \"stripe.delivery-recorded\"\n    static readonly version = 1\n\n    readonly eventName: string = StripeDeliveryRecordedEvent.eventName\n\n    private constructor(\n        readonly eventId: string,\n        readonly payload: StripeDeliveryRecordedPayload,\n    ) {\n        super()\n    }\n\n    /** The receipt identity is stable across redeliveries and distinct from a consumer's inbox source. */\n    static create(payload: Omit<StripeDeliveryRecordedPayload, \"dedupeKey\">): StripeDeliveryRecordedEvent {\n        return new StripeDeliveryRecordedEvent(payload.receiptId, { dedupeKey: payload.receiptId, receiptId: payload.receiptId })\n    }\n\n    /** Reads the event envelope; malformed deliveries never reach a processing consumer. */\n    static parse(envelope: unknown): ParsedEvent<StripeDeliveryRecordedEvent> {\n        if (typeof envelope !== \"object\" || envelope === null || !(\"eventId\" in envelope) || !(\"payload\" in envelope)) return null\n        const { eventId, payload } = envelope\n        if (typeof eventId !== \"string\" || !eventId.trim() || typeof payload !== \"object\" || payload === null || !(\"receiptId\" in payload)) return null\n        if (typeof payload.receiptId !== \"string\" || !payload.receiptId.trim()) return null\n        return new StripeDeliveryRecordedEvent(eventId, { dedupeKey: payload.receiptId, receiptId: payload.receiptId })\n    }\n}\n"
+ },
+ {
+  "rule": "event-dedupe-key",
+  "file": "src/modules/domain/billing/order.contracts.ts",
+  "code": "import { BaseEvent } from \"@modules/platform/event-bus\"\nimport type { EventPayload } from \"@modules/platform/event-bus\"\n\nexport class OrderPaidEvent extends BaseEvent {\n    readonly eventId = \"e\"\n    readonly eventName = \"billing.order-paid\"\n    constructor(readonly payload: { readonly orderId: string }) { super() }\n}\n"
+ },
+ {
+  "rule": "event-dedupe-key",
+  "file": "src/modules/events/billing/order-paid.event.ts",
+  "code": "import { BaseEvent } from \"@modules/platform/event-bus\"\nimport type { EventPayload } from \"@modules/platform/event-bus\"\nexport interface OrderPaidPayload { readonly orderId: string }\nexport class OrderPaidEvent extends BaseEvent {\n    readonly eventId = \"e\"\n    readonly eventName = \"billing.order-paid\"\n    constructor(readonly payload: OrderPaidPayload) { super() }\n}\n",
+  "ids": [
+   "missing"
+  ]
+ },
+ {
+  "rule": "event-dedupe-key",
+  "file": "src/modules/events/billing/order-paid.event.ts",
+  "code": "import { BaseEvent } from \"@modules/platform/event-bus\"\nimport type { EventPayload } from \"@modules/platform/event-bus\"\n\nexport class OrderPaidEvent extends BaseEvent {\n    readonly eventId = \"e\"\n    readonly eventName = \"billing.order-paid\"\n    constructor(readonly payload: { readonly orderId: string }) { super() }\n}\n",
+  "ids": [
+   "missing"
+  ]
+ },
+ {
+  "rule": "event-dedupe-key",
+  "file": "src/modules/events/billing/order-paid.event.ts",
+  "code": "import { BaseEvent } from \"@modules/platform/event-bus\"\nimport type { EventPayload } from \"@modules/platform/event-bus\"\n\nexport class OrderPaidEvent extends BaseEvent {\n    readonly eventId = \"e\"\n    readonly eventName = \"billing.order-paid\"\n    constructor(readonly payload: ImportedPayload) { super() }\n}\n",
+  "ids": [
+   "missing"
+  ]
+ },
+ {
+  "rule": "event-dedupe-key",
+  "file": "src/modules/events/billing/order-paid.event.ts",
+  "code": "import { BaseEvent } from \"@modules/platform/event-bus\"\nimport type { EventPayload } from \"@modules/platform/event-bus\"\nexport class OrderPaidEvent extends BaseEvent {\n    readonly eventId = \"e\"\n    readonly eventName = \"billing.order-paid\"\n    readonly payload = { orderId: \"o\" }\n}\n",
+  "ids": [
+   "missing"
+  ]
+ },
+ {
+  "rule": "projection-write-owner",
+  "file": "src/modules/projections/user-score/scratch.projection.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { UserScoreProjectionEntity } from \"@modules/projections/user-score/user-score.projection-entity\"\nexport const recompute = (manager: EntityManager) => manager.update(UserScoreProjectionEntity, { userId: \"a\" }, { total: 1 })"
+ },
+ {
+  "rule": "projection-write-owner",
+  "file": "src/modules/projections/user-score/scratch.projection.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { UserScoreProjectionEntity } from \"@modules/projections/user-score/user-score.projection-entity\"\nexport const wipe = (manager: EntityManager) => manager.delete(UserScoreProjectionEntity, {})"
+ },
+ {
+  "rule": "projection-write-owner",
+  "file": "src/modules/projections/user-score/scratch.projection.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { UserScoreProjectionEntity } from \"@modules/projections/user-score/user-score.projection-entity\"\nexport const read = (manager: EntityManager) => manager.find(UserScoreProjectionEntity, {})"
+ },
+ {
+  "rule": "projection-write-owner",
+  "file": "src/modules/domain/order/placing.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { UserScoreProjectionEntity } from \"@modules/projections/user-score/user-score.projection-entity\"\nexport const read = (manager: EntityManager) => manager.find(UserScoreProjectionEntity, {})"
+ },
+ {
+  "rule": "projection-write-owner",
+  "file": "src/modules/domain/order/placing.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { OrderEntity } from \"./persistence/entities/order.entity\"\nexport const w = (manager: EntityManager) => manager.update(OrderEntity, { id: \"a\" }, { status: \"x\" })"
+ },
+ {
+  "rule": "projection-write-owner",
+  "file": "src/tests/world/use-test-world.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { UserScoreProjectionEntity } from \"@modules/projections/user-score/user-score.projection-entity\"\nexport const seed = (manager: EntityManager, row: UserScoreProjectionEntity) => manager.save(row)"
+ },
+ {
+  "rule": "projection-write-owner",
+  "file": "src/modules/domain/order/placing.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { UserScoreProjectionEntity } from \"@modules/projections/user-score/user-score.projection-entity\"\nexport const w = (manager: EntityManager) => manager.update(UserScoreProjectionEntity, { userId: \"a\" }, { total: 9 })",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "projection-write-owner",
+  "file": "src/features/api/checkout/application/show-score.handler.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { UserScoreProjectionEntity } from \"@modules/projections/user-score/user-score.projection-entity\"\nexport const w = (manager: EntityManager, row: UserScoreProjectionEntity) => manager.save(row)",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "projection-write-owner",
+  "file": "src/modules/projections/other/other.projection.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { UserScoreProjectionEntity } from \"@modules/projections/user-score/user-score.projection-entity\"\nexport const w = (manager: EntityManager) => manager.increment(UserScoreProjectionEntity, { userId: \"a\" }, \"total\", 1)",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "projection-write-owner",
+  "file": "src/modules/projections/user-score/user-score.contracts.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { UserScoreProjectionEntity } from \"@modules/projections/user-score/user-score.projection-entity\"\nexport const w = (manager: EntityManager) => manager.delete(UserScoreProjectionEntity, {})",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "projection-write-owner",
+  "file": "src/modules/domain/order/placing.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { UserScoreProjectionEntity } from \"@modules/projections/user-score/user-score.projection-entity\"\nexport const w = (manager: EntityManager) => manager.createQueryBuilder().update(UserScoreProjectionEntity).set({ total: 1 }).execute()",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "projection-shape",
+  "file": "src/modules/projections/user-score/scratch.projection.ts",
+  "code": "import { UserScoreProjectionEntity } from \"./user-score.projection-entity\"\nexport class UserScoreProjection {\n async recomputeUserScore(): Promise<void> {}\n async getUserScore(): Promise<number> { return 0 }\n private tidy(): void { void UserScoreProjectionEntity }\n}"
+ },
+ {
+  "rule": "projection-shape",
+  "file": "src/modules/projections/user-score/scratch.projection.ts",
+  "code": "export class UserScoreProjection { constructor(private readonly n: number) {}\n async recompute(): Promise<void> {}\n async get(): Promise<number> { return this.n } }"
+ },
+ {
+  "rule": "projection-shape",
+  "file": "src/modules/projections/scratch/index.ts",
+  "code": "export { UserScoreProjection } from \"./user-score.projection\""
+ },
+ {
+  "rule": "projection-shape",
+  "file": "src/features/api/checkout/application/show-score.handler.ts",
+  "code": "import type { UserScoreProjection } from \"@modules/projections/user-score\"\nexport const show = (projection: UserScoreProjection) => projection.getUserScore(\"a\")"
+ },
+ {
+  "rule": "projection-shape",
+  "file": "src/features/reactors/stock/stock.consumer.ts",
+  "code": "import type { UserScoreProjection } from \"@modules/projections/user-score\"\nexport const react = (projection: UserScoreProjection) => projection.recomputeUserScore(\"a\", 1)"
+ },
+ {
+  "rule": "projection-shape",
+  "file": "src/features/jobs/send/send.processor.ts",
+  "code": "import type { UserScoreProjection } from \"@modules/projections/user-score\"\nexport const rebuild = (projection: UserScoreProjection) => projection.recomputeUserScore(\"a\", 1)"
+ },
+ {
+  "rule": "projection-shape",
+  "file": "src/modules/projections/user-score/scratch.projection.ts",
+  "code": "export class UserScoreProjection {\n async rebuildEverything(): Promise<void> {}\n}",
+  "ids": [
+   "vocabulary"
+  ]
+ },
+ {
+  "rule": "projection-shape",
+  "file": "src/modules/projections/user-score/scratch.projection.ts",
+  "code": "export class UserScoreProjection {\n async recomputeUserScore(): Promise<void> {}\n async set(): Promise<void> {}\n}",
+  "ids": [
+   "vocabulary"
+  ]
+ },
+ {
+  "rule": "projection-shape",
+  "file": "src/modules/projections/scratch/index.ts",
+  "code": "export { UserScoreProjection } from \"./user-score.projection\"\nexport { UserScoreProjectionEntity } from \"./user-score.projection-entity\"",
+  "ids": [
+   "entityExported"
+  ]
+ },
+ {
+  "rule": "projection-shape",
+  "file": "src/features/api/checkout/application/show-score.handler.ts",
+  "code": "import type { UserScoreProjection } from \"@modules/projections/user-score\"\nexport const show = (projection: UserScoreProjection) => projection.recomputeUserScore(\"a\", 1)",
+  "ids": [
+   "apiRecompute"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.schema.ts",
+  "code": "import { z } from 'zod'\nexport const A = z.string().max(5)"
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.schema.spec.ts",
+  "code": "import { z } from 'zod'\nexport const A = z.string().max(5)"
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/modules/platform/queue/queue-payload.schema.ts",
+  "code": "import { z } from 'zod'\nexport const A = z.string().max(5)"
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/modules/domain/order/order-payload.schema.ts",
+  "code": "import { z } from 'zod'\nexport const A = z.string().max(5)"
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.schema.ts",
+  "code": "import { z } from 'zod/v4'\nexport const A = z.string().max(5)"
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.mapper.ts",
+  "code": "import { AcmePayTransactions } from './acme-pay-transactions.schema'\nexport const read = (value: unknown) => AcmePayTransactions.safeParse(value)"
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/features/api/plan/transport/graphql/dto/create-plan.input.ts",
+  "code": "import { IsString, MaxLength } from 'class-validator'\nexport class CreatePlanInput { @IsString() @MaxLength(5) name!: string }"
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.mapper.ts",
+  "code": "export const note = 'zod'"
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/features/api/plan/transport/graphql/dto/create-plan.input.ts",
+  "code": "import { z } from 'zod'\nexport const A = z.string().max(5)",
+  "ids": [
+   "door"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/features/api/plan/transport/graphql/create-plan.resolver.ts",
+  "code": "import { z } from 'zod'\nexport const A = z.string().max(5)",
+  "ids": [
+   "door"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/features/webhooks/acme-pay/transport/http/dto/acme-pay.request.ts",
+  "code": "import { z } from 'zod'\nexport const A = z.string().max(5)",
+  "ids": [
+   "door"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/features/api/plan/application/create-plan.handler.ts",
+  "code": "import { z } from 'zod'\nexport const A = z.string().max(5)",
+  "ids": [
+   "tier"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/features/api/plan/application/create-plan.schema.ts",
+  "code": "import { z } from 'zod'\nexport const A = z.string().max(5)",
+  "ids": [
+   "tier"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.mapper.ts",
+  "code": "import { z } from 'zod'\nexport const A = z.string().max(5)",
+  "ids": [
+   "file"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { z } from 'zod'\nexport const A = z.string().max(5)",
+  "ids": [
+   "file"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/tests/world/helper.ts",
+  "code": "import { z } from 'zod'\nexport const A = z.string().max(5)",
+  "ids": [
+   "file"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.mapper.ts",
+  "code": "export const load = () => import('zod')",
+  "ids": [
+   "file"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.mapper.ts",
+  "code": "export { z } from 'zod'",
+  "ids": [
+   "file"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.mapper.ts",
+  "code": "declare function require(name: string): unknown\nexport const z = require('zod')",
+  "ids": [
+   "file"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.schema.ts",
+  "code": "import { z } from 'zod'\nimport { IsString } from 'class-validator'\nexport class A { @IsString() id!: string }",
+  "ids": [
+   "mixed"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.schema.ts",
+  "code": "import { z } from 'zod'\nimport { Field } from '@nestjs/graphql'\nexport const x = Field",
+  "ids": [
+   "mixed"
+  ]
+ },
+ {
+  "rule": "schema-file-values-only",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.schema.ts",
+  "code": "import { z } from 'zod'\n\nexport const a = z.object({ id: z.string().max(5) })\nexport type A = z.infer<typeof a>"
+ },
+ {
+  "rule": "schema-file-values-only",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.schema.ts",
+  "code": "import { z } from 'zod'\n\nexport const PAGE_MAX = 100\nexport const a = z.array(z.string().max(5)).max(PAGE_MAX)"
+ },
+ {
+  "rule": "schema-file-values-only",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.schema.ts",
+  "code": "import * as z from 'zod'\nexport const a = z.string().max(5)\nexport const b = z.array(a).max(3)"
+ },
+ {
+  "rule": "schema-file-values-only",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.schema.ts",
+  "code": "import { z } from 'zod'\n\nimport { other } from './other.schema'\nexport const a = other.extend({ id: z.string().max(5) })"
+ },
+ {
+  "rule": "schema-file-values-only",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "export class S { run() { return 1 } }"
+ },
+ {
+  "rule": "schema-file-values-only",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.schema.ts",
+  "code": "export const priceOf = (cents: number): number => cents * 2",
+  "ids": [
+   "logic"
+  ]
+ },
+ {
+  "rule": "schema-file-values-only",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.schema.ts",
+  "code": "import { z } from 'zod'\n\nexport function normalise(id: string): string { return id }",
+  "ids": [
+   "logic"
+  ]
+ },
+ {
+  "rule": "schema-file-values-only",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.schema.ts",
+  "code": "import { z } from 'zod'\n\nexport class Rules { static apply() { return 1 } }",
+  "ids": [
+   "logic"
+  ]
+ },
+ {
+  "rule": "schema-file-values-only",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.schema.ts",
+  "code": "import { z } from 'zod'\n\nexport const a = z.string().max(5)\nexport const run = (v: string) => a.parse(v)",
+  "ids": [
+   "logic"
+  ]
+ },
+ {
+  "rule": "schema-file-values-only",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.schema.ts",
+  "code": "import { z } from 'zod'\n\nexport const LIMIT = compute()",
+  "ids": [
+   "logic"
+  ]
+ },
+ {
+  "rule": "schema-file-values-only",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.schema.ts",
+  "code": "import { z } from 'zod'\n\nif (process.env.X) { console.log(1) }",
+  "ids": [
+   "logic"
+  ]
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/plan/errors/plan.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nenum PlanErrorCode { X = \"PLAN_X\" }\nexport class PlanError extends DomainError<PlanErrorCode> {}"
+ },
+ {
+  "rule": "error-home",
+  "file": "src/features/api/checkout/errors/checkout.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nenum CheckoutErrorCode { X = \"PLAN_X\" }\nexport class CheckoutError extends DomainError<CheckoutErrorCode> {}"
+ },
+ {
+  "rule": "error-home",
+  "file": "src/tests/world/test-world.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nenum PlanErrorCode { X = \"PLAN_X\" }\nexport class TestWorldError extends DomainError<PlanErrorCode> {}"
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/plan/errors/plan.error.ts",
+  "code": "import { DomainError } from \"@starci/common\"\nenum PlanErrorCode { X = \"PLAN_X\" }\nexport class PlanError extends DomainError<PlanErrorCode> {}"
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/platform/primitives/outcome.mapper.spec.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nenum PlanErrorCode { X = \"PLAN_X\" }\nclass SampleError extends DomainError<PlanErrorCode> {}\nexport {}"
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/plan/plan.service.ts",
+  "code": "class PlanService {}"
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/plan/plan.service.ts",
+  "code": "class PlanError { code = 1 }"
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/plan/plan.service.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nenum PlanErrorCode { X = \"PLAN_X\" }\nclass PlanError extends DomainError<PlanErrorCode> {}",
+  "ids": [
+   "place"
+  ]
+ },
+ {
+  "rule": "error-home",
+  "file": "src/tests/world/kit/poll.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nenum PlanErrorCode { X = \"PLAN_X\" }\nexport class TestWorldError extends DomainError<PlanErrorCode> {}",
+  "ids": [
+   "place"
+  ]
+ },
+ {
+  "rule": "error-home",
+  "file": "src/tests/world/fakes/x/test-world.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nenum PlanErrorCode { X = \"PLAN_X\" }\nexport class TestWorldError extends DomainError<PlanErrorCode> {}",
+  "ids": [
+   "place"
+  ]
+ },
+ {
+  "rule": "error-home",
+  "file": "src/tests/e2e/flows/x.e2e-spec.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nenum PlanErrorCode { X = \"PLAN_X\" }\nclass TestWorldError extends DomainError<PlanErrorCode> {}",
+  "ids": [
+   "place"
+  ]
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/plan/plan.service.spec.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nenum PlanErrorCode { X = \"PLAN_X\" }\nexport class SampleError extends DomainError<PlanErrorCode> {}",
+  "ids": [
+   "place"
+  ]
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/plan/plan.service.spec.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nenum PlanErrorCode { X = \"PLAN_X\" }\nclass SampleError extends DomainError<PlanErrorCode> {}\nexport { SampleError }",
+  "ids": [
+   "place"
+  ]
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/plan/errors/other.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nenum PlanErrorCode { X = \"PLAN_X\" }\nexport class OtherError extends DomainError<PlanErrorCode> {}",
+  "ids": [
+   "place"
+  ]
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/platform/errors/domain-error.ts",
+  "code": "export abstract class DomainError<C extends string> extends Error { readonly code!: C }",
+  "ids": [
+   "mustExtendDomainError"
+  ]
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/plan/errors/plan.error.ts",
+  "code": "export class PlanFailure extends Error {}",
+  "ids": [
+   "mustExtendDomainError"
+  ]
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/plan/plan.service.ts",
+  "code": "class AbstractException extends Error {}\nclass PlanException extends AbstractException {}",
+  "ids": [
+   "mustExtendDomainError",
+   "mustExtendDomainError"
+  ]
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/plan/plan.service.ts",
+  "code": "import { HttpException } from \"@nestjs/common\"\nclass PlanHttp extends HttpException {}",
+  "ids": [
+   "mustExtendDomainError"
+  ]
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/plan/plan.service.spec.ts",
+  "code": "class Boom extends Error {}",
+  "ids": [
+   "mustExtendDomainError"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport class PurchaseError extends DomainError<PurchaseErrorCode> {}\n"
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/platform/http-security/errors/http-security.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum HttpSecurityErrorCode {\n    /** Missing. */\n    OfferNotFound = \"HTTP_SECURITY_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const HTTP_SECURITY_ERROR_KINDS: Record<HttpSecurityErrorCode, ErrorKind> = {\n    [HttpSecurityErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport class HttpSecurityError extends DomainError<HttpSecurityErrorCode> {}\n"
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/plan/plan.service.ts",
+  "code": "export enum Whatever { A = 1 }"
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum OtherCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<OtherCode, ErrorKind> = {\n    [OtherCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport class PurchaseError extends DomainError<OtherCode> {}\n",
+  "ids": [
+   "noCode",
+   "extra",
+   "kindsType",
+   "classShape"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport class PurchaseError extends DomainError<PurchaseErrorCode> {}\n",
+  "ids": [
+   "memberValue"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND_ERROR\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport class PurchaseError extends DomainError<PurchaseErrorCode> {}\n",
+  "ids": [
+   "memberValue"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND_EXCEPTION\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport class PurchaseError extends DomainError<PurchaseErrorCode> {}\n",
+  "ids": [
+   "memberValue"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound ,\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport class PurchaseError extends DomainError<PurchaseErrorCode> {}\n",
+  "ids": [
+   "memberValue"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport class PurchaseError extends DomainError<PurchaseErrorCode> {}\n",
+  "ids": [
+   "kindsType"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, string> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport class PurchaseError extends DomainError<PurchaseErrorCode> {}\n",
+  "ids": [
+   "kindsType"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport class PurchaseError extends DomainError<PurchaseErrorCode> {}\n",
+  "ids": [
+   "noKinds",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport class PurchaseError extends DomainError<PurchaseErrorCode> { extra = 1 }\n",
+  "ids": [
+   "classShape"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport class PurchaseError extends DomainError<PurchaseErrorCode> {}\nexport class OtherError extends DomainError<PurchaseErrorCode> {}\n",
+  "ids": [
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport class PurchaseError extends Error {}\n",
+  "ids": [
+   "classShape"
+  ]
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/modules/platform/jobs/job-claim.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const claim = (manager: EntityManager) => manager.update(JobEntity, { id: \"a\" }, { status: \"x\" })"
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/modules/platform/jobs/job-claim.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const bump = (manager: EntityManager) => manager.increment(JobEntity, { id: \"a\" }, \"fencingToken\", 1)"
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/modules/domain/order/placing.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const read = (manager: EntityManager) => manager.find(JobEntity, {})"
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/modules/domain/order/placing.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { OrderEntity } from \"./persistence/entities/order.entity\"\nexport const w = (manager: EntityManager) => manager.update(OrderEntity, { id: \"a\" }, { status: \"x\" })"
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/modules/domain/order/placing.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const count = (manager: EntityManager) => manager.createQueryBuilder().select().from(JobEntity).where({}).execute()"
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/tests/world/use-test-world.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const seed = (manager: EntityManager, job: JobEntity) => manager.save(job)"
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/modules/domain/order/placing.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const w = (manager: EntityManager) => manager.update(JobEntity, { id: \"a\" }, { status: \"done\" })",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/modules/domain/order/placing.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const w = (manager: EntityManager) => manager.increment(JobEntity, { id: \"a\" }, \"fencingToken\", 1)",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/features/checkout/application/place-order.handler.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const w = (manager: EntityManager, job: JobEntity) => manager.save(job)",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/features/jobs/send/steps/mail.step.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const w = (manager: EntityManager) => manager.delete(JobEntity, { id: \"a\" })",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/modules/domain/order/placing.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const w = (manager: EntityManager) => manager.createQueryBuilder().update(JobEntity).set({ status: \"x\" }).where({}).execute()",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/modules/domain/order/placing.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const w = (manager: EntityManager) => manager.createQueryBuilder().delete().from(JobEntity).execute()",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/modules/platform/jobs/job-claim.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const claim = (manager: EntityManager) => manager.update(JobEntity, { id: \"a\" }, { status: \"claimed\" })"
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/modules/domain/order/placing.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const read = (manager: EntityManager) => manager.find(JobEntity, {})"
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/modules/domain/order/placing.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const overwrite = (manager: EntityManager) => manager.update(JobEntity, { id: \"a\" }, { status: \"done\" })",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/features/jobs/send/steps/mail.step.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const erase = (manager: EntityManager) => manager.createQueryBuilder().delete().from(JobEntity).execute()",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "projection-write-owner",
+  "file": "src/modules/projections/user-score/scratch.projection.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { UserScoreProjectionEntity } from \"@modules/projections/user-score/user-score.projection-entity\"\nexport const recompute = (manager: EntityManager) => manager.update(UserScoreProjectionEntity, { userId: \"a\" }, { total: 1 })"
+ },
+ {
+  "rule": "projection-write-owner",
+  "file": "src/modules/domain/order/placing.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { UserScoreProjectionEntity } from \"@modules/projections/user-score/user-score.projection-entity\"\nexport const read = (manager: EntityManager) => manager.find(UserScoreProjectionEntity, {})"
+ },
+ {
+  "rule": "projection-write-owner",
+  "file": "src/modules/domain/order/placing.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { UserScoreProjectionEntity } from \"@modules/projections/user-score/user-score.projection-entity\"\nexport const overwrite = (manager: EntityManager) => manager.update(UserScoreProjectionEntity, { userId: \"a\" }, { total: 9 })",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "projection-write-owner",
+  "file": "src/modules/projections/other/other.projection.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { UserScoreProjectionEntity } from \"@modules/projections/user-score/user-score.projection-entity\"\nexport const erase = (manager: EntityManager) => manager.delete(UserScoreProjectionEntity, {})",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "projection-shape",
+  "file": "src/modules/projections/user-score/scratch.projection.ts",
+  "code": "export class UserScoreProjection { async recompute(): Promise<void> {} async get(): Promise<number> { return 0 } }"
+ },
+ {
+  "rule": "projection-shape",
+  "file": "src/modules/projections/scratch/index.ts",
+  "code": "export { UserScoreProjection } from \"./user-score.projection\""
+ },
+ {
+  "rule": "projection-shape",
+  "file": "src/features/api/checkout/application/show-score.handler.ts",
+  "code": "import type { UserScoreProjection } from \"@modules/projections/user-score\"\nexport const show = (projection: UserScoreProjection) => projection.getUserScore(\"a\")"
+ },
+ {
+  "rule": "projection-shape",
+  "file": "src/features/reactors/stock/stock.consumer.ts",
+  "code": "import type { UserScoreProjection } from \"@modules/projections/user-score\"\nexport const react = (projection: UserScoreProjection) => projection.recomputeUserScore(\"a\", 1)"
+ },
+ {
+  "rule": "projection-shape",
+  "file": "src/modules/projections/user-score/scratch.projection.ts",
+  "code": "export class UserScoreProjection { async rebuildEverything(): Promise<void> {} }",
+  "ids": [
+   "vocabulary"
+  ]
+ },
+ {
+  "rule": "projection-shape",
+  "file": "src/modules/projections/scratch/index.ts",
+  "code": "export { UserScoreProjectionEntity } from \"./user-score.projection-entity\"",
+  "ids": [
+   "entityExported"
+  ]
+ },
+ {
+  "rule": "projection-shape",
+  "file": "src/features/api/checkout/application/show-score.handler.ts",
+  "code": "import type { UserScoreProjection } from \"@modules/projections/user-score\"\nexport const show = (projection: UserScoreProjection) => projection.recomputeUserScore(\"a\", 1)",
+  "ids": [
+   "apiRecompute"
+  ]
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/api/checkout/transport/message/order-placed.consumer.ts",
+  "code": "import type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\";\nimport { OrderPlacedEvent } from \"@modules/events/order\";\nexport class OrderPlacedConsumer implements EventConsumer<OrderPlacedEvent> { readonly event = OrderPlacedEvent; async handle(delivery: EventDelivery<OrderPlacedEvent>): Promise<void> { void delivery.eventId; } }"
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/api/checkout/transport/message/order-placed.consumer.ts",
+  "code": "import type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\";\nimport { OrderPlacedEvent } from \"@modules/events/order\";\nexport class OrderPlacedConsumer implements EventConsumer<OrderPlacedEvent> { readonly event = OrderPlacedEvent; async handle(delivery: EventDelivery<OrderPlacedEvent>): Promise<void> { void delivery.attempt; } }",
+  "ids": [
+   "noEventId"
+  ]
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/api/checkout/application/order-placed.consumer.ts",
+  "code": "import type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\";\nimport { OrderPlacedEvent } from \"@modules/events/order\";\nexport class OrderPlacedConsumer implements EventConsumer<OrderPlacedEvent> { readonly event = OrderPlacedEvent; async handle(delivery: EventDelivery<OrderPlacedEvent>): Promise<void> { void delivery.eventId; } }",
+  "ids": [
+   "placement"
+  ]
+ },
+ {
+  "rule": "event-dedupe-key",
+  "file": "../packages/lib/src/modules/events/billing/order-paid.event.ts",
+  "code": "import { BaseEvent } from \"@modules/platform/event-bus\"\nimport type { EventPayload } from \"@modules/platform/event-bus\"\nexport interface OrderPaidPayload { readonly orderId: string }\nexport class OrderPaidEvent extends BaseEvent {\n    readonly eventId = \"e\"\n    readonly eventName = \"billing.order-paid\"\n    constructor(readonly payload: OrderPaidPayload) { super() }\n}\n",
+  "ids": [
+   "missing"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "../packages/lib/src/features/api/plan/transport/graphql/dto/create-plan.input.ts",
+  "code": "import { z } from 'zod'\nexport const A = z.string().max(5)",
+  "ids": [
+   "door"
+  ]
+ },
+ {
+  "rule": "schema-file-values-only",
+  "file": "../packages/lib/src/modules/integrations/acme-pay/acme-pay-transactions.schema.ts",
+  "code": "export const priceOf = (cents: number): number => cents * 2",
+  "ids": [
+   "logic"
+  ]
+ },
+ {
+  "rule": "error-home",
+  "file": "../packages/lib/src/modules/platform/errors/domain-error.ts",
+  "code": "export abstract class DomainError<C extends string> extends Error { readonly code!: C }",
+  "ids": [
+   "mustExtendDomainError"
+  ]
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/api/checkout/transport/message/order-placed.consumer.ts",
+  "code": "import { Injectable } from \"@nestjs/common\"\nimport type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\"\nimport { InstallationChangedEvent, OrderPlacedEvent } from \"@modules/events/order\"\n@Injectable()\nexport default class OrderPlacedConsumer implements EventConsumer<OrderPlacedEvent> {\n readonly event = OrderPlacedEvent\n async handle(delivery: EventDelivery<OrderPlacedEvent>): Promise<void> { void delivery.eventId } }"
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/api/checkout/transport/message/order-placed.consumer.ts",
+  "code": "import { Injectable } from \"@nestjs/common\"\nimport type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\"\nimport { InstallationChangedEvent, OrderPlacedEvent } from \"@modules/events/order\"\n@Injectable()\nexport default class implements EventConsumer<OrderPlacedEvent> {\n readonly event = OrderPlacedEvent\n async handle(delivery: EventDelivery<OrderPlacedEvent>): Promise<void> { void delivery.eventId } }"
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/reactors/installation-sync/transport/message/installation_changed.consumer.ts",
+  "code": "import { Injectable } from \"@nestjs/common\"\nimport type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\"\nimport { InstallationChangedEvent, OrderPlacedEvent } from \"@modules/events/order\"\nexport default class InstallationChangedConsumer implements EventConsumer<InstallationChangedEvent> {\n readonly event = InstallationChangedEvent\n async handle(delivery: EventDelivery<InstallationChangedEvent>): Promise<void> { void delivery.eventId } }",
+  "ids": [
+   "stem"
+  ]
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/reactors/installation-sync/transport/message/installation_changed.consumer.ts",
+  "code": "import { Injectable } from \"@nestjs/common\"\nimport type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\"\nimport { InstallationChangedEvent, OrderPlacedEvent } from \"@modules/events/order\"\nexport default class implements EventConsumer<InstallationChangedEvent> {\n readonly event = InstallationChangedEvent\n async handle(delivery: EventDelivery<InstallationChangedEvent>): Promise<void> { void delivery.eventId } }",
+  "ids": [
+   "stem"
+  ]
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/api/checkout/application/order-placed.consumer.ts",
+  "code": "import { Injectable } from \"@nestjs/common\"\nimport type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\"\nimport { InstallationChangedEvent, OrderPlacedEvent } from \"@modules/events/order\"\nexport default class OrderPlacedConsumer implements EventConsumer<OrderPlacedEvent> {\n readonly event = OrderPlacedEvent\n async handle(delivery: EventDelivery<OrderPlacedEvent>): Promise<void> { void delivery.eventId } }",
+  "ids": [
+   "placement"
+  ]
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/api/checkout/application/order-placed.consumer.ts",
+  "code": "import { Injectable } from \"@nestjs/common\"\nimport type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\"\nimport { InstallationChangedEvent, OrderPlacedEvent } from \"@modules/events/order\"\nexport default class implements EventConsumer<OrderPlacedEvent> {\n readonly event = OrderPlacedEvent\n async handle(delivery: EventDelivery<OrderPlacedEvent>): Promise<void> { void delivery.eventId } }",
+  "ids": [
+   "placement"
+  ]
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/api/checkout/transport/message/order-placed.consumer.ts",
+  "code": "import { Injectable } from \"@nestjs/common\"\nimport type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\"\nimport { InstallationChangedEvent, OrderPlacedEvent } from \"@modules/events/order\"\nexport default class OrderPlacedConsumer implements EventConsumer<OrderPlacedEvent> {\n readonly event = OrderPlacedEvent\n async handle(delivery: EventDelivery<OrderPlacedEvent>): Promise<void> { void delivery.attempt } }",
+  "ids": [
+   "noEventId"
+  ]
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/api/checkout/transport/message/order-placed.consumer.ts",
+  "code": "import { Injectable } from \"@nestjs/common\"\nimport type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\"\nimport { InstallationChangedEvent, OrderPlacedEvent } from \"@modules/events/order\"\nexport default class implements EventConsumer<OrderPlacedEvent> {\n readonly event = OrderPlacedEvent\n async handle(delivery: EventDelivery<OrderPlacedEvent>): Promise<void> { void delivery.attempt } }",
+  "ids": [
+   "noEventId"
+  ]
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/api/checkout/transport/message/order-placed.consumer.ts",
+  "code": "import { Injectable } from \"@nestjs/common\"\nimport type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\"\nimport { InstallationChangedEvent, OrderPlacedEvent } from \"@modules/events/order\"\nexport default class OrderPlacedConsumer implements EventConsumer<OrderPlacedEvent> {\n readonly event = { eventName: \"order.placed\", version: 1, parse: OrderPlacedEvent.parse }\n async handle(delivery: EventDelivery<OrderPlacedEvent>): Promise<void> { void delivery.eventId } }",
+  "ids": [
+   "eventUnknown"
+  ]
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/api/checkout/transport/message/order-placed.consumer.ts",
+  "code": "import { Injectable } from \"@nestjs/common\"\nimport type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\"\nimport { InstallationChangedEvent, OrderPlacedEvent } from \"@modules/events/order\"\nexport default class implements EventConsumer<OrderPlacedEvent> {\n readonly event = { eventName: \"order.placed\", version: 1, parse: OrderPlacedEvent.parse }\n async handle(delivery: EventDelivery<OrderPlacedEvent>): Promise<void> { void delivery.eventId } }",
+  "ids": [
+   "eventUnknown"
+  ]
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/api/checkout/transport/message/order-placed.consumer.ts",
+  "code": "export default class Plain { run(): number { return 1 } }",
+  "ids": [
+   "notConsumer"
+  ]
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/api/checkout/transport/message/order-placed.consumer.ts",
+  "code": "export default class { run(): number { return 1 } }",
+  "ids": [
+   "notConsumer"
+  ]
+ },
+ {
+  "rule": "event-dedupe-key",
+  "file": "src/modules/events/billing/order-paid.event.ts",
+  "code": "import { BaseEvent } from \"@modules/platform/event-bus\"\nimport type { EventPayload } from \"@modules/platform/event-bus\"\nexport interface OrderPaidPayload { readonly dedupeKey: string; readonly orderId: string }\nexport default class OrderPaidEvent extends BaseEvent {\n    readonly eventId = \"e\"\n    readonly eventName = \"billing.order-paid\"\n    constructor(readonly payload: OrderPaidPayload) { super() }\n}\n"
+ },
+ {
+  "rule": "event-dedupe-key",
+  "file": "src/modules/events/billing/order-paid.event.ts",
+  "code": "import { BaseEvent } from \"@modules/platform/event-bus\"\nimport type { EventPayload } from \"@modules/platform/event-bus\"\nexport interface OrderPaidPayload { readonly dedupeKey: string; readonly orderId: string }\nexport default class extends BaseEvent {\n    readonly eventId = \"e\"\n    readonly eventName = \"billing.order-paid\"\n    constructor(readonly payload: OrderPaidPayload) { super() }\n}\n"
+ },
+ {
+  "rule": "event-dedupe-key",
+  "file": "src/modules/events/billing/order-paid.event.ts",
+  "code": "import { BaseEvent } from \"@modules/platform/event-bus\"\nimport type { EventPayload } from \"@modules/platform/event-bus\"\nexport interface OrderPaidPayload { readonly orderId: string }\nexport default class OrderPaidEvent extends BaseEvent {\n    readonly eventId = \"e\"\n    readonly eventName = \"billing.order-paid\"\n    constructor(readonly payload: OrderPaidPayload) { super() }\n}\n",
+  "ids": [
+   "missing"
+  ]
+ },
+ {
+  "rule": "event-dedupe-key",
+  "file": "src/modules/events/billing/order-paid.event.ts",
+  "code": "import { BaseEvent } from \"@modules/platform/event-bus\"\nimport type { EventPayload } from \"@modules/platform/event-bus\"\nexport interface OrderPaidPayload { readonly orderId: string }\nexport default class extends BaseEvent {\n    readonly eventId = \"e\"\n    readonly eventName = \"billing.order-paid\"\n    constructor(readonly payload: OrderPaidPayload) { super() }\n}\n",
+  "ids": [
+   "missing"
+  ]
+ },
+ {
+  "rule": "projection-shape",
+  "file": "src/modules/projections/user-score/scratch.projection.ts",
+  "code": "import { UserScoreProjectionEntity } from \"./user-score.projection-entity\"\nexport default class UserScoreProjection {\n async recomputeUserScore(): Promise<void> {}\n async getUserScore(): Promise<number> { return 0 }\n private tidy(): void { void UserScoreProjectionEntity }\n}"
+ },
+ {
+  "rule": "projection-shape",
+  "file": "src/modules/projections/user-score/scratch.projection.ts",
+  "code": "import { UserScoreProjectionEntity } from \"./user-score.projection-entity\"\nexport default class {\n async recomputeUserScore(): Promise<void> {}\n async getUserScore(): Promise<number> { return 0 }\n private tidy(): void { void UserScoreProjectionEntity }\n}"
+ },
+ {
+  "rule": "projection-shape",
+  "file": "src/modules/projections/user-score/scratch.projection.ts",
+  "code": "export default class UserScoreProjection {\n async rebuildEverything(): Promise<void> {}\n}",
+  "ids": [
+   "vocabulary"
+  ]
+ },
+ {
+  "rule": "projection-shape",
+  "file": "src/modules/projections/user-score/scratch.projection.ts",
+  "code": "export default class {\n async rebuildEverything(): Promise<void> {}\n}",
+  "ids": [
+   "vocabulary"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/features/api/plan/transport/graphql/dto/create-plan.input.ts",
+  "code": "import { IsString, MaxLength } from 'class-validator'\nexport default class CreatePlanInput { @IsString() @MaxLength(5) name!: string }"
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/features/api/plan/transport/graphql/dto/create-plan.input.ts",
+  "code": "import { IsString, MaxLength } from 'class-validator'\nexport default class { @IsString() @MaxLength(5) name!: string }"
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.schema.ts",
+  "code": "import { z } from 'zod'\nimport { IsString } from 'class-validator'\nexport default class A { @IsString() id!: string }",
+  "ids": [
+   "mixed"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.schema.ts",
+  "code": "import { z } from 'zod'\nimport { IsString } from 'class-validator'\nexport default class { @IsString() id!: string }",
+  "ids": [
+   "mixed"
+  ]
+ },
+ {
+  "rule": "schema-file-values-only",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "export default class S { run() { return 1 } }"
+ },
+ {
+  "rule": "schema-file-values-only",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "export default class { run() { return 1 } }"
+ },
+ {
+  "rule": "schema-file-values-only",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.schema.ts",
+  "code": "import { z } from 'zod'\n\nexport default class Rules { static apply() { return 1 } }",
+  "ids": [
+   "logic"
+  ]
+ },
+ {
+  "rule": "schema-file-values-only",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.schema.ts",
+  "code": "import { z } from 'zod'\n\nexport default class { static apply() { return 1 } }",
+  "ids": [
+   "logic"
+  ]
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/plan/errors/plan.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nenum PlanErrorCode { X = \"PLAN_X\" }\nexport default class PlanError extends DomainError<PlanErrorCode> {}"
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/plan/errors/plan.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nenum PlanErrorCode { X = \"PLAN_X\" }\nexport default class extends DomainError<PlanErrorCode> {}"
+ },
+ {
+  "rule": "error-home",
+  "file": "src/tests/world/kit/poll.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nenum PlanErrorCode { X = \"PLAN_X\" }\nexport default class TestWorldError extends DomainError<PlanErrorCode> {}",
+  "ids": [
+   "place"
+  ]
+ },
+ {
+  "rule": "error-home",
+  "file": "src/tests/world/kit/poll.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nenum PlanErrorCode { X = \"PLAN_X\" }\nexport default class extends DomainError<PlanErrorCode> {}"
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/plan/errors/plan.error.ts",
+  "code": "export default class PlanFailure extends Error {}",
+  "ids": [
+   "mustExtendDomainError"
+  ]
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/plan/errors/plan.error.ts",
+  "code": "export default class extends Error {}"
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport default class PurchaseError extends DomainError<PurchaseErrorCode> {}\n",
+  "ids": [
+   "noClass",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport default class extends DomainError<PurchaseErrorCode> {}\n",
+  "ids": [
+   "noClass",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum OtherCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<OtherCode, ErrorKind> = {\n    [OtherCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport default class PurchaseError extends DomainError<OtherCode> {}\n",
+  "ids": [
+   "noCode",
+   "noClass",
+   "extra",
+   "kindsType",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum OtherCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<OtherCode, ErrorKind> = {\n    [OtherCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport default class extends DomainError<OtherCode> {}\n",
+  "ids": [
+   "noCode",
+   "noClass",
+   "extra",
+   "kindsType",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport default class PurchaseError extends DomainError<PurchaseErrorCode> {}\n",
+  "ids": [
+   "noClass",
+   "memberValue",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport default class extends DomainError<PurchaseErrorCode> {}\n",
+  "ids": [
+   "noClass",
+   "memberValue",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport default class PurchaseError extends DomainError<PurchaseErrorCode> {}\n",
+  "ids": [
+   "noClass",
+   "kindsType",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport default class extends DomainError<PurchaseErrorCode> {}\n",
+  "ids": [
+   "noClass",
+   "kindsType",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport default class PurchaseError extends DomainError<PurchaseErrorCode> {}\n",
+  "ids": [
+   "noKinds",
+   "noClass",
+   "extra",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport default class extends DomainError<PurchaseErrorCode> {}\n",
+  "ids": [
+   "noKinds",
+   "noClass",
+   "extra",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport default class PurchaseError extends DomainError<PurchaseErrorCode> { extra = 1 }\n",
+  "ids": [
+   "noClass",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport default class extends DomainError<PurchaseErrorCode> { extra = 1 }\n",
+  "ids": [
+   "noClass",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport default class PurchaseError extends DomainError<PurchaseErrorCode> {}\n",
+  "ids": [
+   "noClass",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nclass PurchaseError extends DomainError<PurchaseErrorCode> {}\nexport default PurchaseError\n",
+  "ids": [
+   "noClass",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nclass PurchaseError extends DomainError<PurchaseErrorCode> {}\nexport { PurchaseError }\n",
+  "ids": [
+   "noClass",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nclass PurchaseError extends DomainError<PurchaseErrorCode> {}\nexport { PurchaseError as default }\n",
+  "ids": [
+   "noClass",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport class PurchaseError extends DomainError<PurchaseErrorCode> {}\n\nexport default interface Extra {}\n",
+  "ids": [
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport class PurchaseError extends DomainError<PurchaseErrorCode> {}\n\nexport default function extra() {}\n",
+  "ids": [
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport class PurchaseError extends DomainError<PurchaseErrorCode> {}\n\nexport default PURCHASE_ERROR_KINDS\n",
+  "ids": [
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nconst PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport class PurchaseError extends DomainError<PurchaseErrorCode> {}\n\nexport default PURCHASE_ERROR_KINDS\n",
+  "ids": [
+   "noKinds",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {\n    [PurchaseErrorCode.OfferNotFound]: \"not-found\",\n}\n\n/** The error. */\nexport class PurchaseError extends DomainError<PurchaseErrorCode> {}\n\nexport declare const extra: number\n",
+  "ids": [
+   "extra"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/tests/fixtures/e2e/packages/lab/src/input.cell.ts",
+  "code": "import { z } from \"zod\"\nexport const Input = z.strictObject({ name: z.string() })\n"
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/tests/fixtures/other/input.cell.ts",
+  "code": "import { z } from \"zod\"\nexport const Input = z.strictObject({ name: z.string() })\n",
+  "ids": [
+   "file"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/tests/fixtures/e2e/packages/lab/src/dto/input.cell.ts",
+  "code": "import { z } from \"zod\"\nexport const Input = z.strictObject({ name: z.string() })\n",
+  "ids": [
+   "door"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "../packages/lab/src/input.cell.ts",
+  "code": "import { z } from \"zod\"\nexport const Input = z.strictObject({ name: z.string() })\n"
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/order/def0.spec.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nenum C { X = \"X\" }\nexport default class extends Error {}\n"
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/order/def1.spec.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nenum C { X = \"X\" }\nexport default class Y extends Error {}\n",
+  "ids": [
+   "mustExtendDomainError"
+  ]
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/order/def2.spec.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nenum C { X = \"X\" }\nexport default class Y extends DomainError<C> {}\n",
+  "ids": [
+   "place"
+  ]
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/order/def3.spec.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nenum C { X = \"X\" }\nclass Y extends DomainError<C> {}\nexport default Y\n"
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/order/def4.spec.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nenum C { X = \"X\" }\nclass Y extends DomainError<C> {}\n"
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/order/def5.spec.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nenum C { X = \"X\" }\nexport const Y = class Z extends Error {}\n"
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/reactors/installation-sync/transport/message/installation_changed.consumer.ts",
+  "code": "import { Injectable } from \"@nestjs/common\"\nimport type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\"\nimport { InstallationChangedEvent, OrderPlacedEvent } from \"@modules/events/order\"\nexport class InstallationChangedConsumer implements EventConsumer<InstallationChangedEvent> {\n readonly event = (InstallationChangedEvent)\n async handle(delivery: EventDelivery<InstallationChangedEvent>): Promise<void> { void (delivery).eventId } }\nexport {}\n",
+  "ids": [
+   "stem"
+  ]
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/api/checkout/application/order-placed.consumer.ts",
+  "code": "import { Injectable } from \"@nestjs/common\"\nimport type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\"\nimport { InstallationChangedEvent, OrderPlacedEvent } from \"@modules/events/order\"\nexport class OrderPlacedConsumer implements EventConsumer<OrderPlacedEvent> {\n readonly event = (OrderPlacedEvent)\n async handle(delivery: EventDelivery<OrderPlacedEvent>): Promise<void> { void (delivery).eventId } }\nexport {}\n",
+  "ids": [
+   "placement"
+  ]
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/api/checkout/transport/message/order-placed.consumer.ts",
+  "code": "import { Injectable } from \"@nestjs/common\"\nimport type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\"\nimport { InstallationChangedEvent, OrderPlacedEvent } from \"@modules/events/order\"\nexport class OrderPlacedConsumer implements EventConsumer<OrderPlacedEvent> {\n readonly event = (OrderPlacedEvent)\n async handle(delivery: EventDelivery<OrderPlacedEvent>): Promise<void> { void (delivery).attempt } }\nexport {}\n",
+  "ids": [
+   "noEventId"
+  ]
+ },
+ {
+  "rule": "event-consumer-shape",
+  "file": "src/features/api/checkout/transport/message/order-placed.consumer.ts",
+  "code": "import { Injectable } from \"@nestjs/common\"\nimport type { EventConsumer, EventDelivery } from \"@modules/platform/event-bus\"\nimport { InstallationChangedEvent, OrderPlacedEvent } from \"@modules/events/order\"\nexport class OrderPlacedConsumer implements EventConsumer<OrderPlacedEvent> {\n readonly event = ({ eventName: (\"order.placed\"), version: 1, parse: ((OrderPlacedEvent).parse) })\n async handle(delivery: EventDelivery<OrderPlacedEvent>): Promise<void> { void (delivery).eventId } }\nexport {}\n",
+  "ids": [
+   "eventUnknown"
+  ]
+ },
+ {
+  "rule": "event-dedupe-key",
+  "file": "src/modules/events/billing/order-paid.event.ts",
+  "code": "import { BaseEvent } from \"@modules/platform/event-bus\"\nimport type { EventPayload } from \"@modules/platform/event-bus\"\nexport interface OrderPaidPayload { readonly orderId: string }\nexport class OrderPaidEvent extends (BaseEvent) {\n    readonly eventId = (\"e\")\n    readonly eventName = (\"billing.order-paid\")\n    constructor(readonly payload: OrderPaidPayload) { super() }\n}\n\nexport {}\n",
+  "ids": [
+   "missing"
+  ]
+ },
+ {
+  "rule": "projection-write-owner",
+  "file": "src/modules/domain/order/placing.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { UserScoreProjectionEntity } from \"@modules/projections/user-score/user-score.projection-entity\"\nexport const w = (manager: EntityManager) => ((manager).update)((UserScoreProjectionEntity), ({ userId: (\"a\") }), ({ total: 9 }))\nexport {}\n",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "projection-shape",
+  "file": "src/features/api/checkout/application/show-score.handler.ts",
+  "code": "import type { UserScoreProjection } from \"@modules/projections/user-score\"\nexport const show = (projection: UserScoreProjection) => ((projection).recomputeUserScore)((\"a\"), 1)\nexport {}\n",
+  "ids": [
+   "apiRecompute"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/features/api/plan/transport/graphql/dto/create-plan.input.ts",
+  "code": "import { z } from 'zod'\nexport const A = (((((z).string)()).max)(5))\nexport {}\n",
+  "ids": [
+   "door"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/features/api/plan/application/create-plan.handler.ts",
+  "code": "import { z } from 'zod'\nexport const A = (((((z).string)()).max)(5))\nexport {}\n",
+  "ids": [
+   "tier"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.mapper.ts",
+  "code": "import { z } from 'zod'\nexport const A = (((((z).string)()).max)(5))\nexport {}\n",
+  "ids": [
+   "file"
+  ]
+ },
+ {
+  "rule": "schema-place",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.schema.ts",
+  "code": "import { z } from 'zod'\nimport { IsString } from 'class-validator'\nexport class A { @((IsString)()) id!: string }\nexport {}\n",
+  "ids": [
+   "mixed"
+  ]
+ },
+ {
+  "rule": "schema-file-values-only",
+  "file": "src/modules/integrations/acme-pay/acme-pay-transactions.schema.ts",
+  "code": "export const priceOf = (cents: number): number => (cents) * 2\nexport {}\n",
+  "ids": [
+   "logic"
+  ]
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/plan/plan.service.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nenum PlanErrorCode { X = \"PLAN_X\" }\nclass PlanError extends (DomainError)<PlanErrorCode> {}\nexport {}\n",
+  "ids": [
+   "place"
+  ]
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/platform/errors/domain-error.ts",
+  "code": "export abstract class DomainError<C extends string> extends (Error) { readonly code!: C }\nexport {}\n",
+  "ids": [
+   "mustExtendDomainError"
+  ]
+ },
+ {
+  "rule": "error-home",
+  "file": "src/modules/domain/plan/plan.service.ts",
+  "code": "class AbstractException extends (Error) {}\nclass PlanException extends (AbstractException) {}\nexport {}\n",
+  "ids": [
+   "mustExtendDomainError",
+   "mustExtendDomainError"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum OtherCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<OtherCode, ErrorKind> = ({\n    [(OtherCode).OfferNotFound]: (\"not-found\"),\n})\n\n/** The error. */\nexport class PurchaseError extends (DomainError)<OtherCode> {}\n\nexport {}\n",
+  "ids": [
+   "noCode",
+   "extra",
+   "kindsType",
+   "classShape"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = ({\n    [(PurchaseErrorCode).OfferNotFound]: (\"not-found\"),\n})\n\n/** The error. */\nexport class PurchaseError extends (DomainError)<PurchaseErrorCode> {}\n\nexport {}\n",
+  "ids": [
+   "memberValue"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS = ({\n    [(PurchaseErrorCode).OfferNotFound]: (\"not-found\"),\n})\n\n/** The error. */\nexport class PurchaseError extends (DomainError)<PurchaseErrorCode> {}\n\nexport {}\n",
+  "ids": [
+   "kindsType"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const KINDS: Record<PurchaseErrorCode, ErrorKind> = ({\n    [(PurchaseErrorCode).OfferNotFound]: (\"not-found\"),\n})\n\n/** The error. */\nexport class PurchaseError extends (DomainError)<PurchaseErrorCode> {}\n\nexport {}\n",
+  "ids": [
+   "noKinds",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = ({\n    [(PurchaseErrorCode).OfferNotFound]: (\"not-found\"),\n})\n\n/** The error. */\nexport class PurchaseError extends (DomainError)<PurchaseErrorCode> { extra = 1 }\n\nexport {}\n",
+  "ids": [
+   "classShape"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = ({\n    [(PurchaseErrorCode).OfferNotFound]: (\"not-found\"),\n})\n\n/** The error. */\nexport class PurchaseError extends (DomainError)<PurchaseErrorCode> {}\nexport class OtherError extends (DomainError)<PurchaseErrorCode> {}\n\nexport {}\n",
+  "ids": [
+   "extra"
+  ]
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/modules/domain/order/placing.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const w = (manager: EntityManager) => ((manager).update)((JobEntity), ({ id: (\"a\") }), ({ status: (\"done\") }))\nexport {}\n",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/modules/domain/order/placing.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const w = (manager: EntityManager) => ((manager).increment)((JobEntity), ({ id: (\"a\") }), (\"fencingToken\"), 1)\nexport {}\n",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/features/checkout/application/place-order.handler.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const w = (manager: EntityManager, job: JobEntity) => ((manager).save)((job))\nexport {}\n",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/features/jobs/send/steps/mail.step.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const w = (manager: EntityManager) => ((manager).delete)((JobEntity), ({ id: (\"a\") }))\nexport {}\n",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/modules/domain/order/placing.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const w = (manager: EntityManager) => ((((((((((manager).createQueryBuilder)()).update)((JobEntity))).set)(({ status: (\"x\") }))).where)(({}))).execute)()\nexport {}\n",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/modules/domain/order/placing.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const w = (manager: EntityManager) => ((((((((manager).createQueryBuilder)()).delete)()).from)((JobEntity))).execute)()\nexport {}\n",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/modules/domain/order/placing.service.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const overwrite = (manager: EntityManager) => ((manager).update)((JobEntity), ({ id: (\"a\") }), ({ status: (\"done\") }))\nexport {}\n",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "job-write-owner",
+  "file": "src/features/jobs/send/steps/mail.step.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\nimport { JobEntity } from \"@modules/platform/jobs/persistence/entities/job.entity\"\nexport const erase = (manager: EntityManager) => ((((((((manager).createQueryBuilder)()).delete)()).from)((JobEntity))).execute)()\nexport {}\n",
+  "ids": [
+   "foreign"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = ({\n    [(PurchaseErrorCode).OfferNotFound]: (\"not-found\"),\n})\n\n/** The error. */\nexport default class PurchaseError extends (DomainError)<PurchaseErrorCode> {}\n\nexport {}\n",
+  "ids": [
+   "noClass",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum OtherCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<OtherCode, ErrorKind> = ({\n    [(OtherCode).OfferNotFound]: (\"not-found\"),\n})\n\n/** The error. */\nexport default class PurchaseError extends (DomainError)<OtherCode> {}\n\nexport {}\n",
+  "ids": [
+   "noCode",
+   "noClass",
+   "extra",
+   "kindsType",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = ({\n    [(PurchaseErrorCode).OfferNotFound]: (\"not-found\"),\n})\n\n/** The error. */\nexport default class PurchaseError extends (DomainError)<PurchaseErrorCode> {}\n\nexport {}\n",
+  "ids": [
+   "noClass",
+   "memberValue",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const PURCHASE_ERROR_KINDS = ({\n    [(PurchaseErrorCode).OfferNotFound]: (\"not-found\"),\n})\n\n/** The error. */\nexport default class PurchaseError extends (DomainError)<PurchaseErrorCode> {}\n\nexport {}\n",
+  "ids": [
+   "noClass",
+   "kindsType",
+   "extra"
+  ]
+ },
+ {
+  "rule": "error-family-shape",
+  "file": "src/modules/domain/purchase/errors/purchase.error.ts",
+  "code": "import { DomainError } from \"@modules/platform/errors\"\nimport type { ErrorKind } from \"@modules/platform/errors\"\n\n/** Codes. */\nexport enum PurchaseErrorCode {\n    /** Missing. */\n    OfferNotFound = \"PURCHASE_OFFER_NOT_FOUND\",\n}\n\n/** Kinds. */\nexport const KINDS: Record<PurchaseErrorCode, ErrorKind> = ({\n    [(PurchaseErrorCode).OfferNotFound]: (\"not-found\"),\n})\n\n/** The error. */\nexport default class PurchaseError extends (DomainError)<PurchaseErrorCode> {}\n\nexport {}\n",
+  "ids": [
+   "noKinds",
+   "noClass",
+   "extra",
+   "extra"
+  ]
+ }
+]

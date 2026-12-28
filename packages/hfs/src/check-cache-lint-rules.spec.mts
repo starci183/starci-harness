@@ -257,6 +257,59 @@ test('a rule that walks every source is judged again where it walked, when any s
   assert.deepEqual((await world.same(records, walks)).asked, { whole: ['src/reader.ts'], only: { 'src/place.handler.ts': ['x/follows'] } });
 });
 
+/** A rule over the handler that walks the queue sources naming a word, and says when none of them declares the job: the door notes the query beside what matched. */
+const QUEUES = `?${JSON.stringify({ paths: ['**/queues/**/*.ts'], words: ['defineJob'] })}`;
+const jobs = (at: World): string[] => at.scope.filter((file) => file.startsWith('src/queues/') && at.text(`be/${file}`).includes('defineJob'));
+const walked: Installed = {
+  rules: { 'x/walks': { version: '1', judge: (file, at) => (file.endsWith('.handler.ts') && !jobs(at).some((one) => at.text(`be/${one}`).includes('"send"')) ? [{ line: 1, message: 'no job is named send' }] : []) }, 'x/one': { version: '1', judge: word('ONE') } },
+  noted: ['x/walks'],
+};
+const queried = (world: World): Installed => ({ ...walked, handed: { 'x/walks': (file) => (file.endsWith('.handler.ts') ? [QUEUES, ...jobs(world)] : []) } });
+
+test('a walk that names its query is judged again where a matching file is edited, added or removed, and by no other source', async (context) => {
+  const world = new World(context, {
+    'be/src/place.handler.ts': 'export function handle(): void {}\n', 'be/src/queues/a.job.ts': 'export {}\ndeclare function defineJob(name: string): void\ndefineJob("other")\n',
+    'be/src/queues/plain.ts': 'export const plain: number = 1\n', 'be/src/free.ts': 'export const free: number = 1\n',
+  });
+  let { records } = await world.run([], queried(world));
+  const step = async (whole: string[], rejudged: boolean, findings: string[]): Promise<void> => {
+    const next = await world.same(records, queried(world));
+    assert.deepEqual(next.asked, { whole, only: rejudged ? { 'src/place.handler.ts': ['x/walks'] } : {} });
+    assert.deepEqual(next.outcome.eslint.flatMap((result) => result.messages.map((message) => message.message)), findings);
+    records = next.records;
+  };
+  const none = ['no job is named send'];
+  // a source outside the paths, and a source inside them without the word, say nothing to the walk
+  world.write('be/src/free.ts', 'export const free: number = 2\n');
+  await step(['src/free.ts'], false, none);
+  world.write('be/src/queues/plain.ts', 'export const plain: number = 2\n');
+  await step(['src/queues/plain.ts'], false, none);
+  world.write('be/src/queues/b.job.ts', 'export {}\ndeclare function defineJob(name: string): void\ndefineJob("send")\n');
+  await step(['src/queues/b.job.ts'], true, []);
+  world.write('be/src/queues/b.job.ts', 'export {}\ndeclare function defineJob(name: string): void\ndefineJob("sent")\n');
+  await step(['src/queues/b.job.ts'], true, none);
+  world.write('be/src/queues/b.job.ts', 'export {}\ndeclare function defineJob(name: string): void\ndefineJob("send")\n');
+  await step(['src/queues/b.job.ts'], true, []);
+  fs.rmSync(path.join(world.root, 'be/src/queues/b.job.ts'));
+  await step([], true, none);
+});
+
+test('a source that takes a word of a query under another name makes every source of the paths count', async (context) => {
+  const world = new World(context, { 'be/src/place.handler.ts': 'export function handle(): void {}\n', 'be/src/queues/plain.ts': 'export const plain: number = 1\n', 'be/src/door.ts': 'export const door: number = 1\n' });
+  const first = await world.run([], queried(world));
+  world.write('be/src/door.ts', 'export { defineJob as make } from "./queues/plain"\n');
+  const renamed = await world.same(first.records, queried(world));
+  assert.deepEqual(renamed.asked.only, { 'src/place.handler.ts': ['x/walks'] });
+  world.write('be/src/queues/plain.ts', 'export const plain: number = 2\n');
+  assert.deepEqual((await world.same(renamed.records, queried(world))).asked.only, { 'src/place.handler.ts': ['x/walks'] });
+});
+
+test('a note that holds a query of another shape is no record of what the rule read', async (context) => {
+  const world = new World(context, NOTED_FILES), of = (query: string): Installed => notedBy((file) => (file.endsWith('.handler.ts') ? [query] : []));
+  const { records } = await world.run([], of('?{"globs":["**/*.ts"]}'));
+  assert.deepEqual((await world.same(records, of('?{"globs":["**/*.ts"]}'))).asked.only, { 'src/place.handler.ts': ['x/follows'] });
+});
+
 test('a verdict without notes is no verdict of a rule that owes them, and one run gives it them', async (context) => {
   const world = new World(context, NOTED_FILES), { records } = await world.run([], notedBy());
   const second = await world.same(records, toService);

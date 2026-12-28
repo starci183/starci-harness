@@ -2,6 +2,7 @@
 //   - a unit spec is `<name>.service.spec.ts` beside its service, in a slot whose `tests` is `unit-beside` (the slot and the lint rule
 //     `unit-test-colocated` judge the name);
 //   - integration, e2e and contract specs are `src/tests/{integration,e2e,contract}/...`, the slots whose `tests` is `e2e`;
+//   - a nivoos package keeps a spec beside every cell and flow, as its slot demands (HFS_NIVOOS_SPEC_MISSING);
 // Every other tracked `*.spec.*`, `*.test.*` or `*-spec.*` file is a finding, `scripts/` and `tools/` included: an operational script
 // carries no spec, and a spec that guards one moves into a layer or goes. A file no slot owns (`tools/x.spec.ts`) is judged too, so the
 // finding names the rule rather than only the missing slot. Which folder is a layer is read from the slot manifest, never spelled here.
@@ -9,6 +10,8 @@ import { found } from './read.mjs';
 import type { Resolver } from './rule-types.mjs';
 
 const SPEC_PLACEMENT = 'BE_SPEC_PLACEMENT';
+/** The rule of a slot that itself asks for a spec beside its sources. */
+const SPEC_BESIDE = 'HFS_NIVOOS_SPEC_MISSING';
 const SPEC_FILE = /(?:\.(?:spec|test)|-spec)\.[cm]?[jt]sx?$/;
 const TEST_SLOT_TESTS = new Set(['unit-beside', 'e2e']);
 
@@ -22,7 +25,7 @@ export function specPlacementFindings({ files, resolver }: { files: string[]; re
     if (!isSpecFile(file) || file.includes('node_modules/')) continue;
     const classified = resolver.classifyPath(file);
     const slot = classified.status === 'owned' ? resolver.slot(classified.slot) : null;
-    if (slot && TEST_SLOT_TESTS.has(slot.tests)) continue;
+    if (slot && (TEST_SLOT_TESTS.has(slot.tests) || slot.rules?.includes(SPEC_BESIDE))) continue;
     const where = slot ? `slot ${slot.id}` : 'no slot';
     findings.push(found(SPEC_PLACEMENT, file, `${file} is a spec outside the test layers (${where}); a unit spec is <name>.service.spec.ts beside its service and an integration, e2e or contract spec sits under src/tests/{integration,e2e,contract}; an operational script or a tool carries no spec`));
   }

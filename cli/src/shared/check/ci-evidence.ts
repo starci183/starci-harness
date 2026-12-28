@@ -78,7 +78,7 @@ export { IDLE_JOBS }
 
 /**
  * The jobs a declaration idles (`IDLE_JOBS`: the job whose every gate the app declares off, `gates.<gate>: {run: off, reason}`).
- * A gate counts as off only with a non-empty reason, and only a gate the table names. Everything else (plan, fast, build, verdict, the images, and the harness's own gates hfs, secrets, db,
+ * A gate counts as off only with a non-empty reason, and only a gate the table names. Everything else (plan, fast, build, verdict, the images, and the harness's own gates hfs and secrets,
  * which an app never switches off) stays required: those are the floor.
  */
 export const idleJobsOfDeclaration = (declaration: unknown, table: Readonly<Record<string, readonly string[]>>): string[] => {

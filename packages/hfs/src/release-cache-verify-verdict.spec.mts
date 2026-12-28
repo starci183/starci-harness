@@ -19,7 +19,7 @@ const job = (name: string, conclusion = 'success', status = 'completed'): Verify
 const shard = (family: string, conclusion = 'success'): VerifyJob => job(`verify (--gate ${family})`, conclusion);
 const verdict = (family: string, over: Partial<CheckVerdict> = {}): string => JSON.stringify({ ...checkVerdictOf({ head: SHA, families: [family as never], side: undefined, ok: true, forged: 0, recordsChanged: false }), ...over });
 /** The jobs and verdicts of a verify run where `red` shards failed: each family a shard, each verdict clean, the red ones saying their check failed. */
-const run = (red: readonly string[], all: readonly string[] = ['hfs', 'format', 'db', 'types', 'test']): { jobs: VerifyJob[]; verdicts: string[] } => ({
+const run = (red: readonly string[], all: readonly string[] = ['hfs', 'format', 'types', 'test']): { jobs: VerifyJob[]; verdicts: string[] } => ({
   jobs: [...all.map((family) => shard(family, red.includes(family) ? 'failure' : 'success')), job('verdict', 'failure')],
   verdicts: all.map((family) => verdict(family, { ok: !red.includes(family) })),
 });
@@ -58,11 +58,11 @@ test('a missing or unreadable verdict, jobs, or anything unexpected reuses nothi
   assert.equal(trust(['test'], (r) => ({ ...r, verdicts: r.verdicts.filter((text) => !text.includes('"test"')) })).families, undefined, 'the red shard has no verdict');
   assert.equal(trust(['test'], (r) => ({ ...r, verdicts: [...r.verdicts, 'not json'] })).families, undefined, 'a verdict that is not JSON');
   assert.equal(trust(['test'], (r) => ({ ...r, verdicts: [...r.verdicts, JSON.stringify({ schema: 'other' })] })).families, undefined, 'another schema');
-  assert.equal(trust(['test'], (r) => ({ ...r, verdicts: [...r.verdicts, verdict('db', { head: 'b'.repeat(40) })] })).families, undefined, 'a verdict for another sha');
-  assert.equal(trust(['test'], (r) => ({ ...r, verdicts: [...r.verdicts, verdict('db', { recordsChanged: null })] })).families, undefined, 'git could not say');
-  assert.equal(trust(['test'], (r) => ({ ...r, verdicts: [...r.verdicts, JSON.stringify({ ...JSON.parse(verdict('db')), families: ['hfs', 'db'] })] })).families, undefined, 'a verdict naming two families');
+  assert.equal(trust(['test'], (r) => ({ ...r, verdicts: [...r.verdicts, verdict('format', { head: 'b'.repeat(40) })] })).families, undefined, 'a verdict for another sha');
+  assert.equal(trust(['test'], (r) => ({ ...r, verdicts: [...r.verdicts, verdict('format', { recordsChanged: null })] })).families, undefined, 'git could not say');
+  assert.equal(trust(['test'], (r) => ({ ...r, verdicts: [...r.verdicts, JSON.stringify({ ...JSON.parse(verdict('format')), families: ['hfs', 'format'] })] })).families, undefined, 'a verdict naming two families');
   assert.equal(trust(['test'], (r) => ({ ...r, jobs: [...r.jobs, job('verify (--gate nonsense)')] })).families, undefined, 'a shard this release cannot name');
-  assert.equal(trust(['test'], (r) => ({ ...r, jobs: [...r.jobs, job('verify (--gate db)', '', 'in_progress')] })).families, undefined, 'a shard that did not finish');
+  assert.equal(trust(['test'], (r) => ({ ...r, jobs: [...r.jobs, job('verify (--gate format)', '', 'in_progress')] })).families, undefined, 'a shard that did not finish');
   assert.equal(trust(['test'], (r) => ({ ...r, jobs: [...r.jobs, job('publish', 'failure')] })).families, undefined, 'another job that failed');
   assert.equal(trust([]).families, undefined, 'a red run no shard explains');
   assert.equal(partialTrust(SHA, [], []).families, undefined, 'no shard job at all');
@@ -88,7 +88,7 @@ test('every module of the cache that reads another family folder is named in FAM
   }
   // Each module may read its own family's folders; the readers of a folder another family writes are the only cross-family reads.
   const own: Record<string, readonly string[]> = {
-    'boot-entry-check.mts': ['VERDICT_FOLDER'], 'check-verdicts.mts': ['VERDICT_FOLDER'], 'db-family.mts': ['DB_FOLDER'], 'format-family.mts': ['FORMAT_FOLDER'], 'hfs-family.mts': ['HFS_FOLDER', 'SECRETS_FOLDER'], 'structure-judge.mts': ['SECRETS_FOLDER'],
+    'boot-entry-check.mts': ['VERDICT_FOLDER'], 'check-verdicts.mts': ['VERDICT_FOLDER'], 'format-family.mts': ['FORMAT_FOLDER'], 'hfs-family.mts': ['HFS_FOLDER', 'SECRETS_FOLDER'], 'structure-judge.mts': ['SECRETS_FOLDER'],
     'parity-family.mts': ['BUILD_FOLDER'], 'test-family.mts': ['TEST_FOLDER'], 'types-family.mts': ['TYPES_FOLDER'], 'wiring-family.mts': ['WIRING_FOLDER'],
     'quality-baselines.mts': ['SONAR_FOLDER', 'CODECOV_FOLDER', 'TEST_FOLDER'],
   };

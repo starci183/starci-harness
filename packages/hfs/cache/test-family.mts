@@ -511,7 +511,7 @@ export function jestSettingsHash(configs: readonly ProjectConfigLike[], run: Rea
  * The app's own Jest, resolved from `jestFrom` (a package.json or folder inside the app's install): its unit project's configuration, its haste map and resolver
  * (so `moduleNameMapper`, `jest.mock` targets and setup files count as Jest sees them), and its binary to run specs. `side` is the Jest root, app-relative.
  */
-export async function createJestEnvironment({ appRoot, side, jestFrom, project = 'unit', execute }: { appRoot: string; side: string; jestFrom?: string; project?: string; execute?: HeavyNodeRun | undefined }): Promise<JestEnvironment> {
+export async function createJestEnvironment({ appRoot, side, jestFrom, project = 'unit', execute, diagnosticsOnly }: { appRoot: string; side: string; jestFrom?: string; project?: string; execute?: HeavyNodeRun | undefined; diagnosticsOnly?: boolean }): Promise<JestEnvironment> {
   const root = path.resolve(appRoot, side);
   // Compare raw inputs within a run even when a settings key ignores comments across runs.
   const snapshot = (): string => combineHashes(Object.fromEntries(jestConfigFiles(root).map((file) => [file, hashFile(file) ?? 'absent'])));
@@ -530,6 +530,11 @@ export async function createJestEnvironment({ appRoot, side, jestFrom, project =
   const Runtime = runtimeModule.default;
   const { DependencyResolver } = fromCore('jest-resolve-dependencies') as { DependencyResolver: new (resolver: unknown, hasteFS: unknown, snapshotResolver: unknown) => DependencyResolverLike };
   const jestBin = path.join(path.dirname(jestPackage), 'bin', 'jest.js');
+  // For a local file selection Jest has already built the project's search index in this process.
+  const discovered: string[] = [];
+  const Search = diagnosticsOnly ? (fromJest('@jest/core') as {
+    SearchSource: new (context: JestContextLike) => { findMatchingTests(pattern: string): { tests: { path: string }[] } }
+  }).SearchSource : undefined;
 
   // The preset's config reads the working directory (the back end it describes), so it is read from the Jest root. Several projects may carry the name
   // (the back end's unit project and the one of the app's root packages, rooted at the app root): each keeps its own haste map and resolver.
@@ -541,6 +546,7 @@ export async function createJestEnvironment({ appRoot, side, jestFrom, project =
     const { configs, globalConfig } = await readConfigs({ $0: 'jest', _: [], selectProjects: [project] }, [root]);
     for (const config of configs.filter((entry) => entry.displayName?.name === project)) {
       const context = await Runtime.createContext(config, { maxWorkers: 1, watchman: false, console: { log: () => undefined, warn: () => undefined, error: () => undefined } });
+      if (Search) for (const test of new Search(context).findMatchingTests('').tests) discovered.push(test.path);
       projects.push({ config, resolver: new DependencyResolver(context.resolver, context.hasteFS, undefined), hasteFS: context.hasteFS });
     }
     run = globalConfig;
@@ -551,6 +557,16 @@ export async function createJestEnvironment({ appRoot, side, jestFrom, project =
   const tracked = (file: string): boolean => !file.split(/[\\/]/u).includes('node_modules');
   /** The project whose haste map holds `file`: a module is resolved the way the project that runs its spec resolves it. */
   const projectOf = (file: string): (typeof projects)[number] => projects.find((entry) => entry.hasteFS.exists(file)) ?? (projects[0] as (typeof projects)[number]);
+  // A spec and its siblings often reach the same modules. Resolution belongs to one project's current haste map.
+  const edges = new Map<DependencyResolverLike, Map<string, readonly string[]>>()
+  const dependencies = (resolver: DependencyResolverLike, file: string): readonly string[] => {
+      if (!diagnosticsOnly) return resolver.resolve(file)
+      let known = edges.get(resolver)
+      if (!known) edges.set(resolver, known = new Map())
+      let children = known.get(file)
+      if (!children) known.set(file, children = [...resolver.resolve(file)].filter(tracked))
+      return children
+  }
   const closureFrom = (roots: readonly string[], owner: (typeof projects)[number]): string[] => {
     const seen = new Set<string>();
     const queue = roots.filter(tracked);
@@ -558,7 +574,7 @@ export async function createJestEnvironment({ appRoot, side, jestFrom, project =
       const file = queue.pop();
       if (file === undefined || seen.has(file)) continue;
       seen.add(file);
-      for (const next of owner.resolver.resolve(file)) if (tracked(next) && !seen.has(next)) queue.push(next);
+      for (const next of dependencies(owner.resolver, file)) if ((diagnosticsOnly || tracked(next)) && !seen.has(next)) queue.push(next);
     }
     return [...seen];
   };
@@ -568,15 +584,18 @@ export async function createJestEnvironment({ appRoot, side, jestFrom, project =
   const scripts = jestConfigFiles(root).filter((file) => projects[0]?.config.rootDir !== root || declarativeConfig(file) === null);
   const setupClosures = new Map(projects.map((entry) => [entry, closureFrom([...(entry.config.setupFiles ?? []), ...(entry.config.setupFilesAfterEnv ?? []), ...scripts, ...configFiles([entry.config, ...RUN_SETTINGS.map((name) => run[name])], appRoot)], entry).map(relative)]));
 
-  const listed = completedNode(await runHeavyNode(execute, { kind: 'test', label: `app check test jest ${project} discovery`, workers: 1, args: [jestBin, '--selectProjects', project, '--listTests'], cwd: root, maxBuffer: 64 * 1024 * 1024 }), 'jest discovery');
-  if (listed.status !== 0) throw new Error(`jest --listTests failed under ${side}: ${(listed.stderr || listed.stdout).split('\n')[0]}`);
-  const specs = listed.stdout.split(/\r?\n/u).map((line) => line.trim()).filter((line) => path.isAbsolute(line)).map((line) => relative(path.resolve(line))).sort();
+  if (!Search) {
+    const listed = completedNode(await runHeavyNode(execute, { kind: 'test', label: `app check test jest ${project} discovery`, workers: 1, args: [jestBin, '--selectProjects', project, '--listTests'], cwd: root, maxBuffer: 64 * 1024 * 1024 }), 'jest discovery');
+    if (listed.status !== 0) throw new Error(`jest --listTests failed under ${side}: ${(listed.stderr || listed.stdout).split('\n')[0]}`);
+    discovered.push(...listed.stdout.split(/\r?\n/u).map((line) => line.trim()).filter((line) => path.isAbsolute(line)));
+  }
+  const specs = discovered.map((line) => relative(path.resolve(line))).sort();
   const closures = new Map<string, readonly string[]>();
 
   return {
     specs,
-    configHash: jestSettingsHash(projects.map((entry) => entry.config), run, appRoot),
-    configUnchanged,
+    configHash: diagnosticsOnly ? '' : jestSettingsHash(projects.map((entry) => entry.config), run, appRoot),
+    configUnchanged: diagnosticsOnly ? () => false : configUnchanged,
     closureOf(spec) {
       const cached = closures.get(spec);
       if (cached !== undefined) return cached;

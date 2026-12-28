@@ -35,7 +35,7 @@ async function probe(t: TestContext, argv: string[]) {
 }
 
 test('the public gate choices keep application builds and boot out of local checks', async (t) => {
-  assert.deepEqual(FAMILIES, ['hfs', 'format', 'db', 'secrets', 'types', 'lint', 'test', 'sonar', 'uiaudit', 'audit']);
+  assert.deepEqual(FAMILIES, ['hfs', 'format', 'secrets', 'types', 'lint', 'test', 'sonar', 'uiaudit', 'audit']);
   assert.deepEqual(DEFAULT_FAMILIES, FAMILIES.filter((family) => family !== 'audit'));
   const result = await probe(t, []);
   assert.equal(result.code, 1);
@@ -44,13 +44,15 @@ test('the public gate choices keep application builds and boot out of local chec
   assert.match(result.err, /the lint step reached no verdict: .*HFS_DECLARATION_INVALID/u);
   assert.deepEqual(result.calls, [{ selected: PLAIN, full: null }], 'a run with no selector is whole: every family that asks nobody outside');
   const lines = USAGE.split('\n').filter((line) => line.startsWith('starci app check '));
-  assert.ok(lines.some((line) => line.includes('[--gate <hfs|format|db|secrets|types|lint|test|sonar|uiaudit|audit|codecov>]...')));
+  assert.ok(lines.some((line) => line.includes('[--gate <hfs|format|secrets|types|lint|test|sonar|uiaudit|audit|codecov>]...')));
   assert.ok(lines.some((line) => line.includes('[--fresh]')));
   for (const old of [...FAMILIES.map((gate) => `--${gate}`), '--full']) assert.ok(lines.every((line) => !line.includes(`[${old}]`)), old);
 });
 
 test('gate values accept separate and inline forms and deduplicate the existing combined quality family', async (t) => {
   const result = await probe(t, ['--gate', 'codecov', '--gate=hfs', '--gate', 'codecov', '--gate=sonar']);
+  const comma = await probe(t, ['--gate=hfs,lint', '--gate', 'lint']);
+  assert.deepEqual(comma.calls, [{ selected: ['hfs', 'lint'], full: null }]);
   assert.match(result.err, new RegExp(PROBE));
   assert.deepEqual(result.calls, [{ selected: ['sonar', 'hfs', 'test', 'lint'], full: null }]);
   for (const gate of ['sonar', 'codecov']) {
@@ -70,7 +72,7 @@ test('--fresh recomputes exactly the selected gates (every family when none is s
 test('missing, empty, unknown and retired selectors refuse before a check or cache write', async (t) => {
   const invalid = [
     ['--gate'], ['--gate='], ['--gate', '--json'], ['--gate', ''], ['--gate', ' '],
-    ['--gate', 'bogus'], ['--gate=hfs,lint'], ['--no-cache'], ['--no-cache=false'], ['--fresh=false'],
+    ['--gate', 'bogus'], ['--gate=bogus', '--files=README.md'], ['--gate=bogus', '--compute-diff'], ['--gate=hfs,'], ['--gate=,lint'], ['--gate=hfs,,lint'], ['--gate=hfs,bogus'], ['--no-cache'], ['--no-cache=false'], ['--fresh=false'],
     ...[...FAMILIES.map((gate) => `--${gate}`), '--codecov', '--full'].map((flag) => [flag]),
   ];
   for (const argv of invalid) {

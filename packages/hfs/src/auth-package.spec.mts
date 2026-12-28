@@ -99,9 +99,14 @@ test('the identity libraries are owned by no app file, and each entry of @starci
   assert.deepEqual(owners['@starci/auth/testing'], ['integrations/passport', 'integrations/keycloak']);
 });
 
-test('the front-end stack installs @starci/auth', () => {
+test('only a starter with a sign-in client installs auth, data and i18n, without unused icon packages', (t) => {
   const { app } = coreFeStackPackages();
-  assert.ok(app.includes('@starci/auth'));
+  const root = starter(t);
+  const web = JSON.parse(fs.readFileSync(path.join(root, 'fe/apps/web/package.json'), 'utf8'));
+  for (const name of ['@starci/auth', '@starci/next-data', '@starci/next-i18n', '@starci/heroicons']) {
+    assert.ok(!app.includes(name), name);
+    assert.equal(Boolean(web.dependencies[name]), name !== '@starci/heroicons', name);
+  }
 });
 
 test('the pin of @starci/auth names the folder and the version of the package', () => {

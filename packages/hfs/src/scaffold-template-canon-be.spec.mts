@@ -63,7 +63,7 @@ const lintProject = (be: string) => {
   const file = path.join(be, 'tsconfig.canon.json');
   fs.writeFileSync(file, JSON.stringify({ extends: './tsconfig.json', compilerOptions: {
     typeRoots: INSTALLS.map((dir) => path.join(dir, '@types')), types: ['node', 'jest'],
-    paths: { ...paths, '@starci/nest-kit': [path.join(NEST_KIT, 'dist', 'index.d.ts')], '*': INSTALLS.map((dir) => path.join(dir, '*')) },
+    paths: { ...paths, '@starci/nest-kit': [path.join(NEST_KIT, 'dist', 'index.d.ts')], '@starci/common': [path.join(be, '..', 'node_modules', '@starci', 'common')], '*': INSTALLS.map((dir) => path.join(dir, '*')) },
   } }));
   return file;
 };
@@ -168,6 +168,8 @@ test(`the skeleton's platform capabilities pass the starci-be canon`, { timeout:
   installNestKit(root);
   installCommon(root);
   installSeed(root);
+  // The machine's molds read the side's own tsconfig, not the canon one: what they compare types of has to be installed where an app installs it.
+  fs.symlinkSync(path.resolve(HFS, '..', 'test-world', 'node_modules', '@nestjs'), path.join(root, 'node_modules', '@nestjs'), 'junction');
   installAuth(root); installMail(root); installJobs(root);
   const be = path.join(root, 'be');
   const project = lintProject(be);

@@ -20,11 +20,10 @@ const SRC = import.meta.dirname
 
 /** Source files that name the disk or TypeScript's `sys` but read nothing a declaration is needed for, and why. */
 const ACCOUNTED: Readonly<Record<string, string>> = {
+  "lib/foreign.ts": "ts.resolveModuleName for a rule, on a specifier of the linted file: module resolution, carried by the import graph (and written down in the note)",
   "lib/fe-stack.ts": "reads this package's own shipped catalog, which the installed version of the canon fixes",
   "lib/program-for.ts": "reads the nearest tsconfig, which the fingerprint holds",
   "lib/scope.ts": "ts.sys.fileExists on the candidates of an import specifier of the linted file: module resolution, carried by the import graph",
-  "lib/own-hook-origin.ts": "ts.resolveModuleName on an import of the linted file: module resolution, carried by the import graph",
-  "lib/redux-hook-origin.ts": "ts.resolveModuleName on an import of the linted file: module resolution, carried by the import graph",
 }
 
 // `lib/owner-source.ts`, `lib/root-page.ts`, `lib/fe-stack.ts` and `lib/scope.ts` are re-exports of the shared readers of `@starci/eslint-grammar`, where the reads are made: the re-export stands for them here.

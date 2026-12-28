@@ -3,7 +3,7 @@ import { isAbsolute, join, relative, resolve } from "node:path"
 import { Refusal } from "../errors.js"
 import { captureTool } from "../exec.js"
 import { run as runHeavy } from "../heavy/index.js"
-import { captureGit, mainCheckout, repositoryRoot } from "../git.js"
+import { captureGit, checkoutOf, mainCheckout } from "../git.js"
 
 /**
  * The repository's own hooks folder, relative to the checkout, when `core.hooksPath` names one inside the repository
@@ -143,8 +143,8 @@ const REMINDED_ENV = "STARCI_HOOKS_REMINDED"
 export const hooksReminder = async (cwd: string, env: NodeJS.ProcessEnv = process.env): Promise<string | undefined> => {
     if (env.CI === "true" || env.CI === "1") return undefined
     try {
-        const root = await repositoryRoot(cwd)
-        if (env[REMINDED_ENV] === root) return undefined
+        const root = (await checkoutOf(cwd))?.top
+        if (root === undefined || env[REMINDED_ENV] === root) return undefined
         const found = await missingHooks(root)
         if (found === undefined) return undefined
         env[REMINDED_ENV] = root

@@ -13,7 +13,7 @@ import test from "node:test"
 import { appDeclaration } from "../fixtures/app.ts"
 import { BE_DECLARATION, TYPED_ROOT, at, ruleTester } from "../fixtures/typed/tester.ts"
 import { hfsFromDeclaration } from "./lib/hfs.ts"
-import { realtimeReadOnly, realtimeShape, realtimeTopicScope } from "./realtime.ts"
+import { realtimeTopicScope } from "./realtime.ts"
 import { webhookShape, webhookVerifyFirst } from "./webhooks.ts"
 
 const WEBHOOK = at("src/features/webhooks/payment/transport/http/payment.webhook.ts")
@@ -81,7 +81,6 @@ const declaration = { ...appDeclaration("be", { ...BE_DECLARATION, patterns: ["w
           valid: [{ filename: WEBHOOK, code: webhook() }],
           invalid: [
               { filename: WEBHOOK, code: webhook(PROOF + "\n" + INTAKE + "\n" + INTAKE), errors: [{ messageId: "intakeCalls" }] },
-              { filename: WEBHOOK, code: webhook().replace("PublicReason.SignedWebhook", "PublicReason.Health"), errors: [{ messageId: "notPublic" }] },
           ],
       })
   })
@@ -96,50 +95,10 @@ const declaration = { ...appDeclaration("be", { ...BE_DECLARATION, patterns: ["w
       })
   })
 
-  test(`realtime-shape accepts one socket gateway and rejects a missing door`, () => {
-      ruleTester({ root: TYPED_ROOT, hfs }).run("realtime-shape", realtimeShape, {
-          valid: [{ filename: GATEWAY, code: gateway() }],
-          invalid: [{ filename: GATEWAY, code: "export class Plain {}", errors: [{ messageId: "door" }] }],
-      })
-  })
-
-  test(`realtime-read-only accepts the platform hub and rejects a writing service`, () => {
-      ruleTester({ root: TYPED_ROOT, hfs }).run("realtime-read-only", realtimeReadOnly, {
-          valid: [{ filename: GATEWAY, code: gateway() }],
-          invalid: [{
-              filename: GATEWAY,
-              code: gateway({ imports: 'import { OrderService } from "@modules/domain/order"\n', injections: ", private readonly orders: OrderService" }),
-              errors: [{ messageId: "injects" }],
-          }],
-      })
-  })
-
   test(`realtime-topic-scope accepts a principal topic and rejects a shared topic`, () => {
       ruleTester({ root: TYPED_ROOT, hfs }).run("realtime-topic-scope", realtimeTopicScope, {
           valid: [{ filename: GATEWAY, code: gateway() }],
           invalid: [{ filename: GATEWAY, code: gateway({ body: 'return this.hub.subscribe("orders")' }), errors: [{ messageId: "scope" }] }],
-      })
-  })
-
-  test(`realtime-shape accepts one SSE controller and rejects a plain route beside its stream`, () => {
-      ruleTester({ root: TYPED_ROOT, hfs }).run("realtime-shape", realtimeShape, {
-          valid: [{ filename: SSE, code: sseController() }],
-          invalid: [{
-              filename: SSE,
-              code: sseController({ imports: "import { Get } from '@nestjs/common'\n" }).replace('@Sse("stream")', '@Get("read")\n    read(): string { return "x" }\n    @Sse("stream")'),
-              errors: [{ messageId: "foreign" }],
-          }],
-      })
-  })
-
-  test(`realtime-read-only keeps the SSE controller to the platform hub`, () => {
-      ruleTester({ root: TYPED_ROOT, hfs }).run("realtime-read-only", realtimeReadOnly, {
-          valid: [{ filename: SSE, code: sseController() }],
-          invalid: [{
-              filename: SSE,
-              code: sseController({ imports: "import { OrderService } from '@modules/domain/order'\n", injections: ", private readonly orders: OrderService" }),
-              errors: [{ messageId: "injects" }],
-          }],
       })
   })
 

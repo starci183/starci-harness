@@ -8,7 +8,7 @@ import test from "node:test"
 import { appDeclaration } from "../fixtures/app.ts"
 import { BE_DECLARATION, TYPED_ROOT, at, ruleTester, typedTester } from "../fixtures/typed/tester.ts"
 import { hfsFromDeclaration } from "./lib/hfs.ts"
-import { realtimeReadOnly, realtimeShape, realtimeTopicScope, rules } from "./realtime.ts"
+import { realtimeTopicScope, rules } from "./realtime.ts"
 
 const tester = typedTester({ declaration: { ...BE_DECLARATION, patterns: ["webhooks", "realtime"] } })
 const GATEWAY = at("src/features/realtime/order-status/transport/websocket/order-status.gateway.ts")
@@ -99,75 +99,6 @@ test("every rule this law declares is exported under its published name", () => 
     for (const [name, rule] of Object.entries(rules)) assert.ok(rule?.meta && rule.create, `${name} is not a rule`)
 })
 
-test("realtime-shape: a file is the one door its role names, with no route, query or mutation", () => {
-    assert.doesNotThrow(() => { tester.run("realtime-shape", realtimeShape, {
-        valid: [
-            { filename: GATEWAY, code: gateway() },
-            { filename: SUBSCRIPTION, code: subscription() },
-            { filename: SSE, code: controller() },
-            // the module and the dto of the kind are not doors
-            { filename: at("src/features/realtime/order-status/transport/graphql/order-status-graphql.module.ts"), code: "export class M {}" },
-            // outside the realtime slot nothing is judged
-            { filename: OTHER_SLOT, code: "export class NotADoor {}" },
-        ],
-        invalid: [
-            // no door class, or two
-            { filename: GATEWAY, code: "export class Plain {}", errors: [{ messageId: "door" }] },
-            { filename: GATEWAY, code: `${gateway()}\n@WebSocketGateway()\nexport class Second {}`, errors: [{ messageId: "door" }] },
-            { filename: SUBSCRIPTION, code: `${GRAPHQL_HEAD}export class Plain {}`, errors: [{ messageId: "door" }] },
-            // a door with no handler
-            { filename: GATEWAY, code: `${SOCKET_HEAD}@WebSocketGateway()\nexport class Empty {}`, errors: [{ messageId: "operations" }] },
-            { filename: SUBSCRIPTION, code: `${GRAPHQL_HEAD}@Resolver()\nexport class Empty {}`, errors: [{ messageId: "operations" }] },
-            // a query, a mutation and a REST route have no place in a subscription door
-            { filename: SUBSCRIPTION, code: subscription({ head: `${GRAPHQL_HEAD}import { Mutation, Query } from "@nestjs/graphql"\n`, extra: "@Query(() => String)\n    read(): string { return 'x' }\n    @Mutation(() => String)\n    write(): string { return 'x' }" }), errors: [{ messageId: "foreign" }, { messageId: "foreign" }] },
-            { filename: SUBSCRIPTION, code: subscription({ head: `${GRAPHQL_HEAD}import { Controller } from "@nestjs/common"\n`, extra: "" }).replace("@Resolver()", "@Controller()\n@Resolver()"), errors: [{ messageId: "foreign" }] },
-            // a socket handler inside a subscription file is the other protocol
-            { filename: SUBSCRIPTION, code: subscription({ head: `${GRAPHQL_HEAD}import { SubscribeMessage } from "@nestjs/websockets"\n`, extra: "@SubscribeMessage('x')\n    other(): void {}" }), errors: [{ messageId: "foreign" }] },
-            // an SSE controller is one controller with exactly one @Sse stream and no plain route
-            { filename: SSE, code: `${SSE_HEAD}export class Plain {}`, errors: [{ messageId: "door" }] },
-            { filename: SSE, code: `${SSE_HEAD}@Controller("orders") export class Empty {}`, errors: [{ messageId: "operations" }] },
-            { filename: SSE, code: controller({ extra: '@Sse("other") other(): AsyncIterable<object> { return [] as never }' }), errors: [{ messageId: "single" }] },
-            { filename: SSE, code: controller({ head: `${SSE_HEAD}import { Get, Post } from "@nestjs/common"\n`, extra: '@Get("read") read(): string { return "x" } @Post("write") write(): string { return "x" }' }), errors: [{ messageId: "foreign" }, { messageId: "foreign" }] },
-            { filename: SSE, code: controller({ head: `${SSE_HEAD}import { Query } from "@nestjs/graphql"\n`, extra: "@Query(() => String) read(): string { return 'x' }" }), errors: [{ messageId: "foreign" }] },
-            { filename: SSE, code: controller({ head: `${SSE_HEAD}import { SubscribeMessage } from "@nestjs/websockets"\n`, extra: "@SubscribeMessage('x') other(): void {}" }), errors: [{ messageId: "foreign" }] },
-            // a subscription inside a gateway file is the other protocol
-            { filename: GATEWAY, code: gateway({ head: `${SOCKET_HEAD}import { Subscription } from "@nestjs/graphql"\n`, extra: "@Subscription(() => Object)\n    other(): void {}" }), errors: [{ messageId: "foreign" }] },
-        ],
-    }) })
-})
-
-test("realtime-read-only: the hub is the only injected value", () => {
-    assert.doesNotThrow(() => { tester.run("realtime-read-only", realtimeReadOnly, {
-        valid: [
-            { filename: GATEWAY, code: gateway() },
-            { filename: SUBSCRIPTION, code: subscription() },
-            { filename: SSE, code: controller() },
-            // a class with no constructor injects nothing
-            { filename: SUBSCRIPTION, code: subscription({ ctor: "" }) },
-            // an SSE door may call ONE stream read service (public methods that only answer an Observable) instead of the hub, or beside it
-            { filename: SSE, code: controller({ head: STREAM_HEAD, ctor: "private readonly stream: OrderStreamService", body: "return this.stream.open(principal, 'room', lastEventId)" }) },
-            { filename: SSE, code: controller({ head: STREAM_HEAD, ctor: "private readonly hub: RealtimeHub, private readonly stream: OrderStreamService" }) },
-            // outside the realtime slot nothing is judged
-            { filename: OTHER_SLOT, code: subscription({ ctor: "private readonly hub: RealtimeHub, private readonly orders: OrderService" }) },
-        ],
-        invalid: [
-            { filename: GATEWAY, code: gateway({ head: `${SOCKET_HEAD}import { OrderService } from "@modules/domain/order"\n`, ctor: "private readonly hub: RealtimeHub, private readonly orders: OrderService" }), errors: [{ messageId: "injects" }] },
-            { filename: SUBSCRIPTION, code: subscription({ head: `${GRAPHQL_HEAD}import { EntityManager } from "typeorm"\n`, ctor: "private readonly hub: RealtimeHub, private readonly entityManager: EntityManager" }), errors: [{ messageId: "injects" }] },
-            { filename: SUBSCRIPTION, code: subscription({ head: `${GRAPHQL_HEAD}import { CommandBus } from "@nestjs/cqrs"\n`, ctor: "private readonly bus: CommandBus" }), errors: [{ messageId: "injects" }] },
-            { filename: SSE, code: controller({ head: `${SSE_HEAD}import { OrderService } from "@modules/domain/order"
-`, ctor: "private readonly hub: RealtimeHub, private readonly orders: OrderService" }), errors: [{ messageId: "injects" }] },
-            // a second stream read service, a service that also writes, and a stream service in a door that is not SSE
-            { filename: SSE, code: controller({ head: STREAM_HEAD, ctor: "private readonly stream: OrderStreamService, private readonly audit: AuditStreamService" }), errors: [{ messageId: "second" }] },
-            { filename: SSE, code: controller({ head: STREAM_HEAD, ctor: "private readonly stream: MixedStreamService" }), errors: [{ messageId: "injects" }] },
-            { filename: SUBSCRIPTION, code: subscription({ head: `${GRAPHQL_HEAD}import { OrderStreamService } from "@modules/domain/order/order-stream.service"\n`, ctor: "private readonly stream: OrderStreamService" }), errors: [{ messageId: "injects" }] },
-            // an untyped parameter cannot be proven to be the hub
-            { filename: SUBSCRIPTION, code: subscription({ ctor: "private readonly hub" }), errors: [{ messageId: "injects" }] },
-            // a lookalike hub of another owner is not the platform hub
-            { filename: SUBSCRIPTION, code: subscription({ head: GRAPHQL_HEAD.replace('import { RealtimeHub } from "@modules/platform/realtime"', 'import { PaymentService as RealtimeHub } from "@modules/domain/payment"') }), errors: [{ messageId: "injects" }] },
-        ],
-    }) })
-})
-
 test("realtime-topic-scope: the topic is built from the principal parameter", () => {
     assert.doesNotThrow(() => { tester.run("realtime-topic-scope", realtimeTopicScope, {
         valid: [
@@ -205,25 +136,6 @@ test("realtime-topic-scope: the topic is built from the principal parameter", ()
     }) })
 })
 
-test(`realtime-shape: permits a principal-typed server push stream`, () => {
-      assert.doesNotThrow(() => { realtimeTester().run("realtime-shape", realtimeShape, {
-          valid: [
-              { filename: GATEWAY, code: pushGateway() },
-              { filename: GATEWAY, code: gateway() },
-              { filename: GATEWAY, code: pushGateway({ head: PUSH_HEAD.replace("WebSocketServer }", "WebSocketServer as SocketServer }").replace("{ Principal }", "{ Principal as Caller }"), params: "caller: Caller", body: "return this.hub.subscribe(['orders', caller.id].join(':'))", server: "@SocketServer()\n    namespace!: object" }) },
-          ],
-          invalid: [
-              { filename: GATEWAY, code: pushGateway({ server: "" }), errors: [{ messageId: "operations" }] },
-              { filename: GATEWAY, code: pushGateway({ params: "principal: { id: string }" }), errors: [{ messageId: "operations" }] },
-              { filename: GATEWAY, code: pushGateway({ body: "return [] as never" }), errors: [{ messageId: "operations" }] },
-              { filename: GATEWAY, code: pushGateway({ head: PUSH_HEAD.replace("import { WebSocketGateway, WebSocketServer }", "import { WebSocketGateway }") + "function WebSocketServer(): PropertyDecorator { return () => {} }\n" }), errors: [{ messageId: "operations" }] },
-              { filename: GATEWAY, code: pushGateway({ head: PUSH_HEAD + 'import { Query, Mutation } from "@nestjs/graphql"\n', extra: "@Query(() => String)\n    read(): string { return 'x' }\n    @Mutation(() => String)\n    write(): string { return 'x' }" }), errors: [{ messageId: "foreign" }, { messageId: "foreign" }] },
-              { filename: GATEWAY, code: pushGateway({ head: PUSH_HEAD + 'import { Controller } from "@nestjs/common"\n' }).replace("@WebSocketGateway()", "@Controller()\n@WebSocketGateway()"), errors: [{ messageId: "foreign" }] },
-              { filename: GATEWAY, code: pushGateway({ head: PUSH_HEAD + 'import { Subscription } from "@nestjs/graphql"\n', extra: "@Subscription(() => Object)\n    other(): void {}" }), errors: [{ messageId: "foreign" }] },
-          ],
-      }) })
-  })
-
   test(`realtime-topic-scope: push streams retain principal scope`, () => {
       assert.doesNotThrow(() => { realtimeTester().run("realtime-topic-scope", realtimeTopicScope, {
           valid: [
@@ -239,12 +151,5 @@ test(`realtime-shape: permits a principal-typed server push stream`, () => {
               // An inbound handler still needs the identity decorator; a client argument's type proves no authentication.
               { filename: GATEWAY, code: gateway({ head: SOCKET_HEAD + 'import type { Principal } from "@modules/platform/cqrs"\n', params: "principal: Principal" }), errors: [{ messageId: "scope" }] },
           ],
-      }) })
-  })
-
-  test(`realtime-read-only: push streams inject only the platform hub`, () => {
-      assert.doesNotThrow(() => { realtimeTester().run("realtime-read-only", realtimeReadOnly, {
-          valid: [{ filename: GATEWAY, code: pushGateway() }],
-          invalid: [{ filename: GATEWAY, code: pushGateway({ head: PUSH_HEAD + 'import { OrderService } from "@modules/domain/order"\n', ctor: "private readonly hub: RealtimeHub, private readonly orders: OrderService" }), errors: [{ messageId: "injects" }] }],
       }) })
   })

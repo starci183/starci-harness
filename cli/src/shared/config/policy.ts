@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url"
 import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../errors.js"
-import { captureGitSync } from "../git.js"
+import { checkoutOfSync } from "../git.js"
 import type { RefusalRules } from "../secrets.js"
 import { truthData } from "../truth-data.js"
 import { runtimeRoot } from "../state/ledger.js"
@@ -93,7 +93,7 @@ export type LooseningException = z.infer<typeof looseningException>
 
 /** The polish gates of an app check, the only gates an app's branch profile may lower (@starci/hfs keeps every other gate blocking). */
 export const POLISH_GATES = ["lint", "sonar", "codecov"] as const
-/** The gates an app may switch off for the whole app (`gates` of its .starcistacks/application-stacks.yaml, contexts/lane/lint/gate-off.yaml): every gate but the hfs ones (hfs, secrets, db). */
+/** The gates an app may switch off for the whole app (`gates` of its .starcistacks/application-stacks.yaml, contexts/lane/lint/gate-off.yaml): every gate but the hfs ones (hfs and secrets). */
 export const OPTIONAL_GATES = ["lint", "format", "sonar", "codecov", "test", "coverage", "types", "build", "audit", "wiring", "checks", "deps"] as const
 
 // A branch name, or a pattern of @starci/hfs (`ui/*`: a literal first segment, then segments where `*` stands for any characters but `/`), which can never be a
@@ -115,7 +115,7 @@ const branchProfiles = z.object({
 })
 
 // The gates an app may declare off for every branch (`gates` of its application-stacks.yaml): the harness lists them here, citing its rule; `starci app` hands the list to
-// @starci/hfs, which refuses any other id (hfs, secrets and db are never listed) and a declaration with no reason.
+// @starci/hfs, which refuses any other id (hfs and secrets are never listed) and a declaration with no reason.
 const optionalGates = z.object({
     cites,
     gates: z.array(z.enum(OPTIONAL_GATES)).refine(unique, "each gate once"),
@@ -207,7 +207,7 @@ const refuseUnqualified = (file: string, exceptions: readonly KindView[] | undef
     if (problems.length > 0) throw new Refusal("EXCEPTION_KIND_REFUSED", `${file}: only a fixture, template, detector or rule exception is taken; ${problems.join("; ")}`)
     const cited = declared.flatMap((exception) => (exception.cites === undefined ? [] : [{ path: exception.path, cites: exception.cites }]))
     if (cited.length === 0) return
-    const known = ruleBookIds(runtimeRoot())
+    const known = ruleBookIds(runtimeRoot(), cited.map(item => item.cites))
     const unknown = cited.filter((exception) => !known.has(exception.cites))
     if (unknown.length > 0) {
         const named = unknown.map((exception) => `${exception.path} cites ${exception.cites}`).join("; ")
@@ -217,7 +217,7 @@ const refuseUnqualified = (file: string, exceptions: readonly KindView[] | undef
 
 /** EXCEPTION_RULE_UNKNOWN when the branch profile exception cites an id the rule book does not hold. */
 const refuseUncited = (file: string, profiles: BranchProfilePolicy, optional: OptionalGatesPolicy): void => {
-    const ids = ruleBookIds(runtimeRoot())
+    const ids = ruleBookIds(runtimeRoot(), [profiles.cites, optional.cites])
     if (!ids.has(profiles.cites)) throw new Refusal("EXCEPTION_RULE_UNKNOWN", `${file}: branchProfiles cites ${profiles.cites}, which is no rule of contexts/`)
     if (!ids.has(optional.cites)) throw new Refusal("EXCEPTION_RULE_UNKNOWN", `${file}: optionalGates cites ${optional.cites}, which is no rule of contexts/`)
 }
@@ -274,11 +274,8 @@ const sameDir = (left: string, right: string): boolean => {
 
 /** The canonical git common dir of the worktree whose top folder is `root`; undefined when `root` is not the top of a git worktree. */
 const worktreeRepository = (root: string): string | undefined => {
-    const run = captureGitSync(["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir"], root)
-    if (run.exitCode !== 0) return undefined
-    const [top, common] = run.stdout.split(/\r?\n/u)
-    if (top === undefined || common === undefined || !sameDir(top, root)) return undefined
-    return common
+    const found = checkoutOfSync(root)
+    return found !== undefined && sameDir(found.top, root) ? found.common : undefined
 }
 
 /**

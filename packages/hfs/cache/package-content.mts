@@ -99,6 +99,28 @@ function inventory(folder: string, directories: string[], parent = ''): string[]
   });
 }
 
+const metadataOf = (manifest: Record<string, unknown>) => Object.fromEntries(Object.entries(manifest).filter(([key]) =>
+  !['version', 'gitHead', 'starciContent', 'starciSource', 'starciSourceParts', 'starciFiles'].includes(key)));
+
+/** Per-file inputs for local comparisons. Only a table pinned by the installed manifest can stand in for the shipped bytes. */
+export function packageInputs(folder: string, name: string): Record<string, string> {
+  const manifest = JSON.parse(fs.readFileSync(path.join(folder, 'package.json'), 'utf8')) as Record<string, unknown>;
+  if (manifest['name'] !== name) throw new Error('Installed package name mismatch.');
+  const file = path.join(folder, TABLE);
+  const metadata = hashText(JSON.stringify(metadataOf(manifest)));
+  if (!Object.hasOwn(manifest, 'starciFiles') && !fs.existsSync(file)) {
+    const files = inventory(folder, []).sort().map(key => [key, rawHash(fs.readFileSync(path.join(folder, key)))]);
+    return { ...Object.fromEntries(files), 'package.json': metadata };
+  }
+  const bytes = fs.readFileSync(file);
+  if (rawHash(bytes) !== manifest['starciFiles']) throw new Error('Unverified starci-files.json.');
+  const table = JSON.parse(bytes.toString('utf8')) as Record<string, unknown>;
+  if (!table || typeof table !== 'object' || Array.isArray(table) || Object.entries(table).some(([key, value]) =>
+    !key || key === 'package.json' || key === TABLE || key.startsWith('/') || key.includes(':') || key.includes('\\') || key.split('/').includes('..') ||
+    typeof value !== 'string' || !/^[0-9a-f]{64}$/u.test(value))) throw new Error('Invalid starci-files.json.');
+  return { ...table as Record<string, string>, 'package.json': metadata };
+}
+
 /** Undefined means a legacy install. A missing or corrupt promised table gives no proof. */
 function packedDigest(folder: string, name: string, places: readonly string[]): PackedDigest | undefined {
   try {
@@ -113,8 +135,7 @@ function packedDigest(folder: string, name: string, places: readonly string[]): 
     const names = inventory(folder, directories).sort();
     if (Array.isArray(table) || names.length !== Object.keys(table).length || !names.every((file) =>
       Object.hasOwn(table, file) && typeof table[file] === 'string' && /^[0-9a-f]{64}$/u.test(table[file]))) return invalid;
-    const metadata = Object.fromEntries(Object.entries(manifest).filter(([key]) =>
-      !['version', 'gitHead', 'starciContent', 'starciSource', 'starciSourceParts', 'starciFiles'].includes(key)));
+    const metadata = metadataOf(manifest);
     const nested = names.filter((file) => file.endsWith('/package.json'));
     const shape = hashText(JSON.stringify([names, metadata]));
     const whole = hashText(JSON.stringify([rawHash(raw), directories.sort()]));

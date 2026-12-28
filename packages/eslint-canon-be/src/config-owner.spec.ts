@@ -8,145 +8,19 @@
  */
 import { readFileSync } from "node:fs"
 import test from "node:test"
-import { appDeclaration } from "../fixtures/app.ts"
-import { at, BE_DECLARATION, TYPED_ROOT, typedTester } from "../fixtures/typed/tester.ts"
-import { hfsFromDeclaration } from "./lib/hfs.ts"
-import { configParsedInMain, noDirectEnvRead, noSecretDefault, secretCompareTimingSafe } from "./config-owner.ts"
+import { at, typedTester } from "../fixtures/typed/tester.ts"
+import { configParsedInMain, noSecretDefault, secretCompareTimingSafe } from "./config-owner.ts"
 
 const CONFIG_MODULE = "@modules/platform/config"
 /** An import line with its source spliced in, so the case text holds no literal import source. */
 const importLine = (names: string, source: string) => ["import {", names, "} fro" + "m", JSON.stringify(source)].join(" ") + String.fromCharCode(10)
-const NEST_CONFIG = "@nestjs/" + "config"
-const DOTENV = "dot" + "env"
 const tester = typedTester()
 const SERVICE = at("src/modules/domain/plan/plan.service.ts")
 const CONFIG = at("src/modules/domain/plan/plan.config.ts")
-const ENV_SOURCE = at("src/modules/platform/config/env-source.ts")
 const MAIN = at("apps/api/src/main.ts")
 const ENV = at("apps/api/src/api.env.ts")
 const OPTIONS = at("apps/api/src/api.options.ts")
 const GROUP = at("apps/api/src/compose/platform.ts")
-/** The one connection, on a managed provider (a declared field the fixture's connection type does not name). */
-const CORE_CONNECTION = { name: "core", envPrefix: "CORE_DB", owner: "api", isolation: "schema", provider: "postgres" }
-
-// proves: BE_CONFIG_OWNER
-test(`process aliases keep their environment owner`, () => {
-      const hfs = hfsFromDeclaration({
-          ...appDeclaration("be", {
-              ...BE_DECLARATION,
-              connections: [CORE_CONNECTION],
-          }),
-      }, TYPED_ROOT)
-      const settings = { starci: { hfs } }
-      tester.run("no-direct-env-read", noDirectEnvRead, {
-          valid: [
-              ...[MAIN, ENV, ENV_SOURCE].map(filename => ({
-                  filename, settings,
-                  code: "export class EnvSource { static read() { const runtime = globalThis.process; const p = runtime; return p['env'].PORT } }",
-              })),
-              { filename: SERVICE, settings, code: "const process = { env: { PORT: 1 } }; const runtime = process; const port = runtime.env.PORT" },
-              { filename: SERVICE, settings, code: "function read(process: { env: { PORT: number } }) { const runtime = process; return runtime.env.PORT }" },
-              { filename: SERVICE, settings, code: "const globalThis = { process: { env: { PORT: 1 } } }; const runtime = globalThis.process; const port = runtime.env.PORT" },
-              { filename: SERVICE, settings, code: "import { env as process } from 'node:os'; const p = process; const port = p.env.PORT" },
-              { filename: SERVICE, settings, code: "const p = process; function read(p: { env: { PORT: number } }) { return p.env.PORT }" },
-              { filename: SERVICE, settings, code: "const p = other; const q = p; const port = q.env.PORT" },
-              { filename: SERVICE, settings, code: "const p = q; const q = p; const port = p.env.PORT" },
-              { filename: SERVICE, settings, code: "const key = 'argv'; const { [key]: args } = process" },
-              { filename: SERVICE, settings, code: "let p = process; p = { env: { PORT: 1 } }; const port = p.env.PORT" },
-              { filename: SERVICE, settings, code: "let p; p = { env: { PORT: 1 } }; const port = p.env.PORT" },
-              { filename: SERVICE, settings, code: "let p = { env: { PORT: 1 } }; function replace() { p = process }; const port = p.env.PORT" },
-          ],
-          invalid: [
-              "const p = process; const port = p.env.PORT",
-              "let p; p = process; const port = p.env.PORT",
-              "let p = process; p = p; const port = p.env.PORT",
-              "function read() { return p.env.PORT }; const p = process",
-              "function read() { return p.env.PORT }; const { process: p } = globalThis",
-              "let p = process; function replace() { p = { env: { PORT: 1 } } }; const port = p.env.PORT",
-              "const runtime = process; const p = runtime; const port = p['env'].PORT",
-              "const runtime = (process as typeof process)!; const port = runtime.env.PORT",
-              "const p = globalThis.process; const port = p.env.PORT",
-              "const p = global['process']; const port = p[`env`].PORT",
-              "const { process: runtime } = globalThis; const port = runtime.env.PORT",
-              "const { ['process']: runtime } = global; const port = runtime.env.PORT",
-              "import proc from 'node:process'; const p = proc; const port = p.env.PORT",
-              "import * as proc from 'process'; const p = proc; const port = p['env'].PORT",
-              "import { default as proc } from 'process'; const p = proc; const port = p.env.PORT",
-              "const runtime = process; const { env: values } = runtime; const port = values.PORT",
-              "const runtime = process; const { ['env']: values } = runtime; const port = values.PORT",
-              "const runtime = process; let values; ({ env: values } = runtime); const port = values.PORT",
-              "const runtime = process; const values = Reflect.get(runtime, 'env')",
-          ].map(code => ({ filename: SERVICE, settings, code, errors: [{ messageId: "env" }] })).concat([
-              { filename: SERVICE, settings, code: "const p = process; const root = path.join(p.cwd(), 'src')", errors: [{ messageId: "cwdPath" }] },
-              { filename: SERVICE, settings, code: "const p = globalThis['process']; const root = path.resolve(p.cwd(), '.starcistacks/dev')", errors: [{ messageId: "cwdPath" }] },
-          ]),
-      })
-  })
-
-test("the process environment is read only by EnvSource, app bootstrap roles and the test world", () => {
-    tester.run("no-direct-env-read", noDirectEnvRead, {
-        valid: [
-            { filename: ENV_SOURCE, code: "export class EnvSource { static fromProcess() { return { ...process.env } } }" },
-            { filename: ENV_SOURCE, code: 'import { readFileSync } from "node:fs"\nexport class EnvSource { static fromProcess() { const values = { ...process.env }; for (const [key, path] of Object.entries(values)) { if (key.endsWith("_FILE") && path !== undefined) values[key.slice(0, -5)] = readFileSync(path, "utf8") } return values } }' },
-            { filename: ENV_SOURCE, code: "export class EnvSource { static a() { return process['env'] } }" },
-            { filename: ENV_SOURCE, code: "export class EnvSource { static a() { const { env } = process; return env } }" },
-            ...[MAIN, ENV].flatMap(filename => [
-                { filename, code: "const x = process.env.PORT" },
-                { filename, code: "const x = process['env'].PORT" },
-                { filename, code: "const { env: values } = process\nconst x = values.PORT" },
-                { filename, code: "import { env as values } from 'node:process'\nconst x = values.PORT" },
-                { filename, code: "import proc from 'node:process'\nconst x = proc.env.PORT" },
-            ]),
-            { filename: SERVICE, code: "const port = options.port" },
-            { filename: SERVICE, code: "const env = { region: 1 }; const x = env.region" },
-            { filename: SERVICE, code: "const p = path.join(root, 'src')" },
-            // a spec builds its environment from a literal record and reads no process state
-            { filename: at("src/modules/domain/plan/plan.service.spec.ts"), code: "const env = { PLAN_URL: 'http://plan' }\nexport const url = env.PLAN_URL" },
-            // a different process object is not the process
-            { filename: SERVICE, code: "const process = { env: { X: 1 } }; export const x = process.env" },
-            // the test world writes the run state path for the jest workers
-            { filename: at("src/tests/world/global-setup.ts"), code: "process.env.TEST_WORLD_STATE_FILE = '/tmp/state.json'\nexport const path = process.env.TEST_WORLD_STATE_FILE" },
-        ],
-        invalid: [
-            { filename: at("src/tests/e2e/plan.e2e-spec.ts"), code: "process.env.TEST_WORLD_STATE_FILE = '/tmp/state.json'", errors: [{ messageId: "env" }] },
-            { filename: at("src/features/api/plan/application/plan.handler.ts"), code: "process.env.TEST_WORLD_STATE_FILE = '/tmp/state.json'", errors: [{ messageId: "env" }] },
-            { filename: SERVICE, code: "const url = process.env.PLAN_URL", errors: [{ messageId: "env" }] },
-            { filename: CONFIG, code: "const env = process.env", errors: [{ messageId: "env" }] },
-            { filename: SERVICE, code: "const x = process['env']", errors: [{ messageId: "env" }] },
-            ...[OPTIONS, GROUP].flatMap(filename => [
-                { filename, code: "export const port = process.env.PORT", errors: [{ messageId: "env" }] },
-                { filename, code: "export const read = () => process['env'].PORT", errors: [{ messageId: "env" }] },
-                { filename, code: "const { env: values } = process\nexport const port = values.PORT", errors: [{ messageId: "env" }] },
-                { filename, code: "import { env as values } from 'node:process'\nexport const port = values.PORT", errors: [{ messageId: "env" }] },
-                { filename, code: "import { default as proc } from 'node:process'\nexport const port = proc.env.PORT", errors: [{ messageId: "env" }] },
-                { filename, code: "import * as proc from 'process'\nexport const port = proc['env'].PORT", errors: [{ messageId: "env" }] },
-                { filename, code: "export const values = Reflect.get(process, 'env')", errors: [{ messageId: "env" }] },
-            ]),
-            { filename: at("apps/api/src/other.env.ts"), code: "const x = process.env.PORT", errors: [{ messageId: "env" }] },
-            { filename: at("apps/api/src/api.options.ts"), code: 'import { readFileSync } from "node:fs"\nconst path = process.env.PLAN_API_KEY_FILE\nexport const options = { apiKey: path === undefined ? undefined : readFileSync(path, "utf8") }', errors: [{ messageId: "env" }] },
-            { filename: SERVICE, code: "const { env } = process", errors: [{ messageId: "env" }] },
-            { filename: SERVICE, code: "const { env: e, argv } = process", errors: [{ messageId: "env" }] },
-            { filename: SERVICE, code: "const e = Reflect.get(process, 'env')", errors: [{ messageId: "env" }] },
-            { filename: SERVICE, code: "const e = globalThis.process.env", errors: [{ messageId: "env" }] },
-            { filename: SERVICE, code: "import { env } from 'node:process'\nexport const x = env", errors: [{ messageId: "env" }] },
-            { filename: SERVICE, code: "import proc from 'node:process'\nexport const x = proc.env", errors: [{ messageId: "env" }] },
-            // a file in platform/config that does not declare EnvSource is not the reader
-            { filename: at("src/modules/platform/config/other.config.ts"), code: "export const read = () => process.env", errors: [{ messageId: "env" }] },
-            // a file that declares a class named EnvSource outside platform/config is not the reader either
-            { filename: SERVICE, code: "export class EnvSource { read() { return process.env } }", errors: [{ messageId: "env" }] },
-            // a spec is not exempt
-            { filename: at("src/modules/domain/plan/plan.service.spec.ts"), code: "process.env.X = '1'", errors: [{ messageId: "env" }] },
-            { filename: at("src/modules/domain/plan/plan.service.spec.ts"), code: "const url = process.env.PLAN_URL", errors: [{ messageId: "env" }] },
-            { filename: SERVICE, code: `${importLine("ConfigService", NEST_CONFIG)}export const x = ConfigService`, errors: [{ messageId: "package" }] },
-            { filename: SERVICE, code: "import 'dotenv/config'", errors: [{ messageId: "package" }] },
-            { filename: SERVICE, code: `${importLine("default as dotenv", DOTENV)}export const x = dotenv`, errors: [{ messageId: "package" }] },
-            { filename: SERVICE, code: `const d = require(${JSON.stringify(DOTENV)})`, errors: [{ messageId: "package" }] },
-            // a config getter is not matched by name: `envConfig()` is a plain unresolved call here
-            { filename: SERVICE, code: "const p = path.join(process.cwd(), 'src', 'x')", errors: [{ messageId: "cwdPath" }] },
-            { filename: SERVICE, code: "const p = path.resolve(process.cwd(), '.starcistacks/dev')", errors: [{ messageId: "cwdPath" }] },
-        ],
-    })
-})
 
 const CFG = importLine("EnvSource, Secret", CONFIG_MODULE) + ["import type { Url } fro" + "m", JSON.stringify(CONFIG_MODULE)].join(" ") + "\ndeclare const env: EnvSource\ndeclare const renamed: EnvSource\ndeclare const secret: Secret\ndeclare const maybeSecret: Secret | undefined\ndeclare const url: Url\ndeclare const maybeUrl: Url | undefined\ndeclare function read(key: string, fallback?: string): Url\ndeclare function readSecret(key: string, fallback?: string): Secret\ndeclare function readText(key: string, fallback?: string): string\n"
 

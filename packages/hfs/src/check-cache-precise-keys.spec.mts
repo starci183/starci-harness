@@ -147,7 +147,7 @@ jobs:
         env:
           NEXT_PUBLIC_API_URL: https://api.example.invalid
       - name: database migration checks
-        run: npm run db:lint && npx starci app db drift
+        run: npx starci app db drift
 `;
 
 const APP_FILES: Record<string, string> = {

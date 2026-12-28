@@ -1,5 +1,5 @@
 ask: What does CI_PARITY_STEP_FAILED require?
-answer: The local check judges types, static database rules and merged unit coverage. A selected dependency audit reads the production audit command from the managed workflow. CI runs the application builds, boot proof and database migrations on a scratch database. A failed local workflow command reports CI_PARITY_STEP_FAILED.
+answer: The local check judges types and merged unit coverage. A selected dependency audit reads the production audit command from the managed workflow. CI runs the application builds, boot proof and database migrations on a scratch database. A failed local workflow command reports CI_PARITY_STEP_FAILED.
 data:
   code: "CI_PARITY_STEP_FAILED"
   failureCodes: ["CI_PARITY_STEP_FAILED"]

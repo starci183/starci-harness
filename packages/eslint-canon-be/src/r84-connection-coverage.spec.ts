@@ -3,11 +3,7 @@
 // proves: BE_CONNECTION_DUPLICATE
 import assert from "node:assert/strict"
 import test from "node:test"
-import { BE_DECLARATION, TYPED_ROOT, at, ruleTester } from "../fixtures/typed/tester.ts"
-import { appDeclaration } from "../fixtures/app.ts"
-import { hfsFromDeclaration } from "./lib/hfs.ts"
 import { projectFixture } from "../fixtures/project/tester.ts"
-import { oneConnectionPerDatabase } from "./connections.ts"
 import { rules } from "./project-graph.ts"
 import { ruleNamed } from '../fixtures/rule-tester.ts';
 
@@ -20,15 +16,6 @@ const FILES = {
     [`${DATABASE}/database.config.ts`]: "export const parseDatabaseConfig = () => ({ core: process.env.CORE_DB_URL, schema: process.env.CORE_DB_SCHEMA, billing: process.env.BILLING_DB_URL });\n",
     [BILLING]: 'export const BILLING_CONNECTION = "billing";\n',
 }
-
-test(`R84 accepts database-owned construction and rejects a domain connection`, () => {
-      const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
-      const code = 'import { DataSource } from "typeorm"; export const source = new DataSource({})'
-      ruleTester({ root: TYPED_ROOT, hfs }).run("one-connection-per-database", oneConnectionPerDatabase, {
-          valid: [{ filename: at(`${DATABASE}/database.module.ts`), code }],
-          invalid: [{ filename: at("src/modules/domain/order/order.service.ts"), code, errors: [{ messageId: "registration" }] }],
-      })
-  })
   test(`R84 accepts the one injector of declared databases and rejects a per-database file`, (t) => {
       const fixture = projectFixture({
           files: FILES,

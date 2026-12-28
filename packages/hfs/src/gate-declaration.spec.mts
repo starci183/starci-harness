@@ -1,6 +1,6 @@
 // proves: HFS_GATE_DECLARATION_INVALID
 // proves: HFS_GATE_DECLARATION_INVALID
-// The gates an app switches off for the whole app (`gates` of .starcistacks/application-stacks.yaml, contexts/lane/lint/gate-off.yaml): the reader refuses hfs, secrets and db, an id that is
+// The gates an app switches off for the whole app (`gates` of .starcistacks/application-stacks.yaml, contexts/lane/lint/gate-off.yaml): the reader refuses hfs and secrets, an id that is
 // no gate, a missing reason and a gate whose reader stays on; the one reader (activeProfile) folds the declaration into every gate's mode on every branch, the default branch
 // included; the managed hooks, the rendered CI and the release gate follow it, and every one reports an off gate as `off (declared: <reason>)`.
 import { nativeOrchestrate } from './fixtures/orchestrate.mts';
@@ -45,21 +45,21 @@ function app(t: import('node:test').TestContext, gates: string): string {
   return root;
 }
 
-test('the closed set: hfs, secrets and db are never switchable, every other gate is (the UI audit is a local helper, switchable and never blocking)', () => {
-  assert.deepEqual([...HFS_GATES].sort(), ['db', 'hfs', 'secrets']);
+test('the closed set: hfs and secrets are never switchable, every other gate is (the UI audit is a local helper, switchable and never blocking)', () => {
+  assert.deepEqual([...HFS_GATES].sort(), ['hfs', 'secrets']);
   assert.deepEqual([...OPTIONAL_GATES].sort(), PROFILE_GATES.filter((gate) => !HFS_GATES.has(gate)).sort());
   assert.deepEqual([...OPTIONAL_GATES].sort(), ['audit', 'build', 'checks', 'codecov', 'coverage', 'deps', 'format', 'lint', 'sonar', 'test', 'types', 'uiaudit', 'wiring']);
   assert.deepEqual([...optionalGatePolicy({})].sort(), [...OPTIONAL_GATES].sort(), 'a run outside the CLI takes the whole set');
   assert.deepEqual([...optionalGatePolicy({ STARCI_OPTIONAL_GATES: 'lint,hfs,secrets' })], ['lint'], 'the policy never widens past the optional gates');
 });
 
-test('HFS_GATE_DECLARATION_INVALID: the reader keeps a sound declaration and refuses hfs, secrets, db, an unknown id, a missing reason, a wrong run and a reader left on', () => {
+test('HFS_GATE_DECLARATION_INVALID: the reader keeps a sound declaration and refuses hfs, secrets, an unknown id, a missing reason, a wrong run and a reader left on', () => {
   const sound = readGateDeclarations(doc(off(...OPTIONAL_GATES)));
   assert.deepEqual(sound.problems, []);
   assert.equal(Object.keys(sound.off).length, OPTIONAL_GATES.size);
   assert.equal(sound.off.lint, REASON);
   assert.deepEqual(readGateDeclarations({ schema: 'x' }), { off: {}, problems: [] }, 'nothing declared: every gate runs');
-  for (const gate of ['hfs', 'secrets', 'db']) {
+  for (const gate of ['hfs', 'secrets']) {
     const refused = readGateDeclarations(doc(off('lint', gate)));
     assert.deepEqual(refused.off, {}, `${gate}: a refused block switches nothing off`);
     assert.match(refused.problems[0]?.message ?? '', new RegExp(`${gate} is never switched off: it blocks in every app`, 'u'));
@@ -166,7 +166,7 @@ test('the release gate drops the rows of a declared-off gate and names them, but
   const root = app(t, ALL_OFF);
   const rows = offRows(root, {});
   for (const name of ['format-check', 'typecheck', 'lint', 'test', 'test-e2e', 'audit', 'sonar']) assert.equal(rows.dropped.get(name), REASON, name);
-  for (const name of ['build-be', 'build-fe', 'db-lint', 'db-drift', 'app-check']) assert.equal(rows.dropped.has(name), false, `${name} still runs`);
+  for (const name of ['build-be', 'build-fe', 'db-drift', 'app-check']) assert.equal(rows.dropped.has(name), false, `${name} still runs`);
   assert.ok(rows.lines.includes(`build: off (declared: ${REASON}), but a release builds the image: the build rows run`));
   assert.ok(rows.lines.includes(`lint: off (declared: ${REASON}), its rows do not run and are not counted as passed`));
   assert.equal(offRows(app(t, ''), {}).dropped.size, 0, 'nothing declared: every row runs');
@@ -187,10 +187,10 @@ test('the pre-push hook hands the refs to a deps gate that is skipped for an app
 test('every reader of a managed CI file reads the declaration: the render of a declared-off gate is compliant, the same file with nothing declared is refused', (t) => {
   const read = (yaml: string) => (file: string): string => { if (file === '../.starcistacks/application-stacks.yaml') return yaml; throw Object.assign(new Error('absent'), { code: 'ENOENT' }); };
   // With the build off nothing before the database step builds the root packages, so the step builds them; an app without fe renders no fe build step.
-  const packagesApp = ciWorkflowCommands({ files: [], read: read(declaration(ALL_OFF)) }, undefined, undefined, { rootPackages: true, app: { declaredSides: ['be', 'packages'], sides: { fe: { apps: [] } } } as never });
-  assert.match(packagesApp['ciDatabaseLint'] ?? '', /^npm run build:modules --silent && npm run db:lint/u);
+  const packagesApp = ciWorkflowCommands({ files: ['src/modules/platform/database/entities.ts'], read: read(declaration(ALL_OFF)) }, undefined, undefined, { rootPackages: true, app: { declaredSides: ['be', 'packages'], sides: { fe: { apps: [] } } } as never });
+  assert.match(packagesApp['ciDatabaseDrift'] ?? '', /npm run build:modules --silent && npx starci app db drift/u);
   assert.equal(packagesApp['ciBuildSteps'], '');
-  assert.equal(ciWorkflowCommands({ files: [], read: read(declaration('')) }, undefined, undefined, { rootPackages: true })['ciDatabaseLint'], 'npm run db:lint', 'an app with the build on builds the packages in the build step');
+  assert.equal(ciWorkflowCommands({ files: [], read: read(declaration('')) }, undefined, undefined, { rootPackages: true })['ciDatabaseDrift'], '', 'an app without an entity list has no migration drift step');
   const ciDeclaration = (gates: string): string => ['schema: starci/application-stacks', 'ci:', '  secrets:', '    - {name: SONAR_TOKEN, scope: repository, purpose: the Sonar analysis token}',
     '  vars:', '    - {name: SONAR_HOST_URL, scope: repository, value: "https://sonar.example.invalid", purpose: the Sonar host}', 'services:', '  sonar:', '    provider: sonarqube', '    mode: local',
     '    stack:', '      owner: host', '      root: .claude/ext/sonar', '    ci: {wiring: required, workflow: .github/workflows/ci.yml, token: SONAR_TOKEN, hostVar: SONAR_HOST_URL}', gates === '' ? '' : `gates:\n${gates}`].join('\n') + '\n';

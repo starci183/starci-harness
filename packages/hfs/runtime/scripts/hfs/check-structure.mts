@@ -72,9 +72,11 @@ import { skillRoot } from '../../engine/runtime-root.mjs';
 import { ARCHITECTURE_RULE_IDS, checkArchitecture } from './architecture/index.mjs';
 import { canonPins } from './canon-pins.mjs';
 import { readCatalogOnce } from './catalog-once.mjs';
-import { APP_SCOPE, HFS_DECLARATION_FILE, appRelativeMessages, HfsSlotsError, createSlotResolver, declaredAppSides, loadSlotManifest, readRepoDeclaration, resolveRepoDeclaration, type OwnerUnit, type RepoView, type RequiredPaths, type Resolver, type Slot, type SlotManifest } from './slots.mjs';
+import { APP_SCOPE, HFS_DECLARATION_FILE, appRelativeMessages, HfsSlotsError, createSlotResolver, declaredAppSides, loadSlotManifest, openHfs, readRepoDeclaration, resolveRepoDeclaration, type OwnerUnit, type RepoView, type RequiredPaths, type Resolver, type Slot, type SlotManifest } from './slots.mjs';
 import type { CanonPins } from './canon-pins.mjs';
 import type { Side } from './slot-manifest-shape.mjs';
+import { judgePackages } from './rules/package-use.mjs';
+import { collectPackageFacts } from './rules/package-facts.mjs';
 import { summarize, withWhy, type Finding, type Summary, type Why } from './check-results.mjs';
 import { RUNTIME_KIND } from './manifest-shape.mjs';
 import { lsFiles } from '../api/git/ls-files.mjs';
@@ -102,9 +104,8 @@ import { readmeManifestOf, secretReadsContent, untrackedSecretFindings } from '.
 import { memoFiles, type FileRule } from './rule-memo.mjs';
 import { isLegacyWorkPath, LEGACY_WORK_DIR, legacyWorkFolderOf } from '../lib/legacy-work.mjs';
 import { legacyWorkFinding, pathFindings } from './path-findings.mjs';
-import { onLintSurface } from './architecture/surface.mjs';
 import type { Surface } from './architecture/index.mjs';
-import { checkAppRoot, trackedTreeView } from './architecture/hfs.mjs';
+import { checkAppRoot, checkRepoPresentation, trackedTreeView } from "./architecture/hfs.mjs"
 import { testTopologyFindings } from './rules/test-topology.mjs';
 import { testInfraPlacementFindings } from './rules/test-infra-placement.mjs';
 import { feNoTestsFindings } from './rules/fe-no-tests.mjs';
@@ -231,7 +232,7 @@ const appOf = (p: string): string | undefined => /^apps\/([^/]+)\//.exec(p)?.[1]
 /** A side-relative path (or null) as an app-relative one. */
 const onSide = (side: string, p: string | undefined): string | undefined => (p ? path.posix.normalize(`${side}/${p}`) : p);
 
-function appendRequiredPathFindings(findings: CheckFinding[], resolver: CheckResolver, files: string[], required: RequiredPaths, present: (p: string) => boolean): SlotInstance[] {
+function appendRequiredPathFindings(findings: CheckFinding[], resolver: CheckResolver, files: string[], required: RequiredPaths, present: (p: string) => boolean, selected = files): SlotInstance[] {
   const missing = new Set<string>();
   const missingFile = (slot: string, p: string, via: string): void => {
     const key = `${slot}|${p}`;
@@ -242,7 +243,7 @@ function appendRequiredPathFindings(findings: CheckFinding[], resolver: CheckRes
     findings.push({ code: 'HFS_SLOT_REQUIRED_MISSING', level: 'error', path: p, slot, via, ...(app ? { app } : {}), message: `${slot} requires ${p}${appNote}, which is not tracked${p === TECH_DEBT_DIR ? `: make ${p}.gitkeep, an empty file, and track it (an app with no known debt has that file alone)` : ''}` });
   };
   for (const entry of required.paths) if (!entry.side) missingFile(entry.slot, entry.path, entry.via);
-  const instances = instancesOf(resolver, files);
+  const instances = instancesOf(resolver, selected)
   for (const instance of instances) for (const p of requiredOf(resolver.slot(instance.slot) as CheckSlot, instance)) missingFile(instance.slot, p, 'requires');
   return instances;
 }
@@ -273,6 +274,67 @@ export function perFileRules({ repoRoot, repo, resolver, inScope }: { repoRoot: 
     // The managed ci.yml is judged with the gate declaration, whose idled jobs are its render (R303, contexts/lane/lint/gate-off.yaml).
     { id: 'bypass-marker', readsContent: bypassReadsContent, run: (list) => bypassMarkerFindings({ repoRoot, files: list.filter((file) => inScope(file)) }), deps: (file) => (file === MANAGED_CI ? [`${STACK_ROOT}/${DECLARATION}`] : []) },
   ];
+}
+
+/** Direct diagnostics for --files. Only the selected slots and rule readers run, without a structure session or TypeScript program. */
+export function checkSelectedStructure(repoRoot: string, gate: "hfs" | "secrets", files: string[], tracked: string[], explain: (reason: string) => void, cached?: Resolver) {
+    const root = cached ?? openHfs({ repoRoot })
+    const app = root.repo
+    const expanded = new Set<string>()
+    const findings: CheckFinding[] = []
+    const inspect = (resolver: CheckResolver, selected: string[], candidates: string[], side?: string): void => {
+        if (!selected.length) return
+        const repo = resolver.repo
+        const cwd = side ? path.join(repoRoot, side) : repoRoot
+        const prefix = side ? side + "/" : ""
+        const scoped = new Set(selected)
+        const found: CheckFinding[] = []
+        if (gate === "hfs") {
+            found.push(...pathFindings({ files: selected, resolver, profile: repo.profile }))
+            for (const file of selected) {
+                const owner = resolver.ownerOf(file)
+                if (owner) expanded.add(prefix + owner.root)
+            }
+            const present = (file: string): boolean => file.endsWith("/") ? tracked.some(name => name.startsWith(prefix + file)) : tracked.includes(prefix + file)
+            appendRequiredPathFindings(found, resolver, candidates, { paths: [], minimums: [] }, present, selected)
+            for (const item of found) if (item.path && !scoped.has(item.path)) expanded.add(prefix + item.path)
+            if (repo.profile === APP_SCOPE && scoped.has("README.md")) {
+                const presentation = checkRepoPresentation({ root: cwd, tree: trackedTreeView(tracked) })
+                for (const item of presentation.violations) if (item.path === "README.md") {
+                    found.push({ code: item.ruleId, level: "error", path: item.path, message: item.message, line: item.line, column: item.column })
+                }
+            }
+        }
+        for (const rule of perFileRules({ repoRoot: cwd, repo, resolver, inScope: () => true })) {
+            if ((rule.id === "secret") !== (gate === "secrets")) continue
+            const readers = candidates.filter(name => !scoped.has(name) && rule.deps?.(name).some(input => scoped.has(input)))
+            if (readers.length) explain(`${rule.id} also checks ${readers.map(name => prefix + name).join(", ")} because they read selected inputs.`)
+            for (const reader of readers) expanded.add(prefix + reader)
+            found.push(...rule.run([...selected, ...readers]))
+        }
+        if (side && found.length) {
+            const entries = new Set([...selected, ...found.flatMap(item => item.path ?? [])].map(name => name.split("/")[0] ?? "").filter(Boolean))
+            const message = appRelativeMessages(side, cwd, [...entries])
+            for (const item of found) findings.push({ ...item, side, path: onSide(side, item.path), message: message(item.message ?? item.code) })
+        } else findings.push(...found)
+    }
+    if (gate === "hfs") explain("Checks selected slots, required owner files and declared cross-file inputs. Whole-program architecture and repository-wide rules are not judged.")
+    if (app.profile !== APP_SCOPE) inspect(root, files, tracked)
+    else {
+        const sides = declaredAppSides(app)
+        const own = (file: string): boolean => root.sideOf!(file) === null
+        const rootFiles = files.filter(own)
+        if (files.some(file => !own(file) && !sides.some(side => file.startsWith(side + "/")))) {
+            throw new Error("The selection includes a file on an undeclared side. Check hfs.json.")
+        }
+        if (rootFiles.length) inspect(root, rootFiles, tracked.filter(own))
+        for (const side of sides) {
+            const local = (names: string[]): string[] => names.filter(file => file.startsWith(side + "/")).map(file => file.slice(side.length + 1))
+            const selected = local(files)
+            if (selected.length) inspect(root.sides![side], selected, local(tracked), side)
+        }
+    }
+    return { findings, checked: files.length, expanded: [...expanded] }
 }
 
 function contentRuleFindings({ repoRoot, repo, resolver, files, all, scoped, pins, fileFindings, inScope, isRoot, appSide, withDeclaration, manifest, phase }: ContentRuleInput): CheckFinding[] {
@@ -350,7 +412,7 @@ export interface CheckRepoInput {
   tree?: boolean; manifest?: CheckManifest; surface?: string; phase?: string
 }
 
-export function checkRepo({ repoRoot, root = skillRoot, harness, declaration, files, only, extraFindings = [], tree = files === undefined, manifest = loadSlotManifest({ root }), surface = 'all', phase = 'workspace' }: CheckRepoInput): CheckResult {
+export function checkRepo({ repoRoot, root = skillRoot, harness, declaration, files, only, extraFindings = [], tree = files === undefined, manifest = loadSlotManifest({ root }), phase = 'workspace', surface }: CheckRepoInput): CheckResult {
   if (!['source', 'workspace'].includes(phase)) throw new Error(`unknown HFS inspection phase ${phase}`);
   const why = readWhy(root);
   let repo: CheckRepo;
@@ -366,21 +428,24 @@ export function checkRepo({ repoRoot, root = skillRoot, harness, declaration, fi
   const scoped = only ? new Set(only) : null;
   const findings: CheckFinding[] = [];
   // `starci app check` leaves to the lint canon the per-path findings that sit on an existing TypeScript file (hfs-path-findings.mjs).
-  const keep = (list: CheckFinding[], scopeRoot: string): CheckFinding[] => (surface === 'check' ? list.filter((finding) => !(finding.origin === 'repo' && onLintSurface(scopeRoot, finding))) : list);
   if (repo.profile === APP_SCOPE) {
     const own = tracked.filter((file) => resolver.sideOf!(file) === null);
-    findings.push(...keep(scopeFindings({ repoRoot, root, harness, repo, resolver, files: own, all: tracked, scoped, manifest, phase }), repoRoot));
+    findings.push(...scopeFindings({ repoRoot, root, harness, repo, resolver, files: own, all: tracked, scoped, manifest, phase }));
     for (const side of declaredAppSides(repo)) {
       const prefix = `${side}/`;
       const sideRoot = path.join(repoRoot, side);
       const sideFiles = tracked.filter((file) => file.startsWith(prefix)).map((file) => file.slice(prefix.length));
       const sideScoped = scoped ? new Set([...scoped].filter((file) => file.startsWith(prefix)).map((file) => file.slice(prefix.length))) : null;
+      if (surface !== 'secrets' && (!scoped || sideScoped?.size || scoped.has('package.json') || scoped.has('hfs.json'))) {
+        const rows = collectPackageFacts(sideRoot, sideFiles);
+        findings.push(...judgePackages({ root: repoRoot, side, params: manifest.ruleParams.be, rows, editionChecked: true, scope: sideScoped ?? undefined, metadata: only }));
+      }
       const sideFindings = scopeFindings({ repoRoot: sideRoot, root, harness, repo: repo.sides![side], resolver: resolver.sides![side], files: sideFiles, scoped: sideScoped, manifest, appSide: true, withDeclaration: false, phase });
       const message = appRelativeMessages(side, sideRoot);
-      findings.push(...keep(sideFindings, sideRoot).map((finding) => ({ ...finding, side, path: onSide(side, finding.path), message: message(finding.message as string) })));
+      findings.push(...sideFindings.map((finding) => ({ ...finding, side, path: onSide(side, finding.path), message: message(finding.message as string) })));
     }
   } else {
-    findings.push(...keep(scopeFindings({ repoRoot, root, harness, repo, resolver, files: tracked, scoped, manifest, phase }), repoRoot));
+    findings.push(...scopeFindings({ repoRoot, root, harness, repo, resolver, files: tracked, scoped, manifest, phase }));
   }
   // A managed file that is missing is reported once, by the finding that carries its whole expected text.
   const shown = new Set(extraFindings.filter((finding) => typeof finding['difference'] === 'string').map((finding) => finding.path));

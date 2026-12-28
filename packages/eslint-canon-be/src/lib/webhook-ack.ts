@@ -4,6 +4,7 @@ import { aliasTarget } from "./doors.ts"
 import { typed, type Typed } from "./types.ts"
 import type { Context, Node } from "./rule.ts"
 import type { HfsView } from "./hfs.ts"
+import { declarationsOf, sourceFileOf } from "./foreign.ts"
 
 /** Static wrappers carry a type, never permission to compute the acknowledgement. */
 const unwrap = (node: ts.Expression | undefined): ts.Expression | undefined => {
@@ -47,7 +48,7 @@ const constAsserted = (expression: ts.Expression | undefined): boolean => {
 const builtinReadonly = (node: ts.TypeNode, services: Typed): node is ts.TypeReferenceNode => {
     if (!ts.isTypeReferenceNode(node) || !ts.isIdentifier(node.typeName) || node.typeName.text !== "Readonly" || node.typeArguments?.length !== 1) return false
     const symbol = services.checker.getSymbolAtLocation(node.typeName)
-    return (symbol?.getDeclarations() ?? []).some((declaration) => services.program.isSourceFileDefaultLibrary(declaration.getSourceFile()))
+    return (declarationsOf(symbol)).some((declaration) => services.program.isSourceFileDefaultLibrary(sourceFileOf(declaration)))
 }
 
 /** Readonly's built-in mapped type is trusted; a locally shadowed alias is not. */
@@ -65,7 +66,7 @@ const readonlyLiteralType = (node: ts.TypeNode | undefined, services: Typed, rea
 
 /** The actual symbol is exported by the source module, including a separate export declaration. */
 const exportedByModule = (checker: ts.TypeChecker, declaration: ts.Declaration, symbol: ts.Symbol): boolean => {
-    const sourceSymbol = checker.getSymbolAtLocation(declaration.getSourceFile())
+    const sourceSymbol = checker.getSymbolAtLocation(sourceFileOf(declaration))
     if (!sourceSymbol) return false
     return checker.getExportsOfModule(sourceSymbol).some((entry) => {
         const target = entry.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(entry) : entry
@@ -81,9 +82,9 @@ export const isProviderAcknowledgement = (context: Context, hfs: HfsView, expres
     const services = typed(context)
     const { checker } = services
     const owner = hfs.ownerOf(context.filename)
-    return (symbol.getDeclarations() ?? []).some((declaration) => {
+    return (declarationsOf(symbol)).some((declaration) => {
         if (!ts.isVariableDeclaration(declaration) || !(declaration.parent.flags & ts.NodeFlags.Const)) return false
-        if (owner === null || hfs.ownerOf(declaration.getSourceFile().fileName) !== owner) return false
+        if (owner === null || hfs.ownerOf(sourceFileOf(declaration).fileName) !== owner) return false
         if (!exportedByModule(checker, declaration, symbol)) return false
         const value = unwrap(declaration.initializer)
         if (!value || !(ts.isObjectLiteralExpression(value) || ts.isStringLiteral(value)) || !literalData(value)) return false

@@ -3,16 +3,43 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { archFixture, runArch, ts } from './helpers/hfs-arch-fixture.mjs';
 import type { FileMap, Side } from './helpers/hfs-arch-fixture.mjs';
-import { loadArchitectureConfig } from '../runtime/scripts/hfs/architecture/config.mjs';
+import fs from "node:fs"
+import { canonical, withCanonicalPaths, loadArchitectureConfig } from '../runtime/scripts/hfs/architecture/config.mjs';
 import { buildTypeScriptContext } from '../runtime/scripts/hfs/architecture/typescript.mjs';
 import { createSlotResolver, loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { withTypeScriptProgramRun } from '../runtime/scripts/hfs/typescript-programs.mjs';
+
+test("a lint graph resolves a file once and the next graph asks the disk again", t => {
+    const file = path.resolve("package.json")
+    const expected = fs.realpathSync(file)
+    const real = t.mock.method(fs, "realpathSync")
+    for (const count of [1, 2]) {
+        withCanonicalPaths(() => {
+            assert.equal(canonical(file), expected)
+            assert.equal(canonical(file), expected)
+        })
+        assert.equal(real.mock.callCount(), count)
+    }
+    canonical(file)
+    assert.equal(real.mock.callCount(), 3)
+})
 
 // An app's ROOT workspace packages (packages/<name>, slot app.packages, whatever their name) lie outside both side
 // folders, and both sides import them by their package name. The import graph reads them as first-party packages: an import through a
 // package entry point (an `exports` subpath) is not an import that leaves the side and never stops the graph; an import into the
 // package's source stays refused (ARCH_INTERNAL_IMPORT_OUTSIDE). An app's `@fixture/shared/workbench` crashed the front-end lint run, and
 // `@fixture/shared` the back end's, because a tsconfig path alias sends the name to packages/shared/src.
+
+test("app check HFS owns both edges of an owner cycle even on TypeScript lines", t => {
+    const root = archFixture(t, { profile: "be", files: {
+        "src/modules/domain/alpha/index.ts": "export { b } from '../beta/index.js'\nexport const a = 1\n",
+        "src/modules/domain/beta/index.ts": "export { a } from '../alpha/index.js'\nexport const b = 2\n"
+    } })
+    const cycles = (surface: "all" | "check") => runArch(root, { surface }).violations.filter(item => item.ruleId === "ARCH_OWNER_CYCLE")
+    const expected = cycles("all")
+    assert.ok(expected.length)
+    assert.deepEqual(cycles("check"), expected)
+})
 
 const SHARED_EXPORTS = {
   '.': { types: './dist/index.d.ts', default: './dist/index.js' },

@@ -1,0 +1,200 @@
+[
+  { "rule": "surface-folder-two-files-only",
+    "valid": [
+      {"path":"apps/web/src/features/pages/DashboardPage/index.tsx","code":"export const P = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/features/pages/DashboardPage/component.tsx","code":"export const P = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/features/pages/DashboardPage/classNames.ts","code":"export const P = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/features/overlays/auth/SignInOverlay/index.tsx","code":"export const P = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/components/blocks/dashboard/SummaryCard/parts.tsx","code":"export const P = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/modules/pages/DashboardPage/extra.ts","code":"export const P = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/components/pages/DashboardPage/extra.ts","code":"export const P = () => null","apps":["web","admin"],"packages":true}
+    ],
+    "invalid": [
+      {"path":"apps/web/src/features/pages/DashboardPage/SummaryCard.tsx","code":"export const P = () => null","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/features/layouts/ShellNav/utils/format.ts","code":"export const P = () => null","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/features/pages/DashboardPage/sub/index.tsx","code":"export const P = () => null","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/features/overlays/auth/SignInOverlay/helper.ts","code":"export const P = () => null","apps":["web","admin"],"packages":true,"errors":1}
+    ] },
+  { "rule": "route-tree-holds-routes-only",
+    "valid": [
+      {"path":"apps/web/src/app/page.tsx","code":"export default () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/app/[locale]/layout.tsx","code":"export default () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/app/providers.tsx","code":"export const P = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/app/globals.css","code":"","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/app/[locale]/provisioning/page.tsx","code":"export default () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/app/[locale]/(auth)/sign-in/page.tsx","code":"export default () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/app/[locale]/provisioning/loading.tsx","code":"export default () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/app/[locale]/not-found.tsx","code":"export default () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/app/global-error.tsx","code":"export default () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/app/not-found.tsx","code":"export default () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/app/layout.tsx","code":"export default ({ children }) => children","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/app/opengraph-image.tsx","code":"export default () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/app/health/live/route.ts","code":"export const GET = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/app/_lib/token.ts","code":"export const t = 1","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/features/pages/ProvisioningPage/component.tsx","code":"export const P = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/admin/src/app/[locale]/dashboard/page.tsx","code":"export default () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/app/[locale]/@modal/default.tsx","code":"export default () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/modules/app/helper.ts","code":"export const t = 1","apps":["web","admin"],"packages":true}
+    ],
+    "invalid": [
+      {"path":"apps/web/src/app/error.tsx","code":"export default () => null","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/app/loading.tsx","code":"export default () => null","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/app/[lang]/page.tsx","code":"export default () => null","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/app/api/health/route.ts","code":"export const GET = () => null","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/app/[locale]/api/webhook/route.ts","code":"export const POST = () => null","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/app/health/ready/route.ts","code":"export const GET = () => null","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/app/[locale]/provisioning/workers-page.tsx","code":"export const WorkersPage = () => null","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/app/[locale]/dashboard/DashboardHeader.tsx","code":"export const H = () => null","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/app/[locale]/provisioning/utils.ts","code":"export const f = () => null","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/admin/src/app/[locale]/users/UserList.tsx","code":"export const f = () => null","apps":["web","admin"],"packages":true,"errors":1}
+    ] },
+  { "rule": "no-helper-folder-in-components",
+    "valid": [
+      {"path":"apps/web/src/components/leaves/Text/index.tsx","code":"export const P = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/modules/utils/format.ts","code":"export const f = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/hooks/swr/useX.ts","code":"export const useX = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/modules/components/utils/x.ts","code":"export const f = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/components/leaves/utils/index.tsx","code":"export const P = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/components/blocks/types/Card/index.tsx","code":"export const P = () => null","apps":["web","admin"],"packages":true},
+      {"path":"packages/app-ui/src/leaves/hooks/index.tsx","code":"export const P = () => null","apps":["web","admin"],"packages":true}
+    ],
+    "invalid": [
+      {"path":"apps/web/src/components/blocks/dashboard/SummaryCard/utils/format.ts","code":"export const f = () => null","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/components/leaves/Text/constants/tone.ts","code":"export const TONE = 1","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/components/blocks/dashboard/constants/tone.ts","code":"export const TONE = 1","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"packages/app-ui/src/leaves/Text/types/tone.ts","code":"export const TONE = 1","apps":["web","admin"],"packages":true,"errors":1}
+    ] },
+  { "rule": "export-matches-folder",
+    "valid": [
+      {"path":"apps/web/src/components/leaves/Text/index.tsx","code":"export const Text = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/components/leaves/Text/index.tsx","code":"export const TextLink = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/features/overlays/auth/SignInOverlay/index.tsx","code":"export const SignInOverlay = () => null","apps":["web","admin"],"packages":true},
+      {"path":"packages/app-ui/src/leaves/Text/index.tsx","code":"export const Text = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/components/leaves/Text/index.tsx","code":"const Text = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/hooks/swr/index.ts","code":"export const useX = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/modules/Archive/index.tsx","code":"export const Other = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/components/leaves/Text/component.tsx","code":"export const Paragraph = () => null","apps":["web","admin"],"packages":true}
+    ],
+    "invalid": [
+      {"path":"apps/web/src/components/leaves/Text/index.tsx","code":"export const Paragraph = () => null","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"packages/app-ui/src/leaves/Text/index.tsx","code":"export const Paragraph = () => null","apps":["web","admin"],"packages":true,"errors":1}
+    ] },
+  { "rule": "monorepo-tier-belongs-to-its-side",
+    "valid": [
+      {"path":"packages/app-ui/src/leaves/Badge/index.tsx","code":"export const Badge = () => null","apps":["web","admin"],"packages":true},
+      {"path":"packages/app-ui/src/branches/ModalBranch/index.tsx","code":"export const ModalBranch = () => null","apps":["web","admin"],"packages":true},
+      {"path":"packages/app-ui/src/index.ts","code":"export const x = 1","apps":["web","admin"],"packages":true},
+      {"path":"packages/app-ui/src/utils/format.ts","code":"export const f = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/components/blocks/workers/WorkerRow/index.tsx","code":"export const WorkerRow = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/features/pages/WorkersPage/component.tsx","code":"export const WorkersPageBase = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/modules/components/leaves/Badge.ts","code":"export const Badge = () => null","apps":["web","admin"],"packages":true}
+    ],
+    "invalid": [
+      {"path":"packages/app-ui/src/blocks/WorkerRow/index.tsx","code":"export const WorkerRow = () => null","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"packages/app-ui/src/pages/WorkersPage/component.tsx","code":"export const WorkersPageBase = () => null","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/components/leaves/Badge/index.tsx","code":"export const Badge = () => null","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/admin/src/components/composites/Table/index.tsx","code":"export const Table = () => null","apps":["web","admin"],"packages":true,"errors":1}
+    ] },
+  { "rule": "monorepo-tier-belongs-to-its-side",
+    "valid": [
+      {"path":"apps/web/src/components/leaves/Badge/index.tsx","code":"export const Badge = () => null","apps":["web","admin"],"packages":false},
+      {"path":"apps/web/src/components/branches/Modal/index.tsx","code":"export const Modal = () => null","apps":["web","admin"],"packages":false}
+    ],
+    "invalid": [
+
+    ] },
+  { "rule": "monorepo-tier-belongs-to-its-side",
+    "valid": [
+      {"path":"apps/web/src/components/composites/SiteShell/index.tsx","code":"export const SiteShell = () => null","apps":["web"],"packages":true},
+      {"path":"packages/app-ui/src/blocks/FleetRow/index.tsx","code":"export const FleetRow = () => null","apps":["web"],"packages":true}
+    ],
+    "invalid": [
+
+    ] },
+  { "rule": "source-tier-marker-matches-folder",
+    "valid": [
+      {"path":"apps/web/src/components/branches/ModalBranch/index.tsx","code":"export const meta = { shape: 'branch' } as const","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/components/frames/ShellFrame/index.tsx","code":"export const meta = { shape: 'frame' } as const","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/features/overlays/auth/SignInOverlay/component.tsx","code":"export const meta = { shape: 'overlay' } as const","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/features/pages/Home/index.tsx","code":"export const meta = { shape: 'page' } as const","apps":["web","admin"],"packages":true},
+      {"path":"packages/app-ui/src/leaves/Badge/index.tsx","code":"export const meta = { shape: 'leaf' } as const","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/modules/components/leaves/x.ts","code":"export const meta = { shape: 'shell' } as const","apps":["web","admin"],"packages":true}
+    ],
+    "invalid": [
+      {"path":"apps/web/src/components/branches/ModalBranch/index.tsx","code":"export const meta = { shape: 'shell' } as const","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"packages/app-ui/src/leaves/Badge/index.tsx","code":"export const meta = { shape: 'block' } as const","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/features/pages/Home/index.tsx","code":"export const meta = { shape: 'layout' } as const","apps":["web","admin"],"packages":true,"errors":1}
+    ] },
+  { "rule": "route-slot-fixed-name",
+    "valid": [
+      {"path":"apps/web/src/app/[lang]/page.tsx","code":"const Page = () => <LandingPage />; export default Page","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/app/[lang]/layout.tsx","code":"export default function Layout() { return null }","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/app/loading.tsx","code":"const Loading = () => null; export default Loading","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/app/not-found.tsx","code":"const NotFound = () => null; export default NotFound","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/app/global-error.tsx","code":"const GlobalError = () => null; export default GlobalError","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/app/error.tsx","code":"export { ErrorBoundary as default } from './boundary'","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/app/error.tsx","code":"const ErrorBoundary = () => null; export default ErrorBoundary","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/app/default.tsx","code":"const Anything = () => null; export default Anything","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/app/route.ts","code":"export const GET = () => null","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/features/pages/LandingPage/index.tsx","code":"const LandingPage = () => null; export default LandingPage","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/modules/app/page.tsx","code":"const Home = () => null; export default Home","apps":["web","admin"],"packages":true}
+    ],
+    "invalid": [
+      {"path":"apps/web/src/app/[lang]/page.tsx","code":"const LandingPage = () => null; export default LandingPage","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/app/[lang]/page.tsx","code":"export default function LandingPage() { return null }","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/app/[lang]/page.tsx","code":"export default () => null","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/app/[lang]/layout.tsx","code":"const Shell = () => null; export default Shell","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/app/global-error.tsx","code":"const Oops = () => null; export default Oops","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/app/error.tsx","code":"const Error = () => null; export default Error","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/admin/src/app/[locale]/page.tsx","code":"export const metadata = {}","apps":["web","admin"],"packages":true,"errors":1}
+    ] },
+  { "rule": "source-tier-marker-matches-folder",
+    "valid": [
+      {"path":"apps/web/src/components/branches/ModalBranch/index.tsx","code":"export const meta = { shape: 'branch' } as const","apps":["web","admin"],"packages":true}
+    ],
+    "invalid": [
+      {"path":"apps/web/src/components/branches/ModalBranch/index.tsx","code":"export const meta = { shape: 'shell' } as const","apps":["web","admin"],"packages":true,"errors":1}
+    ] },
+  { "rule": "surface-folder-two-files-only",
+    "valid": [
+      {"path":"apps/web/src/features/pages/HomePage/index.tsx","code":"export const HomePage = () => null","apps":["web","admin"],"packages":true}
+    ],
+    "invalid": [
+      {"path":"apps/web/src/features/pages/HomePage/helper.ts","code":"export const helper = () => null","apps":["web","admin"],"packages":true,"errors":1}
+    ] },
+  { "rule": "route-tree-holds-routes-only",
+    "valid": [
+      {"path":"apps/web/src/app/[locale]/page.tsx","code":"const Page = () => null; export default Page","apps":["web","admin"],"packages":true}
+    ],
+    "invalid": [
+      {"path":"apps/web/src/app/[locale]/helper.ts","code":"export const helper = () => null","apps":["web","admin"],"packages":true,"errors":1}
+    ] },
+  { "rule": "route-slot-fixed-name",
+    "valid": [
+      {"path":"apps/web/src/app/[locale]/page.tsx","code":"const Page = () => null; export default Page","apps":["web","admin"],"packages":true}
+    ],
+    "invalid": [
+      {"path":"apps/web/src/app/[locale]/page.tsx","code":"const LandingPage = () => null; export default LandingPage","apps":["web","admin"],"packages":true,"errors":1}
+    ] },
+  { "rule": "no-helper-folder-in-components",
+    "valid": [
+      {"path":"apps/web/src/modules/utils/format.ts","code":"export const format = () => null","apps":["web","admin"],"packages":true}
+    ],
+    "invalid": [
+      {"path":"apps/web/src/components/leaves/Text/utils/format.ts","code":"export const format = () => null","apps":["web","admin"],"packages":true,"errors":1}
+    ] },
+  { "rule": "export-matches-folder",
+    "valid": [
+      {"path":"apps/web/src/components/leaves/Text/index.tsx","code":"export const Text = () => null","apps":["web","admin"],"packages":true}
+    ],
+    "invalid": [
+      {"path":"apps/web/src/components/leaves/Text/index.tsx","code":"export const Paragraph = () => null","apps":["web","admin"],"packages":true,"errors":1}
+    ] },
+  { "rule": "monorepo-tier-belongs-to-its-side",
+    "valid": [
+      {"path":"packages/app-ui/src/leaves/Text/index.tsx","code":"export const Text = () => null","apps":["web","admin"],"packages":true}
+    ],
+    "invalid": [
+      {"path":"apps/web/src/components/leaves/Text/index.tsx","code":"export const Text = () => null","apps":["web","admin"],"packages":true,"errors":1}
+    ] }
+]

@@ -2,7 +2,7 @@
 // proves: BE_APP_COMPOSITION_BUDGET
 import test from "node:test"
 import tsParser from "@typescript-eslint/parser"
-import { appOptionsCompositionFree, appFileBudget } from "./app-composition.ts"
+import { appFileBudget } from "./app-composition.ts"
 import { appDeclaration } from "../fixtures/app.ts"
 import { at, BE_DECLARATION, TYPED_ROOT } from "../fixtures/typed/tester.ts"
 import { hfsFromDeclaration } from "./lib/hfs.ts"
@@ -19,23 +19,6 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
   const tester = canonRuleTester({
       languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" },
       settings: { starci: { hfs } },
-  })
-
-  test(`R245 accepts role-specific values and rejects composition in env and options`, () => {
-      tester.run("app-options-composition-free", appOptionsCompositionFree, {
-          valid: [
-              { filename: env, code: 'export const readApiEnv = (env: { int(key: string): number }) => ({ port: env.int("PORT") })' },
-              { filename: options, code: "class ApprovalAdapter {}\nexport const ports = { approvalGate: ApprovalAdapter }" },
-              { filename: group, code: "class CoreModule {}\nexport const platformModules = [CoreModule]" },
-              { filename: root, code: "class CoreModule {}\nexport const metadata = { imports: [CoreModule] }" },
-          ],
-          invalid: [
-              { filename: env, code: "class CoreModule {}\nexport const modules = [CoreModule]", errors: [{ messageId: "element" }] },
-              { filename: options, code: "class CoreModule {}\nexport const modules = [CoreModule]", errors: [{ messageId: "element" }] },
-              { filename: options, code: "export const options = { schedulers: [] }", errors: [{ messageId: "list" }] },
-              { filename: env, code: "declare const QueueModule: { registerQueue(o: object): object }\nexport const queue = QueueModule.registerQueue({})", errors: [{ messageId: "call" }] },
-          ],
-      })
   })
 
   test(`R246 accepts exact budgets and rejects one extra line for each app role`, () => {

@@ -13,9 +13,8 @@
  *     writes rows through an `EntityManager` or `DataSource` (seeding is a cli command); a DDL statement in any string
  *     of the back end (the schema changes by the SQL files of `db/migrations/<connection>/`); and an entity or migration glob. Only the cli (its migrate and seed commands) runs migrations and seeds.
  *     One declared exception: a root-package file hfs.json `sides.be.ddlRenderers` lists (the renderer a cli command uses to write NEW
- *     migration files) may hold DDL text, but only to build and return it: in that file a database client import (typeorm, pg, ...) and a
- *     `.query/.execute/.raw/.unsafe` call are refused, and a file outside the cli and the root packages that imports a symbol the
- *     renderer declares (directly or through a package barrel) is refused, so the text never reaches a run-time path.
+ *     migration files) may hold DDL text, but only to build and return it: in that file a
+ *     `.query/.execute/.raw/.unsafe` call is refused. HFS (`ddl-renderer-imports`) judges what the renderer imports and who imports it.
  *   - `no-entity-in-contract` (R37 `BE_ENTITY_IN_CONTRACT`) keeps ORM entities out of the types that cross a boundary:
  *     any type whose declaration carries `@Entity` (from `typeorm`), reached through the type arguments and properties of
  *     a transport signature, the `execute` of a handler, or a `*.contracts.ts`, `*.command.ts` or `*.query.ts` file; and
@@ -24,7 +23,6 @@
  * Where a file lives is asked of the slot view (the cli, the test world, the transport slots),
  * never of a path pattern.
  */
-import path from "node:path"
 import ts from "typescript"
 import { isTransportSlot } from "./lib/transport-slots.ts"
 import { keyName, walk } from "./lib/ast.ts"
@@ -37,6 +35,7 @@ import { isDeclarationFile } from "./lib/path.ts"
 import type { Context, Node, Recommended, RuleListener, RuleModule, Rules } from "./lib/rule.ts"
 import type { HfsView } from "./lib/hfs.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
+import { declarationsOf, sourceFileOf, valueDeclarationOf } from "./lib/foreign.ts"
 
 /** Schema-changing statements: `CREATE|ALTER|DROP` of a structure, `TRUNCATE TABLE`, `ADD|DROP COLUMN`. */
 const DDL = /\b(?:(?:CREATE|ALTER|DROP)\s+(?:OR\s+REPLACE\s+)?(?:UNIQUE\s+)?(?:TEMP(?:ORARY)?\s+)?(?:TABLE|INDEX|TYPE|SCHEMA|VIEW|MATERIALIZED\s+VIEW|SEQUENCE|EXTENSION|DATABASE|TRIGGER|FUNCTION|PROCEDURE|DOMAIN|POLICY|PUBLICATION|COLLATION|ROLE)|TRUNCATE\s+TABLE|(?:ADD|DROP)\s+(?:COLUMN|CONSTRAINT))\b/i
@@ -65,9 +64,6 @@ const WRITE_SQL = /\b(?:INSERT\s+INTO|UPDATE\s+\S+\s+SET|DELETE\s+FROM|MERGE\s+I
 /** The Nest lifecycle hooks that run at boot in every process that composes the provider. */
 const BOOT_HOOKS = new Set(["onModuleInit", "onApplicationBootstrap"])
 
-/** Packages whose import in a DDL renderer would let it run the text it builds. */
-const DATABASE_CLIENTS = ["typeorm", "@nestjs/typeorm", "pg", "pg-promise", "postgres", "slonik", "knex", "kysely", "mysql2", "better-sqlite3", "drizzle-orm"]
-
 /** Calls that run SQL text. */
 const EXECUTING_CALLS = new Set(["query", "execute", "exec", "raw", "unsafe"])
 
@@ -79,9 +75,6 @@ const matchesRenderer = (rel: string, patterns: readonly string[]) => patterns.s
     const expression = new RegExp(`^${name.split("*").map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join("[^/]*")}$`)
     return expression.test(rel.slice(cut + 1))
 })
-
-/** The app-root-relative paths a declaration file can have under this view (a package view is rooted at the app root, the be view one level below). */
-const appRelatives = (hfs: HfsView, file: string) => [path.relative(hfs.repoRoot, file), path.relative(path.dirname(hfs.repoRoot), file)].map((text) => text.split(path.sep).join("/"))
 
 const isFalse = (node: Node | null | undefined) => node?.type === "Literal" && node.value === false
 
@@ -105,8 +98,8 @@ const synchronizeMembers = (context: Context, node: TSESTree.ObjectExpression | 
     const expected = tsNode && ts.isExpression(tsNode) ? checker.getContextualType(tsNode) : undefined
     if (!expected) return []
     return leavesOf(expected)
-        .flatMap((part) => checker.getPropertyOfType(part, "synchronize")?.declarations ?? [])
-        .filter((declaration) => OPTION_PACKAGES.has(packageOfFile(declaration.getSourceFile().fileName)))
+        .flatMap((part) => declarationsOf(checker.getPropertyOfType(part, "synchronize")))
+        .filter((declaration) => OPTION_PACKAGES.has(packageOfFile(sourceFileOf(declaration).fileName)))
 }
 
 /** A `synchronize` declared as a method is the DataSource operation, not the options flag. */
@@ -184,9 +177,7 @@ export const noRuntimeSchema: RuleModule = {
             entitySynchronize: "`synchronize` is set in the options of `@Entity`. A per-entity switch is a second schema authority next to the connection's literal `false`; delete the key.",
             bootSeed: "`{{hook}}` writes rows (`{{call}}`), so every process that composes this provider seeds at boot. Seeding is a cli command, run once per connection.",
             ddl: "A schema-changing statement (`CREATE|ALTER|DROP ...`) in back-end source. The schema changes by SQL files alone: write it as `db/migrations/<connection>/<stamp>_<name>.sql`.",
-            rendererClient: "A declared DDL renderer imports `{{source}}`, a database client. A renderer only builds DDL text and returns it; the cli writes it as a new migration file and the migrate command runs it.",
             rendererExecutes: "A declared DDL renderer calls `.{{name}}(...)`, which runs SQL text. A renderer only builds and returns DDL; it is never executed at run time.",
-            rendererImported: "`{{name}}` is declared in a DDL renderer (hfs.json sides.be.ddlRenderers) and this file is neither the cli nor a root package. DDL text is rendered by the cli entities command and written as a new migration file, never reached from run-time code.",
             glob: "`{{key}}` is found by glob. List the entities and migrations explicitly from each capability's `index.ts` so what runs is what was reviewed.",
         },
     },
@@ -197,40 +188,7 @@ export const noRuntimeSchema: RuleModule = {
         const migrationHost = isMigrationHost(hfs, filename)
         const patterns = (hfs.ruleParams.ddlRenderers ?? []).map((entry) => entry.path)
         const renderer = patterns.length > 0 && matchesRenderer(hfs.relative(filename), patterns)
-        // a file may reach a renderer's symbols only from the cli and from the root packages (the renderer's own package, its barrel and specs)
-        const mayReachRenderer = renderer || inCli(hfs, filename) || hfs.tierOf(filename) === "package"
-        /** Reports an import or re-export of a symbol a declared renderer declares, from a file that may not reach it. */
-        const checkRendererImport = (node: TSESTree.ImportDeclaration | TSESTree.ExportNamedDeclaration | TSESTree.ExportAllDeclaration) => {
-            if (patterns.length === 0 || mayReachRenderer || !node.source) return
-            if ((node.type === "ImportDeclaration" && node.importKind === "type") || (node.type === "ExportNamedDeclaration" && node.exportKind === "type")) return
-            const { checker, toTs } = typed(context)
-            const tsNode = toTs(node)
-            const specifier = tsNode && (ts.isImportDeclaration(tsNode) || ts.isExportDeclaration(tsNode)) ? tsNode.moduleSpecifier : undefined
-            const moduleSymbol = specifier ? checker.getSymbolAtLocation(specifier) : undefined
-            if (!moduleSymbol) return
-            const declaredIn = (symbol: ts.Symbol) => {
-                const target = (symbol.flags & ts.SymbolFlags.Alias) !== 0 ? checker.getAliasedSymbol(symbol) : symbol
-                return (target.declarations ?? []).some((declaration) => matchesRenderer(appRelatives(hfs, declaration.getSourceFile().fileName).find((text) => text.startsWith("packages/")) ?? "", patterns))
-            }
-            const exported = checker.getExportsOfModule(moduleSymbol)
-            const named = node.type === "ImportDeclaration"
-                ? node.specifiers.filter((item) => !(item.type === "ImportSpecifier" && item.importKind === "type")).flatMap((item) => (item.type === "ImportSpecifier" ? [item.imported.type === "Identifier" ? item.imported.name : String(item.imported.value)] : item.type === "ImportDefaultSpecifier" ? ["default"] : null))
-                : node.type === "ExportNamedDeclaration" ? node.specifiers.map((item) => (item.local.type === "Identifier" ? item.local.name : String(item.local.value))) : null
-            const hits = named === null || named.includes(null as never)
-                ? exported.filter(declaredIn)
-                : exported.filter((symbol) => named.includes(symbol.name) && declaredIn(symbol))
-            const first = hits[0]
-            if (first) context.report({ node, messageId: "rendererImported", data: { name: first.name } })
-        }
         return {
-            ImportDeclaration(node) {
-                if (renderer && DATABASE_CLIENTS.some((client) => String(node.source.value) === client || String(node.source.value).startsWith(`${client}/`))) {
-                    context.report({ node, messageId: "rendererClient", data: { source: String(node.source.value) } })
-                }
-                checkRendererImport(node)
-            },
-            ExportNamedDeclaration: checkRendererImport,
-            ExportAllDeclaration: checkRendererImport,
             ObjectExpression(node) {
                 if (isOptionsObject(context, node) && !hasKey(node, "synchronize")) context.report({ node, messageId: "synchronizeMissing" })
             },
@@ -293,7 +251,7 @@ const isEntityDecorator = (checker: ts.TypeChecker, decorator: ts.Decorator) => 
     const callee = ts.isCallExpression(decorator.expression) ? decorator.expression.expression : decorator.expression
     let symbol = checker.getSymbolAtLocation(callee)
     if (symbol && (symbol.flags & ts.SymbolFlags.Alias) !== 0) symbol = checker.getAliasedSymbol(symbol)
-    return symbol?.name === "Entity" && (symbol.declarations ?? []).some((declaration) => packageOfFile(declaration.getSourceFile().fileName) === "typeorm")
+    return symbol?.name === "Entity" && (declarationsOf(symbol)).some((declaration) => packageOfFile(sourceFileOf(declaration).fileName) === "typeorm")
 }
 
 /** Whether a TypeScript declaration is a class carrying `@Entity`. */
@@ -328,17 +286,17 @@ const entityReached = (checker: ts.TypeChecker, type: ts.Type | undefined, seen:
         }
         return null
     }
-    const declarations = type.getSymbol()?.getDeclarations() ?? []
+    const declarations = declarationsOf(type.getSymbol())
     const entity = declarations.find((declaration) => carriesEntity(checker, declaration))
     if (entity) return entityNameOf(entity) ?? "an entity"
     for (const argument of typeArgumentsOf(checker, type)) {
         const found = entityReached(checker, argument, seen, depth + 1)
         if (found) return found
     }
-    const own = declarations.length > 0 && declarations.every((declaration) => !declaration.getSourceFile().isDeclarationFile)
+    const own = declarations.length > 0 && declarations.every((declaration) => !sourceFileOf(declaration).isDeclarationFile)
     if (!own) return null
     for (const property of checker.getPropertiesOfType(type)) {
-        const declaration = property.valueDeclaration ?? property.declarations?.[0]
+        const declaration = valueDeclarationOf(property) ?? declarationsOf(property)[0]
         if (!declaration) continue
         const found = entityReached(checker, checker.getTypeOfSymbolAtLocation(property, declaration), seen, depth + 1)
         if (found) return found
@@ -374,24 +332,15 @@ export const noEntityInContract: RuleModule = {
         schema: [],
         messages: {
             entity: "`{{name}}` is an ORM entity and is reachable from a boundary type. Return a projection (a plain contract type) and pass a principal id and role instead of an entity.",
-            entityImport: "An entity file imports `{{source}}`. An entity is a schema declaration only: GraphQL types and validators belong to the transport's own DTOs, never to the entity.",
         },
     },
     create(context) {
         const filename = context.filename
         if (isDeclarationFile(filename)) return {}
         const hfs = hfsOf(context)
-        const listeners: RuleListener = {}
-        if (baseName(filename).endsWith(".entity.ts")) {
-            listeners.ImportDeclaration = (node) => {
-                const source = String(node.source.value)
-                if (["@nestjs/graphql", "class-validator"].some((banned) => source === banned || source.startsWith(`${banned}/`))) {
-                    context.report({ node, messageId: "entityImport", data: { source } })
-                }
-            }
-        }
         const boundary = boundaryOf(hfs, filename)
-        if (!boundary) return listeners
+        if (!boundary) return {}
+        const listeners: RuleListener = {}
         const { checker, toTs } = typed(context)
         const reported = new Set<Node>()
         const judge = (typeNode: TSESTree.TypeNode) => {

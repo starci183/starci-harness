@@ -2,6 +2,41 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.63 - 2026-12-29
+
+- The rules say where a fact goes: the mold of a file to HFS, the logic inside one file to lint. App follow-up: none beyond the canons and HFS raised with it.
+- A file check starts sooner and its workers take less memory: one process per gate, one host reader per checkout, a hung judge is ended by its caller. It starts the compiler or ESLint itself when no worker answers, and says why. App follow-up: none.
+
+## 1.0.62 - 2026-12-28
+
+- Remove static database checks from APP CHECK, its cache, managed scripts and CI shards. Entity drift runs independently in CI. App follow-up: remove db:lint from package scripts, remove db-lint from custom release lists and update the managed workflows and pre-commit hook.
+- App checks and the scaffold use the same optional capability catalog. App follow-up: move raw queue imports to @starci/jobs in platform/jobs, move bus registration to platform/event-bus and declare the packages used by each workspace.
+
+## 1.0.61 - 2026-12-28
+
+- Local HFS and ESLint file checks load only their command and reuse the active worker's HFS entry when its runtime and profile match. The client sizes its heap separately from the worker. App follow-up: none.
+
+## 1.0.60 - 2026-12-28
+
+- Local `app check --files` checks policy citations by path when possible and avoids redundant branch and dependency setup. Both `--files a.ts,b.ts` and `--files=a.ts,b.ts` use the same workers. App follow-up: none.
+
+## 1.0.59 - 2026-12-28
+
+- Managed file checks replace workers when the installed HFS package manifest or its file table changes, including when the application and HFS entry point stay the same. App follow-up: none.
+
+## 1.0.58 - 2026-12-28
+
+- Local `app check --files` reuses managed workers for TypeScript, ESLint, unit tests and HFS. Run `starci app daemon restart` after rebuilding tools or `starci app daemon stop` to release them. Full checks and coverage keep their existing execution paths. App follow-up: none.
+
+## 1.0.57 - 2026-12-28
+
+- APP CHECK reports architecture in HFS and keeps editor rules in standalone ESLint. Local `--files` checks use a separate import index for tiers, owner entries and cycles. Types requests diagnostics for selected sources. Test prefers matching specs. Shared settings and coverage can expand the selection. App follow-up: none.
+
+## 1.0.56 - 2026-12-28
+
+- `starci app check --save-baseline` snapshots local input hashes. `--compute-diff` compares tracked files and installed StarCi packages against this marker. `--cache-status` reports compatibility. App follow-up: none.
+- `starci app check --gate <gate> --files <path,...>` forwards local file selections to one or more gates for a `PARTIAL` report. Push, release and production checks reject file selections. App follow-up: none.
+
 ## 1.0.55 - 2026-12-28
 
 - Split tests respect the caller's npm offline setting. A clean runner can fetch missing dependencies for the scaffold test. App follow-up: none.

@@ -8,8 +8,8 @@
 // The overlay admits Swarm compute and its own db service. Runtime rules are shared with the stack gates.
 // HFS_BRANCH_PROFILE_INVALID (R378): the `branches` block of the declaration (readBranchProfiles of the stack-declaration reader) lowers only a polish gate
 // (lint, sonar, codecov) on a branch contexts/lane/data/loosening.yaml branchProfiles allows, never on the default branch.
-// HFS_GATE_DECLARATION_INVALID (R430): the `gates` block (readGateDeclarations of the same reader) switches off any gate but hfs, secrets and db for the whole app, each with a reason;
-// an id that is no gate, a gate that is never switchable (hfs, secrets, db), a gate whose reader stays on and a missing reason are findings, and a refused block switches nothing off.
+// HFS_GATE_DECLARATION_INVALID (R430): the `gates` block (readGateDeclarations of the same reader) switches off any gate but hfs and secrets for the whole app, each with a reason;
+// an id that is no gate, a gate that is never switchable (hfs and secrets), a gate whose reader stays on and a missing reason are findings, and a refused block switches nothing off.
 import { braceVariants, globExpression } from '../../lib/glob.mjs';
 import { declaredStack, findStackDeclaration, readBranchProfiles, readGateDeclarations, STACK_ROOT, text } from '../../lib/stack-declaration.mjs';
 import { found } from './read.mjs';

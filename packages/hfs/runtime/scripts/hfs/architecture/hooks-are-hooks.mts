@@ -30,7 +30,7 @@ export interface HooksAreHooksResult {
 }
 
 /**
- * R56 `hooks-are-hooks` (FE_HOOKS_ARE_HOOKS), the repository half of the eslint rule `hooks-folder-holds-hooks-only`, which
+ * R56 `hooks-are-hooks` (FE_HOOKS_ARE_HOOKS), the repository half of the rule `hooks-folder-holds-hooks-only`, which
  * judges one file at a time and leaves to the machine what needs the whole tree. Per domain folder of hooks
  * (slot fe.hooks, apps/<app>/src/hooks/<domain>):
  *

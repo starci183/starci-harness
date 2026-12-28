@@ -24,6 +24,57 @@ export const captureGit = (args: readonly string[], cwd: string, options: RunOpt
 /** captureGit for code that cannot await (opening the ledger); never throws. */
 export const captureGitSync = (args: readonly string[], cwd: string): ToolRun => captureToolSync("git", [...HARNESS_CONFIG, ...args], cwd, undefined, gitEnv())
 
+/** The top folder and the common git dir of the checkout that holds a folder, as git says them. */
+export interface Checkout {
+    readonly top: string
+    readonly common: string
+}
+
+const CHECKOUT = ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir"] as const
+// Asked once a process and a folder, and kept only when git answered: a folder that is no checkout yet may become one.
+const checkouts = new Map<string, Checkout>()
+const coming = new Map<string, Promise<Checkout | undefined>>()
+const listings = new Map<string, string>()
+
+const checkoutFrom = (folder: string, run: ToolRun): Checkout | undefined => {
+    const [top, common] = run.stdout.trim().split(/\r?\n/u)
+    if (run.exitCode !== 0 || !top || !common) return undefined
+    const found = { top, common }
+    checkouts.set(folder, found)
+    return found
+}
+
+/** The checkout of `cwd`; undefined outside a work tree (no repository, a bare one, inside `.git`). */
+export const checkoutOf = (cwd: string): Promise<Checkout | undefined> => {
+    const folder = resolve(cwd)
+    const known = checkouts.get(folder)
+    if (known !== undefined) return Promise.resolve(known)
+    let asked = coming.get(folder)
+    if (asked === undefined) {
+        asked = captureGit(CHECKOUT, folder).then((run) => checkoutFrom(folder, run)).finally(() => { coming.delete(folder) })
+        coming.set(folder, asked)
+    }
+    return asked
+}
+
+/** `checkoutOf` for code that cannot await. */
+export const checkoutOfSync = (cwd: string): Checkout | undefined => {
+    const folder = resolve(cwd)
+    return checkouts.get(folder) ?? checkoutFrom(folder, captureGitSync(CHECKOUT, folder))
+}
+
+const LISTING = ["worktree", "list", "--porcelain"] as const
+
+/** Asks what a check asks of its checkout at once, ahead of those who cannot await: nothing waits for one git to end before the next starts. */
+export const primeCheckout = async (cwd: string): Promise<void> => {
+    const folder = resolve(cwd)
+    const [, listing] = await Promise.all([checkoutOf(folder), captureGit(LISTING, folder)])
+    if (listing.exitCode === 0) listings.set(folder, listing.stdout)
+}
+
+/** `git worktree list --porcelain` of the repository of `cwd`: the primed answer, else asked now. */
+export const worktreeListingSync = (cwd: string): string => listings.get(resolve(cwd)) ?? captureGitSync(LISTING, cwd).stdout
+
 /** Runs git in `cwd` and returns its trimmed stdout, refusing when git fails. */
 export const git = async (cwd: string, args: readonly string[]): Promise<string> => (await runTool("git", [...HARNESS_CONFIG, ...args], cwd, { baseEnv: gitEnv() })).stdout
 

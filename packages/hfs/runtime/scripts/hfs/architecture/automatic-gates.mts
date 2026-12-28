@@ -12,7 +12,7 @@ import { readTextFile } from '../../lib/read-text.mjs';
 // as syntax in the one repository-wide lint run (the factory's e2e block), so no `lint:e2e` command exists to judge.
 const UNIT_RUN_SCRIPTS = ['test', 'test:unit', 'test:ci', 'test:coverage', 'test:cov'];
 const WORLD = /^(?:integration|e2e|contract)$/u;
-const AUTOMATIC_SCRIPTS = [...UNIT_RUN_SCRIPTS, 'install', 'prepare', 'prepublish', 'codegen', 'build:modules', 'typecheck', 'lint', 'format:check', 'build:be', 'build:fe', 'db:lint'];
+const AUTOMATIC_SCRIPTS = [...UNIT_RUN_SCRIPTS, 'install', 'prepare', 'prepublish', 'codegen', 'build:modules', 'typecheck', 'lint', 'format:check', 'build:be', 'build:fe'];
 
 const NPM_VALUE = /^(?:--prefix|--cwd|-w|--workspace|-p|--package)$/u;
 const NODE_VALUE = /^(?:-r|--require|--import|--loader|--experimental-loader|--env-file|--env-file-if-exists|-C|--conditions|--max[-_]old[-_]space[-_]size|--max[-_]semi[-_]space[-_]size|--stack[-_]size|--icu-data-dir|--openssl-config|--title|--redirect-warnings|--diagnostic-dir)$/u;

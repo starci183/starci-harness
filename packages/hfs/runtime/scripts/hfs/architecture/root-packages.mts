@@ -71,9 +71,9 @@ export function rootWorkspaceDirectories(packageRoot: string): string[] {
  * The record of one package folder of the app root, or null when it is no named package inside the app root.
  * `canonical` is the file-identity function of the caller (the real path), so a record agrees with the files the graph reads.
  */
-export function rootPackageRecord(packageRoot: string, directory: string, canonical: (file: string) => string): RootPackage | null {
+export function rootPackageRecord(packageRoot: string, directory: string, canonical: (file: string) => string, read: (file: string) => unknown = readJson): RootPackage | null {
   if (!packageDirectory(directory) || !isInside(packageRoot, directory)) return null;
-  const manifest: Record<string, unknown> | null = readJson(path.join(directory, 'package.json'));
+  const manifest = read(path.join(directory, 'package.json')) as Record<string, unknown> | null;
   const name = manifest?.['name'];
   if (manifest === null || typeof name !== 'string' || !name) return null;
   return { root: canonical(directory), relative: slash(path.relative(packageRoot, directory)), name, exports: manifest['exports'], manifest, workspace: true, app: false };
@@ -83,7 +83,8 @@ export function rootPackageRecord(packageRoot: string, directory: string, canoni
 export function rootPackageNames(packageRoot: string): Set<string> {
   const names = new Set<string>();
   for (const directory of rootWorkspaceDirectories(packageRoot)) {
-    const record = rootPackageRecord(packageRoot, directory, (file) => file);
+    // names alone are asked, so no verdict comes to rest on a pinned version
+    const record = rootPackageRecord(packageRoot, directory, (file) => file, unpinnedManifestOr);
     if (record !== null) names.add(record.name);
   }
   return names;

@@ -45,3 +45,14 @@ test(`valid service, integration and contract test layers pass`, () => {
   ];
   assert.deepEqual(specPlacementFindings({ files, resolver: resolverFor() }), []);
 });
+
+test(`a nivoos package keeps its specs beside its flows, as its slot asks`, () => {
+  const resolver = createSlotResolver(manifest, resolveRepoDeclaration(manifest, {
+    hfs: manifest.major,
+    kind: 'app',
+    project: 'placement-proof',
+    sides: { be: { kinds: ['api'], apps: [{ name: 'core', kind: 'api' }] }, nivoos: { packages: [{ name: 'shop' }] } },
+  }));
+  const files = ['packages/shop/src/agents/sales/one-way.flow.spec.ts', 'scripts/x.spec.mjs'];
+  assert.deepEqual(specPlacementFindings({ files, resolver }).map((finding) => finding.path), ['scripts/x.spec.mjs']);
+});

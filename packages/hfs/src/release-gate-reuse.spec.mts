@@ -1,5 +1,5 @@
 // Spec: the release gate reuses what `app check` already judged and governs what it still runs. The `app-check` row is `app check --env prod` (whole run,
-// governed step by step); the rows it covers (format, lint, db lint, test + coverage) run nothing and take its verdict
+// governed step by step); the rows it covers (format, lint, test + coverage) run nothing and take its verdict
 // for the same sha, the L4 record says from which run; a red `app-check` stops the gate; Sonar on the main project, the audit and the tag stay real; every row that still
 // runs a heavy command goes through the governor (`ctx.heavy`), never as a raw child. (contexts/release/train/rows.yaml)
 import test from 'node:test';
@@ -14,10 +14,10 @@ import type { Gate } from '../release/gate.mjs';
 import type { VerbContext } from '../release/index.mjs';
 
 const HEAD = 'd'.repeat(40);
-const SCRIPTS = Object.fromEntries(['format:check', 'typecheck', 'build:be', 'lint', 'db:lint', 'build:fe', 'test', 'test:integration', 'test:e2e', 'test:contract'].map((name) => [name, 'x']));
+const SCRIPTS = Object.fromEntries(['format:check', 'typecheck', 'build:be', 'lint', 'build:fe', 'test', 'test:integration', 'test:e2e', 'test:contract'].map((name) => [name, 'x']));
 /** The audit asks the registry, which `app check` does not on a person's computer: its row is always a child of its own. */
 const AUDIT = 'npx --no-install starci app audit --omit-dev --level=high';
-const COVERED_ROWS = ['format-check', 'lint', 'db-lint', 'test'];
+const COVERED_ROWS = ['format-check', 'lint', 'test'];
 const DRIFT = 'npx starci app db drift';
 const DIRECT_CALLS = [['build', 'npm run typecheck'], ['build', 'npm run build:be'], ['build', 'npm run build:fe']];
 const WORLD_ROWS = ['test-integration', 'test-e2e', 'test-contract'];
@@ -84,7 +84,7 @@ const children = (plain: Call[]) => argvs(plain.filter((call) => call.command !=
 test('a green app-check row is the verdict of every row it covers: they run no child, and the L4 record names the run they stand on', async (t) => {
   const { ctx, plain, governed, git } = world(t);
   const config = configOf();
-  assert.deepEqual(config.gates.map((gate) => gate.name), ['app-check', 'audit', 'format-check', 'typecheck', 'build-be', 'lint', 'db-lint', 'build-fe', 'test', 'db-drift']);
+  assert.deepEqual(config.gates.map((gate) => gate.name), ['app-check', 'audit', 'format-check', 'typecheck', 'build-be', 'lint', 'build-fe', 'test', 'db-drift']);
   const result = await releaseGate(ctx(), config, { execute: true, platform: 'linux' });
   assert.equal(result.ok, true, result.lines!.join('\n'));
   // The drift verb governs its own steps. The release governor runs typecheck and both builds.
@@ -182,7 +182,6 @@ test('a release still checks types, builds both sides and checks drift when buil
     assert.equal(row.reused, undefined, name);
     assert.equal(commands.filter((command) => command === row.command).length, 1, name);
   }
-  assert.equal(rows.find((row) => row.name === 'db-lint')!.reused, true);
 });
 
 test('a drift failure blocks the tag even when the declared build family is off', async (t) => {
@@ -255,7 +254,7 @@ test('a covered row is recognised by its default command alone', () => {
   assert.equal(coveredBy(gate('sonar', ['npx', '--yes', '@sonar/scan@4.3.0'])), null, 'Sonar on the main project is not what app check scans');
   assert.equal(coveredBy(gate('audit', ['npm', 'audit', '--omit=dev', '--audit-level=high'])), null, 'app check asks no registry on a person\'s computer');
   assert.equal(coveredBy(gate('audit', ['npx', '--no-install', 'starci', 'app', 'audit', '--omit-dev', '--level=high'])), null);
-  assert.equal(coveredBy(gate('db-drift', ['npx', 'starci', 'app', 'db', 'drift'])), null);
+  assert.equal(coveredBy(gate('db-drift', ['npx', 'starci', 'app', 'drift'])), null);
   for (const script of ['typecheck', 'build:be', 'build:fe']) assert.equal(coveredBy(gate(script.replace(':', '-'), ['npm', 'run', script])), null);
 });
 

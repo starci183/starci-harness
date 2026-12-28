@@ -6,4 +6,6 @@ data:
   enforcers:
     - {kind: eslint-be, id: webhook-scope}
     - {kind: eslint-be, id: webhook-inbox-key}
-  covers: code/be-webhook-scope
+    - {kind: machine, id: webhook-signature-scope, at: scripts/hfs/architecture/webhook-doors.mjs}
+  covers: split/be-webhook-scope
+  split: HFS checks where signed metadata and public webhook routes stand. ESLint checks what a webhook intake does in its receipt transaction.

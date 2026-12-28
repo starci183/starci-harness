@@ -52,10 +52,6 @@ test(`R92 accepts canon component surfaces and rejects forbidden props, styling 
     valid: [{filename: BLOCK, code: 'export type HandoffBlockBaseProps = { readonly shape: "sent"; readonly props: {readonly id: string}; readonly on: {readonly retry: () => void} }; export const HandoffBlockBase = (props: HandoffBlockBaseProps) => <div />;'}],
     invalid: [{filename: BLOCK, code: 'export const HandoffBlockBase = (props: {label: string}) => <div />', errors: [{messageId: "member"}]}],
   })
-  tester.run("base-import-pair", ruleOf(drawing, "base-import-pair"), {
-    valid: [{filename: INDEX, code: 'import { HandoffBlockBase } from "./component"'}],
-    invalid: [{filename: INDEX, code: 'export { HandoffBlockBase } from "./component"', errors: [{messageId: "reexport"}]}],
-  })
   tester.run("no-data-status-shape", ruleOf(drawing, "no-data-status-shape"), {
     valid: [{filename: BLOCK, code: 'export type HandoffBlockShape = "sent" | "returned"'}],
     invalid: [{filename: BLOCK, code: 'export type HandoffBlockShape = "pending"', errors: [{messageId: "status"}]}],
@@ -83,10 +79,6 @@ test(`R92 accepts canon component surfaces and rejects forbidden props, styling 
   tester.run("no-inline-class-name", ruleOf(classes, "no-inline-class-name"), {
     valid: [{filename: LEAF, code: 'import { badgeClassName } from "./classNames"; const X = () => <div className={badgeClassName} />'}],
     invalid: [{filename: LEAF, code: 'const X = () => <div className="flex" />', errors: [{messageId: "inline"}]}],
-  })
-  tester.run("class-names-in-colocated-file", ruleOf(classes, "class-names-in-colocated-file"), {
-    valid: [{filename: STYLES, code: 'export const badgeClassName = cn("flex")'}],
-    invalid: [{filename: LEAF, code: 'const badgeClassName = cn("flex")', errors: [{messageId: "misplaced"}]}],
   })
   tester.run("cn-arguments-are-single-tokens", ruleOf(classes, "cn-arguments-are-single-tokens"), {
     valid: [{filename: STYLES, code: 'export const badgeClassName = cn("flex", "gap-2")'}],

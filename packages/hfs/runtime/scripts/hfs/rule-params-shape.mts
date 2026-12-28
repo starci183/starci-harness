@@ -9,7 +9,7 @@ import { NAME, namedMapValid, PACKAGE_NAME, roleListProblems, SCHEMA_AUTHORITIES
 import { byCodeUnit, nonemptyUniqueList } from '../lib/list.mjs';
 
 const PROFILES = ['be', 'fe'];
-const BE_OWN = ['infraOwners', 'eventBus', 'specDoubles', 'paramNames', 'suffixes', 'bannedSuffixes', 'contractShape', 'unitRoles', 'logicRoles', 'valueRoles', 'thinRoles', 'patternScenarios', 'kindPatterns', 'addKinds', 'backing'];
+const BE_OWN = ['infraOwners', 'packageUse', 'eventBus', 'specDoubles', 'paramNames', 'suffixes', 'bannedSuffixes', 'contractShape', 'unitRoles', 'logicRoles', 'valueRoles', 'thinRoles', 'patternScenarios', 'kindPatterns', 'addKinds', 'backing'];
 const backingEntryOk = (entry: Parsed) => isPlainObject(entry) && Object.keys(entry).every((key: Parsed) => ['clients', 'images', 'patterns'].includes(key))
   && nonemptyUniqueList(entry.clients, (name: Parsed) => PACKAGE_NAME.test(String(name)))
   && Array.isArray(entry.patterns) && entry.patterns.every((name: Parsed) => NAME.test(String(name))) && new Set(entry.patterns).size === entry.patterns.length
@@ -46,6 +46,13 @@ function beSpecificProblems(be: Parsed, manifest: Parsed): string[] {
   const owners = be.infraOwners;
   const ownerId = /^(?:(?:platform|integrations)\/[a-z][a-z0-9-]*|slot:be\.[a-z][a-z0-9.-]*)$/;
   if (!isPlainObject(owners) || !Object.keys(owners).length || !Object.entries(owners).every(([key, list]) => key && Array.isArray(list) && list.every((o: Parsed) => ownerId.test(String(o))) && new Set(list).size === list.length)) bad.push('ruleParams.be.infraOwners must map a non-empty specifier to a list of unique platform/<capability>, integrations/<provider> or slot:<be slot id> owners ([] means nowhere)');
+  if (!isPlainObject(be.packageUse) || !Object.keys(be.packageUse).length || !Object.entries<Parsed>(be.packageUse).every(([name, entry]) =>
+    name.startsWith('@starci/') && PACKAGE_NAME.test(name) && isPlainObject(entry) && Object.keys(entry).every(key => ['drivers', 'module', 'patterns', 'contracts', 'alternatives', 'also'].includes(key))
+    && Array.isArray(entry.drivers) && entry.drivers.every((driver: Parsed) => typeof driver === 'string' && PACKAGE_NAME.test(driver))
+    && (entry.module === undefined || /^[A-Z]\w+Module$/u.test(String(entry.module))) && (entry.contracts === undefined || typeof entry.contracts === 'boolean')
+    && (entry.also === undefined || /^[A-Z]\w+Module$/u.test(String(entry.also)))
+    && (entry.alternatives === undefined || nonemptyUniqueList(entry.alternatives, (id: Parsed) => /^\w+$/u.test(String(id))))
+    && (entry.patterns === undefined || nonemptyUniqueList(entry.patterns, (pattern: Parsed) => NAME.test(String(pattern)))))) bad.push('ruleParams.be.packageUse needs StarCi packages with drivers and optional module, patterns or contracts');
   const eventBus = be.eventBus;
   if (!isPlainObject(eventBus) || Object.keys(eventBus).sort(byCodeUnit).join() !== 'classes,imports' || !memberMap(eventBus.imports, true) || !memberMap(eventBus.classes, false)) bad.push('ruleParams.be.eventBus must be {imports: {<module>: [unique PascalCase members]}, classes: {<module>: [non-empty unique PascalCase classes]}}');
   if (!paramNamesOk(be.paramNames)) bad.push('ruleParams.be.paramNames must be a non-empty list of unique {type | typeSuffix, names, nameSuffix?} entries');

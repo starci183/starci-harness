@@ -10,4 +10,4 @@ data:
     - {kind: machine, id: repository-tree-layout, at: scripts/hfs/architecture/hfs.mjs}
     - {kind: runtime, id: runtime-tree, at: scripts/hfs/runtime-check.mjs}
   covers: split/hfs-slot-undeclared
-  split: hfs judges every tracked path against the slots; on a TypeScript source file the finding is the lint's slot-undeclared and app check drops its own copy (architecture/surface.mts LINT_ENFORCERS).
+  split: HFS checks every tracked path against its slot. APP CHECK reports architecture findings in HFS. Standalone ESLint can show the same findings in the editor.

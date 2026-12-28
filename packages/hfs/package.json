@@ -1,6 +1,6 @@
 {
   "name": "@starci/hfs",
-  "version": "6.18.101",
+  "version": "6.18.111",
   "description": "The StarCi app command implementation for scaffolding, linting, checking and synchronizing one product repository.",
   "type": "module",
   "license": "MIT",
@@ -81,6 +81,9 @@
   "files": [
     "LICENSE",
     "src/main.mjs",
+    "src/check-files-programs.mjs",
+    "src/check-files-project.mjs",
+    "src/check-resident.mjs",
     "src/main.d.mts",
     "emit/**",
     "stack/**",

@@ -7,6 +7,7 @@ data:
   enforcers:
     - {kind: eslint-fe, id: use-client-only-at-boundary}
     - {kind: eslint-fe, id: client-no-server-import}
+    - {kind: eslint-fe, id: client-imports-server-module}
     - {kind: eslint-fe, id: server-module-marks-server-only}
     - {kind: eslint-fe, id: web-storage-only-in-modules}
     - {kind: eslint-fe, id: no-dangerous-html}

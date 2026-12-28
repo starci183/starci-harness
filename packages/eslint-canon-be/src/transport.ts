@@ -12,13 +12,13 @@
 import ts from "typescript"
 import { walk } from "./lib/ast.ts"
 import { hfsOf } from "./lib/hfs.ts"
-import { decoratorArguments, decoratorCallee, importOf, isImportedFrom, moduleReferences } from "./lib/import-source.ts"
-import { fileServedOnlyByRestApps, isTransportSlot, KIND_DOOR_SLOTS } from "./lib/transport-slots.ts"
+import { decoratorArguments, decoratorCallee, importOf, isImportedFrom } from "./lib/import-source.ts"
+import { isTransportSlot, KIND_DOOR_SLOTS } from "./lib/transport-slots.ts"
 import { isPackageType, typeOrigins, typed } from "./lib/types.ts"
-import { operationRouteEvidence, restExceptionEvidence } from "./operations.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
 import type { HfsView } from "./lib/hfs.ts"
+import { declarationsOf, sourceFileOf } from "./lib/foreign.ts"
 
 /** The HTTP route decorators of `@nestjs/common` (`Sse` is a route too: a `text/event-stream` GET that needs its own evidence). */
 const HTTP_ROUTES = ["Get", "Post", "Put", "Patch", "Delete", "All", "Options", "Head", "Sse"]
@@ -28,12 +28,6 @@ const GRAPHQL_OPERATIONS = ["Query", "Mutation", "Subscription", "ResolveField"]
 
 /** The slot of REST doors. */
 const HTTP_SLOT = "be.transport.http"
-
-/** The slot of provider webhook doors (the REST doors of the webhook kind). */
-const WEBHOOK_SLOT = "be.feature.webhooks.http"
-
-/** The slot of server-sent-events doors (the event-stream REST doors of the realtime kind). */
-const SSE_SLOT = "be.feature.realtime.sse"
 
 /** Slots whose classes are entered through a method the framework calls on a queue. */
 const PLAIN_ENTRY_SLOTS = new Set<string | null>(["be.transport.message"])
@@ -83,7 +77,7 @@ const isInjectorDecorator = (context: Context, decorator: TSESTree.Decorator): b
     const { checker, toTs } = typed(context)
     let symbol = checker.getSymbolAtLocation(toTs(callee))
     if (symbol && (symbol.flags & ts.SymbolFlags.Alias) !== 0) symbol = checker.getAliasedSymbol(symbol)
-    return (symbol?.getDeclarations() ?? []).some((declaration) => declaration.getSourceFile().fileName.replace(/\\/g, "/").endsWith(".decorators.ts"))
+    return (declarationsOf(symbol)).some((declaration) => sourceFileOf(declaration).fileName.replace(/\\/g, "/").endsWith(".decorators.ts"))
 }
 
 /** Counts the bus dispatches (`<bus>.execute(...)`) a method makes, closures included. */
@@ -116,7 +110,6 @@ export const transportIsThin: RuleModule = {
         docs: { description: "A transport class injects only `CommandBus`/`QueryBus`, and every handler method maps its input, dispatches exactly one command or query and returns the result: no decision, no loop, no other call." },
         schema: [],
         messages: {
-            injects: "`{{what}}` is injected into a transport class. A door maps its input and dispatches: it injects only `CommandBus` and `QueryBus` (plus `RequestLocale` in a REST door). Move whatever this needs into a service and dispatch a command or query; an `EntityManager` never reaches a door.",
             none: "`{{name}}` never dispatches. A transport handler calls `execute(new <Message>(...))` on the injected bus exactly once; anything it does instead belongs in a handler.",
             many: "`{{name}}` dispatches {{count}} times. A transport handler dispatches exactly one command or query; a second dispatch is orchestration that belongs in the handler of one message.",
             branch: "`{{what}}` is a decision or a loop in a door. A transport method only maps its input, dispatches one message and returns the result; a branch here is business logic that no unit spec covers. Move it into the service the handler calls. The inbox claim of a delivery is made by the service the handler calls.",
@@ -142,7 +135,7 @@ export const transportIsThin: RuleModule = {
             const tsNode = toTs(callee)
             let symbol = tsNode && checker.getSymbolAtLocation(tsNode)
             if (symbol && (symbol.flags & ts.SymbolFlags.Alias) !== 0) symbol = checker.getAliasedSymbol(symbol)
-            return symbol?.getName() === "unwrapOutcome" && (symbol.getDeclarations() ?? []).some((declaration) => declaredByCapability(hfs, declaration.getSourceFile().fileName, "primitives"))
+            return symbol?.getName() === "unwrapOutcome" && (declarationsOf(symbol)).some((declaration) => declaredByCapability(hfs, sourceFileOf(declaration).fileName, "primitives"))
         }
         return {
             ClassDeclaration(node) {
@@ -157,14 +150,12 @@ export const transportIsThin: RuleModule = {
                 for (const original of constructor?.value.params ?? []) {
                     const param = original.type === "TSParameterProperty" ? original.parameter : original
                     const annotation = param.typeAnnotation?.typeAnnotation
-                    if (!annotation || !isAllowedInjection(context, hfs, slot, annotation)) context.report({ node: original, messageId: "injects", data: { what: sourceCode.getText(param) } })
-                    else classify(original.type === "TSParameterProperty" && param.type === "Identifier" ? param.name : null, annotation)
+                    if (annotation && isAllowedInjection(context, hfs, slot, annotation)) classify(original.type === "TSParameterProperty" && param.type === "Identifier" ? param.name : null, annotation)
                 }
                 for (const member of node.body.body) {
                     if (member.type !== "PropertyDefinition" || !(member.decorators ?? []).some((decorator) => isInjectorDecorator(context, decorator))) continue
                     const annotation = member.typeAnnotation?.typeAnnotation
-                    if (!annotation || !isAllowedInjection(context, hfs, slot, annotation)) context.report({ node: member, messageId: "injects", data: { what: sourceCode.getText(member) } })
-                    else classify(member.key.type === "Identifier" ? member.key.name : null, annotation)
+                    if (annotation && isAllowedInjection(context, hfs, slot, annotation)) classify(member.key.type === "Identifier" ? member.key.name : null, annotation)
                 }
                 const handlers = handlerMethods(context, node, slot)
                 if (handlers.length === 0) return
@@ -212,7 +203,7 @@ const interceptorMapsResponse = (context: Context, argument: TSESTree.CallExpres
     if (callee.type !== "Identifier") return false
     let symbol = checker.getSymbolAtLocation(toTs(callee))
     if (symbol && (symbol.flags & ts.SymbolFlags.Alias) !== 0) symbol = checker.getAliasedSymbol(symbol)
-    const declaration = (symbol?.getDeclarations() ?? []).find((candidate): candidate is ts.ClassDeclaration => ts.isClassDeclaration(candidate) && !program.isSourceFileFromExternalLibrary(candidate.getSourceFile()) && !program.isSourceFileDefaultLibrary(candidate.getSourceFile()))
+    const declaration = (declarationsOf(symbol)).find((candidate): candidate is ts.ClassDeclaration => ts.isClassDeclaration(candidate) && !program.isSourceFileFromExternalLibrary(sourceFileOf(candidate)) && !program.isSourceFileDefaultLibrary(sourceFileOf(candidate)))
     const intercept = declaration?.members.find((member) => ts.isMethodDeclaration(member) && member.name.getText() === "intercept")
     if (!intercept) return false
     let mapped = false
@@ -228,7 +219,7 @@ const interceptorMapsResponse = (context: Context, argument: TSESTree.CallExpres
 /** True when an identifier is bound by an import of `rxjs` (or `rxjs/operators`) whose exported name is `map`. */
 const importedFromRxjs = (checker: ts.TypeChecker, identifier: ts.Identifier): boolean => {
     const symbol = checker.getSymbolAtLocation(identifier)
-    const declaration = symbol?.getDeclarations()?.[0]
+    const declaration = declarationsOf(symbol)[0]
     if (!declaration || !ts.isImportSpecifier(declaration)) return false
     const imported = (declaration.propertyName ?? declaration.name).text
     const module = ts.findAncestor(declaration, ts.isImportDeclaration)?.moduleSpecifier
@@ -276,25 +267,19 @@ export const noResponseEnvelope: RuleModule = {
     },
 }
 
-// -- no-graphql-json ---------------------------------------------------------------------------------------------
-
-/** The names of the JSON scalar exports of `graphql-scalars`. */
-const JSON_SCALARS = new Set(["GraphQLJSON", "GraphQLJSONObject", "JSON", "JSONObject", "JSONResolver", "JSONObjectResolver"])
-
 /** True when the type is `unknown` or an object with a string index signature of `unknown`. */
 const isUnknownBag = (checker: ts.TypeChecker, type: ts.Type): boolean => {
     if ((type.flags & ts.TypeFlags.Unknown) !== 0) return true
     return checker.getIndexInfosOfType(type).some((info) => (info.type.flags & ts.TypeFlags.Unknown) !== 0)
 }
 
-/** No free-form JSON in a door: no `GraphQLJSON`, no untyped `@Body()`, no `switch (input.operation)`. */
+/** No untyped `@Body()` and no `switch (input.operation)` in a door; HFS (`graphql-json-scalar`) judges the JSON scalar. */
 export const noGraphqlJson: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "A transport file takes no `GraphQLJSON` scalar, no `unknown` body and no `switch (input.operation)` dispatch." },
+        docs: { description: "A transport file takes no `unknown` body and no `switch (input.operation)` dispatch." },
         schema: [],
         messages: {
-            scalar: "`{{name}}` is the free-form JSON scalar. An input or output of a door is a typed class: declare the fields (the schema is the contract) instead of accepting any JSON.",
             body: "This `@Body()` is typed `unknown` or as a bag of unknowns, so nothing validates it. Declare a request class with validated properties.",
             operation: "`switch` on an `operation` field is a second dispatcher inside one endpoint. Give each operation its own resolver or controller action and its own typed input.",
         },
@@ -303,25 +288,7 @@ export const noGraphqlJson: RuleModule = {
         const hfs = hfsOf(context)
         if (!isTransportSlot(hfs.slotOf(context.filename))) return {}
         const { checker, toTs } = typed(context)
-        const scalar = (node: Node, local: TSESTree.Identifier, importedName: string, source: string): void => {
-            if (source === "graphql-type-json") return context.report({ node, messageId: "scalar", data: { name: importedName } })
-            if (source === "graphql-scalars" && JSON_SCALARS.has(importedName)) return context.report({ node, messageId: "scalar", data: { name: importedName } })
-            let symbol = checker.getSymbolAtLocation(toTs(local))
-            if (symbol && (symbol.flags & ts.SymbolFlags.Alias) !== 0) symbol = checker.getAliasedSymbol(symbol)
-            const resolved = symbol
-            const origin = (resolved?.getDeclarations() ?? []).some((declaration) => /\/node_modules\/(?:graphql-type-json|graphql-scalars)\//.test(declaration.getSourceFile().fileName.replace(/\\/g, "/")) && resolved !== undefined && (JSON_SCALARS.has(resolved.getName()) || resolved.getName() === "default"))
-            if (origin) context.report({ node, messageId: "scalar", data: { name: importedName } })
-        }
         return {
-            ImportSpecifier(node) {
-                // An import specifier always sits in an import declaration, whose source is never null.
-                const { source } = node.parent
-                if (source === null) return
-                scalar(node, node.local, node.imported.type === "Identifier" ? node.imported.name : node.imported.value, source.value)
-            },
-            ImportDefaultSpecifier(node) {
-                scalar(node, node.local, node.local.name, node.parent.source.value)
-            },
             MethodDefinition(node) {
                 for (const param of node.value.params) {
                     const target = param.type === "AssignmentPattern" ? param.left : param
@@ -343,91 +310,8 @@ export const noGraphqlJson: RuleModule = {
     },
 }
 
-// -- door-lives-in-features --------------------------------------------------------------------------------------
-
-/** True for a `@Controller` decorator of `@nestjs/common`. */
-const isController = (context: Context, decorator: TSESTree.Decorator): boolean => isImportedFrom(context, decoratorCallee(decorator), "@nestjs/common", "Controller")
-
-/** A door is a door whatever its protocol, and every REST door lives in the `transport/http` slot of a feature or in the door slot of the webhook kind. */
-export const doorLivesInFeatures: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "A `@Controller` is declared in the `transport/http` slot of a feature." },
-        schema: [],
-        messages: {
-            wrongSlot: "A `@Controller` belongs in `src/features/api/<feature>/transport/http/` (slot `be.transport.http`), for a provider webhook in `src/features/webhooks/<provider>/transport/http/` (slot `be.feature.webhooks.http`) or, for a server-sent-events stream, in `src/features/realtime/<channel>/transport/sse/` (slot `be.feature.realtime.sse`); this file is in slot `{{slot}}`. A door parked among the capabilities it calls reads as one and gets imported like one.",
-        },
-    },
-    create(context) {
-        const slot = hfsOf(context).slotOf(context.filename)
-        if (slot === HTTP_SLOT || slot === WEBHOOK_SLOT || slot === SSE_SLOT) return {}
-        return {
-            Decorator(node) {
-                if (isController(context, node)) context.report({ node, messageId: "wrongSlot", data: { slot: slot ?? "none" } })
-            },
-        }
-    },
-}
-
-// -- no-capability-imports-features ------------------------------------------------------------------------------
-
-/** A capability under `modules/` never imports a feature: a door calls into a capability, never the other way round. */
-export const noCapabilityImportsFeatures: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "A domain, platform or integrations file never imports a file of a feature." },
-        schema: [],
-        messages: {
-            reversed: "`{{specifier}}` resolves into a feature (tier `feature`), and this file is in tier `{{tier}}`. A capability is called by a door and stays ignorant of who calls it. Move the shared code under `modules/`, or invert the call so the door reaches in.",
-        },
-    },
-    create(context) {
-        const hfs = hfsOf(context)
-        const tier = hfs.tierOf(context.filename)
-        if (tier !== "domain" && tier !== "platform" && tier !== "integrations") return {}
-        const { program } = typed(context)
-        return moduleReferences(({ source, value }) => {
-            const resolved = ts.resolveModuleName(value, context.filename, program.getCompilerOptions(), ts.sys).resolvedModule?.resolvedFileName
-            if (resolved && hfs.tierOf(resolved) === "feature") context.report({ node: source, messageId: "reversed", data: { specifier: value, tier } })
-        })
-    },
-}
-
-// -- rest-door-needs-a-reason ------------------------------------------------------------------------------------
-
-/** A REST door exists only where GraphQL cannot go, and each route has to show which case it is. */
-export const restDoorNeedsAReason: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "In a back end whose contract is graphql, every REST route shows its own public reason (Health, AuthHandshake, SignedWebhook, PodBearer with the bearer read, PublicAsset on a read-only anonymous door), byte transfer, redirect or declared operation table." },
-        schema: [],
-        messages: {
-            unjustified: "[BE_REST_DOOR_EVIDENCE] This REST route shows none of the reasons a door may not be GraphQL: a route-level probe, auth handshake or signed webhook (`@Public({ reason: PublicReason.X })`), a pod bearer (`@Public({ reason: PublicReason.PodBearer })` on a route that reads `@Headers(\"authorization\")`), a public asset (`@Public({ reason: PublicReason.PublicAsset })` on the route or controller of a `@Get`/`@Head` route with no body, no `Authorization` or cookie read and no `CommandBus`/`EventBus` injected), a byte transfer, an OAuth redirect, an event stream (`@Sse` in the sse slot of a realtime channel) or a declared public v1 operation table. A plain JSON read belongs in the GraphQL schema, where the client already is.",
-        },
-    },
-    create(context) {
-        // A back end (or app/feature) served exclusively by contract: "rest" apps serves controllers by default: the evidence is GraphQL's door rule (contexts/code/be/transport/contract-kind.yaml).
-        if (fileServedOnlyByRestApps(context)) return {}
-        const declared = operationRouteEvidence(context)
-        return {
-            ClassDeclaration(node) {
-                const controller = (node.decorators ?? []).find((decorator) => isController(context, decorator))
-                if (!controller) return
-                for (const method of node.body.body) {
-                    if (method.type !== "MethodDefinition" || method.kind !== "method" || method.static) continue
-                    const route = (method.decorators ?? []).find((decorator) => isImportedFrom(context, decoratorCallee(decorator), "@nestjs/common", HTTP_ROUTES))
-                    if (route && !restExceptionEvidence(context, method) && !declared(method)) context.report({ node: route, messageId: "unjustified" })
-                }
-            },
-        }
-    },
-}
-
 /** The rules this law contributes to the plugin. */
 export const rules = {
-    "rest-door-needs-a-reason": restDoorNeedsAReason,
-    "door-lives-in-features": doorLivesInFeatures,
-    "no-capability-imports-features": noCapabilityImportsFeatures,
     "transport-is-thin": transportIsThin,
     "no-response-envelope": noResponseEnvelope,
     "no-graphql-json": noGraphqlJson,
@@ -435,9 +319,6 @@ export const rules = {
 
 /** Every rule of this law at `error`. */
 export const recommended: Recommended = {
-    "starci-be/rest-door-needs-a-reason": "error",
-    "starci-be/door-lives-in-features": "error",
-    "starci-be/no-capability-imports-features": "error",
     "starci-be/transport-is-thin": "error",
     "starci-be/no-response-envelope": "error",
     "starci-be/no-graphql-json": "error",

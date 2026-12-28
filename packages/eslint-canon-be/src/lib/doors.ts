@@ -9,6 +9,7 @@ import { decoratorCallee, importOf, isImportedFrom } from "./import-source.ts"
 import { typed } from "./types.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node } from "./rule.ts"
+import { declarationsOf, sourceFileOf } from "./foreign.ts"
 
 /** A node that may carry decorators (a class, a member, a parameter). */
 export interface Decorated {
@@ -70,7 +71,7 @@ const isInjectorDecorator = (context: Context, decorator: TSESTree.Decorator): b
     if (found?.source === "@nestjs/common" && found.imported === "Inject") return true
     if (found?.source === "@nestjs/typeorm") return true
     const symbol = aliasTarget(context, callee)
-    return (symbol?.getDeclarations() ?? []).some((declaration) => declaration.getSourceFile().fileName.split("\\").join("/").endsWith(".decorators.ts"))
+    return (declarationsOf(symbol)).some((declaration) => sourceFileOf(declaration).fileName.split("\\").join("/").endsWith(".decorators.ts"))
 }
 
 /** The symbol an identifier names, with an import alias resolved to its target. */

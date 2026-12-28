@@ -11,33 +11,14 @@
  * architecture machine's read of `modules/i18n`.
  */
 
-import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
+import type { TSESTree } from "@typescript-eslint/utils"
 import { attribute, attributeValue, calleeName, leadingTextOf, stringOf } from "./lib/ast.ts"
-import { variableOf } from "./lib/bindings.ts"
 import { forbiddingConcern } from "./lib/fe-stack.ts"
-import { hfsOf } from "./lib/hfs.ts"
 import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "./lib/rule.ts"
-import { classifyImport, inSlot, roleOfFile, slotOfFile } from "./lib/scope.ts"
+import { inSlot, } from "./lib/scope.ts"
 
 /** Another i18n stack: a second place that decides which language a reader sees (one the fe-stack catalog forbids by name is fe-stack-import's finding). */
 const OTHER_I18N = /^(?:react-i18next|i18next|next-i18next|react-intl|next-translate|typesafe-i18n|rosetta)(?:\/.*)?$|^@lingui\/.+$/
-
-/** An import or re-export statement. */
-type ModuleStatement = TSESTree.ImportDeclaration | TSESTree.ExportNamedDeclaration | TSESTree.ExportAllDeclaration
-
-/** The name an identifier spells; undefined for a string-literal export or import name. */
-const identifierName = (node: TSESTree.Identifier | TSESTree.StringLiteral): string | undefined =>
-  node.type === "Identifier" ? node.name : undefined
-
-/** The name a declaration's `id` spells: undefined when it has no id or the id is not an identifier. */
-const declaredName = (declaration: Node): string | undefined => {
-  if (!("id" in declaration) || !declaration.id) return undefined
-  return "name" in declaration.id ? declaration.id.name : undefined
-}
-
-/** True when a declaration carries a truthy `id`. */
-const hasId = (declaration: Node | null | undefined): declaration is Node =>
-  declaration !== null && declaration !== undefined && "id" in declaration && Boolean(declaration.id)
 
 // -- contexts/code/fe/i18n/stack-owner.yaml --------------------------------------------------------
 
@@ -94,48 +75,6 @@ export const htmlLangFromLocale = defineRule({
   },
 })
 
-// -- contexts/code/fe/function/route-metadata.yaml -------------------------------------------------
-
-/** The names one named-export statement introduces. */
-const statementExportNames = (statement: TSESTree.ProgramStatement): (string | undefined)[] => {
-  if (statement.type !== "ExportNamedDeclaration") return []
-  const declaration = statement.declaration
-  const names = statement.specifiers.map((specifier) => identifierName(specifier.exported))
-  if (hasId(declaration)) names.push(declaredName(declaration))
-  if (declaration?.type === "VariableDeclaration") {
-    for (const entry of declaration.declarations) {
-      if (entry.id.type === "Identifier") names.push(entry.id.name)
-    }
-  }
-  return names
-}
-
-/** The names a module exports, from declarations and specifiers. */
-const exportedNames = (program: TSESTree.Program): Set<string | undefined> => new Set(program.body.flatMap(statementExportNames))
-
-/** Every page names itself: `metadata` or `generateMetadata`. */
-export const pageExportsMetadata = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "Every `page.tsx` exports `metadata` or `generateMetadata`." },
-    schema: [],
-    messages: {
-      metadata:
-        "This page exports neither `metadata` nor `generateMetadata`, so it ships with whatever title its layout happens to have: every page of the section is called the same in the tab, in the history, in a shared link and in a search result. Export `metadata` (or `generateMetadata` when the title comes from data), with the title and description taken from the message catalogue.",
-    },
-  },
-  create(context) {
-    // A page is the file the slot gives the role `page` (spec files carry no role).
-    if (!inSlot(context, "fe.route") || roleOfFile(context) !== "page") return {}
-    return {
-      "Program:exit"(program: TSESTree.Program) {
-        const names = exportedNames(program)
-        if (!names.has("metadata") && !names.has("generateMetadata")) context.report({ node: program, messageId: "metadata" })
-      },
-    }
-  },
-})
-
 // -- contexts/code/fe/boundaries/boundary-files.yaml -----------------------------------------------
 
 /** A Suspense boundary shows something while it waits. */
@@ -165,49 +104,6 @@ export const noNullSuspenseFallback = defineRule({
           (value.type === "Literal" && value.value === null) ||
           (value.type === "Identifier" && value.name === "undefined")
         if (empty) context.report({ node, messageId: "nullFallback" })
-      },
-    }
-  },
-})
-
-// -- contexts/code/fe/i18n/navigation.yaml ---------------------------------------------------------
-
-/** The locale-aware navigation owner and framework boundaries outside its provider. */
-const isNavigationOwner = (context: AnyContext): boolean =>
-  inSlot(context, "fe.package.i18n") ||
-  (inSlot(context, "fe.modules.routes") && hfsOf(context).apps.length === 1) ||
-  (inSlot(context, "fe.source-root-pinned") && roleOfFile(context) === "proxy") ||
-  (inSlot(context, "fe.route") && roleOfFile(context) === "global-error")
-
-/** The router helpers that are locale-blind in `next/navigation`. */
-const LOCALE_BLIND = new Set<string | undefined>(["useRouter", "usePathname", "redirect", "permanentRedirect"])
-
-/** Navigation helpers come from the locale-aware public routes or shared i18n entry. */
-export const navigationFromIntl = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "`Link`, `useRouter`, `usePathname` and `redirect` come from the locale-aware routes or shared i18n public entry, not from Next." },
-    schema: [],
-    messages: {
-      link:
-        "`next/link` does not know the locale: a link built with it drops the `[locale]` prefix. Import Link from the locale-aware public routes entry or shared i18n package, built from the one routing configuration.",
-      helper:
-        "`{{name}}` from `next/navigation` does not know the locale. Import it from the locale-aware public routes entry or shared i18n package, built from the one routing configuration.",
-    },
-  },
-  create(context) {
-    if (isNavigationOwner(context)) return {}
-    return {
-      ImportDeclaration(node: TSESTree.ImportDeclaration) {
-        if (node.importKind === "type") return
-        const source = String(node.source.value)
-        if (source === "next/link") return context.report({ node, messageId: "link" })
-        if (source !== "next/navigation") return
-        for (const specifier of node.specifiers) {
-          if (specifier.type === "ImportSpecifier" && specifier.importKind !== "type" && LOCALE_BLIND.has(identifierName(specifier.imported))) {
-            context.report({ node: specifier, messageId: "helper", data: { name: identifierName(specifier.imported) } })
-          }
-        }
       },
     }
   },
@@ -290,115 +186,13 @@ export const noHardcodedRoute = defineRule({
   },
 })
 
-// -- contexts/code/fe/i18n/stack-owner.yaml --------------------------------------------------------
-
-/** The next-intl stack factories: module specifier -> the export that builds one layer of the stack (`default` for a default export). */
-const STACK_FACTORIES = new Map<string, Set<string | null>>([
-  ["next-intl/routing", new Set(["defineRouting"])],
-  ["next-intl/navigation", new Set(["createNavigation"])],
-  ["next-intl/server", new Set(["getRequestConfig"])],
-  ["next-intl/middleware", new Set(["default"])],
-])
-
-/** The import binding definition of the scope manager. */
-type ImportBinding = TSESLint.Scope.Definitions.ImportBindingDefinition
-
-/** A next-intl factory a call reaches: its module and its name. */
-interface StackFactory {
-  readonly source: string
-  readonly name: string | null
-}
-
-/** The public name selected by a named or default import. */
-const importedName = (specifier: ImportBinding["node"]): string | null => {
-  if (specifier.type === "ImportSpecifier") return specifier.imported.type === "Identifier" ? specifier.imported.name : specifier.imported.value
-  if (specifier.type === "ImportDefaultSpecifier") return "default"
-  return null
-}
-
-/** The known next-intl factory selected from an import. */
-const stackFactory = (definition: ImportBinding, exported: string | null): StackFactory | null => {
-  const parent = definition.parent
-  // An `import x = require()` binding has no source; reading one has always stopped the run.
-  if (parent.type !== "ImportDeclaration") throw new TypeError("an import-equals binding has no import source")
-  const source = String(parent.source.value)
-  if (!STACK_FACTORIES.get(source)?.has(exported)) return null
-  return { source, name: exported === "default" ? "createMiddleware" : exported }
-}
-
-/** A factory called through a namespace import, else null. */
-const namespaceFactory = (context: AnyContext, callee: TSESTree.Expression): StackFactory | null => {
-  if (callee.type !== "MemberExpression" || callee.computed || callee.object.type !== "Identifier" || callee.property.type !== "Identifier") return null
-  const definition = variableOf(context, callee.object)?.defs[0] ?? null
-  if (definition?.type !== "ImportBinding" || definition.node.type !== "ImportNamespaceSpecifier") return null
-  return stackFactory(definition, callee.property.name)
-}
-
-/** The name a stack factory has where the call reads it: "defineRouting" (next-intl/routing), else null. */
-const stackFactoryOf = (context: AnyContext, callee: TSESTree.Expression): StackFactory | null => {
-  if (callee.type !== "Identifier") return namespaceFactory(context, callee)
-  const definition = variableOf(context, callee)?.defs[0] ?? null
-  if (definition?.type !== "ImportBinding") return null
-  return stackFactory(definition, importedName(definition.node))
-}
-
-/**
- * The next-intl stack is written once, in `@starci/next-i18n`.
- *
- * `defineRouting` (`next-intl/routing`), `createNavigation` (`next-intl/navigation`), `getRequestConfig` (`next-intl/server`) and
- * `createMiddleware` (`next-intl/middleware`), resolved by the import that binds the called name (a renamed import or a namespace
- * member counts), are called by that package and by no product source: an app describes its languages with `defineI18n` and builds
- * the proxy, the navigation, the request config and the layout's locale read with the package's factories. The proxy imports the
- * routing without evaluating navigation: next-intl's navigation module selects React runtime exports unavailable in the proxy.
- *
- * It does not replace `no-second-i18n-stack`: that rule refuses another i18n LIBRARY at its import, this one refuses a second copy of
- * next-intl's own stack. Different evidence, different remedy.
- */
-export const i18nStackInOneModule = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "The next-intl stack is built by @starci/next-i18n; an app calls its factories and never next-intl's own, and its proxy never evaluates the navigation." },
-    schema: [],
-    messages: {
-      stack:
-        "`{{name}}` builds the next-intl stack in the app. Describe the languages with `defineI18n` and build the proxy, the navigation, the request config and the locale read of the layout with `createProxy`, `createI18nNavigation`, `createRequestConfig` and `createReadLocaleSegment` of `@starci/next-i18n` (contexts/code/fe/i18n/stack-owner.yaml).",
-      proxyNavigation:
-        "The proxy imports navigation runtime through {{source}}. Build the proxy with `createProxy` of `@starci/next-i18n/proxy` over the i18n description; the proxy must not evaluate the routes/navigation barrel.",
-    },
-  },
-  create(context) {
-    const proxyFile = slotOfFile(context) === "fe.source-root-pinned" && roleOfFile(context) === "proxy"
-    const safeProxyImport = (node: ModuleStatement): void => {
-      if (!proxyFile || !node.source || (node.type === "ImportDeclaration" ? node.importKind === "type" : node.exportKind === "type")) return
-      const specifiers = node.type === "ExportAllDeclaration" ? undefined : node.specifiers
-      if (specifiers?.length && specifiers.every((entry) => (entry.type === "ImportSpecifier" && entry.importKind === "type") || (entry.type === "ExportSpecifier" && entry.exportKind === "type"))) return
-      const source = String(node.source.value)
-      if (source === "next-intl/navigation" || classifyImport(context, source)?.slot === "fe.modules.routes") {
-        context.report({ node, messageId: "proxyNavigation", data: { source } })
-      }
-    }
-    return {
-      ImportDeclaration: safeProxyImport,
-      ExportNamedDeclaration: safeProxyImport,
-      ExportAllDeclaration: safeProxyImport,
-      CallExpression(node: TSESTree.CallExpression) {
-        const factory = stackFactoryOf(context, node.callee)
-        if (factory) context.report({ node, messageId: "stack", data: { name: factory.name } })
-      },
-    }
-  },
-})
-
 /** The rules this law contributes to the plugin. */
 export const rules: Rules = {
   "no-second-i18n-stack": noSecondI18nStack,
   "html-lang-from-locale": htmlLangFromLocale,
-  "page-exports-metadata": pageExportsMetadata,
   "no-null-suspense-fallback": noNullSuspenseFallback,
-  "navigation-from-intl": navigationFromIntl,
   "no-native-anchor": noNativeAnchor,
   "no-hardcoded-route": noHardcodedRoute,
-  "i18n-stack-in-one-module": i18nStackInOneModule,
 }
 
 /** Every rule is an error. */

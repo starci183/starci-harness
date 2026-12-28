@@ -8,18 +8,15 @@ import { hfsFromDeclaration } from "./lib/hfs.ts"
 import { webhookScope } from "./webhooks.ts"
 
 const DOOR = at("src/features/webhooks/payment/transport/http/payment.webhook.ts")
-const OTHER_SLOT = at("src/features/api/payment/transport/http/payment.webhook.ts")
 const SPEC = at("src/features/webhooks/payment/transport/http/payment.webhook.spec.ts")
 
 test("R263 scope findings carry their runtime failure code", () => {
-    const { scope, intake } = webhookScope.meta.messages
-    assert.ok(scope)
+    const { intake } = webhookScope.meta.messages
     assert.ok(intake)
-    assert.match(scope, /^\[BE_WEBHOOK_SCOPE\] /)
     assert.match(intake, /^\[BE_WEBHOOK_SCOPE\] /)
 })
 
-test(`webhook-scope confines signed metadata and public delivery routes`, () => {
+test(`webhook-scope: a webhook hands its delivery to the inbox, processing nothing itself`, () => {
       const hfs = hfsFromDeclaration({ ...appDeclaration("be", { ...BE_DECLARATION, patterns: ["webhooks"] }) }, TYPED_ROOT)
       const controller = at("src/features/api/payment/transport/http/payment.controller.ts")
       const module = at("src/features/webhooks/payment/transport/http/payment-http.module.ts")
@@ -34,7 +31,6 @@ export class PaymentController {
     ${metadata ? `@Public(${publicOptions})` : ""}
     @${verb}(${path}) receive(): void {}
 }`
-      const error = [{ messageId: "scope" }]
       const intakeError = [{ messageId: "intake" }]
       const through = (method: string) => `import { PaymentIntakeService } from "@modules/domain/payment/payment-receipt.service"
 export class Door { constructor(private readonly intake: PaymentIntakeService) {} async receive(id: string): Promise<void> { await this.intake.${method}(id) } }`
@@ -60,31 +56,6 @@ export class PaymentService { @Public({ reason: PublicReason.SignedWebhook }) as
               { filename: module, code: 'import { PaymentService } from "@modules/domain/payment"; export const webhookVerifiers = [PaymentService.prototype.acceptVerifiedNotification] as const' },
           ],
           invalid: [
-              { filename: controller, code: route({ publicOptions: "{ reason: PublicReason.SignedWebhook }" }), errors: error },
-              { filename: OTHER_SLOT, code: route({ publicOptions: "{ reason: PublicReason.SignedWebhook }" }), errors: error },
-              { filename: controller, code: route({ before: "const options = { reason: PublicReason.SignedWebhook } as const", publicOptions: "options" }), errors: error },
-              { filename: controller, code: route({ publicOptions: "({ ['reason']: PublicReason.SignedWebhook } as const)" }), errors: error },
-              { filename: controller, code: route({ before: "const signed = { reason: PublicReason.SignedWebhook } as const", publicOptions: "{ ...signed }" }), errors: error },
-              ...["webhook", "callback", "events", "provider/CALLBACK/confirm"].map((path) => ({ filename: controller, code: route({ path: JSON.stringify(path) }), errors: error })),
-              { filename: controller, code: route({ prefix: '{ path: ["events", "payment"] }', path: '""' }), errors: error },
-              // The AuthHandshake exemption is only a GET callback: a POST, a webhook or events path, another reason or a local enum is still judged.
-              { filename: controller, code: route({ path: '"callback"', publicOptions: "{ reason: PublicReason.AuthHandshake }" }), errors: error },
-              ...["webhook", "events", "provider/webhook/callback"].map((path) => ({ filename: controller, code: route({ verb: "Get", path: JSON.stringify(path), publicOptions: "{ reason: PublicReason.AuthHandshake }" }), errors: error })),
-              { filename: controller, code: route({ verb: "Get", prefix: '"payment/webhook"', path: '"callback"', publicOptions: "{ reason: PublicReason.AuthHandshake }" }), errors: error },
-              { filename: controller, code: route({ verb: "Get", path: '"callback"', publicOptions: "{ reason: PublicReason.Health }" }), errors: error },
-              { filename: controller, code: route({ verb: "Get", path: '"callback"', before: "enum LocalReason { AuthHandshake = 'auth-handshake' }", publicOptions: "{ reason: LocalReason.AuthHandshake }" }), errors: error },
-              { filename: controller, code: route({ verb: "Get", path: '"callback"', publicOptions: "{ reason: PublicReason.SignedWebhook }" }), errors: error },
-              { filename: controller, code: route({ before: "const provider = 'webhook'; const prefix = { path: provider } as const", prefix: "{ ...prefix }" }), errors: error },
-              { filename: controller, code: route({ path: "'web' + 'hook'" }), errors: error },
-              { filename: controller, code: route({ before: "const segment = 'events'", path: "`provider/${segment}`" }), errors: error },
-              { filename: controller, code: route({ classMetadata: "@Public({ reason: PublicReason.Health })", prefix: '"callback"', metadata: false }), errors: error },
-              { filename: controller, code: `import * as Identity from "@modules/domain/identity"
-import { Controller as Door, Post as Receive } from "@nestjs/common"
-@Door("payment") export class PaymentController {
-    @Identity.Public({ reason: Identity.PublicReason.SignedWebhook }) @Receive() receive(): void {}
-}`, errors: error },
-              { filename: service, code: `${imports}export class PaymentService { @Public({ reason: PublicReason.SignedWebhook }) async acceptNotification(): Promise<void> {} }`, errors: error },
-              { filename: at("src/features/webhooks/payment/transport/http/payment.controller.ts"), code: route({ publicOptions: "{ reason: PublicReason.SignedWebhook }" }), errors: error },
               { filename: DOOR, code: 'import { PaymentService } from "@modules/domain/payment"; export class Door { constructor(private readonly payment: PaymentService) {} async receive() { await this.payment.acceptNotification({ process: async () => this.payment.refund("id") }) } }', errors: intakeError },
               { filename: DOOR, code: 'import { PaymentService } from "@modules/domain/payment"; export class Door { constructor(private readonly payment: PaymentService) {} async receive() { const process = async () => this.payment.refund("id"); await this.payment.acceptNotification({ process }) } }', errors: intakeError },
               // Other domain classes called in the receipt transaction still process: the Inbox plus a domain service, no Inbox, an inherited constructor.

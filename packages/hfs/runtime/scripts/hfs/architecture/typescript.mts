@@ -102,7 +102,7 @@ const CODE_EXTENSIONS = /\.(?:[cm]?[jt]sx?)$/i;
 const SCRIPT_TAIL = '[cm]?[jt]sx?';
 const TEST_FILE = new RegExp(String.raw`(?:^|[.-])(?:spec|test)\.${SCRIPT_TAIL}$`, 'i');
 const ASSET_EXTENSION_NAMES = 'css|scss|sass|less|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|eot|ya?ml|json';
-const ASSET_EXTENSION = new RegExp(String.raw`\.(?:${ASSET_EXTENSION_NAMES})$`, 'i');
+export const ASSET_EXTENSION = new RegExp(String.raw`\.(?:${ASSET_EXTENSION_NAMES})$`, 'i');
 // Framework build output a tsconfig may include (Next writes `.next/types/**/*.ts` back into tsconfig.json on
 // every build) is compiled for type resolution but is never source: it is gitignored, regenerated, and no
 // canon or architecture rule applies to it (inc-ffe60c49f502).
@@ -136,7 +136,7 @@ function compilerError(ts: TypeScriptApi, root: string, diagnostic: Diagnostic, 
  * Load TypeScript through the target package boundary, never through StarCi's own dependency graph. A side folder of an app has no
  * package.json of its own: the app root's one manifest is the boundary its TypeScript is installed under.
  */
-function loadTargetTypeScript(repositoryRoot: string): LoadedTypeScript {
+export function loadTargetTypeScript(repositoryRoot: string): LoadedTypeScript {
   const packageFile = path.join(locateDeclaration(repositoryRoot).appRoot, 'package.json');
   if (!fs.existsSync(packageFile)) throw new Error('ARCH_TYPESCRIPT_MISSING: target package.json is required to resolve target-installed TypeScript.');
   const targetRequire = createRequire(packageFile);
@@ -277,7 +277,7 @@ function callModuleReference(ts: TypeScriptApi, sourceFile: SourceFile, checker:
   else if (ts.isCallExpression(node) && isUnshadowedCommonJsRequire(ts, checker, node.expression)) requireReference(ts, checker, node, found, unproven);
 }
 
-function moduleReferences(ts: TypeScriptApi, sourceFile: SourceFile, checker: TypeChecker | null | undefined): ModuleReferences {
+export function moduleReferences(ts: TypeScriptApi, sourceFile: SourceFile, checker: TypeChecker | null | undefined): ModuleReferences {
   const found: ModuleReference[] = [];
   const unproven: UnprovenReference[] = [];
   const visit = (node: Node): void => {
@@ -288,7 +288,7 @@ function moduleReferences(ts: TypeScriptApi, sourceFile: SourceFile, checker: Ty
   return { found, unproven };
 }
 
-function isProductionSource(root: string, sourceFile: SourceFile): boolean {
+export function isProductionSource(root: string, sourceFile: SourceFile): boolean {
   return isInside(root, sourceFile.fileName)
     && CODE_EXTENSIONS.test(sourceFile.fileName)
     && !sourceFile.isDeclarationFile
@@ -297,7 +297,7 @@ function isProductionSource(root: string, sourceFile: SourceFile): boolean {
     && !isGeneratedPath(root, sourceFile.fileName);
 }
 
-function workspaceMetadata(config: ArchitectureConfig): WorkspaceRecord[] {
+export function workspaceMetadata(config: ArchitectureConfig): WorkspaceRecord[] {
   const backendAppRoots = config.backend.apps.map(item => path.join(config.root, ...item.split('/')));
   const create = (relative: string): WorkspaceRecord => {
     const root = path.join(config.root, ...relative.split('/'));

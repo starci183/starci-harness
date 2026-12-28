@@ -39,6 +39,7 @@ import { siblingIsValueSchema } from "./lib/schema-values.ts"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
 import type { HfsRuleParams, HfsView } from "./lib/hfs.ts"
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
+import { declarationsOf, sourceFileOf } from "./lib/foreign.ts"
 
 const TESTING_PACKAGE = "@nestjs/testing"
 
@@ -477,9 +478,9 @@ const declarationOf = (context: Context, token: TSESTree.Identifier) => {
     const { checker, toTs } = typed(context)
     const symbol = checker.getSymbolAtLocation(toTs(token))
     const target = resolvedSymbol(checker, symbol)
-    const declaration = target?.getDeclarations?.()?.[0]
+    const declaration = declarationsOf(target)[0]
     // a declaration comes from a resolved symbol, so `target === undefined` adds no case
-    return declaration === undefined || target === undefined ? null : { file: normalizePath(declaration.getSourceFile().fileName), name: target.getName() }
+    return declaration === undefined || target === undefined ? null : { file: normalizePath(sourceFileOf(declaration).fileName), name: target.getName() }
 }
 
 /**

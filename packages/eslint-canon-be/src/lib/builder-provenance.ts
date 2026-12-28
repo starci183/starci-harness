@@ -1,5 +1,6 @@
 import ts from "typescript"
 import { moduleOf, resolvedSymbol } from "./types.ts"
+import { declarationsOf, sourceFileOf } from "./foreign.ts"
 
 const unwrapped = (input: ts.Expression): ts.Expression => {
     let node = input
@@ -15,7 +16,7 @@ const valueOrigins = (checker: ts.TypeChecker, input: ts.Expression, seen: Set<t
     const symbol = resolvedSymbol(checker, checker.getSymbolAtLocation(node))
     if (!symbol || seen.has(symbol)) return []
     seen.add(symbol)
-    return (symbol.getDeclarations() ?? []).flatMap<ts.Node>((declaration) => {
+    return (declarationsOf(symbol)).flatMap<ts.Node>((declaration) => {
         if (!ts.isVariableDeclaration(declaration)) return [declaration]
         if (!ts.isVariableDeclarationList(declaration.parent) || !(declaration.parent.flags & ts.NodeFlags.Const)
             || !ts.isIdentifier(declaration.name) || !declaration.initializer) return []
@@ -26,7 +27,7 @@ const valueOrigins = (checker: ts.TypeChecker, input: ts.Expression, seen: Set<t
 const isKitFactory = (checker: ts.TypeChecker, expression: ts.Expression): boolean =>
     valueOrigins(checker, expression, new Set()).some((declaration) => {
         if (!ts.isFunctionDeclaration(declaration) || declaration.name?.text !== "builder") return false
-        const owner = moduleOf(declaration, declaration.getSourceFile().fileName.replaceAll("\\", "/"))
+        const owner = moduleOf(declaration, sourceFileOf(declaration).fileName.replaceAll("\\", "/"))
         return owner === "@starci/jest-preset" || owner === "@starci/jest-preset/builders"
     })
 

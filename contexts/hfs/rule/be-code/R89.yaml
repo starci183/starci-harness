@@ -19,4 +19,4 @@ data:
     - {kind: eslint-be, id: source-names}
     - {kind: eslint-be, id: public-contract-form}
   covers: split/be-source-form
-  split: eslint-be judges names and forms inside a source file; hfs source-suffix judges file names over the tree, and on a TypeScript file the lint's source-suffix reports and app check drops its own copy (LINT_ENFORCERS).
+  split: ESLint checks local names and forms. HFS checks source suffixes across the tree. APP CHECK reports architecture findings in HFS. Standalone ESLint can show the same findings in the editor.

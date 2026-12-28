@@ -19,6 +19,7 @@ import { isPackageType, isTypeNamed, typed, childNode } from "./lib/types.ts"
 import { resolveVariable } from "./lib/transactions.ts"
 import { isDeclarationFile } from "./lib/path.ts"
 import type { Context, Node, Recommended, RuleListener, RuleModule, Rules } from "./lib/rule.ts"
+import { declarationsOf, sourceFileOf } from "./lib/foreign.ts"
 
 const HTTP_METHODS = new Set(["get", "post", "put", "patch", "delete", "head", "request"])
 
@@ -195,7 +196,7 @@ const rootOf = (node: Node): TSESTree.Identifier | null => {
 
 /** The import a TypeScript identifier resolves to, when it is an import of a timers module. */
 const isTimerImportTs = (checker: ts.TypeChecker, identifier: ts.Node): boolean => {
-  const declarations = checker.getSymbolAtLocation(identifier)?.declarations ?? []
+  const declarations = declarationsOf(checker.getSymbolAtLocation(identifier))
   return declarations.some((declaration) => {
     const importDeclaration = ts.findAncestor(declaration, ts.isImportDeclaration)
     return importDeclaration !== undefined && ts.isStringLiteral(importDeclaration.moduleSpecifier) && TIMER_MODULES.has(importDeclaration.moduleSpecifier.text)
@@ -204,7 +205,7 @@ const isTimerImportTs = (checker: ts.TypeChecker, identifier: ts.Node): boolean 
 
 /** Whether a TypeScript identifier named `setTimeout` is the ambient timer (declared by a `.d.ts`, or by nothing), not a function of the repository. */
 const isGlobalTimerTs = (checker: ts.TypeChecker, identifier: ts.Node): boolean =>
-  (checker.getSymbolAtLocation(identifier)?.declarations ?? []).every((declaration) => declaration.getSourceFile().isDeclarationFile)
+  (declarationsOf(checker.getSymbolAtLocation(identifier))).every((declaration) => sourceFileOf(declaration).isDeclarationFile)
 
 /** The functions a TypeScript declaration is or holds (`function f`, `const f = () => ...`, a method, a property arrow). */
 const bodiesOf = (declaration: ts.Declaration): ts.Node[] => {
@@ -230,10 +231,10 @@ const waitsThrough = (context: Context, checker: ts.TypeChecker, call: ts.CallEx
   const target = ts.isPropertyAccessExpression(call.expression) ? call.expression.name : call.expression
   let symbol = checker.getSymbolAtLocation(target)
   if (symbol && (symbol.flags & ts.SymbolFlags.Alias) !== 0) symbol = checker.getAliasedSymbol(symbol)
-  for (const declaration of symbol?.declarations ?? []) {
+  for (const declaration of declarationsOf(symbol)) {
     if (seen.has(declaration)) continue
     seen.add(declaration)
-    if (isOwnedBy(hfs, declaration.getSourceFile().fileName, "platform", "retry")) continue
+    if (isOwnedBy(hfs, sourceFileOf(declaration).fileName, "platform", "retry")) continue
     for (const body of bodiesOf(declaration)) if (waitsIn(context, checker, body, depth, seen)) return true
   }
   return false

@@ -6,4 +6,6 @@ data:
   failureCodes: ["BE_AI_GATEWAY_CLIENT"]
   enforcers:
     - {kind: eslint-be, id: ai-client-through-gateway}
-  covers: code/be-ai-gateway-client
+    - {kind: machine, id: ai-gateway-clients, at: scripts/hfs/architecture/mold-door-ownership.mjs}
+  covers: split/be-ai-gateway-client
+  split: HFS judges which files reach a model client; eslint-be judges the code of a call.

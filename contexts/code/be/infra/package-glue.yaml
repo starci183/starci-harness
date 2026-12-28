@@ -1,5 +1,5 @@
 ask: Which app folder imports which `@starci` package?
-answer: "One thin module each, but for the monitor: it parses the settings and registers the package. The libraries inside a package are imported by no app file."
+answer: "Each app chooses its capabilities. A capability in use requires its StarCi package as a direct dependency. A driver import is forbidden even with the package installed. One thin module each, but for the monitor: it parses the settings and registers the package. The libraries inside a package are imported by no app file."
 rows:
   - when: "`@starci/object-storage`"
     then: "`integrations/object-storage`, which keeps the bucket; the domain that stores an object owns its key; the S3 client is the package's"
@@ -11,5 +11,7 @@ rows:
   - { when: "`@starci/steps`", then: "`platform/steps`; the steps themselves stand where the clients they call do, and the verbs in the feature of the command" }
   - { when: "`@starci/monitor`", then: "`MonitorModule` only where the app is put together; its port and its declarations wherever something is measured; the clients of Prometheus, of the error tracker and of OpenTelemetry are the package's" }
   - { when: "`@starci/seed`", then: "`integrations/seed`, whose adapters read only through platform" }
-held: [ "infra-import-owner: R328", "third-party-import-owner: R279" ]
+  - { when: "`@starci/kubernetes`", then: "`integrations/kubernetes` owns the client and registers the package" }
+  - { when: "`@starci/ai-router`", then: "`integrations/ai-gateway` owns the gateway" }
+held: [ "package-use: R212",  "infra-import-owner: R328", "third-party-import-owner: R279" ]
 see: [ code/be/api-auth/sign-in, code/be/event-bus/transport, code/be/jobs/own-platform, code/be/monitor/start, project/data/store-adapters ]

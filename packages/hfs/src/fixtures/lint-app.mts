@@ -12,7 +12,7 @@ import { appRepo, write } from '../check-cache-structure-support.mjs';
 import { nativeCommand, orchestrateWith } from './orchestrate.mts';
 
 const tsconfig = JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', jsx: 'preserve', skipLibCheck: true, noEmit: true, experimentalDecorators: true }, include: ['src/**/*', 'apps/**/*'] });
-const SIDES = [['be', 'starciBeConfig', 'jwt-alg-pinned'], ['fe', 'starciFeConfig', 'no-server-action']] as const;
+const SIDES = [['be', 'starciBeConfig', 'jwt-alg-pinned'], ['fe', 'starciFeConfig', 'no-dangerous-html']] as const;
 /** A lint package as the cache reads one: a plugin whose rules a file of its own declares, so what each rule is made of can be followed. */
 const PLUGIN = "import { rules } from './rules.mjs';\nconst plugin = { rules };\nexport default plugin;";
 const rulesOf = (name: string): string => `export const rules = { '${name}': { create: () => ({}) } };\n`;

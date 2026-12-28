@@ -51,6 +51,7 @@ import { childNode, typeOrigins, typed } from "./lib/types.ts"
 import { mutationIdempotent } from "./lib/client-idempotency.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
+import { declarationsOf, signatureDeclarationOf } from "./lib/foreign.ts"
 
 /** A class member that can be a delivery: a method, or a property holding a function. */
 type Member = TSESTree.MethodDefinition | TSESTree.PropertyDefinition
@@ -287,7 +288,7 @@ const delegatedClaim = (context: Context, delivery: Member, { callback, manager 
     const callee = call.callee
     if (callee.type !== "MemberExpression") return null
     const { checker, toTs } = typed(context)
-    const declarations = checker.getSymbolAtLocation(toTs(callee.property))?.getDeclarations?.() ?? []
+    const declarations = declarationsOf(checker.getSymbolAtLocation(toTs(callee.property)))
     const helper = declarations.length === 1
         ? delivery.parent.body.find((member): member is TSESTree.MethodDefinition => member.type === "MethodDefinition" && toTs(member) === declarations[0]) : undefined
     if (!helper || helper === delivery || helper.kind !== "method" || helper.static || !helper.value.async || !helper.value.body) return null
@@ -328,7 +329,7 @@ const claimedManagerPosition = (checker: ts.TypeChecker, signature: ts.Signature
         if (ts.isAwaitExpression(node) && (!found.awaited || node.end < found.awaited.end)) found.awaited = node
         ts.forEachChild(node, (child) => { if (!ts.isFunctionLike(child)) visit(child) })
     }
-    const body = childNode(signature.getDeclaration(), "body")
+    const body = childNode(signatureDeclarationOf(signature), "body")
     if (body) visit(body)
     const claim = found.awaited?.expression
     if (!claim || !ts.isCallExpression(claim) || !ts.isPropertyAccessExpression(claim.expression)

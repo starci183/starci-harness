@@ -53,7 +53,8 @@ test('the built fe canon config (app, packages and plain source) is a lint scope
   ];
   for (const { scope, config, source, spec } of cases) {
     const lintScope = canonScope(config);
-    if (scope === 'fe/') assert.equal(nativeLintScope(config, 'fe')(source), true);
+    // The front end has no rule that stands in for a finding of the machine.
+    if (scope === 'fe/') assert.equal(nativeLintScope(config, 'fe')(source), false);
     assert.equal(lintScope.source(source), true, `${scope} source file`);
     assert.equal(lintScope.source(spec), true, `${scope} spec file`);
     assert.equal(lintScope.source('README.md'), false, `${scope} non-source file`);

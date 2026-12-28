@@ -1,6 +1,6 @@
 ask: "What does the check of an app judge?"
 answer: >-
-  Check source quality without starting the app or a database. Run HFS and project checks, secrets, format, static database rules,
+  Check source quality without starting the app or a database. Run HFS and project checks, secrets, format,
   type checks with generated inputs and workspace libraries, lint, isolated unit specs with coverage and local Sonar predictions.
   UI audit reports local follow-up. A selector limits the scope. Integration, e2e and contract suites are manual only.
   CI owns application builds, boot proofs and migration checks on a scratch database.

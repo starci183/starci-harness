@@ -64,12 +64,12 @@ test(`FE_ROUTE_HANDLER_FORBIDDEN rejects application API and ready handlers in`,
   ]);
 });
 
-test('R243 delegates only the directive on the covered file and retains routes and uncovered directives', () => {
+test('R243 is the machine\'s alone: a lint that judged the file hides neither the directive nor the route', () => {
   const route = 'apps/web/src/app/orders/route.ts';
   const input = actionInput([source(route, "'use server'"), source('outside.ts', "'use server'")]);
   const result = withoutDelegated({ ...checkServerActions(input), errors: [] }, new Set([route]));
   assert.deepEqual(result.violations.map(({ ruleId, path }) => [ruleId, path]), [
-    ['FE_ROUTE_HANDLER_FORBIDDEN', route], ['FE_SERVER_ACTION_FORBIDDEN', 'outside.ts'],
+    ['FE_SERVER_ACTION_FORBIDDEN', route], ['FE_ROUTE_HANDLER_FORBIDDEN', route], ['FE_SERVER_ACTION_FORBIDDEN', 'outside.ts'],
   ]);
 });
 

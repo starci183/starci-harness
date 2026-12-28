@@ -4,20 +4,9 @@
  * Every injected infrastructure dependency arrives through a zero-argument `Inject<Thing>()` decorator exported from
  * its owner's `<name>.decorators.ts`, built with `injector<T>(token)` over a `unique symbol` token:
  *
- *   - `injector-only`: `Inject(`, `InjectEntityManager(`, `InjectDataSource(`, `InjectQueue(`, `InjectRepository(` and
- *     any function whose name starts with `Inject` that a PACKAGE declares are called only in a `*.decorators.ts` at an
- *     owner root; a raw `@Inject(...)` decorator is a finding everywhere, and an injector decorates constructor
- *     parameters only (a property or method parameter is a finding).
- *   - `injector-shape`: in `*.decorators.ts` every `Inject<Thing>` is a zero-parameter function (but `InjectEntityManagerOf(name)` of
- *     `platform/database/database.decorators.ts`, keyed by a declared database name) typed
- *     `TypedParameterDecorator<T>` whose body is `injector<T>(token)`, documented with JSDoc naming `T`; an exported
- *     token is `unique symbol = Symbol("<owner>.<thing>")`; `provide:` is a class or a `unique symbol`.
+ *   - `injector-shape`: every `Inject<Thing>` of a `*.decorators.ts` is documented with JSDoc naming its `T`. HFS
+ *     (`injector-form`) judges the rest of the shape, its token and the `provide:` tokens.
  *   - `injector-type-match`: the `T` of the injector on a constructor parameter is the parameter's annotated type.
- *   - `infra-needs-injector`: a constructor parameter typed by a platform/integrations declaration or by a package
- *     carries an `Inject<Thing>()` decorator; only domain services and types of the same owner are class-injected.
- *     Only a class the container builds is judged (a Nest class decorator or a decorated parameter); a plain class is not.
- *   - `no-module-ref`, `no-forward-ref`: no service locator, no cycle-hiding trick; a constructor cycle is broken only with
- *     `LazyRef` / `@InjectLazy` of `@starci/nest-kit`, the one legal lazy form.
  *   - `no-string-token`: a token is a class or a `unique symbol`, never a string.
  *
  * Callees are identified by where the called function is DECLARED (the checker's resolved signature), so a renamed
@@ -31,10 +20,10 @@ import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import { nameOrValue, paramParts, staticText } from "./lib/ast.ts"
 import { hfsOf } from "./lib/hfs.ts"
 import { normalizePath } from "./lib/path.ts"
-import { ENTITY_MANAGER_INJECTOR, isDatabaseFile } from "./lib/persistence.ts"
 import { isPackageExport, isTsNode, packageOfExport, typed, typeOrigins, type TypeOrigin } from "./lib/types.ts"
 import { type Context, type Node, type Recommended, type RuleModule, type Rules } from "./lib/rule.ts"
 import type { HfsView } from "./lib/hfs.ts"
+import { declarationsOf, signatureDeclarationOf, sourceFileOf } from "./lib/foreign.ts"
 
 /** The raw decorators of Nest and TypeORM whose call is the injector's job. */
 const RAW_NAMES = new Set(["Inject", "InjectEntityManager", "InjectDataSource", "InjectQueue", "InjectRepository"])
@@ -131,14 +120,14 @@ const calleeOf = (context: Context, node: TSESTree.CallExpression | TSESTree.Ide
     const { checker, toTs } = typed(context)
     const tsNode = toTs(node)
     let declaration: ts.Node | undefined
-    if (tsNode && ts.isCallExpression(tsNode)) declaration = checker.getResolvedSignature(tsNode)?.declaration
+    if (tsNode && ts.isCallExpression(tsNode)) declaration = signatureDeclarationOf(checker.getResolvedSignature(tsNode))
     else if (tsNode) {
         let symbol = checker.getSymbolAtLocation(tsNode)
         if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol)
-        declaration = symbol?.getDeclarations?.()?.[0]
+        declaration = declarationsOf(symbol)[0]
     }
-    if (declaration?.getSourceFile()) {
-        const file = normalizePath(declaration.getSourceFile().fileName)
+    if (declaration) {
+        const file = normalizePath(sourceFileOf(declaration).fileName)
         return { name: declarationName(declaration), file, module: packageOfFile(file), ambient: false }
     }
     return importedCallee(context, node.type === "CallExpression" ? node.callee : node)
@@ -156,12 +145,6 @@ const isRawInject = (callee: Callee): boolean => {
 
 /** True for a file whose NAME role is an injector home. */
 const isDecoratorsFile = (filename: string): boolean => posix.basename(normalizePath(filename)).endsWith(".decorators.ts")
-
-/** True when the file sits directly in an owner root (`src/modules/platform/clock/`), which is where its owner's injectors live. */
-const atOwnerRoot = (hfs: HfsView, filename: string): boolean => {
-    const owner = hfs.ownerOf(filename)
-    return owner !== null && posix.dirname(hfs.relative(filename)) === owner
-}
 
 /** True for a file of the `platform/composition` owner, the home of `injector` and `TypedParameterDecorator`. */
 const inComposition = (hfs: HfsView, file: string | null): boolean => {
@@ -183,67 +166,6 @@ const injectedTypeOf = (context: Context, call: TSESTree.CallExpression): ts.Typ
 
 /** The parameters of every constructor a class declares. */
 const constructorParams = (node: TSESTree.MethodDefinition): TSESTree.Parameter[] => (node.kind === "constructor" && node.value?.params) || []
-
-/** True when the function around a decorated parameter is a class constructor. */
-const isConstructorParam = (decorator: TSESTree.Decorator): boolean => {
-    let node: Node | undefined = decorator.parent
-    while (node && !/^(?:FunctionExpression|ArrowFunctionExpression|FunctionDeclaration|ClassDeclaration|ClassExpression|Program)$/.test(node.type)) node = node.parent
-    return node?.type === "FunctionExpression" && node.parent?.type === "MethodDefinition" && node.parent.kind === "constructor"
-}
-
-/** True when a decorator sits on a class member or a parameter (not on a class). */
-const memberKind = (decorator: TSESTree.Decorator): string => {
-    const owner = decorator.parent
-    if (!owner) return "class"
-    if (owner.type === "PropertyDefinition" || owner.type === "AccessorProperty") return "property"
-    if (owner.type === "MethodDefinition") return "method"
-    if (owner.type === "ClassDeclaration" || owner.type === "ClassExpression") return "class"
-    return "parameter"
-}
-
-// -- injector-only ---------------------------------------------------------------------------------
-
-/** Raw injection lives only in `<owner>.decorators.ts`; injectors decorate constructor parameters. */
-export const injectorOnly: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "`Inject(...)` and third-party `Inject*` are called only in `<owner>.decorators.ts` at an owner root; injectors decorate constructor parameters." },
-        schema: [],
-        messages: {
-            rawCall: "`{{name}}(...)` is called outside a `<owner>.decorators.ts` at an owner root. Raw injection puts the token choice at every call site; write `Inject<Thing>()` once in the owner's decorators file (`injector<T>(token)`) and decorate the parameter with it.",
-            rawDecorator: "`@{{name}}(...)` is a raw injection decorator. Decorate the constructor parameter with the owner's `Inject<Thing>()` instead; the raw call belongs inside that injector in `<owner>.decorators.ts`.",
-            property: "`@{{name}}()` decorates a class property. Injectors decorate constructor parameters only; move the dependency to a constructor parameter.",
-            notConstructor: "`@{{name}}()` decorates a parameter that is not a constructor parameter. Injectors decorate constructor parameters only.",
-        },
-    },
-    create(context) {
-        const hfs = hfsOf(context)
-        const filename = context.filename
-        const home = isDecoratorsFile(filename) && atOwnerRoot(hfs, filename)
-        return {
-            Decorator(node) {
-                const expression = node.expression
-                if (expression.type !== "CallExpression" && expression.type !== "Identifier") return
-                const callee = calleeOf(context, expression)
-                const written = callee.name ?? ""
-                if (isRawInject(callee)) {
-                    context.report({ node, messageId: "rawDecorator", data: { name: written } })
-                    return
-                }
-                if (!INJECT_NAME.test(written)) return
-                const kind = memberKind(node)
-                if (kind === "property" || kind === "method") context.report({ node, messageId: "property", data: { name: written } })
-                else if (kind === "parameter" && !isConstructorParam(node)) context.report({ node, messageId: "notConstructor", data: { name: written } })
-            },
-            CallExpression(node) {
-                if (home) return
-                if (node.parent?.type === "Decorator" && node.parent.expression === node) return
-                const callee = calleeOf(context, node)
-                if (isRawInject(callee)) context.report({ node, messageId: "rawCall", data: { name: callee.name } })
-            },
-        }
-    },
-}
 
 // -- injector-shape --------------------------------------------------------------------------------
 
@@ -287,14 +209,6 @@ const looksLikeInjector = (entry: ExportedFunction): boolean => {
     return entry.name !== "injector" && (/^[Ii]nject/.test(entry.name) || (annotation?.type === "TSTypeReference" && annotation.typeName.type === "Identifier" && annotation.typeName.name === "TypedParameterDecorator") || callsInjector(entry.fn))
 }
 
-/** True for a value that is a class or a `unique symbol`. */
-const isTokenType = (type: ts.Type): boolean => {
-    if (type.isUnion()) return type.types.every(isTokenType)
-    if (type.flags & ts.TypeFlags.UniqueESSymbol) return true
-    if (type.getConstructSignatures().length > 0) return true
-    return Boolean(type.symbol && type.symbol.flags & ts.SymbolFlags.Class)
-}
-
 /** True for a string type (a string literal, `string`, or a union of them). */
 const isStringType = (type: ts.Type): boolean => (type.isUnion() ? type.types.every(isStringType) : (type.flags & ts.TypeFlags.StringLike) !== 0)
 
@@ -305,90 +219,38 @@ const provideValue = (node: Node): TSESTree.Property["value"] | null => {
     return name === "provide" ? node.value : null
 }
 
-/** The shape of an injector, its token and the `provide:` tokens of a module. */
+/** An injector's JSDoc names the type it injects; HFS (`injector-form`) judges its shape. */
 export const injectorShape: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "An injector is `(): TypedParameterDecorator<T> => injector<T>(token)` with JSDoc, over a `unique symbol` token." },
+        docs: { description: "An injector carries a JSDoc comment that names the injected type." },
         schema: [],
         messages: {
-            name: "`{{name}}` must be named `Inject` followed by a PascalCase thing (`InjectClock`, `InjectDatabaseProbe`).",
-            params: "`{{name}}` takes a parameter. An injector is zero-argument; a keyed variant is a separate injector (`InjectDigitalOceanS3`, `InjectMinioS3`, never `InjectS3(key)`); the one exception is `InjectEntityManagerOf(name)` of `platform/database/database.decorators.ts`, keyed by a declared database name.",
-            returnType: "`{{name}}` must declare its return type `TypedParameterDecorator<T>` from `platform/composition`, so the lint rule can compare `T` with the parameter annotation.",
-            body: "`{{name}}` must be exactly `injector<T>(token)` with the same `T` as its return type, `injector` imported from `platform/composition`.",
             jsdoc: "`{{name}}` needs a JSDoc comment that names the injected type (`Injects the Clock port. Parameter type: Clock.`).",
-            tokenType: "The token `{{name}}` must be declared `export const {{name}}: unique symbol = Symbol(\"<owner>.<thing>\")`.",
-            tokenName: "The token `{{name}}` must be described `<owner>.<thing>` in lower-case dotted words that include its owner `{{owner}}` (`Symbol(\"platform.clock\")`).",
-            provide: "`provide:` must be a class or a `unique symbol` token, not a value of type `{{type}}`.",
         },
     },
     create(context) {
+        if (!isDecoratorsFile(context.filename)) return {}
         const hfs = hfsOf(context)
-        const filename = context.filename
-        const listeners = {
-            Property(node: TSESTree.Property) {
-                const value = provideValue(node)
-                if (!value) return
-                const { checker, toTs } = typed(context)
-                const tsValue = toTs(value)
-                if (!tsValue) return
-                const type = checker.getTypeAtLocation(tsValue)
-                if (isStringType(type) || isTokenType(type)) return
-                context.report({ node: value, messageId: "provide", data: { type: checker.typeToString(type) } })
-            },
-        }
-        if (!isDecoratorsFile(filename)) return listeners
-        const ownerName = posix.basename(hfs.ownerOf(filename) ?? "")
         return {
-            ...listeners,
             ExportNamedDeclaration(statement) {
                 for (const entry of exportedFunctions(statement)) {
-                    if (!looksLikeInjector(entry)) continue
-                    checkInjector(context, hfs, statement, entry)
-                }
-                if (statement.declaration?.type !== "VariableDeclaration") return
-                for (const entry of statement.declaration.declarations) {
-                    const init = entry.init
-                    const symbolCall = init?.type === "CallExpression" && (init.callee.type === "Identifier" ? init.callee.name === "Symbol" : init.callee.type === "MemberExpression" && init.callee.object.type === "Identifier" && init.callee.object.name === "Symbol")
-                    if (!symbolCall || entry.id.type !== "Identifier") continue
-                    const annotation = entry.id.typeAnnotation?.typeAnnotation
-                    const unique = annotation?.type === "TSTypeOperator" && annotation.operator === "unique" && annotation.typeAnnotation?.type === "TSSymbolKeyword"
-                    const description = init.callee.type === "Identifier" && init.arguments.length === 1 ? staticText(init.arguments[0]) : null
-                    if (!unique) context.report({ node: entry.id, messageId: "tokenType", data: { name: entry.id.name } })
-                    else if (description === null || !/^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+$/.test(description) || !description.split(".").includes(ownerName)) {
-                        context.report({ node: entry.id, messageId: "tokenName", data: { name: entry.id.name, owner: ownerName } })
-                    }
+                    if (looksLikeInjector(entry)) checkInjectorDoc(context, hfs, statement, entry)
                 }
             },
         }
     },
 }
 
-/** Reports every way one exported injector departs from the canonical shape. */
-const checkInjector = (context: Context, hfs: HfsView, statement: TSESTree.ExportNamedDeclaration, { name, fn, id }: ExportedFunction): void => {
-    const data = { name }
-    if (!/^Inject[A-Z][A-Za-z0-9]*$/.test(name)) context.report({ node: id, messageId: "name", data })
-    const [firstParam] = fn.params
-    // The one keyed injector: `InjectEntityManagerOf(name)` of the platform database capability, keyed by a declared database name.
-    const keyedByDatabase = name === ENTITY_MANAGER_INJECTOR && isDatabaseFile(hfs, context.filename, "decorators") && fn.params.length === 1
-    if (fn.params.length > 0 && firstParam && !keyedByDatabase) context.report({ node: firstParam, messageId: "params", data })
+/** Reports an injector typed by `platform/composition` whose JSDoc does not name its `T`. */
+const checkInjectorDoc = (context: Context, hfs: HfsView, statement: TSESTree.ExportNamedDeclaration, { name, fn, id }: ExportedFunction): void => {
     const annotation = fn.returnType?.typeAnnotation
     const wellTyped = annotation?.type === "TSTypeReference" && annotation.typeName.type === "Identifier" && annotation.typeName.name === "TypedParameterDecorator" && typeArgsOf(annotation).length === 1
-    const fromComposition = wellTyped && typeOrigins(context, annotation).some((origin) => origin.name === "TypedParameterDecorator" && inComposition(hfs, origin.file))
-    if (!fromComposition) {
-        context.report({ node: fn.returnType ?? id, messageId: "returnType", data })
-        return
-    }
-    const injected = typeArgsOf(annotation)[0]
-    const injectedText = context.sourceCode.getText(injected)
-    const call = returnedExpression(fn)
-    const built = call?.type === "CallExpression" && call.callee.type === "Identifier" && call.callee.name === "injector"
-        && call.arguments.length === 1 && typeArgsOf(call).length === 1 && context.sourceCode.getText(typeArgsOf(call)[0]) === injectedText
-        && inComposition(hfs, calleeOf(context, call).file)
-    if (!built) context.report({ node: call ?? fn, messageId: "body", data })
+    if (!wellTyped || !typeOrigins(context, annotation).some((origin) => origin.name === "TypedParameterDecorator" && inComposition(hfs, origin.file))) return
+    const injectedText = context.sourceCode.getText(typeArgsOf(annotation)[0])
     const doc = jsdocBefore(context, statement)
     const mention = injectedText.match(/[A-Za-z_$][\w$]*/)?.[0] ?? injectedText
-    if (doc === null || !new RegExp(`\\b${mention.replace(/\$/g, "\\$")}\\b`).test(doc)) context.report({ node: id, messageId: "jsdoc", data })
+    if (doc === null || !new RegExp(`\\b${mention.replace(/\$/g, "\\$")}\\b`).test(doc)) context.report({ node: id, messageId: "jsdoc", data: { name } })
 }
 
 // -- injector-type-match ---------------------------------------------------------------------------
@@ -478,46 +340,6 @@ const infraOriginOf = (context: Context, hfs: HfsView, own: string | null, annot
     }) ?? null
 }
 
-/** A constructor parameter of an infrastructure type carries an injector. */
-export const infraNeedsInjector: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "A constructor parameter typed by a platform/integrations declaration or a package carries an `Inject<Thing>()` decorator." },
-        schema: [],
-        messages: {
-            missing: "`{{type}}` is infrastructure ({{where}}) and is injected here without an injector. Decorate the parameter with the owner's `Inject<Thing>()`; only domain services and types of this owner are injected by class.",
-        },
-    },
-    create(context) {
-        const hfs = hfsOf(context)
-        const filename = context.filename
-        const own = hfs.ownerOf(filename)
-        return {
-            MethodDefinition(node) {
-                // Only a class the container can construct is judged: it carries a Nest class decorator (`@Injectable()`, `@Controller()`,
-                // `@Resolver()`, `@Catch()`, `@CommandHandler(...)`), or a parameter decorator that makes TypeScript emit its parameter
-                // metadata. A plain class (a CQRS message, a factory-built adapter, a test fake) is never DI-constructed.
-                if (!isContainerBuilt(context, node)) return
-                for (const param of constructorParams(node)) {
-                    const { target, decorators } = paramParts(param)
-                    const annotation = target.typeAnnotation?.typeAnnotation
-                    if (!annotation) continue
-                    const infra = infraOriginOf(context, hfs, own, annotation)
-                    if (!infra) continue
-                    const carries = decorators.some((decorator) => {
-                        const expression = decorator.expression
-                        if (expression.type !== "CallExpression") return false
-                        return INJECT_NAME.test(calleeOf(context, expression).name ?? "") || injectedTypeOf(context, expression) !== null
-                    })
-                    if (carries) continue
-                    const where = infra.module !== null ? `package ${infra.module}` : `${hfs.tierOf(infra.file)} ${posix.basename(hfs.ownerOf(infra.file) ?? "")}`
-                    context.report({ node: target, messageId: "missing", data: { type: infra.name || context.sourceCode.getText(annotation), where } })
-                }
-            },
-        }
-    },
-}
-
 // -- injected-param-name --------------------------------------------------------------------------
 
 /** The `ruleParams.be.paramNames` entry for an origin's declared name, or null. */
@@ -555,70 +377,6 @@ export const injectedParamName: RuleModule = {
                     const expected = [...entry.names.map((name) => `\`${name}\``), ...(entry.nameSuffix !== undefined ? [`\`<name>${entry.nameSuffix}\``] : [])].join(" or ")
                     context.report({ node: target, messageId: "name", data: { param: target.name, type: infra.name, expected } })
                 }
-            },
-        }
-    },
-}
-
-// -- no-module-ref ---------------------------------------------------------------------------------
-
-const MODULE_REF_CALLS = new Set(["get", "resolve", "create"])
-
-/** No service locator: `ModuleRef` is not imported, typed or called; the message names `LazyRef` / `@InjectLazy` of `@starci/nest-kit`, the one legal lazy form. */
-export const noModuleRef: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "`ModuleRef` (a service locator) is not used in product code or specs." },
-        schema: [],
-        messages: {
-            use: "`ModuleRef` is a service locator that bypasses every injection rule. Inject the dependency through its `Inject<Thing>()` in the constructor; to break a constructor cycle, take `@InjectLazy(Token) private readonly x: LazyRef<T>` from `@starci/nest-kit` (with `lazyProvider(Token)`) and call `this.x.get()` in a method.",
-        },
-    },
-    create(context) {
-        const isModuleRef = (node: Node): boolean => typeOrigins(context, node).some((origin) => origin.name === "ModuleRef" && origin.module === "@nestjs/core")
-        return {
-            ImportDeclaration(node) {
-                if (node.source.value !== "@nestjs/core") return
-                for (const specifier of node.specifiers) {
-                    if (specifier.type === "ImportSpecifier" && nameOrValue(specifier.imported) === "ModuleRef") context.report({ node: specifier, messageId: "use" })
-                }
-            },
-            ExportNamedDeclaration(node) {
-                if (node.source?.value !== "@nestjs/core") return
-                for (const specifier of node.specifiers) {
-                    if (nameOrValue(specifier.local) === "ModuleRef") context.report({ node: specifier, messageId: "use" })
-                }
-            },
-            TSTypeReference(node) {
-                const name = node.typeName.type === "Identifier" ? node.typeName.name : node.typeName.type === "TSQualifiedName" ? node.typeName.right?.name : undefined
-                if (name === "ModuleRef" && isModuleRef(node)) context.report({ node, messageId: "use" })
-            },
-            CallExpression(node) {
-                const callee = node.callee
-                if (callee.type !== "MemberExpression" || !MODULE_REF_CALLS.has(staticPropertyName(callee) ?? "")) return
-                if (isModuleRef(callee.object)) context.report({ node: callee, messageId: "use" })
-            },
-        }
-    },
-}
-
-// -- no-forward-ref --------------------------------------------------------------------------------
-
-/** No `forwardRef(`: a cycle is a layering finding, not a DI trick. */
-export const noForwardRef: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "`forwardRef(...)` is not called." },
-        schema: [],
-        messages: {
-            cycle: "`forwardRef(...)` hides an import or provider cycle. Break the cycle (move the shared part to a lower owner); it is a layering finding, not an injection detail.",
-        },
-    },
-    create(context) {
-        return {
-            CallExpression(node) {
-                const callee = calleeOf(context, node)
-                if (callee.name === "forwardRef" && (callee.module !== null || callee.ambient)) context.report({ node, messageId: "cycle" })
             },
         }
     },
@@ -667,24 +425,16 @@ export const noStringToken: RuleModule = {
 
 /** The rules this law contributes to the plugin. */
 export const rules = {
-    "injector-only": injectorOnly,
     "injector-shape": injectorShape,
     "injector-type-match": injectorTypeMatch,
-    "infra-needs-injector": infraNeedsInjector,
     "injected-param-name": injectedParamName,
-    "no-module-ref": noModuleRef,
-    "no-forward-ref": noForwardRef,
     "no-string-token": noStringToken,
 } satisfies Rules
 
 /** All start at error: there is one way to inject and no baseline. */
 export const recommended: Recommended = {
-    "starci-be/injector-only": "error",
     "starci-be/injector-shape": "error",
     "starci-be/injector-type-match": "error",
-    "starci-be/infra-needs-injector": "error",
     "starci-be/injected-param-name": "error",
-    "starci-be/no-module-ref": "error",
-    "starci-be/no-forward-ref": "error",
     "starci-be/no-string-token": "error",
 }

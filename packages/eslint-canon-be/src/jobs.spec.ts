@@ -11,7 +11,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, BE_DECLARATION, typedTester } from "../fixtures/typed/tester.ts"
-import { jobEffectPiece, jobFenceRequired, jobNextDeclared, jobProgressShape, jobShape, jobWriteOwner, rules } from "./jobs.ts"
+import { jobEffectPiece, jobFenceRequired, jobProgressShape, rules } from "./jobs.ts"
 
 const tester = typedTester({ declaration: { ...BE_DECLARATION, patterns: ["fenced-job", "queue", "realtime"] } })
 
@@ -20,38 +20,9 @@ const OWNER_PORT = at("src/modules/platform/jobs/jobs.claims.ts")
 const DOMAIN = at("src/modules/domain/order/placing.service.ts")
 const HANDLER = at("src/features/checkout/application/place-order.handler.ts")
 const STEP = at("src/features/jobs/send/steps/mail.step.ts")
-const PROCESSOR = at("src/features/jobs/send/transport/queue/send.processor.ts")
-const WORLD = at("src/tests/world/use-test-world.ts")
 
 test("every rule this law declares is exported under its published name", () => {
     for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
-})
-
-const ENTITY = `import type { EntityManager } from "typeorm"
-import { JobEntity } from "@modules/platform/jobs/persistence/entities/job.entity"
-`
-
-test("job-write-owner: the job row is written only by platform/jobs", () => {
-    assert.doesNotThrow(() => {
-        tester.run("job-write-owner", jobWriteOwner, {
-            valid: [
-                { filename: OWNER, code: `${ENTITY}export const claim = (manager: EntityManager) => manager.update(JobEntity, { id: "a" }, { status: "x" })` },
-                { filename: OWNER, code: `${ENTITY}export const bump = (manager: EntityManager) => manager.increment(JobEntity, { id: "a" }, "fencingToken", 1)` },
-                { filename: DOMAIN, code: `${ENTITY}export const read = (manager: EntityManager) => manager.find(JobEntity, {})` },
-                { filename: DOMAIN, code: `import type { EntityManager } from "typeorm"\nimport { OrderEntity } from "./persistence/entities/order.entity"\nexport const w = (manager: EntityManager) => manager.update(OrderEntity, { id: "a" }, { status: "x" })` },
-                { filename: DOMAIN, code: `${ENTITY}export const count = (manager: EntityManager) => manager.createQueryBuilder().select().from(JobEntity).where({}).execute()` },
-                { filename: WORLD, code: `${ENTITY}export const seed = (manager: EntityManager, job: JobEntity) => manager.save(job)` },
-            ],
-            invalid: [
-                { filename: DOMAIN, code: `${ENTITY}export const w = (manager: EntityManager) => manager.update(JobEntity, { id: "a" }, { status: "done" })`, errors: [{ messageId: "foreign" }] },
-                { filename: DOMAIN, code: `${ENTITY}export const w = (manager: EntityManager) => manager.increment(JobEntity, { id: "a" }, "fencingToken", 1)`, errors: [{ messageId: "foreign" }] },
-                { filename: HANDLER, code: `${ENTITY}export const w = (manager: EntityManager, job: JobEntity) => manager.save(job)`, errors: [{ messageId: "foreign" }] },
-                { filename: STEP, code: `${ENTITY}export const w = (manager: EntityManager) => manager.delete(JobEntity, { id: "a" })`, errors: [{ messageId: "foreign" }] },
-                { filename: DOMAIN, code: `${ENTITY}export const w = (manager: EntityManager) => manager.createQueryBuilder().update(JobEntity).set({ status: "x" }).where({}).execute()`, errors: [{ messageId: "foreign" }] },
-                { filename: DOMAIN, code: `${ENTITY}export const w = (manager: EntityManager) => manager.createQueryBuilder().delete().from(JobEntity).execute()`, errors: [{ messageId: "foreign" }] },
-            ],
-        })
-    })
 })
 
 const CLAIMS = `import type { ClaimedJob, GuardedWrite, JobClaims } from "@modules/platform/jobs"
@@ -155,38 +126,7 @@ export class Placing { constructor(private readonly box: FakeBox) {}
         })
     })
 })
-
-const JOBS_HEAD = `import { defineJob } from "@modules/platform/jobs"
-import { FACTS_JOB, RUN_JOB, SearchJob } from "@modules/queues/search/search.jobs"
-`
 const QUEUE_JOBS = at("src/modules/queues/search/other.jobs.ts")
-const DECLARE = (next: string): string => `${JOBS_HEAD}const guard = (value: unknown): value is { id: string } => typeof value === "object"
-export const OTHER_JOB = defineJob<{ id: string }>({ name: "search.other", queue: "search", ladder: "background", payload: guard, onceKey: (payload) => payload.id, next: ${next}, effects: [] })
-void FACTS_JOB
-void RUN_JOB
-`
-
-test("job-next-declared: next is an array of readable names of declared jobs", () => {
-    assert.doesNotThrow(() => {
-        tester.run("job-next-declared", jobNextDeclared, {
-            valid: [
-                { filename: QUEUE_JOBS, code: DECLARE("[SearchJob.Facts]") },
-                { filename: QUEUE_JOBS, code: DECLARE("[SearchJob.Run, SearchJob.Facts]") },
-                { filename: QUEUE_JOBS, code: DECLARE("[]") },
-                { filename: QUEUE_JOBS, code: DECLARE("[\"search.facts\"]") },
-                // outside the queues slot nothing is judged
-                { filename: DOMAIN, code: DECLARE("[\"search.nothing\"]") },
-            ],
-            invalid: [
-                { filename: QUEUE_JOBS, code: DECLARE("[\"search.nothing\"]"), errors: [{ messageId: "unknown" }] },
-                { filename: QUEUE_JOBS, code: DECLARE("[SearchJob.Facts, \"search.gone\"]"), errors: [{ messageId: "unknown" }] },
-                { filename: QUEUE_JOBS, code: `${DECLARE("NEXT_OF_OTHER")}`.replace("export const OTHER_JOB", "const NEXT_OF_OTHER: string[] = []\nexport const OTHER_JOB"), errors: [{ messageId: "shape" }] },
-                { filename: QUEUE_JOBS, code: `${DECLARE("[...[SearchJob.Facts]]")}`, errors: [{ messageId: "shape" }] },
-                { filename: QUEUE_JOBS, code: `${DECLARE("[(\"search.\" + \"facts\") as string]")}`, errors: [{ messageId: "literal" }] },
-            ],
-        })
-    })
-})
 
 const PROGRESS_HEAD = `import type { ClaimedJob, JobProgress, JobProgressTopic } from "@modules/platform/jobs"
 import { defineJob } from "@modules/platform/jobs"
@@ -209,34 +149,8 @@ test("job-progress-shape: the progress topic is principal first, and the frame p
                 { filename: DOMAIN, code: `${PROGRESS_HEAD}export class Telling { constructor(private readonly hub: RealtimeHub) {}\n tell(): void { this.hub.publish("orders:a", {}) } }` },
             ],
             invalid: [
-                { filename: QUEUE_JOBS, code: PROGRESS_JOB("{ topic: (payload: { id: string }) => ({ principalId: payload.id, root: \"source:\" + payload.id }) }"), errors: [{ messageId: "topic" }] },
                 { filename: DOMAIN, code: `${PROGRESS_HEAD}export class Indexing { constructor(private readonly hub: RealtimeHub) {}\n run(job: ClaimedJob): void { this.hub.publish("job-progress:" + job.jobId, { done: 1 }) } }`, errors: [{ messageId: "hub" }] },
                 { filename: DOMAIN, code: `${PROGRESS_HEAD}export class Indexing { constructor(private readonly hub: RealtimeHub) {}\n run(job: ClaimedJob): void { [1].forEach((done) => this.hub.publish("job-progress:" + job.jobId, { done })) } }`, errors: [{ messageId: "hub" }] },
-            ],
-        })
-    })
-})
-
-const SHAPE_HEAD = `import type { ClaimedJob, JobStep } from "@modules/platform/jobs"
-import { FencedProcessor } from "@modules/platform/jobs"
-`
-
-test("job-shape: a processor extends the fenced base in its job folder and a step implements JobStep in steps/", () => {
-    assert.doesNotThrow(() => {
-        tester.run("job-shape", jobShape, {
-            valid: [
-                { filename: PROCESSOR, code: `${SHAPE_HEAD}export class SendProcessor extends FencedProcessor { async process(job: ClaimedJob): Promise<void> { void job } }` },
-                { filename: STEP, code: `${SHAPE_HEAD}export class MailStep implements JobStep { async run(job: ClaimedJob): Promise<void> { void job } }` },
-                { filename: at("src/modules/platform/jobs/claim-runner.processor.ts"), code: `export abstract class Base { abstract process(): Promise<void> }` },
-                { filename: DOMAIN, code: `export class Plain { run(): number { return 1 } }` },
-            ],
-            invalid: [
-                { filename: PROCESSOR, code: `export class SendProcessor { async process(): Promise<void> {} }`, errors: [{ messageId: "notFenced" }] },
-                { filename: at("src/features/jobs/send/transport/queue/other.processor.ts"), code: `${SHAPE_HEAD}export class OtherProcessor extends FencedProcessor { async process(job: ClaimedJob): Promise<void> { void job } }`, errors: [{ messageId: "processorStem" }] },
-                { filename: at("src/features/checkout/application/send.processor.ts"), code: `${SHAPE_HEAD}export class SendProcessor extends FencedProcessor { async process(job: ClaimedJob): Promise<void> { void job } }`, errors: [{ messageId: "processorPlacement" }] },
-                { filename: STEP, code: `export class MailStep { async run(): Promise<void> {} }`, errors: [{ messageId: "notStep" }] },
-                { filename: at("src/features/checkout/application/mail.step.ts"), code: `${SHAPE_HEAD}export class MailStep implements JobStep { async run(job: ClaimedJob): Promise<void> { void job } }`, errors: [{ messageId: "stepPlacement" }] },
-                { filename: HANDLER, code: `${SHAPE_HEAD}export class Sneaky implements JobStep { async run(job: ClaimedJob): Promise<void> { void job } }`, errors: [{ messageId: "stepPlacement" }] },
             ],
         })
     })

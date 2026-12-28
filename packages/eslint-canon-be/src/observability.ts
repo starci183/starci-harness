@@ -16,63 +16,7 @@
 import { derivesFromErrorBase, typeOf } from "./lib/declared.ts"
 import { hfsOf } from "./lib/hfs.ts"
 import { baseName, enumsOf, isLoggerCall, isOwnedBy } from "./lib/ports.ts"
-import { isPackageType } from "./lib/types.ts"
-import type { TSESTree } from "@typescript-eslint/utils"
 import type { Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
-
-/** The framework loggers of `@nestjs/common` this replaces, by the names the package declares them under. */
-const FRAMEWORK_LOGGERS = Object.freeze(["Logger", "ConsoleLogger"])
-
-/** The package the framework loggers come from. */
-const FRAMEWORK_PACKAGE = "@nestjs/common"
-
-/** The name a node spells when it is an identifier, else undefined (what reading `.name` off it gave). */
-const nameOf = (node: Node | undefined): string | undefined => (node?.type === "Identifier" || node?.type === "PrivateIdentifier" ? node.name : undefined)
-
-/** The name a constructed callee is reported under: its own name, else its member property's, else `Logger`. */
-const calleeName = (callee: TSESTree.Expression): string =>
-  nameOf(callee) ?? (callee.type === "MemberExpression" || callee.type === "MetaProperty" ? nameOf(callee.property) : undefined) ?? "Logger"
-
-// -- contexts/code/be/logging/port.yaml ------------------------------------------------------------
-
-/** Logs leave through the `Logger` port, never the framework's own logger. */
-export const noFrameworkLogger: RuleModule = {
-  meta: {
-    type: "problem",
-    docs: { description: "Only the `Logger` port of `platform/logging` logs; the framework's `Logger` is refused." },
-    schema: [],
-    messages: {
-      imported:
-        "`{{name}}` from `{{pkg}}` bypasses the JSON-lines adapter, the `Clock` stamp and the event vocabulary every other line carries - the line is written in the right SHAPE and still arrives without them. Inject the `Logger` port (`@InjectLogger() private readonly logger: Logger`).",
-      constructed:
-        "`new {{name}}(...)` builds the framework logger through a local construction rather than the import. Inject the `Logger` port (`@InjectLogger() private readonly logger: Logger`).",
-      extended:
-        "This class extends the framework logger from `{{pkg}}`. Implement the `Logger` port of `platform/logging` instead.",
-    },
-  },
-  create(context) {
-    // the adapter of the port is the one place that may know how lines are written
-    if (isOwnedBy(hfsOf(context), context.filename, "platform", "logging")) return {}
-    const framework = (node: Node): boolean => FRAMEWORK_LOGGERS.some((name) => isPackageType(context, node, name, FRAMEWORK_PACKAGE))
-    return {
-      ImportDeclaration(node) {
-        if (node.source.value !== FRAMEWORK_PACKAGE) return
-        for (const specifier of node.specifiers || []) {
-          if (specifier.type !== "ImportSpecifier") continue
-          const imported = specifier.imported.type === "Identifier" ? specifier.imported.name : specifier.imported.value
-          if (FRAMEWORK_LOGGERS.includes(imported)) context.report({ node: specifier, messageId: "imported", data: { name: imported, pkg: FRAMEWORK_PACKAGE } })
-        }
-      },
-      // judged by the type of what is built, so an aliased import or a namespace import cannot walk past the check above
-      NewExpression(node) {
-        if (framework(node)) context.report({ node, messageId: "constructed", data: { name: calleeName(node.callee) } })
-      },
-      "ClassDeclaration, ClassExpression"(node: TSESTree.ClassDeclaration | TSESTree.ClassExpression) {
-        if (node.superClass && framework(node.superClass)) context.report({ node: node.superClass, messageId: "extended", data: { pkg: FRAMEWORK_PACKAGE } })
-      },
-    }
-  },
-}
 
 // -- contexts/code/be/logging/event.yaml -----------------------------------------------------------
 
@@ -282,7 +226,6 @@ export const noDomainErrorLogged: RuleModule = {
 
 /** The rules this law contributes to the plugin. */
 export const rules = {
-  "no-framework-logger": noFrameworkLogger,
   "no-interpolated-log-message": noInterpolatedLogMessage,
   "no-error-wording-as-log-identity": noErrorWordingAsLogIdentity,
   "no-domain-error-logged": noDomainErrorLogged,
@@ -295,7 +238,6 @@ export const rules = {
  * BORROWED) so it is on wherever these three are.
  */
 export const recommended: Recommended = {
-  "starci-be/no-framework-logger": "error",
   "starci-be/no-interpolated-log-message": "error",
   "starci-be/no-error-wording-as-log-identity": "error",
   "starci-be/no-domain-error-logged": "error",

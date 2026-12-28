@@ -6,6 +6,7 @@ import { releaseBackMergeVerb } from "./command/release/back-merge.js"
 import { releasePromoteVerb } from "./command/release/promote.js"
 import { versionVerb } from "./command/version.js"
 import { appAddVerb } from "./command/app/add.js"
+import { appDaemonVerb } from "./command/app/daemon.js"
 import { appCheckVerb } from "./command/app/check.js"
 import { appArtifactVerb } from "./command/app/artifact.js"
 import { appCiVerb } from "./command/app/ci.js"
@@ -105,6 +106,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     releasePromoteVerb,
     appAddVerb,
     appCheckVerb,
+    appDaemonVerb,
     appImagesVerifyVerb,
     appArtifactVerb,
     appCiVerb,

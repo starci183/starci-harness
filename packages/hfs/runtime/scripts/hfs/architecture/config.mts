@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks"
 import fs from 'node:fs';
 import path from 'node:path';
 import { slash } from '../../lib/path-key.mjs';
@@ -96,10 +97,26 @@ export interface ArchitectureConfig {
 }
 
 
-/** A file's identity: its resolved real path, or the resolved path when it does not exist. */
+const canonicalPaths = new AsyncLocalStorage<Map<string, string>>()
+
+/** Resolve repeated source and declaration paths once within one synchronous architecture pass. */
+export function withCanonicalPaths<T>(run: () => T): T {
+    return canonicalPaths.run(new Map(), run)
+}
+
+/** A file's identity. Missing paths are retried if a later rule asks for them. */
 function canonical(file: string): string {
-  const absolute = path.resolve(file);
-  try { return path.resolve(fs.realpathSync(absolute)); } catch { return absolute; }
+    const absolute = path.resolve(file)
+    const paths = canonicalPaths.getStore()
+    const known = paths?.get(absolute)
+    if (known !== undefined) return known
+    try {
+        const resolved = path.resolve(fs.realpathSync(absolute))
+        paths?.set(absolute, resolved)
+        return resolved
+    } catch {
+        return absolute
+    }
 }
 
 function exactKeys(value: unknown, allowed: Set<string>, label: string): void {

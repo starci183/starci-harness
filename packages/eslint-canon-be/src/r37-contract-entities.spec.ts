@@ -28,8 +28,6 @@ test(`R37 contracts accept plain projections and reject ORM entities`, () => {
               { filename: CONTRACTS, code: ENTITY_IMPORT + "export type Result = OrderEntity | null", errors: [{ messageId: "entity" }] },
               { filename: HANDLER, code: ENTITY_IMPORT + "class Handler { async execute(id: string): Promise<OrderEntity> { return new OrderEntity() } }", errors: [{ messageId: "entity" }] },
               { filename: RESOLVER, code: ENTITY_IMPORT + "class Resolver { get(): Promise<OrderEntity> { return Promise.resolve(new OrderEntity()) } }", errors: [{ messageId: "entity" }] },
-              { filename: ENTITY_FILE, code: 'import { Field } from "@nestjs/graphql"; export class Row {}', errors: [{ messageId: "entityImport" }] },
-              { filename: ENTITY_FILE, code: 'import { IsString } from "class-validator"; export class Row {}', errors: [{ messageId: "entityImport" }] },
           ],
       })
   })

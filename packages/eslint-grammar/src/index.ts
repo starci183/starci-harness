@@ -3,6 +3,7 @@
  * vendor and grammar boundaries), versioned with the Grammar line that owns their vocabulary. One package for every family: a grammar changes
  * paint inside its scope and judges nothing differently, and the family is the one the app's hfs view selects.
  */
+import { noted } from "./shared/foreign.ts"
 import type { ESLint, Linter, Rule } from "eslint"
 import tsParser from "@typescript-eslint/parser"
 import { SOURCE_FILES, linterOptions as canonLinterOptions, scopeToPackages } from "./shared/config-scope.ts"
@@ -162,6 +163,9 @@ export const why: Readonly<Record<string, { readonly code: string; readonly en: 
 
 /** The linter options of the universal canon: no inline configuration, no unused disable directive. */
 export const linterOptions: Readonly<Linter.LinterOptions> = canonLinterOptions
+
+// every rule runs under its own name, so what it reads through shared/foreign.ts is written down for it
+noted(rules)
 
 const plugin: ESLint.Plugin = { meta: { name: "@starci/eslint-grammar" }, rules }
 export default plugin

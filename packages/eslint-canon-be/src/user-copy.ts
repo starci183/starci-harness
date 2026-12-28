@@ -32,6 +32,7 @@ import type { TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
 import type { HfsView } from "./lib/hfs.ts"
 import type ts from "typescript"
+import { declarationsOf, sourceFileOf } from "./lib/foreign.ts"
 
 const NOTIFY_TEXT_PROPS = new Set(["subject", "title", "body", "text", "message"])
 const RESPONSE_TEXT_PROPS = new Set(["message", "description", "title"])
@@ -47,7 +48,7 @@ const looksLikeCopy = (text: string) => {
 
 /** Whether a TypeScript type is a class the repository or a package declares that extends the language `Error`. */
 const isCustomError = (program: ts.Program, checker: ts.TypeChecker, type: ts.Type) => {
-    const declaredByLanguage = (candidate: ts.Type) => (candidate.getSymbol()?.getDeclarations() ?? []).some((declaration) => program.isSourceFileDefaultLibrary(declaration.getSourceFile()))
+    const declaredByLanguage = (candidate: ts.Type) => (declarationsOf(candidate.getSymbol())).some((declaration) => program.isSourceFileDefaultLibrary(sourceFileOf(declaration)))
     if (declaredByLanguage(type)) return false
     const seen = new Set<ts.Type>()
     const extendsError = (candidate: ts.Type): boolean => {

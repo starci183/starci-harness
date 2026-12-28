@@ -1,29 +1,7 @@
-/**
- * The rules that hold `contexts/code/be/test/` (catalog R47 `BE_TEST_TOPOLOGY` and R48 `BE_SPEC_QUALITY`).
- *
- * MOST OF THAT LAW IS NOT MACHINE-CHECKABLE, and pretending otherwise would be worse than checking nothing. No rule
- * can tell whether a file represents a business flow, whether the unhappy path it covers drags a critical flow
- * behind it, or whether the decision branches are covered - those are read by a person. What a rule CAN see is a
- * shape that is wrong on its face regardless of intent:
- *
- *   - a spec whose every assertion is about a call rather than a result (`no-call-only-spec`);
- *   - a unit spec of anything but a service, a service with no `<name>.service.spec.ts` beside it, a service spec with no
- *     service beside it, and a file of a kind the convention bans (`.test.ts`, `.int-spec.ts`, `.harness-spec.ts`)
- *     (`unit-test-colocated`);
- *   - an e2e that never reads persisted state back, and an e2e that reaches a model provider
- *     (`e2e-asserts-persisted-state`, `no-model-call-in-e2e`);
- *
- * Every path question is asked of the slot manifest (`hfsOf(context)`): a rule never tests a path with a regular
- * expression. A file name is a role vocabulary of the slots (`*.spec.ts`, `*.e2e-spec.ts`, `*.handler.ts`) and is read
- * from the basename. A state read is recognised by the TYPE of the receiver (`EntityManager`, `DataSource`,
- * `QueryRunner` of `typeorm`), never by its variable name.
- */
 
-import { statSync } from "node:fs"
-import { basename, dirname, join } from "node:path"
+import { basename } from "node:path"
 import { hfsOf, inTestWorld } from "./lib/hfs.ts"
 import { isPackageType, typeOrigins } from "./lib/types.ts"
-import { doorOfSpec, isUnitSpecFile, mainSpecOfSplit, unitRoleOfSpec, unitRoleOfSubject } from "./lib/unit-spec.ts"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 
@@ -71,7 +49,6 @@ const matcherOf = (expectCall: Node) => {
   return last
 }
 
-
 // -- contexts/code/be/test/assert.yaml -------------------------------------------------------------
 
 /** A spec whose every assertion is about a call restates the source instead of testing it. */
@@ -108,68 +85,6 @@ export const noCallOnlySpec: RuleModule = {
     }
   },
 }
-
-
-// -- R47 unit spec topology ------------------------------------------------------------------------
-
-/** Whether a file exists (a spec is beside its subject on disk, so this is the one question the disk answers). */
-const exists = (path: string) => {
-  try {
-    return statSync(path).isFile()
-  } catch {
-    return false
-  }
-}
-
-/** Kinds of test file the convention bans: `.test.ts`, `*.int-spec.ts`, `*.harness-spec.ts` (any spec kind other than `spec`, `e2e-spec`, `integration-spec` and `contract-spec`). */
-const BANNED_TEST_FILE = /(?:\.test|\.int-spec|\.harness-spec)\.[cm]?[jt]sx?$/
-
-/**
- * Unit specs are for services only: every `<name>.service.ts` has its `<name>.service.spec.ts` beside it, every unit spec is
- * one of those, and there are no kinds of test file beyond `spec`, `e2e-spec`, `integration-spec` and `contract-spec`.
- */
-export const unitTestColocated: RuleModule = {
-  meta: {
-    type: "problem",
-    docs: { description: "Only the unit-tested roles (`ruleParams.be.unitRoles`: a `<name>.service.ts`, a cli command `<name>.cli.ts` of `src/features/cli`) own a REQUIRED unit spec, each beside it as `<name>.<role>.spec.ts`; any other logic role (`ruleParams.be.logicRoles`: policy, client, guard, mapper, ...) inside a slot whose coverage is required, and any logic file a slot declares (`logic`), may have one; any other unit spec is a finding, and there are only the spec kinds `spec`, `e2e-spec`, `integration-spec` and `contract-spec`." },
-    schema: [],
-    messages: {
-      suffix: "`{{name}}` is a banned kind of test file. A test is a `<name>.service.spec.ts` unit beside its service, or a `*.e2e-spec.ts`, `*.integration-spec.ts` or `*.contract-spec.ts` under its `src/tests/` folder; there is no `.test.ts`, `.int-spec.ts` or `.harness-spec.ts`.",
-      notService: "`{{name}}` is a unit spec of something that carries no unit-tested logic here. A unit spec sits beside a `<name>.<role>.ts` of a spec-required role (a service, a cli command of `src/features/cli`) or of a logic role (`ruleParams.be.logicRoles`: policy, client, guard, mapper, ...) inside the logic of `src/modules/**`, or a logic file its slot declares (`logic`), where every file owes its coverage bar per file; a feature file (handler, resolver, controller, consumer, processor, step, ...) is thin (BE_FEATURE_THIN) and is proven by the integration and e2e flows, and an entity, module or composition is declaration. Delete this spec and move any business rule it checks into a service, policy or mapper of `src/modules/**`.",
-      orphan: "`{{name}}` has nothing beside it to test. A unit spec is `<name>.<role>.spec.ts` next to the `<name>.<role>.ts` it tests (a service, or a cli command of `src/features/cli`; the roles are `ruleParams.be.unitRoles`); move it beside its subject, or rename it after the subject it tests.",
-      missing: "This unit-tested subject has no spec. Add `{{spec}}` beside it: it builds the subject with `Test.createTestingModule`, provides only its constructor dependencies as typed doubles and asserts results or state.",
-    },
-  },
-  create(context) {
-    const filename = context.filename
-    const name = baseOf(filename)
-    const hfs = hfsOf(context)
-    if (/\.d\.[cm]?ts$/.test(name)) return {}
-    if (BANNED_TEST_FILE.test(name)) {
-      return { Program(node) { context.report({ node, messageId: "suffix", data: { name } }) } }
-    }
-    // A root workspace package keeps a spec beside any source file (slot app.packages, tests: unit-beside): the service-role pairing is the module folders'.
-    if (hfs.tierOf(filename) === "package") return {}
-    if (isUnitSpecFile(hfs, filename)) {
-      const door = doorOfSpec(hfs, filename)
-      if (door !== null) return exists(join(dirname(filename), door)) ? {} : { Program(node) { context.report({ node, messageId: "orphan", data: { name } }) } }
-      const role = unitRoleOfSpec(hfs, filename)
-      if (!role) return { Program(node) { context.report({ node, messageId: "notService", data: { name } }) } }
-      // A size split `<name>.<role>.<facet>.spec.ts` stands beside its main spec `<name>.<role>.spec.ts` and the subject they test.
-      const main = role.split === true ? mainSpecOfSplit(name) : name
-      const subject = main === null ? null : `${main.slice(0, -`.${role.spec}.ts`.length)}.${role.role}.ts`
-      if (subject !== null && main !== null && exists(join(dirname(filename), subject)) && (role.split !== true || exists(join(dirname(filename), main)))) return {}
-      return { Program(node) { context.report({ node, messageId: "orphan", data: { name } }) } }
-    }
-    // a unit-tested subject outside the test tree (ruleParams.be.unitRoles): its spec sits beside it
-    const role = unitRoleOfSubject(hfs, filename)
-    if (!role) return {}
-    const spec = `${name.slice(0, -`.${role.role}.ts`.length)}.${role.spec}.ts`
-    if (exists(join(dirname(filename), spec))) return {}
-    return { Program(node) { context.report({ node, messageId: "missing", data: { spec } }) } }
-  },
-}
-
 
 // -- contexts/code/be/test/fake.yaml ---------------------------------------------------------------
 
@@ -230,51 +145,16 @@ export const e2eAssertsPersistedState: RuleModule = {
   },
 }
 
-
-// -- contexts/code/be/test/place.yaml --------------------------------------------------------------
-
-/** Provider SDKs. Importing one into a flow test is a real model call by any other name. */
-const PROVIDER_PACKAGES = /^(?:@anthropic-ai\/|openai$|openai\/|ollama$|@google\/generative-ai|@google\/genai|@mistralai\/|cohere-ai)/
-
-/** An e2e never calls a model; only a contract spec (`src/tests/contract/`, suffix `.contract-spec.ts`) may reach a provider. */
-export const noModelCallInE2e: RuleModule = {
-  meta: {
-    type: "problem",
-    docs: { description: "An e2e spec never reaches a model provider." },
-    schema: [],
-    messages: {
-      provider:
-        "`{{source}}` reaches a model provider from an e2e. A model call costs money, takes seconds and answers differently every time - so this makes the flow suite expensive, slow and flaky at once, and the assertion has to be loosened until it stops catching anything. Point the model integration at the world's network fake (`world.fake.<provider>`) and assert what can actually break: the entitlement, the quota, the persisted answer. Judging the answer itself belongs in a contract spec under `src/tests/contract/<provider>/`.",
-    },
-  },
-  create(context) {
-    const filename = context.filename
-    if (!isE2eSpec(filename)) return {}
-    return {
-      ImportDeclaration(node) {
-        const source = node.source && node.source.value
-        if (typeof source !== "string" || !PROVIDER_PACKAGES.test(source)) return
-        context.report({ node, messageId: "provider", data: { source } })
-      },
-    }
-  },
-}
-
-
 /** The rules this law contributes to the plugin. */
 
 /** The rules this law contributes to the plugin. */
 export const rules = {
   "no-call-only-spec": noCallOnlySpec,
-  "unit-test-colocated": unitTestColocated,
   "e2e-asserts-persisted-state": e2eAssertsPersistedState,
-  "no-model-call-in-e2e": noModelCallInE2e,
 } satisfies Rules
 
 /** Every rule of this law ships at `error`. */
 export const recommended: Recommended = {
   "starci-be/no-call-only-spec": "error",
-  "starci-be/unit-test-colocated": "error",
   "starci-be/e2e-asserts-persisted-state": "error",
-  "starci-be/no-model-call-in-e2e": "error",
 }

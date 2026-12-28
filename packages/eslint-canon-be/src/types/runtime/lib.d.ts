@@ -89,3 +89,10 @@ declare module "*/runtime/scripts/lib/declaration-surface.mjs" {
     /** The declaration emit of a TypeScript source and its problems, or null when the compiler has no `transpileDeclaration`. */
     export function declarationSurface(compiler: typeof ts, file: string, text: string, module?: number): DeclarationSurface | null
 }
+
+declare module "*/runtime/scripts/lib/glob.mjs" {
+    /** A path glob as an anchored expression: `**` spans folders, `*` and `?` stay inside one segment. */
+    export function globExpression(value: string): RegExp
+    /** A glob with its `{a,b}` alternatives written out. */
+    export function braceVariants(glob: string): string[]
+}

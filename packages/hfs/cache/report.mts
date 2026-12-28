@@ -6,7 +6,6 @@ const JUDGED_AGAIN: Partial<Record<FamilyId, string>> = {
   types: 'a file of the side moved or a project holds no record',
   test: 'an input of the spec moved or it holds no record',
   wiring: 'an input of the proof moved or it holds no record',
-  db: 'a database file moved or it holds no record',
   format: 'the file or a format setting moved, or it holds no record',
 };
 

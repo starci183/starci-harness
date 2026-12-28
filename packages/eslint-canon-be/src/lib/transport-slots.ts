@@ -11,6 +11,7 @@ import ts from "typescript"
 import { hfsOf } from "./hfs.ts"
 import { typed } from "./types.ts"
 import type { Context } from "./rule.ts"
+import { declarationsOf, foreignMemo, sourceFileOf, sourcesMatching } from "./foreign.ts"
 
 /** The slots of the feature kinds that are doors but are not an api's `transport/<protocol>/` folders. */
 export const KIND_DOOR_SLOTS: readonly string[] = Object.freeze(["be.feature.webhooks.http", "be.feature.realtime.graphql", "be.feature.realtime.websocket", "be.feature.realtime.sse"])
@@ -53,8 +54,8 @@ const importedSourceFiles = (
 
     const addModuleTarget = (moduleSpecifier: ts.Expression): void => {
         const symbol = checker.getSymbolAtLocation(moduleSpecifier)
-        for (const declaration of symbol?.getDeclarations() ?? []) {
-            const target = declaration.getSourceFile()
+        for (const declaration of declarationsOf(symbol)) {
+            const target = sourceFileOf(declaration)
             if (!target.isDeclarationFile) targets.push(target)
         }
     }
@@ -62,14 +63,14 @@ const importedSourceFiles = (
     const addSymbolTargets = (node: ts.Node, moduleSpecifier: ts.Expression): void => {
         let symbol = checker.getSymbolAtLocation(node)
         if (symbol && (symbol.flags & ts.SymbolFlags.Alias) !== 0) symbol = checker.getAliasedSymbol(symbol)
-        const declarations = symbol?.getDeclarations() ?? []
+        const declarations = declarationsOf(symbol)
         if (declarations.length === 0) {
             addModuleTarget(moduleSpecifier)
             return
         }
         let added = false
         for (const declaration of declarations) {
-            const target = declaration.getSourceFile()
+            const target = sourceFileOf(declaration)
             if (!target.isDeclarationFile) {
                 targets.push(target)
                 added = true
@@ -131,7 +132,7 @@ const appReachesFeatureFile = (
 
     const queue: ts.SourceFile[] = []
     const visited = new Set<string>()
-    for (const sf of program.getSourceFiles()) {
+    for (const sf of sourcesMatching(program, { paths: [`**/${appPrefix}**`] })) {
         if (sf.isDeclarationFile) continue
         const rel = normalizedRelative(hfs, sf.fileName)
         if (rel.startsWith(appPrefix)) {
@@ -154,7 +155,7 @@ const appReachesFeatureFile = (
     return false
 }
 
-const restReachCache = new WeakMap<ts.Program, Map<string, boolean>>()
+const restReachCache = foreignMemo<boolean>()
 
 /**
  * True when the linted file is served exclusively by `contract: "rest"` HTTP-serving apps:
@@ -178,17 +179,10 @@ export const fileServedOnlyByRestApps = (context: Context): boolean => {
     if (!featurePrefix) return false
 
     const { program, checker } = typed(context)
-    let byFile = restReachCache.get(program)
-    if (!byFile) {
-        byFile = new Map()
-        restReachCache.set(program, byFile)
-    }
-    const cached = byFile.get(rel)
-    if (cached !== undefined) return cached
-
+    return restReachCache(program, () => {
     const nonRestHttpApps = httpApps.filter((app) => app.contract !== "rest")
     const reachedByRest = restApps.some((app) => appReachesFeatureFile(program, checker, hfs, app.name, featurePrefix, rel))
     const result = reachedByRest && !nonRestHttpApps.some((app) => appReachesFeatureFile(program, checker, hfs, app.name, featurePrefix, rel))
-    byFile.set(rel, result)
     return result
+    }, rel)
 }

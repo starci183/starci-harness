@@ -95,6 +95,11 @@ test('the list runner lints the list with the ESLint of the side in one process 
   assert.deepEqual([...byName.keys()].sort(), ['bad.js', 'good.js']);
   assert.deepEqual(byName.get('bad.js'), ['no-debugger']);
   assert.deepEqual(byName.get('good.js'), []);
+  // A route removed after selection cannot silently turn into its sibling via glob expansion.
+  fs.writeFileSync(path.join(cwd, 'i.js'), 'debugger;\n');
+  const missing = await runLinter({ cwd, pkg: 'eslint', bin: 'eslint', args: ['--format', 'json'], list: ['[id].js'] }, nativeTestNode);
+  assert.ok(missing.error);
+  assert.equal(missing.results?.length ?? 0, 0);
 });
 
 test('files that owe some rules only are judged by these alone, each group by its own, with the types or without them, and every other file whole', async (context) => {
@@ -126,11 +131,11 @@ test('what a rule was handed of other files lies beside the findings of the file
   // the note a canon writes: linted file, rule, then the files by their absolute paths
   fs.writeFileSync(path.join(cwd, 'eslint.config.mjs'), `const posix = (file) => file.replaceAll('\\\\', '/');
 const reads = (globalThis[Symbol.for('starci.foreign-reads')] ??= new Map());
-const goes = { create: (context) => { if (context.filename.endsWith('a.js')) reads.set(posix(context.filename), new Map([[context.id, new Set([posix(import.meta.dirname) + '/lib/b.js', posix(import.meta.dirname) + '/../kit/c.js', '*'])]])); return {}; } };
+const goes = { create: (context) => { if (context.filename.endsWith('a.js')) reads.set(posix(context.filename), new Map([[context.id, new Set([posix(import.meta.dirname) + '/lib/b.js', posix(import.meta.dirname) + '/../kit/c.js', '*', '?{"paths":["**/lib/*.js"]}'])]])); return {}; } };
 export default [{ files: ['**/*.js'], plugins: { x: { rules: { goes } } }, rules: { 'x/goes': 'error' } }];
 `);
   for (const file of ['a.js', 'free.js']) fs.writeFileSync(path.join(cwd, file), 'export const value = 1;\n');
-  const journal = path.join(cwd, 'journal.jsonl'), notes = { 'x/goes': ['*', '../kit/c.js', 'lib/b.js'] };
+  const journal = path.join(cwd, 'journal.jsonl'), notes = { 'x/goes': ['*', '../kit/c.js', '?{"paths":["**/lib/*.js"]}', 'lib/b.js'] };
   const linted = await runLinter({ cwd, pkg: 'eslint', bin: 'eslint', args: ['--format', 'json'], list: ['a.js', 'free.js'], stream: { file: journal, batch: 1 } }, nativeTestNode);
   assert.deepEqual((linted.results ?? []).map((result) => [path.basename(result.filePath), result['foreign']]), [['a.js', notes], ['free.js', {}]]);
   assert.deepEqual(fs.readFileSync(journal, 'utf8').trim().split('\n').map((line) => { const { key, foreign } = JSON.parse(line) as { key: string; foreign: object }; return [key, foreign]; }), [['a.js', notes], ['free.js', {}]]);

@@ -319,7 +319,7 @@ function ciJobSettings(declaration: Declaration, source: CiSource | undefined, s
  */
 export function verifyShards(scopes: readonly string[], off: Partial<Record<ProfileGate, string>> = {}): string {
   // A gate the app declares off writes no records, so the nightly verify has no shard for it.
-  const gates = ['hfs', 'secrets', 'format', 'db', 'types', 'test'].filter((gate) => off[gate as ProfileGate] === undefined);
+  const gates = ['hfs', 'secrets', 'format', 'types', 'test'].filter((gate) => off[gate as ProfileGate] === undefined);
   return [...gates.map((gate) => `--gate ${gate}`), ...(off.lint === undefined ? scopes.map((side) => `--gate lint --side ${side}`) : [])].map((args) => `          - ${JSON.stringify(args)}`).join(String.fromCharCode(10));
 }
 
@@ -373,8 +373,12 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
     // The coverage judgement alone over the merged report: the fast and lint jobs already ran every other rule of the app check.
     ciCoverageProof: run('coverage', exampleCommand(source, 'npx starci app coverage verify ' + lcovReport)),
     // An app with an entity list also checks its entities against the schema its migrations build, in the build job (a runner with Docker).
-    // The db gate never switches off; with the build off no step before it builds the root packages its drift check reads, so it builds them itself.
-    ciDatabaseLint: exampleCommand(source, (off.build === undefined ? '' : modulesFirst) + ((source?.files ?? []).includes(ENTITY_LIST.slice('be/'.length)) ? 'npm run db:lint && npx starci app db drift' : 'npm run db:lint')),
+    ciDatabaseDrift: (source?.files ?? []).includes(ENTITY_LIST.slice('be/'.length)) ? [
+      '      - name: database migration checks',
+      '        run: ' + exampleCommand(source, (off.build === undefined ? '' : modulesFirst) + 'npx starci app db drift'),
+      '        env:',
+      '          NODE_OPTIONS: ' + settings.nodeOptions,
+    ].join('\n') : '',
     // The production audit is `starci app audit` (audit/cli.mts): it runs `npm audit --omit=dev --json` and judges the report against the time-boxed exceptions of .starcistacks/security/audit-exceptions.yaml (contexts/lane/lint/audit-exception.yaml); CI and the pre-push parity run this one command.
     auditCommand: run('audit', `npx --no-install starci app audit${audit.omitDev ? ' --omit-dev' : ''} --level=${audit.level}`),
     sonarTokenSecret: sonar?.token ?? 'SONAR_TOKEN',

@@ -6,7 +6,7 @@ import test from "node:test"
 import { RuleTester } from "eslint"
 import tsParser from "@typescript-eslint/parser"
 import { projectFixture } from "../../eslint-canon-be/fixtures/project/tester.ts"
-import { clientFetchHasSignal, fetchOnlyInApiClient, noSharedTransportState } from "./transport.ts"
+import { clientFetchHasSignal, noSharedTransportState } from "./transport.ts"
 import { noDataFetchInEffect } from "./hygiene.ts"
 import { rules as localeRules } from "./served-locale.ts"
 import { rules as graphRules } from "./project-graph.ts"
@@ -42,10 +42,6 @@ test(`R50 accepts owned transport shapes and rejects unowned requests, state or 
     languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" },
     settings: { starci: { hfs } },
   }))
-  tester.run("fetch-only-in-api-client", fetchOnlyInApiClient, {
-    valid: [{ filename: CLIENT, code: "const response = await fetch(url, { signal })" }],
-    invalid: [{ filename: HOOK, code: "const response = await fetch(url)", errors: [{ messageId: "outside" }] }],
-  })
   tester.run("client-fetch-has-signal", clientFetchHasSignal, {
     valid: [{ filename: CLIENT, code: "fetch(url, { signal: AbortSignal.timeout(8000) })" }],
     invalid: [{ filename: CLIENT, code: "fetch(url)", errors: [{ messageId: "signal" }] }],

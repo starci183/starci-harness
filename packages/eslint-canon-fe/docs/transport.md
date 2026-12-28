@@ -6,28 +6,6 @@ One front end, one API layer, one result vocabulary (every app). The API layer i
 
 Every rule below is an error in `starciFeConfig`; none can be switched off or suppressed inline.
 
-## `starci-fe/fetch-only-in-api-client`
-
-`fetch` (and `Request`, `EventSource`, `navigator.sendBeacon`) lives in the API layer (`modules/api`, or the shared api package). The global is found by scope resolution: `fetch(...)`, `globalThis.fetch`, `window.fetch`, `self.fetch`, `const f = fetch` and `const { fetch } = globalThis` all count, a local or imported `fetch` does not. The canonical transports are placed by module specifier (`import`, `export ... from`, `import()` and `require`): `@apollo/client` only in the API layer, `axios` only in its REST calls (`modules/api/rest/`), `socket.io-client` only in `hooks/socketio/` (`placed`). Another HTTP library (got, undici, ofetch, `@apollo/server`, ...) is refused everywhere (`library`); one the fe-stack catalog forbids by name (ky, graphql-request, urql, ...) is `fe-stack-import`'s finding.
-
-**Invalid** (`src/hooks/project/useProject.ts`)
-
-```ts
-const r = await fetch(url)
-```
-
-**Valid** (`src/hooks/swr/api/graphql/queries/useQueryProjectSwr.ts`)
-
-```ts
-const swr = useSWR([QUERY_PROJECT_SWR_KEY, id], () => queryProject({ request: { id } }))
-```
-
-**Finding code:** `FE_TRANSPORT_OWNER`
-
-**Why:** `<file>` reaches the back end outside the API layer: `fetch` (or `Request`, `EventSource`, `sendBeacon`, another HTTP library) outside `modules/api`, or Apollo, axios or socket.io-client outside its home (`modules/api`, `modules/api/rest`, `hooks/socketio`).
-
-**Fix:** Call an operation of `modules/api` (Apollo GraphQL, or axios in `modules/api/rest`) through its SWR hook in `hooks/swr`; listen to realtime through `hooks/socketio`.
-
 ## `starci-fe/client-fetch-has-signal`
 
 Every `fetch` in the API layer (`modules/api`: a custom fetch handed to the Apollo http link, a raw call) passes an AbortSignal (timeout or caller).

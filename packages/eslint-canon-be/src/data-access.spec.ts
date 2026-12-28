@@ -9,16 +9,7 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import {
-    mustInjectEntityManager,
-    namedEntityManagerOnly,
-    noEagerRelation,
-    noExternalCallInTransaction,
-    noInjectedRepository,
-    noOuterManagerInTransaction,
-    requireEntityTableName,
-    rules,
-} from "./data-access.ts"
+import { namedEntityManagerOnly, noEagerRelation, noExternalCallInTransaction, noOuterManagerInTransaction, rules } from "./data-access.ts"
 import { at, typedTester } from "../fixtures/typed/tester.ts"
 
 const tester = typedTester()
@@ -37,36 +28,6 @@ const constructorOf = (parameter: string) => `${TYPEORM}class S { constructor(${
 
 test("every rule this law declares is exported under its published name", () => {
     for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
-})
-
-test("R83: an injected manager carries the named injector of a declared connection", () => {
-  assert.doesNotThrow(() => {
-      tester.run("must-inject-entity-manager", mustInjectEntityManager, {
-          valid: [
-              { filename: HANDLER, code: constructorOf("@InjectEntityManagerOf('core') private readonly entityManager: EntityManager") },
-              { filename: HANDLER, code: constructorOf("@InjectEntityManagerOf('core') readonly entityManager: EntityManager") },
-              // not a manager
-              { filename: HANDLER, code: `${TYPEORM}class S { constructor(private readonly clock: Date) {} }` },
-              // not a constructor
-              { filename: HANDLER, code: `${TYPEORM}class S { run(manager: EntityManager) { return manager } }` },
-          ],
-          invalid: [
-              { filename: HANDLER, code: constructorOf("private readonly entityManager: EntityManager"), errors: [{ messageId: "undecorated" }] },
-              { filename: HANDLER, code: constructorOf("entityManager: EntityManager"), errors: [{ messageId: "undecorated" }] },
-              // a lookalike is not a declared connection's injector
-              { filename: HANDLER, code: constructorOf("@InjectFooEntityManager() private readonly entityManager: EntityManager"), errors: [{ messageId: "undecorated" }] },
-              // the library decorator names no connection here
-              { filename: HANDLER, code: constructorOf("@InjectEntityManager() private readonly entityManager: EntityManager"), errors: [{ messageId: "undecorated" }] },
-              { filename: HANDLER, code: constructorOf("@Inject(TOKEN) private readonly entityManager: EntityManager"), errors: [{ messageId: "undecorated" }] },
-              // the injector name is right but for another connection than any declared
-              { filename: HANDLER, code: constructorOf("@InjectAgentosEntityManager() private readonly entityManager: EntityManager"), errors: [{ messageId: "undecorated" }] },
-              // an alias of the type is the same type
-              { filename: HANDLER, code: `${TYPEORM}type Db = EntityManager\nclass S { constructor(private readonly db: Db) {} }`, errors: [{ messageId: "undecorated" }] },
-              // a spec is not exempt
-              { filename: HANDLER_SPEC, code: constructorOf("private readonly entityManager: EntityManager"), errors: [{ messageId: "undecorated" }] },
-          ],
-      })
-  })
 })
 
 test("R83: no property injection, no injected DataSource or QueryRunner outside the platform database capability, no getRepository", () => {
@@ -90,81 +51,19 @@ test("R83: no property injection, no injected DataSource or QueryRunner outside 
               { filename: SERVICE, code: `${TYPEORM}export const run = (manager: EntityManager): Promise<unknown> => manager.query("select 1")` },
           ],
           invalid: [
-              // a TypeORM migration class is no exception, in a service or in persistence/migrations/: the schema changes by SQL files
-              { filename: SERVICE, code: `import { MigrationInterface, QueryRunner } from "typeorm"\nexport class CreateOrders implements MigrationInterface {\n up(runner: QueryRunner): Promise<void> { return runner.query("select 1").then(() => undefined) }\n down(runner: QueryRunner): Promise<void> { return runner.query("select 1").then(() => undefined) } }`, errors: [{ messageId: "exposed" }, { messageId: "exposed" }] },
-              { filename: at("src/modules/domain/order/persistence/migrations/1730000000000-create-orders.ts"), code: `${TYPEORM}export const up = (runner: QueryRunner) => runner.query("select 1")`, errors: [{ messageId: "exposed" }] },
-              { filename: HANDLER, code: `${TYPEORM}class S { @InjectEntityManagerOf("core") private readonly entityManager: EntityManager }`, errors: [{ messageId: "property" }] },
-              { filename: HANDLER, code: `${TYPEORM}class S { private readonly dataSource!: DataSource }`, errors: [{ messageId: "property" }] },
-              { filename: HANDLER, code: constructorOf("private readonly dataSource: DataSource"), errors: [{ messageId: "infra" }] },
-              { filename: SERVICE, code: constructorOf("@InjectDataSource() private readonly source: DataSource"), errors: [{ messageId: "infra" }] },
-              { filename: SERVICE, code: constructorOf("private readonly runner: QueryRunner"), errors: [{ messageId: "infra" }] },
-              // an alias of the type is the same type
-              { filename: SERVICE, code: `${TYPEORM}type Source = DataSource\nclass S { constructor(private readonly source: Source) {} }`, errors: [{ messageId: "exposed" }, { messageId: "infra" }] },
               { filename: HANDLER, code: `${TYPEORM}declare const manager: EntityManager\nmanager.getRepository(OrderEntity)`, errors: [{ messageId: "getRepository" }] },
-              { filename: HANDLER, code: `${TYPEORM}declare const source: DataSource\nsource.getRepository(OrderEntity)`, errors: [{ messageId: "exposed" }, { messageId: "getRepository" }] },
+              { filename: HANDLER, code: `${TYPEORM}declare const source: DataSource\nsource.getRepository(OrderEntity)`, errors: [{ messageId: "getRepository" }] },
               // a renamed receiver is still the manager
               { filename: HANDLER, code: `${TYPEORM}declare const manager: EntityManager\nconst db = manager\ndb.getRepository(OrderEntity)`, errors: [{ messageId: "getRepository" }] },
               // a spec is not exempt
-              { filename: HANDLER_SPEC, code: `${TYPEORM}declare const source: DataSource\nsource.getRepository(OrderEntity)`, errors: [{ messageId: "exposed" }, { messageId: "getRepository" }] },
-              { filename: HANDLER_SPEC, code: constructorOf("private readonly source: DataSource"), errors: [{ messageId: "infra" }] },
-              // an e2e spec takes the fixture's EntityManager, never a DataSource of its own
-              { filename: E2E_SPEC, code: constructorOf("private readonly source: DataSource"), errors: [{ messageId: "infra" }] },
+              { filename: HANDLER_SPEC, code: `${TYPEORM}declare const source: DataSource\nsource.getRepository(OrderEntity)`, errors: [{ messageId: "getRepository" }] },
               { filename: E2E_SPEC, code: `${TYPEORM}declare const source: DataSource
-  source.getRepository(OrderEntity)`, errors: [{ messageId: "exposed" }, { messageId: "getRepository" }] },
+  source.getRepository(OrderEntity)`, errors: [{ messageId: "getRepository" }] },
               // the bootstrap may hold a DataSource but still never binds a repository
               { filename: E2E_WORLD, code: `${TYPEORM}declare const source: DataSource
   source.getRepository(OrderEntity)`, errors: [{ messageId: "getRepository" }] },
-              // a wrapper service that exposes a DataSource is the same door: its return type, an awaited use, a class that receives it
-              { filename: SERVICE, code: `${TYPEORM}export class ConnectionService { connect(): Promise<DataSource> { return Promise.reject(new Error("x")) } }`, errors: [{ messageId: "exposed" }] },
               { filename: SERVICE, code: `${TYPEORM}declare const wrapper: { connect(): Promise<DataSource> }
-  export const use = async () => { const source = await wrapper.connect(); return source }`, errors: [{ messageId: "exposed" }, { messageId: "exposed" }] },
-              { filename: SERVICE, code: `${TYPEORM}export const acquire = (): DataSource | null => null`, errors: [{ messageId: "exposed" }] },
-              { filename: SERVICE, code: `${TYPEORM}export class Wrapper { constructor(private readonly source: DataSource | null) {} }`, errors: [{ messageId: "infra" }] },
-              { filename: HANDLER, code: `${TYPEORM}export class ConnectionService { open(): Promise<DataSource> { return Promise.reject(new Error("x")) } }
-  export class H { constructor(private readonly connection: ConnectionService) {} }`, errors: [{ messageId: "exposed" }, { messageId: "wrapper" }] },
-              // a token bound to a connection, by value or by factory, outside the database capability
-              { filename: SERVICE, code: `${TYPEORM}declare const source: DataSource
-  export const p = { provide: "POSTGRES_DATA_SOURCE", useValue: source }`, errors: [{ messageId: "exposed" }, { messageId: "token" }] },
-              { filename: SERVICE, code: `${TYPEORM}export const p = { provide: "POSTGRES_DATA_SOURCE", useFactory: () => new DataSource({ type: "postgres" }) }`, errors: [{ messageId: "token" }] },
-              { filename: SERVICE, code: `${TYPEORM}export const p = { provide: "POSTGRES_DATA_SOURCE", useFactory: async () => new DataSource({ type: "postgres" }) }`, errors: [{ messageId: "token" }] },
-          ],
-      })
-  })
-})
-
-test("R83: persistence never arrives as a repository", () => {
-  assert.doesNotThrow(() => {
-      tester.run("no-injected-repository", noInjectedRepository, {
-          valid: [
-              { filename: HANDLER, code: constructorOf("@InjectEntityManagerOf('core') private readonly entityManager: EntityManager") },
-              // a class that only shares the name
-              { filename: HANDLER, code: "class Repository<T> {}\nclass S { constructor(private readonly repository: Repository<string>) {} }" },
-          ],
-          invalid: [
-              // the decorator and the type are one finding, reported once
-              { filename: HANDLER, code: constructorOf("@InjectRepository(OrderEntity) private readonly repository: Repository<OrderEntity>"), errors: [{ messageId: "repo" }] },
-              { filename: HANDLER, code: constructorOf("private readonly repository: Repository<OrderEntity>"), errors: [{ messageId: "repo" }] },
-              { filename: HANDLER, code: constructorOf("private readonly tree: TreeRepository<OrderEntity>"), errors: [{ messageId: "repo" }] },
-              { filename: HANDLER, code: `${TYPEORM}class S { private repository!: Repository<OrderEntity> }`, errors: [{ messageId: "repo" }] },
-              { filename: HANDLER, code: `${TYPEORM}type Repo = Repository<OrderEntity>\nclass S { constructor(private readonly repository: Repo) {} }`, errors: [{ messageId: "repo" }, { messageId: "repo" }] },
-              { filename: HANDLER_SPEC, code: constructorOf("private readonly repository: Repository<OrderEntity>"), errors: [{ messageId: "repo" }] },
-              { filename: DATABASE_MODULE, code: 'import { TypeOrmModule } from "@nestjs/typeorm"\nconst m = TypeOrmModule.forFeature([])', errors: [{ messageId: "forFeature" }] },
-          ],
-      })
-  })
-})
-
-test("contexts/code/be/persistence/entity.yaml: an entity names its table", () => {
-  assert.doesNotThrow(() => {
-      tester.run("require-entity-table-name", requireEntityTableName, {
-          valid: [
-              { filename: ENTITY, code: '@Entity("cart_items") class CartItemEntity {}' },
-              { filename: ENTITY, code: '@Entity({ name: "cart_items", schema: "billing" }) class CartItemEntity {}' },
-              { filename: ENTITY, code: "@Injectable() class Service {}" },
-          ],
-          invalid: [
-              { filename: ENTITY, code: "@Entity() class CartItemEntity {}", errors: [{ messageId: "inferred" }] },
-              { filename: ENTITY, code: '@Entity({ schema: "billing" }) class CartItemEntity {}', errors: [{ messageId: "inferred" }] },
+  export const use = async () => { const source = await wrapper.connect(); return source }`, errors: [{ messageId: "exposed" }] },
           ],
       })
   })

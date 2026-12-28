@@ -6,7 +6,9 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { judgeRun, launchersOf, readRuns, reapRuns, type ProcessId, type ReapProbe, type RunRecord } from "./runs.js"
+import { borrowReading } from "../host-reader.js"
+import type { HostProcess } from "../process-table.js"
+import { judgeRun, launchersOf, readRuns, reapRuns, registerRun, type ProcessId, type ReapProbe, type RunRecord } from "./runs.js"
 
 const MIN = 60_000
 const NOW = Date.parse("2026-11-23T10:00:00Z")
@@ -75,4 +77,48 @@ void test("a reap drops finished records, stamps a new orphan, and stops an orph
     assert.deepEqual(left, [12, 15], "the finished run 11 and the stopped 13 are gone; 12 is stamped, 15 is live")
     assert.ok(readRuns(root).find((one) => one.pid === 12)?.launcherGoneAt !== undefined, "the new orphan is stamped")
     assert.match(readFileSync(join(root, "_reap.log"), "utf8"), /stopped run pid 13 "run 13"/u)
+})
+
+/** A process as the host has it: pid, parent and start (epoch ms). */
+type Row = readonly [pid: number, ppid: number, startedMs: number]
+
+const listed = (rows: readonly Row[]): HostProcess[] => rows.map(([pid, ppid, startedMs]) => ({ pid, ppid, startedMs, name: "node.exe", workingSetMb: 1, commandLine: "", cpuMs: 0, cwd: null }))
+
+/** The same rows as a helper's `table` answer. */
+const answered = (rows: readonly Row[]): string => ["1000,100", ...rows.map(([pid, ppid, startedMs]) => [pid, ppid, 1_048_576, (BigInt(startedMs) + 11_644_473_600_000n) * 10_000n, 0].join(","))].join("|")
+
+void test("a run is recorded from a lent reading as from the listing, and listed when the reading lacks this process", async (t) => {
+    const root = mkdtempSync(join(tmpdir(), "starci-runs-"))
+    const ci = process.env.CI
+    delete process.env.CI
+    t.after(() => {
+        if (ci !== undefined) process.env.CI = ci
+        rmSync(root, { recursive: true, force: true })
+    })
+    const parent = process.ppid
+    const table: Row[] = [[process.pid, parent, 3000], [parent, 70001, 2000], [70001, 4, 1000]]
+    let listings = 0
+    const list = (): Promise<HostProcess[]> => {
+        listings += 1
+        return Promise.resolve(listed(table))
+    }
+    const recorded = async (platform: NodeJS.Platform): Promise<RunRecord> => {
+        const run = await registerRun(root, "a check", "x", { platform, list })
+        const [record] = readRuns(root) as [RunRecord]
+        run.done()
+        return { ...record, at: "" }
+    }
+    const fromListing = await recorded("linux")
+    assert.deepEqual(fromListing.launchers, [{ pid: parent, startMs: 2000 }, { pid: 70001, startMs: 1000 }])
+    assert.equal(listings, 1)
+    const now = Date.now()
+    assert.equal(borrowReading({ askedMs: now - 2, line: answered(table) }, 60_000), true)
+    assert.deepEqual(await recorded("win32"), fromListing)
+    assert.equal(listings, 1, "the lent reading made the record")
+    assert.equal(borrowReading({ askedMs: now - 1, line: answered(table.slice(1)) }, 60_000), true)
+    assert.deepEqual(await recorded("win32"), fromListing)
+    assert.equal(listings, 2, "a reading without this process is not used")
+    assert.equal(borrowReading({ askedMs: now, line: answered([[process.pid, parent + 4, 3000], ...table.slice(1)]) }, 60_000), true)
+    assert.deepEqual(await recorded("win32"), fromListing)
+    assert.equal(listings, 3, "nor one where this pid has another parent: an earlier process of the pid")
 })

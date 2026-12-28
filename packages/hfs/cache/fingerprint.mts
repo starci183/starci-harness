@@ -24,7 +24,7 @@ const extensionLintInput = (file: string): boolean => file === 'ext/manifest.jso
 const CONFIG_NAME = /^(hfs\.json|package\.json|tsconfig[^/]*\.json|eslint\.config\.mjs|stylelint\.config\.mjs|jest\.config\.[cm]?[jt]s|jest\.config\.json|\.prettierrc[^/]*|prettier\.config\.[cm]?[jt]s|\.prettierignore|\.editorconfig|sonar-project\.properties|codecov\.yml)$/;
 
 /** The families the code of `@starci/hfs` computes: a new hfs re-runs these and no other. The CLI that runs it computes none of their records. */
-const HFS_RUN: readonly FamilyId[] = ['uiaudit']; // hfs, secrets, wiring and db key on the code of their own judge and on what each of them read
+const HFS_RUN: readonly FamilyId[] = ['uiaudit']; // hfs, secrets and wiring key on the code of their own judge and on what each of them read
 
 /**
  * The pure-data files of `@starci/hfs` that are parts of their own, by part name, with the families whose cached records read them. The package's source digest
@@ -123,7 +123,7 @@ const HELD_BY_KEY: Partial<Record<FamilyId, RegExp>> = {
   lint: /^(?:hfs|pkg:@starci\/(?:hfs|eslint-canon-be|eslint-canon-fe|eslint-grammar|stylelint-canon|tsconfig)|shape:.*|scripts:.*|file:hfs\.json|file:(?:.*\/)?tsconfig[^/]*\.json)$/u,
 };
 
-function familiesReading(name: string): readonly FamilyId[] {
+export function familiesReading(name: string): readonly FamilyId[] {
   if (name === 'cache-format') return FAMILIES;
   if (name.startsWith('cache-format:')) {
     const owner = FAMILIES.find((family) => name === `cache-format:${family}`);
@@ -315,6 +315,7 @@ export function computeFingerprint({ root, tracked, hfsDir = fileURLToPath(new U
   let registryOnly = true;
   const add = (name: string, value: string): void => void parts.push({ name, sha256: hashText(value) });
   add('cache-format', JSON.stringify(RECORD_SHAPE));
+  for (const family of ['lint', 'hfs']) add(`cache-format:${family}`, 'architecture-in-hfs-v1');
   for (const family of ['types', 'test', 'wiring']) add(`cache-format:${family}`, JSON.stringify(READS_SHAPE));
   add('node', nodeVersion.split('.')[0] ?? nodeVersion);
   const hfsManifest = readJson(path.join(hfsDir, 'package.json'));

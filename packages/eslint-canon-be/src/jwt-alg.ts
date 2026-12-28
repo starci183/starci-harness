@@ -4,6 +4,7 @@ import { typed } from "./lib/types.ts"
 import { isDeclarationFile } from "./lib/path.ts"
 import { jwtPolicyProblems } from "@starci/hfs/runtime/scripts/hfs/architecture/jwt-ast.mjs"
 import type { Recommended, RuleModule, Rules } from "./lib/rule.ts"
+import { declarationsOf } from "./lib/foreign.ts"
 
 /** The text of a module specifier (a string literal), or undefined for any other expression. */
 const specifierText = (specifier: ts.Expression) => ("text" in specifier ? specifier.text : undefined)
@@ -14,10 +15,10 @@ const joseVerifier = (checker: ts.TypeChecker, expression: ts.Node | undefined, 
     seen.add(expression)
     if (ts.isPropertyAccessExpression(expression)) {
         if (expression.name.text !== "jwtVerify") return false
-        return checker.getSymbolAtLocation(expression.expression)?.declarations?.some(declaration =>
+        return declarationsOf(checker.getSymbolAtLocation(expression.expression)).some(declaration =>
             ts.isNamespaceImport(declaration) && specifierText(declaration.parent.parent.moduleSpecifier) === "jose") ?? false
     }
-    return checker.getSymbolAtLocation(expression)?.declarations?.some(declaration => {
+    return declarationsOf(checker.getSymbolAtLocation(expression)).some(declaration => {
         if (ts.isImportSpecifier(declaration)) return (declaration.propertyName ?? declaration.name).text === "jwtVerify"
             && specifierText(declaration.parent.parent.parent.moduleSpecifier) === "jose"
         return ts.isVariableDeclaration(declaration) && declaration.initializer && joseVerifier(checker, declaration.initializer, seen)

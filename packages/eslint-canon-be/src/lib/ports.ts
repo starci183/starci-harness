@@ -14,6 +14,7 @@ import type { Context } from "./rule.ts"
 import type { HfsView } from "./hfs.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { Node } from "./rule.ts"
+import { declarationsOf, sourceFileOf, valueDeclarationOf } from "./foreign.ts"
 
 /** The last segment of a forward-slash path. */
 export const baseName = (file: string): string => String(file).replace(/\\/g, "/").split("/").pop() ?? ""
@@ -105,9 +106,9 @@ export const enumsOf = (context: Context, node: Node): { name: string; file: str
     const found: { name: string; file: string }[] = []
     for (const part of parts) {
         const symbol = part.getSymbol?.()
-        const owner = enumOf(symbol?.valueDeclaration ?? symbol?.declarations?.[0])
+        const owner = enumOf(valueDeclarationOf(symbol) ?? declarationsOf(symbol)[0])
         if (!owner) return null
-        found.push({ name: owner.name.text, file: String(owner.getSourceFile().fileName).replace(/\\/g, "/") })
+        found.push({ name: owner.name.text, file: String(sourceFileOf(owner).fileName).replace(/\\/g, "/") })
     }
     return found.length > 0 ? found : null
 }
@@ -124,7 +125,7 @@ export const enumMemberOf = (context: Context, node: Node): { enumName: string; 
     const tsNode = toTs(node)
     if (!tsNode) return null
     const symbol = checker.getTypeAtLocation(tsNode).getSymbol?.()
-    const declaration = symbol?.valueDeclaration ?? symbol?.declarations?.[0]
+    const declaration = valueDeclarationOf(symbol) ?? declarationsOf(symbol)[0]
     if (!declaration || !ts.isEnumMember(declaration)) return null
     return { enumName: declaration.parent.name.text, member: declaration.name.getText() }
 }

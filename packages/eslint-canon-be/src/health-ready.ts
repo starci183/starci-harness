@@ -3,9 +3,8 @@ import fs from "node:fs"
 import path from "node:path"
 import tsParser from "@typescript-eslint/parser"
 import type { TSESTree } from "@typescript-eslint/utils"
-import { appRoleOf } from "./lib/app-roles.ts"
+import { noteFile, noteSources } from "./lib/foreign.ts"
 import { hfsOf } from "./lib/hfs.ts"
-import { isHttpServingApp } from "./lib/transport-slots.ts"
 import { decoratorName, keyName, paramParts, staticText, walk } from "./lib/ast.ts"
 import { decoratorArguments } from "./lib/import-source.ts"
 import { isNode, type Node, type Recommended, type RuleModule, type Rules } from "./lib/rule.ts"
@@ -50,18 +49,7 @@ interface InjectedCall {
     readonly type: string | null | undefined
 }
 
-/** The exported names a file is followed for (`undefined` follows every export). */
-type Wanted = ReadonlyArray<string | null> | undefined
-
-/** A file of the import closure and the names it is followed for. */
-interface Target {
-    readonly filename: string
-    readonly wanted: Wanted
-}
-
 type Wrapper = TSESTree.TSAsExpression | TSESTree.TSNonNullExpression | TSESTree.ChainExpression | TSESTree.TSSatisfiesExpression
-
-const WIRING_FIELDS: ReadonlyArray<string | null> = ["imports", "controllers"]
 
 const isWrapper = (node: Node | null | undefined): node is Wrapper =>
     node?.type === "TSAsExpression" || node?.type === "TSNonNullExpression" || node?.type === "ChainExpression" || node?.type === "TSSatisfiesExpression"
@@ -151,10 +139,20 @@ function sourcePath(source: string, filename: string, root: string): string | nu
     if (source.startsWith("@modules/")) base = path.join(root, "src/modules", source.slice(9))
     if (source.startsWith("@features/")) base = path.join(root, "src/features", source.slice(10))
     if (!base || path.relative(root, base).startsWith("..")) return null
-    return [base, `${base}.ts`, path.join(base, "index.ts")].find((candidate) => fs.existsSync(candidate) && fs.statSync(candidate).isFile()) ?? null
+    return [base, `${base}.ts`, path.join(base, "index.ts")].find((candidate) => {
+        noteFile(candidate)
+        return fs.existsSync(candidate) && fs.statSync(candidate).isFile()
+    }) ?? null
+}
+
+/** The module files of a folder, read by hand: the folder is noted as a query, so one added to it is asked about again. */
+const moduleFilesIn = (directory: string, root: string): string[] => {
+    noteSources({ paths: [["**", ...path.relative(root, directory).split(path.sep), "*.module.ts"].filter(Boolean).join("/")] })
+    return fs.readdirSync(directory).filter((name) => name.endsWith(".module.ts"))
 }
 
 function readProgram(filename: string): TSESTree.Program | null {
+    noteFile(filename)
     try { return tsParser.parse(fs.readFileSync(filename, "utf8"), { sourceType: "module", ecmaVersion: "latest" }) } catch { return null }
 }
 
@@ -288,7 +286,7 @@ function timerBinding(dependency: InjectedCall, contract: Found, source: Source)
     const token = timerToken(dependency.name, source)
     if (!token) return false
     const directory = path.dirname(contract.filename)
-    for (const entry of fs.readdirSync(directory).filter((name) => name.endsWith(".module.ts"))) {
+    for (const entry of moduleFilesIn(directory, source.root)) {
         const filename = path.join(directory, entry)
         const program = readProgram(filename)
         if (!program) continue
@@ -466,7 +464,7 @@ function routeModules(controller: NamedClass, source: Source): Source[] {
     const roots: Source[] = []
     let directory = path.dirname(source.filename)
     while (!path.relative(source.root, directory).startsWith("..")) {
-        for (const entry of fs.readdirSync(directory).filter((name) => name.endsWith(".module.ts"))) {
+        for (const entry of moduleFilesIn(directory, source.root)) {
             const filename = path.join(directory, entry)
             const program = readProgram(filename)
             if (!program) continue
@@ -594,109 +592,5 @@ export const readyReal: RuleModule = {
     },
 }
 
-/** Follow the app's local import closure; unused imports do not install a health transport. */
-function wiringNames(program: TSESTree.Program, wanted: Wanted): Set<string | null> {
-    const used = new Set<string | null>()
-    const bindings = bindingsOf(program)
-    const collect = (node: Node | null | undefined): void => { for (const entry of expandedNodes(node, bindings)) if (entry.type === "Identifier") used.add(entry.name) }
-    const moduleObject = (node: Node | null | undefined): void => {
-        if (node?.type !== "ObjectExpression") return
-        for (const property of node.properties) if (WIRING_FIELDS.includes(keyName(propertyKey(property)))) collect(property.type === "Property" ? property.value : undefined)
-    }
-    for (const controller of classesOf(program).values()) {
-        if (wanted?.includes(controller.id.name) === false) continue
-        const module = controller.decorators?.find((entry) => decoratorName(entry) === "Module")
-        moduleObject(decoratorArguments(module)[0])
-        for (const method of methodsOf(controller).filter((entry) => entry.static)) walk(method.value.body, (node) => {
-            if (node.type === "ReturnStatement" && node.argument?.type === "ObjectExpression" && node.argument.properties.some((entry) => keyName(propertyKey(entry)) === "module")) moduleObject(node.argument)
-        })
-    }
-    walk(program, (node) => {
-        if (node.type === "VariableDeclarator") {
-            const id = nameOf(node.id)
-            if (id !== undefined && wanted?.includes(id)) collect(node.init)
-        }
-        if (node.type === "FunctionDeclaration") {
-            const id = nameOf(node.id)
-            if (id !== undefined && wanted?.includes(id)) collect(node.body)
-        }
-        if (node.type === "ExportNamedDeclaration" && !node.source) for (const specifier of node.specifiers) if (!wanted || wanted.includes(keyName(specifier.exported))) used.add(keyName(specifier.local))
-    })
-    return used
-}
-
-function importedTargets(program: TSESTree.Program, filename: string, root: string, used: ReadonlySet<string | null>): Target[] {
-    const targets: Target[] = []
-    for (const entry of program.body) {
-        if (entry.type !== "ImportDeclaration") continue
-        if (entry.importKind === "type" || !entry.specifiers.some((specifier) => used.has(specifier.local.name))) continue
-        const target = sourcePath(entry.source.value, filename, root)
-        const imported = entry.specifiers.filter((specifier) => used.has(specifier.local.name)).map((specifier) => keyName(importedNode(specifier)) ?? specifier.local.name)
-        if (target) targets.push({ filename: target, wanted: imported })
-    }
-    return targets
-}
-
-function exportedTargets(program: TSESTree.Program, filename: string, root: string, wanted: Wanted): Target[] {
-    const targets: Target[] = []
-    for (const entry of program.body) {
-        if (entry.type !== "ExportNamedDeclaration" && entry.type !== "ExportAllDeclaration") continue
-        if (!entry.source || entry.exportKind === "type") continue
-        const target = sourcePath(entry.source.value, filename, root)
-        const exported = entry.type === "ExportAllDeclaration" ? wanted : entry.specifiers.filter((specifier) => !wanted || wanted.includes(keyName(specifier.exported))).map((specifier) => keyName(specifier.local))
-        if (target && (!exported || exported.length)) targets.push({ filename: target, wanted: exported })
-    }
-    return targets
-}
-
-function usedRoutes(program: TSESTree.Program, wanted: Wanted, used: ReadonlySet<string | null>): string[] {
-    return [...classesOf(program).values()].filter((controller) => !wanted || wanted.includes(controller.id.name) || used.has(controller.id.name))
-        .flatMap((controller) => routesOf(controller).map((entry) => entry.route))
-}
-
-function appRoutes(filename: string, root: string): Set<string> {
-    const routes = new Set<string>()
-    const pending: Target[] = [{ filename, wanted: ["AppModule"] }]
-    const visited = new Set<string>()
-    while (pending.length) {
-        const next = pending.pop()
-        if (!next) break
-        const { filename: current, wanted } = next
-        const identity = `${current}:${wanted?.join(",") ?? "*"}`
-        if (visited.has(identity)) continue
-        visited.add(identity)
-        const program = readProgram(current)
-        if (!program) continue
-        const used = wiringNames(program, wanted)
-        for (const route of usedRoutes(program, wanted, used)) routes.add(route)
-        pending.push(...importedTargets(program, current, root, used), ...exportedTargets(program, current, root, wanted))
-    }
-    return routes
-}
-
-/** Each declared API composition exposes both process-local liveness and required-dependency readiness. */
-export const healthSignals: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "BE_HEALTH_SIGNALS: every API app exposes /health/live and /health/ready." },
-        schema: [],
-        messages: { signals: "BE_HEALTH_SIGNALS: API {{app}} must register both /health/live and /health/ready in its module composition (missing {{missing}})." },
-    },
-    create(context) {
-        const hfs = hfsOf(context)
-        const filename = context.filename
-        if (appRoleOf(hfs, filename)?.entry !== "main.ts") return {}
-        const app = hfs.apps.find((entry) => entry.name === hfs.classify(filename).bindings?.app)
-        if (!app || !isHttpServingApp(app)) return {}
-        return {
-            "Program:exit"(node) {
-                const routes = appRoutes(path.join(path.dirname(filename), "app.module.ts"), hfs.repoRoot)
-                const missing = ["/health/live", "/health/ready"].filter((route) => !routes.has(route))
-                if (missing.length) context.report({ node, messageId: "signals", data: { app: app.name, missing: missing.join(", ") } })
-            },
-        }
-    },
-}
-
-export const rules = { "ready-real": readyReal, "health-signals": healthSignals } satisfies Rules
-export const recommended: Recommended = { "starci-be/ready-real": "error", "starci-be/health-signals": "error" }
+export const rules = { "ready-real": readyReal, } satisfies Rules
+export const recommended: Recommended = { "starci-be/ready-real": "error", }

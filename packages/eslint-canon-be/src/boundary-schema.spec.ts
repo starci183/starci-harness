@@ -15,20 +15,11 @@ import test from "node:test"
 import { appDeclaration } from "../fixtures/app.ts"
 import { at, BE_DECLARATION, ruleTester, TYPED_ROOT } from "../fixtures/typed/tester.ts"
 import { hfsFromDeclaration } from "./lib/hfs.ts"
-import { recommended, rules, schemaBounded, schemaFileValuesOnly, schemaPlace } from "./boundary-schema.ts"
+import { recommended, rules, schemaBounded } from "./boundary-schema.ts"
 
 const SCHEMA = at("src/modules/integrations/acme-pay/acme-pay-transactions.schema.ts")
 const SCHEMA_SPEC = at("src/modules/integrations/acme-pay/acme-pay-transactions.schema.spec.ts")
-const PLATFORM_SCHEMA = at("src/modules/platform/queue/queue-payload.schema.ts")
-const DOMAIN_SCHEMA = at("src/modules/domain/order/order-payload.schema.ts")
 const READER = at("src/modules/integrations/acme-pay/acme-pay-transactions.mapper.ts")
-const FEATURE = at("src/features/api/plan/application/create-plan.handler.ts")
-const FEATURE_SCHEMA = at("src/features/api/plan/application/create-plan.schema.ts")
-const DOOR = at("src/features/api/plan/transport/graphql/create-plan.resolver.ts")
-const DTO = at("src/features/api/plan/transport/graphql/dto/create-plan.input.ts")
-const WEBHOOK_DTO = at("src/features/webhooks/acme-pay/transport/http/dto/acme-pay.request.ts")
-const SERVICE = at("src/modules/domain/order/order.service.ts")
-const WORLD = at("src/tests/world/helper.ts")
 
 const Z = "import { z } from 'zod'\n"
 
@@ -37,7 +28,7 @@ test("every rule this law declares is exported under its published name, at erro
         assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
         assert.equal(recommended[`starci-be/${name}`], "error")
     }
-    assert.deepEqual(Object.keys(rules).sort(), ["schema-bounded", "schema-file-values-only", "schema-place"])
+    assert.deepEqual(Object.keys(rules).sort(), ["schema-bounded",])
 })
 
 const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
@@ -134,67 +125,3 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
         })
     })
   })
-
-  test(`R304: accepts owner schema files and rejects misplaced or mixed validation layers`, () => {
-    assert.doesNotThrow(() => {
-        tester.run("schema-place", schemaPlace, {
-            valid: [
-                { filename: SCHEMA, code: `${Z}export const A = z.string().max(5)` },
-                { filename: SCHEMA_SPEC, code: `${Z}export const A = z.string().max(5)` },
-                { filename: PLATFORM_SCHEMA, code: `${Z}export const A = z.string().max(5)` },
-                { filename: DOMAIN_SCHEMA, code: `${Z}export const A = z.string().max(5)` },
-                { filename: SCHEMA, code: "import { z } from 'zod/v4'\nexport const A = z.string().max(5)" },
-                // the reader imports the schema, never zod
-                { filename: READER, code: "import { AcmePayTransactions } from './acme-pay-transactions.schema'\nexport const read = (value: unknown) => AcmePayTransactions.safeParse(value)" },
-                // class-validator in a door is the other layer and owes nothing here
-                { filename: DTO, code: "import { IsString, MaxLength } from 'class-validator'\nexport class CreatePlanInput { @IsString() @MaxLength(5) name!: string }" },
-                // a module that merely mentions zod in text is not importing it
-                { filename: READER, code: "export const note = 'zod'" },
-            ],
-            invalid: [
-                { filename: DTO, code: `${Z}export const A = z.string().max(5)`, errors: [{ messageId: "door" }] },
-                { filename: DOOR, code: `${Z}export const A = z.string().max(5)`, errors: [{ messageId: "door" }] },
-                { filename: WEBHOOK_DTO, code: `${Z}export const A = z.string().max(5)`, errors: [{ messageId: "door" }] },
-                { filename: FEATURE, code: `${Z}export const A = z.string().max(5)`, errors: [{ messageId: "tier" }] },
-                // a schema file of a feature is still a feature
-                { filename: FEATURE_SCHEMA, code: `${Z}export const A = z.string().max(5)`, errors: [{ messageId: "tier" }] },
-                { filename: READER, code: `${Z}export const A = z.string().max(5)`, errors: [{ messageId: "file" }] },
-                { filename: SERVICE, code: `${Z}export const A = z.string().max(5)`, errors: [{ messageId: "file" }] },
-                { filename: WORLD, code: `${Z}export const A = z.string().max(5)`, errors: [{ messageId: "file" }] },
-                // every route to the module is a reference
-                { filename: READER, code: "export const load = () => import('zod')", errors: [{ messageId: "file" }] },
-                { filename: READER, code: "export { z } from 'zod'", errors: [{ messageId: "file" }] },
-                { filename: READER, code: "declare function require(name: string): unknown\nexport const z = require('zod')", errors: [{ messageId: "file" }] },
-                // the two layers never share a file
-                { filename: SCHEMA, code: `${Z}import { IsString } from 'class-validator'\nexport class A { @IsString() id!: string }`, errors: [{ messageId: "mixed" }] },
-                { filename: SCHEMA, code: `${Z}import { Field } from '@nestjs/graphql'\nexport const x = Field`, errors: [{ messageId: "mixed" }] },
-            ],
-        })
-    })
-  })
-
-test(`R304: a schema file holds zod values and types, nothing that runs`, () => {
-  assert.doesNotThrow(() => {
-    const code = (...rows: string[]): string => rows.join(String.fromCharCode(10))
-    const bad = (source: string, problem: string) => ({ filename: SCHEMA, code: source, errors: [{ messageId: "logic", data: { problem } }] })
-    const notZod = (name: string) => `${name} is not a zod schema (a schema file declares only zod chains and types)`
-    ruleTester({ root: TYPED_ROOT, hfs: hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT) }).run("schema-file-values-only", schemaFileValuesOnly, {
-        valid: [
-            { filename: SCHEMA, code: code(Z, "export const a = z.object({ id: z.string().max(5) })", "export type A = z.infer<typeof a>") },
-            { filename: SCHEMA, code: code(Z, "export const PAGE_MAX = 100", "export const a = z.array(z.string().max(5)).max(PAGE_MAX)") },
-            { filename: SCHEMA, code: code("import * as z from 'zod'", "export const a = z.string().max(5)", "export const b = z.array(a).max(3)") },
-            { filename: SCHEMA, code: code(Z, "import { other } from './other.schema'", "export const a = other.extend({ id: z.string().max(5) })") },
-            // not a schema file: the rule does not look
-            { filename: SERVICE, code: "export class S { run() { return 1 } }" },
-        ],
-        invalid: [
-            bad("export const priceOf = (cents: number): number => cents * 2", "it imports no zod, so it is not a boundary schema"),
-            bad(code(Z, "export function normalise(id: string): string { return id }"), "a FunctionDeclaration is logic, not a schema value"),
-            bad(code(Z, "export class Rules { static apply() { return 1 } }"), "a ClassDeclaration is logic, not a schema value"),
-            bad(code(Z, "export const a = z.string().max(5)", "export const run = (v: string) => a.parse(v)"), notZod("run")),
-            bad(code(Z, "export const LIMIT = compute()"), notZod("LIMIT")),
-            bad(code(Z, "if (process.env.X) { console.log(1) }"), "a IfStatement is logic, not a schema value"),
-        ],
-  })
-})
-})

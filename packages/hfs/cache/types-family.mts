@@ -29,9 +29,10 @@ import { installElsewhere } from './install-record.mjs';
 import { slash } from '../runtime/scripts/lib/path-key.mjs';
 import { blobId } from '../runtime/scripts/hfs/rules/data-adapter.mjs';
 import { resolutionMatches, type Resolution } from './tsc-resolution.mjs';
+import type { Selection } from './exported-types.mjs';
 
 /** The code of this package that decides a program's verdict: this family and the launcher it spawns by its path. */
-export const TYPES_JUDGE: readonly URL[] = [new URL('./types-family.mjs', import.meta.url), new URL('./tsc-launch.mjs', import.meta.url)];
+export const TYPES_JUDGE: readonly URL[] = [new URL('./types-family.mjs', import.meta.url), new URL('./tsc-launch.mjs', import.meta.url), new URL('./source-program.mjs', import.meta.url)];
 
 /** The folder of the session that holds the records of this family. */
 export const TYPES_FOLDER = 'check/types';
@@ -71,6 +72,8 @@ export interface TscOutcome {
   readonly files: readonly string[];
   /** Missing candidates and package entry digests observed during resolution. */
   readonly resolution?: Resolution;
+  /** The dependants a selected diagnostic judged besides the named files (absolute paths). */
+  readonly added?: readonly string[];
 }
 
 export interface TypesFamilyOptions {
@@ -391,7 +394,7 @@ export function programArtifacts(typescriptModule: string, tsconfig: string): st
  * generated environment declaration and build-folder types, which a clean checkout lacks) runs through tsc-launch.mts with them hidden, so every checkout of one commit
  * type-checks the same program and records the same result.
  */
-export function createTscRunner({ appRoot, typescriptFrom, execute }: { appRoot: string; typescriptFrom?: string; execute?: HeavyNodeRun | undefined }): TypesFamilyOptions['run'] {
+export function createTscRunner({ appRoot, typescriptFrom, execute, diagnosticsOnly, selection }: { appRoot: string; typescriptFrom?: string; execute?: HeavyNodeRun | undefined; diagnosticsOnly?: boolean; selection?: Selection }): TypesFamilyOptions['run'] {
   return async (program, buildInfo, full = false) => {
     const folder = path.resolve(appRoot, path.posix.dirname(program.tsconfig));
     const require = createRequire(typescriptFrom ?? path.join(folder, 'package.json'));
@@ -402,13 +405,17 @@ export function createTscRunner({ appRoot, typescriptFrom, execute }: { appRoot:
     try {
       const file = path.join(exchange, 'paths.json');
       fs.writeFileSync(file, JSON.stringify(hidden));
+      if (diagnosticsOnly && selection) fs.writeFileSync(path.join(exchange, 'selected.json'), JSON.stringify(selection));
       const result = completedNode(await runHeavyNode(execute, {
-        kind: 'tsc', cacheMode: !full && fs.existsSync(buildInfo) ? 'cache' : 'no-cache', label: `app check types tsc ${program.name}`, args: [TSC_LAUNCH, typescriptModule, file, '-p', posix(path.relative(appRoot, path.resolve(appRoot, program.tsconfig))), '--noEmit', '--incremental', '--tsBuildInfoFile', buildInfo, '--pretty', 'false', '--listFiles'],
+        kind: 'tsc', cacheMode: !full && fs.existsSync(buildInfo) ? 'cache' : 'no-cache', label: `app check types tsc ${program.name}`, args: [TSC_LAUNCH, typescriptModule, file, ...(diagnosticsOnly ? ['--diagnostics-only'] : []), '-p', posix(path.relative(appRoot, path.resolve(appRoot, program.tsconfig))), '--noEmit', ...(diagnosticsOnly ? [] : ['--incremental']), '--tsBuildInfoFile', buildInfo, '--pretty', 'false', '--listFiles'],
         cwd: appRoot, workloadDir: folder, maxBuffer: 256 * 1024 * 1024,
       }), 'tsc');
+      const report = { status: result.status ?? 1, ...splitListedFiles(`${result.stdout}${result.stderr}`) };
+      const judged = path.join(exchange, 'judged.json');
+      if (diagnosticsOnly) return fs.existsSync(judged) ? { ...report, added: JSON.parse(fs.readFileSync(judged, 'utf8')) as string[] } : report;
       const resolution = JSON.parse(fs.readFileSync(file, 'utf8')) as Resolution;
       if (!resolution || typeof resolution !== 'object' || Array.isArray(resolution)) throw new Error('tsc did not report its resolution inputs');
-      return { status: result.status ?? 1, ...splitListedFiles(`${result.stdout}${result.stderr}`), resolution };
+      return { ...report, resolution };
     } finally { fs.rmSync(exchange, { recursive: true, force: true }); }
   };
 }

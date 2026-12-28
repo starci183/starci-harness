@@ -15,6 +15,7 @@
 //   names <folder>          the names in a folder of the app in which something was looked for or listed: tracked ones, and any source file git does not track
 //   there <name>          whether the root of the app holds that name: the root is where everybody looks for something, so its names count one by one
 //   tracked <path>          the paths git tracks at or below a path, and which of them the work tree no longer holds (`git ls-files`)
+//   new <path>              the files at or below a path that git neither tracks nor ignores (`git ls-files --others --exclude-standard`)
 //   scope <folder>          how the manifests above a module of the app make node load it (`type`, `imports`, `exports`)
 //
 // `<owner>` is `hfs` for the package that runs, wherever it lies, else the install path. What cannot be named by a mark (a file outside the app and its installs, an opaque act of
@@ -24,6 +25,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type TypeScript from 'typescript';
 import { builtPackagesOf } from './built-packages.mjs';
+import { git } from './git.mjs';
+import { inRepository, isGeneratedOutput } from './codegen.mjs';
+import { newFilesOf } from '../runtime/scripts/hfs/architecture/required-files.mjs';
 import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
 import { tempRoot } from '../runtime/engine/temp-root.mjs';
 import { unpinnedManifestOr } from '../runtime/scripts/lib/unpinned-manifest.mjs';
@@ -43,7 +47,7 @@ const SOURCE = /\.(?:[cm]?[jt]sx?|json)$/u;
 /** What a module loader and the compiler ask a manifest: how the package is entered. */
 const ENTRY_FIELDS = ['name', 'type', 'main', 'types', 'typings', 'typesVersions', 'imports', 'exports'] as const;
 
-/** An untraced run can use a wider key. A changed input rules out even that verdict. */
+/** An untraced run can use a wider key. A changed input, or an answer of git no key holds, rules out even that verdict. */
 export type RunReads = { readonly marks: readonly string[] } | { readonly untraced: string; readonly unstable?: true };
 
 /** What the key of a run holds besides its reads: the files that need no mark, the folders whose names need none, the commands of git, and where they ran, whose answer it already carries. */
@@ -66,13 +70,20 @@ const readJson = (file: string): Record<string, unknown> | null => { try { retur
 const entryFields = (manifest: Record<string, unknown> | null): string => (manifest === null ? 'absent' : JSON.stringify(ENTRY_FIELDS.map((field) => manifest[field] ?? null)));
 
 const LISTS_TRACKED = new Set(['-z', '--cached', '--deleted', '--exclude-standard']);
-/** What a plain `git ls-files` in `cwd` lists, as paths of the app; null when it asks something else, or of something a path does not name. */
-function trackedList(root: string, args: readonly string[], cwd: string): string[] | null {
+const LISTS_NEW = new Set(['-z', '--others', '--exclude-standard']);
+/** What a plain `git ls-files` in `cwd` lists, as paths of the app, of the tracked files or of the new ones; null when it asks something else, or of something a path does not name. */
+function listedBy(root: string, args: readonly string[], cwd: string): { kind: 'tracked' | 'new'; at: string[] } | null {
   const [command, ...rest] = args, end = rest.indexOf('--');
   const flags = end < 0 ? rest : rest.slice(0, end), named = end < 0 ? [] : rest.slice(end + 1);
-  if (command !== 'ls-files' || !flags.every((flag) => LISTS_TRACKED.has(flag)) || named.some((one) => /[*?[\\]|^:/u.test(one))) return null;
+  // which paths below `cwd` git ignores: the ignore files, which every key holds, and which of them are tracked
+  if (command === 'check-ignore' && rest.join(' ') === '--stdin -z') {
+    const at = within(root, path.resolve(cwd)) ?? within(fs.realpathSync(root), path.resolve(cwd));
+    return at === null ? null : { kind: 'tracked', at: [at === '' ? '.' : at] };
+  }
+  const fresh = flags.includes('--others') && flags.includes('--exclude-standard');
+  if (command !== 'ls-files' || !flags.every((flag) => (fresh ? LISTS_NEW : LISTS_TRACKED).has(flag)) || named.some((one) => /[*?[\\]|^:/u.test(one))) return null;
   const at = (named.length === 0 ? ['.'] : named).map((one) => within(root, path.resolve(cwd, one)) ?? within(fs.realpathSync(root), path.resolve(cwd, one)));
-  return at.every((one) => one !== null) ? at.map((one) => (one === '' ? '.' : one)) : null;
+  return at.every((one) => one !== null) ? { kind: fresh ? 'new' : 'tracked', at: at.map((one) => (one === '' ? '.' : one)) } : null;
 }
 
 function codeText(ts: typeof TypeScript | null, file: string): string {
@@ -90,6 +101,63 @@ function declaredText(ts: typeof TypeScript | null, file: string): string {
 
 /** What of a package no run is judged by: its notes and maps, the TypeScript its JavaScript was built from, its specs, and what is installed or kept inside it. */
 const NOT_CONTENT = /(?:^|\/)(?:node_modules|\.runtime|LICENSE)(?:\/|$)|\.(?:md|map|tsbuildinfo)$|\.spec\.(?:d\.)?[cm]?[jt]s$|^(?!templates\/)(?!.*\.d\.mts$).*\.mts$/u;
+
+/** The declaration files below a folder of an installed package, by their content. */
+function declarationsBelow(folder: string): string[] {
+  let entries: fs.Dirent[];
+  try { entries = fs.readdirSync(folder, { withFileTypes: true }); } catch { return []; }
+  return entries.flatMap((entry) => {
+    const at = path.join(folder, entry.name);
+    if (entry.isDirectory()) return entry.name === 'node_modules' ? [] : declarationsBelow(at);
+    return /\.d(?:\.[^.]+)?\.[cm]?ts$/u.test(entry.name) ? [`${at}\0${hashFile(at) ?? 'absent'}`] : [];
+  });
+}
+
+/** Ignored folders that hold installs, builds and caches, never the source a generator wrote. */
+const OUTPUTS = new Set(['node_modules', 'dist', 'coverage', '.next', '.turbo', '.terraform', '.starci']);
+
+/** Every file at or below `at` (app-relative) that lies under a `__generated__` folder. */
+function generatedBelow(root: string, at: string): string[] {
+  if (!at.endsWith('/')) return isGeneratedOutput(at) ? [at] : [];
+  let entries: fs.Dirent[];
+  try { entries = fs.readdirSync(path.join(root, at), { withFileTypes: true }); } catch { return []; }
+  return entries.flatMap((entry) => (OUTPUTS.has(entry.name) ? [] : generatedBelow(root, `${at}${entry.name}${entry.isDirectory() ? '/' : ''}`)));
+}
+
+/** The generated files git ignores. An ignored folder is listed as one name, so git does not walk the installs to answer. */
+function ignoredGenerated(root: string): string[] {
+  const answer = git(root, ['ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory']);
+  // no answer is not "nothing generated"; outside a repository there is nothing git could ignore
+  if (!answer.ok && inRepository(root)) throw new Error('git could not list what it ignores');
+  return answer.stdout.split('\0').filter((at) => at !== '' && !at.split('/').some((part) => OUTPUTS.has(part))).flatMap((at) => generatedBelow(root, at)).sort();
+}
+
+/** What a run can read that neither a lockfile nor the tracked tree says. */
+export interface Unrecorded {
+  /** What the installed @starci packages declare: they are ours and can change under one version. */
+  readonly declared: string;
+  /** The generated code git ignores, by app-relative path and content. */
+  readonly generated: readonly (readonly [string, string])[];
+}
+
+export function unrecorded(root: string): Unrecorded {
+  const ours = Object.keys(lockEntries(root)).filter((place) => /(?:^|\/)node_modules\/@starci\/(?!hfs$)[^/]+$/u.test(place)).sort();
+  const declared = ours.flatMap((place) => declarationsBelow(path.join(root, ...place.split('/'))).map((line) => line.slice(root.length)).sort());
+  return { declared: hashText(declared.join('\n')), generated: ignoredGenerated(root).map((file) => [file, hashFile(path.join(root, file)) ?? 'absent'] as const) };
+}
+
+const unrecordedOfRun = new WeakMap<CheckSession, Unrecorded>();
+
+/**
+ * `unrecorded` of the run's app as one digest, read once per run; it stands in every key that has to do without the reads of a run. The key of one side leaves out what
+ * was generated inside the other: each side is judged by itself.
+ */
+export function unrecordedBy(session: CheckSession, side?: string): string {
+  let found = unrecordedOfRun.get(session);
+  if (found === undefined) unrecordedOfRun.set(session, found = unrecorded(session.root));
+  const other = side === 'be' ? 'fe/' : side === 'fe' ? 'be/' : undefined;
+  return combineHashes({ '#ours': found.declared, '#generated': hashText(found.generated.filter(([file]) => other === undefined || !file.startsWith(other)).map((entry) => entry.join('\0')).join('\n')) });
+}
 
 /** What the package in `folder` is: the entry fields of its manifest, its code and its declarations without comments, and its data. Neither its version nor what it says of others' versions. */
 export function contentOfPackage(folder: string): string {
@@ -182,6 +250,7 @@ class Tree {
       case 'built': return hashText(index.paths.filter((file) => file.startsWith(`${first}/`)).map((file) => `${file}\0${index.hashOf(file) ?? 'absent'}`).join('\n'));
       case 'names': return hashText(this.#names(first).join('\n'));
       case 'tracked': return hashText(index.paths.filter((file) => first === '.' || file === first || file.startsWith(`${first}/`)).map((file) => `${file}\0${String(index.hashOf(file) === undefined)}`).join('\n'));
+      case 'new': return hashText(newFilesOf(path.join(root, first)).sort().join('\n'));
       case 'there': return String(this.#names('.').includes(first));
       case 'scope': {
         const above: string[] = [];
@@ -270,8 +339,8 @@ let ownContent: string | undefined;
 const contentOfHfs = (): string => (ownContent ??= contentOfPackage(HFS));
 
 /** The key of a run by the key of what else decides it: what it read when that is known, else what the harness is and every installed package of the lockfile. */
-export const keyOfRun = (session: CheckSession, base: string, marks: readonly string[] | null): string => (marks === null
-  ? combineHashes({ key: base, '#hfs': contentOfHfs(), '#installs': installsWithoutHfs(session.root) }) : keyOfMarks(session, base, marks));
+export const keyOfRun = (session: CheckSession, base: string, marks: readonly string[] | null, side?: string): string => (marks === null
+  ? combineHashes({ key: base, '#hfs': contentOfHfs(), '#installs': installsWithoutHfs(session.root), '#unrecorded': unrecordedBy(session, side) }) : keyOfMarks(session, base, marks));
 
 /** The marks a record carries in `data.marks`, or null when it carries none: a record whose run was not traced. */
 export function marksOfData(data: JsonValue | undefined): readonly string[] | null {
@@ -305,6 +374,8 @@ export class Recording {
     if (lost.length > 0) return { untraced: 'a child did not come to its own end', unstable: true };
     // A gap in the trace must not hide a known change in a different input.
     let gap: string | undefined;
+    // What git was asked and no key holds: no key, however wide, holds its answer either.
+    let question: string | undefined;
     const tree = treeOf(session), marks = new Set<string>();
     for (const name of names.filter((one) => one.endsWith('.json'))) {
       const reads = JSON.parse(fs.readFileSync(path.join(this.#folder, name), 'utf8')) as ProcessReads;
@@ -312,9 +383,10 @@ export class Recording {
       for (const one of reads.git) {
         const asked = JSON.parse(one) as { args: string[]; cwd: string };
         const [cwd, args] = asked.args[0] === '-C' ? [path.resolve(asked.cwd, asked.args[1] ?? ''), asked.args.slice(2)] : [asked.cwd, asked.args];
-        const listed = trackedList(session.root, args, cwd);
-        if (listed === null && covered.git?.(args, cwd) !== true) gap ??= `git ${one}`;
-        for (const at of listed ?? []) if (covered.names?.(at) !== true) marks.add(`tracked\t${at}`);
+        const listed = listedBy(session.root, args, cwd);
+        if (listed === null && covered.git?.(args, cwd) !== true) question ??= `git ${one}`;
+        // the names of a key are the tracked ones, so a list of new files is never covered by it
+        for (const at of listed?.at ?? []) if (listed?.kind === 'new' || covered.names?.(at) !== true) marks.add(`${listed?.kind ?? 'tracked'}\t${at}`);
       }
       const files = [...reads.files];
       for (const file of reads.slotDeclarations) {
@@ -343,6 +415,7 @@ export class Recording {
       } else if (session.unchanged([target], { [target]: known })) continue;
       return { untraced: `changed during the run: ${target}`, unstable: true };
     }
+    if (question !== undefined) return { untraced: question, unstable: true };
     return gap === undefined ? { marks: [...marks].sort() } : { untraced: gap };
   }
 

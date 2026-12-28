@@ -1,0 +1,77 @@
+[
+  { "rule": "no-env-outside-config",
+    "valid": [
+      {"path":"apps/web/src/modules/config/env.ts","code":"export const url = process.env.API_URL","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/modules/config/env.ts","code":"export const url = import.meta.env.VITE_API_URL","apps":["web","admin"],"packages":true},
+      {"path":"apps/admin/src/modules/config/index.ts","code":"export const url = process.env.API_URL","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"import { config } from \"@/modules/config\"\nconst url = config.apiUrl","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const a = settings.env.name","apps":["web","admin"],"packages":true}
+    ],
+    "invalid": [
+      {"path":"apps/web/src/modules/api/client.ts","code":"const url = process.env.API_URL","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const url = process.env.API_URL","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const url = process.env[\"API_URL\"]","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const url = import.meta.env.VITE_API_URL","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const { env } = process","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/hooks/session/useSession.ts","code":"if (process.env.NODE_ENV === \"production\") {}","apps":["web","admin"],"packages":true,"errors":1}
+    ] },
+  { "rule": "no-env-outside-config",
+    "valid": [
+      {"path":"apps/web/src/modules/config/env.ts","code":"const p = process; export const url = p[\"env\"].API_URL","apps":["web"],"packages":false},
+      {"path":"apps/web/src/modules/config/env.ts","code":"const { [\"env\"]: env } = import.meta; export const url = env.VITE_API_URL","apps":["web"],"packages":false},
+      {"path":"apps/web/src/modules/config/env.ts","code":"let env; ({ env } = globalThis.process)","apps":["web"],"packages":false},
+      {"path":"apps/web/src/modules/config/env.ts","code":"import { env } from \"node:process\"; export const url = env.API_URL","apps":["web"],"packages":false},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const p = process; const directory = p.cwd()","apps":["web"],"packages":false},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const meta = import.meta; const url = meta.url","apps":["web"],"packages":false},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const { env } = settings; const url = env.API_URL","apps":["web"],"packages":false},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"import { env } from \"./settings\"; const url = env.API_URL","apps":["web"],"packages":false},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"import type { env } from \"node:process\"; type Env = typeof env","apps":["web"],"packages":false},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"import { type env } from \"node:process\"; type Env = typeof env","apps":["web"],"packages":false},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const process = { env: settings }; const url = process[\"env\"].API_URL","apps":["web"],"packages":false},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"function read(process) { const { env } = process; return env.API_URL }","apps":["web"],"packages":false},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const p = process; function read(p) { return p.env.API_URL }","apps":["web"],"packages":false},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"let p = process; p = settings; const url = p.env.API_URL","apps":["web"],"packages":false},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const globalThis = { process: settings }; const url = globalThis.process.env.API_URL","apps":["web"],"packages":false},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const key = `env${suffix}`; const value = process[key]","apps":["web"],"packages":false}
+    ],
+    "invalid": [
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const url = process[\"env\"][\"API_URL\"]","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const url = process[`env`].API_URL","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const url = import.meta[\"env\"].VITE_API_URL","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const { API_URL } = process[\"env\"]","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const { VITE_API_URL } = import.meta[\"env\"]","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const { \"env\": env } = process","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const { [\"env\"]: env } = import.meta","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"let env; ({ [\"env\"]: env } = process)","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"function read({ env } = import.meta) { return env.VITE_API_URL }","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const p = process; const url = p.env.API_URL","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const p = process; const q = p; const { env } = q","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const meta = import.meta; const { env } = meta","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"let meta; meta = import.meta; const url = meta[\"env\"].VITE_API_URL","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"let p; p = process; const { env } = p","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const { process: p } = globalThis; const url = p.env.API_URL","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const { process: { [\"env\"]: env } } = globalThis","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const url = globalThis[\"process\"][\"env\"].API_URL","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const key = \"env\"; const url = process[key].API_URL","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const key = \"env\"; const { [key]: env } = import.meta","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const p = process as unknown; const url = (p as typeof process).env.API_URL","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const p = process; { const p = settings; const url = p.env.API_URL } const url = p.env.API_URL","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"function read(p = process) { return p.env.API_URL }","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"function read() { return p.env.API_URL } const p = process","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const p = process; function replace() { p = settings } const url = p.env.API_URL","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"import p from \"node:process\"; const url = p[\"env\"].API_URL","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"import * as p from \"process\"; const { env } = p","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"import { default as p } from \"node:process\"; const url = p.env.API_URL","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"import { env as e } from \"node:process\"; const url = e.API_URL","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"let p = process; p = p; const url = p.env.API_URL","apps":["web"],"packages":false,"errors":1},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"let key = \"env\"; key = key; const url = import.meta[key].VITE_API_URL","apps":["web"],"packages":false,"errors":1}
+    ] },
+  { "rule": "no-env-outside-config",
+    "valid": [
+      {"path":"apps/web/src/modules/config/env.ts","code":"export const apiUrl = process.env.API_URL","apps":["web"],"packages":false},
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"import { config } from \"@/modules/config\"; const apiUrl = config.apiUrl","apps":["web"],"packages":false}
+    ],
+    "invalid": [
+      {"path":"apps/web/src/components/blocks/Feed/index.tsx","code":"const apiUrl = process.env.API_URL","apps":["web"],"packages":false,"errors":1}
+    ] }
+]

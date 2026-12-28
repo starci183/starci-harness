@@ -4,7 +4,27 @@ import assert from "node:assert/strict"
 import { resolve } from "node:path"
 import test from "node:test"
 import { TIMED_OUT, type RunRequest, type RunResult } from "../heavy/index.js"
-import { hfsCommandRunner } from "./hfs.js"
+import { fileEngine as pick, hfsCommandRunner, usesResidentCheck } from "./hfs.js"
+
+void test("both spellings of --files use resident checks before the operand separator", () => {
+    const supports = usesResidentCheck
+    assert.equal(supports(["--files=a.ts"]), true)
+    assert.equal(supports(["--files", "a.ts"]), true)
+    assert.equal(supports(["--", "--files=a.ts"]), false)
+    assert.equal(supports(["--fresh"]), false)
+})
+
+void test("only an explicit single worker diagnostic can size its caller independently of the checkout", () => {
+    assert.equal(pick(["--gate=hfs", "--files", "be/a.ts,be/b.ts"]), "hfs")
+    assert.equal(pick(["--files=fe/[id].tsx", "--gate", "lint", "--files=x.mts"]), "lint")
+    for (const args of [
+        ["--gate", "hfs"], ["--files=a.ts"], ["--gate=hfs", "--", "--files=a.ts"],
+        ["--gate=hfs,lint", "--files=a.ts"], ["--gate=hfs", "--files=a.ts", "--gate=lint"],
+        ["--gate=lint", "--files=a.css"], ["--gate=hfs", "--files="], ["--gate=hfs", "--files=a.ts,"],
+        ["--compute-diff"], ["--gate=lint", "--files=a.ts", "--env=prod"], ["--files=a.ts", "--gate=test"],
+        ["--gate=hfs", "--files=a.ts", "--release"], ["--files=a.ts", "--gate=hfs", "--fresh"],
+    ]) assert.equal(pick(args), undefined, args.join(" "))
+})
 
 const cwd = resolve("app")
 const ran: RunResult = { id: "run-1", state: "passed", exitCode: 0, stdout: "out", stderr: "err", peakMb: 321, queuedAt: "2026-01-01T00:00:00.000Z", startedAt: "2026-01-01T00:01:00.000Z", endedAt: "2026-01-01T00:02:30.000Z" }

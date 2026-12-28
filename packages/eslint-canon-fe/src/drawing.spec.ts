@@ -11,7 +11,6 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { at, slotTester } from "../fixtures/typed/tester.ts"
 import {
-  baseImportPair,
   basePropsAtom,
   noDataStatusShape,
   noViewDataStatus,
@@ -195,27 +194,6 @@ test("feature composition receives block render callbacks while ordinary props s
         code: "export const HandoffBlockBase = (props: { shape: \"prepared\"; props: { renderItem: (id: string) => ReactNode }; on: {} }) => <div />",
         errors: [{ messageId: "action" }],
       },
-    ],
-  })
-
-  })
-})
-
-test("only the sibling index reaches the pure half, and it never re-exports XBase", () => {
-  assert.doesNotThrow(() => {
-  tester.run("base-import-pair", baseImportPair, {
-    valid: [
-      { filename: BLOCK_INDEX, code: "import { HandoffBlockBase } from \"./component\"" },
-      { filename: BLOCK_INDEX, code: "export type { HandoffBlockShape } from \"./component\"" },
-      { filename: PAGE, code: "import { HandoffBlock } from \"@/components/blocks/sales/HandoffBlock\"" },
-      // a sibling `./component` outside a split tier is an ordinary module
-      { filename: at("apps/web/src/modules/utils/index.ts"), code: "import { x } from \"./component\"" },
-      { filename: at("apps/web/src/modules/components/blocks/Card/index.tsx"), code: "import { CardBase } from \"./component\"; export { CardBase }" },
-    ],
-    invalid: [
-      { filename: PAGE, code: "import { HandoffBlockBase } from \"@/components/blocks/sales/HandoffBlock/component\"", errors: [{ messageId: "reach" }] },
-      { filename: LAYOUT, code: "import { X } from \"../../../components/blocks/Y/component\"", errors: [{ messageId: "reach" }] },
-      { filename: BLOCK_INDEX, code: "export { HandoffBlockBase } from \"./component\"", errors: [{ messageId: "reexport" }] },
     ],
   })
 

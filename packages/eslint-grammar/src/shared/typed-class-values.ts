@@ -1,6 +1,7 @@
 /** Static class declarations in imported colocated modules, resolved by the consuming TypeScript program. */
 import ts from "typescript"
 import type { AnyContext, Node } from "./rule.ts"
+import { declarationsOf } from "./foreign.ts"
 
 /** One text found for a node of the linted file. */
 export interface TypedString {
@@ -49,7 +50,7 @@ const bindingProperty = (checker: ts.TypeChecker, declaration: ts.BindingElement
 const symbolFragments = (checker: ts.TypeChecker, input: ts.Symbol | null | undefined, seen: Set<ts.Node>, mode: string): string[] => {
   let symbol = input
   if (symbol && (symbol.flags & ts.SymbolFlags.Alias) !== 0) symbol = checker.getAliasedSymbol(symbol)
-  return (symbol?.declarations ?? []).flatMap((declaration) => {
+  return (declarationsOf(symbol) ?? []).flatMap((declaration) => {
     const selected = ts.isBindingElement(declaration) ? bindingProperty(checker, declaration) : null
     return selected ? symbolFragments(checker, selected, seen, mode) : fragments(checker, "initializer" in declaration && isTsNode(declaration.initializer) ? declaration.initializer : undefined, seen, mode)
   })

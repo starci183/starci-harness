@@ -10,6 +10,7 @@ import type { TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node } from "./rule.ts"
 import type { HfsView } from "./hfs.ts"
 import type { TypeOrigin } from "./types.ts"
+import { declarationsOf, sourceFileAt, sourceFileOf } from "./foreign.ts"
 
 /** The last segment of an owner root (`src/modules/platform/errors` gives `errors`), or null when there is no owner. */
 export const ownerName = (root: string | null | undefined): string | null | undefined => (root ? root.split("/").at(-1) : null)
@@ -43,8 +44,8 @@ export const isOwnedType = (context: Context, node: Node, name: string, tier: st
 export const originsOf = (context: Context, node: Node): TypeOrigin[] => {
     const type = typeOf(context, node)
     const aliasSymbol = type?.aliasSymbol
-    const alias = aliasSymbol?.declarations?.[0]
-    if (aliasSymbol && alias) return [{ name: aliasSymbol.name, file: String(alias.getSourceFile().fileName).replace(/\\/g, "/"), module: null }]
+    const alias = declarationsOf(aliasSymbol)[0]
+    if (aliasSymbol && alias) return [{ name: aliasSymbol.name, file: String(sourceFileOf(alias).fileName).replace(/\\/g, "/"), module: null }]
     return typeOrigins(context, node)
 }
 
@@ -73,7 +74,7 @@ export const isOwnedEnumMember = (context: Context, node: Node, enumName: string
     if (parts.length === 0) return false
     return parts.every((part) => {
         if (!(part.flags & ts.TypeFlags.EnumLiteral)) return false
-        const declaration = part.getSymbol()?.declarations?.[0]
+        const declaration = declarationsOf(part.getSymbol())[0]
         const owner = declaration?.parent
         return (
             declaration !== undefined &&
@@ -81,7 +82,7 @@ export const isOwnedEnumMember = (context: Context, node: Node, enumName: string
             owner !== undefined &&
             ts.isEnumDeclaration(owner) &&
             owner.name.text === enumName &&
-            isOwnedBy(hfs, String(declaration.getSourceFile().fileName).replace(/\\/g, "/"), tier, capability)
+            isOwnedBy(hfs, String(sourceFileOf(declaration).fileName).replace(/\\/g, "/"), tier, capability)
         )
     })
 }
@@ -106,7 +107,7 @@ export const presentParts = (type: ts.Type | null | undefined): ts.Type[] => par
 export const derives = (checker: ts.TypeChecker, type: ts.Type | null | undefined, test: (name: string, file: string) => boolean, depth = 0): boolean => {
     if (!type || depth > 24) return false
     const symbol = type.getSymbol?.()
-    if (symbol?.declarations?.some((declaration) => test(symbol.name, String(declaration.getSourceFile().fileName).replace(/\\/g, "/")))) return true
+    if (symbol && declarationsOf(symbol).some((declaration) => test(symbol.name, String(sourceFileOf(declaration).fileName).replace(/\\/g, "/")))) return true
     const target = targetOf(type)
     if (!target.isClassOrInterface?.()) return false
     return checker.getBaseTypes(target).some((base) => derives(checker, base, test, depth + 1))
@@ -127,7 +128,7 @@ export const derivesFromBuiltinError = (context: Context, type: ts.Type | null |
     const { program, checker } = typed(context)
     return derives(checker, type, (name, file: string) => {
         if (name !== "Error") return false
-        const source = program.getSourceFile(file)
+        const source = sourceFileAt(program, file)
         return source ? program.isSourceFileDefaultLibrary(source) : false
     })
 }

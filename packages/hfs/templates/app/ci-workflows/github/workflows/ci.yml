@@ -210,10 +210,7 @@ jobs:
         run: {{ciBuildBeRun}}
 {{ciBuildSteps}}
 {{> app/ci-workflows/build-cache-save.yml}}
-      - name: database migration checks
-        run: {{ciDatabaseLint}}
-        env:
-          NODE_OPTIONS: {{nodeOptions}}
+{{ciDatabaseDrift}}
 
 {{sonarJob}}
 {{ciPreflightJobs}}  images:

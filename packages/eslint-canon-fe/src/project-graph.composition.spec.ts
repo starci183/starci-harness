@@ -8,7 +8,7 @@ import { rules as drawingRules } from "./drawing.ts"
 import { rules as propsRules } from "./props-and-slots.ts"
 import { rules as splitRules } from "./the-split.ts"
 import { rules as loadingRules } from "./loading.ts"
-import { navigationFromIntl, noNullSuspenseFallback } from "./next-conventions.ts"
+import { noNullSuspenseFallback } from "./next-conventions.ts"
 import { overlayHostFiles } from "../fixtures/overlay-host-files.ts"
 
 /** The rule project-graph publishes as `name`; a missing one fails the run. */
@@ -116,11 +116,10 @@ test("composition: a server layout passes rendered overlays to a client host own
     for (const family of [boundaryRules, drawingRules, propsRules, splitRules, loadingRules]) {
         // These rules read syntax/slots; the same scene supplies actual imports for the graph checks above.
         for (const [id, rule] of Object.entries(family)) {
-            if (id === "server-module-marks-server-only" || id === "response-cookie-attributes") continue
+            if (id === "response-cookie-attributes") continue
             canonTester(f.tester).run(id, rule, { valid, invalid: [] })
         }
     }
-    canonTester(f.tester).run("navigation-from-intl", navigationFromIntl, { valid, invalid: [] })
     canonTester(f.tester).run("no-null-suspense-fallback", noNullSuspenseFallback, { valid, invalid: [] })
 })
 

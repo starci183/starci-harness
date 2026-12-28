@@ -61,6 +61,19 @@ function gitFiles(root: string): string[] | null {
   }
 }
 
+/** The files git does not track yet and does not ignore; none where there is no git (the tree is then the whole disk). */
+export function newFilesOf(root: string): string[] {
+  try {
+    return (gitOutputOf(lsFiles(['--others', '--exclude-standard', '-z', '--', '.'], { cwd: root, maxBuffer: 256 * 1024 * 1024 })) as string).split('\0').filter(Boolean);
+  } catch (error) {
+    // in a repository no answer is not "no new file"
+    if (inRepository(root)) throw error;
+    return [];
+  }
+}
+
+const inRepository = (folder: string): boolean => fs.existsSync(path.join(folder, '.git')) || (path.dirname(folder) !== folder && inRepository(path.dirname(folder)));
+
 function diskFiles(root: string, relative = ''): string[] {
   const out: string[] = [];
   let entries: fs.Dirent[];

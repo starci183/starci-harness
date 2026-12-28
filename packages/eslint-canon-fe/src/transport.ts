@@ -24,43 +24,9 @@ import ts from "typescript"
 import { isNode, stringOf } from "./lib/ast.ts"
 import { absentValue, valueOfExpression } from "./lib/bindings.ts"
 import { hfsOf } from "./lib/hfs.ts"
-import { forbiddingConcern, packageNameOf } from "./lib/fe-stack.ts"
 import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "./lib/rule.ts"
-import { globalReferences, inSlot, isApiClient, isApiLayer, isApiRest, isOutcomeModule, packageOutcomeOf } from "./lib/scope.ts"
+import { globalReferences, inSlot, isApiClient, isApiLayer, isOutcomeModule, packageOutcomeOf } from "./lib/scope.ts"
 import { typed } from "./lib/types.ts"
-
-/** Where a canonical transport library may be imported, and the test of that place. */
-interface Placement {
-  readonly where: string
-  readonly allowed: (context: AnyContext) => boolean
-}
-
-/**
- * The canonical transport libraries and the one place each may be imported (fe-stack graphql, rest and realtime): Apollo in
- * the API layer, axios in its REST calls, graphql-ws in the Apollo clients folder, socket.io-client in `hooks/socketio`. Matched on the package a specifier names.
- */
-const PLACED_TRANSPORTS = new Map<string, Placement>([
-  ["@apollo/client", { where: "the API layer (`modules/api`)", allowed: (context) => isApiLayer(context) }],
-  ["axios", { where: "the REST calls of the API layer (`modules/api/rest/`)", allowed: (context) => isApiRest(context) }],
-  ["socket.io-client", { where: "`hooks/socketio/`", allowed: (context) => inSlot(context, "fe.hooks.socketio") }],
-  ["graphql-ws", { where: "the Apollo clients of the API layer (`modules/api/graphql/clients/`, or the shared api package's `graphql/clients/`)", allowed: (context) => isApiClient(context) }],
-])
-
-/**
- * Packages that send an HTTP request or open a channel of their own and are no canonical transport: a second transport is a
- * second owner. A package the fe-stack catalog forbids is refused by `fe-stack-import`, so it is not reported twice here.
- */
-const TRANSPORT_PACKAGES = new Set([
-  "ky", "ky-universal", "got", "node-fetch", "undici", "cross-fetch", "isomorphic-fetch", "superagent", "ofetch",
-  "whatwg-fetch", "graphql-request", "urql", "next-urql", "apollo-client",
-])
-
-/** Package scopes and prefixes whose every package is a GraphQL/HTTP client of its own (`@urql/core`, `apollo-link-http`); `@apollo/client` is placed, the rest of `@apollo/` is not a front-end transport. */
-const TRANSPORT_SCOPES = ["@apollo/", "@urql/", "apollo-"]
-
-/** True when a package name is an HTTP client library no canonical slot owns. */
-const isStrayTransport = (name: string): boolean =>
-  !PLACED_TRANSPORTS.has(name) && (TRANSPORT_PACKAGES.has(name) || TRANSPORT_SCOPES.some((prefix) => name.startsWith(prefix)))
 
 /** The global objects that carry the same globals as the bare names. */
 const GLOBAL_OBJECTS = new Set(["globalThis", "window", "self", "global"])
@@ -153,78 +119,6 @@ const transportUses = (context: AnyContext): TransportUse[] => {
   }
   return uses
 }
-
-// -- contexts/code/fe/imports/vendor-owner.yaml ----------------------------------------------------
-
-/** The HTTP methods of the REST client whose first argument is the request path. */
-/**
- * `fetch` is reached only in the API layer, each canonical transport library only in its home, and no other HTTP library exists.
- *
- * The API layer is every file of the slots `fe.modules.api`, `fe.transport.client`, `fe.transport.outcome` (an app's
- * `modules/api/`) and `fe.package.api*` (the shared api package): the Apollo clients and their links, the operations and the
- * REST calls. `@apollo/client` is imported there and nowhere else, `axios` only by its REST calls (`modules/api/rest/`),
- * `socket.io-client` only by `hooks/socketio/`. Native `WebSocket` is refused everywhere, including the API layer.
- * Every other file reaches the back end through an SWR hook over an operation.
- */
-export const fetchOnlyInApiClient = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "`fetch` (and `Request`, `EventSource`, `sendBeacon`) lives in the API layer (`modules/api`); native WebSocket is refused; Apollo, axios and socket.io-client are imported only in their homes; no other HTTP library exists." },
-    schema: [],
-    messages: {
-      outside:
-        "`fetch` outside the API layer (`modules/api`, or the shared api package). The front end reaches its back end through one layer: the Apollo clients in `modules/api/graphql/clients/` carry every GraphQL operation and the axios calls in `modules/api/rest/` the few REST ones; a second path is a second place that must remember the timeout, the credential and the status mapping, and it will forget one. Call an operation of `modules/api` through its SWR hook (`hooks/swr/`).",
-      channel:
-        "`{{name}}` opens a connection outside the API layer. `Request`, `EventSource` and `navigator.sendBeacon` are transports of their own; the API layer (`modules/api`) owns every request, and realtime is the socket.io client of `hooks/socketio/`. Call an operation of `modules/api` through its SWR hook.",
-      library:
-        "`{{name}}` is a second HTTP transport. The front end talks to its back end through Apollo (`modules/api/graphql`) and the axios REST calls (`modules/api/rest`); another library is another set of timeout, retry and error rules. Use an operation of `modules/api`.",
-      placed:
-        "`{{name}}` is imported outside {{where}}, the one place the front-end stack gives it. A component or hook that holds the transport itself skips the link chain (token, locale, retry, timeout) and the one result vocabulary. Call an operation of `modules/api` through its SWR hook (`hooks/swr/`), or listen through `hooks/socketio/`.",
-      xhr: "`XMLHttpRequest` is a second transport. Use an operation of the API layer (`modules/api`).",
-      websocket: "Native `WebSocket` is a second realtime transport. Use socket.io-client in `hooks/socketio/`, the front end's realtime owner.",
-    },
-  },
-  create(context) {
-    const layer = isApiLayer(context)
-    const library = (node: Node, source: unknown): void => {
-      const name = packageNameOf(source)
-      if (name === null || forbiddingConcern(source)) return
-      const placed = PLACED_TRANSPORTS.get(name)
-      if (placed) {
-        if (!placed.allowed(context)) context.report({ node, messageId: "placed", data: { name, where: placed.where } })
-      } else if (isStrayTransport(name)) context.report({ node, messageId: "library", data: { name: source } })
-    }
-    return {
-      "Program:exit"() {
-        for (const use of transportUses(context)) {
-          if (use.kind === "xhr") context.report({ node: use.node, messageId: "xhr" })
-          else if (use.kind === "websocket") context.report({ node: use.node, messageId: "websocket" })
-          else if (layer) continue
-          else if (use.kind === "fetch") context.report({ node: use.node, messageId: "outside" })
-          else context.report({ node: use.node, messageId: "channel", data: { name: use.name } })
-        }
-      },
-      ImportDeclaration(node) {
-        if (node.importKind !== "type") library(node, node.source.value)
-      },
-      ExportNamedDeclaration(node) {
-        if (node.source && node.exportKind !== "type") library(node, node.source.value)
-      },
-      ExportAllDeclaration(node) {
-        if (node.exportKind !== "type") library(node, node.source.value)
-      },
-      ImportExpression(node) {
-        if (node.source.type === "Literal") library(node, node.source.value)
-      },
-      CallExpression(node) {
-        // `require("axios")` where `require` is the CommonJS global.
-        const [first] = node.arguments
-        if (node.callee.type !== "Identifier" || node.callee.name !== "require" || first?.type !== "Literal") return
-        if (globalReferences(context, new Set(["require"])).includes(node.callee)) library(node, first.value)
-      },
-    }
-  },
-})
 
 // -- contexts/code/fe/transport/graphql-operation.yaml ---------------------------------------------
 
@@ -875,7 +769,6 @@ export const oneOutcomeUnion = defineRule({
 
 /** The rules this law contributes to the plugin. */
 export const rules: Rules = {
-  "fetch-only-in-api-client": fetchOnlyInApiClient,
   "client-fetch-has-signal": clientFetchHasSignal,
   "no-shared-transport-state": noSharedTransportState,
   "client-maps-auth-to-refused": clientMapsAuthToRefused,

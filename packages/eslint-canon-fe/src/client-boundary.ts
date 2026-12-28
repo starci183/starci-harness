@@ -1,101 +1,20 @@
 /**
- * The rule that holds `client-boundary.md` (HFS R55, `FE_CLIENT_BOUNDARY`).
- *
- * SERVER FIRST. A route file is a server component; `"use client"` is a cost the app pays where a
- * reader interacts, and it is paid once, at the top of the interactive subtree, not sprinkled
- * wherever a hook happened to be needed. The measured alternative: 155 client files in one app,
- * a client layout that shipped a 132 KB message catalog to every page, against 3 client files in a
- * sibling app that did the same job server-first.
- *
- * The directive is allowed in exactly the places the framework or the interaction requires:
- *   - the `index.tsx` of an interactive block (or overlay), which is the connected half;
- *   - a leaf, whose interactivity is intrinsic (a menu, a tooltip trigger);
- *   - `error.tsx` and `global-error.tsx`, which Next requires to be client components;
- *   - the client state of the front-end stack, which only ever runs in the browser: a provider of
- *     `components/providers/<name>/index.tsx`, every file of `hooks/` (the SWR, form, store, socket and effect hooks and the
- *     side-effect components), the redux store (`redux/`) and the toast module (`modules/toast/`). A directive there states
- *     what the file already is; it ships nothing a server component would have kept.
- * Everything below a client block is already on the client and needs no directive; everything
- * above it is a server component and must not have one.
+ * The rules that hold `client-boundary.md` (HFS R55, `FE_CLIENT_BOUNDARY`): what a client file never imports, what the server
+ * never declares, how raw HTML and response cookies are written.
  */
 
 import type { TSESTree } from "@typescript-eslint/utils"
 import ts from "typescript"
 import type { FunctionNode } from "./lib/bindings.ts"
-import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "./lib/rule.ts"
-import { isProductSource, kindOfFile, roleOfFile, slotOfFile, tierOfFile } from "./lib/scope.ts"
+import { defineRule, type Node, type Recommended, type Rules } from "./lib/rule.ts"
 import { typed, type Typed } from "./lib/types.ts"
-
-/** Route-tree roles that are client components by construction: the error boundaries, and the providers wrapper a layout renders. */
-const FRAMEWORK_CLIENT_ROLES = new Set<string | null>(["error", "global-error", "providers"])
-
-/** The slots of client state outside the hooks tier: the redux store and the toast module (fe-stack state-global, toast). */
-const CLIENT_STATE_SLOTS = new Set<string | null>(["fe.redux", "fe.modules.toast"])
-
-/**
- * The client state of the front-end stack, which runs only in the browser, so the directive states what the file already is: a
- * provider entry (`fe.components.providers`), every file of the hooks tier, the redux store and the toast module.
- */
-const isClientState = (context: AnyContext): boolean =>
-  (slotOfFile(context) === "fe.components.providers" && roleOfFile(context) === "entry") ||
-  tierOfFile(context) === "hooks" ||
-  CLIENT_STATE_SLOTS.has(slotOfFile(context))
+import { signatureDeclarationOf, sourceFileOf, } from "./lib/foreign.ts"
 
 /** True when the program opens with the `"use client"` directive. */
 const clientDirective = (program: TSESTree.Program): TSESTree.ProgramStatement | null =>
   program.body.find(
     (statement) => statement.type === "ExpressionStatement" && statement.directive === "use client",
   ) ?? null
-
-/** The layers whose files are legitimately client: a block's entry, a leaf (its interaction is intrinsic) and, in a shared package, the interactive layers (branches and leaves; a composite is presentation). */
-const isInteractionBoundary = (context: AnyContext): boolean => {
-  const slot = slotOfFile(context)
-  const kind = kindOfFile(context)
-  const role = roleOfFile(context)
-  if (slot === "fe.components") return kind === "leaves" || (kind === "blocks" && role === "entry")
-  if (slot === "fe.feature") return kind === "overlays" && role === "entry"
-  if (slot === "fe.package.ui") return kind === "branches" || kind === "leaves"
-  return false
-}
-
-/** Where the directive is a legitimate boundary. */
-const isBoundary = (context: AnyContext): boolean =>
-  (slotOfFile(context) === "fe.route" && FRAMEWORK_CLIENT_ROLES.has(roleOfFile(context))) || isInteractionBoundary(context) || isClientState(context)
-
-/** The slot a file fills in the route tree (its role in `fe.route`, or the page or layout owner of a feature), when it fills one. */
-const routeFill = (context: AnyContext): string | null => {
-  if (slotOfFile(context) === "fe.route" && roleOfFile(context) !== null) return roleOfFile(context)
-  if (slotOfFile(context) === "fe.feature" && kindOfFile(context) === "pages") return "page owner"
-  if (slotOfFile(context) === "fe.feature" && kindOfFile(context) === "layouts") return "layout owner"
-  return null
-}
-
-/** `"use client"` only at an interaction boundary; pages and layouts stay server components. */
-export const useClientOnlyAtBoundary = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "`\"use client\"` appears only at a block index, a leaf, a Next error boundary, or the client state of the stack (a provider, `hooks/`, `redux/`, `modules/toast/`)." },
-    schema: [],
-    messages: {
-      slot:
-        "`\"use client\"` on a {{slot}}. Routes, pages and layouts are server components: making one a client component ships its whole subtree, including the message catalog, to every reader and stops it reading data on the server. Keep the {{slot}} a server component that renders a client component: move the interaction into a block (or overlay) below it, put the directive on that block's `index.tsx`, and import that entry from the {{slot}}; context providers go in the route tree's `providers.tsx`.",
-      elsewhere:
-        "`\"use client\"` here is not at an interaction boundary. The directive belongs on the `index.tsx` of the interactive block (or overlay), on a leaf whose interaction is intrinsic, on `error.tsx`/`global-error.tsx`, on the route tree's `providers.tsx` (the context providers a layout renders around its children), or on the client state of the stack (`components/providers/<name>/index.tsx`, `hooks/`, `redux/`, `modules/toast/`). Below a client block the file is already client; above one it must stay a server component.",
-    },
-  },
-  create(context) {
-    if (isBoundary(context)) return {}
-    const slot = routeFill(context)
-    return {
-      Program(program: TSESTree.Program) {
-        const directive = clientDirective(program)
-        if (!directive) return
-        if (slot) context.report({ node: directive, messageId: "slot", data: { slot } })
-        else context.report({ node: directive, messageId: "elsewhere" })
-      },
-    }
-  },
-})
 
 // -- contexts/code/fe/boundaries/client-files.yaml -------------------------------------------------
 
@@ -140,102 +59,6 @@ export const clientNoServerImport = defineRule({
   },
 })
 
-// -- contexts/code/fe/boundaries/client-files.yaml -------------------------------------------------
-
-
-/** True when a statement is `import "server-only"`: an import with no bindings from the marker package. */
-const isMarkerStatement = (statement: Node | undefined): boolean =>
-  statement?.type === "ImportDeclaration" && statement.specifiers.length === 0 && statement.source.value === "server-only"
-
-/** True when a TypeScript source file opens with `import "server-only"`. */
-const tsFileIsMarked = (file: ts.SourceFile): boolean => {
-  // a file-level directive ("use strict") is the prologue: the marker is the first statement after it
-  const first = file.statements.find((statement) => !(ts.isExpressionStatement(statement) && ts.isStringLiteral(statement.expression)))
-  return first !== undefined && ts.isImportDeclaration(first) && !first.importClause && ts.isStringLiteral(first.moduleSpecifier) && first.moduleSpecifier.text === "server-only"
-}
-
-/**
- * The source file an import specifier resolves to: the checker's module symbol, so path aliases, extensions and index
- * files resolve as the compiler resolves them. Null for a declaration file, a package or an unresolved specifier.
- */
-const resolvedSourceFile = (context: AnyContext, specifier: Node): ts.SourceFile | null => {
-  const { checker, toTs } = typed(context)
-  const tsNode = toTs(specifier)
-  if (!tsNode) return null
-  const symbol = checker.getSymbolAtLocation(tsNode)
-  const declaration = symbol?.valueDeclaration ?? symbol?.declarations?.[0]
-  return declaration && ts.isSourceFile(declaration) && !declaration.isDeclarationFile ? declaration : null
-}
-
-/** A module that uses a server-only API, or imports a module that is itself server-only, opens with `import "server-only"`. */
-/** Component tiers: a component is judged by where client code reaches it, not by a marker. */
-const COMPONENT_TIERS = new Set<string | null>(["components", "feature"])
-
-/** An import or re-export statement with a source. */
-type ModuleStatement = TSESTree.ImportDeclaration | TSESTree.ExportNamedDeclaration | TSESTree.ExportAllDeclaration
-
-/** True when the whole statement is type-only (`import type`, `export type`). */
-const statementIsType = (node: ModuleStatement): boolean =>
-  node.type === "ImportDeclaration" ? node.importKind === "type" : node.exportKind === "type"
-
-/** True when one specifier is type-only (`import { type A }`, `export { type A }`). */
-const specifierIsType = (specifier: TSESTree.ImportClause | TSESTree.ExportSpecifier): boolean =>
-  (specifier.type === "ImportSpecifier" && specifier.importKind === "type") || (specifier.type === "ExportSpecifier" && specifier.exportKind === "type")
-
-/** The specifiers of a statement; none for `export * from`. */
-const specifiersOf = (node: ModuleStatement): readonly (TSESTree.ImportClause | TSESTree.ExportSpecifier)[] | undefined =>
-  node.type === "ExportAllDeclaration" ? undefined : node.specifiers
-
-export const serverModuleMarksServerOnly = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "A module importing `next/headers`, `next/server`, `next-intl/server`, a Node built-in or a server-only module starts with `import \"server-only\"`." },
-    schema: [],
-    messages: {
-      mark:
-        "This module imports {{what}}, which exists only on the server, but it does not start with `import \"server-only\"`. Without the marker nothing stops a client component from importing this module (directly or through a hook): the build then fails far from the cause, or ships server code toward the browser. Make `import \"server-only\"` the first statement of the file. Route files (`page`, `layout`, `route`, `proxy`) are server components by construction and need no marker.",
-    },
-  },
-  create(context) {
-    // A route-tier file (the routes, the auth callback, the pinned source-root files) is a Next route file: a server component
-    // by construction, so the framework decides, not a marker.
-    if (!slotOfFile(context) || tierOfFile(context) === "route") return {}
-    // A block or a page is a server or client COMPONENT, not a server module: whether client code reaches the server through it is
-    // the machine's multi-hop question (FE_CLIENT_REACHES_SERVER). The marker belongs to the modules that hold server work.
-    if (COMPONENT_TIERS.has(tierOfFile(context))) return {}
-    let client = false
-    let marked = false
-    const uses: { readonly node: ModuleStatement; readonly what: string }[] = []
-    return {
-      Program(program: TSESTree.Program) {
-        client = clientDirective(program) !== null
-        // a file-level directive ("use strict") is the prologue, not a statement: the marker is the first statement after it
-        marked = isMarkerStatement(program.body.find((statement) => !(statement.type === "ExpressionStatement" && typeof statement.directive === "string")))
-      },
-      "ImportDeclaration, ExportNamedDeclaration, ExportAllDeclaration"(node: ModuleStatement) {
-        if (!node.source || statementIsType(node)) return
-        const specifiers = specifiersOf(node)
-        const onlyTypes = specifiers !== undefined && specifiers.length > 0 && specifiers.every(specifierIsType)
-        if (onlyTypes) return
-        const specifier = String(node.source.value)
-        if (specifier === "server-only") return
-        const api = serverApiReason(specifier)
-        if (api) {
-          uses.push({ node, what: api })
-          return
-        }
-        const target = resolvedSourceFile(context, node.source)
-        if (target && tsFileIsMarked(target)) uses.push({ node, what: `\`${specifier}\` (a module that is itself server-only)` })
-      },
-      "Program:exit"() {
-        // a "use client" file that imports the server is client-no-server-import's finding, not a missing marker
-        if (client || marked) return
-        for (const use of uses) context.report({ node: use.node, messageId: "mark", data: { what: use.what } })
-      },
-    }
-  },
-})
-
 // -- contexts/code/fe/architecture/no-api.yaml (R243 FE_SERVER_ACTION_FORBIDDEN) -------------------
 
 /**
@@ -272,46 +95,6 @@ export const noServerAction = defineRule({
   },
 })
 
-// -- contexts/code/fe/data/browser-storage.yaml ----------------------------------------------------
-
-/** Web storage exists only in the browser and only under `modules/`, which guards it. */
-const STORAGE = new Set(["localStorage", "sessionStorage"])
-
-/** The tiers where storage is guarded. */
-const MODULE_TIERS: readonly (string | null)[] = ["foundation", "modules", "transport"]
-
-/** Web storage is read and written only inside `modules/`. */
-export const webStorageOnlyInModules = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "`localStorage` and `sessionStorage` are touched only inside `modules/`." },
-    schema: [],
-    messages: {
-      storage:
-        "`{{name}}` here, outside `modules/`. Storage does not exist on the server and throws in private windows and when the quota is full, so a block that reads it during render breaks server rendering and hydrates differently from the HTML it received. Put the read and write behind a hook or a module that guards both (`typeof window`, try/catch) and let the block call that.",
-    },
-  },
-  create(context) {
-    // Product source outside the module tiers (foundation modules, the other modules, the api transport), which are where storage is guarded.
-    if (!isProductSource(context) || MODULE_TIERS.includes(tierOfFile(context))) return {}
-    return {
-      MemberExpression(node: TSESTree.MemberExpression) {
-        if (node.computed || node.property.type !== "Identifier" || !STORAGE.has(node.property.name)) return
-        if (node.object.type !== "Identifier" || (node.object.name !== "window" && node.object.name !== "globalThis")) return
-        context.report({ node, messageId: "storage", data: { name: node.property.name } })
-      },
-      Identifier(node: TSESTree.Identifier) {
-        if (!STORAGE.has(node.name)) return
-        const parent = node.parent
-        if (parent.type === "MemberExpression" && parent.property === node) return
-        if (parent.type === "Property" && parent.key === node && !parent.shorthand) return
-        if (parent.type === "TSPropertySignature" || parent.type === "TSTypeAnnotation") return
-        context.report({ node, messageId: "storage", data: { name: node.name } })
-      },
-    }
-  },
-})
-
 // -- contexts/hfs/rule/fe/R55.yaml -----------------------------------------------------------------
 
 /** Raw HTML is set only on a `<script>`, where the framework has no other way to inline JSON-LD or the theme bootstrap. */
@@ -341,14 +124,14 @@ export const noDangerousHtml = defineRule({
 
 /** Forward-slash file name of a declaration, and the package a `node_modules/<pkg>/` (or `@scope/<pkg>`) file belongs to. */
 const packageOfDeclaration = (declaration: ts.Node): string | null => {
-  const match = /\/node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(String(declaration.getSourceFile().fileName).split("\\").join("/"))
+  const match = /\/node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(String(sourceFileOf(declaration).fileName).split("\\").join("/"))
   return match ? match[1] ?? null : null
 }
 
 /** Whether a call is `set` of Next's `ResponseCookies` (a `Set-Cookie` write), whatever the receiver is called: `response.cookies.set`, `(await cookies()).set`. */
 const isResponseCookieWrite = (checker: ts.TypeChecker, toTs: Typed["toTs"], call: TSESTree.CallExpression): boolean => {
   const tsCall = toTs(call)
-  const declaration = tsCall && ts.isCallLikeExpression(tsCall) ? checker.getResolvedSignature(tsCall)?.declaration : undefined
+  const declaration = tsCall && ts.isCallLikeExpression(tsCall) ? signatureDeclarationOf(checker.getResolvedSignature(tsCall)) : undefined
   if (!declaration || !ts.isMethodDeclaration(declaration) || declaration.name.getText() !== "set") return false
   const owner = declaration.parent
   return ts.isClassDeclaration(owner) && owner.name?.text === "ResponseCookies" && packageOfDeclaration(declaration) === "next"
@@ -410,11 +193,8 @@ export const responseCookieAttributes = defineRule({
 
 /** The rules this law contributes to the plugin. */
 export const rules: Rules = {
-  "use-client-only-at-boundary": useClientOnlyAtBoundary,
   "client-no-server-import": clientNoServerImport,
-  "server-module-marks-server-only": serverModuleMarksServerOnly,
   "no-server-action": noServerAction,
-  "web-storage-only-in-modules": webStorageOnlyInModules,
   "no-dangerous-html": noDangerousHtml,
   "response-cookie-attributes": responseCookieAttributes,
 }

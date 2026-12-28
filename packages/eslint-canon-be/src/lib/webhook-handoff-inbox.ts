@@ -19,6 +19,7 @@ import { isPackageType, typed } from "./types.ts"
 import { webhookIntakeProcessesDelivery } from "./webhook-handoff-intake.ts"
 import type { Context, Node, RuleModule } from "./rule.ts"
 import type { HfsView } from "./hfs.ts"
+import { declarationsOf, foreignMemo, signatureDeclarationOf, sourcesMatching } from "./foreign.ts"
 
 /** Where a delivery intake takes its delivery key from: an `*Id` parameter, DTO properties, or a signed raw body. */
 interface DeliveryKey {
@@ -33,7 +34,7 @@ const DELIVERY_ID = /Id$/
 const DOOR_SLOT = "be.feature.webhooks.http"
 
 /** The method declarations each program's webhook doors call, computed once per program. */
-const reachedByProgram = new WeakMap<ts.Program, Set<ts.Node>>()
+const reachedByProgram = foreignMemo<Set<ts.Node>>()
 
 /** Declarations a call resolves to: its signature's declaration and its (alias-resolved) callee symbol's declarations. */
 const calledDeclarations = (checker: ts.TypeChecker, call: ts.CallExpression): ts.Node[] => {
@@ -42,16 +43,15 @@ const calledDeclarations = (checker: ts.TypeChecker, call: ts.CallExpression): t
         : ts.isElementAccessExpression(expression) ? expression.argumentExpression : expression
     const symbol = checker.getSymbolAtLocation(name)
     const target = symbol && symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol
-    return [checker.getResolvedSignature(call)?.declaration, ...(target?.getDeclarations() ?? [])].filter((declaration): declaration is ts.Declaration => Boolean(declaration))
+    return [signatureDeclarationOf(checker.getResolvedSignature(call)), ...(declarationsOf(target))].filter((declaration): declaration is ts.Declaration => Boolean(declaration))
 }
 
 /** Every method a webhook door file (slot be.feature.webhooks.http, `*.webhook.ts`) calls, by resolved declaration. */
 const doorCalledDeclarations = (context: Context, hfs: HfsView): Set<ts.Node> => {
     const { program, checker } = typed(context)
-    const cached = reachedByProgram.get(program)
-    if (cached) return cached
+    return reachedByProgram(program, () => {
     const reached = new Set<ts.Node>()
-    for (const source of program.getSourceFiles()) {
+    for (const source of sourcesMatching(program, { paths: ["**/*.webhook.ts"] })) {
         if (hfs.slotOf(source.fileName) !== DOOR_SLOT || !baseName(source.fileName).endsWith(".webhook.ts")) continue
         const visit = (node: ts.Node): void => {
             if (ts.isCallExpression(node)) for (const declaration of calledDeclarations(checker, node)) reached.add(declaration)
@@ -59,8 +59,8 @@ const doorCalledDeclarations = (context: Context, hfs: HfsView): Set<ts.Node> =>
         }
         visit(source)
     }
-    reachedByProgram.set(program, reached)
     return reached
+    })
 }
 
 /** A method is a webhook delivery intake only when a webhook door's call resolves to it. */

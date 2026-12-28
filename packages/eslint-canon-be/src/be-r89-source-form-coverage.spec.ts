@@ -11,7 +11,6 @@ import { at, BE_DECLARATION, TYPED_ROOT } from '../fixtures/typed/tester.ts';
 import { hfsFromDeclaration } from './lib/hfs.ts';
 import { noNonAsciiSource, noRestatedNameJsdoc, requireEnumMemberJsdoc, requireExportJsdoc } from './comments.ts';
 import { noDefaultExport, noVersionInName } from './naming.ts';
-import { noTestDoubleInSource } from './service-deps.ts';
 import { noConstEnum, noInlineObjectType, noInlineParamType } from './type-safety.ts';
 import { rules as graphRules } from './project-graph.ts';
 import { canonRuleTester, ruleNamed } from "../fixtures/rule-tester.ts";
@@ -89,10 +88,6 @@ test(`R89 accepts documented named source and rejects forbidden forms`, () => {
   tester.run('no-inline-param-type', noInlineParamType, {
     valid: ['interface Input { id: string } export const readInput = ({ id }: Input) => id;'],
     invalid: [{ code: 'export const readInput = ({ id }: { id: string }) => id;', errors: [{ messageId: 'inline' }] }],
-  });
-  tester.run('no-test-double-in-source', noTestDoubleInSource, {
-    valid: [{ filename: domain, code: 'export class OfflineReader {}' }],
-    invalid: [{ filename: domain, code: 'export class FakeReader {}', errors: [{ messageId: 'double' }] }],
   });
   tester.run('no-default-export', noDefaultExport, {
     valid: [{ filename: domain, code: 'export class OrderService {}' }],

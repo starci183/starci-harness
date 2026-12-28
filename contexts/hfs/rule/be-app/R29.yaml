@@ -8,4 +8,4 @@ data:
     - {kind: eslint-be, id: feature-layout}
     - {kind: eslint-be, id: application-never-imports-transport}
   covers: split/be-feature-shape
-  split: the machine judges the feature's folder shape across files; on a source file the lint's feature-layout and application-never-imports-transport report and app check drops its own copy (LINT_ENFORCERS).
+  split: HFS checks feature layout and imports between application and transport code. APP CHECK reports architecture findings in HFS. Standalone ESLint can show the same findings in the editor.

@@ -92,7 +92,7 @@ void test('a step waits for what it reads and for what it would disturb, and for
   assert.ok(before('hfs').has('lint') && before('hfs').has('analyses'), 'the rules leave out what lint reports and read the analyses');
   assert.ok(!before('analyses').has('lint'), 'the analyses do not wait for lint');
   for (const id of ['test', 'types', 'lint', 'analyses'] as const) assert.deepEqual([...before(id)], ['prepare'], `${id} runs beside the others`);
-  for (const id of ['format', 'db', 'audit', 'uiaudit', 'prepare'] as const) assert.equal(before(id).size, 0, `${id} waits for nothing`);
+  for (const id of ['format', 'audit', 'uiaudit', 'prepare'] as const) assert.equal(before(id).size, 0, `${id} waits for nothing`);
   assert.deepEqual([...before('sonar-scan')].sort(), CHECK_GRAPH.map((spec) => spec.id).filter((id) => id !== 'sonar-scan').sort(), 'the scan is last');
   for (const spec of CHECK_GRAPH) {
     assert.ok(!before(spec.id).has(spec.id), `${spec.id} does not wait for itself`);

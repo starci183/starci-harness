@@ -60,7 +60,6 @@ export const APP_GATES: Readonly<Record<AppGateId, GateDeclaration>> = {
     judge: 'Prettier and the plugins the file names, by content', reads: 'the file, the options Prettier resolves for it, the .editorconfig files above it and .prettierignore', unit: 'file',
     wider: 'a package published without a digest of its content counts by its lock entry and, not installed, by its version; a plugin written in the repository is judged every run',
   },
-  db: { judge: 'the code of the database rules, by content; the installed TypeScript', reads: 'the db files in the tree, at the merge-base and at HEAD, and the previous release', unit: 'input set' },
   checks: {
     judge: "the check's own code and what it imports, and the code that starts it",
     reads: 'the paths the check declares and what its run read, recorded; for the boot proof, what composing one app read',

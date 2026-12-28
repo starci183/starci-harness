@@ -12,4 +12,8 @@ data:
     - {kind: eslint-be, id: no-event-bus}
     - {kind: eslint-be, id: execute-params-shape}
     - {kind: eslint-be, id: readonly-boundary}
-  covers: code/be-cqrs-shape
+    - {kind: machine, id: handler-dependencies, at: scripts/hfs/architecture/mold-door-classes.mjs}
+    - {kind: machine, id: use-case-files, at: scripts/hfs/architecture/mold-door-classes.mjs}
+    - {kind: machine, id: in-process-events, at: scripts/hfs/architecture/mold-door-imports.mjs}
+  covers: split/be-cqrs-shape
+  split: HFS judges what a handler depends on, the use-case files and the in-process events; eslint-be judges the body of a handler and the shape of its message.

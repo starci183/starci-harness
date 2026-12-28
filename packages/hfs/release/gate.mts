@@ -90,7 +90,7 @@ export const rowCommand = (command: readonly string[], fresh: boolean, freshFami
   if (fresh) return [...command, '--fresh'];
   return freshFamilies.length === 0 ? command : [...command, ...freshFamilies.flatMap((family) => ['--fresh-gate', family])];
 };
-const SCRIPT_GATES = ['format:check', 'typecheck', 'build:be', 'lint', 'db:lint', 'build:fe', 'test'];
+const SCRIPT_GATES = ['format:check', 'typecheck', 'build:be', 'lint', 'build:fe', 'test'];
 // The world layers (integration, e2e and contract: `test:integration`, `test:e2e`, `test:contract`) are no default row of the gate: they run only when someone asks for
 // them (`npm run test:e2e`), never from a hook, a workflow, a lane or this gate (R12). This includes custom release rows.
 // An app with an entity list (db/entity-list.mts) checks its entities against the migrated schema: a row of every gate, declared or default.
@@ -107,7 +107,6 @@ const DB_DRIFT: Gate = { name: 'db-drift', command: ['npx', 'starci', 'app', 'db
 const COVERED: ReadonlyMap<string, { script: string; family: string }> = new Map([
   ['format-check', { script: 'format:check', family: 'format (Prettier over every tracked file)' }],
   ['lint', { script: 'lint', family: 'lint (ESLint per side and stylelint)' }],
-  ['db-lint', { script: 'db:lint', family: 'db (the database rules)' }],
   ['test', { script: 'test', family: 'test (the unit specs, the merged coverage and its per-file threshold)' }],
 ]);
 
@@ -518,8 +517,7 @@ function planLines(config: ReleaseConfig, facts: Facts, dir: string, recordPath:
 }
 
 /**
- * The gate each default release row belongs to, for the gates an app declares off (`gates` of the declaration, contexts/lane/lint/gates-that-stay.yaml). The rows of hfs, secrets and db gates (`db-lint`,
- * `db-drift`) are never here: they always run. The `app-check` row runs `app check --env prod`, which reads the same declaration, so it follows it by itself.
+ * The gate each default release row belongs to, for the gates an app declares off (`gates` of the declaration, contexts/lane/lint/gates-that-stay.yaml). HFS, secrets and the independent `db-drift` step are never here: they always run. The `app-check` row runs `app check --env prod`, which reads the same declaration, so it follows it by itself.
  */
 const ROW_GATE: ReadonlyMap<string, ProfileGate> = new Map<string, ProfileGate>([
   ['format-check', 'format'], ['typecheck', 'types'], ['lint', 'lint'], ['test', 'test'], ['test-integration', 'test'], ['test-e2e', 'test'], ['test-contract', 'test'],

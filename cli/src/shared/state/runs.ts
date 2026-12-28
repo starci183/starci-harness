@@ -1,6 +1,8 @@
 import { appendFileSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { killPidTree } from "../exec.js"
+import { readHost } from "../host-reader.js"
+import type { HostReading } from "../host-reader.js"
 import { listProcesses } from "../process-table.js"
 import type { HostProcess } from "../process-table.js"
 
@@ -53,6 +55,26 @@ export const launchersOf = (table: ReadonlyMap<number, Pick<HostProcess, "pid" |
     return chain
 }
 
+/** Where a record's process table comes from; a spec names its own. */
+export interface TableSources {
+    readonly platform?: NodeJS.Platform
+    readonly host?: () => Promise<Pick<HostReading, "rows"> | undefined>
+    readonly list?: () => Promise<HostProcess[] | string>
+}
+
+/**
+ * The table a record is made from. It takes pids, parents and starts alone, which the host reading of Windows carries, this process's own or one a warm
+ * worker lent: that serves when this very process is in it (its pid under its parent; a reading taken before it started is not), else the listing does.
+ */
+const recordTable = async ({ platform = process.platform, host = readHost, list = () => listProcesses(false) }: TableSources): Promise<Parameters<typeof launchersOf>[0]> => {
+    if (platform === "win32") {
+        const rows = (await host())?.rows
+        if (rows?.some((row) => row.pid === process.pid && row.ppid === process.ppid)) return new Map(rows.map((row) => [row.pid, row]))
+    }
+    const listed = await list()
+    return new Map(typeof listed === "string" ? [] : listed.map((item) => [item.pid, item]))
+}
+
 const write = (root: string, record: RunRecord): void => {
     mkdirSync(runsDir(root), { recursive: true })
     writeFileSync(recordFile(root, record.pid), `${JSON.stringify(record)}\n`)
@@ -73,7 +95,7 @@ let open: { readonly root: string; depth: number; record: RunRecord } | undefine
  * Records this process as a harness run in `root` (the lanes folder) and returns its handle; nested calls in one process share one record (the
  * outer one ends it). It never fails its caller: a record it cannot write leaves the run unrecorded.
  */
-export const registerRun = async (root: string, label: string, cwd: string): Promise<RunHandle> => {
+export const registerRun = async (root: string, label: string, cwd: string, sources: TableSources = {}): Promise<RunHandle> => {
     // A CI runner's job ends with its runner: nothing outlives a caller there.
     if (process.env.CI === "true" || process.env.CI === "1") return NONE
     if (open?.root === root) {
@@ -89,8 +111,7 @@ export const registerRun = async (root: string, label: string, cwd: string): Pro
         }
     }
     try {
-        const listed = await listProcesses(false)
-        const table = typeof listed === "string" ? new Map<number, HostProcess>() : new Map(listed.map((item) => [item.pid, item]))
+        const table = await recordTable(sources)
         const record: RunRecord = { pid: process.pid, startMs: table.get(process.pid)?.startedMs ?? null, label, cwd, at: new Date().toISOString(), launchers: launchersOf(table, process.pid), children: [] }
         write(root, record)
         const current = { root, depth: 1, record }

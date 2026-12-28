@@ -3437,6 +3437,51 @@ HFS_BACKING_UNDECLARED:
   nextStep_vi: "Khai redis cho năng lực cần nó hoặc gỡ client hay pattern; khai qdrant cho client Qdrant hoặc dùng pgvector của PostgreSQL. Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
+HFS_PACKAGE_REQUIRED:
+  title: "A capability needs a direct dependency"
+  title_vi: "Ứng dụng thiếu package trực tiếp"
+  meaning_vi: "Mã đang dùng chức năng nhưng workspace chạy mã chưa khai báo package chuẩn."
+  causes_vi:
+    - "Package chỉ có ở workspace khác hoặc được cài gián tiếp."
+  nextStep_vi: "Thêm package chuẩn vào dependencies của workspace được báo."
+  kind: check-finding
+
+HFS_PACKAGE_OWNER:
+  title: "An import crosses the package boundary"
+  title_vi: "Mã dùng package ngoài nơi được phép"
+  meaning_vi: "Chỉ module tích hợp của chức năng được gọi package này."
+  causes_vi:
+    - "Mã nghiệp vụ gọi trực tiếp thư viện tích hợp."
+  nextStep_vi: "Chuyển lời gọi về module được báo và dùng giao diện của module đó."
+  kind: check-finding
+
+HFS_PACKAGE_BYPASS:
+  title: "An app imports an underlying driver"
+  title_vi: "Ứng dụng gọi trực tiếp thư viện bên dưới"
+  meaning_vi: "Thư viện này thuộc phần triển khai của package StarCi."
+  causes_vi:
+    - "Ứng dụng tự gọi thư viện dù đã có package chuẩn."
+  nextStep_vi: "Thay lời gọi trực tiếp bằng API của package chuẩn."
+  kind: check-finding
+
+HFS_PACKAGE_WIRING:
+  title: "A capability has no module registration"
+  title_vi: "Chưa đăng ký module của package"
+  meaning_vi: "Ứng dụng có chức năng nhưng chưa nối module chuẩn vào nơi tích hợp."
+  causes_vi:
+    - "Mã chỉ nhập kiểu dữ liệu hoặc chưa gọi đăng ký."
+  nextStep_vi: "Đăng ký module được báo tại nơi tích hợp của chức năng."
+  kind: check-finding
+
+HFS_PACKAGE_UNUSED:
+  title: "A package has no production consumer"
+  title_vi: "Package chưa có mã ứng dụng sử dụng"
+  meaning_vi: "Chưa tìm thấy mã chạy thực tế dùng package này."
+  causes_vi:
+    - "Package chỉ phục vụ thử nghiệm hoặc chức năng đã bị gỡ."
+  nextStep_vi: "Có thể giữ để thử nghiệm hoặc gỡ nếu không cần."
+  kind: check-finding
+
 HFS_BACKING_UNUSED:
   title: "An app declares Redis without a consuming client"
   title_vi: "App khai Redis nhưng không có client sử dụng"
@@ -3854,7 +3899,7 @@ TYPES_PACKAGE_BUILD_FAILED:
 CI_PARITY_DB_SKIPPED:
   title: "The database migration checks of the CI parity family could not run on this host"
   title_vi: "Không chạy được các bước kiểm tra migration database của họ CI parity trên máy này"
-  meaning_vi: "`starci app check` không chạy được các bước kiểm tra migration database của họ build parity (`npm run db:lint`, `starci app db drift`) vì máy này không có Docker và không có database trống nào được nêu bằng `--db-url-env`. Đây là cảnh báo, không bao giờ là kết quả xanh; CI vẫn chạy bước này và chính nó phát hiện BE_ENTITY_SCHEMA_DRIFT."
+  meaning_vi: "`starci app check` không chạy được các bước kiểm tra migration database của họ build parity (`starci app db drift`) vì máy này không có Docker và không có database trống nào được nêu bằng `--db-url-env`. Đây là cảnh báo, không bao giờ là kết quả xanh; CI vẫn chạy bước này và chính nó phát hiện BE_ENTITY_SCHEMA_DRIFT."
   causes_vi:
     - "Vi phạm R383: máy không cài Docker hoặc Docker không chạy, nên không dựng được database tạm để áp migration."
     - "Không truyền `--db-url-env` trỏ tới một database trống."
@@ -4475,7 +4520,7 @@ HFS_STACKS_SHAPE:
 HFS_BRANCH_PROFILE_INVALID:
   title: "A branch profile lowers what it may not, or names the default branch"
   title_vi: "Một branch profile hạ gate không được hạ, hoặc khai nhánh mặc định"
-  meaning_vi: "Khối `branches` của .starcistacks/application-stacks.yaml chỉ được hạ các gate đánh bóng (lint, sonar, codecov) xuống report hoặc off, trên một nhánh mà contexts/lane/data/loosening.yaml branchProfiles cho phép; các gate an toàn (hfs, types, wiring, db, secrets, format, test) luôn chặn và nhánh mặc định (main) luôn chạy toàn bộ gate. Một khối bị từ chối không hạ gate nào: lần chạy dùng toàn bộ gate."
+  meaning_vi: "Khối `branches` của .starcistacks/application-stacks.yaml chỉ được hạ các gate đánh bóng (lint, sonar, codecov) xuống report hoặc off, trên một nhánh mà contexts/lane/data/loosening.yaml branchProfiles cho phép; các gate an toàn (hfs, types, wiring, secrets, format, test) luôn chặn và nhánh mặc định (main) luôn chạy toàn bộ gate. Một khối bị từ chối không hạ gate nào: lần chạy dùng toàn bộ gate."
   causes_vi:
     - "Vi phạm R378: khai profile cho main, master hoặc ci.github.defaultBranch."
     - "Vi phạm R378: đặt một gate an toàn thành report hoặc off, hoặc một nhánh hay gate mà policy không cho phép."
@@ -4625,11 +4670,11 @@ HFS_TECH_DEBT:
 HFS_GATE_DECLARATION_INVALID:
   title: "An app switches off a gate it may not, with no reason, or names no gate"
   title_vi: "Một app tắt gate không được tắt, tắt không nêu lý do, hoặc khai một id không phải gate"
-  meaning_vi: "Khối `gates` của .starcistacks/application-stacks.yaml được tắt mọi gate trừ hfs, secrets và db cho cả app (lint, format, sonar, codecov, test, coverage, types, build, audit, wiring, checks, deps), mỗi gate là `{ run: off, reason: \"...\" }` với lý do ngắn bắt buộc. Các gate hfs (cấu trúc, slot, stack, tên, managed file), secrets (quét và lưu secret đã seal) và db (luật migration) là luật của chính harness nên không bao giờ tắt được; một gate đọc kết quả của gate đã tắt (test cho coverage, codecov, sonar; lint cho sonar) cũng phải tắt. Một khối bị từ chối không tắt gate nào: lần chạy dùng toàn bộ gate và finding này chặn."
+  meaning_vi: "Khối `gates` của .starcistacks/application-stacks.yaml được tắt mọi gate trừ hfs và secrets cho cả app (lint, format, sonar, codecov, test, coverage, types, build, audit, wiring, checks, deps), mỗi gate là `{ run: off, reason: \"...\" }` với lý do ngắn bắt buộc. Các gate hfs (cấu trúc, slot, stack, tên, managed file), secrets (quét và lưu secret đã seal) là luật của chính harness nên không bao giờ tắt được; một gate đọc kết quả của gate đã tắt (test cho coverage, codecov, sonar; lint cho sonar) cũng phải tắt. Một khối bị từ chối không tắt gate nào: lần chạy dùng toàn bộ gate và finding này chặn."
   causes_vi:
-    - "Vi phạm R430: tắt hfs, secrets hoặc db, hoặc tắt một gate mà gate đọc nó vẫn chạy."
+    - "Vi phạm R430: tắt hfs hoặc secrets, hoặc tắt một gate mà gate đọc nó vẫn chạy."
     - "Vi phạm R430: một gate tắt không có `reason`, hoặc một id không phải gate, hoặc `run` khác off."
-  nextStep_vi: "Sửa khối gates: không khai hfs, secrets, db; mỗi gate khác `{ run: off, reason: \"<vì sao app không chạy>\" }`; muốn chạy lại thì xoá mục đó, rồi chạy lại starci app check."
+  nextStep_vi: "Sửa khối gates: không khai hfs hoặc secrets; mỗi gate khác `{ run: off, reason: \"<vì sao app không chạy>\" }`; muốn chạy lại thì xoá mục đó, rồi chạy lại starci app check."
   kind: check-finding
 
 LINT_RATCHET_RAISED:

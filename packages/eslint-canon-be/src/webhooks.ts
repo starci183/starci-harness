@@ -6,24 +6,26 @@
  * records the inbox delivery inside its own transaction. A reactor or job consumes it and dispatches the command. The door
  * writes nothing and decides nothing:
  *
- *   - `webhook-shape` (R182): the door is one `@Controller` with one `@Post` handler, `@Public({ reason: PublicReason.SignedWebhook })`;
- *     it injects only the `WebhookSignatureService` of `platform/http-security` and services of `modules/domain`; its handler has no
+ *   - `webhook-shape` (R182): the handler of a door has no
  *     branch, loop or `try`, makes one domain intake call, optionally preceded by a declared domain verifier, and returns nothing or
  *     its own exported literal `PROVIDER_ACK` or the declared combined intake result. An optional signed `@Get` verifies and echoes only the domain verifier result.
  *     A single declared domain method may verify and intake internally, using per-connection secrets.
  *   - `webhook-verify-first` (R183): the first statement is the unconditional shared or declared domain proof call, so no path reaches the
  *     intake with an unproven delivery.
  *
+ * The place and the declarations of a door (one controller, its routes, what it injects, its public reason, and where signed
+ * metadata may stand) are judged by HFS (`webhook-door`, `webhook-signature-scope`).
+ *
  * What a receiver is comes from its TYPE (where the class is declared); what a decorator is comes from the import that binds it.
  * No rule here tests a directory spelled in a path pattern or a variable name.
  */
 import ts from "typescript"
 import { walk } from "./lib/ast.ts"
-import { callsOf, decoratorsFrom, hasClassDecorator, injectedMembers, methodsDecoratedBy } from "./lib/doors.ts"
+import { callsOf, decoratorsFrom, hasClassDecorator, methodsDecoratedBy } from "./lib/doors.ts"
 import { hfsOf } from "./lib/hfs.ts"
-import { decoratorArguments, decoratorCallee, importOf, isImportedFrom } from "./lib/import-source.ts"
-import { baseName, enumMemberOf } from "./lib/ports.ts"
-import { childNode, resolvedSymbol, typed } from "./lib/types.ts"
+import { decoratorCallee, isImportedFrom } from "./lib/import-source.ts"
+import { baseName } from "./lib/ports.ts"
+import { childNode, resolvedSymbol } from "./lib/types.ts"
 import { isProviderAcknowledgement } from "./lib/webhook-ack.ts"
 import { webhookForbiddenReferences, webhookIntakeDispatchesCommand } from "./lib/webhook-handoff.ts"
 import { firstWebhookChallenge, firstWebhookVerification, verifiedReply, isWebhookChallengeReturn, isWebhookDomainServiceType as isDomainServiceType, isWebhookSignatureType as isSignatureType } from "./lib/webhook-verifiers.ts"
@@ -31,8 +33,9 @@ import { webhookInboxKey } from "./lib/webhook-handoff-inbox.ts"
 import { webhookIntakeProcessesDelivery } from "./lib/webhook-handoff-intake.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { ClassNode, MethodCall } from "./lib/doors.ts"
-import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
+import type { Context, Recommended, RuleModule, Rules } from "./lib/rule.ts"
 import type { HfsView } from "./lib/hfs.ts"
+import { declarationsOf } from "./lib/foreign.ts"
 
 /** The slot of provider webhook doors. */
 const SLOT = "be.feature.webhooks.http"
@@ -71,18 +74,6 @@ const validRoutes = (context: Context, routes: TSESTree.MethodDefinition[]): boo
 
 /** A route's name is only presentation, never its identity. */
 const methodName = (method: TSESTree.MethodDefinition): string => method.key.type === "Identifier" ? method.key.name : "the handler"
-
-/** True when the method carries `@Public({ reason: PublicReason.SignedWebhook })`: the reason is read from the enum member the argument is. */
-const isSignedWebhookDoor = (context: Context, method: TSESTree.MethodDefinition): boolean =>
-    (method.decorators ?? []).some((decorator) => {
-        const callee = decoratorCallee(decorator)
-        if (callee?.type !== "Identifier" || importOf(context, callee) === null) return false
-        const options = decoratorArguments(decorator)[0]
-        if (options?.type !== "ObjectExpression") return false
-        const reason = options.properties.find((property): property is TSESTree.ObjectExpressionProperty => property.type === "Property" && !property.computed && property.key.type === "Identifier" && property.key.name === "reason")
-        const member = reason ? enumMemberOf(context, reason.value) : null
-        return member !== null && member.enumName === "PublicReason" && member.member === "SignedWebhook"
-    })
 
 /** Decisions are equally forbidden in the delivery and subscription doors. */
 const reportDecisions = (context: Context, method: TSESTree.MethodDefinition): void => {
@@ -150,9 +141,8 @@ const reportChallenge = (context: Context, hfs: HfsView, handler: TSESTree.Metho
     }
 }
 
-/** Public declaration and branch restrictions apply to both routes. */
+/** Branch and call restrictions apply to both routes. */
 const reportRoute = (context: Context, hfs: HfsView, handler: TSESTree.MethodDefinition, challenge = false): void => {
-    if (!isSignedWebhookDoor(context, handler)) context.report({ node: handler.key, messageId: "notPublic", data: { name: methodName(handler) } })
     reportDecisions(context, handler)
     if (challenge) reportChallenge(context, hfs, handler)
     else {
@@ -165,19 +155,9 @@ const reportRoute = (context: Context, hfs: HfsView, handler: TSESTree.MethodDef
 const reportDoor = (context: Context, hfs: HfsView, program: TSESTree.Program): void => {
     const doors = doorsOf(context, program)
     const [door] = doors
-    if (doors.length !== 1 || !door) {
-        context.report({ node: program, messageId: "noDoor" })
-        return
-    }
-    for (const { node, annotation } of injectedMembers(context, door)) {
-        if (!annotation || !(isSignatureType(context, annotation) || isDomainServiceType(context, hfs, annotation))) context.report({ node, messageId: "injects", data: { what: context.sourceCode.getText(node) } })
-    }
+    if (doors.length !== 1 || !door) return
     const routes = routeMethods(context, door)
-    if (!validRoutes(context, routes)) {
-        const verbs = routes.length > 0 ? ` (${routes.map((route) => routeVerbs(context, route).join("+")).join(", ")})` : ""
-        context.report({ node: door, messageId: "route", data: { count: String(routes.length), verbs } })
-        return
-    }
+    if (!validRoutes(context, routes)) return
     const handler = handlerOf(context, door)
     if (handler) reportRoute(context, hfs, handler)
     for (const challenge of methodsDecoratedBy(context, door, "@nestjs/common", "Get")) reportRoute(context, hfs, challenge, true)
@@ -185,18 +165,6 @@ const reportDoor = (context: Context, hfs: HfsView, program: TSESTree.Program): 
 
 /** Resolve a decorator or method through its imported alias to its declaration. */
 const targetSymbol = (checker: ts.TypeChecker, node: ts.Node): ts.Symbol | undefined => resolvedSymbol(checker, checker.getSymbolAtLocation(node))
-
-/** Public metadata belongs to the identity owner, including aliases and namespace imports. */
-const isPublicDecorator = (context: Context, hfs: HfsView, decorator: TSESTree.Decorator): boolean | undefined => {
-    const { checker, toTs } = typed(context)
-    const callee = decoratorCallee(decorator)
-    const node = callee && toTs(callee)
-    const symbol = node && targetSymbol(checker, ts.isPropertyAccessExpression(node) ? node.name : node)
-    return symbol?.getName() === "Public" && symbol.getDeclarations()?.some((declaration) => {
-        const file = declaration.getSourceFile().fileName.replace(/\\/g, "/")
-        return hfs.tierOf(file) === "domain" && hfs.ownerOf(file)?.split("/").at(-1) === "identity"
-    })
-}
 
 /** Unwrap const/satisfies annotations without granting a computed declaration a proof. */
 function unwrapTs(node: ts.Node): ts.Node
@@ -224,122 +192,30 @@ const propertyValue = (checker: ts.TypeChecker, expression: ts.Node | null | und
         return null
     }
     const symbol = targetSymbol(checker, ts.isPropertyAccessExpression(node) ? node.name : node)
-    for (const declaration of symbol?.getDeclarations() ?? []) {
+    for (const declaration of declarationsOf(symbol)) {
         const value = propertyValue(checker, childNode(declaration, "initializer"), name, seen)
         if (value) return value
     }
     return null
 }
 
-/** A public reason is the actual `PublicReason` member of the identity owner, even behind a const options alias. */
-const publicReason = (context: Context, decorator: TSESTree.Decorator, member: string): boolean => {
-    const { checker, toTs } = typed(context)
-    const options = decoratorArguments(decorator)[0]
-    const reason = options && propertyValue(checker, toTs(options), "reason")
-    if (!reason) return false
-    const type = checker.getTypeAtLocation(unwrapTs(reason))
-    const declaration = type.getSymbol()?.getDeclarations()?.[0]
-    const owner = declaration?.parent
-    if (!declaration || !ts.isEnumMember(declaration) || !owner || !ts.isEnumDeclaration(owner)
-        || owner.name.text !== "PublicReason" || declaration.name.getText().replace(/["']/g, "") !== member) return false
-    const hfs = hfsOf(context)
-    const file = declaration.getSourceFile().fileName.replace(/\\/g, "/")
-    return hfs.tierOf(file) === "domain" && hfs.ownerOf(file)?.split("/").at(-1) === "identity"
-}
-
-/** A SignedWebhook reason is the actual identity enum member, even behind a const options alias. */
-const signedReason = (context: Context, decorator: TSESTree.Decorator): boolean => publicReason(context, decorator, "SignedWebhook")
-
-/** An explicit verifier exemption names the exact domain method in a webhook HTTP module's exported const array. */
-const declaredVerifier = (context: Context, hfs: HfsView, method: Node | null | undefined): boolean => {
-    if (method?.type !== "MethodDefinition" || hfs.tierOf(context.filename) !== "domain" || !baseName(context.filename).endsWith(".service.ts")) return false
-    const { checker, program, toTs } = typed(context)
-    const declaration = toTs(method)
-    const name = childNode(declaration, "name")
-    const symbol = name && targetSymbol(checker, name)
-    if (!symbol) return false
-    return program.getSourceFiles().some((source) => hfs.slotOf(source.fileName) === SLOT && baseName(source.fileName).endsWith(".module.ts")
-        && source.statements.some((statement) => ts.isVariableStatement(statement)
-            && statement.declarationList.flags & ts.NodeFlags.Const
-            && statement.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword)
-            && statement.declarationList.declarations.some((entry) => {
-                const array = unwrapTs(entry.initializer)
-                return ts.isIdentifier(entry.name) && entry.name.text === "webhookVerifiers" && array && ts.isArrayLiteralExpression(array)
-                    && array.elements.some((item) => {
-                        const reference = unwrapTs(item)
-                        return reference && ts.isPropertyAccessExpression(reference) && targetSymbol(checker, reference.name) === symbol
-                    })
-            })))
-}
-
-/** Read literal paths and const aliases through the checker; Nest accepts path lists and Controller options too. */
-const routePaths = (context: Context, decorator: TSESTree.Decorator): string[] => {
-    const { checker, toTs } = typed(context)
-    const seen = new Set<ts.Node>()
-    const read = (original: ts.Node | null | undefined): string[] => {
-        const node = unwrapTs(original)
-        if (!node || seen.has(node)) return []
-        seen.add(node)
-        if (ts.isStringLiteralLike(node)) return [node.text]
-        if (ts.isArrayLiteralExpression(node)) return node.elements.flatMap(read)
-        if (ts.isObjectLiteralExpression(node)) return read(propertyValue(checker, node, "path"))
-        if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken) {
-            return read(node.left).flatMap((left) => read(node.right).map((right) => left + right))
-        }
-        if (ts.isTemplateExpression(node)) {
-            return node.templateSpans.reduce<string[]>((values, span) => values.flatMap((value) => read(span.expression).map((part) => value + part + span.literal.text)), [node.head.text])
-        }
-        const reference = ts.isPropertyAccessExpression(node) ? node.name : node
-        const symbol = targetSymbol(checker, reference)
-        return symbol?.getDeclarations()?.flatMap((declaration) => read(childNode(declaration, "initializer"))) ?? []
-    }
-    return decoratorArguments(decorator).flatMap((argument) => read(toTs(argument)))
-}
-
-/**
- * A third-party OAuth redirect into the API:
- * a GET named `callback` that declares the closed reason `PublicReason.AuthHandshake`. It is a browser redirect with no
- * signature to verify, so it is not a webhook door. A POST, a `webhook` or `events` path, or any other reason is still judged.
- */
-const isOAuthRedirect = (context: Context, route: TSESTree.MethodDefinition, publicMetadata: TSESTree.Decorator[], paths: string[]): boolean =>
-    routeVerbs(context, route).every((verb) => verb === "Get") && publicMetadata.some((decorator) => publicReason(context, decorator, "AuthHandshake"))
-    && !paths.some((path) => /webhook|events/i.test(path))
-
-/** R263: public webhook traffic always enters the signed, verified webhook kind. */
+/** R263: the domain intake a webhook door calls only records the delivery. */
 export const webhookScope: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "SignedWebhook metadata belongs only to webhook doors or explicitly declared domain verifiers; public webhook/callback/events routes belong to the webhook kind, except a GET OAuth redirect that declares PublicReason.AuthHandshake." },
+        docs: { description: "The domain intake a webhook door calls records the inbox delivery and processes nothing inside its receipt transaction." },
         schema: [],
         messages: {
-            scope: "[BE_WEBHOOK_SCOPE] SignedWebhook metadata is allowed only on a `<provider>.webhook.ts` door in the webhook HTTP slot or an exact domain method declared in its HTTP module's exported `webhookVerifiers`. Move public webhook, callback and events routes into that door so signature verification and inbox handoff are enforced. A third-party OAuth redirect is exempt only as a GET with @Public({ reason: PublicReason.AuthHandshake }) on a path that is not a webhook or events route.",
             intake: "[BE_WEBHOOK_SCOPE] The domain intake this webhook door calls processes the delivery inside its receipt transaction: a `process` callback, a call to the command or query bus, or a call to a domain service that is not a receipt port. The receipt transaction only records the inbox delivery (the platform Inbox, or a domain receipt port whose constructor takes only platform ports, one of them the Inbox) and publishes the typed outbox event; a reactor or job processes the delivery after commit.",
         },
     },
     create(context) {
         const hfs = hfsOf(context)
-        const slot = hfs.slotOf(context.filename)
-        if (slot?.startsWith("be.tests.") || /(?:\.spec|\.d)\.ts$/.test(context.filename)) return {}
-        const inDoor = slot === SLOT && baseName(context.filename).endsWith(".webhook.ts")
+        if (hfs.slotOf(context.filename) !== SLOT || !baseName(context.filename).endsWith(".webhook.ts")) return {}
         return {
             CallExpression(call) {
-                if (inDoor && call.callee.type === "MemberExpression" && isDomainServiceType(context, hfs, call.callee.object)
+                if (call.callee.type === "MemberExpression" && isDomainServiceType(context, hfs, call.callee.object)
                     && webhookIntakeProcessesDelivery(context, hfs, call)) context.report({ node: call, messageId: "intake" })
-            },
-            Decorator(decorator) {
-                if (!inDoor && isPublicDecorator(context, hfs, decorator) && signedReason(context, decorator)
-                    && !declaredVerifier(context, hfs, decorator.parent)) context.report({ node: decorator, messageId: "scope" })
-            },
-            ClassDeclaration(controller) {
-                if (inDoor || !hasClassDecorator(context, controller, "@nestjs/common", "Controller")) return
-                const classPublic = (controller.decorators ?? []).filter((decorator) => isPublicDecorator(context, hfs, decorator))
-                const prefix = decoratorsFrom(context, controller, "@nestjs/common", "Controller").flatMap((decorator) => routePaths(context, decorator))
-                for (const method of routeMethods(context, controller)) {
-                    const publicMetadata = [...classPublic, ...(method.decorators ?? []).filter((decorator) => isPublicDecorator(context, hfs, decorator))]
-                    if (publicMetadata.length === 0 || publicMetadata.some((decorator) => signedReason(context, decorator))) continue
-                    const paths = [...prefix, ...decoratorsFrom(context, method, "@nestjs/common", HTTP_VERBS).flatMap((decorator) => routePaths(context, decorator))]
-                    if (paths.some((path) => /webhook|callback|events/i.test(path)) && !isOAuthRedirect(context, method, publicMetadata, paths)) context.report({ node: method.key, messageId: "scope" })
-                }
             },
         }
     },
@@ -352,10 +228,6 @@ export const webhookShape: RuleModule = {
         docs: { description: "A webhook door has one signed POST that verifies first, hands off once to a domain inbox intake and returns empty or its own literal PROVIDER_ACK, plus an optional signed GET that echoes only its domain verifier result. No command bus reaches the door or intake." },
         schema: [],
         messages: {
-            noDoor: "A webhook file declares one `@Controller` class: the provider door. Its own exported literal `PROVIDER_ACK` may accompany it in `<provider>.webhook.ts`.",
-            injects: "`{{what}}` is injected into a webhook door. A webhook injects only the `WebhookSignatureService` of `platform/http-security` and services of `modules/domain`; a bus, a repository, an `EntityManager` or a queue never reaches it. The intake records the inbox delivery inside its own transaction; a reactor or job dispatches the command afterward.",
-            route: "A webhook door has exactly one `@Post` delivery handler and at most one `@Get` subscription challenge (this class has {{count}} route methods{{verbs}}). The GET calls its declared domain verifier first and echoes only that result; other routes belong in their own provider folder or an api feature.",
-            notPublic: "`{{name}}` is not `@Public({ reason: PublicReason.SignedWebhook })`. The signature is the authentication of a webhook: it is public by that declaration and no other, so the open doors stay readable and the strict rate tier applies.",
             branch: "`{{what}}` is a decision or a loop in a webhook door. The door proves the delivery and hands it over: a refusal is the thrown error of `verify`, and every other decision belongs in the domain intake method.",
             call: "`{{what}}` is a call a webhook door does not make. The handler starts with the shared signature proof or a declared domain verifier and hands the delivery to one domain intake; a declared domain method may do both internally. Parsing, mapping and publishing belong in the domain service.",
             intakeCalls: "`{{name}}` makes {{count}} domain intake calls. A webhook hands the verified delivery to exactly one domain method that records its inbox delivery in a transaction; a separate first domain proof is allowed, and a second intake is orchestration that belongs in that method.",

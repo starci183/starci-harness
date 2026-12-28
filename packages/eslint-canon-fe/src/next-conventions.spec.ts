@@ -5,17 +5,13 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, FE_DECLARATION, fixtureHfs, slotTester } from "../fixtures/typed/tester.ts"
-import type { HfsView } from "./lib/hfs.ts"
+import { at, slotTester } from "../fixtures/typed/tester.ts"
 import {
   htmlLangFromLocale,
-  i18nStackInOneModule,
-  navigationFromIntl,
   noHardcodedRoute,
   noNativeAnchor,
   noNullSuspenseFallback,
   noSecondI18nStack,
-  pageExportsMetadata,
   rules,
 } from "./next-conventions.ts"
 
@@ -60,31 +56,6 @@ test("contexts/code/fe/i18n/stack-owner.yaml: html lang comes from the locale", 
   }))
 })
 
-test("contexts/code/fe/function/route-metadata.yaml: every page exports metadata", () => {
-  assert.doesNotThrow(() => tester.run("page-exports-metadata", pageExportsMetadata, {
-    valid: [
-      { filename: at("apps/web/src/app/[locale]/page.tsx"), code: "export const metadata = { title: 'Home' }\nexport default function P() {}" },
-      { filename: at("apps/web/src/app/[locale]/projects/page.tsx"), code: "export async function generateMetadata() { return {} }\nexport default function P() {}" },
-      { filename: at("apps/web/src/app/[locale]/projects/page.tsx"), code: "export const generateMetadata = async () => ({})\nexport default function P() {}" },
-      { filename: at("apps/web/src/app/[locale]/projects/page.tsx"), code: "export { metadata } from '@/features/pages/Projects'\nexport default function P() {}" },
-      // only pages name themselves; a layout inherits and a component is not a route
-      { filename: at("apps/web/src/app/[locale]/layout.tsx"), code: "export default function L() {}" },
-      { filename: at("apps/web/src/features/pages/Home/index.tsx"), code: "export const Home = () => null" },
-      // a page.tsx that no route slot owns is not a page
-      { filename: at("apps/web/src/components/blocks/Nav/page.tsx"), code: "export default function P() {}" },
-      { filename: at("apps/web/src/features/pages/Home/page.tsx"), code: "export default function P() {}" },
-    ],
-    invalid: [
-      { filename: at("apps/web/src/app/[locale]/page.tsx"), code: "export default function P() {}", errors: [{ messageId: "metadata" }] },
-      {
-        filename: at("apps/web/src/app/[locale]/(app)/profile/page.tsx"),
-        code: "export const revalidate = 60\nexport default function P() {}",
-        errors: [{ messageId: "metadata" }],
-      },
-    ],
-  }))
-})
-
 test("contexts/code/fe/boundaries/boundary-files.yaml: a Suspense boundary has a fallback that renders something", () => {
   assert.doesNotThrow(() => tester.run("no-null-suspense-fallback", noNullSuspenseFallback, {
     valid: [
@@ -97,34 +68,6 @@ test("contexts/code/fe/boundaries/boundary-files.yaml: a Suspense boundary has a
       { code: "const A = () => <Suspense><B /></Suspense>", errors: [{ messageId: "nullFallback" }] },
       { code: "const A = () => <Suspense fallback={undefined}><B /></Suspense>", errors: [{ messageId: "nullFallback" }] },
       { code: "const A = () => <React.Suspense fallback={null}><B /></React.Suspense>", errors: [{ messageId: "nullFallback" }] },
-    ],
-  }))
-})
-
-test("contexts/code/fe/i18n/navigation.yaml: navigation helpers come from the locale-aware public owner", () => {
-  assert.doesNotThrow(() => tester.run("navigation-from-intl", navigationFromIntl, {
-    valid: [
-      { filename: at("apps/web/src/components/blocks/Nav/index.tsx"), code: "import { Link, useRouter, usePathname } from '@/modules/routes'" },
-      { filename: at("apps/web/src/components/blocks/Nav/index.tsx"), code: "import { notFound, useSearchParams, useParams } from 'next/navigation'" },
-      { filename: at("apps/web/src/components/blocks/Nav/index.tsx"), code: "import type { Route } from 'next/navigation'" },
-      // the boundary outside the locale provider and the navigation module itself
-      { filename: at("apps/web/src/app/global-error.tsx"), code: "import { usePathname } from 'next/navigation'" },
-      { filename: at("packages/shop-i18n/src/navigation.ts"), code: "import { redirect } from 'next/navigation'" },
-      { filename: at("apps/web/src/proxy.ts"), code: "import { redirect } from 'next/navigation'" },
-    ],
-    invalid: [
-      { filename: at("apps/web/src/components/blocks/Nav/index.tsx"), code: "import Link from 'next/link'", errors: [{ messageId: "link" }] },
-      { filename: at("apps/web/src/components/blocks/Nav/index.tsx"), code: "import { useRouter } from 'next/navigation'", errors: [{ messageId: "helper" }] },
-      { filename: at("apps/web/src/app/[locale]/page.tsx"), code: "import { redirect } from 'next/navigation'", errors: [{ messageId: "helper" }] },
-      // only the proxy and global-error are exempt from the source-root slot and the route slot, not their siblings
-      { filename: at("apps/web/src/instrumentation.ts"), code: "import { redirect } from 'next/navigation'", errors: [{ messageId: "helper" }] },
-      { filename: at("apps/web/src/instrumentation-client.ts"), code: "import { useRouter } from 'next/navigation'", errors: [{ messageId: "helper" }] },
-      { filename: at("apps/web/src/app/[locale]/error.tsx"), code: "import { useRouter } from 'next/navigation'", errors: [{ messageId: "helper" }] },
-      {
-        filename: at("apps/web/src/components/blocks/Nav/index.tsx"),
-        code: "import { usePathname, notFound, permanentRedirect } from 'next/navigation'",
-        errors: [{ messageId: "helper" }, { messageId: "helper" }],
-      },
     ],
   }))
 })
@@ -172,95 +115,6 @@ test("contexts/code/fe/i18n/navigation.yaml: a route is built by modules/routes,
       { filename: at("apps/web/src/features/pages/Home/index.tsx"), code: 'redirect("/sign-in")', errors: [{ messageId: "route" }] },
       // a folder named routes that the routes slot does not own gets no exemption
       { filename: at("apps/web/src/components/blocks/routes/index.tsx"), code: 'redirect("/sign-in")', errors: [{ messageId: "route" }] },
-    ],
-  }))
-})
-
-test("contexts/code/fe/i18n/stack-owner.yaml: the next-intl stack is built by @starci/next-i18n, never by a product source", () => {
-  const multi = slotTester()
-  const single = slotTester({ declaration: { ...FE_DECLARATION, apps: [{ name: "web", kind: "next" }] } })
-  const ROUTING = 'import { defineRouting } from "next-intl/routing"\nexport const routing = defineRouting({ locales: ["vi"], defaultLocale: "vi", localePrefix: "as-needed" })'
-  const NAVIGATION = 'import { createNavigation } from "next-intl/navigation"\nexport const { Link } = createNavigation(routing)'
-  const REQUEST = 'import { getRequestConfig } from "next-intl/server"\nexport default getRequestConfig(async () => ({ locale: "vi", messages: {} }))'
-  const MIDDLEWARE = 'import createMiddleware from "next-intl/middleware"\nexport const proxy = createMiddleware(routing)'
-  const PACKAGE = at("packages/shop-i18n/src/app.ts")
-  const APP_INDEX = at("apps/web/src/modules/i18n/index.ts")
-  const APP_REQUEST = at("apps/web/src/modules/i18n/request.ts")
-  const FACTORIES = {
-    config: 'import { defineI18n } from "@starci/next-i18n"\nexport const i18n = defineI18n({ locales: ["vi", "en"], defaultLocale: "vi", timeZone: "UTC" })',
-    request: 'import { createRequestConfig } from "@starci/next-i18n/request"\nexport default createRequestConfig(i18n, { app: "web", loadMessages })',
-    navigation: 'import { createI18nNavigation } from "@starci/next-i18n/navigation"\nexport const { Link } = createI18nNavigation(i18n)',
-    proxy: 'import { createProxy } from "@starci/next-i18n/proxy"\nexport const proxy = createProxy(i18n)',
-  }
-  for (const tester of [multi, single]) {
-    assert.doesNotThrow(() => tester.run("i18n-stack-in-one-module", i18nStackInOneModule, {
-      valid: [
-        // the app and the i18n workspace package call the factories of the package
-        { filename: APP_INDEX, code: FACTORIES.config },
-        { filename: APP_REQUEST, code: FACTORIES.request },
-        { filename: at("apps/web/src/proxy.ts"), code: FACTORIES.proxy },
-        { filename: at("apps/web/src/modules/routes/index.ts"), code: FACTORIES.navigation },
-        { filename: PACKAGE, code: FACTORIES.config },
-        // using the stack's products is not building one
-        { filename: at("apps/web/src/features/pages/home/component.tsx"), code: 'import { useTranslations } from "next-intl"\nimport { getTranslations } from "next-intl/server"\nconst t = await getTranslations("home")' },
-        // a function that only has the name, not bound to next-intl
-        { filename: APP_REQUEST, code: 'import { getRequestConfig } from "./config"\nexport default getRequestConfig(async () => ({}))' },
-        { filename: APP_REQUEST, code: "const getRequestConfig = (f) => f\nexport default getRequestConfig(() => 1)" },
-        { filename: APP_REQUEST, code: "export const x = api.createNavigation(routing)" },
-        // the same name from the same module, but not called
-        { filename: APP_INDEX, code: 'import type { defineRouting } from "next-intl/routing"\nexport type Define = typeof defineRouting' },
-      ],
-      invalid: [
-        // no layer is built by a product source: whichever layer, wherever it sits and however it is imported
-        { filename: APP_REQUEST, code: REQUEST, errors: [{ messageId: "stack" }] },
-        { filename: at("apps/admin/src/modules/i18n/request.ts"), code: REQUEST, errors: [{ messageId: "stack" }] },
-        { filename: at("apps/web/src/modules/i18n/routing.ts"), code: ROUTING, errors: [{ messageId: "stack" }] },
-        { filename: at("apps/web/src/modules/routes/index.ts"), code: NAVIGATION, errors: [{ messageId: "stack" }] },
-        { filename: at("apps/web/src/proxy.ts"), code: MIDDLEWARE, errors: [{ messageId: "stack" }] },
-        { filename: PACKAGE, code: ROUTING, errors: [{ messageId: "stack" }] },
-        { filename: PACKAGE, code: REQUEST, errors: [{ messageId: "stack" }] },
-        { filename: PACKAGE, code: NAVIGATION, errors: [{ messageId: "stack" }] },
-        { filename: PACKAGE, code: MIDDLEWARE, errors: [{ messageId: "stack" }] },
-        { filename: APP_REQUEST, code: 'import { getRequestConfig as request } from "next-intl/server"\nexport default request(async () => ({}))', errors: [{ messageId: "stack" }] },
-        { filename: APP_REQUEST, code: 'import * as server from "next-intl/server"\nexport default server.getRequestConfig(async () => ({}))', errors: [{ messageId: "stack" }] },
-        { filename: APP_REQUEST, code: 'import mw from "next-intl/middleware"\nexport const proxy = mw(routing)', errors: [{ messageId: "stack" }] },
-        { filename: at("apps/web/src/hooks/item/useItem.ts"), code: NAVIGATION, errors: [{ messageId: "stack" }] },
-        { filename: at("packages/shop-ui/src/leaves/Menu/component.tsx"), code: NAVIGATION, errors: [{ messageId: "stack" }] },
-        { filename: at("packages/shop-api/src/client.ts"), code: REQUEST, errors: [{ messageId: "stack" }] },
-      ],
-    }))
-  }
-})
-
-test(`R59 builds the stack with @starci/next-i18n and keeps the navigation out of the proxy`, () => {
-  const one = fixtureHfs({ ...FE_DECLARATION, apps: [{ name: "web", kind: "next" }] })
-  const many = fixtureHfs(FE_DECLARATION)
-  const entry = (file: string, code: string, hfs: HfsView = one) => ({ filename: at(file), code, settings: { starci: { hfs } } })
-  const rejected = (file: string, code: string, messageId: string, hfs: HfsView = one) => ({ ...entry(file, code, hfs), errors: [{ messageId }] })
-  const routes = "apps/web/src/modules/routes/index.ts"
-  const i18n = "apps/web/src/modules/i18n/index.ts"
-  const proxy = "apps/web/src/proxy.ts"
-  const navigation = 'import { createNavigation as navigate } from "next-intl/navigation"; export const nav = navigate(routing)'
-  assert.doesNotThrow(() => tester.run("i18n-stack-in-one-module", i18nStackInOneModule, {
-    valid: [
-      entry(routes, 'import { createI18nNavigation } from "@starci/next-i18n/navigation"; export const nav = createI18nNavigation(i18n)'),
-      entry(i18n, 'import { defineI18n } from "@starci/next-i18n"; export const i18n = defineI18n({ locales: ["vi"], defaultLocale: "vi", timeZone: "UTC" })'),
-      entry(proxy, 'import { createProxy } from "@starci/next-i18n/proxy"; import { i18n } from "@/modules/i18n"; export const proxy = createProxy(i18n)'),
-      entry(proxy, 'export { proxy } from "@shop/i18n/proxy"', many),
-      entry(proxy, 'import type { Navigation } from "@/modules/routes"; export type { Navigation }'),
-    ],
-    invalid: [
-      rejected(i18n, navigation, "stack"),
-      rejected(routes, navigation, "stack"),
-      rejected(routes, navigation, "stack", many),
-      rejected(routes, 'import * as intl from "next-intl/navigation"; export const nav = intl.createNavigation(routing)', "stack"),
-      rejected(routes, 'import { defineRouting } from "next-intl/routing"; export const routing = defineRouting(config)', "stack"),
-      rejected(routes, 'import { getRequestConfig } from "next-intl/server"; export default getRequestConfig(load)', "stack"),
-      rejected(proxy, 'import createMiddleware from "next-intl/middleware"; export const proxy = createMiddleware(routing)', "stack"),
-      rejected(proxy, 'import { createNavigation } from "next-intl/navigation"', "proxyNavigation"),
-      rejected(proxy, 'import { routing } from "@/modules/routes"', "proxyNavigation"),
-      rejected(proxy, 'export { useRouter } from "@/modules/routes"', "proxyNavigation"),
-      rejected("apps/web/src/components/blocks/Nav/index.tsx", navigation, "stack"),
     ],
   }))
 })

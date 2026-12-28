@@ -370,11 +370,26 @@ function restamped(side: string, file: string, record: CacheRecord, stamp: strin
 
 /** Rules that were handed code of the same files, `digest` standing for what these held. */
 interface Notes { readonly rules: readonly string[]; readonly files: readonly string[] }
+/** A walk a rule named through the door of its canon (`lib/foreign.ts`): globs of side paths, and words of which a source holds at least one. It is noted as `?` and its JSON. */
+interface SourceQuery { readonly paths: readonly string[]; readonly words?: readonly string[] }
+const QUERY = '?';
+/** The query a note entry spells, or undefined for one of another shape: then the record says nothing. */
+function queryOf(entry: string): SourceQuery | undefined {
+  let value: unknown;
+  try { value = JSON.parse(entry.slice(QUERY.length)); } catch { return undefined; }
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const { paths, words, ...rest } = value as { [key: string]: unknown };
+  const texts = (list: unknown): list is string[] => Array.isArray(list) && list.every((one) => typeof one === 'string' && one !== '');
+  return Object.keys(rest).length === 0 && texts(paths) && (words === undefined || texts(words)) ? { paths, ...(words === undefined ? {} : { words }) } : undefined;
+}
+/** A word taken under another name, as the door reads it: a file that uses the new name does not spell the word, so no word can tell the files apart. */
+const renames = (word: string): RegExp => new RegExp(`\\b${word.replace(/[$]/gu, '\\$')}\\s+as\\s+(?!${word.replace(/[$]/gu, '\\$')}\\b)[A-Za-z_$]|\\bexport\\s+(?:default|=)\\s+${word.replace(/[$]/gu, '\\$')}\\b|\\bimport\\s+[\\w$]+\\s*=\\s*[\\w$.]*\\b${word.replace(/[$]/gu, '\\$')}\\b`, 'u');
+
 /** The notes of a record, or undefined for one that holds none: then nobody knows what its rules read. */
 function notesOf(record: CacheRecord): (Notes & { readonly digest?: string })[] | undefined {
   const notes = dataOf(record)['notes'], texts = (value: JsonValue | undefined): value is string[] => Array.isArray(value) && value.every((entry) => typeof entry === 'string');
   if (!Array.isArray(notes)) return undefined;
-  const read = notes.flatMap((entry) => { const { rules, files, digest } = (entry ?? {}) as { readonly [key: string]: JsonValue }; return texts(rules) && texts(files) ? [{ rules, files, ...(typeof digest === 'string' ? { digest } : {}) }] : []; });
+  const read = notes.flatMap((entry) => { const { rules, files, digest } = (entry ?? {}) as { readonly [key: string]: JsonValue }; return texts(rules) && texts(files) && files.every((file) => !file.startsWith(QUERY) || queryOf(file) !== undefined) ? [{ rules, files, ...(typeof digest === 'string' ? { digest } : {}) }] : []; });
   return read.length === notes.length ? read : undefined;
 }
 /** The notes of a verdict: what `result` says of the rules it ran, over what `before` holds of the others; only of `noted` rules, for the rest stand by more than notes. */
@@ -768,8 +783,27 @@ export async function lintSide(input: LintSideInput, clean?: Map<string, string>
     return built;
   };
 
+  // a source is read once a run, whoever asks what it says
+  const texts = new Map<string, string>();
+  const textOf = (file: string): string => { let text = texts.get(file); if (text === undefined) { text = readText(abs(file)) ?? ''; texts.set(file, text); } return text; };
   const noteDigests = new Map<string, string>();
   let everySource: string | undefined;
+  const said = (file: string): string => `${file}\0${hashOf(file) ?? 'absent'}\0${reads.get(file) ?? 'absent'}`;
+  const renamed = new Map<string, boolean>();
+  /** What the sources a query names say now: the set of them and what each holds, so one added, removed or edited moves it and no other source does. */
+  const matchesSay = (entry: string): string => {
+    const query = queryOf(entry);
+    if (query === undefined) return `${entry}\0unread`;
+    const patterns = query.paths.flatMap(expressions), universe = [...build?.graph.keys() ?? []];
+    let held = universe.filter((file) => matchesAny(patterns, file));
+    const { words } = query;
+    if (words !== undefined && !words.some((word) => {
+      let found = renamed.get(word);
+      if (found === undefined) { const form = renames(word); found = universe.some((file) => textOf(file).includes(word) && form.test(textOf(file))); renamed.set(word, found); }
+      return found;
+    })) held = held.filter((file) => words.some((word) => textOf(file).includes(word)));
+    return `${entry}\0${held.sort().map(said).join('\n')}`;
+  };
   /**
    * What the files a rule was handed say now: the text of each and the types it reads through its own imports, for a rule that goes on from there lands elsewhere when one
    * of them leads elsewhere. `*` is every source of the program.
@@ -778,8 +812,8 @@ export async function lintSide(input: LintSideInput, clean?: Map<string, string>
     const key = files.join('\n');
     let digest = noteDigests.get(key);
     if (digest === undefined) {
-      const said = files.map((file) => `${file}\0${file === '*' ? everySource ??= hashText([...build?.graph ?? []].map(([name, node]) => `${name}\0${node.hash}\0${reads.get(name) ?? ''}`).sort().join('\n')) : `${hashOf(file) ?? 'absent'}\0${reads.get(file) ?? 'absent'}`}`);
-      digest = hashText(said.join('\n')).slice(0, 16);
+      const lines = files.map((file) => (file.startsWith(QUERY) ? matchesSay(file) : file === '*' ? `*\0${everySource ??= hashText([...build?.graph ?? []].map(([name, node]) => `${name}\0${node.hash}\0${reads.get(name) ?? ''}`).sort().join('\n'))}` : said(file)));
+      digest = hashText(lines.join('\n')).slice(0, 16);
       noteDigests.set(key, digest);
     }
     return digest;
@@ -884,8 +918,6 @@ export async function lintSide(input: LintSideInput, clean?: Map<string, string>
   const owing = new Map<string, string[]>();
   if (whole === null && !sideUnchanged && table !== undefined) {
     const graphRules = new Set(table.graph), programMoved = metas.length !== 1 || metaData['sources'] !== sourcesKey || besideMoved || changedPackages.size > 0;
-    const texts = new Map<string, string>();
-    const textOf = (file: string): string => { let text = texts.get(file); if (text === undefined) { text = readText(abs(file)) ?? ''; texts.set(file, text); } return text; };
     const reports = programScope(input.canons, textOf);
     const declaredInputs = input.canons.flatMap((canon) => canon.crossFileInputs ?? []);
     const byShortName = new Map<string, string[]>();

@@ -39,7 +39,7 @@ jobs:
       - name: build fe landing
         run: echo \${{ github.sha }}
       - name: database migration checks
-        run: npm run db:lint && npx starci app db drift
+        run: npx starci app db drift
         env:
           NODE_OPTIONS: --max-old-space-size=6144
 `;
@@ -108,7 +108,7 @@ test('the database migration step runs as CI runs it: a drift is a failure, a ho
   const app = mkdtemp(t, 'starci-parity-db-');
   const steps = parityStepsOf(WORKFLOW).filter((step) => step.name === 'database migration checks');
   assert.equal(steps.length, 1);
-  assert.equal(steps[0]?.run, 'npm run db:lint && npx starci app db drift');
+  assert.equal(steps[0]?.run, 'npx starci app db drift');
   const env = { STARCI_CACHE_HOME: path.join(app, 'home') };
   const outcome = async (status: number, stdout: string) => {
     const run: CommandRun = async () => ({ status, stdout, stderr: '' });

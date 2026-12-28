@@ -3,6 +3,7 @@ import { allocation, parentKey } from "../allocation.js"
 import { captureCommand } from "../exec.js"
 import { peakProbe } from "../peak-rss.js"
 import { listProcesses } from "../process-table.js"
+import { readHost } from "../host-reader.js"
 import { withCore } from "../state/store.js"
 import { heavyPorts, ledgerHost, liveMachine } from "./host.js"
 import type { Machine } from "./host.js"
@@ -27,8 +28,8 @@ export interface DoorHost {
 /** Rows are swept against one listing of the processes, taken without blocking. */
 const tidyStore = async (): Promise<void> => {
     const host = ledgerHost()
-    const rows = await listProcesses()
-    if (typeof rows === "string") return
+    const rows = process.platform === "win32" ? (await readHost())?.rows : await listProcesses()
+    if (rows === undefined || typeof rows === "string") return
     const starts = new Map(rows.flatMap((row) => (row.startedMs === null ? [] : [[row.pid, row.startedMs] as const])))
     // Its own ledger: this one answers from the listing just taken.
     ledgerOn({ ...host, startsOf: () => starts }).sweep()

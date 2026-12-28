@@ -5,5 +5,5 @@ data:
   code: "BE_AI_KEY_CUSTODY"
   failureCodes: ["BE_AI_KEY_CUSTODY"]
   enforcers:
-    - {kind: eslint-be, id: provider-key-custody}
-  covers: code/be-ai-key-custody
+    - {kind: machine, id: provider-key-custody, at: scripts/hfs/architecture/mold-door-ownership.mjs}
+  covers: repo/be-ai-key-custody

@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 9.22.31 - 2026-12-29
+
+- The rules about the mold of a file left for the structure machine of `@starci/hfs`, which reports them under `starci app check --gate hfs`. Three stay for trees without HFS. Needs `@starci/hfs` ~6.18.111. App follow-up: remove settings and disable comments that name a rule this canon no longer holds.
+
 ## 9.22.30 - 2026-12-27
 
 - Changed: needs `@starci/hfs` ~6.18.101. Findings unchanged. App follow-up: none beyond taking the pin.

@@ -22,6 +22,7 @@ import { typed } from "./lib/types.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
 import type { HfsView } from "./lib/hfs.ts"
+import { declarationsOf, signatureDeclarationOf, sourceFileOf } from "./lib/foreign.ts"
 
 /** The `EventBus` port of `platform/event-bus`. */
 const isEventBusType = (context: Context, node: Node): boolean => isOwnedType(context, node, { name: "EventBus", capability: "event-bus", tier: "platform" })
@@ -51,7 +52,7 @@ const transactionParameterIndex = (checker: ts.TypeChecker, declaration: ts.Sign
     return parameters.findIndex((parameter) => {
         const type = checker.getTypeAtLocation(parameter)
         const symbol = type.getSymbol?.()
-        return symbol?.getName() === "EntityManager" && String(symbol.declarations?.[0]?.getSourceFile().fileName ?? "").replace(/\\/g, "/").includes("/node_modules/typeorm/")
+        return symbol?.getName() === "EntityManager" && String(sourceFileOf(declarationsOf(symbol)[0])?.fileName ?? "").replace(/\\/g, "/").includes("/node_modules/typeorm/")
     })
 }
 
@@ -98,9 +99,9 @@ const outboxWriteOf = (context: Context, hfs: HfsView, node: TSESTree.CallExpres
     }
     const { checker, toTs } = typed(context)
     const tsNode = toTs(node)
-    const declaration = tsNode ? checker.getResolvedSignature(tsNode)?.declaration : undefined
+    const declaration = tsNode ? signatureDeclarationOf(checker.getResolvedSignature(tsNode)) : undefined
     if (!declaration) return null
-    const file = declaration.getSourceFile().fileName
+    const file = sourceFileOf(declaration).fileName
     if (hfs.tierOf(file) !== "queues") return null
     const index = transactionParameterIndex(checker, declaration)
     return index < 0 ? null : { kind: "producer", argument: node.arguments[index], expected: index }
@@ -133,23 +134,9 @@ export const outboxWriteTx: RuleModule = {
     },
 }
 
-/** The `eventName` literal of the event class an expression names (`typeof OrderPlacedEvent` has a static `eventName`), or null. */
-const eventNameOf = (context: Context, expression: Node): string | null => {
-    const { checker, toTs } = typed(context)
-    const tsNode = toTs(expression)
-    if (!tsNode) return null
-    const property = checker.getTypeAtLocation(tsNode).getProperty("eventName")
-    if (!property) return null
-    const type = checker.getTypeOfSymbolAtLocation(property, tsNode)
-    return type.isStringLiteral() ? type.value : null
-}
-
 /** True when the node is a `.eventId` member read on a value typed as the `EventDelivery` of `platform/event-bus`. */
 const readsDeliveryEventId = (context: Context, node: Node): boolean =>
     node.type === "MemberExpression" && !node.computed && node.property.type === "Identifier" && node.property.name === "eventId" && isEventDeliveryType(context, node.object)
-
-/** The kebab stem of an event name: dots and underscores become dashes, as source-suffix names every file in kebab case. */
-const stemOfEvent = (name: string): string => name.replaceAll(/[._]/gu, "-")
 
 /** A message consumer is the one door of an event: placed in `transport/message`, named after its event, and it forwards the event id. */
 export const eventConsumerShape: RuleModule = {
@@ -158,10 +145,6 @@ export const eventConsumerShape: RuleModule = {
         docs: { description: "A class implementing `EventConsumer` is `transport/message/<event>.consumer.ts`, named after its event class's `eventName`, and forwards `delivery.eventId`; a `.consumer.ts` implements `EventConsumer`." },
         schema: [],
         messages: {
-            placement: "`{{name}}` implements `EventConsumer` outside a `.consumer.ts` file of the message transport (`transport/message/<event>.consumer.ts`). A consumer is a transport door: move it there.",
-            notConsumer: "This `.consumer.ts` file declares `{{name}}`, which does not implement `EventConsumer` of `platform/event-bus`. The message transport holds only event consumers.",
-            eventUnknown: "`{{name}}.event` must be an event class whose static `eventName` is a string literal (`static readonly eventName = \"order.placed\"`), so the consumer and its contract entry are one name.",
-            stem: "The consumer of `{{event}}` is `{{expected}}.consumer.ts`, but this file is `{{actual}}.consumer.ts`. A consumer is named after the event it handles (dots and underscores become dashes).",
             noEventId: "`{{name}}.handle` never reads `delivery.eventId`. Delivery is at least once: pass the event id to the command so the domain service claims it in `platform/inbox` inside its own transaction and a redelivery is a no-op.",
         },
     },
@@ -169,26 +152,10 @@ export const eventConsumerShape: RuleModule = {
         const hfs = hfsOf(context)
         const file = context.filename
         if (isExempt(hfs, file)) return {}
-        const inTransport = hfs.slotOf(file) === "be.transport.message"
-        const isConsumerFile = baseName(file).endsWith(".consumer.ts")
+        if (hfs.slotOf(file) !== "be.transport.message" || !baseName(file).endsWith(".consumer.ts")) return {}
         const check = (node: TSESTree.ClassDeclaration | TSESTree.ClassExpression): void => {
             const name = node.id?.name ?? "this class"
-            const implementsConsumer = (node.implements ?? []).some((entry) => isEventConsumerType(context, entry))
-            if (!implementsConsumer) {
-                if (inTransport && isConsumerFile) context.report({ node: node.id ?? node, messageId: "notConsumer", data: { name } })
-                return
-            }
-            if (!inTransport || !isConsumerFile) {
-                context.report({ node: node.id ?? node, messageId: "placement", data: { name } })
-                return
-            }
-            const eventProperty = node.body.body.find((member): member is TSESTree.PropertyDefinition => member.type === "PropertyDefinition" && !member.computed && member.key.type === "Identifier" && member.key.name === "event")
-            const event = eventProperty?.value ? eventNameOf(context, eventProperty.value) : null
-            if (event === null) context.report({ node: eventProperty ?? node.id ?? node, messageId: "eventUnknown", data: { name } })
-            else {
-                const actual = baseName(file).slice(0, -".consumer.ts".length)
-                if (stemOfEvent(event) !== actual) context.report({ node: node.id ?? node, messageId: "stem", data: { event, expected: stemOfEvent(event), actual } })
-            }
+            if (!(node.implements ?? []).some((entry) => isEventConsumerType(context, entry))) return
             const handle = node.body.body.find((member): member is TSESTree.MethodDefinition => member.type === "MethodDefinition" && !member.computed && member.key.type === "Identifier" && member.key.name === "handle")
             const body = handle?.value?.body
             let forwarded = false

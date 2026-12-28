@@ -230,16 +230,26 @@ function inspectTierEdge(graph: HfsGraph, ts: TypeScriptApi, edge: GraphEdge, ti
  * platform/database but is composition-level by role (it imports every capability's `<c>Entities`), so it never closes a cycle
  * among capabilities through the owner it lives in.
  */
-const cycleUnit = (graph: HfsGraph, resolver: Resolver, rel: string): string | null => (registrySlot(resolver, rel) ? `entity-registry:${rel}` : graph.unit(rel));
+type CycleEdge = Pick<GraphEdge, 'from' | 'to' | 'line' | 'column' | 'specifier' | 'runtime'>;
+interface CycleGraph { classified?: Map<string, string | null>; edges: Iterable<CycleEdge>; unit: HfsGraph['unit']; selectedUnits?: ReadonlySet<string> }
+const cycleUnit = (graph: CycleGraph, resolver: Resolver, rel: string): string | null => (registrySlot(resolver, rel) ? `entity-registry:${rel}` : graph.unit(rel));
 
-function ownerAdjacency(graph: HfsGraph, resolver: Resolver) {
+function ownerAdjacency(graph: CycleGraph, resolver: Resolver) {
   const adjacency: Adjacency = new Map();
-  const witness = new Map<string, GraphEdge>();
+  const witness = new Map<string, CycleEdge>();
+  // File classification depends on the project layout, not on how many edges point at it.
+  const classified = graph.classified ?? new Map<string, string | null>();
+  function endpoint(file: string) {
+    const known = classified.get(file);
+    if (known !== undefined) return known;
+    const value = resolver.tierOf(file) === 'none' ? null : cycleUnit(graph, resolver, file);
+    classified.set(file, value);
+    return value;
+  }
   for (const edge of graph.edges) {
-    const a = cycleUnit(graph, resolver, edge.from);
-    const b = cycleUnit(graph, resolver, edge.to);
+    const a = endpoint(edge.from);
+    const b = endpoint(edge.to);
     if (!a || !b || a === b) continue;
-    if (resolver.tierOf(edge.from) === 'none' || resolver.tierOf(edge.to) === 'none') continue;
     if (!adjacency.has(a)) adjacency.set(a, new Set());
     if (!adjacency.has(b)) adjacency.set(b, new Set());
     (adjacency.get(a) as Set<string>).add(b);
@@ -248,15 +258,21 @@ function ownerAdjacency(graph: HfsGraph, resolver: Resolver) {
   return { adjacency, witness };
 }
 
-function addOwnerCycleViolations(adjacency: Adjacency, witness: Map<string, GraphEdge>, violations: ArchitectureViolation[]) {
-  const components = stronglyConnected(adjacency);
+/** Keep the graph separate from the current selection. Witnesses include source locations. */
+export function indexOwnerCycles(graph: CycleGraph, resolver: Resolver) {
+  const { adjacency, witness } = ownerAdjacency(graph, resolver);
+  return { adjacency, witness, components: stronglyConnected(adjacency) };
+}
+
+function addOwnerCycleViolations({ adjacency, witness, components }: ReturnType<typeof indexOwnerCycles>, violations: ArchitectureViolation[], selected?: ReadonlySet<string>) {
   for (const component of components) {
+    if (selected && !component.some(unit => selected.has(unit))) continue;
     const members = new Set(component);
     const origin = [...component].sort(byCodeUnit)[0] as string;
     const cycle = cycleThrough(adjacency, members, origin);
-    const hops = cycle.slice(0, -1).map((unit, i) => witness.get(`${unit}\0${cycle[i + 1]}`) as GraphEdge);
+    const hops = cycle.slice(0, -1).map((unit, i) => witness.get(`${unit}\0${cycle[i + 1]}`) as CycleEdge);
     const label = (unit: string) => unit.slice(unit.indexOf(':') + 1) || unit;
-    const first = hops[0] as GraphEdge;
+    const first = hops[0] as CycleEdge;
     const connectedOwners = component.length > cycle.length - 1 ? ` (strongly connected with ${component.length} owners)` : '';
     violations.push({
       ruleId: 'ARCH_OWNER_CYCLE',
@@ -270,7 +286,7 @@ function addOwnerCycleViolations(adjacency: Adjacency, witness: Map<string, Grap
   return components.length;
 }
 
-export function checkTiers(graph: HfsGraph, ts: TypeScriptApi) {
+export function checkTiers(graph: HfsGraph, ts: TypeScriptApi, cyclesOf: CycleGraph = graph, index?: ReturnType<typeof indexOwnerCycles>) {
   const { resolver, profile } = graph;
   const violations: ArchitectureViolation[] = [];
   const tierRule = profile === 'be' ? 'BE_TIER_DIRECTION' : 'FE_TIER_DIRECTION';
@@ -279,10 +295,10 @@ export function checkTiers(graph: HfsGraph, ts: TypeScriptApi) {
   for (const edge of graph.edges) inspectTierEdge(graph, ts, edge, tierRule, counts, violations, coverage);
 
   // Owner cycles: nodes are owner units, edges the imports between two distinct units.
-  const { adjacency, witness } = ownerAdjacency(graph, resolver);
-  const cycles = addOwnerCycleViolations(adjacency, witness, violations);
+  const current = index ?? indexOwnerCycles(cyclesOf, resolver);
+  const cycles = addOwnerCycleViolations(current, violations, cyclesOf.selectedUnits);
   return {
     violations,
-    coverage: { status: 'checked', ...coverage, ownerUnits: adjacency.size, cycles, ...counts },
+    coverage: { status: 'checked', ...coverage, ownerUnits: current.adjacency.size, cycles, ...counts },
   };
 }

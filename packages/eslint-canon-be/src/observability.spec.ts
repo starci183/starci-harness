@@ -10,12 +10,11 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, typedTester } from "../fixtures/typed/tester.ts"
-import { noDomainErrorLogged, noFrameworkLogger, noInterpolatedLogMessage, noErrorWordingAsLogIdentity, recommended, rules } from "./observability.ts"
+import { noDomainErrorLogged, noInterpolatedLogMessage, noErrorWordingAsLogIdentity, recommended, rules } from "./observability.ts"
 
 const tester = typedTester()
 const SRC = at("src/modules/domain/order/order.service.ts")
 const SPEC = at("src/modules/domain/order/order.service.spec.ts")
-const LOGGING = at("src/modules/platform/logging/json-logger.service.ts")
 const PRELUDE = [
   'import type { Logger } from "@modules/platform/logging/logging.port"',
   'import type { Logger as Fake } from "@modules/domain/order/lookalike.service"',
@@ -32,39 +31,6 @@ test("every rule this law declares is exported under its published name, at erro
     assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
   }
   for (const level of Object.values(recommended)) assert.equal(level, "error")
-})
-
-test("contexts/code/be/logging/port.yaml: the framework logger is refused, imported, constructed or extended", () => {
-  assert.doesNotThrow(() => {
-      tester.run("no-framework-logger", noFrameworkLogger, {
-        valid: [
-          { filename: SRC, code: "import { Injectable } from '@nestjs/common'" },
-          // a Logger from somewhere else entirely is not this rule's business
-          { filename: SRC, code: "import type { Logger } from '@modules/platform/logging/logging.port'\ndeclare const logger: Logger" },
-          { filename: SRC, code: "const x = new LoggerFactory()" },
-          { filename: SRC, code: "import { Logger } from '@modules/domain/order/lookalike.service'\nconst wrapped = (): Logger => ({ info: () => undefined })" },
-        ],
-        invalid: [
-          { filename: SRC, code: "import { Injectable, Logger } from '@nestjs/common'", errors: [{ messageId: "imported" }] },
-          { filename: SRC, code: "import { ConsoleLogger } from '@nestjs/common'", errors: [{ messageId: "imported" }] },
-          // aliased at the import: the import check sees the imported name, the construction check sees the type
-          { filename: SRC, code: "import { Logger as NestLogger } from '@nestjs/common'\nconst logger = new NestLogger('Handler')", errors: [{ messageId: "imported" }, { messageId: "constructed" }] },
-          { filename: SRC, code: "import * as common from '@nestjs/common'\nconst logger = new common.Logger('Handler')", errors: [{ messageId: "constructed" }] },
-          { filename: SRC, code: "import * as common from '@nestjs/common'\nclass Mine extends common.Logger {}", errors: [{ messageId: "extended" }] },
-          // specs are not exempt
-          { filename: SPEC, code: "import { Logger } from '@nestjs/common'", errors: [{ messageId: "imported" }] },
-        ],
-      })
-  })
-})
-
-test("contexts/code/be/logging/port.yaml: the platform/logging owner may build what it adapts", () => {
-  assert.doesNotThrow(() => {
-      tester.run("no-framework-logger", noFrameworkLogger, {
-        valid: [{ filename: LOGGING, code: "import { Logger } from '@nestjs/common'\nexport const inner = new Logger('adapter')" }],
-        invalid: [],
-      })
-  })
 })
 
 test("contexts/code/be/logging/event.yaml: a Logger call's first argument is a member of a log-events enum", () => {

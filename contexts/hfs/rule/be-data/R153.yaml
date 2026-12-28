@@ -5,4 +5,6 @@ data:
   failureCodes: ["BE_EVENT_CONSUMER_SHAPE"]
   enforcers:
     - {kind: eslint-be, id: event-consumer-shape}
-  covers: code/be-event-consumer-shape
+    - {kind: machine, id: event-consumer-placement, at: scripts/hfs/architecture/mold-door-owners.mjs}
+  covers: split/be-event-consumer-shape
+  split: HFS judges where an event consumer stands; eslint-be judges the code of the consumer.

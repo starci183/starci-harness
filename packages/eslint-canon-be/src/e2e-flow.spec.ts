@@ -11,13 +11,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, typedTester } from "../fixtures/typed/tester.ts"
-import {
-  e2eUsesProductionTransport,
-  noBranchInFlowStep,
-  noSleepInFlow,
-  noWiringInFlowSpec,
-  rules,
-} from "./e2e-flow.ts"
+import { noBranchInFlowStep, noSleepInFlow, noWiringInFlowSpec, rules } from "./e2e-flow.ts"
 
 const tester = typedTester()
 
@@ -31,40 +25,6 @@ test("every rule this law declares is exported under its published name", () => 
   for (const [name, rule] of Object.entries(rules)) {
     assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
   }
-})
-
-test("operational E2E preserves the production transport boundary", () => {
-  assert.doesNotThrow(() => {
-    const HANDLER = "import { StartCheckoutHandler } from '../../../features/api/checkout/application/start-checkout.handler'\n"
-    tester.run("e2e-uses-production-transport", e2eUsesProductionTransport, {
-      valid: [
-        { filename: FLOW, code: "declare const request: (app: object) => { post(path: string): { send(body: object): Promise<void> } }\ndeclare const app: object\nawait request(app).post('/graphql').send({})" },
-        // a lookalike name is not a bus: the receiver's type decides
-        { filename: FLOW, code: "declare const commandBus: { execute(input: object): void }\ncommandBus.execute({})" },
-        { filename: FLOW, code: "declare const checkoutWorker: { finalize(job: object): void }\ncheckoutWorker.finalize({})" },
-        // a unit spec may call its subject
-        { filename: UNIT, code: HANDLER + "declare const handler: StartCheckoutHandler\nawait handler.handle()" },
-      ],
-      invalid: [
-        {
-          filename: FLOW,
-          code: "import { CommandBus } from '@nestjs/cqrs'\ndeclare const bus: CommandBus\nawait bus.execute({})",
-          errors: [{ messageId: "busImport" }, { messageId: "direct" }],
-        },
-        // a renamed receiver is still the bus
-        {
-          filename: FLOW,
-          code: "import { QueryBus } from '@nestjs/cqrs'\ndeclare const unrelated: QueryBus\nawait unrelated.execute({})",
-          errors: [{ messageId: "busImport" }, { messageId: "direct" }],
-        },
-        {
-          filename: FLOW,
-          code: HANDLER + "declare const anything: StartCheckoutHandler\nawait anything.handle()",
-          errors: [{ messageId: "actor" }],
-        },
-      ],
-    })
-  })
 })
 
 test("contexts/code/be/test/assert.yaml: a flow polls for a state and never waits for a duration", () => {

@@ -12,22 +12,19 @@
  * `typeorm`. No rule matches a variable name, a class name or a directory spelled in a path pattern.
  */
 import ts from "typescript"
-import { decoratorCallee, importOf, isImportedFrom, moduleReferences } from "./lib/import-source.ts"
+import { decoratorCallee, isImportedFrom } from "./lib/import-source.ts"
 import { hfsOf } from "./lib/hfs.ts"
 import { walk } from "./lib/ast.ts"
-import { isLoggerType } from "./lib/ports.ts"
 import { isTransportSlot } from "./lib/transport-slots.ts"
 import { isPackageType, typeOrigins, typed } from "./lib/types.ts"
 import { isNode } from "./lib/rule.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
 import type { HfsView } from "./lib/hfs.ts"
+import { declarationsOf, sourceFileOf } from "./lib/foreign.ts"
 
 /** The slot that holds messages and handlers. */
 const APPLICATION = "be.feature.application"
-
-/** The slots that hold application-layer code (the support folder is the same layer). */
-const APPLICATION_LAYER = new Set<string | null>([APPLICATION, "be.feature.application.support"])
 
 /** The package that owns the CQRS types. */
 const CQRS_PACKAGE = "@nestjs/cqrs"
@@ -38,16 +35,9 @@ const baseName = (filename: string): string => String(filename).replace(/\\/g, "
 /** A class of either form. */
 type ClassNode = TSESTree.ClassDeclaration | TSESTree.ClassExpression
 
-/** Whether a value is a TypeScript type (it carries numeric `flags` and the `getSymbol` method). */
-const isTsType = (value: unknown): value is ts.Type =>
-    typeof value === "object" && value !== null && "flags" in value && typeof value.flags === "number" && "getSymbol" in value
-
 /** Whether an object type is a reference to a generic type (`Set<T>`, `Array<T>`), which carries type arguments. */
 const isTypeReference = (type: ts.Type): type is ts.TypeReference =>
     (type.flags & ts.TypeFlags.Object) !== 0 && "objectFlags" in type && typeof type.objectFlags === "number" && (type.objectFlags & ts.ObjectFlags.Reference) !== 0
-
-/** The key of a class member, or undefined for a member that has none (a static block, an index signature). */
-const memberKeyOf = (member: TSESTree.ClassElement): TSESTree.Node | undefined => ("key" in member ? member.key : undefined)
 
 /** The bus receivers of `@nestjs/cqrs`. */
 const isBus = (context: Context, node: Node): boolean => isPackageType(context, node, "CommandBus", CQRS_PACKAGE) || isPackageType(context, node, "QueryBus", CQRS_PACKAGE)
@@ -73,67 +63,6 @@ const messageKindOf = (context: Context) => {
     const kind = name.endsWith(".command.ts") ? "command" : name.endsWith(".query.ts") ? "query" : null
     if (kind === null) return null
     return hfsOf(context).slotOf(filename) === APPLICATION ? kind : null
-}
-
-// -- handler-overrides-process -----------------------------------------------------------------------------------
-
-/** True when the class (transitively) extends the `ICQRSHandler` of `platform/cqrs`. */
-const extendsTemplate = (context: Context, node: ClassNode, hfs: HfsView): boolean => {
-    const { checker, toTs } = typed(context)
-    const seen = new Set<ts.Type>()
-    const reaches = (type: ts.Type | undefined): boolean => {
-        if (!type || seen.has(type)) return false
-        seen.add(type)
-        const symbol = type.getSymbol?.()
-        if (symbol?.getName() === "ICQRSHandler" && (symbol.getDeclarations() ?? []).some((declaration) => declaredByCapability(hfs, declaration.getSourceFile().fileName, "cqrs"))) return true
-        // `type.target ?? type`: a reference resolves to its generic class or interface, whose base types the checker knows.
-        const target: unknown = Reflect.get(type, "target")
-        const resolved = target ?? type
-        if (!isTsType(resolved) || !resolved.isClassOrInterface()) return false
-        return (checker.getBaseTypes(resolved) ?? []).some(reaches)
-    }
-    return reaches(checker.getTypeAtLocation(toTs(node)))
-}
-
-/** True when `process` is still the template's abstract member (no class of the chain implemented it). */
-const processIsAbstract = (context: Context, node: ClassNode): boolean => {
-    const { checker, toTs } = typed(context)
-    const symbol = checker.getPropertyOfType(checker.getTypeAtLocation(toTs(node)), "process")
-    const declarations = symbol?.getDeclarations() ?? []
-    return declarations.length === 0 || declarations.every((declaration) => (ts.getCombinedModifierFlags(declaration) & ts.ModifierFlags.Abstract) !== 0)
-}
-
-/** A handler implements the template's `process` and never overrides its public `execute`. */
-export const handlerOverridesProcess: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "A CQRS handler extends `ICQRSHandler` and overrides `process`, never `execute`." },
-        schema: [],
-        messages: {
-            overridesExecute: "`{{name}}` overrides `execute`, which takes it out of the template method in `ICQRSHandler` (the one place that logs and counts a failed operation). It compiles and runs, so nothing goes red. Rename it to `protected override async process(...)`.",
-            notTemplate: "`{{name}}` is a command or query handler that does not extend the `ICQRSHandler` of `platform/cqrs`. Extend `ICQRSHandler<Message, Result>` so every handler shares one `execute` that logs the failed operation.",
-            noProcess: "`{{name}}` extends `ICQRSHandler` but implements no `process`; the template declares it abstract and calls it from `execute`. Add `protected override async process(message): Promise<Result>`.",
-        },
-    },
-    create(context) {
-        const hfs = hfsOf(context)
-        if (hfs.slotOf(context.filename) !== APPLICATION) return {}
-        return classVisitors((node) => {
-            if (!(node.decorators ?? []).some((decorator) => isImportedFrom(context, decoratorCallee(decorator), CQRS_PACKAGE, ["CommandHandler", "QueryHandler"]))) return
-            const name = node.id?.name ?? "this handler"
-            const own = (member: string) => node.body.body.find((candidate): candidate is TSESTree.MethodDefinition => candidate.type === "MethodDefinition" && candidate.key?.type === "Identifier" && candidate.key.name === member)
-            const execute = own("execute")
-            if (execute) {
-                context.report({ node: execute.key, messageId: "overridesExecute", data: { name } })
-                return
-            }
-            if (!extendsTemplate(context, node, hfs)) {
-                context.report({ node: node.id ?? node, messageId: "notTemplate", data: { name } })
-                return
-            }
-            if (!own("process") && processIsAbstract(context, node)) context.report({ node: node.id ?? node, messageId: "noProcess", data: { name } })
-        })
-    },
 }
 
 // -- handler-is-thin ---------------------------------------------------------------------------------------------
@@ -175,7 +104,6 @@ export const handlerIsThin: RuleModule = {
         docs: { description: "A CQRS handler injects only `*Service` classes or projections (and the template's Logger) and its `process` is one `return this.<service>.<method>(...)`." },
         schema: [],
         messages: {
-            dependency: "`{{what}}` is injected into a handler. A handler holds services or projections (and the Logger the `ICQRSHandler` template needs) and nothing else: an `EntityManager`, a bus, a client or any other infrastructure is the business of a `*.service.ts`, which is the one file that is unit-tested. Move the work into a service and inject that.",
             branch: "`{{what}}` is a decision or a loop in a handler. The `process` of a handler only maps its input and returns what one service method answers; every branch belongs in the service, where it is covered by the service spec.",
             body: "`process` of `{{name}}` must be the single statement `return this.<service>.<method>(<mapped input>)` (with or without `await`). Any other statement is logic that no unit spec covers: move it into the service.",
             call: "`process` of `{{name}}` must call exactly one method of an injected `*Service` and return its result: this makes {{count}} call(s), or calls something that is not an injected service.",
@@ -184,17 +112,12 @@ export const handlerIsThin: RuleModule = {
     create(context) {
         const hfs = hfsOf(context)
         if (hfs.slotOf(context.filename) !== APPLICATION) return {}
-        const sourceCode = context.sourceCode
         return classVisitors((node) => {
             if (!(node.decorators ?? []).some((decorator) => isImportedFrom(context, decoratorCallee(decorator), CQRS_PACKAGE, ["CommandHandler", "QueryHandler"]))) return
             const name = node.id?.name ?? "this handler"
             const services = new Set<string>()
             for (const injected of injectedMembers(node)) {
-                if (injected.annotation && isServiceType(context, hfs, injected.annotation)) {
-                    if (injected.name !== null) services.add(injected.name)
-                } else if (!injected.annotation || !isLoggerType(context, injected.annotation)) {
-                    context.report({ node: injected.report, messageId: "dependency", data: { what: sourceCode.getText(injected.param) } })
-                }
+                if (injected.annotation && injected.name !== null && isServiceType(context, hfs, injected.annotation)) services.add(injected.name)
             }
             const method = node.body.body.find((member): member is TSESTree.MethodDefinition => member.type === "MethodDefinition" && member.kind === "method" && member.key.type === "Identifier" && member.key.name === "process")
             const body = method?.value.body
@@ -218,87 +141,6 @@ export const handlerIsThin: RuleModule = {
     },
 }
 
-// -- message-carries-params-only ---------------------------------------------------------------------------------
-
-/** A message carries request context and nothing else. */
-export const messageCarriesParamsOnly: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "A command or query holds one `params` constructor parameter and declares nothing else." },
-        schema: [],
-        messages: {
-            member: "`{{name}}` declares `{{member}}`. A message that computes has moved a decision into a file nobody reads for decisions, and two dispatchers would then disagree about what it means. Keep the message to its `params`; compute in the handler.",
-            shape: "`{{name}}` does not carry exactly one constructor parameter named `params`. A message is the request context handed to the handler whole; several fields make every dispatcher assemble it differently.",
-            body: "`{{name}}` runs code in its constructor. The body is `super()` and nothing else: a default or a computed field is a decision the handler should make.",
-        },
-    },
-    create(context) {
-        if (messageKindOf(context) === null) return {}
-        return classVisitors((node) => {
-            const name = node.id?.name ?? "this message"
-            const members = node.body.body
-            const constructor = constructorOf(node)
-            for (const member of members) {
-                if (member === constructor) continue
-                const memberKey = memberKeyOf(member)
-                const key = memberKey?.type === "Identifier" ? memberKey.name : "a member"
-                context.report({ node: memberKey ?? member, messageId: "member", data: { name, member: key } })
-            }
-            if (!constructor) {
-                context.report({ node: node.id ?? node, messageId: "shape", data: { name } })
-                return
-            }
-            const params = constructor.value.params
-            const [firstParam] = params
-            const first = firstParam?.type === "TSParameterProperty" ? firstParam.parameter : firstParam
-            if (params.length !== 1 || first?.type !== "Identifier" || first.name !== "params") context.report({ node: constructor, messageId: "shape", data: { name } })
-            const statements = constructor.value.body?.body ?? []
-            const onlySuper = statements.every((statement) => statement.type === "ExpressionStatement" && statement.expression.type === "CallExpression" && statement.expression.callee.type === "Super")
-            if (!onlySuper) context.report({ node: constructor, messageId: "body", data: { name } })
-        })
-    },
-}
-
-// -- message-typed-result ----------------------------------------------------------------------------------------
-
-/** A message states the type of its result: `Command<R>` / `Query<R>` from `@nestjs/cqrs`, one readonly `params`. */
-export const messageTypedResult: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "A message extends `Command<R>` / `Query<R>` from `@nestjs/cqrs` and declares `readonly params`." },
-        schema: [],
-        messages: {
-            base: "`{{name}}` must extend `{{base}}<Result>` imported from `@nestjs/cqrs`. The bus types `execute` from the message, so a message with no declared result hands every dispatcher an untyped answer.",
-            result: "`{{name}}` extends `{{base}}` without its result type. Write `{{base}}<{{name}}Result>`; the type argument is what `execute` returns.",
-            params: "`{{name}}` must declare its only constructor parameter as `readonly params: ExecuteParams<...>` (a parameter property, public, not optional, no default).",
-        },
-    },
-    create(context) {
-        const kind = messageKindOf(context)
-        if (kind === null) return {}
-        const base = kind === "command" ? "Command" : "Query"
-        return classVisitors((node) => {
-            const name = node.id?.name ?? "this message"
-            if (!node.superClass || !isImportedFrom(context, node.superClass, CQRS_PACKAGE, base)) {
-                context.report({ node: node.id ?? node, messageId: "base", data: { name, base } })
-            } else if (node.superTypeArguments?.params.length !== 1) {
-                context.report({ node: node.superClass, messageId: "result", data: { name, base } })
-            }
-            const constructor = constructorOf(node)
-            if (!constructor) return
-            const param = constructor.value.params[0]
-            const valid = constructor.value.params.length === 1
-                && param?.type === "TSParameterProperty"
-                && param.readonly === true
-                && (param.accessibility === undefined || param.accessibility === "public")
-                && param.parameter.type === "Identifier"
-                && param.parameter.name === "params"
-                && param.parameter.optional !== true
-            if (!valid) context.report({ node: param ?? constructor, messageId: "params", data: { name } })
-        })
-    },
-}
-
 // -- execute-params-shape ----------------------------------------------------------------------------------------
 
 /** True for a class declaration decorated with `Entity` from `typeorm`. */
@@ -309,7 +151,7 @@ const isEntityClass = (checker: ts.TypeChecker, declaration: ts.Declaration): bo
         if (!ts.isIdentifier(call)) return false
         let symbol = checker.getSymbolAtLocation(call)
         if (symbol && (symbol.flags & ts.SymbolFlags.Alias) !== 0) symbol = checker.getAliasedSymbol(symbol)
-        return symbol?.getName() === "Entity" && (symbol.getDeclarations() ?? []).some((entity) => /\/node_modules\/typeorm\//.test(entity.getSourceFile().fileName.replace(/\\/g, "/")))
+        return symbol?.getName() === "Entity" && (declarationsOf(symbol)).some((entity) => /\/node_modules\/typeorm\//.test(sourceFileOf(entity).fileName.replace(/\\/g, "/")))
     })
 }
 
@@ -331,11 +173,11 @@ const reachableEntity = (context: Context, root: ts.Type): string | null => {
         }
         if (isTypeReference(type)) stack.push(...checker.getTypeArguments(type))
         const symbol = type.getSymbol() ?? type.aliasSymbol
-        const declarations = symbol?.getDeclarations() ?? []
+        const declarations = declarationsOf(symbol)
         const entity = declarations.find((declaration) => isEntityClass(checker, declaration))
         if (entity && symbol) return symbol.getName()
         const own = declarations.some((declaration) => {
-            const file = declaration.getSourceFile()
+            const file = sourceFileOf(declaration)
             return !program.isSourceFileFromExternalLibrary(file) && !program.isSourceFileDefaultLibrary(file)
         })
         if (!own) continue
@@ -352,7 +194,7 @@ const namesPlatformParams = (context: Context, hfs: HfsView, annotation: TSESTre
     let symbol = checker.getSymbolAtLocation(toTs(annotation.typeName))
     if (symbol && (symbol.flags & ts.SymbolFlags.Alias) !== 0) symbol = checker.getAliasedSymbol(symbol)
     if (!symbol || (symbol.getName() !== "ExecuteParams" && symbol.getName() !== "PublicExecuteParams")) return false
-    return (symbol.getDeclarations() ?? []).some((declaration) => declaredByCapability(hfs, declaration.getSourceFile().fileName, "cqrs"))
+    return (declarationsOf(symbol)).some((declaration) => declaredByCapability(hfs, sourceFileOf(declaration).fileName, "cqrs"))
 }
 
 /** A message's `params` is `ExecuteParams<X>` / `PublicExecuteParams<X>` of `platform/cqrs` and X holds no entity. */
@@ -412,42 +254,18 @@ export const noUseCase: RuleModule = {
         docs: { description: "The application layer has no `*.use-case.ts`, no `*UseCase` class and no forwarder `<op>.service.ts`." },
         schema: [],
         messages: {
-            file: "`{{file}}` is a use-case file. The application layer is CQRS: write `<action>.command.ts` (or `.query.ts`) and `<action>.handler.ts` instead.",
-            klass: "`{{name}}` is a use-case class. The application layer is CQRS: write a `Command<R>` / `Query<R>` message and a handler that extends `ICQRSHandler`.",
             forwarder: "`{{name}}` only forwards to a bus. A forwarder service is indirection with no decision in it: inject the bus in the resolver, controller or consumer and call `execute(new Message(...))` there, then delete this file.",
         },
     },
     create(context) {
-        const hfs = hfsOf(context)
-        const filename = context.filename
-        const slot = hfs.slotOf(filename)
-        const visitors: { Program?: (node: TSESTree.Program) => void, ClassDeclaration?: (node: TSESTree.ClassDeclaration) => void } = {}
-        if (APPLICATION_LAYER.has(slot)) {
-            const name = baseName(filename)
-            visitors.Program = (node) => {
-                if (name.endsWith(".use-case.ts")) context.report({ node, loc: { line: 1, column: 0 }, messageId: "file", data: { file: name } })
-            }
-            visitors.ClassDeclaration = (node) => {
-                if (node.id && node.id.name.endsWith("UseCase")) context.report({ node: node.id, messageId: "klass", data: { name: node.id.name } })
-            }
-        }
-        if ((slot === APPLICATION || isTransportSlot(slot)) && baseName(filename).endsWith(".service.ts")) {
-            const previous = visitors.ClassDeclaration
-            visitors.ClassDeclaration = (node) => {
-                previous?.(node)
+        const slot = hfsOf(context).slotOf(context.filename)
+        if ((slot !== APPLICATION && !isTransportSlot(slot)) || !baseName(context.filename).endsWith(".service.ts")) return {}
+        return {
+            ClassDeclaration(node) {
                 if (isForwarder(context, node)) context.report({ node: node.id ?? node, messageId: "forwarder", data: { name: node.id?.name ?? "this service" } })
-            }
+            },
         }
-        return visitors
     },
-}
-
-// -- no-event-bus ------------------------------------------------------------------------------------------------
-
-/** The bus class a constructed or extended expression is declared as (by declaration origin), else null. `classes` is the `ruleParams.be.eventBus.classes` map: module specifier -> class names. */
-const busClassOf = (context: Context, node: Node, classes: Readonly<Record<string, readonly string[]>>): string | null => {
-    const origin = typeOrigins(context, node).find((entry) => entry.module !== null && classes[entry.module]?.includes(entry.name))
-    return origin ? origin.name : null
 }
 
 /** The methods that register a subscriber on a collection. */
@@ -474,15 +292,10 @@ export const noEventBus: RuleModule = {
         docs: { description: "`EventBus`, `@EventsHandler`, `IEventHandler` and `@nestjs/event-emitter` are not used." },
         schema: [],
         messages: {
-            event: "`{{name}}` is an in-process event mechanism. Events die with the process and run outside the transaction: publish an event with `eventBus.publish(event, tx)` in the transaction and consume it in `transport/message/` instead.",
-            bus: "`{{name}}` is constructed or extended here as an in-process event bus. A `*TransitionEmitter`, a Subject used as a channel or an EventEmitter subclass has the same failure as `EventBus`: listeners live in one process and run outside the transaction. Publish an event with `eventBus.publish(event, tx)` in the transaction and consume it in `transport/message/`; a state a caller waits for is read from the database.",
             registry: "`{{name}}` stores callbacks that other code registers and this class later calls: a hand-rolled listener list is an in-process event bus. Publish an event with `eventBus.publish(event, tx)` in the transaction and consume it in `transport/message/` instead.",
         },
     },
     create(context) {
-        const report = (node: Node, name: string) => context.report({ node, messageId: "event", data: { name } })
-        const eventBus = hfsOf(context).ruleParams.eventBus
-        const eventNames = new Set(eventBus.imports[CQRS_PACKAGE] ?? [])
         const { checker, toTs } = typed(context)
         /** Collects, per class, the functions-collection properties and the registrations made on them. */
         const checkClass = (classNode: ClassNode) => {
@@ -520,40 +333,15 @@ export const noEventBus: RuleModule = {
             }
         }
         return {
-            ClassDeclaration(node) {
-                checkClass(node)
-                if (node.superClass) {
-                    const name = busClassOf(context, node.superClass, eventBus.classes)
-                    if (name) context.report({ node: node.superClass, messageId: "bus", data: { name } })
-                }
-            },
+            ClassDeclaration(node) { checkClass(node) },
             ClassExpression(node) { checkClass(node) },
-            NewExpression(node) {
-                const name = busClassOf(context, node.callee, eventBus.classes)
-                if (name) context.report({ node, messageId: "bus", data: { name } })
-            },
-            ...moduleReferences(({ node, source, value, names }) => {
-                const members = eventBus.imports[value]
-                if (members === undefined) return
-                if (members.length === 0) report(source, value)
-                else for (const name of names) if (name !== null && members.includes(name)) report(node, name)
-            }),
-            MemberExpression(node) {
-                if (node.computed || node.property.type !== "Identifier" || !eventNames.has(node.property.name)) return
-                if (node.object.type !== "Identifier") return
-                const binding = importOf(context, node.object)
-                if (binding?.source === CQRS_PACKAGE && binding.imported === "*") report(node, node.property.name)
-            },
         }
     },
 }
 
 /** The rules this law contributes to the plugin. */
 export const rules = {
-    "handler-overrides-process": handlerOverridesProcess,
     "handler-is-thin": handlerIsThin,
-    "message-carries-params-only": messageCarriesParamsOnly,
-    "message-typed-result": messageTypedResult,
     "execute-params-shape": executeParamsShape,
     "no-use-case": noUseCase,
     "no-event-bus": noEventBus,
@@ -561,10 +349,7 @@ export const rules = {
 
 /** Every rule of this law at `error`. */
 export const recommended: Recommended = {
-    "starci-be/handler-overrides-process": "error",
     "starci-be/handler-is-thin": "error",
-    "starci-be/message-carries-params-only": "error",
-    "starci-be/message-typed-result": "error",
     "starci-be/execute-params-shape": "error",
     "starci-be/no-use-case": "error",
     "starci-be/no-event-bus": "error",

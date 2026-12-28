@@ -139,17 +139,19 @@ const collectEdges = (context: GraphContext, absolute: Map<string, string>): Gra
   return edges;
 };
 
+/** Unit key for a compact edge index without a resident SourceFile. */
+export function ownerUnit(resolver: Resolver, rel: string): string | null {
+  const owner = resolver.ownerOf(rel);
+  if (owner) return `${owner.slot}:${owner.root}`;
+  const classified = resolver.classifyPath(rel);
+  return classified.slot ? `${classified.slot}:${classified.root}` : null;
+}
+
 export function buildHfsGraph(config: ArchitectureConfig, context: GraphContext): HfsGraph {
   const resolver = config.hfs;
   const { files, absolute } = collectFiles(config, context, resolver);
   const edges = collectEdges(context, absolute);
-  const unit = (rel: string): string | null => {
-    const node = files.get(rel);
-    if (!node) return null;
-    if (node.owner) return `${node.owner.slot}:${node.owner.root}`;
-    const classified = resolver.classifyPath(rel);
-    return classified.slot ? `${classified.slot}:${classified.root}` : null;
-  };
+  const unit = (rel: string): string | null => files.has(rel) ? ownerUnit(resolver, rel) : null;
   const ownerRoots = new Map<string, OwnerRoot>();
   for (const node of files.values()) if (node.owner) {
     const key = `${node.owner.slot}:${node.owner.root}`;

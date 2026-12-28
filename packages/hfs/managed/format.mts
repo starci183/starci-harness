@@ -52,7 +52,7 @@ export const formattable = (files: readonly string[]): string[] => files.filter(
  * The HFS_FORMAT findings of one batch of `files`, in this thread. The ignore file is read by prettier once per call and the configuration is
  * resolved with prettier's own cache, so a batch costs one lookup per directory.
  */
-export async function checkBatch({ repoRoot, files, prettier }: { repoRoot: string; files: readonly string[]; prettier: Prettier }): Promise<FormatFinding[]> {
+export async function checkBatch({ repoRoot, files, prettier, onCheck }: { repoRoot: string; files: readonly string[]; prettier: Prettier; onCheck?: (file: string) => void }): Promise<FormatFinding[]> {
   const ignorePath = path.join(repoRoot, IGNORE_FILE);
   const ignoreFile = fs.existsSync(ignorePath) ? ignorePath : undefined;
   const findings: FormatFinding[] = [];
@@ -62,6 +62,7 @@ export async function checkBatch({ repoRoot, files, prettier }: { repoRoot: stri
     try { text = fs.readFileSync(absolute, 'utf8'); } catch { continue; }
     const info = await prettier.getFileInfo(absolute, { ignorePath: ignoreFile, resolveConfig: true });
     if (info.ignored || !info.inferredParser) continue;
+    onCheck?.(file)
     const options = (await prettier.resolveConfig(absolute, { editorconfig: true, useCache: true })) ?? {};
     try {
       if (!(await prettier.check(text, { ...options, filepath: absolute }))) findings.push({ code: FORMAT, level: 'error', path: file, message: `${file} is not formatted by prettier; run \`npm run format\`` });

@@ -18,11 +18,12 @@ import plugin, {
   ruleOwners,
   rules,
   starciFeConfig,
+  starciFePackagesConfig,
   starciPlainSourceConfig,
   starciTypedSourceConfig,
   why,
 } from "./index.ts"
-import { BORROWED, PLAIN_SOURCE_FILES, SLOT_FREE_RULES, SPEC_FILES } from "./lib/config.ts"
+import { BORROWED, PLAIN_SOURCE_FILES, PLAIN_TREE_RULES, SLOT_FREE_RULES, SPEC_FILES } from "./lib/config.ts"
 import { eslintPlugin } from "./lib/eslint-boundary.ts"
 import { hfsFromDeclaration } from "./lib/hfs.ts"
 import { PACKAGE_ROOT, RUNTIME_ROOT } from "./lib/package-root.ts"
@@ -101,7 +102,7 @@ test("the factory returns an ignore block, a typed source block and the Sonar wa
 
 test("every published rule is enabled at error - no rule is off or warn", () => {
   const enabled = rulesOf(source)
-  for (const name of Object.keys(rules)) {
+  for (const name of Object.keys(rules).filter((rule) => !PLAIN_TREE_RULES.includes(rule))) {
     assert.equal(enabled[`starci-fe/${name}`], "error", `starci-fe/${name} is not at error in the factory's blocks`)
   }
 })
@@ -116,8 +117,9 @@ test("no rule in either block is off, warn or a numeric level below error", () =
 })
 
 test("the source block carries every published rule and the hooks rules", () => {
-  for (const name of Object.keys(recommended)) assert.equal(rulesOf(source)[name], "error")
-  assert.deepEqual(Object.keys(recommended).sort(), Object.keys(rulesOf(source)).filter((name) => name.startsWith("starci-fe/")).sort(), "the block holds the canon rules and nothing else of the plugin")
+  const app = Object.keys(recommended).filter((name) => !PLAIN_TREE_RULES.includes(name.replace("starci-fe/", "")))
+  for (const name of app) assert.equal(rulesOf(source)[name], "error")
+  assert.deepEqual(app.sort(), Object.keys(rulesOf(source)).filter((name) => name.startsWith("starci-fe/")).sort(), "the block holds the canon rules and nothing else of the plugin")
 })
 
 test("the React Hooks rules are on, including the effect and ref rules, all at error", () => {
@@ -238,6 +240,14 @@ test("the plain-source config is typed, fenced and at error: no rule is off, war
   assert.throws(() => starciPlainSourceConfig(), /needs { root }/)
 })
 
+test("the rules the machine judges in an app are on in a plain tree alone", () => {
+  assert.deepEqual([...PLAIN_TREE_RULES].sort(), ["client-no-server-import", "no-second-i18n-stack", "no-server-action"])
+  for (const name of PLAIN_TREE_RULES) {
+    assert.equal(rulesOf(plain[1])[`starci-fe/${name}`], "error", `${name} left the plain tree`)
+    for (const block of [...config, ...starciFePackagesConfig({ hfs })]) assert.equal(block.rules?.[`starci-fe/${name}`], undefined, `${name} judges an app the machine judges`)
+  }
+})
+
 test("the typed-source config is the plain one without the canon's own rules: types, hooks and Sonar way, all at error", () => {
   const typed = starciTypedSourceConfig({ root: ROOT })
   assert.equal(typed.length, 4)
@@ -282,10 +292,8 @@ test("the plain-source config refuses a floating promise and a bare button in a 
 const CATALOGUED_LAWS = [
   "button-intent",
   "env-owner",
-  "fe-stack",
   "transport",
   "client-boundary",
-  "hooks-folder",
   "next-conventions",
   "brand-values",
   "native-controls",

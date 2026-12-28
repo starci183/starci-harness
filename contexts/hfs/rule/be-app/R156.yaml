@@ -7,4 +7,4 @@ data:
     - {kind: eslint-be, id: kind-isolation}
     - {kind: machine, id: tiers, at: scripts/hfs/architecture/tiers.mjs}
   covers: split/be-kind-isolation
-  split: the machine judges kind isolation over the import graph; on a source file the lint's kind-isolation reports and app check drops its own copy (LINT_ENFORCERS).
+  split: HFS checks kind isolation over the import graph. APP CHECK reports architecture findings in HFS. Standalone ESLint can show the same findings in the editor.

@@ -4,6 +4,7 @@ import { baseName, ownerNameOf } from "./ports.ts"
 import { childNode, originsOfType, resolvedSymbol, typed, type TypeOrigin } from "./types.ts"
 import type { Context, Node } from "./rule.ts"
 import type { HfsView } from "./hfs.ts"
+import { declarationsOf, signatureDeclarationOf } from "./foreign.ts"
 
 /** Imported aliases and overload signatures retain the implementation's actual body. */
 const bodiesOf = (checker: ts.TypeChecker, call: ts.CallExpression): ts.Node[] => {
@@ -13,7 +14,7 @@ const bodiesOf = (checker: ts.TypeChecker, call: ts.CallExpression): ts.Node[] =
     if (ts.isElementAccessExpression(expression)) name = expression.argumentExpression
     const symbol = checker.getSymbolAtLocation(name)
     const target = resolvedSymbol(checker, symbol)
-    const declarations: (ts.Node | undefined)[] = [checker.getResolvedSignature(call)?.declaration, ...(target?.getDeclarations() ?? [])]
+    const declarations: (ts.Node | undefined)[] = [signatureDeclarationOf(checker.getResolvedSignature(call)), ...(declarationsOf(target))]
     return [...new Set(declarations.map((declaration) => childNode(declaration, "body") ?? childNode(childNode(declaration, "initializer"), "body")).filter((body): body is ts.Node => Boolean(body)))]
 }
 
@@ -58,7 +59,7 @@ const isBusinessOrigin = (hfs: HfsView, origin: TypeOrigin): boolean => {
  * on it inside the receipt transaction is the inbox record itself.
  */
 const isReceiptPort = (checker: ts.TypeChecker, hfs: HfsView, type: ts.Type): boolean => {
-    const declaration = type.getSymbol()?.getDeclarations()?.find(ts.isClassDeclaration)
+    const declaration = declarationsOf(type.getSymbol()).find(ts.isClassDeclaration)
     const constructor = declaration && !declaration.heritageClauses ? declaration.members.find(ts.isConstructorDeclaration) : undefined
     if (!constructor || constructor.parameters.length === 0) return false
     const dependencies = constructor.parameters.map((parameter) => originsOfType(checker, checker.getTypeAtLocation(parameter)))
@@ -100,7 +101,7 @@ const isBusinessCall = (checker: ts.TypeChecker, hfs: HfsView, expression: ts.No
         : ts.isElementAccessExpression(expression) ? expression.argumentExpression : expression
     const symbol = checker.getSymbolAtLocation(name)
     const target = resolvedSymbol(checker, symbol)
-    return target?.getDeclarations()?.some((declaration) => {
+    return declarationsOf(target).some((declaration) => {
         if (ts.isBindingElement(declaration)) return hasOrigin(checker, childNode(declaration.parent.parent, "initializer"), accepts)
         return isBusinessCall(checker, hfs, childNode(declaration, "initializer"), seen)
     }) ?? false
@@ -116,7 +117,7 @@ const callbackBodies = (checker: ts.TypeChecker, expression: ts.Node | undefined
     if (ts.isCallExpression(expression) && memberName(expression.expression) === "bind") return callbackBodies(checker, childNode(expression.expression, "expression"), seen)
     const reference = ts.isPropertyAccessExpression(expression) ? expression.name : expression
     const symbol = checker.getSymbolAtLocation(reference)
-    return symbol?.getDeclarations()?.flatMap((declaration) => {
+    return declarationsOf(symbol).flatMap((declaration) => {
         const declared = childNode(declaration, "body")
         return declared ? [declared] : callbackBodies(checker, childNode(declaration, "initializer"), seen)
     }) ?? []

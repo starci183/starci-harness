@@ -29,13 +29,14 @@ function forbiddenPackages() {
   if (catalog?.schema !== 'starci/fe-stack' || !Array.isArray(catalog.concerns)) throw new Error('knowledge/hfs/fe-stack.yaml is not a starci/fe-stack catalog');
   forbidden = [];
   for (const concern of catalog.concerns) {
-    for (const name of concern.forbids ?? []) forbidden.push({ matches: globExpression(name), concern: concern.id, canonical: concern.packages ?? [], why: concern.why });
+    // A restricted entry point leaves the rest of its package available to ordinary consumers.
+    for (const name of [...(concern.forbids ?? []), ...(concern.forbiddenImports ?? [])]) forbidden.push({ matches: globExpression(name), concern: concern.id, canonical: concern.packages ?? [], why: concern.why });
   }
   return forbidden;
 }
 
 /** A forbidden package or npm scope is judged before the closed dependency catalog. */
-function forbiddingPackage(name: string) {
+export function forbiddingPackage(name: string) {
   return forbiddenPackages().find((entry: Parsed) => entry.matches.test(name));
 }
 
@@ -77,18 +78,23 @@ export function feStackFindings({ repoRoot, files, repo, manifest }: { repoRoot:
 }
 
 /** R288 uses the same catalog as the scaffold, including tools installed once at the app root. */
-function stackCatalog() {
+export function stackCatalog() {
   const catalog = parseYaml(fs.readFileSync(CATALOG_FILE, 'utf8'));
   const allowed = new Set();
   const core = new Map();
+  const companions = new Map<string, string>();
   for (const concern of catalog.concerns) {
+    if (concern.id === 'data') {
+      const canonical = concern.packages.find((name: string) => name.startsWith('@starci/'));
+      if (canonical) for (const name of concern.packages) if (name !== canonical) companions.set(name, canonical);
+    }
     const rootTool = ['codegen', 'lint'].includes(concern.id);
     for (const name of concern.packages ?? []) {
       allowed.add(name);
       if (concern.tier === 'core') core.set(name, { concern: concern.id, rootTool: rootTool || ['typescript', 'tailwindcss'].includes(name) });
     }
   }
-  return { allowed, core };
+  return { allowed, core, companions };
 }
 
 const dependenciesOf = (pkg: Parsed) => new Set(DEPENDENCY_SECTIONS.flatMap(section => Object.keys(pkg?.[section] ?? {})));

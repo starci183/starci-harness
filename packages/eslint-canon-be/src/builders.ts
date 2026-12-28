@@ -23,6 +23,7 @@ import { moduleOf, resolvedSymbol, typed } from "./lib/types.ts"
 import { isKitBuilderOverride } from "./lib/builder-provenance.ts"
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import type { Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
+import { declarationsOf, foreignMemo, programSourcesOf, sourceFileOf } from "./lib/foreign.ts"
 
 /** The file name of a linted path, in forward-slash form. */
 const baseOf = (filename: string) => basename(String(filename || "").replace(/\\/g, "/"))
@@ -76,7 +77,7 @@ const isEntityClass = (checker: ts.TypeChecker, declaration: ts.Node): declarati
         const symbol = checker.getSymbolAtLocation(callee)
         if (!symbol) return false
         const target = resolvedSymbol(checker, symbol)
-        return (target?.getDeclarations?.() ?? []).some((found) => moduleOf(found, String(found.getSourceFile().fileName).replace(/\\/g, "/")) === "typeorm")
+        return (declarationsOf(target)).some((found) => moduleOf(found, String(sourceFileOf(found).fileName).replace(/\\/g, "/")) === "typeorm")
     })
 }
 
@@ -84,7 +85,7 @@ const isEntityClass = (checker: ts.TypeChecker, declaration: ts.Node): declarati
 const isFindOptionsDeclaration = (checker: ts.TypeChecker, declaration: ts.Declaration, seen: Set<ts.Declaration>): boolean => {
     if (seen.has(declaration)) return false
     seen.add(declaration)
-    const file = String(declaration.getSourceFile().fileName).replace(/\\/g, "/")
+    const file = String(sourceFileOf(declaration).fileName).replace(/\\/g, "/")
     if ((ts.isTypeAliasDeclaration(declaration) || ts.isInterfaceDeclaration(declaration)) && declaration.name.text.startsWith("FindOptions") && moduleOf(declaration, file) === "typeorm") return true
     if (!ts.isTypeAliasDeclaration(declaration)) return false
     const selectorReference = (node: ts.TypeNode): boolean => {
@@ -93,20 +94,20 @@ const isFindOptionsDeclaration = (checker: ts.TypeChecker, declaration: ts.Decla
         if (!ts.isTypeReferenceNode(node)) return false
         const symbol = checker.getSymbolAtLocation(node.typeName)
         if (!symbol) return false
-        return (resolvedSymbol(checker, symbol)?.getDeclarations() ?? []).some(found => isFindOptionsDeclaration(checker, found, seen))
+        return (declarationsOf(resolvedSymbol(checker, symbol))).some(found => isFindOptionsDeclaration(checker, found, seen))
     }
     return selectorReference(declaration.type)
 }
 
 const isFindOptionsType = (checker: ts.TypeChecker, type: ts.Type): boolean => [type.aliasSymbol, type.getSymbol()].some(symbol =>
-    (symbol?.getDeclarations() ?? []).some(declaration => isFindOptionsDeclaration(checker, declaration, new Set())))
+    (declarationsOf(symbol)).some(declaration => isFindOptionsDeclaration(checker, declaration, new Set())))
 
 /** Entity rows, including partial row aliases; read selectors retain their distinct TypeORM contract through local aliases. */
 const entityClassesOf = (checker: ts.TypeChecker, type: ts.Type | undefined): ts.ClassDeclaration[] => {
     if (!type) return []
     const parts = type.isUnion?.() ? type.types : [type]
     const candidates = parts.filter(part => !isFindOptionsType(checker, part)).flatMap((part) => [part, ...(part.aliasTypeArguments ?? [])])
-    return candidates.flatMap((candidate) => (candidate.getSymbol?.()?.getDeclarations?.() ?? []).filter((declaration) => isEntityClass(checker, declaration)))
+    return candidates.flatMap((candidate) => (declarationsOf(candidate.getSymbol?.())).filter((declaration) => isEntityClass(checker, declaration)))
 }
 
 /** A spec builds each persistence entity as an object literal at most once; further rows come from a builder. */
@@ -156,10 +157,8 @@ const insertTarget = (sql: string): string | null => {
     return match[2] ? `${unquote(match[1])}.${unquote(match[2])}` : `public.${unquote(match[1])}`
 }
 /** The tables the program's entities map, as `schema.table` (from `@Entity("t")` or `@Entity({ name, schema })`), cached per program. */
-const entityTablesByProgram = new WeakMap<ts.Program, ReadonlySet<string>>()
-const entityTables = (program: ts.Program, checker: ts.TypeChecker): ReadonlySet<string> => {
-    const cached = entityTablesByProgram.get(program)
-    if (cached) return cached
+const entityTablesByProgram = foreignMemo<ReadonlySet<string>>()
+const entityTables = (program: ts.Program, checker: ts.TypeChecker): ReadonlySet<string> => entityTablesByProgram(program, () => {
     const tables = new Set<string>()
     const literal = (node: ts.Node | undefined) => (node && ts.isStringLiteralLike(node) ? node.text.toLowerCase() : null)
     const visit = (node: ts.Node): void => {
@@ -177,10 +176,9 @@ const entityTables = (program: ts.Program, checker: ts.TypeChecker): ReadonlySet
         }
         ts.forEachChild(node, visit)
     }
-    for (const file of program.getSourceFiles()) if (!file.isDeclarationFile && !file.fileName.includes("/node_modules/")) visit(file)
-    entityTablesByProgram.set(program, tables)
+    for (const file of programSourcesOf(program)) if (!file.isDeclarationFile && !file.fileName.includes("/node_modules/")) visit(file)
     return tables
-}
+})
 
 /** A file of the test tree that is not a spec and is not the builders slot. */
 const isTestSupport = (slot: string | null | undefined) => typeof slot === "string" && slot.startsWith("be.tests.") && slot !== BUILDERS && !SPEC_SLOTS.has(slot)

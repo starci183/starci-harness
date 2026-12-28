@@ -155,9 +155,9 @@ test('an app with an entity list runs the drift row in its release gate, default
 });
 
 test('the managed CI database step runs the drift check for an app with an entity list', () => {
-  const step = (files: string[]) => ciWorkflowCommands({ files, read: () => '' }).ciDatabaseLint;
-  assert.equal(step(['src/modules/platform/database/entities.ts']), 'npm run db:lint && npx starci app db drift');
-  assert.equal(step(['src/main.ts']), 'npm run db:lint');
+  const step = (files: string[]) => ciWorkflowCommands({ files, read: () => '' }).ciDatabaseDrift;
+  assert.match(step(['src/modules/platform/database/entities.ts']) ?? '', /run: npx starci app db drift/u);
+  assert.equal(step(['src/main.ts']), '');
 });
 
 /** Installs `name` into `be/node_modules` as a shim of this package's own install, the way an app's `npm ci` provides it. */

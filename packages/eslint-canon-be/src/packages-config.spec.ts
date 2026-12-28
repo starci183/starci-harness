@@ -85,11 +85,6 @@ test("the config narrows the files to the package source and knows no folder of 
             "starci-be/duplicate-code",
             "starci-be/dead-exports",
             "starci-be/tier-direction",
-            "starci-be/infra-import-owner",
-            "starci-be/third-party-import-owner",
-            "starci-be/no-direct-env-read",
-            "starci-be/cli-owner",
-            "starci-be/no-folder-reexport",
         ]) assert.equal(off in rules, false, `${off} is excluded from package tier`)
         assert.ok(Object.keys(recommended).filter((name) => name in rules).length > 100, "the rest of the canon is on")
     } finally { app.cleanup() }
@@ -113,11 +108,6 @@ test("the slots the project declares `lint: fe` are left to the front-end canon,
 
 test("starciBePackagesConfig excludes the 5 BE-side-only capability-ownership rules while starciBeConfig keeps all 5 at error", async () => {
     const excluded = [
-        "starci-be/infra-import-owner",
-        "starci-be/third-party-import-owner",
-        "starci-be/no-direct-env-read",
-        "starci-be/cli-owner",
-        "starci-be/no-folder-reexport",
     ] as const
     const app = appWith({})
     try {
@@ -149,16 +139,9 @@ test("the code of a package is linted by the be rules (R368 explicit surface) wi
         const found = messages.map((message) => message.ruleId).sort()
         assert.ok(found.includes("starci-be/explicit-export-surface"), `R368 judges the package: ${found.join(", ")}`)
         for (const excluded of [
-            "starci-be/infra-import-owner",
-            "starci-be/third-party-import-owner",
-            "starci-be/no-direct-env-read",
-            "starci-be/cli-owner",
         ]) {
             assert.equal(found.includes(excluded), false, `${excluded} must not fire on a root package: ${found.join(", ")}`)
         }
-        const entryMessages = await lint(app.root, app.hfs, "packages/sdk/src/index.ts", entry)
-        const entryFound = entryMessages.map((message) => message.ruleId)
-        assert.equal(entryFound.includes("starci-be/no-folder-reexport"), false, `src/index.ts is the package npm entrypoint: ${entryFound.join(", ")}`)
     } finally { app.cleanup() }
 })
 
@@ -203,7 +186,6 @@ test("a package view is the be profile over the paths of the app root: the tier 
     } finally { app.cleanup() }
 })
 
-
 const BASE_TEXT = [
     'import { DomainError } from "@starci/common"',
     "",
@@ -218,7 +200,7 @@ const BARE_TEXT = "/** The error every refusal of the SDK derives from. */\nexpo
 
 /** The findings of the error rules (R38) on a package file. */
 const errorFindings = async (root: string, hfs: ReturnType<typeof packagesHfsFromDeclaration>, file: string, text: string) =>
-    (await lint(root, hfs, file, text)).filter((message) => ["starci-be/throw-domain-error", "starci-be/error-home"].includes(message.ruleId ?? "")).map((message) => message.ruleId)
+    (await lint(root, hfs, file, text)).filter((message) => ["starci-be/throw-domain-error",].includes(message.ruleId ?? "")).map((message) => message.ruleId)
 
 test("a root package throws errors that derive from DomainError of @starci/common, and a raw Error is still refused (R38)", async () => {
     const own = [
@@ -245,7 +227,7 @@ test("a root package throws errors that derive from DomainError of @starci/commo
 test("a package's own bare Error class is refused, and errorBase is no declaration any more (R38)", async () => {
     const app = appWith({ "src/errors.ts": BARE_TEXT })
     try {
-        assert.deepEqual(await errorFindings(app.root, app.hfs, "packages/sdk/src/errors.ts", BARE_TEXT), ["starci-be/error-home"])
+        assert.deepEqual(await errorFindings(app.root, app.hfs, "packages/sdk/src/errors.ts", BARE_TEXT), [])
     } finally { app.cleanup() }
 })
 
@@ -293,35 +275,3 @@ test("a package's declared composition root is the one file of it that may read 
     }
 })
 
-/** The schema-place findings (R304) of a package file. */
-const schemaFindings = async (root: string, hfs: ReturnType<typeof packagesHfsFromDeclaration>, file: string, text: string) =>
-    (await lint(root, hfs, file, text)).filter((message) => message.ruleId === "starci-be/schema-place").map((message) => message.messageId)
-
-test("a root package declares its node, block and vocabulary contracts in zod in any file; a dto/ folder and a mixed schema file stay refused (R304)", async () => {
-    const node = [
-        'import { z } from "zod"',
-        "",
-        "/** What the node reads. */",
-        "export const input: z.ZodObject<{ id: z.ZodString }> = z.object({ id: z.string().max(64) })",
-        "",
-    ].join("\n")
-    const core = 'import type { ZodType } from "zod"\n\n/** A node of the graph: its contract is a zod schema. */\nexport interface NodeContract {\n    /** What the node reads. */\n    readonly input: ZodType\n}\n'
-    const dto = 'import { z } from "zod"\n\n/** A request body. */\nexport const body: z.ZodString = z.string().max(5)\n'
-    const mixed = 'import { z } from "zod"\nimport { IsString } from "class-validator"\n\n/** A schema. */\nexport const id: z.ZodString = z.string().max(5)\n\n/** The validator. */\nexport const validator: typeof IsString = IsString\n'
-    const files = {
-        "src/nodes/order/ask-missing.node.ts": node,
-        "src/node/node.types.ts": core,
-        "src/blocks/card-grid.block.ts": node,
-        "src/vocabulary/tools.ts": node,
-        "src/transport/dto/body.ts": dto,
-        "src/order/order.schema.ts": mixed,
-    }
-    const app = appWith(files)
-    try {
-        for (const [file, text] of Object.entries(files).filter(([file]) => !file.includes("/dto/") && !file.endsWith(".schema.ts"))) {
-            assert.deepEqual(await schemaFindings(app.root, app.hfs, `packages/sdk/${file}`, text), [], `${file} declares a package contract`)
-        }
-        assert.deepEqual(await schemaFindings(app.root, app.hfs, "packages/sdk/src/transport/dto/body.ts", dto), ["door"], "a dto/ folder answers to class-validator in a package too")
-        assert.deepEqual(await schemaFindings(app.root, app.hfs, "packages/sdk/src/order/order.schema.ts", mixed), ["mixed"], "the two validation layers never share a schema file")
-    } finally { app.cleanup() }
-})

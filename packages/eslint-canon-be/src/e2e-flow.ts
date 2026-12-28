@@ -14,18 +14,12 @@
 import { basename } from "node:path"
 import ts from "typescript"
 import { hfsOf, inTestWorld } from "./lib/hfs.ts"
-import { isPackageType, typeOrigins, typed } from "./lib/types.ts"
+import { typeOrigins, typed } from "./lib/types.ts"
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
 
 /** Files this law governs. A flow is a named lane, not every file that happens to touch a database. */
 const isE2eSpec = (filename: string) => /\.e2e-spec\.ts$/.test(basename(String(filename || "").replace(/\\/g, "/")))
-
-/** The in-process dispatchers of `@nestjs/cqrs`: a flow enters through transport, not through them. */
-const BUS_TYPES = ["CommandBus", "QueryBus", "EventBus"]
-
-/** The role suffixes of the actors a flow never invokes itself: a handler, a consumer, a job. */
-const ACTOR_FILE = /\.(?:handler|consumer|job)\.ts$/
 
 /** What a name in scope is bound to (see `bindingOf`). */
 interface Binding {
@@ -52,45 +46,6 @@ const bindingOf = (context: Context, node: Node, name: string): Binding | null =
         scope = scope.upper
     }
     return { global: true }
-}
-
-/** E2E enters through production transport and never invokes an internal actor directly. */
-export const e2eUsesProductionTransport: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "Operational E2E keeps the production transport boundary in the proof." },
-        schema: [],
-        messages: {
-            busImport: "`{{name}}` is an internal dispatcher. Enter through GraphQL, HTTP, socket, broker or scheduler.",
-            direct: "Calling `.{{method}}()` on a `{{name}}` skips production routing and delivery semantics. Enter through the transport.",
-            actor: "Calling `.{{method}}()` on `{{name}}`, declared in `{{file}}`, bypasses the transport and the broker that own it. Send the request or the message a client sends.",
-        },
-    },
-    create(context) {
-        if (!isE2eSpec(context.filename)) return {}
-        return {
-            ImportDeclaration(node) {
-                if (node.source.value !== "@nestjs/cqrs") return
-                for (const specifier of node.specifiers) {
-                    if (specifier.type !== "ImportSpecifier") continue
-                    const imported = specifier.imported.type === "Identifier" ? specifier.imported.name : specifier.imported.value
-                    if (BUS_TYPES.includes(imported)) context.report({ node: specifier, messageId: "busImport", data: { name: imported } })
-                }
-            },
-            CallExpression(node) {
-                const callee = node.callee
-                if (callee.type !== "MemberExpression" || callee.computed || callee.property.type !== "Identifier") return
-                const method = callee.property.name
-                const bus = BUS_TYPES.find((name) => isPackageType(context, callee.object, name, "@nestjs/cqrs"))
-                if (bus) {
-                    context.report({ node: callee.property, messageId: "direct", data: { method, name: bus } })
-                    return
-                }
-                const actor = typeOrigins(context, callee.object).find((origin) => ACTOR_FILE.test(origin.file))
-                if (actor) context.report({ node: callee.property, messageId: "actor", data: { method, name: actor.name, file: basename(actor.file) } })
-            },
-        }
-    },
 }
 
 // -- contexts/code/be/test/assert.yaml -------------------------------------------------------------
@@ -242,9 +197,7 @@ export const noWiringInFlowSpec: RuleModule = {
     },
 }
 
-
 export const rules = {
-    "e2e-uses-production-transport": e2eUsesProductionTransport,
     "no-sleep-in-flow": noSleepInFlow,
     "no-branch-in-flow-step": noBranchInFlowStep,
     "no-wiring-in-flow-spec": noWiringInFlowSpec,
@@ -252,7 +205,6 @@ export const rules = {
 
 /** Every rule of this law ships at `error`. */
 export const recommended: Recommended = {
-    "starci-be/e2e-uses-production-transport": "error",
     "starci-be/no-sleep-in-flow": "error",
     "starci-be/no-branch-in-flow-step": "error",
     "starci-be/no-wiring-in-flow-spec": "error",

@@ -21,16 +21,13 @@ import { BORROWED, buildBeConfig, buildBePackagesConfig, canonLevel } from "./li
 import { recommended as aiGatewayRecommended, rules as aiGatewayRules } from "./ai-gateway.ts"
 import { recommended as authPassportRecommended, rules as authPassportRules } from "./auth-passport.ts"
 import { recommended as noRawSqlRecommended, rules as noRawSqlRules } from "./no-raw-sql.ts"
-import { recommended as entityBaseRecommended, rules as entityBaseRules } from "./entity-base.ts"
 import { recommended as eventBusShapeRecommended, rules as eventBusShapeRules } from "./event-bus-shape.ts"
 import { recommended as ambientIdRecommended, rules as ambientIdRules } from "./ambient-id.ts"
 import { recommended as appCompositionRecommended, rules as appCompositionRules } from "./app-composition.ts"
 import { recommended as asyncDisciplineRecommended, rules as asyncDisciplineRules } from "./async-discipline.ts"
-import { recommended as authorizationRecommended, rules as authorizationRules } from "./authorization.ts"
 import { recommended as buildersRecommended, rules as buildersRules } from "./builders.ts"
 import { recommended as commentsRecommended, rules as commentsRules } from "./comments.ts"
 import { recommended as configOwnerRecommended, rules as configOwnerRules } from "./config-owner.ts"
-import { recommended as connectionsRecommended, rules as connectionsRules } from "./connections.ts"
 import { recommended as cookiesRecommended, rules as cookiesRules } from "./cookies.ts"
 import { recommended as cqrsRecommended, rules as cqrsRules } from "./cqrs.ts"
 import { recommended as dataAccessRecommended, rules as dataAccessRules } from "./data-access.ts"
@@ -42,13 +39,10 @@ import { recommended as projectionsRecommended, rules as projectionsRules } from
 import { recommended as e2eFlowRecommended, rules as e2eFlowRules } from "./e2e-flow.ts"
 import { recommended as errorHandlingRecommended, rules as errorHandlingRules } from "./error-handling.ts"
 import { recommended as idempotencyRecommended, rules as idempotencyRules } from "./idempotency.ts"
-import { recommended as infraOwnerRecommended, rules as infraOwnerRules } from "./infra-owner.ts"
-import { recommended as thirdPartyOwnerRecommended, rules as thirdPartyOwnerRules } from "./third-party-owner.ts"
 import { recommended as injectionRecommended, rules as injectionRules } from "./injection.ts"
 import { recommended as boundarySchemaRecommended, rules as boundarySchemaRules } from "./boundary-schema.ts"
 import { recommended as inputBoundsRecommended, rules as inputBoundsRules } from "./input-bounds.ts"
 import { recommended as logSafetyRecommended, rules as logSafetyRules } from "./log-safety.ts"
-import { recommended as moduleLayeringRecommended, rules as moduleLayeringRules } from "./module-layering.ts"
 import { recommended as moduleShapeRecommended, rules as moduleShapeRules } from "./module-shape.ts"
 import { recommended as namingRecommended, rules as namingRules } from "./naming.ts"
 import { recommended as observabilityRecommended, rules as observabilityRules } from "./observability.ts"
@@ -58,7 +52,6 @@ import { recommended as resilienceRecommended, rules as resilienceRules } from "
 import { recommended as schemaAuthorityRecommended, rules as schemaAuthorityRules } from "./schema-authority.ts"
 import { recommended as cliRecommended, rules as cliRules } from "./cli.ts"
 import { recommended as serviceDepsRecommended, rules as serviceDepsRules } from "./service-deps.ts"
-import { recommended as serviceIsolationRecommended, rules as serviceIsolationRules } from "./service-isolation.ts"
 import { recommended as sizeBudgetRecommended, rules as sizeBudgetRules } from "./size-budget.ts"
 import { recommended as emptyOptionsRecommended, rules as emptyOptionsRules } from "./empty-options.ts"
 import { recommended as sharedStateRecommended, rules as sharedStateRules } from "./shared-state.ts"
@@ -72,7 +65,6 @@ import { recommended as testWorldRecommended, rules as testWorldRules } from "./
 import { recommended as transportRecommended, rules as transportRules } from "./transport.ts"
 import { recommended as typeSafetyRecommended, rules as typeSafetyRules } from "./type-safety.ts"
 import { recommended as unitSpecRecommended, rules as unitSpecRules } from "./unit-spec.ts"
-import { recommended as uploadsRecommended, rules as uploadsRules } from "./uploads.ts"
 import { recommended as userCopyRecommended, rules as userCopyRules } from "./user-copy.ts"
 import { recommended as webhooksRecommended, rules as webhooksRules } from "./webhooks.ts"
 import { recommended as realtimeRecommended, rules as realtimeRules } from "./realtime.ts"
@@ -80,6 +72,7 @@ import { recommended as featureThinRecommended, rules as featureThinRules } from
 import { recommended as projectGraphRecommended, rules as projectGraphRules } from "./project-graph.ts"
 import { recommended as sonarParityRecommended, rules as sonarParityRules } from "./sonar-parity.ts"
 import { recommended as importsFirstRecommended, rules as importsFirstRules } from "./imports-first.ts"
+import { noted } from "./lib/foreign.ts"
 import type { TSESLint } from "@typescript-eslint/utils"
 import type { CanonPlugin } from "./lib/config.ts"
 import type { HfsView } from "./lib/hfs.ts"
@@ -108,17 +101,14 @@ const CONTRIBUTIONS: Contribution[] = [
     { law: "ai-gateway", rules: aiGatewayRules, recommended: aiGatewayRecommended },
     { law: "auth-passport", rules: authPassportRules, recommended: authPassportRecommended },
     { law: "no-raw-sql", rules: noRawSqlRules, recommended: noRawSqlRecommended },
-    { law: "entity-base", rules: entityBaseRules, recommended: entityBaseRecommended },
     { law: "event-bus-shape", rules: eventBusShapeRules, recommended: eventBusShapeRecommended },
     { law: "ambient-id", rules: ambientIdRules, recommended: ambientIdRecommended },
     { law: "app-composition", rules: appCompositionRules, recommended: appCompositionRecommended },
     { law: "async-discipline", rules: asyncDisciplineRules, recommended: asyncDisciplineRecommended },
-    { law: "authorization", rules: authorizationRules, recommended: authorizationRecommended },
     { law: "builders", rules: buildersRules, recommended: buildersRecommended },
     { law: "cli", rules: cliRules, recommended: cliRecommended },
     { law: "comments", rules: commentsRules, recommended: commentsRecommended },
     { law: "config-owner", rules: configOwnerRules, recommended: configOwnerRecommended },
-    { law: "connections", rules: connectionsRules, recommended: connectionsRecommended },
     { law: "cookies", rules: cookiesRules, recommended: cookiesRecommended },
     { law: "cqrs", rules: cqrsRules, recommended: cqrsRecommended },
     { law: "data-access", rules: dataAccessRules, recommended: dataAccessRecommended },
@@ -130,13 +120,10 @@ const CONTRIBUTIONS: Contribution[] = [
     { law: "e2e-flow", rules: e2eFlowRules, recommended: e2eFlowRecommended },
     { law: "error-handling", rules: errorHandlingRules, recommended: errorHandlingRecommended },
     { law: "idempotency", rules: idempotencyRules, recommended: idempotencyRecommended },
-    { law: "infra-owner", rules: infraOwnerRules, recommended: infraOwnerRecommended },
-    { law: "third-party-owner", rules: thirdPartyOwnerRules, recommended: thirdPartyOwnerRecommended },
     { law: "injection", rules: injectionRules, recommended: injectionRecommended },
     { law: "boundary-schema", rules: boundarySchemaRules, recommended: boundarySchemaRecommended },
     { law: "input-bounds", rules: inputBoundsRules, recommended: inputBoundsRecommended },
     { law: "log-safety", rules: logSafetyRules, recommended: logSafetyRecommended },
-    { law: "module-layering", rules: moduleLayeringRules, recommended: moduleLayeringRecommended },
     { law: "module-shape", rules: moduleShapeRules, recommended: moduleShapeRecommended },
     { law: "naming", rules: namingRules, recommended: namingRecommended },
     { law: "observability", rules: observabilityRules, recommended: observabilityRecommended },
@@ -145,7 +132,6 @@ const CONTRIBUTIONS: Contribution[] = [
     { law: "resilience", rules: resilienceRules, recommended: resilienceRecommended },
     { law: "schema-authority", rules: schemaAuthorityRules, recommended: schemaAuthorityRecommended },
     { law: "service-deps", rules: serviceDepsRules, recommended: serviceDepsRecommended },
-    { law: "service-isolation", rules: serviceIsolationRules, recommended: serviceIsolationRecommended },
     { law: "size-budget", rules: sizeBudgetRules, recommended: sizeBudgetRecommended },
     { law: "empty-options", rules: emptyOptionsRules, recommended: emptyOptionsRecommended },
     { law: "shared-state", rules: sharedStateRules, recommended: sharedStateRecommended },
@@ -159,7 +145,6 @@ const CONTRIBUTIONS: Contribution[] = [
     { law: "transport", rules: transportRules, recommended: transportRecommended },
     { law: "type-safety", rules: typeSafetyRules, recommended: typeSafetyRecommended },
     { law: "unit-spec", rules: unitSpecRules, recommended: unitSpecRecommended },
-    { law: "uploads", rules: uploadsRules, recommended: uploadsRecommended },
     { law: "user-copy", rules: userCopyRules, recommended: userCopyRecommended },
     { law: "webhooks", rules: webhooksRules, recommended: webhooksRecommended },
     { law: "realtime", rules: realtimeRules, recommended: realtimeRecommended },
@@ -251,25 +236,9 @@ const withExtRules = (hfs: HfsView | null | undefined, side: "be" | "packages"):
     hfs === null || hfs === undefined ? [] : (extEslintConfigs(hfs.repoRoot, side) as unknown as TSESLint.FlatConfig.ConfigArray)
 
 /**
- * Back-end capability-ownership rules that structurally cannot be satisfied by a root workspace package
- * (`tierOf(file) === "package"`, `ownerOf(file) === null` per `@starci/hfs/runtime/scripts/hfs/view.mjs`):
- * standalone npm libraries and CLIs have no NestJS DI container (`platform/http`, `platform/retry`,
- * `platform/config`, `be.integrations`, `be.app.cli` / `nest-commander`), and `packages/<pkg>/src/index.ts`
- * is the package's public npm entrypoint rather than a `be/src/modules/` folder barrel.
- * All five rules remain active at `"error"` on `starciBeConfig` (`be/`).
- */
-const PACKAGE_EXCLUDED: ReadonlySet<string> = new Set([
-    "starci-be/infra-import-owner",
-    "starci-be/third-party-import-owner",
-    "starci-be/no-direct-env-read",
-    "starci-be/cli-owner",
-    "starci-be/no-folder-reexport",
-])
-
-/**
  * The flat config of the root workspace packages of an app (`packages/<pkg>/src/**` minus the front-end subpaths), for the managed root
  * `eslint.config.mjs`: `starciBePackagesConfig({ hfs: loadPackagesHfs(import.meta.url) })`. The same rules as `starciBeConfig`, minus
- * `projectGraphRecommended` and `PACKAGE_EXCLUDED`, over the package view.
+ * `projectGraphRecommended`, over the package view.
  *
  * @param input - The package view of the app root.
  * @returns The flat config.
@@ -303,12 +272,15 @@ for (const entry of [
     Object.assign(recommended, entry.recommended)
 }
 
+// every rule runs under its own name, so what it reads through lib/foreign.ts is written down for it
+noted(rules)
+
 /**
  * The levels a package is judged by: every rule of the be side (including appended A21/A06 registrations) except
- * the project-graph rules (which judge a side folder's import graph) and `PACKAGE_EXCLUDED` (BE-side-only capability-ownership rules).
+ * the project-graph rules (which judge a side folder's import graph).
  */
 const packageRecommended: Recommended = Object.fromEntries(
-    Object.entries(recommended).filter(([name]) => !(name in projectGraphRecommended) && !PACKAGE_EXCLUDED.has(name)),
+    Object.entries(recommended).filter(([name]) => !(name in projectGraphRecommended)),
 )
 
 // The result cache of `starci app check --gate lint` (contexts/lane/cache/what.yaml) reads these two declarations of the installed canon.

@@ -1,4 +1,4 @@
-// run.mts - the app pass of `starci app check`: the structure, format and static db families as steps of the check graph (schedule.mts), and the one
+// run.mts - the app pass of `starci app check`: the structure and format families as steps of the check graph (schedule.mts), and the one
 // merge of their findings (the Vietnamese why of every code) into the result the verb prints and the gate judges, so the two verbs never hold
 // two answers for one tree.
 import type { HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
@@ -8,7 +8,6 @@ import { summarize, withWhy } from '../runtime/scripts/hfs/check-results.mjs';
 import { withLandedMigrationsKnown } from '../runtime/scripts/hfs/rules/database-landed.mjs';
 import type { Presets } from '../managed/index.mjs';
 import type { Prettier } from '../managed/format.mjs';
-import { runDbFamily } from './db-family.mjs';
 import { runFormatFamily } from './format-family.mjs';
 import { analyseStructure, type PassInput, type PassResult, type StructureAnalyses } from './hfs-family.mjs';
 import { unmadeOf, type Prepared } from './prepare.mjs';
@@ -40,11 +39,10 @@ export interface AppRunResult extends RepositoryResult {
   readonly families: readonly FamilyReport[];
 }
 
-/** What the app pass steps answered, each set by its own step: the structure pass, and the findings of format and static db. */
+/** What the app pass steps answered, each set by its own step: the structure pass, and the findings of format. */
 export interface AppPassParts {
   pass?: PassResult | null;
   format?: CheckFinding[];
-  db?: CheckFinding[];
 }
 
 const emptyResult = (repoRoot: string, tracked: number): RepositoryResult => ({
@@ -74,16 +72,11 @@ export async function runFormatStep(input: AppRunInput, parts: AppPassParts): Pr
   parts.format = (await runFormatFamily(input.session, { files: input.only ?? input.tracked, prettier: input.prettier, execute: input.execute })).findings;
 }
 
-/** The db step. */
-export async function runDbStep(input: AppRunInput, parts: AppPassParts): Promise<void> {
-  parts.db = (await runDbFamily(input.session, { repoRoot: input.repoRoot, tracked: input.tracked, base: input.base })).findings;
-}
-
 /** Merges what the app pass steps answered into one result, in family order whatever order they ended in. The caller flushes the session. */
 export function mergeAppPass(input: Pick<AppRunInput, 'repoRoot' | 'tracked' | 'base'>, parts: AppPassParts, reports: readonly FamilyReport[]): AppRunResult {
   const { repoRoot } = input;
   const base: RepositoryResult = parts.pass?.result ?? emptyResult(repoRoot, input.tracked.length);
-  const extra: CheckFinding[] = [...(parts.format ?? []), ...(parts.db ?? [])];
+  const extra: CheckFinding[] = parts.format ?? [];
   const judged = extra.length === 0 ? [] : withWhy(extra, readWhy(skillRoot, [...new Set(extra.map((finding) => finding.code))])) as CheckFinding[];
   // A family's findings reach the result once: the pass already holds the ones the always-run rules produced. A migration already on the
   // base is immutable, so what only a rewrite of it could clear is reported as a known item (R259, database-landed.mts).

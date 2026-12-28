@@ -1,57 +1,28 @@
 /**
- * Twin tests for the event-bus law (R336 `BE_EVENT_BUS_SHAPE`): an event payload carries a business dedupe key, and a
+ * Twin tests for the event-bus law (R336 `BE_EVENT_BUS_SHAPE`): a
  * subscription is static data. The @starci/hfs templates of the receipt event and the event bus pass both rules.
  *
  *   node --test src/event-bus-shape.spec.ts
  */
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
 import test from "node:test"
 import tsParser from "@typescript-eslint/parser"
 import { canonRuleTester } from "../fixtures/rule-tester.ts"
 import { appDeclaration } from "../fixtures/app.ts"
 import { at, BE_DECLARATION, TYPED_ROOT } from "../fixtures/typed/tester.ts"
 import { hfsFromDeclaration } from "./lib/hfs.ts"
-import { eventDedupeKey, eventSubscriptionStatic, rules } from "./event-bus-shape.ts"
+import { eventSubscriptionStatic, rules } from "./event-bus-shape.ts"
 
 const tester = canonRuleTester({
     languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" },
     settings: { starci: { hfs: hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT) } },
 })
-
-const EVENT = at("src/modules/events/billing/order-paid.event.ts")
 const REACTOR = at("src/features/reactors/mailer/transport/message/order-paid.consumer.ts")
-const HEAD = "import { BaseEvent } from \"@modules/platform/event-bus\"\nimport type { EventPayload } from \"@modules/platform/event-bus\"\n"
-const eventWith = (payload: string, declarations = "") => `${HEAD}${declarations}\nexport class OrderPaidEvent extends BaseEvent {\n    readonly eventId = "e"\n    readonly eventName = "billing.order-paid"\n    constructor(readonly payload: ${payload}) { super() }\n}\n`
-
-const RECEIPT_TEMPLATE = new URL("../../hfs/templates/be/inbox/delivery-recorded.event.ts.tpl", import.meta.url)
-const receiptEvent = readFileSync(RECEIPT_TEMPLATE, "utf8").replaceAll("@@Provider@@", "Stripe").replaceAll("@@provider@@", "stripe")
 
 const SUBSCRIBE_HEAD = "import { InjectEventConsumerRegistry, BILLING_ORDER_PAID_MAILER_TOPIC_QUEUE } from \"@modules/platform/event-bus\"\ndeclare const registry: { subscribe(queue: string, consumer: unknown, options?: object): void }\ndeclare const consumer: unknown\n"
 
-test("the law publishes its rules under their names", () => {
-    assert.equal(rules["event-dedupe-key"], eventDedupeKey)
+test("the law publishes its rule under its name", () => {
     assert.equal(rules["event-subscription-static"], eventSubscriptionStatic)
-})
-
-test("event-dedupe-key: a event payload declares dedupeKey", () => {
-    tester.run("event-dedupe-key", eventDedupeKey, {
-        valid: [
-            { filename: EVENT, code: eventWith("OrderPaidPayload", "export interface OrderPaidPayload { readonly dedupeKey: string; readonly orderId: string }") },
-            { filename: EVENT, code: eventWith("OrderPaidPayload", "interface OrderPaidPayload extends EventPayload { readonly orderId: string }") },
-            { filename: EVENT, code: eventWith("{ readonly dedupeKey: string }") },
-            { filename: EVENT, code: eventWith("EventPayload & { readonly orderId: string }") },
-            { filename: EVENT, code: eventWith("Paid", "interface Keyed { readonly dedupeKey: string }\ntype Paid = Keyed & { readonly orderId: string }") },
-            { filename: at("src/modules/events/stripe/stripe-delivery-recorded.event.ts"), code: receiptEvent },
-            { filename: at("src/modules/domain/billing/order.contracts.ts"), code: eventWith("{ readonly orderId: string }") },
-        ],
-        invalid: [
-            { filename: EVENT, code: eventWith("OrderPaidPayload", "export interface OrderPaidPayload { readonly orderId: string }"), errors: [{ messageId: "missing" }] },
-            { filename: EVENT, code: eventWith("{ readonly orderId: string }"), errors: [{ messageId: "missing" }] },
-            { filename: EVENT, code: eventWith("ImportedPayload"), errors: [{ messageId: "missing" }] },
-            { filename: EVENT, code: `${HEAD}export class OrderPaidEvent extends BaseEvent {\n    readonly eventId = "e"\n    readonly eventName = "billing.order-paid"\n    readonly payload = { orderId: "o" }\n}\n`, errors: [{ messageId: "missing" }] },
-        ],
-    })
 })
 
 test("event-subscription-static: a subscription names an imported topic-queue constant and literal options", () => {

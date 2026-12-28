@@ -18,80 +18,13 @@
  * Receivers and origins are judged by type and by the slot of their declaring file, never by name.
  */
 import { hfsOf } from "./lib/hfs.ts"
-import { inCli } from "./lib/persistence.ts"
-import { isPackageType, typeOrigins } from "./lib/types.ts"
 import { nameOrValue } from "./lib/ast.ts"
-import type { Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
-import type { TSESTree } from "@typescript-eslint/utils"
+import type { Recommended, RuleModule, Rules } from "./lib/rule.ts"
 
 /** Every test slot under `src/tests/` except the world, where the infrastructure lives. */
 const OUTSIDE_WORLD = new Set<string | null>(["be.tests.fixtures", "be.tests.integration", "be.tests.e2e", "be.tests.contract"])
 /** Every test slot under `src/tests/`. */
 const UNDER_TESTS = new Set<string | null>([...OUTSIDE_WORLD, "be.tests.world"])
-
-const SCHEMA_CALLS = new Set(["runMigrations", "undoLastMigration", "synchronize", "dropDatabase", "createSchema", "showMigrations"])
-const TYPEORM_RECEIVERS = ["DataSource", "QueryRunner", "EntityManager"]
-const CONTAINER_PACKAGES = /^(?:testcontainers|@testcontainers\/[a-z0-9-]+)$/
-/** `process.env` itself (the global `process`). */
-const isProcessEnv = (node: Node | null | undefined) => node?.type === "MemberExpression" && !node.computed && node.object.type === "Identifier" && node.object.name === "process" && node.property.name === "env"
-/** A member of `process.env`. */
-const isEnvMember = (node: Node | null | undefined) => node?.type === "MemberExpression" && isProcessEnv(node.object)
-
-/**
- * The world is the only infrastructure location. Refused in fixtures, integration, e2e and contract specs: importing
- * anything the cli app declares; importing typeorm's `DataSource` or a testcontainers package; calling
- * `runMigrations`/`synchronize`/`dropDatabase`/`createSchema`... on a typeorm receiver; constructing a container; writing
- * `process.env`. Migration behaviour is tested by the e2e world.
- */
-export const testsInfraOnlyInWorld: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "Only src/tests/world starts infrastructure, migrates, holds a DataSource or writes process.env." },
-        schema: [],
-        messages: {
-            cli: "This test imports the cli. The schema is prepared once by `src/tests/world/global-setup.ts`, which runs the migrations over the cli app's connections; migration behaviour is tested through the e2e world.",
-            call: "`{{name}}` builds or changes the schema outside `src/tests/world`. The world migrates once; a test uses `world.db.<connection>`.",
-            infra: "This test imports or starts infrastructure (testcontainers, typeorm's DataSource). It belongs to `src/tests/world`; a test uses `useTestWorld(...)` and `world.db.<connection>`.",
-            env: "This test writes `process.env`. The environment is set once by `src/tests/world`; a test takes the world as it is.",
-        },
-    },
-    create(context) {
-        const hfs = hfsOf(context)
-        const filename = context.filename
-        if (!OUTSIDE_WORLD.has(hfs.slotOf(filename))) return {}
-        return {
-            ImportDeclaration(node) {
-                const source = String(node.source.value)
-                if (CONTAINER_PACKAGES.test(source)) return context.report({ node, messageId: "infra" })
-                if (source === "typeorm" && node.specifiers.some((s) => s.type === "ImportSpecifier" && nameOrValue(s.imported) === "DataSource")) return context.report({ node, messageId: "infra" })
-                for (const specifier of node.specifiers) {
-                    const origins = typeOrigins(context, specifier.local)
-                    if (origins.some((o) => inCli(hfs, o.file))) return context.report({ node: specifier, messageId: "cli" })
-                }
-                return undefined
-            },
-            CallExpression(node) {
-                const callee = node.callee
-                if (callee.type === "MemberExpression" && !callee.computed && callee.object.type === "Identifier" && callee.object.name === "Object" && callee.property.name === "assign") {
-                    if (isProcessEnv(node.arguments[0])) context.report({ node, messageId: "env" })
-                    return
-                }
-                if (callee.type !== "MemberExpression" || callee.computed || callee.property.type !== "Identifier") return
-                if (!SCHEMA_CALLS.has(callee.property.name)) return
-                if (TYPEORM_RECEIVERS.some((name) => isPackageType(context, callee.object, name, "typeorm"))) context.report({ node, messageId: "call", data: { name: callee.property.name } })
-            },
-            NewExpression(node) {
-                if (typeOrigins(context, node.callee).some((o) => o.module && CONTAINER_PACKAGES.test(o.module))) context.report({ node, messageId: "infra" })
-            },
-            AssignmentExpression(node) {
-                if (isEnvMember(node.left)) context.report({ node, messageId: "env" })
-            },
-            UnaryExpression(node) {
-                if (node.operator === "delete" && isEnvMember(node.argument)) context.report({ node, messageId: "env" })
-            },
-        }
-    },
-}
 
 const OVERRIDES = new Set(["overrideProvider", "overrideModule", "overrideGuard", "overrideInterceptor", "overrideFilter", "overridePipe"])
 
@@ -127,65 +60,12 @@ export const testsNoOverride: RuleModule = {
     },
 }
 
-/** The name of a property key written as an identifier or a literal (`{ apps }`, `{ "apps": ... }`, `{ ["apps"]: ... }`); null for any computed expression. */
-const plainKey = (property: TSESTree.Property) => {
-    if (property.key.type === "Literal") return String(property.key.value)
-    return property.key.type === "Identifier" && !property.computed ? property.key.name : null
-}
-
-/**
- * The world an integration spec (`{ modules }`, with real peer apps beside them as `apps` when its client calls another app of
- * ours) or an e2e spec (`{ apps }`, never `modules`) asks for; every such spec asks for one.
- */
-export const testWorldShape: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "An integration spec calls useTestWorld({ modules }) (peer apps may join as `apps`); an e2e spec calls useTestWorld({ apps })." },
-        schema: [],
-        messages: {
-            modules: "An integration spec tests capability modules with no HTTP door of ours: call `useTestWorld({ modules: [...] })`; real peer apps its client calls may join beside them as `apps`, never instead of them.",
-            apps: "An e2e spec boots applications: call `useTestWorld({ apps: {...} })`, not `modules`.",
-            literal: "The options of `useTestWorld(...)` must be one object literal with plain keys: a variable, a spread or a computed key hides whether the spec asks for `modules` or `apps`.",
-            missing: "This spec never calls `useTestWorld(...)`: integration and e2e specs run inside the one test world.",
-        },
-    },
-    create(context) {
-        const slot = hfsOf(context).slotOf(context.filename)
-        const wants = slot === "be.tests.integration" ? "modules" : slot === "be.tests.e2e" ? "apps" : null
-        if (!wants) return {}
-        let seen = false
-        return {
-            CallExpression(node) {
-                if (node.callee.type !== "Identifier" || node.callee.name !== "useTestWorld") return
-                seen = true
-                const options = node.arguments[0]
-                if (options?.type !== "ObjectExpression") return context.report({ node, messageId: "literal" })
-                const keys: string[] = []
-                for (const property of options.properties) {
-                    const key = property.type === "Property" ? plainKey(property) : null
-                    if (key === null) return context.report({ node: property, messageId: "literal" })
-                    keys.push(key)
-                }
-                const refused = wants === "modules" ? !keys.includes("modules") : !keys.includes("apps") || keys.includes("modules")
-                if (refused) context.report({ node, messageId: wants })
-            },
-            "Program:exit"(node) {
-                if (!seen) context.report({ node, loc: { line: 1, column: 0 }, messageId: "missing" })
-            },
-        }
-    },
-}
-
 /** The rules this law contributes to the plugin. */
 export const rules = {
-    "tests-infra-only-in-world": testsInfraOnlyInWorld,
     "tests-no-override": testsNoOverride,
-    "test-world-shape": testWorldShape,
 } satisfies Rules
 
 /** Every rule of this law ships at `error`. */
 export const recommended: Recommended = {
-    "starci-be/tests-infra-only-in-world": "error",
     "starci-be/tests-no-override": "error",
-    "starci-be/test-world-shape": "error",
 }

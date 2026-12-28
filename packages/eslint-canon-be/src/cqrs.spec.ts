@@ -10,23 +10,16 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { at, typedTester } from "../fixtures/typed/tester.ts"
 import tsParser from "@typescript-eslint/parser"
-import { executeParamsShape, handlerIsThin, handlerOverridesProcess, messageCarriesParamsOnly, messageTypedResult, noEventBus, noUseCase, rules } from "./cqrs.ts"
+import { executeParamsShape, handlerIsThin, noEventBus, noUseCase, rules } from "./cqrs.ts"
 import { canonRuleTester } from "../fixtures/rule-tester.ts"
 
 const tester = typedTester()
 const APP = "src/features/api/plan/application"
 const COMMAND = at(`${APP}/place-order.command.ts`)
-const QUERY = at(`${APP}/list-orders.query.ts`)
 const HANDLER = at(`${APP}/place-order.handler.ts`)
 const SUPPORT = at(`${APP}/support/order-math.service.ts`)
 const RESOLVER = at("src/features/api/plan/transport/graphql/place-order.resolver.ts")
 const DOMAIN = at("src/modules/domain/order/order.service.ts")
-
-const HANDLER_HEAD = `
-import { CommandHandler, QueryHandler } from "@nestjs/cqrs"
-import { ICQRSHandler } from "@modules/platform/cqrs"
-class PlaceOrderCommand {}
-`
 
 test("every rule this law declares is exported under its published name", () => {
     for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
@@ -35,44 +28,6 @@ test("every rule this law declares is exported under its published name", () => 
 test("a rule that needs the slot view refuses to run without it", () => {
     const bare = canonRuleTester({ languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" } })
     assert.throws(() => bare.run("no-use-case", noUseCase, { valid: [{ filename: HANDLER, code: "export const a = 1" }], invalid: [] }), /settings\.starci\.hfs/)
-})
-
-test("handler-overrides-process: a handler extends ICQRSHandler and implements process, never execute", () => {
-  assert.doesNotThrow(() => {
-      tester.run("handler-overrides-process", handlerOverridesProcess, {
-          valid: [
-              { filename: HANDLER, code: `${HANDLER_HEAD}
-  @CommandHandler(PlaceOrderCommand) class H extends ICQRSHandler<PlaceOrderCommand, string> { protected override async process(c: PlaceOrderCommand): Promise<string> { return "" } }` },
-              // a renamed import of the decorator is the same decorator
-              { filename: HANDLER, code: `${HANDLER_HEAD.replace("CommandHandler,", "CommandHandler as Handles,")}
-  @Handles(PlaceOrderCommand) class H extends ICQRSHandler<PlaceOrderCommand, string> { protected override async process(c: PlaceOrderCommand): Promise<string> { return "" } }` },
-              // an intermediate abstract handler that implements process once is a legitimate base
-              { filename: HANDLER, code: `${HANDLER_HEAD}
-  abstract class SearchBase<C> extends ICQRSHandler<C, string> { protected async process(c: C): Promise<string> { return "" } }
-  @QueryHandler(PlaceOrderCommand) class H extends SearchBase<PlaceOrderCommand> {}` },
-              // a class that only LOOKS like a handler (no cqrs decorator) is nobody's business, and `execute` on it is fine
-              { filename: HANDLER, code: "class Runner { async execute() { return 1 } }" },
-              // a locally declared decorator of the same name is not the cqrs one
-              { filename: HANDLER, code: "const CommandHandler = (x: unknown) => (t: unknown) => t\n@CommandHandler(1) class H { async execute() { return 1 } }" },
-              // outside the application slot the rule is silent
-              { filename: RESOLVER, code: `${HANDLER_HEAD}
-  @CommandHandler(PlaceOrderCommand) class H { async execute() { return 1 } }` },
-          ],
-          invalid: [
-              { filename: HANDLER, code: `${HANDLER_HEAD}
-  @CommandHandler(PlaceOrderCommand) class H extends ICQRSHandler<PlaceOrderCommand, string> { async execute(c: PlaceOrderCommand): Promise<string> { return "" } protected override async process(c: PlaceOrderCommand): Promise<string> { return "" } }`, errors: [{ messageId: "overridesExecute" }] },
-              // a handler that does not extend the template at all
-              { filename: HANDLER, code: `${HANDLER_HEAD}
-  @CommandHandler(PlaceOrderCommand) class H { protected async process(c: PlaceOrderCommand): Promise<string> { return "" } }`, errors: [{ messageId: "notTemplate" }] },
-              // extends the template but forgot process (still abstract)
-              { filename: HANDLER, code: `${HANDLER_HEAD}
-  @QueryHandler(PlaceOrderCommand) class H extends ICQRSHandler<PlaceOrderCommand, string> {}`, errors: [{ messageId: "noProcess" }] },
-              // a renamed decorator import does not hide an execute override
-              { filename: HANDLER, code: `${HANDLER_HEAD.replace("CommandHandler,", "CommandHandler as Handles,")}
-  @Handles(PlaceOrderCommand) class H extends ICQRSHandler<PlaceOrderCommand, string> { async execute(c: PlaceOrderCommand): Promise<string> { return "" } }`, errors: [{ messageId: "overridesExecute" }] },
-          ],
-      })
-  })
 })
 
 const THIN_HEAD = `
@@ -113,15 +68,10 @@ test("handler-is-thin: a handler maps input, calls one service method and return
               { filename: RESOLVER, code: thin("private readonly em: EntityManager", "if (command.params.flag) { return '' } return ''") },
           ],
           invalid: [
-              // an EntityManager (or any infrastructure) is not a handler dependency
-              { filename: HANDLER, code: thin("private readonly em: EntityManager, private readonly orders: OrderService", "return this.orders.open(command.params.id)"), errors: [{ messageId: "dependency" }] },
-              { filename: HANDLER, code: thin("private readonly bus: CommandBus, private readonly orders: OrderService", "return this.orders.open(command.params.id)"), errors: [{ messageId: "dependency" }] },
-              // the entity of a projection is not a collaborator
-              { filename: HANDLER, code: thin("private readonly row: UserScoreProjectionEntity, private readonly orders: OrderService", "return this.orders.open(command.params.id)"), errors: [{ messageId: "dependency" }] },
               // a lookalike name that is not a service class
               { filename: HANDLER, code: `${THIN_HEAD}
   class Helper {}
-  @CommandHandler(PlaceOrderCommand) class H extends ICQRSHandler<PlaceOrderCommand, string> { constructor(private readonly helper: Helper) { super() } protected override async process(): Promise<string> { return this.helper.run() } }`, errors: [{ messageId: "dependency" }, { messageId: "call" }] },
+  @CommandHandler(PlaceOrderCommand) class H extends ICQRSHandler<PlaceOrderCommand, string> { constructor(private readonly helper: Helper) { super() } protected override async process(): Promise<string> { return this.helper.run() } }`, errors: [ { messageId: "call" }] },
               // more than one statement, or no return
               { filename: HANDLER, code: thin("private readonly orders: OrderService", "const id = command.params.id; return this.orders.open(id)"), errors: [{ messageId: "body" }] },
               { filename: HANDLER, code: thin("private readonly orders: OrderService", "await this.orders.open(command.params.id); return ''"), errors: [{ messageId: "body" }] },
@@ -139,57 +89,6 @@ test("handler-is-thin: a handler maps input, calls one service method and return
               { filename: HANDLER, code: thin("private readonly orders: OrderService", "try { return this.orders.open(command.params.id) } catch { return '' }"), errors: [{ messageId: "body" }, { messageId: "branch" }] },
               { filename: HANDLER, code: thin("private readonly orders: OrderService", "for (const x of [1]) { break } return this.orders.open(command.params.id)"), errors: [{ messageId: "body" }, { messageId: "branch" }] },
               { filename: HANDLER, code: thin("private readonly orders: OrderService", "switch (command.params.id) { default: return '' }"), errors: [{ messageId: "body" }, { messageId: "branch" }] },
-          ],
-      })
-  })
-})
-
-test("message-carries-params-only: a message is one params and nothing else", () => {
-  assert.doesNotThrow(() => {
-      const head = `import { Command } from "@nestjs/cqrs"\nimport type { ExecuteParams } from "@modules/platform/cqrs"\n`
-      tester.run("message-carries-params-only", messageCarriesParamsOnly, {
-          valid: [
-              { filename: COMMAND, code: `${head}export class PlaceOrderCommand extends Command<string> { constructor(readonly params: ExecuteParams<{ id: string }>) { super() } }` },
-              { filename: QUERY, code: `${head}export class ListOrdersQuery extends Command<string> { constructor(readonly params: ExecuteParams<{ id: string }>) { super() } }` },
-              // a `.command.ts` of a transport is not an application message
-              { filename: at("src/features/api/plan/transport/rest/seed.command.ts"), code: "export class Seed { run() { return 1 } }" },
-              // a handler file is not a message file
-              { filename: HANDLER, code: "export class H { run() { return 1 } }" },
-          ],
-          invalid: [
-              { filename: COMMAND, code: `${head}export class PlaceOrderCommand extends Command<string> { constructor(readonly params: ExecuteParams<{ id: string }>) { super() } total() { return 1 } }`, errors: [{ messageId: "member" }] },
-              { filename: COMMAND, code: `${head}export class PlaceOrderCommand extends Command<string> { readonly at = new Date(); constructor(readonly params: ExecuteParams<{ id: string }>) { super() } }`, errors: [{ messageId: "member" }] },
-              { filename: COMMAND, code: `${head}export class PlaceOrderCommand extends Command<string> { constructor(readonly params: ExecuteParams<{ id: string }>, readonly extra: string) { super() } }`, errors: [{ messageId: "shape" }] },
-              { filename: COMMAND, code: `${head}export class PlaceOrderCommand extends Command<string> { constructor(readonly request: ExecuteParams<{ id: string }>) { super() } }`, errors: [{ messageId: "shape" }] },
-              { filename: COMMAND, code: `${head}export class PlaceOrderCommand extends Command<string> { constructor(readonly params: ExecuteParams<{ id: string }>) { super(); console.log(params) } }`, errors: [{ messageId: "body" }] },
-              { filename: COMMAND, code: `${head}export class PlaceOrderCommand extends Command<string> {}`, errors: [{ messageId: "shape" }] },
-          ],
-      })
-  })
-})
-
-test("message-typed-result: a message extends Command<R> / Query<R> from @nestjs/cqrs with a readonly params", () => {
-  assert.doesNotThrow(() => {
-      const head = `import { Command, Query } from "@nestjs/cqrs"\nimport type { ExecuteParams } from "@modules/platform/cqrs"\n`
-      tester.run("message-typed-result", messageTypedResult, {
-          valid: [
-              { filename: COMMAND, code: `${head}export class PlaceOrderCommand extends Command<string> { constructor(readonly params: ExecuteParams<string>) { super() } }` },
-              { filename: QUERY, code: `${head}export class ListOrdersQuery extends Query<Array<string>> { constructor(readonly params: ExecuteParams<string>) { super() } }` },
-              // a renamed import is the same class
-              { filename: COMMAND, code: `import { Command as Message } from "@nestjs/cqrs"\nimport type { ExecuteParams } from "@modules/platform/cqrs"\nexport class PlaceOrderCommand extends Message<string> { constructor(readonly params: ExecuteParams<string>) { super() } }` },
-              // outside the application slot the rule is silent
-              { filename: at("src/features/api/plan/transport/rest/seed.command.ts"), code: "export class Seed {}" },
-          ],
-          invalid: [
-              { filename: COMMAND, code: `${head}export class PlaceOrderCommand { constructor(readonly params: ExecuteParams<string>) {} }`, errors: [{ messageId: "base" }] },
-              { filename: COMMAND, code: `${head}export class PlaceOrderCommand extends Command { constructor(readonly params: ExecuteParams<string>) { super() } }`, errors: [{ messageId: "result" }] },
-              // a Query base in a command file
-              { filename: COMMAND, code: `${head}export class PlaceOrderCommand extends Query<string> { constructor(readonly params: ExecuteParams<string>) { super() } }`, errors: [{ messageId: "base" }] },
-              // a Command that is not the cqrs one
-              { filename: COMMAND, code: `import { Command } from "commander"\nimport type { ExecuteParams } from "@modules/platform/cqrs"\nexport class PlaceOrderCommand extends Command<string> { constructor(readonly params: ExecuteParams<string>) { super() } }`, errors: [{ messageId: "base" }] },
-              { filename: COMMAND, code: `${head}export class PlaceOrderCommand extends Command<string> { constructor(readonly params: ExecuteParams<string>) { super() } }\nexport class Other extends Command<string> { constructor(params: ExecuteParams<string>) { super() } }`, errors: [{ messageId: "params" }] },
-              { filename: COMMAND, code: `${head}export class PlaceOrderCommand extends Command<string> { constructor(private readonly params: ExecuteParams<string>) { super() } }`, errors: [{ messageId: "params" }] },
-              { filename: COMMAND, code: `${head}export class PlaceOrderCommand extends Command<string> { constructor(readonly params: ExecuteParams<string> = null as never) { super() } }`, errors: [{ messageId: "params" }] },
           ],
       })
   })
@@ -244,9 +143,6 @@ test("no-use-case: no use-case file, no UseCase class, no forwarder service", ()
               { filename: at(`${APP}/thing.service.ts`), code: "export class Thing { constructor(private readonly runner: { execute(x: number): number }) {} go() { return this.runner.execute(1) } }" },
           ],
           invalid: [
-              { filename: at(`${APP}/place-order.use-case.ts`), code: "export const x = 1", errors: [{ messageId: "file" }] },
-              { filename: at(`${APP}/support/place-order.use-case.ts`), code: "export const x = 1", errors: [{ messageId: "file" }] },
-              { filename: HANDLER, code: "export class PlaceOrderUseCase {}", errors: [{ messageId: "klass" }] },
               { filename: at(`${APP}/place-order.service.ts`), code: `${bus}export class PlaceOrderService { constructor(private readonly commandBus: CommandBus) {} execute(x: never) { return this.commandBus.execute(x) } }`, errors: [{ messageId: "forwarder" }] },
               // a renamed receiver, an awaited dispatch and a query bus are still a forwarder
               { filename: at(`${APP}/list-orders.service.ts`), code: `${bus}export class ListOrdersService { constructor(private readonly q: QueryBus) {} async run(x: never) { return await this.q.execute(x) } }`, errors: [{ messageId: "forwarder" }] },
@@ -277,28 +173,8 @@ test("no-event-bus: no EventBus, @EventsHandler, IEventHandler or @nestjs/event-
               { filename: DOMAIN, code: `import { Observable } from "rxjs"\nexport const stream = (): Observable<number> | null => null` },
           ],
           invalid: [
-              // the hand-rolled forms: an EventEmitter held or extended, a Subject used as a channel, a stored listener list
-              { filename: DOMAIN, code: `import { EventEmitter } from "events"\nexport class TransitionEmitter { private readonly emitter = new EventEmitter() }`, errors: [{ messageId: "bus" }] },
-              { filename: DOMAIN, code: `import { EventEmitter } from "events"\nexport class Feed extends EventEmitter {}`, errors: [{ messageId: "bus" }] },
-              { filename: DOMAIN, code: `import { EventEmitter as Node } from "events"\nexport const bus = new Node()`, errors: [{ messageId: "bus" }] },
-              { filename: DOMAIN, code: `import { Subject } from "rxjs"\nexport class Changes { readonly stream = new Subject<string>() }`, errors: [{ messageId: "bus" }] },
-              { filename: DOMAIN, code: `import { BehaviorSubject } from "rxjs"\nexport const state = new BehaviorSubject<number>(0)`, errors: [{ messageId: "bus" }] },
               { filename: DOMAIN, code: "export class Listeners { private readonly listeners = new Set<(id: string) => void>()\n on(listener: (id: string) => void) { this.listeners.add(listener) } }", errors: [{ messageId: "registry" }] },
               { filename: DOMAIN, code: "export class Hooks { private handlers: Array<() => void> = []\n subscribe(callback: () => void) { this.handlers.push(callback) } }", errors: [{ messageId: "registry" }] },
-              { filename: HANDLER, code: `import { EventBus } from "@nestjs/cqrs"\nexport const x = EventBus`, errors: [{ messageId: "event" }] },
-              { filename: HANDLER, code: `import { EventsHandler } from "@nestjs/cqrs"\nexport const x = EventsHandler`, errors: [{ messageId: "event" }] },
-              { filename: HANDLER, code: `import type { IEventHandler } from "@nestjs/cqrs"\nexport type X = IEventHandler`, errors: [{ messageId: "event" }] },
-              // renamed
-              { filename: HANDLER, code: `import { EventBus as Bus } from "@nestjs/cqrs"\nexport const x = Bus`, errors: [{ messageId: "event" }] },
-              // namespace import
-              { filename: HANDLER, code: `import * as cqrs from "@nestjs/cqrs"\nexport const x = cqrs.EventBus`, errors: [{ messageId: "event" }] },
-              { filename: DOMAIN, code: `import { EventEmitter2 } from "@nestjs/event-emitter"\nexport const x = EventEmitter2`, errors: [{ messageId: "event" }] },
-              { filename: DOMAIN, code: `import { OnEvent } from "@nestjs/event-emitter"\nexport const x = OnEvent`, errors: [{ messageId: "event" }] },
-              { filename: DOMAIN, code: `export * from "@nestjs/event-emitter"`, errors: [{ messageId: "event" }] },
-              { filename: DOMAIN, code: `export const load = () => import("@nestjs/event-emitter")`, errors: [{ messageId: "event" }] },
-              { filename: DOMAIN, code: `const e = require("@nestjs/event-emitter")\nexport { e }`, errors: [{ messageId: "event" }] },
-              // a spec is not exempt
-              { filename: at(`${APP}/place-order.handler.spec.ts`), code: `import { EventBus } from "@nestjs/cqrs"\nexport const x = EventBus`, errors: [{ messageId: "event" }] },
           ],
       })
   })

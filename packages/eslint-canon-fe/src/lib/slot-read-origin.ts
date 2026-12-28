@@ -4,6 +4,7 @@ import ts from "typescript"
 import type { TSESTree } from "@typescript-eslint/utils"
 import { importOf, initializer, patternPath, someValue, unwrap, variableOf, valueOfExpression } from "./bindings.ts"
 import type { AnyContext, Node } from "./rule.ts"
+import { declarationsOf, signatureDeclarationOf, sourceFileOf } from "./foreign.ts"
 
 const visits = (context: AnyContext, root: Node, visit: (node: Node) => void): void => {
   visit(root)
@@ -123,7 +124,7 @@ const compositeReads = (context: AnyContext, root: TSESTree.Identifier, output: 
   const checker = services?.program?.getTypeChecker()
   const mapped = call && services?.esTreeNodeToTSNodeMap?.get(call)
   if (!checker || !mapped || !ts.isCallExpression(mapped)) return null
-  const declaration = checker.getResolvedSignature(mapped)?.declaration
+  const declaration = signatureDeclarationOf(checker.getResolvedSignature(mapped))
   if (!declaration || !(ts.isArrowFunction(declaration) || ts.isFunctionDeclaration(declaration) || ts.isFunctionExpression(declaration)) || !declaration.body) return null
   const returned = ts.isBlock(declaration.body) ? declaration.body.statements.filter(ts.isReturnStatement) : []
   const value = ts.isBlock(declaration.body) ? returned.length === 1 ? returned[0]?.expression : undefined : declaration.body
@@ -134,7 +135,7 @@ const compositeReads = (context: AnyContext, root: TSESTree.Identifier, output: 
   if (!data) return null
   const symbolOf = (node: ts.Identifier): ts.Symbol | undefined => ts.isShorthandPropertyAssignment(node.parent)
     ? checker.getShorthandAssignmentValueSymbol(node.parent) : checker.getSymbolAtLocation(node)
-  const variable = (node: ts.Identifier): ts.VariableDeclaration | undefined => symbolOf(node)?.declarations?.find(ts.isVariableDeclaration)
+  const variable = (node: ts.Identifier): ts.VariableDeclaration | undefined => declarationsOf(symbolOf(node))?.find(ts.isVariableDeclaration)
   const hookRead = (node: ts.Identifier): ts.Symbol | undefined => {
     const init = variable(node)?.initializer
     return init && ts.isCallExpression(init) && ts.isIdentifier(init.expression) && /^use[A-Z]/.test(init.expression.text) ? symbolOf(node) : undefined
@@ -150,7 +151,7 @@ const compositeReads = (context: AnyContext, root: TSESTree.Identifier, output: 
     }
     if (ts.isIdentifier(node) && !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node)) {
       const init = variable(node)?.initializer
-      if (init && init.getSourceFile() === declaration.getSourceFile()) collect(init)
+      if (init && sourceFileOf(init) === sourceFileOf(declaration)) collect(init)
     }
     ts.forEachChild(node, collect)
   }

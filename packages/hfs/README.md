@@ -17,7 +17,7 @@ starci app add overlay <name> --kind modal|drawer [--form] [--app <fe app>] [--c
 starci app add service <dir> <name> [--inject <binding>...] [--cwd <dir>]
 starci app add spec <file>.service.ts [--cwd <dir>]
 starci app add image [--cwd <dir>]
-starci app check [--cwd <dir>] [--json] [--gate <hfs|format|db|secrets|types|lint|test|sonar|uiaudit|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--fresh] [--fresh-gate <family>]... [--verdict <file>] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
+starci app check [--cwd <dir>] [--json] [--gate <hfs|format|secrets|types|lint|test|sonar|uiaudit|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--fresh] [--fresh-gate <family>]... [--verdict <file>] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
 starci app check --staged [--cwd <dir>]
 starci app check --ratchet [--cwd <dir>]
 starci app check --profile [--gate <gate>] [--json] [--cwd <dir>]
@@ -199,8 +199,7 @@ one is refused with both names. Object references and function bodies stay byte-
 (the `-- starci:baseline <last archived stamp>` header, the kept extensions created where the source has them, the schema and grants, then
 the kept pgmq queues and the grants on objects outside the app schemas), a marked section of `db/bootstrap.sql` (the source's app roles
 with their attributes and no password, their memberships, their allowed role settings such as `search_path`, the grants on schemas the
-bootstrap creates and the database-wide default privileges, none of which a per-database dump keeps; `starci app check` judges
-the rest of the file), `.starcistacks/seeds/sql/reference.sql` (the rows of `--seed-tables`, declared as the entry `reference` of the shared seed level, `insert ... on conflict do nothing` in foreign-key order with their
+bootstrap creates and the database-wide default privileges, none of which a per-database dump keeps), `.starcistacks/seeds/sql/reference.sql` (the rows of `--seed-tables`, declared as the entry `reference` of the shared seed level, `insert ... on conflict do nothing` in foreign-key order with their
 sequences set; a table without a primary key or unique constraint is refused) and moves the chain to `db/migrations/archive/`. Before
 writing, a scratch container of the pinned StarCi PostgreSQL (or `--image`) replays bootstrap, baseline and seed (the
 seed twice); the same projection read from the replay must equal the source's, or the verb refuses with the differences. Docker runs every
@@ -339,14 +338,14 @@ finding under the machine's own rule id (`BE_TIER_DIRECTION`, `HFS_UNUSED_EXPORT
 repository without `typescript` installed fails with `ARCH_TYPESCRIPT_MISSING`; the check never passes because it could not run.
 
 A plain `starci app check` judges local source quality and isolated unit tests. It prepares workspace libraries and generated
-types, checks static database rules and merged coverage, and updates the records in `.starcistacks/cache/`.
+types, checks merged coverage, and updates the records in `.starcistacks/cache/`.
 The managed CI runs `starci app ci boot`, compiles the deployable applications and checks migrations against a scratch database.
 Integration, e2e and contract tests run only on explicit local request, including when the release declares custom rows.
 A committed cache that run changed or a tree holding uncommitted cache files is `HFS_CHECK_CACHE_UNWARMED`: info, never red, because the run computed and wrote the records (only the
 managed pre-push hook's run, `STARCI_PUSH_GATE=1`, refuses a push for it, and `starci app push` commits the records before it); a host that cannot write a portable cache is
 `HFS_CHECK_CACHE_UNPORTABLE`. `--fresh` is the escape hatch for a broken or suspect cache: it ignores the records, recomputes the selected families (all when none
 is selected) from scratch and writes the refreshed records; never routine. Repeat `--gate <name>` to run those gates alone (a job selector of the managed CI): `hfs`,
-`format`, `db`, `secrets`, `types`, `lint`, `test`, `sonar`, `codecov`, `uiaudit` and `audit`. `sonar` and `codecov` dispatch to the same combined prediction family
+`format`, `secrets`, `types`, `lint`, `test`, `sonar`, `codecov`, `uiaudit` and `audit`. `sonar` and `codecov` dispatch to the same combined prediction family
 and execute it once. Predictions remain diagnostics. CI and an explicit `--gate sonar` also request a server scan (`cache/sonar-scan-family.mts`, R386: the app's
 `sonar-project.properties`, the token from its sealed secrets, the quality gate the server holds for the project, as a `local/<user>` branch or the derived project
 `<projectKey>-local`; a scanner failure or red gate is an error, a missing token, server or permission the warning `CI_PARITY_SONAR_SKIPPED`); Codecov uploads keep their
@@ -354,9 +353,7 @@ existing ownership and verdicts. `app check --staged` remains the separate pre-c
 findings n new, n known, n fixed`. Progress goes to stderr (`--quiet` silences it). The release is `app check --release` : it
 reuses the committed cache while the newest `cache-verify.yml` (`app check --fresh`) is green, and a red or unreadable one
 (`HFS_CHECK_CACHE_VERIFY_LOCKED`) or an explicit `--fresh` runs its `app-check` row as `--fresh` instead of refusing, except that a red verify whose shard verdicts (`--verdict`, uploaded by each shard) show it red only because some
-families' checks failed, with no forged or rewritten record, reuses every other family and runs those with `--fresh-gate <family>`. The release check judges once, in its `app-check` row: the rows that command covers (`audit`, `format-check`, `typecheck`,
-`build-be`, `build-fe`, `lint`, `db-lint`, `test`, `db-drift` under their default commands) run nothing and take its verdict for the same sha (the L4 record entry has `reused` and `reusedFrom`; `db-drift` runs when
-`app check` had no database, `CI_PARITY_DB_SKIPPED`), a red `app-check` row stops the gate, and what is left (the world layers, an app's own rows, Sonar on the main project, the record and the tag) runs, a heavy command
+families' checks failed, with no forged or rewritten record, reuses every other family and runs those with `--fresh-gate <family>`. The release reuses the same-commit results for format, lint and test. Type checks, builds and entity drift run independently. A red `app-check` row stops the gate, and what is left (the world layers, an app's own rows, Sonar on the main project, the record and the tag) runs, a heavy command
 through the governor the CLI hands in (`stackIo.heavy`, kind `test` or `build`) and never as a raw child. Contract: [contexts/lane/app-check/run.yaml](../../contexts/lane/app-check/run.yaml).
 
 Every run is under the branch profile of the branch it judges (`branches` of `.starcistacks/application-stacks.yaml`, the harness's

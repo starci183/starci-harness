@@ -5,39 +5,17 @@
  */
 import test from "node:test"
 import { at, typedTester } from "../fixtures/typed/tester.ts"
-import { rules, testWorldShape, testsInfraOnlyInWorld, testsNoOverride } from "./test-world.ts"
+import { rules, testsNoOverride } from "./test-world.ts"
 import assert from "node:assert/strict"
 
 const tester = typedTester()
 const E2E = at("src/tests/e2e/checkout/place-order.e2e-spec.ts")
 const INTEGRATION = at("src/tests/integration/order/place-order.integration-spec.ts")
-const CONTRACT = at("src/tests/contract/beta-pay/checkout.contract-spec.ts")
 const FIXTURE = at("src/tests/fixtures/order.builders.ts")
-const WORLD = at("src/tests/world/global-setup.ts")
 const USE_WORLD = at("src/tests/world/use-test-world.ts")
-const MANAGER = 'import type { EntityManager } from "typeorm"\n'
 
 test("the law publishes its three rules", () => {
-    assert.deepEqual(Object.keys(rules).sort(), ["test-world-shape", "tests-infra-only-in-world", "tests-no-override"])
-})
-
-test("R47: only src/tests/world starts infrastructure, migrates, holds a DataSource or writes process.env", () => {
-    assert.doesNotThrow(() => { tester.run("tests-infra-only-in-world", testsInfraOnlyInWorld, {
-        valid: [
-            { filename: E2E, code: `${MANAGER}declare const world: { db: { core: EntityManager } }\nexport const rows = world.db.core.find(Object)` },
-            { filename: WORLD, code: 'import { PostgreSqlContainer } from "@testcontainers/postgresql"\nimport { DataSource } from "typeorm"\nexport const db = new PostgreSqlContainer("postgres:16")\ndeclare const source: DataSource\nvoid source.runMigrations()\nprocess.env.CORE_DB_HOST = "localhost"' },
-            { filename: E2E, code: "declare const settings: { synchronize(): void }\nsettings.synchronize()\nexport const port = process.env.PORT" },
-        ],
-        invalid: [
-            { filename: E2E, code: 'import { migrate } from "../../../../apps/cli/src/main"\nexport const run = migrate', errors: [{ messageId: "cli" }] },
-            { filename: FIXTURE, code: 'import { DataSource } from "typeorm"\nexport type S = DataSource', errors: [{ messageId: "infra" }] },
-            { filename: INTEGRATION, code: `${MANAGER}declare const manager: EntityManager\nconst db = manager\nvoid db.synchronize()`, errors: [{ messageId: "call" }] },
-            { filename: CONTRACT, code: 'import { PostgreSqlContainer } from "@testcontainers/postgresql"\nexport const db = new PostgreSqlContainer("postgres:16")', errors: [{ messageId: "infra" }, { messageId: "infra" }] },
-            { filename: E2E, code: 'process.env.CORE_DB_HOST = "x"', errors: [{ messageId: "env" }] },
-            { filename: E2E, code: 'delete process.env["CORE_DB_HOST"]', errors: [{ messageId: "env" }] },
-            { filename: E2E, code: 'Object.assign(process.env, { A: "1" })', errors: [{ messageId: "env" }] },
-        ],
-    }) })
+    assert.deepEqual(Object.keys(rules).sort(), [ "tests-no-override"])
 })
 
 test("R47: nothing under src/tests overrides a provider", () => {
@@ -53,38 +31,6 @@ test("R47: nothing under src/tests overrides a provider", () => {
             { filename: USE_WORLD, code: `${moduleRef}moduleRef.overrideGuard(1)`, errors: [{ messageId: "override" }] },
             { filename: INTEGRATION, code: "export const p = { provide: 1, useValue: 2 }", errors: [{ messageId: "override" }] },
             { filename: FIXTURE, code: "declare const jest: { mock(path: string): void }\njest.mock('axios')", errors: [{ messageId: "override" }] },
-        ],
-    }) })
-})
-
-test("R47: integration asks for { modules } (peer apps may join as apps), e2e for { apps }", () => {
-    const world = "declare function useTestWorld(options: object): object\n"
-    assert.doesNotThrow(() => { tester.run("test-world-shape", testWorldShape, {
-        valid: [
-            { filename: INTEGRATION, code: `${world}export const world = useTestWorld({ modules: [] })` },
-            { filename: E2E, code: `${world}export const world = useTestWorld({ apps: { order: {} } })` },
-            { filename: INTEGRATION, code: `${world}const modules = []
-export const world = useTestWorld({ modules })` },
-            { filename: E2E, code: `${world}export const world = useTestWorld({ "apps": { order: {} } })` },
-            { filename: INTEGRATION, code: `${world}export const world = useTestWorld({ modules: [], apps: ["order"] })` },
-            { filename: INTEGRATION, code: `${world}export const world = useTestWorld({ modules: [], ["apps"]: ["order"] })` },
-        ],
-        invalid: [
-            { filename: INTEGRATION, code: `${world}const spec = { modules: [] }
-export const world = useTestWorld(spec)`, errors: [{ messageId: "literal" }] },
-            { filename: INTEGRATION, code: `${world}declare const extra: object
-export const world = useTestWorld({ modules: [], ...extra })`, errors: [{ messageId: "literal" }] },
-            { filename: INTEGRATION, code: `${world}declare const apps: string
-export const world = useTestWorld({ modules: [], [apps]: {} })`, errors: [{ messageId: "literal" }] },
-            { filename: INTEGRATION, code: `${world}export const world = useTestWorld({})`, errors: [{ messageId: "modules" }] },
-            { filename: INTEGRATION, code: `${world}export const world = useTestWorld()`, errors: [{ messageId: "literal" }] },
-            { filename: INTEGRATION, code: `${world}export const world = useTestWorld({ apps: {} })
-export const again = useTestWorld({ modules: [] })`, errors: [{ messageId: "modules" }] },
-            { filename: E2E, code: `${world}const alias = useTestWorld
-export const world = alias({ apps: {} })`, errors: [{ messageId: "missing" }] },
-            { filename: INTEGRATION, code: `${world}export const world = useTestWorld({ apps: { order: {} } })`, errors: [{ messageId: "modules" }] },
-            { filename: E2E, code: `${world}export const world = useTestWorld({ modules: [] })`, errors: [{ messageId: "apps" }] },
-            { filename: E2E, code: "export const nothing = 1", errors: [{ messageId: "missing" }] },
         ],
     }) })
 })

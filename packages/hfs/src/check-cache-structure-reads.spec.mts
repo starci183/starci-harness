@@ -195,3 +195,32 @@ test('the contract of an app is emitted again for the packages its workers load 
   write(root, 'hfs.json', JSON.stringify(declared));
   assert.deepEqual(await emitted(root), ['api rest-worker.mjs'], 'the app declares another contract');
 });
+
+test('the wide key of a run nobody followed holds what installed @starci packages declare and what was generated', async (t) => {
+  const root = app(t);
+  const at = 'node_modules/@starci/ours';
+  write(root, `${at}/package.json`, JSON.stringify({ name: '@starci/ours', version: '1.0.0', types: 'index.d.ts' }));
+  write(root, `${at}/index.d.ts`, 'export declare const ours: number;\n');
+  const locked = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8')) as { packages: Record<string, unknown> };
+  write(root, 'package-lock.json', JSON.stringify({ ...locked, packages: { ...locked.packages, [at]: { version: '1.0.0' } } }));
+  const ignored = path.join(root, '.gitignore');
+  write(root, '.gitignore', `${fs.existsSync(ignored) ? fs.readFileSync(ignored, 'utf8') : ''}\n__generated__\n`);
+  const generated = 'packages/made/__generated__/schema.ts';
+  write(root, generated, 'export type Made = number;\n');
+
+  const child = analysisNode();
+  const due = async (): Promise<boolean> => {
+    git(root, ['add', '-A']);
+    let ran = false;
+    const lost: HeavyNodeRun = async (request) => { const machine = request.label.endsWith('machine be'); ran ||= machine; return child(machine ? { ...request, env: { ...request.env, NODE_OPTIONS: '' } } : request); };
+    await runPass(root, { execute: lost, realMachine: true });
+    return ran;
+  };
+  assert.equal(await due(), true);
+  assert.equal(await due(), false, 'nothing changed');
+  write(root, `${at}/index.d.ts`, 'export declare const ours: string;\n');
+  assert.equal(await due(), true, 'a type a @starci package declares');
+  assert.equal(await due(), false);
+  write(root, generated, 'export type Made = string;\n');
+  assert.equal(await due(), true, 'generated code');
+});

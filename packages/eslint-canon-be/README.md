@@ -39,7 +39,7 @@ A package authored with the nivoos SDK (agents, workflows, cells, steps, brain, 
 file comment; the same code in an undeclared package is judged by the whole canon (`src/lib/nivoos-profile.ts`, `src/nivoos-profile.spec.ts`):
 
 - `no-default-export` accepts the default export of the entry `src/<name>.package.ts`, which the SDK loads;
-- `no-non-ascii-source` is not applied (Vietnamese copy and comments are expected; identifiers stay ASCII by the package convention), and `explicit-export-surface`, `require-public-member-jsdoc`, `job-shape` and `throw-domain-error` are not applied, each with its reason in `NIVOOS_RELAXED` (nothing imports a package's source and the SDK's
+- `no-non-ascii-source` is not applied (Vietnamese copy and comments are expected; identifiers stay ASCII by the package convention), and `explicit-export-surface`, `require-public-member-jsdoc` and `throw-domain-error` are not applied, each with its reason in `NIVOOS_RELAXED` (nothing imports a package's source and the SDK's
   interfaces type its members; a member is a field of the SDK interface; `.step.ts` is a workflow step, not a job step; an SDK node fails by a thrown coded `Error`).
 
 [contexts/project/business-repo/](../../contexts/project/business-repo) holds it.

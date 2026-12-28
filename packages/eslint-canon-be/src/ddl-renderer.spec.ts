@@ -32,7 +32,6 @@ test("a declared renderer may hold DDL text it only builds and returns", () => {
             // executing the text, or importing a client to execute it, is refused inside the renderer
             { filename: RENDERER, code: "declare const manager: { query(text: string): Promise<void> }\nexport const run = (ddl: string): Promise<void> => manager.query(ddl)\n", errors: [{ messageId: "rendererExecutes" }] },
             { filename: RENDERER, code: "declare const client: { execute(text: string): void }\nexport const run = (): void => client.execute(\"CREATE TABLE a (id int)\")\n", errors: [{ messageId: "rendererExecutes" }] },
-            { filename: RENDERER, code: `import { DataSource } from "typeorm"\nexport const make = (): unknown => DataSource\n${DDL}`, errors: [{ messageId: "rendererClient" }] },
             // DDL text in any other file of the same package is still refused, and so is a renderer path that was not declared
             { filename: OTHER_PACKAGE_FILE, code: DDL, errors: [{ messageId: "ddl" }, { messageId: "ddl" }] },
         ],
@@ -53,10 +52,6 @@ test("DDL text is refused in the be side even when a package path is declared, a
         ],
         invalid: [
             { filename: SERVICE, code: DDL, errors: [{ messageId: "ddl" }, { messageId: "ddl" }] },
-            { filename: SERVICE, code: `import { renderCreateTable } from "${RENDERER_PATH}"\nexport const text = renderCreateTable("a")\n`, errors: [{ messageId: "rendererImported" }] },
-            { filename: SERVICE, code: `import { renderCreateTable } from "${BARREL_PATH}"\nexport const text = renderCreateTable("a")\n`, errors: [{ messageId: "rendererImported" }] },
-            { filename: SERVICE, code: `import * as sdk from "${BARREL_PATH}"\nexport const text = sdk.defineEntity("a")\n`, errors: [{ messageId: "rendererImported" }] },
-            { filename: SERVICE, code: `export { renderCreateTable } from "${BARREL_PATH}"\n`, errors: [{ messageId: "rendererImported" }] },
         ],
     })
 })

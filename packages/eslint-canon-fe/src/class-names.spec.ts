@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, fixtureHfs, slotTester } from "../fixtures/typed/tester.ts"
-import { classNamesInColocatedFile, cnArgumentsAreSingleTokens, noInlineClassName, rules } from "./class-names.ts"
+import { cnArgumentsAreSingleTokens, noInlineClassName, rules } from "./class-names.ts"
 import type { Context } from "./lib/rule.ts"
 
 /** The part of a rule context the rule reads before it returns its listeners; every real context has at least this. */
@@ -64,24 +64,6 @@ test("component JSX consumes imported class names", () => {
       { filename: COMPONENT, code: "const C = (props) => <div className={getBadgeClassName(props.tone)} />", errors: [{ messageId: "inline" }] },
       { filename: COMPONENT, code: "import { getBadgeClassName } from './otherStyles'; const C = (props) => <div className={getBadgeClassName(props.tone)} />", errors: [{ messageId: "inline" }] },
       { filename: COMPONENT, code: "import { badgeClassName } from './classNames'; const C = (props) => <div className={props.active ? badgeClassName : 'flex'} />", errors: [{ messageId: "inline" }] },
-    ],
-  })
-
-  })
-})
-
-test("cn declarations live in colocated classNames files", () => {
-  assert.doesNotThrow(() => {
-  tester.run("class-names-in-colocated-file", classNamesInColocatedFile, {
-    valid: [
-      { filename: COMPONENT, code: "import { badgeClassName } from './classNames'; const C = () => <div className={badgeClassName} />" },
-      { filename: STYLES, code: "export const badgeClassName = cn(\"flex\")" },
-      { filename: PACKAGE_STYLES, code: "export const badgeClassName = cn(\"flex\")" },
-      { filename: NOT_A_COMPONENT, code: "const badgeClassName = cn(\"flex\")" },
-    ],
-    invalid: [
-      { filename: COMPONENT, code: "const badgeClassName = cn(\"flex\")", errors: [{ messageId: "misplaced" }] },
-      { filename: PACKAGE_LEAF, code: "const badgeClassName = cn(\"flex\")", errors: [{ messageId: "misplaced" }] },
     ],
   })
 

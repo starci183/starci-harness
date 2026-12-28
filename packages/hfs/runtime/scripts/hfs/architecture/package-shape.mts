@@ -30,7 +30,7 @@ type Report = (message: string, extra?: Record<string, unknown>) => void;
  *     points anywhere else (a stylesheet, a font) is not an entry and is judged only by the rules above.
  *
  * `export *` in the package entry is ARCH_OWNER_EXPORT_STAR, a dead unit is HFS_UNUSED_EXPORT and the package tiers are the
- * eslint rule `monorepo-tier-belongs-to-its-side`; none is judged a second time here.
+ * rule `monorepo-tier-belongs-to-its-side`; none is judged a second time here.
  */
 export const PACKAGE_SHAPE_RULE_IDS = ['FE_PACKAGE_SHAPE'];
 

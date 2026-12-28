@@ -44,7 +44,7 @@ test('--level is refused in every spelling, with a line that says what to run', 
   }
 });
 
-const EVERY_GATE: readonly FamilyId[] = ['db', 'format', 'hfs', 'lint', 'secrets', 'sonar', 'test', 'types', 'uiaudit'];
+const EVERY_GATE: readonly FamilyId[] = ['format', 'hfs', 'lint', 'secrets', 'sonar', 'test', 'types', 'uiaudit'];
 
 test('a plain run judges every gate; the audit asks an outside service, so only CI and --gate run it', async (t) => {
   assert.deepEqual([...OUTSIDE_GATES], ['audit', 'sonar']);

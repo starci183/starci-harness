@@ -8,7 +8,8 @@
  *
  * - the linted file itself, a package manifest, a tsconfig or `hfs.json` (the fingerprint holds those), an installed package or a TypeScript lib;
  * - a file the linted file reaches through imports (the import graph carries it);
- * - a file a declaration of `crossFileInputs` names for this rule and this linted file, read the way the declaration's kind allows.
+ * - a file a declaration of `crossFileInputs` names for this rule and this linted file, read the way the declaration's kind allows;
+ * - a file or listing the rule noted through the door of its canon.
  *
  * Reads through TypeScript's own `ts.sys` are module resolution, which the import graph covers by definition; the static half of the audit
  * (cross-file-inputs.spec.ts) names every source file that uses them. A rule that is not in the canon's `rules` is not audited.
@@ -189,6 +190,22 @@ const declared = (inputs: readonly AuditInput[], scope: Scope, read: Read): bool
     })
 }
 
+/**
+ * Whether the rule wrote the read down as it made it (`lib/foreign.ts`): a file it noted, or a listing on the way to the sources of a
+ * query it noted. The result cache judges by these notes, so no declaration is needed.
+ */
+const noted = (scope: Scope, read: Read): boolean => {
+    const reads = (globalThis as { [key: symbol]: unknown })[Symbol.for("starci.foreign-reads")] as Map<string, Map<string, Set<string>>> | undefined
+    const entries = [...reads?.get(posix(scope.file))?.entries() ?? []].filter(([rule]) => rule.endsWith(scope.rule)).flatMap(([, set]) => [...set])
+    return entries.some((entry) => {
+        if (!entry.startsWith("?")) return fold(entry) === fold(read.target)
+        const { paths } = JSON.parse(entry.slice(1)) as { paths: string[] }
+        const probe = posix(path.join(read.target, "__probe__.module.ts"))
+        // a walk of a subtree (`.../**`) lists every folder on the way down to it; any other query lists only the folder it names
+        return read.op === "list" && paths.some((glob) => expressionsOf(scope.root, [glob]).some((pattern) => pattern.test(probe)) || (glob.endsWith("/**") && onTheWayTo(scope.root, [glob], read.target)))
+    })
+}
+
 /** A readable list of the reads nothing covers, or an empty list. */
 const violations = (canon: Pick<AuditedCanon, "inputs" | "packageRoot"> & { readonly ts?: AuditedCanon["ts"]; readonly alias?: AuditedCanon["alias"] }, scope: Scope): string[] => {
     const seen = new Set<string>()
@@ -201,7 +218,7 @@ const violations = (canon: Pick<AuditedCanon, "inputs" | "packageRoot"> & { read
         const key = `${read.op}\0${fold(read.target)}`
         if (seen.has(key) || exempt(read.target, canon.packageRoot) || fold(read.target) === fold(scope.file)) continue
         seen.add(key)
-        if (declared(canon.inputs, scope, read)) continue
+        if (declared(canon.inputs, scope, read) || noted(scope, read)) continue
         const compiler = canon.ts === undefined ? undefined : listed(canon.ts)[0]
         closure ??= compiler === undefined ? new Set<string>() : closureOf(compiler, scope.file, scope.text, canon.alias)
         if (closure.has(fold(read.target))) continue

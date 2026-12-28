@@ -223,9 +223,9 @@ export const declaredAppSides = (repo: object | null | undefined): Side[] => SID
  * (`sideRoot`, read once) and goes on with `/`, or is that entry when its name holds a dot (a file). An import specifier (`@/x`,
  * `../x`) or a path already app-relative is left alone.
  */
-export function appRelativeMessages(side: string, sideRoot: string): (message: string) => string {
-  let entries: string[] = [];
-  try { entries = fs.readdirSync(sideRoot).filter((name) => name !== 'node_modules' && !name.startsWith('.git')); } catch { /* no side folder: nothing to rewrite */ }
+export function appRelativeMessages(side: string, sideRoot: string, knownEntries?: string[]): (message: string) => string {
+  let entries: string[] = []
+  try { entries = (knownEntries ?? fs.readdirSync(sideRoot)).filter(name => name !== "node_modules" && !name.startsWith(".git")) } catch { /* no side folder: nothing to rewrite */ }
   if (!entries.length) return (message) => message;
   const escaped = entries.sort((a, b) => b.length - a.length).map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`));
   const token = new RegExp(`(^|[\\s'"\`(\\[{,;=<>])((?:${escaped.join('|')})(?=/|[\\s'"\`)\\]},;:!?<>]|\\.(?:\\s|$)|$))`, 'g');

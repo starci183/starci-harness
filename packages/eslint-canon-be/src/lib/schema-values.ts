@@ -3,6 +3,7 @@ import path from "node:path"
 import ts from "typescript"
 import { normalizePath } from "./path.ts"
 import type { HfsView } from "./hfs.ts"
+import { noteFile } from "./foreign.ts"
 
 /** Tiers a schema file may live in: the owners of boundary data (R304). */
 export const SCHEMA_TIERS: ReadonlySet<string | null> = new Set<string | null>(["domain", "platform", "integrations"])
@@ -81,6 +82,7 @@ const CACHE = new Map<string, { stamp: number; ok: boolean }>()
  */
 export const siblingIsValueSchema = (hfs: HfsView, specFile: string): boolean => {
     const sibling = normalizePath(path.resolve(specFile.replace(/\.spec\.ts$/u, ".ts")))
+    noteFile(sibling)
     if (!fs.existsSync(sibling) || !SCHEMA_TIERS.has(hfs.tierOf(sibling))) return false
     const stamp = fs.statSync(sibling).mtimeMs
     const cached = CACHE.get(sibling)

@@ -159,8 +159,6 @@ test("webhook-shape: a signed door with a shared or domain proof and one intake 
             { filename: SPEC, code: "export const a = 1" },
         ],
         invalid: [
-            // injection: a bus next to the two allowed values, a lookalike signature service of a domain owner
-            { filename: DOOR, code: door({ ctor: "private readonly signature: WebhookSignatureService, private readonly payments: PaymentService, @InjectCommandBus() private readonly bus: object" }), errors: [{ messageId: "injects" }] },
             { filename: DOOR, code: LOOKALIKE, errors: [{ messageId: "intakeCalls" }] },
             // the handler makes no domain call, or two
             { filename: DOOR, code: door({ body: PROVEN }), errors: [{ messageId: "intakeCalls" }] },
@@ -214,23 +212,6 @@ test("webhook-shape: a signed door with a shared or domain proof and one intake 
             // Separate delivery and subscription proofs cannot conceal business command dispatch.
             { filename: DOOR, code: metaDoor({ post: "this.proof.dispatchingProof(body)\n        await this.payments.acceptNotification(body)\n        return PROVIDER_ACK" }), errors: [{ messageId: "handoff" }] },
             { filename: DOOR, code: metaDoor({ challenge: "return this.proof.dispatchingChallenge(query)" }), errors: [{ messageId: "handoff" }] },
-            // not a signed webhook: another public reason, or none
-            { filename: DOOR, code: door({ decorators: "@Post()\n    @Public({ reason: PublicReason.Health })" }), errors: [{ messageId: "notPublic" }] },
-            { filename: DOOR, code: door({ decorators: "@Post()" }), errors: [{ messageId: "notPublic" }] },
-            // route shape: a second route, and a door with no @Post
-            { filename: DOOR, code: door({ extra: `@Post("b")\n    @Public({ reason: PublicReason.SignedWebhook })\n    async other(@Body() body: object): Promise<void> {\n        ${PROVEN}\n        await this.payments.acceptNotification(body)\n    }` }), errors: [{ messageId: "route" }] },
-            { filename: DOOR, code: door({ extra: "@Get() firstChallenge(): string { return 'one' }\n@Get() secondChallenge(): string { return 'two' }" }), errors: [{ messageId: "route" }] },
-            { filename: DOOR, code: `${HEAD}import { Get } from "@nestjs/common"
-@Controller("w")
-export class W {
-    constructor(private readonly signature: WebhookSignatureService, private readonly payments: PaymentService) {}
-    @Get()
-    @Public({ reason: PublicReason.SignedWebhook })
-    async receive(): Promise<void> {}
-}`, errors: [{ messageId: "route" }] },
-            // the file holds no door, or two
-            { filename: DOOR, code: "export class NotADoor {}", errors: [{ messageId: "noDoor" }] },
-            { filename: DOOR, code: `${door()}\n@Controller("second")\nexport class Second {}`, errors: [{ messageId: "noDoor" }] },
         ],
     }) })
 })

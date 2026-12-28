@@ -12,4 +12,4 @@ data:
     - {kind: eslint-fe, id: grammar-entry}
     - {kind: machine, id: grammar, at: scripts/hfs/architecture/frontend-grammar.mjs}
   covers: split/fe-vendor-boundary
-  split: the Grammar lint and eslint-fe judge vendor use inside one file; the machine grammar judges the Grammar package contract of the app (package.json, peers, entries), and an import bypass on a source file is the lint's grammar-entry (LINT_ENFORCERS).
+  split: Grammar and ESLint check vendor use in individual files. HFS checks the app's Grammar package contract and entry imports. APP CHECK reports architecture findings in HFS. Standalone ESLint can show the same findings in the editor.

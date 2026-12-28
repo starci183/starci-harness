@@ -7,6 +7,7 @@
 import ts from "typescript"
 import type { ParserServicesWithTypeInformation } from "@typescript-eslint/utils"
 import type { Context, Node } from "./rule.ts"
+import { declarationsOf, sourceFileOf } from "./foreign.ts"
 
 /** The TypeScript services of the linted file: the program, its checker and the ESTree to TS node map. */
 export interface Typed {
@@ -42,12 +43,12 @@ export const typed = (context: Context): Typed => {
  * The declarations of a type: those of its alias (a written `type Repo = Repository<T>`) and those of its own symbol, each
  * after alias resolution (an imported type alias resolves to its target). Both are origins, so a rename by alias hides nothing.
  */
-const declarationsOf = (checker: ts.TypeChecker, type: ts.Type | undefined): ts.Declaration[] => {
+const declarationsOfType = (checker: ts.TypeChecker, type: ts.Type | undefined): ts.Declaration[] => {
     if (!type) return []
     return [type.aliasSymbol, type.getSymbol?.()].flatMap((symbol) => {
         if (!symbol) return []
         const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol
-        return target.getDeclarations?.() ?? []
+        return declarationsOf(target)
     })
 }
 
@@ -74,8 +75,8 @@ export const typeOrigins = (context: Context, node: Node): TypeOrigin[] => {
  */
 export const originsOfType = (checker: ts.TypeChecker, type: ts.Type | undefined): TypeOrigin[] => {
     const parts: (ts.Type | undefined)[] = type?.isUnion?.() ? type.types : [type]
-    return parts.flatMap((part) => declarationsOf(checker, part).map((declaration) => {
-        const file = String(declaration.getSourceFile().fileName).replace(/\\/g, "/")
+    return parts.flatMap((part) => declarationsOfType(checker, part).map((declaration) => {
+        const file = String(sourceFileOf(declaration).fileName).replace(/\\/g, "/")
         return { name: identifierNameOf(declaration), file, module: moduleOf(declaration, file) }
     }))
 }
@@ -156,8 +157,8 @@ export const packageOfExport = (context: Context, node: Node): string | null => 
     const symbol = checker.getSymbolAtLocation(ts.isPropertyAccessExpression(tsNode) ? tsNode.name : tsNode)
     if (!symbol) return null
     const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol
-    for (const declaration of target.getDeclarations?.() ?? []) {
-        const module = moduleOf(declaration, String(declaration.getSourceFile().fileName).replace(/\\/g, "/"))
+    for (const declaration of declarationsOf(target)) {
+        const module = moduleOf(declaration, String(sourceFileOf(declaration).fileName).replace(/\\/g, "/"))
         if (module !== null) return module
     }
     return null

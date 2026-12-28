@@ -6,4 +6,6 @@ data:
   failureCodes: ["BE_ENTITY_IN_CONTRACT"]
   enforcers:
     - {kind: eslint-be, id: no-entity-in-contract}
-  covers: code/be-entity-in-contract
+    - {kind: machine, id: entity-file-imports, at: scripts/hfs/architecture/mold-core-app.mjs}
+  covers: split/be-entity-in-contract
+  split: HFS judges what imports an entity file; eslint-be judges the types a boundary reaches.

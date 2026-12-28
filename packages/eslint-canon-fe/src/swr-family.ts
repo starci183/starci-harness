@@ -47,58 +47,6 @@ const declarationSource = (parent: TSESTree.ImportDeclaration | TSESTree.TSImpor
   return parent.source.value
 }
 
-/** Runtime imports of the request hooks (including aliases) are confined to named SWR wrappers. */
-export const swrOnlyInFamily = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "FE_SWR_OUTSIDE_FAMILY: request hooks belong to fe.hooks.swr." },
-    schema: [],
-    messages: { outside: "FE_SWR_OUTSIDE_FAMILY: SWR request hooks belong in hooks/swr/. Call the operation's wrapper hook here; cache providers and revalidation remain available to consumers." },
-  },
-  create(context) {
-    if (!isProductSource(context) || isSwrHook(context)) return {}
-    const namespaces = new Set<TSESTree.ImportNamespaceSpecifier>()
-    const report = (node: Node): void => context.report({ node, messageId: "outside" })
-    return {
-      ImportDeclaration(node) {
-        if (node.importKind === "type" || !swrSource(String(node.source.value))) return
-        const runtime = node.specifiers.filter((s) => !isTypeSpecifier(s))
-        if (runtime.some((s) => s.type === "ImportDefaultSpecifier" ||
-          (s.type === "ImportSpecifier" && isRequestHook(exportName(s.imported))))) report(node)
-        for (const specifier of runtime) if (specifier.type === "ImportNamespaceSpecifier") namespaces.add(specifier)
-      },
-      ExportNamedDeclaration(node) {
-        if (!node.source || node.exportKind === "type" || !swrSource(String(node.source.value))) return
-        if (node.specifiers.some((s) => s.exportKind !== "type" && isRequestHook(exportName(s.local)))) report(node)
-      },
-      ExportAllDeclaration(node) {
-        if (node.exportKind !== "type" && swrSource(String(node.source.value))) report(node)
-      },
-      ImportExpression(node) {
-        if (node.source.type === "Literal" && swrSource(String(node.source.value))) report(node)
-      },
-      CallExpression(node) {
-        const [first] = node.arguments
-        if (node.callee.type === "Identifier" && node.callee.name === "require" && first?.type === "Literal" &&
-          swrSource(String(first.value)) && globalReferences(context, new Set(["require"])).includes(node.callee)) report(node)
-      },
-      "Program:exit"() {
-        const source = context.sourceCode
-        for (const specifier of namespaces) {
-          const variable = source.getDeclaredVariables(specifier.parent).find((v) => v.name === specifier.local.name)
-          for (const reference of variable?.references ?? []) {
-            const id = reference.identifier
-            const member = parentOfReference(id)
-            // Passing or destructuring the namespace also makes its request hooks available outside the family.
-            if (member.type !== "MemberExpression" || member.object !== id || member.computed && member.property.type !== "Literal" ||
-              isRequestHook(propertyName(member))) report(id)
-          }
-        }
-      },
-    }
-  },
-})
-
 /** The slot of the stream reader: only a stream operation of the API layer imports it, never an SWR hook, even inside a fetcher. */
 const STREAM_READER_SLOT = "fe.transport.stream"
 
@@ -509,11 +457,10 @@ export const subscriptionRefetchesSnapshot = defineRule({
 
 /** Code metadata is registered on the shared object without changing the shared catalog module. */
 Object.assign(why, {
-  "swr-only-in-family": { code: "FE_SWR_OUTSIDE_FAMILY", en: "A request hook is used outside the SWR family.", fix: "Call the operation's SWR wrapper hook." },
   "operations-only-in-swr-hooks": { code: "FE_OP_OUTSIDE_SWR_HOOK", en: "An API operation is consumed outside an SWR wrapper.", fix: "Wrap the operation in hooks/swr/; a guest read for a page's head or preview image goes in hooks/<domain>/<name>.server.ts." },
   "subscription-refetches-snapshot": { code: "FE_SUBSCRIPTION_NO_SNAPSHOT", en: "A subscription hook does not revalidate its snapshot query when the stream opens.", fix: "Pass the stream operation an onOpen handler that revalidates the snapshot query key." },
 })
 
 /** R285's published lint enforcers. */
-export const rules: Rules = { "swr-only-in-family": swrOnlyInFamily, "operations-only-in-swr-hooks": operationsOnlyInSwrHooks, "subscription-refetches-snapshot": subscriptionRefetchesSnapshot }
+export const rules: Rules = { "operations-only-in-swr-hooks": operationsOnlyInSwrHooks, "subscription-refetches-snapshot": subscriptionRefetchesSnapshot }
 export const recommended: Recommended = Object.fromEntries(Object.keys(rules).map((name) => [`starci-fe/${name}`, "error"]))

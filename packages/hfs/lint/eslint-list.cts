@@ -19,7 +19,7 @@
 // neither types nor scopes (`untyped`) is parsed without the TypeScript program. Every other file of the job is linted with the whole config.
 //
 // A rule that goes to code in another file through the door of its canon (`lib/foreign.ts`) notes there which file it was handed. The runner lays these notes beside the
-// findings: `foreign`, by rule, the files relative to this folder, `*` for a walk of every source.
+// findings: `foreign`, by rule, the files relative to this folder, `*` for a walk of every source, `?` and its JSON for a walk that names its sources.
 const fs = require('node:fs') as typeof import('node:fs');
 const path = require('node:path') as typeof import('node:path');
 const { createRequire } = require('node:module') as typeof import('node:module');
@@ -28,11 +28,11 @@ const { pathToFileURL } = require('node:url') as typeof import('node:url');
 interface GraphHandoff { out: string; canons: { name: string; entry: string }[] }
 interface StreamJob { file: string; batch: number }
 interface RuleGroup { rules: string[]; files: string[]; untyped: boolean }
-interface Job { files: string[]; fix: boolean; only?: RuleGroup[]; texts?: { file: string; text: string }[]; graph?: GraphHandoff; stream?: StreamJob }
+interface Job { exclude?: string[]; files: string[]; fix: boolean; only?: RuleGroup[]; texts?: { file: string; text: string }[]; graph?: GraphHandoff; stream?: StreamJob }
 interface Message { ruleId?: string | null; message: string; line?: number; column?: number; endLine?: number; severity?: number; fatal?: boolean }
 interface Result { errorCount: number; fatalErrorCount: number; warningCount?: number; filePath?: string; messages?: Message[]; foreign?: Record<string, string[]> }
 interface Eslint { lintFiles(files: string[]): Promise<Result[]>; lintText(code: string, options: { filePath: string }): Promise<Result[]> }
-interface EslintApi { ESLint: { new (options: { cwd: string; fix: boolean; ruleFilter?: (rule: { ruleId: string }) => boolean; overrideConfig?: object[] }): Eslint; outputFixes(results: Result[]): Promise<void> } }
+interface EslintApi { ESLint: { new (options: { cwd: string; fix: boolean; globInputPaths: false; ruleFilter?: (rule: { ruleId: string }) => boolean; overrideConfig?: object[] }): Eslint; outputFixes(results: Result[]): Promise<void> } }
 
 /**
  * Lints `files` `stream.batch` at a time with the one ESLint instance (its typed program and project graph are built once), and after each batch appends one line per
@@ -60,7 +60,7 @@ function withNotes(results: Result[], cwd: string): Result[] {
   const reads = (globalThis as unknown as Record<symbol, Map<string, Map<string, Set<string>>> | undefined>)[Symbol.for('starci.foreign-reads')];
   for (const result of results) {
     const key = (result.filePath ?? '').split(path.sep).join('/'), notes = reads?.get(key);
-    result.foreign = Object.fromEntries([...notes ?? []].map(([rule, files]) => [rule, [...files].map((file) => (file === '*' ? file : path.relative(cwd, file).split(path.sep).join('/'))).sort()]));
+    result.foreign = Object.fromEntries([...notes ?? []].map(([rule, files]) => [rule, [...files].map((file) => (file === '*' || file.startsWith('?') ? file : path.relative(cwd, file).split(path.sep).join('/'))).sort()]));
     reads?.delete(key);
   }
   return results;
@@ -82,7 +82,8 @@ async function main(): Promise<number> {
   const job = JSON.parse(fs.readFileSync(String(process.argv[2]), 'utf8')) as Job;
   const cwd = process.cwd();
   const { ESLint } = createRequire(path.join(cwd, 'package.json'))('eslint') as EslintApi;
-  const eslint = new ESLint({ cwd, fix: job.fix });
+  const excluded = new Set(job.exclude);
+  const eslint = new ESLint({ cwd, fix: job.fix, globInputPaths: false, ruleFilter: ({ ruleId }) => !excluded.has(ruleId) });
   const results: Result[] = [];
   const groups = job.fix || job.texts !== undefined ? [] : job.only ?? [];
   if (groups.length > 0) {
@@ -90,7 +91,7 @@ async function main(): Promise<number> {
     job.files = job.files.filter((file) => !grouped.has(file));
     for (const { rules, files, untyped } of groups) {
       const asked = new Set(rules);
-      const narrow = new ESLint({ cwd, fix: false, ruleFilter: ({ ruleId }) => asked.has(ruleId), ...(untyped ? { overrideConfig: [{ files: ['**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'], languageOptions: { parserOptions: { projectService: false, project: null } } }] } : {}) });
+      const narrow = new ESLint({ cwd, fix: false, globInputPaths: false, ruleFilter: ({ ruleId }) => !excluded.has(ruleId) && asked.has(ruleId), ...(untyped ? { overrideConfig: [{ files: ['**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'], languageOptions: { parserOptions: { projectService: false, project: null } } }] } : {}) });
       results.push(...(job.stream === undefined ? withNotes(await narrow.lintFiles(files), cwd) : await lintStreamed(narrow, files, job.stream, cwd)));
     }
   }

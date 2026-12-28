@@ -9,5 +9,4 @@ export const why: Readonly<Record<string, { readonly code: string }>> = {
   "rest-route-declared": { code: "BE_REST_ROUTE_UNDECLARED" },
   "security-headers": { code: "BE_SECURITY_HEADERS" },
   "trust-proxy": { code: "BE_TRUST_PROXY" },
-  "health-signals": { code: "BE_HEALTH_SIGNALS" },
 }

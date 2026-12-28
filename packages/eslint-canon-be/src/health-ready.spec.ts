@@ -7,7 +7,7 @@ import path from "node:path"
 import tsParser from "@typescript-eslint/parser"
 import { hfsFromDeclaration } from "./lib/hfs.ts"
 import { appDeclaration } from "../fixtures/app.ts"
-import { healthSignals, readyReal, rules } from "./health-ready.ts"
+import { readyReal, rules } from "./health-ready.ts"
 import { canonRuleTester } from "../fixtures/rule-tester.ts"
 
 const fixtures: string[] = []
@@ -30,8 +30,6 @@ const testerOf = (root: string) => canonRuleTester({
 })
 const ready = (body: string, constructor = "constructor(private readonly required: RequiredProbe) {}", route = "ready") => `@Controller("health") class ReadyController { ${constructor} @Get("${route}") ready() { ${body} } }`
 const bounded = "return Promise.race([this.required.check(), new Promise((resolve, reject) => setTimeout(() => reject(new Error('unavailable')), 1000))])"
-const liveController = '@Controller("health") export class LiveController { @Get("live") live() { return { ok: true } } }'
-const readyController = ready(bounded).replace("class ReadyController", "export class ReadyController")
 
 const queryReadinessFixture = (change: Readonly<Record<string, (code: string) => string>> = {}) => {
     const root = fixture()
@@ -56,7 +54,7 @@ const queryReadinessFixture = (change: Readonly<Record<string, (code: string) =>
 }
 
 test("R262 exports the two rules", () => {
-    assert.deepEqual(Object.keys(rules), ["ready-real", "health-signals"])
+    assert.deepEqual(Object.keys(rules), ["ready-real",])
 })
 
 test(`BE_READY_REAL@a registered query handler consumes the typed timer and actual required probe`, () => {
@@ -147,24 +145,6 @@ test(`BE_READY_REAL@a registered query handler consumes the typed timer and actu
                   { filename, code: code.replace("probeRequired()", "liveness()"), errors: [{ messageId: "real" }] },
                   { filename, code: code.replace("return this.readiness.probeRequired()", "this.readiness.probeRequired(); return {ok:true}"), errors: [{ messageId: "real" }] },
               ],
-          })
-      })
-  })
-
-  test(`BE_HEALTH_SIGNALS@each API app registers both live and ready controllers`, () => {
-      const complete = fixture()
-      const missing = fixture()
-      for (const root of [complete, missing]) {
-          put(root, "src/features/api/system-health/transport/http/live.controller.ts", liveController)
-          put(root, "src/features/api/system-health/transport/http/ready.controller.ts", readyController)
-          put(root, "apps/api/src/app.module.ts", 'import { HealthModule } from "@features/api/system-health/transport/http/health.module"; @Module({imports:[HealthModule]}) export class AppModule {}')
-      }
-      put(complete, "src/features/api/system-health/transport/http/health.module.ts", 'import {LiveController} from "./live.controller"; import {ReadyController} from "./ready.controller"; @Module({ controllers:[LiveController,ReadyController] }) export class HealthModule {}')
-      put(missing, "src/features/api/system-health/transport/http/health.module.ts", 'import {LiveController} from "./live.controller"; import {ReadyController} from "./ready.controller"; void ReadyController; const unused=[ReadyController]; @Module({ controllers:[LiveController] }) export class HealthModule {}')
-      assert.doesNotThrow(() => {
-          testerOf(complete).run("health-signals", healthSignals, {
-              valid: [{ filename: path.join(complete, "apps/api/src/main.ts"), code: "bootstrap()" }, { filename: path.join(complete, "apps/worker/src/main.ts"), code: "bootstrap()" }],
-              invalid: [{ filename: path.join(missing, "apps/api/src/main.ts"), code: "bootstrap()", settings: { starci: { hfs: hfsFromDeclaration(declaration(), missing) } }, errors: [{ messageId: "signals", data: { app: "api", missing: "/health/ready" } }] }],
           })
       })
   })

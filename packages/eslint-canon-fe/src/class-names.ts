@@ -106,26 +106,6 @@ export const noInlineClassName = defineRule({
   },
 })
 
-/** Require every classNames declaration to use the colocated classNames.ts convention. */
-export const classNamesInColocatedFile = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "Reusable className declarations belong in colocated classNames.ts files." },
-    schema: [],
-    messages: { misplaced: "Put reusable className declarations in a colocated classNames.ts file." },
-  },
-  create(context) {
-    if (!isComponentFile(context)) return {}
-    const styles = isClassNamesFile(context)
-    return {
-      CallExpression(node: TSESTree.CallExpression) {
-        if (!isCn(node.callee) || styles) return
-        context.report({ node, messageId: "misplaced" })
-      },
-    }
-  },
-})
-
 /** Require variadic cn utility tokens: no arrays, whitespace-packed values, or fractional commas. */
 export const cnArgumentsAreSingleTokens = defineRule({
   meta: {
@@ -153,7 +133,6 @@ export const cnArgumentsAreSingleTokens = defineRule({
 /** Every rule this law publishes. */
 export const rules = {
   "no-inline-class-name": noInlineClassName,
-  "class-names-in-colocated-file": classNamesInColocatedFile,
   "cn-arguments-are-single-tokens": cnArgumentsAreSingleTokens,
 } satisfies Rules
 

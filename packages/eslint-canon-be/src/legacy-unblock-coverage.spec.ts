@@ -5,7 +5,6 @@ import { appDeclaration } from "../fixtures/app.ts"
 import { at, TYPED_ROOT, ruleTester } from "../fixtures/typed/tester.ts"
 import { hfsFromDeclaration } from "./lib/hfs.ts"
 import { builderArrangesOnly } from "./builders.ts"
-import { serviceIsolation } from "./service-isolation.ts"
 
 const builder = at("src/tests/fixtures/builders/order.builder.ts")
 const service = at("apps/order/src/app.module.ts")
@@ -30,21 +29,6 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", {
               { filename: builder, code: 'import { expect as verify } from "@jest/globals"; verify(1).toBe(1)', errors: [{ messageId: "assertion" }] },
               { filename: builder, code: 'export const arrange = () => { expect(1).toBe(1); return { id: "fixed" } }', errors: [{ messageId: "assertion" }] },
               { filename: builder, code: 'export const id = Math.random()', errors: [{ messageId: "random" }] },
-          ],
-      })
-  })
-
-  test(`R168: valid own-app dynamic imports pass and invalid sibling imports fail`, () => {
-      tester.run("service-isolation", serviceIsolation, {
-          valid: [
-              { filename: service, code: 'export const load = () => import("./order.options")' },
-              { filename: service, code: 'export const load = () => import("../../../src/modules/domain/plan")' },
-              { filename: service, code: 'export const load = () => import("@nestjs/common")' },
-          ],
-          invalid: [
-              { filename: service, code: 'export const load = () => import("../../billing/src/app.module")', errors: [{ messageId: "sibling" }] },
-              { filename: service, code: 'import { BillingModule } from "../../billing/src/app.module"', errors: [{ messageId: "sibling" }] },
-              { filename: service, code: 'export * from "../../billing/src/app.module"', errors: [{ messageId: "sibling" }] },
           ],
       })
   })

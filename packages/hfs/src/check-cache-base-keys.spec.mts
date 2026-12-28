@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { baseInputs } from '../cache/db-family.mjs';
+import { baseInputs } from '../cache/drift-inputs.mjs';
 import { baseContent } from '../cache/app-families.mjs';
 import { baselineRecords } from '../cache/quality-baselines.mjs';
 import { serializeRecords } from '../cache/jsonl.mjs';

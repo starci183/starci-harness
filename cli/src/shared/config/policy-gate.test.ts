@@ -8,6 +8,24 @@ import { Refusal } from "../errors.js"
 import { captureGitSync } from "../git.js"
 import { loadPolicy, locateLaneData } from "./policy.js"
 
+import { ruleBookIds } from "./rule-book.js"
+
+void test("policy resolves exact rule paths and slot names without loading unrelated rules, falling back for embedded ids", t => {
+    const root = mkdtempSync(join(tmpdir(), "starci-citations-"))
+    t.after(() => { rmSync(root, { recursive: true, force: true }) })
+    const dir = join(root, "contexts")
+    mkdirSync(join(dir, "hfs", "harness-slot"), { recursive: true })
+    writeFileSync(join(dir, "hfs", "harness-slot", "charts.chart.yaml"), "{}")
+    writeFileSync(join(dir, "scope.yaml"), "{}")
+    writeFileSync(join(dir, "other.yaml"), "id: hidden-7")
+    const read = (ids: string[]) => ruleBookIds(root, ids)
+    const known = read(["scope", "charts.chart"])
+    assert.ok(known.has("scope") && known.has("charts.chart"))
+    assert.equal(known.has("other"), false)
+    assert.ok(read(["hidden-7"]).has("hidden-7"))
+    for (const bad of ["Scope", "../scope", "other/../scope", "missing"]) assert.equal(read([bad]).has(bad), false)
+})
+
 const copyOfPolicy = (): string => {
     const folder = mkdtempSync(join(tmpdir(), "starci-policy-"))
     cpSync(locateLaneData(), folder, { recursive: true })

@@ -6,16 +6,8 @@
  * TypeScript type (`isPackageType(..., "typeorm")`) and every path question goes through the HFS slot view: no variable
  * name, no path regular expression, no spec exemption.
  *
- * - `must-inject-entity-manager` - a constructor parameter typed `EntityManager` carries `InjectEntityManagerOf("<name>")`, the
- *   name a string literal that a declared database spells. A lookalike (`InjectFooEntityManager`), a bare `InjectEntityManager()`
- *   or a name that is not a declared database is not one.
- * - `named-entity-manager-only` - no property injection of an `EntityManager`, `DataSource` or `QueryRunner`; a
- *   `DataSource` or `QueryRunner` is injected only in the platform database capability and the cli app; no
- *   `getRepository(...)` on a manager or data source; and outside those places no type reference, awaited value,
- *   or `provide:` token is a `DataSource` or `QueryRunner` (a wrapper service that exposes one is the same door), and no
- *   class receives a wrapper class that exposes one.
- * - `no-injected-repository` - no `@InjectRepository`, no `Repository<T>` type, no `TypeOrmModule.forFeature`.
- * - `require-entity-table-name` - `@Entity()` names its table.
+ * - `named-entity-manager-only` - no `getRepository(...)` on a manager or data source, and outside the platform database
+ *   capability, the cli app and the test world no `DataSource` or `QueryRunner` is awaited out of a value.
  * - `no-outer-manager-in-transaction` - inside `<manager>.transaction(async (tx) => ...)` every call uses `tx`; any other
  *   value typed `EntityManager` that was declared outside the callback is refused.
  * - `no-eager-relation` - a relation decorator carries no `eager: true`.
@@ -28,48 +20,10 @@ import type { TSESTree } from "@typescript-eslint/utils"
 import { nameOrValue, walk } from "./lib/ast.ts"
 import { hfsOf, inTestWorld } from "./lib/hfs.ts"
 import { resolveVariable, transactionCallback } from "./lib/transactions.ts"
-import {
-    connectionsOf,
-    ENTITY_MANAGER_INJECTOR,
-    inDatabaseCapability,
-    inCli,
-    infraTypeOf,
-    injectionSites,
-} from "./lib/persistence.ts"
-import { isPackageType, originsOfType, typed, typeOrigins } from "./lib/types.ts"
+import { inDatabaseCapability, inCli, infraTypeOf } from "./lib/persistence.ts"
+import { originsOfType, typed, typeOrigins } from "./lib/types.ts"
 import { isGlobalReference } from "./resilience.ts"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
-
-/** The `typeorm` repository types no class receives. */
-const REPOSITORY_TYPES = ["Repository", "TreeRepository", "MongoRepository"]
-
-// -- R83: the injector ---------------------------------------------------------------------------------
-
-/** A constructor parameter typed `EntityManager` carries `InjectEntityManagerOf("<name>")` with the name of a declared database. */
-export const mustInjectEntityManager: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "An injected `EntityManager` carries `InjectEntityManagerOf(\"<name>\")` naming a declared database." },
-        schema: [],
-        messages: {
-            undecorated:
-                "`EntityManager` is injected without `InjectEntityManagerOf(\"<name>\")`. The type alone does not say WHICH database this is; only the injector with the name of a declared database ({{declared}}) as a string literal names one, and a lookalike, a bare `InjectEntityManager()` or a name that is not declared names none. Inject it with `InjectEntityManagerOf` and the database this class reads.",
-        },
-    },
-    create(context) {
-        const hfs = hfsOf(context)
-        const declared = new Set(connectionsOf(hfs).map((connection) => connection.name))
-        return injectionSites(({ node, kind, calls, annotation }) => {
-            if (kind !== "param" || !annotation || infraTypeOf(context, annotation) !== "EntityManager") return
-            const named = calls.some((call) => {
-                const [first] = call.args
-                return call.name === ENTITY_MANAGER_INJECTOR && call.args.length === 1 && first?.type === "Literal" && typeof first.value === "string" && declared.has(first.value)
-            })
-            if (named) return
-            context.report({ node, messageId: "undecorated", data: { declared: [...declared].map((name) => `\`${name}\``).join(", ") || "none: declare the database in hfs.json" } })
-        })
-    },
-}
 
 /** The shared manager is injected by name, as a constructor parameter, and called directly. */
 export const namedEntityManagerOnly: RuleModule = {
@@ -77,20 +31,12 @@ export const namedEntityManagerOnly: RuleModule = {
         type: "problem",
         docs: {
             description:
-                "No property injection of an `EntityManager`, `DataSource` or `QueryRunner`; a `DataSource` or `QueryRunner` only in the platform database capability, the cli app and the test world (`src/tests/world`); no `getRepository`.",
+                "A `DataSource` or `QueryRunner` is not awaited out of a value outside the platform database capability, the cli app and the test world, and there is no `getRepository`.",
         },
         schema: [],
         messages: {
-            property:
-                "`{{type}}` is injected as a class property. Property injection hides the dependency from the constructor and the app module. Receive the named-injector `EntityManager` as a constructor parameter.",
-            infra:
-                "`{{type}}` is injected here. A `DataSource` or `QueryRunner` is built and held only by the platform database capability, the cli app and the test world in `src/tests/world`; specs take `world.db.<connection>`; everything else injects the shared `EntityManager` through its named injector and calls it directly.",
             exposed:
                 "`{{type}}` is written here outside the platform database capability, the cli app and the test world. A wrapper service that returns, holds or hands out a connection is the same door as injecting it: the connection is opened and held only by `platform/database`, and everything else calls the shared EntityManager through its named injector.",
-            token:
-                "This provider is bound to a `{{type}}`. A token that resolves to a connection object is a second door to the database: only `platform/database`, the cli app and the test world provide one.",
-            wrapper:
-                "`{{wrapper}}` exposes a `{{type}}` through `{{member}}`, and this class receives it. A connection wrapper is not a service dependency: inject the shared EntityManager with its named injector and call it directly.",
             getRepository:
                 "`.getRepository(...)` binds a handle to ONE entity and hides which connection it came from. Call the shared manager directly: `manager.find(Entity, ...)`, `manager.save(Entity, ...)`, `tx.insert(Entity, ...)`.",
         },
@@ -100,11 +46,6 @@ export const namedEntityManagerOnly: RuleModule = {
         const filename = context.filename
         const mayHoldConnections = inDatabaseCapability(hfs, filename) || inCli(hfs, filename) || inTestWorld(hfs, filename)
         const CONNECTION_TYPES = new Set(["DataSource", "QueryRunner"])
-        /** The connection type (DataSource / QueryRunner) a value or written type is declared as, else null. */
-        const connectionTypeOf = (node: Node): string | null => {
-            const type = infraTypeOf(context, node)
-            return type !== null && CONNECTION_TYPES.has(type) ? type : null
-        }
         /** The connection type of a checker type (awaited), else null. */
         const connectionOfType = (type: ts.Type | null | undefined): string | null => {
             if (!type) return null
@@ -113,58 +54,7 @@ export const namedEntityManagerOnly: RuleModule = {
             const origin = originsOfType(checker, awaited).find((entry) => entry.module === "typeorm" && CONNECTION_TYPES.has(entry.name))
             return origin ? origin.name : null
         }
-        /** The annotation of the constructor parameter or class property that contains this type node, else null. */
-        const siteAnnotationOf = (node: Node): TSESTree.TypeNode | null => {
-            for (let current: Node | undefined = node.parent; current; current = current.parent) {
-                if (current.type !== "TSTypeAnnotation") continue
-                const owner = current.parent
-                const isProperty = owner?.type === "PropertyDefinition"
-                const isParam = owner?.type === "Identifier" && (owner.parent?.type === "TSParameterProperty"
-                    || (owner.parent?.type === "FunctionExpression" && owner.parent.parent?.type === "MethodDefinition" && owner.parent.parent.kind === "constructor"))
-                return isProperty || isParam ? current.typeAnnotation : null
-            }
-            return null
-        }
-        /** The member of a repository-declared class type that hands out a connection: `{ member, type, wrapper }`, else null. */
-        const exposedConnection = (annotation: TSESTree.TypeNode): { member: string; type: string; wrapper: string } | null => {
-            const { checker, toTs } = typed(context)
-            const tsNode = toTs(annotation)
-            // every type annotation maps to a TypeScript type node; the kind check only tells the compiler so
-            if (!tsNode || !ts.isTypeNode(tsNode)) return null
-            const type = checker.getTypeFromTypeNode(tsNode)
-            const symbol = type.getSymbol()
-            const declaration = symbol && symbol.flags & ts.SymbolFlags.Class ? symbol.declarations?.[0] : null
-            if (!symbol || !declaration || declaration.getSourceFile().fileName.replace(/\\/g, "/").includes("/node_modules/")) return null
-            for (const property of checker.getPropertiesOfType(type)) {
-                if (property.declarations?.some((entry) => ts.getCombinedModifierFlags(entry) & (ts.ModifierFlags.Private | ts.ModifierFlags.Protected))) continue
-                const memberType = checker.getTypeOfSymbolAtLocation(property, tsNode)
-                for (const candidate of [memberType, ...memberType.getCallSignatures().map((signature) => signature.getReturnType())]) {
-                    const found = connectionOfType(candidate)
-                    if (found) return { member: property.getName(), type: found, wrapper: symbol.getName() }
-                }
-            }
-            return null
-        }
         return {
-            ...injectionSites(({ node, kind, annotation }) => {
-                if (!annotation) return
-                const type = infraTypeOf(context, annotation)
-                if (!type) {
-                    const wrapper = kind === "param" && !mayHoldConnections ? exposedConnection(annotation) : null
-                    if (wrapper) context.report({ node, messageId: "wrapper", data: wrapper })
-                    return
-                }
-                if (kind === "property") context.report({ node, messageId: "property", data: { type } })
-                else if (type !== "EntityManager" && !mayHoldConnections) context.report({ node, messageId: "infra", data: { type } })
-            }),
-            TSTypeReference(node) {
-                if (mayHoldConnections) return
-                const type = connectionTypeOf(node)
-                if (!type) return
-                const site = siteAnnotationOf(node)
-                if (site && infraTypeOf(context, site)) return
-                context.report({ node, messageId: "exposed", data: { type } })
-            },
             AwaitExpression(node) {
                 if (mayHoldConnections) return
                 const { checker, toTs } = typed(context)
@@ -172,116 +62,11 @@ export const namedEntityManagerOnly: RuleModule = {
                 const type = tsNode ? connectionOfType(checker.getTypeAtLocation(tsNode)) : null
                 if (type) context.report({ node, messageId: "exposed", data: { type } })
             },
-            Property(node) {
-                if (mayHoldConnections || node.parent?.type !== "ObjectExpression" || node.computed) return
-                if ((node.key.type === "Identifier" ? node.key.name : node.key.value) !== "provide") return
-                const { checker, toTs } = typed(context)
-                for (const sibling of node.parent.properties) {
-                    if (sibling.type !== "Property" || sibling.computed || sibling.key.type !== "Identifier") continue
-                    const tsNode = toTs(sibling.value)
-                    if (!tsNode) continue
-                    const type = checker.getTypeAtLocation(tsNode)
-                    const provided = sibling.key.name === "useValue" ? type : sibling.key.name === "useFactory" ? type.getCallSignatures()[0]?.getReturnType() : null
-                    const found = connectionOfType(provided)
-                    if (found) context.report({ node, messageId: "token", data: { type: found } })
-                }
-            },
             CallExpression(node) {
                 const callee = node.callee
                 if (callee.type !== "MemberExpression" || callee.computed || callee.property.type !== "Identifier") return
                 if (callee.property.name !== "getRepository") return
                 if (infraTypeOf(context, callee.object)) context.report({ node, messageId: "getRepository" })
-            },
-        }
-    },
-}
-
-// -- R83: repositories ---------------------------------------------------------------------------------
-
-/** Whether a type reference sits on a parameter or property already reported through its `@InjectRepository` decorator. */
-const carriesInjectRepository = (node: Node): boolean => {
-    for (let owner: Node | undefined = node.parent; owner && owner.type !== "ClassBody"; owner = owner.parent) {
-        const decorators: readonly TSESTree.Decorator[] | undefined = "decorators" in owner ? owner.decorators : undefined
-        const decorated = (decorators ?? []).some((decorator) => decorator.expression.type === "CallExpression" && decorator.expression.callee.type === "Identifier" && decorator.expression.callee.name === "InjectRepository")
-        if (decorated) return true
-    }
-    return false
-}
-
-/** Persistence never arrives as a repository. */
-export const noInjectedRepository: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "Persistence goes through the shared `EntityManager`, never a repository." },
-        schema: [],
-        messages: {
-            repo:
-                "Inject the shared EntityManager with the named injector and call it directly. A repository is bound to ONE entity, so it cannot carry a transaction into a second table - and a use case that grows a second write then has to be rewritten rather than extended.",
-            forFeature:
-                "`TypeOrmModule.forFeature(...)` registers repositories, and this back end has none. Register the entities once on the connection in the platform database capability and call the shared EntityManager.",
-        },
-    },
-    create(context) {
-        return {
-            Decorator(node) {
-                const expression = node.expression
-                if (expression.type === "CallExpression" && expression.callee.type === "Identifier" && expression.callee.name === "InjectRepository") {
-                    context.report({ node, messageId: "repo" })
-                }
-            },
-            TSTypeReference(node) {
-                if (!REPOSITORY_TYPES.some((name) => isPackageType(context, node, name, "typeorm"))) return
-                if (!carriesInjectRepository(node)) context.report({ node, messageId: "repo" })
-            },
-            CallExpression(node) {
-                const callee = node.callee
-                if (callee.type !== "MemberExpression" || callee.computed || callee.property.type !== "Identifier") return
-                if (callee.property.name === "forFeature" && isPackageType(context, callee.object, "TypeOrmModule", "@nestjs/typeorm")) {
-                    context.report({ node, messageId: "forFeature" })
-                }
-            },
-        }
-    },
-}
-
-// -- contexts/code/be/persistence/entity.yaml ------------------------------------------------------
-
-/** An entity names its table, so a class rename cannot become a dropped table. */
-export const requireEntityTableName: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "`@Entity()` names its table explicitly." },
-        schema: [],
-        messages: {
-            inferred:
-                "`@Entity()` here lets the ORM infer the table name from the class name, so renaming the class renames the table - which `synchronize` performs as a DROP and CREATE rather than a migration. A class rename is a refactor; a dropped table is an outage. Name the table.",
-        },
-    },
-    create(context) {
-        /** Both `@Entity("t")` and `@Entity({ name: "t" })` name the table. */
-        const isTableName = (argument: Node): boolean =>
-            (argument.type === "Literal" && typeof argument.value === "string") || argument.type === "TemplateLiteral"
-        return {
-            Decorator(node) {
-                const expression = node.expression
-                if (expression.type !== "CallExpression") return
-                if (expression.callee.type !== "Identifier" || expression.callee.name !== "Entity") return
-                // The options form is not a stylistic variant to discourage: it is the ONLY form that can
-                // also carry a schema qualifier, so rejecting it would push an author to delete the schema
-                // to satisfy the rule - a worse outcome than the inferred name this exists to prevent.
-                const named = expression.arguments.some(
-                    (argument) =>
-                        isTableName(argument)
-                        || (argument.type === "ObjectExpression"
-                            && argument.properties.some(
-                                (property) =>
-                                    property.type === "Property"
-                                    && !property.computed
-                                    && nameOrValue(property.key) === "name"
-                                    && isTableName(property.value),
-                            )),
-                )
-                if (!named) context.report({ node, messageId: "inferred" })
             },
         }
     },
@@ -453,9 +238,6 @@ export const noExternalCallInTransaction: RuleModule = {
 
 /** The rules this law contributes to the plugin. */
 export const rules = {
-    "must-inject-entity-manager": mustInjectEntityManager,
-    "no-injected-repository": noInjectedRepository,
-    "require-entity-table-name": requireEntityTableName,
     "no-outer-manager-in-transaction": noOuterManagerInTransaction,
     "no-eager-relation": noEagerRelation,
     "no-external-call-in-transaction": noExternalCallInTransaction,
@@ -464,9 +246,6 @@ export const rules = {
 
 /** Every rule of this law ships at `error`; a repository is fixed before it adopts the plugin, never given a weaker level. */
 export const recommended: Recommended = {
-    "starci-be/must-inject-entity-manager": "error",
-    "starci-be/no-injected-repository": "error",
-    "starci-be/require-entity-table-name": "error",
     "starci-be/no-outer-manager-in-transaction": "error",
     "starci-be/no-eager-relation": "error",
     "starci-be/no-external-call-in-transaction": "error",

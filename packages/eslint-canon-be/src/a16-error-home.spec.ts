@@ -6,37 +6,19 @@ import { BE_DECLARATION, TYPED_ROOT, at, ruleTester } from '../fixtures/typed/te
 import { projectFixture } from '../fixtures/project/tester.ts';
 import { appDeclaration } from '../fixtures/app.ts';
 import { hfsFromDeclaration } from './lib/hfs.ts';
-import { errorFamilyShape, errorHome, throwDomainError } from './error-handling.ts';
+import { throwDomainError } from './error-handling.ts';
 import { rules } from './project-graph.ts';
 import { ruleNamed } from '../fixtures/rule-tester.ts';
 
 const service = at('src/modules/domain/plan/plan.service.ts');
-const home = at('src/modules/domain/plan/errors/plan.error.ts');
 const head = 'import { DomainError } from "@modules/platform/errors";\nenum PlanErrorCode { Missing = "PLAN_MISSING" }\n';
-const family = `import { DomainError } from "@modules/platform/errors";
-import type { ErrorKind } from "@modules/platform/errors";
-export enum PlanErrorCode { Missing = "PLAN_MISSING" }
-export const PLAN_ERROR_KINDS: Record<PlanErrorCode, ErrorKind> = { [PlanErrorCode.Missing]: "not-found" };
-export class PlanError extends DomainError<PlanErrorCode> {}
-`;
 
 test(`valid owner error family and invalid placement, thrown value and family shape`, () => {
       const hfs = hfsFromDeclaration({ ...appDeclaration('be', BE_DECLARATION) }, TYPED_ROOT);
       const tester = ruleTester({ root: TYPED_ROOT, hfs });
-      tester.run('error-home', errorHome, {
-          valid: [{ filename: home, code: `${head}export class PlanError extends DomainError<PlanErrorCode> {}` }],
-          invalid: [
-              { filename: service, code: `${head}export class PlanError extends DomainError<PlanErrorCode> {}`, errors: [{ messageId: 'place' }] },
-              { filename: home, code: 'export class PlanError extends Error {}', errors: [{ messageId: 'mustExtendDomainError' }] },
-          ],
-      });
       tester.run('throw-domain-error', throwDomainError, {
           valid: [{ filename: service, code: `${head}class PlanError extends DomainError<PlanErrorCode> {}\nfunction run() { throw new PlanError({ code: PlanErrorCode.Missing }); }` }],
           invalid: [{ filename: service, code: 'function run() { throw new Error("internal details"); }', errors: [{ messageId: 'bareError' }] }],
-      });
-      tester.run('error-family-shape', errorFamilyShape, {
-          valid: [{ filename: home, code: family }],
-          invalid: [{ filename: home, code: family.replace('"PLAN_MISSING"', '"OTHER_MISSING"'), errors: [{ messageId: 'memberValue' }] }],
       });
   });
 

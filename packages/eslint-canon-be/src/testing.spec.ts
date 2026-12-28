@@ -11,14 +11,8 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import tsParser from "@typescript-eslint/parser"
-import { BE_DECLARATION, at, fixtureHfs, typedTester } from "../fixtures/typed/tester.ts"
-import {
-  e2eAssertsPersistedState,
-  noCallOnlySpec,
-  noModelCallInE2e,
-  rules,
-  unitTestColocated,
-} from "./testing.ts"
+import { at, fixtureHfs, typedTester } from "../fixtures/typed/tester.ts"
+import { e2eAssertsPersistedState, noCallOnlySpec, rules } from "./testing.ts"
 import { canonRuleTester } from "../fixtures/rule-tester.ts"
 
 /** Rules that need only slots: the parser is untyped, so any number of virtual files may be linted. */
@@ -29,16 +23,9 @@ const tester = canonRuleTester({
 /** The one rule that reads types: the default project holds at most eight virtual files, so it has its own tester. */
 const typed = typedTester()
 
-/** The same slots with the feature kinds enabled: a webhook or realtime door carries its own spec beside it. */
-const kinds = canonRuleTester({
-  languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" },
-  settings: { starci: { hfs: fixtureHfs({ ...BE_DECLARATION, patterns: ["webhooks", "realtime"] }) } },
-})
-
 const UNIT = at("src/features/api/checkout/application/add-to-cart.handler.spec.ts")
 const SRC = at("src/features/api/checkout/application/add-to-cart.handler.ts")
 const E2E = at("src/tests/e2e/checkout/project-enroll.e2e-spec.ts")
-const LIVE = at("src/tests/contract/anthropic/answer.contract-spec.ts")
 
 test("every rule this law declares is exported under its published name", () => {
   for (const [name, rule] of Object.entries(rules)) {
@@ -80,101 +67,6 @@ test("contexts/code/be/test/assert.yaml: a spec whose every assertion is a call 
   }) })
 })
 
-test("R47: only a service is unit-tested, its spec sits beside it, and there are only the sanctioned kinds of test file", () => {
-  assert.doesNotThrow(() => { tester.run("unit-test-colocated", unitTestColocated, {
-    valid: [
-      // the real service with its real spec on disk
-      { filename: at("src/modules/domain/order/covered.service.ts"), code: "export class CoveredService {}" },
-      // the real spec beside its real service
-      { filename: at("src/modules/domain/order/covered.service.spec.ts"), code: "export {}" },
-      // a spec over its line budget splits by facet: <name>.<role>.<facet>.spec.ts beside the main spec and the subject (contexts/code/be/test/unit-owed.yaml)
-      { filename: at("src/modules/domain/order/covered.service.refunds.spec.ts"), code: "export {}" },
-      // a cli command of the cli feature root is a unit-tested role (ruleParams.be.unitRoles): its spec sits beside it, and the spec beside its command
-      { filename: at("src/features/cli/migrate/subs/run.cli.ts"), code: "export class RunCli {}" },
-      { filename: at("src/features/cli/migrate/subs/run.cli.spec.ts"), code: "export {}" },
-      // a file that is not a service needs no spec: handlers, guards, mappers, policies, clients are covered through services
-      { filename: at("src/features/api/checkout/application/start-checkout.handler.ts"), code: "export class StartCheckoutHandler {}" },
-      { filename: at("src/features/api/checkout/transport/http/session.guard.ts"), code: "export class SessionGuard {}" },
-      { filename: at("src/features/api/checkout/transport/graphql/order.mapper.ts"), code: "export const toType = () => 1" },
-      { filename: at("src/modules/domain/order/policies/refund.policy.ts"), code: "export class RefundPolicy {}" },
-      { filename: at("src/modules/integrations/beta-pay/beta-pay.client.ts"), code: "export class BetaPayClient {}" },
-      // a logic role of the measured modules (coverage required) may carry its own spec beside it: the file owes its coverage bar per file, a spec of its own is optional
-      { filename: at("src/modules/domain/order/order.pause.policy.spec.ts"), code: "export {}" },
-      { filename: at("src/modules/domain/order/http.client.spec.ts"), code: "export {}" },
-      { filename: at("src/modules/domain/order/order.contracts.ts"), code: "export interface Order {}" },
-      { filename: at("src/modules/domain/order/index.ts"), code: "export {}" },
-      // a service suffix inside the test tree is a fixture, not a subject
-      { filename: at("src/tests/fixtures/orders.service.ts"), code: "export class Orders {}" },
-      // the integration, e2e and contract layers and world infrastructure are not unit specs
-      { filename: E2E, code: "export {}" },
-      { filename: at("src/tests/e2e/checkout/archive.spec.ts"), code: "export {}" },
-      { filename: at("src/tests/world/use-test-world.spec.ts"), code: "export {}" },
-      // a declaration file carries no behaviour
-      { filename: at("src/modules/domain/order/order.service.d.ts"), code: "export {}" },
-    ],
-    invalid: [
-      // a service with no spec beside it
-      { filename: at("src/modules/domain/order/order.service.ts"), code: "export class OrderService {}", errors: [{ messageId: "missing" }] },
-      { filename: at("src/modules/platform/cache/cache.service.ts"), code: "export class CacheService {}", errors: [{ messageId: "missing" }] },
-      // a split with no main spec, or no subject, beside it tests nothing
-      { filename: at("src/modules/domain/order/uncovered.service.refunds.spec.ts"), code: "export {}", errors: [{ messageId: "orphan" }] },
-      // a unit spec of anything else is a finding, whatever it is named after
-      { filename: at("src/features/api/checkout/application/start-checkout.handler.spec.ts"), code: "export {}", errors: [{ messageId: "notService" }] },
-      { filename: at("src/features/api/checkout/transport/graphql/order.resolver.spec.ts"), code: "export {}", errors: [{ messageId: "notService" }] },
-      { filename: at("src/features/api/checkout/transport/http/order.controller.spec.ts"), code: "export {}", errors: [{ messageId: "notService" }] },
-      { filename: at("src/features/api/checkout/transport/message/paid.consumer.spec.ts"), code: "export {}", errors: [{ messageId: "notService" }] },
-      { filename: at("src/features/api/checkout/transport/graphql/order.mapper.spec.ts"), code: "export {}", errors: [{ messageId: "notService" }] },
-      { filename: at("src/features/api/checkout/transport/http/session.guard.spec.ts"), code: "export {}", errors: [{ messageId: "notService" }] },
-      { filename: at("src/modules/domain/order/order.module.spec.ts"), code: "export {}", errors: [{ messageId: "notService" }] },
-      { filename: at("src/modules/domain/order/persistence/entities/order.entity.spec.ts"), code: "export {}", errors: [{ messageId: "notService" }] },
-      // a logic role (policy) inside the measured modules may have its spec, but only beside its subject
-      { filename: at("src/modules/domain/order/policies/refund.policy.spec.ts"), code: "export {}", errors: [{ messageId: "orphan" }] },
-      // a role that is not a logic role has no unit spec anywhere
-      { filename: at("src/modules/domain/order/order.options.spec.ts"), code: "export {}", errors: [{ messageId: "notService" }] },
-      { filename: at("src/modules/domain/order/order-math.spec.ts"), code: "export {}", errors: [{ messageId: "notService" }] },
-      { filename: at("src/modules/domain/order/order.spec.ts"), code: "export {}", errors: [{ messageId: "notService" }] },
-      // a composition spec in an app is not a unit kind
-      { filename: at("apps/api/src/api.composition.spec.ts"), code: "export {}", errors: [{ messageId: "notService" }] },
-      { filename: at("apps/cli/src/cli.composition.spec.ts"), code: "export {}", errors: [{ messageId: "notService" }] },
-      // a cli command with no spec beside it, and a cli spec with no command beside it
-      { filename: at("src/features/cli/migrate/subs/seed.cli.ts"), code: "export class SeedCli {}", errors: [{ messageId: "missing" }] },
-      { filename: at("src/features/cli/migrate/subs/gone.cli.spec.ts"), code: "export {}", errors: [{ messageId: "orphan" }] },
-      // a cli spec outside the cli feature root is no unit-tested role
-      { filename: at("src/modules/domain/order/order.cli.spec.ts"), code: "export {}", errors: [{ messageId: "notService" }] },
-      // a service spec with no service beside it
-      { filename: at("src/modules/domain/order/nothing-here.service.spec.ts"), code: "export {}", errors: [{ messageId: "orphan" }] },
-      // the banned kinds
-      { filename: at("src/modules/domain/order/order.service.test.ts"), code: "export {}", errors: [{ messageId: "suffix" }] },
-      { filename: at("src/modules/domain/order/order.int-spec.ts"), code: "export {}", errors: [{ messageId: "suffix" }] },
-      { filename: at("src/tests/e2e/checkout/order.harness-spec.ts"), code: "export {}", errors: [{ messageId: "suffix" }] },
-    ],
-  }) })
-})
-
-test("R47: a webhook or realtime door carries its own spec beside it, and only in the slot of its kind", () => {
-  assert.doesNotThrow(() => { kinds.run("unit-test-colocated", unitTestColocated, {
-    valid: [
-      // the door's spec beside its real door
-      { filename: at("src/features/webhooks/payment/transport/http/payment.webhook.spec.ts"), code: "export {}" },
-      // the door itself needs no service spec
-      { filename: at("src/features/webhooks/payment/transport/http/payment.webhook.ts"), code: "export class PaymentWebhook {}" },
-      // an SSE controller spec beside its real controller, in the sse slot of the realtime kind
-      { filename: at("src/features/realtime/orders/transport/sse/orders.controller.spec.ts"), code: "export {}" },
-      { filename: at("src/features/realtime/orders/transport/sse/orders.controller.ts"), code: "export class OrdersController {}" },
-    ],
-    invalid: [
-      // a door spec with no door beside it
-      { filename: at("src/features/webhooks/ghost/transport/http/ghost.webhook.spec.ts"), code: "export {}", errors: [{ messageId: "orphan" }] },
-      { filename: at("src/features/realtime/orders/transport/websocket/orders.gateway.spec.ts"), code: "export {}", errors: [{ messageId: "orphan" }] },
-      { filename: at("src/features/realtime/orders/transport/sse/ghost.controller.spec.ts"), code: "export {}", errors: [{ messageId: "orphan" }] },
-      // the same name outside the slot of the kind is an ordinary non-service unit spec
-      { filename: at("src/features/plan/transport/http/pay.webhook.spec.ts"), code: "export {}", errors: [{ messageId: "notService" }] },
-      // the kind's slot holds door specs only: a controller spec of another role is still refused
-      { filename: at("src/features/webhooks/payment/payment.controller.spec.ts"), code: "export {}", errors: [{ messageId: "notService" }] },
-    ],
-  }) })
-})
-
 test("contexts/code/be/test/fake.yaml: an e2e that never reads state back only proves the server replied", () => {
   const READER = "import { EntityManager, DataSource, QueryRunner } from 'typeorm'\n"
   const WORLD = "import { useTestWorld } from '../../world/test-world.contracts'\n"
@@ -202,24 +94,6 @@ test("contexts/code/be/test/fake.yaml: an e2e that never reads state back only p
       { filename: E2E, code: "declare const entityManager: { find(): number }\nit('x', () => { expect(entityManager.find()).toBe(1) })", errors: [{ messageId: "noState" }] },
       // importing the type is not reading state
       { filename: E2E, code: READER + "it('x', async () => { expect(response.status).toBe(200) })", errors: [{ messageId: "noState" }] },
-    ],
-  }) })
-})
-
-test("contexts/code/be/test/place.yaml: an e2e reaches a model only through the world's network fake; only a contract spec reaches a provider", () => {
-  assert.doesNotThrow(() => { tester.run("no-model-call-in-e2e", noModelCallInE2e, {
-    valid: [
-      { filename: E2E, code: "import { useTestWorld } from '../../world/use-test-world'" },
-      // a contract spec is the one place a provider is reachable
-      { filename: LIVE, code: "import Anthropic from '@anthropic-ai/sdk'" },
-      { filename: LIVE, code: "import OpenAI from 'openai'" },
-      // not an e2e
-      { filename: SRC, code: "import OpenAI from 'openai'" },
-    ],
-    invalid: [
-      { filename: E2E, code: "import Anthropic from '@anthropic-ai/sdk'", errors: [{ messageId: "provider" }] },
-      { filename: E2E, code: "import OpenAI from 'openai'", errors: [{ messageId: "provider" }] },
-      { filename: E2E, code: "import { GoogleGenAI } from '@google/genai'", errors: [{ messageId: "provider" }] },
     ],
   }) })
 })

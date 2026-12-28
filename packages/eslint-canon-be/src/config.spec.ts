@@ -79,17 +79,17 @@ test("the config is one ignore block and one typed rule block over every source,
 
 test("the factory takes only the HFS view: no globs, ignores or rule overrides", async () => {
     // a JavaScript caller can pass anything; the extra keys reach the factory through a variable, as they would from a config file
-    const input = { hfs: fixtureHfs(), files: ["src/**"], rules: { "starci-be/error-home": "off" }, ignores: ["src/**"] }
+    const input = { hfs: fixtureHfs(), files: ["src/**"], rules: { "starci-be/throw-domain-error": "off" }, ignores: ["src/**"] }
     const block = ruleBlockOf(await starciBeConfig(input))
     assert.deepEqual(block.files, [...SOURCE_FILES])
-    assert.equal(rulesOf(block)["starci-be/error-home"], "error")
+    assert.equal(rulesOf(block)["starci-be/throw-domain-error"], "error")
 })
 
 test("a missing HFS view, the view of the fe side or a weakened recommendation is refused", async () => {
     await assert.rejects(() => starciBeConfig({}), /loadHfs\(import\.meta\.url\)/)
     await assert.rejects(() => starciBeConfig({ hfs: { ...fixtureHfs(), profile: "fe", side: "fe" } }), /this view is the fe side/)
-    await assert.rejects(() => buildBeConfig({ hfs: fixtureHfs(), plugin, recommended: { ...recommended, "starci-be/error-home": "warn" } }), /not at their canon level.*starci-be\/error-home/)
-    await assert.rejects(() => buildBeConfig({ hfs: fixtureHfs(), plugin, recommended: { ...recommended, "starci-be/error-home": ["off"] } }), /not at their canon level/)
+    await assert.rejects(() => buildBeConfig({ hfs: fixtureHfs(), plugin, recommended: { ...recommended, "starci-be/throw-domain-error": "warn" } }), /not at their canon level.*starci-be\/throw-domain-error/)
+    await assert.rejects(() => buildBeConfig({ hfs: fixtureHfs(), plugin, recommended: { ...recommended, "starci-be/throw-domain-error": ["off"] } }), /not at their canon level/)
     await assert.rejects(() => buildBeConfig({ hfs: fixtureHfs(), plugin, recommended: { ...recommended, "starci-be/require-export-jsdoc": "error" } }), /not at their canon level.*require-export-jsdoc/)
     await assert.rejects(() => buildBeConfig({ hfs: fixtureHfs(), plugin, recommended: {} }), /empty recommendation/)
 })

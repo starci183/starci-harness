@@ -1,4 +1,4 @@
-import { Refusal } from "../../shared/errors.js"
+import { Refusal, UsageError } from "../../shared/errors.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { prePushTarget } from "../../shared/packages/dev-local.js"
 import type { PushTarget } from "../../shared/packages/dev-local.js"
@@ -10,12 +10,19 @@ import type { PushTarget } from "../../shared/packages/dev-local.js"
 export const PUSH_REFS_FLAG = "push-refs"
 
 /** Selectors that request a part of the check or a separate operation. */
-const SELECTORS = ["gate", "side", "fix", "coverage-from", "shard", "out", "fresh", "fresh-gate", "staged", "ratchet", "profile", "verdict"] as const
+const LOCAL_INPUTS = ["files", "compute-diff", "save-baseline", "cache-status"] as const
+const SELECTORS = ["gate", ...LOCAL_INPUTS, "side", "fix", "coverage-from", "shard", "out", "fresh", "fresh-gate", "staged", "ratchet", "profile", "verdict"] as const
 
 const isFlag = (token: string, name: string): boolean => token === `--${name}` || token.startsWith(`--${name}=`)
 
 /** Whether the forwarded argv runs the whole check. */
 export const isWholeRun = (args: readonly string[]): boolean => !args.some((token) => SELECTORS.some((name) => isFlag(token, name)))
+
+/** Refuse partial diagnostics before the CLI handles a push, release or production check itself. */
+export const refuseFiles = (args: readonly string[], operation: string): void => {
+    const selector = LOCAL_INPUTS.find(name => args.some(token => isFlag(token, name)))
+    if (selector) throw new UsageError(`--${selector} cannot be used with ${operation}. Remove --${selector} or run \`starci app check --gate <gate> --files <path>\` locally.`)
+}
 
 /** `--level` named two levels of the check; there is one, so the flag is refused, never ignored. */
 export const refuseLevel = (args: readonly string[]): void => {
@@ -42,7 +49,7 @@ export const pushTargetOfArgs = (args: readonly string[], current: string | unde
 /** What a check needs of the world, so a spec drives it without a repository. */
 export interface CheckPorts {
     /** Whether the app declares the deps gate off (`gates` of .starcistacks/application-stacks.yaml). */
-    readonly depsOff: () => boolean
+    readonly depsOff: () => boolean | Promise<boolean>
     /** The deps gate (shared/packages/push-gate.ts `judgePush`) for the target: its note lines; a refusal throws. */
     readonly deps: (target: PushTarget) => Promise<readonly string[]>
     /** @starci/hfs's `check` with the forwarded args. */
@@ -105,7 +112,8 @@ export interface CheckRunFor {
  * One run of `app check`. A push and a whole run judge the pins first (a pin npm cannot install is refused before the long check; an app may declare the
  * gate off, except for a push judged as main). HFS owns the proof for each result on every invocation.
  */
-export const runAppCheck = async (args: readonly string[], ports: CheckPorts, { asMain, current }: CheckRunFor): Promise<VerbResult<unknown>> => {
+export const runAppCheck = async (args: readonly string[], ports: CheckPorts, target: CheckRunFor): Promise<VerbResult<unknown>> => {
+    if (args.some((token) => isFlag(token, PUSH_REFS_FLAG))) refuseFiles(args, `--${PUSH_REFS_FLAG}`)
     const pushRefs = pushRefsOf(args)
     const forwarded = withoutPushRefs(args)
     const hotfix = ports.hotfix?.(pushRefs)
@@ -116,9 +124,9 @@ export const runAppCheck = async (args: readonly string[], ports: CheckPorts, { 
     const whole = isWholeRun(forwarded)
     let notes: readonly string[] = []
     if (pushRefs !== undefined || whole) {
-        if (!asMain && ports.depsOff()) ports.say(DEPS_OFF)
+        if (!target.asMain && await ports.depsOff()) ports.say(DEPS_OFF)
         else {
-            const judged = await judgeDeps(pushRefs === undefined ? pushTargetOfArgs([], current ?? "dev") : prePushTarget(pushRefs), ports)
+            const judged = await judgeDeps(pushRefs === undefined ? pushTargetOfArgs([], target.current ?? "dev") : prePushTarget(pushRefs), ports)
             if (judged.refused !== undefined) return judged.refused
             notes = judged.notes
         }

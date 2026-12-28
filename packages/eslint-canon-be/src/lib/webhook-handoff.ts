@@ -8,6 +8,7 @@ import { baseName } from "./ports.ts"
 import { childNode, moduleOf, originsOfType, resolvedSymbol, typed, type Typed, type TypeOrigin } from "./types.ts"
 import type { Context, Node } from "./rule.ts"
 import type { HfsView } from "./hfs.ts"
+import { declarationsOf, signatureDeclarationOf, sourceFileOf } from "./foreign.ts"
 
 const CQRS = "@nestjs/cqrs"
 const BUSES = new Set(["CommandBus", "QueryBus"])
@@ -43,9 +44,9 @@ const targetOf = (checker: ts.TypeChecker, symbol: ts.Symbol | undefined): ts.Sy
 const forbiddenExport = (checker: ts.TypeChecker, hfs: HfsView, original: ts.Symbol): boolean => {
     const symbol = targetOf(checker, original)
     if (!symbol) return false
-    const declarations = symbol.getDeclarations() ?? []
+    const declarations = declarationsOf(symbol)
     if (declarations.some((declaration) => {
-        const file = declaration.getSourceFile().fileName.replace(/\\/g, "/")
+        const file = sourceFileOf(declaration).fileName.replace(/\\/g, "/")
         return isFeatureHandler(hfs, file) || (moduleOf(declaration, file) === CQRS && BUSES.has(symbol.getName()))
     })) return true
     const [first] = declarations
@@ -111,8 +112,8 @@ const bodyOf = (declaration: ts.Node | undefined): ts.Node | null => {
 
 /** Bodies the checker actually resolves at the intake call, never every other method of the service. */
 const calledBodies = (checker: ts.TypeChecker, call: ts.CallExpression): ts.Node[] => {
-    const signature = checker.getResolvedSignature(call)?.declaration
-    const declarations = calledSymbol(checker, call.expression)?.getDeclarations() ?? []
+    const signature = signatureDeclarationOf(checker.getResolvedSignature(call))
+    const declarations = declarationsOf(calledSymbol(checker, call.expression))
     return [...new Set([signature, ...declarations].map((declaration) => bodyOf(declaration)).filter((body): body is ts.Node => Boolean(body)))]
 }
 

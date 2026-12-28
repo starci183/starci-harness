@@ -3,7 +3,7 @@ import type { ArchitectureConfig, OwnerRecord, TypeScriptApi } from './config.mj
 import type { ArchitectureViolation, CheckInput } from './hfs-graph.mjs';
 import type { ArchitectureError } from './typescript.mjs';
 import type { TypeContext } from './type-context.mjs';
-import { canonical, loadArchitectureConfig } from './config.mjs';
+import { canonical, loadArchitectureConfig, withCanonicalPaths } from './config.mjs';
 import { sameOrUnder } from '../../lib/path-key.mjs';
 import { buildTypeScriptContext, relativePath } from './typescript.mjs';
 import { withTypeScriptProgramRun } from '../typescript-programs.mjs';
@@ -59,6 +59,27 @@ import { checkI18nKeys, I18N_KEYS_RULE_IDS } from './i18n-keys.mjs';
 import { checkDocLanguage, DOC_LANGUAGE_RULE_IDS } from './doc-language.mjs';
 import { checkBackendIdentity, IDENTITY_RULE_IDS } from './identity.mjs';
 import { checkServerActions, SERVER_ACTION_RULE_IDS } from './server-action.mjs';
+import { checkHealthSignals, HEALTH_SIGNALS_RULE_IDS } from './health-signals.mjs';
+import { checkJobNextDeclared, checkJobProgress, JOB_NEXT_DECLARED_RULE_IDS, JOB_PROGRESS_RULE_IDS } from './job-declarations.mjs';
+import { checkJobShape, JOB_SHAPE_RULE_IDS } from './job-shape.mjs';
+import { checkWebhookScope, checkWebhookShape, WEBHOOK_SCOPE_RULE_IDS, WEBHOOK_SHAPE_RULE_IDS } from './webhook-doors.mjs';
+import { checkRestDoorReason, checkRestRouteDeclared, REST_DOOR_RULE_IDS, REST_ROUTE_RULE_IDS } from './rest-doors.mjs';
+import { checkModuleDefinition, MODULE_DEFINITION_RULE_IDS } from './module-definition.mjs';
+import { checkThirdPartyOwner, THIRD_PARTY_OWNER_RULE_IDS } from './third-party-owner.mjs';
+import { checkUnitTestColocated, UNIT_TEST_COLOCATED_RULE_IDS } from './unit-test-colocated.mjs';
+import { checkFeSurfaceFolder, checkFeHelperFolder, checkFeTierSide, checkFeRouteTree, checkFeFolderExport, checkFeTierMarker, checkFeRouteSlotName, FE_FILE_MOLD_RULE_IDS } from './fe-file-mold.mjs';
+import { checkFeClientMark, checkFeClientImport, checkFeServerMark, checkFeWebStorage, FE_CLIENT_MARK_RULE_IDS, FE_CLIENT_IMPORT_RULE_IDS, FE_SERVER_MARK_RULE_IDS, FE_WEB_STORAGE_RULE_IDS } from './fe-boundary-mold.mjs';
+import { checkFeStackImport, checkFeSecondI18nStack, checkFeI18nModule, checkFeNavigation, checkFeFontOwner, checkFePageMetadata, FE_STACK_IMPORT_RULE_IDS, FE_I18N_STACK_RULE_IDS, FE_NAVIGATION_RULE_IDS, FE_FONT_OWNER_RULE_IDS, FE_PAGE_METADATA_RULE_IDS } from './fe-owner-mold.mjs';
+import { checkFeEnvOwner, FE_ENV_OWNER_RULE_IDS } from './fe-env-mold.mjs';
+import { checkFeWireOwner, FE_WIRE_OWNER_RULE_IDS } from './fe-transport-mold.mjs';
+import { checkFeClassNamesFile, checkFeBaseImportPair, FE_COMPONENT_MOLD_RULE_IDS } from './fe-component-mold.mjs';
+import { checkFeHooksMold, FE_HOOKS_MOLD_RULE_IDS } from './fe-hooks-mold.mjs';
+import { checkFeSwrOwner, FE_SWR_OWNER_RULE_IDS } from './fe-swr-mold.mjs';
+import { CORE_MOLD_MACHINE } from './mold-core-checks.mjs';
+import { checkDoorImports, DOOR_IMPORTS_RULE_IDS } from './mold-door-imports.mjs';
+import { checkDoorClasses, DOOR_CLASSES_RULE_IDS } from './mold-door-classes.mjs';
+import { checkDoorOwners, DOOR_OWNERS_RULE_IDS } from './mold-door-owners.mjs';
+import { checkDoorOwnership, DOOR_OWNERSHIP_RULE_IDS } from './mold-door-ownership.mjs';
 import { LINT_CODES, onLintSurface } from './surface.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 
@@ -183,6 +204,57 @@ const LIMITATIONS: string[] = [
   'Frontend SWR lifecycle rules prove declared key bindings and installed SWR identity only; domain identity completeness, stale-result behavior and mutation effects require target behavior evidence.',
 ];
 
+/**
+ * The molds: the entries that judge a file by where it sits and what it declares. The whole machine runs them over every file,
+ * a selected run (`check files --gate hfs`) over the named files only, so a mold is entered here and in no second list.
+ */
+export const BACKEND_MOLDS: Record<string, MachineEntry> = {
+  healthSignals: [checkHealthSignals, HEALTH_SIGNALS_RULE_IDS],
+  jobNextDeclared: [checkJobNextDeclared, JOB_NEXT_DECLARED_RULE_IDS],
+  jobProgress: [checkJobProgress, JOB_PROGRESS_RULE_IDS],
+  jobShape: [checkJobShape, JOB_SHAPE_RULE_IDS],
+  moduleDefinition: [checkModuleDefinition, MODULE_DEFINITION_RULE_IDS],
+  thirdPartyOwner: [checkThirdPartyOwner, THIRD_PARTY_OWNER_RULE_IDS],
+  unitTestColocated: [checkUnitTestColocated, UNIT_TEST_COLOCATED_RULE_IDS],
+  webhookScope: [checkWebhookScope, WEBHOOK_SCOPE_RULE_IDS],
+  webhookShape: [checkWebhookShape, WEBHOOK_SHAPE_RULE_IDS],
+  restDoorReason: [checkRestDoorReason, REST_DOOR_RULE_IDS],
+  restRouteDeclared: [checkRestRouteDeclared, REST_ROUTE_RULE_IDS],
+  // The molds that moved here from the back-end canon (mold-core-checks.mts), one check per canon rule.
+  ...CORE_MOLD_MACHINE,
+  // the door, event, error and test molds (mold-door-*.mts)
+  doorImports: [checkDoorImports, DOOR_IMPORTS_RULE_IDS],
+  doorClasses: [checkDoorClasses, DOOR_CLASSES_RULE_IDS],
+  doorOwners: [checkDoorOwners, DOOR_OWNERS_RULE_IDS],
+  doorOwnership: [checkDoorOwnership, DOOR_OWNERSHIP_RULE_IDS],
+};
+export const FRONTEND_MOLDS: Record<string, MachineEntry> = {
+  feSurfaceFolder: [checkFeSurfaceFolder, FE_FILE_MOLD_RULE_IDS],
+  feHelperFolder: [checkFeHelperFolder, FE_FILE_MOLD_RULE_IDS],
+  feTierSide: [checkFeTierSide, FE_FILE_MOLD_RULE_IDS],
+  feRouteTree: [checkFeRouteTree, FE_FILE_MOLD_RULE_IDS],
+  feFolderExport: [checkFeFolderExport, FE_FILE_MOLD_RULE_IDS],
+  feTierMarker: [checkFeTierMarker, FE_FILE_MOLD_RULE_IDS],
+  feRouteSlotName: [checkFeRouteSlotName, FE_FILE_MOLD_RULE_IDS],
+  feClientMark: [checkFeClientMark, FE_CLIENT_MARK_RULE_IDS],
+  feClientImport: [checkFeClientImport, FE_CLIENT_IMPORT_RULE_IDS],
+  feServerMark: [checkFeServerMark, FE_SERVER_MARK_RULE_IDS],
+  feWebStorage: [checkFeWebStorage, FE_WEB_STORAGE_RULE_IDS],
+  feStackImport: [checkFeStackImport, FE_STACK_IMPORT_RULE_IDS],
+  feSecondI18nStack: [checkFeSecondI18nStack, FE_I18N_STACK_RULE_IDS],
+  feI18nModule: [checkFeI18nModule, FE_I18N_STACK_RULE_IDS],
+  feNavigation: [checkFeNavigation, FE_NAVIGATION_RULE_IDS],
+  feFontOwner: [checkFeFontOwner, FE_FONT_OWNER_RULE_IDS],
+  fePageMetadata: [checkFePageMetadata, FE_PAGE_METADATA_RULE_IDS],
+  feEnvOwner: [checkFeEnvOwner, FE_ENV_OWNER_RULE_IDS],
+  feWireOwner: [checkFeWireOwner, FE_WIRE_OWNER_RULE_IDS],
+  feClassNamesFile: [checkFeClassNamesFile, FE_COMPONENT_MOLD_RULE_IDS],
+  feBaseImportPair: [checkFeBaseImportPair, FE_COMPONENT_MOLD_RULE_IDS],
+  feHooksMold: [checkFeHooksMold, FE_HOOKS_MOLD_RULE_IDS],
+  feSwrOwner: [checkFeSwrOwner, FE_SWR_OWNER_RULE_IDS],
+  serverActions: [checkServerActions, SERVER_ACTION_RULE_IDS],
+};
+
 // The backend composition and data machine (R29, R32, R33, R35, R38, R39, R41, R45, R46, R47, R48, R84, R85, R86): name -> [check, the rule ids it makes truthful].
 const BACKEND_MACHINE: Record<string, MachineEntry> = {
   connectionMap: [checkConnectionMap, CONNECTION_RULE_IDS],
@@ -206,10 +278,12 @@ const BACKEND_MACHINE: Record<string, MachineEntry> = {
   testWorldFiles: [checkTestWorldFiles, TEST_WORLD_FILES_RULE_IDS],
   contractFixtureGuard: [checkContractFixtureGuard, CONTRACT_FIXTURE_GUARD_RULE_IDS],
   identity: [checkBackendIdentity, IDENTITY_RULE_IDS],
+  ...BACKEND_MOLDS,
 };
 
 // The frontend repository machine (R21, R50, R54, R55, R56, R63, R94, R106): same shape, run for a front-end repository only.
 const FRONTEND_MACHINE: Record<string, MachineEntry> = {
+  ...FRONTEND_MOLDS,
   transportOwner: [checkTransportOwner, TRANSPORT_OWNER_RULE_IDS],
   routeFilesThin: [checkRouteFilesThin, ROUTE_FILES_THIN_RULE_IDS],
   hooksAreHooks: [checkHooksAreHooks, HOOKS_ARE_HOOKS_RULE_IDS],
@@ -221,7 +295,6 @@ const FRONTEND_MACHINE: Record<string, MachineEntry> = {
   crossAppDuplicate: [checkCrossAppDuplicate, CROSS_APP_DUPLICATE_RULE_IDS],
   feSlotAllows: [checkFeSlotAllows, FE_SLOT_ALLOWS_RULE_IDS],
   i18nKeys: [checkI18nKeys, I18N_KEYS_RULE_IDS],
-  serverActions: [checkServerActions, SERVER_ACTION_RULE_IDS],
   grammarTiers: [checkGrammarTiers, COMPONENT_TIER_RULE_IDS],
 };
 
@@ -442,10 +515,12 @@ function scopeFindings({ config, context, violations, paths, surface }: ScopeInp
   const asViolation = (item: { ruleId: string }): boolean => LINT_CODES.has(item.ruleId);
   const allErrors = context.errors.filter(item => item.ruleId.startsWith('ARCH_TSCONFIG_') || !item.path || inScope(item));
   const obligations = surface === 'all' ? violations : [...violations, ...context.errors.filter(asViolation).filter(inScope)];
-  // The lint surface is what an editor can show on a line of a TypeScript file; `starci app check` keeps every other finding of the machine.
-  const onSurface = (item: Finding): boolean => surface === 'all' || onLintSurface(config.root, item) === (surface === 'lint');
+  // Standalone editors can request the lint subset. APP CHECK owns the complete graph in HFS.
+  const onSurface = (item: Finding): boolean => surface !== 'lint' || onLintSurface(config.root, item);
+  // The lint of the front end reads no generated code, and neither do the rules it handed over: nobody deletes or merges what a generator writes.
+  const generated = (item: Finding): boolean => config.kinds.includes('frontend') && /(?:^|\/)__generated__\//.test(item.path ?? '') && onLintSurface(config.root, item);
   const errors = stable(surface === 'all' ? allErrors : allErrors.filter(item => !asViolation(item)));
-  const scopedViolations = stable(obligations.filter(inScope).filter(onSurface));
+  const scopedViolations = stable(obligations.filter(inScope).filter(onSurface).filter((item) => !generated(item)));
   return { errors, scopedViolations };
 }
 
@@ -454,7 +529,7 @@ function scopeFindings({ config, context, violations, paths, surface }: ScopeInp
  * that read the whole repository to answer (clones, dead exports, repository-wide symbols); the pre-push check of the changed owners uses it.
  */
 export function checkArchitecture(options: ArchitectureCheckOptions = {}): ArchitectureCheckResult {
-  return withTypeScriptProgramRun(() => withTreeCache(() => checkArchitectureOnce(options)));
+  return withTypeScriptProgramRun(() => withTreeCache(() => withCanonicalPaths(() => checkArchitectureOnce(options))))
 }
 
 function checkArchitectureOnce({ repositoryRoot, injectedTypeScript, paths = [], base, fast = false, hfs: openedHfs, surface = 'all' }: ArchitectureCheckOptions): ArchitectureCheckResult {

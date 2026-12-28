@@ -66,6 +66,17 @@ test('what cannot be followed leaves the run without reads', async (t) => {
   assert.match(untraced((await readsOf(t, `import fs from 'node:fs'; fs.readFileSync(${JSON.stringify(outside)});\n`)).reads), /^a file outside the app and its packages/u);
 });
 
+test('a run that asked git what no key holds keeps no verdict, whatever else it did', async (t) => {
+  for (const program of [
+    "import { spawnSync } from 'node:child_process'; spawnSync('git', ['log', '-1']);",
+    "import cp from 'node:child_process'; cp.execSync('node --version'); cp.spawnSync('git', ['log', '-1']);",
+  ]) {
+    const { reads } = await readsOf(t, `${program}\n`);
+    assert.match(untraced(reads), /^git /u, program);
+    assert.ok('unstable' in reads, program);
+  }
+});
+
 test('a program that reads the text of a module it also runs is judged by that text', async (t) => {
   const { reads } = await readsOf(t, "import fs from 'node:fs'; import '@starci/kit'; fs.readFileSync('node_modules/@starci/kit/index.js');\n", KIT);
   assert.ok(marksOf(reads).includes('data\tnode_modules/@starci/kit\tindex.js'));
@@ -292,4 +303,13 @@ test('what a package is: its code, its declarations and its data, not its number
   const first = said({});
   for (const [file, text] of [['package.json', JSON.stringify({ name: 'kit', version: '1.0.1', type: 'module', dependencies: { a: '2' } })], ['src/main.mjs', '// another\nexport const a = 1;\n'], ['CHANGELOG.md', '1.0.1\n'], ['src/main.d.mts', '/** a */ export declare const a: number;\n']] as const) assert.equal(said({ [file]: text }), first, file);
   for (const [file, text] of [['src/main.mjs', 'export const a = 2;\n'], ['runtime/list.yaml', 'a: 2\n'], ['src/main.d.mts', 'export declare const a: string;\n'], ['src/new.mjs', 'export {};\n']] as const) { assert.notEqual(said({ [file]: text }), first, file); fs.rmSync(path.join(root, 'src/new.mjs'), { force: true }); }
+});
+
+test('which of a folder\'s files git ignores is held by the tracked names of that folder and the ignore files', async (t) => {
+  const ask = "import { spawnSync } from 'node:child_process'; spawnSync('git', ['-C', 'packages/x', 'check-ignore', '--stdin', '-z'], { input: 'a.ts\\0' });";
+  const { reads } = await readsOf(t, `${ask}\n`, { 'packages/x/a.ts': 'export {};\n' });
+  assert.ok(marksOf(reads).includes('tracked\tpackages/x'), JSON.stringify(reads));
+  // a path asked by argument is another question
+  const other = await readsOf(t, "import { spawnSync } from 'node:child_process'; spawnSync('git', ['check-ignore', '-q', 'a.ts']);\n");
+  assert.ok('unstable' in other.reads);
 });

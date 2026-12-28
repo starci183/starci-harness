@@ -2,17 +2,14 @@
 // Hide build artifacts (runtime/scripts/hfs/program-artifacts.mts) so the program is the one a clean checkout builds. It is TypeScript's own command line
 // (`executeCommandLine` of the app's typescript, the same code the bin runs), over a system whose directory listing leaves the hidden files out; the
 // tsconfig is read where it lies, so `extends`, `${configDir}`, the type roots and every relative option resolve exactly as under the bin.
-// argv: <typescript module> <JSON file of the absolute paths to hide> <tsc arguments...>
+// argv: <typescript module> <JSON file of the absolute paths to hide> [--diagnostics-only] <tsc arguments...>
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import type * as TypeScript from 'typescript';
 import { directoryDigest, entryDigest } from './tsc-resolution.mjs';
 
-const comparable = (file: string): string => {
-  const resolved = path.resolve(file).split(path.sep).join('/');
-  return process.platform === 'win32' ? resolved.toLowerCase() : resolved;
-};
+import { comparable, checkSources } from './source-program.mjs';
 
 const [typescript, hiddenFile, ...args] = process.argv.slice(2);
 if (typescript === undefined || hiddenFile === undefined) {
@@ -30,11 +27,11 @@ const remember = (file: string, found: boolean, directory = false): boolean => {
   if (!found) note(file, 'missing', directory);
   return found;
 };
-// TypeScript exits through sys.exit, including on a normal diagnostic.
-process.once('exit', () => fs.writeFileSync(hiddenFile, JSON.stringify(Object.fromEntries([...resolution.keys()].sort().map((key) => [key, resolution.get(key)])))));
-const system: TypeScript.System = {
-  ...ts.sys,
-  args,
+// A local file diagnostic never produces a reusable verdict, so it needs no resolution trace.
+const record = args[0] !== '--diagnostics-only';
+if (!record) args.shift();
+else process.once('exit', () => fs.writeFileSync(hiddenFile, JSON.stringify(Object.fromEntries([...resolution.keys()].sort().map((key) => [key, resolution.get(key)])))));
+const probes: Partial<TypeScript.System> = record ? {
   readFile: (file, encoding) => {
     const text = ts.sys.readFile(file, encoding);
     if (path.basename(file) === 'package.json') note(file, text === undefined ? 'missing' : entryDigest(text));
@@ -47,6 +44,16 @@ const system: TypeScript.System = {
     note(folder, directoryDigest(names), true);
     return names;
   },
+} : {};
+const system: TypeScript.System = {
+  ...ts.sys,
+  args,
+  ...probes,
   readDirectory: (...input) => ts.sys.readDirectory(...input).filter((file) => !hidden.has(comparable(file))),
 };
-ts.executeCommandLine(system, () => undefined, args);
+const selection = path.join(path.dirname(hiddenFile), 'selected.json');
+if (!record && args[0] === '-p' && args[1] && fs.existsSync(selection)) {
+  const report = checkSources(ts, system, args[1], selection);
+  process.stdout.write(report.stdout);
+  process.exitCode = report.status;
+} else ts.executeCommandLine(system, () => undefined, args);

@@ -10,6 +10,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { USAGE, main, VERBS } from './main.mjs';
 
+test('the published entry ships every sibling module it loads, including worker-only imports', () => {
+  const published = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).files as string[];
+  const modules = new Set(['main.mjs']);
+  for (const name of modules) {
+    const text = fs.readFileSync(new URL(name, import.meta.url), 'utf8');
+    for (const match of text.matchAll(/(?:from\s+|import\s*\(\s*|import\s+)['"]\.\/([a-z0-9-]+\.mjs)['"]/gu)) modules.add(match[1]!);
+  }
+  assert.deepEqual([...modules].filter(name => !published.includes('src/' + name)), []);
+});
+
 test('the app implementation loads with no installed dependency and refuses a missing verb with its usage', async () => {
   let err = '';
   const code = await main([], { stdout: () => {}, stderr: (s) => { err += s; } });

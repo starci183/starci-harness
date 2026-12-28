@@ -7,10 +7,9 @@ import { appDeclaration } from "../fixtures/app.ts"
 import { at, BE_DECLARATION, ruleTester, TYPED_ROOT } from "../fixtures/typed/tester.ts"
 import { hfsFromDeclaration } from "./lib/hfs.ts"
 import { catchMustAccount } from "./error-handling.ts"
-import { noUntypedBody, publicNeedsReason } from "./default-deny.ts"
-import { noAuthUseGuards, noGuardInjectsGuard } from "./authorization.ts"
-import { configParsedInMain, noDirectEnvRead, secretCompareTimingSafe } from "./config-owner.ts"
-import { noErrorWordingAsLogIdentity, noFrameworkLogger, noInterpolatedLogMessage } from "./observability.ts"
+import { noUntypedBody } from "./default-deny.ts"
+import { configParsedInMain, secretCompareTimingSafe } from "./config-owner.ts"
+import { noErrorWordingAsLogIdentity, noInterpolatedLogMessage } from "./observability.ts"
 import { authDoorStrictRateTier, inputBounded, noOffsetPagination } from "./input-bounds.ts"
 
 const SERVICE = at("src/modules/domain/plan/plan.service.ts")
@@ -45,10 +44,6 @@ test(`R40 logger valid and invalid cases`, () => {
           valid: [{ filename: SERVICE, code: "try { work() } catch (error) { throw error }" }],
           invalid: [{ filename: SERVICE, code: "try { work() } catch (error) {}", errors: [{ messageId: "empty" }] }],
       })
-      tester.run("no-framework-logger", noFrameworkLogger, {
-          valid: [{ filename: ORDER, code: "import { Injectable } from '@nestjs/common'" }],
-          invalid: [{ filename: ORDER, code: "import { Injectable, Logger } from '@nestjs/common'", errors: [{ messageId: "imported" }] }],
-      })
       tester.run("no-interpolated-log-message", noInterpolatedLogMessage, {
           valid: [{ filename: ORDER, code: LOGGING + "logger.info(OrderLogEvent.CheckoutRetried, { orderId })" }],
           invalid: [{ filename: ORDER, code: LOGGING + "logger.info(`Checkout ${orderId} failed`)", errors: [{ messageId: "notEvent" }] }],
@@ -65,18 +60,6 @@ test(`R40 logger valid and invalid cases`, () => {
       tester.run("no-untyped-body", noUntypedBody, {
           valid: [{ filename: CONTROLLER, code: "class C { create(@Body() body: CreatePlanRequest) {} }" }],
           invalid: [{ filename: CONTROLLER, code: "class C { create(@Body() body: unknown) {} }", errors: [{ messageId: "untyped" }] }],
-      })
-      tester.run("public-needs-reason", publicNeedsReason, {
-          valid: [{ filename: CONTROLLER, code: 'import { PublicReason } from "@modules/domain/identity"\nclass C { @Public({ reason: PublicReason.Health }) hook() {} }' }],
-          invalid: [{ filename: CONTROLLER, code: "class C { @Public() hook() {} }", errors: [{ messageId: "reason" }] }],
-      })
-      tester.run("no-auth-use-guards", noAuthUseGuards, {
-          valid: [{ filename: CONTROLLER, code: "class C { @Roles('admin') list() {} }" }],
-          invalid: [{ filename: CONTROLLER, code: "class C { @UseGuards(AuthGuard) list() {} }", errors: [{ messageId: "useGuards" }] }],
-      })
-      tester.run("no-guard-injects-guard", noGuardInjectsGuard, {
-          valid: [{ filename: CONTROLLER, code: "class AuthGuard implements CanActivate { constructor(private readonly reflector: Reflector) {} }" }],
-          invalid: [{ filename: CONTROLLER, code: "class AuthGuard implements CanActivate { constructor(private readonly credentials: CredentialGuard) {} }", errors: [{ messageId: "guardInGuard" }] }],
       })
       tester.run("secret-compare-timing-safe", secretCompareTimingSafe, {
           valid: [
@@ -107,10 +90,6 @@ test(`R40 logger valid and invalid cases`, () => {
   test(`R43 config owner valid and invalid cases`, () => {
       const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
       const tester = ruleTester({ root: TYPED_ROOT, hfs })
-      tester.run("no-direct-env-read", noDirectEnvRead, {
-          valid: [{ filename: MAIN, code: "const environment = process.env" }],
-          invalid: [{ filename: SERVICE, code: "const environment = process.env", errors: [{ messageId: "env" }] }],
-      })
       tester.run("config-parsed-in-main", configParsedInMain, {
           valid: [{ filename: MAIN, code: CONFIG + "export const options = parsePlatformConfig(env)" }],
           invalid: [{ filename: SERVICE, code: CONFIG + "export const options = parsePlatformConfig(env)", errors: [{ messageId: "parsed" }] }],

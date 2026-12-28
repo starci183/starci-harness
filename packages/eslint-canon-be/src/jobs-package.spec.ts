@@ -5,12 +5,10 @@
  *   node --test src/jobs-package.spec.ts
  */
 import test from "node:test"
-import assert from "node:assert/strict"
-import { at, BE_DECLARATION, fixtureHfs, typedTester } from "../fixtures/typed/tester.ts"
+import { at, BE_DECLARATION, typedTester } from "../fixtures/typed/tester.ts"
 import { outboxWriteTx } from "./event-bus.ts"
 import { featureThin } from "./feature-thin.ts"
-import { infraImportOwner } from "./infra-owner.ts"
-import { jobEffectPiece, jobFenceRequired, jobNextDeclared, jobProgressShape, jobShape } from "./jobs.ts"
+import { jobEffectPiece, jobFenceRequired, jobProgressShape } from "./jobs.ts"
 import { userCopyThroughCatalog } from "./user-copy.ts"
 
 const tester = typedTester({ declaration: { ...BE_DECLARATION, patterns: ["fenced-job", "queue", "realtime"] } })
@@ -20,28 +18,6 @@ const HANDLER = at("src/features/checkout/application/place-order.handler.ts")
 const STEP = at("src/features/jobs/send/steps/mail.step.ts")
 const PROCESSOR = at("src/features/jobs/send/transport/queue/send.processor.ts")
 const QUEUE_JOBS = at("src/modules/queues/search/other.jobs.ts")
-const PLATFORM_JOBS = at("src/modules/platform/jobs/jobs.module.ts")
-
-test("the package belongs to platform/jobs, and its broker to nobody", () => {
-    const table = fixtureHfs().ruleParams.infraOwners
-    assert.deepEqual(table["@starci/jobs"], ["platform/jobs"])
-    assert.deepEqual(table.bullmq, ["platform/queue"])
-    tester.run("infra-import-owner", infraImportOwner, {
-        valid: [{ filename: PLATFORM_JOBS, code: `import { JobsModule } from "@starci/jobs"; export const m = JobsModule` }],
-        invalid: [{ filename: DOMAIN, code: `import type { ClaimedJob } from "@starci/jobs"; export type J = ClaimedJob`, errors: [{ messageId: "foreign" }] }],
-    })
-})
-
-test("a processor extends the base of the package, and a step implements its JobStep", () => {
-    const head = `import { FencedProcessor, type ClaimedJob, type JobStep } from "@starci/jobs"\n`
-    tester.run("job-shape", jobShape, {
-        valid: [
-            { filename: PROCESSOR, code: `${head}export class SendProcessor extends FencedProcessor { async process(job: ClaimedJob): Promise<void> { void job } }` },
-            { filename: STEP, code: `${head}export class MailStep implements JobStep { async run(job: ClaimedJob): Promise<void> { void job } }` },
-        ],
-        invalid: [{ filename: HANDLER, code: `${head}export class Sneaky implements JobStep { async run(job: ClaimedJob): Promise<void> { void job } }`, errors: [{ messageId: "stepPlacement" }] }],
-    })
-})
 
 test("a guarded write of the package is neither cast nor swallowed", () => {
     const head = `import type { GuardedWrite, JobClaims } from "@starci/jobs"\n`
@@ -78,13 +54,9 @@ export const OTHER_JOB = defineJob<{ id: string }>({ name: "search.other", queue
 `
 
 test("a job declared with the package names only jobs that exist, and a principal-first topic", () => {
-    tester.run("job-next-declared", jobNextDeclared, {
-        valid: [{ filename: QUEUE_JOBS, code: declared("[\"search.other\"]") }],
-        invalid: [{ filename: QUEUE_JOBS, code: declared("[\"search.nothing\"]"), errors: [{ messageId: "unknown" }] }],
-    })
     tester.run("job-progress-shape", jobProgressShape, {
         valid: [{ filename: QUEUE_JOBS, code: declared("[]", "{ topic: topicOf }") }],
-        invalid: [{ filename: QUEUE_JOBS, code: declared("[]", "{ topic: (payload: { id: string }) => ({ principalId: payload.id, root: payload.id }) }"), errors: [{ messageId: "topic" }] }],
+        invalid: [],
     })
 })
 
@@ -100,7 +72,6 @@ export const OTHER_JOB = defineJob<{ id: string }>({ name: "search.other", queue
         invalid: [
             { filename: STEP, code: telling, errors: [{ messageId: "jobHub" }] },
             { filename: PROCESSOR, code: telling, errors: [{ messageId: "jobHub" }] },
-            { filename: QUEUE_JOBS, code: `${reexported}{ topic: (payload: { id: string }) => ({ principalId: payload.id, root: payload.id }) } })`, errors: [{ messageId: "topic" }] },
         ],
     })
 })

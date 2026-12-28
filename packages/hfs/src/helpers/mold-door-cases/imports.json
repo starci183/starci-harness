@@ -1,0 +1,3003 @@
+[
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export class R { constructor(@InjectCommandBus() private readonly commandBus: CommandBus) {} @Mutation(() => String, { name: \"place\" }) async place() { return this.commandBus.execute(new Place()) } }"
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export class R { constructor(@InjectQueryBus() private readonly q: QueryBus, @InjectCommandBus() readonly c: CommandBus) {} @GqlQuery(() => String) async ask() { return this.q.execute(new Ask()) } }"
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/http/pay.controller.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Controller() export class C { constructor(@InjectCommandBus() private readonly bus: CommandBus, private readonly locale: RequestLocale) {} @Post() async pay() { return this.bus.execute(new Place()) } }"
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/cli/seed.cli.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\nexport class S { constructor(private readonly bus: CommandBus) {} async run() { await this.bus.execute(new Place()) } }"
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\nimport { toCommand, toView } from \"./place.mapper\"\n@Resolver() export class R { constructor(@InjectCommandBus() private readonly commandBus: CommandBus) {} @Mutation(() => String) async place(input: string) { const command = toCommand(input); return toView(await this.commandBus.execute(command)) } }"
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/http/session.guard.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\nexport class G { canActivate(x: number) { if (x > 1) { return true } return x ? Date.now() > 1 : false } }"
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/message/paid.consumer.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\nimport { Module } from \"@nestjs/common\"\nimport type { OnModuleInit } from \"@nestjs/common\"\ninterface Registry { add(x: object): void }\n@Module({})\nexport class PlanMessageModule implements OnModuleInit { constructor(private readonly registry: Registry) {} onModuleInit(): void { this.registry.add({}) } }"
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/dto/place-order.input.ts",
+  "code": "import { Field } from \"@nestjs/graphql\"\nexport class PlaceInput { @Field() name!: string }"
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\nexport class S { constructor(private readonly em: EntityManager) {} go() { return 1 } }"
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/message/paid.consumer.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\ninterface Registry { add(x: object): void }\nexport class PlanMessageModule { constructor(private readonly registry: Registry) {} onModuleInit(): void { this.registry.add({}) } }",
+  "ids": [
+   "injects",
+   "none",
+   "call"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export class R { constructor(private readonly orders: OrderService, private readonly bus: CommandBus) {} @Mutation(() => String) place() { return this.bus.execute(new Place()) } }",
+  "ids": [
+   "injects"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export class R { constructor(private readonly em: EntityManager, private readonly bus: CommandBus) {} @Mutation(() => String) place() { return this.bus.execute(new Place()) } }",
+  "ids": [
+   "injects"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export class R { @Inject(\"X\") private readonly orders!: OrderService; constructor(private readonly bus: CommandBus) {} @Mutation(() => String) place() { return this.bus.execute(new Place()) } }",
+  "ids": [
+   "injects"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\nclass Fake { execute(x: unknown) { return x } }\n@Resolver() export class R { constructor(private readonly bus: Fake) {} @Mutation(() => String) place() { return this.bus.execute(1) } }",
+  "ids": [
+   "injects",
+   "none",
+   "call"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export class R { constructor(private readonly locale: RequestLocale, private readonly bus: CommandBus) {} @Mutation(() => String) place() { return this.bus.execute(new Place()) } }",
+  "ids": [
+   "injects"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export class R { constructor(private readonly bus) {} @Mutation(() => String) place() { return this.bus.execute(new Place()) } }",
+  "ids": [
+   "injects",
+   "none",
+   "call"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export class R { constructor(private readonly bus: CommandBus) {} @Mutation(() => String) place() { return 1 } }",
+  "ids": [
+   "none"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export class R { constructor(private readonly bus: CommandBus, private readonly q: QueryBus) {} @Mutation(() => String) async place() { await this.q.execute(new Ask()); return this.bus.execute(new Place()) } }",
+  "ids": [
+   "many"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/http/pay.controller.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Controller() export class C { constructor(private readonly bus: CommandBus) {} @Get() list() { return 1 } }",
+  "ids": [
+   "none"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/message/paid.consumer.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\nexport class C { constructor(private readonly bus: CommandBus) {} async handle() { return 1 } }",
+  "ids": [
+   "none"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export class R { constructor(private readonly bus: CommandBus) {} @Mutation(() => String) place(flag: boolean) { if (flag) { return \"\" } return this.bus.execute(new Place()) } }",
+  "ids": [
+   "branch"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export class R { constructor(private readonly bus: CommandBus) {} @Mutation(() => String) place(flag: boolean) { return this.bus.execute(flag ? new Place() : new Place()) } }",
+  "ids": [
+   "branch"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export class R { constructor(private readonly bus: CommandBus) {} @Mutation(() => String) place(id?: string) { return this.bus.execute(new Place(id ?? \"x\")) } }",
+  "ids": [
+   "branch"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export class R { constructor(private readonly bus: CommandBus) {} @Mutation(() => String) place(a: boolean, b: boolean) { return this.bus.execute(new Place(a && b || a)) } }",
+  "ids": [
+   "branch",
+   "branch"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export class R { constructor(private readonly bus: CommandBus) {} @Mutation(() => String) async place() { try { return await this.bus.execute(new Place()) } catch { throw new Error(\"x\") } } }",
+  "ids": [
+   "branch",
+   "branch"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export class R { constructor(private readonly bus: CommandBus) {} @Mutation(() => String) place(ids: string[]) { for (const id of ids) { void id } return this.bus.execute(new Place()) } }",
+  "ids": [
+   "branch"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export class R { constructor(private readonly bus: CommandBus) {} @Mutation(() => String) place(kind: string) { switch (kind) { default: break } return this.bus.execute(new Place()) } }",
+  "ids": [
+   "branch"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\nimport { normalise } from \"./normalise.helper\"\n@Resolver() export class R { constructor(private readonly bus: CommandBus) {} @Mutation(() => String) place(raw: string) { return this.bus.execute(new Place(normalise(raw))) } }",
+  "ids": [
+   "call"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export class R { constructor(private readonly bus: CommandBus) {} @Mutation(() => String) place(raw: string) { return this.bus.execute(new Place(JSON.parse(raw))) } }",
+  "ids": [
+   "call"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export class R { constructor(private readonly bus: CommandBus) {} @Mutation(() => String) place(raw: string[]) { return this.bus.execute(new Place(raw.map((x) => x))) } }",
+  "ids": [
+   "call"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/message/paid.consumer.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\nexport class C { constructor(private readonly bus: CommandBus) {} async handle() { await this.bus.execute(new Place()); this.helper() } private helper() { return 1 } }",
+  "ids": [
+   "call"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/message/paid.consumer.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\nexport class C { constructor(private readonly bus: CommandBus) {} async handle(x: number) { await this.bus.execute(new Place()) } private pick(x: number) { return x > 1 ? 1 : 2 } }",
+  "ids": [
+   "branch"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/http/pay.controller.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Controller() export class C { constructor(private readonly bus: CommandBus) {} @Post() async pay() { await this.bus.execute(new Place()) } }",
+  "ids": [
+   "noReturn"
+  ]
+ },
+ {
+  "rule": "door-lives-in-features",
+  "file": "src/features/api/plan/transport/http/pay.controller.ts",
+  "code": "import { Controller } from \"@nestjs/common\"\n@Controller() export class C {}"
+ },
+ {
+  "rule": "door-lives-in-features",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "const Controller = () => (t: unknown) => t\n@Controller() export class C {}"
+ },
+ {
+  "rule": "door-lives-in-features",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "export class C {}"
+ },
+ {
+  "rule": "door-lives-in-features",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { Controller } from \"@nestjs/common\"\n@Controller() export class C {}",
+  "ids": [
+   "wrongSlot"
+  ]
+ },
+ {
+  "rule": "door-lives-in-features",
+  "file": "src/modules/platform/graphql/graphql.module.ts",
+  "code": "import { Controller } from \"@nestjs/common\"\n@Controller(\"health\") export class C {}",
+  "ids": [
+   "wrongSlot"
+  ]
+ },
+ {
+  "rule": "door-lives-in-features",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Controller } from \"@nestjs/common\"\n@Controller() export class C {}",
+  "ids": [
+   "wrongSlot"
+  ]
+ },
+ {
+  "rule": "door-lives-in-features",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { Controller as Door } from \"@nestjs/common\"\n@Door() export class C {}",
+  "ids": [
+   "wrongSlot"
+  ]
+ },
+ {
+  "rule": "door-lives-in-features",
+  "file": "src/features/webhooks/payment/transport/http/payment.webhook.ts",
+  "code": "import { Controller } from \"@nestjs/common\"\n@Controller() export class C {}"
+ },
+ {
+  "rule": "door-lives-in-features",
+  "file": "src/features/realtime/orders/transport/websocket/orders.gateway.ts",
+  "code": "import { Controller } from \"@nestjs/common\"\n@Controller() export class C {}",
+  "ids": [
+   "wrongSlot"
+  ]
+ },
+ {
+  "rule": "door-lives-in-features",
+  "file": "src/features/realtime/orders/transport/sse/orders.controller.ts",
+  "code": "import { Controller } from \"@nestjs/common\"\n@Controller() export class C {}"
+ },
+ {
+  "rule": "door-lives-in-features",
+  "file": "src/features/realtime/orders/transport/graphql/orders.subscription.ts",
+  "code": "import { Controller } from \"@nestjs/common\"\n@Controller() export class C {}",
+  "ids": [
+   "wrongSlot"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/webhooks/payment/transport/http/payment.webhook.ts",
+  "code": "import { Controller, Post } from \"@nestjs/common\"\n@Controller() export class C { @Post() receive() { this.payments.accept(1) } }"
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { x } from \"@modules/platform/cqrs\"\nexport { x }"
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { x } from \"@modules/domain/order\"\nexport { x }"
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { x } from \"@features/api/plan\"\nexport { x }"
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { x } from \"features\"\nexport { x }"
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { x } from \"@features/api/plan\"\nexport { x }",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { x } from \"../../../features/api/plan\"\nexport { x }",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/platform/graphql/graphql.module.ts",
+  "code": "export { x } from \"@features/api/plan\"",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/integrations/beta-pay/beta-pay.client.ts",
+  "code": "export const load = () => import(\"@features/api/plan\")",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "const plan = require(\"@features/api/plan\")\nexport { plan }",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/features/api/plan/application/place-order.handler.ts",
+  "code": "import { CommandBus, CommandHandler, QueryBus } from \"@nestjs/cqrs\"\nexport const x = [CommandBus, CommandHandler, QueryBus]"
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { EventBus } from \"@modules/platform/event-bus\"\n  export const x = EventBus"
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/features/api/plan/application/place-order.handler.ts",
+  "code": "class EventBus {}\nexport const x = new EventBus()"
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { Module } from \"@nestjs/common\"\nexport const x = Module"
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "class EventEmitter {}\nexport const x = new EventEmitter()"
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "export class Seen { private readonly ids = new Set<string>()\n mark(id: string) { this.ids.add(id) } }"
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "export class Runner { run(work: () => void) { work() } }"
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { Observable } from \"rxjs\"\nexport const stream = (): Observable<number> | null => null"
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { EventEmitter } from \"events\"\nexport class TransitionEmitter { private readonly emitter = new EventEmitter() }",
+  "ids": [
+   "bus"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { EventEmitter } from \"events\"\nexport class Feed extends EventEmitter {}",
+  "ids": [
+   "bus"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { EventEmitter as Node } from \"events\"\nexport const bus = new Node()",
+  "ids": [
+   "bus"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { Subject } from \"rxjs\"\nexport class Changes { readonly stream = new Subject<string>() }",
+  "ids": [
+   "bus"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { BehaviorSubject } from \"rxjs\"\nexport const state = new BehaviorSubject<number>(0)",
+  "ids": [
+   "bus"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "export class Listeners { private readonly listeners = new Set<(id: string) => void>()\n on(listener: (id: string) => void) { this.listeners.add(listener) } }",
+  "ids": [
+   "registry"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "export class Hooks { private handlers: Array<() => void> = []\n subscribe(callback: () => void) { this.handlers.push(callback) } }",
+  "ids": [
+   "registry"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/features/api/plan/application/place-order.handler.ts",
+  "code": "import { EventBus } from \"@nestjs/cqrs\"\nexport const x = EventBus",
+  "ids": [
+   "event"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/features/api/plan/application/place-order.handler.ts",
+  "code": "import { EventsHandler } from \"@nestjs/cqrs\"\nexport const x = EventsHandler",
+  "ids": [
+   "event"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/features/api/plan/application/place-order.handler.ts",
+  "code": "import type { IEventHandler } from \"@nestjs/cqrs\"\nexport type X = IEventHandler",
+  "ids": [
+   "event"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/features/api/plan/application/place-order.handler.ts",
+  "code": "import { EventBus as Bus } from \"@nestjs/cqrs\"\nexport const x = Bus",
+  "ids": [
+   "event"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/features/api/plan/application/place-order.handler.ts",
+  "code": "import * as cqrs from \"@nestjs/cqrs\"\nexport const x = cqrs.EventBus",
+  "ids": [
+   "event"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { EventEmitter2 } from \"@nestjs/event-emitter\"\nexport const x = EventEmitter2",
+  "ids": [
+   "event"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { OnEvent } from \"@nestjs/event-emitter\"\nexport const x = OnEvent",
+  "ids": [
+   "event"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "export * from \"@nestjs/event-emitter\"",
+  "ids": [
+   "event"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "export const load = () => import(\"@nestjs/event-emitter\")",
+  "ids": [
+   "event"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "const e = require(\"@nestjs/event-emitter\")\nexport { e }",
+  "ids": [
+   "event"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/features/api/plan/application/place-order.handler.spec.ts",
+  "code": "import { EventBus } from \"@nestjs/cqrs\"\nexport const x = EventBus",
+  "ids": [
+   "event"
+  ]
+ },
+ {
+  "rule": "cli-owner",
+  "file": "apps/cli/src/main.ts",
+  "code": "import { CommandFactory } from \"nest-commander\"\nimport { AppModule } from \"./app.module\"\nvoid CommandFactory.run(AppModule)\n"
+ },
+ {
+  "rule": "cli-owner",
+  "file": "src/features/cli/migrate/subs/run.cli.ts",
+  "code": "import { CommandRunner, SubCommand } from \"nest-commander\"\n@SubCommand({ name: \"run\" })\nexport class RunCli extends CommandRunner { async run(): Promise<void> {} }\n"
+ },
+ {
+  "rule": "cli-owner",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "export const read = (process: { argv: string[] }) => process.argv\n"
+ },
+ {
+  "rule": "cli-owner",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "export const env = process.env.NODE_ENV\n"
+ },
+ {
+  "rule": "cli-owner",
+  "file": "apps/api/src/main.ts",
+  "code": "import { CommandFactory } from \"nest-commander\"\nimport { AppModule } from \"./app.module\"\nvoid CommandFactory.run(AppModule)\n",
+  "ids": [
+   "commander"
+  ]
+ },
+ {
+  "rule": "cli-owner",
+  "file": "src/features/api/orders/application/place-order.handler.ts",
+  "code": "import { CommandRunner } from \"nest-commander\"\nexport const r = CommandRunner\n",
+  "ids": [
+   "commander"
+  ]
+ },
+ {
+  "rule": "cli-owner",
+  "file": "apps/api/src/main.ts",
+  "code": "export const migrate = process.argv[2] === \"migrate\"\n",
+  "ids": [
+   "argv"
+  ]
+ },
+ {
+  "rule": "cli-owner",
+  "file": "apps/cli/src/main.ts",
+  "code": "import { CommandFactory } from \"nest-commander\"\nimport { AppModule } from \"./app.module\"\nvoid CommandFactory.run(AppModule)\nexport const raw = globalThis.process.argv\n",
+  "ids": [
+   "argv"
+  ]
+ },
+ {
+  "rule": "cli-owner",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import yargs from \"yargs\"\nexport const y = yargs\n",
+  "ids": [
+   "parser"
+  ]
+ },
+ {
+  "rule": "cli-owner",
+  "file": "src/features/cli/migrate/subs/run.cli.ts",
+  "code": "import minimist from \"minimist\"\nexport const m = minimist\n",
+  "ids": [
+   "parser"
+  ]
+ },
+ {
+  "rule": "cli-owner",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { Command } from \"commander\"\nexport const c = Command\n",
+  "ids": [
+   "parser"
+  ]
+ },
+ {
+  "rule": "cli-owner",
+  "file": "apps/relay-cli/src/main.ts",
+  "code": "import { CommandFactory } from \"nest-commander\"\nimport { AppModule } from \"./app.module\"\nvoid CommandFactory.run(AppModule)\n"
+ },
+ {
+  "rule": "cli-owner",
+  "file": "src/features/client-cli/relay-cli/run/subs/task.cli.ts",
+  "code": "import { CommandRunner, SubCommand } from \"nest-commander\"\n@SubCommand({ name: \"run\" })\nexport class RunCli extends CommandRunner { async run(): Promise<void> {} }\n"
+ },
+ {
+  "rule": "cli-owner",
+  "file": "apps/api/src/main.ts",
+  "code": "import { CommandFactory } from \"nest-commander\"\nimport { AppModule } from \"./app.module\"\nvoid CommandFactory.run(AppModule)\n",
+  "ids": [
+   "commander"
+  ]
+ },
+ {
+  "rule": "cli-client-boundary",
+  "file": "apps/relay-cli/src/compose/cli.ts",
+  "code": "import { ClockModule } from \"@modules/platform/clock\"\nimport { RelayClientModule } from \"@modules/integrations/relay-client\"\nexport const modules = [ClockModule, RelayClientModule]\n"
+ },
+ {
+  "rule": "cli-client-boundary",
+  "file": "src/features/client-cli/relay-cli/run/subs/task.cli.ts",
+  "code": "import { RelayClient } from \"../../../../../modules/integrations/relay-client\"\nexport const client = RelayClient\n"
+ },
+ {
+  "rule": "cli-client-boundary",
+  "file": "apps/cli/src/app.module.ts",
+  "code": "import { DataSource } from \"typeorm\"\nimport { OrderService } from \"@modules/domain/order\"\nexport const parts = [DataSource, OrderService]\n"
+ },
+ {
+  "rule": "cli-client-boundary",
+  "file": "src/features/cli/migrate/subs/run.cli.ts",
+  "code": "import { MigrationRunnerService } from \"@modules/platform/database\"\nexport const runner = MigrationRunnerService\n"
+ },
+ {
+  "rule": "cli-client-boundary",
+  "file": "apps/relay-cli/src/compose/cli.ts",
+  "code": "import { OrderModule } from \"@modules/domain/order\"\nexport const modules = [OrderModule]\n",
+  "ids": [
+   "server"
+  ]
+ },
+ {
+  "rule": "cli-client-boundary",
+  "file": "src/features/client-cli/relay-cli/run/subs/task.cli.ts",
+  "code": "import { OrderService } from \"../../../../../modules/domain/order/order.service\"\nexport const service = OrderService\n",
+  "ids": [
+   "server"
+  ]
+ },
+ {
+  "rule": "cli-client-boundary",
+  "file": "apps/relay-cli/src/compose/cli.ts",
+  "code": "import { DatabaseModule } from \"@modules/platform/database\"\nexport const modules = [DatabaseModule]\n",
+  "ids": [
+   "server"
+  ]
+ },
+ {
+  "rule": "cli-client-boundary",
+  "file": "src/features/client-cli/relay-cli/run/subs/task.cli.ts",
+  "code": "import { DataSource } from \"typeorm\"\nexport const source = DataSource\n",
+  "ids": [
+   "library"
+  ]
+ },
+ {
+  "rule": "cli-client-boundary",
+  "file": "apps/relay-cli/src/compose/cli.ts",
+  "code": "import { TypeOrmModule } from \"@nestjs/typeorm\"\nimport type { Pool } from \"pg\"\nexport const parts: [unknown, Pool | null] = [TypeOrmModule, null]\n",
+  "ids": [
+   "library",
+   "library"
+  ]
+ },
+ {
+  "rule": "own-jwks-only",
+  "file": "src/modules/integrations/passport/passport.kit.ts",
+  "code": "import { AuthPrincipalVerifier } from \"@starci/auth/server\"; export const v = AuthPrincipalVerifier"
+ },
+ {
+  "rule": "own-jwks-only",
+  "file": "src/modules/domain/identity/auth.guard.ts",
+  "code": "import type { VerifyAccessToken } from \"@modules/integrations/passport\"; export type V = VerifyAccessToken"
+ },
+ {
+  "rule": "own-jwks-only",
+  "file": "src/modules/integrations/passport/passport.kit.ts",
+  "code": "import { createRemoteJWKSet } from \"jose\"; export const k = createRemoteJWKSet",
+  "ids": [
+   "forbidden"
+  ]
+ },
+ {
+  "rule": "own-jwks-only",
+  "file": "src/modules/integrations/passport/passport.kit.ts",
+  "code": "import { decodeJwt } from \"jose\"; export const d = decodeJwt",
+  "ids": [
+   "forbidden"
+  ]
+ },
+ {
+  "rule": "own-jwks-only",
+  "file": "src/modules/integrations/passport/passport.kit.ts",
+  "code": "import { jwtVerify } from \"jose\"; export const v = jwtVerify",
+  "ids": [
+   "forbidden"
+  ]
+ },
+ {
+  "rule": "own-jwks-only",
+  "file": "src/modules/domain/identity/auth.guard.ts",
+  "code": "import { jwtVerify } from \"jose\"; export const v = jwtVerify",
+  "ids": [
+   "forbidden"
+  ]
+ },
+ {
+  "rule": "no-auth-use-guards",
+  "file": "src/features/api/plan/transport/http/create-plan.controller.ts",
+  "code": "class C { @Roles('admin') list() {} }"
+ },
+ {
+  "rule": "no-auth-use-guards",
+  "file": "src/features/api/plan/transport/http/create-plan.controller.ts",
+  "code": "class C { @Get() list(@CurrentPrincipal() principal: unknown) {} }"
+ },
+ {
+  "rule": "no-auth-use-guards",
+  "file": "src/features/api/plan/transport/http/create-plan.controller.ts",
+  "code": "class C { @UseInterceptors(X) list() {} }"
+ },
+ {
+  "rule": "no-auth-use-guards",
+  "file": "src/features/api/plan/transport/http/create-plan.controller.ts",
+  "code": "class C { @UseGuards(AuthGuard) list() {} }",
+  "ids": [
+   "useGuards"
+  ]
+ },
+ {
+  "rule": "no-auth-use-guards",
+  "file": "src/features/api/plan/transport/http/create-plan.controller.ts",
+  "code": "@UseGuards(AuthGuard)\nclass C {}",
+  "ids": [
+   "useGuards"
+  ]
+ },
+ {
+  "rule": "no-auth-use-guards",
+  "file": "src/features/api/plan/transport/http/create-plan.controller.ts",
+  "code": "@UseGuards()\nclass C {}",
+  "ids": [
+   "useGuards"
+  ]
+ },
+ {
+  "rule": "no-auth-use-guards",
+  "file": "src/features/api/plan/transport/http/create-plan.controller.ts",
+  "code": "import { UseGuards as Guarded } from \"@nestjs/common\"\n@Guarded(X)\nclass C {}",
+  "ids": [
+   "useGuards"
+  ]
+ },
+ {
+  "rule": "no-auth-use-guards",
+  "file": "src/features/api/plan/transport/http/create-plan.controller.ts",
+  "code": "import * as common from \"@nestjs/common\"\n@common.UseGuards(X)\nclass C {}",
+  "ids": [
+   "useGuards"
+  ]
+ },
+ {
+  "rule": "no-auth-use-guards",
+  "file": "src/features/api/plan/transport/http/create-plan.controller.spec.ts",
+  "code": "@UseGuards(X)\nclass C {}",
+  "ids": [
+   "useGuards"
+  ]
+ },
+ {
+  "rule": "no-auth-use-guards",
+  "file": "src/modules/domain/plan/plan.service.ts",
+  "code": "@UseGuards(X)\nclass C {}",
+  "ids": [
+   "useGuards"
+  ]
+ },
+ {
+  "rule": "no-guard-injects-guard",
+  "file": "src/modules/domain/identity/auth.guard.ts",
+  "code": "class AuthGuard implements CanActivate { constructor(private readonly reflector: Reflector) {} }"
+ },
+ {
+  "rule": "no-guard-injects-guard",
+  "file": "src/modules/domain/identity/auth.guard.ts",
+  "code": "class CredentialGuard implements CanActivate { constructor(@InjectReflector() private readonly reflector: Reflector, @InjectCredentialAuthenticator() private readonly authenticator: CredentialAuthenticator) {} }"
+ },
+ {
+  "rule": "no-guard-injects-guard",
+  "file": "src/modules/domain/identity/auth.guard.ts",
+  "code": "class Registry { constructor(private readonly guard: AuthGuard) {} }"
+ },
+ {
+  "rule": "no-guard-injects-guard",
+  "file": "src/modules/domain/identity/auth.guard.ts",
+  "code": "class AuthGuard implements CanActivate { constructor(private readonly credentials: CredentialGuard) {} }",
+  "ids": [
+   "guardInGuard"
+  ]
+ },
+ {
+  "rule": "no-guard-injects-guard",
+  "file": "src/modules/domain/identity/auth.guard.ts",
+  "code": "class AuthGuard implements CanActivate { constructor(guard: CanActivate) {} }",
+  "ids": [
+   "guardInGuard"
+  ]
+ },
+ {
+  "rule": "no-guard-injects-guard",
+  "file": "src/modules/domain/identity/auth.guard.ts",
+  "code": "class AuthGuard implements CanActivate { constructor(private readonly guard: Type<CanActivate>) {} }",
+  "ids": [
+   "guardInGuard"
+  ]
+ },
+ {
+  "rule": "no-guard-injects-guard",
+  "file": "src/modules/domain/identity/auth.guard.ts",
+  "code": "class ThrottlerLikeGuard { constructor(private readonly origin: OriginGuard) {} }",
+  "ids": [
+   "guardInGuard"
+  ]
+ },
+ {
+  "rule": "no-guard-injects-guard",
+  "file": "src/modules/domain/identity/auth.guard.ts",
+  "code": "class AuthGuard implements CanActivate { constructor(@Inject(CredentialGuard) private readonly guard: unknown) {} }",
+  "ids": [
+   "guardInGuard"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import { StreamableFile, Get, Body } from \"@nestjs/common\"\nexport { StreamableFile, Get, Body }"
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import { ExpressAdapter } from \"@nestjs/platform-express\"\nexport { ExpressAdapter }"
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import { NoFilesInterceptor } from \"@nestjs/platform-express\"\nexport { NoFilesInterceptor }"
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import { NoFilesInterceptor } from \"@nestjs/platform-express/multer/interceptors/no-files.interceptor\"\nexport { NoFilesInterceptor }"
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import * as Nest from \"@nestjs/common\"\nexport const bytes = Nest.StreamableFile"
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import { createPresignedPost } from \"@aws-sdk/s3-presigned-post\"\nexport { createPresignedPost }"
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "const UploadedFile = () => \"local\"\nUploadedFile()"
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "const Nest = { UploadedFile: () => \"local\" }\nNest.UploadedFile()"
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "let Nest = await import(\"@nestjs/common\"); Nest = { UploadedFile: () => \"local\" }; Nest.UploadedFile()"
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import * as Nest from \"@nestjs/common\"\nlet alias = Nest; alias = { UploadedFile: () => \"local\" }; alias.UploadedFile()"
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import type { File } from \"./multer-like.contracts\"\nexport type { File }"
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import { x } from \"constructor\"\nexport { x }"
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import { UploadedFile as FilePayload } from \"@nestjs/common\"",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import { UploadedFiles as FilePayload } from \"@nestjs/common\"",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import { MulterModule as Upload } from \"@nestjs/platform-express\"",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import { FileInterceptor as Upload } from \"@nestjs/platform-express\"",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import { FilesInterceptor as Upload } from \"@nestjs/platform-express\"",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import { AnyFilesInterceptor as Upload } from \"@nestjs/platform-express\"",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import { FileFieldsInterceptor as Upload } from \"@nestjs/platform-express\"",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "export { UploadedFile as FilePayload } from \"@nestjs/common\"",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import * as Nest from \"@nestjs/common\"\nNest.UploadedFile()",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import * as Nest from \"@nestjs/common\"\nNest[\"UploadedFiles\"]()",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import * as Nest from \"@nestjs/common\"\nconst alias = Nest\nalias.UploadedFile()",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "const Nest = await import(\"@nestjs/common\")\nNest.UploadedFile()",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "let Nest = await import(\"@nestjs/common\")\nNest.UploadedFile()",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "let Nest = await import(\"@nestjs/common\"); Nest.UploadedFile(); Nest = { UploadedFile: () => \"local\" }",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "let Nest = { UploadedFile: () => \"local\" }; Nest = await import(\"@nestjs/common\"); Nest.UploadedFile()",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "let Nest = await import(\"@nestjs/common\"); Nest = Nest; Nest.UploadedFile()",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import * as Nest from \"@nestjs/common\"\nlet alias = Nest\nalias.UploadedFile()",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "const Nest = require(\"@nestjs/common\")\nNest.UploadedFile()",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import * as Nest from \"@nestjs/common\"\nconst { UploadedFile: file } = Nest",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import * as Nest from \"@nestjs/common\"\nNest[`UploadedFile`]()",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import * as Nest from \"@nestjs/common\"\nconst { [`UploadedFile`]: file } = Nest",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "const { FileInterceptor } = await import(\"@nestjs/platform-express\")",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "const { FileInterceptor } = await import(`@nestjs/platform-express`)",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "(await import(\"@nestjs/common\")).UploadedFile()",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "const { UploadedFile: file } = require(\"@nestjs/common\")",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import type { Options } from \"multer\"",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import upload from \"express-fileupload\"",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "export * from \"graphql-upload\"",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "export { default } from \"graphql-upload/GraphQLUpload.mjs\"",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "await import(\"graphql-upload-minimal\")",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import parser from \"@fastify/multipart\"",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import parser from \"fastify-multipart\"",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import parser from \"busboy\"",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import parser from \"formidable\"",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import parser from \"multiparty\"",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import parser from \"connect-multiparty\"",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "await import(\"@fastify/multipart/index.js\")",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "require(\"multer\")",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import upload = require(\"multer\")",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import { FileInterceptor } from \"@nestjs/platform-express/multer/interceptors/file.interceptor\"",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import { FileInterceptor } from \"@nestjs/platform-express/multer\"",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import { UploadedFile } from \"@nestjs/common/decorators/http/route-params.decorator\"",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { Injectable } from '@nestjs/common'"
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import type { Logger } from '@modules/platform/logging/logging.port'\ndeclare const logger: Logger"
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "const x = new LoggerFactory()"
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { Logger } from '@modules/domain/order/lookalike.service'\nconst wrapped = (): Logger => ({ info: () => undefined })"
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { Injectable, Logger } from '@nestjs/common'",
+  "ids": [
+   "imported"
+  ]
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { ConsoleLogger } from '@nestjs/common'",
+  "ids": [
+   "imported"
+  ]
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { Logger as NestLogger } from '@nestjs/common'\nconst logger = new NestLogger('Handler')",
+  "ids": [
+   "imported",
+   "constructed"
+  ]
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import * as common from '@nestjs/common'\nconst logger = new common.Logger('Handler')",
+  "ids": [
+   "constructed"
+  ]
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import * as common from '@nestjs/common'\nclass Mine extends common.Logger {}",
+  "ids": [
+   "extended"
+  ]
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/order.service.spec.ts",
+  "code": "import { Logger } from '@nestjs/common'",
+  "ids": [
+   "imported"
+  ]
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/platform/logging/json-logger.service.ts",
+  "code": "import { Logger } from '@nestjs/common'\nexport const inner = new Logger('adapter')"
+ },
+ {
+  "rule": "no-model-call-in-e2e",
+  "file": "src/tests/e2e/checkout/project-enroll.e2e-spec.ts",
+  "code": "import { useTestWorld } from '../../world/use-test-world'"
+ },
+ {
+  "rule": "no-model-call-in-e2e",
+  "file": "src/tests/contract/anthropic/answer.contract-spec.ts",
+  "code": "import Anthropic from '@anthropic-ai/sdk'"
+ },
+ {
+  "rule": "no-model-call-in-e2e",
+  "file": "src/tests/contract/anthropic/answer.contract-spec.ts",
+  "code": "import OpenAI from 'openai'"
+ },
+ {
+  "rule": "no-model-call-in-e2e",
+  "file": "src/features/api/checkout/application/add-to-cart.handler.ts",
+  "code": "import OpenAI from 'openai'"
+ },
+ {
+  "rule": "no-model-call-in-e2e",
+  "file": "src/tests/e2e/checkout/project-enroll.e2e-spec.ts",
+  "code": "import Anthropic from '@anthropic-ai/sdk'",
+  "ids": [
+   "provider"
+  ]
+ },
+ {
+  "rule": "no-model-call-in-e2e",
+  "file": "src/tests/e2e/checkout/project-enroll.e2e-spec.ts",
+  "code": "import OpenAI from 'openai'",
+  "ids": [
+   "provider"
+  ]
+ },
+ {
+  "rule": "no-model-call-in-e2e",
+  "file": "src/tests/e2e/checkout/project-enroll.e2e-spec.ts",
+  "code": "import { GoogleGenAI } from '@google/genai'",
+  "ids": [
+   "provider"
+  ]
+ },
+ {
+  "rule": "e2e-uses-production-transport",
+  "file": "src/tests/e2e/checkout/project-purchase.e2e-spec.ts",
+  "code": "declare const request: (app: object) => { post(path: string): { send(body: object): Promise<void> } }\ndeclare const app: object\nawait request(app).post('/graphql').send({})"
+ },
+ {
+  "rule": "e2e-uses-production-transport",
+  "file": "src/tests/e2e/checkout/project-purchase.e2e-spec.ts",
+  "code": "declare const commandBus: { execute(input: object): void }\ncommandBus.execute({})"
+ },
+ {
+  "rule": "e2e-uses-production-transport",
+  "file": "src/tests/e2e/checkout/project-purchase.e2e-spec.ts",
+  "code": "declare const checkoutWorker: { finalize(job: object): void }\ncheckoutWorker.finalize({})"
+ },
+ {
+  "rule": "e2e-uses-production-transport",
+  "file": "src/modules/domain/billing/charge.spec.ts",
+  "code": "import { StartCheckoutHandler } from '../../../features/api/checkout/application/start-checkout.handler'\ndeclare const handler: StartCheckoutHandler\nawait handler.handle()"
+ },
+ {
+  "rule": "e2e-uses-production-transport",
+  "file": "src/tests/e2e/checkout/project-purchase.e2e-spec.ts",
+  "code": "import { CommandBus } from '@nestjs/cqrs'\ndeclare const bus: CommandBus\nawait bus.execute({})",
+  "ids": [
+   "busImport",
+   "direct"
+  ]
+ },
+ {
+  "rule": "e2e-uses-production-transport",
+  "file": "src/tests/e2e/checkout/project-purchase.e2e-spec.ts",
+  "code": "import { QueryBus } from '@nestjs/cqrs'\ndeclare const unrelated: QueryBus\nawait unrelated.execute({})",
+  "ids": [
+   "busImport",
+   "direct"
+  ]
+ },
+ {
+  "rule": "e2e-uses-production-transport",
+  "file": "src/tests/e2e/checkout/project-purchase.e2e-spec.ts",
+  "code": "import { StartCheckoutHandler } from '../../../features/api/checkout/application/start-checkout.handler'\ndeclare const anything: StartCheckoutHandler\nawait anything.handle()",
+  "ids": [
+   "actor"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/place-order.e2e-spec.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\ndeclare const world: { db: { core: EntityManager } }\nexport const rows = world.db.core.find(Object)"
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/world/global-setup.ts",
+  "code": "import { PostgreSqlContainer } from \"@testcontainers/postgresql\"\nimport { DataSource } from \"typeorm\"\nexport const db = new PostgreSqlContainer(\"postgres:16\")\ndeclare const source: DataSource\nvoid source.runMigrations()\nprocess.env.CORE_DB_HOST = \"localhost\""
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/place-order.e2e-spec.ts",
+  "code": "declare const settings: { synchronize(): void }\nsettings.synchronize()\nexport const port = process.env.PORT"
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/place-order.e2e-spec.ts",
+  "code": "import { migrate } from \"../../../../apps/cli/src/main\"\nexport const run = migrate",
+  "ids": [
+   "cli"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/fixtures/order.builders.ts",
+  "code": "import { DataSource } from \"typeorm\"\nexport type S = DataSource",
+  "ids": [
+   "infra"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/integration/order/place-order.integration-spec.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\ndeclare const manager: EntityManager\nconst db = manager\nvoid db.synchronize()",
+  "ids": [
+   "call"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/contract/beta-pay/checkout.contract-spec.ts",
+  "code": "import { PostgreSqlContainer } from \"@testcontainers/postgresql\"\nexport const db = new PostgreSqlContainer(\"postgres:16\")",
+  "ids": [
+   "infra",
+   "infra"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/place-order.e2e-spec.ts",
+  "code": "process.env.CORE_DB_HOST = \"x\"",
+  "ids": [
+   "env"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/place-order.e2e-spec.ts",
+  "code": "delete process.env[\"CORE_DB_HOST\"]",
+  "ids": [
+   "env"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/place-order.e2e-spec.ts",
+  "code": "Object.assign(process.env, { A: \"1\" })",
+  "ids": [
+   "env"
+  ]
+ },
+ {
+  "rule": "e2e-uses-production-transport",
+  "file": "src/tests/e2e/checkout/project-purchase.e2e-spec.ts",
+  "code": "declare const request: (app: object) => { post(path: string): { send(body: object): Promise<void> } }\ndeclare const app: object\nawait request(app).post('/graphql').send({})"
+ },
+ {
+  "rule": "e2e-uses-production-transport",
+  "file": "src/tests/e2e/checkout/project-purchase.e2e-spec.ts",
+  "code": "import { CommandBus } from '@nestjs/cqrs'\ndeclare const bus: CommandBus\nawait bus.execute({})",
+  "ids": [
+   "busImport",
+   "direct"
+  ]
+ },
+ {
+  "rule": "no-model-call-in-e2e",
+  "file": "src/tests/e2e/checkout/project-purchase.e2e-spec.ts",
+  "code": "import { useTestWorld } from '../../world/use-test-world'\nconst world = useTestWorld()"
+ },
+ {
+  "rule": "no-model-call-in-e2e",
+  "file": "src/tests/e2e/checkout/project-purchase.e2e-spec.ts",
+  "code": "import Anthropic from '@anthropic-ai/sdk'",
+  "ids": [
+   "provider"
+  ]
+ },
+ {
+  "rule": "door-lives-in-features",
+  "file": "src/features/api/plan/transport/http/pay.controller.ts",
+  "code": "import { Controller, Get } from \"@nestjs/common\";@Controller(\"orders\") export class C { @Get() list() { return 1; } }"
+ },
+ {
+  "rule": "door-lives-in-features",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { Controller, Get } from \"@nestjs/common\";@Controller(\"orders\") export class C { @Get() list() { return 1; } }",
+  "ids": [
+   "wrongSlot"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { x } from \"@modules/domain/order\"; export { x };"
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { x } from \"@features/api/plan\"; export { x };",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { CommandBus } from \"@nestjs/cqrs\"; import { Mutation, Resolver } from \"@nestjs/graphql\";@Resolver() export class R { constructor(private readonly bus: CommandBus) {} @Mutation(() => String) place() { return this.bus.execute(new Place()); } }"
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { CommandBus } from \"@nestjs/cqrs\"; import { Mutation, Resolver } from \"@nestjs/graphql\";@Resolver() export class R { constructor(private readonly bus: CommandBus) {} @Mutation(() => String) place() { return 1; } }",
+  "ids": [
+   "none"
+  ]
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { Injectable } from '@nestjs/common'"
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { Injectable, Logger } from '@nestjs/common'",
+  "ids": [
+   "imported"
+  ]
+ },
+ {
+  "rule": "no-auth-use-guards",
+  "file": "src/features/api/plan/transport/http/create-plan.controller.ts",
+  "code": "class C { @Roles('admin') list() {} }"
+ },
+ {
+  "rule": "no-auth-use-guards",
+  "file": "src/features/api/plan/transport/http/create-plan.controller.ts",
+  "code": "class C { @UseGuards(AuthGuard) list() {} }",
+  "ids": [
+   "useGuards"
+  ]
+ },
+ {
+  "rule": "no-guard-injects-guard",
+  "file": "src/features/api/plan/transport/http/create-plan.controller.ts",
+  "code": "class AuthGuard implements CanActivate { constructor(private readonly reflector: Reflector) {} }"
+ },
+ {
+  "rule": "no-guard-injects-guard",
+  "file": "src/features/api/plan/transport/http/create-plan.controller.ts",
+  "code": "class AuthGuard implements CanActivate { constructor(private readonly credentials: CredentialGuard) {} }",
+  "ids": [
+   "guardInGuard"
+  ]
+ },
+ {
+  "rule": "cli-owner",
+  "file": "apps/cli/src/main.ts",
+  "code": "import { CommandFactory } from \"nest-commander\"; import { AppModule } from \"./app.module\"; void CommandFactory.run(AppModule);"
+ },
+ {
+  "rule": "cli-owner",
+  "file": "src/features/cli/migrate/subs/run.cli.ts",
+  "code": "import { SubCommand, CommandRunner } from \"nest-commander\"; @SubCommand({ name: \"run\" }) export class RunCli extends CommandRunner { async run(): Promise<void> {} }"
+ },
+ {
+  "rule": "cli-owner",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "export const mode = process.env.NODE_ENV;"
+ },
+ {
+  "rule": "cli-owner",
+  "file": "apps/api/src/main.ts",
+  "code": "import { CommandFactory } from \"nest-commander\"; import { AppModule } from \"./app.module\"; void CommandFactory.run(AppModule);",
+  "ids": [
+   "commander"
+  ]
+ },
+ {
+  "rule": "cli-owner",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "export const args = process.argv;",
+  "ids": [
+   "argv"
+  ]
+ },
+ {
+  "rule": "cli-owner",
+  "file": "src/features/cli/migrate/subs/run.cli.ts",
+  "code": "import minimist from \"minimist\"; export const parse = minimist;",
+  "ids": [
+   "parser"
+  ]
+ },
+ {
+  "rule": "cli-client-boundary",
+  "file": "apps/relay-cli/src/compose/platform.ts",
+  "code": "import { ClockModule } from \"@modules/platform/clock\"; export const modules = [ClockModule];"
+ },
+ {
+  "rule": "cli-client-boundary",
+  "file": "apps/cli/src/compose/platform.ts",
+  "code": "import { DatabaseModule } from \"@modules/platform/database\"; export const modules = [DatabaseModule];"
+ },
+ {
+  "rule": "cli-client-boundary",
+  "file": "apps/relay-cli/src/compose/platform.ts",
+  "code": "import { DatabaseModule } from \"@modules/platform/database\"; export const modules = [DatabaseModule];",
+  "ids": [
+   "server"
+  ]
+ },
+ {
+  "rule": "cli-client-boundary",
+  "file": "src/features/client-cli/relay-cli/run/subs/task.cli.ts",
+  "code": "import { OrderService } from \"@modules/domain/order\"; export const service = OrderService;",
+  "ids": [
+   "server"
+  ]
+ },
+ {
+  "rule": "cli-client-boundary",
+  "file": "src/features/client-cli/relay-cli/run/subs/task.cli.ts",
+  "code": "import { DataSource } from \"typeorm\"; export const source = DataSource;",
+  "ids": [
+   "library"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/features/api/plan/application/place-order.handler.ts",
+  "code": "import { CommandBus } from \"@nestjs/cqrs\"; export const bus = CommandBus"
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/features/api/plan/application/place-order.handler.ts",
+  "code": "import { EventBus } from \"@nestjs/cqrs\"; export const bus = EventBus",
+  "ids": [
+   "event"
+  ]
+ },
+ {
+  "rule": "door-lives-in-features",
+  "file": "../packages/lib/src/modules/domain/order/order.service.ts",
+  "code": "import { Controller } from \"@nestjs/common\"\n@Controller() export class C {}",
+  "ids": [
+   "wrongSlot"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "../packages/lib/src/modules/domain/order/order.service.ts",
+  "code": "import { EventEmitter } from \"events\"\nexport class TransitionEmitter { private readonly emitter = new EventEmitter() }",
+  "ids": [
+   "bus"
+  ]
+ },
+ {
+  "rule": "own-jwks-only",
+  "file": "../packages/lib/src/modules/integrations/passport/passport.kit.ts",
+  "code": "import { createRemoteJWKSet } from \"jose\"; export const k = createRemoteJWKSet",
+  "ids": [
+   "forbidden"
+  ]
+ },
+ {
+  "rule": "no-auth-use-guards",
+  "file": "../packages/lib/src/features/api/plan/transport/http/create-plan.controller.ts",
+  "code": "class C { @UseGuards(AuthGuard) list() {} }",
+  "ids": [
+   "useGuards"
+  ]
+ },
+ {
+  "rule": "no-guard-injects-guard",
+  "file": "../packages/lib/src/modules/domain/identity/auth.guard.ts",
+  "code": "class AuthGuard implements CanActivate { constructor(private readonly credentials: CredentialGuard) {} }",
+  "ids": [
+   "guardInGuard"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "../packages/lib/src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import { UploadedFile as FilePayload } from \"@nestjs/common\"",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "../packages/lib/src/modules/domain/order/order.service.ts",
+  "code": "import { Injectable, Logger } from '@nestjs/common'",
+  "ids": [
+   "imported"
+  ]
+ },
+ {
+  "rule": "no-model-call-in-e2e",
+  "file": "../packages/lib/src/tests/e2e/checkout/project-enroll.e2e-spec.ts",
+  "code": "import Anthropic from '@anthropic-ai/sdk'",
+  "ids": [
+   "provider"
+  ]
+ },
+ {
+  "rule": "e2e-uses-production-transport",
+  "file": "../packages/lib/src/tests/e2e/checkout/project-purchase.e2e-spec.ts",
+  "code": "import { CommandBus } from '@nestjs/cqrs'\ndeclare const bus: CommandBus\nawait bus.execute({})",
+  "ids": [
+   "busImport",
+   "direct"
+  ]
+ },
+ {
+  "rule": "cli-owner",
+  "file": "../packages/lib/src/tool.ts",
+  "code": "export const migrate = process.argv[2] === \"migrate\"\n"
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/log-reexport-new.ts",
+  "code": "import { Logger } from \"@acme/kit\"\nexport const one = new Logger()\n",
+  "ids": [
+   "constructed"
+  ]
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/log-reexport-extends.ts",
+  "code": "import { Logger } from \"@acme/kit\"\nexport class One extends Logger {}\n",
+  "ids": [
+   "extended"
+  ]
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/log-renamed.ts",
+  "code": "import { KitLog as Other } from \"@acme/kit\"\nexport const one = new Other()\n",
+  "ids": [
+   "constructed"
+  ]
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/log-namespace-new.ts",
+  "code": "import * as kit from \"@acme/kit\"\nexport const one = new kit.Logger()\n",
+  "ids": [
+   "constructed"
+  ]
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/log-namespace-extends.ts",
+  "code": "import * as kit from \"@acme/kit\"\nexport class One extends kit.KitLog {}\n",
+  "ids": [
+   "extended"
+  ]
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/log-alias.ts",
+  "code": "import { Logger } from \"@acme/kit\"\nconst Other = Logger\nexport const one = new Other()\n",
+  "ids": [
+   "constructed"
+  ]
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/log-destructured.ts",
+  "code": "import * as kit from \"@acme/kit\"\nexport function one() { const { Logger: Other } = kit; return new Other() }\n",
+  "ids": [
+   "constructed"
+  ]
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/log-mixin.ts",
+  "code": "import { Logger } from \"@acme/kit\"\nconst mixin = <T>(value: T): T => value\nconst Other = Logger\nexport class One extends mixin(Other) {}\n",
+  "ids": [
+   "extended"
+  ]
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/log-through-barrel.ts",
+  "code": "import { AppThing } from \"./log-barrel\"\nexport const one = new AppThing()\n",
+  "ids": [
+   "constructed"
+  ],
+  "shared": true
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/log-barrel.ts",
+  "code": "export { Logger as AppThing } from \"@acme/kit\"\n",
+  "shared": true
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/log-through-star.ts",
+  "code": "import { Logger } from \"./log-star\"\nexport class One extends Logger {}\n",
+  "ids": [
+   "extended"
+  ],
+  "shared": true
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/log-star.ts",
+  "code": "export * from \"@acme/kit\"\n",
+  "shared": true
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/log-local-base-only.ts",
+  "code": "import { One } from \"./log-reexport-extends\"\nexport class Two extends One {}\nexport const two = new Two()\n"
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/bus-reexport-new.ts",
+  "code": "import { Subject } from \"@acme/kit\"\nexport const one = new Subject()\n",
+  "ids": [
+   "bus"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/bus-reexport-extends.ts",
+  "code": "import { Subject } from \"@acme/kit\"\nexport class One extends Subject {}\n",
+  "ids": [
+   "bus"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/bus-renamed.ts",
+  "code": "import { KitBus as Other } from \"@acme/kit\"\nexport const one = new Other()\n",
+  "ids": [
+   "bus"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/bus-namespace-new.ts",
+  "code": "import * as kit from \"@acme/kit\"\nexport const one = new kit.Subject()\n",
+  "ids": [
+   "bus"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/bus-namespace-extends.ts",
+  "code": "import * as kit from \"@acme/kit\"\nexport class One extends kit.KitBus {}\n",
+  "ids": [
+   "bus"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/bus-alias.ts",
+  "code": "import { Subject } from \"@acme/kit\"\nconst Other = Subject\nexport const one = new Other()\n",
+  "ids": [
+   "bus"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/bus-destructured.ts",
+  "code": "import * as kit from \"@acme/kit\"\nexport function one() { const { Subject: Other } = kit; return new Other() }\n",
+  "ids": [
+   "bus"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/bus-mixin.ts",
+  "code": "import { Subject } from \"@acme/kit\"\nconst mixin = <T>(value: T): T => value\nconst Other = Subject\nexport class One extends mixin(Other) {}\n",
+  "ids": [
+   "bus"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/bus-through-barrel.ts",
+  "code": "import { AppThing } from \"./bus-barrel\"\nexport const one = new AppThing()\n",
+  "ids": [
+   "bus"
+  ],
+  "shared": true
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/bus-barrel.ts",
+  "code": "export { Subject as AppThing } from \"@acme/kit\"\n",
+  "shared": true
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/bus-through-star.ts",
+  "code": "import { Subject } from \"./bus-star\"\nexport class One extends Subject {}\n",
+  "ids": [
+   "bus"
+  ],
+  "shared": true
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/bus-star.ts",
+  "code": "export * from \"@acme/kit\"\n",
+  "shared": true
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/bus-local-base-only.ts",
+  "code": "import { One } from \"./bus-reexport-extends\"\nexport class Two extends One {}\nexport const two = new Two()\n"
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export default class R { constructor(@InjectCommandBus() private readonly commandBus: CommandBus) {} @Mutation(() => String, { name: \"place\" }) async place() { return this.commandBus.execute(new Place()) } }"
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export default class { constructor(@InjectCommandBus() private readonly commandBus: CommandBus) {} @Mutation(() => String, { name: \"place\" }) async place() { return this.commandBus.execute(new Place()) } }"
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/message/paid.consumer.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\ninterface Registry { add(x: object): void }\nexport default class PlanMessageModule { constructor(private readonly registry: Registry) {} onModuleInit(): void { this.registry.add({}) } }",
+  "ids": [
+   "injects",
+   "none",
+   "call"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/message/paid.consumer.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\ninterface Registry { add(x: object): void }\nexport default class { constructor(private readonly registry: Registry) {} onModuleInit(): void { this.registry.add({}) } }",
+  "ids": [
+   "injects",
+   "none",
+   "call"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export default class R { constructor(private readonly orders: OrderService, private readonly bus: CommandBus) {} @Mutation(() => String) place() { return this.bus.execute(new Place()) } }",
+  "ids": [
+   "injects"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export default class { constructor(private readonly orders: OrderService, private readonly bus: CommandBus) {} @Mutation(() => String) place() { return this.bus.execute(new Place()) } }",
+  "ids": [
+   "injects"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export default class R { constructor(private readonly bus: CommandBus) {} @Mutation(() => String) place() { return 1 } }",
+  "ids": [
+   "none"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export default class { constructor(private readonly bus: CommandBus) {} @Mutation(() => String) place() { return 1 } }",
+  "ids": [
+   "none"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export default class R { constructor(private readonly bus: CommandBus, private readonly q: QueryBus) {} @Mutation(() => String) async place() { await this.q.execute(new Ask()); return this.bus.execute(new Place()) } }",
+  "ids": [
+   "many"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export default class { constructor(private readonly bus: CommandBus, private readonly q: QueryBus) {} @Mutation(() => String) async place() { await this.q.execute(new Ask()); return this.bus.execute(new Place()) } }",
+  "ids": [
+   "many"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export default class R { constructor(private readonly bus: CommandBus) {} @Mutation(() => String) place(flag: boolean) { if (flag) { return \"\" } return this.bus.execute(new Place()) } }",
+  "ids": [
+   "branch"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export default class { constructor(private readonly bus: CommandBus) {} @Mutation(() => String) place(flag: boolean) { if (flag) { return \"\" } return this.bus.execute(new Place()) } }",
+  "ids": [
+   "branch"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export default class R { constructor(private readonly bus: CommandBus) {} @Mutation(() => String) place(a: boolean, b: boolean) { return this.bus.execute(new Place(a && b || a)) } }",
+  "ids": [
+   "branch",
+   "branch"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Resolver() export default class { constructor(private readonly bus: CommandBus) {} @Mutation(() => String) place(a: boolean, b: boolean) { return this.bus.execute(new Place(a && b || a)) } }",
+  "ids": [
+   "branch",
+   "branch"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\nimport { normalise } from \"./normalise.helper\"\n@Resolver() export default class R { constructor(private readonly bus: CommandBus) {} @Mutation(() => String) place(raw: string) { return this.bus.execute(new Place(normalise(raw))) } }",
+  "ids": [
+   "call"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\nimport { normalise } from \"./normalise.helper\"\n@Resolver() export default class { constructor(private readonly bus: CommandBus) {} @Mutation(() => String) place(raw: string) { return this.bus.execute(new Place(normalise(raw))) } }",
+  "ids": [
+   "call"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/http/pay.controller.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Controller() export default class C { constructor(private readonly bus: CommandBus) {} @Post() async pay() { await this.bus.execute(new Place()) } }",
+  "ids": [
+   "noReturn"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/http/pay.controller.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends Command<string> {}\nclass Ask extends Query<string> {}\ninterface OrderService { place(): number }\n@Controller() export default class { constructor(private readonly bus: CommandBus) {} @Post() async pay() { await this.bus.execute(new Place()) } }",
+  "ids": [
+   "noReturn"
+  ]
+ },
+ {
+  "rule": "door-lives-in-features",
+  "file": "src/features/api/plan/transport/http/pay.controller.ts",
+  "code": "import { Controller } from \"@nestjs/common\"\n@Controller() export default class C {}"
+ },
+ {
+  "rule": "door-lives-in-features",
+  "file": "src/features/api/plan/transport/http/pay.controller.ts",
+  "code": "import { Controller } from \"@nestjs/common\"\n@Controller() export default class {}"
+ },
+ {
+  "rule": "door-lives-in-features",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { Controller } from \"@nestjs/common\"\n@Controller() export default class C {}",
+  "ids": [
+   "wrongSlot"
+  ]
+ },
+ {
+  "rule": "door-lives-in-features",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { Controller } from \"@nestjs/common\"\n@Controller() export default class {}",
+  "ids": [
+   "wrongSlot"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "export default class Seen { private readonly ids = new Set<string>()\n mark(id: string) { this.ids.add(id) } }"
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "export default class { private readonly ids = new Set<string>()\n mark(id: string) { this.ids.add(id) } }"
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { EventEmitter } from \"events\"\nexport default class TransitionEmitter { private readonly emitter = new EventEmitter() }",
+  "ids": [
+   "bus"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { EventEmitter } from \"events\"\nexport default class { private readonly emitter = new EventEmitter() }",
+  "ids": [
+   "bus"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "export default class Listeners { private readonly listeners = new Set<(id: string) => void>()\n on(listener: (id: string) => void) { this.listeners.add(listener) } }",
+  "ids": [
+   "registry"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "export default class { private readonly listeners = new Set<(id: string) => void>()\n on(listener: (id: string) => void) { this.listeners.add(listener) } }",
+  "ids": [
+   "registry"
+  ]
+ },
+ {
+  "rule": "cli-owner",
+  "file": "src/features/cli/migrate/subs/run.cli.ts",
+  "code": "import { CommandRunner, SubCommand } from \"nest-commander\"\n@SubCommand({ name: \"run\" })\nexport default class RunCli extends CommandRunner { async run(): Promise<void> {} }\n"
+ },
+ {
+  "rule": "cli-owner",
+  "file": "src/features/cli/migrate/subs/run.cli.ts",
+  "code": "import { CommandRunner, SubCommand } from \"nest-commander\"\n@SubCommand({ name: \"run\" })\nexport default class extends CommandRunner { async run(): Promise<void> {} }\n"
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/log-reexport-extends.ts",
+  "code": "import { Logger } from \"@acme/kit\"\nexport default class One extends Logger {}\n",
+  "ids": [
+   "extended"
+  ]
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/log-reexport-extends.ts",
+  "code": "import { Logger } from \"@acme/kit\"\nexport default class extends Logger {}\n",
+  "ids": [
+   "extended"
+  ]
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/log-local-base-only.ts",
+  "code": "import { One } from \"./log-reexport-extends\"\nexport default class Two extends One {}\nexport const two = new Two()\n"
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/log-local-base-only.ts",
+  "code": "import { One } from \"./log-reexport-extends\"\nexport default class extends One {}\nexport const two = new Two()\n"
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/features/api/gap/index.ts",
+  "code": "export const gap = 1\n",
+  "shared": true
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/features/api/gap/gap.service.ts",
+  "code": "export const gapService = 1\n",
+  "shared": true
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/reach0.ts",
+  "code": "import { gap } from \"@features/api/gap\"\nexport const x = gap\n",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/reach1.ts",
+  "code": "import { gap } from \"@features/api/gap/index\"\nexport const x = gap\n",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/reach2.ts",
+  "code": "import { gap } from \"@features/api/gap/index.js\"\nexport const x = gap\n",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/reach3.ts",
+  "code": "import { gap } from \"@features/api/gap/gap.service\"\nexport const x = gap\n",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/reach4.ts",
+  "code": "import { gap } from \"@features/api/gap/gap.service.js\"\nexport const x = gap\n",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/reach5.ts",
+  "code": "import { gap } from \"@features/api/gap/\"\nexport const x = gap\n",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/reach6.ts",
+  "code": "import { gap } from \"../../../features/api/gap\"\nexport const x = gap\n",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/reach7.ts",
+  "code": "import { gap } from \"../../../features/api/gap/index.js\"\nexport const x = gap\n",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/reach8.ts",
+  "code": "import { gap } from \"~/features/api/gap\"\nexport const x = gap\n",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/reach9.ts",
+  "code": "import { gap } from \"@gap\"\nexport const x = gap\n",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/reach10.ts",
+  "code": "import { gap } from \"@modules/../features/api/gap\"\nexport const x = gap\n",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/reach11.ts",
+  "code": "import { gap } from \"src/features/api/gap\"\nexport const x = gap\n",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/reach12.ts",
+  "code": "export * from \"@gap\"\n",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/reach13.ts",
+  "code": "export { gap } from \"~/features/api/gap\"\n",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/reach14.ts",
+  "code": "export const x = import(\"@gap\")\n",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/reach15.ts",
+  "code": "export const x = require(\"@gap\")\n",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/reach16.ts",
+  "code": "import y = require(\"@gap\")\nexport const x = y\n",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/domain/order/reach17.ts",
+  "code": "export type X = import(\"@gap\").Missing\n"
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/features/cli/seed/seed.command.ts",
+  "code": "export class SeedCommand {}\n",
+  "shared": true
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/features/cli/seed/index.ts",
+  "code": "export { SeedCommand } from \"./seed.command\"\n",
+  "shared": true
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli0.e2e-spec.ts",
+  "code": "import { SeedCommand } from \"@features/cli/seed\"\nexport const run = SeedCommand\n",
+  "ids": [
+   "cli"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli1.e2e-spec.ts",
+  "code": "import { SeedCommand } from \"@features/cli/seed/seed.command\"\nexport const run = SeedCommand\n",
+  "ids": [
+   "cli"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli2.e2e-spec.ts",
+  "code": "import { SeedCommand } from \"@features/cli/seed/seed.command.js\"\nexport const run = SeedCommand\n",
+  "ids": [
+   "cli"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli3.e2e-spec.ts",
+  "code": "import { SeedCommand } from \"~/features/cli/seed\"\nexport const run = SeedCommand\n",
+  "ids": [
+   "cli"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli4.e2e-spec.ts",
+  "code": "import { SeedCommand } from \"../../../features/cli/seed\"\nexport const run = SeedCommand\n",
+  "ids": [
+   "cli"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli5.e2e-spec.ts",
+  "code": "import { SeedCommand } from \"src/features/cli/seed\"\nexport const run = SeedCommand\n",
+  "ids": [
+   "cli"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli6.e2e-spec.ts",
+  "code": "import { SeedCommand } from \"@seed\"\nexport const run = SeedCommand\n",
+  "ids": [
+   "cli"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli7.e2e-spec.ts",
+  "code": "import * as seed from \"@seed\"\nexport const run = seed\n",
+  "ids": [
+   "cli"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli8.e2e-spec.ts",
+  "code": "import type { SeedCommand } from \"@seed\"\nexport let run: SeedCommand\n",
+  "ids": [
+   "cli"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli9.e2e-spec.ts",
+  "code": "import Seed = require(\"@seed\")\nexport const run = Seed\n"
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli10.e2e-spec.ts",
+  "code": "export const run = import(\"@seed\")\n"
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli11.e2e-spec.ts",
+  "code": "import { DataSource as D } from \"typeorm\"\nexport const run = D\n",
+  "ids": [
+   "infra"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli12.e2e-spec.ts",
+  "code": "import * as orm from \"typeorm\"\nexport const run = new orm.DataSource({})\n"
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli13.e2e-spec.ts",
+  "code": "export { DataSource } from \"typeorm\"\n"
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli14.e2e-spec.ts",
+  "code": "import { GenericContainer } from \"@testcontainers/postgresql/build\"\nexport const c = GenericContainer\n"
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/message/paid.consumer.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends (Command)<string> {}\nclass Ask extends (Query)<string> {}\ninterface OrderService { place(): number }\ninterface Registry { add(x: object): void }\nexport class PlanMessageModule { constructor(private readonly registry: Registry) {} onModuleInit(): void { ((this.registry).add)(({})) } }\nexport {}\n",
+  "ids": [
+   "injects",
+   "none",
+   "call"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends (Command)<string> {}\nclass Ask extends (Query)<string> {}\ninterface OrderService { place(): number }\n@((Resolver)()) export class R { constructor(private readonly orders: OrderService, private readonly bus: CommandBus) {} @((Mutation)(() => String)) place() { return (((this.bus).execute)((new (Place)()))) } }\nexport {}\n",
+  "ids": [
+   "injects"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends (Command)<string> {}\nclass Ask extends (Query)<string> {}\ninterface OrderService { place(): number }\n@((Resolver)()) export class R { constructor(private readonly bus: CommandBus) {} @((Mutation)(() => String)) place() { return 1 } }\nexport {}\n",
+  "ids": [
+   "none"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends (Command)<string> {}\nclass Ask extends (Query)<string> {}\ninterface OrderService { place(): number }\n@((Resolver)()) export class R { constructor(private readonly bus: CommandBus, private readonly q: QueryBus) {} @((Mutation)(() => String)) async place() { await (((this.q).execute)((new (Ask)()))); return (((this.bus).execute)((new (Place)()))) } }\nexport {}\n",
+  "ids": [
+   "many"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends (Command)<string> {}\nclass Ask extends (Query)<string> {}\ninterface OrderService { place(): number }\n@((Resolver)()) export class R { constructor(private readonly bus: CommandBus) {} @((Mutation)(() => String)) place(flag: boolean) { if (flag) { return (\"\") } return (((this.bus).execute)((new (Place)()))) } }\nexport {}\n",
+  "ids": [
+   "branch"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends (Command)<string> {}\nclass Ask extends (Query)<string> {}\ninterface OrderService { place(): number }\n@((Resolver)()) export class R { constructor(private readonly bus: CommandBus) {} @((Mutation)(() => String)) place(a: boolean, b: boolean) { return (((this.bus).execute)((new (Place)((a) && (b) || (a))))) } }\nexport {}\n",
+  "ids": [
+   "branch",
+   "branch"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/graphql/place-order.resolver.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends (Command)<string> {}\nclass Ask extends (Query)<string> {}\ninterface OrderService { place(): number }\nimport { normalise } from \"./normalise.helper\"\n@((Resolver)()) export class R { constructor(private readonly bus: CommandBus) {} @((Mutation)(() => String)) place(raw: string) { return (((this.bus).execute)((new (Place)(((normalise)((raw))))))) } }\nexport {}\n",
+  "ids": [
+   "call"
+  ]
+ },
+ {
+  "rule": "transport-is-thin",
+  "file": "src/features/api/plan/transport/http/pay.controller.ts",
+  "code": "import { Command, CommandBus, Query, QueryBus } from \"@nestjs/cqrs\"\nimport { EntityManager } from \"typeorm\"\nimport { Get, Inject, Post, Controller } from \"@nestjs/common\"\nimport { Mutation, Query as GqlQuery, Resolver } from \"@nestjs/graphql\"\nimport { InjectCommandBus, InjectQueryBus } from \"@modules/platform/cqrs/cqrs.decorators\"\nimport type { RequestLocale } from \"@modules/platform/i18n\"\nimport { unwrapOutcome } from \"@modules/platform/primitives\"\nimport { unwrapOutcome as lookalike } from \"./local\"\nclass Place extends (Command)<string> {}\nclass Ask extends (Query)<string> {}\ninterface OrderService { place(): number }\n@((Controller)()) export class C { constructor(private readonly bus: CommandBus) {} @((Post)()) async pay() { await (((this.bus).execute)((new (Place)()))) } }\nexport {}\n",
+  "ids": [
+   "noReturn"
+  ]
+ },
+ {
+  "rule": "door-lives-in-features",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { Controller } from \"@nestjs/common\"\n@((Controller)()) export class C {}\nexport {}\n",
+  "ids": [
+   "wrongSlot"
+  ]
+ },
+ {
+  "rule": "no-capability-imports-features",
+  "file": "src/modules/integrations/beta-pay/beta-pay.client.ts",
+  "code": "export const load = () => import((\"@features/api/plan\"))\nexport {}\n",
+  "ids": [
+   "reversed"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { EventEmitter } from \"events\"\nexport class TransitionEmitter { private readonly emitter = (new (EventEmitter)()) }\nexport {}\n",
+  "ids": [
+   "bus"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "export class Listeners { private readonly listeners = (new (Set)<(id: string) => void>())\n on(listener: (id: string) => void) { ((this.listeners).add)((listener)) } }\nexport {}\n",
+  "ids": [
+   "registry"
+  ]
+ },
+ {
+  "rule": "no-event-bus",
+  "file": "src/features/api/plan/application/place-order.handler.ts",
+  "code": "import { EventBus } from \"@nestjs/cqrs\"\nexport const x = (EventBus)\nexport {}\n",
+  "ids": [
+   "event"
+  ]
+ },
+ {
+  "rule": "cli-owner",
+  "file": "apps/api/src/main.ts",
+  "code": "import { CommandFactory } from \"nest-commander\"\nimport { AppModule } from \"./app.module\"\nvoid ((CommandFactory).run)((AppModule))\n\nexport {}\n",
+  "ids": [
+   "commander"
+  ]
+ },
+ {
+  "rule": "cli-owner",
+  "file": "apps/api/src/main.ts",
+  "code": "export const migrate = ((process).argv)[2] === (\"migrate\")\n\nexport {}\n",
+  "ids": [
+   "argv"
+  ]
+ },
+ {
+  "rule": "cli-owner",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import yargs from \"yargs\"\nexport const y = (yargs)\n\nexport {}\n",
+  "ids": [
+   "parser"
+  ]
+ },
+ {
+  "rule": "cli-client-boundary",
+  "file": "src/features/client-cli/relay-cli/run/subs/task.cli.ts",
+  "code": "import { OrderService } from \"../../../../../modules/domain/order/order.service\"\nexport const service = (OrderService)\n\nexport {}\n",
+  "ids": [
+   "server"
+  ]
+ },
+ {
+  "rule": "cli-client-boundary",
+  "file": "src/features/client-cli/relay-cli/run/subs/task.cli.ts",
+  "code": "import { DataSource } from \"typeorm\"\nexport const source = (DataSource)\n\nexport {}\n",
+  "ids": [
+   "library"
+  ]
+ },
+ {
+  "rule": "own-jwks-only",
+  "file": "src/modules/integrations/passport/passport.kit.ts",
+  "code": "import { createRemoteJWKSet } from \"jose\"; export const k = (createRemoteJWKSet)\nexport {}\n",
+  "ids": [
+   "forbidden"
+  ]
+ },
+ {
+  "rule": "no-auth-use-guards",
+  "file": "src/features/api/plan/transport/http/create-plan.controller.ts",
+  "code": "class C { @((UseGuards)((AuthGuard))) list() {} }\nexport {}\n",
+  "ids": [
+   "useGuards"
+  ]
+ },
+ {
+  "rule": "no-guard-injects-guard",
+  "file": "src/modules/domain/identity/auth.guard.ts",
+  "code": "class AuthGuard implements CanActivate { constructor(@((Inject)((CredentialGuard))) private readonly guard: unknown) {} }\nexport {}\n",
+  "ids": [
+   "guardInGuard"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import * as Nest from \"@nestjs/common\"\n;((Nest).UploadedFile)()\nexport {}\n",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import * as Nest from \"@nestjs/common\"\n;(Nest)[(\"UploadedFiles\")]()\nexport {}\n",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import * as Nest from \"@nestjs/common\"\nconst alias = (Nest)\n;((alias).UploadedFile)()\nexport {}\n",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "const Nest = await (import((\"@nestjs/common\")))\n;((Nest).UploadedFile)()\nexport {}\n",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "let Nest = await (import((\"@nestjs/common\")))\n;((Nest).UploadedFile)()\nexport {}\n",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "let Nest = await (import((\"@nestjs/common\"))); ((Nest).UploadedFile)(); (Nest) = ({ UploadedFile: () => \"local\" })\nexport {}\n",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "let Nest = ({ UploadedFile: () => \"local\" }); (Nest) = await (import((\"@nestjs/common\"))); ((Nest).UploadedFile)()\nexport {}\n",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "let Nest = await (import((\"@nestjs/common\"))); (Nest) = (Nest); ((Nest).UploadedFile)()\nexport {}\n",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import * as Nest from \"@nestjs/common\"\nlet alias = (Nest)\n;((alias).UploadedFile)()\nexport {}\n",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "const Nest = ((require)((\"@nestjs/common\")))\n;((Nest).UploadedFile)()\nexport {}\n",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import * as Nest from \"@nestjs/common\"\nconst { UploadedFile: file } = (Nest)\nexport {}\n",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import * as Nest from \"@nestjs/common\"\n;(Nest)[`UploadedFile`]()\nexport {}\n",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "import * as Nest from \"@nestjs/common\"\nconst { [`UploadedFile`]: file } = (Nest)\nexport {}\n",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "const { FileInterceptor } = await (import((\"@nestjs/platform-express\")))\nexport {}\n",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "const { FileInterceptor } = await (import(`@nestjs/platform-express`))\nexport {}\n",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "((await (import((\"@nestjs/common\")))).UploadedFile)()\nexport {}\n",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "const { UploadedFile: file } = ((require)((\"@nestjs/common\")))\nexport {}\n",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "await (import((\"graphql-upload-minimal\")))\nexport {}\n",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "await (import((\"@fastify/multipart/index.js\")))\nexport {}\n",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-buffered-upload",
+  "file": "src/features/api/assets/transport/graphql/mint-upload.resolver.ts",
+  "code": "(require)((\"multer\"))\nexport {}\n",
+  "ids": [
+   "buffered"
+  ]
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import { Logger as NestLogger } from '@nestjs/common'\nconst logger = (new (NestLogger)(('Handler')))\nexport {}\n",
+  "ids": [
+   "imported",
+   "constructed"
+  ]
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import * as common from '@nestjs/common'\nconst logger = (new ((common).Logger)(('Handler')))\nexport {}\n",
+  "ids": [
+   "constructed"
+  ]
+ },
+ {
+  "rule": "no-framework-logger",
+  "file": "src/modules/domain/order/order.service.ts",
+  "code": "import * as common from '@nestjs/common'\nclass Mine extends ((common).Logger) {}\nexport {}\n",
+  "ids": [
+   "extended"
+  ]
+ },
+ {
+  "rule": "e2e-uses-production-transport",
+  "file": "src/tests/e2e/checkout/project-purchase.e2e-spec.ts",
+  "code": "import { CommandBus } from '@nestjs/cqrs'\ndeclare const bus: CommandBus\nawait (((bus).execute)(({})))\nexport {}\n",
+  "ids": [
+   "busImport",
+   "direct"
+  ]
+ },
+ {
+  "rule": "e2e-uses-production-transport",
+  "file": "src/tests/e2e/checkout/project-purchase.e2e-spec.ts",
+  "code": "import { StartCheckoutHandler } from '../../../features/api/checkout/application/start-checkout.handler'\ndeclare const anything: StartCheckoutHandler\nawait (((anything).handle)())\nexport {}\n",
+  "ids": [
+   "actor"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/place-order.e2e-spec.ts",
+  "code": "import { migrate } from \"../../../../apps/cli/src/main\"\nexport const run = (migrate)\nexport {}\n",
+  "ids": [
+   "cli"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/integration/order/place-order.integration-spec.ts",
+  "code": "import type { EntityManager } from \"typeorm\"\ndeclare const manager: EntityManager\nconst db = (manager)\nvoid ((db).synchronize)()\nexport {}\n",
+  "ids": [
+   "call"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/contract/beta-pay/checkout.contract-spec.ts",
+  "code": "import { PostgreSqlContainer } from \"@testcontainers/postgresql\"\nexport const db = (new (PostgreSqlContainer)((\"postgres:16\")))\nexport {}\n",
+  "ids": [
+   "infra",
+   "infra"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/place-order.e2e-spec.ts",
+  "code": "(((process).env).CORE_DB_HOST) = (\"x\")\nexport {}\n",
+  "ids": [
+   "env"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/place-order.e2e-spec.ts",
+  "code": "delete ((process).env)[(\"CORE_DB_HOST\")]\nexport {}\n",
+  "ids": [
+   "env"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/place-order.e2e-spec.ts",
+  "code": "((Object).assign)(((process).env), ({ A: (\"1\") }))\nexport {}\n",
+  "ids": [
+   "env"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli0.e2e-spec.ts",
+  "code": "import { SeedCommand } from \"@features/cli/seed\"\nexport const run = (SeedCommand)\n\nexport {}\n",
+  "ids": [
+   "cli"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli1.e2e-spec.ts",
+  "code": "import { SeedCommand } from \"@features/cli/seed/seed.command\"\nexport const run = (SeedCommand)\n\nexport {}\n",
+  "ids": [
+   "cli"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli2.e2e-spec.ts",
+  "code": "import { SeedCommand } from \"@features/cli/seed/seed.command.js\"\nexport const run = (SeedCommand)\n\nexport {}\n",
+  "ids": [
+   "cli"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli3.e2e-spec.ts",
+  "code": "import { SeedCommand } from \"~/features/cli/seed\"\nexport const run = (SeedCommand)\n\nexport {}\n",
+  "ids": [
+   "cli"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli4.e2e-spec.ts",
+  "code": "import { SeedCommand } from \"../../../features/cli/seed\"\nexport const run = (SeedCommand)\n\nexport {}\n",
+  "ids": [
+   "cli"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli5.e2e-spec.ts",
+  "code": "import { SeedCommand } from \"src/features/cli/seed\"\nexport const run = (SeedCommand)\n\nexport {}\n",
+  "ids": [
+   "cli"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli6.e2e-spec.ts",
+  "code": "import { SeedCommand } from \"@seed\"\nexport const run = (SeedCommand)\n\nexport {}\n",
+  "ids": [
+   "cli"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli7.e2e-spec.ts",
+  "code": "import * as seed from \"@seed\"\nexport const run = (seed)\n\nexport {}\n",
+  "ids": [
+   "cli"
+  ]
+ },
+ {
+  "rule": "tests-infra-only-in-world",
+  "file": "src/tests/e2e/checkout/cli11.e2e-spec.ts",
+  "code": "import { DataSource as D } from \"typeorm\"\nexport const run = (D)\n\nexport {}\n",
+  "ids": [
+   "infra"
+  ]
+ }
+]

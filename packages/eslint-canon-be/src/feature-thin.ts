@@ -32,6 +32,7 @@ import type { TSESTree } from "@typescript-eslint/utils"
 import type { ClassNode } from "./lib/doors.ts"
 import type { Context, Node, Recommended, RuleListener, RuleModule, Rules } from "./lib/rule.ts"
 import type { HfsView } from "./lib/hfs.ts"
+import { declarationsOf, sourceFileOf } from "./lib/foreign.ts"
 
 /** A node of one of the `BRANCH_NODES` types: the visitors built over that set receive only these. */
 type BranchNode = TSESTree.IfStatement | TSESTree.SwitchStatement | TSESTree.ConditionalExpression | TSESTree.ForStatement | TSESTree.ForInStatement
@@ -178,15 +179,15 @@ export const featureThin: RuleModule = {
         /** True for an imported pure `*.mapper.ts` function, resolved through any facade re-exports to its declaration. */
         const isMapperCall = (callee: Node): boolean => {
             if (callee.type !== "Identifier" || importOf(context, callee) === null) return false
-            const declarations = aliasTarget(context, callee)?.getDeclarations() ?? []
-            return declarations.length > 0 && declarations.every((declaration) => roleOf(declaration.getSourceFile().fileName) === "mapper")
+            const declarations = declarationsOf(aliasTarget(context, callee))
+            return declarations.length > 0 && declarations.every((declaration) => roleOf(sourceFileOf(declaration).fileName) === "mapper")
         }
 
         /** True for a call `f(...)` where `f` is imported and its declaration lives outside the feature tier (a function of the modules). */
         const isModulesCall = (callee: Node): boolean => {
             if (callee.type !== "Identifier" || importOf(context, callee) === null) return false
             const symbol = aliasTarget(context, callee)
-            return (symbol?.getDeclarations() ?? []).some((declaration) => hfs.tierOf(declaration.getSourceFile().fileName) !== "feature")
+            return (declarationsOf(symbol)).some((declaration) => hfs.tierOf(sourceFileOf(declaration).fileName) !== "feature")
         }
 
         /** True when the call IS the statement it sits in: `f(...)`, `await f(...)`, `return (await) f(...)`, or the whole body of a concise arrow. */

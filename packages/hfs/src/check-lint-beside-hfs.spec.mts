@@ -15,7 +15,7 @@ const APP: Record<string, string> = {
   [`be/${FIRST}`]: verifier('first'), [`be/${SECOND}`]: verifier('second'), [`fe/${ACTION}`]: "'use server';\nexport const sendOrder = async (): Promise<null> => null;\n",
 };
 
-const RULES: Record<string, string> = { [`be/${FIRST}`]: 'starci-be/jwt-alg-pinned', [`be/${SECOND}`]: 'starci-be/jwt-alg-pinned', [`fe/${ACTION}`]: 'starci-fe/no-server-action' };
+const RULES: Record<string, string> = { [`be/${FIRST}`]: 'starci-be/jwt-alg-pinned', [`be/${SECOND}`]: 'starci-be/jwt-alg-pinned', [`fe/${ACTION}`]: 'starci-fe/no-dangerous-html' };
 /** ESLint over the fixture: each file with a fault gets the message of its rule, a file named in `unread` the one of a parser that gave up, and names no rule. */
 const eslint = (root: string, unread: readonly string[] = []): LinterRunner => async (spec) => ({
   results: askedFiles(spec).map((filePath) => {
@@ -62,14 +62,14 @@ test('lint beside the analyses drops the findings lint reports itself and no oth
   const { machine: alone } = await check(root, ['hfs']);
   for (const finding of [...JWT, SERVER_ACTION]) assert.ok(alone.includes(finding), `the machine makes ${finding}: ${alone.join('\n')}`);
   const without = (...dropped: string[]): string[] => alone.filter((finding) => !dropped.includes(finding));
-  assert.ok(without(...JWT, SERVER_ACTION).length > 0, 'the machine has findings lint knows nothing of');
+  assert.ok(without(...JWT).length > 1, 'the machine has findings lint knows nothing of');
   for (const ends of ['lint first', 'analyses first'] as const) {
     const judged = await check(root, ['lint', 'hfs'], eslint(root), ends);
-    assert.deepEqual(judged.machine, without(...JWT, SERVER_ACTION), `${ends}: lint judged every file; what is left keeps its order`);
+    assert.deepEqual(judged.machine, without(...JWT), `${ends}: lint judged every file; what is left keeps its order, the front end's finding with it`);
     assert.deepEqual(judged.lint, reported(`be/${FIRST}`, `be/${SECOND}`, `fe/${ACTION}`), `${ends}: each dropped finding is one of lint`);
 
     const unread = await check(root, ['lint', 'hfs'], eslint(root, [`be/${SECOND}`]), ends);
-    assert.deepEqual(unread.machine, without(JWT[0] as string, SERVER_ACTION), `${ends}: a file ESLint could not parse keeps the finding of the machine`);
+    assert.deepEqual(unread.machine, without(JWT[0] as string), `${ends}: a file ESLint could not parse keeps the finding of the machine`);
 
     const died = await check(root, ['lint', 'hfs'], outOfHeap(root), ends);
     assert.deepEqual(died.machine, alone, `${ends}: a lint that ran out of heap judged nothing, so nothing is dropped`);

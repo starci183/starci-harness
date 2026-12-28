@@ -13,7 +13,6 @@ import tsParser from "@typescript-eslint/parser"
 import {
   clientFetchHasSignal,
   clientMapsAuthToRefused,
-  fetchOnlyInApiClient,
   noHandTypedWire,
   noFailureCollapse,
   noSharedTransportState,
@@ -21,7 +20,7 @@ import {
   outcomeKindsExhaustive,
   rules,
 } from "./transport.ts"
-import { WEB_FE_DECLARATION, at, fixtureHfs, slotTester, typedTester, canonTester } from "../fixtures/typed/tester.ts"
+import { WEB_FE_DECLARATION, at, slotTester, typedTester, canonTester } from "../fixtures/typed/tester.ts"
 
 // Rules that read the slot of the file (fetch-only-in-api-client, ...) run under the fixture repository: two apps and the
 // shared packages, so `at("apps/web/...")` is an app file and `at("packages/shop-api/...")` the shared api package.
@@ -39,153 +38,15 @@ const PKG_CLIENT = at("packages/shop-api/src/graphql/clients/links/http.ts")
 // Other files of the API layer: an operation, a REST call, and a file of the shared api package.
 const OPERATION = at("apps/web/src/modules/api/graphql/queries/query-project.ts")
 const REST = at("apps/web/src/modules/api/rest/upload/presign.ts")
-const PKG_REST = at("packages/shop-api/src/rest/upload/presign.ts")
 const PKG_TRANSPORT = at("packages/shop-api/src/transport.ts")
-const STREAM = at("apps/web/src/modules/api/sse/clients/read-event-stream.ts")
 const GENERATED = at("apps/web/src/modules/api/graphql/__generated__/types.ts")
 // Outside the API layer.
 const HOOK = at("apps/web/src/hooks/project/useProject.ts")
 const SWR_HOOK = at("apps/web/src/hooks/swr/api/graphql/queries/useQueryProjectSwr.ts")
-const SOCKETS = at("apps/web/src/hooks/socketio/sockets.ts")
 
 test("every rule this law declares is a rule", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule?.meta && rule.create, `${name} is not a rule`)
 })
-
-test("contexts/code/fe/imports/vendor-owner.yaml: fetch is reached in the API layer and nowhere else; Apollo, axios and socket.io-client only in their homes", () => {
-  assert.doesNotThrow(() => slots.run("fetch-only-in-api-client", fetchOnlyInApiClient, {
-    valid: [
-      { filename: CLIENT, code: "const r = await fetch(url, { signal })" },
-      // a shared client in the api package is the legitimate shape of a multi-app repository
-      { filename: PKG_CLIENT, code: "const r = await fetch(url, { signal })" },
-      { filename: PKG_CLIENT, code: "const r = await globalThis.fetch(url, { signal })" },
-      // the API layer may build a Request or beacon: it owns every request
-      { filename: CLIENT, code: "const r = new Request(url, { signal })\nnavigator.sendBeacon(url, body)" },
-      // every file of the API layer is the API layer, an operation and the package's other files included
-      { filename: OPERATION, code: "const r = await fetch(url, { signal })" },
-      { filename: PKG_TRANSPORT, code: "const r = await fetch(url, { signal })" },
-      // the stream reader of server-sent events is part of the transport client layer
-      { filename: STREAM, code: "const r = await fetch(url, { signal })" },
-      { filename: at("apps/web/src/modules/api/transport.ts"), code: "const r = await fetch(url, { signal })" },
-      // the canonical libraries in their homes: Apollo in the API layer, axios in its REST calls, socket.io-client in hooks/socketio
-      { filename: CLIENT, code: "import { ApolloClient, HttpLink } from \"@apollo/client\"" },
-      { filename: OPERATION, code: "import { gql } from \"@apollo/client\"" },
-      { filename: PKG_CLIENT, code: "import { ApolloLink } from \"@apollo/client/core\"" },
-      { filename: REST, code: "import axios from \"axios\"" },
-      // graphql-ws is the subscription transport of the Apollo clients folder, in an app and in the shared api package
-      { filename: CLIENT, code: "import { createClient } from \"graphql-ws\"" },
-      { filename: PKG_CLIENT, code: "import { createClient } from \"graphql-ws\"" },
-      { filename: PKG_REST, code: "import axios from \"axios\"" },
-      { filename: SOCKETS, code: "import { io } from \"socket.io-client\"" },
-      { filename: HOOK, code: "const r = await client.get(url)" },
-      { filename: SWR_HOOK, code: "import { queryProject } from \"@/modules/api\"\nexport const useQueryProjectSwr = () => queryProject" },
-      // a property that merely has the name is not the global
-      { filename: HOOK, code: "const r = await api.fetch(url)" },
-      // a binding of the file's own is not the global
-      { filename: HOOK, code: "import { fetch } from \"./client\"\nconst r = await fetch(url)" },
-      { filename: HOOK, code: "const fetch = makeFetch()\nconst r = await fetch(url)" },
-      { filename: HOOK, code: "const load = (fetch) => fetch(url)" },
-      { filename: HOOK, code: "const { fetch } = client" },
-      // a type is not a connection
-      { filename: HOOK, code: "type Init = Request\nconst f = (r: Request, t: typeof fetch) => r" },
-      { filename: HOOK, code: "import type axios from \"axios\"" },
-      { filename: HOOK, code: "const isRequest = (x: unknown) => x instanceof Request" },
-      // a library named like a transport but not one
-      { filename: HOOK, code: "import { z } from \"zod\"\nimport { got as gotIt } from \"./got\"" },
-      // a library the fe-stack catalog forbids is fe-stack-import's finding, judged once there
-      { filename: HOOK, code: "import { request } from \"graphql-request\"" },
-      { filename: HOOK, code: "import { useQuery } from \"urql\"" },
-      { filename: HOOK, code: "import { Client } from \"@urql/core\"" },
-      { filename: CLIENT, code: "import ky from \"ky\"" },
-    ],
-    invalid: [
-      { filename: HOOK, code: "const r = await fetch(url)", errors: [{ messageId: "outside" }] },
-      { filename: SWR_HOOK, code: "const r = await globalThis.fetch(url)", errors: [{ messageId: "outside" }] },
-      { filename: SWR_HOOK, code: "const r = await window.fetch(url)", errors: [{ messageId: "outside" }] },
-      { filename: SWR_HOOK, code: "const r = await self.fetch(url)", errors: [{ messageId: "outside" }] },
-      { filename: SWR_HOOK, code: "const r = await globalThis[\"fetch\"](url)", errors: [{ messageId: "outside" }] },
-      { filename: HOOK, code: "const f = fetch\nconst r = await f(url)", errors: [{ messageId: "outside" }] },
-      { filename: HOOK, code: "const { fetch: f } = globalThis", errors: [{ messageId: "outside" }] },
-      { filename: HOOK, code: "run(fetch)", errors: [{ messageId: "outside" }] },
-      // another app of the repository, a package that is not the api package, the auth module and a route
-      { filename: at("apps/admin/src/hooks/project/useProject.ts"), code: "const r = await fetch(url)", errors: [{ messageId: "outside" }] },
-      { filename: at("packages/shop-i18n/src/messages.ts"), code: "const r = await fetch(url)", errors: [{ messageId: "outside" }] },
-      { filename: at("apps/web/src/modules/auth/session.ts"), code: "const r = await fetch(url, { signal })", errors: [{ messageId: "outside" }] },
-      { filename: at("apps/web/src/app/[locale]/page.tsx"), code: "const r = await fetch(url, { signal })", errors: [{ messageId: "outside" }] },
-      // a connection that is not `fetch` is a transport too
-      { filename: HOOK, code: "const r = new Request(url)", errors: [{ messageId: "channel" }] },
-      { filename: HOOK, code: "const s = new EventSource(url)", errors: [{ messageId: "channel" }] },
-      { filename: HOOK, code: "navigator.sendBeacon(url, body)", errors: [{ messageId: "channel" }] },
-      { filename: HOOK, code: "window.navigator.sendBeacon(url, body)", errors: [{ messageId: "channel" }] },
-      { filename: HOOK, code: "const s = new globalThis.EventSource(url)", errors: [{ messageId: "channel" }] },
-      { filename: HOOK, code: "const x = new XMLHttpRequest()", errors: [{ messageId: "xhr" }] },
-      { filename: CLIENT, code: "const x = new XMLHttpRequest()", errors: [{ messageId: "xhr" }] },
-      // a canonical library outside its home, resolved by its module specifier
-      { filename: HOOK, code: "import axios from \"axios\"", errors: [{ messageId: "placed" }] },
-      { filename: HOOK, code: "import { useQuery } from \"@apollo/client\"", errors: [{ messageId: "placed" }] },
-      { filename: SWR_HOOK, code: "import { useQuery } from \"@apollo/client/react\"", errors: [{ messageId: "placed" }] },
-      { filename: HOOK, code: "import { io } from \"socket.io-client\"", errors: [{ messageId: "placed" }] },
-      { filename: HOOK, code: "import { createClient } from \"graphql-ws\"", errors: [{ messageId: "placed" }] },
-      { filename: OPERATION, code: "import { createClient } from \"graphql-ws\"", errors: [{ messageId: "placed" }] },
-      { filename: HOOK, code: "export * from \"axios\"", errors: [{ messageId: "placed" }] },
-      { filename: HOOK, code: "const axios = await import(\"axios\")", errors: [{ messageId: "placed" }] },
-      { filename: HOOK, code: "const axios = require(\"axios\")", errors: [{ messageId: "placed" }] },
-      // axios is the REST calls' library: the clients, the operations and the other files of the layer use Apollo
-      { filename: CLIENT, code: "import axios from \"axios\"", errors: [{ messageId: "placed" }] },
-      { filename: OPERATION, code: "import axios from \"axios\"", errors: [{ messageId: "placed" }] },
-      { filename: PKG_CLIENT, code: "import axios from \"axios\"", errors: [{ messageId: "placed" }] },
-      // socket.io-client belongs to hooks/socketio, not to the API layer
-      { filename: CLIENT, code: "import { io } from \"socket.io-client\"", errors: [{ messageId: "placed" }] },
-      // a transport library no slot owns, anywhere
-      { filename: HOOK, code: "import { ofetch } from \"ofetch\"", errors: [{ messageId: "library" }] },
-      { filename: HOOK, code: "import got from \"got\"", errors: [{ messageId: "library" }] },
-      { filename: HOOK, code: "import { request } from \"undici\"", errors: [{ messageId: "library" }] },
-      { filename: HOOK, code: "import { ApolloServer } from \"@apollo/server\"", errors: [{ messageId: "library" }] },
-      { filename: CLIENT, code: "import got from \"got\"", errors: [{ messageId: "library" }] },
-      { filename: REST, code: "import { ofetch } from \"ofetch\"", errors: [{ messageId: "library" }] },
-    ],
-  }))
-})
-
-// proves: FE_TRANSPORT_OWNER, FE_TRANSPORT_OWNER
-test("FE_TRANSPORT_OWNER: native WebSocket is refused and socket.io-client belongs to hooks/socketio", () => {
-  const declaration = WEB_FE_DECLARATION
-  const settings = { starci: { hfs: fixtureHfs(declaration) } }
-  const run = canonTester(new RuleTester({ languageOptions: testerConfig(), settings }))
-  assert.doesNotThrow(() => run.run("fetch-only-in-api-client", fetchOnlyInApiClient, {
-    valid: [
-      { filename: SOCKETS, code: 'import { io } from "socket.io-client"; const socket = io(url)' },
-      { filename: SOCKETS, code: 'const { io } = await import("socket.io-client")' },
-      { filename: SOCKETS, code: 'export { io } from "socket.io-client"' },
-      { filename: CLIENT, code: "const r = await fetch(url, { signal })" },
-      // Scope resolution keeps local constructors and unrelated object properties out of the native-global rule.
-      { filename: HOOK, code: 'import { WebSocket } from "./socket"; new WebSocket(url)' },
-      { filename: HOOK, code: "const connect = (WebSocket) => new WebSocket(url)" },
-      { filename: HOOK, code: "const socket = new client.WebSocket(url)" },
-      { filename: HOOK, code: "const window = client; new window.WebSocket(url)" },
-      { filename: SOCKETS, code: "type Socket = WebSocket; type Constructor = typeof WebSocket" },
-    ],
-    invalid: [
-      { filename: HOOK, code: "const socket = new WebSocket(url)", errors: [{ messageId: "websocket" }] },
-      { filename: CLIENT, code: "const socket = new WebSocket(url)", errors: [{ messageId: "websocket" }] },
-      { filename: SOCKETS, code: "const socket = new WebSocket(url)", errors: [{ messageId: "websocket" }] },
-      { filename: CLIENT, code: "const socket = new globalThis.WebSocket(url)", errors: [{ messageId: "websocket" }] },
-      { filename: HOOK, code: "const socket = new window.WebSocket(url)", errors: [{ messageId: "websocket" }] },
-      { filename: HOOK, code: 'const socket = new self["WebSocket"](url)', errors: [{ messageId: "websocket" }] },
-      { filename: SOCKETS, code: "const NativeSocket = WebSocket; new NativeSocket(url)", errors: [{ messageId: "websocket" }] },
-      { filename: CLIENT, code: "const NativeSocket = global.WebSocket; new NativeSocket(url)", errors: [{ messageId: "websocket" }] },
-      { filename: HOOK, code: "const { WebSocket: NativeSocket } = globalThis; new NativeSocket(url)", errors: [{ messageId: "websocket" }] },
-      { filename: CLIENT, code: 'const { ["WebSocket"]: NativeSocket } = window; new NativeSocket(url)', errors: [{ messageId: "websocket" }] },
-      { filename: HOOK, code: 'import { io } from "socket.io-client"', errors: [{ messageId: "placed" }] },
-      { filename: CLIENT, code: 'const { io } = await import("socket.io-client")', errors: [{ messageId: "placed" }] },
-      { filename: SWR_HOOK, code: 'export * from "socket.io-client"', errors: [{ messageId: "placed" }] },
-    ],
-  }))
-})
-
-function testerConfig() {
-  return { parser: tsParser, ecmaVersion: 2022, sourceType: "module" }
-}
 
 test("contexts/code/fe/transport/graphql-operation.yaml: every fetch of the API layer carries an abort signal", () => {
   assert.doesNotThrow(() => slots.run("client-fetch-has-signal", clientFetchHasSignal, {

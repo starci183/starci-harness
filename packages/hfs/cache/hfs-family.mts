@@ -141,7 +141,7 @@ export function hasStableDeclaration(session: CheckSession): boolean {
 
 /** The key of a whole-program part: the sources of its side, how it was asked, the Node major, what git ignores in the app and has staged of the side (a run asks both), and what its run read, or everything that may stand for that when it is not known: then the migrations too, which the back-end machine reads beside its side. */
 const keyOfPart = (session: CheckSession, side: string, step: WholePart, key: SideKey, profile: string | undefined, marks: readonly string[] | null): string =>
-  keyOfRun(session, combineHashes({ ...(step === 'machine' ? { slots: slotsOf(session) } : {}), side: marks === null ? key.key : key.sources, step, profile: profile ?? '', node: process.versions.node.split('.')[0] ?? '', ignored: contentOf(session, (file) => path.posix.basename(file) === '.gitignore'), staged: step === 'machine' ? halfStaged(session.root, side) : '', migrations: marks === null && step === 'machine' && side === 'be' ? contentOf(session, (file) => file.startsWith('db/')) : '' }), marks);
+  keyOfRun(session, combineHashes({ ...(step === 'machine' ? { slots: slotsOf(session) } : {}), side: marks === null ? key.key : key.sources, step, profile: profile ?? '', node: process.versions.node.split('.')[0] ?? '', ignored: contentOf(session, (file) => path.posix.basename(file) === '.gitignore'), staged: step === 'machine' ? halfStaged(session.root, side) : '', migrations: marks === null && step === 'machine' && side === 'be' ? contentOf(session, (file) => file.startsWith('db/')) : '' }), marks, side);
 
 /** The value a record of a whole-program part carries, under everything its run read as it is now; undefined when the family runs in full or any of it changed. */
 function heldOf(session: CheckSession, records: RecordSet, reuse: boolean, side: string, step: WholePart, key: SideKey | undefined, profile: string | undefined): JsonValue | undefined {
@@ -331,7 +331,7 @@ export async function judgeStructure(session: CheckSession, input: JudgeInput, a
   const result = withRulePulse(pulse, () => withRuleMemo(structure.memo, () => (input.hfs
     ? withUnusedSymbolMemo(unusedMemo, () => withoutBootProof(() => checkRepository({ repoRoot, harness, extraFindings: extra, machine: cachedMachine })))
     : (() => {
-      const slot = withUnusedSymbolMemo(unusedMemo, () => withoutBootProof(() => checkRepo({ repoRoot, harness, extraFindings: [], surface: 'check' })));
+      const slot = withUnusedSymbolMemo(unusedMemo, () => withoutBootProof(() => checkRepo({ repoRoot, harness, extraFindings: [], surface: 'secrets' })));
       return { ...slot, machine: { status: 'skipped', reason: '--secrets alone runs the rules, not the machine' } } as RepositoryResult;
     })())));
   const filesChecked = structure.counts.filesChecked, filesReused = structure.counts.filesReused;
@@ -353,7 +353,8 @@ export async function judgeStructure(session: CheckSession, input: JudgeInput, a
   records.retain(FILE_RULES_STEP, structure.files);
   records.retainPrefix(RULE_STEP_PREFIX, new Set(['.', 'be', 'fe']));
   for (const [step, paths] of structure.units) records.retain(step, paths);
-  records.dropPrefixExcept(UNIT_STEP_PREFIX, new Set(structure.units.keys()));
+  // Only an HFS pass visits every unit family. Secrets never collects package imports.
+  if (input.hfs) records.dropPrefixExcept(UNIT_STEP_PREFIX, new Set(structure.units.keys()));
   // Every rule receives the declaration. A moving snapshot cannot publish a verdict, even for a spacing edit.
   const stable = session.unchanged(['hfs.json']);
   if (input.hfs) {

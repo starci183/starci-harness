@@ -10,4 +10,6 @@ data:
     - {kind: eslint-be, id: no-auth-use-guards}
     - {kind: eslint-be, id: no-guard-injects-guard}
     - {kind: eslint-be, id: default-deny-app-guard}
-  covers: code/be-default-deny
+    - {kind: machine, id: graphql-json-tunnel, at: scripts/hfs/architecture/mold-door-ownership.mjs}
+  covers: split/be-default-deny
+  split: HFS judges the JSON scalar of GraphQL; eslint-be judges the guards, the reasons and the bodies a file writes.
