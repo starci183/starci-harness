@@ -4,7 +4,6 @@
 
 - What does a test assert? `contexts/code/be/test/assert.yaml`
 - Where does test data come from? `contexts/code/be/test/builder.yaml`
-- When is a world spec not run again? `contexts/code/be/test/cache.yaml`
 - Which cases does the spec of a method cover? `contexts/code/be/test/cases.yaml`
 - How is a consumer proven that the change feed of the database wakes? `contexts/code/be/test/change-feed.yaml`
 - What does coverage measure, and which bar holds? `contexts/code/be/test/coverage.yaml`
@@ -18,6 +17,7 @@
 - How does a spec test code that ends the process? `contexts/code/be/test/process-end.yaml`
 - When does each kind of spec run? `contexts/code/be/test/run.yaml`
 - What does the index of a test group say? `contexts/code/be/test/scenario-index.yaml`
+- Which scenarios must a change prove, and when do I add or amend a spec? `contexts/code/be/test/scenarios.yaml`
 - How many spec files of a world kind run at once? `contexts/code/be/test/slots.yaml`
 - How does a unit spec build its subject? `contexts/code/be/test/subject.yaml`
 - How does an app say which coverage tier a module is in? `contexts/code/be/test/tier.yaml`

@@ -59,6 +59,12 @@ test(`an app without AGENTS.md is refused, one that has it is accepted`, (contex
   assert.deepEqual(paths(rootRun(context, { ...ROOT_FE, ...APP_FE, '../AGENTS.md': '# fixture\n', '../CLAUDE.md': '# fixture\n' }), 'HFS_ROOT_MARKDOWN_FORBIDDEN'), ['CLAUDE.md']);
 });
 
+test(`the LICENSE of an app lies at its root, no side holds one and no other name is taken`, (context) => {
+  assert.deepEqual(paths(rootRun(context, { ...ROOT_FE, ...APP_FE, '../LICENSE': 'MIT License\n' }), 'HFS_ROOT_ENTRY_FORBIDDEN'), []);
+  assert.deepEqual(paths(rootRun(context, { ...ROOT_FE, ...APP_FE, '../LICENSE.txt': 'MIT License\n' }), 'HFS_ROOT_ENTRY_FORBIDDEN'), ['LICENSE.txt']);
+  assert.deepEqual(paths(sideRun(context, 'be', { ...ROOT_BE, LICENSE: 'MIT License\n' }), 'HFS_ROOT_ENTRY_FORBIDDEN'), ['LICENSE']);
+});
+
 test(`a src tree at the root of the front-end side is refused, the back-end side keeps one`, (context) => {
   assert.deepEqual(paths(sideRun(context, 'fe', { ...ROOT_FE, ...APP_FE, 'src/shared/util.ts': SOURCE }), 'HFS_ROOT_SRC_FORBIDDEN_FE'), ['src']);
   assert.deepEqual(paths(sideRun(context, 'be', { ...ROOT_BE, 'src/modules/domain/alpha/alpha.service.ts': SOURCE }), 'HFS_ROOT_SRC_FORBIDDEN_FE'), []);
