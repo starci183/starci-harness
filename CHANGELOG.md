@@ -8,6 +8,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 1.0.67 - 2026-12-29
 
+- Changed: the CLI requires @starci/hfs@6.18.114, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
+
 - The app shape accepts a `LICENSE` at the root of an open source app. App follow-up: none.
 
 ## 1.0.66 - 2026-12-29
