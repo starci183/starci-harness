@@ -45,6 +45,10 @@ if (!file) return { code: null, stopped: false, forced: false, unavailable: true
 const result = await this.execa.run(file, job.args, { cwd: job.cwd, env: { ...job.env } })
 ```
 
+## Native child handles
+
+Use `startProcess(file, args, { stdio: ["ignore", "pipe", "ignore", lock.fd] })` when an adapter needs the underlying Node ChildProcess. Descriptor 3 in the child receives the parent's open descriptor, including values above 9. The caller must drain pipes, handle error and close events, and close its own file handles. Output buffering is off. For ordinary commands use `run` to await the structured result.
+
 ## Process results
 
 Both modes return process failures as results. Check `failed`, `exitCode`, `signal` and `timedOut` before using output. Invalid options can throw. Supply `env` to replace the inherited environment. On Windows, libuv normally fills missing entries from the parent. The launchers blank missing PATH, profile, logon, drive, WINDIR and TEMP entries. Windows still needs SystemRoot to start Node. Pass an explicit PATH for named commands and an explicit TEMP if the child needs temporary storage. Keep secrets out of arguments, logs and raw error reports. Pass only trusted executable paths and validate any arguments interpreted by the program.

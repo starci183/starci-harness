@@ -1,3 +1,4 @@
+import type { ChildProcess } from "node:child_process"
 import { execa, execaSync } from "execa"
 import type { Options, ResultPromise, SyncOptions, SyncResult } from "execa"
 
@@ -45,6 +46,27 @@ function policy(options: RunOptions | RunSyncOptions) {
 export function run<const T extends RunOptions = { readonly encoding?: "utf8" }>(file: string, args: readonly string[], options?: T): ResultPromise<T> {
     const given = options ?? {}
     return execa(file, args, { ...given, ...policy(given), cleanup: options?.detached !== true }) as unknown as ResultPromise<T>
+}
+
+type Descriptor = "pipe" | "ignore" | "inherit" | number
+
+/** Native handles for stream owners, including backup and lock descriptors beyond fd 9. */
+export type StartProcessOptions = Omit<RunOptions, "buffer" | "stdio" | "stdin" | "stdout" | "stderr"> & {
+    readonly stdio?: "pipe" | "ignore" | "inherit" | readonly [Descriptor, Descriptor, Descriptor, ...Descriptor[]]
+}
+
+/** Start an unbuffered command. The caller owns the returned Node streams and its original descriptors. */
+export function startProcess(file: string, args: readonly string[], options: StartProcessOptions = {}): ChildProcess {
+    const { stdio = "pipe", ...rest } = options
+    if (typeof stdio !== "string") {
+        for (const fd of stdio) {
+            if (typeof fd === "number" && (!Number.isInteger(fd) || fd < 0 || fd > 0x7fff_ffff)) {
+                throw new RangeError("Expected a non-negative signed 32-bit file descriptor")
+            }
+        }
+    }
+    // Execa's type lists numeric literals 0..9. Its runtime forwards the validated descriptor to Node.
+    return run(file, args, { ...rest, stdio, buffer: false } as RunOptions).nodeChildProcess
 }
 
 /** Run a blocking command with the same environment and failure policy. */
