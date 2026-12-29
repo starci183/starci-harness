@@ -24,6 +24,23 @@ const realGit: BackMergeGit = async (cwd, args) => {
     return { ok: run.exitCode === 0, out: run.stdout.trim(), err: run.stderr.trim() }
 }
 
+// A union of two generated step records can exceed the scan bound. Keep dev's proof only where
+// the merge created a third value. A normal check still validates every input before reuse.
+const keepDevRecords = async (git: BackMergeGit, tree: string, dev: string, main: string): Promise<void> => {
+    const changed = async (parent: string): Promise<Set<string>> => {
+        const diff = await git(tree, ["diff", "--cached", "--name-only", "-z", "--diff-filter=M", parent, "--", ".cache/check"])
+        if (!diff.ok) throw new Refusal("RELEASE_BACKMERGE_WORKTREE", "compare check records: " + diff.err)
+        return new Set(diff.out.split("\0").filter((file) => /^\.cache\/check\/[\w-]+\/[\w.-]+\.jsonl$/u.test(file)))
+    }
+    const fromDev = await changed(dev)
+    if (fromDev.size === 0) return
+    const fromMain = await changed(main)
+    const merged = [...fromDev].filter((file) => fromMain.has(file))
+    if (merged.length === 0) return
+    const restored = await git(tree, ["restore", "--source=" + dev, "--staged", "--worktree", "--", ...merged])
+    if (!restored.ok) throw new Refusal("RELEASE_BACKMERGE_WORKTREE", "restore dev check records: " + restored.err)
+}
+
 /** How dev stands to main: holding it already, behind it only (a fast-forward), or apart (a merge commit). */
 export type BackMergeKind = "in-sync" | "fast-forward" | "merge"
 
@@ -76,12 +93,15 @@ export const backMerge = async (given: { readonly root: string; readonly remote?
     const added = await git(root, ["worktree", "add", "--detach", tree, dev])
     if (!added.ok) throw new Refusal("RELEASE_BACKMERGE_WORKTREE", `git worktree add ${tree}: ${added.err}`)
     try {
-        const merged = await git(tree, ["merge", "--no-ff", "--no-edit", "-m", backMergeMessage(main, missing), main])
+        const merged = await git(tree, ["merge", "--no-ff", "--no-commit", "--no-edit", main])
         if (!merged.ok) {
             const files = (await git(tree, ["diff", "--name-only", "--diff-filter=U"])).out.split("\n").filter((file) => file !== "")
             await git(tree, ["merge", "--abort"])
             throw new Refusal("RELEASE_BACKMERGE_CONFLICT", `merging main ${main.slice(0, 10)} into dev ${dev.slice(0, 10)} conflicts${files.length > 0 ? ` in ${files.join(", ")}` : `: ${merged.err}`}; resolve it in a lane off dev that merges origin/main, and land it`)
         }
+        await keepDevRecords(git, tree, dev, main)
+        const saved = await git(tree, ["commit", "-m", backMergeMessage(main, missing)])
+        if (!saved.ok) throw new Refusal("RELEASE_BACKMERGE_WORKTREE", "commit back-merge: " + saved.err)
         const commit = (await git(tree, ["rev-parse", "HEAD"])).out
         const pushed = await git(tree, ["push", remote, `${commit}:refs/heads/dev`])
         if (!pushed.ok) throw new Refusal("RELEASE_BACKMERGE_PUSH", `git push ${remote} ${commit.slice(0, 10)}:dev: ${pushed.err} (dev moved? run it again)`)
