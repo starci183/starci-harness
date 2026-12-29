@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.114 - 2026-12-29
+
+- The slot `app.license` lets an open source app hold its `LICENSE` at the root. A side holds none, and no other name is taken. App follow-up: none.
+- The recipients name the CI key of api-sim. App follow-up: none.
+
 ## 6.18.113 - 2026-12-29
 
 - R452 accepts either `next.config.ts` or `next.config.mjs` for Nextra documentation sites. New sites use TypeScript. App follow-up: none.

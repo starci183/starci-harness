@@ -1,0 +1,11 @@
+ask: What does slot app.license hold?
+data:
+  order: 22
+  profiles: [app]
+  path: LICENSE
+  presence: optional # the licence of an app whose repository is open source; a private app holds none
+  tracked: tracked
+  tier: none
+  tests: none
+  rules: [HFS_ROOT_ENTRY_FORBIDDEN]
+see: [hfs/slot/app/app.readme]
