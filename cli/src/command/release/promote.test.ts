@@ -135,12 +135,12 @@ void test("a dry run says what the train would release and runs no check", async
     assert.deepEqual(log, [])
 })
 
-void test("promote.yml starts only on a successful ci run of a push to dev, one train at a time, never cancelled, on the run's commit", () => {
+void test("promote.yml starts only on a successful ci run of a push to dev, one train at a time, the newest ending an older one, on the run's commit", () => {
     const repo = fileURLToPath(new URL("../../../../", import.meta.url))
     const workflow = readFileSync(join(repo, ".github", "workflows", "promote.yml"), "utf8")
     assert.match(workflow, /github\.event\.workflow_run\.conclusion == 'success'/u)
     assert.match(workflow, /github\.event\.workflow_run\.head_branch == 'dev'/u)
-    assert.match(workflow, /group: promote-main\s+cancel-in-progress: false/u)
+    assert.match(workflow, /group: promote-main\s+cancel-in-progress: true/u)
     assert.match(workflow, /release promote --execute --sha "\$SHA"/u)
     assert.doesNotMatch(workflow, /--force|push -f/u, "main moves by fast-forward only")
 })

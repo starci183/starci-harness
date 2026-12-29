@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.78 - 2026-12-30
+
+- Changed: the harness's own release train ends an older one still checking when a newer dev is green (`promote.yml`); before, the newer one waited for it to end. The publish to npm is still never cancelled. App follow-up: none.
+
 ## 1.0.77 - 2026-12-30
 
 - Changed: the truth of the refresh cookie (`contexts/code/be/api-auth/refresh.yaml`) says what a racing tab gets past the bound on successors: an access token alone, the session kept, as `@starci/auth` 0.9.8 answers. App follow-up: raise `@starci/auth` to 0.9.8; several tabs opened at once could sign a person out before.

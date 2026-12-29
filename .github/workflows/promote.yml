@@ -31,10 +31,12 @@ jobs:
       && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 150
-    # One train at a time, never cut short: a run waits for the one in progress, and a waiting run is replaced by a newer one, whose dev holds it.
+    # One train at a time, and the newest wins: a newer dev that is green holds all an older one held, so its train ends the older one still checking (the
+    # owner, 2026-12-30). Only a green ci starts this job, so a red dev ends no train. Main moves in one push at the very end: a train ended before it moved
+    # nothing.
     concurrency:
       group: promote-main
-      cancel-in-progress: false
+      cancel-in-progress: true
     permissions:
       contents: read
       # The release check trusts the check cache by the newest cache-verify.yml run, and release promote measures the plan from main's last green ci run.
