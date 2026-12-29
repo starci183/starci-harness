@@ -7,7 +7,7 @@ rows:
   - when: a module lies below its bar
     then: cover it, or move it to the tier that fits; no waiver, and no ignore comment in a file
   - when: "`jest.config.js`, `codecov.yml`, `sonar-project.properties`"
-    then: rendered from the same scope and bars, never edited
+    then: rendered from the same scope and bars, never edited. Test suite YAML metadata has no executable lines and adds no coverage exclusions
   - when: the app declares its `test` or `coverage` gate off
     then: "every run says `off (declared: <reason>)`; the specs are owed (`lane/lint/gate-off`)"
 why: One denominator everywhere shows a gap wherever it is read, and a bar nobody can reach is no bar.

@@ -167,7 +167,7 @@ export function coverageScope(manifest: ScopeManifest, providers: Providers = []
   const declared = required.flatMap((slot) => declaredLogicOf(slot).flatMap((file: string) => variantsOf(slot).map((dir) => `${dir}${file}`)));
   const files = [...new Set(declared)].filter((file) => !noneMinimal.some((path) => isDir(path) && nested(dirOf(file), path))).sort(byCodeUnit);
   const suffixes = manifest.ruleParams.be.suffixes;
-  const sonar = new Set(noneMinimal.map((path) => `be/${path}${isDir(path) ? '**' : ''}`));
+  const sonar = new Set(noneMinimal.filter((path) => !/^src\/tests\/.*\.ya?ml$/iu.test(path)).map((path) => `be/${path}${isDir(path) ? '**' : ''}`));
   for (const role of suffixes.filter((suffix) => !roles.includes(suffix))) sonar.add(`be/**/*.${role}.ts`);
   addRequiredPatterns(sonar, required, suffixes);
   sonar.add('fe/**');
