@@ -20,6 +20,11 @@ export type { GoogleOptions } from "./providers/google.ts"
 export interface RefreshCookieOptions {
     /** The cookie name. */
     readonly name: string
+    /**
+     * The web origin whose port the cookie is named for (`refreshCookieName(name, portOf)`), so local stacks on one host with
+     * different web ports keep a session each. Absent, or an origin without an explicit port: the cookie is called `name`.
+     */
+    readonly portOf?: string | undefined
     /** The `Domain` of the cookie when the request host is under none of `domains`; undefined keeps it host-only. */
     readonly domain?: string | undefined
     /**

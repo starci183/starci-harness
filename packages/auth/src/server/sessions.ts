@@ -2,7 +2,7 @@ import { AUTH_ERROR_CODES } from "../contracts/index.ts"
 import type { JwksDocument } from "../contracts/index.ts"
 import { AuthError } from "./errors.ts"
 import type { AuthOptions } from "./options.ts"
-import type { AccountStanding, AuthClock, AuthIds, AuthLogger, AuthSubject, DeviceMeta, RefreshTokenRecord, SessionTokens } from "./ports.ts"
+import type { AccountStanding, AuthClock, AuthIds, AuthLogger, AuthSubject, DeviceMeta, RefreshTokenRecord, RefreshedTokens, SessionTokens } from "./ports.ts"
 import { digestOf } from "./primitives.ts"
 import type { AuthTokens } from "./tokens.ts"
 
@@ -13,7 +13,7 @@ import type { AuthTokens } from "./tokens.ts"
  */
 export const DEFAULT_REUSE_GRACE_MS = 30_000
 
-/** How many successors one rotated token may obtain within the grace window; one more is a replay and ends the session. */
+/** How many successors one rotated token may obtain within the grace window; past it a racing request gets an access token only. */
 export const RACED_SUCCESSORS_MAX = 3
 
 /** The log event of a replayed refresh token. */
@@ -26,6 +26,7 @@ const subjectOf = (user: AccountStanding, email: string): AuthSubject => ({ user
 
 type Rotation =
     | { readonly kind: "rotated"; readonly row: RefreshTokenRecord; readonly next: string }
+    | { readonly kind: "capped"; readonly row: RefreshTokenRecord }
     | { readonly kind: "invalid" }
     | { readonly kind: "reused"; readonly sessionId: string }
 
@@ -41,7 +42,7 @@ export interface SessionsDeps {
 /**
  * Device sessions: opens one at sign-in, rotates its refresh token on every refresh (a replayed token ends the session) and ends it
  * at sign-out. A token rotated within the grace window gets a successor of its own in the same session, at most
- * {@link RACED_SUCCESSORS_MAX} times.
+ * {@link RACED_SUCCESSORS_MAX} times, and from then on an access token without one.
  */
 export class AuthSessions {
     readonly #deps: SessionsDeps
@@ -80,9 +81,10 @@ export class AuthSessions {
      * Exchanges a refresh token for a new pair; the presented token is spent. Throws when it is unknown, expired, or rotated long
      * ago (reuse ends the session). A token rotated within the grace window gets a successor of its own in the same session (its
      * cookie is set: the response of the first rotation may never have reached the browser), at most {@link RACED_SUCCESSORS_MAX}
-     * times; one more replay is reuse.
+     * times. However many more arrive inside the window are still racing tabs: each gets an access token and `cookieToken: null`,
+     * which leaves the cookie the browser has (a sibling just set its successor).
      */
-    async refresh(presented: string): Promise<SessionTokens> {
+    async refresh(presented: string): Promise<RefreshedTokens> {
         if (presented === "") throw new AuthError(AUTH_ERROR_CODES.RefreshInvalid)
         const now = this.#deps.clock.now()
         const nextToken = this.#mintToken()
@@ -93,7 +95,8 @@ export class AuthSessions {
                 await tx.markTokenUsed(row.id, now)
             } else {
                 const raced = now.getTime() - row.usedAt.getTime() <= this.#graceMs
-                if (!raced || row.racedCount >= RACED_SUCCESSORS_MAX) return { kind: "reused", sessionId: row.sessionId }
+                if (!raced) return { kind: "reused", sessionId: row.sessionId }
+                if (row.racedCount >= RACED_SUCCESSORS_MAX) return { kind: "capped", row }
                 await tx.markTokenRaced(row.id, row.racedCount + 1)
             }
             await tx.insertToken({
@@ -112,13 +115,10 @@ export class AuthSessions {
             throw new AuthError(AUTH_ERROR_CODES.RefreshReused)
         }
         if (rotation.kind === "invalid") throw new AuthError(AUTH_ERROR_CODES.RefreshInvalid)
-        const user = await this.#deps.options.accounts.find(rotation.row.userId)
-        if (user === undefined || user.disabled || user.email === null) {
-            await this.#store.closeSession(rotation.row.sessionId)
-            throw new AuthError(AUTH_ERROR_CODES.AccountDisabled)
-        }
+        const subject = await this.#standing(rotation.row)
+        if (rotation.kind === "capped") return { ...(await this.#tokensFor(subject, rotation.row.sessionId, presented, now)), cookieToken: null }
         await this.#store.touchSession(rotation.row.sessionId, now)
-        return this.#tokensFor(subjectOf(user, user.email), rotation.row.sessionId, rotation.next, now)
+        return this.#tokensFor(subject, rotation.row.sessionId, rotation.next, now)
     }
 
     /**
@@ -136,7 +136,7 @@ export class AuthSessions {
             this.#deps.logger?.warn(REFRESH_REUSE_EVENT, { sessionId: row.sessionId })
             throw new AuthError(AUTH_ERROR_CODES.RefreshReused)
         }
-        return this.#accessOf(row, presented, now)
+        return this.#tokensFor(await this.#standing(row), row.sessionId, presented, now)
     }
 
     /** The public key document access tokens verify against. */
@@ -157,14 +157,14 @@ export class AuthSessions {
         if (row !== null) await this.#store.closeSession(row.sessionId)
     }
 
-    /** An access token for the session of a token row, without rotating; an account that is gone or disabled ends the session. */
-    async #accessOf(row: RefreshTokenRecord, presented: string, now: Date): Promise<SessionTokens> {
+    /** The person a token row belongs to; an account that is gone or disabled ends the session. */
+    async #standing(row: RefreshTokenRecord): Promise<AuthSubject> {
         const user = await this.#deps.options.accounts.find(row.userId)
         if (user === undefined || user.disabled || user.email === null) {
             await this.#store.closeSession(row.sessionId)
             throw new AuthError(AUTH_ERROR_CODES.AccountDisabled)
         }
-        return this.#tokensFor(subjectOf(user, user.email), row.sessionId, presented, now)
+        return subjectOf(user, user.email)
     }
 
     async #tokensFor(subject: AuthSubject, sessionId: string, refreshToken: string, now: Date): Promise<SessionTokens> {

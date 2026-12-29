@@ -22,7 +22,9 @@ A `signOut()` that the server does not hear answers `pending` (else `ended`). Th
 
 The client stops waiting for a refresh after 20 seconds (`refreshTimeoutMs`) and for a session read after 10 (`sessionTimeoutMs`), and the call rejects with a `TimeoutError`, as a refused connection rejects. A slow back end says nothing about the session, and `checkSession` answers `unavailable`. A `fetch` of the app's own passes `init.signal` on.
 
-A refresh rotates the token, so a cut one may have succeeded without the browser seeing the new cookie. The client sends it once more at once, also with `retryAttempts: 1`; the back end takes the spent cookie for a racing one within its `reuseGraceMs` (30 seconds) and gives it a successor. The limit is 20 seconds so that a back end needing 10 to 20 is not cut, which leaves 10 for the second send to arrive. Each second send is one more use of one cookie, and the back end allows four within the window: several tabs against a back end that rotates and loses every answer reach that sooner, and the session ends. A limit of 0 or `Infinity` cuts nothing. When that second send is cut too, the client stops; a try made later than the grace window after an unseen rotation ends the session, as a reload after a lost answer does.
+A refresh rotates the token, so a cut one may have succeeded without the browser seeing the new cookie. The client sends it once more at once, also with `retryAttempts: 1`; the back end takes the spent cookie for a racing one within its `reuseGraceMs` (30 seconds) and gives it a successor. The limit is 20 seconds so that a back end needing 10 to 20 is not cut, which leaves 10 for the second send to arrive. A limit of 0 or `Infinity` cuts nothing. When that second send is cut too, the client stops; a try made later than the grace window after an unseen rotation ends the session, as a reload after a lost answer does.
+
+Any number of tabs may refresh one cookie at once. Within the window one spent cookie gets at most four successors (the rotation and three racing ones); every further request is answered with an access token only, and its response writes no cookie, so the successor a sibling request set stays. `AuthSessions.refresh` says that with `cookieToken: null`, and `RefreshCookie.issue` then writes nothing. A back end that rotates and loses the answer of all four leaves the browser with the spent cookie: the next refresh after the window ends the session.
 
 An app reaches the package only through its glue: `integrations/passport` (and `integrations/keycloak` for an external provider) in the back end,
 `modules/auth/client.ts` in the front end (R328, `BE_AUTH_PASSPORT_OWNER`). The lint refuses `passport*`, `jose`, `bcryptjs`, `@nestjs/jwt`
@@ -103,6 +105,15 @@ const registered = registerApiKey(await readApiKeyText(process.stdin)) // { id, 
 
 What the key may do (scopes, a holder's role, the workspace a call acts for, a rate) is the app's: it maps the principal's `scope`
 and judges it after `authenticate`, in its `CredentialAuthenticator` behind `@Credential({ kind: "api-key" })` (`contexts/code/be/api-auth/api-key.yaml`).
+
+### The refresh cookie's name
+
+A browser keeps one cookie jar for every port of a host, so two stacks of an app on `127.0.0.1` with different web ports would share one
+refresh cookie and sign each other out. `cookie: { name: "refresh_token", portOf: returnOrigin }` names the cookie for the web port
+(`refresh_token_3000`); `refreshCookieName(name, webOrigin)` (also in `./contracts`) answers the same name for anything else that
+reads the cookie, as a session seeder or a shooter does. An origin without an explicit port keeps `name`, so a deployed app's sessions
+are untouched; without `portOf` nothing changes. Turning it on ends each local session once. The OAuth state cookies
+(`auth_<id>_state`) are not named by port.
 
 ## The back end: an external OIDC provider
 

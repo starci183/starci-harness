@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import type { CookieWrite, HttpRequest, HttpResponse } from "./http.ts"
+import { refreshCookieName } from "../contracts/index.ts"
 import { RefreshCookie } from "./cookie.ts"
 import type { SessionTokens } from "./ports.ts"
 
@@ -127,5 +128,37 @@ describe("RefreshCookie reading", () => {
         assert.deepEqual(cookie.deviceOf({ headers: { "user-agent": "x".repeat(900) }, ip: "198.51.100.1" }), { userAgent: "x".repeat(512), ip: "198.51.100.1" })
         assert.deepEqual(cookie.deviceOf({ headers: {} }), { userAgent: null, ip: null })
         assert.equal(cookie.deviceOf({ headers: { "user-agent": ["first", "second"] } }).userAgent, "first")
+    })
+})
+
+describe("RefreshCookie per web port", () => {
+    const sent: HttpRequest = { headers: { host: "127.0.0.1:4000", cookie: "r=shared; r_3000=mine; r_3001=other" } }
+    const names = (webOrigin: string) => {
+        const { calls, response } = recorder()
+        const cookie = new RefreshCookie({ name: "r", portOf: webOrigin })
+        cookie.issue(response, tokens, from("127.0.0.1:4000"))
+        cookie.clear(response, from("127.0.0.1:4000"))
+        return [...new Set(calls.map((call) => call.name))]
+    }
+
+    it("reads, sets and clears only the cookie of the web origin's port, so two local stacks keep a session each", () => {
+        assert.equal(new RefreshCookie({ name: "r", portOf: "http://127.0.0.1:3000" }).read(sent), "mine")
+        assert.equal(new RefreshCookie({ name: "r", portOf: "http://127.0.0.1:3001/" }).read(sent), "other")
+        assert.deepEqual(names("http://127.0.0.1:3000"), ["r_3000"])
+    })
+
+    it("keeps the name for a web origin without an explicit port, the default ones written out included", () => {
+        for (const origin of ["https://app.example.test", "https://app.example.test:443", "http://app.example.test:80", "http://localhost"]) {
+            assert.deepEqual(names(origin), ["r"], origin)
+        }
+        assert.equal(refreshCookieName("r", "https://app.example.test:8443"), "r_8443")
+    })
+
+    it("keeps the name when the option is not asked for", () => {
+        assert.equal(new RefreshCookie({ name: "r" }).read(sent), "shared")
+    })
+
+    it("refuses a web origin that is no address", () => {
+        assert.throws(() => new RefreshCookie({ name: "r", portOf: "app.example.test" }), TypeError)
     })
 })

@@ -10,7 +10,8 @@ import { EXACT_VERSION } from "./dev-local.js"
  * the versions of that same batch, as publish.yml's cli-follow does on npm. Without it a local publish of one batch shipped starci-harness requiring
  * @starci/hfs 6.17.7 while the batch published hfs 6.17.8, and every app run warned HFS_CLI_HFS_SKEW. A sibling outside the batch whose exact pin the
  * tree has already moved past, at a version the registry serves, is pinned at the tree's version too, so a publish of the CLI alone never ships behind
- * the hfs the same tree published before.
+ * the hfs the same tree published before. An exact pin of a dev build of the tree's own release stays while the registry serves it: it was asked for, and
+ * the release, which sorts above it and lacks what it holds, is no replacement.
  */
 
 /** The manifest fields whose sibling requirements a publish copy pins: what an installed package requires. devDependencies never install. */
@@ -55,15 +56,25 @@ export const compareVersions = (a: string, b: string): number => {
     return 0
 }
 
+/** What `spec` holds past `release` when it is a dev build of it: `-dev.6`, or `.dev.3` on a prerelease line. */
+const DEV_TAIL = /^[-.]dev\.\d+$/u
+
+/** Whether a requirement is exactly a dev build of `release`. */
+const devBuildOf = (spec: string, release: string): boolean => spec.startsWith(release) && DEV_TAIL.test(spec.slice(release.length))
+
 /**
  * The version one sibling requirement is pinned at in a publish copy, or undefined to leave it: its batch version when it is published together;
- * else, for an exact pin below the version the tree holds, the tree's version when the registry serves it. The one rule of every copy pin (the
- * manifest's requirements and the pin data a package ships alike), for real versions and dev builds. Pure.
+ * else none, for an exact dev build of the tree's version that the registry serves; else its dev build in `newest` (a sibling whose release nobody
+ * serves, publish-local.ts); else, for an exact pin below the version the tree holds, the tree's version when the registry serves it. The one rule of
+ * every copy pin (the manifest's requirements and the pin data a package ships alike), for real versions and dev builds. Pure.
  */
-export const pinOf = (name: string, spec: string, batch: ReadonlyMap<string, string>, tree: ReadonlyMap<string, string>, served: (name: string, version: string) => boolean): string | undefined => {
+export const pinOf = (name: string, spec: string, batch: ReadonlyMap<string, string>, tree: ReadonlyMap<string, string>, served: (name: string, version: string) => boolean, newest: ReadonlyMap<string, string> = new Map()): string | undefined => {
     const together = batch.get(name)
     if (together !== undefined) return together
     const committed = tree.get(name)
+    if (committed !== undefined && devBuildOf(spec, committed) && served(name, spec)) return undefined
+    const unreleased = newest.get(name)
+    if (unreleased !== undefined) return unreleased
     return committed !== undefined && EXACT_VERSION.test(spec) && compareVersions(committed, spec) > 0 && served(name, committed) ? committed : undefined
 }
 
@@ -72,10 +83,10 @@ export const pinOf = (name: string, spec: string, batch: ReadonlyMap<string, str
  * version); `tree` the versions committed in the same tree, and `served` whether the registry the copy installs from serves one: a sibling outside
  * the batch that the manifest pins exactly, below the tree's version, is pinned at the tree's version when it is served (`pinOf`). Pure.
  */
-export const copyPins = (manifest: Readonly<Record<string, unknown>>, batch: ReadonlyMap<string, string>, tree: ReadonlyMap<string, string>, served: (name: string, version: string) => boolean): Map<string, string> => {
+export const copyPins = (manifest: Readonly<Record<string, unknown>>, batch: ReadonlyMap<string, string>, tree: ReadonlyMap<string, string>, served: (name: string, version: string) => boolean, newest?: ReadonlyMap<string, string>): Map<string, string> => {
     const pins = new Map<string, string>()
     for (const [name, spec] of siblingSpecs(manifest)) {
-        const pin = pinOf(name, spec, batch, tree, served)
+        const pin = pinOf(name, spec, batch, tree, served, newest)
         if (pin !== undefined) pins.set(name, pin)
     }
     return pins
@@ -126,11 +137,11 @@ export const pinDataRows = (text: string): DataRow[] => {
 }
 
 /** The pins of a copy's pin data: each row whose package is in the batch, or behind the tree's served version, by `pinOf` on its `version`. Pure. */
-export const dataPins = (text: string, batch: ReadonlyMap<string, string>, tree: ReadonlyMap<string, string>, served: (name: string, version: string) => boolean): Map<string, string> => {
+export const dataPins = (text: string, batch: ReadonlyMap<string, string>, tree: ReadonlyMap<string, string>, served: (name: string, version: string) => boolean, newest?: ReadonlyMap<string, string>): Map<string, string> => {
     const pins = new Map<string, string>()
     for (const row of pinDataRows(text)) {
         if (row.version === undefined) continue
-        const pin = pinOf(row.name, row.version, batch, tree, served)
+        const pin = pinOf(row.name, row.version, batch, tree, served, newest)
         if (pin !== undefined && pin !== row.version) pins.set(row.name, pin)
     }
     return pins

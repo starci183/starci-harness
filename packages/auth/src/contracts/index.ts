@@ -25,6 +25,16 @@ export const AUTH_DOORS = {
 /** The name of one door. */
 export type AuthDoorName = keyof typeof AUTH_DOORS
 
+/**
+ * The name of the refresh cookie of one web origin: a browser keeps one cookie jar for every port of a host, so two stacks on
+ * `127.0.0.1` would share one cookie and sign each other out. An explicit port is appended (`refresh_token_3000`); an origin without
+ * one, or with the default of its scheme, keeps the name. Throws a `TypeError` when `webOrigin` is no address.
+ */
+export const refreshCookieName = (name: string, webOrigin: string): string => {
+    const { port } = new URL(webOrigin)
+    return port === "" ? name : `${name}_${port}`
+}
+
 /** The `role` claim every access token carries; any other role is refused. */
 export const AUTH_ROLE = "authenticated"
 

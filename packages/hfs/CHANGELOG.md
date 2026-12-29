@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.122 - 2026-12-30
+
+- Fixed: a `rest` contract may answer a file. R396 (`BE_REST_UNTYPED`) types a 2xx answer by each media type it declares: a JSON one (`application/json`, `*+json`) by a named schema, any other by `{type: string, format: binary}`, a text file too. Still refused: no content on a 2xx other than 204, a wildcard, a file without the binary schema, an unnamed JSON schema beside a file. So a 2xx that declares a non-JSON type beside its named JSON one now owes the binary schema there. R177 refuses a media type removed from a pinned 2xx answer. App follow-up: none, unless a route answers a file; then `@ApiProduces("<type>")` with `@ApiOkResponse({ schema: { type: "string", format: "binary" } })`, and `starci app emit`.
+
 ## 6.18.120 - 2026-12-30
 
 - Added: the canon pin of `@starci/vendor-crypto` 0.1.0, the one door to MD5 and AES-CBC for a format an outside vendor's API demands. R279 counts it a pure library, so every provider folder that owes such a format and a domain module may import it. App follow-up: none, unless a vendor demands one of the two; then as `contexts/code/be/infra/vendor-format.yaml` says.

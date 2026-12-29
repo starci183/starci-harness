@@ -52,12 +52,21 @@ export const sequentialIds = (prefix = "id"): AuthIds => {
     return { next: () => `${prefix}-${String(++n)}-${randomUUID().slice(0, 8)}` }
 }
 
-/** An in-memory `SessionStore` with the same rotation semantics the SQL tables give (a transaction applies all or none of its writes). */
+/** An in-memory `SessionStore` with the same rotation semantics the SQL tables give (a transaction applies all or none of its writes, and transactions run one at a time, as they do behind the row lock of `findTokenForUpdate`). */
 export class MemorySessionStore implements SessionStore {
     readonly sessions = new Map<string, NewSession>()
     readonly tokens = new Map<string, RefreshTokenRecord>()
 
-    async transaction<T>(work: (tx: SessionTransaction) => Promise<T>): Promise<T> {
+    /** Settles when the last queued transaction has. */
+    #queue: Promise<unknown> = Promise.resolve()
+
+    transaction<T>(work: (tx: SessionTransaction) => Promise<T>): Promise<T> {
+        const run = this.#queue.then(() => this.#apply(work))
+        this.#queue = run.catch(() => undefined)
+        return run
+    }
+
+    async #apply<T>(work: (tx: SessionTransaction) => Promise<T>): Promise<T> {
         const sessions = new Map(this.sessions)
         const tokens = new Map(this.tokens)
         const tx: SessionTransaction = {

@@ -2,6 +2,13 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.77 - 2026-12-30
+
+- Changed: the truth of the refresh cookie (`contexts/code/be/api-auth/refresh.yaml`) says what a racing tab gets past the bound on successors: an access token alone, the session kept, as `@starci/auth` 0.9.8 answers. App follow-up: raise `@starci/auth` to 0.9.8; several tabs opened at once could sign a person out before.
+- Changed: the truth of a REST operation (`contexts/code/be/transport/openapi-operation.yaml`) says how a route that answers a file is typed, as R396 of `@starci/hfs` 6.18.122 judges it. App follow-up: none.
+- Fixed: `starci npm publish-local` and `publish-dev` leave an exact `X.Y.Z-dev.N` pin of the tree's own release as it stands while the local registry serves it; the copy was rewritten to the release, which lacks what the dev build holds. The plan of `publish-local` also says when a range of a sibling outside the publish does not admit the newest copy the registry lists, a prerelease, and how to publish the two together. App follow-up: none.
+- Fixed: the check that a packed CLI starts no longer fails a publish or a gate because npm installed and never exited: an install ended for not working is started once more in its emptied folder, once; a second time it is refused `CLI_PACK_BROKEN`. App follow-up: none.
+
 ## 1.0.75 - 2026-12-30
 
 - Added: `@starci/vendor-crypto` 0.1.0 and its truth (`contexts/code/be/infra/vendor-format.yaml`): an app takes MD5 or AES-CBC for a format an outside vendor demands only through that package, which names the vendor, the reason and the vendor's document; a raw one stays refused by `sonarjs/hashing` and `sonarjs/encryption-secure-mode`. R279 lets any back-end file import it (`@starci/hfs` 6.18.120). App follow-up: none, unless a vendor demands one of the two; then add the package at its pin.

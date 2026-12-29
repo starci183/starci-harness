@@ -96,6 +96,17 @@ const browser = async () => {
     return { tab, afterReload, as: (id: string) => (who = id) }
 }
 
+describe("the cookie after many tabs refresh at once", () => {
+    it("signs every tab in and still refreshes after a reload", async () => {
+        const { tab, afterReload } = await browser()
+        const tabs = Array.from({ length: 8 }, () => tab())
+        const held = await Promise.all(tabs.map(({ client }) => client.renew()))
+        assert.ok(held.every((token) => token !== undefined))
+        assert.ok(tabs.every(({ client }) => client.getSnapshot().user?.id === "old"))
+        assert.equal(await afterReload(), "old")
+    })
+})
+
 describe("the cookie after a sign-in", () => {
     it("is the newest one in one tab", async () => {
         const { tab, afterReload } = await browser()

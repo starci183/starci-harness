@@ -207,7 +207,7 @@ describe("a refresh that rotated on the server and was cut before its answer arr
                 options.clock.advance(DEFAULT_REFRESH_TIMEOUT_MS)
                 return hang(init)
             }
-            cookie = rotated.cookieToken
+            cookie = rotated.cookieToken ?? cookie
             return new Response(JSON.stringify({ accessToken: rotated.accessToken, expiresIn: rotated.accessExpiresIn, user: rotated.user }), { status: 200 })
         }
         const first = clientOf(browser, { retryAttempts: 1 })

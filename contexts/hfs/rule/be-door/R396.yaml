@@ -1,5 +1,5 @@
 ask: What does BE_REST_OPERATION_ID require?
-answer: A rest api app commits the OpenAPI 3 document of its controllers, and every operation in it has a unique explicit `<area>.<action>` operationId, named request and answer schemas, the one Error answer as `default`, a cursor page for a list, and a declared security or a stated public reason.
+answer: A rest api app commits the OpenAPI 3 document of its controllers, and every operation in it has a unique explicit `<area>.<action>` operationId, named request schemas, every media type of a success answer typed (JSON by a named schema, a file by the binary schema), the one Error answer as `default`, a cursor page for a list, and a declared security or a stated public reason.
 data:
   code: "BE_REST_OPERATION_ID"
   failureCodes: ["BE_REST_OPERATION_ID", "BE_REST_UNTYPED", "BE_REST_ERROR_SHAPE", "BE_REST_SECURITY"]

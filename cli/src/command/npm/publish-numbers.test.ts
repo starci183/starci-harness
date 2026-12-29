@@ -189,3 +189,32 @@ void test("the provenance line names the copy, its branch and commit, and says w
     writeFileSync(join(pkg.dir, "new.ts"), "export {}\n")
     assert.match(provenanceLine("@starci/x", "1.2.3-dev.1", await provenanceOf(root, pkg)), /, uncommitted changes$/u)
 })
+
+void test("a harness copy keeps the exact dev pin of a sibling outside the batch, and a range the newest listed prerelease does not meet is said in one line", async (t) => {
+    const root = temp(t, "starci-numbers-")
+    const grammar = pkgAt(root, "packages/eslint-grammar", { name: "@starci/eslint-grammar", version: "0.64.22" })
+    const exact = pkgAt(root, "packages/exact", { name: "@starci/exact", version: "1.0.0", dependencies: { "@starci/eslint-grammar": "0.64.22-dev.6" } })
+    const ranged = pkgAt(root, "packages/ranged", { name: "@starci/ranged", version: "1.0.0", peerDependencies: { "@starci/eslint-grammar": "~0.64.0" } })
+    const all = [grammar, exact, ranged]
+    commit(root)
+    const registry = (versions: readonly string[]) => (name: string): Promise<readonly string[]> => Promise.resolve(name === "@starci/eslint-grammar" ? versions : [])
+    const plan = async (pkg: WorkspacePackage, listed: (name: string) => Promise<readonly string[]>) => planOne(root, pkg, { served: () => Promise.resolve(undefined), listed }, "harness")
+    const npm = (_name: string, version: string): Promise<boolean> => Promise.resolve(version === "0.64.22")
+    const rowsOf = async (versions: readonly string[], pkgs: readonly WorkspacePackage[]) => {
+        const listed = registry(versions)
+        return pinRows(await Promise.all(pkgs.map((pkg) => plan(pkg, listed))), all, listed, () => [], npm)
+    }
+
+    const [kept] = await rowsOf(["0.64.22", "0.64.22-dev.6"], [exact])
+    assert.deepEqual([kept?.pins, kept?.warnings], [[], []])
+    const [unreleased] = await pinRows([await plan(exact, registry(["0.64.22-dev.6", "0.64.22-dev.9"]))], all, registry(["0.64.22-dev.6", "0.64.22-dev.9"]), () => [], () => Promise.resolve(false))
+    assert.deepEqual(unreleased?.pins, [], "the dev pin stands while nobody serves the release either")
+
+    const [behind] = await rowsOf(["0.64.22", "0.64.23-dev.1"], [ranged])
+    assert.deepEqual(behind?.pins, [])
+    assert.deepEqual(behind.warnings, ["@starci/ranged requires @starci/eslint-grammar ~0.64.0, which does not admit 0.64.23-dev.1, the newest copy the local registry lists: to install the two together, publish them together (--package @starci/ranged --package @starci/eslint-grammar)"])
+    const [level] = await rowsOf(["0.64.22-dev.6", "0.64.22"], [ranged])
+    assert.deepEqual(level?.warnings, [], "the newest listed copy is a release the range admits")
+    const [together] = await rowsOf(["0.64.22", "0.64.23-dev.1"], [ranged, grammar])
+    assert.deepEqual(together?.warnings, [], "published together, the range is rewritten")
+})

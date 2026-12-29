@@ -88,3 +88,16 @@ void test("starci npm publish-local plans the train-194 batch with the CLI pinni
         rmSync(root, { recursive: true, force: true })
     }
 })
+
+const DEV = { name: "@starci/eslint-canon-fe", version: "9.22.0", dependencies: { "@starci/eslint-grammar": "0.64.22-dev.6" } }
+
+void test("an exact dev pin of the tree's release that the registry serves is left as it stands; an older core still moves and a batch still wins", () => {
+    const tree = new Map([["@starci/eslint-grammar", "0.64.22"]])
+    const both = (name: string, version: string): boolean => name === "@starci/eslint-grammar" && ["0.64.22", "0.64.22-dev.6"].includes(version)
+    assert.deepEqual([...copyPins(DEV, new Map(), tree, both)], [], "a release sorts above its prerelease, yet the copy asked for the dev build")
+    assert.deepEqual([...copyPins(DEV, new Map(), tree, (_name, version) => version === "0.64.22")], [["@starci/eslint-grammar", "0.64.22"]], "a dev pin no registry serves moves")
+    assert.deepEqual([...copyPins({ dependencies: { "@starci/eslint-grammar": "0.64.21-dev.6" } }, new Map(), tree, () => true)], [["@starci/eslint-grammar", "0.64.22"]], "a dev pin of an older core moves")
+    assert.deepEqual([...copyPins(DEV, new Map([["@starci/eslint-grammar", "0.64.22-dev.7"]]), tree, both)], [["@starci/eslint-grammar", "0.64.22-dev.7"]], "published together: the batch's version")
+    assert.deepEqual([...copyPins(DEV, new Map(), tree, both, new Map([["@starci/eslint-grammar", "0.64.22-dev.9"]]))], [], "the newest dev build of an unserved release does not replace it either")
+    assert.deepEqual([...copyPins(CLI, new Map(), new Map([["@starci/hfs", "6.17.8"]]), () => false, new Map([["@starci/hfs", "6.17.8-dev.2"]]))], [["@starci/hfs", "6.17.8-dev.2"]], "any other pin of an unserved release takes its newest dev build")
+})

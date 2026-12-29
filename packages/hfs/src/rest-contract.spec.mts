@@ -212,3 +212,63 @@ test('the REST emit never writes wrong paths: a literal global prefix is applied
   emitContracts({ repoRoot: dynamic.root, declaration: REST });
   assert.deepEqual(Object.keys(emitted(dynamic.root).paths), ['/items']);
 });
+
+const BINARY: Json = { type: 'string', format: 'binary' };
+const ITEM: Json = { $ref: '#/components/schemas/Item' };
+/** OK with the 201 of POST /items declaring exactly `content`. */
+const answering = (content: Json): Json => {
+  const doc = clone();
+  doc.paths['/items'].post.responses[201] = content === undefined ? { description: '' } : { description: '', content };
+  return doc;
+};
+
+test('R396: a 2xx answer is typed when each media type it declares is typed: JSON by a named schema, a file by the binary schema', () => {
+  const typed: Json[] = [
+    { 'image/png': { schema: BINARY } },
+    { 'image/png': { schema: BINARY }, 'image/jpeg': { schema: BINARY } },
+    { 'text/csv; charset=utf-8': { schema: BINARY } },
+    { 'application/problem+json': { schema: ITEM } },
+    { 'application/json': { schema: ITEM }, 'application/pdf': { schema: BINARY } },
+  ];
+  for (const content of typed) assert.deepEqual(restContractProblems(answering(content)), [], JSON.stringify(content));
+  const refused: Json[] = [
+    undefined,
+    {},
+    { '*/*': { schema: BINARY } },
+    { 'image/*': { schema: BINARY } },
+    { 'application/*+json': { schema: ITEM } },
+    { 'image/png': {} },
+    { 'image/png': { schema: { $ref: '#/components/schemas/StreamableFile' } } },
+    { 'text/csv': { schema: { type: 'string' } } },
+    { 'application/json': { schema: BINARY } },
+    { 'application/json': { schema: { type: 'object' } }, 'application/pdf': { schema: BINARY } },
+    { 'application/hal+json': { schema: { type: 'object' } } },
+    { 'application/json': { schema: ITEM }, 'application/pdf': {} },
+  ];
+  for (const content of refused) {
+    const problems = restContractProblems(answering(content));
+    assert.deepEqual(problems.map(([code]) => code), ['BE_REST_UNTYPED'], `${JSON.stringify(content)}: ${JSON.stringify(problems)}`);
+    console.log(`fail fixture BE_REST_UNTYPED: ${problems[0]![1]}`);
+  }
+});
+
+test('R396: no door takes a multipart upload, so a multipart request body stays refused (R312)', () => {
+  const doc = clone();
+  doc.paths['/items'].post.requestBody = { content: { 'multipart/form-data': { schema: { type: 'object', properties: { file: BINARY } } } } };
+  assert.deepEqual(restContractProblems(doc).map(([code]) => code), ['BE_REST_UNTYPED']);
+});
+
+test('R177: a media type a pinned 2xx answer declared is not removed', () => {
+  const pinned = answering({ 'image/png': { schema: BINARY }, 'image/jpeg': { schema: BINARY } });
+  assert.deepEqual(restBreakingChanges(pinned, answering({ 'image/png': { schema: BINARY }, 'image/jpeg': { schema: BINARY }, 'image/webp': { schema: BINARY } })), [], 'a new media type is additive');
+  assert.deepEqual(restBreakingChanges(pinned, answering({ 'image/png': { schema: BINARY } })), ['POST /items 201 drops the media type image/jpeg']);
+  assert.deepEqual(restBreakingChanges(pinned, answering(undefined)), ['POST /items 201 drops the media type image/png', 'POST /items 201 drops the media type image/jpeg']);
+  assert.deepEqual(restBreakingChanges(OK, answering({ 'text/csv': { schema: BINARY } })), ['POST /items 201 drops the media type application/json']);
+  const problem = answering({ 'application/problem+json': { schema: ITEM } });
+  const poorer = structuredClone(problem);
+  poorer.components.schemas.Item.properties = { id: { type: 'string' } };
+  assert.deepEqual(restBreakingChanges(problem, poorer).filter((change) => change.startsWith('POST')), ['POST /items 201 drops the field name'], 'the fields of a +json answer are compared too');
+  const raised = answering(undefined);
+  raised.info.version = '2.0.0';
+  assert.deepEqual(restBreakingChanges(pinned, raised), [], 'a major raise publishes the break');
+});

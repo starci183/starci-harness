@@ -150,6 +150,12 @@ export interface SessionTokens {
     readonly user: SessionUser
 }
 
+/**
+ * What one refresh produces. `cookieToken: null` is a racing request past the bound on successors: it gets an access token, and the
+ * cookie the browser has is kept, never written.
+ */
+export type RefreshedTokens = SessionTokens | (Omit<SessionTokens, "cookieToken"> & { readonly cookieToken: null })
+
 /** The claims of one of our access tokens after verification. */
 export interface AccessClaims {
     /** The user id. */

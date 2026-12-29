@@ -29,6 +29,7 @@ export type {
 export { AuthModule, MODULE_OPTIONS_TOKEN as AUTH_OPTIONS } from "./auth.module.ts"
 export type { AuthModuleExtras, AuthRegisterAsyncOptions, AuthRegisterOptions } from "./auth.module.ts"
 export { SignInBudget } from "./budget.ts"
+export { refreshCookieName } from "../contracts/index.ts"
 export { RefreshCookie } from "./cookie.ts"
 export { AuthDoors, GOOGLE_SIGN_IN_FAILED_EVENT, SEE_OTHER, accessOf, providerSignInFailedEvent } from "./doors.ts"
 export type { DoorsDeps } from "./doors.ts"
@@ -56,6 +57,7 @@ export type {
     ProviderProfile,
     RateCounter,
     RefreshTokenRecord,
+    RefreshedTokens,
     SessionStore,
     SessionTokens,
     SessionTransaction,

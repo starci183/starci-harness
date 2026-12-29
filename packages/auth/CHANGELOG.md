@@ -2,6 +2,16 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.9.8 - 2026-12-30
+
+- Fixed: several tabs refreshing one cookie at once signed the person out everywhere: within `reuseGraceMs` the request past the third racing one was taken for reuse and ended the session. It now gets an access token for the same session, with no new refresh token and no cookie write. A spent token presented after the window still ends the session, and a gone or disabled account is still refused.
+- Changed: `AuthSessions.refresh` answers `RefreshedTokens`, whose `cookieToken` is `null` for such a request; `RefreshCookie.issue` then writes nothing, and the doors answer the same body as before.
+  App follow-up: none for an app that goes through `AuthDoors`. Code of your own that calls `AuthSessions.refresh` writes no cookie when `cookieToken` is `null`.
+- Changed, in `./testing`: `MemorySessionStore` runs one transaction at a time, as the row lock of `findTokenForUpdate` does.
+  App follow-up: none, unless a spec opens a transaction inside another on this store; that now never settles.
+- Added: `cookie.portOf` (the web origin) names the refresh cookie for the web port, and `refreshCookieName(name, webOrigin)` (`./server`, `./contracts`) answers that name. Without it, and for an origin without an explicit port, the name is unchanged.
+  App follow-up: optional. An app that puts the web port into its cookie name itself passes `portOf: returnOrigin` instead and drops its own code; give a shooter or a session seeder that names the cookie the same name. Turning it on, or a name that differs from the app's own, ends each local session once.
+
 ## 0.9.7 - 2026-12-29
 
 - Fixed, in `createAuthClient`: a sign-out the server did not hear (no connection, a 429, a 5xx) showed as signed out, and a reload signed the person in again. It is now remembered in the browser and finished before any refresh or sign-in is tried, after a reload and when the browser is back online too; until then the client holds nobody, and `checkSession` refuses the page's server. Other tabs sign out with the first one, and one of them sends the request.

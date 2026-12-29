@@ -19,10 +19,12 @@ import type { NpmCopy } from "../../shared/packages/npm-copy.js"
 import { appBuildOrder, appPackages, declaredPublishes, PUBLISHES_KEY } from "./app-publishes.js"
 import { buildPackage, parseManifest } from "../../shared/packages/packages.js"
 import { judgePeerLine } from "./peer-line.js"
+import { EXACT_VERSION } from "../../shared/packages/dev-local.js"
+import { peerAdmits } from "../../shared/release/peer-range.js"
 import type { ListedLine, PeerLineVerdict } from "./peer-line.js"
 import { assertCliLoads, CLI_DIR } from "../../shared/packages/pack-loads.js"
 import { packStamped, sourceDigest } from "../../shared/packages/pack-stamped.js"
-import { copyPins, dataPins, movedDataPins, movedPins, pinDataEdit, pinDataRows, pinDataTexts, pinnedManifest, siblingSpecs } from "../../shared/packages/publish-pins.js"
+import { compareVersions, copyPins, dataPins, movedDataPins, movedPins, pinDataEdit, pinDataRows, pinDataTexts, pinnedManifest, siblingSpecs } from "../../shared/packages/publish-pins.js"
 import { stepFailed, publishLocalTarball, globalOrder } from "../../shared/release/local-publish.js"
 import { devVersion, isDevVersion, nextDevNumber, releaseOf } from "../../shared/release/dev-publish.js"
 
@@ -130,6 +132,14 @@ export const claimNumber = (folder: string, name: string, release: string, liste
     }
 }
 
+/** A line per range of `manifest` the copy keeps that does not admit the newest copy the registry lists of its sibling, when that is a prerelease. Pure. */
+const outOfRange = (name: string, manifest: Readonly<Record<string, unknown>>, pinned: ReadonlyMap<string, string>, lists: ReadonlyMap<string, readonly string[]>): string[] =>
+    [...siblingSpecs(manifest)].flatMap(([sibling, range]) => {
+        const newest = (lists.get(sibling) ?? []).toSorted(compareVersions).at(-1)
+        if (pinned.has(sibling) || newest === undefined || !newest.includes("-") || EXACT_VERSION.test(range) || peerAdmits(range, newest) !== false) return []
+        return [`${name} requires ${sibling} ${range}, which does not admit ${newest}, the newest copy the local registry lists: to install the two together, publish them together (--package ${name} --package ${sibling})`]
+    })
+
 /**
  * The publish-copy pins of every planned row (publish-pins.ts): each sibling a row requires is pinned at its version in the same batch, and an exact pin
  * of a sibling outside the batch that the tree moved past is pinned at the tree's version when the local registry (its npm uplink included) lists it.
@@ -138,6 +148,7 @@ export const claimNumber = (folder: string, name: string, release: string, liste
  *
  * A harness row (`release`) moves ranges too, since no range admits a dev build. A sibling outside the batch whose committed release neither the registry nor
  * npm (`servedByNpm`) serves is pinned at the newest dev build the registry lists of it; with none it stays as committed and the row carries a warning.
+ * It carries one too for a range of a sibling outside the batch that does not admit the newest copy the registry lists, a prerelease.
  */
 export const pinRows = async (rows: readonly Planned[], all: readonly WorkspacePackage[], listed: ((name: string) => Promise<readonly string[]>) | undefined, dataOf: (pkg: WorkspacePackage) => readonly string[] = (pkg) => pinDataTexts(pkg.dir), servedByNpm: (name: string, version: string) => Promise<boolean> = () => Promise.resolve(false)): Promise<Planned[]> => {
     const batch = new Map(rows.map((row) => [row.package, row.version]))
@@ -173,10 +184,13 @@ export const pinRows = async (rows: readonly Planned[], all: readonly WorkspaceP
         const texts = data.get(row.package) ?? []
         const required = new Set([...siblingSpecs(manifest).keys(), ...texts.flatMap((text) => pinDataRows(text).map((one) => one.name))])
         const missing = harness ? [...unserved].filter(([name]) => name !== row.package && required.has(name)) : []
-        const together = new Map([...batch, ...missing.flatMap(([name, one]) => (one.newest === undefined ? [] : [[name, one.newest] as const]))])
-        const pinned = copyPins(manifest, together, tree, served)
-        const dataPinned = new Map(texts.flatMap((text) => [...dataPins(text, together, tree, served)]))
-        const warnings = missing.filter(([, one]) => one.newest === undefined).map(([name, one]) => `${row.package} requires ${name}, and neither npm nor the local registry serves ${name}@${one.committed} or a dev build of it: publish it too (--package ${name})`)
+        const newest = new Map(missing.flatMap(([name, one]) => (one.newest === undefined ? [] : [[name, one.newest] as const])))
+        const pinned = copyPins(manifest, batch, tree, served, newest)
+        const dataPinned = new Map(texts.flatMap((text) => [...dataPins(text, batch, tree, served, newest)]))
+        const warnings = [
+            ...missing.filter(([, one]) => one.newest === undefined).map(([name, one]) => `${row.package} requires ${name}, and neither npm nor the local registry serves ${name}@${one.committed} or a dev build of it: publish it too (--package ${name})`),
+            ...(harness ? outOfRange(row.package, manifest, pinned, lists) : []),
+        ]
         return { ...row, pinned, dataPinned, pins: [...movedPins(manifest, pinned, harness), ...texts.flatMap((text) => movedDataPins(text, dataPinned))], ...(harness ? { warnings } : {}) }
     })
 }

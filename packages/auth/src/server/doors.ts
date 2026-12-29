@@ -2,7 +2,7 @@ import type { AccessGrant, GoogleRedirect, ProviderRedirect } from "../contracts
 import type { RefreshCookie } from "./cookie.ts"
 import type { AuthFlows } from "./flows.ts"
 import type { HttpExchange } from "./http.ts"
-import type { AuthLogger, SessionTokens } from "./ports.ts"
+import type { AuthLogger, RefreshedTokens } from "./ports.ts"
 import { GOOGLE_PROVIDER_ID } from "./providers/google.ts"
 import type { AuthSessions } from "./sessions.ts"
 
@@ -16,7 +16,7 @@ export const providerSignInFailedEvent = (provider: string): string => `auth.${p
 export const GOOGLE_SIGN_IN_FAILED_EVENT = providerSignInFailedEvent(GOOGLE_PROVIDER_ID)
 
 /** The body a sign-in, refresh or session door answers. */
-export const accessOf = (tokens: SessionTokens): AccessGrant => ({
+export const accessOf = (tokens: RefreshedTokens): AccessGrant => ({
     accessToken: tokens.accessToken,
     expiresIn: tokens.accessExpiresIn,
     expiresAt: tokens.accessExpiresAt,
@@ -34,7 +34,8 @@ export interface DoorsDeps {
 
 /**
  * The cookie doors of sign-in over the flows, the sessions and the cookie: what a controller calls. The refresh token only goes
- * into the cookie; every refresh rotates and sets its successor (a racing one included), and a refresh that cannot be used clears it.
+ * into the cookie; a refresh rotates and sets its successor (a racing one included, up to the bound on successors, past which the
+ * cookie is left as it is), and a refresh that cannot be used clears it.
  */
 export class AuthDoors {
     readonly #deps: DoorsDeps
@@ -59,7 +60,10 @@ export class AuthDoors {
         await this.#deps.sessions.end(this.#deps.cookie.read(exchange.req))
     }
 
-    /** Rotates the cookie token and sets the successor (every refresh rotates, a racing one included); a cookie that cannot be used is cleared and the refusal rethrown. */
+    /**
+     * Rotates the cookie token and sets the successor (a racing request past the bound gets an access token and no cookie write); a
+     * cookie that cannot be used is cleared and the refusal rethrown.
+     */
     async refresh(exchange: HttpExchange): Promise<AccessGrant> {
         try {
             const tokens = await this.#deps.sessions.refresh(this.#deps.cookie.read(exchange.req))

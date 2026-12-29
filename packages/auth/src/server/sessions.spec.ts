@@ -26,6 +26,12 @@ const build = () => {
     return { options, tokens, sessions, events }
 }
 
+/** The cookie token a refresh set; fails when it set none. */
+const successorOf = (tokens: { readonly cookieToken: string | null }): string => {
+    assert.ok(tokens.cookieToken !== null, "the refresh set a cookie")
+    return tokens.cookieToken
+}
+
 const rowOf = (options: ReturnType<typeof build>["options"], token: string) =>
     [...options.sessions.tokens.values()].find((row) => row.tokenHash === digestOf(token))
 
@@ -72,10 +78,10 @@ describe("AuthSessions.refresh", () => {
         assert.equal(options.sessions.sessions.size, 1, "in the same session")
         assert.equal(rowOf(options, first.cookieToken)?.racedCount, 1)
         assert.equal(events.length, 0)
-        const next = await sessions.refresh(raced.cookieToken)
+        const next = await sessions.refresh(successorOf(raced))
         assert.notEqual(next.cookieToken, raced.cookieToken)
         options.clock.advance(DEFAULT_REUSE_GRACE_MS + 1)
-        await assert.rejects(sessions.refresh(raced.cookieToken), refusal(AUTH_ERROR_CODES.RefreshReused), "the raced successor is spent by its one refresh")
+        await assert.rejects(sessions.refresh(successorOf(raced)), refusal(AUTH_ERROR_CODES.RefreshReused), "the raced successor is spent by its one refresh")
     })
 
     it("leaves the sibling successor working after a raced replay", async () => {
@@ -84,22 +90,24 @@ describe("AuthSessions.refresh", () => {
         const winner = await sessions.refresh(first.cookieToken)
         options.clock.advance(1000)
         const raced = await sessions.refresh(first.cookieToken)
-        const fromWinner = await sessions.refresh(winner.cookieToken)
-        const fromRaced = await sessions.refresh(raced.cookieToken)
+        const fromWinner = await sessions.refresh(successorOf(winner))
+        const fromRaced = await sessions.refresh(successorOf(raced))
         assert.notEqual(fromWinner.cookieToken, fromRaced.cookieToken)
         assert.equal(options.sessions.sessions.size, 1)
     })
 
-    it("caps the raced successors of one rotated token, and treats one more replay as reuse", async () => {
+    it("caps the raced successors of one rotated token, and answers one more replay with an access token only", async () => {
         const { options, sessions, events } = build()
         const first = await sessions.start(subject, device)
         await sessions.refresh(first.cookieToken)
         for (let n = 0; n < RACED_SUCCESSORS_MAX; n += 1) await sessions.refresh(first.cookieToken)
         assert.equal(rowOf(options, first.cookieToken)?.racedCount, RACED_SUCCESSORS_MAX)
-        await assert.rejects(sessions.refresh(first.cookieToken), refusal(AUTH_ERROR_CODES.RefreshReused))
-        assert.equal(options.sessions.sessions.size, 0)
-        assert.equal(options.sessions.tokens.size, 0)
-        assert.equal(events[0]?.event, REFRESH_REUSE_EVENT)
+        const capped = await sessions.refresh(first.cookieToken)
+        assert.equal(capped.cookieToken, null)
+        assert.notEqual(capped.accessToken, "")
+        assert.equal(options.sessions.sessions.size, 1)
+        assert.equal(options.sessions.tokens.size, 2 + RACED_SUCCESSORS_MAX, "no new row")
+        assert.equal(events.length, 0)
     })
 
     it("revokes every sibling of the session on reuse, raced successors included", async () => {
@@ -110,8 +118,8 @@ describe("AuthSessions.refresh", () => {
         options.clock.advance(DEFAULT_REUSE_GRACE_MS + 1)
         await assert.rejects(sessions.refresh(first.cookieToken), refusal(AUTH_ERROR_CODES.RefreshReused))
         assert.equal(options.sessions.tokens.size, 0)
-        await assert.rejects(sessions.refresh(winner.cookieToken), refusal(AUTH_ERROR_CODES.RefreshInvalid))
-        await assert.rejects(sessions.refresh(raced.cookieToken), refusal(AUTH_ERROR_CODES.RefreshInvalid))
+        await assert.rejects(sessions.refresh(successorOf(winner)), refusal(AUTH_ERROR_CODES.RefreshInvalid))
+        await assert.rejects(sessions.refresh(successorOf(raced)), refusal(AUTH_ERROR_CODES.RefreshInvalid))
     })
 
     it("ends the whole session when a spent token comes back after the grace window", async () => {
@@ -123,7 +131,7 @@ describe("AuthSessions.refresh", () => {
         assert.equal(options.sessions.sessions.size, 0)
         assert.equal(options.sessions.tokens.size, 0, "the live successor died with the session")
         assert.equal(events[0]?.event, REFRESH_REUSE_EVENT)
-        await assert.rejects(sessions.refresh(winner.cookieToken), refusal(AUTH_ERROR_CODES.RefreshInvalid))
+        await assert.rejects(sessions.refresh(successorOf(winner)), refusal(AUTH_ERROR_CODES.RefreshInvalid))
     })
 
     it("refuses an empty, unknown or expired token", async () => {
@@ -257,7 +265,7 @@ describe("AuthSessions full name", () => {
         assert.equal(first.user.name, undefined, "a subject without a name signs in without one")
         const refreshed = await sessions.refresh(first.cookieToken)
         assert.deepEqual(refreshed.user, { id: "user-1", email: "a@example.test", name: "Ada Lovelace" })
-        assert.deepEqual((await sessions.access(refreshed.cookieToken)).user, refreshed.user)
+        assert.deepEqual((await sessions.access(successorOf(refreshed))).user, refreshed.user)
         const principal = await new AuthPrincipalVerifier(tokens, options.clock).verify(refreshed.accessToken)
         assert.deepEqual(principal.kind === "ok" ? principal.value : null, {
             id: "user-1",

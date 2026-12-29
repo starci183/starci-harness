@@ -1,10 +1,12 @@
 // A CLI is published only when its packed copy starts on the packages it pins (pack-loads.ts). Packages of the spec's own, installed without a registry.
 import assert from "node:assert/strict"
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { captureNpm } from "../exec.js"
+import { TIMED_OUT, run as runHeavy } from "../heavy/index.js"
+import type { RunRequest, RunResult } from "../heavy/index.js"
 import { ownStore } from "../heavy/virtual-host-fixture.js"
 import { assertCliLoads } from "./pack-loads.js"
 
@@ -39,4 +41,45 @@ void test("a CLI whose pinned sibling has all it imports may be published; one w
     const late = (name: string): Record<string, string> => ({ "dist/main.js": "console.log('starts')\n", "dist/verb.js": `export const run = () => import("@starci/spec-sibling/${name}")\n` })
     await loads(await cli("1.0.2", old, late("late.mjs")))
     await assert.rejects(loads(await cli("1.0.3", old, late("plan.mjs"))), /imports modules the packages it pins do not have[\s\S]*spec-sibling\/plan\.mjs/u)
+})
+
+/** An install the queue ended for not working: npm placed something in the folder and never exited (the release gate of 063ce5c290). */
+const hung = (request: RunRequest): RunResult => {
+    mkdirSync(join(request.cwd, "node_modules"), { recursive: true })
+    writeFileSync(join(request.cwd, "node_modules", "half-done"), "")
+    const at = new Date().toISOString()
+    return { id: "hung", state: "stopped", exitCode: null, peakMb: null, reason: TIMED_OUT, queuedAt: at, startedAt: at, endedAt: at, workers: undefined, stdout: "added 2 packages in 200ms\n", stderr: "ended after 120s without working" }
+}
+
+void test("an install ended for not working is started once more in an emptied folder; a second hang and any other failure are refused", async () => {
+    const whole = await sibling("3.0.0", { "plan.mjs": "export const plan = 1\n" })
+    const tarball = await cli("2.0.0", whole, { "dist/main.js": "console.log('starts')\n" })
+    const given = { tarball, name: "spec-cli", dir: root, registry: ["--offline"] }
+    const told = async (answer: (request: RunRequest, start: number) => Promise<RunResult>): Promise<{ readonly starts: () => number; readonly said: string[]; readonly done: Promise<void> }> => {
+        let starts = 0
+        const said: string[] = []
+        const done = assertCliLoads(given, { run: (request) => answer(request, (starts += 1)), say: (line) => { said.push(line) } })
+        await done.catch(() => undefined)
+        return { starts: () => starts, said, done }
+    }
+
+    const once = await told((request, start) => {
+        if (start === 1) return Promise.resolve(hung(request))
+        assert.equal(existsSync(join(request.cwd, "node_modules")), false, "what the hung install left is removed")
+        assert.equal(existsSync(join(request.cwd, "package.json")), true)
+        return runHeavy(request)
+    })
+    await once.done
+    assert.equal(once.starts(), 2)
+    assert.equal(once.said.length, 1)
+    assert.match(once.said[0] ?? "", /spec-cli[\s\S]*not working[\s\S]*once more/u)
+
+    const twice = await told((request) => Promise.resolve(hung(request)))
+    await assert.rejects(twice.done, (error: unknown) => error instanceof Error && (error as { code?: string }).code === "CLI_PACK_BROKEN" && /ended twice for not working \(timeout\)[\s\S]*without working/u.test(error.message))
+    assert.equal(twice.starts(), 2)
+
+    const failing = await told((request) => Promise.resolve({ ...hung(request), state: "failed", exitCode: 1, reason: "exit 1", stderr: "npm error E404" }))
+    await assert.rejects(failing.done, /does not install with the packages it pins[\s\S]*E404/u)
+    assert.equal(failing.starts(), 1)
+    assert.equal(failing.said.length, 0)
 })

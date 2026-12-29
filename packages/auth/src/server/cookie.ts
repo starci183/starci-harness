@@ -1,6 +1,7 @@
+import { refreshCookieName } from "../contracts/index.ts"
 import type { HttpRequest, HttpResponse } from "./http.ts"
 import type { RefreshCookieOptions } from "./options.ts"
-import type { DeviceMeta, SessionTokens } from "./ports.ts"
+import type { DeviceMeta, RefreshedTokens } from "./ports.ts"
 import { cookieValue } from "./primitives.ts"
 
 const MAX_AGENT_LENGTH = 512
@@ -13,15 +14,18 @@ const MILLISECONDS = 1000
  */
 export class RefreshCookie {
     readonly #options: RefreshCookieOptions
+    /** The name every read, write and clear uses. */
+    readonly #name: string
 
     constructor(options: RefreshCookieOptions) {
         this.#options = options
+        this.#name = options.portOf === undefined ? options.name : refreshCookieName(options.name, options.portOf)
     }
 
     /** The refresh token the browser sent (empty text when there is none). */
     read(request: HttpRequest): string {
         const header = request.headers.cookie
-        return cookieValue(Array.isArray(header) ? header.join("; ") : (header ?? ""), this.#options.name)
+        return cookieValue(Array.isArray(header) ? header.join("; ") : (header ?? ""), this.#name)
     }
 
     /** The device a request comes from: its user agent (bounded) and caller address. */
@@ -35,15 +39,16 @@ export class RefreshCookie {
      * Sets the cookie to the refresh token of a session, first clearing every other copy of the same name the browser may still keep for
      * this host: the paths older sessions used and the other domains (host-only, the configured one, every listed one the host falls
      * under). A browser sends every copy and the first one in its header is read, so a stale copy left from an earlier deployment would
-     * shadow the session just started.
+     * shadow the session just started. Tokens with `cookieToken: null` write nothing.
      */
-    issue(response: HttpResponse, tokens: SessionTokens, request: HttpRequest): void {
+    issue(response: HttpResponse, tokens: RefreshedTokens, request: HttpRequest): void {
+        if (tokens.cookieToken === null) return
         const domain = this.#domainOf(request)
         for (const variant of this.#variants(request)) {
             if (variant.domain === domain && variant.path === this.#path()) continue
-            response.clearCookie(this.#options.name, this.#flags(variant.path, variant.domain))
+            response.clearCookie(this.#name, this.#flags(variant.path, variant.domain))
         }
-        response.cookie(this.#options.name, tokens.cookieToken, {
+        response.cookie(this.#name, tokens.cookieToken, {
             ...this.#flags(this.#path(), domain),
             maxAge: tokens.refreshMaxAgeSeconds * MILLISECONDS,
         })
@@ -51,7 +56,7 @@ export class RefreshCookie {
 
     /** Clears every copy of the cookie this host may hold: its path and the legacy paths, on each domain the cookie was or is set on. */
     clear(response: HttpResponse, request: HttpRequest): void {
-        for (const variant of this.#variants(request)) response.clearCookie(this.#options.name, this.#flags(variant.path, variant.domain))
+        for (const variant of this.#variants(request)) response.clearCookie(this.#name, this.#flags(variant.path, variant.domain))
     }
 
     /**
