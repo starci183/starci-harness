@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.70 - 2026-12-29
+
+- Added: @starci/execa for Node commands with literal arguments. App follow-up: take @starci/jest-preset 3.0.1 and use @starci/execa for subprocesses, through integrations/process in the back end and the package adapter in standalone tools.
+
 ## 1.0.69 - 2026-12-29
 
 - Fixed: the release train preserves the dev check record when merging two different records would produce an oversized file. The next check revalidates its inputs. App follow-up: none.
