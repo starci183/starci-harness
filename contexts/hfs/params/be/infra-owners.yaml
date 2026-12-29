@@ -1,6 +1,7 @@
 ask: Which infraOwners parameters do the be rules read?
 data:
   infraOwners:
+    "@starci/execa": [integrations/process]
     fetch: [platform/http]
     axios: [platform/http]
     got: [platform/http]

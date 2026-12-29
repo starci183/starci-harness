@@ -75,7 +75,7 @@ import { readCatalogOnce } from './catalog-once.mjs';
 import { APP_SCOPE, HFS_DECLARATION_FILE, appRelativeMessages, HfsSlotsError, createSlotResolver, declaredAppSides, loadSlotManifest, openHfs, readRepoDeclaration, resolveRepoDeclaration, type OwnerUnit, type RepoView, type RequiredPaths, type Resolver, type Slot, type SlotManifest } from './slots.mjs';
 import type { CanonPins } from './canon-pins.mjs';
 import type { Side } from './slot-manifest-shape.mjs';
-import { judgePackages } from './rules/package-use.mjs';
+import { judgePackages, workspaceCommandFindings } from './rules/package-use.mjs';
 import { collectPackageFacts } from './rules/package-facts.mjs';
 import { summarize, withWhy, type Finding, type Summary, type Why } from './check-results.mjs';
 import { RUNTIME_KIND } from './manifest-shape.mjs';
@@ -328,6 +328,9 @@ export function checkSelectedStructure(repoRoot: string, gate: "hfs" | "secrets"
             throw new Error("The selection includes a file on an undeclared side. Check hfs.json.")
         }
         if (rootFiles.length) inspect(root, rootFiles, tracked.filter(own))
+        if (gate === "hfs" && rootFiles.length && root.sides?.be) {
+            findings.push(...workspaceCommandFindings(repoRoot, tracked, root.sides.be.ruleParams(), rootFiles))
+        }
         for (const side of sides) {
             const local = (names: string[]): string[] => names.filter(file => file.startsWith(side + "/")).map(file => file.slice(side.length + 1))
             const selected = local(files)
@@ -430,6 +433,7 @@ export function checkRepo({ repoRoot, root = skillRoot, harness, declaration, fi
   // `starci app check` leaves to the lint canon the per-path findings that sit on an existing TypeScript file (hfs-path-findings.mjs).
   if (repo.profile === APP_SCOPE) {
     const own = tracked.filter((file) => resolver.sideOf!(file) === null);
+    if (surface !== "secrets" && resolver.sides?.be) findings.push(...workspaceCommandFindings(repoRoot, own, manifest.ruleParams.be, only ?? undefined));
     findings.push(...scopeFindings({ repoRoot, root, harness, repo, resolver, files: own, all: tracked, scoped, manifest, phase }));
     for (const side of declaredAppSides(repo)) {
       const prefix = `${side}/`;

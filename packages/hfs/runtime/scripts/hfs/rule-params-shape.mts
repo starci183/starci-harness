@@ -47,7 +47,7 @@ function beSpecificProblems(be: Parsed, manifest: Parsed): string[] {
   const ownerId = /^(?:(?:platform|integrations)\/[a-z][a-z0-9-]*|slot:be\.[a-z][a-z0-9.-]*)$/;
   if (!isPlainObject(owners) || !Object.keys(owners).length || !Object.entries(owners).every(([key, list]) => key && Array.isArray(list) && list.every((o: Parsed) => ownerId.test(String(o))) && new Set(list).size === list.length)) bad.push('ruleParams.be.infraOwners must map a non-empty specifier to a list of unique platform/<capability>, integrations/<provider> or slot:<be slot id> owners ([] means nowhere)');
   if (!isPlainObject(be.packageUse) || !Object.keys(be.packageUse).length || !Object.entries<Parsed>(be.packageUse).every(([name, entry]) =>
-    name.startsWith('@starci/') && PACKAGE_NAME.test(name) && isPlainObject(entry) && Object.keys(entry).every(key => ['drivers', 'module', 'patterns', 'contracts', 'alternatives', 'also'].includes(key))
+    name.startsWith('@starci/') && PACKAGE_NAME.test(name) && isPlainObject(entry) && Object.keys(entry).every(key => ['drivers', 'runtimeDriversOnly', 'module', 'patterns', 'contracts', 'alternatives', 'also'].includes(key))
     && Array.isArray(entry.drivers) && entry.drivers.every((driver: Parsed) => typeof driver === 'string' && PACKAGE_NAME.test(driver))
     && (entry.module === undefined || /^[A-Z]\w+Module$/u.test(String(entry.module))) && (entry.contracts === undefined || typeof entry.contracts === 'boolean')
     && (entry.also === undefined || /^[A-Z]\w+Module$/u.test(String(entry.also)))

@@ -1,10 +1,10 @@
 // R212. Only an app's own production imports, glue or declared patterns select a capability.
 import { readJson } from "./read.mjs"
-import { applicationSource, type Use } from "./package-facts.mjs"
+import { applicationSource, collectPackageFacts, type Use } from "./package-facts.mjs"
 import { forbiddingPackage, stackCatalog } from "./fe-stack.mjs"
 import type { Finding, Parsed } from "./rule-types.mjs"
 
-interface Capability { drivers: string[]; module?: string; alternatives?: string[]; also?: string; contracts?: boolean; patterns?: string[] }
+interface Capability { drivers: string[]; runtimeDriversOnly?: boolean; module?: string; alternatives?: string[]; also?: string; contracts?: boolean; patterns?: string[] }
 interface Input {
     root: string
     side: string
@@ -123,8 +123,9 @@ export function judgePackages({ root, side, params, rows, scope, metadata = [], 
                 const companion = side === "fe" && use.runtime && companions.get(key)
                 if (companion && wants(file, companion)) activate(file, companion, source)
                 if (!selected) continue
-                const replacement = side === "be" ? drivers.get(key) :
+                const replacement = side === "be" ? drivers.get(key.replace(/^node:/u, "")) :
                     (forbiddingPackage(key) ?? forbiddingPackage(key + use.specifier.slice(bare(use.specifier).length)))?.canonical.find((option: string) => catalog.has(option))
+                if (replacement && !use.runtime && catalog.get(replacement)?.runtimeDriversOnly) continue
                 if (replacement) report("HFS_PACKAGE_BYPASS", source, "Import " + replacement + " through its owner. The app imports " + key + " directly.", use.line)
                 continue
             }
@@ -172,4 +173,45 @@ export function judgePackages({ root, side, params, rows, scope, metadata = [], 
         }
     }
     return findings
+}
+
+
+/** Standalone commands in root workspaces use their own dependency boundary, outside the back-end module graph. */
+export function workspaceCommandFindings(root: string, tracked: string[], params: Parsed, selected?: string[]): Finding[] {
+    const key = "@starci/execa"
+    const drivers = new Set<string>(params.packageUse[key]?.drivers)
+    const scope = selected && new Set(selected)
+    if (scope && !selected?.some(file => file === "package.json" || file.startsWith("packages/") || file.startsWith("scripts/"))) return []
+    const manifestOf = (name: string) => (workspace(name) ?? "") + "package.json"
+    const files = tracked.filter(name => /^(?:packages\/[^/]+\/(?:src|bin)\/|scripts\/)/u.test(name) && applicationSource(name) &&
+        (!scope || scope.has(name) || scope.has(manifestOf(name)) || scope.has("package.json")))
+    if (!files.length) return []
+    const results: Finding[] = []
+    const declared = new Map<string, { pkg: Parsed, alias: Map<string, string> }>()
+    const rootAliases = aliases(readJson(root, "package.json"))
+    const missing = new Set<string>()
+    for (const [name, row] of collectPackageFacts(root, files)) {
+        const file = manifestOf(name)
+        let entry = declared.get(file)
+        if (!entry) {
+            const pkg = readJson(root, file)
+            entry = { pkg, alias: aliases(pkg) }
+            declared.set(file, entry)
+        }
+        for (const use of row.uses) {
+            if (!use.runtime) continue
+            const raw = bare(use.specifier)
+            const target = entry.alias.get(raw) ?? rootAliases.get(raw) ?? raw
+            if (drivers.has(target.replace(/^node:/u, ""))) results.push({
+                code: "HFS_PACKAGE_BYPASS", level: "error", path: name, line: use.line,
+                message: "Run commands through " + key + " in the workspace process adapter. This file imports " + target + " directly.",
+            })
+            if (target === key && !missing.has(file) && (!Object.hasOwn(entry.pkg?.dependencies ?? {}, key) ||
+                (entry.alias.has(key) && entry.alias.get(key) !== key))) {
+                missing.add(file)
+                results.push({ code: "HFS_PACKAGE_REQUIRED", level: "error", path: file, line: 1, message: name + " needs " + key + " in dependencies of " + file })
+            }
+        }
+    }
+    return results
 }

@@ -40,6 +40,7 @@ What each one does, its API and its limits are in its own README.
 | [`@starci/heroicons`](heroicons/README.md) | the icons `@heroicons/react` lacks, in its style |
 | [`@starci/next-data`](next-data/README.md) | data helpers of a front end over SWR |
 | [`@starci/next-i18n`](next-i18n/README.md) | the next-intl stack of a front end |
+| [`@starci/execa`](execa/README.md) | External commands in a Node.js process |
 | [`@starci/event-stream`](event-stream/README.md) | Server-Sent Events client |
 | [`@starci/visual-effects`](visual-effects/README.md) | visual effects on an overlay canvas, confetti first |
 | [`@starci/nest-kit`](nest-kit/README.md) | back-end building blocks no capability owns: module definitions, failure classes |
