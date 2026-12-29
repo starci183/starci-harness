@@ -58,7 +58,7 @@
   "dependencies": {
     "@starci/common": "1.0.4",
     "@starci/nest-kit": "0.2.10",
-    "bullmq": "6.9.0",
+    "bullmq": "6.9.2",
     "ioredis": "5.11.1"
   },
   "peerDependencies": {
@@ -84,7 +84,7 @@
     "rxjs": "7.8.2",
     "typeorm": "0.3.31",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.72.0"
+    "typescript-eslint": "8.77.0"
   },
   "publishConfig": {
     "access": "public",
