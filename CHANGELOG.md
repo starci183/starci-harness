@@ -2,11 +2,17 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.69 - 2026-12-29
+
+- Fixed: the release train preserves the dev check record when merging two different records would produce an oversized file. The next check revalidates its inputs. App follow-up: none.
+
 ## 1.0.68 - 2026-12-29
 
 - Changed: map each risk to a case and group selected files by kind. The manual test verbs require evidence for every named path, including a clean run without retries or missing sandboxes. App follow-up: upgrade @starci/jest-preset to 3.0.0 together with the CLI. Drop --fresh from test integration, e2e and contract and repeat --spec for each affected file.
 
 ## 1.0.67 - 2026-12-29
+
+- Changed: the CLI requires @starci/hfs@6.18.114, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
 
 - The app shape accepts a `LICENSE` at the root of an open source app. App follow-up: none.
 
