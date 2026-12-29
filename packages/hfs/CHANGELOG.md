@@ -4,7 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 6.18.114 - 2026-12-29
 
-- Changed: declare the root example app in the harness slots. App follow-up: none.
+- The slot `app.license` lets an open source app hold its `LICENSE` at the root. A side holds none, and no other name is taken. App follow-up: none.
+- The recipients name the CI key of api-sim. App follow-up: none.
 
 ## 6.18.113 - 2026-12-29
 

@@ -4,7 +4,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 1.0.67 - 2026-12-29
 
-- Added: a single neutral CRUD example in the harness repository. Export it to its own Git root before installing. App follow-up: none.
+- The app shape accepts a `LICENSE` at the root of an open source app. App follow-up: none.
 
 ## 1.0.66 - 2026-12-29
 
