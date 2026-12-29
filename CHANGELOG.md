@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.70 - 2026-12-29
+
+- Changed: the check cache of this repository reruns fewer tests after a release step. A spec file keeps its verdict when only the version of its package moved or another spec file came or went; a manifest asked only for its place counts without its version; a `node_modules` folder git holds as a fixture counts by its files and no longer as the whole source. App follow-up: none.
+
 ## 1.0.69 - 2026-12-29
 
 - Fixed: the release train preserves the dev check record when merging two different records would produce an oversized file. The next check revalidates its inputs. App follow-up: none.

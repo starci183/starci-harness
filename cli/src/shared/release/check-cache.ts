@@ -122,6 +122,9 @@ export const recordFile = (step: string, dir: string): string => `${CHECK_FOLDER
 /** Whether a repository path joins a key: it lies under no node_modules, dist or .cache segment. */
 export const keyed = (path: string): boolean => !path.split("/").some((segment) => EXCLUDED_SEGMENTS.has(segment))
 
+/** Whether a tracked path is excluded only for a `node_modules` it lies under: git holds no real install, so it is a fixture somebody wrote. */
+const isFixtureInstall = (path: string): boolean => path.includes("/node_modules/") && keyed(path.replaceAll("/node_modules/", "/"))
+
 /** The top-level entry a repository path sits under: `packages/<name>` for a package's files, else its first segment. */
 export const treeOf = (path: string): string => {
     const [first = "", second] = path.split("/")
@@ -142,7 +145,8 @@ export const fileIds = async (root: string): Promise<Map<string, string>> => {
         if (tab < 0) continue
         const path = entry.slice(tab + 1)
         const id = entry.slice(0, tab).split(" ")[1]
-        if (id !== undefined && keyed(path)) ids.set(path, id)
+        // A fixture may hold a `node_modules` of its own in git: those files are source like any other.
+        if (id !== undefined && (keyed(path) || isFixtureInstall(path))) ids.set(path, id)
     }
     const status = await captureGit(["status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames"], root)
     if (status.exitCode !== 0) throw new Error(`git status failed: ${status.stderr.trim()}`)
@@ -151,7 +155,7 @@ export const fileIds = async (root: string): Promise<Map<string, string>> => {
         // `XY path`; the capture trims the output, so the first entry may have lost the space a clean index column starts with.
         const path = /^[ MADRCUT?!]{1,2} (.+)$/u.exec(entry)?.[1]
         if (path === undefined) continue
-        if (!keyed(path)) continue
+        if (!keyed(path) && !ids.has(path)) continue
         if (!existsSync(join(root, path))) ids.set(path, "absent")
         else dirty.push(path)
     }
