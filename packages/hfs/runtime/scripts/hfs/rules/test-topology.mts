@@ -8,6 +8,8 @@
 // `contract`, diagnostics off) is the managed-file check's (HFS_MANAGED_FILE_DRIFT); a spec whose suffix disagrees with its src/tests folder has no slot (HFS_SLOT_UNDECLARED).
 import { found, readJson } from './read.mjs';
 
+import { scenarioFindings } from "./scenario-index.mjs"
+
 const TEST_TOPOLOGY = 'BE_TEST_TOPOLOGY';
 const DOT_TEST = /\.test\.[cm]?[jt]sx?$/;
 const JEST_CONFIG_NAMED = /(?:^|\/)jest(?:\.[^/]+)?\.config(?:\.[^/]+)?\.(?:[cm]?[jt]s|json)$/;
@@ -34,7 +36,7 @@ function packageFinding(repoRoot: string, file: string) {
 
 /** The findings of R47 over the tracked paths `files` of a back-end repository at `repoRoot`. */
 export function testTopologyFindings({ repoRoot, files }: { repoRoot: string; files: string[] }) {
-  const findings = [];
+  const findings = scenarioFindings(repoRoot, files);
   for (const file of files) {
     const own = pathFinding(file);
     if (own) findings.push(own);

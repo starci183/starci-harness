@@ -5,6 +5,7 @@ rows:
   - { when: e2e, then: "`src/tests/e2e/<flow>/*.e2e-spec.ts`" }
   - when: "contract: it checks an interface and may call the sandbox of a provider"
     then: "`src/tests/contract/<provider>/*.contract-spec.ts`"
+  - { when: "a folder with integration, e2e or contract specs", then: "one `index.yaml` beside the specs (`code/be/test/scenario-index`)" }
   - { when: the infrastructure of tests, then: only `src/tests/world/` }
   - { when: shared data and builders, then: "`src/tests/fixtures/`, and nothing else in it" }
 why: Placement by one rule makes a spec found by its path and keeps slow suites out of fast gates.

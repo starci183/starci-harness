@@ -9,6 +9,7 @@
 - What does slot be.tests.fixtures.i18n hold? `contexts/hfs/slot/be-test/be.tests.fixtures.i18n.yaml`
 - What does slot be.tests.fixtures.nivoos-package hold? `contexts/hfs/slot/be-test/be.tests.fixtures.nivoos-package.yaml`
 - What does slot be.tests.fixtures hold? `contexts/hfs/slot/be-test/be.tests.fixtures.yaml`
+- What does slot be.tests.index hold? `contexts/hfs/slot/be-test/be.tests.index.yaml`
 - What does slot be.tests.integration hold? `contexts/hfs/slot/be-test/be.tests.integration.yaml`
 - What does slot be.tests.world.kit hold? `contexts/hfs/slot/be-test/be.tests.world.kit.yaml`
 - What does slot be.tests.world hold? `contexts/hfs/slot/be-test/be.tests.world.yaml`

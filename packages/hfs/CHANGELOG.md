@@ -6,6 +6,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 - Fixed: test suite YAML metadata adds no code exclusion patterns. App follow-up: none.
 - Changed: declare the root example app in the harness slots. App follow-up: none.
+- Changed: R47 checks index.yaml against the specs in its group, including in focused runs. App follow-up: document each sibling spec, when to rerun it, what to verify and when to add coverage.
 
 ## 6.18.115 - 2026-12-29
 

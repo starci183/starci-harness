@@ -1,0 +1,19 @@
+ask: What does the index of a test group say?
+answer: >-
+  Keep one index.yaml in each populated integration area, e2e flow or contract provider folder. Use the folder to find the kind and the map keys to find the
+  files. Describe the main business path and its edge cases. In each scenario say what to arrange and do in TestWorld and what result to inspect. For outside
+  compatibility name the sandbox observation. Never put credentials, commands or past results here.
+  List each sibling spec by basename once. Update the index when a scenario, expected effect or scope changes. A refactor that preserves all three needs
+  no index edit. Follow rerunWhen across groups to select the main path and affected branches. Use addWhen to spot missing cases.
+data:
+  version: 1
+  purpose: Follow an order from placement to settlement or expiry.
+  specs:
+    payment.e2e-spec.ts:
+      rerunWhen: [Payment processing or the deadline changes.]
+      scenarios:
+        - { when: Send payment for an open order., expect: One payment is stored and the order is paid. }
+        - { when: Deliver the same payment twice., expect: There is one payment and one receipt. }
+      addWhen: [A new settlement state changes what the customer sees.]
+held: ["R47 BE_TEST_TOPOLOGY checks index shape and file membership", "review checks the scenarios against the assertions"]
+see: [code/be/test/place, code/be/test/run, code/be/test/assert]
