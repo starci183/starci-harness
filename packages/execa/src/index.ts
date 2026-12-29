@@ -71,7 +71,8 @@ export function startProcess(file: string, args: readonly string[], options: Sta
     // The system may refuse a start outright (E2BIG, ENAMETOOLONG, EPERM). Node then has no process and its handle stays silent, so its owner would wait forever.
     if (!child.spawnfile) {
         void running.then(({ cause }: { readonly cause?: unknown }) => {
-            if (cause instanceof Error && child.listenerCount("error") > 0) child.emit("error", cause)
+            // Never `instanceof Error`: under jest the cause comes from another realm.
+            if (cause !== undefined && child.listenerCount("error") > 0) child.emit("error", cause)
             child.emit("close", null, null)
         })
     }
