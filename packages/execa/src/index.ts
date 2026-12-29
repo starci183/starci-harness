@@ -66,7 +66,16 @@ export function startProcess(file: string, args: readonly string[], options: Sta
         }
     }
     // Execa's type lists numeric literals 0..9. Its runtime forwards the validated descriptor to Node.
-    return run(file, args, { ...rest, stdio, buffer: false } as RunOptions).nodeChildProcess
+    const running = run(file, args, { ...rest, stdio, buffer: false } as RunOptions)
+    const child = running.nodeChildProcess
+    // The system may refuse a start outright (E2BIG, ENAMETOOLONG, EPERM). Node then has no process and its handle stays silent, so its owner would wait forever.
+    if (!child.spawnfile) {
+        void running.then(({ cause }: { readonly cause?: unknown }) => {
+            if (cause instanceof Error && child.listenerCount("error") > 0) child.emit("error", cause)
+            child.emit("close", null, null)
+        })
+    }
+    return child
 }
 
 /** Run a blocking command with the same environment and failure policy. */
