@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 3.0.1 - 2026-12-29
+
+- Fixed: load import-only Node exports from ESM dependencies compiled by Jest while preserving CommonJS resolution. App follow-up: upgrade the preset when using @starci/execa.
+
 ## 3.0.0 - 2026-12-29
 
 - Removed: world result records, the world-cache subpath and CACHE_RUNNER. Every selected integration, e2e or contract file runs again. Slot isolation and unit coverage remain in place. App follow-up: upgrade starci-harness and this preset together. Use SERIAL_RUNNER for unslotted projects and remove preflight calls.

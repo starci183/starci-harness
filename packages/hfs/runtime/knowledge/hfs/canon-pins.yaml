@@ -103,7 +103,7 @@ pins:
     side: both
     source: packages/prettier-config/package.json
   '@starci/jest-preset':
-    version: 3.0.0
+    version: 3.0.1
     group: starci
     install: registry
     side: be
@@ -187,6 +187,13 @@ pins:
     side: be
     source: packages/jobs/package.json
     why: 'the background jobs of a back end: the outbox and its relay over BullMQ, the claim and its fence, retries, parking and resuming, and the guard for outside effects; it refuses at its start a database that lacks its migrations. Reached only through platform/jobs (R90); starci app add queue|job declares it together with the Redis.'
+  '@starci/execa':
+    version: 0.1.0
+    group: starci
+    install: registry
+    side: be
+    source: packages/execa/package.json
+    why: 'External commands with literal arguments and explicit stream lifetimes, through integrations/process.'
   '@starci/steps':
     version: 0.1.1
     group: starci

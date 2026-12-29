@@ -6,10 +6,32 @@
 import test, { type TestContext } from "node:test"
 import assert from "node:assert/strict"
 import path from "node:path"
-import { appRepo, FILES, write } from "./check-cache-structure-support.mts"
+import { appRepo, FILES, runPass, write } from "./check-cache-structure-support.mts"
 import { selectedArchitecture } from "../cache/architecture-index.mjs"
+import { checkSelectedStructure } from "../runtime/scripts/hfs/check-structure.mjs"
 import { checkRepo } from "../runtime/scripts/hfs/check.mjs"
 
+
+test("external commands use the process owner only at runtime and focused checks follow edits", t => {
+    const file = "be/src/modules/integrations/process/command.adapter.ts"
+    const safe = "import type { ChildProcess } from 'node:child_process'"
+    const { codes, edit } = project(t, { [mail]: "", [file]: safe, "package.json": "{}" })
+    assert.deepEqual(codes(), [])
+    assert.deepEqual(codes([file]), [])
+    for (const source of ["import { spawn } from 'node:child_process'", "require('child_process')", "void import('execa')", "export { execFile } from 'node:child_process'", "import 'cross-spawn'"]) {
+        edit(file, source)
+        assert.deepEqual(codes([file]), ["HFS_PACKAGE_BYPASS:error"])
+        assert.deepEqual(codes([file]), codes())
+        assert.deepEqual(codes([other]), [])
+    }
+    edit(file, "import { run } from '@starci/execa'")
+    assert.deepEqual(codes([file]), ["HFS_PACKAGE_REQUIRED:error"])
+    edit("package.json", JSON.stringify({ dependencies: { "@starci/execa": "0.1.0" } }))
+    assert.deepEqual(codes(), [])
+    assert.deepEqual(codes([file]), [])
+    edit(other, "import { run } from '@starci/execa'")
+    assert.ok(codes([other]).includes("HFS_PACKAGE_OWNER:error"))
+})
 const mail = "be/src/modules/integrations/mail/mail.module.ts"
 const other = "be/src/other.ts"
 const dependency = JSON.stringify({ dependencies: { "@starci/mail": "1" } })
@@ -111,4 +133,38 @@ test("the owner, a raw driver alias and workspace dependencies are checked indep
         [web]: "import '@starci/event-stream'", "fe/apps/web/package.json": "{}" })
     assert.deepEqual(codes([other]), ["HFS_PACKAGE_BYPASS:error", "HFS_PACKAGE_OWNER:error"])
     assert.deepEqual(codes([web]), ["HFS_PACKAGE_REQUIRED:error"])
+})
+
+
+test("a CLI shipped from a root workspace is held to the same command driver on both paths", t => {
+    const file = "packages/utility/src/cli.ts"
+    const manifest = "packages/utility/package.json"
+    const files = { ...FILES, [file]: "import { spawn } from 'child_process'", [manifest]: "{}" }
+    const repoRoot = appRepo(t, files)
+    const tracked = Object.keys(files)
+    const codes = (selected?: string[]) => (selected
+        ? checkSelectedStructure(repoRoot, "hfs", selected, tracked, () => undefined)
+        : checkRepo({ repoRoot, files: tracked })).findings.filter(item => item.code.startsWith("HFS_PACKAGE_")).map(item => item.code)
+    assert.deepEqual(codes([file]), ["HFS_PACKAGE_BYPASS"])
+    assert.deepEqual(codes(), codes([file]))
+    assert.deepEqual(codes([other]), [])
+    write(repoRoot, file, "import { run } from '@starci/execa'")
+    assert.deepEqual(codes([manifest]), ["HFS_PACKAGE_REQUIRED"])
+    write(repoRoot, manifest, JSON.stringify({ dependencies: { "@starci/execa": "0.1.0" } }))
+    assert.deepEqual(codes([file]), [])
+    assert.deepEqual(codes(), [])
+})
+
+
+test("a cached check notices a workspace command driver introduced after a clean run", async t => {
+    const name = "packages/utility/src/process.ts"
+    const owner = "import { run } from '@starci/execa'"
+    const root = appRepo(t, { ...FILES, [name]: owner, "packages/utility/package.json": JSON.stringify({ dependencies: { "@starci/execa": "0.1.0" } }) })
+    const check = async () => (await runPass(root)).pass.result.findings.filter(item => item.code === "HFS_PACKAGE_BYPASS").map(item => item.path)
+    assert.deepEqual(await check(), [])
+    assert.deepEqual(await check(), [])
+    write(root, name, "import { spawn } from 'node:child_process'")
+    assert.deepEqual(await check(), [name])
+    write(root, name, owner)
+    assert.deepEqual(await check(), [])
 })

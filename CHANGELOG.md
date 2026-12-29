@@ -10,6 +10,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Fixed: private route types a Next build writes under .next no longer change the cached lint records of a push gate. Real workspace declarations still count. App follow-up: none.
 - Changed: the pin of `@starci/auth` is 0.9.7, whose sign-out is finished later when the server did not hear it. App follow-up: raise the pin; a page may say while `signOutPending` is set that the session ends once the server is reachable.
 - Changed: the check cache of this repository reruns fewer tests after a release step. A spec file keeps its verdict when only the version of its package moved or another spec file came or went; a manifest asked only for its place counts without its version; a `node_modules` folder git holds as a fixture counts by its files and no longer as the whole source. App follow-up: none.
+- Added: @starci/execa for Node commands with literal arguments. App follow-up: take @starci/jest-preset 3.0.1 and use @starci/execa for subprocesses, through integrations/process in the back end and the package adapter in standalone tools.
 
 ## 1.0.69 - 2026-12-29
 

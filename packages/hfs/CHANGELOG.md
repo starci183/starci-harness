@@ -9,6 +9,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Changed: R47 checks index.yaml against the specs in its group, including in focused runs. App follow-up: document each sibling spec, when to rerun it, what to verify and when to add coverage.
 - Fixed: private route types a Next build writes under .next no longer change the cached lint records of a push gate. Real workspace declarations still count. App follow-up: none.
 - Changed: the pin of `@starci/auth` is 0.9.7, whose sign-out is finished later when the server did not hear it. App follow-up: raise the pin; a page may say while `signOutPending` is set that the session ends once the server is reachable.
+- Changed: R212 checks runtime command drivers in the back end and standalone tools. App follow-up: declare @starci/execa where used and route subprocesses through it.
 
 ## 6.18.115 - 2026-12-29
 

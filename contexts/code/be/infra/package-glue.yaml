@@ -1,6 +1,8 @@
 ask: Which app folder imports which `@starci` package?
 answer: "Each app chooses its capabilities. A capability in use requires its StarCi package as a direct dependency. A driver import is forbidden even with the package installed. One thin module each, but for the monitor: it parses the settings and registers the package. The libraries inside a package are imported by no app file."
 rows:
+  - when: "a Node program starts a command"
+    then: "use `@starci/execa` with the executable and an array of literal arguments. The back end owns it in `integrations/process`. A standalone CLI uses its own process adapter. Keep the environment, streams, stop signal and lifetime explicit. An import of process types, a container entrypoint replacing itself and calls to an existing service or plugin start no child here"
   - when: "`@starci/object-storage`"
     then: "`integrations/object-storage`, which keeps the bucket; the domain that stores an object owns its key; the S3 client is the package's"
   - when: "`@starci/mail`"
