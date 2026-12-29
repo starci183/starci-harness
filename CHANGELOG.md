@@ -8,6 +8,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 1.0.66 - 2026-12-29
 
+- Changed: the CLI requires @starci/hfs@6.18.113, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
+
 - The Nextra documentation site rules accept TypeScript configuration and continue to accept `.mjs`. App follow-up: none.
 
 ## 1.0.65 - 2026-12-29
