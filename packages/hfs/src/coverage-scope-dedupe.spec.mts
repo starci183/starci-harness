@@ -10,6 +10,16 @@ test('an entry that another glob already matches is not emitted, an uncovered on
   assert.deepEqual(withoutCovered(['be/src/**', 'be/src/modules/a/b.ts', 'fe/**']), ['be/src/**', 'fe/**']);
 });
 
+test("YAML metadata stays in the manifest without adding executable coverage exclusions", () => {
+    const manifest = loadSlotManifest()
+    const sibling = manifest.slots.find(slot => slot.id === "be.tests.e2e")!
+    const metadata = { ...sibling, id: "be.tests.flow", path: "src/tests/flow/<area>/index.{yaml,yml}" }
+    const extra = coverageScope({ ...manifest, slots: [...manifest.slots, metadata] })
+    assert.ok(extra.none.includes("src/tests/flow/*/index.yaml"))
+    assert.ok(extra.none.includes("src/tests/flow/*/index.yml"))
+    assert.ok(extra.sonar.includes("be/i18n-dynamic-keys.yaml"))
+    assert.deepEqual(extra.sonar, coverageScope(manifest).sonar)
+})
 test('a single-segment star never covers a deeper path or a double star', () => {
   assert.deepEqual(withoutCovered(['be/*/index.ts', 'be/a/b/index.ts']), ['be/*/index.ts', 'be/a/b/index.ts']);
   assert.deepEqual(withoutCovered(['be/*/index.ts', 'be/**/index.ts']), ['be/**/index.ts']);

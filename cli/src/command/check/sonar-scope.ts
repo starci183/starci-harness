@@ -160,7 +160,7 @@ const fixedFileExclusions = (required: readonly Slot[], suffixes: readonly strin
 
 /**
  * The coverage exclusions of one side: the whole side when it holds no `coverage: required` slot, else (the back end only)
- * every `coverage: none` path, every non-logic suffix and every fixed non-role file a required slot names and does not declare as logic.
+ * every `coverage: none` path except test suite YAML metadata, every non-logic suffix and every fixed non-role file a required slot names and does not declare as logic.
  */
 const sideExclusions = (side: string, slots: readonly Slot[], suffixes: readonly string[], roles: readonly string[]): string[] => {
     const own = slots.filter((slot) => slot.profiles.includes(side))
@@ -178,7 +178,7 @@ const sideExclusions = (side: string, slots: readonly Slot[], suffixes: readonly
     if (swallowing !== undefined) throw new Refusal("SLOTS_INVALID", `the coverage: none directory ${swallowing} contains a coverage: required slot`)
     const noneMinimal = nonePaths.filter((path) => !nonePaths.some((other) => other !== path && isDir(other) && nested(dirOf(path), other)))
     return [
-        ...noneMinimal.map((path) => `be/${path}${isDir(path) ? "**" : ""}`),
+        ...noneMinimal.filter((path) => !/^src\/tests\/.*\.ya?ml$/iu.test(path)).map((path) => `be/${path}${isDir(path) ? "**" : ""}`),
         ...suffixes.filter((candidate) => !roles.includes(candidate)).map((suffix) => `be/**/*.${suffix}.ts`),
         ...fixedFileExclusions(required, suffixes),
     ]
@@ -187,7 +187,7 @@ const sideExclusions = (side: string, slots: readonly Slot[], suffixes: readonly
 /**
  * `sonar.coverage.exclusions` of an app, derived from the slots of the manifest: the back end's complement of the measured
  * files (a `<name>.<role>.ts` of a `ruleParams.be.logicRoles` role inside a `coverage: required` slot, and every logic file such a
- * slot declares in `logic`), that is every `coverage: none` path, every non-logic suffix and every fixed non-role file a required
+ * slot declares in `logic`), that is every `coverage: none` path except test suite YAML metadata, every non-logic suffix and every fixed non-role file a required
  * slot names and does not declare as logic; and every declared
  * side that holds no `coverage: required` slot, whole. SonarQube has no coverage inclusions, so the complement is the list.
  */
