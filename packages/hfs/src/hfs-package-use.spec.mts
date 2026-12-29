@@ -6,7 +6,7 @@
 import test, { type TestContext } from "node:test"
 import assert from "node:assert/strict"
 import path from "node:path"
-import { appRepo, FILES, write } from "./check-cache-structure-support.mts"
+import { appRepo, FILES, runPass, write } from "./check-cache-structure-support.mts"
 import { selectedArchitecture } from "../cache/architecture-index.mjs"
 import { checkSelectedStructure } from "../runtime/scripts/hfs/check-structure.mjs"
 import { checkRepo } from "../runtime/scripts/hfs/check.mjs"
@@ -153,4 +153,18 @@ test("a CLI shipped from a root workspace is held to the same command driver on 
     write(repoRoot, manifest, JSON.stringify({ dependencies: { "@starci/execa": "0.1.0" } }))
     assert.deepEqual(codes([file]), [])
     assert.deepEqual(codes(), [])
+})
+
+
+test("a cached check notices a workspace command driver introduced after a clean run", async t => {
+    const name = "packages/utility/src/process.ts"
+    const owner = "import { run } from '@starci/execa'"
+    const root = appRepo(t, { ...FILES, [name]: owner, "packages/utility/package.json": JSON.stringify({ dependencies: { "@starci/execa": "0.1.0" } }) })
+    const check = async () => (await runPass(root)).pass.result.findings.filter(item => item.code === "HFS_PACKAGE_BYPASS").map(item => item.path)
+    assert.deepEqual(await check(), [])
+    assert.deepEqual(await check(), [])
+    write(root, name, "import { spawn } from 'node:child_process'")
+    assert.deepEqual(await check(), [name])
+    write(root, name, owner)
+    assert.deepEqual(await check(), [])
 })
