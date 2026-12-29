@@ -187,7 +187,7 @@ test('a package listed under tests runs its specs in a unit project with the ext
   const units = projects.filter((project) => project.displayName === 'unit');
   assert.deepEqual(units[1]?.roots, ['<rootDir>/packages/sdk/src', '<rootDir>/packages/biz/src']);
   assert.match(String(units[1]?.resolver), /ts-extension-resolver.js$/);
-  assert.equal(units[0]?.resolver, undefined, 'the back end projects keep jest resolver');
+  assert.equal(units[0]?.resolver, require.resolve('../dist/import-resolver.js'), 'the back end resolves installed imports without the workspace extension fallback');
   const measured = JSON.stringify(preset.starciJestConfig({ coverage: scope, packages: { folders: [], files: [], excludes: [], tests: ['packages/biz'] } }));
   assert.equal(measured.includes('packages/biz/src/**'), false, 'a tests-only package is no coverage subject');
   assert.throws(() => preset.starciJestConfig({ coverage: scope, packages: { folders: [], files: [], excludes: [], tests: 'packages/biz' } }), /needs the root packages the managed templates render/);
