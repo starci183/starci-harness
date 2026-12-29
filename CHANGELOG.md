@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.69 - 2026-12-29
+
+- Changed: describe the business flows and edge cases of each manual suite in a versioned index. App follow-up: add index.yaml to every populated integration area, e2e flow and contract provider folder.
+
 ## 1.0.68 - 2026-12-29
 
 - Changed: map each risk to a case and group selected files by kind. The manual test verbs require evidence for every named path, including a clean run without retries or missing sandboxes. App follow-up: upgrade @starci/jest-preset to 3.0.0 together with the CLI. Drop --fresh from test integration, e2e and contract and repeat --spec for each affected file.
