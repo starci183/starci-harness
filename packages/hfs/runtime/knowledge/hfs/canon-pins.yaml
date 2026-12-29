@@ -103,12 +103,12 @@ pins:
     side: both
     source: packages/prettier-config/package.json
   '@starci/jest-preset':
-    version: 2.14.0
+    version: 3.0.0
     group: starci
     install: registry
     side: be
     source: packages/jest-preset/package.json
-    why: 'the Jest preset of a back end: the world runner runs the integration and e2e files on the workers the app declares (`tests.<kind>.workers` of .starcistacks/application-stacks.yaml, one when absent; an exclusive spec runs alone after the parallel batch), each in its own process bound to one data slot of the test world (STARCI_TEST_WORLD_SLOT), and skips a file whose inputs (the spec and its import closure, the be source tree, the world declaration, the lockfile, the stack definition, the test-world and preset versions) are unchanged since its last green run, reporting it cached (records in .starcistacks/cache/test/<kind>/); contract specs are cached too, and the key also holds the linked workspace packages, the tags of the images started, the Node major, the digests of the sandbox and @starci/test-world by content; an app has the same sequence and cache on cache-runner.js, and reads test-world state protocol 2 only: it pairs exactly with @starci/test-world, and any other state file is JEST_PRESET_WORLD_PAIR_MISMATCH. The unit run writes the lcov Sonar and Codecov import (services only); the integration, e2e and contract projects run every spec file in a worker process of its own (world-runner.cjs), so a process-global framework registry (@nestjs/graphql type metadata) never leaks between e2e files; it ships the unit kit (mockEntityManager, fakeTransaction, fakeQueryBuilder, queueQueryBuilders, fakeIds, FakeClock, Outcome matchers) and the recordingOutbox claim side.'
+    why: 'the Jest preset of a back end: the world runner runs the selected integration, e2e and contract files on the workers the app declares (`tests.<kind>.workers` of .starcistacks/application-stacks.yaml, one when absent; an exclusive spec runs alone after the parallel batch), each in its own process bound to one data slot of the test world (STARCI_TEST_WORLD_SLOT). Every selected file runs anew. An app without world slots uses serial-runner.js. The world runner reads test-world state protocol 2 only: it pairs exactly with @starci/test-world, and any other state file is JEST_PRESET_WORLD_PAIR_MISMATCH. The unit run writes the lcov Sonar and Codecov import (services only); the integration, e2e and contract projects run every spec file in a worker process of its own (world-runner.js), so a process-global framework registry (@nestjs/graphql type metadata) never leaks between e2e files; it ships the unit kit (mockEntityManager, fakeTransaction, fakeQueryBuilder, queueQueryBuilders, fakeIds, FakeClock, Outcome matchers) and the recordingOutbox claim side.'
   '@starci/test-world':
     version: 2.2.12
     group: starci
@@ -195,7 +195,7 @@ pins:
     source: packages/steps/package.json
     why: 'ordered steps of one run on one machine, kept in a file, for a command-line program that must go on where it was cut; no database and no queue. Reached only through platform/steps (R90).'
   '@starci/hfs':
-    version: 6.18.114
+    version: 6.18.115
     group: starci
     install: registry
     side: both

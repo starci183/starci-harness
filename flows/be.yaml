@@ -20,7 +20,7 @@ guideline:
   - { know: "which file each part lies in. A file under `packages/` also takes `project/package`, and one of a package that `hfs.json` names under `sides.nivoos` also `project/business-repo`",
       where: hfs, missing: stop, cli: "starci app slot <path>" }
   - { know: "how any line of code is written: types, names, imports, comments, layout", where: code/shared, missing: stop }
-  - { know: "what proves it, and when a spec with real containers is run", where: code/be/test, missing: stop, cli: starci app check }
+  - { know: "which scenarios the change can break, which cases prove them, what to add or amend and when to run them", where: code/be/test, missing: stop, cli: starci app check }
 steps:
   - do: "a table, its entity and the seed files of an environment belong to the flow `data`; that part goes first"
   - do: read the code of the operation as it works today, from its door (the resolver or controller a request comes in by) to its table, and the specs beside it
@@ -53,7 +53,7 @@ steps:
   - run: starci app emit
   - do: "the contract files it wrote belong to the change. Only that command writes them, as `code/shared/scripts/generated-code` says: it cannot run here, they stay as they are, and the
       report says the contract is not emitted; a caller of a changed operation is mended in the same worktree, by its own flow"
-  - do: "only when the task asks for a world suite, one with real containers: `starci test integration --spec <file>`, `starci test e2e --spec <file>`, `starci test contract`, or `starci
+  - do: "trace each changed behaviour to the cases that prove it (`code/be/test/scenarios`). Only on request, run those files together per kind, repeating `--spec <file>` for each: `starci test integration --spec <file>`, `starci test e2e --spec <file>`, `starci test contract --spec <file>`, or `starci
       test live <spec>` against a real provider. When you will run integration or e2e specs many times, bring their world up once before the first run, `starci test world up` (`starci
       test world status` says whether it stands), and take it down after the last, before the hook's `end`: `starci test world down`. It refuses while another run holds it: leave it up then,
       never `--force`"

@@ -24,10 +24,7 @@
  * `.starcistacks/application-stacks.yaml` (one when absent: sequential), or a run asks for them, `STARCI_TEST_WORLD_WORKERS=<n>`
  * (`starci test <kind> --workers <n>`); never jest's `--maxWorkers`, which the harness sizes for unit runs. The world's globalSetup provisions that many
  * slots and publishes the workers of each kind in its state file, so the two agree. A spec that declares itself exclusive (`useTestWorld({ ..., exclusive:
- * true })`: a latency budget, a soak, a load run) runs alone, after the parallel files of its kind. Before a file runs the integration, e2e and contract kinds ask the result cache ({@link SpecCache}, world-cache.ts): a
- * file whose inputs are unchanged since its last green run is not run, it is reported `cached` (jest sees it as a skipped file); a changed, new or
- * previously red file runs, and its green run is recorded. Every file is a line of the report, on stderr and, when STARCI_TEST_REPORT names a file, in
- * its json.
+ * true })`: a latency budget, a soak, a load run) runs alone, after the parallel files of its kind. Every selected file runs and reports its outcome.
  *
  * The pair is exact: this runner reads protocol {@link WORLD_STATE_VERSION} only. Any other state file is the wrong
  * `@starci/test-world` beside this preset, a typed failure naming both versions (re-pin both per canon-pins), never a fallback.
@@ -39,9 +36,8 @@ import path from "node:path"
 import type TestRunner from "jest-runner"
 import type { Test, TestEvents, TestWatcher, UnsubscribeFn } from "jest-runner"
 import type { TestResult } from "@jest/test-result"
-import { modeOf, stoodDown } from "./world-gate"
 import { kindOf } from "./world-kind"
-import { CACHED_KINDS, REPORT_ENV, SpecCache, dayOf, isExclusive, planSpecs, SpecInputs, reportLine, summary, verdictOf, type Plan, type ReportLine } from "./world-cache"
+import { REPORT_ENV, appRootOf, isExclusive, reportLine, summary, verdictOf, type ReportLine } from "./world-report"
 
 /** The state-file protocol of `@starci/test-world` this runner speaks (test-world 1.1 and later). */
 const WORLD_STATE_VERSION = 2
@@ -73,8 +69,6 @@ const fieldOf = (value: unknown, name: string): unknown => (typeof value === "ob
 interface WorldState {
   readonly slots: number
   readonly workers: Readonly<Record<string, number>>
-  /** The images the world started; undefined for a test-world that names none. */
-  readonly images?: readonly string[]
 }
 
 /** The state the world published. */
@@ -101,8 +95,7 @@ function worldState(env: NodeJS.ProcessEnv = process.env): WorldState {
   if (typeof declaredWorkers === "object" && declaredWorkers !== null) {
     for (const [kind, count] of Object.entries(declaredWorkers)) if (typeof count === "number" && Number.isInteger(count) && count >= 1) workers[kind] = count
   }
-  const images = fieldOf(state, "images")
-  return { slots: slots.length, workers, ...(Array.isArray(images) && images.every((image) => typeof image === "string") ? { images: images as string[] } : {}) }
+  return { slots: slots.length, workers }
 }
 
 /** The slot count the world published. */
@@ -122,18 +115,6 @@ function stockRunner(root = process.cwd()): typeof TestRunner {
 
 const StockRunner = stockRunner()
 
-/** The empty result of a file jest did not run, resolved through jest's own chain like the runner: `skipped`, so a cached file counts as pending. */
-function skippedResult(root: string, testFilePath: string): TestResult {
-  const fromRoot = createRequire(path.join(root, "package.json"))
-  const fromJest = createRequire(fromRoot.resolve("jest/package.json"))
-  const fromCore = createRequire(fromJest.resolve("@jest/core"))
-  const { createEmptyTestResult }: { createEmptyTestResult: () => TestResult } = fromCore("@jest/test-result")
-  // jest refuses a result without a test ("must contain at least one test"), so the file stands for one pending test
-  const title = "cached: inputs unchanged since the last green run"
-  const pending = { title, fullName: title, ancestorTitles: [], status: "pending", numPassingAsserts: 0, duration: 0, failureMessages: [], failureDetails: [], location: null } satisfies TestResult["testResults"][number]
-  return { ...createEmptyTestResult(), testFilePath, skipped: true, numPendingTests: 1, testResults: [pending] }
-}
-
 /** The workers a run asked for explicitly: a positive integer of STARCI_TEST_WORLD_WORKERS, else one. */
 function requestedWorkers(env: NodeJS.ProcessEnv = process.env): number {
   const asked = Number(env[WORKERS_ENV])
@@ -142,15 +123,12 @@ function requestedWorkers(env: NodeJS.ProcessEnv = process.env): number {
 
 /** One subscription jest made before the run, replayable on the per-file runner of each file. */
 interface Subscription {
-  readonly name: keyof TestEvents
-  readonly listener: (eventData: never) => void | Promise<void>
   attach(runner: TestRunner): UnsubscribeFn
 }
 
-/** One file of the run: its cache plan, and whether it runs alone after the parallel files of its kind. */
+/** One file of the run: whether it runs alone after the parallel files of its kind. */
 interface Item {
   readonly test: Test
-  readonly plan: Plan | undefined
   readonly exclusive: boolean
 }
 
@@ -164,59 +142,31 @@ class WorldRunner extends StockRunner {
 
   #listeners: Subscription[] = []
 
-  /** Whether the files are bound to the data slots of a test world; the cache runner (cache-runner.ts) has none. */
+  /** Whether the files are bound to the data slots of a test world; the serial runner has none. */
   protected get slotted(): boolean {
     return true
   }
 
   /** Jest subscribes before the run; the subscriptions are handed to the per-file runner of each file. */
   override on<Name extends keyof TestEvents>(eventName: Name, listener: (eventData: TestEvents[Name]) => void | Promise<void>): UnsubscribeFn {
-    const entry: Subscription = { name: eventName, listener: listener as Subscription["listener"], attach: (runner) => runner.on(eventName, listener) }
+    const entry: Subscription = { attach: (runner) => runner.on(eventName, listener) }
     this.#listeners.push(entry)
     return () => {
       this.#listeners = this.#listeners.filter((candidate) => candidate !== entry)
     }
   }
 
-  /** Tells what jest subscribed to `name` about a file this runner settled without forking it. */
-  async #emit<Name extends keyof TestEvents>(name: Name, data: TestEvents[Name]): Promise<void> {
-    for (const entry of this.#listeners.filter((candidate) => candidate.name === name)) await (entry.listener as (eventData: TestEvents[Name]) => void | Promise<void>)(data)
-  }
-
-  /** The cache of this run: consulted for the integration, e2e and contract kinds. */
-  #cacheOf(): { cache: SpecCache; inputs: SpecInputs } {
-    const config = this._globalConfig
-    const inputs = new SpecInputs(config.rootDir)
-    const cache = new SpecCache(inputs, modeOf(config))
-    return { cache, inputs }
-  }
-
   /**
    * Runs the files of each kind on the slots the world published for it (`tests.<kind>.workers` of the app's stacks file, one when absent): the parallel files first,
    * up to `min(workers, slots)` at once, each in a fresh process bound to a free slot; then the exclusive files (`useTestWorld({ ..., exclusive: true })`) one at a
-   * time on their own. Never in band. A file the cache holds green is reported `cached` and not run. An app without data slots runs one file at a time.
+   * time on their own. Never in band. An app without data slots runs one file at a time.
    */
   override async runTests(tests: Test[], watcher: TestWatcher): Promise<void> {
-    // a run that stood its world down (every file cached) has no state file and needs no slot
-    const standing = stoodDown()
-    const world: WorldState = this.slotted && standing === undefined ? worldState() : { slots: 1, workers: {} }
+    const world: WorldState = this.slotted ? worldState() : { slots: 1, workers: {} }
     const widthOf = (kind: string): number => (this.slotted ? Math.max(1, Math.min(world.workers[kind] ?? requestedWorkers(), world.slots)) : 1)
-    const { cache, inputs } = this.#cacheOf()
+    const root = appRootOf(this._globalConfig.rootDir) ?? this._globalConfig.rootDir
     const lines: ReportLine[] = []
-    const queue: Item[] = []
-    // the keys of the files this invocation runs (jest filtered `tests` already), planned together so a long plan announces itself
-    const plans = standing ?? planSpecs(cache, tests.map((test) => ({ path: test.path, kind: kindOf(test) })), (line) => process.stderr.write(`${line}\n`))
-    for (const test of tests) {
-      const kind = kindOf(test)
-      const plan = plans.get(test.path)
-      if (plan !== undefined && !plan.run) {
-        const line: ReportLine = { spec: cache.relative(test.path), kind, outcome: "cached", ms: plan.record.ms, why: "inputs unchanged since the last green run", ...dayOf(plan.record) }
-        lines.push(line)
-        process.stderr.write(`${reportLine(line)}\n`)
-        await this.#emit("test-file-start", [test])
-        await this.#emit("test-file-success", [test, skippedResult(test.context.config.rootDir, test.path)])
-      } else queue.push({ test, plan, exclusive: CACHED_KINDS.includes(kind) && isExclusive(test.path) })
-    }
+    const queue: Item[] = tests.map((test) => ({ test, exclusive: isExclusive(test.path) }))
     // one lane per slot: a lane owns its slot for the whole batch and takes the next file when its current one ends
     const batch = async (items: Item[], width: number): Promise<void> => {
       const lane = async (slot: number): Promise<void> => {
@@ -225,17 +175,13 @@ class WorldRunner extends StockRunner {
           const started = Date.now()
           const result = await this.#runOne(next.test, watcher, this.slotted ? slot : undefined)
           const ms = Date.now() - started
-          const sandbox = inputs.sandboxOf(next.test.path, kindOf(next.test))
-          const verdict = verdictOf(result, { sandboxed: sandbox !== undefined, cut: watcher.isInterrupted() })
-          const absent = (sandbox?.missing.length ?? 0) > 0
-          if (next.plan !== undefined) {
-            if (verdict === "green") cache.green(next.plan, ms, world.images)
-            // without its sandbox keys a red run says nothing about the green one another machine recorded
-            else if (verdict === "red" && !absent) cache.red(next.plan)
-          }
-          const why = [verdict === "skipped" || absent ? "no sandbox" : next.plan?.run === true ? next.plan.why : "not cached", ...(next.exclusive ? ["exclusive, alone"] : [])].join(", ")
+          const kind = kindOf(next.test)
+          const sandboxed = kind === "contract" || (result?.numPendingTests && fs.readFileSync(next.test.path, "utf8").includes("useSandbox")) === true
+          const verdict = verdictOf(result, { sandboxed, cut: watcher.isInterrupted() })
+          const why = verdict === "skipped" ? "no sandbox" : next.exclusive ? "exclusive, alone" : "selected"
           const outcome = verdict === "green" ? "ran" : verdict === "skipped" ? "skipped" : "failed"
-          const line: ReportLine = { spec: cache.relative(next.test.path), kind: kindOf(next.test), outcome, ms, why }
+          const spec = path.relative(root, next.test.path).replaceAll("\\", "/")
+          const line: ReportLine = { spec, kind, outcome, ms, why }
           lines.push(line)
           process.stderr.write(`${reportLine(line)}\n`)
         }
@@ -247,8 +193,6 @@ class WorldRunner extends StockRunner {
       await batch(own.filter((item) => !item.exclusive), widthOf(kind))
       await batch(own.filter((item) => item.exclusive), 1)
     }
-    // the inputs read anew: a file edited while the specs ran takes the records keyed on its old content back
-    cache.settle(new SpecInputs(this._globalConfig.rootDir))
     if (lines.length > 0) process.stderr.write(`${summary(lines)}\n`)
     const report = process.env[REPORT_ENV]
     if (report !== undefined && report !== "") fs.writeFileSync(report, JSON.stringify({ lines, summary: summary(lines) }))

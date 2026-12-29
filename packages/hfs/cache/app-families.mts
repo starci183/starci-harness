@@ -1,7 +1,6 @@
 // app-families.mts - the adapters that run the heavy families (`--types`, `--test`, `--sonar`) on a real app: its tsconfigs for the programs, its own Jest and
 // jest-preset for the specs, its owners' files for the baselines. The families themselves (types-family, test-family, quality-baselines) take their tools as seams;
-// this module is where the real ones are chosen. The integration, e2e and contract specs are not run here: they need a world (`npm run test:integration`, ...) and
-// always run in full wherever they run, so no cache key could hold them.
+// this module is where the real ones are chosen. Integration, e2e and contract run separately on request, with optional file selection.
 import fs from 'node:fs';
 import { hashText } from './hash.mjs';
 import path from 'node:path';

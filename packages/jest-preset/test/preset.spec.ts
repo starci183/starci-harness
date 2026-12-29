@@ -98,7 +98,7 @@ function proofConfig(be: string): ReturnType<typeof preset.starciJestConfig> {
   }
 }
 
-test('an app without a world creates integration, e2e and contract projects only for matching specs; all three run on the cache runner', () => {
+test('an app without a world creates integration, e2e and contract projects only for matching specs; all three use the serial runner', () => {
   const { root, be, put } = proofRepo();
   try {
     for (const name of ['integration', 'contract']) fs.mkdirSync(path.join(be, 'src/tests', name), { recursive: true });
@@ -117,17 +117,22 @@ test('an app without a world creates integration, e2e and contract projects only
       assert.deepEqual(project.testMatch, [`**/src/tests/${String(project.displayName)}/**/*.${String(project.displayName)}-spec.ts`]);
       assert.equal(transformOf(project)[1].tsconfig, 'src/tests/tsconfig.json');
       for (const option of ['globalSetup', 'globalTeardown', 'setupFilesAfterEnv']) assert.equal(option in project, false, option);
-      assert.equal(project.runner, preset.CACHE_RUNNER, `${String(project.displayName)}: the three kinds run in sequence with the cache`);
+      assert.equal(project.runner, preset.SERIAL_RUNNER, `${String(project.displayName)}: the three kinds run in sequence`);
     }
   } finally {
     removeTree(root);
   }
 });
 
-test('jest runs selected integration, e2e and contract specs with TypeScript and no world state', () => {
+for (const world of [false, true]) test(`jest executes selected integration, e2e and contract specs on both runs (world: ${world})`, () => {
   const { root, be, put } = proofRepo();
   try {
     for (const name of ['integration', 'e2e', 'contract']) put(`src/tests/${name}/proof/pass.${name}-spec.ts`, 'const value: number = 42; test("proof", () => expect(value).toBe(42));\n');
+    if (world) {
+      put('state.json', JSON.stringify({ version: 2, slots: [{}] }));
+      put('src/tests/world/global-setup.ts', `export default () => { process.env.STARCI_TEST_WORLD_STATE = ${JSON.stringify(path.join(be, 'state.json'))}; };\n`);
+    }
+    put('src/tests/integration/proof/unrelated.integration-spec.ts', 'test("other", () => { throw Error("out of scope"); });\n');
     // Resolve peer modules from this spec's install, preserving the preset's transform settings.
     put('jest.config.js', `const config = require(${JSON.stringify(distPath('index.js'))}).starciJestConfig(${JSON.stringify(OPTIONS)})
 for (const project of config.projects) {
@@ -137,14 +142,17 @@ for (const project of config.projects) {
 module.exports = config
 `);
     const jestPackage = require.resolve('jest/package.json');
-    const result = spawnSync(process.execPath, [path.join(path.dirname(jestPackage), 'bin', 'jest.js'), '--selectProjects', 'integration', 'e2e', 'contract', '--runInBand', '--ci', '--json', '--outputFile', path.join(be, 'report.json'), '--cacheDirectory', path.join(be, '.jest-cache')], {
-      cwd: be, encoding: 'utf8', env: { ...process.env, NODE_PATH: path.dirname(path.dirname(jestPackage)) }, timeout: 120_000,
-    });
-    assert.equal(result.status, 0, result.stdout + result.stderr);
-    const report: { numPassedTestSuites: number; numPassedTests: number } = JSON.parse(fs.readFileSync(path.join(be, 'report.json'), 'utf8'));
-    assert.equal(report.numPassedTestSuites, 3);
-    assert.equal(report.numPassedTests, 3);
-    assert.equal(fs.existsSync(path.join(be, 'src/tests/world')), false);
+    for (let round = 0; round < 2; round += 1) {
+      const result = spawnSync(process.execPath, [path.join(path.dirname(jestPackage), 'bin', 'jest.js'), '--selectProjects', 'integration', 'e2e', 'contract', '--testPathPattern=pass[.]', '--runInBand', '--ci', '--json', '--outputFile', path.join(be, 'report.json'), '--cacheDirectory', path.join(be, '.jest-cache')], {
+        cwd: be, encoding: 'utf8', env: { ...process.env, NODE_PATH: path.dirname(path.dirname(jestPackage)) }, timeout: 120_000,
+      });
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+      const report: { numPassedTestSuites: number; numPassedTests: number } = JSON.parse(fs.readFileSync(path.join(be, 'report.json'), 'utf8'));
+      assert.equal(report.numPassedTestSuites, 3);
+      assert.equal(report.numPassedTests, 3);
+      assert.doesNotMatch(result.stderr, /cached|saved by the cache/);
+      assert.equal(fs.existsSync(path.join(root, '.starcistacks/cache/test')), false);
+    }
   } finally {
     removeTree(root);
   }
@@ -296,7 +304,7 @@ test('each test kind is its own project, matched by folder and suffix together; 
   assert.equal('globalSetup' in unit, false, 'unit specs need no world');
   assert.equal('runner' in unit, false, 'unit specs run on the stock runner');
   assert.equal(path.basename(preset.WORLD_RUNNER), 'world-runner.js');
-  assert.equal(path.basename(preset.CACHE_RUNNER), 'cache-runner.js');
+  assert.equal(path.basename(preset.SERIAL_RUNNER), 'serial-runner.js');
   assert.deepEqual(preset.TEST_KIND_FOLDERS, ['world', 'integration', 'e2e', 'contract']);
 });
 
@@ -739,7 +747,7 @@ test('the index exports the whole kit and the package.json declares typeorm as a
   const pkg: { peerDependenciesMeta: { typeorm: { optional: boolean } }; dependencies?: Record<string, string> } = require('../package.json');
   assert.equal(pkg.peerDependenciesMeta.typeorm.optional, true);
   assert.equal(Object.keys(pkg.dependencies ?? {}).length, 0);
-  for (const file of ['entity-manager.js', 'ids.js', 'matchers.js', 'mock.js', 'clock.js', 'cache.js', 'lock.js', 'event-bus.js', 'queue.js', 'builders.js', 'world-runner.js', 'cache-runner.js', 'world-cache.js']) {
+  for (const file of ['entity-manager.js', 'ids.js', 'matchers.js', 'mock.js', 'clock.js', 'cache.js', 'lock.js', 'event-bus.js', 'queue.js', 'builders.js', 'world-runner.js', 'serial-runner.js', 'world-report.js']) {
     assert.doesNotMatch(fs.readFileSync(new URL(`../dist/${file}`, import.meta.url), 'utf8'), /require\(["'](typeorm|@nestjs)/, `${file} pulls in no infra`);
   }
 });
@@ -923,7 +931,7 @@ test('the world runner is sequential by default, one file at a time on one slot,
   try {
     for (const extra of [[], ['--maxWorkers=3'], ['--maxWorkers=2'], ['--runInBand']]) {
       fs.rmSync(path.join(root, 'timeline.log'), { force: true });
-      const { status, output } = runE2e(root, extra, { STARCI_TEST_CACHE: 'off' });
+      const { status, output } = runE2e(root, extra, {});
       assert.equal(status, 0, output);
       const events = timelineOf(root);
       assert.equal(events.length, 6, output);
@@ -942,7 +950,7 @@ test('the world runner runs up to min(STARCI_TEST_WORLD_WORKERS, slots) files at
     const widths: Array<[string, number]> = [['3', 2], ['2', 2], ['1', 1], ['0', 1], ['many', 1]];
     for (const [workers, width] of widths) {
       fs.rmSync(path.join(root, 'timeline.log'), { force: true });
-      const { status, output } = runE2e(root, [], { STARCI_TEST_WORLD_WORKERS: workers, STARCI_TEST_CACHE: 'off' });
+      const { status, output } = runE2e(root, [], { STARCI_TEST_WORLD_WORKERS: workers });
       assert.equal(status, 0, output);
       const events = timelineOf(root);
       assert.equal(events.length, 6, output);
@@ -958,7 +966,7 @@ test('the world runner runs up to min(STARCI_TEST_WORLD_WORKERS, slots) files at
 test('the world runner widens with the slots the world provisioned: three workers on three slots run three files at once', () => {
   const root = isolationRepo({ stockRunner: false, state: worldState(3) });
   try {
-    const { status, output } = runE2e(root, [], { STARCI_TEST_WORLD_WORKERS: '3', STARCI_TEST_CACHE: 'off' });
+    const { status, output } = runE2e(root, [], { STARCI_TEST_WORLD_WORKERS: '3' });
     assert.equal(status, 0, output);
     const events = timelineOf(root);
     assert.equal(concurrencyOf(events), 3, events.map((e) => `${e.event} ${e.label}@${e.slot}`).join(', '));
@@ -972,7 +980,7 @@ test('the workers the world published for a kind are the files that kind runs at
   for (const [workers, slots, width] of [[{ e2e: 2 }, 3, 2], [{ e2e: 3 }, 3, 3], [{ e2e: 3 }, 2, 2], [{ integration: 3 }, 3, 1], [{ e2e: 1 }, 3, 1]] as const) {
     const root = isolationRepo({ stockRunner: false, state: worldState(slots, { ...workers }) });
     try {
-      const { status, output } = runE2e(root, [], { STARCI_TEST_CACHE: 'off' });
+      const { status, output } = runE2e(root, [], {});
       assert.equal(status, 0, output);
       const events = timelineOf(root);
       assert.equal(concurrencyOf(events), width, `${JSON.stringify(workers)} on ${String(slots)} slots: ${events.map((e) => `${e.event} ${e.label}@${e.slot}`).join(', ')}`);
@@ -987,7 +995,7 @@ test('an exclusive spec runs alone, after the parallel files of its kind', () =>
   try {
     const exclusive = path.join(root, 'src', 'tests', 'e2e', 'people', 'first.e2e-spec.ts');
     fs.writeFileSync(exclusive, `// useTestWorld({ apps: ['api'], exclusive: true })\n${E2E_SPEC('the first file')}`);
-    const { status, output } = runE2e(root, [], { STARCI_TEST_CACHE: 'off' });
+    const { status, output } = runE2e(root, [], {});
     assert.equal(status, 0, output);
     const events = timelineOf(root);
     const labels = events.map((entry) => `${entry.event} ${entry.label}`);
@@ -1001,134 +1009,25 @@ test('an exclusive spec runs alone, after the parallel files of its kind', () =>
   }
 });
 
-interface Recorded { spec: string; key: string; ms: number; result: string; parts: Record<string, string> }
-
-/** The records of the e2e kind of a fixture repository, by spec file name. */
-function recordsOf(root: string): Record<string, Recorded> {
-  const folder = path.join(root, '.starcistacks', 'cache', 'test', 'e2e');
-  const out: Record<string, Recorded> = {};
-  for (const file of fs.existsSync(folder) ? fs.readdirSync(folder) : []) {
-    for (const line of fs.readFileSync(path.join(folder, file), 'utf8').trim().split('\n')) {
-      const record: Recorded = JSON.parse(line);
-      out[path.basename(record.spec)] = record;
-    }
-  }
-  return out;
-}
-
-/** What the run's stderr lines say of each spec file: `ran`, `cached` or `FAILED`. */
-function outcomesOf(output: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const match of output.matchAll(/^ {2}(ran|cached|FAILED) +(\S+)/gm)) out[path.basename(match[2] ?? '')] = match[1] ?? '';
-  return out;
-}
-
-const ALL = (outcome: string): Record<string, string> => ({ 'first.e2e-spec.ts': outcome, 'second.e2e-spec.ts': outcome, 'third.e2e-spec.ts': outcome });
-
-test('with every selected spec cached no world starts and none is torn down; any spec that must run starts it once', () => {
+test('the selected flow starts and ends its world on every run and reports repeat failures', () => {
   const root = isolationRepo({ stockRunner: false, state: worldState(2) });
   try {
-    fs.mkdirSync(path.join(root, '.starcistacks', 'dev'), { recursive: true });
-    fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), 'components: {}\n');
-    const world = (): string => {
+    const folder = path.join(root, '.starcistacks', 'cache', 'test', 'e2e');
+    fs.mkdirSync(folder, { recursive: true });
+    const sentinel = path.join(folder, 'people.jsonl');
+    fs.writeFileSync(sentinel, 'untouched\n');
+    const run = () => runE2e(root, ['--testPathPattern=third[.]e2e-spec'], {});
+    for (const expected of [0, 0, 1, 1]) {
+      if (expected === 1) fs.writeFileSync(path.join(root, 'src', 'tests', 'e2e', 'people', 'third.e2e-spec.ts'), 'test("breaks", () => { expect(1).toBe(2) })\n');
+      const { status, output } = run();
+      assert.equal(status, expected, output);
+      assert.match(output, expected === 0 ? /ran +\S*third\.e2e-spec/ : /FAILED +\S*third\.e2e-spec/);
+      assert.doesNotMatch(output, /(?:first|second)\.e2e-spec/);
       const log = path.join(root, 'world.log');
-      const said = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim() : '';
-      fs.rmSync(log, { force: true });
-      return said;
-    };
-    assert.equal(runE2e(root, [], {}).status, 0);
-    assert.equal(world(), 'up down');
-    const cached = runE2e(root, [], {});
-    assert.equal(cached.status, 0, cached.output);
-    assert.equal(world(), '', 'every spec cached: the world starter is not called');
-    assert.deepEqual(outcomesOf(cached.output), ALL('cached'), cached.output);
-    assert.match(cached.output, /green on \d{4}-\d{2}-\d{2}/);
-    assert.match(cached.output, /every selected spec is cached: no world started/);
-    // fresh, a named file, and one edited file each start the world once
-    assert.equal(runE2e(root, [], { STARCI_TEST_CACHE: 'off' }).status, 0);
-    assert.equal(world(), 'up down', '--fresh');
-    assert.equal(runE2e(root, ['first.e2e-spec'], {}).status, 0);
-    assert.equal(world(), 'up down', 'named');
-    fs.writeFileSync(path.join(root, 'src', 'tests', 'e2e', 'people', 'second.e2e-spec.ts'), 'test("planted", () => expect(1).toBe(2))\n');
-    const red = runE2e(root, [], {});
-    assert.notEqual(red.status, 0, red.output);
-    assert.equal(world(), 'up down', 'a fault after a cached green');
-    assert.equal(runE2e(root, [], {}).status !== 0, true, 'still red');
-    assert.equal(world(), 'up down');
-    // a record that cannot be read is no green
-    fs.writeFileSync(path.join(root, '.starcistacks', 'cache', 'test', 'e2e', 'people.jsonl'), 'not json\n');
-    runE2e(root, [], {});
-    assert.equal(world(), 'up down', 'unreadable records');
-  } finally {
-    fs.rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test('the result cache: a green file is recorded, an unchanged one is cached and not run, a changed one runs, a red one is never cached', () => {
-  const root = isolationRepo({ stockRunner: false, state: worldState(2) });
-  try {
-    fs.mkdirSync(path.join(root, '.starcistacks', 'dev'), { recursive: true });
-    fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), 'components: {}\n');
-    const started = (): string[] => timelineOf(root).filter((entry) => entry.event === 'start').map((entry) => entry.label);
-    const run = (extra: string[] = [], env: Record<string, string> = {}): { status: number | null; output: string } => {
-      fs.rmSync(path.join(root, 'timeline.log'), { force: true });
-      return runE2e(root, extra, env);
-    };
-    const folder = path.join(root, 'src', 'tests', 'e2e', 'people');
-    // 1. nothing recorded: all three run, in sequence, and each green file is recorded
-    const first = run();
-    assert.equal(first.status, 0, first.output);
-    assert.deepEqual(outcomesOf(first.output), ALL('ran'), first.output);
-    assert.equal(started().length, 3);
-    const recorded = recordsOf(root);
-    assert.deepEqual(Object.keys(recorded).sort(), ['first.e2e-spec.ts', 'second.e2e-spec.ts', 'third.e2e-spec.ts']);
-    for (const record of Object.values(recorded)) {
-      assert.equal(record.result, 'passed');
-      assert.ok(record.ms >= 1000, 'the record keeps the duration of the green run');
-      assert.deepEqual(Object.keys(record.parts), ['closure', 'images', 'lock', 'spec', 'stack', 'tree', 'versions', 'workspaces', 'world'], 'the digests behind the key, sorted');
+      assert.equal(fs.readFileSync(log, 'utf8').trim(), 'up down');
+      fs.rmSync(log);
+      assert.equal(fs.readFileSync(sentinel, 'utf8'), 'untouched\n');
     }
-    const area = fs.readFileSync(path.join(root, '.starcistacks', 'cache', 'test', 'e2e', 'people.jsonl'), 'utf8');
-    assert.equal(area.endsWith('\n'), true);
-    assert.equal(area.includes('\r'), false);
-    assert.deepEqual(area.trim().split('\n').map((line) => (JSON.parse(line) as { spec: string }).spec), ['src/tests/e2e/people/first.e2e-spec.ts', 'src/tests/e2e/people/second.e2e-spec.ts', 'src/tests/e2e/people/third.e2e-spec.ts'], 'one line per spec, sorted, app-relative');
-    // 2. nothing changed: nothing runs, every file is cached and jest sees skipped files
-    const second = run();
-    assert.equal(second.status, 0, second.output);
-    assert.deepEqual(outcomesOf(second.output), ALL('cached'), second.output);
-    assert.match(second.output, /3 spec file\(s\), 0 ran, 3 cached, 0 failed/);
-    assert.equal(fs.existsSync(path.join(root, 'timeline.log')), false, 'no file ran');
-    assert.deepEqual(recordsOf(root), recorded, 'a cached run rewrites nothing');
-    // 3. one file changes: only it runs, and the line says what changed
-    fs.writeFileSync(path.join(folder, 'second.e2e-spec.ts'), `${E2E_SPEC('the second file')}// edited\n`);
-    const third = run();
-    assert.deepEqual(outcomesOf(third.output), { ...ALL('cached'), 'second.e2e-spec.ts': 'ran' }, third.output);
-    assert.match(third.output, /second\.e2e-spec\.ts.*changed: spec/);
-    assert.deepEqual(started(), ['the second file']);
-    assert.notEqual(recordsOf(root)['second.e2e-spec.ts']?.key, recorded['second.e2e-spec.ts']?.key);
-    assert.equal(recordsOf(root)['first.e2e-spec.ts']?.key, recorded['first.e2e-spec.ts']?.key);
-    // 4. the application source it can reach changes: every file runs
-    fs.mkdirSync(path.join(root, 'src', 'modules'), { recursive: true });
-    fs.writeFileSync(path.join(root, 'src', 'modules', 'people.ts'), 'export const people = 1\n');
-    const fourth = run();
-    assert.deepEqual(outcomesOf(fourth.output), ALL('ran'), fourth.output);
-    assert.match(fourth.output, /changed: tree/);
-    // 5. --fresh runs everything and refreshes the records; a file named on the command line runs regardless
-    assert.deepEqual(outcomesOf(run([], { STARCI_TEST_CACHE: 'off' }).output), ALL('ran'));
-    const named = run(['first.e2e-spec']);
-    assert.deepEqual(outcomesOf(named.output), { 'first.e2e-spec.ts': 'ran' }, named.output);
-    assert.match(named.output, /named on the command line/);
-    // 6. a red file is never cached: its record goes, the others stay, and it runs again next time
-    fs.writeFileSync(path.join(folder, 'third.e2e-spec.ts'), 'test("breaks", () => { expect(1).toBe(2) })\n');
-    const red = run();
-    assert.equal(red.status, 1, red.output);
-    assert.deepEqual(outcomesOf(red.output), { ...ALL('cached'), 'third.e2e-spec.ts': 'FAILED' }, red.output);
-    assert.deepEqual(Object.keys(recordsOf(root)).sort(), ['first.e2e-spec.ts', 'second.e2e-spec.ts']);
-    assert.equal(outcomesOf(run().output)['third.e2e-spec.ts'], 'FAILED', 'a red file is run again, never cached');
-    // 7. a deleted spec leaves no record behind once its area is written again
-    fs.rmSync(path.join(folder, 'second.e2e-spec.ts'));
-    fs.writeFileSync(path.join(folder, 'third.e2e-spec.ts'), E2E_SPEC('the third file'));
-    run();
-    assert.deepEqual(Object.keys(recordsOf(root)).sort(), ['first.e2e-spec.ts', 'third.e2e-spec.ts']);
   } finally {
     removeTree(root);
   }
@@ -1145,7 +1044,7 @@ let tries = 0;
 test('the second try passes', () => expect(++tries).toBe(2));
 `;
 
-test('contract specs go through the cache: skipped without a sandbox, cached with the day of the green run, run again for another account; a retry is never recorded', () => {
+test('contract specs run again for the same account and for another, missing sandboxes and retries stay visible', () => {
   const { root, be, put } = proofRepo();
   try {
     fs.mkdirSync(path.join(root, '.starcistacks'), { recursive: true });
@@ -1174,10 +1073,10 @@ module.exports = config
     assert.match(unset, /skipped be\/src\/tests\/contract\/pay\/charge\.contract-spec\.ts {2}\(no sandbox\)/, unset);
     assert.equal(records('contract'), '', 'a skipped spec is not green');
     assert.match(run('contract', sandbox), /ran {5}be\/src\/tests\/contract\/pay\/charge/);
-    assert.doesNotMatch(records('contract'), /sk_test_first|sandbox\.pay\.test/, 'digests only');
-    const cached = run('contract', sandbox);
-    assert.match(cached, /cached {2}be\/src\/tests\/contract\/pay\/charge\.contract-spec\.ts {2}\(green on \d{4}-\d{2}-\d{2} in /, cached);
-    assert.match(run('contract', { ...sandbox, PAY_SANDBOX_KEY: 'sk_test_second' }), /changed: sandbox/);
+    for (const account of [sandbox, { ...sandbox, PAY_SANDBOX_KEY: 'sk_test_second' }]) {
+      assert.match(run('contract', account), /ran {5}be\/src\/tests\/contract\/pay\/charge/);
+      assert.equal(records('contract'), '');
+    }
     const flaky = run('integration');
     assert.match(flaky, /FAILED {2}be\/src\/tests\/integration\/flaky\/late/, flaky);
     assert.equal(records('integration'), '', 'a file that passed on its retry is not recorded');
@@ -1186,18 +1085,18 @@ module.exports = config
   }
 });
 
-test('the result cache writes its report as json for the verb that started the run', () => {
+test('the runner writes each report as json for the verb that started the run', () => {
   const root = isolationRepo({ stockRunner: false, state: worldState(1) });
   try {
     fs.mkdirSync(path.join(root, '.starcistacks'), { recursive: true });
-    const reportFile = path.join(root, '.world', 'cache-report.json');
+    const reportFile = path.join(root, '.world', 'world-report.json');
     runE2e(root, [], { STARCI_TEST_REPORT: reportFile });
     const report: { lines: Array<{ spec: string; outcome: string; ms: number }>; summary: string } = JSON.parse(fs.readFileSync(reportFile, 'utf8'));
     assert.deepEqual(report.lines.map((line) => line.outcome), ['ran', 'ran', 'ran']);
-    assert.match(report.summary, /3 ran, 0 cached, 0 failed/);
+    assert.match(report.summary, /3 ran, 0 failed/);
     runE2e(root, [], { STARCI_TEST_REPORT: reportFile });
-    const cached: { lines: Array<{ outcome: string }> } = JSON.parse(fs.readFileSync(reportFile, 'utf8'));
-    assert.deepEqual(cached.lines.map((line) => line.outcome), ['cached', 'cached', 'cached']);
+    const repeated: { lines: Array<{ outcome: string }> } = JSON.parse(fs.readFileSync(reportFile, 'utf8'));
+    assert.deepEqual(repeated.lines.map((line) => line.outcome), ['ran', 'ran', 'ran']);
   } finally {
     removeTree(root);
   }

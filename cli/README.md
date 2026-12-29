@@ -281,17 +281,20 @@ checkout. Refusals: `UAT_SCRIPT_MISSING`, `UAT_JOURNEY_UNKNOWN`, `UAT_JOURNEY_IN
 
 ### Integration, e2e and contract runs (`starci test integration|e2e|contract`)
 
-`starci test integration`, `starci test e2e` and `starci test contract` (`command/test/suites.ts`) are a person's run of the world suites, on request only (R12): the app's own
-`npm run test:<kind>` (the typecheck of the tests, then jest on that one project), booked in the pool, with the switches the verb puts in the
-child's environment. The suite runs on the world slots the app declares (`tests: { integration: { workers: n }, e2e: { workers: n } }` in `.starcistacks/application-stacks.yaml`, one file at a time when absent), the specs that declare `exclusive: true` alone after the parallel ones, and through the result cache of `@starci/jest-preset`: a spec file whose
-inputs are unchanged since its last green run is skipped and reported `cached` with the date of that run; a new, changed or previously red file runs. `--fresh` sets
-`STARCI_TEST_CACHE=off` (every file runs, the green ones are recorded), `--spec <path>` (repeatable) names the files to run whatever the cache says, and
-`--workers <n>` sets `STARCI_TEST_WORLD_WORKERS=<n>` (n files at once on n slots, instead of the declared workers). The runner writes its report to the file `STARCI_TEST_REPORT` names;
-the verb prints one line per spec file with its time, the counts and the time the cache saved, and answers them as json (`lines`, `ran`, `cached`,
-`failed`, `skipped`). A contract spec talks to a provider sandbox: its record holds the digest of the account and address it used, never a value, so it
-runs again when they change; a spec that skipped for want of a sandbox leaves no record and is reported `skipped`; a change at the provider is
-seen by no key, so `--fresh` asks the provider again. With no contract spec in the app `starci test contract` is red: no suite ran. Red (exit 1) when a spec or the typecheck fails. The records are the app's, `.starcistacks/cache/test/<kind>/` (contexts/code/be/test/slots.yaml).
-Before it starts jest the verb asks the preset's `preflight` (`@starci/jest-preset/world-cache`, 2.11.0 and later); when every spec file of the kind is cached (and neither `--fresh` nor `--spec` is given) it reports them and starts nothing, no typecheck and no world, whose globalSetup would run before any runner could skip a file. A live-provider spec is still run through `starci test live`, which names its specs and so bypasses the cache.
+Run these suites locally on request (R12). Map each risk to the case that verifies its expected effect (`code/be/test/scenarios`).
+Group the affected files of one kind in one invocation. Repeat `--spec` with app-relative paths to avoid ambiguous matches.
+
+```sh
+starci test integration --spec be/src/tests/integration/users/create.integration-spec.ts --spec be/src/tests/integration/users/delete.integration-spec.ts
+starci test e2e --spec be/src/tests/e2e/signup/signup.e2e-spec.ts
+starci test contract --spec be/src/tests/contract/pay/charge.contract-spec.ts
+```
+
+Omitting `--spec` requests that whole kind. The app's `npm run test:<kind>` typechecks tests before Jest runs the selected files.
+The preset executes them anew, on the app's declared slots or with `--workers <n>`. Exclusive files run alone.
+The CLI reads the runner's temporary `STARCI_TEST_REPORT` and prints per-file durations and totals (`lines`, `ran`, `failed`, `skipped`).
+A missing selection, failed typecheck, retry-only pass or unavailable sandbox leaves the run incomplete and the command exits with failure.
+Use `starci test live` separately for an authorised live provider run.
 
 ### Custody into a live suite
 

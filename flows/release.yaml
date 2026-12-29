@@ -11,7 +11,7 @@ guideline:
   - { know: "what CI runs for which event, and how a red run is read", where: release/ci, missing: stop }
 steps:
   - do: "name the repository, the version, the commit, and for a deploy the unit `<env>/<stack>`. Read the whole declaration of the unit, its runbook and its list of keys, as they are at that tag"
-  - do: "an app, before the version it will be tagged with: one full run of its world suites that reads no record, `starci test integration --fresh`, `starci test e2e --fresh`, `starci test contract --fresh`; no
+  - do: "an app, before the version it will be tagged with: manually run each applicable world suite in full, `starci test integration`, `starci test e2e`, `starci test contract`; no
       watcher or CI starts them (`release/ci/world-suites`)"
   - do: "`git fetch origin --tags`, then `gh run list --commit <sha>`: take over what is done for this same commit, follow what already runs, start neither a second time"
   - do: "an app: its new version in the root `package.json` came onto `dev` with the stage before this one, and the watcher of `dev` releases by itself, but never while `dev` holds pins of this computer: those go

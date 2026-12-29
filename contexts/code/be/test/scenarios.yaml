@@ -1,0 +1,18 @@
+ask: Which scenarios must a change prove, and when do I add or amend a spec?
+answer: >-
+  Start with what a caller or another process can observe. Trace the changed rule through the callers, stores, queues, consumers and outside interfaces
+  it can affect. For each distinct risk name the starting state, action, expected result and lasting effect or absence of one. Point to the exact
+  spec and case that asserts them. A matching filename, import or passing suite alone proves none of them.
+rows:
+  - { when: "access, ownership or tenant scope changes", then: "prove the allowed action and the relevant refusals, including a foreign owner where applicable. Check that a refusal wrote nothing and exposed nothing" }
+  - { when: "a write, constraint or transaction changes", then: "prove the stored result and the affected boundary. Where a failure can split the write, inject it and verify rollback. Where two writers can race, exercise them against the real store" }
+  - { when: "a job, event or retry changes", then: "follow each affected consumer to its final effect. Exercise duplicate delivery, ordering, retry exhaustion and compensation where at risk (`code/be/services/proof`, `code/be/saga/proof`)" }
+  - { when: "an outside interface changes", then: "check the affected operations, versions and callers. Cover the changed request, response, refusal or signature at that boundary. Prove local recovery from timeout or malformed data with a network fake" }
+  - { when: "a shared fixture, configuration, schema or library changes", then: "follow its readers, including indirect uses through setup or routing. Select a case for every distinct behaviour at risk" }
+  - { when: "an existing case would fail for the regression", then: "reuse it unchanged. Check the assertions and the path it exercises. For a bug see the failure for the right reason before the fix" }
+  - { when: "the same promise lacks one observable effect", then: "extend the assertions on that case. Change an expectation only when the intended promise changed, keeping the unaffected guarantees" }
+  - { when: "a new starting state, action or failure is missing", then: "add a case beside that behaviour. Start a spec for a distinct capability, journey or provider operation with no suitable home. Keep the proofs a domain requires" }
+  - { when: "reporting a requested run", then: "name the revision, selected files, scenario and case, observed result and any uncovered risk. A missing or skipped case, retry-only pass or unavailable sandbox leaves the corresponding claim open. A narrower rerun proves only what it exercised" }
+why: A case proves a claim when the specific fault we fear would make it fail.
+held: [review]
+see: [code/shared/test/integration-or-e2e, code/be/test/run, code/be/test/assert, code/shared/test/own-tests]
