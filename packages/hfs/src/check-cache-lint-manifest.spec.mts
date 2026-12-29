@@ -32,23 +32,23 @@ const canon: CanonDeclarations = {
   projectGraph: null,
 };
 
-/** An app with a back-end side of six files and a root manifest, linted over `records`; answers what the linter was asked and the records written. */
-async function lint(app: string, records: readonly CacheRecord[]): Promise<{ asked: (readonly string[] | null)[]; written: readonly CacheRecord[] | undefined }> {
-  const side = path.join(app, 'be');
+/** An app with a lint side and a root manifest, linted over `records`; answers what the linter was asked and the records written. */
+async function lint(app: string, records: readonly CacheRecord[], name: "be" | "fe" = "be"): Promise<{ asked: (readonly string[] | null)[]; written: readonly CacheRecord[] | undefined }> {
+  const side = path.join(app, name);
   const scope = fs.readdirSync(side).filter((file) => file.endsWith('.ts')).sort();
   const files: Record<string, string> = { 'package.json': fs.readFileSync(path.join(app, 'package.json'), 'utf8') };
-  for (const file of scope) files[`be/${file}`] = fs.readFileSync(path.join(side, file), 'utf8');
-  const session = createFakeSession({ files, records: { 'lint/be': records }, root: app });
+  for (const file of scope) files[`${name}/${file}`] = fs.readFileSync(path.join(side, file), 'utf8');
+  const session = createFakeSession({ files, records: { [`lint/${name}`]: records }, root: app });
   const asked: (readonly string[] | null)[] = [];
   await lintSide({
-    session, side: 'be', sideRoot: side, scope, stylesheets: [], canons: [canon], styleCanon: null, typescript: () => ts, generated: [], full: null, write: true,
+    session, side: name, sideRoot: side, scope, stylesheets: [], canons: [canon], styleCanon: null, typescript: () => ts, generated: [], full: null, write: true,
     eslint: async (list): Promise<{ results: EslintResult[]; errors: string[] }> => {
       asked.push(list);
       return { results: (list ?? scope).map((file) => ({ filePath: path.join(side, file), messages: [] })), errors: [] };
     },
     stylelint: null,
   });
-  return { asked, written: session.replaced.get('lint/be') };
+  return { asked, written: session.replaced.get(`lint/${name}`) };
 }
 
 test('a raised pin in the root manifest does not lint the side again; a changed dependency name does', async (t) => {
@@ -73,3 +73,38 @@ test('a raised pin in the root manifest does not lint the side again; a changed 
   const added = await lint(app, records);
   assert.equal(added.asked.flat().length, 6, 'a new dependency changes what the owner rule says of every file, so every file is linted again');
 });
+
+for (const name of ["be", "fe"] as const) test(`Next builds leave the ${name} lint records stable and real workspace declarations still count`, async t => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "lint-next-"))
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+    const put = (file: string, text: string) => {
+        fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true })
+        fs.writeFileSync(path.join(root, file), text)
+    }
+    put("package.json", manifest({}, { workspaces: ["fe/apps/*", "packages/*"] }))
+    put(name + "/file.ts", "export const a = 1")
+    const lock = JSON.stringify({ lockfileVersion: 3, packages: {
+        "node_modules/web": { link: true, resolved: "fe/apps/web" },
+        "node_modules/sdk": { link: true, resolved: "packages/sdk" },
+    } })
+    put("package-lock.json", lock)
+    put("node_modules/.package-lock.json", lock)
+    put("fe/apps/web/package.json", '{"name":"web"}')
+    put("packages/sdk/package.json", '{"name":"sdk","types":"dist/index.d.ts"}')
+    const prior = (await lint(root, [], name)).written
+    assert.ok(prior?.length)
+    const generated = "fe/apps/web/.next/types/routes.d.ts"
+    for (const contents of ["export type Route = '/'", "export type Route = '/orders'", null]) {
+        if (contents === null) fs.unlinkSync(path.join(root, generated))
+        else put(generated, contents)
+        const warm = await lint(root, prior, name)
+        assert.deepEqual(warm.asked, [])
+        assert.deepEqual(warm.written ?? prior, prior)
+        assert.deepEqual((await lint(root, [], name)).written, prior)
+    }
+    put("packages/sdk/dist/index.d.ts", "export declare const id: string")
+    const built = (await lint(root, [], name)).written
+    assert.notDeepEqual(built, prior)
+    put("packages/sdk/dist/index.d.ts", "export declare const id: number")
+    assert.notDeepEqual((await lint(root, [], name)).written, built)
+})
