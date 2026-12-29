@@ -13,6 +13,7 @@ import { ciWorkflowCommands, verifyShards } from '../managed/ci-commands.mjs';
 import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-source.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const lockedOk = (root: string): LockResult => {
   fs.writeFileSync(path.join(root, 'package-lock.json'), '{}\n');
@@ -24,12 +25,12 @@ const listed = (block: string | undefined): string[] => (block ?? '').split(Stri
 const shardsOf = (sides: readonly string[]): string[] => [...GATES.map((gate) => `--gate ${gate}`), ...sides.map((side) => `--gate lint --side ${side}`)];
 
 function newApp(t: TestContext): string {
-  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-cache-verify-'), harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), lock: lockedOk, initGit: init });
+  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-cache-verify-'), harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), presets: bundledPresets(), lock: lockedOk, initGit: init });
   return root;
 }
 
 const renderOf = (root: string): { text: string; ci: string } => {
-  const targets = renderTargets(JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8')), bundledPresets(), { source: appSource(root) });
+  const targets = renderTargets(JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8')), bundledPresets(), { pins: specPins(), source: appSource(root) });
   const body = (file: string): string => targets.find((target) => target.path === file)?.content ?? '';
   return { text: body('.github/workflows/cache-verify.yml'), ci: body('.github/workflows/ci.yml') };
 };

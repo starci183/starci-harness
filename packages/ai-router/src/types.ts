@@ -276,6 +276,9 @@ export interface PoolConfig<Profiles extends string = string> {
     readonly random?: () => number
 }
 
+/** The part of a pool that may change while a live router runs; everything else of `PoolConfig` is fixed for its life. */
+export type LivePool<Profiles extends string = string> = Pick<PoolConfig<Profiles>, "providers" | "defaults" | "profiles">
+
 /** One part of a multi-part message content. */
 export interface ContentPart {
     readonly type: string
@@ -712,6 +715,17 @@ export interface AiRouter<Profiles extends string = string> {
     catalog(): RouterCatalog
     /** The chat models a caller may choose, one per provider serving them: only providers in the pool, which has the ones with keys. */
     availableModels(): AvailableModel[]
+}
+
+/** A router whose providers, keys, defaults and profiles change while it runs (`createLiveRouter`). */
+export interface LiveRouter<Profiles extends string = string> extends AiRouter<Profiles> {
+    /**
+     * Swaps the changing part of the pool in one step. An invalid pool throws, and takes out of the old one every
+     * provider and key alias it does not name; the rest stays as it was, and a pool that cannot be read changes
+     * nothing. A pool without a provider is valid. The state store, the event subscriptions, the totals and the in-flight counts stay. A request
+     * already sent finishes; a later attempt of the same call uses only what is still in the pool.
+     */
+    replace(pool: LivePool<Profiles>): void
 }
 
 /** One model of the pool as the catalog lists it: one entry per configured id, merged across the providers serving it. */

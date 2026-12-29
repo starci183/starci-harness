@@ -13,8 +13,8 @@ import { cliPackageName } from "../cli-package.js"
  * on 127.0.0.1 only, with no login, that stores what was published locally in the named volume `starci-local-registry-storage`
  * and passes every other request through to registry.npmjs.org. It is the service `local-registry` of the host stack `starci`
  * (infra/host/services.yaml; compose file and config in infra/host/stack/), the only way it runs. It is not a publication: nothing in it reaches npm, CI or
- * an app's committed files, and what it holds is published under the version committed in git (`starci npm publish-local` refuses a version
- * npm serves with other content).
+ * an app's committed files. What `starci npm publish-local` puts there of the harness is a `X.Y.Z-dev.N` build it numbers itself, of an app the
+ * version committed in git; either way it refuses a release npm serves with other content.
  */
 export const CONTAINER = "starci-local-registry"
 export const HOST_SERVICE = "local-registry"

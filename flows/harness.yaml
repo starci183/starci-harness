@@ -19,9 +19,10 @@ steps:
   - run: starci contexts anchor --cwd <worktree>      # without --cwd it judges the checkout of the CLI, not yours
   - do: "a changed rule or check: judge a clean copy of each app's `dev` with it, `node <worktree>/cli/dist/main.js app check` there, and write nothing into the app. The commit message
       says which codes turn red and how often"
-  - do: "to try a package in an app: a `-dev.N` version in the package's package.json, `starci npm publish-local --execute` here, then the flow `package` in a worktree of that app"
+  - do: "to try a package in an app: `starci npm publish-local --execute` here, which gives each harness copy its `-dev.N` number, then the flow `package` in a worktree of that app"
   - do: "a package changed: the last commit raises it, `package.json` with its lockfile, a `## <version>` section in its CHANGELOG that ends with `App follow-up:` and the edit or `none`,
       and its rows in `contexts/package/stack/pins.yaml` and `packages/hfs/runtime/knowledge/hfs/canon-pins.yaml`. Then `starci check pins`"
+  - do: "a package changed and is green on its own: it goes onto the registry of this computer now (`package/registry/publish-when`), by `starci npm publish-local --package <name> --execute`; pass the line it prints of each copy to whoever waits"
   - do: "a truth, a flow, a hook or a skill changed: the CLI ships it, so the last commit raises `cli/package.json` with its lockfile and the root CHANGELOG. For a truth
       `starci.builtFrom` of `packages/hfs/package.json` names, raise `@starci/hfs` too, as a changed package. The gate refuses a number another lane took and names the next free one"
   - do: "a package npm does not know by name: once, before its first train, `npm stage publish --access public` in an empty folder whose `package.json` has that name and version 0.0.1.

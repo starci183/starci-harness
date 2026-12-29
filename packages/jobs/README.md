@@ -76,6 +76,28 @@ export class ReceiptProcessor extends FencedProcessor {
 
 ## Following a job
 
+### When a caller needs a result
+
+After the transaction that wrote the job commits, call `observeJob` with the original definition, payload and workspace. It reads once and never enqueues, retries or waits on a worker. The definition's `ladder` still controls retries. The caller chooses independently how to continue.
+
+```ts
+const request = { definition: RENDER_JOB, payload, workspaceId }
+const receipt = await observeJob(states, { ...request, mode: "background" })
+// Or, for a caller that needs the output
+const answer = await observeJob(states, {
+    ...request,
+    mode: "waited",
+    readResult: id => reports.readAuthorizedResult(workspaceId, id),
+})
+```
+
+- `accepted` confirms an existing queue record. It makes no claim about the business result.
+- `pending` gives the caller a job id. Persist it with the waiting step, release the worker, then recheck immediately, on notification and during recovery. Supply the saved `jobId` on each further waited read, even after a restart. Make resumption conditional on the same step still waiting for that id. The caller owns the deadline, durable wakeup and cancellation.
+- `done` calls the supplied result reader for one job. Use a read-only, authorized lookup that also handles uncertain outcomes. Only a confirmed application result should advance a dependent step. A read failure propagates so the caller can retry the read alone.
+- `parked` can resume. `closed` needs reconciliation. `missing` includes a pruned record or a mismatch of workspace, job, queue or once key. None of these grants permission to repeat an outside action.
+
+The caller must authorize access first. A once key must identify one logical request throughout its lifetime. Keep the job and its output until the caller has consumed them.
+
 A screen can show where a job stands without asking again and again. The declaration says who may follow it, from the ids of its payload:
 
 ```ts
@@ -195,7 +217,7 @@ The `platform/jobs` that `starci app add job` writes has no `InjectJobRetries()`
 
 ## The database
 
-SQL does not travel with a package. Each file in `migrations/` becomes one migration of the app, with `@@schema@@` and `@@appRole@@` filled in and nothing else changed; it needs no function of the app. `0001_jobs.sql` is version 1, `0002_retry.sql` version 2, `0003_not_now.sql` version 3. A process of a version before runs on the later ones as well, so migrate first and raise the package after. Version 3 drops `job_state`, `job_state_by_id` and `jobs_state_for` and makes them again with two more columns in the answer; it grants them to the role of the app again, and a further role you had granted them to yourself needs its grant again too. Two functions of the copy are the app's to write, `job_workspace_inert` and `job_belongs`; they start with a body that changes nothing.
+SQL does not travel with a package. Each file in `migrations/` becomes one migration of the app, with `@@schema@@` and `@@appRole@@` filled in and nothing else changed; it needs no function of the app. `0001_jobs.sql` is version 1, `0002_retry.sql` version 2, `0003_not_now.sql` version 3, `0004_nobody.sql` version 4, `0005_receipt.sql` version 5. Version 5 keeps the first accepted receipt. Drain old workers before relying on claim checks at settlement or withdrawal. An older package supplies no token and can still fill or withdraw an open intent. A process of a version before runs on the later ones as well, so migrate first and raise the package after. Version 3 drops `job_state`, `job_state_by_id` and `jobs_state_for` and makes them again with two more columns in the answer; it grants them to the role of the app again, and a further role you had granted them to yourself needs its grant again too. Version 4 marks the rows of no workspace with the largest uuid instead of the nil one, so a workspace whose id is all zeros has its room, its turn and its closing like any other; it makes one index again. Two functions of the copy are the app's to write, `job_workspace_inert` and `job_belongs`; they start with a body that changes nothing.
 
 **A database that already has functions of these names**, from a copy the app made before it had the package: `create or replace` is not enough, and the migration that adopts the package holds two things more.
 
@@ -219,6 +241,32 @@ Leases are instants on the clock of the process that gives them, so the clocks o
 A job of a queue that no process works, because its job was removed or because every process skips it, will never run. `state` counts these rows, parked, unsent or waiting, under the one name `UNWORKED_QUEUES` (`platform.jobs.unworked`), so an alert by queue rings for them too. The broker says who works a queue; while it does not answer within a second that entry is missing and the others stand. Every process says the same number: read several as `max by (queue)`, never as a sum. Which queues they are: `select kind, count(*) from <schema>.jobs where status = 'failed_awaiting_fix' group by kind` for the parked ones; for those the relay handed over, the log has `queue.follow.no-worker` with the queue.
 
 Who works a queue is asked with `CLIENT LIST`. Some managed Redis servers refuse it. The jobs run as ever, but that entry is missing then and `queue.follow.no-worker` is never logged; `queue.workers.not-told` says so once for each process.
+
+## In a test world
+
+`@starci/jobs/testing` is what a test world may do to the broker, without a queue library of its own. Production code never imports it: the structure rules allow it in `src/tests/world` alone. Every function takes the broker first, `{ redisUrl, prefix }`: `redis://host:port[/database]` (or `rediss:`, no query) and the key prefix every queue of the world starts with. It opens its own connection, tries once, and has closed it when it answers or throws.
+
+| function | what it does |
+|---|---|
+| `delayedDeliveryIds(broker, queues)` | the ids still delayed, scheduled ticks included |
+| `promoteDueDeliveries(broker, queues, { upTo, due })` | makes wait now: the delayed ids in `due`, and the ticks whose score is not after `upTo`. Answers how many it promoted; one a worker took first is not counted |
+| `giveUpDelivery(broker, queue)` | a foreign consumer refuses the next delivery on its last try, so it lies there as failed. Answers its id; `JOBS_TEST_NO_DELIVERY` when nothing waits, or the queue is paused |
+| `loseBroker(broker, loss)` | the Redis loses what it held. See below |
+| `pauseQueue`, `resumeQueue` | no worker takes a delivery, and they do again |
+| `addDelivery`, `findDelivery`, `removeDelivery`, `deliveryState`, `deliveryCounts` | one delivery by its id, and how many stand in each state |
+| `setSchedule`, `schedulesOf`, `removeSchedule` | the schedules of a queue, with ticks as the package reads them |
+| `workersOf(broker, queue)` | the connections of its workers: a new id after a restart |
+| `endDeliveryLocks(broker, queue)` | the locks of the running deliveries end now, so the broker takes their worker for silent. Answers how many |
+| `removeQueue(broker, queue)` | the queue goes with all it holds |
+
+A loss names what goes, or nothing goes:
+
+```ts
+await loseBroker(broker, { prefix: broker.prefix }) // the keys under "<prefix>:" alone, found with SCAN
+await loseBroker(broker, { database: 3 })           // the whole database, only when the address says 3
+```
+
+A missing name, both names, another prefix than the broker's or another number than the address's is `JOBS_TEST_LOSS_REFUSED`. A Redis that lacks the database is `JOBS_TEST_BROKER_UNREACHABLE`, and no other database is touched. The codes are `JOBS_TEST_ERROR_CODES`, the error `JobsTestError`.
 
 ## Proofs
 

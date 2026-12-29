@@ -79,14 +79,10 @@ void test("publish-local plans the committed version, never a -local one, and ju
     await assert.rejects(planOne(root, pkg, asked(same, [])), refusal("PUBLISH_LOCAL_VERSION_TAKEN"), "a changed source no longer matches the copy npm serves")
 })
 
-void test("publish-local never fills a release number of a harness package: a plain version and a version npm serves are refused, a -dev.N is planned", async (t) => {
+void test("publish-local never fills a release number of a harness package: a plain version is planned under -dev.N, one npm serves with other content is refused", async (t) => {
     const { root, pkg } = harnessCheckout(t)
-    const unserved = { served: () => Promise.resolve(undefined), listed: undefined }
-    await assert.rejects(planOne(root, pkg, unserved, "harness"), refusal("PUBLISH_LOCAL_VERSION_PLAIN"))
-    const same: NpmCopy = { integrity: "sha512-x", source: await sourceDigest(root, "packages/x") }
-    await assert.rejects(planOne(root, pkg, { served: () => Promise.resolve(same), listed: undefined }, "harness"), refusal("PUBLISH_LOCAL_VERSION_TAKEN"), "even the same source")
-    writeFileSync(join(root, "packages", "x", "package.json"), `${JSON.stringify({ name: "@starci/x", version: "1.2.3-dev.1" }, null, 2)}\n`)
-    assert.equal((await planOne(root, pkg, unserved, "harness")).version, "1.2.3-dev.1")
+    assert.equal((await planOne(root, pkg, { served: () => Promise.resolve(undefined), listed: () => Promise.resolve([]) }, "harness")).version, "1.2.3-dev.1")
+    await assert.rejects(planOne(root, pkg, { served: () => Promise.resolve({ integrity: "sha512-x", source: OTHER }), listed: undefined }, "harness"), refusal("PUBLISH_LOCAL_VERSION_TAKEN"))
 })
 
 void test("an install names the registry for @starci always and for starci-harness alone by an explicit flag", () => {

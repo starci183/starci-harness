@@ -790,7 +790,7 @@ export function scaffoldApp({ name, into, presets, harness, sides = ['be', 'fe']
   try {
     for (const file of files) writes.write(file.path, file.content);
     const source = appSource(root);
-    const targets = renderTargets(declaration, presets, { manifest, source: settleSource(source, renderTargets(declaration, presets, { manifest, source })) });
+    const targets = renderTargets(declaration, presets, { manifest, pins, source: settleSource(source, renderTargets(declaration, presets, { manifest, pins, source })) });
     for (const target of targets) writes.claim(target.path);
     writeTargets(root, targets);
     const secretFiles = initializeScaffoldSecrets(root, writes);

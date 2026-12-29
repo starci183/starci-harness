@@ -7,10 +7,10 @@ import type { JobsHost } from "./host.ts"
 import { JOBS_LOG_EVENTS } from "./jobs/jobs.log-events.ts"
 
 /** The schema version this package needs: the number of its newest file in `migrations/`. */
-export const JOBS_SCHEMA_VERSION = 3
+export const JOBS_SCHEMA_VERSION = 5
 
 /** The migrations of the package, by the version each brings the database to. */
-export const JOBS_MIGRATIONS: readonly string[] = ["0001_jobs.sql", "0002_retry.sql", "0003_not_now.sql"]
+export const JOBS_MIGRATIONS: readonly string[] = ["0001_jobs.sql", "0002_retry.sql", "0003_not_now.sql", "0004_nobody.sql", "0005_receipt.sql"]
 
 /**
  * Every function the package calls, or that one of them calls, as the migrations declare it; `@@schema@@` stands for the schema, as there. The check asks the database for each, so a migration that was copied only in part, or a function with other
@@ -57,7 +57,9 @@ export const JOBS_FUNCTIONS: readonly string[] = [
     "job_retry(uuid, varchar, varchar, varchar, boolean, varchar, varchar, timestamptz)",
     "job_effect_open(varchar, varchar, varchar, bigint, timestamptz)",
     "job_effect_keep(varchar, integer, jsonb, text, timestamptz)",
+    "job_effect_keep(varchar, integer, jsonb, text, timestamptz, bigint)",
     "job_effect_undo(varchar, integer)",
+    "job_effect_undo(varchar, integer, bigint)",
     "job_put_back(uuid, bigint, text, timestamptz, timestamptz)",
     "job_is_put_back(@@schema@@.queue, @@schema@@.jobs)",
 ]

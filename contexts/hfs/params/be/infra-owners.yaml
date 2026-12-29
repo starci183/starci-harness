@@ -46,6 +46,7 @@ data:
     cache-manager-ioredis-yet: [integrations/cache, integrations/redis] # the Redis hub and the sharded socket.io adapter of platform/realtime
     "@starci/jobs": [platform/jobs] # patterns queue and fenced-job: the outbox, its relay, BullMQ, the fence and the effects, registered by its one glue
     "@starci/steps": [platform/steps] # the journal, the lock and the engine of a program that does ordered work on one machine, registered by its one glue
+    "@starci/jobs/testing": ["slot:be.tests.world", "slot:be.tests.world.kit"] # what a test world may do to the broker (lose it, move and remove deliveries): no file of production, platform/jobs included
     bullmq: []
     "@nestjs/bullmq": []
     bull: []

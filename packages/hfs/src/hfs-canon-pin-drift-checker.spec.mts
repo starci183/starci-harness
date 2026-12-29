@@ -5,11 +5,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const CODE = 'HFS_CANON_PIN_DRIFT';
-const pins = parseYaml(fs.readFileSync(path.resolve(import.meta.dirname, '../runtime/knowledge/hfs/canon-pins.yaml'), 'utf8')).pins;
+const pins = specPins();
 
 test(`${CODE}@repository check rejects a drifting pin and accepts the exact version`, (t) => {
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-pin-checker-'));
@@ -19,10 +19,10 @@ test(`${CODE}@repository check rejects a drifting pin and accepts the exact vers
   fs.mkdirSync(path.join(repoRoot, 'be'));
   fs.mkdirSync(path.join(repoRoot, 'fe'));
   const write = (version: string) => fs.writeFileSync(path.join(repoRoot, 'package.json'), JSON.stringify({ private: true, devDependencies: { typescript: version } }));
-  const findings = () => checkRepo({ repoRoot, files: ['hfs.json', 'package.json'] }).findings.filter((finding) => finding.code === CODE);
+  const findings = () => checkRepo({ repoRoot, pins, files: ['hfs.json', 'package.json'] }).findings.filter((finding) => finding.code === CODE);
 
-  write(`^${pins.typescript.version}`);
+  write(`^${pins['typescript']!.version}`);
   assert.deepEqual(findings().map((finding) => finding.code), [CODE]);
-  write(pins.typescript.version);
+  write(pins['typescript']!.version);
   assert.deepEqual(findings(), []);
 });

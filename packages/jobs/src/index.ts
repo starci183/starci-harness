@@ -59,6 +59,8 @@ export type { JobDefinition, JobEndlessSweep, JobProgressDeclaration, JobProgres
 export { JOB_LADDERS, pauseAfter } from "./jobs/jobs.ladders.ts"
 export type { JobLadder, JobLadderName } from "./jobs/jobs.ladders.ts"
 export { JobNotNow } from "./jobs/not-now.ts"
+export { observeJob } from "./jobs/jobs.observe.ts"
+export type { JobObservation, JobObservationAnswer } from "./jobs/jobs.observe.ts"
 export type { JobNotNowInit } from "./jobs/not-now.ts"
 export { JOBS_LOG_EVENTS } from "./jobs/jobs.log-events.ts"
 export type { ClosedJobItems, FencedWork, FlowAlerts, JobClaims, JobProcessorRegistry, JobProgress, JobRetries, JobRetryOptions, JobStates, JobStep, ScopedWork } from "./jobs/jobs.port.ts"

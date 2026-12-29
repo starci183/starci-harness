@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { resolveAppDeclaration } from "../runtime/scripts/hfs/slots.mjs";
 import type { SlotManifest } from "../runtime/scripts/hfs/manifest-shape.mjs";
-import { bundledPins } from "../runtime/scripts/hfs/canon-pins.mjs";
+import { bundledPins, type CanonPins } from "../runtime/scripts/hfs/canon-pins.mjs";
 import { appScripts, appSource, bundledPresets, imageFiles, renderTargets, settleSource, TEMPLATES_DIR, type AppSourceFacts, type RenderedTarget, type ResolvedApp } from "../managed/index.mjs";
 import { writeTargets } from "./write-targets.mjs";
 import { ScaffoldError } from "./service.mjs";
@@ -245,7 +245,7 @@ interface BeAppEntry {
   readonly kind: string;
 }
 
-export function ensureCliApp({ root, manifest }: { root: string, manifest: SlotManifest, repo?: unknown }): string[] {
+export function ensureCliApp({ root, manifest, pins = bundledPins() }: { root: string, manifest: SlotManifest, repo?: unknown, pins?: CanonPins | undefined }): string[] {
   const declarationFile = path.join(root, "hfs.json");
   const declaration = JSON.parse(fs.readFileSync(declarationFile, "utf8"));
   const cliApps = declaration.sides.be.apps.filter((app: BeAppEntry) => app.kind === "cli");
@@ -377,7 +377,7 @@ export function ensureCliApp({ root, manifest }: { root: string, manifest: SlotM
     ],
     ["be/src/features/cli/seed/subs/run.cli.spec.ts", SEED_RUN_SPEC],
   ];
-  const managedBefore = renderManaged(root, structuredClone(declaration), manifest);
+  const managedBefore = renderManaged(root, structuredClone(declaration), manifest, pins);
   declaration.sides.be.apps.push({ name: "cli", kind: "cli" });
   declaration.sides.be.kinds = [
     ...new Set([...(declaration.sides.be.kinds ?? []), "cli"]),
@@ -413,7 +413,7 @@ export function ensureCliApp({ root, manifest }: { root: string, manifest: SlotM
   if (!fs.existsSync(packageFile))
     throw new ScaffoldError("HFS_ADD_NOT_AN_APP", "add cli needs the app root package.json");
   const packageManifest = JSON.parse(fs.readFileSync(packageFile, "utf8"));
-  const pin = bundledPins()["nest-commander"]?.version;
+  const pin = pins["nest-commander"]?.version;
   if (typeof pin !== "string" || pin === "")
     throw new ScaffoldError("HFS_ADD_CANON_PIN_MISSING", "add cli needs the nest-commander canon pin");
   packageManifest.dependencies = { ...packageManifest.dependencies, "nest-commander": pin };
@@ -431,7 +431,7 @@ export function ensureCliApp({ root, manifest }: { root: string, manifest: SlotM
   fs.writeFileSync(nestFile, jsonText(nest));
   fs.writeFileSync(declarationFile, jsonText(declaration));
   fs.writeFileSync(packageFile, packageJsonText(packageManifest));
-  const rerendered = writeTargets(root, managedChanges(managedBefore, renderManaged(root, declaration, manifest)));
+  const rerendered = writeTargets(root, managedChanges(managedBefore, renderManaged(root, declaration, manifest, pins)));
   return [...files.map(([relative]) => relative), ...rerendered, ...ensureQueuesCli(root)];
 }
 
@@ -444,9 +444,9 @@ const declareCommandFailed = (root: string): void => {
 };
 
 /** The managed targets of the app at `root` under a declaration, over the source on disk now. */
-const renderManaged = (root: string, declaration: unknown, manifest: SlotManifest): RenderedTarget[] => {
+const renderManaged = (root: string, declaration: unknown, manifest: SlotManifest, pins: CanonPins): RenderedTarget[] => {
   const source = appSource(root);
-  return renderTargets(declaration, bundledPresets(), { manifest, source: settleSource(source, renderTargets(declaration, bundledPresets(), { manifest, source })) });
+  return renderTargets(declaration, bundledPresets(), { manifest, pins, source: settleSource(source, renderTargets(declaration, bundledPresets(), { manifest, pins, source })) });
 };
 
 /** The targets whose render the cli app changed (the images workflow gains its image, the CI shards its files): the add leaves them in sync. */

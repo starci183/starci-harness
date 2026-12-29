@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join, relative } from "node:path"
-import { pickFaults } from "./pick-files.js"
+import { pickFaults } from "../../shared/pick-files.js"
 import { grammarFamilies, readTruthTree } from "../../shared/truth-tree.js"
 
 /** One finding of a knowledge gate: what is wrong, where. */
@@ -36,7 +36,7 @@ const CODE_SPAN = /`[^`\n]+`/g
 const PAINT = /\b(?:whites?(?![\s-]+space)|gr[ae]ys?|pinks?|violets?)\b/gi
 
 /** A file of one family, named by its path. */
-const FAMILY_FILE = /\bgrammar\/[a-z][a-z-]*\/(?:why|look|page|part|pick)\/[\w./-]*/g
+const FAMILY_FILE = /\bgrammar\/[a-z][a-z-]*\/(?:why|look|models|part|pick|creative)\/[\w./-]*/g
 
 const uiPages = (knowledge: string, folder: string): Page[] => {
     const dir = join(knowledge, folder)
@@ -100,7 +100,7 @@ export const judgeUiFamilies = (knowledge: string): KnowledgeFinding[] => {
             const subject = `contexts/${page.path}:${String(line)}`
             const owners = (row.families.size > 0 ? [...row.families] : families).map((id) => `contexts/grammar/${id}/look/`).join(" and ")
             const words = [...row.words].map((word) => `"${word}"`).join(", ")
-            return { kind, subject, detail: `${subject} says ${words}, and contexts/ui holds only what is true in every grammar: how it is drawn belongs in ${owners} (a whole page in page/, why the family is so in why/); keep the law here in neutral words (ground, surface, soft fill, raised) and name the path there` }
+            return { kind, subject, detail: `${subject} says ${words}, and contexts/ui holds only what is true in every grammar: how it is drawn belongs in ${owners} (a whole page in models/, why the family is so in why/); keep the law here in neutral words (ground, surface, soft fill, raised) and name the path there` }
         }),
     )
 }

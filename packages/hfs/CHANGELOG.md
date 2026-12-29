@@ -2,6 +2,26 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.117 - 2026-12-29
+
+- Changed: R212 allows the test entry `@starci/jobs/testing` to the test world of a back end. App follow-up: a test world that opens `bullmq` itself uses this entry and takes `bullmq` out.
+- Changed: R23 follows the GraphQL modules that each HTTP app registers, through its composition groups. An import from an entry that also exports GraphQL no longer counts as a registration. App follow-up: where R23 now names a missing `be/contracts/<app>/schema.graphql`, run `npm run contract:emit` and commit it; where it says that a composition cannot be read, mend that file.
+- Added: a client CLI may stay private and be handed out by a server of the app (`archiveServer`, R397). The packer checks the npm integrity and the version of the executable, and writes the download with its version and SHA-256. App follow-up: a private client CLI declares `archiveServer` and takes the pack script and the image steps from the finding; a client CLI on npm changes nothing.
+- Changed: the queue scaffold lays the migrations 4 and 5 of `@starci/jobs`. App follow-up: an app that uses `@starci/jobs` takes the two migrations of its changelog.
+- Fixed: the packer R397 orders for a private client CLI (`scripts/pack-<client>.mts`) is taken by the slot of `scripts/` and runs commands through `@starci/execa` (R212). It empties the download folder first and passes on what `npm pack` said. App follow-up: replace the script with the text of the finding and list `@starci/execa` in the dependencies of the root `package.json`.
+- Added: `local.custody` takes the kind `ai-client-key`, so `starci app secret init` makes and seals the `STARCI_AI_KEY` of a dev environment without showing it. App follow-up: declare it in the `ai` member where a dev environment runs the gateway.
+- Changed: the pin of `@starci/ai-router` is 0.12.0, which takes keys that change while the app runs, and the truth of the AI gateway registers that live form then. App follow-up: raise the pin; an app that makes its router again after a key change registers `AiRouterModule` with a `source` instead.
+- Changed: the table of canon pins is read only where a manifest is judged or written, and the rule digests ask this package's manifest for nothing. The scaffold, `add`, the managed render and the structure check take the table as a parameter; the default is the canon's. The specs that are not about its numbers run on a table of their own, so a raised @starci package runs only the specs that judge the canon's. App follow-up: none.
+- Changed: R185: a stream read service of an SSE door may answer a `Promise` of an `Observable` beside an `Observable`, so it checks the reader's right before the stream opens (Nest awaits an `@Sse` result before it sends anything). A method that answers a `Promise` of something else, or a union with something that is no `Observable`, is refused; a union such as `Observable | string` passed before. App follow-up: none, or make each public method of such a service answer an `Observable` or a `Promise` of one.
+- Changed: The slot `app.scripts.delivery` also takes `scripts/preload-*.mts`, a file the running image loads before the app (`NODE_OPTIONS=--import`), copied into the image by its Dockerfile. App follow-up: name such a file `preload-*.mts`.
+- Changed: R21 `HFS_DUPLICATE_CODE` no longer compares the parameter list of a constructor whose every parameter is a parameter property without an initialiser: it declares what is injected. Constructor bodies, plain parameters and initialisers stay compared. App follow-up: none.
+- Changed: R342 `BE_ENTITY_EXTENDS_BASE` accepts an entity that maps only one of `created_at` / `updated_at`, with `@Column({ ..., insert: false, update: false })` and no `default`: a table that lacks the other column. App follow-up: none, or give such a column both options.
+- Changed: the pin of `@starci/eslint-canon-be` is 3.28.35. App follow-up: raise the pin.
+- Changed: the words of R395, of the canvas slot and of the design findings say that `.starcistacks/canvas/` holds drawings made earlier and nothing new is drawn on it. No rule, path or finding changes.
+- Changed: the harness slot of the model page pictures is `contexts/grammar/*/models/*.webp` (was `.../pages/*.webp`).
+- Changed: pins `@starci/grammar` 0.64.139 and `@starci/gallery` 0.1.85.
+  App follow-up: those of the two packages, in their changelogs.
+
 ## 6.18.116 - 2026-12-29
 
 - Fixed: test suite YAML metadata adds no code exclusion patterns. App follow-up: none.

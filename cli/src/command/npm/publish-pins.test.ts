@@ -2,12 +2,13 @@
 // while the same batch published hfs 6.17.8. A publish copy now pins the siblings of its own batch (as publish.yml's cli-follow does on npm), and a CLI
 // published alone pins the newer hfs the tree holds once the registry serves it; one implementation for real versions and dev builds (publish-pins.ts).
 import assert from "node:assert/strict"
+import { execFileSync } from "node:child_process"
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import type { WorkspacePackage } from "../../shared/workspace.js"
-import { compareVersions, copyPins, movedPins, pinnedManifest } from "../../shared/packages/publish-pins.js"
+import { compareVersions, copyPins, movedPins, pinDataTexts, pinnedManifest } from "../../shared/packages/publish-pins.js"
 import { pinRows } from "./publish-local.js"
 
 const CLI = { name: "starci-harness", version: "1.1.0-alpha.194", dependencies: { "@starci/hfs": "6.17.7", "@starci/seed": "0.3.0", zod: "4.6.7" } }
@@ -42,6 +43,23 @@ void test("the copy moves exact pins only for a release, ranges too for a dev bu
     const cli = JSON.parse(pinnedManifest(`${JSON.stringify(CLI)}\n`, undefined, pins, false)) as typeof CLI
     assert.deepEqual(cli.dependencies, { "@starci/hfs": "6.17.8", "@starci/seed": "0.3.0", zod: "4.6.7" })
     assert.deepEqual(movedPins(CLI, pins, false), ["@starci/hfs 6.17.7 -> 6.17.8"])
+})
+
+void test("the pin data of a copy is the table the package ships, never the one its specs keep in fixtures/", () => {
+    const root = mkdtempSync(join(tmpdir(), "starci-pin-data-"))
+    try {
+        const table = (dir: string, version: string): void => {
+            mkdirSync(join(root, dir), { recursive: true })
+            writeFileSync(join(root, dir, "canon-pins.yaml"), `pins:\n  '@starci/common':\n    version: ${version}\n`)
+        }
+        table("runtime/knowledge/hfs", "1.0.4")
+        table("src/fixtures/pins/knowledge/hfs", "1.0.0")
+        execFileSync("git", ["init", "--quiet"], { cwd: root })
+        execFileSync("git", ["add", "--all"], { cwd: root })
+        assert.deepEqual(pinDataTexts(root).map((text) => /version: (.+)/u.exec(text)?.[1]), ["1.0.4"])
+    } finally {
+        rmSync(root, { recursive: true, force: true })
+    }
 })
 
 const pkgAt = (root: string, dir: string, manifest: { readonly name: string; readonly version: string }): WorkspacePackage => {

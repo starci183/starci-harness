@@ -10,6 +10,7 @@ import path from 'node:path';
 import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 import { editionFindings } from '../runtime/scripts/hfs/rules/edition.mjs';
 import { loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 // reason: the backing rule only reads `slots()` of the resolver; a full Resolver is not needed to prove it.
 
@@ -25,7 +26,7 @@ function judge(t: TestContext, { be = {}, dependencies = {} }: { be?: Record<str
     sides: { be: { apps: [{ name: 'api', kind: 'api' }], ...be }, fe: { apps: [{ name: 'web', kind: 'next' }] } },
   };
   fs.writeFileSync(path.join(repoRoot, 'package.json'), JSON.stringify({ dependencies }));
-  return checkRepo({ repoRoot, declaration, files: ['package.json'], tree: false }).findings
+  return checkRepo({ repoRoot, pins: specPins(), declaration, files: ['package.json'], tree: false }).findings
     .filter((finding) => CODES.includes(finding.code))
     .map(({ code, path: file, name, service, level }): BackingFinding => ({ code, file: file as string, ...(name ? { name: name as string } : {}), ...(service ? { service: service as string } : {}), level }));
 }

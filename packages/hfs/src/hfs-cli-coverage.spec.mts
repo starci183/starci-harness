@@ -7,6 +7,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { archiveProblems } from '../runtime/scripts/hfs/rules/client-archive.mjs';
 import { cliFindings } from '../runtime/scripts/hfs/rules/cli.mjs';
 import { declarationShapeProblems } from '../runtime/scripts/hfs/declaration-shape.mjs';
 import { createSlotResolver, loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
@@ -148,3 +151,112 @@ test(`valid CLI app and image pass for tracked commands`, () => {
       const unbundled = judge([CLIENT], [COMMAND, IMAGE, ...CLIENT_FILES], bundleManifest);
       assert.ok(unbundled.some((finding) => finding.code === 'BE_CLI_CLIENT' && /its bin is/.test(finding.message)), 'without the declaration a bundled bin stays refused');
   });
+
+const ARCHIVE = { ...CLIENT, archiveServer: 'download' };
+const SERVER = { name: 'download', kind: 'server', transports: ['http'] };
+const PRIVATE = { ...GOOD_MANIFEST, private: true, scripts: { prepack: 'node ../../../scripts/build-relay-cli.mts' } };
+const PACK = 'scripts/pack-relay-cli.mts';
+const BUILD = 'scripts/build-relay-cli.mts';
+const DOWNLOAD_IMAGE = 'be/apps/download/Dockerfile';
+const ARCHIVE_FILES = [...CLIENT_FILES, PACK, BUILD, DOWNLOAD_IMAGE];
+const IMAGE_LINES = [
+  'FROM node AS build',
+  'COPY be/apps/relay-cli be/apps/relay-cli',
+  'COPY scripts/build-relay-cli.mts scripts/pack-relay-cli.mts scripts/',
+  'RUN node scripts/pack-relay-cli.mts',
+  'FROM node AS runtime',
+  'COPY --from=build /app/be/relay-cli-download be/relay-cli-download',
+];
+
+test('only a client CLI may name a server for its archive', () => {
+  const shape = (app: Record<string, unknown>) => declarationShapeProblems({ hfs: 3, kind: 'app', project: 'cli-proof',
+    sides: { be: { apps: [API, SERVER, app], kinds: ['api', 'client-cli'] }, fe: { apps: [{ name: 'web', kind: 'next' }], grammar: 'core' } } }, ['be', 'fe']).join('; ');
+  assert.doesNotMatch(shape(ARCHIVE), /archiveServer|must be \{name, kind\}/u);
+  for (const archiveServer of [true, null, '../other', '']) assert.match(shape({ ...CLIENT, archiveServer }), /archiveServer/u);
+  assert.match(shape({ ...CLI, archiveServer: SERVER.name }), /archiveServer/u);
+  assert.match(shape({ ...ARCHIVE, bundle: true }), /archiveServer/u);
+  for (const invalid of [{ name: '../x' }, { bin: 'a/b' }, { package: '@x/mal"icious' }, { archiveServer: '../server' }]) {
+    assert.equal(archiveProblems({ ...ARCHIVE, ...invalid }, [SERVER], new Set(), undefined)[0]?.path, 'hfs.json');
+  }
+});
+
+test('a private archive requires the exact verifier, a real HTTP server and its final image', (t) => {
+  const repoRoot = clientRoot(t, PRIVATE);
+  const put = (file: string, value: string) => {
+    fs.mkdirSync(path.dirname(path.join(repoRoot, file)), { recursive: true });
+    fs.writeFileSync(path.join(repoRoot, file), value);
+  };
+  const check = (files = ARCHIVE_FILES, apps: AppRef[] = [SERVER, ARCHIVE]) => cliFindings({ ...input([API, ...apps], files), repoRoot });
+  const script = fs.readFileSync(new URL('../templates/app/pack-client.mts', import.meta.url), 'utf8')
+    .replaceAll('{{client}}', CLIENT.name).replaceAll('{{bin}}', CLIENT.bin).replaceAll('{{package}}', CLIENT.package);
+  put(PACK, script);
+  put(BUILD, '// build the private cli');
+  put(DOWNLOAD_IMAGE, IMAGE_LINES.join('\n'));
+  assert.deepEqual(check(), []);
+  for (const missing of [PACK, BUILD, DOWNLOAD_IMAGE]) assert.ok(check(ARCHIVE_FILES.filter(file => file !== missing)).some(f => f.path === missing));
+  for (const server of [CLI, { ...SERVER, transports: ['websocket'] }, { ...SERVER, name: 'different' }]) {
+    assert.ok(check(ARCHIVE_FILES, [server, ARCHIVE]).some(f => f.code === 'BE_CLI_CLIENT' && f.path === 'hfs.json'));
+  }
+  for (const line of ['sha256', '--version', 'integrity']) {
+    put(PACK, script.replaceAll(line, 'changed'));
+    assert.ok(check().some(f => f.path === PACK && f.message.includes('sha256')));
+  }
+  put(PACK, script);
+  for (const bad of [1, 2, 3, 5]) {
+    put(DOWNLOAD_IMAGE, IMAGE_LINES.map((line, i) => i === bad ? '# ' + line : line).join('\n'));
+    assert.ok(check().some(f => f.path === DOWNLOAD_IMAGE));
+  }
+  put(DOWNLOAD_IMAGE, IMAGE_LINES.join('\n'));
+  for (const invalid of [{ private: false }, { version: 'unstable' }, { scripts: {} }, { dependencies: { 'nest-commander': '3.19.0' } }]) {
+    put(CLIENT_MANIFEST, JSON.stringify({ ...PRIVATE, ...invalid }));
+    assert.ok(check().some(f => f.path === CLIENT_MANIFEST));
+  }
+});
+
+test('the image packer checks the archive bytes and the executable version before handing out any download', t => {
+  const script = fs.readFileSync(new URL('../templates/app/pack-client.mts', import.meta.url), 'utf8')
+    .replaceAll('{{client}}', CLIENT.name).replaceAll('{{bin}}', CLIENT.bin).replaceAll('{{package}}', CLIENT.package);
+  for (const scenario of ['missing', 'swapped', 'wrong-version', 'refused', 'valid']) {
+    const root = clientRoot(t, PRIVATE);
+    fs.mkdirSync(path.join(root, 'scripts'));
+    fs.writeFileSync(path.join(root, PACK), script);
+    // A stand-in for @starci/execa emulates the npm result and CLI output. No registry, workspace build or app code runs.
+    const stand = path.join(root, 'node_modules/@starci/execa');
+    fs.mkdirSync(stand, { recursive: true });
+    fs.writeFileSync(path.join(stand, 'package.json'), JSON.stringify({ name: '@starci/execa', type: 'module', exports: './index.js' }));
+    fs.writeFileSync(path.join(stand, 'index.js'), `
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+const scenario = process.argv.at(-1);
+export const runSync = (program, args, options) => {
+  if (program !== 'npm') return { exitCode: 0, failed: false, stdout: args.includes('--help') ? 'Usage:' : scenario === 'wrong-version' ? '9.0.0' : '0.1.0', stderr: '' };
+  const entry = 'dist/apps/relay-cli/src/main.js';
+  const main = path.join(options.cwd, entry);
+  fs.mkdirSync(path.dirname(main), { recursive: true });
+  fs.writeFileSync(main, 'stub');
+  const filename = 'acme-relay-0.1.0.tgz';
+  if (fs.existsSync(path.resolve(options.cwd, args.at(-1), 'stale.tgz'))) throw new Error('the download folder was not emptied');
+  if (scenario === 'refused') return { exitCode: 1, failed: true, shortMessage: 'Command failed with exit code 1', stdout: 'E404 the registry said no' };
+  if (scenario !== 'missing') fs.writeFileSync(path.resolve(options.cwd, args.at(-1), filename), scenario === 'swapped' ? 'second' : 'first');
+  const integrity = 'sha512-' + createHash('sha512').update('first').digest('base64');
+  const files = ['README.md', entry, 'package.json'].map(path => ({ path }));
+  return { exitCode: 0, failed: false, stdout: JSON.stringify([{ filename, name: '@acme/relay', version: '0.1.0', files, integrity }], null, 2) };
+};
+`);
+    fs.mkdirSync(path.join(root, 'be/relay-cli-download'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'be/relay-cli-download/stale.tgz'), 'old');
+    const run = spawnSync(process.execPath, [PACK, scenario], { cwd: root, encoding: 'utf8', timeout: 15_000 });
+    const download = path.join(root, 'be/relay-cli-download/relay');
+    if (scenario === 'valid') {
+      assert.equal(run.status, 0, run.stderr);
+      assert.equal(fs.readFileSync(download + '.tgz', 'utf8'), 'first');
+      assert.equal(fs.readFileSync(download + '.version', 'utf8'), '0.1.0\n');
+      assert.equal(fs.readFileSync(download + '.tgz.sha256', 'utf8'), createHash('sha256').update('first').digest('hex') + '  relay-0.1.0.tgz\n');
+    } else {
+      assert.notEqual(run.status, 0);
+      assert.match(run.stderr, scenario === 'refused' ? /E404 the registry said no/ : scenario === 'missing' ? /ENOENT/ : scenario === 'swapped' ? /differs from npm pack/ : /version differs/);
+      for (const suffix of ['.tgz', '.version', '.tgz.sha256']) assert.equal(fs.existsSync(download + suffix), false);
+    }
+  }
+});

@@ -1,20 +1,16 @@
-ask: How is a drawn screen marked up in its page's fragment?
+ask: What does the gallery read in a fragment of the canvas?
 answer: >-
-  One `section` for each screen: the base screen first, then each state the page has, in the order of `media/canvas/states`. `id` is the screen id
-  with `/` written `-`, `data-pid` the gallery id itself, `data-route` its route. A section without `id`, `data-pid` or `data-title` is refused.
+  One `section class="page"` for each screen: `id` is the screen id with `/` written `-`, `data-pid` the gallery id itself, `data-title` and
+  `data-route` its name and route. In it, the frames `.scr.w1440` and `.scr.w390` and the note (`media/canvas/note-markup`). The assembler refuses a
+  section without `id`, `data-pid` or `data-title`, and a fragment that holds a `<script>`.
 data:
   lang: html
   code: |
     <section class="page" id="customers-list-empty" data-pid="customers/list-empty" data-route="/customers" data-title="Khách hàng, trống">
-      <h2>Khách hàng, trống</h2>
-      <div class="pid">gallery: customers/list-empty</div>
-      <div class="status">Bản vẽ, chờ duyệt</div>
-      <div class="row">
-        <div class="frame"><div class="lbl">Khách hàng, trống · 1440</div><div class="scr w1440 zoom">…</div></div>
-        <div class="frame"><div class="lbl">Khách hàng, trống · 390</div><div class="scr w390">…</div></div>
-        <div class="note">…</div>
-      </div>
+      <div class="scr w1440 zoom">…</div>
+      <div class="scr w390">…</div>
+      <div class="note">…</div>
     </section>
-held: [skills/design/kit/build.mjs, review]
-see: [media/canvas/files, media/canvas/frame, media/canvas/note-markup, media/canvas/status-chip]
+held: [skills/design/kit/build.mjs, packages/gallery/src/load.ts]
+see: [media/canvas/files]
 paths: ["<app>/.starcistacks/canvas/pages/*.html"]

@@ -53,7 +53,7 @@ function dbBlockProblems(block: Parsed): string[] {
 }
 
 /** The keys of one app entry: its folder name and kind, and for a client cli the npm package it is published as, the command it installs and whether it ships one bundled file. */
-const APP_KEYS = ['name', 'kind', 'contract', 'transports', 'package', 'bin', 'bundle', 'boot', 'signIn', 'audience'];
+const APP_KEYS = ['name', 'kind', 'contract', 'transports', 'package', 'bin', 'bundle', 'archiveServer', 'boot', 'signIn', 'audience'];
 
 const validServerTransports = (transports: Parsed): boolean => Array.isArray(transports)
   && transports.length > 0
@@ -90,7 +90,7 @@ function appShapeProblems(apps: Parsed, at: Parsed, side: Parsed, names: Parsed)
     return bad;
   }
   apps.forEach((app, index) => {
-    if (!isPlainObject(app) || !NAME.test(String(app.name)) || !NAME.test(String(app.kind)) || Object.keys(app).some((key: Parsed) => !APP_KEYS.includes(key))) bad.push(`${at}.apps[${index}] must be {name, kind} (an api app of be may add contract; a server app of be adds transports and may add contract; a client cli adds package and bin, and may add bundle)`);
+    if (!isPlainObject(app) || !NAME.test(String(app.name)) || !NAME.test(String(app.kind)) || Object.keys(app).some((key: Parsed) => !APP_KEYS.includes(key))) bad.push(`${at}.apps[${index}] must be {name, kind} (an api app of be may add contract; a server app of be adds transports and may add contract; a client cli adds package and bin, and may add bundle or archiveServer)`);
     else if (side === 'be' && app.kind === 'server' && !validServerTransports(app.transports)) bad.push(`${at}.apps[${index}].transports is required on a server app of be as a non-empty unique list of ${SERVER_TRANSPORTS.join(', ')}`);
     else if (app.transports !== undefined && (side !== 'be' || app.kind !== 'server')) bad.push(`${at}.apps[${index}].transports is declared by a server app of be only`);
     else if (app.contract !== undefined && (side !== 'be' || !supportsContract(app) || !CONTRACT_KINDS.includes(app.contract))) bad.push(`${at}.apps[${index}].contract is declared by an api app or an http/graphql server app of be only, as ${CONTRACT_KINDS.join(' or ')} (absent: ${DEFAULT_CONTRACT})`);
@@ -98,6 +98,7 @@ function appShapeProblems(apps: Parsed, at: Parsed, side: Parsed, names: Parsed)
     else if (app.package !== undefined && !(typeof app.package === 'string' && app.package.length <= 214 && PACKAGE_NAME.test(app.package))) bad.push(`${at}.apps[${index}].package must be an npm package name`);
     else if (app.bin !== undefined && !(typeof app.bin === 'string' && NAME.test(app.bin))) bad.push(`${at}.apps[${index}].bin must be a command name`);
     else if (app.bundle !== undefined && (side !== 'be' || app.kind !== 'client-cli' || app.bundle !== true)) bad.push(`${at}.apps[${index}].bundle is declared true by a client cli of be only (its package ships one bundled file)`);
+    else if (app.archiveServer !== undefined && (side !== 'be' || app.kind !== 'client-cli' || app.bundle !== undefined || typeof app.archiveServer !== 'string' || !NAME.test(app.archiveServer))) bad.push(`${at}.apps[${index}].archiveServer names the HTTP app distributing a private client cli of be without bundle`);
     else if (app.boot !== undefined && bootShapeProblems(app.boot, `${at}.apps[${index}]`, side).length > 0) bad.push(...bootShapeProblems(app.boot, `${at}.apps[${index}]`, side));
     else if (contentShapeProblems(app, `${at}.apps[${index}]`, side).length > 0) bad.push(...contentShapeProblems(app, `${at}.apps[${index}]`, side));
     else if (names.has(app.name)) bad.push(`app ${app.name} is declared twice (${names.get(app.name)} and ${side})`);

@@ -2141,7 +2141,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "publish-local": {
-          "summary": "build the packages changed here (or --package) and publish each to a registry on this machine (127.0.0.1 only) under the version in its package.json (a harness package only under a -dev.N version npm does not serve), for starci npm install-local; an app whose hfs.json declares publishes publishes exactly the package folders it declares; dry until --execute",
+          "summary": "build the packages changed here (or --package) and publish each to a registry on this machine (127.0.0.1 only), for starci npm install-local: a harness package as X.Y.Z-dev.N, the next free N, never replacing a copy, an app's package under the version in its package.json; an app whose hfs.json declares publishes publishes exactly the package folders it declares; dry until --execute",
           "flags": [
             {
               "name": "execute",

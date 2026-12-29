@@ -8,8 +8,8 @@ guideline:
   - { know: "where on a screen a picture may stand", where: ui/pick/recognise, missing: leave }
 steps:
   - do: read the whole brand folder of the app, its shots too, so that the new picture is their sibling
-  - do: "the brand changed: its sheet and the base of its pictures say the new one, with the `version` raised (`media/brand/base-fields`), and the tokens of the canvas are made anew
-      (`media/brand/canvas-tokens`). Every picture of an older version then takes the steps below, and the screens that show the brand are looked at and reviewed like changed ones
+  - do: "the brand changed: its sheet and the base of its pictures say the new one, with the `version` raised (`media/brand/base-fields`), and where the app keeps a canvas its tokens are made
+      anew (`media/brand/canvas-tokens`). Every picture of an older version then takes the steps below, and the screens that show the brand are looked at and reviewed like changed ones
       (`media/ui-change/order`): put that stage into the plan now"
   - do: "the typeface changed: the font module of each front end takes it (`media/brand/typeface-module`, by `flows/fe-logic`), and the proof is the page as dev serves it: the computed
       `font-family` is the new one and the console shows no policy error (`media/brand/typeface-proof`)"

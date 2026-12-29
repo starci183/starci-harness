@@ -20,6 +20,7 @@ import { scaffoldApp } from '../scaffold/app.mjs';
 import type { LockResult } from '../scaffold/app.mjs';
 import { bundledPresets } from '../managed/index.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const DECLARATION = `schema: starci/application-stacks
 stacks:
@@ -249,7 +250,7 @@ test(`app.starcistacks places a customised service's image folder .starcistacks/
 });
 
 test(`a new app is scaffolded with the shared level and a level per declared environment, each with an empty manifest`, (t) => {
-  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-seeds-scaffold-'), harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), lock: lockedOk, initGit: init });
+  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-seeds-scaffold-'), harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), presets: bundledPresets(), lock: lockedOk, initGit: init });
   const environments = [...(declaredEnvironments(root)?.keys() ?? [])];
   assert.ok(environments.length >= 2, environments.join(', '));
   for (const env of [null, ...environments]) {

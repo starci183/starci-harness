@@ -65,7 +65,7 @@ void test("a package whose built files moved is judged, its sibling and the pres
     for (const name of ["bus", "common", "jest-preset"]) {
         const ran = await ranAfter({ [`packages/${name}/src/index.ts`]: `export const ${name.replace("-", "")} = 2\n` })
         assert.ok(ran.includes(LOADS), name)
-        assert.ok(ran.includes("build packages/mail"), "what it loads is built when it runs")
+        assert.ok(ran.includes("install packages/mail"), "what it loads is prepared when it runs; an equal build of it is taken from the store")
     }
 })
 

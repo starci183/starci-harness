@@ -86,10 +86,10 @@ function expanded(command: string, scripts: Parsed) {
 /** Only the bundled example runner with its fixed current-app arguments delegates to the following argv. */
 const exampleCommandOf = (command: string) => command.startsWith(EXAMPLE_RUN_PREFIX) ? command.slice(EXAMPLE_RUN_PREFIX.length) : command;
 
-/** The findings of R13 over the repository at `repoRoot`; `pins` is the canon pin map (canon-pins.mts). */
-export function pipelineFindings({ repoRoot, files, pins }: { repoRoot: string; files: string[]; pins: Parsed }) {
+/** The findings of R13 over the repository at `repoRoot`; `harness` is the CLI that runs the check, whose version is the starci-harness pin (canon-pins.mts). */
+export function pipelineFindings({ repoRoot, files, harness }: { repoRoot: string; files: string[]; harness?: { version?: string | undefined } | undefined }) {
   const findings = [];
-  const pinned = pins?.[hfsPackage]?.version;
+  const pinned = harness?.version;
   const ci = files.includes(CI_FILE) && declaredGatesOff(repoRoot).lint === undefined ? readText(repoRoot, CI_FILE) : null;
   if (ci !== null) {
     const scripts = readJson(repoRoot, 'package.json')?.scripts ?? {};

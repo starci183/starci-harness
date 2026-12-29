@@ -6,12 +6,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { canonPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 import type { LockResult } from '../scaffold/app.mjs';
 import { bundledPresets } from '../managed/index.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const REPOSITORY = path.resolve(import.meta.dirname, '..', '..', '..');
 
@@ -21,12 +21,12 @@ const lockedOk = (root: string): LockResult => {
 };
 
 const starter = (t: Parameters<typeof mkdtemp>[0]) =>
-  scaffoldApp({ name: 'demo', into: mkdtemp(t, 'hfs-next-data-'), harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), lock: lockedOk, initGit: init }).root;
+  scaffoldApp({ name: 'demo', into: mkdtemp(t, 'hfs-next-data-'), harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), presets: bundledPresets(), lock: lockedOk, initGit: init }).root;
 
 test(`a starter's web app depends on @starci/next-data at its pin and keys its SWR config by the viewer through it`, (t) => {
   const root = starter(t);
-  const pin = canonPins()['@starci/next-data'];
-  assert.ok(pin, 'the canon pins name @starci/next-data');
+  const pin = specPins()['@starci/next-data'];
+  assert.ok(pin, 'the pins name @starci/next-data');
   const [app] = fs.readdirSync(path.join(root, 'fe', 'apps'));
   assert.ok(app);
   const web = JSON.parse(fs.readFileSync(path.join(root, 'fe', 'apps', app, 'package.json'), 'utf8').replace(/^\uFEFF/, ''));
@@ -37,12 +37,6 @@ test(`a starter's web app depends on @starci/next-data at its pin and keys its S
   assert.match(providers, /viewerSwrConfig\(SWR_DEFAULTS\)/u);
   assert.doesNotMatch(providers, /Middleware|ScopedMutator/u);
   assert.match(fs.readFileSync(path.join(src, 'modules', 'viewer-cache', 'index.ts'), 'utf8'), /createViewerCache\(\)/u);
-});
-
-test('the pin of @starci/next-data names the folder and the version of the package', () => {
-  const pin = canonPins()['@starci/next-data'];
-  assert.equal(pin?.source, 'packages/next-data/package.json');
-  assert.equal(pin?.version, JSON.parse(fs.readFileSync(path.join(REPOSITORY, 'packages', 'next-data', 'package.json'), 'utf8')).version);
 });
 
 test('the data concern of the stack names the package', () => {

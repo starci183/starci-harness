@@ -41,9 +41,9 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 /**
  * The findings of the app-root rules: `files` are the root's own tracked paths, `all` every tracked path of the app, `repo` the
- * resolved app declaration, `resolver` its slot resolver and `pins` the canon pins.
+ * resolved app declaration, `resolver` its slot resolver and `harness` the CLI that runs the check.
  */
-export function appRootFindings({ repoRoot, files, all, repo, resolver, pins, phase }: { repoRoot: string; files: string[]; all: string[]; repo: Repo; resolver: Resolver; pins: Parsed; phase: Parsed }) {
+export function appRootFindings({ repoRoot, files, all, repo, resolver, harness, phase }: { repoRoot: string; files: string[]; all: string[]; repo: Repo; resolver: Resolver; harness?: { version?: string | undefined } | undefined; phase: Parsed }) {
   const be = sideDeclared(repo, 'be');
   const fe = sideDeclared(repo, 'fe');
   return [
@@ -65,7 +65,7 @@ export function appRootFindings({ repoRoot, files, all, repo, resolver, pins, ph
     ...(be ? workerStartFindings({ repoRoot, files: all, repo, ts: loadTypescript(repoRoot, HERE) }) : []),
     ...(be ? testInfraPlacementFindings({ repoRoot, files: all }) : []),
     ...(be && fe ? feContractFindings({ repoRoot, files: all }) : []),
-    ...pipelineFindings({ repoRoot, files, pins }),
+    ...pipelineFindings({ repoRoot, files, harness }),
     ...testTopologyFindings({ repoRoot, files }),
     ...(fe ? appFrontendFindings({ repoRoot, files: all, repo, phase }) : []),
     ...stacksFindings({ repoRoot, files, resolver }),

@@ -1722,5 +1722,31 @@
   "ids": [
    "second"
   ]
+ },
+ {
+  "rule": "realtime-read-only",
+  "file": "src/features/realtime/order-status/transport/sse/order-status.controller.ts",
+  "code": "import { Controller, Headers, Sse } from \"@nestjs/common\"\nimport { CurrentPrincipal } from \"@modules/domain/identity\"\nimport { Observable } from \"rxjs\"\nimport { CheckedStreamService } from \"@modules/domain/order/checked-stream.service\"\n\n@Controller(\"orders\")\nexport class OrderStatusController {\n    constructor(private readonly stream: CheckedStreamService) {}\n\n    @Sse(\"stream\")\n    stream(@CurrentPrincipal() principal: { id: string }, @Headers(\"last-event-id\") lastEventId?: string): Promise<Observable<MessageEvent>> {\n        return this.stream.open(principal, \"room\", lastEventId) as Promise<Observable<MessageEvent>>\n    }\n}"
+ },
+ {
+  "rule": "realtime-shape",
+  "file": "src/features/realtime/order-status/transport/sse/order-status.controller.ts",
+  "code": "import { Controller, Headers, Sse } from \"@nestjs/common\"\nimport { CurrentPrincipal } from \"@modules/domain/identity\"\nimport { Observable } from \"rxjs\"\nimport { CheckedStreamService } from \"@modules/domain/order/checked-stream.service\"\n\n@Controller(\"orders\")\nexport class OrderStatusController {\n    constructor(private readonly stream: CheckedStreamService) {}\n\n    @Sse(\"stream\")\n    stream(@CurrentPrincipal() principal: { id: string }, @Headers(\"last-event-id\") lastEventId?: string): Promise<Observable<MessageEvent>> {\n        return this.stream.open(principal, \"room\", lastEventId) as Promise<Observable<MessageEvent>>\n    }\n}"
+ },
+ {
+  "rule": "realtime-read-only",
+  "file": "src/features/realtime/order-status/transport/sse/order-status.controller.ts",
+  "code": "import { Controller, Headers, Sse } from \"@nestjs/common\"\nimport { CurrentPrincipal } from \"@modules/domain/identity\"\nimport { Observable } from \"rxjs\"\nimport { CountStreamService } from \"@modules/domain/order/count-stream.service\"\n\n@Controller(\"orders\")\nexport class OrderStatusController {\n    constructor(private readonly stream: CountStreamService) {}\n\n    @Sse(\"stream\")\n    stream(@CurrentPrincipal() principal: { id: string }) {\n        return this.stream.open(principal)\n    }\n}",
+  "ids": [
+   "injects"
+  ]
+ },
+ {
+  "rule": "realtime-read-only",
+  "file": "src/features/realtime/order-status/transport/sse/order-status.controller.ts",
+  "code": "import { Controller, Headers, Sse } from \"@nestjs/common\"\nimport { CurrentPrincipal } from \"@modules/domain/identity\"\nimport { Observable } from \"rxjs\"\nimport { UnionStreamService } from \"@modules/domain/order/union-stream.service\"\n\n@Controller(\"orders\")\nexport class OrderStatusController {\n    constructor(private readonly stream: UnionStreamService) {}\n\n    @Sse(\"stream\")\n    stream(@CurrentPrincipal() principal: { id: string }) {\n        return this.stream.open(principal)\n    }\n}",
+  "ids": [
+   "injects"
+  ]
  }
 ]

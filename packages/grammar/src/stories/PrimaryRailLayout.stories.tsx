@@ -33,21 +33,20 @@ const RailCard = () => (
   </G.SurfaceCard>
 );
 
-/** Trailing rail, leading divided rail, rail-first collapse, and primary-only (absent rail). */
+/** Trailing rail, leading rail with rail-first collapse, and primary-only (absent rail). The two columns are parted by their own ground and the region gap. */
 export const Variants: Story = {
   render: () => (
     <Matrix maxWidth={960}>
       <State label="Trailing rail (default)" direction="column">
         <G.PrimaryRailLayout primary={<PrimaryCard />} rail={<RailCard />} />
       </State>
-      <State label="Leading rail, divided, rail-first on collapse" direction="column">
+      <State label="Leading rail, rail-first on collapse" direction="column">
         <G.PrimaryRailLayout
           primary={<PrimaryCard />}
           rail={<RailCard />}
           railPosition="leading"
           railWidth="compact"
           collapsedOrder="rail-first"
-          isDivided
         />
       </State>
       <State label="Primary only (no rail)" direction="column">
@@ -93,7 +92,6 @@ export const FinalThreeVerified: Story = {
       />
 
       <G.PrimaryRailLayout
-        isDivided
         primary={
           <G.SurfaceCard label="Primary column">
             <G.Text>Main document content.</G.Text>
@@ -113,9 +111,6 @@ export const FinalThreeVerified: Story = {
 
     const panelRow = canvasElement.querySelector('li[data-component="ListRow"][data-grammar-in-side-panel="true"]');
     expect(panelRow).not.toBeNull();
-
-    const dividedRail = canvasElement.querySelector('.starci-core-primary-rail-layout[data-grammar-layout-divided="true"] > [data-grammar-rail-region="true"]');
-    expect(dividedRail).not.toBeNull();
   },
 };
 

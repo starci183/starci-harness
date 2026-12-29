@@ -40,42 +40,192 @@ function sourceOf(base: Parsed, tracked: Parsed) {
   return [base, `${base}.ts`, `${base}/index.ts`].find(file => tracked.has(file)) ?? null;
 }
 
-/** Runtime imports and re-exports, parsed by the same TypeScript loader as the neighbouring content rules. */
-function runtimeSpecifiers(ts: Ts, file: string, text: string) {
-  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
-  const specifiers: Parsed[] = [];
-  const visit = (node: Parsed) => {
-    if (ts.isImportTypeNode(node)) return;
-    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
-      const clause: Parsed = ts.isImportDeclaration(node) ? node.importClause ?? node : node;
-      const bindings = ts.isImportDeclaration(node) ? clause.namedBindings : node.exportClause;
-      const onlyTypes = clause.isTypeOnly || (!clause.name && bindings?.elements?.length && bindings.elements.every((item: Parsed) => item.isTypeOnly));
-      if (!onlyTypes && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) specifiers.push(node.moduleSpecifier.text);
-      return;
+/** The static check follows the selected module, not every sibling export of a shared feature or platform entry. */
+function registrationReader(repoRoot: string, tracked: Set<string>, classified: Map<string, Parsed>) {
+  const ts = loadTypescript(repoRoot, HERE);
+  const cache = new Map<string, Parsed>();
+  const sourceOfFile = (file: string) => {
+    if (!cache.has(file)) {
+      const text = readText(repoRoot, file);
+      const parsed: Parsed = ts && text !== null ? ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS) : null;
+      cache.set(file, parsed?.parseDiagnostics?.length ? null : parsed);
     }
-    if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) specifiers.push(node.arguments[0].text);
-    ts.forEachChild(node, visit);
+    return cache.get(file);
   };
-  visit(source);
-  return specifiers;
+  return (app: Parsed): { registered: boolean; unreadable?: string } => {
+    if (app.transports?.includes('graphql') || [...classified.values()].some(file => file?.slot === GRAPHQL_TRANSPORT_SLOT && file.bindings?.app === app.name)) return { registered: true };
+    const root = 'apps/' + app.name + '/src/app.module.ts';
+    if (!tracked.has(root)) return { registered: false };
+    if (!ts) return { registered: false, unreadable: root };
+    const walk = new RegistrationWalk(ts, tracked, classified, sourceOfFile);
+    return walk.check(root);
+  };
 }
 
-/** The import closure of one app's composition, including its groups and the feature transports it owns. */
-function servesGraphql(app: Parsed, tracked: Parsed, classified: Parsed, sources: Parsed) {
-  if ([...classified.values()].some(file => file.slot === GRAPHQL_TRANSPORT_SLOT && file.bindings?.app === app.name)) return true;
-  const pending = [`apps/${app.name}/src/app.module.ts`];
-  const seen = new Set();
-  while (pending.length) {
-    const file = pending.pop();
-    if (seen.has(file) || !tracked.has(file)) continue;
-    seen.add(file);
-    if (classified.get(file)?.slot === GRAPHQL_TRANSPORT_SLOT) return true;
-    const bases = sources(file).map((specifier: Parsed) => sourcePath(file, specifier)).filter((base: Parsed) => base !== null);
-    if (bases.some((base: Parsed) => GRAPHQL_PLATFORM.test(base))) return true;
-    pending.push(...bases.map((base: Parsed) => sourceOf(base, tracked)).filter(Boolean));
+type Names = readonly string[];
+
+/** One bounded walk per app. Other apps may select different exports from exactly the same source file. */
+class RegistrationWalk {
+  private readonly ts: Ts;
+  private readonly tracked: Set<string>;
+  private readonly classified: Map<string, Parsed>;
+  private readonly source: (file: string) => Parsed;
+  private readonly visits = new Map<Parsed, Set<string>>();
+  private readonly active = new Set<Parsed>();
+  private unreadable?: string;
+
+  constructor(ts: Ts, tracked: Set<string>, classified: Map<string, Parsed>, source: (file: string) => Parsed) {
+    this.ts = ts;
+    this.tracked = tracked;
+    this.classified = classified;
+    this.source = source;
   }
-  return false;
+
+  check(root: string): { registered: boolean; unreadable?: string } {
+    const entry = this.source(root);
+    if (!entry) return { registered: false, unreadable: root };
+    const ts = this.ts;
+    const classes = entry.statements.filter(ts.isClassDeclaration);
+    const rootClass = classes.find((item: Parsed) => item.name?.text === 'AppModule')
+      ?? classes.find((item: Parsed) => item.modifiers?.some((m: Parsed) => m.kind === ts.SyntaxKind.ExportKeyword));
+    const registered = rootClass ? this.module(rootClass, 'register') : entry.statements.some((item: Parsed) => {
+      if (ts.isClassDeclaration(item)) return this.module(item, 'register');
+      if (ts.isExportAssignment(item) || ts.isExpressionStatement(item)) return this.value(item.expression);
+      return ts.isVariableStatement(item) && item.declarationList.declarations.some(d => ts.isIdentifier(d.name) && /^(?:imports|modules)$/i.test(d.name.text) && this.value(d.initializer));
+    });
+    return this.unreadable && !registered ? { registered, unreadable: this.unreadable } : { registered };
+  }
+
+  private seen(node: Parsed, names: Names): boolean {
+    const key = names.join('.');
+    const visits = this.visits.get(node) ?? new Set<string>();
+    if (visits.has(key)) return true;
+    visits.add(key);
+    this.visits.set(node, visits);
+    return false;
+  }
+
+  private imported(from: string, specifier: string, names: Names): boolean {
+    const base = sourcePath(from, specifier);
+    if ((specifier === '@nestjs/graphql' || (base && GRAPHQL_PLATFORM.test(base))) && /^Graph(?:QL|ql)Module$/.test(names[0] ?? '')) return true;
+    const file = base && sourceOf(base, this.tracked);
+    if (!file) {
+      if (base) this.unreadable ??= from;
+      return false;
+    }
+    if (this.classified.get(file)?.slot === GRAPHQL_TRANSPORT_SLOT) return true;
+    const source = this.source(file);
+    if (!source) {
+      this.unreadable ??= file;
+      return false;
+    }
+    if (this.seen(source, names)) return false;
+    return this.binding(source, names, true);
+  }
+
+  private reexport(node: Parsed, names: Names): boolean {
+    const ts = this.ts;
+    const clause = node.exportClause;
+    const specifier = node.moduleSpecifier?.text;
+    const source = node.getSourceFile();
+    if (!clause) return !!specifier && this.imported(source.fileName, specifier, names);
+    if (ts.isNamespaceExport(clause)) return !!specifier && clause.name.text === names[0] && this.imported(source.fileName, specifier, names.slice(1));
+    return clause.elements.some((item: Parsed) => {
+      if (item.isTypeOnly || item.name.text !== names[0]) return false;
+      const target = [item.propertyName?.text ?? item.name.text, ...names.slice(1)];
+      return specifier ? this.imported(source.fileName, specifier, target) : this.binding(source, target, false);
+    });
+  }
+
+  private importedName(node: Parsed, names: Names): boolean {
+    const clause = node.importClause;
+    if (!clause || clause.isTypeOnly) return false;
+    const target = (parts: Names) => this.imported(node.getSourceFile().fileName, node.moduleSpecifier.text, parts);
+    if (clause.name?.text === names[0]) return target(['default', ...names.slice(1)]);
+    const bindings = clause.namedBindings;
+    if (!bindings) return false;
+    if (this.ts.isNamespaceImport(bindings)) return bindings.name.text === names[0] && target(names.slice(1));
+    return bindings.elements.some((item: Parsed) => !item.isTypeOnly && item.name.text === names[0] && target([item.propertyName?.text ?? item.name.text, ...names.slice(1)]));
+  }
+
+  private binding(scope: Parsed, names: Names, exported: boolean): boolean {
+    const ts = this.ts;
+    return scope.statements.some((item: Parsed) => {
+      if (ts.isExportDeclaration(item)) return exported && !item.isTypeOnly && this.reexport(item, names);
+      if (ts.isImportDeclaration(item)) return !exported && this.importedName(item, names);
+      if (ts.isExportAssignment(item)) return exported && names[0] === 'default' && this.value(item.expression, names.slice(1));
+      if (exported && !item.modifiers?.some((m: Parsed) => m.kind === ts.SyntaxKind.ExportKeyword)) return false;
+      if (ts.isVariableStatement(item)) return item.declarationList.declarations.some(d => ts.isIdentifier(d.name) && d.name.text === names[0] && this.value(d.initializer, names.slice(1)));
+      if (item.name?.text !== names[0] && !(names[0] === 'default' && item.modifiers?.some((m: Parsed) => m.kind === ts.SyntaxKind.DefaultKeyword))) return false;
+      if (ts.isClassDeclaration(item)) return this.module(item, names[1]);
+      return ts.isFunctionDeclaration(item) && this.value(item.body, names.slice(1));
+    });
+  }
+
+  private module(node: Parsed, method?: string): boolean {
+    const ts = this.ts;
+    if (this.seen(node, [method ?? ''])) return false;
+    if (ts.getDecorators(node)?.some(d => ts.isCallExpression(d.expression) && this.value(d.expression.arguments[0]))) return true;
+    return !!method && node.members.some((member: Parsed) => member.name?.text === method && this.value(member.body ?? member.initializer));
+  }
+
+  private local(node: Parsed, names: Names): boolean {
+    for (let scope = node.parent; scope; scope = scope.parent) {
+      if (scope.statements && this.binding(scope, [node.text, ...names], false)) return true;
+    }
+    return false;
+  }
+
+  private returns(node: Parsed, names: Names): boolean {
+    const ts = this.ts;
+    if (ts.isReturnStatement(node)) return this.value(node.expression, names);
+    if (ts.isFunctionLike(node) || ts.isClassLike(node)) return false;
+    return !!ts.forEachChild(node, child => this.returns(child, names));
+  }
+
+  private object(node: Parsed, names: Names): boolean {
+    const expected = names.length ? [names[0]] : ['module', 'imports'];
+    return node.properties.some((property: Parsed) => {
+      if (this.ts.isSpreadAssignment(property)) return this.value(property.expression, names);
+      if (!expected.includes(property.name?.text)) return false;
+      return this.value(property.initializer ?? property.body ?? property.name, names.slice(1));
+    });
+  }
+
+  private value(node: Parsed, names: Names = []): boolean {
+    if (!node || this.seen(node, names)) return false;
+    if (this.active.has(node)) {
+      this.unreadable ??= node.getSourceFile().fileName;
+      return false;
+    }
+    this.active.add(node);
+    try { return this.inspect(node, names); } finally { this.active.delete(node); }
+  }
+
+  private inspect(node: Parsed, names: Names): boolean {
+    const ts = this.ts;
+    if (ts.isIdentifier(node)) return this.local(node, names);
+    if (ts.isPropertyAccessExpression(node)) return this.value(node.expression, [node.name.text, ...names]);
+    if (ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression)) return this.value(node.expression, [node.argumentExpression.text, ...names]);
+    if (ts.isCallExpression(node)) {
+      const first = node.arguments[0];
+      if (node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+        if (first && ts.isStringLiteralLike(first)) return this.imported(node.getSourceFile().fileName, first.text, names);
+        this.unreadable ??= node.getSourceFile().fileName;
+        return false;
+      }
+      return this.value(node.expression, names) || node.arguments.some(arg => this.value(arg));
+    }
+    if (ts.isObjectLiteralExpression(node)) return this.object(node, names);
+    if (ts.isBlock(node)) return this.returns(node, names);
+    if (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) return this.value(node.body, names);
+    if (ts.isArrayLiteralExpression(node)) return node.elements.some(item => this.value(item));
+    if (ts.isConditionalExpression(node)) return this.value(node.whenTrue, names) || this.value(node.whenFalse, names);
+    if (ts.isBinaryExpression(node)) return this.value(node.left, names) || this.value(node.right, names);
+    return node.expression !== undefined && this.value(node.expression, names);
+  }
 }
+
 
 /** sha256 of a file's text with line endings folded, or null when it cannot be read. */
 function contractHash(file: string) {
@@ -88,12 +238,7 @@ export function contractFindings({ repoRoot, files, repo, resolver }: { repoRoot
   if (repo.profile !== 'be') return findings;
   const tracked = new Set(files);
   const classified = new Map(files.map((file: string) => [file, resolver.classifyPath(file)]));
-  const ts = loadTypescript(repoRoot, HERE);
-  const imports = new Map();
-  const sources = (file: string) => {
-    if (!imports.has(file)) imports.set(file, ts ? runtimeSpecifiers(ts, file, readText(repoRoot, file) ?? '') : []);
-    return imports.get(file);
-  };
+  const registration = registrationReader(repoRoot, tracked, classified);
   for (const app of repo.apps!.filter((a: Parsed) => isHttpApp(a))) {
     const operations = `contracts/${app.name}/${SNAPSHOT_OF.json}`;
     if (contractOf(app) === 'rest') {
@@ -102,9 +247,11 @@ export function contractFindings({ repoRoot, files, repo, resolver }: { repoRoot
     }
     if (tracked.has(`apps/${app.name}/src/operations.ts`) && !tracked.has(operations)) findings.push(found(CONTRACT_SNAPSHOT_DRIFT, operations, `${app.name} declares an operation table (apps/${app.name}/src/operations.ts) but ${operations} is not committed; declare be.contract.openapi in hfs.json sides.be.optionalSlots, run \`npm run contract:emit\` and commit the snapshot`, { app: app.name }));
     // Composition groups and transport ownership are app-specific: another service's GraphQL files do not apply here.
-    if (!servesGraphql(app, tracked, classified, sources)) continue;
+    const evidence = registration(app);
+    if (evidence.unreadable) findings.push(found(CONTRACT_SNAPSHOT_DRIFT, evidence.unreadable, `Cannot verify ${app.name} GraphQL registration in ${evidence.unreadable}; provide a readable, valid TypeScript composition and the TypeScript compiler`, { app: app.name }));
+    if (!evidence.registered) continue;
     const snapshot = `contracts/${app.name}/${SNAPSHOT_OF.graphql}`;
-    if (!tracked.has(snapshot)) findings.push(found(CONTRACT_SNAPSHOT_DRIFT, snapshot, `${app.name} serves GraphQL but ${snapshot} is not committed; declare be.contract.graphql in hfs.json sides.be.optionalSlots, run \`npm run contract:emit\` and commit the snapshot`, { app: app.name }));
+    if (!tracked.has(snapshot)) findings.push(found(CONTRACT_SNAPSHOT_DRIFT, snapshot, `${app.name} registers a GraphQL transport but ${snapshot} is not committed; declare be.contract.graphql in hfs.json sides.be.optionalSlots, run \`npm run contract:emit\` and commit the snapshot`, { app: app.name }));
   }
   return findings;
 }

@@ -4,7 +4,8 @@ data:
   profiles: [app]
   # Product-owned environment, secret and build tooling, kept apart from the managed codegen script.
   # app.scripts owns these files; its generic *.mts pattern must not compete with build-*.mts.
-  path: "scripts/{env-sync.mts,with-secrets.mts,set-secrets.ps1,build-*.mts}"
+  # A preload-*.mts is a file the running image loads before the app (NODE_OPTIONS=--import), copied into the image by its Dockerfile.
+  path: "scripts/{env-sync.mts,with-secrets.mts,set-secrets.ps1,build-*.mts,pack-*.mts,preload-*.mts}"
   presence: optional
   tracked: tracked
   tier: none

@@ -17,6 +17,7 @@ import { scaffoldApp } from '../scaffold/app.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { gitAdd, installTypeScript } from './helpers/hfs-cli-fixture.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const lockedOk = (root: string): LockResult => {
   fs.writeFileSync(path.join(root, 'package-lock.json'), '{}\n');
@@ -43,7 +44,7 @@ const shippedCanon = (config: Linter.Config[]): Linter.Config[] => config.map((b
 }));
 
 test(`every fe file the scaffold writes passes the starci-fe canon`, { timeout: 300_000 }, async (t) => {
-  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-template-canon-'), harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), lock: lockedOk, initGit: init });
+  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-template-canon-'), harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), presets: bundledPresets(), lock: lockedOk, initGit: init });
   gitAdd(installTypeScript(root));
   const fe = path.join(root, 'fe');
   const hfs = loadHfs(pathToFileURL(path.join(fe, 'eslint.config.mjs')));

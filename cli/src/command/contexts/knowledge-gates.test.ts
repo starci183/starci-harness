@@ -18,7 +18,7 @@ const sandbox = (): { root: string; knowledge: string; done: () => void } => {
     return { root, knowledge: join(root, "contexts"), done: () => { rmSync(root, { recursive: true, force: true }); } }
 }
 
-const INDEX = "holds: how each component looks\nfamilies: [core, offset-pop]\n"
+const INDEX = "holds: how each component looks\ntype: law\nfamilies: [core, offset-pop]\n"
 
 /** A knowledge tree of two families with the given ui pages. */
 const split = (pages: Record<string, string>, use: (knowledge: string, root: string) => void): void => {
@@ -65,6 +65,12 @@ void test("a ui truth that names a family, a paint word or a family sheet is nam
     }
 })
 
+void test("a ui truth cites a model page of a family by its path, which names no family", () => {
+    split({ "ui/field.yaml": "ask: How does it look?\nanswer: As grammar/offset-pop/models/list shows, and grammar/core/models/form.\n" }, (knowledge) => {
+        assert.deepEqual(judgeUiFamilies(knowledge), [])
+    })
+})
+
 void test("the families come from the about.yaml of the Grammar, and one that lists none is itself a finding", () => {
     const page = { "ui/field.yaml": "answer: Core and Paper Cut.\n" }
     split({ ...page, "grammar/about.yaml": "holds: x\nfamilies: [paper-cut]\n" }, (knowledge) => {
@@ -76,7 +82,7 @@ void test("the families come from the about.yaml of the Grammar, and one that li
 })
 
 void test("a ui truth that names a family makes the anatomy gate red", () => {
-    split({ "ui/about.yaml": "holds: a screen\n", "ui/field.yaml": "ask: How does it look?\nanswer: As in Core.\n" }, (knowledge, root) => {
+    split({ "ui/about.yaml": "holds: a screen\ntype: law\n", "ui/field.yaml": "ask: How does it look?\nanswer: As in Core.\n" }, (knowledge, root) => {
         putHfs(root)
         regenerateContexts(knowledge)
         assert.deepEqual(judgeAnatomy(knowledge).red.map((gap) => gap.code), ["ANATOMY_UI_NAMES_FAMILY"])

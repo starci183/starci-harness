@@ -11,7 +11,7 @@
 // and the coverage of the front end (contexts/media/gallery/route-coverage.yaml), judged from the explain.md files alone (the shots are local evidence):
 //   HFS_APP_GALLERY_ROUTE_MISSING      a `page.tsx` route of the front end has no screen folder whose explain.md `route` matches it and is not excluded in gallery/routes.json:
 //                                       blocks in `--env prod`, reported in `--env local` (the code is localOnly);
-// and the design pass drawn before code (contexts/media/canvas/severity.yaml, rules/gallery-design.mts): HFS_APP_GALLERY_DESIGN_MANIFEST, _PAGE_MISSING, _SHOT_MISSING, _SHOT_STALE.
+// and the drawings made earlier (contexts/media/canvas/severity.yaml, rules/gallery-design.mts): HFS_APP_GALLERY_DESIGN_MANIFEST, _PAGE_MISSING, _SHOT_MISSING, _SHOT_STALE.
 import fs from 'node:fs';
 import path from 'node:path';
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';

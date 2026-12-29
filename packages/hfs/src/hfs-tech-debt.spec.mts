@@ -13,6 +13,7 @@ import { scaffoldApp } from '../scaffold/app.mjs';
 import type { LockResult } from '../scaffold/app.mjs';
 import { bundledPresets } from '../managed/index.mjs';
 import { APP } from './helpers/hfs-cli-fixture.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 // proves: HFS_TECH_DEBT
 
@@ -35,7 +36,7 @@ function judged(t: TestContext, files: Record<string, string>, version = '1.4.0'
     fs.mkdirSync(path.dirname(path.join(repoRoot, file)), { recursive: true });
     fs.writeFileSync(path.join(repoRoot, file), content);
   }
-  return checkRepo({ repoRoot, harness: { version: '1.1.0-alpha.3' }, files: Object.keys(all) }).findings.filter((finding) => (finding.path ?? '').startsWith('.starcistacks/tech-debt'));
+  return checkRepo({ repoRoot, harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), files: Object.keys(all) }).findings.filter((finding) => (finding.path ?? '').startsWith('.starcistacks/tech-debt'));
 }
 const says = (findings: ReturnType<typeof judged>, pattern: RegExp): void => {
   assert.deepEqual(findings.map((finding) => finding.code), ['HFS_TECH_DEBT'], findings.map((finding) => finding.message).join('\n'));
@@ -72,9 +73,9 @@ test('the app the scaffold writes has the folder and no finding about it', (t) =
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-tech-debt-scaffold-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
   const lock = (root: string): LockResult => { fs.writeFileSync(path.join(root, 'package-lock.json'), '{}\n'); return { ok: true }; };
-  const { root, files } = scaffoldApp({ name: 'demo', harness: { version: '1.1.0-alpha.3' }, into, presets: bundledPresets(), lock, initGit: init });
+  const { root, files } = scaffoldApp({ name: 'demo', harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), into, presets: bundledPresets(), lock, initGit: init });
   assert.ok(files.includes(KEEP), KEEP);
-  assert.deepEqual(checkRepo({ repoRoot: root, harness: { version: '1.1.0-alpha.3' }, files }).findings.filter((finding) => (finding.path ?? '').startsWith('.starcistacks/tech-debt')), []);
+  assert.deepEqual(checkRepo({ repoRoot: root, harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), files }).findings.filter((finding) => (finding.path ?? '').startsWith('.starcistacks/tech-debt')), []);
 });
 
 test('a name that is no id and any other kind of file in the folder are refused', (t) => {

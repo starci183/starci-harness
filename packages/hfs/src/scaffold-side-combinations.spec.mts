@@ -14,6 +14,7 @@ import { ScaffoldError } from '../scaffold/service.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 import type { ProjectSide } from '../runtime/scripts/hfs/project-sides.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const HARNESS = { version: '1.1.0-alpha.3' };
 const lockedOk = (root: string): LockResult => {
@@ -25,8 +26,8 @@ const lockedOk = (root: string): LockResult => {
 function starter(t: TestContext, sides: readonly ProjectSide[], contract: 'graphql' | 'rest' = 'graphql'): { root: string; files: string[]; codes: string[] } {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-side-combo-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
-  const { root, files } = scaffoldApp({ name: 'demo', harness: HARNESS, into, presets: bundledPresets(), lock: lockedOk, initGit: init, sides, contract });
-  const codes = checkRepo({ repoRoot: root, harness: HARNESS, files }).findings.filter((finding) => finding.level === 'error').map((finding) => finding.code);
+  const { root, files } = scaffoldApp({ name: 'demo', harness: HARNESS, pins: specPins(HARNESS), into, presets: bundledPresets(), lock: lockedOk, initGit: init, sides, contract });
+  const codes = checkRepo({ repoRoot: root, harness: HARNESS, pins: specPins(HARNESS), files }).findings.filter((finding) => finding.level === 'error').map((finding) => finding.code);
   return { root, files, codes };
 }
 const scripts = (root: string): Record<string, string> => (JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')) as { scripts: Record<string, string> }).scripts;
@@ -53,7 +54,7 @@ test('a project without be is lawful in hfs.json but has no starter yet: the sca
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-side-combo-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
   for (const sides of [['fe'], ['packages'], ['fe', 'packages']] as const) {
-    assert.throws(() => scaffoldApp({ name: 'demo', harness: HARNESS, into, presets: bundledPresets(), lock: lockedOk, initGit: init, sides }),
+    assert.throws(() => scaffoldApp({ name: 'demo', harness: HARNESS, pins: specPins(HARNESS), into, presets: bundledPresets(), lock: lockedOk, initGit: init, sides }),
       (error: unknown) => error instanceof ScaffoldError && error.code === 'HFS_SCAFFOLD_SIDES' && /without be is lawful in hfs\.json but has no starter yet/u.test(error.message), sides.join('+'));
   }
   assert.deepEqual(fs.readdirSync(into), [], 'nothing is written');

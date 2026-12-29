@@ -170,7 +170,18 @@ function judgeCommands(judge: Judge, classes: readonly Class[]): void {
   }
 }
 
-/** A stream read service: a platform or domain class whose public methods all answer an rxjs `Observable` (or the job follow service). */
+/** True when what a method answers, awaited, is an rxjs `Observable` in every member of a union. */
+function answersStream(judge: Judge, answered: Type): boolean {
+  const { context, source } = judge;
+  const awaited = source.checker.getAwaitedType(answered) ?? answered;
+  const parts = awaited.isUnion() ? awaited.types : [awaited];
+  return parts.every((part) => originsOfType(context, source.checker, part).some((origin) => origin.module === 'rxjs' && origin.name === 'Observable'));
+}
+
+/**
+ * A stream read service: a platform or domain class whose public methods all answer an rxjs `Observable` or a `Promise` of one (or the
+ * job follow service). The `Promise` form checks the reader's right before the stream opens: Nest awaits an `@Sse` result before it sends anything.
+ */
 function isStreamReadService(judge: Judge, node: TypeNode): boolean {
   const { context, source, config } = judge;
   const { ts } = context;
@@ -181,7 +192,7 @@ function isStreamReadService(judge: Judge, node: TypeNode): boolean {
     && !(symbol.declarations ?? []).some((declaration) => (ts.getCombinedModifierFlags(declaration) & (ts.ModifierFlags.Private | ts.ModifierFlags.Protected)) !== 0));
   return methods.length > 0 && methods.every((method) => {
     const signatures = source.checker.getTypeOfSymbolAtLocation(method, node).getCallSignatures();
-    return signatures.length > 0 && signatures.every((signature) => originsOfType(context, source.checker, source.checker.getReturnTypeOfSignature(signature)).some((origin) => origin.module === 'rxjs' && origin.name === 'Observable'));
+    return signatures.length > 0 && signatures.every((signature) => answersStream(judge, source.checker.getReturnTypeOfSignature(signature)));
   });
 }
 

@@ -40,6 +40,7 @@ import { TS_STRICT_FILE, tsStrictFindings } from './ts-strict.mjs';
 import { nestedLockDrift, nestedLockFix } from './nested-lock.mjs';
 import { readDeclaredStack } from './stack-images.mjs';
 import { declaredLintFiles } from '../runtime/scripts/lib/project-ext.mjs';
+import type { CanonPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 
 // reason: the stack declaration is YAML parsed from disk
 type ParseYaml = (text: string) => any;
@@ -223,14 +224,14 @@ function declarationDrift(root: string, index: ManagedIndex): ManagedFinding[] {
 }
 
 /** The original disk guard stays in force. Only --staged also renders and checks the tree the commit will record. */
-export async function managedFileFindings(repoRoot: string, { presets, parseYaml, staged = false }: { staged?: boolean; presets?: Presets | undefined; parseYaml?: ParseYaml | undefined } = {}): Promise<ManagedFinding[]> {
-  const { targets } = await renderRepo(repoRoot, { presets, parseYaml });
+export async function managedFileFindings(repoRoot: string, { presets, parseYaml, pins, staged = false }: { staged?: boolean; presets?: Presets | undefined; parseYaml?: ParseYaml | undefined; pins?: CanonPins | undefined } = {}): Promise<ManagedFinding[]> {
+  const { targets } = await renderRepo(repoRoot, { presets, parseYaml, pins });
   const disk = fileFindings(repoRoot, targets, parseYaml);
   if (!staged || disk.length > 0) return disk;
   const index = managedIndex(repoRoot);
   const mismatches = declarationDrift(repoRoot, index);
   if (mismatches.length) return mismatches;
-  const rendered = await renderRepo(repoRoot, { presets, parseYaml, index });
+  const rendered = await renderRepo(repoRoot, { presets, parseYaml, pins, index });
   const findings = fileFindings(repoRoot, rendered.targets, parseYaml, index);
   const changed = declarationDrift(repoRoot, index);
   if (!index.current()) throw new ManagedError('HFS_MANAGED_FILE_DRIFT', 'the Git index changed while checking managed files; repeat the staged check');
@@ -242,12 +243,12 @@ export async function managedFileFindings(repoRoot: string, { presets, parseYaml
  * is unreadable has none: the slot check reports the declaration. A missing preset or an unreadable stack declaration is
  * a ManagedError the caller reports as a refusal.
  */
-export async function managedFindings({ repoRoot, tracked, presets, parseYaml, manifest }: {
-  repoRoot: string; tracked: readonly string[]; presets?: Presets | undefined; parseYaml?: ParseYaml | undefined; manifest?: SlotManifest | undefined;
+export async function managedFindings({ repoRoot, tracked, presets, parseYaml, manifest, pins }: {
+  repoRoot: string; tracked: readonly string[]; presets?: Presets | undefined; parseYaml?: ParseYaml | undefined; manifest?: SlotManifest | undefined; pins?: CanonPins | undefined;
 }): Promise<ManagedFinding[]> {
   let rendered: Awaited<ReturnType<typeof renderRepo>>;
   try {
-    rendered = await renderRepo(repoRoot, { presets, parseYaml, ...(manifest ? { manifest } : {}) });
+    rendered = await renderRepo(repoRoot, { presets, parseYaml, pins, ...(manifest ? { manifest } : {}) });
   } catch (error) {
     if (error instanceof ManagedError && error.code === 'HFS_MANAGED_HFS_INVALID') return [];
     throw error;

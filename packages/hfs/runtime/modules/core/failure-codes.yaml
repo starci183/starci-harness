@@ -394,10 +394,10 @@ BE_CLI_FAILURE_EXIT:
 BE_CLI_CLIENT:
   title: "A client cli is not declared, rooted or packaged as one"
   title_vi: "Client cli chưa được khai báo, đặt gốc hoặc đóng gói đúng"
-  meaning_vi: "Client cli là app kind `client-cli`: dòng lệnh người dùng cài từ npm và chạy trên máy của họ. `hfs.json` khai báo `package` (tên npm) và `bin` (tên lệnh) cho nó, không app kind nào khác có hai trường này và không hai client cli nào trùng nhau; lệnh của nó nằm ở gốc feature riêng `be/src/features/client-cli/<app>/`; `be/apps/<app>/` có `package.json` (đúng tên, bin trỏ `dist/apps/<app>/src/main.js`, không private, `files` chứa `dist`, có version, mọi dependency trùng pin của app root) và `tsconfig.build.json` (outDir `./dist`, rootDir `../..`, files `[src/main.ts]`, include `[]`)."
+  meaning_vi: "Client cli là app kind `client-cli`: dòng lệnh cài từ registry hoặc từ tệp .tgz do máy chủ HTTP của ứng dụng cung cấp. `hfs.json` khai báo `package` (tên npm) và `bin` (tên lệnh) cho nó, không app kind nào khác có hai trường này và không hai client cli nào trùng nhau; lệnh của nó nằm ở gốc feature riêng `be/src/features/client-cli/<app>/`; `be/apps/<app>/` có `package.json` (đúng tên, bin trỏ `dist/apps/<app>/src/main.js`, chỉ private khi khai báo `archiveServer`, `files` chứa `dist`, có version, mọi dependency trùng pin của app root) và `tsconfig.build.json` (outDir `./dist`, rootDir `../..`, files `[src/main.ts]`, include `[]`)."
   causes_vi:
-    - "Vi phạm luật R397: client cli phát hành lên npm nên phải có manifest và bản build riêng; thiếu hoặc lệch so với `hfs.json` thì gói phát hành không đúng tên, không đúng lệnh hoặc kéo theo mã của server."
-  nextStep_vi: "Khai báo { \"name\": \"<app>\", \"kind\": \"client-cli\", \"package\": \"<tên npm>\", \"bin\": \"<lệnh>\" } trong `sides.be.apps`, đặt lệnh dưới `be/src/features/client-cli/<app>/`, và viết `be/apps/<app>/package.json` cùng `tsconfig.build.json` đúng như lời nhắn."
+    - "Vi phạm R397. Client cli cần manifest và bản build riêng. Với archiveServer, máy chủ phải đóng gói và kiểm phiên bản cùng SHA-256. Nếu thiếu hoặc lệch so với `hfs.json` thì gói phát hành không đúng tên, không đúng lệnh hoặc kéo theo mã của server."
+  nextStep_vi: "Khai báo { \"name\": \"<app>\", \"kind\": \"client-cli\", \"package\": \"<tên npm>\", \"bin\": \"<lệnh>\" } trong `sides.be.apps`, đặt lệnh dưới `be/src/features/client-cli/<app>/`, và viết `be/apps/<app>/package.json` cùng `tsconfig.build.json` đúng như lời nhắn. Với gói private, khai `archiveServer` trỏ tới máy chủ HTTP và dùng đúng mẫu đóng gói."
   kind: check-finding
 
 BE_CLI_CLIENT_BOUNDARY:
@@ -1212,7 +1212,7 @@ BE_REALTIME_TOPIC_SCOPE:
 BE_REALTIME_WRITES:
   title: "A realtime door can write"
   title_vi: "Cửa realtime có khả năng ghi dữ liệu"
-  meaning_vi: "Cửa realtime chỉ đọc và đẩy tin: được tiêm `RealtimeHub` của platform/realtime và, ở cửa SSE, tối đa một service đọc luồng (lớp của platform hoặc domain mà mọi phương thức công khai chỉ trả về `Observable`). EntityManager, bus lệnh, hàng đợi, event bus hoặc service miền (có thể ghi) không bao giờ được tiêm vào cửa này; tin đẩy do một reactor gọi hub, không do cửa."
+  meaning_vi: "Cửa realtime chỉ đọc và đẩy tin: được tiêm `RealtimeHub` của platform/realtime và, ở cửa SSE, tối đa một service đọc luồng (lớp của platform hoặc domain mà mọi phương thức công khai chỉ trả về `Observable` hoặc `Promise` của `Observable`, để kiểm tra quyền của người đọc trước khi mở luồng). EntityManager, bus lệnh, hàng đợi, event bus hoặc service miền (có thể ghi) không bao giờ được tiêm vào cửa này; tin đẩy do một reactor gọi hub, không do cửa."
   causes_vi:
     - "Gateway tiêm EntityManager hoặc CommandBus để cập nhật dữ liệu khi nhận tin của client"
     - "Subscription tiêm service miền để đọc, nhưng service đó có phương thức ghi"
@@ -1666,7 +1666,7 @@ DB_FUNCTION_MISSING:
   meaning_vi: "File `<path>` gọi theo tên một hàm (ví dụ `public.queue_write`) mà không migration đang hiệu lực nào tạo ra. Code vẫn biên dịch và unit spec vẫn xanh, nhưng lần gọi đầu tiên sẽ lỗi."
   causes_vi:
     - "Vi phạm R332: một năng lực (queue, jobs, event bus) được chép sang mà thiếu migration của nó, thường là khi tách database."
-  nextStep_vi: "Thêm migration của năng lực đó vào `db/migrations/<database>/` của database mà lời gọi chạy trên đó (mẫu: queue-outbox.sql.tpl, jobs.sql.tpl, jobs-retry.sql.tpl, jobs-not-now.sql.tpl), đúng schema của database."
+  nextStep_vi: "Thêm migration của năng lực đó vào `db/migrations/<database>/` của database mà lời gọi chạy trên đó (mẫu: queue-outbox.sql.tpl, jobs.sql.tpl, jobs-retry.sql.tpl, jobs-not-now.sql.tpl, jobs-nobody.sql.tpl, jobs-receipt.sql.tpl), đúng schema của database."
   kind: check-finding
 
 BE_WORKER_START_EXIT:
@@ -5455,7 +5455,7 @@ BE_ENTITY_EXTENDS_BASE:
   causes_vi:
     - "Vi phạm R342 (contexts/code/be/persistence/base-entity.yaml, phán quyết entity-base): các cột mọi bảng cùng có được kế thừa, không lặp lại trong từng entity."
     - "Entity được viết tay hoặc sao chép từ entity cũ trước khi có AbstractEntity và UuidAbstractEntity trong platform/database."
-  nextStep_vi: "Xóa các thuộc tính đó và khai `extends UuidAbstractEntity` (có khóa uuid id) hoặc `extends AbstractEntity` (không có), import từ `@modules/platform/database`. Bảng có timestamp do ứng dụng đặt hoặc thiếu một trong hai cột thì không kế thừa gì và map cột đó bằng `@Column` thường."
+  nextStep_vi: "Xóa các thuộc tính đó và khai `extends UuidAbstractEntity` (có khóa uuid id) hoặc `extends AbstractEntity` (không có), import từ `@modules/platform/database`. Bảng có timestamp do ứng dụng đặt hoặc thiếu một trong hai cột thì không kế thừa gì và map cột đó bằng `@Column` thường; bảng chỉ có một trong hai cột, do cơ sở dữ liệu đặt, thì map cột đó bằng `@Column({ ..., insert: false, update: false })`."
   kind: check-finding
 
 BE_AUTH_PASSPORT_OWNER:

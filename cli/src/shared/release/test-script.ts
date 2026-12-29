@@ -59,12 +59,18 @@ export const builtSpecs = (root: string, dir: string, scripts: Readonly<Record<s
     return globSync(pattern, { cwd: join(root, dir) }).map((file) => `${dir}/${file.replaceAll("\\", "/")}`).toSorted((left, right) => (left < right ? -1 : 1))
 }
 
-/** Longer than this, the names of the files do not fit a command line of every host: then the pattern stays and all of them run. */
-const MOST_CHARS = 6000
+/** The names one command holds at most, in characters: with the rest of the command and what npm puts round it they stay below MOST_CHARS of read-names.ts, so its note is whole. */
+const MOST_NAMED = 6000
 
-/** The rest of the script for some of its spec files (repository paths below `dir`). Pure. */
-export const testCommand = (split: TestSplit, dir: string, files: readonly string[] | undefined): string => {
-    if (split.specs === undefined || files === undefined) return split.rest
-    const named = files.map((file) => `"${file.slice(dir.length + 1)}"`).join(" ")
-    return named === "" || named.length > MOST_CHARS ? split.rest : split.rest.replace(`"${split.specs}"`, () => named)
+/** The rest of the script for some of its spec files (repository paths below `dir`), as the commands to run one after the other: as many as it takes to name every file. Pure. */
+export const testCommands = (split: TestSplit, dir: string, files: readonly string[] | undefined): readonly string[] => {
+    if (split.specs === undefined || files === undefined || files.length === 0) return [split.rest]
+    const commands: string[] = []
+    for (const file of files) {
+        const name = `"${file.slice(dir.length + 1)}"`
+        const last = commands.at(-1)
+        if (last === undefined || last.length + 1 + name.length > MOST_NAMED) commands.push(name)
+        else commands[commands.length - 1] = `${last} ${name}`
+    }
+    return commands.map((names) => split.rest.replace(`"${String(split.specs)}"`, () => names))
 }

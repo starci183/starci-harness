@@ -7,7 +7,7 @@ import type { ShapeDoc, ShapeKind } from "../shape.ts"
 import { dataOf } from "./entries.ts"
 import type { DiscoveredScreen, ScreenStateEntry } from "./entries.ts"
 
-/** The room left round a block or an overlay, in pixels. */
+/** The room left round a block, in pixels; a page and an overlay are their own box. */
 const MARGIN = 24
 /** What an overlay is when the record names no selector: the last one open is taken. */
 const OVERLAYS = "[role=dialog],[role=alertdialog],[role=menu],[role=listbox]"
@@ -101,6 +101,19 @@ export function maskLayout(selector: string): boolean {
     return true
 }
 
+/** Runs in the page: the box of what the page itself draws, inside its layout, measured on the whole document; null when it has no such region. */
+export function pageBox(selector: string): Box | null {
+    const rect = document.querySelector(selector)?.getBoundingClientRect()
+    if (rect === undefined || rect.width === 0 || rect.height === 0) return null
+    return { x: rect.x + window.scrollX, y: rect.y + window.scrollY, width: rect.width, height: rect.height }
+}
+
+/** The styles an overlay is pictured with: what it covers is not drawn, so its rounded corners show nothing. */
+export const overlayAlone = (selector: string): string => {
+    const own = `:is(${selector})`
+    return `html, body { background: transparent !important } body * { visibility: hidden !important } ${own}, ${own} * { visibility: visible !important }`
+}
+
 /** Runs in the page: the box of the last open overlay, or null. */
 export function overlayBox(selector: string): Box | null {
     const open = Array.from(document.querySelectorAll(selector)).filter((element) => element.getBoundingClientRect().width > 0)
@@ -170,12 +183,12 @@ export function blockBox(ask: { readonly component: string; readonly select: str
     return right > left && bottom > top ? { x: left, y: top, width: right - left, height: bottom - top } : null
 }
 
-/** The selector an overlay or a layout is taken by. */
+/** The selector a page, an overlay or the inside of a layout is taken by. */
 export const selectorOf = (cut: Cut): string => cut.select ?? (cut.kind === "overlay" ? OVERLAYS : "main")
 
 /** A box with its margin, held inside the page. */
-export function withMargin(box: Box, width: number, height: number): Box {
-    const x = Math.max(0, Math.floor(box.x - MARGIN))
-    const y = Math.max(0, Math.floor(box.y - MARGIN))
-    return { x, y, width: Math.min(width, Math.ceil(box.x + box.width + MARGIN)) - x, height: Math.min(height, Math.ceil(box.y + box.height + MARGIN)) - y }
+export function withMargin(box: Box, width: number, height: number, margin: number = MARGIN): Box {
+    const x = Math.max(0, Math.floor(box.x - margin))
+    const y = Math.max(0, Math.floor(box.y - margin))
+    return { x, y, width: Math.min(width, Math.ceil(box.x + box.width + margin)) - x, height: Math.min(height, Math.ceil(box.y + box.height + margin)) - y }
 }

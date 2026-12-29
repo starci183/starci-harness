@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { specsOf, splitTest, testCommand } from "./test-script.js"
+import { MOST_CHARS } from "./read-names.js"
+import { specsOf, splitTest, testCommands } from "./test-script.js"
 
 const scripts = (more: Readonly<Record<string, string>>): Readonly<Record<string, string>> => ({ typecheck: "tsc", lint: "eslint .", build: "tsc", ...more })
 const SPECS = 'node --test "src/**/*.spec.ts"'
@@ -31,10 +32,14 @@ void test("the spec files are the tree's, the build's when they lie in dist", ()
     assert.equal(specsOf("packages/a", { test: "node --test src/b.spec.ts" }, { ids }), undefined)
 })
 
-void test("a run of some spec files names them; too many to name are all run", () => {
+void test("a run of some spec files names each of them once, in as many commands as that takes, and none is cut in its note", () => {
     const split = splitTest({ test: SPECS })
     assert.ok(split !== undefined)
-    assert.equal(testCommand(split, "packages/a", ["packages/a/src/b.spec.ts"]), 'node --test "src/b.spec.ts"')
-    assert.equal(testCommand(split, "packages/a", undefined), SPECS)
-    assert.equal(testCommand(split, "packages/a", Array.from({ length: 900 }, (_, index) => `packages/a/src/${String(index)}.spec.ts`)), SPECS)
+    assert.deepEqual(testCommands(split, "packages/a", ["packages/a/src/b.spec.ts"]), ['node --test "src/b.spec.ts"'])
+    assert.deepEqual(testCommands(split, "packages/a", undefined), [SPECS])
+    const many = Array.from({ length: 900 }, (_, index) => `src/${String(index)}.spec.ts`)
+    const commands = testCommands(split, "packages/a", many.map((file) => `packages/a/${file}`))
+    assert.ok(commands.length > 1)
+    assert.deepEqual(commands.flatMap((command) => [...command.matchAll(/"([^"]+)"/gu)].map(([, name]) => name)), many)
+    for (const command of commands) assert.ok(command.startsWith("node --test ") && command.length < MOST_CHARS - 1000, String(command.length))
 })

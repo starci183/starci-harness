@@ -12,11 +12,11 @@ import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { bundledPresets } from '../managed/index.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
-import { bundledPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 import { addKind } from '../scaffold/add.mjs';
 import { addNounSides } from '../runtime/scripts/hfs/side-gate.mjs';
 import { refuseUntemplatedAdapter, AdapterRefusal } from '../scaffold/scaffold-gate.mjs';
 import { YamlBlockEdit } from '../scaffold/yaml-block-edit.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 type CodedError = Error & { code?: string };
 const SCAFFOLDED = Date.parse('2026-10-25T00:00:00Z');
@@ -29,7 +29,7 @@ function liteApp(t: TestContext) {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-add-queue-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
   const { root } = scaffoldApp({
-    name: 'demo', into, harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), lock: lockedOk, initGit: init,
+    name: 'demo', into, harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), presets: bundledPresets(), lock: lockedOk, initGit: init,
     now: () => new Date(SCAFFOLDED),
   });
   return root;
@@ -55,10 +55,10 @@ test('add queue on a Redis an earlier capability declared still adds @starci/job
   pkg.dependencies = { ...pkg.dependencies, ioredis: '5.4.1' };
   fs.writeFileSync(path.join(root, 'package.json'), `${JSON.stringify(pkg, null, 2)}\n`);
 
-  addKind({ repoRoot: root, noun: 'queue', name: 'receipt', options: { noTypes: true }, now: () => SCAFFOLDED + 60_000 });
+  addKind({ repoRoot: root, pins: specPins(), noun: 'queue', name: 'receipt', options: { noTypes: true }, now: () => SCAFFOLDED + 60_000 });
 
   const after = JSON.parse(read(root, 'package.json'));
-  assert.equal(after.dependencies['@starci/jobs'], bundledPins()['@starci/jobs']!.version, 'the queue stands on the package, so it is pinned although redis was declared');
+  assert.equal(after.dependencies['@starci/jobs'], specPins()['@starci/jobs']!.version, 'the queue stands on the package, so it is pinned although redis was declared');
   assert.equal(after.dependencies.bullmq, undefined, 'BullMQ is a dependency of the package, never of the app');
   assert.equal(after.dependencies.ioredis, '5.4.1');
   assert.deepEqual(JSON.parse(read(root, 'hfs.json')).sides.be.backing, ['redis']);
@@ -73,7 +73,7 @@ test('add queue wires the worker service that runs the queue while leaving api o
   fs.writeFileSync(path.join(root, 'hfs.json'), `${JSON.stringify(declaration, null, 2)}\n`);
   const production = withWorkerService(root);
 
-  addKind({ repoRoot: root, noun: 'queue', name: 'receipt', options: { noTypes: true }, now: () => SCAFFOLDED + 60_000 });
+  addKind({ repoRoot: root, pins: specPins(), noun: 'queue', name: 'receipt', options: { noTypes: true }, now: () => SCAFFOLDED + 60_000 });
 
   const stack = yamlOf(root, production);
   assert.deepEqual(stack.services.worker.networks, ['app', 'backing'], 'worker joins the internal backing network');
@@ -96,7 +96,7 @@ test('add queue wires the worker service that runs the queue while leaving api o
 test('add queue refuses a stack with no service of a worker app before writing anything', (t) => {
   const root = liteApp(t);
   const hfs = read(root, 'hfs.json');
-  assert.throws(() => addKind({ repoRoot: root, noun: 'queue', name: 'receipt', options: { noTypes: true }, now: () => SCAFFOLDED + 60_000 }),
+  assert.throws(() => addKind({ repoRoot: root, pins: specPins(), noun: 'queue', name: 'receipt', options: { noTypes: true }, now: () => SCAFFOLDED + 60_000 }),
     (error: CodedError) => error.code === 'HFS_ADD_STACK_SHAPE' && /prod\/app\/infra\/swarm\/stack\.yaml has no service of a back-end worker app \(worker\)/.test(error.message));
   assert.equal(read(root, 'hfs.json'), hfs);
 });
@@ -109,7 +109,7 @@ test('add queue refuses an app that still carries a queue platform of its own be
   fs.writeFileSync(path.join(own, 'index.ts'), 'export {}\n');
   const [hfs, pkg] = [read(root, 'hfs.json'), read(root, 'package.json')];
   for (const noun of ['queue', 'job']) {
-    assert.throws(() => addKind({ repoRoot: root, noun, name: 'receipt', options: { noTypes: true }, now: () => SCAFFOLDED + 60_000 }),
+    assert.throws(() => addKind({ repoRoot: root, pins: specPins(), noun, name: 'receipt', options: { noTypes: true }, now: () => SCAFFOLDED + 60_000 }),
       (error: CodedError) => error.code === 'HFS_ADD_JOBS_OWN_PLATFORM' && /Adopt the package first/.test(error.message));
   }
   assert.deepEqual([read(root, 'hfs.json'), read(root, 'package.json')], [hfs, pkg]);
@@ -136,7 +136,7 @@ test('no finding sends an author to a noun `starci app add` refuses for want of 
   const options = { service: 'DemoService=@modules/domain/demo', connection: 'core', event: 'demo-paid', from: 'demo', owner: 'demo', failed: 'demo-failed', done: 'demo-done' };
   const refused = (noun: string): boolean => {
     if (addNounSides(noun).length === 0) return true;
-    try { addKind({ repoRoot: root, noun, name: 'probe', options, now: () => SCAFFOLDED + 60_000 }); } catch (error) { return error instanceof AdapterRefusal; }
+    try { addKind({ repoRoot: root, pins: specPins(), noun, name: 'probe', options, now: () => SCAFFOLDED + 60_000 }); } catch (error) { return error instanceof AdapterRefusal; }
     return false;
   };
   assert.equal(refused('realtime'), true, 'the probe sees a refused noun');
@@ -160,9 +160,9 @@ test('a stack edit that does not reproduce the expected document refuses before 
 test('add job lays the glue of @starci/jobs, scaffolds the worker app and the cli queues group, and copies no platform', (t) => {
   const root = liteApp(t);
   withWorkerService(root);
-  addKind({ repoRoot: root, noun: 'cli', name: 'migrate', now: () => SCAFFOLDED + 30_000 });
+  addKind({ repoRoot: root, pins: specPins(), noun: 'cli', name: 'migrate', now: () => SCAFFOLDED + 30_000 });
 
-  addKind({ repoRoot: root, noun: 'job', name: 'digest', options: { noTypes: true }, now: () => SCAFFOLDED + 60_000 });
+  addKind({ repoRoot: root, pins: specPins(), noun: 'job', name: 'digest', options: { noTypes: true }, now: () => SCAFFOLDED + 60_000 });
 
   const jobs = 'be/src/modules/platform/jobs';
   assert.deepEqual(fs.readdirSync(path.join(root, ...jobs.split('/')), { recursive: true }).map((file) => String(file).replaceAll('\\', '/')).sort(),
@@ -186,5 +186,5 @@ test('add job lays the glue of @starci/jobs, scaffolds the worker app and the cl
   assert.match(read(root, 'be/src/features/cli/queues/subs/close-sent.cli.ts'), /@SubCommand\(\{ name: "close-sent"/);
   assert.ok(fs.existsSync(path.join(root, 'be/src/features/cli/queues/subs/close-sent.cli.spec.ts')));
   const copies = migrations.filter((file) => read(root, `db/migrations/core/${file}`).includes('create or replace function public.jobs_schema_version(')).sort();
-  assert.deepEqual(copies.map((file) => file.slice('00000000000000_'.length)), ['jobs.sql', 'jobs-retry.sql', 'jobs-not-now.sql'], 'one copy of each migration of the package, in its order');
+  assert.deepEqual(copies.map((file) => file.slice('00000000000000_'.length)), ['jobs.sql', 'jobs-retry.sql', 'jobs-not-now.sql', 'jobs-nobody.sql', 'jobs-receipt.sql'], 'one copy of each migration of the package, in its order');
 });

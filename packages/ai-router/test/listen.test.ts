@@ -191,6 +191,17 @@ describe("AiRouterGatewayModule listen derived from the app port", () => {
         await served(other.port)
     })
 
+    test("an explicit port already taken fails the start of the app", async (t) => {
+        const { server } = await appServer(t)
+        const other = await appServer(t)
+        const blocker = createServer()
+        t.after(async () => (blocker.listening ? shut(blocker) : undefined))
+        await other.freeApp()
+        await bind(blocker, other.port)
+        const moduleRef = await compiled(t, { port: other.port }, server)
+        await assert.rejects(moduleRef.init(), /EADDRINUSE/)
+    })
+
     test("a gateway port already taken is reported to onError, not thrown", async (t) => {
         const { server, port, freeApp, freeGateway } = await appServer(t)
         const blocker = createServer()

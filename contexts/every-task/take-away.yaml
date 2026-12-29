@@ -10,8 +10,8 @@ rows:
     then: "that way in keeps working (`code/be/transport/evolve`); the plan says who comes and what they get"
   - { when: "a column or a table only it used", then: "not in this change but by the road of `code/be/migration/drop`, once no code uses it; the report names it as open" }
   - { when: "its records in the gallery", then: "`gallery/shapes` or `gallery/pages`, with the pictures; a part that lives on elsewhere keeps its own" }
-  - when: "its drawing"
-    then: "its frames, its brief and its row in `design.json`; a list the canvas keeps of what a new drawing replaces is worked off, each line gone with the page it names"
+  - when: "its drawing on the canvas, where one was made"
+    then: "its fragment, its brief and its row in `design.json`, and the canvas assembled again (`media/canvas/purpose`)"
   - { when: "a concept", then: "the sentences that describe it (`project/concept/change`)" }
 why: What is left behind is read as living by whoever comes next, and is kept in order for nobody.
 held: ["`HFS_UNUSED_EXPORT`: R25", "`i18n-keys`: R106", "`unused-symbol`: R280", review]

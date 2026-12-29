@@ -37,7 +37,7 @@ rows:
   - row: main-rail
     when: one main part and a smaller one that supports it (an outline, a filter, the credit left)
     use: Grid
-    how: "`kind=\"main-rail\"` with `primary` and `rail`; `isDivided` when the two are separate subjects"
+    how: "`kind=\"main-rail\"` with `primary` and `rail`; two separate subjects each stand on their own ground, and the region gap parts them"
     not: { PaneGrid: "each column scrolls alone at full height, so the page no longer reads as one text" }
     story: compositions-renderers--grid-main-rail
   - row: featured

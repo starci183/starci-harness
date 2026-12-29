@@ -62,6 +62,8 @@ export interface RuleTable {
 export const stampOf = (table: RuleTable): string => hashText(canonicalJson(table as unknown as Parameters<typeof canonicalJson>[0])).replace(/^[a-z0-9]+[:-]/u, '').slice(0, 16);
 
 const STARCI = /^@starci\//u;
+/** This package. Its manifest would be asked for its name alone, so it is not opened, and what is digested here does not rest on a file every release moves. */
+export const OWN_PACKAGE = { name: '@starci/hfs', folder: path.resolve(import.meta.dirname, '..') } as const;
 /** The identifier by which a rule asks the typed program for every source of the side. */
 const PROGRAM_SOURCES = 'getSourceFiles';
 /** The names by which a rule asks for types, for the scopes the parser builds with the program's libraries, or for the parser's own options. A name reached is a name asked. */
@@ -104,12 +106,14 @@ interface Module {
 interface Reach { readonly bindings: ReadonlySet<string>; readonly statements: ReadonlyMap<string, { readonly module: Module; readonly at: number }>; readonly outside: ReadonlySet<string>; readonly opaque: boolean }
 
 const isFile = (file: string): boolean => fs.statSync(file, { throwIfNoEntry: false })?.isFile() === true;
+/** Whether `folder` is that of a package: asked by presence, which no release moves, where a stat rests on the size of the manifest too. */
+const isPackage = (folder: string): boolean => fs.existsSync(path.join(folder, 'package.json'));
 
 /** The folder of package `name` as node finds it from `from`, or null. */
 function packageFolder(from: string, name: string): string | null {
   for (let folder = path.dirname(from); ; folder = path.dirname(folder)) {
     const candidate = path.join(folder, 'node_modules', name);
-    if (isFile(path.join(candidate, 'package.json'))) return fs.realpathSync(candidate);
+    if (isPackage(candidate)) return fs.realpathSync(candidate);
     if (path.dirname(folder) === folder) return null;
   }
 }
@@ -117,7 +121,7 @@ function packageFolder(from: string, name: string): string | null {
 /** The folder of the package that owns `file`. */
 function ownFolder(file: string): string {
   let folder = path.dirname(file);
-  while (!isFile(path.join(folder, 'package.json')) && path.dirname(folder) !== folder) folder = path.dirname(folder);
+  while (!isPackage(folder) && path.dirname(folder) !== folder) folder = path.dirname(folder);
   return folder;
 }
 
@@ -127,6 +131,9 @@ function manifestOf(folder: string): Record<string, unknown> {
   if (known === undefined) { known = JSON.parse(fs.readFileSync(path.join(folder, 'package.json'), 'utf8')) as Record<string, unknown>; manifests.set(folder, known); }
   return known;
 }
+
+/** The name of the package in `folder`. */
+const nameOf = (folder: string): string => (folder === OWN_PACKAGE.folder ? OWN_PACKAGE.name : String(manifestOf(folder)['name']));
 
 /** The file an `exports` or `imports` map answers for `key`, for an ES module import. */
 function mapped(map: unknown, key: string): string | null {
@@ -178,7 +185,7 @@ class Installed {
   /** A file named by its package, so the digest is the same on every machine. */
   label(file: string): string {
     const own = ownFolder(file);
-    return `${String(manifestOf(own)['name'])}/${path.relative(own, file).replaceAll('\\', '/')}`;
+    return `${nameOf(own)}/${path.relative(own, file).replaceAll('\\', '/')}`;
   }
 
   isBinding(node: TypeScript.Statement): boolean {
@@ -758,7 +765,7 @@ export async function ruleTable({ ts, packages, config, sideRoot, appRoot, manif
   const hfs = packageFolder(first.entry, '@starci/hfs');
   if (hfs === null) throw new Error('@starci/hfs is not installed beside the lint canon');
   const data = dataFiles(path.join(hfs, 'runtime'));
-  const everything = hashText([...new Set([hfs, ...packages.map((entry) => ownFolder(entry.entry)), ...packages.flatMap((entry) => installed.files(entry.entry).map((module) => ownFolder(module.file)))])].map((folder) => `${String(manifestOf(folder)['name'])}\0${packageContent(folder)}`).sort().join('\n'));
+  const everything = hashText([...new Set([hfs, ...packages.map((entry) => ownFolder(entry.entry)), ...packages.flatMap((entry) => installed.files(entry.entry).map((module) => ownFolder(module.file)))])].map((folder) => `${nameOf(folder)}\0${packageContent(folder)}`).sort().join('\n'));
 
   const digestOf = reachDigest(installed, data, outside);
   // what the door does is told by its notes, not by its names

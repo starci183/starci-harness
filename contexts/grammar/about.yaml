@@ -1,3 +1,4 @@
 holds: "how each component looks and behaves, colours and sizes, and what each family of the Grammar does"
 not: "which component a screen needs (ui)"
 families: [core, offset-pop]
+type: law

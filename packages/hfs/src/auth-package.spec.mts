@@ -8,7 +8,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { loadSlotManifest } from '../runtime/scripts/hfs/slots.mjs';
-import { canonPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 import type { LockResult } from '../scaffold/app.mjs';
 import { bundledPresets } from '../managed/index.mjs';
 import { coreFeStackPackages, scaffoldApp } from '../scaffold/app.mjs';
@@ -18,6 +17,7 @@ import { renderRepo } from '../managed/index.mjs';
 import { writeTargets } from '../scaffold/write-targets.mjs';
 import { managedFindings } from '../managed/managed.mjs';
 import { APP, PRESETS } from './helpers/hfs-cli-fixture.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const REPOSITORY = path.resolve(import.meta.dirname, '..', '..', '..');
 const AUTH_SQL = path.join(REPOSITORY, 'packages', 'auth', 'migrations', 'identity-sessions.sql');
@@ -32,12 +32,12 @@ const lockedOk = (root: string): LockResult => {
 };
 
 const starter = (t: Parameters<typeof mkdtemp>[0]) =>
-  scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-auth-package-'), harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), lock: lockedOk, initGit: init }).root;
+  scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-auth-package-'), harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), presets: bundledPresets(), lock: lockedOk, initGit: init }).root;
 
 test('the starter depends on @starci/auth at its pin and on none of the identity libraries, in the root and in the web app', (t) => {
   const root = starter(t);
-  const pin = canonPins()['@starci/auth'];
-  assert.ok(pin, 'the canon pins name @starci/auth');
+  const pin = specPins()['@starci/auth'];
+  assert.ok(pin, 'the pins name @starci/auth');
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   assert.equal(manifest.dependencies['@starci/auth'], pin.version);
   for (const library of [...IDENTITY_LIBRARIES, '@types/passport-google-oauth20', '@types/passport-local']) {
@@ -107,12 +107,6 @@ test('only a starter with a sign-in client installs auth, data and i18n, without
     assert.ok(!app.includes(name), name);
     assert.equal(Boolean(web.dependencies[name]), name !== '@starci/heroicons', name);
   }
-});
-
-test('the pin of @starci/auth names the folder and the version of the package', () => {
-  const pin = canonPins()['@starci/auth'];
-  assert.equal(pin?.source, 'packages/auth/package.json');
-  assert.equal(pin?.version, JSON.parse(fs.readFileSync(path.join(REPOSITORY, 'packages', 'auth', 'package.json'), 'utf8')).version);
 });
 
 test('the sign-in glue is managed: the doors, the stores and their specs render with the starter, and an edit is drift', async (t) => {

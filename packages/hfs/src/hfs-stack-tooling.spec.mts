@@ -10,6 +10,7 @@ import violating from './fixtures/hfs-stack-tooling/violating.mjs';
 import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 import { stackToolingFindings } from '../runtime/scripts/hfs/rules/stack-tooling.mjs';
 import { a15Findings } from '../runtime/scripts/hfs/rules/a15-findings.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const CODE = 'STACK_TOOLING_REIMPLEMENTED';
 const base = path.resolve(os.tmpdir());
@@ -190,7 +191,7 @@ test(`${CODE}: the app check wires the finder and ships the catalog explanation`
   const declaration = {
     hfs: 3, kind: 'app', project: 'shop', sides: { be: { apps: [{ name: 'core', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } },
   };
-  const result = checkRepo({ repoRoot: context.repoRoot, declaration, files: context.files, tree: false });
+  const result = checkRepo({ repoRoot: context.repoRoot, pins: specPins(), declaration, files: context.files, tree: false });
   const findings = result.findings.filter((finding) => finding.code === CODE);
   assert.deepEqual(summary(findings), sorted(record.expect));
   assert.ok(findings.every((finding) => finding.title && finding.titleVi && finding.whyVi && finding.nextStepVi));

@@ -5,12 +5,15 @@ rows:
   - { when: "only the app's own `version` is raised, in its root `package.json` and the lockfile", then: "`release`: that is the request for one, and the release is the stage after it (`release/train/app-release`)" }
   - { when: "any other change of a `package.json` or a lockfile, wherever it lies", then: "`package`" }
   - { when: "`.starcistacks/canvas/`, its `design.json` too", then: "`design`" }
+  - { when: "a `gallery/shapes/**/shape.yaml` whose parts, shapes or look are thought out, for a change `media/ui-change/applies-to` has drawn first", then: "`design`" }
+  - { when: "the `review` of such a record, and its pictures", then: "`review`" }
+  - { when: "such a record otherwise, as when it follows a change of code that is not drawn", then: "`fe-ui`" }
   - { when: "`.starcistacks/concepts/`", then: "`docs`" }
   - { when: "`.starcistacks/tech-debt/`", then: "`docs`" }
   - when: "the `paths` of several flows hold it"
     then: "one that names the file itself goes before one that names only its folder or its ending; of two alike, the one that writes out more of the way"
   - when: "a step of a flow you chose writes that very file and names no other flow for it"
-    then: "that flow: `design.json` set `built` by `fe-ui` or `matches` by `review`, the records and pictures of `gallery/` by `review`, `deps` of `hfs.json` by `package`"
+    then: "that flow: `design.json` set `matches` by `review`, the screen records and pictures of `gallery/pages/` by `review`, `deps` of `hfs.json` by `package`"
   - { when: "the `paths` of no flow hold it", then: "the flow whose `when` fits what you do to it, or `flex`" }
 why: A flow is chosen by what the task sounds like; the file shows what it really touches, and the rules of that file stand in its own flow.
 held: [review]

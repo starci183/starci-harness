@@ -1,6 +1,7 @@
 import { join, posix } from "node:path"
 import { fits, fixedPart, isOpen } from "../../shared/flow-tree.js"
 import type { Flow, FlowTree, Step } from "../../shared/flow-tree.js"
+import { typeOf } from "../../shared/truth-tree.js"
 import type { TruthTree } from "../../shared/truth-tree.js"
 import { spellingOf } from "../../shared/verb.js"
 import type { AnyVerb } from "../../shared/verb.js"
@@ -170,19 +171,23 @@ const commandFindings = (knowledge: string, tree: TruthTree, { flows, hooks }: F
     return [...[...inFlows, ...ofTheCli].flatMap((call) => callFindings(call, known)), ...spokenFindings(knowledge, tree, known), ...unnamed]
 }
 
-const isCreative = (name: string): boolean => name.split("/")[0] === "creative"
+/** Whether a `where` leads to free choices alone: every truth it fits lies in a folder of type creative. */
+const isCreative = (tree: TruthTree, where: string): boolean => {
+    const held = tree.truths.filter(({ file }) => fits(where, file))
+    return held.length > 0 ? held.every(({ file }) => typeOf(tree.abouts, posix.dirname(file)) === "creative") : typeOf(tree.abouts, where) === "creative"
+}
 
 /** Whether a `where` leads to a truth; its domain is never left to the task. */
 const holds = (tree: TruthTree, where: string): boolean => fixedPart(where) !== "" && tree.truths.some(({ file }) => fits(where, file))
 
-/** The needs of a flow no truth can answer or that a guide of creative/ would, and the flows it names that are not there. */
+/** The needs of a flow no truth can answer or that a guide of a folder of type creative would, and the flows it names that are not there. */
 const nameFindings = (tree: TruthTree, flow: Flow, names: ReadonlySet<string>): TruthFinding[] =>
     [
         ...flow.guideline
-            .filter(({ where }) => isCreative(where))
-            .map(({ know, where }) => `looks for "${know}" in ${where}: a guideline leads to a rule, and a guide of creative/ is taken by the plan of the task`),
+            .filter(({ where }) => isCreative(tree, where))
+            .map(({ know, where }) => `looks for "${know}" in ${where}: a guideline leads to a rule, and a guide of a folder of type creative is taken by the plan of the task`),
         ...flow.guideline
-            .filter(({ where }) => !isCreative(where) && !holds(tree, where))
+            .filter(({ where }) => !isCreative(tree, where) && !holds(tree, where))
             .map(({ know, where }) =>
                 isOpen(where) && holds(tree, fixedPart(where))
                     ? `looks for "${know}" in ${where}, and nothing in ${fixedPart(where)} fits: name a folder its folders have`

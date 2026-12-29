@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import { accountIdOf, correlationIdOf, nameOf, scrubText } from "./scrub.ts"
+import { scrubText } from "../index.ts"
+import { accountIdOf, correlationIdOf, nameOf } from "./scrub.ts"
 
 /** What must not be in the answer, by the text it came in. */
 const GONE: readonly (readonly [what: string, text: string, secret: string])[] = [

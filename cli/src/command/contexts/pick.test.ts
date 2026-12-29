@@ -4,7 +4,7 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
 import { runtimeRoot } from "../../shared/state/ledger.js"
-import { pickFaults, readPicks } from "./pick-files.js"
+import { pickFaults, readPicks } from "../../shared/pick-files.js"
 
 const CHOICE = `ask: How is a value picked?
 look: [how many options]

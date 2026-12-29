@@ -1,4 +1,4 @@
-ask: Does any check refuse code whose screen has no approved drawing?
+ask: Does any check refuse code whose screen was not drawn first?
 answer: >-
-  No: nothing in the app check couples a screen's code change to a canvas page, and the UI audit is a local helper. The concept rules and the
-  final review are what a UI change answers to.
+  No: nothing in the app check couples a screen's code change to a draft or a drawing, and the UI audit is a local helper. The concept rules,
+  the check of the records (`media/shape/gate`) and the final review are what a UI change answers to.

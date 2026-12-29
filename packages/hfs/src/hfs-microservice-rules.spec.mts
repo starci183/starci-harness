@@ -12,6 +12,7 @@ import { byCodeUnit } from '../runtime/scripts/lib/list.mjs';
 import { emitContracts } from '../emit/contracts.mjs';
 import { APP, STACKS_DECLARATION, appOf, cleanup, gitAdd, installTypeScript, writeCleanRepo } from './helpers/hfs-cli-fixture.mjs';
 import type { AppDeclaration } from './helpers/hfs-cli-fixture.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const MULTI = appOf({ be: { apps: [{ name: 'core', kind: 'api' }, { name: 'billing', kind: 'worker' }] } });
 const made: string[] = [];
@@ -29,7 +30,7 @@ const put = (dir: string, relative: string, text = 'export {};\n') => {
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, text);
 };
-const only = (declaration: AppDeclaration, mutate: Mutate | undefined, code: string) => checkRepo({ repoRoot: repoOf(declaration, mutate) }).findings.filter((f) => f.code === code);
+const only = (declaration: AppDeclaration, mutate: Mutate | undefined, code: string) => checkRepo({ pins: specPins(), repoRoot: repoOf(declaration, mutate) }).findings.filter((f) => f.code === code);
 const pathsOf = (findings: CheckFinding[]) => findings.map((f) => f.path!).sort(byCodeUnit);
 
 const stack = (components: string) => `${STACKS_DECLARATION}components:\n${components}`;

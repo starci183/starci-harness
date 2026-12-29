@@ -8,6 +8,7 @@
 - What belongs in `hooks/`? `contexts/code/fe/folder/hooks-folder.yaml`
 - Where do the loading and error files of the locale sit? `contexts/code/fe/folder/locale-group.yaml`
 - What is one front-end app? `contexts/code/fe/folder/one-app.yaml`
+- Does a component have a folder or a twin of its own for each width? `contexts/code/fe/folder/one-width-folder.yaml`
 - What may a shared front-end package own? `contexts/code/fe/folder/package-draws.yaml`
 - What may a renderer of a root package do? `contexts/code/fe/folder/package-renderer.yaml`
 - What shape does a shared front-end package have? `contexts/code/fe/folder/package-shape.yaml`

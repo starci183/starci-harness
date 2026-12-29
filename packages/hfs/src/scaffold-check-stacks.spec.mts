@@ -13,6 +13,7 @@ import { scaffoldApp } from '../scaffold/app.mjs';
 import type { LockResult } from '../scaffold/app.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const HARNESS = { version: '1.1.0-alpha.3' };
 // HFS_DOC_ too: a runbook the starter writes cites only what the app holds (R270: a harness path like contexts/machine/monitoring/owner.yaml is missing in the app).
@@ -27,8 +28,8 @@ const lockedOk = (root: string): LockResult => {
 function starterFindings(t: TestContext): { root: string; codes: string[] } {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-scaffold-check-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
-  const { root, files } = scaffoldApp({ name: 'demo', harness: HARNESS, into, presets: bundledPresets(), lock: lockedOk, initGit: init });
-  const codes = checkRepo({ repoRoot: root, harness: HARNESS, files }).findings.map((finding) => finding.code).filter((code) => JUDGED.test(code));
+  const { root, files } = scaffoldApp({ name: 'demo', harness: HARNESS, pins: specPins(HARNESS), into, presets: bundledPresets(), lock: lockedOk, initGit: init });
+  const codes = checkRepo({ repoRoot: root, harness: HARNESS, pins: specPins(HARNESS), files }).findings.map((finding) => finding.code).filter((code) => JUDGED.test(code));
   return { root, codes };
 }
 

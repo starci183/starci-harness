@@ -206,7 +206,7 @@ void test("a red step writes no record and reruns next time; the green steps bes
         assert.ok(!first.written.files.includes(recordFile("test", "packages/heroicons")))
         assert.ok(first.written.files.includes(recordFile("build", "packages/heroicons")))
         const second = await gateOnce(repo)
-        assert.deepEqual(second.ran, ["install packages/heroicons", "build packages/heroicons", "test packages/heroicons"], "only the red step reruns, after the preparation it needs")
+        assert.deepEqual(second.ran, ["install packages/heroicons", "test packages/heroicons"], "only the red step reruns, after the preparation it needs: the build comes from the store")
     } finally {
         repo.done()
     }

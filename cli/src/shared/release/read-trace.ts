@@ -244,14 +244,15 @@ const start = (folder: string, rootPath: string): void => {
     }
     /**
      * A module found. `require.resolve` comes here as `require` does, and of a manifest it only says where the package lies: that counts without its version. A `require`
-     * that loads the manifest then reads it through `fs`, where it is noted for its content; an `import` reads it past every door, so it counts as read here.
+     * that loads the manifest then reads it through `fs`, where it is noted for its content. `import.meta.resolve` asks for the place too; an `import` reads it past every
+     * door, so it counts as read here, and says that it wants JSON, without which Node loads none.
      */
-    const located = (path: string, isRequired: boolean): void => { note(isRequired && basename(path) === "package.json" ? "j" : "r", path) }
+    const located = (path: string, isPlace: boolean): void => { note(isPlace && basename(path) === "package.json" ? "j" : "r", path) }
     registerHooks({
         resolve: (specifier, context, next) => {
             try {
                 const found = next(specifier, context)
-                if (found.url.startsWith("file:")) located(fileURLToPath(found.url.replace(/[?#].*$/u, "")), context.conditions.includes("require"))
+                if (found.url.startsWith("file:")) located(fileURLToPath(found.url.replace(/[?#].*$/u, "")), context.conditions.includes("require") || context.importAttributes.type !== "json")
                 return found
             } catch (error) {
                 missing(specifier, context.parentURL)

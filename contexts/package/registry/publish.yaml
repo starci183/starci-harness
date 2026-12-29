@@ -4,4 +4,4 @@ rows:
   - { when: "a CLI that needs a new `@starci/hfs`", then: "both, in one run; it pins each sibling at the version of that run, else at the one the registry serves" }
   - { when: a copy of the CLI, then: "only after its packed copy, installed alone from the registry, starts and loads its late imports" }
 held: ["CLI_PACK_BROKEN"]
-see: [package/registry/version, package/registry/peer-line]
+see: [package/registry/version, package/registry/peer-line, package/registry/publish-when]

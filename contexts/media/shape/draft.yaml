@@ -1,0 +1,11 @@
+ask: What is the draft of a screen?
+answer: >-
+  The presentational half of the very code, before its data is wired: real components of the Grammar with sample data, one element for each shape,
+  written after the record. The record is its text (`media/shape/record`): purpose, parts with their component and pick, and `considered`.
+rows:
+  - { when: "a page", then: "drawn inside the app's own shell (top bar, menu, pane) and really laid out at 390, never a shrunk 1440" }
+never:
+  - "a screen drawn by hand in HTML or CSS, or on the canvas (`media/canvas/purpose`)"
+  - a copy of a component of the Grammar, or a substitute built in the app
+held: [review]
+see: [media/shape/draft-source, media/shape/draft-module, media/shape/draft-look]

@@ -3,8 +3,9 @@ import { join } from "node:path"
 import { asToolRun, run as runHeavy } from "../heavy/index.js"
 import { captureTool } from "../exec.js"
 import { installPackage, tail } from "../packages/packages.js"
+import { inOrder } from "../sequential.js"
 import { READS_FOLDER, READS_ROOT, withRecorder } from "./read-names.js"
-import { splitTest, testCommand } from "./test-script.js"
+import { splitTest, testCommands } from "./test-script.js"
 
 /** One step of the gate: where it runs and what it runs. */
 export interface GateStep {
@@ -90,7 +91,10 @@ export const runStep: StepRunner = async (root, step, { notes, specs, scripts } 
         if (step.kind === "test") {
             const split = scripts === undefined ? undefined : splitTest(scripts)
             // The parts of `npm test` that are steps of the gate have run as such: what is left runs as npm runs a script.
-            return await npmStep(root, step.dir, "test", "test", notes, split === undefined ? undefined : ["npm", "exec", "-c", testCommand(split, step.dir, specs)])
+            if (split === undefined) return await npmStep(root, step.dir, "test", "test", notes)
+            const runs: StepRun[] = []
+            await inOrder(testCommands(split, step.dir, specs), async (command) => { runs.push(await npmStep(root, step.dir, "test", "test", notes, ["npm", "exec", "-c", command])) })
+            return { ok: runs.every((run) => run.ok), output: runs.map((run) => run.output).join("\n") }
         }
         const run = await captureTool(process.execPath, [join(root, CLI_DIR, "dist", "main.js"), ...(step.args ?? [])], root)
         return { ok: run.exitCode === 0, output: tail(run.stdout, run.stderr) }

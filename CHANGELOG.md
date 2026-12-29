@@ -2,6 +2,31 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.71 - 2026-12-29
+
+- Changed: the truths about a client CLI cover one that stays private and is handed out by a server of the app. The pins name jobs 0.1.5, monitor 0.1.4 and kubernetes 0.3.1. App follow-up: as the changelogs of these packages say.
+- Changed: `starci npm publish-local` chooses the number of a harness package's copy: `package.json` keeps `X.Y.Z`, the copy is `X.Y.Z-dev.N` (the next free N), is never replaced, pins unreleased siblings at their dev builds and is reported with its branch and commit; `PUBLISH_LOCAL_VERSION_PLAIN` is gone, and a changed harness package is published as soon as it is green on its own. App follow-up: none.
+- Changed: every model call of an app is read with `.stream()` and parsed by the app, through one `ChatOpenAI` per call (`code/be/ai/client`, `code/be/ai/chain`, new `code/be/ai/answer`). `invoke` gives back an answer that was cut on the way as a success, and throws on broken JSON without the tokens that were paid. App follow-up: in `integrations/ai`, replace `.invoke()` and `withStructuredOutput` by the collected stream, set `maxRetries: 0`, and treat an answer without `finish_reason` as cut.
+- Changed: the truth of the AI gateway asks for the live form of `AiRouterModule` when the pool's keys change while the app runs, and the pin of `@starci/ai-router` is 0.12.0. App follow-up: raise the pin; register the live form with a `source` in place of making the router again.
+- Changed: R185: a stream read service of an SSE door may answer a `Promise` of an `Observable` beside an `Observable`, so it checks the reader's right before the stream opens (Nest awaits an `@Sse` result before it sends anything). A method that answers a `Promise` of something else, or a union with something that is no `Observable`, is refused; a union such as `Observable | string` passed before. App follow-up: none, or make each public method of such a service answer an `Observable` or a `Promise` of one.
+- Changed: The slot `app.scripts.delivery` also takes `scripts/preload-*.mts`, a file the running image loads before the app (`NODE_OPTIONS=--import`), copied into the image by its Dockerfile. App follow-up: name such a file `preload-*.mts`.
+- Changed: R21 `HFS_DUPLICATE_CODE` no longer compares the parameter list of a constructor whose every parameter is a parameter property without an initialiser: it declares what is injected. Constructor bodies, plain parameters and initialisers stay compared. App follow-up: none.
+- Changed: R342 `BE_ENTITY_EXTENDS_BASE` accepts an entity that maps only one of `created_at` / `updated_at`, with `@Column({ ..., insert: false, update: false })` and no `default`: a table that lacks the other column. App follow-up: none, or give such a column both options.
+- Changed: the gate of this repository takes the built files of an equal build from a store on this machine instead of running the build again, in any of its worktrees. App follow-up: none.
+- Changed: a change of how the CLI starts a process, waits for a slot or writes its log no longer voids every record of the check cache of this repository; only the code that judges the records does. App follow-up: none.
+- Fixed: a gate of this repository that had to rerun more than about 170 spec files of a package ran every one of them, and a list of 4,000 characters made each file count as a reader of the whole package. The list now goes in as many commands as it needs. App follow-up: none.
+- Changed: `media/shape/shots` and `media/shape/shelves` say what a gallery picture holds: only what the own code of the thing draws. A page has no layout round it, an overlay nothing it covers. `@starci/gallery` 0.1.85 takes them so.
+  App follow-up: none for the CLI; the gallery package names its own.
+- Added: `starci check shape-pick`, run in an app: every part a record of the gallery draws names its component and a choice and row of `contexts/`, and another component than the row's says why. A page record writes a `why` on every part, so that last is judged on blocks and layouts only; on a page review holds it. It judges the records changed against `origin/dev`, all of them with `--all`. The owner approved the new check.
+- Changed: a screen is drawn as a draft of real Grammar components, after its record and before its data, and no longer as hand-written HTML on the canvas. The canvas keeps the drawings made earlier.
+- Added: each folder of `contexts/` has a type, `law`, `model` or `creative`; the index groups the domains by it and `contexts anatomy` judges it. A `guideline` line of a flow sends to no `creative` folder.
+- Changed: `contexts/index/main.md` may have 42 lines (was 40): it heads the domains by their type, which takes two more.
+- Added: what differs between a phone and a wide screen on a Core page; a white block of the page that touches both edges of the screen is square.
+- Added: a component has one folder for every width, with no `Mobile*` or `Desktop*` twin.
+- Changed: the model pages of a family and their pictures lie in one folder: `grammar/<family>/page/` and `pages/` are now `grammar/<family>/models/`.
+- Removed: `isDivided` of the two-column layout, with `@starci/grammar` 0.64.139.
+  App follow-up: take `@starci/gallery` 0.1.85 and `@starci/grammar` 0.64.139 in a lane of the app and remove `isDivided`; a changed record whose part is drawn otherwise than its row says why or is redrawn.
+
 ## 1.0.70 - 2026-12-29
 
 - Fixed: test suite YAML metadata leaves generated Sonar and Codecov scope unchanged. App follow-up: none.

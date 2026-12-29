@@ -6,8 +6,8 @@ export const READS_FOLDER = "STARCI_READS"
 export const READS_ROOT = "STARCI_READS_ROOT"
 /** The spec file a process works for, once it is known. */
 export const READS_OWNER = "STARCI_READS_OWNER"
-/** A word of a command longer than this is cut in its note: what follows is unknown to the reader, which then trusts none of it. */
-export const MOST_CHARS = 4000
+/** A word of a command longer than this is cut in its note: what follows is unknown to the reader, which then trusts none of it. No shell of Windows takes a longer one. */
+export const MOST_CHARS = 8000
 
 const preload = `--import=${new URL("./read-trace.js", import.meta.url).href}`
 

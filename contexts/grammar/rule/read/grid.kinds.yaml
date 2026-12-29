@@ -7,7 +7,7 @@ rows:
   - when: "`form`"
     then: fields on shared tracks, a section gap apart, or a row gap with `gap="row"`
   - when: "`main-rail`"
-    then: the main column beside its rail, the region gap apart; `isDivided` draws the one rule between two columns that are separate subjects
+    then: the main column beside its rail, the region gap apart; two columns that are separate subjects each stand on their own ground, with no rule between them
   - when: "`sections`"
     then: working regions that stay independent, the section gap apart
   - when: "`pair`"

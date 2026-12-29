@@ -14,6 +14,7 @@ import { coverageBelowReport } from '../runtime/scripts/hfs/rules/coverage-below
 import { createSlotResolver, loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { jestCoverageSource } from '../managed/index.mjs';
 import { APP, cleanup, gitAdd, installTypeScript, writeCleanRepo } from './helpers/hfs-cli-fixture.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const manifest = loadSlotManifest();
 const PASSPORT = 'src/modules/integrations/passport/';
@@ -96,7 +97,7 @@ test('a scaffold-shaped object-storage tree with the skeleton names is complete 
   t.after(() => cleanup(made));
   assert.deepEqual(fs.readdirSync(SKELETON_STORAGE).sort(), [...STORAGE_FILES].sort(), 'the skeleton ships these names');
   const repoRoot = storageApp(made, STORAGE_FILES);
-  assert.deepEqual(storageFindings(checkRepo({ repoRoot, manifest })), []);
+  assert.deepEqual(storageFindings(checkRepo({ pins: specPins(), repoRoot, manifest })), []);
   const resolver = resolverOf();
   for (const name of [...STORAGE_FILES, 'errors/object-storage.error.ts']) {
     assert.equal(allowsFile(resolver, `be/${STORAGE}${name}`)?.allowed, true, name);
@@ -107,7 +108,7 @@ test('the old storage.* names leave the object-storage slot incomplete and are n
   const made: string[] = [];
   t.after(() => cleanup(made));
   const repoRoot = storageApp(made, OLD_STORAGE_FILES);
-  const missing = storageFindings(checkRepo({ repoRoot, manifest })).filter((finding) => finding.code === 'HFS_SLOT_REQUIRED_MISSING').map((finding) => finding.path).sort();
+  const missing = storageFindings(checkRepo({ pins: specPins(), repoRoot, manifest })).filter((finding) => finding.code === 'HFS_SLOT_REQUIRED_MISSING').map((finding) => finding.path).sort();
   assert.deepEqual(missing, ['config', 'decorators', 'module-definition', 'module', 'options'].map((part) => `be/${STORAGE}object-storage.${part}.ts`));
   const resolver = resolverOf();
   for (const name of OLD_STORAGE_FILES.filter((name) => name !== 'index.ts')) assert.equal(allowsFile(resolver, `be/${STORAGE}${name}`)?.allowed, false, name);

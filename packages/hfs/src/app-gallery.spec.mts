@@ -23,7 +23,7 @@ import { loadLocalConfig, withGallery } from '../stack/local-config.mjs';
 import { normalizeLocal } from '../runtime/scripts/hfs/stack-local-config.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
-import { bundledPins } from '../runtime/scripts/hfs/canon-pins.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const HARNESS = { version: '1.1.0-alpha.3' };
 const PARAMS = galleryParams();
@@ -36,16 +36,16 @@ const lockedOk = (root: string): LockResult => {
 function starter(t: TestContext): string {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-gallery-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
-  return scaffoldApp({ name: 'demo', harness: HARNESS, into, presets: bundledPresets(), lock: lockedOk, initGit: init }).root;
+  return scaffoldApp({ name: 'demo', harness: HARNESS, pins: specPins(HARNESS), into, presets: bundledPresets(), lock: lockedOk, initGit: init }).root;
 }
 const at = (root: string, ...parts: string[]): string => path.join(root, ...parts);
 const read = (root: string, file: string): string => fs.readFileSync(at(root, ...file.split('/')), 'utf8');
 const findings = (root: string, all: string[] = []) => appGalleryFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true, all });
 
 /** What the check says of the managed files. */
-const drift = (root: string): Promise<ManagedFinding[]> => managedFileFindings(root, { presets: bundledPresets() });
+const drift = (root: string): Promise<ManagedFinding[]> => managedFileFindings(root, { presets: bundledPresets(), pins: specPins() });
 /** The managed files as their templates say, written by the spec in the place of the agent. */
-const apply = async (root: string): Promise<void> => { writeTargets(root, (await renderRepo(root, { presets: bundledPresets() })).targets); };
+const apply = async (root: string): Promise<void> => { writeTargets(root, (await renderRepo(root, { presets: bundledPresets(), pins: specPins() })).targets); };
 
 test('the manifest carries the gallery values once: the folder, the dev script, the +50 offset, a pinned vite, and the slots that own the files', () => {
   assert.deepEqual({ ...PARAMS }, { dir: 'gallery', devScript: 'dev', portOffset: 50, vite: '6.3.5', pages: 'gallery/pages', ignoredShots: 'pages/**/*.png' });
@@ -92,7 +92,7 @@ test('the shipped gallery is a thin config over @starci/gallery: one vite.config
   assert.match(read(root, 'gallery/index.html'), /src="\/@starci-gallery\/main\.js"/u, "the entry is the package's");
   for (const file of GALLERY_FILES) assert.doesNotMatch(read(root, `gallery/${file}`), /\{\{/u, `no template variable leaks into ${file}`);
   assert.equal(fs.existsSync(at(root, 'gallery', 'src')), false, 'no app code per page');
-  const pin = (bundledPins()['@starci/gallery'] as { version: string }).version;
+  const pin = (specPins()['@starci/gallery'] as { version: string }).version;
   assert.equal(JSON.parse(read(root, 'gallery/package.json')).devDependencies['@starci/gallery'], pin);
 });
 
@@ -239,9 +239,9 @@ test('the gallery process joins only an app that has a gallery and a base port, 
 test(`the whole check of a fresh starter finds nothing wrong with the gallery folder: no placement, slot or drift finding, and no doc finding in the whole app`, (t) => {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-gallery-check-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
-  const { root, files } = scaffoldApp({ name: 'demo', harness: HARNESS, into, presets: bundledPresets(), lock: lockedOk, initGit: init });
+  const { root, files } = scaffoldApp({ name: 'demo', harness: HARNESS, pins: specPins(HARNESS), into, presets: bundledPresets(), lock: lockedOk, initGit: init });
   assert.ok(files.includes('gallery/package.json'));
-  const mine = checkRepo({ repoRoot: root, harness: HARNESS, files }).findings.filter((finding) => /^gallery(?:\/|$)/u.test(finding.path ?? '') || /GALLERY|HFS_DOC_/u.test(finding.code));
+  const mine = checkRepo({ repoRoot: root, harness: HARNESS, pins: specPins(HARNESS), files }).findings.filter((finding) => /^gallery(?:\/|$)/u.test(finding.path ?? '') || /GALLERY|HFS_DOC_/u.test(finding.code));
   assert.deepEqual(mine.map((finding) => `${finding.code} ${finding.path}`), []);
 });
 
@@ -395,10 +395,10 @@ test('the explanation is judged from the tracked explain.md even when CI has no 
 test(`a starter's whole check has no placement or doc finding for gallery pages with an explanation`, (t) => {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-gallery-pages-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
-  const { root, files: scaffolded } = scaffoldApp({ name: 'demo', harness: HARNESS, into, presets: bundledPresets(), lock: lockedOk, initGit: init });
+  const { root, files: scaffolded } = scaffoldApp({ name: 'demo', harness: HARNESS, pins: specPins(HARNESS), into, presets: bundledPresets(), lock: lockedOk, initGit: init });
   page(root, 'inbox', 'today', ['1440.png', '390.png'], EXPLAIN_OK);
   const files = ['gallery/pages/inbox/today/explain.md'];
-  const mine = checkRepo({ repoRoot: root, harness: HARNESS, files: [...scaffolded, ...files] }).findings.filter((finding) => /^gallery(?:\/|$)/u.test(finding.path ?? '') || /GALLERY/u.test(finding.code));
+  const mine = checkRepo({ repoRoot: root, harness: HARNESS, pins: specPins(HARNESS), files: [...scaffolded, ...files] }).findings.filter((finding) => /^gallery(?:\/|$)/u.test(finding.path ?? '') || /GALLERY/u.test(finding.code));
   assert.deepEqual(mine.map((finding) => `${finding.code} ${finding.path}`), []);
 });
 

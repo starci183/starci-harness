@@ -118,10 +118,11 @@ export const buildShootArgv = (root: string, options: ShootArgvOptions): readonl
  * web server, the shared dev stack's (contexts/lane/stack/servers.yaml): a lane never starts a web or api server of its own to shoot or look.
  * When `gallery/shoot.json` exists and no `-- <command...>` is passed, runs `@starci/gallery/shooter-cli` automatically with optional `--screens`,
  * `--shapes`, `--skeletons`, `--member`, `--widths`, `--local-web`, and `--out` flags forwarded. Otherwise runs the app's own capture command with `{port}` and `{url}` filled in.
+ * That command may instead draw a draft module (the shooter's `--draft`), which needs no running stack.
  */
 export const testShootVerb = defineVerb({
     path: ["test", "shoot"],
-    summary: "shoot the gallery against the app's one running web server, the shared dev stack's: wait for --ready-url, refuse when nothing listens on --port (a lane never starts its own web or api server), run the app's capture command ({port}, {url} filled in) or @starci/gallery/shooter-cli when gallery/shoot.json exists; a shoot whose caller died is stopped by the reaper",
+    summary: "shoot the gallery against the app's one running web server, the shared dev stack's: wait for --ready-url, refuse when nothing listens on --port (a lane never starts its own web or api server), run the app's capture command ({port}, {url} filled in) or @starci/gallery/shooter-cli when gallery/shoot.json exists; a command may also draw a draft module, with no running stack; a shoot whose caller died is stopped by the reaper",
     effect: "local-write",
     roles: EVERYONE,
     schema: "starci/test-shoot",

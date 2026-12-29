@@ -27,7 +27,7 @@ test("an act is announced before and its result kept after it", async () => {
     const { host, database, effects, act, calls } = world()
     assert.deepEqual(await effects.once(KEY, effect("repeatable"), { act }), { id: 7 })
     assert.deepEqual(calls(), ["job_effect_open", "job_effect_keep"])
-    assert.deepEqual(database.argsOf("job_effect_keep"), [[KEY, 0, '{"id":7}', null, host.at]])
+    assert.deepEqual(database.argsOf("job_effect_keep"), [[KEY, 0, '{"id":7}', null, host.at, null]])
 })
 
 test("an act that has its result is not made again", async () => {
@@ -178,6 +178,16 @@ test("an act counts as begun by its start from before its intent, until it is kn
 test("a result can be written in the transaction of the caller", async () => {
     const { host, database, effects } = world()
     await effects.settleIn(database.manager, KEY, undefined)
-    assert.deepEqual(database.argsOf("job_effect_settle"), [[KEY, "null", null, host.at]])
+    assert.deepEqual(database.argsOf("job_effect_keep"), [[KEY, null, "null", null, host.at, null]])
     await assert.rejects(effects.settleIn(database.manager, "nokey", 1), refusedWith(JOBS_ERROR_CODES.EffectKeyInvalid))
+})
+
+test("both writes hold the claim and a refused inline acknowledgement aborts the caller", async () => {
+    const { effects, database, act } = world()
+    await underClaim({ jobId: "job", token: 9 }, async () => {
+        await effects.once(KEY, effect("repeatable"), { act })
+        await effects.settleIn(database.manager, KEY, { id: 7 })
+        await assert.rejects(effects.settleIn(new RecordingDatabase({ job_effect_keep: () => [] }).manager, KEY, false), refusedWith(JOBS_ERROR_CODES.FencedOut))
+    })
+    assert.deepEqual(database.argsOf("job_effect_keep").map((args) => [args[1], args[5]]), [[0, 9], [null, 9]])
 })

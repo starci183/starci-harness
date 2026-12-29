@@ -10,6 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 import { testInfraPlacementFindings } from '../runtime/scripts/hfs/rules/test-infra-placement.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 type Files = Record<string, string>;
 
@@ -117,7 +118,7 @@ test('an app accepts an e2e flow and a test:e2e script, and the check reports th
   });
   const declaration = { hfs: 3, kind: 'app', project: 'demo', sides: { be: { apps: [{ name: 'api', kind: 'api' }] } } };
   const files = [...walk(root), 'package.json'].filter((file, index, all) => all.indexOf(file) === index && file !== 'tsconfig.json');
-  const findings = checkRepo({ repoRoot: root, declaration, files, tree: false }).findings;
+  const findings = checkRepo({ repoRoot: root, pins: specPins(), declaration, files, tree: false }).findings;
   assert.deepEqual(findings.filter((finding) => finding.code === 'HFS_EDITION_FORBIDDEN_PRESENT'), []);
   assert.deepEqual(findings.filter((finding) => finding.code === 'HFS_FORBIDDEN_PRESENT' && String(finding.path).includes('tests/e2e')), []);
   assert.ok(findings.some((finding) => finding.code === 'BE_SPEC_WORLD_MISSING'));

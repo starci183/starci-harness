@@ -35,12 +35,11 @@ export const HostContextStamps: Story = {
                 </State>
                 <State label="PrimaryRailLayout hosting a named aside rail (railLabel)" direction="column">
                     <G.PrimaryRailLayout
-                        isDivided
                         railLabel="Tóm tắt ca trực"
                         primary={
                             <G.SurfaceCard>
                                 <G.Heading level={3}>Nội dung chính</G.Heading>
-                                <G.Text tone="muted">Cột chính cạnh cột phụ có đường ngăn chia của PrimaryRailLayout.</G.Text>
+                                <G.Text tone="muted">Cột chính cạnh cột phụ của PrimaryRailLayout, mỗi cột trên nền riêng.</G.Text>
                             </G.SurfaceCard>
                         }
                         rail={

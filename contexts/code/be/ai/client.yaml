@@ -1,8 +1,25 @@
 ask: How is the model client built?
-answer: "One way, streamed or not: `integrations/ai` alone imports `@langchain/*`. Its `ai.client.ts` builds two clients, `ChatOpenAI` and `OpenAIEmbeddings`, each with
-  `configuration.baseURL` (`env.url`, no default) and `apiKey` revealed from the `Secret` of `STARCI_AI_KEY`."
+answer: "`integrations/ai` alone imports `@langchain/*`. Its `ai.client.ts` builds a `ChatOpenAI` for each call, since what belongs to one call (the format, the
+  effort, the limit) is taken by the constructor alone, and one `OpenAIEmbeddings` for all. Both have `configuration.baseURL` (`env.url`, no default),
+  `apiKey` revealed from the `Secret` of `STARCI_AI_KEY`, and `maxRetries: 0`."
 data: |
-  this.chat = new ChatOpenAI({ model: this.options.chatModel, apiKey: this.options.virtualKey.reveal(), configuration: { baseURL: this.options.gatewayUrl } })
-why: Without the address the library would call the provider, and without the key it would read `OPENAI_API_KEY`.
-held: [ "ai-client-through-gateway: R327", "infra-import-owner: R90" ]
-see: [ code/be/infra/integration, code/be/config/default ]
+  /** The client of one call: the format, the effort and the limit of the answer are fields of the constructor. */
+  #chat(call: ChatCall): ChatOpenAI {
+      return new ChatOpenAI({
+          model: this.options.chatModel, maxRetries: 0,
+          apiKey: this.options.virtualKey.reveal(), configuration: { baseURL: this.options.gatewayUrl },
+          modelKwargs: { response_format: call.format, max_completion_tokens: call.maxTokens },
+      })
+  }
+rows:
+  - when: "the name comes from outside the code, as a model somebody chose, and may be a provider's own id"
+    then: "`model` is a fixed word such as `gateway` and the real name stands in `modelKwargs.model`: by the name alone the library picks another route
+      (`/v1/responses`) or another role"
+  - when: "that name starts with `o<digit>`, `gpt-5` or `gpt-6`"
+    then: "the limit stands as `maxTokens` of the constructor instead: the library drops `max_completion_tokens` from `modelKwargs`, and the answer has no limit"
+why: Without the address the library would call the provider, and without the key it would read `OPENAI_API_KEY`. The gateway tries again by itself; a second
+  retry in the library pays twice.
+never:
+  - "`maxTokens` of the constructor for any other name: it is sent as `max_tokens`, which newer models of OpenAI refuse"
+held: [ "ai-client-through-gateway: R327", "infra-import-owner: R90", "review: retries, the name" ]
+see: [ code/be/infra/integration, code/be/config/default, code/be/ai/answer ]

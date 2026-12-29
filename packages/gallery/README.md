@@ -39,8 +39,39 @@ An app that keeps `gallery/shapes/` ([media/shape/record](../../contexts/media/s
 `gallery/shapes/<kind>s/<Name>/shape.yaml` each, and for the one opened every shape as a picture with the parts it is made of, then what its review found ([media/shape/review](../../contexts/media/shape/review.yaml)) and what was weighed. Loading is no shape, so no skeleton is shown.
 `starci test shoot --shapes <list>` takes the pictures, against the web server that already runs. The list is `all`, or `<kind>s`, `<kind>s/<Name>` and `<kind>s/<Name>/<shape>` with commas between.
 It starts this package's module `@starci/gallery/shooter-cli`; the package declares no command of its own. The pictures come from the samples in `gallery/data/` (or the screens of a gallery that still has them): a block is cut out by the name of its component (a development
-build keeps the names) or by `select`, a layout is the window with its `main` masked, an overlay is the dialog, menu or list its `actions` open, a page is the whole page.
+build keeps the names) or by `select`, a layout is the window with its `main` masked, a page is its `main` (or `select`) to its end, without the layout round it, an overlay is the box of the dialog, menu or list its `actions` open, without what it covers.
 `--skeletons` beside `--shapes` shoots the skeletons instead, to compare each with the shape it borrows.
+
+## Pictures of a draft
+
+`starci test shoot -- node <gallery>/node_modules/@starci/gallery/dist/shooter/cli.js --draft <module.tsx> --out <folder>`, run at the root of the app, draws a
+screen that is not built yet, with the real Grammar. `--widths` and `--scale` mean what they mean elsewhere, `--json` writes the results; no other target goes with `--draft`.
+
+The module lies anywhere on disk. Its default export is an object with one entry for each shape id of the record: a React element, or a component without props.
+It is Grammar only: an intrinsic JSX tag, `style=` or `className=` in it is refused by file and line before a browser starts.
+
+```tsx
+import { Page, Text } from "@starci/grammar/core"
+
+export default { empty: <Page header={{ title: "Orders" }}><Text>No order yet</Text></Page> }
+```
+
+The next app of `sides.fe.apps` marked `signIn` (else the first) lends its `node_modules`, its tsconfig `paths`, its `public/` and its `src/app/globals.css`
+through its own Tailwind; the root of `sides.fe.grammar` wraps each shape. `next/navigation`, `next/link` and `next/image` are stand-ins with no router behind
+them. vite comes from `gallery/` or the app, and typescript from the app. A server on a free port of 127.0.0.1 lives for the run only, and no web server or api of
+the app is read. Each shape is written whole as `<folder>/<shape>.<width>.png` at 1440 and 390, after its fonts are loaded and two frames agree. A console error, a
+failed render, an empty page or a React Flow frame without a height is a problem of the report, and any problem exits 1. A missing `playwright-core` is
+installed into `.tools/gallery-shooter` of the app, as for any shoot.
+
+Known gap:
+- The layout of the app is not run: fonts of `next/font`, providers (messages, store, theme) and anything a layout puts on `<html>` are absent. A module that
+  renders a component needing a provider passes that provider around it.
+- Other `next/*` modules are not stand-ins, and server components and server actions do not run.
+- Only the draft module is read for hand-made markup, not the modules it imports.
+- Only the one next app named above is drawn with.
+- A graph whose frame has no height of its own draws nothing: give it `height="content"`.
+
+`render.ts` is the engine (front end, aliases, stand-ins, stylesheet, family root, server, browser page); `draft.ts` reads the draft module.
 
 ## API
 

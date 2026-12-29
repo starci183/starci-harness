@@ -405,6 +405,8 @@ export interface Judge {
     readonly tree: TreeView
     readonly base: KeyBase
     readonly answer: (asked: AskedStep) => Answer
+    /** What the build of `node` read, as one id, when a record of it stands: two builds of one id wrote the same. Undefined when none stands. */
+    readonly buildOf: (node: string) => string | undefined
     /** The built files of `node` lie on the disk now, made from this tree by this gate. */
     readonly built: (node: string) => void
     /** The record of a step from what the units that ran read (by unit), and what stood of it before. Undefined when a unit left no notes. */
@@ -533,11 +535,19 @@ class Judging implements Judge {
         if (asked.specs?.length === 0) return { state: "moved", units: [""] }
         const { moved, ask } = this.#judge(asked)
         if (ask.length > 0) return { state: "ask", nodes: ask }
-        return moved.length > 0 ? { state: "moved", units: moved } : { state: "stands" }
+        // Every spec file at once is what the step's own pattern names: one run, however many they are.
+        const isEvery = Array.isArray(asked.specs) && moved.length > 1 && moved.length === asked.specs.length
+        return moved.length > 0 ? { state: "moved", units: isEvery ? [""] : moved } : { state: "stands" }
+    }
+
+    buildOf(node: string): string | undefined {
+        return this.#buildOf(node)
     }
 
     built(node: string): void {
         this.#onDisk.add(node)
+        // A build that could not be judged before these files were there can be now.
+        this.#builds.clear()
     }
 
     #green(asked: AskedStep, units: ReadonlyMap<string, { readonly inputs: readonly string[]; readonly own: string; readonly built: Readonly<Record<string, string>> }>): HarnessRecord {

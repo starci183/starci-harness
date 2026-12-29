@@ -33,7 +33,7 @@ import { DESKTOP_SIDE } from '../runtime/scripts/hfs/desktop-side.mjs';
 import { desktopVariables } from './desktop.mjs';
 import { docsVariables } from './docs-sites.mjs';
 import { FE_PACKAGES_WORKSPACE, LIBRARY_WORKSPACES, ROOT_PACKAGES_WORKSPACE, feAppPackageName } from '../runtime/scripts/hfs/rules/monorepo.mjs';
-import { bundledPins } from '../runtime/scripts/hfs/canon-pins.mjs';
+import { bundledPins, type CanonPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 import { declaredDefaultLocale, galleryAllowedHosts, galleryParams, galleryPort, galleryTexts } from '../runtime/scripts/hfs/gallery.mjs';
 import { DEFAULT_PORT, NODE_IMAGE, dockerfilePath } from '../runtime/scripts/hfs/rules/docker.mjs';
 import { IMAGE_ROOT_INPUTS } from '../runtime/scripts/hfs/rules/image-inputs.mjs';
@@ -679,7 +679,7 @@ function packagesLintTargets(app: ResolvedApp, source: AppSourceFacts | undefine
   return [{ path: PACKAGES_LINT_FILE, scope: APP_SCOPE, mode: 'file', content, hash: hashOf(content) }];
 }
 
-export function variables(app: ResolvedApp, scope: string, presets: Presets | null | undefined, sonarKey: string | null | undefined, manifest: SlotManifest = loadSlotManifest(), source: Pick<AppSourceFacts, 'files' | 'read'> & Partial<AppSourceFacts> = { files: [], read: () => '' }): Record<string, string> {
+export function variables(app: ResolvedApp, scope: string, presets: Presets | null | undefined, sonarKey: string | null | undefined, manifest: SlotManifest = loadSlotManifest(), source: Pick<AppSourceFacts, 'files' | 'read'> & Partial<AppSourceFacts> = { files: [], read: () => '' }, pins?: CanonPins): Record<string, string> {
   const stack = source.stack ?? { images: [], passEnv: [] };
   const fe = app.sides.fe;
   const packages = opensPackages(fe);
@@ -710,7 +710,8 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     ...galleryTexts(source.defaultLocale, app.project, galleryPort(source.stack?.basePort, galleryParams(manifest)) ?? ''),
     galleryVite: galleryParams(manifest).vite,
     // The gallery app is the published @starci/gallery at the version canon-pins.yaml pins (contexts/media/gallery/app.yaml): the managed gallery/ is a thin config over it.
-    galleryPackage: bundledPins()['@starci/gallery']?.version ?? '',
+    // Read when a template names it, so a render without a gallery rests on no pin.
+    get galleryPackage() { return (pins ?? bundledPins())['@starci/gallery']?.version ?? ''; },
     // The tunnel hosts the stack declares for the gallery (`local.tunnel.routes[]` named gallery): Vite answers 403 to any other Host.
     galleryAllowedHosts: galleryAllowedHosts(source.stack?.galleryHosts ?? []),
     // The boot-check modules hfs.json declares (sides.be.apps[].boot.module, relative to be/) other than the default app module: test-only wiring that imports
@@ -806,10 +807,10 @@ function parseScripts(text: string): Record<string, unknown> | null {
 /**
  * The rendered targets of an app declaration. Without source facts the app counts the back-end source files its own targets
  * render (the managed sign-in glue), as a check reading the disk after the targets are written does, so a render of a declaration
- * alone is already in sync with itself.
+ * alone is already in sync with itself. `pins` is the table a rendered manifest takes its versions from, the canon's when absent.
  */
 export function renderTargets(hfs: unknown, presets: Presets | null | undefined, options: {
-  sonarKey?: string | null | undefined; readTemplate?: (name: string) => string; manifest?: SlotManifest; source?: AppSourceFacts | undefined;
+  sonarKey?: string | null | undefined; readTemplate?: (name: string) => string; manifest?: SlotManifest; source?: AppSourceFacts | undefined; pins?: CanonPins | undefined;
 } = {}): RenderedTarget[] {
   const first = renderOnce(hfs, presets, options);
   if (options.source !== undefined) return first;
@@ -822,14 +823,14 @@ export function renderTargets(hfs: unknown, presets: Presets | null | undefined,
  * its folder); a scripts target also carries `scripts`, the parsed block. `sonarKey` is the key the be side's stack declaration
  * names; without one the key is the project.
  */
-function renderOnce(hfs: unknown, presets: Presets | null | undefined, { sonarKey, readTemplate = readBundled, manifest = loadSlotManifest() as SlotManifest, source }: {
-  sonarKey?: string | null | undefined; readTemplate?: (name: string) => string; manifest?: SlotManifest; source?: AppSourceFacts | undefined;
+function renderOnce(hfs: unknown, presets: Presets | null | undefined, { sonarKey, readTemplate = readBundled, manifest = loadSlotManifest() as SlotManifest, source, pins }: {
+  sonarKey?: string | null | undefined; readTemplate?: (name: string) => string; manifest?: SlotManifest; source?: AppSourceFacts | undefined; pins?: CanonPins | undefined;
 } = {}): RenderedTarget[] {
   const app = validateHfs(hfs, manifest);
   const hasTemplate = (name: string): boolean => { try { return readTemplate(name) !== undefined; } catch { return false; } };
   // The root and each side the app declares (contexts/project/shape/missing-side.yaml): an undeclared side has no managed file.
   return [APP_SCOPE, ...declaredAppSides(app)].flatMap(scope => {
-    const vars = variables(app, scope, presets, sonarKey, manifest, source);
+    const vars = variables(app, scope, presets, sonarKey, manifest, source, pins);
     const repo = scope === APP_SCOPE ? app : app.sides[scope as 'be' | 'fe'];
     const declaredTargets = targetsOf(scope, { manifest, hasTemplate, enabled: slot => declaredSlotEnabled(slot, repo), declares: side => (side === DESKTOP_SIDE ? app.desktop !== undefined : sideDeclared(app, side as ProjectSide)), needs: fact => factHolds(fact, source), feApps: app.sides.fe?.apps ?? [] });
     if (scope === APP_SCOPE && source?.badges) declaredTargets.push({ path: 'README.md', mode: 'block', markdown: true, template: 'app/readme-badges/README.md' });
@@ -916,15 +917,15 @@ export function settleSource(source: AppSourceFacts, targets: readonly RenderedT
 }
 
 /** The rendered targets of the app at `root`: its hfs.json, the Sonar key the be side's stack declaration names, the presets it installs. */
-export async function renderRepo(root: string, { presets, parseYaml, index, manifest = loadSlotManifest() as SlotManifest }: {
-  presets?: Presets | undefined; parseYaml?: ParseYaml | undefined; index?: ManagedIndex | undefined; manifest?: SlotManifest;
+export async function renderRepo(root: string, { presets, parseYaml, index, manifest = loadSlotManifest() as SlotManifest, pins }: {
+  presets?: Presets | undefined; parseYaml?: ParseYaml | undefined; index?: ManagedIndex | undefined; manifest?: SlotManifest; pins?: CanonPins | undefined;
 } = {}): Promise<{ hfs: Record<string, any>; targets: RenderedTarget[] }> { // reason: hfs is the parsed hfs.json
   const hfs = loadHfs(root, manifest);
   const sonarKey = await readDeclaredSonarKey(root, { parseYaml, fail: (message: string) => { throw new ManagedError('HFS_MANAGED_SONAR_KEY', message); } });
   const installed = presets ?? await loadPresets(root);
   const source = appSource(root, { parseYaml, index });
-  const settled = settleSource(source, renderTargets(hfs, installed, { sonarKey, manifest, source }));
-  return { hfs, targets: renderTargets(hfs, installed, { sonarKey, manifest, source: settled }) };
+  const settled = settleSource(source, renderTargets(hfs, installed, { sonarKey, manifest, source, pins }));
+  return { hfs, targets: renderTargets(hfs, installed, { sonarKey, manifest, source: settled, pins }) };
 }
 
 /** The managed files an app keeps only while a condition holds (a `managedWhen` slot): without it the check asks for their deletion, each with its reason. */

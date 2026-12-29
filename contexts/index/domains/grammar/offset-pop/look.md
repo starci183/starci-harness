@@ -65,6 +65,8 @@
 - What does an `EmptyNotice` look like? `contexts/grammar/offset-pop/look/notice.empty.yaml`
 - What does a read that failed look like? `contexts/grammar/offset-pop/look/notice.failed.yaml`
 - What does a `Toast` look like? `contexts/grammar/offset-pop/look/notice.toast.yaml`
+- What does each place of a part look like on a page? `contexts/grammar/offset-pop/look/page.place.yaml`
+- How wide does a region of a page stand? `contexts/grammar/offset-pop/look/page.width.yaml`
 - How is a bar that measures drawn? `contexts/grammar/offset-pop/look/progress.measure.yaml`
 - What does a thing look like while it loads? `contexts/grammar/offset-pop/look/progress.skeleton.yaml`
 - How does a step bar look? `contexts/grammar/offset-pop/look/progress.step-bar.yaml`

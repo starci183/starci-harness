@@ -1,0 +1,8 @@
+ask: Which states of a screen does a draft draw?
+answer: Each state is a shape of the record (`media/shape/what-is`), drawn at 1440 and 390.
+rows:
+  - { when: "a new page, or one drawn anew as a whole", then: "every state it can reach: at rest, one record open, no record yet, the first visit, filters with no match, a form with a message on a field" }
+  - { when: "a state drawn by the same parts as another", then: "no shape of its own: it goes under `covers` of that shape, and the draft shows the harder one (the message on a field, the filter without a match)" }
+  - { when: "a change of a page that stands", then: "the states the change touches, and no others" }
+  - { when: "loading, or a failed read", then: "none: neither is a shape (`media/shape/no-loading-shape`)" }
+held: [review]

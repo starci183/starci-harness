@@ -10,6 +10,7 @@ import type { LockResult } from '../scaffold/app.mjs';
 import { bundledPresets } from '../managed/index.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const DIGEST = `sha256:${'a'.repeat(64)}`;
 
@@ -84,6 +85,6 @@ test('R374 a project image the deploy renders (registry/<owner>/<project>-<name>
 
 test(`R374 a fresh app raises nothing`, (t) => {
   const lock = (root: string): LockResult => { fs.writeFileSync(path.join(root, 'package-lock.json'), '{}\n'); return { ok: true }; };
-  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, `starci-images--`), harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), lock, initGit: init });
+  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, `starci-images--`), harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), presets: bundledPresets(), lock, initGit: init });
   assert.deepEqual(stacksServiceImageFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true }), []);
 });

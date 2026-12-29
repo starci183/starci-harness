@@ -23,6 +23,7 @@ import { gitAdd, installTypeScript } from './helpers/hfs-cli-fixture.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 
 import grammarCore, { recommended as grammarRecommended } from '../../eslint-grammar/dist/index.js';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PACKAGES = path.join(HERE, '..', '..');
@@ -185,7 +186,7 @@ const unitConfig = (fe: string) => [
 ];
 
 test('the units added to a scaffolded app pass the starci-fe canon and the core Grammar rules', { timeout: 300_000 }, async (t) => {
-  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-fe-unit-app-'), harness: { version: '1.1.0-alpha.3' },
+  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-fe-unit-app-'), harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }),
     presets: bundledPresets(), lock: lockedOk, initGit: init });
   const app = path.join(root, 'fe', 'apps', 'web');
   write(path.join(app, 'src', 'hooks', 'swr', 'useQueryHandoffSwr.ts'), READ_HOOK);

@@ -18,6 +18,7 @@ import { feRoutes, importedFeatures, pageRoute, routeExclusions, routeKey } from
 import { judgedForEnv, localOnlyCodes } from '../runtime/scripts/hfs/check-env.mjs';
 import { A15_CODES } from '../runtime/scripts/hfs/rules/a15-findings.mjs';
 import { loadSlotManifest } from '../runtime/scripts/hfs/slots.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const HARNESS = { version: '1.1.0-alpha.3' };
 const lockedOk = (root: string): LockResult => {
@@ -34,7 +35,7 @@ const codes = (list: { code: string }[]): string[] => list.map((finding) => find
 function starter(t: TestContext): string {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-gallery-routes-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
-  return scaffoldApp({ name: 'demo', harness: HARNESS, into, presets: bundledPresets(), lock: lockedOk, initGit: init }).root;
+  return scaffoldApp({ name: 'demo', harness: HARNESS, pins: specPins(HARNESS), into, presets: bundledPresets(), lock: lockedOk, initGit: init }).root;
 }
 const findings = (root: string) => appGalleryFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true, all: [] });
 const explain = (route: string, area = 'agents'): string => `---\ntitle: T\nroute: ${route}\narea: ${area}\n---\n## Header\nVì sao: because\nLuật: l\nGrammar: \`Page\`\n`;

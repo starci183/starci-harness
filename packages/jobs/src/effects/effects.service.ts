@@ -82,7 +82,8 @@ export class EffectsService implements Effects {
 
     async settleIn(tx: EntityManager, key: string, result: unknown): Promise<void> {
         if (!isEffectKey(key)) throw new JobsError({ code: JOBS_ERROR_CODES.EffectKeyInvalid, params: { key } })
-        await callFunction(tx, this.#store.schema, "job_effect_settle", [key, JSON.stringify(result ?? null), null, this.#host.clock.now()])
+        const kept = await callFunction(tx, this.#store.schema, "job_effect_keep", [key, null, JSON.stringify(result ?? null), null, this.#host.clock.now(), tokenOf(key)])
+        if (kept.length === 0) throw outdated(key)
     }
 
     /** What is wrong with the call is told before anything is written or acted. */
@@ -104,7 +105,7 @@ export class EffectsService implements Effects {
             result = answer instanceof OutsideAnswer ? answer.value : answer
         } catch (cause) {
             if (isNotMade(cause)) takeBack()
-            if (effect.settle !== "confirm" && isNotMade(cause)) await callFunction(this.#store.manager, this.#store.schema, "job_effect_undo", [key, round])
+            if (effect.settle !== "confirm" && isNotMade(cause)) await callFunction(this.#store.manager, this.#store.schema, "job_effect_undo", [key, round, tokenOf(key)])
             else if (effect.settle === "person") throw new JobsError({ code: JOBS_ERROR_CODES.EffectOutcomeUnknown, params: { key }, cause })
             throw cause
         }
@@ -120,9 +121,9 @@ export class EffectsService implements Effects {
     async #settle<T>({ key, round }: ActRound, result: T, call: AnyCall<T>): Promise<T> {
         const text = JSON.stringify(result ?? null)
         const [plain, sealed] = call.secret === true ? ["null", this.#seal(key, text)] : [text, null]
-        const kept = await callFunction(this.#store.manager, this.#store.schema, "job_effect_keep", [key, round, plain, sealed, this.#host.clock.now()])
+        const kept = await callFunction(this.#store.manager, this.#store.schema, "job_effect_keep", [key, round, plain, sealed, this.#host.clock.now(), tokenOf(key)])
         if (kept.length > 0) return result
-        // a person said meanwhile what became of the act, and the job goes on in other hands
+        // the job changed hands, a person spoke, or a different answer is already kept
         this.#host.logger.warn(JOBS_LOG_EVENTS.ActAnsweredLate, { key, round })
         throw outdated(key)
     }

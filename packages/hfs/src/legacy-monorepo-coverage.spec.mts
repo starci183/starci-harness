@@ -8,10 +8,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { monorepoFindings } from '../runtime/scripts/hfs/rules/monorepo.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
-const pins = parseYaml(fs.readFileSync(new URL('../runtime/knowledge/hfs/canon-pins.yaml', import.meta.url), 'utf8')).pins;
+const pins = specPins();
 const appTemplate = fs.readFileSync(new URL('../templates/fe/app/package.json.tpl', import.meta.url), 'utf8');
 const taskGraphTemplate = fs.readFileSync(new URL('../templates/app/task-graph/turbo.json', import.meta.url), 'utf8');
 const ROOT_MANIFEST = 'package.json';
@@ -30,7 +30,7 @@ function fixture(t: TestContext, mutate?: (files: Documents) => void) {
     'hfs.json': repo,
     [ROOT_MANIFEST]: {
       name: 'demo', private: true, workspaces: ['fe/apps/*', 'fe/packages/*'],
-      packageManager: 'npm@11.6.2', devDependencies: { turbo: pins.turbo.version },
+      packageManager: 'npm@11.6.2', devDependencies: { turbo: pins['turbo']!.version },
     },
     'package-lock.json': { name: 'demo', lockfileVersion: 3, requires: true, packages: {} },
     'turbo.json': taskGraphTemplate,

@@ -16,7 +16,7 @@ const PROJECT = /^[a-z0-9][a-z0-9_-]{0,62}$/u;
 const NAME_PATTERN = /^[a-z][a-z0-9-]{0,40}$/u;
 const SQL_NAME = /^[a-z][a-z0-9_]{0,62}$/u;
 /** The generators `starci app secret init --env <env>` knows (contexts/project/secrets/dev-values.yaml: dev-only values, created once, never replaced). */
-export const GENERATORS = Object.freeze(['hex', 'base64', 'password', 'uuid', 'rsa-pem', 'ec-pem', 'ed25519-pem']);
+export const GENERATORS = Object.freeze(['hex', 'base64', 'password', 'uuid', 'rsa-pem', 'ec-pem', 'ed25519-pem', 'ai-client-key']);
 
 /** A key of a sealed member of the environment. */
 export interface CustodyRef { member: string; key: string }
@@ -93,7 +93,11 @@ export interface LocalConnectionDatabase extends LocalDatabaseCore {
   connection: string;
 }
 /** One dev-only value the owner-armed `secret init` creates once. */
-export interface CustodyGenerator extends CustodyRef { kind: string; bytes: number; publicKey: string | null }
+export interface CustodyGenerator extends CustodyRef {
+  kind: string; bytes: number; publicKey: string | null
+  /** The app the value names: an `ai-client-key` is `sk-starci-<app>-<48 hex>` (contexts/code/be/ai/virtual-key.yaml). */
+  app: string
+}
 
 /** The normalised `local` block of one environment. */
 export interface LocalBlock {
@@ -416,22 +420,23 @@ function connectionDatabasesOf(c: Collector, value: unknown, base: LocalDatabase
   return out;
 }
 
-function custodyOf(c: Collector, value: unknown): CustodyGenerator[] {
+function custodyOf(c: Collector, value: unknown, app: string): CustodyGenerator[] {
   if (value === undefined) return [];
   if (!Array.isArray(value)) { c.problem('custody', 'must be a list of generated dev values'); return []; }
   return value.map((item, index): CustodyGenerator => {
     const at = `custody[${index}]`;
-    if (!closedFields(c, at, item, ['member', 'key', 'kind', 'bytes', 'publicKey'], 'local')) return { member: '', key: '', kind: 'hex', bytes: 32, publicKey: null };
+    if (!closedFields(c, at, item, ['member', 'key', 'kind', 'bytes', 'publicKey'], 'local')) return { member: '', key: '', kind: 'hex', bytes: 32, publicKey: null, app };
     const entry = item as Record<string, unknown>;
     const base = ref(c, at, { member: entry.member, key: entry.key });
     if (!GENERATORS.includes(String(entry.kind))) c.problem(`${at}.kind`, `must be one of ${GENERATORS.join(', ')}`);
     const bytes = entry.bytes === undefined ? 32 : entry.bytes;
     if (!Number.isInteger(bytes) || (bytes as number) < 8 || (bytes as number) > 1024) c.problem(`${at}.bytes`, 'must be a whole byte count from 8 to 1024');
+    if (entry.kind === 'ai-client-key' && entry.bytes !== undefined) c.problem(`${at}.bytes`, 'is not for kind ai-client-key, whose length is fixed');
     if (entry.publicKey !== undefined) {
       if (entry.kind === 'rsa-pem' || entry.kind === 'ec-pem' || entry.kind === 'ed25519-pem') patternField(c, `${at}.publicKey`, entry.publicKey, KEY);
       else c.problem(`${at}.publicKey`, 'is only for kind rsa-pem, ec-pem or ed25519-pem');
     }
-    return { ...base, kind: String(entry.kind), bytes: bytes as number, publicKey: text(entry.publicKey) ? entry.publicKey : null };
+    return { ...base, kind: String(entry.kind), bytes: bytes as number, publicKey: text(entry.publicKey) ? entry.publicKey : null, app };
   });
 }
 
@@ -492,7 +497,7 @@ export function normalizeLocal(raw: unknown, { project, env }: { project: string
       return { name: String(value.name), keys };
     }),
     dirs: strings(c, 'dirs', entry.dirs, NAME_PATTERN),
-    custody: custodyOf(c, entry.custody),
+    custody: custodyOf(c, entry.custody, project),
     setup: listOf(c, 'setup', entry.setup, (item, index) => command(c, `setup[${index}]`, item, COMMAND, names)),
     seed: listOf(c, 'seed', entry.seed, (item, index) => command(c, `seed[${index}]`, item, SEED, names)),
     processes: listOf(c, 'processes', entry.processes, (item, index) => {

@@ -1,5 +1,11 @@
 ask: How are the pictures of a shape taken?
 answer: >-
-  The shooter of `@starci/gallery`, told to take shapes (`--shapes`), writes `<shape>.<width>.png` beside the record, git-ignored: a page whole, a block or overlay cut
-  out of its page. `--skeletons` writes `<shape>.loading.<width>.png`, for the skeleton check only. The gallery's Shape view shows them with the
+  The shooter of `@starci/gallery`, told to take shapes (`--shapes`), writes `<shape>.<width>.png` beside the record, git-ignored. A picture shows what
+  the own code of the thing draws and nothing round it (`rows`). `--skeletons` writes `<shape>.loading.<width>.png`, for the skeleton check only. The gallery's Shape view shows them with the
   review.
+rows:
+  - { when: a page, then: "its `main` to its end, as wide as its layout leaves it; no top bar, menu or bottom bar, for those are the picture of the layout" }
+  - { when: a layout, then: "the window, with what stands inside it masked by stripes" }
+  - { when: a block, then: "its own box with a small margin of the ground it lies on" }
+  - { when: "an overlay", then: "its own box from head to foot, without the page it covers" }
+  - { when: "a picture shows more than that", then: "it is taken again before its look is judged" }

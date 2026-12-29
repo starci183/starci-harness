@@ -1,6 +1,6 @@
 {
   "name": "@starci/jobs",
-  "version": "0.1.2",
+  "version": "0.1.5",
   "description": "Fenced background jobs for a StarCi NestJS back end: a transactional outbox that follows a job until it is done, a claim with a renewed lease, a retry ladder, parking and resuming, and a ledger of outside effects, on Postgres and BullMQ.",
   "keywords": [
     "jobs",
@@ -30,6 +30,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
     },
     "./migrations/*": "./migrations/*",
     "./package.json": "./package.json"

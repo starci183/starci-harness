@@ -10,9 +10,9 @@ import { ensureQueuesCli } from '../scaffold/queues-cli.mjs';
 import { skeletonOf, starterDeclaration } from '../scaffold/app.mjs';
 import { refuseUntemplatedAdapter, AdapterRefusal } from '../scaffold/scaffold-gate.mjs';
 import { derivePatternFileSlots } from '../scaffold/pattern-file-slots.mjs';
-import { bundledPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 import { openHfs } from '../runtime/scripts/hfs/slots.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const fixture = (t: TestContext, schema = 'public') => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-queue-'));
@@ -86,12 +86,12 @@ test('add queue writes the glue of @starci/jobs, its migration, a declared job a
   const window = { completedSeconds: 900, failedSeconds: 3600, doneDays: 12 };
   pkg.starci = { jobRetention: { schema: 'starci/job-retention', default: window, kinds: { receipts: window } } };
   fs.writeFileSync(packageFile, JSON.stringify(pkg));
-  const result = addKind({ repoRoot: root, noun: 'queue', name: 'send-receipt', now: () => Date.UTC(2026, 9, 24) });
+  const result = addKind({ repoRoot: root, pins: specPins(), noun: 'queue', name: 'send-receipt', now: () => Date.UTC(2026, 9, 24) });
   assert.ok(result.created.includes('be/src/modules/platform/jobs/jobs.module.ts'));
   assert.match(fs.readFileSync(path.join(root, 'be/src/modules/platform/jobs/index.ts'), 'utf8'), /^export \{ InjectQueueOutbox \} from "\.\/jobs\.decorators"$/m);
   assert.doesNotMatch(fs.readFileSync(path.join(root, 'be/src/modules/platform/jobs/index.ts'), 'utf8'), /FencedProcessor|JOB_PRUNE/, 'what no job uses yet is not handed on');
   assert.equal(result.created.some(file => file.startsWith('be/src/modules/platform/queue/')), false, 'the queue is the package, never a copy');
-  assert.deepEqual(result.created.filter(file => file.startsWith('db/')), ['db/migrations/core/20261024000000_jobs.sql', 'db/migrations/core/20261024000001_jobs-retry.sql', 'db/migrations/core/20261024000002_jobs-not-now.sql'], 'each migration of the package, in its order');
+  assert.deepEqual(result.created.filter(file => file.startsWith('db/')), ['db/migrations/core/20261024000000_jobs.sql', 'db/migrations/core/20261024000001_jobs-retry.sql', 'db/migrations/core/20261024000002_jobs-not-now.sql', 'db/migrations/core/20261024000003_jobs-nobody.sql', 'db/migrations/core/20261024000004_jobs-receipt.sql'], 'each migration of the package, in its order');
   assert.match(fs.readFileSync(path.join(root, 'be/src/modules/queues/send-receipt/send-receipt.contracts.ts'), 'utf8'), /export const SEND_RECEIPT_JOB: JobDefinition<SendReceiptPayload> = defineJob<SendReceiptPayload>/);
   assert.match(fs.readFileSync(path.join(root, 'be/src/modules/queues/send-receipt/send-receipt.queue.ts'), 'utf8'), /dedupeKey: SEND_RECEIPT_JOB\.onceKey\(payload\)/);
   assert.equal(result.created.some(file => file.endsWith('.entity.ts')), false, 'the outbox schema is SQL, never a TypeORM entity');
@@ -101,7 +101,7 @@ test('add queue writes the glue of @starci/jobs, its migration, a declared job a
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8')).sides.be.backing, ['redis']);
   const dependencies = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).dependencies;
   assert.equal(dependencies.ioredis, '5.0.0');
-  assert.equal(dependencies['@starci/jobs'], bundledPins()['@starci/jobs']!.version, 'exactly the pin of the harness');
+  assert.equal(dependencies['@starci/jobs'], specPins()['@starci/jobs']!.version, 'exactly the pin of the harness');
   assert.equal(dependencies.bullmq, undefined);
   const logging = fs.readFileSync(path.join(root, 'be', 'src', 'modules', 'platform', 'logging', 'index.ts'), 'utf8');
   assert.match(logging, /export \{ CORRELATION_RUNNER, InjectLogger, LOGGER \} from "\.\/logging\.decorators"/);
@@ -119,7 +119,7 @@ test('add queue writes the glue of @starci/jobs, its migration, a declared job a
   const hfsAfter = JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8'));
   assert.ok(hfsAfter.sides.be.apps.some((app: { name: string; kind: string }) => app.name === 'worker' && app.kind === 'worker'));
   assert.ok(hfsAfter.databases.core.apps.includes('worker'));
-  const again = addKind({ repoRoot: root, noun: 'queue', name: 'send-invoice', now: () => Date.UTC(2026, 9, 25) });
+  const again = addKind({ repoRoot: root, pins: specPins(), noun: 'queue', name: 'send-invoice', now: () => Date.UTC(2026, 9, 25) });
   assert.equal(again.created.includes('package.json'), false, 'a second queue changes no manifest');
   assert.equal(again.created.some(file => file.startsWith('db/')), false, 'and copies no second migration');
   assert.match(fs.readFileSync(retention, 'utf8'), /"receipts": .*doneDays: 12/);
@@ -153,18 +153,20 @@ test('add job stands on @starci/jobs without a schedule of its own, and the queu
   for (const file of ['correlation.policy.ts', 'correlation.port.ts']) fs.writeFileSync(path.join(platform, 'logging', file), 'export {}\n');
   fs.writeFileSync(path.join(platform, 'logging', 'logging.decorators.ts'), 'export const LOGGER = 1\nexport const InjectLogger = 1\nexport const CORRELATION_RUNNER = 1\nexport const InjectCorrelationRunner = 1\n');
 
-  const result = addKind({ repoRoot: root, noun: 'job', name: 'send-receipt', now: () => Date.UTC(2026, 9, 24) });
+  const result = addKind({ repoRoot: root, pins: specPins(), noun: 'job', name: 'send-receipt', now: () => Date.UTC(2026, 9, 24) });
   const deps = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).dependencies;
   assert.equal(deps['@nestjs/schedule'], undefined);
   assert.equal(deps.cron, undefined);
 
-  const [migration = '', retry = '', notNow = ''] = ['20261024000000_jobs', '20261024000001_jobs-retry', '20261024000002_jobs-not-now'].map((name) => fs.readFileSync(path.join(root, `db/migrations/core/${name}.sql`), 'utf8'));
+  const [migration = '', retry = '', notNow = '', nobody = '', receipt = ''] = ['20261024000000_jobs', '20261024000001_jobs-retry', '20261024000002_jobs-not-now', '20261024000003_jobs-nobody', '20261024000004_jobs-receipt'].map((name) => fs.readFileSync(path.join(root, `db/migrations/core/${name}.sql`), 'utf8'));
   assert.doesNotMatch(migration, /job_ticks|job_tick_claim/);
   assert.match(migration, /create or replace function shop\.job_prune_by_kind/);
   assert.match(migration, /create table shop\.queue/);
-  for (const text of [migration, retry, notNow]) assert.doesNotMatch(text, /@@|\bpublic\./, 'the schema of the database, never a fixed one');
+  for (const text of [migration, retry, notNow, nobody, receipt]) assert.doesNotMatch(text, /@@|\bpublic\./, 'the schema of the database, never a fixed one');
   assert.match(retry, /create or replace function shop\.job_retry/);
   assert.match(notNow, /create or replace function shop\.job_put_back/);
+  assert.match(receipt, /create or replace function shop\.job_effect_keep/);
+  assert.match(nobody, /create index queue_unsent_idx on shop\.queue/);
   const worker = fs.readFileSync(path.join(root, 'be/apps/worker/src/compose/platform.ts'), 'utf8');
   assert.equal(worker.split('schema: "shop"').length, 2, 'the worker names it to the jobs');
   assert.match(worker, /\.\.\.options\.jobs,/);
@@ -187,10 +189,10 @@ test('add job stands on @starci/jobs without a schedule of its own, and the queu
 
 test('add worker scaffolds the worker app and is idempotent on repeat', (t) => {
   const root = fixture(t);
-  const first = addKind({ repoRoot: root, noun: 'worker', name: 'worker' });
+  const first = addKind({ repoRoot: root, pins: specPins(), noun: 'worker', name: 'worker' });
   assert.ok(first.created.includes('be/apps/worker/src/main.ts'));
   assert.ok(first.created.includes('be/apps/worker/Dockerfile'));
-  const second = addKind({ repoRoot: root, noun: 'worker', name: 'worker' });
+  const second = addKind({ repoRoot: root, pins: specPins(), noun: 'worker', name: 'worker' });
   assert.deepEqual(second.created, []);
 });
 

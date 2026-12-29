@@ -16,10 +16,10 @@ const truth = (ask: string): string => `ask: ${ask}\nanswer: Yes.\n`
 
 /** A small and a large domain, and the way into both. */
 const GREEN: Files = {
-    "ui/about.yaml": "holds: what a screen holds\nnot: how a component looks (grammar)\n",
+    "ui/about.yaml": "holds: what a screen holds\ntype: law\nnot: how a component looks (grammar)\n",
     "ui/state/about.yaml": "holds: what a region shows while it waits\n",
     "ui/state/wait.yaml": truth("Does a wait keep its size?"),
-    "code/about.yaml": "holds: how code is written\n",
+    "code/about.yaml": "holds: how code is written\ntype: law\n",
     "code/be/about.yaml": "holds: the server\n",
     "code/be/error/about.yaml": "holds: what is thrown\n",
     "code/be/data/about.yaml": "holds: what is stored\n",
@@ -50,6 +50,7 @@ const faults = (files: Files): string[] => inTree(files, (tree, flows) => judgeI
 void test("main.md leads a job to its flow and its domains, names the hooks with their case, and says what a domain is not", () => {
     const main = pagesOf({}).get("index/main.md") ?? ""
     assert.match(main, /## By job\n- When you write a server: \[back-end\]\(\.\.\/\.\.\/flows\/back-end\.yaml\), then \[code\]\(domains\/code\.md\), \[ui\]\(domains\/ui\.md\)\n## Hooks\n- One of them opens and closes a stage that changes files: \[worktree\]\(\.\.\/\.\.\/hooks\/worktree\.yaml\) when files change\n## By domain\n/)
+    assert.match(main, /## By domain\n### law: [^\n]*`strict`[^\n]*\n- \[ui\]/)
     assert.match(main, /- \[ui\]\(domains\/ui\.md\): what a screen holds\. Not: how a component looks \(grammar\)/)
 })
 
@@ -86,7 +87,23 @@ void test("a folder without its about.yaml is refused, the domain too", () => {
 
 void test("a page too long to read whole is refused: main.md, a domain, a folder", () => {
     const many = (count: number, make: (at: string) => readonly [string, string]): Files => Object.fromEntries(Array.from({ length: count }, (_, at) => make(String(at))))
-    assert.match(faults(many(40, (at) => [`${BESIDE}/flows/j${at}.yaml`, `when: you do ${at}\nguideline:\n  - { know: a, where: ui, missing: stop }\nsteps: [{ do: it }]\n`])).join("\n"), /^index index\/main\.md has \d+ lines and may have 40/)
+    assert.match(faults(many(40, (at) => [`${BESIDE}/flows/j${at}.yaml`, `when: you do ${at}\nguideline:\n  - { know: a, where: ui, missing: stop }\nsteps: [{ do: it }]\n`])).join("\n"), /^index index\/main\.md has \d+ lines and may have 42/)
     assert.match(faults(many(61, (at) => [`ui/r${at}.yaml`, truth(`Is ${at} right?`)])).join("\n"), /^index index\/domains\/ui\.md has 62 lines and may have 60/)
     assert.match(faults(many(81, (at) => [`ui/state/r${at}.yaml`, truth(`Is ${at} right?`)])).join("\n"), /^index index\/domains\/ui\/state\.md has 82 lines and may have 80/)
+})
+
+void test("the domains stand in groups by their type, and a page says its type, a folder with another one on its line", () => {
+    const creative: Files = { "creative/about.yaml": "holds: how to make what is left free\ntype: creative\n", "creative/words.yaml": truth("How are words made?") }
+    const main = pagesOf(creative).get("index/main.md") ?? ""
+    assert.match(main, /### law: [^\n]*\n(?:- [^\n]*\n)+### creative: [^\n]*`zone`[^\n]*\n- \[creative\]/)
+    assert.doesNotMatch(main, /### model/)
+    const small = pagesOf({ "ui/state/about.yaml": "holds: the states\ntype: model\n" }).get("index/domains/ui.md") ?? ""
+    assert.match(small, /^# ui\n\n<!--[^\n]*-->\n\nType: law/)
+    assert.match(small, /## state \(model\): the states/)
+})
+
+void test("the folders of one part of a domain stand law, model, creative, each with its type when they differ", () => {
+    const many = (folder: string): Files => Object.fromEntries(Array.from({ length: 30 }, (_, at) => [`code/be/${folder}/t${String(at)}.yaml`, truth(`Is ${folder} ${String(at)} right?`)]))
+    const domain = pagesOf({ "code/be/bold/about.yaml": "holds: free\ntype: creative\n", "code/be/copy/about.yaml": "holds: to copy\ntype: model\n", ...many("bold"), ...many("copy") }).get("index/domains/code.md") ?? ""
+    assert.match(domain, /- \[be\/data\]\([^)]*\) \(law\): [^\n]*\n- \[be\/error\]\([^)]*\) \(law\): [^\n]*\n- \[be\/copy\]\([^)]*\) \(model\): to copy\n- \[be\/bold\]\([^)]*\) \(creative\): free/)
 })

@@ -10,6 +10,7 @@ import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { feStackAllowlistFindings } from '../runtime/scripts/hfs/rules/fe-stack.mjs';
 import { byCodeUnit } from '../runtime/scripts/lib/list.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 // FE_STACK_FORBIDDEN (rules/fe-stack.mts): a front-end manifest never declares a package contexts/package/stack/fe.yaml lists under a
 // concern's `forbids`. The fe side judges every package.json it holds; the app root's one
@@ -28,7 +29,7 @@ const tree = (t: TestContext, files: Record<string, unknown>) => {
   }
   return dir;
 };
-const stack = (repoRoot: string, files: string[]) => checkRepo({ repoRoot, declaration: app(), files, tree: false }).findings.filter((f) => f.code === 'FE_STACK_FORBIDDEN');
+const stack = (repoRoot: string, files: string[]) => checkRepo({ repoRoot, pins: specPins(), declaration: app(), files, tree: false }).findings.filter((f) => f.code === 'FE_STACK_FORBIDDEN');
 
 test('FE_STACK_FORBIDDEN: the canonical libraries of every concern raise nothing, in the apps, the packages and the app root', (t) => {
   const files = {
@@ -166,7 +167,7 @@ test(`FE_STACK_UNLISTED reads reasoned extras from the declared fe side`, t => {
     'fe/apps/web/package.json': product({ dependencies: { ...dependencies(core), [name]: '1.0.0', 'undeclared-reader': '1.0.0', urql: '1.0.0' } }),
   };
   const root = tree(t, files);
-  const findings = checkRepo({ repoRoot: root, declaration, files: Object.keys(files), tree: false }).findings;
+  const findings = checkRepo({ repoRoot: root, pins: specPins(), declaration, files: Object.keys(files), tree: false }).findings;
   assert.ok(!findings.some(finding => finding.code === 'HFS_DECLARATION_INVALID'));
   assert.deepEqual(findings.filter(finding => finding.code === 'FE_STACK_UNLISTED').map(finding => finding.dependency), ['undeclared-reader']);
   assert.deepEqual(findings.filter(finding => finding.code === 'FE_STACK_FORBIDDEN').map(finding => finding.dependency), ['urql']);
@@ -177,7 +178,7 @@ test(`FE_STACK_UNLISTED uses the resolved side when hfs.json is supplied in memo
   declaration.sides.fe = { ...FE, extraPackages: [{ name: 'product-reader', reason: 'Read the product data format' }] };
   const files = { 'fe/apps/web/package.json': product({ dependencies: { ...dependencies(core), 'product-reader': '1.0.0' } }) };
   const root = tree(t, files);
-  const findings = checkRepo({ repoRoot: root, declaration, files: Object.keys(files), tree: false }).findings;
+  const findings = checkRepo({ repoRoot: root, pins: specPins(), declaration, files: Object.keys(files), tree: false }).findings;
   assert.deepEqual(findings.filter(finding => ['HFS_DECLARATION_INVALID', 'FE_STACK_UNLISTED'].includes(finding.code)), []);
 });
 

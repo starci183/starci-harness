@@ -11,6 +11,7 @@ import { scaffoldApp } from '../scaffold/app.mjs';
 import type { LockResult } from '../scaffold/app.mjs';
 import { addApp } from '../scaffold/add-app.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const HARNESS = { version: '1.1.0-alpha.3' };
 
@@ -23,7 +24,7 @@ const lockedOk = (root: string): LockResult => {
 function starter(t: TestContext): string {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-add-app-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
-  return scaffoldApp({ name: 'demo', harness: HARNESS, into, presets: bundledPresets(), lock: lockedOk, initGit: init }).root;
+  return scaffoldApp({ name: 'demo', harness: HARNESS, pins: specPins(HARNESS), into, presets: bundledPresets(), lock: lockedOk, initGit: init }).root;
 }
 
 const refusedWith = (code: string) => (error: unknown) => error instanceof Error && (error as Error & { code?: string }).code === code;

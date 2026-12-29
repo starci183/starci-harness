@@ -2,10 +2,10 @@
 //   BE_CLI_REQUIRED       a back end that declares a connection (it has migrations to run) or tracks an ops command (src/features/cli/)
 //                         declares exactly one app of kind cli, named cli (be/apps/cli), and tracks its image be/apps/cli/Dockerfile:
 //                         one image, run as `cli <group> <command>`. An app of kind cli with another name, or a second one, is refused.
-//   BE_CLI_CLIENT         an app of kind client-cli is a command line a user installs from npm and runs on their own machine: hfs.json
+//   BE_CLI_CLIENT         an app of kind client-cli is a command line a user installs and runs on their own machine: hfs.json
 //                         declares its `package` and `bin` (no other app kind does, and no two client clis share either), its commands
 //                         live in its own feature root be/src/features/client-cli/<app>/ (every folder there is a declared client cli),
-//                         and be/apps/<app>/ tracks package.json (that name, that bin on dist/apps/<app>/src/main.js, not private,
+//                         and be/apps/<app>/ tracks package.json (that name, that bin on dist/apps/<app>/src/main.js, private only for archiveServer,
 //                         files holding dist, a version, every dependency one the app root pins at the same version) and
 //                         tsconfig.build.json (it emits into dist/ the import closure of src/main.ts alone). A client cli that declares
 //                         `"bundle": true` ships one self-contained file instead: bundle.mts beside its manifest bundles that tsc output
@@ -16,6 +16,7 @@
 // Paths are app-relative; the cli apps and the cli feature roots are read from the slot manifest through the resolver.
 import { byCodeUnit } from '../../lib/list.mjs';
 import { found, readJson } from './read.mjs';
+import { archiveProblems } from './client-archive.mjs';
 import type { Parsed, Repo, Resolver } from './rule-types.mjs';
 
 const CLI_REQUIRED = 'BE_CLI_REQUIRED';
@@ -111,7 +112,12 @@ function manifestProblems(app: Parsed, manifest: Record<string, unknown>, rootPi
   if (app.package !== undefined && manifest.name !== app.package) bad.push(`its name is ${JSON.stringify(manifest.name)}; hfs.json declares the package ${app.package}`);
   const bin = manifest.bin;
   if (app.bin !== undefined && !(isRecord(bin) && Object.keys(bin).length === 1 && plain(bin[app.bin]) === entry)) bad.push(`its bin is ${JSON.stringify(bin)}; hfs.json declares the command ${app.bin}, so bin is { "${app.bin}": "${entry}" }`);
-  if (manifest.private === true) bad.push('it is private; a client cli is published to npm');
+  if (app.archiveServer !== undefined) {
+    if (manifest.private !== true) bad.push('a server-distributed client must set private to true');
+    const prepack = `node ../../../scripts/build-${app.name}.mts`;
+    if (!isRecord(manifest.scripts) || manifest.scripts.prepack !== prepack) bad.push(`the private client must set prepack to "${prepack}"`);
+    if (isRecord(bin) && bin[app.bin] !== entry) bad.push(`the archive entry must be exactly "${entry}"`);
+  } else if (manifest.private === true) bad.push('it is private; a client cli is published to npm unless archiveServer names its HTTP server');
   if (typeof manifest.version !== 'string' || !/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(manifest.version)) bad.push('it has no semver version');
   const shipped = bundled ? [CLIENT_OUT, CLIENT_BUNDLE_OUT] : [CLIENT_OUT];
   if (!(Array.isArray(manifest.files) && manifest.files.some((item) => shipped.includes(plain(item))))) bad.push(bundled
@@ -180,10 +186,13 @@ export function cliFindings({ repoRoot, files, repo, resolver }: { repoRoot?: st
   const onBe = files.filter((file: string) => file.startsWith('be/')).map((file: string) => file.slice('be/'.length));
   const tracked = new Set(onBe);
   const clients = be.apps.filter((app: Parsed) => app.kind === CLIENT_KIND);
+  const trackedApp = new Set(files);
   return [
     ...opsFindings({ be, onBe, tracked, beResolver }),
     ...clientDeclarationFindings(be),
     ...clientRootFindings({ clients, onBe, beResolver }),
     ...clientPackageFindings({ clients, tracked, repoRoot }),
+    ...clients.filter((app: Parsed) => app.archiveServer !== undefined).flatMap((app: Parsed) =>
+      archiveProblems(app, be.apps, trackedApp, repoRoot).map(problem => found(CLI_CLIENT, problem.path, problem.message, { app: app.name }))),
   ];
 }

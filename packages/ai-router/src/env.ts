@@ -1,9 +1,9 @@
 import { readFile } from "node:fs/promises"
-import { matchesOf } from "./config.ts"
+import { prune, pruneDefaults } from "./config.ts"
 import { AiRouterError } from "./errors.ts"
-import type { KeyQuota, MountedKeySpec } from "./gateway/keys.ts"
+import type { KeyQuota, MountedKeySpec, MountedNames } from "./gateway/keys.ts"
 import { PROVIDER_PRESETS } from "./providers.ts"
-import type { CandidateRef, KeyConfig, ModelConfig, ModelPolicy, PoolConfig, ProviderBudget, ProviderConfig, ProviderKind } from "./types.ts"
+import type { KeyConfig, ModelConfig, ModelPolicy, PoolConfig, ProviderBudget, ProviderConfig, ProviderKind } from "./types.ts"
 
 /**
  * The canonical env naming of upstream keys (docs/design.md, "Config from env"). For a provider whose prefix is `P`:
@@ -124,28 +124,6 @@ export function providersFromEnv(specs: readonly EnvProviderSpec[], env: EnvSour
     return out
 }
 
-function isTier(entry: CandidateRef | readonly CandidateRef[]): entry is readonly CandidateRef[] {
-    return Array.isArray(entry)
-}
-
-/** A policy cut down to the candidates the present providers serve; null when nothing it names is left. */
-function prune(config: PoolConfig, policy: ModelPolicy): ModelPolicy | null {
-    const served = (ref: CandidateRef): boolean => matchesOf(config, ref).length > 0
-    if (policy.candidates !== undefined) {
-        const tiers = policy.candidates
-            .map((entry) => (isTier(entry) ? entry.filter(served) : served(entry) ? entry : null))
-            .filter((entry): entry is CandidateRef | CandidateRef[] => entry !== null && (!isTier(entry) || entry.length > 0))
-        return tiers.length === 0 ? null : { ...policy, candidates: tiers }
-    }
-    const fallbacks = policy.fallbacks?.filter((model) => served({ model }))
-    const kept = { ...policy, ...(fallbacks === undefined ? {} : { fallbacks }) }
-    if (policy.model === undefined || served({ model: policy.model })) return kept
-    // The preferred model's provider has no key: its first served fallback leads, unless the profile is pinned.
-    const [first, ...rest] = fallbacks ?? []
-    if (first === undefined || policy.pinned === true) return null
-    return { ...kept, model: first, fallbacks: rest }
-}
-
 /**
  * A pool from env: the providers that have keys, and every profile cut down to the candidates they serve, so an app
  * declares every provider it may use and deploys with the keys it has. A profile left with nothing is refused, naming
@@ -157,13 +135,13 @@ export function poolFromEnv<P extends string = string>(spec: EnvPoolSpec<P>, env
     if (providers.length === 0) throw configError(`no provider has a key in env: set one of ${expected}`)
     const { defaults: declaredDefaults, profiles: declaredProfiles, ...settings } = { ...spec, providers }
     const served: PoolConfig = settings
-    // A default that names nothing served is dropped, not kept to fail validation.
-    const defaults = declaredDefaults === undefined ? null : prune(served, declaredDefaults)
-    const pool: PoolConfig<P> = { ...settings, ...(defaults === null ? {} : { defaults }) }
+    // A default that names nothing served loses those names, not to fail validation.
+    const defaults = declaredDefaults === undefined ? undefined : pruneDefaults(served, declaredDefaults)
+    const pool: PoolConfig<P> = { ...settings, ...(defaults === undefined ? {} : { defaults }) }
     if (declaredProfiles === undefined) return pool
     const profiles: Record<P, ModelPolicy> = { ...declaredProfiles }
     for (const [name, policy] of Object.entries<ModelPolicy>(declaredProfiles)) {
-        const kept = prune(served, policy)
+        const kept = prune(served, policy, declaredDefaults)
         if (kept === null) throw configError(`profile "${name}" has no candidate whose provider has a key: set one of ${expected}`)
         Object.assign(profiles, { [name]: kept })
     }
@@ -174,10 +152,10 @@ export function poolFromEnv<P extends string = string>(spec: EnvPoolSpec<P>, env
 export interface VirtualKeyEnvSpec {
     /** The label in the secret, `sk-starci-<label>-...`. */
     readonly label: string
-    /** Default `["work", "embed"]`. */
-    readonly profiles?: readonly string[]
-    /** Exact catalog model ids the key may name besides its profiles. Default none. */
-    readonly models?: readonly string[]
+    /** Default `["work", "embed"]`. A function is read at each request, as on `MountedKeySpec`. */
+    readonly profiles?: MountedNames
+    /** Exact catalog model ids the key may name besides its profiles. Default none. A function, as `profiles`. */
+    readonly models?: MountedNames
     readonly quota?: KeyQuota
     readonly owner?: string
     /** Default `STARCI_AI_KEY`; `<name>_FILE` is read when the variable itself is unset. */

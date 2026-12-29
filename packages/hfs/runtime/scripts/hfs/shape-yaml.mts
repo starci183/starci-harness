@@ -36,7 +36,7 @@ const NO_SHAPE = /(?:^|-)(?:loading|skeleton|error|failed|offline|not-found)$/u;
 const AT = /^\/\S*$/u;
 const PICTURE = /^[a-z0-9]+(?:-[a-z0-9]+)*\.(?:1440|390)$/u;
 const WIDTHS = ['1440', '390'] as const;
-/** A choice as a record names it (contexts/ui/think/cite-choice.yaml). Its form alone is judged: the package carries no `contexts/ui`, so whether the choice and its row exist is read by the reviewer. */
+/** A choice as a record names it (contexts/ui/think/cite-choice.yaml). Its form alone is judged: the package carries no `contexts/ui`, so whether the choice and its row exist is judged by `starci check shape-pick`. */
 const CHOICE = /^[a-z0-9-]+\.choose\.[a-z0-9-]+:[a-z0-9-]+$/u;
 /** The `pick` of a part no row fits; its `why` says so. */
 const NO_ROW = 'none';

@@ -83,3 +83,8 @@ void test("the registry's listing is read from its packument: each version with 
     assert.deepEqual(await registryPeerLine(CORE, port), { "0.37.38": { [HFS]: "~6.7.0" }, "0.37.2": {} })
     assert.equal(await registryPeerLine(HFS, port), undefined)
 })
+
+void test("a dev build nobody else admits is mended by publishing both in one run, not by raising a range", () => {
+    const verdict = judgePeerLine([{ package: HFS, version: "6.8.5-dev.1", peers: {} }], PEERERS, registry({ [CORE]: { "0.37.38": { [HFS]: "~6.8.0" } } }))
+    assert.match(verdict.refused[0] ?? "", /publish both in one run \(--package @starci\/hfs --package @starci\/eslint-grammar\)/u)
+})

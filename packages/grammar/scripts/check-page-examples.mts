@@ -1,9 +1,9 @@
 /**
- * Keeps the model pages of contexts/grammar/<family>/page true to the files in src/stories/pages/<family>, which an agent opens and copies from. It fails
+ * Keeps the model pages of contexts/grammar/<family>/models true to the files in src/stories/pages/<family>, which an agent opens and copies from. It fails
  * when a page file stands in no `code`, a `code` or a picture has no file, a picture is named nowhere, a page has no story, or a page imports something an
  * app cannot: `node scripts/check-page-examples.mts [family]`. How an import reads in an app is contexts/grammar/rule/map/map.example-import.yaml.
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
 
@@ -39,14 +39,14 @@ const compare = (named: ReadonlySet<string>, there: readonly string[], where: st
 
 for (const family of readdirSync(EXAMPLES).filter((name) => wanted.length === 0 || wanted.includes(name))) {
     const docs = join(ROOT, "contexts", "grammar", family)
-    const where = `contexts/grammar/${family}/page/`
-    const pages = readdirSync(join(docs, "page")).filter((file) => file.endsWith(".yaml")).map((file) => (parseYaml(read(join(docs, "page", file))) as { readonly data?: ModelPage }).data ?? {})
+    const models = join(docs, "models")
+    const where = `contexts/grammar/${family}/models/`
+    const pages = readdirSync(models).filter((file) => file.endsWith(".yaml")).map((file) => (parseYaml(read(join(models, file))) as { readonly data?: ModelPage }).data ?? {})
     const files = readdirSync(join(EXAMPLES, family)).filter((file) => file.endsWith(".tsx"))
     compare(new Set(pages.flatMap((page) => page.code ?? [])), files.map((file) => `packages/grammar/src/stories/pages/${family}/${file}`), where)
 
-    const pictures = join(docs, "pages")
     const shown = pages.flatMap((page) => page.pictures ?? []).flatMap(({ says: _says, ...widths }) => Object.values(widths))
-    compare(new Set(shown), existsSync(pictures) ? readdirSync(pictures) : [], where)
+    compare(new Set(shown), readdirSync(models).filter((file) => file.endsWith(".webp")), where)
 
     for (const [, page] of read(join(EXAMPLES, family, "index.ts")).matchAll(/\b(\w+Page)\b/gu)) if (!stories.includes(`<${String(page)} `)) problems.push(`${String(page)} of pages/${family} has no story in PageExamples*.stories.tsx`)
 

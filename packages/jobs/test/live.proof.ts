@@ -239,10 +239,12 @@ void describe("the state of a job, pushed and followed, on a real Postgres and R
         child.once("exit", () => { gone = true })
         await write(api)
         await until("the worker is gone", () => gone, 60_000)
-        const pushed = [...client.states]
-        assert.ok(!pushed.includes("done"), "its last frame was never sent")
-        assert.ok(pushed.includes("running"), "the frames of another process do arrive")
+        assert.equal(await done(), 1, "the worker committed before it died")
+        // The first catch-up read can beat the exit notification. Only the Redis subscription knows what was pushed.
+        await until("the worker's running frame arrives over Redis", () => hub.received.some(({ state }) => state === "running"))
         await until("the client sees the end", () => client.states.at(-1) === "done", 20_000)
+        assert.ok(!hub.received.some(({ state }) => state === "done"), "its last frame was never sent")
+        assert.equal(client.states.filter((state) => state === "done").length, 1)
         assert.equal(client.jobs.size, 1)
     })
 

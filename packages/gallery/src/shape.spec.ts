@@ -6,7 +6,7 @@ import path from "node:path"
 import { test } from "node:test"
 import { loadGallery } from "./load.ts"
 import { readShapes, shapeShot, shapeStatus } from "./shape.ts"
-import { discoverShapes, shapeJobs, withMargin } from "./shooter/shapes.ts"
+import { discoverShapes, overlayAlone, shapeJobs, withMargin } from "./shooter/shapes.ts"
 
 const RECORD = `schema: 2
 kind: block
@@ -72,6 +72,13 @@ test("a shape is shot at its address with its sample; a skeleton is shot only wh
 
 test("the margin never leaves the page", () => {
     assert.deepEqual(withMargin({ x: 10, y: 100, width: 380, height: 50 }, 390, 844), { x: 0, y: 76, width: 390, height: 98 })
+})
+
+test("an overlay is its own box, and what it covers is not drawn", () => {
+    assert.deepEqual(withMargin({ x: 928.4, y: 0, width: 511.6, height: 900 }, 1440, 900, 0), { x: 928, y: 0, width: 512, height: 900 })
+    const style = overlayAlone("[role=dialog],[role=menu]")
+    assert.match(style, /body \* \{ visibility: hidden/u)
+    assert.match(style, /:is\(\[role=dialog\],\[role=menu\]\) \* \{ visibility: visible/u)
 })
 
 test("a record is read by its parts and shot with its samples, and its review is kept", () => {

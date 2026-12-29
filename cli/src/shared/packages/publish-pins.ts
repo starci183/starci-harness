@@ -178,11 +178,11 @@ export const pinDataEdit = (pinsFor: (text: string) => ReadonlyMap<string, strin
     return pins.size === 0 ? undefined : pinnedData(text, pins, rangesToo)
 }
 
-/** The pin data texts a package folder tracks (its copy ships them): every tracked file named PIN_DATA_FILE, outside node_modules. */
+/** The pin data texts a package's copy ships: every tracked file named PIN_DATA_FILE, outside node_modules and outside `fixtures/`, whose tables belong to the specs. */
 export const pinDataTexts = (dir: string): string[] => {
     const listed = captureGitSync(["ls-files", "-z", "--", "."], dir)
     if (listed.exitCode !== 0) return []
-    return nulPaths(listed.stdout).filter((file) => isPinData(file) && !file.split("/").includes("node_modules")).map((file) => readFileSync(join(dir, file), "utf8"))
+    return nulPaths(listed.stdout).filter((file) => isPinData(file) && !file.split("/").some((part) => part === "node_modules" || part === "fixtures")).map((file) => readFileSync(join(dir, file), "utf8"))
 }
 
 /** The pin data rows a copy moved, `name a -> b`, for the report. Pure. */

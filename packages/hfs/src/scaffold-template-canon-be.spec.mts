@@ -24,6 +24,7 @@ import { init } from '../runtime/scripts/api/git/init.mjs';
 import { gitAdd, installTypeScript } from './helpers/hfs-cli-fixture.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 import { loadHfs, starciBeConfig } from '../../eslint-canon-be/dist/index.js';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const HFS = path.resolve(import.meta.dirname, '..');
 const KIT = path.resolve(HFS, '..', 'jest-preset');
@@ -108,8 +109,8 @@ const addJob = (root: string) => {
   const production = path.join(root, '.starcistacks/prod/app/infra/swarm/stack.yaml');
   const worker = '  worker:\n    image: "demo/worker:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"\n    networks: [app]\n';
   fs.writeFileSync(production, fs.readFileSync(production, 'utf8').replace(/\nnetworks:\n/u, `\n${worker}networks:\n`));
-  addKind({ repoRoot: root, noun: 'cli', name: 'migrate' });
-  const { created } = addKind({ repoRoot: root, noun: 'job', name: 'digest' });
+  addKind({ repoRoot: root, pins: specPins(), noun: 'cli', name: 'migrate' });
+  const { created } = addKind({ repoRoot: root, pins: specPins(), noun: 'job', name: 'digest' });
   const composition = path.join(root, 'be/apps/worker/src/compose/jobs.ts');
   fs.writeFileSync(composition, `import { DigestQueueModule } from "@features/jobs/digest"\n${fs.readFileSync(composition, 'utf8').replace('=> []', '=> [DigestQueueModule.register({})]')}`);
   return created
@@ -158,7 +159,7 @@ const addTable = (root: string) => {
 };
 
 test(`the skeleton's platform capabilities pass the starci-be canon`, { timeout: 300_000 }, async (t) => {
-  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-template-canon-be-'), harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), lock: lockedOk, initGit: init });
+  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-template-canon-be-'), harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), presets: bundledPresets(), lock: lockedOk, initGit: init });
   assert.equal(fs.existsSync(path.join(root, 'be', ENTITY_BASE)), false, 'a starter carries no entity base: no starter table extends it (R25)');
   assertConnectRetry(fs.readFileSync(path.join(root, 'be', 'src/modules/platform/database/database.module.ts'), 'utf8'));
   addTable(root);

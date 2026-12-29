@@ -1,0 +1,28 @@
+ask: How does the app read what the model answers?
+answer: "Always with `.stream(input, { signal })`, also when nobody watches: the client adds the pieces up with `concat` and reads the text and
+  `finish_reason` from the sum, the usage from the last piece that carries one. The app parses the text itself."
+data: |
+  /** The whole answer of one call; one that ends without its reason was cut on the way and may have been paid. */
+  async #collect(pieces: AsyncIterable<AIMessageChunk>): Promise<ModelAnswer> {
+      let whole: AIMessageChunk | undefined
+      let usage: ModelUsage | undefined
+      for await (const piece of pieces) {
+          whole = whole === undefined ? piece : whole.concat(piece)
+          usage = usageOf(piece) ?? usage // response_metadata.usage; it is {} on a piece without one
+      }
+      const finish: unknown = whole?.response_metadata.finish_reason
+      if (whole === undefined || typeof finish !== "string") throw new AiError({ code: AiErrorCode.Cut })
+      return { text: whole.text, finish, usage }
+  }
+rows:
+  - { when: "`finish_reason` is missing at the end", then: "the answer was cut: an error that says it may have been paid, never a success" }
+  - { when: "`finish_reason` is `length`", then: "the answer is not whole, even when it parses" }
+  - { when: the text does not fit the schema, then: "a failure that carries the text and the usage: the tokens were paid" }
+  - { when: "the caller goes on after a failure: it repairs, it books", then: "the client may answer a typed outcome in place of an error; each row here keeps a kind of its own" }
+  - { when: a time limit, then: "the `signal`; the `timeout` of the client ends with the first piece" }
+never:
+  - "`.invoke()` on a model, or `withStructuredOutput`"
+  - "the usage of the sum: `concat` adds up every usage it meets"
+why: "`invoke` gives back a cut answer as a success, and throws on broken JSON without the text and the tokens that were paid."
+held: [ review ]
+see: [ code/be/ai/chain, code/be/ai/client, code/be/typing/zod ]

@@ -24,7 +24,8 @@ const DEPTH = "contexts/ui/structure/surface/depth.yaml"
 
 /** A tree of truths in which nothing is wrong. */
 const GREEN: Files = {
-    "contexts/grammar/about.yaml": "holds: how each component looks\nfamilies: [core, offset-pop]\n",
+    "contexts/grammar/about.yaml": "holds: how each component looks\ntype: law\nfamilies: [core, offset-pop]\n",
+    "contexts/creative/about.yaml": "holds: how to make what is left free\ntype: creative\n",
     [CARD]: "ask: What belongs to Card in every family?\ndata:\n  title: Card\n  renderers: [SurfaceCard]\n  variants:\n    kind: { chosenBy: the app }\nheld: [starci-grammar/card-is-object]\n",
     [LAW]: "ask: Does a card cast a shadow?\nanswer: No.\ndata:\n  role: card\n  measure: { kind: style, select: .card, metric: shadow, op: '=', value: none }\n  owner: grammar/role/card\n",
     [GAP]: "ask: Which gap parts two cards?\nanswer: \"The place decides, as `ui/structure/surface/depth:grid` says.\"\nrows:\n  - { when: in a grid, then: \"16\" }\nwhy: The eye groups by nearness.\nheld: [DNA-COMMON-CARD-FLAT, R12]\nsee: [grammar/role/card, ui/structure]\n",
@@ -156,7 +157,7 @@ void test("a flow, a hook and the head of a folder name in their words only what
     only(changed(HOOK, "do: open a worktree", 'do: "open one: `lane/open`"'), "truth-see", HOOK, /names lane\/open/)
     only(changed(HOOK, "stopped: leave the worktree", 'stopped: "leave it (`flows/gone`)"'), "truth-see", HOOK, /names flows\/gone/)
     only(changed(HARNESS, "do: write it", 'do: "close it as `hooks/gone.yaml` says"'), "truth-see", HARNESS, /names hooks\/gone\.yaml/)
-    only({ "contexts/lane/about.yaml": 'holds: "lanes, first `lane/gone`"\n' }, "truth-see", "contexts/lane/about.yaml", /names lane\/gone/)
+    only({ "contexts/lane/about.yaml": 'holds: "lanes, first `lane/gone`"\ntype: law\n' }, "truth-see", "contexts/lane/about.yaml", /names lane\/gone/)
     only(changed(HARNESS, "do: write it", 'do: "look in `grammar/<family>/gone`"'), "truth-see", HARNESS, /names grammar\/<family>\/gone/)
     for (const there of ["lane/land/landing", "lane/land", "grammar/<family>/look", "grammar/<family>/look/button.kind", "flows/harness", "hooks/worktree.yaml", "hooks/swr", "release/candidate-<version>"]) assert.deepEqual(judged(changed(HARNESS, "do: write it", `do: "write it (\`${there}\`)"`)), [], there)
 })
@@ -204,8 +205,11 @@ void test("a flow or a hook sends its reader only to what is there: a folder wit
     only({ "flows/design.yaml": design, ...changed(HARNESS, "steps:", "after: [design]\nsteps:") }, "flow", "flows/design.yaml", /one of them comes first/)
 })
 
-void test("a guideline leads to a rule, never to a guide of creative/", () => {
+void test("a guideline leads to a rule, never to a folder of type creative, whatever its domain", () => {
     only(changed(HARNESS, "where: lane/land", "where: creative"), "flow", HARNESS, /leads to a rule/)
+    const free: Files = { "contexts/grammar/core/creative/about.yaml": "holds: what is left free\ntype: creative\n", "contexts/grammar/core/creative/page.yaml": "ask: How is a page made?\nanswer: Freely.\n" }
+    for (const where of ["grammar/core/creative", "grammar/<family>/creative"]) only({ ...free, ...changed(HARNESS, "where: lane/land", `where: ${where}`) }, "flow", HARNESS, /leads to a rule/)
+    assert.deepEqual(judged({ ...free, ...changed(HARNESS, "where: lane/land", "where: grammar/<family>") }), [])
 })
 
 void test("a step and a `cli` call only commands and flags of this build", () => {
@@ -263,9 +267,22 @@ void test("a truth names no command, in a field or in a comment, but for harness
     const verbs = [GATE, verb(["npm", "install"], "read")]
     for (const said of ["`starci lane gate x --push`", "starci lane", "`lane gate --push`", "`npx starci-harness lane gate`"]) only(changed(LAND, "commit the change", `"${said}"`), "command-in-truth", LAND, /only flows\/ and hooks\/ call a command/, verbs)
     only(changed(LAND, "commit the change", "commit the change # then lane gate, `lane gate`"), "command-in-truth", LAND, /`lane gate`/, verbs)
-    only({ "contexts/lane/about.yaml": "holds: what `starci lane gate` does\n" }, "command-in-truth", "contexts/lane/about.yaml", /starci lane gate/, verbs)
+    only({ "contexts/lane/about.yaml": "holds: what `starci lane gate` does\ntype: law\n" }, "command-in-truth", "contexts/lane/about.yaml", /starci lane gate/, verbs)
     for (const said of ["the lane gate holds it", "`npm install`", "the starci harness", "`@starci/lane gate`"]) assert.deepEqual(judged(changed(LAND, "commit the change", `"${said}"`), verbs), [], said)
     const own = "contexts/harness/cli/groups.yaml"
     assert.deepEqual(judged({ [own]: "ask: What does a group hold?\nanswer: \"The commands of one thing, as `starci lane gate`.\"\n" }), [])
     only({ [own]: "ask: What does a group hold?\nanswer: \"The commands of one thing, as `starci lane shut`.\"\n" }, "command-unknown", own, /no command has that name/)
+})
+
+void test("a folder has one of three types, its folders below inherit it, and inside creative/ there is no other", () => {
+    const head = (type: string): string => `holds: a folder\n${type === "" ? "" : `type: ${type}\n`}`
+    const at = (folder: string): string => `contexts/${folder}/about.yaml`
+    const typed = (folder: string, type: string, more: Files = {}): Files => ({ [at(folder)]: head(type), ...more })
+    assert.deepEqual(judged(typed("ui", "law", typed("ui/state", "model", typed("grammar/core", "", typed("grammar/core/creative", "creative"))))), [])
+    only(typed("ui", ""), "truth-form", at("ui"), /names no type.*law, model, creative/)
+    only(typed("ui", "rule"), "truth-form", at("ui"), /type rule.*law, model, creative/)
+    only(typed("ui", "law", typed("ui/state", "law")), "truth-form", at("ui/state"), /inherits/)
+    only(typed("grammar/core/models", "law"), "truth-form", at("grammar/core/models"), /inherits/)
+    only(typed("creative", "law"), "truth-form", at("creative"), /creative\/ is of type creative/)
+    only(typed("creative/words", "model"), "truth-form", at("creative/words"), /creative\/ is of type creative/)
 })

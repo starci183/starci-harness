@@ -12,12 +12,13 @@ import { bundledPresets } from '../managed/index.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
 import { addKind } from '../scaffold/add.mjs';
 import { entriesForContract, readTree } from '../scaffold/add-plan.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const app = (t: TestContext, contract: 'graphql' | 'rest'): string => {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), `hfs-add-api-${contract}-`));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
   return scaffoldApp({
-    name: 'demo', into, harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), sides: ['be'], contract,
+    name: 'demo', into, harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), presets: bundledPresets(), sides: ['be'], contract,
     lock: (dir: string) => { fs.writeFileSync(path.join(dir, 'package-lock.json'), '{}\n'); return { ok: true as const }; }, initGit: init,
   }).root;
 };
@@ -29,7 +30,7 @@ const addOrders = (root: string, noun: 'api' | 'webhook' = 'api') => {
   fs.writeFileSync(path.join(domain, 'orders.module.ts'), 'export class OrdersModule {}\n');
   fs.writeFileSync(path.join(domain, 'index.ts'), 'export { OrdersModule } from "./orders.module"\n');
   fs.writeFileSync(path.join(domain, 'orders.service.ts'), 'export class OrdersService {}\n');
-  return addKind({ repoRoot: root, noun, name: 'orders', options: { service: 'OrdersService=@modules/domain/orders' } });
+  return addKind({ repoRoot: root, pins: specPins(), noun, name: 'orders', options: { service: 'OrdersService=@modules/domain/orders' } });
 };
 const FEATURE = 'be/src/features/api/orders';
 

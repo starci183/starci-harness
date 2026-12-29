@@ -1,11 +1,13 @@
 ask: Under which version does the local registry hold a package?
 answer: >-
-  A package of the harness only under a `-dev.N` version: a release number is filled by npm's publish alone, or this machine would keep other
-  contents under it. An app's own package under the version committed in git. Two contents never share a version.
+  A package of the harness under `X.Y.Z-dev.N`: `package.json` keeps `X.Y.Z`, the publish takes the next free N, and a copy is never replaced, since a
+  lockfile somewhere may hold it. An app's own package under the version committed in git. Two contents never share a version.
 rows:
-  - { when: "a harness package's version has no prerelease", then: "refused `PUBLISH_LOCAL_VERSION_PLAIN`: give it `-dev.N`" }
-  - { when: "npm serves the version of a harness package", then: "refused `PUBLISH_LOCAL_VERSION_TAKEN`: the registry hands out npm's" }
+  - { when: "a harness package's `package.json` itself holds `-dev.N`", then: "it counts as its release `X.Y.Z` and still gets the next free N" }
+  - { when: "npm serves `X.Y.Z` of a harness package with another `starciSource` digest", then: "refused `PUBLISH_LOCAL_VERSION_TAKEN`: raise the version" }
+  - { when: "another publish took the number a moment ago", then: "the next free one is taken; `PUBLISH_LOCAL_NUMBER_TAKEN` when that does not end, then run it again" }
   - { when: "npm does not serve an app package's version, or serves it with the same `starciSource` digest", then: it is published }
   - { when: "npm serves an app package's version with another digest", then: "refused `PUBLISH_LOCAL_VERSION_TAKEN`: raise the version" }
-  - { when: a rebuild of the same version, then: "it replaces the registry's copy (unpublish, then publish)" }
-held: ["PUBLISH_LOCAL_VERSION_TAKEN", "PUBLISH_LOCAL_VERSION_PLAIN"]
+  - { when: a rebuild of the same version of an app package, then: "it replaces the registry's copy (unpublish, then publish)" }
+held: ["PUBLISH_LOCAL_VERSION_TAKEN", "PUBLISH_LOCAL_NUMBER_TAKEN"]
+see: [package/registry/publish-when]

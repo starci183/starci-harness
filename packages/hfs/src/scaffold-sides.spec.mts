@@ -17,6 +17,7 @@ import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { scaffoldSides } from './main.mjs';
 import type { ProjectSide } from '../runtime/scripts/hfs/project-sides.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const HARNESS = { version: '1.1.0-alpha.3' };
 const lockedOk = (root: string): LockResult => {
@@ -28,8 +29,8 @@ const lockedOk = (root: string): LockResult => {
 function starter(t: TestContext, sides?: readonly ProjectSide[], contract?: 'graphql' | 'rest'): { root: string; files: string[]; codes: string[] } {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-scaffold-sides-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
-  const { root, files } = scaffoldApp({ name: 'demo', harness: HARNESS, into, presets: bundledPresets(), lock: lockedOk, initGit: init, ...(sides ? { sides } : {}), ...(contract ? { contract } : {}) });
-  const codes = checkRepo({ repoRoot: root, harness: HARNESS, files }).findings.filter((finding) => finding.level === 'error').map((finding) => finding.code);
+  const { root, files } = scaffoldApp({ name: 'demo', harness: HARNESS, pins: specPins(HARNESS), into, presets: bundledPresets(), lock: lockedOk, initGit: init, ...(sides ? { sides } : {}), ...(contract ? { contract } : {}) });
+  const codes = checkRepo({ repoRoot: root, harness: HARNESS, pins: specPins(HARNESS), files }).findings.filter((finding) => finding.level === 'error').map((finding) => finding.code);
   return { root, files, codes };
 }
 const read = (root: string, file: string): string => fs.readFileSync(path.join(root, ...file.split('/')), 'utf8');
@@ -49,7 +50,7 @@ test('--without names the sides a new project leaves out: a comma list of be, fe
 test('the scaffold refuses an empty side set and a rest contract without be', (t) => {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-scaffold-sides-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
-  const refused = (sides: readonly ProjectSide[], contract?: 'rest') => assert.throws(() => scaffoldApp({ name: 'demo', harness: HARNESS, into, presets: bundledPresets(), lock: lockedOk, initGit: init, sides, ...(contract ? { contract } : {}) }),
+  const refused = (sides: readonly ProjectSide[], contract?: 'rest') => assert.throws(() => scaffoldApp({ name: 'demo', harness: HARNESS, pins: specPins(HARNESS), into, presets: bundledPresets(), lock: lockedOk, initGit: init, sides, ...(contract ? { contract } : {}) }),
     (error: unknown) => error instanceof ScaffoldError && error.code === 'HFS_SCAFFOLD_SIDES');
   refused([]);
   refused(['fe', 'packages'], 'rest');
@@ -103,6 +104,6 @@ test('--without fe --contract rest: a be+packages project whose api app is rest,
 test('R399 at the check: a declared side whose folder tracks nothing is red', (t) => {
   const { root, files } = starter(t, ['be', 'packages'], 'rest');
   const without = files.filter((file) => !file.startsWith('packages/'));
-  const codes = checkRepo({ repoRoot: root, harness: HARNESS, files: without }).findings.map((finding) => finding.code);
+  const codes = checkRepo({ repoRoot: root, harness: HARNESS, pins: specPins(HARNESS), files: without }).findings.map((finding) => finding.code);
   assert.ok(codes.includes('HFS_SIDE_FOLDER_MISSING'));
 });

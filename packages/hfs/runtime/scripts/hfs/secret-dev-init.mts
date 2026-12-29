@@ -18,6 +18,7 @@ export function generateValues(entry: CustodyGenerator, random: (bytes: number) 
   if (entry.kind === "base64") return { [entry.key]: random(entry.bytes).toString("base64") };
   if (entry.kind === "password") return { [entry.key]: random(entry.bytes).toString("base64url") };
   if (entry.kind === "uuid") return { [entry.key]: randomUUID() };
+  if (entry.kind === "ai-client-key") return { [entry.key]: `sk-starci-${entry.app}-${random(24).toString("hex")}` };
   if (entry.kind === "rsa-pem" || entry.kind === "ec-pem" || entry.kind === "ed25519-pem") {
     const pair = entry.kind === "rsa-pem"
       ? generateKeyPairSync("rsa", { modulusLength: 2048, privateKeyEncoding: { type: "pkcs8", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } })

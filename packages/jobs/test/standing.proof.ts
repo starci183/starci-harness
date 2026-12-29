@@ -31,9 +31,9 @@ void describe("since when a job stands, and when it is due, on a real Postgres a
         apps.push(made)
         return made
     }
-    /** An app with one job written, whose worker takes nothing by itself: the proof claims. */
+    /** The proof drives claims and sweeps. A worker starts the sweep scheduler even with no application queues. */
     const byHand = async (): Promise<JobsApp> => {
-        const made = await app({ queues: { only: ["none"] } }).runs(MAIL, () => Promise.resolve()).start()
+        const made = await app().start("client")
         await made.write(QUEUE, {})
         return made
     }
@@ -98,6 +98,19 @@ void describe("since when a job stands, and when it is due, on a real Postgres a
         await worker.claims.complete(writeOf(job))
         assert.equal(await sinceOf(worker), undefined)
         assert.deepEqual(await store.admin(`select parked_since from ${store.schema}.jobs where kind = $1`, [QUEUE]), [{ parked_since: null }])
+    })
+
+    void it("a retry after the sweep keeps the original wait and does not hand the job back twice", async () => {
+        const worker = await byHand()
+        const first = await stop(worker, "away")
+        clock.pass(DAY)
+        const id = await idOf()
+        assert.equal((await worker.claims.resume({ sweep: "build-1" })).length, 1)
+        assert.equal(await store.manager.transaction((tx) => worker.retries.retryById(tx, id, { by: "anna" })), "running")
+        isAt(await sinceOf(worker), first)
+        const counts = await store.admin(`select q.resume_count as queued, j.resume_count as claimed
+            from ${store.schema}.queue q join ${store.schema}.jobs j on j.job_key = q.id::text where q.id = $1`, [id])
+        assert.deepEqual(counts, [{ queued: 1, claimed: 1 }])
     })
 
     for (const door of ["the retry of the app", "the resume by its id"] as const) {

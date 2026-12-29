@@ -6,12 +6,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { canonPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 import type { LockResult } from '../scaffold/app.mjs';
 import { bundledPresets } from '../managed/index.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const REPOSITORY = path.resolve(import.meta.dirname, '..', '..', '..');
 
@@ -21,7 +21,7 @@ const lockedOk = (root: string): LockResult => {
 };
 
 const starter = (t: Parameters<typeof mkdtemp>[0]) =>
-  scaffoldApp({ name: 'demo', into: mkdtemp(t, 'hfs-next-i18n-'), harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), lock: lockedOk, initGit: init }).root;
+  scaffoldApp({ name: 'demo', into: mkdtemp(t, 'hfs-next-i18n-'), harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), presets: bundledPresets(), lock: lockedOk, initGit: init }).root;
 
 const read = (root: string, ...parts: string[]): string => fs.readFileSync(path.join(root, ...parts), 'utf8').replace(/^\uFEFF/, '');
 
@@ -36,8 +36,8 @@ const STACK_BUILDERS = /\b(?:defineRouting|createNavigation|getRequestConfig|cre
 
 test('the starter describes its languages with defineI18n and builds the proxy, request config and locale read through @starci/next-i18n', (t) => {
   const root = starter(t);
-  const pin = canonPins()['@starci/next-i18n'];
-  assert.ok(pin, 'the canon pins name @starci/next-i18n');
+  const pin = specPins()['@starci/next-i18n'];
+  assert.ok(pin, 'the pins name @starci/next-i18n');
   const web = path.join(root, 'fe', 'apps', 'web');
   assert.equal(manifest(root, 'fe', 'apps', 'web', 'package.json').dependencies['@starci/next-i18n'], pin.version);
   assert.match(read(web, 'src', 'modules', 'i18n', 'routing.ts'), /defineI18n\(/u);
@@ -45,12 +45,6 @@ test('the starter describes its languages with defineI18n and builds the proxy, 
   assert.match(read(web, 'src', 'modules', 'i18n', 'request.ts'), /createRequestConfig\(i18n/u);
   assert.match(read(web, 'src', 'app', '[locale]', 'layout.tsx'), /createReadLocaleSegment\(i18n\)/u);
   for (const [file, text] of sources(path.join(web, 'src'))) assert.doesNotMatch(text, STACK_BUILDERS, file);
-});
-
-test('the pin of @starci/next-i18n names the folder and the version of the package', () => {
-  const pin = canonPins()['@starci/next-i18n'];
-  assert.equal(pin?.source, 'packages/next-i18n/package.json');
-  assert.equal(pin?.version, JSON.parse(fs.readFileSync(path.join(REPOSITORY, 'packages', 'next-i18n', 'package.json'), 'utf8')).version);
 });
 
 test('R59 lists the rule that refuses an app-built stack, and the i18n concern of the stack names the package', () => {

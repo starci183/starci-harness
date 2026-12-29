@@ -1,6 +1,6 @@
 export { AiRouterModule } from "./ai-router.module.ts"
 export type { AiRouterModuleExtras, AiRouterRegisterAsyncOptions, AiRouterRegisterOptions } from "./ai-router.module-definition.ts"
-export type { AiRouterHandlers, AiRouterModuleOptions } from "./ai-router.options.ts"
+export type { AiRouterHandlers, AiRouterLiveOptions, AiRouterModuleOptions, AiRouterStaticOptions } from "./ai-router.options.ts"
 export { AiRouterService } from "./ai-router.service.ts"
 export { AI_ROUTER, getAiRouterServiceToken, getAiRouterToken, InjectAiRouter, InjectAiRouterService } from "./ai-router.tokens.ts"
 export { AI_ROUTER_GATEWAY, AiRouterGatewayModule, getAiRouterGatewayToken, InjectAiRouterGateway } from "./ai-router-gateway.module.ts"

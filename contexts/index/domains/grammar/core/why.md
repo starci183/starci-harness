@@ -10,4 +10,5 @@
 - Why is the ground grey and the surface white? `contexts/grammar/core/why/ground.yaml`
 - Why is the motion of Core calm? `contexts/grammar/core/why/motion.yaml`
 - Which file of the package holds what of Core? `contexts/grammar/core/why/owners.yaml`
+- What differs between a phone and a wide screen on a Core page? `contexts/grammar/core/why/phone.differs.yaml`
 - Why does every corner come from one token? `contexts/grammar/core/why/radius.yaml`

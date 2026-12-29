@@ -110,16 +110,35 @@ const answers = async (attempt: () => Promise<unknown>): Promise<boolean> => {
     }
 }
 
-/** Starts the servers of one proof file. */
-export const startWorld = async (): Promise<ProofWorld> => {
+/** A Redis of a proof, and how it goes. */
+export interface ProofBroker extends ProofRedis {
+    /** Stops it and removes its container. */
+    stop(): Promise<void>
+}
+
+/** Starts the Redis alone, for a proof that needs no database. */
+export const startRedis = async (): Promise<ProofBroker> => {
     await sweep()
-    const [postgres, redis] = await Promise.all([
-        start(POSTGRES_IMAGE, 5432, ["--env", `POSTGRES_PASSWORD=${PASSWORD}`], ["-c", "fsync=off"]),
-        start(REDIS_IMAGE, 6379, [], ["redis-server", "--save", "", "--appendonly", "yes", "--appendfsync", "everysec"]),
-    ])
+    const redis = await start(REDIS_IMAGE, 6379, [], ["redis-server", "--save", "", "--appendonly", "yes", "--appendfsync", "everysec"])
     const client = new Redis({ host: "127.0.0.1", port: redis.port, maxRetriesPerRequest: null })
     client.on("error", () => undefined)
     await until("Redis answers", () => answers(() => client.ping()))
+    return {
+        host: "127.0.0.1",
+        port: redis.port,
+        client,
+        stop: async () => {
+            client.disconnect()
+            await docker("rm", "--force", "--volumes", redis.id)
+        },
+    }
+}
+
+/** Starts the servers of one proof file. */
+export const startWorld = async (): Promise<ProofWorld> => {
+    const redis = await startRedis()
+    const { client } = redis
+    const postgres = await start(POSTGRES_IMAGE, 5432, ["--env", `POSTGRES_PASSWORD=${PASSWORD}`], ["-c", "fsync=off"])
     // The image starts Postgres once to set it up and again to serve: the second start is the one that listens on the port.
     await until("Postgres answers", () => answers(async () => { await (await connect(postgres.port, "postgres", "postgres")).destroy() }), 60_000)
     const root = await connect(postgres.port, "postgres", "postgres")
@@ -152,8 +171,8 @@ export const startWorld = async (): Promise<ProofWorld> => {
         stop: async () => {
             for (const store of stores) await store.close()
             await root.destroy()
-            client.disconnect()
-            await docker("rm", "--force", "--volumes", postgres.id, redis.id)
+            await redis.stop()
+            await docker("rm", "--force", "--volumes", postgres.id)
         },
     }
 }

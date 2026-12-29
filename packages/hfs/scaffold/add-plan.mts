@@ -12,6 +12,7 @@ import { queuesCliNotes } from './queues-cli.mjs';
 import { isMigrationName, migrationStamp } from '../runtime/scripts/hfs/rules/database-migrations.mjs';
 import { patternFilePath } from './pattern-file-slots.mjs';
 import { contractOf, type ContractKind } from '../runtime/scripts/hfs/contract-kind.mjs';
+import type { CanonPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 
 const KEBAB = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const VARIABLE = /<([A-Za-z][A-Za-z0-9]*)>/g;
@@ -62,6 +63,7 @@ export interface AddInput {
   readonly repoRoot: string;
   readonly options: Readonly<Record<string, unknown>>;
   readonly now: () => number;
+  readonly pins: CanonPins | undefined;
 }
 
 /** The input with the declaration, manifest and ruleParams entry resolved. */
@@ -104,10 +106,10 @@ export function readAddContext(input: AddInput): AddContext {
 }
 
 /** The built-in migrate and seed groups come from its one CLI bootstrap, without a second instance tree. */
-export function addBuiltinCli({ noun, name, repo, repoRoot, manifest }: Pick<AddContext, 'noun' | 'name' | 'repo' | 'repoRoot' | 'manifest'>): { created: string[], registered: { patterns: string[], kinds: string[] }, notes: string[] } | null {
+export function addBuiltinCli({ noun, name, repo, repoRoot, manifest, pins }: Pick<AddContext, 'noun' | 'name' | 'repo' | 'repoRoot' | 'manifest' | 'pins'>): { created: string[], registered: { patterns: string[], kinds: string[] }, notes: string[] } | null {
   if (noun !== 'cli' || !['migrate', 'seed'].includes(name)) return null;
   if (repo.sides.be.apps.some((app: { kind: string }) => app.kind === 'cli')) throw new ScaffoldError('HFS_ADD_EXISTS', `the cli already carries its built-in ${name} group`);
-  const created = ensureCliApp({ root: repoRoot, manifest, repo });
+  const created = ensureCliApp({ root: repoRoot, manifest, repo, pins });
   return { created, registered: { patterns: [], kinds: ['cli'] }, notes: [CLI_INSTALL, ...queuesCliNotes(created)] };
 }
 

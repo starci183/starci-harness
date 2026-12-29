@@ -15,6 +15,7 @@ import { loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs
 import { imageFiles, renderTargets, type ResolvedApp } from '../managed/index.mjs';
 import type { DeclaredStack } from '../managed/stack-images.mjs';
 import { APP, PRESETS, cleanup, gitAdd, writeCleanRepo } from './helpers/hfs-cli-fixture.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 // reason: the stub carries only the facts the workflow templates read.
 type AppSource = NonNullable<NonNullable<Parameters<typeof renderTargets>[2]>['source']>;
@@ -61,7 +62,7 @@ for (const [name, stack] of Object.entries(VARIANTS)) {
     const files = execFileSync('git', ['-C', dir, 'ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean);
     assert.deepEqual(deployScanFindings({ repoRoot: dir, files, repo: { kind: 'app' } } as never).map((finding) => `${finding.code} ${finding.path}`), [], 'the deployment scan');
     // CI_DECLARATION_DRIFT compares the workflows with the fixture app's own declaration, which is not the stack stubbed here: an artifact of the fixture, no rule of the templates.
-    const found = checkRepo({ repoRoot: dir, files, tree: false }).findings.filter((finding) => finding.code !== 'CI_DECLARATION_DRIFT' && finding.path !== undefined && (finding.path.startsWith('.github/workflows/') || dockerfiles.includes(finding.path)));
+    const found = checkRepo({ repoRoot: dir, pins: specPins(), files, tree: false }).findings.filter((finding) => finding.code !== 'CI_DECLARATION_DRIFT' && finding.path !== undefined && (finding.path.startsWith('.github/workflows/') || dockerfiles.includes(finding.path)));
     assert.deepEqual(found.map((finding) => `${finding.code} ${finding.path}`), []);
   });
 }

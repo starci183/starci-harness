@@ -60,10 +60,20 @@ export interface KeySpec {
  * writes it to the store. The secret is `sk-starci-<label>-` and at least 32 more letters, digits, `_` or `-`; the key
  * changes by changing the secret (or the bindings) and redeploying.
  */
-export interface MountedKeySpec extends KeySpec {
+export interface MountedKeySpec extends Omit<KeySpec, "profiles" | "models"> {
     /** The secret, or a function read once at startup; only its SHA-256 is kept. */
     readonly secret: string | (() => string)
+    /**
+     * The profiles the key may call. A function is read at each request and each listing, and its names are not checked
+     * against the pool; one that throws, or answers anything but a list of names, binds the key to nothing that time.
+     */
+    readonly profiles?: MountedNames
+    /** The models the key may call directly, as `profiles`. */
+    readonly models?: MountedNames
 }
+
+/** The names a mounted key is bound to: a list, or a function that answers the list of the moment. */
+export type MountedNames = readonly string[] | (() => readonly string[])
 
 /** The bindings of a key an update may change; the label and the secret stay. */
 export type KeyPatch = Omit<KeySpec, "label">
@@ -301,11 +311,22 @@ function bool(value: boolean | undefined, field: string, fallback: boolean): boo
 
 /** What a `KeyAdmin` is built with. */
 export interface KeyAdminOptions {
-    /** With a catalog, a key may only name the pool's profiles and models. */
-    readonly catalog?: RouterCatalog
+    /**
+     * With a catalog, a key may only name the pool's profiles and models. A function is the catalog of a pool that
+     * changes: a created or updated key is checked against it then, a mounted key not at all.
+     */
+    readonly catalog?: RouterCatalog | (() => RouterCatalog)
     readonly clock?: () => number
     /** Keys mounted from secrets the app holds, resolved in memory and never written to the store. */
     readonly mounted?: readonly MountedKeySpec[]
+    /** Told when a mounted key's `profiles` or `models` function throws or answers no list of names. */
+    readonly onError?: (error: unknown) => void
+}
+
+/** What a mounted key's names are read from at each use; absent: the list given at the start. */
+interface Followed {
+    readonly profiles?: () => readonly string[]
+    readonly models?: () => readonly string[]
 }
 
 /** Reads a mounted key's secret once and checks its shape; a refusal names the label, never the value. */
@@ -329,19 +350,23 @@ function mountedSecret(spec: MountedKeySpec, label: string): string {
 export class KeyAdmin {
     readonly store: KeyStore
     readonly #clock: () => number
-    readonly #profiles: ReadonlySet<string> | null
-    readonly #models: ReadonlySet<string> | null
+    readonly #catalog: KeyAdminOptions["catalog"]
     /** The mounted keys by the hash of their secret, and by id; the secret itself is not kept. */
     readonly #mountedByHash = new Map<string, StoredKey>()
     readonly #mountedById = new Map<string, StoredKey>()
+    /** The mounted keys, by id, whose names are functions, and the keys handed out bound to nothing because one failed. */
+    readonly #followed = new Map<string, Followed>()
+    readonly #unbound = new WeakSet<StoredKey>()
+    readonly #onError: KeyAdminOptions["onError"]
 
     /** Binds the admin to a store and resolves the mounted keys; an invalid or duplicated mounted key throws a `MountedKeyError`. */
     constructor(store: KeyStore, options: KeyAdminOptions = {}) {
         this.store = store
         this.#clock = options.clock ?? Date.now
-        const catalog = options.catalog
-        this.#profiles = catalog === undefined ? null : new Set(catalog.profiles.map((profile) => profile.name))
-        this.#models = catalog === undefined ? null : new Set(catalog.models.flatMap((model) => [model.id, ...model.aliases]))
+        this.#catalog = options.catalog
+        this.#onError = options.onError
+        // A pool that changes may not hold today what a mounted key names.
+        const atStart = typeof options.catalog === "function" ? undefined : options.catalog
         const now = this.#clock()
         for (const spec of options.mounted ?? []) {
             // Mounted keys may arrive from config, so their types are checked, not trusted.
@@ -352,7 +377,10 @@ export class KeyAdmin {
             const secret = mountedSecret(spec, label)
             let bindings: Pick<VirtualKey, "owner" | "profiles" | "models" | "allowFallback" | "quota" | "enabled">
             try {
-                bindings = this.#bindings(spec, null)
+                const { profiles, models, ...rest } = spec
+                const followed: Followed = { ...(typeof profiles === "function" ? { profiles } : {}), ...(typeof models === "function" ? { models } : {}) }
+                if (followed.profiles !== undefined || followed.models !== undefined) this.#followed.set(id, followed)
+                bindings = this.#bindings({ ...rest, ...(typeof profiles === "function" || profiles === undefined ? {} : { profiles }), ...(typeof models === "function" || models === undefined ? {} : { models }) }, null, atStart, this.#followed.has(id))
             } catch (error) {
                 throw new MountedKeyError("invalid", label, `mounted key "${label}": ${error instanceof Error ? error.message : "invalid bindings"}`)
             }
@@ -386,12 +414,47 @@ export class KeyAdmin {
         return { secret, hash: hashSecret(secret), hint: `sk-starci-${label}-...${secret.slice(-4)}` }
     }
 
-    #bindings(spec: KeyPatch, base: VirtualKey | null): Pick<VirtualKey, "owner" | "profiles" | "models" | "allowFallback" | "quota" | "enabled"> {
+    #now(): RouterCatalog | undefined {
+        return typeof this.#catalog === "function" ? this.#catalog() : this.#catalog
+    }
+
+    /** The key with the names of the moment; one whose function fails is bound to nothing, never to what it was before. */
+    #current(key: StoredKey): StoredKey {
+        const followed = this.#followed.get(key.id)
+        if (followed === undefined || key.mounted !== true) return key
+        const answer = (read: (() => readonly string[]) | undefined, listed: readonly string[], field: string): readonly string[] => {
+            if (read === undefined) return listed
+            const value: unknown = read()
+            if (Array.isArray(value)) return names(value as string[], field, null)
+            // An async function is no list either; its own failure must not go unhandled.
+            if (value instanceof Promise) value.catch(() => undefined)
+            throw invalid(`${field} must be a list of names`)
+        }
+        try {
+            return { ...key, profiles: answer(followed.profiles, key.profiles, "profiles"), models: answer(followed.models, key.models, "models") }
+        } catch {
+            // The function's own failure may quote what it read, so it is not carried.
+            this.#onError?.(new KeyAdminError("invalid", `mounted key "${key.label}": its profiles or models function failed or answered no list of names`))
+            const bound: StoredKey = { ...key, profiles: [], models: [] }
+            this.#unbound.add(bound)
+            return bound
+        }
+    }
+
+    /** True for a key `authenticate` answered bound to nothing because its `profiles` or `models` function failed. */
+    bindingFailed(key: StoredKey): boolean {
+        return this.#unbound.has(key)
+    }
+
+    #bindings(spec: KeyPatch, base: VirtualKey | null, catalog: RouterCatalog | undefined, followed = false): Pick<VirtualKey, "owner" | "profiles" | "models" | "allowFallback" | "quota" | "enabled"> {
+        const knownProfiles = catalog === undefined ? null : new Set(catalog.profiles.map((profile) => profile.name))
+        const knownModels = catalog === undefined ? null : new Set(catalog.models.flatMap((model) => [model.id, ...model.aliases]))
         const owner = spec.owner ?? base?.owner ?? null
         if (owner !== null && (typeof owner !== "string" || owner.length > 200)) throw invalid("owner must be a string of at most 200 characters")
-        const profiles = spec.profiles === undefined && base !== null ? base.profiles : names(spec.profiles, "profiles", this.#profiles)
-        const models = spec.models === undefined && base !== null ? base.models : names(spec.models, "models", this.#models)
-        if (profiles.length === 0 && models.length === 0) throw invalid("a key needs at least one profile or model it may call")
+        const profiles = spec.profiles === undefined && base !== null ? base.profiles : names(spec.profiles, "profiles", knownProfiles)
+        const models = spec.models === undefined && base !== null ? base.models : names(spec.models, "models", knownModels)
+        // Names that follow the app may be none at the start.
+        if (!followed && profiles.length === 0 && models.length === 0) throw invalid("a key needs at least one profile or model it may call")
         return {
             owner,
             profiles,
@@ -423,7 +486,7 @@ export class KeyAdmin {
             id: `key_${randomBytes(8).toString("hex")}`,
             label: spec.label,
             hint: issued.hint,
-            ...this.#bindings(spec, null),
+            ...this.#bindings(spec, null, this.#now()),
             createdAt: this.#clock(),
             rotatedAt: null,
             revokedAt: null,
@@ -435,12 +498,12 @@ export class KeyAdmin {
 
     /** Lists every key, mounted and stored, oldest first. */
     async list(): Promise<VirtualKey[]> {
-        return [...this.#mountedById.values(), ...(await this.store.list())].sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id)).map(publicKey)
+        return [...[...this.#mountedById.values()].map((key) => this.#current(key)), ...(await this.store.list())].sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id)).map(publicKey)
     }
 
     /** Reads one key. */
     async get(id: string): Promise<VirtualKey> {
-        return publicKey(await this.#find(id))
+        return publicKey(this.#current(await this.#find(id)))
     }
 
     /** Revokes a key for good: its secret answers 401 from now on. Revoking twice is a no-op. */
@@ -466,7 +529,7 @@ export class KeyAdmin {
     async update(id: string, patch: KeyPatch): Promise<VirtualKey> {
         const key = await this.#changeable(id)
         if (key.revokedAt !== null) throw new KeyAdminError("revoked", `key "${id}" is revoked`)
-        const updated: StoredKey = { ...key, ...this.#bindings(patch, key) }
+        const updated: StoredKey = { ...key, ...this.#bindings(patch, key, this.#now()) }
         await this.store.put(updated)
         return publicKey(updated)
     }
@@ -491,13 +554,14 @@ export class KeyAdmin {
             totals.latencyMs += row.latencyMs
             for (const [outcome, count] of Object.entries(row.outcomes)) outcomes[outcome] = (outcomes[outcome] ?? 0) + count
         }
-        return { key: publicKey(key), from, to, rows, totals: { ...totals, outcomes } }
+        return { key: publicKey(this.#current(key)), from, to, rows, totals: { ...totals, outcomes } }
     }
 
     /** The mounted or stored key a secret names, or undefined; the caller decides what a revoked or disabled key means. */
     async authenticate(secret: string): Promise<StoredKey | undefined> {
         if (!secret.startsWith("sk-starci-")) return undefined
         const hash = hashSecret(secret)
-        return this.#mountedByHash.get(hash) ?? this.store.byHash(hash)
+        const mounted = this.#mountedByHash.get(hash)
+        return mounted === undefined ? this.store.byHash(hash) : this.#current(mounted)
     }
 }

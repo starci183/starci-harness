@@ -82,7 +82,7 @@ export function keysOf(provider: ProviderConfig): readonly KeyConfig[] {
 
 /** True for a provider of kind `local`: a self-hosted endpoint. */
 export function isLocal(provider: ProviderConfig): boolean {
-    return presetOf(provider).local
+    return provider.kind === "local"
 }
 
 /** The providers a list of candidates can resolve to, narrowed to `only` when the policy restricts its providers. */
@@ -153,9 +153,10 @@ function isRefList(entry: CandidateRef | readonly CandidateRef[]): entry is read
     return Array.isArray(entry)
 }
 
-function validatePolicy(config: PoolConfig, policy: ModelPolicy, where: string): void {
+/** Refuses a policy that is wrong; `absent` builds the refusal of a model or provider the pool does not hold. */
+function validatePolicy(config: PoolConfig, policy: ModelPolicy, where: string, absent: (message: string) => AiRouterError = configError): void {
     for (const name of [policy.model, ...(policy.fallbacks ?? [])]) {
-        if (name !== undefined && !knownModel(config, name)) throw configError(`${where} names model "${name}", which no provider serves`)
+        if (name !== undefined && !knownModel(config, name)) throw absent(`${where} names model "${name}", which no provider serves`)
     }
     const tiers = candidateTiers(policy)
     if (tiers !== null) {
@@ -164,8 +165,8 @@ function validatePolicy(config: PoolConfig, policy: ModelPolicy, where: string):
         tiers.forEach((tier, index) => {
             if (tier.length === 0) throw configError(`${where}.candidates[${String(index)}] is an empty tier`)
             for (const ref of tier) {
-                if (ref.provider !== undefined && !config.providers.some((provider) => provider.id === ref.provider)) throw configError(`${where} names provider "${ref.provider}", which is not configured`)
-                if (matchesOf(config, ref).length === 0) throw configError(`${where} names model "${ref.model}"${ref.provider === undefined ? "" : ` on provider "${ref.provider}"`}, which it does not serve`)
+                if (ref.provider !== undefined && !config.providers.some((provider) => provider.id === ref.provider)) throw absent(`${where} names provider "${ref.provider}", which is not configured`)
+                if (matchesOf(config, ref).length === 0) throw absent(`${where} names model "${ref.model}"${ref.provider === undefined ? "" : ` on provider "${ref.provider}"`}, which it does not serve`)
                 positive(ref.weight, `${where} candidate "${ref.model}" weight`)
             }
         })
@@ -175,7 +176,7 @@ function validatePolicy(config: PoolConfig, policy: ModelPolicy, where: string):
     positive(policy.deadlineMs, `${where}.deadlineMs`)
     positive(policy.budget?.maxCost, `${where}.budget.maxCost`, true)
     for (const id of policy.providers ?? []) {
-        if (!config.providers.some((provider) => provider.id === id)) throw configError(`${where} names provider "${id}", which is not configured`)
+        if (!config.providers.some((provider) => provider.id === id)) throw absent(`${where} names provider "${id}", which is not configured`)
     }
 }
 
@@ -202,9 +203,16 @@ function refsOf(policy: ModelPolicy): CandidateRef[] {
     return [policy.model, ...(policy.fallbacks ?? [])].filter((name): name is string => name !== undefined).map((model) => ({ model }))
 }
 
-/** Refuses a pool that cannot route: no providers, duplicate ids, a key without a source, a bad URL, kind or number. */
-export function validateConfig(config: PoolConfig): void {
-    if (config.providers.length === 0) throw configError("the pool has no providers")
+/**
+ * Refuses a pool that cannot route: no providers, duplicate ids, a key without a source, a bad URL, kind or number.
+ * With `allowEmpty` (a live router) a pool without a provider stands, and its policies have nothing to be checked against.
+ */
+export function validateConfig(config: PoolConfig, { allowEmpty = false }: { readonly allowEmpty?: boolean } = {}): void {
+    if (config.providers.length === 0) {
+        if (!allowEmpty) throw configError("the pool has no providers")
+        positive(config.resilience?.quotaBlacklistMs, "resilience.quotaBlacklistMs")
+        return
+    }
     const ids = new Set<string>()
     for (const provider of config.providers) {
         if (provider.id === "" || provider.id.includes("/")) throw configError(`provider id "${provider.id}" must be non-empty and without "/"`)
@@ -337,21 +345,28 @@ function single(model: string): ResolvedRef[] {
 
 /**
  * Merges defaults, the named profile and the call's policy (later wins, field by field) and expands the candidates
- * into tiers. A call's own `model` wins over the profile's candidates; a pinned profile refuses another model.
+ * into tiers. A call's own `model` wins over the profile's candidates; a pinned profile refuses another model. For a
+ * `live` pool a profile, model or provider it does not hold is `no_candidate` (it may come back), not a config error.
  */
-export function resolvePolicy<P extends string>(config: PoolConfig<P>, options: CallOptions<P>, requestModel: string | undefined): ResolvedPolicy {
+export function resolvePolicy<P extends string>(config: PoolConfig<P>, options: CallOptions<P>, requestModel: string | undefined, live = false): ResolvedPolicy {
+    const absent = live ? (message: string): AiRouterError => new AiRouterError({ errorClass: "no_candidate", message }) : configError
     let profile: ModelPolicy = {}
     if (options.profile !== undefined) {
         const found = config.profiles?.[options.profile]
-        if (found === undefined) throw configError(`profile "${options.profile}" is not configured`)
+        if (found === undefined) throw absent(`profile "${options.profile}" is not configured`)
         profile = found
     }
     const call = options.policy
-    if (call !== undefined) validatePolicy(config, call, "policy")
     const pinned = profile.pinned === true
-    if (pinned && call !== undefined && (call.model !== undefined || call.fallbacks !== undefined || call.candidates !== undefined)) {
-        throw configError(`profile "${options.profile ?? ""}" is pinned to one model: a call cannot name another`)
+    const refuseOtherModel = (): void => {
+        if (pinned && call !== undefined && (call.model !== undefined || call.fallbacks !== undefined || call.candidates !== undefined)) {
+            throw configError(`profile "${options.profile ?? ""}" is pinned to one model: a call cannot name another`)
+        }
     }
+    // On a live pool the other model may be absent too: the call is wrong in itself first.
+    if (live) refuseOtherModel()
+    if (call !== undefined) validatePolicy(config, call, "policy", absent)
+    refuseOtherModel()
     const merged: ModelPolicy = { ...config.defaults, ...profile, ...call }
     let tiers: ResolvedRef[][]
     const source = sourceOf(config.defaults ?? {}, profile, call ?? {}, requestModel)
@@ -360,7 +375,7 @@ export function resolvePolicy<P extends string>(config: PoolConfig<P>, options: 
     } else {
         const preferred = source.model
         if (preferred === undefined) throw configError("no model: set request.model, a policy model or a profile model")
-        if (!knownModel(config, preferred)) throw configError(`model "${preferred}" is not served by any provider`)
+        if (!knownModel(config, preferred)) throw absent(`model "${preferred}" is not served by any provider`)
         const names = [preferred]
         for (const name of merged.fallbacks ?? []) if (!names.includes(name)) names.push(name)
         tiers = names.map(single)
@@ -466,4 +481,46 @@ export function buildCatalog(config: PoolConfig): RouterCatalog {
             ...(entry.dimensions === undefined ? {} : { dimensions: entry.dimensions }),
         })),
     }
+}
+
+/**
+ * A policy cut down to the candidates the present providers serve; null when nothing it names is left. A policy kept to
+ * certain providers stays kept to those of them that are present, and is null when none is. One that allows no fallback,
+ * by itself or by the `defaults` it inherits, is null once its first choice is gone: it is never moved to another model.
+ */
+export function prune(config: PoolConfig, policy: ModelPolicy, defaults?: ModelPolicy): ModelPolicy | null {
+    const strict = (policy.allowFallback ?? defaults?.allowFallback) === false
+    let base = policy
+    if (policy.providers !== undefined && policy.providers.length > 0) {
+        const providers = policy.providers.filter((id) => config.providers.some((provider) => provider.id === id))
+        if (providers.length === 0) return null
+        base = { ...policy, providers }
+    }
+    const served = (ref: CandidateRef): boolean => matchesOf(config, ref).length > 0
+    if (policy.candidates !== undefined) {
+        const tiers = (strict ? policy.candidates.slice(0, 1) : policy.candidates)
+            .map((entry) => (isRefList(entry) ? entry.filter(served) : served(entry) ? entry : null))
+            .filter((entry): entry is CandidateRef | CandidateRef[] => entry !== null && (!isRefList(entry) || entry.length > 0))
+        return tiers.length === 0 ? null : { ...base, candidates: tiers }
+    }
+    const fallbacks = policy.fallbacks?.filter((model) => served({ model }))
+    const kept = { ...base, ...(fallbacks === undefined ? {} : { fallbacks }) }
+    if (policy.model === undefined || served({ model: policy.model })) return kept
+    // The preferred model's provider has no key: its first served fallback leads, unless the profile keeps to that model.
+    const [first, ...rest] = fallbacks ?? []
+    if (first === undefined || policy.pinned === true || strict) return null
+    return { ...kept, model: first, fallbacks: rest }
+}
+
+/**
+ * The defaults cut down as a policy is. When none of the models they name is served, only those names go: their limits,
+ * and that no fallback is allowed, still hold. A list of providers none of which is present stays, empty: it allows none. Undefined when nothing is left.
+ */
+export function pruneDefaults(config: PoolConfig, defaults: ModelPolicy): ModelPolicy | undefined {
+    const kept = prune(config, defaults)
+    if (kept !== null) return kept
+    const { providers } = defaults
+    const rest: ModelPolicy = { ...defaults, ...(providers === undefined ? {} : { providers: providers.filter((id) => config.providers.some((provider) => provider.id === id)) }) }
+    for (const name of ["model", "fallbacks", "candidates"]) Reflect.deleteProperty(rest, name)
+    return Object.keys(rest).length === 0 ? undefined : rest
 }

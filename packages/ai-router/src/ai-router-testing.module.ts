@@ -3,8 +3,11 @@ import type { AiRouterRegisterOptions } from "./ai-router.module-definition.ts"
 import { AiRouterModule } from "./ai-router.module.ts"
 import type { FakeProvider } from "./fake.ts"
 
+/** Each form of the options without its `fetch`: a plain `Omit` of the union would keep only what both forms share. */
+type WithoutFetch<Options> = Options extends unknown ? Omit<Options, "fetch"> : never
+
 /** What `AiRouterTestingModule.register` takes: a registration whose requests a fake provider answers. */
-export type AiRouterTestingOptions = Omit<AiRouterRegisterOptions, "fetch"> & {
+export type AiRouterTestingOptions = WithoutFetch<AiRouterRegisterOptions> & {
     /** The provider every request goes to, in process; script it with `fake.on` and read `fake.calls`. */
     readonly fake: FakeProvider
 }

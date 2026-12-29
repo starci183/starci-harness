@@ -10,6 +10,7 @@ import { init } from '../runtime/scripts/api/git/init.mjs';
 import { bundledPresets } from '../managed/index.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
 import { addKind } from '../scaffold/add.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const SCAFFOLDED = Date.parse('2026-10-25T00:00:00Z');
 const PLATFORM = 'be/apps/api/src/compose/platform.ts';
@@ -21,14 +22,14 @@ function appWithJobs(t: TestContext, { registered = true } = {}): string {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-job-progress-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
   const { root } = scaffoldApp({
-    name: 'demo', into, harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), initGit: init, now: () => new Date(SCAFFOLDED),
+    name: 'demo', into, harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), presets: bundledPresets(), initGit: init, now: () => new Date(SCAFFOLDED),
     lock: (app: string) => { fs.writeFileSync(path.join(app, 'package-lock.json'), '{}\n'); return { ok: true as const }; },
   });
   // the worker service of the deployable stack, which `add job` wires to Redis
   const stack = '.starcistacks/prod/app/infra/swarm/stack.yaml';
   const worker = '  worker:\n    image: "demo/worker:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"\n    networks: [app]\n';
   write(root, stack, read(root, stack).replace(/\nnetworks:\n/, `\n${worker}networks:\n`));
-  addKind({ repoRoot: root, noun: 'job', name: 'send-receipt', options: { noTypes: true }, now: () => SCAFFOLDED + 60_000 });
+  addKind({ repoRoot: root, pins: specPins(), noun: 'job', name: 'send-receipt', options: { noTypes: true }, now: () => SCAFFOLDED + 60_000 });
   if (registered) write(root, PLATFORM, read(root, PLATFORM).replace('    CqrsModule.register', '    JobsModule.register({ isGlobal: true, mode: "client" }),\n    CqrsModule.register'));
   return root;
 }

@@ -333,6 +333,28 @@ function isGeneratedUuid(file: MoldFile, member: PropertyDeclaration): boolean {
   return strategy === 'uuid' && (!name.present || name.value === 'id');
 }
 
+const SHARED_BASES: ReadonlySet<string> = new Set(['AbstractEntity', 'UuidAbstractEntity']);
+
+/**
+ * A table that has only one of the two shared time columns, set by the database: the entity extends no shared base and maps that one
+ * column, alone, with `@Column({ ..., insert: false, update: false })`.
+ */
+function mapsLoneDatabaseTimestamp(file: MoldFile, node: ClassDeclaration | ClassExpression, properties: readonly PropertyDeclaration[]): boolean {
+  const { ts } = file;
+  const inherits = node.heritageClauses?.some((clause) => clause.token === ts.SyntaxKind.ExtendsKeyword
+    && clause.types.some((type) => ts.isIdentifier(type.expression) && SHARED_BASES.has(type.expression.text))) ?? false;
+  const mapped = properties.flatMap((member) => {
+    const decorator = columnDecorator(file, member, new Set(['Column', ...Object.keys(MANAGED)]));
+    if (!decorator) return [];
+    const options = optionsOf(file, decorator.call);
+    const column = columnOf(file, member, options);
+    return typeof column === 'string' && TIMESTAMPS[column] !== undefined ? [{ name: decorator.name, options }] : [];
+  });
+  const [only] = mapped;
+  return !inherits && mapped.length === 1 && only !== undefined && only.name === 'Column' && !optionOf(file, only.options, 'default').present
+    && optionOf(file, only.options, 'insert').value === false && optionOf(file, only.options, 'update').value === false;
+}
+
 const entityExtendsBase: Mold = {
   id: 'entity-extends-base',
   code: 'BE_ENTITY_EXTENDS_BASE',
@@ -343,13 +365,13 @@ const entityExtendsBase: Mold = {
       if (!columnDecorator(file, node, new Set(['Entity']))) return;
       const entity = node.name?.text ?? 'the entity';
       const properties = node.members.filter((member): member is PropertyDeclaration => ts.isPropertyDeclaration(member));
-      const timestamps = properties.flatMap((member) => {
+      const timestamps = mapsLoneDatabaseTimestamp(file, node, properties) ? [] : properties.flatMap((member) => {
         const column = timestampColumnOf(file, member);
         return column === undefined ? [] : [{ member, column }];
       });
       const keys = new Set(timestamps.map((entry) => entry.column)).size === Object.keys(TIMESTAMPS).length ? properties.filter((member) => isGeneratedUuid(file, member)) : [];
       const base = keys.length > 0 ? 'UuidAbstractEntity' : 'AbstractEntity';
-      for (const { member, column } of timestamps) file.report(member, `\`${entity}\` maps \`${column}\` itself. Columns every table shares are inherited, never repeated (contexts/code/be/persistence/base-entity.yaml): extend \`${base}\` imported from \`${DATABASE_MODULE}\` and drop this property. A table whose timestamps the application sets, or that lacks one of them, extends nothing and maps its own with a plain \`@Column\`.`);
+      for (const { member, column } of timestamps) file.report(member, `\`${entity}\` maps \`${column}\` itself. Columns every table shares are inherited, never repeated (contexts/code/be/persistence/base-entity.yaml): extend \`${base}\` imported from \`${DATABASE_MODULE}\` and drop this property. A table whose timestamps the application sets, or that lacks one of them, extends nothing and maps its own with a plain \`@Column\`; one that has only one of them, set by the database, maps it with \`@Column({ ..., insert: false, update: false })\`.`);
       for (const member of keys) file.report(member, `\`${entity}\` maps the generated uuid \`id\` beside \`created_at\` and \`updated_at\` itself. Columns every table shares are inherited, never repeated (contexts/code/be/persistence/base-entity.yaml): extend \`UuidAbstractEntity\` imported from \`${DATABASE_MODULE}\` and drop the three properties.`);
     };
     return { node: (node) => { if (ts.isClassDeclaration(node) || ts.isClassExpression(node)) judgeClass(node); } };

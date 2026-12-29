@@ -43,7 +43,7 @@ export interface Effects {
     once<T>(key: string, effect: JobEffectDeclaration, call: EffectCall<T>): Promise<T>
     /** The same for an effect whose type says that it is a `confirm` one: its act answers the result as it is. */
     once<T>(key: string, effect: JobEffectDeclaration & { readonly settle: "confirm" }, call: ConfirmedCall<T>): Promise<T>
-    /** Keeps the result of `key` in the transaction of the write that stores it. */
+    /** Keeps a non-secret answer to an open intent in the caller’s transaction. A missing intent, conflicting answer, person’s word or lost claim aborts the write. */
     settleIn(tx: EntityManager, key: string, result: unknown): Promise<void>
 }
 

@@ -46,10 +46,10 @@ test("a database at the version the package needs, or ahead of it, is accepted",
 test("a database without the migration is refused with the file to add, the schema and what to replace in it", async () => {
     const error = await refusalOf(databaseAt(undefined))
     assert.equal(error.code, JOBS_ERROR_CODES.SchemaOutdated)
-    assert.match(sentenceOf(error), /"app_jobs", and the database has none this role can call\. .*0001_jobs\.sql, \S*0002_retry\.sql, \S*0003_not_now\.sql\. Replace @@schema@@ by app_jobs and @@appRole@@/u)
+    assert.match(sentenceOf(error), /"app_jobs", and the database has none this role can call\. .*0001_jobs\.sql, \S*0002_retry\.sql, \S*0003_not_now\.sql, \S*0004_nobody\.sql, \S*0005_receipt\.sql\. Replace @@schema@@ by app_jobs and @@appRole@@/u)
     assert.match(sentenceOf(await refusalOf(databaseAt({ version: 0, runs_from: 0 }))), /none/u)
-    const before = await refusalOf(databaseAt({ version: 2, runs_from: 1 }))
-    assert.equal(before.params.migration, "node_modules/@starci/jobs/migrations/0003_not_now.sql", "only what is missing")
+    const before = await refusalOf(databaseAt({ version: 4, runs_from: 1 }))
+    assert.equal(before.params.migration, "node_modules/@starci/jobs/migrations/0005_receipt.sql", "only what is missing")
 })
 
 test("a database that says it has the version but lacks a function is refused with the name of the function", async () => {

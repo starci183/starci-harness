@@ -18,7 +18,7 @@ test('canonical lint stays required through the exact example runner', (t) => {
   fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ scripts: { lint: 'starci app check --gate lint', unit: 'echo unit' } }));
   const findings = (command: string) => {
     fs.writeFileSync(path.join(root, '.github/workflows/ci.yml'), 'steps:\n  - run: ' + command + '\n');
-    return pipelineFindings({ repoRoot: root, files: ['.github/workflows/ci.yml'], pins: { 'starci-harness': { version: '4.4.0' } } });
+    return pipelineFindings({ repoRoot: root, files: ['.github/workflows/ci.yml'], harness: { version: '4.4.0' } });
   };
   for (const command of ['npm run lint', PREFIX + 'npm run lint', PREFIX + 'npm run lint -- --out reports/lint.sonar.json'])
     assert.deepEqual(findings(command), [], command);

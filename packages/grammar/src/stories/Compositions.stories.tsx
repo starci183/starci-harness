@@ -704,11 +704,10 @@ export const GridMainRailLeading: Story = {
 };
 
 /**
- * `isDivided` (0.64.16): one rule in the `--border` token in the middle of the region gap, both columns half a gap from it. Side by side it is vertical and spans
- * the taller column; in a narrow container (the 390 frame) it turns horizontal between the stacked columns, above the rail, or below it when the rail reads first.
- * Real content on both sides: work, workflows and activity beside the agents and the credit of the week.
+ * Two separate subjects of one page: each stands on its own ground (the work flat on the page, the agents and the credit on cards of their own) and the region gap
+ * parts them; no rule stands between the columns. Side by side in a wide container, stacked in a narrow one (the 390 frames) in either order.
  */
-export const GridMainRailDivided: Story = {
+export const GridMainRailSubjects: Story = {
   render: () => {
     const primary = (
       <G.Stack gap="region">
@@ -717,20 +716,30 @@ export const GridMainRailDivided: Story = {
       </G.Stack>
     );
     const rail = (
-      <G.Stack gap="region">
-        <G.Section kind="list" title="Agents" items={[{ id: 'd', title: 'Content agent', description: '2 runs today' }, { id: 'e', title: 'Sales agent', description: 'Waiting for you' }]} empty={<G.EmptyNotice message="No agents" />} />
-        <G.Section kind="list" title="Credit this week" items={[{ id: 'f', title: '1,240 of 5,000 used', description: 'Resets on Monday' }]} empty={<G.EmptyNotice message="No usage" />} />
+      <G.Stack gap="section">
+        <G.SurfaceCard label="Agents">
+          <G.Stack gap="row">
+            <G.Text>Content agent: 2 runs today</G.Text>
+            <G.Text>Sales agent: waiting for you</G.Text>
+          </G.Stack>
+        </G.SurfaceCard>
+        <G.SurfaceCard label="Credit this week">
+          <G.Stack gap="row">
+            <G.Text isStrong>1,240 of 5,000 used</G.Text>
+            <G.Text tone="muted">Resets on Monday</G.Text>
+          </G.Stack>
+        </G.SurfaceCard>
       </G.Stack>
     );
     return (
       <G.Page>
-        <State label="Divided, side by side (wide), stacked in a narrow container" direction="column">
-          <G.Grid kind="main-rail" railWidth="medium" collapsedOrder="primary-first" isDivided primary={primary} rail={rail} />
-          <div style={{ maxInlineSize: 390 }}><G.Grid kind="main-rail" railWidth="medium" isDivided primary={primary} rail={rail} /></div>
-          <div style={{ maxInlineSize: 390 }}><G.Grid kind="main-rail" collapsedOrder="rail-first" isDivided primary={primary} rail={rail} /></div>
+        <State label="Side by side (wide), stacked in a narrow container" direction="column">
+          <G.Grid kind="main-rail" railWidth="medium" primary={primary} rail={rail} />
+          <div style={{ maxInlineSize: 390 }}><G.Grid kind="main-rail" railWidth="medium" primary={primary} rail={rail} /></div>
+          <div style={{ maxInlineSize: 390 }}><G.Grid kind="main-rail" collapsedOrder="rail-first" primary={primary} rail={rail} /></div>
         </State>
-        <State label="Divided, leading rail" direction="column">
-          <G.Grid kind="main-rail" railPosition="leading" railWidth="compact" isDivided primary={primary} rail={rail} />
+        <State label="Leading rail" direction="column">
+          <G.Grid kind="main-rail" railPosition="leading" railWidth="compact" primary={primary} rail={rail} />
         </State>
       </G.Page>
     );

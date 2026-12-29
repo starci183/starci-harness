@@ -19,7 +19,7 @@ import { JobsModule } from "./jobs.module.ts"
 import type { JobsClientOptions, JobsWorkerOptions } from "./jobs.module.ts"
 import { QUEUE_FACTORY } from "./queue/queue.tokens.ts"
 import { QUEUE_OUTBOX, QUEUE_TRANSPORT } from "./queue/index.ts"
-import { JOBS_FUNCTIONS } from "./schema-version.ts"
+import { JOBS_FUNCTIONS, JOBS_SCHEMA_VERSION } from "./schema-version.ts"
 
 class DatabaseModule {
     readonly kind = "database"
@@ -33,7 +33,7 @@ const manager = {
     query: (sql: string, [signatures]: readonly unknown[] = []): Promise<unknown[]> => {
         asked.push(sql)
         if (sql.includes("to_regprocedure")) return Promise.resolve((signatures as string[]).map((signature) => ({ signature })))
-        return Promise.resolve(sql.includes("jobs_schema_version") ? [{ version: 3, runs_from: 1 }] : [])
+        return Promise.resolve(sql.includes("jobs_schema_version") ? [{ version: JOBS_SCHEMA_VERSION, runs_from: 1 }] : [])
     },
     transaction: (work: (tx: unknown) => Promise<unknown>): Promise<unknown> => work(manager),
 }

@@ -7,7 +7,7 @@ Kubernetes for a StarCi back end over the official client (`@kubernetes/client-n
 | `@starci/kubernetes` | `KubernetesModule` (`register` / `registerAsync`), the services `KubernetesJobs`, `KubernetesSecrets`, `KubernetesWorkloads`, `KubernetesObjects`, `KubernetesPods` and the opener `KubernetesClusters` under `KUBERNETES_JOBS`, `KUBERNETES_SECRETS`, `KUBERNETES_WORKLOADS` with their injectors, the namespace under `KUBERNETES_NAMESPACE`, the coded `KubernetesError`, the pure `jobManifest` and `jobStatusOf`, the watch types (`KubernetesJobWatch`, `JobWatchEvent`) |
 | `@starci/kubernetes/rbac` | `rbacFor` and `rulesFor`: the ServiceAccount, Role and RoleBinding of a component as typed objects |
 
-The package owns `@kubernetes/client-node`: an app reaches Kubernetes through the package instead of importing the client (no lint rule enforces this yet).
+The package owns `@kubernetes/client-node`: an app reaches Kubernetes through the package instead of importing the client (no lint rule enforces this yet). The client and the HTTP library it needs (`undici` 8) travel inside the tarball (`bundleDependencies`), because their ranges exclude the versions an app pins for itself. An app adds neither and overrides neither; a security fix of one of them comes as a new version of this package.
 
 ## Install and register
 

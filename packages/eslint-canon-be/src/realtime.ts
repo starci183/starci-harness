@@ -48,9 +48,17 @@ const OBSERVABLE = "Observable"
 /** True when a TypeScript member is declared private or protected: not part of a class's public surface. */
 const isHidden = (symbol: ts.Symbol): boolean => (declarationsOf(symbol)).some((declaration) => (ts.getCombinedModifierFlags(declaration) & (ts.ModifierFlags.Private | ts.ModifierFlags.Protected)) !== 0)
 
+/** True when what a method answers, awaited, is an rxjs `Observable` in every member of a union. */
+const answersStream = (checker: ts.TypeChecker, answered: ts.Type): boolean => {
+    const awaited = checker.getAwaitedType(answered) ?? answered
+    const parts = awaited.isUnion() ? awaited.types : [awaited]
+    return parts.every((part) => originsOfType(checker, part).some((origin) => origin.module === OBSERVABLE_PACKAGE && origin.name === OBSERVABLE))
+}
+
 /**
  * True when the node's type is a stream read service: declared in the repository by a platform or domain capability, with at least one
- * public method and every public method answering an rxjs `Observable`. What the class IS comes from its type, never its name.
+ * public method and every public method answering an rxjs `Observable` or a `Promise` of one (the reader's right is checked before the stream
+ * opens: Nest awaits an `@Sse` result before it sends anything). What the class IS comes from its type, never its name.
  */
 const isStreamReadService = (context: Context, hfs: HfsView, node: Node): boolean => {
     // The follow service of `@starci/jobs` reads the job rows and streams them; it answers a Promise, so a refusal comes before the response.
@@ -63,7 +71,7 @@ const isStreamReadService = (context: Context, hfs: HfsView, node: Node): boolea
     const methods = type.getProperties().filter((symbol) => (symbol.flags & ts.SymbolFlags.Method) !== 0 && !isHidden(symbol))
     return methods.length > 0 && methods.every((method) => {
         const signatures = checker.getTypeOfSymbolAtLocation(method, tsNode).getCallSignatures()
-        return signatures.length > 0 && signatures.every((signature) => originsOfType(checker, checker.getReturnTypeOfSignature(signature)).some((origin) => origin.module === OBSERVABLE_PACKAGE && origin.name === OBSERVABLE))
+        return signatures.length > 0 && signatures.every((signature) => answersStream(checker, checker.getReturnTypeOfSignature(signature)))
     })
 }
 

@@ -1,0 +1,10 @@
+ask: When does a change to a harness package go onto the local registry?
+answer: >-
+  At once, from whatever branch: its author publishes it as the last step of the edit, as soon as that package's own specs, types, lint and build are
+  green, one package at a time. It waits for no other lane, no gate, not for npm and no release, and whoever waits is told the version, branch and commit.
+rows:
+  - { when: "a sibling is named by `package/registry/publish`, or the peer line would refuse the copy without it", then: it goes along in the same run }
+  - { when: any other sibling, then: it stays out }
+  - { when: "main, a tag, production", then: "they take npm's pins only; npm is filled by CI alone, and the gate decides what lands" }
+held: [review]
+see: [package/registry/version, package/registry/publish]

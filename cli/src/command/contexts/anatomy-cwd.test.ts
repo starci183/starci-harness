@@ -18,8 +18,8 @@ const harness = (): string => {
     put(root, "cli/package.json", "{}")
     put(root, "hfs.json", '{ "kind": "runtime" }')
     putHfs(root, { rules: "enforcerKinds:\n  hfs: a check of the hfs CLI\nrules: []\n" })
-    put(root, "contexts/ui/about.yaml", "holds: what a screen holds\n")
-    put(root, "contexts/grammar/about.yaml", "holds: how a component looks\nfamilies: [plain]\n")
+    put(root, "contexts/ui/about.yaml", "holds: what a screen holds\ntype: law\n")
+    put(root, "contexts/grammar/about.yaml", "holds: how a component looks\ntype: law\nfamilies: [plain]\n")
     put(root, "contexts/ui/order.yaml", "ask: What stands first?\nanswer: The title.\n")
     put(root, "contexts/index/domains/gone.md", "a page of a domain that is gone\n")
     return root

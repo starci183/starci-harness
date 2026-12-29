@@ -4,6 +4,7 @@
 
 - Which change of a screen is drawn before it is coded? `contexts/media/ui-change/applies-to.yaml`
 - What is looked for on a screen that runs on dev? `contexts/media/ui-change/look-on-dev.yaml`
-- Does any check refuse code whose screen has no approved drawing? `contexts/media/ui-change/no-design-gate.yaml`
+- Does any check refuse code whose screen was not drawn first? `contexts/media/ui-change/no-design-gate.yaml`
 - What does each stage of a visible change leave behind? `contexts/media/ui-change/order.yaml`
+- What about the look of a screen waits for the owner? `contexts/media/ui-change/owner-word.yaml`
 - How is the whole gallery reviewed after a UI change? `contexts/media/ui-change/review.yaml`

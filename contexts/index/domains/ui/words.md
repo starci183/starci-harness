@@ -8,6 +8,6 @@
 - In which language does a reader meet an engine's message? `contexts/ui/words/language.yaml`
 - Where does the raw fact go when the reader needs it for support? `contexts/ui/words/raw-fact.yaml`
 - What does a business sentence look like in each situation? `contexts/ui/words/right-and-wrong.yaml`
-- Which data stands in a drawn screen? `contexts/ui/words/sample-data.yaml`
+- Which data stands in the draft of a screen? `contexts/ui/words/sample-data.yaml`
 - What names a thing on screen? `contexts/ui/words/thing-name.yaml`
 - May an arrow or a check be typed as a character? `contexts/ui/words/typed-marks.yaml`

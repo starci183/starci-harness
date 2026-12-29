@@ -8,6 +8,7 @@ import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
 import { loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { appOf, cleanup, gitAdd, writeCleanRepo } from './helpers/hfs-cli-fixture.mjs';
 import type { AppDeclaration } from './helpers/hfs-cli-fixture.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const OPTIONAL = ['be.contract.events', 'be.transport.message'];
 const WITH_SAGA = appOf({ be: { apps: [{ name: 'core', kind: 'api' }], optionalSlots: OPTIONAL, patterns: ['saga'] } });
@@ -26,7 +27,7 @@ const put = (dir: string, relative: string, text = 'export {};\n') => {
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, text);
 };
-const run = (declaration: AppDeclaration, mutate?: (dir: string) => void) => checkRepo({ repoRoot: repoOf(declaration, mutate) }).findings;
+const run = (declaration: AppDeclaration, mutate?: (dir: string) => void) => checkRepo({ pins: specPins(), repoRoot: repoOf(declaration, mutate) }).findings;
 const only = (findings: CheckFinding[], code: string) => findings.filter((f) => f.code === code);
 
 const SAGA = 'be/src/features/saga/place/';

@@ -10,6 +10,7 @@ import { writeTargets } from '../../scaffold/write-targets.mjs';
 import { FE_APP_SCRIPTS, PACKAGE_MANAGER, WORKSPACES, feAppPackageName } from '../../runtime/scripts/hfs/rules/monorepo.mjs';
 import { loadSonarGate } from '../../runtime/scripts/gates/sonar-gate.mjs';
 import { parseYaml } from '../../runtime/engine/yaml.mjs';
+import { specPins } from './spec-pins.mjs';
 
 interface FeConcern { tier: string; packages: string[] }
 const jestPreset: { sonarExclusions(): string } = createRequire(import.meta.url)('../../../jest-preset/dist/index.js');
@@ -30,11 +31,11 @@ interface Writers {
 type Put = Writers['put'];
 type Write = Writers['write'];
 
-// reason: PINS and FE_STACK are parsed YAML knowledge files (parseYaml returns any); only the fields read below are relied on.
-const PINS = parseYaml(fs.readFileSync(path.resolve(import.meta.dirname, '..', '..', 'runtime', 'knowledge', 'hfs', 'canon-pins.yaml'), 'utf8')).pins;
+const PINS = specPins();
+// reason: FE_STACK is a parsed YAML knowledge file (parseYaml returns any); only the fields read below are relied on.
 const FE_STACK = parseYaml(fs.readFileSync(path.resolve(import.meta.dirname, '..', '..', 'runtime', 'knowledge', 'hfs', 'fe-stack.yaml'), 'utf8'));
 const FE_CORE_DEPENDENCIES = Object.fromEntries((FE_STACK.concerns as FeConcern[]).filter((concern) => concern.tier === 'core')
-  .flatMap((concern) => concern.packages).map((name): [string, string] => [name, PINS[name].version]));
+  .flatMap((concern) => concern.packages).map((name): [string, string] => [name, PINS[name]!.version]));
 /** What the render would load from the jest preset an app installs for its be side: the Sonar exclusions and the coverage sources. */
 export const PRESETS = { sonarExclusions: jestPreset.sonarExclusions() };
 
@@ -68,7 +69,7 @@ function fixtureWriters(dir: string): Writers {
 
 function writeManifests(dir: string, declaration: AppDeclaration, put: Put): void {
   // The one package.json of the app, the monorepo root (R143): the fe workspaces, npm as the package manager, turbo pinned.
-  put('package.json', `${JSON.stringify({ name: path.basename(dir), private: true, packageManager: PACKAGE_MANAGER, workspaces: [...WORKSPACES], devDependencies: { turbo: PINS.turbo.version } })}\n`);
+  put('package.json', `${JSON.stringify({ name: path.basename(dir), private: true, packageManager: PACKAGE_MANAGER, workspaces: [...WORKSPACES], devDependencies: { turbo: PINS['turbo']!.version } })}\n`);
   // Each product FE workspace declares the core stack from the catalog at the canonical pins (R288).
   for (const app of declaration.sides.fe.apps) {
     const pkg = { name: feAppPackageName(declaration.project, app.name), private: true, scripts: FE_APP_SCRIPTS, dependencies: FE_CORE_DEPENDENCIES };

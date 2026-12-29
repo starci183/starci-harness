@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { createServer } from "node:http"
+import { createServer, request } from "node:http"
 import type { AddressInfo } from "node:net"
 import { after, before, describe, test } from "node:test"
 import { createFakeProvider } from "../src/fake.ts"
@@ -60,6 +60,41 @@ describe("the OpenAI-compatible routes", () => {
             .map((item) => JSON.parse(item) as { choices: unknown[]; usage?: { total_tokens: number } })
         assert.equal(chunks.at(-1)?.usage?.total_tokens, 11)
     })
+
+    // A client library adds the pieces up: a usage on two of them is counted twice, a first piece without its role loses the usage and the tools.
+    const piece = (delta: object, finish: string | null = null) => ({ id: "x", object: "chat.completion.chunk", created: 1, model: "m1", choices: [{ index: 0, delta, finish_reason: finish }] })
+    const usageOf = (completion: number) => ({ prompt_tokens: 150, completion_tokens: completion, total_tokens: 150 + completion })
+    const shapes: Record<string, readonly object[]> = {
+        "with the finish reason": [piece({ role: "assistant", content: "a" }), piece({ content: "b" }), { ...piece({}, "stop"), usage: usageOf(50) }],
+        "with the finish reason and once more at the end": [piece({ role: "assistant", content: "ab" }), { ...piece({}, "stop"), usage: usageOf(50) }, { ...piece({}), choices: [], usage: usageOf(50) }],
+        "as a running total on every piece": [{ ...piece({ role: "assistant", content: "a" }), usage: usageOf(1) }, { ...piece({ content: "b" }, "stop"), usage: usageOf(50) }],
+        "at the end, and no piece names a role": [piece({ content: "a" }), piece({ content: "b" }), piece({}, "stop"), { ...piece({}), choices: [], usage: usageOf(50) }],
+    }
+    for (const [name, frames] of Object.entries(shapes)) {
+        test(`a provider that sends its usage ${name}: the client gets it once, in the closing chunk, and a role first`, async () => {
+            const text = [...frames.map((frame) => JSON.stringify(frame)), "[DONE]"].map((frame) => `data: ${frame}\n\n`).join("")
+            const own = await harness({}, (fake) => ({ ...gatewayPool(fake), fetch: () => Promise.resolve(new Response(text, { headers: { "content-type": "text/event-stream" } })) }))
+            try {
+                const reply = await http(own.url, "/v1/chat/completions", { key: await own.key(), body: chatBody("chat", { stream: true, stream_options: { include_usage: true } }) })
+                const chunks = events(reply.text)
+                    .slice(0, -1)
+                    .map((item) => JSON.parse(item) as { choices: { delta: { role?: string; content?: string } }[]; usage?: { total_tokens: number; served?: { model: string } } })
+                assert.deepEqual(
+                    chunks.map((chunk) => chunk.usage?.total_tokens),
+                    [...chunks.slice(1).map(() => undefined), 200],
+                )
+                assert.equal(chunks.at(-1)?.usage?.served?.model, "m1")
+                assert.deepEqual(chunks.at(-1)?.choices, [])
+                assert.deepEqual(
+                    chunks.slice(0, -1).map((chunk) => chunk.choices[0]?.delta.role),
+                    chunks.slice(0, -1).map((_, index) => (index === 0 ? "assistant" : undefined)),
+                )
+                assert.equal(chunks.map((chunk) => chunk.choices[0]?.delta.content ?? "").join(""), "ab")
+            } finally {
+                await own.close()
+            }
+        })
+    }
 
     test("POST /v1/embeddings routes an embeddings model", async () => {
         const reply = await http(h.url, "/v1/embeddings", { key, body: { model: "e1", input: ["a", "b"] } })
@@ -143,6 +178,25 @@ describe("error statuses in the OpenAI error shape", () => {
         assert.equal((await http(h.url, "/v1/embeddings", { key, body: { model: "e1" } })).status, 400)
         assert.equal(errorOf(await http(h.url, "/v1/embeddings", { key, body: { model: "m1", input: "x" } })).code, "model_not_supported")
         assert.equal((await http(h.url, "/v1/chat/completions", { key, body: chatBody("chat", { pad: "x".repeat(4096) }) })).status, 413)
+    })
+
+    test("a client still sending a body past the limit gets the 413, not a reset", async () => {
+        const answered = await new Promise<{ status: number | undefined; body: string }>((resolve, reject) => {
+            const sent = request(`${h.url}/v1/chat/completions`, { method: "POST", headers: { "authorization": `Bearer ${key}`, "content-type": "application/json" } }, (response) => {
+                let body = ""
+                response.setEncoding("utf8")
+                response.on("data", (chunk: string) => (body += chunk))
+                response.on("end", () => {
+                    resolve({ status: response.statusCode, body })
+                })
+            })
+            sent.on("error", reject)
+            const part = Buffer.alloc(1024 * 1024, 120)
+            for (let index = 0; index < 24; index++) sent.write(part)
+            sent.end()
+        })
+        assert.equal(answered.status, 413)
+        assert.match(answered.body, /request_too_large/)
     })
 
     test("404 for an unknown route, 405 for a wrong method", async () => {

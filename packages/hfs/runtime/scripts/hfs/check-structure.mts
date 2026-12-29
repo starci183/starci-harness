@@ -115,7 +115,7 @@ import { feStackFindings } from './rules/fe-stack.mjs';
 import { A15_CODES, a15Findings } from './rules/a15-findings.mjs';
 import { trackedStacksGateFindings } from './stacks-gate.mjs';
 import { byCodeUnit } from '../lib/list.mjs';
-import { pinFindings } from './pin-findings.mjs';
+import { pinFindings, pinnedManifests } from './pin-findings.mjs';
 import { requiredFileApplies } from './slot-required.mjs';
 import { REFUSAL_CODES } from './refusal-codes.mjs';
 export { REFUSAL_CODES } from './refusal-codes.mjs';
@@ -260,7 +260,7 @@ function minimumInstanceFindings(resolver: CheckResolver, required: RequiredPath
 }
 
 interface ContentRuleInput {
-  repoRoot: string; repo: CheckRepo; resolver: CheckResolver; files: string[]; all: string[]; scoped: Set<string> | null; pins: CanonPins; fileFindings: CheckFinding[];
+  repoRoot: string; repo: CheckRepo; resolver: CheckResolver; files: string[]; all: string[]; scoped: Set<string> | null; pins: () => CanonPins; harness: Harness | undefined; fileFindings: CheckFinding[];
   inScope: (file: string) => boolean; isRoot: boolean; appSide: boolean; withDeclaration: boolean; manifest: CheckManifest; phase: string
 }
 
@@ -344,9 +344,11 @@ export function checkSelectedStructure(repoRoot: string, gate: "hfs" | "secrets"
     return { findings, checked: files.length, expanded: [...expanded] }
 }
 
-function contentRuleFindings({ repoRoot, repo, resolver, files, all, scoped, pins, fileFindings, inScope, isRoot, appSide, withDeclaration, manifest, phase }: ContentRuleInput): CheckFinding[] {
+function contentRuleFindings({ repoRoot, repo, resolver, files, all, scoped, pins, harness, fileFindings, inScope, isRoot, appSide, withDeclaration, manifest, phase }: ContentRuleInput): CheckFinding[] {
+  // The table of pins is read only where a manifest is judged by it: the verdict over a tree without one rests on no pin.
+  const manifests = pinnedManifests(files, repo.profile, scoped);
   const findings: CheckFinding[] = [
-    ...pinFindings({ repoRoot, files, profile: repo.profile, pins, only: scoped }),
+    ...(manifests.length === 0 ? [] : pinFindings({ repoRoot, files: manifests, profile: repo.profile, pins: pins() })),
     ...fileFindings,
     ...editionFindings({ repoRoot, files: files.filter((file) => inScope(file)), all, repo, manifest, withDeclaration }),
     ...feStackFindings({ repoRoot, files: files.filter((file) => inScope(file)), repo, manifest }),
@@ -357,7 +359,7 @@ function contentRuleFindings({ repoRoot, repo, resolver, files, all, scoped, pin
   findings.push(...trackedStacksGateFindings({ repoRoot, files, all, repo, resolver, manifest, isRoot, inScope, existingFindings: findings as { code: string; path: string; message: string }[] }));
   if (isRoot) {
     findings.push(
-      ...appRootFindings({ repoRoot, files, all, repo, resolver, pins, phase }),
+      ...appRootFindings({ repoRoot, files, all, repo, resolver, harness, phase }),
       ...(files.some(isLegacyWorkPath) ? [] : conceptConventionsFindings({ repoRoot, files: files.filter((file) => inScope(file) || file.startsWith('.starcistacks/concepts/')) })), // the retired folder is one finding (R212), its concepts judged once they moved
       ...logPushFindings({ repoRoot, all }),
       ...checkAppRoot({ root: repoRoot, resolver, tree: trackedTreeView(all) }).violations.filter((item) => item.path !== LEGACY_WORK_DIR).map((item) => ({ code: item.ruleId, level: 'error', path: item.path, line: item.line, column: item.column, source: 'machine', message: `${item.path}: ${item.message}` })),
@@ -377,11 +379,11 @@ function contentRuleFindings({ repoRoot, repo, resolver, files, all, scoped, pin
  * tracked path of the app, for the rules that read across it (dependency skew, proof commands).
  */
 interface ScopeInput {
-  repoRoot: string; root: string; harness: Harness | undefined; repo: CheckRepo; resolver: CheckResolver; files: string[]; all?: string[];
+  repoRoot: string; root: string; harness: Harness | undefined; pins: CanonPins | undefined; repo: CheckRepo; resolver: CheckResolver; files: string[]; all?: string[];
   scoped: Set<string> | null; manifest: CheckManifest; appSide?: boolean; withDeclaration?: boolean; phase: string
 }
 
-function scopeFindings({ repoRoot, root, harness, repo, resolver, files, all = files, scoped, manifest, appSide = false, withDeclaration = true, phase }: ScopeInput): CheckFinding[] {
+function scopeFindings({ repoRoot, root, harness, pins, repo, resolver, files, all = files, scoped, manifest, appSide = false, withDeclaration = true, phase }: ScopeInput): CheckFinding[] {
   const inScope = (file: string): boolean => !scoped || scoped.has(file);
   // A required directory of the root (be/, fe/) is present through the files below it, which are the sides' own.
   const trackedSet = new Set(all);
@@ -394,15 +396,15 @@ function scopeFindings({ repoRoot, root, harness, repo, resolver, files, all = f
   // The runtime repository (kind runtime) is judged here by its tree law only; its own rules run in scripts/hfs/runtime-check.mjs.
   if (repo.kind === RUNTIME_KIND) return findings;
 
-  const pins = canonPins({ root, ...(harness ? { harness } : {}) });
   const fileFindings = memoFiles(repoRoot, files, perFileRules({ repoRoot, repo, resolver, inScope }));
-  findings.push(...contentRuleFindings({ repoRoot, repo, resolver, files, all, scoped, pins, fileFindings, inScope, isRoot, appSide, withDeclaration, manifest, phase }));
+  findings.push(...contentRuleFindings({ repoRoot, repo, resolver, files, all, scoped, pins: () => pins ?? canonPins({ root, harness }), harness, fileFindings, inScope, isRoot, appSide, withDeclaration, manifest, phase }));
   return findings;
 }
 
 /**
  * The check of one app. `repoRoot` is the app root (a side folder is checked as that side alone). `harness` ({ version }) is the CLI
- * that runs the check, whose version is the app's starci-harness pin (canon-pins.mts). `declaration` overrides hfs.json
+ * that runs the check, whose version is the app's starci-harness pin (canon-pins.mts). `pins` is the table the manifests are judged by, the canon's when absent
+ * (a spec that is not about the numbers of the canon hands its own). `declaration` overrides hfs.json
  * (a dry run over an app that has none); `files` overrides git ls-files (specs), app-relative. `only` (a list of app-relative paths)
  * limits the per-path checks (slot, pin, size) to those paths; the checks of the tree as a whole (required files, minimum instances,
  * empty directories, untracked entries) are not per-path. `tree: false` skips the file-system checks (empty directories, ghosts,
@@ -415,11 +417,11 @@ function scopeFindings({ repoRoot, root, harness, repo, resolver, files, all = f
  * artifact presence/freshness belongs to the default `workspace` phase after codegen. Ordinary app check/lint always use it.
  */
 export interface CheckRepoInput {
-  repoRoot: string; root?: string; harness?: Harness | undefined; declaration?: unknown; files?: string[]; only?: string[]; extraFindings?: CheckFinding[];
+  repoRoot: string; root?: string; harness?: Harness | undefined; pins?: CanonPins | undefined; declaration?: unknown; files?: string[]; only?: string[]; extraFindings?: CheckFinding[];
   tree?: boolean; manifest?: CheckManifest; surface?: string; phase?: string
 }
 
-export function checkRepo({ repoRoot, root = skillRoot, harness, declaration, files, only, extraFindings = [], tree = files === undefined, manifest = loadSlotManifest({ root }), phase = 'workspace', surface }: CheckRepoInput): CheckResult {
+export function checkRepo({ repoRoot, root = skillRoot, harness, pins, declaration, files, only, extraFindings = [], tree = files === undefined, manifest = loadSlotManifest({ root }), phase = 'workspace', surface }: CheckRepoInput): CheckResult {
   if (!['source', 'workspace'].includes(phase)) throw new Error(`unknown HFS inspection phase ${phase}`);
   const why = readWhy(root);
   let repo: CheckRepo;
@@ -438,7 +440,7 @@ export function checkRepo({ repoRoot, root = skillRoot, harness, declaration, fi
   if (repo.profile === APP_SCOPE) {
     const own = tracked.filter((file) => resolver.sideOf!(file) === null);
     if (surface !== "secrets" && resolver.sides?.be) findings.push(...workspaceCommandFindings(repoRoot, own, manifest.ruleParams.be, only ?? undefined));
-    findings.push(...scopeFindings({ repoRoot, root, harness, repo, resolver, files: own, all: tracked, scoped, manifest, phase }));
+    findings.push(...scopeFindings({ repoRoot, root, harness, pins, repo, resolver, files: own, all: tracked, scoped, manifest, phase }));
     for (const side of declaredAppSides(repo)) {
       const prefix = `${side}/`;
       const sideRoot = path.join(repoRoot, side);
@@ -448,12 +450,12 @@ export function checkRepo({ repoRoot, root = skillRoot, harness, declaration, fi
         const rows = collectPackageFacts(sideRoot, sideFiles);
         findings.push(...judgePackages({ root: repoRoot, side, params: manifest.ruleParams.be, rows, editionChecked: true, scope: sideScoped ?? undefined, metadata: only }));
       }
-      const sideFindings = scopeFindings({ repoRoot: sideRoot, root, harness, repo: repo.sides![side], resolver: resolver.sides![side], files: sideFiles, scoped: sideScoped, manifest, appSide: true, withDeclaration: false, phase });
+      const sideFindings = scopeFindings({ repoRoot: sideRoot, root, harness, pins, repo: repo.sides![side], resolver: resolver.sides![side], files: sideFiles, scoped: sideScoped, manifest, appSide: true, withDeclaration: false, phase });
       const message = appRelativeMessages(side, sideRoot);
       findings.push(...sideFindings.map((finding) => ({ ...finding, side, path: onSide(side, finding.path), message: message(finding.message as string) })));
     }
   } else {
-    findings.push(...scopeFindings({ repoRoot, root, harness, repo, resolver, files: tracked, scoped, manifest, phase }));
+    findings.push(...scopeFindings({ repoRoot, root, harness, pins, repo, resolver, files: tracked, scoped, manifest, phase }));
   }
   // A managed file that is missing is reported once, by the finding that carries its whole expected text.
   const shown = new Set(extraFindings.filter((finding) => typeof finding['difference'] === 'string').map((finding) => finding.path));
@@ -509,13 +511,13 @@ function machineFindings(report: MachineReport): CheckFinding[] {
  * merge-base under `fast` is an Error, never a silent full pass. `repoRoot` may also be a side folder: that side alone is checked.
  */
 export interface CheckRepositoryInput {
-  repoRoot: string; root?: string; harness?: Harness | undefined; fast?: boolean; base?: string | undefined; extraFindings?: CheckFinding[];
+  repoRoot: string; root?: string; harness?: Harness | undefined; pins?: CanonPins | undefined; fast?: boolean; base?: string | undefined; extraFindings?: CheckFinding[];
   manifest?: CheckManifest; machine?: MachineFn; wiring?: boolean; coverageFrom?: string | undefined
 }
 
-export function checkRepository({ repoRoot, root = skillRoot, harness, fast = false, base, extraFindings = [], manifest = loadSlotManifest({ root }), machine = checkArchitecture, wiring = false, coverageFrom }: CheckRepositoryInput): RepositoryResult {
+export function checkRepository({ repoRoot, root = skillRoot, harness, pins, fast = false, base, extraFindings = [], manifest = loadSlotManifest({ root }), machine = checkArchitecture, wiring = false, coverageFrom }: CheckRepositoryInput): RepositoryResult {
   const changed = fast ? changedSince(repoRoot, base) : null;
-  const slotResult = checkRepo({ repoRoot, root, harness, manifest, extraFindings, surface: 'check', ...(changed ? { only: changed.files, tree: false } : {}) });
+  const slotResult = checkRepo({ repoRoot, root, harness, pins, manifest, extraFindings, surface: 'check', ...(changed ? { only: changed.files, tree: false } : {}) });
   if (slotResult.profile === null) return { ...slotResult, machine: { status: 'skipped', reason: 'hfs.json is not valid' } };
   const repo = readRepoDeclaration(manifest, repoRoot);
   const scopes = repo.profile === APP_SCOPE

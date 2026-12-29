@@ -24,6 +24,10 @@ export const manifest = (name: string, scripts: Readonly<Record<string, string>>
 /** grammar; gallery, which installs grammar as a `file:` copy; heroicons, which reads neither; hfs, whose spec reads infra/ from the root; the CLI. */
 export const harnessLike = (): Repo => {
     const root = mkdtempSync(join(tmpdir(), "starci-check-cache-"))
+    // The store of built files is this repository's own: a spec writes none of the machine's.
+    const store = mkdtempSync(join(tmpdir(), "starci-build-store-"))
+    const before = process.env.STARCI_LOCAL_ROOT
+    process.env.STARCI_LOCAL_ROOT = store
     const git = (...args: string[]): string => {
         const result = captureGitSync(["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...args], root)
         assert.equal(result.exitCode, 0, result.stderr)
@@ -36,6 +40,7 @@ export const harnessLike = (): Repo => {
         }
     }
     write({
+        ".gitignore": "dist/\n",
         "hfs.json": '{ "kind": "runtime" }',
         "contexts/index/main.md": "# contexts\n",
         "infra/roles.yaml": "roles: {}\n",
@@ -67,6 +72,9 @@ export const harnessLike = (): Repo => {
         },
         done: () => {
             rmSync(root, { recursive: true, force: true })
+            rmSync(store, { recursive: true, force: true })
+            if (before === undefined) delete process.env.STARCI_LOCAL_ROOT
+            else process.env.STARCI_LOCAL_ROOT = before
         },
     }
 }

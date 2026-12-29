@@ -15,13 +15,14 @@ import { runSetup } from '../stack/local-prepare.mjs';
 import { waitReady } from '../stack/local-up.mjs';
 import { stackContext } from '../stack/context.mjs';
 import type { StackIo } from '../stack/context.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const at = (root: string, ...parts: string[]): string => path.join(root, ...parts);
 
 function starter(t: TestContext): string {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-nested-lock-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
-  return scaffoldApp({ name: 'demo', harness: { version: '1.1.0-alpha.3' }, into, presets: bundledPresets(), lock: (root) => { fs.writeFileSync(at(root, 'package-lock.json'), '{}\n'); return { ok: true }; }, initGit: init }).root;
+  return scaffoldApp({ name: 'demo', harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), into, presets: bundledPresets(), lock: (root) => { fs.writeFileSync(at(root, 'package-lock.json'), '{}\n'); return { ok: true }; }, initGit: init }).root;
 }
 
 /** The gallery lockfile an earlier render left: it records vite alone, not the @starci/gallery the render now adds. */
@@ -43,7 +44,7 @@ test('the managed check names a sub-package lockfile that no longer matches its 
   const root = starter(t);
   staleGalleryLock(root);
   assert.deepEqual(nestedLockDrift(root, ['gallery/package.json']).map((item) => [item.dir, item.names]), [['gallery', ['@starci/gallery']]]);
-  const ofLock = async (): Promise<ManagedFinding[]> => (await managedFindings({ repoRoot: root, tracked: ['hfs.json'], presets: bundledPresets() })).filter((finding) => finding.path === 'gallery/package-lock.json');
+  const ofLock = async (): Promise<ManagedFinding[]> => (await managedFindings({ repoRoot: root, tracked: ['hfs.json'], presets: bundledPresets(), pins: specPins() })).filter((finding) => finding.path === 'gallery/package-lock.json');
   const found = await ofLock();
   assert.deepEqual(found.map((finding) => [finding.code, finding.level]), [['HFS_MANAGED_FILE_DRIFT', 'error']]);
   assert.ok((found[0]?.message ?? '').includes(nestedLockFix('gallery')), found[0]?.message);

@@ -1,3 +1,14 @@
 # Changelog
 
 Earlier release notes are in Git at `85624cbbe`.
+
+## 0.12.0 - 2026-12-29
+
+- Added: keys that change while the app runs. `createLiveRouter` takes `replace(pool)`, `followPool` keeps it equal to a `PoolSource`, and `AiRouterModule` accepts `source` with `onReloadError` in place of `providers`, `defaults` and `profiles`. Taking a key out always takes effect: what still names its provider is cut from the profiles and defaults, and a new pool that is refused still takes out every provider and key alias it does not name. A gateway over a live router follows the pool at each request. App follow-up: none for a static pool, except that a type that reads `providers` off `AiRouterModuleOptions` becomes `AiRouterStaticOptions`; an app that made a router again after a key change registers the live form instead.
+- Added: the `profiles` and `models` of a mounted key, and of `virtualKeyFromEnv`, may be functions read at each request. App follow-up: none; code that reads those fields off a `MountedKeySpec` as lists narrows them first.
+- Added: a gateway error object carries `provider`, `model`, `upstream_status` and `error_class` when the router knows them. App follow-up: none.
+- Fixed: a streamed answer carries its usage once, in the closing chunk with the provider that served it, also when the provider sends it on a piece of the answer or on every piece; and the first piece names its role. A client library that adds the pieces up counted such a usage twice, or lost it. App follow-up: none.
+- Fixed: a body past `maxBodyBytes` is answered 413 while the client is still sending, instead of a reset connection. App follow-up: none.
+- Changed: over a live router, a name the calling key is bound to that the pool has not got right now answers 503 `pool_unavailable`, not 404, and a mounted key may name it at start. App follow-up: none.
+- Fixed: `key-disabled` comes once per change of a key's state, also when several requests in flight are refused at once. App follow-up: none.
+- Changed: `poolFromEnv` also cuts a policy's `providers` down to those that have a key, as it does its candidates, and no longer moves a profile with `allowFallback: false` to its fallback when its first choice has no key: such a profile is refused as one without a candidate. App follow-up: a profile that should move drops `allowFallback: false`.

@@ -10,6 +10,7 @@ import type { CommandCatalog } from '../runtime/scripts/hfs/doc-commands.mjs';
 import { docFreshFindings } from '../runtime/scripts/hfs/rules/doc-fresh.mjs';
 import { a15Findings } from '../runtime/scripts/hfs/rules/a15-findings.mjs';
 import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 /** The context the finder reads, with the tracked files always listed. */
 type DocContext = Parameters<typeof docFreshFindings>[0] & { files: string[] };
@@ -43,7 +44,7 @@ const manifests = {
 
 const appDeclaration = () => ({ hfs: 3, kind: 'app', project: 'demo', sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } });
 
-const appDocFindings = (context: DocContext) => checkRepo({ repoRoot: context.repoRoot, declaration: appDeclaration(), files: context.files, tree: false }).findings.filter((finding) => finding.code.startsWith('HFS_DOC_'));
+const appDocFindings = (context: DocContext) => checkRepo({ repoRoot: context.repoRoot, pins: specPins(), declaration: appDeclaration(), files: context.files, tree: false }).findings.filter((finding) => finding.code.startsWith('HFS_DOC_'));
 
 const DOCS_SITE = { name: 'dev', stack: 'nextra', locales: ['vi', 'en'], defaultLocale: 'vi' };
 const siteRepo = { profile: 'app', docsSites: [DOCS_SITE] };
@@ -209,7 +210,7 @@ test(`R270@registered finder reaches app check with Vietnamese catalog explanati
   const context = fixture(t, { ...manifests, 'README.md': `Read \`docs/missing.md\`. Follow ${UNKNOWN}. Run \`starci app missing-verb\`.` });
   assert.equal(a15Findings(context).filter((finding) => finding.code.startsWith('HFS_DOC_')).length, 3);
   const declaration = { hfs: 3, kind: 'app', project: 'demo', sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } };
-  const result = checkRepo({ repoRoot: context.repoRoot, declaration, files: context.files, tree: false });
+  const result = checkRepo({ repoRoot: context.repoRoot, pins: specPins(), declaration, files: context.files, tree: false });
   const hits = result.findings.filter((finding) => finding.code.startsWith('HFS_DOC_'));
   assert.equal(hits.length, 3);
   assert.ok(hits.every((finding) => finding.titleVi && finding.whyVi && finding.nextStepVi));

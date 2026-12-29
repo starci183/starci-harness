@@ -6,4 +6,4 @@ rows:
     then: "one `Form` with a `Fieldset` for each named group and one commit after the last. Short fields that pair stand in a `Grid kind=\"form\"`, a value the product holds is a `CopyField`"
 why: A switch applies at once, a checkbox goes with the form.
 held: [review]
-see: [grammar/core/page/settings, grammar/offset-pop/page/settings, ui/structure/fold/part-place]
+see: [grammar/core/models/settings, grammar/offset-pop/models/settings, ui/structure/fold/part-place]

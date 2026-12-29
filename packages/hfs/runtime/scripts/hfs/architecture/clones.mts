@@ -7,7 +7,10 @@
  * Normalisation: every production file is flattened into its syntax-node sequence (the compiler's parsed tree, walked in
  * source order; comments and whitespace do not exist in it), identifiers become one ID kind, string, template, numeric,
  * bigint and regex literals become one LIT kind, keywords and operators keep their own kind. Leading import and
- * export-from statements are dropped (imports repeat legitimately). A window is the run of tokens on N consecutive
+ * export-from statements are dropped (imports repeat legitimately). So is the parameter list of a constructor whose every
+ * parameter is a parameter property (private, protected, public or readonly, decorated or not) without an initialiser: it
+ * declares what is injected, not logic, and ends a token segment. A constructor with a plain parameter or an initialiser stays
+ * compared, and so does every constructor body. A window is the run of tokens on N consecutive
  * physical lines starting at a line start whose last token reaches line N; windows are hashed with a rolling polynomial
  * hash (O(total tokens)), equal windows of two different owners are verified token by token, and overlapping hits on the
  * same file pair and offset merge into one maximal block. A block whose lines are mostly type declarations
@@ -133,6 +136,15 @@ function normalizedKindOf(SyntaxKind: Kinds, literalKinds: Set<Kind>, kind: Kind
   return literalKinds.has(kind) ? LIT : kind;
 }
 
+/** The parameters of a constructor that only declares what is injected: every one a parameter property without an initialiser. Else none. */
+function injectedParameters(ts: TypeScriptApi, node: Node): readonly Node[] {
+  if (!ts.isConstructorDeclaration(node)) return [];
+  const { SyntaxKind } = ts;
+  const property = new Set<Kind>([SyntaxKind.PrivateKeyword, SyntaxKind.ProtectedKeyword, SyntaxKind.PublicKeyword, SyntaxKind.ReadonlyKeyword]);
+  const declaresOnly = node.parameters.every((parameter) => !parameter.initializer && Boolean(parameter.modifiers?.some((modifier) => property.has(modifier.kind))));
+  return declaresOnly ? node.parameters : [];
+}
+
 function visitToken(walk: TokenWalk, node: Node, inType: boolean): void {
   const { ts, sourceFile, kinds, lines, types, lineStarts, literalKinds } = walk;
   const { SyntaxKind } = ts;
@@ -144,7 +156,9 @@ function visitToken(walk: TokenWalk, node: Node, inType: boolean): void {
   lines.push(lineOfPosition(lineStarts, node.getStart(sourceFile)));
   types.push(typeScope ? 1 : 0);
   walk.segments.push(walk.segment);
-  ts.forEachChild(node, (child) => { visitToken(walk, child, typeScope); });
+  const injected = injectedParameters(ts, node);
+  if (injected.length > 0) walk.segment += 1;
+  ts.forEachChild(node, (child) => { if (!injected.includes(child)) visitToken(walk, child, typeScope); });
 }
 
 /** Leading import and export-from statements repeat legitimately and are not tokenised. */

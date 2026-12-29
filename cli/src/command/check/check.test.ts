@@ -91,7 +91,7 @@ void test("a red light gate refuses the gate at once: the other light gates stil
 })
 
 /** A cache that proves the steps `stands` says and asks for nothing. */
-const cacheOf = (stands: (step: GateStep) => boolean): GateCache => ({ line: "", forged: [], answer: (step) => (stands(step) ? { state: "stands" } : { state: "moved", units: [""] }), built: () => undefined, ran: () => undefined, record: () => Promise.resolve({ files: [], contradicted: [] }) })
+const cacheOf = (stands: (step: GateStep) => boolean): GateCache => ({ line: "", forged: [], answer: (step) => (stands(step) ? { state: "stands" } : { state: "moved", units: [""] }), restored: () => Promise.resolve(false), keep: () => Promise.resolve(undefined), built: () => undefined, ran: () => undefined, record: () => Promise.resolve({ files: [], contradicted: [] }) })
 
 void test("the gate names what is to run before its first step starts, with the labels of the runs, and leaves out what a record proves", async () => {
     const order: string[] = []

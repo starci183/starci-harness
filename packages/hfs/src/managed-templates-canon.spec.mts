@@ -21,6 +21,7 @@ import { gitAdd, installTypeScript } from './helpers/hfs-cli-fixture.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 import { loadHfs as loadBeHfs, starciBeConfig } from '../../eslint-canon-be/dist/index.js';
 import { loadHfs as loadFeHfs, starciFeConfig } from '../../eslint-canon-fe/dist/index.js';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const HFS = path.resolve(import.meta.dirname, '..');
 const SIBLINGS = ['jest-preset', 'common', 'auth', 'mail', 'nest-kit'];
@@ -62,13 +63,13 @@ const addTable = (root: string) => {
 };
 
 test(`every managed TypeScript file of an app is a fixed point of the canon`, { timeout: 600_000 }, async (t) => {
-  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-managed-canon-'), harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), lock: lockedOk, initGit: init });
+  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-managed-canon-'), harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), presets: bundledPresets(), lock: lockedOk, initGit: init });
   addTable(root);
   gitAdd(installTypeScript(root));
   for (const name of SIBLINGS) installBuilt(root, name);
   // The machine's molds read the side's own tsconfig, not the canon one: what they compare types of has to be installed where an app installs it.
   fs.symlinkSync(path.resolve(HFS, '..', 'test-world', 'node_modules', '@nestjs'), path.join(root, 'node_modules', '@nestjs'), 'junction');
-  const { targets } = await renderRepo(root, { presets: bundledPresets() });
+  const { targets } = await renderRepo(root, { presets: bundledPresets(), pins: specPins() });
   const managed = targets.filter((target) => /^(?:be|fe)\//u.test(target.path) && /\.(?:ts|tsx|mts)$/u.test(target.path) && target.mode !== 'block');
   // The render is what sync writes: put it on disk exactly as sync would, then judge the disk.
   for (const target of managed) {

@@ -16,7 +16,7 @@ const judge = (rules: string): { kinds: string[]; planned: string[] } => {
     const root = mkdtempSync(join(tmpdir(), "anatomy-gate-"))
     try {
         putHfs(root, { rules })
-        put(root, "contexts/code/about.yaml", "holds: how code is written\n")
+        put(root, "contexts/code/about.yaml", "holds: how code is written\ntype: law\n")
         put(root, "contexts/code/page.yaml", "ask: What is a page?\nanswer: A route.\nwhy: R100, R101 and R102 hold it.\n")
         regenerateContexts(join(root, "contexts"))
         const verdict = judgeAnatomy(join(root, "contexts"))

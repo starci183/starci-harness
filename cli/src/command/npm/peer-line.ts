@@ -55,7 +55,8 @@ export const judgePeerLine = (due: readonly PeerLineRow[], peerers: Readonly<Rec
             if (sibling === row.package || peers[row.package] === undefined) continue
             const own = due.find((one) => one.package === sibling)
             const local = listed(sibling)
-            const fix = `raise ${sibling}'s peer range to the new line in the commit that raises ${row.package}, and publish both`
+            // No release range admits a dev build: only a sibling published with it, pinning it, installs beside it.
+            const fix = row.version.includes("-") ? `publish both in one run (--package ${row.package} --package ${sibling})` : `raise ${sibling}'s peer range to the new line in the commit that raises ${row.package}, and publish both`
             if (own !== undefined) {
                 const range = own.peers[row.package]
                 if (range !== undefined && peerAdmits(range, row.version) === false) refused.push(`${row.package}@${row.version}: ${sibling}@${own.version}, published with it, peers ${row.package} ${range}, which excludes it; ${fix}`)

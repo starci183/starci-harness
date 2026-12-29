@@ -34,6 +34,7 @@ import { checkLooseningVerb } from "./command/check/loosening.js"
 import { checkSecretsVerb } from "./command/check/secrets.js"
 import { checkShapeVerb } from "./command/check/shape.js"
 import { checkPinsVerb } from "./command/check/pins.js"
+import { checkShapePickVerb } from "./command/check/shape-pick.js"
 import { checkPublishShapeVerb } from "./command/check/publish-shape.js"
 import { checkEsmDistVerb } from "./command/check/esm-dist.js"
 import { checkHeavySitesVerb } from "./command/check/heavy-sites.js"
@@ -134,6 +135,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     checkSecretsVerb,
     checkShapeVerb,
     checkPinsVerb,
+    checkShapePickVerb,
     checkPublishShapeVerb,
     checkEsmDistVerb,
     checkHeavySitesVerb,

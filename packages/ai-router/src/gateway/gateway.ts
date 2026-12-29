@@ -4,7 +4,7 @@ import { createServer } from "node:http"
 import type { IncomingMessage, Server, ServerResponse } from "node:http"
 import type { AddressInfo } from "node:net"
 import { AiRouterError } from "../errors.ts"
-import type { AiRouter, AnthropicMessagesRequest, AnthropicStreamEvent, CallOptions, CatalogModel, ChatCompletionChunk, ChatCompletionRequest, EmbeddingsRequest, MaybePromise, ModelPolicy, RequestOutcome, RouterCatalog, Usage } from "../types.ts"
+import type { AiRouter, AnthropicMessagesRequest, AnthropicStreamEvent, CallOptions, CatalogModel, ChatCompletionChunk, ChatCompletionRequest, EmbeddingsRequest, ErrorClass, MaybePromise, ModelPolicy, RequestOutcome, RouterCatalog, Usage } from "../types.ts"
 import { dayOf, KeyAdmin, KeyAdminError } from "./keys.ts"
 import type { KeySpec, KeyStore, MountedKeySpec, StoredKey } from "./keys.ts"
 
@@ -47,6 +47,16 @@ export interface AiRouterGateway {
     close(): Promise<void>
 }
 
+/** Who failed a call, as an error object says it: never the key. */
+interface Failed {
+    readonly provider?: string
+    readonly model?: string
+    /** The HTTP status the last attempt's provider answered. */
+    readonly upstream_status?: number
+    /** The router's class of the failure: it tells a timeout from a refusal where the status is the same. */
+    readonly error_class?: ErrorClass
+}
+
 /** A refusal the gateway answers as an OpenAI error object. */
 class GatewayError extends Error {
     readonly status: number
@@ -55,14 +65,17 @@ class GatewayError extends Error {
     readonly retryAfter: number | undefined
     /** Whether a provider may have done the request; absent: the gateway refused it before it asked one. */
     readonly requestOutcome: RequestOutcome | undefined
+    /** Who failed, when the router knows. */
+    readonly failed: Failed
 
-    constructor(status: number, code: string, message: string, options: { type?: string; retryAfter?: number | undefined; requestOutcome?: RequestOutcome } = {}) {
+    constructor(status: number, code: string, message: string, options: { type?: string; retryAfter?: number | undefined; requestOutcome?: RequestOutcome; failed?: Failed } = {}) {
         super(message)
         this.status = status
         this.code = code
         this.type = options.type ?? (status === 401 ? "authentication_error" : status === 403 ? "permission_error" : status === 429 ? "rate_limit_error" : status >= 500 ? "api_error" : "invalid_request_error")
         this.retryAfter = options.retryAfter
         this.requestOutcome = options.requestOutcome
+        this.failed = options.failed ?? {}
     }
 
     /** The outcome a usage row records for this refusal. */
@@ -77,8 +90,8 @@ const MINUTE = 60_000
 /** What became of the request, as the error object says it. */
 const outcomeField = ({ requestOutcome }: GatewayError): { outcome?: RequestOutcome } => (requestOutcome === undefined ? {} : { outcome: requestOutcome })
 
-function errorBody(error: GatewayError): { error: { message: string; type: string; param: null; code: string; outcome?: RequestOutcome } } {
-    return { error: { message: error.message, type: error.type, param: null, code: error.code, ...outcomeField(error) } }
+function errorBody(error: GatewayError): { error: { message: string; type: string; param: null; code: string; outcome?: RequestOutcome } & Failed } {
+    return { error: { message: error.message, type: error.type, param: null, code: error.code, ...outcomeField(error), ...error.failed } }
 }
 
 /** The headers of an error answer. The SDKs of OpenAI and Anthropic ask again after a 5xx by themselves unless `x-should-retry` is `false`: after a request that may have been done they must not. */
@@ -111,10 +124,21 @@ function retryAfterOf(error: AiRouterError, now: number): number {
     return error.retryAt === undefined ? BLACKLISTED_RETRY_AFTER_S : secondsUntil(error.retryAt, now)
 }
 
-/** A router failure as the gateway answers it: its status, and whether a provider may have done the request. */
+function failedOf(error: AiRouterError): Failed {
+    const status = error.attempts.at(-1)?.status
+    return {
+        ...(error.provider === undefined ? {} : { provider: error.provider }),
+        ...(error.model === undefined ? {} : { model: error.model }),
+        ...(status === undefined ? {} : { upstream_status: status }),
+        error_class: error.errorClass,
+    }
+}
+
+/** A router failure as the gateway answers it: its status, whether a provider may have done the request, and who failed. */
 function fromRouterError(error: unknown, now: number): GatewayError {
     const { status, code, message, type, retryAfter } = statusError(error, now)
-    return new GatewayError(status, code, message, { type, retryAfter, requestOutcome: error instanceof AiRouterError ? error.outcome : "unknown" })
+    const known = error instanceof AiRouterError
+    return new GatewayError(status, code, message, { type, retryAfter, requestOutcome: known ? error.outcome : "unknown", failed: known ? failedOf(error) : {} })
 }
 
 /** Maps a router failure to the status a client can act on; the message is the router's, which never holds a key value. */
@@ -166,6 +190,9 @@ function sameSecret(given: string, expected: string): boolean {
     return timingSafeEqual(a, b)
 }
 
+/** How much of a body past the limit is read, and dropped, so that a client still sending hears the 413 and no reset. */
+const DISCARDED_BODY = 256 * 1024 * 1024
+
 async function readBody(request: IncomingMessage, limit: number): Promise<unknown> {
     // A framework that parsed the body already (express.json, a Nest controller) leaves it on the request.
     const parsed = (request as IncomingMessage & { body?: unknown }).body
@@ -174,9 +201,11 @@ async function readBody(request: IncomingMessage, limit: number): Promise<unknow
     let size = 0
     for await (const chunk of request as AsyncIterable<Buffer>) {
         size += chunk.length
-        if (size > limit) throw new GatewayError(413, "request_too_large", `the request body is larger than ${String(limit)} bytes`)
-        chunks.push(chunk)
+        if (size <= limit) chunks.push(chunk)
+        else chunks.length = 0
+        if (size > limit + DISCARDED_BODY) break
     }
+    if (size > limit) throw new GatewayError(413, "request_too_large", `the request body is larger than ${String(limit)} bytes`)
     return parseJson(Buffer.concat(chunks).toString("utf8"))
 }
 
@@ -268,25 +297,44 @@ type Kind = "openai" | "anthropic"
 /** The header by which a client keeps its call on the providers of one protocol. */
 const KIND_HEADER = "x-ai-router-kind"
 
+/**
+ * One chunk of a stream in the one shape every client library adds up right, whatever the provider sent: no usage on a chunk of the answer (it goes
+ * out once, in the chunk that closes the stream; a library that sums the chunks would count it again), and the role on the first piece of each choice
+ * (`spoken` holds the choices that began).
+ */
+function plainChunk(chunk: ChatCompletionChunk, spoken: Set<number>): Record<string, unknown> {
+    const rest: Record<string, unknown> = { ...chunk }
+    delete rest.usage
+    const choices = chunk.choices.map((choice) => {
+        if (spoken.has(choice.index)) return choice
+        spoken.add(choice.index)
+        return { ...choice, delta: { role: "assistant", ...choice.delta } }
+    })
+    return { ...rest, choices }
+}
+
 /** A usage with the lane that answered inside it: the one place every client library hands on untouched. */
 function withRouting(usage: unknown, served: Served | undefined): unknown {
     return isPlainRecord(usage) && served !== undefined ? { ...usage, served } : usage
 }
 
 /** A refusal in Anthropic's error shape, for a client that speaks the Messages API. */
-function nativeErrorBody(error: GatewayError): { type: "error"; error: { type: string; message: string; code: string; outcome?: RequestOutcome } } {
-    return { type: "error", error: { type: error.type, message: error.message, code: error.code, ...outcomeField(error) } }
+function nativeErrorBody(error: GatewayError): { type: "error"; error: { type: string; message: string; code: string; outcome?: RequestOutcome } & Failed } {
+    return { type: "error", error: { type: error.type, message: error.message, code: error.code, ...outcomeField(error), ...error.failed } }
 }
 
 function servedHeaders(served: Served): Record<string, string> {
     return { "x-ai-router-provider": served.provider, "x-ai-router-model": served.model, "x-ai-router-attempts": String(served.attempts), ...(served.cost === undefined ? {} : { "x-ai-router-cost": String(served.cost) }) }
 }
 
-/** Creates the gateway over a router; nothing listens until `listen`. */
+/**
+ * Creates the gateway over a router; nothing listens until `listen`. It reads the router's catalog at each request,
+ * so over a live router (`createLiveRouter`) its model list, routing and key checks follow the pool.
+ */
 export function createGateway(router: AiRouter, options: GatewayOptions): AiRouterGateway {
     const clock = options.clock ?? Date.now
-    const catalog = router.catalog()
-    const admin = new KeyAdmin(options.keys, { catalog, clock, ...(options.mountedKeys === undefined ? {} : { mounted: options.mountedKeys }) })
+    const live = "replace" in router && typeof router.replace === "function"
+    const admin = new KeyAdmin(options.keys, { catalog: live ? () => router.catalog() : router.catalog(), clock, onError: report, ...(options.mountedKeys === undefined ? {} : { mounted: options.mountedKeys }) })
     const checked = admin.checkMounted()
     // A refusal surfaces through ready(), listen() and handle(); it must not also be an unhandled rejection.
     checked.catch(() => undefined)
@@ -347,32 +395,45 @@ export function createGateway(router: AiRouter, options: GatewayOptions): AiRout
     }
 
     /** The providers that speak one protocol; a call narrowed to a kind is routed among them only. */
-    function providersOf(kind: Kind): string[] {
+    function providersOf(catalog: RouterCatalog, kind: Kind): string[] {
         return catalog.providers.filter((provider) => provider.protocol === kind).map((provider) => provider.id)
     }
 
     /** Narrows a target to the providers of one protocol, refusing a name none of them serves. */
-    function narrowed(routed: Target, name: string, served: readonly Kind[], kind: Kind | undefined): Target {
+    function narrowed(catalog: RouterCatalog, routed: Target, name: string, served: readonly Kind[], kind: Kind | undefined): Target {
         if (kind === undefined) return routed
         if (!served.includes(kind)) {
             const route = served.includes("anthropic") ? "/v1/messages" : "/v1/chat/completions"
             throw new GatewayError(400, "model_not_supported", `"${name}" is not served through the ${kind} protocol: call it at ${route}`)
         }
-        return { ...routed, options: { ...routed.options, policy: { ...routed.options.policy, providers: providersOf(kind) } } }
+        return { ...routed, options: { ...routed.options, policy: { ...routed.options.policy, providers: providersOf(catalog, kind) } } }
+    }
+
+    /** Refuses a mounted key whose names could not be read: it may call nothing, whatever it asks for. */
+    function requireBindings(key: StoredKey): void {
+        if (admin.bindingFailed(key)) throw new GatewayError(403, "model_not_allowed", "this key may call nothing now: its bindings could not be read")
     }
 
     function target(key: StoredKey, name: unknown, operation: "chat" | "embeddings", kind?: Kind): Target {
+        requireBindings(key)
         if (typeof name !== "string" || name === "") throw new GatewayError(400, "missing_model", "model is required: a profile name or a model id")
         const pinned: ModelPolicy = key.allowFallback ? {} : { allowFallback: false }
         const needs = operation === "embeddings" ? "embeddings" : "chat"
+        const catalog = router.catalog()
         const profile = catalog.profiles.find((entry) => entry.name === name)
         if (profile !== undefined) {
             if (!allows(key.profiles, name)) throw new GatewayError(403, "model_not_allowed", `this key may not call profile "${name}"`)
             if (profile.serves.length > 0 && !profile.serves.includes(needs)) throw new GatewayError(400, "model_not_supported", `the profile "${name}" does not serve ${operation}`)
-            return narrowed({ options: { profile: name, ...(key.allowFallback ? {} : { policy: pinned }) }, dropModel: true }, name, profile.protocols, kind)
+            return narrowed(catalog, { options: { profile: name, ...(key.allowFallback ? {} : { policy: pinned }) }, dropModel: true }, name, profile.protocols, kind)
         }
         const model = modelNamed(catalog, name)
-        if (model === undefined) throw new GatewayError(404, "model_not_found", `the model "${name}" does not exist`)
+        if (model === undefined) {
+            // A name the key is bound to is one a live pool has not got right now: its keys may return.
+            if (live && (key.profiles.includes(name) || key.models.includes(name))) {
+                throw new GatewayError(503, "pool_unavailable", `no model of the pool can serve this request: "${name}" is not in the pool now`, { requestOutcome: "not_made" })
+            }
+            throw new GatewayError(404, "model_not_found", `the model "${name}" does not exist`)
+        }
         // A model the key's allowlist does not name is refused, never remapped to a profile.
         if (!modelAllowed(key, model)) throw new GatewayError(403, "model_not_allowed", `this key may not call model "${name}"`)
         if (!model.capabilities.includes(needs)) throw new GatewayError(400, "model_not_supported", `the model "${name}" does not serve ${operation}`)
@@ -383,7 +444,7 @@ export function createGateway(router: AiRouter, options: GatewayOptions): AiRout
             const entry = modelNamed(catalog, fallback)
             return entry !== undefined && entry.id !== model.id && modelAllowed(key, entry)
         })
-        return narrowed({ options: { policy: { model: name, fallbacks, ...pinned } }, dropModel: false }, name, model.protocols, kind)
+        return narrowed(catalog, { options: { policy: { model: name, fallbacks, ...pinned } }, dropModel: false }, name, model.protocols, kind)
     }
 
     async function admit(key: StoredKey, now: number): Promise<void> {
@@ -483,6 +544,7 @@ export function createGateway(router: AiRouter, options: GatewayOptions): AiRout
         inflight.add(requestId)
         // The usage chunk closes the stream: it is held until the attempt has settled, so it can say which lane answered.
         let last: ChatCompletionChunk | undefined
+        const spoken = new Set<number>()
         let outcome = "success"
         let iterator: AsyncIterator<ChatCompletionChunk> | undefined
         try {
@@ -493,13 +555,9 @@ export function createGateway(router: AiRouter, options: GatewayOptions): AiRout
             try {
                 while (next.done !== true) {
                     const chunk = next.value
-                    if (chunk.choices.length === 0 && chunk.usage !== undefined && chunk.usage !== null) last = chunk
-                    else if (wantsUsage || chunk.usage === undefined || chunk.usage === null) await write(response, `data: ${JSON.stringify(chunk)}\n\n`)
-                    else {
-                        const rest: Record<string, unknown> = { ...chunk }
-                        delete rest.usage
-                        await write(response, `data: ${JSON.stringify(rest)}\n\n`)
-                    }
+                    const hasUsage = chunk.usage !== undefined && chunk.usage !== null
+                    if (hasUsage) last = { ...chunk, choices: [] }
+                    if (chunk.choices.length > 0 || !hasUsage) await write(response, `data: ${JSON.stringify(plainChunk(chunk, spoken))}\n\n`)
                     if (response.destroyed) {
                         outcome = "cancelled"
                         break
@@ -536,6 +594,7 @@ export function createGateway(router: AiRouter, options: GatewayOptions): AiRout
             serves,
             ...(dimensions === undefined ? {} : { dimensions }),
         })
+        const catalog = router.catalog()
         for (const profile of catalog.profiles) {
             if (allows(key.profiles, profile.name)) out.set(profile.name, { id: profile.name, object: "model", created: 0, owned_by: "profile", ...described(profile.protocols, profile.serves, profile.dimensions) })
         }
@@ -634,6 +693,7 @@ export function createGateway(router: AiRouter, options: GatewayOptions): AiRout
 
     async function models(request: IncomingMessage, response: ServerResponse, id: string | null): Promise<void> {
         const key = await authenticate(request)
+        requireBindings(key)
         const data = listed(key)
         if (id === null) {
             send(response, 200, { object: "list", data })

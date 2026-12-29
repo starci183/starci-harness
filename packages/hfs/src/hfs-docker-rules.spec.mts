@@ -14,6 +14,7 @@ import { newImages } from '../scaffold/image.mjs';
 import { execForm, parseDockerfile, shellCommands, words } from '../runtime/scripts/lib/dockerfile.mjs';
 import { APP, PRESETS, appOf } from './helpers/hfs-cli-fixture.mjs';
 import { cleanupDockerRuleFixtures, dockerRuleFixtureFiles, dockerRulesRepoOf, DOCKER_RULES_MANIFEST } from './helpers/hfs-hfs-docker-rules-fixture.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 test.after(cleanupDockerRuleFixtures);
 const MIXED = appOf({
@@ -38,7 +39,7 @@ const edit = (relative: string, change: (text: string) => string) => (dir: strin
 const replace = (from: string, to: string) => (text: string) => { assert.ok(text.includes(from), `the template no longer contains ${from}`); return text.replace(from, to); };
 const withoutLines = (prefix: string) => (text: string) => text.split('\n').filter((line) => !line.startsWith(prefix)).join('\n');
 const only = (result: Result, code: string) => result.findings.filter((f) => f.code === code);
-const checked = (dir: string) => checkRepo({ repoRoot: dir, files: dockerRuleFixtureFiles(dir), manifest: DOCKER_RULES_MANIFEST });
+const checked = (dir: string) => checkRepo({ repoRoot: dir, pins: specPins(), files: dockerRuleFixtureFiles(dir), manifest: DOCKER_RULES_MANIFEST });
 const CODES = ['HFS_DOCKER_BUILD_CONTEXT', 'HFS_DOCKER_STAGES', 'HFS_DOCKER_ENTRY', 'HFS_DOCKER_BASE_PIN', 'HFS_DOCKER_SECRETS'];
 const BE = 'be/apps/core/Dockerfile';
 const FE = 'fe/apps/web/Dockerfile';

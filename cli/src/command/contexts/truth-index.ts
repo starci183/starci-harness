@@ -1,17 +1,19 @@
 import { posix } from "node:path"
 import { isOpen } from "../../shared/flow-tree.js"
+import { FOLDER_TYPES, typeOf } from "../../shared/truth-tree.js"
 import type { FlowTree } from "../../shared/flow-tree.js"
-import type { Truth, TruthTree } from "../../shared/truth-tree.js"
+import type { FolderType, Truth, TruthTree } from "../../shared/truth-tree.js"
 import type { TruthFinding } from "./truth-gate.js"
 
 /**
  * contexts/index/, the way to a truth without reading everything: main.md leads a job to its flow and its domains and names the hooks, domains/<domain>.md
  * has a line for each folder of a domain, domains/<domain>/<folder>.md the question and the path of each truth. All of it is generated from the
- * about.yaml of the folders, the questions, flows/ and hooks/, and none of it says an answer.
+ * about.yaml of the folders, the questions, flows/ and hooks/, and none of it says an answer. The type of a folder (`law`, `model`, `creative`) groups
+ * the domains and is said on the page of a domain and beside a folder that has another one.
  */
 
 /** The most lines of main.md, and the most entries of the page of a domain and of a folder, since an agent reads each whole. */
-export const MAX_LINES = { main: 40, domain: 60, folder: 80 } as const
+export const MAX_LINES = { main: 42, domain: 60, folder: 80 } as const
 /** A domain with fewer truths than this has them on its own page. */
 const SMALL_DOMAIN = 60
 
@@ -43,6 +45,32 @@ interface Listed {
 
 const childrenOf = (folder: string, truths: readonly Truth[]): string[] => [...new Set(truths.map(folderOf).filter((one) => one !== folder).map((one) => `${folder}/${one.slice(folder.length + 1).split("/")[0] ?? ""}`))]
 
+/** What each type is, and into which part of a plan it goes. */
+const TYPE_SAYS: Readonly<Record<FolderType, string>> = {
+    law: "it binds, and goes into `strict` of a plan",
+    model: "an example to begin from: copy its frame, never its questions",
+    creative: "how to make what is left free, and goes into `zone` of a plan",
+}
+
+const typeRank = (tree: TruthTree, folder: string): number => FOLDER_TYPES.indexOf(typeOf(tree.abouts, folder) as FolderType)
+
+/** The part of a domain a folder belongs to: its first folder below the domain. */
+const partOf = (folder: string): string => folder.split("/").slice(0, 2).join("/")
+
+/** The folders of one part stand law, model, creative; the parts keep their order. */
+const byType = (tree: TruthTree, folders: readonly string[]): string[] => {
+    const parts = [...new Set(folders.map(partOf))]
+    return [...folders].sort((left, right) => parts.indexOf(partOf(left)) - parts.indexOf(partOf(right)) || typeRank(tree, left) - typeRank(tree, right))
+}
+
+/** The type beside a folder, where a folder of its part has another one than the domain's. */
+const typeNote = (tree: TruthTree, folder: string, folders: readonly string[]): string => {
+    const type = typeOf(tree.abouts, folder)
+    const own = typeOf(tree.abouts, domainOf(folder))
+    const mixed = folders.some((one) => partOf(one) === partOf(folder) && typeOf(tree.abouts, one) !== own)
+    return mixed && type !== undefined ? ` (${type})` : ""
+}
+
 /** The pages of a folder: one for all it holds while that fits, else one for its own files and those of each folder below. */
 const split = (folder: string, truths: readonly Truth[]): Listed[] => {
     if (truths.length <= MAX_LINES.folder) return [{ folder, truths }]
@@ -59,19 +87,22 @@ const lineOf = (truth: Truth): string => `- ${truth.doc.ask ?? `How does ${truth
 
 /** The truths of one page, under a heading for each folder below the page's own. */
 const lines = (tree: TruthTree, folder: string, truths: readonly Truth[]): string[] =>
-    [...new Set(truths.map(folderOf))].flatMap((one) => [...(one === folder ? [] : [`## ${one.slice(folder.length + 1)}${about(tree, one)}`]), truths.filter((truth) => folderOf(truth) === one).map(lineOf).join("\n")])
+    byType(tree, [...new Set(truths.map(folderOf))]).flatMap((one, _, all) => [...(one === folder ? [] : [`## ${one.slice(folder.length + 1)}${typeNote(tree, one, all)}${about(tree, one)}`]), truths.filter((truth) => folderOf(truth) === one).map(lineOf).join("\n")])
 
 const page = (file: string, entries: number, most: number, blocks: readonly string[]): IndexPage => ({ file, entries, most, text: `${blocks.join("\n\n")}\n` })
 
 const head = (tree: TruthTree, domain: string): string[] => {
     const said = tree.abouts.get(domain)
-    return [`# ${domain}`, MARKER, ...(said === undefined ? [] : [`Holds ${said.holds}.${said.not === undefined ? "" : ` Not here: ${said.not}.`}`])]
+    const type = FOLDER_TYPES.find((one) => one === typeOf(tree.abouts, domain))
+    const typed = type === undefined ? [] : [`Type: ${type}, ${TYPE_SAYS[type]}.`]
+    return [`# ${domain}`, MARKER, ...typed, ...(said === undefined ? [] : [`Holds ${said.holds}.${said.not === undefined ? "" : ` Not here: ${said.not}.`}`])]
 }
 
 /** The lines of the page of a domain, one a page of a folder; while they are too many, the folder with the most pages names them all in one line of its own. */
 const pageLines = (tree: TruthTree, domain: string, folders: readonly string[], room: number): string[] => {
     const link = (folder: string, from: string): string => `[${folder.slice(from.length + 1)}](${posix.relative(PAGES, pageFile(folder))})`
-    const line = (folder: string): string => `- ${link(folder, domain)}${about(tree, folder)}`
+    const note = (folder: string): string => typeNote(tree, folder, folders)
+    const line = (folder: string): string => `- ${link(folder, domain)}${note(folder)}${about(tree, folder)}`
     const groups = new Map<string, readonly string[]>([...new Set(folders.map((folder) => posix.dirname(folder)))].map((parent) => [parent, folders.filter((folder) => posix.dirname(folder) === parent)]))
     const joined = new Set<string>()
     const count = (): number => folders.length - [...joined].reduce((sum, parent) => sum + (groups.get(parent)?.length ?? 0) - 1, 0)
@@ -81,7 +112,7 @@ const pageLines = (tree: TruthTree, domain: string, folders: readonly string[], 
         const parent = posix.dirname(folder)
         const group = groups.get(parent) ?? []
         if (!joined.has(parent)) return [line(folder)]
-        return group[0] === folder ? [`- ${parent.slice(domain.length + 1)}${about(tree, parent)}: ${group.map((one) => link(one, parent)).join(", ")}`] : []
+        return group[0] === folder ? [`- ${parent.slice(domain.length + 1)}${about(tree, parent)}: ${group.map((one) => `${link(one, parent)}${note(one)}`).join(", ")}`] : []
     })
 }
 
@@ -90,7 +121,8 @@ const domainPages = (tree: TruthTree, domain: string): IndexPage[] => {
     const truths = tree.truths.filter((truth) => truth.domain === domain)
     if (truths.length < SMALL_DOMAIN) return [page(pageFile(domain), truths.length, MAX_LINES.domain, [...head(tree, domain), ...lines(tree, domain, truths)])]
     const own = truths.filter((truth) => folderOf(truth) === domain)
-    const listed = childrenOf(domain, truths).flatMap((folder) => split(folder, truths.filter((truth) => isUnder(truth.file, folder))))
+    const pages = childrenOf(domain, truths).flatMap((folder) => split(folder, truths.filter((truth) => isUnder(truth.file, folder))))
+    const listed = byType(tree, pages.map((one) => one.folder)).flatMap((folder) => pages.filter((one) => one.folder === folder))
     const shown = pageLines(tree, domain, listed.map((one) => one.folder), MAX_LINES.domain - own.length)
     return [
         page(pageFile(domain), own.length + shown.length, MAX_LINES.domain, [...head(tree, domain), ...(own.length === 0 ? [] : [own.map(lineOf).join("\n")]), shown.join("\n")]),
@@ -114,11 +146,18 @@ const mainPage = (tree: TruthTree, { flows, hooks }: FlowTree): IndexPage => {
         return `- When ${when}: [${name}](../../${file}), then ${read.join(", ")}`
     })
     const opened = hooks.length === 0 ? [] : [`- One of them opens and closes a stage that changes files: ${hooks.map(({ name, file, when }) => `[${name}](../../${file}) when ${when}`).join("; ")}`]
-    const domains = domainsOf(tree).map((domain) => {
+    const domainLine = (domain: string): string => {
         const said = tree.abouts.get(domain)
         return `- ${link(domain)}${about(tree, domain)}${said?.not === undefined ? "" : `. Not: ${said.not}`}`
+    }
+    const domains = domainsOf(tree)
+    // a domain without a type is refused by the truth gate, and stands before the groups
+    const untyped = domains.filter((domain) => typeRank(tree, domain) < 0).map(domainLine)
+    const groups = FOLDER_TYPES.flatMap((type) => {
+        const held = domains.filter((domain) => typeOf(tree.abouts, domain) === type)
+        return held.length === 0 ? [] : [`### ${type}: ${TYPE_SAYS[type]}`, ...held.map(domainLine)]
     })
-    const lines = ["# Where to find what", MARKER, INTRO, "## By job", ...jobs, "## Hooks", ...opened, "## By domain", ...domains]
+    const lines = ["# Where to find what", MARKER, INTRO, "## By job", ...jobs, "## Hooks", ...opened, "## By domain", ...untyped, ...groups]
     return page(MAIN, jobs.length + domains.length, MAX_LINES.main, [lines.join("\n")])
 }
 

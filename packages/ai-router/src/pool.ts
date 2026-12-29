@@ -154,7 +154,10 @@ function budgetUntil(provider: ProviderConfig, record: HealthRecord, now: number
  * EWMAs and round-robin weights in this process. It answers which lane an attempt takes and records how the attempt ended.
  */
 export class PoolState {
-    readonly #providers: readonly ProviderConfig[]
+    #providers: readonly ProviderConfig[]
+    #revision = 0
+    /** The blacklist write in progress per key, so two failures at once change the state, and say so, once. */
+    readonly #blacklisting = new Map<string, Promise<void>>()
     readonly #settings: Settings
     readonly #store: StateStore
     readonly #emitter: Emitter
@@ -173,6 +176,40 @@ export class PoolState {
         this.#settings = settings
         this.#store = store
         this.#emitter = emitter
+    }
+
+    /** How often the providers were replaced: lanes made at another revision are made again before they are picked. */
+    get revision(): number {
+        return this.#revision
+    }
+
+    /** Takes new providers. In-flight counts, latency and counters stay by name; every call waiting for capacity looks again. */
+    replace(providers: readonly ProviderConfig[]): void {
+        this.#providers = providers
+        this.#revision++
+        this.#wake()
+    }
+
+    #key(provider: string, alias: string): KeyConfig | undefined {
+        const found = this.#providers.find((entry) => entry.id === provider)
+        return found === undefined ? undefined : keysOf(found).find((key) => key.alias === alias)
+    }
+
+    /**
+     * A call's lanes as the providers are now: each found again by provider, key alias and model, with today's
+     * configuration. Gone are those the pool no longer holds; for a `native` call those that no longer speak the
+     * Anthropic protocol, and for one bound to one identity those whose model became another. None is added.
+     */
+    current(lanes: readonly Lane[], need: Need, native: boolean): Lane[] {
+        return lanes.flatMap((lane) => {
+            const provider = this.#providers.find((entry) => entry.id === lane.provider.id)
+            const key = this.#key(lane.provider.id, lane.key.alias)
+            const model = provider?.models.find((entry) => entry.id === lane.model.id)
+            if (provider === undefined || key === undefined || model === undefined) return []
+            if (native && presetOf(provider).protocol !== "anthropic") return []
+            if (need.oneIdentity && (identityOf(model) !== identityOf(lane.model) || model.dimensions !== lane.model.dimensions)) return []
+            return [{ ...lane, provider, key, model }]
+        })
     }
 
     #keyId(provider: string, alias: string): string {
@@ -414,6 +451,10 @@ export class PoolState {
                 // The store is away: the lease ends with its time.
             }
         }
+        this.#wake()
+    }
+
+    #wake(): void {
         for (const wake of [...this.#waiters]) wake()
     }
 
@@ -540,11 +581,28 @@ export class PoolState {
         return cost
     }
 
-    /** Blacklists a key: until a time, or (FOREVER) until its secret changes, and says so on `key-disabled`. */
+    /** Blacklists a key: until a time, or (FOREVER) until its secret changes, and says so on `key-disabled` once per change of its state. */
     async #blacklist(lane: Lane, reason: DisabledReason, until: number, fingerprint: string, code: string | undefined): Promise<void> {
         const id = this.#keyId(lane.provider.id, lane.key.alias)
+        const previous = this.#blacklisting.get(id) ?? Promise.resolve()
+        const write = previous.catch(() => undefined).then(() => this.#disable(id, lane, reason, until, fingerprint, code))
+        this.#blacklisting.set(id, write)
+        try {
+            await write
+        } finally {
+            if (this.#blacklisting.get(id) === write) this.#blacklisting.delete(id)
+        }
+    }
+
+    async #disable(id: string, lane: Lane, reason: DisabledReason, until: number, fingerprint: string, code: string | undefined): Promise<void> {
+        const held = this.#key(lane.provider.id, lane.key.alias)
+        // The pool was replaced while the request ran and the alias has another secret now: the refused one is gone.
+        if (held !== undefined && held !== lane.key && fingerprintOf(await resolveSecret(held)) !== fingerprint) return
         const record = await this.#read(id)
+        const same = record.disabledUntil > Date.now() && record.disabledReason === reason && record.fingerprint === fingerprint
         await this.#store.set(id, { ...record, disabledUntil: until, disabledReason: reason, disabledCode: code ?? null, fingerprint })
+        // A key the pool no longer holds stays out if it returns unchanged, and is nobody's news.
+        if (held === undefined || same) return
         this.#emitter.emit("key-disabled", {
             type: "key-disabled",
             provider: lane.provider.id,

@@ -22,6 +22,7 @@ import { renderRelease } from '../stack/render.mjs';
 import type { StackContext } from '../stack/context.mjs';
 
 import { stackConfigModels } from './helpers/stack-compose.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 /** The CLI that runs the scaffold: its version is the starci-harness the new app pins. */
 const HARNESS = { version: '1.1.0-alpha.3' };
@@ -102,7 +103,7 @@ test('a new path is git-initialised with an unborn main before the app files are
     calls.push({ root, options, hadFiles: fs.readdirSync(root).length });
     return init(root, options);
   };
-  const { root, files } = scaffoldApp({ name: 'demo', harness: HARNESS, into, presets: bundledPresets(), lock: lockedOk, initGit });
+  const { root, files } = scaffoldApp({ name: 'demo', harness: HARNESS, pins: specPins(HARNESS), into, presets: bundledPresets(), lock: lockedOk, initGit });
   assert.equal(calls.length, 1);
   assert.deepEqual(calls[0], { root, options: { branch: 'main' }, hadFiles: 0 });
   assert.equal(fs.readFileSync(path.join(root, '.git', 'HEAD'), 'utf8').trim(), 'ref: refs/heads/main');
@@ -111,7 +112,7 @@ test('a new path is git-initialised with an unborn main before the app files are
 });
 
 test('the starter keeps its vector backing in its db service without a Qdrant declaration, client or container', async (t) => {
-  const { root } = scaffoldApp({ name: 'demo', harness: HARNESS, into: tempRoot(t), presets: bundledPresets(), lock: lockedOk, initGit: init });
+  const { root } = scaffoldApp({ name: 'demo', harness: HARNESS, pins: specPins(HARNESS), into: tempRoot(t), presets: bundledPresets(), lock: lockedOk, initGit: init });
   const read = (file: string) => fs.readFileSync(path.join(root, ...file.split('/')), 'utf8');
   const declaration = JSON.parse(read('hfs.json'));
   const pkg = JSON.parse(read('package.json'));
@@ -131,7 +132,7 @@ test('the starter keeps its vector backing in its db service without a Qdrant de
 });
 
 test('the scaffold leaves Compose versions to the runtime default', (t) => {
-  const { root, files } = scaffoldApp({ name: 'demo', harness: HARNESS, into: tempRoot(t), presets: bundledPresets(), lock: lockedOk, initGit: init });
+  const { root, files } = scaffoldApp({ name: 'demo', harness: HARNESS, pins: specPins(HARNESS), into: tempRoot(t), presets: bundledPresets(), lock: lockedOk, initGit: init });
   const composeFiles = files.filter((file) => /^\.starcistacks\/[^/]+\/[^/]+\/infra\/(?:swarm|compose)\/[^/]+\.ya?ml$/u.test(file));
   assert.ok(composeFiles.length > 0, 'the starter has stack sources');
   for (const file of composeFiles) {
@@ -144,7 +145,7 @@ test('a failed git init refuses before any app file is written', (t) => {
   const into = tempRoot(t);
   const initGit = () => ({ ok: false, stderr: 'git: not found' });
   assert.throws(
-    () => scaffoldApp({ name: 'demo', harness: HARNESS, into, presets: bundledPresets(), lock: lockedOk, initGit }),
+    () => scaffoldApp({ name: 'demo', harness: HARNESS, pins: specPins(HARNESS), into, presets: bundledPresets(), lock: lockedOk, initGit }),
     (error: { code?: string; message: string }) => error.code === 'HFS_SCAFFOLD_GIT_INIT_FAILED' && /git: not found/.test(error.message),
   );
   assert.equal(fs.existsSync(path.join(into, 'demo', 'hfs.json')), false);
@@ -156,12 +157,12 @@ test('an existing empty unborn main repository is scaffolded without a second gi
   fs.mkdirSync(root);
   assert.equal(init(root, { branch: 'main' }).ok, true);
   const initGit = () => assert.fail('an existing repository must not be initialised again');
-  scaffoldApp({ name: 'demo', harness: HARNESS, into, presets: bundledPresets(), lock: lockedOk, initGit });
+  scaffoldApp({ name: 'demo', harness: HARNESS, pins: specPins(HARNESS), into, presets: bundledPresets(), lock: lockedOk, initGit });
   assert.ok(fs.existsSync(path.join(root, 'hfs.json')));
 });
 
 test('the scaffold settles git on contexts/lane/branch/first-push.yaml: the app is the first commit of main and dev is checked out at it', (t) => {
-  const { root } = scaffoldApp({ name: 'demo', harness: HARNESS, into: tempRoot(t), presets: bundledPresets(), lock: lockedOk, initGit: init });
+  const { root } = scaffoldApp({ name: 'demo', harness: HARNESS, pins: specPins(HARNESS), into: tempRoot(t), presets: bundledPresets(), lock: lockedOk, initGit: init });
   const identity = { ...process.env, GIT_AUTHOR_NAME: 'scaffold spec', GIT_AUTHOR_EMAIL: 'spec@example.invalid', GIT_COMMITTER_NAME: 'scaffold spec', GIT_COMMITTER_EMAIL: 'spec@example.invalid' };
   const settled = settleScaffoldBranches(root, 'demo', { add, switchBranch, commit: (args, options) => commit(args, { ...options, env: identity }) });
   assert.deepEqual(settled, { committed: true, branch: 'dev', detail: '' });
@@ -173,7 +174,7 @@ test('the scaffold settles git on contexts/lane/branch/first-push.yaml: the app 
 });
 
 test('a commit git refuses leaves every file staged on unborn main and says why', (t) => {
-  const { root } = scaffoldApp({ name: 'demo', harness: HARNESS, into: tempRoot(t), presets: bundledPresets(), lock: lockedOk, initGit: init });
+  const { root } = scaffoldApp({ name: 'demo', harness: HARNESS, pins: specPins(HARNESS), into: tempRoot(t), presets: bundledPresets(), lock: lockedOk, initGit: init });
   const refused = { status: 128, stdout: '', stderr: 'Author identity unknown\n*** Please tell me who you are.', pid: 0, output: [], signal: null };
   const settled = settleScaffoldBranches(root, 'demo', { add, commit: () => refused, switchBranch: () => assert.fail('no switch without a commit') });
   assert.deepEqual(settled, { committed: false, branch: 'main', detail: 'git commit: Author identity unknown' });
@@ -182,7 +183,7 @@ test('a commit git refuses leaves every file staged on unborn main and says why'
 });
 
 test('the root devDependencies pin starci-harness at the version of the CLI that runs the scaffold', (t) => {
-  const { root } = scaffoldApp({ name: 'demo', harness: { version: '9.9.9-alpha.9' }, into: tempRoot(t), presets: bundledPresets(), lock: lockedOk, initGit: init });
+  const { root } = scaffoldApp({ name: 'demo', harness: { version: '9.9.9-alpha.9' }, pins: specPins({ version: '9.9.9-alpha.9' }), into: tempRoot(t), presets: bundledPresets(), lock: lockedOk, initGit: init });
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   assert.equal(pkg.devDependencies['starci-harness'], '9.9.9-alpha.9');
 });
@@ -191,7 +192,7 @@ test('without the CLI that runs it the scaffold refuses before git init, since n
   const into = tempRoot(t);
   const initGit = () => assert.fail('a refused scaffold initialises nothing');
   assert.throws(
-    () => scaffoldApp({ name: 'demo', harness: undefined, into, presets: bundledPresets(), lock: lockedOk, initGit }),
+    () => scaffoldApp({ name: 'demo', harness: undefined, pins: specPins(), into, presets: bundledPresets(), lock: lockedOk, initGit }),
     (error: { code?: string; message: string }) => error.code === 'HFS_SCAFFOLD_PIN_MISSING' && /starci-harness/.test(error.message),
   );
   assert.equal(fs.existsSync(path.join(into, 'demo')), false);

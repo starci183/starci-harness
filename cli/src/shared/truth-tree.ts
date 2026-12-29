@@ -11,8 +11,8 @@ import { issues, readForm, readText, wordList, words, yamlUnder } from "./yaml-f
  *
  *   <domain>/about.yaml              what the domain is about and what not; a folder below it may have one with its line for the index
  *   <domain>/<folders>/<name>.yaml   one truth: a question, and `answer`, `rows`, `do` or `data`
- *   grammar/                         rule/<topic>/  role/  law/<DNA-ID>  token/  vendor/  <family>/{why,look,page,part}/, whose `data` code reads
- *   <any>/pick/                      the choices between components, in the form of command/contexts/pick-files.ts
+ *   grammar/                         rule/<topic>/  role/  law/<DNA-ID>  token/  vendor/  <family>/{why,look,models,part,creative}/, whose `data` code reads
+ *   <any>/pick/                      the choices between components, in the form of shared/pick-files.ts
  */
 
 /** The folders of contexts/ that answer something; index/ answers nothing. */
@@ -21,12 +21,19 @@ export type Domain = (typeof DOMAINS)[number]
 
 /** The folders of grammar/ every family shares, and the folders one family holds: each is the kind of its truths. */
 const SHARED_KINDS = ["rule", "role", "law", "token", "vendor"] as const
-const FAMILY_KINDS = ["why", "look", "page", "part"] as const
+const FAMILY_KINDS = ["why", "look", "models", "part", "creative"] as const
 /** A `moment` is a truth that says what to do, a `choice` a file of a pick/ folder; a `rule` is any other truth outside the Grammar. */
 export type TruthKind = (typeof SHARED_KINDS)[number] | (typeof FAMILY_KINDS)[number] | "moment" | "choice"
 
 /** The role a law names for what every grammar mounts. */
 export const ROOT_ROLE = "root"
+
+/**
+ * What kind of thing a folder holds, in the order the index shows them: a `law` binds and goes into `strict`, a `model` is an example to begin from,
+ * `creative` says how to make what is left free and goes into `zone`.
+ */
+export const FOLDER_TYPES = ["law", "model", "creative"] as const
+export type FolderType = (typeof FOLDER_TYPES)[number]
 
 /** The steps of a procedure: a list, or a list for each part of it. */
 const steps = z.array(z.union([words, z.strictObject({ part: words, steps: wordList })])).min(1)
@@ -88,7 +95,7 @@ const DATA = {
     law: z.strictObject({ role: z.union([words, wordList]), measure: z.record(z.string(), z.unknown()), owner: words, followUp: words.optional() }),
     token: z.strictObject({ setBy: z.enum(["app", "family", "common"]).optional(), tokens: wordList }),
     vendor: z.strictObject({ component: words.optional(), ships: words.optional(), keep: wordList.optional(), mayChange: wordList.optional(), wrappers: z.array(wrapper).min(1).optional() }),
-    page: z.strictObject({
+    models: z.strictObject({
         title: words.optional(),
         job: words.optional(),
         screen: words.optional(),
@@ -108,10 +115,12 @@ export type VendorData = z.infer<(typeof DATA)["vendor"]>
 
 /**
  * The head of a folder: `holds` is its line in the index, `not` what a reader looks for here and finds elsewhere. `slots` and `files` tie a
- * topic of code/ to hfs/slot/; `families` names the families of the Grammar, each a folder of it.
+ * topic of code/ to hfs/slot/; `families` names the families of the Grammar, each a folder of it. `type` is one of `FOLDER_TYPES`, which the folders
+ * below inherit; the truth gate judges its value.
  */
 const about = z.strictObject({
     holds: words,
+    type: words.optional(),
     not: words.optional(),
     slots: wordList.optional(),
     files: z.array(z.looseObject({ slot: words.optional() })).optional(),
@@ -142,6 +151,15 @@ export interface TruthTree {
     readonly abouts: ReadonlyMap<string, About>
     readonly truths: readonly Truth[]
     readonly faults: readonly FormFault[]
+}
+
+/** The type of a folder of contexts/: its own, else that of the nearest folder above that says one. */
+export const typeOf = (abouts: TruthTree["abouts"], folder: string): string | undefined => {
+    for (let at = folder; at !== "."; at = posix.dirname(at)) {
+        const type = abouts.get(at)?.type
+        if (type !== undefined) return type
+    }
+    return undefined
 }
 
 /** The families of the Grammar, as `<grammar>/about.yaml` names them; none where there is no such file. */

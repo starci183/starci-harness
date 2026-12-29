@@ -1,5 +1,5 @@
 ask: What does BE_REALTIME_WRITES require?
-answer: A realtime door only reads and pushes; it injects the `RealtimeHub` of `platform/realtime` and, in an SSE door, at most one stream read service whose public methods only answer an `Observable`.
+answer: A realtime door only reads and pushes; it injects the `RealtimeHub` of `platform/realtime` and, in an SSE door, at most one stream read service whose public methods only answer an `Observable` or a `Promise` of one, so that the reader's right is checked before the stream opens.
 data:
   code: "BE_REALTIME_WRITES"
   failureCodes: ["BE_REALTIME_WRITES"]

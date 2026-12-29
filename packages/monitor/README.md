@@ -14,6 +14,8 @@ The Nest packages are optional peers: a back end has them, a front end does not 
 
 ## A back end
 
+Use `scrubText(text, keep?)` from `@starci/monitor` for bounded diagnostics in internal logs. It reads up to 4,000 characters, filters common credentials and personal identifiers, then keeps up to 1,000 characters by default plus an ellipsis when truncated. Free text can still identify a person. Keep customer messages out of logs.
+
 `currentCorrelationId` below is the app's own: the skeleton has it in `platform/logging/correlation.policy.ts`, and the app exports it from that entry (`export { currentCorrelationId } from "./correlation.policy"`) when it wires it here.
 
 ```ts

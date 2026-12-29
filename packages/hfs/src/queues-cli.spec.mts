@@ -12,6 +12,7 @@ import { bundledPresets } from '../managed/index.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
 import { addKind } from '../scaffold/add.mjs';
 import { CLOSED_JOBS_ITEMS, ensureQueuesCli } from '../scaffold/queues-cli.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 type CodedError = Error & { code?: string };
 const SCAFFOLDED = Date.parse('2026-11-04T00:00:00Z');
@@ -22,7 +23,7 @@ function liteApp(t: TestContext): string {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-queues-cli-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
   const { root } = scaffoldApp({
-    name: 'demo', into, harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(),
+    name: 'demo', into, harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), presets: bundledPresets(),
     lock: (dir: string) => { fs.writeFileSync(path.join(dir, 'package-lock.json'), '{}\n'); return { ok: true as const }; }, initGit: init,
     now: () => new Date(SCAFFOLDED),
   });
@@ -33,10 +34,10 @@ function liteApp(t: TestContext): string {
 }
 
 const read = (root: string, relative: string): string => fs.readFileSync(path.join(root, ...relative.split('/')), 'utf8');
-const addCli = (root: string) => addKind({ repoRoot: root, noun: 'cli', name: 'migrate', now: () => SCAFFOLDED + 30_000 });
+const addCli = (root: string) => addKind({ repoRoot: root, pins: specPins(), noun: 'cli', name: 'migrate', now: () => SCAFFOLDED + 30_000 });
 const addJob = (root: string) => {
-  addKind({ repoRoot: root, noun: 'queue', name: 'receipt', options: { noTypes: true }, now: () => SCAFFOLDED + 60_000 });
-  return addKind({ repoRoot: root, noun: 'job', name: 'digest', options: { noTypes: true }, now: () => SCAFFOLDED + 120_000 });
+  addKind({ repoRoot: root, pins: specPins(), noun: 'queue', name: 'receipt', options: { noTypes: true }, now: () => SCAFFOLDED + 60_000 });
+  return addKind({ repoRoot: root, pins: specPins(), noun: 'job', name: 'digest', options: { noTypes: true }, now: () => SCAFFOLDED + 120_000 });
 };
 
 const assertRendered = (root: string): void => {
@@ -91,7 +92,7 @@ test('add cli <group> registers the group in a cli feature root Prettier laid ou
   const file = path.join(root, ...CLI_MODULE.split('/'));
   fs.writeFileSync(file, read(root, CLI_MODULE).replace('@Module({ imports: [MigrateModule.register({}), SeedModule.register({})] })',
     '@Module({\n    imports: [\n        MigrateModule.register({}),\n        SeedModule.register({}),\n    ],\n})'));
-  addKind({ repoRoot: root, noun: 'cli', name: 'reports', options: { service: 'IdsService=@modules/platform/ids' }, now: () => SCAFFOLDED + 90_000 });
+  addKind({ repoRoot: root, pins: specPins(), noun: 'cli', name: 'reports', options: { service: 'IdsService=@modules/platform/ids' }, now: () => SCAFFOLDED + 90_000 });
   assert.match(read(root, CLI_MODULE), /@Module\(\{ imports: \[MigrateModule\.register\(\{\}\), SeedModule\.register\(\{\}\), ReportsModule\.register\(\{\}\)\] \}\)/);
   assert.match(read(root, CLI_MODULE), /^import \{ ReportsModule \} from "\.\/reports\/reports\.module"$/m);
 });

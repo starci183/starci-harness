@@ -1,3 +1,4 @@
+export { scrubText } from "./errors/scrub.ts"
 export type { MonitorLogger } from "./host.ts"
 export { counter, gauge, histogram } from "./metrics/definition.ts"
 export type { Counter, Gauge, Histogram, HistogramInput, LabelLists, LabelsOf, MetricDefinition, MetricInput, MetricKind, NoLabels } from "./metrics/definition.ts"

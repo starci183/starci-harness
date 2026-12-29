@@ -209,7 +209,7 @@ test('every reader of a managed CI file reads the declaration: the render of a d
   fs.mkdirSync(path.join(root, '.github', 'workflows'), { recursive: true });
   fs.writeFileSync(path.join(root, CI), text);
   const judged = (): string[] => [
-    ...pipelineFindings({ repoRoot: root, files: [CI], pins: {} }),
+    ...pipelineFindings({ repoRoot: root, files: [CI] }),
     ...supplyChainFindings({ repoRoot: root, files: [CI], repo: { kind: 'app' } as never, isRoot: true, inScope: (file) => file === CI }).filter((finding: Doc) => finding.code === 'HFS_AUDIT_STEP_MISSING'),
     ...ciCustodyFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true }).filter((finding: Doc) => finding.code === 'CI_DECLARATION_DRIFT'),
     ...bypassMarkerFindings({ repoRoot: root, files: [CI] }),

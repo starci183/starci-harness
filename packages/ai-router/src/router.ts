@@ -2,7 +2,7 @@ import { isPlainRecord } from "@starci/common"
 import { AttemptError } from "./attempt.ts"
 import { classifyFailure } from "./classify.ts"
 import { availableModels } from "./known-models.ts"
-import { buildCatalog, resolvePolicy, resolveSettings, validateConfig } from "./config.ts"
+import { buildCatalog, isLocal, prune, pruneDefaults, resolvePolicy, resolveSettings, validateConfig } from "./config.ts"
 import type { ResolvedPolicy, Settings } from "./config.ts"
 import { AiRouterError, isRetryable, scrub } from "./errors.ts"
 import type { AttemptFailure } from "./errors.ts"
@@ -30,9 +30,13 @@ import type {
     ChatCompletionRequest,
     ErrorClass,
     FetchLike,
+    LivePool,
+    LiveRouter,
+    ModelPolicy,
     Operation,
     PoolConfig,
     RequestOutcome,
+    RouterCatalog,
     RoutingInfo,
     Usage,
 } from "./types.ts"
@@ -43,6 +47,14 @@ import type { Streamed } from "./wire/native.ts"
 
 const BUSY_POLL_MS = 250
 const ERROR_BODY_LIMIT = 4096
+const NO_PROVIDER = "the pool holds no provider"
+
+/** The lanes a call was given, the revision of the pool they were made at, and whether it speaks the Anthropic protocol untranslated. */
+interface Route {
+    readonly lanes: readonly Lane[]
+    readonly revision: number
+    readonly native: boolean
+}
 
 /** One call's lifetime: its deadline, its cancellation, the pairs it tried and the failures it met. */
 class Call {
@@ -50,7 +62,7 @@ class Call {
     readonly operation: Operation
     readonly policy: ResolvedPolicy
     readonly need: Need
-    readonly lanes: readonly Lane[]
+    readonly route: Route
     readonly started = Date.now()
     readonly deadlineAt: number
     readonly controller = new AbortController()
@@ -65,12 +77,12 @@ class Call {
         this.#abort("cancelled")
     }
 
-    constructor(operation: Operation, requestId: string, policy: ResolvedPolicy, need: Need, lanes: readonly Lane[], signal: AbortSignal | undefined) {
+    constructor(operation: Operation, requestId: string, policy: ResolvedPolicy, need: Need, route: Route, signal: AbortSignal | undefined) {
         this.operation = operation
         this.requestId = requestId
         this.policy = policy
         this.need = need
-        this.lanes = lanes
+        this.route = route
         this.deadlineAt = this.started + policy.deadlineMs
         this.#timer = setTimeout(() => {
             this.#abort("deadline")
@@ -273,34 +285,158 @@ function blacklistMessage(blacklisted: Blacklisted, models: readonly string[]): 
     return `every key serving ${models.join(", ")} is blacklisted (${what}):${keys}${budgets}`
 }
 
+/** What is read from the pool and made again when it is replaced. */
+interface View<P extends string> {
+    readonly config: PoolConfig<P>
+    readonly catalog: RouterCatalog
+    readonly anthropicProviders: readonly string[]
+}
+
+function viewOf<P extends string>(config: PoolConfig<P>): View<P> {
+    return {
+        config,
+        // A pool without a provider has nothing to list, whatever profiles it declares.
+        catalog: buildCatalog(config.providers.length === 0 ? { providers: [] } : config),
+        anthropicProviders: config.providers.filter((provider) => presetOf(provider).protocol === "anthropic").map((provider) => provider.id),
+    }
+}
+
+/**
+ * The fixed part of `fixed` with the changing part of `pool`, its arrays copied: a caller who changes its own changes
+ * nothing here. A provider left without a key is out, and so is what a policy names that no provider left serves, a
+ * profile with nothing left included: a key that was removed must never stay in use because something still names it.
+ */
+function livePool<P extends string>(fixed: PoolConfig<P>, pool: LivePool<P>): PoolConfig<P> {
+    const providers = pool.providers
+        .filter((provider) => provider.keys.length > 0 || isLocal(provider))
+        .map((provider) => ({ ...provider, keys: [...provider.keys], models: [...provider.models] }))
+    const config: PoolConfig<P> = { ...fixed, providers }
+    delete (config as { defaults?: unknown }).defaults
+    delete (config as { profiles?: unknown }).profiles
+    if (providers.length === 0) return config
+    const defaults = pool.defaults === undefined ? undefined : pruneDefaults(config, pool.defaults)
+    const profiles = Object.entries<ModelPolicy>(pool.profiles ?? {}).flatMap(([name, policy]) => {
+        const kept = prune(config, policy, pool.defaults)
+        return kept === null ? [] : [[name, kept] as const]
+    })
+    return { ...config, ...(defaults === undefined ? {} : { defaults }), ...(pool.profiles === undefined ? {} : { profiles: Object.fromEntries(profiles) as Record<P, ModelPolicy> }) }
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null
+}
+
+/** The key aliases a refused pool names under each provider id, null where its keys cannot be read; null when nothing of the pool can. */
+function namedBy(pool: unknown): Map<string, Set<unknown> | null> | null {
+    if (!isObject(pool) || !Array.isArray(pool.providers)) return null
+    const named = new Map<string, Set<unknown> | null>()
+    for (const entry of pool.providers as readonly unknown[]) {
+        if (!isObject(entry) || typeof entry.id !== "string") continue
+        const seen = named.get(entry.id)
+        if (!Array.isArray(entry.keys) || seen === null) {
+            named.set(entry.id, null)
+            continue
+        }
+        const aliases = seen ?? new Set()
+        for (const key of entry.keys as readonly unknown[]) if (isObject(key)) aliases.add(key.alias ?? key.ref)
+        named.set(entry.id, aliases)
+    }
+    return named
+}
+
+/**
+ * The old pool without every provider and key alias a refused pool does not name, so a removed key never stays in use.
+ * What is left is the old configuration: nothing of the refused one, a new secret included, is taken, since it could
+ * be sent to an old address. Null when the refused pool cannot be read, and nothing is known.
+ */
+function stillNamed<P extends string>(old: PoolConfig<P>, pool: unknown): LivePool<P> | null {
+    const named = namedBy(pool)
+    if (named === null) return null
+    const providers = old.providers.flatMap((provider) => {
+        if (!named.has(provider.id)) return []
+        const aliases = named.get(provider.id)
+        if (!aliases) return [provider]
+        return [{ ...provider, keys: provider.keys.filter((key) => aliases.has("ref" in key ? (key.alias ?? key.ref) : key.alias)) }]
+    })
+    return { providers, ...(old.defaults === undefined ? {} : { defaults: old.defaults }), ...(old.profiles === undefined ? {} : { profiles: old.profiles }) }
+}
+
+/** The refusal of a replace, saying what became of the pool. Only a refusal of the router is quoted: it names ids and aliases, never a value. */
+function refusal(error: unknown, cut: boolean): AiRouterError {
+    const known = error instanceof AiRouterError
+    const became = cut ? "the pool stays, without the keys the new one does not name" : "the pool stays as it was"
+    return new AiRouterError({ errorClass: known ? error.errorClass : "config", message: `${known ? error.message : "the pool cannot be read"}; ${became}` })
+}
+
 /** Creates a router over a pool of providers, keys and models. The pool is validated now; keys are read per attempt. */
 export function createRouter<P extends string = string>(config: PoolConfig<P>): AiRouter<P> {
     validateConfig(config)
+    return buildRouter(config, false).router
+}
+
+/**
+ * Creates a router whose providers, keys, defaults and profiles `replace` changes while it runs. It may stand with no
+ * provider: every call then fails `no_candidate`. A profile or model it has not got right now is `no_candidate` too.
+ */
+export function createLiveRouter<P extends string = string>(config: PoolConfig<P>): LiveRouter<P> {
+    const first = livePool(config, config)
+    validateConfig(first, { allowEmpty: true })
+    const { router, swap, current } = buildRouter(first, true)
+    return {
+        ...router,
+        replace(pool) {
+            let next: PoolConfig<P>
+            try {
+                next = livePool(config, pool)
+                validateConfig(next, { allowEmpty: true })
+            } catch (error) {
+                const left = stillNamed(current(), pool)
+                if (left !== null) swap(livePool(config, left))
+                throw refusal(error, left !== null)
+            }
+            swap(next)
+        },
+    }
+}
+
+/** The router over a validated pool, and the swap of that pool for another validated one. */
+function buildRouter<P extends string>(config: PoolConfig<P>, live: boolean): { router: AiRouter<P>; swap: (next: PoolConfig<P>) => void; current: () => PoolConfig<P> } {
     const settings: Settings = resolveSettings(config)
     const emitter = new Emitter()
     const state = new PoolState(config.providers, settings, config.store ?? new MemoryStateStore(), emitter)
     const fetchImpl: FetchLike = config.fetch ?? ((input, init) => fetch(input, init))
     const random = config.random ?? Math.random
-    const catalog = buildCatalog(config)
-    const anthropicProviders = config.providers.filter((provider) => presetOf(provider).protocol === "anthropic").map((provider) => provider.id)
+    let view = viewOf(config)
+
+    function swap(next: PoolConfig<P>): void {
+        // Everything is made before anything is assigned, so the pool changes in one step.
+        const made = viewOf(next)
+        view = made
+        state.replace(next.providers)
+    }
 
     /** The call's options with its providers narrowed to those that speak the Anthropic protocol. */
     function nativeOptions(options: CallOptions<P>): CallOptions<P> {
         const asked = options.policy?.providers
-        return { ...options, policy: { ...options.policy, providers: asked === undefined ? anthropicProviders : anthropicProviders.filter((id) => asked.includes(id)) } }
+        const { anthropicProviders } = view
+        // On a live pool an asked provider it lacks stays in the list, so the policy refuses the call by that name as `chat` does.
+        const absent = live && asked !== undefined ? asked.filter((id) => !view.config.providers.some((provider) => provider.id === id)) : []
+        return { ...options, policy: { ...options.policy, providers: asked === undefined ? anthropicProviders : [...anthropicProviders.filter((id) => asked.includes(id)), ...absent] } }
     }
 
     // The policy is resolved at once, so a bad profile or model throws from the call itself; the clock starts at start().
-    function prepare(operation: Operation, model: string | undefined, options: CallOptions<P>, need: (policy: ResolvedPolicy) => Need): { requestId: string; start: () => Call } {
-        const policy = resolvePolicy(config, options, model)
+    function prepare(operation: Operation, model: string | undefined, options: CallOptions<P>, need: (policy: ResolvedPolicy) => Need, native = false): { requestId: string; start: () => Call } {
+        // Before the policy: with no provider, no profile or model of it can be judged.
+        if (view.config.providers.length === 0) throw new AiRouterError({ errorClass: "no_candidate", message: NO_PROVIDER })
+        const policy = resolvePolicy(view.config, options, model, live)
         const callNeed = need(policy)
-        const lanes = state.lanes(policy, callNeed)
+        const route: Route = { lanes: state.lanes(policy, callNeed), revision: state.revision, native }
         const requestId = options.requestId ?? globalThis.crypto.randomUUID()
         return {
             requestId,
             start: () => {
                 state.totals.requests++
-                return new Call(operation, requestId, policy, callNeed, lanes, options.signal)
+                return new Call(operation, requestId, policy, callNeed, route, options.signal)
             },
         }
     }
@@ -308,7 +444,7 @@ export function createRouter<P extends string = string>(config: PoolConfig<P>): 
     async function next(call: Call): Promise<Pick> {
         for (;;) {
             if (call.controller.signal.aborted) throw call.stopped()
-            if (call.lanes.length === 0) {
+            if (call.route.lanes.length === 0) {
                 const dimensions = call.need.dimensions === null ? "" : ` at ${String(call.need.dimensions)} dimensions`
                 throw call.error("no_candidate", `no provider serves ${call.policy.models.join(", ")} with ${call.need.capabilities.join(", ")}${dimensions} within its context window and budget`)
             }
@@ -316,7 +452,19 @@ export function createRouter<P extends string = string>(config: PoolConfig<P>): 
                 const last = call.failures.at(-1)
                 throw call.error(last?.errorClass ?? "no_candidate", `all ${String(call.attempts)} attempts failed; last: ${last?.message ?? "none"}`, last?.status === undefined ? {} : { status: last.status })
             }
-            const picked = await state.pick(call.lanes, call.need, call.tried, call.policy.timeoutMs + 1000)
+            const revision = state.revision
+            const lanes = revision === call.route.revision ? call.route.lanes : state.current(call.route.lanes, call.need, call.route.native)
+            if (lanes.length === 0) {
+                const last = call.failures.at(-1)
+                const why = view.config.providers.length === 0 ? NO_PROVIDER : "no key this call could use is in the pool any more"
+                throw call.error("no_candidate", `${why}${last === undefined ? "" : `; last: ${last.message}`}`)
+            }
+            const picked = await state.pick(lanes, call.need, call.tried, call.policy.timeoutMs + 1000)
+            // The pool was replaced while the pick was made: it may hold a key that has gone.
+            if (revision !== state.revision) {
+                if ("lane" in picked) await state.release(picked.lane, picked.leases)
+                continue
+            }
             if ("lane" in picked) return picked
             const now = Date.now()
             if (picked.waitUntil > call.deadlineAt) {
@@ -641,7 +789,7 @@ export function createRouter<P extends string = string>(config: PoolConfig<P>): 
         }
     }
 
-    return {
+    const router: AiRouter<P> = {
         async chat(request, options = {}) {
             const body: Record<string, unknown> = { ...request }
             delete body.stream
@@ -664,7 +812,7 @@ export function createRouter<P extends string = string>(config: PoolConfig<P>): 
         },
         async messages(request, options = {}) {
             const native = nativeOptions(options)
-            const { start } = prepare("chat", request.model, native, (policy) => messagesNeed(request, false, policy))
+            const { start } = prepare("chat", request.model, native, (policy) => messagesNeed(request, false, policy), true)
             const { value, routing } = await unary(
                 start(),
                 "chat",
@@ -681,7 +829,7 @@ export function createRouter<P extends string = string>(config: PoolConfig<P>): 
         },
         messagesStream(request, options = {}) {
             const native = nativeOptions(options)
-            const { requestId, start } = prepare("stream", request.model, native, (policy) => messagesNeed(request, true, policy))
+            const { requestId, start } = prepare("stream", request.model, native, (policy) => messagesNeed(request, true, policy), true)
             const items = (lane: Lane, events: AsyncIterable<SseEvent>): AsyncGenerator<Streamed<AnthropicStreamEvent>, void, undefined> => nativeItems(lane.provider, lane.model, events)
             return {
                 requestId,
@@ -717,11 +865,12 @@ export function createRouter<P extends string = string>(config: PoolConfig<P>): 
             })
             return { ...value, routing }
         },
-        catalog: () => catalog,
-        availableModels: () => availableModels(config),
+        catalog: () => view.catalog,
+        availableModels: () => availableModels(view.config),
         health: () => state.health(),
         stats: () => state.stats(),
         on: (event, handler) => emitter.on(event, handler),
         reset: (target = {}) => state.reset(target),
     }
+    return { router, swap, current: () => view.config }
 }

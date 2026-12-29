@@ -14,6 +14,7 @@ import { scaffoldApp } from '../scaffold/app.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 import type { Prettier } from '../managed/format.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 /** A sync of a fixture app takes seconds; a test past two minutes is stuck (a git or prettier child that never answers) and fails at that, never holds the run. */
 const SPEC_TIMEOUT_MS = 120_000;
@@ -47,7 +48,7 @@ const writePackages = (root: string, scope: string): void => {
 /** The managed files of a sync of `root` (written as sync writes them) that the app's prettier does not pass. */
 const unformatted = async (root: string): Promise<string[]> => {
   installCanon(root);
-  const { targets } = await renderRepo(root, { presets: bundledPresets() });
+  const { targets } = await renderRepo(root, { presets: bundledPresets(), pins: specPins() });
   writeTargets(root, targets);
   const found: string[] = [];
   for (const target of targets) {
@@ -82,7 +83,7 @@ test('a sync of the starter renders its managed sign-in files prettier-clean', {
   const root = scaffoldApp({
     name: 'demo',
     into: mkdtemp(t, 'starci-sync-prettier-'),
-    harness: { version: '1.1.0-alpha.3' },
+    harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }),
     presets: bundledPresets(),
     lock: (at: string) => {
       fs.writeFileSync(path.join(at, 'package-lock.json'), '{}\n');
@@ -98,7 +99,7 @@ test("every file the starter scaffold writes passes the app's own prettier --che
   const { root, files } = scaffoldApp({
     name: 'demo',
     into: mkdtemp(t, 'starci-scaffold-prettier-'),
-    harness: { version: '1.1.0-alpha.3' },
+    harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }),
     presets: bundledPresets(),
     lock: (at: string) => {
       fs.writeFileSync(path.join(at, 'package-lock.json'), '{}\n');

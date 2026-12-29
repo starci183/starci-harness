@@ -91,6 +91,33 @@ void describe("the order of jobs, on a real Postgres and Redis", () => {
         assert.equal((await hand()).length, 5, "nor do those set aside that nobody could be told of yet")
     })
 
+    /** The id an app that numbers its workspaces from zero gives its first one. */
+    const zeros = "00000000-0000-0000-0000-000000000000"
+    const rowsOf = (workspace: string | null, count: number): Promise<unknown> =>
+        store.admin(
+            `insert into ${store.schema}.queue (queue, job, payload, created_at, correlation_id, not_before, workspace_id) select 'mail', 'mail', '{}', $3, 'proof', $3, $1 from generate_series(1, $2::int)`,
+            [workspace, count, clock.now()],
+        )
+    const lookFor = async (): Promise<readonly string[]> => {
+        const rows = await store.manager.transaction((tx) => callFunction<{ readonly workspaceId: string | null }>(tx, store.schema, "queue_waiting", [10, clock.now(), 5]))
+        return rows.map(({ workspaceId }) => (workspaceId === zeros ? "zeros" : "nobody"))
+    }
+
+    void it("the rows of a closed workspace whose id is all zeros stay, and those of nobody go", async () => {
+        await store.admin(`create or replace function ${store.schema}.job_workspace_inert(p_workspace_id uuid) returns boolean language sql stable as $$ select p_workspace_id = '${zeros}' $$`)
+        await rowsOf(zeros, 3)
+        await rowsOf(null, 1)
+        assert.deepEqual(await lookFor(), ["nobody"])
+    })
+
+    void it("a workspace whose id is all zeros has its room and takes turns with the jobs of nobody", async () => {
+        await rowsOf(zeros, 40)
+        await rowsOf(null, 3)
+        const handed = await lookFor()
+        assert.deepEqual([handed.filter((one) => one === "zeros").length, handed.filter((one) => one === "nobody").length], [5, 3])
+        assert.ok(handed.slice(0, 2).includes("nobody"), "nobody does not wait behind the rows written earlier")
+    })
+
     void it("the jobs of one serial key run one at a time in the order they were written, over two processes, and other keys go on beside them", async () => {
         const { order, most, work } = recording()
         const writer = app()

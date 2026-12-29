@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join, posix, relative } from "node:path"
 import { fits, isOpen } from "../../shared/flow-tree.js"
-import { DOMAINS, ROOT_ROLE, namesOf } from "../../shared/truth-tree.js"
+import { DOMAINS, FOLDER_TYPES, ROOT_ROLE, namesOf, typeOf } from "../../shared/truth-tree.js"
 import type { FlowTree } from "../../shared/flow-tree.js"
 import type { LawData, Truth, TruthTree } from "../../shared/truth-tree.js"
 import type { AnyVerb } from "../../shared/verb.js"
@@ -64,6 +64,21 @@ const formFindings = (tree: TruthTree): TruthFinding[] =>
             ...(folders > MAX_FOLDERS ? [`lies ${String(folders)} folders below its domain and may lie ${String(MAX_FOLDERS)}`] : []),
         ].map((detail) => finding("truth-form", file, detail))
     })
+
+/** The type of each folder: a domain says one, a folder below says one only where it changes, and inside creative/ there is no other. */
+const typeFindings = ({ abouts }: TruthTree): TruthFinding[] => {
+    const kinds = FOLDER_TYPES.join(", ")
+    return [...abouts].flatMap(([folder, { type }]) => {
+        const parent = posix.dirname(folder)
+        const faults = [
+            ...(type === undefined && parent === "." ? [`names no type: a domain says one in \`type\`, ${kinds}`] : []),
+            ...(type !== undefined && !(FOLDER_TYPES as readonly string[]).includes(type) ? [`names the type ${type}, which is none of ${kinds}`] : []),
+            ...(type !== undefined && parent !== "." && typeOf(abouts, parent) === type ? [`repeats the type ${type} it inherits: a folder says one only where it changes`] : []),
+            ...(type !== undefined && folder.split("/")[0] === "creative" && type !== "creative" ? [`names the type ${type}, and every folder of creative/ is of type creative`] : []),
+        ]
+        return faults.map((detail) => finding("truth-form", `${folder}/about.yaml`, detail))
+    })
+}
 
 /** Whether the data is a table: every row answers the same question, so its length is no second question. */
 const isTable = (data: unknown): boolean => {
@@ -239,6 +254,7 @@ export const judgeTruths = (knowledge: string, tree: TruthTree, { flows, verbs, 
     return [
         ...tree.faults.map((fault) => finding("truth-form", fault.file, fault.detail)),
         ...formFindings(tree),
+        ...typeFindings(tree),
         ...longFindings(tree),
         ...askedTwice(tree.truths),
         ...answeredTwice(tree.truths),

@@ -1,3 +1,9 @@
 # Changelog
 
 Earlier release notes are in Git at `85624cbbe`.
+
+## 0.3.1 - 2026-12-29
+
+- Fixed: an app that pins `undici` 6 and the types of Node 22 got nested copies of both, which R14 refuses. The package now ships `@kubernetes/client-node` 2.0.3 and `undici` 8.14.1 inside its tarball.
+
+App follow-up: raise the pin and make the lock entries of `@starci/kubernetes` anew, so that the entries of its client are marked `inBundle`. Take out any override of `@kubernetes/client-node` or `undici` that was only there for this.

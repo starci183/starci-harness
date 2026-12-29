@@ -41,7 +41,7 @@ import { addBuiltinCli, fillKnownForms, formsOf, CLI_INSTALL, planKind, readAddC
 import { contractOf, type ContractKind } from '../runtime/scripts/hfs/contract-kind.mjs';
 import type { AddKindSpec } from './add-plan.mjs';
 import { jsonText, packageJsonText, peerDependencies } from './app.mjs';
-import { bundledPins } from '../runtime/scripts/hfs/canon-pins.mjs';
+import { bundledPins, type CanonPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 import { byCodeUnit } from '../lint/order.mjs';
 import { registerDomainService, registerPackageExports } from './package-exports.mjs';
 import { ENVIRONMENT_LEVELS, isUnitId } from '../runtime/scripts/lib/stack-units.mjs';
@@ -109,10 +109,10 @@ const FE_OWNERS: Readonly<Record<string, (input: { repoRoot: string, name: strin
 /**
  * Generates the tree of one noun in the app at `repoRoot` (the folder of hfs.json).
  *
- * @param {{ repoRoot: string, noun: string, name: string, options?: object, now?: () => number }} input - The app root, the noun (job, reactor, queue, projection, ..., or a front-end unit: block, frame, composite, branch, leaf, page, overlay, layout), the instance name and the options the noun needs.
+ * @param {{ repoRoot: string, noun: string, name: string, options?: object, now?: () => number, pins?: object }} input - The app root, the noun (job, reactor, queue, projection, ..., or a front-end unit: block, frame, composite, branch, leaf, page, overlay, layout), the instance name and the options the noun needs. `pins` is the table a new dependency takes its version from, the canon's when absent.
  * @returns {{ created: Array<string>, registered: { patterns: Array<string>, kinds: Array<string> } }} The files written (app-root relative) and what hfs.json gained.
  */
-export function addKind({ repoRoot, noun, name, options = {}, now = Date.now }: { repoRoot: string, noun: string, name: string, options?: AddOptions, now?: () => number }): AddResult {
+export function addKind({ repoRoot, noun, name, options = {}, now = Date.now, pins }: { repoRoot: string, noun: string, name: string, options?: AddOptions, now?: () => number, pins?: CanonPins | undefined }): AddResult {
   if (noun === 'table') {
     const result = addTable({ root: repoRoot, name, fe: options.fe === true, ...(typeof options.database === 'string' ? { database: options.database } : {}), now });
     return { ...result, registered: { patterns: [], kinds: [] } };
@@ -133,7 +133,7 @@ export function addKind({ repoRoot, noun, name, options = {}, now = Date.now }: 
     const result = feOwner === undefined ? addFeUnit({ repoRoot, noun, name, options }) : feOwner({ repoRoot, name, options });
     return { ...result, registered: { patterns: [], kinds: [] } };
   }
-  const context = readAddContext({ repoRoot, noun, name, options, now });
+  const context = readAddContext({ repoRoot, noun, name, options, now, pins });
   const builtin = addBuiltinCli(context);
   if (builtin) return builtin;
   return writeKind({ ...context, ...planKind(context) });
@@ -141,7 +141,7 @@ export function addKind({ repoRoot, noun, name, options = {}, now = Date.now }: 
 
 /** The app's one job-progress door (add-job-progress.mts), composed in the api app like a transport and declared as a realtime kind. */
 function addJobProgress(repoRoot: string): AddResult {
-  const { repo, declarationFile } = readAddContext({ repoRoot, noun: 'realtime', name: 'job-progress', options: {}, now: Date.now });
+  const { repo, declarationFile } = readAddContext({ repoRoot, noun: 'realtime', name: 'job-progress', options: {}, now: Date.now, pins: undefined });
   preflightFeatureComposition({ repoRoot, repo, noun: 'api', name: 'job-progress' });
   const { app } = featureCompositionRoot({ repoRoot, repo, noun: 'job-progress' });
   const door = planJobProgress({ repoRoot, app: app.name });
@@ -170,11 +170,11 @@ type AddContext = ReturnType<typeof readAddContext> & ReturnType<typeof planKind
 /** The ruleParams entry of one add noun, with the registration it carries: the module it wires into and the trigger kind it adds. */
 type KindSpec = AddKindSpec & { readonly wire?: { readonly file: string, readonly symbol: string, readonly import: string }; readonly trigger?: string };
 
-function writeKind({ repoRoot, noun, name, options, now, manifest, repo, spec: declared, declarationFile, values, forms, beRoot, patterns, planned }: AddContext): AddResult {
+function writeKind({ repoRoot, noun, name, options, now, pins, manifest, repo, spec: declared, declarationFile, values, forms, beRoot, patterns, planned }: AddContext): AddResult {
   const spec: KindSpec = declared;
   if (noun === 'api' || noun === 'webhook') preflightFeatureComposition({ repoRoot, repo, noun, name });
-  const queue = planQueue({ repoRoot, repo, noun, patterns, now });
-  const bootstrapCreated = noun === 'cli' ? ensureCliApp({ root: repoRoot, manifest }) : [];
+  const queue = planQueue({ repoRoot, repo, noun, patterns, now, pins });
+  const bootstrapCreated = noun === 'cli' ? ensureCliApp({ root: repoRoot, manifest, pins }) : [];
   for (const file of planned) {
     fs.mkdirSync(path.dirname(file.absolute), { recursive: true });
     fs.writeFileSync(file.absolute, file.body);
@@ -187,7 +187,7 @@ function writeKind({ repoRoot, noun, name, options, now, manifest, repo, spec: d
   const platformCreated = noun === 'api' || noun === 'webhook' ? wireFeature({ repoRoot, repo, noun, name, inbox: false }) : [];
   const rest = apiContract(repo) === 'rest';
   // A graphql door needs the GraphQL server's runtime peers; a rest door is served by the swagger-described controllers the starter already carries.
-  const graphqlDoor = noun === 'api' && !rest ? ensureGraphqlPeers(repoRoot) : [];
+  const graphqlDoor = noun === 'api' && !rest ? ensureGraphqlPeers(repoRoot, pins) : [];
   const registered = register({ declarationFile, spec: { patterns, trigger: spec.trigger, optionalSlots: noun === 'api' ? [rest ? REST_CONTRACT_SLOT : GRAPHQL_CONTRACT_SLOT] : [] } });
   const notes = [...(bootstrapCreated.length ? [CLI_INSTALL] : []), ...(noun === 'api' && rest ? [REST_EMIT] : []), ...(noun === 'webhook' ? [WEBHOOK_BUS] : []), ...queuesCliNotes([...bootstrapCreated, ...queuesCli])];
   return { created: [...bootstrapCreated, ...planned.map((file) => path.relative(repoRoot, file.absolute).replaceAll('\\', '/')), ...platformCreated, ...inboxCreated, ...queueBacking, ...queuesCli, ...graphqlDoor], registered, ...(notes.length ? { notes } : {}) };
@@ -211,11 +211,11 @@ const REST_CONTRACT_SLOT = 'be.contract.openapi';
  * Declares, in the app root package.json, the runtime peers its GraphQL api needs (knowledge/hfs/peer-integrations.yaml) at
  * their canon pins; returns ['package.json'] when it changed, else [].
  */
-function ensureGraphqlPeers(repoRoot: string): string[] {
+function ensureGraphqlPeers(repoRoot: string, pins: CanonPins = bundledPins()): string[] {
   const file = path.join(repoRoot, 'package.json');
   if (!fs.existsSync(file)) throw new ScaffoldError('HFS_ADD_NOT_AN_APP', 'add api needs the app root package.json');
   const pkg = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const peers = peerDependencies(pkg, bundledPins());
+  const peers = peerDependencies(pkg, pins);
   if (!Object.keys(peers).length) return [];
   pkg.dependencies = Object.fromEntries(Object.entries({ ...pkg.dependencies, ...peers }).sort(([a], [b]) => a.localeCompare(b)));
   fs.writeFileSync(file, packageJsonText(pkg));

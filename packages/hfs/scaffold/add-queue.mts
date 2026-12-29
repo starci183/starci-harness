@@ -14,7 +14,7 @@ import { materializeDeclaredPlaceholders } from '../runtime/scripts/hfs/sealed-m
 import { REDIS_IMAGE, TEMPLATES_DIR, redisDevScripts } from '../managed/index.mjs';
 import { byCodeUnit } from '../lint/order.mjs';
 import { jsonText, packageJsonText } from './app.mjs';
-import { bundledPins } from '../runtime/scripts/hfs/canon-pins.mjs';
+import { bundledPins, type CanonPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 import { registerPackageExports } from './package-exports.mjs';
 import { ScaffoldError } from './service.mjs';
 import { YamlBlockEdit } from './yaml-block-edit.mjs';
@@ -98,7 +98,7 @@ const read = (file: string) => fs.readFileSync(file, 'utf8');
 const template = (relative: string) => read(path.join(TEMPLATES_DIR, ...relative.split('/'))).replace(/\r\n/g, '\n');
 
 /** The migrations of `@starci/jobs`, in their order: the template of each, a copy of the package's file, and the name it gets in the app. */
-const JOBS_MIGRATIONS = Object.freeze([['jobs.sql.tpl', 'jobs'], ['jobs-retry.sql.tpl', 'jobs-retry'], ['jobs-not-now.sql.tpl', 'jobs-not-now']] as const);
+const JOBS_MIGRATIONS = Object.freeze([['jobs.sql.tpl', 'jobs'], ['jobs-retry.sql.tpl', 'jobs-retry'], ['jobs-not-now.sql.tpl', 'jobs-not-now'], ['jobs-nobody.sql.tpl', 'jobs-nobody'], ['jobs-receipt.sql.tpl', 'jobs-receipt']] as const);
 
 /** The tables and functions `@starci/jobs` needs, one forward-only db migration for each file of the package, for an app that has no platform/jobs yet. */
 function migrationFiles({ repoRoot, beRoot, now }: { repoRoot: string, beRoot: string, now: () => number }): GeneratedFile[] {
@@ -123,9 +123,9 @@ const QUEUE_CLIENTS = Object.freeze(['@starci/jobs']);
  * development scripts of the declared Redis that the managed templates render for it. Each is added when it is missing, so a Redis an
  * earlier capability declared (a cache on ioredis) still gains the package; a file already complete is left alone.
  */
-function declarationPatches(repoRoot: string, project: string): FilePatch[] {
+function declarationPatches(repoRoot: string, project: string, pins: CanonPins): FilePatch[] {
   const packageFile = path.join(repoRoot, 'package.json');
-  const pkg = withClients(JSON.parse(read(packageFile)), QUEUE_CLIENTS);
+  const pkg = withClients(JSON.parse(read(packageFile)), QUEUE_CLIENTS, pins);
   pkg.scripts = { ...pkg.scripts, ...redisDevScripts(project) };
   return [backingPatch(repoRoot), { file: packageFile, text: packageJsonText(pkg) }].filter((patch) => patch.text !== read(patch.file));
 }
@@ -139,8 +139,7 @@ function backingPatch(repoRoot: string): FilePatch {
 }
 
 /** The package manifest with each client it lacks added at its canon pin; a client it already depends on is left as it is. */
-function withClients(pkg: { dependencies?: Record<string, string> }, clients: readonly string[]): { dependencies?: Record<string, string>, scripts?: Record<string, string> } {
-  const pins = bundledPins();
+function withClients(pkg: { dependencies?: Record<string, string> }, clients: readonly string[], pins: CanonPins): { dependencies?: Record<string, string>, scripts?: Record<string, string> } {
   const added = clients.filter((name) => typeof pkg.dependencies?.[name] !== 'string').map((name): [string, string] => {
     const pin = pins[name];
     if (!pin) throw new ScaffoldError('HFS_SCAFFOLD_PIN_MISSING', `${name} has no canon pin in knowledge/hfs/canon-pins.yaml`);
@@ -450,7 +449,7 @@ function stackFiles(repoRoot: string, { project, consumers }: { project: string,
  * Plans the additions of `add queue|job` before any file is written; returns null outside or for another noun. The
  * plan's apply() writes them and returns the app-relative paths it created or changed.
  */
-export function planQueue({ repoRoot, repo, noun, patterns, now }: { repoRoot: string, repo: Repo, noun: string, patterns: readonly string[], now: () => number }): { apply(): string[] } | null {
+export function planQueue({ repoRoot, repo, noun, patterns, now, pins }: { repoRoot: string, repo: Repo, noun: string, patterns: readonly string[], now: () => number, pins?: CanonPins | undefined }): { apply(): string[] } | null {
   if (!['queue', 'job'].includes(noun)) return null;
   const beRoot = path.join(repoRoot, 'be');
   if (fs.existsSync(path.join(beRoot, 'src', 'modules', 'platform', 'queue', 'index.ts'))) {
@@ -460,7 +459,7 @@ export function planQueue({ repoRoot, repo, noun, patterns, now }: { repoRoot: s
   const consumers = needsWorker ? ['worker'] : queueServicesOf(repo);
   const migrations = migrationFiles({ repoRoot, beRoot, now });
   const retain = retentionPatch(repoRoot);
-  const declaration = declarationPatches(repoRoot, repo.project);
+  const declaration = declarationPatches(repoRoot, repo.project, pins ?? bundledPins());
   const stack = stackFiles(repoRoot, { project: repo.project, consumers });
   const created = [...migrations, ...stack.created];
   const patches = [...declaration, ...stack.patches];

@@ -214,6 +214,82 @@ void describe("a person starts a stopped job again, on a real Postgres and Redis
         assert.deepEqual([(await row())?.resumes, await openRows(store)], [0, 0])
     })
 
+    void it("a superseded worker cannot fill even an empty receipt, or overwrite its successor in the same round", async () => {
+        const worker = await app({ queues: { only: ["none"] }, worker: { leaseMs: 300 } }).runs(MAIL, () => Promise.resolve()).start()
+        await worker.write("mail", PAYLOAD, KEY)
+        const old = await claimOf(worker, "mail", 0)
+        const key = (part: string) => worker.claims.effectKey(old, "send", part)
+        const run = (job: ClaimedJob, part: string, act: () => Promise<string>) => underClaim({ jobId: job.jobId, token: job.fencingToken }, () =>
+            worker.effects.once(key(part), { name: "send", settle: "repeatable" }, { act: () => outsideCall(act) }))
+        const pending = new Map<string, (value: string) => void>()
+        const slow = (part: string) => codeOf(run(old, part, () => new Promise<string>((resolve) => { pending.set(part, resolve) })))
+        const first = slow("first")
+        const last = slow("last")
+        await until("both acts have begun", () => pending.size === 2)
+        clock.pass(1000)
+        const next = await claimOf(worker, "mail", 0)
+        assert.equal(next.jobId, old.jobId)
+        assert.ok(next.fencingToken > old.fencingToken)
+        pending.get("first")?.("late")
+        assert.equal(await first, JOBS_ERROR_CODES.FencedOut)
+        const fresh = () => Promise.resolve("current")
+        assert.equal(await run(next, "first", fresh), "current")
+        assert.equal(await run(next, "last", fresh), "current")
+        await worker.claims.complete(writeOf(next))
+        pending.get("last")?.("late")
+        assert.equal(await last, JOBS_ERROR_CODES.FencedOut)
+        assert.equal(await run(next, "last", () => Promise.reject(new Error("acted twice"))), "current")
+    })
+
+    void it("an inline receipt survives the same answer after commit, a conflicting answer and a call from an older package", async () => {
+        const worker = await app({ queues: { only: ["none"] } }).runs(MAIL, () => Promise.resolve()).start()
+        await worker.write("mail", PAYLOAD, KEY)
+        const job = await claimOf(worker, "mail", 0)
+        const key = worker.claims.effectKey(job, "send")
+        const effect = { name: "send", settle: "repeatable" } as const
+        const when = () => store.manager.query<{ readonly stamp: string }[]>(`select settled_at::text as stamp from ${store.schema}.job_effects where key = $1`, [key])
+        let stamp: { readonly stamp: string }[] = []
+        await underClaim({ jobId: job.jobId, token: job.fencingToken }, async () => {
+            const reply = await worker.effects.once(key, effect, { act: () => outsideCall(async () => {
+                await store.manager.transaction((tx) => worker.effects.settleIn(tx, key, true))
+                stamp = await when()
+                assert.equal(stamp.length, 1)
+                clock.pass(1000)
+                await worker.claims.complete(writeOf(job))
+                return true
+            }) })
+            assert.equal(reply, true)
+            const conflict = store.manager.transaction((tx) => worker.effects.settleIn(tx, key, false))
+            assert.equal(await codeOf(conflict), JOBS_ERROR_CODES.FencedOut)
+            await store.manager.query(`select ${store.schema}.job_effect_settle($1, 'false', null, now())`, [key])
+            assert.deepEqual(await when(), stamp)
+            assert.equal(await worker.effects.once(key, effect, { act: () => outsideCall(() => Promise.reject(new Error("acted twice"))) }), true)
+        })
+    })
+
+    void it("a late refusal cannot erase the unresolved intent another worker has left for a person", async () => {
+        const worker = await app({ queues: { only: ["none"] }, worker: { leaseMs: 300 } }).runs(MAIL, () => Promise.resolve()).start()
+        await worker.write("mail", PAYLOAD, KEY)
+        const old = await claimOf(worker, "mail", 0, true)
+        const key = worker.claims.effectKey(old, "send")
+        const run = (job: ClaimedJob, act: () => Promise<string>) => underClaim({ jobId: job.jobId, token: job.fencingToken }, () =>
+            worker.effects.once(key, { name: "send", settle: "person" }, { act: () => outsideCall(act) }))
+        let rejectLate: (() => void) | undefined
+        const first = assert.rejects(run(old, () => new Promise<string>((_resolve, reject) => {
+            rejectLate = () => { reject(refused()) }
+        })), /other side refuses/u)
+        await until("the first worker has opened an intent", () => rejectLate !== undefined)
+        clock.pass(1000)
+        const next = await claimOf(worker, "mail", 0, true)
+        let sends = 0
+        const send = () => { sends += 1; return Promise.resolve("sent") }
+        assert.equal(await codeOf(run(next, send)), JOBS_ERROR_CODES.EffectOutcomeUnknown)
+        rejectLate?.()
+        await first
+        assert.equal(await codeOf(run(next, send)), JOBS_ERROR_CODES.EffectOutcomeUnknown)
+        assert.equal(sends, 0)
+    })
+
     void it("a worker from before the press can neither act, nor keep its late answer, nor settle the job, nor tell of it", async () => {
         const worker = await app({ queues: { only: ["none"] }, worker: { leaseMs: 300 } }).runs(MAIL, () => Promise.resolve()).start()
         await worker.write("mail", PAYLOAD, KEY)

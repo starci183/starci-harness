@@ -341,17 +341,23 @@ obey that header. A client that does not know it (LangChain's own `maxRetries`, 
 header arrives when the connection to the gateway itself breaks or the SDK's own timeout passes, and then those two ask
 again as well: a caller that must not pay twice sets `maxRetries: 0` in any SDK.
 
+When the router knows who failed, the error object also has `provider`, `model` and `upstream_status`, the status the
+last attempt's provider answered (none for an error inside a 200 stream), in both shapes and in the event a stream ends
+with. Its `error_class` is the router's class of the failure (`timeout`, `network`, `rate_limit`, ...): it tells a slow
+provider from a busy one where both are a 502. They are absent when the gateway refused the call itself. No field names the key; `message` is the router's, which
+may name key aliases (of a pool whose keys are all blacklisted), never a value.
+
 | status | code | when |
 |---|---|---|
 | 400 | `invalid_json`, `invalid_request`, `missing_model`, `model_not_supported` | a body the gateway cannot route |
 | 401 | `missing_api_key`, `invalid_api_key` | no key, an unknown, revoked or disabled key |
 | 403 | `model_not_allowed` | a profile or model the key is not bound to |
 | 404 | `model_not_found`, `not_found` | a name the pool does not serve, an unknown route |
-| 413 | `request_too_large` | a body past `maxBodyBytes` |
+| 413 | `request_too_large` | a body past `maxBodyBytes`; it is read to its end first (256 MiB past the limit at most), so that the client hears the answer |
 | 429 | `requests_per_minute_exceeded`, `tokens_per_day_exceeded`, `cost_per_day_exceeded`, `cost_per_month_exceeded` | the key's quota, with `Retry-After` |
 | 4xx | `upstream_invalid_request` | the provider refused the request (its status and message, e.g. a context-length error) |
 | 502 | `upstream_error` | a provider failed, or did not answer (`outcome: "unknown"`), or all of them were overloaded |
-| 503 | `pool_unavailable`, `pool_rate_limited` | no lane can serve it, or every key is rate limited (`Retry-After` when known) |
+| 503 | `pool_unavailable`, `pool_rate_limited` | no lane can serve it, or every key is rate limited (`Retry-After` when known); over a [live router](#keys-that-change-while-the-app-runs), also a name the calling key is bound to that the pool has not got right now (`outcome: "not_made"`) |
 | 503 | `pool_quota_exhausted`, `pool_auth_failed` | every key that could serve is blacklisted: its quota or credit spent, or its secret refused (`Retry-After` until the first returns, else 300) |
 | 504 | `pool_timeout` | the policy's deadline passed |
 
@@ -410,6 +416,8 @@ AiRouterGatewayModule.registerAsync({
 | `GET /admin/keys`, `GET /admin/keys/{id}`, usage | listed and read like a stored key, with `mounted: true` |
 | revoke, rotate or update (`PATCH`) | refused, 409 `key_mounted` (`KeyAdminError` code `mounted`): it changes by changing the secret and redeploying |
 | a secret not starting with `sk-starci-<label>-`, too short after it, or a function that throws | `createGateway` throws `MountedKeyError` (`invalid`); the Nest module fails at init |
+| `profiles` or `models` as a function | read at each request and each listing, so names follow the app without a restart; not checked against the pool at the start. Only mounted keys take one, never a stored key or the admin API |
+| such a function that throws or answers no list of names | the key may call nothing for that request (403 `model_not_allowed`), and `onError` of the gateway is told |
 | a label given twice | `MountedKeyError` (`duplicate_label`) |
 | a stored key holds the same secret or the same id | `ready()` rejects with `MountedKeyError` (`collision`); `listen`, `handle` and the Nest module wait for `ready()`, so the app refuses to start |
 
@@ -454,10 +462,13 @@ import { ChatOpenAI, OpenAIEmbeddings } from "@langchain/openai"
 const llm = new ChatOpenAI({
     model: "chat", // a profile, or a pool model such as "gpt-4o-mini"
     apiKey: process.env.STARCI_AI_KEY, // sk-starci-...
+    maxRetries: 0, // the gateway tries again by itself
     configuration: { baseURL: "http://127.0.0.1:3002/v1" },
 })
-const reply = await llm.invoke("Explain closures in one paragraph.")
-for await (const chunk of await llm.stream("Count to five.")) process.stdout.write(String(chunk.content))
+// Always .stream(): invoke() takes an answer that was cut on the way for a whole one, and loses the tokens of one it cannot parse.
+let reply
+for await (const piece of await llm.stream("Explain closures in one paragraph.")) reply = reply === undefined ? piece : reply.concat(piece)
+console.log(reply?.text, reply?.response_metadata.finish_reason, reply?.usage_metadata)
 
 const embeddings = new OpenAIEmbeddings({ model: "text-embedding-3-small", apiKey: process.env.STARCI_AI_KEY, configuration: { baseURL: "http://127.0.0.1:3002/v1" } })
 ```
@@ -587,7 +598,8 @@ plus an offset, 1 by default (3002).
 The app's port is the port its HTTP server is actually bound to. Nest bootstraps before `app.listen` binds, so the
 module waits for the server's `listening` event (or reads the address at once when it is already bound) and then
 starts the gateway; a failure to bind the gateway's port (`EADDRINUSE`) goes to the `onError` option, not out of
-`app.listen`. An application with no HTTP server (a standalone context) reads `PORT` instead; with neither, bootstrap
+`app.listen`. With an explicit `{ port }` the gateway is opened in the bootstrap, before the app listens, and a port it
+cannot bind fails the start: give that where an app without its gateway must not run, as in a rolling update. An application with no HTTP server (a standalone context) reads `PORT` instead; with neither, bootstrap
 fails with an `AiRouterError` saying the port is unknown and `listen.port` is the way out. The host is local to the app
 (`127.0.0.1`) and is `0.0.0.0` only when you set it. With `serve`, `gateway.appPort` plus `gateway.portOffset`
 (default 1) does the same; it cannot be combined with `gateway.port`.
@@ -741,6 +753,88 @@ constructor(
 ```
 
 A named registration provides no default instance; `@InjectAiRouterService()` without a name needs an unnamed one.
+
+## Keys that change while the app runs
+
+When keys are added, switched off or removed while the app runs, register the live form once and give it a `source`:
+`providers`, `defaults` and `profiles` come from it, and everything else (the state store, the resilience and selection
+settings, `fetch`, `telemetry`) is fixed for the life of the router. Never make a second router for a change.
+
+```ts
+interface PoolSource {
+    read(): LivePool | Promise<LivePool> // { providers, defaults?, profiles? }: the whole pool as it is now
+    subscribe(changed: () => void): () => void // call `changed` after a change; return what ends the subscription
+}
+```
+
+With the module (`register` or `registerAsync`, named pools too), `KeyStore` standing for wherever the app keeps keys:
+
+```ts
+AiRouterModule.registerAsync({
+    isGlobal: true,
+    inject: [KeyStore],
+    useFactory: (store: KeyStore) => ({
+        source: {
+            async read() {
+                const keys = await store.enabledKeys() // [{ alias, secret }]
+                return {
+                    providers: keys.length === 0 ? [] : [{ id: "openai", kind: "openai", keys: keys.map(({ alias, secret }) => ({ alias, resolve: () => secret })), models: [{ id: "gpt-4o-mini" }] }],
+                }
+            },
+            subscribe: (changed) => store.onChange(changed),
+        },
+        onReloadError: (error) => logger.error(error),
+    }),
+})
+```
+
+In plain Node:
+
+```ts
+import { createLiveRouter, followPool } from "@starci/ai-router/gateway"
+
+const router = createLiveRouter({ providers: [] })
+const followed = followPool(router, source, (error) => console.error(error))
+await followed.ready
+// router.chat(...) as with createRouter; followed.stop() when the app ends
+```
+
+`followPool` subscribes before the first read, never reads twice at once, and after changes that came in during a read
+reads exactly once more, so the last state wins. After `stop()` (the module calls it at shutdown) a read still in flight
+changes nothing. A later read that fails leaves the pool as it was; one that gives an invalid pool is refused as
+`replace` refuses it (below). Both call `onReloadError` (`onError` of `followPool`) with an `AiRouterError` of class
+`config`, whose message says what became of the pool; the source's own error is not passed on, since it may quote what
+it read, so the source logs it if the app needs it. The first read:
+
+- **without `onReloadError`**, a failed or invalid one fails the app at init (rejects `ready`) with that error;
+- **with `onReloadError`**, it goes there, the app starts with an empty pool, and the next change reads again.
+
+`router.replace(pool)` is the same swap without a source. It validates first and changes the pool in one step:
+
+- A pool may hold no provider. Every call then fails `no_candidate` ("the pool holds no provider"), and `catalog()`,
+  `availableModels()` and `health()` answer empty.
+- Taking a key out always works. A provider left without a key is out (a `local` one needs none), and what the profiles
+  and the defaults name that no provider left serves is cut from them as `poolFromEnv` does: the next candidate leads,
+  unless the profile is `pinned` or has `allowFallback: false`. A profile with nothing left is not in the pool until a
+  key brings it back. A misspelt model is cut the same way, without an error: check the names a person may type.
+- A pool that is wrong in itself (an id or alias twice, a key without a source, a bad URL or number) throws, and **a
+  removed key still goes**: every provider and key alias of the old pool that the new one does not name is taken out (a
+  provider named without a key too, unless it is `local`), with what the profiles named of it. Everything else stays as
+  it was: addresses, models, profiles, and the old source of an alias still named (its new secret is not taken, since it
+  could be sent to an old address). The message ends "the pool stays, without the keys the new one does not name". An
+  answer that cannot be read at all (`undefined`, no list of providers) changes nothing: "the pool stays as it was". Keep
+  a key's `resolve` to the value it was read with, or the old pool reads the new one.
+- A call naming a profile or model the pool has not got right now is `no_candidate`, not the `config` error of
+  `createRouter`.
+- The state store, the event subscriptions, the totals and the in-flight counts stay. A blacklisted key stays out while
+  its alias and secret are unchanged; a new secret under the same alias comes back.
+- A request already sent finishes and is counted. A later attempt of that call uses only keys and models still in the
+  pool, with their current configuration, and never one added since; a call waiting for capacity looks again.
+
+A gateway over a live router reads the catalog at each request, so its model list, routing and admin key checks follow
+the pool. A [mounted key](#mounted-keys) may then name profiles and models the pool has not got yet (a static router
+refuses that at start, which also catches a misspelt name); calling one answers 503 `pool_unavailable` until the pool
+has it. Hand `createGateway` the live router itself, not a wrapper of it: `replace` is how it knows.
 
 ## Configuration reference
 

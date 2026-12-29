@@ -230,11 +230,14 @@ void test("the runner's list of spec files is no input of each, a folder anybody
 
 void test("a manifest asked for its place counts without its version, one that is loaded or read counts by its content", () => {
     const own = "f packages/a/package.json"
-    const asked = inputsOf('import { createRequire } from "node:module"; createRequire(import.meta.url).resolve("./package.json")')
-    assert.ok(asked.has("j packages/a/package.json") && !asked.has(own), [...asked].join("\n"))
+    for (const place of ['import { createRequire } from "node:module"; createRequire(import.meta.url).resolve("./package.json")', 'import.meta.resolve("./package.json")']) {
+        const asked = inputsOf(place)
+        assert.ok(asked.has("j packages/a/package.json") && !asked.has(own), [place, ...asked].join("\n"))
+    }
     const ways: Readonly<Record<string, string>> = {
         "a require": 'import { createRequire } from "node:module"; createRequire(import.meta.url)("./package.json")',
         "an import": 'import manifest from "./package.json" with { type: "json" }; void manifest',
+        "an import at run time": 'await import("./package.json", { with: { type: "json" } })',
         "a read of the place it was found at": 'import { readFileSync } from "node:fs"; import { createRequire } from "node:module"; readFileSync(createRequire(import.meta.url).resolve("./package.json"))',
         "a require in a CommonJS file": 'import "./manifest.cjs"',
     }

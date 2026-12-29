@@ -1,5 +1,5 @@
-// gallery-design.mts - R395, the design pass drawn before code (contexts/media/canvas/manifest.yaml): `.starcistacks/canvas/design.json` records, per gallery screen id
-// `<area>/<screen>`, how far its design has come (drafted, approved, built, matched against the frame). No approval gates the build: an agent draws, builds, and the owner fixes later. The findings:
+// gallery-design.mts - R395, the drawings made earlier (contexts/media/canvas/manifest.yaml): `.starcistacks/canvas/design.json` records, per gallery screen id
+// `<area>/<screen>`, how far its design has come (drafted, approved, built, matched against the frame). Nothing new is drawn on the canvas, and no approval gates the build. The findings:
 //   HFS_APP_GALLERY_DESIGN_MANIFEST      the manifest is not JSON or not its shape (an error);
 //   HFS_APP_GALLERY_DESIGN_PAGE_MISSING  a built or matched page has no gallery/pages/<area>/<screen>/explain.md;
 //   HFS_APP_GALLERY_DESIGN_SHOT_MISSING  a built or matched page records no sha of its 1440 or 390 shot, or the work tree holds shots of it without that width;
@@ -22,7 +22,7 @@ export const DESIGN_STATUSES = ['drafted', 'approved', 'built', 'matches'] as co
 export type DesignStatus = (typeof DESIGN_STATUSES)[number];
 /** The widths the design draws and the shots it records; the gallery has no other width. */
 export const DESIGN_WIDTHS = ['1440', '390'] as const;
-/** The manifest, app-root relative: the canvas of the design pass lives in the app's .starcistacks/canvas/ (slot app.starcistacks.canvas). */
+/** The manifest, app-root relative: the canvas of the drawings made earlier lives in the app's .starcistacks/canvas/ (slot app.starcistacks.canvas). */
 export const DESIGN_FILE = '.starcistacks/canvas/design.json';
 
 export interface DesignPage {

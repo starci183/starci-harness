@@ -15,6 +15,7 @@ import { ciStandardFindings } from '../runtime/scripts/hfs/rules/ci-standard.mjs
 import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-source.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const lockedOk = (root: string): LockResult => {
   fs.writeFileSync(path.join(root, 'package-lock.json'), '{}\n');
@@ -23,7 +24,7 @@ const lockedOk = (root: string): LockResult => {
 
 /** A fresh app, with one root workspace package (packages/ui-kit) when `packages` is true. */
 function app(t: TestContext, packages: boolean): string {
-  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-ci-commands-'), harness: { version: '1.1.0-alpha.3' }, presets: bundledPresets(), lock: lockedOk, initGit: init });
+  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-ci-commands-'), harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), presets: bundledPresets(), lock: lockedOk, initGit: init });
   if (!packages) return root;
   fs.mkdirSync(path.join(root, 'packages', 'ui-kit', 'src'), { recursive: true });
   fs.writeFileSync(path.join(root, 'packages', 'ui-kit', 'package.json'), '{"name":"@demo/ui-kit","version":"0.0.0","private":true}\n');
@@ -34,7 +35,7 @@ function app(t: TestContext, packages: boolean): string {
 }
 
 const workflows = (root: string): { ci: string; verify: string } => {
-  const targets = renderTargets(JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8')), bundledPresets(), { source: appSource(root) });
+  const targets = renderTargets(JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8')), bundledPresets(), { pins: specPins(), source: appSource(root) });
   const body = (file: string): string => targets.find((target) => target.path === file)?.content ?? '';
   return { ci: body('.github/workflows/ci.yml'), verify: body('.github/workflows/cache-verify.yml') };
 };

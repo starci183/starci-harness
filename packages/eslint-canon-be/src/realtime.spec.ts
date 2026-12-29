@@ -37,6 +37,8 @@ import { RealtimeHub } from "@modules/platform/realtime"
 const STREAM_HEAD = `${SSE_HEAD}import { OrderStreamService } from "@modules/domain/order/order-stream.service"
 import { AuditStreamService } from "@modules/domain/order/audit-stream.service"
 import { MixedStreamService } from "@modules/domain/order/mixed-stream.service"
+import { CheckedStreamService } from "@modules/domain/order/checked-stream.service"
+import { UnionStreamService } from "@modules/domain/order/union-stream.service"
 `
 /** A gateway whose one handler body and constructor are given. */
 const gateway = ({ head = SOCKET_HEAD, ctor = "private readonly hub: RealtimeHub", params = "@CurrentPrincipal() principal: { id: string }", body = "return this.hub.subscribe(`orders:${principal.id}`)", extra = "" } = {}) => `${head}
@@ -111,6 +113,10 @@ test("realtime-topic-scope: the topic is built from the principal parameter", ()
             { filename: SUBSCRIPTION, code: subscription({ body: "return this.hub.subscribe(['orders', principal.id].join(':'))" }) },
             // a call to the stream read service passes the principal, which builds the principal-first topic
             { filename: SSE, code: controller({ head: STREAM_HEAD, ctor: "private readonly stream: OrderStreamService", body: "return this.stream.open(principal, 'room', lastEventId)" }) },
+            // a service whose right check answers a Promise of the stream is a stream read service too
+            { filename: SSE, code: controller({ head: STREAM_HEAD, ctor: "private readonly stream: CheckedStreamService", body: "return this.stream.open(principal, 'room', lastEventId) as never" }) },
+            // a union with something that is no Observable is no stream read service: R185 refuses its injection, this rule does not read the call
+            { filename: SSE, code: controller({ head: STREAM_HEAD, ctor: "private readonly stream: UnionStreamService", body: "return this.stream.watch({ id: 'room' }) as never" }) },
             // a handler that never subscribes is not judged
             { filename: SUBSCRIPTION, code: subscription({ body: "return this.hub.subscribe.name as never" }) },
             // outside the realtime slot nothing is judged
@@ -126,6 +132,8 @@ test("realtime-topic-scope: the topic is built from the principal parameter", ()
             { filename: SSE, code: controller({ params: "@Headers(\"last-event-id\") lastEventId?: string", body: "return this.hub.stream('orders')" }), errors: [{ messageId: "scope" }] },
             // a stream read service called with the client's selector alone is a leak
             { filename: SSE, code: controller({ head: STREAM_HEAD, ctor: "private readonly stream: OrderStreamService", body: "return this.stream.open({ id: 'room' }, 'room', lastEventId)" }), errors: [{ messageId: "serviceScope" }] },
+            // the Promise-answering service is called with the principal as any other
+            { filename: SSE, code: controller({ head: STREAM_HEAD, ctor: "private readonly stream: CheckedStreamService", body: "return this.stream.open({ id: 'room' }, 'room', lastEventId) as never" }), errors: [{ messageId: "serviceScope" }] },
             // no principal parameter at all
             { filename: GATEWAY, code: gateway({ params: "", body: "return this.hub.subscribe('orders')" }), errors: [{ messageId: "scope" }] },
             // a principal parameter that is a lookalike decorator of another owner proves nothing

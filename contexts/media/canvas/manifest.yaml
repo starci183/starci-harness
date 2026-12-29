@@ -1,6 +1,6 @@
 ask: What does design.json record?
 answer: >-
-  `areas` (areas whose screens are designed before code; every page id is in one) and `pages`, each with `status`, `board` (https link of the
+  `areas` (areas whose screens have a drawing; every page id is in one) and `pages`, each with `status`, `board` (https link of the
   published canvas), `approvedAt` (from `approved` on; full ISO with zone), `shots` (sha256 of the 1440 and 390 PNGs, from `built` on), `matchedAt`
   (`matches` only) and optional `pending`. No other key.
 data:

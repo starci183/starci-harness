@@ -7,8 +7,10 @@ import type { PlannedStep } from "../heavy/index.js"
 import { Refusal } from "../errors.js"
 import { inOrder } from "../sequential.js"
 import type { Affected } from "./affected.js"
-import { bookOf, FORGED, listVerifyRuns, loadPrimitives, LOADS, openJudges, openTree, readRunVerdict, readsHold, readTreeFiles, recordOf, trustOf, writeRecords } from "./check-cache.js"
+import { bookOf, CACHED_STEPS, FORGED, listVerifyRuns, loadPrimitives, LOADS, openJudges, openTree, readRunVerdict, readsHold, readTreeFiles, recordOf, trustOf, writeRecords } from "./check-cache.js"
 import type { Answer, AskedStep, HarnessRecord, Judge, StepRef, Trust, VerifyRun } from "./check-cache.js"
+import { buildKey, keep, lookBefore, restore } from "./build-store.js"
+import type { Before } from "./build-store.js"
 import { loadReads } from "./built-packages.js"
 import { CLI_DIR, CLI_TESTS, codeOf, npmLabel, runStep, TAIL_LINES } from "./check-steps.js"
 import type { GateStep, StepRunner } from "./check-steps.js"
@@ -199,6 +201,10 @@ export interface GateCache {
     readonly forged: readonly GateFinding[]
     /** Whether a green record proves a step for this tree; or which of its spec files must run; or which folders must be built before that can be said. */
     readonly answer: (step: GateStep) => Answer
+    /** Whether the built files of a build step now lie on the disk, taken from the store of this machine (build-store.ts): the step then runs nothing. */
+    readonly restored: (step: GateStep) => Promise<boolean>
+    /** Stores what a build step that ran green wrote, once its record is taken. Answers a line to say when it could not. */
+    readonly keep: (step: GateStep) => Promise<string | undefined>
     /** `dir` is built from this tree. */
     readonly built: (dir: string) => void
     /** What a step that ran came to, with the folder its processes wrote their notes to. */
@@ -246,6 +252,12 @@ class GateRun {
     }
 
     async #execute(index: number, step: GateStep, specs?: readonly string[]): Promise<void> {
+        if (step.kind === "build" && (await this.#cache?.restored(step)) === true) {
+            this.#say(`build ${step.dir}: the built files of an equal build, from the store of this machine`)
+            this.outcomes[index] = { ...step, ok: "reused" }
+            this.#cache?.built(step.dir)
+            return
+        }
         this.#say(`${step.kind} ${step.dir}${step.args === undefined ? "" : ` (${step.args.join(" ")})`}${specs === undefined ? "" : `: ${String(specs.length)} spec file(s) read something that changed`}`)
         const notes = this.#cache !== undefined && recordOf(step) !== undefined ? mkdtempSync(join(tmpdir(), "starci-reads-")) : undefined
         try {
@@ -254,7 +266,11 @@ class GateRun {
             const result = silent === undefined ? run : { ok: false, output: `${run.output}\n${silent}` }
             this.outcomes[index] = { ...step, ok: result.ok }
             if (!result.ok) this.failures[index] = { level: "error", code: codeOf(step), path: step.dir, message: failureMessage(step, result.output) }
-            if (step.kind === "build" && result.ok) this.#cache?.built(step.dir)
+            if (step.kind === "build" && result.ok) {
+                this.#cache?.built(step.dir)
+                const unstored = await this.#cache?.keep(step)
+                if (unstored !== undefined) this.#say(unstored)
+            }
         } finally {
             if (notes !== undefined) rmSync(notes, { recursive: true, force: true })
         }
@@ -390,7 +406,8 @@ const unjudged = (asked: AskedStep, specs: readonly string[] | undefined, reads:
  * HARNESS_CHECK_CACHE_FORGED finding and is never reused). A gate trusts the work tree's records, as an app's host run does; the `release` gate, whose
  * verdict goes to npm, trusts them while the nightly verify (`cache-verify.yml`) is green or has not run, and, when it is red only because
  * steps did not verify, all but those steps and their dependents (`trustOf`); `--fresh` trusts none. Every cached step that ran green writes its record, and a step that ran red while a committed record says it is green is a
- * FORGED finding, its record removed.
+ * FORGED finding, its record removed. Built files are taken from and put in the store of this machine only when the records are trusted and neither
+ * `--fresh` nor `--release` asks for a verdict: such a run builds for real.
  */
 export const openGateCache = async (root: string, plan: Pick<Affected, "graph">, release: boolean, fresh: boolean, head: string, scriptsOf: (dir: string) => Readonly<Record<string, string>>, runs: () => Promise<VerifyRun[] | undefined> = () => listVerifyRuns(root), verdict: (run: VerifyRun) => Promise<string | undefined> = (run) => readRunVerdict(root, run)): Promise<GateCache> => {
     const p = await loadPrimitives()
@@ -402,6 +419,12 @@ export const openGateCache = async (root: string, plan: Pick<Affected, "graph">,
     const trusted = { ...book, records: new Map([...book.records].map(([key, records]) => [key, records.filter((record) => trust.trusted && !trust.distrusted(record.path, record.step))])) }
     const [judge, claims] = await openJudges(root, plan.graph, [trusted, book], true)
     if (judge === undefined || claims === undefined) throw new Error("a book without a judge")
+    const stored = trust.trusted && !fresh && !release
+    const storeKey = (dir: string): string | undefined => {
+        const read = judge.buildOf(dir)
+        return read === undefined ? undefined : buildKey(dir, read)
+    }
+    const before = new Map<string, Before>()
     const onDisk = new Set<string>()
     let loads: readonly string[] | undefined
     const asked = (step: GateStep, by: Judge): AskedStep | undefined => {
@@ -425,6 +448,21 @@ export const openGateCache = async (root: string, plan: Pick<Affected, "graph">,
             const answer = judge.answer(ask)
             if (answer.state === "stands") reused.set(`${ask.step} ${ask.dir}`, ask)
             return answer
+        },
+        restored: async (step) => {
+            if (!stored) return false
+            const key = storeKey(step.dir)
+            if (key !== undefined && (await restore(root, step.dir, key))) return true
+            before.set(step.dir, await lookBefore(root, step.dir))
+            return false
+        },
+        keep: async (step) => {
+            const record = green.get(`${CACHED_STEPS.build} ${step.dir}`)
+            const seen = before.get(step.dir)
+            const key = record !== undefined ? storeKey(step.dir) : undefined
+            // A source edited since the gate opened may be in the built files and is not in the key: nothing is stored then.
+            if (seen === undefined || key === undefined || record === undefined || !readsHold(record, judge.tree, await openTree(root, plan.graph))) return undefined
+            return keep(root, step.dir, key, seen)
         },
         built: (dir) => {
             onDisk.add(dir)

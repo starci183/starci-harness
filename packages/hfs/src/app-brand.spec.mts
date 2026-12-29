@@ -19,6 +19,7 @@ import { brandFindings, parseBasePrompt, parseMediaBases } from '../runtime/scri
 import { localOnlyCodes } from '../runtime/scripts/hfs/check-env.mjs';
 import { A15_CODES, FINDERS } from '../runtime/scripts/hfs/rules/a15-findings.mjs';
 import { loadSlotManifest } from '../runtime/scripts/hfs/slots.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const CODES = ['HFS_BRAND_INVALID', 'HFS_BRAND_PROMPT_INVALID'];
 const BASE = 'A single 3D clay object on a white background, lit from the top left. One object plus at most one accent.';
@@ -170,15 +171,15 @@ test(`starci app scaffold writes .starcistacks/brand/ once, with the project nam
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-brand-scaffold-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
   const lockedOk = (root: string): LockResult => { fs.writeFileSync(path.join(root, 'package-lock.json'), '{}\n'); return { ok: true }; };
-  const { root, files } = scaffoldApp({ name: 'demo', harness: { version: '1.1.0-alpha.3' }, into, presets: bundledPresets(), lock: lockedOk, initGit: init });
+  const { root, files } = scaffoldApp({ name: 'demo', harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), into, presets: bundledPresets(), lock: lockedOk, initGit: init });
   for (const file of ['brand.md', 'illustration.md', 'illustration.yaml', 'media.md', 'media.yaml', 'references/.gitkeep', 'shots/not-found.yaml']) assert.ok(files.includes(`.starcistacks/brand/${file}`), file);
   const brand = fs.readFileSync(path.join(root, '.starcistacks', 'brand', 'brand.md'), 'utf8');
   assert.match(brand, /^# demo brand$/mu);
   assert.ok(!brand.includes('{{'), 'every skeleton variable is filled');
-  const codes = () => checkRepo({ repoRoot: root, harness: { version: '1.1.0-alpha.3' }, files }).findings.filter((finding) => finding.level === 'error' && /^(?:HFS_BRAND_|HFS_SLOT_|HFS_STACKS_|STACKS_SHAPE)/u.test(finding.code) && (finding.path ?? '').startsWith('.starcistacks/brand')).map((finding) => finding.code);
+  const codes = () => checkRepo({ repoRoot: root, harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), files }).findings.filter((finding) => finding.level === 'error' && /^(?:HFS_BRAND_|HFS_SLOT_|HFS_STACKS_|STACKS_SHAPE)/u.test(finding.code) && (finding.path ?? '').startsWith('.starcistacks/brand')).map((finding) => finding.code);
   assert.deepEqual(codes(), []);
   fs.writeFileSync(path.join(root, '.starcistacks', 'brand', 'brand.md'), '# Our brand\n');
-  const managed = await managedFileFindings(root, { presets: bundledPresets() });
+  const managed = await managedFileFindings(root, { presets: bundledPresets(), pins: specPins() });
   assert.deepEqual(managed.filter((finding) => finding.path.includes('.starcistacks/brand')), []);
   assert.deepEqual(codes(), []);
 });

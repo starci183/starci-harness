@@ -6,12 +6,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { openHfs } from '../runtime/scripts/hfs/slots.mjs';
 import { pinFindings } from '../runtime/scripts/hfs/pin-findings.mjs';
+import { specPins } from './helpers/spec-pins.mjs';
 
 const CODE = 'HFS_CANON_PIN_DRIFT';
-const pins = parseYaml(fs.readFileSync(path.resolve(import.meta.dirname, '../runtime/knowledge/hfs/canon-pins.yaml'), 'utf8')).pins;
+const pins = specPins();
 
 /** A temp repository whose package.json declares typescript at `version` under `section`; returns the pin findings. */
 function pinCheck(t: TestContext, section: string, version: string) {
@@ -25,18 +25,18 @@ function pinCheck(t: TestContext, section: string, version: string) {
 
 for (const section of ['dependencies', 'devDependencies']) {
   test(`${CODE}@${section} with a drifting range is a violation`, (t) => {
-    const [drift, ...rest] = pinCheck(t, section, `^${pins.typescript.version}`);
+    const [drift, ...rest] = pinCheck(t, section, `^${pins['typescript']!.version}`);
     assert.ok(drift);
     assert.equal(rest.length, 0);
     assert.equal(drift.code, CODE);
     assert.equal(drift.path, 'package.json');
     assert.equal(drift.dependency, 'typescript');
     assert.equal(drift.section, section);
-    assert.equal(drift.pinned, pins.typescript.version);
-    assert.equal(drift.declared, `^${pins.typescript.version}`);
+    assert.equal(drift.pinned, pins['typescript']!.version);
+    assert.equal(drift.declared, `^${pins['typescript']!.version}`);
   });
 
   test(`${CODE}@${section} with the exact canon version is valid and passes`, (t) => {
-    assert.deepEqual(pinCheck(t, section, pins.typescript.version), []);
+    assert.deepEqual(pinCheck(t, section, pins['typescript']!.version), []);
   });
 }

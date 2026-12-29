@@ -8,4 +8,4 @@ rows:
 why: Stable basenames make both halves findable, and a helper in a component folder is invisible to the next author who needs it.
 held: ["surface-folder-two-files-only: R91", "no-helper-folder-in-components: R91", "export-matches-folder: R91",
   "base-import-pair: R92", "component-line-budget: R65", "file-size-growth: R20"]
-see: [code/fe/function/split-unit, code/fe/ui/one-stylesheet]
+see: [code/fe/function/split-unit, code/fe/ui/one-stylesheet, code/fe/folder/one-width-folder]

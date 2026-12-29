@@ -13,5 +13,6 @@ rows:
   - { when: "none of these", then: "the task works without it: leave it out. It does not: ask (`every-task/owner-question`)" }
 never:
   - a thing decided that stands in no row of `zone`
+why: How an open thing is made stands in a folder of type `creative`, `contexts/creative/` for any job and the one of the subject, as `grammar/<family>/creative`.
 held: [review]
-see: [creative/made-up, every-task/needs, every-task/where-to-look]
+see: [creative/made-up, grammar/core/creative/page, every-task/needs, every-task/where-to-look]

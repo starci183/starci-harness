@@ -1330,37 +1330,6 @@
         min-width: 0;
     }
 
-    /*
-     * THE DIVIDED LAYOUT (0.64.16, `isDivided`): one rule in the middle of the region gap, drawn by the rail region on its own box so neither column gains an
-     * inset: both keep half the gap to the rule. Stacked (the default form), the rule is horizontal above the rail, or below it when the rail reads first; side by
-     * side (inside the container query) it is vertical on the rail's inner side and the rail region stretches to the row, so the rule spans the taller column.
-     */
-    .starci-core-primary-rail-layout[data-grammar-layout-divided="true"] > [data-grammar-rail-region="true"] { position: relative; }
-    .starci-core-primary-rail-layout[data-grammar-layout-divided="true"] > [data-grammar-rail-region="true"]::before {
-        position: absolute;
-        inset-block-start: calc(-0.5 * var(--grammar-region-gap) - 0.5 * var(--grammar-seam-width));
-        inset-inline: 0;
-        block-size: var(--grammar-seam-width);
-        content: "";
-        pointer-events: none;
-    }
-    .starci-core-primary-rail-layout[data-grammar-layout-divided="true"][data-grammar-layout-collapsed-order="rail-first"] > [data-grammar-rail-region="true"]::before {
-        inset-block: auto calc(-0.5 * var(--grammar-region-gap) - 0.5 * var(--grammar-seam-width));
-    }
-    @container starci-core-primary-rail (min-width: 56.001rem) {
-        .starci-core-primary-rail-layout[data-grammar-layout-divided="true"] > [data-grammar-rail-region="true"] { align-self: stretch; }
-        .starci-core-primary-rail-layout[data-grammar-layout-divided="true"] > [data-grammar-rail-region="true"]::before,
-        .starci-core-primary-rail-layout[data-grammar-layout-divided="true"][data-grammar-layout-collapsed-order="rail-first"] > [data-grammar-rail-region="true"]::before {
-            inset-block: 0;
-            inset-inline: calc(-0.5 * var(--grammar-region-gap) - 0.5 * var(--grammar-seam-width)) auto;
-            block-size: auto;
-            inline-size: var(--grammar-seam-width);
-        }
-        .starci-core-primary-rail-layout[data-grammar-layout-divided="true"][data-grammar-layout-rail-position="leading"] > [data-grammar-rail-region="true"]::before {
-            inset-inline: auto calc(-0.5 * var(--grammar-region-gap) - 0.5 * var(--grammar-seam-width));
-        }
-    }
-
     .starci-core-form-page {
         display: flex;
         min-height: 100dvh;
@@ -8166,10 +8135,6 @@
     .starci-core-visually-hidden{
         white-space: nowrap !important;
         border: 0 !important;
-    }
-
-    .starci-core-primary-rail-layout[data-grammar-layout-divided="true"] > [data-grammar-rail-region="true"]::before{
-        background: var(--border) !important;
     }
 
     .starci-core-form-label--screen-reader{

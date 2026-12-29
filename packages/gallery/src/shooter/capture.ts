@@ -7,7 +7,7 @@ import { discoverScreens, entryAt, entryOf, loadShootConfig, pathOf, stateOf } f
 import type { DiscoveredScreen, ScreenStateEntry, ShootAction } from "./entries.ts"
 import type { PlaywrightBrowser, PlaywrightPage } from "./playwright-types.ts"
 import { collectFirstView, judgeFirstView } from "./first-view.ts"
-import { blockBox, discoverShapes, maskLayout, overlayBox, selectorOf, shapeJobs, withMargin } from "./shapes.ts"
+import { blockBox, discoverShapes, maskLayout, overlayAlone, overlayBox, pageBox, selectorOf, shapeJobs, withMargin } from "./shapes.ts"
 import type { Cut } from "./shapes.ts"
 import { DEFAULT_REFRESH_COOKIE, createGuestSession, keepSession, takeSession } from "./session.ts"
 import type { ActiveSession } from "./session.ts"
@@ -103,26 +103,27 @@ const runAction = async (page: PlaywrightPage, action: ShootAction, debug: boole
     if (debug) stderr(`url ${page.url()}`)
 }
 
-/** Takes the picture: the whole page, or the block, the frame or the overlay the shape names. */
-const takePicture = async (page: PlaywrightPage, opts: Pick<ShootOneOptions, "file" | "cut" | "width">, height: number): Promise<void> => {
+/** Takes the picture of what the shape's own code draws: the page inside its layout, the block, the frame or the overlay; the whole window when nothing is named. Returns what is to be said of it. */
+const takePicture = async (page: PlaywrightPage, opts: Pick<ShootOneOptions, "file" | "cut" | "width">, height: number): Promise<readonly string[]> => {
     const { file, cut, width } = opts
     if (cut?.kind === "layout" || cut?.kind === "overlay") {
         const selector = selectorOf(cut)
         if (cut.kind === "layout") {
             if (!(await page.evaluate(maskLayout, selector))) throw new Error(`the layout has no ${selector}`)
             await page.screenshot({ path: file, timeout: 60000 })
-            return
+            return []
         }
         const box = await page.evaluate(overlayBox, selector)
         if (box === null) throw new Error("no overlay is open: its actions must open it")
-        await page.screenshot({ path: file, clip: withMargin(box, width, height), timeout: 60000 })
-        return
+        await page.screenshot({ path: file, clip: withMargin(box, width, height, 0), style: overlayAlone(selector), omitBackground: true, timeout: 60000 })
+        return []
     }
     await fitViewportToScrollers(page, width, height)
     await page.waitForTimeout(400)
     if (cut === undefined || cut.kind === "page") {
-        await page.screenshot({ path: file, fullPage: true, timeout: 60000 })
-        return
+        const own = cut === undefined ? null : await page.evaluate(pageBox, selectorOf(cut))
+        await page.screenshot({ path: file, fullPage: true, ...(own === null ? {} : { clip: own }), timeout: 60000 })
+        return cut === undefined || own !== null ? [] : [`the page has no ${selectorOf(cut)}: the whole window is shown, its layout too`]
     }
     const measure = (): ReturnType<typeof blockBox> | Promise<ReturnType<typeof blockBox>> => page.evaluate(blockBox, { component: cut.component, select: cut.select })
     let box = await measure()
@@ -134,6 +135,7 @@ const takePicture = async (page: PlaywrightPage, opts: Pick<ShootOneOptions, "fi
         box = (await measure()) ?? box
     }
     await page.screenshot({ path: file, clip: withMargin(box, width, Math.max(height, needed)), timeout: 60000 })
+    return []
 }
 
 interface ShootOneOptions {
@@ -153,7 +155,7 @@ interface ShootOneOptions {
     readonly baseEntry: ScreenStateEntry
     /** Where the picture goes. */
     readonly file: string
-    /** What of the page is taken; the whole page when absent. */
+    /** What of the window is taken; the whole of it when absent. */
     readonly cut?: Cut
     readonly stderr: (line: string) => void
 }
@@ -256,7 +258,7 @@ const shootOne = async (opts: ShootOneOptions): Promise<OneShot> => {
         await hideDevOverlays(page)
         const { file } = opts
         if (debug) opts.stderr("screenshot")
-        await takePicture(page, opts, height)
+        notes.push(...(await takePicture(page, opts, height)))
 
         if (!opts.session.guest && opts.grantKey !== undefined && entry.freshTab !== true) {
             const nextGrant = await page

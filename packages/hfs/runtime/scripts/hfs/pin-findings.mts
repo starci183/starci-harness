@@ -40,11 +40,15 @@ function pinFileFindings(repoRoot: string, file: string, profile: string, pins: 
   return findings;
 }
 
-/** The canon-pin findings of every package.json the app tracks, a docs site's aside (docs/<site>/, R452): a site is its own npm project, with its own lockfile and versions. */
+/** The package.json files of `files` the pins judge: every one the app tracks, a docs site's aside (docs/<site>/, R452): a site is its own npm project, with its own lockfile and versions. */
+export const pinnedManifests = (files: readonly string[], profile: string, only?: ReadonlySet<string> | null): string[] =>
+  files.filter((f) => (f === 'package.json' || (f.endsWith('/package.json') && (profile !== APP_SCOPE || siteOfPath(f) === null))) && (!only || only.has(f)));
+
+/** The canon-pin findings of every manifest the pins judge (`pinnedManifests`). */
 export function pinFindings({ repoRoot, files, profile, pins, only }: { repoRoot: string; files: string[]; profile: string; pins: CanonPins; only?: Set<string> | null }): PinFinding[] {
   const findings: PinFinding[] = [];
   const local = lockedHere(repoRoot);
-  for (const file of files.filter((f) => (f === 'package.json' || (f.endsWith('/package.json') && (profile !== APP_SCOPE || siteOfPath(f) === null))) && (!only || only.has(f)))) {
+  for (const file of pinnedManifests(files, profile, only)) {
     findings.push(...pinFileFindings(repoRoot, file, profile, pins, local));
   }
   return findings;

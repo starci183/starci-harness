@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 3.28.35 - 2026-12-29
+
+- Changed: `realtime-topic-scope` (R186) knows a stream read service whose methods answer a `Promise` of an `Observable`, so its call must pass the principal too; a class with a method that answers a union with something that is no `Observable` is no stream read service, as R185 reads it in `@starci/hfs` 6.18.117. App follow-up: pass the principal to each such call.
+
 ## 3.28.34 - 2026-12-29
 
 - The rules about the mold of a file left for the structure machine of `@starci/hfs`, which reports them under `starci app check --gate hfs`; the logic halves of split rules stay. Lint judges fewer files after an edit. Needs `@starci/hfs` ~6.18.111. App follow-up: remove settings and disable comments that name a rule this canon no longer holds.
