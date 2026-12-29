@@ -4,6 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 1.0.70 - 2026-12-29
 
+- Changed: the CLI requires @starci/hfs@6.18.116, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
+
 - Fixed: test suite YAML metadata leaves generated Sonar and Codecov scope unchanged. App follow-up: none.
 - Added: a single neutral CRUD example in the harness repository. Export it to its own Git root before installing. App follow-up: none.
 - Changed: describe the business flows and edge cases of each manual suite in a versioned index. App follow-up: add index.yaml to every populated integration area, e2e flow and contract provider folder.
