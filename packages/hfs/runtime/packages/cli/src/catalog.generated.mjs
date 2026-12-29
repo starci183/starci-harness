@@ -313,13 +313,31 @@ export const CATALOG = {
           "json": "flag"
         },
         "check": {
-          "summary": "--release is the release check: every row of the release on a clean HEAD, reusing the committed check cache while the newest cache verify is green and running fresh otherwise or with --fresh, then with --execute the L4 record and the annotated tag; without --release, run the app ESLint canons and judge the tree, managed output, contracts, formatting and architecture, and run the project checks ext/manifest.json `checks` declares as their own step wherever the hfs gate runs (a red one is HFS_PROJECT_CHECK_FAILED with its exit and output); there is ONE level: a lane gate, a push of dev or main, the release and CI run the same whole check, which judges the whole tree and reuses every record that still stands (a push first runs the deps gate, always for main and a release tag, and reuses results only after validating the inputs of each gate); audit and the Sonar server answer ask an outside service, so on a person's computer they run only when asked by --gate (CI runs them on every push of dev and main); --gate selects, --side limits the lint, --fix fixes it, --out writes the Sonar import, --staged is the pre-commit guard; --env local|prod (default local) judges the same code checks in both (prod first refuses HOST_SERVICE_MISSING when an environment's declared hostServices are hosted by none of its machines in this host's settings.yaml) and only decides whether the findings a local-registry loop alone causes (a pin the lockfile resolved from the local registry, a cache written from a build with no source digest) are report-only (local) or block (prod: the pre-push hook, CI, the release gate); every run is under the branch profile of the branch it judges (`branches` of .starcistacks/application-stacks.yaml, chosen in CI from GITHUB_BASE_REF, where a pull request into main is the full gate, then GITHUB_HEAD_REF, then GITHUB_REF, else the checked-out branch): a gate the profile reports runs and records but never counts, an off gate does not run, and where lint reports the lint ratchet blocks a commit that adds lint findings to a file it touches; --profile prints the profile (with one --gate, that gate's mode), --ratchet is the pre-commit lint ratchet; an app may also declare gates off for the whole app on every branch (`gates` of .starcistacks/application-stacks.yaml: any gate but hfs, secrets and db, each `{ run: off, reason }`, contexts/lane/lint/gate-off.yaml): a declared gate does not run, is listed `off (declared: <reason>)` and is never counted as passed",
+          "summary": "--release is the release check: every row of the release on a clean HEAD, reusing the committed check cache while the newest cache verify is green and running fresh otherwise or with --fresh, then with --execute the L4 record and the annotated tag; without --release, run the app ESLint canons and judge the tree, managed output, contracts, formatting and architecture, and run the project checks ext/manifest.json `checks` declares as their own step wherever the hfs gate runs (a red one is HFS_PROJECT_CHECK_FAILED with its exit and output); there is ONE level: a lane gate, a push of dev or main, the release and CI run the same whole check, which judges the whole tree and reuses every record that still stands (a push first runs the deps gate, always for main and a release tag, and reuses results only after validating the inputs of each gate); audit and the Sonar server answer ask an outside service, so on a person's computer they run only when asked by --gate (CI runs them on every push of dev and main); --save-baseline saves local input hashes, --compute-diff lists changed inputs or passes source changes to --files with an explicit --gate, --cache-status inspects schema compatibility and per-gate reuse, --gate selects, --files <path,...> with one or more --gate selections runs local PARTIAL diagnostics without renewing check records, --side limits the lint, --fix fixes it, --out writes the Sonar import, --staged is the pre-commit guard; --env local|prod (default local) judges the same code checks in both (prod first refuses HOST_SERVICE_MISSING when an environment's declared hostServices are hosted by none of its machines in this host's settings.yaml) and only decides whether the findings a local-registry loop alone causes (a pin the lockfile resolved from the local registry, a cache written from a build with no source digest) are report-only (local) or block (prod: the pre-push hook, CI, the release gate); every run is under the branch profile of the branch it judges (`branches` of .starcistacks/application-stacks.yaml, chosen in CI from GITHUB_BASE_REF, where a pull request into main is the full gate, then GITHUB_HEAD_REF, then GITHUB_REF, else the checked-out branch): a gate the profile reports runs and records but never counts, an off gate does not run, and where lint reports the lint ratchet blocks a commit that adds lint findings to a file it touches; --profile prints the profile (with one --gate, that gate's mode), --ratchet is the pre-commit lint ratchet; an app may also declare gates off for the whole app on every branch (`gates` of .starcistacks/application-stacks.yaml: any gate but hfs and secrets, each `{ run: off, reason }`, contexts/lane/lint/gate-off.yaml): a declared gate does not run, is listed `off (declared: <reason>)` and is never counted as passed",
           "flags": [],
           "positional": [
             {
               "name": "args",
               "required": false,
               "variadic": true
+            }
+          ],
+          "json": "flag"
+        },
+        "daemon": {
+          "summary": "serve, restart or stop the local app check workers of this checkout",
+          "flags": [
+            {
+              "name": "gate",
+              "type": "string",
+              "summary": "the local worker to serve in the foreground"
+            }
+          ],
+          "positional": [
+            {
+              "name": "action",
+              "required": true,
+              "variadic": false
             }
           ],
           "json": "flag"
@@ -712,17 +730,12 @@ export const CATALOG = {
           "json": "flag"
         },
         "integration": {
-          "summary": "run the integration specs of the app on the world slots application-stacks.yaml declares (tests.integration.workers, one when absent), exclusive specs alone, through the result cache: a spec whose inputs are unchanged since its last green run is skipped and reported cached with the date of that run; --fresh ignores the cache, --spec runs one regardless; on request only, never in CI or a hook",
+          "summary": "run the selected integration specs locally on request, on the app's data slots with exclusive specs alone. Omit --spec for the whole suite",
           "flags": [
-            {
-              "name": "fresh",
-              "type": "boolean",
-              "summary": "use no record: run every spec file, then record the green ones"
-            },
             {
               "name": "spec",
               "type": "list",
-              "summary": "run this spec file (a path, or a part of it) whatever the cache says (repeatable)"
+              "summary": "run this spec file (path or literal part of a path, repeatable)"
             },
             {
               "name": "workers",
@@ -734,17 +747,12 @@ export const CATALOG = {
           "json": "flag"
         },
         "e2e": {
-          "summary": "run the e2e specs of the app on the world slots application-stacks.yaml declares (tests.e2e.workers, one when absent), exclusive specs alone, through the result cache: a spec whose inputs are unchanged since its last green run is skipped and reported cached with the date of that run; --fresh ignores the cache, --spec runs one regardless; on request only, never in CI or a hook",
+          "summary": "run the selected e2e specs locally on request, on the app's data slots with exclusive specs alone. Omit --spec for the whole suite",
           "flags": [
-            {
-              "name": "fresh",
-              "type": "boolean",
-              "summary": "use no record: run every spec file, then record the green ones"
-            },
             {
               "name": "spec",
               "type": "list",
-              "summary": "run this spec file (a path, or a part of it) whatever the cache says (repeatable)"
+              "summary": "run this spec file (path or literal part of a path, repeatable)"
             },
             {
               "name": "workers",
@@ -756,17 +764,12 @@ export const CATALOG = {
           "json": "flag"
         },
         "contract": {
-          "summary": "run the contract specs of the app on the world slots application-stacks.yaml declares (tests.contract.workers, one when absent), exclusive specs alone, through the result cache: a spec whose inputs are unchanged since its last green run is skipped and reported cached with the date of that run; --fresh ignores the cache, --spec runs one regardless; on request only, never in CI or a hook",
+          "summary": "run the selected contract specs locally on request, on the app's data slots with exclusive specs alone. Omit --spec for the whole suite",
           "flags": [
-            {
-              "name": "fresh",
-              "type": "boolean",
-              "summary": "use no record: run every spec file, then record the green ones"
-            },
             {
               "name": "spec",
               "type": "list",
-              "summary": "run this spec file (a path, or a part of it) whatever the cache says (repeatable)"
+              "summary": "run this spec file (path or literal part of a path, repeatable)"
             },
             {
               "name": "workers",

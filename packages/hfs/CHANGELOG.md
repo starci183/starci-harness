@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.115 - 2026-12-29
+
+- Changed: align the generated CLI catalogue and the Jest preset pin with on-demand world tests. App follow-up: update @starci/jest-preset to 3.0.0 with the CLI.
+
 ## 6.18.114 - 2026-12-29
 
 - The slot `app.license` lets an open source app hold its `LICENSE` at the root. A side holds none, and no other name is taken. App follow-up: none.

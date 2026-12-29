@@ -44,7 +44,7 @@
 
 ## test: which side is tested and what an author runs
 
-- When is a spec integration and when e2e? `contexts/code/shared/test/integration-or-e2e.yaml`
+- Which test can prove each part of a change? `contexts/code/shared/test/integration-or-e2e.yaml`
 - Where does a spec against a live provider get its keys? `contexts/code/shared/test/live-provider.yaml`
 - Which tests does an author write and run? `contexts/code/shared/test/own-tests.yaml`
 - Which side has tests? `contexts/code/shared/test/tested-side.yaml`
