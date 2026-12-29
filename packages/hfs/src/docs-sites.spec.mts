@@ -120,6 +120,25 @@ test('R452 the stack: the package.json names its stack, never the other one, and
   assert.deepEqual(docsSitesFindings({ repoRoot: other.repoRoot, files: other.all, repo: declare({ sites: [DOCUSAURUS] }) }).map((finding) => finding.message.includes('@docusaurus/core') || finding.message.includes('nextra')), [true, true], 'a docusaurus site lacks @docusaurus/core and holds nextra');
 });
 
+for (const suffix of ['ts', 'mjs'] as const) {
+  test(`R452 a nextra site with only next.config.${suffix} meets the config requirement`, (t) => {
+    const files = { ...NEXTRA_SITE };
+    delete files['docs/dev/next.config.mjs'];
+    files[`docs/dev/next.config.${suffix}`] = 'export default {};\n';
+    const { repoRoot, all } = tree(t, files);
+    assert.deepEqual(docsSitesFindings({ repoRoot, files: all, repo: declare({ sites: [NEXTRA] }) }), []);
+  });
+}
+
+test('R452 a nextra site missing both tracked configs reports one finding with both choices', (t) => {
+  const files = { ...NEXTRA_SITE };
+  delete files['docs/dev/next.config.mjs'];
+  const { repoRoot, all } = tree(t, files);
+  const found = docsSitesFindings({ repoRoot, files: all, repo: declare({ sites: [NEXTRA] }) });
+  assert.deepEqual(codes(found), [['HFS_DOCS_SITE_FILE_MISSING', 'docs/dev/next.config.ts']]);
+  assert.ok(found[0]!.message.includes('docs/dev/next.config.ts or docs/dev/next.config.mjs'));
+});
+
 test('R452 the files each stack needs, and a page folder for every declared locale', (t) => {
   const nextra = Object.fromEntries(Object.entries(NEXTRA_SITE).filter(([file]) => !file.includes('layout') && !file.endsWith('package-lock.json') && !file.includes('content/en/')));
   const { repoRoot, all } = tree(t, nextra);

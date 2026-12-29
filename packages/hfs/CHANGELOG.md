@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.113 - 2026-12-29
+
+- R452 accepts either `next.config.ts` or `next.config.mjs` for Nextra documentation sites. New sites use TypeScript. App follow-up: none.
+
 ## 6.18.112 - 2026-12-29
 
 - Resident ESLint and TypeScript checks distinguish file and directory lookups. A file found where a directory was requested keeps the program warm until the requested kind appears. App follow-up: none.

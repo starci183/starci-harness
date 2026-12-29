@@ -5763,7 +5763,7 @@ HFS_DOCS_SITE_STACK:
 HFS_DOCS_SITE_FILE_MISSING:
   title: "A docs site lacks a file its stack needs"
   title_vi: "Trang tài liệu thiếu tệp stack cần"
-  meaning_vi: "Trang nextra cần package.json, package-lock.json, next.config.mjs, app/layout.(jsx|tsx) và content/<ngôn ngữ>/; trang docusaurus cần package.json, package-lock.json, docusaurus.config.(js|ts), docs/ cho ngôn ngữ mặc định và i18n/<ngôn ngữ>/docusaurus-plugin-content-docs/current/ cho ngôn ngữ còn lại."
+  meaning_vi: "Trang nextra cần package.json, package-lock.json, một trong hai tệp next.config.ts hoặc next.config.mjs, app/layout.(jsx|tsx) và content/<ngôn ngữ>/; trang docusaurus cần package.json, package-lock.json, docusaurus.config.(js|ts), docs/ cho ngôn ngữ mặc định và i18n/<ngôn ngữ>/docusaurus-plugin-content-docs/current/ cho ngôn ngữ còn lại."
   causes_vi:
     - "Vi phạm R452: trang có đủ tệp của stack và thư mục trang cho mọi ngôn ngữ đã khai báo (contexts/project/docs/stack-files.yaml, contexts/project/docs/languages.yaml)."
     - "Tệp chưa được commit, hoặc nằm sai đường dẫn."

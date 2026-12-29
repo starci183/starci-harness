@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.66 - 2026-12-29
+
+- The Nextra documentation site rules accept TypeScript configuration and continue to accept `.mjs`. App follow-up: none.
+
 ## 1.0.65 - 2026-12-29
 
 - Harness CI reuses proven checks from a green ancestor on dev and main. Each run shares its CLI build, restores Sonar analyzers and still waits for the quality gate. Release jobs pack the current build. App follow-up: none.

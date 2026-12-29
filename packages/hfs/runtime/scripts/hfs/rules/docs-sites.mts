@@ -3,7 +3,7 @@
 //   HFS_DOCS_SITE_MISSING         a declared site's folder docs/<site>/ tracks nothing;
 //   HFS_DOCS_SITE_STACK           the site's package.json does not match its stack: a nextra site lacks next, nextra or nextra-theme-docs or declares
 //                                 @docusaurus/core; a docusaurus site lacks @docusaurus/core or declares nextra; or it lacks the dev or build script;
-//   HFS_DOCS_SITE_FILE_MISSING    a file the stack needs is not tracked (package.json, package-lock.json, next.config.mjs and app/layout.(jsx|tsx) of
+//   HFS_DOCS_SITE_FILE_MISSING    a file the stack needs is not tracked (package.json, package-lock.json, next.config.(ts|mjs) and app/layout.(jsx|tsx) of
 //                                 nextra, docusaurus.config.(js|ts) of docusaurus), or a declared locale's page folder holds no file;
 //   HFS_DOCS_SITE_LOCALE_PARITY   a page (.md, .mdx) of the default locale has no counterpart at the same relative path in another declared locale,
 //                                 or another locale holds a page the default locale lacks;

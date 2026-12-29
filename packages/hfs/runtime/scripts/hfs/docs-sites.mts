@@ -45,7 +45,7 @@ export const DOCS_STACK_SHAPES: Readonly<Record<DocsStack, DocsStackShape>> = Ob
   nextra: Object.freeze({
     packages: ['next', 'nextra', 'nextra-theme-docs'],
     foreign: ['@docusaurus/core'],
-    files: [['package.json'], ['package-lock.json'], ['next.config.mjs'], ['app/layout.jsx', 'app/layout.tsx', 'app/[lang]/layout.jsx', 'app/[lang]/layout.tsx']],
+    files: [['package.json'], ['package-lock.json'], ['next.config.ts', 'next.config.mjs'], ['app/layout.jsx', 'app/layout.tsx', 'app/[lang]/layout.jsx', 'app/[lang]/layout.tsx']],
     pagesOf: (locale: string) => `content/${locale}/`,
     output: ['.next/', 'out/', 'public/_pagefind/'],
   }),
