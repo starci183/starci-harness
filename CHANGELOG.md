@@ -7,6 +7,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Fixed: test suite YAML metadata leaves generated Sonar and Codecov scope unchanged. App follow-up: none.
 - Added: a single neutral CRUD example in the harness repository. Export it to its own Git root before installing. App follow-up: none.
 - Changed: describe the business flows and edge cases of each manual suite in a versioned index. App follow-up: add index.yaml to every populated integration area, e2e flow and contract provider folder.
+- Fixed: private route types a Next build writes under .next no longer change the cached lint records of a push gate. Real workspace declarations still count. App follow-up: none.
 
 ## 1.0.69 - 2026-12-29
 

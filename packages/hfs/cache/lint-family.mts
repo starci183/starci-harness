@@ -523,7 +523,10 @@ function builtDeclarations(root: string, locked: Readonly<Record<string, LockEnt
     try { entries = fs.readdirSync(path.join(root, folder), { withFileTypes: true }); } catch { /* a package that is not there was built to nothing */ }
     for (const entry of entries) {
       const at = `${folder}/${entry.name}`;
-      if (entry.isDirectory()) { if (entry.name !== 'node_modules') visit(at); } else if (/\.d\.[cm]?ts$/u.test(entry.name)) lines.push(`${at}\0${hashFile(path.join(root, at)) ?? 'absent'}`);
+      if (entry.isDirectory()) {
+        // A Next build generates private route types after the pre-build check. Tracked and imported inputs have their own keys.
+        if (entry.name !== "node_modules" && entry.name !== ".next") visit(at);
+      } else if (/\.d\.[cm]?ts$/u.test(entry.name)) lines.push(`${at}\0${hashFile(path.join(root, at)) ?? 'absent'}`);
     }
   };
   for (const folder of new Set(Object.values(locked).flatMap((entry) => (entry.link === true && entry.resolved !== undefined ? [posix(entry.resolved)] : [])))) visit(folder);

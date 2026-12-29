@@ -384,7 +384,9 @@ test('assets outside the TypeScript inputs keep a verdict, declarations for arbi
   const app = path.join(root, 'app');
   const runner = createTscRunner({ appRoot: app, typescriptFrom: ownTypescript(app), execute: nativeTestNode });
   const sheet = 'be/src/site.css', schema = 'be/src/site.graphql', types = 'be/src/site.d.css.ts';
-  const compilerOptions = { strict: true, target: 'es2022', module: 'esnext', moduleResolution: 'bundler', types: [], noEmit: true, allowArbitraryExtensions: true };
+  // Four real compiler runs compare the asset edits and the declaration against fresh results.
+  // The fixture only assigns a primitive, so it needs no DOM or other host declarations.
+  const compilerOptions = { strict: true, target: 'es2022', lib: ['es5'], module: 'esnext', moduleResolution: 'bundler', types: [], noEmit: true, allowArbitraryExtensions: true };
   const tree: Record<string, string> = {
     [BE.tsconfig]: JSON.stringify({ compilerOptions, include: ['src'] }),
     'be/src/a.ts': 'import style from "./site.css"; export const a: string = style;',
