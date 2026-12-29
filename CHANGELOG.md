@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.67 - 2026-12-29
+
+- Added: a single neutral CRUD example in the harness repository. Export it to its own Git root before installing. App follow-up: none.
+
 ## 1.0.66 - 2026-12-29
 
 - The Nextra documentation site rules accept TypeScript configuration and continue to accept `.mjs`. App follow-up: none.

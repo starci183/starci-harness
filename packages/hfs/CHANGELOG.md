@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.114 - 2026-12-29
+
+- Changed: declare the root example app in the harness slots. App follow-up: none.
+
 ## 6.18.113 - 2026-12-29
 
 - R452 accepts either `next.config.ts` or `next.config.mjs` for Nextra documentation sites. New sites use TypeScript. App follow-up: none.
