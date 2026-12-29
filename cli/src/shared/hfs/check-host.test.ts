@@ -13,8 +13,9 @@ import { ownStore } from "../heavy/virtual-host-fixture.js"
 import { withCore } from "../state/store.js"
 import { manageChecks, workerChannel } from "./check-daemon.js"
 
-const store = ownStore("starci-worker-")
-process.env.STARCI_CACHE_HOME = join(store.dir, "cache")
+// Short names: the socket of a worker lies in its cache folder, and Unix takes no socket path over 103 bytes.
+const store = ownStore("w-")
+process.env.STARCI_CACHE_HOME = join(store.dir, "c")
 test.after(store.remove)
 
 void test("the process started to serve a gate is its worker, booked while it serves and only then", { timeout: 120_000 }, async (t) => {

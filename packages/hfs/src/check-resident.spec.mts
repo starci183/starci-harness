@@ -45,7 +45,8 @@ test("resident HFS updates only edited sources and recovers if its watcher loses
         return { read: read.sort(), cycles: value.findings.filter(item => item.code === "ARCH_OWNER_CYCLE").length }
     }
     assert.equal(check().cycles, 0)
-    const handle = events.mock.calls[0]?.result as fs.FSWatcher
+    // Node on Linux watches a tree by a watch of each folder through the same function; the one asked for is the recursive one.
+    const handle = events.mock.calls.find(call => (call.arguments[1] as fs.WatchOptions | undefined)?.recursive)?.result as fs.FSWatcher
     assert.ok(handle)
     assert.deepEqual(check(), { read: [], cycles: 0 })
     assert.match(reason, /cycles reused/u)
