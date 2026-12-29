@@ -4,6 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 1.0.64 - 2026-12-29
 
+- Changed: the CLI requires @starci/hfs@6.18.112, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
+
 - Local APP CHECK operations load the command registry only when a step needs it. The branch settings passed to HFS need no Git lookup for checkout-specific exceptions. App follow-up: none.
 
 ## 1.0.63 - 2026-12-29
