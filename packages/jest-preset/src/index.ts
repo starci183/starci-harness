@@ -2,6 +2,7 @@ import { createHash } from "node:crypto"
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs"
 import { dirname, extname, join, resolve } from "node:path"
 import type { Config } from "jest"
+import { readManifest, typeNear, type PackageManifest } from "./module-kind.ts"
 
 import { mock, createMock } from "./mock.ts"
 import { mockEntityManager, fakeTransaction } from "./entity-manager.ts"
@@ -156,21 +157,11 @@ function transform(tsconfig: string | Record<string, unknown>): Record<string, [
  * node_modules. There is no list to keep: the packages are found from the install, by what each one's own package.json says (`isEsmOnly`), so a new package of ours
  * or a third party's is compiled the day it is installed.
  */
-type PackageManifest = { type?: unknown; main?: unknown; exports?: unknown }
 
 /** The conditions jest resolves a `require` with, in the order a package lists them (node's rule: the first listed condition that matches wins). */
 const REQUIRE_CONDITIONS = new Set(["require", "node", "default", "node-addons"])
 /** The module kind of a file by its extension; a `.js` file takes the nearest package.json `type` (`undefined` meaning CommonJS). */
 const EXTENSION_KIND: Record<string, "module" | "commonjs"> = { ".mjs": "module", ".cjs": "commonjs", ".json": "commonjs", ".node": "commonjs" }
-
-/** The `type` of the nearest package.json at or above `folder`, up to and including `packageDir`. Read once per folder: `kinds` is the scan's memo. */
-function typeNear(folder: string, packageDir: string, kinds: Map<string, string | undefined>): string | undefined {
-  if (kinds.has(folder)) return kinds.get(folder)
-  const own = folder === packageDir || existsSync(join(folder, "package.json")) ? readManifest(folder)?.type : undefined
-  const kind = typeof own === "string" ? own : folder === packageDir || dirname(folder) === folder ? undefined : typeNear(dirname(folder), packageDir, kinds)
-  kinds.set(folder, kind)
-  return kind
-}
 
 /** Whether `require()` of the target file gets CommonJS in jest: by its extension (`.mjs` is ESM, `.cjs` CommonJS), a `.js` file by the `type` that governs it. */
 function targetIsCommonJs(target: string, packageDir: string, kinds: Map<string, string | undefined>): boolean {
@@ -214,15 +205,6 @@ function entryPointsOf(manifest: PackageManifest): unknown[] {
  */
 function isEsmOnly(manifest: PackageManifest, packageDir: string, kinds: Map<string, string | undefined> = new Map()): boolean {
   return entryPointsOf(manifest).some((entry) => namesRuntimeFile(entry) && !reachesCommonJs(entry, packageDir, kinds))
-}
-
-function readManifest(dir: string): PackageManifest | undefined {
-  try {
-    const manifest: unknown = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"))
-    return typeof manifest === "object" && manifest !== null ? manifest : undefined
-  } catch {
-    return undefined
-  }
 }
 
 /** The folders of the packages directly in one `node_modules` (a scope folder is opened), as [name, folder]; `.bin` and other dot folders are no package. */
@@ -560,6 +542,7 @@ function starciJestConfig(options: StarciJestOptions): StarciJestConfig {
     roots: ["<rootDir>/src", "<rootDir>/apps"],
     moduleNameMapper: { ...MODULE_NAME_MAPPER },
     transformIgnorePatterns: transformIgnorePatterns(root),
+    resolver: require.resolve("./import-resolver.js"),
     setupFiles: [NO_EXIT],
   }
   const suite = (displayName: string, suffix: string, runner?: string): StarciJestProject => ({

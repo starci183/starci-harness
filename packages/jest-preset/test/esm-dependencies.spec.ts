@@ -28,6 +28,28 @@ test('a unit suite that imports ESM-only dependencies passes: a hoisted one, a s
   assert.match(result.output, /8 passed/);
 });
 
+test("a CommonJS consumer gains no import conditions for a broken require", (t) => {
+  const { root } = workspace(t, {
+    ...pkg("be", "consumer", { type: "commonjs", main: "./index.js" }),
+    "be/node_modules/consumer/index.js": 'require("only-import")\n',
+    ...esmPackage("be", "only-import", { type: "module", exports: { import: "./index.js" } }),
+  })
+  const result = jestLoad(root, ["consumer"])
+  assert.notEqual(result.status, 0)
+  assert.match(result.output, /Cannot find module 'only-import'/u)
+})
+test("a transpiled dependency can load an import-only Node export without changing dual entry points", (t) => {
+  const { root } = workspace(t, {
+    ...pkg("be", "consumer", { type: "module", main: "./index.js" }),
+    "be/node_modules/consumer/index.js": 'import { answer } from "only-import"; import dual from "dual"; if (answer !== 42 || dual !== 9) throw new Error("wrong condition");\n',
+    ...esmPackage("be", "only-import", { type: "module", exports: { node: { import: "./index.js" }, default: { import: "./browser.js" } } }),
+    ...pkg("be", "dual", { exports: { import: "./import.js", require: "./index.cjs" } }),
+    "be/node_modules/dual/index.cjs": "module.exports = 9\n",
+    "be/node_modules/dual/import.js": 'throw new Error("unexpected import")\n',
+  })
+  const result = jestLoad(root, ["consumer"])
+  assert.equal(result.status, 0, result.output)
+})
 test('an ESM-only dependency the detector cannot see (no signal in its package.json) fails the suite that imports it: the jest run is a real check', (t) => {
   const { root } = workspace(t, esmPackage('be', 'hidden-esm', { main: './index.js' }));
   const result = jestLoad(root, ['hidden-esm']);
