@@ -459,71 +459,21 @@ body,
     gap: 0.5rem;
 }
 
-/* The shapes (contexts/media/shape/what-is.yaml): the Grammar lays the page out; here is only how pictures stand. */
-/* A page is known by its top; a block, a layout and an overlay are seen whole. */
-.sg-wall ul {
-    grid-template-columns: repeat(auto-fill, minmax(min(calc(50% - 0.5rem), 17rem), 1fr));
+/* The book of shapes: the Grammar lays it out. A cover is one pressable, so it takes its whole cell and its words start at its edge. */
+.sg-cover {
+    display: block;
+    inline-size: 100%;
+    text-align: start;
+    /* the pressable is a button, and a button keeps its words on one line */
+    white-space: normal;
 }
 
-/* the pictures share the page's ground, so each stands in its own frame */
-.sg-wall li > :first-child {
-    position: relative;
-    aspect-ratio: 16 / 10;
-    border: 1px solid var(--border);
+/* The large picture: centred, so a small one stands at its own size in the middle and a tall one takes the width and scrolls with the dialog. */
+.sg-large {
+    display: flex;
+    justify-content: center;
 }
 
-.sg-wall li > :first-child :has(img) {
-    position: absolute;
-    inset: 0;
-    aspect-ratio: auto;
-    max-height: none;
-}
-
-.sg-wall img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-}
-
-.sg-wall[data-kind="page"] img {
-    object-position: top;
-}
-
-.sg-wall:not([data-kind="page"]) img {
-    padding: 0.75rem;
-    box-sizing: border-box;
-    object-fit: contain;
-}
-
-.sg-shape-shot :has(> img) {
-    border: 1px solid var(--border);
-}
-
-.sg-shape-shots {
-    display: grid;
-    gap: 1.5rem;
-    align-items: start;
-}
-
-/* the phone's picture is drawn at the scale of the desktop's, so the two are compared at a glance */
-@media (min-width: 900px) {
-    .sg-shape-shots[data-widths="2"] {
-        grid-template-columns: minmax(0, 1440fr) minmax(12rem, 390fr);
-    }
-}
-
-.sg-shape-shot[data-width="390"] {
-    max-width: 24.375rem;
-}
-
-.sg-findings {
-    display: grid;
-    gap: 1rem;
-}
-
-.sg-finding {
-    display: grid;
-    justify-items: start;
-    gap: 0.25rem;
+.sg-large > * {
+    min-inline-size: 0;
 }

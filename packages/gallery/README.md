@@ -8,14 +8,15 @@ design canvas (`.starcistacks/canvas`: `design.json` and the fragments of `pages
 // gallery/vite.config.js (managed by its template)
 import { defineGallery } from "@starci/gallery/vite"
 
-export default defineGallery({ app: "starci-next", locale: "vi", allowedHosts: [] })
+export default defineGallery({ app: "starci-next", locale: "vi", allowedHosts: [], publicReviews: false })
 ```
 
 | option | meaning |
 |---|---|
 | `app` | the app's name (title and top bar) |
 | `locale` | the app's default locale; `vi` and `en` have a table, any other reads `en` |
-| `allowedHosts` | the public hosts that get the built gallery from `vite preview`: pictures and names only (`vite build --mode full` keeps the reviews). The live server answers localhost only |
+| `allowedHosts` | the public hosts that get the built gallery from `vite preview`: pictures and names, and the reviews only with `publicReviews` (`vite build --mode full` keeps everything, for its owner). The live server answers localhost only |
+| `publicReviews` | `true` keeps in a normal `vite build` what the reviews say: the notes beside a thing, the badges, the statuses of the menu, why it is drawn so. Routes, source paths, samples, design frames and `devUrl` stay out. Default `false` |
 | `devUrl` | the base URL of the dev app: a screen with a static route gets "Mở trên dev" |
 | `pages` | the pages folder, default `pages` |
 | `canvas` | the canvas folder, default `../.starcistacks/canvas` |
@@ -35,8 +36,15 @@ export default defineGallery({ app: "starci-next", locale: "vi", allowedHosts: [
 
 ## The gallery by shape
 
-An app that keeps `gallery/shapes/` ([media/shape/record](../../contexts/media/shape/record.yaml)) gets the view "Shape" (`#/shapes`): its blocks, pages, layouts and overlays, one record
-`gallery/shapes/<kind>s/<Name>/shape.yaml` each, and for the one opened every shape as a picture with the parts it is made of, then what its review found ([media/shape/review](../../contexts/media/shape/review.yaml)) and what was weighed. Loading is no shape, so no skeleton is shown.
+An app that keeps `gallery/shapes/` ([media/shape/record](../../contexts/media/shape/record.yaml)) gets the book of shapes (`#/shapes`): its pages, blocks, overlays and layouts, one record
+`gallery/shapes/<kind>s/<Name>/shape.yaml` each. It follows the system's light or dark.
+
+- The menu is the filter: the kinds, the statuses of the reviews and the areas, each with its count; the flow map and the screens keep an entry when the app has them. On a phone a bottom bar holds the first three kinds and the faults, and "more" the rest. The search looks through every thing.
+- The wall of a place: every thing as its cover, whole in a 4:3 field, with its area, its number of shapes and where its review stands.
+- A thing: all its shapes at once, small, at the width chosen (desktop or phone); beside them what its review found ([media/shape/review](../../contexts/media/shape/review.yaml)) and why it is drawn so. A press opens one shape large, never blown up past its own size, with the arrows to the next (also the arrow keys), Escape to close, and the open finding under it.
+- Every place, thing and shape has an address: `#/shapes/<kind>s/<Name>/<shape>`.
+
+Loading is no shape, so no skeleton is shown.
 `starci test shoot --shapes <list>` takes the pictures, against the web server that already runs. The list is `all`, or `<kind>s`, `<kind>s/<Name>` and `<kind>s/<Name>/<shape>` with commas between.
 It starts this package's module `@starci/gallery/shooter-cli`; the package declares no command of its own. The pictures come from the samples in `gallery/data/` (or the screens of a gallery that still has them): a block is cut out by the name of its component (a development
 build keeps the names) or by `select`, a layout is the window with its `main` masked, a page is its `main` (or `select`) to its end, without the layout round it, an overlay is the box of the dialog, menu or list its `actions` open, without what it covers.

@@ -3,4 +3,6 @@ answer: >-
   The built gallery: `npm run dev` is `vite build && vite preview`, so a new shot shows after a restart. The build leaves out routes, source
   paths, samples, reviews, reasons and the canvas (`publicCut`), since anyone with the address can open it; `vite build --mode full` keeps them for
   its owner. `npm run live` reads files off the disk and answers localhost only.
+rows:
+  - { when: "the owner wants the reviews read at the address", then: "`publicReviews: true` in `defineGallery`: the build keeps the notes, the statuses and why a thing is drawn so; routes, sources, samples, the canvas and `devUrl` stay out" }
 paths: ["<app>/gallery/**"]

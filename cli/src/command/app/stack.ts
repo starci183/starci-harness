@@ -101,13 +101,13 @@ export const appStackVerb = defineVerb({
             checkAppPlacement(context.cwd)
             judgeHostServices(context, argValue(args, "env") ?? "prod")
         }
-        if (deploy && argSet(args, "execute")) await judgeOwed(await repositoryRoot(context.cwd), sha ?? "HEAD")
         let forwarded: readonly string[] = args
         if (withoutArg(args, "ci-run").length !== args.length) {
             forwarded = await judgeNamedRun(context, args, deploy, sha, ciRun)
         } else if (deploy && argSet(args, "execute") && isProdEnv(argValue(args, "env") ?? "prod") && sha !== undefined) {
             await judgeProductionCi(context, args, sha)
         }
+        if (deploy && argSet(args, "execute")) await judgeOwed(await repositoryRoot(context.cwd), sha ?? "HEAD")
         return runHfs(context, "stack", forwarded, true, undefined, { role: callerRole() ?? "owner" })
     },
 })

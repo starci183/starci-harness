@@ -34,6 +34,20 @@ const rendered = (text: string): string =>
     .replace(/\{\{[A-Za-z0-9_.]+\}\}/g, 'Sample')
     .replace(/@@[A-Za-z0-9]+@@/g, 'Sample');
 
+/** The lines a template keeps on a condition (`render` of managed/index.mts), and the ways an app can answer it: each way is judged, for the lines of two of them are no module. */
+const BLOCK = /^[ \t]*(?:\/\/ )?\{\{#([A-Za-z]\w*)\}\}[ \t]*\n([\s\S]*?)^[ \t]*(?:\/\/ )?\{\{\/\1\}\}[ \t]*(?:\n|$)/gm;
+const WAYS: Readonly<Record<string, readonly string[]>> = { signUpMail: ['signUpMail', 'signUpDirect'], signUpDirect: ['signUpMail', 'signUpDirect'] };
+
+/** The text of a template in each way its conditions can be answered, with the name of the way; one text when it has no condition. */
+const variants = (relative: string, text: string): { relative: string; text: string }[] => {
+  const keys = [...text.matchAll(BLOCK)].map((match) => match[1] as string);
+  const first = keys[0];
+  if (first === undefined) return [{ relative, text }];
+  const ways = WAYS[first];
+  assert.ok(ways !== undefined && keys.every((key) => ways.includes(key)), `${relative} opens a condition this spec knows no ways of: ${keys.join(', ')}`);
+  return ways.map((way) => ({ relative: `${relative} (${way})`, text: text.replace(BLOCK, (_: string, key: string, body: string) => (key === way ? body : '')) }));
+};
+
 /** A tool config at the root of an app (`next.config.ts`) is outside the lint scope of the canons, which judge `src/`. */
 const isRootConfig = (relative: string): boolean => /\.config\.ts$/.test(relative) && !relative.includes('/src/');
 
@@ -42,7 +56,8 @@ const templates: { relative: string; text: string; kind: string }[] = [];
 before(() => {
   for (const file of walk(TEMPLATES_DIR)) {
     const relative = path.relative(TEMPLATES_DIR, file).split(path.sep).join('/');
-    templates.push({ relative, text: rendered(fs.readFileSync(file, 'utf8')), kind: /x(?:\.tpl)?$/.test(relative) ? 'template.tsx' : 'template.ts' });
+    const kind = /x(?:\.tpl)?$/.test(relative) ? 'template.tsx' : 'template.ts';
+    for (const variant of variants(relative, fs.readFileSync(file, 'utf8').replaceAll('\r\n', '\n'))) templates.push({ relative: variant.relative, text: rendered(variant.text), kind });
   }
 });
 const judged = () => templates.filter(({ relative }) => !relative.startsWith(UNITS) && !isRootConfig(relative));

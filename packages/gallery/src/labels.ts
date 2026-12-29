@@ -134,29 +134,23 @@ export interface Labels {
     readonly back: string
     readonly shapesView: string
     readonly shapeKinds: Readonly<Record<"block" | "page" | "layout" | "overlay", string>>
+    /** "24 blocks, 71 shapes" under the name of a kind: how many of that kind. */
+    readonly shapeKindCount: Readonly<Record<"block" | "page" | "layout" | "overlay", string>>
+    readonly shapeThingCount: string
     readonly shapeParts: string
     readonly shapeCovers: string
     readonly shapeNoShot: string
     readonly shapeWidthOnly: string
     readonly shapeCount: string
-    readonly shapeReview: string
     readonly shapeReviewBy: string
     readonly shapeReviewWaits: string
     readonly shapeNoReview: string
     readonly shapeNoFinding: string
     readonly shapeVerdicts: Readonly<Record<"open" | "fixed" | "kept", string>>
-    readonly shapeConsidered: string
     readonly shapeChosen: string
     readonly shapeNotChosen: string
-    /** What the page of the shapes is, one line under its title. */
-    readonly shapeIntro: string
-    readonly shapesOf: string
     readonly shapeStatuses: Readonly<Record<ShapeStatus, string>>
     readonly shapeOpenCount: string
-    readonly shapeAnyStatus: string
-    readonly shapeAnyArea: string
-    readonly shapeStatusFilter: string
-    readonly shapeAreaFilter: string
     readonly shapeNoMatch: string
     readonly shapeClear: string
     readonly shapeEnlarge: string
@@ -166,11 +160,33 @@ export interface Labels {
     readonly shapePrevious: string
     readonly shapeNext: string
     readonly shapeRecord: string
-    readonly shapeLayout: string
-    readonly shapeLayoutSummary: string
     readonly shapePlaces: Readonly<Record<string, string>>
-    readonly shapeFindings: string
-    readonly shapeFindingsSummary: string
+    /** The frame of the book: its menu, search and notes. */
+    readonly bookMenu: string
+    readonly bookCollapse: string
+    readonly bookExpand: string
+    readonly bookReview: string
+    readonly bookAreas: string
+    readonly bookAlso: string
+    readonly bookSearch: string
+    readonly bookResults: string
+    readonly bookTakenAt: string
+    readonly bookBack: string
+    readonly bookMore: string
+    readonly bookClose: string
+    readonly bookPictures: string
+    readonly bookNotes: string
+    readonly bookRounds: string
+    readonly bookRoundsLast: string
+    readonly bookSettled: string
+    readonly bookWidths: string
+    readonly bookWide: string
+    readonly bookNarrow: string
+    readonly bookTiles: string
+    readonly bookNth: string
+    readonly bookPreviousShape: string
+    readonly bookNextShape: string
+    readonly bookOpenFault: string
 }
 
 export const LABELS = Object.freeze({
@@ -305,42 +321,57 @@ export const LABELS = Object.freeze({
         back: "Back to screens",
         shapesView: "Shapes",
         shapeKinds: { block: "Blocks", page: "Pages", layout: "Layouts", overlay: "Overlays" },
+        shapeKindCount: { block: "{n} blocks", page: "{n} pages", layout: "{n} layouts", overlay: "{n} overlays" },
+        shapeThingCount: "{n} things",
         shapeParts: "Made of: {parts}",
         shapeCovers: "Also: {cases}",
         shapeNoShot: "Not shot yet at {width}",
         shapeWidthOnly: "Stands at {width} only",
         shapeCount: "{n} shapes",
-        shapeReview: "Review",
-        shapeReviewBy: "{reviewer} reviewed what {builder} built, {n} rounds",
+        shapeReviewBy: "{reviewer} reviewed what {builder} built",
         shapeReviewWaits: "The last round waits for its reviewer",
         shapeNoReview: "Not reviewed yet",
         shapeNoFinding: "Nothing found",
         shapeVerdicts: { open: "Open", fixed: "Fixed", kept: "Kept" },
-        shapeConsidered: "Weighed",
         shapeChosen: "Chosen",
         shapeNotChosen: "Not chosen",
-        shapesOf: "Shapes of {app}",
-        shapeIntro: "Every picture is a real shape of the app, shot from its code.",
         shapeStatuses: { none: "Not reviewed", waiting: "Waiting for its reviewer", owner: "Waiting for the owner", open: "Faults open", stale: "To be reviewed again", reviewed: "Reviewed" },
         shapeOpenCount: "{n} faults open",
-        shapeAnyStatus: "Any status",
-        shapeAnyArea: "Every area",
-        shapeStatusFilter: "Status",
-        shapeAreaFilter: "Area",
         shapeNoMatch: "Nothing matches",
-        shapeClear: "Clear the filters",
+        shapeClear: "Clear the search",
         shapeEnlarge: "Enlarge the picture",
         shapeShrink: "Close",
         shapeDesktop: "Desktop, 1440",
         shapePhone: "Phone, 390",
         shapePrevious: "Previous",
         shapeNext: "Next",
-        shapeRecord: "How it was decided",
-        shapeLayout: "Layout",
-        shapeLayoutSummary: "{total} parts, {open} open",
+        shapeRecord: "Why it is drawn so",
         shapePlaces: { frame: "Frame", open: "Open", setting: "A row with its value", accordion: "Folded", dialog: "In a dialog", drawer: "In a drawer", page: "Its own page", omitted: "Left out" },
-        shapeFindings: "Review",
-        shapeFindingsSummary: "{n} findings, {rounds} rounds",
+        bookMenu: "Contents",
+        bookCollapse: "Narrow the menu",
+        bookExpand: "Widen the menu",
+        bookReview: "Review",
+        bookAreas: "Area",
+        bookAlso: "More views",
+        bookSearch: "Search",
+        bookResults: "Search results",
+        bookTakenAt: "Shot at {at}",
+        bookBack: "Back",
+        bookMore: "More",
+        bookClose: "Close",
+        bookPictures: "Pictures",
+        bookNotes: "Notes",
+        bookRounds: "{n} rounds",
+        bookRoundsLast: "{n} rounds, last on {date}",
+        bookSettled: "Settled",
+        bookWidths: "Screen width",
+        bookWide: "Desktop",
+        bookNarrow: "Phone",
+        bookTiles: "{n} shapes, press a picture to enlarge it",
+        bookNth: "Shape {n} of {total}",
+        bookPreviousShape: "Previous shape",
+        bookNextShape: "Next shape",
+        bookOpenFault: "Open: {says}",
     },
     vi: {
         title: "Thư viện ảnh {app}",
@@ -472,43 +503,58 @@ export const LABELS = Object.freeze({
         clear: "Xóa",
         back: "Về danh sách màn",
         shapesView: "Shape",
-        shapeKinds: { block: "Block", page: "Trang", layout: "Layout", overlay: "Overlay" },
+        shapeKinds: { block: "Khối", page: "Trang", layout: "Khung", overlay: "Hộp thoại" },
+        shapeKindCount: { block: "{n} khối", page: "{n} trang", layout: "{n} khung", overlay: "{n} hộp thoại" },
+        shapeThingCount: "{n} mục",
         shapeParts: "Gồm: {parts}",
         shapeCovers: "Dùng chung cho: {cases}",
         shapeNoShot: "Chưa chụp ở {width}",
         shapeWidthOnly: "Chỉ có ở {width}",
-        shapeCount: "{n} shape",
-        shapeReview: "Phản biện",
-        shapeReviewBy: "{reviewer} duyệt bản {builder} làm, {n} vòng",
-        shapeReviewWaits: "Vòng cuối đang chờ duyệt",
-        shapeNoReview: "Chưa duyệt",
+        shapeCount: "{n} trạng thái",
+        shapeReviewBy: "{reviewer} soi bản {builder} làm",
+        shapeReviewWaits: "Vòng cuối đang chờ người soi",
+        shapeNoReview: "Chưa soi",
         shapeNoFinding: "Không thấy lỗi nào",
-        shapeVerdicts: { open: "Còn lỗi", fixed: "Đã sửa", kept: "Giữ nguyên" },
-        shapeConsidered: "Đã cân nhắc",
+        shapeVerdicts: { open: "Còn lỗi", fixed: "Đã sửa", kept: "Giữ lại" },
         shapeChosen: "Chọn",
         shapeNotChosen: "Không chọn",
-        shapesOf: "Shape của {app}",
-        shapeIntro: "Mỗi ảnh là một shape thật của app, chụp từ code.",
-        shapeStatuses: { none: "Chưa duyệt", waiting: "Đang chờ duyệt", owner: "Chờ chủ dự án quyết", open: "Còn lỗi", stale: "Cần duyệt lại", reviewed: "Đã duyệt" },
+        shapeStatuses: { none: "Chưa soi", waiting: "Đang chờ soi", owner: "Chờ bạn quyết", open: "Còn lỗi", stale: "Cần soi lại", reviewed: "Đã đạt" },
         shapeOpenCount: "Còn {n} lỗi",
-        shapeAnyStatus: "Mọi trạng thái",
-        shapeAnyArea: "Mọi khu",
-        shapeStatusFilter: "Trạng thái",
-        shapeAreaFilter: "Khu",
         shapeNoMatch: "Không có mục nào khớp",
-        shapeClear: "Bỏ lọc",
+        shapeClear: "Bỏ tìm",
         shapeEnlarge: "Phóng to ảnh",
         shapeShrink: "Đóng",
         shapeDesktop: "Máy tính, 1440",
         shapePhone: "Điện thoại, 390",
         shapePrevious: "Trước",
         shapeNext: "Sau",
-        shapeRecord: "Vì sao làm thế này",
-        shapeLayout: "Bố cục",
-        shapeLayoutSummary: "{total} phần, {open} phần mở",
+        shapeRecord: "Vì sao vẽ thế",
         shapePlaces: { frame: "Khung trang", open: "Mở sẵn", setting: "Một dòng kèm giá trị", accordion: "Gấp lại", dialog: "Trong hộp thoại", drawer: "Trong ngăn kéo", page: "Trang riêng", omitted: "Đã bỏ" },
-        shapeFindings: "Phản biện",
-        shapeFindingsSummary: "{n} điều tìm thấy, {rounds} vòng",
+        bookMenu: "Mục lục",
+        bookCollapse: "Thu nhỏ menu",
+        bookExpand: "Mở rộng menu",
+        bookReview: "Nhận xét",
+        bookAreas: "Khu",
+        bookAlso: "Xem thêm",
+        bookSearch: "Tìm kiếm",
+        bookResults: "Kết quả tìm",
+        bookTakenAt: "Chụp lúc {at}",
+        bookBack: "Quay lại",
+        bookMore: "Thêm",
+        bookClose: "Đóng",
+        bookPictures: "Hình",
+        bookNotes: "Nhận xét",
+        bookRounds: "Soi {n} vòng",
+        bookRoundsLast: "Soi {n} vòng, lần cuối {date}",
+        bookSettled: "Đã xử lý",
+        bookWidths: "Cỡ màn",
+        bookWide: "Máy tính",
+        bookNarrow: "Điện thoại",
+        bookTiles: "{n} trạng thái, bấm hình để phóng to",
+        bookNth: "Trạng thái {n} trên {total}",
+        bookPreviousShape: "Trạng thái trước",
+        bookNextShape: "Trạng thái sau",
+        bookOpenFault: "Còn lỗi: {says}",
     },
 } satisfies Record<string, Labels>)
 

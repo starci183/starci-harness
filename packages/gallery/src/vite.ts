@@ -24,8 +24,10 @@ export interface GalleryOptions {
     readonly canvas?: string
     /** The base URL of the dev app: a screen with a static route gets an "open on dev" link to `<devUrl><route>`. Omit when the app declares none. */
     readonly devUrl?: string
-    /** The public hosts (the dev tunnel's gallery host) that get the BUILT gallery, by `vite preview`. The live server answers localhost only. Default none. */
+    /** The public hosts (the dev tunnel's gallery host) that get the BUILT gallery, by `vite preview`: pictures and names, and the reviews when `publicReviews` says so. The live server answers localhost only. Default none. */
     readonly allowedHosts?: readonly string[]
+    /** Whether a built gallery keeps what the reviews say: the notes beside a picture, the badges and the statuses of the menu. No route, source, sample, design frame or dev address with it. Default false. */
+    readonly publicReviews?: boolean
 }
 
 const VIRTUAL_DATA = "virtual:starci-gallery/data"
@@ -37,7 +39,7 @@ const MIME: Readonly<Record<string, string>> = { ".png": "image/png", ".html": "
 export function gallery(options: GalleryOptions): Plugin {
     let root = process.cwd()
     let loaded: Loaded | null = null
-    // a build is what an address serves: pictures and names. `vite build --mode full` keeps the reviews, for a copy that only its owner opens.
+    // a build is what an address serves: pictures and names, with the reviews only when the app asks. `vite build --mode full` keeps everything, for a copy that only its owner opens.
     let isPublic = false
     const settings = () => ({ root, pages: options.pages ?? "pages", canvas: options.canvas ?? "../.starcistacks/canvas" })
     const current = (): Loaded => (loaded ??= loadGallery(settings()))
@@ -45,8 +47,8 @@ export function gallery(options: GalleryOptions): Plugin {
     const data = (): string => {
         const { raw, shapes } = current()
         const model = buildModel(raw)
-        const shown = isPublic ? { devUrl: null, ...publicCut(model, current()) } : { devUrl: options.devUrl ?? null, model, shapes }
-        const json = JSON.stringify({ app: options.app, locale: galleryLocale(options.locale), isPublic, ...shown }, (key, value: unknown) => (key === "noteMarkdown" ? undefined : value))
+        const shown = isPublic ? { devUrl: null, ...publicCut(model, current(), options.publicReviews === true) } : { devUrl: options.devUrl ?? null, model, shapes }
+        const json = JSON.stringify({ app: options.app, locale: galleryLocale(options.locale), showsReviews: !isPublic || options.publicReviews === true, ...shown }, (key, value: unknown) => (key === "noteMarkdown" ? undefined : value))
         return `export default ${json}`
     }
     const asset = (url: string): { body: Buffer | string; type: string } | null => {
@@ -123,7 +125,7 @@ export function gallery(options: GalleryOptions): Plugin {
 /**
  * The whole Vite config of an app's gallery: the plugin, Tailwind for the Grammar's stylesheet, and the dev server the stack expects (the IPv4 loopback, contexts/media/gallery/port.yaml;
  * the shots are many and copied in bulk, so the PNGs are not watched: reload the page after adding some). The live server reads files off the disk, so it answers localhost only (and `/@fs/` serves the gallery folder and this package, never the app's
- * source); a public host gets the built gallery from `vite preview`, a folder of pictures.
+ * source); a public host gets the built gallery from `vite preview`, a folder of pictures and names (with the reviews when `publicReviews` says so).
  */
 export function defineGallery(options: GalleryOptions): UserConfig {
     return {

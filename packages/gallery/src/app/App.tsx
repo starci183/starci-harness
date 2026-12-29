@@ -1,4 +1,4 @@
-import { Badge, CoreGrammarRoot, Heading, IconButton, Tabs, Text, Tooltip, TopBar } from "@starci/grammar/core"
+import { Badge, CoreGrammarRoot, Heading, IconButton, Tabs, Text, Tooltip } from "@starci/grammar/core"
 import { useState } from "react"
 import type { ComponentProps, ReactElement } from "react"
 import { data } from "./data.ts"
@@ -8,10 +8,10 @@ import { ExplainPanel } from "./ExplainPanel.tsx"
 import { FlowMap } from "./FlowMap.tsx"
 import { useNarrow } from "./media.ts"
 import { statusLabel, TONE } from "./status.ts"
-import { hashOf, useRoute } from "./route.ts"
+import { useRoute } from "./route.ts"
 import type { Pane } from "./route.ts"
 import { COMPARE_VIEWS, effectiveView } from "../views.ts"
-import { ShapeFlows, ShapeThing, ShapeWall, wallStart, wallThings } from "./Shapes.tsx"
+import { Book } from "./Book.tsx"
 import { States } from "./States.tsx"
 import { Legend } from "./Legend.tsx"
 import { Tree } from "./Tree.tsx"
@@ -36,15 +36,11 @@ function summary(): string {
     ].join(" · ")
 }
 
-/** The views the gallery has: the shapes only when the app keeps them. */
+/** The views of the screens: the shapes only when the app keeps them. */
 function viewTabs(): TabsProps["items"] {
     const screens = { id: "screens", label: labels.screens }
     const flows = { id: "flows", label: labels.flows }
-    const shapesTab = { id: "shapes", label: labels.shapesView }
-    if (shapes.length === 0) return [screens, flows]
-    // a gallery whose screens all became shapes has no view of screens (contexts/media/shape/from-screens.yaml)
-    if (IS_ONLY_SHAPES) return [shapesTab, flows]
-    return [screens, shapesTab, flows]
+    return shapes.length === 0 ? [screens, flows] : [screens, { id: "shapes", label: labels.shapesView }, flows]
 }
 
 const PANEL_KEY = "starci-gallery:explain-open"
@@ -69,8 +65,7 @@ export function App(): ReactElement {
             // storage is blocked: the choice lasts until the page closes
         }
     }
-    const [asked, go] = useRoute()
-    const route = IS_ONLY_SHAPES && !asked.flows && asked.shapes === null ? { ...asked, screen: null, shapes: "" } : asked
+    const [route, go] = useRoute()
     const narrow = useNarrow()
     const [pane, setPane] = useState<Pane>("design")
     const screen = route.screen === null ? null : (model.screens[route.screen] ?? null)
@@ -80,34 +75,11 @@ export function App(): ReactElement {
     const open = (id: string): void => {
         go({ screen: id, flows: false, shapes: null })
     }
-    const [filter, setFilter] = useState(() => wallStart(shapes))
-    const thing = route.shapes === null ? null : (shapes.find((one) => one.id === route.shapes) ?? null)
-    if (route.shapes !== null || (IS_ONLY_SHAPES && route.flows)) {
-        const openThing = (id: string): void => {
-            go({ screen: null, flows: false, shapes: id })
-            window.scrollTo(0, 0)
-        }
+    // a gallery whose screens all became shapes has no view of screens (contexts/media/shape/from-screens.yaml): the book is all of it
+    if (route.shapes !== null || IS_ONLY_SHAPES) {
         return (
             <CoreGrammarRoot>
-                <TopBar
-                    position="sticky"
-                    brand={<Text role="label.item">{fill(labels.title, { app: data.app })}</Text>}
-                    subnavigationLabel={labels.view}
-                    subnavigation={
-                        <Tabs
-                            label={labels.view}
-                            labelVisibility="always"
-                            selectedKey={route.flows ? "flows" : "shapes"}
-                            onSelect={(key) => { go({ flows: key === "flows", shapes: key === "shapes" ? "" : null, screen: null }) }}
-                            items={viewTabs()}
-                        />
-                    }
-                />
-                <main>
-                    {route.flows ? <ShapeFlows flows={model.flows} things={shapes} labels={labels} onOpen={openThing} /> : null}
-                    {!route.flows && thing === null ? <ShapeWall things={shapes} labels={labels} title={fill(labels.shapesOf, { app: data.app })} filter={filter} onFilter={setFilter} onOpen={openThing} /> : null}
-                    {!route.flows && thing !== null ? <ShapeThing thing={thing} things={wallThings(shapes, { ...filter, kind: thing.kind })} labels={labels} hrefOf={(id) => hashOf({ ...route, shapes: id })} /> : null}
-                </main>
+                <Book address={route.shapes ?? (route.flows ? "flows" : "")} />
             </CoreGrammarRoot>
         )
     }

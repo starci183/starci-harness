@@ -45,3 +45,23 @@ test("the public cut keeps the name and the pictures of a thing and drops its ro
         fs.rmSync(root, { recursive: true, force: true })
     }
 })
+
+test("an app that shows its reviews keeps the notes and the status, and still drops route, source, sample and the names in the code", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "gallery-public-"))
+    try {
+        const dir = path.join(root, "shapes", "pages", "DemoPage")
+        fs.mkdirSync(dir, { recursive: true })
+        fs.writeFileSync(path.join(dir, "shape.yaml"), RECORD.replace("  - { id: list, says: secret-part, place: open, why: secret-why }", "  list: { title: part-title, place: open, why: secret-why }"))
+        fs.writeFileSync(path.join(dir, "steady.1440.png"), "png")
+        const loaded = loadGallery({ root, pages: "pages", canvas: "canvas" })
+        const [thing] = publicCut(buildModel(loaded.raw), loaded, true).shapes
+        assert.ok(thing?.review)
+        assert.deepEqual([thing.review.findings.map((finding) => finding.says), thing.considered.map((one) => one.option), thing.layout.map((part) => part.why)], [["secret-finding"], ["secret-option"], ["secret-why"]])
+        assert.equal(thing.status, loaded.shapes[0]?.status)
+        assert.deepEqual(thing.states, loaded.shapes[0]?.states)
+        assert.deepEqual([thing.at, thing.data, thing.source, thing.select, thing.app, thing.component, thing.shapes[0]?.at, thing.shapes[0]?.data], [null, null, null, null, null, "", null, null])
+        assert.doesNotMatch(JSON.stringify(thing), /secret-route|secret-sample|secret-source/u)
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true })
+    }
+})

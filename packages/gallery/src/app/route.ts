@@ -35,7 +35,7 @@ export function parseHash(hash: string): Route {
 
 export const hashOf = (route: Route): string => {
     const params = new URLSearchParams({ w: route.width, v: route.view })
-    if (route.shapes !== null) return `#/shapes${route.shapes === "" ? "" : `/${route.shapes}`}?${new URLSearchParams({ w: route.width }).toString()}`
+    if (route.shapes !== null) return `#/shapes${route.shapes === "" ? "" : `/${route.shapes}`}`
     return route.flows ? "#/flows" : `#/${route.screen ?? ""}?${params.toString()}`
 }
 

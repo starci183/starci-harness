@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.73 - 2026-12-30
+
+- Changed: the truth of a built gallery (`contexts/media/gallery/built-or-live.yaml`) names `publicReviews` of @starci/gallery 0.1.86: a normal build keeps the reviews when the app asks for it (off by default). App follow-up: no
+
 ## 1.0.72 - 2026-12-30
 
 - Added: the truths of a sign-up that signs the person in at once (`contexts/code/be/api-auth/sign-up.yaml` and `sign-up-direct.yaml`), for `sides.be.signUp` of @starci/hfs 6.18.116. App follow-up: none.

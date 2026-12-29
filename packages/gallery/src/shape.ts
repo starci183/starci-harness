@@ -56,6 +56,8 @@ export interface ShapeReview {
     readonly builder: string
     readonly reviewer: string
     readonly rounds: number
+    /** When the last round was made (ISO time), null when it says none. */
+    readonly at: string | null
     /** Whether the last round still waits for its reviewer: it is half written, or its findings are answered and nobody looked again. */
     readonly isWaiting: boolean
     /** Whether the reviewer asks the owner, or a finding is open after the last round there may be. */
@@ -80,6 +82,16 @@ export function shapeStatus(review: ShapeReview | null, shas: Readonly<Record<st
     if (review.open.length > 0) return "open"
     if (review.isOld || wanted.some((shot) => review.shots[shot] === undefined)) return "stale"
     return Object.entries(shas).every(([shot, sha]) => review.shots[shot] === sha) ? "reviewed" : "stale"
+}
+
+/** Where one shape of a thing stands: its own findings, and the pictures of it the last round saw. */
+export function shapeStateOf(review: ShapeReview | null, shape: string, shas: Readonly<Record<string, string>>, wanted: readonly string[]): ShapeStatus {
+    if (review === null) return "none"
+    if (review.isWaiting) return "waiting"
+    const open = review.open.filter((finding) => finding.shape === shape)
+    const isSeen = wanted.some((shot) => review.shots[shot] !== undefined) || review.findings.some((finding) => finding.shape === shape)
+    if (!isSeen) return "none"
+    return shapeStatus({ ...review, open, isForOwner: review.isForOwner && open.length > 0 }, shas, wanted)
 }
 
 export interface ShapeDoc {
@@ -143,6 +155,7 @@ function readReview(value: unknown): ShapeReview | null {
         builder: text(value.builder) ?? "",
         reviewer: text(value.reviewer) ?? "",
         rounds: rounds.length,
+        at: text(last.at),
         isWaiting: !isWritten || (last.verdict === "fix" && !isOld && open.length === 0),
         isForOwner: isWritten && ((last.verdict === "owner" && !isOld) || (open.length > 0 && rounds.length >= MAX_ROUNDS)),
         isOld,

@@ -119,5 +119,5 @@ it("the reads go by an index, not through the table", async () => {
     assert.equal(asked.length, 3)
     for (const { sql, values } of asked) assert.doesNotMatch(await plan(sql, values), /"Node Type":"Seq Scan"/u, sql)
     // the plans above judge the indexes; the time only refuses a read that hangs: alone the three take some 10 to 300 ms, and on a loaded computer more than a second
-    assert.ok(took < 10_000, `the three reads took ${Math.round(took)} ms`)
+    assert.ok(took < 10_000, `the three reads took ${String(Math.round(took))} ms`)
 })

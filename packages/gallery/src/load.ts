@@ -7,7 +7,7 @@ import { parse as parseYaml } from "yaml"
 import { noteToMarkdown, SHOT_WIDTHS } from "./explain.ts"
 import type { Width } from "./explain.ts"
 import { frameFile } from "./frames.ts"
-import { readShapes, SHAPE_FILE, SHAPE_KINDS, SHAPES_DIR, shapeShot, shapeStatus } from "./shape.ts"
+import { readShapes, SHAPE_FILE, SHAPE_KINDS, SHAPES_DIR, shapeShot, shapeStateOf, shapeStatus } from "./shape.ts"
 import type { ShapeDoc, ShapeStatus } from "./shape.ts"
 import type { RawFrame, RawGallery, RawScreen } from "./model.ts"
 
@@ -20,10 +20,26 @@ export interface LoadOptions {
     readonly canvas: string
 }
 
+export interface PictureSize {
+    readonly width: number
+    readonly height: number
+}
+
+/** The size a PNG states in its first chunk; null when the bytes are no PNG. */
+export function pngSize(bytes: Buffer): PictureSize | null {
+    return bytes.length >= 24 && bytes.toString("latin1", 12, 16) === "IHDR" ? { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) } : null
+}
+
 /** One thing's shapes with the pictures that exist (`<shape>.1440.png`). */
 export interface LoadedShapes extends ShapeDoc {
     readonly shots: readonly string[]
     readonly status: ShapeStatus
+    /** Where each shape of it stands, by its id. */
+    readonly states: Readonly<Record<string, ShapeStatus>>
+    /** The own size of each picture, in its pixels: it is never drawn larger. */
+    readonly pictures: Readonly<Record<string, PictureSize>>
+    /** When the newest picture was written, in milliseconds; null with no picture. */
+    readonly takenAt: number | null
 }
 
 /** One frame served as a page of its own: `<area>__<screen>__<width>.html`. */
@@ -222,8 +238,23 @@ export function loadShapes(root: string): LoadedShapes[] {
             if (doc === null) continue
             const wanted = doc.shapes.flatMap((shape) => shape.widths.flatMap((width) => shapeShot(shape.id, width, false)))
             const shots = wanted.filter((file) => fs.existsSync(path.join(dir, file)))
-            const status = shapeStatus(doc.review, doc.review === null ? {} : Object.fromEntries(shots.map((file) => [file.replace(/\.png$/u, ""), sha256(path.join(dir, file))])), wanted.map((file) => file.replace(/\.png$/u, "")))
-            found.push({ ...doc, shots, status })
+            const bare = (file: string): string => file.replace(/\.png$/u, "")
+            const shas = doc.review === null ? {} : Object.fromEntries(shots.map((file) => [bare(file), sha256(path.join(dir, file))]))
+            const status = shapeStatus(doc.review, shas, wanted.map(bare))
+            const states = Object.fromEntries(
+                doc.shapes.map((shape) => {
+                    const own = shape.widths.map((width) => bare(shapeShot(shape.id, width, false)))
+                    return [shape.id, shapeStateOf(doc.review, shape.id, Object.fromEntries(own.flatMap((shot) => (shas[shot] === undefined ? [] : [[shot, shas[shot]]]))), own)]
+                }),
+            )
+            const pictures = Object.fromEntries(
+                shots.flatMap((file) => {
+                    const size = pngSize(fs.readFileSync(path.join(dir, file)))
+                    return size === null ? [] : [[file, size] as const]
+                }),
+            )
+            const takenAt = shots.length === 0 ? null : Math.max(...shots.map((file) => fs.statSync(path.join(dir, file)).mtimeMs))
+            found.push({ ...doc, shots, status, states, pictures, takenAt })
         }
     }
     return found
