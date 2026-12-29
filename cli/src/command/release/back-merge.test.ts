@@ -60,7 +60,8 @@ void test("a dev apart from main gets a merge commit made in a temporary worktre
     assert.deepEqual(calls.find((args) => args[0] === "worktree" && args[1] === "add"), ["worktree", "add", "--detach", "/tmp/bm", DEV])
     const merge = calls.find((args) => args[0] === "merge" && args[1] === "--no-ff")
     assert.equal(merge?.at(-1), MAIN)
-    assert.equal(merge[4], backMergeMessage(MAIN, done.missing))
+    assert.ok(merge.includes("--no-commit"))
+    assert.deepEqual(calls.find((args) => args[0] === "commit"), ["commit", "-m", backMergeMessage(MAIN, done.missing)])
     assert.deepEqual(calls.find((args) => args[0] === "push"), ["push", "origin", `${MERGED}:refs/heads/dev`])
     assert.deepEqual(calls.at(-1), ["worktree", "remove", "--force", "/tmp/bm"])
 })
@@ -91,4 +92,32 @@ void test("a back-merge whose push dev refused (dev moved meanwhile) is judged a
     const { git: conflicting, calls } = fakeGit("merge", true)
     await assert.rejects(backMergeSettled({ root: "/r", execute: true, git: conflicting, scratch: () => "/tmp/bm" }), (error: { code?: string }) => error.code === "RELEASE_BACKMERGE_CONFLICT")
     assert.equal(calls.filter((args) => args[0] === "fetch").length, 1, "a conflict is not tried again")
+})
+
+void test("a divergent train keeps one dev proof for a merged step and leaves one-sided changes intact", async () => {
+    const { git: base, calls } = fakeGit("merge")
+    const proof = ".cache/check/test/packages-hfs.jsonl"
+    const git: BackMergeGit = (cwd, args) => {
+        if (args[0] !== "diff") return base(cwd, args)
+        calls.push(args)
+        const other = args.includes(DEV) ? "only-main" : "only-dev"
+        return Promise.resolve({ ok: true, out: [proof, ".cache/check/test/" + other + ".jsonl", "cli/package.json", ""].join("\0"), err: "" })
+    }
+    await backMerge({ root: "/r", execute: true, git, scratch: () => "/tmp/bm" })
+    assert.deepEqual(calls.find((args) => args[0] === "restore"), ["restore", "--source=" + DEV, "--staged", "--worktree", "--", proof])
+    assert.ok(calls.findIndex((args) => args[0] === "restore") < calls.findIndex((args) => args[0] === "commit"))
+})
+
+void test("a failed cache comparison, restore or commit leaves dev untouched", async () => {
+    for (const step of ["diff", "restore", "commit"]) {
+        const { git: base, calls } = fakeGit("merge")
+        const git: BackMergeGit = (cwd, args) => {
+            if (args[0] === step) return Promise.resolve({ ok: false, out: "", err: "blocked" })
+            if (args[0] === "diff") return Promise.resolve({ ok: true, out: ".cache/check/test/packages-hfs.jsonl\0", err: "" })
+            return base(cwd, args)
+        }
+        await assert.rejects(backMerge({ root: "/r", execute: true, git, scratch: () => "/tmp/bm" }), /blocked/u)
+        assert.equal(calls.some((args) => args[0] === "push"), false)
+        assert.equal(calls.at(-1)?.[1], "remove")
+    }
 })
