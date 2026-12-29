@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.116 - 2026-12-29
+
+- Fixed: private route types a Next build writes under .next no longer change the cached lint records of a push gate. Real workspace declarations still count. App follow-up: none.
+
 ## 6.18.115 - 2026-12-29
 
 - Changed: align the generated CLI catalogue and the Jest preset pin with on-demand world tests. App follow-up: update @starci/jest-preset to 3.0.0 with the CLI.
