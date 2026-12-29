@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.70 - 2026-12-29
+
+- Added: a single neutral CRUD example in the harness repository. Export it to its own Git root before installing. App follow-up: none.
+
 ## 1.0.69 - 2026-12-29
 
 - Fixed: the release train preserves the dev check record when merging two different records would produce an oversized file. The next check revalidates its inputs. App follow-up: none.
