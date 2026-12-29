@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.70 - 2026-12-29
+
+- Changed: the pin of `@starci/auth` is 0.9.7, whose sign-out is finished later when the server did not hear it. App follow-up: raise the pin; a page may say while `signOutPending` is set that the session ends once the server is reachable.
+
 ## 1.0.69 - 2026-12-29
 
 - Fixed: the release train preserves the dev check record when merging two different records would produce an oversized file. The next check revalidates its inputs. App follow-up: none.

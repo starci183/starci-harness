@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.116 - 2026-12-29
+
+- Changed: the pin of `@starci/auth` is 0.9.7, whose sign-out is finished later when the server did not hear it. App follow-up: raise the pin; a page may say while `signOutPending` is set that the session ends once the server is reachable.
+
 ## 6.18.115 - 2026-12-29
 
 - Changed: align the generated CLI catalogue and the Jest preset pin with on-demand world tests. App follow-up: update @starci/jest-preset to 3.0.0 with the CLI.

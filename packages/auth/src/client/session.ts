@@ -17,6 +17,8 @@ export interface SessionSnapshot<User extends SessionPerson> {
      * or a refusal). `status` stays what it was: nobody is signed out on that. A new refresh is the way to try again.
      */
     readonly unreachable?: boolean
+    /** Set on a signed-out snapshot while the server has not heard the sign-out: the session ends there when it answers. */
+    readonly signOutPending?: boolean
 }
 
 /** Called on every sign-in, sign-out and token refresh with the id of the person (null when signed out). */
@@ -46,8 +48,8 @@ export interface SessionStore<User extends SessionPerson> {
     getServerSnapshot: () => SessionSnapshot<User>
     /** Publishes the snapshot of a signed-in person; watchers hear it only when status, id, email or name changed. */
     signedIn: (user: User | null) => void
-    /** Publishes the signed-out snapshot. */
-    signedOut: () => void
+    /** Publishes the signed-out snapshot; `signOutPending`: the server has not heard the sign-out yet. */
+    signedOut: (signOutPending?: boolean) => void
     /** Marks the current snapshot as one the last refresh could not confirm; the next `signedIn` or `signedOut` clears it. */
     unreachable: () => void
     /** Tells every listener an event with the id of the person it concerns. */
@@ -68,7 +70,7 @@ export const createSessionStore = <User extends SessionPerson>(source: SessionSo
     const unheard = new Set<SessionListener>()
 
     const set = (next: SessionSnapshot<User>): void => {
-        if (snapshot.status === next.status && snapshot.unreachable === next.unreachable && snapshot.user?.id === next.user?.id && snapshot.user?.email === next.user?.email && snapshot.user?.name === next.user?.name) return
+        if (snapshot.status === next.status && snapshot.unreachable === next.unreachable && snapshot.signOutPending === next.signOutPending && snapshot.user?.id === next.user?.id && snapshot.user?.email === next.user?.email && snapshot.user?.name === next.user?.name) return
         snapshot = next
         for (const watcher of watchers) watcher()
     }
@@ -79,8 +81,8 @@ export const createSessionStore = <User extends SessionPerson>(source: SessionSo
         signedIn: (user) => {
             set({ status: "signed-in", user })
         },
-        signedOut: () => {
-            set({ status: "signed-out", user: null })
+        signedOut: (signOutPending) => {
+            set({ status: "signed-out", user: null, ...(signOutPending === true ? { signOutPending } : {}) })
         },
         unreachable: () => {
             set({ ...snapshot, unreachable: true })
