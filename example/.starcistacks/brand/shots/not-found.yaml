@@ -1,0 +1,8 @@
+# One picture, one file: `starci app draw not-found` prints its prompt, `--execute` draws it (contexts/media/brand/draw.yaml). Only `subject` is a must.
+subject: a paper map unfolded on a table, its marked path ending at a missing corner
+story: somebody followed the path with care, and the place they wanted was never on this map
+composition: the map fills the middle third, seen a little from above; the missing corner is where the eye ends
+empty_space: a wide calm margin on every side
+negative: [place names, compass letters, a sad face, hands]
+ratio: "1:1"
+place: { key: illustrations/not-found, at: the 404 page, sizes: { "1440": 160, "390": 120 } }

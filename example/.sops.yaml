@@ -1,0 +1,4 @@
+# Managed by starci app secret init and recipients: one rule per environment, public age recipients only.
+creation_rules:
+  - path_regex: \.starcistacks[/\\]dev[/\\]app[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$
+    age: age173qfq7f776syam9tpkyfej0h2jjt6rc4ha7r38ez40n5mn0lwyaqp9ejt7

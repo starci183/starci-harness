@@ -1,0 +1,28 @@
+schema: 2
+kind: overlay
+title: Delete a task
+area: home
+source: fe/apps/web/src/features/overlays/TaskDeleteOverlay
+at: /
+data: tasks/delete
+purpose: The signed-in reader checks the task title before permanently deleting it.
+parts:
+  confirmation:
+    title: Confirm deletion
+    shows: Task title and the consequence of deleting it
+    actions: [Cancel, Delete]
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
+    why: Deletion cannot be undone and the reader must explicitly confirm it.
+shapes:
+  confirm:
+    title: Confirm deletion of one task
+    has: [confirmation]
+considered:
+  - option: Focus Cancel first
+    chosen: true
+    why: Pressing Enter on opening must keep the task.
+  - option: Delete directly from the menu
+    chosen: false
+    why: A misplaced press would destroy stored data.
+review: null

@@ -1,0 +1,22 @@
+{
+  "data": {
+    "tasks": {
+      "nodes": [
+        {
+          "id": "quote",
+          "title": "Send the quote to Hannah",
+          "done": false
+        },
+        {
+          "id": "delivery",
+          "title": "Confirm delivery for Friday morning",
+          "done": true
+        }
+      ],
+      "pageInfo": {
+        "hasNextPage": false,
+        "endCursor": null
+      }
+    }
+  }
+}

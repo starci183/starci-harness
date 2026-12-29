@@ -1,0 +1,182 @@
+# Managed by @starci/hfs: starci app check compares this file with its template.
+# The be unit run's lcov (be/coverage/lcov.info), uploaded by the managed CI workflow. Coverage is the logic of be/src/modules/** and of the root packages: the
+# status paths are the measured roots of the one coverage scope (derived from the slot manifest's `coverage` field; its complement is shared by ignore and
+# sonar.coverage.exclusions and its roots by be/jest.config.js). The bars are the canon's (knowledge/sonar-gate.yaml): the project is a
+# ratchet (`target: auto`, threshold 0: never below its base commit), the patch reaches 80, and each `tier-<letter>` component holds the modules
+# hfs.json sides.be.coverageTiers puts in that tier at the tier's bar; the service-app, platform and package components hold the patch bar. fe/ and
+# be/src/features are outside coverage (features are thin by rule; a front end has no tests).
+codecov:
+  require_ci_to_pass: true
+coverage:
+  status:
+    project:
+      default:
+        target: auto
+        threshold: 0%
+        paths:
+          - "be/src/modules/domain/*/**"
+          - "be/src/modules/integrations/*/**"
+          - "be/src/modules/platform/*/**"
+          - "be/src/modules/projections/*/**"
+    patch:
+      default:
+        target: 80%
+        threshold: 0%
+        paths:
+          - "be/src/modules/domain/*/**"
+          - "be/src/modules/integrations/*/**"
+          - "be/src/modules/platform/*/**"
+          - "be/src/modules/projections/*/**"
+component_management:
+  default_rules:
+    statuses:
+      - type: patch
+        target: 80%
+        threshold: 0%
+  individual_components:
+    - component_id: api
+      name: api
+      paths:
+        - "be/src/modules/domain/identity/**"
+        - "be/src/modules/domain/liveness/**"
+        - "be/src/modules/domain/tasks/**"
+        - "be/src/modules/integrations/mail/**"
+        - "be/src/modules/integrations/object-storage/**"
+        - "be/src/modules/integrations/passport/**"
+        - "be/src/modules/integrations/seed/**"
+    - component_id: platform
+      name: platform
+      paths:
+        - "be/src/modules/platform/*/**"
+        - "be/src/modules/projections/*/**"
+    - component_id: tier-b
+      name: tier-b
+      paths:
+        - "be/src/modules/domain/identity/**"
+        - "be/src/modules/domain/liveness/**"
+        - "be/src/modules/domain/tasks/**"
+        - "be/src/modules/integrations/mail/**"
+        - "be/src/modules/integrations/object-storage/**"
+        - "be/src/modules/integrations/passport/**"
+        - "be/src/modules/integrations/seed/**"
+        - "be/src/modules/platform/clock/**"
+        - "be/src/modules/platform/composition/**"
+        - "be/src/modules/platform/config/**"
+        - "be/src/modules/platform/cqrs/**"
+        - "be/src/modules/platform/database/**"
+        - "be/src/modules/platform/errors/**"
+        - "be/src/modules/platform/graphql/**"
+        - "be/src/modules/platform/http/**"
+        - "be/src/modules/platform/http-security/**"
+        - "be/src/modules/platform/i18n/**"
+        - "be/src/modules/platform/ids/**"
+        - "be/src/modules/platform/logging/**"
+        - "be/src/modules/platform/pagination/**"
+        - "be/src/modules/platform/primitives/**"
+        - "be/src/modules/platform/retry/**"
+      statuses:
+        - type: project
+          target: 75%
+          threshold: 0%
+        - type: patch
+          target: 80%
+          threshold: 0%
+ignore:
+  - "be/**/*.args.ts"
+  - "be/**/*.builder.ts"
+  - "be/**/*.cache-keys.ts"
+  - "be/**/*.cli.ts"
+  - "be/**/*.command.ts"
+  - "be/**/*.config.ts"
+  - "be/**/*.connection.ts"
+  - "be/**/*.contract-spec.ts"
+  - "be/**/*.contracts.ts"
+  - "be/**/*.controller.ts"
+  - "be/**/*.decorators.ts"
+  - "be/**/*.e2e-spec.ts"
+  - "be/**/*.entity.ts"
+  - "be/**/*.error.ts"
+  - "be/**/*.event.ts"
+  - "be/**/*.gateway.ts"
+  - "be/**/*.global-setup.ts"
+  - "be/**/*.handler.ts"
+  - "be/**/*.input.ts"
+  - "be/**/*.integration-spec.ts"
+  - "be/**/*.log-events.ts"
+  - "be/**/*.messages.ts"
+  - "be/**/*.module-definition.ts"
+  - "be/**/*.module.ts"
+  - "be/**/*.options.ts"
+  - "be/**/*.port.ts"
+  - "be/**/*.projection-entity.ts"
+  - "be/**/*.query.ts"
+  - "be/**/*.queue.ts"
+  - "be/**/*.request.ts"
+  - "be/**/*.resolver.ts"
+  - "be/**/*.response.ts"
+  - "be/**/*.rows.ts"
+  - "be/**/*.saga-state.ts"
+  - "be/**/*.spec.ts"
+  - "be/**/*.sql.ts"
+  - "be/**/*.subscription.ts"
+  - "be/**/*.templates.ts"
+  - "be/**/*.type.ts"
+  - "be/apps/*/Dockerfile"
+  - "be/apps/*/README.md"
+  - "be/apps/*/bundle.mts"
+  - "be/apps/*/package.json"
+  - "be/apps/*/src/**"
+  - "be/apps/*/tsconfig.build.json"
+  - "be/contracts/*/*.tools.json"
+  - "be/contracts/*/events.json"
+  - "be/contracts/*/events.pin.json"
+  - "be/contracts/*/openapi.json"
+  - "be/contracts/*/openapi.pin.json"
+  - "be/contracts/*/schema.graphql"
+  - "be/docs/**/*.png"
+  - "be/docs/**/*.svg"
+  - "be/docs/**/*.webp"
+  - "be/docs/adr/**/*.md"
+  - "be/docs/guides/**/*.md"
+  - "be/docs/runbooks/**/*.md"
+  - "be/eslint.config.mjs"
+  - "be/i18n-dynamic-keys.yaml"
+  - "be/jest.config.js"
+  - "be/nest-cli.json"
+  - "be/packages/*/**"
+  - "be/src/assets/*/**"
+  - "be/src/features/api/*/**"
+  - "be/src/features/cli/**"
+  - "be/src/features/client-cli/*/**"
+  - "be/src/features/jobs/*/**"
+  - "be/src/features/reactors/*/**"
+  - "be/src/features/realtime/*/**"
+  - "be/src/features/saga/*/**"
+  - "be/src/features/webhooks/*/**"
+  - "be/src/modules/domain/*/errors/**"
+  - "be/src/modules/domain/*/index.ts"
+  - "be/src/modules/domain/*/messages/**"
+  - "be/src/modules/domain/*/persistence/**"
+  - "be/src/modules/domain/identity/account-directory.service.ts"
+  - "be/src/modules/domain/identity/authenticator.service.ts"
+  - "be/src/modules/domain/identity/identity-email.service.ts"
+  - "be/src/modules/domain/identity/rate-counter.service.ts"
+  - "be/src/modules/domain/identity/session-store.service.ts"
+  - "be/src/modules/domain/identity/sign-in.service.ts"
+  - "be/src/modules/events/*/**"
+  - "be/src/modules/integrations/*/errors/**"
+  - "be/src/modules/integrations/*/index.ts"
+  - "be/src/modules/integrations/*/messages/**"
+  - "be/src/modules/platform/*/index.ts"
+  - "be/src/modules/platform/*/messages/**"
+  - "be/src/modules/platform/*/persistence/**"
+  - "be/src/modules/platform/database/entities.ts"
+  - "be/src/modules/projections/*/index.ts"
+  - "be/src/modules/projections/*/persistence/**"
+  - "be/src/modules/queues/*/**"
+  - "be/src/tests/fixtures/**"
+  - "be/src/tests/tsconfig.json"
+  - "be/src/tests/world/**"
+  - "be/tsconfig.build.json"
+  - "be/tsconfig.json"
+  - "fe/**"

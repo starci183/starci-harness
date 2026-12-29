@@ -1,0 +1,6 @@
+{
+  "environment": "prod/app",
+  "provider": "postgres",
+  "project": "example",
+  "runtime": "docker-swarm"
+}

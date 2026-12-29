@@ -1,0 +1,28 @@
+schema: 2
+kind: page
+title: Forgot password
+area: auth
+source: fe/apps/web/src/features/pages/AppForgotPage
+at: /auth/forgot
+purpose: A reader who lost the password asks for a reset link here.
+parts:
+  band:
+    title: The title of the page
+    place: frame
+    component: Page
+    pick: "page-header.choose.head:page"
+    why: The title tells the reader which door of the sign-in this is
+  form:
+    title: The form of this door
+    place: open
+    actions: [Send]
+    component: Form
+    pick: "card.choose.role:form"
+    why: The email alone is needed to send the link
+shapes:
+  door:
+    title: The door
+    has: [band, form]
+    loading: false
+considered: []
+review: null

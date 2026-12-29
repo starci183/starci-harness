@@ -1,0 +1,6 @@
+schema: starci/release-pointer
+environment: prod/app
+status: pending-owner-release
+release: null
+verification: null
+# Write a real /srv/example/releases/<digest> reference and dated health receipt only after verification.

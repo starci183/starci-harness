@@ -1,0 +1,7 @@
+export { TASKS_ERROR_KINDS } from "./errors/tasks.error"
+export { TASKS_MESSAGES } from "./messages/tasks.messages"
+export { tasksEntities } from "./persistence/entities"
+export type { TaskConnectionView, TaskView } from "./tasks.contracts"
+export { TasksModule } from "./tasks.module"
+export { TASK_TITLE_MAX_LENGTH } from "./tasks.policy"
+export { TasksService } from "./tasks.service"

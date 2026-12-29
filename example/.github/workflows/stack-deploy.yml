@@ -1,0 +1,326 @@
+# Managed by @starci/hfs: starci app check compares this file with its template.
+# Deploys a Docker Swarm unit of the app (environment dev|staging|prod and stack, `.starcistacks/<env>/<stack>`). This file only assembles arguments: the logic lives in the verbs connect, deploy, rollback and disconnect
+# of "starci app stack". It has two callers:
+#   ci.yml       calls it (workflow_call) once per unit with deploy.auto, after the verdict job, with the digests of the images that run
+#                pushed and the CI run that proves the commit. A green release tag deploys by itself.
+#   by hand      Actions > deploy stack > Run workflow, from a release tag v* whose version is the package.json version.
+# operation deploy    deploys the release of the tag: the immutable digests of its images (the run's, or the registry's sha-<sha> tags when
+#                     dispatched), the CI evidence of the commit, then render, store, pre-pull, migrate (expand), converge, post-deploy, verify, accept
+#                     and the contract migrations; a failure redeploys the previous accepted release
+# operation redeploy  the same, although the accepted release already runs this commit
+# operation rollback  redeploys a stored release; "release" is 16 lowercase hex characters, empty means the previous accepted release
+# The unit's deploy.custody says where the key is. Promotion is one image per tag: staging/<stack>, verify, then prod/<stack> with the same digests.
+# custody environment (default): the unit binds the GitHub Environment <env>-<stack>, whose deployment refs are restricted to the tags v* and that holds:
+#   vars    STARCI_DEPLOY_PAUSED (true stops the automatic deploy of that environment without a code change; a manual run still works), and a
+#           variable named in deploy.passEnv when the stack interpolates one
+#   secrets SOPS_AGE_KEY (a key the environment's members are sealed to; the jobs are bound to the environment, so they read it and never a
+#           repository secret of that name)
+# custody ci-key (a private repository on a plan without Environments): the dispatch offers the declared environments as a choice, the jobs
+#   bind no Environment for that name and read the repository secret SOPS_AGE_KEY, the app's own CI key (a recipient of the environment, never
+#   the server key); the pause is the repository variable STARCI_DEPLOY_PAUSED_<ENV>_<STACK>. Any workflow on any ref can read a repository secret, so
+#   the guard is the workflow allow-list, the release-tag steps below (a v* tag that is the package version) and R251, which allows the unbound
+#   read only here: the exposure the tag deploy already has with that key, and weaker than an Environment's deployment-ref policy.
+# The transport is sealed: the CI deploy key, the pinned host keys and the host are the member vps-ci under .starcistacks/<env>/<stack>/secrets, opened with
+# the server identity (a key of its own, never the owner's, authorised on the manager with a forced command). Nothing else is a secret: the images
+# are read with the workflow token. Inputs reach scripts only through env. The log of a public repository is public: no step prints a host or a path.
+name: deploy stack
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: The environment of the unit to deploy (dev, staging or prod)
+        required: true
+        type: string
+      stack:
+        description: The stack of the unit to deploy; under deploy.custody environment the job binds the GitHub Environment <environment>-<stack>, holding its key
+        required: true
+        type: string
+      operation:
+        description: deploy, redeploy or rollback
+        required: false
+        type: string
+        default: deploy
+      release:
+        description: "Rollback only: release id (16 lowercase hex) to deploy again; empty means the previous accepted release"
+        required: false
+        type: string
+        default: ""
+      images:
+        description: "JSON object, service -> repository@sha256:digest of the images the calling run pushed; empty reads the registry's sha-<sha> tags"
+        required: false
+        type: string
+        default: ""
+      ci_run:
+        description: Id of the CI run that proves the commit; empty finds the green CI run of the commit
+        required: false
+        type: string
+        default: ""
+      auto:
+        description: The automatic deploy of a green release tag (it stops when STARCI_DEPLOY_PAUSED is true)
+        required: false
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: The environment of the unit to deploy (dev, staging or prod)
+        required: true
+        type: choice
+        options:
+          - prod
+      stack:
+        description: The stack of the unit to deploy; under deploy.custody environment the job binds the GitHub Environment <environment>-<stack>, holding its key
+        required: true
+        type: choice
+        options:
+          - app
+      operation:
+        description: Deploy the release of this tag, deploy it again, or roll back to a stored release
+        required: true
+        type: choice
+        default: deploy
+        options:
+          - deploy
+          - redeploy
+          - rollback
+      release:
+        description: "Rollback only: release id (16 lowercase hex) to deploy again; empty means the previous accepted release"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: ${{ inputs.operation != 'rollback' }}
+    runs-on: ubuntu-latest
+    environment: ${{ format('{0}-{1}', inputs.environment, inputs.stack) }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: read
+      actions: read
+    concurrency:
+      group: stack-${{ inputs.environment }}-${{ inputs.stack }}
+      cancel-in-progress: false
+    env:
+      STACK_UNIT: ${{ inputs.environment }}/${{ inputs.stack }}
+    steps:
+      - name: a declared swarm unit
+        shell: bash
+        run: '[[ " prod/app " == *" $STACK_UNIT "* ]] || { echo "::error::$STACK_UNIT is no swarm unit of .starcistacks/application-stacks.yaml"; exit 1; }'
+      - name: require release tag
+        shell: bash
+        run: '[[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1'
+      - name: deploy pause
+        id: pause
+        shell: bash
+        env:
+          AUTO: ${{ inputs.auto }}
+          PAUSED: ${{ vars.STARCI_DEPLOY_PAUSED }}
+        run: |
+          if [[ "$AUTO" == true && "$PAUSED" == true ]]; then
+            echo "paused=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::STARCI_DEPLOY_PAUSED is true for this environment: this release was not deployed"
+            echo "### Deploy paused" >> "$GITHUB_STEP_SUMMARY"
+            echo "STARCI_DEPLOY_PAUSED is true for this environment, so the automatic deploy was skipped. Run this workflow by hand to deploy the release." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "paused=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: ${{ steps.pause.outputs.paused != 'true' }}
+      - name: release tag matches package version
+        if: ${{ steps.pause.outputs.paused != 'true' }}
+        run: node -e "const version=require('./package.json').version;if(process.env.GITHUB_REF_NAME!=='v'+version)process.exit(1)"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: ${{ steps.pause.outputs.paused != 'true' }}
+        with:
+          node-version: 22
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
+      - run: npm ci --ignore-scripts
+        if: ${{ steps.pause.outputs.paused != 'true' }}
+      - name: install SOPS
+        if: ${{ steps.pause.outputs.paused != 'true' }}
+        uses: mdgreenwald/mozilla-sops-action@bb2d96a13ef438ad122e5827a57ebd75d6ff118d # v2.1.0
+        with:
+          version: v3.13.2
+      - name: install age
+        if: ${{ steps.pause.outputs.paused != 'true' }}
+        shell: bash
+        env:
+          AGE_VERSION: v1.2.1
+          AGE_SHA256: 7df45a6cc87d4da11cc03a539a7470c15b1041ab2b396af088fe9990f7c79d50
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/age.tar.gz" "https://github.com/FiloSottile/age/releases/download/${AGE_VERSION}/age-${AGE_VERSION}-linux-amd64.tar.gz"
+          echo "${AGE_SHA256}  $RUNNER_TEMP/age.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/age-bin"
+          tar -xzf "$RUNNER_TEMP/age.tar.gz" -C "$RUNNER_TEMP/age-bin" --strip-components=1 age/age age/age-keygen
+          "$RUNNER_TEMP/age-bin/age" --version
+          "$RUNNER_TEMP/age-bin/age-keygen" --version
+          echo "$RUNNER_TEMP/age-bin" >> "$GITHUB_PATH"
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+        if: ${{ steps.pause.outputs.paused != 'true' }}
+      - uses: docker/login-action@184bdaa0721073962dff0199f1fb9940f07167d1 # v3.5.0
+        if: ${{ steps.pause.outputs.paused != 'true' }}
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: image digests
+        id: images
+        if: ${{ steps.pause.outputs.paused != 'true' }}
+        shell: bash
+        env:
+          IMAGES: ${{ inputs.images }}
+        run: |
+          set -euo pipefail
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          [[ -n "$IMAGES" ]] || IMAGES='{}'
+          while read -r service app; do
+            ref=$(jq -r --arg service "$service" '.[$service] // empty' <<<"$IMAGES")
+            if [[ -z "$ref" ]]; then
+              repo="ghcr.io/${owner}/example-${app}"
+              digest=$(docker buildx imagetools inspect "$repo:sha-$GITHUB_SHA" --format '{{json .Manifest}}' | jq -r .digest)
+              ref="${repo}@${digest}"
+            fi
+            [[ "$ref" =~ ^ghcr\.io/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$ ]] || { echo "::error::no immutable image for ${service}"; exit 1; }
+            echo "${service}=${ref}" >> "$GITHUB_OUTPUT"
+          done <<'LIST'
+          api api
+          storage-init static-assets
+          web web
+          LIST
+      - name: CI run of the commit
+        id: ci
+        if: ${{ steps.pause.outputs.paused != 'true' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_RUN: ${{ inputs.ci_run }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$CI_RUN" ]]; then
+            # The release tag's run proves the commit; the push of main at the same sha is a green run whose jobs all deferred to it (skipped), so a
+          # tag run (head_branch v*) is taken first and any other green push run only when the commit has no tag run.
+          CI_RUN=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${GITHUB_SHA}&event=push&status=success&per_page=100" --jq '([.workflow_runs[] | select(.head_branch | test("^v[0-9]")) | .id] | first) // ([.workflow_runs[].id] | first) // empty')
+          fi
+          [[ "$CI_RUN" =~ ^[1-9][0-9]*$ ]] || { echo "::error::no green CI run of this commit: a release deploys only a commit the CI proved"; exit 1; }
+          echo "run=$CI_RUN" >> "$GITHUB_OUTPUT"
+      - name: connect to the swarm manager
+        if: ${{ steps.pause.outputs.paused != 'true' }}
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/starci-data
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+        run: npx --no-install starci app stack connect --env "$STACK_UNIT" --execute
+      - name: deploy the release
+        if: ${{ steps.pause.outputs.paused != 'true' }}
+        shell: bash
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/starci-data
+          GH_TOKEN: ${{ github.token }}
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+          OPERATION: ${{ inputs.operation }}
+          CI_RUN: ${{ steps.ci.outputs.run }}
+          IMAGE_API: ${{ steps.images.outputs.api }}
+          IMAGE_STORAGE_INIT: ${{ steps.images.outputs.storage-init }}
+          IMAGE_WEB: ${{ steps.images.outputs.web }}
+          # A read-only token for the private repositories a declared data set is read from (the seed standard): the seed step clones them on
+          # this runner. Optional; with it every https://github.com/ URL git opens in this step carries it (git's own config through the
+          # environment, never written to disk or printed).
+          SEED_STANDARD_TOKEN: ${{ secrets.SEED_STANDARD_TOKEN }}
+        run: |
+          # The seed reader runs git with every GIT_* variable removed (pinRunner), so the token reaches git through the
+          # runner's global config, never the environment; the trap takes it out again when this step ends.
+          if [[ -n "${SEED_STANDARD_TOKEN:-}" ]]; then
+            seed_rewrite="url.https://x-access-token:${SEED_STANDARD_TOKEN}@github.com/.insteadOf"
+            trap 'git config --global --unset-all "$seed_rewrite"' EXIT
+            git config --global "$seed_rewrite" "https://github.com/"
+          fi
+          again=()
+          [[ "$OPERATION" != redeploy ]] || again=(--redeploy)
+          npx --no-install starci app stack deploy --env "$STACK_UNIT" \
+            --image "api=$IMAGE_API" \
+            --image "storage-init=$IMAGE_STORAGE_INIT" \
+            --image "web=$IMAGE_WEB" \
+            --sha "$GITHUB_SHA" --ci-run "$CI_RUN" "${again[@]}" --execute
+      - name: disconnect from the swarm manager
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/starci-data
+        if: ${{ always() && steps.pause.outputs.paused != 'true' }}
+        run: npx --no-install starci app stack disconnect --env "$STACK_UNIT" --execute
+
+  rollback:
+    if: ${{ inputs.operation == 'rollback' }}
+    runs-on: ubuntu-latest
+    environment: ${{ format('{0}-{1}', inputs.environment, inputs.stack) }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
+    concurrency:
+      group: stack-${{ inputs.environment }}-${{ inputs.stack }}
+      cancel-in-progress: false
+    env:
+      STACK_UNIT: ${{ inputs.environment }}/${{ inputs.stack }}
+    steps:
+      - name: a declared swarm unit
+        shell: bash
+        run: '[[ " prod/app " == *" $STACK_UNIT "* ]] || { echo "::error::$STACK_UNIT is no swarm unit of .starcistacks/application-stacks.yaml"; exit 1; }'
+      - name: require release tag
+        shell: bash
+        run: '[[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: release tag matches package version
+        run: node -e "const version=require('./package.json').version;if(process.env.GITHUB_REF_NAME!=='v'+version)process.exit(1)"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
+      - run: npm ci --ignore-scripts
+      - name: install SOPS
+        uses: mdgreenwald/mozilla-sops-action@bb2d96a13ef438ad122e5827a57ebd75d6ff118d # v2.1.0
+        with:
+          version: v3.13.2
+      - name: install age
+        shell: bash
+        env:
+          AGE_VERSION: v1.2.1
+          AGE_SHA256: 7df45a6cc87d4da11cc03a539a7470c15b1041ab2b396af088fe9990f7c79d50
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/age.tar.gz" "https://github.com/FiloSottile/age/releases/download/${AGE_VERSION}/age-${AGE_VERSION}-linux-amd64.tar.gz"
+          echo "${AGE_SHA256}  $RUNNER_TEMP/age.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/age-bin"
+          tar -xzf "$RUNNER_TEMP/age.tar.gz" -C "$RUNNER_TEMP/age-bin" --strip-components=1 age/age age/age-keygen
+          "$RUNNER_TEMP/age-bin/age" --version
+          "$RUNNER_TEMP/age-bin/age-keygen" --version
+          echo "$RUNNER_TEMP/age-bin" >> "$GITHUB_PATH"
+      - uses: docker/login-action@184bdaa0721073962dff0199f1fb9940f07167d1 # v3.5.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: connect to the swarm manager
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/starci-data
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+        run: npx --no-install starci app stack connect --env "$STACK_UNIT" --execute
+      - name: redeploy the stored release
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/starci-data
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+          RELEASE: ${{ inputs.release }}
+        shell: bash
+        run: |
+          release=()
+          [ -z "$RELEASE" ] || release=(--release "$RELEASE")
+          npx --no-install starci app stack rollback --env "$STACK_UNIT" "${release[@]}" --execute
+      - name: disconnect from the swarm manager
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/starci-data
+        if: ${{ always() }}
+        run: npx --no-install starci app stack disconnect --env "$STACK_UNIT" --execute

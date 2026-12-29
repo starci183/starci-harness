@@ -1,0 +1,12 @@
+# Managed by @starci/hfs: starci app check compares this file with its template.
+node_modules/
+dist/
+coverage/
+reports/
+.next/
+.starci/
+package-lock.json
+contracts/
+.starcistacks/
+**/__generated__/
+**/i18n/messages/**

@@ -1,0 +1,18 @@
+/* The scaffold's neutral brand layer; replace these values through the brand workflow. */
+:root,
+.light,
+.dark {
+    --accent: #0d9488;
+    --accent-foreground: #051817;
+}
+
+:root,
+.light {
+    --info-soft: #ccf3ef;
+    --info-soft-foreground: #0b5c54;
+}
+
+.dark {
+    --info-soft: #0d3b37;
+    --info-soft-foreground: #7fe0d4;
+}

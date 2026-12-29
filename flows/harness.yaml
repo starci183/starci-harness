@@ -1,5 +1,5 @@
 when: "you change the harness: a command, a rule, a check, a flow or hook, a truth of `contexts/`, a setting, a package, a workflow, what is put on a machine"
-paths: ["cli/**", "packages/**", "infra/**", "charts/**", "images/**", ".github/**", ".config.example/**", "contexts/**", "flows/**", "hooks/**", "skills/**", AGENTS.md]
+paths: ["example/**", "cli/**", "packages/**", "infra/**", "charts/**", "images/**", ".github/**", ".config.example/**", "contexts/**", "flows/**", "hooks/**", "skills/**", AGENTS.md]
 guideline:
   - { know: "what each kind of change asks for; a change is often two or three kinds at once", where: update/harness, missing: stop }
   - { know: "the laws every change keeps: proof, one home, no old form, what waits for the owner", where: update/rule, missing: stop, cli: starci check loosening }

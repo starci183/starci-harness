@@ -1,0 +1,16 @@
+import { getDataSourceToken } from "@nestjs/typeorm"
+import { injector, type TypedParameterDecorator } from "@modules/platform/composition"
+import type { DatabaseOptions } from "./database.options"
+import type { DatabaseName } from "./database.type"
+
+/** The override tokens of the named pools used by infrastructure fixtures. */
+export const DATA_SOURCE_TOKENS: Readonly<Record<DatabaseName, ReturnType<typeof getDataSourceToken>>> = {
+    core: getDataSourceToken("core"),
+}
+
+/** Token of the options of the database capability. */
+export const DATABASE_OPTIONS: unique symbol = Symbol("platform.database.options")
+
+/** Injects the options of the database capability. Parameter type: DatabaseOptions. */
+export const InjectDatabaseOptions = (): TypedParameterDecorator<DatabaseOptions> =>
+    injector<DatabaseOptions>(DATABASE_OPTIONS)

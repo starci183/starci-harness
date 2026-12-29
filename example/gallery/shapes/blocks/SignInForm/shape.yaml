@@ -1,0 +1,20 @@
+schema: 2
+kind: block
+title: Sign-in form
+area: auth
+source: fe/apps/web/src/components/blocks/SignInForm
+at: /
+purpose: A reader with an account signs in with email and password, without leaving the page.
+parts:
+  form:
+    title: Email, password and the sign-in button
+    actions: [Sign in]
+    component: Form
+    pick: "entry-frame.choose.role:ordinary"
+shapes:
+  asking:
+    title: Waiting for the reader
+    has: [form]
+    loading: false
+considered: []
+review: null
