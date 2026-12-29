@@ -202,7 +202,7 @@ pins:
     source: packages/steps/package.json
     why: 'ordered steps of one run on one machine, kept in a file, for a command-line program that must go on where it was cut; no database and no queue. Reached only through platform/steps (R90).'
   '@starci/hfs':
-    version: 6.18.115
+    version: 6.18.116
     group: starci
     install: registry
     side: both

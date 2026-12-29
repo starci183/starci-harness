@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.69 - 2026-12-29
+
+- Added: @starci/execa for Node commands with literal arguments. App follow-up: use @starci/execa for subprocesses, through integrations/process in the back end and the package adapter in standalone tools.
+
 ## 1.0.68 - 2026-12-29
 
 - Changed: map each risk to a case and group selected files by kind. The manual test verbs require evidence for every named path, including a clean run without retries or missing sandboxes. App follow-up: upgrade @starci/jest-preset to 3.0.0 together with the CLI. Drop --fresh from test integration, e2e and contract and repeat --spec for each affected file.
