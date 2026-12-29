@@ -115,12 +115,12 @@ const buildProgram = (argv: readonly string[], available: typeof verbsFor): { re
 const main = async (): Promise<void> => {
     const json = process.argv.includes("--json")
     const argv: readonly string[] = process.argv.slice(2)
-    // A warm file check calls no other verb, so this path links only the `app check` handler and keeps the release, infra and other command groups out of
-    // every short-lived client. One that has to run the compiler or ESLint itself (no worker answered) asks for a step: the registry is loaded then.
+    // Local operations need only the check handler. A cold check that calls another command loads the registry at that step.
     const { rest } = splitGlobals(argv)
     if (rest[0] === "app" && rest[1] === "check") {
-        const engine = fileEngine(rest.slice(2))
-        if (engine) {
+        const { localInputOf } = await import("./command/app/check-run.js")
+        if (localInputOf(rest.slice(2)) !== undefined) {
+            const engine = fileEngine(rest.slice(2))
             const { appCheckVerb } = await import("./command/app/check.js")
             const only: AnyVerb[] = [{ ...appCheckVerb, run: context => appCheckVerb.run(context, { args: rest.slice(2) }) }]
             const file = forwardedOf(argv, only)

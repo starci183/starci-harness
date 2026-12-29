@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.112 - 2026-12-29
+
+- Resident ESLint and TypeScript checks distinguish file and directory lookups. A file found where a directory was requested keeps the program warm until the requested kind appears. App follow-up: none.
+
 ## 6.18.111 - 2026-12-29
 
 - HFS holds the mold of a file (its folder, imports, class, base, library, declarations that match another place); the lint canons keep the logic inside one file. The structure machine now judges what 80 and more canon rules judged, under the same rule ids in the editor. It is stricter than the canon was on some spellings: parentheses, bracket names, namespaces, renaming re-exports and path aliases no longer pass. App follow-up: raise both canons with this version; a disable comment for a rule that left the canon no longer has an effect, so mend the file or record the exception where HFS reads it.

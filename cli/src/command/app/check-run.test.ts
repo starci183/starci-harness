@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { fileURLToPath } from "node:url"
+import { fileURLToPath, pathToFileURL } from "node:url"
 import { Refusal } from "../../shared/errors.js"
 import type { VerbResult } from "../../shared/verb.js"
 import type { PushTarget } from "../../shared/packages/dev-local.js"
@@ -111,6 +111,27 @@ void test("a file selection cannot use a push pass or check dependencies for a p
     }
     assert.deepEqual(w.log, [])
     assert.deepEqual(w.targets, [])
+})
+
+void test("local selectors can refuse production checks without loading the registry of unrelated commands", (t) => {
+    const cwd = mkdtempSync(join(tmpdir(), "local-check-"))
+    t.after(() => { rmSync(cwd, { recursive: true, force: true, maxRetries: 5 }) })
+    writeFileSync(join(cwd, "hfs.json"), "{}\n")
+    const main = fileURLToPath(new URL("../../main.js", import.meta.url))
+    const probe = join(cwd, "probe.mjs")
+    const registry = new URL("../../registry.js", import.meta.url).href
+    writeFileSync(probe, `import { registerHooks } from "node:module"
+registerHooks({ load(url, context, next) {
+    if (url === ${JSON.stringify(registry)}) throw new Error("registry loaded")
+    return next(url, context)
+} })\n`)
+    const env = { ...process.env, STARCI_LOCAL_ROOT: join(cwd, "state"), NODE_TEST_CONTEXT: undefined, STARCI_ROLE: undefined }
+    for (const arg of ["--compute-diff", "--save-baseline", "--cache-status", "--files=a.ts"]) {
+        const reply = spawnSync(process.execPath, ["--import", pathToFileURL(probe).href, main, "app", "check", "--gate=lint", arg, "--env=prod", "--json"], { cwd, env, encoding: "utf8" })
+        assert.equal(reply.status, 2, reply.stdout + reply.stderr)
+        assert.match(reply.stdout, /"code": "CLI_USAGE"/u)
+        assert.ok(reply.stdout.includes(arg.split("=")[0] ?? arg))
+    }
 })
 
 void test("the built CLI refuses --files before release and production checks", (t) => {

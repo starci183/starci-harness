@@ -13,6 +13,29 @@ import { checkProgramFiles } from "./check-files-programs.mjs"
 import { nativeTestNode } from "./fixtures/heavy-node.mts"
 import { createArchitectureWatcher, selectedArchitecture } from "../cache/architecture-index.mjs"
 import { residentLint } from "./check-resident.mjs"
+import ts from "typescript"
+import { fileStamp, lookupsHold, noLookups, watchLookups } from "../cache/source-program.mjs"
+
+test("a file missed as a directory and a directory missed as a file keep the program until the requested kind appears", t => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "resolution-kind-"))
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+    for (const folder of [true, false]) {
+        const name = path.join(dir, folder ? "entry.json" : "source")
+        if (folder) fs.writeFileSync(name, "{}")
+        else fs.mkdirSync(name)
+        const host = ts.createCompilerHost({})
+        const lookups = noLookups()
+        watchLookups(host, () => lookups)
+        assert.equal(folder ? host.directoryExists?.(name) : host.fileExists(name), false)
+        assert.equal(lookupsHold(lookups, fileStamp), true)
+        const moved = (file: string) => file === dir ? "folder moved" : fileStamp(file)
+        assert.equal(lookupsHold(lookups, moved), true)
+        fs.rmSync(name, { recursive: true })
+        if (folder) fs.mkdirSync(name)
+        else fs.writeFileSync(name, "")
+        assert.equal(lookupsHold(lookups, fileStamp), false)
+    }
+})
 
 test("a resident HFS resolver is shared only while the app declaration is identical", async t => {
     const cwd = appRepo(t, FILES)

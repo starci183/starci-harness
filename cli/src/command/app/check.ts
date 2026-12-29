@@ -25,8 +25,8 @@ export const judgeHostServices = (context: VerbContext, env?: string): void => {
 }
 
 /** The app's branch profile of this run, read by @starci/hfs's one reader. */
-const profileOf = async (context: VerbContext, root: string): Promise<{ readonly modes: Readonly<Record<string, string>>; readonly profile: string | null }> => {
-    applyHfsEnv(context)
+const profileOf = async (root: string): Promise<{ readonly modes: Readonly<Record<string, string>>; readonly profile: string | null }> => {
+    applyHfsEnv()
     const { activeProfile } = await import("@starci/hfs/runtime/scripts/hfs/branch-profile.mjs")
     return activeProfile(root, process.env)
 }
@@ -34,7 +34,7 @@ const profileOf = async (context: VerbContext, root: string): Promise<{ readonly
 /** The ports of one run on this checkout: the deps push gate, and @starci/hfs in-process. */
 const checkPorts = (context: VerbContext, root: () => string): CheckPorts => {
     return {
-        depsOff: async () => (await profileOf(context, root())).modes.deps === "off",
+        depsOff: async () => (await profileOf(root())).modes.deps === "off",
         deps: (target) => judgePushed(root(), target),
         hfs: (forwarded) => runHfs(context, "check", forwarded, true),
         say: (line) => {

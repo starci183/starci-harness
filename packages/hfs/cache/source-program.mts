@@ -27,35 +27,43 @@ interface Kept {
 // names looked for and not found, each under the nearest folder that exists (a new name has to appear in that folder).
 export interface Lookups {
   read: Map<string, string | undefined>;
-  absent: Map<string, { stamp: string | undefined; names: Set<string> }>;
+  absent: Map<string, { stamp: string | undefined; file: Set<string>; directory: Set<string> }>;
   raced: boolean;
 }
 export const noLookups = (): Lookups => ({ read: new Map(), absent: new Map(), raced: false });
+
+// TypeScript can try the same name as a file and a directory. Only the kind it missed changes that resolution.
+function present(name: string, kind: 'file' | 'directory'): boolean {
+  const stat = fs.statSync(name, { throwIfNoEntry: false });
+  return (kind === 'file' ? stat?.isFile() : stat?.isDirectory()) === true;
+}
 
 export function watchLookups(host: TypeScript.CompilerHost, lookups: () => Lookups): void {
   const marked = (file: string): void => {
     const { read } = lookups();
     if (!read.has(file)) read.set(file, fileStamp(file));
   };
-  const missed = (name: string): void => {
+  const missed = (name: string, kind: 'file' | 'directory'): void => {
     const full = path.resolve(name);
     let folder = path.dirname(full);
     while (folder !== path.dirname(folder) && !fs.existsSync(folder)) folder = path.dirname(folder);
     const found = lookups().absent.get(folder);
-    if (found) { found.names.add(full); return; }
-    lookups().absent.set(folder, { stamp: fileStamp(folder), names: new Set([full]) });
+    if (found) { found[kind].add(full); return; }
+    const entry = { stamp: fileStamp(folder), file: new Set<string>(), directory: new Set<string>() };
+    entry[kind].add(full);
+    lookups().absent.set(folder, entry);
     // Looked again after the mark: a name made in between is in no later change of the folder.
-    if (fs.existsSync(full)) lookups().raced = true;
+    if (present(full, kind)) lookups().raced = true;
   };
   const { fileExists, directoryExists, readFile, getDirectories } = host;
   host.fileExists = file => {
     const there = fileExists.call(host, file);
-    if (!there) missed(file);
+    if (!there) missed(file, 'file');
     return there;
   };
   if (directoryExists) host.directoryExists = folder => {
     const there = directoryExists.call(host, folder);
-    if (!there) missed(folder);
+    if (!there) missed(folder, 'directory');
     return there;
   };
   if (getDirectories) host.getDirectories = folder => {
@@ -74,7 +82,9 @@ export function lookupsHold(lookups: Lookups, stampOf: (file: string) => string 
   for (const [folder, found] of lookups.absent) {
     const stamp = stampOf(folder);
     if (stamp === found.stamp) continue;
-    if ([...found.names].some(name => fs.existsSync(name))) return false;
+    for (const kind of ['file', 'directory'] as const) {
+      for (const name of found[kind]) if (present(name, kind)) return false;
+    }
     found.stamp = stamp;
   }
   return true;

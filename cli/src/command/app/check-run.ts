@@ -18,9 +18,12 @@ const isFlag = (token: string, name: string): boolean => token === `--${name}` |
 /** Whether the forwarded argv runs the whole check. */
 export const isWholeRun = (args: readonly string[]): boolean => !args.some((token) => SELECTORS.some((name) => isFlag(token, name)))
 
+/** Local operations whose command steps only need the registry when the check actually calls one. */
+export const localInputOf = (args: readonly string[]): string | undefined => LOCAL_INPUTS.find(name => args.some(token => isFlag(token, name)))
+
 /** Refuse partial diagnostics before the CLI handles a push, release or production check itself. */
 export const refuseFiles = (args: readonly string[], operation: string): void => {
-    const selector = LOCAL_INPUTS.find(name => args.some(token => isFlag(token, name)))
+    const selector = localInputOf(args)
     if (selector) throw new UsageError(`--${selector} cannot be used with ${operation}. Remove --${selector} or run \`starci app check --gate <gate> --files <path>\` locally.`)
 }
 

@@ -23,7 +23,7 @@ export const appDaemonVerb = defineVerb({
     run: async (context, flags): Promise<VerbResult<{ action: string; workers: Awaited<ReturnType<typeof manageChecks>> }>> => {
         const action = daemonAction(flags.action)
         const cwd = appRootOf(context.cwd)
-        if (action === "restart") applyHfsEnv(context)
+        if (action === "restart") applyHfsEnv()
         if (action === "serve") {
             const gate = flags.gate
             if (!gate || !isEngine(gate)) throw new Refusal("CLI_USAGE", "Use starci app daemon serve --gate <types|lint|test|hfs>.", EXIT_USAGE)
