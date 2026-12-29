@@ -8,6 +8,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Added: a single neutral CRUD example in the harness repository. Export it to its own Git root before installing. App follow-up: none.
 - Changed: describe the business flows and edge cases of each manual suite in a versioned index. App follow-up: add index.yaml to every populated integration area, e2e flow and contract provider folder.
 - Fixed: private route types a Next build writes under .next no longer change the cached lint records of a push gate. Real workspace declarations still count. App follow-up: none.
+- Changed: the pin of `@starci/auth` is 0.9.7, whose sign-out is finished later when the server did not hear it. App follow-up: raise the pin; a page may say while `signOutPending` is set that the session ends once the server is reachable.
 
 ## 1.0.69 - 2026-12-29
 

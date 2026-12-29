@@ -2,6 +2,7 @@ import { AUTH_DOORS } from "../contracts/index.ts"
 import type { AccessGrant, AuthDoorName, AuthOutcome, SessionUser } from "../contracts/index.ts"
 import { authFailure, authOk, failureOfStatus, isSignedOutStatus, isTransientStatus } from "./outcome.ts"
 import type { StatusCodes } from "./outcome.ts"
+import { createPendingSignOut, saysSignOutPending } from "./pending-sign-out.ts"
 import { createSessionStore, createSingleFlight } from "./session.ts"
 import type { SessionEvent, SessionListener, SessionSnapshot } from "./session.ts"
 
@@ -30,6 +31,12 @@ export type AuthEvent = SessionEvent
 
 /** Called on every sign-in, sign-out and token refresh with the id of the person the session belongs to (null when signed out). */
 export type AuthListener = SessionListener
+
+/**
+ * How a sign-out ended: `ended` once the server answered, `pending` while it has not. A pending one signs this browser out at once,
+ * is remembered, and is finished before anything else is asked for the person.
+ */
+export type SignOutOutcome = "ended" | "pending"
 
 /** What a view reads: loading until the first answer, then signed in or out. The object changes only when the session does. */
 export type AuthSnapshot = SessionSnapshot<SessionUser>
@@ -91,8 +98,12 @@ export interface AuthClient {
     signIn(body: object): Promise<AuthOutcome<SessionUser>>
     /** Calls a door that returns no grant (signup, resend, confirm, forgot, reset) and maps its answer to an outcome. */
     send(name: AuthDoorName, body: object, fallbacks?: StatusCodes): Promise<AuthOutcome<unknown>>
-    /** Ends the session of the cookie and forgets the token; the token is forgotten even when the door cannot be reached. */
-    signOut(): Promise<void>
+    /**
+     * Ends the session of the cookie and forgets the token; the token is forgotten even when the door cannot be reached. Then the
+     * answer is `pending`, the snapshot says `signOutPending`, and the door is asked again before any refresh or sign-in (also when the
+     * browser comes back online, and after a reload) until it answers.
+     */
+    signOut(): Promise<SignOutOutcome>
     /**
      * Refreshes through the httpOnly cookie. Overlapping calls share one refresh. `undefined` when it cannot be refreshed. It is also
      * how to try again while the snapshot says `unreachable`.
@@ -184,6 +195,7 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
     let expiresAt = 0
     let announced = false
     let user: SessionUser | null = null
+    const pendingSignOut = createPendingSignOut(originOf)
     // Counts what settled the session (a grant, a refusal, a sign-out), so a refresh knows whether anything did while it ran.
     let answers = 0
     // The refresh in flight is cut through this; sign-in, sign-up and sign-out take turns, and no refresh is sent meanwhile.
@@ -208,6 +220,8 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
         announced = true
         answers += 1
         running.abort(new Overtaken())
+        // Only a new grant reaches this while a sign-out waits: the sign-in replaced the old cookie and its session.
+        pendingSignOut.clear()
         user = userOf(grant)
         store.signedIn(user)
         store.emit(event, user?.id ?? null)
@@ -222,7 +236,7 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
         expiresAt = 0
         announced = true
         user = null
-        store.signedOut()
+        store.signedOut(pendingSignOut.isSet())
         if (had) store.emit("SIGNED_OUT", null)
         else if (first) store.emit("INITIAL_SESSION", null)
     }
@@ -315,7 +329,7 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
     // successor inside the back end's grace window. `since` is `answers` when the refresh began: once it moved, or the refresh was
     // cut, neither a grant nor a refusal of this refresh counts and nothing is sent again.
     const requestRefresh = async (since: number, overtaken: AbortSignal, attempt = 1, isResent = false): Promise<string | undefined> => {
-        const isStale = (): boolean => overtaken.aborted || answers !== since
+        const isStale = (): boolean => overtaken.aborted || answers !== since || pendingSignOut.isSet()
         const retry = async (): Promise<string | undefined> => {
             await pause(retryBaseMs * attempt)
             return isStale() ? undefined : requestRefresh(since, overtaken, attempt + 1, isResent)
@@ -344,10 +358,17 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
         const before = answers
         for (;;) {
             while (turn !== undefined) await turn
+            // A sign-out the server has not heard comes first: no refresh is sent while one waits.
+            if (pendingSignOut.isSet()) {
+                await inTurn(finishSignOut)
+                drop()
+                return undefined
+            }
             if (answers !== before) return token
             running = new AbortController()
             const { signal } = running
             const held = await requestRefresh(before, signal)
+            if (pendingSignOut.isSet()) continue
             if (answers !== before) return token
             if (signal.aborted) continue
             if (held === undefined) store.unreachable()
@@ -397,6 +418,7 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
         name === "signup" ? inTurn(() => ask(name, body, fallbacks)) : ask(name, body, fallbacks)
 
     const enter = async (body: object): Promise<AuthOutcome<SessionUser>> => {
+        if (pendingSignOut.isSet() && !(await finishSignOut())) return authFailure("unavailable", "sign-out-pending")
         const outcome = await ask("login", body)
         if (!outcome.success) return outcome
         if (!isGrant(outcome.data)) return authFailure("unavailable", "grant")
@@ -407,19 +429,40 @@ export const createAuthClient = (options: AuthClientOptions): AuthClient => {
 
     const signIn: AuthClient["signIn"] = (body) => inTurn(() => enter(body))
 
-    const leave = async (): Promise<void> => {
-        try {
-            await inCookieOrder("exclusive", () => door("logout"))
-        } catch {
-            // The token is forgotten below even when the door cannot be reached; the cookie then lapses with its session.
-        }
+    // Asks the logout door while a sign-out waits; true once none does. The lock and the second look make one tab send it.
+    const finishSignOut = (): Promise<boolean> =>
+        inCookieOrder("exclusive", async () => {
+            if (!pendingSignOut.isSet()) return true
+            try {
+                if (isTransientStatus((await door("logout")).status)) return false
+            } catch {
+                return false
+            }
+            pendingSignOut.clear()
+            return true
+        })
+
+    const leave = async (): Promise<SignOutOutcome> => {
+        // Remembered before the request leaves, so that a page closed meanwhile finishes it later.
+        pendingSignOut.set()
+        const ended = await finishSignOut()
         drop()
+        return ended ? "ended" : "pending"
     }
 
     const signOut: AuthClient["signOut"] = () => inTurn(leave)
 
+    // The other tabs follow: signed out when one begins to sign out, the wait over when one finishes it.
+    pendingSignOut.watch(() => {
+        if (pendingSignOut.isSet() || store.getSnapshot().signOutPending === true) drop()
+    })
+    ;(globalThis as { readonly addEventListener?: (type: string, listener: () => void) => void }).addEventListener?.("online", () => {
+        if (pendingSignOut.isSet()) void renew()
+    })
+
     const checkSession: AuthClient["checkSession"] = async (cookie) => {
         if (cookie === null || cookie === "") return authFailure("refused", "no-session")
+        if (saysSignOutPending(cookie)) return authFailure("refused", "sign-out-pending")
         try {
             const answer = await door("session", undefined, cookie)
             if (answer.status >= 200 && answer.status < 300) return authOk(true)

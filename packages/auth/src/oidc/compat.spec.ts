@@ -8,8 +8,8 @@ import type { OidcClientOutcome, OidcPrincipal, PrincipalVerifier } from "../con
 import { createOidc } from "./oidc.ts"
 import { FakeOidcIssuer } from "../testing/index.ts"
 
-/** The part of `AuthClient` of `@starci/auth/client` a session consumer reads; the OIDC client answers all of it. */
-type SessionSurface = Pick<AuthClient, "signOut" | "renew" | "accessToken" | "peek" | "user" | "headers" | "drop" | "subscribe" | "getSnapshot" | "getServerSnapshot" | "watch">
+/** The part of `AuthClient` of `@starci/auth/client` a session consumer reads; the OIDC client answers all of it. Of `signOut` only that it can be awaited: the OIDC client leaves through the provider and has no sign-out that waits for it. */
+type SessionSurface = { signOut(): Promise<unknown> } & Pick<AuthClient, "renew" | "accessToken" | "peek" | "user" | "headers" | "drop" | "subscribe" | "getSnapshot" | "getServerSnapshot" | "watch">
 
 describe("one interface for both verifiers", () => {
     it("the OIDC verifier is a PrincipalVerifier of @starci/auth, so a guard typed against it does not change", async () => {
