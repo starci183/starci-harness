@@ -1,0 +1,85 @@
+/* design canvas (skills/design, contexts/media/canvas/files.yaml): the grey board, labelled frames and the yellow notes that hold each screen's explain.md. The lead copies it into the app's .starcistacks/canvas/. */
+.board{background:#efefef;padding:32px 24px 48px}
+.page{margin:0 0 56px}
+.page>h2{font-size:20px;font-weight:600;margin:0 0 4px;color:#171717}
+.page>.pid{font:12px/1.4 ui-monospace,Menlo,monospace;color:#737373;margin:0 0 6px}
+.page>.status{display:inline-block;font-size:12px;border-radius:999px;padding:2px 10px;background:#faeeda;color:#633806;margin:0 0 16px}
+.row{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.frame{flex:none}
+.frame>.lbl{font-size:12px;color:#525252;margin:0 0 6px}
+.frame>.scr{background:#fff;border:1px solid #e5e5e5;box-shadow:0 1px 2px rgba(0,0,0,.04);overflow:hidden;position:relative}
+.w1440{width:1440px}.w390{width:390px}
+.zoom{zoom:.5}               /* desktop frames are drawn at real px, shown at 50% */
+.note{width:420px;background:#fdf1a7;padding:14px 16px;font-size:15px;line-height:1.55;color:#2b2b2b;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.note b{font-weight:600}
+.index{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #e5e5e5;padding:10px 24px;display:flex;gap:8px;flex-wrap:wrap}
+.index a{font-size:13px;color:#404040;text-decoration:none;border:1px solid #e5e5e5;border-radius:999px;padding:3px 12px}
+@media (max-width:700px){.board{padding:16px}.note{width:100%}}
+.note>.fm{font:12px/1.4 ui-monospace,Menlo,monospace;color:#6b5a00;margin:0 0 8px}
+.note>.intro{margin:0 0 8px}
+.note>h4{font-size:15px;font-weight:600;margin:12px 0 4px}
+.note>p{margin:0 0 4px}
+/* AppHomePage uses the light tokens from @starci/grammar/core/theme.css,
+   the HeroUI backdrop and the app's generated brand layer. */
+.scr{--control:40px;--backdrop:rgba(0,0,0,.5);
+        --background: oklch(97.02% 0 0);
+        --foreground: oklch(21.03% 0.0059 285.89);
+        --surface: oklch(100% 0 0);
+        --muted: oklch(52% 0.0138 285.94);
+        --separator: oklch(92% 0.004 286.32);
+        --danger: oklch(65.32% 0.2328 25.74);
+        --danger-foreground: oklch(99.11% 0 0);
+        --default: oklch(94% 0.001 286.375);
+        --default-foreground: var(--foreground);
+        --fill: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+        --font-sans: "Inter", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
+        --overlay-shadow: 0 2px 8px 0 oklch(0% 0 0 / 0.06), 0 -6px 12px 0 oklch(0% 0 0 / 0.03), 0 14px 28px 0 oklch(0% 0 0 / 0.08);
+        --surface-shadow: 0 0 0 1px oklch(0% 0 0 / 0.04), 0 1px 2px 0 oklch(0% 0 0 / 0.04);
+}
+.frame>.scr{background:var(--background);color:var(--foreground);font:16px/1.5 var(--font-sans);min-height:900px}
+.frame>.w390{--control:44px;min-height:844px}
+.scr *{box-sizing:border-box}
+.topbar{height:64px;display:flex;align-items:center;padding:0 24px;border-bottom:1px solid var(--separator);font-size:15px;font-weight:600}
+.content{width:min(72ch,100%);margin:auto;padding:32px 24px}
+.w390 .topbar,.w390 .content{padding-inline:16px}
+.content h1{font-size:24px;line-height:32px;margin:0 0 24px;font-weight:600}
+.section-head,.list-row,.decision,.session{display:flex;align-items:center;gap:8px}
+.section-head{min-height:var(--control);font-size:14px;font-weight:500;justify-content:space-between;margin-bottom:12px}
+.list{border-radius:16px;background:var(--surface);box-shadow:var(--surface-shadow);padding:4px 16px}
+.list-row{padding:12px 0;position:relative}
+.list-row+.list-row{border-top:1px solid var(--separator)}
+.list-row .copy{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}
+.muted{font-size:14px;color:var(--muted);font-weight:400}
+.btn{height:var(--control);border-radius:999px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;background:var(--default);color:var(--default-foreground);font-size:14px;font-weight:500}
+.btn.primary{color:var(--accent-foreground);background:var(--accent)}
+.btn.danger{color:var(--danger-foreground);background:var(--danger)}
+.btn.focus{outline:2px solid var(--accent);outline-offset:2px}
+.btn.icon{background:none;width:var(--control);padding:0}
+.btn.pending{position:relative;color:transparent}
+.pending:after{content:"";position:absolute;height:16px;width:16px;border-radius:50%;border:2px solid var(--foreground);border-top-color:transparent}
+.caption{margin-top:16px;text-align:center}
+.doors{display:grid;gap:12px;margin:32px 0 20px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.session{gap:16px;font-size:14px;flex-wrap:wrap}
+.guide{margin-top:20px}
+.bone{height:16px;border-radius:6px;background:var(--default);width:65%}
+.bone+.bone{height:12px;margin-top:8px;width:35%}
+.bone.pill{height:var(--control);width:110px;border-radius:999px}
+.empty{text-align:center;padding:40px 0}
+.mark{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;margin:0 auto 12px;background:var(--default)}
+.failed .mark{color:var(--danger);background:color-mix(in oklab,var(--danger) 10%,var(--surface))}
+.empty .btn{margin-top:16px}
+.menu,.dialog,.toast{background:var(--surface);box-shadow:var(--overlay-shadow);border-radius:16px;font-size:14px}
+.menu{position:absolute;right:0;top:calc(50% + var(--control)/2);z-index:1;width:166px;padding:6px}
+.menu>div{display:flex;align-items:center;height:var(--control);padding-inline:12px}
+.menu>div:first-child{background:var(--fill);border-radius:10px}
+.negative,.invalid,.toast{color:var(--danger)}
+.layer{position:absolute;inset:0;display:grid;place-items:center;background:var(--backdrop);padding:16px}
+.dialog{width:min(100%,420px);padding:24px}
+.dialog h3{font-size:18px;font-weight:600;margin:0 0 20px}
+.input{display:flex;align-items:center;background:var(--fill);padding:0 12px;height:var(--control);border-radius:12px;color:var(--foreground);margin:6px 0}
+.invalid .input{box-shadow:inset 0 0 0 1px var(--danger)}
+.decision{justify-content:flex-end;margin-top:24px}
+.toast{position:absolute;bottom:24px;right:16px;max-width:calc(100% - 32px);padding:16px;display:flex;align-items:center;gap:16px;font-weight:500}
+.page{scroll-margin-top:140px}
+.note{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+@media(min-width:1100px) and (max-width:1800px){.row .note{width:100%;columns:2;column-gap:32px}.note>h4{break-after:avoid}}

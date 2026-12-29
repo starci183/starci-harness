@@ -1,0 +1,15 @@
+{
+  "mock": {
+    "Tasks": {
+      "data": {
+        "tasks": {
+          "nodes": [],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": null
+          }
+        }
+      }
+    }
+  }
+}

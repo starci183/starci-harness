@@ -5,6 +5,7 @@ Earlier release notes are in Git at `85624cbbe`.
 ## 1.0.70 - 2026-12-29
 
 - Fixed: test suite YAML metadata leaves generated Sonar and Codecov scope unchanged. App follow-up: none.
+- Added: a single neutral CRUD example in the harness repository. Export it to its own Git root before installing. App follow-up: none.
 
 ## 1.0.69 - 2026-12-29
 

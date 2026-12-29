@@ -1,0 +1,15 @@
+{
+  "mock": {
+    "Tasks": {
+      "$fixture": "tasks"
+    }
+  },
+  "actions": [
+    {
+      "click": "[aria-label=\"Thao tác với “Confirm delivery for Friday morning”\"]"
+    },
+    {
+      "click": "text=\"Đổi tên\""
+    }
+  ]
+}

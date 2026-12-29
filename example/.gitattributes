@@ -1,0 +1,33 @@
+# Managed by @starci/hfs: starci app check compares this file with its template.
+* text=auto eol=lf
+*.enc binary
+# Scripts and the deploy data are mounted into Linux containers: CRLF there fails (set: Illegal option -).
+*.sh text eol=lf
+*.mjs text eol=lf
+*.mts text eol=lf
+.starcistacks/** text eol=lf
+.starcistacks/**/*.enc binary
+# Media, fonts and archives are binary wherever they sit (a text rule above, `.starcistacks/** text eol=lf`, would rewrite their bytes).
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.tgz binary
+*.mp4 binary
+*.webm binary
+# The committed check cache (starci app check): union-merged JSON Lines, never a conflict; hidden from language statistics and review diffs.
+.starcistacks/cache/** text eol=lf merge=union linguist-generated=true
+# The repo-owned statics (contexts/media/statics/git-attributes.yaml): media is binary, the prompt files and captions are text.
+statics/** binary
+statics/**/*.yaml text eol=lf
+statics/**/*.vtt text eol=lf

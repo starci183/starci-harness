@@ -1,0 +1,28 @@
+schema: 2
+kind: page
+title: Confirm email
+area: auth
+source: fe/apps/web/src/features/pages/AppConfirmPage
+at: /auth/confirm
+purpose: A reader arrives here from the confirmation mail to finish making the account.
+parts:
+  band:
+    title: The title of the page
+    place: frame
+    component: Page
+    pick: "page-header.choose.head:page"
+    why: The title tells the reader which door of the sign-in this is
+  form:
+    title: The form of this door
+    place: open
+    actions: [Send]
+    component: Form
+    pick: "card.choose.role:form"
+    why: The token of the mail link is the whole input, so the form only asks to confirm
+shapes:
+  door:
+    title: The door
+    has: [band, form]
+    loading: false
+considered: []
+review: null

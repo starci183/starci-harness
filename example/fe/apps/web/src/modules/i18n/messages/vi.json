@@ -1,0 +1,148 @@
+{
+  "app": {
+    "title": "example",
+    "shell": {
+      "brand": "example"
+    },
+    "home": {
+      "title": "Trang chủ",
+      "signup": "Tạo tài khoản",
+      "forgot": "Quên mật khẩu?"
+    },
+    "signIn": {
+      "title": "Đăng nhập",
+      "email": "Email",
+      "password": "Mật khẩu",
+      "submit": "Tiếp tục",
+      "working": "Đang đăng nhập",
+      "refused": "Thông tin đăng nhập không đúng.",
+      "invalid": "Hãy nhập email và mật khẩu hợp lệ.",
+      "unavailable": "Chưa thể đăng nhập. Hãy thử lại sau.",
+      "unreachable": "Chưa thể kết nối đến máy chủ.",
+      "retry": "Thử lại"
+    },
+    "signOut": {
+      "signedIn": "Đã đăng nhập",
+      "submit": "Đăng xuất",
+      "working": "Đang đăng xuất",
+      "failed": "Chưa đăng xuất được"
+    },
+    "toast": {
+      "unauthorizedTitle": "Chưa đăng nhập",
+      "unauthorizedDescription": "Hãy đăng nhập để tiếp tục.",
+      "defaultSuccess": "Đã hoàn tất",
+      "defaultError": "Chưa thực hiện được",
+      "defaultHint": "Hãy thử lại sau ít phút.",
+      "region": "Thông báo",
+      "dismiss": "Đóng thông báo",
+      "more": "+{count} thông báo"
+    },
+    "loading": {
+      "message": "Đang tải"
+    },
+    "notFound": {
+      "title": "Không tìm thấy trang",
+      "description": "Địa chỉ bạn mở không tồn tại hoặc đã được chuyển đi.",
+      "home": "Về trang chủ"
+    },
+    "errors": {
+      "page": {
+        "title": "Đã xảy ra lỗi",
+        "description": "Có sự cố khi hiển thị trang này. Bạn có thể thử lại hoặc quay về trang chủ.",
+        "home": "Về trang chủ",
+        "retry": "Thử lại"
+      },
+      "global": {
+        "title": "Đã xảy ra lỗi nghiêm trọng",
+        "description": "Ứng dụng không thể tiếp tục. Bạn có thể thử lại hoặc quay về trang chủ.",
+        "home": "Về trang chủ",
+        "retry": "Thử lại"
+      }
+    },
+    "guide": {
+      "open": "Xem hướng dẫn",
+      "title": "Bắt đầu",
+      "description": "Đăng nhập để sử dụng ứng dụng. Bạn có thể đóng hướng dẫn này và mở lại bất cứ lúc nào.",
+      "close": "Đóng"
+    },
+    "emailAuth": {
+      "name": "Họ và tên (không bắt buộc)",
+      "email": "Email",
+      "password": "Mật khẩu",
+      "newPassword": "Mật khẩu mới",
+      "toSignIn": "Quay lại đăng nhập",
+      "toResend": "Gửi lại thư xác nhận",
+      "toForgot": "Yêu cầu liên kết đặt lại mới",
+      "signup": {
+        "title": "Tạo tài khoản",
+        "description": "Chọn mật khẩu ít nhất 8 ký tự. Chúng tôi gửi email một liên kết để xác nhận địa chỉ của bạn.",
+        "submit": "Tạo tài khoản",
+        "done": "Hãy kiểm tra hộp thư: chúng tôi đã gửi liên kết xác nhận email."
+      },
+      "resend": {
+        "title": "Xác nhận email lại",
+        "description": "Nhập địa chỉ của bạn, chúng tôi gửi liên kết xác nhận mới nếu tài khoản đang chờ xác nhận.",
+        "submit": "Gửi liên kết",
+        "done": "Nếu địa chỉ đó đang chờ xác nhận, một liên kết mới đang được gửi."
+      },
+      "forgot": {
+        "title": "Quên mật khẩu",
+        "description": "Nhập địa chỉ của bạn, chúng tôi gửi email một liên kết để chọn mật khẩu mới.",
+        "submit": "Gửi liên kết",
+        "done": "Nếu địa chỉ đó có tài khoản, một liên kết đặt lại đang được gửi."
+      },
+      "reset": {
+        "title": "Chọn mật khẩu mới",
+        "description": "Liên kết chỉ dùng được một lần. Mọi thiết bị sẽ bị đăng xuất khi đổi mật khẩu.",
+        "submit": "Lưu mật khẩu",
+        "done": "Mật khẩu đã được đổi. Hãy đăng nhập bằng mật khẩu mới."
+      },
+      "confirm": {
+        "title": "Xác nhận email",
+        "description": "Nhấn nút để xác nhận địa chỉ email của bạn.",
+        "submit": "Xác nhận email",
+        "done": "Email đã được xác nhận. Bạn có thể đăng nhập."
+      },
+      "errors": {
+        "invalid": "Hãy nhập giá trị hợp lệ ở mọi ô.",
+        "password": "Mật khẩu cần ít nhất 8 ký tự và tối đa 72 byte.",
+        "link": "Liên kết không hợp lệ hoặc đã hết hạn. Hãy yêu cầu liên kết mới.",
+        "tooMany": "Quá nhiều lần thử. Hãy thử lại sau.",
+        "unavailable": "Chưa thể thực hiện. Hãy thử lại sau."
+      }
+    },
+    "tasks": {
+      "title": "Công việc của tôi",
+      "empty": "Chưa có công việc nào",
+      "create": "Thêm công việc",
+      "name": "Tên công việc",
+      "open": "Chưa xong",
+      "done": "Đã xong",
+      "complete": "Hoàn thành",
+      "reopen": "Mở lại",
+      "menu": "Thao tác với “{title}”",
+      "rename": "Đổi tên",
+      "renameTask": "Đổi tên công việc",
+      "delete": "Xóa",
+      "deleteTitle": "Xóa công việc?",
+      "deleteDescription": "“{title}” sẽ bị xóa. Bạn không thể hoàn tác.",
+      "cancel": "Hủy",
+      "save": "Lưu",
+      "add": "Thêm",
+      "more": "Xem thêm",
+      "moreFailed": "Chưa tải thêm được công việc",
+      "invalidTitle": "Nhập tên công việc từ 1 đến 120 ký tự.",
+      "created": "Đã thêm công việc",
+      "updated": "Đã cập nhật công việc",
+      "deleted": "Đã xóa công việc",
+      "createFailed": "Chưa thêm được công việc",
+      "updateFailed": "Chưa lưu được thay đổi",
+      "deleteFailed": "Chưa xóa được công việc"
+    }
+  },
+  "status": {
+    "forbidden": "Bạn không có quyền xem phần này.",
+    "error": "Chưa tải được công việc",
+    "retry": "Thử lại"
+  }
+}

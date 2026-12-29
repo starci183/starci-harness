@@ -1,0 +1,34 @@
+"use client"
+
+import { useTranslations } from "next-intl"
+import { useCallback, useMemo } from "react"
+import type { GraphQLResponse } from "@/modules/api"
+import { runGraphQLWithToast, type RunWithToastOptions, type ToastMessages } from "./api"
+
+/** The general toast words of the reader's locale (catalog namespace `app.toast`). */
+const useToastMessages = (): ToastMessages => {
+    const t = useTranslations("app.toast")
+    return useMemo(
+        () => ({
+            unauthorizedTitle: t("unauthorizedTitle"),
+            unauthorizedDescription: t("unauthorizedDescription"),
+            defaultSuccess: t("defaultSuccess"),
+            defaultError: t("defaultError"),
+            defaultHint: t("defaultHint"),
+        }),
+        [t],
+    )
+}
+
+/** A localized runGraphQLWithToast: every GraphQL write reports its outcome through it. */
+export const useGraphQLWithToast = (): (<T>(
+    action: () => Promise<GraphQLResponse<T>>,
+    options?: RunWithToastOptions,
+) => Promise<GraphQLResponse<T>>) => {
+    const messages = useToastMessages()
+    return useCallback(
+        <T>(action: () => Promise<GraphQLResponse<T>>, options?: RunWithToastOptions) =>
+            runGraphQLWithToast(action, messages, options),
+        [messages],
+    )
+}

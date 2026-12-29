@@ -7,6 +7,13 @@ import { loadShapeManifest } from "./shape-manifest.js"
 import { scanShape } from "./shape-scan.js"
 import type { ShapeFinding } from "./shape-scan.js"
 
+
+void test("the reusable app belongs at example/ and scattered examples stay forbidden", () => {
+    for (const file of ["example/package.json", "example/be/src/features/api/tasks/create.ts", "example/fe/package.json"]) {
+        assert.equal(findingOf(file), undefined, file)
+    }
+    assert.equal(findingOf("packages/sample/examples/app/package.json")?.code, "SHAPE_FORBIDDEN")
+})
 const root = fileURLToPath(new URL("../../../../", import.meta.url))
 const manifest = loadShapeManifest(root)
 

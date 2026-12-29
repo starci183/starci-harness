@@ -1,0 +1,500 @@
+# Managed by @starci/hfs: starci app check compares this file with its template.
+name: ci
+
+# CI judges pull requests, main, release candidates and release tags; on a release tag the images are tagged v<version>; nothing deploys from CI (no environment declares deploy.auto).
+#   profile branch  a push to a branch the declaration gives a branch profile (.starcistacks/application-stacks.yaml branches): the checks, with each gate
+#                 the profile lowers in its mode (lint reports through the app check and keeps the lint ratchet blocking; a reported sonar or codecov runs
+#                 and uploads, never judged); a pull request into main always runs the full gate
+#   pull_request  the checks and the image builds of a change to main, with no secret and no environment (a Dependabot or fork run has none anyway);
+#                 and no run of this workflow executes a pull request's code with a token that can write
+#   dev           pushes and manual runs check the app without building images; the audit and the Sonar server are asked there as on main (the two gates a person's computer runs only when --gate names them)
+#   main          a push is refused unless its commit is on origin/dev (the pre-push hook's rule, held again here for a push that bypassed the hook); judged only when no release tag points at the pushed commit (the app release push sends main and its tag together; the tag run is the release run)
+#   candidate     release/candidate-<version>: the run of a release the tag run then reuses
+#   tag v*        the release run: plan, checks and images in parallel (the images are tagged v<version>), the verdict; a unit that declares a pending cutover is not contacted (no preflight, no
+#                 deploy) and the run names it; an expired or unsound declaration fails the plan (contexts/project/cutover/cutover-pending.yaml)
+on:
+  push:
+    branches:
+      - "main"
+      - "release/candidate-*"
+      - "dev"
+    tags: ["v*"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+    inputs:
+      force_rebuild:
+        description: On a release/candidate-* ref, build and push every image again, ignoring the builds already made of the same source (the in-<key> tags)
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+# The committed check cache (.starcistacks/cache, contexts/lane/cache/what.yaml): a run judges only what differs from the cache at its trusted base
+# (the first parent of a push to main, the merge-base with main of a release candidate or tag, whose cache main's CI verified); the nightly
+# cache-verify.yml proves that trust.
+env:
+  STARCI_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+
+# One run per ref, and a newer commit cancels the run it supersedes: a pull
+# request, main, dev and every profile branch, a release candidate. A release tag run is never cancelled: it publishes the release (and runs the
+# deploy-<env> jobs where an environment declares deploy.auto), GitHub cancels a whole run (a job's own group cannot shield it), and a half-done publish or
+# deploy is worse than a stale run. A tag takes no new commit, so no newer run of it supersedes it anyway; each deploy job also keeps its own group with cancel-in-progress false.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+# The job shape of the StarCi CI standard (knowledge/hfs/ci-standard.yaml): plan, fast, lint per side, the unit run in shards, one coverage merge, build, images,
+# sonar, the verdict and the deploy jobs. Timeouts and the shard count come from ci.jobs of .starcistacks/application-stacks.yaml (defaults in the standard).
+# A job the plan leaves out is never a green one: the verdict job requires every job it needs to be green or, where the plan left it out on purpose, not run.
+jobs:
+  plan:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      checks: ${{ steps.plan.outputs.checks }}
+      images: ${{ steps.plan.outputs.images }}
+      push: ${{ steps.plan.outputs.push }}
+      full: ${{ steps.plan.outputs.full }}
+      sonar: ${{ steps.plan.outputs.sonar }}
+      outside: ${{ steps.plan.outputs.outside }}
+      codecov: ${{ steps.plan.outputs.codecov }}
+      release: ${{ steps.plan.outputs.release }}
+      ci_run: ${{ steps.plan.outputs.ci_run }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: plan
+        id: plan
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          FORCE_REBUILD: ${{ inputs.force_rebuild }}
+        run: |
+          set -euo pipefail
+          checks=true images=true push=false full=false release=false ci_run="$GITHUB_RUN_ID" note="checks and image builds" sonar=blocking codecov=blocking outside=false
+          if [[ "$EVENT" == push ]]; then
+            full=true push=true
+            if [[ "$REF_TYPE" == tag ]]; then
+              release=true
+              [[ "$GITHUB_REF_NAME" == "v$(jq -r .version package.json)" ]] || { echo "::error::the release tag does not match the package version"; exit 1; }
+              reused=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${GITHUB_SHA}&event=push&status=success&per_page=100" | jq -r '[.workflow_runs[] | select(.head_branch | startswith("release/candidate-"))] | first | .id // empty')
+              if [[ -n "$reused" ]]; then checks=false ci_run="$reused" note="release run: the green candidate run $reused judged this commit; images are built and pushed here"; else note="release run: the release checks (Sonar included) against the warm cache, and images"; fi
+            elif [[ "$GITHUB_REF" == refs/heads/release/candidate-* ]]; then
+              note="candidate run: the release checks (Sonar included) against the warm cache; images are built and pushed under sha-<sha>"
+            elif [[ -n "$(git tag --points-at "$GITHUB_SHA" --list 'v*')" ]]; then
+              checks=false images=false push=false full=false note="deferred: the release tag run of this commit judges it"
+            else
+              images=false push=false full=false note="a branch push with no release tag: checks only"
+            fi
+          fi
+          if [[ "$EVENT" == workflow_dispatch && "$FORCE_REBUILD" == true && "$GITHUB_REF" == refs/heads/release/candidate-* ]]; then
+            checks=false push=true note="manual image rebuild of the candidate: no build of the same source is reused (force_rebuild)"
+          fi
+          if [[ "$EVENT" == push && "$REF_TYPE" == branch && ( "$GITHUB_REF_NAME" == main || "$GITHUB_REF_NAME" == dev ) && "$checks" == true ]]; then outside=true; fi
+          if [[ "$EVENT" == push && "$REF_TYPE" == branch && "$GITHUB_REF_NAME" == main ]]; then
+            git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/dev || { echo "::error::main moves only to a commit on dev (contexts/lane/branch/app-branches.yaml)"; exit 1; }
+          fi
+          if [[ "$GITHUB_REF" == refs/heads/dev ]]; then images=false push=false note="dev images build locally"; fi
+          if [[ "$sonar" == off ]]; then outside=false; fi
+          { echo "checks=$checks"; echo "images=$images"; echo "push=$push"; echo "full=$full"; echo "release=$release"; echo "ci_run=$ci_run"; echo "sonar=$sonar"; echo "codecov=$codecov"; echo "outside=$outside"; } >> "$GITHUB_OUTPUT"
+          echo "plan: $note" >> "$GITHUB_STEP_SUMMARY"
+
+  fast:
+    needs: plan
+    if: ${{ needs.plan.outputs.checks == 'true' }}
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: deps
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node22-modules-${{ hashFiles('package-lock.json') }}
+      # The build cache is restored in every job and saved by the build job always (build-cache-save.yml), keyed by the lockfile and the run.
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            .turbo
+            fe/apps/*/.next/cache
+          key: ${{ runner.os }}-node22-build-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-node22-build-${{ hashFiles('package-lock.json') }}-
+            ${{ runner.os }}-node22-build-
+      - run: npm ci --ignore-scripts
+        if: steps.deps.outputs.cache-hit != 'true'
+      - name: production dependency audit
+        run: npx --no-install starci app audit --omit-dev --level=high
+      # A digest the registry no longer holds fails here; a rebuilt tag or a registry that does not answer only warns.
+      - name: pinned images are still in their registries
+        run: npx --no-install starci app images verify
+      - name: format
+        run: npx --no-install starci app check --gate format --env prod
+      - name: boot proof
+        run: npx --no-install starci app ci boot
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+      - name: typecheck
+        run: npm run typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+
+  lint:
+    needs: plan
+    if: ${{ needs.plan.outputs.checks == 'true' }}
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [be, fe]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: deps
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node22-modules-${{ hashFiles('package-lock.json') }}
+      # The build cache is restored in every job and saved by the build job always (build-cache-save.yml), keyed by the lockfile and the run.
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            .turbo
+            fe/apps/*/.next/cache
+          key: ${{ runner.os }}-node22-build-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-node22-build-${{ hashFiles('package-lock.json') }}-
+            ${{ runner.os }}-node22-build-
+      - run: npm ci --ignore-scripts
+        if: steps.deps.outputs.cache-hit != 'true'
+      - name: lint baseline
+        shell: bash
+        env:
+          BASE_BRANCH: ${{ github.base_ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base="origin/$DEFAULT_BRANCH"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            base="origin/$BASE_BRANCH"
+          elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            base=$(git describe --tags --abbrev=0 "$GITHUB_REF^" 2>/dev/null) || base="origin/$DEFAULT_BRANCH"
+          elif [[ "$GITHUB_EVENT_NAME" == push && -n "$BEFORE" && ! "$BEFORE" =~ ^0+$ ]]; then
+            base="$BEFORE"
+          fi
+          echo "STARCI_BASE_REF=$base" >> "$GITHUB_ENV"
+      - name: build the lint inputs
+        run: npm run codegen --silent
+      - name: lint with Sonar import
+        run: npx --no-install starci app check --gate lint --side ${{ matrix.side }} --out reports/lint.${{ matrix.side }}.sonar.json
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always() && hashFiles(format('reports/lint.{0}.sonar.json', matrix.side)) != ''
+        with:
+          name: sonar-lint-${{ matrix.side }}
+          path: reports/lint.${{ matrix.side }}.sonar.json
+
+  test:
+    needs: plan
+    if: ${{ needs.plan.outputs.checks == 'true' }}
+    timeout-minutes: 25
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: deps
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node22-modules-${{ hashFiles('package-lock.json') }}
+      # The build cache is restored in every job and saved by the build job always (build-cache-save.yml), keyed by the lockfile and the run.
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            .turbo
+            fe/apps/*/.next/cache
+          key: ${{ runner.os }}-node22-build-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-node22-build-${{ hashFiles('package-lock.json') }}-
+            ${{ runner.os }}-node22-build-
+      - run: npm ci --ignore-scripts
+        if: steps.deps.outputs.cache-hit != 'true'
+      - name: Jest cache restore
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .jest-cache
+          key: ${{ runner.os }}-node22-jest-${{ hashFiles('package-lock.json') }}-shard${{ matrix.shard }}-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-node22-jest-${{ hashFiles('package-lock.json') }}-shard${{ matrix.shard }}-
+            ${{ runner.os }}-node22-jest-${{ hashFiles('package-lock.json') }}-
+      # A shard (STARCI_COVERAGE_SHARD=1, the jest preset) measures only the files its specs load, without the per-file threshold, and writes istanbul
+      # JSON; the coverage job merges the shards by source location and proves the coverage tiers and the per-file floor on the merged report. The shard count never exceeds what the unit specs fill.
+      - name: unit
+        run: npm test -- --ci --forceExit --cacheDirectory .jest-cache --shard=${{ matrix.shard }}/6
+        env:
+          STARCI_COVERAGE_SHARD: "1"
+      - name: Jest cache save
+        if: always()
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .jest-cache
+          key: ${{ runner.os }}-node22-jest-${{ hashFiles('package-lock.json') }}-shard${{ matrix.shard }}-${{ github.run_id }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always() && hashFiles('be/coverage/coverage-final.json') != ''
+        with:
+          name: coverage-shard-${{ matrix.shard }}
+          path: be/coverage/coverage-final.json
+
+  coverage:
+    needs: [plan, test]
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    # Codecov OIDC authentication requires a job-scoped identity token.
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: deps
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node22-modules-${{ hashFiles('package-lock.json') }}
+      # The build cache is restored in every job and saved by the build job always (build-cache-save.yml), keyed by the lockfile and the run.
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            .turbo
+            fe/apps/*/.next/cache
+          key: ${{ runner.os }}-node22-build-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-node22-build-${{ hashFiles('package-lock.json') }}-
+            ${{ runner.os }}-node22-build-
+      - run: npm ci --ignore-scripts
+        if: steps.deps.outputs.cache-hit != 'true'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: coverage-shard-*
+          path: be/coverage/shards
+      - name: merge coverage
+        run: npx --no-install starci app coverage merge --out be/coverage/lcov.info be/coverage/shards
+      - name: coverage proof
+        run: npx starci app coverage verify be/coverage/lcov.info
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always() && hashFiles('be/coverage/lcov.info') != ''
+        with:
+          name: coverage-lcov
+          path: be/coverage/lcov.info
+      - name: coverage upload
+        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5.5.5
+        if: ${{ !cancelled() && (needs.plan.outputs.full == 'true' || needs.plan.outputs.codecov == 'report') }}
+        with:
+          use_oidc: true
+          files: be/coverage/lcov.info
+          disable_search: true
+          fail_ci_if_error: true
+
+  build:
+    needs: plan
+    if: ${{ needs.plan.outputs.checks == 'true' }}
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: deps
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node22-modules-${{ hashFiles('package-lock.json') }}
+      # The build cache is restored in every job and saved by the build job always (build-cache-save.yml), keyed by the lockfile and the run.
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            .turbo
+            fe/apps/*/.next/cache
+          key: ${{ runner.os }}-node22-build-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-node22-build-${{ hashFiles('package-lock.json') }}-
+            ${{ runner.os }}-node22-build-
+      - run: npm ci --ignore-scripts
+        if: steps.deps.outputs.cache-hit != 'true'
+      - name: build be
+        run: npm run build:be
+      - name: build fe
+        run: npm run build:fe
+        env:
+          NEXT_PUBLIC_API_URL: "https://api.example.example.invalid"
+          NEXT_PUBLIC_SITE_URL: "https://example.example.invalid"
+          NEXT_PUBLIC_STATICS_URL: "https://storage.example.example.invalid/example-prod-app/statics"
+      - name: build cache save
+        if: always()
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            .turbo
+            fe/apps/*/.next/cache
+          key: ${{ runner.os }}-node22-build-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
+      - name: database migration checks
+        run: npm run db:lint && npx starci app db drift
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+
+  sonar:
+    needs: [plan, lint, coverage]
+    if: ${{ needs.plan.outputs.full == 'true' || needs.plan.outputs.sonar == 'report' || needs.plan.outputs.outside == 'true' }}
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: deps
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node22-modules-${{ hashFiles('package-lock.json') }}
+      # The build cache is restored in every job and saved by the build job always (build-cache-save.yml), keyed by the lockfile and the run.
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            .turbo
+            fe/apps/*/.next/cache
+          key: ${{ runner.os }}-node22-build-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-node22-build-${{ hashFiles('package-lock.json') }}-
+            ${{ runner.os }}-node22-build-
+      - run: npm ci --ignore-scripts
+        if: steps.deps.outputs.cache-hit != 'true'
+      - name: Sonar token
+        if: ${{ !cancelled() && (needs.plan.outputs.full == 'true' || needs.plan.outputs.sonar == 'report' || needs.plan.outputs.outside == 'true') }}
+        run: |
+          if [ -z "$SONAR_TOKEN" ]; then echo "::error::SONAR_TOKEN is not set: Sonar is required, so a missing token fails this job (secret SONAR_TOKEN)"; exit 1; fi
+          if [ -z "$SONAR_HOST_URL" ]; then echo "::error::SONAR_HOST_URL is not set: the declared analysis endpoint is required"; exit 1; fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: ${{ !cancelled() && (needs.plan.outputs.full == 'true' || needs.plan.outputs.sonar == 'report' || needs.plan.outputs.outside == 'true') }}
+        with:
+          name: coverage-lcov
+          path: be/coverage
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: ${{ !cancelled() && (needs.plan.outputs.full == 'true' || needs.plan.outputs.sonar == 'report' || needs.plan.outputs.outside == 'true') }}
+        with:
+          pattern: sonar-lint-*
+          path: reports
+          merge-multiple: true
+      - name: merge Sonar lint reports
+        if: ${{ !cancelled() && (needs.plan.outputs.full == 'true' || needs.plan.outputs.sonar == 'report' || needs.plan.outputs.outside == 'true') }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const files = ['reports/lint.be.sonar.json', 'reports/lint.fe.sonar.json'];
+          const reports = files.filter(file => fs.existsSync(file)).map(file => JSON.parse(fs.readFileSync(file, 'utf8')));
+          const rules = [...new Map(reports.flatMap(report => report.rules).map(rule => [rule.id, rule])).values()];
+          const issues = reports.flatMap(report => report.issues);
+          fs.mkdirSync('reports', { recursive: true });
+          fs.writeFileSync('reports/lint.sonar.json', JSON.stringify({ rules, issues }, null, 2) + '\n');
+          NODE
+      - uses: SonarSource/sonarqube-scan-action@c7ee0f9df90b7aa20e8dcf9695dcfe2e7da5b4f2 # v7.2.1
+        if: ${{ !cancelled() && (needs.plan.outputs.full == 'true' || needs.plan.outputs.sonar == 'report' || needs.plan.outputs.outside == 'true') }}
+      - uses: SonarSource/sonarqube-quality-gate-action@7a5fffe8e523c40e0c740b6bc2712ab503e52efa # v1.2.1
+        if: ${{ !cancelled() && (needs.plan.outputs.full == 'true' || (needs.plan.outputs.outside == 'true' && needs.plan.outputs.sonar != 'report')) }}
+        timeout-minutes: 10
+
+  images:
+    needs: plan
+    if: ${{ needs.plan.outputs.images == 'true' }}
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/images.yml
+    with:
+      push: ${{ needs.plan.outputs.push == 'true' }}
+      release: ${{ needs.plan.outputs.release == 'true' }}
+      force_rebuild: ${{ inputs.force_rebuild == true }}
+
+  verdict:
+    needs: [plan, fast, lint, test, coverage, build, images, sonar]
+    if: ${{ always() }}
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: verdict
+        shell: bash
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          CHECKS: ${{ needs.plan.outputs.checks }}
+          IMAGES: ${{ needs.plan.outputs.images }}
+          FULL: ${{ needs.plan.outputs.full }}
+          SONAR: ${{ needs.plan.outputs.sonar }}
+          OUTSIDE: ${{ needs.plan.outputs.outside }}
+          RELEASE: ${{ needs.plan.outputs.release }}
+        run: |
+          set -euo pipefail
+          fail=0
+          expect() {
+            got=$(jq -r --arg job "$1" '.[$job].result' <<<"$NEEDS")
+            case "$2" in
+              success) [[ "$got" == success ]] || { echo "::error::job $1 is $got, expected success"; fail=1; } ;;
+              idle) [[ "$got" != success && "$got" != failure && "$got" != cancelled ]] || { echo "::error::job $1 ran ($got) where the plan left it out"; fail=1; } ;;
+            esac
+          }
+          expect plan success
+          if [[ "$CHECKS" == true ]]; then want=success; else want=idle; fi
+          for job in fast lint test coverage build; do expect "$job" "$want"; done
+          if [[ "$IMAGES" == true ]]; then expect images success; else expect images idle; fi
+          if [[ "$CHECKS" == true && ( "$FULL" == true || "$SONAR" == report || "$OUTSIDE" == true ) ]]; then expect sonar success; else expect sonar idle; fi
+          # No environment declares deploy.auto, so no run of this workflow deploys; the summary says so, so a missing deploy is never mistaken for a skipped one.
+          echo "deploy: none, no environment declares deploy.auto (it is rolled by starci app stack deploy)" >> "$GITHUB_STEP_SUMMARY"
+          exit "$fail"

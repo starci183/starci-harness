@@ -1,0 +1,40 @@
+{
+  "name": "@example/web",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "dev": "next dev",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@apollo/client": "4.1.6",
+    "@heroicons/react": "2.2.0",
+    "@heroui/react": "3.2.9",
+    "@heroui/styles": "3.2.9",
+    "@hookform/resolvers": "5.4.0",
+    "@reduxjs/toolkit": "2.11.2",
+    "@starci/auth": "0.9.6",
+    "@starci/grammar": "0.64.138",
+    "@starci/heroicons": "0.5.3",
+    "@starci/next-data": "0.2.4",
+    "@starci/next-i18n": "0.1.4",
+    "@xyflow/react": "12.11.6",
+    "axios": "1.23.0",
+    "dayjs": "1.11.21",
+    "graphql": "16.14.2",
+    "next": "16.4.5",
+    "next-intl": "4.13.6",
+    "next-themes": "0.4.6",
+    "react": "19.2.3",
+    "react-aria-components": "1.23.0",
+    "react-dom": "19.2.3",
+    "react-hook-form": "7.77.0",
+    "react-redux": "9.2.0",
+    "superjson": "2.2.6",
+    "swr": "2.4.2",
+    "zod": "4.6.7",
+    "zustand": "5.0.12"
+  }
+}

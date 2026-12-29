@@ -1,0 +1,47 @@
+directive @inputBounds(version: Int = 1, maxLength: Int, maxItems: Int, min: Float, max: Float, itemMaxLength: Int, itemMaxItems: Int, itemMin: Float, itemMax: Float) on INPUT_FIELD_DEFINITION
+
+input CreateTaskInput {
+  id: ID! @inputBounds(maxLength: 36)
+  title: String! @inputBounds(maxLength: 120)
+}
+
+input DeleteTaskInput {
+  id: ID! @inputBounds(maxLength: 36)
+}
+
+type Mutation {
+  createTask(input: CreateTaskInput!): Task!
+  deleteTask(input: DeleteTaskInput!): Boolean!
+  updateTask(input: UpdateTaskInput!): Task!
+}
+
+input PageArgs {
+  after: String @inputBounds(maxLength: 256)
+  first: Int! @inputBounds(min: 1, max: 100)
+}
+
+type PageInfo {
+  endCursor: String
+  hasNextPage: Boolean!
+}
+
+type Query {
+  tasks(input: PageArgs!): TaskConnection!
+}
+
+type Task {
+  done: Boolean!
+  id: ID!
+  title: String!
+}
+
+type TaskConnection {
+  nodes: [Task!]!
+  pageInfo: PageInfo!
+}
+
+input UpdateTaskInput {
+  done: Boolean!
+  id: ID! @inputBounds(maxLength: 36)
+  title: String! @inputBounds(maxLength: 120)
+}

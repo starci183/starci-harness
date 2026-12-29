@@ -65,6 +65,7 @@
 - What does harness slot root.config-example hold? `contexts/hfs/harness-slot/root.config-example.yaml`
 - What does harness slot root.contributing hold? `contexts/hfs/harness-slot/root.contributing.yaml`
 - What does harness slot root.declaration hold? `contexts/hfs/harness-slot/root.declaration.yaml`
+- What does harness slot root.example hold? `contexts/hfs/harness-slot/root.example.yaml`
 - What does harness slot root.git-meta hold? `contexts/hfs/harness-slot/root.git-meta.yaml`
 - What does harness slot root.license hold? `contexts/hfs/harness-slot/root.license.yaml`
 - What does harness slot root.readme hold? `contexts/hfs/harness-slot/root.readme.yaml`

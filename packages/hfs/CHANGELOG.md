@@ -5,6 +5,7 @@ Earlier release notes are in Git at `85624cbbe`.
 ## 6.18.116 - 2026-12-29
 
 - Fixed: test suite YAML metadata adds no code exclusion patterns. App follow-up: none.
+- Changed: declare the root example app in the harness slots. App follow-up: none.
 
 ## 6.18.115 - 2026-12-29
 

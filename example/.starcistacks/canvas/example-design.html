@@ -1,0 +1,621 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>example · Công việc của tôi</title>
+<style>/* generated from fe/apps/web/src/modules/brand/brand.css (sha256 cf45e62055357e280e4d3c117712ca3cbabe0c01b4b86e23a926eddfa9fc6b7e): do not edit; after a brand change run `node node_modules/@starci/hfs/runtime/scripts/hfs/canvas-tokens.mjs` */
+/* The scaffold's neutral brand layer; replace these values through the brand workflow. */
+:root,
+.light,
+.dark {
+    --accent: #0d9488;
+    --accent-foreground: #051817;
+}
+
+:root,
+.light {
+    --info-soft: #ccf3ef;
+    --info-soft-foreground: #0b5c54;
+}
+
+.dark {
+    --info-soft: #0d3b37;
+    --info-soft-foreground: #7fe0d4;
+}
+
+/* design canvas (skills/design, contexts/media/canvas/files.yaml): the grey board, labelled frames and the yellow notes that hold each screen's explain.md. The lead copies it into the app's .starcistacks/canvas/. */
+.board{background:#efefef;padding:32px 24px 48px}
+.page{margin:0 0 56px}
+.page>h2{font-size:20px;font-weight:600;margin:0 0 4px;color:#171717}
+.page>.pid{font:12px/1.4 ui-monospace,Menlo,monospace;color:#737373;margin:0 0 6px}
+.page>.status{display:inline-block;font-size:12px;border-radius:999px;padding:2px 10px;background:#faeeda;color:#633806;margin:0 0 16px}
+.row{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.frame{flex:none}
+.frame>.lbl{font-size:12px;color:#525252;margin:0 0 6px}
+.frame>.scr{background:#fff;border:1px solid #e5e5e5;box-shadow:0 1px 2px rgba(0,0,0,.04);overflow:hidden;position:relative}
+.w1440{width:1440px}.w390{width:390px}
+.zoom{zoom:.5}               /* desktop frames are drawn at real px, shown at 50% */
+.note{width:420px;background:#fdf1a7;padding:14px 16px;font-size:15px;line-height:1.55;color:#2b2b2b;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.note b{font-weight:600}
+.index{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #e5e5e5;padding:10px 24px;display:flex;gap:8px;flex-wrap:wrap}
+.index a{font-size:13px;color:#404040;text-decoration:none;border:1px solid #e5e5e5;border-radius:999px;padding:3px 12px}
+@media (max-width:700px){.board{padding:16px}.note{width:100%}}
+.note>.fm{font:12px/1.4 ui-monospace,Menlo,monospace;color:#6b5a00;margin:0 0 8px}
+.note>.intro{margin:0 0 8px}
+.note>h4{font-size:15px;font-weight:600;margin:12px 0 4px}
+.note>p{margin:0 0 4px}
+/* AppHomePage uses the light tokens from @starci/grammar/core/theme.css,
+   the HeroUI backdrop and the app's generated brand layer. */
+.scr{--control:40px;--backdrop:rgba(0,0,0,.5);
+        --background: oklch(97.02% 0 0);
+        --foreground: oklch(21.03% 0.0059 285.89);
+        --surface: oklch(100% 0 0);
+        --muted: oklch(52% 0.0138 285.94);
+        --separator: oklch(92% 0.004 286.32);
+        --danger: oklch(65.32% 0.2328 25.74);
+        --danger-foreground: oklch(99.11% 0 0);
+        --default: oklch(94% 0.001 286.375);
+        --default-foreground: var(--foreground);
+        --fill: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+        --font-sans: "Inter", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
+        --overlay-shadow: 0 2px 8px 0 oklch(0% 0 0 / 0.06), 0 -6px 12px 0 oklch(0% 0 0 / 0.03), 0 14px 28px 0 oklch(0% 0 0 / 0.08);
+        --surface-shadow: 0 0 0 1px oklch(0% 0 0 / 0.04), 0 1px 2px 0 oklch(0% 0 0 / 0.04);
+}
+.frame>.scr{background:var(--background);color:var(--foreground);font:16px/1.5 var(--font-sans);min-height:900px}
+.frame>.w390{--control:44px;min-height:844px}
+.scr *{box-sizing:border-box}
+.topbar{height:64px;display:flex;align-items:center;padding:0 24px;border-bottom:1px solid var(--separator);font-size:15px;font-weight:600}
+.content{width:min(72ch,100%);margin:auto;padding:32px 24px}
+.w390 .topbar,.w390 .content{padding-inline:16px}
+.content h1{font-size:24px;line-height:32px;margin:0 0 24px;font-weight:600}
+.section-head,.list-row,.decision,.session{display:flex;align-items:center;gap:8px}
+.section-head{min-height:var(--control);font-size:14px;font-weight:500;justify-content:space-between;margin-bottom:12px}
+.list{border-radius:16px;background:var(--surface);box-shadow:var(--surface-shadow);padding:4px 16px}
+.list-row{padding:12px 0;position:relative}
+.list-row+.list-row{border-top:1px solid var(--separator)}
+.list-row .copy{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}
+.muted{font-size:14px;color:var(--muted);font-weight:400}
+.btn{height:var(--control);border-radius:999px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;background:var(--default);color:var(--default-foreground);font-size:14px;font-weight:500}
+.btn.primary{color:var(--accent-foreground);background:var(--accent)}
+.btn.danger{color:var(--danger-foreground);background:var(--danger)}
+.btn.focus{outline:2px solid var(--accent);outline-offset:2px}
+.btn.icon{background:none;width:var(--control);padding:0}
+.btn.pending{position:relative;color:transparent}
+.pending:after{content:"";position:absolute;height:16px;width:16px;border-radius:50%;border:2px solid var(--foreground);border-top-color:transparent}
+.caption{margin-top:16px;text-align:center}
+.doors{display:grid;gap:12px;margin:32px 0 20px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.session{gap:16px;font-size:14px;flex-wrap:wrap}
+.guide{margin-top:20px}
+.bone{height:16px;border-radius:6px;background:var(--default);width:65%}
+.bone+.bone{height:12px;margin-top:8px;width:35%}
+.bone.pill{height:var(--control);width:110px;border-radius:999px}
+.empty{text-align:center;padding:40px 0}
+.mark{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;margin:0 auto 12px;background:var(--default)}
+.failed .mark{color:var(--danger);background:color-mix(in oklab,var(--danger) 10%,var(--surface))}
+.empty .btn{margin-top:16px}
+.menu,.dialog,.toast{background:var(--surface);box-shadow:var(--overlay-shadow);border-radius:16px;font-size:14px}
+.menu{position:absolute;right:0;top:calc(50% + var(--control)/2);z-index:1;width:166px;padding:6px}
+.menu>div{display:flex;align-items:center;height:var(--control);padding-inline:12px}
+.menu>div:first-child{background:var(--fill);border-radius:10px}
+.negative,.invalid,.toast{color:var(--danger)}
+.layer{position:absolute;inset:0;display:grid;place-items:center;background:var(--backdrop);padding:16px}
+.dialog{width:min(100%,420px);padding:24px}
+.dialog h3{font-size:18px;font-weight:600;margin:0 0 20px}
+.input{display:flex;align-items:center;background:var(--fill);padding:0 12px;height:var(--control);border-radius:12px;color:var(--foreground);margin:6px 0}
+.invalid .input{box-shadow:inset 0 0 0 1px var(--danger)}
+.decision{justify-content:flex-end;margin-top:24px}
+.toast{position:absolute;bottom:24px;right:16px;max-width:calc(100% - 32px);padding:16px;display:flex;align-items:center;gap:16px;font-weight:500}
+.page{scroll-margin-top:140px}
+.note{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+@media(min-width:1100px) and (max-width:1800px){.row .note{width:100%;columns:2;column-gap:32px}.note>h4{break-after:avoid}}
+
+:root{color-scheme:light}html,body{margin:0;background:#fff;font-family:Inter,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:light}}:root[data-theme="dark"]{color-scheme:light}
+</style></head><body><nav class="index"><a href="#home-signed-in">Danh sách</a><a href="#home-signed-in-empty">Chưa có việc</a><a href="#home-signed-in-loading">Đang tải</a><a href="#home-signed-in-error">Lỗi tải danh sách</a><a href="#home-signed-in-editing">Kiểm tra tên</a><a href="#home-signed-in-create">Thêm công việc</a><a href="#home-signed-in-menu">Thao tác trên một việc</a><a href="#home-signed-in-confirm">Xác nhận xóa</a><a href="#home-signed-in-pending">Đang cập nhật</a><a href="#home-signed-in-refused">Chưa lưu được</a><a href="#home-signed-in-more">Tải thêm</a><a href="#home-signed-in-more-error">Lỗi tải thêm</a></nav><main class="board"><section class="page" id="home-signed-in" data-pid="home/signed-in" data-route="/" data-title="Danh sách">
+<h2>Trang chủ, danh sách</h2>
+<div class="pid">gallery: home/signed-in</div><div class="status">Bản vẽ, chờ duyệt</div>
+<div class="row">
+<div class="frame"><div class="lbl">Trang chủ, danh sách · 1440</div><div class="scr w1440 zoom">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi<span class="btn">Thêm công việc</span></div>
+<div class="list"><div class="list-row"><div class="copy">Gửi báo giá cho chị Hạnh<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Chốt lịch giao hàng sáng thứ Sáu<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Kiểm tra số lượng hộp giấy còn lại trong kho<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đặt in nhãn mới<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đối chiếu hóa đơn tháng này<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+</div></div>
+<div class="frame"><div class="lbl">Trang chủ, danh sách · 390</div><div class="scr w390">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi<span class="btn">Thêm công việc</span></div>
+<div class="list"><div class="list-row"><div class="copy">Gửi báo giá cho chị Hạnh<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Chốt lịch giao hàng sáng thứ Sáu<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Kiểm tra số lượng hộp giấy còn lại trong kho<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đặt in nhãn mới<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đối chiếu hóa đơn tháng này<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+</div></div>
+<div class="note">
+<div class="fm">title: Danh sách · route: / · area: home</div>
+<p class="intro">Mục tiêu: Quản lý công việc của mình sau khi đăng nhập. Thao tác: cần API: tasks, createTask, updateTask, deleteTask. authClient.signOut kết thúc phiên. Bố cục: Một cột, tên và trạng thái chung một dòng việc để dễ đối chiếu. Nút chính: Thêm công việc. Lọc: Không có, việc mới nhất đứng trước. Khác bản hiện tại: Thêm, đổi tên, hoàn thành, mở lại và xóa việc cá nhân. Lưu ý xung đột: Không có.</p>
+<h4>Trang chủ</h4>
+<p>Vì sao: Người dùng nhận ra ứng dụng và biết đang ở đâu.</p>
+<p>Luật: page-header.choose.head:page</p>
+<p>Grammar: WorkspaceShell, TopBar, Page measure=reading, header.breadcrumbs=root</p>
+<h4>Việc cá nhân</h4>
+<p>Vì sao: Tên và tình trạng đi cùng nhau. Lệnh thường dùng hiện trên từng dòng, đổi tên và xóa nằm trong menu.</p>
+<p>Luật: list-table.choose.role:list, menu.choose.placement:visible, menu.choose.placement:overflow</p>
+<p>Grammar: Section kind=list, action Button border, items với title, description, action và menu</p>
+<h4>Tài khoản và hướng dẫn</h4>
+<p>Vì sao: Người dùng kiểm tra đúng tài khoản và có thể đăng xuất. Giữ các liên kết và hướng dẫn của trang chủ.</p>
+<p>Luật: button.choose.role:link, button.choose.role:text</p>
+<p>Grammar: Link, Text, Button và Dialog.trigger</p>
+</div></div>
+</section>
+
+<section class="page" id="home-signed-in-empty" data-pid="home/signed-in-empty" data-route="/" data-title="Chưa có việc">
+<h2>Trang chủ, chưa có việc</h2>
+<div class="pid">gallery: home/signed-in-empty</div><div class="status">Bản vẽ, chờ duyệt</div>
+<div class="row">
+<div class="frame"><div class="lbl">Trang chủ, chưa có việc · 1440</div><div class="scr w1440 zoom">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi</div>
+<div class="empty"><div class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h.5M3 12h.5M3 18h.5"/></svg></div>Chưa có công việc nào<div><span class="btn primary">Thêm công việc</span></div></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+</div></div>
+<div class="frame"><div class="lbl">Trang chủ, chưa có việc · 390</div><div class="scr w390">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi</div>
+<div class="empty"><div class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h.5M3 12h.5M3 18h.5"/></svg></div>Chưa có công việc nào<div><span class="btn primary">Thêm công việc</span></div></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+</div></div>
+<div class="note">
+<div class="fm">title: Chưa có việc · route: / · area: home</div>
+<p class="intro">Mục tiêu: Quản lý công việc của mình sau khi đăng nhập. Thao tác: cần API: tasks, createTask, updateTask, deleteTask. authClient.signOut kết thúc phiên. Bố cục: Một cột, tên và trạng thái chung một dòng việc để dễ đối chiếu. Nút chính: Thêm công việc. Lọc: Không có, việc mới nhất đứng trước. Khác bản hiện tại: Thêm, đổi tên, hoàn thành, mở lại và xóa việc cá nhân. Lưu ý xung đột: Không có.</p>
+<h4>Trang chủ</h4>
+<p>Vì sao: Người dùng nhận ra ứng dụng và biết đang ở đâu.</p>
+<p>Luật: page-header.choose.head:page</p>
+<p>Grammar: WorkspaceShell, TopBar, Page measure=reading, header.breadcrumbs=root</p>
+<h4>Việc đầu tiên</h4>
+<p>Vì sao: Người dùng cần một lối để thêm việc ngay tại chỗ trống.</p>
+<p>Luật: empty-state.choose.cause:empty</p>
+<p>Grammar: Section.empty, EmptyNotice.action, Button primary</p>
+<h4>Tài khoản và hướng dẫn</h4>
+<p>Vì sao: Người dùng kiểm tra đúng tài khoản và có thể đăng xuất. Giữ các liên kết và hướng dẫn của trang chủ.</p>
+<p>Luật: button.choose.role:link, button.choose.role:text</p>
+<p>Grammar: Link, Text, Button và Dialog.trigger</p>
+</div></div>
+</section>
+
+<section class="page" id="home-signed-in-loading" data-pid="home/signed-in-loading" data-route="/" data-title="Đang tải">
+<h2>Trang chủ, đang tải</h2>
+<div class="pid">gallery: home/signed-in-loading</div><div class="status">Bản vẽ, chờ duyệt</div>
+<div class="row">
+<div class="frame"><div class="lbl">Trang chủ, đang tải · 1440</div><div class="scr w1440 zoom">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi<div class="bone pill"></div></div>
+<div class="list"><div class="list-row"><div class="copy"><div class="bone"></div><div class="bone"></div></div><div class="bone pill"></div></div><div class="list-row"><div class="copy"><div class="bone"></div><div class="bone"></div></div><div class="bone pill"></div></div><div class="list-row"><div class="copy"><div class="bone"></div><div class="bone"></div></div><div class="bone pill"></div></div></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+</div></div>
+<div class="frame"><div class="lbl">Trang chủ, đang tải · 390</div><div class="scr w390">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi<div class="bone pill"></div></div>
+<div class="list"><div class="list-row"><div class="copy"><div class="bone"></div><div class="bone"></div></div><div class="bone pill"></div></div><div class="list-row"><div class="copy"><div class="bone"></div><div class="bone"></div></div><div class="bone pill"></div></div><div class="list-row"><div class="copy"><div class="bone"></div><div class="bone"></div></div><div class="bone pill"></div></div></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+</div></div>
+<div class="note">
+<div class="fm">title: Đang tải · route: / · area: home</div>
+<p class="intro">Mục tiêu: Quản lý công việc của mình sau khi đăng nhập. Thao tác: cần API: tasks, createTask, updateTask, deleteTask. authClient.signOut kết thúc phiên. Bố cục: Một cột, tên và trạng thái chung một dòng việc để dễ đối chiếu. Nút chính: Thêm công việc. Lọc: Không có, việc mới nhất đứng trước. Khác bản hiện tại: Thêm, đổi tên, hoàn thành, mở lại và xóa việc cá nhân. Lưu ý xung đột: Không có.</p>
+<h4>Trang chủ</h4>
+<p>Vì sao: Người dùng nhận ra ứng dụng và biết đang ở đâu.</p>
+<p>Luật: page-header.choose.head:page</p>
+<p>Grammar: WorkspaceShell, TopBar, Page measure=reading, header.breadcrumbs=root</p>
+<h4>Đợi danh sách</h4>
+<p>Vì sao: Tách lúc chưa nhận dữ liệu khỏi danh sách đã đọc và rỗng.</p>
+<p>Luật: loading.choose.situation:first-load</p>
+<p>Grammar: Section kind=list isLoading, giữ nguyên tiêu đề</p>
+<h4>Tài khoản và hướng dẫn</h4>
+<p>Vì sao: Người dùng kiểm tra đúng tài khoản và có thể đăng xuất. Giữ các liên kết và hướng dẫn của trang chủ.</p>
+<p>Luật: button.choose.role:link, button.choose.role:text</p>
+<p>Grammar: Link, Text, Button và Dialog.trigger</p>
+</div></div>
+</section>
+
+<section class="page" id="home-signed-in-error" data-pid="home/signed-in-error" data-route="/" data-title="Lỗi tải danh sách">
+<h2>Trang chủ, lỗi tải danh sách</h2>
+<div class="pid">gallery: home/signed-in-error</div><div class="status">Bản vẽ, chờ duyệt</div>
+<div class="row">
+<div class="frame"><div class="lbl">Trang chủ, lỗi tải danh sách · 1440</div><div class="scr w1440 zoom">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi</div>
+<div class="empty failed"><div class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17v.1"/></svg></div>Chưa tải được công việc<div><span class="btn">Thử lại</span></div></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+</div></div>
+<div class="frame"><div class="lbl">Trang chủ, lỗi tải danh sách · 390</div><div class="scr w390">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi</div>
+<div class="empty failed"><div class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17v.1"/></svg></div>Chưa tải được công việc<div><span class="btn">Thử lại</span></div></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+</div></div>
+<div class="note">
+<div class="fm">title: Lỗi tải danh sách · route: / · area: home</div>
+<p class="intro">Mục tiêu: Quản lý công việc của mình sau khi đăng nhập. Thao tác: cần API: tasks, createTask, updateTask, deleteTask. authClient.signOut kết thúc phiên. Bố cục: Một cột, tên và trạng thái chung một dòng việc để dễ đối chiếu. Nút chính: Thử lại. Lọc: Không có, việc mới nhất đứng trước. Khác bản hiện tại: Thêm, đổi tên, hoàn thành, mở lại và xóa việc cá nhân. Lưu ý xung đột: Không có.</p>
+<h4>Trang chủ</h4>
+<p>Vì sao: Người dùng nhận ra ứng dụng và biết đang ở đâu.</p>
+<p>Luật: page-header.choose.head:page</p>
+<p>Grammar: WorkspaceShell, TopBar, Page measure=reading, header.breadcrumbs=root</p>
+<h4>Thử lại</h4>
+<p>Vì sao: Chỉ yêu cầu đọc danh sách bị lỗi. Giữ thông tin phiên và cho phép đọc lại.</p>
+<p>Luật: empty-state.choose.cause:failed</p>
+<p>Grammar: Section.error, EmptyNotice isError, Button border</p>
+<h4>Tài khoản và hướng dẫn</h4>
+<p>Vì sao: Người dùng kiểm tra đúng tài khoản và có thể đăng xuất. Giữ các liên kết và hướng dẫn của trang chủ.</p>
+<p>Luật: button.choose.role:link, button.choose.role:text</p>
+<p>Grammar: Link, Text, Button và Dialog.trigger</p>
+</div></div>
+</section>
+
+<section class="page" id="home-signed-in-editing" data-pid="home/signed-in-editing" data-route="/" data-title="Kiểm tra tên">
+<h2>Trang chủ, kiểm tra tên</h2>
+<div class="pid">gallery: home/signed-in-editing</div><div class="status">Bản vẽ, chờ duyệt</div>
+<div class="row">
+<div class="frame"><div class="lbl">Trang chủ, kiểm tra tên · 1440</div><div class="scr w1440 zoom">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi<span class="btn">Thêm công việc</span></div>
+<div class="list"><div class="list-row"><div class="copy">Gửi báo giá cho chị Hạnh<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Chốt lịch giao hàng sáng thứ Sáu<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Kiểm tra số lượng hộp giấy còn lại trong kho<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đặt in nhãn mới<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đối chiếu hóa đơn tháng này<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+<div class="layer"><div class="dialog"><h3>Đổi tên công việc</h3><div class="invalid">Tên công việc<div class="input"></div>Nhập tên công việc từ 1 đến 120 ký tự.</div><div class="decision"><span class="btn">Hủy</span><span class="btn primary">Lưu</span></div></div></div></div></div>
+<div class="frame"><div class="lbl">Trang chủ, kiểm tra tên · 390</div><div class="scr w390">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi<span class="btn">Thêm công việc</span></div>
+<div class="list"><div class="list-row"><div class="copy">Gửi báo giá cho chị Hạnh<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Chốt lịch giao hàng sáng thứ Sáu<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Kiểm tra số lượng hộp giấy còn lại trong kho<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đặt in nhãn mới<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đối chiếu hóa đơn tháng này<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+<div class="layer"><div class="dialog"><h3>Đổi tên công việc</h3><div class="invalid">Tên công việc<div class="input"></div>Nhập tên công việc từ 1 đến 120 ký tự.</div><div class="decision"><span class="btn">Hủy</span><span class="btn primary">Lưu</span></div></div></div></div></div>
+<div class="note">
+<div class="fm">title: Kiểm tra tên · route: / · area: home</div>
+<p class="intro">Mục tiêu: Quản lý công việc của mình sau khi đăng nhập. Thao tác: cần API: tasks, createTask, updateTask, deleteTask. authClient.signOut kết thúc phiên. Bố cục: Một cột, tên và trạng thái chung một dòng việc để dễ đối chiếu. Nút chính: Lưu. Lọc: Không có, việc mới nhất đứng trước. Khác bản hiện tại: Thêm, đổi tên, hoàn thành, mở lại và xóa việc cá nhân. Lưu ý xung đột: Không có.</p>
+<h4>Trang chủ</h4>
+<p>Vì sao: Người dùng nhận ra ứng dụng và biết đang ở đâu.</p>
+<p>Luật: page-header.choose.head:page</p>
+<p>Grammar: WorkspaceShell, TopBar, Page measure=reading, header.breadcrumbs=root</p>
+<h4>Việc cá nhân</h4>
+<p>Vì sao: Tên và tình trạng đi cùng nhau. Lệnh thường dùng hiện trên từng dòng, đổi tên và xóa nằm trong menu.</p>
+<p>Luật: list-table.choose.role:list, menu.choose.placement:visible, menu.choose.placement:overflow</p>
+<p>Grammar: Section kind=list, action Button border, items với title, description, action và menu</p>
+<h4>Sửa tên</h4>
+<p>Vì sao: Báo ngay tại ô nhập khi tên sau khi bỏ khoảng trắng hai đầu nằm ngoài khoảng 1 đến 120 ký tự.</p>
+<p>Luật: dialog-drawer.choose.role:short, toast-alert.choose.owner:field</p>
+<p>Grammar: Dialog, Form, Input kind=text isInvalid errorMessage, footer Hủy và Lưu</p>
+<h4>Tài khoản và hướng dẫn</h4>
+<p>Vì sao: Người dùng kiểm tra đúng tài khoản và có thể đăng xuất. Giữ các liên kết và hướng dẫn của trang chủ.</p>
+<p>Luật: button.choose.role:link, button.choose.role:text</p>
+<p>Grammar: Link, Text, Button và Dialog.trigger</p>
+</div></div>
+</section>
+
+<section class="page" id="home-signed-in-create" data-pid="home/signed-in-create" data-route="/" data-title="Thêm công việc">
+<h2>Trang chủ, thêm công việc</h2>
+<div class="pid">gallery: home/signed-in-create</div><div class="status">Bản vẽ, chờ duyệt</div>
+<div class="row">
+<div class="frame"><div class="lbl">Trang chủ, thêm công việc · 1440</div><div class="scr w1440 zoom">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi<span class="btn">Thêm công việc</span></div>
+<div class="list"><div class="list-row"><div class="copy">Gửi báo giá cho chị Hạnh<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Chốt lịch giao hàng sáng thứ Sáu<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Kiểm tra số lượng hộp giấy còn lại trong kho<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đặt in nhãn mới<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đối chiếu hóa đơn tháng này<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+<div class="layer"><div class="dialog"><h3>Thêm công việc</h3><div class="field">Tên công việc<div class="input">Gọi lại cho anh Nam</div></div><div class="decision"><span class="btn">Hủy</span><span class="btn primary">Thêm</span></div></div></div></div></div>
+<div class="frame"><div class="lbl">Trang chủ, thêm công việc · 390</div><div class="scr w390">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi<span class="btn">Thêm công việc</span></div>
+<div class="list"><div class="list-row"><div class="copy">Gửi báo giá cho chị Hạnh<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Chốt lịch giao hàng sáng thứ Sáu<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Kiểm tra số lượng hộp giấy còn lại trong kho<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đặt in nhãn mới<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đối chiếu hóa đơn tháng này<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+<div class="layer"><div class="dialog"><h3>Thêm công việc</h3><div class="field">Tên công việc<div class="input">Gọi lại cho anh Nam</div></div><div class="decision"><span class="btn">Hủy</span><span class="btn primary">Thêm</span></div></div></div></div></div>
+<div class="note">
+<div class="fm">title: Thêm công việc · route: / · area: home</div>
+<p class="intro">Mục tiêu: Quản lý công việc của mình sau khi đăng nhập. Thao tác: cần API: tasks, createTask, updateTask, deleteTask. authClient.signOut kết thúc phiên. Bố cục: Một cột, tên và trạng thái chung một dòng việc để dễ đối chiếu. Nút chính: Thêm công việc. Lọc: Không có, việc mới nhất đứng trước. Khác bản hiện tại: Thêm, đổi tên, hoàn thành, mở lại và xóa việc cá nhân. Lưu ý xung đột: Không có.</p>
+<h4>Trang chủ</h4>
+<p>Vì sao: Người dùng nhận ra ứng dụng và biết đang ở đâu.</p>
+<p>Luật: page-header.choose.head:page</p>
+<p>Grammar: WorkspaceShell, TopBar, Page measure=reading, header.breadcrumbs=root</p>
+<h4>Việc cá nhân</h4>
+<p>Vì sao: Tên và tình trạng đi cùng nhau. Lệnh thường dùng hiện trên từng dòng, đổi tên và xóa nằm trong menu.</p>
+<p>Luật: list-table.choose.role:list, menu.choose.placement:visible, menu.choose.placement:overflow</p>
+<p>Grammar: Section kind=list, action Button border, items với title, description, action và menu</p>
+<h4>Tên việc mới</h4>
+<p>Vì sao: Việc mới chỉ cần một tên. Nhấn Enter gửi và chỉ đóng sau khi thêm thành công.</p>
+<p>Luật: dialog-drawer.choose.role:short, text-field.choose.role:line</p>
+<p>Grammar: Dialog, Form, Input kind=text, footer Button border và Button primary submit</p>
+<h4>Tài khoản và hướng dẫn</h4>
+<p>Vì sao: Người dùng kiểm tra đúng tài khoản và có thể đăng xuất. Giữ các liên kết và hướng dẫn của trang chủ.</p>
+<p>Luật: button.choose.role:link, button.choose.role:text</p>
+<p>Grammar: Link, Text, Button và Dialog.trigger</p>
+</div></div>
+</section>
+
+<section class="page" id="home-signed-in-menu" data-pid="home/signed-in-menu" data-route="/" data-title="Thao tác trên một việc">
+<h2>Trang chủ, thao tác trên một việc</h2>
+<div class="pid">gallery: home/signed-in-menu</div><div class="status">Bản vẽ, chờ duyệt</div>
+<div class="row">
+<div class="frame"><div class="lbl">Trang chủ, thao tác trên một việc · 1440</div><div class="scr w1440 zoom">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi<span class="btn">Thêm công việc</span></div>
+<div class="list"><div class="list-row"><div class="copy">Gửi báo giá cho chị Hạnh<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span><div class="menu"><div>Đổi tên</div><div class="negative">Xóa</div></div></div>
+<div class="list-row"><div class="copy">Chốt lịch giao hàng sáng thứ Sáu<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Kiểm tra số lượng hộp giấy còn lại trong kho<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đặt in nhãn mới<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đối chiếu hóa đơn tháng này<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+</div></div>
+<div class="frame"><div class="lbl">Trang chủ, thao tác trên một việc · 390</div><div class="scr w390">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi<span class="btn">Thêm công việc</span></div>
+<div class="list"><div class="list-row"><div class="copy">Gửi báo giá cho chị Hạnh<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span><div class="menu"><div>Đổi tên</div><div class="negative">Xóa</div></div></div>
+<div class="list-row"><div class="copy">Chốt lịch giao hàng sáng thứ Sáu<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Kiểm tra số lượng hộp giấy còn lại trong kho<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đặt in nhãn mới<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đối chiếu hóa đơn tháng này<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+</div></div>
+<div class="note">
+<div class="fm">title: Thao tác trên một việc · route: / · area: home</div>
+<p class="intro">Mục tiêu: Quản lý công việc của mình sau khi đăng nhập. Thao tác: cần API: tasks, createTask, updateTask, deleteTask. authClient.signOut kết thúc phiên. Bố cục: Một cột, tên và trạng thái chung một dòng việc để dễ đối chiếu. Nút chính: Thêm công việc. Lọc: Không có, việc mới nhất đứng trước. Khác bản hiện tại: Thêm, đổi tên, hoàn thành, mở lại và xóa việc cá nhân. Lưu ý xung đột: Không có.</p>
+<h4>Trang chủ</h4>
+<p>Vì sao: Người dùng nhận ra ứng dụng và biết đang ở đâu.</p>
+<p>Luật: page-header.choose.head:page</p>
+<p>Grammar: WorkspaceShell, TopBar, Page measure=reading, header.breadcrumbs=root</p>
+<h4>Việc cá nhân</h4>
+<p>Vì sao: Tên và tình trạng đi cùng nhau. Lệnh thường dùng hiện trên từng dòng, đổi tên và xóa nằm trong menu.</p>
+<p>Luật: list-table.choose.role:list, menu.choose.placement:visible, menu.choose.placement:overflow</p>
+<p>Grammar: Section kind=list, action Button border, items với title, description, action và menu</p>
+<h4>Lệnh trên dòng</h4>
+<p>Vì sao: Hai lệnh ít dùng đặt sau nút có nhãn đọc tên việc để dòng còn chỗ cho tên dài.</p>
+<p>Luật: menu.choose.placement:overflow</p>
+<p>Grammar: DropdownMenu trong menu của dòng, Xóa dùng tone=danger</p>
+<h4>Tài khoản và hướng dẫn</h4>
+<p>Vì sao: Người dùng kiểm tra đúng tài khoản và có thể đăng xuất. Giữ các liên kết và hướng dẫn của trang chủ.</p>
+<p>Luật: button.choose.role:link, button.choose.role:text</p>
+<p>Grammar: Link, Text, Button và Dialog.trigger</p>
+</div></div>
+</section>
+
+<section class="page" id="home-signed-in-confirm" data-pid="home/signed-in-confirm" data-route="/" data-title="Xác nhận xóa">
+<h2>Trang chủ, xác nhận xóa</h2>
+<div class="pid">gallery: home/signed-in-confirm</div><div class="status">Bản vẽ, chờ duyệt</div>
+<div class="row">
+<div class="frame"><div class="lbl">Trang chủ, xác nhận xóa · 1440</div><div class="scr w1440 zoom">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi<span class="btn">Thêm công việc</span></div>
+<div class="list"><div class="list-row"><div class="copy">Gửi báo giá cho chị Hạnh<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Chốt lịch giao hàng sáng thứ Sáu<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Kiểm tra số lượng hộp giấy còn lại trong kho<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đặt in nhãn mới<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đối chiếu hóa đơn tháng này<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+<div class="layer"><div class="dialog"><h3>Xóa công việc?</h3><div class="muted">Xóa “Gửi báo giá cho chị Hạnh”? Bạn không thể hoàn tác.</div><div class="decision"><span class="btn focus">Hủy</span><span class="btn danger">Xóa</span></div></div></div></div></div>
+<div class="frame"><div class="lbl">Trang chủ, xác nhận xóa · 390</div><div class="scr w390">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi<span class="btn">Thêm công việc</span></div>
+<div class="list"><div class="list-row"><div class="copy">Gửi báo giá cho chị Hạnh<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Chốt lịch giao hàng sáng thứ Sáu<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Kiểm tra số lượng hộp giấy còn lại trong kho<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đặt in nhãn mới<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đối chiếu hóa đơn tháng này<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+<div class="layer"><div class="dialog"><h3>Xóa công việc?</h3><div class="muted">Xóa “Gửi báo giá cho chị Hạnh”? Bạn không thể hoàn tác.</div><div class="decision"><span class="btn focus">Hủy</span><span class="btn danger">Xóa</span></div></div></div></div></div>
+<div class="note">
+<div class="fm">title: Xác nhận xóa · route: / · area: home</div>
+<p class="intro">Mục tiêu: Quản lý công việc của mình sau khi đăng nhập. Thao tác: cần API: tasks, createTask, updateTask, deleteTask. authClient.signOut kết thúc phiên. Bố cục: Một cột, tên và trạng thái chung một dòng việc để dễ đối chiếu. Nút chính: Xóa cần xác nhận. Lọc: Không có, việc mới nhất đứng trước. Khác bản hiện tại: Thêm, đổi tên, hoàn thành, mở lại và xóa việc cá nhân. Lưu ý xung đột: Không có.</p>
+<h4>Trang chủ</h4>
+<p>Vì sao: Người dùng nhận ra ứng dụng và biết đang ở đâu.</p>
+<p>Luật: page-header.choose.head:page</p>
+<p>Grammar: WorkspaceShell, TopBar, Page measure=reading, header.breadcrumbs=root</p>
+<h4>Việc cá nhân</h4>
+<p>Vì sao: Tên và tình trạng đi cùng nhau. Lệnh thường dùng hiện trên từng dòng, đổi tên và xóa nằm trong menu.</p>
+<p>Luật: list-table.choose.role:list, menu.choose.placement:visible, menu.choose.placement:overflow</p>
+<p>Grammar: Section kind=list, action Button border, items với title, description, action và menu</p>
+<h4>Xác nhận</h4>
+<p>Vì sao: Nêu đúng tên việc và hậu quả trước khi xóa. Đặt tiêu điểm vào Hủy.</p>
+<p>Luật: dialog-drawer.choose.role:confirm</p>
+<p>Grammar: AlertDialog tone=negative, cancelLabel Hủy, confirmLabel Xóa</p>
+<h4>Tài khoản và hướng dẫn</h4>
+<p>Vì sao: Người dùng kiểm tra đúng tài khoản và có thể đăng xuất. Giữ các liên kết và hướng dẫn của trang chủ.</p>
+<p>Luật: button.choose.role:link, button.choose.role:text</p>
+<p>Grammar: Link, Text, Button và Dialog.trigger</p>
+</div></div>
+</section>
+
+<section class="page" id="home-signed-in-pending" data-pid="home/signed-in-pending" data-route="/" data-title="Đang cập nhật">
+<h2>Trang chủ, đang cập nhật</h2>
+<div class="pid">gallery: home/signed-in-pending</div><div class="status">Bản vẽ, chờ duyệt</div>
+<div class="row">
+<div class="frame"><div class="lbl">Trang chủ, đang cập nhật · 1440</div><div class="scr w1440 zoom">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi<span class="btn">Thêm công việc</span></div>
+<div class="list"><div class="list-row"><div class="copy">Gửi báo giá cho chị Hạnh<div class="muted">Chưa xong</div></div><span class="btn pending">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Chốt lịch giao hàng sáng thứ Sáu<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Kiểm tra số lượng hộp giấy còn lại trong kho<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đặt in nhãn mới<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đối chiếu hóa đơn tháng này<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+</div></div>
+<div class="frame"><div class="lbl">Trang chủ, đang cập nhật · 390</div><div class="scr w390">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi<span class="btn">Thêm công việc</span></div>
+<div class="list"><div class="list-row"><div class="copy">Gửi báo giá cho chị Hạnh<div class="muted">Chưa xong</div></div><span class="btn pending">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Chốt lịch giao hàng sáng thứ Sáu<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Kiểm tra số lượng hộp giấy còn lại trong kho<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đặt in nhãn mới<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đối chiếu hóa đơn tháng này<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+</div></div>
+<div class="note">
+<div class="fm">title: Đang cập nhật · route: / · area: home</div>
+<p class="intro">Mục tiêu: Quản lý công việc của mình sau khi đăng nhập. Thao tác: cần API: tasks, createTask, updateTask, deleteTask. authClient.signOut kết thúc phiên. Bố cục: Một cột, tên và trạng thái chung một dòng việc để dễ đối chiếu. Nút chính: Thêm công việc. Lọc: Không có, việc mới nhất đứng trước. Khác bản hiện tại: Thêm, đổi tên, hoàn thành, mở lại và xóa việc cá nhân. Lưu ý xung đột: Không có.</p>
+<h4>Trang chủ</h4>
+<p>Vì sao: Người dùng nhận ra ứng dụng và biết đang ở đâu.</p>
+<p>Luật: page-header.choose.head:page</p>
+<p>Grammar: WorkspaceShell, TopBar, Page measure=reading, header.breadcrumbs=root</p>
+<h4>Việc cá nhân</h4>
+<p>Vì sao: Tên và tình trạng đi cùng nhau. Lệnh thường dùng hiện trên từng dòng, đổi tên và xóa nằm trong menu.</p>
+<p>Luật: list-table.choose.role:list, menu.choose.placement:visible, menu.choose.placement:overflow</p>
+<p>Grammar: Section kind=list, action Button border, items với title, description, action và menu</p>
+<h4>Ghi nhận hoàn thành</h4>
+<p>Vì sao: Giữ nguyên trạng thái cũ tới khi lưu xong. Chỉ nút được nhấn báo bận.</p>
+<p>Luật: loading.choose.situation:press</p>
+<p>Grammar: SectionRow.action.isPending</p>
+<h4>Tài khoản và hướng dẫn</h4>
+<p>Vì sao: Người dùng kiểm tra đúng tài khoản và có thể đăng xuất. Giữ các liên kết và hướng dẫn của trang chủ.</p>
+<p>Luật: button.choose.role:link, button.choose.role:text</p>
+<p>Grammar: Link, Text, Button và Dialog.trigger</p>
+</div></div>
+</section>
+
+<section class="page" id="home-signed-in-refused" data-pid="home/signed-in-refused" data-route="/" data-title="Chưa lưu được">
+<h2>Trang chủ, chưa lưu được</h2>
+<div class="pid">gallery: home/signed-in-refused</div><div class="status">Bản vẽ, chờ duyệt</div>
+<div class="row">
+<div class="frame"><div class="lbl">Trang chủ, chưa lưu được · 1440</div><div class="scr w1440 zoom">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi<span class="btn">Thêm công việc</span></div>
+<div class="list"><div class="list-row"><div class="copy">Gửi báo giá cho chị Hạnh<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Chốt lịch giao hàng sáng thứ Sáu<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Kiểm tra số lượng hộp giấy còn lại trong kho<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đặt in nhãn mới<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đối chiếu hóa đơn tháng này<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+<div class="layer"><div class="dialog"><h3>Đổi tên công việc</h3><div class="field">Tên công việc<div class="input">Gửi báo giá cho chị Hạnh trước 10 giờ</div></div><div class="decision"><span class="btn">Hủy</span><span class="btn primary">Lưu</span></div></div></div><div class="toast"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17v.1"/></svg> Chưa lưu được thay đổi <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></div></div></div>
+<div class="frame"><div class="lbl">Trang chủ, chưa lưu được · 390</div><div class="scr w390">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi<span class="btn">Thêm công việc</span></div>
+<div class="list"><div class="list-row"><div class="copy">Gửi báo giá cho chị Hạnh<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Chốt lịch giao hàng sáng thứ Sáu<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Kiểm tra số lượng hộp giấy còn lại trong kho<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đặt in nhãn mới<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đối chiếu hóa đơn tháng này<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+<div class="layer"><div class="dialog"><h3>Đổi tên công việc</h3><div class="field">Tên công việc<div class="input">Gửi báo giá cho chị Hạnh trước 10 giờ</div></div><div class="decision"><span class="btn">Hủy</span><span class="btn primary">Lưu</span></div></div></div><div class="toast"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17v.1"/></svg> Chưa lưu được thay đổi <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></div></div></div>
+<div class="note">
+<div class="fm">title: Chưa lưu được · route: / · area: home</div>
+<p class="intro">Mục tiêu: Quản lý công việc của mình sau khi đăng nhập. Thao tác: cần API: tasks, createTask, updateTask, deleteTask. authClient.signOut kết thúc phiên. Bố cục: Một cột, tên và trạng thái chung một dòng việc để dễ đối chiếu. Nút chính: Lưu. Lọc: Không có, việc mới nhất đứng trước. Khác bản hiện tại: Thêm, đổi tên, hoàn thành, mở lại và xóa việc cá nhân. Lưu ý xung đột: Không có.</p>
+<h4>Trang chủ</h4>
+<p>Vì sao: Người dùng nhận ra ứng dụng và biết đang ở đâu.</p>
+<p>Luật: page-header.choose.head:page</p>
+<p>Grammar: WorkspaceShell, TopBar, Page measure=reading, header.breadcrumbs=root</p>
+<h4>Việc cá nhân</h4>
+<p>Vì sao: Tên và tình trạng đi cùng nhau. Lệnh thường dùng hiện trên từng dòng, đổi tên và xóa nằm trong menu.</p>
+<p>Luật: list-table.choose.role:list, menu.choose.placement:visible, menu.choose.placement:overflow</p>
+<p>Grammar: Section kind=list, action Button border, items với title, description, action và menu</p>
+<h4>Giữ bản sửa</h4>
+<p>Vì sao: Giữ tên vừa nhập trong hộp thoại để người dùng có thể lưu lại sau khi đọc thông báo.</p>
+<p>Luật: dialog-drawer.choose.role:short, toast-alert.choose.owner:toast</p>
+<p>Grammar: Dialog, Form, Input, footer Hủy và Lưu, Toast có nút đóng</p>
+<h4>Tài khoản và hướng dẫn</h4>
+<p>Vì sao: Người dùng kiểm tra đúng tài khoản và có thể đăng xuất. Giữ các liên kết và hướng dẫn của trang chủ.</p>
+<p>Luật: button.choose.role:link, button.choose.role:text</p>
+<p>Grammar: Link, Text, Button và Dialog.trigger</p>
+</div></div>
+</section>
+
+<section class="page" id="home-signed-in-more" data-pid="home/signed-in-more" data-route="/" data-title="Tải thêm">
+<h2>Trang chủ, tải thêm</h2>
+<div class="pid">gallery: home/signed-in-more</div><div class="status">Bản vẽ, chờ duyệt</div>
+<div class="row">
+<div class="frame"><div class="lbl">Trang chủ, tải thêm · 1440</div><div class="scr w1440 zoom">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi<span class="btn">Thêm công việc</span></div>
+<div class="list"><div class="list-row"><div class="copy">Gửi báo giá cho chị Hạnh<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Chốt lịch giao hàng sáng thứ Sáu<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Kiểm tra số lượng hộp giấy còn lại trong kho<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đặt in nhãn mới<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đối chiếu hóa đơn tháng này<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div></div><div class="caption"><span class="btn pending">Xem thêm</span></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+</div></div>
+<div class="frame"><div class="lbl">Trang chủ, tải thêm · 390</div><div class="scr w390">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi<span class="btn">Thêm công việc</span></div>
+<div class="list"><div class="list-row"><div class="copy">Gửi báo giá cho chị Hạnh<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Chốt lịch giao hàng sáng thứ Sáu<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Kiểm tra số lượng hộp giấy còn lại trong kho<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đặt in nhãn mới<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đối chiếu hóa đơn tháng này<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div></div><div class="caption"><span class="btn pending">Xem thêm</span></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+</div></div>
+<div class="note">
+<div class="fm">title: Tải thêm · route: / · area: home</div>
+<p class="intro">Mục tiêu: Quản lý công việc của mình sau khi đăng nhập. Thao tác: cần API: tasks, createTask, updateTask, deleteTask. authClient.signOut kết thúc phiên. Bố cục: Một cột, tên và trạng thái chung một dòng việc để dễ đối chiếu. Nút chính: Thêm công việc. Lọc: Không có, việc mới nhất đứng trước. Khác bản hiện tại: Thêm, đổi tên, hoàn thành, mở lại và xóa việc cá nhân. Lưu ý xung đột: Không có.</p>
+<h4>Trang chủ</h4>
+<p>Vì sao: Người dùng nhận ra ứng dụng và biết đang ở đâu.</p>
+<p>Luật: page-header.choose.head:page</p>
+<p>Grammar: WorkspaceShell, TopBar, Page measure=reading, header.breadcrumbs=root</p>
+<h4>Việc cá nhân</h4>
+<p>Vì sao: Tên và tình trạng đi cùng nhau. Lệnh thường dùng hiện trên từng dòng, đổi tên và xóa nằm trong menu.</p>
+<p>Luật: list-table.choose.role:list, menu.choose.placement:visible, menu.choose.placement:overflow</p>
+<p>Grammar: Section kind=list, action Button border, items với title, description, action và menu</p>
+<h4>Lấy trang tiếp</h4>
+<p>Vì sao: Khi còn trang sau, Xem thêm nằm dưới danh sách. Giữ các dòng đang thấy trong khi lấy thêm việc.</p>
+<p>Luật: loading.choose.situation:press</p>
+<p>Grammar: Button border isPending, ẩn khi hết trang</p>
+<h4>Tài khoản và hướng dẫn</h4>
+<p>Vì sao: Người dùng kiểm tra đúng tài khoản và có thể đăng xuất. Giữ các liên kết và hướng dẫn của trang chủ.</p>
+<p>Luật: button.choose.role:link, button.choose.role:text</p>
+<p>Grammar: Link, Text, Button và Dialog.trigger</p>
+</div></div>
+</section>
+
+<section class="page" id="home-signed-in-more-error" data-pid="home/signed-in-more-error" data-route="/" data-title="Lỗi tải thêm">
+<h2>Trang chủ, lỗi tải thêm</h2>
+<div class="pid">gallery: home/signed-in-more-error</div><div class="status">Bản vẽ, chờ duyệt</div>
+<div class="row">
+<div class="frame"><div class="lbl">Trang chủ, lỗi tải thêm · 1440</div><div class="scr w1440 zoom">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi<span class="btn">Thêm công việc</span></div>
+<div class="list"><div class="list-row"><div class="copy">Gửi báo giá cho chị Hạnh<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Chốt lịch giao hàng sáng thứ Sáu<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Kiểm tra số lượng hộp giấy còn lại trong kho<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đặt in nhãn mới<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đối chiếu hóa đơn tháng này<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div></div><div class="caption"><p class="muted">Chưa tải thêm được công việc</p><span class="btn">Thử lại</span></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+</div></div>
+<div class="frame"><div class="lbl">Trang chủ, lỗi tải thêm · 390</div><div class="scr w390">
+<div class="topbar">example</div><div class="content"><h1>Trang chủ</h1>
+<div class="section-head">Công việc của tôi<span class="btn">Thêm công việc</span></div>
+<div class="list"><div class="list-row"><div class="copy">Gửi báo giá cho chị Hạnh<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Chốt lịch giao hàng sáng thứ Sáu<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Kiểm tra số lượng hộp giấy còn lại trong kho<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đặt in nhãn mới<div class="muted">Đã xong</div></div><span class="btn">Mở lại</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div>
+<div class="list-row"><div class="copy">Đối chiếu hóa đơn tháng này<div class="muted">Chưa xong</div></div><span class="btn">Hoàn thành</span><span class="btn icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5"/></svg></span></div></div><div class="caption"><p class="muted">Chưa tải thêm được công việc</p><span class="btn">Thử lại</span></div>
+<div class="doors"><span>Tạo tài khoản</span><span>Quên mật khẩu?</span></div><div class="session">hanh@example.invalid<span class="btn">Đăng xuất</span></div><div class="guide"><span class="btn">Xem hướng dẫn</span></div></div>
+</div></div>
+<div class="note">
+<div class="fm">title: Lỗi tải thêm · route: / · area: home</div>
+<p class="intro">Mục tiêu: Quản lý công việc của mình sau khi đăng nhập. Thao tác: cần API: tasks, createTask, updateTask, deleteTask. authClient.signOut kết thúc phiên. Bố cục: Một cột, tên và trạng thái chung một dòng việc để dễ đối chiếu. Nút chính: Thêm công việc. Lọc: Không có, việc mới nhất đứng trước. Khác bản hiện tại: Thêm, đổi tên, hoàn thành, mở lại và xóa việc cá nhân. Lưu ý xung đột: Không có.</p>
+<h4>Trang chủ</h4>
+<p>Vì sao: Người dùng nhận ra ứng dụng và biết đang ở đâu.</p>
+<p>Luật: page-header.choose.head:page</p>
+<p>Grammar: WorkspaceShell, TopBar, Page measure=reading, header.breadcrumbs=root</p>
+<h4>Việc cá nhân</h4>
+<p>Vì sao: Tên và tình trạng đi cùng nhau. Lệnh thường dùng hiện trên từng dòng, đổi tên và xóa nằm trong menu.</p>
+<p>Luật: list-table.choose.role:list, menu.choose.placement:visible, menu.choose.placement:overflow</p>
+<p>Grammar: Section kind=list, action Button border, items với title, description, action và menu</p>
+<h4>Thử lại trang tiếp</h4>
+<p>Vì sao: Giữ việc đã tải, chỉ yêu cầu lại trang còn thiếu.</p>
+<p>Luật: button.choose.role:text, empty-state.choose.cause:failed</p>
+<p>Grammar: Text và Button border ở cuối danh sách</p>
+<h4>Tài khoản và hướng dẫn</h4>
+<p>Vì sao: Người dùng kiểm tra đúng tài khoản và có thể đăng xuất. Giữ các liên kết và hướng dẫn của trang chủ.</p>
+<p>Luật: button.choose.role:link, button.choose.role:text</p>
+<p>Grammar: Link, Text, Button và Dialog.trigger</p>
+</div></div>
+</section>
+</main></body></html>

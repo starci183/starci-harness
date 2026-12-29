@@ -1,0 +1,16 @@
+{
+  "name": "example-gallery",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Screenshot gallery of every page of example, a thin config over @starci/gallery.",
+  "scripts": {
+    "dev": "vite build && vite preview --port 4650 --strictPort",
+    "live": "vite --port 4650 --strictPort",
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "@starci/gallery": "0.1.83",
+    "vite": "6.3.5"
+  }
+}

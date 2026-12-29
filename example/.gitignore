@@ -1,0 +1,92 @@
+# >>> starci managed block >>>
+# Build output and tool output the tools need in place.
+node_modules/
+# An install that was set aside while npm ran, or is on its way out: the next `starci npm ci` finishes it.
+node_modules.starci-*/
+dist/
+coverage/
+reports/
+test-results/
+*.tsbuildinfo
+.scannerwork/
+.turbo/
+.tools/
+# Generated code is rebuilt by prebuild / pretypecheck, never tracked.
+__generated__/
+# Plaintext secrets never enter the tree; the sealed form is .starcistacks/<env>/<stack>/secrets/<slug>.enc.
+.env
+.env.*
+!.env.example
+.secrets/
+*.pem
+# Agent output lives in the scratchpad and the blob store, never in the repository.
+report*.json
+*.tmp.json
+*-lint.json
+lf.json
+lt.json
+%*%
+nul
+.artifacts/
+.tmp-*
+# Worktrees live outside the repository, never inside it.
+.worktrees/
+# StarCi runtime state of the repository (ledger), never tracked.
+.starci/
+# The screenshot gallery's shots and local dev sessions are local evidence/state, never source (contexts/media/gallery/pictures-untracked.yaml).
+gallery/pages/**/*.png
+gallery/shapes/**/*.png
+gallery/.session/
+# Jest transforms reused by the CI test job
+.jest-cache/
+# be: the schema Nest writes when it boots GraphQL
+schema.gql
+# fe: Next build output and its generated type file
+.next/
+next-env.d.ts
+# fe: the AGENTS.md `next dev` writes into each Next app; a root AGENTS.md (and any other) stays tracked
+fe/apps/*/AGENTS.md
+# App stack custody includes job and custom service Dockerfiles under .starcistacks/images/*/. Other image-folder contents stay ignored by default.
+.starcistacks/**
+!.starcistacks/**/
+!.starcistacks/**/KEYS.md
+!.starcistacks/**/.gitkeep
+!.starcistacks/application-stacks.yaml
+!.starcistacks/master-plan.yaml
+!.starcistacks/brand/**
+!.starcistacks/cache/**
+!.starcistacks/canvas/**
+!.starcistacks/concepts/**/*.md
+!.starcistacks/concepts/**/index.yaml
+!.starcistacks/writing/**/*.md
+!.starcistacks/uat/*.yaml
+!.starcistacks/tech-debt/*.yaml
+!.starcistacks/security/audit-exceptions.yaml
+!.starcistacks/images/*/Dockerfile
+!.starcistacks/images/*/Dockerfile.dockerignore
+!.starcistacks/*/*/README.md
+!.starcistacks/*/*/environment.json
+!.starcistacks/seeds/**
+!.starcistacks/*/*/seeds/**
+!.starcistacks/*/*/infra/metadata.json
+!.starcistacks/*/*/infra/compose/**
+!.starcistacks/*/*/infra/k3s/**
+!.starcistacks/*/*/infra/terraform/**
+!.starcistacks/*/*/infra/swarm/**
+.starcistacks/*/*/infra/**/.env
+.starcistacks/*/*/infra/**/.env.*
+.starcistacks/*/*/infra/**/*.env
+.starcistacks/*/*/infra/**/*.key
+.starcistacks/*/*/infra/**/*.pem
+.starcistacks/*/*/infra/**/*.tfvars
+.starcistacks/*/*/infra/terraform/.terraform/
+.starcistacks/*/*/infra/terraform/*.tfstate
+.starcistacks/*/*/infra/terraform/*.tfstate.*
+.starcistacks/*/*/infra/terraform/files/
+.starcistacks/*/*/infra/terraform/*.tar.gz
+!.starcistacks/**/secrets/*.enc.yaml
+!.starcistacks/**/*.enc
+
+# Host-local agent credentials and app age identity never enter Git.
+.claude/
+# <<< starci managed block <<<

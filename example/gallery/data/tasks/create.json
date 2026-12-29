@@ -1,0 +1,12 @@
+{
+  "mock": {
+    "Tasks": {
+      "$fixture": "tasks"
+    }
+  },
+  "actions": [
+    {
+      "click": "button:has-text(\"Thêm công việc\")"
+    }
+  ]
+}

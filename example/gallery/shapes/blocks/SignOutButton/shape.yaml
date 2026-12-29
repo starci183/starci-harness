@@ -1,0 +1,20 @@
+schema: 2
+kind: block
+title: Signed-in reader
+area: auth
+source: fe/apps/web/src/components/blocks/SignOutButton
+at: /
+purpose: A signed-in reader sees who is signed in and can sign out.
+parts:
+  session:
+    title: The name of the reader and the sign-out button
+    actions: [Sign out]
+    component: Button
+    pick: "button.choose.role:text"
+shapes:
+  signed-in:
+    title: Signed in
+    has: [session]
+    loading: false
+considered: []
+review: null

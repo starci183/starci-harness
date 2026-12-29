@@ -1,0 +1,426 @@
+# Managed by @starci/hfs: starci app check compares this file with its template.
+# Builds every image the app declares, once per source, and pushes the deployed ones to the registry. ci.yml calls it next to the checks, so the images
+# are built in parallel with them and a Dockerfile that no longer builds fails the same run. It has no trigger of its own.
+#   key        what an image is made from is derived from its Dockerfile (starci app artifact key: the Dockerfile, the files its COPY/ADD read with .dockerignore
+#              respected, the lockfiles, the base image digests, the build arguments, the platforms, the builder kind). A push run looks up <repo>:in-<key> first: a hit
+#              only tags sha-<sha> onto that digest (no build); a miss builds and pushes sha-<sha> and in-<key>. The image carries the key as the label org.starci.source-key.
+#              force_rebuild ignores the hits. Only this workflow pushes an in-<key> tag.
+#   tags       sha-<sha> on every push; the release tag v<version> is added on a release run by retagging that digest (no rebuild), so the
+#              image the checks ran beside is the image that ships. No mutable environment tag is ever written or deployed.
+#   evidence   an SBOM and provenance (mode=max) are attached to the pushed digest; a build that is not pushed only proves the Dockerfile builds.
+#   values     build arguments are public values (the browser receives them); a secret never enters an image build.
+#   parallel   at most ci.imageMaxParallel (default 4) images build at once (strategy.max-parallel; fail-fast false): one job per image would open that many ssh and
+#              buildx connections to a remote BuildKit at the same moment.
+#   retry      a TRANSIENT failure (network, the builder connection, a registry 5xx or 429) of the install, the key, a registry call or the build is retried twice (30 s, then 60 s)
+#              by bash in the step, naming the attempt and the matched pattern; any other failure fails the step at once. The build is `docker buildx build`, not an action, to be retried.
+#   sealed     an image whose public build values live in a sealed member is built by the job bound to the release environment, on a release
+#              tag run only (that environment is restricted to v* tags); every other image builds without an environment or a secret.
+# Pull requests build on GitHub-hosted runners. Private application pushes require the declared CI runner and registry.
+name: images
+
+on:
+  workflow_call:
+    inputs:
+      push:
+        description: Push the deployed images (a push run); a pull request or a manual run only builds them
+        required: true
+        type: boolean
+      release:
+        description: A release tag run - also tag the pushed images v<version> and build the images that open sealed build values
+        required: true
+        type: boolean
+      force_rebuild:
+        description: Build every image even when its source key is already built (ignore the in-<key> tags); the images are pushed as usual
+        required: false
+        default: false
+        type: boolean
+    outputs:
+      refs:
+        description: JSON object, service -> repository@sha256:digest of the images this run pushed
+        value: ${{ jobs.collect.outputs.refs }}
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - name: api
+            file: be/apps/api/Dockerfile
+            deployed: true
+            args: false
+          - name: web
+            file: fe/apps/web/Dockerfile
+            deployed: true
+            args: true
+          - name: static-assets
+            file: .starcistacks/images/static-assets/Dockerfile
+            deployed: true
+            args: false
+            job: true
+    env:
+      npm_config_fetch_retries: "5"
+      npm_config_fetch_retry_mintimeout: "20000"
+      npm_config_fetch_retry_maxtimeout: "120000"
+    steps:
+      - name: verify the publishing route
+        if: ${{ inputs.push || inputs.release || github.ref == 'refs/heads/dev' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" != refs/heads/dev ]] || { echo "::error::dev images build locally"; exit 1; }
+          [[ "$GITHUB_EVENT_NAME" != pull_request* && "$GITHUB_REF" != refs/pull/* ]] || { echo "::error::pull requests cannot publish images"; exit 1; }
+          echo "::error::.starcistacks/application-stacks.yaml: declare images.registry private on registry.starci.org with namespace and pushSecret, without mirrors or conflicting deploy registries"; exit 1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: release tag matches package version
+        if: ${{ inputs.release }}
+        shell: bash
+        run: |
+          [[ "$GITHUB_REF" == refs/tags/v* ]] || exit 1
+          node -e "const version=require('./package.json').version;if(process.env.GITHUB_REF_NAME!=='v'+version)process.exit(1)"
+      - name: image repository
+        id: names
+        shell: bash
+        env:
+          NAME: ${{ matrix.name }}
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          prefix="ghcr.io/${owner}/example-"
+          echo "repo=${prefix}${NAME}" >> "$GITHUB_OUTPUT"
+          echo "repos=${prefix}${NAME}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - uses: docker/login-action@184bdaa0721073962dff0199f1fb9940f07167d1 # v3.5.0
+        if: ${{ inputs.push }}
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
+      - name: install the app
+        shell: bash
+        run: |
+          set -euo pipefail
+          TRANSIENT='ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket hang up|Connection reset by peer|Connection timed out|context deadline exceeded|error reading server preface|failed to list workers|ssh: connect to host|kex_exchange_identification|Connection refused|Connection closed by|HTTP status: 50[234]|50[234] (Bad Gateway|Service Unavailable|Gateway Time-?out)|toomanyrequests|429 Too Many Requests'
+          ATTEMPT_LOG="$RUNNER_TEMP/attempt.log"
+          with_retry() {
+            local what=$1 quiet=${2:-} try=0 status=0 matched='' found delay
+            for delay in 0 30 60; do
+              try=$(( try + 1 ))
+              if (( delay > 0 )); then
+                echo "::warning::$what: attempt $(( try - 1 )) of 3 failed on a transient failure ($matched), waiting $delay s before attempt $try"
+                sleep "$delay"
+              fi
+              status=0
+              attempt || status=$?
+              if [[ "$status" == 0 ]]; then return 0; fi
+              matched=''
+              if found=$(tail -n 200 "$ATTEMPT_LOG" | grep -Eo "$TRANSIENT" | head -n 1); then matched=$found; fi
+              if [[ -z "$matched" ]]; then
+                if [[ -z "$quiet" ]]; then echo "$what failed (exit $status): not a transient failure, not retried"; fi
+                return "$status"
+              fi
+            done
+            echo "::error::$what failed on a transient failure ($matched) in all $try attempts"
+            return "$status"
+          }
+          attempt() {
+            npm ci --ignore-scripts 2>&1 | tee "$ATTEMPT_LOG"
+          }
+          with_retry "npm ci"
+          rm -f "$ATTEMPT_LOG"
+      - name: public build values
+        id: args
+        if: ${{ matrix.args }}
+        env:
+          IMAGE_NAME: ${{ matrix.name }}
+        run: npx --no-install starci app stack build-args --env prod/app --image "$IMAGE_NAME"
+      - name: source key
+        id: key
+        shell: bash
+        env:
+          IMAGE_NAME: ${{ matrix.name }}
+          DOCKERFILE: ${{ matrix.file }}
+          BUILD_ARGS: ${{ steps.args.outputs.args }}
+          REPO: ${{ steps.names.outputs.repo }}
+        run: |
+          set -euo pipefail
+          TRANSIENT='ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket hang up|Connection reset by peer|Connection timed out|context deadline exceeded|error reading server preface|failed to list workers|ssh: connect to host|kex_exchange_identification|Connection refused|Connection closed by|HTTP status: 50[234]|50[234] (Bad Gateway|Service Unavailable|Gateway Time-?out)|toomanyrequests|429 Too Many Requests'
+          ATTEMPT_LOG="$RUNNER_TEMP/attempt.log"
+          with_retry() {
+            local what=$1 quiet=${2:-} try=0 status=0 matched='' found delay
+            for delay in 0 30 60; do
+              try=$(( try + 1 ))
+              if (( delay > 0 )); then
+                echo "::warning::$what: attempt $(( try - 1 )) of 3 failed on a transient failure ($matched), waiting $delay s before attempt $try"
+                sleep "$delay"
+              fi
+              status=0
+              attempt || status=$?
+              if [[ "$status" == 0 ]]; then return 0; fi
+              matched=''
+              if found=$(tail -n 200 "$ATTEMPT_LOG" | grep -Eo "$TRANSIENT" | head -n 1); then matched=$found; fi
+              if [[ -z "$matched" ]]; then
+                if [[ -z "$quiet" ]]; then echo "$what failed (exit $status): not a transient failure, not retried"; fi
+                return "$status"
+              fi
+            done
+            echo "::error::$what failed on a transient failure ($matched) in all $try attempts"
+            return "$status"
+          }
+          printf '%s\n' "$BUILD_ARGS" > "$RUNNER_TEMP/build-args"
+          attempt() {
+            local status=0
+            npx --no-install starci app artifact key --kind image --name "$IMAGE_NAME" --file "$DOCKERFILE" --build-args-file "$RUNNER_TEMP/build-args" --part platforms=linux/amd64 --part builder=runner > "$RUNNER_TEMP/key.out" 2> "$ATTEMPT_LOG" || status=$?
+            cat "$ATTEMPT_LOG" >&2
+            return "$status"
+          }
+          if with_retry "source key of $IMAGE_NAME" quiet; then
+            key=$(< "$RUNNER_TEMP/key.out")
+            {
+              echo "key=$key"
+              echo "label=org.starci.source-key=$key"
+              echo "in_tag=$REPO:in-$key"
+            } >> "$GITHUB_OUTPUT"
+            echo "source key of $IMAGE_NAME: $key"
+          else
+            echo "::notice::$IMAGE_NAME has no source key (the reason is above): it is built, never reused"
+          fi
+          rm -f "$RUNNER_TEMP/build-args" "$RUNNER_TEMP/key.out" "$ATTEMPT_LOG"
+      - name: reuse the build of this source
+        id: reuse
+        if: ${{ inputs.push && (matrix.deployed || matrix.job == true) && steps.key.outputs.key != '' && !inputs.force_rebuild }}
+        shell: bash
+        env:
+          KEY: ${{ steps.key.outputs.key }}
+          REPO: ${{ steps.names.outputs.repo }}
+        run: |
+          set -euo pipefail
+          TRANSIENT='ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket hang up|Connection reset by peer|Connection timed out|context deadline exceeded|error reading server preface|failed to list workers|ssh: connect to host|kex_exchange_identification|Connection refused|Connection closed by|HTTP status: 50[234]|50[234] (Bad Gateway|Service Unavailable|Gateway Time-?out)|toomanyrequests|429 Too Many Requests'
+          ATTEMPT_LOG="$RUNNER_TEMP/attempt.log"
+          with_retry() {
+            local what=$1 quiet=${2:-} try=0 status=0 matched='' found delay
+            for delay in 0 30 60; do
+              try=$(( try + 1 ))
+              if (( delay > 0 )); then
+                echo "::warning::$what: attempt $(( try - 1 )) of 3 failed on a transient failure ($matched), waiting $delay s before attempt $try"
+                sleep "$delay"
+              fi
+              status=0
+              attempt || status=$?
+              if [[ "$status" == 0 ]]; then return 0; fi
+              matched=''
+              if found=$(tail -n 200 "$ATTEMPT_LOG" | grep -Eo "$TRANSIENT" | head -n 1); then matched=$found; fi
+              if [[ -z "$matched" ]]; then
+                if [[ -z "$quiet" ]]; then echo "$what failed (exit $status): not a transient failure, not retried"; fi
+                return "$status"
+              fi
+            done
+            echo "::error::$what failed on a transient failure ($matched) in all $try attempts"
+            return "$status"
+          }
+          lookup_digest() {
+            LOOKUP_REF=$1
+            attempt() {
+              local status=0
+              digest=$(docker buildx imagetools inspect "$LOOKUP_REF" --format '{{json .Manifest}}' 2>"$ATTEMPT_LOG" | jq -r .digest) || status=$?
+              [[ "$status" == 0 && "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            }
+            with_retry "registry lookup of $LOOKUP_REF" quiet
+          }
+          hit=false
+          if lookup_digest "$REPO:in-$KEY"; then
+            own_digest=$digest
+            hit=true
+          fi
+          if [[ "$hit" == true ]]; then
+            attempt() {
+              docker buildx imagetools create --tag "$REPO:sha-$GITHUB_SHA" "$REPO@$own_digest" 2>&1 | tee "$ATTEMPT_LOG"
+            }
+            with_retry "tag $REPO:sha-$GITHUB_SHA"
+            echo "hit=true" >> "$GITHUB_OUTPUT"
+            echo "$REPO: reused $own_digest (fingerprint match: source $KEY), not rebuilt" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "hit=false" >> "$GITHUB_OUTPUT"
+            echo "$REPO: rebuilt (no build of the source $KEY yet)" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          rm -f "$ATTEMPT_LOG"
+      - uses: crazy-max/ghaction-github-runtime@3cb05d89e1f492524af3d41a1c98c83bc3025124 # v3.1.0
+      - name: build and push the image
+        if: ${{ steps.reuse.outputs.hit != 'true' }}
+        shell: bash
+        env:
+          DOCKERFILE: ${{ matrix.file }}
+          BUILD_ARGS: ${{ steps.args.outputs.args }}
+          PUSH: ${{ inputs.push && (matrix.deployed || matrix.job == true) }}
+          REPO: ${{ steps.names.outputs.repo }}
+          IN_TAG: ${{ steps.key.outputs.in_tag }}
+          LABEL: ${{ steps.key.outputs.label }}
+          LOOKED_UP: ${{ steps.reuse.outcome }}
+          CACHE_FROM: type=gha,scope=${{ matrix.name }}
+          CACHE_TO: type=gha,scope=${{ matrix.name }},mode=max
+        run: |
+          set -euo pipefail
+          TRANSIENT='ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket hang up|Connection reset by peer|Connection timed out|context deadline exceeded|error reading server preface|failed to list workers|ssh: connect to host|kex_exchange_identification|Connection refused|Connection closed by|HTTP status: 50[234]|50[234] (Bad Gateway|Service Unavailable|Gateway Time-?out)|toomanyrequests|429 Too Many Requests'
+          ATTEMPT_LOG="$RUNNER_TEMP/attempt.log"
+          with_retry() {
+            local what=$1 quiet=${2:-} try=0 status=0 matched='' found delay
+            for delay in 0 30 60; do
+              try=$(( try + 1 ))
+              if (( delay > 0 )); then
+                echo "::warning::$what: attempt $(( try - 1 )) of 3 failed on a transient failure ($matched), waiting $delay s before attempt $try"
+                sleep "$delay"
+              fi
+              status=0
+              attempt || status=$?
+              if [[ "$status" == 0 ]]; then return 0; fi
+              matched=''
+              if found=$(tail -n 200 "$ATTEMPT_LOG" | grep -Eo "$TRANSIENT" | head -n 1); then matched=$found; fi
+              if [[ -z "$matched" ]]; then
+                if [[ -z "$quiet" ]]; then echo "$what failed (exit $status): not a transient failure, not retried"; fi
+                return "$status"
+              fi
+            done
+            echo "::error::$what failed on a transient failure ($matched) in all $try attempts"
+            return "$status"
+          }
+          flags=()
+          while IFS= read -r line; do if [[ -n "$line" ]]; then flags+=(--build-arg "$line"); fi; done <<<"$BUILD_ARGS"
+          tags=(--tag "$REPO:sha-$GITHUB_SHA")
+          if [[ -n "$IN_TAG" ]]; then tags+=(--tag "$IN_TAG"); fi
+          if [[ -n "$LABEL" ]]; then flags+=(--label "$LABEL"); fi
+          if [[ "$PUSH" == true ]]; then flags+=(--push); fi
+          if [[ -n "$CACHE_FROM" ]]; then flags+=(--cache-from "$CACHE_FROM"); fi
+          if [[ -n "$CACHE_TO" ]]; then flags+=(--cache-to "$CACHE_TO"); fi
+          attempt() {
+            docker buildx build --file "$DOCKERFILE" --platform linux/amd64 --sbom=true --provenance=mode=max "${tags[@]}" "${flags[@]}" . 2>&1 | tee "$ATTEMPT_LOG"
+          }
+          with_retry "image build of $REPO"
+          if [[ "${LOOKED_UP:-}" != success ]]; then echo "$REPO: rebuilt (no fingerprint lookup: no source key, force_rebuild or a run that does not push)"; fi
+          rm -f "$ATTEMPT_LOG"
+      - name: tag the release
+        if: ${{ inputs.release && inputs.push && (matrix.deployed || matrix.job == true) }}
+        shell: bash
+        env:
+          REPOS: ${{ steps.names.outputs.repos }}
+        run: |
+          set -euo pipefail
+          TRANSIENT='ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket hang up|Connection reset by peer|Connection timed out|context deadline exceeded|error reading server preface|failed to list workers|ssh: connect to host|kex_exchange_identification|Connection refused|Connection closed by|HTTP status: 50[234]|50[234] (Bad Gateway|Service Unavailable|Gateway Time-?out)|toomanyrequests|429 Too Many Requests'
+          ATTEMPT_LOG="$RUNNER_TEMP/attempt.log"
+          with_retry() {
+            local what=$1 quiet=${2:-} try=0 status=0 matched='' found delay
+            for delay in 0 30 60; do
+              try=$(( try + 1 ))
+              if (( delay > 0 )); then
+                echo "::warning::$what: attempt $(( try - 1 )) of 3 failed on a transient failure ($matched), waiting $delay s before attempt $try"
+                sleep "$delay"
+              fi
+              status=0
+              attempt || status=$?
+              if [[ "$status" == 0 ]]; then return 0; fi
+              matched=''
+              if found=$(tail -n 200 "$ATTEMPT_LOG" | grep -Eo "$TRANSIENT" | head -n 1); then matched=$found; fi
+              if [[ -z "$matched" ]]; then
+                if [[ -z "$quiet" ]]; then echo "$what failed (exit $status): not a transient failure, not retried"; fi
+                return "$status"
+              fi
+            done
+            echo "::error::$what failed on a transient failure ($matched) in all $try attempts"
+            return "$status"
+          }
+          for REPO in $REPOS; do
+            attempt() {
+              docker buildx imagetools create --tag "$REPO:$GITHUB_REF_NAME" "$REPO:sha-$GITHUB_SHA" 2>&1 | tee "$ATTEMPT_LOG"
+            }
+            with_retry "release tag of $REPO"
+          done
+          rm -f "$ATTEMPT_LOG"
+
+  collect:
+    needs: [image]
+    if: ${{ !cancelled() && inputs.push && needs.image.result == 'success' }}
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      refs: ${{ steps.refs.outputs.refs }}
+    steps:
+      - name: verify the publishing route
+        if: ${{ inputs.push || inputs.release || github.ref == 'refs/heads/dev' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" != refs/heads/dev ]] || { echo "::error::dev images build locally"; exit 1; }
+          [[ "$GITHUB_EVENT_NAME" != pull_request* && "$GITHUB_REF" != refs/pull/* ]] || { echo "::error::pull requests cannot publish images"; exit 1; }
+          echo "::error::.starcistacks/application-stacks.yaml: declare images.registry private on registry.starci.org with namespace and pushSecret, without mirrors or conflicting deploy registries"; exit 1
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - uses: docker/login-action@184bdaa0721073962dff0199f1fb9940f07167d1 # v3.5.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: pushed digests
+        id: refs
+        shell: bash
+        env:
+          RELEASE: ${{ inputs.release }}
+        run: |
+          set -euo pipefail
+          TRANSIENT='ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket hang up|Connection reset by peer|Connection timed out|context deadline exceeded|error reading server preface|failed to list workers|ssh: connect to host|kex_exchange_identification|Connection refused|Connection closed by|HTTP status: 50[234]|50[234] (Bad Gateway|Service Unavailable|Gateway Time-?out)|toomanyrequests|429 Too Many Requests'
+          ATTEMPT_LOG="$RUNNER_TEMP/attempt.log"
+          with_retry() {
+            local what=$1 quiet=${2:-} try=0 status=0 matched='' found delay
+            for delay in 0 30 60; do
+              try=$(( try + 1 ))
+              if (( delay > 0 )); then
+                echo "::warning::$what: attempt $(( try - 1 )) of 3 failed on a transient failure ($matched), waiting $delay s before attempt $try"
+                sleep "$delay"
+              fi
+              status=0
+              attempt || status=$?
+              if [[ "$status" == 0 ]]; then return 0; fi
+              matched=''
+              if found=$(tail -n 200 "$ATTEMPT_LOG" | grep -Eo "$TRANSIENT" | head -n 1); then matched=$found; fi
+              if [[ -z "$matched" ]]; then
+                if [[ -z "$quiet" ]]; then echo "$what failed (exit $status): not a transient failure, not retried"; fi
+                return "$status"
+              fi
+            done
+            echo "::error::$what failed on a transient failure ($matched) in all $try attempts"
+            return "$status"
+          }
+          lookup_digest() {
+            LOOKUP_REF=$1
+            attempt() {
+              local status=0
+              digest=$(docker buildx imagetools inspect "$LOOKUP_REF" --format '{{json .Manifest}}' 2>"$ATTEMPT_LOG" | jq -r .digest) || status=$?
+              [[ "$status" == 0 && "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            }
+            with_retry "registry lookup of $LOOKUP_REF" quiet
+          }
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          refs='{}'
+          while read -r service app sealed; do
+            if [[ "$sealed" == true && "$RELEASE" != true ]]; then continue; fi
+            repo="ghcr.io/${owner}/example-${app}"
+            if ! lookup_digest "$repo:sha-$GITHUB_SHA"; then echo "::error::no pushed digest for the image of ${service}"; exit 1; fi
+            refs=$(jq -c --arg service "$service" --arg ref "$repo@$digest" '. + {($service): $ref}' <<<"$refs")
+          done <<'LIST'
+          api api false
+          web web false
+          storage-init static-assets false
+          LIST
+          echo "refs=$refs" >> "$GITHUB_OUTPUT"

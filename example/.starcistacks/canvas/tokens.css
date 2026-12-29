@@ -1,0 +1,19 @@
+/* generated from fe/apps/web/src/modules/brand/brand.css (sha256 cf45e62055357e280e4d3c117712ca3cbabe0c01b4b86e23a926eddfa9fc6b7e): do not edit; after a brand change run `node node_modules/@starci/hfs/runtime/scripts/hfs/canvas-tokens.mjs` */
+/* The scaffold's neutral brand layer; replace these values through the brand workflow. */
+:root,
+.light,
+.dark {
+    --accent: #0d9488;
+    --accent-foreground: #051817;
+}
+
+:root,
+.light {
+    --info-soft: #ccf3ef;
+    --info-soft-foreground: #0b5c54;
+}
+
+.dark {
+    --info-soft: #0d3b37;
+    --info-soft-foreground: #7fe0d4;
+}

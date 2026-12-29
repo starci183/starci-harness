@@ -1,0 +1,59 @@
+schema: 2
+kind: block
+title: My tasks
+area: home
+source: fe/apps/web/src/components/blocks/TaskList
+at: /
+data: tasks/list
+purpose: The signed-in reader adds tasks and marks each one done or open.
+parts:
+  list:
+    title: Tasks and completion status
+    shows: Task titles and whether each is done
+    actions: [Add task, Complete, Reopen]
+    component: Section
+    pick: "list-table.choose.role:list"
+    why: Titles identify tasks without a comparison table.
+  menu:
+    title: More actions for this task
+    actions: [Rename, Delete]
+    component: DropdownMenu
+    pick: "menu.choose.placement:overflow"
+    why: The frequent completion command keeps its own button.
+  more:
+    title: Next tasks
+    actions: [Show more, Try again]
+    component: Button
+    pick: "button.choose.role:text"
+    why: The cursor tells us if another page exists.
+  first:
+    title: No tasks yet
+    actions: [Add task]
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:empty"
+    why: The first task can be added directly from the empty list.
+shapes:
+  tasks:
+    title: All tasks in view
+    has: [list]
+    loading: true
+  paged:
+    title: Tasks with more to show
+    has: [list, more]
+    data: tasks/paged
+  actions:
+    title: Commands for one task
+    has: [list, menu]
+    data: tasks/menu
+  first-task:
+    title: Add the first task
+    has: [first]
+    data: tasks/empty
+considered:
+  - option: Keep completion visible and group rename and delete
+    chosen: true
+    why: A narrow row leaves room for the task name and a single command.
+  - option: Use a switch for completion
+    chosen: false
+    why: The row command can show a pending save while keeping the old status visible.
+review: null

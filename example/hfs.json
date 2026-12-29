@@ -1,0 +1,44 @@
+{
+  "hfs": 3,
+  "kind": "app",
+  "project": "example",
+  "sides": {
+    "be": {
+      "apps": [
+        {
+          "name": "api",
+          "kind": "api"
+        }
+      ],
+      "kinds": ["api"],
+      "connections": [
+        {
+          "name": "core",
+          "envPrefix": "CORE_DB",
+          "owner": "api",
+          "isolation": "schema",
+          "provider": "postgres"
+        }
+      ],
+      "patterns": [],
+      "backing": ["redis"],
+      "optionalSlots": ["be.contract.graphql"]
+    },
+    "fe": {
+      "grammar": "core",
+      "apps": [
+        {
+          "name": "web",
+          "kind": "next"
+        }
+      ],
+      "reads": ["be/contracts/"]
+    }
+  },
+  "databases": {
+    "core": {
+      "schema": "public",
+      "apps": ["api"]
+    }
+  }
+}
