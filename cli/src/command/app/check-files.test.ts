@@ -7,6 +7,11 @@ import { dirname, join } from "node:path"
 import test, { type TestContext } from "node:test"
 import { fileURLToPath } from "node:url"
 import { toolCacheDir } from "@starci/hfs/tool-cache"
+import { ownStore } from "../../shared/heavy/virtual-host-fixture.js"
+
+// A pool of its own: in the one of the check that runs this spec, no worker would get its turn before the command stops waiting for it.
+const store = ownStore("starci-check-files-")
+test.after(store.remove)
 
 const main = fileURLToPath(new URL("../../main.js", import.meta.url))
 const installed = fileURLToPath(new URL("../../../node_modules", import.meta.url))
