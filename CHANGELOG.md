@@ -4,6 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 1.0.78 - 2026-12-30
 
+- Changed: the CLI requires @starci/hfs@6.18.122, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
+
 - Changed: the harness's own release train ends an older one still checking when a newer dev is green (`promote.yml`); before, the newer one waited for it to end. The publish to npm is still never cancelled. App follow-up: none.
 
 ## 1.0.77 - 2026-12-30
