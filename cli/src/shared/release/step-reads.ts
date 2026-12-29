@@ -77,6 +77,9 @@ const readProcess = (file: string, root: string): Process => {
     }
 }
 
+/** The runner that judges each spec file by itself (packages/hfs/scripts/node-test.mts). It looks its files up to see that each came to its end. */
+const SPEC_RUNNER = /\/scripts\/node-test\.m[jt]s$/u
+
 /** The native modules that read no file of a repository by themselves: a resolver, a parser or a hash that gets its text handed in. */
 const QUIET_NATIVE = /\/node_modules\/(?:@unrs|unrs-resolver|@swc|@oxc-|@rolldown|@parcel|@napi-rs|lightningcss|@esbuild|esbuild|better-sqlite3)/u
 
@@ -178,6 +181,11 @@ class Gatherer {
         }
         const node = nodeOf(path)
         if (node !== undefined) this.#manifest(path)
+        if (kind === "j" && node !== undefined && path === `${node}/package-lock.json` && tree.ids.has(path)) {
+            // npm asks what is installed: every package the lockfile names, never the version of the node itself.
+            this.inputs.add(`x ${node} *`)
+            return
+        }
         if (tree.ids.has(path)) {
             this.inputs.add(kind === "j" || kind === "s" ? `${kind === "j" ? "j" : "e"} ${path}` : `f ${path}`)
             return
@@ -229,7 +237,8 @@ class Gatherer {
             return
         }
         const found = installedOf(path)
-        if (found === undefined) this.#own(kind, path)
+        // A `node_modules` that git holds is a fixture, whose files the tree names; no install is ever tracked.
+        if (found === undefined || this.#context.tree.dirs.has(path.slice(0, path.lastIndexOf("node_modules") + "node_modules".length))) this.#own(kind, path)
         else this.#installed(kind, path, found)
     }
 
@@ -295,6 +304,9 @@ interface Moment {
     readonly at: number
 }
 
+/** Whether `path` is a spec file of the package at `dir`. */
+const isSpecOf = (path: string, dir: string): boolean => path.startsWith(`${dir}/`) && /\.(?:spec|test)\.[cm]?[jt]s$/u.test(path)
+
 /** Whether something happened before a read: in one process its notes say so, between two only a clock that has moved on. The same millisecond is no proof. */
 const isBefore = (first: First | undefined, { process, place, at }: Moment): boolean => first !== undefined && (first.at < at || (first.places.get(process) ?? Infinity) < place)
 
@@ -325,6 +337,7 @@ export const ownerReads = (folder: string, context: ReadsContext): Map<Owner, Ow
         const { owner, program, notes } = process
         const gatherer = found.get(owner) ?? new Gatherer(context)
         found.set(owner, gatherer)
+        const isRunner = owner === "" && SPEC_RUNNER.test(program)
         const npm = /\/npm(?:-cli|-prefix)?\.js$|\/npx-cli\.js$/u.test(program)
         for (const [place, { kind, at, text }] of notes.entries()) {
             if (kind === "w" || kind === "d") continue
@@ -338,6 +351,8 @@ export const ownerReads = (folder: string, context: ReadsContext): Map<Owner, Ow
                 const path = below(root, text)
                 if (path === undefined || path === "." && kind !== "g" && kind !== "t" && kind !== "l") continue
                 if (RECORDER.test(path) || (!context.tree.holds(path) && isOwnWork(text, { process, place, at }, written, removed))) continue
+                // Which spec files there are is the list of the step's units: one more or one less says nothing of the others.
+                if (isRunner && ((kind === "g" && path === context.dir) || (kind === "s" && isSpecOf(path, context.dir)))) continue
                 gatherer.read(kind, path)
             }
         }

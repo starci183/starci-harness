@@ -2,7 +2,7 @@ import childProcess from "node:child_process"
 import { randomBytes } from "node:crypto"
 import fs from "node:fs"
 import nodeModule, { registerHooks, syncBuiltinESMExports } from "node:module"
-import { dirname, isAbsolute, join, resolve, sep } from "node:path"
+import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
 import workerThreads, { isMainThread, SHARE_ENV, threadId } from "node:worker_threads"
 import { MOST_CHARS, READS_FOLDER, READS_OWNER, READS_ROOT, withRecorder, withoutRecorder } from "./read-names.js"
@@ -18,7 +18,7 @@ import { MOST_CHARS, READS_FOLDER, READS_OWNER, READS_ROOT, withRecorder, withou
 
 /**
  * The kinds of a note: `r` the content of a file, `s` whether a path is there, `z` what a stat says of it (its size too), `l` the names in a folder, `g` the
- * names under a folder, `t` everything under it, `w` a write, `d` a folder removed with all in it, `j` a manifest read by a tool that resolves modules (never for its version), `m` a module that was not found, `c` another program,
+ * names under a folder, `t` everything under it, `w` a write, `d` a folder removed with all in it, `j` a manifest read by a tool that resolves modules or a lockfile read by npm (never for the version of the package itself), `m` a module that was not found, `c` another program,
  * `n` a native module.
  */
 export type NoteKind = "r" | "s" | "z" | "l" | "g" | "t" | "w" | "d" | "j" | "m" | "c" | "n"
@@ -27,6 +27,9 @@ type AnyFunction = (this: unknown, ...args: unknown[]) => unknown
 
 /** The tools that read a `package.json` to resolve a module or to find a script. The one that asks is the first file of the call stack that is not Node's own. */
 const RESOLVERS = /[\\/]node_modules[\\/](?:typescript|npm|eslint|@eslint[\\/][\w-]+|jiti|@typescript-eslint[\\/][\w-]+)[\\/]/u
+
+/** npm's own code. `npm exec`, which the gate starts a test step with, reads the lockfile of the folder to know what is installed there. */
+const NPM = /[\\/]node_modules[\\/]npm[\\/]/u
 
 const slashed = (path: string): string => path.replaceAll("\\", "/")
 
@@ -61,13 +64,16 @@ const start = (folder: string, rootPath: string): void => {
         const path = slashed(resolve(given))
         if (inside(path)) line(kind, path)
     }
-    const byResolver = (): boolean => {
+    const isAskedBy = (tools: RegExp): boolean => {
         const caller = (new Error("who reads").stack ?? "").split("\n").slice(1).find((frame) => !frame.includes("node:") && !frame.includes("read-trace"))
-        return caller !== undefined && RESOLVERS.test(caller)
+        return caller !== undefined && tools.test(caller)
     }
-    /** A manifest a resolver read for the shape of a package, or a file somebody read for its content. */
+    const byResolver = (): boolean => isAskedBy(RESOLVERS)
+    /** A manifest a resolver read for the shape of a package, a lockfile npm read for what is installed, or a file somebody read for its content. */
     const content = (value: unknown): void => {
-        note(pathOf(value)?.endsWith("package.json") === true && byResolver() ? "j" : "r", value)
+        const name = basename(pathOf(value) ?? "")
+        const isShape = (name.endsWith("package.json") && byResolver()) || (name === "package-lock.json" && isAskedBy(NPM))
+        note(isShape ? "j" : "r", value)
     }
     /** A stat: a tool that resolves modules asks whether the path is there; what anybody else asks may be its size. */
     const stated = (value: unknown): void => {
@@ -236,11 +242,16 @@ const start = (folder: string, rootPath: string): void => {
         if (specifier.startsWith(".") || isAbsolute(specifier)) note("s", resolve(from, "..", specifier))
         else if (!specifier.startsWith("node:") && inside(slashed(resolve(from)))) line("m", JSON.stringify({ name: specifier, from: slashed(resolve(from)) }))
     }
+    /**
+     * A module found. `require.resolve` comes here as `require` does, and of a manifest it only says where the package lies: that counts without its version. A `require`
+     * that loads the manifest then reads it through `fs`, where it is noted for its content; an `import` reads it past every door, so it counts as read here.
+     */
+    const located = (path: string, isRequired: boolean): void => { note(isRequired && basename(path) === "package.json" ? "j" : "r", path) }
     registerHooks({
         resolve: (specifier, context, next) => {
             try {
                 const found = next(specifier, context)
-                if (found.url.startsWith("file:")) note("r", new URL(found.url.replace(/[?#].*$/u, "")))
+                if (found.url.startsWith("file:")) located(fileURLToPath(found.url.replace(/[?#].*$/u, "")), context.conditions.includes("require"))
                 return found
             } catch (error) {
                 missing(specifier, context.parentURL)
@@ -253,7 +264,7 @@ const start = (folder: string, rootPath: string): void => {
     const find = finder._resolveFilename
     finder._resolveFilename = function (this: unknown, ...args: unknown[]): unknown {
         const found = Reflect.apply(find, this, args)
-        if (typeof found === "string" && (isAbsolute(found) || found.includes(sep))) note("r", found)
+        if (typeof found === "string" && (isAbsolute(found) || found.includes(sep))) located(found, true)
         return found
     }
     syncBuiltinESMExports()

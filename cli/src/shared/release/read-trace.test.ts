@@ -33,12 +33,12 @@ const LOOSE: Readonly<Record<string, string>> = {
 }
 
 /** Runs `code` as a module of package `a` (a spec file when `spec`), watched, and answers what the record would name. */
-const readsOf = (code: string, options: { readonly spec?: boolean; readonly loose?: Readonly<Record<string, string>> } = {}): Map<string, OwnerReads> => {
+const readsOf = (code: string, options: { readonly spec?: boolean; readonly loose?: Readonly<Record<string, string>>; readonly tracked?: Readonly<Record<string, string>> } = {}): Map<string, OwnerReads> => {
     const root = realpathSync.native(mkdtempSync(join(tmpdir(), "starci-reads-of-")))
     const notes = mkdtempSync(join(tmpdir(), "starci-reads-notes-"))
     try {
         const script = options.spec === true ? "packages/a/some.spec.js" : "packages/a/run.js"
-        const tracked: Readonly<Record<string, string>> = { ...FILES, [script]: code }
+        const tracked: Readonly<Record<string, string>> = { ...FILES, ...options.tracked, [script]: code }
         for (const [path, text] of Object.entries({ ...tracked, ...LOOSE, ...options.loose })) {
             mkdirSync(dirname(join(root, path)), { recursive: true })
             writeFileSync(join(root, path), text)
@@ -208,4 +208,44 @@ void test("each spec file of a test run has its own reads, a process it starts a
     const reads = readsOf('import { spawnSync } from "node:child_process"; import test from "node:test"; test("x", () => { spawnSync(process.execPath, ["-e", "require(\'fs\').readFileSync(\'data/one.txt\')"]) })', { spec: true })
     assert.ok(reads.get("packages/a/some.spec.js")?.inputs.has(ONE), JSON.stringify([...reads.keys()]))
     assert.ok(reads.get("")?.inputs.has(ONE) !== true)
+})
+
+/** A script of npm's own folder, which asks the lockfile what is installed as npm does. */
+const NPM_READS = { "packages/a/node_modules/npm/lib/lock.cjs": 'require("node:fs").promises.readFile("package-lock.json", "utf8")\n' }
+
+void test("the lockfile npm looks at counts as what is installed, the one anybody else reads as its content", () => {
+    const byNpm = inputsOf('import "./node_modules/npm/lib/lock.cjs"', { loose: NPM_READS })
+    assert.ok(byNpm.has("x packages/a *") && byNpm.has("j packages/a/package.json"), [...byNpm].join("\n"))
+    assert.ok(!byNpm.has("f packages/a/package-lock.json"), "a new version of the package itself moves nothing npm asked for")
+    assert.ok(inputsOf('import { readFileSync } from "node:fs"; readFileSync("package-lock.json")').has("f packages/a/package-lock.json"))
+})
+
+void test("the runner's list of spec files is no input of each, a folder anybody else goes through is", () => {
+    const runner = 'import { existsSync, globSync, realpathSync } from "node:fs"; for (const file of globSync("*.spec.js")) realpathSync(file); existsSync("data/one.txt")\n'
+    const listed = inputsOf('import { spawnSync } from "node:child_process"; const run = spawnSync(process.execPath, ["scripts/node-test.mjs"]); if (run.status !== 0) throw new Error(String(run.stderr))', { loose: { "packages/a/scripts/node-test.mjs": runner, "packages/a/x.spec.js": "" } })
+    assert.deepEqual([...listed].filter((input) => /^O?g |\.spec\.js$/u.test(input)), [])
+    assert.ok(listed.has("e packages/a/data/one.txt") || listed.has(ONE), "what else the runner asks for still counts")
+    assert.ok(inputsOf('import { globSync } from "node:fs"; globSync("*.spec.js")').has("g packages/a"))
+})
+
+void test("a manifest asked for its place counts without its version, one that is loaded or read counts by its content", () => {
+    const own = "f packages/a/package.json"
+    const asked = inputsOf('import { createRequire } from "node:module"; createRequire(import.meta.url).resolve("./package.json")')
+    assert.ok(asked.has("j packages/a/package.json") && !asked.has(own), [...asked].join("\n"))
+    const ways: Readonly<Record<string, string>> = {
+        "a require": 'import { createRequire } from "node:module"; createRequire(import.meta.url)("./package.json")',
+        "an import": 'import manifest from "./package.json" with { type: "json" }; void manifest',
+        "a read of the place it was found at": 'import { readFileSync } from "node:fs"; import { createRequire } from "node:module"; readFileSync(createRequire(import.meta.url).resolve("./package.json"))',
+        "a require in a CommonJS file": 'import "./manifest.cjs"',
+    }
+    for (const [way, code] of Object.entries(ways)) assert.ok(inputsOf(code, { loose: { "packages/a/manifest.cjs": 'require("./package.json")\n' } }).has(own), way)
+})
+
+void test("a node_modules folder git holds is a fixture: its files count by content, a missing one as missing", () => {
+    const fixture = "packages/a/fixtures/node_modules/kit/index.js"
+    const code = `import { existsSync, readFileSync } from "node:fs"; readFileSync("fixtures/node_modules/kit/index.js"); existsSync("fixtures/node_modules/gone/package.json")`
+    const reads = readsOf(code, { tracked: { [fixture]: "1" } }).get("")?.inputs ?? new Set<string>()
+    assert.ok(reads.has(`f ${fixture}`) && reads.has("e packages/a/fixtures/node_modules/gone/package.json"), [...reads].join("\n"))
+    assert.ok(!reads.has(WHOLE))
+    assert.ok(inputsOf(code, { loose: { [fixture]: "1" } }).has(WHOLE), "the same folder outside git is an install nothing names")
 })
