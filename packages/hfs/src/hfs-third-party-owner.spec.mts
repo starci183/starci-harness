@@ -51,6 +51,16 @@ test('BE_THIRD_PARTY_OWNER: a declared SDK outside an integration is refused, in
   assert.deepEqual(judge(t, refused.files), refused.expected);
 });
 
+test('BE_THIRD_PARTY_OWNER: @starci/vendor-crypto is imported by a domain module and by each provider that owes the format', (t) => {
+  const pkg = manifest({ dependencies: { ...DEPENDENCIES, '@starci/vendor-crypto': '0.1.0' } });
+  const code = 'import { vendorCrypto } from "@starci/vendor-crypto"; export { vendorCrypto }\n';
+  assert.deepEqual(judge(t, {
+    [`${MAILER}/mailer.client.ts`]: code,
+    [`${OTHER}/other.client.ts`]: code,
+    [`${DOMAIN}/simulator.service.ts`]: code,
+  }, pkg), []);
+});
+
 test('BE_THIRD_PARTY_OWNER: socket.io-client is a test library, and a source file importing it is refused', (t) => {
   const pkg = manifest({ dependencies: { ...DEPENDENCIES, 'socket.io-client': '1.0.0' } });
   const code = 'import { io } from "socket.io-client"; export { io }\n';

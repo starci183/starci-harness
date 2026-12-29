@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.120 - 2026-12-30
+
+- Added: the canon pin of `@starci/vendor-crypto` 0.1.0, the one door to MD5 and AES-CBC for a format an outside vendor's API demands. R279 counts it a pure library, so every provider folder that owes such a format and a domain module may import it. App follow-up: none, unless a vendor demands one of the two; then as `contexts/code/be/infra/vendor-format.yaml` says.
+
 ## 6.18.118 - 2026-12-30
 
 - Changed: the canon pin of @starci/gallery is 0.1.86. App follow-up: raise it.

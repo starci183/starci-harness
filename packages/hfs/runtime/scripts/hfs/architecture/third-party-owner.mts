@@ -23,6 +23,7 @@ const PURE = new Set([
   'class-transformer', 'class-validator', 'rxjs', 'reflect-metadata', 'tslib', 'zod', 'lodash', 'lodash-es',
   'ramda', 'decimal.js', 'big.js', 'bignumber.js', 'uuid', 'nanoid', 'graphql', 'graphql-scalars', 'graphql-tag',
   'dataloader', 'fast-json-stable-stringify', 'ajv', 'yaml', 'js-yaml', 'semver',
+  '@starci/vendor-crypto', // bytes in, bytes out: each provider that owes a vendor's format imports it, and so does a domain module that simulates one
 ]);
 const FRAMEWORK = new Set([
   '@nestjs/common', '@nestjs/core', '@nestjs/cqrs', '@nestjs/graphql', '@nestjs/apollo', '@nestjs/platform-express',

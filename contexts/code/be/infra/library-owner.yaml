@@ -6,7 +6,7 @@ rows:
   - { when: a model library, then: "`code/be/ai/gateway`, `code/be/ai/client`" }
   - { when: a package of the app itself (`@<project>/sdk`), then: "own source, no library; its own files are judged by this rule" }
   - { when: "Redis, Qdrant or NATS", then: only when `sides.be.backing` of `hfs.json` declares it; without Qdrant vectors are pgvector }
-  - when: "a pure library: values, validation, ids, decimals, `rxjs`, GraphQL helpers, yaml, semver (`PURE` of `third-party-import-owner`)"
+  - when: "a pure library: values, validation, ids, decimals, `rxjs`, GraphQL helpers, yaml, semver, `@starci/vendor-crypto` (`PURE` of `third-party-import-owner`)"
     then: any file
   - when: a library that calls nobody (images, PDF, a parser, a sandbox)
     then: "`integrations/<library>/`, like a provider: its client is the one file that imports it, and `<library>.config.ts` holds its fixed limits,

@@ -43,6 +43,7 @@ updates:
       - /packages/stylelint-canon
       - /packages/test-world
       - /packages/tsconfig
+      - /packages/vendor-crypto
       - /packages/visual-effects
     schedule:
       interval: weekly

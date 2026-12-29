@@ -9,4 +9,4 @@ rows:
   - { when: the rest, then: "its contracts, pure policies, `errors/`, `messages/`, module files, `index.ts`" }
 why: A provider can be replaced only when nothing above this folder knows its shapes.
 held: [ "third-party-import-owner: R279", "tier-direction: R26", http-client-only-in-integrations ]
-see: [ code/be/infra/client, project/work/integration-research ]
+see: [ code/be/infra/client, code/be/infra/vendor-format, project/work/integration-research ]

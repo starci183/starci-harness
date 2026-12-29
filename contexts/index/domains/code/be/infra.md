@@ -10,3 +10,4 @@
 - Which libraries does no back end import? `contexts/code/be/infra/no-library.yaml`
 - May an app write its own outbox, claim or retry loop? `contexts/code/be/infra/own-loop.yaml`
 - Which app folder imports which `@starci` package? `contexts/code/be/infra/package-glue.yaml`
+- A vendor demands MD5 or AES-CBC: what do I do? `contexts/code/be/infra/vendor-format.yaml`

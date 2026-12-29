@@ -131,6 +131,11 @@ pins:
     group: starci
     install: registry
     side: be
+  '@starci/vendor-crypto':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: be
   '@starci/steps':
     version: 1.0.0
     group: starci

@@ -187,6 +187,13 @@ pins:
     side: be
     source: packages/jobs/package.json
     why: 'the background jobs of a back end: the outbox and its relay over BullMQ, the claim and its fence, retries, parking and resuming, and the guard for outside effects; it refuses at its start a database that lacks its migrations. Reached only through platform/jobs (R90); starci app add queue|job declares it together with the Redis.'
+  '@starci/vendor-crypto':
+    version: 0.1.0
+    group: starci
+    install: registry
+    side: be
+    source: packages/vendor-crypto/package.json
+    why: 'MD5 and AES-CBC for a format an outside vendor''s API demands: one door that names the vendor, the reason and the vendor''s document, since the back-end lint refuses both (sonarjs/hashing, sonarjs/encryption-secure-mode); a pure library for third-party-import-owner, so a provider folder or a domain module imports it; depends on @starci/common for DomainError.'
   '@starci/execa':
     version: 0.1.0
     group: starci
@@ -202,7 +209,7 @@ pins:
     source: packages/steps/package.json
     why: 'ordered steps of one run on one machine, kept in a file, for a command-line program that must go on where it was cut; no database and no queue. Reached only through platform/steps (R90).'
   '@starci/hfs':
-    version: 6.18.118
+    version: 6.18.120
     group: starci
     install: registry
     side: both

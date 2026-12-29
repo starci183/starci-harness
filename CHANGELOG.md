@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.75 - 2026-12-30
+
+- Added: `@starci/vendor-crypto` 0.1.0 and its truth (`contexts/code/be/infra/vendor-format.yaml`): an app takes MD5 or AES-CBC for a format an outside vendor demands only through that package, which names the vendor, the reason and the vendor's document; a raw one stays refused by `sonarjs/hashing` and `sonarjs/encryption-secure-mode`. R279 lets any back-end file import it (`@starci/hfs` 6.18.120). App follow-up: none, unless a vendor demands one of the two; then add the package at its pin.
+
 ## 1.0.73 - 2026-12-30
 
 - Changed: the truth of a built gallery (`contexts/media/gallery/built-or-live.yaml`) names `publicReviews` of @starci/gallery 0.1.86: a normal build keeps the reviews when the app asks for it (off by default). App follow-up: no
