@@ -17,6 +17,7 @@
 - Where does a back-end spec lie? `contexts/code/be/test/place.yaml`
 - How does a spec test code that ends the process? `contexts/code/be/test/process-end.yaml`
 - When does each kind of spec run? `contexts/code/be/test/run.yaml`
+- What does the index of a test group say? `contexts/code/be/test/scenario-index.yaml`
 - How many spec files of a world kind run at once? `contexts/code/be/test/slots.yaml`
 - How does a unit spec build its subject? `contexts/code/be/test/subject.yaml`
 - How does an app say which coverage tier a module is in? `contexts/code/be/test/tier.yaml`

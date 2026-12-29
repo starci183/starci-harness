@@ -106,6 +106,7 @@ import { isLegacyWorkPath, LEGACY_WORK_DIR, legacyWorkFolderOf } from '../lib/le
 import { legacyWorkFinding, pathFindings } from './path-findings.mjs';
 import type { Surface } from './architecture/index.mjs';
 import { checkAppRoot, checkRepoPresentation, trackedTreeView } from "./architecture/hfs.mjs"
+import { scenarioFindings } from "./rules/scenario-index.mjs"
 import { testTopologyFindings } from './rules/test-topology.mjs';
 import { testInfraPlacementFindings } from './rules/test-infra-placement.mjs';
 import { feNoTestsFindings } from './rules/fe-no-tests.mjs';
@@ -290,6 +291,9 @@ export function checkSelectedStructure(repoRoot: string, gate: "hfs" | "secrets"
         const scoped = new Set(selected)
         const found: CheckFinding[] = []
         if (gate === "hfs") {
+            if (repo.profile === "be") found.push(...scenarioFindings(cwd, candidates, selected, file => {
+                if (!scoped.has(file)) expanded.add(prefix + file)
+            }))
             found.push(...pathFindings({ files: selected, resolver, profile: repo.profile }))
             for (const file of selected) {
                 const owner = resolver.ownerOf(file)
