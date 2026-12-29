@@ -4,6 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 1.0.63 - 2026-12-29
 
+- Changed: the CLI requires @starci/hfs@6.18.111, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
+
 - The rules say where a fact goes: the mold of a file to HFS, the logic inside one file to lint. App follow-up: none beyond the canons and HFS raised with it.
 - A file check starts sooner and its workers take less memory: one process per gate, one host reader per checkout, a hung judge is ended by its caller. It starts the compiler or ESLint itself when no worker answers, and says why. App follow-up: none.
 
