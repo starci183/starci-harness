@@ -11,6 +11,23 @@ export type RunOptions = Options & Partial<Record<Fixed, never>>
 /** Options for a blocking command. */
 export type RunSyncOptions = SyncOptions & Partial<Record<Fixed, never>>
 
+// libuv fills these from the parent on Windows even when the child has an explicit env.
+// Keep SystemRoot available to Windows itself. Node aborts at startup without it.
+const windowsDefaults = "HOMEDRIVE HOMEPATH LOGONSERVER PATH SYSTEMDRIVE TEMP USERDOMAIN USERNAME USERPROFILE WINDIR".split(" ")
+
+function launchEnvironment(env: RunOptions["env"]): { env?: NonNullable<RunOptions["env"]> } {
+    if (process.platform !== "win32" || env === undefined) return {}
+    const isolated = { ...env }
+    const supplied = new Set(Object.keys(env).map(key => key.toUpperCase()))
+    for (const name of windowsDefaults) {
+        if (!supplied.has(name)) isolated[name] = ""
+    }
+    for (const key of Object.keys(env)) {
+        if (env[key] === undefined && windowsDefaults.includes(key.toUpperCase())) isolated[key] = ""
+    }
+    return { env: isolated }
+}
+
 function policy(options: RunOptions | RunSyncOptions) {
     if ("shell" in options && options.shell !== false) throw new TypeError("Pass a file and literal arguments without a shell")
     return {
@@ -20,6 +37,7 @@ function policy(options: RunOptions | RunSyncOptions) {
         preferLocal: false,
         node: false,
         extendEnv: options.env === undefined,
+        ...launchEnvironment(options.env),
     } as const
 }
 

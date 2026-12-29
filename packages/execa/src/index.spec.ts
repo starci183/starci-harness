@@ -27,6 +27,24 @@ test("a supplied environment replaces the parent and default runs inherit", asyn
     }
 })
 
+test("a supplied environment leaves no inherited Windows search path or profile values in either mode", async () => {
+    const probe = ["-e", `const names = "HOMEDRIVE HOMEPATH LOGONSERVER PATH SYSTEMDRIVE TEMP USERDOMAIN USERNAME USERPROFILE WINDIR".split(" ")
+        const keys = Object.keys(process.env)
+        const inherited = names.some(name => keys.some(key => key.toUpperCase() === name && !!process.env[key]))
+        process.stdout.write(String(!inherited && process.env.ITEM === "ok"))`]
+    for (const env of [{ ITEM: "ok" }, { ITEM: "ok", Path: "" }, { ITEM: "ok", PATH: undefined }]) {
+        assert.equal((await run(node, probe, { env })).stdout, "true")
+        assert.equal(runSync(node, probe, { env }).stdout, "true")
+    }
+})
+
+test("explicit mixed-case environment entries survive without changing the caller's object", async () => {
+    const env = Object.freeze({ Path: "explicit", UserName: "demo" })
+    const probe = ["-p", "process.env.Path === 'explicit' && process.env.UserName === 'demo'"]
+    assert.equal((await run(node, probe, { env })).stdout, "true")
+    assert.equal(runSync(node, probe, { env }).stdout, "true")
+})
+
 test("a missing command, non-zero exit, timeout and cancellation remain distinct", async () => {
     assert.equal((await run("starci-execa-no-such-command", [])).failed, true)
     const bad = runSync(node, ["-e", "process.stderr.write('oops'); process.exitCode = 7"])

@@ -47,7 +47,7 @@ const result = await this.execa.run(file, job.args, { cwd: job.cwd, env: { ...jo
 
 ## Process results
 
-Both modes return process failures as results. Check `failed`, `exitCode`, `signal` and `timedOut` before using output. Invalid options can throw. Supply `env` to replace the inherited environment. Keep secrets out of arguments, logs and raw error reports. Pass only trusted executable paths and validate any arguments interpreted by the program.
+Both modes return process failures as results. Check `failed`, `exitCode`, `signal` and `timedOut` before using output. Invalid options can throw. Supply `env` to replace the inherited environment. On Windows, libuv normally fills missing entries from the parent. The launchers blank missing PATH, profile, logon, drive, WINDIR and TEMP entries. Windows still needs SystemRoot to start Node. Pass an explicit PATH for named commands and an explicit TEMP if the child needs temporary storage. Keep secrets out of arguments, logs and raw error reports. Pass only trusted executable paths and validate any arguments interpreted by the program.
 
 Use `run` for streaming. Set `buffer: false`, consume both streams or redirect the unused one, and keep the returned child until settlement. For binary input and output set `encoding: "buffer"` and `stripFinalNewline: false`. Use `cancelSignal` with an AbortController or call the child's `kill` method. A background process that must outlive its parent needs `detached: true`, independent standard streams and `child.nodeChildProcess.unref()`. The caller owns that process's lifetime.
 
