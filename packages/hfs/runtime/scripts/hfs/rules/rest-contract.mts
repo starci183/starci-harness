@@ -4,7 +4,8 @@
 //        BE_REST_UNTYPED        every request body is JSON of a named schema of components.schemas (a $ref, or an array of one; no door takes
 //                               a multipart upload, contexts/code/be/transport/upload.yaml), and a 2xx answer other than 204 declares at least
 //                               one media type, each of them concrete and typed: a JSON one (application/json, */*+json) by a named schema, any
-//                               other (a file, text/csv too: download.yaml answers bytes) by the binary schema {type: string, format: binary};
+//                               other (a file, text/csv too: download.yaml answers bytes) by the binary schema {type: string, format: binary},
+//                               and an event stream (text/event-stream), which is text and no file, by {type: string};
 //        BE_REST_ERROR_SHAPE    every operation answers `default` with one and the same named schema, an object that requires `code`
 //                               and `message`;
 //        BE_REST_SECURITY       components.securitySchemes names at least one scheme, and every operation states its security (its own
@@ -26,6 +27,8 @@ const METHODS = ['get', 'put', 'post', 'delete', 'patch', 'options', 'head', 'tr
 const OPERATION_ID = /^[a-z][a-zA-Z0-9]*(?:\.[a-z][a-zA-Z0-9]*)+$/u;
 const SCHEMA_REF = /^#\/components\/schemas\/([^/]+)$/u;
 const JSON_TYPE = 'application/json';
+/** What an `@Sse` method answers (contexts/code/be/realtime/channel.yaml). */
+const EVENT_STREAM = 'text/event-stream';
 const JSON_MEDIA = /^(?:application\/json|[^/]+\/[^/]+\+json)$/u;
 
 /** The committed REST snapshot and its pin of an app, be-side-relative. */
@@ -66,6 +69,7 @@ function untypedAnswer(doc: Parsed, status: string, answer: Parsed): string[] {
     if (type.includes('*')) return [`answers ${status} with the wildcard media type ${type}, not the ones it really answers (@ApiProduces("image/png"))`];
     if (JSON_MEDIA.test(type)) return named(schema) ? [] : [`answers ${status} ${type} without a named JSON schema (@ApiOkResponse({ type: <Dto> }))`];
     const file = resolved(doc, schema);
+    if (type === EVENT_STREAM) return plain(file) && file.type === 'string' && file.format === undefined ? [] : [`answers ${status} ${type} without the text schema (@ApiProduces("${type}") with @ApiOkResponse({ schema: { type: "string" } }))`];
     return plain(file) && file.type === 'string' && file.format === 'binary' ? [] : [`answers ${status} ${type} without the binary schema (@ApiProduces("${type}") with @ApiOkResponse({ schema: { type: "string", format: "binary" } }))`];
   });
 }

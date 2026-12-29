@@ -5619,10 +5619,10 @@ BE_REST_OPERATION_ID:
 BE_REST_UNTYPED:
   title: "A REST body or answer has no named schema"
   title_vi: "Body hoặc kết quả REST không có schema có tên"
-  meaning_vi: "Mọi body request và mọi kết quả 2xx (trừ 204) của app rest phải có kiểu: JSON là schema có tên trong components.schemas (một lớp DTO có @ApiProperty), còn file là từng media type cụ thể với schema binary, để client sinh kiểu từ hợp đồng."
+  meaning_vi: "Mọi body request và mọi kết quả 2xx (trừ 204) của app rest phải có kiểu: JSON là schema có tên trong components.schemas (một lớp DTO có @ApiProperty), còn file là từng media type cụ thể với schema binary, luồng sự kiện (text/event-stream) là { type: string }, để client sinh kiểu từ hợp đồng."
   causes_vi:
     - "Vi phạm R396: phương thức thiếu @ApiOkResponse, DTO không khai @ApiProperty, media type dạng wildcard, hoặc file không khai schema binary."
-  nextStep_vi: "Khai DTO có @ApiProperty và @ApiOkResponse({ type: <Dto> }) hoặc @ApiBody; với file khai @ApiProduces và @ApiOkResponse({ schema: { type: \"string\", format: \"binary\" } }); chạy npm run contract:emit và commit."
+  nextStep_vi: "Khai DTO có @ApiProperty và @ApiOkResponse({ type: <Dto> }) hoặc @ApiBody; với file khai @ApiProduces và @ApiOkResponse({ schema: { type: \"string\", format: \"binary\" } }); với luồng sự kiện bỏ format; chạy npm run contract:emit và commit."
   kind: check-finding
 
 BE_REST_ERROR_SHAPE:

@@ -222,19 +222,22 @@ const answering = (content: Json): Json => {
   return doc;
 };
 
-test('R396: a 2xx answer is typed when each media type it declares is typed: JSON by a named schema, a file by the binary schema', () => {
+test('R396: a 2xx answer is typed when each media type it declares is typed: JSON by a named schema, a file by the binary schema, an event stream as text', () => {
   const typed: Json[] = [
     { 'image/png': { schema: BINARY } },
     { 'image/png': { schema: BINARY }, 'image/jpeg': { schema: BINARY } },
     { 'text/csv; charset=utf-8': { schema: BINARY } },
     { 'application/problem+json': { schema: ITEM } },
     { 'application/json': { schema: ITEM }, 'application/pdf': { schema: BINARY } },
+    { 'text/event-stream': { schema: { type: 'string' } } },
   ];
   for (const content of typed) assert.deepEqual(restContractProblems(answering(content)), [], JSON.stringify(content));
   const refused: Json[] = [
     undefined,
     {},
     { '*/*': { schema: BINARY } },
+    { 'text/event-stream': { schema: BINARY } },
+    { 'text/event-stream': {} },
     { 'image/*': { schema: BINARY } },
     { 'application/*+json': { schema: ITEM } },
     { 'image/png': {} },

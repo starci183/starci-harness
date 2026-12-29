@@ -7,6 +7,7 @@ rows:
   - when: it answers a file (`code/be/transport/download`)
     then: "`@ApiProduces` names each concrete media type, never a wildcard, and `@ApiOkResponse({ schema: { type: 'string', format: 'binary' } })`, for a
       text file as for any other; a type once pinned stays"
+  - { when: "it is a server-sent stream (`code/be/realtime/channel`)", then: "`@ApiProduces('text/event-stream')` and `@ApiOkResponse({ schema: { type: 'string' } })`: text, no file" }
   - { when: its failure, then: "`@ApiDefaultResponse` with the one error schema, which requires `code` and `message`" }
   - { when: it lists, then: "a page `{ items, nextCursor }`, read with `cursor` and `limit`; never a bare array" }
   - when: its security

@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.124 - 2026-12-30
+
+- Fixed: R396 (`BE_REST_UNTYPED`) types a `text/event-stream` answer by `{type: string}`: it is text, no file, and was asked for the binary schema.
+  App follow-up: an `@Sse` operation declares `@ApiProduces("text/event-stream")` and `@ApiOkResponse({ schema: { type: "string" } })`; one that declared `format: "binary"` drops the format, then `npm run contract:emit`.
+
 ## 6.18.122 - 2026-12-30
 
 - Fixed: a `rest` contract may answer a file. R396 (`BE_REST_UNTYPED`) types a 2xx answer by each media type it declares: a JSON one (`application/json`, `*+json`) by a named schema, any other by `{type: string, format: binary}`, a text file too. Still refused: no content on a 2xx other than 204, a wildcard, a file without the binary schema, an unnamed JSON schema beside a file. So a 2xx that declares a non-JSON type beside its named JSON one now owes the binary schema there. R177 refuses a media type removed from a pinned 2xx answer. App follow-up: none, unless a route answers a file; then `@ApiProduces("<type>")` with `@ApiOkResponse({ schema: { type: "string", format: "binary" } })`, and `starci app emit`.

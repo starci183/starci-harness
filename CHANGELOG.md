@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.80 - 2026-12-30
+
+- Changed: the truth of a REST operation (`contexts/code/be/transport/openapi-operation.yaml`) says how a server-sent stream is typed, as R396 of `@starci/hfs` 6.18.124 judges it. App follow-up: none.
+
 ## 1.0.78 - 2026-12-30
 
 - Changed: the CLI requires @starci/hfs@6.18.122, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
