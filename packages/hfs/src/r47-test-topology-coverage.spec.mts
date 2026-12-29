@@ -8,7 +8,7 @@ import { appDeclaration, archFixture, ts } from './helpers/hfs-arch-fixture.mjs'
 import type { FileMap, Side } from './helpers/hfs-arch-fixture.mjs';
 import { checkHfs } from '../runtime/scripts/hfs/architecture/hfs.mjs';
 import { checkSelectedStructure } from "../runtime/scripts/hfs/check-structure.mjs"
-import { appRepo, FILES, write } from "./check-cache-structure-support.mjs"
+import { appRepo, FILES, runPass, write } from "./check-cache-structure-support.mjs"
 import { testTopologyFindings } from '../runtime/scripts/hfs/rules/test-topology.mjs';
 import { checkContractFixtureGuard } from '../runtime/scripts/hfs/architecture/contract-fixture-guard.mjs';
 import { loadArchitectureConfig } from '../runtime/scripts/hfs/architecture/config.mjs';
@@ -144,4 +144,20 @@ test("a focused check reads just the selected scenario folder and catches stale 
     assert.deepEqual(judge(index), [])
     assert.deepEqual(judge(dir + spec), [])
     assert.equal(judge(index, Object.keys(files).filter(file => file !== dir + spec))[0]?.code, "BE_TEST_TOPOLOGY")
+})
+
+
+test("a cached structure pass follows index edits when no test has changed", async t => {
+    const dir = "be/src/tests/e2e/orders/"
+    const spec = "pay.e2e-spec.ts"
+    const index = dir + "index.yaml"
+    const valid = JSON.stringify({ version: 1, purpose: "payment", specs: { [spec]: scenario } })
+    const root = appRepo(t, { ...FILES, [dir + spec]: "export {}", [index]: valid })
+    const check = async () => (await runPass(root)).pass.result.findings.filter(item => item.code === "BE_TEST_TOPOLOGY").map(item => item.path)
+    assert.deepEqual(await check(), [])
+    assert.deepEqual(await check(), [])
+    write(root, index, "version: 2")
+    assert.deepEqual(await check(), [index])
+    write(root, index, valid)
+    assert.deepEqual(await check(), [])
 })
