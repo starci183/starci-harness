@@ -35,6 +35,16 @@ export class ProcessModule {}
 
 Import `EXECA` from the same Nest entry to replace the provider in tests with `.overrideProvider(EXECA).useValue(fake)`. For a long-running job keep streaming, cancellation, its stop schedule and the interpretation of exit codes in the process adapter.
 
+## Executable lookup
+
+When a job distinguishes a missing program from exit code 1, call `resolveExecutable` before `run` or `runSync`. The Nest client provides the same method. Direct calls still use execa's own lookup. The helper searches the supplied PATH, or the parent PATH if no environment was supplied. Windows matches environment keys without case and uses PATHEXT. POSIX requires an executable file. Use an explicit path for the current directory. An unavailable program returns `undefined`. A file can still change between lookup and launch, so check the final result.
+
+```ts
+const file = this.execa.resolveExecutable(job.command, { cwd: job.cwd, env: job.env })
+if (!file) return { code: null, stopped: false, forced: false, unavailable: true }
+const result = await this.execa.run(file, job.args, { cwd: job.cwd, env: { ...job.env } })
+```
+
 ## Process results
 
 Both modes return process failures as results. Check `failed`, `exitCode`, `signal` and `timedOut` before using output. Invalid options can throw. Supply `env` to replace the inherited environment. Keep secrets out of arguments, logs and raw error reports. Pass only trusted executable paths and validate any arguments interpreted by the program.

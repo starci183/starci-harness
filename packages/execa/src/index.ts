@@ -1,6 +1,8 @@
 import { execa, execaSync } from "execa"
 import type { Options, ResultPromise, SyncOptions, SyncResult } from "execa"
 
+export { resolveExecutable } from "./command-paths.ts"
+
 type Fixed = "shell" | "extendEnv" | "verbose" | "reject" | "cleanup" | "node" | "preferLocal"
 
 /** Options for a child process. Pass env to supply the entire environment. */

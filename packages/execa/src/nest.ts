@@ -1,8 +1,9 @@
 import { Inject, Module } from "@nestjs/common"
-import { run, runSync } from "./index.ts"
+import { resolveExecutable, run, runSync } from "./index.ts"
 
 /** Command launchers available to a Nest process adapter. */
 export interface Execa {
+    readonly resolveExecutable: typeof resolveExecutable
     readonly run: typeof run
     readonly runSync: typeof runSync
 }
@@ -13,7 +14,7 @@ export const EXECA: unique symbol = Symbol.for("@starci/execa/client")
 /** Inject the client provided by ExecaModule into a constructor parameter. */
 export const InjectExeca = (): ParameterDecorator & { readonly __injects?: Execa } => Inject(EXECA)
 
-const client: Execa = Object.freeze({ run, runSync })
+const client: Execa = Object.freeze({ resolveExecutable, run, runSync })
 
 /** Import in the module that owns the process adapter. */
 export class ExecaModule {
