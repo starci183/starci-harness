@@ -10,6 +10,33 @@ if (version.failed) throw new Error("The command failed")
 const ready = runSync(process.execPath, ["--version"]).exitCode === 0
 ```
 
+## NestJS
+
+Import `ExecaModule` once in the module that owns the process adapter. The optional `@starci/execa/nest` entry uses the application's NestJS 11 installation. Standalone callers use the package root.
+
+```ts
+import { Injectable, Module } from "@nestjs/common"
+import { ExecaModule, InjectExeca, type Execa } from "@starci/execa/nest"
+
+@Injectable()
+class ProcessAdapter {
+    constructor(@InjectExeca() private readonly execa: Execa) {}
+
+    async version(): Promise<string> {
+        const result = await this.execa.run(process.execPath, ["--version"], { timeout: 5_000 })
+        if (result.failed) throw new Error("Node version unavailable")
+        return result.stdout
+    }
+}
+
+@Module({ imports: [ExecaModule], providers: [ProcessAdapter], exports: [ProcessAdapter] })
+export class ProcessModule {}
+```
+
+Import `EXECA` from the same Nest entry to replace the provider in tests with `.overrideProvider(EXECA).useValue(fake)`. For a long-running job keep streaming, cancellation, its stop schedule and the interpretation of exit codes in the process adapter.
+
+## Process results
+
 Both modes return process failures as results. Check `failed`, `exitCode`, `signal` and `timedOut` before using output. Invalid options can throw. Supply `env` to replace the inherited environment. Keep secrets out of arguments, logs and raw error reports. Pass only trusted executable paths and validate any arguments interpreted by the program.
 
 Use `run` for streaming. Set `buffer: false`, consume both streams or redirect the unused one, and keep the returned child until settlement. For binary input and output set `encoding: "buffer"` and `stripFinalNewline: false`. Use `cancelSignal` with an AbortController or call the child's `kill` method. A background process that must outlive its parent needs `detached: true`, independent standard streams and `child.nodeChildProcess.unref()`. The caller owns that process's lifetime.
