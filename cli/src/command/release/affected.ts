@@ -1,7 +1,7 @@
 import { repositoryRoot } from "../../shared/git.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import { listPackages } from "../../shared/workspace.js"
-import { ciReuse } from "../../shared/release/check-cache.js"
+import { ciReuse, packageSkips } from "../../shared/release/check-cache.js"
 import { affectedBy } from "../../shared/release/affected.js"
 import type { Affected } from "../../shared/release/affected.js"
 import { runStep } from "../../shared/release/check-steps.js"
@@ -54,16 +54,21 @@ export const releaseAffectedVerb = defineVerb({
         const isReused = (dir: string): boolean => reused.some((pkg) => pkg.dir === dir)
         // The harness job typechecks the scripts of .github too, which no record holds.
         const harnessStands = plan.harness && !plan.full && reuse.harness && !plan.changed.some((file) => file.startsWith(".github/"))
+        const matrix = { include: plan.matrix.include.map((entry) => ({
+            ...entry,
+            ...packageSkips(scriptsOf(entry.package), reuse.steps[entry.package] ?? []),
+        })) }
+        const cli = plan.full || plan.changed.some((file) => file.startsWith(".github/")) ? [] : reuse.steps.cli ?? []
         const names = reused.map((pkg) => pkg.dir)
         const data = {
             ...plan,
             harness: plan.harness && !harnessStands,
-            matrix: { include: plan.matrix.include.filter((entry) => !isReused(entry.package)) },
-            cache: { base: cacheBase, reused: names, harness: harnessStands },
+            matrix: { include: matrix.include.filter((entry) => !isReused(entry.package)) },
+            cache: { base: cacheBase, reused: names, harness: harnessStands, matrix, cli },
             findings: reuse.forged,
             summary: [
                 ...plan.summary,
-                `cache: ${String(names.length)} of ${String(plan.packages.length)} package(s) proven by the records of ${cacheBase.slice(0, 10)} and given no job${names.length > 0 ? ` (${names.join(", ")})` : ""}${harnessStands ? "; the harness job too" : ""}`,
+                `cache: ${String(names.length)} of ${String(plan.packages.length)} package(s) proven by the records of ${cacheBase.slice(0, 10)}${names.length > 0 ? ` (${names.join(", ")})` : ""}${harnessStands ? "; the harness job too" : ""}`,
             ],
         }
         const lines = [...data.summary, ...reuse.forged.map((finding) => `  ${finding.code} ${finding.path} ${finding.message}`)]

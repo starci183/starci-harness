@@ -3,6 +3,10 @@ description: >-
   Installs cli/ from its lockfile, which names only sibling versions npm serves, then packs each sibling the CLI requires from
   its folder here and installs it over the registry copy, so every job runs the CLI on the packages of this commit, published
   or not (contexts/harness/publish/workflows.yaml). Scripts stay off until the caller builds the CLI.
+inputs:
+  from-plan:
+    description: Use this run's CLI and sibling packs, building here if unavailable.
+    default: "false"
 outputs:
   built:
     description: The package folders this action built from this commit, by a blank.
@@ -10,12 +14,35 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Fetch the build from this run
+      if: inputs.from-plan == 'true'
+      id: fetch
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        if gh run download "$GITHUB_RUN_ID" --name "cli-built-$GITHUB_SHA" --dir "$RUNNER_TEMP/prepared"; then
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "Build from the plan unavailable. Rebuilding from the checkout."
+        fi
     - name: npm ci in cli/, then its siblings from this commit
       id: install
       shell: bash
+      env:
+        FETCHED: ${{ steps.fetch.outputs.ready }}
+        BUILD_HERE: ${{ inputs.from-plan }}
       run: |
         set -euo pipefail
         (cd cli && npm ci --ignore-scripts --no-audit --no-fund)
+        ready="$RUNNER_TEMP/prepared"
+        if [ "$FETCHED" = true ] && [ -f "$ready/dist/main.js" ] && (cd "$ready" && sha256sum --check --quiet manifest); then
+          cp -R "$ready/dist" cli/
+          if compgen -G "$ready/*.tgz" > /dev/null; then
+            (cd cli && npm install --no-save --ignore-scripts --no-audit --no-fund "$ready"/*.tgz)
+          fi
+          exit 0
+        fi
         packs="$RUNNER_TEMP/cli-siblings"
         mkdir -p "$packs"
         # Each line is "<pack|build> packages/<dir>", siblings first; the CLI installs itself in the same order (cli/src/shared/packages/packages.ts).
@@ -39,3 +66,4 @@ runs:
         if compgen -G "$packs/*.tgz" > /dev/null; then
           (cd cli && npm install --no-save --ignore-scripts --no-audit --no-fund "$packs"/*.tgz)
         fi
+        if [ "$BUILD_HERE" = true ]; then (cd cli && npm run build); fi

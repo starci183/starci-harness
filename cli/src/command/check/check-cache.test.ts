@@ -8,7 +8,7 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
 import { affectedBy, climbsToRoot, outsideReads } from "../../shared/release/affected.js"
-import { bookOf, ciReuse, closureOf, FORGED, greenRecord, isCachedKind, loadPrimitives, parseVerdict, readTreeFiles, recordFile, trustOf, VERDICT_SCHEMA, verdictOf, verifyTrust, writeRecords } from "../../shared/release/check-cache.js"
+import { bookOf, ciReuse, closureOf, FORGED, greenRecord, isCachedKind, loadPrimitives, packageSkips, parseVerdict, readTreeFiles, recordFile, trustOf, VERDICT_SCHEMA, verdictOf, verifyTrust, writeRecords } from "../../shared/release/check-cache.js"
 import type { Verdict, VerifyRun } from "../../shared/release/check-cache.js"
 import { openGateCache, runHarnessGate } from "../../shared/release/harness-gate.js"
 import { fakeBuild, fakeRunner, fullPlan, gateOnce, harnessLike, manifest, scriptsIn } from "../../shared/release/check-cache-fixture.js"
@@ -296,6 +296,15 @@ void test("forged: an edited record is HARNESS_CHECK_CACHE_FORGED and never reus
     }
 })
 
+void test("a package can rerun its typecheck alone, but npm lifecycle hooks require the whole test", () => {
+    const scripts = { test: "npm run typecheck && npm run lint && node --test", typecheck: "tsc --noEmit", lint: "eslint ." }
+    assert.deepEqual(packageSkips(scripts, ["test", "lint"]), { skipTest: true, skipLint: true, runTypes: true })
+    assert.deepEqual(packageSkips(scripts, ["test", "types"]), { skipTest: true, skipLint: false, runTypes: false })
+    assert.deepEqual(packageSkips(scripts, []), { skipTest: false, skipLint: true, runTypes: false })
+    assert.equal(packageSkips({ ...scripts, pretest: "node prepare.js" }, ["test", "types", "lint"]).skipTest, false)
+    assert.equal(packageSkips({ ...scripts, posttest: "node report.js" }, ["test", "types", "lint"]).skipTest, false)
+})
+
 void test("CI gives the harness job no run only while the CLI's lint is proven too: that job lints the CLI", async () => {
     const repo = harnessLike()
     try {
@@ -306,7 +315,10 @@ void test("CI gives the harness job no run only while the CLI's lint is proven t
         const harnessAt = async (at: string): Promise<boolean> => (await ciReuse(repo.root, at, (await fullPlan(repo)).graph, [], scriptsIn(repo))).harness
         assert.equal(await harnessAt(base), true, "build, types, lint and test are proven")
         rmSync(join(repo.root, recordFile("lint", "cli")))
-        assert.equal(await harnessAt(repo.commit()), false, "a lint nobody proved runs the job")
+        const partial = repo.commit()
+        assert.equal(await harnessAt(partial), false, "a lint nobody proved runs the job")
+        const answer = await ciReuse(repo.root, partial, (await fullPlan(repo)).graph, [], scriptsIn(repo))
+        assert.deepEqual(answer.steps.cli, ["build", "types", "test"])
     } finally {
         repo.done()
     }

@@ -818,16 +818,25 @@ export const ciPackageSteps = (scripts: Readonly<Record<string, string>>): Cache
     return [
         ...(scripts.build === undefined ? [] : (["build", "declarations"] as const)),
         ...(test?.typecheck === true ? (["types"] as const) : []),
-        ...(test?.lint === true ? (["lint"] as const) : []),
+        ...(scripts.lint === undefined ? [] : (["lint"] as const)),
         ...(scripts.test === undefined ? [] : (["test"] as const)),
     ]
 }
 
-/** The cached steps the `harness` job repeats where CI believes a record: a run that may publish believes none. */
+/** The package job always builds. It runs missing checks separately when the rest of the test is proven. */
+export const packageSkips = (scripts: Readonly<Record<string, string>>, steps: readonly CacheStep[]): { skipLint: boolean; skipTest: boolean; runTypes: boolean } => {
+    const split = splitTest(scripts)
+    const skipTest = split !== undefined && scripts.pretest === undefined && scripts.posttest === undefined
+        && (split.rest === "" || steps.includes("test"))
+    return { skipLint: steps.includes("lint") || (!skipTest && split?.lint === true), skipTest, runTypes: skipTest && split.typecheck && !steps.includes("types") }
+}
+
+/** The cached steps of the harness job. */
 const CI_HARNESS_STEPS: readonly CacheStep[] = ["build", "types", "lint", "test"]
 
 /** What CI may reuse: the packages of the plan, and the CLI's job, whose every step has a green record at the trusted base; and the forged records of the commit. */
 export interface CiReuse {
+    readonly steps: Readonly<Record<string, readonly CacheStep[]>>
     readonly reused: readonly string[]
     readonly harness: boolean
     readonly forged: readonly CacheFinding[]
@@ -835,7 +844,7 @@ export interface CiReuse {
 
 /**
  * The reuse of CI's plan job (contexts/lane/cache/trust.yaml). Only the records of the trusted `base` are trusted (the commit's own records
- * are a claim CI has not judged): a package whose every job step has a green record there that stands for this commit is reused, and gets no job. The commit's own records are read only to be checked: an edited or malformed one is FORGED, an error that fails the plan.
+ * are a claim CI has not judged): each step whose green record still stands can be reused. The commit's own records are read only to be checked: an edited or malformed one is FORGED, an error that fails the plan.
  * Where a record rests on the built files of a sibling whose build has moved, only a build of this commit can say whether they moved: `prepare` makes it (once, here, instead of a job for
  * every dependant) and answers whether it could; without it, or after a red one, the dependant is not reused.
  */
@@ -863,13 +872,21 @@ export const ciReuse = async (root: string, base: string, graph: readonly GraphN
         }
         return false
     }
-    const stand = async (dir: string, steps: readonly CacheStep[]): Promise<boolean> => {
-        // The steps a moved source shows at once come first, so that nothing is built for a package that runs anyway.
-        let open = steps.length > 0
-        await inOrder(steps, async (step) => { open = open && (await stands(dir, step)) })
-        return open
+    const steps: Record<string, CacheStep[]> = {}
+    const stand = async (dir: string, required: readonly CacheStep[]): Promise<boolean> => {
+        const green: CacheStep[] = []
+        await inOrder(required, async (step) => {
+            if (await stands(dir, step)) green.push(step)
+        })
+        steps[dir] = green
+        return required.length > 0 && green.length === required.length
     }
     const reused: string[] = []
-    await inOrder(packages, async (dir) => { if (await stand(dir, ciPackageSteps(scriptsOf(dir)))) reused.push(dir) })
-    return { reused, harness: await stand("cli", CI_HARNESS_STEPS), forged: own.forged }
+    await inOrder(packages, async (dir) => {
+        const scripts = scriptsOf(dir)
+        const all = await stand(dir, ciPackageSteps(scripts))
+        if (all && scripts.pretest === undefined && scripts.posttest === undefined) reused.push(dir)
+    })
+    const harness = await stand("cli", CI_HARNESS_STEPS)
+    return { reused, harness, steps, forged: own.forged }
 }

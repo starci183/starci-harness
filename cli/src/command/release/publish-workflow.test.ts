@@ -79,7 +79,11 @@ void test("a package without a job publishes only when the plan names it as prov
 
 void test("the plan of ci.yml hands publish.yml what it reads, and a reused package takes no runner", () => {
     const ci = readFileSync(join(repo, ".github", "workflows", "ci.yml"), "utf8")
-    assert.doesNotMatch(ci, /matrix\.cached/u)
+    assert.match(ci, /if: matrix\.skipTest != true/u)
+    assert.match(ci, /if: matrix\.skipLint != true/u)
+    assert.equal(ci.match(/from-plan: "true"/gu)?.length, 2)
+    assert.match(ci, /path: ~\/\.sonar\/cache/u)
+    assert.match(ci, /sonar\.qualitygate\.wait=true/u)
     for (const key of ["affected:", "matrix:", "reused", "harness:"]) assert.ok(/const plan = \{.*\}/u.exec(ci)?.[0].includes(key), key)
     assert.match(readFileSync(join(repo, ".github", "workflows", "publish.yml"), "utf8"), /jq -c '\{affected, matrix, reused, harness\}'/u)
 })

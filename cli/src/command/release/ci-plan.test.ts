@@ -3,6 +3,7 @@
 // the plan wanted is not there.
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
+import type { SpawnSyncReturns } from "node:child_process"
 import { createHash } from "node:crypto"
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -22,22 +23,88 @@ interface Workflow {
 }
 interface CiPlan {
     readonly affected: readonly string[]
-    readonly matrix: { readonly include: readonly { readonly package: string; readonly name: string }[] }
+    readonly matrix: { readonly include: readonly { readonly package: string; readonly name: string; readonly skipTest?: boolean; readonly skipLint?: boolean }[] }
     readonly reused: { readonly packages: readonly string[]; readonly harness: boolean }
     readonly harness: boolean
 }
 
-const planScript = (): string => {
+const planScript = (id = "plan"): string => {
     const workflow = parse(readFileSync(join(harness, ".github/workflows/ci.yml"), "utf8")) as Workflow
-    return workflow.jobs.plan.steps.find((step) => step.id === "plan")?.run ?? ""
+    return workflow.jobs.plan.steps.find((step) => step.id === id)?.run ?? ""
 }
+
+void test("a job uses the plan build only when its files are intact and otherwise builds locally", () => {
+    const action = parse(readFileSync(join(harness, ".github/actions/cli-install/action.yml"), "utf8")) as { runs: { steps: { id: string; run: string }[] } }
+    const install = action.runs.steps.find((step) => step.id === "install")?.run
+    assert.ok(install)
+    for (const state of ["valid", "missing", "damaged"]) {
+        const dir = mkdtempSync(join(tmpdir(), "starci-ci-build-"))
+        try {
+            const run: SpawnSyncReturns<string> = spawnSync("bash", ["-c", `
+                npm() { echo "npm $*"; }
+                node() { echo "local build" >&2; }
+                mkdir -p cli prepared/dist
+                echo built > prepared/dist/main.js
+                (cd prepared && sha256sum dist/main.js > manifest)
+                if [ "$STATE" = damaged ]; then echo changed > prepared/dist/main.js; fi
+                ${install}
+            `], {
+                cwd: dir, encoding: "utf8",
+                env: { ...process.env, RUNNER_TEMP: dir, STATE: state, FETCHED: String(state !== "missing"), BUILD_HERE: "true", GITHUB_OUTPUT: join(dir, "outputs") },
+            })
+            assert.equal(run.status, 0, run.stderr)
+            assert.equal(existsSync(join(dir, "cli/dist/main.js")), state === "valid")
+            assert.equal(run.stdout.includes("npm run build"), state !== "valid")
+        } finally {
+            rmSync(dir, { recursive: true, force: true })
+        }
+    }
+})
+
+void test("CI requires a prior green ancestor, a green verifier and matching runner evidence", () => {
+    const repo = harnessLike()
+    try {
+        const prior = repo.commit()
+        const head = repo.commit({ "cli/src/new.ts": "export {}" })
+        const script = `gh() {
+            case "$*" in
+                *cache-verify*) echo "$VERIFY" ;;
+                *download*)
+                    [ "$MATCH" != missing ] || return 1
+                    mkdir -p "$RUNNER_TEMP/prior-plan"
+                    node -e 'require("node:fs").writeFileSync(process.argv[1], JSON.stringify({ sha: process.env.PRIOR, environment: process.argv[2] }))' "$RUNNER_TEMP/prior-plan/ci-plan.json" "$environment$MATCH" ;;
+                *) printf '5 %s\\n4 %s\\n' "$GITHUB_SHA" "$PRIOR" ;;
+            esac
+        }
+        ${planScript("base")}`
+        const baseOf = (before: string, verify: string, event = "push", match = "missing"): string => {
+            const output = join(repo.root, "outputs")
+            writeFileSync(output, "")
+            const run = spawnSync("bash", ["-c", script], {
+                cwd: repo.root, encoding: "utf8",
+                env: { ...process.env, GITHUB_EVENT_NAME: event, GITHUB_REF: "refs/heads/main", GITHUB_SHA: head, GITHUB_BASE_REF: "", GITHUB_REPOSITORY: "demo/repo", GITHUB_OUTPUT: output, PRIOR: before, MATCH: match, VERIFY: verify, RUNNER_TEMP: repo.root },
+            })
+            assert.equal(run.status, 0, run.stderr)
+            return readFileSync(output, "utf8")
+        }
+        assert.match(baseOf(head, "success"), /^base=$/mu)
+        assert.match(baseOf(prior, "failure", "push", ""), /^cache_base=$/mu)
+        assert.match(baseOf(prior, "success", "push", "changed"), /^cache_base=$/mu)
+        assert.ok(baseOf(prior, "success", "push", "").includes(`cache_base=${prior}`))
+        assert.match(baseOf(prior, "success"), /^base=\w{40}$/mu)
+        assert.match(baseOf(prior, "success"), /^cache_base=$/mu, "missing evidence")
+        assert.match(baseOf(prior, "success", "workflow_dispatch"), /^base=$/mu)
+    } finally {
+        repo.done()
+    }
+})
 
 /** What the plan job of ci.yml writes for the head of `repo`, or its exit code when it fails. `built` are the folders the job built before it. */
 const planOf = (repo: Repo, base: string, built: readonly string[], level: string): { readonly exit: number; readonly plan: CiPlan | undefined; readonly output: string } => {
     mkdirSync(join(repo.root, "cli/dist"), { recursive: true })
     writeFileSync(join(repo.root, "cli/dist/main.js"), `await import(${JSON.stringify(new URL("../../main.js", import.meta.url).href)})\n`)
     for (const dir of built) fakeBuild(repo.root, dir)
-    const run = spawnSync("bash", ["-c", planScript()], { cwd: repo.root, encoding: "utf8", env: { ...process.env, BASE: base, RELEASE: String(level === "full"), BUILT: built.join(" "), GITHUB_OUTPUT: join(repo.root, "cli/dist/output") } })
+    const run = spawnSync("bash", ["-c", planScript()], { cwd: repo.root, encoding: "utf8", env: { ...process.env, BASE: base, CACHE_BASE: level === "cold" ? "" : base, RELEASE: String(level === "full"), BUILT: built.join(" "), GITHUB_OUTPUT: join(repo.root, "cli/dist/output") } })
     const file = join(repo.root, "ci-plan.json")
     const plan = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as CiPlan) : undefined
     rmSync(file, { force: true })
@@ -165,12 +232,34 @@ void test("a hand-made record stops the plan, or, made without a fault, is no pr
     })
 })
 
-void test("on main no record is believed: every affected package gets its job", async () => {
+void test("main still builds every tarball but reuses a proven test", async () => {
     await played({ "packages/grammar/src/tabs.ts": "// a word\nexport const tabs = 1\n" }, [GRAMMAR], ({ plan, output }, jobs) => {
         assert.ok(plan !== undefined, output)
         assert.deepEqual(jobs, [GALLERY, GRAMMAR])
         assert.deepEqual(plan.reused, { packages: [], harness: false })
+        assert.equal(plan.matrix.include[0]?.skipTest, true)
+        assert.equal(publishOf(plan, [GALLERY], [GALLERY]).held, GALLERY)
     }, undefined, undefined, "full")
+})
+
+void test("a missing lint record runs lint without losing the test proof, and a cold run skips neither", async () => {
+    const repo = harnessLike()
+    try {
+        repo.commit({ [`${ICONS}/package.json`]: manifest("@starci/heroicons", { build: "tsc", lint: "eslint .", test: "node --test" }) })
+        await gateOnce(repo)
+        rmSync(join(repo.root, recordFile("lint", ICONS)), { force: true })
+        const base = repo.commit()
+        repo.commit({ [`${ICONS}/CHANGELOG.md`]: "# release\n" })
+        const warm = planOf(repo, base, [], "dev").plan?.matrix.include[0]
+        assert.equal(warm?.package, ICONS)
+        assert.equal(warm.skipLint, false)
+        assert.equal(warm.skipTest, true)
+        const cold = planOf(repo, base, [], "cold").plan?.matrix.include[0]
+        assert.equal(cold?.package, ICONS)
+        assert.ok(!cold.skipLint && !cold.skipTest)
+    } finally {
+        repo.done()
+    }
 })
 
 /** The workflow of the fixture: a plan job and the job each package runs. */

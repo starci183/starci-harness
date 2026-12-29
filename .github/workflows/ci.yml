@@ -2,7 +2,7 @@ name: ci
 
 # Two lines (contexts/lane/branch/harness-branches.yaml): `dev`, where every harness lane lands, and `main`, moved once per release
 # train, run the same jobs (the plan's packages built, linted and tested, the CLI typechecked, linted and tested, the light gates).
-# They differ in which records the plan believes, and Sonar analyses `main` alone. publish.yml listens to main's runs only, so nothing of dev ever reaches npm.
+# Both reuse green steps. Sonar analyses `main` alone. publish.yml listens to main's runs only, so nothing of dev ever reaches npm.
 on:
   push:
     branches: [main, dev]
@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   # What this run checks. A pull request is measured from its base, a push to main from the last main commit whose ci run
-  # succeeded (else its parent), and `starci release affected` turns the diff into the packages to test (each with the siblings
+  # succeeded, and `starci release affected` turns the diff into the packages to test (each with the siblings
   # it needs built first) and the harness job. A manual run, or a base that cannot be read, checks everything.
   plan:
     runs-on: ubuntu-latest
@@ -35,6 +35,7 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
       packages: ${{ steps.plan.outputs.packages }}
       harness: ${{ steps.plan.outputs.harness }}
+      cli_steps: ${{ steps.plan.outputs.cli_steps }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,58 +55,88 @@ jobs:
         run: |
           set -euo pipefail
           base=""
-          # A run whose tarballs publish.yml may publish (main, a pull request into it, a manual run) believes no record.
+          cache_base=""
           release=true
-          if [ "$GITHUB_REF" = refs/heads/dev ] || [ "$GITHUB_BASE_REF" = dev ]; then release=false; fi
-          case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
-            pull_request:*)
-              base="$PR_BASE" ;;
-            push:refs/heads/main|push:refs/heads/dev)
-              branch="${GITHUB_REF#refs/heads/}"
-              runs="repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=$branch&event=push&status=success&per_page=1"
-              base=$(gh api "$runs" --jq '.workflow_runs[0].head_sha // empty')
-              # No successful run, or one off this history: the parent, and with no parent nothing (everything is checked).
-              if [ -z "$base" ] || ! git merge-base --is-ancestor "$base" HEAD; then
-                base=""
-                if git rev-parse --verify --quiet HEAD~1 > /dev/null; then base=$(git rev-parse HEAD~1); fi
-              fi ;;
-          esac
+          branch="${GITHUB_BASE_REF:-${GITHUB_REF#refs/heads/}}"
+          if [ "$branch" = dev ]; then release=false; fi
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then base="$PR_BASE"; fi
+          environment="$(node -p 'process.platform + "-" + process.arch + "-" + process.version')-$(npm --version)-${ImageOS:-unknown}"
+          if [[ "$branch" =~ ^(dev|main)$ && "$GITHUB_EVENT_NAME" =~ ^(push|pull_request)$ ]]; then
+            runs="repos/$GITHUB_REPOSITORY/actions/workflows"
+            if ! history=$(gh api "$runs/ci.yml/runs?branch=$branch&event=push&status=success&per_page=30" --jq '.workflow_runs[] | "\(.id) \(.head_sha)"'); then
+              history=""
+              echo "No history available. Checking without prior records."
+            fi
+            while read -r id sha; do
+              [[ "$id" =~ ^[0-9]+$ && "$sha" =~ ^[0-9a-f]{40}$ && "$sha" != "$GITHUB_SHA" ]] || continue
+              if [ "$GITHUB_EVENT_NAME" = pull_request ] && [ "$sha" != "$PR_BASE" ]; then continue; fi
+              git merge-base --is-ancestor "$sha" HEAD || continue
+              base="$sha"
+              if ! verdict=$(gh api "$runs/cache-verify.yml/runs?status=completed&per_page=30" --jq ".workflow_runs | map(select((.head_branch == \"main\" or .head_sha == \"$sha\" or .head_sha == \"$GITHUB_SHA\") and (.conclusion == \"success\" or .conclusion == \"failure\"))) | .[0].conclusion // empty"); then
+                verdict=""
+                echo "No verdict available. Checking without prior records."
+              fi
+              if [ "$verdict" = success ] && gh run download "$id" --name ci-plan --dir "$RUNNER_TEMP/prior-plan" &&
+                node -e 'const fs = require("node:fs"), [file, sha, env] = process.argv.slice(1); const p = JSON.parse(fs.readFileSync(file)); process.exit(p.sha === sha && p.environment === env ? 0 : 1)' "$RUNNER_TEMP/prior-plan/ci-plan.json" "$sha" "$environment"; then
+                cache_base="$sha"
+              fi
+              break
+            done <<< "$history"
+          fi
           echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "environment=$environment" >> "$GITHUB_OUTPUT"
+          echo "cache_base=$cache_base" >> "$GITHUB_OUTPUT"
           echo "release=$release" >> "$GITHUB_OUTPUT"
       - name: Install the CLI on this commit's packages
         id: cli
         uses: ./.github/actions/cli-install
       - name: Build the CLI
         working-directory: cli
-        run: npx tsc -p tsconfig.build.json
+        run: npm run build
+      - name: Prepare the CLI and its sibling packs once for the read-only jobs
+        run: |
+          cp -R cli/dist "$RUNNER_TEMP/cli-siblings/"
+          cd "$RUNNER_TEMP/cli-siblings"
+          find . -type f ! -name manifest -print0 | sort -z | xargs -0 sha256sum > manifest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cli-built-${{ github.sha }}
+          path: ${{ runner.temp }}/cli-siblings/
+          retention-days: 1
+          overwrite: true
+          if-no-files-found: error
       # The harness check cache (contexts/lane/cache/trust.yaml) says which affected packages need a job: one whose every job step has a green record at the
-      # trusted base that stands for this commit, because nothing the step read has moved, is named in `reused` and takes no runner. The commit's own records are
+      # trusted base that stands for this commit, because nothing the step read has moved, takes no runner on dev. Release jobs still produce their tarballs. The commit's own records are
       # only checked (a forged one fails this step). A dependant of a package that moved is judged by what that package's build gives out now: a build the CLI's
       # install made already, else one made here, once.
       - name: The affected packages and jobs
         id: plan
         env:
           BASE: ${{ steps.base.outputs.base }}
+          CACHE_BASE: ${{ steps.base.outputs.cache_base }}
+          TOOLCHAIN: ${{ steps.base.outputs.environment }}
           RELEASE: ${{ steps.base.outputs.release }}
           BUILT: ${{ steps.cli.outputs.built }}
         run: |
           set -euo pipefail
-          # What a release needs is unchanged: on main no record is believed, so every affected package runs its job and packs its tarball.
-          cache_base="$BASE"
-          if [ "$RELEASE" = true ]; then cache_base=""; fi
-          node cli/dist/main.js release affected --base "$BASE" --cache-base "$cache_base" --built "$BUILT" --json > affected.json || { cat affected.json; exit 1; }
+          # Release jobs still build and pack the affected packages of this commit.
+          node cli/dist/main.js release affected --base "$BASE" --cache-base "$CACHE_BASE" --built "$BUILT" --json > affected.json || { cat affected.json; exit 1; }
           node -e '
             const { data } = JSON.parse(require("fs").readFileSync("affected.json", "utf8"))
             for (const line of data.summary) console.log(line)
+            const release = process.env.RELEASE === "true"
+            const matrix = release && data.cache ? data.cache.matrix : data.matrix
+            const cli = data.cache?.cli ?? []
             const lines = [
-              `matrix=${JSON.stringify(data.matrix)}`,
-              `packages=${data.matrix.include.length > 0}`,
+              `cli_steps=${JSON.stringify(cli)}`,
+              `matrix=${JSON.stringify(matrix)}`,
+              `packages=${matrix.include.length > 0}`,
               `harness=${data.harness}`,
             ]
             require("fs").appendFileSync(process.env.GITHUB_OUTPUT, lines.join("\n") + "\n")
             // What publish.yml reads back from this run: the base it was measured from, every package the change affects, the ones that got a job and the ones a record proves.
-            const reused = data.cache === undefined ? { packages: [], harness: false } : { packages: data.cache.reused, harness: data.cache.harness }
-            const plan = { base: process.env.BASE, affected: data.packages.map((pkg) => pkg.dir), matrix: data.matrix, reused, harness: data.harness }
+            const reused = data.cache === undefined ? { packages: [], harness: false } : { packages: release ? [] : data.cache.reused, harness: data.cache.harness }
+            const plan = { sha: process.env.GITHUB_SHA, environment: process.env.TOOLCHAIN, base: process.env.BASE, affected: data.packages.map((pkg) => pkg.dir), matrix: matrix, reused, harness: data.harness }
             require("fs").writeFileSync("ci-plan.json", JSON.stringify(plan))
           '
       - name: Hand the plan to publish.yml
@@ -113,11 +144,15 @@ jobs:
         with:
           name: ci-plan
           path: ci-plan.json
+          overwrite: true
           retention-days: 14
 
   # The always-on light gates, one job each, over the whole tree. A `repo` gate judges every package and gates the packages
   # publish; a `harness` gate judges the CLI and the trees it reads and gates only the CLI publish.
   gates:
+    permissions:
+      contents: read
+      actions: read
     needs: plan
     runs-on: ubuntu-latest
     strategy:
@@ -161,9 +196,8 @@ jobs:
             packages/*/package-lock.json
       - name: Install the CLI on this commit's packages
         uses: ./.github/actions/cli-install
-      - name: Build the CLI
-        working-directory: cli
-        run: npm run build
+        with:
+          from-plan: "true"
       - name: ${{ matrix.gate }}
         env:
           GATE: ${{ matrix.run }}
@@ -202,10 +236,16 @@ jobs:
           if [ -d "$PACKAGE/dist" ] && grep -rnE "(from |import\()[\"']\.\.?/[^\"']+\.ts[\"']" "$PACKAGE/dist" --include=*.d.ts; then
             echo "a built declaration imports a .ts specifier"; exit 1
           fi
+      - name: Typecheck ${{ matrix.package }}
+        if: matrix.runTypes == true
+        working-directory: ${{ matrix.package }}
+        run: npm run typecheck
       - name: Lint ${{ matrix.package }}
+        if: matrix.skipLint != true
         working-directory: ${{ matrix.package }}
         run: npm run lint --if-present
       - name: Test ${{ matrix.package }}
+        if: matrix.skipTest != true
         working-directory: ${{ matrix.package }}
         run: npm test
       # The tested bits are the bits that publish: the package is packed here, once, after its specs and checks, and publish.yml
@@ -233,6 +273,9 @@ jobs:
 
   # The CLI and the trees it reads (cli/, contexts/, flows/, hooks/, infra/, or a package the CLI requires changed).
   harness:
+    permissions:
+      contents: read
+      actions: read
     needs: plan
     if: needs.plan.outputs.harness == 'true'
     runs-on: ubuntu-latest
@@ -247,19 +290,21 @@ jobs:
             packages/*/package-lock.json
       - name: Install the CLI on this commit's packages
         uses: ./.github/actions/cli-install
+        with:
+          from-plan: "true"
       - name: Typecheck the CLI
+        if: ${{ !contains(fromJSON(needs.plan.outputs.cli_steps), 'types') }}
         working-directory: cli
         run: npm run typecheck
       - name: Typecheck the CI scripts
         run: node cli/node_modules/typescript/bin/tsc -p .github/scripts/tsconfig.json
       - name: Lint the CLI
+        if: ${{ !contains(fromJSON(needs.plan.outputs.cli_steps), 'lint') }}
         working-directory: cli
         run: npm run lint
-      - name: Build the CLI
-        working-directory: cli
-        run: npm run build
       # The CLI's own tests (node --test over the built tests): a red one keeps publish.yml from publishing the CLI.
       - name: Test the CLI
+        if: ${{ !contains(fromJSON(needs.plan.outputs.cli_steps), 'test') }}
         working-directory: cli
         run: node --import ../.github/scripts/spec-temp.mts --test --test-concurrency=2 "dist/**/*.test.js"
 
@@ -274,6 +319,13 @@ jobs:
         with:
           # Sonar reads the history to find new code.
           fetch-depth: 0
+      - name: Restore Sonar analyzers
+        uses: actions/cache@v4
+        with:
+          path: ~/.sonar/cache
+          key: sonar-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('sonar-project.properties', '.github/workflows/ci.yml') }}
+          restore-keys: |
+            sonar-${{ runner.os }}-${{ runner.arch }}-
       - name: Sonar (new-code gate, contexts/lane/data/quality.yaml sonarNewCode)
         uses: SonarSource/sonarqube-scan-action@v5
         env:

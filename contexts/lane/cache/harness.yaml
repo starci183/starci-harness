@@ -5,6 +5,7 @@ answer: >-
   names what the step read while it ran: files, folders, whether a file was there, installed packages, what a build wrote. It stands while all of
   that, the code that judges and the majors of Node and npm are unchanged. What the recorder could not follow counts as the whole source of the
   package and of every package it can read. The install and the light gates keep no record; a red step, a file edited during the run and an install
-  that belongs to another tree write none.
+  that belongs to another tree write none. CI considers a separate lint script even when the test script omits it. A missing record
+  for one step leaves the proofs of the others intact.
 held: ["`cli/src/shared/release/check-cache.ts`"]
 paths: [.cache/check/**]

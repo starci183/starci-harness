@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.65 - 2026-12-29
+
+- Harness CI reuses proven checks from a green ancestor on dev and main. Each run shares its CLI build, restores Sonar analyzers and still waits for the quality gate. Release jobs pack the current build. App follow-up: none.
+
 ## 1.0.64 - 2026-12-29
 
 - Changed: the CLI requires @starci/hfs@6.18.112, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
