@@ -23,7 +23,7 @@ the logic files a slot declares (`logic`) and the exclusions. A repository has n
   spec file in a worker process of its own and never in band, so nothing the globalSetup or another file left on a process global
   (a framework registry such as `@nestjs/graphql`'s type metadata) reaches the file; on the data slots of `@starci/test-world` the app declares (`tests.<kind>.workers`, one file at a time when absent;
   `STARCI_TEST_WORLD_SLOT`), up to `min(workers, slots)` files at once, an exclusive spec alone afterwards, never two files on one slot,
-  because the test world resets a slot's data when a file boots; and through the result cache ("Result cache and slots" below). The runner reads test-world state protocol 2 only: pin
+  because the test world resets a slot's data when a file boots (see "Selection and slots" below). The runner reads test-world state protocol 2 only: pin
   the two packages together (`contexts/package/stack/pins.yaml`); another protocol fails with `JEST_PRESET_WORLD_PAIR_MISMATCH`. Only the unit project has a `setupFilesAfterEnv`. The managed scripts select one
   project each: `test`, `test:integration`, `test:e2e`, `test:contract`; a contract spec skips itself without sandbox config.
 - **No spec ends the run.** Every project loads `no-exit.js` through `setupFiles`: `process.exit`, `process.reallyExit` and `process.abort` throw `JEST_PRESET_PROCESS_ENDED` there, with the file and the test that called. Without it one `process.exit(0)` ends the whole run with code 0 and no report. Test an exit with a mock of your own (`jest.spyOn(process, "exit").mockImplementation(...)`, which replaces the refusal until it is restored) or in a child process. `process.exitCode` is untouched.
@@ -53,53 +53,19 @@ the logic files a slot declares (`logic`) and the exclusions. A repository has n
   the Sonar gate holds new code at the patch bar and every measured file at the per-file floor. `sonarExclusions()` still renders `sonar.exclusions`
   (`**/*.spec.ts,**/*.e2e-spec.ts,**/dist/**,**/coverage/**`). There is no coverage exclusion list.
 
-## Result cache and slots (integration, e2e and contract)
+## Selection and slots (integration, e2e and contract)
 
 The world runner runs the files of each kind on the workers the world published for it: the app declares them, `tests: { integration: { workers: n }, e2e: { workers: n } }` in
 `.starcistacks/application-stacks.yaml` (an integer from 1 to 8; absent is 1, one file at a time), or a run asks for them with `STARCI_TEST_WORLD_WORKERS=<n>`
 (`starci test integration|e2e|contract --workers <n>`). `@starci/test-world` provisions that many data slots and writes the workers of each kind in its state file; the runner runs
 up to `min(workers, slots)` files at once, each in a process of its own on a free slot, never two on one slot. Jest's `--maxWorkers` is not read for a world run
 (the harness sizes it for unit runs). A spec that declares `useTestWorld({ ..., exclusive: true })` (a latency budget, a soak, a load run; the runner reads the literal from
-the file, `isExclusive`) runs alone, one at a time, after the parallel files of its kind have ended. An app, which has no world `globalSetup`, runs its integration,
-e2e and contract projects on the same cache and exclusive handling without slots, one file at a time (`cache-runner.js`, `CACHE_RUNNER`).
+the file, `isExclusive`) runs alone, one at a time, after the parallel files of its kind have ended. Without a world setup, the serial runner (`SERIAL_RUNNER`) runs one file at a time in its own process.
 
-Before a file runs the runner asks the cache, and a spec file whose inputs are unchanged since its last green run is not run: jest sees a skipped
-file, the report says `cached` and the date of the green run. A new, changed or previously red file runs, and its green run is recorded; a red run removes
-the record, so a red spec is never cached, and a file that passed only on a retry counts as red. The key of a spec is the digest of:
-
-| input | what it is |
-|---|---|
-| `spec` | the spec file |
-| `closure` | every local file its imports reach, resolved through the nearest `tsconfig.json` (aliases, `extends`), static, type-only, `import("...")`, re-export and `require` imports, JSON; a package is the lockfile's |
-| `tree` | the application source it can reach: every code, configuration and data file of the jest root but the other specs, `src/tests/world/` and build output (dot folders, `node_modules`, `dist`, `coverage`) |
-| `world` | the world declaration, `src/tests/world/**` |
-| `lock` | the lockfiles of the jest root and the app root; records are used only on the install they name (below) |
-| `stack` | `.starcistacks/application-stacks.yaml` (its `tests:` block included) and every `.starcistacks/<env>/` but its sealed `runtime/` |
-| `images` | the image id docker holds for every tag, not pinned by digest, of the images the world says it started (`@starci/test-world` 2.2.12 and later; the record keeps the list); without the list, of every `image:` of the stack definition |
-| `workspaces` | every file of each workspace package the lock file links, built output included; a package under `fe/` only when the back end imports it |
-| `sandbox` | for a spec of a live provider, the digest of the value of every environment key it names; it stands in the combined key only, never in a record on its own |
-| `versions` | the installed `@starci/test-world` and this preset, each by the content it ships and never by its version, and the version of Node |
-
-and the kind. CRLF and LF hash alike (text is git's test: no NUL in the first 8000 bytes), so one commit keys the same on Windows and Linux. Without
-`typescript` in the app there is no closure and the tree alone keys the spec.
-
-- **`STARCI_TEST_CACHE=off`** (`--fresh`) ignores the cache and runs every file; a run that names spec paths (`jest <path>`, `--spec`) runs them whatever the
-  cache says; both record the files that ran green. A run by folder (`--testPathPattern`) records like any other. A run with a test-name filter (`-t`) records
-  nothing, an interrupted run records nothing for the file it was in, and a record whose inputs moved while the specs ran is taken back when the run ends.
-- **The install**: when `node_modules` is not what `package-lock.json` names (npm's own `node_modules/.package-lock.json` tells), or leads into another tree
-  (a linked `node_modules`, a workspace link), no record is read or written and each line says why and to run `npm ci`.
-- **Live providers**: a contract spec, or any spec that calls `useSandbox`, is kept like the others, its sandbox account and address in the key by digest,
-  never their value. Its `keys` must be a literal list in the spec itself, or it is never cached. A file that left a test unrun is not green: nothing is
-  recorded and the line says `skipped`, `no sandbox`. No key can see a change at the provider: read the date beside `cached`, and run `--fresh` to ask again
-  (before a version tag, for one).
-- **Records** are in the app repository, `.starcistacks/cache/test/<kind>/<area>.jsonl` (the app root is the nearest folder holding `.starcistacks`; the area
-  is the first folder of the spec below `src/tests/<kind>/`, `root` for a file directly in it), committed with the code like the check cache: one JSON line per
-  spec with its app-relative path, `key`, the digests behind the key (`parts`, 16 hex each, so a run says what changed: `changed: closure, tree`), `result`
-  (`passed`), `at`, the day of the green run, and `ms`, its duration (the two fields that are not a pure function of the tree); lines sorted by spec, keys sorted, LF. A record of
-  a spec that no longer exists is dropped when its area is written.
-- **Preflight**: a world's `globalSetup` (containers, migrations) runs before any runner could skip a file, so `@starci/jest-preset/world-cache` exports `preflight(root, kind)`, the cache's answer for every spec file of a kind with no jest process: `starci test integration|e2e|contract` asks it first and, when every file is cached, reports and starts nothing. A jest run that does not go through that verb (the app's `test:<kind>` script, jest itself, a selection of files) asks too: the preset's `globalSetup` calls the app's `global-setup.ts` only when a selected spec has to run, and the teardown follows it (`world-gate.ts`). A missing sandbox key, an unreadable record or any other doubt starts the world.
-- **Report**: one line per file on stderr, `cached  <spec>  (green on 2026-12-27 in 4.2s)`, `ran     <spec>  (2.0s, changed: spec)`, `skipped <spec>  (no sandbox)` or `FAILED  <spec>  (...)`, and
-  a summary with the counts, the time spent and the time the cache saved. `STARCI_TEST_REPORT=<file>` also writes `{ lines, summary }` as json.
+Each selected file runs again on every invocation. The CLI accepts repeated `--spec <path>` arguments for one kind at a time.
+Use the app-relative file paths. Omitting the filter runs that whole project. A world setup can reuse running services while
+each file still gets isolated data. The runner reports the files that ran, failed or skipped for a missing sandbox on stderr
+and writes a run report when `STARCI_TEST_REPORT` names a file. A file passing only on retry is reported as failed.
 
 ## The unit standard in one page
 

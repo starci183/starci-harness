@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 3.0.0 - 2026-12-29
+
+- Removed: world result records, the world-cache subpath and CACHE_RUNNER. Every selected integration, e2e or contract file runs again. Slot isolation and unit coverage remain in place. App follow-up: upgrade starci-harness and this preset together. Use SERIAL_RUNNER for unslotted projects and remove preflight calls.
+
 ## 2.14.0 - 2026-12-27
 
 - The unit reporter records the files each spec reads in `@starci` packages so the check cache can compare them with the package's file manifest. App follow-up: none.

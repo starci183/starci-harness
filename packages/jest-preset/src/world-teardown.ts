@@ -2,13 +2,12 @@
 
 import fs from "node:fs"
 import path from "node:path"
-import { stoodDown } from "./world-gate"
 
 type Hook = (globalConfig: object, projectConfig: { readonly rootDir: string }) => unknown
 
 async function worldTeardown(globalConfig: object, projectConfig: { readonly rootDir: string }): Promise<void> {
   const file = path.join(projectConfig.rootDir, "src", "tests", "world", "global-teardown.ts")
-  if (stoodDown() !== undefined || !fs.existsSync(file)) return
+  if (!fs.existsSync(file)) return
   const loaded: unknown = require(file)
   const hook = (typeof loaded === "function" ? loaded : Reflect.get(Object(loaded), "default")) as Hook
   await hook(globalConfig, projectConfig)

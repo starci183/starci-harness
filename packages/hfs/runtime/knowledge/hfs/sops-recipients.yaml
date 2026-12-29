@@ -32,6 +32,9 @@ apps:
   # NIVO (project nivoos, renamed from nivoos-lite 2026-12-11): the key of the GitHub Environment prod-control (2026-12-12), its private half only there.
   nivoos:
     ci: age12tq5yx6vzsa0m2wk2gvc6c9s7xhfng8wace9pxx4x46zht4nt5eqrcxkyf
+  # The key of the GitHub Environment prod-app (2026-12-29), its private half only there.
+  api-sim:
+    ci: age1txy94lvgwnhxgm325y3sqarz98cq689k73e9u4y2cmyu9n7cxu4qjrp3es
   starci-next:
     ci: age1r5sg06278pzgfhus06xa5u3z60veulyn9weh0dtukzkeeh5khseqjzz0wj
 # The recipient set each environment's rule and members hold, exactly: `harness`, `server` (the server whose key the environment records as

@@ -41,6 +41,7 @@
 - What does slot app.gitattributes hold? `contexts/hfs/slot/app/app.gitattributes.yaml`
 - What does slot app.github-meta hold? `contexts/hfs/slot/app/app.github-meta.yaml`
 - What does slot app.hooks hold? `contexts/hfs/slot/app/app.hooks.yaml`
+- What does slot app.license hold? `contexts/hfs/slot/app/app.license.yaml`
 - What does slot app.lockfile hold? `contexts/hfs/slot/app/app.lockfile.yaml`
 - What does slot app.nivoos-package hold? `contexts/hfs/slot/app/app.nivoos-package.yaml`
 - What does slot app.package-manifest hold? `contexts/hfs/slot/app/app.package-manifest.yaml`
