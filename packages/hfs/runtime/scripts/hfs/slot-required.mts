@@ -4,6 +4,7 @@ import path from 'node:path';
 import { braceVariants } from '../lib/glob.mjs';
 import { classifyIn, slotEnabled } from './slot-classify.mjs';
 import { fillVars, varsOf } from './slot-match.mjs';
+import { SIGN_UP_FACTS, signUpFactHolds } from './sign-up.mjs';
 import type { Bindings } from './slot-match.mjs';
 import type { Scope } from './slot-classify.mjs';
 import type { RepoView, RequiredMinimum, RequiredPath, RequiredPaths } from './slots.mjs';
@@ -90,6 +91,7 @@ function appendRequiredVariantPaths(repo: RepoView, slot: Slot, variant: string,
 function appendRequiredSlotPaths(scope: Scope, slot: Slot, paths: RequiredPath[], minimums: RequiredMinimum[]): void {
   if (slot.presence !== 'required' || !slotEnabled(scope, slot)) return;
   if (slot.requiredWhen === 'connections' && !scope.repo.connections.length) return;
+  if (slot.requiredWhen !== undefined && Object.hasOwn(SIGN_UP_FACTS, slot.requiredWhen) && !signUpFactHolds(slot.requiredWhen, scope.repo)) return;
   if (slot.minInstances) minimums.push({ slot: slot.id, min: slot.minInstances, ...(slot.appKind ? { appKind: slot.appKind } : {}) });
   for (const variant of braceVariants(slot.path)) appendRequiredVariantPaths(scope.repo, slot, variant, paths);
 }

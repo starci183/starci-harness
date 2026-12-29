@@ -1,6 +1,9 @@
 // Managed by @starci/hfs (slot be.identity.sign-in): starci app check compares this file with its template.
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
+// {{#signUpDirect}}
+import { InjectAccountCredentials, type AccountCredentials } from "./account-credentials.port"
+// {{/signUpDirect}}
 import {
     PassportError,
     PassportErrorCode,
@@ -20,6 +23,9 @@ import { IdentityError, IdentityErrorCode } from "./errors/identity.error"
 import { InjectAuthPasswords, InjectSignInBudget } from "./identity.decorators"
 import { IdentitySignInLogEvent } from "./identity-sign-in.log-events"
 import { accountDoors, fullNameOf } from "./persistence/account-doors.port"
+// {{#signUpDirect}}
+import { IdentitySessionEntity } from "./persistence/entities"
+// {{/signUpDirect}}
 
 /** A Google profile whose email Google verified, so it has one. */
 type VerifiedProfile = GoogleProfile & { readonly email: string }
@@ -76,6 +82,9 @@ export class IdentityAuthenticatorService implements AuthAuthenticator {
         @InjectClock() private readonly clock: Clock,
         @InjectIds() private readonly ids: Ids,
         @InjectLogger() private readonly logger: Logger,
+        // {{#signUpDirect}}
+        @InjectAccountCredentials() private readonly credentials: AccountCredentials,
+        // {{/signUpDirect}}
     ) {}
 
     /** Verifies the pair. An unknown address and a wrong password answer the same refusal; only wrong passwords count against the budget. */
@@ -91,11 +100,25 @@ export class IdentityAuthenticatorService implements AuthAuthenticator {
         })
         if (account === undefined) throw new IdentityError({ code: IdentityErrorCode.PairRefused })
         if (account.disabled) throw new IdentityError({ code: IdentityErrorCode.AccountDisabled })
+        // {{#signUpMail}}
         if (account.email_confirmed_at === null) throw new IdentityError({ code: IdentityErrorCode.EmailNotConfirmed })
+        // {{/signUpMail}}
         await accountDoors.touchUser(this.entityManager, account.id, this.clock.now(), false, "{}")
         return { userId: account.id, email: account.email }
     }
 
+    // {{#signUpDirect}}
+    /**
+     * Whether an account still has a password after a sign-in by password opened its session. A reclaim that ran meanwhile read the sessions
+     * before this one stood; recording the sign-in waits for the row the reclaim holds, so the answer read after it is the settled one.
+     */
+    async passwordStands(userId: string, email: string): Promise<boolean> {
+        await accountDoors.touchUser(this.entityManager, userId, this.clock.now(), false, "{}")
+        const account = await accountDoors.userByEmail(this.entityManager, normalizeEmail(email))
+        return account?.id === userId && account.encrypted_password !== null
+    }
+
+    // {{/signUpDirect}}
     /** Finds the account a Google subject is linked to, else links by a verified email, else creates the account. */
     signInWithGoogle(profile: GoogleProfile): Promise<AuthSubject> {
         return this.signInExternal(profile, GOOGLE_LINK)
@@ -120,6 +143,9 @@ export class IdentityAuthenticatorService implements AuthAuthenticator {
         const userId = await this.entityManager.transaction(async (scoped) => {
             const linked = await method.find(scoped, profile.subject)
             const byEmail = linked === null ? await accountDoors.userByEmail(scoped, address) : undefined
+            // {{#signUpDirect}}
+            if (byEmail?.email_confirmed_at === null) await this.reclaim(scoped, byEmail.id, now)
+            // {{/signUpDirect}}
             const id = linked ?? byEmail?.id ?? (await this.createFor(scoped, address, verified, now, method.rejected))
             const identityData = {
                 sub: profile.subject,
@@ -139,6 +165,21 @@ export class IdentityAuthenticatorService implements AuthAuthenticator {
         return { userId: account.id, email: account.email, ...(name === undefined ? {} : { name }) }
     }
 
+    // {{#signUpDirect}}
+    /**
+     * Ends everything that opened an account whose address nobody proved, for the person who just proved it: whoever signed up with the
+     * address chose the password, and the name the account shows. The password goes first, which locks the account's row until the
+     * transaction ends (`passwordStands`).
+     */
+    private async reclaim(scoped: EntityManager, userId: string, now: Date): Promise<void> {
+        await accountDoors.setPassword(scoped, userId, null, false, now)
+        await accountDoors.clearProfile(scoped, userId, now)
+        await scoped.delete(IdentitySessionEntity, { userId })
+        await this.credentials.endAll(scoped, userId, now)
+        this.logger.warn(IdentitySignInLogEvent.AccountReclaimed, { userId })
+    }
+
+    // {{/signUpDirect}}
     private async createFor(
         scoped: EntityManager,
         address: string,

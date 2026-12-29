@@ -233,44 +233,9 @@ environments:
         retention: Thirty daily encrypted exports
         owner: Production operator
         restoreProof: .starcistacks/prod/app/infra/swarm/recovery/restore-proof.md
-    # Scaffolding seals generated placeholders to this app's own recipient; set real values before use.
-    secrets:
-      - name: core-db-url
-        runtimeName: "{{project}}-prod-app-core-db-url-v1"
-        version: 1
-        where: secrets/core-db-url
-        recipientPolicy: This app's own age recipient configured in .sops.yaml
-        keyCustody: SOPS_AGE_KEY in the host's untracked .claude/secret.env
-      - name: db-password
-        runtimeName: "{{project}}-prod-app-db-password-v1"
-        version: 1
-        where: secrets/db-password
-        recipientPolicy: This app's own age recipient configured in .sops.yaml
-        keyCustody: SOPS_AGE_KEY in the host's untracked .claude/secret.env
-      - name: google-client-secret
-        runtimeName: "{{project}}-prod-app-google-client-secret-v1"
-        version: 1
-        where: secrets/google-client-secret
-        recipientPolicy: This app's own age recipient configured in .sops.yaml
-        keyCustody: SOPS_AGE_KEY in the host's untracked .claude/secret.env
-      - name: auth-jwt-private-key
-        runtimeName: "{{project}}-prod-app-auth-jwt-private-key-v1"
-        version: 1
-        where: secrets/auth-jwt-private-key
-        recipientPolicy: This app's own age recipient configured in .sops.yaml
-        keyCustody: SOPS_AGE_KEY in the host's untracked .claude/secret.env
-      - name: storage-access-key-id
-        runtimeName: "{{project}}-prod-app-storage-access-key-id-v1"
-        version: 1
-        where: secrets/storage-access-key-id
-        recipientPolicy: This app's own age recipient configured in .sops.yaml
-        keyCustody: SOPS_AGE_KEY in the host's untracked .claude/secret.env
-      - name: storage-secret-access-key
-        runtimeName: "{{project}}-prod-app-storage-secret-access-key-v1"
-        version: 1
-        where: secrets/storage-secret-access-key
-        recipientPolicy: This app's own age recipient configured in .sops.yaml
-        keyCustody: SOPS_AGE_KEY in the host's untracked .claude/secret.env
+    # Every secret is a sealed member under secrets/: the deploy makes each Swarm secret from it, names it by its content and grants it
+    # (deploy.secrets.grants below), so none is declared by hand here. `starci app secret init` seals a placeholder for each member a grant names.
+    secrets: []
     # What `starci app stack` deploys (verbs: prepare, deploy, verify, rollback); names and shapes only, never a value.
     # Add a backup block (digest-pinned tar helper image) once the stateful volumes are provisioned.
     deploy:
@@ -315,13 +280,11 @@ environments:
           - service: storage
             filePointers: true
             from:
-              - member: storage-access-key-id
-              - member: storage-secret-access-key
+              - member: storage-root
           - service: storage-init
             filePointers: true
             from:
-              - member: storage-access-key-id
-              - member: storage-secret-access-key
+              - member: storage-root
       # Release tasks: an idempotent write the release owes the data (a catalogue sync, a seed upsert) is declared under tasks and listed in postDeploy.
       # A deploy runs postDeploy after the stack converged and before verify, which stays read-only. Uncomment and name the real command:
       # tasks:

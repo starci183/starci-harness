@@ -1,5 +1,5 @@
-import { spawn } from "node:child_process"
 import { Injectable } from "@nestjs/common"
+import { resolveExecutable, run } from "@starci/execa"
 import { DatabaseError, DatabaseErrorCode } from "./errors/database.error"
 import { InjectMigrationCommand } from "./database.decorators"
 
@@ -30,11 +30,11 @@ export class MigrationRunnerService {
     constructor(@InjectMigrationCommand() private readonly migration: MigrationCommand) {}
 
     /** Runs the managed wrapper and propagates a CLI or migration failure as DATABASE_MIGRATION_FAILED. */
-    run(): Promise<void> {
-        return new Promise((resolve, reject) => {
-            const child = spawn(this.migration.command, [...this.migration.args], { stdio: "inherit" })
-            child.once("error", () => reject(failed(null)))
-            child.once("exit", (code) => (code === 0 ? resolve() : reject(failed(code))))
-        })
+    async run(): Promise<void> {
+        const { command, args } = this.migration
+        // On Windows a missing program still starts a command shell, which exits 1; only the lookup tells the two apart.
+        if (resolveExecutable(command) === undefined) throw failed(null)
+        const { exitCode } = await run(command, args, { stdio: "inherit" })
+        if (exitCode !== 0) throw failed(exitCode ?? null)
     }
 }

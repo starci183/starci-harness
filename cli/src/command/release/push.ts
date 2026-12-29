@@ -1,3 +1,4 @@
+import { assertNothingOwed } from "../../shared/lane/owed-check.js"
 import { loadPolicy, refusalRules } from "../../shared/config/policy.js"
 import { judgePush } from "../../shared/packages/push-gate.js"
 import { exceptSecrets } from "../../shared/check/secrets-scan.js"
@@ -63,6 +64,7 @@ export const pushJudged = async (root: string, remote: string, branch: string, d
         return { data: { remote, branch, head, previous, commits: 0, pushed: false, dryRun }, message: `${remoteRef} already at ${head.slice(0, 9)}; nothing to push` }
     }
     if (previous !== null && !(await isAncestor(root, previous, head))) throw new Refusal("PUSH_NOT_FAST_FORWARD", `${remoteRef} has commits this branch lacks; merge or rebase onto it first`)
+    if (branch === "main") await assertNothingOwed(root, head, "a push of main")
     const base = previous ?? EMPTY_TREE
     await assertNoSecretsAdded(root, head, previous)
     const judged = isHarnessCheckout(root) ? await judgeHarnessPush(root) : undefined

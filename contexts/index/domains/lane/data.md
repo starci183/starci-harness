@@ -7,3 +7,4 @@
 - Which action waits for a green CI, and which profile judges a tree? `contexts/lane/data/quality.yaml`
 - What does the secret scan refuse, and which keys may the CLI read? `contexts/lane/data/security.yaml`
 - In which image and within which bounds does a script walk a screen? `contexts/lane/data/uat.yaml`
+- May a lane of the harness land before its full check? `contexts/lane/data/unchecked.yaml`

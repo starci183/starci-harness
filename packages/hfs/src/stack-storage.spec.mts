@@ -42,6 +42,7 @@ test('the condition: statics/ besides the starter, the storage package, a storag
   assert.equal(storageNeed({ packageJson: { dependencies: { '@starci/object-storage': '1.0.0' } } }).backend, true);
   assert.equal(storageNeed({ stack: stack() }).backend, true);
   assert.equal(storageNeed({ stack: { environments: { 'prod/app': { secrets: [{ name: 'storage-secret-access-key' }] } } } }).backend, true);
+  assert.equal(storageNeed({ stack: { environments: { 'prod/app': { secrets: [], deploy: { secrets: { grants: [{ service: 'api', from: [{ member: 'storage-secret-access-key' }] }] } } } } } }).backend, true, 'a swarm environment names its members in its deploy grants');
   assert.equal(storageNeed({ stack: { environments: { 'dev/app': { local: { custody: [{ member: 'db' }] } } } } }).needed, false);
 });
 

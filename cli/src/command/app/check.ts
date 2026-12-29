@@ -10,6 +10,7 @@ import type { VerbContext } from "../../shared/verb.js"
 import { judgePushed } from "../../shared/packages/push-gate.js"
 import { refuseFiles, refuseLevel, runAppCheck } from "./check-run.js"
 import type { CheckPorts } from "./check-run.js"
+import { assertNothingOwed } from "../../shared/lane/owed-check.js"
 import { passFor } from "../../shared/lane/hotfix-pass.js"
 import { applyHfsEnv, argSet, argValue, FORWARDED, runHfs } from "../../shared/hfs/hfs.js"
 import { isProdEnv } from "../../shared/stack-units.js"
@@ -40,6 +41,7 @@ const checkPorts = (context: VerbContext, root: () => string): CheckPorts => {
         say: (line) => {
             process.stderr.write(`${line}\n`)
         },
+        owed: (sha, ref) => assertNothingOwed(root(), sha, `the push of ${ref}`),
         hotfix: (refs) => refs === undefined ? undefined : passFor(root(), refs),
     }
 }

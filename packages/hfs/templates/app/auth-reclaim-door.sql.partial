@@ -1,0 +1,16 @@
+-- The reclaim door of an app whose sign-up is direct (hfs.json sides.be.signUp): one more account door, for the person who proves the address
+-- of an account somebody else made with it. Same shape as the eight of auth-doors.sql.partial: SECURITY DEFINER with a pinned search_path,
+-- EXECUTE revoked from public and the browser roles and granted to core_app alone; the door writes the profile keys and nothing else.
+-- The text is the canon owner of this door (templates/app/auth-reclaim-door.sql.partial): an app that takes the direct sign-up adds one
+-- forward migration that holds this text, byte for byte. The back end calls it through persistence/account-doors.port.ts (clearProfile).
+
+-- Empties the profile keys of an account, so that be_auth_touch_user fills them from the person who proved the address.
+CREATE FUNCTION public.be_auth_clear_profile(p_user uuid, p_now timestamp with time zone) RETURNS void
+    LANGUAGE sql VOLATILE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  update auth.users set raw_user_meta_data = '{}'::jsonb, updated_at = p_now where id = p_user;
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.be_auth_clear_profile(uuid, timestamp with time zone) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.be_auth_clear_profile(uuid, timestamp with time zone) TO core_app;

@@ -1,4 +1,6 @@
 # Illustrative production model. Replace all-zero application digests with verified published release digests before use.
+# No secret is written here: the deploy makes each one from its sealed member, names it by its content and grants it by
+# environments.prod/app.deploy.secrets.grants of application-stacks.yaml, as the file /run/secrets/<KEY> with the variable <KEY>_FILE beside it.
 services:
   api:
     image: "{{project}}/api:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
@@ -6,19 +8,16 @@ services:
       NODE_ENV: production
       PORT: "3001"
       HTTP_SECURITY_ALLOWED_ORIGINS: https://{{project}}.example.invalid
-      CORE_DB_URL_FILE: /run/secrets/core-db-url
       CORE_DB_SCHEMA: public
       CORE_DB_POOL_MAX: "20"
       CORE_DB_ACQUIRE_TIMEOUT: 10s
       GOOGLE_CLIENT_ID: REPLACE_WITH_GOOGLE_OAUTH_CLIENT_ID
-      GOOGLE_CLIENT_SECRET_FILE: /run/secrets/google-client-secret
       GOOGLE_CALLBACK_URL: https://api.{{project}}.example.invalid/auth/google/callback
       AUTH_JWT_ISSUER: https://api.{{project}}.example.invalid
       AUTH_WEB_ORIGIN: https://{{project}}.example.invalid
       AUTH_JWT_AUDIENCE: {{project}}
       AUTH_JWT_KEY_ID: production-1
       AUTH_COOKIE_DOMAIN: {{project}}.example.invalid
-      AUTH_JWT_PRIVATE_KEY_FILE: /run/secrets/auth-jwt-private-key
       MAIL_HOST: smtp.{{project}}.example.invalid
       MAIL_PORT: "587"
       MAIL_SECURITY: starttls
@@ -27,19 +26,6 @@ services:
       STORAGE_ENDPOINT: https://storage.{{project}}.example.invalid
       STORAGE_REGION: us-east-1
       STORAGE_BUCKET: {{project}}-prod-app
-      STORAGE_ACCESS_KEY_ID_FILE: /run/secrets/storage-access-key-id
-      STORAGE_SECRET_ACCESS_KEY_FILE: /run/secrets/storage-secret-access-key
-    secrets:
-      - source: core-db-url
-        target: core-db-url
-      - source: google-client-secret
-        target: google-client-secret
-      - source: auth-jwt-private-key
-        target: auth-jwt-private-key
-      - source: storage-access-key-id
-        target: storage-access-key-id
-      - source: storage-secret-access-key
-        target: storage-secret-access-key
     networks: [app]
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
@@ -99,10 +85,6 @@ services:
     command: ["postgres", "-c", "log_error_verbosity=terse", "-c", "log_min_error_statement=panic", "-c", "log_parameter_max_length_on_error=0", "-c", "log_statement=none", "-c", "log_parameter_max_length=0", "-c", "log_min_duration_statement=-1", "-c", "log_min_duration_sample=-1"]
     environment:
       POSTGRES_DB: postgres
-      POSTGRES_PASSWORD_FILE: /run/secrets/db-password
-    secrets:
-      - source: db-password
-        target: db-password
     volumes:
       - db-data:/var/lib/postgresql/data
     networks: [app]
@@ -130,14 +112,6 @@ services:
         delay: 5s
   storage:
     image: "ghcr.io/starci183/minio:RELEASE.2025-10-15T17-29-55Z-starci.2@sha256:0b365441aab4784a0bbfe3190a6be62d7cc1bb4a2d641979d06990740cf772ff"
-    environment:
-      MINIO_ROOT_USER_FILE: /run/secrets/storage-access-key-id
-      MINIO_ROOT_PASSWORD_FILE: /run/secrets/storage-secret-access-key
-    secrets:
-      - source: storage-access-key-id
-        target: storage-access-key-id
-      - source: storage-secret-access-key
-        target: storage-secret-access-key
     volumes:
       - storage-data:/data
     networks: [app]
@@ -168,16 +142,9 @@ services:
   storage-init:
     image: "{{project}}/static-assets:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
     environment:
-      MINIO_ROOT_USER_FILE: /run/secrets/storage-access-key-id
-      MINIO_ROOT_PASSWORD_FILE: /run/secrets/storage-secret-access-key
       STATICS_BUCKET: {{project}}-prod-app
       STATICS_PREFIX: statics
       STATICS_PUBLIC: download
-    secrets:
-      - source: storage-access-key-id
-        target: storage-access-key-id
-      - source: storage-secret-access-key
-        target: storage-secret-access-key
     networks: [app]
     entrypoint: ["/bin/sh", "-ec"]
     command:
@@ -231,25 +198,6 @@ services:
 networks:
   app:
     driver: overlay
-secrets:
-  core-db-url:
-    external: true
-    name: "{{project}}-prod-app-core-db-url-v1"
-  db-password:
-    external: true
-    name: "{{project}}-prod-app-db-password-v1"
-  google-client-secret:
-    external: true
-    name: "{{project}}-prod-app-google-client-secret-v1"
-  auth-jwt-private-key:
-    external: true
-    name: "{{project}}-prod-app-auth-jwt-private-key-v1"
-  storage-access-key-id:
-    external: true
-    name: "{{project}}-prod-app-storage-access-key-id-v1"
-  storage-secret-access-key:
-    external: true
-    name: "{{project}}-prod-app-storage-secret-access-key-v1"
 configs:
   ingress-config:
     file: ./Caddyfile

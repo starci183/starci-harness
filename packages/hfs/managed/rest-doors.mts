@@ -5,6 +5,7 @@
 // has no @nestjs/swagger, renders the controller byte for byte as before (every variable empty).
 import { contractOf } from '../runtime/scripts/hfs/contract-kind.mjs';
 import { isHttpApp } from '../runtime/scripts/hfs/slots.mjs';
+import { DEFAULT_SIGN_UP, type SignUpMode } from '../runtime/scripts/hfs/sign-up.mjs';
 
 /** The doors of the auth controller: the template variable of each, its operationId and the answer it documents (a 2xx DTO, a redirect, or none for 204). */
 const DOORS: ReadonlyArray<{ readonly name: string; readonly answer: 'grant' | 'jwks' | 'redirect' | 'none' }> = Object.freeze([
@@ -53,6 +54,23 @@ const DTOS = [
   '',
 ].join('\n');
 
+/**
+ * What a direct sign-up documents beside its grant: the refusals the web app tells apart, by status, and the body it reads. Its answer is what
+ * the page acts on, so the contract names each code.
+ */
+const SIGN_UP_REFUSALS: ReadonlyArray<readonly [decorator: string, codes: string]> = Object.freeze([
+  ['ApiBadRequestResponse', 'IDENTITY_PASSWORD_INVALID or HTTP_SECURITY_REQUEST_INVALID'],
+  ['ApiForbiddenResponse', 'HTTP_SECURITY_ORIGIN_REJECTED or the rule of who may sign up'],
+  ['ApiConflictResponse', 'IDENTITY_EMAIL_TAKEN'],
+  ['ApiTooManyRequestsResponse', 'IDENTITY_TOO_MANY_ATTEMPTS or HTTP_SECURITY_RATE_LIMITED'],
+]);
+const SIGN_UP_BODY: Readonly<Record<string, string>> = Object.freeze({
+  authRestBodyImport: 'import { ApiProperty } from "@nestjs/swagger"',
+  authRestBodyEmail: '@ApiProperty({ type: String, format: "email", maxLength: 254 })',
+  authRestBodyPassword: '@ApiProperty({ type: String, minLength: 8, description: "At least 8 characters and at most 72 bytes" })',
+  authRestBodyName: '@ApiProperty({ type: String, required: false, minLength: 1, maxLength: 200 })',
+});
+
 const camel = (name: string): string => `authRest${name.charAt(0).toUpperCase()}${name.slice(1)}`;
 const operationId = (name: string): string => `auth.${name}`;
 const answerOf = (answer: string): string => ({
@@ -62,16 +80,20 @@ const answerOf = (answer: string): string => ({
   none: '',
 } as Record<string, string>)[answer] ?? '';
 
-/** The template variables of the managed auth controller: empty for a graphql back end, the swagger lines for a rest one. */
-export function restDoorVariables(apps: readonly { kind: string; contract?: string; transports?: readonly string[] }[]): Record<string, string> {
+/** The template variables of the managed auth controller: empty for a graphql back end, the swagger lines for a rest one. A direct sign-up answers the grant of the login door. */
+export function restDoorVariables(apps: readonly { kind: string; contract?: string; transports?: readonly string[] }[], signUp: SignUpMode = DEFAULT_SIGN_UP): Record<string, string> {
   const rest = apps.some((app) => isHttpApp(app) && contractOf(app) === 'rest');
+  const direct = rest && signUp === 'direct';
+  const refusals = direct ? SIGN_UP_REFUSALS.map(([decorator, codes]) => `@${decorator}({\n        type: ErrorResponse,\n        description: "${codes}",\n    })`) : [];
+  const names = ['ApiDefaultResponse', 'ApiExtension', 'ApiFoundResponse', 'ApiOkResponse', 'ApiOperation', 'ApiProperty', ...(direct ? SIGN_UP_REFUSALS.map(([decorator]) => decorator) : [])].sort();
   const doors = Object.fromEntries(DOORS.map(({ name, answer }) => [camel(name), rest
-    ? [`@ApiOperation({ operationId: "${operationId(name)}", security: [] })`, '@ApiExtension("x-public-reason", "auth-handshake")', answerOf(answer)].filter(Boolean).join('\n    ')
+    ? [`@ApiOperation({ operationId: "${operationId(name)}", security: [] })`, '@ApiExtension("x-public-reason", "auth-handshake")', answerOf(name === 'signup' && signUp === 'direct' ? 'grant' : answer), ...(name === 'signup' ? refusals : [])].filter(Boolean).join('\n    ')
     : '']));
   return {
-    authRestImports: rest ? ['import {', ...['ApiDefaultResponse', 'ApiExtension', 'ApiFoundResponse', 'ApiOkResponse', 'ApiOperation', 'ApiProperty'].map((name) => `    ${name},`), '} from "@nestjs/swagger"'].join('\n') : '',
+    authRestImports: rest ? ['import {', ...names.map((name) => `    ${name},`), '} from "@nestjs/swagger"'].join('\n') : '',
     authRestDtos: rest ? DTOS : '',
     authRestClass: rest ? '@ApiDefaultResponse({ type: ErrorResponse })' : '',
     ...doors,
+    ...Object.fromEntries(Object.entries(SIGN_UP_BODY).map(([name, line]) => [name, direct ? line : ''])),
   };
 }

@@ -2,10 +2,13 @@
 // records as the release record and the push gate's judgements before main is pushed; a red check pushes nothing; a dev that moved waits for its newer run;
 // a main dev lacks is brought back first; a dev holding only check records releases nothing. Dry until --execute.
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
+import { captureGitSync, gitOutcome } from "../../shared/git.js"
+import { assertNothingOwed, owedAt } from "../../shared/lane/owed-check.js"
 import { promote, realPromoteDeps, releaseRecordMessage } from "./promote.js"
 import type { PromoteDeps } from "./promote.js"
 import type { Called, CommandStep } from "../../shared/orchestrate/index.js"
@@ -140,4 +143,58 @@ void test("promote.yml starts only on a successful ci run of a push to dev, one 
     assert.match(workflow, /group: promote-main\s+cancel-in-progress: false/u)
     assert.match(workflow, /release promote --execute --sha "\$SHA"/u)
     assert.doesNotMatch(workflow, /--force|push -f/u, "main moves by fast-forward only")
+})
+
+void test("a green release check is the full check a landing owes: the commit main moves to says so, with or without records; a red one settles nothing and moves nothing", async (t) => {
+    const base = mkdtempSync(join(tmpdir(), "starci-promote-owed-"))
+    t.after(() => { rmSync(base, { recursive: true, force: true }) })
+    const git = (cwd: string, ...args: string[]): string => {
+        const run = captureGitSync(["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", ...args], cwd)
+        assert.equal(run.exitCode, 0, run.stderr)
+        return run.stdout.trim()
+    }
+    const origin = join(base, "origin.git")
+    const root = join(base, "work")
+    git(base, "init", "-q", "--bare", "-b", "main", origin)
+    git(base, "clone", "-q", origin, root)
+    for (const [key, value] of [["user.name", "t"], ["user.email", "t@example.invalid"]] as const) git(root, "config", key, value)
+    git(root, "switch", "-q", "-c", "main")
+    git(root, "commit", "-q", "--allow-empty", "-m", "start")
+    git(root, "push", "-q", "origin", "main", "main:dev")
+    const land = (at: number): string => {
+        writeFileSync(join(root, "a.txt"), String(at))
+        git(root, "add", ".")
+        git(root, "commit", "-q", "-m", `land lane x\n\nLanded-lane: x ${MAIN}\nFull-check: owed (land.unchecked of this computer and of the repository)`)
+        git(root, "push", "-q", "origin", "HEAD:dev")
+        return git(root, "rev-parse", "HEAD")
+    }
+    const depsOf = (green: boolean, record: boolean): PromoteDeps => ({
+        git: gitOutcome,
+        check: () => {
+            if (record) {
+                mkdirSync(join(root, ".cache"), { recursive: true })
+                writeFileSync(join(root, ".cache", "record"), "green")
+            }
+            return Promise.resolve({ green, message: "" })
+        },
+        backMerge: () => assert.fail("main is on dev"),
+        push: async (cwd) => {
+            await assertNothingOwed(cwd, "HEAD", "a push of main")
+            git(cwd, "push", "-q", "origin", "HEAD:main")
+            return { message: "pushed" }
+        },
+    })
+    mkdirSync(join(root, ".cache"))
+    const first = land(1)
+    await assert.rejects(promote({ root, execute: true }, depsOf(false, false)), { code: "RELEASE_PROMOTE_RED" })
+    assert.deepEqual((await owedAt(root, "HEAD")).map((each) => each.sha), [first])
+    assert.notEqual(git(origin, "rev-parse", "main"), first)
+    for (const record of [false, true]) {
+        const landed = record ? land(2) : first
+        assert.equal((await promote({ root, execute: true }, depsOf(true, record))).state, "promoted")
+        const main = git(origin, "rev-parse", "main")
+        assert.equal(git(origin, "rev-parse", "main^"), landed, "one commit on the dev tip the check judged")
+        assert.deepEqual(await owedAt(root, main), [], "npm finds nothing owed on main")
+        git(root, "push", "-q", "origin", "HEAD:dev")
+    }
 })

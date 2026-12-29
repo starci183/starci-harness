@@ -1,11 +1,31 @@
 // Managed by @starci/hfs (slot be.identity.sign-in): starci app check compares this file with its template.
 import "reflect-metadata"
 import { Test } from "@nestjs/testing"
+// {{#signUpMail}}
 import { mock } from "@starci/jest-preset"
+// {{/signUpMail}}
+// {{#signUpDirect}}
+import { mock, mockEntityManager } from "@starci/jest-preset"
+// {{/signUpDirect}}
 import { AuthError, PassportError, PassportErrorCode } from "@modules/integrations/passport"
 import type { AccessGrant, AuthDoors, AuthSessions, GoogleRedirect, HttpExchange } from "@modules/integrations/passport"
+// {{#signUpDirect}}
+import type { VerifyAccessToken } from "@modules/integrations/passport"
+import type { Principal } from "@modules/platform/cqrs"
+import { ok } from "@modules/platform/primitives"
+import { IdentityAuthenticatorService } from "./authenticator.service"
+// {{/signUpDirect}}
 import { IdentityError, IdentityErrorCode } from "./errors/identity.error"
+// {{#signUpMail}}
 import { IDENTITY_AUTH_DOORS, IDENTITY_AUTH_SESSIONS } from "./identity.decorators"
+// {{/signUpMail}}
+// {{#signUpDirect}}
+import { ACCESS_TOKEN_VERIFIER, IDENTITY_AUTH_DOORS, IDENTITY_AUTH_SESSIONS } from "./identity.decorators"
+// {{/signUpDirect}}
+// {{#signUpDirect}}
+import { IdentitySessionEntity } from "./persistence/entities"
+import { IdentitySessionStoreService } from "./session-store.service"
+// {{/signUpDirect}}
 import { IdentitySignInService } from "./sign-in.service"
 
 const GRANT: AccessGrant = {
@@ -16,18 +36,40 @@ const GRANT: AccessGrant = {
 }
 const REDIRECT: GoogleRedirect = { url: "https://app.example.test/", statusCode: 303 }
 const EXCHANGE = mock<HttpExchange>()
+// {{#signUpDirect}}
+
+interface TokenVerifierDouble {
+    verify: VerifyAccessToken
+}
+// {{/signUpDirect}}
 
 const build = async () => {
     const doors = mock<AuthDoors>()
     const sessions = mock<AuthSessions>()
+    // {{#signUpDirect}}
+    const authenticator = mock<IdentityAuthenticatorService>()
+    authenticator.passwordStands.mockResolvedValue(true)
+    const store = mock<IdentitySessionStoreService>()
+    const verifier = mock<TokenVerifierDouble>()
+    // {{/signUpDirect}}
     const moduleRef = await Test.createTestingModule({
         providers: [
             IdentitySignInService,
             { provide: IDENTITY_AUTH_DOORS, useValue: doors },
             { provide: IDENTITY_AUTH_SESSIONS, useValue: sessions },
+            // {{#signUpDirect}}
+            { provide: IdentityAuthenticatorService, useValue: authenticator },
+            { provide: IdentitySessionStoreService, useValue: store },
+            { provide: ACCESS_TOKEN_VERIFIER, useValue: verifier.verify },
+            // {{/signUpDirect}}
         ],
     }).compile()
+    // {{#signUpMail}}
     return { subject: moduleRef.get(IdentitySignInService), doors, sessions }
+    // {{/signUpMail}}
+    // {{#signUpDirect}}
+    return { subject: moduleRef.get(IdentitySignInService), doors, sessions, authenticator, store, verifier }
+    // {{/signUpDirect}}
 }
 
 describe("IdentitySignInService", () => {
@@ -152,3 +194,72 @@ describe("IdentitySignInService refusals", () => {
         await expect(subject.login(EXCHANGE)).rejects.toThrow("boom")
     })
 })
+// {{#signUpDirect}}
+
+describe("IdentitySignInService.login (an account taken over meanwhile)", () => {
+    it("ends the session it just opened and no other, and refuses the pair when the account has no password any more", async () => {
+        const { subject, doors, authenticator, store, verifier } = await build()
+        doors.login.mockResolvedValue(GRANT)
+        authenticator.passwordStands.mockResolvedValue(false)
+        verifier.verify.mockResolvedValue(ok({ id: "u-1", role: "authenticated", sessionId: "s-9" }))
+
+        await expect(subject.login(EXCHANGE)).rejects.toMatchObject({ code: IdentityErrorCode.PairRefused })
+
+        expect(authenticator.passwordStands).toHaveBeenCalledWith("u-1", "a@example.test")
+        expect(verifier.verify).toHaveBeenCalledWith("token")
+        expect(store.closeSession).toHaveBeenCalledWith("s-9")
+        expect(store.closeOtherSessions).not.toHaveBeenCalled()
+    })
+
+    it("ends every session of the account when the grant names none", async () => {
+        const { subject, doors, authenticator, store, verifier } = await build()
+        doors.login.mockResolvedValue(GRANT)
+        authenticator.passwordStands.mockResolvedValue(false)
+        verifier.verify.mockResolvedValue(ok({ id: "u-1", role: "authenticated" }))
+
+        await expect(subject.login(EXCHANGE)).rejects.toMatchObject({ code: IdentityErrorCode.PairRefused })
+
+        expect(store.closeOtherSessions).toHaveBeenCalledWith("u-1", "00000000-0000-0000-0000-000000000000")
+    })
+})
+
+describe("IdentitySignInService.holdSession", () => {
+    const OWNER: Principal = { id: "u-1", role: "authenticated", sessionId: "s-1" }
+    const OPENED = new Date("2026-02-03T04:05:06.000Z")
+    const SESSION: IdentitySessionEntity = {
+        id: "s-1",
+        userId: "u-1",
+        createdAt: OPENED,
+        refreshedAt: OPENED,
+        userAgent: null,
+        ip: null,
+    }
+
+    it("locks the session of the caller for the transaction it is given", async () => {
+        const { subject } = await build()
+        const scoped = mockEntityManager({ findOne: [IdentitySessionEntity, SESSION] })
+
+        await expect(subject.holdSession(scoped, OWNER)).resolves.toBeUndefined()
+
+        expect(scoped.findOne).toHaveBeenCalledWith(IdentitySessionEntity, {
+            select: { id: true },
+            where: { id: "s-1", userId: "u-1" },
+            lock: { mode: "pessimistic_read" },
+        })
+    })
+
+    it("refuses a caller whose session has ended, or whose token names none", async () => {
+        const { subject } = await build()
+        const scoped = mockEntityManager({ findOne: [IdentitySessionEntity, null] })
+
+        await expect(subject.holdSession(scoped, OWNER)).rejects.toMatchObject({
+            code: IdentityErrorCode.Unauthenticated,
+        })
+        await expect(
+            subject.holdSession(mockEntityManager(), { id: "u-1", role: "authenticated" }),
+        ).rejects.toMatchObject({
+            code: IdentityErrorCode.Unauthenticated,
+        })
+    })
+})
+// {{/signUpDirect}}

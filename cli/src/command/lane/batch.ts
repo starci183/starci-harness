@@ -8,14 +8,22 @@ import { sayChanges } from "../../shared/change-list.js"
 import { gitOutcome as gitOut, isAncestor, mainCheckout, mergeOrAbort, nulPaths, repositoryRoot, trackedWorkChanges } from "../../shared/git.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { assertPosixSh } from "../../shared/posix-sh.js"
-import { LANDED_TRAILER, checkLaneName, intoLockScope, landPaths, lanesDir, readStatuses, releaseLockFile, statusFile, takeDevLock, writeStatus } from "../../shared/lane/lane-state.js"
-import { MIGRATIONS_FOLDER, lockScope, profileNameFor } from "../../shared/lane/land-profile.js"
+import { LANDED_TRAILER, blockingFindings, checkLaneName, intoLockScope, landPaths, lanesDir, readStatuses, releaseLockFile, statusFile, takeDevLock, writeStatus } from "../../shared/lane/lane-state.js"
+import { MIGRATIONS_FOLDER, appCli, lockScope, profileNameFor } from "../../shared/lane/land-profile.js"
 import type { LandProfileName } from "../../shared/lane/land-profile.js"
 import { devSyncForRepo, laneBatchOf, loadDevSettings, machinesFile } from "../../shared/config/machines.js"
 import type { LaneBatchSettings } from "../../shared/config/machines.js"
 import { skipCiOf, skipsCi, withSkipCi } from "../../shared/skip-ci.js"
 import { cleanupLanded } from "./land-cleanup.js"
-import { commitGenerated } from "./lane-generated.js"
+import { commitCacheRecords, commitGenerated } from "./lane-generated.js"
+import { assertLaneVersions } from "./version-gate.js"
+import { FLOOR_ARGS, UNCHECKED, fullGateReason, harnessFloor } from "./unchecked-floor.js"
+import { UNCHECKED_LANDING, grantPass } from "../../shared/lane/hotfix-pass.js"
+import { OWED_TRAILER, owedAt, settledTrailer } from "../../shared/lane/owed-check.js"
+import { devSyncCheckoutOf, installWorktree } from "../../shared/lane/lane-install.js"
+import { lanesRoot } from "../../shared/config/lanes.js"
+import { prepareTree } from "../../shared/packages/prepare-tree.js"
+import { waitSeconds } from "../../shared/lane/holder.js"
 import { removeWorktreeFolder } from "./land-checkout.js"
 import type { LandCleanup } from "./land-cleanup.js"
 import { LAND_PUSH_TRIES, changesBetween, realLandDeps, recheckMoved } from "./land-direct.js"
@@ -46,7 +54,8 @@ import { worktreeGit } from "../../shared/worktree/worktree-turn.js"
  *
  * The invariant, with or without `--ungated`: a landed lane has been inside a green gate. A batch lands only a group whose own gate was green (and, when
  * the land branch moved, whose rebuilt tree passed `recheckMoved`); a lane red alone, held or unjudged is reported and never lands, its branch untouched.
- * `--ungated` drops only the lane's own earlier gate, never the batch's.
+ * `--ungated` drops only the lane's own earlier gate, never the batch's. Where both switches of contexts/lane/land/unchecked.yaml are on, the floor stands in for the
+ * batch's gate and the landing owes the full check.
  */
 
 /** The root of the starci-harness package this process runs (dist/command/lane/ is three levels below it). */
@@ -71,6 +80,8 @@ export interface BatchGroup {
     readonly worktree: string
     readonly lanes: readonly MergedLane[]
     readonly bumps: readonly PackageBump[]
+    /** It lands before its full check, which it then owes. */
+    readonly unchecked?: boolean
 }
 
 /** What became of one lane of the batch. */
@@ -264,6 +275,48 @@ export const realBatchGate = (given: { readonly dir: string; readonly into: stri
     return { verdict: "unjudged", detail: `${verdict ?? "no verdict"}${findings === "" ? "" : `: ${findings}`}` }
 }
 
+/**
+ * The gate of a group of a landing: the floor on the joined tree when both switches let it land before its full check (contexts/lane/land/unchecked.yaml), else the
+ * whole gate. A refusal of the floor blames no lane.
+ */
+export const landingGate = (given: { readonly dir: string; readonly into: string; readonly profile: LandProfileName; readonly full: boolean; readonly wait: string | undefined; readonly say: (line: string) => void }, whole: BatchGate, floor: (group: BatchGroup, onto: string) => Promise<readonly { readonly code: string; readonly path: string }[]> = (group, onto) => batchFloor(group, onto, given)): BatchGate => async (group) => {
+    const onto = `origin/${given.into}`
+    const reason = await fullGateReason({ root: group.worktree, profile: given.profile, into: given.into, onto, full: given.full })
+    if (reason !== undefined) {
+        given.say(`${group.branch}: full gate: ${reason}`)
+        return whole(group)
+    }
+    given.say(`${group.branch}: landing before the full check: types and secrets on the joined tree now, the full check owed`)
+    try {
+        const findings = await floor(group, onto)
+        if (findings.length === 0) return { verdict: "green", detail: "green (types and secrets)", unchecked: true }
+        return { verdict: "red", detail: `red: ${findings.slice(0, 5).map((finding) => `${finding.code}${finding.path === "" ? "" : ` ${finding.path}`}`).join(", ")}` }
+    } catch (error) {
+        return { verdict: "unjudged", detail: error instanceof Refusal ? `${error.code}: ${error.message}` : firstLine(error) }
+    }
+}
+
+/** The floor on the joined tree of a group: a harness tree as `lane gate` runs it, an app's by the CLI it pins after its install and codegen. */
+const batchFloor = async (group: BatchGroup, onto: string, given: { readonly dir: string; readonly profile: LandProfileName; readonly wait: string | undefined; readonly say: (line: string) => void }): Promise<readonly { readonly code: string; readonly path: string }[]> => {
+    const root = group.worktree
+    // A number npm or dev already took cannot be mended after the landing: asked before anything runs, as `lane gate` does.
+    await assertLaneVersions({ root, profile: given.profile, onto, say: given.say })
+    if (given.profile === "harness") {
+        await commitGenerated(root, given.say)
+        const findings = await harnessFloor(root, onto, given.say)
+        await commitCacheRecords(root, "harness", given.say)
+        return findings
+    }
+    await installWorktree({ root, holder: group.branch, slots: lanesRoot(given.dir), wait: waitSeconds(given.wait), ref: onto, force: false, devSyncCheckout: devSyncCheckoutOf(root), say: given.say })
+    const prepared = await prepareTree(root, `lane batch ${group.branch}`)
+    if (prepared.failure !== undefined) throw new Refusal("LANE_GATE_PREPARE", `${prepared.failure.command} exited ${String(prepared.failure.exitCode)}: ${prepared.failure.output.slice(-400)}`)
+    const run = await captureTool(process.execPath, [appCli(root), ...FLOOR_ARGS], root)
+    const findings = blockingFindings(run.stdout)
+    if (findings === undefined || (run.exitCode !== 0 && findings.length === 0)) throw new Refusal("LANE_GATE_UNREAD", `starci ${FLOOR_ARGS.join(" ")} exited ${String(run.exitCode)} and named nothing: ${run.stderr.trim().slice(-400)}`)
+    await commitCacheRecords(root, "app", given.say)
+    return findings
+}
+
 /** What landing one group did. */
 interface GroupLanded {
     readonly sha: string
@@ -306,12 +359,15 @@ const rebuildGroup = async (group: BatchGroup, base: string, into: string, say: 
 const droppedDetail = (out: LeftOutLane, branch: string, remote: string): string =>
     `LANE_LAND_CONFLICT: ${remote} moved while ${branch} gated and conflicts with lane ${out.lane} (${out.detail}): the gate was green, the lane was dropped from the landing and the rest landed; merge ${remote} into the lane, resolve, run lane gate --push on it, then lane batch again`
 
-/** The commit a group lands as: its tip, or, when GitHub cannot install that tree, one commit of the same tree on top that starts no CI. */
-const landedTip = async (group: BatchGroup, say: (line: string) => void): Promise<string> => {
+/** The commit a group lands as: its tip, or one commit of the same tree on top, when GitHub cannot install that tree (it starts no CI) or the landing owes a full check or settles one. */
+const landedTip = async (group: BatchGroup, settles: boolean, say: (line: string) => void): Promise<string> => {
     const tip = (await gitOut(group.worktree, ["rev-parse", "HEAD"])).out
     const skip = (await skipsCi(group.worktree, tip)) ? undefined : await skipCiOf(group.worktree, tip, say)
-    if (skip === undefined) return tip
-    const made = await gitOut(group.worktree, [...COMMIT, "commit-tree", `${tip}^{tree}`, "-p", tip, "-m", withSkipCi(`${group.branch}: no CI`, skip)])
+    if (skip === undefined && group.unchecked !== true && !settles) return tip
+    const tree = (await gitOut(group.worktree, ["rev-parse", `${tip}^{tree}`])).out
+    const lanes = group.lanes.map((each) => `${LANDED_TRAILER}: ${each.lane.lane} ${each.lane.head}`)
+    const [subject, trailers] = group.unchecked === true ? [`${group.branch}: landed before its full check`, [...lanes, OWED_TRAILER]] : settles ? [`${group.branch}: the full check dev owed is green`, [settledTrailer(tree)]] : [`${group.branch}: no CI`, []]
+    const made = await gitOut(group.worktree, [...COMMIT, "commit-tree", tree, "-p", tip, "-m", withSkipCi([subject, ...(trailers.length === 0 ? [] : ["", ...trailers])].join("\n"), skip)])
     if (!made.ok || !(await gitOut(group.worktree, ["update-ref", "HEAD", made.out, tip])).ok) throw new Refusal("LANE_BATCH_COMMIT", `git commit-tree on ${group.branch}: ${made.err}`)
     return made.out
 }
@@ -328,6 +384,9 @@ const landGroup = async (gated: BatchGroup, given: { readonly dir: string; reado
     const { into, say } = given
     const remote = `origin/${into}`
     const scope = intoLockScope(lockScope(given.profile), into)
+    // The debts the tree the full gate judged holds, as a lane landing reads them (land-direct.ts): its green verdict settles those alone.
+    const settling = into === "dev" && gated.unchecked !== true
+    const judged = new Set(settling ? (await owedAt(gated.worktree, "HEAD")).map((each) => each.sha) : [])
     await takeDevLock(given.dir, say, scope)
     try {
         let group = gated
@@ -349,9 +408,11 @@ const landGroup = async (gated: BatchGroup, given: { readonly dir: string; reado
                 await recheckMoved({ root: group.worktree, profile: given.profile, lane: group.branch, remote, base, fix: "fix it in the lane that breaks it, then run lane batch again", say }, deps)
                 rechecked = true
             }
-            const sha = await landedTip(group, say)
+            const owed = settling ? await owedAt(group.worktree, "HEAD") : []
+            const sha = await landedTip(group, owed.length > 0 && owed.every((each) => judged.has(each.sha)), say)
             say(`landing ${group.branch} (${String(group.lanes.length)} lane(s), one merge commit each) as ${sha.slice(0, 10)} on ${remote} ${base.slice(0, 10)} (push ${String(attempt)} of ${String(LAND_PUSH_TRIES)})`)
-            const pushed = await deps.push(group.worktree, given.profile, sha, into)
+            const revoke = group.unchecked === true && given.profile === "app" ? grantPass(group.worktree, sha, Date.now, UNCHECKED_LANDING) : () => undefined
+            const pushed = await deps.push(group.worktree, given.profile, sha, into).finally(revoke)
             if (pushed.exitCode === 0) return { sha, base, rechecked, group, dropped }
             const refused = `${pushed.stdout}\n${pushed.stderr}`.trim().split("\n").slice(-3).join(" ").slice(0, 400)
             const again = await gitOut(group.worktree, ["fetch", "-q", "origin"])
@@ -378,7 +439,7 @@ const afterLanding = async (group: BatchGroup, landed: GroupLanded, given: { rea
     for (const each of group.lanes) {
         const migrations = (await gitOut(group.worktree, ["diff", "--name-only", "--diff-filter=A", `${each.merge}^1`, each.merge, "--", MIGRATIONS_FOLDER])).out.split("\n").filter((file) => file !== "")
         const changes = await changesBetween(group.worktree, `${each.merge}^1`, each.merge, profile)
-        writeStatus(given.dir, { lane: each.lane.lane, state: "landed", sha: each.merge, laneSha: each.lane.head, branch: each.lane.branch, ...(onDev ? {} : { into }), migrations, ...(changes === null ? {} : { changes }), reason: `landed by lane batch ${group.branch}` })
+        writeStatus(given.dir, { lane: each.lane.lane, state: "landed", sha: each.merge, laneSha: each.lane.head, branch: each.lane.branch, ...(onDev ? {} : { into }), migrations, ...(changes === null ? {} : { changes }), reason: `landed by lane batch ${group.branch}${group.unchecked === true ? " before its full check, which is owed" : ""}` })
         if (changes !== null) for (const line of sayChanges(changes, statusFile(given.dir, each.lane.lane))) say(`${each.lane.lane}: ${line}`)
     }
     const names = group.lanes.map((each) => each.lane.lane)
@@ -488,7 +549,7 @@ export const runLaneBatch = async (given: { readonly main: string; readonly dir:
                 return group
             }
             const result = await deps.gate(group)
-            groups.set(path, group)
+            groups.set(path, result.unchecked === true ? { ...group, unchecked: true } : group)
             gates.push({ branch: group.branch, lanes: lanes.map((lane) => lane.lane), verdict: result.verdict, detail: result.detail })
             say(`${group.branch} (${lanes.map((lane) => lane.lane).join(", ")}): ${result.verdict}${result.verdict === "green" ? "" : ` (${result.detail})`}`)
             // A group that is not green never lands: its halves, if the search splits it, are merged and gated in worktrees of their own.
@@ -528,7 +589,7 @@ export const runLaneBatch = async (given: { readonly main: string; readonly dir:
                 await afterLanding(landed.group, landed, { main, dir, into, profile: given.profile, say }, deps.land)
                 for (const each of landed.group.lanes) {
                     const cleanup = await deps.cleanup({ root: each.lane.path, lane: each.lane.lane, branch: each.lane.branch, laneSha: each.lane.head, dir, keep: given.keep })
-                    outcomes.push({ lane: each.lane.lane, outcome: "landed", batch: group.branch, sha: each.merge, ...(landed.rechecked ? { detail: `${into} had moved: re-checked` } : {}), cleanup: cleanup.line })
+                    outcomes.push({ lane: each.lane.lane, outcome: "landed", batch: group.branch, sha: each.merge, ...(landed.rechecked || landed.group.unchecked === true ? { detail: [...(landed.group.unchecked === true ? [UNCHECKED] : []), ...(landed.rechecked ? [`${into} had moved: re-checked`] : [])].join("; ") } : {}), cleanup: cleanup.line })
                 }
             } finally {
                 // Gated, landed or not landed: this group's worktree is done; the next green group's is the one still in use.
@@ -574,6 +635,7 @@ export const laneBatchVerb = defineVerb({
         ungated: { kind: "boolean", summary: "also take committed, clean, unlanded lanes that did not pass their own lane gate --push (the batch gate is their gate; a red one is isolated by halving and not landed)" },
         push: { kind: "boolean", summary: "push each batch branch whose gate is green (lane gate --push on it); without it the batch is gated and nothing is pushed" },
         land: { kind: "boolean", summary: "after a green pushed gate, land each green group on the land branch, under the dev lock, its merge commits kept" },
+        full: { kind: "boolean", summary: "with --land: run the full gate although land.unchecked of this computer and of the repository would let the batch land before it; green, it settles every full check dev owes" },
         keep: { kind: "boolean", summary: "with --land: keep each landed lane's worktree (default: removed as lane gate --land removes it)" },
         into: { kind: "string", summary: "the branch to merge from and land into, overriding devSync.repos.<repo>.landInto of the local settings (default dev)" },
         prefix: { kind: "string", summary: "the prefix of the batch branch (default: the <word>- every chosen lane's name starts with, e.g. h-, else none)" },
@@ -586,6 +648,7 @@ export const laneBatchVerb = defineVerb({
         assertBatchEnabled(settings, machinesFile())
         if (flags.land && !flags.push) throw new Refusal("CLI_USAGE", "--land lands pushed, gated batches: give --push too")
         if (flags.keep && !flags.land) throw new Refusal("CLI_USAGE", "--keep keeps the worktrees of landed lanes: give --land too")
+        if (flags.full && !flags.land) throw new Refusal("CLI_USAGE", "--full asks a landing for its full gate: give --land too")
         assertPosixSh("lane batch")
         const say = context.progress
         const root = await repositoryRoot(context.cwd)
@@ -606,8 +669,9 @@ export const laneBatchVerb = defineVerb({
         const branches = (await gitOut(main, ["for-each-ref", "--format=%(refname:short)", "refs/heads", "refs/remotes/origin"])).out.split("\n").map((ref) => ref.replace(/^origin\//u, ""))
         const name = nextBatchName(flags.prefix ?? commonPrefix(chosen.map((lane) => lane.lane)), branches)
         say(`${name}: ${chosen.map((lane) => lane.lane).join(", ")} from origin/${into} ${base.slice(0, 10)}`)
+        const whole = realBatchGate({ dir, into, profile, push: flags.push, wait: flags.wait, say })
         const data = await runLaneBatch({ main, dir, into, base, name, lanes: chosen, profile, push: flags.push, land: flags.land, keep: flags.keep, settings, skipped, say }, {
-            gate: realBatchGate({ dir, into, profile, push: flags.push, wait: flags.wait, say }),
+            gate: flags.land ? landingGate({ dir, into, profile, full: flags.full, wait: flags.wait, say }, whole) : whole,
             land: realLandDeps,
             cleanup: (each) => cleanupLanded(each),
         })

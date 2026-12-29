@@ -10,5 +10,6 @@
 - What does a refused landing ask of the lane? `contexts/lane/land/refused.yaml`
 - What if a gate starts while the same lane's gate still runs? `contexts/lane/land/second-gate.yaml`
 - Where does it say whether a lane has landed? `contexts/lane/land/status.yaml`
+- When does a lane land before its full check, and what does it owe then? `contexts/lane/land/unchecked.yaml`
 - Which verdicts can the CI of a landing have? `contexts/lane/land/verdict.yaml`
 - Who waits for the CI of a landing? `contexts/lane/land/watch.yaml`

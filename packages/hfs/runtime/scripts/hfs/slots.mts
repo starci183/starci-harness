@@ -29,6 +29,7 @@ import type { Side } from './slot-manifest-shape.mjs';
 import { manifestSemanticProblems } from './slot-semantic-problems.mjs';
 import { classifyIn, ownerIn, slotEnabled, tierIn } from './slot-classify.mjs';
 import type { EngineOwned } from './engine-owned.mjs';
+import type { SignUpMode } from './sign-up.mjs';
 import { compileVariant, varsOf, variantsOf } from './slot-match.mjs';
 import { importAllowedIn } from './slot-imports.mjs';
 import { requiredFilesIn, requiredPathsIn } from './slot-required.mjs';
@@ -111,6 +112,8 @@ export interface RepoView {
   ddlRenderers?: readonly DdlRenderer[];
   /** The coverage tier of each module the be side names (hfs.json sides.be.coverageTiers; coverage-tiers.mts): an undeclared module is in the default tier. */
   coverageTiers?: Readonly<Record<string, readonly string[]>>;
+  /** How a person signs up with email and password (hfs.json sides.be.signUp; sign-up.mts): absent, by mail. */
+  signUp?: SignUpMode;
   /** The receipt ports of the be side (hfs.json sides.be.receiptPorts). */
   receiptPorts?: readonly ReceiptPort[];
   grammar?: string;
@@ -297,6 +300,7 @@ function sideDeclaration(manifest: SlotManifest, declaration: Parsed, name: stri
     ddlRenderers: Object.freeze((s.ddlRenderers ?? []).map((entry: Parsed) => Object.freeze({ ...entry }))),
     receiptPorts: Object.freeze((s.receiptPorts ?? []).map((entry: Parsed) => Object.freeze({ ...entry }))),
     ...(s.coverageTiers === undefined ? {} : { coverageTiers: Object.freeze(Object.fromEntries(Object.entries(s.coverageTiers as Record<string, string[]>).map(([tier, entries]) => [tier, Object.freeze([...entries])]))) }),
+    ...(s.signUp === undefined ? {} : { signUp: s.signUp }),
     ...(s.engineOwned === undefined ? {} : { engineOwned: Object.freeze({ ...s.engineOwned, tables: Object.freeze([...s.engineOwned.tables]) }) }),
     ...(s.grammar === undefined ? {} : { grammar: s.grammar }),
     ...(s.extraPackages === undefined ? {} : { extraPackages: Object.freeze(s.extraPackages.map((entry: Parsed) => Object.freeze({ ...entry }))) }),

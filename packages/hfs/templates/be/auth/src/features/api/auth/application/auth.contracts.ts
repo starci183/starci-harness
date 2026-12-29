@@ -1,5 +1,7 @@
 // Managed by @starci/hfs (slot be.feature.auth): starci app check compares this file with its template.
+// {{#signUpMail}}
 import type { MailLanguage } from "@modules/integrations/mail"
+// {{/signUpMail}}
 import type { HttpExchange } from "@modules/integrations/passport"
 
 /** One cookie door of sign-in: the request and response the strategy or the refresh cookie work on. */
@@ -17,17 +19,26 @@ export interface ProviderExchangeRequest extends ExchangeRequest {
 /** A request with nothing in it. */
 export type EmptyRequest = Record<string, never>
 
+// {{#signUpMail}}
 /** The posted data of the signup door. */
 export interface SignupData {
+// {{/signUpMail}}
+// {{#signUpDirect}}
+/** The posted data of the signup door, with the request and response its session cookie works on. */
+export interface SignupData extends ExchangeRequest {
+// {{/signUpDirect}}
     /** The sign-in address. */
     readonly email: string
     /** The chosen password. */
     readonly password: string
     /** The person's full name, when the request names one. */
     readonly name: string | undefined
+    // {{#signUpMail}}
     /** The language of the confirmation mail, when the request names one. */
     readonly language: MailLanguage | undefined
+    // {{/signUpMail}}
 }
+// {{#signUpMail}}
 
 /** The posted data of the resend and forgot doors. */
 export interface AddressData {
@@ -50,3 +61,4 @@ export interface ResetData {
     /** The new password. */
     readonly password: string
 }
+// {{/signUpMail}}

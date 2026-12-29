@@ -19,5 +19,5 @@ export const buildWiringProof = (): WiringProof => ({
             },
         ],
     },
-    overrides: [{ token: dataSourceToken("core"), value: { manager: {} } }],
+    overrides: [{ token: dataSourceToken("core"), value: { manager: {}, driver: {} } }],
 })

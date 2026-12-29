@@ -213,7 +213,7 @@ test("a member sealed twice (.enc.yaml and a legacy .enc) is refused rather than
   assert.match(result.err, /gateway is sealed twice/u);
 });
 
-test("set declares each key of a compose environment in its stack secrets: once, and names a swarm environment's keys to wire by hand", async (t) => {
+test("set declares each key of a compose environment in its stack secrets: once, and names the grant a swarm environment's keys wait for", async (t) => {
   const { root, env } = app(t);
   const stacks = path.join(root, ".starcistacks", "application-stacks.yaml");
   fs.writeFileSync(stacks, "schema: starci/application-stacks\n# kept comment\nstacks:\n  app:\n    summary: the app\nenvironments:\n  dev/app:\n    runtime: docker-compose\n    # custody\n    secrets: []\n  prod/app:\n    runtime: docker-swarm\n    secrets: []\n");
@@ -232,7 +232,7 @@ test("set declares each key of a compose environment in its stack secrets: once,
     ["gateway-signing-secret-key", "gateway", "GATEWAY_SIGNING_SECRET_KEY", "secrets/gateway"],
   ]);
   const swarm = await run(["set", "--env", "prod/app", "openrouter", "OPENROUTER_API_KEY"], { cwd: root, env, stdin: () => FAKE[2], sops: fakeSops([]) });
-  assert.match(swarm.out, /declare OPENROUTER_API_KEY in environments\.prod\/app\.secrets .*by hand/u);
+  assert.match(swarm.out, /grant OPENROUTER_API_KEY to the services that read it in environments\.prod\/app\.deploy\.secrets\.grants/u);
   assert.deepEqual(parseYaml(fs.readFileSync(stacks, "utf8")).environments["prod/app"].secrets, []);
   privateAbsent(first, FAKE);
 });

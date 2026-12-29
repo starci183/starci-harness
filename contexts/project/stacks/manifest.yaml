@@ -11,6 +11,7 @@ rows:
   - { when: "`tests`", then: "`{integration, e2e: {workers: 1..8}}`, absent is 1 (`code/be/test/slots`)" }
   - { when: "`ci`, `services`", then: "what CI reads, the delivery services, `ci.runner`" }
   - { when: "`branches`", then: "a `dev` branch that lowers a polish gate (`lane/lint/branch-profile`)" }
+  - { when: "`land`", then: "`{unchecked: true}`: its lanes may land on `dev` before their full check (`lane/land/unchecked`)" }
   - { when: "remote APIs", then: "each with its owner (`project/stacks/remote-api`)" }
 held: [HFS_STACKS_SHAPE]
 paths: ['.starcistacks/application-stacks.yaml']

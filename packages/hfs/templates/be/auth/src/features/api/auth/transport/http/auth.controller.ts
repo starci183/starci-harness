@@ -7,10 +7,12 @@ import type { AccessGrant, GoogleRedirect, JwksDocument } from "@modules/integra
 import { InjectCommandBus, InjectQueryBus } from "@modules/platform/cqrs"
 import { RateLimit, RateTier } from "@modules/platform/http-security"
 import { SignupCommand } from "../../application/signup.command"
+// {{#signUpMail}}
 import { ResendCommand } from "../../application/resend.command"
 import { ConfirmCommand } from "../../application/confirm.command"
 import { ForgotCommand } from "../../application/forgot.command"
 import { ResetCommand } from "../../application/reset.command"
+// {{/signUpMail}}
 import { GetJwksQuery } from "../../application/get-jwks.query"
 import { GoogleBeginCommand } from "../../application/google-begin.command"
 import { GoogleCompleteCommand } from "../../application/google-complete.command"
@@ -20,14 +22,20 @@ import { LoginCommand } from "../../application/login.command"
 import { LogoutCommand } from "../../application/logout.command"
 import { RefreshCommand } from "../../application/refresh.command"
 import { SessionCommand } from "../../application/session.command"
+// {{#signUpMail}}
 import { ForgotRequest } from "./dto/forgot.request"
+// {{/signUpMail}}
 import { GoogleStartRequest } from "./dto/google-start.request"
 import { LoginRequest } from "./dto/login.request"
 import { ProviderStartRequest } from "./dto/provider-start.request"
+// {{#signUpMail}}
 import { ResendRequest } from "./dto/resend.request"
 import { ResetRequest } from "./dto/reset.request"
+// {{/signUpMail}}
 import { SignupRequest } from "./dto/signup.request"
+// {{#signUpMail}}
 import { TokenRequest } from "./dto/token.request"
+// {{/signUpMail}}
 // {{authRestImports}}
 
 // {{authRestDtos}}
@@ -36,7 +44,12 @@ const GITHUB = "github"
 
 @Controller("auth")
 // {{authRestClass}}
+// {{#signUpMail}}
 /** The cookie doors of sign-in: email and password, the email doors (sign up, confirm, resend, forgot, reset), Google, GitHub, refresh, session, sign-out and the public keys. */
+// {{/signUpMail}}
+// {{#signUpDirect}}
+/** The cookie doors of sign-in: email and password, sign-up, Google, GitHub, refresh, session, sign-out and the public keys. */
+// {{/signUpDirect}}
 export class AuthController {
     constructor(
         @InjectCommandBus() private readonly commandBus: CommandBus,
@@ -131,9 +144,15 @@ export class AuthController {
         )
     }
 
+    // {{#signUpMail}}
     /** Creates an unconfirmed account and mails the confirmation link; always answers 204. */
+    // {{/signUpMail}}
+    // {{#signUpDirect}}
+    /** Creates an account and signs the person in, as the login door does; an address that already has one is refused with IDENTITY_EMAIL_TAKEN. */
+    // {{/signUpDirect}}
     @Post("signup")
     // {{authRestSignup}}
+    // {{#signUpMail}}
     @HttpCode(204)
     @Public({ reason: PublicReason.AuthHandshake })
     @RateLimit(RateTier.Strict)
@@ -144,7 +163,25 @@ export class AuthController {
             }),
         )
     }
+    // {{/signUpMail}}
+    // {{#signUpDirect}}
+    @HttpCode(200)
+    @Public({ reason: PublicReason.AuthHandshake })
+    @RateLimit(RateTier.Strict)
+    signup(
+        @Body() body: SignupRequest,
+        @Req() req: Request,
+        @Res({ passthrough: true }) res: Response,
+    ): Promise<AccessGrant> {
+        return this.commandBus.execute(
+            new SignupCommand({
+                request: { exchange: { req, res }, email: body.email, password: body.password, name: body.name },
+            }),
+        )
+    }
+    // {{/signUpDirect}}
 
+    // {{#signUpMail}}
     /** Mails a new confirmation link; always answers 204. */
     @Post("resend")
     // {{authRestResend}}
@@ -185,6 +222,7 @@ export class AuthController {
         return this.commandBus.execute(new ResetCommand({ request: { token: body.token, password: body.password } }))
     }
 
+    // {{/signUpMail}}
     /** The public keys access tokens verify against. */
     @Get("jwks")
     // {{authRestJwks}}

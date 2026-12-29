@@ -132,7 +132,7 @@ void test("the store keeps the entries of a package used last, and a key names t
     assert.deepEqual(await outputsOf(repo.root, "packages/heroicons"), ["packages/heroicons/dist/index.js"])
     const keys = Array.from({ length: KEPT_EACH + 2 }, (_, index) => buildKey("packages/heroicons", String(index)))
     for (const [index, key] of keys.entries()) {
-        assert.equal(await keep(repo.root, "packages/heroicons", key, { at: 0, paths: new Set() }), undefined)
+        assert.equal(await keep(repo.root, "packages/heroicons", key, new Map()), undefined)
         const used = new Date(2000, 0, 1, 0, index)
         if (index < keys.length - 1) utimesSync(buildCachePath(key), used, used)
     }

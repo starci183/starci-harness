@@ -1,7 +1,7 @@
 ask: Which infraOwners parameters do the be rules read?
 data:
   infraOwners:
-    "@starci/execa": [integrations/process]
+    "@starci/execa": [integrations/process, platform/database] # platform/database: the one command of its migration runner, `npm run db:push`
     fetch: [platform/http]
     axios: [platform/http]
     got: [platform/http]

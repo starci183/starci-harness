@@ -37,25 +37,24 @@ export const outputsOf = async (root: string, dir: string): Promise<string[]> =>
     return nulPaths(listed.stdout).filter((path) => !path.split("/").some((segment) => NOT_OUTPUT.has(segment)))
 }
 
-/** What git ignored in a package folder just before its build ran: when that was, and which files. */
-export interface Before {
-    readonly at: number
-    readonly paths: ReadonlySet<string>
+/** The files git ignored in a package folder just before its build ran, each with the times the disk gave it. */
+export type Before = ReadonlyMap<string, string>
+
+/** The three times of a file, as the disk holds them. */
+const timesOf = (file: string): string => {
+    const { birthtimeMs, ctimeMs, mtimeMs } = statSync(file)
+    return [birthtimeMs, ctimeMs, mtimeMs].join(" ")
 }
 
 /** Looks at the outputs of `dir` before a build of it. */
-export const lookBefore = async (root: string, dir: string): Promise<Before> => ({ paths: new Set(await outputsOf(root, dir)), at: Date.now() })
+export const lookBefore = async (root: string, dir: string): Promise<Before> => new Map((await outputsOf(root, dir)).map((path) => [path, timesOf(join(root, path))]))
 
 /**
- * The first file of `outputs` the build did not write: it lay there before and nothing of it is newer than the start. A local `.env`, a coverage report or a
- * file an older build left is one. All three times count, for a copied file keeps the time of its source and a file made again soon can keep its old birth.
+ * The first file of `outputs` the build did not write: it lay there before and none of its times moved. A local `.env`, a coverage report or a file an older
+ * build left is one. All three times count, for a copied file keeps the time of its source and a file made again soon can keep its old birth. They are compared
+ * with themselves and never with the clock: Linux stamps a file with a clock that may lag some milliseconds behind it.
  */
-const leftOver = (root: string, outputs: readonly string[], before: Before): string | undefined =>
-    outputs.find((path) => {
-        if (!before.paths.has(path)) return false
-        const { birthtimeMs, ctimeMs, mtimeMs } = statSync(join(root, path))
-        return Math.max(birthtimeMs, ctimeMs, mtimeMs) < before.at
-    })
+const leftOver = (root: string, outputs: readonly string[], before: Before): string | undefined => outputs.find((path) => before.get(path) === timesOf(join(root, path)))
 
 /** Removes all but the `KEPT_EACH` most recently used entries of `dir`: only folders this file named. */
 const prune = (store: string, dir: string): void => {

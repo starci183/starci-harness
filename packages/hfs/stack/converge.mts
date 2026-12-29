@@ -1,7 +1,7 @@
 // converge.mts - observes whether a stack deploy has converged: desired versus running replicas, the update state of every service and
 // failed or rejected tasks of the NEW service spec created since the deploy began (`docker stack deploy --detach` returns before any of this is
 // true). The old tasks still restarting while a rolling update replaces them carry the previous spec: their failures are not the deploy's, so a
-// task counts only when its spec equals the service's current task template. The update must also have reached `completed`.
+// task counts only when its spec equals the service's current task template (docker's filled-in defaults aside). The update must also have reached `completed`.
 // A job service (`deploy.mode: replicated-job`) has converged once its current spec completed; it runs no replica.
 // Two consecutive agreeing observations are required, so a task that starts and immediately exits is caught by the second look.
 // Read-only: every call is a docker query. Time comes from ctx.now(), waits from ctx.sleep(), tools through ctx.spawn.
@@ -31,16 +31,33 @@ export function canonical(value: unknown): string {
   return JSON.stringify(value);
 }
 
-function sameSpec(taskSpec: string, template: string | undefined): boolean {
+/** What `docker service inspect` writes into a template that left the field out (docker fills its defaults in there); `inspect --type task` never does. */
+const FILLED: Readonly<Record<string, unknown>> = { Condition: 'any', Delay: 5_000_000_000, Runtime: 'container', StopGracePeriod: 10_000_000_000 };
+
+/** True for a value that says nothing: null, an empty text, list or object, zero, false, or an object of only such values. */
+function saysNothing(value: unknown): boolean {
+  if (value !== null && typeof value === 'object') return Object.values(value).every(saysNothing);
+  return !value;
+}
+
+/** Whether a task's spec is the service's template: equal at every depth, but for the defaults docker filled into the template alone. */
+function matches(task: unknown, template: unknown): boolean {
+  if (![task, template].every((side) => side !== null && typeof side === 'object' && !Array.isArray(side))) return canonical(task) === canonical(template);
+  const [held, wanted] = [task as Record<string, unknown>, template as Record<string, unknown>];
+  return Object.keys(held).every((key) => Object.hasOwn(wanted, key))
+    && Object.entries(wanted).every(([key, value]) => (Object.hasOwn(held, key) ? matches(held[key], value) : saysNothing(value) || FILLED[key] === value));
+}
+
+function sameSpec(taskSpec: string, template: unknown): boolean {
   try {
-    return template === undefined || canonical(JSON.parse(taskSpec)) === template;
+    return template === undefined || matches(JSON.parse(taskSpec), template);
   } catch {
     return true;
   }
 }
 
 /** Failed or rejected tasks of the current spec created since the deploy began, how many tasks run as desired, and how many tasks of the current spec completed. */
-function readTasks(ctx: Ctx, name: string, sinceMs: number, template: string | undefined): { running: number; completed: number; failed: string[] } {
+function readTasks(ctx: Ctx, name: string, sinceMs: number, template: unknown): { running: number; completed: number; failed: string[] } {
   const ids = splitLines(docker(ctx, ['service', 'ps', name, '--no-trunc', '-q']));
   const rows = ids.length === 0 ? [] : splitLines(docker(ctx, ['inspect', '--type', 'task', '--format', TASK_FORMAT, ...ids]));
   const out: { running: number; completed: number; failed: string[] } = { running: 0, completed: 0, failed: [] };
@@ -66,7 +83,7 @@ function observeService(ctx: Ctx, name: string, sinceMs: number): { pending: str
   const taskTemplate = inspect.Spec?.TaskTemplate;
   const job = inspect.Spec?.Mode?.ReplicatedJob;
   if (job !== undefined) {
-    const tasks = readTasks(ctx, name, sinceMs, taskTemplate === undefined ? undefined : canonical(taskTemplate));
+    const tasks = readTasks(ctx, name, sinceMs, taskTemplate);
     const wanted = Number(job.TotalCompletions ?? 1);
     if (tasks.completed >= wanted) return { pending: [], failed: [] };
     const policy = taskTemplate?.RestartPolicy ?? {};
@@ -79,7 +96,7 @@ function observeService(ctx: Ctx, name: string, sinceMs: number): { pending: str
   const recentUpdate = Boolean(update) && (update.StartedAt ? Date.parse(update.StartedAt) : 0) >= sinceMs;
   if (recentUpdate && /rollback|paused/u.test(update.State)) return { pending: [], failed: [`${name}: update ${update.State}: ${update.Message ?? ''}`] };
   const pending = recentUpdate && update.State !== 'completed' ? [`${name}: update in progress (${update.State})`] : [];
-  const tasks = readTasks(ctx, name, sinceMs, taskTemplate === undefined ? undefined : canonical(taskTemplate));
+  const tasks = readTasks(ctx, name, sinceMs, taskTemplate);
   if (tasks.running !== desired) pending.push(`${name}: ${tasks.running}/${desired} running`);
   return { pending, failed: tasks.failed };
 }

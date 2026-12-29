@@ -4,7 +4,12 @@ import { apiUrl } from "@/modules/config"
 import type { AuthFailure } from "./contracts"
 
 /** The email doors of the back end's own sign-in. */
+// {{#signUpMail}}
 export type EmailDoorName = "signup" | "resend" | "confirm" | "forgot" | "reset"
+// {{/signUpMail}}
+// {{#signUpDirect}}
+export type EmailDoorName = "signup"
+// {{/signUpDirect}}
 
 /** The anonymous doors need no session, so they use a client of their own over the same back-end origin. */
 const doors = createAuthClient({ apiOrigin: () => apiUrl() })

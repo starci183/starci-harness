@@ -240,3 +240,13 @@ void test("a lane push names its own branch as the target", () => {
     assert.deepEqual(pushTargetOfArgs(["-u", "origin", "HEAD"], "lane/x").refs, ["refs/heads/lane/x"])
     assert.deepEqual(pushTargetOfArgs([], undefined).refs, [])
 })
+
+void test("a push of main or a release tag asks whether a full check is owed, before anything runs; a push of dev or a lane does not", async () => {
+    const w = world()
+    const asked: string[] = []
+    const owing: CheckPorts = { ...w.ports, owed: (_sha, ref) => { asked.push(ref); return Promise.reject(new Refusal("LAND_CHECK_OWED", "owed")) } }
+    for (const ref of ["refs/heads/main", "refs/tags/v1.0.0"]) await assert.rejects(runAppCheck(push(ref), owing, { asMain: true, current: "dev" }), { code: "LAND_CHECK_OWED" })
+    assert.deepEqual(w.log, [])
+    for (const ref of ["refs/heads/dev", "refs/heads/lane/x"]) await runAppCheck(push(ref), owing, { asMain: false, current: "dev" })
+    assert.deepEqual(asked, ["refs/heads/main", "refs/tags/v1.0.0"])
+})

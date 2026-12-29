@@ -5,6 +5,8 @@
 // parsed manifest or slot and returns a list of problems in the words of modules/schemas/hfs-slots.schema.yaml.
 import { isPlainObject } from '../../engine/plain-object.mjs';
 import { stringList, byCodeUnit } from '../lib/list.mjs';
+import { braceVariants } from '../lib/glob.mjs';
+import { SIGN_UP_FACTS } from './sign-up.mjs';
 
 // reason: a manifest or declaration parsed from YAML/JSON on disk; the shape validators of this folder are what check (and so narrow) it
 export type Parsed = any;
@@ -50,6 +52,8 @@ export interface Slot {
   /** The sides (be, fe, packages) a project declares for sync to render the slot's managed files; absent: every project. */
   managedWhenSides?: string[];
   managedWhen?: string[];
+  /** The files of `path` that are rendered only while a condition of the declaration holds, by condition (sign-up.mts); every other file always is. */
+  managedFilesWhen?: Record<string, string[]>;
   rules?: string[];
   goesTo?: string;
   why?: string;
@@ -275,7 +279,7 @@ export const MANIFEST_KINDS = [APP_KIND, RUNTIME_KIND];
 export const manifestKind = (m: Parsed): string => (isPlainObject(m) && m.kind !== undefined ? m.kind : APP_KIND);
 const strList = (v: Parsed) => stringList(v);
 
-const APP_SLOT_KEYS = ['id', 'profiles', 'path', 'presence', 'tracked', 'tier', 'tests', 'owner', 'appKind', 'exceptAppKinds', 'declaredBy', 'exceptDeclaredBy', 'lintProfile', 'minInstances', 'requiredWhen', 'requiredInstances', 'requires', 'pattern', 'trigger', 'allows', 'forbids', 'layers', 'kinds', 'roles', 'composedBy', 'budget', 'managedBy', 'rules', 'goesTo', 'why', 'perConnection', 'parent', 'sidePresence', 'provider', 'coverage', 'entries', 'outcomeHome', 'role', 'importedBy', 'rewrittenBy', 'logic', 'managedOnly', 'renders', 'managedWhenSides', 'managedWhen'];
+const APP_SLOT_KEYS = ['id', 'profiles', 'path', 'presence', 'tracked', 'tier', 'tests', 'owner', 'appKind', 'exceptAppKinds', 'declaredBy', 'exceptDeclaredBy', 'lintProfile', 'minInstances', 'requiredWhen', 'requiredInstances', 'requires', 'pattern', 'trigger', 'allows', 'forbids', 'layers', 'kinds', 'roles', 'composedBy', 'budget', 'managedBy', 'rules', 'goesTo', 'why', 'perConnection', 'parent', 'sidePresence', 'provider', 'coverage', 'entries', 'outcomeHome', 'role', 'importedBy', 'rewrittenBy', 'logic', 'managedOnly', 'renders', 'managedWhenSides', 'managedWhen', 'managedFilesWhen'];
 /** The roles a file slot may play that a rule reads (`role`): the entity registry of contexts/code/be/persistence/entity.yaml (architecture/entity-registry.mts). */
 const SLOT_ROLES = ['entity-registry'];
 /** A runtime slot has no app kind, side composition, layer or managed template; it may name the generator of a generated copy. */
@@ -353,7 +357,7 @@ function slotPatternProblems(slot: Parsed, at: string): string[] {
   const bad = [];
   for (const [key, what] of NAMED_SLOT_FIELDS) if (slot[key] !== undefined && !NAME.test(String(slot[key]))) bad.push(`${at}: ${what}`);
   if (slot.minInstances !== undefined && !isPositiveInt(slot.minInstances)) bad.push(`${at}: minInstances must be a positive integer`);
-  if (slot.requiredWhen !== undefined && slot.requiredWhen !== 'connections') bad.push(`${at}: requiredWhen may only be connections`);
+  if (slot.requiredWhen !== undefined && slot.requiredWhen !== 'connections' && !Object.hasOwn(SIGN_UP_FACTS, slot.requiredWhen)) bad.push(`${at}: requiredWhen may only be connections, ${Object.keys(SIGN_UP_FACTS).join(', ')}`);
   bad.push(...slotInstanceProblems(slot, at));
   return bad;
 }
@@ -365,6 +369,12 @@ const kindsInvalid = (slot: Parsed) => {
 const rolesValid = (roles: Parsed) => isPlainObject(roles) && Object.keys(roles).length && Object.entries(roles).every(([role, file]) => NAME.test(role) && typeof file === 'string' && file && !file.includes('/'));
 const composedByValid = (list: Parsed) => strList(list) && list.length && new Set(list).size === list.length;
 const budgetValid = (budget: Parsed) => isPlainObject(budget) && Object.keys(budget).length && Object.values(budget).every(isPositiveInt);
+
+const managedFilesWhenValid = (slot: Parsed): boolean => {
+  const files = new Set(braceVariants(String(slot.path)));
+  return isPlainObject(slot.managedFilesWhen) && slot.managedBy !== undefined && Object.keys(slot.managedFilesWhen).length > 0 && Object.entries(slot.managedFilesWhen)
+    .every(([fact, list]: [string, Parsed]) => Object.hasOwn(SIGN_UP_FACTS, fact) && strList(list) && list.length > 0 && list.every((file: string) => files.has(file)));
+};
 
 function slotListProblems(slot: Parsed, at: string): string[] {
   const bad = [];
@@ -378,6 +388,7 @@ function slotListProblems(slot: Parsed, at: string): string[] {
   if (slot.managedBy !== undefined && !NAME.test(String(slot.managedBy))) bad.push(`${at}: managedBy must be a template id`);
   if (slot.managedWhenSides !== undefined && !(Array.isArray(slot.managedWhenSides) && slot.managedWhenSides.length > 0 && slot.managedWhenSides.every((side: Parsed) => ['be', 'fe', 'packages', 'desktop'].includes(side)))) bad.push(`${at}: managedWhenSides must be a non-empty list of be, fe, packages, desktop`);
   if (slot.managedWhen !== undefined && !(Array.isArray(slot.managedWhen) && slot.managedWhen.length > 0 && slot.managedWhen.every((fact: Parsed) => fact === 'swarm' || fact === 'k3s-ci'))) bad.push(`${at}: managedWhen must be a non-empty list of conditions (swarm, k3s-ci)`);
+  if (slot.managedFilesWhen !== undefined && !managedFilesWhenValid(slot)) bad.push(`${at}: managedFilesWhen must map conditions (${Object.keys(SIGN_UP_FACTS).join(', ')}) to non-empty lists of files its path names`);
   return bad;
 }
 

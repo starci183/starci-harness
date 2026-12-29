@@ -14,7 +14,9 @@ import { captureGitSync } from "../../shared/git.js"
 import type { VerbContext } from "../../shared/verb.js"
 import { landPaths } from "../../shared/lane/lane-state.js"
 import type { LandDeps } from "./land-direct.js"
-import { addBatchWorktree, laneBatchVerb, readCandidates, runLaneBatch } from "./batch.js"
+import { passFor } from "../../shared/lane/hotfix-pass.js"
+import { owedAt } from "../../shared/lane/owed-check.js"
+import { addBatchWorktree, landingGate, laneBatchVerb, readCandidates, runLaneBatch } from "./batch.js"
 import type { BatchGate } from "./batch.js"
 import { selectLanes } from "./batch-plan.js"
 import type { LaneCandidate } from "./batch-plan.js"
@@ -44,7 +46,7 @@ const scratchState = (t: { after: (fn: () => void) => void }, settings: Record<s
 
 const contextAt = (cwd: string): VerbContext => ({ cwd, tree: "none", treeRoot: undefined, verbs: [], json: false, progress: () => undefined, call: () => () => Promise.reject(new Error("this spec calls no command")) })
 
-const flags = { lanes: undefined, ungated: false, push: true, land: true, keep: false, into: undefined, prefix: undefined, wait: undefined, dir: undefined, profile: undefined }
+const flags = { lanes: undefined, ungated: false, push: true, land: true, full: false, keep: false, into: undefined, prefix: undefined, wait: undefined, dir: undefined, profile: undefined }
 
 void test("off by default: lane batch is refused LANE_BATCH_OFF naming the setting, with no settings file, without the key, and with enabled: false", async (t) => {
     for (const settings of [undefined, { devSync: { afterLand: true } }, { devSync: { laneBatch: { enabled: false, maxLanes: 3 } } }]) {
@@ -483,4 +485,31 @@ void test("a batch whose tree installs from the local registry lands with one co
     assert.match(gitIn(origin, "log", "-1", "--format=%B", "dev"), /^batch-1: no CI\n\n\[skip ci\] package-lock\.json: /u)
     assert.equal(gitIn(origin, "rev-parse", "dev^{tree}"), gitIn(origin, "rev-parse", "dev^^{tree}"), "it changes no file")
     assert.equal(gitIn(origin, "rev-list", "--merges", "--count", `${start}..dev`), "2")
+})
+
+void test("both switches on: a batch lands on the floor of its joined tree alone, one commit on top owes the full check of its lanes; the next batch gates in full when asked, and settles it", async (t) => {
+    const { origin, main, dir, start, ordered, land } = await readyLanes(t, { a: { ".starcistacks/application-stacks.yaml": "land:\n  unchecked: true\n" }, b: { "b.txt": "b\n" }, c: { "c.txt": "c\n" } }, ["a", "b", "c"])
+    const file = join(process.env.STARCI_LOCAL_ROOT ?? "", ".config", "settings.yaml")
+    writeFileSync(file, `${readFileSync(file, "utf8")}land:\n  unchecked: true\n`)
+    const ran: string[] = []
+    const passes: (string | undefined)[] = []
+    const run = (name: string, base: string, lanes: readonly LaneCandidate[], full: boolean) => runLaneBatch({ main, dir, into: "dev", base, name, lanes, profile: "app", push: true, land: true, keep: true, settings, skipped: [], say: () => undefined }, {
+        gate: landingGate({ dir, into: "dev", profile: "app", full, wait: undefined, say: () => undefined }, (group) => { ran.push(`full ${group.branch}`); return Promise.resolve({ verdict: "green", detail: "green" }) }, (group) => { ran.push(`floor ${group.branch}`); return Promise.resolve([]) }),
+        land: { ...land, push: (cwd, profile, sha, into) => { passes.push(passFor(cwd, `HEAD ${sha} refs/heads/dev ${base}`)); return land.push(cwd, profile, sha, into) } },
+        cleanup: () => Promise.resolve({ removed: false, line: "kept" }),
+    })
+    const owing = await run("batch-1", start, ordered.slice(0, 2), false)
+    assert.deepEqual(ran, ["floor batch-1"], "the floor once, on the joined tree")
+    assert.deepEqual(owing.lanes.map((lane) => [lane.lane, lane.outcome, lane.detail]), [["a", "landed", "landed unchecked, full check owed"], ["b", "landed", "landed unchecked, full check owed"]])
+    const dev = gitIn(origin, "rev-parse", "dev")
+    assert.deepEqual(await owedAt(origin, "dev"), [{ sha: dev, lanes: ["b", "a"] }])
+    assert.equal(gitIn(origin, "rev-parse", "dev^{tree}"), gitIn(origin, "rev-parse", "dev^^{tree}"), "the commit that owes changes no file; the merges stay as they were")
+    assert.match(passes[0] ?? "", /its full check is owed/u)
+    assert.equal(passFor(main, `HEAD ${dev} refs/heads/dev ${start}`), undefined, "the pass goes with the push")
+
+    gitIn(main, "fetch", "-q", "origin")
+    await run("batch-2", dev, ordered.slice(2), true)
+    assert.deepEqual(ran, ["floor batch-1", "full batch-2"])
+    assert.equal(passes[1], undefined, "a landing behind its full gate takes no pass")
+    assert.deepEqual(await owedAt(origin, "dev"), [], "its full gate judged a tree that holds the debt")
 })

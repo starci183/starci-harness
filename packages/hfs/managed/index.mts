@@ -25,6 +25,7 @@ import { coverageBar } from '../runtime/scripts/gates/sonar-gate.mjs';
 import { tierComponentId, tierScopes, type TierScope } from '../runtime/scripts/hfs/coverage-tiers.mjs';
 import { codecovPaths, coverageComponents, coverageScope, declaredPackageScopes, jestCoverage, packageComponents, packagesCoverage, sonarCoverageExclusions, type PackagesCoverage } from '../runtime/scripts/hfs/coverage-scope.mjs';
 import { restDoorVariables } from './rest-doors.mjs';
+import { signUpFactHolds, signUpOf } from '../runtime/scripts/hfs/sign-up.mjs';
 import { APP_SCOPE, SIDES, declaredAppSides, isHttpApp, loadSlotManifest, presenceOf, resolveAppDeclaration, sideDeclared, type ProjectSide, type RepoView } from '../runtime/scripts/hfs/slots.mjs';
 import type { AppRepo } from '../runtime/scripts/hfs/slot-app-view.mjs';
 import type { Slot, SlotManifest } from '../runtime/scripts/hfs/manifest-shape.mjs';
@@ -176,6 +177,19 @@ export function signInAppOf(apps: readonly { name: string; kind: string; signIn?
   throw new ManagedError('HFS_MANAGED_SIGN_IN_APP_AMBIGUOUS', `the fe side declares several next apps (${next.map(entry => entry.name).join(', ')}) and none is marked signIn: add "signIn": true to the one app that serves sign-in in hfs.json sides.fe.apps`);
 }
 
+/** The managed files of a slot that serve the way to sign up the app does not declare (`managedFilesWhen`, hfs.json sides.be.signUp). */
+const unusedBySignUp = (slot: ManifestSlot, app: Pick<ResolvedApp, 'sides'>): readonly string[] =>
+  Object.entries(slot.managedFilesWhen ?? {}).flatMap(([fact, files]) => (signUpFactHolds(fact, app.sides.be) ? [] : files));
+
+/** The manifest an app renders from: its slots name only the managed files of the way to sign up the app declares, so a file it never has shows in no configuration either. */
+function manifestOf(app: Pick<ResolvedApp, 'sides'>, manifest: SlotManifest): SlotManifest {
+  const slots = manifest.slots.map((slot) => {
+    const unused = new Set(unusedBySignUp(slot, app));
+    return unused.size === 0 ? slot : { ...slot, path: `{${(braceVariants(slot.path) as string[]).filter(file => !unused.has(file)).join(',')}}` };
+  });
+  return { ...manifest, slots };
+}
+
 function slotTargets(slot: ManifestSlot, scope: string, hasTemplate: (name: string) => boolean, enabled: (slot: ManifestSlot) => boolean, declares: (side: string) => boolean, needs: (fact: string) => boolean, feApps: readonly { name: string; kind: string; signIn?: boolean }[]): Target[] {
   if (!slot.profiles.includes(scope)) return [];
   // A slot whose managed files serve a side renders them only for a project that declares it (managedWhenSides, contexts/project/shape/missing-side.yaml).
@@ -236,14 +250,27 @@ function readBundled(name: string): string {
   return lf(fs.readFileSync(path.join(TEMPLATES_DIR, name), 'utf8'));
 }
 
+const BLOCK = /^[ \t]*(?:\/\/ )?\{\{#([A-Za-z]\w*)\}\}[ \t]*\n([\s\S]*?)^[ \t]*(?:\/\/ )?\{\{\/\1\}\}[ \t]*(?:\n|$)/gm;
+
+function presentBlocks(text: string, vars: Record<string, string>): string {
+  const present = text.replace(BLOCK, (_: string, key: string, body: string) => {
+    if (!Object.hasOwn(vars, key)) throw new ManagedError('HFS_MANAGED_TEMPLATE_VARIABLE', `template opens the block {{#${key}}}, which the render does not provide`);
+    return vars[key] === '' ? '' : body;
+  });
+  const left = /\{\{[#/]([A-Za-z]\w*)\}\}/.exec(present);
+  if (left) throw new ManagedError('HFS_MANAGED_TEMPLATE_VARIABLE', `template opens or closes the block ${left[1]} without its other half, or inside another block`);
+  return present;
+}
+
 /**
  * Fill `{{name}}` from vars and expand `{{> partial}}` lines. A partial line may be written as a line comment (`// {{> partial}}`)
  * so a JavaScript template stays valid source before rendering. Variable-only lines may also use a line comment;
- * empty variable-only lines disappear and an unknown name is an error.
+ * empty variable-only lines disappear and an unknown name is an error. The lines between `{{#name}}` and `{{/name}}`, each on a line of
+ * its own (a line comment too), stay while the variable has a value and go while it is empty.
  */
 export function render(text: string, vars: Record<string, string>, readTemplate: (name: string) => string = readBundled): string {
   const withPartials = text.replace(/^(?:\/\/ )?\{\{> ([\w./-]+)\}\}\n/gm, (_: string, name: string) => trailingNewline(render(readTemplate(name), vars, readTemplate)));
-  const presentLines = withPartials.replace(/^[ \t]*(?:\/\/ )?\{\{([A-Za-z]\w*)\}\}[ \t]*(?:\n|$)/gm,
+  const presentLines = presentBlocks(withPartials, vars).replace(/^[ \t]*(?:\/\/ )?\{\{([A-Za-z]\w*)\}\}[ \t]*(?:\n|$)/gm,
     (line: string, key: string) => vars[key] === '' ? '' : line.replace(/^(\s*)\/\/ /, '$1'));
   return presentLines.replace(/\{\{([A-Za-z]\w*)\}\}/g, (_: string, key: string) => {
     if (!Object.hasOwn(vars, key)) throw new ManagedError('HFS_MANAGED_TEMPLATE_VARIABLE', `template names {{${key}}}, which the render does not provide`);
@@ -772,8 +799,11 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     grammarLintExport: grammarLint?.package ? `export default [...starciFeConfig({ hfs }), ...${grammarLint.factory}({ hfs })]` : 'export default starciFeConfig({ hfs })',
     ...stackWorkflowVariables(stack, app.project, deployableApps(app, source, stack), String(NODE_MAJOR)),
     // The managed sign-in doors of a rest back end carry their OpenAPI shape (R396); a graphql back end renders them as before.
-    ...restDoorVariables(app.sides.be.apps),
+    ...restDoorVariables(app.sides.be.apps, signUpOf(app.sides.be)),
     ...identityVariables(app),
+    // How a person signs up (hfs.json sides.be.signUp): one of the two has a value, and the managed sign-in keeps the lines of that way.
+    signUpMail: signUpOf(app.sides.be) === 'mail' ? 'mail' : '',
+    signUpDirect: signUpOf(app.sides.be) === 'direct' ? 'direct' : '',
   };
 }
 
@@ -823,10 +853,11 @@ export function renderTargets(hfs: unknown, presets: Presets | null | undefined,
  * its folder); a scripts target also carries `scripts`, the parsed block. `sonarKey` is the key the be side's stack declaration
  * names; without one the key is the project.
  */
-function renderOnce(hfs: unknown, presets: Presets | null | undefined, { sonarKey, readTemplate = readBundled, manifest = loadSlotManifest() as SlotManifest, source, pins }: {
+function renderOnce(hfs: unknown, presets: Presets | null | undefined, { sonarKey, readTemplate = readBundled, manifest: whole = loadSlotManifest() as SlotManifest, source, pins }: {
   sonarKey?: string | null | undefined; readTemplate?: (name: string) => string; manifest?: SlotManifest; source?: AppSourceFacts | undefined; pins?: CanonPins | undefined;
 } = {}): RenderedTarget[] {
-  const app = validateHfs(hfs, manifest);
+  const app = validateHfs(hfs, whole);
+  const manifest = manifestOf(app, whole);
   const hasTemplate = (name: string): boolean => { try { return readTemplate(name) !== undefined; } catch { return false; } };
   // The root and each side the app declares (contexts/project/shape/missing-side.yaml): an undeclared side has no managed file.
   return [APP_SCOPE, ...declaredAppSides(app)].flatMap(scope => {
@@ -927,6 +958,9 @@ export async function renderRepo(root: string, { presets, parseYaml, index, mani
   const settled = settleSource(source, renderTargets(hfs, installed, { sonarKey, manifest, source, pins }));
   return { hfs, targets: renderTargets(hfs, installed, { sonarKey, manifest, source: settled, pins }) };
 }
+
+/** The app-relative managed files of the other way to sign up: an app that keeps one is asked to delete it. */
+export const signUpRetiredFiles = (app: Pick<ResolvedApp, 'sides'>, manifest: SlotManifest = loadSlotManifest()): string[] => manifest.slots.flatMap(slot => unusedBySignUp(slot, app)).map(file => onSide('be', file));
 
 /** The managed files an app keeps only while a condition holds (a `managedWhen` slot): without it the check asks for their deletion, each with its reason. */
 const STACK_DEPLOY_WORKFLOW = '.github/workflows/stack-deploy.yml';

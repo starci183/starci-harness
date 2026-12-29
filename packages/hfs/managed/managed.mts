@@ -32,7 +32,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { managedIndex, type ManagedIndex } from './hygiene.mjs';
-import { ManagedError, checkTargets, lf, renderRepo, retiredFiles, retiredReason } from './index.mjs';
+import { ManagedError, checkTargets, lf, loadHfs, renderRepo, retiredFiles, retiredReason, signUpRetiredFiles, validateHfs } from './index.mjs';
+import { signUpOf } from '../runtime/scripts/hfs/sign-up.mjs';
 import type { Presets, RenderedTarget, SlotManifest, TargetCheck } from './index.mjs';
 import { parseYaml as bundledParseYaml } from '../runtime/engine/yaml.mjs';
 import { readDeclaredSonarGate, sonarGateName } from './sonar-key.mjs';
@@ -125,6 +126,14 @@ function retiredFindings(repoRoot: string, parseYaml: ParseYaml | undefined, ind
     .map(file => ({ code: 'HFS_MANAGED_FILE_DRIFT', level: 'error', path: file, message: `${file} is no longer used: ${retiredReason(file)}; delete it` }));
 }
 
+/** A managed file of the way to sign up the app does not declare (hfs.json sides.be.signUp): it is deleted. */
+function signUpFindings(repoRoot: string, index?: ManagedIndex): ManagedFinding[] {
+  const app = validateHfs(loadHfs(repoRoot));
+  const mode = signUpOf(app.sides.be);
+  return signUpRetiredFiles(app).filter(file => (index ? index.has(file) : fs.existsSync(path.join(repoRoot, file))))
+    .map(file => ({ code: 'HFS_MANAGED_FILE_DRIFT', level: 'error', path: file, message: `${file} is no longer used: sides.be.signUp of hfs.json is ${mode}, and this file serves the other way to sign up; delete it` }));
+}
+
 /** A managed sub-package whose package-lock.json no longer matches its package.json: `npm ci` there fails. */
 function nestedLockFindings(repoRoot: string, targets: readonly RenderedTarget[], index?: ManagedIndex): ManagedFinding[] {
   return nestedLockDrift(repoRoot, targets.map(target => target.path), index).map(item => ({ code: 'HFS_MANAGED_FILE_DRIFT', level: 'error', path: item.lock, message: `${item.lock} does not match ${item.dir}/package.json (${item.names.join(', ')}), so npm ci in ${item.dir}/ fails; run "${nestedLockFix(item.dir)}"` }));
@@ -198,7 +207,7 @@ function flagFindings(repoRoot: string, tracked: readonly string[], managed: Rea
 
 /** The files alone: missing, different from the template, retired, or a lockfile behind its package.json. */
 const fileFindings = (repoRoot: string, targets: readonly RenderedTarget[], parseYaml: ParseYaml | undefined, index?: ManagedIndex): ManagedFinding[] =>
-  [...driftFindings(repoRoot, targets, index), ...retiredFindings(repoRoot, parseYaml, index), ...nestedLockFindings(repoRoot, targets, index)];
+  [...driftFindings(repoRoot, targets, index), ...retiredFindings(repoRoot, parseYaml, index), ...signUpFindings(repoRoot, index), ...nestedLockFindings(repoRoot, targets, index)];
 
 /** The declaration readers also consult repository identity and installed tools. Use them only for matching declarations. */
 function declarationDrift(root: string, index: ManagedIndex): ManagedFinding[] {

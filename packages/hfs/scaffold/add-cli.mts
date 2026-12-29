@@ -413,10 +413,13 @@ export function ensureCliApp({ root, manifest, pins = bundledPins() }: { root: s
   if (!fs.existsSync(packageFile))
     throw new ScaffoldError("HFS_ADD_NOT_AN_APP", "add cli needs the app root package.json");
   const packageManifest = JSON.parse(fs.readFileSync(packageFile, "utf8"));
-  const pin = pins["nest-commander"]?.version;
-  if (typeof pin !== "string" || pin === "")
-    throw new ScaffoldError("HFS_ADD_CANON_PIN_MISSING", "add cli needs the nest-commander canon pin");
-  packageManifest.dependencies = { ...packageManifest.dependencies, "nest-commander": pin };
+  // The cli brings the migration runner, which runs its command through @starci/execa.
+  for (const name of ["@starci/execa", "nest-commander"]) {
+    const pin = pins[name]?.version;
+    if (typeof pin !== "string" || pin === "")
+      throw new ScaffoldError("HFS_ADD_CANON_PIN_MISSING", `add cli needs the ${name} canon pin`);
+    packageManifest.dependencies = { ...packageManifest.dependencies, [name]: pin };
+  }
   packageManifest.scripts = {
     ...packageManifest.scripts,
     ...managedScripts(resolved, appSource(root)),

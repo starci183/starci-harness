@@ -62,6 +62,8 @@ export type GroupVerdict = "green" | "red" | "unjudged"
 /** The verdict of one group's gate and what it said. */
 export interface GroupGate {
     readonly verdict: GroupVerdict
+    /** The floor alone judged it: the group lands before its full check. */
+    readonly unchecked?: boolean
     readonly detail: string
 }
 

@@ -1,3 +1,4 @@
+import { owedAt, owedLine } from "../../shared/lane/owed-check.js"
 import { existsSync, mkdirSync, readFileSync, rmSync, unlinkSync } from "node:fs"
 import { dirname, join, resolve, win32 } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -378,14 +379,14 @@ export const runDevSyncRunner = async (checkout: string, paths: RunnerPaths, dep
 /** `starci lane pull-runner`: the debounced lane pull of a checkout (run in the foreground, as the relay starts it), its status, or a mark that starts it. */
 export const lanePullRunnerVerb = defineVerb({
     path: ["lane", "pull-runner"],
-    summary: "the debounced lane pull of an app's dev checkout: --request marks the checkout as wanting a sync and starts its one runner detached (lane gate --land does this after a landing); the runner waits devSync.debounceSeconds (120 s) with no newer landing, stops the checkout's stray dev servers, syncs once to the newest origin/dev (lane pull --execute: the new tree built first, the api and web swapped last) and writes its status, a failure with its reason; --status prints it",
+    summary: "the debounced lane pull of an app's dev checkout: --request marks the checkout as wanting a sync and starts its one runner detached (lane gate --land does this after a landing); the runner waits devSync.debounceSeconds (120 s) with no newer landing, stops the checkout's stray dev servers, syncs once to the newest origin/dev (lane pull --execute: the new tree built first, the api and web swapped last) and writes its status, a failure with its reason; --status prints it, with each landing on dev whose full check is still owed",
     effect: "local-write",
     roles: EVERYONE,
     schema: "starci/lane-pull-runner",
     flags: {
         dir: { kind: "string", summary: "the app's dev checkout (default: the current one)" },
         request: { kind: "boolean", summary: "mark the checkout as wanting a sync and start its runner detached when none runs" },
-        status: { kind: "boolean", summary: "print the runner's last status and the pending mark; changes nothing" },
+        status: { kind: "boolean", summary: "print the runner's last status, the pending mark and the landings on origin/dev, as last fetched, whose full check is owed; changes nothing" },
     },
     run: async (context, flags): Promise<VerbResult<unknown>> => {
         const checkout = resolve(flags.dir ?? context.cwd)
@@ -394,7 +395,8 @@ export const lanePullRunnerVerb = defineVerb({
             const status = readRunnerStatus(paths)
             const wanted = readWanted(paths)
             const message = `${status === undefined ? "no sync ran yet" : `${status.state} at ${status.at}: ${status.reason}`}${wanted === undefined ? "" : `\npending: marked ${wanted.at} (${wanted.reason})`}`
-            return { data: { checkout, status: status ?? null, wanted: wanted ?? null }, message }
+            const owed = await owedAt(checkout, "origin/dev")
+            return { data: { checkout, status: status ?? null, wanted: wanted ?? null, owed }, message: owed.length === 0 ? message : `${message}\n${owedLine(owed)}` }
         }
         if (flags.request) {
             const requested = await requestDevSync(checkout, "requested by hand", context.progress)

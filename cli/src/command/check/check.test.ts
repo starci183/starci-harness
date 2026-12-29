@@ -90,6 +90,15 @@ void test("a red light gate refuses the gate at once: the other light gates stil
     assert.ok(all.includes("test cli") && all.includes("test packages/gallery"), all.join(", "))
 })
 
+void test("a gate asked for some kinds of step runs those alone: the floor of a landing whose full check is owed", async () => {
+    const ran: string[] = []
+    await runHarnessGate("/r", plan(), scriptsOf, [], (_root, step) => {
+        ran.push(step.kind)
+        return Promise.resolve({ ok: true, output: "" })
+    }, undefined, undefined, undefined, false, [], new Set(["install", "build", "typecheck"]))
+    assert.deepEqual([...new Set(ran)].toSorted((left, right) => left.localeCompare(right)), ["build", "install", "typecheck"])
+})
+
 /** A cache that proves the steps `stands` says and asks for nothing. */
 const cacheOf = (stands: (step: GateStep) => boolean): GateCache => ({ line: "", forged: [], answer: (step) => (stands(step) ? { state: "stands" } : { state: "moved", units: [""] }), restored: () => Promise.resolve(false), keep: () => Promise.resolve(undefined), built: () => undefined, ran: () => undefined, record: () => Promise.resolve({ files: [], contradicted: [] }) })
 

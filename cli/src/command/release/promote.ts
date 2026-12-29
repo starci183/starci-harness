@@ -8,6 +8,7 @@ import type { BackMerge, BackMergeGit } from "./back-merge.js"
 import { findingLines } from "../../shared/release/check-steps.js"
 import { isHarnessCheckout } from "../../shared/harness-checkout.js"
 import { pushJudged } from "./push.js"
+import { owedAt, settledTrailer } from "../../shared/lane/owed-check.js"
 
 /**
  * The harness's release train with no human step (contexts/harness/publish/workflows.yaml): `.github/workflows/promote.yml` runs it when a `ci`
@@ -77,13 +78,17 @@ export const promote = async (given: { readonly root: string; readonly remote?: 
     const added = await deps.git(root, ["add", "--all", "--", RECORDS])
     if (!added.ok) throw new Refusal("RELEASE_PROMOTE_RECORD", `git add ${RECORDS}: ${added.err}`)
     const staged = !(await deps.git(root, ["diff", "--cached", "--quiet"])).ok
-    if (staged) {
-        const committed = await deps.git(root, ["-c", "commit.gpgsign=false", "commit", "--quiet", "-m", releaseRecordMessage(dev)])
+    // The release check judged the whole of this tree: green, it is the full check a landing may still owe, and the commit main moves to says so.
+    const owed = await owedAt(root, dev, deps.git)
+    const tree = owed.length === 0 ? "" : (await deps.git(root, ["write-tree"])).out
+    if (staged || owed.length > 0) {
+        const message = [releaseRecordMessage(dev), ...(owed.length === 0 ? [] : ["", settledTrailer(tree)])].join("\n")
+        const committed = await deps.git(root, ["-c", "commit.gpgsign=false", "commit", "--quiet", ...(staged ? [] : ["--allow-empty"]), "-m", message])
         if (!committed.ok) throw new Refusal("RELEASE_PROMOTE_RECORD", `git commit (the release record): ${committed.err}`)
     }
     const pushed = await deps.push(root, remote)
     const tip = (await deps.git(root, ["rev-parse", "HEAD"])).out
-    return { state: "promoted", dev, main, pushed: tip, lines: [checked.message.split("\n").filter((line) => line.includes(" gate ")).join("\n"), staged ? `release record ${tip.slice(0, 9)} committed on dev ${dev.slice(0, 9)}` : "no record to commit", pushed.message].filter((line) => line !== "") }
+    return { state: "promoted", dev, main, pushed: tip, lines: [checked.message.split("\n").filter((line) => line.includes(" gate ")).join("\n"), staged || owed.length > 0 ? `release record ${tip.slice(0, 9)} committed on dev ${dev.slice(0, 9)}` : "no record to commit", pushed.message].filter((line) => line !== "") }
 }
 
 /** What the train reads of the answer of `starci check --release`: its last word and what was red. */

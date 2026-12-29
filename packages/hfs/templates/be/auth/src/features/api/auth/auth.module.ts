@@ -10,10 +10,12 @@ import { ProviderBeginHandler } from "./application/provider-begin.handler"
 import { ProviderCompleteHandler } from "./application/provider-complete.handler"
 import { GetJwksHandler } from "./application/get-jwks.handler"
 import { SignupHandler } from "./application/signup.handler"
+// {{#signUpMail}}
 import { ResendHandler } from "./application/resend.handler"
 import { ConfirmHandler } from "./application/confirm.handler"
 import { ForgotHandler } from "./application/forgot.handler"
 import { ResetHandler } from "./application/reset.handler"
+// {{/signUpMail}}
 import { ConfigurableModuleClass } from "./auth.module-definition"
 
 @Module({
@@ -28,10 +30,12 @@ import { ConfigurableModuleClass } from "./auth.module-definition"
         ProviderCompleteHandler,
         GetJwksHandler,
         SignupHandler,
+        // {{#signUpMail}}
         ResendHandler,
         ConfirmHandler,
         ForgotHandler,
         ResetHandler,
+        // {{/signUpMail}}
     ],
 })
 /** The auth feature: the handlers behind the sign-in doors. */

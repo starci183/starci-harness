@@ -115,7 +115,9 @@ it("the reads go by an index, not through the table", async () => {
     } } as unknown as EntityManager
     const started = performance.now()
     await new QueueStateReader(manager, schema, DEFAULT_HOST, { isWorked: () => Promise.resolve(false) }).read(["mail"], [{ id: "clean", queue: "tidy", everyMs: 1 }])
-    assert.ok(performance.now() - started < 1000)
+    const took = performance.now() - started
     assert.equal(asked.length, 3)
     for (const { sql, values } of asked) assert.doesNotMatch(await plan(sql, values), /"Node Type":"Seq Scan"/u, sql)
+    // the plans above judge the indexes; the time only refuses a read that hangs: alone the three take some 10 to 300 ms, and on a loaded computer more than a second
+    assert.ok(took < 10_000, `the three reads took ${Math.round(took)} ms`)
 })

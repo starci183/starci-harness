@@ -117,6 +117,8 @@ export const ciWatchSchema = z.object({
     minutes: z.number().int().min(1).default(45),
 })
 
+const landSchema = z.strictObject({ unchecked: z.boolean().default(false) })
+
 const settingsSchema = "starci/machines"
 const fileSchema = z.strictObject({
     schema: z.literal(settingsSchema),
@@ -124,6 +126,8 @@ const fileSchema = z.strictObject({
     machines: z.record(z.string().regex(MACHINE_NAME), machineSchema).default({}),
     devSync: devSyncSchema.optional(),
     ciWatch: ciWatchSchema.optional(),
+    /** Landings on dev before their full check (shared/lane/owed-check.ts): this computer's half of the switch; the repository's tree holds the other. */
+    land: landSchema.optional(),
 })
 
 /** The `host` block of settings.yaml. */
@@ -139,6 +143,7 @@ export type CiWatchSettings = z.infer<typeof ciWatchSchema>
 export interface DevSettings {
     readonly devSync: DevSyncSettings
     readonly ciWatch: CiWatchSettings
+    readonly land: { readonly unchecked: boolean }
 }
 
 /** One machine of settings.yaml. */
@@ -252,12 +257,12 @@ const parseMachines = (file: string, content: string): MachinesFile => {
     return parsed.data
 }
 
-/** Reads devSync and ciWatch from settings.yaml; an absent file is every default, a damaged one refuses MACHINES_INVALID. */
+/** Reads devSync, ciWatch and land from settings.yaml; an absent file is every default, a damaged one refuses MACHINES_INVALID. */
 export const loadDevSettings = (file?: string): DevSettings => {
     const target = file ?? machinesFile()
-    if (!regular(target, "file")) return { devSync: devSyncSchema.parse({}), ciWatch: ciWatchSchema.parse({}) }
+    if (!regular(target, "file")) return { devSync: devSyncSchema.parse({}), ciWatch: ciWatchSchema.parse({}), land: landSchema.parse({}) }
     const doc = parseMachines(target, readFileSync(target, "utf8"))
-    return { devSync: doc.devSync ?? devSyncSchema.parse({}), ciWatch: doc.ciWatch ?? ciWatchSchema.parse({}) }
+    return { devSync: doc.devSync ?? devSyncSchema.parse({}), ciWatch: doc.ciWatch ?? ciWatchSchema.parse({}), land: doc.land ?? landSchema.parse({}) }
 }
 
 const repoKey = (path: string): string => path.replaceAll("\\", "/").replace(/\/+$/, "").toLowerCase()

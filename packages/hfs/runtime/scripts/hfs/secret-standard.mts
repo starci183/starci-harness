@@ -103,11 +103,23 @@ export function declaredServiceKeys(document: StacksDocument, repository: string
   return declaredServiceReferences(document, repository).filter((reference) => reference.environment === environment && reference.member === member).map((reference) => reference.key);
 }
 
-/** The keys an environment's `secrets:` declares for `member`: an entry naming `key` with that `member`, or a whole-member entry. */
+/** The keys the deploy grants of an environment take from `member`: the ones a source lists, else every key of the member. */
+function grantedKeys(spec: EnvironmentSpec | undefined, member: string, keys: string[]): string[] {
+  // reason: parsed YAML of the declaration; only the source's member and keys are read
+  const grants = (spec as { deploy?: { secrets?: { grants?: Array<{ from?: Array<{ member?: string; keys?: string[] }> }> } } } | undefined)?.deploy?.secrets?.grants;
+  return list<{ from?: Array<{ member?: string; keys?: string[] }> }>(grants).flatMap((grant) => list<{ member?: string; keys?: string[] }>(grant?.from))
+    .filter((source) => source?.member === member).flatMap((source) => (Array.isArray(source.keys) ? source.keys : keys));
+}
+
+/**
+ * The keys an environment declares for `member`: an entry of `secrets:` naming `key` with that `member`, or a whole-member entry, and what a deploy grant
+ * takes from it (a swarm environment declares its members there).
+ */
 function declaredKeys(spec: EnvironmentSpec | undefined, member: string, keys: string[]): string[] {
+  const granted = grantedKeys(spec, member, keys);
   const entries = Array.isArray(spec?.secrets) ? spec.secrets : [];
   if (entries.some((entry) => entry?.key === undefined && memberOfEntry(entry) === member)) return keys;
-  return entries.filter((entry) => entry?.key !== undefined && memberOfEntry(entry) === member).map((entry) => entry.key as string);
+  return [...granted, ...entries.filter((entry) => entry?.key !== undefined && memberOfEntry(entry) === member).map((entry) => entry.key as string)];
 }
 
 /** The keys of the one sealed SSH member `deploy.remote.sealed` names (stack/remote.mts): the deploy transport reads exactly these. */
@@ -339,7 +351,7 @@ export function declareKeys(
   environment: string,
   member: string,
   keys: string[],
-): { declared: string[]; byHand: string[]; tooling?: ToolingOutcome } {
+): { declared: string[]; byHand: string[]; grant?: boolean; tooling?: ToolingOutcome } {
   const file = path.join(repoRoot, ".starcistacks", "application-stacks.yaml");
   if (!fs.existsSync(file)) return { declared: [], byHand: [] };
   const text = fs.readFileSync(file, "utf8");
@@ -354,9 +366,8 @@ export function declareKeys(
   const serviceKeys = declaredServiceKeys(document, repositoryName(repoRoot, { env: identityQueryEnvironment(process.env, serviceCredentialNames(document)) }), environment, member);
   const missing = keys.filter((key) => !declaredKeys(spec, member, keys).includes(key) && !serviceKeys.includes(key));
   if (!missing.length) return { declared: [], byHand: [] };
-  // A swarm environment's secret is a versioned external secret its stack file names (runtimeName, deploy grants): its
-  // declaration is wired with the stack, not appended here.
-  if (spec.runtime === "docker-swarm") return { declared: [], byHand: missing };
+  // A swarm environment declares a key by the deploy grant that hands it to a service: which service is the author's to say, so nothing is appended here.
+  if (spec.runtime === "docker-swarm") return { declared: [], byHand: missing, grant: true };
   const sibling = Object.values(document.environments as Record<string, EnvironmentSpec>).flatMap((each) => (Array.isArray(each?.secrets) ? each.secrets : []))[0];
   const entries: SecretsEntry[] = missing.map((key) => ({
     name: key.toLowerCase().replaceAll("_", "-"), member, key, where: `secrets/${member}`,

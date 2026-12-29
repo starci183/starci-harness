@@ -183,6 +183,18 @@ export const CATALOG = {
           "positional": [],
           "json": "flag"
         },
+        "shape-pick": {
+          "summary": "in an app: judge every part drawn by the records gallery/shapes/**/shape.yaml the branch changed against origin/dev: it names its component and a choice and row that exist in contexts/, and another component than the row's says why",
+          "flags": [
+            {
+              "name": "all",
+              "type": "boolean",
+              "summary": "judge every record of the gallery, not only the ones the branch changed"
+            }
+          ],
+          "positional": [],
+          "json": "flag"
+        },
         "publish-shape": {
           "summary": "judge the shape every publishable package ships in: no file:/link:/workspace: specifier in dependencies or peerDependencies (a link belongs in devDependencies beside a real range) and no requirement on a private sibling; red names each package",
           "flags": [],
@@ -829,7 +841,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "shoot": {
-          "summary": "shoot the gallery against the app's one running web server, the shared dev stack's: wait for --ready-url, refuse when nothing listens on --port (a lane never starts its own web or api server), run the app's capture command ({port}, {url} filled in) or @starci/gallery/shooter-cli when gallery/shoot.json exists; a shoot whose caller died is stopped by the reaper",
+          "summary": "shoot the gallery against the app's one running web server, the shared dev stack's: wait for --ready-url, refuse when nothing listens on --port (a lane never starts its own web or api server), run the app's capture command ({port}, {url} filled in) or @starci/gallery/shooter-cli when gallery/shoot.json exists; a command may also draw a draft module, with no running stack; a shoot whose caller died is stopped by the reaper",
           "flags": [
             {
               "name": "screens",
@@ -995,7 +1007,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "pull-runner": {
-          "summary": "the debounced lane pull of an app's dev checkout: --request marks the checkout as wanting a sync and starts its one runner detached (lane gate --land does this after a landing); the runner waits devSync.debounceSeconds (120 s) with no newer landing, stops the checkout's stray dev servers, syncs once to the newest origin/dev (lane pull --execute: the new tree built first, the api and web swapped last) and writes its status, a failure with its reason; --status prints it",
+          "summary": "the debounced lane pull of an app's dev checkout: --request marks the checkout as wanting a sync and starts its one runner detached (lane gate --land does this after a landing); the runner waits devSync.debounceSeconds (120 s) with no newer landing, stops the checkout's stray dev servers, syncs once to the newest origin/dev (lane pull --execute: the new tree built first, the api and web swapped last) and writes its status, a failure with its reason; --status prints it, with each landing on dev whose full check is still owed",
           "flags": [
             {
               "name": "dir",
@@ -1010,7 +1022,7 @@ export const CATALOG = {
             {
               "name": "status",
               "type": "boolean",
-              "summary": "print the runner's last status and the pending mark; changes nothing"
+              "summary": "print the runner's last status, the pending mark and the landings on origin/dev, as last fetched, whose full check is owed; changes nothing"
             }
           ],
           "positional": [],
@@ -1077,6 +1089,11 @@ export const CATALOG = {
               "summary": "after a green push, land the lane on dev now: under the dev lock merge the newest origin/dev, re-check (the app's app check --gate types, the harness CLI's typecheck) only when dev moved since the gate, squash into ONE commit on dev and push it (never forced); a conflict refuses LANE_LAND_CONFLICT with its files; then the harness publishes its dev line and the dev checkout is marked for its debounced sync; with an integration branch (--into, landInto) all of it happens on that branch, and neither the dev publish nor the lane pull follows"
             },
             {
+              "name": "full",
+              "type": "boolean",
+              "summary": "with --land: run the full gate although land.unchecked of this computer and of the repository would let the lane land before it; green, it settles every full check dev owes"
+            },
+            {
               "name": "keep",
               "type": "boolean",
               "summary": "with --land: keep the lane's worktree after the landing (default: once dev is pushed it is removed to save disk, the branch kept, local and remote; a worktree in use, with uncommitted non-cache work, or still busy after retries is kept and the one line says why)"
@@ -1128,6 +1145,11 @@ export const CATALOG = {
               "name": "land",
               "type": "boolean",
               "summary": "after a green pushed gate, land each green group on the land branch, under the dev lock, its merge commits kept"
+            },
+            {
+              "name": "full",
+              "type": "boolean",
+              "summary": "with --land: run the full gate although land.unchecked of this computer and of the repository would let the batch land before it; green, it settles every full check dev owes"
             },
             {
               "name": "keep",

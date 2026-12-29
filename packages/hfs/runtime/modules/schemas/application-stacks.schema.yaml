@@ -325,6 +325,13 @@ properties:
       wiring: {$ref: '#/$defs/gateOff'}
       checks: {$ref: '#/$defs/gateOff'}
       deps: {$ref: '#/$defs/gateOff'}
+  land:
+    description: 'unchecked: true lets a lane of this repository land on dev before its full check, when the settings of the computer that lands it say the same (contexts/lane/land/unchecked.yaml); main, a tag and a deploy wait until that check ran green. Absent is false.'
+    type: object
+    additionalProperties: false
+    required: [unchecked]
+    properties:
+      unchecked: {type: boolean}
   branches:
     description: >-
       Branch profiles: per branch, or per branch pattern (ui/*: a literal first segment, * any characters but /, never release/), the mode of each gate it names (blocking, report: run, print and record but never count, off: not run); a gate left

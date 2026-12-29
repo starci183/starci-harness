@@ -1,0 +1,6 @@
+# The harness's own switch of a landing before its full check (contexts/lane/land/unchecked). An app keeps the same key in
+# .starcistacks/application-stacks.yaml. Read by cli/src/shared/lane/owed-check.ts from the tree that lands.
+ask: May a lane of the harness land before its full check?
+data:
+  land:
+    unchecked: false

@@ -1,0 +1,12 @@
+ask: What does an app write itself when its sign-up is direct?
+do:
+  - "In `errors/identity.error.ts` the code `EmailTaken` (`IDENTITY_EMAIL_TAKEN`, a conflict), and its words in `messages/`. The two codes of the mail, `EmailNotConfirmed` and `ResetTokenInvalid`, go."
+  - "In `identity.module.ts` and `index.ts` `IdentitySignUpService` in place of `IdentityEmailService`."
+  - "In `identity.module.ts` the binding of `ACCOUNT_CREDENTIALS` to the capability whose keys open an account, such as access keys. Without a binding the app does not start."
+  - "One migration with the text of `auth-reclaim-door.sql.partial` (`templates/app/` of `@starci/hfs`): the door that empties the profile a stranger wrote. What only the mails used,
+    the table `identity_email_tokens` and the function `be_auth_confirm_user`, is dropped once no running release reads it (`code/be/migration/drop`)."
+  - "In a capability that makes such a key: `IdentitySignInService.holdSession` first, in the same transaction, since an access token outlives its session."
+  - "Out of the app: `integrations/mail` with its settings, when no other capability sends a mail."
+why: The starter wrote these files once, so no render changes them.
+held: [ review ]
+see: [ code/be/api-auth/sign-up ]

@@ -7,6 +7,7 @@ data:
   # and no other module imports the package. The words and layout of each mail belong to the domain that sends it.
   path: "src/modules/integrations/mail/"
   presence: required
+  requiredWhen: sign-up-mail # an app whose sign-up is direct sends no sign-in mail, and holds the folder only when another capability sends one
   tracked: tracked
   tier: integrations
   owner: true

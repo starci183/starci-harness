@@ -43,8 +43,8 @@ class World {
     const visit = (folder: string): void => {
       for (const entry of fs.readdirSync(path.join(this.root, folder), { withFileTypes: true })) {
         const rel = folder === '' ? entry.name : `${folder}/${entry.name}`;
-        if (entry.isDirectory()) { if (entry.name !== 'node_modules') visit(rel); }
-        else out.push(rel);
+        if (entry.isDirectory()) { if (!['node_modules', '.next', 'dist'].includes(entry.name)) visit(rel); }
+        else if (entry.name !== 'next-env.d.ts') out.push(rel);
       }
     };
     visit('');
@@ -163,6 +163,25 @@ test('a first run judges everything and writes; the next run on an unchanged tre
   assert.deepEqual([second.outcome.stats.checked, second.outcome.stats.reused], [0, 5]);
   assert.equal(second.written, undefined);
   assert.deepEqual(shape(second.outcome.eslint), shape(first.outcome.eslint));
+});
+
+test('what a framework build writes into a workspace package moves no install key; the declarations the package was built to do', async (context) => {
+  const world = new World(context);
+  seed(world);
+  world.write('apps/web/package.json', JSON.stringify({ name: '@app/web' }));
+  world.write('package-lock.json', JSON.stringify({ lockfileVersion: 3, packages: { 'node_modules/@app/web': { resolved: 'apps/web', link: true }, 'apps/web': { name: '@app/web' } } }));
+  world.write('apps/web/dist/index.d.ts', 'export declare const web: number;\n');
+  const first = await world.run([]);
+  // `next build` and `next dev` write these; git ignores them and no package publishes them
+  world.write('apps/web/.next/types/routes.d.ts', 'export type Route = "/";\n');
+  world.write('apps/web/.next/dev/types/routes.d.ts', 'export type Route = "/dev";\n');
+  world.write('apps/web/next-env.d.ts', 'import "./.next/types/routes.d.ts";\n');
+  const built = await world.run(first.written as CacheRecord[]);
+  assert.equal(built.outcome.stats.reason, 'the side key is unchanged');
+  assert.equal(built.written, undefined);
+  world.write('apps/web/dist/index.d.ts', 'export declare const web: string;\n');
+  const rebuilt = await world.run(first.written as CacheRecord[]);
+  assert.notEqual(rebuilt.written, undefined, 'a workspace package built to other declarations is another install');
 });
 
 test('a changed file is judged again with the files that reach it through imports, and nothing else', async (context) => {

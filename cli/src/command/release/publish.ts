@@ -1,3 +1,4 @@
+import { assertNothingOwed } from "../../shared/lane/owed-check.js"
 import { existsSync, mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -293,6 +294,7 @@ export const releasePublishVerb = defineVerb({
             if (!(await refExists(root, "origin/main")) || !(await onMainOrFollowsIt(root, head))) {
                 throw new Refusal("PUBLISH_NOT_ON_REMOTE_MAIN", "push the commit first (starci release promote --execute); a published version must come from a commit on main")
             }
+            await assertNothingOwed(root, head, "npm")
             await requireCiGreen(context, root, "release.publish", head)
             await publishDue(due, all, root, published, flags.tarballs, context.progress)
         }

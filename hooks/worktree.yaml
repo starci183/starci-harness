@@ -19,6 +19,8 @@ end:
       that it was coded before it was drawn. A gallery that still has only screens has no record (`media/ui-change/order`): the pictures of the draft go with the report"
   - do: "your role does not land (`contexts/every-task/role.yaml`): stop here and take `stopped`"
   - run: starci lane gate <lane> --push --land      # merges the newest dev, checks, puts the change on dev as one commit and removes the worktree
+  - do: "it said `landed unchecked, full check owed` (`contexts/lane/land/unchecked.yaml`): the report says so too. In an app the coordinator settles it: `starci lane gate <lane> --push --land --full` on the
+      newest dev, in a lane that mends what the check finds, or that changes nothing when it finds nothing. In the harness its release train does. `starci lane pull-runner --status` names what is owed"
   - do: "you coordinate and several worktrees are ready: `starci lane batch --push --land` puts them on dev together instead, and names those that are red"
   - do: "refused or red: the line says why. Mend it in the flow it belongs to; what a linter can repair, `starci app check --gate lint --fix` does. A conflict: merge `origin/dev`, resolve, and when a `package.json` or
       lockfile came with it, `starci npm ci` and `starci npm run build:modules --kind build` once more. Commit and run the same command again. Never past it, never by force"

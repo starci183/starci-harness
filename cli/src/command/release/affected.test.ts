@@ -2,7 +2,8 @@
 // two read each other's files. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { buildEdges, buildOrder } from "../../shared/release/affected.js"
+import { captureGitSync } from "../../shared/git.js"
+import { buildEdges, buildOrder, typecheckOrders } from "../../shared/release/affected.js"
 
 const need = (
     hard: readonly string[],
@@ -46,4 +47,12 @@ void test("a sibling whose dist a package imports is built before it, the siblin
     const edges = buildEdges(new Map([["packages/hfs", need([], ["packages/be"], ["packages/be"])], ["packages/be", need([], ["packages/hfs"])]]))
     assert.deepEqual(buildOrder("packages/hfs", edges, ["packages/be"]), ["packages/be", "packages/hfs"])
     assert.deepEqual(buildOrder("packages/be", edges, ["packages/hfs"]), ["packages/be", "packages/hfs"])
+})
+
+void test("a typecheck needs the siblings a package installs or tsc reads for it, never those its specs only open: hfs opens nearly every package", () => {
+    const orderOf = typecheckOrders(captureGitSync(["rev-parse", "--show-toplevel"], process.cwd()).stdout.trim())
+    const order = orderOf("packages/hfs")
+    assert.deepEqual(order.toSorted((left, right) => left.localeCompare(right)), ["common", "eslint-canon-be", "eslint-canon-fe", "eslint-grammar", "hfs", "seed", "tsconfig"].map((name) => `packages/${name}`))
+    assert.ok(order.indexOf("packages/hfs") < order.indexOf("packages/eslint-grammar"), "the configs install hfs, so they build after it")
+    assert.deepEqual(orderOf("packages/gallery"), ["packages/grammar", "packages/gallery"])
 })

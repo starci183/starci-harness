@@ -133,20 +133,38 @@ export const accountDoors = {
     async linkGoogle(manager: EntityManager, userId: string, subject: string, data: string, now: Date): Promise<void> {
         await callDbFunction(manager, "public.be_auth_link_google", [userId, subject, data, now])
     },
+    // {{#signUpMail}}
     /** Stamps the confirmation of a mailbox (a spent confirmation link) without recording a sign-in. */
     async confirmUser(manager: EntityManager, userId: string, now: Date): Promise<void> {
         await callDbFunction(manager, "public.be_auth_confirm_user", [userId, now])
     },
+    // {{/signUpMail}}
+    // {{#signUpMail}}
     /** Sets the password hash of an account; `confirm` also confirms the mailbox, as a spent reset link proves it. */
+    // {{/signUpMail}}
+    // {{#signUpDirect}}
+    /** Sets the password hash of an account, or removes it with null; `confirm` also confirms the mailbox. */
+    // {{/signUpDirect}}
     async setPassword(
         manager: EntityManager,
         userId: string,
+        // {{#signUpMail}}
         hash: string,
+        // {{/signUpMail}}
+        // {{#signUpDirect}}
+        hash: string | null,
+        // {{/signUpDirect}}
         confirm: boolean,
         now: Date,
     ): Promise<void> {
         await callDbFunction(manager, "public.be_auth_set_password", [userId, hash, confirm, now])
     },
+    // {{#signUpDirect}}
+    /** Empties the profile keys of an account (the door of auth-reclaim-door.sql). */
+    async clearProfile(manager: EntityManager, userId: string, now: Date): Promise<void> {
+        await callDbFunction(manager, "public.be_auth_clear_profile", [userId, now])
+    },
+    // {{/signUpDirect}}
     /** Records a sign-in, confirms the mailbox when asked, and fills the profile keys the person has not set. */
     async touchUser(manager: EntityManager, userId: string, now: Date, confirm: boolean, meta: string): Promise<void> {
         await callDbFunction(manager, "public.be_auth_touch_user", [userId, now, confirm, meta])

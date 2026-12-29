@@ -27,7 +27,7 @@ export interface StorageNeedFacts {
 export interface StorageNeed {
   /** statics/ holds a file other than the starter. */
   statics: boolean;
-  /** The back end uses storage: the package, a `storage` custody member or a sealed storage-* production secret. */
+  /** The back end uses storage: the package, a `storage` custody member, or a sealed storage-* production secret or granted member. */
   backend: boolean;
   /** The condition: statics or backend. */
   needed: boolean;
@@ -41,14 +41,16 @@ function dependsOnStorage(packageJson: unknown): boolean {
   return ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies'].some((key) => plain(packageJson[key]) && Object.hasOwn(packageJson[key] as object, STORAGE_PACKAGE));
 }
 
-/** True when the declaration holds a `storage` custody member of a dev environment or a sealed `storage-*` secret of any environment. */
+/** True when the declaration holds a `storage` custody member of a dev environment, or a sealed `storage-*` secret or granted member of any environment. */
 function declaresStorageMember(stack: unknown): boolean {
   if (!plain(stack) || !plain(stack.environments)) return false;
   return Object.values(stack.environments).some((environment) => {
     if (!plain(environment)) return false;
     const custody = plain(environment.local) ? list(environment.local.custody) : [];
     if (custody.some((entry) => plain(entry) && entry.member === 'storage')) return true;
-    return list(environment.secrets).some((secret) => plain(secret) && typeof secret.name === 'string' && secret.name.startsWith('storage-'));
+    const granted = plain(environment.deploy) && plain(environment.deploy.secrets) ? list(environment.deploy.secrets.grants).flatMap((grant) => (plain(grant) ? list(grant.from) : [])) : [];
+    return [...list(environment.secrets).map((secret) => (plain(secret) ? secret.name : null)), ...granted.map((source) => (plain(source) ? source.member : null))]
+      .some((name) => typeof name === 'string' && name.startsWith('storage-'));
   });
 }
 

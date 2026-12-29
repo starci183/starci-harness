@@ -2,6 +2,7 @@ import { landPaths, lanesDir, releaseLockFile, takeDevLock } from "../../shared/
 import { checkAppPlacement } from "../../shared/infra/app-placement.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { assertRole, callerRole } from "../../shared/role.js"
+import { assertNothingOwed } from "../../shared/lane/owed-check.js"
 import { judgePush } from "../../shared/packages/push-gate.js"
 import { defineVerb } from "../../shared/verb.js"
 import { argSet, argValue, FORWARDED, runHfs } from "../../shared/hfs/hfs.js"
@@ -38,7 +39,12 @@ export const runRelease = async (context: VerbContext, verb: "check" | "release"
     if (verb === "check") assertRole({ ...appReleaseVerb, path: ["app", "check"] } as unknown as AnyVerb)
     checkAppPlacement(context.cwd)
     const execute = argSet(args, "execute")
-    if (execute) await judgePush(await repositoryRoot(context.cwd))
+    if (execute) {
+        const root = await repositoryRoot(context.cwd)
+        // Main and a tag, the urgent path's too, wait for the full check a landing owes; a back-fill records a release that stands.
+        if (argValue(args, "backfill") === undefined) await assertNothingOwed(root, "HEAD", "a release")
+        await judgePush(root)
+    }
     if (cutsRelease(verb, args)) await warmReleaseCut(releaseWarmPorts(context.cwd, context.progress))
     return runHfs(context, verb, args, true, undefined, { role: callerRole() ?? "owner" })
 }

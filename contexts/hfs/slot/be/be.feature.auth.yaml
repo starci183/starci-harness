@@ -10,5 +10,20 @@ data:
   tests: none
   coverage: none
   managedBy: auth
+  # The doors a mail leads to: an app whose sign-up is direct has none of them (hfs.json sides.be.signUp, `code/be/api-auth/sign-up`).
+  managedFilesWhen:
+    sign-up-mail:
+      - src/features/api/auth/application/confirm.command.ts
+      - src/features/api/auth/application/confirm.handler.ts
+      - src/features/api/auth/application/forgot.command.ts
+      - src/features/api/auth/application/forgot.handler.ts
+      - src/features/api/auth/application/resend.command.ts
+      - src/features/api/auth/application/resend.handler.ts
+      - src/features/api/auth/application/reset.command.ts
+      - src/features/api/auth/application/reset.handler.ts
+      - src/features/api/auth/transport/http/dto/forgot.request.ts
+      - src/features/api/auth/transport/http/dto/resend.request.ts
+      - src/features/api/auth/transport/http/dto/reset.request.ts
+      - src/features/api/auth/transport/http/dto/token.request.ts
   managedOnly: true # lists files sync renders; the slot owning the path judges them
   rules: [HFS_MANAGED_FILE_DRIFT]

@@ -23,6 +23,8 @@ const REPOSITORY = path.resolve(import.meta.dirname, '..', '..', '..');
 const AUTH_SQL = path.join(REPOSITORY, 'packages', 'auth', 'migrations', 'identity-sessions.sql');
 const DOORS_SQL = path.join(REPOSITORY, 'packages', 'hfs', 'templates', 'app', 'auth-doors.sql.partial');
 const PROVIDER_DOORS_SQL = path.join(REPOSITORY, 'packages', 'hfs', 'templates', 'app', 'auth-provider-doors.sql.partial');
+const RECLAIM_DOOR_SQL = path.join(REPOSITORY, 'packages', 'hfs', 'templates', 'app', 'auth-reclaim-door.sql.partial');
+const RECLAIM_DOOR = 'be_auth_clear_profile';
 const ACCOUNT_DOORS = ['be_auth_user_by_email', 'be_auth_user_by_id', 'be_auth_user_by_google', 'be_auth_create_user', 'be_auth_link_google', 'be_auth_touch_user', 'be_auth_confirm_user', 'be_auth_set_password', 'be_auth_user_by_provider', 'be_auth_link_provider'];
 const IDENTITY_LIBRARIES = ['@nestjs/passport', 'passport', 'passport-google-oauth20', 'passport-local', 'passport-oauth2', '@nestjs/jwt', 'jose', 'bcryptjs'];
 
@@ -63,6 +65,17 @@ test('the baseline migration of the starter holds the package\'s session tables 
     assert.match(text, new RegExp(String.raw`create function public\.${door}\([^)]*\)[^$]*security definer\s+set search_path to ''`, 'iu'), `${door} is a definer with a pinned search_path`);
     assert.match(text, new RegExp(String.raw`revoke execute on function public\.${door}\([^)]*\) from public, anon, authenticated;\s+grant execute on function public\.${door}\([^)]*\) to core_app;`, 'iu'), `${door} is executable by core_app alone`);
   }
+});
+
+test('the reclaim door of the direct sign-up is a definer core_app alone may run, listed by the canon, and no baseline of the starter holds it', (t) => {
+  const text = fs.readFileSync(RECLAIM_DOOR_SQL, 'utf8');
+  assert.match(text, new RegExp(String.raw`create function public\.${RECLAIM_DOOR}\([^)]*\)[^$]*security definer\s+set search_path to ''`, 'iu'));
+  assert.match(text, new RegExp(String.raw`revoke execute on function public\.${RECLAIM_DOOR}\([^)]*\) from public, anon, authenticated;\s+grant execute on function public\.${RECLAIM_DOOR}\([^)]*\) to core_app;`, 'iu'));
+  const listed = (loadSlotManifest().ruleParams.be?.dbFunctions ?? []).find((entry) => entry.name === `public.${RECLAIM_DOOR}`);
+  assert.match(String(listed?.reason), /^domain\/identity \(sign-in, direct sign-up\)/u);
+  const root = starter(t);
+  const folder = path.join(root, 'db', 'migrations', 'core');
+  for (const file of fs.readdirSync(folder)) assert.ok(!fs.readFileSync(path.join(folder, file), 'utf8').includes(RECLAIM_DOOR), file);
 });
 
 test('the ten account doors (eight, and the two provider doors) are the canon\'s listed database functions, so an app lists none of them in hfs.json', () => {

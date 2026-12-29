@@ -62,6 +62,7 @@ async function renderedOverride(root: string, spec: any, model: any): Promise<{ 
     'google-client-secret': { GOOGLE_CLIENT_SECRET: 'fixture-google-value' },
     'auth-jwt-private-key': { AUTH_JWT_PRIVATE_KEY: 'fixture-key-value' },
     'storage-access-key-id': { STORAGE_ACCESS_KEY_ID: 'fixture-access-value' },
+    'storage-root': { MINIO_ROOT_USER: 'fixture-access-value', MINIO_ROOT_PASSWORD: 'fixture-storage-value' },
     'storage-secret-access-key': { STORAGE_SECRET_ACCESS_KEY: 'fixture-storage-value' },
   };
   // A deployed environment's members are sealed after the scaffold, to its server key plus the server's backup (R451): the scaffold seals none,

@@ -23,6 +23,7 @@ import { AMBIENT, DeclaredPackages } from './declared-packages.mjs';
 import { NAME } from './module-names.mjs';
 import { installDifferences, installedEntries } from './installed-state.mjs';
 import { lockEntries, lockPackageName, packageDigests, type LockEntry } from './fingerprint.mjs';
+import { OUTPUTS } from './output-folders.mjs';
 import { buildImportGraph, compilerOptionsOf, dirtySetOf, posix, readsOf, type GraphBuild, type GraphHost, type ImportGraph, type ImportNode, type Surface } from './import-graph.mjs';
 import { canonicalJson, reconcile, sortFindings } from './jsonl.mjs';
 import type { CacheRecord, CheckSession, FamilyReport, Finding, JsonValue } from './types.mjs';
@@ -515,7 +516,12 @@ function workspaceDigests(root: string, locked: Readonly<Record<string, LockEntr
   return new Map([...folders.keys()].map((name) => [name, combineHashes(Object.fromEntries([...reached(name)].map((one) => [one, own.get(one) ?? ''])))]));
 }
 
-/** The declarations the workspace packages of the app were built to, by content. */
+/** Of the ignored output folders, what a framework or a tool writes for itself: every one but `dist`, where a workspace package's own build lands. */
+const NOT_PUBLISHED: ReadonlySet<string> = new Set([...OUTPUTS].filter((name) => name !== 'dist'));
+/** The declaration Next writes beside an app, which names the type folder of whichever of `next build` and `next dev` ran last. */
+const NEXT_ENV = 'next-env.d.ts';
+
+/** The declarations the workspace packages of the app were built to, by content; no framework build output, which would differ before and after a build. */
 function builtDeclarations(root: string, locked: Readonly<Record<string, LockEntry>>): string {
   const lines: string[] = [];
   const visit = (folder: string): void => {
@@ -523,10 +529,7 @@ function builtDeclarations(root: string, locked: Readonly<Record<string, LockEnt
     try { entries = fs.readdirSync(path.join(root, folder), { withFileTypes: true }); } catch { /* a package that is not there was built to nothing */ }
     for (const entry of entries) {
       const at = `${folder}/${entry.name}`;
-      if (entry.isDirectory()) {
-        // A Next build generates private route types after the pre-build check. Tracked and imported inputs have their own keys.
-        if (entry.name !== "node_modules" && entry.name !== ".next") visit(at);
-      } else if (/\.d\.[cm]?ts$/u.test(entry.name)) lines.push(`${at}\0${hashFile(path.join(root, at)) ?? 'absent'}`);
+      if (entry.isDirectory()) { if (!NOT_PUBLISHED.has(entry.name)) visit(at); } else if (/\.d\.[cm]?ts$/u.test(entry.name) && entry.name !== NEXT_ENV) lines.push(`${at}\0${hashFile(path.join(root, at)) ?? 'absent'}`);
     }
   };
   for (const folder of new Set(Object.values(locked).flatMap((entry) => (entry.link === true && entry.resolved !== undefined ? [posix(entry.resolved)] : [])))) visit(folder);

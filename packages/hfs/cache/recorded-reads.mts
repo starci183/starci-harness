@@ -33,6 +33,7 @@ import { tempRoot } from '../runtime/engine/temp-root.mjs';
 import { unpinnedManifestOr } from '../runtime/scripts/lib/unpinned-manifest.mjs';
 import { loadTypescript } from '../runtime/scripts/lib/package-at.mjs';
 import type { HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
+import { OUTPUTS } from './output-folders.mjs';
 import { lockEntries, lockPackageName, packageDigests, workspaceMemberOf } from './fingerprint.mjs';
 import { combineHashes, hashFile, hashText } from './hash.mjs';
 import { installOf, sessionReadsContext, type ReadsContext } from './package-closure.mjs';
@@ -112,9 +113,6 @@ function declarationsBelow(folder: string): string[] {
     return /\.d(?:\.[^.]+)?\.[cm]?ts$/u.test(entry.name) ? [`${at}\0${hashFile(at) ?? 'absent'}`] : [];
   });
 }
-
-/** Ignored folders that hold installs, builds and caches, never the source a generator wrote. */
-const OUTPUTS = new Set(['node_modules', 'dist', 'coverage', '.next', '.turbo', '.terraform', '.starci']);
 
 /** Every file at or below `at` (app-relative) that lies under a `__generated__` folder. */
 function generatedBelow(root: string, at: string): string[] {

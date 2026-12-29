@@ -52,4 +52,5 @@ data:
     - {name: public.be_auth_link_provider, reason: "domain/identity (sign-in): the link of a sign-in provider's subject (GitHub) to an account, through the provider-doors definer"}
     - {name: public.be_auth_touch_user, reason: "domain/identity (sign-in): the sign-in record of an account and its profile keys, through the account-doors definer"}
     - {name: public.be_auth_confirm_user, reason: "domain/identity (sign-in): the confirmation stamp of a mailbox whose link was spent, through the account-doors definer"}
+    - {name: public.be_auth_clear_profile, reason: "domain/identity (sign-in, direct sign-up): the profile keys of an account somebody else made with the address its owner proved, through the reclaim-door definer"}
     - {name: public.be_auth_set_password, reason: "domain/identity (sign-in): the new password hash of a spent reset link (and the mailbox it proved), through the account-doors definer"}

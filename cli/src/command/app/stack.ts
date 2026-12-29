@@ -1,10 +1,11 @@
 import { checkAppPlacement } from "../../shared/infra/app-placement.js"
-import { repositoryRoot } from "../../shared/git.js"
+import { gitOutcome, repositoryRoot } from "../../shared/git.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbContext } from "../../shared/verb.js"
 import { findCiRunGreen, requireCiGreen, requireCiRunGreen } from "../../shared/check/ci.js"
 import { callerRole } from "../../shared/role.js"
 import { asRefusal, Refusal } from "../../shared/errors.js"
+import { assertNothingOwed } from "../../shared/lane/owed-check.js"
 import { isProdEnv } from "../../shared/stack-units.js"
 import { judgeHostServices } from "./check.js"
 import { argSet, argValue, FORWARDED, leadingOperands, runHfs, withoutArg } from "../../shared/hfs/hfs.js"
@@ -31,6 +32,18 @@ const judgeProductionCi = async (context: VerbContext, args: readonly string[], 
     if (accepted !== undefined) {
         const verdictText = accepted.verdict === "urgent" ? accepted.detail : `CI of ${accepted.sha.slice(0, 9)} is green`
         context.progress(`deploy.prod: ${verdictText}`)
+    }
+}
+
+/**
+ * No deploy of a commit whose full check is owed. The tag job of CI deploys from a shallow clone, which cannot tell: there the release tag on the commit answers, since
+ * none is made or pushed while a full check is owed (command/app/release.ts, check-run.ts).
+ */
+const judgeOwed = async (root: string, sha: string): Promise<void> => {
+    try {
+        await assertNothingOwed(root, sha, "a deploy")
+    } catch (error: unknown) {
+        if (asRefusal(error).code !== "LAND_CHECK_UNREADABLE" || (await gitOutcome(root, ["tag", "--points-at", sha])).out === "") throw error
     }
 }
 
@@ -88,6 +101,7 @@ export const appStackVerb = defineVerb({
             checkAppPlacement(context.cwd)
             judgeHostServices(context, argValue(args, "env") ?? "prod")
         }
+        if (deploy && argSet(args, "execute")) await judgeOwed(await repositoryRoot(context.cwd), sha ?? "HEAD")
         let forwarded: readonly string[] = args
         if (withoutArg(args, "ci-run").length !== args.length) {
             forwarded = await judgeNamedRun(context, args, deploy, sha, ciRun)

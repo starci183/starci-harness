@@ -62,9 +62,23 @@ const addTable = (root: string) => {
   addKind({ repoRoot: root, noun: 'table', name: 'widgets' });
 };
 
-test(`every managed TypeScript file of an app is a fixed point of the canon`, { timeout: 600_000 }, async (t) => {
+/** How the app says people sign up (hfs.json sides.be.signUp), and for a direct one what its author writes (contexts/code/be/api-auth/sign-up-direct.yaml): the service of the sign-up in place of the mail's. */
+const declareSignUp = (root: string, signUp: string) => {
+  const file = path.join(root, 'hfs.json');
+  const hfs = JSON.parse(fs.readFileSync(file, 'utf8'));
+  hfs.sides.be.signUp = signUp;
+  fs.writeFileSync(file, `${JSON.stringify(hfs, null, 2)}\n`);
+  if (signUp !== 'direct') return;
+  for (const name of ['index.ts', 'identity.module.ts']) {
+    const own = path.join(root, 'be', 'src', 'modules', 'domain', 'identity', name);
+    fs.writeFileSync(own, fs.readFileSync(own, 'utf8').replaceAll('IdentityEmailService', 'IdentitySignUpService').replaceAll('./identity-email.service', './sign-up.service'));
+  }
+};
+
+for (const signUp of ['mail', 'direct']) test(`every managed TypeScript file of an app whose sign-up is ${signUp} is a fixed point of the canon`, { timeout: 600_000 }, async (t) => {
   const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-managed-canon-'), harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), presets: bundledPresets(), lock: lockedOk, initGit: init });
   addTable(root);
+  declareSignUp(root, signUp);
   gitAdd(installTypeScript(root));
   for (const name of SIBLINGS) installBuilt(root, name);
   // The machine's molds read the side's own tsconfig, not the canon one: what they compare types of has to be installed where an app installs it.
@@ -98,6 +112,7 @@ test(`every managed TypeScript file of an app is a fixed point of the canon`, { 
     }
   }
   assert.ok(managed.length > 0, 'an app manages TypeScript files');
+  assert.equal(managed.some((target) => target.path.endsWith('/sign-up.service.ts')), signUp === 'direct');
   assert.deepEqual(managed.map((target) => target.path).filter((file) => !judged.includes(file)), [], 'every managed TypeScript file is judged');
   assert.deepEqual(problems, []);
 });

@@ -264,6 +264,32 @@ const hitSet = (root: string, nodes: readonly Node[], needs: ReadonlyMap<string,
     return hit
 }
 
+const nodesOf = (root: string): Node[] =>
+    listPackages(root)
+        .filter((pkg) => NODE.test(pkg.relativeDir))
+        .map((pkg) => ({ pkg, ...textsOf(pkg.dir) }))
+
+const packageOnly = (dirs: ReadonlySet<string>): Set<string> => new Set([...dirs].filter((need) => need.startsWith("packages/")))
+
+/** Whether a file of a node, or its tsconfig, has tsc read `sibling`'s `src/` or `dist/`: an import a line opens with or a typed `import("...")`, never a path in a string. */
+const typesAgainst = (node: Node, sibling: string): boolean => {
+    const imported = new RegExp(String.raw`(?:^\s*(?:import|export|\})[^"'\n]*|\bimport\()["'](?:\.\./)+${baseOf(sibling)}/(?:dist|src)/`, "mu")
+    if (node.own.some((text) => imported.test(text))) return true
+    return readdirSync(node.pkg.dir).some((name) => /^tsconfig.*\.json$/u.test(name) && readFileSync(join(node.pkg.dir, name), "utf8").includes(`"../${baseOf(sibling)}/`))
+}
+
+/**
+ * What the typecheck of one package of `root` needs installed and built, deps first: the siblings it installs, and those whose `src/` or `dist/` tsc reads for it, which
+ * follow the package when they install it themselves (hfs and its eslint configs). A sibling whose files its specs only open at run time is not among them, though
+ * CI, which runs those specs, builds it (`Affected.packages[].build`).
+ */
+export const typecheckOrders = (root: string): ((dir: string) => string[]) => {
+    const nodes = nodesOf(root).filter((node) => node.pkg.relativeDir.startsWith("packages/"))
+    const typed = new Map(nodes.map((node) => [node.pkg.relativeDir, new Set(nodes.filter((other) => other !== node && typesAgainst(node, other.pkg.relativeDir)).map((other) => other.pkg.relativeDir))]))
+    const edges = buildEdges(new Map(nodes.map((node) => [node.pkg.relativeDir, { hard: packageOnly(needsOf(node, nodes).hard), built: typed.get(node.pkg.relativeDir) ?? new Set<string>(), soft: new Set<string>() }])))
+    return (dir) => buildOrder(dir, edges, typed.get(dir))
+}
+
 /**
  * The CI nodes a diff affects. A file under a node, or one its build ships from outside its folder (`starci.builtFrom`), is that node's; a file under the trees the CLI reads is the CLI's; a node's file
  * whose repository path another node's text names (a canon pin `packages/<name>/package.json`) is that other node's too; a file under .github/ is the CLI's and that of each node that names it, and one that
@@ -274,9 +300,7 @@ export const affectedBy = async (cwd: string, baseFlag: string | undefined, head
     const head = await resolveSha(root, headFlag ?? "HEAD")
     const base = baseFlag === undefined || baseFlag.trim() === "" ? null : await resolveSha(root, baseFlag.trim()).catch(() => null)
     const changed = base === null ? null : await changedBetween(root, base, head)
-    const nodes: Node[] = listPackages(root)
-        .filter((pkg) => NODE.test(pkg.relativeDir))
-        .map((pkg) => ({ pkg, ...textsOf(pkg.dir) }))
+    const nodes = nodesOf(root)
     const needs = new Map(nodes.map((node) => [node.pkg.relativeDir, needsOf(node, nodes)]))
     /** The workflow at a commit; nothing is read when no file of .github/ changed. */
     const workflowAt = async (sha: string): Promise<string | undefined> => {
@@ -287,7 +311,6 @@ export const affectedBy = async (cwd: string, baseFlag: string | undefined, head
     const full = changed === null || base === null || movesPackageJob(changed, await workflowAt(base), await workflowAt(head))
     const done = !full && (await isDoneFollow(root, base, head, changed))
     const hit = hitSet(root, nodes, needs, full, full || done ? [] : changed)
-    const packageOnly = (dirs: ReadonlySet<string>): Set<string> => new Set([...dirs].filter((need) => need.startsWith("packages/")))
     const packageNeeds = new Map([...needs].map(([dir, needed]) => [dir, { hard: packageOnly(needed.hard), built: packageOnly(needed.built), soft: packageOnly(needed.soft) }]))
     const edges = buildEdges(packageNeeds)
     const orderOf = (dir: string): string[] => buildOrder(dir, edges, packageNeeds.get(dir)?.soft ?? [])

@@ -93,6 +93,8 @@ export const selectQueueEntries = (topic: string, entries: TreeEntry[]): TreeEnt
 const MIGRATION = /^(\d{14})_[a-z][a-z0-9]*(?:-[a-z0-9]+)*\.sql$/;
 const REDIS_PURPOSE = 'The declared Redis of the queue (hfs.json sides.be.backing) - one instance with AOF persistence (appendonly yes) on the named volume redis-data, on the internal backing network only, reached by the worker services as redis:6379 with the password of its sealed secret.';
 const MEMBER = 'redis-password';
+/** The file the deploy mounts the password as: it names a secret's file by its key. */
+const PASSWORD_FILE = '/run/secrets/QUEUE_REDIS_PASSWORD';
 const quoted = (value: unknown) => JSON.stringify(value);
 const read = (file: string) => fs.readFileSync(file, 'utf8');
 const template = (relative: string) => read(path.join(TEMPLATES_DIR, ...relative.split('/'))).replace(/\r\n/g, '\n');
@@ -165,7 +167,7 @@ const QUEUE_APP_KINDS = Object.freeze(['worker']);
 const queueServicesOf = (repo: Repo): string[] => (repo.sides?.be?.apps ?? []).filter((app) => QUEUE_APP_KINDS.includes(app.kind)).map((app) => app.name);
 
 /** The application-stacks.yaml additions of one docker-swarm environment, applied to its text and to its document. */
-function declareEnvironment(edit: YamlBlockEdit, name: string, environment: YamlNode, { project, consumers }: { project: string, consumers: readonly string[] }): { recovery: string, runtimeName: string } {
+function declareEnvironment(edit: YamlBlockEdit, name: string, environment: YamlNode, { project, consumers }: { project: string, consumers: readonly string[] }): { recovery: string } {
   const model = edit.value.environments[name];
   edit.append(['environments', name, 'components'], 'redis: {replicas: 1, port: 6379}\n');
   model.components.redis = { replicas: 1, port: 6379 };
@@ -180,35 +182,37 @@ function declareEnvironment(edit: YamlBlockEdit, name: string, environment: Yaml
     edit.append(['environments', name], `backup:\n${backupText.replace(/\n$/, '').split('\n').map((line) => `  ${line}`).join('\n')}\n`);
     model.backup = [entry];
   }
-  const runtimeName = `${project}-${unitSlug(name)}-${MEMBER}-v1`;
   const deploy = environment.deploy;
   if (Array.isArray(deploy?.volumes)) {
     edit.append(['environments', name, 'deploy', 'volumes'], `- ${quoted(`${project}-${unitSlug(name)}-redis-data`)}\n`);
     model.deploy.volumes.push(`${project}-${unitSlug(name)}-redis-data`);
   }
-  declareSealedMember(edit, name, environment, { consumers, runtimeName });
-  return { recovery, runtimeName };
+  grantPassword(edit, name, environment, consumers);
+  return { recovery };
 }
 
-/** The sealed redis-password member of one environment and the grants that hand it to the redis service and every service that runs the queue. */
-function declareSealedMember(edit: YamlBlockEdit, name: string, environment: YamlNode, { consumers, runtimeName }: { consumers: readonly string[], runtimeName: string }): void {
-  const model = edit.value.environments[name];
-  const [secret] = environment.secrets ?? [];
-  const member = { name: MEMBER, runtimeName, version: 1, where: `secrets/${MEMBER}`, recipientPolicy: secret?.recipientPolicy ?? "This app's own age recipient configured in .sops.yaml", keyCustody: secret?.keyCustody ?? "SOPS_AGE_KEY in the host's untracked .claude/secret.env" };
-  edit.append(['environments', name, 'secrets'], `- name: ${MEMBER}\n  runtimeName: ${quoted(runtimeName)}\n  version: 1\n  where: secrets/${MEMBER}\n  recipientPolicy: ${quoted(member.recipientPolicy)}\n  keyCustody: ${quoted(member.keyCustody)}\n`);
-  model.secrets.push(member);
+/**
+ * The grants that hand the sealed redis-password member of one environment to the redis service and every service that runs the queue. The deploy makes the
+ * Swarm secret from the member and names it, so nothing else declares it.
+ */
+function grantPassword(edit: YamlBlockEdit, name: string, environment: YamlNode, consumers: readonly string[]): void {
   const grants = environment.deploy?.secrets?.grants;
-  if (Array.isArray(grants)) {
-    for (const service of [...consumers, 'redis']) {
-      const at = grants.findIndex((grant) => grant?.service === service);
-      if (at >= 0) {
-        edit.append(['environments', name, 'deploy', 'secrets', 'grants', { item: 'service', is: service }, 'from'], `- member: ${MEMBER}\n`);
-        model.deploy.secrets.grants[at].from.push({ member: MEMBER });
-      } else {
-        edit.append(['environments', name, 'deploy', 'secrets', 'grants'], `- service: ${service}\n  from:\n    - member: ${MEMBER}\n`);
-        model.deploy.secrets.grants.push({ service, from: [{ member: MEMBER }] });
-      }
+  if (!Array.isArray(grants)) throw new ScaffoldError('HFS_ADD_STACK_SHAPE', `application-stacks.yaml environments.${name} has no deploy.secrets.grants list to grant the Redis password by; add the declared Redis by hand`);
+  const held = edit.value.environments[name].deploy.secrets.grants;
+  const list = ['environments', name, 'deploy', 'secrets', 'grants'] as const;
+  for (const service of [...consumers, 'redis']) {
+    const at = grants.findIndex((grant) => grant?.service === service);
+    if (at < 0) {
+      edit.append(list, `- service: ${service}\n  filePointers: true\n  from:\n    - member: ${MEMBER}\n`);
+      held.push({ service, filePointers: true, from: [{ member: MEMBER }] });
+      continue;
     }
+    if (held[at].filePointers !== true) {
+      edit.append([...list, { item: 'service', is: service }], 'filePointers: true\n');
+      held[at].filePointers = true;
+    }
+    edit.append([...list, { item: 'service', is: service }, 'from'], `- member: ${MEMBER}\n`);
+    held[at].from.push({ member: MEMBER });
   }
 }
 
@@ -220,9 +224,8 @@ function queueServicesIn(file: string, relative: string, consumers: readonly str
   return present;
 }
 
-const QUEUE_ENVIRONMENT = Object.freeze({ QUEUE_REDIS_HOST: 'redis', QUEUE_REDIS_PORT: '6379', QUEUE_REDIS_PASSWORD_FILE: `/run/secrets/${MEMBER}` });
-const QUEUE_ENVIRONMENT_TEXT = `QUEUE_REDIS_HOST: redis\nQUEUE_REDIS_PORT: "6379"\nQUEUE_REDIS_PASSWORD_FILE: /run/secrets/${MEMBER}\n`;
-const SECRET_TEXT = `- source: ${MEMBER}\n  target: ${MEMBER}\n`;
+const QUEUE_ENVIRONMENT = Object.freeze({ QUEUE_REDIS_HOST: 'redis', QUEUE_REDIS_PORT: '6379' });
+const QUEUE_ENVIRONMENT_TEXT = 'QUEUE_REDIS_HOST: redis\nQUEUE_REDIS_PORT: "6379"\n';
 
 /** Adds `block` under the service's `key`, or opens the key with it when the service has none. */
 export function appendToService(edit: YamlBlockEdit, service: string, key: string, block: string, apply: (current: YamlNode) => unknown): void {
@@ -235,28 +238,26 @@ export function appendToService(edit: YamlBlockEdit, service: string, key: strin
   }
 }
 
-/** One service that runs the queue reaches the Redis: its address and password file, the secret and the internal network. */
+/** One service that runs the queue reaches the Redis: its address and the internal network. Its password comes by the deploy grant. */
 function wireQueueService(edit: YamlBlockEdit, service: string): void {
   appendToService(edit, service, 'environment', QUEUE_ENVIRONMENT_TEXT, (environment: YamlNode) => Object.assign(environment ?? {}, QUEUE_ENVIRONMENT));
-  appendToService(edit, service, 'secrets', SECRET_TEXT, (secrets: YamlNode) => [...(secrets ?? []), { source: MEMBER, target: MEMBER }]);
   if (edit.value.services[service].networks?.includes('backing')) return; // the stack's backing network already carries its database
   edit.extendFlow(['services', service, 'networks'], 'backing');
   edit.value.services[service].networks.push('backing');
 }
 
 /** The Swarm model additions: every service that runs the queue reaches the Redis on an internal network with the shared secret, the Redis persists AOF. */
-function stackPatch(file: string, relative: string, { name, project, runtimeName, consumers }: { name: string, project: string, runtimeName: string, consumers: readonly string[] }): FilePatch {
+function stackPatch(file: string, relative: string, { name, project, consumers }: { name: string, project: string, consumers: readonly string[] }): FilePatch {
   const edit = new YamlBlockEdit(read(file), relative);
   const model = edit.value;
   for (const service of consumers) wireQueueService(edit, service);
   const constraints = model.services[consumers[0]!].deploy?.placement?.constraints ?? [];
   const redis = {
     image: REDIS_IMAGE,
-    command: ['sh', '-c', `exec redis-server --appendonly yes --appendfsync everysec --requirepass "$$(cat /run/secrets/${MEMBER})"`],
-    secrets: [{ source: MEMBER, target: MEMBER }],
+    command: ['sh', '-c', `exec redis-server --appendonly yes --appendfsync everysec --requirepass "$$(cat ${PASSWORD_FILE})"`],
     volumes: ['redis-data:/data'],
     networks: ['backing'],
-    healthcheck: { test: ['CMD-SHELL', `REDISCLI_AUTH="$$(cat /run/secrets/${MEMBER})" redis-cli ping | grep -q PONG`], interval: '30s', timeout: '5s', start_period: '10s', retries: 3 },
+    healthcheck: { test: ['CMD-SHELL', `REDISCLI_AUTH="$$(cat ${PASSWORD_FILE})" redis-cli ping | grep -q PONG`], interval: '30s', timeout: '5s', start_period: '10s', retries: 3 },
     deploy: {
       replicas: 1,
       placement: { constraints },
@@ -269,9 +270,6 @@ function stackPatch(file: string, relative: string, { name, project, runtimeName
     'redis:',
     `  image: ${REDIS_IMAGE}`,
     `  command: ${JSON.stringify(redis.command)}`,
-    '  secrets:',
-    `    - source: ${MEMBER}`,
-    `      target: ${MEMBER}`,
     '  volumes:',
     '    - redis-data:/data',
     '  networks: [backing]',
@@ -295,8 +293,6 @@ function stackPatch(file: string, relative: string, { name, project, runtimeName
     edit.append(['networks'], 'backing:\n  driver: overlay\n  internal: true\n');
     model.networks.backing = { driver: 'overlay', internal: true };
   }
-  edit.append(['secrets'], `${MEMBER}:\n  external: true\n  name: ${quoted(runtimeName)}\n`);
-  model.secrets[MEMBER] = { external: true, name: runtimeName };
   edit.append(['volumes'], `redis-data:\n  external: true\n  name: ${quoted(`${project}-${unitSlug(name)}-redis-data`)}\n`);
   model.volumes['redis-data'] = { external: true, name: `${project}-${unitSlug(name)}-redis-data` };
   return { file, text: edit.text() };
@@ -319,7 +315,7 @@ ownerAction: "Replace this record with the backup hash, isolated destination, ti
 const KEY_ROWS = [
   '| `QUEUE_REDIS_HOST` | Worker queue transport: the declared Redis service `redis` on the internal backing network |',
   '| `QUEUE_REDIS_PORT` | Worker queue transport |',
-  '| `QUEUE_REDIS_PASSWORD` | Worker queue transport and the redis service (`requirepass`); reads `QUEUE_REDIS_PASSWORD_FILE` at `/run/secrets/redis-password`; holds no trailing newline |',
+  '| `QUEUE_REDIS_PASSWORD` | Worker queue transport and the redis service (`requirepass`); sealed in `secrets/redis-password`; reads `QUEUE_REDIS_PASSWORD_FILE` at `/run/secrets/QUEUE_REDIS_PASSWORD`; holds no trailing newline |',
 ];
 
 /** The key roster gains the queue keys after the last row of its first table; a roster that lists them already is left alone. */
@@ -432,8 +428,8 @@ function stackFiles(repoRoot: string, { project, consumers }: { project: string,
     const compose = `.starcistacks/${name}/${environment.composeFiles?.[0] ?? 'infra/swarm/stack.yaml'}`;
     const composeFile = path.join(repoRoot, ...compose.split('/'));
     const services = queueServicesIn(composeFile, compose, consumers);
-    const { recovery, runtimeName } = declareEnvironment(edit, name, environment, { project, consumers: services });
-    patches.push(stackPatch(composeFile, compose, { name, project, runtimeName, consumers: services }));
+    const { recovery } = declareEnvironment(edit, name, environment, { project, consumers: services });
+    patches.push(stackPatch(composeFile, compose, { name, project, consumers: services }));
     const lock = environment.release?.imagesLock;
     if (lock && fs.existsSync(path.join(repoRoot, ...lock.split('/')))) patches.push(imagesLockPatch(path.join(repoRoot, ...lock.split('/')), lock));
     const keys = path.join(repoRoot, '.starcistacks', name, 'runtime', 'env', 'KEYS.md');

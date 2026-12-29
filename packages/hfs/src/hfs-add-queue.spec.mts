@@ -78,12 +78,12 @@ test('add queue wires the worker service that runs the queue while leaving api o
   const stack = yamlOf(root, production);
   assert.deepEqual(stack.services.worker.networks, ['app', 'backing'], 'worker joins the internal backing network');
   assert.equal(stack.services.worker.environment.QUEUE_REDIS_HOST, 'redis');
-  assert.equal(stack.services.worker.environment.QUEUE_REDIS_PASSWORD_FILE, '/run/secrets/redis-password');
-  assert.deepEqual(stack.services.worker.secrets.at(-1), { source: 'redis-password', target: 'redis-password' });
+  assert.equal(stack.services.worker.secrets, undefined, 'the deploy mounts the password by its grant; the stack declares no secret');
+  assert.equal(stack.secrets, undefined);
   assert.deepEqual(stack.services.api.networks, ['app'], 'api stays outbox-only and does not join backing for queue Redis');
   assert.equal(stack.services.api.environment?.QUEUE_REDIS_HOST, undefined);
   const grants = yamlOf(root, '.starcistacks/application-stacks.yaml').environments['prod/app'].deploy.secrets.grants;
-  assert.deepEqual(grants.find((grant: { service: string }) => grant.service === 'worker'), { service: 'worker', from: [{ member: 'redis-password' }] });
+  assert.deepEqual(grants.find((grant: { service: string }) => grant.service === 'worker'), { service: 'worker', filePointers: true, from: [{ member: 'redis-password' }] });
   assert.equal(grants.find((grant: { service: string }) => grant.service === 'api').from.some((entry: { member: string }) => entry.member === 'redis-password'), false);
   const dev = yamlOf(root, '.starcistacks/application-stacks.yaml').environments['dev/app'];
   assert.equal(dev.local.ports.redis, 56379, 'the dev environment runs the declared Redis on its own loopback port');

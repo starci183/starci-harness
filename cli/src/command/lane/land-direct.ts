@@ -18,9 +18,11 @@ import { startDevCiWatch } from "./dev-ci-watch.js"
 import { commitCacheRecords } from "./lane-generated.js"
 import { skipCiOf, withSkipCi } from "../../shared/skip-ci.js"
 import { assertLaneVersions } from "./version-gate.js"
+import { UNCHECKED_LANDING, grantPass } from "../../shared/lane/hotfix-pass.js"
+import { OWED_TRAILER, owedAt, settledTrailer } from "../../shared/lane/owed-check.js"
 
 /**
- * `lane gate --push --land`: the lane lands on dev itself, right after its own green gate (hooks/worktree.yaml). Under the repository's dev lock (the one a
+ * `lane gate --push --land`: the lane lands on dev itself, right after its own green gate, or before it when both switches say so (contexts/lane/land/unchecked.yaml). Under the repository's dev lock (the one a
  * hotfix and `release back-merge` take too, so no two push dev at once) it fetches and merges the newest
  * origin/dev into the lane, first committing the check cache records the gate's own runs left in the tree (an app's pre-push hook writes them while the push
  * runs, so no commit carried them yet: command/lane/lane-generated.ts commitCacheRecords), so the merge never stops on files the gate wrote; when dev moved since the gate's merge, it runs the fast re-check (the app's codegen and typecheck, the harness CLI's typecheck)
@@ -41,6 +43,8 @@ export interface LaneLanded {
     readonly into: string
     /** The commit of `into` the lane landed as. */
     readonly sha: string
+    /** It landed before its full check, which is owed. */
+    readonly unchecked: boolean
     /** The lane's own sha at the landing (its tree is what dev holds); the worktree cleanup keeps a branch that moved past it. */
     readonly laneSha: string
     /** The dev commit it landed on. */
@@ -129,10 +133,13 @@ export const changesBetween = async (root: string, from: string, to: string, pro
  * Refuses LANE_LAND_NO_BRANCH (origin lacks `into`), LANE_LAND_CONFLICT (the files), LANE_LAND_RED (the re-check after the branch moved) and LANE_LAND_PUSH;
  * the lock is released in every case.
  */
-export const landLane = async (given: { readonly root: string; readonly lane: string; readonly branch: string; readonly profile: LandProfileName; readonly dir: string; readonly gatedBase: string | undefined; readonly into?: string | undefined; readonly changes?: ChangeList | null; readonly say: (line: string) => void }, deps: LandDeps = realLandDeps): Promise<LaneLanded> => {
+export const landLane = async (given: { readonly root: string; readonly lane: string; readonly branch: string; readonly profile: LandProfileName; readonly dir: string; readonly gatedBase: string | undefined; readonly into?: string | undefined; readonly changes?: ChangeList | null; readonly unchecked?: boolean; readonly say: (line: string) => void }, deps: LandDeps = realLandDeps): Promise<LaneLanded> => {
     const { root, lane, branch, profile, dir, say } = given
     const into = given.into ?? "dev"
     const onDev = into === "dev"
+    const unchecked = given.unchecked === true
+    // The debts the tree the gate judged holds: its green verdict settles those, never one that reached dev while it ran.
+    const judgedOwed = unchecked || !onDev ? new Set<string>() : new Set((await owedAt(root, "HEAD")).map((each) => each.sha))
     const remote = `origin/${into}`
     const scope = intoLockScope(lockScope(profile), into)
     await takeDevLock(dir, say, scope)
@@ -161,14 +168,19 @@ export const landLane = async (given: { readonly root: string; readonly lane: st
                 const laneSha = (await gitOut(root, ["rev-parse", "HEAD"])).out
                 const tree = (await gitOut(root, ["rev-parse", "HEAD^{tree}"])).out
                 const baseTree = (await gitOut(root, ["rev-parse", `${base}^{tree}`])).out
-                if (tree === baseTree) throw new Refusal("LANE_LAND_EMPTY", `${lane} adds nothing to ${remote} ${base.slice(0, 10)}: it is already on ${into}`)
+                const owed = unchecked || !onDev ? [] : await owedAt(root, "HEAD")
+                const settles = owed.length > 0 && owed.every((each) => judgedOwed.has(each.sha))
+                // A full gate of dev as it stands adds no file and settles what dev owes: its commit says so.
+                if (tree === baseTree && !settles) throw new Refusal("LANE_LAND_EMPTY", `${lane} adds nothing to ${remote} ${base.slice(0, 10)}: it is already on ${into}`)
                 const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\..*/, "")
-                const message = withSkipCi(squashMessage(stamp, { lane, branch, sha: laneSha }, into), await skipCiOf(root, tree, say))
+                const trailers = [squashMessage(stamp, { lane, branch, sha: laneSha }, into), ...(unchecked ? [OWED_TRAILER] : []), ...(settles ? [settledTrailer(tree)] : [])]
+                const message = withSkipCi(trailers.join("\n"), await skipCiOf(root, tree, say))
                 const committed = await captureGit(["-c", "commit.gpgsign=false", "commit-tree", tree, "-p", base, "-m", message], root)
                 if (committed.exitCode !== 0) throw new Refusal("LANE_LAND_SQUASH", `git commit-tree: ${committed.stderr.trim()}`)
                 const sha = committed.stdout.trim()
                 say(`squashed ${lane} into ${sha.slice(0, 10)} on ${remote} ${base.slice(0, 10)}; pushing ${into} (push ${String(attempt)} of ${String(LAND_PUSH_TRIES)})`)
-                const pushed = await deps.push(root, profile, sha, into)
+                const revoke = unchecked && profile === "app" ? grantPass(root, sha, Date.now, UNCHECKED_LANDING) : () => undefined
+                const pushed = await deps.push(root, profile, sha, into).finally(revoke)
                 if (pushed.exitCode === 0) {
                     const migrations = (await gitOut(root, ["diff", "--name-only", "--diff-filter=A", base, sha, "--", MIGRATIONS_FOLDER])).out.split("\n").filter((file) => file !== "")
                     return { sha, base, rechecked, migrations, laneSha }
@@ -187,13 +199,13 @@ export const landLane = async (given: { readonly root: string; readonly lane: st
         }
     })()
     // The landing stands from here: what follows is said, never thrown.
-    writeStatus(dir, { lane, state: "landed", sha: landed.sha, laneSha: landed.laneSha, branch, ...(onDev ? {} : { into }), migrations: landed.migrations, ...(given.changes ? { changes: given.changes } : {}), reason: `landed by lane gate --land${onDev ? "" : ` --into ${into}`}` })
+    writeStatus(dir, { lane, state: "landed", sha: landed.sha, laneSha: landed.laneSha, branch, ...(onDev ? {} : { into }), migrations: landed.migrations, ...(given.changes ? { changes: given.changes } : {}), reason: unchecked ? "landed by lane gate --land before its full check, which is owed" : `landed by lane gate --land${onDev ? "" : ` --into ${into}`}` })
     const repo = await mainCheckout(root)
     if (!onDev) {
         // Only dev runs the app's dev stack and feeds the harness dev line: a landing on the integration branch marks no sync and publishes nothing.
         say(`landed on ${into}, not on dev: no lane pull marked${profile === "harness" ? " and no dev publish" : ""}; dev takes it with starci lane promote --dir ${repo} --from ${into} --execute`)
         await deps.watchCi(repo, dir, landed.sha, [lane], say)
-        return { into, sha: landed.sha, laneSha: landed.laneSha, base: landed.base, rechecked: landed.rechecked, migrations: landed.migrations, published: [], syncs: [] }
+        return { into, unchecked, sha: landed.sha, laneSha: landed.laneSha, base: landed.base, rechecked: landed.rechecked, migrations: landed.migrations, published: [], syncs: [] }
     }
     let published: readonly string[] = []
     let publishNote: string | undefined
@@ -228,5 +240,5 @@ export const landLane = async (given: { readonly root: string; readonly lane: st
     }
     // The watcher lives up to 45 minutes: it stands in the main checkout, never in the lane's worktree, which the cleanup removes right after.
     await deps.watchCi(repo, dir, landed.sha, [lane], say)
-    return { into, sha: landed.sha, laneSha: landed.laneSha, base: landed.base, rechecked: landed.rechecked, migrations: landed.migrations, published, ...(publishNote === undefined ? {} : { publishNote }), syncs }
+    return { into, unchecked, sha: landed.sha, laneSha: landed.laneSha, base: landed.base, rechecked: landed.rechecked, migrations: landed.migrations, published, ...(publishNote === undefined ? {} : { publishNote }), syncs }
 }

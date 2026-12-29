@@ -22,4 +22,6 @@
 - Who checks that a caller may use this resource? `contexts/code/be/api-auth/resource.yaml`
 - How are two secrets compared? `contexts/code/be/api-auth/secret-compare.yaml`
 - Where does the code that signs people in live? `contexts/code/be/api-auth/sign-in.yaml`
+- What does an app write itself when its sign-up is direct? `contexts/code/be/api-auth/sign-up-direct.yaml`
+- How does a person make an account with an email address and a password? `contexts/code/be/api-auth/sign-up.yaml`
 - How is an access token verified? `contexts/code/be/api-auth/token.yaml`

@@ -72,6 +72,23 @@ function descriptorMembers(repoRoot: string): SealedMember[] {
   return members;
 }
 
+/**
+ * The members an environment's deploy grants take their keys from (`deploy.secrets.grants`): a swarm environment names no member in its `secrets:`, the deploy
+ * makes its secrets from these. A source the render may leave out (`required: false`) waits for its own seal and declares none.
+ */
+function grantedMembers(environment: string, model: ParsedDocument): Array<{ env: string; where: string; keys: string[] | undefined }> {
+  const members = new Map<string, Set<string> | undefined>();
+  for (const grant of model?.deploy?.secrets?.grants ?? []) {
+    for (const source of grant?.from ?? []) {
+      if (typeof source?.member !== 'string' || source.required === false) continue;
+      const held = members.get(source.member);
+      const keys = Array.isArray(source.keys) ? source.keys as string[] : [];
+      members.set(source.member, keys.length ? new Set([...held ?? [], ...keys]) : held);
+    }
+  }
+  return [...members].map(([member, keys]) => ({ env: environment, where: `secrets/${member}`, keys: keys === undefined ? undefined : [...keys] }));
+}
+
 /** Resolve public member/key names without opening any existing envelope or private identity. */
 export function declaredSealedMembers(repoRoot: string): SealedMember[] {
   const manifest = readDocument(path.join(repoRoot, '.starcistacks', 'application-stacks.yaml'), 'yaml');
@@ -79,7 +96,9 @@ export function declaredSealedMembers(repoRoot: string): SealedMember[] {
   for (const [environment, model] of Object.entries(manifest?.environments ?? {}) as Array<[string, ParsedDocument]>) {
     // A key that is no unit id is the one-level layout, refused by the shape rule (rules/stacks.mts); it declares no member here.
     if (!isUnitId(environment)) continue;
-    for (const declaration of model?.secrets ?? []) declarations.push(memberOf(environment, declaration));
+    const declared: SealedMember[] = (model?.secrets ?? []).map((declaration: ParsedDocument) => memberOf(environment, declaration));
+    const named = new Set(declared.map((member) => member.slug));
+    declarations.push(...declared, ...grantedMembers(environment, model).map((grant) => memberOf(environment, grant)).filter((member) => !named.has(member.slug)));
   }
   const members = new Map<string, SealedMember>();
   for (const member of declarations) {

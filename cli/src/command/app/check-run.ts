@@ -63,7 +63,16 @@ export interface CheckPorts {
      * with that process), else undefined. A covered push is the one push of the sanctioned hotfix path and is not judged (contexts/lane/hotfix/what.yaml).
      */
     readonly hotfix?: (pushRefs: string | undefined) => string | undefined
+    /** Refuses LAND_CHECK_OWED when `sha`, pushed to `ref`, holds a landing whose full check is owed (shared/lane/owed-check.ts). */
+    readonly owed?: (sha: string, ref: string) => Promise<void>
 }
+
+/** The commits a push (git's pre-push stdin) sends to main or a tag; a deleted ref sends none. */
+const releaseRefs = (pushRefs: string | undefined): { readonly sha: string; readonly ref: string }[] =>
+    (pushRefs ?? "").split(/\r?\n/u).flatMap((line) => {
+        const [, sha = "", ref = ""] = line.trim().split(/\s+/u)
+        return /^refs\/(?:heads\/main$|tags\/)/u.test(ref) && !/^0*$/u.test(sha) ? [{ sha, ref }] : []
+    })
 
 /** The forwarded argv without `--push-refs` and its value: a flag the CLI resolves and @starci/hfs never sees. */
 const withoutPushRefs = (args: readonly string[]): string[] => {
@@ -124,6 +133,7 @@ export const runAppCheck = async (args: readonly string[], ports: CheckPorts, ta
         ports.say(hotfix)
         return { data: { hotfix: true, findings: [], ok: true }, message: hotfix, exitCode: 0 }
     }
+    for (const { sha, ref } of releaseRefs(pushRefs)) await ports.owed?.(sha, ref)
     const whole = isWholeRun(forwarded)
     let notes: readonly string[] = []
     if (pushRefs !== undefined || whole) {

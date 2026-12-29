@@ -7,6 +7,7 @@ import { gitOutcome, mainCheckout } from "../git.js"
 import { appCli } from "./land-profile.js"
 import { holderLine, landPaths, releaseLockFile, writeJsonWhole } from "./lane-state.js"
 import { takeLiveLock } from "../config/lanes.js"
+import { trainStop } from "./owed-check.js"
 import { isHarnessCheckout } from "../harness-checkout.js"
 import { inAppWorktree } from "./app-worktree.js"
 
@@ -19,8 +20,8 @@ import { inAppWorktree } from "./app-worktree.js"
  * release tag names it. A dev whose version is released already releases nothing until a lane raises it.
  */
 
-/** Where a release stopped: dev moved past the green commit, its version is released, another release of the app runs, or released. */
-export type AutoReleaseState = "moved" | "released-already" | "busy" | "would-release" | "released"
+/** Where a release stopped: dev moved past the green commit, its version is released, a landing in it still owes its full check, another release of the app runs, or released. */
+export type AutoReleaseState = "moved" | "released-already" | "owed" | "busy" | "would-release" | "released"
 
 /** What one automatic release found and did. */
 export interface AutoRelease {
@@ -89,6 +90,9 @@ export const autoRelease = async (given: { readonly repo: string; readonly lanes
     const at = { repo, dev, tag }
     if (given.sha !== undefined && given.sha !== dev) return { ...at, state: "moved", lines: [`dev moved past ${given.sha.slice(0, 9)} (now ${dev.slice(0, 9)}): the green CI of the newer tip releases it`] }
     if ((await deps.git(repo, ["rev-parse", "--verify", "--quiet", `refs/tags/${tag}`])).ok) return { ...at, state: "released-already", lines: [`${tag} is released already: dev's version releases once a lane raises it`] }
+    // A green CI is not the full check: a landing that owes one releases only once a full gate settled it.
+    const stop = await trainStop(repo, dev, deps.git)
+    if (stop !== undefined) return { ...at, state: "owed", lines: [stop] }
     if (!execute) return { ...at, state: "would-release", lines: [`would release ${tag} from dev ${dev.slice(0, 9)}: app check --release --execute, then app release push --execute, in a worktree at it (dry run; add --execute)`] }
     const lock = releaseLock(lanes, repo)
     if (!deps.lock(lock)) return { ...at, state: "busy", lines: [`another release of ${basename(repo)} holds ${lock}: it, or the next green dev, releases`] }

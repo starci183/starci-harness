@@ -2,6 +2,13 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.72 - 2026-12-30
+
+- Added: the truths of a sign-up that signs the person in at once (`contexts/code/be/api-auth/sign-up.yaml` and `sign-up-direct.yaml`), for `sides.be.signUp` of @starci/hfs 6.18.116. App follow-up: none.
+- Fixed: a new app's first deploy no longer fails on hand-named Swarm secrets; a swarm environment declares its members by its deploy grants, and the object store's root login is the sealed member `storage-root`. App follow-up: as `@starci/hfs` 6.18.116 says.
+- Added: with `land: { unchecked: true }` in `.config/settings.yaml` and in the repository, `lane gate --push --land` lands on `dev` after the types and the secret scan and marks the commit `Full-check: owed`; `--full` asks for the full gate, whose landing settles it (`Full-check: green`). While a check is owed, `release promote`, `release publish`, a push of `main` or a tag, `app release`, `app auto-release` and `app stack deploy` refuse (`LAND_CHECK_OWED`). Both switches are off by default. An older CLI refuses a settings file with `land`. The pin of `@starci/hfs` is 6.18.118. App follow-up: to use it, raise `starci-harness` and `@starci/hfs` in the commit that adds `land: { unchecked: true }` to `application-stacks.yaml`.
+- Added: with `land: { unchecked: true }` in `.config/settings.yaml` and in the repository, `lane gate --push --land` and `lane batch --push --land` land on `dev` after the types and the secret scan and mark the commit `Full-check: owed`; `--full` asks for the full gate, whose landing settles it (`Full-check: green`). While a check is owed, `release publish`, a push of `main` or a tag, `app release`, `app auto-release` and `app stack deploy` refuse (`LAND_CHECK_OWED`); `release promote` settles it by its own release check, and `lane pull-runner --status` names what is owed. Both switches are off by default. An older CLI refuses a settings file with `land`. The pin of `@starci/hfs` is 6.18.118. App follow-up: to use it, raise `starci-harness` and `@starci/hfs` in the commit that adds `land: { unchecked: true }` to `application-stacks.yaml`.
+
 ## 1.0.71 - 2026-12-29
 
 - Changed: the truths about a client CLI cover one that stays private and is handed out by a server of the app. The pins name jobs 0.1.5, monitor 0.1.4 and kubernetes 0.3.1. App follow-up: as the changelogs of these packages say.
