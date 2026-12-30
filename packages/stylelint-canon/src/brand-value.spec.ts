@@ -10,9 +10,8 @@ import { fileURLToPath } from "node:url"
 import { COLOR_FUNCTION, HEX_COLOR, NAMED_COLORS, PIXEL_LENGTH, findRawBrandValue } from "./lib/brand-value.ts"
 
 const here = path.dirname(fileURLToPath(import.meta.url))
-/** The package folder of the TypeScript half, beside this one; it ships its rule as `src/brand-values.ts` once built, `brand-values.mjs` before. */
-const ESLINT_PACKAGE = path.resolve(here, "..", "..", "eslint-canon-fe")
-const ESLINT_RULE = [path.join(ESLINT_PACKAGE, "src", "brand-values.ts"), path.join(ESLINT_PACKAGE, "brand-values.mjs")].find((candidate) => fs.existsSync(candidate)) ?? path.join(ESLINT_PACKAGE, "brand-values.mjs")
+/** The rule of the TypeScript half, in the package beside this one. */
+const ESLINT_RULE = path.resolve(here, "..", "..", "eslint-canon-fe", "src", "ui", "brand-values.ts")
 
 test("HEX_COLOR, COLOR_FUNCTION and PIXEL_LENGTH equal eslint-canon-fe's",
   () => {
