@@ -8,6 +8,7 @@
 //                                                    would run, read from the ledger of each declared database, starci_migrations."<name>"); error, naming the files and the command that applies them;
 //   dead-letter-repeat   STACK_DEAD_LETTER_REPEAT    a queue or job that dead-lettered more than once in the last 24 hours of the api log of the environment
 //                                                    (<state base>/stack/<project>/<env>/logs/api.log); error, naming the queue, the job and the last error message.
+// In a lane none of these checks reads shared state. The lane checks its own migrations with starci app db drift.
 // All are read-only and never cached (a cache of live state is a lie). A stack that is not up is not judged: there is nothing live to read, and the check says so in one line.
 // The database is reached the way the deploy reaches its own: `docker exec` in the db container with the credentials the container holds (no custody is opened, no value is read).
 import { declaredUnits } from '../runtime/scripts/lib/stack-units.mjs';
@@ -176,7 +177,8 @@ export function baseOverlapFindings(ctx: Pick<StackContext, 'env'>, local: Local
 }
 
 /** The live checks over every dev environment of the app: the base port overlap of each, then, where it declares a database, its pending migrations and dead letters; a stack that is not up is reported in one line, never as a finding. */
-export async function liveStateFindings({ ctx, repoRoot, peers }: { ctx: StackContext; repoRoot: string; peers?: () => PeerBase[] }): Promise<LiveResult> {
+export async function liveStateFindings({ ctx, repoRoot, inLane, peers }: { ctx: StackContext; repoRoot: string; inLane: boolean; peers?: () => PeerBase[] }): Promise<LiveResult> {
+  if (inLane) return { findings: [], lines: ['  live: not judged in a lane, the dev checkout reads the dev stack'] };
   const result: LiveResult = { findings: [], lines: [] };
   for (const env of liveEnvironments(repoRoot)) {
     let local: LocalConfig;

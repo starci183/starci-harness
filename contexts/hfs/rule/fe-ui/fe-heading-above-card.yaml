@@ -1,5 +1,5 @@
 ask: What does FE_HEADING_ABOVE_CARD require?
-answer: "A card has a label by design, so a heading over it is wrong: a Section (not kind=\"list\") whose only child is one SurfaceCard, and a card whose ariaLabel is the Section title, are refused; the title moves to the label, the count to fact, the action to labelEnd and a note to the card's note. Several cards under one Section stay legal."
+answer: "A non-list Section around one SurfaceCard gives it a second title. Move the title to the card label, the count to fact, the action to labelEnd and a note to the card note. A section may group several cards. No card repeats the section title as its ariaLabel or opens with a second title. `hfs/rule/fe-ui/fe-surface-card-kind` owns direct headings in body cards."
 data:
 
   code: "FE_HEADING_ABOVE_CARD"

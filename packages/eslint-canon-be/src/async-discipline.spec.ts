@@ -1,50 +1,29 @@
-/**
- * Twin tests for the async-discipline rule.
- *
- *   node --test src/async-discipline.spec.ts
- */
 import assert from "node:assert/strict"
 import test from "node:test"
-import tsParser from "@typescript-eslint/parser"
-import { canonRuleTester } from "../fixtures/rule-tester.ts"
-import { asyncNeedsAwait, rules } from "./async-discipline.ts"
+import { TSESLint } from "@typescript-eslint/utils"
+import { fixtureHfs, TYPED_ROOT } from "../fixtures/typed/tester.ts"
+import { starciBeConfig } from "./index.ts"
 
-const tester = canonRuleTester({
-  languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" },
-})
-const SRC = "src/modules/domain/plan/plan.service.ts"
-const SPEC = "src/modules/domain/plan/plan.service.spec.ts"
-
-test("every rule this law declares is exported under its published name", () => {
-  for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
-})
-
-test("`be-async-no-await`: an async function awaits something", () => {
-  assert.doesNotThrow(() => {
-    tester.run("async-needs-await", asyncNeedsAwait, {
-      valid: [
-        { filename: SRC, code: "async function load() { return await fetchPlan() }" },
-        { filename: SRC, code: "const load = async () => { const plan = await fetchPlan(); return plan }" },
-        { filename: SRC, code: "const load = async () => await fetchPlan()" },
-        { filename: SRC, code: "async function drain(source) { for await (const chunk of source) use(chunk) }" },
-        { filename: SRC, code: "async function* pages() { yield 1 }" },
-        { filename: SRC, code: "function load() { return fetchPlan() }" },
-        // the base contract fixes the return type: an implementing or extending class is exempt
-        { filename: SRC, code: "class Handler implements Contract { async run() { return 1 } }" },
-        { filename: SRC, code: "class Handler extends Base { async run() { return 1 } }" },
-        // a framework decorator fixes it
-        { filename: SRC, code: "class Boot { @OnEvent('x') async onX() { log() } }" },
-      ],
-      invalid: [
-        // specs get the same law: a mock that returns a promise says so with Promise.resolve
-        { filename: SPEC, code: "const load = async () => 1", errors: [{ messageId: "noAwait" }] },
-        { filename: SRC, code: "async function load() { return 1 }", errors: [{ messageId: "noAwait" }] },
-        { filename: SRC, code: "const load = async () => { return plan }", errors: [{ messageId: "noAwait" }] },
-        { filename: SRC, code: "const load = async (request) => service.confirm(request)", errors: [{ messageId: "noAwait" }] },
-        { filename: SRC, code: "class Plans { async list() { return this.rows } }", errors: [{ messageId: "noAwait" }] },
-        // an await in a nested function does not count for the outer one
-        { filename: SRC, code: "async function outer() { const inner = async () => await one(); return inner }", errors: [{ messageId: "noAwait" }] },
-      ],
-    })
-  })
+test("an async body receives one error from the rule responsible for its return type", async () => {
+    const [, block] = await starciBeConfig({ hfs: fixtureHfs() })
+    assert.ok(block?.rules)
+    const required = "@typescript-eslint/require-await"
+    const emptyBody = "starci-be/async-needs-await"
+    const rules = Object.fromEntries(Object.entries(block.rules).filter(([name]) => name === required || name === emptyBody))
+    const linter = new TSESLint.Linter({ configType: "flat", cwd: TYPED_ROOT })
+    const lint = (code: string) => linter.verify(code, [{ ...block, rules }], { filename: "anchor.ts" })
+        .map(({ ruleId, severity }) => [ruleId, severity])
+    assert.deepEqual(lint("async function load() { return 1 }"), [[required, 2]])
+    assert.deepEqual(lint("const load = async () => 1"), [[required, 2]])
+    assert.deepEqual(lint("const load = async () => Promise.resolve(1)"), [])
+    assert.deepEqual(lint("const load = async (value: Promise<number>) => value"), [])
+    assert.deepEqual(lint("async function load() { return Promise.resolve(1) }"), [])
+    assert.deepEqual(lint("async function noop() {}"), [[emptyBody, 2]])
+    assert.deepEqual(lint("async function load() { return await Promise.resolve(1) }"), [])
+    assert.deepEqual(lint("async function drain(source) { for await (const chunk of source) use(chunk) }"), [])
+    assert.deepEqual(lint("async function outer() { const inner = async () => await Promise.resolve(1); return inner }"), [[required, 2]])
+    assert.deepEqual(lint("class Handler extends Base { async run() { return Promise.resolve(1) } }"), [])
+    assert.deepEqual(lint("class Handler implements Contract { async run() { return Promise.resolve(1) } }"), [])
+    assert.deepEqual(lint("class Boot { @OnEvent('x') async onX() { return Promise.resolve(1) } }"), [])
+    assert.deepEqual(lint("async function* pages() { yield Promise.resolve(1) }"), [])
 })

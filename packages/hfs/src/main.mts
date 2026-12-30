@@ -932,7 +932,9 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   }
   // `--env local` also judges the LIVE dev environment (contexts/project/dev-stack/live-checks.yaml): the migration files its database has not applied and the queues that keep dead-lettering. Never cached; not asked of `--env prod`.
   if (env === 'local' && selected.has('hfs') && session !== undefined) {
-    const live = await liveStateFindings({ ctx: stackContext({ ...(io.stackIo ?? {}), cwd: repoRoot, env: io.env }), repoRoot });
+    const live = await liveStateFindings({
+      ctx: stackContext({ ...(io.stackIo ?? {}), cwd: repoRoot, env: io.env }), repoRoot, inLane: profile.branch?.startsWith('lane/') === true,
+    });
     extra.push(...withWhy(live.findings as Dynamic[], readWhy(skillRoot, [...new Set(live.findings.map((finding) => finding.code))])));
     lines.push(...live.lines);
     // The SOPS_AGE_KEY guard (`sops-recipients`): the identity this machine would take opens the dev members `stack up` needs. Never cached.

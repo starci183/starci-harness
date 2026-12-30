@@ -1,6 +1,4 @@
 // proves: STACK_PENDING_MIGRATIONS
-// proves: STACK_PENDING_MIGRATIONS
-// proves: STACK_DEAD_LETTER_REPEAT
 // proves: STACK_DEAD_LETTER_REPEAT
 // `stack-pending-migrations` and `stack-dead-letter-repeat` (stack/local-live-checks.mts, contexts/project/dev-stack/live-checks.yaml): `starci app check --env local` reads the running dev stack. The migration files the dev database has
 // not applied are an error naming the files and the command that applies them; a queue or job that dead-lettered more than once in the last 24 hours of the api log is an
@@ -72,7 +70,7 @@ function context(root: string, state: string, { up = true, applied = [] as strin
 test('migration files the dev database has not applied are an error naming the files and the command that applies them', async (t) => {
   const { root, state } = app(t);
   const { ctx } = context(root, state, { applied: VERSIONS.slice(0, 2) });
-  const result = await liveStateFindings({ ctx, repoRoot: root });
+  const result = await liveStateFindings({ ctx, repoRoot: root, inLane: false });
   const pending = result.findings.filter((finding) => finding.code === PENDING_MIGRATIONS);
   assert.equal(pending.length, 1);
   assert.equal(pending[0]?.level, 'error');
@@ -85,9 +83,9 @@ test('migration files the dev database has not applied are an error naming the f
 test('a database with every file applied is clean; an empty one has every file pending', async (t) => {
   const { root, state } = app(t);
   const all = context(root, state, { applied: VERSIONS });
-  assert.deepEqual((await liveStateFindings({ ctx: all.ctx, repoRoot: root })).findings.filter((finding) => finding.code === PENDING_MIGRATIONS), []);
+  assert.deepEqual((await liveStateFindings({ ctx: all.ctx, repoRoot: root, inLane: false })).findings.filter((finding) => finding.code === PENDING_MIGRATIONS), []);
   const none = context(root, state, { applied: null });
-  const found = (await liveStateFindings({ ctx: none.ctx, repoRoot: root })).findings.filter((finding) => finding.code === PENDING_MIGRATIONS);
+  const found = (await liveStateFindings({ ctx: none.ctx, repoRoot: root, inLane: false })).findings.filter((finding) => finding.code === PENDING_MIGRATIONS);
   assert.equal(found.length, 1);
   assert.match(found[0]?.message ?? '', /has not applied 3 migration file\(s\)/);
 });
@@ -95,7 +93,7 @@ test('a database with every file applied is clean; an empty one has every file p
 test('a stack that is not up is not judged and says so in one line', async (t) => {
   const { root, state } = app(t);
   const { ctx, calls } = context(root, state, { up: false });
-  const result = await liveStateFindings({ ctx, repoRoot: root });
+  const result = await liveStateFindings({ ctx, repoRoot: root, inLane: false });
   assert.deepEqual(result.findings, []);
   assert.ok(result.lines.some((text) => /pending-migrations not judged, the db service is not running/.test(text)));
   assert.ok(!calls.some((call) => call.includes('psql')), 'no query is sent to a database that is not running');
@@ -104,7 +102,7 @@ test('a stack that is not up is not judged and says so in one line', async (t) =
 test('a dev environment with no database is never asked', async (t) => {
   const { root, state } = app(t, { block: '\n      ports: {api: 3001}\n      processes:\n        - {name: api, argv: [node, api.mjs], port: api}' });
   const { ctx, calls } = context(root, state);
-  const result = await liveStateFindings({ ctx, repoRoot: root });
+  const result = await liveStateFindings({ ctx, repoRoot: root, inLane: false });
   assert.deepEqual(result.findings, []);
   assert.equal(calls.filter((call) => call.startsWith('docker')).length, 0);
 });
@@ -120,6 +118,27 @@ function writeLog(root: string, state: string, text: string): void {
   fs.writeFileSync(file, text);
 }
 
+test('a lane that adds a migration reads no database, log or ports; the same files on dev give one error', async (t) => {
+  const { root, state } = app(t);
+  const { ctx, calls } = context(root, state, { applied: VERSIONS.slice(0, 2) });
+  const lane = await liveStateFindings({ ctx, repoRoot: root, inLane: true, peers: () => assert.fail('read the port registry') });
+  assert.deepEqual(calls, []);
+  assert.deepEqual(lane, { findings: [], lines: ['  live: not judged in a lane, the dev checkout reads the dev stack'] });
+  const dev = await liveStateFindings({ ctx, repoRoot: root, inLane: false });
+  assert.deepEqual(dev.findings.map(({ code, level, path }) => [code, level, path]), [
+    [PENDING_MIGRATIONS, 'error', 'db/migrations/core/20261112002400_chat-message-agent-message.sql'],
+  ]);
+});
+
+test('repeated dead letters belong to the dev checkout alone', async (t) => {
+  const { root, state } = app(t);
+  writeLog(root, state, sweep('2026-11-09T11:00:00.000Z') + sweep('2026-11-09T11:30:00.000Z'));
+  const { ctx } = context(root, state, { applied: VERSIONS });
+  assert.deepEqual((await liveStateFindings({ ctx, repoRoot: root, inLane: true })).findings, []);
+  const dev = await liveStateFindings({ ctx, repoRoot: root, inLane: false });
+  assert.deepEqual(dev.findings.map(({ code, level }) => [code, level]), [[DEAD_LETTER_REPEAT, 'error']]);
+});
+
 test('a queue and job that dead-lettered more than once in 24 hours is an error naming the queue, the job and the last error', async (t) => {
   const { root, state } = app(t);
   writeLog(root, state, [
@@ -132,7 +151,7 @@ test('a queue and job that dead-lettered more than once in 24 hours is an error 
     'not json but mentions dead-lettered\n',
   ].join(''));
   const { ctx } = context(root, state, { applied: VERSIONS });
-  const result = await liveStateFindings({ ctx, repoRoot: root });
+  const result = await liveStateFindings({ ctx, repoRoot: root, inLane: false });
   const repeats = result.findings.filter((finding) => finding.code === DEAD_LETTER_REPEAT);
   assert.equal(repeats.length, 1);
   assert.equal(repeats[0]?.level, 'error');
@@ -161,12 +180,12 @@ test('the event bus dead letter is read by consumer and event, and a single dead
 test('a missing api log is not judged, and an unreadable migration folder is a warning, never silence (an absent one is an empty chain)', async (t) => {
   const { root, state } = app(t);
   const { ctx } = context(root, state, { applied: VERSIONS });
-  const clean = await liveStateFindings({ ctx, repoRoot: root });
+  const clean = await liveStateFindings({ ctx, repoRoot: root, inLane: false });
   assert.deepEqual(clean.findings, []);
   assert.ok(clean.lines.some((text) => /dead-letter-repeat not judged, no api log/.test(text)));
   fs.rmSync(path.join(root, 'db', 'migrations', 'core'), { recursive: true });
   fs.writeFileSync(path.join(root, 'db', 'migrations', 'core'), 'not a folder');
-  const broken = await liveStateFindings({ ctx, repoRoot: root });
+  const broken = await liveStateFindings({ ctx, repoRoot: root, inLane: false });
   assert.equal(broken.findings[0]?.code, PENDING_MIGRATIONS);
   assert.equal(broken.findings[0]?.level, 'warning');
 });

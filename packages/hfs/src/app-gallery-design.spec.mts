@@ -104,7 +104,7 @@ test(`a built page with no gallery screen is HFS_APP_GALLERY_DESIGN_PAGE_MISSING
   const root = app(t, [], { areas: ['customers'], pages: { 'customers/list': { status: 'built', board: BOARD, approvedAt: APPROVED, shots: SHOTS }, 'customers/list-empty': { status: 'approved', board: BOARD, approvedAt: APPROVED } } });
   const found = design(run(root));
   assert.deepEqual(codes(found), ['HFS_APP_GALLERY_DESIGN_PAGE_MISSING']);
-  assert.match(found[0]?.message ?? '', /customers\/list is built and gallery\/pages\/customers\/list\/explain\.md does not exist/u);
+  assert.match(found[0]?.message ?? '', /customers\/list is built and gallery\/pages\/customers\/list\/ has no screen record/u);
   assert.equal(found[0]?.local, true);
 });
 

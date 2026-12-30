@@ -23,6 +23,6 @@ data: |
   review: v2.0.0
   moved: []
 why: A debt kept only in a head or a note is found again by the person it hurts; one with a release named comes back when that release is made.
-held: [HFS_TECH_DEBT (`tech-debt`), "review: that it is a debt, and that its words are true"]
+held: [HFS_TECH_DEBT (`hfs/rule/repo/tech-debt`), "review: that it is a debt, and that its words are true"]
 paths: [<app>/.starcistacks/tech-debt/**]
 see: [project/work/tree]

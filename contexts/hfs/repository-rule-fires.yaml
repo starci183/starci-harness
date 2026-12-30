@@ -18,7 +18,7 @@ rows:
   - { when: "`app-gallery-missing`, every app carries a screenshot gallery", then: "Apply what the check shows for the gallery; every block, page, layout and overlay stands in a record, and a gallery of screens has a screen or a reasoned exclusion for every route (`media/gallery`, `media/shape`)." }
   - { when: "`brand-invalid`, the brand sheet and the prompts of the AI images", then: "A prompt file records the version of the base it names, a subject, and a prompt that starts with the base, as the image drawer writes it (`media/brand`)." }
   - { when: "`fe-navbar-control-size`, navbar control size", then: "Use one control height and one icon size per region from the Grammar scale." }
-  - { when: "`fe-navbar-cluster`, navbar order", then: "Order the cluster language, theme, notifications, account, each from the Grammar." }
+  - { when: "`fe-navbar-cluster`, navbar order", then: "Use the Grammar controls for this shell in `ui/structure/shell/bar-end`." }
   - { when: "`fe-app-shell-bottom-tabs`, no bottom tabs", then: "Keep the Grammar shell's navigation on every viewport; the only bottom bar is the Grammar `BottomNav` as the `compactNavigation` of a `WorkspaceShell`; draw no other bottom tab bar." }
   - { when: "`check-cache-forged`, the check cache is trusted only at its base", then: "Re-run the check and commit the computed cache; never edit a record." }
   - { when: "`branch-profile-invalid`, a branch profile lowers only the polish gates", then: "Lower only lint, sonar or codecov, on `dev`; keep every safety gate blocking and never declare main." }

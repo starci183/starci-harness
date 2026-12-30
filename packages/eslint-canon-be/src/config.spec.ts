@@ -81,6 +81,8 @@ test("the config is one ignore block and one typed rule block over every source,
     for (const name of ["@typescript-eslint/no-floating-promises", "@typescript-eslint/no-misused-promises", "starci-be/feature-thin", "starci-be/no-non-ascii-source"]) {
         if (name in rules) assert.equal(levelOf(rules[name] ?? "off"), "error", `${name} catches a bug or holds the architecture, at error`)
     }
+    assert.equal(rules["starci-be/async-needs-await"], "error")
+    assert.equal(rules["@typescript-eslint/require-await"], "error")
     for (const name of Object.keys(BORROWED)) assert.ok(name in rules, `${name} is borrowed`)
     assert.deepEqual(rules["@typescript-eslint/consistent-type-assertions"], ["error", { assertionStyle: "never" }])
     for (const name of ["no-unsafe-assignment", "no-unsafe-member-access", "no-unsafe-call", "no-unsafe-return", "no-unsafe-argument"]) {

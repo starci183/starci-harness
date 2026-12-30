@@ -1,8 +1,10 @@
 ask: What does the app check read from a running dev stack?
 answer: >-
-  A check for this machine (`local`), never one for `prod`, reads each compose environment with a `local.database`, read-only and never cached; a stack that is not up is one
-  line, a database that cannot be read is a warning of the same code. An unapplied migration passes every static check and fails at run time.
+  A local check in the dev checkout reads the dev stack without writing or caching. A lane (`lane/worktree/lane`) skips the shared stack entirely.
+  It prints one line and reads no port registry, database or API log. Check the lane's migrations against the entities in a separate database as `flows/data.yaml` specifies.
 rows:
-  - { when: "`STACK_PENDING_MIGRATIONS` (`stack-pending-migrations`)", then: "a migration file the database has not recorded; bringing the stack up applies it" }
-  - { when: "`STACK_DEAD_LETTER_REPEAT` (`stack-dead-letter-repeat`)", then: "a queue or job dead-lettered more than once in the last 24h of the api log (`code/be/resilience/flow`)" }
+  - { when: "`STACK_BASE_PORT_OVERLAP`", then: "compare the registered projects in the dev checkout (`project/dev-stack/project-hundreds`)" }
+  - { when: "`STACK_PENDING_MIGRATIONS`", then: "compare each ledger separately in the dev checkout (`hfs/rule/stack/stack-pending-migrations`)" }
+  - { when: "the database is down or unreadable", then: "report a stopped service in one line or a failed comparison as a warning" }
+  - { when: "`STACK_DEAD_LETTER_REPEAT`", then: "group repeated deliveries in the API log (`hfs/rule/stack/stack-dead-letter-repeat`) when the log exists" }
 held: ['packages/hfs/stack/local-live-checks.mts']

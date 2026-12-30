@@ -1,5 +1,5 @@
 ask: What does FE_BUTTON_INTENT require?
-answer: An app Button takes one of four looks (variant primary, border, danger or link); a render holds at most one primary and a collection item none.
+answer: "A Button uses a variant from `grammar/token/button-variant`. Each active view has at most one primary action (`ui/structure/action/primary-count`). The trigger of a modal belongs to the view that opens it. A collection item is secondary unless it is the one lead item of `ui/structure/action/primary-in-item`."
 data:
 
   code: "FE_BUTTON_INTENT"

@@ -1,5 +1,5 @@
 ask: What does BE_FEATURE_THIN require?
-answer: A feature-tier file of `ruleParams.be.thinRoles` maps its parameters and makes one delegating call into `modules/`, with no branch, loop or computation beyond the gate calls its kind requires.
+answer: A thin feature maps fields without business computation. `hfs/rule/be-door/be-cqrs-shape` owns delegation and branches in a CQRS process, `hfs/rule/be-door/be-transport-shape` in a transport action. A mapper only converts shapes. Other thin roles make no more than one delegation beyond required gate calls and contain no decisions or loops.
 data:
   code: "BE_FEATURE_THIN"
   failureCodes: ["BE_FEATURE_THIN"]

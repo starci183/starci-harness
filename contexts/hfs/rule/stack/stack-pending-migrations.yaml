@@ -1,7 +1,8 @@
 ask: What does STACK_PENDING_MIGRATIONS require?
-answer: "The local check compares the migration files of the repository with the history the running dev database recorded (supabase_migrations.schema_migrations) and fails on every file the database has not applied, naming the files and the command that brings the stack up; a stack that is not running is not judged, and the prod check does not ask."
+answer: >-
+  The local check compares each declared database's files in `db/migrations/<name>/` with its own ledger `starci_migrations."<name>"` on the running dev stack.
+  Every pending file blocks in the dev checkout. A lane skips the shared database and checks its migrations against the entities in a separate database as `flows/data.yaml` specifies (`project/dev-stack/live-checks`).
 data:
-
   code: "STACK_PENDING_MIGRATIONS"
   failureCodes: ["STACK_PENDING_MIGRATIONS"]
   enforcers:

@@ -41,7 +41,7 @@ const Frame = () => (
 
 ## `starci-fe/no-table-in-card`
 
-Finding code: `FE_TABLE_IN_CARD` (`fe-table-in-card`). A `DataTable` is not placed in a `SurfaceCard`. Plain rows with a few facts are a `Section kind="list"` with its `title` on the section and the note as its `caption`, and no card around it; a table is a `Section` holding a `DataTable` (title and count on the section, `footer={<Pagination />}` on the table), with no card around it. The rule reads the file: a Grammar `DataTable` enclosed by a Grammar `SurfaceCard` element is a finding, and so is a `DataTable` rendered by a component of the same file (a declaration, a variable's function, a `memo` or `forwardRef` wrapper, followed through other components of the file) that a `SurfaceCard` encloses. A card in another file that renders a table component is judged where the card is written. There is no inline exemption.
+Finding code: `FE_TABLE_IN_CARD` (`fe-table-in-card`). A `DataTable` is not placed in a `SurfaceCard`. Plain rows with a few facts are a `Section kind="list"` with its `title` on the section and the note as its `caption`, and no card around it; a table is a `Section` holding a `DataTable` (title and count on the section, `footer={<Pagination />}` on the table), with no card around it. The rule reads the file: a Grammar `DataTable` enclosed by a Grammar `SurfaceCard` element is a finding, and so is a `DataTable` rendered by a component of the same file (a declaration, a variable's function, a `memo` or `forwardRef` wrapper, followed through other components of the file) that a `SurfaceCard` encloses. Across files `FE_SURFACE_NESTING` reports the table where it is drawn. There is no inline exemption.
 
 Invalid:
 
@@ -102,7 +102,7 @@ const Head = () => <PageHeader title="Agents" actions={<Button variant="primary"
 
 ## `starci-fe/no-heading-above-card`
 
-Finding code: `FE_HEADING_ABOVE_CARD` (`fe-heading-above-card`). A card carries its own label, so a heading over it is wrong. A Grammar `Section` (not `kind="list"`) whose only child is one `SurfaceCard` is refused, and so is a card whose `ariaLabel` is the `Section`'s `title`. Several cards under one `Section` stay legal, and a `Section` holding anything else is not judged. The fix moves the title to the card's `label`, the count to `fact`, the action to `labelEnd`; a note is the card's `note`.
+Finding code: `FE_HEADING_ABOVE_CARD` (`fe-heading-above-card`). A card carries its own label, so a heading over it is wrong. A Grammar `Section` (not `kind="list"`) whose only child is one `SurfaceCard` is refused, and so is a card whose `ariaLabel` is the `Section`'s `title`. A single card that also repeats its section title yields one finding. A `Section` may group several cards. Inside a labelled card, `surface-card-kind` owns a direct `Heading` of a body card in product code. This rule checks a second title inside plain layout or an opening `Section` with a title. The fix moves the title to the card's `label`, the count to `fact`, the action to `labelEnd`; a note is the card's `note`.
 
 Invalid:
 

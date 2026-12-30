@@ -14,6 +14,7 @@
 import ts from "typescript"
 import { decoratorCallee, isImportedFrom } from "./lib/import-source.ts"
 import { hfsOf } from "./lib/hfs.ts"
+import { DECISION_NODES } from "./lib/doors.ts"
 import { walk } from "./lib/ast.ts"
 import { isTransportSlot } from "./lib/transport-slots.ts"
 import { isPackageType, typeOrigins, typed } from "./lib/types.ts"
@@ -67,9 +68,6 @@ const messageKindOf = (context: Context) => {
 
 // -- handler-is-thin ---------------------------------------------------------------------------------------------
 
-/** Statements and expressions that are a decision or a repetition: none of them belongs in a handler. */
-const DECISION_NODES = new Set(["IfStatement", "SwitchStatement", "ConditionalExpression", "LogicalExpression", "ForStatement", "ForInStatement", "ForOfStatement", "WhileStatement", "DoWhileStatement", "TryStatement", "ThrowStatement"])
-
 /** The one collaborator a handler may hold: a domain service (a class named `*Service` declared in a `*.service.ts` file) or a projection (a class declared in a `*.projection.ts` file of slot `be.projections`). */
 const isServiceType = (context: Context, hfs: HfsView, annotation: TSESTree.TypeNode): boolean => typeOrigins(context, annotation).some((origin) => origin.module === null
     && ((origin.name.endsWith("Service") && origin.file.endsWith(".service.ts")) || (origin.file.endsWith(".projection.ts") && hfs.slotOf(origin.file) === "be.projections")))
@@ -97,15 +95,37 @@ const injectedMembers = (node: ClassNode): InjectedMember[] => {
     return members
 }
 
+/** The process method whose delegation and branches belong to handler-is-thin. */
+export const cqrsProcess = (context: Context, node: ClassNode, slot: string | null): TSESTree.MethodDefinition | undefined => {
+    if (slot !== APPLICATION || !node.decorators.some((decorator) => isImportedFrom(context, decoratorCallee(decorator), CQRS_PACKAGE, ["CommandHandler", "QueryHandler"]))) return undefined
+    return node.body.body.find((member): member is TSESTree.MethodDefinition => member.type === "MethodDefinition" && member.kind === "method" && member.key.type === "Identifier" && member.key.name === "process")
+}
+
+/** A local name can project an input field without evaluating a helper or a business expression. */
+const mapsInput = (statement: TSESTree.Statement, inputs: Set<string>): boolean => {
+    if (statement.type !== "VariableDeclaration" || statement.kind !== "const") return false
+    for (const { id, init } of statement.declarations) {
+        if (id.type !== "Identifier" || !init) return false
+        let source = init
+        while (source.type === "MemberExpression" && !source.computed) {
+            if (source.object.type === "Super") return false
+            source = source.object
+        }
+        if (source.type !== "Identifier" || !inputs.has(source.name)) return false
+        inputs.add(id.name)
+    }
+    return true
+}
+
 /** A handler maps its input, calls exactly one method of an injected service and returns its result. */
 export const handlerIsThin: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "A CQRS handler injects only `*Service` classes or projections (and the template's Logger) and its `process` is one `return this.<service>.<method>(...)`." },
+        docs: { description: "A CQRS handler injects only `*Service` classes or projections (and the template's Logger) and its `process` maps input fields before returning one delegated call." },
         schema: [],
         messages: {
             branch: "`{{what}}` is a decision or a loop in a handler. The `process` of a handler only maps its input and returns what one service method answers; every branch belongs in the service, where it is covered by the service spec.",
-            body: "`process` of `{{name}}` must be the single statement `return this.<service>.<method>(<mapped input>)` (with or without `await`). Any other statement is logic that no unit spec covers: move it into the service.",
+            body: "`process` of `{{name}}` maps input fields with optional `const` bindings and ends with `return this.<service>.<method>(<mapped input>)` (with or without `await`). Any other statement is logic that no unit spec covers: move it into the service.",
             call: "`process` of `{{name}}` must call exactly one method of an injected `*Service` and return its result: this makes {{count}} call(s), or calls something that is not an injected service.",
         },
     },
@@ -113,22 +133,26 @@ export const handlerIsThin: RuleModule = {
         const hfs = hfsOf(context)
         if (hfs.slotOf(context.filename) !== APPLICATION) return {}
         return classVisitors((node) => {
-            if (!(node.decorators ?? []).some((decorator) => isImportedFrom(context, decoratorCallee(decorator), CQRS_PACKAGE, ["CommandHandler", "QueryHandler"]))) return
+            const method = cqrsProcess(context, node, APPLICATION)
+            const body = method?.value.body
+            if (!method || !body) return
             const name = node.id?.name ?? "this handler"
             const services = new Set<string>()
             for (const injected of injectedMembers(node)) {
                 if (injected.annotation && injected.name !== null && isServiceType(context, hfs, injected.annotation)) services.add(injected.name)
             }
-            const method = node.body.body.find((member): member is TSESTree.MethodDefinition => member.type === "MethodDefinition" && member.kind === "method" && member.key.type === "Identifier" && member.key.name === "process")
-            const body = method?.value.body
-            if (!method || !body) return
             let calls = 0
+            let branched = false
             walk(body, (child) => {
-                if (DECISION_NODES.has(child.type)) context.report({ node: child, messageId: "branch", data: { what: child.type === "LogicalExpression" ? child.operator : child.type.replace(/(Statement|Expression)$/, "").toLowerCase() } })
-                else if (child.type === "CallExpression") calls += 1
+                if (DECISION_NODES.has(child.type)) {
+                    branched = true
+                    context.report({ node: child, messageId: "branch", data: { what: child.type === "LogicalExpression" ? child.operator : child.type.replace(/(Statement|Expression)$/, "").toLowerCase() } })
+                } else if (child.type === "CallExpression") calls += 1
             })
-            const [head] = body.body
-            const only = body.body.length === 1 && head?.type === "ReturnStatement" ? head.argument : null
+            if (branched) return
+            const inputs = new Set(method.value.params.flatMap((param) => param.type === "Identifier" ? [param.name] : []))
+            const last = body.body.at(-1)
+            const only = last?.type === "ReturnStatement" && body.body.slice(0, -1).every((statement) => mapsInput(statement, inputs)) ? last.argument : null
             if (only === null) {
                 context.report({ node: method.key, messageId: "body", data: { name } })
                 return

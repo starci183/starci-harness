@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { judgedForEnv } from '../runtime/scripts/hfs/check-env.mjs';
 import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { scaffoldApp } from '../scaffold/app.mjs';
@@ -94,6 +95,15 @@ test('a review the version being released has reached is refused by every run', 
   for (const version of ['2.0.0', '2.0.1', '2.0.0-rc.1', '10.0.0']) says(judged(t, { [FILE]: debt() }, version), /reached review v2\.0\.0/u);
   assert.deepEqual(judged(t, { [FILE]: debt() }, '1.99.9'), []);
   assert.deepEqual(judged(t, { [FILE]: debt() }, '2.0.0').map((finding) => finding.report), [undefined]);
+});
+
+test('due debt of every kind blocks local and production checks', (t) => {
+  for (const kind of ['code', 'bug', 'performance']) {
+    const issues = judged(t, { [FILE]: debt({ kind }) }, '2.0.0');
+    for (const env of ['local', 'prod'] as const) {
+      assert.deepEqual(judgedForEnv(issues, env).map((issue) => [issue.level, 'report' in issue && issue.report === true]), [['error', false]]);
+    }
+  }
 });
 
 test('a moved whose last `to` is not `review`, or without a why, is refused', (t) => {

@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 3.28.39 - 2026-12-30
+
+- Changed: Report delegation and branches once per handler. Allow field projections and direct construction of value objects. Accept forwarded promises. Report synchronous and empty async bodies once.
+  App follow-up: Use @starci/hfs 6.18.132 or a later 6.18 patch.
+
 ## 3.28.38 - 2026-12-30
 
 - Changed: The back-end lint messages and documentation identify HFS rules by name.

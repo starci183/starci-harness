@@ -1,5 +1,5 @@
 /**
- * Twin tests for the builder rules (`fe-no-tests`, `be-test-builder-home`, `be-test-row-by-builder`, `be-test-constraints-on`, contexts/code/be/test/builder.yaml).
+ * Twin tests for the builder rules (`be-test-builder-arranges`, `be-test-builder-home`, `be-test-row-by-builder`, `be-test-constraints-on`, contexts/code/be/test/builder.yaml).
  *
  *   node --test src/builders.spec.ts
  */
@@ -93,7 +93,7 @@ test("contexts/code/be/test/builder.yaml: a module of the test tree that creates
             { filename: at("src/modules/domain/order/order.service.ts"), code: `${IMPORT}export const create = async (em: EntityManager) => em.save({ id: 1 })` },
         ],
         invalid: [
-            { filename: FIXTURES, code: `${IMPORT}export const anOrder = async (em: EntityManager) => em.save({ id: 1 })`, errors: [{ messageId: "misplaced" }] },
+            { filename: FIXTURES, code: `${IMPORT}export const anOrder = async (em: EntityManager) => em.save({ id: 1 })`, errors: [{ message: /use the entity through the test world/ }] },
             { filename: WORLD, code: `${IMPORT}export async function seedOrders(em: EntityManager) { await em.insert(Object, {}) }`, errors: [{ messageId: "misplaced" }] },
             { filename: FIXTURES, code: `${IMPORT}export const seed = async (em: EntityManager) => em.query("INSERT INTO orders (id) VALUES (1)")`, errors: [{ messageId: "misplaced" }] },
             // an exported function that reaches the write through a private helper

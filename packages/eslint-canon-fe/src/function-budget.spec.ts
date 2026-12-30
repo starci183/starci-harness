@@ -20,6 +20,7 @@ const body = (count: number, newline = "\n"): string => ["{", ...Array.from({ le
 const expression = (count: number): string => ["[", ...Array(count - 2).fill("1,"), "]"].join("\n")
 const jsx = (count: number): string => ["<section>", ...Array(count - 2).fill("{/* counted JSX comment */}"), "</section>"].join("\n")
 const error = (lines: number, max = 80) => ({ messageId: "lines", data: { lines, max } })
+const fields = Array.from({ length: 81 }, (_, i) => `field${i}: row.field${i},`).join("\n")
 const languageOptions = { parser: tsParser, ecmaVersion: 2022, sourceType: "module", parserOptions: { ecmaFeatures: { jsx: true } } } as const
 
 test(`fe: HFS_FUNCTION_BUDGET accepts 80 body lines and refuses 81 across function forms`, () => {
@@ -27,6 +28,8 @@ test(`fe: HFS_FUNCTION_BUDGET accepts 80 body lines and refuses 81 across functi
   const tester = canonTester(new RuleTester({ languageOptions, settings: { starci: { hfs } } }))
   tester.run("function-line-budget", functionLineBudget, {
     valid: [
+      { code: `const project = row => ({\n${fields}\n})` },
+      { code: `function project(row) { return {\n${fields}\n} }` },
       { code: `function work() ${body(80)}` },
       { code: `const work = function () ${body(80)}` },
       { code: `const work = () => ${body(80)}` },
@@ -42,6 +45,7 @@ test(`fe: HFS_FUNCTION_BUDGET accepts 80 body lines and refuses 81 across functi
       { code: "declare function work(): void; interface Worker { work(): void }" },
     ],
     invalid: [
+      { code: `const project = row => ({\n${fields}\nvalue: run(row)\n})`, errors: [error(84)] },
       { code: `function work() ${body(81)}`, errors: [error(81)] },
       { code: `const work = function () ${body(81)}`, errors: [error(81)] },
       { code: `const work = () => ${body(81)}`, errors: [error(81)] },

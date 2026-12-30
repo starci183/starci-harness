@@ -188,6 +188,19 @@ test("feature-thin: a feature file of a thin role maps parameters and makes one 
   assert.doesNotThrow(() => {
       tester.run("feature-thin", featureThin, {
           valid: [
+              // The specialized rule owns branches and calls in a decorated CQRS process or transport action.
+              { filename: HANDLER, code: `import { CommandHandler } from "@nestjs/cqrs"
+import { OrderService } from "@modules/domain/order"
+@CommandHandler(Command) class H {
+    constructor(private readonly orders: OrderService) {}
+    process(input: { id: string }) { if (input.id) return this.orders.open(input.id); return this.orders.open(input.id) }
+}` },
+              { filename: RESOLVER, code: `import { Mutation } from "@nestjs/graphql"
+import { CommandBus } from "@nestjs/cqrs"
+class R {
+    constructor(private readonly bus: CommandBus) {}
+    @Mutation(() => String) async place(flag: boolean) { if (flag) await this.bus.execute(new Place()); return this.bus.execute(new Place()) }
+}` },
               // a handler delegates to its injected service once
               { filename: HANDLER, code: door("return this.orders.open(input.orderId)") },
               // a handler over the command bus: `execute` is the one delegating call and `new` is not a call

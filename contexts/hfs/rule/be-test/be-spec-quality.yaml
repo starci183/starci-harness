@@ -1,5 +1,5 @@
 ask: What does BE_SPEC_QUALITY require?
-answer: A spec asserts exact results or state without type escapes, ambient time or environment, builds unit subjects through a compiled testing module with the canon doubles, enters e2e through transport, and never skips, focuses or marks a test todo.
+answer: A service spec supplies the constructor dependencies required by `code/be/test/subject`. Specs prove behavior without source inspection, cast helpers, call-only assertions or skipped tests. An e2e flow exercises production transport and verifies persisted state.
 data:
   code: "BE_SPEC_QUALITY"
   failureCodes: ["BE_SPEC_QUALITY"]
