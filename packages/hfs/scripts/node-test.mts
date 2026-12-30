@@ -7,7 +7,7 @@
 // bare remote die with exit 128).
 // Nothing may hang the run: `--test-timeout` fails a test that outlives STARCI_TEST_TIMEOUT_MS (default 10 minutes, the longest legitimate spec is a
 // real Jest run) and `--test-force-exit` ends a spec process whose tests are done but whose event loop is held open (a child, a socket, a timer left
-// running). Without them `node --test` waits for such a process for ever: managed-prettier.spec.mts held a gate for 50 minutes until its worker was killed.
+// running). Without them `node --test` waits for such a process for ever.
 // A process ended that way must not lose the last tests of its file: spec-end.mts, which spec-temp.mts loads, writes the results at once and turns a file that ended early
 // red, and a file this run was given that never came to its end is red here (SPEC_NOT_ENDED), whatever node itself says of the run.
 // `--group light|heavy` takes one of the two groups of the files the patterns name and `--shard 2/4` one part of that (shard.mts): CI runs the parts on machines of their own.
