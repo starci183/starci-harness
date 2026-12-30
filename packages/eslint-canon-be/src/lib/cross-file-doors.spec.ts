@@ -13,7 +13,7 @@ import plugin from "../index.ts"
 import { declarationsOf, foreignMemo, isNoted, noted, programSourcesOf, sourcesMatching, type ForeignReads, type SourceQuery } from "./foreign.ts"
 import type { RuleModule } from "./rule.ts"
 
-const SRC = path.dirname(fileURLToPath(import.meta.url)).replaceAll("\\", "/")
+const SRC = path.dirname(path.dirname(fileURLToPath(import.meta.url))).replaceAll("\\", "/")
 const DOOR = `${SRC}/lib/foreign.ts`
 const PLANTED = `${SRC}/planted.ts`
 
@@ -23,7 +23,7 @@ const ROADS = new Set(["declarations", "valueDeclaration", "getDeclarations", "d
 const OWN_CACHES = new Map([
     ["lib/schema-values.ts", "CACHE"],
     ["lib/subject-values.ts", "VALUE_OBJECTS"],
-    ["unit-spec.ts", "COMPILED"],
+    ["testing/unit-spec.ts", "COMPILED"],
 ])
 
 const config = ts.parseJsonConfigFileContent(

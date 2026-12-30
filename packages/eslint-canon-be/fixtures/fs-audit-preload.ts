@@ -11,6 +11,6 @@ const load = createRequire(import.meta.url)
 installFsAudit({
     name: "@starci/eslint-canon-be",
     get rules() { return (load("../src/index.ts") as typeof import("../src/index.ts")).rules },
-    get exempt() { return Object.keys((load("../src/project-graph.ts") as typeof import("../src/architecture/project-graph/project-graph.ts")).rules) },
+    get exempt() { return Object.keys((load("../src/architecture/project-graph/project-graph.ts") as typeof import("../src/architecture/project-graph/project-graph.ts")).rules) },
     inputs: crossFileInputs, packageRoot: packageRootOf(import.meta.url), RuleTester, ts,
 })

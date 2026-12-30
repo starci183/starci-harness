@@ -17,7 +17,7 @@ import { declarationsOf, foreignMemo, isNoted, noted, programSourcesOf, type For
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import { typedClassStrings } from "./typed-class-values.ts"
 
-const SRC = path.dirname(fileURLToPath(import.meta.url)).replaceAll("\\", "/")
+const SRC = path.dirname(path.dirname(fileURLToPath(import.meta.url))).replaceAll("\\", "/")
 const DOOR = `${SRC}/lib/foreign.ts`
 const PLANTED = `${SRC}/planted.ts`
 
@@ -25,7 +25,7 @@ const PLANTED = `${SRC}/planted.ts`
 const ROADS = new Set(["declarations", "valueDeclaration", "getDeclarations", "declaration", "getDeclaration", "getSourceFile", "getSourceFiles", "resolveModuleName"])
 /** The caches a module may hold itself: none of them keeps anything the door handed out. */
 const OWN_CACHES = new Map([
-    ["grammar-shim.ts", "packageNames"],
+    ["ui/grammar-shim.ts", "packageNames"],
     ["lib/program-for.ts", "programs"],
 ])
 

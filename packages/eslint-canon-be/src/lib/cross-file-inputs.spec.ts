@@ -17,12 +17,12 @@ import { canonRuleTester, ruleNamed } from "../../fixtures/rule-tester.ts"
 import { fixtureHfs } from "../../fixtures/typed/tester.ts"
 import { hardGrowthLines } from "../../runtime/scripts/lib/line-count.mjs"
 
-const SRC = import.meta.dirname
+const SRC = join(import.meta.dirname, "..")
 
 /** Source files that name the disk or TypeScript's `sys` but read nothing a declaration is needed for, and why. */
 const ACCOUNTED: Readonly<Record<string, string>> = {
     "lib/foreign.ts": "ts.resolveModuleName for a rule, on a specifier of the linted file: module resolution, carried by the import graph (and written down in the note)",
-    "health-ready.ts": "notes every module it follows and every listing it takes through the door (lib/foreign.ts)",
+    "ops/health-ready.ts": "notes every module it follows and every listing it takes through the door (lib/foreign.ts)",
     "lib/schema-values.ts": "notes the sibling it reads through the door",
     "lib/subject-values.ts": "notes the sibling it reads through the door",
 }
@@ -47,7 +47,7 @@ test("every source file that reads the disk is declared or accounted for", () =>
 // builders.ts asks entity tables of any class TypeORM decorates, which no path or word narrows: it waits for that rule to move to HFS
 test("a walk of every source names its sources, but for the one that cannot", () => {
     const walking = sourceFiles().filter((file) => file !== "lib/foreign.ts" && /\bprogramSourcesOf\(/.test(readFileSync(join(SRC, file), "utf8")))
-    assert.deepEqual(walking, ["builders.ts"], "ask lib/foreign.ts for sourcesMatching a query")
+    assert.deepEqual(walking, ["testing/builders.ts"], "ask lib/foreign.ts for sourcesMatching a query")
 })
 
 test("every declaration names a published rule, a real reader and well-formed globs", () => {

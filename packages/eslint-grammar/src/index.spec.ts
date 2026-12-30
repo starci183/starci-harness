@@ -9,7 +9,7 @@ import test, { after } from "node:test"
 import { Linter } from "eslint"
 import type { Rule } from "eslint"
 import { parseYaml } from "@starci/hfs/runtime/engine/yaml.mjs"
-import { gatheredPluginSpec } from "../../eslint-canon-be/fixtures/gathered-plugin.ts"
+import { gatheredPluginSpec, SUPPORT } from "../../eslint-canon-be/fixtures/gathered-plugin.ts"
 import { FE_DECLARATION, fixtureHfs } from "../../eslint-canon-fe/fixtures/typed/tester.ts"
 import { rules as universal } from "../../eslint-canon-fe/src/index.ts"
 import plugin, { lawOwners, recommended, ruleDeclarations, rules, grammarConfig, why } from "./index.ts"
@@ -21,7 +21,10 @@ import { RULE_OWNERSHIP } from "./lib/rule-contract.ts"
  */
 const SOURCE_DIR = dirname(fileURLToPath(import.meta.url))
 const lawFolder = mkdtempSync(join(tmpdir(), "grammar-core-laws-"))
-for (const name of readdirSync(SOURCE_DIR)) {
+for (const file of readdirSync(SOURCE_DIR, { recursive: true, encoding: "utf8" })) {
+  const path = file.replaceAll("\\", "/")
+  if (SUPPORT.has(path.split("/")[0] ?? "")) continue
+  const name = path.slice(path.lastIndexOf("/") + 1)
   // `families.ts` is the registry of family names, not a law
   if (name.endsWith(".ts") && !name.endsWith(".d.ts") && name !== "families.ts") writeFileSync(join(lawFolder, name.replace(/\.ts$/, ".mjs")), "")
 }

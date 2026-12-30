@@ -13,7 +13,7 @@ import plugin from "../index.ts"
 import { declarationsOf, foreignMemo, isNoted, noted, programSourcesOf, type ForeignReads } from "../shared/foreign.ts"
 import type { TSESLint } from "@typescript-eslint/utils"
 
-const SRC = path.dirname(fileURLToPath(import.meta.url)).replaceAll("\\", "/")
+const SRC = path.dirname(path.dirname(fileURLToPath(import.meta.url))).replaceAll("\\", "/")
 const DOOR = `${SRC}/shared/foreign.ts`
 const PLANTED = `${SRC}/planted.ts`
 
@@ -25,7 +25,7 @@ const OWN_CACHES = new Map([
     ["shared/fragment.ts", "analyses"],
     ["shared/owner-source.ts", "roots,origins"],
     ["shared/root-page.ts", "childrenProofs"],
-    ["tokens.ts", "themeCache"],
+    ["surface/tokens.ts", "themeCache"],
 ])
 
 const config = ts.parseJsonConfigFileContent(

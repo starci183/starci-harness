@@ -15,6 +15,9 @@ import test from "node:test"
 /** The order `.sort()` gives without a compare function (UTF-16 code units), spelt out. */
 const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
 
+/** The folders of a side's source that hold no law. */
+export const SUPPORT: ReadonlySet<string> = new Set(["lib", "shared", "types", "fixtures"])
+
 /** Register the gathered-plugin contract against one side's index. */
 export function gatheredPluginSpec({ side, dir, plugin, lawOwners, recommended, ruleDeclarations, rules }: {
   side: string
@@ -27,9 +30,12 @@ export function gatheredPluginSpec({ side, dir, plugin, lawOwners, recommended, 
 }): void {
   const namespace = `starci-${side}`
 
-  /** Every rule module in this axis, by law name: a side's source is `.mjs` or `.ts`, its specs `.spec.*`. */
+  /** Every rule module in this axis, by law name, whatever folder it lies in: a side's source is `.mjs` or `.ts`, its specs `.spec.*`, and what the laws share lies in SUPPORT. */
   const lawModules = (): string[] =>
-    readdirSync(dir)
+    readdirSync(dir, { recursive: true, encoding: "utf8" })
+      .map((file) => file.replaceAll("\\", "/"))
+      .filter((file) => !SUPPORT.has(file.split("/")[0] ?? ""))
+      .map((file) => file.slice(file.lastIndexOf("/") + 1))
       .filter((name) => /\.(mjs|ts)$/.test(name) && !/\.spec\.(mjs|ts)$/.test(name) && !/\.d\.ts$/.test(name) && !/^index\.(mjs|ts)$/.test(name))
       .map((name) => name.replace(/\.(mjs|ts)$/, ""))
       .sort(byCodeUnit)

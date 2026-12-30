@@ -15,7 +15,7 @@ import { RuleTester, type Rule as EslintRule } from "eslint"
 import { crossFileInputs, type CrossFileInput } from "./cross-file-inputs.ts"
 import { rules } from "../index.ts"
 
-const SRC = import.meta.dirname
+const SRC = join(import.meta.dirname, "..")
 
 /** Source files that name the disk or TypeScript's `sys` but read nothing a declaration is needed for, and why. */
 const ACCOUNTED: Readonly<Record<string, string>> = {
