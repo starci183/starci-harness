@@ -4,6 +4,8 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 1.0.87 - 2026-12-30
 
+- Changed: the CLI requires @starci/hfs@6.18.133, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
+
 - Changed: CI of the harness runs the spec files a change reaches and takes the others from the records of the last green run; the heavy spec files of a package run on machines of their own, and a package publishes only when all of them are green.
   App follow-up: none.
 
