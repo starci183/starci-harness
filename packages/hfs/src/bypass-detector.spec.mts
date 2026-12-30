@@ -2,7 +2,7 @@
 // proves: HFS_BYPASS_MARKER
 // No bypass lands unnoticed (a loosening is always red). One marker table (scripts/lib/bypass-markers.mts) serves both readers of a tree as it stands:
 //   - the runtime's loosening-state self-check (scripts/lib/loosening-state.mts, specified by src/loosening-state.spec.mts);
-//   - the product rule HFS_BYPASS_MARKER (scripts/hfs/rules/bypass-markers.mts) and `starci app check --staged` (the pre-commit hook), which judge a tree and the index.
+//   - the product rule HFS_BYPASS_MARKER (scripts/hfs/rules/bypass-markers.mts) and `starci app check --staged`, which judge a tree and the index.
 // The forbidden spellings live in fixtures/loosening/, the declared fixture folder of knowledge/hfs/design-truths.yaml.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
@@ -118,19 +118,4 @@ test(`HFS_BYPASS_MARKER: the tree rule and the staged guard accept a clean front
   const root = stagedRepo(t, { 'fe/src/ok.ts': 'export const ok = 1;\n' });
   assert.deepEqual(bypassMarkerFindings({ repoRoot: root, files: ['fe/src/ok.ts'] }), []);
   assert.deepEqual(hygieneJudge(root, ['fe/src/ok.ts']).findings, []);
-});
-
-test('the pre-commit hook ends on every failing step: the stylelint step cannot be skipped', () => {
-  const hook = fs.readFileSync(new URL('../templates/app/hooks/husky/pre-commit', import.meta.url), 'utf8');
-  // A function the steps read their files from is no step of its own; it may only ask git, so no lint hides in it.
-  const FUNCTION = /^\w+\(\) \{\r?\n[^]*?^\}\r?\n/gmu;
-  for (const [body] of hook.matchAll(FUNCTION)) assert.doesNotMatch(body, /\bstarci\b|\bnp[mx]\b|\beslint\b|\bstylelint\b|\bprettier\b|\|\| *(?:true|:)/u);
-  const commands = hook.replace(FUNCTION, '').split(/\r?\n/).filter((line) => line.trim() && !line.trimStart().startsWith('#') && !line.includes('{{'));
-  const pipelines = commands.join('\n').split(/\n(?=\S)/);
-  assert.ok(pipelines.length >= 6, 'the staged guard, eslint per side, stylelint, prettier');
-  for (const pipeline of pipelines) assert.match(pipeline, /\|\| exit \$\?\s*$/, `${pipeline.split('\n')[0]} ends the hook when it fails`);
-  assert.match(hook, /starci app check --staged \|\| exit/);
-  assert.match(hook, /starci npm exec -- stylelint "\$@"/);
-  assert.doesNotMatch(hook, /if \[ -n "\$styles" \]/);
-  assert.deepEqual(bypassesIn('.husky/pre-commit', hook), [], 'the hook the canon renders holds no bypass of its own');
 });

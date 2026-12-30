@@ -306,7 +306,7 @@ properties:
             repository: {type: string, pattern: '^oci://'}
   gates:
     description: >-
-      Quality gates this app does not run, on every branch and in every runner (starci app check in both envs, the managed pre-commit and pre-push hooks, the release gate and the rendered
+      Quality gates this app does not run, on every branch and in every runner (starci app check in both envs, the managed pre-push hook, the release gate and the rendered
       CI): per gate `{ run: off, reason }`, the reason mandatory. Every gate but hfs and secrets (the harness's own rules, never switched off) may be, and only those
       contexts/lane/data/loosening.yaml optionalGates lists. A gate left out runs; a gate whose reader stays on (test: coverage, codecov, sonar; lint: sonar; coverage: codecov) is refused. An off gate is reported as `off (declared: <reason>)`, never counted as passed. scripts/lib/stack-declaration.mjs
       readGateDeclarations judges it (HFS_GATE_DECLARATION_INVALID); a refused block switches nothing off.

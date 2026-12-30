@@ -94,18 +94,14 @@ test('the release runs the same whole check, and its audit row runs for real sin
   assert.notEqual(coveredBy(gate('lint', ['npm', 'run', 'lint'])), null);
 });
 
-test('git commit keeps the staged guard, which runs every rule a file alone decides', () => {
+test('the staged guard runs every rule a file alone decides', () => {
   const repo = { kind: 'app', profile: 'app' } as never;
   const ids = perFileRules({ repoRoot: os.tmpdir(), repo, resolver: {} as never, inScope: () => true }).map((rule) => rule.id);
   assert.ok(ids.length > 0);
   for (const id of ids) assert.ok(Object.hasOwn(STAGED_FILE_RULES, id), `the per-file rule ${id} has its staged judgement in managed/hygiene.mts STAGED_FILE_RULES`);
 });
 
-test('pre-commit enforces --max-warnings=0 on every side and codegen-graphql drops the blanket eslint-disable header', () => {
-  const preCommit = fs.readFileSync(new URL('../templates/app/hooks/husky/pre-commit', import.meta.url), 'utf8');
-  const eslintLines = preCommit.split(/\r?\n/).filter((line) => line.includes('starci npm exec -- eslint '));
-  assert.equal(eslintLines.length, 3, 'be, fe, and packages eslint lines');
-  for (const line of eslintLines) assert.match(line, /--max-warnings=0/, line);
+test('codegen-graphql drops the blanket eslint-disable header', () => {
   assert.match(fs.readFileSync(new URL('../templates/app/codegen-graphql.mts.partial', import.meta.url), 'utf8'), /disableHeader/);
 });
 

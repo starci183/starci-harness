@@ -349,7 +349,7 @@ is selected) from scratch and writes the refreshed records; never routine. Repea
 and execute it once. Predictions remain diagnostics. CI and an explicit `--gate sonar` also request a server scan (`cache/sonar-scan-family.mts`, R386: the app's
 `sonar-project.properties`, the token from its sealed secrets, the quality gate the server holds for the project, as a `local/<user>` branch or the derived project
 `<projectKey>-local`; a scanner failure or red gate is an error, a missing token, server or permission the warning `CI_PARITY_SONAR_SKIPPED`); Codecov uploads keep their
-existing ownership and verdicts. `app check --staged` remains the separate pre-commit guard. Each family prints `<family>: <full|diff> (<reason>), checked n, reused n;
+existing ownership and verdicts. `app check --staged` remains the separate guard of the staged files, the commit hook of a data repository. Each family prints `<family>: <full|diff> (<reason>), checked n, reused n;
 findings n new, n known, n fixed`. Progress goes to stderr (`--quiet` silences it). The release is `app check --release` : it
 reuses the committed cache while the newest `cache-verify.yml` (`app check --fresh`) is green, and a red or unreadable one
 (`HFS_CHECK_CACHE_VERIFY_LOCKED`) or an explicit `--fresh` runs its `app-check` row as `--fresh` instead of refusing, except that a red verify whose shard verdicts (`--verdict`, uploaded by each shard) show it red only because some
@@ -361,7 +361,7 @@ contexts/lane/lint/branch-profile.yaml): on a profile branch such as `dev` a gat
 report-only and never count, a gate set to `off` does not run, and each prints one notice. A key may be a branch pattern such as `ui/*` (a literal first segment, `*` any characters but `/`, never `release/`), which covers the feature branches merging into `dev`; a branch takes its own entry, else every matching pattern at the stricter mode per gate, and a pattern that matches the default branch is refused. Only `lint`, `sonar` and `codecov` may be lowered, never
 on the default branch (`HFS_BRANCH_PROFILE_INVALID`); a pull request into main runs the full gate. Where lint reports, the lint ratchet refuses a
 commit that adds lint findings to a file it touches (`LINT_RATCHET_RAISED`): over the commits since the base in the lint family, and over the staged
-files against HEAD with `app check --ratchet`, which the managed pre-commit hook runs in place of the staged eslint and stylelint on such a branch.
+files against HEAD with `app check --ratchet`, which no hook runs; it is asked by hand on such a branch.
 `app check --profile` prints the profile; with one `--gate` it prints that gate's mode alone.
 
 A project adds its own laws in its `ext/` folder at the app root (the harness's contexts/lane/lint/own-rules.yaml), declared in `ext/manifest.json` (`starci/project-ext`): `starci app check` runs the machine rules of `ext/rules/hfs/` as hfs findings under each rule's own code and the project programs of `ext/rules/project/` as its `checks` step (`HFS_PROJECT_CHECK_FAILED`, R402), the canon ESLint factories load the rules of `ext/rules/eslint/`, and an extension that declares what is not there, or tries anything but adding a rule, is refused whole (`HFS_EXT_INVALID`, R381). The manifest also declares the slots of a root package (`packages["packages/<name>"]`), which hold its tree like the side slots (R382), and its coverage follows the slots: the coverage bar (`contexts/code/be/test/coverage.yaml`) but its barrels, type files and the slots that opt out with a reason.

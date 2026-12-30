@@ -9,6 +9,7 @@ import type { TestContext } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { HOOK_INPUT_LIMITS, readInput, writeHookOutput } from '../runtime/scripts/guards/hook-io.mjs';
 import { main as pushMain, pushRefusals } from '../runtime/scripts/guards/release-push-gate.mjs';
+import { git } from './helpers/pre-push-fixture.mjs';
 
 const bundledRoot = fileURLToPath(new URL('../runtime/', import.meta.url));
 const hookFiles = [
@@ -141,7 +142,9 @@ test('a Writable callback error and its subsequent error event are contained', a
 test('a complete push ref list retains its allowed branch and protected-main refusal', async (t) => {
   const { root } = fixture(t);
   const zero = '0'.repeat(40);
-  const head = 'a'.repeat(40);
+  git(root, 'init', '-q');
+  git(root, 'commit', '-q', '--allow-empty', '-m', 'first');
+  const head = git(root, 'rev-parse', 'HEAD');
   let stderr = '';
   const output = { write: (chunk: string, done?: () => void) => { stderr += chunk; done?.(); } };
   assert.equal(await pushMain({ stdin: Readable.from([`refs/heads/fixture ${head} refs/heads/fixture ${zero}\n`]), stderr: output, cwd: root }), 0);
@@ -187,7 +190,7 @@ test('a complete main ref list reaches the bundled secret scanner without releas
   const result = pushRefusals({ cwd: root, text: `refs/heads/main ${head} refs/heads/main ${'0'.repeat(40)}\n`, scan: range => {
     calls.push(range);
     return { ok: true, findings: [] };
-  } });
+  }, commits: () => ({ ok: true, findings: [] }) });
   assert.equal(result.length, 1);
   assert.match(result[0] ?? '', /^BRANCH_MAIN_NOT_ON_DEV.*pushes main and dev together/);
   assert.equal(calls.length, 1);

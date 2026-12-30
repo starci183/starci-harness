@@ -1,11 +1,13 @@
 ask: "Which gates run at which moment?"
 rows:
   - when: "`git commit`"
-    then: "the staged guard, which is no level of the check: the rules one file alone decides (secrets, bypass markers, a colour in a canvas generator), and the managed files against their templates"
+    then: "none in an app: it has no commit hook, and a commit is a save. A data repository keeps its guard (`project/data/adapter-guard`)"
+  - when: "any push, before git sends anything"
+    then: "the secret scan of every commit the remote does not hold yet, each by itself: a secret that a later commit removes is published all the same"
   - { when: "the gate of a lane, a push of any branch or tag, a release, CI", then: "the one check: the whole app check against production's rules, over the whole tree, every record that still stands reused" }
   - { when: "the audit and the Sonar server's answer on a person's computer", then: "only when `--gate audit` or `--gate sonar` names them; CI asks them on every push of `dev` and `main`" }
 why: >-
   A record makes a gate cost what changed, so nothing is left out to save time. The audit and the Sonar server ask an outside service, and a service that
-  is down must not stop a landing on `dev`.
-held: ["`packages/hfs/cache/outside-gates.mts`", "`packages/hfs/src/check-one-level.spec.mts`", "`cli/src/command/app/check-run.ts`"]
+  is down must not stop a landing on `dev`. A hook at the commit linted without the records and loaded the whole program for every fifty files, for what the gate judges again.
+held: ["`packages/hfs/runtime/scripts/guards/push-scan.mts`", "`packages/hfs/cache/outside-gates.mts`", "`packages/hfs/src/check-one-level.spec.mts`", "`cli/src/command/app/check-run.ts`"]
 see: [lane/check/whole-check, lane/check/once-per-push]

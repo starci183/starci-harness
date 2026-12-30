@@ -2,6 +2,12 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.130 - 2026-12-30
+
+- Removed: the managed commit hook. An app has one hook, `.husky/pre-push`; an app that still holds `.husky/pre-commit` gets `HFS_MANAGED_FILE_DRIFT`, which asks for its deletion. Lint, format, secrets, bypass markers and managed files were already judged by `starci app check`. App follow-up: delete `.husky/pre-commit`, keep `prepare: husky`.
+- Changed: the push gate scans every commit the remote does not hold yet, each by itself and on any ref, before git sends anything. A secret that one commit adds and a later one removes refuses the push: take it out of the commit that adds it.
+- Changed: `starci app check` judges two things only the commit hook did, over the files a branch adds to its base: `BE_UNIT_SPEC_NOT_STAGED` and `HFS_WORK_AGENT_DATA`. App follow-up: none.
+
 ## 6.18.129 - 2026-12-30
 
 - Changed: HFS no longer judges what a migration drops or keeps, or how a chain is folded into one file; it checks that schema SQL lies in `db/migrations/<name>/`. `DB_MIGRATION_DESTRUCTIVE`, `DB_DESTRUCTIVE_RULING_UNPROVEN`, `DB_BASELINE_SHAPE` and `DB_ARCHIVE_MUTATED` are gone. App follow-up: delete `db.destructiveRulings` and `db.baselineReset` from `hfs.json`, and remove `db/pending/`: move a waiting drop into `db/migrations/<name>/` with a new stamp, or delete it.

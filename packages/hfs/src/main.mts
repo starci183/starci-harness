@@ -36,15 +36,15 @@
 //                                            --side be|fe|packages limits the lint gate to one side or to the root packages (a CI matrix runs one per scope). --out <file> writes every finding of the run as ONE
 //                                            Sonar Generic Issue Import document (engine ids starci-hfs, eslint, stylelint). --fix runs ESLint and stylelint with --fix before the
 //                                            check and is refused unless --gate lint is selected.
-//                                            --staged: the pre-commit guard alone (the managed files against their templates, managed/managed.mts, and managed/hygiene.mts: staged .starcistacks paths, the secrets
+//                                            --staged: the guard of the staged files alone (the managed files against their templates, managed/managed.mts, and managed/hygiene.mts: staged .starcistacks paths, the secrets
 //                                            guard, the bypass guard and the data guard (R400) over every staged file read from the index, a new back-end
 //                                            logic file staged without its unit spec); it takes no other flag.
 //                                            Every run is under the branch profile of the branch it judges (runtime/scripts/hfs/branch-profile.mts, `branches` of
 //                                            .starcistacks/application-stacks.yaml; contexts/lane/lint/branch-profile.yaml): a gate the profile reports runs and records,
 //                                            its findings marked `report` and outside the verdict; an off gate does not run; each prints one notice. Where lint
 //                                            reports, the lint ratchet (lint/ratchet.mts) refuses the commits since the base that add lint findings to a file they touch.
-//                                            --profile prints the profile (with one --gate, only that gate's mode: the word the pre-commit hook reads);
-//                                            --ratchet is the pre-commit lint ratchet over the staged files against HEAD. Both take no other flag.
+//                                            --profile prints the profile (with one --gate, only that gate's mode: one word);
+//                                            --ratchet is the lint ratchet over the staged files against HEAD. Both take no other flag.
 //                                            Exit 1 with any error finding that is not report-only (gate-verdict.mts). The root checks run once and
 //                                            the side checks and the machine once per side, the side folder as their root; every path is app-relative.
 //   starci app scaffold <name> [--cwd <dir>] [--without <side[,side]>] [--contract graphql|rest] [--base-port <n>]  a new app <dir>/<name>/ (<dir> is the global --cwd): the root
@@ -124,7 +124,7 @@ import { gateVerdict } from '../runtime/scripts/hfs/gate-verdict.mjs';
 import { activeProfile, familyModes, offLine, profileLabel, profileNotices, selectedModes, type ActiveProfile } from "../runtime/scripts/hfs/branch-profile.mjs"
 import { PROFILE_GATES } from '../runtime/scripts/lib/stack-declaration.mjs';
 import {  HfsSlotsError, SIDES, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
-import { indexedApp, runWorkHygiene } from '../managed/hygiene.mjs';
+import { branchHygieneFindings, indexedApp, runWorkHygiene } from '../managed/hygiene.mjs';
 import { managedFileFindings } from '../managed/managed.mjs';
 import { STYLE_GLOB, ManagedError, bundledPresets } from '../managed/index.mjs';
 import { emitContractsAsync } from '../emit/contracts.mjs';
@@ -438,7 +438,7 @@ function printCheckOverview(result: Dynamic, out: (text: string) => unknown): vo
 /** What an agent applies by hand for a managed file (managed/difference.mts), set in under its finding. */
 const differenceText = (difference: unknown): string => (typeof difference === 'string' ? `${difference.replace(/\n$/, '').split('\n').map((text) => `      ${text}`).join('\n')}\n` : '');
 
-/** The pre-commit guard: the hygiene of the staged files, then the managed files against their templates. */
+/** The guard of the staged files: their hygiene, then the managed files against their templates. */
 async function stagedGuard({ cwd: repoRoot, stdout: out, presets }: AppIo): Promise<number> {
   const hygiene = await runWorkHygiene({ cwd: repoRoot, out: (text) => out(`${text}\n`) });
   if (!fs.existsSync(path.join(repoRoot, 'hfs.json')) && !indexedApp(repoRoot)) return hygiene;
@@ -614,7 +614,7 @@ async function coverageParity(repoRoot: string, lcov: string): Promise<Dynamic[]
   return withWhy([{ code: 'CI_PARITY_STEP_FAILED', level: 'error', engine: 'test', path: report, message: `starci app coverage verify (the coverage job of the managed CI) refused the lcov the test family merged and judged green (exit ${String(code)}): ${tail}` }], readWhy(skillRoot, ['CI_PARITY_STEP_FAILED']));
 }
 
-/** The flags `check --staged` refuses: it is the pre-commit guard alone, so none of the whole-app pass's options means anything with it. */
+/** The flags `check --staged` refuses: it is the guard of the staged files alone, so none of the whole-app pass's options means anything with it. */
 const STAGED_REFUSES = ['--json', '--fix', '--fresh', '--coverage-from', '--shard', '--side', '--out', '--env', ...GATE_FLAGS] as const;
 
 /** The family a finding belongs to, for naming it when a verified run disagrees with the cache. */
@@ -915,6 +915,9 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     const galleryChanged = changedSince(repoRoot, galleryBase);
     const lost = regionLostFindings({ repoRoot, changed: galleryChanged, base: galleryBase });
     if (lost.length > 0) extra.push(...withWhy(lost as Dynamic[], readWhy(skillRoot, [...new Set(lost.map((finding) => String(finding.code)))])));
+    // What a commit hook would have held of the files the branch brings (managed/hygiene.mts): agent output or a plaintext secret under .starcistacks, a new logic file without its spec.
+    const brought = branchHygieneFindings(repoRoot, galleryChanged, galleryBase);
+    if (brought.length > 0) extra.push(...withWhy(brought.map((finding) => ({ code: finding.code, level: 'error', path: finding.file, message: `${finding.file} ${finding.message}` })) as Dynamic[], readWhy(skillRoot, [...new Set(brought.map((finding) => finding.code))])));
     // the base is stated, so the lane gate (a merge of the lane into origin/dev) and the push gate can be compared: both judge the diff from the merge-base with origin/dev
     if (whole) lines.push(`  gallery coupling: judged ${galleryChanged.length} file(s) changed since ${galleryBase === null ? 'no base (a root commit)' : galleryBase.slice(0, 10)}, ${landing.source}`);
   }
@@ -1007,7 +1010,7 @@ function writeSonarImport({ repoRoot, file, findings, raw, side }: { repoRoot: s
   ]));
 }
 
-/** `--profile`: the branch profile this run is under; with one --gate only that gate's mode (blocking, report or off), the word the managed pre-commit hook reads. */
+/** `--profile`: the branch profile this run is under; with one --gate only that gate's mode (blocking, report or off), one word. */
 function printProfile(opts: Opts, io: AppIo): number {
   const profile = activeProfile(io.cwd, io.env);
   const named = (listFlag(opts, 'gate') ?? []).map((gate) => {
@@ -1038,7 +1041,7 @@ function requireInstall(repoRoot: string, behind = installDifference(repoRoot)):
   if (behind !== null) throw new UsageError(`CHECK_INSTALL_BEHIND: the install is not the one package-lock.json names (${behind}). ${installRemedy(repoRoot)}. No record was read or written`);
 }
 
-/** `--ratchet`: the lint ratchet of the managed pre-commit hook over the staged files against HEAD, on a branch whose profile reports lint (lint/ratchet.mjs). */
+/** `--ratchet`: the lint ratchet over the staged files against HEAD, on a branch whose profile reports lint (lint/ratchet.mjs). */
 async function stagedRatchet(io: AppIo): Promise<number> {
   const profile: ActiveProfile = activeProfile(io.cwd, io.env);
   if (profile.profile === null || profile.modes.lint !== 'report') {
@@ -1293,13 +1296,13 @@ async function checkMain(opts: Opts, io: AppIo): Promise<number> {
   if (files !== undefined) return checkFiles(opts, io, files)
   if (opts.staged === true) {
     const given = STAGED_REFUSES.filter((flag) => opts[flag.slice(2)] !== undefined);
-    if (given.length) throw new UsageError(`starci app check --staged is the pre-commit guard alone and takes no ${given.join(', ')}`);
+    if (given.length) throw new UsageError(`starci app check --staged is the guard of the staged files alone and takes no ${given.join(', ')}`);
     return stagedGuard(io);
   }
   if (opts.profile === true || opts.ratchet === true) {
     const other = Object.keys(opts).filter((key) => key !== 'positional' && key !== 'profile' && key !== 'ratchet' && !(opts.profile === true && (key === 'gate' || key === 'json')));
     if (opts.profile === true && opts.ratchet === true) throw new UsageError('--profile and --ratchet are two verbs of their own; give one');
-    if (other.length > 0) throw new UsageError(`starci app check --${opts.profile === true ? 'profile takes only --gate <gate> and --json' : 'ratchet (the pre-commit lint ratchet) takes no other flag'}; got ${[...other.map((key) => `--${key}`)].join(', ')}`);
+    if (other.length > 0) throw new UsageError(`starci app check --${opts.profile === true ? 'profile takes only --gate <gate> and --json' : 'ratchet (the lint ratchet of the staged files) takes no other flag'}; got ${[...other.map((key) => `--${key}`)].join(', ')}`);
     return opts.profile === true ? printProfile(opts, io) : stagedRatchet(io);
   }
   requireInstall(repoRoot); // Validate the installation before reading any gate records.

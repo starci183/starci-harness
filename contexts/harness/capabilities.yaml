@@ -51,5 +51,3 @@ data:
     scope: [packages/hfs/templates, packages/hfs/managed, packages/hfs/stack, packages/hfs/release]
     marks: ['(?:npx (?:--no-install )?|npm exec -- )eslint\b']
     owners: []
-    known:
-      packages/hfs/templates/app/hooks/husky/pre-commit: lints the staged files with raw eslint per side; run app check --staged --gate lint once it lints a file list

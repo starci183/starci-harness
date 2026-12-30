@@ -1,5 +1,5 @@
 // canon-layout.mts - the layout of the canon Prettier config (@starci/prettier-config) that the code and JSON the renderer computes by
-// itself are written in, so a managed file passes the app's `prettier --check` (HFS_FORMAT, the pre-commit hook) as rendered and formatting it
+// itself are written in, so a managed file passes the app's `prettier --check` (HFS_FORMAT) as rendered and formatting it
 // never makes HFS_MANAGED_FILE_DRIFT. A rendered file is laid out the way Prettier lays it out: a list on one line while the line fits the print width,
 // else one item a line with a trailing comma. src/managed-prettier.spec.mts holds these numbers to the canon config and every managed file to
 // `prettier --check`.

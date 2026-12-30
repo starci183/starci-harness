@@ -7,7 +7,8 @@
 //                     (BRANCH_MAIN_NOT_CHECKED_OUT); the hook runs that check with STARCI_JUDGED_BRANCH=main, so a dev checkout never lends main its branch profile
 //   refs/heads/dev    not deleted, and `main` (local, origin and a main pushed with it) is an ancestor of the pushed dev (BRANCH_DEV_NOT_ON_MAIN)
 //   refs/tags/v*      not deleted and annotated (its message is the release notes); the release definition is judged by `starci app check --release`, which makes the tag
-//   any other ref     allowed (a lane or feature branch, refs/backup/*, a tag that is not a release tag)
+//   any other ref     a lane or feature branch, refs/backup/*, a tag that is not a release tag
+// Whatever the ref, every commit the remote does not hold yet passes the secret scan by itself: a secret that a later commit removes is published all the same.
 // No release record and no L4 row is asked for. A refusal prints `RIGHTS_PUSH_NOT_RELEASE: <ref> is closed: <why>` per ref and exits 1 (the code keeps its name: the hfs rules and the
 // failure-code catalogue cite it; its meaning is "the pre-push gate refused the push"). There is no switch that opens it and no --no-verify.
 import { catFile } from '../api/git/cat-file.mjs';
@@ -18,13 +19,15 @@ import { revParseQuery } from '../api/git/rev-parse-query.mjs';
 import { gitResultOf } from '../lib/git.mjs';
 import { isMain } from '../lib/is-main.mjs';
 import { invocationDir } from '../lib/roots.mjs';
-import { scanRange, type ScanRangeResult } from './push-scan.mjs';
+import { scanCommits, scanRange, type ScanRangeResult } from './push-scan.mjs';
 import { hookErrorMessage, readInput, writeHookOutput, type HookInput, type HookOutput } from './hook-io.mjs';
 
 /** One line of git's pre-push stdin. */
 interface PushedRef { localRef: string; localSha: string; remoteRef: string; remoteSha: string }
 /** The secret scan of a range (a spec injects its own). */
 export type RangeScan = (range: { cwd: string; from: string; to: string }) => ScanRangeResult;
+/** The secret scan of the commits a push brings (a spec injects its own). */
+export type CommitScan = (range: { cwd: string; to: string; known: readonly string[] }) => ScanRangeResult;
 
 export const REFUSAL_CODE = 'RIGHTS_PUSH_NOT_RELEASE';
 /** contexts/lane/branch/app-branches.yaml: main moves only to a commit on dev, dev always contains main, and a main push is judged on the commit it moves. */
@@ -53,7 +56,7 @@ const commitOf = (cwd: string, ref: string): string | null => {
 };
 
 /** What one push carries besides the ref being judged: the remote it goes to and every pushed ref's local commit. */
-interface PushContext { remote: string; pushed: Map<string, string> }
+interface PushContext { remote: string; pushed: Map<string, string>; named: boolean }
 
 /** The `dev` the remote holds at this moment, asked of the remote: its commit, brought here; null when it has no `dev`; an Error when it cannot be read. */
 function remoteDev(cwd: string, remote: string): string | null | Error {
@@ -93,15 +96,26 @@ function devRefusal(cwd: string, { remoteRef, localSha }: PushedRef, context: Pu
   return behind.length === 0 ? null : refuse(remoteRef, `dev does not contain ${behind.join(' and ')}: dev is always at or ahead of main and the two never diverge (merge main into dev, or fast-forward dev to it, then push)`, DEV_NOT_ON_MAIN);
 }
 
-/** The secret-scan refusal of the pushed range, or null when it is clean. A finding names the file, line and pattern, never the value. */
-function scanRefusal(cwd: string, { localSha, remoteSha }: Pick<PushedRef, 'localSha' | 'remoteSha'>, scan: RangeScan): string | null {
-  const result = scan({ cwd, from: ZERO.test(remoteSha) ? EMPTY_TREE : remoteSha, to: localSha });
+/** What a scan of `subject` refuses, or null when it is clean. A finding names the file, line and pattern, never the value. */
+function scanWords(result: ScanRangeResult, subject: string, remedy: string): string | null {
   if (result.ok) return null;
-  if (result.error) return `the secret scan of the pushed range could not run (${result.error}), so it cannot be called clean`;
+  if (result.error) return `the secret scan of ${subject} could not run (${result.error}), so it cannot be called clean`;
   const where = (f: { file: string | null; line: number | null; pattern: string }): string => [f.line ? `${f.file}:${f.line}` : f.file, f.pattern].join(' ');
   const found = result.findings.slice(0, LISTED).map(where).join('; ');
   const more = result.findings.length > LISTED ? '; ...' : '';
-  return `the secret scan found ${result.findings.length} candidate(s) in the pushed range: ${found}${more} (remove or encrypt them, then commit again)`;
+  return `the secret scan found ${result.findings.length} candidate(s) in ${subject}: ${found}${more} (${remedy})`;
+}
+
+const scanRefusal = (cwd: string, { localSha, remoteSha }: Pick<PushedRef, 'localSha' | 'remoteSha'>, scan: RangeScan): string | null =>
+  scanWords(scan({ cwd, from: ZERO.test(remoteSha) ? EMPTY_TREE : remoteSha, to: localSha }), 'the pushed range', 'remove or encrypt them, then commit again');
+
+/** The refusal of a ref whose new commits hold a secret: those no branch of the named remote holds, or, of a remote pushed to by its address, those after the commit it has. */
+function commitsRefusal(cwd: string, { remoteRef, localSha, remoteSha }: PushedRef, scan: CommitScan, { remote, named }: PushContext): string | null {
+  if (ZERO.test(localSha)) return null;
+  const held = !ZERO.test(remoteSha) && commitOf(cwd, remoteSha) !== null ? [remoteSha] : [];
+  const words = scanWords(scan({ cwd, to: localSha, known: [...(named ? [`--remotes=${remote}`] : []), ...held] }), 'the commits it brings',
+    'take it out of the commit that adds it: a later commit that removes it leaves it in the history. A value that was pushed before counts as leaked: replace it');
+  return words === null ? null : refuse(remoteRef, words);
 }
 
 function mainRefusal(cwd: string, pushedRef: PushedRef, scan: RangeScan, context: PushContext): string | null {
@@ -118,15 +132,17 @@ function tagRefusal(cwd: string, { remoteRef, localSha }: PushedRef): string | n
   return kind === 'tag' ? null : refuse(remoteRef, 'a release tag is annotated: its message is the release notes');
 }
 
-/** The refusal lines for the pushed refs `text` (git's pre-push stdin) of the repository at `cwd`: [] when every ref may move. `scan` is the secret scan (a seam). */
-export function pushRefusals({ text, cwd, scan = scanRange, remote }: { text: unknown; cwd: string; scan?: RangeScan; remote?: string | undefined }): string[] {
+/** The refusal lines for the pushed refs `text` (git's pre-push stdin) of the repository at `cwd`: [] when every ref may move. `scan` and `commits` are the secret scans (seams). */
+export function pushRefusals({ text, cwd, scan = scanRange, commits = scanCommits, remote }: { text: unknown; cwd: string; scan?: RangeScan; commits?: CommitScan; remote?: string | undefined }): string[] {
   const refs = parseLines(text);
-  const context: PushContext = { remote: remote !== undefined && REMOTE_NAME.test(remote) ? remote : 'origin', pushed: new Map(refs.map((ref) => [ref.remoteRef, ref.localSha])) };
+  const named = remote !== undefined && REMOTE_NAME.test(remote);
+  const context: PushContext = { named, remote: named ? remote : 'origin', pushed: new Map(refs.map((ref) => [ref.remoteRef, ref.localSha])) };
   return refs.flatMap((ref) => {
     let line: string | null = null;
     if (ref.remoteRef === MAIN_REF) line = mainRefusal(cwd, ref, scan, context);
     else if (ref.remoteRef === DEV_REF) line = devRefusal(cwd, ref, context);
     else if (RELEASE_TAG_REF.test(ref.remoteRef)) line = tagRefusal(cwd, ref);
+    line ??= commitsRefusal(cwd, ref, commits, context);
     return line ? [line] : [];
   });
 }

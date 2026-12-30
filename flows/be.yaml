@@ -47,7 +47,7 @@ steps:
   - do: "format, lint and typecheck what you touched, never the whole app: `starci npm exec --kind eslint -- prettier --write <files>` in the root of the app, then in `be/` `starci npm
       exec -- eslint <files>` and `starci npm exec -- tsc --noEmit -p tsconfig.json`; for a file of `packages/` the last two in the root of the app, with `-p packages/<name>`. Types have
       no form for single files, so it is the `tsconfig.json` they belong to. You edited one of the app's own packages: whoever imports it sees that only once it is built, which the
-      commit hook and the gate do; what is red only for that, they judge"
+      gate does; what is red only for that, it judges"
   - do: "it has to be seen before it lands: `starci npm run build:be --kind build`, then, with the environment and the port of its own that `lane/stack/api-before-landing` names, `starci
       lane lock stack -- node <the built main.js of the api>`, and only as long as you look"
   - run: starci app emit

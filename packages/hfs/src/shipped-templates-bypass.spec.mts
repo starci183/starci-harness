@@ -36,7 +36,8 @@ const shippedFiles = (fs.readdirSync(TEMPLATES_DIR, { recursive: true }) as stri
 
 test('the inventory reads the templates the renderer reads: every managed target, the husky hooks and the workflows among them', () => {
   assert.ok(managed.length >= 100, `${managed.length} managed targets`);
-  for (const where of ['.husky/pre-commit', '.husky/pre-push', '.github/workflows/ci.yml']) assert.ok(managed.some((target) => target.where === where), where);
+  for (const where of ['.husky/pre-push', '.github/workflows/ci.yml']) assert.ok(managed.some((target) => target.where === where), where);
+  assert.ok(!managed.some((target) => target.where === '.husky/pre-commit'), 'an app has no commit hook');
   for (const { template } of managed) assert.ok(shippedFiles.includes(template), template);
 });
 

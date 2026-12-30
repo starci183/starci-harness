@@ -87,7 +87,7 @@ test('staged checks cannot combine gate selection, fresh or whole-check modifier
   for (const argv of [['--gate', 'hfs'], ['--fresh'], ['--json'], ['--shard', '1/2'], ['--coverage-from', 'report.lcov']]) {
     const result = await probe(t, ['--staged', ...argv]);
     assert.equal(result.code, 2);
-    assert.match(result.err, /pre-commit guard alone/);
+    assert.match(result.err, /guard of the staged files alone/);
     assert.deepEqual(result.calls, []);
     assert.deepEqual(result.files, []);
   }

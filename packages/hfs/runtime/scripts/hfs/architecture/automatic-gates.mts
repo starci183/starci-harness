@@ -264,7 +264,7 @@ const withoutComments = (text: string) => text.split('\n').filter(line => !/^\s*
 const hasProjects = (state: GateState): boolean => state.jestConfig !== null && state.tree.hasFile(state.jestConfig);
 
 function inspectHooks(state: GateState) {
-  for (const hook of ['.husky/pre-commit', '.husky/pre-push']) {
+  for (const hook of ['.husky/pre-push']) {
     const text = readTextFile(state.root, hook);
     if (text === null) continue;
     const body = withoutComments(text);

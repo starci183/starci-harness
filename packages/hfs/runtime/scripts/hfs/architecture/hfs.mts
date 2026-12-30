@@ -157,13 +157,13 @@ function hooksPathNotRedirected({ root, finding }: { root: string; finding: Find
   const value = String(set.stdout ?? '').trim();
   if (!value) return { status: 'checked' };
   if (!HUSKY_HOOKS_PATH.test(value.replaceAll('\\', '/'))) {
-    finding('HFS_HOOKS_PATH_REDIRECTED', '.git/config', `core.hooksPath is set to ${value} in this clone. Unset it (git config --local --unset core.hooksPath) and let husky own the hooks; a redirected path skips the pre-commit and pre-push gates.`);
+    finding('HFS_HOOKS_PATH_REDIRECTED', '.git/config', `core.hooksPath is set to ${value} in this clone. Unset it (git config --local --unset core.hooksPath) and let husky own the hooks; a redirected path skips the pre-push gate.`);
     return { status: 'checked' };
   }
   const hooks = hooksDirState(root, value);
   if (hooks.state !== 'installed') {
     const what = ({ missing: 'does not exist', empty: 'holds no installed hook (husky never ran here)', unreadable: `cannot be read (${hooks.state === 'unreadable' ? hooks.error : undefined})` } as Record<string, string>)[hooks.state];
-    finding('HFS_HOOKS_NOT_INSTALLED', value, `core.hooksPath is ${value}, but that folder ${what} in this checkout, so git runs no pre-commit or pre-push gate and a commit skips lint and specs. Install the hooks before committing: run \`npm ci\` at the app root (its \`prepare\` script is the app's hook installer), or \`npm run prepare\` after an install with --ignore-scripts, which alone never installs them.`);
+    finding('HFS_HOOKS_NOT_INSTALLED', value, `core.hooksPath is ${value}, but that folder ${what} in this checkout, so git runs no pre-push gate and a push goes unjudged. Install the hooks before committing: run \`npm ci\` at the app root (its \`prepare\` script is the app's hook installer), or \`npm run prepare\` after an install with --ignore-scripts, which alone never installs them.`);
   }
   return { status: 'checked', hooks: hooks.state };
 }

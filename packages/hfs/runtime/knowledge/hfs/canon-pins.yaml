@@ -209,7 +209,7 @@ pins:
     source: packages/steps/package.json
     why: 'ordered steps of one run on one machine, kept in a file, for a command-line program that must go on where it was cut; no database and no queue. Reached only through platform/steps (R90).'
   '@starci/hfs':
-    version: 6.18.129
+    version: 6.18.130
     group: starci
     install: registry
     side: both
@@ -275,7 +275,7 @@ pins:
     version: 9.1.7
     group: tooling
     side: both
-    why: the managed git hooks of the app root (pre-commit, pre-push); the reference app declares ^9.1.7 and resolves 9.1.7.
+    why: the managed git hook of the app root (pre-push); the reference app declares ^9.1.7 and resolves 9.1.7.
   ts-node-dev:
     version: 2.0.0
     group: tooling

@@ -239,7 +239,7 @@ test('on dev the hfs and secrets findings still block', async (t) => {
   }
 });
 
-test('lint off on dev does not run lint and says so; --profile prints the profile and the mode word the pre-commit hook reads', async (t) => {
+test('lint off on dev does not run lint and says so; --profile prints the profile and the mode word', async (t) => {
   const app = scratchApp(t, 'dev', 'branches:\n  dev:\n    gates:\n      lint: off\n');
   const calls: { texts: number }[] = [];
   let linted = 0;
@@ -268,10 +268,10 @@ test('the ratchet explains missing records only when a file needed lint', async 
   assert.match(changed.stdout, /1 linted \(no matching clean record for the index and current inputs\)/u);
 });
 
-test('the ratchet: touching a dirty file without adding findings passes, adding one fails, a new file with a finding fails (pre-commit and range)', async (t) => {
+test('the ratchet: touching a dirty file without adding findings passes, adding one fails, a new file with a finding fails (staged and range)', async (t) => {
   const app = scratchApp(t, 'dev');
   const stage = (file: string, text: string): void => { fs.writeFileSync(path.join(app.root, file), text); app.git('add', file); };
-  // pre-commit: the staged files against HEAD
+  // --ratchet: the staged files against HEAD
   stage('be/src/dirty.ts', 'export const a = "BAD";\nexport const b = "BAD";\nexport const c = 2;\n');
   const kept = await check(app, ['--ratchet']);
   assert.equal(kept.exit, 0, kept.stdout);
