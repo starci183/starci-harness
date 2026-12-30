@@ -66,7 +66,8 @@ test('a merge is scanned for what it writes by hand, and the first commit of a r
   git(repo.root, 'checkout', '-q', '-b', 'side', 'dev');
   commit(repo, 'b.ts', 'side\n');
   git(repo.root, 'checkout', '-q', 'lane/x');
-  assert.notEqual(spawnSync('git', ['merge', '--no-commit', 'side'], { cwd: repo.root, windowsHide: true }).status, 0, 'the two sides conflict');
+  const merge = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t.t', 'merge', '--no-commit', 'side'], { cwd: repo.root, encoding: 'utf8', windowsHide: true });
+  assert.equal(merge.status, 1, `the two sides conflict: ${merge.stderr}`);
   const merged = commit(repo, 'b.ts', SECRET);
   const known = [`${merged}^1`, `${merged}^2`];
   assert.deepEqual(scanCommits({ cwd: repo.root, to: merged, known }).findings.map((finding) => finding.file), ['b.ts']);

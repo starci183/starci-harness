@@ -1,17 +1,6 @@
-// gallery.mts - `app-gallery-missing`: every app source repository carries the screenshot gallery (contexts/media/gallery/app.yaml, contexts/media/gallery/explain-regions.yaml). The files are managed
-// (the managed templates render them, slot app.gallery); this rule judges the facts the gallery stands on, with the values of `ruleParams.gallery`:
-//   HFS_APP_GALLERY_MISSING        the gallery folder, or one of its managed files, is absent: run `starci app check` and apply what it shows;
-// and the explanation every page carries (`<pages>/<area>/<screen>/explain.md`, read from the work tree because the shots are never tracked):
-//   HFS_APP_GALLERY_EXPLAIN_MISSING    a page folder has shots and no explain.md;
-//   HFS_APP_GALLERY_FRONT_MATTER       the explain.md front matter lacks `title`, `route` or `area`, or names another area than its folder (a warning);
-//   HFS_APP_GALLERY_SCREEN_FILE        a screen folder holds a file or folder other than 1440.png, 390.png, explain.md and links.json (a state or an agent is its own folder);
-//   HFS_APP_GALLERY_LINKS              a links.json, the flows.json or the routes.json is malformed or names a screen folder or a route that does not exist;
-//   HFS_APP_GALLERY_SCREEN_INVALID     a screen.yaml is not the schema of contexts/media/screen-record/fields.yaml (schema 2, with the place of each region, contexts/ui/structure/fold/part-place.yaml);
-//   HFS_APP_GALLERY_REGION_LOST        a changed schema 2 screen.yaml drops a region its base version had (rules/gallery-coupling.mts, which has the base);
-// and the coverage of the front end (contexts/media/gallery/route-coverage.yaml), judged from the explain.md files alone (the shots are local evidence):
-//   HFS_APP_GALLERY_ROUTE_MISSING      a `page.tsx` route of the front end has no screen folder whose explain.md `route` matches it and is not excluded in gallery/routes.json:
-//                                       blocks in `--env prod`, reported in `--env local` (the code is localOnly);
-// and the drawings made earlier (contexts/media/canvas/severity.yaml, rules/gallery-design.mts): HFS_APP_GALLERY_DESIGN_MANIFEST, _PAGE_MISSING, _SHOT_MISSING, _SHOT_STALE.
+// gallery.mts - `app-gallery-missing`: the site for live shapes or the app's gallery of screens (contexts/media/gallery/app.yaml).
+// The site files, screen records, links and exclusions are checked here. Shape records, designs and lost regions have their own passes.
+// Route coverage reads both shapes and screens. A missing route is a local reminder (check-env.mts), an ambiguous route a separate finding.
 import fs from 'node:fs';
 import path from 'node:path';
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
@@ -114,11 +103,7 @@ export function screenRouteKeys(repoRoot: string, params: GalleryParams, screens
   return { keys, ambiguous };
 }
 
-/**
- * Findings of the coverage (contexts/media/gallery/route-coverage.yaml): every `page.tsx` route of the front end has a screen folder whose explain.md `route` matches it, or a reasoned exclusion in
- * `gallery/routes.json`. A missing screen is HFS_APP_GALLERY_ROUTE_MISSING (`local`: report-only in `--env local`, an error in `--env prod`); an unreadable `routes.json`
- * and an exclusion of a route the front end does not have are HFS_APP_GALLERY_LINKS.
- */
+/** Each page route needs a record or a reasoned exclusion in the gallery's routes.json (contexts/media/gallery/route-coverage.yaml). */
 function routeFindings(repoRoot: string, params: GalleryParams, screens: readonly GalleryScreen[]) {
   const routes = feRoutes(repoRoot);
   if (routes.length === 0) return [];
@@ -141,7 +126,7 @@ function routeFindings(repoRoot: string, params: GalleryParams, screens: readonl
   for (const entry of ambiguous) findings.push(found('HFS_APP_GALLERY_ROUTE_AMBIGUOUS', entry.file, `the screen ${entry.id} shows ${entry.route}, which the apps ${entry.apps.join(' and ')} both serve: set \`app\` in its record to the one it shows (contexts/media/gallery/route-app.yaml)`, { local: true }));
   for (const route of routes) {
     if (covered.has(route.key) || excluded.has(route.key)) continue;
-    findings.push(found('HFS_APP_GALLERY_ROUTE_MISSING', route.file, `the route ${route.route} of ${route.app} is in no record of the gallery: write the shape.yaml beside its page whose \`at\` is ${route.route}, or declare the route in ${file} with a reason (a developer-only route); a warning in --env local, an error in --env prod (contexts/media/gallery/route-coverage.yaml)`, { local: true }));
+    findings.push(found('HFS_APP_GALLERY_ROUTE_MISSING', route.file, `the route ${route.route} of ${route.app} is in no record of the gallery: write the shape.yaml beside its page whose \`at\` is ${route.route}, or declare the route in ${file} with a reason (a developer-only route) (contexts/media/gallery/route-coverage.yaml)`, { local: true }));
   }
   return findings;
 }
@@ -219,7 +204,7 @@ export function appGalleryFindings({ repoRoot, repo, isRoot, inScope = () => tru
   const missing = files.filter((file) => readText(repoRoot, at(file)) === null);
   if (missing.length > 0) {
     const how = base === null ? 'declare environments.dev/<stack>.local.basePort in .starcistacks/application-stacks.yaml (`stacks-base-port-undeclared`), then run `starci app check` and apply what it shows' : `write the files \`starci app check\` shows (the gallery serves on port ${port})`;
-    findings.push(found('HFS_APP_GALLERY_MISSING', `${dir}/`, `the app has no gallery (missing ${missing.map(at).join(', ')}): every app source repository carries ${dir}/, ${screened ? `a Vite app that shows ${params.pages}/<area>/<page>/ (contexts/media/gallery/old-screens.yaml)` : 'the site that draws every shape live from the code (contexts/media/gallery/app.yaml)'}; ${how}`));
+    findings.push(found('HFS_APP_GALLERY_MISSING', `${dir}/`, `the app has no gallery (missing ${missing.map(at).join(', ')}): the front end needs ${dir}/, ${screened ? `a Vite app that shows ${params.pages}/<area>/<page>/ (contexts/media/gallery/old-screens.yaml)` : 'the site that draws every shape live from the code (contexts/media/gallery/app.yaml)'}; ${how}`));
   }
   findings.push(...explainFindings(repoRoot, params, inScope));
   // No gallery at all is one finding (HFS_APP_GALLERY_MISSING), not one per route.

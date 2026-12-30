@@ -8,6 +8,7 @@
 //                                                    would run, read from the ledger of each declared database, starci_migrations."<name>"); error, naming the files and the command that applies them;
 //   dead-letter-repeat   STACK_DEAD_LETTER_REPEAT    a queue or job that dead-lettered more than once in the last 24 hours of the api log of the environment
 //                                                    (<state base>/stack/<project>/<env>/logs/api.log); error, naming the queue, the job and the last error message.
+// A lane's checkout does not run dev (contexts/lane/worktree/lane.yaml). Its shared dev diagnostics are warnings, with the lane's migrations listed separately.
 // All are read-only and never cached (a cache of live state is a lie). A stack that is not up is not judged: there is nothing live to read, and the check says so in one line.
 // The database is reached the way the deploy reaches its own: `docker exec` in the db container with the credentials the container holds (no custody is opened, no value is read).
 import { declaredUnits } from '../runtime/scripts/lib/stack-units.mjs';
@@ -81,12 +82,32 @@ export async function pendingMigrations(ctx: StackContext, local: LocalConfig): 
   return { files, directory: 'db/migrations' };
 }
 
-/** The finding for the pending files of one environment, or none. */
-function pendingFinding(local: LocalConfig, pending: { files: string[]; directory: string }): LiveFinding[] {
+/** The pending files of one environment, separating a lane's changes from the rest of the shared stack. */
+function pendingFindings(local: LocalConfig, pending: { files: string[]; directory: string }, laneChanges: ReadonlySet<string> | undefined): LiveFinding[] {
+  if (!laneChanges) return pendingFinding(local, pending);
+  const changed: string[] = [];
+  const other: string[] = [];
+  for (const file of pending.files) {
+    const group = laneChanges.has(`${pending.directory}/${file}`) ? changed : other;
+    group.push(file);
+  }
+  return [
+    ...pendingFinding(local, { ...pending, files: changed }, 'changed in this lane'),
+    ...pendingFinding(local, { ...pending, files: other }, 'outside this lane'),
+  ];
+}
+
+/** One finding per nonempty group. Only the dev checkout can bring the shared stack up to date. */
+function pendingFinding(local: LocalConfig, pending: { files: string[]; directory: string }, group?: string): LiveFinding[] {
   if (pending.files.length === 0) return [];
   const shown = pending.files.length > 8 ? `${pending.files.slice(0, 8).join(', ')} and ${String(pending.files.length - 8)} more` : pending.files.join(', ');
+  const file = `${pending.directory}/${pending.files[0] as string}`;
+  if (group) return [{
+    code: PENDING_MIGRATIONS, level: 'warning', path: file,
+    message: `the shared dev database of ${local.env} has not applied ${String(pending.files.length)} migration file(s) ${group}: ${shown}. Check the dev stack from its own checkout.`,
+  }];
   return [{
-    code: PENDING_MIGRATIONS, level: 'error', path: `${pending.directory}/${pending.files[0] as string}`,
+    code: PENDING_MIGRATIONS, level: 'error', path: file,
     message: `the dev database of ${local.env} (${local.database?.name ?? 'db'}) has not applied ${String(pending.files.length)} migration file(s) the repository holds: ${shown}; a code path that needs them fails at run time with a check or relation error. Apply them with \`starci app stack up --env ${local.env} --execute\` (it runs \`starci app db migrate\` on this database and records the receipt)`,
   }];
 }
@@ -151,12 +172,14 @@ export function deadLetterRepeats(file: string, now: number, windowMs: number = 
 }
 
 /** The dead-letter finding(s) of one environment, with the path of its log. */
-function deadLetterFindings(ctx: StackContext, local: LocalConfig, now: number): { findings: LiveFinding[]; line: string } {
+function deadLetterFindings(ctx: StackContext, local: LocalConfig, now: number, inLane: boolean): { findings: LiveFinding[]; line: string } {
   const file = logFile(stateOf(ctx, local), 'api');
   const display = `state/stack/${local.project}/${local.env}/logs/api.log`;
   const repeats = deadLetterRepeats(file, now);
   if (repeats === null) return { findings: [], line: `  live ${local.env}: dead-letter-repeat not judged, no api log at ${display}` };
-  const findings = repeats.findings.map((finding) => ({ ...finding, path: display }));
+  const findings: LiveFinding[] = repeats.findings.map((finding) => ({
+    ...finding, path: display, level: inLane ? 'warning' : finding.level,
+  }));
   return { findings, line: `  live ${local.env}: dead-letter-repeat ${findings.length === 0 ? 'clean' : `${String(findings.length)} queue(s) repeat`} (${String(repeats.read)} dead letter(s) in the last 24 hours of ${display})` };
 }
 
@@ -176,7 +199,7 @@ export function baseOverlapFindings(ctx: Pick<StackContext, 'env'>, local: Local
 }
 
 /** The live checks over every dev environment of the app: the base port overlap of each, then, where it declares a database, its pending migrations and dead letters; a stack that is not up is reported in one line, never as a finding. */
-export async function liveStateFindings({ ctx, repoRoot, peers }: { ctx: StackContext; repoRoot: string; peers?: () => PeerBase[] }): Promise<LiveResult> {
+export async function liveStateFindings({ ctx, repoRoot, peers, laneChanges }: { ctx: StackContext; repoRoot: string; peers?: () => PeerBase[]; laneChanges?: ReadonlySet<string> | undefined }): Promise<LiveResult> {
   const result: LiveResult = { findings: [], lines: [] };
   for (const env of liveEnvironments(repoRoot)) {
     let local: LocalConfig;
@@ -186,16 +209,16 @@ export async function liveStateFindings({ ctx, repoRoot, peers }: { ctx: StackCo
     if (!local.database) continue;
     try {
       const pending = await pendingMigrations(ctx, local);
-      if (pending === null) result.lines.push(`  live ${env}: pending-migrations not judged, the ${local.database.service} service is not running (starci app stack up --env ${env} --execute)`);
+      if (pending === null) result.lines.push(`  live ${env}: pending-migrations not judged, the ${local.database.service} service is not running`);
       else {
-        result.findings.push(...pendingFinding(local, pending));
+        result.findings.push(...pendingFindings(local, pending, laneChanges));
         result.lines.push(`  live ${env}: pending-migrations ${pending.files.length === 0 ? 'none pending' : `${String(pending.files.length)} pending`}`);
       }
     } catch (error) {
       result.findings.push({ code: PENDING_MIGRATIONS, level: 'warning', path: STACKS_DIR, message: `the dev database of ${env} could not be compared with the migration files: ${firstLine((error as Error).message)}` });
       result.lines.push(`  live ${env}: pending-migrations could not read the database`);
     }
-    const dead = deadLetterFindings(ctx, local, ctx.now());
+    const dead = deadLetterFindings(ctx, local, ctx.now(), laneChanges !== undefined);
     result.findings.push(...dead.findings);
     result.lines.push(dead.line);
   }

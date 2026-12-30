@@ -722,7 +722,7 @@ const RETURNING_FILES = {
     ...databaseFiles,
     ...entityFiles("stock", "stock_items", "  @Column({ name: 'qty', type: 'int' }) qty!: number;\n"),
     // wrapped in a CTE, INSERT ... RETURNING, no RETURNING, a RETURNING-looking string and comment, and an upsert whose DO UPDATE is not the statement verb
-    "src/modules/domain/stock/persistence/stock.sql.ts": `import { sql } from '../../../platform/database';
+    "src/tests/world/stock.sql.ts": `import { sql } from '../../modules/platform/database';
 export const RELEASE = sql\`WITH changed AS (UPDATE stock_items SET qty = qty + $2 WHERE id = $1 RETURNING id, qty) SELECT id, qty FROM changed\`;
 export const PURGE = sql\`WITH gone AS (DELETE FROM stock_items WHERE id = $1 RETURNING id) SELECT id FROM gone\`;
 export const ADD = sql\`INSERT INTO stock_items (id, qty) VALUES ($1, $2) RETURNING id\`;
@@ -731,7 +731,7 @@ export const NOTE = sql\`UPDATE stock_items SET qty = 0 WHERE id = $1 /* RETURNI
 export const UPSERT = sql\`INSERT INTO stock_items (id, qty) VALUES ($1, $2) ON CONFLICT (id) DO UPDATE SET qty = EXCLUDED.qty RETURNING id\`;
 `,
     // an UPDATE and a DELETE returning rows directly, and the second of two statements
-    "src/modules/domain/stock/persistence/stock-bad.sql.ts": `import { sql } from '../../../platform/database';
+    "src/tests/world/stock-bad.sql.ts": `import { sql } from '../../modules/platform/database';
 export const TAKE = sql\`UPDATE stock_items SET qty = qty - $2 WHERE id = $1 RETURNING id, qty\`;
 export const DROP = sql\`DELETE FROM stock_items WHERE id = $1 RETURNING id\`;
 export const TWO = sql\`SELECT 1; UPDATE stock_items SET qty = 0 WHERE id = $1 RETURNING id\`;
@@ -742,8 +742,8 @@ test("sql-returning: a CTE-wrapped RETURNING, an INSERT RETURNING and plain writ
     const f = projectFixture({ files: RETURNING_FILES })
     t.after(f.cleanup)
     f.tester.run("sql-returning", ruleNamed(rules, "sql-returning"), {
-        valid: valid(f, RETURNING_FILES, ["src/modules/domain/stock/persistence/stock.sql.ts"]),
-        invalid: [...invalid(f, RETURNING_FILES, { "src/modules/domain/stock/persistence/stock-bad.sql.ts": [2, 3, 4] })],
+        valid: valid(f, RETURNING_FILES, ["src/tests/world/stock.sql.ts"]),
+        invalid: [...invalid(f, RETURNING_FILES, { "src/tests/world/stock-bad.sql.ts": [2, 3, 4] })],
     })
 })
 

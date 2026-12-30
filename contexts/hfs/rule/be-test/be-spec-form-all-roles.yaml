@@ -1,5 +1,5 @@
 ask: What does BE_SPEC_FORM_ALL_ROLES require?
-answer: Every declared logic role has a unit spec in the canon form, its subject obtained from a compiled testing module, except value roles whose spec parses the value directly.
+answer: A logic-role unit spec constructs its subject as `code/be/test/subject` specifies, uses the kit doubles and asserts concrete outcomes. `hfs/rule/be-test/be-test-topology` owns placement.
 data:
   code: "BE_SPEC_FORM_ALL_ROLES"
   failureCodes: ["BE_SPEC_FORM_ALL_ROLES"]

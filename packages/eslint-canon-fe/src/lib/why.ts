@@ -111,8 +111,8 @@ export const why = {
   },
   "single-commit-per-render": {
     code: "FE_SINGLE_COMMIT_PER_RENDER",
-    en: "`<file>` renders more than one variant=\"primary\" Button in the same component render path.",
-    fix: "Keep the one main action primary; every other command is border (the default) and a destruction danger.",
+    en: "`<file>` renders more than one variant=\"primary\" Button in the same active view.",
+    fix: "Keep the main action of each view primary. A modal trigger counts in the view that opens it.",
   },
   "no-commit-in-collection-item": {
     code: "FE_NO_COMMIT_IN_COLLECTION_ITEM",

@@ -2,6 +2,7 @@
 // proves: STACK_PENDING_MIGRATIONS
 // proves: STACK_DEAD_LETTER_REPEAT
 // proves: STACK_DEAD_LETTER_REPEAT
+// In a lane, the shared dev environment is reported as warnings.
 // `stack-pending-migrations` and `stack-dead-letter-repeat` (stack/local-live-checks.mts, contexts/project/dev-stack/live-checks.yaml): `starci app check --env local` reads the running dev stack. The migration files the dev database has
 // not applied are an error naming the files and the command that applies them; a queue or job that dead-lettered more than once in the last 24 hours of the api log is an
 // error naming the queue, the job and the last message. A stack that is not up, or a log that is not there, is not judged, and nothing is asked of a stack with no database.
@@ -119,6 +120,25 @@ function writeLog(root: string, state: string, text: string): void {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, text);
 }
+
+test('a lane reports the shared dev log and separates its own pending migrations without asking it to change dev', async (t) => {
+  const { root, state } = app(t);
+  writeLog(root, state, sweep('2026-11-09T11:00:00.000Z') + sweep('2026-11-09T11:30:00.000Z'));
+  const { ctx } = context(root, state, { applied: VERSIONS.slice(0, 1) });
+  const laneChanges = new Set(['db/migrations/core/20261112002400_chat-message-agent-message.sql']);
+  const { findings } = await liveStateFindings({ ctx, repoRoot: root, laneChanges });
+  const pending = findings.filter((finding) => finding.code === PENDING_MIGRATIONS);
+  assert.equal(pending.length, 2);
+  assert.ok(findings.every((finding) => finding.level === 'warning'));
+  assert.match(pending.find((finding) => laneChanges.has(finding.path))?.message ?? '', /changed in this lane/u);
+  assert.match(pending.find((finding) => !laneChanges.has(finding.path))?.message ?? '', /outside this lane/u);
+  assert.ok(pending.every((finding) => !finding.message.includes('--execute')));
+  assert.match(findings.find((finding) => finding.code === DEAD_LETTER_REPEAT)?.message ?? '', /parked_jobs_sweep/u);
+  const unrelated = await liveStateFindings({ ctx, repoRoot: root, laneChanges: new Set(['README.md']) });
+  assert.deepEqual(unrelated.findings.map(({ code, level }) => [code, level]), [[PENDING_MIGRATIONS, 'warning'], [DEAD_LETTER_REPEAT, 'warning']]);
+  const dev = await liveStateFindings({ ctx, repoRoot: root });
+  assert.deepEqual(dev.findings.map(({ code, level }) => [code, level]), [[PENDING_MIGRATIONS, 'error'], [DEAD_LETTER_REPEAT, 'error']]);
+});
 
 test('a queue and job that dead-lettered more than once in 24 hours is an error naming the queue, the job and the last error', async (t) => {
   const { root, state } = app(t);

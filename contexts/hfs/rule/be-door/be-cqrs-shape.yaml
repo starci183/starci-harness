@@ -1,5 +1,5 @@
 ask: What does BE_CQRS_SHAPE require?
-answer: "The application layer is CQRS: readonly typed commands and queries whose handlers make exactly one delegating service call, with no use-case classes, forwarder services or in-process events."
+answer: Commands and queries are typed and readonly. A handler can name input fields with `const` and returns exactly one service or projection call, without decisions, loops, use-case classes, forwarder services or in-process events.
 data:
   code: "BE_CQRS_SHAPE"
   failureCodes: ["BE_CQRS_SHAPE", "BE_READONLY_BOUNDARY"]

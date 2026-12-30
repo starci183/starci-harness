@@ -8,7 +8,7 @@
  *     `.compile()` and reads the subject with `.get(...)` on the resulting `TestingModule`. A spec of a value role
  *     (`ruleParams.be.valueRoles`) is exempt only while its sibling is a real boundary schema (an owner tier, zod values and types
  *     only, `schema-file-values-only`): its subject is a declared value, parsed directly.
- *   - `spec-no-new-subject`: the subject (the class of the sibling `<name>.<role>.ts`) is never built with `new`.
+ *   - `spec-no-new-subject`: a Nest subject comes from the module. Value objects from the sibling file are constructed directly.
  *   - `spec-module-definition-only-providers`: the module definition has a `providers` list and nothing else: no `imports` key
  *     and no `override*` call (`overrideProvider`, `overrideGuard`, `overrideModule`, `overrideFilter`, `overridePipe`,
  *     `overrideInterceptor`).
@@ -126,11 +126,11 @@ export const specBuildsWithTestingModule: RuleModule = {
 /** The last path segment of a module specifier, without an extension. */
 const moduleStem = (specifier: string) => (String(specifier).replace(/\\/g, "/").split("/").pop() ?? "").replace(/\.[cm]?[jt]s$/, "")
 
-/** The logic-role subject is never constructed by hand. */
+/** A Nest provider is never constructed by hand. */
 export const specNoNewSubject: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "A logic-role unit spec never builds its subject with `new`." },
+        docs: { description: "A unit spec builds Nest providers through the testing module and constructs value objects directly." },
         schema: [],
         messages: {
             construct: "[BE_SPEC_FORM_ALL_ROLES] `new {{name}}(...)` builds the subject by hand, so its injectors are never exercised and a constructor change goes unnoticed. Provide it in `Test.createTestingModule({ providers: [{{name}}, ...] })` and read it with `moduleRef.get({{name}})`.",
@@ -155,6 +155,7 @@ export const specNoNewSubject: RuleModule = {
                 const callee = node.callee
                 const subject = callee.type === "Identifier" && locals.has(callee.name)
                     || callee.type === "MemberExpression" && !callee.computed && callee.object.type === "Identifier" && namespaces.has(callee.object.name)
+                        && !valueObjects.has(callee.property.name)
                 if (subject) context.report({ node, messageId: "construct", data: { name: context.sourceCode.getText(callee) } })
             },
         }

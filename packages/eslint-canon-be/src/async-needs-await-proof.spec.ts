@@ -13,12 +13,14 @@ test(`Async await valid and invalid cases`, () => {
     valid: [
       { filename, code: 'async function load(): Promise<number> { return await Promise.resolve(1); }' },
       { filename, code: 'function load(): number { return 1; }' },
+      { filename, code: 'async function load(): Promise<number> { return 1; }' },
+      { filename, code: 'async function load() { await using cleanup = acquire(); return Promise.resolve(1) }' },
       { filename, code: 'class Port extends Base { async load(): Promise<number> { return 1; } }' },
     ],
     invalid: [
-      { filename, code: 'async function load(): Promise<number> { return 1; }', errors: [{ messageId: 'noAwait' }] },
-      { filename, code: 'const load = async (): Promise<number> => 1;', errors: [{ messageId: 'noAwait' }] },
-      { filename, code: 'async function load(): Promise<number> { const nested = async () => await Promise.resolve(1); return 1; }', errors: [{ messageId: 'noAwait' }] },
+      { filename, code: 'async function load(): Promise<number> { return Promise.resolve(1); }', errors: [{ messageId: 'noAwait' }] },
+      { filename, code: 'const load = async (p: Promise<number>) => p;', errors: [{ messageId: 'noAwait' }] },
+      { filename, code: 'async function load() { const nested = async () => await Promise.resolve(1); return nested(); }', errors: [{ messageId: 'noAwait' }] },
     ],
   });
 });

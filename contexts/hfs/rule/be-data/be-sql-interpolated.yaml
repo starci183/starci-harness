@@ -1,5 +1,5 @@
 ask: What does BE_SQL_INTERPOLATED require?
-answer: SQL text carries no runtime substitution; values are numbered parameters. The one exception is `be-persistence-no-raw-sql`'s call and LISTEN statements in platform/database/database.client.ts, which splice only the name parts and parameter list its own validator checked.
+answer: "Pass SQL values as numbered parameters. In test-world SQL only a checked `SqlIdent` may be substituted. The database client composes calls and LISTEN statements from the validated parts named by `be-persistence-no-raw-sql`."
 data:
 
   code: "BE_SQL_INTERPOLATED"

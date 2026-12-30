@@ -16,8 +16,8 @@ import type { CheckInput } from './hfs-graph.mjs';
  *   label-in-grid        a labelled card repeated by a `.map` in a `Grid kind="cards"` (a repeated tile has no label).
  *
  * A finding carries `crossFile: true` when the two elements are drawn in different files, which is what one-file lint cannot see.
- * A card written directly in a card in one file (no component between them) is the one-file lint's alone (`fe-raised-surface-in-surface` surface-depth) and is never
- * reported here: one nesting reaches one rule.
+ * One-file lint owns lexical card and table nesting and a Section directly around one card. A component can be reached through
+ * many callers, so the source nodes decide this boundary independently of the depth of the walk.
  */
 export const SURFACE_NESTING_RULE_IDS = ['FE_SURFACE_NESTING'];
 
@@ -61,7 +61,11 @@ export function checkSurfaceNesting(input: Pick<CheckInput, 'graph'> & { context
   const graph = new RenderGraph(input.context.ts, input.graph);
   const found = new Map<string, Violation>();
   const report = (element: RenderElement, outer: RenderElement | null, kind: string, message: string, ancestors: readonly Ancestor[], stack: readonly string[]): void => {
-    if (kind === 'card-in-card' && outer !== null && outer.file === element.file && stack.length <= 1) return;
+    if (outer && outer.file === element.file && (kind === 'card-in-card' || kind === 'table-in-card')) {
+      const host = outer.node.parent;
+      const start = kind === 'table-in-card' ? outer.node.pos : outer.node.end;
+      if (graph.ts.isJsxElement(host) && start <= element.node.pos && element.node.end <= host.end) return;
+    }
     const where = graph.locate(element);
     const key = `${where.path}:${where.line}:${where.column}:${kind}`;
     if (found.has(key)) return;
@@ -105,7 +109,11 @@ export function checkSurfaceNesting(input: Pick<CheckInput, 'graph'> & { context
     parent(element, drawn, ancestors, stack) {
       if (!isGrammarIn(element, SURFACE_VOCABULARY.sections) || element.attributes.get('kind')?.text === 'list' || drawn.length !== 1) return;
       const only = drawn[0] as RenderElement;
-      if (cardOf(graph, only)) report(only, element, 'heading-over-card', `${describe(only)} is the only thing in a Section: the card has two titles`, ancestors, stack);
+      if (only.repeated || !cardOf(graph, only)) return;
+      // A direct JSX child is visible to no-heading-above-card. A wrapper, local value or supplied child needs the graph.
+      const child = graph.ts.isJsxOpeningElement(only.node) ? only.node.parent : only.node;
+      if (isGrammarIn(only, SURFACE_VOCABULARY.cards) && child.parent === element.node.parent && graph.ts.isJsxElement(child.parent)) return;
+      report(only, element, 'heading-over-card', `${describe(only)} is the only thing in a Section: the card has two titles`, ancestors, stack);
     },
     siblings(elements, ancestors, stack) {
       for (let index = 0; index < elements.length - 1; index += 1) {
@@ -113,7 +121,7 @@ export function checkSurfaceNesting(input: Pick<CheckInput, 'graph'> & { context
         if (!isGrammarIn(heading, SURFACE_VOCABULARY.headings)) continue;
         const next = elements[index + 1] as RenderElement;
         const after = elements[index + 2];
-        if (!cardOf(graph, next) || (after && cardOf(graph, after))) continue;
+        if (next.repeated || !cardOf(graph, next) || (after && cardOf(graph, after))) continue;
         report(next, heading, 'heading-over-card', `${describe(next)} stands directly under a ${heading.tag.name}, so the card has two titles`, ancestors, stack);
       }
     },

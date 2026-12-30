@@ -55,6 +55,7 @@ test("handler-is-thin: a handler maps input, calls one service method and return
           valid: [
               { filename: HANDLER, code: thin("logger: Logger, private readonly orders: OrderService", "return this.orders.open(command.params.id)") },
               { filename: HANDLER, code: thin("private readonly orders: OrderService", "return await this.orders.open(command.params.id)") },
+              { filename: HANDLER, code: thin("private readonly orders: OrderService", "const id = command.params.id; return this.orders.open(id)") },
               // mapping the input into an object literal is mapping
               { filename: HANDLER, code: thin("private readonly orders: OrderService", "return this.orders.open(`${command.params.id}`)") },
               // the Logger the template needs, and several services, are allowed dependencies
@@ -73,7 +74,7 @@ test("handler-is-thin: a handler maps input, calls one service method and return
   class Helper {}
   @CommandHandler(PlaceOrderCommand) class H extends ICQRSHandler<PlaceOrderCommand, string> { constructor(private readonly helper: Helper) { super() } protected override async process(): Promise<string> { return this.helper.run() } }`, errors: [ { messageId: "call" }] },
               // more than one statement, or no return
-              { filename: HANDLER, code: thin("private readonly orders: OrderService", "const id = command.params.id; return this.orders.open(id)"), errors: [{ messageId: "body" }] },
+              { filename: HANDLER, code: thin("private readonly orders: OrderService", "let id = command.params.id; return this.orders.open(id)"), errors: [{ messageId: "body" }] },
               { filename: HANDLER, code: thin("private readonly orders: OrderService", "await this.orders.open(command.params.id); return ''"), errors: [{ messageId: "body" }] },
               { filename: HANDLER, code: thin("private readonly orders: OrderService", "this.orders.open(command.params.id)"), errors: [{ messageId: "body" }] },
               // two service calls, or none, or a call that is not on a service
@@ -82,13 +83,13 @@ test("handler-is-thin: a handler maps input, calls one service method and return
               { filename: HANDLER, code: thin("private readonly orders: OrderService", "return String(command.params.id)"), errors: [{ messageId: "call" }] },
               { filename: HANDLER, code: thin("private readonly orders: OrderService", "return this.other.open(command.params.id)"), errors: [{ messageId: "call" }] },
               // decisions and repetitions
-              { filename: HANDLER, code: thin("private readonly orders: OrderService", "if (command.params.flag) { return '' } return this.orders.open(command.params.id)"), errors: [{ messageId: "body" }, { messageId: "branch" }] },
+              { filename: HANDLER, code: thin("private readonly orders: OrderService", "if (command.params.flag) { return '' } return this.orders.open(command.params.id)"), errors: [{ messageId: "branch" }] },
               { filename: HANDLER, code: thin("private readonly orders: OrderService", "return this.orders.open(command.params.flag ? 'a' : 'b')"), errors: [{ messageId: "branch" }] },
               { filename: HANDLER, code: thin("private readonly orders: OrderService", "return this.orders.open(command.params.id ?? 'x')"), errors: [{ messageId: "branch" }] },
               { filename: HANDLER, code: thin("private readonly orders: OrderService", "return this.orders.open(command.params.flag && command.params.id)"), errors: [{ messageId: "branch" }] },
-              { filename: HANDLER, code: thin("private readonly orders: OrderService", "try { return this.orders.open(command.params.id) } catch { return '' }"), errors: [{ messageId: "body" }, { messageId: "branch" }] },
-              { filename: HANDLER, code: thin("private readonly orders: OrderService", "for (const x of [1]) { break } return this.orders.open(command.params.id)"), errors: [{ messageId: "body" }, { messageId: "branch" }] },
-              { filename: HANDLER, code: thin("private readonly orders: OrderService", "switch (command.params.id) { default: return '' }"), errors: [{ messageId: "body" }, { messageId: "branch" }] },
+              { filename: HANDLER, code: thin("private readonly orders: OrderService", "try { return this.orders.open(command.params.id) } catch { return '' }"), errors: [{ messageId: "branch" }] },
+              { filename: HANDLER, code: thin("private readonly orders: OrderService", "for (const x of [1]) { break } return this.orders.open(command.params.id)"), errors: [{ messageId: "branch" }] },
+              { filename: HANDLER, code: thin("private readonly orders: OrderService", "switch (command.params.id) { default: return '' }"), errors: [{ messageId: "branch" }] },
           ],
       })
   })

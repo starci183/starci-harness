@@ -2,7 +2,7 @@ ask: What does HFS_E2E_IN_AUTOMATIC_GATE require?
 answer: >-
   Integration, e2e and contract suites run locally only on a person's explicit request. App checks, hooks, coverage, every CI workflow
   (including manual triggers), release rows and lane automation must exclude them, including through npm scripts and their lifecycle hooks.
-  Only the unit project runs automatically. Reading a test file for lint does not run the suite.
+  CI can check app wiring with doubles (`be-app-boot-proof-missing`). For a requested pre-release smoke run, select the affected local scenarios by `code/be/test/run`. Reading a test file for lint does not run the suite.
 data:
   code: "HFS_E2E_IN_AUTOMATIC_GATE"
   failureCodes: ["HFS_E2E_IN_AUTOMATIC_GATE"]

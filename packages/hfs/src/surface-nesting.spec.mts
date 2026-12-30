@@ -44,6 +44,33 @@ test("a card written directly in a card in one file is the one-file lint's (`fe-
   assert.deepEqual(kinds({ 'a/One.tsx': `${G}export const One = () => <SurfaceCard label="o"><SurfaceCard label="i" /></SurfaceCard>;` }), []);
 });
 
+test('one-file lint owns a direct Section with one card and a table enclosed directly, even when imported', () => {
+  assert.deepEqual(kinds({
+    'a/One.tsx': `${G}export const One = () => <Section title="T"><SurfaceCard label="T"><div><DataTable /><SurfaceCard label="Nested" /></div></SurfaceCard></Section>;`,
+    'a/Outer.tsx': "import { One } from './One'; export const Outer = () => <One />;",
+  }), []);
+});
+
+test('a placement, local value or helper can put a table or card where lexical nesting cannot see it', () => {
+  assert.deepEqual(kinds({
+    'a/Frame.tsx': `${G}export const Frame = ({ children }) => <SurfaceCard label="x">{children}</SurfaceCard>;`,
+    'a/Placed.tsx': `${G}import { Frame } from './Frame';
+export const Placed = () => <Frame><DataTable /></Frame>;`,
+    'a/Value.tsx': `${G}export const Value = () => { const table = <DataTable />; return <SurfaceCard label="x">{table}</SurfaceCard> };`,
+    'a/Helper.tsx': `${G}const draw = () => <DataTable />; export const Helper = () => <SurfaceCard label="x">{draw()}</SurfaceCard>;`,
+    'a/Local.tsx': `${G}export const Local = () => { const card = <SurfaceCard label="x"/>; return <Section title="x">{card}</Section> };`,
+  }), ['heading-over-card@a/Local.tsx', 'table-in-card@a/Helper.tsx', 'table-in-card@a/Placed.tsx', 'table-in-card@a/Value.tsx']);
+});
+
+test('a mapped set of peers is not a single card under a heading or section', () => {
+  assert.deepEqual(kinds({
+    'a/Tile.tsx': `${G}export const Tile = () => <SurfaceCard kind="tile" />;`,
+    'a/Repeated.tsx': `${G}import { Tile } from './Tile';
+export const Repeated = ({items}) => <><Section title="T">{items.map(item => <Tile key={item.id} />)}</Section>
+<Heading>T</Heading>{items.map(item => <Tile key={item.id} />)}</>;`,
+  }), []);
+});
+
 test('a component that never places children does not draw them, and a card beside a card is fine', () => {
   assert.deepEqual(kinds({
     'a/Shell.tsx': `${G}export const Shell = ({ children }) => <SurfaceCard label="Outer" />;`,
@@ -75,6 +102,13 @@ test('a card in Pane surface, in an overlay or in a plain Pane is allowed (0.37.
     'a/Plain.tsx': `${G}import { Row } from './Row';\nexport const Plain = () => <Pane area="a"><Row /></Pane>;`,
     'a/Modal.tsx': `${G}import { Row } from './Row';\nexport const Modal = () => <Dialog trigger={null}><Row /></Dialog>;`,
   }), []);
+});
+
+test('a table imported before its file is visited still belongs to cross-file nesting', () => {
+  assert.deepEqual(kinds({
+    'a/Screen.tsx': `${G}import { Table } from './Table'; export const Screen = () => <SurfaceCard label="x"><Table /></SurfaceCard>;`,
+    'a/Table.tsx': `${G}export const Table = () => <DataTable />;`,
+  }), ['table-in-card@a/Table.tsx']);
 });
 
 test('a DataTable drawn in a card through a component is found', () => {

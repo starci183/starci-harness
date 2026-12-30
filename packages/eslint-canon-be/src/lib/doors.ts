@@ -11,6 +11,19 @@ import type { TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node } from "./rule.ts"
 import { declarationsOf, sourceFileOf } from "./foreign.ts"
 
+/** Statements and expressions that decide, repeat or divert control in a thin feature. */
+export const DECISION_NODES: ReadonlySet<string> = new Set([
+    "IfStatement", "SwitchStatement", "ConditionalExpression", "LogicalExpression", "ForStatement", "ForInStatement",
+    "ForOfStatement", "WhileStatement", "DoWhileStatement", "TryStatement", "ThrowStatement",
+])
+
+/** A mapper is identified by its declaration, including when imported through a public facade. */
+export const isMapperCall = (context: Context, callee: Node): boolean => {
+    if (callee.type !== "Identifier" || !importOf(context, callee)) return false
+    const declarations = declarationsOf(aliasTarget(context, callee))
+    return declarations.length > 0 && declarations.every((declaration) => sourceFileOf(declaration).fileName.endsWith(".mapper.ts"))
+}
+
 /** A node that may carry decorators (a class, a member, a parameter). */
 export interface Decorated {
     readonly decorators?: readonly TSESTree.Decorator[]
