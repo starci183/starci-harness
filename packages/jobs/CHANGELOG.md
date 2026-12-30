@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.1.7 - 2026-12-30
+
+- Changed: Jobs uses @starci/nest-kit 0.2.11.
+  App follow-up: none.
+
 ## 0.1.6 - 2026-12-30
 
 - Added: `findDelivery` of `@starci/jobs/testing` answers what the delivery carries, as `data`: a test can tell which delivery brings which job.

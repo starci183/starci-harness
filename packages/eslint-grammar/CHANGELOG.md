@@ -2,6 +2,13 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.64.25 - 2026-12-30
+
+- Look: unchanged in both families at every width and in both modes.
+- Added: none.
+- Fixed: The lint documentation and links identify HFS rules by name.
+  App follow-up: none.
+
 ## 0.64.24 - 2026-12-30
 
 - `gap-proximity`: `Grid kind="form"` with a `gap` counts as that role and can be stepped; without one it is `section`, as before. App follow-up: none.

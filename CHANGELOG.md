@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.85 - 2026-12-30
+
+- Changed: The CLI and its truth index use the 336 HFS rule names. A rule is cited by its full truth path outside the catalog.
+  App follow-up: Replace numeric HFS references with the rule name in the catalog, including Master Plan `enforcedBy` entries. Cite documentation paths as `hfs/rule/<topic>/<name>`. Use `HFS_CI_LINT_GATE_MISSING` in filters for the missing CI lint gate.
+
 ## 1.0.82 - 2026-12-30
 
 - Added: `starci test gallery <dev|live|build>` runs the gallery of shapes of the app around the working folder, by its own `@starci/gallery` (0.1.89). App follow-up: the scripts of `fe/gallery/package.json` run it.

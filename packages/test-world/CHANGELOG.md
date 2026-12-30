@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.2.13 - 2026-12-30
+
+- Changed: The test world guide and source comments name the rules for test infrastructure.
+  App follow-up: none.
+
 ## 2.2.12 - 2026-12-27
 
 - New: the state file of a run lists the images it started (toxiproxy, the services, the siblings, the registry and k3s with a cluster), so the result cache of `@starci/jest-preset` 2.14.0 counts a moved image tag only when the world runs it. App follow-up: none.

@@ -1,6 +1,6 @@
 {
   "name": "@starci/hfs",
-  "version": "6.18.130",
+  "version": "6.18.131",
   "description": "The StarCi app command implementation for scaffolding, linting, checking and synchronizing one product repository.",
   "type": "module",
   "license": "MIT",
@@ -43,7 +43,7 @@
     "./runtime/*": "./runtime/*"
   },
   "dependencies": {
-    "@starci/seed": "0.3.5",
+    "@starci/seed": "0.3.6",
     "libpg-query": "18.1.5",
     "smol-toml": "1.9.0"
   },

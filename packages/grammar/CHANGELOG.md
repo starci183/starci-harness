@@ -2,6 +2,13 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.64.142 - 2026-12-30
+
+- Look: unchanged in both families at every width and in both modes.
+- Added: none.
+- Fixed: The Tabs documentation names the grouped choice rule.
+  App follow-up: none.
+
 ## 0.64.141 - 2026-12-30
 
 - Fixed: in offset-pop a heading of the content of a dialog, drawer or popover (a `Section` title, a `Heading`) keeps its own weight; only the overlay's own title is set black.
