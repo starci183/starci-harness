@@ -1,5 +1,5 @@
 // proves: FE_STACK_FORBIDDEN, FE_ENV_OWNER, FE_TRANSPORT_OWNER, FE_CLIENT_BOUNDARY, FE_SERVER_ACTION_FORBIDDEN
-// The molds over the root packages answer as the front-end canon's config of the root packages did: helpers/fe-mold/fe-packages.cases.json
+// The molds over the root packages answer as the front-end canon's config of the root packages did: test/helpers/fe-mold/fe-packages.cases.json
 // holds, per file, the lint rules that config reported there (a run of the canon over every case of the mold specs).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { archFixture, runArch, type FileMap } from '../../../../test/helpers/hfs-arch-fixture.mjs';
 
-const read = <T,>(name: string): T => JSON.parse(fs.readFileSync(new URL(`./helpers/fe-mold/${name}`, import.meta.url), 'utf8')) as T;
+const read = <T,>(name: string): T => JSON.parse(fs.readFileSync(new URL(`../../../../test/helpers/fe-mold/${name}`, import.meta.url), 'utf8')) as T;
 
 /** The check that took over each lint rule. */
 const CHECK_OF: Record<string, string> = {

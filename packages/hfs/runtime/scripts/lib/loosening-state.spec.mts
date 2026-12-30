@@ -2,7 +2,7 @@
 // (scripts/lib/loosening-state.mts, the runtime's loosening-state self-check) reads files, never history: a deleted file and its spec, a re-pointed
 // row, reworded text or a removed obsolete validation are not loosenings because nothing records what was there before. These specs prove the
 // forms it refuses, the look-alikes it leaves alone, the lists it holds to the canon and the manifest, the thresholds, the exception files and the
-// digest of the manifest. The forbidden spellings live in fixtures/loosening/, the declared fixture folder of knowledge/hfs/design-truths.yaml.
+// digest of the manifest. The forbidden spellings live in test/fixtures/loosening/, the declared fixture folder of knowledge/hfs/design-truths.yaml.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -159,7 +159,7 @@ test('scope: only the vendored dependency copy and the declared fixture files ar
 
 /** The tree of the pinned files of the real manifest, with the digests of those texts as the pins. */
 const PINNED = ['knowledge/hfs/design-truths.yaml', 'packages/hfs/test/fixtures/loosening/forms.mjs', 'packages/hfs/test/fixtures/loosening/swallows.mjs', 'packages/hfs/test/fixtures/loosening/adversarial.mjs', 'engine/yaml.mjs'];
-const pinnedTree = () => Object.fromEntries(PINNED.map((file) => [file, fs.readFileSync(new URL(file.startsWith('packages/hfs/src/') ? `./${file.slice('packages/hfs/src/'.length)}` : `../runtime/${file}`, import.meta.url), 'utf8')]));
+const pinnedTree = () => Object.fromEntries(PINNED.map((file) => [file, fs.readFileSync(new URL(file.startsWith('packages/hfs/') ? `../../../${file.slice('packages/hfs/'.length)}` : `../../${file}`, import.meta.url), 'utf8')]));
 const pinsOf = (tree: Record<string, string>) => Object.fromEntries(Object.entries(tree).map(([file, text]) => [file, truthsDigest(text)]));
 const pinKinds = (tree: Record<string, string>, pins: Record<string, string>) => stateFindings({ files: Object.keys(tree), read: (file) => tree[file] ?? null, truths: TRUTHS, pins }).filter((entry) => entry.kind === 'pin');
 
@@ -325,7 +325,7 @@ test('lex: strings, templates with nested expressions, regular expressions and c
 });
 
 const HOOK_INPUT = 'modules/core/hook-input.yaml';
-const HOOK_INPUT_TEXT = fs.readFileSync(new URL(`../runtime/${HOOK_INPUT}`, import.meta.url), 'utf8');
+const HOOK_INPUT_TEXT = fs.readFileSync(new URL(`../../${HOOK_INPUT}`, import.meta.url), 'utf8');
 
 test('budgets: the hook input limits equal their pins, and a raised byte bound or deadline, a shortened input window or a removed limit is red', () => {
   assert.deepEqual(budgetsOf(HOOK_INPUT, HOOK_INPUT_TEXT), []);
