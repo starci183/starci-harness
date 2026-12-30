@@ -448,6 +448,10 @@ async function stagedGuard({ cwd: repoRoot, stdout: out, presets }: AppIo): Prom
   return hygiene === 0 && findings.length === 0 ? 0 : 1;
 }
 
+/** One finding as the text report lists it. A check writes its file into its message; a linter's message says nothing of where, so its `path:line` leads it. */
+export const findingText = (finding: Dynamic): string =>
+  finding.engine === undefined ? String(finding.message) : `${String(finding.path)}${typeof finding.line === 'number' ? `:${finding.line}` : ''}: ${String(finding.message)}`;
+
 function printFindingGroup(code: string, list: Dynamic[], out: (text: string) => unknown): void {
   const first = list[0] as Dynamic;
   const label = `${String(first.level).toUpperCase()}${typeof first.cutover === 'string' ? `, CUTOVER PENDING (${first.cutover}), REPORT ONLY` : first.local === true && first.report === true ? ', LOCAL, REPORT ONLY' : first.report === true ? ', REPORT ONLY' : ''}`;
@@ -455,7 +459,7 @@ function printFindingGroup(code: string, list: Dynamic[], out: (text: string) =>
   else out(`\n[${label}] ${code} x${list.length}: ${first.titleVi}\n  ${first.whyVi}\n  -> ${first.nextStepVi}\n`);
   // What an agent applies by hand is the only place that shows what the file must say: it is never cut off.
   const shown = list.filter((finding, index) => index < PER_CODE_LIMIT || finding.difference !== undefined);
-  for (const finding of shown) out(`  - ${finding.message}\n${differenceText(finding.difference)}`);
+  for (const finding of shown) out(`  - ${findingText(finding)}\n${differenceText(finding.difference)}`);
   if (list.length > shown.length) out(`  ... and ${list.length - shown.length} more (use --json for all)\n`);
 }
 
