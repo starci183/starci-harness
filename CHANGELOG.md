@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.81 - 2026-12-30
+
+- Changed: the CLI requires @starci/hfs@6.18.126, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
+
 ## 1.0.80 - 2026-12-30
 
 - Changed: the CLI requires @starci/hfs@6.18.124, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
