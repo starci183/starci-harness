@@ -3898,13 +3898,14 @@ TYPES_PACKAGE_BUILD_FAILED:
   kind: check-finding
 
 CI_PARITY_DB_SKIPPED:
-  title: "The database migration checks of the CI parity family could not run on this host"
-  title_vi: "Không chạy được các bước kiểm tra migration database của họ CI parity trên máy này"
-  meaning_vi: "`starci app check` không chạy được các bước kiểm tra migration database của họ build parity (`starci app db drift`) vì máy này không có Docker và không có database trống nào được nêu bằng `--db-url-env`. Đây là cảnh báo, không bao giờ là kết quả xanh; CI vẫn chạy bước này và chính nó phát hiện BE_ENTITY_SCHEMA_DRIFT."
+  title: "The database migration checks were not run on this host"
+  title_vi: "Chưa chạy các bước kiểm tra migration database trên máy này"
+  meaning_vi: "`starci app check` không chạy được các bước kiểm tra migration database của họ build parity (`starci app db drift`) vì máy này không có Docker và không có database trống nào được nêu bằng `--db-url-env`, hoặc lần kiểm tra thường không có họ build trong khi thay đổi chạm tới entity hay migration. Đây là cảnh báo, không bao giờ là kết quả xanh; CI vẫn chạy bước này và chính nó phát hiện BE_ENTITY_SCHEMA_DRIFT."
   causes_vi:
     - "Vi phạm R383: máy không cài Docker hoặc Docker không chạy, nên không dựng được database tạm để áp migration."
     - "Không truyền `--db-url-env` trỏ tới một database trống."
-  nextStep_vi: "Bật Docker (hoặc truyền `--db-url-env` tới một database trống) rồi chạy lại starci app check."
+    - "Thay đổi chạm tới entity hoặc migration mà lần kiểm tra thường không so hai bên với nhau."
+  nextStep_vi: "Bật Docker (hoặc truyền `--db-url-env` tới một database trống) rồi chạy `starci app db drift` trước khi push."
   kind: check-finding
 
 CI_PARITY_SONAR_SKIPPED:

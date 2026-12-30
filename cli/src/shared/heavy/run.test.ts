@@ -126,6 +126,10 @@ void test("a child runs under its heap cap, a test run with its workers, and eac
     assert.equal(jest.workers, 2)
     assert.ok(must(calls[1]).argv.includes("--maxWorkers=2"))
     assert.equal(must(calls[1]).env.STARCI_WORKER_HEAP_MB, "1536")
+    await runOn(seen, { kind: "test", label: "spec typecheck, then jest", cwd: store.dir, argv: ["npm", "run", "test:integration"], compilesFirst: true })
+    assert.match(String(must(calls[1]).env.NODE_OPTIONS), /--max-old-space-size=2048 /u)
+    assert.match(String(must(calls[2]).env.NODE_OPTIONS), /--max-old-space-size=8192 /u, "the typecheck in front of the specs runs under the compiler's cap")
+    assert.equal(must(calls[2]).env.STARCI_WORKER_HEAP_MB, "1536", "a worker keeps its own")
 })
 
 void test("a test run has the workers it asked for however many run beside it, hears them at its start, and teaches the figure of a run of that size", async () => {

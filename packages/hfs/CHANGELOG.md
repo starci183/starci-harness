@@ -2,6 +2,12 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.125 - 2026-12-30
+
+- Added: a plain `starci app check` whose change touches an entity or a migration warns (`CI_PARITY_DB_SKIPPED`) that it compared neither: only CI and the release run `starci app db drift`.
+  App follow-up: run `starci app db drift` before the push when it says so.
+- Changed: pins `@starci/jest-preset` 3.0.2.
+
 ## 6.18.124 - 2026-12-30
 
 - Fixed: R396 (`BE_REST_UNTYPED`) types a `text/event-stream` answer by `{type: string}`: it is text, no file, and was asked for the binary schema.

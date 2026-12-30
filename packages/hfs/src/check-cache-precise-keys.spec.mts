@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createFakeSession } from '../cache/fake-session.mjs';
-import { BUILD_FOLDER, buildStepKey, databaseStepKey, parityStepsOf, runParityFamilies, type ParityStep } from '../cache/parity-family.mjs';
+import { BUILD_FOLDER, buildStepKey, databaseStepKey, driftNotJudged, parityStepsOf, runParityFamilies, type ParityStep } from '../cache/parity-family.mjs';
 import { installOf, keyWithReads, lockClosure, readsContext, readsOfPaths } from '../cache/package-closure.mjs';
 import { WIRING_FOLDER, runWiringFamily } from '../cache/wiring-family.mjs';
 import type { WiringResult } from '../runtime/scripts/hfs/app-wiring.mjs';
@@ -227,6 +227,18 @@ test('the database step key holds the migration chain, the entity closure and it
   assert.equal(judged('export const drift = 1;\n'), judged('export const drift = 1;\n'));
   assert.notEqual(judged('export const drift = 2;\n'), judged('export const drift = 1;\n'), 'the drift check the app installs');
   assert.notEqual(key({ ...APP_FILES, 'be/src/modules/billing/persistence/order.sql.ts': 'export const q = `select 1`;\n' }), key(), 'an SQL source');
+});
+
+test('a check that compares no entity with the migrations says so when the change touches one of them, and only then', (t) => {
+  const root = app(t, APP_FILES, APP_INSTALLS);
+  const session = { ...createFakeSession({ files: APP_FILES }), root };
+  const entity = 'be/src/modules/billing/persistence/entities/order.entity.ts';
+  const said = driftNotJudged(session, ['README.md', entity, 'db/migrations/20260102000000_more.sql']);
+  assert.deepEqual([said?.code, said?.level, said?.path], ['CI_PARITY_DB_SKIPPED', 'warning', entity]);
+  assert.match(String(said?.message), /and 1 more .*starci app db drift/u);
+  assert.equal(driftNotJudged(session, ['be/src/modules/billing/billing.service.ts', 'hfs.json', 'README.md']), null, 'a service the entities do not import');
+  const without = createFakeSession({ files: { 'be/src/main.ts': 'export {}\n' } });
+  assert.equal(driftNotJudged({ ...without, root }, ['db/migrations/20260102000000_more.sql']), null, 'an app without an entity list');
 });
 
 test('a build verdict is reused while its key holds and judged again when it moves; a run without a database records none', async (t) => {

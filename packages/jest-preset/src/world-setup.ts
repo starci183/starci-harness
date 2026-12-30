@@ -4,13 +4,16 @@
  */
 
 import path from "node:path"
+import { withImportCondition } from "./main-process-import"
 
 type Hook = (globalConfig: object, projectConfig: { readonly rootDir: string }) => unknown
 
 async function worldSetup(globalConfig: object, projectConfig: { readonly rootDir: string }): Promise<void> {
-  const loaded: unknown = require(path.join(projectConfig.rootDir, "src", "tests", "world", "global-setup.ts"))
-  const hook = (typeof loaded === "function" ? loaded : Reflect.get(Object(loaded), "default")) as Hook
-  await hook(globalConfig, projectConfig)
+  await withImportCondition(async () => {
+    const loaded: unknown = require(path.join(projectConfig.rootDir, "src", "tests", "world", "global-setup.ts"))
+    const hook = (typeof loaded === "function" ? loaded : Reflect.get(Object(loaded), "default")) as Hook
+    await hook(globalConfig, projectConfig)
+  })
 }
 
 export = worldSetup

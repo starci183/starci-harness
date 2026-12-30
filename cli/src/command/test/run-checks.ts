@@ -15,6 +15,8 @@ export interface CommandOptions {
     readonly keysOf?: string
     /** Variables for this run's child only (a world run's cache and worker switches); a custody key of the same name wins. */
     readonly env?: Readonly<Record<string, string>>
+    /** The command typechecks before its tests start, so its heap is the compiler's. */
+    readonly compilesFirst?: boolean
 }
 /**
  * A world suite's run (integration, e2e, contract) through the one door for heavy work. Never smoked (`restartable: false`): its globalSetup starts the world's containers and

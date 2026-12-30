@@ -207,6 +207,22 @@ function entityClosure(session: CheckSession): { files: string[]; packages: stri
   return { files: [...seen].map((file) => `be/${file}`).sort(), packages: [...packages].sort() };
 }
 
+/**
+ * What a check without the build family says when the change touches what `app db drift` compares (a file the entity list reaches, a migration, another db input): that
+ * nothing here compared them, and the command that does. Null when the app keeps no entity list or the change touches none of it.
+ */
+export function driftNotJudged(session: CheckSession, changed: readonly string[]): CheckFinding | null {
+  if (session.index.hashOf(ENTITY_LIST) === undefined || changed.length === 0) return null;
+  const db = changed.filter((file) => file !== 'hfs.json' && (isDbInput(file) || SQL_SOURCE.test(file)));
+  const sources = changed.filter((file) => file.startsWith('be/') && file.endsWith('.ts'));
+  const reached = sources.length === 0 ? new Set<string>() : new Set(entityClosure(session).files);
+  const touched = [...new Set([...db, ...sources.filter((file) => reached.has(file))])].sort();
+  const [first] = touched;
+  if (first === undefined) return null;
+  const rest = touched.length === 1 ? '' : ` and ${String(touched.length - 1)} more`;
+  return { code: DATABASE_SKIPPED, level: 'warning', engine: 'build', path: first, message: `${first}${rest} changed what the entities or the migrations say, and this check did not compare the two: run \`starci app db drift\` before the push; CI runs it, and it is the step that finds BE_ENTITY_SCHEMA_DRIFT` };
+}
+
 /** The engine manifest hfs.json `sides.be.engineOwned.manifest` names, app-relative, when it names one. */
 function engineManifest(session: CheckSession): string[] {
   try {

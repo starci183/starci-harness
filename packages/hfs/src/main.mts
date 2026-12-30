@@ -163,7 +163,7 @@ import type { Orchestrate } from '../runtime/scripts/api/node/plan.mjs';
 import { asOneStep, orchestratorOf, type CommandRun } from '../cache/steps.mjs';
 import { prepareFindings, prepareInputs, unmadeOf, type Prepared } from '../cache/prepare.mjs';
 import type { StructureAnalyses } from '../cache/hfs-family.mjs';
-import { runParityFamilies } from '../cache/parity-family.mjs';
+import { driftNotJudged, runParityFamilies } from '../cache/parity-family.mjs';
 import { PROJECT_CHECK_FAILED, runProjectChecks } from '../cache/project-checks.mjs';
 import { unfollowedLines } from '../cache/unfollowed.mjs';
 import { NIVOOS_PACKAGE_CHECK, runNivoosPackageChecks } from '../cache/nivoos-package-check.mjs';
@@ -899,6 +899,11 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   // An app keeps main and dev (contexts/lane/branch/app-branches.yaml): a whole run warns when it has no dev branch.
   const noDev = whole && session !== undefined ? devBranchFinding(repoRoot) : null;
   if (noDev !== null) extra.push(...withWhy([noDev] as Dynamic[], readWhy(skillRoot, [noDev.code])));
+  // Entity drift is CI's build step and the release's own row: a plain local run that touches its inputs says that it compared nothing (contexts/lane/app-check/skipped-part.yaml).
+  if (whole && session !== undefined && !selected.has('build') && io.env.GITHUB_ACTIONS !== 'true') {
+    const skipped = driftNotJudged(session, changedSince(repoRoot, landingBase(repoRoot, io.env, profile.branch).base));
+    if (skipped !== null) extra.push(...withWhy([skipped] as Dynamic[], readWhy(skillRoot, [skipped.code])));
+  }
   const unmade = unmadeOf(prepared);
   // What the families and the whole-program parts of hfs could not judge, in one line, so that a run never reads as their verdict.
   const unread = [...notJudged, ...(parts.pass?.heavySkipped ?? [])];

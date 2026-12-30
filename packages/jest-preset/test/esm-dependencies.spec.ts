@@ -2,9 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
+import { spawnSync } from 'node:child_process';
 import { REPOSITORY, compiles, jestLoad, pkg, workspace } from './esm-fixture.ts';
 import type { Files } from './esm-fixture.ts';
 
+const require = createRequire(import.meta.url);
 const ESM_SOURCE = 'export const answer = 42;\nexport default function greet() { return "hello"; }\n';
 /** An ESM-only package: its manifest shape and one entry file written as ECMAScript modules. */
 const esmPackage = (folder: string, name: string, fields: Record<string, unknown>, entry = 'index.js'): Files => ({ ...pkg(folder, name, { version: '1.0.0', ...fields }), [`${folder}/node_modules/${name}/${entry}`]: ESM_SOURCE });
@@ -100,3 +103,34 @@ test('drift the manifest cannot show fails the jest run: a require entry under a
   assert.notEqual(result.status, 0);
   assert.match(result.output, /Unexpected token 'export'/);
 });
+
+test("the world's global setup and teardown load an import-only export of an installed ES module, and keep both rules of a spec", (t) => {
+  const { root, be } = workspace(t, {
+    ...pkg("be", "consumer", { type: "module", main: "./index.js" }),
+    "be/node_modules/consumer/index.js": 'import { answer } from "only-import"; import dual from "dual"; export const sum = answer + dual;\n',
+    ...esmPackage("be", "only-import", { type: "module", exports: { node: { import: "./index.js" }, default: { import: "./browser.js" } } }),
+    ...pkg("be", "dual", { exports: { import: "./import.js", require: "./index.cjs" } }),
+    "be/node_modules/dual/index.cjs": "module.exports = 9\n",
+    "be/node_modules/dual/import.js": 'throw new Error("unexpected import")\n',
+    ...pkg("be", "plain", { type: "commonjs", main: "./index.js" }),
+    "be/node_modules/plain/index.js": 'require("only-import")\n',
+    "be/jest.config.cjs": "module.exports = { testEnvironment: 'node' }\n",
+    "be/loads.spec.js": 'test("one", () => {})\n',
+  })
+  const ask = 'const seen = [require("consumer").sum]\n  try { require("plain") } catch (error) { seen.push(error.code) }\n'
+  const write = (name: string): string => `module.exports = async () => {\n  ${ask}  await new Promise((done) => setImmediate(done))\n  seen.push(require("consumer/late.js").late)\n  require("node:fs").writeFileSync(require("node:path").join(__dirname, "${name}.json"), JSON.stringify(seen))\n}\n`
+  const world = path.join(be, "src", "tests", "world")
+  fs.mkdirSync(world, { recursive: true })
+  fs.writeFileSync(path.join(be, "node_modules", "consumer", "late.js"), 'import { answer } from "only-import"; export const late = answer;\n')
+  for (const name of ["global-setup", "global-teardown"]) fs.writeFileSync(path.join(world, `${name}.ts`), write(name))
+  const config = `const { starciJestConfig } = require(${JSON.stringify(require.resolve("../dist/index.js"))})
+const [unit] = starciJestConfig({ coverage: { roots: ["src/modules/domain/*/"], roles: ["service"], excludes: [], perFile: { lines: 0, branches: 0, functions: 0, statements: 0 } } }).projects
+const compiled = Object.fromEntries(Object.entries(unit.transform).filter(([pattern]) => pattern.includes("node_modules")))
+module.exports = { rootDir: __dirname, testMatch: ["**/loads.spec.js"], transform: compiled, transformIgnorePatterns: unit.transformIgnorePatterns, globalSetup: ${JSON.stringify(require.resolve("../dist/world-setup.js"))}, globalTeardown: ${JSON.stringify(require.resolve("../dist/world-teardown.js"))} }
+`
+  fs.writeFileSync(path.join(be, "jest.config.cjs"), config)
+  fs.writeFileSync(path.join(be, "package.json"), '{"name":"world-load-fixture","private":true}')
+  const result = spawnSync(process.execPath, [require.resolve("jest/bin/jest"), "--ci", "--runInBand", "--cacheDirectory", path.join(be, ".jest-cache")], { cwd: be, encoding: "utf8", timeout: 240_000 })
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}\n${root}`)
+  for (const name of ["global-setup", "global-teardown"]) assert.deepEqual(JSON.parse(fs.readFileSync(path.join(world, `${name}.json`), "utf8")), [51, "ERR_PACKAGE_PATH_NOT_EXPORTED", 42], name)
+})

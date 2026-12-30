@@ -68,6 +68,8 @@ export interface RunRequest {
     readonly input?: string | undefined
     /** How the worker count reaches a test runner: `argv` when the argv names it (the default), `script` also after `--` of an `npm run`, `none` never. */
     readonly workerFlags?: "argv" | "script" | "none" | undefined
+    /** A test run whose script compiles before the runner starts, under the same heap: its parent gets the compiler's cap, not the runner's. */
+    readonly compilesFirst?: boolean | undefined
     /** The folder whose sources it judges, when it runs from another one; its figure is kept under it. */
     readonly workloadDir?: string | undefined
     readonly cacheMode?: "cache" | "no-cache" | "unknown" | undefined

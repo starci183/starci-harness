@@ -130,7 +130,7 @@ const worldVerb = (kind: WorldKind) =>
             const reportFile = join(folder, "report.json")
             try {
                 const { argv, env } = worldRun(kind, { spec: flags.spec, workers }, reportFile)
-                const run = await heavyCommand(argv, root, { env })
+                const run = await heavyCommand(argv, root, { env, compilesFirst: true })
                 let text = ""
                 try {
                     text = readFileSync(reportFile, "utf8")

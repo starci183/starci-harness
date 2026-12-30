@@ -52,7 +52,7 @@ const prepare = (machine: Machine, request: RunRequest, stored: boolean): Prepar
     const own = toolMb(rules, program)
     const fallback = own ?? plannedMb(rules, kind, cores, workers)
     const demand = stored ? demandFor({ cwd: workloadDir ?? cwd, kind, label, fallback, workers: sizing?.workers, mode: cacheMode, program, own: own !== undefined, measuredOutside: request.containerPeakMb !== undefined }, rules.cold) : undefined
-    const parentMb = Math.max(sizing?.parentMb ?? 0, demand?.heapMb ?? 0)
+    const parentMb = Math.max(sizing?.parentMb ?? 0, demand?.heapMb ?? 0, request.compilesFirst === true ? heapFor(rules, "tsc") : 0)
     const test = sizing === undefined ? undefined : { ...sizing, parentMb, holdMb: parentMb + sizing.workerMb * sizing.workers }
     const heapMb = kind === "test" ? parentMb : Math.max(heapFor(rules, kind), demand?.heapMb ?? 0)
     return { request, rules, program, demand, limits: { heapMb, test }, figure: { mb: demand?.estimateMb ?? fallback, source: demand?.source ?? "cap" }, capMb }
