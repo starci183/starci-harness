@@ -1,13 +1,14 @@
 name: charts
 
-# The shared Helm charts of charts/ (charts/README.md): every push or pull request that changes one lints it with chart-testing,
-# runs its helm-unittest suites and installs it into a kind cluster with its ci/ values; a push to dev then publishes every chart
+# The shared Helm charts of charts/ (charts/README.md): a pull request that changes one, and a push of main that brings a changed one, lints it with
+# chart-testing, runs its helm-unittest suites and installs it into a kind cluster with its ci/ values; the push of main then publishes every chart
 # whose Chart.yaml version is not yet in the registry to oci://ghcr.io/starci183/charts/<name>, public. A published version is
 # never overwritten: a change raises the chart's version (ct lint refuses one that does not).
 on:
+  # No path filter on main: one push of the release train may change more files than GitHub's filter reads (300), and a chart past them would
+  # start nothing. The `test` job finds the changed charts itself, and nothing is published when there is none.
   push:
-    branches: [dev]
-    paths: ['charts/**', '.github/workflows/charts.yml']
+    branches: [main]
   pull_request:
     paths: ['charts/**', '.github/workflows/charts.yml']
   workflow_dispatch:
@@ -26,6 +27,8 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
+    outputs:
+      charts: ${{ steps.changed.outputs.charts }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,7 +43,7 @@ jobs:
       - name: Changed charts
         id: changed
         run: |
-          # A push compares with the tree before it (a land moves dev itself, so dev is no base for it); a pull request compares
+          # A push of main compares with the tree main held before it (dev, the base of charts/ct.yaml, is ahead of it or equal); a pull request compares
           # with dev. ct lint judges each chart's version increment against the same base.
           since=""
           if [ "${{ github.event_name }}" = push ]; then since="${{ github.event.before }}"; fi
@@ -85,7 +88,7 @@ jobs:
 
   publish:
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.test.outputs.charts != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read

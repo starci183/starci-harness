@@ -9,7 +9,7 @@ import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { captureGitSync, gitOutcome } from "../../shared/git.js"
 import { assertNothingOwed, owedAt } from "../../shared/lane/owed-check.js"
-import { promote, realPromoteDeps, releaseRecordMessage } from "./promote.js"
+import { PREPARE_MAIN, promote, realPromoteDeps, releaseRecordMessage } from "./promote.js"
 import type { PromoteDeps } from "./promote.js"
 import type { Called, CommandStep } from "../../shared/orchestrate/index.js"
 import type { VerbContext } from "../../shared/verb.js"
@@ -98,10 +98,11 @@ void test("a release check that wrote no record pushes the dev tip itself", asyn
     assert.deepEqual(log, ["check --release", "add --all -- .cache", "push main"])
 })
 
-void test("a dev that moved past the green commit releases nothing: the run of its newer tip does", async () => {
+void test("a dev that moved past the green commit releases nothing: main is prepared again for its newer tip", async () => {
     const { deps, log } = fakeDeps({})
     const done = await promote({ root: "/r", sha: "d".repeat(40), execute: true }, deps)
     assert.equal(done.state, "moved")
+    assert.ok(done.lines.join("\n").includes(PREPARE_MAIN))
     assert.deepEqual(log, [])
 })
 
@@ -135,11 +136,14 @@ void test("a dry run says what the train would release and runs no check", async
     assert.deepEqual(log, [])
 })
 
-void test("promote.yml starts only on a successful ci run of a push to dev, one train at a time, the newest ending an older one, on the run's commit", () => {
+void test("promote.yml starts only on a successful dispatched ci run of dev, one train at a time, the newest ending an older one, on the run's commit", () => {
     const repo = fileURLToPath(new URL("../../../../", import.meta.url))
     const workflow = readFileSync(join(repo, ".github", "workflows", "promote.yml"), "utf8")
     assert.match(workflow, /github\.event\.workflow_run\.conclusion == 'success'/u)
     assert.match(workflow, /github\.event\.workflow_run\.head_branch == 'dev'/u)
+    assert.match(workflow, /github\.event\.workflow_run\.event == 'workflow_dispatch'/u)
+    assert.doesNotMatch(workflow, /workflow_run\.event == 'push'/u, "a push of dev starts no ci run")
+    assert.match(workflow, /github\.event\.workflow_run\.head_repository\.full_name == github\.repository/u)
     assert.match(workflow, /group: promote-main\s+cancel-in-progress: true/u)
     assert.match(workflow, /release promote --execute --sha "\$SHA"/u)
     assert.doesNotMatch(workflow, /--force|push -f/u, "main moves by fast-forward only")

@@ -16,7 +16,7 @@ steps:
   - do: "`git fetch origin --tags`, then `gh run list --commit <sha>`: take over what is done for this same commit, follow what already runs, start neither a second time"
   - do: "an app: its new version in the root `package.json` came onto `dev` with the stage before this one, and the watcher of `dev` releases by itself, but never while `dev` holds pins of this computer: those go
       back to npm first, a stage with the flow `package`. `starci app auto-release` without `--execute` says what it would release; its log is `<lanes>/_land-status/_dev-ci/<sha>.log`"
-  - do: "the harness: its train releases by itself after a green `ci` of `dev`: `gh run list --workflow promote.yml`, then `gh run list --commit <commit of main>`"
+  - do: "the harness: nothing checks `dev` until `main` is prepared: `gh workflow run ci.yml --ref dev -R starci183/starci-harness`, on the owner's word for a release. Its green run starts the train, which releases by itself: `gh run list --workflow promote.yml`, then `gh run list --commit <commit of main>`. Red: mend on `dev`, then run it again"
   - do: "the watcher, the train or the CI of a tag cannot do its part: only then by hand, `flows/release-by-hand`; then back here for the proof"
   - do: "a k3s unit with `deploy.dispatch`: whatever changes it (deploy, rollback, rotate-login, run-command) is an operation of one workflow, and only one of its `actors` starts it: `gh workflow run k3s-deploy.yml
       --ref <tag> -f environment=<env> -f stack=<stack> -f tag=<tag> -f operation=<operation>`, for a rollback with `-f revision=<number>`, for run-command with `-f command=<name> -f args=\"<key>=<value>\"`. Your `gh`

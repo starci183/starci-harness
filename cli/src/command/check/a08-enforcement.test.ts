@@ -8,10 +8,10 @@ import type { LooseningMarker } from "../../shared/config/policy.js"
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..")
 
-void test("cache-verify.yml triggers on lint-rule version bumps on dev and main", () => {
+void test("cache-verify.yml triggers on lint-rule version bumps on main, never on a push of dev", () => {
     const workflow = readFileSync(resolve(REPO_ROOT, ".github", "workflows", "cache-verify.yml"), "utf8")
     assert.match(workflow, /^\s*push:\s*$/mu)
-    assert.match(workflow, /^\s*-\s*dev\s*$/mu)
+    assert.doesNotMatch(workflow, /^\s*-\s*dev\s*$/mu)
     assert.match(workflow, /^\s*-\s*main\s*$/mu)
     assert.match(workflow, /packages\/eslint-\*\/package\.json/u)
     assert.match(workflow, /packages\/stylelint-\*\/package\.json/u)

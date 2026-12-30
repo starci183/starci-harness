@@ -253,7 +253,8 @@ jobs:
   # main comes back into dev after every publish run of main, published or not (contexts/harness/publish/workflows.yaml): the release record
   # and the cli-follow commit main holds reach dev, so main stays an ancestor of dev and the next train (promote.yml) can fast-forward main again. It runs
   # when main's ci failed too (main then holds a commit dev lacks, and only dev's fix can move main), and never for a ci run a newer push cancelled. The push
-  # of dev is made with HARNESS_BOT_TOKEN, so dev's ci runs on it (and, green, the next train); a dev that moved meanwhile is judged again
+  # of dev is made with HARNESS_BOT_TOKEN, which may push a range that changes .github/workflows, and starts no run: the next train waits for main to be
+  # prepared again. A dev that moved meanwhile is judged again
   # (`release back-merge` tries BACK_MERGE_TRIES times), and a conflict fails the run, which the owner's channel tells as a failure to fix.
   back-merge:
     needs: publish
@@ -275,7 +276,7 @@ jobs:
           HAS_BOT_TOKEN: ${{ secrets.HARNESS_BOT_TOKEN != '' }}
         run: |
           if [ "$HAS_BOT_TOKEN" != true ]; then
-            echo "::error::HARNESS_BOT_TOKEN is not set: dev cannot be pushed so that its ci runs; the owner adds it (contents and workflows write on this repository)"
+            echo "::error::HARNESS_BOT_TOKEN is not set: main cannot be brought back into dev; the owner adds it (contents and workflows write on this repository)"
             exit 1
           fi
       - uses: actions/checkout@v4

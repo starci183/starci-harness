@@ -51,9 +51,9 @@ test Secret through `extraDeploy`) and `tests/` (helm-unittest suites). The down
 
 ## Test and publish
 
-[`.github/workflows/charts.yml`](../.github/workflows/charts.yml) runs on every push and pull request that changes a chart: `ct lint`
-([ct.yaml](ct.yaml), which also refuses a changed chart whose version was not raised), `helm unittest`, then `ct install` into a kind
-cluster with the chart's ci values. On a push to dev it publishes every chart version not yet in the registry to
+[`.github/workflows/charts.yml`](../.github/workflows/charts.yml) runs on a pull request that changes a chart and on a push of main that
+brings a changed one: `ct lint` ([ct.yaml](ct.yaml), which also refuses a changed chart whose version was not raised), `helm unittest`, then
+`ct install` into a kind cluster with the chart's ci values. A push of dev runs nothing. On that push of main it publishes every chart version not yet in the registry to
 `oci://ghcr.io/starci183/charts/<name>`, public, and never overwrites a published version. [charts.json](charts.json) records each
 published version with its digest and the run that pushed it, the way `images/sources.json` records images; a lane adds the record
 after the run. `packages/hfs/runtime/engine/shared-charts.spec.mts` holds the folder, the manifest and the rules above in step.

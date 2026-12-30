@@ -1,11 +1,13 @@
 name: ci
 
 # Two lines (contexts/lane/branch/harness-branches.yaml): `dev`, where every harness lane lands, and `main`, moved once per release
-# train, run the same jobs (the plan's packages built, linted and tested, the CLI typechecked, linted and tested, the light gates).
-# Both reuse green steps. Sonar analyses `main` alone. publish.yml listens to main's runs only, so nothing of dev ever reaches npm.
+# train. A push of `dev` starts nothing (the switch of contexts/lane/data/unchecked.yaml): `dev` is checked once, when `main` is prepared, by
+# `gh workflow run ci.yml --ref dev`, whose green run promote.yml takes. That run and main's run the same jobs (the plan's packages built, linted
+# and tested, the CLI typechecked, linted and tested, the light gates) and both reuse green steps. Sonar analyses `main` alone. publish.yml
+# listens to main's runs only, so nothing of dev ever reaches npm.
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
   pull_request:
     branches: [main, dev]
   workflow_dispatch:
@@ -13,7 +15,7 @@ on:
 permissions:
   contents: read
 
-# Only the newest run matters, on a pull request, on dev and on main alike: a push cancels the run still going for its older commit
+# Only the newest run matters, on a pull request, on dev and on main alike: a push or a dispatch cancels the run still going for an older commit
 # and the newer run tests the whole change. Nothing here writes to npm, main or dev, so a cancelled run leaves nothing half done: the publication is
 # publish.yml's, which starts when a run of main completes and is never cancelled (contexts/harness/publish/workflows.yaml).
 concurrency:
@@ -22,8 +24,8 @@ concurrency:
 
 jobs:
   # What this run checks. A pull request is measured from its base, a push to main from the last main commit whose ci run
-  # succeeded, and `starci release affected` turns the diff into the packages to test (each with the siblings
-  # it needs built first) and the harness job. A manual run, or a base that cannot be read, checks everything.
+  # succeeded, a dispatch on dev from the last dev commit whose ci run succeeded (a dispatched one, or a push of the time dev ran CI on push), and `starci release affected` turns the diff into the packages to test (each with the siblings
+  # it needs built first) and the harness job. A dispatch on any other ref, or a base that cannot be read, checks everything.
   plan:
     runs-on: ubuntu-latest
     permissions:
@@ -63,9 +65,12 @@ jobs:
           if [ "$branch" = dev ]; then release=false; fi
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then base="$PR_BASE"; fi
           environment="$(node -p 'process.platform + "-" + process.arch + "-" + process.version')-$(npm --version)-${ImageOS:-unknown}"
-          if [[ "$branch" =~ ^(dev|main)$ && "$GITHUB_EVENT_NAME" =~ ^(push|pull_request)$ ]]; then
+          # main is measured from pushes of main, dev from its dispatched runs and its pushes: the runs of another event judged something else.
+          events='"push"'
+          if [ "$branch" = dev ]; then events='"push","workflow_dispatch"'; fi
+          if [[ "$GITHUB_EVENT_NAME" =~ ^(push|pull_request)$ && "$branch" =~ ^(dev|main)$ || "$GITHUB_EVENT_NAME" = workflow_dispatch && "$GITHUB_REF" = refs/heads/dev ]]; then
             runs="repos/$GITHUB_REPOSITORY/actions/workflows"
-            if ! history=$(gh api "$runs/ci.yml/runs?branch=$branch&event=push&status=success&per_page=30" --jq '.workflow_runs[] | "\(.id) \(.head_sha)"'); then
+            if ! history=$(gh api "$runs/ci.yml/runs?branch=$branch&status=success&per_page=100" --jq ".workflow_runs[] | select(.event | IN($events)) | \"\(.id) \(.head_sha)\""); then
               history=""
               echo "No history available. Checking without prior records."
             fi

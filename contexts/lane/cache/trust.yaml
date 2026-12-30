@@ -8,9 +8,10 @@ rows:
       itself brings, which are compared
   - when: in the CI of the harness
     then: >-
-      On both lines only a successful push of that branch at an earlier ancestor, the exact base on a pull request. The last finished
+      On both lines only a successful run of that branch at an earlier ancestor, the exact base on a pull request: a push of `main`; a dispatched
+      run of `dev`, or a push of `dev` from when a push ran CI. The last finished
       verification of main or either commit must be green and the saved plan must match the commit, platform, architecture, runner image,
-      Node and npm. Missing evidence means no reuse. Without a diff base, and on a manual run, check every node.
+      Node and npm. Missing evidence means no reuse. Without a diff base, and on a dispatch of another branch than `dev`, check every node.
 why: A hand edit can then cost time and never pass a file.
 held: [hfs/rule/repo/check-cache-forged]
 see: [lane/cache/verify, lane/cache/red-verify]

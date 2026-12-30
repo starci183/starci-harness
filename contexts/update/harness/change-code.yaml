@@ -19,7 +19,7 @@ never:
   - a CHANGELOG section of another lane moved, reordered or renumbered to settle a merge; keep both
 held:
   - "RELEASE_VERSION_NOT_BUMPED: a package that kept its version; the gate of the lane also runs the specs of the changed packages"
-  - "the CI of dev: the specs of the CLI"
+  - "the CI run that prepares `main`: the specs of the CLI"
   - "CLI_PIN_SKEW: the pins of the CLI"
   - "SHAPE_UNPLACED, SHAPE_FORBIDDEN: where a file lies"
   - review

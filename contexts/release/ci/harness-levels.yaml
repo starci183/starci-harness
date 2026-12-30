@@ -1,5 +1,7 @@
 ask: "What does the CI of the harness run?"
 answer: >-
+  A push of `dev` runs nothing. `dev` is checked once, when `main` is prepared, by a dispatch of `ci.yml` on `dev`
+  (`gh workflow run ci.yml --ref dev -R starci183/starci-harness`); a push of `main` and a pull request run the same jobs.
   The light gates always run. They and the harness job share the CLI build and sibling packs of this run. On both lines the
   affected packages and CLI may reuse proven checks by step. A package proven in full can miss its job on dev. On main it still builds,
   checks the declarations and packs the tarball for publication. Sonar on the release line restores downloaded analyzers and waits
