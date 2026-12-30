@@ -1,4 +1,4 @@
-// The cases of a front-end mold spec (helpers/fe-mold/<name>.cases.json: the valid and invalid cases of the lint rules the mold
+// The cases of a front-end mold spec (fe-mold/<name>.cases.json: the valid and invalid cases of the lint rules the mold
 // replaces) judged by the machine over hermetic apps. Cases whose files do not collide share one app, so a run stays short.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
