@@ -165,5 +165,7 @@ test("a process that stays answers from the theme as it stands now: a token adde
   writeFileSync(join(root, "apps/web/src/modules/brand/brand.css"), "@theme { --container-app-probe: 10rem; }\n", "utf8")
   assert.deepEqual(verdicts(), [])
   rmSync(join(root, "apps/web/src/modules/brand/brand.css"))
+  assert.deepEqual(verdicts(), [], "no stylesheet at all promises nothing")
+  writeFileSync(css, theme, "utf8")
   assert.deepEqual(verdicts(), ["unresolved"])
 })
