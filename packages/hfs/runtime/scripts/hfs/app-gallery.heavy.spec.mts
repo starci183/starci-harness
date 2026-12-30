@@ -2,7 +2,7 @@
 // at gallery/ that serves on local.basePort + 50, - and every page of it (gallery/pages/<area>/<page>/) carries a screen.yaml or explain.md
 // that says why each region is drawn that way. A scaffold writes it, `starci app check` shows an existing app its files, the dev stack starts it next to web and api, and the
 // gate names each way it can be missing and each page that is not explained.
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -24,6 +24,8 @@ import { normalizeLocal } from './stack-local-config.mjs';
 import { parseYaml } from '../../engine/yaml.mjs';
 import { checkRepo } from './check.mjs';
 import { specPins } from '../../../test/helpers/spec-pins.mjs';
+import { sampleApp } from '../../../test/helpers/sample-app.mjs';
+import { mkdtemp } from '../../../test/helpers/tmpdir.mjs';
 
 const HARNESS = { version: '1.1.0-alpha.3' };
 const PARAMS = galleryParams();
@@ -32,22 +34,34 @@ const lockedOk = (root: string): LockResult => {
   return { ok: true };
 };
 
-/** A fresh starter in a temporary folder; its app root. */
-function starter(t: TestContext): string {
-  const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-gallery-'));
-  t.after(() => fs.rmSync(into, { recursive: true, force: true }));
-  return scaffoldApp({ name: 'demo', harness: HARNESS, pins: specPins(HARNESS), into, presets: bundledPresets(), lock: lockedOk, initGit: init }).root;
-}
+/** A fresh starter of this test's own; its app root. */
+const starter = (t: TestContext): string => sampleApp(t);
 const at = (root: string, ...parts: string[]): string => path.join(root, ...parts);
 const read = (root: string, file: string): string => fs.readFileSync(at(root, ...file.split('/')), 'utf8');
 const findings = (root: string, all: string[] = []) => appGalleryFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true, all });
 
-/** An app that still keeps a screen: the starter with one explained screen and the managed files of its root gallery, as the check shows them. */
-async function screenApp(t: TestContext): Promise<string> {
-  const root = starter(t);
+/** What removes the folders of the one screen app this file builds, run when the file ends. */
+const shared: (() => unknown)[] = [];
+after(async () => { for (const remove of shared) await remove(); });
+
+let screenBuilt: Promise<string> | undefined;
+async function buildScreenApp(): Promise<string> {
+  const root = sampleApp({ after: (remove) => { shared.push(remove as () => unknown); } });
   fs.mkdirSync(at(root, 'gallery', 'pages', 'home', 'start'), { recursive: true });
   fs.writeFileSync(at(root, 'gallery', 'pages', 'home', 'start', 'explain.md'), '---\ntitle: Start\nroute: /\narea: home\n---\n## Header\nVì sao: because\nGrammar: `Page`\n');
   await apply(root);
+  return root;
+}
+
+/**
+ * An app that still keeps a screen: the starter with one explained screen and the managed files of its root gallery, as the check shows them.
+ * Built once for the file, and every test gets a copy of its own; a build that failed fails each test that asks.
+ */
+async function screenApp(t: TestContext): Promise<string> {
+  const template = await (screenBuilt ??= buildScreenApp());
+  const into = mkdtemp(t, 'hfs-gallery-');
+  const root = path.join(into, path.basename(template));
+  fs.cpSync(template, root, { recursive: true });
   return root;
 }
 

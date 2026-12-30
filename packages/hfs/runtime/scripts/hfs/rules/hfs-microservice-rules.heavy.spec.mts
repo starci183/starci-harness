@@ -10,20 +10,16 @@ import { checkRepo } from '../check.mjs';
 import type { CheckFinding } from '../check.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 import { emitContracts } from '../../../../emit/contracts.mjs';
-import { APP, STACKS_DECLARATION, appOf, cleanup, gitAdd, installTypeScript, writeCleanRepo } from '../../../../test/helpers/hfs-cli-fixture.mjs';
+import { APP, STACKS_DECLARATION, appOf, cleanup, installTypeScript } from '../../../../test/helpers/hfs-cli-fixture.mjs';
 import type { AppDeclaration } from '../../../../test/helpers/hfs-cli-fixture.mjs';
 import { specPins } from '../../../../test/helpers/spec-pins.mjs';
+import { cleanRepoCopy, removeCleanRepos } from '../../../../test/helpers/clean-repo-copy.mjs';
 
 const MULTI = appOf({ be: { apps: [{ name: 'core', kind: 'api' }, { name: 'billing', kind: 'worker' }] } });
 const made: string[] = [];
 type Mutate = (dir: string) => void;
-const repoOf = (declaration: AppDeclaration = MULTI, mutate?: Mutate) => {
-  const dir = writeCleanRepo(declaration);
-  made.push(dir);
-  if (mutate) mutate(dir);
-  return gitAdd(dir);
-};
-test.after(() => cleanup(made));
+const repoOf = (declaration: AppDeclaration = MULTI, mutate?: Mutate) => cleanRepoCopy(declaration, { mutate });
+test.after(() => { removeCleanRepos(); cleanup(made); });
 
 const put = (dir: string, relative: string, text = 'export {};\n') => {
   const target = path.join(dir, ...relative.split('/'));

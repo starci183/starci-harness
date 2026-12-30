@@ -17,9 +17,10 @@ import path from 'node:path';
 import { checkRepo as checkRepoWith, checkRepository as checkRepositoryWith } from './check.mjs';
 import type { CheckFinding, CheckRepoInput, CheckRepositoryInput } from './check.mjs';
 import { loadSlotManifest } from './slots.mjs';
-import { APP, TWO_FE_APPS, cleanup, gitAdd, installTypeScript, writeCleanRepo } from '../../../test/helpers/hfs-cli-fixture.mjs';
+import { APP, TWO_FE_APPS } from '../../../test/helpers/hfs-cli-fixture.mjs';
 import type { AppDeclaration } from '../../../test/helpers/hfs-cli-fixture.mjs';
 import { specPins } from '../../../test/helpers/spec-pins.mjs';
+import { cleanRepoCopy, removeCleanRepos } from '../../../test/helpers/clean-repo-copy.mjs';
 
 const SLOT_REQUIRED_MISSING = 'HFS_SLOT_REQUIRED_MISSING';
 const MIN_INSTANCES = 'HFS_MIN_INSTANCES';
@@ -31,14 +32,8 @@ const GHOST_TREE = 'HFS_GHOST_TREE';
 const manifest = loadSlotManifest();
 const checkRepo = (options: Omit<CheckRepoInput, 'manifest'>) => checkRepoWith({ ...options, manifest });
 const checkRepository = (options: Omit<CheckRepositoryInput, 'manifest'>) => checkRepositoryWith({ ...options, manifest });
-const made: string[] = [];
-const repoOf = (declaration: AppDeclaration, mutate?: (dir: string) => unknown) => {
-  const dir = writeCleanRepo({ ...declaration });
-  made.push(dir);
-  if (mutate) mutate(dir);
-  return installTypeScript(gitAdd(dir));
-};
-test.after(() => cleanup(made));
+const repoOf = (declaration: AppDeclaration, mutate?: (dir: string) => unknown) => cleanRepoCopy(declaration, { typescript: true, mutate });
+test.after(removeCleanRepos);
 
 const put = (dir: string, relative: string, text = 'export {};\n') => {
   const target = path.join(dir, ...relative.split('/'));
