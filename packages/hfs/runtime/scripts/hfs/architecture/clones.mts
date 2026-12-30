@@ -24,6 +24,8 @@
  * helper because NestFactory is allowed only in main.ts (BE_ENTRYPOINT_ONLY_IN_APPS), so what repeats there is the
  * canonical shape of section 5 of BE-CONVENTION. A door or main.ts that grows logic is refused by those enforcers, not
  * excused here; every other file of the same slots (mappers, dto, app.module.ts) stays compared.
+ * The next.config.ts of a Next app is left out too: Next reads it from the app's own root and the Docker rule reads
+ * `output: "standalone"` in it, so every app writes the starter's config itself.
  * Canon scaffold subtrees (job fences, read/mapping methods, queue producers/definitions, CQRS wiring and data
  * props of imported JSX frames) are also dropped through their imported shape markers. Each exclusion ends a
  * token segment, so a window cannot join unrelated code across omitted scaffold lines. Custom bodies stay compared.
@@ -40,6 +42,7 @@ export const CLONE_RULE_IDS = ['HFS_DUPLICATE_CODE'];
 const MAX_VIOLATIONS = 200;
 const DOOR_ROLES = new Set(['controller', 'resolver', 'gateway', 'consumer', 'processor', 'cli']);
 const APP_ENTRY = 'main.ts';
+const NEXT_CONFIG = 'next.config.ts';
 const ID = -1;
 const LIT = -2;
 
@@ -178,14 +181,22 @@ export function tokenize(ts: TypeScriptApi, sourceFile: SourceFile, { excluded =
 /** The app a file belongs to, by the slot binding of the manifest; null for a file of no app. */
 const appOfFile = (resolver: Resolver, rel: string): string | null => resolver.classifyPath(rel).bindings?.app ?? null;
 
-/** True for the app entry and the transport doors: their shape is fixed by the convention and their body cannot hold logic. */
+/** True for the `next.config.ts` at the root of a Next app, by the slot that requires it: every app writes its own. */
+export function isNextConfig(resolver: Resolver, rel: string): boolean {
+  if (rel.slice(rel.lastIndexOf('/') + 1) !== NEXT_CONFIG) return false;
+  const classified = resolver.classifyPath(rel);
+  const slot = classified.status === 'owned' && classified.slot ? resolver.slot(classified.slot) : null;
+  return slot?.appKind !== undefined && (slot.requires ?? []).includes(NEXT_CONFIG);
+}
+
+/** True for the app entry, the config of a Next app and the transport doors: their shape is fixed by the convention and their body cannot hold logic. */
 function uniformByDesign(resolver: Resolver, rel: string): boolean {
   const classified = resolver.classifyPath(rel);
   if (classified.status !== 'owned' || !classified.slot) return false;
   const slot = resolver.slot(classified.slot);
   if (!slot) return false;
   const base = rel.slice(rel.lastIndexOf('/') + 1);
-  if (slot.appKind !== undefined) return base === APP_ENTRY && (slot.requires ?? []).includes(APP_ENTRY);
+  if (slot.appKind !== undefined) return (base === APP_ENTRY && (slot.requires ?? []).includes(APP_ENTRY)) || isNextConfig(resolver, rel);
   const role = base.split('.').at(-2);
   return !slot.owner && (slot.composedBy?.length ?? 0) > 0 && role !== undefined && DOOR_ROLES.has(role) && base.endsWith('.ts');
 }

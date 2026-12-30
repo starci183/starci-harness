@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.126 - 2026-12-30
+
+- Fixed: R89 (`BE_PUBLIC_CONTRACT_FORM`) takes a type named from an `as const` list (`type Permission = (typeof PERMISSIONS)[number]`) for the named contract it is, alone, optional or inside `Promise` or an array.
+- Fixed: R21 (`HFS_DUPLICATE_CODE`, `FE_CROSS_APP_DUPLICATE`) no longer compares the `next.config.ts` of a Next app: Next and the Docker rule both read it in the app itself, so it could not move to a package.
+
 ## 6.18.125 - 2026-12-30
 
 - Added: a plain `starci app check` whose change touches an entity or a migration warns (`CI_PARITY_DB_SKIPPED`) that it compared neither: only CI and the release run `starci app db drift`.

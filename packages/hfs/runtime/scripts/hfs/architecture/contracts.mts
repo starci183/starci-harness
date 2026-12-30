@@ -255,6 +255,26 @@ function contractTypeStatusFromType(ts: TypeScriptApi, checker: TypeChecker, typ
   return 'scalar';
 }
 
+/**
+ * The declared type names a type alias, alone or inside Promise, Readonly, Awaited or an array. The checker drops the alias of a union it has
+ * already built (`type Permission = (typeof PERMISSIONS)[number]`), so the type alone cannot tell such a name from an inline union: the
+ * declaration can. A type parameter is no alias here, for what stands in its place may be inline.
+ */
+function namesTypeAlias(ts: TypeScriptApi, checker: TypeChecker, node: TypeNode | null | undefined): boolean {
+  if (!node) return false;
+  if (ts.isParenthesizedTypeNode(node)) return namesTypeAlias(ts, checker, node.type);
+  if (ts.isTypeOperatorNode(node)) return node.operator === ts.SyntaxKind.ReadonlyKeyword && namesTypeAlias(ts, checker, node.type);
+  if (ts.isArrayTypeNode(node)) return namesTypeAlias(ts, checker, node.elementType);
+  if (!ts.isTypeReferenceNode(node)) return false;
+  const symbol = normalizedSymbol(ts, checker, node.typeName);
+  if (['Promise', 'Readonly', 'Awaited', 'Array', 'ReadonlyArray'].some((name) => builtinSymbol(ts, symbol, name))) {
+    return node.typeArguments?.length === 1 && namesTypeAlias(ts, checker, node.typeArguments[0]);
+  }
+  if (['Record', 'Partial', 'Pick', 'Omit', 'Required'].some((name) => builtinSymbol(ts, symbol, name))) return false;
+  const declarations = symbol?.getDeclarations?.() ?? [];
+  return declarations.length > 0 && declarations.every((declaration) => ts.isTypeAliasDeclaration(declaration));
+}
+
 function callableSignatures(ts: TypeScriptApi, symbol: TsSymbol, checker: TypeChecker, location: Node): Signature[] {
   const type = checker.getTypeOfSymbolAtLocation(symbol, location);
   const signatures = checker.getSignaturesOfType(type, ts.SignatureKind.Call);
@@ -287,7 +307,8 @@ function checkSignatureInputs(state: SignatureState, declaration: SignatureDecla
       signatureIndex += 1;
       continue;
     }
-    const status = signatureParameterStatus(ts, checker, signature, location, parameter, signatureIndex);
+    const judged = signatureParameterStatus(ts, checker, signature, location, parameter, signatureIndex);
+    const status = judged === 'inline' && namesTypeAlias(ts, checker, parameter.type) ? 'named' : judged;
     signatureIndex += 1;
     if (status === 'inline') violations.push(violation(config, reportSource, reportNode ?? parameter.type, PUBLIC_CONTRACT_RULE_ID,
       `${displayName} uses an inline object/union input; expose a named contract or a positional primitive.`));
@@ -304,7 +325,8 @@ function checkSignatureOutput(state: SignatureState, declaration: SignatureDecla
     return;
   }
   const actual = checker.getReturnTypeOfSignature(signature);
-  const status = actual ? contractTypeStatusFromType(ts, checker, actual) : contractTypeStatus(ts, checker, declaration.type);
+  const judged = actual ? contractTypeStatusFromType(ts, checker, actual) : contractTypeStatus(ts, checker, declaration.type);
+  const status = judged === 'inline' && namesTypeAlias(ts, checker, declaration.type) ? 'named' : judged;
   if (status === 'inline') violations.push(violation(config, reportSource, reportNode ?? declaration.type, PUBLIC_CONTRACT_RULE_ID,
     `${displayName} uses an inline object/union output; expose a named result contract or a primitive.`));
   else if (status === 'unavailable') reasons.push(`${relativePath(config.root, reportSource.fileName)} cannot prove the public output type of ${displayName}`);

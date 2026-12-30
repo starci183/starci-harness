@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import type { JsxText, Node, SourceFile } from 'typescript';
 import type { TypeScriptApi } from './config.mjs';
+import { isNextConfig } from './clones.mjs';
 import type { ArchitectureViolation, GraphFile, HfsGraph } from './hfs-graph.mjs';
 
 type SyntaxKinds = TypeScriptApi['SyntaxKind'];
@@ -21,6 +22,8 @@ interface AppFile {
  *
  * Exempt: a file made only of import and export statements. It is the sanctioned shape of a Next route file that must exist
  * per app and re-exports one package symbol (`export { default } from "@family/ui/global-error"`), and it holds nothing to move.
+ * Exempt too: the `next.config.ts` of a Next app. Next reads it from the app's own root and the Docker rule reads `output: "standalone"`
+ * in it, so it can neither be moved to a package nor become a re-export.
  * Not source, so not judged: declaration files and everything that is not .ts/.tsx (JSON catalogs, CSS).
  */
 export const CROSS_APP_DUPLICATE_RULE_IDS = ['FE_CROSS_APP_DUPLICATE'];
@@ -59,6 +62,7 @@ function groupByContent(graph: HfsGraph, ts: TypeScriptApi, declaredApps: string
   let files = 0;
   for (const file of graph.files.values()) {
     if (!SOURCE.test(file.rel) || /\.d\.[cm]?tsx?$/u.test(file.rel)) continue;
+    if (isNextConfig(graph.resolver, file.rel)) continue;
     const app = appOf(graph.resolver, declaredApps, file.rel);
     if (!app || onlyModuleEdges(ts, file) || !file.sourceFile.statements.length) continue;
     files += 1;
