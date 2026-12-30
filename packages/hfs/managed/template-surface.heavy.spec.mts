@@ -3,7 +3,7 @@
 // (a "use client" or "use server" directive is the first statement of its module). A `.tpl` is rendered the way the scaffolders fill it: a
 // placeholder that stands for a name becomes an identifier, a placeholder that stands for a whole line is dropped. The front-end units
 // (`fe/units/**`) are filled by structure (shapes, tabs, forms), so they are rendered by their generators and linted with the canons in
-// fe-unit-shape-slot.spec.mts, which this spec requires to exist and to name every unit directory.
+// fe-unit-shape-slot.heavy.spec.mts, which this spec requires to exist and to name every unit directory.
 import { before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -105,7 +105,7 @@ test('`explicit-export-surface` and `fe-directive-first`: the canon rules, run i
   assert.deepEqual(reported, []);
 });
 
-test('`explicit-export-surface`: the front-end units are judged by their generators in fe-unit-shape-slot.spec.mts', () => {
+test('`explicit-export-surface`: the front-end units are judged by their generators in fe-unit-shape-slot.heavy.spec.mts', () => {
   const generated = fs.readFileSync(new URL('../scaffold/fe-unit-shape-slot.heavy.spec.mts', import.meta.url), 'utf8');
   const kinds = new Set(templates.filter(({ relative }) => relative.startsWith(UNITS)).map(({ relative }) => relative.slice(UNITS.length).split('/')[0]));
   assert.ok(kinds.size > 0);

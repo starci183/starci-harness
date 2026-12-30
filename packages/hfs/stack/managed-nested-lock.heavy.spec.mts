@@ -16,10 +16,12 @@ import { waitReady } from './local-up.mjs';
 import { stackContext } from './context.mjs';
 import type { StackIo } from './context.mjs';
 import { specPins } from '../test/helpers/spec-pins.mjs';
+import { sampleApp } from '../test/helpers/sample-app.mjs';
 
 const at = (root: string, ...parts: string[]): string => path.join(root, ...parts);
 
-function starter(t: TestContext): string {
+/** The starter as scaffoldApp has just written it, for the test of what it carries. */
+function scaffolded(t: TestContext): string {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-nested-lock-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
   return scaffoldApp({ name: 'demo', harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), into, presets: bundledPresets(), lock: (root) => { fs.writeFileSync(at(root, 'package-lock.json'), '{}\n'); return { ok: true }; }, initGit: init }).root;
@@ -41,7 +43,7 @@ test('lockDifference names the dependency ranges the lockfile does not record, a
 });
 
 test('the managed check names a sub-package lockfile that no longer matches its package.json, with the command; a gallery with no lockfile is not judged', async (t) => {
-  const root = starter(t);
+  const root = sampleApp(t);
   staleGalleryLock(root);
   assert.deepEqual(nestedLockDrift(root, ['fe/gallery/package.json']).map((item) => [item.dir, item.names]), [['fe/gallery', ['@starci/gallery']]]);
   const ofLock = async (): Promise<ManagedFinding[]> => (await managedFindings({ repoRoot: root, tracked: ['hfs.json'], presets: bundledPresets(), pins: specPins() })).filter((finding) => finding.path === 'fe/gallery/package-lock.json');
@@ -53,7 +55,7 @@ test('the managed check names a sub-package lockfile that no longer matches its 
 });
 
 test('the starter carries statics/, the seed levels, and the managed static-assets job image without db or storage images', (t) => {
-  const root = starter(t);
+  const root = scaffolded(t);
   assert.ok(fs.existsSync(at(root, 'statics', '.gitkeep')), 'statics/ is tracked from the first commit');
   for (const level of ['.starcistacks/seeds', '.starcistacks/dev/app/seeds', '.starcistacks/prod/app/seeds']) {
     assert.ok(fs.existsSync(at(root, ...level.split('/'), 'seeds.yaml')), `${level}/seeds.yaml`);
@@ -75,7 +77,7 @@ test('isAdvisoryRow marks the gallery rows and nothing else', () => {
 });
 
 test('stack up: a failing gallery install is listed and the other setup commands still run; without the collector, and for any other command, it still stops', async (t) => {
-  const local = loadLocalConfig({ repoRoot: starter(t), env: 'dev/app' });
+  const local = loadLocalConfig({ repoRoot: sampleApp(t), env: 'dev/app' });
   const ran: string[] = [];
   const spawn = ((_command: string, _args: string[], options: { cwd: string }) => {
     ran.push(path.basename(options.cwd));
@@ -93,7 +95,7 @@ test('stack up: a failing gallery install is listed and the other setup commands
 });
 
 test('stack up: a gallery that does not answer is reported by name and listed, while a failing non-gallery readiness row stops up', async (t) => {
-  const local = loadLocalConfig({ repoRoot: starter(t), env: 'dev/app' });
+  const local = loadLocalConfig({ repoRoot: sampleApp(t), env: 'dev/app' });
   let clock = 0;
   const answers = (down: readonly string[]): StackIo['fetch'] => ((url: string) => {
     const name = local.ready.find((row) => url === row.url.replaceAll(/\$\{port\.([a-z][a-z0-9-]*)\}/gu, (_whole, port: string) => String(local.ports[port])))?.name ?? '';
@@ -111,7 +113,7 @@ test('stack up: a gallery that does not answer is reported by name and listed, w
 });
 
 test('stack up: the readiness window opens when the wait starts, so time up spent before it (a heavy-slot queue, the migrate) never shortens it', async (t) => {
-  const local = loadLocalConfig({ repoRoot: starter(t), env: 'dev/app' });
+  const local = loadLocalConfig({ repoRoot: sampleApp(t), env: 'dev/app' });
   // A lane pull on a busy host: compose up queued for a heavy slot and the migrate ran past the 180 s timeout before the api was spawned;
   // the api then needed about 40 s to boot and up refused STACK_LOCAL_READY on its first probe though the api was healthy.
   const upStarted = 0;

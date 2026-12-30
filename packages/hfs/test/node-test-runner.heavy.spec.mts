@@ -1,6 +1,6 @@
 // The package's spec run (scripts/node-test.mts) never hangs and never loses a result: a test that outlives the timeout fails at error level, a spec process held open after its
 // tests passed is ended, and a file that did not come to its end is red (.github/scripts/spec-end.mts).
-// Before, `node --test` waited for either for ever (managed-prettier.spec.mts held a gate for 50 minutes).
+// Without them `node --test` waits for either for ever.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';

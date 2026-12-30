@@ -1,4 +1,4 @@
-// cache-verify-workflow.spec.mts - the managed cache-verify.yml is sharded like ci.yml: one job per family (the lint family once per side), each
+// cache-verify-workflow.heavy.spec.mts - the managed cache-verify.yml is sharded like ci.yml: one job per family (the lint family once per side), each
 // `app check --env prod --fresh --gate <family>`, and a verdict job. It runs nightly on the default branch and on dispatch on any branch, so a green run for a release
 // candidate's sha can clear the verify lock (contexts/lane/cache/verify.yaml). The managed file is what `renderTargets` renders.
 import { test } from 'node:test';
@@ -14,6 +14,7 @@ import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-sou
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { mkdtemp } from '../test/helpers/tmpdir.mjs';
 import { specPins } from '../test/helpers/spec-pins.mjs';
+import { sampleApp } from '../test/helpers/sample-app.mjs';
 
 const lockedOk = (root: string): LockResult => {
   fs.writeFileSync(path.join(root, 'package-lock.json'), '{}\n');
@@ -24,7 +25,8 @@ const GATES = ['hfs', 'secrets', 'format', 'types', 'test'];
 const listed = (block: string | undefined): string[] => (block ?? '').split(String.fromCharCode(10)).map((line) => JSON.parse(line.replace(/^ +- /u, '')) as string);
 const shardsOf = (sides: readonly string[]): string[] => [...GATES.map((gate) => `--gate ${gate}`), ...sides.map((side) => `--gate lint --side ${side}`)];
 
-function newApp(t: TestContext): string {
+/** The starter as scaffoldApp has just written it, for the test that holds its workflow to what sync renders. */
+function scaffolded(t: TestContext): string {
   const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-cache-verify-'), harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), presets: bundledPresets(), lock: lockedOk, initGit: init });
   return root;
 }
@@ -38,7 +40,7 @@ const renderOf = (root: string): { text: string; ci: string } => {
 type Job = { 'timeout-minutes'?: number; needs?: string[] | string; strategy?: { 'fail-fast'?: boolean; matrix?: { args?: string[] } }; steps?: { name?: string; run?: string; if?: string }[]; if?: string };
 
 test('only the hfs shard installs the tools for distribution files present in the checkout before verification', (t) => {
-  const { text } = renderOf(newApp(t));
+  const { text } = renderOf(sampleApp(t));
   type Step = { name?: string; uses?: string; if?: string; with?: Record<string, unknown>; run?: string };
   const { jobs } = parseWorkflow(text) as unknown as { jobs: { verify: { steps: Step[] } } };
   const steps = jobs.verify.steps;
@@ -71,7 +73,7 @@ test('the shards are the cached families once each and the lint family once per 
 });
 
 test(`the templates hold a sharded cache-verify.yml for a app: one fresh job per family, a verdict, any-branch dispatch`, (t) => {
-  const root = newApp(t);
+  const root = scaffolded(t);
   const { text, ci } = renderOf(root);
   const doc = parseWorkflow(text) as unknown as { jobs: Record<string, Job> };
   assert.deepEqual(Object.keys(doc.jobs), ['verify', 'image-verify', 'image-pins', 'verdict', 'night-dev'], 'an app that builds images also proves its image keys, and every app that its pins still pull');
@@ -120,7 +122,7 @@ test(`the templates hold a sharded cache-verify.yml for a app: one fresh job per
 });
 
 test('an app whose lint gate is declared off still generates its wire types before the hfs shard verifies (FE_WIRE_GENERATED locked StarCi Next)', (t) => {
-  const root = newApp(t);
+  const root = sampleApp(t);
   const stacks = path.join(root, '.starcistacks', 'application-stacks.yaml');
   const yaml = fs.readFileSync(stacks, 'utf8');
   assert.doesNotMatch(yaml, /^gates:/mu, 'the scaffold declares no gate off');
@@ -141,7 +143,7 @@ test('an app whose lint gate is declared off still generates its wire types befo
 });
 
 test('an app with root packages verifies the packages side as a shard of its own, after building them', (t) => {
-  const root = newApp(t);
+  const root = sampleApp(t);
   fs.mkdirSync(path.join(root, 'packages', 'ui-kit', 'src'), { recursive: true });
   fs.writeFileSync(path.join(root, 'packages', 'ui-kit', 'package.json'), '{"name":"@demo/ui-kit","version":"0.0.0","private":true}\n');
   fs.writeFileSync(path.join(root, 'packages', 'ui-kit', 'src', 'index.ts'), 'export {}\n');
@@ -155,7 +157,7 @@ test('an app with root packages verifies the packages side as a shard of its own
 });
 
 test('the night run asks for the run of dev after its own jobs, by dispatch, so that run stands under the head of dev', (t) => {
-  const { text } = renderOf(newApp(t));
+  const { text } = renderOf(sampleApp(t));
   const { jobs } = parseWorkflow(text) as unknown as { jobs: Record<string, Job> };
   const night = jobs['night-dev'];
   assert.deepEqual(night?.needs, ['verify', 'verdict']);

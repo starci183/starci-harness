@@ -1,4 +1,4 @@
-// managed-templates-canon.spec.mts - every managed TypeScript file is a fixed point of the canon it ships with.
+// managed-templates-canon.heavy.spec.mts - every managed TypeScript file is a fixed point of the canon it ships with.
 // `app check` requires a managed file byte for byte, and `app check --gate lint --fix` rewrites it to the canon's autofix output, so a
 // render the autofix would change (a value import and a type import of one module left split, a merge laid out differently from
 // Prettier) leaves an app that can never be green: sync reports HFS_MANAGED_FILE_DRIFT on the file lint just fixed. For the app

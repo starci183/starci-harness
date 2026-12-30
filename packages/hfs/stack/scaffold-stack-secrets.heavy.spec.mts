@@ -1,4 +1,4 @@
-// scaffold-stack-secrets.spec.mts - every secret the rendered production stack of a fresh app names is one its release provisions. The deploy makes
+// scaffold-stack-secrets.heavy.spec.mts - every secret the rendered production stack of a fresh app names is one its release provisions. The deploy makes
 // each secret itself from a sealed member and names it by its content, so a secret the stack source writes by hand is one nobody makes, and the
 // first `docker stack deploy` fails with `secret not found`. The sealed members here are throwaway envelopes and the decrypt and docker doubles
 // hold their values: no daemon, no real identity.

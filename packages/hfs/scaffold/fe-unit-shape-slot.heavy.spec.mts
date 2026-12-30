@@ -1,4 +1,4 @@
-// fe-unit-shape-slot.spec.mts - `starci app add block|composite|branch|leaf|page|overlay|layout` writes every front-end unit
+// fe-unit-shape-slot.heavy.spec.mts - `starci app add block|composite|branch|leaf|page|overlay|layout` writes every front-end unit
 // already in the canon's shape (contexts/code/fe/function, contexts/code/fe/status/region.yaml, contexts/code/fe/boundaries/boundary-files.yaml,
 // contexts/ui/state/loading-and-failed.yaml). A block with three shapes and one slot, a composite, a
 // branch, a leaf, a page composing the block, a modal, a drawer holding a form and a segment layout are added to a scaffolded
