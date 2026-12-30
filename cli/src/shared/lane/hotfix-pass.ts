@@ -6,7 +6,7 @@ import { prePushTarget } from "../packages/dev-local.js"
 
 /**
  * The one sanctioned way past the pre-push gate (contexts/lane/hotfix/gate.yaml): while
- * `starci lane hotfix`, or a landing before its full check (contexts/lane/land/unchecked.yaml), pushes its one commit it writes a PASS beside the repository's git objects, and the fast-level check the pre-push hook runs
+ * `starci lane hotfix` pushes its one commit it writes a PASS beside the repository's git objects, and the fast-level check the pre-push hook runs
  * (`app check --push-refs`, command/app/check-run.ts) reads it. A pass lets exactly one push through: the push of that commit to dev alone, while the process that
  * wrote it is alive and for at most `PASS_MINUTES`. There is no flag, environment variable or setting that opens the gate for anything else.
  */
@@ -14,12 +14,7 @@ export interface HotfixPass {
     readonly sha: string
     readonly pid: number
     readonly at: string
-    /** What the push is, for the line the hook prints; the pass stands or falls without it. */
-    readonly what?: string
 }
-
-/** The pass of a landing before its full check, as the hook names it. */
-export const UNCHECKED_LANDING = "unchecked landing"
 
 /** How long a pass can stand: a push of one commit takes seconds. */
 export const PASS_MINUTES = 10
@@ -35,11 +30,11 @@ export const passFile = (root: string): string | undefined => {
 }
 
 /** Writes the pass of `sha` for this process; returns the function that removes it. */
-export const grantPass = (root: string, sha: string, now: () => number = Date.now, what?: string): (() => void) => {
+export const grantPass = (root: string, sha: string, now: () => number = Date.now): (() => void) => {
     const file = passFile(root)
     if (file === undefined) return () => undefined
     mkdirSync(join(file, ".."), { recursive: true })
-    writeFileSync(file, `${JSON.stringify({ sha, pid: process.pid, at: new Date(now()).toISOString(), ...(what === undefined ? {} : { what }) } satisfies HotfixPass)}\n`)
+    writeFileSync(file, `${JSON.stringify({ sha, pid: process.pid, at: new Date(now()).toISOString() } satisfies HotfixPass)}\n`)
     return () => {
         rmSync(file, { force: true })
     }
@@ -64,6 +59,5 @@ export const passFor = (root: string, pushRefs: string | undefined, now: () => n
     const lines = pushRefs.split(/\r?\n/).map((line) => line.trim().split(/\s+/)).filter((parts) => parts.length === 4)
     const refs = prePushTarget(pushRefs).refs
     if (lines.length !== 1 || refs.length !== 1 || refs[0] !== DEV_REF || lines[0]?.[1] !== pass.sha) return undefined
-    if (pass.what === UNCHECKED_LANDING) return `${UNCHECKED_LANDING}: ${pass.sha.slice(0, 10)} is the one commit of the running starci lane gate (pid ${String(pass.pid)}): the pre-push gate is skipped for this push; its full check is owed`
     return `hotfix: ${pass.sha.slice(0, 10)} is the one commit of the running starci lane hotfix (pid ${String(pass.pid)}): the pre-push gate is skipped for this push; the CI watch judges it after the fact`
 }

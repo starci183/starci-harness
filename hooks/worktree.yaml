@@ -18,7 +18,7 @@ end:
       stands already on `<branch>` and shows this very change. Neither: hold the code against the record and the pictures of the draft now, mend what differs, and say in the report
       that it was coded before it was drawn. A gallery that still has only screens has no record (`media/ui-change/order`): the pictures of the draft go with the report"
   - do: "your role does not land (`contexts/every-task/role.yaml`): stop here and take `stopped`"
-  - run: starci lane gate <lane> --push --land      # merges the newest dev, checks, puts the change on dev as one commit and removes the worktree
+  - run: starci lane gate <lane> --push --land      # merges the newest dev, checks unless `land.unchecked` is on, puts the change on dev as one commit and removes the worktree
   - do: "it said `landed unchecked, full check owed` (`contexts/lane/land/unchecked.yaml`): the report says so too. In an app the coordinator settles it: `starci lane gate <lane> --push --land --full` on the
       newest dev, in a lane that mends what the check finds, or that changes nothing when it finds nothing. In the harness its release train does. `starci lane pull-runner --status` names what is owed"
   - do: "you coordinate and several worktrees are ready: `starci lane batch --push --land` puts them on dev together instead, and names those that are red"

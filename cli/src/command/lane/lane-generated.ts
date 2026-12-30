@@ -87,7 +87,7 @@ export const cacheCommitMessage = (profile: LandProfileName): string => `chore(c
  * next gate, on any lane, reuses them: the harness gate's before its push, an app's (written by the pre-push hook while the push ran) and the landing re-check's
  * before the landing merges and squashes. Nothing to commit commits nothing. Refuses LANE_GATE_GENERATED when the commit fails.
  */
-export const commitCacheRecords = async (root: string, profile: LandProfileName, say: (line: string) => void = () => undefined): Promise<GeneratedCommit> => {
+export const commitCacheRecords = async (root: string, profile: LandProfileName, say: (line: string) => void = () => undefined, config: readonly string[] = []): Promise<GeneratedCommit> => {
     const folder = cacheFolderOf(profile)
     if (!existsSync(join(root, folder))) return { files: [] }
     const added = await captureGit(["add", "--all", "--", folder], root)
@@ -95,7 +95,7 @@ export const commitCacheRecords = async (root: string, profile: LandProfileName,
     const staged = await captureGit(["diff", "--cached", "--name-only", "-z", "--", folder], root)
     const files = staged.stdout.split("\0").filter((file) => file !== "")
     if (files.length === 0) return { files }
-    const committed = await captureGit(["commit", "-m", cacheCommitMessage(profile), "--", folder], root)
+    const committed = await captureGit([...config, "commit", "-m", cacheCommitMessage(profile), "--", folder], root)
     if (committed.exitCode !== 0) throw new Refusal("LANE_GATE_GENERATED", `git commit of the cache records failed: ${`${committed.stdout}\n${committed.stderr}`.trim().split("\n").slice(-3).join(" ")}`)
     const sha = (await captureGit(["rev-parse", "HEAD"], root)).stdout.trim()
     say(`committed ${String(files.length)} ${profile === "harness" ? "harness " : ""}check cache record file(s) with the lane (${sha.slice(0, 10)})`)
@@ -107,11 +107,11 @@ export const commitCacheRecords = async (root: string, profile: LandProfileName,
  * output, so they are committed with the lane (`commitCacheRecords`) instead of being left for the merge to trip on ("local changes would be overwritten"). Only a tree whose
  * every tracked change is a cache record is settled; any other change is work and is left to the caller's LANE_GATE_DIRTY. Refuses LANE_GATE_CACHE_DIRTY when the records cannot be committed.
  */
-export const settleCacheRecords = async (root: string, profile: LandProfileName, say: (line: string) => void = () => undefined): Promise<GeneratedCommit> => {
+export const settleCacheRecords = async (root: string, profile: LandProfileName, say: (line: string) => void = () => undefined, config: readonly string[] = []): Promise<GeneratedCommit> => {
     const dirty = await trackedChanges(root)
     if (dirty.length === 0 || dirty.some((file) => !isCacheRecordPath(file))) return { files: [] }
     try {
-        const settled = await commitCacheRecords(root, profile, say)
+        const settled = await commitCacheRecords(root, profile, say, config)
         return settled
     } catch (error) {
         throw new Refusal("LANE_GATE_CACHE_DIRTY", `the check cache records an earlier gate left modified could not be committed before the merge: ${error instanceof Error ? error.message : String(error)}`)

@@ -18,7 +18,7 @@ import { startDevCiWatch } from "./dev-ci-watch.js"
 import { commitCacheRecords } from "./lane-generated.js"
 import { skipCiOf, withSkipCi } from "../../shared/skip-ci.js"
 import { assertLaneVersions } from "./version-gate.js"
-import { UNCHECKED_LANDING, grantPass } from "../../shared/lane/hotfix-pass.js"
+import { withoutHooks } from "./unchecked.js"
 import { OWED_TRAILER, owedAt, settledTrailer } from "../../shared/lane/owed-check.js"
 
 /**
@@ -26,7 +26,7 @@ import { OWED_TRAILER, owedAt, settledTrailer } from "../../shared/lane/owed-che
  * hotfix and `release back-merge` take too, so no two push dev at once) it fetches and merges the newest
  * origin/dev into the lane, first committing the check cache records the gate's own runs left in the tree (an app's pre-push hook writes them while the push
  * runs, so no commit carried them yet: command/lane/lane-generated.ts commitCacheRecords), so the merge never stops on files the gate wrote; when dev moved since the gate's merge, it runs the fast re-check (the app's codegen and typecheck, the harness CLI's typecheck)
- * under the heavy governor, never the whole gate again; it squashes the lane into ONE commit on dev (its message: the lane, its branch and
+ * under the heavy governor, never the whole gate again, and none for a landing before its full check; it squashes the lane into ONE commit on dev (its message: the lane, its branch and
  * sha, its Landed-lane trailer) and pushes dev, never forced. A conflict stops with the files for the lane's agent to resolve. After the push: on the harness
  * the dev line is published (`starci npm publish-dev`) when the landing changed a published package, and the dev checkouts are marked for their debounced sync
  * (command/lane/pull-runner.ts), the app's own, or after a harness publish every app's.
@@ -49,7 +49,7 @@ export interface LaneLanded {
     readonly laneSha: string
     /** The dev commit it landed on. */
     readonly base: string
-    /** Dev had moved since the gate's merge, so the fast re-check ran. */
+    /** Dev had moved since the gate's merge, so the fast re-check ran (never for a landing before its full check). */
     readonly rechecked: boolean
     readonly migrations: readonly string[]
     readonly published: readonly string[]
@@ -62,8 +62,8 @@ export interface LaneLanded {
 export interface LandDeps {
     /** The fast re-check of the merged tree, which holds the land branch's commit `base`: undefined when green, else what failed. */
     readonly recheck: (root: string, profile: LandProfileName, lane: string, base: string) => Promise<string | undefined>
-    /** The push of `sha` to `into` (dev, or the integration branch). */
-    readonly push: (root: string, profile: LandProfileName, sha: string, into: string) => Promise<ToolRun>
+    /** The push of `sha` to `into` (dev, or the integration branch); `unchecked` lands before its full check, so the push starts no hook. */
+    readonly push: (root: string, profile: LandProfileName, sha: string, into: string, unchecked: boolean) => Promise<ToolRun>
     /** The dev publish of the landed commit: the dev builds published, and those that failed (the rest are published anyway). */
     readonly publish: (root: string, sha: string, say: (line: string) => void) => Promise<Pick<DevPublishData, "published" | "failed">>
     readonly requestSync: (checkout: string, reason: string, say: (line: string) => void) => Promise<unknown>
@@ -97,8 +97,11 @@ export const realRecheck = async (root: string, profile: LandProfileName, lane: 
 
 export const realLandDeps: LandDeps = {
     recheck: realRecheck,
-    push: (root, profile, sha, into) =>
-        profile === "harness" ? captureGit(["push", "origin", `${sha}:refs/heads/${into}`], root) : captureTool(process.execPath, [appCli(root), "app", "push", "origin", `${sha}:refs/heads/${into}`], root),
+    // An app's checked landing goes through its own `app push`, whose pre-push hook judges it; git alone pushes the harness, and every landing before its full check.
+    push: (root, profile, sha, into, unchecked) =>
+        profile === "harness" || unchecked
+            ? captureGit([...withoutHooks(unchecked), "push", "origin", `${sha}:refs/heads/${into}`], root)
+            : captureTool(process.execPath, [appCli(root), "app", "push", "origin", `${sha}:refs/heads/${into}`], root),
     publish: (root, sha, say) => publishDev({ root, head: sha, execute: true, say }),
     requestSync: requestDevSync,
     watchCi: (root, dir, sha, lanes, say) => startDevCiWatch(root, dir, sha, lanes, say),
@@ -156,14 +159,16 @@ export const landLane = async (given: { readonly root: string; readonly lane: st
                 if (!based.ok || based.out === "") throw new Refusal("LANE_LAND_NO_BRANCH", `origin has no branch ${into}: create it from dev first (git push origin origin/dev:refs/heads/${into})`)
                 const base = based.out
                 // The records the gate wrote are the lane's (contexts/lane/cache/what.yaml): committed with its code, never left to block the merge.
-                await commitCacheRecords(root, profile, say)
-                const merge = await mergeOrAbort(root, remote)
+                await commitCacheRecords(root, profile, say, withoutHooks(unchecked))
+                const merge = await mergeOrAbort(root, remote, [], withoutHooks(unchecked))
                 if (!merge.ok) throw new Refusal("LANE_LAND_CONFLICT", merge.files.length > 0 ? `${remote} (${base.slice(0, 10)}) conflicts with ${lane} in ${merge.files.join(", ")}: merge ${remote} in the lane, resolve, commit, then run lane gate --push --land again` : `git merge ${remote}: ${merge.err}`)
-                if (judged !== base) {
+                if (judged === base) say(`${into} is where the gate merged it (${base.slice(0, 10)}): no re-check`)
+                else if (unchecked) say(`${into} moved (${judged?.slice(0, 10) ?? "no merge"} -> ${base.slice(0, 10)}): merged, not re-checked: the full check is owed`)
+                else {
                     say(`${into} moved since the ${attempt === 1 ? "gate" : "refused push"} (${judged?.slice(0, 10) ?? "no merge"} -> ${base.slice(0, 10)}): fast re-check of the merged tree`)
                     await recheckMoved({ root, profile, lane, remote, base, fix: "fix it in the lane and run lane gate --push --land again", say }, deps)
                     rechecked = true
-                } else say(`${into} is where the gate merged it (${base.slice(0, 10)}): no re-check`)
+                }
                 judged = base
                 const laneSha = (await gitOut(root, ["rev-parse", "HEAD"])).out
                 const tree = (await gitOut(root, ["rev-parse", "HEAD^{tree}"])).out
@@ -179,8 +184,7 @@ export const landLane = async (given: { readonly root: string; readonly lane: st
                 if (committed.exitCode !== 0) throw new Refusal("LANE_LAND_SQUASH", `git commit-tree: ${committed.stderr.trim()}`)
                 const sha = committed.stdout.trim()
                 say(`squashed ${lane} into ${sha.slice(0, 10)} on ${remote} ${base.slice(0, 10)}; pushing ${into} (push ${String(attempt)} of ${String(LAND_PUSH_TRIES)})`)
-                const revoke = unchecked && profile === "app" ? grantPass(root, sha, Date.now, UNCHECKED_LANDING) : () => undefined
-                const pushed = await deps.push(root, profile, sha, into).finally(revoke)
+                const pushed = await deps.push(root, profile, sha, into, unchecked)
                 if (pushed.exitCode === 0) {
                     const migrations = (await gitOut(root, ["diff", "--name-only", "--diff-filter=A", base, sha, "--", MIGRATIONS_FOLDER])).out.split("\n").filter((file) => file !== "")
                     return { sha, base, rechecked, migrations, laneSha }

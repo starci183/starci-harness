@@ -126,7 +126,7 @@ const fileSchema = z.strictObject({
     machines: z.record(z.string().regex(MACHINE_NAME), machineSchema).default({}),
     devSync: devSyncSchema.optional(),
     ciWatch: ciWatchSchema.optional(),
-    /** Landings on dev before their full check (shared/lane/owed-check.ts): this computer's half of the switch; the repository's tree holds the other. */
+    /** Landings on dev before their full check (shared/lane/owed-check.ts): this computer's switch; the repository's tree holds another, and either one opens the road. */
     land: landSchema.optional(),
 })
 

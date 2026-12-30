@@ -1,4 +1,4 @@
-// A landing before its full check (contexts/lane/land/unchecked): two switches open it, the floor alone runs, the push passes the hook of the CLI the tree itself pins,
+// A landing before its full check (contexts/lane/land/unchecked): either of two switches opens it, nothing is checked and its git commands start no hook,
 // the commit says what it owes, and nothing but a full gate over a tree that holds it settles that. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
@@ -7,34 +7,25 @@ import { join } from "node:path"
 import test from "node:test"
 import { captureGitSync } from "../../shared/git.js"
 import { autoRelease } from "../../shared/lane/auto-release.js"
-import { passFile } from "../../shared/lane/hotfix-pass.js"
-import { assertNothingOwed, owedAt, switchesOff } from "../../shared/lane/owed-check.js"
+import { assertNothingOwed, owedAt, switchedOff } from "../../shared/lane/owed-check.js"
 import type { VerbContext } from "../../shared/verb.js"
 import { laneGateVerb } from "./gate.js"
 import { lanePullRunnerVerb } from "./pull-runner.js"
-import { fullGateReason } from "./unchecked-floor.js"
+import { fullGateReason } from "./unchecked.js"
 
-/**
- * The CLI the app pins, older than the one that lands: its check of a push knows the pass by `sha`, `pid` and `at` alone, as 1.0.50 wrote it; every other push runs
- * the whole check. Each run is written to runs.log.
- */
+/** The CLI the app pins: its check of a push is the whole check. Each run is written to runs.log. */
 const PINNED = `
 const { spawnSync } = require("node:child_process"), fs = require("node:fs"), path = require("node:path")
 const args = process.argv.slice(2), log = (line) => fs.appendFileSync(path.join(__dirname, "..", "..", "runs.log"), line + "\\n")
-const git = (...a) => spawnSync("git", a, { encoding: "utf8" })
 if (args[1] === "push") {
-    const run = git("push", ...args.slice(2).filter((a) => a !== "--json"))
+    const run = spawnSync("git", ["push", ...args.slice(2).filter((a) => a !== "--json")], { encoding: "utf8" })
     log("push " + args.at(-1).split(":").at(-1) + " " + run.status)
     process.stderr.write(run.stderr)
     process.exit(run.status)
 }
 const at = args.indexOf("--push-refs")
 if (at < 0) { log(args.join(" ")); console.log(JSON.stringify({ ok: true, data: { findings: [] } })); process.exit(0) }
-const [, sha, ref] = args[at + 1].trim().split(/\\s+/)
-const file = path.join(git("rev-parse", "--git-common-dir").stdout.trim(), "starci-hotfix", "pass.json")
-const pass = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {}
-if (ref === "refs/heads/dev" && pass.sha === sha && Date.now() - Date.parse(pass.at) < 600000 && process.kill(pass.pid, 0)) { log("passed"); process.exit(0) }
-log("whole check for " + ref)
+log("whole check for " + args[at + 1].trim().split(/\\s+/)[2])
 `
 
 const gitIn = (cwd: string, ...args: string[]): string => {
@@ -84,7 +75,7 @@ const scratch = (t: { after: (fn: () => void) => void }, given: { readonly branc
     writeFileSync(join(base, "state", ".config", "settings.yaml"), `schema: starci/machines\n${given.computer ? "land:\n  unchecked: true\n" : ""}`)
     const said: string[] = []
     const context = { cwd: root, progress: (line: string) => said.push(line) } as unknown as VerbContext
-    const gate = async (flags: { readonly full?: boolean } = {}) =>
+    const gate = async (flags: { readonly full?: boolean; readonly profile?: "app" | "harness" } = {}) =>
         laneGateVerb.run(context, { lane: "alpha", ref: undefined, into: undefined, "skip-merge": false, install: false, push: true, land: true, full: false, keep: true, wait: undefined, dir: join(base, "lanes"), profile: "app", ...flags })
     const runs = (): string[] => (existsSync(join(root, "node_modules", "runs.log")) ? readFileSync(join(root, "node_modules", "runs.log"), "utf8").trim().split("\n") : [])
     return { base, origin, root, said, gate, runs }
@@ -105,20 +96,19 @@ const release = (repo: string, base: string) => {
     return { released, run }
 }
 
-void test("a long series on a branch that is no lane lands as one commit on the floor alone; the older CLI the tree pins lets its one push through; the debt is read from the commit", async (t) => {
+void test("a long series on a branch that is no lane lands as one commit with nothing run and no app CLI needed; the debt is read from the commit", async (t) => {
     const { base, origin, root, said, gate, runs } = scratch(t, { branch: "alpha", commits: 60, computer: true, repository: true })
     const before = gitIn(origin, "rev-parse", "dev")
     const done = await gate()
     assert.equal(done.exitCode, 0, done.message)
     assert.match(done.message, /landed unchecked, full check owed: landed on dev as/u)
-    assert.deepEqual(runs(), ["app check --gate types --gate secrets --env prod --json", "passed", "push refs/heads/dev 0"], "the floor, then the one push the pass covers; the branch itself is not pushed")
-    assert.equal(existsSync(passFile(root) ?? ""), false, "the pass goes with the push")
+    assert.deepEqual(runs(), [], "no check, no hook, no app push")
     assert.equal(gitIn(origin, "rev-list", "--count", `${before}..dev`), "1", "one squashed commit, however long the series")
     assert.equal(gitIn(origin, "rev-parse", "dev^{tree}"), gitIn(root, "rev-parse", "HEAD^{tree}"))
     assert.equal(gitIn(root, "branch", "--show-current"), "alpha", "--keep leaves the worktree and its branch")
     const message = gitIn(origin, "log", "-1", "--format=%B", "dev")
     assert.match(message, /^\[skip ci\]/mu, "no CI runs for a lockfile of this computer")
-    assert.match(message, /^Landed-lane: alpha [0-9a-f]{40}\nFull-check: owed \(land\.unchecked of this computer and of the repository\)$/mu)
+    assert.match(message, /^Landed-lane: alpha [0-9a-f]{40}\nFull-check: owed \(land\.unchecked\)$/mu)
     assert.ok(said.some((line) => line.includes("the full check owed")))
 
     // Another clone, with nothing of this computer's state, reads the same debt; a clone without the history refuses instead of guessing.
@@ -143,7 +133,7 @@ void test("a long series on a branch that is no lane lands as one commit on the 
     const settled = await gate({ full: true })
     assert.equal(settled.exitCode, 0, settled.message)
     assert.ok(runs().includes("whole check for refs/heads/alpha"), "the full gate ran")
-    assert.ok(runs().includes("whole check for refs/heads/dev"), "and its landing took no pass")
+    assert.ok(runs().includes("whole check for refs/heads/dev"), "and its landing ran the hook too")
     gitIn(other, "fetch", "-q", "origin")
     assert.deepEqual(await owedAt(other, "origin/dev"), [])
     assert.doesNotMatch(await shown(), /owed/u)
@@ -151,31 +141,84 @@ void test("a long series on a branch that is no lane lands as one commit on the 
     assert.equal(train.released.length, 1)
 })
 
-void test("either switch off runs the full gate as before, and the output says which one", async (t) => {
-    for (const [computer, repository, named] of [[false, true, /settings\.yaml \(this computer\) is off/u], [true, false, /application-stacks\.yaml \(the repository\) is off/u]] as const) {
+void test("either switch alone opens the road; with both off the full gate runs, and the output says so", async (t) => {
+    for (const [computer, repository] of [[true, true], [true, false], [false, true], [false, false]] as const) {
         const { said, gate, runs, root, origin } = scratch(t, { branch: "lane/x", commits: 1, computer, repository })
+        const open = computer || repository
+        assert.equal(switchedOff(root, "app") === undefined, open, `computer ${String(computer)}, repository ${String(repository)}`)
         assert.equal((await gate()).exitCode, 0)
-        assert.ok(said.some((line) => line.startsWith("full gate: ") && named.test(line)), said.join("\n"))
-        assert.deepEqual(runs().slice(0, 2), ["whole check for refs/heads/lane/x", "push HEAD:lane/x 0".replace("HEAD:", "")])
-        assert.doesNotMatch(gitIn(origin, "log", "-1", "--format=%B", "dev"), /Full-check/u, "nothing owed, nothing to settle")
-        assert.equal(switchesOff(root, "app").length, 1)
+        const message = gitIn(origin, "log", "-1", "--format=%B", "dev")
+        if (open) {
+            assert.deepEqual(runs(), [])
+            assert.match(message, /^Full-check: owed/mu)
+        } else {
+            assert.ok(said.some((line) => line.startsWith("full gate: land.unchecked is on neither")), said.join("\n"))
+            assert.deepEqual(runs().slice(0, 2), ["whole check for refs/heads/lane/x", "push refs/heads/lane/x 0"].map((line) => line.replace("push refs/heads/", "push ")))
+            assert.doesNotMatch(message, /Full-check/u, "nothing owed, nothing to settle")
+        }
     }
 })
 
-void test("only dev takes such a landing, --full asks for the full gate, and a harness lane that changes a chart runs it", async (t) => {
-    const { root } = scratch(t, { branch: "alpha", commits: 1, computer: true, repository: true })
-    const given = { root, profile: "app", into: "dev", onto: "origin/dev", full: false } as const
-    assert.equal(await fullGateReason(given), undefined)
-    assert.match(await fullGateReason({ ...given, into: "dev2" }) ?? "", /only dev/u)
-    assert.match(await fullGateReason({ ...given, full: true }) ?? "", /--full/u)
-    mkdirSync(join(root, "contexts", "lane", "data"), { recursive: true })
-    writeFileSync(join(root, "contexts", "lane", "data", "unchecked.yaml"), "ask: x?\ndata:\n  land:\n    unchecked: true\n")
-    assert.equal(await fullGateReason({ ...given, profile: "harness" }), undefined)
-    mkdirSync(join(root, "charts"))
-    writeFileSync(join(root, "charts", "a.yaml"), "a: 1\n")
+/** Every hook a commit, a merge or a push of the landing could start, each failing; dev moved, so the landing merges first. */
+const refuseEverything = (base: string, root: string): void => {
+    const other = join(base, "mover")
+    gitIn(base, "clone", "-q", join(base, "origin.git"), other)
+    writeFileSync(join(other, "moved.txt"), "moved\n")
+    gitIn(other, "add", ".")
+    gitIn(other, "commit", "-q", "-m", "dev moved")
+    gitIn(other, "push", "-q", "origin", "dev")
+    for (const name of ["pre-commit", "pre-merge-commit", "commit-msg", "pre-push"]) writeFileSync(join(root, ".git", "hooks", name), "#!/bin/sh\nexit 1\n", { mode: 0o755 })
+}
+
+void test("a type error and hooks that always fail: an unchecked landing takes dev all the same, --full is refused, and the hooks and the config stay", async (t) => {
+    const { base, origin, root, gate } = scratch(t, { branch: "lane/x", commits: 1, computer: true, repository: false })
+    writeFileSync(join(root, "broken.ts"), "export const a: number = \"no number\"\n")
+    mkdirSync(join(root, ".starcistacks", "cache"), { recursive: true })
+    writeFileSync(join(root, ".starcistacks", "cache", "record"), "old\n")
     gitIn(root, "add", ".")
-    gitIn(root, "commit", "-q", "-m", "chart")
-    assert.match(await fullGateReason({ ...given, profile: "harness" }) ?? "", /charts\//u)
+    gitIn(root, "commit", "-q", "-m", "a type error")
+    refuseEverything(base, root)
+    const before = gitIn(origin, "rev-parse", "dev")
+    await assert.rejects(gate({ full: true }), /git merge origin\/dev/u, "a checked landing runs the hooks of its merge")
+    assert.equal(gitIn(origin, "rev-parse", "dev"), before, "nothing reached dev")
+    // A record an earlier gate left modified is committed before the merge, past the failing pre-commit too.
+    writeFileSync(join(root, ".starcistacks", "cache", "record"), "new\n")
+    const done = await gate()
+    assert.equal(done.exitCode, 0, done.message)
+    assert.equal(gitIn(origin, "show", "dev:broken.ts"), "export const a: number = \"no number\"")
+    assert.equal(gitIn(origin, "show", "dev:.starcistacks/cache/record"), "new")
+    assert.equal(gitIn(origin, "show", "dev:moved.txt"), "moved")
+    assert.equal(captureGitSync(["config", "--local", "--get", "core.hooksPath"], root).exitCode, 1, "no config was written")
+    const landed = gitIn(origin, "rev-parse", "dev")
+    for (const name of ["pre-commit", "pre-merge-commit", "commit-msg"]) rmSync(join(root, ".git", "hooks", name))
+    const again = await gate({ full: true })
+    assert.notEqual(again.exitCode, 0, "the hooks stand, so a checked landing is refused at its push")
+    assert.match(again.message, /LANE_GATE_PUSH/u)
+    assert.equal(gitIn(origin, "rev-parse", "dev"), landed)
+})
+
+void test("a harness lane lands unchecked with nothing installed, built or generated", async (t) => {
+    const { base, origin, root, gate, runs } = scratch(t, { branch: "lane/x", commits: 1, computer: true, repository: false })
+    mkdirSync(join(root, "contexts", "hfs", "slot"), { recursive: true })
+    writeFileSync(join(root, "contexts", "hfs", "slot", "a.yaml"), "a: 1\n")
+    mkdirSync(join(root, "cli", "src"), { recursive: true })
+    writeFileSync(join(root, "cli", "src", "broken.ts"), "export const a: number = \"no number\"\n")
+    gitIn(root, "add", ".")
+    gitIn(root, "commit", "-q", "-m", "a type error and a truth")
+    refuseEverything(base, root)
+    const done = await gate({ profile: "harness" })
+    assert.equal(done.exitCode, 0, done.message)
+    assert.match(done.message, /landed unchecked, full check owed/u)
+    assert.equal(gitIn(origin, "show", "dev:cli/src/broken.ts"), "export const a: number = \"no number\"")
+    assert.deepEqual(runs(), [])
+})
+
+void test("only dev takes such a landing, and --full asks for the full gate", (t) => {
+    const { root } = scratch(t, { branch: "alpha", commits: 1, computer: true, repository: false })
+    const given = { root, profile: "app", into: "dev", full: false } as const
+    assert.equal(fullGateReason(given), undefined)
+    assert.match(fullGateReason({ ...given, into: "dev2" }) ?? "", /only dev/u)
+    assert.match(fullGateReason({ ...given, full: true }) ?? "", /--full/u)
 })
 
 void test("a settlement counts on the tree it judged alone, and one on another line of history settles nothing", async (t) => {
@@ -184,7 +227,7 @@ void test("a settlement counts on the tree it judged alone, and one on another l
         gitIn(root, "commit", "-q", "--allow-empty", "-m", message)
         return gitIn(root, "rev-parse", "HEAD")
     }
-    const owed = commit("land\n\nLanded-lane: a 1234567\nLanded-lane: b 1234567\nFull-check: owed (land.unchecked of this computer and of the repository)")
+    const owed = commit("land\n\nLanded-lane: a 1234567\nLanded-lane: b 1234567\nFull-check: owed (whatever it says)")
     assert.deepEqual(await owedAt(root, "HEAD"), [{ sha: owed, lanes: ["b", "a"] }])
     commit(`copied\n\nFull-check: green ${"0".repeat(40)}`)
     await assert.rejects(assertNothingOwed(root, "HEAD", "a release"), { code: "LAND_CHECK_OWED" })

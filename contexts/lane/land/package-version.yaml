@@ -1,5 +1,5 @@
 ask: "What does a harness lane do about the version of a package it changed?"
-answer: "It raises it in the same lane, or the gate refuses before any check."
+answer: "It raises it in the same lane, or the gate refuses before any check; a landing before its full check is not compared, and the train refuses it before `main` moves."
 rows:
   - when: "two lanes raise a package to the same number, or the branch has passed the lane's"
     then: "the lane that lands second takes the next free number after it merged the branch; the refusal names it. In the CHANGELOG both sections stay, its own under the new number"
@@ -13,4 +13,5 @@ rows:
   - { when: a package another lane left unraised, then: "a `REMINDER`, no refusal; it still blocks the next release, so raise it in a lane" }
   - { when: npm does not answer, then: "`DEPS_REGISTRY_UNREACHABLE` when the lane changed a public package: an unknown is never a yes" }
 why: Found here it costs seconds; found by the release train it blocks every release. A README counts as content; specs and the changelog do not.
-held: ["`cli/src/command/lane/version-gate.ts`"]
+held: ["`cli/src/command/lane/version-gate.ts`", "`cli/src/command/release/push-gate.ts`"]
+see: [lane/land/unchecked]

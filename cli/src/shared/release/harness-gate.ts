@@ -362,10 +362,10 @@ const checkFolders = (step: GateStep, plan: Pick<Affected, "packages">): string[
  * step after the light gates: the landing is refused already, and it is refused in seconds; with `everyStep` (the run that proves the records)
  * the rest runs all the same. With a `cache` a step a green record proves for the tree reports `reused` and runs nothing, a test step runs the
  * spec files that read something that changed, and a folder is installed and built when a step that runs needs it, or when only its built files
- * can say whether a record still holds. `only` names the kinds of step to take, all of them without it.
+ * can say whether a record still holds.
  */
-export const runHarnessGate = async (root: string, plan: Affected, scriptsOf: (dir: string) => Readonly<Record<string, string>>, light: readonly LightGate[], run: StepRunner = runStep, say: (line: string) => void = () => undefined, cache?: GateCache, planned: (steps: readonly PlannedStep[]) => void = () => undefined, everyStep = false, closing: readonly LightGate[] = [], only?: ReadonlySet<string>): Promise<HarnessGate> => {
-    const steps = harnessGateSteps(plan, scriptsOf, light, closing).filter((step) => only?.has(step.kind) !== false)
+export const runHarnessGate = async (root: string, plan: Affected, scriptsOf: (dir: string) => Readonly<Record<string, string>>, light: readonly LightGate[], run: StepRunner = runStep, say: (line: string) => void = () => undefined, cache?: GateCache, planned: (steps: readonly PlannedStep[]) => void = () => undefined, everyStep = false, closing: readonly LightGate[] = []): Promise<HarnessGate> => {
+    const steps = harnessGateSteps(plan, scriptsOf, light, closing)
     // The gate's log names what is to run before the first of it starts: a proven step, and the preparation only such steps need, are not in it.
     const proven = steps.map((step) => cache !== undefined && recordOf(step) !== undefined && cache.answer(step).state === "stands")
     const needed = neededFolders(steps, proven, plan)

@@ -13,8 +13,8 @@ import { captureTool } from "../../shared/exec.js"
 import { captureGitSync } from "../../shared/git.js"
 import type { VerbContext } from "../../shared/verb.js"
 import { landPaths } from "../../shared/lane/lane-state.js"
+import { realLandDeps } from "./land-direct.js"
 import type { LandDeps } from "./land-direct.js"
-import { passFor } from "../../shared/lane/hotfix-pass.js"
 import { owedAt } from "../../shared/lane/owed-check.js"
 import { addBatchWorktree, landingGate, laneBatchVerb, readCandidates, runLaneBatch } from "./batch.js"
 import type { BatchGate } from "./batch.js"
@@ -149,7 +149,7 @@ void test("a batch of three ready lanes, one of them bad: the two good lanes lan
     })
     const gated: string[] = []
     const said: string[] = []
-    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, keep: true, settings, skipped: [], say: (line) => { said.push(line) } }, {
+    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, full: false, keep: true, settings, skipped: [], say: (line) => { said.push(line) } }, {
         gate: badFileGate(gated),
         land,
         cleanup: () => Promise.resolve({ removed: false, line: "kept: --keep given" }),
@@ -188,7 +188,7 @@ void test("a red batch of five lanes that halves twice removes each sub-batch wo
     const live = new Set<string>()
     let most = 0
     const name = (worktree: string): string => worktree.slice(join(dir, "_").length)
-    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, keep: true, settings, skipped: [], say: () => undefined }, {
+    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, full: false, keep: true, settings, skipped: [], say: () => undefined }, {
         gate: async (group) => {
             const verdict = await badFileGate(gated)(group)
             log.push(`gate ${group.branch} ${verdict.verdict}`)
@@ -253,7 +253,7 @@ void test("a batch adds and removes its worktrees one at a time: git fails on a 
             running -= 1
         }
     }
-    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, keep: true, settings, skipped: [], say: () => undefined }, {
+    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, full: false, keep: true, settings, skipped: [], say: () => undefined }, {
         gate: badFileGate([]),
         land,
         cleanup: () => Promise.resolve({ removed: false, line: "kept: --keep given" }),
@@ -289,7 +289,7 @@ void test("dev moves while the batch gates (taking the batch's version) and agai
     const rechecks: string[] = []
     const pushes: string[] = []
     const said: string[] = []
-    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, keep: true, settings, skipped: [], say: (line) => said.push(line) }, {
+    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, full: false, keep: true, settings, skipped: [], say: (line) => said.push(line) }, {
         gate: (group) => {
             // Another landing takes dev's next version while the batch gates; the fetch leaves origin/dev past what the gate merged.
             moved ??= moveDev(main, { "dev.txt": "dev\n", "packages/x/package.json": manifest("1.0.1"), "packages/x/CHANGELOG.md": changelog("dev's own") }, `dev moved under ${group.branch}`)
@@ -303,8 +303,8 @@ void test("dev moves while the batch gates (taking the batch's version) and agai
                 movedAgain ??= moveDev(main, { "dev2.txt": "dev2\n" }, "dev moved during the re-check")
                 return Promise.resolve(undefined)
             },
-            push: async (cwd, profile, sha, into) => {
-                const run = await land.push(cwd, profile, sha, into)
+            push: async (cwd, profile, sha, into, unchecked) => {
+                const run = await land.push(cwd, profile, sha, into, unchecked)
                 pushes.push(run.exitCode === 0 ? "ok" : "refused")
                 return run
             },
@@ -336,7 +336,7 @@ void test("dev moves while the batch gates (taking the batch's version) and agai
 void test("dev moves while the batch gates with a change that conflicts with every lane: the green batch is not landed and the refusal names each lane", async (t) => {
     const { origin, main, dir, start, ordered, land } = await readyLanes(t, { a: { "a.txt": "a\n" }, b: { "b.txt": "b\n" } })
     let moved: string | undefined
-    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, keep: true, settings, skipped: [], say: () => undefined }, {
+    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, full: false, keep: true, settings, skipped: [], say: () => undefined }, {
         gate: () => {
             moved ??= moveDev(main, { "a.txt": "dev's own a\n", "b.txt": "dev's own b\n" }, "dev moved with a conflicting a.txt and b.txt")
             return Promise.resolve({ verdict: "green", detail: "green" })
@@ -364,7 +364,7 @@ void test("dev moves while the batch gates with a change that conflicts with one
     })
     let moved: string | undefined
     const rechecks: string[] = []
-    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, keep: true, settings, skipped: [], say: () => undefined }, {
+    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, full: false, keep: true, settings, skipped: [], say: () => undefined }, {
         gate: () => {
             moved ??= moveDev(main, { "b.txt": "dev's own b\n" }, "dev moved with a conflicting b.txt")
             return Promise.resolve({ verdict: "green", detail: "green" })
@@ -434,7 +434,7 @@ void test("--ungated: three unpushed lanes, one red: the batch halves, the two g
     assert.deepEqual(ordered.map((lane) => lane.pushed), [undefined, undefined, undefined], "no lane passed its own gate")
     const redBefore = gitIn(main, "rev-parse", "lane/c")
     const gated: string[] = []
-    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, keep: true, settings, skipped: [], say: () => undefined }, {
+    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, full: false, keep: true, settings, skipped: [], say: () => undefined }, {
         gate: badFileGate(gated),
         land,
         cleanup: () => Promise.resolve({ removed: false, line: "kept: --keep given" }),
@@ -476,7 +476,7 @@ void test("--ungated never collects a lane with an uncommitted tracked change", 
 void test("a batch whose tree installs from the local registry lands with one commit on top that says [skip ci]; the lanes keep their own merge commits", async (t) => {
     const lock = `${JSON.stringify({ lockfileVersion: 3, packages: { "node_modules/@starci/hfs": { version: "6.2.2", resolved: "http://127.0.0.1:4873/@starci/hfs/-/hfs-6.2.2.tgz" } } }, null, 2)}\n`
     const { origin, main, dir, start, ordered, land } = await readyLanes(t, { a: { "a.txt": "a\n" }, b: { "package-lock.json": lock } })
-    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, keep: true, settings, skipped: [], say: () => undefined }, {
+    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, full: false, keep: true, settings, skipped: [], say: () => undefined }, {
         gate: badFileGate([]),
         land,
         cleanup: () => Promise.resolve({ removed: false, line: "kept: --keep given" }),
@@ -487,29 +487,31 @@ void test("a batch whose tree installs from the local registry lands with one co
     assert.equal(gitIn(origin, "rev-list", "--merges", "--count", `${start}..dev`), "2")
 })
 
-void test("both switches on: a batch lands on the floor of its joined tree alone, one commit on top owes the full check of its lanes; the next batch gates in full when asked, and settles it", async (t) => {
-    const { origin, main, dir, start, ordered, land } = await readyLanes(t, { a: { ".starcistacks/application-stacks.yaml": "land:\n  unchecked: true\n" }, b: { "b.txt": "b\n" }, c: { "c.txt": "c\n" } }, ["a", "b", "c"])
+void test("a switch on: a batch lands with no gate and no git hook, one commit on top owes the full check of its lanes; the next batch gates in full when asked, and settles it", async (t) => {
+    const { origin, main, dir, start, ordered, land } = await readyLanes(t, { a: { "packages/x/index.js": "export const a: number = \"no number\"\n" }, b: { "b.txt": "b\n" }, c: { "c.txt": "c\n" } }, ["a", "b", "c"])
     const file = join(process.env.STARCI_LOCAL_ROOT ?? "", ".config", "settings.yaml")
     writeFileSync(file, `${readFileSync(file, "utf8")}land:\n  unchecked: true\n`)
+    const hooks = ["pre-commit", "pre-merge-commit", "commit-msg", "pre-push"].map((name) => join(main, ".git", "hooks", name))
+    for (const hook of hooks) writeFileSync(hook, "#!/bin/sh\nexit 1\n", { mode: 0o755 })
     const ran: string[] = []
-    const passes: (string | undefined)[] = []
-    const run = (name: string, base: string, lanes: readonly LaneCandidate[], full: boolean) => runLaneBatch({ main, dir, into: "dev", base, name, lanes, profile: "app", push: true, land: true, keep: true, settings, skipped: [], say: () => undefined }, {
-        gate: landingGate({ dir, into: "dev", profile: "app", full, wait: undefined, say: () => undefined }, (group) => { ran.push(`full ${group.branch}`); return Promise.resolve({ verdict: "green", detail: "green" }) }, (group) => { ran.push(`floor ${group.branch}`); return Promise.resolve([]) }),
-        land: { ...land, push: (cwd, profile, sha, into) => { passes.push(passFor(cwd, `HEAD ${sha} refs/heads/dev ${base}`)); return land.push(cwd, profile, sha, into) } },
+    const pushes: boolean[] = []
+    const run = (name: string, base: string, lanes: readonly LaneCandidate[], full: boolean) => runLaneBatch({ main, dir, into: "dev", base, name, lanes, profile: "app", push: true, land: true, full, keep: true, settings, skipped: [], say: () => undefined }, {
+        gate: landingGate({ into: "dev", profile: "app", full, say: () => undefined }, (group) => { ran.push(`full ${group.branch}`); return Promise.resolve({ verdict: "green", detail: "green" }) }),
+        // A checked landing of an app pushes through its own CLI, which this fixture has none of: the stub pushes in its place.
+        land: { ...land, push: (cwd, profile, sha, into, unchecked) => { pushes.push(unchecked); return unchecked ? realLandDeps.push(cwd, profile, sha, into, unchecked) : land.push(cwd, profile, sha, into, unchecked) } },
         cleanup: () => Promise.resolve({ removed: false, line: "kept" }),
     })
     const owing = await run("batch-1", start, ordered.slice(0, 2), false)
-    assert.deepEqual(ran, ["floor batch-1"], "the floor once, on the joined tree")
+    assert.deepEqual(ran, [], "no gate at all")
     assert.deepEqual(owing.lanes.map((lane) => [lane.lane, lane.outcome, lane.detail]), [["a", "landed", "landed unchecked, full check owed"], ["b", "landed", "landed unchecked, full check owed"]])
     const dev = gitIn(origin, "rev-parse", "dev")
     assert.deepEqual(await owedAt(origin, "dev"), [{ sha: dev, lanes: ["b", "a"] }])
     assert.equal(gitIn(origin, "rev-parse", "dev^{tree}"), gitIn(origin, "rev-parse", "dev^^{tree}"), "the commit that owes changes no file; the merges stay as they were")
-    assert.match(passes[0] ?? "", /its full check is owed/u)
-    assert.equal(passFor(main, `HEAD ${dev} refs/heads/dev ${start}`), undefined, "the pass goes with the push")
 
+    for (const hook of hooks) rmSync(hook)
     gitIn(main, "fetch", "-q", "origin")
     await run("batch-2", dev, ordered.slice(2), true)
-    assert.deepEqual(ran, ["floor batch-1", "full batch-2"])
-    assert.equal(passes[1], undefined, "a landing behind its full gate takes no pass")
+    assert.deepEqual(ran, ["full batch-2"])
+    assert.deepEqual(pushes, [true, false])
     assert.deepEqual(await owedAt(origin, "dev"), [], "its full gate judged a tree that holds the debt")
 })
