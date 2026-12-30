@@ -1,5 +1,0 @@
-ask: Does a missing review block anything?
-answer: >-
-  No: `--env local` lists only a record without a look, or with a shape no look saw, as `UI_REVIEW_DUE` (info). Only a malformed `review`
-  blocks (`HFS_APP_GALLERY_SHAPE_INVALID`). That the reviewer was another agent than the builder is the coordinator's word.
-held: [UI_REVIEW_DUE]

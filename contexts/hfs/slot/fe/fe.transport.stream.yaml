@@ -1,7 +1,6 @@
 ask: What does slot fe.transport.stream hold?
 data:
   order: 1850
-  renders: false
   profiles: [fe]
   path: "apps/<app>/src/modules/api/sse/clients/"
   presence: optional

@@ -1,7 +1,6 @@
 ask: What does shape.yaml hold?
 answer: >-
-  The record of one folder's component, beside it in `fe/`: its `title`, its `purpose` (one sentence on what it is for and who comes to it, written before the
-  code), its parts, its shapes, what was `considered` and its `review`. One file a folder; `shape.json` beside it holds the data (`media/shape/data`). Its form is
+  The record of one folder's component, beside it in `fe/`: its `title`, its `purpose` (one sentence on what it is for and who comes to it), its parts, its shapes, what was `considered` and its `review`. One file a folder; `shape.json` beside it holds the data (`media/shape/data`). Its form is
   `packages/hfs/runtime/modules/schemas/gallery-shape.schema.yaml`; what the place says, such as the kind, it does not write.
 rows:
   - { when: "the folder draws several things, as dialogs, tabs or sections of their own", then: "each but its own is a view under `views`, with its own title, purpose, parts and shapes; the one `review` covers them all" }

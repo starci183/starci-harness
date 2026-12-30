@@ -10,7 +10,7 @@ import { combineHashes, hashText } from "./hash.mjs"
 import { writeAtomic } from "./journal.mjs"
 import { packageInputs } from "./package-content.mjs"
 import { codeDigest, packageOf } from "./rule-digest.mjs"
-import { typescriptOf } from "./screen-reach.mjs"
+import { typescriptOf } from "./app-typescript.mjs"
 import { toolCacheDir } from "./run-log.mjs"
 import type { ContentIndex, FamilyId } from "./types.mjs"
 

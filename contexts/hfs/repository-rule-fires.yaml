@@ -15,7 +15,7 @@ rows:
   - { when: "`mono-workspace-dep`, each workspace declares what it imports", then: "Add the import to that workspace's `package.json`; the app root declares no workspace package." }
   - { when: "`doc-path-missing`, documentation is true", then: "Correct or delete a cited path, script, verb, environment key or rule id that does not exist." }
   - { when: "`asset-oversize`, the repository stays small", then: "Keep assets inside the `be.assets` budget and allowlist; never track model weights or datasets." }
-  - { when: "`app-gallery-missing`, every app carries a screenshot gallery", then: "Apply what the check shows for the gallery; every block, page, layout and overlay stands in a record, and a gallery of screens has a screen or a reasoned exclusion for every route (`media/gallery`, `media/shape`)." }
+  - { when: "`app-gallery-invalid`, a record or screen folder somebody wrote is true to itself", then: "Mend what the check names in the record, or delete a record nobody wants: none is owed (`media/shape/gate`, `media/gallery`)." }
   - { when: "`brand-invalid`, the brand sheet and the prompts of the AI images", then: "A prompt file records the version of the base it names, a subject, and a prompt that starts with the base, as the image drawer writes it (`media/brand`)." }
   - { when: "`fe-navbar-control-size`, navbar control size", then: "Use one control height and one icon size per region from the Grammar scale." }
   - { when: "`fe-navbar-cluster`, navbar order", then: "Use the Grammar controls for this shell in `ui/structure/shell/bar-end`." }

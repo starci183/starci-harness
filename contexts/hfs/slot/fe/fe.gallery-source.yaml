@@ -3,9 +3,8 @@ data:
   order: 1985
   profiles: [fe]
   # What the app writes of its site: the config, how the running stack is looked at (media/ui-change/look-on-dev) and the data several components use.
-  path: "gallery/{gallery.config.ts,look.json,routes.json,shared/*.json}"
+  path: "gallery/{gallery.config.ts,look.json,shared/*.json}"
   presence: optional
   tracked: tracked
   tier: none
   tests: none
-  rules: [HFS_APP_GALLERY_MISSING]

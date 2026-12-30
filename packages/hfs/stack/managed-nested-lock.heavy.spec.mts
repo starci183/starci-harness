@@ -17,8 +17,16 @@ import { stackContext } from './context.mjs';
 import type { StackIo } from './context.mjs';
 import { specPins } from '../test/helpers/spec-pins.mjs';
 import { sampleApp } from '../test/helpers/sample-app.mjs';
+import { addGallerySite } from '../test/helpers/gallery-site.mjs';
 
 const at = (root: string, ...parts: string[]): string => path.join(root, ...parts);
+
+/** A starter that asked for the gallery site. */
+async function withSite(t: TestContext): Promise<string> {
+  const root = sampleApp(t);
+  await addGallerySite(root);
+  return root;
+}
 
 /** The starter as scaffoldApp has just written it, for the test of what it carries. */
 function scaffolded(t: TestContext): string {
@@ -43,7 +51,7 @@ test('lockDifference names the dependency ranges the lockfile does not record, a
 });
 
 test('the managed check names a sub-package lockfile that no longer matches its package.json, with the command; a gallery with no lockfile is not judged', async (t) => {
-  const root = sampleApp(t);
+  const root = await withSite(t);
   staleGalleryLock(root);
   assert.deepEqual(nestedLockDrift(root, ['fe/gallery/package.json']).map((item) => [item.dir, item.names]), [['fe/gallery', ['@starci/gallery']]]);
   const ofLock = async (): Promise<ManagedFinding[]> => (await managedFindings({ repoRoot: root, tracked: ['hfs.json'], presets: bundledPresets(), pins: specPins() })).filter((finding) => finding.path === 'fe/gallery/package-lock.json');
@@ -77,7 +85,7 @@ test('isAdvisoryRow marks the gallery rows and nothing else', () => {
 });
 
 test('stack up: a failing gallery install is listed and the other setup commands still run; without the collector, and for any other command, it still stops', async (t) => {
-  const local = loadLocalConfig({ repoRoot: sampleApp(t), env: 'dev/app' });
+  const local = loadLocalConfig({ repoRoot: await withSite(t), env: 'dev/app' });
   const ran: string[] = [];
   const spawn = ((_command: string, _args: string[], options: { cwd: string }) => {
     ran.push(path.basename(options.cwd));
@@ -95,7 +103,7 @@ test('stack up: a failing gallery install is listed and the other setup commands
 });
 
 test('stack up: a gallery that does not answer is reported by name and listed, while a failing non-gallery readiness row stops up', async (t) => {
-  const local = loadLocalConfig({ repoRoot: sampleApp(t), env: 'dev/app' });
+  const local = loadLocalConfig({ repoRoot: await withSite(t), env: 'dev/app' });
   let clock = 0;
   const answers = (down: readonly string[]): StackIo['fetch'] => ((url: string) => {
     const name = local.ready.find((row) => url === row.url.replaceAll(/\$\{port\.([a-z][a-z0-9-]*)\}/gu, (_whole, port: string) => String(local.ports[port])))?.name ?? '';

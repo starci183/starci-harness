@@ -1,12 +1,10 @@
 ask: What does each stage of a visible change leave behind?
-answer: "The stages stand in this order, and one starts only when the one before it has left its mark."
+answer: "The stages stand in this order, and one starts only when the one before it has left its mark. A stage nobody asked for is left out."
 rows:
-  - { when: "recorded, in a gallery of shapes", then: "the record of each part the change touches, committed by itself before the first line of its code (`media/shape/when-written`)" }
-  - { when: "a gallery that still has only screens", then: "nothing is written before the code (`media/shape/when-written`), no `screen.yaml` either: it comes with the last row, and the pictures of the draft go with the report" }
-  - { when: "drawn", then: "a draft of the states the change touches (`media/shape/draft`), pictured at 1440 and 390, looked at by an agent that did not draw it and mended (`media/shape/draft-look`); the code then waits for nobody" }
-  - { when: "coded", then: "the data wired into the components of the draft; a drawing the canvas holds of the page is taken out (`media/canvas/purpose`)" }
-  - { when: "landed", then: "a look on dev with real data (`media/ui-change/look-on-dev`), and the owner's OK on it" }
-  - { when: "accepted, in a gallery of shapes", then: "one quick look at the shapes no look has seen (`media/shape/review`), in a stage of its own with the flow `review`, by an agent that did not build it, once the owner has said yes on dev; this ends the order" }
-  - { when: "accepted, in a gallery that still has screens", then: "in a stage of its own with the flow `review`, once the owner has said yes on dev: the shots of every screen it reaches in `gallery/pages/<area>/<screen>/` with its `screen.yaml`, taken from the running code and never drawn; then an agent that did not build it reviews them (`media/ui-change/review`)" }
+  - { when: "a draft is asked for", then: "a draft of the states the change touches, with its own record (`media/shape/draft`), pictured at 1440 and 390, looked at by an agent that did not draw it and mended (`media/shape/draft-look`); the code then waits for nobody" }
+  - { when: "coded", then: "the data wired, into the components of the draft where there is one; a record that stands is edited where the change made it untrue; a drawing the canvas holds of the page is taken out (`media/canvas/purpose`)" }
+  - { when: "landed", then: "a look on dev with real data (`media/ui-change/look-on-dev`), and the owner's OK on it; this ends the order unless a review is asked" }
+  - { when: "a review is asked, in a gallery of shapes", then: "one quick look at the records asked for (`media/shape/review`), in a stage of its own with the flow `review`, by an agent that did not build it" }
+  - { when: "a review is asked, in a gallery that still has screens", then: "in a stage of its own with the flow `review`: the shots of the screens asked for in `gallery/pages/<area>/<screen>/` with their `screen.yaml`, taken from the running code and never drawn; then an agent that did not build it reviews them (`media/ui-change/review`)" }
 held: [review]
-see: [media/ui-change/applies-to, every-task/stage, media/shape/record, media/shape/review]
+see: [media/ui-change/applies-to, every-task/stage, media/shape/when-written, media/shape/review]

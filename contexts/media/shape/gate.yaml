@@ -1,12 +1,11 @@
 ask: What does the gate check of shape records?
 answer: >-
-  It reads the record in the work tree of an app, never the render. The hfs check `gallery` (`app-gallery-missing`) judges the form and what is recorded; a check of
-  the CLI reads each cited choice against `contexts/`. That the choice is the right one, that `parts` is true and that no shape of a thing is
+  It reads the record in the work tree of an app, never the render. It judges only a record somebody wrote; no record or gallery is ever missed. The hfs check `gallery` (`app-gallery-invalid`)
+  judges the form; a check of the CLI reads each cited choice against `contexts/`. That the choice is the right one, that `parts` is true and that no shape of a thing is
   missing is held by review.
 rows:
   - { when: "a record is not its form, two shapes have the same parts, a shape is a loading or failed read, a path or shared data named does not exist (code not yet written apart), `shape.json` lacks a shape or has a key that is none, an entry of it is not of its schema (`media/shape/data`), or nothing names a shared file", then: "`HFS_APP_GALLERY_SHAPE_INVALID`" }
   - { when: "a record has no `purpose`, or a part drawn here has no `component` or no `pick`, or a `pick` of another form, or `none` without a `why`", then: "`HFS_APP_GALLERY_SHAPE_INVALID`, in every environment" }
-  - { when: "a block, or a page, layout or overlay that draws something of its own, is in no record (`media/shape/what-is-recorded`)", then: "`HFS_APP_GALLERY_SHAPE_MISSING`, in every environment" }
   - { when: "a `pick` names a choice or a row that does not exist, or a part drawn otherwise than its row has no `why`", then: "the check of the CLI is red, on the records the branch changed" }
   - { when: "a page record, which writes a `why` on every part (`media/shape/parts`)", then: "component, choice and row are judged; a part drawn otherwise than its row is judged on blocks and layouts only, and on a page review holds it" }
-held: [hfs/rule/repo/app-gallery-missing, cli/src/command/check/shape-pick.ts, review]
+held: [hfs/rule/repo/app-gallery-invalid, cli/src/command/check/shape-pick.ts, review]

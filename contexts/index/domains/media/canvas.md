@@ -9,7 +9,7 @@
 - Who sets the status of a designed screen in design.json? `contexts/media/canvas/lifecycle.yaml`
 - What does design.json record? `contexts/media/canvas/manifest.yaml`
 - Which part of a drawn screen's note is which part of explain.md? `contexts/media/canvas/note-markup.yaml`
-- How does the gate know a shot is newer than its drawing? `contexts/media/canvas/order-proof.yaml`
+- How is a shot known to be newer than its drawing? `contexts/media/canvas/order-proof.yaml`
 - How is a screen that cannot be built yet marked? `contexts/media/canvas/pending.yaml`
 - What is the design canvas for? `contexts/media/canvas/purpose.yaml`
 - Which design findings fail a check? `contexts/media/canvas/severity.yaml`

@@ -1,20 +1,8 @@
-// gallery-design.mts - `app-gallery-missing`, the drawings made earlier (contexts/media/canvas/manifest.yaml): `.starcistacks/canvas/design.json` records, per gallery screen id
-// `<area>/<screen>`, how far its design has come (drafted, approved, built, matched against the frame). Nothing new is drawn on the canvas, and no approval gates the build. The findings:
-//   HFS_APP_GALLERY_DESIGN_MANIFEST      the manifest is not JSON or not its shape (an error);
-//   HFS_APP_GALLERY_DESIGN_PAGE_MISSING  a built or matched page has no screen record;
-//   HFS_APP_GALLERY_DESIGN_SHOT_MISSING  a built or matched page records no sha of its 1440 or 390 shot, or the work tree holds shots of it without that width;
-//   HFS_APP_GALLERY_DESIGN_SHOT_STALE    a shot record that predates the design (a drafted or approved page that carries `shots`), or a shot in the work tree
-//                                         that is not the one recorded.
-// A gallery of shapes (records beside the components, no screen folder) draws a built page live from its code, so a built page is judged by its record, not here.
-// Missing records and shots are local reminders. Stale evidence is report-only locally and blocks production.
-import crypto from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
+// gallery-design.mts - `app-gallery-invalid`, the drawings made earlier (contexts/media/canvas/manifest.yaml): `.starcistacks/canvas/design.json` records, per gallery screen id
+// `<area>/<screen>`, how far its design has come (drafted, approved, built, matched against the frame). Nothing new is drawn on the canvas, and no page, shot or critique is owed.
+//   HFS_APP_GALLERY_DESIGN_MANIFEST      the manifest is not JSON or not its shape (an error).
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
-import type { GalleryParams } from '../gallery.mjs';
-import { screenSource } from '../screen-yaml.mjs';
 import { found, readText } from './read.mjs';
-import type { GalleryScreen } from './gallery.mjs';
 
 /** The lifecycle of one page's design, in order. */
 export const DESIGN_STATUSES = ['drafted', 'approved', 'built', 'matches'] as const;
@@ -30,7 +18,7 @@ export interface DesignPage {
   matchedAt?: string;
   board: string;
   shots?: Partial<Record<(typeof DESIGN_WIDTHS)[number], string>>;
-  /** Approved (or drafted) but not buildable yet, e.g. it waits on data or an API: the UI Audit skips it, and the reason is listed (contexts/media/canvas/pending.yaml). */
+  /** Approved (or drafted) but not buildable yet, e.g. it waits on data or an API, with the reason (contexts/media/canvas/pending.yaml). */
   pending?: { reason: string };
 }
 export interface DesignManifest {
@@ -42,21 +30,10 @@ const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const SHA256 = /^[0-9a-f]{64}$/u;
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/u;
 const PAGE_KEYS = new Set(['status', 'approvedAt', 'matchedAt', 'board', 'shots', 'pending']);
-export const PENDING_UNBUILT = 'HFS_APP_GALLERY_DESIGN_PENDING';
-
-/**
- * The release of the critique rule (contexts/media/ui-change/review.yaml, HFS_APP_GALLERY_DESIGN_CRITIQUE_MISSING): a `matches` page whose `matchedAt` is at or after this instant must carry the
- * section "Phương án đã cân nhắc" in its explain.md. A `matches` page with an earlier `matchedAt`, or none (every page matched before the rule), is only reported as not final yet.
- */
-export const CRITIQUE_SINCE = '2026-11-18T00:00:00+07:00';
-export const CRITIQUE_MISSING = 'HFS_APP_GALLERY_DESIGN_CRITIQUE_MISSING';
-
 /** True from `approved` on: the page's frames are settled (an `approvedAt` is then recorded). */
 export const isApproved = (status: DesignStatus): boolean => DESIGN_STATUSES.indexOf(status) >= DESIGN_STATUSES.indexOf('approved');
-/** True from `built` on: the page is in code and its shots are recorded. */
-export const isBuilt = (status: DesignStatus): boolean => DESIGN_STATUSES.indexOf(status) >= DESIGN_STATUSES.indexOf('built');
 
-/** The problems of one page entry; the shot record of a page not yet built is judged by the findings (SHOT_STALE), not here. */
+/** The problems of one page entry. */
 function pageProblems(id: string, value: unknown, areas: ReadonlySet<string>): string[] {
   const [area = '', screen = '', ...rest] = id.split('/');
   const problems: string[] = [];
@@ -78,7 +55,7 @@ function pageProblems(id: string, value: unknown, areas: ReadonlySet<string>): s
   const pending = page['pending'];
   if (pending !== undefined) {
     if (!plain(pending) || Object.keys(pending).some((key) => key !== 'reason')) problems.push(`the page "${id}" has a "pending" that is not exactly { "reason": "<why it cannot be built yet>" }`);
-    else if (typeof pending['reason'] !== 'string' || pending['reason'].trim() === '') problems.push(`the page "${id}" is pending with no reason: say what it waits on (data, an API), because a pending screen is skipped by the UI Audit`);
+    else if (typeof pending['reason'] !== 'string' || pending['reason'].trim() === '') problems.push(`the page "${id}" is pending with no reason: say what it waits on (data, an API)`);
     if (status === 'built' || status === 'matches') problems.push(`the page "${id}" is ${String(status)} and still pending: a built page is not pending, drop "pending"`);
   }
   const shots = page['shots'];
@@ -112,71 +89,12 @@ export function parseDesign(text: string): { manifest: DesignManifest | null; pr
   return problems.length > 0 ? { manifest: null, problems } : { manifest: { areas: areas as string[], pages: pages as Record<string, DesignPage> }, problems: [] };
 }
 
-/** The pending screens of the design manifest of `repoRoot`, id to reason; empty when there is no canvas or its manifest is not valid (the manifest finding reports that). */
-export function pendingScreens(repoRoot: string): Map<string, string> {
-  const text = readText(repoRoot, DESIGN_FILE);
-  const manifest = text === null ? null : parseDesign(text).manifest;
-  return new Map(Object.entries(manifest?.pages ?? {}).flatMap(([id, page]) => (page.pending === undefined ? [] : [[id, page.pending.reason.trim()] as const])));
-}
-
-/** The sha256 of a file, or null when it is absent. */
-function sha256(file: string): string | null {
-  try { return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'); } catch { return null; }
-}
-
-/** Findings of the design manifest against the gallery screens (contexts/media/canvas/severity.yaml); none when the app keeps no `.starcistacks/canvas/design.json`. `onlyShapes`: the gallery keeps records of shapes and no screen. */
-export function designFindings(repoRoot: string, params: GalleryParams, screens: readonly GalleryScreen[], onlyShapes = false) {
+/** Findings of the design manifest (contexts/media/canvas/severity.yaml); none when the app keeps no `.starcistacks/canvas/design.json`. */
+export function designFindings(repoRoot: string) {
   const file = DESIGN_FILE;
   const text = readText(repoRoot, file);
   if (text === null) return [];
   const { manifest, problems } = parseDesign(text);
-  const rule = '(contexts/media/canvas/severity.yaml)';
-  if (manifest === null) return [found('HFS_APP_GALLERY_DESIGN_MANIFEST', file, `${file} ${problems.slice(0, 6).join('; ')}${problems.length > 6 ? `; and ${problems.length - 6} more` : ''} ${rule}`)];
-  const local = { local: true };
-  const findings = [];
-  const byId = new Map(screens.map((screen) => [`${screen.area}/${screen.screen}`, screen]));
-  const sourceOf = (id: string) => screenSource(`${params.pages}/${id}`, (rel) => readText(repoRoot, rel));
-  const hasExplain = (id: string): boolean => sourceOf(id) !== null;
-  for (const [id, page] of Object.entries(manifest.pages)) {
-    const folder = `${params.pages}/${id}`;
-    if (!isBuilt(page.status)) {
-      if (page.shots !== undefined && Object.keys(page.shots).length > 0) findings.push(found('HFS_APP_GALLERY_DESIGN_SHOT_STALE', file, `the page ${id} is ${page.status} and still records shots: a shot recorded before the approval is older than it; drop "shots" when the page is approved or redrawn, the code lane records them again at built ${rule}`, local));
-      continue;
-    }
-    if (onlyShapes) continue;
-    if (!hasExplain(id)) {
-      findings.push(found('HFS_APP_GALLERY_DESIGN_PAGE_MISSING', file, `the page ${id} is ${page.status} and ${folder}/ has no screen record: write its screen.yaml or correct the page id ${rule}`, local));
-      continue;
-    }
-    if (page.status === 'matches') {
-      const source = sourceOf(id);
-      if (source === null || !source.hasOptions) {
-        const stamp = page.matchedAt === undefined ? Number.NaN : Date.parse(page.matchedAt);
-        const judged = !Number.isNaN(stamp) && stamp >= Date.parse(CRITIQUE_SINCE);
-        const base = `the page ${id} is matches and ${folder}/screen.yaml (or explain.md) records no option considered ("considered" of screen.yaml, "## Phương án đã cân nhắc" of an explain.md)`;
-        findings.push(judged
-          ? found(CRITIQUE_MISSING, `${folder}/explain.md`, `${base}: a screen is final only after the critique of another agent (two rounds) and its record of the options weighed, each with why it was chosen or rejected; write the section, sync the canvas page note, and set matchedAt again ${rule}`)
-          : { ...found(CRITIQUE_MISSING, `${folder}/explain.md`, `${base}: not final yet (matched ${page.matchedAt === undefined ? 'before the critique rule, no matchedAt' : `at ${page.matchedAt}, before ${CRITIQUE_SINCE}`}); it is listed so it is fixed gradually, never failing ${rule}`), level: 'info' });
-      }
-    }
-    const unrecorded = DESIGN_WIDTHS.filter((width) => page.shots?.[width] === undefined);
-    if (unrecorded.length > 0) findings.push(found('HFS_APP_GALLERY_DESIGN_SHOT_MISSING', file, `the page ${id} is ${page.status} and records no sha of its ${unrecorded.join(' and ')} shot: shoot ${folder}/${unrecorded.map((width) => `${width}.png`).join(' and ')} and record their sha256 ${rule}`, local));
-    const screen = byId.get(id);
-    if (screen === undefined || screen.shots === 0) continue;
-    for (const width of DESIGN_WIDTHS) {
-      const shot = `${folder}/${width}.png`;
-      const actual = sha256(path.join(repoRoot, ...shot.split('/')));
-      if (actual === null) findings.push(found('HFS_APP_GALLERY_DESIGN_SHOT_MISSING', shot, `the work tree holds shots of the ${page.status} page ${id} but not ${shot}: shoot it at ${width} ${rule}`, local));
-      else if (page.shots?.[width] !== undefined && page.shots[width] !== actual) findings.push(found('HFS_APP_GALLERY_DESIGN_SHOT_STALE', shot, `${shot} is not the shot ${file} records for the ${page.status} page ${id} (sha256 ${actual.slice(0, 12)}, recorded ${page.shots[width]?.slice(0, 12)}): the screen was shot again after the record; compare it with the approved frame, then record its sha (built, or matches after the review) ${rule}`, local));
-    }
-  }
-  const pending = Object.entries(manifest.pages).filter(([, page]) => page.pending !== undefined);
-  if (pending.length > 0) {
-    findings.push(found(PENDING_UNBUILT, file, `${pending.length} screen${pending.length === 1 ? '' : 's'} pending, skipped by the UI Audit (UI_AUDIT_*): ${pending.map(([id, page]) => `${id} (${page.pending?.reason.trim() ?? ''})`).join('; ')} ${rule}`, { level: 'info' }));
-    for (const [id] of pending) {
-      const shot = byId.get(id);
-      if (shot !== undefined && shot.shots > 0) findings.push(found(PENDING_UNBUILT, `${params.pages}/${id}`, `the pending screen ${id} has a shot in the work tree, so it is coded: drop "pending" from its entry in ${file} and let the UI Audit judge it ${rule}`, { level: 'info' }));
-    }
-  }
-  return findings;
+  if (manifest !== null) return [];
+  return [found('HFS_APP_GALLERY_DESIGN_MANIFEST', file, `${file} ${problems.slice(0, 6).join('; ')}${problems.length > 6 ? `; and ${problems.length - 6} more` : ''} (contexts/media/canvas/severity.yaml)`)];
 }

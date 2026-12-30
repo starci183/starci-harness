@@ -10,4 +10,3 @@ data:
   allows: ["<step>.compensation.ts"] # REQUIRED for every step: the command that undoes it, naming the failure event that triggers it
   tests: none
   coverage: none
-  rules: []

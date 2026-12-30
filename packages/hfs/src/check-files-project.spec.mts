@@ -12,12 +12,6 @@ function setup(t: TestContext, gate: string, files: string[]): ProjectFiles {
         run: async () => assert.fail("unexpected command"), execute: async () => assert.fail("unexpected child") }
 }
 
-test("a local UI selection without a linked screen cannot certify the gallery", async t => {
-    const result = await checkProjectFiles(setup(t, "uiaudit", ["be/test.ts"]))
-    assert.equal(result.checked, 0)
-    assert.ok(result.lines?.length)
-})
-
 test("production audit expands to the lock, executes once and preserves failure", async t => {
     const input = setup(t, "audit", ["be/code.ts"])
     fs.mkdirSync(path.join(input.repoRoot, ".github", "workflows"), { recursive: true })

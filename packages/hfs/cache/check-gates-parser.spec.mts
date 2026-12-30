@@ -35,7 +35,7 @@ async function probe(t: TestContext, argv: string[]) {
 }
 
 test('the public gate choices keep application builds and boot out of local checks', async (t) => {
-  assert.deepEqual(FAMILIES, ['hfs', 'format', 'secrets', 'types', 'lint', 'test', 'sonar', 'uiaudit', 'audit']);
+  assert.deepEqual(FAMILIES, ['hfs', 'format', 'secrets', 'types', 'lint', 'test', 'sonar', 'audit']);
   assert.deepEqual(DEFAULT_FAMILIES, FAMILIES.filter((family) => family !== 'audit'));
   const result = await probe(t, []);
   assert.equal(result.code, 1);
@@ -44,7 +44,7 @@ test('the public gate choices keep application builds and boot out of local chec
   assert.match(result.err, /the lint step reached no verdict: .*HFS_DECLARATION_INVALID/u);
   assert.deepEqual(result.calls, [{ selected: PLAIN, full: null }], 'a run with no selector is whole: every family that asks nobody outside');
   const lines = USAGE.split('\n').filter((line) => line.startsWith('starci app check '));
-  assert.ok(lines.some((line) => line.includes('[--gate <hfs|format|secrets|types|lint|test|sonar|uiaudit|audit|codecov>]...')));
+  assert.ok(lines.some((line) => line.includes('[--gate <hfs|format|secrets|types|lint|test|sonar|audit|codecov>]...')));
   assert.ok(lines.some((line) => line.includes('[--fresh]')));
   for (const old of [...FAMILIES.map((gate) => `--${gate}`), '--full']) assert.ok(lines.every((line) => !line.includes(`[${old}]`)), old);
 });

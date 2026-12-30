@@ -11,6 +11,4 @@
 - May a section of screen.yaml disappear? `contexts/media/screen-record/region-lost.yaml`
 - How many audit rounds does a screen get? `contexts/media/screen-record/rounds.yaml`
 - Who does what in a round of the UI audit? `contexts/media/screen-record/run.yaml`
-- What does the app check do with an unaudited screen? `contexts/media/screen-record/todo-list.yaml`
-- When is a screen touched for the UI audit? `contexts/media/screen-record/touched.yaml`
 - Which gallery uses screen.yaml? `contexts/media/screen-record/when-used.yaml`

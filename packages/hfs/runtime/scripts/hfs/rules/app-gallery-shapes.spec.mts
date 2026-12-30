@@ -1,6 +1,5 @@
-// proves: UI_REVIEW_DUE
-// `app-gallery-missing`, the gallery by shape (rules/gallery-shapes.mts, contexts/media/shape/gate.yaml): what the shape.yaml beside a component and its shape.json must be, that every block is
-// in a record, and what a changed record is judged for against its base.
+// `app-gallery-invalid`, the gallery by shape (rules/gallery-shapes.mts, contexts/media/shape/gate.yaml): what the shape.yaml beside a component and its shape.json must be, that no app owes a
+// record or a gallery, and what a changed record is judged for against its base.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,8 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { uiAuditFindings } from '../../../../cache/uiaudit-family.mjs';
-import { appGalleryFindings, SITE_FILES } from './gallery.mjs';
+import { appGalleryFindings } from './gallery.mjs';
 import { changedSince, regionLostFindings } from './gallery-coupling.mjs';
 import { galleryParams } from '../gallery.mjs';
 import { kindOfFolder, shapeFindings, shapeRecords } from './gallery-shapes.mjs';
@@ -154,13 +152,25 @@ function repo(t: TestContext, files: Record<string, string>): string {
 const findings = (root: string): string[] => shapeFindings(root, galleryParams()).map((finding) => `${finding.code} ${String(finding.path)}`);
 const WITH = record(WHOLE, `with: [${QR}]\n`);
 
-test('every block is in a record, by standing beside it or under `with`; the root gallery/ is not read', (t) => {
-  assert.deepEqual(findings(repo(t, {})), ['HFS_APP_GALLERY_SHAPE_MISSING fe/apps/web/src/components/blocks']);
-  const root = repo(t, { [`${ORDER}/shape.yaml`]: record(WHOLE), 'gallery/shapes/blocks/OrderQr/shape.yaml': record(WHOLE) });
-  const [missing, ...rest] = shapeFindings(root, galleryParams());
-  assert.match(missing?.message ?? '', /has 1 in no record: "OrderQr"/u);
-  assert.deepEqual(rest, []);
-  assert.deepEqual(findings(repo(t, { [`${ORDER}/shape.yaml`]: WITH })), [], 'a part goes under `with`');
+const BLOCKS = 'fe/apps/web/src/components/blocks';
+const TEN = Array.from({ length: 10 }, (_, at) => `Block${at}`);
+/** A front end of ten blocks and a page route, with no gallery, and what `files` adds. */
+const front = (t: TestContext, files: Record<string, string> = {}): string => repo(t, {
+  ...Object.fromEntries(TEN.map((name) => [`${BLOCKS}/${name}/index.tsx`, `export const ${name} = () => <Section />\n`])),
+  'fe/apps/web/src/app/[locale]/plans/page.tsx': 'const Page = () => <Heading title="Plans" />\nexport default Page\n', ...files,
+});
+const judged = (root: string): string[] => appGalleryFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true, all: [] }).map((finding) => `${finding.code} ${String(finding.path)}`);
+
+test('a front end with no gallery and no record is green', (t) => {
+  assert.deepEqual(judged(front(t)), []);
+});
+
+test('one written record of ten blocks is green: the nine others and the route owe nothing', (t) => {
+  assert.deepEqual(judged(front(t, { [`${BLOCKS}/Block0/shape.yaml`]: record(WHOLE) })), []);
+});
+
+test('one malformed record is red, on its file alone', (t) => {
+  assert.deepEqual(judged(front(t, { [`${BLOCKS}/Block0/shape.yaml`]: record(WHOLE).replace('area: checkout\n', '') })), [`HFS_APP_GALLERY_SHAPE_INVALID ${BLOCKS}/Block0/shape.yaml`]);
 });
 
 test('a bad record, bad data and data with no record are each a finding on their file', (t) => {
@@ -204,23 +214,8 @@ test('a record stands in a page folder, a route folder or a package, and names w
   ]);
 });
 
-test('against the base: a lost part is named, a changed block is reminded of its one look, and a page record covers its route', (t) => {
-  const route = 'fe/apps/web/src/app/[locale]/orders/[code]';
-  const page = `title: Đơn
-area: checkout
-at: /orders/[code]
-purpose: Xem đơn.
-parts:
-  order: {title: Đơn, place: open, why: Người đọc cần nó, ${PART}}
-shapes:
-  main: {title: Đơn, has: [order], loading: true}
-review: null
-`;
-  const looked = (seen: string): string => WITH.replace('review: null', `review: {by: claude-sonnet-5-6, at: "2026-12-30T03:00:00.000Z", seen: ${seen}, findings: []}`);
-  const root = repo(t, {
-    [`${ORDER}/shape.yaml`]: WITH, [`${route}/shape.yaml`]: page, [`${route}/page.tsx`]: '', 'fe/apps/web/src/app/[locale]/plans/page.tsx': '',
-    ...Object.fromEntries(SITE_FILES.map((file) => [`${galleryParams().site}/${file}`, ''])),
-  });
+test('against the base: a lost part is named', (t) => {
+  const root = repo(t, { [`${ORDER}/shape.yaml`]: WITH });
   const git = (...args: string[]): string => {
     const ran = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.test', '-c', 'commit.gpgsign=false', ...args], { cwd: root, encoding: 'utf8' });
     assert.equal(ran.status, 0, ran.stderr);
@@ -228,18 +223,9 @@ review: null
   };
   git('init', '-q'); git('add', '-A'); git('commit', '-q', '-m', 'one');
   const base = git('rev-parse', 'HEAD');
-  const due = (): string[] => uiAuditFindings({ repoRoot: root, changed: changedSince(root, base), base }).findings.filter((finding) => finding['code'] === 'UI_REVIEW_DUE').map((finding) => String(finding['message']));
   const lost = (): string[] => regionLostFindings({ repoRoot: root, base, changed: changedSince(root, base) }).map((finding) => String(finding.message));
   const file = path.join(root, ORDER, 'shape.yaml');
-  assert.deepEqual(due(), [], 'an untouched record');
-  fs.writeFileSync(path.join(root, QR, 'index.tsx'), 'export const OrderQr = 1\n');
-  assert.equal(due().length, 1);
-  assert.match(due()[0] ?? '', /apps\/web\/src\/components\/blocks\/Order changed: nobody has looked yet.*starci test ui-review apps/u);
-  fs.writeFileSync(file, looked('[waiting, closed]'));
-  assert.deepEqual(due(), [], 'looked at once: a later change opens nothing');
-  fs.writeFileSync(file, looked('[waiting]'));
-  assert.match(due()[0] ?? '', /never looked at closed/u);
-  assert.deepEqual(lost(), []);
+  assert.deepEqual(lost(), [], 'an untouched record');
   const gone = WITH.replace(/ {2}cancel: .*\n/u, '').replace('has: [qr, cancel]', 'has: [qr]');
   fs.writeFileSync(file, gone);
   assert.equal(lost().length, 1);
@@ -248,27 +234,4 @@ review: null
   assert.deepEqual(lost(), []);
   fs.writeFileSync(file, gone.replace('parts:\n', `${VIEW.replaceAll('sure', 'cancel')}parts:\n`));
   assert.deepEqual(lost(), [], 'a part that moved into a view is still there');
-  const routes = appGalleryFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true, all: [] }).filter((finding) => finding.code === 'HFS_APP_GALLERY_ROUTE_MISSING').map((finding) => finding.message);
-  assert.equal(routes.length, 1);
-  assert.match(routes[0] ?? '', /\/plans/u);
-});
-
-test('one page record covers every route it is seen at: its own, one of a view, one of a single shape; a view that is no page covers none', (t) => {
-  const page = 'fe/apps/web/src/features/pages/Vendor';
-  const route = (name: string): string => `fe/apps/web/src/app/[locale]/${name}/page.tsx`;
-  const record = `title: Vendor
-area: shop
-at: /zalo
-parts: {}
-shapes:
-  main: {title: Zalo, has: [], loading: true}
-  trip: {title: Trip, has: [], at: /trip}
-views:
-  meta: {title: Meta, at: /meta, parts: {}, shapes: {main: {title: Meta, has: []}, sapo: {title: Sapo, has: [], at: /sapo}}}
-  note: {kind: overlay, title: Note, at: /plans, parts: {}, shapes: {main: {title: Note, has: []}}}
-review: null
-`;
-  const root = repo(t, { [`${page}/shape.yaml`]: record, [`${page}/index.tsx`]: '', ...Object.fromEntries(['zalo', 'trip', 'meta', 'sapo', 'plans'].map((name) => [route(name), ''])), ...Object.fromEntries(SITE_FILES.map((file) => [`${galleryParams().site}/${file}`, ''])) });
-  const missing = appGalleryFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true, all: [] }).filter((finding) => finding.code === 'HFS_APP_GALLERY_ROUTE_MISSING').map((finding) => finding.path);
-  assert.deepEqual(missing, [route('plans')]);
 });

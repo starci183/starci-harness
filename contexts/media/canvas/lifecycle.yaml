@@ -3,4 +3,4 @@ rows:
   - { when: "`drafted`, `approved`", then: "nobody sets them anew: the drawing is not coded yet. The page that gets coded gets a draft, and the drawing leaves (`media/canvas/purpose`)" }
   - { when: "`built`", then: "nobody sets it anew: the page was coded from its drawing, with its shots and their sha256 recorded (`media/canvas/shot-record`)" }
   - { when: "`matches` (final)", then: "a reviewer, never the builder, on a `built` page, after the critique (`media/ui-change/review`) and comparing shots with frames; records the sha256 compared and `matchedAt`; needs `## Phương án đã cân nhắc`" }
-held: [HFS_APP_GALLERY_DESIGN_MANIFEST, HFS_APP_GALLERY_DESIGN_CRITIQUE_MISSING]
+held: [HFS_APP_GALLERY_DESIGN_MANIFEST, review]

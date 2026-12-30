@@ -1,6 +1,6 @@
 ask: What does the review block of a shape record hold?
 answer: >-
-  `null` until somebody has looked; then one flat block, for there is one look. Its form is
+  `null` until somebody has looked, which may be never; then one flat block, for there is one look. Its form is
   `packages/hfs/runtime/modules/schemas/gallery-shape.schema.yaml`.
 rows:
   - { when: "who looked, when, and at which shapes (`media/shape/record`)", then: "`by` (the model, not the agent), `at` and `seen`; written by the command" }

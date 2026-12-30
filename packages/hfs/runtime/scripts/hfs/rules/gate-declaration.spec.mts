@@ -45,10 +45,10 @@ function app(t: import('node:test').TestContext, gates: string): string {
   return root;
 }
 
-test('the closed set: hfs and secrets are never switchable, every other gate is (the UI audit is a local helper, switchable and never blocking)', () => {
+test('the closed set: hfs and secrets are never switchable, every other gate is', () => {
   assert.deepEqual([...HFS_GATES].sort(), ['hfs', 'secrets']);
   assert.deepEqual([...OPTIONAL_GATES].sort(), PROFILE_GATES.filter((gate) => !HFS_GATES.has(gate)).sort());
-  assert.deepEqual([...OPTIONAL_GATES].sort(), ['audit', 'build', 'checks', 'codecov', 'coverage', 'deps', 'format', 'lint', 'sonar', 'test', 'types', 'uiaudit', 'wiring']);
+  assert.deepEqual([...OPTIONAL_GATES].sort(), ['audit', 'build', 'checks', 'codecov', 'coverage', 'deps', 'format', 'lint', 'sonar', 'test', 'types', 'wiring']);
   assert.deepEqual([...optionalGatePolicy({})].sort(), [...OPTIONAL_GATES].sort(), 'a run outside the CLI takes the whole set');
   assert.deepEqual([...optionalGatePolicy({ STARCI_OPTIONAL_GATES: 'lint,hfs,secrets' })], ['lint'], 'the policy never widens past the optional gates');
 });
@@ -101,9 +101,7 @@ test('one reader: a declared gate is off on every branch, the default branch and
   const refused = activeProfile(app(t, '  hfs: { run: off, reason: "x" }\n  lint: { run: off, reason: "x" }'), {});
   assert.deepEqual([refused.declaredOff, refused.modes.lint], [{}, 'blocking']);
   const none = activeProfile(app(t, ''), {});
-  // every gate blocks but the UI audit, which only ever reports
-  assert.deepEqual([none.declaredOff, ...PROFILE_GATES.filter((gate) => gate !== 'uiaudit').map((gate) => none.modes[gate])].flat().filter((mode) => mode !== 'blocking' && typeof mode === 'string'), []);
-  assert.equal(none.modes.uiaudit, 'report');
+  assert.deepEqual([none.declaredOff, ...PROFILE_GATES.map((gate) => none.modes[gate])].flat().filter((mode) => mode !== 'blocking' && typeof mode === 'string'), []);
   assert.deepEqual(profileNotices(none), []);
 });
 

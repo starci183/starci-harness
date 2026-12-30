@@ -40,8 +40,8 @@ test('every part names the families that read it, and nothing else is invalidate
   assert.deepEqual(familiesOfPart('cache-format'), FAMILIES);
   assert.deepEqual(familiesOfPart('cache-format:types'), ['types']);
   assert.deepEqual(familiesOfPart('cache-format:test'), ['test']);
-  assert.deepEqual(familiesOfPart('hfs'), ['uiaudit', 'sonar']);
-  assert.deepEqual(familiesOfPart('pkg:@starci/hfs'), ['uiaudit', 'sonar']);
+  assert.deepEqual(familiesOfPart('hfs'), ['sonar']);
+  assert.deepEqual(familiesOfPart('pkg:@starci/hfs'), ['sonar']);
   assert.deepEqual(familiesOfPart('node'), ['lint', 'test', 'sonar']);
   assert.deepEqual(familiesOfPart('pkg:@starci/auth'), [], 'a library is no toolchain');
   for (const canon of ['eslint-canon-be', 'eslint-canon-fe', 'eslint-grammar', 'stylelint-canon']) assert.deepEqual(familiesOfPart(`pkg:@starci/${canon}`), ['sonar'], `${canon}: the lint's records hold it`);
@@ -54,7 +54,7 @@ test('every part names the families that read it, and nothing else is invalidate
   assert.deepEqual(familiesOfPart('lock:unknown'), []);
   assert.deepEqual(familiesOfPart('shape:fe/package.json'), ['types', 'test', 'sonar']);
   assert.deepEqual(familiesOfPart('scripts:fe/package.json'), ['sonar']);
-  assert.deepEqual(familiesOfPart('file:hfs.json'), ['uiaudit', 'sonar']);
+  assert.deepEqual(familiesOfPart('file:hfs.json'), ['sonar']);
   assert.deepEqual(familiesOfPart('file:be/tsconfig.build.json'), ['sonar']);
   assert.deepEqual(familiesOfPart('file:fe/eslint.config.mjs'), ['lint', 'sonar']);
   assert.deepEqual(familiesOfPart('file:fe/stylelint.config.mjs'), ['lint', 'sonar']);
@@ -256,7 +256,7 @@ test('a bump of the harness packages re-runs the screen audit and the lint, and 
     computeFingerprint({ root: base, tracked: [], hfsDir: hfsAt(t, '6.0.1') }).parts,
     computeFingerprint({ root: base, tracked: [], hfsDir: hfsAt(t, '6.0.2') }).parts,
   ));
-  assert.deepEqual([...hfsRun.keys()].sort(), ['lint', 'sonar', 'uiaudit'], 'a new hfs re-runs the screen audit, the lint whose canons load it, and no unit spec or program');
+  assert.deepEqual([...hfsRun.keys()].sort(), ['lint', 'sonar'], 'a new hfs re-runs the lint whose canons load it, and no unit spec or program');
 });
 
 test('a tool bump re-runs the families whose toolchain it is', (t) => {
@@ -311,7 +311,7 @@ test('the families a part still voids read hfs.json, never the manifests by cont
   fs.writeFileSync(path.join(base, 'be', 'package.json'), JSON.stringify({ name: 'be', dependencies: { lib: '2.0.0' } }));
   assert.deepEqual([...differencesByFamily(fingerprintDifferences(before, computeFingerprint({ root: base, tracked, hfsDir }).parts)).keys()], [], 'turbo.json and .gitignore are read by the rules that run every run, a dependency version by no family');
   fs.writeFileSync(path.join(base, 'hfs.json'), JSON.stringify({ kind: 'app' }));
-  assert.deepEqual([...differencesByFamily(fingerprintDifferences(before, computeFingerprint({ root: base, tracked, hfsDir }).parts)).keys()].sort(), ['sonar', 'uiaudit'], 'the steps that keep their own key, and the lint, record the declaration themselves');
+  assert.deepEqual([...differencesByFamily(fingerprintDifferences(before, computeFingerprint({ root: base, tracked, hfsDir }).parts)).keys()].sort(), ['sonar'], 'the steps that keep their own key, and the lint, record the declaration themselves');
 });
 
 /** An installed @starci/hfs at `version` (its folder under a node_modules, so the fingerprint stays portable). */

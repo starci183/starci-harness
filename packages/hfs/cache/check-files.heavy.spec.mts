@@ -284,7 +284,7 @@ test("selected lint and types share a plan, submit independently and report in r
 
 test("each public gate has a separate PARTIAL report, including the two coverage selectors", async t => {
     const cwd = appRepo(t)
-    const gates = ["hfs", "format", "secrets", "lint", "types", "test", "audit", "uiaudit", "sonar", "codecov"]
+    const gates = ["hfs", "format", "secrets", "lint", "types", "test", "audit", "sonar", "codecov"]
     let output = ""
     const code = await main(["check", ...gates.map(gate => "--gate=" + gate), "--files=README.md", "--json"], {
         cwd, env: {}, orchestrate: orchestrateWith(async () => { throw new Error("No external commands in this fixture.") }),

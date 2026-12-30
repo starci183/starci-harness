@@ -13,7 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { combineHashes, hashFile, hashText } from './hash.mjs';
 import { codeDigest } from './rule-digest.mjs';
-import { typescriptOf } from './screen-reach.mjs';
+import { typescriptOf } from './app-typescript.mjs';
 import { RECORD_SHAPE, READS_SHAPE, FAMILIES, type FamilyId, type FingerprintPart } from './types.mjs';
 
 /**
@@ -22,9 +22,6 @@ import { RECORD_SHAPE, READS_SHAPE, FAMILIES, type FamilyId, type FingerprintPar
  */
 const extensionLintInput = (file: string): boolean => file === 'ext/manifest.json' || file.startsWith('ext/rules/eslint/') || file.startsWith('ext/lint/');
 const CONFIG_NAME = /^(hfs\.json|package\.json|tsconfig[^/]*\.json|eslint\.config\.mjs|stylelint\.config\.mjs|jest\.config\.[cm]?[jt]s|jest\.config\.json|\.prettierrc[^/]*|prettier\.config\.[cm]?[jt]s|\.prettierignore|\.editorconfig|sonar-project\.properties|codecov\.yml)$/;
-
-/** The families the code of `@starci/hfs` computes: a new hfs re-runs these and no other. The CLI that runs it computes none of their records. */
-const HFS_RUN: readonly FamilyId[] = ['uiaudit']; // hfs, secrets and wiring key on the code of their own judge and on what each of them read
 
 /**
  * The pure-data files of `@starci/hfs` that are parts of their own, by part name, with the families whose cached records read them. The package's source digest
@@ -62,7 +59,6 @@ const LOCK_TOOLCHAIN: Readonly<Record<'lint' | 'format' | 'test', RegExp>> = {
 
 /** The @starci packages a family is made of, by name; any other @starci package is a library like any other. */
 const STARCI_FAMILIES: Readonly<Record<string, readonly FamilyId[]>> = {
-  hfs: HFS_RUN,
   'eslint-canon-be': ['lint', 'sonar'],
   'eslint-canon-fe': ['lint', 'sonar'],
   'eslint-grammar': ['lint', 'sonar'],
@@ -78,7 +74,7 @@ const STARCI_FAMILIES: Readonly<Record<string, readonly FamilyId[]>> = {
  * secret custody and the boot proof judge by), and the lint canons read it too.
  */
 function familiesOfConfig(base: string): readonly FamilyId[] {
-  if (base === 'hfs.json') return [...HFS_RUN, 'lint', 'sonar'];
+  if (base === 'hfs.json') return ['lint', 'sonar'];
   if (/^tsconfig/u.test(base)) return ['types', 'lint', 'test', 'sonar'];
   if (base === 'eslint.config.mjs' || base === 'stylelint.config.mjs') return ['lint', 'sonar'];
   if (/^jest\.config/u.test(base)) return ['test', 'sonar'];
@@ -130,7 +126,7 @@ export function familiesReading(name: string): readonly FamilyId[] {
     return owner === undefined ? FAMILIES : [owner];
   }
   if (name === LINT_JUDGE) return ['lint'];
-  if (name === 'hfs' || name === 'pkg:@starci/hfs') return [...HFS_RUN, 'lint', 'sonar'];
+  if (name === 'hfs' || name === 'pkg:@starci/hfs') return ['lint', 'sonar'];
   for (const [part, families] of Object.entries(SPLIT_PARTS)) if (name === `hfs:${part}` || name === `pkg:@starci/hfs:${part}`) return families;
   if (name === 'node') return ['lint', 'test', 'sonar'];
   if (name.startsWith('pkg:@starci/')) return STARCI_FAMILIES[name.slice('pkg:@starci/'.length)] ?? [];
