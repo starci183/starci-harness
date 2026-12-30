@@ -1,4 +1,4 @@
-// check-cache-structure-support.mts - the fixture the structure-cache specs (check-cache-structure*.spec.mts) share: a small two-sided app in a real
+// check-cache-structure-support.mts - the fixture the structure-cache specs (cache/check-cache-structure*.spec.mts) share: a small two-sided app in a real
 // temp git repository (the pass reads git, the work tree and the cache folder), and a run of the structure pass against a disk session over it.
 import fs from 'node:fs';
 import module, { createRequire } from 'node:module';
