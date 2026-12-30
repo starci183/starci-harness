@@ -8,6 +8,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Changed: the push gate scans every commit the remote does not hold yet, each by itself and on any ref, before git sends anything. A secret that one commit adds and a later one removes refuses the push: take it out of the commit that adds it.
 - Changed: `starci app check` judges two things only the commit hook did, over the files a branch adds to its base: `BE_UNIT_SPEC_NOT_STAGED` and `HFS_WORK_AGENT_DATA`. App follow-up: none.
 - Fixed: `HFS_APP_GALLERY_ROUTE_MISSING` reads every address of a page record: `at` of the record, of each view and of each single shape. One page that serves several routes no longer needs a record a route. App follow-up: none.
+- Fixed: `app check --gate lint --side <side>` builds only the workspace packages that side reads. A front end package that does not build no longer leaves the back end without a lint. App follow-up: none.
 
 ## 6.18.129 - 2026-12-30
 
