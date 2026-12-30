@@ -1,7 +1,7 @@
 /**
  * Twin tests for the avatar-row law (DNA-COMMON-AVATAR-ROW-GROUP): avatars in a row or from a list are one AvatarGroup.
  *
- *   node --test src/avatar-row-uses-group.spec.ts
+ *   node --test src/row/avatar-row-uses-group.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

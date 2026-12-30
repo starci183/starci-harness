@@ -2,7 +2,7 @@
  * Twin tests for the page frame laws: page tabs are the header's tabs (`fe-page-tabs-outside-header`), and a page owner draws one `Page` with
  * nothing beside it (`fe-route-page-outside-page`).
  *
- *   node --test src/page.spec.ts
+ *   node --test src/layout/page.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

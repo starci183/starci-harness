@@ -1,7 +1,7 @@
 /**
  * Twin tests for the icon rules.
  *
- *   node --test src/icon.spec.ts
+ *   node --test src/art/icon.spec.ts
  *
  * The case that matters most is the SUBPATH one. The original escape imported a vendor subpath,
  * and a check comparing a package name for equality does not see it - so that case is asserted

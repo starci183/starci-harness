@@ -1,7 +1,7 @@
 /**
  * The Fragment inventory lists every `<Fragment reason="...">` region as information: positions, reasons and the libraries used.
  *
- *   node --test src/fragment-inventory.spec.ts
+ *   node --test src/boundary/fragment-inventory.spec.ts
  */
 import assert from "node:assert/strict"
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"

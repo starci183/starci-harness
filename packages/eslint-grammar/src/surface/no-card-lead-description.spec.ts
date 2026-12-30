@@ -1,7 +1,7 @@
 /**
  * Twin tests for the card description law (contexts/ui/use/card/no-description.yaml): no free-standing muted line directly above a SurfaceCard.
  *
- *   node --test src/no-card-lead-description.spec.ts
+ *   node --test src/surface/no-card-lead-description.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

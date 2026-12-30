@@ -1,7 +1,7 @@
 /**
  * Twin tests for the card content law (CARD-ONE-CONTENT): one content per card, no description under a label.
  *
- *   node --test src/card-content.spec.ts
+ *   node --test src/surface/card-content.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

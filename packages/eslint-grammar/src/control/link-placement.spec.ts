@@ -1,7 +1,7 @@
 /**
  * Twin tests for the link placement law (LINK-PLACEMENT): `variant="link"` only in a tight spot; a page header action or a dialog footer is refused.
  *
- *   node --test src/link-placement.spec.ts
+ *   node --test src/control/link-placement.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

@@ -1,7 +1,7 @@
 /**
  * Twin tests for the icon law (contexts/grammar/rule/icon/icon.filled.yaml): outline icons only, never a solid icon set.
  *
- *   node --test src/outline-icons.spec.ts
+ *   node --test src/art/outline-icons.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

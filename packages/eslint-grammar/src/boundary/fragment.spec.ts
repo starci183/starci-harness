@@ -1,7 +1,7 @@
 /**
  * Twin tests for the Fragment law and for the exemption every other Grammar rule gives a Fragment subtree.
  *
- *   node --test src/fragment.spec.ts
+ *   node --test src/boundary/fragment.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

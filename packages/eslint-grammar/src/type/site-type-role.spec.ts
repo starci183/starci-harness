@@ -1,7 +1,7 @@
 /**
  * Twin tests for the site group law (SITE-TYPE-ROLES): display.*, lead and title.card are the public site's roles only.
  *
- *   node --test src/site-type-role.spec.ts
+ *   node --test src/type/site-type-role.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

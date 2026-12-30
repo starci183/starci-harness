@@ -1,7 +1,7 @@
 /**
  * Twin tests for the section head law (SECTION-HEAD-ACTION): one Link variant="head", one IconButton or one border text Button at the one control size, never a primary or danger Button, never two.
  *
- *   node --test src/section-head-action.spec.ts
+ *   node --test src/layout/section-head-action.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

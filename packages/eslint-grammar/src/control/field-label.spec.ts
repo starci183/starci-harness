@@ -1,7 +1,7 @@
 /**
  * Twin tests for the field label law (FIELD-LABEL): a control is labelled by its own `label` prop.
  *
- *   node --test src/field-label.spec.ts
+ *   node --test src/control/field-label.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

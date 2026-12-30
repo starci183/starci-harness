@@ -1,6 +1,6 @@
 # One line, one size
 
-Law module: `same-line-size.ts`. Finding code: `FE_SAME_LINE_SIZE`. Knowledge: `contexts/ui/structure/type/same-line.yaml`.
+Law module: `row/same-line-size.ts`. Finding code: `FE_SAME_LINE_SIZE`. Knowledge: `contexts/ui/structure/type/same-line.yaml`.
 
 Texts that stand side by side on one line share one size; the size is the size of the line's role. The final type scale has 14px for all UI text (`md`, and `sm`, which is kept as a name and equals `md`), 12px for small names (`xs`: meta lines, badges, counts, timestamps) and display sizes (`figure`). A line that mixes 14, 12 and display words reads as several lines glued together.
 

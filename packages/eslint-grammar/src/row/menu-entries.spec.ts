@@ -1,7 +1,7 @@
 /**
  * Twin tests for the menu-entry law: a destructive entry of Grammar's `DropdownMenu` carries `tone: "danger"`.
  *
- *   node --test src/menu-entries.spec.ts
+ *   node --test src/row/menu-entries.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

@@ -1,7 +1,7 @@
 /**
  * Positive and negative specs for `fragment-reason-form` (Discipline 6 / Law 8).
  *
- *   node --test src/fragment-reason-form.spec.ts
+ *   node --test src/boundary/fragment-reason-form.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

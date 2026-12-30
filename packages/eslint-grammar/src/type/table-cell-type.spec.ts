@@ -1,7 +1,7 @@
 /**
  * Twin tests for the table and row type law (`FE_TABLE_CELL_TYPE`).
  *
- *   node --test src/table-cell-type.spec.ts
+ *   node --test src/type/table-cell-type.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

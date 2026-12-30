@@ -2,7 +2,7 @@
  * Twin tests for `no-grammar-internals`: Grammar and HeroUI internal classes, DOM stamps and private custom properties
  * are refused everywhere in app TS/TSX — including inside `<Fragment reason="...">` bodies.
  *
- *   node --test src/no-grammar-internals.spec.ts
+ *   node --test src/boundary/no-grammar-internals.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

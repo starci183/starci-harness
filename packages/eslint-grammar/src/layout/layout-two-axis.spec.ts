@@ -1,7 +1,7 @@
 /**
  * Twin tests for the two-axis layout law (LAYOUT-TWO-AXIS): a report page stacks cards in one direction.
  *
- *   node --test src/layout-two-axis.spec.ts
+ *   node --test src/layout/layout-two-axis.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

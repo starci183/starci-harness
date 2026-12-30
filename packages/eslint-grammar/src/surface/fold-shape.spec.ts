@@ -1,7 +1,7 @@
 /**
  * Twin tests for FOLD-SHAPE (contexts/ui/structure/fold/, finding code FE_FOLD_SHAPE): a fold states its answer, stops at two levels, hides nothing that is wrong and names the thing.
  *
- *   node --test src/fold-shape.spec.ts
+ *   node --test src/surface/fold-shape.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

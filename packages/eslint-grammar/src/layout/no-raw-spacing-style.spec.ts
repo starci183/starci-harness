@@ -1,7 +1,7 @@
 /**
  * Twin tests for the spacing-roles law (SPACING-ROLES): no raw gap, padding or margin in a JSX style.
  *
- *   node --test src/no-raw-spacing-style.spec.ts
+ *   node --test src/layout/no-raw-spacing-style.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

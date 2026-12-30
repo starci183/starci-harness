@@ -1,7 +1,7 @@
 /**
  * Twin tests for the row list law (SURFACE-IN-SURFACE): rows divided by lines inside a surface are `Section kind="list"`.
  *
- *   node --test src/surface-in-surface.spec.ts
+ *   node --test src/surface/surface-in-surface.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

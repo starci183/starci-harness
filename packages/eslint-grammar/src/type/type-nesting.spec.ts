@@ -2,7 +2,7 @@
  * Twin tests for the type nesting law (TYPE-NESTING): the reading and lead roles stand at page level only, and a nested block heads
  * one level deeper than the block around it.
  *
- *   node --test src/type-nesting.spec.ts
+ *   node --test src/type/type-nesting.spec.ts
  */
 // proves: FE_TYPE_NESTING
 import assert from "node:assert/strict"

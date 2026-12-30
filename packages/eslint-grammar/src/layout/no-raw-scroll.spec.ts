@@ -1,7 +1,7 @@
 /**
  * Twin tests for the raw-scroll law (NO-RAW-SCROLL): an app scroll area is a Grammar scroller.
  *
- *   node --test src/no-raw-scroll.spec.ts
+ *   node --test src/layout/no-raw-scroll.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

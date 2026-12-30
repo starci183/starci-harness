@@ -1,7 +1,7 @@
 /**
  * Twin tests for the Link look law (LINK-LOOK): a Link inherits its size and keeps HeroUI's hover underline.
  *
- *   node --test src/link-look.spec.ts
+ *   node --test src/control/link-look.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

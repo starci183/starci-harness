@@ -1,7 +1,7 @@
 /**
  * Twin tests for the one control size law (ONE-CONTROL-SIZE): a Grammar Button, IconButton or field never takes size="sm" or "xs".
  *
- *   node --test src/one-control-size.spec.ts
+ *   node --test src/control/one-control-size.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

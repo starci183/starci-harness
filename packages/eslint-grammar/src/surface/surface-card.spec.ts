@@ -1,7 +1,7 @@
 /**
  * card is not repeated in a card grid).
  *
- *   node --test src/surface-card.spec.ts
+ *   node --test src/surface/surface-card.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

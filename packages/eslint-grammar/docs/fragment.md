@@ -1,6 +1,6 @@
 # Fragment
 
-Law module: `fragment.ts` (the three rules), `lib/fragment-inventory.ts` (the report), and `shared/fragment.ts`, exported as `@starci/eslint-grammar/lib/fragment.mjs` (the region detection and the exemption every other rule gets). Common is the base: this package depends on neither lint canon, and `@starci/eslint-canon-fe` imports the region detection from here for the canon laws that leave a region alone too. Which modules count as the Grammar is the family registry, `families.ts` (`@starci/eslint-grammar/families`), read also by `@starci/stylelint-canon`.
+Law module: `boundary/fragment.ts` (the three rules), `lib/fragment-inventory.ts` (the report), and `shared/fragment.ts`, exported as `@starci/eslint-grammar/lib/fragment.mjs` (the region detection and the exemption every other rule gets). Common is the base: this package depends on neither lint canon, and `@starci/eslint-canon-fe` imports the region detection from here for the canon laws that leave a region alone too. Which modules count as the Grammar is the family registry, `families.ts` (`@starci/eslint-grammar/families`), read also by `@starci/stylelint-canon`.
 
 Fragment is Common's: the law holds in every grammar, so all of it is in this package. The stylesheet half of the law, stylelint `starci/fragment-scope` (what a `*.fragment.css` file may hold), runs in `@starci/stylelint-canon`, the one stylelint package.
 

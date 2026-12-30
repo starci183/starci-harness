@@ -1,7 +1,7 @@
 /**
  * Twin tests for the label law (contexts/ui/use/card/sublabel.yaml): a section has one Label; nested groups use a Sublabel.
  *
- *   node --test src/no-nested-label.spec.ts
+ *   node --test src/control/no-nested-label.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

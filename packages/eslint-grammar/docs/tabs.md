@@ -1,6 +1,6 @@
 # Tabs: where the pill stands, and how many layers
 
-Law module: `tabs.ts`. Knowledge: `grammar-laws.yaml` `TABS-SWITCH-ZONE`, `TABS-DEPTH`, `TABS-IN-WELL`. Component law: `contexts/ui/use/tabs/tabs.choose.placement.yaml`.
+Law module: `layout/tabs.ts`. Knowledge: `grammar-laws.yaml` `TABS-SWITCH-ZONE`, `TABS-DEPTH`, `TABS-IN-WELL`. Component law: `contexts/ui/use/tabs/tabs.choose.placement.yaml`.
 
 Underline tabs switch panels: the page tabs (`Page header.tabs`) and, inside a tab's panel, a region set. The pill (`appearance="primary"`) is a different thing: a mode or period switch of one block's data. The three rules are errors in `grammarConfig`; none can be switched off or suppressed inline.
 

@@ -3,7 +3,7 @@
  * a Grammar component (on the component or its immediate wrapper), and no size, scale, position
  * or stacking utilities on a Grammar component.
  *
- *   node --test src/no-component-reach.spec.ts
+ *   node --test src/boundary/no-component-reach.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"
