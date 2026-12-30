@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.133 - 2026-12-30
+
+- Changed: Each spec of the package lies beside the code it guards, its fixtures under `test/`, and the ones that take long are `*.heavy.spec.mts`. The spec runner takes one group of them (`--group`) and one part (`--shard`). The published package ships no spec, no fixture and no script of its own.
+  App follow-up: none.
+
 ## 6.18.132 - 2026-12-30
 
 - Changed: Check tagged RETURNING statements in the test world and direct entity access on injected managers. Keep local card nesting with the local rule. Leave live checks of ports, pending migrations and repeated dead letters to the dev checkout. Lanes check migrations with starci app db drift.
