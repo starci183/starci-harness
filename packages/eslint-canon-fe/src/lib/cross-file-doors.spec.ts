@@ -201,7 +201,7 @@ test("every rule the plugin publishes runs under its own name, and stays the obj
     assert.deepEqual(Object.entries(plugin.rules ?? {}).filter(([, rule]) => !isNoted(rule as object)).map(([name]) => name), [])
 })
 
-// The readers of the Grammar lint (@starci/eslint-grammar) carry a copy of foreign.ts of their own: what they are handed is noted
+// The readers of the Grammar lint (@starci/eslint-grammar) note through the same foreign.ts as this canon: what they are handed is noted
 // under the rule of this canon that called them, or the cache keeps a green after the other file changed.
 test("a rule of this canon reading through the Grammar readers leaves the note of the file it read", () => {
     const app = fs.mkdtempSync(path.join(os.tmpdir(), "doors-"))

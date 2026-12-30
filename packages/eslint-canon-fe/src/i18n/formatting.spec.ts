@@ -1,7 +1,7 @@
 /**
  * Twin tests for the formatting rule (`FE_I18N_FORMATTER`, under `fe-i18n-placement`).
  *
- *   node --test src/code/formatting.spec.ts
+ *   node --test src/i18n/formatting.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

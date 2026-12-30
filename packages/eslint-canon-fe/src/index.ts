@@ -21,7 +21,7 @@ import { recommended as commentsRecommended, rules as commentsRules } from "./co
 import { recommended as classNamesRecommended, rules as classNamesRules } from "./ui/class-names.ts"
 import { recommended as envOwnerRecommended, rules as envOwnerRules } from "./boundary/env-owner.ts"
 import { recommended as fileLayoutRecommended, rules as fileLayoutRules } from "./boundary/file-layout.ts"
-import { recommended as formattingRecommended, rules as formattingRules } from "./code/formatting.ts"
+import { recommended as formattingRecommended, rules as formattingRules } from "./i18n/formatting.ts"
 import { recommended as grammarShimRecommended, rules as grammarShimRules } from "./ui/grammar-shim.ts"
 import { recommended as swrFamilyRecommended, rules as swrFamilyRules } from "./data/swr-family.ts"
 import { recommended as hygieneRecommended, rules as hygieneRules } from "./code/hygiene.ts"

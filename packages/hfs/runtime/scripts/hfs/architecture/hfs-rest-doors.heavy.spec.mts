@@ -35,7 +35,7 @@ export type OperationRequest<T> = { readonly table?: T }
 export type OperationReply<T> = { readonly table?: T }
 export class OperationValidationPolicy { constructor(readonly table: object) {} }
 `,
-  'src/modules/platform/operations/shadow.spec.ts': 'import { defineOperations, query } from "../../../../src"\nexport const SHADOW = defineOperations({ "shadow.purge@1": query<{ readonly id: string }, { readonly ok: boolean }>() })\n',
+  'src/modules/platform/operations/shadow.spec.ts': 'import { defineOperations, query } from "."\nexport const SHADOW = defineOperations({ "shadow.purge@1": query<{ readonly id: string }, { readonly ok: boolean }>() })\n',
 };
 
 const NEST = 'import { Body, Controller, Delete, Get, Head, Headers, Post, Redirect, Req, Session, Sse, StreamableFile, UseGuards, UseInterceptors } from "@nestjs/common"\n';

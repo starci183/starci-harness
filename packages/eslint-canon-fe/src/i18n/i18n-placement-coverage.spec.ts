@@ -9,7 +9,7 @@ import tsParser from '@typescript-eslint/parser';
 import { RuleTester } from 'eslint';
 import { at, canonTester, fixtureHfs, WEB_FE_DECLARATION } from '../../fixtures/typed/tester.ts';
 import { noNativeAnchor, noSecondI18nStack } from '../boundary/next-conventions.ts';
-import { useIntlFormatter } from '../code/formatting.ts';
+import { useIntlFormatter } from './formatting.ts';
 
 test(`locale-owned i18n passes while misplaced locale stacks, navigation and formatting fail`, () => {
   const tester = canonTester(new RuleTester({

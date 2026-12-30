@@ -7,11 +7,11 @@
 import test from 'node:test';
 import tsParser from '@typescript-eslint/parser';
 import { RuleTester } from 'eslint';
-import { projectFixture } from '../../../eslint-canon-be/fixtures/project/tester.ts';
-import { at, canonTester, fixtureHfs, WEB_FE_DECLARATION } from '../../fixtures/typed/tester.ts';
-import type { Rule } from '../lib/rule.ts';
-import { noHardcodedRoute } from './next-conventions.ts';
-import { rules } from './project-graph/project-graph.ts';
+import { projectFixture } from '../../../../eslint-canon-be/fixtures/project/tester.ts';
+import { at, canonTester, fixtureHfs, WEB_FE_DECLARATION } from '../../../fixtures/typed/tester.ts';
+import type { Rule } from '../../lib/rule.ts';
+import { noHardcodedRoute } from '../next-conventions.ts';
+import { rules } from './project-graph.ts';
 
 /** The rule project-graph publishes as `name`; a missing one fails the run. */
 const ruleOf = (name: string): Rule => {

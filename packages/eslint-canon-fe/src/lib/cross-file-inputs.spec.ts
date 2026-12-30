@@ -26,8 +26,8 @@ const ACCOUNTED: Readonly<Record<string, string>> = {
   "lib/scope.ts": "ts.sys.fileExists on the candidates of an import specifier of the linted file: module resolution, carried by the import graph",
 }
 
-// `lib/owner-source.ts`, `lib/root-page.ts`, `lib/fe-stack.ts` and `lib/scope.ts` are re-exports of the shared readers of `@starci/eslint-grammar`, where the reads are made: the re-export stands for them here.
-const READS_DISK = /from\s+["'](?:node:)?fs(?:\/promises)?["']|\bts\.sys\b|recorded-lines\.mjs|@starci\/eslint-grammar\/lib\/(?:owner-source|root-page|fe-stack|scope)\.mjs/
+// `lib/owner-source.ts`, `lib/root-page.ts`, `lib/fe-stack.ts`, `lib/scope.ts` and `lib/foreign.ts` are re-exports of the shared readers of `@starci/eslint-grammar`, where the reads are made: the re-export stands for them here.
+const READS_DISK = /from\s+["'](?:node:)?fs(?:\/promises)?["']|\bts\.sys\b|recorded-lines\.mjs|@starci\/eslint-grammar\/lib\/(?:owner-source|root-page|fe-stack|scope|foreign)\.mjs/
 
 const sourceFiles = (folder = SRC): string[] =>
   readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {

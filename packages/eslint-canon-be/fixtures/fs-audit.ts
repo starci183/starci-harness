@@ -290,6 +290,9 @@ const wrap = (rule: RuleLike, published: string, sink: Scope[]): RuleLike => ({
     },
 })
 
+/** What a judgement of reads needs of a canon; spreading the canon itself would read its registry. */
+const canonOf = ({ packageRoot, ts, alias }: AuditedCanon): Pick<AuditedCanon, "packageRoot" | "ts" | "alias"> => ({ packageRoot, ts, ...(alias === undefined ? {} : { alias }) })
+
 /** Installs the recorder on the canon's RuleTester and TypeScript; call it once per spec process, before the specs run. */
 export function installFsAudit(canon: AuditedCanon): void {
     if (installed !== null) return
@@ -303,9 +306,9 @@ export function installFsAudit(canon: AuditedCanon): void {
             const named = name.slice(name.lastIndexOf("/") + 1)
             const scopes: Scope[] = []
             original.call(this, name, wrap(rule as RuleLike, named, scopes), tests)
-            const uncovered = (published: string): string[] => scopes.flatMap((scope) => unrecorded(() => violations(canon, { ...scope, rule: published })))
+            const uncovered = (published: string, inputs = canon.inputs): string[] => scopes.flatMap((scope) => unrecorded(() => violations({ ...canonOf(canon), inputs }, { ...scope, rule: published })))
             // What a rule notes stands under the name it ran under. A declaration speaks for a published name, so it covers nothing before the rule is known to be the one of that name.
-            if (!canon.inputs.some((input) => input.rule === named) && uncovered(named).length === 0) return
+            if (uncovered(named, []).length === 0) return
             if (canon.exempt?.includes(rule) === true) return
             const published = Object.entries(canon.rules).find(([, candidate]) => candidate === rule)?.[0]
             const found = published === undefined ? [] : uncovered(published)
