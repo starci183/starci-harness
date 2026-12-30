@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.1.6 - 2026-12-30
+
+- Added: `findDelivery` of `@starci/jobs/testing` answers what the delivery carries, as `data`: a test can tell which delivery brings which job.
+
 ## 0.1.5 - 2026-12-29
 
 - Added: `@starci/jobs/testing`, what a test world may do to the broker without a queue library of its own: read and promote delayed deliveries, give one up, lose a prefix or a database that the call names, pause, add, find, count, schedule and remove. Production code never imports it.

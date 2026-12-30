@@ -206,7 +206,7 @@ describe("the other calls on a queue", () => {
         await pauseQueue(broker, "work")
         await addDelivery(broker, "work", { id: "one", job: "probe", data: { n: 1 } })
         await assert.rejects(giveUpDelivery(broker, "work"), codeIs(JOBS_TEST_ERROR_CODES.NoDelivery))
-        assert.deepEqual(await findDelivery(broker, "work", "one"), { id: "one", job: "probe" })
+        assert.deepEqual(await findDelivery(broker, "work", "one"), { id: "one", job: "probe", data: { n: 1 } })
         assert.equal((await deliveryCounts(broker, "work")).waiting, 1)
         await resumeQueue(broker, "work")
         assert.equal(await removeDelivery(broker, "work", "one"), true)

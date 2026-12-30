@@ -52,6 +52,8 @@ export interface HeldDelivery {
     readonly id: string
     /** The name of its job. */
     readonly job: string
+    /** What it carries, as the broker holds it: what `addDelivery` was given, or the envelope the package itself wrote. */
+    readonly data: unknown
 }
 
 /** How many deliveries of a queue stand in each state. */

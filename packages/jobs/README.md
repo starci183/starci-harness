@@ -253,7 +253,7 @@ Who works a queue is asked with `CLIENT LIST`. Some managed Redis servers refuse
 | `giveUpDelivery(broker, queue)` | a foreign consumer refuses the next delivery on its last try, so it lies there as failed. Answers its id; `JOBS_TEST_NO_DELIVERY` when nothing waits, or the queue is paused |
 | `loseBroker(broker, loss)` | the Redis loses what it held. See below |
 | `pauseQueue`, `resumeQueue` | no worker takes a delivery, and they do again |
-| `addDelivery`, `findDelivery`, `removeDelivery`, `deliveryState`, `deliveryCounts` | one delivery by its id, and how many stand in each state |
+| `addDelivery`, `findDelivery`, `removeDelivery`, `deliveryState`, `deliveryCounts` | one delivery by its id, with what it carries (`data`), and how many stand in each state |
 | `setSchedule`, `schedulesOf`, `removeSchedule` | the schedules of a queue, with ticks as the package reads them |
 | `workersOf(broker, queue)` | the connections of its workers: a new id after a restart |
 | `endDeliveryLocks(broker, queue)` | the locks of the running deliveries end now, so the broker takes their worker for silent. Answers how many |

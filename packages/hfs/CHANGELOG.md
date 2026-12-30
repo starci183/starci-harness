@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.127 - 2026-12-30
+
+- Changed: pins `@starci/jobs` 0.1.6, whose `findDelivery` of `@starci/jobs/testing` answers what the delivery carries (`data`).
+
 ## 6.18.126 - 2026-12-30
 
 - Fixed: R89 (`BE_PUBLIC_CONTRACT_FORM`) takes a type named from an `as const` list (`type Permission = (typeof PERMISSIONS)[number]`) for the named contract it is, alone, optional or inside `Promise` or an array.

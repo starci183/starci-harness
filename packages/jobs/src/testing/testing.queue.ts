@@ -22,7 +22,7 @@ export const deliveryState = (broker: TestBroker, queue: string, id: string): Pr
 export const findDelivery = (broker: TestBroker, queue: string, id: string): Promise<HeldDelivery | null> =>
     onQueue(broker, queue, async (held) => {
         const job = (await held.getJob(id)) as Job | undefined
-        return job === undefined ? null : { id, job: job.name }
+        return job === undefined ? null : { id, job: job.name, data: job.data as unknown }
     })
 
 /** Takes the delivery of the id off the queue; false when it holds none. A delivery a worker holds locked is refused by the broker. */
