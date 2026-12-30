@@ -79,7 +79,7 @@ export function mergeAppPass(input: Pick<AppRunInput, 'repoRoot' | 'tracked' | '
   const extra: CheckFinding[] = parts.format ?? [];
   const judged = extra.length === 0 ? [] : withWhy(extra, readWhy(skillRoot, [...new Set(extra.map((finding) => finding.code))])) as CheckFinding[];
   // A family's findings reach the result once: the pass already holds the ones the always-run rules produced. A migration already on the
-  // base is immutable, so what only a rewrite of it could clear is reported as a known item (R259, database-landed.mts).
+  // base is immutable, so what only a rewrite of it could clear is reported as a known item (R213, database-landed.mts).
   const findings = withLandedMigrationsKnown([...base.findings, ...judged], { repoRoot, base: input.base });
   const counts = summarize(findings);
   return { ...base, findings, counts, ok: counts.error === 0, families: reports };

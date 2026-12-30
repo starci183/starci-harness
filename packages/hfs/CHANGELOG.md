@@ -2,6 +2,14 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.129 - 2026-12-30
+
+- Changed: HFS no longer judges what a migration drops or keeps, or how a chain is folded into one file; it checks that schema SQL lies in `db/migrations/<name>/`. `DB_MIGRATION_DESTRUCTIVE`, `DB_DESTRUCTIVE_RULING_UNPROVEN`, `DB_BASELINE_SHAPE` and `DB_ARCHIVE_MUTATED` are gone. App follow-up: delete `db.destructiveRulings` and `db.baselineReset` from `hfs.json`, and remove `db/pending/`: move a waiting drop into `db/migrations/<name>/` with a new stamp, or delete it.
+- Changed: a landed migration may be deleted. One that is still in the tree keeps its text, and a landed version with other text is refused under any name, since `db migrate` compares versions only.
+- Changed: `*_contract_*` is an offered name, no duty: a deploy to Swarm runs such a file after the release is accepted.
+- Fixed: `register-once` (R45): where the one boot of an app chooses between compositions that no process loads together, a module is counted once in each; a module twice in one composition, or in two that share a process, is still refused.
+- Changed: the pin of `@starci/eslint-canon-be` is 3.28.37 (`~3.28.37`). App follow-up: none.
+
 ## 6.18.128 - 2026-12-30
 
 - Fixed: `HFS_DOCKER_ENTRY` follows the re-export of a `next.config.ts` (relative, a workspace package or an installed one, through any number of hops) and judges the file it leads to, so two Next apps can share one config as `FE_CROSS_APP_DUPLICATE` asks. A re-export that leads to no file, or back to itself, is a finding that says so. App follow-up: none.

@@ -1708,26 +1708,6 @@ DB_APP_ROLE:
   nextStep_vi: "Khai báo app role với noinherit, nobypassrls và các thuộc tính không đặc quyền; bỏ superuser, bypassrls và grant all, rồi cấp từng quyền cần thiết. Với grant trên schema auth: đi qua các account door theo template, không cấp grant trên schema auth."
   kind: check-finding
 
-DB_ARCHIVE_MUTATED:
-  title: "Archived migrations are immutable and retire only with a new baseline"
-  title_vi: "Archive migration bị thay đổi ngoài lần cắt baseline"
-  meaning_vi: "Migration đã lưu trữ bị sửa hoặc xóa, file mới được đưa thẳng vào archive, hoặc migration đang hoạt động được lưu trữ mà không thêm baseline trong cùng thay đổi."
-  causes_vi:
-    - "Vi phạm R257: archive không giữ nguyên nội dung lịch sử của chuỗi migration."
-  nextStep_vi: "Khôi phục file lưu trữ nguyên vẹn và tạo baseline thay thế trong cùng thay đổi khi cần lưu trữ chuỗi đang hoạt động."
-  kind: check-finding
-
-DB_BASELINE_SHAPE:
-  title: "An archived migration chain needs exactly one valid replacement baseline"
-  title_vi: "Baseline của chuỗi migration lưu trữ sai hình dạng"
-  meaning_vi: "Archive có migration nhưng thiếu hoặc thừa baseline đang hoạt động, marker không nêu stamp cuối của archive, hoặc stamp baseline không hợp lệ và không có bản đồ restamp rõ ràng."
-  causes_vi:
-    - "Vi phạm R257: chuyển chuỗi migration vào archive mà không tạo baseline đúng marker và stamp."
-  nextStep_vi: "Chạy app db baseline để xem kế hoạch, kiểm tra marker và bản đồ restamp, rồi thi hành với --execute khi kế hoạch đã đúng."
-  kind: check-finding
-
-
-
 DB_DEFINER_REVOKE:
   title: "Exposed security definer functions revoke browser execution"
   title_vi: "Function security definer chưa thu hồi quyền trình duyệt"
@@ -1773,31 +1753,13 @@ DB_FORCE_RLS_DEFAULT:
   nextStep_vi: "Thêm alter table <schema>.<table> force row level security trong migration; nếu cần miễn, khai báo đúng bảng và lý do trong hfs.json db.forceRls."
   kind: check-finding
 
-DB_MIGRATION_DESTRUCTIVE:
-  title: "Destructive DDL requires a contract migration with retired application references"
-  title_vi: "Migration phá hủy chưa thuộc bước contract"
-  meaning_vi: "DDL xóa hoặc thu hẹp schema nằm ngoài migration *_contract_*, hoặc đối tượng bị thay đổi vẫn được SQL hay entity của back end tham chiếu."
-  causes_vi:
-    - "Vi phạm R259: thực hiện bước phá hủy trước khi ứng dụng ngừng dùng đối tượng cũ."
-  nextStep_vi: "Tách thay đổi thành expand và contract, bỏ tham chiếu cũ trong ứng dụng, rồi tạo migration <stamp>_contract_<name>.sql bằng `starci app db new --contract <name>`."
-  kind: check-finding
-
-DB_DESTRUCTIVE_RULING_UNPROVEN:
-  title: "An accepted destructive DDL (db.destructiveRulings) holds only while its exact objects are unreferenced"
-  title_vi: "Chấp nhận DDL phá hủy (db.destructiveRulings) chưa được chứng minh"
-  meaning_vi: "hfs.json db.destructiveRulings chấp nhận đúng các đối tượng của đúng một migration, nhưng một đối tượng vẫn được SQL hay entity của back end (hoặc của bản release trước) tham chiếu, hoặc mục chấp nhận nêu đối tượng hay migration không tồn tại."
-  causes_vi:
-    - "Vi phạm R259: mục chấp nhận được ghi trước khi ứng dụng ngừng dùng đối tượng, hoặc mục đó đã cũ."
-  nextStep_vi: "Bỏ tham chiếu trong ứng dụng, hoặc sửa mục chấp nhận cho đúng file và đúng đối tượng mà migration phá hủy."
-  kind: check-finding
-
 DB_MIGRATION_SHAPE:
-  title: "A migration is named `<ts14>_<kebab>.sql`, stamped in valid UTC, appended after HEAD's active migrations, and immutable once on the base"
+  title: "A migration is named `<ts14>_<kebab>.sql`, stamped in valid UTC, appended after HEAD's active migrations, and its text is immutable once on the base"
   title_vi: "Migration sai hình dạng hoặc bị sửa"
-  meaning_vi: "`<path>` vi phạm luật migration: tên phải là `<ts14>_<kebab>.sql`, stamp là thời điểm UTC thật và không trùng giữa các migration đang hoạt động; migration mới xếp sau chuỗi đang hoạt động đã commit trên HEAD. Archive ghi nhận migration đã nghỉ khỏi chuỗi, nên baseline thay thế có thể mang stamp trước archive. Migration đã lên base là bất biến (sửa hay xoá mà không archive đều là finding)."
+  meaning_vi: "`<path>` vi phạm luật migration: tên phải là `<ts14>_<kebab>.sql`, stamp là thời điểm UTC thật và không trùng giữa các migration đang hoạt động; migration mới xếp sau chuỗi đang hoạt động đã commit trên HEAD. Migration đã lên base mà còn trong cây thì không được đổi nội dung, kể cả dưới tên khác cùng stamp, vì `starci app db migrate` chỉ so version. Xóa file cũ hay gộp cả chuỗi thành một file là quyền của người viết."
   causes_vi:
-    - "Vi phạm luật L02: `db/migrations/<ts14>_<kebab>.sql`; stamp mới tăng nghiêm ngặt so với chuỗi đang hoạt động đã commit trên HEAD, không so với đồng hồ, thời gian commit hay stamp trên remote; file đã lên base không được đổi."
-  nextStep_vi: "Tạo migration mới bằng `npm run db:new -- <ten>`, không sửa/đổi tên/xoá migration đã lên base; nếu cần đổi nội dung, viết migration mới."
+    - "Vi phạm luật L02: `db/migrations/<ts14>_<kebab>.sql`; stamp mới tăng nghiêm ngặt so với chuỗi đang hoạt động đã commit trên HEAD, không so với đồng hồ, thời gian commit hay stamp trên remote; nội dung file đã lên base không được đổi."
+  nextStep_vi: "Tạo migration mới bằng `npm run db:new -- <ten>`, không sửa nội dung migration đã lên base; nếu cần đổi, viết migration mới."
   kind: check-finding
 
 DB_PGMQ_DECLARED:
@@ -5141,7 +5103,7 @@ STACK_DEPLOY_DB_FOREIGN_CHAIN:
   title_vi: "Cơ sở dữ liệu của stack mang lịch sử migration mà chuỗi của ứng dụng không giải thích được"
   meaning_vi: "Bản xem trước migration của lần triển khai thấy các phiên bản đã ghi trong cơ sở dữ liệu nằm ngoài baseline, các migration tiếp theo và các migration giữ lại của ứng dụng, nên lần triển khai bị từ chối trước khi sao lưu, migrate hay triển khai."
   causes_vi:
-    - "Ứng dụng đã đặt lại chuỗi migration (hfs.json db.baselineReset) trong khi cơ sở dữ liệu vẫn giữ chuỗi cũ."
+    - "Ứng dụng đã gộp hoặc bỏ bớt chuỗi migration trong khi cơ sở dữ liệu vẫn giữ chuỗi cũ."
     - "Cơ sở dữ liệu thuộc về một chuỗi migration khác."
   nextStep_vi: "Khi chủ sở hữu xác nhận cơ sở dữ liệu không còn dữ liệu cần giữ, ứng dụng tự làm rỗng cơ sở dữ liệu bằng thao tác đặt lại của chính nó; lần triển khai sau sẽ chạy first start."
   owner: owner
@@ -6492,7 +6454,7 @@ DB_DATABASES_MISSING:
 DB_MIGRATIONS_LAYOUT:
   title: "A migration is outside a declared database folder"
   title_vi: "Migration nằm ngoài thư mục của cơ sở dữ liệu đã khai báo"
-  meaning_vi: "Tệp .sql dưới db/migrations hoặc db/pending không nằm trong thư mục db/migrations/<tên>/ (db/pending/<tên>/) của một cơ sở dữ liệu có trong databases của hfs.json."
+  meaning_vi: "Tệp .sql dưới db/migrations không nằm trong thư mục db/migrations/<tên>/ của một cơ sở dữ liệu có trong databases của hfs.json."
   causes_vi:
     - "Vi phạm R454: migration của mỗi cơ sở dữ liệu nằm trong thư mục mang tên nó."
     - "Migration còn nằm phẳng ở db/migrations/ từ trước khi có databases."

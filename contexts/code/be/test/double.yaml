@@ -2,6 +2,11 @@ ask: Which double stands for a dependency?
 answer: One of `@starci/jest-preset`; the table from token to double is `ruleParams.be.specDoubles` (`mockEntityManager`, `fakeTransaction`,
   `FakeClock`, `recordingQueueOutbox`, `fakeInbox` and others), ids come from `fakeIds()`, and `mock<T>()` stands for everything else. No cast, no
   manager made by hand, no ambient clock, `process.env` or reading of source in a spec.
+rows:
+  - when: "a file the subject wrote under a folder the spec handed it, installed packages and build output there included"
+    then: "it is behaviour and may be read, `readFile(join(cwd, \"node_modules\", \"left-pad\", \"index.js\"))`"
+  - when: a file of the repository, of whatever kind
+    then: "it is not read with `fs`; data the case needs is imported, `import DATA from \"...json\"`"
 why: A typed double makes an old spec fail to compile, and a strict one turns an unexpected call into a failure instead of a silent `undefined`.
 held:
   [

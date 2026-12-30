@@ -6,13 +6,8 @@ export const DB_POLICY_SHAPE = 'DB_POLICY_SHAPE';
 export const DB_DEFINER_SAFE = 'DB_DEFINER_SAFE';
 export const DB_STORAGE_POLICY = 'DB_STORAGE_POLICY';
 export const DB_MIGRATION_PATH = 'DB_MIGRATION_PATH';
-export const DB_BASELINE_SHAPE = 'DB_BASELINE_SHAPE';
-export const DB_ARCHIVE_MUTATED = 'DB_ARCHIVE_MUTATED';
 export const DB_PGMQ_DECLARED = 'DB_PGMQ_DECLARED';
 export const DB_EXTENSION_ALLOWED = 'DB_EXTENSION_ALLOWED';
-export const DB_MIGRATION_DESTRUCTIVE = 'DB_MIGRATION_DESTRUCTIVE';
-/** An entry of hfs.json db.destructiveRulings whose destroyed object is still referenced, or that names an object or migration it cannot prove. */
-export const DB_DESTRUCTIVE_RULING_UNPROVEN = 'DB_DESTRUCTIVE_RULING_UNPROVEN';
 export const HFS_SEED_PII = 'HFS_SEED_PII';
 export const DB_VAULT_WRITE = 'DB_VAULT_WRITE';
 /** R431: an app table's primary key is `id uuid`. */
@@ -40,17 +35,8 @@ export const migrationDatabase = (file: string): string | null => {
 };
 /** The name of an active migration below db/migrations/: `<database>/<ts14>_<kebab>.sql` (the file itself for a flat path). */
 export const migrationName = (file: string) => (file.startsWith(`${MIGRATIONS_DIR}/`) ? file.slice(MIGRATIONS_DIR.length + 1) : file);
-/** The name an archived migration had while it was active: `db/migrations/<db>/archive/x.sql` -> `<db>/x.sql`. */
-export const archivedName = (file: string) => migrationName(file).replace(/(^|\/)archive\//, '$1');
 /** The `<ts14>_<kebab>.sql` file name of a migration name. */
 export const migrationLeaf = (name: string) => name.slice(name.lastIndexOf('/') + 1);
-/**
- * A destructive migration whose readers still exist, kept until it may enter the chain (slot app.db.pending): `db/pending/<database>/<kebab>.sql`, never applied
- * and never judged by the migration rules; it enters db/migrations/<database>/ as a `<ts14>_contract_<kebab>.sql` stamped after the newest migration.
- */
-export const PENDING_DIR = `${DB_DIR}/pending`;
-/** True for a pending contract file of slot app.db.pending. */
-export const isPendingMigration = (file: string) => /^db\/pending\/[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*\.sql$/.test(file);
 /** True for a migration `starci app db migrate` applies: a path under db/migrations/ outside an archive. */
 export const isActiveMigration = (file: string) => file.startsWith(`${MIGRATIONS_DIR}/`) && !isArchivedMigration(file);
 /** The shared SQL seed `db baseline --squash --seed-tables` writes the reference rows to, an entry of the shared seed level (R375). */

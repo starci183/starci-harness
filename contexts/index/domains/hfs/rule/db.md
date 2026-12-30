@@ -7,7 +7,6 @@
 - What does DB_DEFINER_SAFE require? `contexts/hfs/rule/db/R215.yaml`
 - What does DB_APP_ROLE require? `contexts/hfs/rule/db/R255.yaml`
 - What does DB_POLICY_TAUTOLOGY require? `contexts/hfs/rule/db/R256.yaml`
-- What does DB_BASELINE_SHAPE require? `contexts/hfs/rule/db/R257.yaml`
 - What does DB_PGMQ_DECLARED require? `contexts/hfs/rule/db/R258.yaml`
 - What does DB_EXTENSION_ALLOWED require? `contexts/hfs/rule/db/R259.yaml`
 - What does DB_MIGRATION_PATH require? `contexts/hfs/rule/db/R332.yaml`

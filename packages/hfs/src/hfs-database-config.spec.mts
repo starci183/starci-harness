@@ -1,4 +1,4 @@
-// proves: DB_EXTENSION_ALLOWED DB_API_EXPOSED DB_MIGRATION_DESTRUCTIVE
+// proves: DB_EXTENSION_ALLOWED DB_API_EXPOSED
 // proves: HFS_SEED_PII DB_VAULT_WRITE
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +11,6 @@ import { loadSlotManifest } from '../runtime/scripts/hfs/slots.mjs';
 
 const CONFIG = 'supabase/config.toml';
 const MIGRATION = 'db/migrations/20261014120000_expand.sql';
-const CONTRACT = 'db/migrations/20261014120000_contract_remove-old.sql';
 const roots: string[] = [];
 interface FixtureOptions { db?: object; manifest?: unknown; [option: string]: unknown }
 interface Finding { code: string }
@@ -106,40 +105,6 @@ test(`the SQL seeds of every seed level are scanned for PII`, () => {
   assert.deepEqual(findings({ '.starcistacks/dev/app/seeds/sql/demo.sql': "insert into fixtures values ('demo@example.test');" }), []);
 });
 
-const destructiveCases = [
-  'drop table if exists public.obsolete;',
-  'drop role if exists retired_role;',
-  'drop schema old_schema cascade;',
-  'drop policy old_policy on public.items;',
-  'alter table public.items drop column if exists old_column;',
-  'alter table public.items rename column old_column to new_column;',
-  'alter table public.items rename to new_items;',
-  'alter table public.items alter column amount type integer;',
-  'alter table public.items alter column amount set data type integer;',
-  'alter table public.items alter column amount set not null;',
-  'alter type public.old_type rename to new_type;',
-  'truncate table public.items;',
-];
-for (const sql of destructiveCases) {
-  test(`DB_MIGRATION_DESTRUCTIVE rejects ${sql} in expansion migrations and accepts an unreferenced contract migration`, () => {
-    has(findings({ [MIGRATION]: sql }), 'DB_MIGRATION_DESTRUCTIVE');
-    assert.deepEqual(only(findings({ [CONTRACT]: sql }), 'DB_MIGRATION_DESTRUCTIVE'), []);
-  });
-}
-
-test(`a contract migration waits until SQL/entity references are removed`, () => {
-  for (const [file, source, sql] of [
-    ['be/src/features/items/items.sql.ts', "export const query = 'select id from public.obsolete';", 'drop table public.obsolete;'],
-    ['be/src/features/items/items.entity.ts', "export const columns = ['items', 'old_column'];", 'alter table public.items drop column old_column;'],
-  ] as const) {
-    has(findings({ [CONTRACT]: sql, [file]: source }), 'DB_MIGRATION_DESTRUCTIVE');
-    assert.deepEqual(only(findings({ [CONTRACT]: sql, [file]: source.replace(/obsolete|old_column/g, 'replacement') }), 'DB_MIGRATION_DESTRUCTIVE'), []);
-  }
-  // A column is referenced only by a source that names its table too: the same column name of another table is no reference.
-  assert.deepEqual(only(findings({ [CONTRACT]: 'alter table public.items drop column old_column;', 'be/src/features/orders/orders.entity.ts': 'export class Order { old_column = 0; }' }), 'DB_MIGRATION_DESTRUCTIVE'), []);
-  has(findings({ [CONTRACT]: 'truncate table public.retired, public.obsolete;', 'be/src/features/items/items.sql.ts': "export const query = 'select id from public.obsolete';" }), 'DB_MIGRATION_DESTRUCTIVE');
-});
-
 test(`comments/data literals are opaque while SQL and PLpgSQL bodies are checked`, () => {
   assert.deepEqual(findings({ [MIGRATION]: `-- create extension hstore; drop table public.items;
 /* outer /* nested */ select vault.create_secret('fixture-value'); */
@@ -149,7 +114,7 @@ create function public.javascript() returns text language plv8 as $$drop table p
 ` }), []);
   const sql = `do $body$ begin create extension hstore; perform vault.create_secret('fixture-value'); drop table public.items; end $body$;`;
   const list = findings({ [MIGRATION]: sql });
-  for (const code of ['DB_EXTENSION_ALLOWED', 'DB_VAULT_WRITE', 'DB_MIGRATION_DESTRUCTIVE']) has(list, code);
+  for (const code of ['DB_EXTENSION_ALLOWED', 'DB_VAULT_WRITE']) has(list, code);
 });
 
 test(`archived SQL is excluded from active extension/custody/DDL checks`, () => {
@@ -195,6 +160,7 @@ test(`an explicit content-preserving restamp retires its old version without byp
   assert.deepEqual(await migrationShapeFindings({ ...repeated, migrations: [next], git: historyGit({ [old]: '-- starci:restamp 29980101120000 29990101120000\n' + sql }) }), []);
   const changed = fixture({ [next]: '-- starci:restamp 29990101120000 20261014120000\nselect 2;\n' });
   has(await migrationShapeFindings({ ...changed, migrations: [next], git: historyGit({ [old]: sql }) }), 'DB_MIGRATION_SHAPE');
-  const noHeader = fixture({ [next]: sql });
-  has(await migrationShapeFindings({ ...noHeader, migrations: [next], git: historyGit({ [old]: sql }) }), 'DB_MIGRATION_SHAPE');
+  const unrelated = 'db/migrations/29990101130000_later.sql';
+  const backdated = fixture({ [next]: sql, [unrelated]: sql });
+  has(await migrationShapeFindings({ ...backdated, migrations: [next, unrelated], git: historyGit({ [old]: sql, [unrelated]: sql }) }), 'DB_MIGRATION_SHAPE');
 });

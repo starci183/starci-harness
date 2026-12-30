@@ -26,7 +26,7 @@ export {
 export function dbPathFinding(file: string, issue: DbPathIssue) {
   if (issue === 'supabase') return found(DB_MIGRATION_PATH, file, `${file} is a Supabase project file; an app keeps its schema in ${MIGRATIONS_DIR}/<database>/<ts14>_<kebab>.sql (move the migrations, delete supabase/)`, {});
   if (issue === 'outside') return found(DB_MIGRATION_PATH, file, `${file} is SQL outside ${DB_DIR}/; a schema change is one ${MIGRATIONS_DIR}/<ts14>_<kebab>.sql`, {});
-  return found(DB_MIGRATION_PATH, file, `${file} is SQL under ${DB_DIR}/ that is no migration, archive, bootstrap, pending contract file (db/pending/<database>/<kebab>.sql) or grants file (db/grants/<kebab>.sql); seed data is an entry of a seed level, .starcistacks/seeds/sql/ or .starcistacks/<env>/<stack>/seeds/sql/`, {});
+  return found(DB_MIGRATION_PATH, file, `${file} is SQL under ${DB_DIR}/ that is no migration, archive, bootstrap or grants file (db/grants/<kebab>.sql); a schema change is one ${MIGRATIONS_DIR}/<database>/<ts14>_<kebab>.sql, seed data is an entry of a seed level, .starcistacks/seeds/sql/ or .starcistacks/<env>/<stack>/seeds/sql/`, {});
 }
 
 export function dbPathFindings(files: string[]) {

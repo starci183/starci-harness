@@ -62,14 +62,13 @@ test('a unique move retains its stamp, its bootstrap guard and the append bounda
   assert.ok((await relevant([SHOP])).includes('DB_ROLE_NAME'));
 });
 
-test('a copied, missing or edited flat migration cannot retire its source', async () => {
+test('a copied or edited flat migration is not the landed one, and a flat chain may go whole', async () => {
   const repoRoot = movedRepo(GUARD);
   const copy = SHOP.replace('shop/', 'billing/');
   fs.mkdirSync(path.dirname(path.join(repoRoot, copy)), { recursive: true });
   fs.writeFileSync(path.join(repoRoot, copy), GUARD);
-  for (const files of [[SHOP, copy], []]) {
-    assert.ok((await checkDatabase({ repoRoot, files })).some((entry) => entry.code === 'DB_MIGRATION_SHAPE'));
-  }
+  assert.ok((await checkDatabase({ repoRoot, files: [SHOP, copy] })).some((entry) => entry.code === 'DB_MIGRATION_SHAPE'));
+  assert.deepEqual((await checkDatabase({ repoRoot, files: [] })).filter((entry) => entry.code === 'DB_MIGRATION_SHAPE'), [], 'taking landed files away is the choice of the author');
   fs.appendFileSync(path.join(repoRoot, SHOP), '\n-- edited');
   const findings = await checkDatabase({ repoRoot, files: [SHOP] });
   assert.ok(findings.some((entry) => entry.code === 'DB_MIGRATION_SHAPE'));

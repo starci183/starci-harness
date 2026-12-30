@@ -28,7 +28,7 @@ Holds how the code of an app is written: the rules of both sides (shared), of th
 - [be/logging](code/be/logging.md): the Logger port, what a log line is, Loki, the correlation id
 - [be/mechanism](code/be/mechanism.md): which consistency or failure mechanism a scenario needs, where to start in the back end
 - [be/messages](code/be/messages.md): the message bundles, the language of a text
-- [be/migration](code/be/migration.md): a change of the schema: the migration file, who applies it, keys, policies, dropping, one baseline
+- [be/migration](code/be/migration.md): a change of the schema: the migration file, who applies it, keys, policies, dropping, folding a chain
 - [be/monitor](code/be/monitor.md): what a back end measures: what comes without work, a metric of its own, where it is served
 - [be/naming](code/be/naming.md): names of files, classes, tokens, methods, types and GraphQL fields
 - [be/persistence](code/be/persistence.md): entities, how a table is read and written, database functions, transactions, lists, objects of the storage, databases and their injectors

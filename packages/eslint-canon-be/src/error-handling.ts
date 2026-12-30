@@ -18,13 +18,14 @@
  *     `HttpException` family, a thrown string or object), and a domain owner that throws a platform error outward. A rejection is
  *     a throw: `Promise.reject(value)` and the `reject(value)` of a `new Promise((resolve, reject) => ...)` executor are judged
  *     the same way, so the one form that also satisfies Sonar S7746 (`throw` in an async function) and S6671 (an Error rejects)
- *     is `throw new <C>Error(...)`. A value caught by a `catch` clause or by the rejection handler of `.catch(onRejected)` or `.then(onFulfilled, onRejected)` is rethrown as it is.
+ *     is `throw new <C>Error(...)`. A value caught by a `catch` clause or by the rejection handler of `.catch(onRejected)` or `.then(onFulfilled, onRejected)` is rethrown as it is,
+ *     and so is the one an axios interceptor is handed (`use(onFulfilled, onRejected)`, by the declaration of `use`): axios runs it in its own promise chain.
  *
  * The error base of every file is `DomainError` as `@starci/common` declares it: both rules ask the type checker where the class is declared,
  * so a family of an app (which imports it through the re-export of `platform/errors`), of a root workspace package and of a `@starci` package
  * passes the same test. A root workspace package has no owner layout to place its subclasses in.
  */
-import { some, walk } from "./lib/ast.ts"
+import { keyName, some, walk } from "./lib/ast.ts"
 import { derives, derivesFromBuiltinError, derivesFromErrorBase, isOwnedBy, isOwnedType, partsOf, typeOf } from "./lib/declared.ts"
 import { hfsOf } from "./lib/hfs.ts"
 import { normalizePath } from "./lib/path.ts"
@@ -33,7 +34,7 @@ import { isNode } from "./lib/rule.ts"
 import type ts from "typescript"
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
-import { declarationsOf, sourceFileOf } from "./lib/foreign.ts"
+import { declarationsOf, signatureDeclarationOf, sourceFileOf } from "./lib/foreign.ts"
 
 /** A function that can be a promise `.catch` handler. */
 type Handler = TSESTree.ArrowFunctionExpression | TSESTree.FunctionExpression
@@ -220,7 +221,19 @@ export const replacementThrowCarriesCause: RuleModule = {
     },
 }
 
-/** The variable a thrown identifier names is the parameter of a `catch` clause or of a promise `.catch` handler. */
+/**
+ * The function is the rejection handler of an axios interceptor, the second argument of `interceptors.<request | response>.use(onFulfilled,
+ * onRejected)`. axios calls it with the rejection of its own promise chain, so it is the second argument of a `.then` under another name. The
+ * declaration of the called `use` decides, never the name alone: only the one `axios` itself declares takes such a handler.
+ */
+const isAxiosRejectionHandler = (context: Context, call: TSESTree.CallExpression, fn: Node): boolean => {
+    if (call.arguments[1] !== fn || call.callee.type !== "MemberExpression" || call.callee.computed || keyName(call.callee.property) !== "use") return false
+    const { checker, toTs } = typed(context)
+    const declaration = signatureDeclarationOf(checker.getResolvedSignature(toTs(call)))
+    return declaration !== undefined && normalizePath(sourceFileOf(declaration).fileName).includes("/node_modules/axios/")
+}
+
+/** The variable a thrown identifier names is the parameter of a `catch` clause, of a promise rejection handler or of the one of an axios interceptor. */
 const isCaughtValue = (context: Context, identifier: TSESTree.Identifier): boolean => {
     for (let scope: TSESLint.Scope.Scope | null = context.sourceCode.getScope(identifier); scope; scope = scope.upper) {
         const variable = scope.set.get(identifier.name)
@@ -236,8 +249,8 @@ const isCaughtValue = (context: Context, identifier: TSESTree.Identifier): boole
                 && call.arguments[method === "catch" ? 0 : 1] === fn
             return (
                 (fn.type === "ArrowFunctionExpression" || fn.type === "FunctionExpression") &&
-                (handler("catch") || handler("then")) &&
-                fn.params[0] === definition.name
+                fn.params[0] === definition.name &&
+                (handler("catch") || handler("then") || (call?.type === "CallExpression" && isAxiosRejectionHandler(context, call, fn)))
             )
         })
     }

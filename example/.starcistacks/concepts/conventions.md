@@ -16,7 +16,7 @@ harness checks enforce the generic part (R431, R432), and this page holds what t
 ## Naming
 
 - Tables are plural snake case (`order_items`); their foreign keys singular (`order_item_id`, `owner_user_id`).
-- A migration is `<ts14>_<kebab>.sql`; one that drops, renames, retypes or replaces a constraint is `<ts14>_contract_<name>.sql`.
+- A migration is `<ts14>_<kebab>.sql` in `db/migrations/<database>/`; what it drops or keeps is its author's choice.
 
 ## Rules
 

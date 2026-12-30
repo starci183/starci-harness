@@ -1,6 +1,7 @@
 // new.mts - `starci app db new [--contract] [--database <name>] <kebab-name>`: creates the next migration db/migrations/<database>/<ts14>_<kebab-name>.sql
 // (slot app.db.migrations), stamped with the current UTC instant and strictly after every committed active migration, so DB_MIGRATION_SHAPE holds from birth.
-// With --contract the file is <ts14>_contract_<kebab-name>.sql, the only name the destructive-change check accepts for a drop or a change in place.
+// With --contract the file is <ts14>_contract_<kebab-name>.sql, the name of a migration a deploy applies only after the release is accepted. It is an offer:
+// no check asks what a migration drops, nor what it is called (contexts/release/migration/shape.yaml).
 import fs from 'node:fs';
 import path from 'node:path';
 import { byCodeUnit } from '../runtime/engine/by-code-unit.mjs';
@@ -31,7 +32,7 @@ export function nextStamp(existing: readonly string[], nowMs: number): string {
 /** Writes an empty forward-only migration named `name` and answers its app-relative path. */
 export function newMigration(ctx: VerbContext, name: unknown, requested?: string, contract = false): VerbResult {
   if (typeof name !== 'string' || !KEBAB.test(name) || MARKED.test(name)) {
-    throw refusal('DB_USAGE', `db new takes one kebab-case name (letters, digits and single dashes) that does not spell \`contract\` itself; a migration that drops or changes in place is \`${CONTRACT_FORM}\``);
+    throw refusal('DB_USAGE', `db new takes one kebab-case name (letters, digits and single dashes) that does not spell \`contract\` itself; a migration a deploy applies after the release is accepted is \`${CONTRACT_FORM}\``);
   }
   let declaration: unknown = null;
   try { declaration = JSON.parse(fs.readFileSync(path.join(ctx.cwd, 'hfs.json'), 'utf8')); } catch { declaration = null; }

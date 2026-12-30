@@ -6,9 +6,14 @@
  * Type-aware cases run over the fixture repository in `fixtures/typed`: `DomainError` is declared by its
  * `src/modules/platform/errors`, `Logger` by `platform/logging`, so the owner of a type is judged by the slot view.
  */
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { dirname, join } from "node:path"
 import test from "node:test"
-import { at, typedTester } from "../fixtures/typed/tester.ts"
+import { appDeclaration } from "../fixtures/app.ts"
+import { BE_DECLARATION, at, ruleTester, typedTester } from "../fixtures/typed/tester.ts"
 import { catchMustAccount, replacementThrowCarriesCause, throwDomainError } from "./error-handling.ts"
+import { hfsFromDeclaration } from "./lib/hfs.ts"
 
 const tester = typedTester()
 const SERVICE = at("src/modules/domain/plan/plan.service.ts")
@@ -184,6 +189,51 @@ test("a catch that logs the failure and then throws is a double log, outside the
             { filename: SERVICE, code: `${HEAD}try { a() } catch (error) { logger.error("E", error); throw error }`, errors: [{ messageId: "loggedAndThrown" }] },
             { filename: SERVICE, code: `${HEAD}try { a() } catch (error) { renamed.warn("E"); throw new Error("x", { cause: error }) }`, errors: [{ messageId: "loggedAndThrown" }] },
             { filename: SERVICE, code: `${HEAD}p.catch((error) => { logger.error("E", error); throw error })`, errors: [{ messageId: "loggedAndThrown" }] },
+        ],
+    })
+})
+
+test("the rejection handler of an axios interceptor hands on what it caught, by the declaration of `use` and not by its name", (t) => {
+    // a repository of its own: `axios` as the package declares its interceptors, and a library that hands its own axios out
+    const root = realpathSync(mkdtempSync(join(tmpdir(), "starci-axios-handler-")))
+    t.after(() => rmSync(root, { recursive: true, force: true }))
+    const files = {
+        "tsconfig.json": JSON.stringify({ compilerOptions: { target: "ES2022", module: "esnext", moduleResolution: "bundler", strict: true, noEmit: true, types: [] }, include: ["anchor.ts"] }),
+        "anchor.ts": "export {}\n",
+        "node_modules/axios/package.json": JSON.stringify({ name: "axios", version: "0.0.0-fixture", types: "index.d.ts" }),
+        "node_modules/axios/index.d.ts": `type Use<V> = (onFulfilled?: ((value: V) => V | Promise<V>) | null, onRejected?: ((error: any) => any) | null) => number
+export interface AxiosInterceptorManager<V> { use: Use<V>; eject(id: number): void }
+export interface AxiosStatic { interceptors: { request: AxiosInterceptorManager<object>; response: AxiosInterceptorManager<object> } }
+declare const axios: AxiosStatic
+export default axios
+`,
+        "node_modules/letters-client/package.json": JSON.stringify({ name: "letters-client", version: "0.0.0-fixture", types: "index.d.ts" }),
+        "node_modules/letters-client/index.d.ts": 'import letters from "axios"\nexport declare const axios: typeof letters\n',
+    }
+    for (const [file, text] of Object.entries(files)) {
+        mkdirSync(dirname(join(root, file)), { recursive: true })
+        writeFileSync(join(root, file), text)
+    }
+    const CLIENT = join(root, "src/modules/integrations/letters/letters.client.ts")
+    const AXIOS = 'import axios from "axios"\n'
+    // the hooks of a library's own client, as a port of the app declares them
+    const PORT = 'import type { axios } from "letters-client"\ndeclare const responses: Pick<typeof axios.interceptors.response, "use" | "eject">\n'
+    const handedOn = [{ messageId: "rejectNotDomainError" }]
+    ruleTester({ root, hfs: hfsFromDeclaration(appDeclaration("be", BE_DECLARATION), root) }).run("throw-domain-error", throwDomainError, {
+        valid: [
+            { filename: CLIENT, code: `${AXIOS}axios.interceptors.response.use((answer) => answer, (error: unknown) => Promise.reject(error))` },
+            { filename: CLIENT, code: `${AXIOS}axios.interceptors.request.use(null, (error: unknown) => { throw error })` },
+            { filename: CLIENT, code: `${PORT}export const hook = responses.use((answer) => answer, (error: unknown) => { return Promise.reject(error) })` },
+        ],
+        invalid: [
+            // what the handler makes itself is judged as anywhere
+            { filename: CLIENT, code: `${AXIOS}axios.interceptors.response.use((answer) => answer, () => Promise.reject(new Error("x")))`, errors: handedOn },
+            { filename: CLIENT, code: `${AXIOS}axios.interceptors.response.use((answer) => answer, (error: { response: unknown }) => Promise.reject(error.response))`, errors: handedOn },
+            // the fulfilment handler caught nothing
+            { filename: CLIENT, code: `${AXIOS}axios.interceptors.response.use((answer) => { throw answer }, null)`, errors: [{ messageId: "notDomainError" }] },
+            // a `use` of the app's own, and a handler outside the call, are no handler of axios
+            { filename: CLIENT, code: "declare const chain: { use(done: unknown, failed: (error: unknown) => unknown): void }\nchain.use(null, (error: unknown) => Promise.reject(error))", errors: handedOn },
+            { filename: CLIENT, code: `${AXIOS}const failed = (error: unknown) => Promise.reject(error)\naxios.interceptors.response.use(null, failed)`, errors: handedOn },
         ],
     })
 })

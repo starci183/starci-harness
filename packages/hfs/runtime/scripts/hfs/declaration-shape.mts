@@ -7,7 +7,6 @@ import { APP_KIND, connectionShapeProblems, NAME, PACKAGE_NAME, RUNTIME_KIND, SL
 import { dbFunctionsOk, ddlRenderersOk, receiptPortsOk, sqlPassThroughOk } from './rule-params-shape.mjs';
 import { tierDeclarationProblems } from './coverage-tiers.mjs';
 import { engineOwnedOk } from './engine-owned.mjs';
-import { baselineResetOk } from './rules/database-reset.mjs';
 import { kindShapeProblems, patternShapeProblems } from './declaration-slots.mjs';
 import { byCodeUnit } from '../lib/list.mjs';
 import { CONTRACT_KINDS, DEFAULT_CONTRACT } from './contract-kind.mjs';
@@ -21,14 +20,6 @@ import { DATABASES_KEY, databasesShapeProblems } from './databases.mjs';
 
 /** Shape problems of the optional hfs.json `db` block of an app: the environment variable naming its database, its image, forced RLS and its application role. */
 const isStringList = (value: Parsed) => Array.isArray(value) && value.every((entry: Parsed) => typeof entry === 'string' && entry.trim());
-
-/** One db.destructiveRulings entry on a migration's destructive DDL: the exact file, the exact objects, the reason and the date it was accepted. */
-const isDestructiveRuling = (ruling: Parsed): boolean => isPlainObject(ruling)
-  && typeof ruling.migration === 'string' && /^db\/migrations\/(?:(?!archive\/)[a-z0-9][a-z0-9-]*\/)?\d{14}_[a-z0-9_-]+\.sql$/.test(ruling.migration)
-  && isStringList(ruling.objects) && ruling.objects.length > 0
-  && typeof ruling.reason === 'string' && ruling.reason.trim() !== ''
-  && typeof ruling.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ruling.date)
-  && Object.keys(ruling).every((key) => ['migration', 'objects', 'reason', 'date'].includes(key));
 
 function dbBlockProblems(block: Parsed): string[] {
   if (block === undefined) return [];
@@ -44,12 +35,11 @@ function dbBlockProblems(block: Parsed): string[] {
   if (block.scopeColumns !== undefined && !(isStringList(block.scopeColumns) && block.scopeColumns.length > 0 && block.scopeColumns.every((column: string) => /^[a-z_][a-z0-9_]*$/.test(column)))) bad.push('db.scopeColumns must list the owning column names a scope policy compares (default workspace_id)');
   if (block.scopeRoles !== undefined && !(Array.isArray(block.scopeRoles) && block.scopeRoles.length > 0 && block.scopeRoles.every((entry: Parsed) => isPlainObject(entry) && typeof entry.role === 'string' && /^[a-z][a-z0-9_]*$/.test(entry.role) && typeof entry.reason === 'string' && entry.reason.trim() !== '' && Object.keys(entry).every((key) => key === 'role' || key === 'reason')))) bad.push('db.scopeRoles must be a list of { role, reason } naming the NOLOGIN roles whose policies may read a db.scopeSettings setting');
   if (block.scopeSettings !== undefined && !(Array.isArray(block.scopeRoles) && block.scopeRoles.length > 0)) bad.push('db.scopeSettings needs db.scopeRoles: a declared setting counts only in policies of declared scope roles');
-  if (block.baselineReset !== undefined && !baselineResetOk(block.baselineReset)) bad.push('db.baselineReset must be { baseline (db/migrations/<database>/<ts14>_<name>.sql), ruling (the reset id), date (YYYY-MM-DD), reason } declaring the one baseline that replaces the whole older migration history, or a list of them, at most one for each database folder');
   if (block.forceRlsExemptions !== undefined && !Array.isArray(block.forceRlsExemptions)) bad.push('db.forceRlsExemptions must be a list of { table, reason }');
   if (block.singulars !== undefined && !(isPlainObject(block.singulars) && Object.entries(block.singulars).every(([plural, single]) => /^[a-z][a-z0-9_]*$/.test(plural) && typeof single === 'string' && /^[a-z][a-z0-9_]*$/.test(single)))) bad.push('db.singulars must map a lower-case plural table name or word to its singular ({ "people": "person" }), the irregular nouns of the foreign key names (R431)');
   if (block.keyExceptions !== undefined && !(Array.isArray(block.keyExceptions) && block.keyExceptions.every((entry: Parsed) => isPlainObject(entry) && typeof entry.table === 'string' && /^(?:[a-z_][a-z0-9_]*\.)?[a-z_][a-z0-9_]*$/.test(entry.table) && typeof entry.reason === 'string' && entry.reason.trim() !== '' && Object.keys(entry).every((key) => key === 'table' || key === 'reason')))) bad.push('db.keyExceptions must be a list of { table, reason } naming each table whose primary key and foreign key names are not judged (R431), with why');
   if (block.sharedSchemas !== undefined && !(isStringList(block.sharedSchemas) && block.sharedSchemas.every((schema: string) => /^[a-z_][a-z0-9_]*$/.test(schema)))) bad.push('db.sharedSchemas must list lower-case schema names that belong to no database (schemas the superuser bootstrap makes for every database, beside the built-in auth, storage, extensions, pg_catalog and information_schema; a module migration never creates one), which R459 and R460 never judge');
-  if (block.destructiveRulings !== undefined && !(Array.isArray(block.destructiveRulings) && block.destructiveRulings.every(isDestructiveRuling))) bad.push('db.destructiveRulings must be a list of { migration, objects, reason, date } naming one db/migrations file, the objects it destroys, why and the date it was accepted (YYYY-MM-DD)');
+  for (const key of ['destructiveRulings', 'baselineReset']) if (block[key] !== undefined) bad.push(`db.${key} is gone: no rule judges what a migration drops or how a chain is folded any more, only that it stands in db/migrations/<database>/; delete the key`);
   return bad;
 }
 

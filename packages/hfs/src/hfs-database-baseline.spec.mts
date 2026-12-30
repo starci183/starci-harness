@@ -1,20 +1,17 @@
-// proves: DB_BASELINE_SHAPE DB_ARCHIVE_MUTATED
+// `starci app db baseline`, `db restamp` and the read-only database plan, over injected psql and pg_dump answers.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { baselineMarkers, baselineSourceFindings, databaseBaselineFindings } from '../runtime/scripts/hfs/rules/database-baseline.mjs';
 import { dbBaselineMain, dbSqlFiles } from '../runtime/scripts/hfs/db-baseline-verb.mjs';
 import type { DbOperation, DbResult } from '../runtime/scripts/hfs/db-baseline-verb.mjs';
 import { dbRestampMain } from '../runtime/scripts/hfs/db-restamp-verb.mjs';
 import { dbPlanMain } from '../runtime/scripts/hfs/db-plan-verb.mjs';
-import { a15Findings } from '../runtime/scripts/hfs/rules/a15-findings.mjs';
 import { databaseQueuesFindings } from '../runtime/scripts/hfs/rules/database-queues.mjs';
 
 const made: string[] = [];
-type Git = (args: string[]) => { ok: boolean; stdout: string };
 type Answer = DbResult | Record<string, unknown> | ((args: string[]) => DbResult);
 const migrations = 'db/migrations/core';
 const archive = `${migrations}/archive`;
@@ -24,10 +21,9 @@ const replacement = '20260103000000';
 const old = `${migrations}/${first}_start.sql`;
 const retired = `${archive}/${first}_start.sql`;
 const baseline = `${migrations}/${replacement}_baseline.sql`;
-const marked = `-- starci:baseline ${first}\nselect 1;\n`;
+const folded = 'select 1;\n';
 /** A database port that only records its calls and answers nothing. */
 const recordInto = (list: unknown[]) => (...args: [string, DbOperation]): undefined => { list.push(args); };
-const noHistory: Git = () => ({ ok: false, stdout: '' });
 
 test.after(() => {
   for (const dir of made) {
@@ -54,25 +50,12 @@ function write(root: string, contents: Record<string, string>) {
   }
 }
 
-function history(contents: Record<string, string>): Git {
-  return (args: string[]) => {
-    if (args[0] === 'merge-base') return { ok: true, stdout: 'base' };
-    if (args[0] === 'ls-tree') return { ok: true, stdout: `${Object.keys(contents).join('\0')}\0` };
-    const file = args[1]?.split(':./')[1] ?? '';
-    return Object.hasOwn(contents, file) ? { ok: true, stdout: contents[file] as string } : { ok: false, stdout: '' };
-  };
-}
-
-function judge(root: string, contents: Record<string, string>, git: Git = noHistory, extra: Record<string, unknown> = {}) {
-  return databaseBaselineFindings({ repoRoot: root, files: Object.keys(contents), all: Object.keys(contents), repo: { kind: 'app' }, isRoot: true, inScope: () => true, git, ...extra });
-}
-
 function io(root: string, result?: Answer) {
   const calls: string[][] = [];
   const out: string[] = [];
   const err: string[] = [];
   const committed = Object.fromEntries([...dbSqlFiles(root, migrations), ...dbSqlFiles(root, archive)].map((entry) => [entry.file, fs.readFileSync(path.join(root, entry.file), 'utf8')]));
-  return { calls, out, err, ports: { cwd: root, git: history(committed), stdout: (text: string) => out.push(text), stderr: (text: string) => err.push(text), runPostgres: (cwd: string, op: DbOperation): DbResult => {
+  return { calls, out, err, ports: { cwd: root, stdout: (text: string) => out.push(text), stderr: (text: string) => err.push(text), runPostgres: (cwd: string, op: DbOperation): DbResult => {
     const args = legacyArgs(op);
     assert.equal(cwd, root);
     calls.push(args);
@@ -108,77 +91,6 @@ function remoteInventory(root: string, overrides: Record<string, unknown> = {}) 
   });
 }
 
-test(`DB_BASELINE_SHAPE passing: one valid header baseline and an intact archive`, () => {
-  const contents = { [retired]: 'select 1;\n', [baseline]: marked };
-  const root = fixture(contents);
-  assert.deepEqual(judge(root, contents, history(contents)), []);
-  assert.deepEqual(judge(fixture({ [old]: 'select 1;' }), { [old]: 'select 1;' }), []);
-});
-
-test(`DB_BASELINE_SHAPE: an archived file with an impossible stamp is accepted, the active baseline stays strict`, () => {
-  const impossible = `${archive}/20261006300000_x.sql`;
-  const valid = { [retired]: 'select 1;', [impossible]: 'select 1;', [baseline]: marked };
-  assert.deepEqual(judge(fixture(valid), valid, history(valid)), []);
-  const impossibleBaseline = `${migrations}/20261006300000_baseline.sql`;
-  const active = { [retired]: 'select 1;', [impossibleBaseline]: marked };
-  assert.ok(judge(fixture(active), active).some((item) => item.code === 'DB_BASELINE_SHAPE' && item.path === impossibleBaseline));
-  const misnamed = { [retired]: 'select 1;', [`${archive}/x_20261006300000.sql`]: 'select 1;', [baseline]: marked };
-  assert.ok(judge(fixture(misnamed), misnamed).some((item) => item.code === 'DB_BASELINE_SHAPE'));
-});
-
-test(`DB_BASELINE_SHAPE violating: missing, duplicate, mismatched and invalid baseline markers`, () => {
-  for (const text of ['select 1;', `${marked}\n-- starci:baseline ${first}\n`, `-- starci:baseline ${second}\nselect 1;`, '-- starci:baseline 20261301000000\nselect 1;']) {
-    // A marker after SQL is deliberately ignored, so duplicate headers are a separate case.
-    const contents = { [retired]: 'select 1;', [baseline]: text };
-    const findings = judge(fixture(contents), contents);
-    const shouldFail = !text.startsWith(marked);
-    assert.equal(findings.some((item) => item.code === 'DB_BASELINE_SHAPE'), shouldFail);
-  }
-  const duplicate = { [retired]: 'select 1;', [baseline]: `-- starci:baseline ${first}\n${marked}` };
-  assert.ok(judge(fixture(duplicate), duplicate).some((item) => item.code === 'DB_BASELINE_SHAPE'));
-  const invalidFile = { [`${archive}/notes.sql`]: 'select 1;', [baseline]: marked };
-  assert.ok(judge(fixture(invalidFile), invalidFile).some((item) => item.code === 'DB_BASELINE_SHAPE'));
-});
-
-test(`DB_BASELINE_SHAPE: backdated baseline needs the exact explicit restamp header`, () => {
-  const backdated = `${migrations}/20251201000000_baseline.sql`;
-  const contents = { [retired]: 'select 1;', [backdated]: marked };
-  const root = fixture(contents);
-  assert.ok(judge(root, contents).some((item) => item.code === 'DB_BASELINE_SHAPE'));
-  contents[backdated] = `-- starci:restamp ${replacement} 20251201000000\n${marked}`;
-  write(root, contents);
-  assert.deepEqual(judge(root, contents), []);
-  contents[backdated] = `-- starci:restamp ${replacement} 20251202000000\n${marked}`;
-  write(root, contents);
-  assert.ok(judge(root, contents).some((item) => item.code === 'DB_BASELINE_SHAPE'));
-});
-
-test(`DB_ARCHIVE_MUTATED passing: an unchanged active chain moves with a new baseline`, () => {
-  const contents = { [retired]: 'select 1;\n', [baseline]: marked };
-  assert.deepEqual(judge(fixture(contents), contents, history({ [old]: 'select 1;\n' })), []);
-});
-
-test(`DB_ARCHIVE_MUTATED violating: archive additions and active moves require the same-diff baseline`, () => {
-  const contents = { [retired]: 'select 1;\n', [baseline]: marked };
-  assert.ok(judge(fixture(contents), contents, history({})).some((item) => item.code === 'DB_ARCHIVE_MUTATED'));
-  const moved = { [retired]: 'select 1;\n' };
-  assert.ok(judge(fixture(moved), moved, history({ [old]: 'select 1;\n' })).some((item) => item.code === 'DB_ARCHIVE_MUTATED'));
-  const edited = { [retired]: 'select 2;\n', [baseline]: marked };
-  assert.ok(judge(fixture(edited), edited, history({ [old]: 'select 1;\n' })).some((item) => item.code === 'DB_ARCHIVE_MUTATED'));
-  // An already committed baseline cannot authorize a later move.
-  assert.ok(judge(fixture(contents), contents, history({ [old]: 'select 1;\n', [baseline]: marked })).some((item) => item.code === 'DB_ARCHIVE_MUTATED'));
-});
-
-test(`DB_ARCHIVE_MUTATED: committed archive content and paths are immutable`, () => {
-  const prior = { [retired]: 'select 1;\n', [baseline]: marked };
-  const changed = { [retired]: 'select 2;\n', [baseline]: marked };
-  assert.ok(judge(fixture(changed), changed, history(prior)).some((item) => item.code === 'DB_ARCHIVE_MUTATED'));
-  const removed = { [baseline]: marked };
-  assert.ok(judge(fixture(removed), removed, history(prior)).some((item) => item.code === 'DB_ARCHIVE_MUTATED'));
-  const normalized = { [retired]: 'select 1;\r\n', [baseline]: marked };
-  assert.deepEqual(judge(fixture(normalized), normalized, history(prior)), []);
-});
-
 test(`app db baseline: preview only dumps schema; --execute performs the explicit cutover`, () => {
   const root = fixture({ [old]: 'select 1;\n' });
   const preview = io(root);
@@ -192,10 +104,8 @@ test(`app db baseline: preview only dumps schema; --execute performs the explici
   assert.equal(dbBaselineMain(['--stamp', replacement, '--execute'], apply.ports), 0);
   assert.equal(fs.existsSync(path.join(root, old)), false);
   assert.equal(fs.readFileSync(path.join(root, retired), 'utf8'), 'select 1;\n');
-  assert.deepEqual(baselineMarkers(fs.readFileSync(path.join(root, baseline), 'utf8')), [first]);
+  assert.equal(fs.readFileSync(path.join(root, baseline), 'utf8'), 'create table public.demo(id integer);\n\n');
   assert.deepEqual(apply.calls.slice(-3), [['db', 'dump'], ['migration', 'repair', first, '--status', 'reverted'], ['migration', 'repair', replacement, '--status', 'applied']]);
-  const contents = { [retired]: 'select 1;\n', [baseline]: fs.readFileSync(path.join(root, baseline), 'utf8') };
-  assert.deepEqual(judge(root, contents, history({ [old]: 'select 1;\n' })), []);
 });
 
 test(`app db baseline: a frozen archive of snake_case names, an impossible time and shared stamps previews; a future active stamp is no breach`, () => {
@@ -204,7 +114,7 @@ test(`app db baseline: a frozen archive of snake_case names, an impossible time 
     [`${archive}/20261013100000_first_shared.sql`]: 'select 1;\n',
     [`${archive}/20261013100000_second-shared.sql`]: 'select 1;\n',
     [`${archive}/20261014300000_account-sessions-shell-be.sql`]: 'select 1;\n',
-    [`${migrations}/20261020000000_baseline.sql`]: '-- starci:baseline 20261013100000\nselect 1;\n',
+    [`${migrations}/20261020000000_baseline.sql`]: folded,
     [`${migrations}/20991231000000_future-step.sql`]: 'select 1;\n',
   });
   assert.deepEqual(dbSqlFiles(root, archive).map((entry) => entry.name), ['20260929000000_demo_prototype.sql', '20261013100000_first_shared.sql', '20261013100000_second-shared.sql', '20261014300000_account-sessions-shell-be.sql']);
@@ -238,7 +148,7 @@ test(`app db baseline: every misnamed file is named with the rule it broke, befo
   const twice = fixture({ [old]: 'select 1;', [retired]: 'select 1;' });
   const twiceErr: string[] = [];
   assert.equal(dbBaselineMain(['--stamp', replacement], { cwd: twice, stdout: () => {}, stderr: (text: string) => twiceErr.push(text), runPostgres: recordInto(calls) }), 2);
-  assert.ok(twiceErr.join('').includes(`${old}: also archived as ${retired}; a migration is active or archived, never both (R257)`));
+  assert.ok(twiceErr.join('').includes(`${old}: also archived as ${retired}; a migration is active or archived, never both`));
   assert.deepEqual(calls, []);
 });
 
@@ -257,17 +167,6 @@ test(`app db baseline: invalid cutovers and private CLI failures never mutate fi
   assert.equal(failed.err.join('').includes('PRIVATE_CLI_DIAGNOSTIC'), false);
   assert.ok(fs.existsSync(path.join(root, old)));
   assert.equal(fs.existsSync(path.join(root, baseline)), false);
-});
-
-test(`DB_ARCHIVE_MUTATED: a baseline cutover refuses uncommitted, changed or missing source history`, () => {
-  const root = fixture({ [old]: 'select 1;' });
-  assert.ok(baselineSourceFindings({ repoRoot: root, files: [old], git: history({}) }).some((item) => item.code === 'DB_ARCHIVE_MUTATED'));
-  assert.ok(baselineSourceFindings({ repoRoot: root, files: [old], git: history({ [old]: 'select 2;' }) }).some((item) => item.code === 'DB_ARCHIVE_MUTATED'));
-  assert.ok(baselineSourceFindings({ repoRoot: root, files: [old], git: history({ [old]: 'select 1;', [`${migrations}/${second}_removed.sql`]: 'select 2;' }) }).some((item) => item.code === 'DB_ARCHIVE_MUTATED'));
-  const ports = io(root);
-  assert.equal(dbBaselineMain(['--stamp', replacement, '--execute'], { ...ports.ports, git: history({}) }), 2);
-  assert.deepEqual(ports.calls, []);
-  assert.ok(fs.existsSync(path.join(root, old)));
 });
 
 test(`app db baseline: remote version drift cannot discard an unapplied local migration`, () => {
@@ -302,7 +201,6 @@ test(`app db baseline: role, queues, grants and cron ownership survive the cutov
   assert.match(sql, /cron\.schedule\s*\(\s*'events-tick'/);
   const all = [baseline, retired, topic, queue];
   assert.deepEqual(databaseQueuesFindings({ repoRoot: root, all, files: all, repo: { kind: 'app' }, inScope: () => true }), []);
-  assert.deepEqual(judge(root, { [baseline]: sql, [retired]: initialSql }, history({ [old]: initialSql })), []);
   const planned = remoteInventory(root, { migrations: [{ version: replacement }], queues: deadQueues, cron: [{ name: 'events-tick', schedule: '* * * * *', commandHash: createHash('sha256').update(tickCommand).digest('hex'), active: true }], vault: [] });
   assert.equal(dbPlanMain(['--json'], planned.ports), 0, planned.err.join(''));
 });
@@ -342,7 +240,7 @@ test(`app db restamp: partial maps, collisions, duplicate keys and archive sourc
     assert.deepEqual(ports.calls, []);
     assert.ok(fs.existsSync(path.join(root, old)));
   }
-  const root = fixture({ [retired]: 'select 1;', [baseline]: marked, 'restamp.yaml': `"${first}": "${second}"` });
+  const root = fixture({ [retired]: 'select 1;', [baseline]: folded, 'restamp.yaml': `"${first}": "${second}"` });
   const ports = io(root);
   assert.equal(dbRestampMain(['--map', 'restamp.yaml', '--execute'], ports.ports), 2);
   assert.deepEqual(ports.calls, []);
@@ -509,17 +407,3 @@ test(`app db migrate plan: unconditional migration DO declarations are inventori
   assert.equal(dbPlanMain(['--json'], ports.ports), 0, ports.err.join(''));
   assert.equal(JSON.parse(ports.out.join('')).queues.expected, 1);
 });
-
-test('DB_BASELINE_SHAPE markers cannot be impersonated by SQL literals or comments after a statement', () => {
-  assert.deepEqual(baselineMarkers(`select '-- starci:baseline ${first}';\n-- starci:baseline ${first}`), []);
-  assert.deepEqual(baselineMarkers(`/* -- starci:baseline ${first} */\nselect 1;`), []);
-});
-
-test('R257 participates in the synchronous alpha.15 finder and fast cross-file inventory', () => {
-  const contents = { [retired]: 'select 1;', [baseline]: 'select 1;' };
-  const root = fixture(contents);
-  const findings = a15Findings({ repoRoot: root, files: [baseline], all: Object.keys(contents), repo: { kind: 'app' }, isRoot: true, inScope: (file: string) => file === baseline, git: noHistory });
-  assert.equal(typeof (findings as unknown as Promise<unknown>).then, 'undefined');
-  assert.ok(findings.some((item) => item.code === 'DB_BASELINE_SHAPE'));
-});
-

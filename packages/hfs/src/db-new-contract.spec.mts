@@ -1,5 +1,5 @@
-// db-new-contract.spec.mts - `starci app db new --contract <kebab-name>` writes the one file name the check accepts for a
-// migration that drops or changes in place (`<ts14>_contract_<kebab-name>.sql`), and every refusal of `db new` names that form.
+// db-new-contract.spec.mts - `starci app db new --contract <kebab-name>` writes the name of a migration a deploy applies after the accept
+// (`<ts14>_contract_<kebab-name>.sql`), and every refusal of `db new` names that form.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

@@ -196,7 +196,7 @@ pgmq queues `--drop-pgmq-queue` names (a name or a `*` pattern; no match drops n
 dropped extension's schema, an empty publication, an event trigger on a platform function, the platform's schemas and roles and the
 grants naming them, and grants to the migrating role that owns every replayed object; each is listed, and a kept object naming a left-out
 one is refused with both names. Object references and function bodies stay byte-identical. It writes `db/migrations/<stamp>_baseline.sql`
-(the `-- starci:baseline <last archived stamp>` header, the kept extensions created where the source has them, the schema and grants, then
+(the kept extensions created where the source has them, the schema and grants, then
 the kept pgmq queues and the grants on objects outside the app schemas), a marked section of `db/bootstrap.sql` (the source's app roles
 with their attributes and no password, their memberships, their allowed role settings such as `search_path`, the grants on schemas the
 bootstrap creates and the database-wide default privileges, none of which a per-database dump keeps), `.starcistacks/seeds/sql/reference.sql` (the rows of `--seed-tables`, declared as the entry `reference` of the shared seed level, `insert ... on conflict do nothing` in foreign-key order with their

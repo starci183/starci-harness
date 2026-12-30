@@ -65,3 +65,35 @@ test("a path the slot manifest places in the repository is source, whatever it i
 test("the cast rules are the factory's borrowed set, not a second copy here", () => {
     assert.deepEqual(Object.keys(rules), ["spec-no-source-read", "spec-typed-entity-manager"])
 })
+
+test("a path under a folder the spec was handed is judged whole: installed packages and build output are no source", () => {
+    const HEAD = "import { readFile, readdir } from 'node:fs/promises'\nimport { join } from 'node:path'\n"
+    const handed = (path: string) => `${HEAD}export const read = async (command: { cwd: string }) => readFile(${path}, 'utf8')`
+    const read = [{ messageId: "read" }]
+    assert.doesNotThrow(() => { tester.run("spec-no-source-read", specNoSourceRead, {
+        valid: [
+            // what the build under test left in the folder it was given: the last piece alone looks like a source file
+            { filename: SPEC, code: handed("join(command.cwd, 'node_modules', 'left-pad', 'index.js')") },
+            { filename: SPEC, code: `${HEAD}export const list = async (cwd: string) => readdir(join(cwd, 'node_modules'))` },
+            { filename: SPEC, code: "import { readFile } from 'node:fs/promises'\nimport * as path from 'node:path'\nexport const read = async (cwd: string) => readFile(path.join(cwd, 'node_modules/left-pad/index.js'))" },
+            // the same path, held in a const first
+            { filename: SPEC, code: `${HEAD}export const read = async (cwd: string) => { const entry = join(cwd, 'node_modules', 'left-pad', 'index.js')\nreturn readFile(entry) }` },
+        ],
+        invalid: [
+            // a folder of the repository, or a source file no slot places, under the very same base
+            { filename: SPEC, code: handed("join(command.cwd, 'src/modules/domain/plan', 'plan.service.ts')"), errors: read },
+            { filename: SPEC, code: handed("join(command.cwd, 'plan.service.ts')"), errors: read },
+            // the base decides too: a path that starts at the repository is refused, whatever it goes on with
+            { filename: SPEC, code: handed("join(__dirname, 'node_modules', 'left-pad', 'index.js')"), errors: read },
+            { filename: SPEC, code: handed("join(process.cwd(), 'node_modules', 'left-pad', 'index.js')"), errors: read },
+            { filename: SPEC, code: `${HEAD}const root = join(__dirname, '..')\nexport const text = readFile(join(root, 'node_modules', 'left-pad', 'index.js'))`, errors: read },
+            { filename: SPEC, code: handed("join('.', 'node_modules', 'left-pad', 'index.js')"), errors: read },
+            { filename: SPEC, code: handed("'node_modules/left-pad/index.js'"), errors: read },
+            // climbing out of the ignored folder ends in the source again
+            { filename: SPEC, code: handed("join(command.cwd, 'node_modules', '..', 'src', 'main.ts')"), errors: read },
+            // a piece that is not written out, and a `join` that is not the one of node:path, prove nothing
+            { filename: SPEC, code: `${HEAD}export const read = async (cwd: string, name: string) => readFile(join(cwd, 'node_modules', name, 'index.js'))`, errors: read },
+            { filename: SPEC, code: "import { readFile } from 'node:fs/promises'\nimport { join } from './join'\nexport const read = async (cwd: string) => readFile(join(cwd, 'node_modules', 'left-pad', 'index.js'))", errors: read },
+        ],
+    }) })
+})

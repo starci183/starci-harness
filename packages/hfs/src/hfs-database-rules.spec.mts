@@ -186,7 +186,7 @@ test('DB_MIGRATION_SHAPE: HEAD history orders new files even without a base ref'
   assert.deepEqual(findings.map((finding) => finding.path), [backdated]);
 });
 
-test('L02-L08 skip db/migrations/archive/: an archived file is never judged, and a base migration moved there at a baseline cutover is retired, not removed', async () => {
+test('L02-L08 skip db/migrations/archive/: an archived file is never judged, and a base migration moved there leaves the chain, as one that is deleted does', async () => {
   const archived = `${MIGRATIONS}/archive/20260101120000_old.sql`;
   const loose = repo({ [archived]: 'create table public.legacy (id int);\n', [`${MIGRATIONS}/archive/not a migration.sql`]: 'select 1;\n' });
   assert.deepEqual(await checkDatabase({ repoRoot: loose, files: [archived, `${MIGRATIONS}/archive/not a migration.sql`], git: noRemote }), [], 'no name, RLS or policy rule judges an archived file');
@@ -198,7 +198,7 @@ test('L02-L08 skip db/migrations/archive/: an archived file is never judged, and
   assert.deepEqual(cutover, [], JSON.stringify(cutover));
   fs.rmSync(path.join(dir, archived));
   const gone = only(await checkDatabase({ repoRoot: dir, files: [`${MIGRATIONS}/20261001120000_baseline.sql`] }), 'DB_MIGRATION_SHAPE');
-  assert.ok(gone.some((f) => f.message.includes('is gone here')), 'a base migration deleted outright is still refused');
+  assert.deepEqual(gone, [], 'a base migration deleted outright is the choice of its author');
 });
 
 test('DB_MIGRATION_SHAPE: a baseline may predate future-stamped archived history, and subsequent files append after it', async () => {

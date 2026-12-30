@@ -11,12 +11,12 @@
  * the dependency's shape changes; a cast keeps compiling and lies. This canon writes no second rule for what the
  * borrowed rules already state. The e2e rules of R48 live in `e2e-flow.mjs` and `testing.mjs`.
  */
-import { basename } from "node:path"
-import { walk } from "./lib/ast.ts"
+import { basename, posix } from "node:path"
+import { staticText, walk } from "./lib/ast.ts"
 import { hfsOf } from "./lib/hfs.ts"
-import { importOf } from "./lib/import-source.ts"
+import { importOf, isImportedFrom } from "./lib/import-source.ts"
 import { originsOfType, typed } from "./lib/types.ts"
-import type { Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
+import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import type { HfsView } from "./lib/hfs.ts"
 
@@ -42,13 +42,31 @@ const leadsIntoRepository = (hfs: HfsView, text: string) => {
 }
 
 /**
+ * The base of a path `join(<base>, "a", "b")` whose literal part the slot manifest places in a folder git ignores (installed packages,
+ * build output), else null. Such a path is read as ONE path, because its last piece alone (`index.js`) looks like a source file, and
+ * the repository's source never stands there; what is left to judge is where the base comes from. The base is never a text: a path
+ * written out from the start is the repository's own folder, and stays refused.
+ */
+const baseOfIgnoredPath = (context: Context, hfs: HfsView, expression: Node): Node | null => {
+    if (expression.type !== "CallExpression" || !isImportedFrom(context, expression.callee, ["path", "node:path"], ["join", "resolve"])) return null
+    const [base, ...rest] = expression.arguments
+    if (base === undefined || base.type === "SpreadElement" || staticText(base) !== null) return null
+    const pieces = rest.map(staticText)
+    if (pieces.length === 0 || pieces.includes(null)) return null
+    // normalized first, so a path that climbs out of the ignored folder is judged by where it ends
+    return hfs.classify(posix.normalize(pieces.join("/").replaceAll("\\", "/"))).tracking === "ignored" ? base : null
+}
+
+/**
  * Whether a path expression points at source: it names `__dirname`, `import.meta`, `process.cwd()`, a source file, or
  * a path the HFS manifest places in the repository. An identifier is followed once to its `const` initializer, so
  * `const dir = join(__dirname, "x"); readdirSync(dir)` is recognised. A spec that reads the files ITS SUBJECT
- * wrote to a temporary directory is behavior, and stays outside this rule.
+ * wrote to a temporary directory is behavior, and stays outside this rule, whatever kind of file the subject wrote there.
  */
-const pointsAtSource = (hfs: HfsView, expression: Node | null | undefined, scope: TSESLint.Scope.Scope | null, depth = 0): boolean => {
+const pointsAtSource = (context: Context, hfs: HfsView, expression: Node | null | undefined, scope: TSESLint.Scope.Scope | null, depth = 0): boolean => {
     if (!expression) return false
+    const base = baseOfIgnoredPath(context, hfs, expression)
+    if (base !== null) return pointsAtSource(context, hfs, base, scope, depth)
     let found = false
     walk(expression, (node) => {
         if (found) return
@@ -62,7 +80,7 @@ const pointsAtSource = (hfs: HfsView, expression: Node | null | undefined, scope
             let reference = scope
             while (reference && !reference.set.has(node.name)) reference = reference.upper
             const definition = reference?.set.get(node.name)?.defs[0]
-            if (definition?.node.type === "VariableDeclarator" && pointsAtSource(hfs, definition.node.init, scope, depth + 1)) found = true
+            if (definition?.node.type === "VariableDeclarator" && pointsAtSource(context, hfs, definition.node.init, scope, depth + 1)) found = true
         }
     })
     return found
@@ -107,7 +125,7 @@ export const specNoSourceRead: RuleModule = {
                     const base = object.type === "MemberExpression" ? object.object : object
                     reads = base.type === "Identifier" && namespaces.has(base.name)
                 }
-                if (reads && pointsAtSource(hfs, node.arguments[0], sourceCode.getScope(node))) context.report({ node, messageId: "read" })
+                if (reads && pointsAtSource(context, hfs, node.arguments[0], sourceCode.getScope(node))) context.report({ node, messageId: "read" })
             },
         }
     },

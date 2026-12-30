@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 3.28.37 - 2026-12-30
+
+- Fixed: `spec-no-source-read`: a path joined under a folder the spec was handed is read whole, so a file in installed packages or build output there is no longer taken for source.
+- Fixed: `throw-domain-error` (R38): the rejection handler of an axios interceptor may hand on the value it caught, as a `.catch` handler may.
+
 ## 3.28.36 - 2026-12-30
 
 - Fixed: the build output of each app (`apps/<app>/dist`) is left out of the lint, as `dist` of the back end is; a built app gave one parsing error for each file in it. A `dist` folder inside `src/` is still linted.

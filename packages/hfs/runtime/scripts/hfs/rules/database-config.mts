@@ -1,13 +1,11 @@
-// database-config.mts - the database content checks of db/ and seeds/ (R259: extensions, custody SQL, destructive migrations, seed data). It starts no
+// database-config.mts - the database content checks of db/ and seeds/ (R259: extensions, custody SQL, seed data). It starts no
 // database and no Docker process.
-import fs from 'node:fs';
-import path from 'node:path';
-import { found, readText } from './read.mjs';
+import { found, readJson, readText } from './read.mjs';
 import { databasesOf } from '../databases.mjs';
 import {
   DB_EXTENSION_ALLOWED, DB_VAULT_WRITE, HFS_SEED_PII, isActiveMigration,
 } from './database-constants.mjs';
-import { databaseExecutableTokens, databaseSqlStatements, destructiveMigrationFindings } from './database-migrations.mjs';
+import { databaseExecutableTokens, databaseSqlStatements } from './database-migrations.mjs';
 import { isSeedFile, seedLiterals } from './seeds.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 import type { Parsed, Repo } from './rule-types.mjs';
@@ -36,7 +34,7 @@ export const TRUSTED_EXTENSIONS: ReadonlySet<string> = new Set(['btree_gin', 'bt
 
 /** The extensions the app declares for its superuser bootstrap, over every database (hfs.json `databases.<name>.extensions`). */
 function declaredExtensions(repoRoot: string): Set<string> {
-  try { return new Set(databasesOf(JSON.parse(fs.readFileSync(path.join(repoRoot, 'hfs.json'), 'utf8'))).flatMap((scope) => scope.extensions)); } catch { return new Set(); }
+  return new Set(databasesOf(readJson(repoRoot, 'hfs.json')).flatMap((scope) => scope.extensions));
 }
 
 function extensionFindings(file: string, tokens: Parsed, allowed: Parsed, declared: ReadonlySet<string> = new Set()) {
@@ -135,7 +133,6 @@ export function databaseConfigFindings({ repoRoot, files = [], all = files, repo
   const sources = migrations.map((file: string) => ({ file, tokens: databaseExecutableTokens(readText(repoRoot, file) ?? '') }));
   const findings = [];
   for (const { file, tokens } of sources) findings.push(...extensionFindings(file, tokens, new Set(parameters.extensions), declared), ...custodySqlFindings(file, tokens));
-  findings.push(...destructiveMigrationFindings({ repoRoot, migrations, files: all }));
   const seeds = all.filter((file: string) => isSeedFile(file) && /\/(?:sql|data)\/.+\.(?:sql|json|ya?ml)$/.test(file));
   findings.push(...seedPiiFindings(repoRoot, seeds));
   return findings.filter((finding) => inScope(finding.path));

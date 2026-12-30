@@ -1,4 +1,4 @@
-// The db record stands on the code that judges and on everything the db rules read: the inputs in the tree, at the base and at HEAD, and the release before this one.
+// The db record stands on the code that judges and on everything the db rules read: the inputs in the tree, at the base and at HEAD.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,18 +20,18 @@ function repo(t: TestContext) {
   return { root, git, commit };
 }
 
-test('the db key moves with the db files at HEAD and with the release the contract migrations are judged against, never with unrelated work', (t) => {
+test('the db key moves with the db files at HEAD, never with unrelated work or a release tag', (t) => {
   const r = repo(t);
   r.commit({ 'hfs.json': '{}\n', 'db/migrations/20260101000000_create_note.sql': 'CREATE TABLE note (id int);\n' });
   const first = dbKeyExtras(r.root, 'none');
   assert.ok(first !== null);
   r.commit({ 'fe/page.ts': 'export const page = 1;\n' });
   assert.deepEqual(dbKeyExtras(r.root, 'none'), first, 'unrelated work');
-  r.commit({ 'db/migrations/20260102000000_drop_note.contract.sql': 'DROP TABLE note;\n' });
+  r.commit({ 'db/migrations/20260102000000_drop-note.sql': 'DROP TABLE note;\n' });
   const second = dbKeyExtras(r.root, 'none');
   assert.notEqual(second?.['head-inputs'], first['head-inputs'], 'a migration committed: HEAD owns the append boundary');
   r.git('tag', 'v0.0.1', 'HEAD~1');
-  assert.notEqual(dbKeyExtras(r.root, 'none')?.['release'], second?.['release'], 'a release tag appeared');
+  assert.deepEqual(dbKeyExtras(r.root, 'none'), second, 'a release tag appeared');
 });
 
 test('the db key holds the digest of the code that judges', (t) => {

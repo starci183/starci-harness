@@ -3,7 +3,7 @@
 // one entry per database: its name (kebab-case), the schema it lives in and the be apps that connect to it. Nothing is hard-coded: no database is
 // called `primary`, and an app with a back end that has a database declares them all here. Per database `<N>` (the name in UPPER_SNAKE) the
 // environment holds `<N>_DB_URL`, `<N>_DB_SCHEMA`, `<N>_DB_POOL_MAX` and `<N>_DB_ACQUIRE_TIMEOUT`; its migrations are `db/migrations/<name>/`,
-// its archive `db/migrations/<name>/archive/`, its held-back contract migrations `db/pending/<name>/`, and its ledger a table of its own.
+// its archive `db/migrations/<name>/archive/`, and its ledger a table of its own.
 // Pure and dependency-free: the declaration shape and the derived names that the tree rule (rules/databases.mts), the slot resolver (slots.mts),
 // the migration rules (rules/database-constants.mts) and the migrate runner (db/migrate.mts) all read.
 import { isPlainObject } from '../../engine/plain-object.mjs';
@@ -21,8 +21,6 @@ export const DATABASE_SCHEMA = /^[a-z_][a-z0-9_]*$/u;
 export const DATABASE_KEY_SUFFIXES = Object.freeze(['URL', 'SCHEMA', 'POOL_MAX', 'ACQUIRE_TIMEOUT'] as const);
 /** The folder every database's migrations live under. */
 export const DATABASES_MIGRATIONS = 'db/migrations';
-/** The folder every database's held-back contract migrations live under. */
-export const DATABASES_PENDING = 'db/pending';
 /** The schema that holds every ledger of the migrate runner: one table per database. */
 export const LEDGER_SCHEMA = 'starci_migrations';
 
@@ -41,8 +39,6 @@ export interface DatabaseScope extends DeclaredDatabase {
   readonly migrationsDir: string;
   /** `db/migrations/<name>/archive`. */
   readonly archiveDir: string;
-  /** `db/pending/<name>`. */
-  readonly pendingDir: string;
   /** The ledger table that records the applied migrations of this database: `starci_migrations.<name>`, quoted as SQL. */
   readonly ledger: string;
   /** The four roles of this database (db-roles.mts): `<name>_owner`, `_migrator`, `_app`, `_readonly`, with the entry's `roles` override applied. */
@@ -65,7 +61,6 @@ export function databaseScope(database: DeclaredDatabase, rolePattern: string = 
     keys: Object.freeze({ url: `${prefix}_DB_URL`, schema: `${prefix}_DB_SCHEMA`, poolMax: `${prefix}_DB_POOL_MAX`, acquireTimeout: `${prefix}_DB_ACQUIRE_TIMEOUT` }),
     migrationsDir: `${DATABASES_MIGRATIONS}/${database.name}`,
     archiveDir: `${DATABASES_MIGRATIONS}/${database.name}/archive`,
-    pendingDir: `${DATABASES_PENDING}/${database.name}`,
     ledger: `${LEDGER_SCHEMA}."${database.name}"`,
     roles: rolesWith(database.name, database.roles, rolePattern),
     extensions: Object.freeze([...(database.extensions ?? [])]),

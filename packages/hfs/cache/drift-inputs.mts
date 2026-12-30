@@ -1,7 +1,6 @@
 // Inputs of the independent migration drift step in a build.
 import { mergeBase } from '../runtime/scripts/api/git/merge-base.mjs';
 import { runGit } from '../runtime/scripts/api/git/lib.mjs';
-import { defaultGit } from '../runtime/scripts/hfs/rules/database-migrations.mjs';
 import { hashText } from './hash.mjs';
 import { judgeDigest } from './judge-digest.mjs';
 import { lockClosureOf, readsContext } from './package-closure.mjs';
@@ -33,19 +32,11 @@ export function baseInputs(repoRoot: string, base: string, includes = isDbInput)
   return hashText(lines.join('\0'));
 }
 
-/** The release the contract rules compare with: its tag and commit, `none` when HEAD has no release before it. */
-function previousRelease(repoRoot: string): string {
-  const found = defaultGit(['previous-release', 'v*'], { cwd: repoRoot }) as { ok: boolean; stdout: string };
-  if (!found.ok) return 'none';
-  const commit = runGit(['rev-parse', `${found.stdout}^{commit}`], { dir: repoRoot });
-  return `${found.stdout}:${commit.status === 0 ? String(commit.stdout).trim() : 'unreadable'}`;
-}
-
 /** What the db verdict stands on beside the files of the tree; null when the code that judges cannot be told, and no record is reused then. */
 export function dbKeyExtras(repoRoot: string, base: string): Record<string, string> | null {
   const judge = judgeDigest(repoRoot, [new URL('./drift-inputs.mjs', import.meta.url)]);
   if (judge === null) return null;
   const context = readsContext(repoRoot, () => undefined);
   const typescript = lockClosureOf(repoRoot, ['typescript']).map((install) => context.packageDigest(install)).join(',');
-  return { judge, typescript, 'base-inputs': baseInputs(repoRoot, base), 'head-inputs': baseInputs(repoRoot, 'HEAD'), release: previousRelease(repoRoot) };
+  return { judge, typescript, 'base-inputs': baseInputs(repoRoot, base), 'head-inputs': baseInputs(repoRoot, 'HEAD') };
 }

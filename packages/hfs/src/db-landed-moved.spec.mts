@@ -1,8 +1,7 @@
 // proves: DB_PRIMARY_KEY_SHAPE
 // A migration moved into its database's folder (R454: db/migrations/*.sql -> db/migrations/<name>/) stays a landed file: its R431 key-shape
 // findings remain known items when git pairs it with its old path as a rename, or when its pre-move path db/migrations/<file> holds the same
-// text at the merge-base; a moved file whose text changed, and a file the branch brought, are judged in full. The source lines of a reset
-// baseline moved into the folder are matched against their pre-move migrations the same way.
+// text at the merge-base; a moved file whose text changed, and a file the branch brought, are judged in full.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -89,13 +88,4 @@ test('a moved file whose text changed and a new file in the folder are judged in
   assert.deepEqual(await keyShape(edited), ['error public.orders', 'info public.items']);
   const fresh = app(t, BASE, moved({ 'db/migrations/core/20260103120000_notes.sql': NOTES_SQL }));
   assert.deepEqual(await keyShape(fresh), ['error public.notes', 'info public.items', 'info public.orders']);
-});
-
-test('the source lines of a reset baseline in the folder match their pre-move migrations at the base', async (t) => {
-  const baseline = 'db/migrations/core/20261130190000_baseline-reset.sql';
-  const source = (name: string, text: string) => `-- starci:baseline-source ${name}\n${text}\n`;
-  const text = `-- starci:baseline-reset demo-reset\n-- the chain concatenated\n\n${source('20260101120000_orders.sql', ORDERS_SQL)}${source('20260103120000_notes.sql', NOTES_SQL)}`;
-  const reset = { baseline, ruling: 'demo-reset', date: '2026-11-30', reason: 'no environment holds data to keep' };
-  const root = app(t, BASE, { 'hfs.json': HFS({ db: { baselineReset: reset } }), [FLAT_ORDERS]: null, [FLAT_ITEMS]: null, [ITEMS]: ITEMS_SQL, [baseline]: text });
-  assert.deepEqual(await keyShape(root), ['error public.notes', 'info public.items', 'info public.orders'], 'orders is a landed source, notes a source the branch brought');
 });

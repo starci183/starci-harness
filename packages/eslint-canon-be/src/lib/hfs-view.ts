@@ -36,6 +36,8 @@ export interface HfsClassification {
     readonly kind?: string
     readonly role?: string
     readonly presence?: string
+    /** How git holds the path where the slot says so: `ignored` for installed packages and build output. */
+    readonly tracking?: string
     readonly goesTo?: string
     readonly code?: string
     /** For a path no slot owns: the slot it sits nearest to. */

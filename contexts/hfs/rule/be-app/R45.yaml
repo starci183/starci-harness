@@ -1,5 +1,5 @@
 ask: What does BE_MODULE_SHAPE require?
-answer: "`@Global` nowhere and `isGlobal: true` only at app roots; no cross-owner module imports; typed options; one module per transport, each module with its own module definition beside it (R295); every handler and provider registered exactly once."
+answer: "`@Global` nowhere and `isGlobal: true` only at app roots; no cross-owner module imports; typed options; one module per transport, each module with its own module definition beside it (R295); every handler and provider registered exactly once, and a capability once in the composition a process loads: compositions the one boot of an app chooses between are counted apart."
 data:
   code: "BE_MODULE_SHAPE"
   failureCodes: ["BE_MODULE_SHAPE", "BE_MODULE_HANDLER_REGISTRATION", "BE_MODULE_PROVIDER_REREGISTRATION"]

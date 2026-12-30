@@ -2,7 +2,7 @@
 // with its tree and its environments, each way:
 //   DB_DATABASES_MISSING      the project declares a be side and keeps a database (it tracks db/ or hfs.json declares `db`), but hfs.json has no `databases`;
 //                             there is no default database: the app names each one;
-//   DB_MIGRATIONS_LAYOUT      a migration (or an archive or pending file) sits outside `db/migrations/<name>/` of a declared database: directly in
+//   DB_MIGRATIONS_LAYOUT      a migration (or an archived one) sits outside `db/migrations/<name>/` of a declared database: directly in
 //                             db/migrations/, or under a folder no `databases` entry names;
 //   DB_MIGRATIONS_MISSING     a declared database tracks no migration under db/migrations/<name>/;
 //   DB_ENV_KEY_MISSING        an app a database lists does not declare one of `<N>_DB_URL`, `<N>_DB_SCHEMA`, `<N>_DB_POOL_MAX` and `<N>_DB_ACQUIRE_TIMEOUT` in
@@ -16,7 +16,7 @@
 // Read from the tracked tree of the app root; nothing is started.
 import { parseYaml } from '../../../engine/yaml.mjs';
 import { isPlainObject } from '../../../engine/plain-object.mjs';
-import { DATABASES_MIGRATIONS, DATABASES_PENDING, databaseKeyList, type DatabaseScope } from '../databases.mjs';
+import { DATABASES_MIGRATIONS, databaseKeyList, type DatabaseScope } from '../databases.mjs';
 import { UNIT_PATH_SOURCE } from '../../lib/stack-units.mjs';
 import { found, readJson, readText } from './read.mjs';
 import type { Finding, Parsed, Repo } from './rule-types.mjs';
@@ -224,13 +224,12 @@ function layoutFindings(files: readonly string[], databases: readonly DatabaseSc
   const names = new Set(databases.map((database) => database.name));
   const findings: Finding[] = [];
   for (const file of files) {
-    const match = new RegExp(`^(${DATABASES_MIGRATIONS}|${DATABASES_PENDING})/(.+)$`, 'u').exec(file);
-    if (match === null || !file.endsWith('.sql')) continue;
-    const [folder, rest] = [match[1] as string, match[2] as string];
+    if (!file.startsWith(`${DATABASES_MIGRATIONS}/`) || !file.endsWith('.sql')) continue;
+    const rest = file.slice(DATABASES_MIGRATIONS.length + 1);
     const head = rest.includes('/') ? rest.slice(0, rest.indexOf('/')) : null;
     if (head !== null && names.has(head)) continue;
-    const where = head === null ? `directly in ${folder}/` : `under ${folder}/${head}/, which no \`databases\` entry names`;
-    findings.push(found(DB_MIGRATIONS_LAYOUT, file, `${file} sits ${where}: a migration lives in ${folder}/<name>/ of a database hfs.json \`databases\` declares (${[...names].join(', ') || 'none declared'}); move it there, or declare the database (${RULE})`, { file }));
+    const where = head === null ? `directly in ${DATABASES_MIGRATIONS}/` : `under ${DATABASES_MIGRATIONS}/${head}/, which no \`databases\` entry names`;
+    findings.push(found(DB_MIGRATIONS_LAYOUT, file, `${file} sits ${where}: a migration lives in ${DATABASES_MIGRATIONS}/<name>/ of a database hfs.json \`databases\` declares (${[...names].join(', ') || 'none declared'}); move it there, or declare the database (${RULE})`, { file }));
   }
   for (const database of databases) {
     if (!files.some((file) => file.startsWith(`${database.migrationsDir}/`) && file.endsWith('.sql') && !file.startsWith(`${database.archiveDir}/`))) {

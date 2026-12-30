@@ -4,6 +4,7 @@ import type { ArchitectureConfig, TypeScriptApi } from './config.mjs';
 import type { ArchitectureViolation, GraphFile, HfsGraph } from './hfs-graph.mjs';
 import type { CheckResult, HfsCheckInput, MachineKit } from './context-map.mjs';
 import { isComposeGroup, machineKit } from './machine-ast.mjs';
+import { exclusiveCompositions } from './boot-roots.mjs';
 import { callName } from './jwt-ast.mjs';
 import { isTestWorldSlot } from '../test-world-slot.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
@@ -18,7 +19,9 @@ import { byCodeUnit } from '../../lib/list.mjs';
  *
  *   - a module in an app root's imports (a `X.register(...)` call or a listed class, helpers of the root included) is
  *     listed once there, is imported by no other module, and, when it is a capability module of src/modules, is registered
- *     with the literal `isGlobal: true` (a bare capability class is not a registration);
+ *     with the literal `isGlobal: true` (a bare capability class is not a registration). Where the one boot of the app chooses
+ *     between compositions no process loads together (boot-roots.mts), "once" is said of each of them: two lists that exclude
+ *     each other hold one instance each, and a module twice in one of them is still two;
  *   - a module imported by a non-app module (as `Sub.register({})`) has exactly one importer and appears in no app root; the one exception is
  *     the feature case: a feature's application module is imported by each protocol module of the same feature;
  *   - `isGlobal: true` appears only in an app root.
@@ -185,13 +188,25 @@ function appRegistrations(rootReferences: ModuleReference[], appOf: AppOf): Map<
   return inApps;
 }
 
-function reportDuplicateAppModules(config: ArchitectureConfig, rootReferences: ModuleReference[], appOf: AppOf, report: Reporter): void {
+/** The registrations of an app, one list for each composition it may boot. One that no composition is seen to reach stands in all of them. */
+function registrationsByComposition(kit: MachineKit, graph: HfsGraph, app: string, registrations: ModuleReference[]): ModuleReference[][] {
+  const compositions = exclusiveCompositions(kit, graph, app);
+  if (!compositions.length) return [registrations];
+  return compositions.map(composition => registrations.filter(item => composition.has(item.node) || !compositions.some(other => other.has(item.node))));
+}
+
+function reportDuplicateAppModules(config: ArchitectureConfig, graph: HfsGraph, kit: MachineKit, rootReferences: ModuleReference[], appOf: AppOf, report: Reporter): void {
   for (const app of config.apps) {
-    const seenInApp = new Map<Declaration, Node>();
-    for (const item of rootReferences.filter(entry => appOf(entry.file) === app.name)) {
-      if (seenInApp.has(item.target.declaration)) {
-        report(item.file, item.node, `${item.target.name} is registered more than once in the root of app ${app.name}; a module is listed once per app.`, { module: item.target.name, app: app.name });
-      } else seenInApp.set(item.target.declaration, item.node);
+    const repeated = new Set<ModuleReference>(); // a list two compositions share is reported once
+    for (const registrations of registrationsByComposition(kit, graph, app.name, rootReferences.filter(entry => appOf(entry.file) === app.name))) {
+      const listed = new Set<Declaration>();
+      for (const item of registrations) {
+        if (listed.has(item.target.declaration)) repeated.add(item);
+        listed.add(item.target.declaration);
+      }
+    }
+    for (const item of repeated) {
+      report(item.file, item.node, `${item.target.name} is registered more than once in the root of app ${app.name}; a module is listed once in the composition a process loads.`, { module: item.target.name, app: app.name });
     }
   }
 }
@@ -261,8 +276,8 @@ export function checkRegisterOnce(input: HfsCheckInput): CheckResult {
   const rootReferences = references.filter(item => item.root);
   const inApps = appRegistrations(rootReferences, appOf);
 
-  // App roots: each module is listed once, capability modules are registered with isGlobal true.
-  reportDuplicateAppModules(config, rootReferences, appOf, report);
+  // App roots: each module is listed once in what one process loads, capability modules are registered with isGlobal true.
+  reportDuplicateAppModules(config, graph, kit, rootReferences, appOf, report);
   reportCapabilityRegistrations(rootReferences, kit, ts, report);
   reportNonAppImporters(references, modules, inApps, report);
 

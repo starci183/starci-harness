@@ -7,6 +7,8 @@ rows:
   - { when: a secret or the password of a role, then: never }
   - { when: an extension, then: "one of `ruleParams.db.extensions`: `code/be/database/extensions`" }
   - { when: "`create role`, or a role of another database", then: never }
-  - { when: it is on the base already, then: it is never edited; a fix is a new migration }
+  - when: it is on the base already
+    then: "its text is never edited, under its name or another one of the same version: the migration run compares versions only and would skip the edit
+      without a word. A fix is a new migration; taking the file away is allowed"
 held: [ "db-migration-shape: R213", "db-config-ext: R259", "db-app-role: R255", "db-public-schema: R458" ]
 see: [ code/be/migration/drop, code/be/database/one-schema ]

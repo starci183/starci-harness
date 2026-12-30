@@ -21,7 +21,6 @@
 - What does slot app.db.grants hold? `contexts/hfs/slot/app/app.db.grants.yaml`
 - What does slot app.db.migrations.archive hold? `contexts/hfs/slot/app/app.db.migrations.archive.yaml`
 - What does slot app.db.migrations hold? `contexts/hfs/slot/app/app.db.migrations.yaml`
-- What does slot app.db.pending hold? `contexts/hfs/slot/app/app.db.pending.yaml`
 - What does slot app.db hold? `contexts/hfs/slot/app/app.db.yaml`
 - What does slot app.declaration hold? `contexts/hfs/slot/app/app.declaration.yaml`
 - What does slot app.dependabot hold? `contexts/hfs/slot/app/app.dependabot.yaml`

@@ -6,7 +6,6 @@ import { invocationDir } from '../lib/roots.mjs';
 import { sqlStringParts as names, walkSqlAst as walk, sqlParser } from '../lib/sql-ast.mjs';
 import { spawnSync } from 'node:child_process';
 import { migrationStamp, isMigrationName, databaseSqlTokens, databaseExecutableTokens } from './rules/database-migrations.mjs';
-import { baselineMarkers, baselineSourceFindings } from './rules/database-baseline.mjs';
 import { databaseQueueDeclarations } from './rules/database-queues.mjs';
 import { databasesOf, chooseDatabase, LEDGER_SCHEMA, type DatabaseScope } from './databases.mjs';
 import { dbPlanMain } from './db-plan-verb.mjs';
@@ -31,11 +30,10 @@ export type DbOperation = { kind: 'query'; sql: string } | { kind: 'dump'; schem
 /** What a database port (or spawnSync) answers with. */
 export interface DbResult { ok?: boolean; status?: number | null; stdout?: unknown; error?: unknown }
 
-/** The injectable ports of the db verbs: the environment, the psql runner and the git seam. */
+/** The injectable ports of the db verbs: the environment and the psql runner. */
 export interface DbPorts {
   env?: NodeJS.ProcessEnv | undefined;
   runPostgres?: ((root: string, op: DbOperation) => DbResult | null | undefined) | undefined;
-  git?: unknown;
 }
 
 /** The parsed options of a db verb (dbOptions refuses every flag outside the verb's list). */
@@ -55,8 +53,8 @@ export interface DbMainIo extends DbPorts {
   now?: (() => Date) | undefined;
 }
 
-/** The baseline plan: the active chain, the last valid stamp, the new version and its file. */
-interface BaselinePlan { active: SqlFile[]; last: string; stamp: string; file: string }
+/** The baseline plan: the active chain, the new version and its file. */
+interface BaselinePlan { active: SqlFile[]; stamp: string; file: string }
 
 /** The queue, grant and cron declarations of the migrations (rules/database-queues.mts). */
 interface QueueDeclarations {
@@ -120,12 +118,12 @@ const findingLine = (item: { message: string; path: string; code: string }): str
 
 /**
  * Why one SQL filename cannot join its chain, or null. The active chain holds R213 (`<ts14>_<kebab>.sql`, a valid UTC
- * stamp; a stamp after now is no breach). The archive is frozen history (R257): it needs only the leading stamp that
+ * stamp; a stamp after now is no breach). The archive is frozen history, never applied: it needs only the leading stamp that
  * orders it, so snake_case names, impossible times and shared stamps of a retired chain stay as they were committed.
  */
 function chainProblem(directory: string, name: string): string | null {
   const match = /^(\d{14})_/.exec(name);
-  if (directory.endsWith('/archive')) return match ? null : 'an archived name starts with its 14-digit stamp and an underscore (R257)';
+  if (directory.endsWith('/archive')) return match ? null : 'an archived name starts with its 14-digit stamp and an underscore';
   if (!isMigrationName(name)) return 'name is not <ts14>_<kebab>.sql (R213)';
   if (migrationStamp((match as RegExpExecArray)[1] as string) === null) return `stamp ${(match as RegExpExecArray)[1]} is no valid UTC time (R213)`;
   return null;
@@ -195,17 +193,16 @@ function baselinePlan(root: string, opts: DbOptions, now: () => Date, database: 
   if (!active.length) throw new DbVerbError('baseline requires an existing active migration chain');
   const archived = dbSqlFiles(root, database.archiveDir);
   const archivedNames = new Set(archived.map((entry) => entry.name));
-  const twice = active.filter((entry) => archivedNames.has(entry.name)).map((entry) => `${entry.file}: also archived as ${database.archiveDir}/${entry.name}; a migration is active or archived, never both (R257)`);
+  const twice = active.filter((entry) => archivedNames.has(entry.name)).map((entry) => `${entry.file}: also archived as ${database.archiveDir}/${entry.name}; a migration is active or archived, never both`);
   if (twice.length) throw offendersError('baseline would overwrite an existing migration', twice);
   const chain = [...active, ...archived].sort((left, right) => left.stamp < right.stamp ? -1 : Number(left.stamp > right.stamp) || (left.name < right.name ? -1 : Number(left.name > right.name)));
-  // The new version sorts after every file; the header names the last valid stamp, the boundary R257 judges.
+  // The new version sorts after every file.
   const boundary = chain.at(-1) as SqlFile;
-  const last = chain.filter((entry) => migrationStamp(entry.stamp) !== null).at(-1)?.stamp ?? boundary.stamp;
   const stamp = opts.stamp ?? now().toISOString().replace(/\D/g, '').slice(0, 14);
   if (!/^\d{14}$/.test(stamp) || migrationStamp(stamp) === null || stamp <= boundary.stamp) throw new DbVerbError(`--stamp must be a valid UTC version after the archive boundary ${boundary.stamp} (${boundary.file})`);
   const file = `${database.migrationsDir}/${stamp}_baseline.sql`;
   if (fs.existsSync(path.join(root, file))) throw new DbVerbError(`baseline would overwrite an existing migration: ${file}`);
-  return { active, last, stamp, file };
+  return { active, stamp, file };
 }
 
 const EXCLUDED_SCHEMAS = new Set<string | undefined>(['information_schema', '_analytics', '_realtime', '_supavisor', 'auth', 'etl', 'extensions', 'pgbouncer', 'realtime', 'storage', LEDGER_SCHEMA, 'supabase_functions', 'cron', 'dbdev', 'graphql', 'graphql_public', 'net', 'pgmq', 'pgmq_public', 'pgsodium', 'pgsodium_masks', 'pgtle', 'repack', 'tiger', 'tiger_data', 'topology', 'vault']);
@@ -414,8 +411,6 @@ export function dbBaselineMain(argv: string[], { cwd = invocationDir(), stdout =
     const database = dbDatabase(root, opts);
     const plan = baselinePlan(root, opts, now, database);
     const files = baselineFiles(root);
-    const sourceFindings = baselineSourceFindings({ repoRoot: root, files, all: files, git: ports.git, base: undefined });
-    if (sourceFindings.length) throw offendersError('baseline sources and archives must match committed migration history', sourceFindings.map(findingLine));
     const archive = () => {
       fs.mkdirSync(path.join(root, database.archiveDir), { recursive: true });
       for (const entry of plan.active) fs.renameSync(path.join(root, entry.file), path.join(root, database.archiveDir, entry.name));
@@ -427,13 +422,13 @@ export function dbBaselineMain(argv: string[], { cwd = invocationDir(), stdout =
     const metadata = baselineMetadata(root, plan, files);
     cleanPlan(root, urlEnv, ports, database);
     const schema = runDbPostgres(root, { kind: 'dump', schema: database.schema }, ports, urlEnv);
-    if (!schema.trim() || baselineMarkers(schema).length || /\bvault\.(?:create_secret|update_secret)\s*\(|\bpassword\s+'[^']+'/i.test(schema)) throw new DbVerbError('schema dump is empty or contains unsupported secret/baseline statements');
+    if (!schema.trim() || /\bvault\.(?:create_secret|update_secret)\s*\(|\bpassword\s+'[^']+'/i.test(schema)) throw new DbVerbError('schema dump is empty or contains unsupported secret statements');
     const repairs = [...plan.active.map((entry) => repairOp(database.ledger, entry.stamp, 'reverted')), repairOp(database.ledger, plan.stamp, 'applied', 'baseline')];
     stdout(`${opts.execute ? 'apply' : 'preview'} baseline ${plan.file}; archive ${plan.active.length} migrations\n`);
     for (const op of repairs) stdout(`${repairLine(op)}\n`);
     if (!opts.execute) return 0;
     for (const op of repairs) runDbPostgres(root, op, ports, urlEnv);
-    fs.writeFileSync(path.join(root, plan.file), `-- starci:baseline ${plan.last}\n${metadata.extensions}${metadata.roles}${schema.replace(/^\s+/, '')}\n${metadataSql(metadata)}`, { flag: 'wx' });
+    fs.writeFileSync(path.join(root, plan.file), `${metadata.extensions}${metadata.roles}${schema.replace(/^\s+/, '')}\n${metadataSql(metadata)}`, { flag: 'wx' });
     archive();
     return 0;
   } catch (error) { return dbFailure('baseline', error, stderr); }

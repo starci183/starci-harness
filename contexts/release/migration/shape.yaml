@@ -1,7 +1,11 @@
 ask: "What may the migrations of a release do to the database?"
 answer: >-
-  Only add: tables, columns that are nullable or have a default, indexes built concurrently, functions. What removes or narrows is a migration
-  `*_contract_*` of a later release, when no accepted code uses the target any more.
-why: "The release before keeps running on the wider schema, so going back after a migration is safe."
-held: ["db-migration-destructive: R259", review]
-see: [code/be/migration/policy, release/migration/when]
+  What their author chooses; no rule judges it (`code/be/migration/drop`). The advice is to add first and to remove or narrow in a later release, once
+  no release that can still run uses the target.
+rows:
+  - when: "a file is named `<ts14>_contract_<name>.sql`"
+    then: "a deploy to Swarm runs it after the release is accepted instead of before the services change. The name is offered, never owed"
+  - { when: "such a file ran and the release is to go back", then: "the rollback is refused with `STACK_ROLLBACK_CONTRACT` until the owner acknowledges it" }
+why: "Old and new code run side by side during a rollout, and the release before keeps running on the wider schema, so going back after a migration is safe."
+held: ["nothing: advice, for the order of adding and removing", "`packages/hfs/db/migrate.mts`, for the name"]
+see: [code/be/migration/drop, release/migration/when, release/deploy/roll-back]

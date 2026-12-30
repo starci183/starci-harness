@@ -12,5 +12,9 @@ data: |
           return { ...base, providers: [...(base.providers ?? []), OrdersService], exports: [OrdersService] }
       }
   }
+rows:
+  - when: an app starts as one of several roles
+    then: "one `NestFactory.create` in `main.ts`, which runs once, boots the composition its role chooses; each composition lists the capability once"
+  - { when: two compositions run in one process, then: "they are one list: the capability stands in it once" }
 why: A module two consumers import is two instances, two pools and two clients.
 held: [ "capability-module-shape: R45", is-global-only-in-app, register-once ]
