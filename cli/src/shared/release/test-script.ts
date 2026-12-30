@@ -94,7 +94,7 @@ export interface CiTests {
  */
 export const ciTests = (scripts: Readonly<Record<string, string>>, dir: string, specs: readonly string[] | "built" | undefined, moved: readonly string[] | undefined): CiTests => {
     const split = splitTest(scripts)
-    if (split === undefined || split.specs === undefined || !Array.isArray(specs) || scripts.pretest !== undefined || scripts.posttest !== undefined) return { test: "npm test", heavy: [] }
+    if (split?.specs === undefined || specs === undefined || specs === "built" || scripts.pretest !== undefined || scripts.posttest !== undefined) return { test: "npm test", heavy: [] }
     const files = moved ?? specs
     const heavy = DEALS.test(split.rest) ? files.filter((file) => HEAVY.test(file)) : []
     if (moved === undefined && heavy.length === 0) return { test: "npm test", heavy: [] }
