@@ -2,7 +2,7 @@ ask: What does slot be.app.api hold?
 data:
 
   # ----- BE: apps (one slot per app kind; a new kind = a new slot, minor bump) ---------------------------
-  # The files of every app (R245 and R246), each with a line budget (lines excluding
+  # The files of every app (`be-app-options-composition` and `be-app-composition-budget`), each with a line budget (lines excluding
   # import declarations, multi-line imports included) that BE_APP_COMPOSITION_BUDGET holds absolutely (not a ratchet):
   #   main.ts            the entry: builds EnvSource once, imports and calls read<App>Env from <app>.env.ts, builds options and boots.
   #   <app>.env.ts       exports interface <App>Env and read<App>Env(env: EnvSource): <App>Env (for example ApiEnv/readApiEnv);
@@ -30,7 +30,7 @@ data:
   minInstances: 1
   requires: [main.ts, app.module.ts, "<app>.env.ts"]
   allows: [main.ts, app.module.ts, "<app>.env.ts", "<app>.options.ts", "compose/<area>.ts", operations.ts, openapi.ts]
-  tests: none # app boot is proven by the wiring gate (R272)
+  tests: none # app boot is proven by the wiring gate (`be-app-boot-proof-missing`)
   coverage: none
   budget: {app.module.ts: 250, main.ts: 80, "<app>.env.ts": 150, "<app>.options.ts": 200, "compose/<area>.ts": 120}
   rules: [BE_APP_COMPOSITION_ONLY, BE_APP_BUSINESS_ROLE, BE_APP_OPTIONS_COMPOSITION, BE_APP_COMPOSITION_BUDGET, BE_DEFAULT_DENY, BE_ERROR_MASKED, BE_FEATURE_NOT_COMPOSED, BE_CONTEXT_OWNER, BE_APP_ENV_REQUIRED]

@@ -1,5 +1,5 @@
 /**
- * Every import of a module comes before its other statements (HFS R462, `HFS_IMPORTS_FIRST`).
+ * Every import of a module comes before its other statements (HFS `imports-first`, `HFS_IMPORTS_FIRST`).
  *
  * ESM hoists an import above the code of its module, so a statement written above one still runs after it. A module compiled to
  * CommonJS does not: `tsc` turns each import into a `require` at its own place and keeps source order, so a statement above an import
@@ -69,7 +69,7 @@ export const importsFirst = defineRule({
   meta: {
     type: "problem",
     fixable: "code",
-    docs: { description: "R462: every import of a module comes before its other statements." },
+    docs: { description: "`imports-first`: every import of a module comes before its other statements." },
     schema: [],
     messages: {
       first:

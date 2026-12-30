@@ -15,5 +15,5 @@ rows:
       granted only to the application role), and only as `<owning column> = <setting>`, a column of `db.scopeColumns` there (`workspace_id` by default)
   - { when: "a constant, `IS NOT NULL`, `OR true`, a comparison with itself, a setting nobody declared", then: refused }
 why: Forced row-level security keeps a forgotten `WHERE` from reading the rows of somebody else.
-held: [ "db-policy-hardening: R256", "db-rls: R214", "db-app-role: R255" ]
+held: [ "db-policy-hardening: `db-policy-tautology`", "db-rls: `db-rls-required`", "db-app-role: `db-app-role`" ]
 see: [ code/be/database/row-security ]

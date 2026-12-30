@@ -7,7 +7,7 @@ import { isRuleId } from "../rule-paths.js"
  * - an explicit anchor closing a heading, `## Choose {#tabs.choose}`, or an HTML anchor on the heading's line or the line
  *   above it, `<a id="tabs.choose.level"></a>`;
  * - a dotted id opening a heading, `### tabs.choose.level: page or region` (a file name such as `hfs.json` is no id);
- * - a rule id in a heading, `## R12 ...`, `### DNA-CORE-LABEL-OUTSIDE`: its first token with a digit, else an upper-case id
+ * - a rule id in a heading, `### DNA-CORE-LABEL-OUTSIDE`: its first token with a digit, else an upper-case id
  *   the heading opens with;
  * - a yaml entry's `id:` value, when it names a rule or a decision (isAnchorId); an id that names a record (`card`,
  *   `button-group`) is a record key;
@@ -39,8 +39,8 @@ const CASE_PART = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
 const WORD_ID = /^[a-z]+(?:-[a-z]+)*$/
 
 /**
- * True when a yaml entry's `id` may stand alone as an anchor: a rule id with a digit or a capital (`R12`,
- * `DNA-CORE-LABEL-OUTSIDE`), or a dotted id (`app.readme`), either with `/`-joined parts (`R12/loading-keeps-anatomy`). A
+ * True when a yaml entry's `id` may stand alone as an anchor: a rule id with a digit or a capital
+ * (`DNA-CORE-LABEL-OUTSIDE`), or a dotted id (`app.readme`), either with `/`-joined parts (`DNA-CORE-LABEL-OUTSIDE/loading-keeps-anatomy`). A
  * lower-case word (`card`, `button-group`, `impl-fe`) names a record, which two files may both key, and is a record key.
  */
 export const isAnchorId = (id: string): boolean => {

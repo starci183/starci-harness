@@ -1,6 +1,6 @@
-// R448: a back-end app that declares a boot entry (hfs.json sides.be.apps[].boot) composes that entry for real, without listening: the worker
+// `be-boot-entry-failed`: a back-end app that declares a boot entry (hfs.json sides.be.apps[].boot) composes that entry for real, without listening: the worker
 // loads the entry's module from source and runs NestFactory.createApplicationContext(root, { abortOnError: false }), then closes it. The proof
-// of R272 compiles the AppModule with fixture options and doubles; this one runs the composition a command of the app boots (a seed, a job, the
+// of `be-app-boot-proof-missing` compiles the AppModule with fixture options and doubles; this one runs the composition a command of the app boots (a seed, a job, the
 // server), so a provider a module injects and another module does not export, which the doubles and the type check both pass, fails the gate
 // instead of the bring-up. Lifecycle hooks (onModuleInit and the rest) never run and the network is shut, so only the wiring is judged; the child
 // gets NODE_ENV=test and the declared stub env, never the host's. CI uses cache/boot-entry-check.mts without a cache session. A Nest wiring exception is BE_BOOT_ENTRY_FAILED with Nest's own message
@@ -107,7 +107,7 @@ function findingOf(entry: BootEntry, prefix: string, answer: WorkerAnswer | null
   if (answer === null) return [finding(entry, prefix, BOOT_ENTRY_UNJUDGED, 'warning', 'boot worker answered nothing', `${where}: the boot entry of the ${entry.app} app reached no verdict (its worker ${exitOk ? 'answered nothing readable' : 'failed'}); rerun starci app ci boot`)];
   if (answer.ok) return [];
   const message = safeMessage(answer.message ?? '', entry);
-  if (answer.wiring === true) return [finding(entry, prefix, BOOT_ENTRY_FAILED, 'error', 'Nest refused the composition', `${where}: the boot entry of the ${entry.app} app does not compose (${answer.name ?? 'Error'}): ${message}\nthe stack seed and every command that boots this entry fail with it; the proof of R272 compiles the AppModule with doubles and does not run this composition`)];
+  if (answer.wiring === true) return [finding(entry, prefix, BOOT_ENTRY_FAILED, 'error', 'Nest refused the composition', `${where}: the boot entry of the ${entry.app} app does not compose (${answer.name ?? 'Error'}): ${message}\nthe stack seed and every command that boots this entry fail with it; the proof of \`be-app-boot-proof-missing\` compiles the AppModule with doubles and does not run this composition`)];
   return [finding(entry, prefix, BOOT_ENTRY_UNJUDGED, 'warning', 'boot failed outside the wiring', `${where}: the boot entry of the ${entry.app} app failed before its wiring was judged (${answer.name ?? 'Error'}: ${message}); stub what it reads in hfs.json sides.be.apps[].boot.env, or fix the import`)];
 }
 

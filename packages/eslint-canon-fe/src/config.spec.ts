@@ -337,7 +337,7 @@ test("no why names a rule that does not exist", () => {
   assert.deepEqual(orphans, [])
 })
 
-test("the codes are the catalogue's codes for R18, R22, R49-R52, R55, R56, R58, R60-R62, R65 and the fe-stack catalog", () => {
+test("the codes are the catalogue's codes for `inline-suppression`, `ts-strict`, `fe-env-owner`, `fe-transport-owner`, `fe-http-status-collapse`, `fe-wire-generated`, `fe-client-boundary`, `fe-hooks-are-hooks`, `fe-i18n-literal`, `fe-i18n-catalog`, `fe-style-token-only`, `fe-native-form-control`, `fe-size-and-state-budget` and the fe-stack catalog", () => {
   const codes = new Set(Object.values(why).map((entry) => entry.code))
   for (const code of [
     "FE_ENV_OWNER",

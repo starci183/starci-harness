@@ -1,5 +1,5 @@
 /**
- * The rules that hold model calls behind the ai-router gateway (catalog R326 `BE_AI_KEY_CUSTODY`, R327
+ * The rules that hold model calls behind the ai-router gateway (catalog `be-ai-key-custody` `BE_AI_KEY_CUSTODY`, `be-ai-gateway-client`
  * `BE_AI_GATEWAY_CLIENT`; contexts/code/be/ai/gateway.yaml and contexts/code/be/ai/client.yaml).
  *
  *   - `ai-client-through-gateway` judges every `new` of an export of `@langchain/openai`, the one LangChain provider package:
@@ -11,7 +11,7 @@
  *     by its spelling.
  *
  * Which owner may import LangChain, `openai` or another provider SDK at all is the infrastructure table of the slot
- * manifest (`ruleParams.be.infraOwners`, judged by `infra-import-owner`, R90).
+ * manifest (`ruleParams.be.infraOwners`, judged by `infra-import-owner`, `be-infra-owner`).
  */
 import { keyName } from "./lib/ast.ts"
 import { originsOf } from "./lib/declared.ts"

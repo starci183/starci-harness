@@ -1,6 +1,6 @@
 /**
  * The tree of a front-end UI package that declares extra entries (contexts/code/fe/folder/second-entry.yaml), shared by the specs that judge them: the layout of
- * `src/entries/<name>.ts` (R91 `frontend-source-layout`) and the server-safe entry check (R55 `server-safe-entry`).
+ * `src/entries/<name>.ts` (`fe-source-form` `frontend-source-layout`) and the server-safe entry check (`fe-client-boundary` `server-safe-entry`).
  *
  * The package is `packages/app-ui` beside one app. Its root barrel re-exports a hook-using composite and a `"use client"` leaf; its
  * entries re-export the safe subset (`isomorphic`) or reach what a Server Component must not receive. A `"use client"` module is a legal

@@ -7,5 +7,5 @@ rows:
   - { when: "`api.ts`", then: "the pure runners `runGraphQLWithToast`, `runRestWithToast`, `showGraphQLToast`; they write to `toastQueue`, and a new try closes the toast of the action's last failure" }
   - { when: "`hooks.ts`", then: "`useGraphQLWithToast` and `useRestWithToast`, which inject the toast namespace's copy" }
 why: One feedback path makes every success and failure visible the same way and keeps its copy in the catalog.
-held: ["vendor-primitive-has-named-owner: R93", "no-alert: R286", "no-copy-in-call: R286", "use-client-only-at-boundary: R55"]
+held: ["vendor-primitive-has-named-owner: `fe-vendor-boundary`", "no-alert: `fe-copy-in-call`", "no-copy-in-call: `fe-copy-in-call`", "use-client-only-at-boundary: `fe-client-boundary`"]
 see: [code/fe/error/user-words, ui/pick/state/toast-alert.choose.owner]

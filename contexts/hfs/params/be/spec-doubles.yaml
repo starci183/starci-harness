@@ -1,6 +1,6 @@
 ask: Which specDoubles parameters do the be rules read?
 data:
-  # R48 BE_SPEC_QUALITY spec-infra-double-from-kit: in a `<name>.service.spec.ts` a provider `{ provide: TOKEN, useValue: X }` takes X from
+  # `be-spec-quality` BE_SPEC_QUALITY spec-infra-double-from-kit: in a `<name>.service.spec.ts` a provider `{ provide: TOKEN, useValue: X }` takes X from
   # the kit named here (the package root of `kit`). The token name is normalised to UPPER_SNAKE (`EntityManager` -> ENTITY_MANAGER), the
   # FIRST entry whose `token` regex matches decides, and `fallback` decides for every other token. `forms` say what X may be:
   # Inbox-like names resolve their token declaration first: genuine platform/inbox aliases keep fakeInbox, while a business service

@@ -20,7 +20,7 @@ test("the law publishes two rules and both are errors", () => {
   })
 })
 
-test("R355: a body card holds no hand list, no Divider, no second title", () => {
+test("`fe-surface-card-kind`: a body card holds no hand list, no Divider, no second title", () => {
   slotTester().run("surface-card-kind", surfaceCardKind, {
     valid: [
       { filename: BLOCK, code: IMPORTS + "export const A = () => <SurfaceCard label=\"Run\"><Text>One line.</Text></SurfaceCard>" },
@@ -40,7 +40,7 @@ test("R355: a body card holds no hand list, no Divider, no second title", () => 
   })
 })
 
-test("R366: a labelled card is not repeated in a Grid of cards", () => {
+test("`fe-label-in-grid`: a labelled card is not repeated in a Grid of cards", () => {
   slotTester().run("no-label-in-grid", noLabelInGrid, {
     valid: [
       // tiles name themselves inside

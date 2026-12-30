@@ -10,4 +10,4 @@ rows:
   - { when: GraphQL, then: "`<Name>Input`, `<Name>Type`, `<Name>Args`" }
   - { when: HTTP, then: "`<Name>Request`, `<Name>Response`" }
   - { when: a job, then: "`<Name>Payload`" }
-held: [ "no-entity-in-contract: R37", "review: the endings" ]
+held: [ "no-entity-in-contract: `be-entity-in-contract`", "review: the endings" ]

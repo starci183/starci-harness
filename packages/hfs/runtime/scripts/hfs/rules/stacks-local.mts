@@ -1,10 +1,10 @@
-// stacks-local.mts - R372 and R389: the dev environment of an app is declared runnable and its native ports follow the base port.
-//   R372 STACKS_LOCAL_CONFIG_INVALID  every docker-compose environment carries a `local` block that the dev verbs of `starci app stack`
+// stacks-local.mts - `stacks-local-config-invalid` and `stacks-base-port-undeclared`: the dev environment of an app is declared runnable and its native ports follow the base port.
+//   `stacks-local-config-invalid` STACKS_LOCAL_CONFIG_INVALID  every docker-compose environment carries a `local` block that the dev verbs of `starci app stack`
 //                                      normalise (scripts/hfs/stack-local-config.mts), and its compose services exist in the compose files; an app declares at
 //                                      least one docker-compose environment (the dev kind of contexts/project/stacks/unit-kinds.yaml); `local.database.holds` and every
 //                                      `local.processes[].database.name` name only databases hfs.json `databases` declares, and a process binds only a
 //                                      database its unit holds (contexts/project/dev-stack/held-databases.yaml "The databases a unit holds");
-//   R389 STACKS_LOCAL_CONFIG_INVALID  the native process ports of an environment that declares `local.basePort` follow the role table of
+//   `stacks-base-port-undeclared` STACKS_LOCAL_CONFIG_INVALID  the native process ports of an environment that declares `local.basePort` follow the role table of
 //                                      scripts/hfs/stack-base-port.mts (front end base, api base+1, AI gateway base+2, the rest up to base+79), its compose ports that
 //                                      play a role of the table do too (database base+90, mail SMTP base+91, mail UI base+92, object storage API base+93, its console
 //                                      base+94), and its compose files publish every host port from `local.ports` (`${STACK_PORT_<NAME>}`), never a literal port;
@@ -33,7 +33,7 @@ function composeFiles(envDir: string, spec: Parsed): Map<string, Record<string, 
   return files;
 }
 
-/** R389: the role table of the base port and the compose files that publish from it, or the warning that an app with native processes on ports declares no base yet. */
+/** `stacks-base-port-undeclared`: the role table of the base port and the compose files that publish from it, or the warning that an app with native processes on ports declares no base yet. */
 function basePortFindings(config: Parameters<typeof basePortProblems>[0], at: string, environment: string, files: ReadonlyMap<string, Record<string, unknown>>) {
   if (config.basePort === null) {
     if (nativeProcesses(config).length === 0) return [];

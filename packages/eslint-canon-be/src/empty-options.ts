@@ -1,5 +1,5 @@
 /**
- * The rule that keeps one name for "a module that takes no options" (catalog R45 `BE_MODULE_SHAPE`).
+ * The rule that keeps one name for "a module that takes no options" (catalog `be-module-shape` `BE_MODULE_SHAPE`).
  *
  * A `<x>.options.ts` whose options type is empty declares `export type XOptions = EmptyOptions`, with `EmptyOptions` from
  * `@starci/common` (`Record<never, never>`). Refused in a `*.options.ts`:

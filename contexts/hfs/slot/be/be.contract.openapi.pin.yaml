@@ -8,5 +8,5 @@ data:
   tier: none
   tests: none
   coverage: none
-  why: the previously published REST contract of a rest app, the same format as its openapi.json (copied over when the contract is published, never edited); the current openapi.json may only extend it additively unless its info.version raises the major (R177 BE_CONTRACT_BREAKING)
+  why: the previously published REST contract of a rest app, the same format as its openapi.json (copied over when the contract is published, never edited); the current openapi.json may only extend it additively unless its info.version raises the major (`be-contract-breaking` BE_CONTRACT_BREAKING)
   rules: [BE_CONTRACT_BREAKING]

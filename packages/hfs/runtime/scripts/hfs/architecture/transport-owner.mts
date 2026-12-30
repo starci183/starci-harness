@@ -7,7 +7,7 @@ import { machineKit } from './machine-ast.mjs';
 import { propertyValue } from './function-spec-providers.mjs';
 
 /**
- * R50 `transport-owner` (FE_TRANSPORT_OWNER), the machine half of the eslint transport rules. ESLint judges one file at a time by
+ * `fe-transport-owner` `transport-owner` (FE_TRANSPORT_OWNER), the machine half of the eslint transport rules. ESLint judges one file at a time by
  * the spelling of a call; the machine judges the repository by what the checker resolves. The browser calls the back end through
  * Apollo GraphQL and axios. A repository has exactly ONE transport client folder (the auth
  * and no-auth Apollo clients with their link chain) and ONE GraphQLResponse union, both named by slot (never by a path spelled here):

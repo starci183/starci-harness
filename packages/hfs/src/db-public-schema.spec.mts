@@ -1,5 +1,5 @@
 // proves: DB_MIGRATION_PUBLIC_SCHEMA
-// R458: a migration of a database declared in a schema other than `public` creates or alters nothing in `public`.
+// `db-migration-public-schema`: a migration of a database declared in a schema other than `public` creates or alters nothing in `public`.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';

@@ -5,5 +5,5 @@ rows:
   - { when: one listed in `db.sharedSchemas` of `hfs.json`, then: "yes; `db/bootstrap.sql` makes it, never a migration" }
   - { when: "`private`, or any schema a migration of a module makes", then: "no, it is that module's" }
   - { when: a name without a schema, then: it lands in the schema of the connection }
-held: [ "db-cross-schema: R459" ]
+held: [ "db-cross-schema: `db-cross-schema-reference`" ]
 see: [ code/be/database/bootstrap ]

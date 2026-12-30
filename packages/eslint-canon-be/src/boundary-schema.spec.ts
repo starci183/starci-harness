@@ -3,7 +3,7 @@
 // proves: BE_SCHEMA_BOUNDED
 // proves: BE_SCHEMA_BOUNDED
 /**
- * Twin tests for the boundary-schema rules (R304 `BE_SCHEMA_PLACE`, R305 `BE_SCHEMA_BOUNDED`).
+ * Twin tests for the boundary-schema rules (`be-schema-place` `BE_SCHEMA_PLACE`, `be-schema-bounded` `BE_SCHEMA_BOUNDED`).
  *
  *   node --test src/boundary-schema.spec.ts
  *
@@ -34,7 +34,7 @@ test("every rule this law declares is exported under its published name, at erro
 const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
   const tester = ruleTester({ root: TYPED_ROOT, hfs })
 
-  test(`R305: accepts bounded strings and collections and rejects unbounded schemas`, () => {
+  test(`\`be-schema-bounded\`: accepts bounded strings and collections and rejects unbounded schemas`, () => {
     assert.doesNotThrow(() => {
         tester.run("schema-bounded", schemaBounded, {
             valid: [
@@ -105,7 +105,7 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
     })
   })
 
-  test(`R305: accepts bounded ISO strings and rejects unbounded ISO strings without treating Dates as strings`, () => {
+  test(`\`be-schema-bounded\`: accepts bounded ISO strings and rejects unbounded ISO strings without treating Dates as strings`, () => {
     assert.doesNotThrow(() => {
         tester.run("schema-bounded", schemaBounded, {
             valid: [

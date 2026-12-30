@@ -1,4 +1,4 @@
-// databases.mts - R454: the databases an app declares by name (hfs.json `databases`, databases.mts, contexts/code/be/database/names.yaml) agree
+// databases.mts - `db-databases-missing`: the databases an app declares by name (hfs.json `databases`, databases.mts, contexts/code/be/database/names.yaml) agree
 // with its tree and its environments, each way:
 //   DB_DATABASES_MISSING      the project declares a be side and keeps a database (it tracks db/ or hfs.json declares `db`), but hfs.json has no `databases`;
 //                             there is no default database: the app names each one;
@@ -166,7 +166,7 @@ function sealedKeys(repoRoot: string, files: readonly string[], env: string, mem
 }
 
 /**
- * The keys the Swarm deploy of environment `env` (`environments.<env>/<stack>.deploy`, R294, what `starci app stack render` writes into the override) hands each
+ * The keys the Swarm deploy of environment `env` (`environments.<env>/<stack>.deploy`, `stacks-deploy-config-invalid`, what `starci app stack render` writes into the override) hands each
  * service, by service and by the app its image is built from: `deploy.environment.<service>` values, setting names and the keys of its env files, and the
  * keys of each `deploy.secrets.grants` source (a source without `keys` grants its whole sealed member).
  */
@@ -289,7 +289,7 @@ function legacyFindings(repoRoot: string, files: readonly string[]): Finding[] {
   return findings;
 }
 
-/** The findings of R454 over the tracked tree `files` (app-relative, every tracked path) of the app root. */
+/** The findings of `db-databases-missing` over the tracked tree `files` (app-relative, every tracked path) of the app root. */
 export function databasesFindings({ repoRoot, files, repo }: { repoRoot: string; files: readonly string[]; repo: Repo }): Finding[] {
   const databases = (repo.databases as readonly DatabaseScope[] | undefined) ?? [];
   const sides = (repo.declaredSides as readonly string[] | undefined) ?? [];

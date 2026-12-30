@@ -1,5 +1,5 @@
 /**
- * `starci/no-important` (HFS R61 `FE_STYLE_TOKEN_ONLY`): no `!important`, in a declaration or on an `@apply`
+ * `starci/no-important` (HFS `fe-style-token-only` `FE_STYLE_TOKEN_ONLY`): no `!important`, in a declaration or on an `@apply`
  * utility (`!p-4`, `p-4!`).
  *
  * `!important` wins a specificity fight by making the next one unwinnable; it is how an override of the grammar's

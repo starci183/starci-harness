@@ -1,5 +1,5 @@
 /**
- * `starci/theme-layer-shape` (HFS R61 `FE_STYLE_TOKEN_ONLY`): `modules/brand/brand.css` is the app's theme, and it has
+ * `starci/theme-layer-shape` (HFS `fe-style-token-only` `FE_STYLE_TOKEN_ONLY`): `modules/brand/brand.css` is the app's theme, and it has
  * one shape.
  *
  * It is the only stylesheet where a raw colour or pixel value may be written, so it may hold nothing else: token

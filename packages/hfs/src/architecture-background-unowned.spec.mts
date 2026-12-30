@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { archFixture, runArch, findings } from './helpers/hfs-arch-fixture.mjs';
 
-// R46 BE_BACKGROUND_UNOWNED: background roles (processor, consumer, scheduler, saga, event-handler)
+// `be-background-unowned` BE_BACKGROUND_UNOWNED: background roles (processor, consumer, scheduler, saga, event-handler)
 // are composed ONLY by an app of kind `worker` (never `api`).
 
 const unowned = (report: Parameters<typeof findings>[0]) => findings(report, 'BE_BACKGROUND_UNOWNED');

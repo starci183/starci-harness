@@ -1,5 +1,5 @@
 /**
- * Twin tests for the projection laws (R161 `BE_PROJECTION_WRITE_OWNER`, R162 `BE_PROJECTION_SHAPE`).
+ * Twin tests for the projection laws (`be-projection-write-owner` `BE_PROJECTION_WRITE_OWNER`, `be-projection-shape` `BE_PROJECTION_SHAPE`).
  *
  *   node --test src/projections.spec.ts
  *

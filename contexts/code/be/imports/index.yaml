@@ -9,10 +9,10 @@ rows:
 why: A second or an oversized index is public surface nobody reviews, and a symbol nothing runs or unit-tests is surface nobody maintains.
 held:
   [
-    "no-folder-reexport: R30",
-    "no-self-module-alias: R30",
-    "no-relative-capability-escape: R30",
-    "owner-export-bypass: R30",
-    "dead-exports: R25",
-    "unused-symbol: R280, a dead enum member, queue constant, error code or catalog key"
+    "no-folder-reexport: `be-public-surface`",
+    "no-self-module-alias: `be-public-surface`",
+    "no-relative-capability-escape: `be-public-surface`",
+    "owner-export-bypass: `be-public-surface`",
+    "dead-exports: `unused-export`",
+    "unused-symbol: `unused-symbol`, a dead enum member, queue constant, error code or catalog key"
   ]

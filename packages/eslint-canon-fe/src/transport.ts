@@ -1,6 +1,6 @@
 /**
- * The rules that hold `contexts/code/fe/transport/` (HFS R50 `FE_TRANSPORT_OWNER`, R51 `FE_HTTP_STATUS_COLLAPSE`,
- * R52 `FE_WIRE_GENERATED`).
+ * The rules that hold `contexts/code/fe/transport/` (HFS `fe-transport-owner` `FE_TRANSPORT_OWNER`, `fe-http-status-collapse` `FE_HTTP_STATUS_COLLAPSE`,
+ * `fe-wire-generated` `FE_WIRE_GENERATED`).
  *
  * ONE WIRE, ONE VOCABULARY. A front end talks to its back end only through its API layer, `modules/api` (HFS slot
  * `fe.modules.api`, or the shared api package `fe.package.api`): the auth and no-auth Apollo clients with their link chain are

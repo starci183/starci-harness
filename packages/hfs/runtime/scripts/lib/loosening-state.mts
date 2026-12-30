@@ -1,4 +1,4 @@
-// loosening-state.mts - the state-based loosening check: does the tree, as it stands, hold a gate weaker than the canon says? (R303.)
+// loosening-state.mts - the state-based loosening check: does the tree, as it stands, hold a gate weaker than the canon says? (`bypass-marker`.)
 // The history of the tree is never read: a deleted file, a re-pointed row or reworded text
 // cannot be a loosening, and a loosening that stands cannot be hidden by when it was written. The check is red on
 //   bypass          an inline disable, a type-check escape, a Sonar or coverage ignore, a skipped or focused test, a failure swallowed in a script,
@@ -20,6 +20,7 @@
 // the fixtures and the vendored copy are pinned by digest in knowledge/hfs/design-truths.pins.yaml: an edit is red until the same commit records its
 // new digest there, so it shows in review. The library is pure: the caller hands the tracked files, a reader, the canon's derivations and the pins.
 import { bypassFileKind, bypassesIn } from './bypass-markers.mjs';
+import { loadRuleCatalog, type RuleCatalog } from '../hfs/rule-catalog.mjs';
 import { LIST, configKindOf, configRecords, coreOf, exceptionEntries, isAnyDepth, isExceptionFile, maybeTsconfig } from './loosening-config.mjs';
 import type { ConfigKind, ListRecord, NumberRecord, SettingRecord } from './loosening-config.mjs';
 import { braceVariants, globExpression } from './glob.mjs';
@@ -75,10 +76,11 @@ const MANIFEST = 'knowledge/hfs/design-truths.yaml';
 const LISTS = new Set<string>(Object.values(LIST));
 const RELAXING: Readonly<Record<string, string>> = Object.freeze({ require_ci_to_pass: 'false', informational: 'true', passWithNoTests: 'true', requireCi: 'false', if_ci_failed: 'success', status: 'off', 'sonar.qualitygate.wait': 'false', 'yaml-alias': 'true' });
 
-/** What a citation names: an hfs rule (R303) or the file of a truth (contexts/code/shared/loosening/wrong-rule.yaml). */
-const RULE_NAME = /^(?:R\d+|contexts(?:\/[a-z0-9][a-z0-9.-]*)+\.yaml)$/;
+/** What a citation names: an hfs rule (`bypass-marker`) or the file of a truth (contexts/code/shared/loosening/wrong-rule.yaml). */
+let catalog: RuleCatalog | undefined;
+const namesRule = (name: string): boolean => /^contexts(?:\/[a-z0-9][a-z0-9.-]*)+\.yaml$/.test(name) || (catalog ??= loadRuleCatalog()).rule(name) !== null;
 /** True for the one citation form, `cite: {rule: <rule>}`, and nothing beside the rule. */
-const citesRule = (cite: TruthsDocument): boolean => cite !== null && typeof cite === 'object' && Object.keys(cite).length === 1 && typeof cite.rule === 'string' && RULE_NAME.test(cite.rule);
+const citesRule = (cite: TruthsDocument): boolean => cite !== null && typeof cite === 'object' && Object.keys(cite).length === 1 && typeof cite.rule === 'string' && namesRule(cite.rule);
 /** The file globs an allowance names: one string or a list of them. */
 function globsOf(value: unknown): string[] {
   const globs: string[] = [];

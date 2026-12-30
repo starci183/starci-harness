@@ -224,5 +224,5 @@ test('every reader of a managed CI file reads the declaration: the render of a d
   fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), ciDeclaration(''));
   git('add', '-A');
   assert.equal(staged(), 3, `staged with nothing declared, each idled job is refused at the commit`);
-  assert.deepEqual(judged(), ['CI_DECLARATION_DRIFT', 'CI_DECLARATION_DRIFT', 'HFS_AUDIT_STEP_MISSING', 'HFS_BYPASS_MARKER', 'HFS_BYPASS_MARKER', 'HFS_BYPASS_MARKER', 'HFS_CI_MISSING_CANON'], `with nothing declared the same file is refused by each`);
+  assert.deepEqual(judged(), ['CI_DECLARATION_DRIFT', 'CI_DECLARATION_DRIFT', 'HFS_AUDIT_STEP_MISSING', 'HFS_BYPASS_MARKER', 'HFS_BYPASS_MARKER', 'HFS_BYPASS_MARKER', 'HFS_CI_LINT_GATE_MISSING'], `with nothing declared the same file is refused by each`);
 });

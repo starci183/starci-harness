@@ -17,7 +17,7 @@ using (source like 'client:%' and request_fingerprint is not null and outcome is
 
 grant update, delete on table public.inbox to @@appRole@@;
 
--- The client claim, its saved outcome and the bounded retention sweep, called through callDbFunction of platform/database (R334).
+-- The client claim, its saved outcome and the bounded retention sweep, called through callDbFunction of platform/database (`be-persistence-no-raw-sql`).
 -- A conflicting claim locks the existing row and returns its committed fingerprint and outcome after the winner commits.
 create function public.inbox_claim_client(p_source text, p_event_id text, p_fingerprint varchar, p_claimed_at timestamptz)
 returns table (request_fingerprint varchar, outcome jsonb, incomplete boolean)

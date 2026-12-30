@@ -1,5 +1,5 @@
 /**
- * `starci/fragment-scope` (HFS R61 `FE_STYLE_TOKEN_ONLY`): a Fragment stylesheet styles its own region and nothing else.
+ * `starci/fragment-scope` (HFS `fe-style-token-only` `FE_STYLE_TOKEN_ONLY`): a Fragment stylesheet styles its own region and nothing else.
  *
  * A Fragment region (`<Fragment reason>` of `@starci/grammar`) is the app's own place, so its CSS is the app's own: the look rules
  * (`token-only`, `raw-brand-value`, `no-class-selector`, `spacing-scale`, `radius-role`, `breakpoint-scale`, `no-apply-raw`) do not run on it. The

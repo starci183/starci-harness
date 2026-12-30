@@ -1,8 +1,8 @@
 // hfs-path-findings.mjs - the per-path judgements of the slot manifest: what a tracked path is. One function, two surfaces: `starci app check`
 // (checkRepo) runs it over the tracked tree and keeps the findings that have no TypeScript file to sit on; the lint canon's project graph
 // (scripts/hfs/project-graph.mjs) runs it over the same tree and serves the findings on a TypeScript file as ESLint reports.
-//   HFS_SLOT_UNDECLARED / HFS_SLOT_AMBIGUOUS / HFS_SLOT_NOT_ENABLED / HFS_FORBIDDEN_PRESENT / HFS_TOOL_CONFIG_LOCAL / HFS_TRACKED_MUST_BE_IGNORED (R01, R16)
-//   BE_SOURCE_FORM (R89, the file name), BE_SPEC_PLACEMENT (R102)
+//   HFS_SLOT_UNDECLARED / HFS_SLOT_AMBIGUOUS / HFS_SLOT_NOT_ENABLED / HFS_FORBIDDEN_PRESENT / HFS_TOOL_CONFIG_LOCAL / HFS_TRACKED_MUST_BE_IGNORED (`slot-undeclared`, `tool-config-local`)
+//   BE_SOURCE_FORM (`be-source-form`, the file name), BE_SPEC_PLACEMENT (`be-spec-placement`)
 import fs from 'node:fs';
 import path from 'node:path';
 import { allowsFile } from './allows.mjs';
@@ -81,7 +81,7 @@ function sourceFormFinding(file: string, { c, base, suffixes, bannedSuffixes }: 
 }
 
 /**
- * BE_SOURCE_FORM (R89): every tracked src/ or apps/ TypeScript file of a back end is index.ts, main.ts, the one file a file
+ * BE_SOURCE_FORM (`be-source-form`): every tracked src/ or apps/ TypeScript file of a back end is index.ts, main.ts, the one file a file
  * slot names by its path (the entity registry src/modules/platform/database/entities.ts), the matching <app>.env.ts explicitly admitted by its app slot, or <kebab-name>.<suffix>.ts with <suffix> in the closed vocabulary ruleParams.be.suffixes (a name such
  * as order.service.spec.ts keeps its inner words kebab-case). A suffix of ruleParams.be.bannedSuffixes anywhere in the
  * name is refused by name. Paths no slot owns are HFS_SLOT_UNDECLARED's, not this code's.
@@ -126,7 +126,7 @@ function pathStatusFinding(file: string, resolver: Resolver): PathFinding | null
   return null;
 }
 
-/** The one finding of a repository that still has the retired Work folder (R212): `at` is the folder, its message the command that moves it. */
+/** The one finding of a repository that still has the retired Work folder (`starciwork-forbidden`): `at` is the folder, its message the command that moves it. */
 export const legacyWorkFinding = (at: string = LEGACY_WORK_DIR): PathFinding => ({ code: LEGACY_WORK_CODE, level: 'error', path: at, message: legacyWorkMessage(at) });
 
 /** A local leftover of the retired folder no commit holds (evidence of an old run, a folder a checkout kept): the same one finding. */

@@ -6,5 +6,5 @@ rows:
     then: 'the outer `describe` is the class, the inner one the method, each `it` an English sentence: `"reads nothing when membership is refused"`'
   - { when: waiting in an integration spec, then: "`waitFor` with a deadline, never a sleep" }
 why: A count of calls stays green when the result is wrong.
-held: [ "no-call-only-spec: R48", "spec-behavior-assertion: R281", "spec-exact-values: R281", "spec-no-skip: R48", "no-sleep-in-flow: R48" ]
+held: [ "no-call-only-spec: `be-spec-quality`", "spec-behavior-assertion: `be-spec-form-all-roles`", "spec-exact-values: `be-spec-form-all-roles`", "spec-no-skip: `be-spec-quality`", "no-sleep-in-flow: `be-spec-quality`" ]
 see: [ code/shared/loosening/no-suppression ]

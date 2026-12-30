@@ -15,5 +15,5 @@ rows:
   - { when: "`@starci/seed`", then: "`integrations/seed`, whose adapters read only through platform" }
   - { when: "`@starci/kubernetes`", then: "`integrations/kubernetes` owns the client and registers the package" }
   - { when: "`@starci/ai-router`", then: "`integrations/ai-gateway` owns the gateway" }
-held: [ "package-use: R212",  "infra-import-owner: R328", "third-party-import-owner: R279" ]
+held: [ "package-use: `starciwork-forbidden`",  "infra-import-owner: `be-auth-passport-owner`", "third-party-import-owner: `be-third-party-owner`" ]
 see: [ code/be/api-auth/sign-in, code/be/event-bus/transport, code/be/jobs/own-platform, code/be/monitor/start, project/data/store-adapters ]

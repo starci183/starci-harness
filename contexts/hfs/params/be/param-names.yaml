@@ -1,6 +1,6 @@
 ask: Which paramNames parameters do the be rules read?
 data:
-  # R85 BE_RAW_INJECT injected-param-name: the names of the ports every class injects the same way (BE-CONVENTION 1.6: the parameter name
+  # `be-raw-inject` BE_RAW_INJECT injected-param-name: the names of the ports every class injects the same way (BE-CONVENTION 1.6: the parameter name
   # is the camelCase of the port). An entry matches a constructor parameter that carries an injector and is annotated with a type
   # declared outside the owner (a package, platform/* or integrations/*): `type` is the exact declared name, `typeSuffix` the end of
   # it. The parameter is named one of `names`, or ends in `nameSuffix` when the entry has one (`orderEntityManager` for a class that

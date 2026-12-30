@@ -1,4 +1,4 @@
-// R280: declarations are not consumers. Error-kind maps, message catalogs, imports,
+// `unused-symbol`: declarations are not consumers. Error-kind maps, message catalogs, imports,
 // re-exports and tests do not keep an otherwise unused value alive.
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -297,7 +297,7 @@ function jsonCandidates(state: Parsed, files: string[]) {
   }
 }
 
-/** R106's rule for a translator handed in without its namespace: a key is read when a string equals any tail of its dotted path. */
+/** `fe-i18n-keys`'s rule for a translator handed in without its namespace: a key is read when a string equals any tail of its dotted path. */
 function looseRead(state: Parsed, name: string) {
   const segments = name.split('.');
   return segments.some((_: Parsed, index: number) => state.looseReads.has(segments.slice(index).join('.')));

@@ -79,7 +79,7 @@ const APP: Record<string, string> = {
       ['FE_GLOBALS_NOT_ONE', 'apps/web/src/app/[locale]/(site)/site.css'],
       ['FE_GLOBALS_NOT_ONE', 'apps/web/src/modules/brand/index.ts'],
     ]);
-    assert.match(findings[0]?.message ?? '', /R446/u);
+    assert.match(findings[0]?.message ?? '', /fe-globals-not-one/u);
   });
 
   test(`FE_GLOBALS_NOT_ONE: a Fragment stylesheet is no second global sheet; any other extra stylesheet still is`, () => {
@@ -116,7 +116,7 @@ const APP: Record<string, string> = {
       ['FE_STATE_PAGE_NOT_SHARED', 'apps/web/src/app/global-error.tsx', 'error'],
       ['FE_STATE_PAGE_NOT_SHARED', 'apps/web/src/app/[locale]/(pages)/not-found.tsx', 'not-found'],
     ]);
-    assert.match(findings[0]?.message ?? '', /R447/u);
+    assert.match(findings[0]?.message ?? '', /fe-state-page-not-shared/u);
   });
 
   test(`FE_STATE_PAGE_NOT_SHARED: a failure's page draws no picture, and boundaries that reach it through different files still share it`, () => {
@@ -187,7 +187,7 @@ test('FE_BRAND_CANVAS_LITERAL: a canvas generator holds no colour; the kit copy 
     ['FE_BRAND_CANVAS_LITERAL', '.starcistacks/canvas/gen/30-named.mjs'],
     ['FE_BRAND_CANVAS_LITERAL', '.starcistacks/canvas/gen/40-class.mjs'],
   ]);
-  assert.match(findings[0]?.message ?? '', /R445/u);
+  assert.match(findings[0]?.message ?? '', /fe-brand-not-one/u);
   assert.equal(canvasBrandFindings({ repoRoot: root, repo: APP_ROOT, isRoot: false, all: files }).length, 0);
   assert.equal(canvasBrandFindings({ repoRoot: root, repo: APP_ROOT, isRoot: true, all: files, inScope: () => false }).length, 0);
   assert.equal(firstColorLiteral('const a = "rgb(0 0 0)"')?.line, 1);

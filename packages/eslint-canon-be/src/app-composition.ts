@@ -1,6 +1,6 @@
 /**
- * The rules that hold the composition files of a back-end app (catalog R246
- * `BE_APP_COMPOSITION_BUDGET` and R289 `BE_APP_ENV_REQUIRED`). An app's `src/` holds five roles, named by the entries of its `be.app.*` slot (`lib/app-roles.mjs`):
+ * The rules that hold the composition files of a back-end app (catalog `be-app-composition-budget`
+ * `BE_APP_COMPOSITION_BUDGET` and `be-app-env-required` `BE_APP_ENV_REQUIRED`). An app's `src/` holds five roles, named by the entries of its `be.app.*` slot (`lib/app-roles.mjs`):
  * `main.ts`, `app.module.ts`, `<app>.env.ts`, `<app>.options.ts` and the composition groups `compose/<area>.ts`.
  *
  *   - `app-file-budget` (`BE_APP_COMPOSITION_BUDGET`) holds each composition file to the line budget its app slot names
@@ -59,7 +59,7 @@ const appEnvNames = (filename: string, role: string): { file: string; reader: st
     return { file: `${root}/${app}.env.ts`, reader: `read${pascal}Env` }
 }
 
-/** R289: the typed app env reader owns parsing; main acquires one source and delegates once. */
+/** `be-app-env-required`: the typed app env reader owns parsing; main acquires one source and delegates once. */
 export const appEnvRequired: RuleModule = {
     meta: {
         type: "problem",

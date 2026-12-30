@@ -22,7 +22,7 @@ test("every rule this law declares is exported under its published name", () => 
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule?.meta && rule.create, `${name} is not a rule`)
 })
 
-test("R70: an outbound HTTP call states how long it may take", () => {
+test("`be-http-timeout`: an outbound HTTP call states how long it may take", () => {
   assert.doesNotThrow(() => { tester.run("http-needs-timeout", httpNeedsTimeout, {
     valid: [...withHfs([
       { filename: SRC, code: "function local(fetch: (key: string) => string) { return fetch('key') }" },
@@ -95,7 +95,7 @@ test("R70: an outbound HTTP call states how long it may take", () => {
   }) })
 })
 
-test("R76: JSON.parse of outside text fails inside a guard", () => {
+test("`be-json-parse-unguarded`: JSON.parse of outside text fails inside a guard", () => {
   assert.doesNotThrow(() => { tester.run("json-parse-needs-guard", jsonParseNeedsGuard, {
     valid: [
       { filename: SRC, code: "function read(text: string) { try { return JSON.parse(text) } catch (error) { return null } }" },
@@ -120,63 +120,63 @@ test("R76: JSON.parse of outside text fails inside a guard", () => {
 const RETRY_SRC = at("src/modules/platform/retry/retry.service.ts")
 const HELPER = 'import { hold, label, Napper } from "@modules/domain/order/order.pause.policy"\nimport { pause } from "@modules/platform/retry/retry.service"\n'
 
-test("R81: a loop that catches an error and waits goes through platform/retry", () => {
+test("`be-hand-rolled-retry`: a loop that catches an error and waits goes through platform/retry", () => {
   assert.doesNotThrow(() => { tester.run("no-hand-rolled-retry", noHandRolledRetry, {
     valid: [
       // a polling loop with no catch is not a retry
-      { name: "r81 1", filename: SRC, code: `${HELPER}while (!isReady()) { await hold(POLL_MS) }` },
+      { name: "be-hand-rolled-retry 1", filename: SRC, code: `${HELPER}while (!isReady()) { await hold(POLL_MS) }` },
       // a catch with no wait just handles the error once, even when a call is named like a delay
-      { name: "r81 2", filename: SRC, code: "for (const id of ids) { try { run(id) } catch (error) { report(error) } }" },
-      { name: "r81 3", filename: SRC, code: "for (const id of ids) { try { await sleep(id) } catch (error) { report(error) } }" },
+      { name: "be-hand-rolled-retry 2", filename: SRC, code: "for (const id of ids) { try { run(id) } catch (error) { report(error) } }" },
+      { name: "be-hand-rolled-retry 3", filename: SRC, code: "for (const id of ids) { try { await sleep(id) } catch (error) { report(error) } }" },
       // a helper that does not wait is not a wait, whatever its name says
-      { name: "r81 4", filename: SRC, code: `${HELPER}for (const id of ids) { try { run(id) } catch (error) { report(label(id)) } }` },
+      { name: "be-hand-rolled-retry 4", filename: SRC, code: `${HELPER}for (const id of ids) { try { run(id) } catch (error) { report(label(id)) } }` },
       // the wait of the platform/retry owner is the sanctioned one
       { filename: SRC, code: `${HELPER}for (const id of ids) { try { run(id) } catch (error) { await pause(1) } }`, name: "sanctioned pause" },
       // the shared helper itself may loop, catch and wait
-      { name: "r81 6", filename: RETRY_SRC, code: "for (let i = 0; i < max; i++) { try { return await fn() } catch (e) { await new Promise((resolve) => setTimeout(resolve, 5)) } }" },
+      { name: "be-hand-rolled-retry 6", filename: RETRY_SRC, code: "for (let i = 0; i < max; i++) { try { return await fn() } catch (e) { await new Promise((resolve) => setTimeout(resolve, 5)) } }" },
       // a timer in a nested function of a loop with no catch
-      { name: "r81 7", filename: SRC, code: "for (const id of ids) { setTimeout(() => run(id), 5) }" },
+      { name: "be-hand-rolled-retry 7", filename: SRC, code: "for (const id of ids) { setTimeout(() => run(id), 5) }" },
     ],
     invalid: [
       // the wait is a global timer inside a promise executor
       {
-        name: "r81 8", filename: SRC,
+        name: "be-hand-rolled-retry 8", filename: SRC,
         code: "while (true) { try { return await fn() } catch (e) { await new Promise((resolve) => setTimeout(resolve, delayMs)) } }",
         errors: [{ messageId: "handRolled" }],
       },
       // the wait is a function declared elsewhere under an unremarkable name: judged by its body, not its name
       {
-        name: "r81 9", filename: SRC,
+        name: "be-hand-rolled-retry 9", filename: SRC,
         code: `${HELPER}for (let i = 0; i < max; i++) { try { return await fn() } catch (e) { await hold(backoffMs(i)) } }`,
         errors: [{ messageId: "handRolled" }],
       },
       // a method that waits
       {
-        name: "r81 10", filename: SRC,
+        name: "be-hand-rolled-retry 10", filename: SRC,
         code: `${HELPER}const napper = new Napper()\ndo { try { return await fn() } catch (e) { await napper.rest(5) } } while (attempts++ < max)`,
         errors: [{ messageId: "handRolled" }],
       },
       // a local helper that waits
       {
-        name: "r81 11", filename: SRC,
+        name: "be-hand-rolled-retry 11", filename: SRC,
         code: "const nap = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))\nfor (const id of ids) { try { await run(id) } catch (e) { await nap(5) } }",
         errors: [{ messageId: "handRolled" }],
       },
       // a timers/promises import under any local name
       {
-        name: "r81 12", filename: SRC,
+        name: "be-hand-rolled-retry 12", filename: SRC,
         code: "import { setTimeout as later } from 'node:timers/promises'\nwhile (true) { try { return await fn() } catch (e) { await later(50) } }",
         errors: [{ messageId: "handRolled" }],
       },
       // the catch is a promise `.catch`
       {
-        name: "r81 13", filename: SRC,
+        name: "be-hand-rolled-retry 13", filename: SRC,
         code: `${HELPER}declare const run: (id: string) => Promise<void>\nfor (const id of ids) { await run(id).catch(() => undefined)\n await hold(5) }`,
         errors: [{ messageId: "handRolled" }],
       },
       // for-of loops retry too, and specs are not exempt
       {
-        name: "r81 14", filename: SPEC,
+        name: "be-hand-rolled-retry 14", filename: SPEC,
         code: `${HELPER}for (const attempt of attempts) { try { return await fn() } catch (e) { await hold(attempt) } }`,
         errors: [{ messageId: "handRolled" }],
       },

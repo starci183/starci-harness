@@ -5,15 +5,15 @@ import { isProductSource } from "./shared/scope.ts"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 import type { Context, Node } from "./lib/types.ts"
 /**
- * The card laws (HFS R355 `FE_SURFACE_CARD_KIND`, R366 `FE_LABEL_IN_GRID`): a `SurfaceCard` is one component with a `kind`,
+ * The card laws (HFS `fe-surface-card-kind` `FE_SURFACE_CARD_KIND`, `fe-label-in-grid` `FE_LABEL_IN_GRID`): a `SurfaceCard` is one component with a `kind`,
  * and what a kind draws is not drawn by hand around it.
  *
- * R355. A card of the default `body` kind holds copy and controls: one object. It does not hold the things a kind draws for it or a
+ * `fe-surface-card-kind`. A card of the default `body` kind holds copy and controls: one object. It does not hold the things a kind draws for it or a
  * `Section` draws around a collection: a hand-built list (`ul`, `ol`, `li`), a divider, a `SectionHeader` or a `Heading` standing as a second title
  * (the card has a `label`). Rows are a `Section kind="list"` (a list is never a card), key figures `Section kind="figures"`, a filter or search row
  * the `filter` of a `Section`, a band of commands the card's `actions`.
  *
- * R366. A card with a `label` heads a section; a peer you recognise and open is a `kind="tile"` and names itself inside. A
+ * `fe-label-in-grid`. A card with a `label` heads a section; a peer you recognise and open is a `kind="tile"` and names itself inside. A
  * labelled card repeated in a `Grid kind="cards"` (two or more, or one written in a `.map`) is a tile drawn with the wrong
  * anatomy.
  *
@@ -116,7 +116,7 @@ const HAND_COMPONENTS = new Map<string, string>([
 export const surfaceCardKind: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R355: a SurfaceCard of the body kind holds no hand list, no Divider and no SectionHeader or Heading." },
+    docs: { description: "`fe-surface-card-kind`: a SurfaceCard of the body kind holds no hand list, no Divider and no SectionHeader or Heading." },
     schema: [],
     messages: {
       list: "`<{{element}}>` is a hand-built list in a `body` card. Rows are `<Section kind=\"list\" items={...} empty={...} />` (its `filter` holds a filter or search), which draws every row the same way, flat.",
@@ -152,7 +152,7 @@ export const surfaceCardKind: Rule.RuleModule = defineRule({
 export const noLabelInGrid: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R366: a labelled SurfaceCard repeated in a Grid kind=\"cards\" is a tile: it names itself inside." },
+    docs: { description: "`fe-label-in-grid`: a labelled SurfaceCard repeated in a Grid kind=\"cards\" is a tile: it names itself inside." },
     schema: [],
     messages: {
       tile: "A card with a `label` repeated in a `Grid kind=\"cards\"`: the label sits outside the material, so the grid reads as headings over boxes. A peer you recognise and open is `<SurfaceCard kind=\"tile\" name mark description badge action />`, named inside beside its mark. Comparing a fact across peers is a `Section kind=\"list\"` or a `Section` holding a `DataTable`.",
@@ -184,7 +184,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "no-label-in-grid": noLabelInGrid,
 }
 
-defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/R355.yaml")
+defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-surface-card-kind.yaml")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

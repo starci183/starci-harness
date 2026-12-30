@@ -1,5 +1,5 @@
 // proves: HFS_IMAGE_INPUT_MISSING
-// image-inputs.spec.mts - R461 (scripts/hfs/rules/image-inputs.mts): the COPY set of an image covers what its build reads. A Dockerfile that leaves out a workspace its
+// image-inputs.spec.mts - `image-input-missing` (scripts/hfs/rules/image-inputs.mts): the COPY set of an image covers what its build reads. A Dockerfile that leaves out a workspace its
 // build needs (a dependency, a turbo filter, an import), a file a script or a tsconfig reads, turbo.json or a canon root input is refused with the file named; the
 // complete set passes; a file the .dockerignore leaves out on purpose (a test, an excluded entry's fixture) is never asked for.
 import { test } from 'node:test';
@@ -54,7 +54,7 @@ const dockerfile = (copies: readonly string[], run = 'RUN node_modules/.bin/turb
 
 const COMPLETE = ['COPY turbo.json hfs.json tsconfig.base.json ./', 'COPY statics/brand statics/brand', 'COPY packages/lib packages/lib', 'COPY apps/web apps/web'];
 
-/** The findings of R461 over a repository of `SOURCES` plus `extra`, every file tracked. */
+/** The findings of `image-input-missing` over a repository of `SOURCES` plus `extra`, every file tracked. */
 function judge(t: TestContext, extra: Record<string, string>) {
   const root = mkdtemp(t, 'starci-image-inputs-');
   const files = { ...SOURCES, ...extra };

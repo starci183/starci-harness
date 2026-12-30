@@ -1,5 +1,5 @@
 /**
- * Spacing is the Grammar's (HFS R350): an app names the relation between the blocks it places through a role prop
+ * Spacing is the Grammar's (HFS `fe-spacing-utility`): an app names the relation between the blocks it places through a role prop
  * (`<Stack gap="section">`, `<Cluster gap="inline">`, `<Grid kind="cards">`, `PaneSection`, `Page`), and the Grammar
  * resolves the role to its step. A padding, margin, gap or space utility in an app class string is a second owner of
  * a distance the Grammar already owns.
@@ -63,7 +63,7 @@ export const noSpacingUtility = defineRule({
     docs: { description: "Spacing is the Grammar's: an app names the relation through a role prop, never a spacing utility." },
     schema: [],
     messages: {
-      utility: "`{{cls}}` writes a distance the Grammar owns. Use {{instead}} (R350 `FE_SPACING_UTILITY`).",
+      utility: "`{{cls}}` writes a distance the Grammar owns. Use {{instead}} (`fe-spacing-utility` `FE_SPACING_UTILITY`).",
     },
   },
   create(context) {
@@ -77,5 +77,5 @@ export const noSpacingUtility = defineRule({
 /** The rules of the spacing law. */
 export const rules = { "no-spacing-utility": noSpacingUtility } satisfies Rules
 
-/** Every spacing utility in app source is an error (R350). */
+/** Every spacing utility in app source is an error (`fe-spacing-utility`). */
 export const recommended: Recommended = { "starci-fe/no-spacing-utility": "error" }

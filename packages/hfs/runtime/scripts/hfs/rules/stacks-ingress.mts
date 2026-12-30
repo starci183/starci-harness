@@ -1,4 +1,4 @@
-// R275 and R266: each Swarm environment has one declared, digest-pinned ingress, or declares that the ingress is an external shared stack
+// `stacks-ingress-invalid` and `stacks-secret-not-external`: each Swarm environment has one declared, digest-pinned ingress, or declares that the ingress is an external shared stack
 // (`ingress.external: { stack }` with `hosts`): then the stack renders no ingress of its own and publishes no port.
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { repositoryOf } from '../../lib/stack-services.mjs';

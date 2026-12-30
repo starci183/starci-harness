@@ -1,5 +1,5 @@
 // proves: BE_TEST_TOPOLOGY
-// R47 test-world-files, change data capture: a world that declares `stacks.debezium` needs `stacks.postgresql.logicalReplication: true`,
+// `be-test-topology` test-world-files, change data capture: a world that declares `stacks.debezium` needs `stacks.postgresql.logicalReplication: true`,
 // `stacks.redis` and the `debezium` service in the stack definition; the service is a stateful kind (`cdc`) no fake can stand for.
 import test from 'node:test';
 import type { TestContext } from 'node:test';

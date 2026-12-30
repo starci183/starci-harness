@@ -11,5 +11,5 @@ data: |
       if (!isRecord(answer.body) || answer.body.ok !== true) throw new TelegramError({ code: TelegramErrorCode.Rejected })
       return answer.body.result
   }
-held: [ "replacement-throw-carries-cause: R108", "no-secret-in-log: R71" ]
+held: [ "replacement-throw-carries-cause: `be-error-cause-dropped`", "no-secret-in-log: `be-log-secret`" ]
 see: [ code/be/error/catch ]

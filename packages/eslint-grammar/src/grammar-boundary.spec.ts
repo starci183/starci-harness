@@ -1,5 +1,5 @@
 /**
- * Twin tests for the grammar boundary (R62 family: the grammar owns the element).
+ * Twin tests for the grammar boundary (`fe-native-form-control` family: the grammar owns the element).
  *
  *   node --test src/grammar-boundary.spec.ts
  */

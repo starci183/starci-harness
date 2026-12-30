@@ -1,4 +1,4 @@
-// R311: the Vietnamese copy of an app reaches users as written. A message catalog (`<owner>.messages.ts` or a `vi.json` locale file)
+// `text-corrupt`: the Vietnamese copy of an app reaches users as written. A message catalog (`<owner>.messages.ts` or a `vi.json` locale file)
 // is valid UTF-8, and no `vi` string carries the mark of a lossy re-encode: a diacritic letter replaced by a literal `?`
 // (so a word reads as letters around a question mark) or by the U+FFFD replacement character.
 import { found, readText } from './read.mjs';

@@ -114,7 +114,7 @@ test('requireCi does not change the local gate: every CI row runs whether or not
   for (const row of ['app-check', 'audit', 'format-check', 'typecheck', 'build-be', 'lint', 'build-fe', 'test']) {
     assert.ok(gateNames(false).includes(row), row);
   }
-  for (const row of ['test-integration', 'test-e2e', 'test-contract']) assert.equal(gateNames(false).includes(row), false, `${row} runs on request only (R12), no default row`);
+  for (const row of ['test-integration', 'test-e2e', 'test-contract']) assert.equal(gateNames(false).includes(row), false, `${row} runs on request only (\`e2e-in-automatic-gate\`), no default row`);
 });
 
 test('the local gate has a row for every npm script step of the managed CI', () => {
@@ -127,7 +127,7 @@ test('the local gate has a row for every npm script step of the managed CI', () 
   for (const script of new Set(scriptSteps.filter((name) => name !== 'codegen' && name !== 'lint:fix'))) assert.ok(rows.has(`npm run ${script}`), `the gate has a row for npm run ${script}`);
 });
 
-test('no app has a test world row in its default gate: integration, e2e and contract run on request only (R12)', () => {
+test('no app has a test world row in its default gate: integration, e2e and contract run on request only (`e2e-in-automatic-gate`)', () => {
   const { 'test:e2e': removed, 'test:contract': alsoRemoved, ...withoutWorld } = SCRIPTS;
   assert.equal(typeof removed + typeof alsoRemoved, 'stringstring');
   for (const scripts of [SCRIPTS, withoutWorld]) {

@@ -17,5 +17,5 @@ rows:
       no message of an error holds one"
   - when: "who makes the project and holds its address, whether more of a person may go along, whether a release sends its source maps"
     then: "missing: ask the owner before the first event is sent; until then no source map leaves the build"
-held: [ "`fe-stack-allowlist`: R288", review ]
+held: [ "`fe-stack-allowlist`: `fe-stack-unlisted`", review ]
 see: [ package/stack/fe, every-task/see-running, code/fe/error/hard-stop ]

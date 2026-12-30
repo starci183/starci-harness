@@ -1,5 +1,5 @@
 /**
- * A module directive is the first statement of its module (HFS R369, `FE_DIRECTIVE_FIRST`).
+ * A module directive is the first statement of its module (HFS `fe-directive-first`, `FE_DIRECTIVE_FIRST`).
  *
  * `"use client"` and `"use server"` are directives only in the prologue, before any import or other statement. Below an import the string is an
  * expression statement that does nothing, Prettier wraps it as `("use client")`, and `next build` stops with "The 'use client' directive must be placed
@@ -14,7 +14,7 @@ const DIRECTIVES: ReadonlySet<string> = new Set(["use client", "use server"])
 export const directiveFirst = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R369: a 'use client' or 'use server' directive is the first statement of its module." },
+    docs: { description: "`fe-directive-first`: a 'use client' or 'use server' directive is the first statement of its module." },
     schema: [],
     messages: {
       misplaced:

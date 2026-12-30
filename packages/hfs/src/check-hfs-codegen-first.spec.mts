@@ -1,4 +1,4 @@
-// The app's wire types are generated before the hfs rules judge them (FE_WIRE_GENERATED, R52): the generated output is gitignored, so the first check in a fresh worktree
+// The app's wire types are generated before the hfs rules judge them (FE_WIRE_GENERATED, `fe-wire-generated`): the generated output is gitignored, so the first check in a fresh worktree
 // would be red for a tree whose code is right. The `prepare` step (cache/prepare.mts) runs the declared `codegen` when its stamp is
 // stale or an output is absent, skips it otherwise, and leaves a failed generation to the `types` step.
 import test from 'node:test';

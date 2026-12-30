@@ -10,4 +10,4 @@ rows:
   - { when: "it is a test that is no unit test, or data tests share", then: "`be/src/tests/`" }
   - { when: anything else, then: it has no place under `be/src` }
 why: Ownership decides the place.
-held: [ "slot-undeclared: R01", "slot-required-missing: R02", "monorepo: R145", "kind-unknown: R455", "kind-transport: R456" ]
+held: [ "slot-undeclared: `slot-undeclared`", "slot-required-missing: `slot-required-missing`", "monorepo: `mono-nest-projects`", "kind-unknown: `be-kind-unknown`", "kind-transport: `be-kind-transport`" ]

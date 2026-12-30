@@ -1,5 +1,5 @@
 /**
- * HFS check 4, dead code (contexts/hfs/rule R25, both profiles, errors in every gate):
+ * HFS check 4, dead code (contexts/hfs/rule `unused-export`, both profiles, errors in every gate):
  *   HFS_UNUSED_EXPORT  an export of an owner's public entry that no production file outside the owner imports is dead.
  *   HFS_UNUSED_FILE    a production source file that no root reaches is dead. Roots: the files an app slot requires
  *                      (main.ts, app.module.ts), every route file (slot tier `route`), the public entry of every package,
@@ -389,7 +389,7 @@ const addSiblingEntryUses = (context: DeadAnalysis, publicEntry: string, declare
 };
 
 /**
- * Names a shipped capability exports for a rule to send code to, before any code does: `input-bounded` (R42) asks a free-form object for `MaxJsonBytes`
+ * Names a shipped capability exports for a rule to send code to, before any code does: `input-bounded` (`be-input-bounded`) asks a free-form object for `MaxJsonBytes`
  * of platform/graphql, so an app that has no such field yet still carries it (templates/be/platform/graphql).
  */
 const STANDARD_EXPORTS: ReadonlyArray<{ root: string; name: string }> = [{ root: 'modules/platform/graphql', name: 'MaxJsonBytes' }];

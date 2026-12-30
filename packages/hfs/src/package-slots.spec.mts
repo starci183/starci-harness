@@ -1,6 +1,6 @@
 // proves: HFS_PACKAGE_SLOT_UNPLACED
 // proves: HFS_PACKAGE_SLOT_UNPLACED
-// A package's inner slots (contexts/lane/lint/package-slots.yaml, R382): the project declares them in ext/manifest.json (packages, by folder) and hfs holds the package's tree to
+// A package's inner slots (contexts/lane/lint/package-slots.yaml, `package-slot-unplaced`): the project declares them in ext/manifest.json (packages, by folder) and hfs holds the package's tree to
 // them as it holds the be and fe sides; a package's own slots.yaml is still read; its coverage follows the slots, every file measured at its coverage tier (contexts/code/be/test/coverage.yaml) but its barrels, its type files and the slots that opt
 // out with a reason.
 import test from 'node:test';
@@ -41,7 +41,7 @@ test('a package slot manifest is enforced like the side slots: a missing require
     [PACKAGE_SLOT_UNPLACED, 'packages/ui-kit/src/stray.ts'],
   ]);
   assert.match(packageSlotProblems('packages/ui-kit', manifest, TREE).find((problem) => problem.code === PACKAGE_SLOT_MISSING)?.message ?? '',
-    /packages\/ui-kit\/src\/blocks\/list\/ is a block of packages\/ui-kit\/slots\.yaml and lacks renderer\.tsx \(requires schema\.ts, renderer\.tsx, <id>\.spec\.ts\) \(R382\)/u);
+    /packages\/ui-kit\/src\/blocks\/list\/ is a block of packages\/ui-kit\/slots\.yaml and lacks renderer\.tsx \(requires schema\.ts, renderer\.tsx, <id>\.spec\.ts\) \(`package-slot-unplaced`\)/u);
   const open = readPackageSlots(MANIFEST.replace('slots:\n', 'closed: false\nslots:\n'));
   assert.ok(!packageSlotProblems('packages/ui-kit', open, TREE).some((problem) => problem.code === PACKAGE_SLOT_UNPLACED), 'closed: false leaves unplaced files alone');
 });
@@ -76,7 +76,7 @@ test('coverage follows the slots: a package with a manifest measures everything 
   assert.equal(measured('packages/sdk/src/workbench/view.ts'), true, 'a package without a manifest has no unmeasured folder: no folder name is known');
   assert.equal(measured('packages/sdk/src/index.ts'), false, 'its barrels stay unmeasured');
   const broken = packagesCoverage(['packages/ui-kit'], declaredPackageScopes(() => 'schema: nope\n'));
-  assert.equal(packageMeasuredBy(broken)('packages/ui-kit/src/client/api.ts'), true, 'an unreadable manifest opts nothing out (its finding is R382)');
+  assert.equal(packageMeasuredBy(broken)('packages/ui-kit/src/client/api.ts'), true, 'an unreadable manifest opts nothing out (its finding is `package-slot-unplaced`)');
 });
 
 function app(t: TestContext): { root: string; files: string[] } {

@@ -29,7 +29,7 @@ const fullApp = { hfs: 3, kind: 'app', project: 'fixture', sides: { be: { apps: 
 const liteApp = { ...fullApp };
 
 for (const ignored of [false, true]) {
-  test(`R06 warns about an ${ignored ? 'ignored' : 'unignored'} untracked secrets.env at the app root without making it an error`, t => {
+  test(`\`plaintext-secret\` warns about an ${ignored ? 'ignored' : 'unignored'} untracked secrets.env at the app root without making it an error`, t => {
     const root = tree(t, { '.gitignore': ignored ? 'secrets.env\n' : '' });
     execFileSync('git', ['init', '-q'], { cwd: root, stdio: 'ignore' });
     execFileSync('git', ['add', '.gitignore'], { cwd: root, stdio: 'ignore' });
@@ -48,7 +48,7 @@ for (const ignored of [false, true]) {
   });
 }
 
-test('R06 keeps a tracked secrets.env an error by path even when its content is empty, and never downgrades it in a fast check', t => {
+test('`plaintext-secret` keeps a tracked secrets.env an error by path even when its content is empty, and never downgrades it in a fast check', t => {
   const root = tree(t, { 'secrets.env': '' });
   execFileSync('git', ['init', '-q'], { cwd: root, stdio: 'ignore' });
   execFileSync('git', ['add', 'secrets.env'], { cwd: root, stdio: 'ignore' });
@@ -58,7 +58,7 @@ test('R06 keeps a tracked secrets.env an error by path even when its content is 
     assert.equal(finding?.path, 'secrets.env');
     assert.equal(finding?.level, 'error');
     assert.equal(finding?.slot, 'app.plaintext-env');
-    assert.deepEqual(result.findings.filter(item => item.level === 'warning' && item.code !== 'HFS_MASTER_PLAN_MISSING'), [], 'no warning beside the app-level Master Plan one (R449)');
+    assert.deepEqual(result.findings.filter(item => item.level === 'warning' && item.code !== 'HFS_MASTER_PLAN_MISSING'), [], 'no warning beside the app-level Master Plan one (`master-plan-invalid`)');
     const fast = checkRepo({ repoRoot: root, declaration, tree: false, only: [] });
     assert.deepEqual(fast.findings.filter(item => item.level === 'warning' && item.code !== 'HFS_MASTER_PLAN_MISSING'), []);
   }
@@ -82,7 +82,7 @@ test('HFS_SECRET_CUSTODY: root env/custody entries and sealed files outside the 
   assert.ok(findings.every(item => item.code === 'HFS_SECRET_CUSTODY' && item.level === 'error'));
 });
 
-test('a root .env or .secrets/ file is refused once: R06 owns the path, the custody rule adds no second finding', t => {
+test('a root .env or .secrets/ file is refused once: `plaintext-secret` owns the path, the custody rule adds no second finding', t => {
   const files = ['.env', '.secrets/ci.key'];
   const root = tree(t, Object.fromEntries(files.map(file => [file, 'fixture'])));
   const findings = sealedSecretFindings({ repoRoot: root, files, repo: app(), resolver });
@@ -128,7 +128,7 @@ export const injected='postgresql://app:\${DATABASE_PASSWORD}@db.invalid/product
   assert.deepEqual(sealedSecretCustodyFindings({ repoRoot: root, files, repo: fe() }), []);
 });
 
-test('the extended scanner emits one specific L17 finding instead of duplicate R06/L17 findings for a complete JWT', t => {
+test('the extended scanner emits one specific L17 finding instead of duplicate `plaintext-secret`/L17 findings for a complete JWT', t => {
   const file = 'db/config.ts';
   const root = tree(t, { [file]: `export const copied = '${jwtFixture}'\n` });
   const found = sealedSecretFindings({ repoRoot: root, files: [file], repo: app(), resolver });

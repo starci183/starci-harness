@@ -10,7 +10,7 @@ import { cliPackageName, packageVersion } from "../../shared/cli-package.js"
  * `starci app data-standard init [--adapter]`: makes the folder a seed-standard copy repository (contexts/project/data/seed-copies.yaml)
  * that cannot exist without its guard: `.gitattributes` (`* -text`, as the git driver of @starci/seed writes it), an empty plain
  * `manifest.json` (`starci/data-manifest`, exactly what the driver renders for no entry), the commit hook `.githooks/pre-commit` and the CI
- * workflow `.github/workflows/seed-standard.yml`, each running `starci app check --staged` (R400; R434), with `core.hooksPath` set to
+ * workflow `.github/workflows/seed-standard.yml`, each running `starci app check --staged` (`data-in-code`; `data-adapter-drift`), with `core.hooksPath` set to
  * `.githooks`. `--adapter` adds `raw/README.md` and an `adapter/` (package.json pinning @starci/seed, tsconfig.json, `main.ts` and a
  * `convert.ts` stub that turns `raw/*.md` into records), so authored material lives in raw/ and the committed layout is the adapter's output.
  * A file that exists is kept, never overwritten, and listed; `--force` rewrites the managed files.
@@ -18,7 +18,7 @@ import { cliPackageName, packageVersion } from "../../shared/cli-package.js"
 
 /** The @starci/seed an adapter pins: the version whose git entry exports `renderStandard` and `runStandardAdapter` (contexts/package/stack/pins.yaml). */
 export const SEED_PIN = "0.3.5"
-/** The commit hook and workflow paths R434 checks for, and the guard each runs. */
+/** The commit hook and workflow paths `data-adapter-drift` checks for, and the guard each runs. */
 export const STANDARD_HOOK = ".githooks/pre-commit"
 export const STANDARD_WORKFLOW = ".github/workflows/seed-standard.yml"
 export const STANDARD_GUARD = "starci app check --staged"
@@ -48,15 +48,15 @@ export const emptyManifest = (name: string, project: string): string =>
     )}\n`
 
 const HOOK = `#!/bin/sh
-# The commit hook of a seed-standard copy repository, written by \`starci app data-standard init\`: the data guard of R400 and, with an
-# adapter/, the drift check of R434 (the adapter re-run over raw/ as the index holds it). It fails closed: no starci, no commit.
+# The commit hook of a seed-standard copy repository, written by \`starci app data-standard init\`: the data guard of \`data-in-code\` and, with an
+# adapter/, the drift check of \`data-adapter-drift\` (the adapter re-run over raw/ as the index holds it). It fails closed: no starci, no commit.
 if [ -x adapter/node_modules/.bin/starci ]; then
   exec adapter/node_modules/.bin/${STANDARD_GUARD}
 fi
 exec ${STANDARD_GUARD}
 `
 
-const workflow = (cli: string, version: string): string => `# The CI of a seed-standard copy repository, written by \`starci app data-standard init\`: the same guard as the commit hook (R400, R434),
+const workflow = (cli: string, version: string): string => `# The CI of a seed-standard copy repository, written by \`starci app data-standard init\`: the same guard as the commit hook (\`data-in-code\`, \`data-adapter-drift\`),
 # over the commit as pushed, so a commit made without the hook is judged too.
 name: seed-standard
 on:
@@ -86,7 +86,7 @@ What people author for this standard: Markdown, YAML, code, images, in any layou
 standard holds no secret); no file here exceeds 4 MiB, and raw/ counts toward the 500 MiB of the copy.
 
 \`adapter/\` turns it into the committed standard: \`node adapter/main.ts\` from the repository root rewrites manifest.json, data/, blobs/
-and index/. Never edit those by hand: the commit hook and CI re-run the adapter and refuse a commit whose output differs (R434).
+and index/. Never edit those by hand: the commit hook and CI re-run the adapter and refuse a commit whose output differs (\`data-adapter-drift\`).
 `
 
 const adapterPackage = (name: string, cli: string, version: string): string =>
@@ -125,7 +125,7 @@ const ADAPTER_TSCONFIG = `${JSON.stringify(
     2,
 )}\n`
 
-const ADAPTER_MAIN = `// The adapter's entry (R434): \`node adapter/main.ts\` from the repository root converts raw/ and renders the standard layout through the
+const ADAPTER_MAIN = `// The adapter's entry (\`data-adapter-drift\`): \`node adapter/main.ts\` from the repository root converts raw/ and renders the standard layout through the
 // git driver of @starci/seed. The commit hook and CI run it as \`node adapter/main.ts --raw <dir> --out <dir>\`.
 import { runStandardAdapter } from "@starci/seed/git"
 import { convert } from "./convert.ts"
@@ -195,7 +195,7 @@ export function initStandard(root: string, options: { readonly adapter: boolean;
     // `name` names the repository when the folder does not (a repository converted in place during its rename); it is validated, never the folder.
     const name = options.name ?? basename(root)
     if (!NAME.test(name)) throw new Refusal("DATA_COPY_NAME", `${name} is no seed-standard name: a standard's repository is <name>-seed-standard, lowercase kebab (contexts/project/data/copy-repository-name.yaml)${options.name === undefined ? "; a folder named otherwise takes --name <name>-seed-standard" : ""}`)
-    if (existsSync(join(root, "hfs.json"))) throw new Refusal("DATA_IN_CODE", `${root} holds hfs.json: a code project is never a copy repository (R400); init a standard in its own repository`)
+    if (existsSync(join(root, "hfs.json"))) throw new Refusal("DATA_IN_CODE", `${root} holds hfs.json: a code project is never a copy repository (\`data-in-code\`); init a standard in its own repository`)
     const project = name.slice(0, -"-seed-standard".length)
     const written: string[] = []
     const kept: string[] = []
@@ -218,7 +218,7 @@ export function initStandard(root: string, options: { readonly adapter: boolean;
 export const appDataStandardVerb = defineVerb({
     path: ["app", "data-standard"],
     summary:
-        "init a seed-standard copy repository (the folder, named <name>-seed-standard, or any folder with --name <name>-seed-standard): .gitattributes, an empty plain manifest.json, the commit hook .githooks/pre-commit (core.hooksPath set) and the CI workflow .github/workflows/seed-standard.yml, both running starci app check --staged (R400, R434); --adapter adds raw/README.md and an adapter/ (main.ts, a convert.ts stub, package.json pinning @starci/seed, tsconfig.json) whose output over raw/ the hook and CI compare byte for byte with the committed layout (HFS_DATA_ADAPTER_DRIFT); an existing file is kept unless --force",
+        "init a seed-standard copy repository (the folder, named <name>-seed-standard, or any folder with --name <name>-seed-standard): .gitattributes, an empty plain manifest.json, the commit hook .githooks/pre-commit (core.hooksPath set) and the CI workflow .github/workflows/seed-standard.yml, both running starci app check --staged (`data-in-code`, `data-adapter-drift`); --adapter adds raw/README.md and an adapter/ (main.ts, a convert.ts stub, package.json pinning @starci/seed, tsconfig.json) whose output over raw/ the hook and CI compare byte for byte with the committed layout (HFS_DATA_ADAPTER_DRIFT); an existing file is kept unless --force",
     effect: "local-write",
     roles: EVERYONE,
     schema: "starci/app-data-standard",

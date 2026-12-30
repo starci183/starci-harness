@@ -37,7 +37,7 @@
 //                                            Sonar Generic Issue Import document (engine ids starci-hfs, eslint, stylelint). --fix runs ESLint and stylelint with --fix before the
 //                                            check and is refused unless --gate lint is selected.
 //                                            --staged: the guard of the staged files alone (the managed files against their templates, managed/managed.mts, and managed/hygiene.mts: staged .starcistacks paths, the secrets
-//                                            guard, the bypass guard and the data guard (R400) over every staged file read from the index, a new back-end
+//                                            guard, the bypass guard and the data guard (`data-in-code`) over every staged file read from the index, a new back-end
 //                                            logic file staged without its unit spec); it takes no other flag.
 //                                            Every run is under the branch profile of the branch it judges (runtime/scripts/hfs/branch-profile.mts, `branches` of
 //                                            .starcistacks/application-stacks.yaml; contexts/lane/lint/branch-profile.yaml): a gate the profile reports runs and records,
@@ -749,14 +749,14 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
       });
     }
     if (selected.has('format')) bodies.set('format', async (step) => { await runFormatStep(appInput(session, step.execute), parts); return red(parts.format); });
-    // The project checks ext/manifest.json declares (R402) belong to the hfs gate, as the extension's hfs rules do: they run wherever its full form runs, as their own
+    // The project checks ext/manifest.json declares (`project-check-failed`) belong to the hfs gate, as the extension's hfs rules do: they run wherever its full form runs, as their own
     // step.
     if (selected.has('hfs') && modes.checks !== 'off') reader('checks', async (step) => {
       const parts = partsInTurn();
       const checked = await parts.of('project checks', () => runProjectChecks({ repoRoot, run: step.run, env: io.env, session, packagesLint }));
-      // The nivoos packages hfs.json declares (R436) are checked here too, as their own lines and their own code.
+      // The nivoos packages hfs.json declares (`nivoos-package-missing`) are checked here too, as their own lines and their own code.
       const nivoos = await parts.of('nivoos packages', () => runNivoosPackageChecks({ repoRoot, run: step.run, env: io.env, session }));
-      // The self-hosted distribution an app carries at its root (R453: charts/, terraform/, deploy/k3s/) is judged here too, when it tracks one.
+      // The self-hosted distribution an app carries at its root (`dist-check-failed`: charts/, terraform/, deploy/k3s/) is judged here too, when it tracks one.
       const distribution = await parts.of('distribution', () => runDistributionChecks({ repoRoot, tracked: session.index.paths, run: step.run, env: io.env, store: machineStore(repoRoot, io.env), fresh: session.decide('hfs').reason === '--fresh' }));
       parts.end();
       if (checked === undefined || nivoos === undefined || distribution === undefined) throw new Error('a child of the checks reached no verdict');
@@ -933,7 +933,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     const live = await liveStateFindings({ ctx: stackContext({ ...(io.stackIo ?? {}), cwd: repoRoot, env: io.env }), repoRoot });
     extra.push(...withWhy(live.findings as Dynamic[], readWhy(skillRoot, [...new Set(live.findings.map((finding) => finding.code))])));
     lines.push(...live.lines);
-    // The SOPS_AGE_KEY guard (R451): the identity this machine would take opens the dev members `stack up` needs. Never cached.
+    // The SOPS_AGE_KEY guard (`sops-recipients`): the identity this machine would take opens the dev members `stack up` needs. Never cached.
     const guarded = identityGuardFindings(repoRoot, io.env, { host: io.hostIdentity ?? null });
     if (guarded.length > 0) extra.push(...withWhy(guarded as Dynamic[], readWhy(skillRoot, ['HFS_SOPS_IDENTITY_MISMATCH'])));
   }

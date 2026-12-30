@@ -1,4 +1,4 @@
-/** Proofs for the webhook and realtime door laws R182-R186. */
+/** Proofs for the webhook and realtime door laws `be-webhook-shape`, `be-webhook-unverified`, `be-realtime-shape`, `be-realtime-writes`, `be-realtime-topic-scope`. */
 // proves: BE_WEBHOOK_SHAPE
 // proves: BE_WEBHOOK_SHAPE
 // proves: BE_WEBHOOK_UNVERIFIED

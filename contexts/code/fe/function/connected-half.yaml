@@ -7,5 +7,5 @@ rows:
   - { when: the read that decides the shape is loading, then: "the shape is that slot's placeholder's own, so no default shape is exported" }
   - { when: a page or layout owner, then: "the server-side twin of this (`code/fe/architecture/world-owner`)" }
 why: World access sits in one visible place per unit, and the twin it renders is the one an audit draws.
-held: ["connected-block-has-presentational-twin: R92", "use-client-only-at-boundary: R55", "unit-hook-budget: R65"]
+held: ["connected-block-has-presentational-twin: `fe-component-api`", "use-client-only-at-boundary: `fe-client-boundary`", "unit-hook-budget: `fe-size-and-state-budget`"]
 see: [code/fe/architecture/world-owner]

@@ -22,5 +22,5 @@ rows:
   - when: "something must always be there: a disclaimer, a signature, a link, a status line"
     then: code appends it after the answer; the model is never asked for it
 why: The parser checks a fixed shape, and a tail written by code is exact every time.
-held: [ "schema-place: R304", "schema-bounded: R305", "review: the chain" ]
+held: [ "schema-place: `be-schema-place`", "schema-bounded: `be-schema-bounded`", "review: the chain" ]
 see: [ code/be/ai/answer, code/be/typing/zod, code/be/error/catch, code/fe/realtime/door ]

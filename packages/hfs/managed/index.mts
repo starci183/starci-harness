@@ -292,7 +292,7 @@ export function trailingNewline(text: string): string {
  */
 export { DB_BASE_IMAGE };
 /**
- * The digest-pinned image of an app's declared Redis, in every environment that runs it (R212): the Docker Official redis as is (contexts/package/stack/pins.yaml
+ * The digest-pinned image of an app's declared Redis, in every environment that runs it (`starciwork-forbidden`): the Docker Official redis as is (contexts/package/stack/pins.yaml
  * images redis); the app's stack runs it with `--appendonly yes`.
  */
 export const REDIS_IMAGE = 'redis:7.4.11@sha256:c6eabf748fc7a61dbb5a705c78bcf3d6377b1127a97d0ce965c11c44ba46896f';
@@ -302,7 +302,7 @@ const redisDevText = (project: string): string => render(readBundled('app/packag
 /** The development scripts of an app's declared Redis (create once, then start and stop it), as a scripts object. */
 export const redisDevScripts = (project: string): Record<string, string> => JSON.parse(`{${redisDevText(project).trim().replace(/,$/, '')}}`);
 
-/** What the app's sync reads from the jest preset it installs for its be side: the Sonar exclusions ({ sonarExclusions }); every app installs it (R212). */
+/** What the app's sync reads from the jest preset it installs for its be side: the Sonar exclusions ({ sonarExclusions }); every app installs it (`starciwork-forbidden`). */
 export async function loadPresets(root: string): Promise<Presets> {
   const name = '@starci/jest-preset';
   const require = createRequire(path.join(root, 'package.json'));
@@ -633,7 +633,7 @@ const IMAGE_TEMPLATE: Readonly<Record<string, string>> = Object.freeze({ api: 'b
 
 /**
  * The Dockerfile of every declared app, [{ path, content }] (app-relative): written once by starci app scaffold from templates/<side>/image/<kind>
- * and then the app's own, judged by the docker rules (R187-R191). A Next image copies the fe packages only when the fe side opts into
+ * and then the app's own, judged by the docker rules (`docker-build-context`, `docker-stages`, `docker-entry`, `docker-base-pin`, `docker-secrets`). A Next image copies the fe packages only when the fe side opts into
  * them and the be contracts only when the fe side reads them and the back end holds them (`source.hasContracts`: a back end that emits no
  * contract has no be/contracts/, and a COPY of a missing folder fails the image build), so each COPY names a folder the app has.
  */
@@ -646,7 +646,7 @@ export function imageFiles(app: ResolvedApp, source?: Partial<Pick<AppSourceFact
   const beFolders = (app.sides.be.reads ?? []).map(folder => folder.replace(/\/$/, ''));
   const copyBeInputs = beFolders.map(folder => `COPY ${folder} ${folder}\n`).join('');
   // hfs.json marks the repository root, the only place a package may read a shared folder from, so every image build holds it, and statics/brand when the repository
-  // has it: the canon root inputs R461 (rules/image-inputs.mts) asks of every image that builds a workspace.
+  // has it: the canon root inputs `image-input-missing` (rules/image-inputs.mts) asks of every image that builds a workspace.
   const copyRootInputs = IMAGE_ROOT_INPUTS.filter(input => input === 'hfs.json' || source?.hasBrandStatics === true).map(input => `COPY ${input} ${input}\n`).join('');
   // Runtime inputs for the cli image: stack manifest, db migrations/bootstrap, and tracked SQL seed folders present on disk.
   const cliRuntimeInputs = [
@@ -740,7 +740,7 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
   const grammarLint = scope === 'fe' ? grammarLintFor(fe.grammar) : null;
   return {
     header: HEADER,
-    // The screenshot gallery (R395): its dev port is the base port + the offset, and the Vite version its package.json pins (ruleParams.gallery).
+    // The screenshot gallery (`app-gallery-missing`): its dev port is the base port + the offset, and the Vite version its package.json pins (ruleParams.gallery).
     galleryPort: String(galleryPort(source.stack?.basePort, galleryParams(manifest)) ?? ''),
     // The gallery's words follow the app's default locale (vi and en; en when none is declared or the locale has no table, gallery.mts GALLERY_LABELS).
     ...galleryTexts(source.defaultLocale, app.project, galleryPort(source.stack?.basePort, galleryParams(manifest)) ?? ''),
@@ -763,7 +763,7 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     dbBaseImage: DB_BASE_IMAGE,
     minioImage: STORAGE_IMAGE,
     mcImage: MC_IMAGE,
-    // An app's declared Redis (sides.be.backing, R212) runs in development as one container of its pinned image.
+    // An app's declared Redis (sides.be.backing, `starciwork-forbidden`) runs in development as one container of its pinned image.
     backingScripts: (app.sides.be.backing ?? []).includes('redis') ? redisDevText(app.project) : '',
     // turbo builds every fe app workspace; ^build (turbo.json) builds the packages each app imports first, and caches both. A project without fe
     // (contexts/project/shape/missing-side.yaml) has no fe build and no wire codegen (scripts/codegen.mts is rendered with fe only: managedWhenSides), and its typecheck and lint
@@ -793,7 +793,7 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     lcovReport: LCOV_REPORT,
     cpdExclusions: SONAR_CPD_EXCLUSIONS.join(','),
     ...ciWorkflowCommands(source, LCOV_REPORT, quality, { app, packages, rootPackages: moduleDirs.length > 0, runner: stack.runner }),
-    // The coverage scope measures exactly the source the unit run measures (R212).
+    // The coverage scope measures exactly the source the unit run measures (`starciwork-forbidden`).
     jestCoverage: scope === 'be' ? jestCoverageSource(jestCoverage(manifest, providers), bar.file) : '',
     jestPackages: scope === 'be' ? jestPackagesSource(measuredPackages, specOnlyFolders) : '',
     coverageExclusions: scope === APP_SCOPE ? [...sonarCoverageExclusions(manifest, providers), ...rootPackages.excludes].join(',') : '',
@@ -809,7 +809,7 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     grammarLintImport: grammarLint?.package ? `import { ${grammarLint.factory} } from "${grammarLint.package}"` : '',
     grammarLintExport: grammarLint?.package ? `export default [...starciFeConfig({ hfs }), ...${grammarLint.factory}({ hfs })]` : 'export default starciFeConfig({ hfs })',
     ...stackWorkflowVariables(stack, app.project, deployableApps(app, source, stack), String(NODE_MAJOR)),
-    // The managed sign-in doors of a rest back end carry their OpenAPI shape (R396); a graphql back end renders them as before.
+    // The managed sign-in doors of a rest back end carry their OpenAPI shape (`be-rest-operation-id`); a graphql back end renders them as before.
     ...restDoorVariables(app.sides.be.apps, signUpOf(app.sides.be)),
     ...identityVariables(app),
     // How a person signs up (hfs.json sides.be.signUp): one of the two has a value, and the managed sign-in keeps the lines of that way.
@@ -877,7 +877,7 @@ function renderOnce(hfs: unknown, presets: Presets | null | undefined, { sonarKe
     const declaredTargets = targetsOf(scope, { manifest, hasTemplate, enabled: slot => declaredSlotEnabled(slot, repo), declares: side => (side === DESKTOP_SIDE ? app.desktop !== undefined : sideDeclared(app, side as ProjectSide)), needs: fact => factHolds(fact, source), feApps: app.sides.fe?.apps ?? [] });
     if (scope === APP_SCOPE && source?.badges) declaredTargets.push({ path: 'README.md', mode: 'block', markdown: true, template: 'app/readme-badges/README.md' });
     const targets = declaredTargets
-      // The gallery serves on the base port + ruleParams.gallery.portOffset (R395): an app that declares no local.basePort has no port to render, and the rule asks for one.
+      // The gallery serves on the base port + ruleParams.gallery.portOffset (`app-gallery-missing`): an app that declares no local.basePort has no port to render, and the rule asks for one.
       .filter(target => target.group !== 'gallery' || galleryPort(source?.stack?.basePort, galleryParams(manifest)) !== null);
     return [...(scope === APP_SCOPE ? packagesLintTargets(app, source) : []), ...targets.map((target): RenderedTarget => {
       const template = target.path === 'codecov.yml' && source?.quality?.codecov.enabled === false

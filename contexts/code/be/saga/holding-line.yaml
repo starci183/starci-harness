@@ -6,5 +6,5 @@ rows:
   - { when: sending it fails, then: "the run stays parked as it is: the line is a side step" }
   - { when: "the run has answered already, or no customer started it", then: no line }
 why: The owner gets the alert; the person who waits would otherwise hear nothing.
-held: [ "review: R391 is planned; the spec that parks a customer's run reads the line back" ]
+held: [ "review: `be-saga-customer-holding-line` is planned; the spec that parks a customer's run reads the line back" ]
 see: [ code/be/saga/side-step, code/be/messages/locale ]

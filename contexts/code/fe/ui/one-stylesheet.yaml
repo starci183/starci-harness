@@ -6,5 +6,5 @@ answer: >-
 rows:
   - { when: "the app's own CSS of a `<Fragment reason>` region", then: "a `<kebab-name>.fragment.css`, placed and imported as `grammar/rule/fragment/fragment.sheet` says; it is no second global sheet" }
 why: A second global sheet is a second design system for part of the routes.
-held: ["`FE_GLOBALS_NOT_ONE`, `FE_GLOBALS_IMPORTS_MISSING`: R446", "`starci-grammar/fragment-css-import`", "stylelint `fragment-scope`"]
+held: ["`FE_GLOBALS_NOT_ONE`, `FE_GLOBALS_IMPORTS_MISSING`: `fe-globals-not-one`", "`starci-grammar/fragment-css-import`", "stylelint `fragment-scope`"]
 see: [code/fe/ui/globals-order, grammar/rule/fragment/fragment.sheet]

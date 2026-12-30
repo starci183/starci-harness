@@ -3,8 +3,8 @@ answer: 'A `Section`, rows, an `Inset`, a notice or a `Quote`, never another car
   a filter, tabs or a pager belong to a collection''s `Section`.'
 held:
 - DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE
-- starci-grammar/no-raised-surface-in-surface (R340)
-- render graph (R356)
-- surface-card-kind (R355)
+- starci-grammar/no-raised-surface-in-surface (`fe-raised-surface-in-surface`)
+- render graph (`fe-surface-nesting`)
+- surface-card-kind (`fe-surface-card-kind`)
 - rows-in-card
 see: [grammar/rule/scan/card.actions-band, grammar/rule/scan/card.no-nesting, ui/structure/collection/owner-by-kind]

@@ -4,4 +4,4 @@ answer: >-
   (`.starcistacks`). A side holds its own code and tool configuration only; a root file inside a side is refused (`repo.side-root-forbidden`; Work
   in a side is `HFS_WORK_IN_FE`). A side the project does not declare has no folder and no slot is required of it.
 why: One root is one place to declare, install, gate and record a feature that spans both sides.
-held: [R01]
+held: [hfs/rule/repo/slot-undeclared]

@@ -16,8 +16,8 @@ export interface {{Name}}BaseProps {
 }
 
 /**
- * Draws {{Name}} as one Grammar Page (R325): the header band carries the trail and the heading, and page commands go to
- * `header.actions`, page views to `header.tabs` (R324); the body composes the page's blocks, each owning its own data and loading.
+ * Draws {{Name}} as one Grammar Page (`fe-route-page-outside-page`): the header band carries the trail and the heading, and page commands go to
+ * `header.actions`, page views to `header.tabs` (`fe-page-tabs-outside-header`); the body composes the page's blocks, each owning its own data and loading.
  */
 export const {{Name}}Base = (props: {{Name}}BaseProps) => (
     <Page

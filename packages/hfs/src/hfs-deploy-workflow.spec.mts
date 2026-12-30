@@ -36,7 +36,7 @@ const reference = (name: string) => '${{ secrets.' + name + ' }}';
 const on = { push: { tags: ['v*'] }, workflow_dispatch: {} };
 // The release CI (ci.yml) also runs on the release candidate branches.
 const ciOn = { push: { tags: ['v*'], branches: ['main', 'release/candidate-*'] }, workflow_dispatch: {} };
-// HFS_WORKFLOW_PIN is reported by the supply-chain enforcer of R251; the other three codes by deploy-workflow.
+// HFS_WORKFLOW_PIN is reported by the supply-chain enforcer of `deploy-workflow`; the other three codes by deploy-workflow.
 const workflowFindings = (context: Context) => [...deployWorkflowFindings(context), ...supplyChainFindings({ ...context, isRoot: true }).filter((finding) => finding.code === 'HFS_WORKFLOW_PIN')];
 const workflow = (): Doc => ({
   on,
@@ -240,7 +240,7 @@ test(`HFS_APP_WORKFLOW_TRIGGER: release tags and/or manual dispatch pass`, (t) =
   assert.deepEqual(run(t, yaml), []);
 });
 
-test(`R251: app check reports each workflow code once and preserves the tracked path`, (t) => {
+test(`\`deploy-workflow\`: app check reports each workflow code once and preserves the tracked path`, (t) => {
   const doc = workflow();
   doc.on = { push: { branches: ['main'] } };
   delete doc.jobs.deploy.environment;
@@ -254,7 +254,7 @@ test(`R251: app check reports each workflow code once and preserves the tracked 
   assert.ok(findings.every((finding) => ALL_CHECK_CODES.includes(finding.code)), 'workflow findings retain bundled catalog explanations');
 });
 
-test('R251 scopes to the app, tracked workflows and the requested paths, with all-tree root ownership', (t) => {
+test('`deploy-workflow` scopes to the app, tracked workflows and the requested paths, with all-tree root ownership', (t) => {
   const bad = { on: 'push', jobs: { lint: { steps: [{ uses: 'actions/checkout@v4' }] } } };
   const files = ['.github/workflows/ci.yml', 'be/.github/workflows/ci.yml', 'tests/fixtures/.github/workflows/ci.yml', '.github/actions/local/action.yml', 'docs/workflow.yml'];
   const context: Context = { repoRoot: tree(t, Object.fromEntries(files.map((file) => [file, bad]))), files, repo: { kind: 'app' } };
@@ -271,7 +271,7 @@ test('R251 scopes to the app, tracked workflows and the requested paths, with al
   assert.deepEqual([...new Set(pins)].sort(compare), workflows.slice().sort(compare), 'every tracked workflow keeps a floating action');
 });
 
-test('R251: every managed workflow that opens sealed members is bound to the environment whose server key it reads', (t) => {
+test('`deploy-workflow`: every managed workflow that opens sealed members is bound to the environment whose server key it reads', (t) => {
   const stacks = {
     'no image': { images: [], passEnv: [], imageEnvironments: {} },
     'one environment': { images: [{ service: 'api', app: 'core', buildArgs: true }], passEnv: [], imageEnvironments: { production: ['core'] } },

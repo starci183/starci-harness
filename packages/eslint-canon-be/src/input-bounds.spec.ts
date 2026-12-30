@@ -1,5 +1,5 @@
 /**
- * Twin tests for the input-bounds rules (R42).
+ * Twin tests for the input-bounds rules (`be-input-bounded`).
  *
  *   node --test src/input-bounds.spec.ts
  *
@@ -25,7 +25,7 @@ test("every rule this law declares is exported under its published name", () => 
     assert.equal("dto-needs-validator" in rules, false, "dto-needs-validator is merged into input-bounded")
 })
 
-test("R42: every property of an input class is validated and bounded by its type", () => {
+test("`be-input-bounded`: every property of an input class is validated and bounded by its type", () => {
     assert.doesNotThrow(() => {
         tester.run("input-bounded", inputBounded, {
             valid: [
@@ -87,7 +87,7 @@ const JSON_FIELDS = [
 ].join("\n")
 const WRITE = at("src/features/api/studio/transport/graphql/dto/write-studio-field.input.ts")
 
-test("R42: a JSON scalar field is bounded by the byte size of its value, never left unbounded", () => {
+test("`be-input-bounded`: a JSON scalar field is bounded by the byte size of its value, never left unbounded", () => {
     assert.doesNotThrow(() => {
         tester.run("input-bounded", inputBounded, {
             valid: [
@@ -125,7 +125,7 @@ test("R42: a JSON scalar field is bounded by the byte size of its value, never l
 
 const OPEN = `${IMPORTS}import { IsObject } from 'class-validator'\nimport { MaxJsonBytes } from '@modules/platform/graphql'\ntype Json = string | number | null | ReadonlyArray<Json> | { readonly [key: string]: Json }\n`
 
-test("R42: a free-form object is held by @IsObject and its byte size; the nested pair counts only for a class with validated properties", () => {
+test("`be-input-bounded`: a free-form object is held by @IsObject and its byte size; the nested pair counts only for a class with validated properties", () => {
     assert.doesNotThrow(() => {
         tester.run("input-bounded", inputBounded, {
             valid: [
@@ -158,7 +158,7 @@ test("R42: a free-form object is held by @IsObject and its byte size; the nested
 
 const EM = "import { EntityManager } from 'typeorm'\nclass Plan {}\ndeclare const em: EntityManager\ndeclare const renamed: EntityManager\ndeclare const other: { find(e: unknown, o?: object): void }\ndeclare function sql(s: TemplateStringsArray, ...v: Array<unknown>): unknown\n"
 
-test("R42: reads page by cursor, never by offset", () => {
+test("`be-input-bounded`: reads page by cursor, never by offset", () => {
     assert.doesNotThrow(() => {
         tester.run("no-offset-pagination", noOffsetPagination, {
             valid: [
@@ -202,7 +202,7 @@ const DOORS = [
 const RESOLVER = at("src/features/api/identity/transport/graphql/sign-in.resolver.ts")
 const WEBHOOK = at("src/features/api/payment/transport/http/beta-pay-webhook.controller.ts")
 
-test("R42: a handshake or webhook door is on the strict rate-limit tier", () => {
+test("`be-input-bounded`: a handshake or webhook door is on the strict rate-limit tier", () => {
     assert.doesNotThrow(() => {
         tester.run("auth-door-strict-rate-tier", authDoorStrictRateTier, {
             valid: [

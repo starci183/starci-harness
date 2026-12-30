@@ -5,5 +5,5 @@ rows:
   - { when: a union that means something, then: "a name: `type OrderViewLookup = OrderView | null`" }
   - { when: an object type written inside a signature, then: give it a name }
 why: A named type is found by a search and documented once.
-held: [ "no-inline-object-type: R89", "no-inline-param-type: R89", "public-contract-form: R89" ]
+held: [ "no-inline-object-type: `be-source-form`", "no-inline-param-type: `be-source-form`", "public-contract-form: `be-source-form`" ]
 see: [ code/shared/typing/tsconfig ]

@@ -1,5 +1,5 @@
 /**
- * The rule that holds `platform/clock` (catalog R79 `BE_AMBIENT_CLOCK`).
+ * The rule that holds `platform/clock` (catalog `be-ambient-clock` `BE_AMBIENT_CLOCK`).
  *
  *   - `no-ambient-clock` refuses every REFERENCE to an ambient clock - `Date.now`, a zero-argument `new Date()`,
  *     `performance.now`, `process.hrtime`, `Temporal.Now` - anywhere but the `platform/clock` owner. A reference is

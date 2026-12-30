@@ -171,7 +171,7 @@ export async function runSonarScan(input: SonarScanInput): Promise<SonarScanResu
   let services: ReturnType<typeof loadReleaseConfig>['services'];
   try { services = loadReleaseConfig(repoRoot).services; } catch { return note('not run, the app declares no readable stack declaration'); }
   if (!services?.sonar) return note('not run, the app declares no Sonar service');
-  // The analysis credential is an owner step the declaration states as open (a fresh scaffold's): the line says so, as R296 does for its custody.
+  // The analysis credential is an owner step the declaration states as open (a fresh scaffold's): the line says so, as `ci-secret-sealed` does for its custody.
   const ownerStep: unknown = services.declaration?.services?.sonar?.ownerAction?.needed;
   if (typeof ownerStep === 'string' && ownerStep.trim() !== '') return note(`not run, the owner step that provisions the analysis credential is open (services.sonar.ownerAction: ${ownerStep.trim()})`);
   const ctx =contextOf({ ...io, cwd: repoRoot, env });

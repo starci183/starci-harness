@@ -1,5 +1,5 @@
 /**
- * R285: API operations are wrapped by the SWR family before product code calls them. One other place may read an operation, on the server and
+ * `fe-swr-outside-family`: API operations are wrapped by the SWR family before product code calls them. One other place may read an operation, on the server and
  * as a guest: `hooks/<domain>/<name>.server.ts`, whose answer only makes the document head and the preview image of a page.
  */
 import { hfsOf } from "./lib/hfs.ts"
@@ -461,6 +461,6 @@ Object.assign(why, {
   "subscription-refetches-snapshot": { code: "FE_SUBSCRIPTION_NO_SNAPSHOT", en: "A subscription hook does not revalidate its snapshot query when the stream opens.", fix: "Pass the stream operation an onOpen handler that revalidates the snapshot query key." },
 })
 
-/** R285's published lint enforcers. */
+/** `fe-swr-outside-family`'s published lint enforcers. */
 export const rules: Rules = { "operations-only-in-swr-hooks": operationsOnlyInSwrHooks, "subscription-refetches-snapshot": subscriptionRefetchesSnapshot }
 export const recommended: Recommended = Object.fromEntries(Object.keys(rules).map((name) => [`starci-fe/${name}`, "error"]))

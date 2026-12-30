@@ -1,5 +1,5 @@
 /**
- * The rules that hold contexts/code/be/api/operations.yaml (R95 `BE_OPERATION_CONTRACT`).
+ * The rules that hold contexts/code/be/api/operations.yaml (`be-operation-contract` `BE_OPERATION_CONTRACT`).
  *
  * A versioned operation is declared once, in the app's typed operation table (`platform/operations`: `query({ input, output })`
  * and `mutation({ input, output })` registered by `defineOperations`), and the contract emit derives `contracts/<app>/openapi.json`
@@ -155,7 +155,7 @@ export const operationTableSchemas: RuleModule = {
         docs: { description: "Every defineOperations entry declares bounded input and output schemas from an owner's *.schema.ts file." },
         schema: [],
         messages: {
-            schemas: "Operation {{operation}} has no boundary schemas. Declare query({ input: InputSchema, output: OutputSchema }) or mutation(...), using named bounded zod schema exports from an owner's `*.schema.ts` file (R304/R305).",
+            schemas: "Operation {{operation}} has no boundary schemas. Declare query({ input: InputSchema, output: OutputSchema }) or mutation(...), using named bounded zod schema exports from an owner's `*.schema.ts` file (`be-schema-place`/`be-schema-bounded`).",
             table: "The operation table must be a nonempty closed declaration whose entries supply runtime input and output schemas.",
         },
     },

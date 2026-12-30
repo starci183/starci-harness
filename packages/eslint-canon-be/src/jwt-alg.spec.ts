@@ -18,12 +18,12 @@ export async function verify(token: string, options: ProviderOptions) {
   return {id: payload.sub, role: payload.role}
 }`
 
-test("R260 BE_JWT_ALG_PINNED exports the registered rule at error", () => {
+test("`be-jwt-alg-pinned` BE_JWT_ALG_PINNED exports the registered rule at error", () => {
     assert.equal(rules["jwt-alg-pinned"], jwtAlgPinned)
     assert.equal(recommended["starci-be/jwt-alg-pinned"], "error")
 })
 
-test(`R260 BE_JWT_ALG_PINNED accepts literal secure algorithms and rejects unsigned/shared-secret verification`, () => {
+test(`\`be-jwt-alg-pinned\` BE_JWT_ALG_PINNED accepts literal secure algorithms and rejects unsigned/shared-secret verification`, () => {
       const declaration = { ...appDeclaration("be", { apps: [{ name: "api", kind: "api" }] }) }
       const settings = { starci: { hfs: hfsFromDeclaration(declaration, at("")) } }
       assert.doesNotThrow(() => {
@@ -73,7 +73,7 @@ export class KeycloakClient {
   }
 }`
 
-test(`R260 BE_JWT_ALG_PINNED admits a role-free OIDC principal only with an audience from typed configuration`, () => {
+test(`\`be-jwt-alg-pinned\` BE_JWT_ALG_PINNED admits a role-free OIDC principal only with an audience from typed configuration`, () => {
       const declaration = { ...appDeclaration("be", { apps: [{ name: "api", kind: "api" }] }) }
       const settings = { starci: { hfs: hfsFromDeclaration(declaration, at("")) } }
       typedTester().run("jwt-alg-pinned", jwtAlgPinned, {

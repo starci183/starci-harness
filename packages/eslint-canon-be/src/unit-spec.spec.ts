@@ -1,7 +1,7 @@
 // proves: BE_SPEC_FORM_ALL_ROLES
 // proves: BE_SPEC_FORM_ALL_ROLES
 /**
- * Twin tests for the unit-spec form rules (R48 `BE_SPEC_QUALITY`, R281 `BE_SPEC_FORM_ALL_ROLES`).
+ * Twin tests for the unit-spec form rules (`be-spec-quality` `BE_SPEC_QUALITY`, `be-spec-form-all-roles` `BE_SPEC_FORM_ALL_ROLES`).
  *
  *   node --test src/unit-spec.spec.ts
  *
@@ -336,7 +336,7 @@ test("a value-role spec parses a real boundary schema without a testing module; 
             { filename: at("src/modules/domain/order/pricing.schema.spec.ts"), code: parse("pricing"), errors: [noModule] },
             // zod imported, but a function with logic beside the schema
             { filename: at("src/modules/domain/order/zod-logic.schema.spec.ts"), code: parse("zod-logic"), errors: [noModule] },
-            // a pure zod file in a slot that is not an owner tier of R304 (a projection)
+            // a pure zod file in a slot that is not an owner tier of `be-schema-place` (a projection)
             { filename: at("src/modules/projections/user-score/score-row.schema.spec.ts"), code: parse("score-row"), errors: [noModule] },
             // no sibling file at all
             { filename: at("src/modules/domain/order/missing.schema.spec.ts"), code: parse("missing"), errors: [noModule] },
@@ -403,7 +403,7 @@ const LOGIC_SPECS = [
 const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
   const settings = { starci: { hfs } }
   for (const { role, path, stem } of LOGIC_SPECS) {
-      test(`R281: ${role} specs use the same Nest construction, provider and double rules`, () => {
+      test(`\`be-spec-form-all-roles\`: ${role} specs use the same Nest construction, provider and double rules`, () => {
           const filename = at(path)
           const head = `import { Test } from "@nestjs/testing"\nimport { Subject } from "./${stem}"\n`
           const built = `${head}it("returns the exact result", async () => {\nconst moduleRef = await Test.createTestingModule({ providers: [Subject] }).compile()\nconst subject = moduleRef.get(Subject)\nexpect(subject.run()).toEqual({ accepted: true })\n})`
@@ -449,7 +449,7 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
           }) })
       })
   }
-  test(`R281: presence-only assertions are refused and a behavior assertion passes`, () => {
+  test(`\`be-spec-form-all-roles\`: presence-only assertions are refused and a behavior assertion passes`, () => {
       assert.doesNotThrow(() => { tester.run("spec-behavior-assertion", specBehaviorAssertion, {
           valid: [
               { filename: SPEC, settings, code: 'expect(subject).toBeDefined()\nexpect(subject.run()).toEqual({ accepted: true })' },
@@ -474,7 +474,7 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
           ],
       }) })
   })
-  test(`R281: every logic role refuses a test with zero assertions even beside an asserted test`, () => {
+  test(`\`be-spec-form-all-roles\`: every logic role refuses a test with zero assertions even beside an asserted test`, () => {
       const logicRoles = hfs.ruleParams.logicRoles
       assert.ok(logicRoles !== undefined, "the manifest declares the logic roles")
       const filenames = [SPEC, at("src/features/cli/migrate/subs/run.cli.spec.ts"), ...logicRoles.map((role) => at(`src/modules/platform/checks/subject.${role}.spec.ts`))]
@@ -483,7 +483,7 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
           invalid: filenames.map((filename) => ({ filename, settings, code: 'it("runs without assertions", () => { subject.run() })\ntest("returns a result", () => expect(subject.run()).toEqual({ accepted: true }))', errors: [{ messageId: "zeroAssertions" }] })),
       }) })
   })
-  test(`R281: each Jest it/test callback must assert, including aliases and parameterized tests`, () => {
+  test(`\`be-spec-form-all-roles\`: each Jest it/test callback must assert, including aliases and parameterized tests`, () => {
       assert.doesNotThrow(() => { tester.run("spec-behavior-assertion", specBehaviorAssertion, {
           valid: [
               { filename: SPEC, settings, code: 'it("returns a result", function () { expect(subject.run()).toEqual({ accepted: true }) })' },

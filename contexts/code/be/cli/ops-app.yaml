@@ -4,4 +4,4 @@ answer: >-
   sync, cleanup, operator commands), invoked as `cli <group> <command>` by a `Job`, `CronJob` or Swarm `replicated-job`. It never ships to a user.
 why: One image gives one place to find, deploy and audit every operator action.
 see: [code/be/migration/apply, code/be/queues/schedule]
-held: [R148]
+held: [hfs/rule/be-door/be-cli-bootstrap]

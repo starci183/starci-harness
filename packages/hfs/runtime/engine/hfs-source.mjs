@@ -16,7 +16,7 @@ const truthsOf = (hfsDir, folder, parse) => {
     .map((file) => {
       const doc = parse(fs.readFileSync(path.join(base, file), 'utf8'));
       if (!isMap(doc) || !isMap(doc.data)) throw new Error(`HFS_SOURCE_INVALID: ${folder}/${file} holds no data map`);
-      return { name: path.posix.basename(file, '.yaml'), doc };
+      return { topic: path.posix.dirname(file), name: path.posix.basename(file, '.yaml'), doc };
     });
 };
 
@@ -55,8 +55,8 @@ export function readSlotSource(hfsDir, parse) {
 /** The rule catalog: hfs/rule-catalog/ and hfs/rule/. A rule's law is what its file answers, its id the file name; in the order of the ids. */
 export function readRuleSource(hfsDir, parse) {
   const rules = truthsOf(hfsDir, 'rule', parse)
-    .map(({ name, doc }) => ({ id: name, law: doc.answer, ...doc.data }))
-    .sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
+    .map(({ topic, name, doc }) => ({ id: name, topic, law: doc.answer, ...doc.data }))
+    .sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   return { ...headOf(hfsDir, 'rule-catalog', parse), rules };
 }
 

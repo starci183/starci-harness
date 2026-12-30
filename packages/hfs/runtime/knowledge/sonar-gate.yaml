@@ -23,7 +23,7 @@ newCode:
   # Coverage of the measured logic files only (the `ruleParams.be.logicRoles` roles of the `coverage: required` slots). The be unit run writes coverage/lcov.info (@starci/jest-preset coverageReporters lcov) and the
   # managed sonar-project.properties imports it (sonar.javascript.lcov.reportPaths=be/coverage/lcov.info) with
   # sonar.coverage.exclusions = the complement of the measured files (SonarQube has no coverage inclusions), rendered by @starci/hfs from the one derivation scripts/hfs/coverage-scope.mts (be/jest.config.js and codecov.yml
-  # are rendered from it too; a hand edit of any of them is R204 HFS_COVERAGE_SCOPE_DRIFT). The feature tier, declaration files, tests and
+  # are rendered from it too; a hand edit of any of them is `coverage-scope-drift` HFS_COVERAGE_SCOPE_DRIFT). The feature tier, declaration files, tests and
   # fe/ are never coverage targets, so coverage on these conditions is the coverage of the modules' logic alone.
   # This is THE patch bar: new or changed measured code reaches 80, here and in codecov.yml's patch status.
   coverage:
@@ -68,9 +68,9 @@ overall:
   hotspots:
     metric: security_hotspots_reviewed
     minReviewedPercent: 100
-  # The measured files' coverage (see newCode.coverage; contexts/code/be/test/coverage.yaml, R273). `minPercent` is THE per-file floor: every
-  # measured file reaches it on lines, branches, functions and statements (the jest per-file threshold, R273, the slice and dashboard
-  # verdicts of sonar-local). `tiers` are the bars of a group of modules, each the coverage of the group as a whole (R273 over the lcov,
+  # The measured files' coverage (see newCode.coverage; contexts/code/be/test/coverage.yaml, `coverage-below`). `minPercent` is THE per-file floor: every
+  # measured file reaches it on lines, branches, functions and statements (the jest per-file threshold, `coverage-below`, the slice and dashboard
+  # verdicts of sonar-local). `tiers` are the bars of a group of modules, each the coverage of the group as a whole (`coverage-below` over the lcov,
   # a Codecov component per tier): which module is in which tier is the app's declaration (hfs.json sides.be.coverageTiers), and a module
   # the app does not name is in `defaultTier`. `business` is the bar of a business package (nivoos), whose every cell and flow has a spec.
   # `project: ratchet` holds the whole measured scope at the value of its base commit: codecov.yml's project status is `target: auto` with
@@ -95,22 +95,22 @@ overall:
     business:
       lines: 60
     project: ratchet
-  # HFS_DUPLICATE_CODE (R21): duplicated lines density of the whole project, the Sonar enforcer of the machine's clone check.
+  # HFS_DUPLICATE_CODE (`duplicate-code`): duplicated lines density of the whole project, the Sonar enforcer of the machine's clone check.
   # SonarJS runs its own token-based detection (sonar.cpd.* minimums are not read for TypeScript), so ruleParams.<profile>.duplicateBlock
   # is enforced by the machine and imported as starci-hfs issues, and this density is the Sonar-side backstop.
   duplication:
     metric: duplicated_lines_density
     maxPercent: 3
-  # HFS_SIZE_GROWTH (R20): the cognitive complexity of a function is the Sonar rule S3776 (typescript:S3776, Sonar way, default
+  # HFS_SIZE_GROWTH (`size-growth`): the cognitive complexity of a function is the Sonar rule S3776 (typescript:S3776, Sonar way, default
   # threshold); an open S3776 issue is an open issue of `overall.issues`, so the zero-issue condition is its gate.
   cognitiveComplexity:
     rule: typescript:S3776
     via: overall.issues
 # The Sonar enforcers of the rule catalog (contexts/hfs/rule): the failure code each condition above is the gate of.
 enforces:
-  - {rule: R20, code: HFS_SIZE_GROWTH, enforcer: cognitive-complexity, condition: cognitiveComplexity}
-  - {rule: R21, code: HFS_DUPLICATE_CODE, enforcer: duplicated-lines-density, condition: duplication}
-  - {rule: R21, code: HFS_DUPLICATE_SYMBOL, enforcer: duplicated-lines-density, condition: duplication}
+  - {rule: size-growth, code: HFS_SIZE_GROWTH, enforcer: cognitive-complexity, condition: cognitiveComplexity}
+  - {rule: duplicate-code, code: HFS_DUPLICATE_CODE, enforcer: duplicated-lines-density, condition: duplication}
+  - {rule: duplicate-code, code: HFS_DUPLICATE_SYMBOL, enforcer: duplicated-lines-density, condition: duplication}
 # Ops that write product code: each runs sonar-local on its own change and cannot settle done while the gate is red.
 enforcedOps: [backend.implement, interface.implement, code.refactor, code.fix]
 reasoning: |
@@ -121,8 +121,8 @@ reasoning: |
   enforces on the `ruleParams.be.logicRoles` files of the `coverage: required` slots), each tier of modules its own bar as a whole
   (A 85/80 lines/branches for money, authz and the engine core; B 75/65 for the product domain; C 60 for the rest) and the project
   never less than at its base commit. Sonar imports the same run's lcov with the same scope, so the dashboard, the slice verdict
-  and the server gate read the numbers the runner and R273 enforce. Only the modules' logic counts: business logic
-  lives there, the feature tier is thin (R203) and proven by integration and e2e, and the front end has no unit tests.
+  and the server gate read the numbers the runner and `coverage-below` enforce. Only the modules' logic counts: business logic
+  lives there, the feature tier is thin (`be-feature-thin`) and proven by integration and e2e, and the front end has no unit tests.
   duplication 3: the Sonar way value; the worst project today is 2.1, so 3 rejects a real copy-paste block and
   passes ordinary work.
   issues 0 at every severity (blocker, critical, major, minor, info), with no loosening: a lesser severity is not a

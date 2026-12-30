@@ -1,5 +1,5 @@
 /**
- * Twin tests for imports first (R462): every import of a module comes before its other statements, and the fix only moves imports up.
+ * Twin tests for imports first (`imports-first`): every import of a module comes before its other statements, and the fix only moves imports up.
  *
  *   node --test src/imports-first.spec.ts
  */
@@ -14,12 +14,12 @@ import { importsFirst, recommended } from "./imports-first.ts"
 
 const tester = canonTester(new RuleTester({ languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module", parserOptions: { ecmaFeatures: { jsx: true } } } }))
 
-test("R462: the rule carries its finding code and is published at error", () => {
+test("`imports-first`: the rule carries its finding code and is published at error", () => {
   assert.equal(why["imports-first"].code, "HFS_IMPORTS_FIRST")
   assert.deepEqual(recommended, { "starci-fe/imports-first": "error" })
 })
 
-test("R462: imports first, then code; a const above an import is reported and the import moves up", () => {
+test("`imports-first`: imports first, then code; a const above an import is reported and the import moves up", () => {
   assert.doesNotThrow(() =>
     tester.run("imports-first", importsFirst, {
       valid: [

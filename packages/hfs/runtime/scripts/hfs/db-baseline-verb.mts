@@ -117,15 +117,15 @@ export const offendersError = (heading: string, offenders: string[]): DbVerbErro
 const findingLine = (item: { message: string; path: string; code: string }): string => `${item.message.startsWith(item.path) ? item.message : `${item.path}: ${item.message}`} (${item.code})`;
 
 /**
- * Why one SQL filename cannot join its chain, or null. The active chain holds R213 (`<ts14>_<kebab>.sql`, a valid UTC
+ * Why one SQL filename cannot join its chain, or null. The active chain holds `db-migration-shape` (`<ts14>_<kebab>.sql`, a valid UTC
  * stamp; a stamp after now is no breach). The archive is frozen history, never applied: it needs only the leading stamp that
  * orders it, so snake_case names, impossible times and shared stamps of a retired chain stay as they were committed.
  */
 function chainProblem(directory: string, name: string): string | null {
   const match = /^(\d{14})_/.exec(name);
   if (directory.endsWith('/archive')) return match ? null : 'an archived name starts with its 14-digit stamp and an underscore';
-  if (!isMigrationName(name)) return 'name is not <ts14>_<kebab>.sql (R213)';
-  if (migrationStamp((match as RegExpExecArray)[1] as string) === null) return `stamp ${(match as RegExpExecArray)[1]} is no valid UTC time (R213)`;
+  if (!isMigrationName(name)) return 'name is not <ts14>_<kebab>.sql (`db-migration-shape`)';
+  if (migrationStamp((match as RegExpExecArray)[1] as string) === null) return `stamp ${(match as RegExpExecArray)[1]} is no valid UTC time (\`db-migration-shape\`)`;
   return null;
 }
 

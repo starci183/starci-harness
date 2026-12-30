@@ -1,4 +1,4 @@
-// R252: inspect executable source for plaintext loads and tracing.
+// `script-plaintext-load`: inspect executable source for plaintext loads and tracing.
 // Only source is read. Secret files and sealed envelopes are excluded before any read,
 // and findings carry a path and a fixed explanation, never source text or values.
 import { found, readJson, readText } from './read.mjs';

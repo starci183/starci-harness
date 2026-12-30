@@ -1,4 +1,4 @@
-// hfs-env-parity.spec.mts - R248 HFS_ENV_PARITY and R249 HFS_ENV_VALUE_SHAPE: the keys the typed EnvSource readers
+// hfs-env-parity.spec.mts - `env-required-unset` HFS_ENV_PARITY and `env-value-shape` HFS_ENV_VALUE_SHAPE: the keys the typed EnvSource readers
 // consume, the keys sealed under .starcistacks/<env>/secrets/*.enc and the keys the stack declares are one set, and a
 // stored value parses as its reader's type. Fixtures reproduce the shapes of a reference app (parity, value
 // shape); sealed members are dotenv sops envelopes whose key names stay cleartext.

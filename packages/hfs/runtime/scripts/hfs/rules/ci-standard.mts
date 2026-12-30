@@ -1,4 +1,4 @@
-// ci-standard.mts - R301 CI_STANDARD: the one StarCi CI standard (knowledge/hfs/ci-standard.yaml: .claude defines ONE standard CI
+// ci-standard.mts - `ci-standard` CI_STANDARD: the one StarCi CI standard (knowledge/hfs/ci-standard.yaml: .claude defines ONE standard CI
 // ruleset, its own CI and the examples follow it, and apps inherit it). This file checks the items the standard marks `check: ci-standard`:
 //   job-shape              the managed ci.yml holds exactly the standard's jobs; the unit run is in `test`, the proof and the Codecov upload in `coverage` (the one OIDC job)
 //   full-history-base-ref  every actions/checkout fetches the full history; a job that lints writes STARCI_BASE_REF before it lints
@@ -8,7 +8,7 @@
 //   test-sharding          the test job is a shard matrix; each shard runs --shard=i/N with STARCI_COVERAGE_SHARD and no threshold or pass-empty flag; the coverage job merges, then proves
 //   lint-parallel          the lint job is a matrix over the app sides the project declares (be, fe; contexts/project/shape/project.yaml), plus packages in an app with root packages
 //   cache-saved-always     no cache keyed by the commit sha; actions/cache/save runs under if: always()
-//   no-world-layers        no run step runs an integration, e2e or contract suite (they run on request only, never in CI: R12)
+//   no-world-layers        no run step runs an integration, e2e or contract suite (they run on request only, never in CI: `e2e-in-automatic-gate`)
 //   timeouts               every job declares timeout-minutes
 //   sha-pinned-actions     every remote `uses:` names a 40-hex commit sha (docker:// a sha256 digest; ./ local actions allowed)
 // Coverage and test may be absent when switched off. The boot step always runs to check declared roots even when ordinary wiring is off.
@@ -188,7 +188,7 @@ function noWorldLayers(doc: Parsed, say: Parsed) {
   for (const [id, job] of jobsOf(doc)) {
     for (const step of stepsOf(job)) {
       const command = runOf(step).split('\n').filter((line: string) => !/^\s*#/.test(line)).join('\n');
-      if (runsManualSuite(command)) out.push(say('no-world-layers', `job ${id}, step ${step.name ?? command.split('\n')[0].slice(0, 60)}: it runs an integration, e2e or contract suite; those run only on request on a local machine (npm run test:e2e), never in a workflow (R12)`));
+      if (runsManualSuite(command)) out.push(say('no-world-layers', `job ${id}, step ${step.name ?? command.split('\n')[0].slice(0, 60)}: it runs an integration, e2e or contract suite; those run only on request on a local machine (npm run test:e2e), never in a workflow (\`e2e-in-automatic-gate\`)`));
     }
   }
   return out;
@@ -289,7 +289,7 @@ function shaPinned(doc: Parsed, say: Parsed) {
   return out;
 }
 
-/** The R301 findings of one workflow document: scope `app-ci` or `runtime`. Pure over the document and the standard. */
+/** The `ci-standard` findings of one workflow document: scope `app-ci` or `runtime`. Pure over the document and the standard. */
 export function ciStandardFindings({ doc, file, scope, standard = ciStandard(), appSides = ['be', 'fe'], off = {} }: { doc: Parsed; file: string; scope: Parsed; standard?: Parsed; appSides?: readonly string[]; off?: GatesOff }) {
   if (!record(doc)) return [];
   const items = checkedItems(standard, scope);
@@ -311,7 +311,7 @@ export function ciStandardFindings({ doc, file, scope, standard = ciStandard(), 
   return Object.entries(checks).filter(([id]) => items.has(id)).flatMap(([, check]) => check());
 }
 
-/** R301 over an app: its managed .github/workflows/ci.yml (the app check, and the runtime check over every example app). */
+/** `ci-standard` over an app: its managed .github/workflows/ci.yml (the app check, and the runtime check over every example app). */
 export function ciStandardAppFindings(ctx: Parsed) {
   const off = declaredGatesOff(ctx.repoRoot);
   return appWorkflowFindings({ ...ctx, inScope: (file: string) => file === APP_CI && (ctx.inScope ?? (() => true))(file) },

@@ -1,5 +1,5 @@
-// error-pages.mts - the boundary files of a web app (`global-error.tsx`, the locale `error.tsx` and `not-found.tsx`, R53) and what they draw: the helpers
-// state-pages.mts (R447) judges the route tree with. The closure follows `@/...` and relative imports inside the app and an import of a workspace
+// error-pages.mts - the boundary files of a web app (`global-error.tsx`, the locale `error.tsx` and `not-found.tsx`, `fe-error-boundary-missing`) and what they draw: the helpers
+// state-pages.mts (`fe-state-page-not-shared`) judges the route tree with. The closure follows `@/...` and relative imports inside the app and an import of a workspace
 // `<project>-ui` package by the name it imports (`export const <Name>` under that package's `src/`), at most CLOSURE_DEPTH files deep, so the template's own
 // chain (route file, feature page, composite) is read whole.
 import path from 'node:path';

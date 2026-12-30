@@ -58,7 +58,7 @@ test("contexts/code/be/naming/method.yaml: a schema generation does not go in a 
   })
 })
 
-test("R89: named exports only; the Jest global setup of the e2e setup folder is the one default export", () => {
+test("`be-source-form`: named exports only; the Jest global setup of the e2e setup folder is the one default export", () => {
   const slotTester = canonRuleTester({
     languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" },
     settings: { starci: { hfs: fixtureHfs() } },

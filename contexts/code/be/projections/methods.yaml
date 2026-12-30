@@ -6,4 +6,4 @@ rows:
   - { when: "`get*`", then: reads. An api feature calls only these }
   - { when: anything else, then: "none; the index exports the class and its contracts, never the entity" }
 why: A closed set of names keeps every write replayable and the request path away from the writes.
-held: [ "projection-shape: R162" ]
+held: [ "projection-shape: `be-projection-shape`" ]

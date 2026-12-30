@@ -1,7 +1,7 @@
 /**
  * The rule that keeps `async` honest.
  *
- * `async-needs-await` (R73 `BE_ASYNC_NO_AWAIT`) refuses an `async` function that never awaits. Such a function
+ * `async-needs-await` (`be-async-no-await` `BE_ASYNC_NO_AWAIT`) refuses an `async` function that never awaits. Such a function
  * promises asynchronous work and does none: it turns a thrown error into a rejected promise for no reason,
  * hides that the body is synchronous, and reads as if a suspension point existed. Delete the `async` and return the
  * value (or the promise the body already holds); where a signature must return a `Promise`, return `Promise.resolve(x)`.

@@ -1,5 +1,5 @@
 /**
- * Twin tests for the sign-in owner law (R328 `BE_AUTH_PASSPORT_OWNER`, judged by `infra-import-owner`) over the one
+ * Twin tests for the sign-in owner law (`be-auth-passport-owner` `BE_AUTH_PASSPORT_OWNER`, judged by `infra-import-owner`) over the one
  * package `@starci/auth`: `integrations/keycloak` may import `@starci/auth/oidc`, its issuer presets and the shared contracts and
  * doubles; `integrations/passport` may import `@starci/auth` and `@starci/auth/server`; any other file is refused; `jose` is refused
  * everywhere.

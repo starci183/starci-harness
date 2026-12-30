@@ -9,5 +9,5 @@ rows:
   - { when: another service, then: each answer and each refusal; nothing read after a refused membership }
   - { when: the client of a provider, then: "success, rejected, unavailable, malformed" }
 why: A fixed list turns "a good test" into a check whose branches add up to the coverage.
-held: [ "coverage-below: R273", "review: the list" ]
+held: [ "coverage-below: `coverage-below`", "review: the list" ]
 see: [ code/be/test/assert, code/be/test/coverage ]

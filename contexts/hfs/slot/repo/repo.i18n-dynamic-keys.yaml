@@ -2,8 +2,8 @@ ask: What does slot repo.i18n-dynamic-keys hold?
 data:
   order: 860
   profiles: [be, fe]
-  # The side's authored ledger of catalog keys the R280 detector cannot see (fe/i18n-dynamic-keys.yaml, be/i18n-dynamic-keys.yaml:
-  # each side owns its own catalogs). A key it names counts as read; an entry matching no catalog key, or a malformed file, is itself an R280 finding.
+  # The side's authored ledger of catalog keys the `unused-symbol` detector cannot see (fe/i18n-dynamic-keys.yaml, be/i18n-dynamic-keys.yaml:
+  # each side owns its own catalogs). A key it names counts as read; an entry matching no catalog key, or a malformed file, is itself an `unused-symbol` finding.
   path: i18n-dynamic-keys.yaml
   presence: opt-in
   tracked: tracked

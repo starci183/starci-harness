@@ -1,4 +1,4 @@
-// sops-recipients.mts - R451: every app's sealed members follow the one recipient policy (model B; contexts/project/secrets/recipients.yaml;
+// sops-recipients.mts - `sops-recipients`: every app's sealed members follow the one recipient policy (model B; contexts/project/secrets/recipients.yaml;
 // the policy is knowledge/hfs/sops-recipients.yaml, its one owner). Public halves only:
 // the rule reads `.sops.yaml` and the cleartext `sops.age` recipients of each member, never a value and never a key.
 //   HFS_SOPS_RECIPIENTS            the rule sops uses for an environment's members does not name exactly the environment's set: dev holds the harness
@@ -65,7 +65,7 @@ function environmentsOf(stackDoc: unknown, members: readonly string[]): string[]
   return [...new Set([...declared, ...sealed])].sort();
 }
 
-/** R451 over a parsed `.sops.yaml`, a parsed stack declaration and the tracked members with their text. Pure. */
+/** `sops-recipients` over a parsed `.sops.yaml`, a parsed stack declaration and the tracked members with their text. Pure. */
 export function sopsRecipientFindings({ rules, stackDoc, members, policy, app = null }: {
   rules: readonly CreationRule[];
   /** The judged app (its hfs.json project): its own CI recipient joins each deployed environment's set when the policy declares one. */
@@ -81,10 +81,10 @@ export function sopsRecipientFindings({ rules, stackDoc, members, policy, app = 
   const expectedByEnv = new Map(environments.map((env) => [env, expectedRecipients(policy, env, serverRecipientOf(stackDoc, env), app)]));
   for (const env of environments) {
     const expected = expectedByEnv.get(env) as ExpectedRecipients;
-    if (expected.unresolved.length) findings.push(judged(found(SOPS_RECIPIENT_UNDECLARED, STACK_FILE, `${env} cannot be sealed to its recipient set (${expected.tokens.join(' + ')}): ${expected.unresolved.join('; ')} (R451, contexts/project/secrets/recipients.yaml)`, { env }), expected.server));
+    if (expected.unresolved.length) findings.push(judged(found(SOPS_RECIPIENT_UNDECLARED, STACK_FILE, `${env} cannot be sealed to its recipient set (${expected.tokens.join(' + ')}): ${expected.unresolved.join('; ')} (\`sops-recipients\`, contexts/project/secrets/recipients.yaml)`, { env }), expected.server));
     const at = firstRuleFor(rules, memberProbe(env));
     if (at < 0) {
-      findings.push(judged(found(SOPS_RECIPIENTS, SOPS_FILE, `no rule of .sops.yaml reaches the members of ${env}: ${fixOf(policy, expected, [])} (R451)`, { env }), expected.server));
+      findings.push(judged(found(SOPS_RECIPIENTS, SOPS_FILE, `no rule of .sops.yaml reaches the members of ${env}: ${fixOf(policy, expected, [])} (\`sops-recipients\`)`, { env }), expected.server));
       continue;
     }
     const actual = ruleRecipients(rules[at] as CreationRule);
@@ -92,12 +92,12 @@ export function sopsRecipientFindings({ rules, stackDoc, members, policy, app = 
     const missing = expected.recipients.filter((recipient) => !actual.includes(recipient));
     if (off.length === 0 && missing.length === 0) continue;
     const what = [...missing.map((recipient) => `it lacks ${short(recipient)} (${recipientKind(policy, recipient).kind})`), ...off].join('; ');
-    findings.push(judged(found(SOPS_RECIPIENTS, SOPS_FILE, `the rule sops uses for ${env} (creation_rules[${String(at)}]) names ${actual.map(short).join(', ') || 'no recipient'}: ${what}. Fix: ${fixOf(policy, expected, actual)} (R451, contexts/project/secrets/recipients.yaml)`, { env }), expected.server));
+    findings.push(judged(found(SOPS_RECIPIENTS, SOPS_FILE, `the rule sops uses for ${env} (creation_rules[${String(at)}]) names ${actual.map(short).join(', ') || 'no recipient'}: ${what}. Fix: ${fixOf(policy, expected, actual)} (\`sops-recipients\`, contexts/project/secrets/recipients.yaml)`, { env }), expected.server));
   }
   const catchAll = firstRuleFor(rules, memberProbe(UNDECLARED_PROBE_ENV));
   if (catchAll >= 0) {
     const names = ruleRecipients(rules[catchAll] as CreationRule);
-    findings.push(judged(found(SOPS_CATCH_ALL, SOPS_FILE, `creation_rules[${String(catchAll)}] reaches the members of any environment without a rule of its own (sealed to ${names.map(short).join(', ') || 'no recipient'}), so a new environment would be sealed to it: remove it and keep one rule per environment, dev to the harness recipient and every deployed environment to its server key plus the server's backup (R451, contexts/project/secrets/recipients.yaml)`), null));
+    findings.push(judged(found(SOPS_CATCH_ALL, SOPS_FILE, `creation_rules[${String(catchAll)}] reaches the members of any environment without a rule of its own (sealed to ${names.map(short).join(', ') || 'no recipient'}), so a new environment would be sealed to it: remove it and keep one rule per environment, dev to the harness recipient and every deployed environment to its server key plus the server's backup (\`sops-recipients\`, contexts/project/secrets/recipients.yaml)`), null));
   }
   for (const member of members) {
     const env = MEMBER.exec(member.file)?.[1];
@@ -109,12 +109,12 @@ export function sopsRecipientFindings({ rules, stackDoc, members, policy, app = 
     const missing = expected.unresolved.length ? [] : expected.recipients.filter((recipient) => !recipients.includes(recipient));
     if (off.length === 0 && missing.length === 0) continue;
     const what = [...missing.map((recipient) => `it lacks ${short(recipient)} (${recipientKind(policy, recipient).kind})`), ...off].join('; ');
-    findings.push(judged(found(SOPS_MEMBER_RECIPIENTS, member.file, `${member.file} is sealed to ${recipients.map(short).join(', ') || 'no age recipient'}: ${what}. Fix: ${fixOf(policy, expected, recipients)} (R451)`, { env }), expected.server));
+    findings.push(judged(found(SOPS_MEMBER_RECIPIENTS, member.file, `${member.file} is sealed to ${recipients.map(short).join(', ') || 'no age recipient'}: ${what}. Fix: ${fixOf(policy, expected, recipients)} (\`sops-recipients\`)`, { env }), expected.server));
   }
   return findings;
 }
 
-/** Findings of R451 at the app root of an app. */
+/** Findings of `sops-recipients` at the app root of an app. */
 export function appSopsRecipientFindings({ repoRoot, repo, isRoot, all = [] }: { repoRoot: string; repo: Repo; isRoot: boolean; all?: string[] }): Finding[] {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   const members = all.filter((file) => MEMBER.test(file));

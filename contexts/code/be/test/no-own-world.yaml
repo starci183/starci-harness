@@ -9,10 +9,10 @@ rows:
 why: A module put together by hand can pass while the app cannot start.
 held:
   [
-    "test-topology: R47, BE_TEST_TOPOLOGY and BE_SPEC_WORLD_MISSING",
-    "tests-infra-only-in-world: R47",
-    "test-world-shape: R47",
-    "e2e-uses-production-transport: R48",
-    "no-wiring-in-flow-spec: R48"
+    "test-topology: `be-test-topology`, BE_TEST_TOPOLOGY and BE_SPEC_WORLD_MISSING",
+    "tests-infra-only-in-world: `be-test-topology`",
+    "test-world-shape: `be-test-topology`",
+    "e2e-uses-production-transport: `be-spec-quality`",
+    "no-wiring-in-flow-spec: `be-spec-quality`"
   ]
 see: [ code/shared/test/integration-or-e2e, code/be/test/fake ]

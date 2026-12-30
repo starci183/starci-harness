@@ -76,7 +76,7 @@ test('HFS_BYPASS_MARKER: the tree rule and the staged pre-commit guard refuse a 
   assert.match(lines.find((line) => line.includes('scripts/bad.mjs')) ?? '', /scripts\/bad\.mjs:2 spells/);
 });
 
-test('HFS_BYPASS_MARKER: inline disable and type-escape directives in app source fail the HFS gate, while skipped tests in TypeScript specs stay with R48', (t) => {
+test('HFS_BYPASS_MARKER: inline disable and type-escape directives in app source fail the HFS gate, while skipped tests in TypeScript specs stay with `be-spec-quality`', (t) => {
   const root = stagedRepo(t, {
     'fe/src/bad-eslint.ts': `export const a = 1;\n${form('eslint-disable line')}`,
     'fe/src/bad-style.css': `${form('stylelint-disable')}\n.x { color: red; }\n`,
@@ -104,7 +104,7 @@ test('HFS_BYPASS_MARKER: a relaxed gate configuration of an app is the same code
     'modules/kernel/approvals.yaml': form('an approvals file'),
   });
   const found = bypassMarkerFindings({ repoRoot: root, files: ['codecov.yml', 'be/tsconfig.json', 'sonar-project.properties', 'modules/kernel/approvals.yaml'] });
-  // be/tsconfig.json is a side's tsconfig: its strictness is HFS_TS_STRICT's (R22), never a second finding here.
+  // be/tsconfig.json is a side's tsconfig: its strictness is HFS_TS_STRICT's (`ts-strict`), never a second finding here.
   assert.deepEqual(found.map((finding) => finding.path).sort(), ['codecov.yml', 'modules/kernel/approvals.yaml']);
   assert.ok(found.every((finding) => finding.code === 'HFS_BYPASS_MARKER'));
 });

@@ -1,4 +1,4 @@
-// R395, what has to stand in a record (rules/gallery-units.mts, contexts/media/shape/what-is-recorded.yaml): every block, and each page, layout and overlay that draws something of its own.
+// `app-gallery-missing`, what has to stand in a record (rules/gallery-units.mts, contexts/media/shape/what-is-recorded.yaml): every block, and each page, layout and overlay that draws something of its own.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';

@@ -86,7 +86,7 @@ test("a source file name is index.ts, main.ts or <kebab-name>.<suffix>.ts of the
             s.good("apps/core/src/main.ts"),
             s.good("apps/core/src/core.options.ts"),
             s.good("apps/core/src/core.env.ts"),
-            // a composition group is named by its area alone (slot entry compose/<area>.ts, R245)
+            // a composition group is named by its area alone (slot entry compose/<area>.ts, `be-app-options-composition`)
             s.good("apps/core/src/compose/platform.ts"),
             s.good("src/features/api/orders/application/cancel-order.command.ts"),
             s.good("src/features/api/orders/application/cancel-order.query.ts"),

@@ -8,6 +8,6 @@ rows:
   then: '`SlotView`, which hands `render` one placeholder of the ready shape, known text real, and draws the same tree with `isLoading`'
 - {row: twin, when: somebody wants a loading component of its own, then: 'nobody: the ready tree rests on `isLoading`'}
 held:
-- R367 no-hand-skeleton (geometry)
-- R92 slot-status-through-slotview, no-placeholder-prop (placeholder)
-- R92 no-resting-twin-component, no-resting-branch-at-call-site (twin)
+- hfs/rule/fe/fe-swr-default-array no-hand-skeleton (geometry)
+- hfs/rule/fe-ui/fe-component-api slot-status-through-slotview, no-placeholder-prop (placeholder)
+- hfs/rule/fe-ui/fe-component-api no-resting-twin-component, no-resting-branch-at-call-site (twin)

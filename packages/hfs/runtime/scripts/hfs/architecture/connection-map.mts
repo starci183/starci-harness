@@ -52,7 +52,7 @@ interface StackDatabase {
 }
 
 /**
- * R84 `connection-map` (BE_CONNECTION_DUPLICATE), folding RED01 and RED02. One database is one name, one `InjectEntityManagerOf("<name>")`
+ * `be-connection-duplicate` `connection-map` (BE_CONNECTION_DUPLICATE), folding RED01 and RED02. One database is one name, one `InjectEntityManagerOf("<name>")`
  * injector, one config; the databases of `hfs.json`, the one injector file, the injections, the database module registration of every app
  * and the env of every stack correspond one to one.
  *

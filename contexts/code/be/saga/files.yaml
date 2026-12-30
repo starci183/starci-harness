@@ -7,4 +7,4 @@ rows:
   - { when: its undo, then: "`compensations/<step>.compensation.ts`, the name of an existing step" }
   - { when: the state, then: "`<saga>.saga-state.ts`" }
 why: Names in pairs make an undo without a step a finding.
-held: [ "slot-undeclared: R01", "feature-thin: R203" ]
+held: [ "slot-undeclared: `slot-undeclared`", "feature-thin: `be-feature-thin`" ]

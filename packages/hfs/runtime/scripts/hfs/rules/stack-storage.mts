@@ -1,4 +1,4 @@
-// stack-storage.mts - R440: a project ships its own MinIO, in development and in deployment, on ONE condition (contexts/media/statics/storage-condition.yaml):
+// stack-storage.mts - `stack-storage-missing`: a project ships its own MinIO, in development and in deployment, on ONE condition (contexts/media/statics/storage-condition.yaml):
 // it has statics/ (a file other than the .gitkeep starter) or its back end needs object storage (scripts/lib/storage-need.mts: the @starci/object-storage
 // dependency, a `storage` custody member, a sealed storage-* secret). No condition met: no MinIO.
 //   STACK_STORAGE_MISSING       the condition holds and the dev environment declares no `storage` service (or a Swarm production stack defines none);
@@ -81,7 +81,7 @@ function initProblems(service: Record<string, unknown>, dir: string, hasStaticsF
   return bad;
 }
 
-/** The condition and the declared services of one app, as R440 judges them. Pure over its inputs. */
+/** The condition and the declared services of one app, as `stack-storage-missing` judges them. Pure over its inputs. */
 export function stackStorageFindings(input: {
   stack: Parsed; packageJson: unknown; staticsFiles: readonly string[];
   compose: (environment: string, spec: Parsed) => { name: string; service: Record<string, unknown>; dir: string }[];
@@ -128,7 +128,7 @@ export function stackStorageFindings(input: {
   return findings;
 }
 
-/** Findings of R440 at the app root of an app. */
+/** Findings of `stack-storage-missing` at the app root of an app. */
 export function stackStorageRuleFindings({ repoRoot, repo, isRoot, all = [] }: { repoRoot: string; repo: Repo; isRoot: boolean; all?: string[] }): Finding[] {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   const { doc } = findStackDeclaration(repoRoot);

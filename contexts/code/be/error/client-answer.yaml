@@ -6,4 +6,4 @@ rows:
   - { when: a `DomainError` over GraphQL, then: "HTTP 200 with `code`, `kind` and `params` in `extensions`" }
   - { when: anything else, then: "`ERRORS_INTERNAL` and a general message; the detail stands only in the log" }
 why: With one mapping for each protocol the masking cannot differ by operation, so no client ever sees an internal message, an SQL error or a stack.
-held: [ "error-masked: R39" ]
+held: [ "error-masked: `be-error-masked`" ]

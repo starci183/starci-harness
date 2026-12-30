@@ -1,5 +1,5 @@
 /**
- * Twin tests for the explicit exported surface (R368): an exported declaration states its type, and the rule reports exactly the files the lint result
+ * Twin tests for the explicit exported surface (`explicit-export-surface`): an exported declaration states its type, and the rule reports exactly the files the lint result
  * cache counts as open. The cases are the table the cache holds (packages/hfs/src/fixtures/explicit-surface-cases.json).
  */
 // proves: HFS_EXPLICIT_EXPORT_SURFACE
@@ -29,13 +29,13 @@ const languageOptions = { parser: tsParser, ecmaVersion: 2022, sourceType: "modu
 const tester = canonRuleTester({ languageOptions })
 const rule = rules["explicit-export-surface"]
 
-test("R368: the rule is published at error", () => {
+test("`explicit-export-surface`: the rule is published at error", () => {
     assert.deepEqual(recommended, { "starci-be/explicit-export-surface": "error" })
     assert.equal(pluginRules["explicit-export-surface"], rule)
     assert.equal(pluginRecommended["starci-be/explicit-export-surface"], "error")
 })
 
-test("R368: the inferred exports are reported and the explicit ones pass", () => {
+test("`explicit-export-surface`: the inferred exports are reported and the explicit ones pass", () => {
     assert.doesNotThrow(() => {
         tester.run("explicit-export-surface", rule, {
             valid: cases.filter((fixture) => !fixture.open).map((fixture) => ({ name: fixture.name, filename: "src/case.tsx", code: fixture.code })),
@@ -59,7 +59,7 @@ const lint = (code: string, filename: string): readonly Linter.LintMessage[] =>
     )
 
 for (const fixture of cases) {
-    test(`R368 agrees with the cache classifier: ${fixture.name}`, () => {
+    test(`\`explicit-export-surface\` agrees with the cache classifier: ${fixture.name}`, () => {
         const classified = declarationSurface(ts, "src/case.tsx", fixture.code)
         assert.ok(classified, "the compiler has transpileDeclaration")
         const messages = lint(fixture.code, "src/case.tsx")
@@ -77,7 +77,7 @@ for (const fixture of cases) {
     })
 }
 
-test("R368: a message says what to write and never offers a fix that hides the type", () => {
+test("`explicit-export-surface`: a message says what to write and never offers a fix that hides the type", () => {
     const [hook] = lint("export const useAvatar = () => useUpload()\n", "src/useAvatar.ts")
     assert.ok(hook)
     assert.match(hook.message, /Annotate the return type\. Write the return type after the parameter list/)
@@ -85,7 +85,7 @@ test("R368: a message says what to write and never offers a fix that hides the t
     assert.doesNotMatch(hook.message, /\bany\b/)
 })
 
-test("R368: declaration files and scripts are not judged", () => {
+test("`explicit-export-surface`: declaration files and scripts are not judged", () => {
     assert.deepEqual(lint("export const a = make()\n", "src/a.d.ts"), [])
     assert.deepEqual(lint("export const a = make()\n", "src/a.mjs"), [])
 })

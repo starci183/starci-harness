@@ -1,4 +1,4 @@
-/** R263 proof: scalar and signed raw-body intakes cannot escape the inbox contract. */
+/** `be-webhook-scope` proof: scalar and signed raw-body intakes cannot escape the inbox contract. */
 // proves: BE_WEBHOOK_INBOX_KEY
 import assert from "node:assert/strict"
 import test from "node:test"
@@ -34,7 +34,7 @@ const RECEIPT_CLASS = "\nclass Receipt { id!: string; deliveryId!: string }"
 const entityService = (body: string, options: { parameter?: string; inbox?: string } = {}) => service(body, { inbox: "EntityInbox", ...options }) + RECEIPT_CLASS
 const rowIntake = (key = "eventId") => transaction(`const receiptId = ${claimRow(key)}; if (receiptId === undefined) return; await this.events.publish({ eventId: receiptId }, tx)`)
 
-test("R263 inbox rule is exported and enabled through the webhook law", () => {
+test("`be-webhook-scope` inbox rule is exported and enabled through the webhook law", () => {
     assert.equal(rules["webhook-inbox-key"], webhookInboxKey)
     assert.equal(recommended["starci-be/webhook-inbox-key"], "error")
     for (const message of Object.values(webhookInboxKey.meta.messages)) assert.match(message, /^\[BE_WEBHOOK_INBOX_KEY\] /)
@@ -88,7 +88,7 @@ test(`webhook-inbox-key claims stable delivery ids and returns on replays`, () =
               { filename: SERVICE, code: service("await this.work()", { parameter: "rawBody: string, signature: string" }), errors: error },
               { filename: SERVICE, code: service("await this.work()", { parameter: "input: { rawBody: string; signature: string }" }), errors: error },
               { filename: SERVICE, code: service(claim, { inbox: "Lookalike" }), errors: error },
-              // claimRow keeps R263's guarantees: the real port, the delivery key, the callback's manager, first, and a return on undefined.
+              // claimRow keeps `be-webhook-scope`'s guarantees: the real port, the delivery key, the callback's manager, first, and a return on undefined.
               { filename: SERVICE, code: entityService(`const receiptId = ${claimRow("eventId", "this.database")}; if (receiptId === undefined) return; await this.work()`, { inbox: "Lookalike" }), errors: error },
               { filename: SERVICE, code: entityService(transaction(`await tx.save({ eventId }); const receiptId = ${claimRow()}; if (receiptId === undefined) return`)), errors: error },
               { filename: SERVICE, code: entityService(transaction(`const receiptId = ${claimRow('"constant"')}; if (receiptId === undefined) return`)), errors: error },

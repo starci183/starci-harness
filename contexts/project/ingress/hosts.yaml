@@ -5,4 +5,4 @@ answer: >-
 rows:
   - { when: "`ingress.kind: own` (default)", then: "the stack's own Caddy or Traefik, `ingress.component` and `ingress.hosts`" }
   - { when: "`ingress.kind: shared-edge`", then: "`{network, certResolver, entrypoint?, routes: [{host, service, port, paths?, pathPrefixes?, priority?}]}`: no ingress is rendered and no port published" }
-held: [STACKS_INGRESS_INVALID, R275]
+held: [STACKS_INGRESS_INVALID, hfs/rule/stack/stacks-ingress-invalid]

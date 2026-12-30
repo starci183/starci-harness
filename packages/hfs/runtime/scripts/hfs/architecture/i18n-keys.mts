@@ -8,7 +8,7 @@ import { byCodeUnit } from '../../lib/list.mjs';
 import { escapeRegExp } from '../../lib/regex.mjs';
 
 /**
- * R106 `i18n-keys` (FE_I18N_KEYS). The catalogs of an app (`apps/<app>/src/modules/i18n/messages/<locale>.json`, slot fe.modules.i18n) and
+ * `fe-i18n-keys` `i18n-keys` (FE_I18N_KEYS). The catalogs of an app (`apps/<app>/src/modules/i18n/messages/<locale>.json`, slot fe.modules.i18n) and
  * the source that reads them agree, both ways. The key sets of the locales agree with each other (FE_I18N_CATALOG, `starci app check`); this
  * rule holds the source to the catalogs:
  *

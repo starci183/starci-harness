@@ -3,6 +3,6 @@ answer: >-
   In `ext/` at the app root, declared in `ext/manifest.json`; the words and business rules it stands for are a concept. Outside `ext/` a repository
   keeps no check, lint rule or plugin of its own. First look whether the canon has the condition already; a rule every app could use is proposed to
   the harness.
-held: ["R103: HFS_REPO_LOCAL_CHECK", "R381: HFS_EXT_INVALID", "R16: HFS_TOOL_CONFIG_LOCAL"]
+held: ["hfs/rule/repo/repo-local-check: HFS_REPO_LOCAL_CHECK", "hfs/rule/repo/ext-invalid: HFS_EXT_INVALID", "hfs/rule/repo/tool-config-local: HFS_TOOL_CONFIG_LOCAL"]
 paths: [<app>/ext/**]
 see: [lane/lint/own-rule-engine, lane/lint/own-rules-limits]

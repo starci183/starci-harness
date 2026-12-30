@@ -1,6 +1,6 @@
-// R270: product documentation cites paths, commands and rules that still exist.
+// `doc-path-missing`: product documentation cites paths, commands and rules that still exist.
 // Paths in links are document-relative; code/prose paths may be repository-relative. Only tracked
-// names are inspected. A page of a documentation site the app declares (hfs.json docs.sites, `docs/<site>/`, R452) teaches the reader's
+// names are inspected. A page of a documentation site the app declares (hfs.json docs.sites, `docs/<site>/`, `docs-site-undeclared`) teaches the reader's
 // own package: its fenced code blocks and inline code are samples of that package, not citations of this repository, so they are not read;
 // its markdown links and prose still are, and a link to a sibling page resolves to the page file `<target>.md` or `<target>.mdx`.
 import path from 'node:path';
@@ -21,6 +21,7 @@ const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i;
 const PLACEHOLDER = /[<>{}*$]/;
 /** A truth of the harness (`contexts/<area>/…/<name>.yaml`) or a folder of truths (`contexts/`): it stands in the harness, never in an app. */
 const HARNESS_TRUTH = /^contexts\/(?:[\w.-]+\/)*(?:[\w.-]+\.yaml)?$/;
+const RULE_PATH = /\b(?:contexts\/)?hfs\/rule\/([\w-]+)\/([a-z0-9-]+(?:\.(?!yaml\b)[a-z0-9-]+)*)(?:\.yaml)?\b/;
 const PATH_TOKEN = /^(?:\.\.?\/)?[\w@.-]+(?:\/[\w@.()[\]-]+)*\/?$/;
 let runtimeCatalogs;
 
@@ -111,7 +112,7 @@ function pathFindings(repoRoot: string, file: string, lines: string[], tracked: 
   const roots = codePathRoots(file, tracked);
   for (const [index, line] of lines.entries()) {
     for (const { target, link } of pathReferences(line)) {
-      if (hostOrProse(target, tracked, link, roots)) continue;
+      if (RULE_PATH.exec(target ?? '')?.[0] === target || hostOrProse(target, tracked, link, roots)) continue;
       if (!resolvedPath(target, file, tracked, link, generated, roots, sitePage)) {
         const ignored = candidatesOf(cleanPath(target)!, file, link, roots, sitePage).map((candidate) => ignoredMessage(repoRoot, candidate)).find((message) => message !== null);
         findings.push(found(PATH_MISSING, file, ignored ?? `${file} cites a missing repository path ${target}; update the documentation or restore the path`, { line: index + 1, reference: target }));
@@ -209,13 +210,16 @@ function ruleFindings(file: string, lines: string[], rules: Parsed) {
   const findings = [];
   for (const [index, line] of lines.entries()) {
     for (const match of line.matchAll(/\bR\d+\b/g)) {
-      if (!rules.rule(match[0])) findings.push(found(RULE_UNKNOWN, file, `${file} cites unknown rule ${match[0]}; use an id from the HFS rule catalog`, { line: index + 1, reference: match[0] }));
+      findings.push(found(RULE_UNKNOWN, file, `${file} cites ${match[0]}; HFS rules have names, use hfs/rule/<topic>/<name> from the catalog`, { line: index + 1, reference: match[0] }));
+    }
+    for (const match of line.matchAll(new RegExp(RULE_PATH, 'g'))) {
+      if (rules.rule(match[2])?.topic !== match[1]) findings.push(found(RULE_UNKNOWN, file, `${file} cites unknown rule ${match[0]}; use hfs/rule/<topic>/<name> from the HFS rule catalog`, { line: index + 1, reference: match[0] }));
     }
   }
   return findings;
 }
 
-/** Findings of R270 over product READMEs and docs, in and full; runtime docs retain their own checks. */
+/** Findings of `doc-path-missing` over product READMEs and docs, in and full; runtime docs retain their own checks. */
 export function docFreshFindings({ repoRoot, files = [], all = files, repo, resolver, appSide = false, inScope = () => true }: { repoRoot: string; files?: string[]; all?: string[]; repo: Repo; resolver?: Resolver; appSide?: Parsed; inScope?: (file: string) => boolean }) {
   if (appSide || repo?.profile === 'runtime') return [];
   const inventory = repo.profile === 'app' ? all : files;

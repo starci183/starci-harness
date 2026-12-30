@@ -16,7 +16,7 @@ export type AppHomePageBaseProps = {
     readonly props: AppHomePageContent
 }
 
-/** Draws the front door as one Grammar Page (R325): the title heads the band, the body the sign-in form or the reader and sign-out. */
+/** Draws the front door as one Grammar Page (`fe-route-page-outside-page`): the title heads the band, the body the sign-in form or the reader and sign-out. */
 export const AppHomePageBase = (props: AppHomePageBaseProps) => (
     <Page header={{ title: props.props.title, breadcrumbs: "root" }}>
         <SignInForm />

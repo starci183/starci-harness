@@ -27,7 +27,7 @@ export interface WireSchema {
   [keyword: string]: unknown;
 }
 
-/** The longest value of each fixed-format string that R305 leaves without an explicit bound; the emit publishes it as maxLength. */
+/** The longest value of each fixed-format string that `be-schema-bounded` leaves without an explicit bound; the emit publishes it as maxLength. */
 const FIXED_FORMAT_MAX: Readonly<Record<string, number>> = Object.freeze({ uuid: 36, guid: 36, cuid: 25, ulid: 26, nanoid: 21, ksuid: 27, xid: 20, ipv4: 15, ipv6: 45, e164: 16 });
 
 /** Reject schemas whose wire values remain unconstrained. */

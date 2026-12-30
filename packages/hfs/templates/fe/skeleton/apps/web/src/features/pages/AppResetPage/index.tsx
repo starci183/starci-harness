@@ -17,7 +17,7 @@ interface ResetSearchParams {
 /** The query of the page: the link of the mail carries its token there. */
 type AppResetPageProps = { readonly searchParams: Promise<ResetSearchParams> }
 
-/** The reset door of the sign-in, drawn as one Grammar Page (R325). */
+/** The reset door of the sign-in, drawn as one Grammar Page (`fe-route-page-outside-page`). */
 export const AppResetPage = async (props: AppResetPageProps): Promise<ReactElement> => {
     const { token } = await props.searchParams
     const t = await getTranslations("app.emailAuth.reset")

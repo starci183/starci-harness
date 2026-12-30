@@ -1,5 +1,5 @@
 /**
- * Twin tests for the realtime kind (R184 `BE_REALTIME_SHAPE`, R185 `BE_REALTIME_WRITES`, R186 `BE_REALTIME_TOPIC_SCOPE`).
+ * Twin tests for the realtime kind (`be-realtime-shape` `BE_REALTIME_SHAPE`, `be-realtime-writes` `BE_REALTIME_WRITES`, `be-realtime-topic-scope` `BE_REALTIME_TOPIC_SCOPE`).
  *
  *   node --test src/realtime.spec.ts
  */
@@ -115,7 +115,7 @@ test("realtime-topic-scope: the topic is built from the principal parameter", ()
             { filename: SSE, code: controller({ head: STREAM_HEAD, ctor: "private readonly stream: OrderStreamService", body: "return this.stream.open(principal, 'room', lastEventId)" }) },
             // a service whose right check answers a Promise of the stream is a stream read service too
             { filename: SSE, code: controller({ head: STREAM_HEAD, ctor: "private readonly stream: CheckedStreamService", body: "return this.stream.open(principal, 'room', lastEventId) as never" }) },
-            // a union with something that is no Observable is no stream read service: R185 refuses its injection, this rule does not read the call
+            // a union with something that is no Observable is no stream read service: `be-realtime-writes` refuses its injection, this rule does not read the call
             { filename: SSE, code: controller({ head: STREAM_HEAD, ctor: "private readonly stream: UnionStreamService", body: "return this.stream.watch({ id: 'room' }) as never" }) },
             // a handler that never subscribes is not judged
             { filename: SUBSCRIPTION, code: subscription({ body: "return this.hub.subscribe.name as never" }) },

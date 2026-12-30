@@ -8,5 +8,5 @@ data: |
   import { InvoicesService } from "@modules/domain/invoices"
   import { normalizeAdjustment } from "./adjustment.policy"
 why: One public entry per owner is the only way to change internals without a repository-wide search.
-held: ["`import-owner-entry`, `no-folder-reexport`, `alias-reexport` (back end), `owner-export-bypass` (both): R30"]
+held: ["`import-owner-entry`, `no-folder-reexport`, `alias-reexport` (back end), `owner-export-bypass` (both): `be-public-surface`"]
 see: [code/shared/typing/tsconfig]

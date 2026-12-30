@@ -27,7 +27,7 @@ A refresh rotates the token, so a cut one may have succeeded without the browser
 Any number of tabs may refresh one cookie at once. Within the window one spent cookie gets at most four successors (the rotation and three racing ones); every further request is answered with an access token only, and its response writes no cookie, so the successor a sibling request set stays. `AuthSessions.refresh` says that with `cookieToken: null`, and `RefreshCookie.issue` then writes nothing. A back end that rotates and loses the answer of all four leaves the browser with the spent cookie: the next refresh after the window ends the session.
 
 An app reaches the package only through its glue: `integrations/passport` (and `integrations/keycloak` for an external provider) in the back end,
-`modules/auth/client.ts` in the front end (R328, `BE_AUTH_PASSPORT_OWNER`). The lint refuses `passport*`, `jose`, `bcryptjs`, `@nestjs/jwt`
+`modules/auth/client.ts` in the front end (`be-auth-passport-owner`, `BE_AUTH_PASSPORT_OWNER`). The lint refuses `passport*`, `jose`, `bcryptjs`, `@nestjs/jwt`
 and every other JWT library in an app.
 
 The server throws one error class, `AuthError`; the OIDC side throws `OidcError`. Both are `DomainError`s of `@starci/common` whose

@@ -6,7 +6,7 @@ answer: >-
 rows:
   - { when: "a spacing or radius seems to have no class", then: "the direction is wrong, or the role belongs to the grammar" }
 why: Each of these is a way to fork the design system inside one app.
-held: ["no-inline-class-name: R92", "class-names-in-colocated-file: R92", "cn-arguments-are-single-tokens: R92",
-  "no-public-classname-prop: R92", "no-arbitrary-value: R61", "no-raw-brand-value: R61", "no-app-surface-paint: R318",
-  "no-grammar-internal-selector: R318"]
+held: ["no-inline-class-name: `fe-component-api`", "class-names-in-colocated-file: `fe-component-api`", "cn-arguments-are-single-tokens: `fe-component-api`",
+  "no-public-classname-prop: `fe-component-api`", "no-arbitrary-value: `fe-style-token-only`", "no-raw-brand-value: `fe-style-token-only`", "no-app-surface-paint: `fe-nested-variant`",
+  "no-grammar-internal-selector: `fe-nested-variant`"]
 see: [code/fe/naming/class-names]

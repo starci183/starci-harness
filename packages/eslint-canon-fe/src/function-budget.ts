@@ -1,5 +1,5 @@
 /**
- * R291 HFS_FUNCTION_BUDGET: every function body stays within the common line budget.
+ * `function-budget` HFS_FUNCTION_BUDGET: every function body stays within the common line budget.
  *
  * Count the physical span of the body, including braces, comments, blank lines and nested functions.
  * Signatures and parameters are outside the body. An expression arrow has an expression body and

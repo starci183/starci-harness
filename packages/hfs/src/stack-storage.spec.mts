@@ -1,6 +1,6 @@
 // proves: STACK_STORAGE_MISSING
 // proves: STACK_STORAGE_IMAGE_SHAPE
-// R440 and the storage condition (rules/stack-storage.mts, scripts/lib/storage-need.mts): a project ships its own MinIO when it has statics/ or its back end
+// `stack-storage-missing` and the storage condition (rules/stack-storage.mts, scripts/lib/storage-need.mts): a project ships its own MinIO when it has statics/ or its back end
 // needs storage; `storage` runs the pinned StarCi MinIO directly and `storage-init` mirrors statics/ with the pinned StarCi mc.
 import test from 'node:test';
 import assert from 'node:assert/strict';

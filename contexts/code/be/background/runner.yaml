@@ -8,5 +8,5 @@ rows:
   - when: it is batch maintenance from time to time
     then: "a sub-command of `be/apps/cli` and its schedule in the cluster: one change"
 why: A tested sweep that nothing schedules looks like a recovery that is not there.
-held: [ "background-unowned: R46" ]
+held: [ "background-unowned: `be-background-unowned`" ]
 see: [ code/be/queues/schedule ]

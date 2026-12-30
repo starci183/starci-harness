@@ -23,7 +23,7 @@ const files = {
     [orphan]: "export class OrphanConsumer {}\n",
 }
 
-test(`R46: worker-composed consumers pass while api-only and unowned consumers are refused`, (t) => {
+test(`\`be-background-unowned\`: worker-composed consumers pass while api-only and unowned consumers are refused`, (t) => {
       const fixture = projectFixture({ apps, files })
       t.after(fixture.cleanup)
       fixture.tester.run("background-unowned", ruleNamed(rules, "background-unowned"), {

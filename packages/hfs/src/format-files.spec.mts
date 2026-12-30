@@ -1,5 +1,5 @@
 // format-files.spec.mts - a generator's output is written as the app's own prettier prints it (formatFiles, managed/format.mts), so it passes the
-// HFS_FORMAT check (R19) it ships with whatever the lengths of the names it filled in; an ignored, unknown or unparsable file is left as it is.
+// HFS_FORMAT check (`format`) it ships with whatever the lengths of the names it filled in; an ignored, unknown or unparsable file is left as it is.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

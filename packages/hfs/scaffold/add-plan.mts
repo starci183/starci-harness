@@ -42,7 +42,7 @@ export const entriesForContract = (entries: readonly TreeEntry[], contract: Cont
     ...(entry.templates?.[contract] === undefined ? {} : { template: entry.templates[contract] }),
   }));
 
-/** The contract of the app's api apps (one kind per back end, R278); a back end with no api app serves the default. */
+/** The contract of the app's api apps (one kind per back end, `be-rest-door-evidence`); a back end with no api app serves the default. */
 const apiContractOf = (repo: AddContext['repo']): ContractKind =>
   contractOf((repo.sides?.be?.apps ?? []).find((app: { kind: string }) => app.kind === 'api'));
 

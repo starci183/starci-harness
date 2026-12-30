@@ -133,7 +133,7 @@ orderOf(first); orderOf(second)`,
     },
 ]
 
-test(`R99 proves the immutable kit factory behind direct overrides`, () => {
+test(`\`be-test-row-by-builder\` proves the immutable kit factory behind direct overrides`, () => {
       const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
       ruleTester({ root: TYPED_ROOT, hfs }).run("spec-no-repeated-row-literal", specNoRepeatedRowLiteral, {
           valid: genuineBuilderOverrides,
@@ -141,7 +141,7 @@ test(`R99 proves the immutable kit factory behind direct overrides`, () => {
       })
   })
 
-  test(`R99 accepts builder calls and reads and rejects direct database writes`, () => {
+  test(`\`be-test-row-by-builder\` accepts builder calls and reads and rejects direct database writes`, () => {
       const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
       ruleTester({ root: TYPED_ROOT, hfs }).run("spec-no-raw-insert", specNoRawInsert, {
           valid: [
@@ -157,7 +157,7 @@ test(`R99 proves the immutable kit factory behind direct overrides`, () => {
       })
   })
 
-  test(`R99 accepts builder-derived rows and rejects repeated entity literals`, () => {
+  test(`\`be-test-row-by-builder\` accepts builder-derived rows and rejects repeated entity literals`, () => {
       const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
       ruleTester({ root: TYPED_ROOT, hfs }).run("spec-no-repeated-row-literal", specNoRepeatedRowLiteral, {
           valid: [

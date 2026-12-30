@@ -1,4 +1,4 @@
-// brand.mts - R437: an AI-generated image is prompted from the app's brand folder (contexts/media/brand/sheet.yaml, contexts/media/brand/base-or-shot.yaml). The folder `.starcistacks/brand/` holds
+// brand.mts - `brand-invalid`: an AI-generated image is prompted from the app's brand folder (contexts/media/brand/sheet.yaml, contexts/media/brand/base-or-shot.yaml). The folder `.starcistacks/brand/` holds
 // `illustration.yaml`, whose `basePrompt` every prompt of an image starts with: `{ version, text }`, or `{ version, medium, line, colour, ... }`, whose block ../brand-prompt.mts renders; each image under `statics/` has a sibling `<name>.prompt.yaml` that records the
 // `basePrompt.version` it was prompted with and its `subject`. The findings:
 //   HFS_BRAND_INVALID            `.starcistacks/brand/illustration.yaml` is not YAML or its `basePrompt` is neither `{ version: <positive integer>, text: <non-empty> }` nor an art direction (an error);
@@ -102,7 +102,7 @@ function promptProblems(record: Record<string, unknown>, base: BrandBase): { sta
   return { stale, incomplete };
 }
 
-/** Findings of R437 at the app root. */
+/** Findings of `brand-invalid` at the app root. */
 export function brandFindings({ repoRoot, repo, isRoot }: { repoRoot: string; repo: Parsed; isRoot: boolean }) {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   const local = { local: true };

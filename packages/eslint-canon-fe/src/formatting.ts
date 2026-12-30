@@ -1,5 +1,5 @@
 /**
- * The rule that holds `formatting.md` (HFS R59 `FE_I18N_PLACEMENT`, sub-check `FE_I18N_FORMATTER`).
+ * The rule that holds `formatting.md` (HFS `fe-i18n-placement` `FE_I18N_PLACEMENT`, sub-check `FE_I18N_FORMATTER`).
  *
  * THE LOCALE HAS ONE OWNER. `next-intl` knows the reader's locale and time zone and hands them to
  * `useFormatter()` / `getFormatter()`. Every other way of turning a number or a date into text either

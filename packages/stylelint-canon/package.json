@@ -1,7 +1,7 @@
 {
   "name": "@starci/stylelint-canon",
   "version": "2.10.6",
-  "description": "The StarCi CSS lint canon (HFS R61): grammar tokens only, raw brand values only in brand.css, no !important, a global sheet that only imports and declares tokens, and no token redefined in a CSS module.",
+  "description": "The StarCi CSS lint canon (HFS `fe-style-token-only`): grammar tokens only, raw brand values only in brand.css, no !important, a global sheet that only imports and declares tokens, and no token redefined in a CSS module.",
   "type": "module",
   "license": "MIT",
   "author": "starci183",

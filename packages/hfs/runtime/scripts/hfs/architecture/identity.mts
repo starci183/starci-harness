@@ -1,6 +1,6 @@
 // identity.mts - the back-end identity machine. Under the one token verifier is @starci/auth, composed by be.integrations.passport:
-// no app file calls jose's jwtVerify, decodes a token unverified or reads authorization claims from a request body (R329), and the
-// passport integration imports @starci/auth/server. Every jwtVerify call holds the JWT policy (R260, jwtPolicyProblems).
+// no app file calls jose's jwtVerify, decodes a token unverified or reads authorization claims from a request body (`be-auth-jwt-own-jwks`), and the
+// passport integration imports @starci/auth/server. Every jwtVerify call holds the JWT policy (`be-jwt-alg-pinned`, jwtPolicyProblems).
 import path from 'node:path';
 import type { CallExpression, Expression, Node, TypeChecker } from 'typescript';
 import type { TypeScriptApi } from './config.mjs';
@@ -102,7 +102,7 @@ function checkOwnJwks(input: HfsCheckInput): CheckResult {
   return { violations, coverage: { status: 'checked', integrationFiles: integrations.length, verifyCalls: counters.verifyCalls, composesPackage: composes } };
 }
 
-/** R260 BE_JWT_ALG_PINNED: every jose jwtVerify call pins a literal secure algorithm list and a configured issuer, and binds the principal by a configured audience or the authenticated role. */
+/** `be-jwt-alg-pinned` BE_JWT_ALG_PINNED: every jose jwtVerify call pins a literal secure algorithm list and a configured issuer, and binds the principal by a configured audience or the authenticated role. */
 export function checkJwtPolicy(input: HfsCheckInput): CheckResult {
   const kit = machineKit(input);
   const violations: ArchitectureViolation[] = [];

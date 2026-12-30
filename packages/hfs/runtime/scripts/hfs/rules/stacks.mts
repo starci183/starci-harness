@@ -1,4 +1,4 @@
-// stacks.mts - HFS_STACKS_SHAPE (R10): standard stack shape, Sonar owner and deployment runtime consistency.
+// stacks.mts - HFS_STACKS_SHAPE (`stacks-shape`): standard stack shape, Sonar owner and deployment runtime consistency.
 //   - every tracked path under the app root's `.starcistacks/` is one the app.starcistacks slot allows (its `allows` list is the shape:
 //     application-stacks.yaml, images/<name>/** (a customised service's image folder) and <env>/{README.md, environment.json, infra/{compose,swarm,k8s,terraform}, runtime/{config,env},
 //     secrets/<slug>.enc.yaml}, and the seed levels seeds/ and <env>/seeds/); a `.enc` outside <env>/secrets/ is never allowed, `runtime/files/`, a root `DESIGN.md`,
@@ -6,9 +6,9 @@
 //   - the declaration (read by scripts/lib/stack-declaration.mts, the one reader of it) states a sonar service, a local
 //     Sonar is owned by the host (`stack.owner: host`, root `.claude/ext/sonar`).
 // The overlay admits Swarm compute and its own db service. Runtime rules are shared with the stack gates.
-// HFS_BRANCH_PROFILE_INVALID (R378): the `branches` block of the declaration (readBranchProfiles of the stack-declaration reader) lowers only a polish gate
+// HFS_BRANCH_PROFILE_INVALID (`branch-profile-invalid`): the `branches` block of the declaration (readBranchProfiles of the stack-declaration reader) lowers only a polish gate
 // (lint, sonar, codecov) on a branch contexts/lane/data/loosening.yaml branchProfiles allows, never on the default branch.
-// HFS_GATE_DECLARATION_INVALID (R430): the `gates` block (readGateDeclarations of the same reader) switches off any gate but hfs and secrets for the whole app, each with a reason;
+// HFS_GATE_DECLARATION_INVALID (`gate-declaration-invalid`): the `gates` block (readGateDeclarations of the same reader) switches off any gate but hfs and secrets for the whole app, each with a reason;
 // an id that is no gate, a gate that is never switchable (hfs and secrets), a gate whose reader stays on and a missing reason are findings, and a refused block switches nothing off.
 import { braceVariants, globExpression } from '../../lib/glob.mjs';
 import { declaredStack, findStackDeclaration, readBranchProfiles, readGateDeclarations, STACK_ROOT, text } from '../../lib/stack-declaration.mjs';
@@ -23,7 +23,7 @@ export const GATE_DECLARATION_INVALID = 'HFS_GATE_DECLARATION_INVALID';
 const STACKS_SLOT = 'app.starcistacks';
 /** The Work folders whose own slot lists what they hold: a file outside it is agent data or a retired record. */
 const WORK_SLOTS: ReadonlyMap<string, string> = new Map([['concepts', 'app.starcistacks.concepts'], ['writing', 'app.starcistacks.writing'], ['uat', 'app.starcistacks.uat']]);
-/** The folder of the known debts: every file of it is judged by its own rule (rules/tech-debt.mts, R467). */
+/** The folder of the known debts: every file of it is judged by its own rule (rules/tech-debt.mts, `tech-debt`). */
 const DEBT_FOLDER = 'tech-debt';
 const HOST_SONAR_ROOT = '.claude/ext/sonar';
 const INSIDE_SECRETS = new RegExp(String.raw`^${UNIT_SOURCE}/secrets/[^/]+\.enc(?:\.yaml)?$`, 'u');

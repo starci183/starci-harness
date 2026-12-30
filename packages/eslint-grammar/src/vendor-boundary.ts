@@ -50,6 +50,6 @@ export const rules: Record<string, Rule.RuleModule> = {
   "vendor-primitive-has-named-owner": vendorPrimitiveHasNamedOwner,
 }
 
-defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/R93.yaml")
+defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-vendor-boundary.yaml")
 
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

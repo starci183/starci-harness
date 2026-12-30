@@ -1,4 +1,4 @@
-// R251: product workflow custody, immutable dependencies and release-only triggers,.
+// `deploy-workflow`: product workflow custody, immutable dependencies and release-only triggers,.
 // A release deploys through the reusable stack-deploy.yml: its jobs hold the environment, the age key and the transport; the job of ci.yml that calls it
 // (a deployment caller) holds permissions, concurrency and the environment name it passes. A pull_request run reads and never binds an environment.
 // ci.yml starts on a push of main and dev, the release candidates and the branches the stack declaration gives a branch profile (readBranchProfiles), nothing else.
@@ -362,7 +362,7 @@ function perWorkflow({ path: file, text }: { path: string; text: string }, profi
   return [...triggerFindings(doc, refuse, file, profiles), ...deploymentFindings(doc, file, refuse, ciKey), ...ageKeyJobFindings(doc, file, refuse, ciKey), ...toolFindings(doc, refuse)];
 }
 
-/** Synchronous R251 findings over the tracked workflows of an app. */
+/** Synchronous `deploy-workflow` findings over the tracked workflows of an app. */
 export function deployWorkflowFindings(ctx: Parsed) {
   const declaration = findStackDeclaration(ctx.repoRoot).doc;
   const profiles = Object.keys(readBranchProfiles(declaration).profiles);

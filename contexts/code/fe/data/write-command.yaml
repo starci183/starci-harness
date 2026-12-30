@@ -9,4 +9,4 @@ data: |
   await Promise.all([refreshAccount(), refreshWorkspaces()])
   return true
 why: One place per write owns its feedback and the reads it makes stale, so no screen shows old data after a save.
-held: ["swr-data-lifecycle: R50", "no-copy-in-call: R286", "review: a mutation wrapper called straight from a block"]
+held: ["swr-data-lifecycle: `fe-transport-owner`", "no-copy-in-call: `fe-copy-in-call`", "review: a mutation wrapper called straight from a block"]

@@ -45,7 +45,7 @@ export type TestWorldApi = DefinedTestWorld<
 /**
  * The ONE declaration of a repository's test world, written in `src/tests/world/test-world.config.ts`:
  * `const world: TestWorldApi = defineTestWorld({ stack, stacks, k3d, services, fakes, apps, migrate, identity })` with `export const useTestWorld: TestWorldApi["useTestWorld"] = world.useTestWorld` and the same for `useSandbox` (the destructured export of the call is read too), the one
- * named form R47 reads (R89 refuses a default export); `use-test-world.ts` re-exports `useTestWorld` and `useSandbox`, the entry the specs import.
+ * named form `be-test-topology` reads (`be-source-form` refuses a default export); `use-test-world.ts` re-exports `useTestWorld` and `useSandbox`, the entry the specs import.
  * Selection and overrides only: service list and image versions come from the stack definition. The jest globalSetup
  * (`@starci/test-world/global-setup`) loads this file, attaches to (or starts) the shared warm stack, migrates once and
  * publishes the run; specs then only call `useTestWorld`.

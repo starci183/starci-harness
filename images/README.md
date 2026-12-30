@@ -99,4 +99,4 @@ An app's `db` service runs the pinned `postgresql` and its `storage` service the
 `mc`, and a k3s app's `static-assets` job image is `FROM` it with the app's own statics; a declared Redis runs the pinned upstream `redis`. Any other service an app customises builds from its own image folder
 `.starcistacks/images/<service>/Dockerfile`, whose final stage is `FROM` the pinned image (a StarCi image or the upstream one) and adds
 only the app's own files. The app runs that one image in dev and production and bind-mounts no code, plugins or scripts into it
-([contexts/project/stacks/service-images.yaml](../contexts/project/stacks/service-images.yaml), lint R374; that the final stage is the pinned image is held by review).
+([contexts/project/stacks/service-images.yaml](../contexts/project/stacks/service-images.yaml), lint `stacks-code-bind-mount`; that the final stage is the pinned image is held by review).

@@ -8,8 +8,8 @@ import { canonical } from './config.mjs';
 import { hasAnyFlag } from '../../lib/ts-ast.mjs';
 
 /**
- * The molds of the persistence door: who may hold an `EntityManager` or a connection (R83, R88), the one injector per database
- * (R84), what an entity declares (R342 and contexts/code/be/persistence/entity.yaml).
+ * The molds of the persistence door: who may hold an `EntityManager` or a connection (`be-unnamed-data-access`, `be-transport-shape`), the one injector per database
+ * (`be-connection-duplicate`), what an entity declares (`be-entity-extends-base` and contexts/code/be/persistence/entity.yaml).
  */
 const INFRA_TYPES: ReadonlySet<string> = new Set(['EntityManager', 'DataSource', 'QueryRunner']);
 const CONNECTION_TYPES: ReadonlySet<string> = new Set(['DataSource', 'QueryRunner']);
@@ -80,7 +80,7 @@ export function injectionSites(file: MoldFile, handle: (site: InjectionSite) => 
   };
 }
 
-// -- R83: the injector and the doors ------------------------------------------------------------------
+// -- `be-unnamed-data-access`: the injector and the doors ------------------------------------------------------------------
 
 const mustInjectEntityManager: Mold = {
   id: 'must-inject-entity-manager',
@@ -203,7 +203,7 @@ const namedEntityManagerOnly: Mold = {
   },
 };
 
-// -- R83: repositories and tables ---------------------------------------------------------------------
+// -- `be-unnamed-data-access`: repositories and tables ---------------------------------------------------------------------
 
 const calledName = (file: MoldFile, decorator: Decorator): string | null => {
   const { ts } = file;
@@ -264,7 +264,7 @@ const requireEntityTableName: Mold = {
   },
 };
 
-// -- R342: the shared columns --------------------------------------------------------------------------
+// -- `be-entity-extends-base`: the shared columns --------------------------------------------------------------------------
 
 const TIMESTAMPS: Readonly<Record<string, string>> = { created_at: 'createdAt', updated_at: 'updatedAt' };
 const MANAGED: Readonly<Record<string, string>> = { CreateDateColumn: 'created_at', UpdateDateColumn: 'updated_at' };
@@ -378,7 +378,7 @@ const entityExtendsBase: Mold = {
   },
 };
 
-// -- R84 and R88: one connection per database, and where an EntityManager is injected ------------------
+// -- `be-connection-duplicate` and `be-transport-shape`: one connection per database, and where an EntityManager is injected ------------------
 
 const RAW_CONNECTION_CALLS: ReadonlySet<string> = new Set(['InjectEntityManager', 'InjectDataSource', 'getEntityManagerToken']);
 

@@ -1,6 +1,6 @@
 /**
- * The rules that hold the thin-feature law (R203 `BE_FEATURE_THIN`) and close the support-role escape
- * (R264 `HFS_FEATURE_LOGIC_ROLE`).
+ * The rules that hold the thin-feature law (`be-feature-thin` `BE_FEATURE_THIN`) and close the support-role escape
+ * (`feature-logic-role` `HFS_FEATURE_LOGIC_ROLE`).
  *
  * A file of the feature tier whose role is one of `ruleParams.be.thinRoles` of the slot manifest
  * (`<name>.handler.ts`, `<name>.resolver.ts`, `<name>.consumer.ts`, `<name>.processor.ts`, `<name>.step.ts`,
@@ -112,7 +112,7 @@ const isLiteralAcknowledgementInitializer = (context: Context, hfs: HfsView, nod
 const isSignedNumericLiteralType = (node: Node): boolean => node.type === "UnaryExpression" && node.parent?.type === "TSLiteralType"
     && ["+", "-"].includes(node.operator) && node.argument.type === "Literal" && typeof node.argument.value === "number"
 
-/** The name of a thin file's law is `feature-thin` (R203). */
+/** The name of a thin file's law is `feature-thin` (`be-feature-thin`). */
 export const featureThin: RuleModule = {
     meta: {
         type: "problem",
@@ -315,7 +315,7 @@ const isCqrsDataConstructor = (context: Context, node: TSESTree.CallExpression):
 /**
  * `registerEnumType(...)` of `@nestjs/graphql` at module top level of a `<name>.type.ts` file of the GraphQL transport slot
  * (`be.transport.graphql`). It declares a schema enum: `starci app emit` loads only the resolver, scalar and `include` module files, so the
- * registration must sit in a file the resolver imports, and the `.type.ts` is that file (docs/microservices.md#r264).
+ * registration must sit in a file the resolver imports, and the `.type.ts` is that file (docs/microservices.md#feature-logic-role).
  * The same call in any other role or slot, or nested in a function, stays executable logic.
  */
 const isEnumRegistration = (context: Context, hfs: HfsView, node: TSESTree.CallExpression, role: string): boolean => role === "type"
@@ -323,7 +323,7 @@ const isEnumRegistration = (context: Context, hfs: HfsView, node: TSESTree.CallE
     && node.parent?.type === "ExpressionStatement" && node.parent.parent?.type === "Program"
     && isImportedFrom(context, node.callee, "@nestjs/graphql", ["registerEnumType"])
 
-/** Non-door feature roles declare data; renaming a policy or a guard must never hide business logic from R203. */
+/** Non-door feature roles declare data; renaming a policy or a guard must never hide business logic from `be-feature-thin`. */
 export const featureLogicRole: RuleModule = {
     meta: {
         type: "problem",

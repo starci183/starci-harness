@@ -1,5 +1,5 @@
 /**
- * Twin tests for the native form control rule (HFS R62).
+ * Twin tests for the native form control rule (HFS `fe-native-form-control`).
  *
  *   node --test src/native-controls.spec.ts
  */
@@ -44,7 +44,7 @@ test("contexts/code/fe/ui/compose-grammar.yaml: no bare select, input, textarea 
   }))
 })
 
-test("contexts/hfs/rule/fe-ui/R62.yaml: a next/image reserves its space", () => {
+test("contexts/hfs/rule/fe-ui/fe-native-form-control.yaml: a next/image reserves its space", () => {
   const IMPORT = "import Image from 'next/image'\n"
   assert.doesNotThrow(() => tester.run("image-has-size", imageHasSize, {
     valid: [

@@ -1,4 +1,4 @@
-// R289: every declared back-end app owns a tracked typed environment boundary.
+// `be-app-env-required`: every declared back-end app owns a tracked typed environment boundary.
 // ESLint's app-env-required rule checks its interface, reader and bootstrap delegation.
 import { found, readText } from './read.mjs';
 import type { Repo } from './rule-types.mjs';

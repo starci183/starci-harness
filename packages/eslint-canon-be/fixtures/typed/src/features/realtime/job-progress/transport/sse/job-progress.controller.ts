@@ -1,2 +1,2 @@
-/** The one job-progress door: R404 asks the disk for it wherever a fixture job declares `progress`. */
+/** The one job-progress door: `be-job-progress-shape` asks the disk for it wherever a fixture job declares `progress`. */
 export class JobProgressController {}

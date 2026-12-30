@@ -3,4 +3,4 @@ answer: >-
   Two closed lists owned by `@starci/seed`: store adapters (`database`, `storage`) that export a deterministic stream in key order, import as an
   upsert by natural key keeping identity, and pass `storeContract`; driver adapters (`git`, later `s3`) that plan, write, list, read, verify and
   pass `driverContract`. A new kind or driver is a harness change.
-held: [R426, R427]
+held: [hfs/rule/stack/data-store-invalid, hfs/rule/stack/data-set-invalid]

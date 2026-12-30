@@ -1,6 +1,6 @@
-// brand-one.mts - R445: ONE BRAND SOURCE. The colours of an app live in one place, its brand token file `modules/brand/brand.css`; the marketing site, the
+// brand-one.mts - `fe-brand-not-one`: ONE BRAND SOURCE. The colours of an app live in one place, its brand token file `modules/brand/brand.css`; the marketing site, the
 // console and the canvas read them from there and hold no colour of their own (contexts/code/fe/ui/brand-file.yaml, contexts/media/brand/one-colour-file.yaml).
-// The colour literals in TypeScript, in CSS and in inline styles are R61's lint (eslint-canon-fe `no-raw-brand-value`, stylelint `raw-brand-value`); this
+// The colour literals in TypeScript, in CSS and in inline styles are `fe-style-token-only`'s lint (eslint-canon-fe `no-raw-brand-value`, stylelint `raw-brand-value`); this
 // rule judges what a lint of the source cannot:
 //   FE_BRAND_NOT_ONE             (front end) the web apps of a front end have no `modules/brand/brand.css`, or more than one: two files are two brands.
 //   FE_BRAND_CANVAS_LITERAL      (app root) a canvas generator under `.starcistacks/canvas/gen/` (the `/design` kit copy `gen/kit/` aside) writes a colour
@@ -15,7 +15,7 @@ import type { Finding, Repo } from './rule-types.mjs';
 export const FE_BRAND_NOT_ONE = 'FE_BRAND_NOT_ONE';
 export const FE_BRAND_CANVAS_LITERAL = 'FE_BRAND_CANVAS_LITERAL';
 export const FE_BRAND_CANVAS_TOKENS_STALE = 'FE_BRAND_CANVAS_TOKENS_STALE';
-const RULE = '(R445, contexts/media/brand/one-colour-file.yaml)';
+const RULE = '(`fe-brand-not-one`, contexts/media/brand/one-colour-file.yaml)';
 export const CANVAS_DIR = '.starcistacks/canvas';
 export const CANVAS_TOKENS = `${CANVAS_DIR}/tokens.css`;
 const CANVAS_GEN = `${CANVAS_DIR}/gen/`;
@@ -67,7 +67,7 @@ export function brandOneFindings({ files = [], repo, isRoot = false, inScope = (
   return brands.slice(1).filter((file) => inScope(file)).map((file) => found(FE_BRAND_NOT_ONE, file, `${file} is a second brand file (the front end holds ${brands.join(', ')}): the apps of one product share ONE brand source, so the site and the console show the same colours; keep ${brands[0] as string} and import it from every global stylesheet ${RULE}`, { brands }));
 }
 
-/** Whether `file` (app-relative) is a canvas generator R445 judges: under `gen/`, the kit copy aside. */
+/** Whether `file` (app-relative) is a canvas generator `fe-brand-not-one` judges: under `gen/`, the kit copy aside. */
 export const isCanvasGenerator = (file: string): boolean => file.startsWith(CANVAS_GEN) && !file.startsWith(CANVAS_KIT) && GENERATOR_FILE.test(file);
 
 /** FE_BRAND_CANVAS_LITERAL of one generator. Its text alone decides it, so the commit judges it too (managed/hygiene.mts). */

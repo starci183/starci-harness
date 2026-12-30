@@ -4,6 +4,6 @@ answer: >-
   or `off`. A gate left out blocks. Only `lint`, `sonar` and `codecov` may be lowered, and only on the branches `branchProfiles` of
   `lane/data/loosening` allows.
 why: "`dev` takes unfinished product work, `main` pays all of it."
-held: ["R378: HFS_BRANCH_PROFILE_INVALID, which lowers nothing"]
+held: ["hfs/rule/repo/branch-profile-invalid: HFS_BRANCH_PROFILE_INVALID, which lowers nothing"]
 paths: [<app>/.starcistacks/application-stacks.yaml]
 see: [lane/lint/profile-key, lane/lint/new-code, lane/lint/gate-off]

@@ -154,8 +154,8 @@ pins:
   '@as-integrations/express5': {version: 1.1.2, group: framework, side: be, why: "the runtime peer of peers.nestjs-apollo-express5"}
   '@nestjs/passport': {version: 11.0.5, group: framework, side: be, why: "PassportStrategy inside @starci/auth; 11.0.5 is CommonJS on the Nest 11 line (12.0.0 is ESM-only and breaks Nest 11 jest under the jest-preset CommonJS transform)"}
   undici: {version: 6.29.1, group: framework, side: be, why: "the Agent of platform/http that adds HttpOptions.trustedCa to the bundled roots for fetch (a test world's per-run fake CA)"}
-  winston: {version: 3.19.0, group: framework, side: be, why: "the adapter of the Logger port of platform/logging, its one owner (R90, `code/be/logging/port`): JSON lines on stdout and stderr and the Loki transport behind one winston logger"}
-  winston-loki: {version: 6.1.7, group: framework, side: be, why: "the Loki push of platform/logging (loki-transport.adapter.ts, R90, `code/be/logging/port`): batched JSON pushes, bounded and never fatal"}
+  winston: {version: 3.19.0, group: framework, side: be, why: "the adapter of the Logger port of platform/logging, its one owner (`be-infra-owner`, `code/be/logging/port`): JSON lines on stdout and stderr and the Loki transport behind one winston logger"}
+  winston-loki: {version: 6.1.7, group: framework, side: be, why: "the Loki push of platform/logging (loki-transport.adapter.ts, `be-infra-owner`, `code/be/logging/port`): batched JSON pushes, bounded and never fatal"}
   passport: {version: 0.7.0, group: framework, side: be, why: "the strategy runtime under @nestjs/passport"}
   passport-google-oauth20: {version: 2.0.0, group: framework, side: be, why: "Google OAuth 2.0 with state and PKCE inside @starci/auth"}
   passport-local: {version: 1.0.0, group: framework, side: be, why: "email and password sign-in inside @starci/auth"}
@@ -167,7 +167,7 @@ pins:
   jose: {version: 6.2.12, group: framework, side: be, why: "signs the app's own access tokens and verifies them against its own key set inside @starci/auth, and verifies an identity provider's or issuer's tokens against its JWKS inside @starci/auth/oidc; no app file imports it"}
   class-transformer: {version: 0.5.1, group: framework, side: be, why: "Nest request transformation, pinned with class-validator"}
   class-validator: {version: 0.15.1, group: framework, side: be, why: "Nest boundary validation, pinned with class-transformer"}
-# Base images an app's Dockerfiles build FROM (R190); the image tag is pinned here and nowhere else.
+# Base images an app's Dockerfiles build FROM (`docker-base-pin`); the image tag is pinned here and nowhere else.
 images:
   node: {version: 22.24.0-alpine3.24, why: "the base image of every back-end and front-end Dockerfile; node 22.24.0 (22.20.0 cannot import the named exports of a CommonJS package from a module under --disallow-code-generation-from-strings, so a program that runs under that flag dies at start), multi-arch index digest sha256:c61d3350ca158f233d0089b94230c2225bbad04cf25d7c7b9f7dd1a113ff8a75, the digest HFS_DOCKER_BASE_PIN accepts in its place"}
   playwright: {version: v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f, why: "the official image mcr.microsoft.com/playwright (index digest, resolved 2026-12-24 with docker buildx imagetools inspect) that a UAT run runs its script in (contexts/lane/data/uat.yaml); its browsers take the version of its tag"}

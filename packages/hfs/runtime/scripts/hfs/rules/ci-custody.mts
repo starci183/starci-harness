@@ -1,4 +1,4 @@
-// ci-custody.mts - R296-R298: CI declarations, sealed app keys and workflow reads agree by consumer, without decrypting or contacting GitHub.
+// ci-custody.mts - `ci-secret-sealed`, `app-secret-in-ci`, `ci-declaration-drift`: CI declarations, sealed app keys and workflow reads agree by consumer, without decrypting or contacting GitHub.
 import fs from 'node:fs';
 import { list } from '../../lib/list.mjs';
 import { findStackDeclaration, readGateDeclarations, STACK_ROOT, type ProfileGate } from '../../lib/stack-declaration.mjs';
@@ -44,7 +44,7 @@ function runtimeFindings(doc: Parsed, ci: Parsed, sealed: Parsed) {
 
 /**
  * The repository secrets `images.registry.pushSecret` names: the login the managed images.yml pushes images and charts with. That block is their declaration
- * (names only, R294 judges it), so a workflow read of them is declared, never CI_DECLARATION_DRIFT; an invalid block declares none.
+ * (names only, `stacks-deploy-config-invalid` judges it), so a workflow read of them is declared, never CI_DECLARATION_DRIFT; an invalid block declares none.
  */
 const pushSecretNames = (doc: Parsed): string[] => {
   const push = normalizeImagesRegistry(imagesRegistryBlock(doc)).registry?.pushSecret;

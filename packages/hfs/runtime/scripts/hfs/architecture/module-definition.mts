@@ -8,7 +8,7 @@ import { inTestWorld, isSpecPath, moldSources, packageMoldSources, resolved, typ
 import { sourceLocation } from '../../lib/ts-ast.mjs';
 
 /**
- * R295 `module-definition-required` (BE_MODULE_DEFINITION_MISSING): every module of the product has its
+ * `be-module-definition-missing` `module-definition-required` (BE_MODULE_DEFINITION_MISSING): every module of the product has its
  * `<x>.module-definition.ts` and `<x>.options.ts` beside its `<x>.module.ts`, extends the `ConfigurableModuleClass` of that
  * definition, and is listed in an `imports` array only as `X.register(...)`, never as a bare class. Specs and the test world
  * are composition roots and are not judged.

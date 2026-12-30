@@ -1,7 +1,7 @@
 // storage-need.mts - the one answer to "does this project run its own object store (MinIO)?" (contexts/media/statics/storage-condition.yaml).
 // A project ships its own MinIO, in dev and in production, on ONE condition: it has statics/ (a file other than the .gitkeep starter) or its
 // back end needs storage (its root package.json depends on @starci/object-storage, or the stack declaration holds a `storage` custody member
-// or a sealed storage-* production secret). No condition met: no MinIO. Rule R440 reads this one function so the check demands MinIO only when needed.
+// or a sealed storage-* production secret). No condition met: no MinIO. Rule `stack-storage-missing` reads this one function so the check demands MinIO only when needed.
 import fs from 'node:fs';
 import path from 'node:path';
 import { isPlainObject as plain } from '../../engine/plain-object.mjs';

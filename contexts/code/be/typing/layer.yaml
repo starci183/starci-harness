@@ -7,5 +7,5 @@ rows:
   - { when: persistence, then: entities }
   - { when: "an entity, a row or an answer of an SDK", then: "never the result of a message, a DTO or what a resolver returns" }
 why: The three change at different times; a row that leaks makes an API change out of a renamed column.
-held: [ "no-entity-in-contract: R37", "review: a row at a door" ]
+held: [ "no-entity-in-contract: `be-entity-in-contract`", "review: a row at a door" ]
 see: [ code/be/naming/type, code/be/domain/answer ]

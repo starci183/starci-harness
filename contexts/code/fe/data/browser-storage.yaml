@@ -15,5 +15,5 @@ rows:
     then: "never there either: the back end keeps it as the member's draft, or it ends with the page. The other fields of the form may be kept"
   - { when: a cookie, then: "read only by the module that owns it (the locale cookie by the locale link and the proxy, the session by `modules/auth`)" }
 why: Keys, types, serialization and the server guard live in one place. Any script on the page reads this storage, and it outlives the person who used the computer.
-held: ["web-storage-only-in-modules: R55, outside `modules/`", "review: inside `modules/`, and what is stored"]
+held: ["web-storage-only-in-modules: `fe-client-boundary`, outside `modules/`", "review: inside `modules/`, and what is stored"]
 see: [code/fe/transport/auth-client, code/fe/boundaries/cookie, code/be/api-auth/private-link]

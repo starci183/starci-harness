@@ -16,48 +16,48 @@
 //                                 and passed in as `extraFindings` (this module does not read the templates)
 //   HFS_SLOT_REQUIRED_MISSING     a file or directory a required slot (or an instance of one) must contain
 //   HFS_MIN_INSTANCES             fewer instances of a slot than minInstances
-//   HFS_PLAINTEXT_SECRET          (R06, rules/secrets.mts) a plaintext secret file or value in a tracked file; a `.enc` that is no sops envelope
-//   HFS_STACKS_SHAPE              (R10, rules/stacks.mts) invalid stack shape, Swarm runtime policy, host crontab installation or backing duplication
-//   HFS_SEEDS_SHAPE (R375, rules/seeds.mts) seed
+//   HFS_PLAINTEXT_SECRET          (`plaintext-secret`, rules/secrets.mts) a plaintext secret file or value in a tracked file; a `.enc` that is no sops envelope
+//   HFS_STACKS_SHAPE              (`stacks-shape`, rules/stacks.mts) invalid stack shape, Swarm runtime policy, host crontab installation or backing duplication
+//   HFS_SEEDS_SHAPE (`seeds-shape`, rules/seeds.mts) seed
 //                                 data outside the seed levels or unlisted, custody, a schema statement, a document off its schema, test data
 //                                 production applies outside its one test account, a secret reference to no sealed seeds-<name> member
-//   HFS_CI_MISSING_CANON          (R13, rules/pipeline.mts) CI without the pinned `starci app check`, pre-push without typecheck or lint
-//   HFS_DEP_VERSION_SKEW          (R14, rules/deps.mts) a dependency at two versions in the workspace, or a nested copy in the lockfile
-//   HFS_CONTRACT_SNAPSHOT_DRIFT   (R23, rules/contract.mts) an uncommitted back-end snapshot, or a front-end copy that differs from it
-//   HFS_MCP_TOOLS_SNAPSHOT        (R302, rules/mcp-tools.mts) a committed MCP tool catalog that is not the canonical `tools/list` snapshot
-//   HFS_MCP_TOOLS_SNAPSHOT_MISSING (R302, rules/mcp-tools.mts) a back end that serves an MCP server and commits no tool catalog
-//   BE_TEST_TOPOLOGY              (R47, rules/test-topology.mts) a `.test` file, a testing/ folder, a second jest configuration
-//   FE_NO_TESTS                   (R97, rules/fe-no-tests.mts) a front end holds a spec, e2e or test-tool file, a test script or a test dependency; no exception
-//   BE_FAILURE_CLASS_BY_TEXT      (R432, rules/failure-class.mts) a back-end source matches a failure code text to decide what a failure is
-//   HFS_CONCEPT_CONVENTIONS_MISSING (R433, rules/concepts-conventions.mts) the app root has no conventions concept or its catalog does not link it
-//   HFS_CONCEPT_UNCATALOGUED      (R433, rules/concepts-conventions.mts) a concept no catalog row links, or a row whose concept is not tracked
-//   BE_LOGGER_REQUIRED            (R40, rules/log-push.mts) an environment declares monitoring.logPush but be/src/modules/platform/logging imports no winston-loki
+//   HFS_CI_LINT_GATE_MISSING          (`ci-lint-gate-missing`, rules/pipeline.mts) CI without the pinned `starci app check`, pre-push without typecheck or lint
+//   HFS_DEP_VERSION_SKEW          (`dep-version-skew`, rules/deps.mts) a dependency at two versions in the workspace, or a nested copy in the lockfile
+//   HFS_CONTRACT_SNAPSHOT_DRIFT   (`contract-snapshot-drift`, rules/contract.mts) an uncommitted back-end snapshot, or a front-end copy that differs from it
+//   HFS_MCP_TOOLS_SNAPSHOT        (`mcp-tools-snapshot`, rules/mcp-tools.mts) a committed MCP tool catalog that is not the canonical `tools/list` snapshot
+//   HFS_MCP_TOOLS_SNAPSHOT_MISSING (`mcp-tools-snapshot`, rules/mcp-tools.mts) a back end that serves an MCP server and commits no tool catalog
+//   BE_TEST_TOPOLOGY              (`be-test-topology`, rules/test-topology.mts) a `.test` file, a testing/ folder, a second jest configuration
+//   FE_NO_TESTS                   (`fe-no-tests`, rules/fe-no-tests.mts) a front end holds a spec, e2e or test-tool file, a test script or a test dependency; no exception
+//   BE_FAILURE_CLASS_BY_TEXT      (`be-failure-class-by-text`, rules/failure-class.mts) a back-end source matches a failure code text to decide what a failure is
+//   HFS_CONCEPT_CONVENTIONS_MISSING (`concept-conventions-missing`, rules/concepts-conventions.mts) the app root has no conventions concept or its catalog does not link it
+//   HFS_CONCEPT_UNCATALOGUED      (`concept-conventions-missing`, rules/concepts-conventions.mts) a concept no catalog row links, or a row whose concept is not tracked
+//   BE_LOGGER_REQUIRED            (`be-logger-required`, rules/log-push.mts) an environment declares monitoring.logPush but be/src/modules/platform/logging imports no winston-loki
 //   FE_STACK_FORBIDDEN            (rules/fe-stack.mts) a front-end manifest (the fe side's, or the app root's minus the back end's own libraries)
 //                                 declares a package knowledge/hfs/fe-stack.yaml forbids
-//   HFS_SECRET_CUSTODY       (R220, rules/secret-custody.mts) secret material or a forbidden custody path, beside the one R06 scan
-//   HFS_BACKING_UNDECLARED, HFS_BACKING_UNUSED (R212, rules/edition.mts) a client library or a pattern of a backing
+//   HFS_SECRET_CUSTODY       (`secret-custody`, rules/secret-custody.mts) secret material or a forbidden custody path, beside the one `plaintext-secret` scan
+//   HFS_BACKING_UNDECLARED, HFS_BACKING_UNUSED (`starciwork-forbidden`, rules/edition.mts) a client library or a pattern of a backing
 //                                 service hfs.json sides.be.backing does not declare, or a declared service no dependency consumes
-//   DB_MIGRATION_SHAPE ... DB_MIGRATION_PATH, DB_PRIMARY_KEY_SHAPE, DB_FOREIGN_KEY_NAME, DB_FOREIGN_KEY_INDEX (R213-R215, R332, R431, rules/database.mts, async: passed in as extraFindings) the db/ migrations, policies, definer functions and buckets; generated types
-//   BE_SPEC_PLACEMENT             (R102, rules/spec-placement.mts) a spec or test file outside the four test layers, scripts/ and tools/ included
-//   HFS_REPO_LOCAL_CHECK          (R103, rules/repo-local-checks.mts) a local eslint rule or plugin, a check-named script outside the project program folders, an undeclared project check
-//   HFS_LINT_SUPPRESSION_FILE     (R104, rules/lint-suppression.mts) an eslint suppressions file, script or option
-//   HFS_BYPASS_MARKER             (R303, rules/bypass-markers.mts) an inline disable, type-check escape, skipped test or swallowed failure
-//   FE_GRAPHQL_CONTRACT           (R113, rules/fe-contract-documents.mts) a front-end GraphQL document the back end's contract snapshot does not serve
-//   HFS_MONO_* (R143-R146, rules/monorepo.mts) the monorepo shape; BE_CLI_REQUIRED (R147, rules/cli.mts) the one cli app
-//   HFS_SERVICE_PLACEMENT, HFS_IMAGE_UNPINNED, HFS_SERVICE_STACK_DECLARATION, HFS_EVENT_CONTRACT   (R163-R166, rules/services.mts) the microservice policy of a product with more than one service
+//   DB_MIGRATION_SHAPE ... DB_MIGRATION_PATH, DB_PRIMARY_KEY_SHAPE, DB_FOREIGN_KEY_NAME, DB_FOREIGN_KEY_INDEX (`db-migration-shape`, `db-rls-required`, `db-definer-safe`, `db-migration-path`, `db-primary-key-shape`, rules/database.mts, async: passed in as extraFindings) the db/ migrations, policies, definer functions and buckets; generated types
+//   BE_SPEC_PLACEMENT             (`be-spec-placement`, rules/spec-placement.mts) a spec or test file outside the four test layers, scripts/ and tools/ included
+//   HFS_REPO_LOCAL_CHECK          (`repo-local-check`, rules/repo-local-checks.mts) a local eslint rule or plugin, a check-named script outside the project program folders, an undeclared project check
+//   HFS_LINT_SUPPRESSION_FILE     (`lint-suppression-file`, rules/lint-suppression.mts) an eslint suppressions file, script or option
+//   HFS_BYPASS_MARKER             (`bypass-marker`, rules/bypass-markers.mts) an inline disable, type-check escape, skipped test or swallowed failure
+//   FE_GRAPHQL_CONTRACT           (`fe-graphql-contract`, rules/fe-contract-documents.mts) a front-end GraphQL document the back end's contract snapshot does not serve
+//   HFS_MONO_* (`mono-workspaces`, `mono-fe-workspace`, `mono-nest-projects`, `mono-workspace-dep`, rules/monorepo.mts) the monorepo shape; BE_CLI_REQUIRED (`be-cli-required`, rules/cli.mts) the one cli app
+//   HFS_SERVICE_PLACEMENT, HFS_IMAGE_UNPINNED, HFS_SERVICE_STACK_DECLARATION, HFS_EVENT_CONTRACT   (`service-placement`, `image-unpinned`, `service-stack-declaration`, `event-contract`, rules/services.mts) the microservice policy of a product with more than one service
 //   BE_EVENT_CLASS_CONTRACT, BE_KIND_DECLARATION, BE_KIND_EMPTY, BE_KIND_UNKNOWN, BE_KIND_TRANSPORT, BE_SSE_DOOR_PLACEMENT   (rules/app-root.mts: event-bus.mts and kinds.mts) a typed event class the vendored contract does not list, a declared pattern whose proof scenarios have no test, and the trigger kinds of the features (declared, whole, never empty)
-//   HFS_IMAGE_INPUT_MISSING      (R461, rules/image-inputs.mts) an input the build of an image reads (an installed or built workspace, a script's file, an import, turbo.json, the canon root inputs) that its Dockerfile does not copy
-//   DB_CROSS_SCHEMA_REFERENCE, BE_CROSS_DATABASE_SQL   (R459, R460, rules/database-cross-schema.mts) a migration or a back-end module of one database that names an object of another declared database's schema
-//   FE_WIRE_GENERATED, FE_I18N_PLACEMENT, FE_I18N_CATALOG   (R52, R59, R60, rules/frontend.mjs) the front-end tree of each app
-//   FE_I18N_LOCALE_MISSING        (R60, rules/i18n-locales.mts) a locale defineI18n declares with no catalog, or a catalog of an undeclared locale
-//   HFS_GITIGNORE_BLOCK_DRIFT, HFS_SONAR_CONFIG, HFS_COVERAGE_SCOPE_DRIFT   (R04, R11, R204) produced by packages/hfs/managed/managed.mts, which renders the templates
-//   HFS_FORMAT                    (R19) produced by packages/hfs/managed/format.mts, which runs the repository's own prettier
+//   HFS_IMAGE_INPUT_MISSING      (`image-input-missing`, rules/image-inputs.mts) an input the build of an image reads (an installed or built workspace, a script's file, an import, turbo.json, the canon root inputs) that its Dockerfile does not copy
+//   DB_CROSS_SCHEMA_REFERENCE, BE_CROSS_DATABASE_SQL   (`db-cross-schema-reference`, `be-cross-database-sql`, rules/database-cross-schema.mts) a migration or a back-end module of one database that names an object of another declared database's schema
+//   FE_WIRE_GENERATED, FE_I18N_PLACEMENT, FE_I18N_CATALOG   (`fe-wire-generated`, `fe-i18n-placement`, `fe-i18n-catalog`, rules/frontend.mjs) the front-end tree of each app
+//   FE_I18N_LOCALE_MISSING        (`fe-i18n-catalog`, rules/i18n-locales.mts) a locale defineI18n declares with no catalog, or a catalog of an undeclared locale
+//   HFS_GITIGNORE_BLOCK_DRIFT, HFS_SONAR_CONFIG, HFS_COVERAGE_SCOPE_DRIFT   (`gitignore-block-drift`, `sonar-config`, `coverage-scope-drift`) produced by packages/hfs/managed/managed.mts, which renders the templates
+//   HFS_FORMAT                    (`format`) produced by packages/hfs/managed/format.mts, which runs the repository's own prettier
 //                                 both are passed in as `extraFindings`: this module reads no template and starts no tool
 //   HFS_CANON_PIN_DRIFT           a dependency whose declared version is not the pinned one
 //   BE_SOURCE_FORM                (be) a tracked src/apps .ts file whose name is not index.ts, main.ts or <kebab>.<suffix>.ts with a suffix of ruleParams.be.suffixes
 //   HFS_EMPTY_DIR                 a directory with no file below it (git never tracks one), outside .git, node_modules and ignored slots
 //   HFS_GHOST_TREE                an empty directory beside a sibling within two edits of its name (business / bussiness)
-//   HFS_UNTRACKED_ROOT_ENTRY      an entry git neither tracks nor ignores, outside an `ignored` slot (R03)
+//   HFS_UNTRACKED_ROOT_ENTRY      an entry git neither tracks nor ignores, outside an `ignored` slot (`untracked-root-entry`)
 // A runtime repository (hfs.json kind runtime, judged with knowledge/hfs/runtime-slots.yaml) gets the per-path slot findings,
 // the required files and minimum instances and the tree findings only; scripts/hfs/runtime-check.mjs adds the runtime rules.
 // checkRepository() is the whole `starci app check`: checkRepo() plus the architecture machine (scripts/hfs/architecture/index.mts, one
@@ -126,7 +126,7 @@ export const CHECK_CODES = Object.freeze([
   'HFS_SLOT_UNDECLARED', 'HFS_SLOT_NOT_ENABLED', 'HFS_SLOT_AMBIGUOUS', 'HFS_TRACKED_MUST_BE_IGNORED', 'HFS_FORBIDDEN_PRESENT',
   'HFS_SLOT_REQUIRED_MISSING', 'HFS_MIN_INSTANCES', 'HFS_CANON_PIN_DRIFT', 'BE_SOURCE_FORM',
   'HFS_MANAGED_FILE_DRIFT', 'HFS_TOOL_CONFIG_LOCAL', 'HFS_RULE_OFF_WITHOUT_REPLACEMENT', 'HFS_TS_STRICT',
-  'HFS_PLAINTEXT_SECRET', 'HFS_STACKS_SHAPE', 'HFS_BRANCH_PROFILE_INVALID', 'HFS_GATE_DECLARATION_INVALID', 'HFS_CUTOVER_DECLARATION_INVALID', 'HFS_CUTOVER_EXPIRED', 'LINT_RATCHET_RAISED', 'LINT_NEW_CODE_FINDING', 'COVERAGE_NEW_CODE_BELOW', 'HFS_DEV_BRANCH_MISSING', 'STACK_PENDING_MIGRATIONS', 'STACK_DEAD_LETTER_REPEAT', 'STACK_BASE_PORT_OVERLAP', 'HFS_SEEDS_SHAPE', 'HFS_CI_MISSING_CANON', 'HFS_DEP_VERSION_SKEW', 'HFS_CONTRACT_SNAPSHOT_DRIFT', 'HFS_MCP_TOOLS_SNAPSHOT', 'HFS_MCP_TOOLS_SNAPSHOT_MISSING',
+  'HFS_PLAINTEXT_SECRET', 'HFS_STACKS_SHAPE', 'HFS_BRANCH_PROFILE_INVALID', 'HFS_GATE_DECLARATION_INVALID', 'HFS_CUTOVER_DECLARATION_INVALID', 'HFS_CUTOVER_EXPIRED', 'LINT_RATCHET_RAISED', 'LINT_NEW_CODE_FINDING', 'COVERAGE_NEW_CODE_BELOW', 'HFS_DEV_BRANCH_MISSING', 'STACK_PENDING_MIGRATIONS', 'STACK_DEAD_LETTER_REPEAT', 'STACK_BASE_PORT_OVERLAP', 'HFS_SEEDS_SHAPE', 'HFS_CI_LINT_GATE_MISSING', 'HFS_DEP_VERSION_SKEW', 'HFS_CONTRACT_SNAPSHOT_DRIFT', 'HFS_MCP_TOOLS_SNAPSHOT', 'HFS_MCP_TOOLS_SNAPSHOT_MISSING',
   'BE_TEST_TOPOLOGY', 'BE_SPEC_PLACEMENT', 'BE_KIND_UNKNOWN', 'BE_KIND_TRANSPORT', 'BE_SSE_DOOR_PLACEMENT', 'HFS_REPO_LOCAL_CHECK', 'HFS_PROJECT_CHECK_FAILED', 'HFS_STEP_FAILED', 'HFS_DIST_TOOL_MISSING', 'HFS_DIST_CHECK_FAILED', 'HFS_DIST_DEPS_FAILED', 'HFS_DIST_DRIFT', 'HFS_LINT_SUPPRESSION_FILE', 'HFS_BYPASS_MARKER', 'FE_GRAPHQL_CONTRACT', 'FE_NO_TESTS', 'HFS_MONO_WORKSPACES', 'HFS_MONO_FE_WORKSPACE', 'HFS_MONO_NEST_PROJECTS', 'HFS_MONO_WORKSPACE_DEP', 'BE_CLI_REQUIRED', 'BE_CLI_COMMAND_SHAPE', 'FE_WIRE_GENERATED', 'FE_I18N_PLACEMENT', 'FE_I18N_CATALOG', 'FE_I18N_LOCALE_MISSING', 'HFS_SERVICE_PLACEMENT', 'HFS_IMAGE_UNPINNED', 'HFS_SERVICE_STACK_DECLARATION', 'HFS_EVENT_CONTRACT', 'BE_EVENT_CLASS_CONTRACT', 'BE_PATTERN_SPEC_MISSING', 'BE_CONTRACT_BREAKING', 'BE_KIND_DECLARATION', 'BE_KIND_EMPTY', 'HFS_DOCKER_BUILD_CONTEXT', 'HFS_DOCKER_STAGES', 'HFS_DOCKER_ENTRY', 'HFS_DOCKER_BASE_PIN', 'HFS_DOCKER_SECRETS', 'HFS_IMAGE_INPUT_MISSING',
   'FE_STACK_FORBIDDEN', 'HFS_BACKING_UNDECLARED', 'HFS_BACKING_UNUSED', 'HFS_SECRET_CUSTODY', 'HFS_STARCIWORK_FORBIDDEN',
   'DB_MIGRATION_SHAPE', 'DB_RLS_REQUIRED', 'DB_DYNAMIC_DDL', 'DB_POLICY_SHAPE', 'DB_DEFINER_SAFE', 'DB_STORAGE_POLICY', 'DB_MIGRATION_PATH', 'DB_MIGRATION_PUBLIC_SCHEMA', 'DB_CROSS_SCHEMA_REFERENCE', 'BE_CROSS_DATABASE_SQL',
@@ -169,7 +169,7 @@ export function readWhy(root: string = skillRoot, codes: readonly string[] = CHE
   const catalog = readCatalogOnce(path.join(root, FAILURE_CODES_FILE));
   const why: Record<string, Why> = {};
   for (const code of codes) {
-    // A code of the project's extension (R381) is no catalog code: its entry is the rule's own id and doc, known once the extension is loaded.
+    // A code of the project's extension (`ext-invalid`) is no catalog code: its entry is the rule's own id and doc, known once the extension is loaded.
     const entry = catalog?.[code] ?? extensionWhy(code);
     if (!entry) refuse('HFS_MANIFEST_INVALID', `${FAILURE_CODES_FILE} has no entry for ${code}`, { code });
     why[code] = { title: entry.title, titleVi: entry.title_vi, whyVi: entry.meaning_vi, nextStepVi: entry.nextStep_vi };
@@ -266,13 +266,13 @@ interface ContentRuleInput {
 
 /**
  * The rules whose findings for a file depend on that file alone (and the files `deps` names), so the result cache keeps them per file by content hash
- * (contexts/lane/cache/what-is-reused.yaml): the plaintext secrets (R06 and the custody L17), the bypass markers (R303).
+ * (contexts/lane/cache/what-is-reused.yaml): the plaintext secrets (`plaintext-secret` and the custody L17), the bypass markers (`bypass-marker`).
  * Each rule's findings carry the path of the file they judge; `check-cache-structure-rules.spec.mts` proves that and the declared `deps` under a file-system recorder.
  */
 export function perFileRules({ repoRoot, repo, resolver, inScope }: { repoRoot: string; repo: CheckRepo; resolver: CheckResolver; inScope: (file: string) => boolean }): FileRule[] {
   return [
     { id: 'secret', readsContent: secretReadsContent, run: (list) => sealedSecretFindings({ repoRoot, files: list.filter((file) => inScope(file)), resolver, repo }), deps: (file) => readmeManifestOf(file) ?? [] },
-    // The managed ci.yml is judged with the gate declaration, whose idled jobs are its render (R303, contexts/lane/lint/gate-off.yaml).
+    // The managed ci.yml is judged with the gate declaration, whose idled jobs are its render (`bypass-marker`, contexts/lane/lint/gate-off.yaml).
     { id: 'bypass-marker', readsContent: bypassReadsContent, run: (list) => bypassMarkerFindings({ repoRoot, files: list.filter((file) => inScope(file)) }), deps: (file) => (file === MANAGED_CI ? [`${STACK_ROOT}/${DECLARATION}`] : []) },
   ];
 }
@@ -360,7 +360,7 @@ function contentRuleFindings({ repoRoot, repo, resolver, files, all, scoped, pin
   if (isRoot) {
     findings.push(
       ...appRootFindings({ repoRoot, files, all, repo, resolver, harness, phase }),
-      ...(files.some(isLegacyWorkPath) ? [] : conceptConventionsFindings({ repoRoot, files: files.filter((file) => inScope(file) || file.startsWith('.starcistacks/concepts/')) })), // the retired folder is one finding (R212), its concepts judged once they moved
+      ...(files.some(isLegacyWorkPath) ? [] : conceptConventionsFindings({ repoRoot, files: files.filter((file) => inScope(file) || file.startsWith('.starcistacks/concepts/')) })), // the retired folder is one finding (`starciwork-forbidden`), its concepts judged once they moved
       ...logPushFindings({ repoRoot, all }),
       ...checkAppRoot({ root: repoRoot, resolver, tree: trackedTreeView(all) }).violations.filter((item) => item.path !== LEGACY_WORK_DIR).map((item) => ({ code: item.ruleId, level: 'error', path: item.path, line: item.line, column: item.column, source: 'machine', message: `${item.path}: ${item.message}` })),
     );

@@ -1,5 +1,5 @@
-// The microservice policy of `starci app check` (scripts/hfs/rules/services.mts): R163 HFS_SERVICE_PLACEMENT, R164 HFS_IMAGE_UNPINNED,
-// R165 HFS_SERVICE_STACK_DECLARATION, R166 HFS_EVENT_CONTRACT (event classes -> events.json), plus the event contract emit
+// The microservice policy of `starci app check` (scripts/hfs/rules/services.mts): `service-placement` HFS_SERVICE_PLACEMENT, `image-unpinned` HFS_IMAGE_UNPINNED,
+// `service-stack-declaration` HFS_SERVICE_STACK_DECLARATION, `event-contract` HFS_EVENT_CONTRACT (event classes -> events.json), plus the event contract emit
 // (packages/hfs/emit). Each rule has a violating and a passing tree; the clean app of tests/helpers/hfs-cli-fixture.mjs is the base.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -41,7 +41,7 @@ const COMPONENTS = [
 ].join('\n');
 const withStack = (components: string) => (dir: string) => put(dir, '.starcistacks/application-stacks.yaml', stack(components));
 
-// ------------------------------------------------------------------------------------------------ R163 HFS_SERVICE_PLACEMENT
+// ------------------------------------------------------------------------------------------------ `service-placement` HFS_SERVICE_PLACEMENT
 
 test('HFS_SERVICE_PLACEMENT: a Dockerfile or a package.json of a folder outside be/apps/<service> is a second service root', () => {
   const findings = only(APP, (dir) => {
@@ -71,7 +71,7 @@ test('HFS_SERVICE_PLACEMENT: a root workspace package (packages/<name>/package.j
   assert.deepEqual(pathsOf(findings), ['packages/ui-kit/Dockerfile', 'packages/ui-kit/server/package.json']);
 });
 
-test('HFS_SERVICE_PLACEMENT: the package.json of a documentation site hfs.json docs.sites declares (docs/<site>/package.json, R452) is no service root; an undeclared docs/<x>/package.json and a manifest nested in a site still are', () => {
+test('HFS_SERVICE_PLACEMENT: the package.json of a documentation site hfs.json docs.sites declares (docs/<site>/package.json, `docs-site-undeclared`) is no service root; an undeclared docs/<x>/package.json and a manifest nested in a site still are', () => {
   const declared: AppDeclaration = { ...APP, docs: { sites: [{ name: 'dev', stack: 'nextra', locales: ['vi', 'en'], defaultLocale: 'vi' }] } };
   const findings = only(declared, (dir) => {
     put(dir, 'docs/dev/package.json', '{}\n');
@@ -96,7 +96,7 @@ test('HFS_SERVICE_PLACEMENT: an agent workbench (packages/<pkg>/workbench/<app>/
   assert.match(findings.find((f) => f.path === 'packages/shop/workbench/orders/package.json')!.message!, /dependencies\.react is "\^19\.1\.0", not an exact version/);
 });
 
-// ------------------------------------------------------------------------------------------------ R164 HFS_IMAGE_UNPINNED
+// ------------------------------------------------------------------------------------------------ `image-unpinned` HFS_IMAGE_UNPINNED
 
 test('HFS_IMAGE_UNPINNED: a multi-service stack with a moving image (no tag, latest, major only) is refused, each component named', () => {
   const findings = only(MULTI, withStack([
@@ -116,7 +116,7 @@ test('HFS_IMAGE_UNPINNED: exact versions and digests pass, and a single-service 
   assert.deepEqual(only(APP, withStack('  postgres:\n    image: postgres:16\n    role: stateful\n'), 'HFS_IMAGE_UNPINNED'), []);
 });
 
-// ------------------------------------------------------------------------------------------------ R165 HFS_SERVICE_STACK_DECLARATION
+// ------------------------------------------------------------------------------------------------ `service-stack-declaration` HFS_SERVICE_STACK_DECLARATION
 
 test('HFS_SERVICE_STACK_DECLARATION: a service app with no component, or one that is not role service, is refused', () => {
   const findings = only(MULTI, withStack('  core:\n    image: demo/core:1.0.0\n    role: stateful\n'), 'HFS_SERVICE_STACK_DECLARATION');
@@ -127,7 +127,7 @@ test('HFS_SERVICE_STACK_DECLARATION: every service app declared as a role servic
   assert.deepEqual(only(MULTI, withStack(COMPONENTS), 'HFS_SERVICE_STACK_DECLARATION'), []);
 });
 
-// ------------------------------------------------------------------------------------------------ R166 HFS_EVENT_CONTRACT
+// ------------------------------------------------------------------------------------------------ `event-contract` HFS_EVENT_CONTRACT
 
 const EVENTS_DIR = 'be/src/modules/events';
 const PLACED_PATH = `${EVENTS_DIR}/core/order-placed.event.ts`;

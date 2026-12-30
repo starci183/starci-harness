@@ -10,5 +10,5 @@ rows:
   - when: it is on the base already
     then: "its text is never edited, under its name or another one of the same version: the migration run compares versions only and would skip the edit
       without a word. A fix is a new migration; taking the file away is allowed"
-held: [ "db-migration-shape: R213", "db-config-ext: R259", "db-app-role: R255", "db-public-schema: R458" ]
+held: [ "db-migration-shape: `db-migration-shape`", "db-config-ext: `db-extension-allowed`", "db-app-role: `db-app-role`", "db-public-schema: `db-migration-public-schema`" ]
 see: [ code/be/migration/drop, code/be/database/one-schema ]

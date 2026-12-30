@@ -9,5 +9,5 @@ rows:
   - when: only a database declared in `public`
     then: writes `public.`; there the migrate role of any other has no right, and its deploy fails
 why: A foreign key or a join across schemas would turn that move into a rewrite.
-held: [ "db-cross-schema: R459", "be-cross-database-sql: R460, only in a folder that carries the name of a database", "db-public-schema: R458" ]
+held: [ "db-cross-schema: `db-cross-schema-reference`", "be-cross-database-sql: `be-cross-database-sql`, only in a folder that carries the name of a database", "db-public-schema: `db-migration-public-schema`" ]
 see: [ code/be/persistence/context, code/be/database/shared-schemas ]

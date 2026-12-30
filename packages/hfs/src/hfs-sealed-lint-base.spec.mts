@@ -1,5 +1,5 @@
 // proves: HFS_SIZE_GROWTH
-// The sealed copy's isolated git tree must give the size-growth ratchet (R20, starci-be/file-size-growth) a real
+// The sealed copy's isolated git tree must give the size-growth ratchet (`size-growth`, starci-be/file-size-growth) a real
 // recorded size: a baseline commit whose tree is the source app's subtree at the source repository's lint base,
 // not the "unavailable" verdict a historyless tree forced on every over-budget file in every sealed lint.
 import test from 'node:test';

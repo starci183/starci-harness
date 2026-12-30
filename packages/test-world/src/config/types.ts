@@ -100,7 +100,7 @@ export type NatsStack = PlainStack
 /**
  * The `stacks` entry of Debezium Server: the change-data-capture road of the slot's database (WAL, through a replication slot
  * and a publication of the slot's own) to the slot's Redis DB (a Redis stream per table, or one declared stream). It always runs
- * real (a stack service, R47), pinned by digest like Kafka, one container per data slot. It needs `stacks.postgresql` with
+ * real (a stack service, `be-test-topology`), pinned by digest like Kafka, one container per data slot. It needs `stacks.postgresql` with
  * `logicalReplication: true` and `stacks.redis`.
  */
 export interface DebeziumStack {

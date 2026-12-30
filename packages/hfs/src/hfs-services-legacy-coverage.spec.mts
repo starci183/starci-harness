@@ -58,7 +58,7 @@ test(`HFS_SERVICE_PLACEMENT accepts app images and shared package ownership`, (t
   }, 'HFS_SERVICE_PLACEMENT'), []);
 });
 
-test(`HFS_SERVICE_PLACEMENT accepts the package.json of a declared client cli (R397) and of no other be app`, () => {
+test(`HFS_SERVICE_PLACEMENT accepts the package.json of a declared client cli (\`be-cli-client\`) and of no other be app`, () => {
   const files = ['package.json', 'be/apps/relay-cli/package.json', 'be/apps/core/package.json', 'be/apps/ghost/package.json', 'be/apps/relay-cli/nested/package.json'];
   const repo = { sides: { be: { apps: [{ name: 'core', kind: 'api' }, { name: 'relay-cli', kind: 'client-cli', package: '@acme/relay', bin: 'relay' }] } } };
   const placed = serviceFindings({ repoRoot: os.tmpdir(), files, repo }).filter((finding) => finding.code === 'HFS_SERVICE_PLACEMENT').map((finding) => finding.path);

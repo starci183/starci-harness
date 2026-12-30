@@ -30,7 +30,7 @@ test("every rule this law declares is a rule", () => {
 const unreleased = [{ messageId: "unreleased" }]
 const orphan = [{ messageId: "orphan" }]
 
-test("contexts/hfs/rule/fe/R65.yaml: timers and frames", () => {
+test("contexts/hfs/rule/fe/fe-size-and-state-budget.yaml: timers and frames", () => {
   assert.doesNotThrow(() => {
   typed.run("effect-subscription-needs-cleanup", effectSubscriptionNeedsCleanup, {
     valid: [
@@ -96,7 +96,7 @@ test("contexts/hfs/rule/fe/R65.yaml: timers and frames", () => {
   })
 })
 
-test("contexts/hfs/rule/fe/R65.yaml: listeners", () => {
+test("contexts/hfs/rule/fe/fe-size-and-state-budget.yaml: listeners", () => {
   assert.doesNotThrow(() => {
   typed.run("effect-subscription-needs-cleanup", effectSubscriptionNeedsCleanup, {
     valid: [
@@ -137,7 +137,7 @@ test("contexts/hfs/rule/fe/R65.yaml: listeners", () => {
   })
 })
 
-test("contexts/hfs/rule/fe/R65.yaml: observers, sockets and subscriptions", () => {
+test("contexts/hfs/rule/fe/fe-size-and-state-budget.yaml: observers, sockets and subscriptions", () => {
   assert.doesNotThrow(() => {
   typed.run("effect-subscription-needs-cleanup", effectSubscriptionNeedsCleanup, {
     valid: [

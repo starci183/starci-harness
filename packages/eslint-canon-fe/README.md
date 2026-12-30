@@ -36,14 +36,14 @@ failure codes and English guidance for the catalogued rules.
 tree. `starciTypedSourceConfig({ root })` provides the shared typed, React Hooks and Sonar
 configuration for source that has not adopted the product composition laws.
 
-The [surface composition law](docs/surface-rules.md) (R318) holds `contexts/ui/structure/surface/box-by-hand.yaml` for every
+The [surface composition law](docs/surface-rules.md) (`fe-nested-variant`) holds `contexts/ui/structure/surface/box-by-hand.yaml` for every
 family that publishes the shared HeroUI surface and field API: `no-app-surface-paint` keeps surface paint in Grammar (`FE_GRAMMAR_LAYOUT_ONLY`) and
 `no-hand-built-panes` refuses a multi-pane frame drawn by hand, a vertical divider as a column seam or
 columns inside a joined card, where `PaneGrid` owns both (`FE_HAND_BUILT_PANES`), and
-`no-heading-above-card` refuses a `Section` around a single card (`FE_HEADING_ABOVE_CARD`), `no-fill-command-in-header` refuses a `width="fill"` Button in a page, card or section header slot (`FE_COMMAND_FILLS_HEADER`), and `no-table-in-card` refuses a `DataTable` inside a `SurfaceCard`, where a `Section` holds the table and a `Section kind="list"` with its note as `caption` holds plain rows (`FE_TABLE_IN_CARD`). The R65 budget law's
+`no-heading-above-card` refuses a `Section` around a single card (`FE_HEADING_ABOVE_CARD`), `no-fill-command-in-header` refuses a `width="fill"` Button in a page, card or section header slot (`FE_COMMAND_FILLS_HEADER`), and `no-table-in-card` refuses a `DataTable` inside a `SurfaceCard`, where a `Section` holds the table and a `Section kind="list"` with its note as `caption` holds plain rows (`FE_TABLE_IN_CARD`). The `fe-size-and-state-budget` budget law's
 `no-app-relative-clock` leaves live relative time and countdowns to Grammar's shared clock.
 
-The spacing law (R350) leaves every distance to Grammar: `no-spacing-utility` refuses a padding, margin, gap
+The spacing law (`fe-spacing-utility`) leaves every distance to Grammar: `no-spacing-utility` refuses a padding, margin, gap
 or space utility (`p-*`, `px-*`, `m*-*`, `gap-*`, `space-*`, arbitrary values and variants included) in an app class
 string, where a role prop names the relation instead (`Stack`/`Cluster` `gap`, `Grid` `kind`, `PaneSection`, `Page`;
 `FE_SPACING_UTILITY`). It runs at error alongside every other FE canon rule.
@@ -53,20 +53,20 @@ declare intent and leave variants to Grammar. It contains destructive confirms i
 dialog, counts mutually exclusive render paths separately and reserves commit for the view's
 decision rather than repeated collection items.
 
-The R92 `tier-children` and `base-props-atom` checks share the existing R325 one-level RootPage proof: a mounted
+The `fe-component-api` `tier-children` and `base-props-atom` checks share the existing `fe-route-page-outside-page` one-level RootPage proof: a mounted
 page or segment layout composes one connected root, that root renders its own Base, and the Base owns the selected
 canonical page renderer. Only those exact input members may take `children`; ordinary blocks, relays, fake or unused
 renderers and shape records containing rendered trees remain refused. The selected canonical Grammar catalog owns
 semantic renderer bindings; universal code carries no concrete renderer spelling.
 
-The [explicit exported surface](../../contexts/code/shared/typing/export-types.yaml) (R368) is `explicit-export-surface`
+The [explicit exported surface](../../contexts/code/shared/typing/export-types.yaml) (`explicit-export-surface`) is `explicit-export-surface`
 (`HFS_EXPLICIT_EXPORT_SURFACE`): an exported function's return type, an exported variable's type and a parameter's type are
 written where they are exported, never inferred from a body or from other files; a component that returns only JSX, `null` or
 `undefined` is explicit. It reports each export TypeScript's isolated declaration emit cannot write, at the offending span, and says
 which annotation to add. It reads the classifier the lint result cache reads (`declarationSurface`, the bundled
 `runtime/scripts/lib/declaration-surface.mjs`), so it reports exactly the files the cache counts as open.
 
-[Imports first](../../contexts/code/shared/imports/imports-first.yaml) (R462) is `imports-first` (`HFS_IMPORTS_FIRST`): every import
+[Imports first](../../contexts/code/shared/imports/imports-first.yaml) (`imports-first`) is `imports-first` (`HFS_IMPORTS_FIRST`): every import
 of a module comes before its other statements, after the directive prologue only; its fix moves the imports up and never moves
 another statement.
 

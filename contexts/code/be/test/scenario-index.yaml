@@ -15,5 +15,5 @@ data:
         - { when: Send payment for an open order., expect: One payment is stored and the order is paid. }
         - { when: Deliver the same payment twice., expect: There is one payment and one receipt. }
       addWhen: [A new settlement state changes what the customer sees.]
-held: ["R47 BE_TEST_TOPOLOGY checks index shape and file membership", "review checks the scenarios against the assertions"]
+held: ["hfs/rule/be-test/be-test-topology BE_TEST_TOPOLOGY checks index shape and file membership", "review checks the scenarios against the assertions"]
 see: [code/be/test/place, code/be/test/run, code/be/test/assert]

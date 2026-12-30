@@ -48,4 +48,4 @@ rows:
     not: { Alert: "it stays after the news is old, also inside the form that was refused", AlertDialog: "it stops the reader, and nothing is left to decide" }
     story: overlays--toast-success
     see: dialog-drawer.choose.role
-    check: R286; the type takes one `action`
+    check: hfs/rule/fe/fe-copy-in-call; the type takes one `action`

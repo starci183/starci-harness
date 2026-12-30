@@ -1,5 +1,5 @@
 /**
- * The rules that hold HFS errors and their handling (catalog R38 `BE_ERROR_HOME`, R40 `BE_LOGGER_REQUIRED`, R108
+ * The rules that hold HFS errors and their handling (catalog `be-error-home` `BE_ERROR_HOME`, `be-logger-required` `BE_LOGGER_REQUIRED`, `be-error-cause-dropped`
  * `BE_ERROR_CAUSE_DROPPED`).
  *
  * One habit: a failure is either named where its owner lives, or it is visible. Every question is answered by TYPE and by
@@ -10,7 +10,7 @@
  *     A failure is logged once, where it is answered (contexts/code/be/error/log.yaml): outside the owners that answer failures (`platform/errors`,
  *     `platform/logging`, and the handler bases of `platform/cqrs` and `platform/jobs`) a handler that logs through the `Logger`
  *     and also lets a throw escape is refused as a double log, since the base or the global filter logs it again.
- *   - `replacement-throw-carries-cause` (R108 `BE_ERROR_CAUSE_DROPPED`) refuses a `throw` that escapes a `catch` (or a
+ *   - `replacement-throw-carries-cause` (`be-error-cause-dropped` `BE_ERROR_CAUSE_DROPPED`) refuses a `throw` that escapes a `catch` (or a
  *     promise `.catch` handler) and neither rethrows the caught value nor carries it: the replacement capability error
  *     takes the exact caught value as `cause` (contexts/code/be/error/catch.yaml). A value the rule cannot see through (a parameter, a call that
  *     is handed the caught value) counts as carrying, so a kept cause is never reported.

@@ -5,4 +5,4 @@ rows:
   - { when: a DTO class, then: "may be mutable, since the validator writes it" }
   - { when: a variable of a module, then: no `let` }
 why: State in a module breaks across replicas.
-held: [ readonly-boundary, "no-module-let: R45" ]
+held: [ readonly-boundary, "no-module-let: `be-module-shape`" ]

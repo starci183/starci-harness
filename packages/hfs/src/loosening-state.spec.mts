@@ -1,4 +1,4 @@
-// A loosening is always red, and the tree is judged as it stands (R303). The state check
+// A loosening is always red, and the tree is judged as it stands (`bypass-marker`). The state check
 // (scripts/lib/loosening-state.mts, the runtime's loosening-state self-check) reads files, never history: a deleted file and its spec, a re-pointed
 // row, reworded text or a removed obsolete validation are not loosenings because nothing records what was there before. These specs prove the
 // forms it refuses, the look-alikes it leaves alone, the lists it holds to the canon and the manifest, the thresholds, the exception files and the
@@ -76,7 +76,7 @@ test('an ignore that duplicates a broad glob is red unless the manifest lists it
   const tree = { 'codecov.yml': 'ignore:\n  - "be/**"\n  - "be/src/a.ts"\n' };
   const derived = scan(tree, { canon: CANON('coverage-scope', ['be/**']) });
   assert.deepEqual(derived.map((entry) => entry.detail), ['ignore: be/src/a.ts']);
-  const listing = withTruths({ id: 'x', cite: { rule: 'R303' }, says: 'x', allows: [{ list: 'coverage-exclusions', file: 'codecov.yml', entries: ['be/src/a.ts'] }] });
+  const listing = withTruths({ id: 'x', cite: { rule: 'bypass-marker' }, says: 'x', allows: [{ list: 'coverage-exclusions', file: 'codecov.yml', entries: ['be/src/a.ts'] }] });
   assert.deepEqual(scan(tree, { truths: listing, canon: CANON('coverage-scope', ['be/**']) }), []);
   assert.equal(scan({ 'examples/a/codecov.yml': tree['codecov.yml'] as string }, { truths: listing, canon: CANON('coverage-scope', ['be/**']) }).length, 1, 'the entry holds for the file the manifest names, not for another');
 });
@@ -124,7 +124,7 @@ test('settings: the design truth requireCi false is allowed because the manifest
 test('exception files: one the manifest lists holds only the entries it allows, any other is red', () => {
   assert.deepEqual(scan({ 'modules/kernel/allowlist.yaml': 'export-used: []\nsonar-rules: []\n' }), []);
   assert.deepEqual(scan({ 'modules/kernel/approvals.yaml': 'approvals: []\n' }).map((entry) => entry.kind), ['exception-file']);
-  const listed = withTruths({ id: 'x', cite: { rule: 'R303' }, says: 'x', allows: [{ exceptionFile: 'modules/kernel/approvals.yaml', maxEntries: 1 }] });
+  const listed = withTruths({ id: 'x', cite: { rule: 'bypass-marker' }, says: 'x', allows: [{ exceptionFile: 'modules/kernel/approvals.yaml', maxEntries: 1 }] });
   assert.deepEqual(scan({ 'modules/kernel/approvals.yaml': 'approvals:\n  - one\n' }, { truths: listed }), []);
   assert.deepEqual(scan({ 'modules/kernel/approvals.yaml': 'approvals:\n  - one\n  - two\n' }, { truths: listed }).map((entry) => entry.kind), ['exception-file']);
 });
@@ -207,7 +207,7 @@ test('citations: a truth, a group, a budget pin or the gate limits that cites an
   assert.deepEqual(kinds(scan({}, { truths: bySource })), ['truths']);
   const group = { ...TRUTHS, outsideTheGates: [{ id: 'g', cite: { decision: 'design-truths-confirmed' }, entries: ['x'] }] };
   assert.deepEqual(kinds(scan({}, { truths: group })), ['truths']);
-  const ruled = { ...TRUTHS, outsideTheGates: [{ id: 'g', cite: { rule: 'R303' }, entries: ['x'] }] };
+  const ruled = { ...TRUTHS, outsideTheGates: [{ id: 'g', cite: { rule: 'bypass-marker' }, entries: ['x'] }] };
   assert.deepEqual(scan({}, { truths: ruled }), [], 'a group citing a rule is well-formed');
   const notAnId = { ...TRUTHS, outsideTheGates: [{ id: 'g', cite: { rule: 'design-truths-confirmed' }, entries: ['x'] }] };
   assert.deepEqual(kinds(scan({}, { truths: notAnId })), ['truths']);
@@ -220,7 +220,7 @@ test('allowances are bound to files: an entry listed for one file does not hold 
   assert.deepEqual(kinds(scan({ 'be/tsconfig.json': '{"exclude": ["src/stories/**"]}' })), ['list-extra']);
   assert.deepEqual(scan({ 'be/tsconfig.json': '{"exclude": ["src/tests", "**/*.spec.ts"]}' }), []);
   assert.deepEqual(kinds(scan({ 'be/eslint.config.mjs': 'export default [{ ignores: ["**/*.spec.ts"] }];' })), ['list-extra']);
-  const unbound = withTruths({ id: 'x', cite: { rule: 'R303' }, says: 'x', allows: [{ list: 'path-ignores', entries: ['src/hard'] }] });
+  const unbound = withTruths({ id: 'x', cite: { rule: 'bypass-marker' }, says: 'x', allows: [{ list: 'path-ignores', entries: ['src/hard'] }] });
   assert.deepEqual(kinds(scan({}, { truths: unbound })), ['truths']);
 });
 
@@ -333,4 +333,11 @@ test('budgets: the hook input limits equal their pins, and a raised byte bound o
   assert.deepEqual(budgetsOf(HOOK_INPUT, HOOK_INPUT_TEXT.replace('verdictTimeoutMs: 20000', 'verdictTimeoutMs: 60000')), ['verdictTimeoutMs 60000, the ceiling is 20000']);
   assert.deepEqual(budgetsOf(HOOK_INPUT, HOOK_INPUT_TEXT.replace('minInputWindowMs: 5000', 'minInputWindowMs: 100')), ['minInputWindowMs 100, the floor is 5000']);
   assert.deepEqual(budgetsOf(HOOK_INPUT, HOOK_INPUT_TEXT.replace(/teardownTimeoutMs: 1000\r?\n/, '')), ['teardownTimeoutMs missing, the ceiling is 1000']);
+});
+
+test('a citation names a catalog rule or a truth file', () => {
+  const problems = (rule: string) => readTruths({ ...TRUTHS, gateLimits: { ...TRUTHS.gateLimits, cite: { rule } } }).problems;
+  assert.deepEqual(problems('bypass-marker'), []);
+  assert.deepEqual(problems('contexts/code/shared/loosening/wrong-rule.yaml'), []);
+  for (const rule of ['R999', 'unknown-rule']) assert.ok(problems(rule).some((problem) => problem.includes('gateLimits')));
 });

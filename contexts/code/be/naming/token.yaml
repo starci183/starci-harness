@@ -6,4 +6,4 @@ rows:
   - { when: a database, then: "a member of `DatabaseName`, equal to its key in `databases` of `hfs.json`" }
   - { when: a queue, then: "`<QUEUE>_QUEUE` in its contracts" }
 why: One spelling finds every use with one search.
-held: [ "injector-shape: R85", "no-string-token: R85", "one-connection-per-database: R84" ]
+held: [ "injector-shape: `be-raw-inject`", "no-string-token: `be-raw-inject`", "one-connection-per-database: `be-connection-duplicate`" ]

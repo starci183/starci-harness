@@ -1,5 +1,5 @@
 /**
- * The rule that keeps the broker from ending a job (catalog R466 `BE_WORKER_STALL_LIMIT`, `contexts/code/be/jobs/start-count.yaml`).
+ * The rule that keeps the broker from ending a job (catalog `be-worker-stall-limit` `BE_WORKER_STALL_LIMIT`, `contexts/code/be/jobs/start-count.yaml`).
  *
  * The row of a job counts its starts and is parked after the last one. BullMQ keeps a count of its own, `maxStalledCount`: how often a job whose worker stopped is handed out again, over
  * the whole life of the job. Past it BullMQ ends the job in Redis alone, so the row stays `running` and nobody is told. Every worker `platform/queue` starts therefore names

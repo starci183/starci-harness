@@ -1,4 +1,4 @@
-// sides.mts - the root files of a new app for the sides it declares (contexts/project/shape/start-without-side.yaml, R399): the stack declaration's `sides` field and the plain-words
+// sides.mts - the root files of a new app for the sides it declares (contexts/project/shape/start-without-side.yaml, `side-undeclared`): the stack declaration's `sides` field and the plain-words
 // line above it, and, for a project without a front end, the starter's fe components, images, local processes, probes, origins, Swarm services,
 // locked images and ingress sites taken out of the templates (each YAML edit is comment-preserving and refused unless the text parses
 // to the edited document, yaml-block-edit.mts), with a README that cites only the declared sides.

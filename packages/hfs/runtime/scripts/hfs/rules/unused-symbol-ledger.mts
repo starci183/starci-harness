@@ -1,4 +1,4 @@
-// R280 safety net: the app-owned ledger of catalog keys the detector cannot see.
+// `unused-symbol` safety net: the app-owned ledger of catalog keys the detector cannot see.
 // A side (fe or be) declares them in <side>/i18n-dynamic-keys.yaml; a key the ledger names counts as read, a stale
 // or malformed ledger is itself an HFS_UNUSED_SYMBOL finding, so the ledger cannot rot.
 import { isPlainObject } from '../../../engine/plain-object.mjs';

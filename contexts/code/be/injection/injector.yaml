@@ -12,4 +12,4 @@ rows:
   - { when: the module, then: binds the token with `useClass` or `useExisting` }
   - { when: the token of options, then: is the `optionsInjectionToken` of the module definition }
 why: One declaration ties the token to its type, and "who uses this port" is one search.
-held: [ "injector-only: R85", "injector-shape: R85", injection-token-exported, "no-string-token: R85" ]
+held: [ "injector-only: `be-raw-inject`", "injector-shape: `be-raw-inject`", injection-token-exported, "no-string-token: `be-raw-inject`" ]

@@ -30,7 +30,7 @@ type Report = (file: GraphFile, node: Node, message: string, extra?: Extra) => v
 type NamedClass = ClassDeclaration & { name: Identifier };
 
 /**
- * R35 `schema-owner` (BE_SCHEMA_OWNER, BE-CONVENTION 1.4.6). Schema lives with the capability that owns the table:
+ * `be-schema-owner` `schema-owner` (BE_SCHEMA_OWNER, BE-CONVENTION 1.4.6). Schema lives with the capability that owns the table:
  *
  *   - a TypeORM `@Entity` class sits in `persistence/entities/` of a domain or platform capability (slot be.persistence), and
  *     nowhere else; a file in a folder named `entities` outside be.persistence is refused too;

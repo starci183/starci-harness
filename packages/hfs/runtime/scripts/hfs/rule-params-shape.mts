@@ -32,7 +32,7 @@ const doubleOk = (v: Parsed) => isPlainObject(v) && /^[A-Za-z][A-Za-z0-9]*$/.tes
 const regexOk = (v: Parsed) => { try { return typeof v === 'string' && v.length > 0 && Boolean(new RegExp(v)); } catch { return false; } };
 const dbExtensionsOk = (value: Parsed) => Array.isArray(value) && value.every((name: Parsed) => typeof name === 'string' && name.length > 0) && new Set(value).size === value.length;
 const DB_PARAMS: Record<string, (value: Parsed) => boolean> = { extensions: dbExtensionsOk };
-/** True for an absent block or the gallery parameters of R395: the folder of a gallery of screens, the folder of the site, the dev script, a whole port offset, an exact Vite version, the pages folder below the app root and the pattern below the gallery folder that ignores them. */
+/** True for an absent block or the gallery parameters of `app-gallery-missing`: the folder of a gallery of screens, the folder of the site, the dev script, a whole port offset, an exact Vite version, the pages folder below the app root and the pattern below the gallery folder that ignores them. */
 const GALLERY_KEYS = 'devScript,dir,ignoredShots,pages,portOffset,site,vite';
 export const galleryParamsOk = (gallery: Parsed) => gallery === undefined || (isPlainObject(gallery) && Object.keys(gallery).sort().join() === GALLERY_KEYS
   && [gallery.dir, gallery.site, gallery.devScript, gallery.pages, gallery.ignoredShots].every((value: Parsed) => typeof value === 'string' && value.length > 0 && !value.startsWith('/') && !value.split('/').includes('..'))
@@ -65,7 +65,7 @@ function beSpecificProblems(be: Parsed, manifest: Parsed): string[] {
   return bad;
 }
 
-/** A database function name (R334): `schema.name` outside pg_catalog, or, where `bare` admits it, a pg built-in named alone. */
+/** A database function name (`be-persistence-no-raw-sql`): `schema.name` outside pg_catalog, or, where `bare` admits it, a pg built-in named alone. */
 const dbFunctionNameOk = (name: Parsed, bare: Parsed) => typeof name === 'string' && (/^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*$/.test(name) ? !name.startsWith('pg_catalog.') : bare && /^[a-z_][a-z0-9_]*$/.test(name));
 
 /**
@@ -75,7 +75,7 @@ const dbFunctionNameOk = (name: Parsed, bare: Parsed) => typeof name === 'string
 export const dbFunctionsOk = (list: Parsed, { bare = false }: { bare?: boolean } = {}) => list === undefined || (Array.isArray(list) && list.every((entry: Parsed) => isPlainObject(entry) && Object.keys(entry).sort().join() === 'name,reason' && dbFunctionNameOk(entry.name, bare) && typeof entry.reason === 'string' && entry.reason.trim().length > 0) && new Set(list.map((entry: Parsed) => entry.name)).size === list.length);
 
 /**
- * True for an absent list or a list of receipt ports (R263), each `{class, method, repeat, reason}` or `{class, method, many: true, reason}`:
+ * True for an absent list or a list of receipt ports (`be-webhook-scope`), each `{class, method, repeat, reason}` or `{class, method, many: true, reason}`:
  * `class` a class of the app, `method` its method that records a delivery once, `repeat` the answer it gives a repeated delivery (`false`, like
  * the Inbox port's `claim`, or `undefined`, like its `claimRow`); `many: true` instead for a delivery that carries several events, whose method
  * answers the list of the new events only (a repeat answers the empty list, so no `repeat` is given). Each class and method once, and the reason
@@ -89,13 +89,13 @@ export const receiptPortsOk = (list: Parsed) => list === undefined || (Array.isA
   && new Set(list.map((entry: Parsed) => `${String(entry.class)}.${String(entry.method)}`)).size === list.length);
 
 /**
- * True for an absent list or a list of {path, reason} DDL renderers (R34): `path` is a forward-slash path below `packages/` of the app root
+ * True for an absent list or a list of {path, reason} DDL renderers (`be-schema-authority`): `path` is a forward-slash path below `packages/` of the app root
  * (no leading slash, no `..`), whose last segment may carry `*`, unique, and the reason says what the renderer renders and where its text is written.
  */
 export const ddlRenderersOk = (list: Parsed) => list === undefined || (Array.isArray(list) && list.every((entry: Parsed) => isPlainObject(entry) && Object.keys(entry).sort().join() === 'path,reason' && typeof entry.path === 'string' && /^packages\/[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)*\/[A-Za-z0-9_.*-]+$/.test(entry.path) && !entry.path.split('/').slice(0, -1).some((segment: string) => segment === '..' || segment.includes('*')) && typeof entry.reason === 'string' && entry.reason.trim().length > 0) && new Set(list.map((entry: Parsed) => entry.path)).size === list.length);
 
 /**
- * True for an absent list or a list of {file, reason} SQL pass-through files (R334): `file` is a forward-slash path relative to the
+ * True for an absent list or a list of {file, reason} SQL pass-through files (`be-persistence-no-raw-sql`): `file` is a forward-slash path relative to the
  * side folder (no leading slash, no `..`), unique, and the reason names whose text the file passes through.
  */
 export const sqlPassThroughOk = (list: Parsed) => list === undefined || (Array.isArray(list) && list.every((entry: Parsed) => isPlainObject(entry) && Object.keys(entry).sort().join() === 'file,reason' && typeof entry.file === 'string' && /^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)*$/.test(entry.file) && !entry.file.split('/').includes('..') && typeof entry.reason === 'string' && entry.reason.trim().length > 0) && new Set(list.map((entry: Parsed) => entry.file)).size === list.length);

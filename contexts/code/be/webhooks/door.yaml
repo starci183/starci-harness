@@ -17,5 +17,5 @@ data: |
       return PROVIDER_ACK
   }
 why: The signature is the sign-in of a public door; as the first statement no path passes it by.
-held: [ "webhook-shape: R182", "webhook-verify-first: R183", "feature-thin: R203", "auth-door-strict-rate-tier: R42" ]
+held: [ "webhook-shape: `be-webhook-shape`", "webhook-verify-first: `be-webhook-unverified`", "feature-thin: `be-feature-thin`", "auth-door-strict-rate-tier: `be-input-bounded`" ]
 see: [ code/be/webhooks/verifier, code/be/webhooks/door-answer ]

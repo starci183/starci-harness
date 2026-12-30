@@ -5,4 +5,4 @@ rows:
   - { when: a pure decision, then: "`<name>.policy.ts` beside the service that uses it" }
   - { when: a pure change of shape, then: "`<name>.mapper.ts` beside that service" }
 why: Copies drift apart.
-held: [ "duplicate-code: R21", duplicate-symbol, "dead-exports: R25" ]
+held: [ "duplicate-code: `duplicate-code`", duplicate-symbol, "dead-exports: `unused-export`" ]

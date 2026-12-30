@@ -256,7 +256,7 @@ export const FRONTEND_MOLDS: Record<string, MachineEntry> = {
   serverActions: [checkServerActions, SERVER_ACTION_RULE_IDS],
 };
 
-// The backend composition and data machine (R29, R32, R33, R35, R38, R39, R41, R45, R46, R47, R48, R84, R85, R86): name -> [check, the rule ids it makes truthful].
+// The backend composition and data machine (`be-feature-shape`, `be-app-composition-only`, `be-entrypoint-only-in-apps`, `be-schema-owner`, `be-error-home`, `be-error-masked`, `be-default-deny`, `be-module-shape`, `be-background-unowned`, `be-test-topology`, `be-spec-quality`, `be-connection-duplicate`, `be-raw-inject`, `be-sql-table-owner`): name -> [check, the rule ids it makes truthful].
 const BACKEND_MACHINE: Record<string, MachineEntry> = {
   connectionMap: [checkConnectionMap, CONNECTION_RULE_IDS],
   sqlOwner: [checkSqlOwner, SQL_OWNER_RULE_IDS],
@@ -282,7 +282,7 @@ const BACKEND_MACHINE: Record<string, MachineEntry> = {
   ...BACKEND_MOLDS,
 };
 
-// The frontend repository machine (R21, R50, R54, R55, R56, R63, R94, R106): same shape, run for a front-end repository only.
+// The frontend repository machine (`duplicate-code`, `fe-transport-owner`, `fe-route-files-thin`, `fe-client-boundary`, `fe-hooks-are-hooks`, `fe-package-shape`, `fe-slot-file-role`, `fe-i18n-keys`): same shape, run for a front-end repository only.
 const FRONTEND_MACHINE: Record<string, MachineEntry> = {
   ...FRONTEND_MOLDS,
   transportOwner: [checkTransportOwner, TRANSPORT_OWNER_RULE_IDS],

@@ -5,5 +5,5 @@ rows:
   - when: a database already ran the files a fold takes away
     then: "its history names versions the app no longer has, so a deploy is refused with `STACK_DEPLOY_DB_FOREIGN_CHAIN` until the owner has it emptied"
   - { when: a landed file stays in the tree, then: "its text stays too (`code/be/migration/shape`)" }
-held: [ "databases: R454", "db-path: R332" ]
+held: [ "databases: `db-databases-missing`", "db-path: `db-migration-path`" ]
 see: [ release/migration/shape, project/data/squash-empty-production ]

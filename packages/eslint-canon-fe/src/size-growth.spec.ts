@@ -1,5 +1,5 @@
 /**
- * Twin tests for the size-growth law (HFS R20 `HFS_SIZE_GROWTH`).
+ * Twin tests for the size-growth law (HFS `size-growth` `HFS_SIZE_GROWTH`).
  *
  *   node --test src/size-growth.spec.ts
  */

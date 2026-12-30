@@ -14,5 +14,5 @@ data: |
           ],
       }
   }
-held: [ app-module-list-inline, "default-deny-app-guard: R41" ]
+held: [ app-module-list-inline, "default-deny-app-guard: `be-default-deny`" ]
 see: [ code/be/api-auth/default-deny ]

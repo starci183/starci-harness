@@ -1,6 +1,6 @@
 # Size and state budget
 
-Law module: `size-and-state-budget.mjs`. Catalogue: R65 FE_SIZE_AND_STATE_BUDGET.
+Law module: `size-and-state-budget.mjs`. Catalogue: `fe-size-and-state-budget` FE_SIZE_AND_STATE_BUDGET.
 
 A drawing file is at most 300 lines, a connected `index.tsx` at most 200, and a hook implementation at most 200. A pure re-export `index.ts` has a separate 400-line budget. A connected unit holds at most 6 `useState` and reads at most 6 data hooks; there is no hand-written polling loop. `HFS_SIZE_GROWTH` (no growth against the parent commit) is the architecture machine's; these are the absolute file-local limits.
 

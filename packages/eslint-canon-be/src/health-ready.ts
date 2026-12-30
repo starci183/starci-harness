@@ -1,4 +1,4 @@
-/** R262: API health routes are wired and readiness checks a required dependency under a failing, bounded timeout. */
+/** `be-ready-real`: API health routes are wired and readiness checks a required dependency under a failing, bounded timeout. */
 import fs from "node:fs"
 import path from "node:path"
 import tsParser from "@typescript-eslint/parser"

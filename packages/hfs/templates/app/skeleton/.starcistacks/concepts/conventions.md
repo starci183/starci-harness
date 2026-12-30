@@ -1,7 +1,7 @@
 # Conventions
 
 How this app names and shapes what it builds, for a reader who has not opened the code. Edit it to the app's own conventions; the
-harness checks enforce the generic part (R431, R432), and this page holds what the app adds and the words it uses.
+harness checks enforce the generic part (`db-primary-key-shape`, `be-failure-class-by-text`), and this page holds what the app adds and the words it uses.
 
 ## Terms
 

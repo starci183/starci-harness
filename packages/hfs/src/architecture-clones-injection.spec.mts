@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { archFixture, runArch, findings } from './helpers/hfs-arch-fixture.mjs';
 
-// HFS_DUPLICATE_CODE (R21): a constructor whose every parameter is a parameter property without an initialiser declares what is
+// HFS_DUPLICATE_CODE (`duplicate-code`): a constructor whose every parameter is a parameter property without an initialiser declares what is
 // injected, it is no logic, so two services that inject the same things are no copy. A plain parameter, an initialiser and every
 // constructor body stay compared.
 

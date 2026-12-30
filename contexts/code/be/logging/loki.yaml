@@ -11,5 +11,5 @@ rows:
   - { when: the labels of a stream, then: "`stack`, `app`, `env`, `service`, `level` and `event`; ids stay in the line" }
   - { when: Loki stands behind a door, then: "`LOKI_BASIC_AUTH`, sealed, or `LOKI_BASIC_AUTH_FILE`, and `LOKI_TENANT`" }
 why: A push that could block or crash the service would make logging the outage.
-held: [ "log-push: R40, an environment with `monitoring.logPush` whose back end has no `winston-loki`" ]
+held: [ "log-push: `be-logger-required`, an environment with `monitoring.logPush` whose back end has no `winston-loki`" ]
 see: [ machine/monitoring/opt-in, machine/monitoring/log-push ]

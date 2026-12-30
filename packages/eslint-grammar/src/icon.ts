@@ -196,7 +196,7 @@ const inDeclaredBrandMark = (sourceCode: SourceView, node: Node): boolean => {
 export const noInlineSvgOutsideBrandMarkLeaf: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "FE_ICON_INLINE_SVG: inline SVG is drawn only by an exported leaf entry component with a @brand-mark JSDoc declaration.", url: "contexts/hfs/rule/fe/R286.yaml" },
+    docs: { description: "FE_ICON_INLINE_SVG: inline SVG is drawn only by an exported leaf entry component with a @brand-mark JSDoc declaration.", url: "contexts/hfs/rule/fe/fe-copy-in-call.yaml" },
     schema: [],
     messages: {
       inlineSvg:
@@ -234,7 +234,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "no-inline-svg-outside-brand-mark-leaf": noInlineSvgOutsideBrandMarkLeaf,
 }
 
-defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/R93.yaml")
+defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-vendor-boundary.yaml")
 
 /**
  * The level this law asks for, as the plugin's own opinion.

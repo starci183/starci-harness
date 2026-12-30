@@ -4,7 +4,7 @@ rows:
     then: the app check (hfs or the machine)
   - { when: "the logic inside one file, on either side", then: lint }
   - when: the logic of the front end
-    then: "lint or a project check that runs it on tracked inputs; the front end has no test suite (R97), and what one sees is looked at"
+    then: "lint or a project check that runs it on tracked inputs; the front end has no test suite (`fe-no-tests`), and what one sees is looked at"
   - when: "the behaviour of the back end (who may call, what a query returns, a seed, a migration of published data)"
     then: "a spec: unit, integration, contract or e2e"
 why: >-

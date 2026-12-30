@@ -8,5 +8,5 @@ rows:
   - { when: an entry must hold a hook-using composite, then: 'only behind a `"use client"` module; a bare hook-using name stays in the root barrel' }
   - { when: "a tier folder carries such an entry in disguise (`src/frames/Isomorphic/index.ts`)", then: never }
 why: The root barrel re-exports hook-using composites, so a Server Component importing one name would pull them all into the server graph.
-held: ["frontend-source-layout: R91, exactly the declared files of `src/entries/`", "`package-shape`: R63", "server-safe-entry: R55"]
+held: ["frontend-source-layout: `fe-source-form`, exactly the declared files of `src/entries/`", "`package-shape`: `fe-package-shape`", "server-safe-entry: `fe-client-boundary`"]
 see: [code/fe/boundaries/client-files, code/fe/boundaries/server-safe-entry]

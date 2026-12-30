@@ -1,6 +1,6 @@
 # Size growth
 
-Law module: `size-growth.mjs`. Catalogue: R20 HFS_SIZE_GROWTH.
+Law module: `size-growth.mjs`. Catalogue: `size-growth` HFS_SIZE_GROWTH.
 
 A source file has a line budget, `ruleParams.fe.fileLines` of `contexts/hfs/slot`, read through the slot view `hfsOf(context).ruleParams` (the package ships its own copy of the manifest in `runtime/`). A file over the budget may not be new and may not be longer than it was at the parent commit; a file within the budget is never a finding. The rule takes no option, there is no baseline file and no allowlist: the record is the repository's own history. `*.d.ts` declaration files are not governed.
 

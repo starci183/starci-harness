@@ -10,7 +10,7 @@ import { registryListImport, registrySlot } from './entity-registry.mjs';
  * HFS checks 1 and 2 (contexts/hfs/slot `tiers`):
  *   1. the tier direction matrix: every import, re-export and type-only import between two owners must go from a tier to
  *      a tier its `mayImport` lists (BE_TIER_DIRECTION / FE_TIER_DIRECTION); a backend feature importing another feature
- *      is the one direction with its own code (BE_FEATURE_IMPORTS_FEATURE, R28), never BE_TIER_DIRECTION, and a feature of one trigger
+ *      is the one direction with its own code (BE_FEATURE_IMPORTS_FEATURE, `be-feature-imports-feature`), never BE_TIER_DIRECTION, and a feature of one trigger
  *      kind (slot field `trigger`: api, webhooks, realtime, saga, reactors, jobs, cli) importing a feature of another is
  *      BE_KIND_ISOLATION, whose fix is the event bus,
  *      an app never imports another app (BE_SERVICE_ISOLATION / FE_APP_ISOLATION), and a component layer imports only the layers after it;

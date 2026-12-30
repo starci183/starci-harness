@@ -1,4 +1,4 @@
-/** R82 proves that external effects follow transaction commit. */
+/** `be-transaction-external-call` proves that external effects follow transaction commit. */
 // proves: BE_TRANSACTION_EXTERNAL_CALL
 // proves: BE_TRANSACTION_EXTERNAL_CALL
 import test from "node:test"
@@ -10,7 +10,7 @@ import { noExternalCallInTransaction } from "./data-access.ts"
 const HANDLER = at("src/features/api/checkout/application/place.handler.ts")
 const IMPORTS = 'import { EntityManager } from "typeorm"; import { StripeClient } from "@modules/integrations/stripe/stripe.client"; declare class OrderEntity {}; declare const manager: EntityManager; declare const stripe: StripeClient;\n'
 
-test(`R82 accepts calls after commit and rejects calls inside transactions`, () => {
+test(`\`be-transaction-external-call\` accepts calls after commit and rejects calls inside transactions`, () => {
       const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
       ruleTester({ root: TYPED_ROOT, hfs }).run("no-external-call-in-transaction", noExternalCallInTransaction, {
           valid: [

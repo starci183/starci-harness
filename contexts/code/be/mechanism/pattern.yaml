@@ -5,4 +5,4 @@ rows:
     then: "the change that needs it names it and lays its platform folder down, in the same lane, by the command `flows/be` names or, where it names none, by hand from the truths of
       that pattern; it takes no lesser mechanism instead"
   - { when: a trigger kind is used for the first time, then: "its pattern and the kind itself: `code/be/folder/feature`" }
-held: [ "slot-undeclared: R01", "kind-declaration: R179", "proof-lane: R155" ]
+held: [ "slot-undeclared: `slot-undeclared`", "kind-declaration: `be-kind-declaration`", "proof-lane: `be-pattern-spec-missing`" ]

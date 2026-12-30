@@ -4,5 +4,5 @@ answer: >-
   route file's local component is named after its slot (`Page`, `Layout`, `Template`, `Loading`, `ErrorBoundary`,
   `GlobalError`, `NotFound`).
 why: The path predicts the name, and `Base` marks the pure half (`code/fe/function/split-unit`).
-held: ["export-matches-folder: R91", "route-slot-fixed-name: R91", "no-runtime-namespace: R91", "base-import-pair: R92"]
+held: ["export-matches-folder: `fe-source-form`", "route-slot-fixed-name: `fe-source-form`", "no-runtime-namespace: `fe-source-form`", "base-import-pair: `fe-component-api`"]
 see: [code/fe/function/split-unit]

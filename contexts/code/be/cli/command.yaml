@@ -8,5 +8,5 @@ never:
   - a branch, loop, `try` or computation
   - an import of an api feature
 why: An operator action runs against production data, often once, on a path nothing else exercises.
-held: [R149, R203, R102]
+held: [hfs/rule/be-door/be-cli-command-shape, hfs/rule/be-app/be-feature-thin, hfs/rule/be-test/be-spec-placement]
 see: [code/be/cli/command-class]

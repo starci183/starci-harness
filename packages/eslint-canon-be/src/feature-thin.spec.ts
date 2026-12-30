@@ -1,5 +1,5 @@
 /**
- * Twin tests for the thin-feature law (R203 `BE_FEATURE_THIN`).
+ * Twin tests for the thin-feature law (`be-feature-thin` `BE_FEATURE_THIN`).
  *
  *   node --test src/feature-thin.spec.ts
  */
@@ -121,7 +121,7 @@ export class PriceInput {
                   filename: at("src/features/api/checkout/checkout.module.ts"),
                   code: 'import { Module } from "@nestjs/common"; @Module({ providers: [] }) export class CheckoutModule {}',
               },
-              // R203 remains the sole thin-role judge; no duplicate findings from R264.
+              // `be-feature-thin` remains the sole thin-role judge; no duplicate findings from `feature-logic-role`.
               { filename: HANDLER, code: "export const choose = (ok: boolean) => ok ? 1 : 0" },
               { filename: DOMAIN_SERVICE, code: "export const choose = (ok: boolean) => ok ? 1 : 0" },
               // A top-level registerEnumType is the schema enum declaration, allowed in a graphql transport `.type.ts`.

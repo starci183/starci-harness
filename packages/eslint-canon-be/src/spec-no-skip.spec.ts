@@ -1,5 +1,5 @@
 /**
- * Twin tests for `spec-no-skip` (R48).
+ * Twin tests for `spec-no-skip` (`be-spec-quality`).
  *
  *   node --test src/spec-no-skip.spec.ts
  */
@@ -21,7 +21,7 @@ test("the law publishes spec-no-skip", () => {
     assert.deepEqual(Object.keys(rules), ["spec-no-skip"])
 })
 
-test("R48: no spec skips, focuses, marks todo or selects its runner; the test-world library's sandbox.describe stays", () => {
+test("`be-spec-quality`: no spec skips, focuses, marks todo or selects its runner; the test-world library's sandbox.describe stays", () => {
     assert.doesNotThrow(() => { tester.run("spec-no-skip", specNoSkip, {
         valid: [
             ...[UNIT, INTEGRATION, E2E, CONTRACT].map((filename) => ({ filename, code: `${RUNNERS}describe("x", () => { it("y", () => {}); it.each([1])("z", () => {}); it.concurrent("c", () => {}) })` })),

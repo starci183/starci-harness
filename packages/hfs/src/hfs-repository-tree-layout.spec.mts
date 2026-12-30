@@ -12,7 +12,7 @@
 // proves: HFS_WORK_IN_FE
 // proves: HFS_STACKS_IN_SIDE
 // proves: HFS_STACKS_IN_SIDE
-// R01, the repository tree layout of the architecture machine (scripts/hfs/architecture/hfs.mts): the root entries of a side and of the app, the back-end
+// `slot-undeclared`, the repository tree layout of the architecture machine (scripts/hfs/architecture/hfs.mts): the root entries of a side and of the app, the back-end
 // src/ and its module tiers, and the trees that belong to the app root alone (.starcistacks). Each case lets the
 // machine judge a hermetic app and compares the paths it names with the clean tree.
 import test from 'node:test';

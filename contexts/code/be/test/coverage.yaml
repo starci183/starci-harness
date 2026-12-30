@@ -11,5 +11,5 @@ rows:
   - when: the app declares its `test` or `coverage` gate off
     then: "every run says `off (declared: <reason>)`; the specs are owed (`lane/lint/gate-off`)"
 why: One denominator everywhere shows a gap wherever it is read, and a bar nobody can reach is no bar.
-held: [ "coverage-below: R273", "coverage-scope-drift: R204", "sonar-config: R11" ]
+held: [ "coverage-below: `coverage-below`", "coverage-scope-drift: `coverage-scope-drift`", "sonar-config: `sonar-config`" ]
 see: [ code/be/test/tier, project/package/specs, lane/lint/gate-off ]

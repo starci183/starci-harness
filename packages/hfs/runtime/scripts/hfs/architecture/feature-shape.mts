@@ -22,7 +22,7 @@ export interface FeatureShapeResult {
 }
 
 /**
- * R29 `feature-shape` (BE_FEATURE_SHAPE). A feature root holds `index.ts`, `<feature>.module.ts`, `application/`,
+ * `be-feature-shape` `feature-shape` (BE_FEATURE_SHAPE). A feature root holds `index.ts`, `<feature>.module.ts`, `application/`,
  * `transport/<protocol>/` and `messages/` only, and each of those folders holds only what its slot `allows` (knowledge/hfs/
  * slots.yaml: be.feature, be.feature.application, be.feature.application.support, be.transport.*,
  * be.feature.messages). Every tracked file below a feature root is classified by the slot resolver and matched against

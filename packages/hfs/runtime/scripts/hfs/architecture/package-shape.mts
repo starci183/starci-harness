@@ -16,7 +16,7 @@ interface PackageManifest {
 type Report = (message: string, extra?: Record<string, unknown>) => void;
 
 /**
- * R63 `package-shape` (FE_PACKAGE_SHAPE, contexts/hfs/rule). A shared package is built to `dist` and says what it
+ * `fe-package-shape` `package-shape` (FE_PACKAGE_SHAPE, contexts/hfs/rule). A shared package is built to `dist` and says what it
  * exports. The package manifest of every package owner (slots repo.packages and fe.package.ui, packages/<pkg>/package.json)
  * must have:
  *

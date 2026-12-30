@@ -8,7 +8,7 @@ export class @@Step@@Step implements JobStep {
 
     /**
      * Records the step with the token this worker holds FIRST, so a stale token stops here before any effect; then makes the
-     * one delegating call the step is allowed (R203 `BE_FEATURE_THIN`), handing the module service the claimed job.
+     * one delegating call the step is allowed (`be-feature-thin` `BE_FEATURE_THIN`), handing the module service the claimed job.
      */
     async run(job: ClaimedJob): Promise<void> {
         await this.claims.advance({ jobId: job.jobId, expectedFencingToken: job.fencingToken, step: "@@step@@" })

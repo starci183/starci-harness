@@ -21,4 +21,4 @@ rows:
   - { when: the error, then: one empty class `<Capability>Error extends DomainError<<Capability>ErrorCode>` }
   - { when: anything else, then: "nothing: no class for one case, no `exceptions/` folder, no status on an error" }
 why: With a `Record` table the compiler proves that every code has a kind, and the policy stays with the capability that decides it.
-held: [ "error-home: R38", "error-family-shape: R38", "error-code-unique: R38" ]
+held: [ "error-home: `be-error-home`", "error-family-shape: `be-error-home`", "error-code-unique: `be-error-home`" ]

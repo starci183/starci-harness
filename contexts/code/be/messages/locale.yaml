@@ -9,4 +9,4 @@ rows:
       request and answers a `Locale` by the same policy as `RequestLocale`"
   - { when: in a job or a notification, then: "the stored locale of the recipient, carried in the payload and passed explicitly" }
 why: The language is a fact about the reader, so two jobs cannot answer one person in two languages.
-held: [ "user-copy-through-catalog: R78", "review: which locale is passed" ]
+held: [ "user-copy-through-catalog: `be-user-copy-literal`", "review: which locale is passed" ]

@@ -1,7 +1,7 @@
 // proves: STACKS_IMAGE_CHART_INVALID
 // The release of an app whose deploy target is k3s (contexts/release/target/k3s-verbs.yaml): `stack build-args` reads a k3s environment, one app
 // publishes several images with their own build values (`deploy.images.<service>.image`), a release tag publishes the Helm charts of `images.charts`,
-// stack-deploy.yml is rendered only while a Swarm environment exists, a k3s environment names no server unless it wants the SSH verbs, R453 reads the
+// stack-deploy.yml is rendered only while a Swarm environment exists, a k3s environment names no server unless it wants the SSH verbs, `dist-check-failed` reads the
 // rosters of every declared environment, and the registry login names of `images.registry.pushSecret` are no drift and no plaintext secret.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
@@ -78,7 +78,7 @@ const io = (root: string) => {
   return { out, io: { cwd: root, env: {}, stdout: (text: string) => { out.stdout += text; }, stderr: (text: string) => { out.stderr += text; } } };
 };
 
-test('R294 passes a k3s environment with no server, two images of one app and a chart to publish', (t) => {
+test('`stacks-deploy-config-invalid` passes a k3s environment with no server, two images of one app and a chart to publish', (t) => {
   assert.deepEqual(findings(tree(t)).map((finding) => finding.message), []);
 });
 
@@ -156,7 +156,7 @@ test('a k3s environment without a server renders, and refuses the verbs that wou
 /** The control environment CI deploys: auto, approval reviewers and a server (approval none is admitted too: the tag rule of the Environment gates it). */
 const ciDeployed = (text: string): string => text.replace('      auto: false\n', '      auto: true\n      approval: reviewers\n      remote: {host: nivo-control, sealed: vps}\n');
 
-test('R294 admits deploy.auto on a k3s environment inside its GitHub Environment, with or without required reviewers, and with a server to reach', (t) => {
+test('`stacks-deploy-config-invalid` admits deploy.auto on a k3s environment inside its GitHub Environment, with or without required reviewers, and with a server to reach', (t) => {
   const NL = String.fromCharCode(10);
   const bare = findings(tree(t, (text) => text.replace(`      auto: false${NL}`, `      auto: true${NL}`))).map((finding) => finding.message).join(NL);
   assert.doesNotMatch(bare, /approval/);
@@ -256,7 +256,7 @@ test('stack-deploy.yml is rendered only while a Swarm environment exists; withou
   assert.equal(readDeclaredStack(root).swarm, false);
 });
 
-test('R453 reads the key roster of every declared environment, and the images of deploy blocks and images.jobs', () => {
+test('`dist-check-failed` reads the key roster of every declared environment, and the images of deploy blocks and images.jobs', () => {
   const stacks = DECLARATION.replace('environments:\n', 'environments:\n  dev/app:\n    runtime: compose\n') + 'images_note: x\n';
   assert.deepEqual(rosterFiles(stacks), ['.starcistacks/dev/app/runtime/env/KEYS.md', '.starcistacks/prod/control/runtime/env/KEYS.md']);
   const withJobs = DECLARATION.replace('  charts:\n', '  jobs: [migrate]\n  charts:\n');
@@ -277,7 +277,7 @@ test('the push login names of images.registry are declared to CI custody and are
   assert.ok(secretHits('.starcistacks/application-stacks.yaml', '    password: "s3cr3t-Value-9x7q2"\n').includes('assigned-secret'), 'a value that is no key name is still a secret');
 });
 
-test('deploy.dispatch: a k3s environment only a manual run of its listed actors deploys; R294 judges it, ci.yml calls nothing, k3s-deploy.yml guards actor and tag first', (t) => {
+test('deploy.dispatch: a k3s environment only a manual run of its listed actors deploys; `stacks-deploy-config-invalid` judges it, ci.yml calls nothing, k3s-deploy.yml guards actor and tag first', (t) => {
   const NL = String.fromCharCode(10);
   const dispatched = (text: string): string => text.replace(`      auto: false${NL}`, `      dispatch: {actors: [starci183]}${NL}      remote: {host: nivo-control, sealed: vps}${NL}`);
   assert.deepEqual(findings(tree(t, dispatched)).map((finding) => finding.message), []);
@@ -305,7 +305,7 @@ test('deploy.dispatch: a k3s environment only a manual run of its listed actors 
 test('deploy.auto beside deploy.dispatch: ci.yml deploys a green release tag one of the actors pushed, after its preflight and the images; the guard admits that deploy and nothing else', (t) => {
   const NL = String.fromCharCode(10);
   const automatic = (text: string): string => text.replace(`      auto: false${NL}`, `      auto: true${NL}      dispatch: {actors: [release-bot]}${NL}      remote: {host: control-vm, sealed: vps}${NL}`);
-  assert.deepEqual(findings(tree(t, automatic)).map((finding) => finding.message), [], 'R294 admits auto and dispatch together');
+  assert.deepEqual(findings(tree(t, automatic)).map((finding) => finding.message), [], '`stacks-deploy-config-invalid` admits auto and dispatch together');
   const stack = readDeclaredStack(tree(t, automatic));
   assert.equal(stack.k3sCi, true);
   const variables = stackWorkflowVariables(stack, 'demo', [], '22');

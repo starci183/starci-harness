@@ -4,7 +4,7 @@ import { ENTITY_REGISTRY_ROLE, registryImporter } from './entity-registry.mjs';
 import { aliasTarget, isRelativeSpecifier, resolveRelative, type Mold, type MoldFile } from './mold-core.mjs';
 
 /**
- * R30 `BE_PUBLIC_SURFACE`, the mold of an owner's public surface: exactly one `index.ts` at its root, holding a bounded list
+ * `be-public-surface` `BE_PUBLIC_SURFACE`, the mold of an owner's public surface: exactly one `index.ts` at its root, holding a bounded list
  * of named re-exports; other owners are reached through it and nothing else, and the owner itself is reached relatively.
  */
 const CODE = 'BE_PUBLIC_SURFACE';

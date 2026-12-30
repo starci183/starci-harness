@@ -194,19 +194,25 @@ test(`HFS_DOC_RULE_UNKNOWN@nonexistent rule references fail`, (t) => {
   assert.deepEqual(hits.map((finding) => finding.reference), [UNKNOWN, `${UNKNOWN}9`]);
 });
 
+test('HFS_DOC_RULE_UNKNOWN checks the topic and name only in rule paths', (t) => {
+  const context = fixture(t, { ...manifests, 'README.md': 'absent-rule, hfs/rule/repo/absent-rule and contexts/hfs/rule/fe/plaintext-secret.yaml.' });
+  const hits = docFreshFindings(context).filter((finding) => finding.code === 'HFS_DOC_RULE_UNKNOWN');
+  assert.deepEqual(hits.map((hit) => hit.reference), ['hfs/rule/repo/absent-rule', 'contexts/hfs/rule/fe/plaintext-secret.yaml']);
+});
+
 test(`HFS_DOC_RULE_UNKNOWN@current catalog rule ids resolve`, (t) => {
-  const context = fixture(t, { ...manifests, 'README.md': 'Follow R06, R243 and R270-R271.' });
+  const context = fixture(t, { ...manifests, 'README.md': 'Follow `hfs/rule/repo/plaintext-secret` and `contexts/hfs/rule/fe/fe-server-action-forbidden.yaml`.' });
   assert.deepEqual(docFreshFindings(context).filter((finding) => finding.code === 'HFS_DOC_RULE_UNKNOWN'), []);
 });
 
-test(`R270@staged scope filters docs while all supplies the reference inventory`, (t) => {
+test(`\`doc-path-missing\`@staged scope filters docs while all supplies the reference inventory`, (t) => {
   const context = fixture(t, { ...manifests, 'README.md': '`be/apps/api/src/api.env.ts`.', 'docs/unselected.md': '`be/src/missing.ts`.' }, { inScope: (file) => file === 'README.md' });
   context.all = context.files;
   context.files = ['README.md', 'docs/unselected.md'];
   assert.deepEqual(docFreshFindings(context), []);
 });
 
-test(`R270@registered finder reaches app check with Vietnamese catalog explanations`, (t) => {
+test(`\`doc-path-missing\`@registered finder reaches app check with Vietnamese catalog explanations`, (t) => {
   const context = fixture(t, { ...manifests, 'README.md': `Read \`docs/missing.md\`. Follow ${UNKNOWN}. Run \`starci app missing-verb\`.` });
   assert.equal(a15Findings(context).filter((finding) => finding.code.startsWith('HFS_DOC_')).length, 3);
   const declaration = { hfs: 3, kind: 'app', project: 'demo', sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } };
@@ -216,7 +222,7 @@ test(`R270@registered finder reaches app check with Vietnamese catalog explanati
   assert.ok(hits.every((finding) => finding.titleVi && finding.whyVi && finding.nextStepVi));
 });
 
-test(`R270@app-root judging resolves side docs once against the whole app`, (t) => {
+test(`\`doc-path-missing\`@app-root judging resolves side docs once against the whole app`, (t) => {
   const files: Record<string, unknown> = { ...manifests,
     'be/jest.config.js': 'module.exports = {};',
     'be/src/tests/world/test-world.config.ts': 'export const world = {};',
@@ -238,7 +244,7 @@ test(`R270@app-root judging resolves side docs once against the whole app`, (t) 
   assert.ok(docFreshFindings(side).length > 0, 'a standalone side keeps its own documentation checks');
 });
 
-test('R270 leaves runtime documentation and other product files to their existing rules', (t) => {
+test('`doc-path-missing` leaves runtime documentation and other product files to their existing rules', (t) => {
   const context = fixture(t, { 'CONTEXT.md': `\`docs/missing.md\` ${UNKNOWN}`, 'notes.md': `\`docs/missing.md\` ${UNKNOWN}`, 'docs/reference.yaml': 'path: docs/missing.md' });
   assert.deepEqual(docFreshFindings(context), []);
   assert.deepEqual(docFreshFindings({ ...context, files: ['README.md'], repo: { profile: 'runtime' } }), []);

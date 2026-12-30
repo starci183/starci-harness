@@ -19,7 +19,7 @@ never:
 why: While `dev` holds local pins GitHub cannot reach the registry of this computer, so the landing marks its commit `[skip ci]` and waits for no run. Such a `dev` has no CI verdict and releases
   nothing by itself; the gate of the lane is the check until the pins are npm's again.
 held:
-  - "HFS_CANON_PIN_DRIFT: the pins (R15)"
+  - "HFS_CANON_PIN_DRIFT: the pins (`canon-pin-drift`)"
   - "DEPS_PIN_UNPUBLISHED, DEPS_LOCAL_REGISTRY_COMMITTED, DEPS_LOCK_INTEGRITY: on the way to `main` or a tag"
   - review
 see: [update/app/take-grammar-version, package/registry/install, package/registry/restore]

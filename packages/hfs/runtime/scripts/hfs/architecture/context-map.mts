@@ -290,7 +290,7 @@ const databaseOfEntityList = (ctx: NamingContext, literal: ObjectLiteralExpressi
 /**
  * Where the entity lists of every capability are registered: the object literals (`DatabaseModule.register` connections and the
  * migrate/cli app's) that list `<c>Entities` of a capability's `persistence/entities/index.ts`, under a database `name` or its `<NAME>_ENTITIES` list.
- * The one walk BE_SCHEMA_OWNER and the bounded-context rules (R174 to R178) share, so a capability's context is decided once, by origin.
+ * The one walk BE_SCHEMA_OWNER and the bounded-context rules (`be-context-owner`, `be-context-coupling`, `be-context-transaction`, `be-contract-breaking`, `be-context-platform-tables`) share, so a capability's context is decided once, by origin.
  *
  * @param {{kit: object, graph: object, persistenceOf: (rel: string) => ({root: string, capability: string, folder: string, below: string[]} | null)}} input
  * @returns {{registered: Map<string, {name: string, connections: Map<string, {file: object, node: object}>}>, registrations: number, all: Array<{file: object, node: object, connection: string | null}>}}

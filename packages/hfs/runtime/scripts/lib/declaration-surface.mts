@@ -79,7 +79,7 @@ function returnsOnlyJsx(ts: TypeScript, source: SourceFile, start: number): bool
   return only;
 }
 
-/** The package whose module-definition helpers return a type they state in their own declaration (R368 accepts a destructured export of their call). */
+/** The package whose module-definition helpers return a type they state in their own declaration (`explicit-export-surface` accepts a destructured export of their call). */
 export const STATED_SURFACE_PACKAGE = '@starci/nest-kit';
 /** The helpers of that package: each is called with the options type as a type argument and returns the explicitly typed definition. */
 export const STATED_SURFACE_HELPERS: ReadonlySet<string> = new Set(['defineConfigurableModule', 'defineCapabilityModule']);

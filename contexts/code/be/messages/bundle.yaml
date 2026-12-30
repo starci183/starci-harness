@@ -8,5 +8,5 @@ data: |
       vi: { "errors.ORDERS_NOT_SHIPPABLE": "<the same text in the second locale>" },
   }
 why: A literal in source can be neither translated nor found by the key a test asserts on, and it drifts when one call site is edited.
-held: [ "user-copy-through-catalog: R78", "no-non-ascii-source: R89", "text-integrity: R311" ]
+held: [ "user-copy-through-catalog: `be-user-copy-literal`", "no-non-ascii-source: `be-source-form`", "text-integrity: `text-corrupt`" ]
 see: [ code/be/comment/other-language, code/shared/comment/english-source ]

@@ -13,7 +13,7 @@ never:
   - "a palette of Core's own: Core stands on HeroUI's. Offset Pop may keep its own, and its needs never drive a rule of Core"
   - an app's colours judged; contrast belongs to a family's own defaults, in its own stories
 held:
-  - "starci-grammar/no-literal, no-literal-look: a literal (R363)"
+  - "starci-grammar/no-literal, no-literal-look: a literal (`fe-grammar-literal`)"
   - "check:tones, DNA-COMMON-TONE-CUSTOM-COMPLETE: a tone"
   - "check:type: size and weight"
   - "check:brand-contract: the public tokens"

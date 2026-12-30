@@ -1,5 +1,5 @@
 /**
- * Twin tests for the raw brand value rule (HFS R61, TypeScript half).
+ * Twin tests for the raw brand value rule (HFS `fe-style-token-only`, TypeScript half).
  *
  *   node --test src/brand-values.spec.ts
  *

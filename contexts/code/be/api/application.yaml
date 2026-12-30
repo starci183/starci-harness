@@ -5,4 +5,4 @@ rows:
   - { when: the handler, then: "`<action>.handler.ts`, one for an operation" }
   - { when: what it asks for, then: "`<action>.contracts.ts` with the plain interface `<Action>Request`" }
 why: One shape gives one place to intercept, so what happens never hides in a wrapper.
-held: [ "no-use-case: R87", "feature-layout: R29" ]
+held: [ "no-use-case: `be-cqrs-shape`", "feature-layout: `be-feature-shape`" ]

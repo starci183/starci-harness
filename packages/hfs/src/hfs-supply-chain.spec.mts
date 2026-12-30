@@ -117,7 +117,7 @@ test(`HFS_SBOM_MISSING rejects commented or echoed flags and non-generating tool
   assert.deepEqual(codes(fixture(t, { ...clean, '.github/workflows/images.yml': workflow(`      - uses: docker/build-push-action@${sha}\n        with:\n          sbom: mode=max\n          provenance: true`) })), ['HFS_SBOM_MISSING']);
 });
 
-test(`R269 wiring reports each missing supply-chain gate once through app check`, (t) => {
+test(`\`dependabot-missing\` wiring reports each missing supply-chain gate once through app check`, (t) => {
   const ctx = fixture(t, {});
   const declaration = { hfs: 3, kind: 'app', project: 'demo', sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } };
   const report = checkRepo({ repoRoot: ctx.repoRoot, declaration, files: [], tree: false });
@@ -127,12 +127,12 @@ test(`R269 wiring reports each missing supply-chain gate once through app check`
   assert.ok(hits.every((finding) => ALL_CHECK_CODES.includes(finding.code)), 'supply-chain findings retain bundled catalog explanations');
 });
 
-test('R269 honors path scope and skips runtime and side repos', (t) => {
+test('`dependabot-missing` honors path scope and skips runtime and side repos', (t) => {
   assert.deepEqual(codes(fixture(t, {}, { inScope: (file: string) => file === '.github/workflows/ci.yml' })), ['HFS_AUDIT_STEP_MISSING']);
   for (const extra of [{ repo: { kind: 'runtime' } }, { isRoot: false }]) assert.deepEqual(codes(fixture(t, {}, extra)), []);
 });
 
-test('R269 uses the tracked inventory; files on disk alone cannot satisfy gates', (t) => {
+test('`dependabot-missing` uses the tracked inventory; files on disk alone cannot satisfy gates', (t) => {
   const ctx = fixture(t, clean, { files: [] });
   assert.equal(supplyChainFindings(ctx).length, 3);
 });

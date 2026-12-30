@@ -9,5 +9,5 @@ rows:
   - when: the app that hosts the gateway needs a second replica
     then: "first move the gateway into a service of its own: its breakers and key store live in the process"
 why: One door has one place for keys, quotas, failover and usage.
-held: [ "infra-import-owner: R90", "provider-key-custody: R326" ]
+held: [ "infra-import-owner: `be-infra-owner`", "provider-key-custody: `be-ai-key-custody`" ]
 see: [ code/be/ai/upstream-key, code/be/ai/virtual-key, code/be/ai/client ]

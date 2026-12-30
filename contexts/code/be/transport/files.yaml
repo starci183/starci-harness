@@ -7,4 +7,4 @@ rows:
   - { when: REST, then: "`transport/http/<action>.controller.ts`; its DTOs are `<Name>Request` and `<Name>Response`" }
   - { when: both, then: "`<action>.mapper.ts` with `to<Action>Request` and `to<Name>Type`" }
 why: The operation, its input, its output and its mapper are found from the name.
-held: [ "door-lives-in-features: R88", "feature-layout: R29" ]
+held: [ "door-lives-in-features: `be-transport-shape`", "feature-layout: `be-feature-shape`" ]

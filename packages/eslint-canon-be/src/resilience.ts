@@ -1,11 +1,11 @@
 /**
  * The rules that keep one slow or malformed dependency from taking a process down.
  *
- * - `http-needs-timeout` (R70 `BE_HTTP_TIMEOUT`): an outbound HTTP call states how long it may take. A socket
+ * - `http-needs-timeout` (`be-http-timeout` `BE_HTTP_TIMEOUT`): an outbound HTTP call states how long it may take. A socket
  *   with no deadline holds a request, a connection and a worker slot for as long as the far side sleeps.
- * - `json-parse-needs-guard` (R76 `BE_JSON_PARSE_UNGUARDED`): `JSON.parse` of text that came from outside the
+ * - `json-parse-needs-guard` (`be-json-parse-unguarded` `BE_JSON_PARSE_UNGUARDED`): `JSON.parse` of text that came from outside the
  *   function sits inside a `try`. A corrupt row or a hostile payload then becomes a typed outcome instead of a 500.
- * - `no-hand-rolled-retry` (R81 `BE_HAND_ROLLED_RETRY`): a loop that catches an error and waits before trying
+ * - `no-hand-rolled-retry` (`be-hand-rolled-retry` `BE_HAND_ROLLED_RETRY`): a loop that catches an error and waits before trying
  *   again re-implements retry by hand, outside `platform/retry`'s bounded, jittered, abortable helper.
  *
  * A config held in a variable or returned by a helper proves its deadline through its type.
@@ -224,7 +224,7 @@ const bodiesOf = (declaration: ts.Declaration): ts.Node[] => {
  * Whether calling the function a TypeScript call resolves to WAITS: its body calls the global `setTimeout`, a
  * `node:timers` function, or another function that does (followed up to three levels deep). A function declared by
  * the `platform/retry` owner is the sanctioned helper and never counts. A function whose body is not in the program
- * (a package declaration file) cannot be judged and does not count; the timer-import ban (R90) closes that door.
+ * (a package declaration file) cannot be judged and does not count; the timer-import ban (`be-infra-owner`) closes that door.
  */
 const waitsThrough = (context: Context, checker: ts.TypeChecker, call: ts.CallExpression, depth: number, seen: Set<ts.Node>): boolean => {
   const hfs = hfsOf(context)

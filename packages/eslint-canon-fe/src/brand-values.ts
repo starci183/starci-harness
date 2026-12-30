@@ -1,5 +1,5 @@
 /**
- * The rule that holds `brand-values.md` (HFS R61 `FE_STYLE_TOKEN_ONLY`, the TypeScript half; the CSS
+ * The rule that holds `brand-values.md` (HFS `fe-style-token-only` `FE_STYLE_TOKEN_ONLY`, the TypeScript half; the CSS
  * half belongs to `@starci/stylelint-canon`).
  *
  * ONE PLACE FOR A COLOUR. Colour values exist in `modules/brand/brand.css`, set only on the tokens

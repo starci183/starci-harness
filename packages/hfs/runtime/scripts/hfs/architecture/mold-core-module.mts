@@ -3,7 +3,7 @@ import { isSpecPath } from './mold-sources.mjs';
 import { isName, decoratorCall, wrapped, bare, declarationsAt, decoratorName, hasDecorator, importsFrom, isDeclarationPath, keyText, relOfDeclaration, type Mold, type MoldFile } from './mold-core.mjs';
 
 /**
- * R45 `BE_MODULE_SHAPE`, the mold of a Nest module and of its definition. Globality is decided by the app root, a module
+ * `be-module-shape` `BE_MODULE_SHAPE`, the mold of a Nest module and of its definition. Globality is decided by the app root, a module
  * imports only modules of its own owner, its definition is one typed builder of its kind, its one factory is `static register`
  * and a file holds one module.
  */
@@ -112,7 +112,7 @@ const noCrossOwnerModuleImport: Mold = {
           const reference: Expression | null = ts.isIdentifier(entry) ? entry
             : callee && ts.isPropertyAccessExpression(callee) ? bare(ts, callee.expression) : null;
           if (!reference || !ts.isIdentifier(reference)) continue;
-          // a package module is R90's concern; the same owner is one owner
+          // a package module is `be-infra-owner`'s concern; the same owner is one owner
           const there = declaringOwner(reference);
           if (there !== null && there !== here) {
             file.report(entry, `\`${reference.text}\` is a module of another owner. A capability's representative module is registered once in \`app.module.ts\` and consumed through its \`Inject*()\` decorators; only a transport module may import its own feature's application module, and a representative its own sub-modules.`);

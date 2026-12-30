@@ -4,7 +4,7 @@
 // proves: HFS_CONCEPT_CONVENTIONS_MISSING
 // proves: HFS_CONCEPT_UNCATALOGUED
 // proves: HFS_CONCEPT_UNCATALOGUED
-/** R432 (a failure's class is never read from its code text) and R433 (every app keeps a conventions concept its catalog links, and one catalog row per concept), on real files. */
+/** `be-failure-class-by-text` (a failure's class is never read from its code text) and `concept-conventions-missing` (every app keeps a conventions concept its catalog links, and one catalog row per concept), on real files. */
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,7 +18,7 @@ import { conceptConventionsFindings } from '../runtime/scripts/hfs/rules/concept
 const TEMPLATES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'templates', 'app');
 
 function tree(t: TestContext, files: Record<string, string>) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-r432-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-be-failure-class-by-text-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const [file, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
@@ -90,7 +90,7 @@ test(`HFS_CONCEPT_UNCATALOGUED@ refuses a concept no catalog row links and a row
   assert.match(String(findings[1]?.message), /linking billing\.md/u);
 });
 
-test(`HFS_CONCEPT_UNCATALOGUED@ accepts one row per concept and a legacy concept record, and leaves a missing catalog to R433`, (t) => {
+test(`HFS_CONCEPT_UNCATALOGUED@ accepts one row per concept and a legacy concept record, and leaves a missing catalog to \`concept-conventions-missing\``, (t) => {
   const passing = tree(t, {
     '.starcistacks/concepts/README.md': CATALOG('| [orders](./orders.md) | `be/src/modules/domain/orders/` | Orders. |\n'),
     '.starcistacks/concepts/conventions.md': '# Conventions\n',

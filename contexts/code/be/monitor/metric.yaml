@@ -8,5 +8,5 @@ rows:
   - { when: "a number the database knows", then: "`monitor.read(GAUGE, read)` once at start; the read runs only when the metrics are asked for" }
   - { when: "a spec", then: "`createTestMonitor()` of `@starci/monitor/testing`, which throws on a value outside the list" }
 why: A label without a list grows with the customers until the store of the metrics falls over, and carries their data out of the app.
-held: ["`MONITOR_METRIC_INVALID`: the start", "spec-infra-double-from-kit: R281", "typecheck", review]
+held: ["`MONITOR_METRIC_INVALID`: the start", "spec-infra-double-from-kit: `be-spec-form-all-roles`", "typecheck", review]
 see: [code/be/monitor/start, code/be/test/double]

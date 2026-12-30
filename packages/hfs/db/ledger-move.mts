@@ -1,6 +1,6 @@
-// ledger-move.mts - the rows of the one ledger every database shared before an app named its databases (contexts/code/be/database/adopt.yaml, R454), claimed per database.
-// Before R454 `starci app db migrate` recorded every migration of an app in ONE table, supabase_migrations.schema_migrations (LEGACY_LEDGER), from the
-// flat folder db/migrations/. R454 moved each migration into its database's folder (db/migrations/<name>/) and gives each database its own ledger
+// ledger-move.mts - the rows of the one ledger every database shared before an app named its databases (contexts/code/be/database/adopt.yaml, `db-databases-missing`), claimed per database.
+// Before `db-databases-missing` `starci app db migrate` recorded every migration of an app in ONE table, supabase_migrations.schema_migrations (LEGACY_LEDGER), from the
+// flat folder db/migrations/. `db-databases-missing` moved each migration into its database's folder (db/migrations/<name>/) and gives each database its own ledger
 // (starci_migrations."<name>"), so a database migrated before the move holds its history in the legacy table and an empty ledger of its own: migrate
 // refuses it (DB_MIGRATE_NOT_ADOPTED). `starci app db adopt --database <name>` moves that history: a legacy row belongs to database <name> when its
 // version is the stamp of a file of that database (active, held back or archived), of the file that file was moved from (its pre-move path
@@ -18,7 +18,7 @@ import type { DbTarget } from './postgres.mjs';
 import type { MigrationModel } from './migrate.mjs';
 import type { VerbContext } from '../release/index.mjs';
 
-/** The single ledger of every database before R454 (Supabase's layout, so a history restored from a hosted Supabase carried over). */
+/** The single ledger of every database before `db-databases-missing` (Supabase's layout, so a history restored from a hosted Supabase carried over). */
 export const LEGACY_LEDGER = 'supabase_migrations.schema_migrations';
 
 /** One row of the legacy ledger: the version and the name it recorded (null when the row carries none). */
@@ -34,7 +34,7 @@ const MIGRATION = /^(\d{14})_(.+)\.sql$/u;
 const stampOf = (file: string): string => file.slice(0, 14);
 const nameOf = (file: string): string => (MIGRATION.exec(file)?.[2] ?? '');
 
-/** The rows of the legacy ledger, or null when the table is absent (a database migrated only after R454, or never). */
+/** The rows of the legacy ledger, or null when the table is absent (a database migrated only after `db-databases-missing`, or never). */
 export function legacyRows(ctx: VerbContext, target: DbTarget): LegacyRow[] | null {
   const [presence] = queryRows(ctx, target, `select pg_catalog.to_regclass(${literal(LEGACY_LEDGER)}) is not null as present`, { withhold: true });
   if (presence?.present !== true) return null;
@@ -49,7 +49,7 @@ const sqlFiles = (root: string, dir: string): string[] => {
 
 /**
  * The renames git detects from the tree before the move to the work tree, new path -> old path (app-root relative): the parent of the last commit that
- * changed a file of the flat folder db/migrations/*.sql (or its archive) is the tree before R454 moved them. Empty when the flat folder still holds
+ * changed a file of the flat folder db/migrations/*.sql (or its archive) is the tree before `db-databases-missing` moved them. Empty when the flat folder still holds
  * migrations (nothing moved), when git has no such commit (the app was born with named databases) or cannot be read.
  */
 export function preMoveRenames(ctx: VerbContext, root: string): Map<string, string> {

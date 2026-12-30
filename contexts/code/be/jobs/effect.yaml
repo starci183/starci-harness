@@ -10,7 +10,7 @@ rows:
 why: The fence of a local row does not fence a remote act; the row written before it turns "did it happen?" into an answer.
 held:
   [
-    "job-effect-piece: R159, reads job steps and functions that take a `ClaimedJob`",
+    "job-effect-piece: `be-job-effect-piece`, reads job steps and functions that take a `ClaimedJob`",
     "review: an outside call of a domain method that no `ClaimedJob` reaches"
   ]
 see: [ code/be/jobs/unknown-outcome, code/be/jobs/outside-read, code/be/jobs/declaration ]

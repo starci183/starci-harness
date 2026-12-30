@@ -9,10 +9,10 @@ import type { ReaderContext } from "./lib/types.ts"
  * The rules that hold the page frame laws: Grammar's `Page` is the one owner of a route page's header band, its inset
  * and its rhythm.
  *
- * - R324 (`FE_PAGE_TABS_OUTSIDE_HEADER`): page tabs are the header's tabs. A `Tabs` that is the first element child of a
+ * - `fe-page-tabs-outside-header` (`FE_PAGE_TABS_OUTSIDE_HEADER`): page tabs are the header's tabs. A `Tabs` that is the first element child of a
  *   `Page` (the top of the body, right under the band) is a page tab bar drawn outside the band: it misses the separator
  *   it stands on and takes the body's inset and gap.
- * - R325 (`FE_ROUTE_PAGE_OUTSIDE_PAGE`): a route draws exactly one `Page` and nothing beside it. The page owner
+ * - `fe-route-page-outside-page` (`FE_ROUTE_PAGE_OUTSIDE_PAGE`): a route draws exactly one `Page` and nothing beside it. The page owner
  *   (`fe.feature`, kind `pages`) draws it itself, through its pure half (`./component`), or through the one connected
  *   block it renders as its root, where client data builds the header a server owner cannot build. A route segment
  *   `layout` whose owner (`fe.feature`, kind `layouts`) draws, in the same ways, a `Page` whose `header` carries `tabs` is
@@ -24,13 +24,13 @@ import type { ReaderContext } from "./lib/types.ts"
  *   layout draws the auth frame, the page frame of its sign-in, sign-up, password and callback pages.
  *
  * WHAT IT READS. Element names (`Page`, or `Grammar.Page` as `Page`), the element children of one JSX parent, and the
- * names a file imports from a relative module; whitespace text and JSX comments are not children. For R325 it also reads,
+ * names a file imports from a relative module; whitespace text and JSX comments are not children. For `fe-route-page-outside-page` it also reads,
  * one level deep, the source of each app block (`fe.components`, kind `blocks`) the owner draws with that block's pure
  * half, the app's route `page` files that import the owner, and the route `layout` files of the segments above them with
  * the layout owners they render (the same one level). A page owner that draws no JSX (its body only calls
  * `redirect()` or `notFound()`, or returns null) draws no UI and is not judged, nor is a layout owner for a missing
  * `Page`. A `Tabs` lower in the body, a `Page` wrapped alone in a provider, and files outside a page or layout owner (for
- * R325) are not judged. The segment boundary owners of contexts/code/fe/boundaries/boundary-files.yaml (`*ErrorPage`, `*LoadingPage`, `*NotFoundPage`) are not judged for a missing `Page`:
+ * `fe-route-page-outside-page`) are not judged. The segment boundary owners of contexts/code/fe/boundaries/boundary-files.yaml (`*ErrorPage`, `*LoadingPage`, `*NotFoundPage`) are not judged for a missing `Page`:
  * an app-level boundary stands in for whichever page failed or waits and draws its notice.
  */
 
@@ -63,7 +63,7 @@ export const tabsOutsideHeader = (parent: TSESTree.JSXElement | TSESTree.JSXFrag
 export const pageTabsInHeader: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R324: page tabs are Page header.tabs, never a Tabs at the top of the body." },
+    docs: { description: "`fe-page-tabs-outside-header`: page tabs are Page header.tabs, never a Tabs at the top of the body." },
     schema: [],
     messages: {
       outside:
@@ -112,7 +112,7 @@ const enclosingElement = (node: TSESTree.Node): TSESTree.JSXElement | null => {
 export const routePageIsOnePage: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R325: a route draws one Page (in its page owner, its pure half or its one root block, or in the layout of its tabbed segment) with nothing beside it, and never no Page at all." },
+    docs: { description: "`fe-route-page-outside-page`: a route draws one Page (in its page owner, its pure half or its one root block, or in the layout of its tabbed segment) with nothing beside it, and never no Page at all." },
     schema: [],
     messages: {
       sibling:
@@ -187,8 +187,8 @@ export const routePageIsOnePage: Rule.RuleModule = defineRule({
 const tabsRules: Record<string, Rule.RuleModule> = { "page-tabs-in-header": pageTabsInHeader }
 const rootRules: Record<string, Rule.RuleModule> = { "route-page-is-one-page": routePageIsOnePage }
 
-defineFamilyRules(tabsRules, "contexts/hfs/rule/fe-ui/R324.yaml")
-defineFamilyRules(rootRules, "contexts/hfs/rule/fe-ui/R325.yaml")
+defineFamilyRules(tabsRules, "contexts/hfs/rule/fe-ui/fe-page-tabs-outside-header.yaml")
+defineFamilyRules(rootRules, "contexts/hfs/rule/fe-ui/fe-route-page-outside-page.yaml")
 
 /** The rules these laws contribute to the plugin. */
 export const rules: Record<string, Rule.RuleModule> = { ...tabsRules, ...rootRules }

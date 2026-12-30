@@ -92,7 +92,7 @@ export const rowCommand = (command: readonly string[], fresh: boolean, freshFami
 };
 const SCRIPT_GATES = ['format:check', 'typecheck', 'build:be', 'lint', 'build:fe', 'test'];
 // The world layers (integration, e2e and contract: `test:integration`, `test:e2e`, `test:contract`) are no default row of the gate: they run only when someone asks for
-// them (`npm run test:e2e`), never from a hook, a workflow, a lane or this gate (R12). This includes custom release rows.
+// them (`npm run test:e2e`), never from a hook, a workflow, a lane or this gate (`e2e-in-automatic-gate`). This includes custom release rows.
 // An app with an entity list (db/entity-list.mts) checks its entities against the migrated schema: a row of every gate, declared or default.
 const DB_DRIFT: Gate = { name: 'db-drift', command: ['npx', 'starci', 'app', 'db', 'drift'], summary: null, env: {} };
 
@@ -263,7 +263,7 @@ export function normalizeRelease(block: unknown, scripts: Record<string, unknown
   const audit = auditGate(quality.audit);
   const gates = raw.gates === undefined ? defaultGates(scripts, audit, options.entities === true) : gatesOf(raw.gates, problems);
   for (const gate of gates) {
-    if (runsManualGate(gate.command, scripts, options.root)) problems.push(`release.gates: ${gate.name} invokes a manual suite or has an unresolved npm target. Run integration, e2e and contract locally only on request (R12).`);
+    if (runsManualGate(gate.command, scripts, options.root)) problems.push(`release.gates: ${gate.name} invokes a manual suite or has an unresolved npm target. Run integration, e2e and contract locally only on request (\`e2e-in-automatic-gate\`).`);
   }
   if (raw.gates !== undefined && audit && !gates.some((gate) => gate.name === 'audit')) gates.push(audit);
   if (raw.gates !== undefined && options.entities === true && !gates.some((gate) => gate.name === DB_DRIFT.name)) gates.push(DB_DRIFT);

@@ -6,5 +6,5 @@ answer: >-
 rows:
   - { when: an operation is added, then: "add the resolver, emit the contract, run codegen, then write the operation file" }
 why: A hand-written type drifts from the back end without a signal; the committed contract makes the interface reviewable.
-held: ["no-hand-typed-wire: R52", "`wire-generated`: R52", "`fe-contract-documents`: R113"]
+held: ["no-hand-typed-wire: `fe-wire-generated`", "`wire-generated`: `fe-wire-generated`", "`fe-contract-documents`: `fe-graphql-contract`"]
 see: [code/shared/scripts/generated-code]

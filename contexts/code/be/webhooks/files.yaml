@@ -3,4 +3,4 @@ answer: "`features/webhooks/<provider>/` with `index.ts` and `transport/http/`: 
   `<provider>.webhook.ts`, its spec `<provider>.webhook.spec.ts` and perhaps `dto/`. No application layer, handler or bus. Only an `api` app composes
   it, and that app boots with `rawBody: true`."
 why: One shape makes every signed public door and its proof easy to find.
-held: [ "webhook-shape: R182", "slot-undeclared: R01", "unit-test-colocated: R47" ]
+held: [ "webhook-shape: `be-webhook-shape`", "slot-undeclared: `slot-undeclared`", "unit-test-colocated: `be-test-topology`" ]

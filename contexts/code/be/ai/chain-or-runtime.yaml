@@ -6,5 +6,5 @@ rows:
   - { when: "its next step depends on what a tool answered: an open conversation", then: "the agent runtime, outside the app" }
   - { when: "a loop of an agent in code, or a runtime that writes business data itself", then: never }
 why: A chain is typed, bounded and testable like any service call; an agent loop is not, so it runs where every tool call is checked and recorded.
-held: [ "infra-import-owner: R90, no `langchain` or `@langchain/langgraph`; review: the choice" ]
+held: [ "infra-import-owner: `be-infra-owner`, no `langchain` or `@langchain/langgraph`; review: the choice" ]
 see: [ code/be/ai/chain, code/be/ai/retriever, code/be/ai/runtime ]

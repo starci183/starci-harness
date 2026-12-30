@@ -17,5 +17,5 @@ data: |
       return () => controller.abort()
   })
 why: The query carries the state and the stream only its changes, so revalidating on open closes the gap a reconnect leaves.
-held: ["subscription-refetches-snapshot: R285", "swr-only-in-family: R285", "effect-subscription-needs-cleanup: R65", "no-hand-typed-wire: R52"]
+held: ["subscription-refetches-snapshot: `fe-swr-outside-family`", "swr-only-in-family: `fe-swr-outside-family`", "effect-subscription-needs-cleanup: `fe-size-and-state-budget`", "no-hand-typed-wire: `fe-wire-generated`"]
 see: [code/fe/data/cache-key, code/be/realtime/topic]

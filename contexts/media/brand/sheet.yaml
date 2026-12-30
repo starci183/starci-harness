@@ -11,5 +11,5 @@ rows:
   - { when: "`references/`", then: "one to three owner-approved pictures (PNG or WebP); a base names each with what it is there for" }
   - { when: "`shots/`", then: "one YAML per picture: what it shows and where it stands" }
   - { when: "`index.yaml`, `assets/`", then: "the Work record of the brand direction and its drawings, where the app keeps one" }
-held: [R437]
+held: [hfs/rule/repo/brand-invalid]
 paths: ["<app>/.starcistacks/brand/**"]

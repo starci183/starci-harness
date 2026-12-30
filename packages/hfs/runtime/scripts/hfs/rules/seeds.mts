@@ -1,7 +1,7 @@
-// seeds.mts - R375, the seed data of an app (contexts/project/data/seed-levels.yaml). It lives in two levels of `.starcistacks/`, the
+// seeds.mts - `seeds-shape`, the seed data of an app (contexts/project/data/seed-levels.yaml). It lives in two levels of `.starcistacks/`, the
 // shared `seeds/` and `<env>/<stack>/seeds/` of a unit the stack declaration names, each a manifest (`seeds.yaml`, stack-seeds-config.mts) and
 // the folders `sql/`, `data/` and `files/`:
-//   HFS_SEEDS_SHAPE  the one code of R375. Its message names which of these it is:
+//   HFS_SEEDS_SHAPE  the one code of `seeds-shape`. Its message names which of these it is:
 //     - a seed file outside those folders, a level of an undeclared environment, custody (a sealed member, a key) in a level;
 //     - a manifest that is missing, does not parse or names a path that is not there, a file no entry covers, an after cycle;
 //     - a statement of a sql entry that changes the schema or its grants (seed data is never a migration);
@@ -10,7 +10,7 @@
 //       shared level and the level of every environment that is not docker-compose), outside its one test-account entry;
 //     - a document's secret reference `{ "secret": "<member>" }` to a name that is no seeds-<name>, or to a member the
 //       environment does not seal (`.starcistacks/<env>/<stack>/secrets/<member>.enc.yaml`; the shared level: every environment).
-// A plaintext secret on any seed line is R06's and a real identity R259's (HFS_SEED_PII). A finding names the file and line, never a value.
+// A plaintext secret on any seed line is `plaintext-secret`'s and a real identity `db-extension-allowed`'s (HFS_SEED_PII). A finding names the file and line, never a value.
 import path from 'node:path';
 import { parseYaml } from '../../../engine/yaml.mjs';
 import { validateAgainstSchema } from '../../lib/json-schema.mjs';
@@ -148,7 +148,7 @@ function entryFindings(repoRoot: string, level: SeedLevel, entry: SeedEntry, sco
   return findings;
 }
 
-/** The findings of R375 over the tracked files of an app root. */
+/** The findings of `seeds-shape` over the tracked files of an app root. */
 export function seedsFindings({ repoRoot, files }: { repoRoot: string; files: string[] }): Finding[] {
   const seeds = files.filter((file) => SEED_PATH.test(file));
   if (seeds.length === 0) return [];

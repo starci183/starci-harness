@@ -21,7 +21,7 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
       settings: { starci: { hfs } },
   })
 
-  test(`R246 accepts exact budgets and rejects one extra line for each app role`, () => {
+  test(`\`be-app-composition-budget\` accepts exact budgets and rejects one extra line for each app role`, () => {
       tester.run("app-file-budget", appFileBudget, {
           valid: [
               { filename: main, code: sourceLines(80) },

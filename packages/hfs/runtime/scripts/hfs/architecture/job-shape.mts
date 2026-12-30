@@ -7,7 +7,7 @@ import { classesOf, isOwnedOrigin, isPlatformOwner, moldSources, originsOfType, 
 import { sourceLocation } from '../../lib/ts-ast.mjs';
 
 /**
- * R160 `job-shape` (BE_JOB_SHAPE), the mold of a job's processor and step files. A `<job>.processor.ts` sits in
+ * `be-job-shape` `job-shape` (BE_JOB_SHAPE), the mold of a job's processor and step files. A `<job>.processor.ts` sits in
  * `features/jobs/<job>/transport/queue/`, is named after its job and declares one class extending `FencedProcessor`; a
  * `steps/<step>.step.ts` declares one class implementing `JobStep`; neither role is declared elsewhere. Both bases are
  * recognised by where they are declared (`platform/jobs` or `@starci/jobs`), through import aliases and re-exports.

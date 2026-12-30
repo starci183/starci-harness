@@ -30,7 +30,7 @@ Choose for each stage of the task its flows, and a hook when it changes files of
 - [grammar](domains/grammar.md): how each component looks and behaves, colours and sizes, and what each family of the Grammar does. Not: which component a screen needs (ui)
 - [code](domains/code.md): how the code of an app is written: the rules of both sides (shared), of the back end (be) and of the front end (fe). Not: which file may lie where (hfs), what a screen holds (ui), how the code of the harness is written (harness, update)
 - [project](domains/project.md): what an app is made of: its services, data, secrets, documentation and concepts. Not: how code is written (code), how it is released (release)
-- [hfs](domains/hfs.md): which file of an app may lie where, which tier may import which, and what each rule `R<n>` demands. Not: why code is written that way (code), what an app is made of (project)
+- [hfs](domains/hfs.md): which file of an app may lie where, which tier may import which, and what each rule `<name>` demands. Not: why code is written that way (code), what an app is made of (project)
 - [media](domains/media.md): pictures of an app and of the harness: brand, the drawings of the canvas, gallery, screen records, shapes and their drafts, statics. Not: what a good screen is (ui), how a component looks (grammar)
 - [lane](domains/lane.md): from a worktree to `dev`: branches, locks, what is checked when, landing, hotfix. Not: what happens after `dev` (release), how memory is shared (machine)
 - [package](domains/package.md): which library, which version, the @starci packages and the local registry. Not: editing the Grammar (update/grammar)

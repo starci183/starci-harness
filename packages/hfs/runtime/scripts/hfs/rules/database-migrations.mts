@@ -133,7 +133,7 @@ async function verifiedRestamps(local: Parsed, files: string[], repoRoot: string
 /**
  * The migration of the base a file still is, or null for a new one. `db migrate` tells migrations apart by their version alone, so a file that carries a
  * landed version is that migration whatever its name says: its own path, the source its restamp header names, the file of its folder that had the
- * same version, or the file of the flat chain it was moved from (R454).
+ * same version, or the file of the flat chain it was moved from (`db-databases-missing`).
  */
 function landedName(entry: Parsed, text: string, baseNames: readonly string[], localNames: ReadonlySet<string>): string | null {
   if (baseNames.includes(entry.name)) return entry.name;

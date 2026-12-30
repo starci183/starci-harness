@@ -17,7 +17,7 @@ export type LocalLogin = 'migrator' | 'app' | 'readonly' | 'admin';
 
 /**
  * The databases the environment's PostgreSQL database holds: those `database.holds` names, in its order, else every database hfs.json declares. A held
- * name hfs.json does not declare is a refusal (R372 judges it first): no role, migration or URL is ever made for a database the app does not declare.
+ * name hfs.json does not declare is a refusal (`stacks-local-config-invalid` judges it first): no role, migration or URL is ever made for a database the app does not declare.
  */
 export function localDatabases(local: Pick<LocalConfig, 'repoRoot' | 'database'>): DatabaseScope[] {
   const declared = declaredScopes(local.repoRoot);

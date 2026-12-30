@@ -1,7 +1,7 @@
-// adopt.mts - `starci app db adopt --database <name>`: gives one declared database (hfs.json `databases`, R454) a history in its own ledger
+// adopt.mts - `starci app db adopt --database <name>`: gives one declared database (hfs.json `databases`, `db-databases-missing`) a history in its own ledger
 // (starci_migrations."<name>") when it holds a schema and an empty ledger, without replaying anything on it. `db migrate` refuses such a database
 // (DB_MIGRATE_NOT_ADOPTED): it would replay db/bootstrap.sql and the chain over tables that already exist. Adoption takes one of three roads:
-//   ledger move  the database was migrated before R454 named the databases: its history sits in the one legacy ledger every database shared
+//   ledger move  the database was migrated before `db-databases-missing` named the databases: its history sits in the one legacy ledger every database shared
 //                (supabase_migrations.schema_migrations, ledger-move.mts). The rows of the files of this database (by stamp, pre-move path or git
 //                rename across the move) are recorded in its own ledger, in ONE transaction; nothing runs and the legacy table is left as it is.
 //   baseline     another tool built the schema (TypeORM's synchronize, a hosted dashboard), and the database declares its baseline:

@@ -1,4 +1,4 @@
-// R272: proves each app's real Nest composition with doubles. R401: the same proof names each provider
+// `be-app-boot-proof-missing`: proves each app's real Nest composition with doubles. `be-di-ring`: the same proof names each provider
 // ring (BE_DI_RING) before it compiles.
 import fs from 'node:fs';
 import path from 'node:path';

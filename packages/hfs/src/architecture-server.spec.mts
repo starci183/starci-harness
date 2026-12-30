@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { archFixture, runArch, findings } from './helpers/hfs-arch-fixture.mjs';
 
 // Custom Lego transport assembly for `kind: "server"` apps:
-// - R45 `module-per-transport` (BE_MODULE_SHAPE) checks that every transport module composed by an app
+// - `be-module-shape` `module-per-transport` (BE_MODULE_SHAPE) checks that every transport module composed by an app
 //   is allowed by its explicit `transports` list.
-// - R46 `background-unowned` (BE_BACKGROUND_UNOWNED) checks that background roles (processor, consumer, etc.)
+// - `be-background-unowned` `background-unowned` (BE_BACKGROUND_UNOWNED) checks that background roles (processor, consumer, etc.)
 //   are owned by a `worker` app or a `server` app whose `transports` include the corresponding transport.
 
 const moduleShape = (report: Parameters<typeof findings>[0]) => findings(report, 'BE_MODULE_SHAPE');
@@ -35,7 +35,7 @@ const SERVER_APP_MODULE = [
   '',
 ].join('\n');
 
-test('kind: "server" with explicit transports ["http", "graphql", "queue", "message"] passes R45 and R46', t => {
+test('kind: "server" with explicit transports ["http", "graphql", "queue", "message"] passes `be-module-shape` and `be-background-unowned`', t => {
   const root = archFixture(t, {
     apps: [{ name: 'server', kind: 'server' }],
     declaration: {
@@ -52,7 +52,7 @@ test('kind: "server" with explicit transports ["http", "graphql", "queue", "mess
   assert.deepEqual(unowned(report), [], JSON.stringify(unowned(report)));
 });
 
-test('kind: "server" without queue in transports refuses queue processors under R45 and R46', t => {
+test('kind: "server" without queue in transports refuses queue processors under `be-module-shape` and `be-background-unowned`', t => {
   const root = archFixture(t, {
     apps: [{ name: 'server', kind: 'server' }],
     declaration: {
@@ -71,7 +71,7 @@ test('kind: "server" without queue in transports refuses queue processors under 
   assert.ok(bgHits.some(item => item.path === 'src/features/jobs/send/transport/queue/send.processor.ts'), JSON.stringify(bgHits));
 });
 
-test('kind: "server" with message but without queue in transports refuses SendQueueModule under R45 while allowing StockMessageModule', t => {
+test('kind: "server" with message but without queue in transports refuses SendQueueModule under `be-module-shape` while allowing StockMessageModule', t => {
   const root = archFixture(t, {
     apps: [{ name: 'server', kind: 'server' }],
     declaration: {

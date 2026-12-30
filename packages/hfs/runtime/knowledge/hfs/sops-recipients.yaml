@@ -11,8 +11,8 @@
 #               in a GitHub Environment secret of the harness repository (break-glass). The harness key never opens staging or production. The dev
 #               machine holds the public halves only: it seals to them and never needs, or looks for, a private VPS or backup key.
 schema: starci/sops-recipients
-# Whether R451 blocks. false: every R451 finding is a warning in every env (report-only), while the apps are moved to this policy. true: an
-# R451 finding is an error (still report-only in --env local). A server's own `enforce` overrides this for the environments deploying to it,
+# Whether `sops-recipients` blocks. false: every `sops-recipients` finding is a warning in every env (report-only), while the apps are moved to this policy. true: an
+# `sops-recipients` finding is an error (still report-only in --env local). A server's own `enforce` overrides this for the environments deploying to it,
 # so a server flips to blocking when its migration completes; this global value governs dev, catch-alls and environments with no known server.
 enforce: false
 harness: age173qfq7f776syam9tpkyfej0h2jjt6rc4ha7r38ez40n5mn0lwyaqp9ejt7

@@ -1,4 +1,4 @@
-// R212. Only an app's own production imports, glue or declared patterns select a capability.
+// `starciwork-forbidden`. Only an app's own production imports, glue or declared patterns select a capability.
 import { readJson } from "./read.mjs"
 import { applicationSource, collectPackageFacts, type Use } from "./package-facts.mjs"
 import { forbiddingPackage, stackCatalog } from "./fe-stack.mjs"

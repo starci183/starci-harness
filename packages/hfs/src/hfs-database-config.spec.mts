@@ -46,7 +46,7 @@ test(`the shipped extension policy preserves booking exclusion support and refus
   has(findings({ [MIGRATION]: 'create extension if not exists btree_gist;' }, { manifest: { ruleParams: { db: { extensions: [] } } } }), 'DB_EXTENSION_ALLOWED');
 });
 
-test(`a bounded config and additive migration pass every R259 check`, () => {
+test(`a bounded config and additive migration pass every \`db-extension-allowed\` check`, () => {
   assert.deepEqual(findings({ [MIGRATION]: 'create extension if not exists pgcrypto; create table public.items (id integer);' }), []);
 });
 

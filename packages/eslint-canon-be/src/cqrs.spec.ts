@@ -1,5 +1,5 @@
 /**
- * Twin tests for the CQRS law (R87 `BE_CQRS_SHAPE`).
+ * Twin tests for the CQRS law (`be-cqrs-shape` `BE_CQRS_SHAPE`).
  *
  *   node --test src/cqrs.spec.ts
  *

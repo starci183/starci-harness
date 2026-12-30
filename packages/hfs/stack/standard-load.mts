@@ -1,5 +1,5 @@
 // standard-load.mts - the seed step's loader of the seed-standards an environment loads (contexts/project/data/standard-loader.yaml).
-// After the gate of standard-gate.mts verified every pin (R434), each pin is read at its commit through `pinRepository` and the git
+// After the gate of standard-gate.mts verified every pin (`data-adapter-drift`), each pin is read at its commit through `pinRepository` and the git
 // driver of @starci/seed (the driver's own verify, then its read) and applied through the app's seed door: the `adapter.command` each store
 // declares, served with `serveStore` over the line protocol starci/data-entries (`import <options>`, the entry lines on stdin, the
 // ImportReport as its last line marked `starci/data-entries `, leaving out any framework logs), run by the seed step's own command runner (the api's environment on a dev stack, the jobs service on a
@@ -40,7 +40,7 @@ export type ReceiptWriter = (pin: StandardPin, exportDigest: string, outcome: st
 /** A receipt row the loader reads. */
 interface ReceiptRow { scope: string; id: string; hash: string }
 
-/** The stores `data.stores` declares, from the app at `repoRoot`. R426 judges the declaration; this reads what a door needs. */
+/** The stores `data.stores` declares, from the app at `repoRoot`. `data-store-invalid` judges the declaration; this reads what a door needs. */
 export function standardStores(repoRoot: string): StandardStore[] {
   const doc = readDeclaration(repoRoot);
   const stores: unknown[] = plain(doc.data) && Array.isArray(doc.data.stores) ? doc.data.stores : [];

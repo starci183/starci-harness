@@ -6,5 +6,5 @@ rows:
   - { when: it draws a fixed anatomy from fields, then: composite }
   - { when: it holds its own interaction state and reads no data, then: branch }
   - { when: it is one element or one vendor part, then: leaf }
-held: ["FE_GRAMMAR_TIER_STAMP: the folder (R26)"]
+held: ["FE_GRAMMAR_TIER_STAMP: the folder (`be-tier-direction`)"]
 see: [grammar/rule/change/tier.content, grammar/rule/change/tier.imports, grammar/rule/change/tier.state]

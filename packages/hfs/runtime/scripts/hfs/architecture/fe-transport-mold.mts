@@ -5,7 +5,7 @@ import { forbiddingPackage } from '../rules/fe-stack.mjs';
 import { belowRoot, fileCheck, inSlot, isApiLayer, isGlobal, referencesOf, walkNodes, type FeFile } from './mold-fe.mjs';
 
 /**
- * R50 front-end transport mold (FE_TRANSPORT_OWNER): `fetch` and the other globals that open a connection stand only in the API
+ * `fe-transport-owner` front-end transport mold (FE_TRANSPORT_OWNER): `fetch` and the other globals that open a connection stand only in the API
  * layer (native WebSocket nowhere), each canonical transport library is imported only in its home, and no other HTTP library exists.
  */
 export const FE_WIRE_OWNER_RULE_IDS = ['FE_TRANSPORT_OWNER'];

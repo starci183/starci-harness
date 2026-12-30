@@ -13,9 +13,9 @@ rows:
 why: One door means one place for isolation and access.
 held:
   [
-    "realtime-read-only: R185",
-    "realtime-topic-scope: R186",
-    "job-progress-shape: R404",
+    "realtime-read-only: `be-realtime-writes`",
+    "realtime-topic-scope: `be-realtime-topic-scope`",
+    "job-progress-shape: `be-job-progress-shape`",
     "review: that the access check answers from the app's own facts, which its specs prove"
   ]
 see: [ code/be/jobs/progress, code/be/realtime/door ]

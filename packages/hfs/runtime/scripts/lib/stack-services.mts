@@ -7,7 +7,7 @@ import { declaredUnits, resolveUnit } from './stack-units.mjs';
 
 /**
  * The services of a repository's own stack definition, read from `.starcistacks/application-stacks.yaml` and the compose
- * files of one unit (`environments.<env>/<stack>.composeFiles`, `include:` followed). The R47 `test-world-files` machine check
+ * files of one unit (`environments.<env>/<stack>.composeFiles`, `include:` followed). The `be-test-topology` `test-world-files` machine check
  * reads the stack through it: it refuses a fake of a service the stack declares, and a `fakedBy` of a stateful one. Nothing
  * here names a product: the stack declares its services, this reads them.
  *

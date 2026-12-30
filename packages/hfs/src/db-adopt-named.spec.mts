@@ -1,6 +1,6 @@
 // proves: DB_MIGRATE_NOT_ADOPTED, DB_DATABASE_REQUIRED, DB_ADOPT_NO_BASELINE, DB_ADOPT_LEDGER_AMBIGUOUS
-// `db adopt` of an app that names its databases (hfs.json `databases`, R454; db/adopt.mts, db/ledger-move.mts): one database at a time by
-// `--database`, through its own URL, schema and ledger. A database migrated before R454 keeps its history in the one legacy ledger every database
+// `db adopt` of an app that names its databases (hfs.json `databases`, `db-databases-missing`; db/adopt.mts, db/ledger-move.mts): one database at a time by
+// `--database`, through its own URL, schema and ledger. A database migrated before `db-databases-missing` keeps its history in the one legacy ledger every database
 // shared (supabase_migrations.schema_migrations): adopt moves the rows of ITS files there into starci_migrations."<name>" (by stamp, or across a
 // rename the move made, found by git), leaves the other databases' rows and the legacy table alone, and migrate then finds the database migrated.
 // The fixture is a git repository whose migrations moved from the flat db/migrations/ into core/, licensing/ and launch/, one of them renamed.

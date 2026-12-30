@@ -1,11 +1,11 @@
 /**
  * The rules that hold what a provider's constructor may receive and what production source may contain
- * (catalog R83 `BE_UNNAMED_DATA_ACCESS`, R85 `BE_RAW_INJECT`, R89 `BE_SOURCE_FORM`).
+ * (catalog `be-unnamed-data-access` `BE_UNNAMED_DATA_ACCESS`, `be-raw-inject` `BE_RAW_INJECT`, `be-source-form` `BE_SOURCE_FORM`).
  *
  * A service is unit-tested with `Test.createTestingModule` and a token double for every constructor dependency. That
  * only works when every dependency is a NAMED token and no dependency is a hidden door to the database or a fake:
  *
- *   - `provider-param-token` (R85): a constructor parameter of a Nest provider (a class carrying a `@nestjs/*` class
+ *   - `provider-param-token` (`be-raw-inject`): a constructor parameter of a Nest provider (a class carrying a `@nestjs/*` class
  *     decorator) is typed by a CLASS (the token Nest resolves), or carries an `Inject<Thing>()` decorator bound to a
  *     named token. A primitive, a union, a `Map`, a function type, an interface or a type alias has no runtime
  *     token: it is either a broken provider or a raw string/number injection.

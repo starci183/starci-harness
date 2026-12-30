@@ -1,5 +1,5 @@
 /**
- * Tests for the Sonar parity law (R235 SCAN_SMELL): the shared syntax rules, each against the code SonarCloud flagged in the examples.
+ * Tests for the Sonar parity law (`scan-smell` SCAN_SMELL): the shared syntax rules, each against the code SonarCloud flagged in the examples.
  *
  *   node --test src/sonar-parity.spec.ts
  */

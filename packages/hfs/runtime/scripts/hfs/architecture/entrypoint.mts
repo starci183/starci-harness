@@ -7,7 +7,7 @@ import { machineKit } from './machine-ast.mjs';
 import { isTestWorldSlot } from '../test-world-slot.mjs';
 
 /**
- * R33 `entrypoint-only-in-apps` (BE_ENTRYPOINT_ONLY_IN_APPS). A process starts in `apps/<app>/src/main.ts` only:
+ * `be-entrypoint-only-in-apps` `entrypoint-only-in-apps` (BE_ENTRYPOINT_ONLY_IN_APPS). A process starts in `apps/<app>/src/main.ts` only:
  * `NestFactory.create*` (from @nestjs/core) and a top-level `bootstrap()` call anywhere else are entrypoints hiding in a
  * library, a feature, a spec helper or another file of an app.
  *

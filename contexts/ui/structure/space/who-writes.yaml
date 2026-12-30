@@ -7,7 +7,7 @@ rows:
 - {when: it wants to reach into a component, then: 'nothing: no selector and no passed class'}
 why: Only the app knows whether two blocks belong together; how far apart that puts them is one decision for every app.
 held:
-- starci-fe/no-spacing-utility (R350)
+- starci-fe/no-spacing-utility (`fe-spacing-utility`)
 - starci-fe/no-arbitrary-value
 - starci-fe/no-raw-brand-value
 - starci-fe/no-app-surface-paint

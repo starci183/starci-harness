@@ -1,4 +1,4 @@
-// data-copies.mts - R400: data lives in seed copies, never in code (contexts/project/data/seed-copies.yaml). One judgement, two gates:
+// data-copies.mts - `data-in-code`: data lives in seed copies, never in code (contexts/project/data/seed-copies.yaml). One judgement, two gates:
 //   - the hfs check of `starci app check`, at the root of an app (a code project): dataBoundaryFindings over the tracked tree;
 //   - the commit hook's hygiene guard (`starci app check --staged`, managed/hygiene.mts) over any repository: a COPY REPOSITORY is judged by
 //     dataCopyFindings, any other repository by dataInCodeFindings.
@@ -14,10 +14,10 @@
 //                           envelope or an `*.sops.json` / `*.enc.yaml` file, or its manifest says sealing; the manifest's `files` keys and the
 //                           tracked data files disagree (sealed names carry `.sops.json` when the sealing is sops-age), or its purpose and its
 //                           format name (`<name>-seed-standard`, `<name>-seed-backup-<env>`) disagree; a data file, or a file of raw/
-//                           (what people author in a standard with an adapter, R434), over 4 MiB; the data files and raw/ together over
+//                           (what people author in a standard with an adapter, `data-adapter-drift`), over 4 MiB; the data files and raw/ together over
 //                           500 MiB: the data set has outgrown git and needs the s3 driver.
 // raw/ is judged like the data files for sealing (a standard holds no sealed file anywhere), for size and for the manifest, whose files index
-// names data files only; data-adapter.mts (R434) judges that the outputs are the adapter's.
+// names data files only; data-adapter.mts (`data-adapter-drift`) judges that the outputs are the adapter's.
 // Findings name files, fields and counts, never a value; keys of a document are read, no value beyond them.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,7 +37,7 @@ export const GIT_SHARD_BYTES = 4_194_304;
 export const DATA_MANIFEST_SCHEMA = 'starci/data-manifest';
 /** The manifest at a copy repository's root. */
 export const DATA_MANIFEST = 'manifest.json';
-/** The folder a seed-standard keeps its authored material in, beside an adapter/ (R434): sized and capped like the data files, never listed by the manifest. */
+/** The folder a seed-standard keeps its authored material in, beside an adapter/ (`data-adapter-drift`): sized and capped like the data files, never listed by the manifest. */
 export const RAW_TREE = 'raw/';
 /** The trees of a copy repository that hold data files. */
 export const DATA_TREES = ['data/', 'blobs/', 'index/'] as const;
@@ -130,7 +130,7 @@ function jsonTextOf(repoRoot: string, file: string): string | null {
   }
 }
 
-/** Findings of R400 at the app root of an app (a code project): copy documents and trees, dependencies on a copy repository. */
+/** Findings of `data-in-code` at the app root of an app (a code project): copy documents and trees, dependencies on a copy repository. */
 export function dataBoundaryFindings({ repoRoot, repo, isRoot, all = [] }: { repoRoot: string; repo: Repo; isRoot: boolean; all?: string[] }): Finding[] {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   const findings: Finding[] = [];
@@ -194,7 +194,7 @@ const sealedByName = (file: string): boolean => file.endsWith(SEALED_SUFFIX) || 
 const MAYBE_ENVELOPE = /\.(?:json|ya?ml|env)$/u;
 
 /**
- * Findings of R400 in a copy repository whose manifest is `manifestText`: sealing by purpose, the manifest
+ * Findings of `data-in-code` in a copy repository whose manifest is `manifestText`: sealing by purpose, the manifest
  * against the tracked data files, the size of a file and of the whole snapshot: all HFS_DATA_COPY_INVALID.
  */
 export function dataCopyFindings({ manifestText, files, read, sizeOf }: { manifestText: string | null } & CopyReader): Finding[] {

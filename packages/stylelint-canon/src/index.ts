@@ -1,5 +1,5 @@
 /**
- * @starci/stylelint-canon: the CSS half of the StarCi lint canon (HFS R61 `FE_STYLE_TOKEN_ONLY`).
+ * @starci/stylelint-canon: the CSS half of the StarCi lint canon (HFS `fe-style-token-only` `FE_STYLE_TOKEN_ONLY`).
  *
  *   // stylelint.config.mjs (the managed one-liner)
  *   import { loadAppTokens, starciStylelintConfig } from "@starci/stylelint-canon"

@@ -53,12 +53,12 @@ interface BackgroundContext {
 }
 
 /**
- * R46 `background-unowned` (BE_BACKGROUND_UNOWNED, BE-CONVENTION 1.6 and 1.13). Background work is a transport that only
+ * `be-background-unowned` `background-unowned` (BE_BACKGROUND_UNOWNED, BE-CONVENTION 1.6 and 1.13). Background work is a transport that only
  * an app of kind `worker` runs (never `api`):
  *
  *   - a processor, consumer, scheduler, saga or event handler is composed by an app of kind `worker`: its file is
  *     reachable, through runtime imports, from a worker app root declared in hfs.json. Context comes from its file role or framework
- *     decorators, never a method name. Infrastructure restrictions on scheduler libraries remain R90 BE_INFRA_OWNER's concern;
+ *     decorators, never a method name. Infrastructure restrictions on scheduler libraries remain `be-infra-owner` BE_INFRA_OWNER's concern;
  *   - methods in those contexts, and methods they call transitively, are reachable from a composed background entry point:
  *     its imports and the files of its own feature (command handlers are registered with the bus). Platform mechanisms are
  *     exempt. Resolvers and controllers are user entry points and never background, even when called by a background method.

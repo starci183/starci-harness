@@ -158,7 +158,7 @@ test('use variable reads the repository variable at each run and falls back to t
   for (const name of ['stack-deploy', 'cache-verify'] as const) assert.deepEqual(distinct(own[name]!), [trusted], name);
 });
 
-test('the rendered expressions use only contexts runs-on admits (R299) and the managed variable needs no declaration (R298)', (t) => {
+test('the rendered expressions use only contexts runs-on admits (`workflow-context`) and the managed variable needs no declaration (`ci-declaration-drift`)', (t) => {
   const runners: CiRunner[] = [{ use: 'self-hosted', labels: ['starci'] }, { use: 'variable', labels: ['starci'] }];
   for (const runner of runners) {
     const own = rendered(runner);

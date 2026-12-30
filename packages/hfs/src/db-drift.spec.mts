@@ -198,7 +198,7 @@ test('the columns a table entity inherits from the entity base of platform/datab
   assert.deepEqual(kinds(missing), ['missing-column updated_at']);
 });
 
-// ---- engine-owned objects (hfs.json sides.be.engineOwned): R333 compares partitions, views, CHECKs and indexes with the engine manifest
+// ---- engine-owned objects (hfs.json sides.be.engineOwned): `be-entity-schema-drift` compares partitions, views, CHECKs and indexes with the engine manifest
 
 const ENGINE = { capability: 'entity-engine', tables: ['records', 'record_links', 'entity_sequences'], partitionsOf: 'records', views: 'v_*', manifest: 'ext/entities.manifest.json' };
 const MANIFEST = { version: 1 as const, entities: [

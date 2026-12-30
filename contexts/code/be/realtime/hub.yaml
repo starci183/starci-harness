@@ -8,4 +8,4 @@ rows:
   - when: a shared hub loses its listener
     then: it pauses and reads each followed topic again from its last position, skipping and doubling nothing
 why: A hub in memory loses every push made on another replica, and nothing says so on the day a second one is started.
-held: [ "infra-import-owner: R90", "stacks-swarm: R266", "proof-lane: R155" ]
+held: [ "infra-import-owner: `be-infra-owner`", "stacks-swarm: `stacks-secret-not-external`", "proof-lane: `be-pattern-spec-missing`" ]

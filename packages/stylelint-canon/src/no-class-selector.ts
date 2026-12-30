@@ -1,5 +1,5 @@
 /**
- * `starci/no-class-selector` (HFS R61 `FE_STYLE_TOKEN_ONLY`): no class selector in app CSS.
+ * `starci/no-class-selector` (HFS `fe-style-token-only` `FE_STYLE_TOKEN_ONLY`): no class selector in app CSS.
  *
  * A `.sign-in-card { ... }` rule is a component defined in a stylesheet: it bypasses the grammar's anatomy and
  * every check that reads components. App CSS has no component vocabulary of its own; styling goes through grammar

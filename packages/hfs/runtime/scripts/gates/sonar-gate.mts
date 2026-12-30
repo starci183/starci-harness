@@ -101,7 +101,7 @@ function tierProblems(coverage: GateOverallCoverage | undefined): string[] {
   return problems;
 }
 
-/** The coverage numbers of the canon gate: the one reader every renderer and R273 call, so no number is restated. */
+/** The coverage numbers of the canon gate: the one reader every renderer and `coverage-below` call, so no number is restated. */
 export function coverageBar(gate: SonarGate = loadSonarGate()): CoverageBar {
   const overall = gate.overall.coverage as GateOverallCoverage;
   return Object.freeze({

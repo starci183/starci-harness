@@ -5,6 +5,6 @@ answer: >-
   exactly `font-src 'self'`.
 rows:
   - { when: "`FE_FONT_LOAD` (a Google Fonts URL, a `next/font/google` call without `vietnamese` where the app has Vietnamese, a page policy refusing its own fonts)", then: "an error in `--env local` and `--env prod`" }
-held: [R464]
+held: [hfs/rule/fe-ui/fe-font-load]
 see: [media/brand/typeface-proof]
 paths: ["<app>/fe/**"]

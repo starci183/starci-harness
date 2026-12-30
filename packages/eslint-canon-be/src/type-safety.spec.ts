@@ -37,7 +37,7 @@ test("every rule this law declares is exported under its published name", () => 
   }
 })
 
-test("R72: the Function type, eval and new Function are refused everywhere, specs included", () => {
+test("`be-type-escape`: the Function type, eval and new Function are refused everywhere, specs included", () => {
   assert.doesNotThrow(() => { tester.run("no-function-or-eval", noFunctionOrEval, {
     valid: [
       { filename: SRC, code: "const run = (task: () => void): void => task()" },
@@ -193,7 +193,7 @@ test("contexts/code/be/typing/enum.yaml: an enum keeps its runtime object", () =
   }) })
 })
 
-test("R75: handlers and public methods of an Injectable, Resolver or Controller declare a return type", () => {
+test("`be-return-type`: handlers and public methods of an Injectable, Resolver or Controller declare a return type", () => {
   assert.doesNotThrow(() => { tester.run("explicit-handler-return-type", explicitHandlerReturnType, {
     valid: [
       { filename: SRC, code: "@Resolver() export class PlanResolver { @Query(() => String) plan(): Promise<string> { return load() } }" },

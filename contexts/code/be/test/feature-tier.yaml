@@ -5,5 +5,5 @@ rows:
   - { when: a decision is wanted in a door, then: "move the `if`, the loop and the manager into the service and test it there" }
   - { when: "a cli command, the door of a webhook or of realtime", then: owes its spec of the delegation }
 why: A branch hidden in a door is one no unit spec reaches.
-held: [ "feature-thin: R203", "unit-test-colocated: R47" ]
+held: [ "feature-thin: `be-feature-thin`", "unit-test-colocated: `be-test-topology`" ]
 see: [ code/be/test/unit-owed, code/be/architecture/tiers ]

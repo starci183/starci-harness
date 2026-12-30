@@ -57,7 +57,7 @@ export const verify = (token: string) => jwtVerify(token, createLocalJWKSet({ ke
   assert.equal(violations.filter(item => /jwtVerify is called in the app/.test(item.message)).length, 2);
 });
 
-test('blocking JWT policy lint delegates only R260 for the covered file, preserving R329 calls and body reads', (t) => {
+test('blocking JWT policy lint delegates only `be-jwt-alg-pinned` for the covered file, preserving `be-auth-jwt-own-jwks` calls and body reads', (t) => {
   const file = 'src/modules/domain/identity/auth.guard.ts';
   const root = fixture(t, GLUE, {
     [file]: "import { jwtVerify } from 'jose'; export const verify = (token: string, request: { body: { role: string } }) => jwtVerify(token, {}, { issuer: request.body.role, audience: 'x', algorithms: ['HS256'] });",

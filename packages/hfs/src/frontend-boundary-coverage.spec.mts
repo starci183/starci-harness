@@ -64,7 +64,7 @@ test(`FE_ROUTE_HANDLER_FORBIDDEN rejects application API and ready handlers in`,
   ]);
 });
 
-test('R243 is the machine\'s alone: a lint that judged the file hides neither the directive nor the route', () => {
+test('`fe-server-action-forbidden` is the machine\'s alone: a lint that judged the file hides neither the directive nor the route', () => {
   const route = 'apps/web/src/app/orders/route.ts';
   const input = actionInput([source(route, "'use server'"), source('outside.ts', "'use server'")]);
   const result = withoutDelegated({ ...checkServerActions(input), errors: [] }, new Set([route]));

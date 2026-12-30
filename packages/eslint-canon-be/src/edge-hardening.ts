@@ -1,4 +1,4 @@
-/** R261: every API entrypoint declares its browser and proxy boundary. */
+/** `be-cors-allowlist`: every API entrypoint declares its browser and proxy boundary. */
 import { keyName, staticText, walk } from "./lib/ast.ts"
 import { hfsOf } from "./lib/hfs.ts"
 import { isHttpServingApp } from "./lib/transport-slots.ts"

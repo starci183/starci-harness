@@ -9,5 +9,5 @@ rows:
   - { when: an import is type-only, then: it vanishes at build and does not count }
   - { when: a name needs a hook, then: 'it stays in the root barrel or behind a `"use client"` component' }
 why: A plain function, constant or class of a client module is a client reference that a server caller cannot call.
-held: ["server-safe-entry: R55, the finding sits on the entry and names the chain"]
+held: ["server-safe-entry: `fe-client-boundary`, the finding sits on the entry and names the chain"]
 see: [code/fe/folder/second-entry]

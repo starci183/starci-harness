@@ -1,5 +1,5 @@
 /**
- * The rules that hold `translation.md` (HFS R58, `FE_I18N_LITERAL`, and R286 feedback copy).
+ * The rules that hold `translation.md` (HFS `fe-i18n-literal`, `FE_I18N_LITERAL`, and `fe-copy-in-call` feedback copy).
  *
  * The original pair forbids a translation call below a block - easy and mostly redundant, since
  * the split rule already stops the drawing half reaching for the runtime - and holds the law:

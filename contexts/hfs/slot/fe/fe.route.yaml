@@ -6,7 +6,7 @@ data:
   presence: required
   tracked: tracked
   tier: route
-  # R212: routes are thin and the front end serves no API - health/live is the one
+  # `starciwork-forbidden`: routes are thin and the front end serves no API - health/live is the one
   # route handler of this slot, the OAuth callback is a back-end door, and no file holds a Server Action
   # (FE_ROUTE_HANDLER_FORBIDDEN, FE_SERVER_ACTION_FORBIDDEN).
   allows:

@@ -1,12 +1,12 @@
 /**
- * The rules that hold the event-bus and queue patterns (catalog R152 `BE_OUTBOX_WRITE_TX`, R153 `BE_EVENT_CONSUMER_SHAPE`,
- * R154 `BE_QUEUE_PRODUCER_SHAPE`). A job starts, and enqueues its next job, only from an outbox row written in the transaction of the
+ * The rules that hold the event-bus and queue patterns (catalog `be-outbox-write-tx` `BE_OUTBOX_WRITE_TX`, `be-event-consumer-shape` `BE_EVENT_CONSUMER_SHAPE`,
+ * `be-queue-producer-shape` `BE_QUEUE_PRODUCER_SHAPE`). A job starts, and enqueues its next job, only from an outbox row written in the transaction of the
  * change that calls for it: every outbox write, a producer call and a direct `QueueOutbox.write` alike, is judged by `outbox-write-tx`.
  *
  * The one durable path of an event is: a domain service writes the outbox row in ITS transaction (`eventBus.publish(event, tx)`), the
  * relay hands the row to Kafka, a consumer in `transport/message` receives it and dispatches one command. A queue job takes the same
  * path through a typed producer (`<queue>Queue.enqueueX(payload, tx)`) and BullMQ. Raw Kafka and BullMQ clients are owned by
- * `platform/event-bus` and `platform/queue` (R90 `BE_INFRA_OWNER`); Nest's in-process buses are refused by `no-event-bus`.
+ * `platform/event-bus` and `platform/queue` (`be-infra-owner` `BE_INFRA_OWNER`); Nest's in-process buses are refused by `no-event-bus`.
  *
  * Every rule identifies what it judges by TYPE ORIGIN (the `EventBus` port declared by `platform/event-bus`, the `QueueOutbox` port of
  * `platform/queue`, typeorm's `EntityManager`) and by the slot view (tiers, `be.transport.message`, `be.queues`); none matches a

@@ -6,7 +6,7 @@
  *   - `require-export-jsdoc` skips plain data constants. `export const MAX_ATTEMPTS = 3` is already
  *     fully described by its own name, and demanding a sentence there produces sentences that
  *     restate the name - which contexts/code/shared/comment/export-docblock.yaml forbids. Only declarations with a surface get the check.
- *   - `require-public-member-jsdoc` (R109) judges only what a caller reaches: a private, protected or `#` member, the
+ *   - `require-public-member-jsdoc` (`be-member-doc-missing`) judges only what a caller reaches: a private, protected or `#` member, the
  *     constructor and an index signature are not surface, overload signatures of one name share one doc, and a property
  *     set to a literal or a named constant is a data constant, for the same reason. Product source only: the test tiers
  *     (`e2e`, `fixtures` of the slot manifest) document their spec-read shapes at the type.
@@ -199,7 +199,7 @@ export const requireExportJsdoc: RuleModule = {
   },
 }
 
-// -- contexts/code/be/comment/members.yaml (R109) --------------------------------------------------
+// -- contexts/code/be/comment/members.yaml (`be-member-doc-missing`) --------------------------------------------------
 
 /** Class members a caller reaches: everything but the constructor, static blocks and index signatures. */
 const CLASS_MEMBER_KINDS = new Set([

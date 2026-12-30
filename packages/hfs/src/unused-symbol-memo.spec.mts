@@ -1,4 +1,4 @@
-// R280's value flow on call graphs that fan out: memoized per node it stays linear in the layers, its verdicts match the walk of
+// `unused-symbol`'s value flow on call graphs that fan out: memoized per node it stays linear in the layers, its verdicts match the walk of
 // every path, and past its caps it withholds catalog-key verdicts instead of reporting a key it could not follow as unused.
 import test from 'node:test';
 import type { TestContext } from 'node:test';

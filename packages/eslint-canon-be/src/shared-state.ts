@@ -1,5 +1,5 @@
 /**
- * The rule that keeps process-wide mutable state out of classes (catalog R45 `BE_MODULE_SHAPE`).
+ * The rule that keeps process-wide mutable state out of classes (catalog `be-module-shape` `BE_MODULE_SHAPE`).
  *
  * `no-module-let` already refuses a `let` or `var` at module scope; this law closes the other door to the same state, a class's static
  * members, which every app and every parallel test of one process shares. Refused in back-end source (specs and declaration files aside):

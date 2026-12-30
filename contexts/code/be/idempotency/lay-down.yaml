@@ -8,5 +8,5 @@ rows:
   - when: a client command uses an inbox that lacks `Effectful`
     then: "`effectful.decorators.ts` comes from `templates/be/patterns/idempotency/platform/inbox/`, exported by the index; nothing else is taken from there, its
       queries are SQL text (`code/be/persistence/read-write`)"
-held: [ review, "no-raw-sql: R334" ]
+held: [ review, "no-raw-sql: `be-persistence-no-raw-sql`" ]
 see: [ code/be/database/role-names ]

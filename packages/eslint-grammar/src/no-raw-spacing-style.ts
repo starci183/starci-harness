@@ -6,7 +6,7 @@ import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 /**
  * THE SPACING ROLES (SPACING-ROLES; contexts/grammar/rule/space). A distance between two things an app
  * places is a ROLE the Grammar resolves (`Stack gap`, `Cluster gap`, `Grid`, `PaneSection`, `Page`, the inset of a Grammar box), never
- * a raw value. The class-string half is the canon's `starci-fe/no-spacing-utility` (R350); this rule is the `style` half.
+ * a raw value. The class-string half is the canon's `starci-fe/no-spacing-utility` (`fe-spacing-utility`); this rule is the `style` half.
  *
  * WHAT IT READS, in product source: a key of the object a JSX `style` attribute holds that writes a gap, a padding or a margin
  * (`gap`, `rowGap`, `columnGap`, `padding`, `paddingInline`, `paddingTop`, …, `margin`, `marginBlockStart`, …), whatever its value.

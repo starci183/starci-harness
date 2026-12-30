@@ -14,4 +14,4 @@ data: |
   const result = await exchangeAuthCode(code)
   return NextResponse.redirect(new URL(result.success ? next : APP_ROUTES.login, origin))
 why: A Server Action or a route handler is a second back end hidden in the front end, outside the API contract and back-end authorization.
-held: ["no-server-action: R243", "server-action-forbidden: R243"]
+held: ["no-server-action: `fe-server-action-forbidden`", "server-action-forbidden: `fe-server-action-forbidden`"]

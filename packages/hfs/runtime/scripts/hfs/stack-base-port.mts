@@ -1,6 +1,6 @@
 // stack-base-port.mts - the project base port of a dev environment (`environments.<env>/<stack>.local.basePort`, contexts/project/dev-stack/port-table.yaml) and the role table every
 // host port of that environment follows, so two apps on one machine never collide. Pure functions over the normalised local block: the check rule
-// R389 (rules/stacks-local.mts), `starci app stack doctor` (stack/local-doctor.mts) and the scaffold (scaffold/app.mts) all read them.
+// `stacks-base-port-undeclared` (rules/stacks-local.mts), `starci app stack doctor` (stack/local-doctor.mts) and the scaffold (scaffold/app.mts) all read them.
 //
 // The role table, base = `local.basePort`:
 //   native processes (a process with a `port`; its role is its name, a name outside the lists below is `other`)

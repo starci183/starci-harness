@@ -12,10 +12,10 @@ rows:
 why: A row written in each spec drifts from the schema and hides which value matters.
 held:
   [
-    "persisting-builder-in-builders-slot: R98",
-    "spec-no-raw-insert: R99",
-    "spec-no-repeated-row-literal: R99",
-    "builder-arranges-only: R101",
-    "tests-keep-constraints: R100"
+    "persisting-builder-in-builders-slot: `be-test-builder-home`",
+    "spec-no-raw-insert: `be-test-row-by-builder`",
+    "spec-no-repeated-row-literal: `be-test-row-by-builder`",
+    "builder-arranges-only: `be-test-builder-arranges`",
+    "tests-keep-constraints: `be-test-constraints-on`"
   ]
 see: [ code/be/persistence/world-sql ]

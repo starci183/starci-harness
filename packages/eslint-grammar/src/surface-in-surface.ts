@@ -13,8 +13,8 @@ import type { Context } from "./lib/types.ts"
  * `cond && <x/>` and `.map`) include a Grammar `Divider` between other children, inside a `SurfaceCard`, `Drawer`,
  * `Dialog`, `PaneSection`, or the `rail` of a `Grid kind="main-rail"`. Only the list element is reported.
  *
- * WHAT IT LEAVES ALONE. A card inside a card is `no-raised-surface-in-surface` (R340) and a `Divider` directly in a
- * `body` SurfaceCard is `surface-card-kind` (R355); neither is read again here. A list outside a surface, a
+ * WHAT IT LEAVES ALONE. A card inside a card is `no-raised-surface-in-surface` (`fe-raised-surface-in-surface`) and a `Divider` directly in a
+ * `body` SurfaceCard is `surface-card-kind` (`fe-surface-card-kind`); neither is read again here. A list outside a surface, a
  * Divider that separates nothing (the only child), and a list in an overlay `trigger` are not judged.
  *
  * WHERE IT APPLIES. Product source (`isProductSource`).

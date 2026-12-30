@@ -151,7 +151,7 @@ test('doctor refuses an old Node, a held port (naming the holder), low disk and 
   assert.match(text, /FAIL {2}memory: 1000 MB RAM, 4096 MB wanted/u);
 });
 
-test('doctor reports the base port: the role table of the native ports and an overlapping range of another app on the machine (R389)', async (t) => {
+test('doctor reports the base port: the role table of the native ports and an overlapping range of another app on the machine (`stacks-base-port-undeclared`)', async (t) => {
   const root = app(t);
   const manifest = path.join(root, '.starcistacks', 'application-stacks.yaml');
   fs.writeFileSync(manifest, fs.readFileSync(manifest, 'utf8').replace('    local:\n', '    local:\n      basePort: 3000\n').replace('db: 54322', 'db: 3090'));

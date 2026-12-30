@@ -5,4 +5,4 @@ answer: >-
 rows:
   - { when: dev, then: "it publishes on loopback only, `127.0.0.1:<port>:<port>`, never `0.0.0.0` or a bare port" }
   - { when: "staging and prod", then: "80 and 443 only, in ingress or host mode" }
-held: [R266, R275]
+held: [hfs/rule/stack/stacks-secret-not-external, hfs/rule/stack/stacks-ingress-invalid]

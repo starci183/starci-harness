@@ -8,5 +8,5 @@ rows:
   - { when: a frame, then: "takes `children`" }
   - { when: a composite or branch, then: names a node slot by its role }
 why: A reusable unit stays reusable only while it knows nothing about the product, the session or the catalog.
-held: ["no-copy-resolution-below-block: R58", "tier-children: R92", "component-purity: R92",
-  "no-resting-branch-at-call-site: R92", "no-placeholder-prop: R92"]
+held: ["no-copy-resolution-below-block: `fe-i18n-literal`", "tier-children: `fe-component-api`", "component-purity: `fe-component-api`",
+  "no-resting-branch-at-call-site: `fe-component-api`", "no-placeholder-prop: `fe-component-api`"]

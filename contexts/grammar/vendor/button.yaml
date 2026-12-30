@@ -54,7 +54,7 @@ data:
           reason: "horizontal scroll-frame tab button uses Grammar motion tokens"
         - kind: style
           target: "Link.Root:block-size"
-          rule: R320
+          rule: fe-control-height
           reason: "a link drawn as a button is held at the control height at every breakpoint"
         - kind: style
           target: "Link.Root:radius"

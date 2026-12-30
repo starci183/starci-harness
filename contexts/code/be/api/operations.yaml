@@ -3,4 +3,4 @@ answer: "It declares them once with `defineOperations` of `platform/operations`:
   `*.schema.ts` and literal refusal codes. The route checks the request with `OperationValidationPolicy` of the same table and answers
   `OperationReply<Table>`; the OpenAPI file is generated from it. An app without such a route has no table."
 why: One typed table gives the generator, the route and the handlers the same types.
-held: [ "operation-contract-decidable: R95", "operation-table-schemas: R95", "operation-route-driven-by-table: R95", "contract-snapshot-drift: R23" ]
+held: [ "operation-contract-decidable: `be-operation-contract`", "operation-table-schemas: `be-operation-contract`", "operation-route-driven-by-table: `be-operation-contract`", "contract-snapshot-drift: `contract-snapshot-drift`" ]

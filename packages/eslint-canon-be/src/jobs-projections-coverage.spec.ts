@@ -1,4 +1,4 @@
-/** Proofs for the fenced-job and projection rules R157-R162. */
+/** Proofs for the fenced-job and projection rules `be-job-write-outside-owner`, `be-job-fence-required`, `be-job-effect-piece`, `be-job-shape`, `be-projection-write-owner`, `be-projection-shape`. */
 // proves: BE_JOB_WRITE_OUTSIDE_OWNER
 // proves: BE_JOB_WRITE_OUTSIDE_OWNER
 // proves: BE_JOB_FENCE_REQUIRED

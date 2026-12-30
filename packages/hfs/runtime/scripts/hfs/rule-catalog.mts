@@ -21,7 +21,7 @@ const FILE_ENFORCERS = new Set(['grammar-lint', 'machine', 'hfs', 'work-validate
  * scaffold e2e are its tests), and no example app is a product they judge. A rule is runtime-judged when every enforcer it has is of these kinds.
  */
 export const RUNTIME_ONLY_ENFORCERS = Object.freeze(['grammar-lint', 'work-validate', 'runtime']);
-const RULE_KEYS = new Set(['id', 'code', 'law', 'failureCodes', 'enforcers', 'covers', 'split']);
+const RULE_KEYS = new Set(['id', 'topic', 'code', 'law', 'failureCodes', 'enforcers', 'covers', 'split']);
 const ENFORCER_KEYS = new Set(['kind', 'id', 'status', 'at']);
 
 function vocabularyProblems(catalog: Parsed, key: Parsed, names: Parsed, bad: string[]): void {
@@ -42,8 +42,8 @@ function checkCatalogHeader(catalog: Parsed, bad: string[]) {
 }
 
 function checkRuleIdentity(rule: Parsed, index: Parsed, catalog: Parsed, at: Parsed, label: Parsed, bad: string[]) {
-  if (!/^R\d{2,3}$/.test(String(rule.id))) bad.push(`${at}.id must be R<two or three digits>`);
-  else if (index > 0 && typeof catalog.rules[index - 1]?.id === 'string' && Number(rule.id.slice(1)) <= Number(catalog.rules[index - 1].id.slice(1))) bad.push(`${label} is out of order: ids must increase, and ${catalog.rules[index - 1].id} comes before it`);
+  if (typeof rule.id !== 'string' || !/^[a-z0-9]+(?:[.-][a-z0-9]+)*$/.test(rule.id)) bad.push(`${at}.id must be a lower-case truth name`);
+  else if (index > 0 && typeof catalog.rules[index - 1]?.id === 'string' && rule.id <= catalog.rules[index - 1].id) bad.push(`${label} is out of order: ids must increase, and ${catalog.rules[index - 1].id} comes before it`);
   if (!FINDING_CODE.test(String(rule.code))) bad.push(`${label}.code must be an UPPER_SNAKE finding code`);
 }
 
@@ -137,6 +137,7 @@ export interface CatalogEnforcer {
 /** One rule of contexts/hfs/rule, as loadRuleCatalog returns it (frozen). */
 export interface CatalogRule {
   id: string;
+  topic: string;
   code: string;
   law: string;
   failureCodes: string[];
@@ -191,7 +192,7 @@ export function loadRuleCatalog({ root = skillRoot, file = path.join(root, HFS_R
     version: doc.version, major, minor, patch,
     enforcerKinds: deepFreeze(jsonClone(doc.enforcerKinds)),
     rules: list,
-    /** The rule with this id (R01..), or null. */
+    /** The rule with this name, or null. */
     rule: (id: string) => byId.get(id) ?? null,
     /** The rule that owns this failure code (its own or a sub-check code), or null. */
     byCode: (code: string) => byCode.get(code) ?? null,

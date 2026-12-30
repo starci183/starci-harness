@@ -1,6 +1,6 @@
 # Grammar surface composition
 
-Law module: `surface-rules.mjs`. HFS rule: R318. Canon: `contexts/ui/structure/surface/box-by-hand.yaml`.
+Law module: `surface-rules.mjs`. HFS rule: `fe-nested-variant`. Canon: `contexts/ui/structure/surface/box-by-hand.yaml`.
 
 ## `starci-fe/no-app-surface-paint`
 
@@ -41,7 +41,7 @@ const Frame = () => (
 
 ## `starci-fe/no-table-in-card`
 
-Finding code: `FE_TABLE_IN_CARD` (R351). A `DataTable` is not placed in a `SurfaceCard`. Plain rows with a few facts are a `Section kind="list"` with its `title` on the section and the note as its `caption`, and no card around it; a table is a `Section` holding a `DataTable` (title and count on the section, `footer={<Pagination />}` on the table), with no card around it. The rule reads the file: a Grammar `DataTable` enclosed by a Grammar `SurfaceCard` element is a finding, and so is a `DataTable` rendered by a component of the same file (a declaration, a variable's function, a `memo` or `forwardRef` wrapper, followed through other components of the file) that a `SurfaceCard` encloses. A card in another file that renders a table component is judged where the card is written. There is no inline exemption.
+Finding code: `FE_TABLE_IN_CARD` (`fe-table-in-card`). A `DataTable` is not placed in a `SurfaceCard`. Plain rows with a few facts are a `Section kind="list"` with its `title` on the section and the note as its `caption`, and no card around it; a table is a `Section` holding a `DataTable` (title and count on the section, `footer={<Pagination />}` on the table), with no card around it. The rule reads the file: a Grammar `DataTable` enclosed by a Grammar `SurfaceCard` element is a finding, and so is a `DataTable` rendered by a component of the same file (a declaration, a variable's function, a `memo` or `forwardRef` wrapper, followed through other components of the file) that a `SurfaceCard` encloses. A card in another file that renders a table component is judged where the card is written. There is no inline exemption.
 
 Invalid:
 
@@ -84,7 +84,7 @@ const Rules = () => (
 
 ## `starci-fe/no-fill-command-in-header`
 
-Finding code: `FE_COMMAND_FILLS_HEADER` (R352). A page or pane command hugs its label and sits at the end of its header row: a Grammar `Button` with `width="fill"` written in the `actions` of a `PageHeader` or in the `labelEnd` of a `SurfaceCard` or the `action` of a `Section` is refused. `width="fill"` is for a form submit, an auth panel and a phone action bar (`PinnedActionBar`); the rule judges the header slots only, since a form, an auth panel and a phone action bar are not decidable from the file.
+Finding code: `FE_COMMAND_FILLS_HEADER` (`fe-command-fills-header`). A page or pane command hugs its label and sits at the end of its header row: a Grammar `Button` with `width="fill"` written in the `actions` of a `PageHeader` or in the `labelEnd` of a `SurfaceCard` or the `action` of a `Section` is refused. `width="fill"` is for a form submit, an auth panel and a phone action bar (`PinnedActionBar`); the rule judges the header slots only, since a form, an auth panel and a phone action bar are not decidable from the file.
 
 Invalid:
 
@@ -102,7 +102,7 @@ const Head = () => <PageHeader title="Agents" actions={<Button variant="primary"
 
 ## `starci-fe/no-heading-above-card`
 
-Finding code: `FE_HEADING_ABOVE_CARD` (R354). A card carries its own label, so a heading over it is wrong. A Grammar `Section` (not `kind="list"`) whose only child is one `SurfaceCard` is refused, and so is a card whose `ariaLabel` is the `Section`'s `title`. Several cards under one `Section` stay legal, and a `Section` holding anything else is not judged. The fix moves the title to the card's `label`, the count to `fact`, the action to `labelEnd`; a note is the card's `note`.
+Finding code: `FE_HEADING_ABOVE_CARD` (`fe-heading-above-card`). A card carries its own label, so a heading over it is wrong. A Grammar `Section` (not `kind="list"`) whose only child is one `SurfaceCard` is refused, and so is a card whose `ariaLabel` is the `Section`'s `title`. Several cards under one `Section` stay legal, and a `Section` holding anything else is not judged. The fix moves the title to the card's `label`, the count to `fact`, the action to `labelEnd`; a note is the card's `note`.
 
 Invalid:
 

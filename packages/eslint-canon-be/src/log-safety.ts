@@ -1,7 +1,7 @@
 /**
  * The rule that keeps a secret or a person out of a log line.
  *
- * `no-secret-in-log` (R71 `BE_LOG_SECRET`) judges every call on the `Logger` port of `platform/logging` - the receiver
+ * `no-secret-in-log` (`be-log-secret` `BE_LOG_SECRET`) judges every call on the `Logger` port of `platform/logging` - the receiver
  * is identified by its TYPE, never by its name - and refuses two things in the fields it is given (the first argument
  * is the event and is judged by `no-interpolated-log-message`):
  *
@@ -16,7 +16,7 @@
  * A log line outlives the request, is copied to a vendor, and is read by people who never had the credential or the
  * consent. Log an id, a count, or a masked form instead.
  *
- * `no-secret-in-error` (R71) holds the same line for an error: a constructed error (its TYPE derives from `Error`) carries
+ * `no-secret-in-error` (`be-log-secret`) holds the same line for an error: a constructed error (its TYPE derives from `Error`) carries
  * no `Secret` value and no text value named like a credential, because its message and params reach the same logs.
  */
 import ts from "typescript"
@@ -262,7 +262,7 @@ const textPropertiesIn = (context: Context, node: Node | null | undefined, found
 }
 
 /**
- * An error carries no secret. `no-secret-in-error` (R71) judges every `new X(...)` whose constructed TYPE derives from the
+ * An error carries no secret. `no-secret-in-error` (`be-log-secret`) judges every `new X(...)` whose constructed TYPE derives from the
  * language `Error` (a `DomainError` family, a library error, `Error` itself): no argument holds a value typed by the
  * `Secret` brand of `platform/config` or read out of one, and no text value (a `string`) whose own name, or the key it is
  * given under, says it is a credential (the same last-word test `secret-compare-timing-safe` uses: `password`,

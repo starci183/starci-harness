@@ -1,9 +1,9 @@
 /**
- * The rules that hold HFS schema authority and the persistence boundary (catalog R34, R37).
+ * The rules that hold HFS schema authority and the persistence boundary (catalog `be-schema-authority`, `be-entity-in-contract`).
  *
  * The schema changes by migration and by nothing else, and the SQL that touches it lives in one place:
  *
- *   - `no-runtime-schema` (R34 `BE_SCHEMA_AUTHORITY`) refuses everything that lets the running process decide the
+ *   - `no-runtime-schema` (`be-schema-authority` `BE_SCHEMA_AUTHORITY`) refuses everything that lets the running process decide the
  *     schema: a DataSource / TypeORM options object (an object literal whose contextual TYPE is a `typeorm` or
  *     `@nestjs/typeorm` options type) with no literal `synchronize: false`; `new DataSource(<not an object literal>)` whose options cannot be read; a
  *     `dataSource.synchronize()` or `.dropDatabase()` call; the `migrationsRun` option in any form and a `runMigrations()` /
@@ -15,7 +15,7 @@
  *     One declared exception: a root-package file hfs.json `sides.be.ddlRenderers` lists (the renderer a cli command uses to write NEW
  *     migration files) may hold DDL text, but only to build and return it: in that file a
  *     `.query/.execute/.raw/.unsafe` call is refused. HFS (`ddl-renderer-imports`) judges what the renderer imports and who imports it.
- *   - `no-entity-in-contract` (R37 `BE_ENTITY_IN_CONTRACT`) keeps ORM entities out of the types that cross a boundary:
+ *   - `no-entity-in-contract` (`be-entity-in-contract` `BE_ENTITY_IN_CONTRACT`) keeps ORM entities out of the types that cross a boundary:
  *     any type whose declaration carries `@Entity` (from `typeorm`), reached through the type arguments and properties of
  *     a transport signature, the `execute` of a handler, or a `*.contracts.ts`, `*.command.ts` or `*.query.ts` file; and
  *     entity files that import `@nestjs/graphql` or `class-validator` (an entity never reaches a contract).
@@ -244,7 +244,7 @@ export const noRuntimeSchema: RuleModule = {
     },
 }
 
-// -- R37 -------------------------------------------------------------------------------------------
+// -- `be-entity-in-contract` -------------------------------------------------------------------------------------------
 
 /** Whether a decorator is `typeorm`'s `Entity`, read through the checker so an aliased import counts. */
 const isEntityDecorator = (checker: ts.TypeChecker, decorator: ts.Decorator) => {

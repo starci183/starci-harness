@@ -10,8 +10,8 @@ rows:
 why: The helper states the type of every name it returns, so two modules are no clones of each other.
 held:
   [
-    "module-definition-required: R295",
-    "capability-module-shape: R45",
+    "module-definition-required: `be-module-definition-missing`",
+    "capability-module-shape: `be-module-shape`",
     typed-module-definition,
     static-module-register,
     one-module-per-file,

@@ -1,10 +1,10 @@
-// master-plan.mts - R449: the Master Plan of a project, `.starcistacks/master-plan.yaml` (schema `starci/master-plan`,
+// master-plan.mts - `master-plan-invalid`: the Master Plan of a project, `.starcistacks/master-plan.yaml` (schema `starci/master-plan`,
 // contexts/project/plan/what-it-holds.yaml). It holds the nine layers in their fixed order (business, tech, patterns, ui, data,
 // testing, security, observability, domains); each layer its `decisions[]`, its `reason`, its `rules[]` (each `{ id, kind: always|never,
 // text, enforcedBy? }`) and an optional `roadmap[]`. The check reads the shape and the rule ids, never whether a decision is right:
 //   HFS_MASTER_PLAN_MISSING  a warning in every env: the app root tracks no master-plan.yaml yet (`starci app scaffold` writes the skeleton);
-//   HFS_MASTER_PLAN_INVALID  an error: the file is not YAML, breaks the shape, repeats a rule id, or names in `enforcedBy` an hfs rule id
-//                            (`R<n>`) the rule catalog does not hold; `review` names no machine.
+//   HFS_MASTER_PLAN_INVALID  an error: the file is not YAML, breaks the shape, repeats a rule id, or names in `enforcedBy` an hfs rule name
+//                            the rule catalog does not hold; `review` names no machine.
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { parseYaml } from '../../../engine/yaml.mjs';
 import { isLegacyWorkPath } from '../../lib/legacy-work.mjs';
@@ -22,7 +22,6 @@ export const MASTER_PLAN_SCHEMA = 'starci/master-plan';
 export const MASTER_PLAN_LAYERS = Object.freeze(['business', 'tech', 'patterns', 'ui', 'data', 'testing', 'security', 'observability', 'domains'] as const);
 const RULE = '(contexts/project/plan/what-it-holds.yaml)';
 const RULE_ID = /^[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*$/u;
-const HFS_RULE_ID = /^R\d+$/u;
 const TOP_KEYS = new Set(['schema', 'project', 'layers']);
 const LAYER_KEYS = new Set(['id', 'title', 'decisions', 'reason', 'rules', 'roadmap']);
 const RULE_KEYS = new Set(['id', 'kind', 'text', 'enforcedBy']);
@@ -49,7 +48,6 @@ function ruleProblems(rule: unknown, at: string, ids: Set<string>): string[] {
     const names = enforcersOf(enforcedBy);
     const shaped = typeof enforcedBy === 'string' || (Array.isArray(enforcedBy) && enforcedBy.length > 0 && names.length === enforcedBy.length);
     if (!shaped) problems.push(`${at}.enforcedBy is not a name or a non-empty list of names`);
-    for (const name of names) if (name !== 'review' && !HFS_RULE_ID.test(name)) problems.push(`${at}.enforcedBy names ${JSON.stringify(name)}, which is neither an hfs rule id (R<n>) nor \`review\``);
   }
   return problems;
 }
@@ -71,7 +69,7 @@ function layerProblems(layer: unknown, expected: string, index: number, ids: Set
   return problems;
 }
 
-/** The problems of a master-plan.yaml text against the shape alone (no catalog), and the hfs rule ids its rules name. */
+/** The problems of a master-plan.yaml text against the shape and catalog, and the hfs rule ids its rules name. */
 export function masterPlanProblems(source: string): { problems: string[]; hfsRules: string[] } {
   let doc: Parsed;
   try { doc = parseYaml(source); } catch { return { problems: ['is not YAML'], hfsRules: [] }; }
@@ -88,8 +86,11 @@ export function masterPlanProblems(source: string): { problems: string[]; hfsRul
   layers.forEach((layer, index) => problems.push(...layerProblems(layer, MASTER_PLAN_LAYERS[index] as string, index, ids)));
   const hfsRules = layers.flatMap((layer) => (plain(layer) && Array.isArray(layer.rules) ? layer.rules : []))
     .flatMap((rule: Parsed) => (plain(rule) ? enforcersOf(rule.enforcedBy) : []))
-    .filter((name: string) => HFS_RULE_ID.test(name));
-  return { problems, hfsRules: [...new Set(hfsRules)] };
+    .filter((name: string) => name !== 'review');
+  const names = [...new Set<string>(hfsRules)];
+  const known = names.length === 0 ? null : catalogIds();
+  if (known !== null) for (const name of names) if (!known.has(name)) problems.push(`enforcedBy names ${JSON.stringify(name)}, expected an HFS rule name from the catalog or review`);
+  return { problems, hfsRules: names };
 }
 
 /** The hfs rule ids the runtime's own catalog holds, or null when it cannot be read (the catalog's own check refuses that). */
@@ -97,17 +98,15 @@ function catalogIds(): ReadonlySet<string> | null {
   try { return new Set(loadRuleCatalog().rules.map((rule) => rule.id)); } catch { return null; }
 }
 
-/** Findings of R449 at the app root: a warning while the plan is absent, an error while it is malformed. */
+/** Findings of `master-plan-invalid` at the app root: a warning while the plan is absent, an error while it is malformed. */
 export function masterPlanFindings({ repoRoot, repo, isRoot, files }: { repoRoot: string; repo: Parsed; isRoot: boolean; files: readonly string[] }): Finding[] {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   if (!files.includes(MASTER_PLAN_FILE)) {
-    if (files.some(isLegacyWorkPath)) return []; // the retired Work folder is one finding (R212); the plan is judged once it moved
+    if (files.some(isLegacyWorkPath)) return []; // the retired Work folder is one finding (`starciwork-forbidden`); the plan is judged once it moved
     return [found(HFS_MASTER_PLAN_MISSING, MASTER_PLAN_FILE, ignoredMessage(repoRoot, MASTER_PLAN_FILE) ?? `${MASTER_PLAN_FILE} is not tracked: write the project's Master Plan, the nine layers ${MASTER_PLAN_LAYERS.join(', ')}, each with its decisions, reason and always/never rules (\`starci app scaffold\` writes the skeleton; a briefed task reads the layers of its op) ${RULE}`, { level: 'warning' })];
   }
   const source = readText(repoRoot, MASTER_PLAN_FILE);
   if (source === null) return [found(HFS_MASTER_PLAN_INVALID, MASTER_PLAN_FILE, `${MASTER_PLAN_FILE} cannot be read as text ${RULE}`)];
-  const { problems, hfsRules } = masterPlanProblems(source);
-  const known = hfsRules.length === 0 ? null : catalogIds();
-  if (known !== null) for (const id of hfsRules) if (!known.has(id)) problems.push(`a rule names the hfs rule ${id} in enforcedBy, which the rule catalog does not hold`);
+  const { problems } = masterPlanProblems(source);
   return problems.length === 0 ? [] : [found(HFS_MASTER_PLAN_INVALID, MASTER_PLAN_FILE, `${MASTER_PLAN_FILE} ${problems.slice(0, 8).join('; ')}${problems.length > 8 ? `; and ${problems.length - 8} more` : ''} ${RULE}`, { problems })];
 }

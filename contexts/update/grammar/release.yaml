@@ -17,6 +17,6 @@ never:
 held:
   - "RELEASE_VERSION_NOT_BUMPED: changed content under a taken number"
   - "the specs of the lint package: the shared minor line and the peers"
-  - "R15: an app's pins"
+  - "hfs/rule/repo/canon-pin-drift: an app's pins"
   - "PUBLISH_LOCAL_PEER_LINE, PUBLISH_LOCAL_PEER_ORPHAN: a local build on another hfs line"
   - "review: patch or minor, and what the entry says"

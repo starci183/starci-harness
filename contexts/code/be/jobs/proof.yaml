@@ -3,5 +3,5 @@ answer: "Integration specs titled `fenced-job/<scenario>: ...` for each scenario
   Postgres and the real broker through `useTestWorld`."
 why: Only an old worker that wakes after its job was given away shows that the fence holds, and only a worker that stops, a database that is away and a broker that comes back
   empty show that no job is lost.
-held: [ "proof-lane: R155" ]
+held: [ "proof-lane: `be-pattern-spec-missing`" ]
 see: [ code/be/test/assert ]

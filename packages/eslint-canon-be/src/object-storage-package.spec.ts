@@ -1,5 +1,5 @@
 /**
- * Twin tests for the storage owner law (R331 `BE_STORAGE_OWNER`, judged by `infra-import-owner`): the AWS S3 client libraries
+ * Twin tests for the storage owner law (`be-storage-owner` `BE_STORAGE_OWNER`, judged by `infra-import-owner`): the AWS S3 client libraries
  * are the dependencies of `@starci/object-storage` and no app file imports them, the package is imported only by
  * `integrations/object-storage`, and `minio` is imported nowhere.
  *

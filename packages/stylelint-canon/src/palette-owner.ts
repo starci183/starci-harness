@@ -1,5 +1,5 @@
 /**
- * `starci/palette-owner` (HFS R61 `FE_STYLE_TOKEN_ONLY`): an app palette token is defined in one place, the brand package's own brand.css.
+ * `starci/palette-owner` (HFS `fe-style-token-only` `FE_STYLE_TOKEN_ONLY`): an app palette token is defined in one place, the brand package's own brand.css.
  *
  * A brand package declares a token prefix in its `package.json` (`"starci": { "brand": { "prefix": "--nivo-" } }`, lib/brand-palette.ts) and
  * publishes its palette under it in `modules/brand/brand.css` (`theme-layer-shape`). Any other stylesheet that declares a custom property under that

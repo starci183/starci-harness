@@ -7,5 +7,5 @@ rows:
   - { when: "`PublicReason.PublicAsset`", then: "the default for an address, or a stricter one; never `RateTier.Account`" }
   - { when: every other door, then: the default for an address }
 why: A door without a limit is open to guessing.
-held: [ "auth-door-strict-rate-tier: R42" ]
+held: [ "auth-door-strict-rate-tier: `be-input-bounded`" ]
 see: [ code/be/api-auth/rate-redirect ]

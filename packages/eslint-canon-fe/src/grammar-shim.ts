@@ -1,5 +1,5 @@
 /**
- * The rule that holds `grammar-shim.md` (HFS R321, `FE_GRAMMAR_SHIM`).
+ * The rule that holds `grammar-shim.md` (HFS `fe-grammar-shim`, `FE_GRAMMAR_SHIM`).
  *
  * An app never re-exports a Grammar export under its own name. A shim, a file whose job is to hand a Grammar component
  * on from an app path (often behind a directive the Grammar forgot), makes the app green while the defect stays in the
@@ -84,7 +84,7 @@ const spelled = (node: TSESTree.Identifier | TSESTree.StringLiteral): string => 
 const grammarShim = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R321: an app never re-exports a Grammar export under its own name; a Grammar defect is reported to the Grammar, not shimmed in the app." },
+    docs: { description: "`fe-grammar-shim`: an app never re-exports a Grammar export under its own name; a Grammar defect is reported to the Grammar, not shimmed in the app." },
     schema: [],
     messages: {
       FE_GRAMMAR_SHIM: "FE_GRAMMAR_SHIM: this file re-exports {{name}} of {{source}} under the app's own name. A defect in a Grammar component belongs to the Grammar: report it (the op files `blocked` naming the package, the component and the error), never shim it in the app; import the component from {{source}} where it is rendered.",

@@ -22,7 +22,7 @@ test('images.jobs is read as a sorted, valid list; db, storage and a malformed n
   assert.deepEqual(declaredStack({}).jobImages, []);
 });
 
-test('R294 images.jobs: a name with its Dockerfile passes; a missing Dockerfile, a managed image, an app of a side, a duplicate and a non-list are refused', () => {
+test('`stacks-deploy-config-invalid` images.jobs: a name with its Dockerfile passes; a missing Dockerfile, a managed image, an app of a side, a duplicate and a non-list are refused', () => {
   const has = (name: string) => name === 'migrate';
   assert.deepEqual(normalizeImageJobs(['migrate'], { hasDockerfile: has, sideApps: new Set(['api']) }), { jobs: ['migrate'], problems: [] });
   assert.deepEqual(normalizeImageJobs(undefined), { jobs: [], problems: [] });
@@ -55,7 +55,7 @@ test('an app that declares no job image renders the workflow it always did', () 
   assert.doesNotMatch(workflow, /matrix\.job|job: true/);
 });
 
-test('R399: a job image named by a deploy block is a stack image, not a component of a missing side', () => {
+test('`side-undeclared`: a job image named by a deploy block is a stack image, not a component of a missing side', () => {
   const doc = { sides: { be: true, fe: false, packages: false }, images: { jobs: ['migrate'] }, stacks: { app: { summary: 'the app' } }, environments: { 'prod/app': { deploy: { images: { migrate: { app: 'migrate' } } } } } };
   assert.deepEqual(stackSideFindings(app, doc).map((finding) => finding.code), []);
   const undeclared = { ...doc, images: {} };

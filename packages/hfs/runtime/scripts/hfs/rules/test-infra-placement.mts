@@ -1,12 +1,12 @@
 // test-infra-placement.mts - what no eslint run can promise, because an app may lint nothing on its dev branch: the test law of contexts/code/be/test/place.yaml and
 // contexts/code/be/test/no-own-world.yaml read straight from the tracked tree, as TypeScript syntax trees (never by matching names in text).
-//   1. BE_TEST_TOPOLOGY (R47): test infrastructure lives only in `src/tests/world/` (@starci/test-world). A file under `src/tests/` outside
+//   1. BE_TEST_TOPOLOGY (`be-test-topology`): test infrastructure lives only in `src/tests/world/` (@starci/test-world). A file under `src/tests/` outside
 //      the world that imports `@nestjs/testing`, an app's `AppModule` / `app.module`, `NestFactory`, a container or docker client
 //      (`testcontainers`, `@testcontainers/*`, `dockerode`, `docker-modem`), or calls `createTestingModule` or `.listen(` is a homemade world.
-//   2. BE_TEST_TOPOLOGY (R47, `tests-no-override`): `overrideProvider`, `overrideGuard`, `overrideModule`, `overrideInterceptor`,
+//   2. BE_TEST_TOPOLOGY (`be-test-topology`, `tests-no-override`): `overrideProvider`, `overrideGuard`, `overrideModule`, `overrideInterceptor`,
 //      `overrideFilter` or `overridePipe` is called nowhere under `src/tests/` and in no integration, e2e or contract spec; a unit spec's
-//      doubles are judged by R48 (`unit-spec-providers`).
-//   3. BE_SPEC_WORLD_MISSING (R47): every `*.integration-spec.ts` and `*.e2e-spec.ts` imports `useTestWorld` from the repository's own
+//      doubles are judged by `be-spec-quality` (`unit-spec-providers`).
+//   3. BE_SPEC_WORLD_MISSING (`be-test-topology`): every `*.integration-spec.ts` and `*.e2e-spec.ts` imports `useTestWorld` from the repository's own
 //      `src/tests/world/use-test-world` (the specifier resolved through the side's tsconfig, never a name match) and calls it.
 // An app carries integration specs (`{ modules }`) and e2e specs (`{ apps }`) through the same world entry.
 import path from 'node:path';
@@ -119,7 +119,7 @@ function usesWorldEntry(ts: Ts, sourceFile: Parsed, file: string, side: string, 
   return called;
 }
 
-/** The findings of R47's test placement over the tracked paths `files` of a back-end repository at `repoRoot`. */
+/** The findings of `be-test-topology`'s test placement over the tracked paths `files` of a back-end repository at `repoRoot`. */
 export function testInfraPlacementFindings({ repoRoot, files }: { repoRoot: string; files: string[] }): Finding[] {
   const scoped = files.filter((file) => (testsPathOf(file) !== null || SPEC_FILE.test(file)) && !file.endsWith('.d.ts') && !file.includes('node_modules/')).sort(byCodeUnit);
   if (scoped.length === 0) return [];

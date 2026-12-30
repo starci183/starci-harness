@@ -5,5 +5,5 @@ answer: >-
 rows:
   - { when: "the environment publishes something", then: "every rule of the object store applies" }
   - { when: "it publishes nothing (no tunnel, no public https origin)", then: "loopback links stay; nothing outside the machine follows one" }
-held: ['R428: STORAGE_PUBLIC_ROUTE_CONSOLE', 'R372: STACKS_LOCAL_CONFIG_INVALID']
+held: ['hfs/rule/stack/storage-public-route-console: STORAGE_PUBLIC_ROUTE_CONSOLE', 'hfs/rule/stack/stacks-local-config-invalid: STACKS_LOCAL_CONFIG_INVALID']
 see: [project/ingress/object-store-upload]

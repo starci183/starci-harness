@@ -1,5 +1,5 @@
 /**
- * Tests for `response-cookie-attributes` (R141 BE_COOKIE_ATTRIBUTES).
+ * Tests for `response-cookie-attributes` (`be-cookie-attributes` BE_COOKIE_ATTRIBUTES).
  *
  *   node --test src/cookies.spec.ts
  */

@@ -9,6 +9,6 @@ rows:
 - {row: first-read, when: it has no data yet, then: '`isLoading` of the read, nothing else'}
 - {row: refresh, when: it has data and the read runs again, then: 'nothing: the content stays, with a quiet suffix at most'}
 held:
-- R367 no-validating-as-loading (first-read, refresh)
-- R367 no-swr-default-array (several-reads, error)
-- R367 no-foreign-slot-status (key-change)
+- hfs/rule/fe/fe-swr-default-array no-validating-as-loading (first-read, refresh)
+- hfs/rule/fe/fe-swr-default-array no-swr-default-array (several-reads, error)
+- hfs/rule/fe/fe-swr-default-array no-foreign-slot-status (key-change)

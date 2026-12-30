@@ -5,4 +5,4 @@ rows:
   - { when: the spec of the door, then: "verify first, then the intake, with a double of the intake" }
   - { when: one method verifies and records, then: its service spec proves the refusal }
 why: The door has no logic; the risk is the raw body, the headers, the real scheme and the transaction behind it.
-held: [ "proof-lane: R155" ]
+held: [ "proof-lane: `be-pattern-spec-missing`" ]

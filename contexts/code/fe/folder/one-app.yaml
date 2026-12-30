@@ -5,4 +5,4 @@ answer: >-
 rows:
   - { when: a draft or preview of an app, then: "a branch or a preview deployment, never a second app folder with the same routes" }
 why: Independent apps build, deploy and fail separately, and a copied route tree diverges byte by byte.
-held: ["app-isolation: R64", "`monorepo`: R144", "review: a draft app folder"]
+held: ["app-isolation: `fe-app-isolation`", "`monorepo`: `mono-fe-workspace`", "review: a draft app folder"]

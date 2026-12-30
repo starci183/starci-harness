@@ -10,7 +10,7 @@ import { allMoldSources, inTestWorld, isOwnedOrigin, isPlatformOwner, moldSource
 import { sourceLocation } from '../../lib/ts-ast.mjs';
 
 /**
- * R403 `job-next-declared` (BE_JOB_NEXT_DECLARED) and the mold of R404 `job-progress-shape` (BE_JOB_PROGRESS_SHAPE): what a
+ * `be-job-next-declared` `job-next-declared` (BE_JOB_NEXT_DECLARED) and the mold of `be-job-progress-shape` `job-progress-shape` (BE_JOB_PROGRESS_SHAPE): what a
  * `defineJob` declaration says must match other places. `next` names declared jobs, `progress.topic` returns the
  * `JobProgressTopic`, and a job with progress has the app's one job-progress door, which has a job to follow, stands behind a
  * registered guard, and is the only place that follows. What a function body does with the hub or in the door is lint's.

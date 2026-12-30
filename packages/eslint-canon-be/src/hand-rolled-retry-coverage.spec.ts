@@ -1,4 +1,4 @@
-/** R81 proves retry-loop diagnostics. */
+/** `be-hand-rolled-retry` proves retry-loop diagnostics. */
 // proves: BE_HAND_ROLLED_RETRY
 // proves: BE_HAND_ROLLED_RETRY
 import test from "node:test"
@@ -9,7 +9,7 @@ import { noHandRolledRetry } from "./resilience.ts"
 
 const SERVICE = at("src/modules/domain/order/order.service.ts")
 
-test(`R81 accepts ordinary loops and rejects hand-rolled retry`, () => {
+test(`\`be-hand-rolled-retry\` accepts ordinary loops and rejects hand-rolled retry`, () => {
       const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
       ruleTester({ root: TYPED_ROOT, hfs }).run("no-hand-rolled-retry", noHandRolledRetry, {
           valid: [

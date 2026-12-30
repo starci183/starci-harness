@@ -1,4 +1,4 @@
-// nivoos.mts - R436: the nivoos packages a project declares (hfs.json `sides.nivoos.packages`, nivoos-side.mts, contexts/project/business-repo/declare.yaml)
+// nivoos.mts - `nivoos-package-missing`: the nivoos packages a project declares (hfs.json `sides.nivoos.packages`, nivoos-side.mts, contexts/project/business-repo/declare.yaml)
 // agree with its tree, each way:
 //   HFS_NIVOOS_PACKAGE_MISSING   a declared package lacks its folder's package.json, tsconfig.json or its entry (default src/<name>.package.ts);
 //   HFS_NIVOOS_UNDECLARED        a root package (packages/<name>/package.json) depends on the nivoos SDK or its CLI but hfs.json does not declare it:
@@ -14,7 +14,7 @@ import { coverageObligationsOff } from '../coverage-tiers.mjs';
 import { found, readJson } from './read.mjs';
 import type { Finding, Repo } from './rule-types.mjs';
 
-/** The findings of R436 over the tracked tree `all` of the app root. */
+/** The findings of `nivoos-package-missing` over the tracked tree `all` of the app root. */
 export function nivoosFindings({ repoRoot, files, repo }: { repoRoot: string; files: readonly string[]; repo: Repo }): Finding[] {
   const findings: Finding[] = [];
   const tracked = new Set(files);

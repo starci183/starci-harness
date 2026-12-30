@@ -6,4 +6,4 @@ data: |
   import { SystemClockService } from "@modules/platform/clock"
   export const testClock = new SystemClockService()
 why: A module compiled to CommonJS keeps source order, so code above an import reads the binding before it exists and crashes at load.
-held: ["imports-first (both canons, at error): R462; its fix moves the imports up and nothing else"]
+held: ["imports-first (both canons, at error): `imports-first`; its fix moves the imports up and nothing else"]

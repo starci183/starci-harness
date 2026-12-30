@@ -1,5 +1,5 @@
 /**
- * Twin tests for the loading-state laws (R367).
+ * Twin tests for the loading-state laws (`fe-swr-default-array`).
  *
  *   node --test src/skeleton-states.spec.ts
  */
@@ -25,7 +25,7 @@ const BLOCK = at("apps/web/src/components/blocks/OfficeMessenger/index.tsx")
 
 const rule = (name: keyof typeof rules) => rules[name]
 
-test("R367: the rules carry their finding codes and all five are published at error", () => {
+test("`fe-swr-default-array`: the rules carry their finding codes and all five are published at error", () => {
   assert.equal(why["no-swr-default-array"].code, "FE_SWR_DEFAULT_ARRAY")
   assert.equal(why["no-foreign-slot-status"].code, "FE_FOREIGN_SLOT_STATUS")
   assert.equal(why["no-validating-as-loading"].code, "FE_VALIDATING_AS_LOADING")
@@ -34,7 +34,7 @@ test("R367: the rules carry their finding codes and all five are published at er
   assert.deepEqual(Object.keys(recommended).sort(), ["no-foreign-slot-status", "no-hand-skeleton", "no-placeholder-as-data", "no-placeholder-object", "no-swr-default-array", "no-validating-as-loading"].map((name) => `starci-fe/${name}`))
 })
 
-test("R367 no-swr-default-array: a hook that folds a read to [] returns that read's status", () => {
+test("`fe-swr-default-array` no-swr-default-array: a hook that folds a read to [] returns that read's status", () => {
   assert.doesNotThrow(() => tester.run("no-swr-default-array", rule("no-swr-default-array"), {
     valid: [
       { filename: HOOK, code: "export const useTeam = () => { const read = useRead(); return { members: read.data ?? [], isLoading: read.isLoading } }" },
@@ -67,7 +67,7 @@ test("R367 no-swr-default-array: a hook that folds a read to [] returns that rea
   }))
 })
 
-test("R367 composite data keeps the exact provenance of every exported underlying read through the returned slot", t => {
+test("`fe-swr-default-array` composite data keeps the exact provenance of every exported underlying read through the returned slot", t => {
   const view = (reads: string, returned = "slot") => `import { useBoard } from './useBoard'; import { slotOfReads } from '../slot'; export const useView = () => { const board = useBoard(); const cards = board.data?.cards ?? []; const shown = cards.filter(card => card.enabled); const slot = slotOfReads([${reads}], () => ({ shown })); return { ${returned} }; }`
   const files = {
     "apps/web/src/hooks/slot/index.ts": "export const slotOfReads = <T>(reads: unknown[], render: () => T) => ({ items: render() });",
@@ -96,7 +96,7 @@ test("R367 composite data keeps the exact provenance of every exported underlyin
   })
 })
 
-test("R367 no-foreign-slot-status: a slot never copies another slot's loading or error", () => {
+test("`fe-swr-default-array` no-foreign-slot-status: a slot never copies another slot's loading or error", () => {
   assert.doesNotThrow(() => tester.run("no-foreign-slot-status", rule("no-foreign-slot-status"), {
     valid: [
       { filename: BLOCK, code: "const a = (reads) => slotOfReads(reads)" },
@@ -110,7 +110,7 @@ test("R367 no-foreign-slot-status: a slot never copies another slot's loading or
   }))
 })
 
-test("R367 no-validating-as-loading: a refresh never drives a loading flag or a status", () => {
+test("`fe-swr-default-array` no-validating-as-loading: a refresh never drives a loading flag or a status", () => {
   assert.doesNotThrow(() => tester.run("no-validating-as-loading", rule("no-validating-as-loading"), {
     valid: [
       { filename: HOOK, code: "export const useRange = () => { const r = useRead(); return { isLoading: r.isLoading, isRefreshing: r.isValidating } }" },
@@ -128,7 +128,7 @@ test("R367 no-validating-as-loading: a refresh never drives a loading flag or a 
   }))
 })
 
-test("R367 no-placeholder-object: a placeholder is not the ready data with its lists emptied", () => {
+test("`fe-swr-default-array` no-placeholder-object: a placeholder is not the ready data with its lists emptied", () => {
   assert.doesNotThrow(() => tester.run("no-placeholder-object", rule("no-placeholder-object"), {
     valid: [
       { filename: BLOCK, code: "const a = { listPlaceholder: undefined }" },
@@ -145,7 +145,7 @@ test("R367 no-placeholder-object: a placeholder is not the ready data with its l
   }))
 })
 
-test("R367 no-hand-skeleton: an app draws no skeleton by hand", () => {
+test("`fe-swr-default-array` no-hand-skeleton: an app draws no skeleton by hand", () => {
   assert.doesNotThrow(() => tester.run("no-hand-skeleton", rule("no-hand-skeleton"), {
     valid: [
       { filename: BLOCK, code: "const a = () => <Section isLoading />" },
@@ -159,7 +159,7 @@ test("R367 no-hand-skeleton: an app draws no skeleton by hand", () => {
   }))
 })
 
-test("R367 no-placeholder-as-data: a value in a loading region hides itself", () => {
+test("`fe-swr-default-array` no-placeholder-as-data: a value in a loading region hides itself", () => {
   const G = "import { Section, SurfaceCard, Text, Heading } from '@starci/grammar/core'; const a = ({ lead, copy, isLoading, props }) => "
   assert.doesNotThrow(() => tester.run("no-placeholder-as-data", rule("no-placeholder-as-data"), {
     valid: [

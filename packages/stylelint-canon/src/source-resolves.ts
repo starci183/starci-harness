@@ -1,5 +1,5 @@
 /**
- * `starci/source-resolves` (HFS R61, finding `FE_STYLE_SOURCE_UNRESOLVED`): every `@source` path exists.
+ * `starci/source-resolves` (HFS `fe-style-token-only`, finding `FE_STYLE_SOURCE_UNRESOLVED`): every `@source` path exists.
  *
  * Tailwind scans the paths an `@source` names for class names. A path that points at nothing (a `node_modules`
  * copy that is not there, a folder that moved) scans nothing and no error is raised: the utilities the grammar's

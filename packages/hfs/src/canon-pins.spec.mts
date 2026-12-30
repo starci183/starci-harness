@@ -90,7 +90,7 @@ test(`HFS_CANON_PIN_DRIFT@starci-harness is judged against the CLI that runs the
   assert.deepEqual(drift(undefined), [], 'run without a CLI, nothing judges the app\'s starci-harness');
 });
 
-test('HFS_CI_MISSING_CANON: a CI step naming a starci-harness version names the CLI that runs the check', (t) => {
+test('HFS_CI_LINT_GATE_MISSING: a CI step naming a starci-harness version names the CLI that runs the check', (t) => {
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-harness-ci-'));
   t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
   fs.mkdirSync(path.join(repoRoot, '.github', 'workflows'), { recursive: true });
@@ -99,7 +99,7 @@ test('HFS_CI_MISSING_CANON: a CI step naming a starci-harness version names the 
     return pipelineFindings({ repoRoot, files: ['.github/workflows/ci.yml'], harness: HARNESS }).map((finding) => finding.code);
   };
   assert.deepEqual(findings(HARNESS.version), []);
-  assert.deepEqual(findings('1.1.0-alpha.2'), ['HFS_CI_MISSING_CANON']);
+  assert.deepEqual(findings('1.1.0-alpha.2'), ['HFS_CI_LINT_GATE_MISSING']);
 });
 
 /** A table without the numbers of the @starci packages, nor the two fields nothing reads to judge or write an app. */

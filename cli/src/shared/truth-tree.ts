@@ -240,8 +240,8 @@ export const readTruthTree = (knowledge: string, wants: Wants = () => true): Tru
     return into
 }
 
-/** The file names a lint, a measurement or an app names alone: a measured law, a rule of hfs, a choice (`select.choose.role`). */
-const PRINTED = /^(?:DNA-.+|R\d+|[\w-]+\.choose\.[\w.-]+)$/
+/** The file names a lint, a measurement or an app names alone: a measured law or a choice (`select.choose.role`). */
+const PRINTED = /^(?:DNA-.+|[\w-]+\.choose\.[\w.-]+)$/
 
 /** Every name a truth answers to: its path and its file name where that is named alone. A family's answer to a shared choice leaves the name to the choice. */
 export const namesOf = (truth: Truth): readonly string[] => {

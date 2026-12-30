@@ -153,7 +153,7 @@ function addJobProgress(repoRoot: string): AddResult {
 }
 
 /** What the generator cannot do for the app. */
-const JOB_PROGRESS_NEXT = 'declare `progress: { topic }` on the job a person watches, its topic typed `JobProgressTopic` of platform/jobs (R404 refuses a door with nothing to follow); say in domain/job-follow who may follow when the jobs run for a tenant; then starci app check';
+const JOB_PROGRESS_NEXT = 'declare `progress: { topic }` on the job a person watches, its topic typed `JobProgressTopic` of platform/jobs (`be-job-progress-shape` refuses a door with nothing to follow); say in domain/job-follow who may follow when the jobs run for a tenant; then starci app check';
 
 function registerFeatureExports({ repoRoot, noun, values }: { repoRoot: string, repo: RepoLike, noun: string, values: Record<string, string>, patterns: readonly string[] }): void {
   // The queue platform imports the correlation helpers of platform/logging; an app registers them with its queue backing.
@@ -193,13 +193,13 @@ function writeKind({ repoRoot, noun, name, options, now, pins, manifest, repo, s
   return { created: [...bootstrapCreated, ...planned.map((file) => path.relative(repoRoot, file.absolute).replaceAll('\\', '/')), ...platformCreated, ...inboxCreated, ...queueBacking, ...queuesCli, ...graphqlDoor], registered, ...(notes.length ? { notes } : {}) };
 }
 
-/** The step a new rest door leaves the owner: the committed OpenAPI document gains its operation only from the emit (R23, R396). */
-const REST_EMIT = 'npm run contract:emit (contracts/<app>/openapi.json gains the new operation; R23 and R396 judge it), then starci app check';
+/** The step a new rest door leaves the owner: the committed OpenAPI document gains its operation only from the emit (`contract-snapshot-drift`, `be-rest-operation-id`). */
+const REST_EMIT = 'npm run contract:emit (contracts/<app>/openapi.json gains the new operation; `contract-snapshot-drift` and `be-rest-operation-id` judge it), then starci app check';
 
 /** What the generated bus of a webhook is worth: its templates still send over pgmq, while the bus of an app is @starci/bus. */
 const WEBHOOK_BUS = 'platform/event-bus and the event_bus_* functions of the migration were laid down on pgmq, which no app uses: write that part by hand on @starci/bus, as contexts/code/be/event-bus/ says, before the migration runs';
 
-/** The contract the app's api apps serve (one kind per back end, R278). */
+/** The contract the app's api apps serve (one kind per back end, `be-rest-door-evidence`). */
 const apiContract = (repo: RepoLike): ContractKind => contractOf(repo.sides.be.apps.find((entry) => entry.kind === 'api'));
 
 /** The slot of the emitted GraphQL snapshot (contracts/<app>/schema.graphql), which an app serving a GraphQL api feature opts into. */

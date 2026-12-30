@@ -3,7 +3,7 @@
 // files the check declares (by content hash), what else decides it (the Node major, the commit a ref names, the code that launches it) and what its run really read besides
 // (recorded-reads.mts: the packages it loaded, the helpers it imported, the files and folders it looked at), and is stored only when the check ran to its own exit and none of what it read
 // changed during the run. A run that could not be followed is keyed on the harness version and the whole lockfile instead. A check that declares nothing it reads has no key and runs every
-// time, as before (R402).
+// time, as before (`project-check-failed`).
 import { git } from './git.mjs';
 import { combineHashes, hashText } from './hash.mjs';
 import { RecordSet, localRecordsOf, replaceLocalRecords } from './records.mjs';

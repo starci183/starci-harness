@@ -32,7 +32,7 @@ export function isLocalEnvironment(repoRoot: string, env: string): boolean {
 export const isAdvisoryRow = (name: string): boolean => name === 'gallery' || name.startsWith('gallery-');
 
 /**
- * The screenshot gallery as a native process of the environment (R395, contexts/media/gallery/port.yaml): an app that declares `local.basePort` and carries
+ * The screenshot gallery as a native process of the environment (`app-gallery-missing`, contexts/media/gallery/port.yaml): an app that declares `local.basePort` and carries
  * `fe/gallery/package.json` (or `gallery/package.json`, a gallery of screens) gets the gallery dev server on base + `ruleParams.gallery.portOffset` next to its web and api processes, with its one-time
  * install, a readiness row and an origin, so `stack up` starts it, `stack down` ends it and `stack status` lists it. A process the app declares
  * itself under the name `gallery` (or a port or setup of that name) is kept untouched.

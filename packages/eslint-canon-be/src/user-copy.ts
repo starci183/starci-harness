@@ -1,5 +1,5 @@
 /**
- * The rule that holds the messages catalog (catalog R78 `BE_USER_COPY_LITERAL`).
+ * The rule that holds the messages catalog (catalog `be-user-copy-literal` `BE_USER_COPY_LITERAL`).
  *
  * Text a user reads - an exception's message, a notification's subject or body, a response's `message` or
  * `description` - lives in a per-owner `messages` catalog (Vietnamese and English), reached through the typed
@@ -15,7 +15,7 @@
  *          decides, not a method name such as `send`);
  *       3. a `message`/`description`/`title` property of an object literal built in a transport slot, except one the object literal
  *          hands to an `@nestjs/swagger` export (`@ApiOperation`, `@ApiProperty`, `@ApiResponse`, ...): that is the operation and field
- *          documentation of the REST contract, read by the developers of its clients, and R396 judges the emitted document, not this rule.
+ *          documentation of the REST contract, read by the developers of its clients, and `be-rest-operation-id` judges the emitted document, not this rule.
  *
  * A short, code-shaped literal (`UPPER_SNAKE`, or a single bare word with no space or punctuation - `"PLAN_NOT_FOUND"`,
  * `"pending"`) is a key or an enum value, not copy, and is left alone; so is a template literal, which this reads one
@@ -138,7 +138,7 @@ export const userCopyThroughCatalog: RuleModule = {
                 const text = staticText(node.value)
                 if (text === null || !looksLikeCopy(text)) return
                 if (isOutboundCall(node.parent?.parent)) return // already judged as notification copy
-                if (inSwaggerCall(node, swagger)) return // contract text for developers, judged with the document (R396)
+                if (inSwaggerCall(node, swagger)) return // contract text for developers, judged with the document (`be-rest-operation-id`)
                 context.report({ node: node.value, messageId: "response", data: { property: key } })
             },
         }

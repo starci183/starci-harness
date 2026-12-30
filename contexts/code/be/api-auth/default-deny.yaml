@@ -8,4 +8,4 @@ rows:
     then: "the handler is marked `@Public({ reason: PublicReason.X })`, a reason of the closed enum in `domain/identity`"
   - { when: a `worker` or `cli` app, then: has no route }
 why: A forgotten decorator then refuses, and every open door carries a reason a reviewer can read.
-held: [ "default-deny-app-guard: R41", "public-needs-reason: R41", "no-auth-use-guards: R41, no `@UseGuards`", "no-guard-injects-guard: R41" ]
+held: [ "default-deny-app-guard: `be-default-deny`", "public-needs-reason: `be-default-deny`", "no-auth-use-guards: `be-default-deny`, no `@UseGuards`", "no-guard-injects-guard: `be-default-deny`" ]

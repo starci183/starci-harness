@@ -60,7 +60,7 @@ test('the build command is the managed build:modules script, and its step render
   assert.ok(sonar.indexOf('build:modules') > 0 && sonar.indexOf('build:modules') < sonar.indexOf('SonarSource/sonarqube-scan-action'), 'the scan resolves the packages it imports, built');
 });
 
-test('an app with root packages builds them before its boot proof, on every lint side, before the scan and before the nightly verify; R301 accepts the render', (t) => {
+test('an app with root packages builds them before its boot proof, on every lint side, before the scan and before the nightly verify; `ci-standard` accepts the render', (t) => {
   const root = app(t, true);
   const { ci, verify } = workflows(root);
   const doc = parseWorkflow(ci);

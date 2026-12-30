@@ -20,9 +20,9 @@ rows:
 why: With two counters the broker reaches its limit first and ends the job in Redis alone. Its row then stays `running` for good, and nobody is told.
 held:
   [
-    "worker-stall-limit: R466, in an app that still has its own `platform/queue`",
-    "proof-lane: R155 asks for `fenced-job/stopped-worker-parks-once` and `fenced-job/database-away-loses-no-job`, which show the rest",
-    "job-write-owner: R157",
+    "worker-stall-limit: `be-worker-stall-limit`, in an app that still has its own `platform/queue`",
+    "proof-lane: `be-pattern-spec-missing` asks for `fenced-job/stopped-worker-parks-once` and `fenced-job/database-away-loses-no-job`, which show the rest",
+    "job-write-owner: `be-job-write-outside-owner`",
     review
   ]
 see: [ code/be/jobs/claim, code/be/jobs/no-room, code/be/jobs/dead-letter, code/be/resilience/ladder, code/be/queues/job-end ]

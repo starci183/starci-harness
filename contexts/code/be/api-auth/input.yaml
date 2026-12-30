@@ -16,4 +16,4 @@ rows:
   - when: a limit is chosen
     then: "the most the domain or the sender can hand over, as a constant named for what it holds; the domain's own refusal then names a narrower limit"
 why: Input without a bound is the cheapest way to bring a service down.
-held: [ "input-bounded: R42" ]
+held: [ "input-bounded: `be-input-bounded`" ]

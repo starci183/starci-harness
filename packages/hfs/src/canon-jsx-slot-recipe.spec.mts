@@ -33,7 +33,7 @@ const recipe = (source: string, tag = 'Status', loading = 'isLoading={waiting}')
 
 const parsed = (text: string) => ts.createSourceFile('component.tsx', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 
-test('R21 canonical SlotView wiring ends clone segments while every render-body decision stays tokenized', () => {
+test('`duplicate-code` canonical SlotView wiring ends clone segments while every render-body decision stays tokenized', () => {
   const file = parsed(recipe('@/components/composites/SlotView'));
   const excluded = canonJsxCloneNodes(ts, file);
   assert.deepEqual([...excluded].map(node => node.getText(file)), ['{...props.props.read}', 'onRetry={props.on.retry}']);
@@ -43,7 +43,7 @@ test('R21 canonical SlotView wiring ends clone segments while every render-body 
   assert.ok([...tokens.lines].includes(9), 'the render body loading prop remains compared');
 });
 
-test('R21 status-recipe proof rejects foreign owners, missing loading forwarding and local shadowing', () => {
+test('`duplicate-code` status-recipe proof rejects foreign owners, missing loading forwarding and local shadowing', () => {
   for (const text of [
     recipe('other-library'),
     recipe('@/components/composites/SlotView', 'Status', 'isLoading={other.waiting}'),
@@ -55,7 +55,7 @@ test('R21 status-recipe proof rejects foreign owners, missing loading forwarding
   }
 });
 
-test('R21 namespace imports retain canonical status-owner proof without a special local identifier', () => {
+test('`duplicate-code` namespace imports retain canonical status-owner proof without a special local identifier', () => {
   const text = recipe('@/components/composites/SlotView').replace("import { SlotView as Status }", 'import * as Shared').replace('<Status', '<Shared.SlotView');
   const file = parsed(text);
   assert.equal(canonJsxCloneNodes(ts, file).size, 2);

@@ -41,7 +41,7 @@ test("exception, notification and response copy come from the messages catalog",
             { filename: CONTROLLER, code: withPrelude("const found = { code: 'OK' }") },
             // outside a transport slot a `message` property is data, not a response
             { filename: SERVICE, code: withPrelude("const row = { message: 'Plan updated successfully' }") },
-            // the REST contract's documentation for developers: operation and field text handed to an @nestjs/swagger export (R396 judges the document)
+            // the REST contract's documentation for developers: operation and field text handed to an @nestjs/swagger export (`be-rest-operation-id` judges the document)
             { filename: CONTROLLER, code: withPrelude([
                 'import { ApiOperation, ApiProperty, ApiResponse as Answer } from "@nestjs/swagger"',
                 "declare const applyDecorators: (...decorators: unknown[]) => MethodDecorator",

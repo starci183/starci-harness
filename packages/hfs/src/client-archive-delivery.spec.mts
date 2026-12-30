@@ -1,5 +1,5 @@
 // proves: BE_CLI_CLIENT
-// The packer R397 orders must itself pass the slot rule and the runtime command rule (R212): an app cannot be green otherwise.
+// The packer `be-cli-client` orders must itself pass the slot rule and the runtime command rule (`starciwork-forbidden`): an app cannot be green otherwise.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -15,7 +15,7 @@ const SERVER = { name: 'depot', kind: 'server', transports: ['http'] };
 const PACK = 'scripts/pack-courier.mts';
 const BUILD = 'scripts/build-courier.mts';
 
-test('the ordered packer passes R397, the slot of scripts/ and the runtime command rule', (t) => {
+test('the ordered packer passes `be-cli-client`, the slot of scripts/ and the runtime command rule', (t) => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-archive-delivery-'));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
     const put = (file: string, value: string): void => {

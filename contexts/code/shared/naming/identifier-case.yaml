@@ -5,4 +5,4 @@ rows:
   - { when: "a frozen module-level value (a key, a SQL text, a table of constants)", then: UPPER_SNAKE }
   - { when: a name a framework or generator fixes, then: keeps its spelling }
 why: The case tells a reader whether a name is a type, a value or a constant before they open it.
-held: ["`BE_SOURCE_FORM` (back end): R89", "review: front end"]
+held: ["`BE_SOURCE_FORM` (back end): `be-source-form`", "review: front end"]

@@ -1,5 +1,5 @@
 /**
- * Twin tests for `no-shared-mutable-state` (R45).
+ * Twin tests for `no-shared-mutable-state` (`be-module-shape`).
  *
  *   node --test src/shared-state.spec.ts
  */
@@ -16,7 +16,7 @@ test("the law publishes no-shared-mutable-state", () => {
     assert.deepEqual(Object.keys(rules), ["no-shared-mutable-state"])
 })
 
-test("R45: a class keeps no process-wide mutable state in its static members", () => {
+test("`be-module-shape`: a class keeps no process-wide mutable state in its static members", () => {
     assert.doesNotThrow(() => { tester.run("no-shared-mutable-state", noSharedMutableState, {
         valid: [
             { filename: SERVICE, code: "export class A { static readonly LIMIT = 5\n static readonly NAMES = ['a'] as const\n static of(x: number): A { return new A(x) }\n constructor(readonly x: number) {} }" },

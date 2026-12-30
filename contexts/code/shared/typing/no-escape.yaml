@@ -10,6 +10,6 @@ data: |
       return "driverError" in error && isMissingTable(error.driverError)
   }
 why: An assertion tells the compiler something it cannot check, so the error moves from the build to the user.
-held: ["`consistent-type-assertions`, `no-explicit-any`, `no-non-null-assertion`, `no-function-or-eval` (back end): R72",
-  "`no-type-assertion`, `no-double-cast`, `no-non-null-assertion`, `no-explicit-any` (front end): R22",
+held: ["`consistent-type-assertions`, `no-explicit-any`, `no-non-null-assertion`, `no-function-or-eval` (back end): `be-type-escape`",
+  "`no-type-assertion`, `no-double-cast`, `no-non-null-assertion`, `no-explicit-any` (front end): `ts-strict`",
   "review: a single `x as unknown` passes the front-end lint"]

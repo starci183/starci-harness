@@ -1,4 +1,4 @@
-// The jobs package (R90 BE_INFRA_OWNER): @starci/jobs is owned by platform/jobs alone, the stack pins it at its own package version, and what the
+// The jobs package (`be-infra-owner` BE_INFRA_OWNER): @starci/jobs is owned by platform/jobs alone, the stack pins it at its own package version, and what the
 // generator lays into an app is the package's own: each migration byte for byte, and no import of the broker behind it.
 import test from 'node:test';
 import assert from 'node:assert/strict';

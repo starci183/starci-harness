@@ -53,7 +53,7 @@ const queryReadinessFixture = (change: Readonly<Record<string, (code: string) =>
     return { root, filename, code: fs.readFileSync(filename, "utf8") }
 }
 
-test("R262 exports the two rules", () => {
+test("`be-ready-real` exports the two rules", () => {
     assert.deepEqual(Object.keys(rules), ["ready-real",])
 })
 

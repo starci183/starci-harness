@@ -7,5 +7,5 @@ rows:
     then: "the same with `alsoPrunes`, one entry for each further database"
   - when: "`worker`, or a `server` with `jobs`"
     then: "the same registration without `mode`, with `redis`, `relay`, `queues` and its `schedulers`, and `worker`; every queue, reactor and saga module stands in `compose/jobs.ts`, in the change that adds them"
-held: [ "feature-not-composed: R31" ]
+held: [ "feature-not-composed: `be-feature-not-composed`" ]
 see: [ code/be/queues/broker, code/be/jobs/resume, code/be/background/app-kind ]

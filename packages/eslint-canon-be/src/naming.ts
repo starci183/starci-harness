@@ -5,7 +5,7 @@
  * schema VERSION, whether an exported function is a bare verb, and whether a `.module.ts` file's
  * OWN static factory borrows a vendor dynamic-module's exact name instead of this tree's `register`.
  *
- * `no-default-export` (BE-CONVENTION 1.15, R89) is the form rule beside them: named exports only, with one Jest
+ * `no-default-export` (BE-CONVENTION 1.15, `be-source-form`) is the form rule beside them: named exports only, with one Jest
  * `global-setup.ts`/`global-teardown.ts` of slot `be.tests.world` (the Jest globalSetup API) as the single default export.
  *
  * A FOURTH RULE WAS WRITTEN AND DELETED, and the deletion is the useful part. It demanded that a

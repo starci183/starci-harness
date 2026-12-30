@@ -102,7 +102,7 @@ export interface DbFunction {
 
 /**
  * A receipt port an app declares (hfs.json sides.be.receiptPorts): the method that records a delivery once and the answer it gives a repeat, or
- * `many: true` for a delivery of several events, whose method answers the list of the new events only (R263).
+ * `many: true` for a delivery of several events, whose method answers the list of the new events only (`be-webhook-scope`).
  */
 export type ReceiptPort = { class: string; method: string; reason: string } & ({ repeat: 'false' | 'undefined'; many?: never } | { many: true; repeat?: never });
 

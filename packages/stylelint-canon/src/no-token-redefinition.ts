@@ -1,5 +1,5 @@
 /**
- * `starci/no-token-redefinition` (HFS R61 `FE_STYLE_TOKEN_ONLY`): a grammar token is set in one place,
+ * `starci/no-token-redefinition` (HFS `fe-style-token-only` `FE_STYLE_TOKEN_ONLY`): a grammar token is set in one place,
  * `modules/brand/brand.css`. Any other stylesheet - a CSS module, `globals.css`, a component sheet - that
  * declares a token of the grammar vocabulary, or registers one with `@property`, redefines what the grammar and
  * the brand own: the component then looks different from its family and cannot be re-branded.

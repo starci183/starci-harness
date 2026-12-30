@@ -1,4 +1,4 @@
-// env-plain.mts - R248, the plain half (env-parity.mts holds the sealed one): a plain key a chart hands to a container of the app is
+// env-plain.mts - `env-required-unset`, the plain half (env-parity.mts holds the sealed one): a plain key a chart hands to a container of the app is
 // read by the code of that container, else ENV_PLAIN_UNREAD. A key nobody reads looks configured and configures nothing
 // (MESSAGE_NATS_URL beside code that reads NATS_URL), and a KEYS.md that names it is documentation, not a reader.
 //   Judged: the charts and value files of `environments.<env>.deploy.k3s` (`chart`, `values`):

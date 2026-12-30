@@ -1,7 +1,7 @@
 // proves: STACKS_LOCAL_CONFIG_INVALID, HFS_PACKAGE_BYPASS
 // A fresh starter passes its own check on what it declares: the dev environment carries the local block `starci app stack up`
-// runs and a runbook that names that verb (R372), and every Dockerfile copies only folders the app holds (R187: a back end that emits no
-// contract has no be/contracts/, so no Next image copies it). The starter leaves out what a generator writes on first use, so the packages of R212
+// runs and a runbook that names that verb (`stacks-local-config-invalid`), and every Dockerfile copies only folders the app holds (`docker-build-context`: a back end that emits no
+// contract has no be/contracts/, so no Next image copies it). The starter leaves out what a generator writes on first use, so the packages of `starciwork-forbidden`
 // are judged on the app after `add cli` and `add job` too.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
@@ -18,7 +18,7 @@ import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 import { specPins } from './helpers/spec-pins.mjs';
 
 const HARNESS = { version: '1.1.0-alpha.3' };
-// HFS_DOC_ too: a runbook the starter writes cites only what the app holds (R270: a harness path like contexts/machine/monitoring/owner.yaml is missing in the app).
+// HFS_DOC_ too: a runbook the starter writes cites only what the app holds (`doc-path-missing`: a harness path like contexts/machine/monitoring/owner.yaml is missing in the app).
 const JUDGED = /^(?:STACKS_|HFS_DOCKER_|HFS_DOC_)/u;
 
 const lockedOk = (root: string): LockResult => {

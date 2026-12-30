@@ -75,7 +75,7 @@ test(`a check under any name that says so is refused outside ext/checks, and an 
   assert.match(messages[8] ?? '', /script orphan runs a repository-local check/u);
 });
 
-test('R103 distinguishes program paths from HFS rules and flags a stray program and its shortcut', (t) => {
+test('`repo-local-check` distinguishes program paths from HFS rules and flags a stray program and its shortcut', (t) => {
   const context = repository(t, {
     'ext/manifest.json': JSON.stringify({ schema: 'starci/project-ext', api: 1, checks: [{ id: 'shape', run: 'ext/rules/project/shape.mts', why: 'shape' }] }),
     'ext/rules/project/shape.mts': '',

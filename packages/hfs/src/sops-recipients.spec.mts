@@ -1,4 +1,4 @@
-/** The recipient policy of every app's sealed members (R451, contexts/project/secrets/recipients.yaml): a security guard over the rule, init and the SOPS_AGE_KEY guard. */
+/** The recipient policy of every app's sealed members (`sops-recipients`, contexts/project/secrets/recipients.yaml): a security guard over the rule, init and the SOPS_AGE_KEY guard. */
 // proves: HFS_SOPS_RECIPIENTS
 // proves: HFS_SOPS_RECIPIENT_UNDECLARED
 // proves: HFS_SOPS_CATCH_ALL
@@ -38,7 +38,7 @@ test('the shipped policy: dev is the harness recipient alone and nothing blocks 
   assert.deepEqual(shipped.environments.dev, ['harness']);
   assert.deepEqual(shipped.otherwise, ['server', 'backup', 'ci']);
   assert.match(shipped.apps.nivoos?.ci ?? '', /^age12tq5yx6v/u, 'NIVO deploys from CI with its own key (the prod-control Environment key, 2026-12-12)');
-  assert.equal(shipped.enforce, false, 'R451 warns until the owner-approved migration completes');
+  assert.equal(shipped.enforce, false, '`sops-recipients` warns until the owner-approved migration completes');
   assert.ok(Object.values(shipped.servers).every((server) => server.enforce !== true), 'no server blocks yet');
 });
 
@@ -95,7 +95,7 @@ test('the NIVO shape: an app-only owner key on every environment and the catch-a
   const dev = findings.find((finding) => finding.code === 'HFS_SOPS_RECIPIENTS' && (finding as { env?: string }).env === 'dev/app');
   assert.match(String(dev?.message), /app-only identity/u);
   assert.match(String(dev?.message), /starci app secret recipients --env dev\/app --add age1harness\S* --remove age1apponly\S* --execute/u);
-  assert.ok(findings.every((finding) => (finding as { local?: boolean }).local === true), 'once enforced, every R451 finding is report-only in --env local');
+  assert.ok(findings.every((finding) => (finding as { local?: boolean }).local === true), 'once enforced, every `sops-recipients` finding is report-only in --env local');
 });
 
 test('the StarCi Next shape: the harness key on staging and production is refused, the dev rule passes', () => {

@@ -1,4 +1,4 @@
-// starci app check --coverage-from <lcov>: the optional, read-only coverage proof and its declared boundary (R273).
+// starci app check --coverage-from <lcov>: the optional, read-only coverage proof and its declared boundary (`coverage-below`).
 import path from 'node:path';
 import { invocationDir } from '../lib/roots.mjs';
 import { isMain } from '../lib/is-main.mjs';

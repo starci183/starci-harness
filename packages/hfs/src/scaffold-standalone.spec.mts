@@ -65,7 +65,7 @@ async function renderedOverride(root: string, spec: any, model: any): Promise<{ 
     'storage-root': { MINIO_ROOT_USER: 'fixture-access-value', MINIO_ROOT_PASSWORD: 'fixture-storage-value' },
     'storage-secret-access-key': { STORAGE_SECRET_ACCESS_KEY: 'fixture-storage-value' },
   };
-  // A deployed environment's members are sealed after the scaffold, to its server key plus the server's backup (R451): the scaffold seals none,
+  // A deployed environment's members are sealed after the scaffold, to its server key plus the server's backup (`sops-recipients`): the scaffold seals none,
   // so the fixture stands in for each declared one, its value supplied by the decrypt double below.
   fs.mkdirSync(path.join(envDir, 'secrets'), { recursive: true });
   for (const [slug, values] of Object.entries(fixtureMembers)) {

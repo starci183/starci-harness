@@ -4,4 +4,4 @@ answer: 'The owner declares its key in `<owner>.cache-keys.ts` with `defineCache
 rows:
   - { when: Redis is no declared backing, then: "no cache: a value that lives shortly is a row with an expiry" }
 why: A key declared with its type and lifetime cannot drift from its readers or meet another owner's key.
-held: [ "infra-import-owner: R90", "injector-only: R85", "review: the form of the key" ]
+held: [ "infra-import-owner: `be-infra-owner`", "injector-only: `be-raw-inject`", "review: the form of the key" ]

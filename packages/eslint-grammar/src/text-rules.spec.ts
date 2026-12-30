@@ -1,5 +1,5 @@
 /**
- * Twin tests for the text and emphasis laws (R357 text-inline-only, R358 no-text-heading, R359 one-highlight-per-render).
+ * Twin tests for the text and emphasis laws (`fe-text-block` text-inline-only, `fe-text-heading` no-text-heading, `fe-one-highlight` one-highlight-per-render).
  *
  *   node --test src/text-rules.spec.ts
  */
@@ -25,7 +25,7 @@ test("the law publishes three rules, each an error", () => {
   assert.deepEqual(Object.values(recommended), ["error", "error", "error"])
 })
 
-test("R357 text-inline-only: a block inside Text is refused", () => {
+test("`fe-text-block` text-inline-only: a block inside Text is refused", () => {
   assert.doesNotThrow(() => slotTester().run("text-inline-only", rule("text-inline-only"), {
     valid: [
       { filename: FILE, code: IMPORT + "export const A = () => <Text>Hello <Badge>new</Badge> world</Text>" },
@@ -40,7 +40,7 @@ test("R357 text-inline-only: a block inside Text is refused", () => {
   }))
 })
 
-test("R358 no-text-heading: a strong Text that only titles blocks is refused", () => {
+test("`fe-text-heading` no-text-heading: a strong Text that only titles blocks is refused", () => {
   assert.doesNotThrow(() => slotTester().run("no-text-heading", rule("no-text-heading"), {
     valid: [
       { filename: FILE, code: IMPORT + "export const A = () => <Stack><Text>Plain</Text><Stack /></Stack>" },
@@ -56,7 +56,7 @@ test("R358 no-text-heading: a strong Text that only titles blocks is refused", (
   }))
 })
 
-test("R359 one-highlight-per-render: a second isHighlight in one render is refused", () => {
+test("`fe-one-highlight` one-highlight-per-render: a second isHighlight in one render is refused", () => {
   assert.doesNotThrow(() => slotTester().run("one-highlight-per-render", rule("one-highlight-per-render"), {
     valid: [
       { filename: FILE, code: IMPORT + "export const A = () => <Stack><MessageBubble body=\"a\" isHighlight /><SurfaceCard label=\"b\" /></Stack>" },

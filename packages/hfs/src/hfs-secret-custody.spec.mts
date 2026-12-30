@@ -144,7 +144,7 @@ test("assigned-secret flags the required names and unquoted values, never config
   assert.equal(secretNameLike("tokenBudget"), false);
 });
 
-test("R06 keeps ownership of assigned-secret findings through secretFileFindings", () => {
+test("`plaintext-secret` keeps ownership of assigned-secret findings through secretFileFindings", () => {
   const findings = secretFileFindings({
     file: "src/auth/config.ts",
     text: 'const dbPassword = "s3cr3t-v4lu3-extra";\nconst OPENAI_API_KEY = "sk-longvaluehere123";\n',
@@ -200,7 +200,7 @@ test("SQL password scanning handles long role statements and repeated non-value 
   assert.ok(secretPatternHits("infra/postgres-init.sh", `ALTER ROLE app_be${options} PASSWORD '${literal}';`).includes("assigned-secret"));
 });
 
-test("R06 pre-commit scanner refuses widened names from the index", (t) => {
+test("`plaintext-secret` pre-commit scanner refuses widened names from the index", (t) => {
   const { root } = app(t);
   const git = (args: string[]) => {
     const result = runGit(args, { cwd: root });
@@ -315,7 +315,7 @@ test(`HFS_SECRET_PLAINTEXT_FILE: sealed custody, examples and config-only env fi
     [],
     `clean tree`,
   );
-  // The invalid named-.enc still belongs to R06: this rule judges custody paths only.
+  // The invalid named-.enc still belongs to `plaintext-secret`: this rule judges custody paths only.
   const findings = secretFileFindings({ file: "x/bad.enc", text: "plain\n" });
   assert.deepEqual(codes(findings), ["HFS_PLAINTEXT_SECRET"]);
 });
@@ -339,7 +339,7 @@ test(`sealed package secrets: a valid sops file matching the package recipients 
   write(root, "packages/two/secrets/prod.sops.yaml", sealedPackageYaml(["KEY"], [second, PKG_RECIPIENT]));
   const files: string[] = ["packages/shop/secrets/dev.sops.yaml", "packages/two/secrets/prod.sops.yaml"];
   assert.deepEqual(secretCustodyOnlyFindings(ctx(root, files)), []);
-  // R06 reads the same file as clean too: the ENC leaves and the age block hold no plaintext.
+  // `plaintext-secret` reads the same file as clean too: the ENC leaves and the age block hold no plaintext.
   assert.deepEqual(
     secretFileFindings({ file: files[0]!, text: fs.readFileSync(path.join(root, files[0]!), "utf8") }),
     [],
@@ -381,7 +381,7 @@ test(`HFS_SECRET_PLAINTEXT_FILE: other plaintext members of a package secrets/ d
   assert.deepEqual(codes(secretCustodyOnlyFindings(ctx(root, files))), Array(4).fill("HFS_SECRET_PLAINTEXT_FILE"));
 });
 
-test("HFS_SECRET_OUTSIDE_ENC: an off-home .enc is already HFS_SECRET_CUSTODY, so R277 stays silent", (t) => {
+test("HFS_SECRET_OUTSIDE_ENC: an off-home .enc is already HFS_SECRET_CUSTODY, so `secret-plaintext-file` stays silent", (t) => {
   const { root } = app(t);
   write(root, "x/app.enc", sealedDotenv(["TOKEN"]));
   assert.deepEqual(
@@ -414,7 +414,7 @@ test(`HFS_CANON_COPY_DRIFT: packaged runtime resolves its published templates`, 
     [[CANON[2]!, "HFS_CANON_COPY_DRIFT"]]);
 });
 
-// R253 judges the skeleton of the hfs the app pins, never of a newer hfs running the check: an installed copy at the pinned
+// `age-key-custody` judges the skeleton of the hfs the app pins, never of a newer hfs running the check: an installed copy at the pinned
 // version holds the canon an app's copy must equal, and with no copy of that version at hand the check leaves it to the
 // app's own run.
 const pinnedApp = (t: TestContext, version: string) => {

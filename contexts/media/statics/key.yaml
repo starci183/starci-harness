@@ -2,7 +2,7 @@ ask: How is a file under statics/ named?
 answer: >-
   Its path under `statics/`, the staticsKey: an area folder first (`illustrations`, `brand`, `video`), every segment lowercase kebab-case, as in
   `illustrations/empty/customers-v2.png`. The captions of a video stand beside it as `<video>.<language>.vtt`, the language as the app writes it:
-  `video/intro.vi.vtt` beside `video/intro.webm`. The kinds of file and the exact pattern are R438's.
+  `video/intro.vi.vtt` beside `video/intro.webm`. The kinds of file and the exact pattern are `statics-file-kind`'s.
 why: The key is part of a URL and is held in data for years, so its shape is fixed on the first day.
-held: [R438]
+held: [hfs/rule/repo/statics-file-kind]
 paths: ['statics/**']

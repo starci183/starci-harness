@@ -130,7 +130,7 @@ export function identityGuardFindings(
     candidates ??= identityCandidates(repoRoot, env, { tools, host });
     const file = path.join(directory, first);
     const mismatch = identityMismatch(file, candidates, policy);
-    if (mismatch !== null) findings.push({ code: "HFS_SOPS_IDENTITY_MISMATCH", level: "warning", path: path.relative(repoRoot, file).split(path.sep).join("/"), message: `${mismatch} (stack up would refuse; R451)` });
+    if (mismatch !== null) findings.push({ code: "HFS_SOPS_IDENTITY_MISMATCH", level: "warning", path: path.relative(repoRoot, file).split(path.sep).join("/"), message: `${mismatch} (stack up would refuse; \`sops-recipients\`)` });
   }
   return findings;
 }

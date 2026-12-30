@@ -6,5 +6,5 @@ rows:
   - { when: "somebody wants them in CI, to be sure", then: "no: the proof CI keeps that the app starts is the wiring gate" }
   - { when: "a gate is declared off because e2e proves it", then: "the reason orders no run; they still run only when asked" }
 why: "They need the test world, its services and its time."
-held: ["R12: HFS_E2E_IN_AUTOMATIC_GATE", R301, R272]
+held: ["hfs/rule/delivery/e2e-in-automatic-gate: HFS_E2E_IN_AUTOMATIC_GATE", hfs/rule/delivery/ci-standard, hfs/rule/be-test/be-app-boot-proof-missing]
 see: [code/be/test/slots, lane/worktree/suites]

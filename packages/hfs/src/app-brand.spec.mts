@@ -1,6 +1,6 @@
 ﻿// proves: HFS_BRAND_INVALID
 // proves: HFS_BRAND_PROMPT_INVALID
-// R437, the brand sheet (rules/brand.mts; contexts/media/brand/sheet.yaml, contexts/media/brand/findings.yaml): `.starcistacks/brand/illustration.yaml` holds `basePrompt: { version, text }`, and every
+// `brand-invalid`, the brand sheet (rules/brand.mts; contexts/media/brand/sheet.yaml, contexts/media/brand/findings.yaml): `.starcistacks/brand/illustration.yaml` holds `basePrompt: { version, text }`, and every
 // `statics/**/*.prompt.yaml` records the current version, a subject and a prompt that starts with the base text. The sheet's shape is an error; the rest are `local` (report-only in `--env local`).
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
@@ -184,7 +184,7 @@ test(`starci app scaffold writes .starcistacks/brand/ once, with the project nam
   assert.deepEqual(codes(), []);
 });
 
-// R437 media bases: `.starcistacks/brand/media.yaml` holds `bases: { <name>: { version, text } }`; a prompt file names its base in `basePrompt.name` (default `illustration`).
+// `brand-invalid` media bases: `.starcistacks/brand/media.yaml` holds `bases: { <name>: { version, text } }`; a prompt file names its base in `basePrompt.name` (default `illustration`).
 const MEDIA_FILE = '.starcistacks/brand/media.yaml';
 const MEDIA = (version: number | string = 1): string => `bases:\n  social-image:\n    version: ${version}\n    text: >-\n      A natural photo,\n      soft daylight. No text.\n  presenter:\n    version: 1\n    text: A presenter in a plain studio.\n`;
 const SOCIAL = 'A natural photo, soft daylight. No text.';

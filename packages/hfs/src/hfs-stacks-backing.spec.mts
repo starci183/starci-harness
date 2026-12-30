@@ -123,7 +123,7 @@ test('STACKS_BACKING_UNDECLARED_STORE: image tags and application names do not m
   assert.deepEqual(issuesFor(value, 'STACKS_BACKING_UNDECLARED_STORE'), []);
 });
 
-test('R276: non-Swarm development environment retains its existing contract', () => {
+test('`stacks-backing-undeclared-store`: non-Swarm development environment retains its existing contract', () => {
   const value = fixture();
   value.spec.runtime = 'docker-compose';
   value.doc.components.database = { role: 'stateful', image: pinned('postgres:16.9') };
@@ -169,7 +169,7 @@ for (const { code, violate } of finderMutations) {
   });
 }
 
-test('R276 HFS finder reads rendered services and reports standard findings', () => {
+test('`stacks-backing-undeclared-store` HFS finder reads rendered services and reports standard findings', () => {
   const value = fixture();
   value.model.services.cache = { image: pinned('redis:7.4.3') };
   trackedFixture(value, context => {
@@ -181,7 +181,7 @@ test('R276 HFS finder reads rendered services and reports standard findings', ()
   });
 });
 
-test('R276 HFS finder leaves unavailable rendered evidence unaffected', () => {
+test('`stacks-backing-undeclared-store` HFS finder leaves unavailable rendered evidence unaffected', () => {
   trackedFixture(fixture(), context => {
     context.files = [DECLARATION];
     assert.deepEqual(stacksBackingFindings(context), []);

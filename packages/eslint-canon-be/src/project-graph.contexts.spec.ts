@@ -7,7 +7,7 @@ import type { ProjectFixture } from "../fixtures/project/tester.ts"
 import type { SideDeclaration } from "../fixtures/app.ts"
 import { ruleNamed } from '../fixtures/rule-tester.ts';
 
-// Bounded contexts (R174 BE_CONTEXT_OWNER, R175 BE_CONTEXT_COUPLING, R176 BE_CONTEXT_TRANSACTION, R178 BE_CONTEXT_PLATFORM_TABLES, and the
+// Bounded contexts (`be-context-owner` BE_CONTEXT_OWNER, `be-context-coupling` BE_CONTEXT_COUPLING, `be-context-transaction` BE_CONTEXT_TRANSACTION, `be-context-platform-tables` BE_CONTEXT_PLATFORM_TABLES, and the
 // per-connection carve-out of BE_SCHEMA_OWNER). One repository of three contexts: identity, order (with the cart capability) and billing.
 // A connection is a context; a capability belongs to the connection its persistence arrays are registered on.
 const DATABASE = "src/modules/platform/database"

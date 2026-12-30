@@ -12,5 +12,5 @@ rows:
       verification of main or either commit must be green and the saved plan must match the commit, platform, architecture, runner image,
       Node and npm. Missing evidence means no reuse. Without a diff base, and on a manual run, check every node.
 why: A hand edit can then cost time and never pass a file.
-held: [R343]
+held: [hfs/rule/repo/check-cache-forged]
 see: [lane/cache/verify, lane/cache/red-verify]

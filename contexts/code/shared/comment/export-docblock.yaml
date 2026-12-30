@@ -8,4 +8,4 @@ data: |
   /** The only owner of the adjustments table; a correction and its evidence line commit together. */
   export class AdjustmentsService {
 why: The docblock shows at every call site, and a restated name hides the missing reason.
-held: ["`require-export-jsdoc` (both canons): R89, R91", "`no-restated-name-jsdoc` (back end)", "review: that the sentence says something the name does not"]
+held: ["`require-export-jsdoc` (both canons): `be-source-form`, `fe-source-form`", "`no-restated-name-jsdoc` (back end)", "review: that the sentence says something the name does not"]

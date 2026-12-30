@@ -5,4 +5,4 @@ rows:
   - { when: an optional integration with none of its keys, then: "it parses to `null`, and the app composes nothing for it" }
   - { when: an optional integration with some of its keys, then: the boot stops and names the missing ones }
 why: A default secret goes to production unseen, and a default address points at the wrong system.
-held: [ "no-secret-default: R44", "env-parity: R248" ]
+held: [ "no-secret-default: `be-secret-default`", "env-parity: `env-required-unset`" ]

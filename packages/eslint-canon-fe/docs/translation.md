@@ -1,6 +1,6 @@
 # Translation: no literal copy, no pragma
 
-Law module: `translation.mjs`. Catalogue: R58 FE_I18N_LITERAL.
+Law module: `translation.mjs`. Catalogue: `fe-i18n-literal` FE_I18N_LITERAL.
 
 No text a reader can see or hear is written in source, at any tier and in any language: it is read from a `next-intl` catalogue through `t()`. There is no pragma, no endonym exemption and no `resources/` copy folder; the catalogues (`messages/<locale>.json`), fixtures and specs are the only content paths. The notion of a literal is the same as the repository's i18n catalog check: a word is two or more letters, and the copy attributes are `label`, `title`, `alt`, `placeholder` and the `aria-*` set.
 

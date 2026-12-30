@@ -4,4 +4,4 @@ answer: >-
   compose services (the role is the port name) from base + 80. A native process off the table, a compose port off its slot or a literal host port in
   a compose file is `STACKS_LOCAL_CONFIG_INVALID`; native ports without `basePort` warn `STACKS_BASE_PORT_UNDECLARED`.
 why: Two apps run side by side on one machine.
-held: ['R389: stack-base-port.mts (the table)']
+held: ['hfs/rule/stack/stacks-base-port-undeclared: stack-base-port.mts (the table)']

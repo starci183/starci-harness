@@ -1,5 +1,5 @@
 /**
- * Twin tests for the query-safety rules (R36, R68, R69, R77).
+ * Twin tests for the query-safety rules (R36, `be-sql-interpolated`, `be-query-unbounded`, `be-query-in-loop`).
  *
  *   node --test src/query-safety.spec.ts
  *
@@ -37,7 +37,7 @@ test("every rule this law declares is exported under its published name", () => 
 
 
 
-test("R68: a substitution in the sql tag is a SqlIdent; a .query string is never built", () => {
+test("`be-sql-interpolated`: a substitution in the sql tag is a SqlIdent; a .query string is never built", () => {
     assert.doesNotThrow(() => { tester.run("no-interpolated-sql", noInterpolatedSql, {
         valid: [
             { filename: SQL_FILE, code: code("export const A = sql`SELECT id FROM orders WHERE owner = $1`") },
@@ -67,7 +67,7 @@ const CALL_CLIENT = at("src/modules/platform/database/database.client.ts")
 const OTHER_DATABASE_CLIENT = at("src/modules/platform/database/session.client.ts")
 const DOMAIN_CLIENT = at("src/modules/domain/order/order.client.ts")
 
-/** The brands, the checked parts and the call of the R334 call-statement file, as the skeleton writes them. */
+/** The brands, the checked parts and the call of the `be-persistence-no-raw-sql` call-statement file, as the skeleton writes them. */
 const CALL_HEAD = [
     'import { EntityManager } from "typeorm"',
     "declare const functionPartBrand: unique symbol",
@@ -84,7 +84,7 @@ const CALL_HEAD = [
 const call = (body: string) => `${CALL_HEAD}${body}`
 const CHECKED_CALL = 'export const run = () => manager.query(`SELECT * FROM "${schema}"."${fn}"(${parameters})`, [owner])'
 
-test("R68 with R334: only the call-statement file splices its own checked parts into a .query template", () => {
+test("`be-sql-interpolated` with `be-persistence-no-raw-sql`: only the call-statement file splices its own checked parts into a .query template", () => {
     assert.doesNotThrow(() => { tester.run("no-interpolated-sql", noInterpolatedSql, {
         valid: [
             { filename: CALL_CLIENT, code: call(CHECKED_CALL) },
@@ -105,7 +105,7 @@ test("R68 with R334: only the call-statement file splices its own checked parts 
     }) })
 })
 
-test("R69: find, findBy and findAndCount on an EntityManager state take", () => {
+test("`be-query-unbounded`: find, findBy and findAndCount on an EntityManager state take", () => {
     assert.doesNotThrow(() => { tester.run("query-needs-limit", queryNeedsLimit, {
         valid: [
             { filename: HANDLER, code: code("await manager.find(OrderEntity, { where: { owner }, take: 50 })") },
@@ -134,7 +134,7 @@ test("R69: find, findBy and findAndCount on an EntityManager state take", () => 
     }) })
 })
 
-test("R77: an EntityManager read does not run once per element of a loop", () => {
+test("`be-query-in-loop`: an EntityManager read does not run once per element of a loop", () => {
     assert.doesNotThrow(() => { tester.run("no-query-in-loop", noQueryInLoop, {
         valid: [
             // one read before the loop

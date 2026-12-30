@@ -188,7 +188,7 @@ function enableCliDatabase(root: string): void {
   registerPackageExports({ root, generator: "cli" });
 }
 
-/** The injection tokens of the runners' process and seed root, declared beside the capability's other tokens (R85). */
+/** The injection tokens of the runners' process and seed root, declared beside the capability's other tokens (`be-raw-inject`). */
 const RUNNER_TOKENS = `
 /** Token of the process a migration run starts; the database module provides the managed db:push wrapper. */
 export const MIGRATION_COMMAND: unique symbol = Symbol("platform.database.migration-command")
@@ -337,7 +337,7 @@ export function ensureCliApp({ root, manifest, pins = bundledPins() }: { root: s
       read("be/skeleton/src/modules/platform/database/migration-runner.service.spec.ts"),
     ],
     ["be/src/features/cli/migrate/subs/run.cli.ts", MIGRATE_RUN],
-    // R212: each cli command of a back end owes its unit spec, as in full (ruleParams.be.unitRoles).
+    // `starciwork-forbidden`: each cli command of a back end owes its unit spec, as in full (ruleParams.be.unitRoles).
     [
       "be/src/features/cli/migrate/migrate.cli.spec.ts",
       read("be/skeleton/src/features/cli/migrate/migrate.cli.spec.ts"),

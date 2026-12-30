@@ -44,7 +44,7 @@ properties:
   sides:
     description: >-
       The sides of the project (contexts/project/shape/project.yaml), each true or false; they equal the sides hfs.json declares, and no
-      component runs an app of a side the project lacks (R399, STACKS_SIDES_DRIFT, STACKS_COMPONENT_SIDE).
+      component runs an app of a side the project lacks (`side-undeclared`, STACKS_SIDES_DRIFT, STACKS_COMPONENT_SIDE).
     type: object
     additionalProperties: false
     required: [be, fe, packages]
@@ -56,7 +56,7 @@ properties:
     description: >-
       The project's data declaration (contexts/project/data/data-block.yaml, contexts/project/data/store-adapters.yaml): the stores that must be kept (each
       with its adapter), the components rebuilt from a store (derived), and the data sets, each a seed-standard or a seed-backup with its
-      destinations (R426 data-stores, R427 data-sets). Absent when the project has no stateful component.
+      destinations (`data-store-invalid` data-stores, `data-set-invalid` data-sets). Absent when the project has no stateful component.
     type: object
     additionalProperties: false
     properties:
@@ -81,7 +81,7 @@ properties:
                   description: >-
                     The argv, from the app root, of the app's own command that serves this store over the line protocol `starci/data-entries`
                     (`serveStore` of @starci/seed), which `starci app data` runs with the environment's custody. Required for a store of a
-                    seed-backup set (R426).
+                    seed-backup set (`data-store-invalid`).
                   type: array
                   minItems: 1
                   items: {type: string, minLength: 1}
@@ -269,7 +269,7 @@ properties:
   images:
     description: >-
       The app's image settings (contexts/release/image/registry.yaml). `registry` says where CI pushes the images and where the deploys pull them from;
-      absent, ghcr.io as before. R294 judges it (STACKS_IMAGES_REGISTRY_INVALID).
+      absent, ghcr.io as before. `stacks-deploy-config-invalid` judges it (STACKS_IMAGES_REGISTRY_INVALID).
     type: object
     additionalProperties: false
     properties:
@@ -279,7 +279,7 @@ properties:
           Job-only stack images: names whose `.starcistacks/images/<name>/Dockerfile` images.yml builds and publishes to the registry like any other image, but that no
           Swarm service runs (a Helm Job or a one-off container), so no `deploy.images` entry has to name them. A project can package
           media as `static-assets`. The names db and storage are reserved for direct upstream images. A job cannot shadow a declared app.
-          R294 judges it (STACKS_IMAGE_JOB_INVALID).
+          `stacks-deploy-config-invalid` judges it (STACKS_IMAGE_JOB_INVALID).
         type: array
         uniqueItems: true
         items: {type: string, pattern: '^[a-z][a-z0-9-]*$'}
@@ -288,14 +288,14 @@ properties:
           Per published image (an app of a side or a job of images.jobs) a bash script below the repository root that images.yml runs on the image it built, before it pushes it,
           with the image's reference as the argument and IMAGE_NAME in the environment. A red script fails the job and the image is not pushed. A program can pass every
           test on the developer's Node and still die at start inside the image, which carries another patch release: only starting it in the built image shows it.
-          R294 judges it (STACKS_IMAGE_CHECK_INVALID).
+          `stacks-deploy-config-invalid` judges it (STACKS_IMAGE_CHECK_INVALID).
         type: object
         additionalProperties: {type: string, pattern: '\.sh$'}
       charts:
         description: >-
           The Helm charts a release tag run publishes: images.yml packages each `path` (a charts/<name> folder holding a Chart.yaml) with
           `helm package --version <version> --app-version <version>` (the version of the tag, whatever Chart.yaml says), logs in with images.registry.pushSecret and
-          runs `helm push` to `repository`, an oci:// address on the host and under the namespace of images.registry. R294 judges it (STACKS_IMAGE_CHART_INVALID).
+          runs `helm push` to `repository`, an oci:// address on the host and under the namespace of images.registry. `stacks-deploy-config-invalid` judges it (STACKS_IMAGE_CHART_INVALID).
         type: array
         items:
           type: object
@@ -861,13 +861,13 @@ $defs:
         description: >-
           The dev declaration `starci app stack up|down|doctor|prepare|status|logs|verify` runs for a docker-compose environment (contexts/project/dev-stack/dev-verbs.yaml):
           ports, compose services, the environment's own database role, dev-only custody to generate once, setup and seed commands, native app
-          processes, readiness and verification probes. Names, ports and argv lists only, never a value. The authority is scripts/hfs/stack-local-config.mjs; rule R340 judges it.
+          processes, readiness and verification probes. Names, ports and argv lists only, never a value. The authority is scripts/hfs/stack-local-config.mjs; rule `fe-raised-surface-in-surface` judges it.
           `basePort` (a whole port, 1024 to 65436) is the project base port: the native process ports follow the role table of scripts/hfs/stack-base-port.mjs
-          (front end base, api base+1, AI gateway base+2, the rest above, all within base..base+99; rule R389).
-          `tunnel` ({name, routes: [{name, host, port}]}) names the machine's locally managed named tunnel and the public hosts it routes to declared ports (a route named `gallery` with port `gallery` publishes the screenshot gallery on its derived port, base + 50: contexts/media/gallery/public-host.yaml); a `services[]` entry of `kind: object-store` (with an optional `console` port) is an S3 store whose S3 port must be routed there, and its processes set `STORAGE_PUBLIC_URL` to that host (contexts/project/ingress/object-store-route.yaml; rule R428).
+          (front end base, api base+1, AI gateway base+2, the rest above, all within base..base+99; rule `stacks-base-port-undeclared`).
+          `tunnel` ({name, routes: [{name, host, port}]}) names the machine's locally managed named tunnel and the public hosts it routes to declared ports (a route named `gallery` with port `gallery` publishes the screenshot gallery on its derived port, base + 50: contexts/media/gallery/public-host.yaml); a `services[]` entry of `kind: object-store` (with an optional `console` port) is an S3 store whose S3 port must be routed there, and its processes set `STORAGE_PUBLIC_URL` to that host (contexts/project/ingress/object-store-route.yaml; rule `storage-public-route-console`).
           A `services[]` entry with `after: migrate` is started and waited for only once the database is migrated (a reader of an object the migrations create, such as a Debezium publication); never the database service (contexts/project/dev-stack/dev-services.yaml).
           `database.holds` lists the hfs.json databases the unit's database component holds (absent: every declared one): role setup, adopt, migrations and change data capture reach only those, so a unit on plain postgres holds no database that needs an extension it lacks.
-          `processes[].database` ({name, urlEnv}) binds a process to one held database: it gets that database's own app-role URL under `urlEnv` (`<urlEnv>_FILE`, or the variable with `database.urlAs: env`) and not `database.urlEnv` (rule R372: only databases hfs.json declares, and only one its unit holds).
+          `processes[].database` ({name, urlEnv}) binds a process to one held database: it gets that database's own app-role URL under `urlEnv` (`<urlEnv>_FILE`, or the variable with `database.urlAs: env`) and not `database.urlEnv` (rule `stacks-local-config-invalid`: only databases hfs.json declares, and only one its unit holds).
         type: object
         properties:
           database:
@@ -893,7 +893,7 @@ $defs:
                     name: {type: string, pattern: '^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$'}
                     urlEnv: {type: string, pattern: '^[A-Z][A-Z0-9_]*$'}
       ingress:
-        description: "The one selected ingress component and the hosts it routes (the own ingress, kind own), or external with the stack name when the ingress is a shared stack outside this one (then no component), or kind shared-edge: a shared edge Traefik whose router labels this stack's deploy renders from `routes` (no hostname in the stack file; rule R275 judges which form is declared)."
+        description: "The one selected ingress component and the hosts it routes (the own ingress, kind own), or external with the stack name when the ingress is a shared stack outside this one (then no component), or kind shared-edge: a shared edge Traefik whose router labels this stack's deploy renders from `routes` (no hostname in the stack file; rule `stacks-ingress-invalid` judges which form is declared)."
         type: object
         additionalProperties: false
         properties:
@@ -1135,7 +1135,7 @@ $defs:
             restoreProof: {type: string, minLength: 1}
   deploy:
     description: >-
-      The Swarm deploy configuration `starci app stack` verbs read (optional; rule R294 judges it). It holds names, paths and shapes
+      The Swarm deploy configuration `starci app stack` verbs read (optional; rule `stacks-deploy-config-invalid` judges it). It holds names, paths and shapes
       only, never a value: sealed members and keys are references into .starcistacks/<environment>/secrets. The authority is
       scripts/hfs/stack-deploy-config.mjs, which normalises exactly this shape (service, volume and member names, paths
       inside the environment directory and the existence of the files they name are checked there, not here).
@@ -1176,12 +1176,12 @@ $defs:
           true: every release tag whose CI is green deploys to this environment by itself, in the order the environments are declared (a routine release step: no human approval, hard rule 5).
           The variable STARCI_DEPLOY_PAUSED=true on the GitHub Environment stops it without a code change. Default false (a manual dispatch deploys).
           A k3s environment deploys through k3s-deploy.yml and takes auto only inside its GitHub Environment (custody environment, never ci-key) and with
-          deploy.remote (R294); with approval reviewers a reviewer of its GitHub
+          deploy.remote (`stacks-deploy-config-invalid`); with approval reviewers a reviewer of its GitHub
           Environment approves each release tag deploy, and with deploy.dispatch beside it only a release tag one of its actors pushed deploys.
         type: boolean
       dispatch:
         description: >-
-          A k3s environment only (R294; owner 2026-12-11 "Chỉ bạn được bấm"): who may deploy it, `actors` (GitHub logins). Alone, CI deploys it ONLY by a
+          A k3s environment only (`stacks-deploy-config-invalid`; owner 2026-12-11 "Chỉ bạn được bấm"): who may deploy it, `actors` (GitHub logins). Alone, CI deploys it ONLY by a
           manual run of k3s-deploy.yml dispatched on a release tag (input `tag` = that tag) by one of `actors`; a tag push still builds and pushes the
           images and charts and deploys nothing. With auto: true beside it, ci.yml also deploys every green release tag one of `actors`
           pushed, after its preflight and the images. The first step of every job refuses another event, actor (github.actor and github.triggering_actor)
@@ -1206,7 +1206,7 @@ $defs:
           Where the deploy jobs of stack-deploy.yml find the key that opens this environment's members. environment (default): the jobs are bound to the GitHub
           Environment of this name and read its SOPS_AGE_KEY. ci-key: for a private repository on a plan without Environments (Free); the jobs bind no Environment
           and read the repository secret SOPS_AGE_KEY, the app's own CI key (a recipient of the environment, never the server key), which any workflow on any ref
-          of the repository can read. The guard is then the workflow allow-list, the release-tag check of the job (a v* tag that is the package version) and R251,
+          of the repository can read. The guard is then the workflow allow-list, the release-tag check of the job (a v* tag that is the package version) and `deploy-workflow`,
           which allows the unbound read only in stack-deploy.yml: the exposure the tag deploy already has with that key, weaker than an Environment's deployment-ref
           policy. approval reviewers needs environment; under ci-key the pause is the repository variable STARCI_DEPLOY_PAUSED_<ENV> (the name upper-cased, - as _).
         enum: [environment, ci-key]
@@ -1233,7 +1233,7 @@ $defs:
       renamedFrom: {$ref: '#/$defs/deployRenamedFrom'}
       dbUpgrade: {$ref: '#/$defs/deployDbUpgrade'}
       ingress:
-        description: The shared host ingress (stack-ingress-config.mjs is the authority for the fields; starci app check R294 judges them).
+        description: The shared host ingress (stack-ingress-config.mjs is the authority for the fields; starci app check `stacks-deploy-config-invalid` judges them).
         type: object
   deployName:
     type: string

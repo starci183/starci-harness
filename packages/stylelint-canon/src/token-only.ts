@@ -1,5 +1,5 @@
 /**
- * `starci/token-only` (HFS R61 `FE_STYLE_TOKEN_ONLY`): colour, spacing, radius and typography come from the
+ * `starci/token-only` (HFS `fe-style-token-only` `FE_STYLE_TOKEN_ONLY`): colour, spacing, radius and typography come from the
  * tokens the grammar publishes, never from a value written in place.
  *
  * Every `var()` in every stylesheet must name a token of the grammar vocabulary (`lib/vocabulary.ts`, read from

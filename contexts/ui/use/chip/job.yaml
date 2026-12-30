@@ -6,7 +6,7 @@ rows:
 - {when: what the user entered, then: '`TagGroup`, one tag each, which can be removed'}
 - {when: something to say or ask in one press, then: 'no pill: a `border` button'}
 - {when: 'one value to choose, or a filter over a collection', then: 'no pill either: a select or tabs'}
-held: ['R353: no selection on a TagGroup']
+held: ['hfs/rule/fe-ui/fe-tag-group-selection: no selection on a TagGroup']
 see:
 - ui/pick/state/chip.choose.repeat
 - ui/pick/state/chip.choose.role

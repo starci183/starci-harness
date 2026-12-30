@@ -1,4 +1,4 @@
-// starci app add job-progress - the one job-progress door of an app (R404): the SSE controller under features/realtime/job-progress, the
+// starci app add job-progress - the one job-progress door of an app (`be-job-progress-shape`): the SSE controller under features/realtime/job-progress, the
 // job-follow capability that says who may follow (domain/job-follow: access rule, mark, guard), and what the api app must register beside
 // them: the access as `followAccess` of JobsModule, the guard as an APP_GUARD after AuthGuard, and the error kinds and messages of
 // @starci/jobs, without which a refused follower is answered 500 and not 403.

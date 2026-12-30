@@ -9,5 +9,5 @@ rows:
     then: "language and theme are named rows of the menu the account's avatar opens (`ui/pick/act/menu.choose.placement`), above sign-out"
   - when: "the same, and the visitor is not signed in, so there is no such menu"
     then: "language alone, as an icon button beside the sign-in; a phone shows no control for the theme then"
-held: ['R316: a bottom tab bar made by hand, or a `BottomNav` elsewhere', review]
+held: ['hfs/rule/fe-ui/fe-app-shell-bottom-tabs: a bottom tab bar made by hand, or a `BottomNav` elsewhere', review]
 see: [grammar/rule/frame/shell.phone, ui/structure/shell/bar-end]

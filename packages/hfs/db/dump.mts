@@ -1,6 +1,6 @@
 // dump.mts - `starci app db dump`: a full backup of the database --db-url-env names (pg_dumpall roles, pg_dump schema and data),
 // encrypted outside Git (age recipients of .sops.yaml; or, with --passphrase-env <NAME>, one passphrase-encrypted file that `db restore` reads back, db/dump-encrypted.mts); every plaintext part is removed even when a tool fails. `--database <name>` names the connection of one declared
-// database (hfs.json `databases`, R454: its `<N>_DB_URL`); the dump is still of that whole database, every schema in it, so without either flag
+// database (hfs.json `databases`, `db-databases-missing`: its `<N>_DB_URL`); the dump is still of that whole database, every schema in it, so without either flag
 // the dump of DATABASE_URL holds every declared database that lives there.
 import fs from 'node:fs';
 import path from 'node:path';

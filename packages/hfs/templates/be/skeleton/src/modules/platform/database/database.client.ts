@@ -75,7 +75,7 @@ const parameterList = (count: number): DbParameterList => {
 /**
  * Calls one database function TypeORM cannot express (a pg built-in or a SECURITY DEFINER function of a migration) with
  * numbered parameters. The name is schema-qualified (`public.job_claim`) or a bare built-in of the canon's list, each part
- * is checked and double-quoted, and the arguments are values, never text of the statement (R334, R68).
+ * is checked and double-quoted, and the arguments are values, never text of the statement (`be-persistence-no-raw-sql`, `be-sql-interpolated`).
  */
 export const callDbFunction = <T>(
     manager: EntityManager,
@@ -93,7 +93,7 @@ const hashRejected = (key: string): DatabaseError =>
 
 /**
  * Takes a transaction-scoped advisory lock on the 64-bit hash of `key`; it is released when the manager's transaction ends.
- * Both steps are `callDbFunction` calls of listed pg built-ins, so no SQL text is written here (R334).
+ * Both steps are `callDbFunction` calls of listed pg built-ins, so no SQL text is written here (`be-persistence-no-raw-sql`).
  */
 export const advisoryXactLock = async (manager: EntityManager, key: string): Promise<void> => {
     const rows = await callDbFunction<Record<string, unknown>>(manager, "hashtextextended", [key, 0])

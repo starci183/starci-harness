@@ -1,4 +1,4 @@
-// R374 (rules/stacks-service-images.mts): a customised service is an image the app builds from .starcistacks/images/<name>/, never an upstream image with code mounted
+// `stacks-code-bind-mount` (rules/stacks-service-images.mts): a customised service is an image the app builds from .starcistacks/images/<name>/, never an upstream image with code mounted
 // into it, and dev and production run the same image. Also: a fresh app raises nothing.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -39,12 +39,12 @@ function app(t: { after: (fn: () => void) => void }, { compose = 'services:\n  d
 
 const codes = (root: string): string[] => stacksServiceImageFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true }).map((finding) => finding.code);
 
-test('R374 an upstream service with a named volume, a data bind, a socket and a read-only data file raises nothing', (t) => {
+test('`stacks-code-bind-mount` an upstream service with a named volume, a data bind, a socket and a read-only data file raises nothing', (t) => {
   const compose = `services:\n  db:\n    image: postgres\n    volumes:\n      - pgdata:/var/lib/postgresql/data\n      - \${data}/pg:/backup\n      - /var/run/docker.sock:/var/run/docker.sock:ro\n      - ./config/app.json:/etc/app.json:ro\n`;
   assert.deepEqual(codes(app(t, { compose })), []);
 });
 
-test('R374 a bind of code, a script, a plugin directory or a writable config file is STACKS_CODE_BIND_MOUNT', (t) => {
+test('`stacks-code-bind-mount` a bind of code, a script, a plugin directory or a writable config file is STACKS_CODE_BIND_MOUNT', (t) => {
   const bad = (volume: string): string[] => codes(app(t, { compose: `services:\n  agent:\n    image: upstream/agent\n    volumes:\n      - ${volume}\n` }));
   assert.deepEqual(bad('./wrapper/start.sh:/start.sh:ro'), ['STACKS_CODE_BIND_MOUNT']);
   assert.deepEqual(bad('./plugins:/plugins:ro'), ['STACKS_CODE_BIND_MOUNT']);
@@ -53,7 +53,7 @@ test('R374 a bind of code, a script, a plugin directory or a writable config fil
   assert.deepEqual(long, ['STACKS_CODE_BIND_MOUNT']);
 });
 
-test('R374 an image folder is FROM a digest-pinned base', (t) => {
+test('`stacks-code-bind-mount` an image folder is FROM a digest-pinned base', (t) => {
   const folder = (name: string, from: string) => ({ name, text: `FROM ${from}\nCOPY wrapper /wrapper\n` });
   assert.deepEqual(codes(app(t, { dockerfile: folder('tool', `node:22@${DIGEST}`) })), []);
   assert.deepEqual(codes(app(t, { dockerfile: folder('tool', 'node:22') })), ['STACKS_IMAGE_BASE_UNPINNED']);
@@ -62,7 +62,7 @@ test('R374 an image folder is FROM a digest-pinned base', (t) => {
   assert.deepEqual(codes(app(t, { dockerfile: staged })), []);
 });
 
-test('R374 a service with an image folder runs the folder image in every environment', (t) => {
+test('`stacks-code-bind-mount` a service with an image folder runs the folder image in every environment', (t) => {
   const dockerfile = { name: 'agent', text: `FROM node:22@${DIGEST}\n` };
   const built = 'services:\n  agent:\n    build: {context: ../../images/agent}\n';
   const owned = 'services:\n  agent:\n    image: demo/agent:1.0.0\n';
@@ -72,7 +72,7 @@ test('R374 a service with an image folder runs the folder image in every environ
   assert.deepEqual(codes(app(t, { dockerfile, compose: built, swarm: upstream })), ['STACKS_IMAGE_ENV_DIVERGES']);
 });
 
-test('R374 a project image the deploy renders (registry/<owner>/<project>-<name>, its placeholder digest) is the folder image; a foreign one diverges', (t) => {
+test('`stacks-code-bind-mount` a project image the deploy renders (registry/<owner>/<project>-<name>, its placeholder digest) is the folder image; a foreign one diverges', (t) => {
   const dockerfile = { name: 'db', text: `FROM postgres:17@${DIGEST}\n` };
   const built = 'services:\n  db:\n    build: {context: ../../images/db}\n';
   const rendered = `services:\n  db:\n    image: ghcr.io/owner/demo-db@sha256:${'0'.repeat(64)}\n`;
@@ -83,7 +83,7 @@ test('R374 a project image the deploy renders (registry/<owner>/<project>-<name>
   assert.deepEqual(codes(app(t, { dockerfile, compose: built, swarm: foreign })), ['STACKS_IMAGE_ENV_DIVERGES']);
 });
 
-test(`R374 a fresh app raises nothing`, (t) => {
+test(`\`stacks-code-bind-mount\` a fresh app raises nothing`, (t) => {
   const lock = (root: string): LockResult => { fs.writeFileSync(path.join(root, 'package-lock.json'), '{}\n'); return { ok: true }; };
   const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, `starci-images--`), harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), presets: bundledPresets(), lock, initGit: init });
   assert.deepEqual(stacksServiceImageFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true }), []);

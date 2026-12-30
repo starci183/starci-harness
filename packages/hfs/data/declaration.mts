@@ -1,7 +1,7 @@
 // declaration.mts - the `data:` member of .starcistacks/application-stacks.yaml as `starci app data` reads it (contexts/project/data/seed-copies.yaml, contexts/project/data/data-block.yaml):
 // the stores with the argv of the app command that serves each, the seed-backup sets, and the label of each unit (its `short` name, else its slug
 // `<env>-<stack>`: a repository name carries no slash).
-// R426 and R427 judge the declaration; this reads what they accepted and refuses what a verb cannot act on.
+// `data-store-invalid` and `data-set-invalid` judge the declaration; this reads what they accepted and refuses what a verb cannot act on.
 import fs from 'node:fs';
 import path from 'node:path';
 import { isPlainObject as plain } from '../runtime/engine/plain-object.mjs';

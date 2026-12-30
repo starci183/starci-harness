@@ -5,4 +5,4 @@ rows:
   - { when: one role has a name of its own, then: '`databases.<name>.roles`, such as `{ "app": "billing_be" }`' }
   - when: every name
     then: lower case, distinct, for one database only, never `postgres`, `public`, `pg_*` or a role of the platform
-held: [ "db-app-role: R255", "review: hfs.json refuses `db.appRole` and names the key that replaced it" ]
+held: [ "db-app-role: `db-app-role`", "review: hfs.json refuses `db.appRole` and names the key that replaced it" ]

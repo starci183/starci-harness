@@ -7,7 +7,7 @@
  * `textTransform` style, is a typography decision that skipped the scale: it does not move with the grammar, drifts from the
  * other screens and breaks the label / content hierarchy.
  *
- * THE FACE IS THE BRAND'S (contexts/media/brand/typeface-module.yaml, HFS R464). A font family is named in no component or page: not by a style, an SVG
+ * THE FACE IS THE BRAND'S (contexts/media/brand/typeface-module.yaml, HFS `fe-font-load`). A font family is named in no component or page: not by a style, an SVG
  * `fontFamily` attribute, a style object kept in a const, nor a family utility (`font-serif`, `font-(...)`, `[font-family:...]`).
  *
  * WHAT IT DELIBERATELY LEAVES ALONE: text colour utilities (`text-foreground`, `text-muted`), alignment (`text-center`),

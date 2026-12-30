@@ -8,5 +8,5 @@ rows:
   - { when: the function form must restart for newer data, then: "the app's `SWRConfig` lists `pollingRestart` of `@starci/next-data` (`viewerSwrConfig` adds it)" }
   - { when: an app wants a middleware of its own, then: never }
 why: SWR alone never schedules a chain again once it answered `0`.
-held: ["no-hand-rolled-polling: R65", "review: an app's own SWR middleware (R244)", "review: which door, in a change that touches the read"]
+held: ["no-hand-rolled-polling: `fe-size-and-state-budget`", "review: an app's own SWR middleware (`fe-stack-forbidden`)", "review: which door, in a change that touches the read"]
 see: [code/fe/realtime/door, code/fe/realtime/push-to-cache]

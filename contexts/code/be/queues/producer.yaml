@@ -11,5 +11,5 @@ data: |
       })
   }
 why: The row of the job commits with the change that caused it, and the dedupe key makes the same request one job.
-held: [ "queue-producer-shape: R154", "outbox-write-tx: R152" ]
+held: [ "queue-producer-shape: `be-queue-producer-shape`", "outbox-write-tx: `be-outbox-write-tx`" ]
 see: [ code/be/jobs/declaration ]

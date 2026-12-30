@@ -8,5 +8,5 @@ rows:
   - { when: its protocol, then: "`<provider>.client.ts`, the only file that speaks it" }
   - { when: the rest, then: "its contracts, pure policies, `errors/`, `messages/`, module files, `index.ts`" }
 why: A provider can be replaced only when nothing above this folder knows its shapes.
-held: [ "third-party-import-owner: R279", "tier-direction: R26", http-client-only-in-integrations ]
+held: [ "third-party-import-owner: `be-third-party-owner`", "tier-direction: `be-tier-direction`", http-client-only-in-integrations ]
 see: [ code/be/infra/client, code/be/infra/vendor-format, project/work/integration-research ]

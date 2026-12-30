@@ -9,5 +9,5 @@ rows:
     then: "`IdentitySignUpService` creates the account and answers what the login door answers, cookie included. A taken address is refused with `IDENTITY_EMAIL_TAKEN`, so anybody may ask whether an address has an
       account. No door confirms an address or resets a password, and sign-in needs no mail server"
 why: Whoever signs up with the address of another person knows the password; without the clean-up the owner of the address would share the account with them.
-held: [ "managed-file-drift: R05", review ]
+held: [ "managed-file-drift: `managed-file-drift`", review ]
 see: [ code/be/api-auth/sign-up-direct, code/be/api-auth/sign-in, code/be/api-auth/account-mail, hfs/declaration ]

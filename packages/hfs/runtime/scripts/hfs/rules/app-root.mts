@@ -1,11 +1,11 @@
 // app-root.mts - the tree checks of `starci app check` that read the WHOLE app from its root (app-relative paths over every tracked
 // file of both sides): one list of the rule modules of the app root, so scripts/hfs/check.mts runs them as one step.
-//   HFS_DEP_VERSION_SKEW (R14, deps.mts), the monorepo shape
+//   HFS_DEP_VERSION_SKEW (`dep-version-skew`, deps.mts), the monorepo shape
 //   (HFS_MONO_*, monorepo.mts), the one ops cli app and the client clis (BE_CLI_REQUIRED, BE_CLI_CLIENT, cli.mts),
-//   FE_GRAPHQL_CONTRACT (R113, fe-contract-documents.mts), HFS_CI_MISSING_CANON (R13, pipeline.mts),
-//   BE_TEST_TOPOLOGY (R47, test-topology.mts), the app front-end
-//   tree (FE_WIRE_GENERATED, FE_I18N_PLACEMENT, frontend-tree.mts), HFS_STACKS_SHAPE (R10, stacks.mts) and the root seed data
-//   (HFS_SEED_*: R375, seeds.mts), the nivoos packages a project declares (HFS_NIVOOS_*: R436, nivoos.mts) its docs sites (HFS_DOCS_SITE_*: R452, docs-sites.mts), its databases (DB_DATABASES_*, DB_ENV_KEY_*, R454, databases.mts) and the COPY set of every image (HFS_IMAGE_INPUT_MISSING: R461, image-inputs.mts). A rule of one side runs only when the project declares that side, and a rule that joins the two (the fe wire
+//   FE_GRAPHQL_CONTRACT (`fe-graphql-contract`, fe-contract-documents.mts), HFS_CI_LINT_GATE_MISSING (`ci-lint-gate-missing`, pipeline.mts),
+//   BE_TEST_TOPOLOGY (`be-test-topology`, test-topology.mts), the app front-end
+//   tree (FE_WIRE_GENERATED, FE_I18N_PLACEMENT, frontend-tree.mts), HFS_STACKS_SHAPE (`stacks-shape`, stacks.mts) and the root seed data
+//   (HFS_SEED_*: `seeds-shape`, seeds.mts), the nivoos packages a project declares (HFS_NIVOOS_*: `nivoos-package-missing`, nivoos.mts) its docs sites (HFS_DOCS_SITE_*: `docs-site-undeclared`, docs-sites.mts), its databases (DB_DATABASES_*, DB_ENV_KEY_*, `db-databases-missing`, databases.mts) and the COPY set of every image (HFS_IMAGE_INPUT_MISSING: `image-input-missing`, image-inputs.mts). A rule of one side runs only when the project declares that side, and a rule that joins the two (the fe wire
 //   generated from the be contract, the fe GraphQL documents against it) only when it declares both (contexts/project/shape/project.yaml, project-sides.mts).
 import { cliFindings } from './cli.mjs';
 import { sideDeclared } from '../project-sides.mjs';

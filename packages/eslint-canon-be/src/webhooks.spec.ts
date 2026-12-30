@@ -1,5 +1,5 @@
 /**
- * Twin tests for the webhook kind (R182 `BE_WEBHOOK_SHAPE`, R183 `BE_WEBHOOK_UNVERIFIED`).
+ * Twin tests for the webhook kind (`be-webhook-shape` `BE_WEBHOOK_SHAPE`, `be-webhook-unverified` `BE_WEBHOOK_UNVERIFIED`).
  *
  *   node --test src/webhooks.spec.ts
  */

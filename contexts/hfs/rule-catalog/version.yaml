@@ -14,7 +14,7 @@ data:
   # (`at`) that emits one of the rule's codes. scripts/checks/check-hfs-rules.mjs holds all of this to the packages, the
   # scripts and modules/core/failure-codes.yaml.
   #
-  # Every rule is an error, except the warning-level codes a law names (R389 STACKS_BASE_PORT_UNDECLARED). There is no baseline, allowlist or suppression file for a product. The runtime gate
+  # Every rule is an error, except the warning-level codes a law names (`stacks-base-port-undeclared` STACKS_BASE_PORT_UNDECLARED). There is no baseline, allowlist or suppression file for a product. The runtime gate
   # (the StarCi runtime repository judged by knowledge/hfs/runtime-slots.yaml) has exactly one, the shrink-only sections of
   # modules/kernel/allowlist.yaml, held by RT_ALLOWLIST_SPRAWL. Codes are quoted: the failure-code
   # scanner reads this file as an emitter of every code it names.

@@ -14,5 +14,5 @@ rows:
     then: "the head declares the scheme, the operation states it; a public one (`security: []`) carries `x-public-reason`"
   - { when: its documentation, then: "`summary` and `description` may stand on it; it is text for developers, no copy" }
 why: A stable name, named types and one shape of error and page let a client use it without reading the code.
-held: [ "rest-contract: R396" ]
+held: [ "rest-contract: `be-rest-operation-id`" ]
 see: [ code/be/messages/not-display-text, code/be/transport/rest-caller ]

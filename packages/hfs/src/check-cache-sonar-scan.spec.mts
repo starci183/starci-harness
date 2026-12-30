@@ -1,4 +1,4 @@
-// R386: a whole `starci app check` runs the app's CI sonar job against the server: the scanner with the app's own properties, the quality gate the
+// `ci-parity-sonar-scan-failed`: a whole `starci app check` runs the app's CI sonar job against the server: the scanner with the app's own properties, the quality gate the
 // server holds for the project, a scanner failure or a red gate an error, an unavailable token, server or permission a warning and never a green. The server is a
 // double over fetch; the scanner is a double over the heavy command port.
 import test from 'node:test';

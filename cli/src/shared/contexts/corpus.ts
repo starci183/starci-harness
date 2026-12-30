@@ -8,7 +8,7 @@ import type { Truth } from "../truth-tree.js"
 /** One piece of the corpus: a Markdown section or a yaml entry, named by the anchor a worker cites. */
 export interface Chunk {
     /**
-     * The stable anchor id: an explicit anchor (`tabs.choose`), a rule id (`R12`, `DNA-CORE-LABEL-OUTSIDE`), else the fallback `<path>#<heading slug or yaml key>`. Unique over the corpus (`contexts anchor` judges it).
+     * The stable anchor id: an explicit anchor (`tabs.choose`), a rule id (`e2e-in-automatic-gate`, `DNA-CORE-LABEL-OUTSIDE`), else the fallback `<path>#<heading slug or yaml key>`. Unique over the corpus (`contexts anchor` judges it).
      */
     readonly anchor: string
     /** The other forms the chunk resolves by: the fallback beside an explicit or rule id, a rule id beside an explicit anchor. */

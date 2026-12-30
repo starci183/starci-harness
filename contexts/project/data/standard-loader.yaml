@@ -9,4 +9,4 @@ do:
 never:
   - "Remove a row."
   - "For a set with `completeness: ext:<check>`: read anything (it is the project's)."
-held: [R435]
+held: [hfs/rule/stack/stack-seed-standard-unreadable]

@@ -4,7 +4,7 @@ import { isProductSource } from "./shared/scope.ts"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 import type { Node } from "./lib/types.ts"
 /**
- * The illustration asset-slot law (HFS R339 `FE_ILLUSTRATION_ASSET_SLOT_MISSING`): every `Illustration` stays tied to the asset workflow's request.
+ * The illustration asset-slot law (HFS `fe-illustration-asset-slot-missing` `FE_ILLUSTRATION_ASSET_SLOT_MISSING`): every `Illustration` stays tied to the asset workflow's request.
  *
  * WHAT IT READS. `assetSlot` on every `Illustration` element (`Illustration` or `<ns>.Illustration`); a spread attribute may carry it, so an
  * element with a spread is not judged.
@@ -66,7 +66,7 @@ const namesNothing = (attribute: TSESTree.JSXAttribute): boolean => {
 export const illustrationAssetSlotRequired: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R339: every Grammar Illustration names its asset slot (assetSlot), tying the rendered art to the asset workflow's request." },
+    docs: { description: "`fe-illustration-asset-slot-missing`: every Grammar Illustration names its asset slot (assetSlot), tying the rendered art to the asset workflow's request." },
     schema: [],
     messages: {
       missing:
@@ -91,7 +91,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "illustration-asset-slot-required": illustrationAssetSlotRequired,
 }
 
-defineFamilyRules({ "illustration-asset-slot-required": illustrationAssetSlotRequired }, "contexts/hfs/rule/fe-ui/R339.yaml")
+defineFamilyRules({ "illustration-asset-slot-required": illustrationAssetSlotRequired }, "contexts/hfs/rule/fe-ui/fe-illustration-asset-slot-missing.yaml")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

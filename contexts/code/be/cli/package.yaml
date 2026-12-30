@@ -9,4 +9,4 @@ rows:
       A missing or unexpected file, a tarball that differs from the pack result or a version mismatch fails the build. The server offers the same tarball, its version and SHA-256.
   - { when: registry delivery, then: "`npm run build:<app>` compiles the closure of `main.ts` into `be/apps/<app>/dist/`; `npm pack`, `npm publish` from there" }
 why: The harness publishes no app package, so its dependency list and publication are held by review.
-held: [R397]
+held: [hfs/rule/be-door/be-cli-client]

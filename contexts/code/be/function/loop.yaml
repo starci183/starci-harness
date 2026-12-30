@@ -3,4 +3,4 @@ rows:
   - { when: the loop polls without end (`for (;;)`), then: "yes, this one only" }
   - { when: the steps do not depend on each other, then: "no: `Promise.all`" }
   - { when: they must run in order, then: "no: `eachInOrder` of `platform/primitives`" }
-held: [ "no-await-in-loop: R235" ]
+held: [ "no-await-in-loop: `scan-smell`" ]

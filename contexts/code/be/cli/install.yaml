@@ -8,4 +8,4 @@ rows:
   - { when: status, then: "`<bin> status` says whether it is set up and connected, in the user's language" }
   - { when: registry publishing, then: "`npm pack --dry-run` and `npm publish --dry-run` in the lane; the publish and the npm account are the owner's" }
 why: A package that needs the monorepo, or a doc teaching three ways, breaks on the customer's machine.
-held: [review, R397]
+held: [review, hfs/rule/be-door/be-cli-client]

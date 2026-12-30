@@ -1,5 +1,5 @@
 /**
- * `starci/breakpoint-scale` (HFS R61 `FE_STYLE_TOKEN_ONLY`): a width breakpoint in `@media` comes from the grammar's
+ * `starci/breakpoint-scale` (HFS `fe-style-token-only` `FE_STYLE_TOKEN_ONLY`): a width breakpoint in `@media` comes from the grammar's
  * scale (`lib/vocabulary.generated.ts` `BREAKPOINTS`, read from the grammar's own media queries).
  *
  * A breakpoint of 700px next to the grammar's 48rem makes two layouts that change at different widths on one page.

@@ -1,5 +1,5 @@
 // proves: BE_DI_RING
-// R401: the boot proof's worker scans the registered root for provider rings before it compiles, and names each one.
+// `be-di-ring`: the boot proof's worker scans the registered root for provider rings before it compiles, and names each one.
 //
 // What the real Nest does with each fixture (Nest 11.2.5, Test.createTestingModule({ imports: [AppModule] }).compile() with no scan, under a
 // 10 s timer, run by hand, not in CI):
@@ -9,7 +9,7 @@
 //   - the ring of two below: CircularDependencyException, `A circular dependency has been detected inside "Second". Please, make sure that
 //     each side of a bidirectional relationships are decorated with "forwardRef()"...` (the boot proof's `circular DI dependency`);
 //   - a ring closed by one forwardRef edge compiles and injects the real instances, whatever its length (two, three), through a class, a
-//     `useExisting` alias or a factory: Nest defers that edge, so it is no ring here, and R85 `no-forward-ref` refuses the forwardRef itself.
+//     `useExisting` alias or a factory: Nest defers that edge, so it is no ring here, and `be-raw-inject` `no-forward-ref` refuses the forwardRef itself.
 import test, { after } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -120,7 +120,7 @@ test('BE_DI_RING: a ring of factories is named by its inject entries', t => {
   assert.match(report.findings[0]!.message, /provider ring "first" -> "second" -> "first" .*injects "second" by useFactory inject\[0\]/u);
 });
 
-test('BE_DI_RING: a ring that one forwardRef closes is no finding of this rule (Nest defers that edge; R85 refuses forwardRef)', t => {
+test('BE_DI_RING: a ring that one forwardRef closes is no finding of this rule (Nest defers that edge; `be-raw-inject` refuses forwardRef)', t => {
   const source = `import { Inject, Injectable, Module, forwardRef } from '@nestjs/common';
 @Injectable() export class Third { constructor(@Inject(forwardRef(() => First)) readonly first: unknown) {} }
 @Injectable() export class Second { constructor(readonly third: Third) {} }

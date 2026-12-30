@@ -1,4 +1,4 @@
-// proves: HFS_CI_MISSING_CANON
+// proves: HFS_CI_LINT_GATE_MISSING
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -32,9 +32,9 @@ test('canonical lint stays required through the exact example runner', (t) => {
     PREFIX.replace('--run . --', '--run other-app --') + 'npm run lint',
     PREFIX.replace('--run . --', '--run .') + 'npm run lint',
   ]) {
-    assert.deepEqual(findings(command).map((finding) => finding.code), ['HFS_CI_MISSING_CANON'], command);
+    assert.deepEqual(findings(command).map((finding) => finding.code), ['HFS_CI_LINT_GATE_MISSING'], command);
   }
   fs.writeFileSync(path.join(directory, 'hfs.json'), JSON.stringify({ kind: 'app' }));
   assert.deepEqual(findings('npm run lint'), [], 'the ordinary npm run lint remains accepted');
-  assert.deepEqual(findings(PREFIX + 'npm run lint').map((finding) => finding.code), ['HFS_CI_MISSING_CANON'], 'ordinary apps gain no example runner exemption');
+  assert.deepEqual(findings(PREFIX + 'npm run lint').map((finding) => finding.code), ['HFS_CI_LINT_GATE_MISSING'], 'ordinary apps gain no example runner exemption');
 });

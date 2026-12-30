@@ -1,6 +1,6 @@
 // hfs-tree.mjs - the facts about the work tree that `git ls-files` cannot show: directories with no file below them, sibling
 // directories one typo apart (a renamed structure whose old copy was never removed), and entries git neither tracks nor
-// ignores. hfs-check.mjs turns these facts into HFS_EMPTY_DIR, HFS_GHOST_TREE and HFS_UNTRACKED_ROOT_ENTRY findings (R03).
+// ignores. hfs-check.mjs turns these facts into HFS_EMPTY_DIR, HFS_GHOST_TREE and HFS_UNTRACKED_ROOT_ENTRY findings (`untracked-root-entry`).
 // Read-only: it walks the file system and asks git, nothing else.
 import fs from 'node:fs';
 import path from 'node:path';

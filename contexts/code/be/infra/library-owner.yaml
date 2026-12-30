@@ -13,5 +13,5 @@ rows:
       with no key of the environment when it needs none"
   - { when: any other dependency outside the allowed framework and pure libraries, then: its one provider integration }
 why: A library used in two places has two configurations, two ways to fail and two upgrades.
-held: [ "infra-import-owner: R90", "third-party-import-owner: R279" ]
+held: [ "infra-import-owner: `be-infra-owner`", "third-party-import-owner: `be-third-party-owner`" ]
 see: [ code/be/infra/package-glue, code/be/infra/no-library ]

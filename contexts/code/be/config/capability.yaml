@@ -3,4 +3,4 @@ answer: "`<c>.config.ts` exports `parse<C>Config(env: EnvSource): <C>Options`, a
   isGlobal: true, ...options.x })`; the token of the options is the `optionsInjectionToken` of the module, and a class reads them with
   `@Inject<C>Options()`. No central file knows every provider."
 why: A central file imports a type of everybody and grows without an owner.
-held: [ "config-parsed-in-main: R43", "infra-needs-injector: R85" ]
+held: [ "config-parsed-in-main: `be-config-owner`", "infra-needs-injector: `be-raw-inject`" ]

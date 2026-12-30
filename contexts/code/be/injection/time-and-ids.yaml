@@ -8,4 +8,4 @@ rows:
   - when: a root package whose host cannot hand them over
     then: 'one file declared in its manifest, `"starci": { "runtime": { "name", "file" } }`, may build them; every other file gets them injected'
 why: Only what is injected can be set to a chosen moment in a spec.
-held: [ "no-ambient-clock: R79", "no-ambient-id: R142" ]
+held: [ "no-ambient-clock: `be-ambient-clock`", "no-ambient-id: be-ambient-id" ]

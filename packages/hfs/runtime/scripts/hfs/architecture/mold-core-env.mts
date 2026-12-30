@@ -3,7 +3,7 @@ import { isName, bare, isDeclarationPath, keyText, specifierOf, textOfLiteral, t
 import { inDatabaseCapability, inTestWorld, ownerNameOf } from './mold-core-data.mjs';
 
 /**
- * Who may read the process environment and import a config library (R43), and which files and imports may hold SQL text (R334):
+ * Who may read the process environment and import a config library (`be-config-owner`), and which files and imports may hold SQL text (`be-persistence-no-raw-sql`):
  * judged by where the file sits.
  */
 const PROCESS_MODULES: ReadonlySet<string> = new Set(['process', 'node:process']);
@@ -174,7 +174,7 @@ const noDirectEnvRead: Mold = {
   },
 };
 
-// -- R334: where SQL text may live -----------------------------------------------------------------
+// -- `be-persistence-no-raw-sql`: where SQL text may live -----------------------------------------------------------------
 
 const SQL_TEXT_NAMES: ReadonlySet<string> = new Set(['sql', 'ident', 'SqlText', 'SqlIdent']);
 

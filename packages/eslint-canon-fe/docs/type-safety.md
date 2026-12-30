@@ -1,6 +1,6 @@
 # Type safety
 
-Law module: `type-safety.mjs`. Catalogue: R22 HFS_TS_STRICT, sub-check `FE_TYPE_ESCAPE`.
+Law module: `type-safety.mjs`. Catalogue: `ts-strict` HFS_TS_STRICT, sub-check `FE_TYPE_ESCAPE`.
 
 The compiler is told the truth or it is not told at all. The double cast, the plain assertion, the non-null assertion and `any` are the four spellings of "trust me". `as const`, `as unknown` and `satisfies` stay allowed. Specs are exempt: a test builds values the types forbid, because that is what it proves.
 

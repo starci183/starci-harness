@@ -10,5 +10,5 @@ rows:
   - { when: a cursor is not one of this list, then: "it is refused as invalid input" }
   - { when: the app has no code for cursors yet, then: "it stands once, in `platform/pagination`, written with the first list that pages" }
 why: Pages by offset shift while others write and cost more the deeper they go.
-held: [ "no-offset-pagination: R42, reads `find*` options and DTO names; review: `.offset()` of a query builder", "query-needs-limit: R69" ]
+held: [ "no-offset-pagination: `be-input-bounded`, reads `find*` options and DTO names; review: `.offset()` of a query builder", "query-needs-limit: `be-query-unbounded`" ]
 see: [ code/fe/data/load-more, code/fe/data/board, code/be/transport/openapi-operation ]

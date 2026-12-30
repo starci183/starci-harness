@@ -13,7 +13,7 @@ import type { TestContext } from "node:test"
 import type { SideDeclaration } from "../fixtures/app.ts"
 import { ruleNamed } from '../fixtures/rule-tester.ts';
 
-// R174, R175, R176 and R178 share three contexts: identity, order (with cart), and billing.
+// `be-context-owner`, `be-context-coupling`, `be-context-transaction` and `be-context-platform-tables` share three contexts: identity, order (with cart), and billing.
 // A connection is a context; a capability belongs to the connection its persistence arrays are registered on.
 const DATABASE = "src/modules/platform/database"
 const DOMAIN = "src/modules/domain"

@@ -1,4 +1,4 @@
-// gallery.mts - R395: every app source repository carries the screenshot gallery (contexts/media/gallery/app.yaml, contexts/media/gallery/explain-regions.yaml). The files are managed
+// gallery.mts - `app-gallery-missing`: every app source repository carries the screenshot gallery (contexts/media/gallery/app.yaml, contexts/media/gallery/explain-regions.yaml). The files are managed
 // (the managed templates render them, slot app.gallery); this rule judges the facts the gallery stands on, with the values of `ruleParams.gallery`:
 //   HFS_APP_GALLERY_MISSING        the gallery folder, or one of its managed files, is absent: run `starci app check` and apply what it shows;
 // and the explanation every page carries (`<pages>/<area>/<screen>/explain.md`, read from the work tree because the shots are never tracked):
@@ -199,7 +199,7 @@ function explainFindings(repoRoot: string, params: GalleryParams, inScope: (file
   return findings;
 }
 
-/** Findings of R395 at the app root. */
+/** Findings of `app-gallery-missing` at the app root. */
 export function appGalleryFindings({ repoRoot, repo, isRoot, inScope = () => true, manifest }: { repoRoot: string; repo: Repo; isRoot: boolean; all?: string[]; inScope?: (file: string) => boolean; manifest?: Parsed }) {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   const params = galleryParams(manifest);
@@ -216,7 +216,7 @@ export function appGalleryFindings({ repoRoot, repo, isRoot, inScope = () => tru
   const findings = [];
   const missing = files.filter((file) => readText(repoRoot, at(file)) === null);
   if (missing.length > 0) {
-    const how = base === null ? 'declare environments.dev/<stack>.local.basePort in .starcistacks/application-stacks.yaml (R389), then run `starci app check` and apply what it shows' : `write the files \`starci app check\` shows (the gallery serves on port ${port})`;
+    const how = base === null ? 'declare environments.dev/<stack>.local.basePort in .starcistacks/application-stacks.yaml (`stacks-base-port-undeclared`), then run `starci app check` and apply what it shows' : `write the files \`starci app check\` shows (the gallery serves on port ${port})`;
     findings.push(found('HFS_APP_GALLERY_MISSING', `${dir}/`, `the app has no gallery (missing ${missing.map(at).join(', ')}): every app source repository carries ${dir}/, ${screened ? `a Vite app that shows ${params.pages}/<area>/<page>/ (contexts/media/gallery/old-screens.yaml)` : 'the site that draws every shape live from the code (contexts/media/gallery/app.yaml)'}; ${how}`));
   }
   findings.push(...explainFindings(repoRoot, params, inScope));

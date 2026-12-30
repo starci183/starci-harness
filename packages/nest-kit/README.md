@@ -2,7 +2,7 @@
 
 The building blocks of a StarCi back end that no capability owns: the module definition and the class of a flow failure.
 
-Every module of a back end has a `<x>.module-definition.ts` (R295). Written with Nest's `ConfigurableModuleBuilder` it is either an inferred surface (a destructured export the lint on stated export types, R368, refuses) or a typed builder with a `Host` type and re-exports that two modules of the same shape make a clone (R21, `HFS_DUPLICATE_CODE`). This package states the types once, so the definition is one call.
+Every module of a back end has a `<x>.module-definition.ts` (`be-module-definition-missing`). Written with Nest's `ConfigurableModuleBuilder` it is either an inferred surface (a destructured export the lint on stated export types, `explicit-export-surface`, refuses) or a typed builder with a `Host` type and re-exports that two modules of the same shape make a clone (`duplicate-code`, `HFS_DUPLICATE_CODE`). This package states the types once, so the definition is one call.
 
 ```ts
 // platform/clock/clock.module-definition.ts: the representative module of a capability
@@ -25,7 +25,7 @@ export const { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN, OPTIONS_TYPE, ASYN
 
 ## Breaking a constructor cycle: `LazyRef`
 
-Two services that need each other cannot both take the other in their constructors. The one legal break (`contexts/code/be/injection/forbidden.yaml`, R85) is a lazy handle: never `ModuleRef`, a static holder, a module `let` or a forwarder, which `no-module-ref` and `no-shared-mutable-state` refuse.
+Two services that need each other cannot both take the other in their constructors. The one legal break (`contexts/code/be/injection/forbidden.yaml`, `be-raw-inject`) is a lazy handle: never `ModuleRef`, a static holder, a module `let` or a forwarder, which `no-module-ref` and `no-shared-mutable-state` refuse.
 
 ```ts
 // room-messages.service.ts: the side that closes the cycle

@@ -24,7 +24,7 @@ type GlobalErrorNoticeProps = {
 
 /**
  * The last-resort failure: the whole document, drawn here because this boundary replaces the layout that would have drawn it. The page inside it is the
- * app's one error page, `ErrorNotice` (R447), told that the frame is gone: only here it wears the server-error picture.
+ * app's one error page, `ErrorNotice` (`fe-state-page-not-shared`), told that the frame is gone: only here it wears the server-error picture.
  */
 export const GlobalErrorNotice = (props: GlobalErrorNoticeProps) => (
     <html lang={props.lang}>

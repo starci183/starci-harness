@@ -5,5 +5,5 @@ rows:
   - { when: the enum, then: '`OrdersLogEvent { ShipFailed = "orders.ship_failed" }`, each member documented' }
   - { when: "a `Secret`, a token, the body of a request, anything that names a person", then: never logged }
 why: A stable name can be searched and alerted on, and a cause keeps the stack.
-held: [ "no-interpolated-log-message: R40", "no-error-wording-as-log-identity: R40", "no-secret-in-log: R71" ]
+held: [ "no-interpolated-log-message: `be-logger-required`", "no-error-wording-as-log-identity: `be-logger-required`", "no-secret-in-log: `be-log-secret`" ]
 see: [ code/be/error/log ]

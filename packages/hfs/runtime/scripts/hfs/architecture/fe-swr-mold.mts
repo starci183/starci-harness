@@ -4,7 +4,7 @@ import { bare, wrapped } from './mold-core.mjs';
 import { fileCheck, isProductSource, referencesOf, walkNodes } from './mold-fe.mjs';
 
 /**
- * R285 `fe-swr-mold` (FE_SWR_OUTSIDE_FAMILY): the request hooks of SWR belong to the files the SWR family names. Who may use them
+ * `fe-swr-outside-family` `fe-swr-mold` (FE_SWR_OUTSIDE_FAMILY): the request hooks of SWR belong to the files the SWR family names. Who may use them
  * is judged by place; a namespace import is followed to the members read from it.
  */
 export const FE_SWR_OWNER_RULE_IDS = ['FE_SWR_OUTSIDE_FAMILY'];

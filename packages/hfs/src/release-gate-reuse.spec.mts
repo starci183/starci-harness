@@ -109,7 +109,7 @@ test('a green app-check row is the verdict of every row it covers: they run no c
     assert.deepEqual(row.reusedFrom, { gate: 'app-check', head: HEAD, command: appCheck.command, log: appCheck.log, logSha256: appCheck.logSha256 }, `${name} names the app-check run it stands on`);
     assert.equal(row.log, appCheck.log);
   }
-  for (const name of WORLD_ROWS) assert.equal(record.gates.some((row) => row.name === name), false, `${name} is no default row: a world layer runs on request only (R12)`);
+  for (const name of WORLD_ROWS) assert.equal(record.gates.some((row) => row.name === name), false, `${name} is no default row: a world layer runs on request only (\`e2e-in-automatic-gate\`)`);
   assert.equal(result.lines!.filter((line) => line.startsWith('REUSED ')).length, COVERED_ROWS.length);
   assert.equal(tagged(git), true, 'the annotated tag is created');
   assert.deepEqual(result.data!.reuses, COVERED_ROWS);
@@ -122,7 +122,7 @@ test('the printed plan says which rows reuse the app-check verdict and which run
   const text = result.lines!.join('\n');
   for (const name of COVERED_ROWS) assert.match(text, new RegExp(`^  ${name.padEnd(17)} .*\\[reuses the app-check verdict, runs no command`, 'mu'), name);
   assert.match(text, /^ {2}app-check\s+npx starci app check --env prod {2}\[runs: app check governs each of its own steps\]/mu);
-  for (const name of WORLD_ROWS) assert.doesNotMatch(text, new RegExp(`^  ${name} `, 'mu'), `${name} is no default row (R12)`);
+  for (const name of WORLD_ROWS) assert.doesNotMatch(text, new RegExp(`^  ${name} `, 'mu'), `${name} is no default row (\`e2e-in-automatic-gate\`)`);
   assert.match(text, /^ {2}db-drift\s+npx starci app db drift {2}\[runs as a plain child/mu);
   for (const name of ['typecheck', 'build-be', 'build-fe']) assert.match(text, new RegExp('^  ' + name + ' .*\\[runs, governed', 'mu'));
   assert.deepEqual(result.data!.reuses, COVERED_ROWS);
@@ -302,7 +302,7 @@ test('a custom release row cannot run manual suites directly or through an npm s
   for (const layer of ['integration', 'e2e', 'contract']) {
     for (const command of [['npm', 'run', 'test:' + layer], ['npx', 'starci', 'test', layer], ['npm', 'run', 'quick'], ['npm', 'run', '--prefix', '.', 'quick'], ['npm', '--silent', 'exec', '--', 'starci', 'test', layer]]) {
       const result = normalizeRelease({ gates: [{ name: 'custom', command }] }, { quick: 'npm run probe', preprobe: 'starci test ' + layer, probe: 'echo ok' });
-      assert.match(result.problems?.join(' ') ?? '', /release\.gates.*R12/u);
+      assert.match(result.problems?.join(' ') ?? '', /release\.gates.*e2e-in-automatic-gate/u);
     }
   }
 });
@@ -316,7 +316,7 @@ test('a release alias follows workspace scripts and their lifecycle from the app
   const check = (command: string[]) => normalizeRelease({ gates: [{ name: 'custom', command }] },
     { quick: 'echo root', verify: 'npm --prefix packages/sdk run quick' }, {}, { root });
   for (const command of [['npm', 'run', 'verify'], ['npm', 'run', 'quick', '-w', 'sdk'], ['npm', '--prefix=packages/sdk', 'run', 'quick']]) {
-    assert.match(check(command).problems?.join(' ') ?? '', /release\.gates.*R12/u);
+    assert.match(check(command).problems?.join(' ') ?? '', /release\.gates.*e2e-in-automatic-gate/u);
   }
   assert.ok(check(['npm', 'run', '--prefix', '.', 'quick']).config);
   assert.ok(check(['npm', 'run', 'safe', '--workspace=sdk']).config);

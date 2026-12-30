@@ -6,7 +6,7 @@ import { judgedPackagePaths, judgedPaths } from './mold-sources.mjs';
 import type { TypeContext } from './type-context.mjs';
 
 /**
- * R47 `unit-test-colocated` (BE_TEST_TOPOLOGY). Every unit-tested subject (`ruleParams.be.unitRoles`) has its
+ * `be-test-topology` `unit-test-colocated` (BE_TEST_TOPOLOGY). Every unit-tested subject (`ruleParams.be.unitRoles`) has its
  * `<name>.<role>.spec.ts` beside it, every unit spec sits beside the logic it tests, and the only spec kinds are `spec`,
  * `e2e-spec`, `integration-spec` and `contract-spec`. The check reads paths only, over the files of the side tree.
  */

@@ -5,4 +5,4 @@ rows:
       may name it again; a fresh database that lacks it is refused (`DB_SHARED_BOOTSTRAP_MISSING`)
   - { when: "it is a trusted one (`pgcrypto`, `pg_trgm`, `uuid-ossp`, `unaccent`)", then: a migration may make it }
   - { when: any other, then: "refused: `DB_EXTENSION_ALLOWED`" }
-held: [ "db-config-ext: R259" ]
+held: [ "db-config-ext: `db-extension-allowed`" ]

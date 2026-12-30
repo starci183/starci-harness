@@ -6,4 +6,4 @@ rows:
     then: "asks each required dependency within a time limit and answers unavailable when one fails: the primary database and every integration that adds
       its probe to `REQUIRED_PROBES` of `platform/http-security` at boot"
 why: A living process may be unable to serve; two signals tell a restart from holding traffic back.
-held: [ "ready-real: R262", "health-signals: R262" ]
+held: [ "ready-real: `be-ready-real`", "health-signals: `be-ready-real`" ]

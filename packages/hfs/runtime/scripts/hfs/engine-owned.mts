@@ -1,6 +1,6 @@
 // The engine-owned database objects of an app (hfs.json sides.be.engineOwned): one capability owns a fixed set of tables, every
-// partition of one of them (`<parent>_<entity>`) and every view matching one prefix pattern (`v_*`). R35, R86 and `app db drift`
-// (R333) read the same declaration through these helpers, so what counts as the engine's is decided in one place.
+// partition of one of them (`<parent>_<entity>`) and every view matching one prefix pattern (`v_*`). `be-schema-owner`, `be-sql-table-owner` and `app db drift`
+// (`be-entity-schema-drift`) read the same declaration through these helpers, so what counts as the engine's is decided in one place.
 import { isPlainObject } from '../../engine/plain-object.mjs';
 
 /** The declaration: the owning capability folder name, its base tables, the table whose partitions it owns, the view prefix pattern and the manifest of declared entities (relative to the app root). */

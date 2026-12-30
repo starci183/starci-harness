@@ -5,5 +5,5 @@ rows:
   - { when: "a required environment value is missing when `modules/config` is read", then: "throw: there is no default (`code/be/config/default`)" }
   - { when: a part is rendered outside its owner, then: throw }
 why: A silent fallback ships a broken screen that looks working; a throw lands in a boundary or a toast where it is seen.
-held: ["no-hardcoded-endpoint-fallback: R49", "no-empty-catch: R65", "no-console: R65"]
+held: ["no-hardcoded-endpoint-fallback: `fe-env-owner`", "no-empty-catch: `fe-size-and-state-budget`", "no-console: `fe-size-and-state-budget`"]
 see: [code/shared/loosening/no-suppression, code/be/config/default]

@@ -1,4 +1,4 @@
-/** Spacing is the Grammar's: an app class string carries no padding, margin, gap or space utility (R350). */
+/** Spacing is the Grammar's: an app class string carries no padding, margin, gap or space utility (`fe-spacing-utility`). */
 // proves: FE_SPACING_UTILITY
 import assert from "node:assert/strict"
 import test from "node:test"
@@ -23,7 +23,7 @@ test("a utility is read past its variants and importance, and only the spacing f
   assert.deepEqual(spacingUtilities("my-4 my-px my-auto my-[12px] my-(--gap)"), ["my-4", "my-px", "my-auto", "my-[12px]", "my-(--gap)"])
 })
 
-test("R350: an app writes no padding, margin, gap or space utility, arbitrary values included", () => {
+test("`fe-spacing-utility`: an app writes no padding, margin, gap or space utility, arbitrary values included", () => {
   assert.doesNotThrow(() => tester.run("no-spacing-utility", noSpacingUtility, {
     valid: [
       { filename: BLOCK, code: "const C = \"flex min-w-0 flex-1 items-center\"" },

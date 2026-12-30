@@ -8,5 +8,5 @@ rows:
   - when: "`DatabaseModule` and the index of `platform/database`"
     then: "never name it: that closes a cycle that fails at boot with `InjectEntityManagerOf is not a function`"
 why: It is the one platform file that knows the capabilities, so that knowledge meets in one place.
-held: [ "tier-direction: R26", "owner-export-bypass: R30", "import-owner-entry: R30", "owner-cycle: R27" ]
+held: [ "tier-direction: `be-tier-direction`", "owner-export-bypass: `be-public-surface`", "import-owner-entry: `be-public-surface`", "owner-cycle: `arch-owner-cycle`" ]
 see: [ code/be/persistence/connect ]

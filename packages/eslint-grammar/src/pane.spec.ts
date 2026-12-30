@@ -1,5 +1,5 @@
 /**
- * Twin tests for the pane laws (R345 to R348): a PaneGrid holds Panes, a Pane holds PaneSections, a section's outermost
+ * Twin tests for the pane laws (`fe-pane-grid-child-not-pane`, `fe-pane-child-not-section`, `fe-pane-section-padding`, `fe-pane-grid-frame`): a PaneGrid holds Panes, a Pane holds PaneSections, a section's outermost
  * elements carry no padding or margin utility, and a PaneGrid stands in `Page chrome="panes"` or in a Pane.
  *
  *   node --test src/pane.spec.ts
@@ -30,7 +30,7 @@ test("the law publishes four rules, each an error, each with its failure code", 
   assert.equal(why["pane-grid-page"]?.code, "FE_PANE_GRID_FRAME")
 })
 
-test("R345: a PaneGrid child is a Pane element", () => {
+test("`fe-pane-grid-child-not-pane`: a PaneGrid child is a Pane element", () => {
   slotTester().run("pane-grid-children", paneGridChildren, {
     valid: [
       { filename: BLOCK, code: IMPORTS + "export const A = () => <PaneGrid areas={{ base: [\"a b\"] }}><Pane area=\"a\"><PaneSection><SearchField /></PaneSection></Pane><Pane area=\"b\" /></PaneGrid>" },
@@ -70,7 +70,7 @@ test("R345: a PaneGrid child is a Pane element", () => {
   })
 })
 
-test("R346: a Pane holds PaneSections or one PaneGrid", () => {
+test("`fe-pane-child-not-section`: a Pane holds PaneSections or one PaneGrid", () => {
   slotTester().run("pane-children", paneChildren, {
     valid: [
       { filename: BLOCK, code: IMPORTS + "export const A = () => <Pane area=\"a\"><PaneSection><SearchField /></PaneSection><PaneSection grow scroll={{ label: \"x\" }}><div /></PaneSection></Pane>" },
@@ -99,7 +99,7 @@ test("R346: a Pane holds PaneSections or one PaneGrid", () => {
   })
 })
 
-test("R347: a PaneSection's outermost elements carry no padding or margin utility", () => {
+test("`fe-pane-section-padding`: a PaneSection's outermost elements carry no padding or margin utility", () => {
   slotTester().run("no-pane-section-padding", noPaneSectionPadding, {
     valid: [
       { filename: BLOCK, code: IMPORTS + "export const A = () => <PaneSection><SearchField /></PaneSection>" },
@@ -149,7 +149,7 @@ test("R347: a PaneSection's outermost elements carry no padding or margin utilit
   })
 })
 
-test("R348: a PaneGrid stands in Page chrome=\"panes\" or in a Pane, and Page chrome=\"panes\" holds one written PaneGrid element", () => {
+test("`fe-pane-grid-frame`: a PaneGrid stands in Page chrome=\"panes\" or in a Pane, and Page chrome=\"panes\" holds one written PaneGrid element", () => {
   slotTester().run("pane-grid-page", paneGridPage, {
     valid: [
       { filename: BLOCK, code: IMPORTS + "export const A = () => <Page chrome=\"panes\" header={{ title: \"x\" }}><PaneGrid areas={{ base: [\"a\"] }}><Pane area=\"a\" /></PaneGrid></Page>" },

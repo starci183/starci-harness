@@ -2,8 +2,8 @@ ask: What does slot app.ext hold?
 data:
   order: 570
   profiles: [app]
-  # R381: ext/manifest.json declares HFS rules and programs separately from lint rules.
-  # R103 refuses undeclared programs in all program folders. R402 runs the declared ones.
+  # `ext-invalid`: ext/manifest.json declares HFS rules and programs separately from lint rules.
+  # `repo-local-check` refuses undeclared programs in all program folders. `project-check-failed` runs the declared ones.
   path: "ext/"
   presence: optional
   tracked: tracked

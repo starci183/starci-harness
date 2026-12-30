@@ -7,4 +7,4 @@ rows:
       category, `boxes` box)"
   - { when: every foreign key, then: "has an index, a primary key or a unique constraint that starts with its columns" }
 why: Without the index every delete of the parent and every join becomes a scan.
-held: [ "db-key-shape: R431, reads only `db/migrations`; an index a later migration drops still counts" ]
+held: [ "db-key-shape: `db-primary-key-shape`, reads only `db/migrations`; an index a later migration drops still counts" ]

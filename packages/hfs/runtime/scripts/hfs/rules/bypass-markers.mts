@@ -1,4 +1,4 @@
-// bypass-markers.mts - HFS_BYPASS_MARKER (R303): a product repository holds no bypass of a check. Whatever makes a check pass without
+// bypass-markers.mts - HFS_BYPASS_MARKER (`bypass-marker`): a product repository holds no bypass of a check. Whatever makes a check pass without
 // satisfying it is refused wherever it is written (a bypass is always red):
 //   - an inline disable of any tool (eslint, stylelint, tslint, prettier, biome), a type-check escape (the ts-ignore, ts-expect-error and
 //     ts-nocheck directives), a Sonar exclusion comment, an istanbul / c8 / v8 coverage ignore;
@@ -12,8 +12,8 @@
 // `starci app check --staged` reads the staged bypass markers with the same table (scripts/lib/bypass-markers.mts). The ignore and
 // exclude lists of a managed config are the managed-file drift's (HFS_MANAGED_FILE_DRIFT).
 // One marker reaches one rule (contexts/lane/lint/one-check.yaml): a suppression comment and a skipped or focused test in a TypeScript source
-// file are the canon lint's (R18 no-inline-suppression / no-inline-lint-config, R48 spec-no-skip); a rule switched off in a managed eslint or stylelint
-// config is the managed-file drift's (R17); a strictness option of a side's tsconfig.json is R22's; a lint-suppression file is R104's.
+// file are the canon lint's (`inline-suppression` no-inline-suppression / no-inline-lint-config, `be-spec-quality` spec-no-skip); a rule switched off in a managed eslint or stylelint
+// config is the managed-file drift's (`rule-off-without-replacement`); a strictness option of a side's tsconfig.json is `ts-strict`'s; a lint-suppression file is `lint-suppression-file`'s.
 import fs from 'node:fs';
 import { parseYaml } from '../../../engine/yaml.mjs';
 import { found, readText } from './read.mjs';
@@ -38,7 +38,7 @@ const DISABLE_DIRECTIVES = new Set([
   ['@ts', '-nocheck'].join(''),
   ['@ts', '-expect-error'].join(''),
 ]);
-/** The managed one-line lint configs (R17) and the side tsconfig files (R22): their relaxations are those rules' findings. */
+/** The managed one-line lint configs (`rule-off-without-replacement`) and the side tsconfig files (`ts-strict`): their relaxations are those rules' findings. */
 const MANAGED_LINT_CONFIG = /(?:^|\/)(?:eslint|stylelint)\.config\.mjs$/;
 const SIDE_TSCONFIG = /^(?:be|fe)\/tsconfig\.json$/;
 const LINT_SUPPRESSION_FILE = /(?:^|\/)eslint[.-]suppressions[^/]*$/;
@@ -51,7 +51,7 @@ const ownedElsewhere = (entry: Parsed): boolean => (entry.kind === 'rule-off' &&
 /**
  * The markers of one product file this rule owns: every marker, including inline disable and type-escape directives in TypeScript source
  * (eslint-disable, stylelint-disable, @ts-ignore, @ts-nocheck, @ts-expect-error), less the test markers of a TypeScript source file,
- * which the canon lint owns (R48). The tree rule and the staged guard (managed/hygiene.mts) both read a file through it.
+ * which the canon lint owns (`be-spec-quality`). The tree rule and the staged guard (managed/hygiene.mts) both read a file through it.
  */
 export const productBypassHits = (file: string, text: string, idle: ReadonlySet<string>): Parsed[] => {
   const linted = LINTED_SOURCE.test(file);
@@ -81,7 +81,7 @@ const configFindings = ({ repoRoot, files }: { repoRoot: string; files: string[]
   .filter((entry: Parsed) => entry.kind !== 'bypass' && entry.kind !== 'truths' && !ownedElsewhere(entry))
   .map((entry: Parsed) => found(HFS_BYPASS_MARKER, entry.file, `${entry.file}:${entry.line} relaxes a gate (${findingLine(entry)}); a check is satisfied, never relaxed: restore the canon value`, { line: entry.line }));
 
-/** The findings of R303 over the tracked paths `files` of the repository at `repoRoot`. */
+/** The findings of `bypass-marker` over the tracked paths `files` of the repository at `repoRoot`. */
 export function bypassMarkerFindings({ repoRoot, files }: { repoRoot: string; files: string[] }) {
   const markers = markerFindings({ repoRoot, files });
   return markers.concat(configFindings({ repoRoot, files }));

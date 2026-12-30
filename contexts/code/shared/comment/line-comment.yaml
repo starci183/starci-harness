@@ -6,4 +6,4 @@ data: |
   // idempotent add, because a second row would violate the unique key on (order, sku)
   await manager.query(UPSERT_ORDER_LINE, [orderId, sku, quantity])
 why: The code already says what it does; the reason is the one thing a later reader cannot recover.
-held: ["placement and form (back end): R89", "review: front end"]
+held: ["placement and form (back end): `be-source-form`", "review: front end"]

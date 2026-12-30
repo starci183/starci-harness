@@ -4,4 +4,4 @@ answer: "An `UPDATE ... RETURNING` stays one statement of the builder, never a w
 rows:
   - { when: an insert, then: '`.returning("id")` in the string form; TypeORM ignores an array' }
   - { when: a join, then: 'the entity or the unqualified table; a dotted name (`innerJoin("public.x", ...)`) throws' }
-held: [ "no-raw-sql: R334" ]
+held: [ "no-raw-sql: `be-persistence-no-raw-sql`" ]

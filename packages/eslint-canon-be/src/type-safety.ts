@@ -1,5 +1,5 @@
 /**
- * The rules that hold the type-safety law (catalog R72 `BE_TYPE_ESCAPE` and the type-shape rows).
+ * The rules that hold the type-safety law (catalog `be-type-escape` `BE_TYPE_ESCAPE` and the type-shape rows).
  *
  * WHAT THE FACTORY BORROWS, SO THIS FILE DOES NOT REIMPLEMENT IT. `starciBeConfig` turns on, at `error`, in every file
  * of the repository and with no lane of exemption (a spec, a fixture and an e2e setup file get the same law):
@@ -9,9 +9,9 @@
  * rule: this canon writes no second copy of any of them, so the four house rules that once restated them
  * (`no-never-cast`, `no-non-null-assertion`, `no-double-cast`, `no-unguarded-unknown-cast`) are deleted.
  *
- * What is house-written is what the borrowed set does not cover: `Function` as a type and `eval` (R72), the inline
+ * What is house-written is what the borrowed set does not cover: `Function` as a type and `eval` (`be-type-escape`), the inline
  * parameter type and the inline object type in every other position (contexts/code/be/typing/shape.yaml), the const enum (contexts/code/be/typing/enum.yaml) and the
- * handler return type (R75).
+ * handler return type (`be-return-type`).
  *
  * The boolean-flag product is NOT among them, and that absence was tested rather than assumed: a rule was
  * written, measured against the reference backend and withdrawn because both of its real firings were wrong. It stays
@@ -228,7 +228,7 @@ export const noConstEnum: RuleModule = {
   },
 }
 
-// -- R72 -------------------------------------------------------------------------------------------
+// -- `be-type-escape` -------------------------------------------------------------------------------------------
 
 /** A global name (`Function`, `eval`) that no declaration of this file shadows. */
 const isGlobalName = (context: Context, node: Node, name: string): boolean => {
@@ -275,7 +275,7 @@ export const noFunctionOrEval: RuleModule = {
   },
 }
 
-// -- R75 -------------------------------------------------------------------------------------------
+// -- `be-return-type` -------------------------------------------------------------------------------------------
 
 const HANDLER_DECORATORS = new Set<string | null>(["Query", "Mutation", "Subscription", "ResolveField", "Get", "Post", "Put", "Patch", "Delete", "MessagePattern", "EventPattern", "Cron", "Interval"])
 const SURFACE_CLASS_DECORATORS = new Set<string | null>(["Injectable", "Resolver", "Controller"])

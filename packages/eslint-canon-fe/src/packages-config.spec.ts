@@ -86,7 +86,7 @@ test("the slots the project declares `lint: fe` join the .tsx files, each less t
   } finally { app.cleanup() }
 })
 
-test("a file of a declared front-end slot is linted by the front-end rules: the explicit surface (R368) judges it; undeclared, a plain .ts file there is not", () => {
+test("a file of a declared front-end slot is linted by the front-end rules: the explicit surface (`explicit-export-surface`) judges it; undeclared, a plain .ts file there is not", () => {
   const text = "export const total = (value: number) => value + 1\n"
   const app = appWith({ "src/views/total.ts": text })
   try {
@@ -125,7 +125,7 @@ test("a package view is the fe profile over the paths of the app root and carrie
   } finally { app.cleanup() }
 })
 
-test("a package's views declare the one result union its manifest names (starci.outcome); an ad-hoc union beside it is refused (R51)", () => {
+test("a package's views declare the one result union its manifest names (starci.outcome); an ad-hoc union beside it is refused (`fe-http-status-collapse`)", () => {
   const union = (name: string) => `/** A result. */\nexport type ${name} = { readonly ok: true; readonly value: string } | { readonly ok: false; readonly reason: string }\n`
   const declared = `${union("AgentResult")}${union("StepResult")}`
   const elsewhere = union("AgentResult")

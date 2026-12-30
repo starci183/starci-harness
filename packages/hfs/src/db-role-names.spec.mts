@@ -1,5 +1,5 @@
 // proves: DB_ROLE_NAME, DB_ROLE_NAME
-// R255, the standard-roles half: a migration names only the configured roles of its database and never creates a role. Judged through checkDatabase
+// `db-app-role`, the standard-roles half: a migration names only the configured roles of its database and never creates a role. Judged through checkDatabase
 // over real temporary repositories with made-up databases (shop, billing).
 import test from 'node:test';
 import assert from 'node:assert/strict';

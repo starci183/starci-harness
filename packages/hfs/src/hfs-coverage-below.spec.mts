@@ -256,7 +256,7 @@ test('HFS_COVERAGE_BELOW: the floor, the tiers and the business bar are test and
     fs.mkdirSync(path.join(context.repoRoot, '.starcistacks'), { recursive: true });
     fs.writeFileSync(path.join(context.repoRoot, '.starcistacks/application-stacks.yaml'), GATES_OFF(gate));
     const off = coverageBelowReport(context);
-    assert.deepEqual(off.findings, [], `${gate} declared off: no R273 finding`);
+    assert.deepEqual(off.findings, [], `${gate} declared off: no \`coverage-below\` finding`);
     assert.deepEqual(off.tiers, []);
     assert.match(off.off, new RegExp(`^${gate}: off \\(declared: `));
     assert.match(formatCoverageReport(off), /^coverage: (test|coverage): off \(declared: .*not counted as passed/);

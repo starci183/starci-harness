@@ -5,4 +5,4 @@ answer: >-
 rows:
   - { when: a root workspace package cannot import the outcome slot, then: 'it names its own one union in its `package.json`: `"starci": { "outcome": { "name", "file" } }`' }
 why: One vocabulary keeps a failure distinct from valid empty data.
-held: ["one-outcome-union: R51"]
+held: ["one-outcome-union: `fe-http-status-collapse`"]

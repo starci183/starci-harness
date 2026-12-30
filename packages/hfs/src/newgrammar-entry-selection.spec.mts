@@ -210,7 +210,7 @@ test(`architecture accepts the exported lock-layer order before the style entry 
 
   manifest.exports['./layers.css'] = './dist/common/layers.css';
   fs.writeFileSync(installed, JSON.stringify(manifest));
-  assert.deepEqual(checkGrammar(config, EMPTY_CONTEXT, sourceFinding), [], 'the exported lock-layer order is accepted beside the style entry (R61 globals-shape)');
+  assert.deepEqual(checkGrammar(config, EMPTY_CONTEXT, sourceFinding), [], 'the exported lock-layer order is accepted beside the style entry (`fe-style-token-only` globals-shape)');
 
   fs.writeFileSync(path.join(root, 'apps/web/src/app/globals.css'), `@import "${name}/layers.css";\n`);
   assert.deepEqual(checkGrammar(config, EMPTY_CONTEXT, sourceFinding).map(finding => finding.ruleId), ['ARCH_GRAMMAR_CONTRACT_INVALID'],

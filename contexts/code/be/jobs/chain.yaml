@@ -4,8 +4,8 @@ answer: A long flow is a chain of jobs. A job starts only from an outbox row wri
 why: A job exists exactly when the change was committed, and a chain never loses its next step.
 held:
   [
-    "outbox-write-tx: R152",
-    "job-next-declared: R403",
+    "outbox-write-tx: `be-outbox-write-tx`",
+    "job-next-declared: `be-job-next-declared`",
     "review: a call that enqueues a job `next` does not list is refused by the platform only when it runs"
   ]
 see: [ code/be/queues/producer ]

@@ -2,7 +2,7 @@ ask: What may be a direct child of a `Pane` or `PaneGrid`?
 answer: 'Of a `PaneGrid`: `Pane`s written there, also from a condition or a `.map`. Of a `Pane`: `PaneSection`s, one nested `PaneGrid` or the one `ChatFrame`
   of a chat. Never a raw element or a wrapper component, and the outermost element of a `PaneSection` has no padding or margin.'
 held:
-- 'starci-grammar/pane-grid-children: R345'
-- 'starci-grammar/pane-children: R346'
-- 'starci-grammar/no-pane-section-padding: R347'
+- 'starci-grammar/pane-grid-children: `fe-pane-grid-child-not-pane`'
+- 'starci-grammar/pane-children: `fe-pane-child-not-section`'
+- 'starci-grammar/no-pane-section-padding: `fe-pane-section-padding`'
 see: [grammar/rule/go/pane-grid.inset]

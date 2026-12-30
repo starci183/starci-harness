@@ -14,7 +14,7 @@ const OUTPUT_DELIMITER = 'BUILD_ARGS_OUTPUT_END';
 const ONE_LINE = /^[^\r\n]+$/u;
 
 function imageOf(config: DeployConfig, image: string | undefined): { service: string; buildArgs: BuildArgsBlock } {
-  // R294 holds that the services publishing one name build it the same way, so the first one speaks for all.
+  // `stacks-deploy-config-invalid` holds that the services publishing one name build it the same way, so the first one speaks for all.
   const found = Object.entries(config.images).find(([, entry]) => imageNameOf(entry) === image);
   if (!found) throw refusal('STACK_IMAGE_UNKNOWN', `no image of the deploy block is published as ${image} (an entry's image, else its app)`);
   return { service: found[0], buildArgs: buildTimeArgs(found[1]) };

@@ -1,4 +1,4 @@
-// failure-class.mts - BE_FAILURE_CLASS_BY_TEXT (R432): whether a failure is transient or permanent is decided by one judge only,
+// failure-class.mts - BE_FAILURE_CLASS_BY_TEXT (`be-failure-class-by-text`): whether a failure is transient or permanent is decided by one judge only,
 // `classifyFailure` of @starci/nest-kit, which reads an explicit `failureClass` the error carries first (contexts/code/be/resilience/failure-class.yaml).
 // App code that needs another class sets `failureClass` on the error it throws; it never matches the code or the message
 // of an error against the texts a dropped connection, a timeout or a lock conflict carries, since a second list drifts from the judge's and a
@@ -29,7 +29,7 @@ const isSource = (file: string): boolean => /^src\/.+\.[cm]?ts$/u.test(file) && 
 /** The text of one line without its `//` comment, and a line that only continues a block comment as empty. */
 const codeOf = (line: string): string => (/^\s*(?:\*|\/\*)/u.test(line) ? '' : line.replace(/(^|[^:"'`\\])\/\/.*$/u, '$1'));
 
-/** R432 findings of the back end's tracked files (`files` relative to the side folder `repoRoot`). */
+/** `be-failure-class-by-text` findings of the back end's tracked files (`files` relative to the side folder `repoRoot`). */
 export function failureClassFindings({ repoRoot, files }: { repoRoot: string; files: readonly string[] }): Finding[] {
   const findings: Finding[] = [];
   for (const file of files) {

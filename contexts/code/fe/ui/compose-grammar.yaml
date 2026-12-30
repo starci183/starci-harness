@@ -6,7 +6,7 @@ answer: >-
 rows:
   - { when: the grammar lacks a capability or has a defect, then: "it is fixed in the grammar and released before the app uses it; until then the screen records the gap" }
 why: Two apps from one grammar must come out the same; a visual choice left to an app is a fork.
-held: ["grammar-entry: R93", "vendor-primitive-has-named-owner: R93", "no-grammar-shim: R321", "no-native-form-control: R62",
-  "no-raw-structural-element (grammar)", "no-raw-media: R442", "single-commit-per-render: R319", "no-commit-in-collection-item: R319",
-  "control-height: R320", "navbar-control-size: R313-R317", "R318"]
+held: ["grammar-entry: `fe-vendor-boundary`", "vendor-primitive-has-named-owner: `fe-vendor-boundary`", "no-grammar-shim: `fe-grammar-shim`", "no-native-form-control: `fe-native-form-control`",
+  "no-raw-structural-element (grammar)", "no-raw-media: `fe-raw-media-element`", "single-commit-per-render: `fe-button-intent`", "no-commit-in-collection-item: `fe-button-intent`",
+  "control-height: `fe-control-height`", "navbar-control-size: `fe-app-shell-frame`, `fe-navbar-control-size`, `fe-navbar-cluster`, `fe-app-shell-bottom-tabs`, `fe-navbar-create`", "fe-nested-variant"]
 see: [grammar/token/button-variant]

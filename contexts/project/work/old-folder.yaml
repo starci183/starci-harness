@@ -18,5 +18,5 @@ never:
   - "an edit of a landed migration that names the folder in a comment: it is immutable"
   - >-
       an edit of a record under `.starcistacks/cache/` that names the folder: no finding comes from an old record, and the next full check drops it
-held: [R212]
+held: [hfs/rule/repo/starciwork-forbidden]
 see: [every-task]

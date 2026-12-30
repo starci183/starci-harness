@@ -78,7 +78,7 @@ export interface AppRef {
   package?: string;
   /** The command a client cli installs (hfs.json `bin`). */
   bin?: string;
-  /** True when a client cli ships one bundled file (hfs.json `bundle`, R397). */
+  /** True when a client cli ships one bundled file (hfs.json `bundle`, `be-cli-client`). */
   bundle?: boolean;
   /** The HTTP app that distributes this private CLI as a verified tarball. */
   archiveServer?: string;
@@ -121,13 +121,13 @@ export interface RepoView {
   sides?: Record<Side, RepoView>;
   /** The sides hfs.json declares (app view only, contexts/project/shape/project.yaml); a side outside it resolves to an empty view under `sides` and is never checked. */
   declaredSides?: readonly ProjectSide[];
-  /** The nivoos packages hfs.json declares (app view only, `sides.nivoos`, R436): packages/<name>/ of each is a slot app.nivoos-package, not an app.packages one. */
+  /** The nivoos packages hfs.json declares (app view only, `sides.nivoos`, `nivoos-package-missing`): packages/<name>/ of each is a slot app.nivoos-package, not an app.packages one. */
   nivoosPackages?: readonly NivoosPackage[];
   /** The workspace package folders hfs.json `publishes` (app view only): the platform's own published packages, exempt from HFS_NIVOOS_UNDECLARED. */
   publishes?: readonly string[];
-  /** The developer documentation sites hfs.json `docs.sites` declares (app view only, R452): docs/<site>/ of each is a slot app.docs-site. */
+  /** The developer documentation sites hfs.json `docs.sites` declares (app view only, `docs-site-undeclared`): docs/<site>/ of each is a slot app.docs-site. */
   docsSites?: readonly DocsSite[];
-  /** The databases hfs.json `databases` declares by name (app view only, R454): db/migrations/<name>/ of each is a slot app.db.migrations. */
+  /** The databases hfs.json `databases` declares by name (app view only, `db-databases-missing`): db/migrations/<name>/ of each is a slot app.db.migrations. */
   databases?: readonly DatabaseScope[];
   /** The desktop app hfs.json declares (app view only, `sides.desktop`): the Tauri shell at desktop/ that wraps a front-end app. */
   desktop?: DesktopDeclaration;
@@ -291,7 +291,7 @@ function sideDeclaration(manifest: SlotManifest, declaration: Parsed, name: stri
     patterns: Object.freeze([...(s.patterns ?? [])]), kinds: Object.freeze([...(s.kinds ?? [])]),
     backing: Object.freeze([...(s.backing ?? [])]),
     connections: Object.freeze((s.connections ?? []).map(connectionView)),
-    // The databases hfs.json `databases` names (R454): the be side checks (connection-map, context-map) read the one named injector's databases from its view.
+    // The databases hfs.json `databases` names (`db-databases-missing`): the be side checks (connection-map, context-map) read the one named injector's databases from its view.
     ...(name === 'be' ? { databases: Object.freeze(databasesOf(declaration)) } : {}),
     providers,
     reads: Object.freeze([...(s.reads ?? [])]),
@@ -308,7 +308,7 @@ function sideDeclaration(manifest: SlotManifest, declaration: Parsed, name: stri
   });
 }
 
-/** R334: an app's bare database function name must be a pg built-in the canon lists bare (ruleParams.be.dbFunctions); any other is schema.name. */
+/** `be-persistence-no-raw-sql`: an app's bare database function name must be a pg built-in the canon lists bare (ruleParams.be.dbFunctions); any other is schema.name. */
 function bareDbFunctionProblems(manifest: SlotManifest, be: Parsed): string[] {
   const builtins = new Set((manifest.ruleParams?.be?.dbFunctions ?? []).map((entry) => entry.name).filter((name) => !name.includes('.')));
   return (be?.dbFunctions ?? []).filter((entry: DbFunction) => !entry.name.includes('.') && !builtins.has(entry.name))
@@ -429,7 +429,7 @@ function createScopeResolver(manifest: SlotManifest, repo: RepoView): ScopeResol
     trackingOf,
     /** True only for a path a slot owns and requires to be committed. */
     isTracked: (p: string) => trackingOf(p) === 'tracked',
-    // The app's own database functions and SQL pass-through files (hfs.json sides.be.dbFunctions, sides.be.sqlPassThrough) join the canon's lists (R334).
+    // The app's own database functions and SQL pass-through files (hfs.json sides.be.dbFunctions, sides.be.sqlPassThrough) join the canon's lists (`be-persistence-no-raw-sql`).
     ruleParams: () => withDeclaredLists(ruleParams(manifest, profile), repo),
     allowedImports: (tier: string) => manifest.tiers[profile]?.[tier]?.mayImport ?? null,
   });

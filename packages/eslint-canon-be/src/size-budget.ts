@@ -1,5 +1,5 @@
 /**
- * The rules that hold the file size budget (catalog R20 `HFS_SIZE_GROWTH`, the file-level half).
+ * The rules that hold the file size budget (catalog `size-growth` `HFS_SIZE_GROWTH`, the file-level half).
  *
  * A source file has a hard-growth budget of `fileLines.hardGrowth` lines (`ruleParams.be.fileLines` of the
  * slot manifest, read through `settings.starci.hfs`, see `lib/hfs.mjs`). `file-size-growth` is the ratchet and fails only on a file that must not

@@ -1,5 +1,5 @@
 /**
- * Twin tests for the transport rules (HFS R50, R51, R52).
+ * Twin tests for the transport rules (HFS `fe-transport-owner`, `fe-http-status-collapse`, `fe-wire-generated`).
  *
  *   node --test src/transport.spec.ts
  *

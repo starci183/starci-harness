@@ -1,4 +1,4 @@
-/** The sides a project declares (contexts/project/shape/project.yaml): hfs.json `sides` is any non-empty subset of be, fe and packages; R399 holds the tree and the stack declaration to it. */
+/** The sides a project declares (contexts/project/shape/project.yaml): hfs.json `sides` is any non-empty subset of be, fe and packages; `side-undeclared` holds the tree and the stack declaration to it. */
 // proves: HFS_SIDE_UNDECLARED
 // proves: HFS_SIDE_UNDECLARED
 // proves: HFS_SIDE_FOLDER_MISSING
@@ -33,7 +33,7 @@ test('sides: any non-empty subset of be, fe and packages resolves; an empty set,
   assert.deepEqual(declarationShapeProblems({ hfs: 3, kind: 'app', project: 'demo', sides: { be: BE, fe: FE } }, ['be', 'fe']), [], 'both sides stay lawful');
 });
 
-test('R399 the tree: a declared side tracks files, a tracked side folder is declared', () => {
+test('`side-undeclared` the tree: a declared side tracks files, a tracked side folder is declared', () => {
   const rest = declare({ be: BE, packages: {} });
   assert.deepEqual(sideFolderFindings(rest, ['hfs.json', 'be/apps/api/src/main.ts', 'packages/sdk/package.json']), [], 'be and packages tracked and declared');
   const missing = sideFolderFindings(rest, ['hfs.json', 'be/apps/api/src/main.ts']);
@@ -46,7 +46,7 @@ test('R399 the tree: a declared side tracks files, a tracked side folder is decl
   assert.match(legacy[0]!.message, /"packages": \{\}/);
 });
 
-test('R399 the stack: its sides equal hfs.json, and no component runs a side the project lacks', () => {
+test('`side-undeclared` the stack: its sides equal hfs.json, and no component runs a side the project lacks', () => {
   const rest = declare({ be: BE, packages: {} });
   const sides = { be: true, fe: false, packages: true };
   const env = (images: Json, processes: Json[] = []) => ({ 'dev/app': { local: { processes } }, 'prod/app': { deploy: { images } } });

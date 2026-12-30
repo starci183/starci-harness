@@ -1,4 +1,4 @@
-// staged-specs.mts - BE_UNIT_SPEC_NOT_STAGED (R47): the commit that adds a back-end logic file adds its unit spec beside it. A new
+// staged-specs.mts - BE_UNIT_SPEC_NOT_STAGED (`be-test-topology`): the commit that adds a back-end logic file adds its unit spec beside it. A new
 // file `be/<path>/<name>.<role>.ts` that the coverage scope measures (scripts/hfs/coverage-scope.mts isMeasured: a role of
 // ruleParams.be.logicRoles below a measured root, outside its none folders) and that holds executable logic (a function, a method, a
 // constructor, an accessor) needs `<name>.<role>.spec.ts` in the same index. A measured file with nothing to execute (constants and

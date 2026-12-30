@@ -1,5 +1,5 @@
 /**
- * Twin tests for the builder rules (R97 to R100, contexts/code/be/test/builder.yaml).
+ * Twin tests for the builder rules (`fe-no-tests`, `be-test-builder-home`, `be-test-row-by-builder`, `be-test-constraints-on`, contexts/code/be/test/builder.yaml).
  *
  *   node --test src/builders.spec.ts
  */

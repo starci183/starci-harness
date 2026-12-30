@@ -11,6 +11,6 @@ do:
 never:
   - one to close an item, or a second one beside what it overlaps
 held:
-  - "R26: a wrong tier stamp or import"
+  - "hfs/rule/be-app/be-tier-direction: a wrong tier stamp or import"
   - "check:loading: a component with no loading form"
   - review

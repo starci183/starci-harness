@@ -20,7 +20,7 @@ function exactTruth(contexts: string, name: string): boolean {
 
 /**
  * The rules of the rule book under `root` by every name they are cited by: a truth's path from contexts/ without `.yaml` (`lane/lint/branch-profile`),
- * and a rule and a slot of contexts/hfs by the name of its file (`R212`, `charts.chart`). A policy exception of kind `rule` and a branch profile cite one of them.
+ * and a rule and a slot of contexts/hfs by the name of its file (`starciwork-forbidden`, `charts.chart`). A policy exception of kind `rule` and a branch profile cite one of them.
  */
 export const ruleBookIds = (root: string, requested?: readonly string[]): ReadonlySet<string> => {
     const contexts = join(root, "contexts")

@@ -43,7 +43,7 @@ const git = (dir: string, args: string[], env: NodeJS.ProcessEnv = {}) => execFi
   env: { ...withoutGitLocalEnv(process.env), ...env },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
-/** The key shape of R431 has its own spec (db-key-shape.spec.mts); these adversarial tables are keyed freely to probe the other rules. */
+/** The key shape of `db-primary-key-shape` has its own spec (db-key-shape.spec.mts); these adversarial tables are keyed freely to probe the other rules. */
 const KEY_SHAPE = new Set(['DB_PRIMARY_KEY_SHAPE', 'DB_FOREIGN_KEY_NAME', 'DB_FOREIGN_KEY_INDEX']);
 const uniqueCodes = (findings: { code: string }[]) => [...new Set(findings.map((finding) => finding.code).filter((code) => !KEY_SHAPE.has(code)))].sort(byCodeUnit);
 const expectCodes = async ({ contents, files = Object.keys(contents), supabase, codes }: { contents: Record<string, string>; files?: string[]; supabase?: unknown; codes: string[] }) => {
@@ -250,7 +250,7 @@ const migrationCases: [string, string, string[]][] = [
   ['valid leap-day UTC timestamp', `${MIGRATIONS}/20240229010203_leap.sql`, []],
   ['invalid leap-day UTC timestamp', `${MIGRATIONS}/20230229010203_bad-leap.sql`, ['DB_MIGRATION_SHAPE']],
   ['uppercase extension is not a valid migration name', `${MIGRATIONS}/20260101120000_upper.SQL`, ['DB_MIGRATION_SHAPE']],
-  // The folder a migration sits in is the tree rule's (R454, rules/databases.mts); this rule judges the leaf name only.
+  // The folder a migration sits in is the tree rule's (`db-databases-missing`, rules/databases.mts); this rule judges the leaf name only.
   ['nested migration path with no stamp is not a migration name', `${MIGRATIONS}/nested/not-a-migration.sql`, ['DB_MIGRATION_SHAPE']],
 ];
 

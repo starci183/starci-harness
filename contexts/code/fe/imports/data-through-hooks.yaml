@@ -6,6 +6,6 @@ rows:
   - { when: "`hooks/<domain>/<name>.server.ts`", then: "may import a query for the head and preview image alone (`code/fe/data/page-head`)" }
   - { when: a hook needs a contract bound, then: through the API owner entry }
 why: One place per read makes cache identity and data ownership auditable.
-held: ["operations-only-in-swr-hooks: R285", "swr-only-in-family: R285", "fetch-only-in-api-client: R50",
-  "transport-owner: R50", "hook-location: R56"]
+held: ["operations-only-in-swr-hooks: `fe-swr-outside-family`", "swr-only-in-family: `fe-swr-outside-family`", "fetch-only-in-api-client: `fe-transport-owner`",
+  "transport-owner: `fe-transport-owner`", "hook-location: `fe-hooks-are-hooks`"]
 see: [code/fe/data/page-head]

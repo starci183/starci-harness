@@ -1,4 +1,4 @@
-// R272: compile the actual Nest AppModule in a child, with explicit infrastructure doubles.
+// `be-app-boot-proof-missing`: compile the actual Nest AppModule in a child, with explicit infrastructure doubles.
 // Dynamic roots need public fixture options: src/tests/fixtures/builders/<app>.builder.ts may export
 // buildWiringProof(AppModule) => { options, overrides: [{ token, value }], request? }. The runner always chooses
 // the real root; a fixture cannot substitute an empty module. No environment parser or main.ts runs.
@@ -8,7 +8,7 @@
 // The worker reports what the boot loaded (its CommonJS module cache: the root folder of each installed package, every other file, absolute), which the check
 // cache keys the proof on (cache/wiring-family.mts); a worker that reports no list leaves the run's `loaded` null. The list holds, too, every source the compiler's
 // program took in (a type-only import shapes the emitted metadata without being loaded) and every config file of the project it read.
-// R401: before it compiles, the worker scans the same registered root for provider rings (di-ring.mts). A ring is reported as BE_DI_RING,
+// `be-di-ring`: before it compiles, the worker scans the same registered root for provider rings (di-ring.mts). A ring is reported as BE_DI_RING,
 // one finding per elementary ring naming each provider, its module and its file, and the compile is not started: Nest would wait on a
 // ring of three or more forever.
 import fs from 'node:fs';
@@ -231,7 +231,7 @@ async function withinDeadline<T>(work: Promise<T>, timeout: number): Promise<T> 
 /**
  * The strict in-memory TS loader uses this app's installed compiler and Nest, including inherited aliases. With `transpileOnly` no program is built and
  * nothing is type-checked or bound: each `.ts` file is transpiled alone when it is required (decorator metadata kept), so a large composition loads in
- * seconds; the boot-entry check (R448) judges wiring, not types, and runs this way.
+ * seconds; the boot-entry check (`be-boot-entry-failed`) judges wiring, not types, and runs this way.
  */
 // reason: returns the app's own CommonJS require, whose modules are untyped.
 export function sourceLoader(repoRoot: string, entry: string, fixture: string | null, transpileOnly = false, read?: (files: readonly string[]) => void): NodeJS.Require {

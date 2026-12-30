@@ -10,15 +10,15 @@ data:
     "node:https": [platform/http]
     http: [platform/http]
     https: [platform/http]
-    "@aws-sdk/client-s3": [] # the S3 client is a dependency of @starci/object-storage, imported by no app file (R331)
+    "@aws-sdk/client-s3": [] # the S3 client is a dependency of @starci/object-storage, imported by no app file (`be-storage-owner`)
     "@aws-sdk/s3-request-presigner": []
-    "@starci/object-storage": [integrations/object-storage] # the ObjectStorage port: one S3 adapter for MinIO, S3 and Spaces (R331)
+    "@starci/object-storage": [integrations/object-storage] # the ObjectStorage port: one S3 adapter for MinIO, S3 and Spaces (`be-storage-owner`)
     minio: [] # storage goes through @starci/object-storage
     nodemailer: [] # the SMTP client is a dependency of @starci/mail alone; no app file imports it
     "@starci/mail": [integrations/mail] # outgoing mail: the Mailer port, parsed and registered by its one glue
-    "@starci/seed": [integrations/seed] # the data standard: the StoreAdapter port, the app's store adapters composed by its one glue (R426)
+    "@starci/seed": [integrations/seed] # the data standard: the StoreAdapter port, the app's store adapters composed by its one glue (`data-store-invalid`)
     "@supabase": [] # no Supabase client in a back end
-    "@nestjs/passport": [] # the identity libraries are @starci/auth's dependencies, never an app's (R328)
+    "@nestjs/passport": [] # the identity libraries are @starci/auth's dependencies, never an app's (`be-auth-passport-owner`)
     passport: []
     passport-google-oauth20: []
     passport-local: []
@@ -26,12 +26,12 @@ data:
     "@nestjs/jwt": []
     jose: []
     bcryptjs: []
-    jsonwebtoken: [] # no other JWT or OIDC client library in a back end: the tokens of an identity provider or issuer are verified by @starci/auth/oidc (R328)
+    jsonwebtoken: [] # no other JWT or OIDC client library in a back end: the tokens of an identity provider or issuer are verified by @starci/auth/oidc (`be-auth-passport-owner`)
     jwks-rsa: []
     jwt-decode: []
     passport-jwt: []
     openid-client: []
-    "@starci/auth": [integrations/passport] # the sign-in package (jose and passport are its dependencies, imported by no app file); its root and server entries are reached only through integrations/passport (R328)
+    "@starci/auth": [integrations/passport] # the sign-in package (jose and passport are its dependencies, imported by no app file); its root and server entries are reached only through integrations/passport (`be-auth-passport-owner`)
     "@starci/auth/server": [integrations/passport] # the sign-in module and its providers
     "@starci/auth/oidc": [integrations/keycloak] # the OIDC client and the issuer presets, the GitHub Actions CI attestation included, reached only through integrations/keycloak
     "@starci/auth/contracts": [integrations/passport, integrations/keycloak] # the door and OIDC contracts, for each glue

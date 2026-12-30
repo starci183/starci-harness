@@ -14,9 +14,9 @@ rows:
 why: A timer in a process fires once in every replica.
 held:
   [
-    "stacks-release: R268, reads literal schedulers in the source; one it cannot read is a finding, and `jobs.<id>` entries are only for an external
+    "stacks-release: `schedule-undeclared`, reads literal schedulers in the source; one it cannot read is a finding, and `jobs.<id>` entries are only for an external
       cron command",
-    "deploy-scan: R250",
-    "infra-import-owner: R90"
+    "deploy-scan: `host-cron`",
+    "infra-import-owner: `be-infra-owner`"
   ]
 see: [ code/be/mechanism/pattern, code/be/messages/locale, code/be/cli/ops-app, code/be/jobs/dead-letter ]

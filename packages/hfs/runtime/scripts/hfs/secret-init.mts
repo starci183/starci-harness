@@ -488,7 +488,7 @@ export function environmentRecipients(
  * to the harness recipient, a deployed environment to its server key plus the server's backup, public halves only) and seals the placeholders of
  * declared members that no member file holds yet. It mints no age identity and writes nothing into the app's `.claude/secret.env`: every app shares
  * the harness SOPS_AGE_KEY for dev, and a deployed environment is opened only by its server (or the break-glass backup). An existing rule is never
- * rotated; `starci app check` (R451) reports one that breaks the policy.
+ * rotated; `starci app check` (`sops-recipients`) reports one that breaks the policy.
  */
 export function initializeSecrets(
   repoRoot: string,
@@ -521,7 +521,7 @@ export function initializeSecrets(
     fs.writeFileSync(configFile, `${MANAGED_HEADER}${stringifyYaml(config)}`);
   }
   for (const environment of made.written) stdout(`${environment}: rule written for ${configuredRecipients(repoRoot, path.join(repoRoot, memberProbe(environment))).join(", ")}\n`);
-  for (const environment of made.kept) stdout(`${environment}: existing rule kept (init never rotates a recipient; starci app check R451 judges it)\n`);
+  for (const environment of made.kept) stdout(`${environment}: existing rule kept (init never rotates a recipient; starci app check \`sops-recipients\` judges it)\n`);
   for (const line of made.skipped) stdout(`no rule written for ${line}\n`);
   const ruled = (file: string): boolean => sopsFindsRule(repoRoot, file);
   const pending = declaredSealedMembers(repoRoot).filter((member) => ruled(path.join(repoRoot, memberProbe(member.env))));

@@ -17,5 +17,5 @@ never:
 held:
   - types
   - "starci-grammar/tier-props: `className` and `children`"
-  - "R361: in an app, a function handed over from a server file"
+  - "hfs/rule/fe/fe-render-prop-across-server: in an app, a function handed over from a server file"
   - "review: the budget, the names, and who knows the value of every new prop"

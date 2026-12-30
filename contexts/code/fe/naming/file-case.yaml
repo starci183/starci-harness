@@ -6,4 +6,4 @@ rows:
   - { when: module folders and files, then: "kebab-case (`modules/work-threads/`, `auth-routes.ts`, `put-presigned.ts`)" }
   - { when: generated names, then: "stay the generator's" }
 why: The case tells a reader the kind of file before they open it, and one spelling per kind stops two folders for one domain.
-held: ["export-matches-folder: R91", "R56", "review: the domain and module case"]
+held: ["export-matches-folder: `fe-source-form`", "fe-hooks-are-hooks", "review: the domain and module case"]

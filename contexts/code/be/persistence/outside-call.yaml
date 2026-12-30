@@ -5,4 +5,4 @@ rows:
   - { when: it can happen later, then: enqueue the call in the transaction }
   - { when: it must see only committed data, then: "`AfterCommit.run(manager, task)` of `platform/database`" }
 why: Held across such a call, a transaction commits a half or rolls back a success it cannot undo.
-held: [ "no-external-call-in-transaction: R82" ]
+held: [ "no-external-call-in-transaction: `be-transaction-external-call`" ]

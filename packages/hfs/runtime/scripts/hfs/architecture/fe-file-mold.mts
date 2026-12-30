@@ -5,7 +5,7 @@ import { bare } from './mold-core.mjs';
 import { belowRoot, fileCheck, inSlot, isComponentFile, placeOf, referencesOf, type FeFile } from './mold-fe.mjs';
 
 /**
- * R91 `fe-file-mold` (FE_SOURCE_FORM), the mold of a front-end component, surface and route file: what a surface folder holds,
+ * `fe-source-form` `fe-file-mold` (FE_SOURCE_FORM), the mold of a front-end component, surface and route file: what a surface folder holds,
  * what never lives in the component tree, which side a layer sits on, what the route tree holds, the names a folder and a
  * route slot fix, and that no code imports a shape record or its data.
  */

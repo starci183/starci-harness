@@ -46,4 +46,4 @@ data:
       overrides:
         - kind: role
           target: "core/loadingState.tsx:alert"
-          reason: "leaf-only ErrorView shared by branches and frames (tier direction R26 forbids importing composite Alert)"
+          reason: "leaf-only ErrorView shared by branches and frames (tier direction `be-tier-direction` forbids importing composite Alert)"

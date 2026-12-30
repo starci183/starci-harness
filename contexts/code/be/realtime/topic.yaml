@@ -17,4 +17,4 @@ rows:
   - { when: who may open it, then: "never `@Public`; the browser signs in with its bearer token, never with a token in the URL" }
   - { when: "`Last-Event-ID`", then: resumes only inside the caller's own topic }
 why: With a topic from client input alone, anybody who knows an id can watch it.
-held: [ "realtime-topic-scope: R186", "public-needs-reason: R41" ]
+held: [ "realtime-topic-scope: `be-realtime-topic-scope`", "public-needs-reason: `be-default-deny`" ]

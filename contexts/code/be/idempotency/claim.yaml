@@ -12,5 +12,5 @@ rows:
     then: the sender's id of the delivery, or a stable key derived from the operation; never one the receiver makes
 why: A sender without a timely answer sends again and a parked flow is resumed; in one transaction the effect and its claim are one fact, so a repeat
   does nothing.
-held: [ "inbox-dedupe-required: R80", "infra-needs-injector: R85" ]
+held: [ "inbox-dedupe-required: `be-inbox-dedupe-missing`", "infra-needs-injector: `be-raw-inject`" ]
 see: [ code/be/resilience/flow ]

@@ -12,4 +12,4 @@ rows:
   - { when: periodic, then: "a `CronJob` running a command (`queues prune`), not a timer inside the api" }
   - { when: image, then: "the cli image; a command needing a toolchain uses the same `dist` plus it, non-root, pinned by digest" }
 why: One entry gives one place to find, run by hand and audit; a process with no port and no credential has nothing to steal.
-held: [review, R148, R150]
+held: [review, hfs/rule/be-door/be-cli-bootstrap, hfs/rule/be-door/be-cli-owner]

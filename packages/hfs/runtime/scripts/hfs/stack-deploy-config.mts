@@ -1,4 +1,4 @@
-// stack-deploy-config.mts - the ONE reader of `environments.<env>/<stack>.deploy` in .starcistacks/application-stacks.yaml (R294).
+// stack-deploy-config.mts - the ONE reader of `environments.<env>/<stack>.deploy` in .starcistacks/application-stacks.yaml (`stacks-deploy-config-invalid`).
 // `starci app stack ...` (packages/hfs/stack) normalises the block through it and `starci app check` (rules/stacks-deploy.mts)
 // judges the same block through it, so the verbs and the rule can never disagree. Pure given the block and a probe of the app tree.
 import { isPlainObject as plain } from '../../engine/plain-object.mjs';
@@ -884,8 +884,8 @@ export function normalizeDeploy(block: Block, { project, probe, imagesRegistry =
 
 /**
  * The component-to-app ties a stack declaration states: every `environments.<env>/<stack>.deploy.images.<service>` entry with a string
- * `app`, as `[{ environment, service, app }]`. Read without validating the rest of the block (R294 judges that), so a defect
- * elsewhere in a deploy block never hides the tie R165 reads.
+ * `app`, as `[{ environment, service, app }]`. Read without validating the rest of the block (`stacks-deploy-config-invalid` judges that), so a defect
+ * elsewhere in a deploy block never hides the tie `service-stack-declaration` reads.
  */
 export function deployImageApps(doc: Block): DeployImageTie[] {
   const ties: DeployImageTie[] = [];

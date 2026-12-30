@@ -40,7 +40,7 @@ test('a card drawn in a card across files is found at the inner card, with the f
   assert.deepEqual(result.violations.map((v) => [v['kind'], v.path, v['crossFile']]), [['card-in-card', 'a/Inner.tsx', true]]);
 });
 
-test("a card written directly in a card in one file is the one-file lint's (R340), never a second finding here", () => {
+test("a card written directly in a card in one file is the one-file lint's (`fe-raised-surface-in-surface`), never a second finding here", () => {
   assert.deepEqual(kinds({ 'a/One.tsx': `${G}export const One = () => <SurfaceCard label="o"><SurfaceCard label="i" /></SurfaceCard>;` }), []);
 });
 
@@ -144,7 +144,7 @@ test('a render cycle ends and an unresolved component is left alone', () => {
   assert.ok(!found.some((entry) => entry.endsWith('a/Other.tsx')));
 });
 
-test('R361: a function prop from a server file into a client component is found; data, a client file and a server action are not', () => {
+test('`fe-render-prop-across-server`: a function prop from a server file into a client component is found; data, a client file and a server action are not', () => {
   const client = "'use client';\nexport const Picker = (props) => <button onClick={props.onPick} />;";
   const found = (page: string) => checkRenderPropAcrossServer(program({ 'a/Picker.tsx': client, 'a/Page.tsx': page })).violations.map((v) => String(v.path));
   const head = "import { Picker } from './Picker';\n";

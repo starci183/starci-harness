@@ -1,5 +1,5 @@
 // size.mts - `starci app db size`: the size in bytes of every database the app declares (or one), as the migrate image reads their URLs. It is what an
-// installer asks before it takes a backup (is there room on the disk?) instead of `psql -c 'select pg_database_size(...)'` in a shell script (R250).
+// installer asks before it takes a backup (is there room on the disk?) instead of `psql -c 'select pg_database_size(...)'` in a shell script (`host-cron`).
 import { refusal } from '../stack/errors.mjs';
 import { runVerb } from '../release/index.mjs';
 import type { FlagSpec, VerbIo, VerbResult } from '../release/index.mjs';

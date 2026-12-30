@@ -69,7 +69,7 @@ export class MetaWebhook {
     }
 }`
 
-test("a full Meta GET/POST door passes R182, R183 and R203 together", () => {
+test("a full Meta GET/POST door passes `be-webhook-shape`, `be-webhook-unverified` and `be-feature-thin` together", () => {
     tester.run("webhook-integration", combined, {
         valid: [
             { filename, code: metaDoor('export const PROVIDER_ACK = "EVENT_RECEIVED" as const') },

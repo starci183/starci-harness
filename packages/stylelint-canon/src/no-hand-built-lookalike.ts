@@ -1,5 +1,5 @@
 /**
- * `starci/no-hand-built-lookalike` (HFS R61 `FE_STYLE_TOKEN_ONLY` / A07): a Fragment stylesheet never re-draws a Grammar component.
+ * `starci/no-hand-built-lookalike` (HFS `fe-style-token-only` `FE_STYLE_TOKEN_ONLY` / A07): a Fragment stylesheet never re-draws a Grammar component.
  *
  * Inspects `@apply` utility lists and plain CSS declarations inside `*.fragment.css` for structural lookalike patterns
  * of seven Grammar components:

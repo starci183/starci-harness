@@ -1,4 +1,4 @@
-// R377: every job and saga flow runs itself again after a failure of any kind (contexts/code/be/resilience/flow.yaml, contexts/code/be/jobs/dead-letter.yaml). A processor, a job step, a saga
+// `be-flow-failure-swallowed`: every job and saga flow runs itself again after a failure of any kind (contexts/code/be/resilience/flow.yaml, contexts/code/be/jobs/dead-letter.yaml). A processor, a job step, a saga
 // step or compensation, a message consumer and a domain method that takes a `ClaimedJob` (the work a job calls) let a failure reach the
 // runner, which classifies it, retries a transient one on its ladder and dead-letters any other with one item for a person; a `catch` that
 // neither rethrows nor parks swallows the failure (feature and domain code never catches to wait, loop, retry, count or swallow), and BullMQ's `removeOnFail` set to
@@ -53,14 +53,14 @@ function deletesFailed(source: string): boolean {
 
 /**
  * True when some non-empty catch block of the source neither rethrows nor parks. An empty catch is the canon lint's `catch-must-account`
- * (R40, its `empty` report) on every back-end file, so it is never a second finding here: one swallowed failure reaches one rule.
+ * (`be-logger-required`, its `empty` report) on every back-end file, so it is never a second finding here: one swallowed failure reaches one rule.
  */
 const swallows = (source: string): boolean => [...source.matchAll(CATCH)].some((match) => {
   const body = blockAt(source, match.index + match[0].length);
   return body.trim() !== '' && !HANDS_ON.test(body);
 });
 
-/** The R377 findings: a flow file or job domain file that swallows a failure, and a source that deletes failed jobs. */
+/** The `be-flow-failure-swallowed` findings: a flow file or job domain file that swallows a failure, and a source that deletes failed jobs. */
 export function flowFailureFindings({ repoRoot, files = [], all = files, repo, isRoot, inScope = () => true }: { repoRoot: string; files?: string[]; all?: string[]; repo: Repo; resolver?: Resolver; isRoot: boolean; inScope?: (file: string) => boolean }) {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   return [...new Set(all)].filter((file) => BE_SOURCE.test(file) && !SPEC.test(file) && inScope(file)).flatMap((file) => {
@@ -70,9 +70,9 @@ export function flowFailureFindings({ repoRoot, files = [], all = files, repo, i
     const findings = [];
     const flowFile = FLOW_FILE.test(file) || (JOB_DOMAIN_FILE.test(file) && CLAIMED_JOB.test(source));
     if (flowFile && swallows(source))
-      findings.push(found(BE_FLOW_FAILURE_SWALLOWED, file, `${file} catches a failure and neither rethrows nor parks it, so the flow ends without a retry, a dead letter or an item for a person; let it reach the runner, which retries a transient failure on its ladder and dead-letters the rest (R377, contexts/code/be/resilience/flow.yaml)`));
+      findings.push(found(BE_FLOW_FAILURE_SWALLOWED, file, `${file} catches a failure and neither rethrows nor parks it, so the flow ends without a retry, a dead letter or an item for a person; let it reach the runner, which retries a transient failure on its ladder and dead-letters the rest (\`be-flow-failure-swallowed\`, contexts/code/be/resilience/flow.yaml)`));
     if (deletesFailed(source))
-      findings.push(found(BE_FLOW_FAILURE_SWALLOWED, file, `${file} sets removeOnFail to delete failed jobs (true, a bare count or a value the rule cannot read), which drops the failed job before its durable park is proven; a failure is parked as failed_awaiting_fix, and the broker copy is kept (removeOnFail: false) or kept bounded with an object literal naming age or count (removeOnFail: { age: <seconds> }) (R377, contexts/code/be/resilience/broker-copy.yaml)`));
+      findings.push(found(BE_FLOW_FAILURE_SWALLOWED, file, `${file} sets removeOnFail to delete failed jobs (true, a bare count or a value the rule cannot read), which drops the failed job before its durable park is proven; a failure is parked as failed_awaiting_fix, and the broker copy is kept (removeOnFail: false) or kept bounded with an object literal naming age or count (removeOnFail: { age: <seconds> }) (\`be-flow-failure-swallowed\`, contexts/code/be/resilience/broker-copy.yaml)`));
     return findings;
   });
 }

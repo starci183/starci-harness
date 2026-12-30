@@ -5,7 +5,7 @@ import { textOfLiteral, decoratorCall, wrapped, bare, mayName, decoratorsOf, ori
 import { relOfOrigin } from './mold-core-data.mjs';
 
 /**
- * R85 `BE_RAW_INJECT`, who may own an injection: `Inject(...)` belongs to `<owner>.decorators.ts`, an injector decorates a
+ * `be-raw-inject` `BE_RAW_INJECT`, who may own an injection: `Inject(...)` belongs to `<owner>.decorators.ts`, an injector decorates a
  * constructor parameter, infrastructure is received through one, and the service locator and `forwardRef` of Nest are banned names.
  */
 const CODE = 'BE_RAW_INJECT';
@@ -219,7 +219,7 @@ const noForwardRef: Mold = {
   },
 };
 
-// -- R90: the HTTP port ----------------------------------------------------------------------------
+// -- `be-infra-owner`: the HTTP port ----------------------------------------------------------------------------
 
 const httpClientOnlyInIntegrations: Mold = {
   id: 'http-client-only-in-integrations',

@@ -255,7 +255,7 @@ export interface StarterShape {
  */
 function starterSides({ sides = ['be', 'fe'], contract = 'graphql' }: StarterShape): Record<string, unknown> {
   const starter = structuredClone(STARTER_SIDES);
-  // A rest api app commits its OpenAPI document, the opt-in slot be.contract.openapi (R396).
+  // A rest api app commits its OpenAPI document, the opt-in slot be.contract.openapi (`be-rest-operation-id`).
   const be = contract === 'rest' ? { ...starter.be, apps: starter.be.apps.map(entry => (entry.kind === 'api' ? { ...entry, contract } : entry)), optionalSlots: ['be.contract.openapi'] } : starter.be;
   return {
     ...(sides.includes('be') ? { be } : {}),
@@ -281,7 +281,7 @@ export function starterDeclaration(name: string, manifest = loadSlotManifest(), 
     kind: 'app',
     project: name,
     sides,
-    // The databases the back end uses, by name (R454): the starter has one, `core`, in schema public, used by the api app.
+    // The databases the back end uses, by name (`db-databases-missing`): the starter has one, `core`, in schema public, used by the api app.
     ...('be' in sides ? { databases: { core: { schema: 'public', apps: ['api'] } } } : {}),
   };
 }
@@ -290,7 +290,7 @@ export function starterDeclaration(name: string, manifest = loadSlotManifest(), 
 const FE_ONLY_DEV_DEPENDENCIES = Object.freeze(new Set(['@starci/eslint-canon-fe', '@starci/stylelint-canon', '@tailwindcss/postcss', '@types/react', '@types/react-dom', 'eslint-plugin-react-hooks', 'postcss-value-parser', 'stylelint', 'tailwindcss']));
 /** The root dependencies only a back end needs: its runtime and its test and build tools, left out of a project without be. */
 const BE_ONLY_DEV_DEPENDENCIES = Object.freeze(new Set(['@nestjs/testing', '@starci/eslint-canon-be', '@starci/test-world', '@types/express', 'ts-node-dev', 'tsc-alias', 'tsconfig-paths']));
-/** The GraphQL server of a graphql back end; a rest back end serves controllers described by @nestjs/swagger instead (contexts/code/be/transport/contract-kind.yaml, R278). */
+/** The GraphQL server of a graphql back end; a rest back end serves controllers described by @nestjs/swagger instead (contexts/code/be/transport/contract-kind.yaml, `be-rest-door-evidence`). */
 const GRAPHQL_SERVER = Object.freeze(new Set(['@apollo/server', '@nestjs/apollo', '@nestjs/graphql', 'graphql']));
 
 /** The starter dependency sections for the declared sides and contract: the be runtime only with be, the fe tools only with fe, swagger in place of the GraphQL server for rest. */
@@ -340,7 +340,7 @@ export function peerDependencies(pkg: Pick<PackageManifest, 'dependencies' | 'de
  * that breaks the zodResolver types), and @xyflow/react and react-aria-components stay the grammar's one version. Three are security overrides, each dropped when
  * upstream ships the fix (canon-pins.yaml says why): @graphql-tools/utils (@nestjs/graphql 13.x pulls <=12.0.0, GHSA-7mx3-vvmw-hjmv) and multer
  * (@nestjs/platform-express depends on exactly 2.4.0, GHSA-q7qp-rjg7-q26m), and ws (@nestjs/graphql 13.x depends on exactly 8.21.3, GHSA-37g9-w4hg-h9qr). tslib is one copy too: @nestjs 11 depends on exactly 2.8.1 while
- * @whatwg-node/promise-helpers 2 (under @graphql-tools/utils) requires ^2.9.1, so no range meets both and the pin wins (R14, HFS_DEP_VERSION_SKEW).
+ * @whatwg-node/promise-helpers 2 (under @graphql-tools/utils) requires ^2.9.1, so no range meets both and the pin wins (`dep-version-skew`, HFS_DEP_VERSION_SKEW).
  */
 const ROOT_OVERRIDES = Object.freeze(['@graphql-tools/utils', '@xyflow/react', 'dayjs', 'multer', 'react-aria-components', 'tslib', 'ws', 'zod', 'zustand']);
 
@@ -465,10 +465,10 @@ const declaresCliApp = (app: SkeletonApp) => app.sides!.be.apps.some(entry => en
 
 /**
  * The be files a generator writes when it first needs them, never the starter, so a fresh app carries no file and no export that
- * nothing reads (R25): the entity bases of platform/database (abstract.entity.ts, contexts/code/be/persistence/base-entity.yaml), written by
+ * nothing reads (`unused-export`): the entity bases of platform/database (abstract.entity.ts, contexts/code/be/persistence/base-entity.yaml), written by
  * the first table whose entity extends them, since no starter table has both timestamps; and the cli's runners and
  * the sql tag of platform/database, which only the table and webhook capabilities call; a fresh app reads and
- * writes through entities and, for the account doors of its sign-in, the database-function call of database.client.ts (R334).
+ * writes through entities and, for the account doors of its sign-in, the database-function call of database.client.ts (`be-persistence-no-raw-sql`).
  */
 export const ENTITY_BASE_FILE = 'src/modules/platform/database/abstract.entity.ts';
 const DEFERRED_GENERATOR_FILES = new Set([
@@ -547,7 +547,7 @@ function skeletonDirectory(scope: Scope, directory: string, app: SkeletonApp, va
 export function skeletonOf(scope: Scope, app: ResolvedApp, vars: SkeletonVars): GeneratedFile[] {
   const files = skeletonDirectory(scope, 'skeleton', app, vars, (rel: string) => scope === 'app' || starterFile(scope, rel));
   // A rest back end (contexts/code/be/transport/openapi.yaml) overlays its swagger-described health doors, the head apps/<app>/src/openapi.ts and the committed
-  // contracts/<app>/openapi.json, the emitted document of the starter's controllers (R396).
+  // contracts/<app>/openapi.json, the emitted document of the starter's controllers (`be-rest-operation-id`).
   if (scope === 'be' && app.sides.be.apps.some(entry => entry.kind === 'api' && contractOf(entry) === 'rest')) files.push(...skeletonDirectory(scope, 'skeleton-rest', app, vars));
   const unique = [...new Map(files.map(file => [file.path, file])).values()];
   // Every declared fe app has a skeleton: its own apps/<name>/ folder or the shared __app__ one.

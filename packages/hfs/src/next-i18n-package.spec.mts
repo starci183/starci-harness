@@ -1,7 +1,7 @@
 // proves: FE_I18N_PLACEMENT
 // The next-intl stack is the package @starci/next-i18n: a starter's front end depends on it at its pin, describes its languages with
 // defineI18n and builds its proxy, request config and locale read through it, no source of the starter calls a next-intl layer builder,
-// the i18n concern of the stack names it, and R59 names the rule that refuses an app's own stack.
+// the i18n concern of the stack names it, and `fe-i18n-placement` names the rule that refuses an app's own stack.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -47,10 +47,10 @@ test('the starter describes its languages with defineI18n and builds the proxy, 
   for (const [file, text] of sources(path.join(web, 'src'))) assert.doesNotMatch(text, STACK_BUILDERS, file);
 });
 
-test('R59 lists the rule that refuses an app-built stack, and the i18n concern of the stack names the package', () => {
-  const r59 = fs.readFileSync(path.join(REPOSITORY, 'contexts', 'hfs', 'rule', 'fe', 'R59.yaml'), 'utf8');
-  assert.match(r59, /id: i18n-stack-in-one-module/u);
-  assert.match(r59, /@starci\/next-i18n/u);
+test('`fe-i18n-placement` lists the rule that refuses an app-built stack, and the i18n concern of the stack names the package', () => {
+  const i18nRule = fs.readFileSync(path.join(REPOSITORY, 'contexts', 'hfs', 'rule', 'fe', 'fe-i18n-placement.yaml'), 'utf8');
+  assert.match(i18nRule, /id: i18n-stack-in-one-module/u);
+  assert.match(i18nRule, /@starci\/next-i18n/u);
   const stack = fs.readFileSync(path.join(REPOSITORY, 'contexts', 'package', 'stack', 'fe.yaml'), 'utf8');
   assert.match(stack, /packages: \[next-intl, '@starci\/next-i18n'\]/u);
 });

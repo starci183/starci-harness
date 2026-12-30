@@ -18,7 +18,7 @@ const workflowOf = (declaration: Json): string => {
 };
 const step = (workflow: string, name: string): string => workflow.split(`- name: ${name}\n`)[1]!.split(/\n +- (?:name|uses): /u)[0]!;
 
-test('R294 images.checks: a script that exists for a declared image passes; a missing script, an unknown image, a path that leaves the repository and a non-map are refused', () => {
+test('`stacks-deploy-config-invalid` images.checks: a script that exists for a declared image passes; a missing script, an unknown image, a path that leaves the repository and a non-map are refused', () => {
   const asked = { hasScript: (path: string) => path === 'ci/image.proof.sh', images: new Set(['api']) };
   assert.deepEqual(normalizeImageChecks({ api: 'ci/image.proof.sh' }, asked), { checks: { api: 'ci/image.proof.sh' }, problems: [] });
   assert.deepEqual(normalizeImageChecks(undefined), { checks: {}, problems: [] });

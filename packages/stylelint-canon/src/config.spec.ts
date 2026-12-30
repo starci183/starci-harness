@@ -112,7 +112,7 @@ test("every rule has a why with a code, an English headline and an English next 
 
 const CODES: Record<string, string> = { "no-inline-lint-config": "HFS_INLINE_SUPPRESSION", "source-resolves": "FE_STYLE_SOURCE_UNRESOLVED", "spacing-scale": "FE_SPACING_OFF_SCALE" }
 
-test("no why names a rule that does not exist, and the rules share the R61 code except suppression, unresolved @source and the spacing scale", () => {
+test("no why names a rule that does not exist, and the rules share the `fe-style-token-only` code except suppression, unresolved @source and the spacing scale", () => {
   assert.deepEqual(Object.keys(why).sort(), Object.keys(rules).sort())
   for (const name of Object.keys(rules)) {
     assert.equal(why[name]?.code, CODES[name] ?? "FE_STYLE_TOKEN_ONLY", name)

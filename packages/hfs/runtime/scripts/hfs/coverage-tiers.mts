@@ -1,4 +1,4 @@
-// coverage-tiers.mts - which measured module is held to which coverage tier (contexts/code/be/test/tier.yaml, R273).
+// coverage-tiers.mts - which measured module is held to which coverage tier (contexts/code/be/test/tier.yaml, `coverage-below`).
 //
 // The NUMBERS are the canon's and live once, in knowledge/sonar-gate.yaml (`overall.coverage`: the per-file floor, the tiers, the
 // default tier; `newCode.coverage`: the patch bar), read through coverageBar. WHICH module is in which tier is the app's: module
@@ -9,7 +9,7 @@
 // An entry is `<layer>/<module>` (a folder of be/src/modules/<layer>/, where `*` stands for any characters of the module name) or
 // `packages/<name>` (a root workspace package). A module no entry names is in the default tier. When several entries name a module,
 // an entry without `*` wins, then the entry with the most literal characters, then the stricter tier (A before B). Three readers use
-// this module: the codecov.yml render (one component per tier, at the tier's bar), R273 (each tier's lines and branches over the lcov)
+// this module: the codecov.yml render (one component per tier, at the tier's bar), `coverage-below` (each tier's lines and branches over the lcov)
 // and the hfs.json shape check (tierDeclarationProblems).
 import { coverageBar, type CoverageBar, type TierBar } from '../gates/sonar-gate.mjs';
 import { declaredGatesOff } from '../lib/stack-declaration.mjs';
@@ -127,8 +127,8 @@ export const COVERAGE_OBLIGATION_GATES = Object.freeze(['test', 'coverage'] as c
 
 /**
  * The gate an app declares off (.starcistacks/application-stacks.yaml `gates`, contexts/lane/lint/gate-off.yaml) that switches the coverage obligations off, as the line every
- * report shows for it (`test: off (declared: <reason>)`), or null when both gates run. The coverage tiers, the per-file floor and the business bar (R273) and
- * the spec of every cell and flow of a business package (HFS_NIVOOS_SPEC_MISSING, R436) are test and coverage obligations: judged only while those gates run,
+ * report shows for it (`test: off (declared: <reason>)`), or null when both gates run. The coverage tiers, the per-file floor and the business bar (`coverage-below`) and
+ * the spec of every cell and flow of a business package (HFS_NIVOOS_SPEC_MISSING, `nivoos-package-missing`) are test and coverage obligations: judged only while those gates run,
  * never as an hfs finding of an app that declared them off.
  */
 export function coverageObligationsOff(repoRoot: string | undefined): string | null {

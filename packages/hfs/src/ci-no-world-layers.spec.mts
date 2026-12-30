@@ -2,7 +2,7 @@
 // proves: CI_STANDARD
 // proves: HFS_E2E_IN_AUTOMATIC_GATE
 // proves: HFS_E2E_IN_AUTOMATIC_GATE
-// Integration and e2e run on request only and are no part of CI (R12): a workflow that runs one is refused by the CI standard item `no-world-layers`,
+// Integration and e2e run on request only and are no part of CI (`e2e-in-automatic-gate`): a workflow that runs one is refused by the CI standard item `no-world-layers`,
 // and nothing the harness renders (the managed CI, the hooks, the package scripts the hooks call) runs one.
 import test from 'node:test';
 import assert from 'node:assert/strict';

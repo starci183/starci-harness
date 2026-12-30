@@ -1,5 +1,5 @@
 /**
- * The explicit exported surface (HFS R368, `HFS_EXPLICIT_EXPORT_SURFACE`): an exported declaration states its type, in the file that exports it.
+ * The explicit exported surface (HFS `explicit-export-surface`, `HFS_EXPLICIT_EXPORT_SURFACE`): an exported declaration states its type, in the file that exports it.
  *
  * A return type, variable type or parameter type left to inference is a surface importers read from the body and from the files the body uses, so
  * the result cache of `starci app check --gate lint` lints every importer again whenever the file changes (contexts/lane/cache/edit-reach.yaml). The rule

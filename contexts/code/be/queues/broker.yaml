@@ -3,5 +3,5 @@ answer: "Only `@starci/jobs`, which the app registers in `platform/jobs`: no app
   with the outbox id as the job id, marks the row sent, asks beside its looks whether Redis wrote the job to its append-only file, and follows the row until the job ended
   (`code/be/queues/job-end`)."
 why: The relay delivers at least once; a job id that is always the same, and the claim behind it, make it once.
-held: [ "infra-import-owner: R90" ]
+held: [ "infra-import-owner: `be-infra-owner`" ]
 see: [ code/be/background/compose, code/be/queues/job-end ]

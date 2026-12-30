@@ -1,5 +1,5 @@
 /**
- * The rules that hold dependency injection (catalog R85 `BE_RAW_INJECT`, BE-CONVENTION 1.3).
+ * The rules that hold dependency injection (catalog `be-raw-inject` `BE_RAW_INJECT`, BE-CONVENTION 1.3).
  *
  * Every injected infrastructure dependency arrives through a zero-argument `Inject<Thing>()` decorator exported from
  * its owner's `<name>.decorators.ts`, built with `injector<T>(token)` over a `unique symbol` token:

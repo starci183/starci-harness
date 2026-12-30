@@ -1,5 +1,5 @@
 /**
- * Twin tests for the operation table law (R95 `BE_OPERATION_CONTRACT`).
+ * Twin tests for the operation table law (`be-operation-contract` `BE_OPERATION_CONTRACT`).
  *
  *   node --test src/operations.spec.ts
  *

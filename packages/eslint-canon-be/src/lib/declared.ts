@@ -1,5 +1,5 @@
 /**
- * Declaration-site questions for the type-aware rules of R38-R45: WHERE a type or a class is declared (which owner,
+ * Declaration-site questions for the type-aware rules of `be-error-home`, `be-error-masked`, `be-logger-required`, `be-default-deny`, `be-input-bounded`, `be-config-owner`, `be-secret-default`, `be-module-shape`: WHERE a type or a class is declared (which owner,
  * which tier) and what it derives from. A rule never asks what a receiver is called; it asks what its type is and which
  * owner of the repository declares that type. The owner and the tier come from the HFS slot view, never from a path.
  */

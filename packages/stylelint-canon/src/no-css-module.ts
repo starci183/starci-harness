@@ -1,5 +1,5 @@
 /**
- * `starci/no-css-module` (HFS R61 `FE_STYLE_TOKEN_ONLY`): no `*.module.css`.
+ * `starci/no-css-module` (HFS `fe-style-token-only` `FE_STYLE_TOKEN_ONLY`): no `*.module.css`.
  *
  * A CSS module is a private stylesheet for one component, and a private stylesheet is where the second design
  * system starts: its class names are the component's own vocabulary, its values are written in place. Styling goes

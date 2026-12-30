@@ -19,7 +19,7 @@ test("every rule this law declares is exported under its published name", () => 
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
 })
 
-test("R73: an async function awaits something", () => {
+test("`be-async-no-await`: an async function awaits something", () => {
   assert.doesNotThrow(() => {
     tester.run("async-needs-await", asyncNeedsAwait, {
       valid: [

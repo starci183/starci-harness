@@ -105,7 +105,7 @@ export const reportOf = (lines: readonly WorldLine[]): string => {
     return [...rows, `${String(lines.length)} spec file(s): ${String(count("ran"))} ran, ${String(count("failed"))} failed${skipped}; ${seconds(spent)} spent`].join("\n")
 }
 
-/** On request only (R12). The app's script typechecks the tests before running the selected Jest project. */
+/** On request only (`e2e-in-automatic-gate`). The app's script typechecks the tests before running the selected Jest project. */
 const worldVerb = (kind: WorldKind) =>
     defineVerb({
         path: ["test", kind],

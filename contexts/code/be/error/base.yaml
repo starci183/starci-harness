@@ -7,5 +7,5 @@ rows:
   - when: a workspace package at the root of the app
     then: imports `DomainError` from `@starci/common`, since it cannot reach `platform/errors`
   - { when: a `@starci` package, then: its own errors derive from the same class }
-held: [ "throw-domain-error: R38" ]
+held: [ "throw-domain-error: `be-error-home`" ]
 see: [ project/package/outcome-and-errors ]

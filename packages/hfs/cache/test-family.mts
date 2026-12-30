@@ -77,7 +77,7 @@ export interface JestEnvironment {
 
 /** The union of the stored records, written as the lcov and coverage-final.json of the Jest root (`<root>/coverage`). */
 export type MergeSpecRecords = (records: Iterable<Readonly<Record<string, SourceItems>>>, args: { outDir: string; reportRoot: string; recordRoot: string }) => void;
-/** The per-file threshold (R273) judged on a report; `starci app check --coverage-from` is this judgement. */
+/** The per-file threshold (`coverage-below`) judged on a report; `starci app check --coverage-from` is this judgement. */
 export type JudgeCoverage = (lcov: string) => { readonly ok: boolean; readonly findings: ReadonlyArray<{ readonly code?: string; readonly path?: string; readonly message?: string }> };
 
 export interface TestFamilyOptions {

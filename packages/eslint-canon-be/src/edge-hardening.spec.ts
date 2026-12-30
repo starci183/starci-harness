@@ -89,7 +89,7 @@ test(`BE_CORS_ALLOWLIST: explicit config or exact literal origins pass; wildcard
     })
   })
 
-test("R261 publishes each rule at error", () => {
+test("`be-cors-allowlist` publishes each rule at error", () => {
     assert.deepEqual(Object.keys(rules), ["cors-allowlist", "security-headers", "trust-proxy"])
     assert.deepEqual(Object.values(recommended), ["error", "error", "error"])
     for (const [id, rule] of Object.entries(rules)) {

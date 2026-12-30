@@ -4,5 +4,5 @@ rows:
   - when: the `summary` and `description` a REST door hands to `@ApiOperation`, `@ApiProperty` or `@ApiResponse`
     then: "contract text for the developers of its clients: it stands in the language of the contract, beside the code it describes, and is judged with
       the emitted document"
-held: [ "user-copy-through-catalog: R78" ]
+held: [ "user-copy-through-catalog: `be-user-copy-literal`" ]
 see: [ code/be/transport/openapi ]
