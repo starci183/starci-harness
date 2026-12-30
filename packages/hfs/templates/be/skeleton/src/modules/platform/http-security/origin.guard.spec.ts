@@ -5,7 +5,7 @@ import { Reflector } from "@nestjs/core"
 import { Test } from "@nestjs/testing"
 import { mock } from "@starci/jest-preset"
 import { HttpSecurityErrorCode } from "./errors/http-security.error"
-import { HTTP_SECURITY_OPTIONS, RequireOrigin } from "./http-security.decorators"
+import { HTTP_SECURITY_OPTIONS, RequireOrigin, SameHostOrigin } from "./http-security.decorators"
 import type { HttpSecurityOptions } from "./http-security.options"
 import { OriginGuard, ServerToServer } from "./origin.guard"
 
@@ -184,6 +184,51 @@ describe("OriginGuard", () => {
             SignInDoor.prototype.start,
         )
 
+        expect(() => guard.canActivate(context)).toThrow(HttpSecurityErrorCode.OriginRejected)
+    })
+})
+
+class FormDoor {
+    @SameHostOrigin()
+    send(): undefined {
+        return undefined
+    }
+}
+
+describe("OriginGuard: a door that takes its own page only", () => {
+    const sent = async (headers: Request["headers"], method = "POST") => {
+        const { guard, context } = await build(method, headers, FormDoor, FormDoor.prototype.send)
+        return () => guard.canActivate(context)
+    }
+
+    it.each([
+        { origin: "https://shop.sites.test", host: "shop.sites.test" },
+        { origin: "https://shop.sites.test", host: "Shop.Sites.TEST" },
+        { origin: "https://shop.sites.test:8443", host: "shop.sites.test:8443" },
+    ])("admits a form from its own host (%o)", async (headers) => {
+        expect((await sent(headers))()).toBe(true)
+    })
+
+    it.each([
+        { name: "another host", headers: { origin: "https://other.sites.test", host: "shop.sites.test" } },
+        { name: "an allowed origin of the console", headers: { origin: "https://app.test", host: "shop.sites.test" } },
+        { name: "another port", headers: { origin: "https://shop.sites.test:8443", host: "shop.sites.test" } },
+        { name: "no Origin", headers: { host: "shop.sites.test" } },
+        { name: "the opaque null Origin", headers: { origin: "null", host: "shop.sites.test" } },
+        { name: "a page without TLS", headers: { origin: "http://shop.sites.test", host: "shop.sites.test" } },
+        { name: "a Referer alone", headers: { referer: "https://shop.sites.test/", host: "shop.sites.test" } },
+        { name: "no Host", headers: { origin: "https://shop.sites.test" } },
+        { name: "a cookie", headers: { origin: "https://shop.sites.test", host: "shop.sites.test", cookie: "session=opaque" } },
+    ])("refuses $name", async ({ headers }) => {
+        expect(await sent(headers)).toThrow(HttpSecurityErrorCode.OriginRejected)
+    })
+
+    it("asks nothing of a read", async () => {
+        expect((await sent({}, "GET"))()).toBe(true)
+    })
+
+    it("leaves a handler without the mark as it was", async () => {
+        const { guard, context } = await build("POST", { origin: "https://shop.sites.test", host: "shop.sites.test" })
         expect(() => guard.canActivate(context)).toThrow(HttpSecurityErrorCode.OriginRejected)
     })
 })

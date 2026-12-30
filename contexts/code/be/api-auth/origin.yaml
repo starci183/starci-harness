@@ -7,6 +7,8 @@ rows:
   - { when: there is no `Origin`, then: the origin of `Referer` stands in }
   - when: both are absent, or the one that counts is `null`, foreign or unreadable
     then: refused with `HTTP_SECURITY_ORIGIN_REJECTED` (403); an allowed `Referer` never rescues a foreign `Origin`
+  - when: "the door takes a public form from pages under hosts no list can hold, as the own domains of customers"
+    then: "`@SameHostOrigin()` beside `@Public({ reason: PublicReason.PublicForm })` and a `@RateLimit`: only an `https` `Origin` of the very host the request names, port included; a cookie, no `Origin` or a `Referer` alone is refused. No other door carries it"
 why: The session cookie rides on every request of a browser, so a request without an origin cannot be told from a forged one.
-held: [ webhook-scope, "webhook-verify-first: `be-webhook-unverified`", "review: a door that applies `ServerToServer` directly, which no lint refuses" ]
+held: [ webhook-scope, "webhook-verify-first: `be-webhook-unverified`", "review: a door that applies `ServerToServer` directly, which no lint refuses", "review: `@SameHostOrigin()` on a door that is no public form", "`origin.guard.spec.ts` of the skeleton" ]
 see: [ code/be/api-auth/edge ]

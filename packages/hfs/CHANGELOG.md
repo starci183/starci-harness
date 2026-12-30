@@ -14,6 +14,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Changed: `starci app check` judges two things only the commit hook did, over the files a branch adds to its base: `BE_UNIT_SPEC_NOT_STAGED` and `HFS_WORK_AGENT_DATA`. App follow-up: none.
 - Fixed: `HFS_APP_GALLERY_ROUTE_MISSING` reads every address of a page record: `at` of the record, of each view and of each single shape. One page that serves several routes no longer needs a record a route. App follow-up: none.
 - Fixed: `app check --gate lint --side <side>` builds only the workspace packages that side reads. A front end package that does not build no longer leaves the back end without a lint. App follow-up: none.
+- Added: `@SameHostOrigin()` in the back end skeleton (`platform/http-security`): a public form posted from a customer's own domain is taken only from an `https` page of the same host and never with a cookie (`contexts/code/be/api-auth/origin.yaml`). Every other door is judged as before. App follow-up: `starci app sync` brings the new `origin.guard.ts`; an app that opens such a door takes the decorator from the skeleton and exports it from its own `index.ts`.
 
 ## 6.18.129 - 2026-12-30
 
