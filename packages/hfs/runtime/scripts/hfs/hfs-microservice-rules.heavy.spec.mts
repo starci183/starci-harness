@@ -1,6 +1,6 @@
 // The microservice policy of `starci app check` (scripts/hfs/rules/services.mts): `service-placement` HFS_SERVICE_PLACEMENT, `image-unpinned` HFS_IMAGE_UNPINNED,
 // `service-stack-declaration` HFS_SERVICE_STACK_DECLARATION, `event-contract` HFS_EVENT_CONTRACT (event classes -> events.json), plus the event contract emit
-// (packages/hfs/emit). Each rule has a violating and a passing tree; the clean app of tests/helpers/hfs-cli-fixture.mjs is the base.
+// (packages/hfs/emit). Each rule has a violating and a passing tree; the clean app of test/helpers/hfs-cli-fixture.mts is the base.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

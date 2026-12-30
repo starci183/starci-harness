@@ -83,7 +83,7 @@ test('HFS_BRANCH_PROFILE_INVALID: the app check refuses a lowered main and a low
 
 interface App { root: string; git: (...args: string[]) => string }
 
-/** A fake canon of `side` (its config selects src/**\/*.ts) and the side's eslint.config.mjs, the way check-eslint.spec builds them. */
+/** A fake canon of `side` (its config selects src/**\/*.ts) and the side's eslint.config.mjs, the way lint/check-eslint.spec.mts builds them. */
 function canon(root: string, side: string): void {
   const factory = side === 'be' ? 'starciBeConfig' : 'starciFeConfig';
   const directory = path.join(root, 'node_modules', '@starci', `eslint-canon-${side}`);
@@ -403,7 +403,7 @@ test('ESLint lints a text as the file it stands for through a typed config (lint
   const root = mkdtemp(t, 'starci-ratchet-eslint-');
   const own = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/u, '$1'));
   // The package's own install, linked in; the link is unlinked as a link before the folder goes (never a recursive delete through it).
-  fs.symlinkSync(path.join(own, '..', 'node_modules'), path.join(root, 'node_modules'), 'junction');
+  fs.symlinkSync(path.join(own, '..', '..', '..', 'node_modules'), path.join(root, 'node_modules'), 'junction');
   try {
   fs.writeFileSync(path.join(root, 'package.json'), '{"private":true,"type":"module"}');
   fs.writeFileSync(path.join(root, 'tsconfig.json'), JSON.stringify({ compilerOptions: { module: 'esnext', moduleResolution: 'bundler', target: 'es2022', strict: true, noEmit: true }, include: ['src'] }));
@@ -412,7 +412,7 @@ test('ESLint lints a text as the file it stands for through a typed config (lint
   fs.writeFileSync(path.join(root, 'src', 'use.ts'), 'export const fine = 1;\n');
   // A type-aware rule: a variable whose initialiser has the type "BAD", a type that comes from another file of the program.
   fs.writeFileSync(path.join(root, 'eslint.config.mjs'), [
-    `import tsParser from ${JSON.stringify(pathToFileURL(path.join(own, '..', 'node_modules', '@typescript-eslint', 'parser', 'dist', 'index.js')).href)};`,
+    `import tsParser from ${JSON.stringify(pathToFileURL(path.join(own, '..', '..', '..', 'node_modules', '@typescript-eslint', 'parser', 'dist', 'index.js')).href)};`,
     'const rule = { meta: { type: "problem", schema: [], messages: { bad: "typed BAD" } }, create(context) { const services = context.sourceCode.parserServices; const checker = services.program.getTypeChecker();',
     '  return { VariableDeclarator(node) { if (node.init && checker.typeToString(checker.getTypeAtLocation(services.esTreeNodeToTSNodeMap.get(node.init))) === \'"BAD"\') context.report({ node, messageId: "bad" }); } }; } };',
     'export default [{ files: ["src/**/*.ts"], languageOptions: { parser: tsParser, parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } }, plugins: { fixture: { rules: { typed: rule } } }, rules: { "fixture/typed": "error" } }];',

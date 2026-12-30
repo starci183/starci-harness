@@ -11,14 +11,12 @@ import { appWiring, appWiringAsync, BOOT_PROOF_TIMEOUT, BOOT_PROOF_TIMEOUT_ENV, 
 import { bootProofFindings } from './boot-proof.mjs';
 import { a15Findings } from './a15-findings.mjs';
 
-const FIXTURES = fileURLToPath(new URL('../.tmp-docs/', import.meta.url));
+const FIXTURES = fileURLToPath(new URL('../../../../.runtime/tmp-docs/', import.meta.url));
 // The wiring proof resolves @nestjs/common through this package's own node_modules (its devDependencies), so the fixtures live under
-// packages/hfs, not in os.tmpdir(). Each test removes its own directory; the parent is removed too when this file created it, so no empty directory is left
-// behind for the tree check (HFS_EMPTY_DIR).
-const FIXTURES_EXISTED = fs.existsSync(FIXTURES);
+// packages/hfs, not in os.tmpdir(), in its .runtime/ folder, which git ignores and the package does not ship. Each test removes its own directory; each
+// file removes the folder and .runtime/ once they are empty, so the last one to end leaves no empty directory behind.
 after(() => {
-  if (FIXTURES_EXISTED) return;
-  try { fs.rmdirSync(FIXTURES); } catch { /* another test run owns files in it */ }
+  try { fs.rmdirSync(FIXTURES); fs.rmdirSync(path.dirname(FIXTURES)); } catch { /* another test run owns files in it */ }
 });
 const APP_MODULE = 'apps/api/src/app.module.ts';
 const CODE = 'BE_APP_BOOT_PROOF_MISSING';

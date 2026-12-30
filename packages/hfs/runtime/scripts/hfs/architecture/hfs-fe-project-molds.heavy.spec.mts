@@ -1,5 +1,5 @@
 // proves: FE_HOOKS_ARE_HOOKS, FE_CLIENT_BOUNDARY, FE_STORAGE_OUTSIDE_MODULES, FE_COMPONENT_API, FE_I18N_NAVIGATION, FE_SERVER_ONLY_MARK, FE_PAGE_METADATA_MISSING
-// The mold cases that rest on other files of an app (helpers/fe-mold/fe-project.cases.json: one app per entry, the file at `path`
+// The mold cases that rest on other files of an app (test/helpers/fe-mold/fe-project.cases.json: one app per entry, the file at `path`
 // written from each case), judged by the machine.
 import fs from 'node:fs';
 import test from 'node:test';
