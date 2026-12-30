@@ -21,12 +21,11 @@ import { appWiring, DI_RING_CODE } from './app-wiring.mjs';
 import { scanProviderRings, ringChain } from './di-ring.mjs';
 import { bootProofFindings } from './rules/boot-proof.mjs';
 
-const FIXTURES = fileURLToPath(new URL('../.tmp-docs/', import.meta.url));
-// Like hfs-boot-proof.spec.mts: the worker resolves @nestjs/* through this package's node_modules, so the fixtures live under packages/hfs.
-const FIXTURES_EXISTED = fs.existsSync(FIXTURES);
+const FIXTURES = fileURLToPath(new URL('../../../.runtime/tmp-docs/', import.meta.url));
+// Like rules/hfs-boot-proof.heavy.spec.mts: the worker resolves @nestjs/* through this package's node_modules, so the fixtures live under
+// packages/hfs, in its .runtime/ folder, which git ignores and the package does not ship.
 after(() => {
-  if (FIXTURES_EXISTED) return;
-  try { fs.rmdirSync(FIXTURES); } catch { /* another test run owns files in it */ }
+  try { fs.rmdirSync(FIXTURES); fs.rmdirSync(path.dirname(FIXTURES)); } catch { /* another test run owns files in it */ }
 });
 const config = { compilerOptions: { target: 'ES2022', module: 'CommonJS', experimentalDecorators: true,
   emitDecoratorMetadata: true, esModuleInterop: true, skipLibCheck: true, paths: { '@modules/*': ['./src/modules/*'] } } };

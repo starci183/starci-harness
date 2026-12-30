@@ -2,7 +2,7 @@
 // proves: HFS_CANON_PIN_DRIFT
 // The canon pins: the bundled file pins no command line, the CLI that runs @starci/hfs supplies the starci-harness row, every
 // @starci row names its folder's version here, and the runtime copies the canon packages carry are the same bytes. It is also what the specs that
-// run on a table of their own (helpers/spec-pins.mts) lean on: their table is this one but for the numbers of the @starci packages, and those numbers
+// run on a table of their own (test/helpers/spec-pins.mts) lean on: their table is this one but for the numbers of the @starci packages, and those numbers
 // reach nothing of an app but its manifests.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -107,7 +107,7 @@ const withoutOwnNumbers = (pins: CanonPins) => Object.fromEntries(Object.entries
   [name, name.startsWith('@starci/') ? { ...row, version: null, ...(row.range === undefined ? {} : { range: null }) } : row]));
 
 test('the table the specs run against is the canon one but for the numbers of the @starci packages', () => {
-  assert.deepEqual(withoutOwnNumbers(specPins()), withoutOwnNumbers(bundledPins()), 'change src/fixtures/pins/knowledge/hfs/canon-pins.yaml with the row of the canon');
+  assert.deepEqual(withoutOwnNumbers(specPins()), withoutOwnNumbers(bundledPins()), 'change test/fixtures/pins/knowledge/hfs/canon-pins.yaml with the row of the canon');
   for (const [name, pin] of Object.entries(specPins())) if (pin.range !== undefined) assert.equal(pin.range, `~${pin.version}`, name);
 });
 
