@@ -7,5 +7,5 @@ rows:
   - { when: the Base, then: "returns the selected Grammar's Page and draws the content in its body; a segment's Page carries its link tabs" }
   - { when: "a block wraps them in a composite of its own", then: "refused: a second owner of the body (`tier-children`)" }
   - { when: "a region places `props.children` in a Pane (a `PaneGrid` frame, a composite around the children)", then: "a pure region host: no data, no slot, it lives in `components/frames`" }
-held: ["tier-children: `fe-component-api`", "fe-route-page-outside-page"]
+held: ["tier-children: `fe-component-api`", "hfs/rule/fe-ui/fe-route-page-outside-page"]
 see: [code/fe/architecture/world-owner, ui/pick/read/page-header.choose.head]
