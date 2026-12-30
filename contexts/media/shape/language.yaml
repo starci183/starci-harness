@@ -1,0 +1,12 @@
+ask: In which language is a shape record written?
+answer: >-
+  In English, `shape.yaml` and the samples of `shape.json` alike: title, purpose, parts, actions, what was considered, the findings of its review, the names
+  and sentences a shape is filled with. A control is named by what it
+  does ("create a key"), not by the word on it.
+rows:
+  - { when: "a label, a heading or a message of the app itself", then: "it comes from the message catalog in the language of the app, and no sample repeats it" }
+  - { when: "the record was on the base before 2026-12-30 in another language", then: "it keeps its words until it is translated whole; one that only moved is an old one" }
+why: "Agents write and read the record; one language makes it searched, compared and reviewed in the same words in every app."
+held: [cli/src/command/check/shape-pick.ts, review]
+see: [code/shared/comment/english-source, media/shape/record, media/gallery/language]
+paths: ["<app>/fe/**/shape.yaml", "<app>/fe/**/shape.json"]

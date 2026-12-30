@@ -102,6 +102,35 @@ void test("without --all the records the branch changed are judged, and none cha
     assert.deepEqual(changed.findings.map((finding) => finding.file), ["fe/apps/web/src/components/blocks/Two/shape.yaml"])
 })
 
+void test("a record the branch adds is in English; an old one that changed or moved keeps its words", async () => {
+    const drawn = part("a", "component: DataList, pick: 'thing.choose.role:list'")
+    const vietnamese = (title: string): string => `title: ${title}\nparts:\n${drawn}shapes: {}\n`
+    const blocks = "fe/apps/web/src/components/blocks"
+    const root = app(drawn, { [`${blocks}/Old/shape.yaml`]: vietnamese("Khoá API"), "gallery/shapes/blocks/Moved/shape.yaml": vietnamese("Đơn hàng: của tôi".replace(":", " -")) })
+    const git = (...args: string[]): void => {
+        const run = captureGitSync(["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...args], root)
+        assert.equal(run.exitCode, 0, run.stderr)
+    }
+    git("init", "-q", "-b", "lane")
+    git("add", "-A")
+    git("commit", "-q", "-m", "base")
+    git("update-ref", "refs/remotes/origin/dev", "HEAD")
+    put(root, {
+        [`${blocks}/Old/shape.yaml`]: `${vietnamese("Khoá API")}purpose: Người dùng xem khoá\n`,
+        [`${blocks}/Moved/shape.yaml`]: vietnamese("Đơn hàng - của tôi"),
+        [`${blocks}/New/shape.yaml`]: `# ghi chú tiếng Việt\n${vietnamese("Hoá đơn")}purpose: Khách xem hoá đơn\n`,
+        [`${blocks}/New/shape.json`]: JSON.stringify({ filled: { rows: [{ name: "Đơn 12", total: "120.000 ₫" }] } }),
+        [`${blocks}/Moved/shape.json`]: JSON.stringify({ filled: { name: "Đơn 12" } }),
+        [`${blocks}/English/shape.json`]: JSON.stringify({ filled: { name: "Order 12", total: "120.000 ₫" } }),
+        [`${blocks}/English/shape.yaml`]: `${vietnamese("Invoices")}purpose: "A customer reads their invoices — 20 € at most…"\n`,
+    })
+    const { findings } = await judgeShapePicks(root, knowledge(), false)
+    assert.deepEqual(findings.map((finding) => finding.file), [`${blocks}/New/shape.yaml`, `${blocks}/New/shape.json`])
+    assert.match(findings[1]?.says ?? "", /not in English: "Đơn 12"\. Write/u)
+    assert.match(findings[0]?.says ?? "", /not in English: "Hoá đơn", "Khách xem hoá đơn"\. Write/u)
+    assert.deepEqual((await judgeShapePicks(root, knowledge(), true)).findings, [])
+})
+
 void test("the parts of a view are judged with its name, and a record under node_modules is not one", async () => {
     const view = "title: T\nshapes: {}\nviews:\n  add:\n    parts:\n      a: { title: T, component: Table, pick: 'thing.choose.role:list' }\n    shapes: {}\n"
     const root = app(part("b", "component: DataList, pick: 'thing.choose.role:list'"), {

@@ -4,7 +4,7 @@ data:
   lang: yaml
   code: |
     findings:
-      - { shape: use, says: 'Hai công cụ nằm trong hộp chọn: chỉ đọc được một tên.', fix: 'Hai phím cạnh nhau có logo.', verdict: open, law: 'select.choose.role:words' }
-      - { shape: use, says: 'Khối này mang tên khác ở trang Hướng dẫn.', fix: 'Một tên cho cả hai nơi.', verdict: kept, why: 'tên do người dùng đặt' }
+      - { shape: use, says: 'Two tools sit in a select: only one name can be read.', fix: 'Two keys side by side, each with its logo.', verdict: open, law: 'select.choose.role:words' }
+      - { shape: use, says: 'This block has another name on the guide page.', fix: 'One name in both places.', verdict: kept, why: 'the user gave the name' }
 held: [review]
 see: [ui/judge/finding]

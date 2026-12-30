@@ -1,7 +1,7 @@
 ask: How is a journey written down that somebody walks in the running app?
 answer: >-
   One file a journey, `.starcistacks/uat/<journey>.yaml`, in the words of the person who walks it: what they do and what they see, never a selector, a route or a
-  field name. The sentences are in the language of the app or in Vietnamese; the keys are the ones below, and no other.
+  field name. The sentences are in English, a word on the screen quoted as it stands there; the keys are the ones below, and no other.
 rows:
   - { when: "`name`", then: "what the person came for, in one line" }
   - { when: "`who`", then: "who walks it: what they are allowed, and what they have already; or somebody without an account" }

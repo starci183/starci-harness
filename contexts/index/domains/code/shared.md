@@ -4,7 +4,7 @@
 
 ## comment: docblocks, line comments, language of source
 
-- Which language is source text? `contexts/code/shared/comment/english-source.yaml`
+- Which language is the text of a repository? `contexts/code/shared/comment/english-source.yaml`
 - What does the docblock of an export say? `contexts/code/shared/comment/export-docblock.yaml`
 - What does a `//` comment say and where does it stand? `contexts/code/shared/comment/line-comment.yaml`
 

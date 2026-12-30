@@ -11,6 +11,7 @@
 - Which states of a screen does a draft draw? `contexts/media/shape/drawn-states.yaml`
 - How is a gallery of screens turned into shapes? `contexts/media/shape/from-screens.yaml`
 - What does the gate check of shape records? `contexts/media/shape/gate.yaml`
+- In which language is a shape record written? `contexts/media/shape/language.yaml`
 - Is loading or a failed read a shape? `contexts/media/shape/no-loading-shape.yaml`
 - May a part of a shape record disappear? `contexts/media/shape/part-lost.yaml`
 - What does each part and each shape of a record say? `contexts/media/shape/parts.yaml`

@@ -11,18 +11,23 @@ import { EVERYONE, defineVerb } from "../../shared/verb.js"
 
 /**
  * `starci check shape-pick`, run in an app: every part drawn by a shape record (contexts/media/shape/parts.yaml) names its component and the
- * choice and row it was made by, and both are read against the choices this CLI ships. A record is read, never a render.
+ * choice and row it was made by, and both are read against the choices this CLI ships. A record the branch adds is written in English
+ * (contexts/media/shape/language.yaml). A record is read, never a render.
  */
 
 /** The records stand beside their components under the front end (contexts/media/shape/record.yaml). */
 const FRONT = "fe"
 const TRUNK = "origin/dev"
+/** The samples beside a record (contexts/media/shape/data.yaml). */
+const DATA_FILE = "shape.json"
 /** The `pick` of a part no row fits. */
 const NO_ROW = "none"
 /** Folders that hold no record of the app. */
 const SKIPPED: ReadonlySet<string> = new Set(["node_modules", "dist", ".next"])
 /** A part that is not drawn by its record. */
 const NOT_DRAWN: ReadonlySet<unknown> = new Set(["omitted", "page"])
+/** How many of its foreign strings a finding quotes; the rest are counted. */
+const QUOTED = 3
 const PICK = /^([a-z0-9-]+\.choose\.[a-z0-9.-]+):([a-z0-9-]+)$/
 
 /** A choice as a record may cite it: its rows, the one family that has it (none when every family does), and what a row draws in a family. */
@@ -118,6 +123,41 @@ const recordFaults = (file: string, text: string, catalog: ReadonlyMap<string, C
     })
 }
 
+/** Every text of a record, the names of its parts and shapes included; a comment is none. */
+const textsOf = (value: unknown): string[] => {
+    if (typeof value === "string") return [value]
+    if (Array.isArray(value)) return value.flatMap(textsOf)
+    return Object.entries(mapOf(value) ?? {}).flatMap(([key, held]) => [key, ...textsOf(held)])
+}
+
+/** Whether a text holds a letter no English word is written with. */
+const isForeign = (text: string): boolean => /[^\p{ASCII}]/u.test(text.replace(/\P{L}/gu, ""))
+
+/** The one finding of a file of a new record, its samples being one, that is not in English. */
+const languageFaults = (file: string, held: unknown): ShapePickFinding[] => {
+    const foreign = textsOf(held).filter(isForeign)
+    if (foreign.length === 0) return []
+    const more = foreign.length > QUOTED ? ` and ${String(foreign.length - QUOTED)} more` : ""
+    const quoted = foreign.slice(0, QUOTED).map((one) => `"${one}"`).join(", ")
+    return [{ file, part: "-", says: `is new and not in English: ${quoted}${more}. Write every text of it in English, and name a control by what it does; the app's own labels come from its message catalog (contexts/media/shape/language.yaml)` }]
+}
+
+/** What the samples beside a record hold; nothing when there are none, or when they are no JSON, which the form check says. */
+const samplesOf = (path: string): unknown => {
+    if (!existsSync(path)) return undefined
+    try {
+        return JSON.parse(readFileSync(path, "utf8"))
+    } catch {
+        return undefined
+    }
+}
+
+/** What is not in English in a new record and in its samples. */
+const newRecordFaults = (root: string, file: string, text: string): ShapePickFinding[] => {
+    const samples = file.slice(0, -SHAPE_FILE.length) + DATA_FILE
+    return [...languageFaults(file, recordOf(text)), ...languageFaults(samples, samplesOf(join(root, samples)))]
+}
+
 const declaration = z.object({ sides: z.object({ fe: z.object({ grammar: filled }) }) })
 
 /** The Grammar family the app declares; a record cannot be judged without it. */
@@ -149,19 +189,53 @@ const changedRecords = async (root: string): Promise<{ readonly base: string; re
     return { base, files }
 }
 
+/** The title of a record, or undefined. */
+const titleOf = (text: string): string | undefined => {
+    const title = mapOf(recordOf(text))?.title
+    return isFilled(title) ? title : undefined
+}
+
+/**
+ * The records of `files` the base does not have: none stands at the path there, and none of its title anywhere, since a record that only
+ * moved to another folder is an old one.
+ */
+const newRecords = async (root: string, base: string, files: readonly string[]): Promise<ReadonlySet<string>> => {
+    // git grep exits 1 when nothing matches: a base without a record has no title.
+    const held = await captureGit(["grep", "-E", "^title:", base, "--", `*${SHAPE_FILE}`], root)
+    if (held.exitCode !== 0 && held.exitCode !== 1) throw new Refusal("SHAPE_PICK_NO_BASE", `the records of ${base} cannot be read: ${held.stderr.trim()}`)
+    const paths = new Set<string>()
+    const titles = new Set<string>()
+    for (const line of held.stdout.split(/\r?\n/u)) {
+        const match = /^[^:]+:(.+?):(title:.*)$/u.exec(line)
+        if (match === null) continue
+        paths.add(match[1] ?? "")
+        const title = titleOf(match[2] ?? "")
+        if (title !== undefined) titles.add(title)
+    }
+    return new Set(files.filter((file) => {
+        const title = titleOf(readFileSync(join(root, file), "utf8"))
+        return !paths.has(file) && (title === undefined || !titles.has(title))
+    }))
+}
+
 /** Judges the records of the app at `root` against the choices of `knowledge` (a contexts/ folder): the changed ones, or all of them. */
 export const judgeShapePicks = async (root: string, knowledge: string, all: boolean): Promise<ShapePickReport> => {
     const { base, files } = all ? { base: null, files: allRecords(root) } : await changedRecords(root)
     if (files.length === 0) return { base, judged: 0, findings: [] }
     const family = familyOf(root)
     const catalog = catalogOf(knowledge)
-    return { base, judged: files.length, findings: files.flatMap((file) => recordFaults(file, readFileSync(join(root, file), "utf8"), catalog, family)) }
+    const fresh = base === null ? new Set<string>() : await newRecords(root, base, files)
+    const findings = files.flatMap((file) => {
+        const text = readFileSync(join(root, file), "utf8")
+        return [...(fresh.has(file) ? newRecordFaults(root, file, text) : []), ...recordFaults(file, text, catalog, family)]
+    })
+    return { base, judged: files.length, findings }
 }
 
 /** `starci check shape-pick [--all]`, in an app. */
 export const checkShapePickVerb = defineVerb({
     path: ["check", "shape-pick"],
-    summary: "in an app: judge every part drawn by the records fe/**/shape.yaml the branch changed against origin/dev: it names its component and a choice and row that exist in contexts/, and another component than the row's says why",
+    summary: "in an app: judge every part drawn by the records fe/**/shape.yaml the branch changed against origin/dev: it names its component and a choice and row that exist in contexts/, and another component than the row's says why; a record the branch adds is in English, its samples too",
     effect: "read",
     judges: true,
     roles: EVERYONE,
