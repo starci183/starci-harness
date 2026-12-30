@@ -3,5 +3,5 @@ data:
   order: 620
   path: "packages/<name>/test/"
   presence: optional
-  holds: a package's tests kept apart from src/ (ai-router)
+  holds: "a package's tests that stand beside no code: what its specs share (helpers, doubles, fixtures), the proofs run by hand, and the specs of the package as a whole (hfs) or that a package keeps apart from src/ (ai-router, jest-preset, prettier-config)"
   rule: update/rule/proof
