@@ -24,4 +24,4 @@
 - How are the gallery's shots taken? `contexts/media/gallery/shooter.yaml`
 - What if a region of a screen cannot be explained by a law and a Grammar reference? `contexts/media/gallery/unexplained-region.yaml`
 - What does the gallery app show? `contexts/media/gallery/what-it-shows.yaml`
-- Which screens does a UI round save to the gallery? `contexts/media/gallery/what-to-save.yaml`
+- Which screens does a UI round save to a gallery of screens? `contexts/media/gallery/what-to-save.yaml`

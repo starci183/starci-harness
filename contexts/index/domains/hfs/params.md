@@ -42,4 +42,5 @@
 - Which ignoredShots parameters do the gallery rules read? `contexts/hfs/params/gallery/ignored-shots.yaml`
 - Which pages parameters do the gallery rules read? `contexts/hfs/params/gallery/pages.yaml`
 - Which portOffset parameters do the gallery rules read? `contexts/hfs/params/gallery/port-offset.yaml`
+- Which site parameters do the gallery rules read? `contexts/hfs/params/gallery/site.yaml`
 - Which vite parameters do the gallery rules read? `contexts/hfs/params/gallery/vite.yaml`

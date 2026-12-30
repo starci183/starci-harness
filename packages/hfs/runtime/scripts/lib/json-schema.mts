@@ -43,13 +43,16 @@ export function validateAgainstSchema(value: unknown, schema: unknown): string[]
   };
   const validateArray = (node: unknown[], shape: Shape, at: string, walk: Walk): void => {
     if (shape.minItems !== undefined && node.length < shape.minItems) errors.push(`${at}: needs at least ${shape.minItems} item(s)`);
-    if (shape.items) node.forEach((item, i) => walk(item, shape.items, `${at}[${i}]`));
+    if (shape.maxItems !== undefined && node.length > shape.maxItems) errors.push(`${at}: holds more than ${shape.maxItems} item(s)`);
+    const first: unknown[] = Array.isArray(shape.prefixItems) ? shape.prefixItems : [];
+    node.forEach((item, i) => { const own = i < first.length ? first[i] : shape.items; if (own !== undefined) walk(item, own, `${at}[${i}]`); });
   };
   const validateObject = (node: Record<string, unknown>, shape: Shape, at: string, walk: Walk): void => {
     if (shape.minProperties !== undefined && Object.keys(node).length < shape.minProperties) errors.push(`${at}: needs at least ${shape.minProperties} entr(y|ies)`);
     for (const key of shape.required ?? []) if (!Object.hasOwn(node, key)) errors.push(`${at}: missing ${key}`);
     for (const [key, child] of Object.entries(node)) {
       const where = at === '$' ? `$.${key}` : `${at}.${key}`;
+      if (shape.propertyNames?.pattern && !new RegExp(shape.propertyNames.pattern, 'u').test(key)) errors.push(`${where}: key does not match ${shape.propertyNames.pattern}`);
       if (Object.hasOwn(shape.properties ?? {}, key)) walk(child, shape.properties[key], where);
       else if (shape.additionalProperties === false) errors.push(`${where}: unknown key`);
       else if (isPlainObject(shape.additionalProperties)) walk(child, shape.additionalProperties, where);
@@ -70,7 +73,10 @@ export function validateAgainstSchema(value: unknown, schema: unknown): string[]
       else if (matched === 0) {
         errors.push(`${at}: ${keyword} matches no alternative`);
         // The nearest branch explains a refusal without mixing findings from mutually exclusive shapes.
-        const nearest = outcomes.reduce((best, findings) => findings.length < best.length ? findings : best, outcomes[0] as string[]);
+        // a branch of the value's own type explains more than one that only says the type is another
+        const typed = outcomes.filter((findings) => !findings.some((finding) => finding.startsWith(`${at}: expected `)));
+        const candidates = typed.length > 0 ? typed : outcomes;
+        const nearest = candidates.reduce((best, findings) => findings.length < best.length ? findings : best, candidates[0] as string[]);
         errors.push(...nearest);
       }
     }

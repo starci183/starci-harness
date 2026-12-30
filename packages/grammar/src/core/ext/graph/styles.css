@@ -492,7 +492,7 @@
     .starci-step-card-row-dot {
         position: absolute;
         inset-block-start: 50%;
-        inset-inline-end: -0.3125rem;
+        inset-inline-end: calc(-0.3125rem - var(--grammar-hairline));
         inline-size: 0.625rem;
         block-size: 0.625rem;
         box-sizing: border-box;

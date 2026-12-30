@@ -1,9 +1,12 @@
-ask: How is every shape reviewed on its picture?
+ask: How is every shape reviewed?
 do:
-  - "Every shape of every block, page, layout and overlay is reviewed, by an agent that did not build it, given the brief and nothing of the builder's account."
-  - "The reviewer opens every picture at full size and writes what it saw before reading a reason."
-  - "Lint first, eyes after: look for what types and lint cannot see (wrong order, hidden choice, a dull whole). What to ask, weigh and pass is in `ui/judge/about`."
-  - "The builder answers every finding `fixed`, or `kept` with why; the reviewer looks again and never fixes."
-  - "A review holds for the pictures it saw: a new picture, or a shape the last round never saw, makes it stale."
-why: Code gates read that code is well formed; only an eye on the picture sees the screen is good. The owner has the last word on taste.
+  - "Each record gets one quick look, by another agent than the one who built it, given the brief and nothing of the builder's account; one agent takes many records in one go."
+  - "It looks in the browser at the sheet of the gallery (`media/shape/shots`), all shapes of a record together, and opens large only what looks doubtful or cannot be read."
+  - "It writes only a fault a user would feel (`ui/judge/finding`); `ask` is for a real question to the owner: a change of what the owner settled, or two good ways that differ in taste."
+  - "The builder answers every finding `fixed`, or `kept` with why, and looks at its own mend. That closes the review: nobody looks again."
+  - "A later change of how a shape is drawn opens nothing. Only a shape no look saw is due, and only that shape is looked at."
+never:
+  - "a second look the owner did not ask for"
+why: Code gates read that code is well formed; only an eye sees that the screen is good, and a second round costs more than it finds. The owner has the last word on taste.
 held: [review]
+see: [media/shape/review-record, ui/judge/order]

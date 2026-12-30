@@ -1,0 +1,12 @@
+ask: What does slot fe.gallery hold?
+data:
+  order: 1984
+  profiles: [fe]
+  # The gallery site `fe/gallery` over @starci/gallery (media/gallery/app): its package.json is managed; the package brings the rest of the site.
+  path: gallery/package.json
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none
+  managedBy: gallery
+  rules: [HFS_MANAGED_FILE_DRIFT, HFS_APP_GALLERY_MISSING]

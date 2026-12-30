@@ -48,7 +48,7 @@
         flex: 1 1 auto;
         flex-wrap: wrap;
         align-items: baseline;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-item-gap);
         row-gap: 0;
     }
 
@@ -73,7 +73,7 @@
     /* Copy with nothing beside it opens no header: it stands at the end of the code, on the code's ground. */
     .starci-core-code-block-bare { display: flex; min-width: 0; align-items: flex-start; }
     .starci-core-code-block-bare > :first-child { min-width: 0; flex: 1 1 0%; }
-    .starci-core-code-block [data-grammar-fenced-code-highlight="true"] pre { padding: var(--grammar-row-gap) var(--grammar-inset-card); }
+    .starci-core-code-block [data-grammar-fenced-code-highlight="true"] pre { padding: var(--grammar-inset) var(--grammar-inset-card); }
     .starci-core-code-block-action { flex: none; padding: var(--grammar-identity-gap) var(--grammar-inline-gap); }
 
     .starci-core-code-block-summary {
@@ -89,14 +89,14 @@
     .starci-core-code-block .starci-core-code-block-code {
         margin: 0;
         padding-inline: 0;
-        padding-block: var(--grammar-row-gap);
+        padding-block: var(--grammar-inset);
         overflow-x: auto;
         overscroll-behavior-inline: contain;
     }
 
     /* maxLines: the code's own scroll, both ways, at most N body lines tall (the padding of the block is added). */
     .starci-core-code-block-code[data-grammar-code-bounded="true"] {
-        max-block-size: calc(var(--starci-code-max-lines) * var(--grammar-type-body-line) + 2 * var(--grammar-row-gap));
+        max-block-size: calc(var(--starci-code-max-lines) * var(--grammar-type-body-line) + 2 * var(--grammar-inset));
         overflow-y: auto;
         overscroll-behavior-block: contain;
     }
@@ -120,7 +120,7 @@
     .starci-core-code-diff-kind { user-select: none; }
 
     .starci-core-code-block-note {
-        padding: var(--grammar-row-gap) var(--grammar-inset-card);
+        padding: var(--grammar-inset) var(--grammar-inset-card);
     }
 
     /* ---------------------------------------------------------------- GradedChoice */
@@ -128,7 +128,7 @@
      * Large answer plates, one under another: the round key, then the answer at the reading size. A wrong pick is the danger soft plate
      * with its edge, locked; the right one the success soft plate, its key filled with the check; the answers left open after it dim.
      */
-    .starci-core-graded-choice-options { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-row-gap); }
+    .starci-core-graded-choice-options { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-item-gap); }
     /* @grammar-owner: GradedChoice */
 
     .starci-core-graded-option {
@@ -137,7 +137,7 @@
         min-block-size: var(--grammar-graded-option-min-height);
         grid-template-columns: auto minmax(0, 1fr);
         align-items: start;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-mark-gap);
         padding: var(--grammar-inset-card) var(--grammar-inset-card);
         cursor: pointer;
         transition: background-color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out), border-color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
@@ -186,13 +186,13 @@
     }
 
     .starci-core-sidenotes-list { display: block; margin: 0; }
-    .starci-core-sidenotes-fold .starci-core-sidenotes-list { display: flex; flex-direction: column; gap: var(--grammar-row-gap); padding-block: var(--grammar-inline-gap); }
+    .starci-core-sidenotes-fold .starci-core-sidenotes-list { display: flex; flex-direction: column; gap: var(--grammar-item-gap); padding-block: var(--grammar-inline-gap); }
 
     .starci-core-sidenote {
         display: flex;
         flex-direction: column;
         gap: var(--grammar-identity-gap);
-        padding-block-start: var(--grammar-row-gap);
+        padding-block-start: var(--grammar-row-inset-block);
         transition: border-color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
     }
 
@@ -212,7 +212,7 @@
         flex-direction: column;
         gap: var(--grammar-identity-gap);
         margin-block: var(--grammar-inline-gap);
-        padding-inline-start: var(--grammar-row-gap);
+        padding-inline-start: var(--grammar-inset);
     }
 
     .starci-core-sidenote-inline[hidden] { display: none; }
@@ -225,13 +225,13 @@
     .starci-core-toc { position: sticky; display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); }
     .starci-core-toc-title {
         margin: 0;
-        padding-inline-start: var(--grammar-row-gap);
+        padding-inline-start: var(--grammar-inset);
     }
 
     .starci-core-toc-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
     .starci-core-toc-link {
         display: block;
-        padding: var(--grammar-identity-gap) var(--grammar-row-gap);
+        padding: var(--grammar-identity-gap) var(--grammar-inset);
         transition: color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out), border-color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
     }
     /* A section with a lead (a time): the lead in tabular caption figures over or before the label, the label wraps under itself. */
@@ -258,19 +258,19 @@
 
     .starci-core-toc-group-label {
         margin: 0;
-        padding-inline-start: var(--grammar-row-gap);
+        padding-inline-start: var(--grammar-inset);
     }
 
     .starci-core-toc-footer {
         display: flex;
         flex-direction: column;
         gap: var(--grammar-inline-gap);
-        padding-block-start: var(--grammar-row-gap);
+        padding-block-start: var(--grammar-row-inset-block);
     }
 
     .starci-core-toc-note {
         margin: 0;
-        padding-inline-start: var(--grammar-row-gap);
+        padding-inline-start: var(--grammar-inset);
     }
 
     /* The bar (a phone): one sticky selector over the page, the section in view on two lines, the list folded under it. */
@@ -281,7 +281,7 @@
         align-items: center;
         justify-content: space-between;
         gap: var(--grammar-inline-gap);
-        padding: var(--grammar-inline-gap) var(--grammar-row-gap);
+        padding: var(--grammar-inline-gap) var(--grammar-inset);
         cursor: pointer;
     }
     .starci-core-toc-bar-words { display: flex; min-width: 0; flex-direction: column; }

@@ -5,6 +5,6 @@ rows:
   - when: "inside a page (the page header, a region, a filter, both appearances), on a phone"
     then: >-
       a segmented track, a `--fill` pill, the current tab a raised `--segment` pill, no line under it. It fills its row and the tabs share it equally; tabs that do not fit
-      scroll, or fold into a small track of their own
+      scroll, the next one fading out before the arrow, or fold into a small track of their own
   - { when: "inside a page, wider", then: "the same track, as wide as its tabs" }
 see: [tabs.choose.role, ui/structure/region/stacked-tabs]

@@ -2,5 +2,6 @@ ask: How does a `Board` look?
 rows:
   - { when: a lane under a drag, then: a faint accent ground and an accent outline }
   - { when: a column, then: a flat `--surface-secondary` lane at the surface corner }
-  - { when: a card, then: "white and raised, at the item corner" }
+  - { when: a card, then: "white and raised, at the item corner; no chevron, the whole card opens and its words take the whole of it" }
+  - { when: two columns, then: a row step between them }
 see: [data-views.choose.view]

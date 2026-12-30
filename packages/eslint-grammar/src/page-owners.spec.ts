@@ -67,6 +67,12 @@ const fixture = (t: TestContext, family = "core"): ProjectFixture => {
     // an owner mounted inside the tabbed segment and outside it
     [`${ROUTES}/(console)/agents/[installation]/logs/page.tsx`]: 'import { LogsPage } from "@/features/pages/LogsPage"; const Route = () => <LogsPage />; export default Route',
     [`${ROUTES}/(console)/logs/page.tsx`]: 'import { LogsPage } from "@/features/pages/LogsPage"; const Route = () => <LogsPage />; export default Route',
+    // a list-detail segment: its layout's one Page holds the list and hands the routed page to the pane beside it
+    [`${LAYOUTS}/OrdersLayout/index.tsx`]: 'import { OrdersFrame } from "@/components/blocks/OrdersFrame"; export const OrdersLayout = ({ children }) => <OrdersFrame>{children}</OrdersFrame>',
+    [`${BLOCKS}/OrdersFrame/index.tsx`]: 'import { OrdersFrameBase } from "./component"; export const OrdersFrame = ({ children }) => <OrdersFrameBase>{children}</OrdersFrameBase>',
+    [`${BLOCKS}/OrdersFrame/component.tsx`]: `${GRAMMAR} export const OrdersFrameBase = ({ children }) => <Page chrome="panes" header={{ title: "Orders" }}><PaneGrid><Pane area="list"><SurfaceCard /></Pane><Pane area="main">{children}</Pane></PaneGrid></Page>`,
+    [`${ROUTES}/orders/layout.tsx`]: 'import { OrdersLayout } from "@/features/layouts/OrdersLayout"; const Layout = ({ children }) => <OrdersLayout>{children}</OrdersLayout>; export default Layout',
+    [`${ROUTES}/orders/[id]/page.tsx`]: 'import { OrderPage } from "@/features/pages/OrderPage"; const Route = () => <OrderPage />; export default Route',
   } })
   t.after(app.cleanup)
   return app
@@ -157,4 +163,11 @@ test(`a layout owner's Page, drawn through its root block, has nothing beside it
   const frame = 'import { InstanceFrame } from "@/components/blocks/InstanceFrame"; import { InstanceHeader } from "@/components/blocks/AgentCard";'
   assert.deepEqual(ids(verifyAt(app, layout, `${frame} export const InstanceLayoutBase = ({ children }) => <InstanceFrame>{children}</InstanceFrame>`)), [])
   assert.deepEqual(ids(verifyAt(app, layout, `${frame} export const InstanceLayoutBase = ({ children }) => <><InstanceHeader /><InstanceFrame>{children}</InstanceFrame></>`)), ["sibling"])
+})
+
+test(`a segment layout whose Page hands the children to a Pane frames the routes under it`, (t) => {
+  const app = fixture(t)
+  assert.deepEqual(ids(verify(app, "OrderPage", owner("<AgentCard />", "AgentCard"))), [])
+  assert.deepEqual(ids(verify(app, "OrderPage", `${GRAMMAR} ${owner("<Page header={{ title }}><AgentCard /></Page>", "AgentCard")}`)), ["twice"])
+  assert.deepEqual(ids(verify(app, "OrderPage", owner("<DecisionsBoard />", "DecisionsBoard"))), ["twice"])
 })

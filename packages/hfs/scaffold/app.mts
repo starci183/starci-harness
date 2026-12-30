@@ -504,8 +504,6 @@ function fixedSkeletonFiles(context: SkeletonContext, relative: string, source: 
   const { scope, directory, app, vars, apps } = context;
   if (scope === 'be' && relative === 'src/tests/fixtures/builders/cli.builder.ts' && !declaresCliApp(app)) return [];
   if (scope === 'be' && relative.startsWith(CLI_APP_DIR) && !declaresCliApp(app)) return [];
-  // The starter records of the gallery (contexts/media/shape/what-is-recorded.yaml) name the starter's web app: an app without it has none.
-  if (scope === 'app' && relative.startsWith('gallery/shapes/') && !app.sides!.fe.apps.some(entry => entry.name === 'web')) return [];
   const fixedApp = apps.find(entry => relative.startsWith(`apps/${entry.name}/`));
   if (scope === 'fe' && relative.startsWith('apps/') && !fixedApp) return [];
   const appVars = fixedApp ? { app: fixedApp.name, appPascal: pascal(fixedApp.name) } : {};

@@ -739,12 +739,18 @@
     }
     .react-flow__handle.starci-step-port {
         background: var(--surface) !important;
-        border: calc(var(--grammar-hairline) * 2) solid var(--border) !important;
+        border: calc(var(--grammar-hairline) * 2) solid var(--muted) !important;
         border-radius: var(--grammar-radius-round) !important;
         opacity: 0 !important;
     }
     .react-flow__handle.starci-step-port--editable {
         opacity: 1 !important;
+    }
+    .react-flow__handle.starci-step-port--wired:not(:hover) {
+        opacity: 0 !important;
+    }
+    .starci-step-card-row-port:has(.starci-step-port--wired) > .starci-step-card-row-dot {
+        visibility: hidden;
     }
     .react-flow__handle.starci-step-port--editable:hover {
         border-color: var(--accent) !important;

@@ -12,11 +12,13 @@ const BOTTOM_CHROME = '[data-grammar-bottom-chrome="true"]'
 
 /**
  * Height of the Grammar chrome pinned to the bottom edge right now (WorkspaceShell's compact navigation,
- * PinnedActionBar mark themselves `data-grammar-bottom-chrome`): the tallest visible fixed or sticky one in the lower half.
+ * PinnedActionBar mark themselves `data-grammar-bottom-chrome`): the tallest visible fixed or sticky one in the lower half. One that stands inside
+ * the box being measured (the footer of a pane) takes its room there already, so it is not counted a second time under the box.
  */
-export const bottomChromeHeight = (): number => {
+export const bottomChromeHeight = (within?: Element): number => {
     let tallest = 0
     for (const node of Array.from(document.querySelectorAll<HTMLElement>(BOTTOM_CHROME))) {
+        if (within?.contains(node) === true) continue
         const rect = node.getBoundingClientRect()
         const position = getComputedStyle(node).position
         if (rect.height > 0 && (position === "fixed" || position === "sticky") && rect.top >= window.innerHeight / 2) tallest = Math.max(tallest, rect.height)
@@ -65,7 +67,7 @@ export const useFillMeasure = (isState = false): RefObject<HTMLDivElement | null
             frame = requestAnimationFrame(() => {
                 const top = node.getBoundingClientRect().top + window.scrollY
                 node.style.setProperty("--starci-core-fill-top", `${Math.max(0, Math.round(top))}px`)
-                node.style.setProperty("--starci-core-fill-bottom", `${bottomChromeHeight()}px`)
+                node.style.setProperty("--starci-core-fill-bottom", `${bottomChromeHeight(node)}px`)
                 if (isState) node.style.setProperty("--starci-core-fill-after", `${heightAfter(node)}px`)
             })
         }

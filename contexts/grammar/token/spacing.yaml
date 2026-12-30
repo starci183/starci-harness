@@ -7,9 +7,15 @@ data:
     - --grammar-row-gap
     - --grammar-section-gap
     - --grammar-region-gap
+    - --grammar-mark-gap
+    - --grammar-item-gap
+    - --grammar-row-inset-block
+    - --grammar-bar-inset-block
     - --grammar-inset
     - --grammar-inset-nested
     - --grammar-inset-open
+    - --grammar-inset-card
+    - --grammar-inset-wide
     - --grammar-page-inset
     - --grammar-overlay-inset
     - --grammar-card-padding-inline

@@ -199,7 +199,7 @@ export const TopBar = ({ brand, navigation, actions, customButtons, menu, search
             </HeroButton>
         )}
         <div className="starci-core-top-bar-brand" data-grammar-top-bar-brand="true">
-            <BadgeHostContext.Provider value="top-bar-brand">{brand}</BadgeHostContext.Provider>
+            <BadgeHostContext.Provider value="top-bar-brand">{typeof brand === "string" ? <span className="starci-core-top-bar-brand-name">{brand}</span> : brand}</BadgeHostContext.Provider>
         </div>
         {navigation === undefined ? null : <div className="starci-core-top-bar-navigation" data-grammar-top-bar-navigation="true">{navigation}</div>}
         {fit === undefined ? null : <TopBarFitRow navigationItems={fit.navigationItems ?? []} actionItems={fit.actionItems ?? []} overflowLabel={fit.overflowLabel} />}

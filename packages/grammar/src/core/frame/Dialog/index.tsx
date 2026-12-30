@@ -7,6 +7,8 @@ import { commitOnEnter } from "../../enterCommit.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { overlayOpenProps, resolveTriggerlessOpenProps, useOverlayContainer, type OverlayOpenState } from "../../overlayScope.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
+import { Badge } from "../../leaf/Badge/index.js"
+import type { BadgeData } from "../../surfaceCardData.js"
 import { Stand } from "../../standingContext.js"
 
 export type DialogSize = "sm" | "md" | "lg" | "full"
@@ -39,6 +41,10 @@ export type DialogProps = OverlayOpenState & {
     /** Name for the header close button. Omit only when the footer offers its own way out. */
     readonly closeLabel?: string
     readonly size?: DialogSize
+    /** The one fact the title carries with it (a draft, a state), after its words. */
+    readonly badge?: BadgeData
+    /** The head's own controls, before the close: a few that change what the body shows (previous and next, a switch). Acts on the content stay in the `footer`. */
+    readonly tools?: ReactNode
     /** `modal` (default) or `inline`, the look in place with no overlay (`DialogPresentation`). `isOpen={false}` draws nothing in either. */
     readonly presentation?: DialogPresentation
     /**
@@ -80,6 +86,8 @@ export const Dialog = ({
     trigger,
     closeLabel,
     size = "md",
+    badge,
+    tools,
     presentation = "modal",
     progress,
     isDismissable = true,
@@ -89,6 +97,9 @@ export const Dialog = ({
     const { anchor, container } = useOverlayContainer("Dialog")
     const descriptionId = useId()
     const titleId = useId()
+
+    const badgeNode = badge === undefined ? null : <Badge tone={badge.tone ?? "neutral"}>{badge.label}</Badge>
+    const toolsNode = tools === undefined ? null : <div className="starci-core-overlay-tools">{tools}</div>
 
     if (presentation === "inline") {
         if (openState.isOpen === false) return null
@@ -108,9 +119,10 @@ export const Dialog = ({
                     <LoadingScope isLoading={false}><SurfaceNesting host="overlay"><Stand isOnHost isInOverlay isRaised>
                         <header className="starci-core-overlay-header">
                             <div className="starci-core-overlay-heading-group">
-                                <h2 id={titleId} className="starci-core-overlay-title">{title}</h2>
+                                {badgeNode === null ? <h2 id={titleId} className="starci-core-overlay-title">{title}</h2> : <div className="starci-core-overlay-title-line"><h2 id={titleId} className="starci-core-overlay-title">{title}</h2>{badgeNode}</div>}
                                 {description === undefined ? null : <div id={descriptionId} className="starci-core-overlay-description">{description}</div>}
                             </div>
+                            {toolsNode}
                             {closeLabel === undefined ? null : <IconButton variant="border" label={closeLabel} onPress={noop} />}
                         </header>
                         {children === undefined ? null : (
@@ -162,11 +174,12 @@ export const Dialog = ({
                         <LoadingScope isLoading={false}><SurfaceNesting host="overlay"><Stand isOnHost isInOverlay isRaised>
                             <HeroModal.Header className="starci-core-overlay-header">
                                 <div className="starci-core-overlay-heading-group">
-                                    <HeroModal.Heading className="starci-core-overlay-title">{title}</HeroModal.Heading>
+                                    {badgeNode === null ? <HeroModal.Heading className="starci-core-overlay-title">{title}</HeroModal.Heading> : <div className="starci-core-overlay-title-line"><HeroModal.Heading className="starci-core-overlay-title">{title}</HeroModal.Heading>{badgeNode}</div>}
                                     {description === undefined ? null : (
                                         <div id={descriptionId} className="starci-core-overlay-description">{description}</div>
                                     )}
                                 </div>
+                                {toolsNode}
                                 {closeLabel === undefined ? null : <IconButton variant="border" label={closeLabel} onPress={close} />}
                             </HeroModal.Header>
                             {children === undefined ? null : (

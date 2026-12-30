@@ -1,27 +1,13 @@
 ask: What does shape.yaml hold?
 answer: >-
-  `schema: 2`, `kind`, `title`, `area` (gallery group), `source`, `with` (block folders that are only parts of it), `at`, `app`, `data` (sample in
-  `gallery/data/`), `component` or `select` when the folder name does not find it, `purpose` (required: one sentence on what it is for and who comes to it, written before the code), `questions` (one to three, optional), then
-  `parts`, `shapes`, `considered` (`option`, `chosen`, `why`) and `review` (`null` until the first, which is a stage of its own:
-  `media/ui-change/order`).
-data:
-  lang: yaml
-  code: |
-    schema: 2
-    kind: block
-    title: Đơn hàng
-    area: checkout
-    source: fe/apps/web/src/components/blocks/CheckoutOrder
-    at: /checkout/orders/[code]
-    data: checkout/order
-    purpose: Người mua chuyển khoản cho một đơn rồi chờ xác nhận, và biết làm gì khi đơn đã đóng.
-    parts:
-      transfer: { title: Mã QR và số tài khoản, actions: [Chép số tài khoản], component: CopyField, pick: "text-field.choose.role:copy" }
-      closed: { title: Câu báo đơn đã đóng, actions: [Chọn gói lại], component: Alert, pick: "toast-alert.choose.owner:wrong" }
-    shapes:
-      waiting: { title: Chờ chuyển khoản, has: [transfer], loading: true }
-      closed: { title: Đã đóng, has: [closed], covers: [hết hạn, đã huỷ], data: checkout/order-expired }
-    considered: []
-    review: null
-held: [HFS_APP_GALLERY_SHAPE_INVALID]
-paths: ["<app>/gallery/shapes/**/shape.yaml"]
+  The record of one folder's component, beside it in `fe/`: its `title`, its `purpose` (one sentence on what it is for and who comes to it, written before the
+  code), its parts, its shapes, what was `considered` and its `review`. One file a folder; `shape.json` beside it holds the data (`media/shape/data`). Its form is
+  `packages/hfs/runtime/modules/schemas/gallery-shape.schema.yaml`; what the place says, such as the kind, it does not write.
+rows:
+  - { when: "the folder draws several things, as dialogs, tabs or sections of their own", then: "each but its own is a view under `views`, with its own title, purpose, parts and shapes; the one `review` covers them all" }
+  - { when: "a shape is named outside its file, as by a finding or the sheet", then: "`<folder under fe>#<shape>`, or `#<view>/<shape>`" }
+  - { when: "a component of a package under `fe/packages`", then: "its record stands in its own folder, the same way" }
+never: ["app code that imports `shape.yaml` or `shape.json`: nothing of them reaches the build of the app"]
+held: [HFS_APP_GALLERY_SHAPE_INVALID, review]
+see: [media/shape/shelves, media/shape/data, media/gallery/app]
+paths: ["<app>/fe/**/shape.yaml"]

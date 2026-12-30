@@ -98,7 +98,7 @@ const slot = (content: ReactNode, isLoading: boolean, shape: "text" | "block" = 
  * tier, on a surface band across the primary region.
  *
  * THE BAND IS FIXED, THE BODY SCROLLS. The band is sticky under the app bar on the solid surface; everything in it (trail, title,
- * description, actions, tabs, toolbar) stays while the page body scrolls under it. Its rhythm is the header's own: 16 above the trail, 12 from the
+ * description, actions, tabs, toolbar) stays while the page body scrolls under it. Its rhythm is the header's own: 16 above the trail, 16 from the
  * description to the tabs, the tabs flush on the line (0), 8 to the toolbar and 8 under it. The lines:
  * - row 1 alone: the band's bottom border IS the tab baseline, one line edge to edge of the region (the strip is hosted and draws none; the tab
  *   text keeps the content edge), always drawn;

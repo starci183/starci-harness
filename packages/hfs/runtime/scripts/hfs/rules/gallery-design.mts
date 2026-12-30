@@ -5,7 +5,7 @@
 //   HFS_APP_GALLERY_DESIGN_SHOT_MISSING  a built or matched page records no sha of its 1440 or 390 shot, or the work tree holds shots of it without that width;
 //   HFS_APP_GALLERY_DESIGN_SHOT_STALE    a shot record that predates the design (a drafted or approved page that carries `shots`), or a shot in the work tree
 //                                         that is not the one recorded.
-// A gallery of shapes (records in gallery/shapes, no screen folder) keeps a built page and its pictures in the record and its review, so a built page is judged there, not here.
+// A gallery of shapes (records beside the components, no screen folder) draws a built page live from its code, so a built page is judged by its record, not here.
 // All but the first are localOnly: a warning in `--env local`, an error in `--env prod`. The shots are never tracked (contexts/media/gallery/pictures-untracked.yaml), so the recorded sha
 // is the evidence a fresh checkout judges; the work tree's PNGs are compared with it wherever they exist.
 import crypto from 'node:crypto';

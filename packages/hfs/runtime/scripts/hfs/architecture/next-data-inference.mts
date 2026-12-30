@@ -41,6 +41,8 @@ interface InferenceScope {
   region: Region;
   reasons: string[];
   identities: Map<string, InferredIdentity>;
+  /** The functions handed on as values and read into: what one declares itself (a parameter, a local) its own caller supplies, never the hook. */
+  followed: Set<Node>;
 }
 
 export function inferredFetcher(ts: TypeScriptApi, checker: TypeChecker, input: Node | null | undefined, seen: Seen = new Set()): FunctionDeclaration | ArrowFunction | FunctionExpression | null {
@@ -144,10 +146,13 @@ function selectedRequestValue(ts: TypeScriptApi, checker: TypeChecker, input: No
   return selectedRequestValue(ts, checker, value, seen);
 }
 
-function capturedInput(ts: TypeScriptApi, access: IdentityAccess, region: Node): boolean {
+const declaredIn = (declaration: Node, region: Node): boolean => declaration.getSourceFile() === region.getSourceFile()
+  && declaration.pos >= region.pos && declaration.end <= region.end;
+
+function capturedInput({ ts, region, followed }: InferenceScope, access: IdentityAccess): boolean {
   const declarations = access.symbol?.getDeclarations?.() ?? [];
   return declarations.some(declaration => {
-    if (declaration.getSourceFile() === region.getSourceFile() && declaration.pos >= region.pos && declaration.end <= region.end) return false;
+    if (declaredIn(declaration, region) || [...followed].some(fn => declaredIn(declaration, fn))) return false;
     if (declaration.getSourceFile().isDeclarationFile && !access.imported) return false;
     return access.imported || ts.isVariableDeclaration(declaration) || ts.isParameter(declaration) || ts.isBindingElement(declaration);
   });
@@ -163,15 +168,17 @@ function capturedIdentityAlias(ts: TypeScriptApi, access: IdentityAccess, seen: 
 }
 
 function recordInferredIdentity(scope: InferenceScope, access: IdentityAccess | null, seen: Seen, visit: Visit): boolean {
-  const { ts, call, region, reasons, identities } = scope;
+  const { ts, call, reasons, identities, followed } = scope;
   if (access?.imported && !(access.symbol?.getDeclarations?.() ?? []).length) {
     reasons.push(`${call.source.fileName}:${sourceLocation(call.source, call.node).line} imported SWR request input ${access.parts.join('.')} cannot be resolved; dataLifecycle is required to declare identities`);
     return true;
   }
-  if (!access || !capturedInput(ts, access, region)) return false;
+  if (!access || !capturedInput(scope, access)) return false;
   const alias = capturedIdentityAlias(ts, access, seen);
-  if (alias && access.symbol) visit(alias, new Set(seen).add(access.symbol));
-  else {
+  if (alias && access.symbol) {
+    if (ts.isArrowFunction(alias) || ts.isFunctionExpression(alias)) followed.add(alias);
+    visit(alias, new Set(seen).add(access.symbol));
+  } else {
     const binding = access.parts.join('.');
     identities.set(binding, { id: binding, binding, ...access, gatesRequest: false, resource: call.kind === 'mutation' });
   }
@@ -198,7 +205,7 @@ function visitRequestChildren(ts: TypeScriptApi, node: Node, seen: Seen, visit: 
 export function inferredIdentities(context: { ts: TypeScriptApi }, call: InferenceCall, region: Region, reasons: string[]): InferredIdentity[] {
   const { ts } = context;
   const identities = new Map<string, InferredIdentity>();
-  const scope: InferenceScope = { ts, call, region, reasons, identities };
+  const scope: InferenceScope = { ts, call, region, reasons, identities, followed: new Set() };
   const visit: Visit = (node, seen = new Set()) => {
     const selectedValue = selectedRequestValue(ts, call.checker, node);
     if (selectedValue !== node && selectedValue !== unwrapExpression(ts, node)) { visit(selectedValue, seen); return; }

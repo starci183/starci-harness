@@ -110,7 +110,7 @@ export const WorkspaceShell = (props: WorkspaceShellProps) => {
     const hasCompactHeader = (props.compactHeader != null && typeof props.compactHeader !== "boolean") || drawerSpec !== undefined
     const hasNavigation = props.navigation !== undefined
     const hasRail = props.rail !== undefined
-    const hasCompactNavigation = props.compactNavigation !== undefined
+    const hasCompactNavigation = props.compactNavigation != null && typeof props.compactNavigation !== "boolean" && props.compactNavigation !== ""
     const railPosition = hasRail ? props.railPosition ?? "trailing" : undefined
     const hasFloatingLayer = props.floatingLayer != null && typeof props.floatingLayer !== "boolean"
     const hasFullscreenLayer = props.fullscreenLayer != null && typeof props.fullscreenLayer !== "boolean"

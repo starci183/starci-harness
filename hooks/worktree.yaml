@@ -29,8 +29,8 @@ end:
   - do: "the landing printed `kept: <reason>`: end the processes you started, by the pid you noted, and leave the folder, which is nearly always the reason. Then from outside it, once dev is synced,
       `starci lane remove <worktree> --execute`"
   - do: "see it work on dev. A screen: `starci test look --env <dev unit> --paths <route,...>` over every route and state it reaches, judged as `flows/review` does. An operation: call it as its caller does, and read
-      the answer. What is wrong there opens a new stage, since this worktree is gone: mended, landed and looked at again, until nothing is. A screen is through only with the owner's OK on what dev shows; the pictures of
-      its gallery and the review come after that, a stage of their own (`contexts/media/ui-change/order.yaml`). Nothing to see, as after a rename or a text of the documentation: the report says so. Nobody looked: it
+      the answer. What is wrong there opens a new stage, since this worktree is gone: mended, landed and looked at again, until nothing is. A screen is through only with the owner's OK on what dev shows; what
+      its gallery asks for and the review come after that, a stage of their own (`contexts/media/ui-change/order.yaml`). Nothing to see, as after a rename or a text of the documentation: the report says so. Nobody looked: it
       says `not looked at on dev`"
   - do: "read `ci` in `<lanes>/_land-status/<lane>.json` before the last word. Red: a new stage mends exactly those checks, forward. Not settled: the report says `pending`"
   - do: "report as `contexts/every-task/report.yaml` says, with the sha on dev"

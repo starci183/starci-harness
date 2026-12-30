@@ -320,7 +320,7 @@
     .starci-graph-diagram-kinds[data-under="true"] {
         position: static;
         justify-content: flex-start;
-        gap: var(--grammar-identity-gap) var(--grammar-row-gap);
+        gap: var(--grammar-identity-gap) var(--grammar-item-gap);
         max-inline-size: 100%;
         min-block-size: 0;
         padding: 0;
@@ -541,7 +541,7 @@
     .starci-graph-diagram-node[data-shape="tube"] {
         --_graph-diagram-fill: var(--_graph-diagram-queue-fill);
 
-        padding-inline: var(--grammar-row-gap);
+        padding-inline: var(--grammar-inset);
     }
 
     /* The tube's words stand left of its lid, inside its body. */

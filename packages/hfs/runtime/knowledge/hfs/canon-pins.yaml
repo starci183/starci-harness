@@ -45,8 +45,8 @@ pins:
     source: packages/next-data/package.json
     why: 'the SWR data helpers of every front end (fe-stack data): pollingRestart, the viewer and tenant key helpers, viewerSwrConfig and the viewer cache; each operation hook stays in the app and the package holds no component.'
   '@starci/grammar':
-    version: 0.64.139
-    range: '~0.64.139'
+    version: 0.64.141
+    range: '~0.64.141'
     group: starci
     install: registry
     side: fe
@@ -60,8 +60,8 @@ pins:
     source: packages/next-i18n/package.json
     why: 'the next-intl stack of every front end (fe-stack i18n): defineI18n over the locales of the app, the locale-negotiating proxy, the locale-aware navigation, the request config that loads the catalogs of the app and the locale read of the [locale] layout; the app keeps its message catalogs and writes none of the stack.'
   '@starci/eslint-canon-be':
-    version: 3.28.35
-    range: '~3.28.35'
+    version: 3.28.36
+    range: '~3.28.36'
     group: starci
     install: registry
     side: be
@@ -76,8 +76,8 @@ pins:
     source: packages/eslint-canon-fe/package.json
     why: 'the front-end ESLint canon: `loadHfs(import.meta.url)` of fe/eslint.config.mjs finds the app-root hfs.json (kind app) and gives every linted file the view of the fe side, and the project graph is built per side; its bundled runtime copies (slots, canon-pins, failure codes, the architecture machine) put .starcistacks and .sops.yaml at the app root; the front end has no tests (FE_NO_TESTS R97 in hfs) and no-vietnamese-in-source (R91) applies.'
   '@starci/eslint-grammar':
-    version: 0.64.22
-    range: '~0.64.22'
+    version: 0.64.24
+    range: '~0.64.24'
     group: starci
     install: registry
     side: fe
@@ -160,12 +160,12 @@ pins:
     source: packages/seed/package.json
     why: 'the data standard of a project: the StoreAdapter and DriverAdapter ports, one export written to several copies, the copy contract and the line protocol, with the store and driver contract suites (./testing) and the git driver (./git, with renderStandard and runStandardAdapter, the adapter of a standard that keeps raw/: R434); the starter back end implements StoreAdapter for its database in integrations/seed, the one importer of the package (R426, R90), and imports only its types.'
   '@starci/gallery':
-    version: 0.1.86
+    version: 0.1.89
     group: starci
     install: registry
     side: fe
     source: packages/gallery/package.json
-    why: 'the screenshot gallery of an app as one Vite config over the Grammar (contexts/media/gallery/app.yaml): the managed gallery/ is a vite.config.js that calls defineGallery from @starci/gallery/vite, a devDependency of gallery/ only (outside the workspaces); it reads gallery/pages, flows.json and the design canvas and draws each screen with its approved frame, shot, status dot, states and explanation.'
+    why: 'the screenshot gallery of an app over the Grammar (contexts/media/gallery/app.yaml), a devDependency of its gallery folder only: the screens of gallery/pages with the design canvas through defineGallery of @starci/gallery/vite, and the states of components drawn live from the code by the command `starci test gallery` over fe/gallery/.'
   '@starci/monitor':
     version: 0.1.4
     group: starci
@@ -209,7 +209,7 @@ pins:
     source: packages/steps/package.json
     why: 'ordered steps of one run on one machine, kept in a file, for a command-line program that must go on where it was cut; no database and no queue. Reached only through platform/steps (R90).'
   '@starci/hfs':
-    version: 6.18.127
+    version: 6.18.128
     group: starci
     install: registry
     side: both

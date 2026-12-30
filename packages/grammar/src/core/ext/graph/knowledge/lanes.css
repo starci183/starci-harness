@@ -51,7 +51,7 @@
     }
 
     .starci-knowledge-lanes-label {
-        padding-block: var(--grammar-row-gap);
+        padding-block: var(--grammar-row-inset-block);
         padding-inline-end: var(--grammar-inset);
     }
 
@@ -186,8 +186,8 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: var(--grammar-inline-gap) var(--grammar-row-gap);
-        padding: var(--grammar-row-gap) var(--grammar-inset);
+        gap: var(--grammar-inline-gap) var(--grammar-item-gap);
+        padding: var(--grammar-inset) var(--grammar-inset);
     }
 
     .starci-knowledge-lanes-detail-body {
@@ -231,7 +231,7 @@
     .starci-knowledge-lanes-skeleton {
         display: flex;
         flex-direction: column;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-item-gap);
         padding: var(--grammar-inset);
     }
 

@@ -100,7 +100,7 @@ export const why: Record<string, Why> = {
   },
   "spacing-scale": {
     code: "FE_SPACING_OFF_SCALE",
-    en: "CSS in `<file>` spaces content with `<what>`, which is not a step of the spacing scale (0 4 8 12 24 32), or with a fluid value.",
+    en: "CSS in `<file>` spaces content with `<what>`, which is not a step of the spacing scale (0 4 8 12 16 24 32 48), or with a fluid value.",
     fix: "Use the Grammar token of the role (`--grammar-inset`, `--grammar-row-gap`, `--grammar-section-gap`, ...); a value between steps belongs to the nearer step.",
   },
   "source-resolves": {

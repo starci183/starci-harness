@@ -12,3 +12,5 @@ data:
       overrides:
         - { kind: style, target: "Slider.Track:background", reason: "SchemaForm writing state paints secondary surface" }
         - { kind: style, target: "Slider.Track:border", reason: "SchemaForm missing-field state paints warning border" }
+        - { kind: style, target: "Slider.Fill:background", reason: "`tone=\"foreground\"` spends no accent" }
+        - { kind: style, target: "Slider.Thumb:background", reason: "`tone=\"foreground\"`: the thumb goes with the fill" }

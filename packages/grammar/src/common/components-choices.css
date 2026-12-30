@@ -42,21 +42,21 @@
         align-self: stretch;
         align-content: start;
         inline-size: 100%;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-item-gap);
     }
 
     /* A price with its period ("14.990.000 ₫ / tháng") takes a wider tile, so the figure never breaks. */
     .starci-core-choice-group[data-grammar-radio-appearance="amounts"][data-grammar-amounts-wide="true"] > .starci-core-choice-group-options {
-        grid-template-columns: repeat(auto-fill, minmax(max(8.5rem, calc(25% - var(--grammar-row-gap))), 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(max(8.5rem, calc(25% - var(--grammar-item-gap))), 1fr));
     }
 
     [data-grammar-radio-appearance="amounts"] > .starci-core-choice-group-options {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(max(6.5rem, calc(25% - var(--grammar-row-gap))), 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(max(6.5rem, calc(25% - var(--grammar-item-gap))), 1fr));
         align-self: stretch;
         align-content: start;
         inline-size: 100%;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-item-gap);
     }
 
     /*
@@ -70,7 +70,7 @@
         grid-auto-flow: column;
         align-self: stretch;
         inline-size: 100%;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-item-gap);
     }
     [data-grammar-radio-appearance="logos"] > .starci-core-choice-group-options:has(> :nth-child(4)),
     .starci-core-field-skeleton-control[data-shape="logos"]:has(> :nth-child(4)) {
@@ -97,7 +97,7 @@
     [data-grammar-radio-appearance="swatches"] > .starci-core-choice-group-options {
         display: flex;
         flex-flow: row wrap;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-item-gap);
     }
 
     :is([data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="swatches"], [data-grammar-radio-appearance="logos"]) .starci-core-choice-row {
@@ -174,7 +174,7 @@
     .starci-core-field-skeleton-control[data-shape="swatches"] {
         display: flex;
         flex-flow: row wrap;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-item-gap);
     }
 
     /* An option of these shapes is one box, its words inside it. */
@@ -269,7 +269,7 @@
         position: absolute;
         inset-inline-end: var(--grammar-inline-gap);
         inset-block-end: var(--grammar-inline-gap);
-        padding: var(--grammar-identity-gap) var(--grammar-row-gap);
+        padding: var(--grammar-identity-gap) var(--grammar-control-padding-inline-md);
         border-radius: var(--grammar-radius-pill);
         pointer-events: none;
     }

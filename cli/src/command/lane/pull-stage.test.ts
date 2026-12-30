@@ -3,10 +3,11 @@
 import assert from "node:assert/strict"
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { join, resolve } from "node:path"
+import { dirname, join, resolve } from "node:path"
 import test from "node:test"
 import { captureGitSync } from "../../shared/git.js"
 import { OLD, outermost, realSwapFs, removeAside, stageTree, stagedOutputs, stagedTrackedChanges, stagingPath, swapStaged } from "./pull-stage.js"
+import { trashFolder } from "../../shared/packages/install-trash.js"
 
 const gitIn = (cwd: string, ...args: string[]): string => {
     const run = captureGitSync(["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", ...args], cwd)
@@ -75,11 +76,13 @@ void test("the swap moves the staged build in, re-points the workspace links int
     assert.equal(swapped.relinked, 1)
     assert.match(readFileSync(join(checkout, "package.json"), "utf8"), /0\.57\.1-dev\.3/u)
     assert.equal(readFileSync(join(checkout, ".env"), "utf8"), "KEEP=1\n", "what the staging never built stays")
-    assert.deepEqual(swapped.aside, [`node_modules${OLD}`, `packages/ui/dist${OLD}`].filter((entry) => existsSync(join(checkout, entry))), "only what it replaced is aside")
-    assert.equal(readFileSync(join(checkout, `node_modules${OLD}`, "dep.js"), "utf8"), "old\n", "the replaced install waits aside: no delete while the stack is stopped")
+    assert.equal(swapped.aside.length, 1, "only what it replaced is aside")
+    const [waiting = ""] = swapped.aside
+    assert.equal(dirname(waiting), trashFolder(checkout), "outside the package, in the trash")
+    assert.equal(readFileSync(join(waiting, "dep.js"), "utf8"), "old\n", "the replaced install waits aside: no delete while the stack is stopped")
     const removed = await removeAside(checkout, swapped.aside)
     assert.deepEqual(removed.held, [])
-    assert.equal(existsSync(join(checkout, `node_modules${OLD}`)), false)
+    assert.equal(existsSync(waiting), false)
 })
 
 void test("a move that fails puts every earlier move back and refuses LANE_PULL_SWAP: the checkout keeps its running install", async (t) => {

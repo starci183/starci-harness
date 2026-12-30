@@ -8,13 +8,14 @@ import { ChatThreadContext } from "../../hostContexts.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { useRegisterDrawerChat } from "../../outgoingBubbleContext.js"
 import { usePageChrome } from "../../paneContext.js"
+import { Stand } from "../../standingContext.js"
 
-export type ChatFrameProps = {
+type ChatFrameBase = {
     /** The thread's accessible name (its `role="log"` region). */
     readonly label: string
     /**
      * Who the reader talks to: a `PaneHeader` (mark = Avatar, title = name, status, description = context line), and for a customer chat the owner row beneath it,
-     * in one zone with no inner divider.
+     * in one zone with no inner divider. `null` where the host already names the talk (the bar of a phone page): no band is drawn, and the thread begins at the top.
      */
     readonly header: ReactNode
     /** The thread: `MessageBubble`s and day `Divider`s, oldest first. */
@@ -24,8 +25,6 @@ export type ChatFrameProps = {
      * on both axes (contexts/ui/use/empty-state/empty-state.choose.place.yaml); a thread with messages never draws it. The first read is `isLoading`, never this.
      */
     readonly empty?: ReactNode
-    /** The composer, or the decision actions. Omitted, the frame draws no footer and no line above it. */
-    readonly footer?: ReactNode
     /** The element that scrolls (the thread), for jump-to-message. */
     readonly scrollRef?: Ref<HTMLDivElement>
     /** The first read of the thread has no data yet (contexts/ui/state/loading-and-failed.yaml): the thread draws its loading structure. */
@@ -39,6 +38,25 @@ export type ChatFrameProps = {
      */
     readonly column?: "reading"
 }
+
+/** A talk the reader writes in. */
+type ChatFrameWithFooter = ChatFrameBase & {
+    /** The composer. Omitted, the frame draws no footer and no line above it. */
+    readonly footer?: ReactNode
+    readonly decision?: never
+}
+
+/** A talk that waits for the reader's word on something. */
+type ChatFrameWithDecision = ChatFrameBase & {
+    readonly footer?: never
+    /**
+     * The decision the talk waits for, in place of a box to write in: a line that says what is decided and its Buttons. It stands on a ground of its own, edge to edge, and in
+     * Core its quiet Buttons are white on it.
+     */
+    readonly decision: ReactNode
+}
+
+export type ChatFrameProps = ChatFrameWithFooter | ChatFrameWithDecision
 
 /** How near the foot (px) a reader counts as reading the newest message, so a new one keeps the thread at the foot. */
 const FOOT_SLACK = 48
@@ -77,10 +95,10 @@ const useFollowNewest = (scrollRef: Ref<HTMLDivElement> | undefined, isEmpty: bo
 /**
  * The one chat frame, on any host (a `Pane content="chat"` of a PaneGrid, a `Drawer` body, a page `Section`): the header zone (who the reader talks to), one 1px
  * full-width line, the thread (the only scroller, on the one white ground, opening at the newest message and following new ones while the reader is at the foot), one
- * 1px full-width line, then the footer zone (omitted with its line when `footer` is omitted). Nothing else in the frame draws a divider. The frame fills the
+ * 1px full-width line, then the footer zone (omitted with its line when neither `footer` nor `decision` is given). Nothing else in the frame draws a divider. The frame fills the
  * height its host gives it.
  */
-export const ChatFrame = ({ label, header, children: messages, empty, footer, scrollRef, isLoading: ownLoading, error, column }: ChatFrameProps) => {
+export const ChatFrame = ({ label, header, children: messages, empty, footer, decision, scrollRef, isLoading: ownLoading, error, column }: ChatFrameProps) => {
     useRegisterDrawerChat()
     const isLoading = useIsLoading(ownLoading)
     const pageChrome = usePageChrome()
@@ -94,11 +112,11 @@ export const ChatFrame = ({ label, header, children: messages, empty, footer, sc
                 className="starci-core-chat-frame"
                 data-component="ChatFrame"
                 data-tier="frame"
-                data-grammar-chat-footer={footer === undefined ? "false" : "true"}
+                data-grammar-chat-footer={footer === undefined && decision === undefined ? "false" : "true"}
                 data-grammar-chat-column={column}
                 aria-busy={isLoading ? true : undefined}
             >
-                <div className="starci-core-chat-frame-header" data-grammar-chat-zone="header">{header}</div>
+                {Children.toArray(header).length === 0 ? null : <div className="starci-core-chat-frame-header" data-grammar-chat-zone="header">{header}</div>}
                 <VerticalScrollRegionPart
                     aria-label={label}
                     className="starci-core-chat-frame-thread"
@@ -113,6 +131,7 @@ export const ChatFrame = ({ label, header, children: messages, empty, footer, sc
                     </div>
                 </VerticalScrollRegionPart>
                 {footer === undefined ? null : <div className="starci-core-chat-frame-footer" data-grammar-chat-zone="footer">{footer}</div>}
+                {decision === undefined ? null : <div className="starci-core-chat-frame-footer" data-grammar-chat-zone="footer" data-grammar-chat-decision="true"><Stand isOnFill>{decision}</Stand></div>}
             </div>
         </SurfaceNesting>
     )

@@ -165,7 +165,7 @@ export type DataTableProps<Row extends DataTableRow> = NoChildren & DataTableRow
     readonly collapseBelow?: number
     /**
      * The footer slot: the table's pager, a `Pagination` with its `summary` ("1-4 of 8 results"), the summary at the start and the pages at the
-     * end, a row step under the last row's hairline (no second line). Hidden while the table is loading or failed.
+     * end, 12 under the last row's hairline (no second line). Hidden while the table is loading or failed.
      */
     readonly footer?: ReactNode
     /**
@@ -486,6 +486,7 @@ export const DataTable = <Row extends DataTableRow>({
         else if (foldedOverflow) setIsCramped(true)
     }, [belowTablet, foldedOverflow])
     const hasSizes = shown.some((column) => widthOf(column, shown) !== undefined)
+    const fills = shown.filter((column) => widthOf(column, shown) === "fill").length
     // Remembered widths of a resizable table: read after mount (the store is the browser's), then the columns start from them.
     const memoryId = tableId ?? label
     const [remembered, setRemembered] = useState<Readonly<Record<string, number>> | null>(null)
@@ -996,6 +997,7 @@ export const DataTable = <Row extends DataTableRow>({
             data-grammar-table-list={isList ? "true" : "false"}
             data-grammar-table-cards={isCards ? "true" : "false"}
             data-grammar-table-fill={fill ? "true" : "false"}
+            {...(fills > 1 ? { style: { "--_col-fills": fills } as CSSProperties } : {})}
         >
             <Stand isRaised>
             {isList ? listBody : isCards ? cardsBody : <HeroTable.ScrollContainer ref={scrollRef} className="starci-core-data-table-scroll" data-grammar-table-scroll="true" {...(overflows ? { tabIndex: 0, role: "region", "aria-label": label, "data-grammar-table-overflows": "true" } : {})} style={scrollStyle} onKeyDownCapture={onCellKeyDown}>

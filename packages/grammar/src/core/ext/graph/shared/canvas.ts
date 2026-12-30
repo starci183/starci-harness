@@ -9,7 +9,7 @@ import { GraphSkeleton } from "./skeleton.js"
 import { STYLE_RANK, dedupeRuns } from "./overlap.js"
 import { isPhoneScreen, PHONE_LEAST_OPEN } from "./phone.js"
 import { useGraphScheme } from "./scheme.js"
-import { clearOfControls, openView, type OpenFit, type ViewRect } from "./view.js"
+import { openView, type OpenFit, type ViewRect } from "./view.js"
 import { FlowZoom, zoomWords } from "./zoom.js"
 import type { GraphCanvasProps, GraphPosition, GraphPositions } from "../types.js"
 
@@ -218,18 +218,13 @@ const FocusStep = ({ id, fit }: { readonly id: string | undefined; readonly fit:
         const focus = { x, y, width: internal.measured.width ?? 0, height: internal.measured.height ?? 0 }
         const phone = isPhoneScreen()
         const insets = phone ? { top: PHONE_CONTROLS_ROOM, right: FIT_INSET, bottom: FIT_INSET, left: FIT_INSET } : OPEN_INSETS
-        const centred = openView({ width, height }, flow.getNodesBounds(nodes.filter((each) => each.parentId === undefined)), focus, insets, phone ? { ...fit, least: Math.max(PHONE_LEAST_OPEN, fit.least ?? 0) } : fit)
-        // The zoom buttons cover no step at the first view: a step under them is moved off the start edge or below the bottom, the focus kept in view.
-        const dom = store.getState().domNode
-        const buttons = dom?.querySelector(".starci-graph-zoom")?.getBoundingClientRect()
-        const pane = dom?.getBoundingClientRect()
-        const parents = new Set(nodes.flatMap((each) => (each.parentId === undefined ? [] : [each.parentId])))
-        const steps = nodes.flatMap((each) => {
-            const inner = parents.has(each.id) ? undefined : flow.getInternalNode(each.id)
-            return inner === undefined ? [] : [{ ...inner.internals.positionAbsolute, width: inner.measured.width ?? 0, height: inner.measured.height ?? 0 }]
-        })
-        // A fitted view keeps the buttons' room in its insets; only a graph shown at 100% that still overflows is moved clear of them.
-        const view = buttons === undefined || pane === undefined || centred.zoom !== 1 ? centred : clearOfControls(centred, { width, height }, steps, focus, { x: buttons.left - pane.left, y: buttons.top - pane.top, width: buttons.width, height: buttons.height })
+        const bounds = flow.getNodesBounds(nodes.filter((each) => each.parentId === undefined))
+        const open: OpenFit = phone ? { ...fit, least: Math.max(PHONE_LEAST_OPEN, fit.least ?? 0) } : fit
+        // A graph too wide for the frame less the buttons' room, yet not for the frame, stands whole in the frame: the buttons may lie over a step, no branch is cut.
+        const clear = openView({ width, height }, bounds, focus, insets, open)
+        const whole = openView({ width, height }, bounds, focus, { ...insets, left: FIT_INSET }, open)
+        const isWide = bounds.width * clear.zoom > width - insets.left - insets.right
+        const view = isWide && bounds.width * whole.zoom <= width - FIT_INSET - insets.right ? whole : clear
         // The pan and zoom handler may not be ready on the first frame: set it now and once more (kept when the effect runs again; cleared on unmount).
         void flow.setViewport(view)
         later.current = setTimeout(() => void flow.setViewport(view), 60)

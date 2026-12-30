@@ -3,8 +3,8 @@ rows:
 - {row: page, when: 'the whole page has nothing, or could not be read', then: 'the middle of the page body, both ways (`scope="page"`)'}
 - {row: line, when: a filter or a search found nothing, then: one line at the start of the list}
 - row: pane
-  when: 'it is alone in a big pane: a reading pane, an editor, a detail with nothing picked, a failed read of the pane'
-  then: the middle of the pane, by itself, in a `PaneSection grow` or `scroll`, without an `align`
+  when: 'it is the last thing in a big pane, alone or under its head or its tabs: a reading pane, an editor, a detail with nothing picked, a failed read of the pane'
+  then: the middle of the room that is left, by itself, without an `align`; a plain line (`mark="none"`) too where it is all a `PaneSection grow` or `scroll` holds
 - row: drawer
   when: it is alone in the body of a `Drawer`, straight in it or as the `empty` of its one headless section, with nothing yet or after a failed read
   then: the middle of the body, by itself
@@ -15,4 +15,5 @@ why: A notice under the top edge of a tall empty pane reads as a page that stopp
 held:
 - story Media/Empty state PageEmptyStateCentred (page)
 - stories LoneNoticeCentredInPane, LoneNoticeCentredInScrollBand, LoneFailureCentredInPane (pane)
+- stories Reviews/Panes by default NoticeUnderHead, NoticeUnderTabs, LineAlone (pane)
 - stories LoneNoticeCentredInDrawer, LoneFailureCentredInDrawer, LoneNoticeCompactInSheet (drawer)

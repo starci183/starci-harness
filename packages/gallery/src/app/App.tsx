@@ -1,23 +1,26 @@
 import { Badge, CoreGrammarRoot, Heading, IconButton, Tabs, Text, Tooltip } from "@starci/grammar/core"
-import { useState } from "react"
+import { lazy, Suspense, useState } from "react"
 import type { ComponentProps, ReactElement } from "react"
 import { data } from "./data.ts"
 import { fill, labelsFor } from "../labels.ts"
 import type { Labels } from "../labels.ts"
 import { ExplainPanel } from "./ExplainPanel.tsx"
-import { FlowMap } from "./FlowMap.tsx"
 import { useNarrow } from "./media.ts"
 import { statusLabel, TONE } from "./status.ts"
 import { useRoute } from "./route.ts"
 import type { Pane } from "./route.ts"
 import { COMPARE_VIEWS, effectiveView } from "../views.ts"
 import { Book } from "./Book.tsx"
+import { Sheet } from "./Sheet.tsx"
 import { States } from "./States.tsx"
 import { Legend } from "./Legend.tsx"
 import { Tree } from "./Tree.tsx"
 import { CompareModes, Viewer, ViewSwitches } from "./Viewer.tsx"
 
 type TabsProps = Extract<ComponentProps<typeof Tabs>, { readonly appearance: "primary" }>
+
+// the flow map brings a graph library the book of shapes never draws
+const FlowMap = lazy(async () => ({ default: (await import("./FlowMap.tsx")).FlowMap }))
 
 const { model, devUrl, shapes } = data
 const labels: Labels = labelsFor(data.locale)
@@ -76,6 +79,13 @@ export function App(): ReactElement {
         go({ screen: id, flows: false, shapes: null })
     }
     // a gallery whose screens all became shapes has no view of screens (contexts/media/shape/from-screens.yaml): the book is all of it
+    if (route.sheet !== null) {
+        return (
+            <CoreGrammarRoot>
+                <Sheet names={route.sheet} />
+            </CoreGrammarRoot>
+        )
+    }
     if (route.shapes !== null || IS_ONLY_SHAPES) {
         return (
             <CoreGrammarRoot>
@@ -117,7 +127,7 @@ export function App(): ReactElement {
                     <Tree model={model} labels={labels} selected={route.screen} onSelect={open} />
                 </nav>
                 <main className="sg-main">
-                    {route.flows ? <FlowMap model={model} labels={labels} onOpen={open} /> : null}
+                    {route.flows ? <Suspense><FlowMap model={model} labels={labels} onOpen={open} /></Suspense> : null}
                     {!route.flows && screen !== null ? (
                         <>
                             <States screen={screen} model={model} labels={labels} onOpen={open} />

@@ -7,7 +7,7 @@ do:
   - Read HeroUI's tokens first, with no literal fallback and no private token in front. Size and weight come from the ramp of `grammar/rule/type/type.role`.
   - Derive a new token from HeroUI's, with a default. A public token is one of `grammar/rule/theme/theme.public`; an app adds a tone as `grammar/rule/theme/theme.custom-tone` says.
   - Draw a mark with the glyphs of `grammar/rule/icon/icon.set`, or design the part again.
-  - After a change to a token, ramp or layer, look at every family and mode. It moves every component, and an app will shoot all its shapes for it.
+  - After a change to a token, ramp or layer, look at every family and mode. It moves every component, and an app will look at all its shapes for it.
 never:
   - a colour, radius, font family, shadow or duration in a component rule or in TS
   - "a palette of Core's own: Core stands on HeroUI's. Offset Pop may keep its own, and its needs never drive a rule of Core"

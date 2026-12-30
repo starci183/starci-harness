@@ -8,6 +8,9 @@
 - What does slot fe.components hold? `contexts/hfs/slot/fe/fe.components.yaml`
 - What does slot fe.dev-server-generated hold? `contexts/hfs/slot/fe/fe.dev-server-generated.yaml`
 - What does slot fe.feature hold? `contexts/hfs/slot/fe/fe.feature.yaml`
+- What does slot fe.gallery-lock hold? `contexts/hfs/slot/fe/fe.gallery-lock.yaml`
+- What does slot fe.gallery-source hold? `contexts/hfs/slot/fe/fe.gallery-source.yaml`
+- What does slot fe.gallery hold? `contexts/hfs/slot/fe/fe.gallery.yaml`
 - What does slot fe.hooks.effects hold? `contexts/hfs/slot/fe/fe.hooks.effects.yaml`
 - What does slot fe.hooks.reuseables hold? `contexts/hfs/slot/fe/fe.hooks.reuseables.yaml`
 - What does slot fe.hooks.rhf hold? `contexts/hfs/slot/fe/fe.hooks.rhf.yaml`

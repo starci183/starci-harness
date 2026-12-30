@@ -3,6 +3,7 @@ import { rm } from "node:fs/promises"
 import { basename, dirname, join, relative, resolve, sep } from "node:path"
 import { Refusal } from "../../shared/errors.js"
 import { captureGit } from "../../shared/git.js"
+import { trashPlace } from "../../shared/packages/install-trash.js"
 import { worktreeGit } from "../../shared/worktree/worktree-turn.js"
 
 /**
@@ -11,10 +12,11 @@ import { worktreeGit } from "../../shared/worktree/worktree-turn.js"
  * `<parent>/.<checkout>.starci-next`, a detached worktree of the checkout's own repository at the commit the sync moves to; the swap moves every path the
  * staging install and build produced (git's ignored entries of the staging tree: each `node_modules`, each `dist`, generated files) into the checkout by
  * rename on the same volume, re-points the workspace links npm made (on Windows absolute junctions into the staging tree) at the checkout, copies the
- * tracked files the install changed (the pins of a local overlay) and removes what it replaced. A move that fails puts back every move made before it.
+ * tracked files the install changed (the pins of a local overlay) and removes what it replaced, which waits meanwhile in the trash outside every package (shared/packages/install-trash.ts). A move that fails puts back every
+ * move made before it.
  */
 
-/** The suffix a replaced entry of the checkout carries until it is removed. */
+/** The suffix a replaced entry carries until it is removed when the trash cannot take it. */
 export const OLD = ".starci-old"
 
 /** The staging worktree of a dev checkout. */
@@ -152,7 +154,7 @@ export interface Swapped {
     readonly copied: readonly string[]
     readonly relinked: number
     /**
-     * The replaced entries, renamed `<entry>.starci-old` and not yet removed: deleting a whole node_modules takes minutes on Windows, so `lane pull` removes them
+     * Where the replaced entries wait, in the trash (else `<entry>.starci-old`), not yet removed: deleting a whole node_modules takes minutes on Windows, so `lane pull` removes them
      * with `removeAside` once the stack runs again, never while it is stopped.
      */
     readonly aside: readonly string[]
@@ -167,47 +169,48 @@ export const swapStaged = async (staging: string, root: string, listed: readonly
     const outputs = outermost(listed)
     // An earlier swap's leftovers go first, so a name is free for this one.
     for (const entry of outputs) if (fs.exists(join(root, `${entry}${OLD}`))) fs.remove(join(root, `${entry}${OLD}`))
-    const done: { readonly entry: string; readonly replaced: boolean }[] = []
+    const done: { readonly entry: string; readonly aside: string | undefined }[] = []
     try {
         for (const entry of outputs) {
             const into = join(root, entry)
-            const replaced = fs.exists(into)
-            if (replaced) await renameRetried(fs, into, `${into}${OLD}`, pause)
+            const aside = fs.exists(into) ? (trashPlace(root, into) ?? `${into}${OLD}`) : undefined
+            if (aside !== undefined) await renameRetried(fs, into, aside, pause)
             try {
                 mkdirSync(dirname(into), { recursive: true })
                 await renameRetried(fs, join(staging, entry), into, pause)
             } catch (error) {
-                if (replaced) fs.rename(`${into}${OLD}`, into)
+                if (aside !== undefined) fs.rename(aside, into)
                 throw error
             }
-            done.push({ entry, replaced })
+            done.push({ entry, aside })
         }
     } catch (error) {
-        for (const { entry, replaced } of done.toReversed()) {
+        for (const { entry, aside } of done.toReversed()) {
             fs.rename(join(root, entry), join(staging, entry))
-            if (replaced) fs.rename(join(root, `${entry}${OLD}`), join(root, entry))
+            if (aside !== undefined) fs.rename(aside, join(root, entry))
         }
         throw new Refusal("LANE_PULL_SWAP", `the staged build could not be moved into ${root} (${error instanceof Error ? error.message : String(error)}): every move was put back, the checkout runs its previous install; stop what holds the file and sync again`)
     }
     for (const file of tracked) fs.copy(join(staging, file), join(root, file))
     let relinked = 0
     for (const entry of outputs.filter((one) => basename(one) === "node_modules")) relinked += relinkInto(join(root, entry), staging, root).length
-    return { moved: done.map((one) => one.entry), copied: tracked, relinked, aside: done.filter((one) => one.replaced).map((one) => `${one.entry}${OLD}`) }
+    return { moved: done.map((one) => one.entry), copied: tracked, relinked, aside: done.flatMap((one) => one.aside ?? []) }
 }
 
 /**
- * Removes the entries a swap left aside (`<entry>.starci-old` under `root`) without blocking the event loop (the delete of a node_modules takes minutes on
- * Windows, and a synchronous one froze the sync and its watchdog with the stack stopped). Each entry that cannot be removed (a held file) stays for the next
+ * Removes the entries a swap left aside (each a path, or one under `root`) without blocking the event loop (the delete of a node_modules takes minutes on
+ * Windows, and a synchronous one froze the sync and its watchdog with the stack stopped). Each entry that cannot be removed (a held file) stays for a later
  * sync, which removes it before it stops anything. Never throws.
  */
 export const removeAside = async (root: string, entries: readonly string[]): Promise<{ readonly removed: readonly string[]; readonly held: readonly string[] }> => {
     const removed: string[] = []
     const held: string[] = []
     for (const entry of entries) {
-        const path = join(root, entry)
+        const path = resolve(root, entry)
         if (!existsSync(path)) continue
         try {
-            await rm(path, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 })
+            // One retry: a held program fails every one, and each level of retries multiplies the wait (5 of them took minutes); what stays is swept later.
+            await rm(path, { recursive: true, force: true, maxRetries: 1, retryDelay: 200 })
             removed.push(entry)
         } catch {
             held.push(entry)

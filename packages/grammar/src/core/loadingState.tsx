@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react"
 import { useInGrowingBand, usePaneContext } from "./paneContext.js"
 import { useSurfaceHost } from "./surfaceContext.js"
+import { ErrorCodeLine, type ErrorCode } from "./ErrorCodeLine.js"
 import { usePageStateFill } from "./fillMeasure.js"
 import { Button } from "./leaf/Button/index.js"
 import { IconTile } from "./leaf/IconTile/index.js"
@@ -41,6 +42,12 @@ const REASON_MARKS: Readonly<Record<ErrorReason, { readonly source: IconSource; 
     missing: { source: HeroDocumentQuestionMark, isFailure: false },
 }
 
+/** The mark of a reason, as every failed read draws it; `EmptyNotice` wears it too where the picture of a system page did not load. */
+export const ReasonMark = ({ reason, size }: { readonly reason: ErrorReason; readonly size: "head" | "row" }) => {
+    const mark = REASON_MARKS[reason]
+    return mark.isFailure ? <IconTile state="error" source={mark.source} size={size} /> : <IconTile source={mark.source} tone="neutral" size={size} />
+}
+
 const watchConnection = (notify: () => void): (() => void) => {
     window.addEventListener("online", notify)
     window.addEventListener("offline", notify)
@@ -76,6 +83,8 @@ export type ErrorData = {
     readonly reason?: ErrorReason
     /** `page` (0.48.0): the failure is the whole page's (its record could not load); its buttons take the md step. Default: a region. */
     readonly scope?: "region" | "page"
+    /** The code of the failure with its copy button, the notice's last and quietest line; in a band or a row it stands under the words. */
+    readonly code?: ErrorCode
 }
 
 /**
@@ -108,7 +117,6 @@ export const ErrorView = ({ error }: { readonly error: ErrorData }) => {
     // A page-level failure fills the page body like the page empty state, so it sits in the body's middle too (0.64.27).
     const isOffline = useIsOffline()
     const reason = error.reason === undefined || error.reason === "failed" ? (isOffline ? "offline" : "failed") : error.reason
-    const mark = REASON_MARKS[reason]
     // the centred notice is drawn at the empty notice's own sizes: the same place, another reason
     const isNotice = layout === "notice"
     const fillRef = usePageStateFill((error.scope === "page" || inGrowingBand) && error.isInline !== true)
@@ -124,13 +132,12 @@ export const ErrorView = ({ error }: { readonly error: ErrorData }) => {
             {...(error.scope === "page" ? { "data-grammar-empty-scope": "page" } : {})}
         >
             <Stand slot="error-mark">
-                {mark.isFailure
-                    ? <IconTile state="error" source={mark.source} size={isNotice ? "head" : "row"} />
-                    : <IconTile source={mark.source} tone="neutral" size={isNotice ? "head" : "row"} />}
+                <ReasonMark reason={reason} size={isNotice ? "head" : "row"} />
             </Stand>
             <div className="starci-core-notice-copy">
                 <Text role={!isNotice ? "label.item" : error.scope === "page" ? "title.page" : "title.section"}>{error.message}</Text>
                 {error.description === undefined ? null : <Text role="body" tone="muted">{error.description}</Text>}
+                {isNotice || error.code === undefined ? null : <ErrorCodeLine code={error.code} />}
             </div>
             {error.actionLabel === undefined && error.back === undefined ? null : (
                 <div className="starci-core-notice-actions" data-grammar-notice-actions="true">
@@ -140,6 +147,7 @@ export const ErrorView = ({ error }: { readonly error: ErrorData }) => {
                     {error.back === undefined ? null : <Button variant="border" size="md" href={error.back.href}>{error.back.label}</Button>}
                 </div>
             )}
+            {!isNotice || error.code === undefined ? null : <ErrorCodeLine code={error.code} />}
         </div>
     )
 }

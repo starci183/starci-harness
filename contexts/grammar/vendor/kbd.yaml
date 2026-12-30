@@ -11,3 +11,5 @@ data:
       overrides:
         - { kind: slot, target: ".kbd", reason: "keyboard shortcut chip aligns with Grammar chip corner role and caption scale" }
         - { kind: style, target: "Kbd.Root:radius", reason: "keyboard shortcut uses Grammar --grammar-radius-chip corner role" }
+    - file: core/leaf/Kbd/KbdChord.tsx
+      wraps: [ Kbd ]

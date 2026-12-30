@@ -2,6 +2,17 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.128 - 2026-12-30
+
+- Fixed: `HFS_DOCKER_ENTRY` follows the re-export of a `next.config.ts` (relative, a workspace package or an installed one, through any number of hops) and judges the file it leads to, so two Next apps can share one config as `FE_CROSS_APP_DUPLICATE` asks. A re-export that leads to no file, or back to itself, is a finding that says so. App follow-up: none.
+- Changed: a shape record stands beside its component in `fe`, as `shape.yaml` and `shape.json`, and the root `gallery/` of a gallery of shapes is gone; `fe/gallery/` holds the site, its `routes.json` and the data shared by samples (`shared/`). The form of both files is in `modules/schemas/gallery-shape.schema.yaml` and `gallery-shape-data.schema.yaml`: no `schema:` line, one flat `review` (`by`, `at`, `seen`, `findings`, `ask`), views, no pictures kept. A mistyped key of a sample, an action that does nothing and a shared file nothing names are findings; so is code that imports a record. `fe/gallery/shared/answers.json` holds the default answers laid under every sample, judged by the names of `mock`. App follow-up: move each record beside its component, delete its `schema:` line and old `review` block, move the samples into the `shape.json` beside it and what several take into `fe/gallery/shared/`, give `fe/gallery/` its `package.json` and `gallery.config.ts`, and delete `gallery/`.
+- Changed: `starci test ui-review <record> [--by <model>] [--again] [--out <file>]`, or `--all`, writes one brief of the records that wait for a look. App follow-up: none.
+- Changed: the canon pin of @starci/gallery is 0.1.89, which draws every shape live from the code; the scripts of the managed `fe/gallery/package.json` run `starci test gallery`, the gallery bringing no command of its own; `starci test shoot` takes no `--shapes` or `--skeletons`. App follow-up: raise it, take the new scripts (`starci app sync`), and drop `publicReviews` from `gallery/vite.config.js` if it is set.
+- Changed: pins @starci/eslint-grammar 0.64.24 (`~0.64.24`). App follow-up: none.
+- Fixed: R50 (`FE_SWR_MUTATION_RESOURCE_IDENTITY`, `FE_SWR_KEY_IDENTITY`) no longer asks a key for the parameters and locals of a function the fetcher hands on (the transport a stream reader sends through): its caller fills them. What such a function closes over is still asked for.
+- Changed: the pin of `@starci/eslint-canon-be` is 3.28.36, which leaves `apps/<app>/dist` out of the lint. App follow-up: raise the pin.
+- Changed: the realtime config of the scaffold says what R155 already asks: an app that runs binds the Redis or the Postgres hub, with one replica too; the memory hub is for tests only.
+
 ## 6.18.127 - 2026-12-30
 
 - Changed: pins `@starci/jobs` 0.1.6, whose `findDelivery` of `@starci/jobs/testing` answers what the delivery carries (`data`).

@@ -1,5 +1,5 @@
 when: "you draw the look of a screen, or of a change of one, before its data is wired: its record, then a draft of real components"
-paths: ["<app>/gallery/shapes/**/shape.yaml", "<app>/.starcistacks/canvas/**"]
+paths: ["<app>/fe/**/shape.{yaml,json}", "<app>/.starcistacks/canvas/**"]
 after: [review]
 guideline:
   - { know: "whether the change is drawn at all, and what each stage leaves behind", where: media/ui-change, missing: stop }
@@ -11,7 +11,7 @@ guideline:
   - { know: "what stands there while it waits, when it is empty and when it failed", where: ui/state, missing: stop }
   - { know: "the words, in the language of the reader, and which names, numbers and claims may stand there (`ui/judge/truth`)", where: ui/words, missing: leave }
 steps:
-  - do: "read in the code what the page does, its operations, its fields, the states of a record and who may do what, and read the records and pictures that show it; for a toast, the navigation
+  - do: "read in the code what the page does, its operations, its fields, the states of a record and who may do what, and read the records and the shapes the gallery draws of it; for a toast, the navigation
       or a layer also the concept of the frame (`every-task/base-context`). An element is called new only after the search `media/ui-change/applies-to` asks for"
   - do: "what the laws leave free is yours to create, each choice a row of `zone`: make it by `creative/page-layout`, and in a Core app by `grammar/core/creative/page`"
   - do: "write the record of each page, block, layout and overlay the change touches: its purpose, its parts, each with its component and pick, the states of `media/shape/drawn-states` and

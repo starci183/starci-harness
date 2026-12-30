@@ -131,7 +131,7 @@ export const AlertDialog = ({
                                         )}
                                     </div>
                                 </HeroAlertDialog.Header>
-                                {children === undefined ? null : (
+                                {children === undefined || children === null || typeof children === "boolean" || children === "" ? null : (
                                     <HeroAlertDialog.Body className="starci-core-overlay-body">{children}</HeroAlertDialog.Body>
                                 )}
                                 <HeroAlertDialog.Footer className="starci-core-overlay-footer" {...(stacksFooter(cancelLabel, confirmLabel) ? { "data-grammar-footer-stack": "true" } : {})}>

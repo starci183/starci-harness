@@ -1,13 +1,19 @@
 ask: Which inset does a box take?
 rows:
   - { when: "it is the edge of the page", then: "`--grammar-page-inset`, set by `Page`; it steps with the breakpoint and is never fluid" }
-  - { when: "it is a pane of a page made of panes, on its outer side", then: "`--grammar-pane-outer-inset-inline`, the page's own gutter" }
+  - { when: "it is a pane of a page made of panes, on its outer side", then: "`--grammar-pane-outer-inset-inline`, the page's own gutter; a raised pane stands off that edge itself and keeps the inset it has beside another" }
   - { when: "it is a dialog or a drawer", then: "`--grammar-overlay-inset`" }
   - { when: "it is a card", then: "`--grammar-inset-card`" }
+  - { when: "it is a pane under another, a phone among them", then: "`--grammar-inset-card`" }
+  - { when: "it is the pane that is read (`main`, `room`, `thread`, `chat`), alone or beside another, from 48rem", then: "`--grammar-inset-open`; a declared well of cards takes `--grammar-inset`" }
+  - { when: "it is a pane beside that one", then: "`--grammar-inset`, so its list stays dense" }
+  - { when: "it is a `PinnedActionBar` at the foot of a pane", then: "the row step above, the pane's own inset at the sides and below" }
+  - { when: "it is a head, a composer or another foot", then: "`--grammar-bar-inset-block` above and below, the inline inset of its host" }
+  - { when: "it is a whole page with little on it: a sign-in, a form alone", then: "`--grammar-inset-wide`, on a phone the page's own" }
   - { when: "it is a region with little in it: an empty state, a drop target", then: "`--grammar-inset-open`" }
   - { when: "it stands in a surface: a notice, a `Quote`, an option of a list", then: "`--grammar-inset-nested`" }
   - { when: "it only gives a short mark or a focus ring its room", then: "the smallest step of the scale that does it" }
   - { when: "it is a control", then: "its height decides the block sides; inline `--grammar-control-padding-inline-*`, one step less beside a glyph" }
-  - { when: "it is any other container, a pane among them", then: "`--grammar-inset`" }
+  - { when: "it is any other container", then: "`--grammar-inset`" }
 why: An inset steps down each time a box sits inside another, or the inner box reads as a surface inside a surface.
 held: [starci-grammar/no-pane-section-padding, DNA-COMMON-PAGE-CONTAINER-INSET]

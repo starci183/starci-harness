@@ -16,7 +16,7 @@
         display: grid;
         min-width: 0;
         grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-        gap: var(--grammar-inset);
+        gap: var(--grammar-item-gap);
         margin: 0;
         padding: 0;
         list-style: none;
@@ -31,7 +31,7 @@
         display: flex;
         min-width: 0;
         flex-direction: column;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-item-gap);
         padding: var(--grammar-inset);
     }
 
@@ -108,7 +108,7 @@
         display: flex;
         min-width: 0;
         align-items: center;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-mark-gap);
         margin: 0;
     }
 
@@ -151,7 +151,7 @@
 
     .starci-core-step-sequence-footer {
         margin: 0;
-        padding: var(--grammar-row-gap) var(--grammar-inset);
+        padding: var(--grammar-inset) var(--grammar-inset);
     }
 
     @media (max-width: 48rem) {
@@ -172,7 +172,7 @@
     }
     /* Numbered steps down the page are only read, so they stand on the ground (contexts/ui/structure/surface/bare-or-surface.yaml) with a hairline between them; a lit step keeps its box. */
     .starci-core-step-sequence[data-grammar-step-relation="ordered"][data-grammar-orientation="vertical"] .starci-core-step-sequence-item:not([data-grammar-step-focal], [data-grammar-step-current]) {
-        padding: var(--grammar-row-gap) 0 !important;
+        padding: var(--grammar-row-inset-block) 0 !important;
         border-width: 0 !important;
         border-radius: 0 !important;
         background: transparent !important;

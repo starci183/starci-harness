@@ -477,3 +477,80 @@ body,
 .sg-large > * {
     min-inline-size: 0;
 }
+
+/* A shape drawn live: its place keeps a height before its frame is there; the frame is the app's own window, scaled down and moved to the shape. The place wears
+   the ground the shape has in the app; a line only where that is the pane's own white. */
+.sg-live {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    inline-size: 100%;
+    min-block-size: 64px;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background: var(--background);
+}
+
+.sg-live-lined {
+    box-shadow: 0 0 0 1px var(--border);
+}
+
+.sg-live-field {
+    align-items: center;
+}
+
+.sg-live-cut {
+    align-items: flex-start;
+}
+
+.sg-live-cut > .sg-live-window {
+    mask-image: linear-gradient(to bottom, black 72%, transparent);
+}
+
+.sg-live-words {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    text-align: center;
+    white-space: normal;
+}
+
+.sg-live-window {
+    position: relative;
+    display: block;
+    overflow: hidden;
+}
+
+.sg-live-window > iframe {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    border: 0;
+    transform-origin: top left;
+    color-scheme: light;
+}
+
+/* The menu's groups are parted by room, not by a line. */
+.starci-core-sidebar [data-slot="separator"] {
+    visibility: hidden;
+}
+
+/* The sheet: the phone beside the desktop, the desktop taking what is left; on a narrow window one under the other. */
+.sg-pair {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.sg-pair-phone {
+    inline-size: min(390px, 100%);
+}
+
+.sg-pair-wide {
+    flex: 1 1 560px;
+    min-inline-size: 0;
+}

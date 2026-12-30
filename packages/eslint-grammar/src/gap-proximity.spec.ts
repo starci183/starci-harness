@@ -32,6 +32,7 @@ test("GAP-PROXIMITY: a child stands at least one step closer than its parent", (
       { filename: BLOCK, code: code("<PaneSection><Cluster gap=\"identity\" /></PaneSection>") },
       { filename: BLOCK, code: code("<PaneSection gap=\"section\"><Stack gap=\"row\" /></PaneSection>") },
       // grids by kind
+      { filename: BLOCK, code: code("<Stack gap=\"section\"><Grid kind=\"form\" gap=\"row\" /></Stack>") },
       { filename: BLOCK, code: code("<Stack gap=\"region\"><Grid kind=\"sections\" /></Stack>") },
       { filename: BLOCK, code: code("<Grid kind=\"cards\"><Cluster gap=\"identity\" /></Grid>") },
       // a non-literal gap has no role
@@ -78,6 +79,9 @@ test("GAP-PROXIMITY: a child stands at least one step closer than its parent", (
       // PaneSection default inline
       { filename: BLOCK, code: code("<PaneSection><Cluster gap=\"inline\" /></PaneSection>"), errors: [wide] },
       // Grid by kind, Form, Fieldset
+      // a form grid's written gap is its role, its kind's own only without one
+      { filename: BLOCK, code: code("<Stack gap=\"row\"><Grid kind=\"form\" gap=\"section\" /></Stack>"), errors: [wide] },
+      { filename: BLOCK, code: code("<Stack gap=\"row\"><Grid kind=\"form\" /></Stack>"), errors: [wide] },
       { filename: BLOCK, code: code("<Stack gap=\"section\"><Grid kind=\"pair\" /></Stack>"), errors: [wide] },
       { filename: BLOCK, code: code("<Stack gap=\"row\"><Form /></Stack>"), errors: [wide] },
       { filename: BLOCK, code: code("<Form><Fieldset /></Form>"), errors: [wide] },
@@ -99,8 +103,8 @@ test("the message gives the step to take", () => {
   slotTester().run("gap-proximity", gapProximity, {
     valid: [],
     invalid: [
-      { filename: BLOCK, code: code("<Stack gap=\"section\"><Stack gap=\"section\" /></Stack>"), errors: [{ messageId: "wide", data: { child: "Stack", childRole: "section", childPixels: 24, parentPixels: 24, parent: "Stack", parentRole: "section", advice: "Give it gap=\"row\" (one step below the parent), or step the parent up." } }] },
-      { filename: BLOCK, code: code("<Section><Section /></Section>"), errors: [{ messageId: "wide", data: { child: "Section", childRole: "row", childPixels: 12, parent: "Section", parentRole: "row", parentPixels: 12, advice: "`Section` fixes its own gap role (row), so step the parent up (a section gap) or do not nest Section there." } }] },
+      { filename: BLOCK, code: code("<Stack gap=\"section\"><Stack gap=\"section\" /></Stack>"), errors: [{ messageId: "wide", data: { child: "Stack", childRole: "section", childPixels: 32, parentPixels: 32, parent: "Stack", parentRole: "section", advice: "Give it gap=\"row\" (one step below the parent), or step the parent up." } }] },
+      { filename: BLOCK, code: code("<Section><Section /></Section>"), errors: [{ messageId: "wide", data: { child: "Section", childRole: "row", childPixels: 16, parent: "Section", parentRole: "row", parentPixels: 16, advice: "`Section` fixes its own gap role (row), so step the parent up (a section gap) or do not nest Section there." } }] },
       { filename: BLOCK, code: code("<Cluster gap=\"identity\"><Cluster gap=\"identity\" /></Cluster>"), errors: [{ messageId: "wide", data: { child: "Cluster", childRole: "identity", childPixels: 4, parent: "Cluster", parentRole: "identity", parentPixels: 4, advice: "`Cluster` is the narrowest role: split the parent instead of nesting inside it." } }] },
     ],
   })

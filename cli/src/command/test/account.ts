@@ -8,7 +8,7 @@ import { CUSTODY_KEY_MISSING, CUSTODY_UNREADABLE } from "./custody.js"
 /** A sealed account asked for outside a dev unit: a machine signs in with a seeded account of the dev stack only. */
 export const ACCOUNT_DEV_ONLY = "ACCOUNT_DEV_ONLY"
 
-/** Where the password of the seeded account is sealed: key `key` of `.starcistacks/<env>/<stack>/secrets/<member>.enc.yaml` (gallery/look.json signIn.password). */
+/** Where the password of the seeded account is sealed: key `key` of `.starcistacks/<env>/<stack>/secrets/<member>.enc.yaml` (look.json of the gallery, signIn.password). */
 export interface SealedPassword {
     readonly member: string
     readonly key: string

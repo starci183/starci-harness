@@ -9,6 +9,7 @@ import { roundedPath } from "./StepEdge.js"
 import { stepStateTone } from "../steps/stateRules.js"
 import type { InlineStatusState } from "../../../leaf/InlineStatus/index.js"
 import { WIRE } from "./wireSize.js"
+import { PortDot } from "./PortDot.js"
 
 type Point = { readonly x: number; readonly y: number }
 
@@ -113,7 +114,9 @@ export const StepWire = ({ points, tone, run, toward, road, label, labelAt, arro
     if (first === undefined || end === undefined || before === undefined) return null
     const dir = { x: Math.sign(end.x - before.x), y: Math.sign(end.y - before.y) }
     // The V's point sits half its stroke short of the border, so the drawn point (a round join) touches it; the line ends there too.
-    const inset = arrow ? WIRE.width / 2 : 0
+    // An editable arrival carries its port's dot, in front: the V ends at the dot's outer edge.
+    const port = editable === true ? WIRE.dot + WIRE.width / 2 : 0
+    const inset = arrow ? WIRE.width / 2 + port : 0
     const tip = { x: end.x - dir.x * inset, y: end.y - dir.y * inset }
     const line = [...points.slice(0, -1), tip].map((point) => [point.x, point.y] as const)
     // Every wire is solid; only a road the run did not take is dashed. The stroke stays the stylesheet's (`--_graph-wire-stroke`): the line colour or the run's.
@@ -132,7 +135,10 @@ export const StepWire = ({ points, tone, run, toward, road, label, labelAt, arro
         "g",
         { className: "starci-graph-wire", "data-tone": tone, "data-run": run, "data-toward": run === "taken" && toward !== undefined ? stepStateTone(toward) : undefined, "data-road": road, "data-wire": id },
         h("path", { className: "starci-graph-wire-line", d: roundedPath(line, WIRE.corner), ...(style === undefined ? {} : { style }) }),
-        h("circle", { className: "starci-graph-wire-dot", cx: first.x, cy: first.y, r: WIRE.dot }),
+        h(PortDot, {
+            line: { className: "starci-graph-wire", "data-tone": tone, "data-run": run, "data-toward": run === "taken" && toward !== undefined ? stepStateTone(toward) : undefined },
+            dot: { className: "starci-graph-wire-dot", cx: first.x, cy: first.y, r: WIRE.dot },
+        }),
         arrow
             ? h(
                   "g",

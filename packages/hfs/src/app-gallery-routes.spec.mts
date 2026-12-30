@@ -12,7 +12,7 @@ import { bundledPresets } from '../managed/index.mjs';
 import { scaffoldApp, starterDeclaration } from '../scaffold/app.mjs';
 import type { LockResult } from '../scaffold/app.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
-import { appGalleryFindings } from '../runtime/scripts/hfs/rules/gallery.mjs';
+import { appGalleryFindings, GALLERY_FILES } from '../runtime/scripts/hfs/rules/gallery.mjs';
 import { changedSince } from '../runtime/scripts/hfs/rules/gallery-coupling.mjs';
 import { feRoutes, importedFeatures, pageRoute, routeExclusions, routeKey } from '../runtime/scripts/hfs/gallery-routes.mjs';
 import { judgedForEnv, localOnlyCodes } from '../runtime/scripts/hfs/check-env.mjs';
@@ -37,6 +37,8 @@ function starter(t: TestContext): string {
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
   return scaffoldApp({ name: 'demo', harness: HARNESS, pins: specPins(HARNESS), into, presets: bundledPresets(), lock: lockedOk, initGit: init }).root;
 }
+/** The managed files of a gallery of screens: an app with a screen folder keeps its gallery at the root. */
+const screenGallery = (root: string): void => { for (const file of GALLERY_FILES) write(root, `gallery/${file}`, '\n'); };
 const findings = (root: string) => appGalleryFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true, all: [] });
 const explain = (route: string, area = 'agents'): string => `---\ntitle: T\nroute: ${route}\narea: ${area}\n---\n## Header\nVì sao: because\nLuật: l\nGrammar: \`Page\`\n`;
 
@@ -101,11 +103,12 @@ test('a route with no screen is HFS_APP_GALLERY_ROUTE_MISSING (report-only in lo
   const missing = findings(root);
   assert.deepEqual(codes(missing), ['HFS_APP_GALLERY_ROUTE_MISSING', 'HFS_APP_GALLERY_ROUTE_MISSING']);
   assert.deepEqual(missing.map((finding) => finding.path).sort(), [`${AGENTS}/page.tsx`, DETAIL].sort());
-  assert.match(missing.find((finding) => finding.path === DETAIL)?.message ?? '', /the route \/workspaces\/\[workspaceId\]\/agents\/\[agentKey\] of web is in no record of the gallery: write gallery\/shapes\/pages\//u);
+  assert.match(missing.find((finding) => finding.path === DETAIL)?.message ?? '', /the route \/workspaces\/\[workspaceId\]\/agents\/\[agentKey\] of web is in no record of the gallery: write the shape\.yaml beside its page whose `at` is/u);
   assert.equal(missing[0]?.level, 'error');
   assert.equal(missing[0]?.['local'], true);
   assert.equal(judgedForEnv(missing, 'local')[0]?.report, true, 'local: reported, not blocking');
   assert.equal(judgedForEnv(missing, 'prod')[0]?.report, undefined, 'prod: blocking');
+  screenGallery(root);
   write(root, 'gallery/pages/agents/list/explain.md', explain('/workspaces/:workspaceId/agents'));
   write(root, 'gallery/pages/agents/profile/explain.md', explain('/workspaces/:id/agents/:key'));
   assert.deepEqual(findings(root), [], 'the screens cover the routes; the shots are not needed');
@@ -116,22 +119,23 @@ test('a route with no screen is HFS_APP_GALLERY_ROUTE_MISSING (report-only in lo
 test('shots saved without an explain.md cover nothing: the coverage reads explain.md alone', (t) => {
   const root = starter(t);
   write(root, `${AGENTS}/page.tsx`, 'export default () => null\n');
+  screenGallery(root);
   write(root, 'gallery/pages/agents/list/1440.png', 'png');
   assert.deepEqual(codes(findings(root)).sort(), ['HFS_APP_GALLERY_EXPLAIN_MISSING', 'HFS_APP_GALLERY_ROUTE_MISSING']);
 });
 
-test('gallery/routes.json excludes a developer-only route with its reason; a missing reason or a route the front end lacks is HFS_APP_GALLERY_LINKS', (t) => {
+test('fe/gallery/routes.json excludes a developer-only route with its reason; a missing reason or a route the front end lacks is HFS_APP_GALLERY_LINKS', (t) => {
   const root = starter(t);
   write(root, 'fe/apps/web/src/app/[locale]/dev/flow-canvas/page.tsx', 'export default () => null\n');
   assert.deepEqual(codes(findings(root)), ['HFS_APP_GALLERY_ROUTE_MISSING']);
-  write(root, 'gallery/routes.json', JSON.stringify({ exclude: [{ route: '/dev/flow-canvas', reason: 'a developer tool, not a product screen' }] }));
+  write(root, 'fe/gallery/routes.json', JSON.stringify({ exclude: [{ route: '/dev/flow-canvas', reason: 'a developer tool, not a product screen' }] }));
   assert.deepEqual(findings(root), []);
-  write(root, 'gallery/routes.json', JSON.stringify({ exclude: [{ route: '/dev/flow-canvas', reason: 'x' }, { route: '/gone', reason: 'removed' }] }));
+  write(root, 'fe/gallery/routes.json', JSON.stringify({ exclude: [{ route: '/dev/flow-canvas', reason: 'x' }, { route: '/gone', reason: 'removed' }] }));
   const [stale, ...rest] = findings(root);
   assert.equal(stale?.code, 'HFS_APP_GALLERY_LINKS');
   assert.match(stale?.message ?? '', /excludes "\/gone", which is no route of the front end/u);
   assert.deepEqual(rest, []);
-  write(root, 'gallery/routes.json', JSON.stringify({ exclude: [{ route: '/dev/flow-canvas' }] }));
+  write(root, 'fe/gallery/routes.json', JSON.stringify({ exclude: [{ route: '/dev/flow-canvas' }] }));
   assert.deepEqual(codes(findings(root)).sort(), ['HFS_APP_GALLERY_LINKS', 'HFS_APP_GALLERY_ROUTE_MISSING']);
 });
 
@@ -177,6 +181,7 @@ function twoAppsServingRoot(t: TestContext, webApp?: string): string {
   write(root, `${HOME_WEB}/index.tsx`, 'export const HomePage = () => null\n');
   write(root, 'fe/apps/landing/src/app/[locale]/page.tsx', PAGE_TEXT('LandingPage'));
   write(root, `${HOME_LANDING}/index.tsx`, 'export const LandingPage = () => null\n');
+  screenGallery(root);
   write(root, 'gallery/pages/learn/home/explain.md', explain('/', 'learn').replace('area: learn', `area: learn${webApp === undefined ? '' : `\napp: ${webApp}`}`));
   write(root, 'gallery/pages/site/landing/explain.md', explain('/', 'site').replace('area: site', 'area: site\napp: landing'));
   return root;

@@ -9,7 +9,7 @@ rows:
   - when: "a program we cannot release, or an address already given to a person, still comes to it"
     then: "that way in keeps working (`code/be/transport/evolve`); the plan says who comes and what they get"
   - { when: "a column or a table only it used", then: "not in this change but by the road of `code/be/migration/drop`, once no code uses it; the report names it as open" }
-  - { when: "its records in the gallery", then: "`gallery/shapes` or `gallery/pages`, with the pictures; a part that lives on elsewhere keeps its own" }
+  - { when: "its records in the gallery", then: "`shape.yaml` and `shape.json` go with the folder, and data in `fe/gallery/shared/` that nothing else takes; of a gallery of screens, `gallery/pages` with the pictures; a part that lives on elsewhere keeps its own" }
   - when: "its drawing on the canvas, where one was made"
     then: "its fragment, its brief and its row in `design.json`, and the canvas assembled again (`media/canvas/purpose`)"
   - { when: "a concept", then: "the sentences that describe it (`project/concept/change`)" }

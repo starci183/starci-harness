@@ -10,7 +10,7 @@
         display: flex;
         min-width: 0;
         flex-direction: column;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-item-gap);
         margin: 0;
         padding: 0;
         list-style: none;

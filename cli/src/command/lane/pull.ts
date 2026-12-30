@@ -16,6 +16,7 @@ import { appNpm, assertNpm, tail } from "../../shared/packages/packages.js"
 import { syncLockFile, withSyncLock } from "./pull-lock.js"
 import { lockfileGaps, repairable, smokeInstall, smokeLine } from "./pull-smoke.js"
 import type { SmokeFailure } from "./pull-smoke.js"
+import { sweepTrash } from "../../shared/packages/install-trash.js"
 import { installPlaces, installWithCopyAside, leftAside, realInstallFs, restoreLeftAside } from "./safe-install.js"
 import type { InstallFs } from "./safe-install.js"
 import { PREPARE_SCRIPTS, prepareTree } from "../../shared/packages/prepare-tree.js"
@@ -61,8 +62,11 @@ export const markResyncWhole = async (root: string, why: string): Promise<void> 
 /** The product's Work beside its stacks (contexts/project/work/tree.yaml) and the design canvas: read by agents, never by a process. */
 const WORK = /^\.starcistacks\/(?:(?:brand|canvas|concepts|tech-debt|uat|writing)\/|master-plan\.yaml$)/
 
+/** The gallery site and the shape records beside the components (contexts/media/shape/record.yaml): no app process reads them. */
+const GALLERY = /^fe\/(?:gallery\/|(?:.*\/)?shape\.(?:yaml|json)$)/
+
 /** Files no running process reads: a change of these alone restarts nothing. */
-const INERT = (file: string): boolean => file.endsWith(".md") || WORK.test(file) || file.startsWith(".github/") || file.startsWith("gallery/")
+const INERT = (file: string): boolean => file.endsWith(".md") || WORK.test(file) || GALLERY.test(file) || file.startsWith(".github/") || file.startsWith("gallery/")
 
 /**
  * The sides a set of changed files touches: be/ is the api, fe/ the web, anything else a process reads (root manifests, packages/, db/, the stack
@@ -94,7 +98,7 @@ export const overlayFiles = (record: InstallRecord | undefined, unitOf: (file: s
         ? []
         : [...new Set([...record.packages.flatMap((one) => one.pins.flatMap((pin) => [pin.file, unitLockfile(unitOf(pin.file))])), LOCKFILE])].toSorted((left, right) => (left < right ? -1 : left > right ? 1 : 0))
 
-/** The lockfile of an install unit: the root's, or the one of a subfolder package with its own lockfile (an app's gallery/). Pure. */
+/** The lockfile of an install unit: the root's, or the one of a subfolder package with its own lockfile (an app's gallery). Pure. */
 const unitLockfile = (folder: string): string => (folder === "" ? LOCKFILE : `${folder}/${LOCKFILE}`)
 
 /** What one `lane pull` did or would do. */
@@ -243,6 +247,9 @@ export const devSync = async (request: DevSyncRequest, deps: DevSyncDeps = realD
         async () => {
             const aside: string[] = []
             try {
+                // What an earlier sync or install left in the trash goes now, while the stack still serves.
+                const swept = await sweepTrash(root)
+                if (swept.removed.length > 0 || swept.held.length > 0) request.say(`cleared the install trash: ${String(swept.removed.length)} old copy(ies) deleted${swept.held.length > 0 ? `; still held: ${swept.held.join(", ")}` : ""}`)
                 return await devSyncLocked(request, deps, root, aside)
             } finally {
                 request.onStack?.("running")

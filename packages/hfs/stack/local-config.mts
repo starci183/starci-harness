@@ -33,7 +33,7 @@ export const isAdvisoryRow = (name: string): boolean => name === 'gallery' || na
 
 /**
  * The screenshot gallery as a native process of the environment (R395, contexts/media/gallery/port.yaml): an app that declares `local.basePort` and carries
- * `gallery/package.json` gets the gallery dev server on base + `ruleParams.gallery.portOffset` next to its web and api processes, with its one-time
+ * `fe/gallery/package.json` (or `gallery/package.json`, a gallery of screens) gets the gallery dev server on base + `ruleParams.gallery.portOffset` next to its web and api processes, with its one-time
  * install, a readiness row and an origin, so `stack up` starts it, `stack down` ends it and `stack status` lists it. A process the app declares
  * itself under the name `gallery` (or a port or setup of that name) is kept untouched.
  */
@@ -42,14 +42,15 @@ export function withGallery(config: LocalBlock, repoRoot: string): LocalBlock {
   const port = galleryPort(config.basePort, params);
   const taken = config.processes.some((run) => run.name === 'gallery') || Object.hasOwn(config.ports, 'gallery') || Object.values(config.ports).includes(port ?? -1)
     || config.setup.some((run) => run.name === 'gallery-install') || config.seed.some((run) => run.name === 'gallery-install');
-  if (port === null || taken || !fs.existsSync(path.join(repoRoot, params.dir, 'package.json'))) return config;
-  const url = 'http://127.0.0.1:${port.gallery}/'; // the managed vite.config.js binds the IPv4 loopback, the address the tunnel route reaches
+  const dir = [params.site, params.dir].find((folder) => fs.existsSync(path.join(repoRoot, folder, 'package.json')));
+  if (port === null || taken || dir === undefined) return config;
+  const url = 'http://127.0.0.1:${port.gallery}/'; // the gallery binds the IPv4 loopback, the address the tunnel route reaches
   const command = { heavy: 'none' as const, skipIfExists: null, env: {}, files: [], after: 'migrate' as const };
   return {
     ...config,
     ports: { ...config.ports, gallery: port },
-    setup: [...config.setup, { name: 'gallery-install', argv: ['npm', 'install', '--no-audit', '--no-fund'], cwd: params.dir, ...command, heavy: 'install', skipIfExists: 'node_modules' }],
-    processes: [...config.processes, { name: 'gallery', argv: ['npm', 'run', params.devScript], cwd: params.dir, ...command, port: 'gallery', health: { name: 'gallery', url, method: 'GET', status: 200, contains: null }, serve: null, database: null, onDemand: true }],
+    setup: [...config.setup, { name: 'gallery-install', argv: ['npm', 'install', '--no-audit', '--no-fund'], cwd: dir, ...command, heavy: 'install', skipIfExists: 'node_modules' }],
+    processes: [...config.processes, { name: 'gallery', argv: ['npm', 'run', params.devScript], cwd: dir, ...command, port: 'gallery', health: { name: 'gallery', url, method: 'GET', status: 200, contains: null }, serve: null, database: null, onDemand: true }],
     ready: [...config.ready, { name: 'gallery-live', url, method: 'GET', status: 200, contains: null }],
     origins: [...config.origins, { name: 'gallery', url }],
   };

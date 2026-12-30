@@ -32,7 +32,7 @@
         flex-wrap: wrap;
         align-items: center;
         justify-content: flex-start;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-item-gap);
     }
 
     .starci-core-hero-supporting {

@@ -57,13 +57,13 @@ rows:
   - row: long-value
     when: one value longer than the field on a phone, typed or pasted, which must be checked whole (an id of 36 characters)
     use: Textarea
-    how: "`rows={2}`; the app takes spaces and line breaks out of the value"
+    how: "it grows with the value, so no `rows`; the app takes spaces and line breaks out of the value"
     not: { Input: "its end is out of sight, so a wrong character is not seen" }
     story: forms--textarea
   - row: prose
     when: the value may run over several lines (a note, a description, a message, code)
     use: Textarea
-    how: "`isCode` for source code; `maxLength` counts near the limit; `onSubmitShortcut` and `send` make a chat composer"
+    how: "as tall as its words from one line; `rows` only where a longer answer is wanted; `isCode` for source code; `maxLength` counts near the limit; `onSubmitShortcut` and `send` make a chat composer"
     not: { Input: "one line hides what was written" }
     story: forms--textarea
   - row: line

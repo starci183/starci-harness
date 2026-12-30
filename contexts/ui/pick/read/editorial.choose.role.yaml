@@ -15,6 +15,13 @@ rows:
     not: { Image: "right for a picture file, which has its own `caption` and `zoom`; it holds nothing else" }
     story: editorial-editorial-primitives--captioned-figure
     check: "type: `caption` required; lint no-raw-structural-element"
+  - row: sample
+    when: a sample of a screen that only shows how it will look (a brand preview), drawn by real parts
+    use: FigureFrame
+    how: "`isSample` and a `caption` that says what it shows: its parts take no press and no focus, and a reader hears the caption"
+    not: { ProductFrame: "right for a whole live screen at the size it was designed for" }
+    story: reviews-fits-by-default--sample-of-page
+    check: "type: `caption` required"
   - row: changelog
     when: one dated release with its title and what changed
     use: ChangelogEntry

@@ -1,7 +1,6 @@
 ask: What stands in the gallery folder?
 rows:
-  - { when: "`shapes/<kind>s/<Name>/`", then: "one folder = one block, page, layout or overlay: `shape.yaml` and its git-ignored pictures" }
-  - { when: "`data/<area>/<name>.json`, `data/fixtures/`", then: "the samples a shape is seen with (mocks, params, actions), named by `data`; shared fixtures (`{ \"$fixture\": \"<name>\" }`)" }
-  - { when: "`flows.json`, `routes.json`, `shoot.json` (all optional)", then: "named flows; excluded routes with reasons; the declarative shooter config (slot `app.gallery-shoot`)" }
-  - { when: "`.session/`", then: "git-ignored Playwright sessions (slot `app.gallery-session`)" }
-paths: ["<app>/gallery/**"]
+  - { when: "`fe/gallery/`", then: "the site (`media/gallery/app`), `shared/<name>.json`, data several components use, and `look.json`; the records stand beside their components (`media/shape/record`)" }
+  - { when: "`gallery/` of a gallery of screens", then: "`pages/`, `screens/`, `fixtures/`, and the optional `flows.json`, `routes.json` and `shoot.json`: named flows, excluded routes with reasons, the declarative shooter config (slot `app.gallery-shoot`)" }
+  - { when: "`gallery/.session/`", then: "git-ignored Playwright sessions (slot `app.gallery-session`)" }
+paths: ["<app>/fe/gallery/**", "<app>/gallery/**"]

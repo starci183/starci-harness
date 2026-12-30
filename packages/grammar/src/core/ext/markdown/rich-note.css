@@ -19,7 +19,7 @@
         min-block-size: 0;
         overflow: auto;
         overscroll-behavior: contain;
-        scroll-padding-block-start: var(--grammar-section-gap);
+        scroll-padding-block-start: var(--grammar-inset-open);
     }
 
     .starci-rich-note-body,
@@ -42,7 +42,7 @@
         inline-size: 100%;
         max-inline-size: var(--grammar-content-max);
         margin-inline: auto;
-        padding: var(--grammar-section-gap) var(--grammar-section-gap) var(--grammar-region-gap);
+        padding: var(--grammar-inset-open) var(--grammar-inset-open) var(--grammar-inset-wide);
         outline: none;
         caret-color: var(--accent);
         font-family: var(--font-sans);
@@ -195,7 +195,7 @@
 
     /* Lists and task lists. */
     .starci-rich-note-content :where(ul, ol) {
-        padding-inline-start: var(--grammar-section-gap);
+        padding-inline-start: var(--grammar-inset-open);
     }
 
     .starci-rich-note-content ul {
@@ -324,7 +324,7 @@
 
     .starci-rich-note-content :where(th, td) {
         position: relative;
-        min-inline-size: calc(var(--grammar-region-gap) + var(--grammar-region-gap) + var(--grammar-region-gap));
+        min-inline-size: calc(2 * var(--grammar-region-gap));
         padding: var(--grammar-inset-nested) var(--grammar-inset);
         border-block-end: var(--grammar-hairline) solid var(--separator);
         text-align: start;
@@ -410,13 +410,13 @@
     /* The properties of the front matter: a key column and a value column, a hairline under each pair. */
     .starci-rich-note-properties {
         display: grid;
-        grid-template-columns: minmax(calc(var(--grammar-region-gap) + var(--grammar-region-gap) + var(--grammar-region-gap)), max-content) minmax(0, 1fr);
+        grid-template-columns: minmax(calc(2 * var(--grammar-region-gap)), max-content) minmax(0, 1fr);
         border-block-start: var(--grammar-hairline) solid var(--separator);
     }
 
     .starci-rich-note-property-key,
     .starci-rich-note-property-value {
-        padding: var(--grammar-inset-nested) var(--grammar-row-gap) var(--grammar-inset-nested) 0;
+        padding: var(--grammar-inset-nested) var(--grammar-inset) var(--grammar-inset-nested) 0;
         border-block-end: var(--grammar-hairline) solid var(--separator);
     }
 

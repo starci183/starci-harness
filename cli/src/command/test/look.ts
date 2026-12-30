@@ -18,8 +18,13 @@ import { laneIfAny, positiveInt } from "../../shared/lane/holder.js"
 import { appRootAbove } from "../../shared/hfs/hfs.js"
 import { openPassword } from "./account.js"
 
-/** The app's own declaration of how its running stack is looked at: `gallery/look.json` (contexts/media/ui-change/look-on-dev.yaml). */
-export const LOOK_CONFIG = "gallery/look.json"
+/** The app's own declaration of how its running stack is looked at (contexts/media/ui-change/look-on-dev.yaml), in the folder of its gallery. */
+export const LOOK_CONFIG = "fe/gallery/look.json"
+/** The same file of an app whose gallery still keeps screens (contexts/media/gallery/old-screens.yaml). */
+const SCREEN_LOOK_CONFIG = "gallery/look.json"
+
+/** The declaration the app at `root` holds, app-relative: the one of fe/gallery, else the one of a gallery of screens. */
+export const lookFileOf = (root: string): string => [LOOK_CONFIG, SCREEN_LOOK_CONFIG].find((file) => existsSync(join(root, file))) ?? LOOK_CONFIG
 
 /** The widths of a look by default: the two of every gallery shot (contexts/media/gallery/what-to-save.yaml). */
 export const DEFAULT_WIDTHS: readonly number[] = [1440, 390]
@@ -52,7 +57,7 @@ const lookSchema = z.strictObject({
 
 export type LookEnv = z.infer<typeof envSchema>
 
-/** The look settings of one environment from the text of `gallery/look.json`; refused when the file or the environment is missing or malformed. */
+/** The look settings of one environment from the text of `look.json`; refused when the file or the environment is missing or malformed. */
 export const lookEnvOf = (text: string | null, env: string): LookEnv => {
     if (text === null) throw new Refusal("LOOK_NOT_DECLARED", `${LOOK_CONFIG} is missing: declare { "schema": "starci/app-look", "envs": { "${env}": { "web", "api", "signIn": { "path", "email", "password": { "member", "key" } }, "workspace"?: { "route", "default"? } } } } (contexts/media/ui-change/look-on-dev.yaml)`)
     let json: unknown
@@ -350,13 +355,13 @@ const shoot = async (page: Page, shot: LookShot, file: string, settle: number): 
  */
 export const testLookVerb = defineVerb({
     path: ["test", "look"],
-    summary: "look at the running dev stack with real data (contexts/media/ui-change/look-on-dev.yaml): sign in as the app's seed owner (gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome, whose memory is booked in the pool, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
+    summary: "look at the running dev stack with real data (contexts/media/ui-change/look-on-dev.yaml): sign in as the app's seed owner (fe/gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome, whose memory is booked in the pool, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
     effect: "local-write",
     roles: EVERYONE,
     schema: "starci/test-look",
     flags: {
         app: { kind: "string", summary: "the app: its hfs.json project or folder name, or its folder (default: the app around the working folder)" },
-        env: { kind: "string", summary: "the unit (<env>/<stack>) of gallery/look.json to look at; a bare environment holding one stack names it (default dev)" },
+        env: { kind: "string", summary: "the unit (<env>/<stack>) of fe/gallery/look.json to look at; a bare environment holding one stack names it (default dev)" },
         paths: { kind: "list", summary: "the routes the change reaches, comma-separated or repeated (/chat,/leads); prefixed by the workspace route when a workspace is chosen", required: true },
         workspace: { kind: "string", summary: "the workspace id (default: the declared demo workspace; none: paths are taken as typed)" },
         widths: { kind: "list", summary: "viewport widths, comma-separated (default 1440,390)" },
@@ -368,7 +373,7 @@ export const testLookVerb = defineVerb({
         const say = context.progress
         const root = appRoot(context.cwd, flags.app)
         const env = unitOf(root, flags.env ?? "dev")
-        const configFile = join(root, ...LOOK_CONFIG.split("/"))
+        const configFile = join(root, lookFileOf(root))
         const settings = lookEnvOf(existsSync(configFile) ? readFileSync(configFile, "utf8") : null, env)
         const workspace = flags.workspace === "none" ? undefined : (flags.workspace ?? settings.workspace?.default)
         const plan = lookPlan(settings, listValues(flags.paths), widthsOf(flags.widths), workspace)

@@ -7,8 +7,6 @@ import { parse as parseYaml } from "yaml"
 import { noteToMarkdown, SHOT_WIDTHS } from "./explain.ts"
 import type { Width } from "./explain.ts"
 import { frameFile } from "./frames.ts"
-import { readShapes, SHAPE_FILE, SHAPE_KINDS, SHAPES_DIR, shapeShot, shapeStateOf, shapeStatus } from "./shape.ts"
-import type { ShapeDoc, ShapeStatus } from "./shape.ts"
 import type { RawFrame, RawGallery, RawScreen } from "./model.ts"
 
 export interface LoadOptions {
@@ -18,28 +16,6 @@ export interface LoadOptions {
     readonly pages: string
     /** The folder of the design canvas, relative to the root. */
     readonly canvas: string
-}
-
-export interface PictureSize {
-    readonly width: number
-    readonly height: number
-}
-
-/** The size a PNG states in its first chunk; null when the bytes are no PNG. */
-export function pngSize(bytes: Buffer): PictureSize | null {
-    return bytes.length >= 24 && bytes.toString("latin1", 12, 16) === "IHDR" ? { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) } : null
-}
-
-/** One thing's shapes with the pictures that exist (`<shape>.1440.png`). */
-export interface LoadedShapes extends ShapeDoc {
-    readonly shots: readonly string[]
-    readonly status: ShapeStatus
-    /** Where each shape of it stands, by its id. */
-    readonly states: Readonly<Record<string, ShapeStatus>>
-    /** The own size of each picture, in its pixels: it is never drawn larger. */
-    readonly pictures: Readonly<Record<string, PictureSize>>
-    /** When the newest picture was written, in milliseconds; null with no picture. */
-    readonly takenAt: number | null
 }
 
 /** One frame served as a page of its own: `<area>__<screen>__<width>.html`. */
@@ -53,8 +29,6 @@ export interface Loaded {
     /** The stylesheet every frame shares: the canvas tokens, the look of the canvas and every fragment's own style. */
     readonly frameCss: string
     readonly frames: readonly FrameDoc[]
-    /** The things of gallery/shapes, kind by kind (contexts/media/shape/shelves.yaml). */
-    readonly shapes: readonly LoadedShapes[]
 }
 
 const read = (file: string): string | null => {
@@ -223,42 +197,8 @@ export function loadGallery(options: LoadOptions): Loaded {
         html: `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="frames.css"></head><body>${sprite}${element.replace(/^(<div class=")([^"]*)"/u, (_all, head: string, classes: string) => `${head}${classes.split(/\s+/u).filter((one) => one !== "zoom").join(" ")}"`)}</body></html>`,
     }))
     const flows = readJson(path.join(options.root, "flows.json"))
-    return { raw: { screens, frames, ...(flows === undefined ? {} : { flows }), ...(design === undefined ? {} : { design }) }, frameCss, frames: frameDocs, shapes: loadShapes(options.root) }
+    return { raw: { screens, frames, ...(flows === undefined ? {} : { flows }), ...(design === undefined ? {} : { design }) }, frameCss, frames: frameDocs }
 }
 
-/** The things of `gallery/shapes/<kind>s/<Name>/shape.yaml`, in the order of the kinds, each with the pictures on the disk. */
-export function loadShapes(root: string): LoadedShapes[] {
-    const found: LoadedShapes[] = []
-    for (const kind of SHAPE_KINDS) {
-        const folder = `${kind}s`
-        for (const name of dirs(path.join(root, SHAPES_DIR, folder))) {
-            const dir = path.join(root, SHAPES_DIR, folder, name)
-            const yaml = read(path.join(dir, SHAPE_FILE))
-            const doc = yaml === null ? null : readShapes(folder, name, parseScreenYaml(yaml))
-            if (doc === null) continue
-            const wanted = doc.shapes.flatMap((shape) => shape.widths.flatMap((width) => shapeShot(shape.id, width, false)))
-            const shots = wanted.filter((file) => fs.existsSync(path.join(dir, file)))
-            const bare = (file: string): string => file.replace(/\.png$/u, "")
-            const shas = doc.review === null ? {} : Object.fromEntries(shots.map((file) => [bare(file), sha256(path.join(dir, file))]))
-            const status = shapeStatus(doc.review, shas, wanted.map(bare))
-            const states = Object.fromEntries(
-                doc.shapes.map((shape) => {
-                    const own = shape.widths.map((width) => bare(shapeShot(shape.id, width, false)))
-                    return [shape.id, shapeStateOf(doc.review, shape.id, Object.fromEntries(own.flatMap((shot) => (shas[shot] === undefined ? [] : [[shot, shas[shot]]]))), own)]
-                }),
-            )
-            const pictures = Object.fromEntries(
-                shots.flatMap((file) => {
-                    const size = pngSize(fs.readFileSync(path.join(dir, file)))
-                    return size === null ? [] : [[file, size] as const]
-                }),
-            )
-            const takenAt = shots.length === 0 ? null : Math.max(...shots.map((file) => fs.statSync(path.join(dir, file)).mtimeMs))
-            found.push({ ...doc, shots, status, states, pictures, takenAt })
-        }
-    }
-    return found
-}
-
-/** The files the loader reads, for the watcher: the pages folder, the canvas folder, the flows file and the shapes. */
-export const watchedPaths = (options: LoadOptions): string[] => [path.resolve(options.root, options.pages), path.resolve(options.root, options.canvas), path.resolve(options.root, "flows.json"), path.resolve(options.root, SHAPES_DIR)]
+/** The files the loader reads, for the watcher: the pages folder, the canvas folder and the flows file. */
+export const watchedPaths = (options: LoadOptions): string[] => [path.resolve(options.root, options.pages), path.resolve(options.root, options.canvas), path.resolve(options.root, "flows.json")]

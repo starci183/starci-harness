@@ -2,9 +2,9 @@ ask: Which component may carry drawn art here?
 look: [which page it is, does the art have a place of its own]
 rows:
   - row: page-state
-    when: the whole page is a 404 or a 500
+    when: "the page is a 404, or a 500 where the whole app is gone, its frame too (`global-error`)"
     use: EmptyNotice
-    how: "`scope=\"page\"` and `media={{ systemPage, illustration }}`; every other empty or failed state takes an icon"
+    how: "`scope=\"page\"` and `media={{ systemPage, illustration }}`; every other empty or failed state takes an icon, also one page that failed inside the standing frame (a route's `error.tsx`)"
     not: { Illustration: "placed by hand it misses the state's words and way back" }
     see: empty-state.choose.cause
     story: media-empty-state--not-found-page

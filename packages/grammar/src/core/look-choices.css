@@ -12,7 +12,7 @@
 
     /* Cards, tiles and amounts: separate pressable boxes, the chosen one with a 2px ink edge. */
     .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="rows"] > .starci-core-choice-group-options {
-        gap: var(--grammar-row-gap) !important;
+        gap: var(--grammar-item-gap) !important;
         overflow: visible !important;
         border: 0 !important;
         background: transparent !important;
@@ -66,6 +66,19 @@
         overflow-wrap: anywhere !important;
     }
 
+    /* The logo, glyph or face stands before both lines, as in a list row: the words start after it, a card with one line is as high as the mark. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-choice-row[data-grammar-choice-lead="true"] > .starci-core-radio {
+        --_choice-indent: calc(var(--grammar-avatar-md-size) + var(--grammar-item-gap));
+        min-block-size: var(--grammar-avatar-md-size) !important;
+        justify-content: center !important;
+        padding-inline-start: var(--_choice-indent) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-choice-row[data-grammar-choice-lead="true"] .starci-core-choice-logo {
+        position: absolute !important;
+        inset-block-start: var(--grammar-inset-card) !important;
+        inset-inline-start: var(--grammar-inset-card) !important;
+    }
+
     /* The check of a card or a picture tile stands on the box's corner, so the radio and its row are not its containing block. */
     .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"]) :is(.starci-core-radio, .starci-core-choice-content) {
         position: static !important;
@@ -75,8 +88,8 @@
     .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"]) .starci-core-choice-row[data-selected="true"] .starci-core-choice-check {
         position: absolute !important;
         z-index: 1 !important;
-        inset-block-start: var(--grammar-row-gap) !important;
-        inset-inline-end: var(--grammar-row-gap) !important;
+        inset-block-start: var(--grammar-inset) !important;
+        inset-inline-end: var(--grammar-inset) !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -102,7 +115,7 @@
 
     /* Amounts. */
     .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="amounts"] .starci-core-choice-row {
-        padding: var(--grammar-row-gap) var(--grammar-inline-gap) !important;
+        padding: var(--grammar-inset) var(--grammar-inline-gap) !important;
         text-align: center !important;
     }
     .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="amounts"] .starci-core-choice-content {
@@ -120,7 +133,7 @@
     /* Logo tiles: a row high enough for a finger; the ink edge alone marks the chosen one. */
     .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="logos"] .starci-core-choice-row {
         min-block-size: 3rem !important;
-        padding: var(--grammar-inline-gap) var(--grammar-row-gap) !important;
+        padding: var(--grammar-inline-gap) var(--grammar-inset) !important;
     }
     .grammar-common-root[data-grammar-family="core"] .starci-core-field-skeleton-control[data-shape="logos"] .starci-core-field-skeleton-choice > [data-part="line"] {
         border-radius: var(--grammar-radius-item) !important;
@@ -199,6 +212,14 @@
     }
     .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-row[data-selected="true"] [data-grammar-field-label] {
         color: var(--segment-foreground) !important;
+    }
+    /* An option that is off is read: the person has to know which one it is. The vendor fades the option and its words again inside it. */
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-row[data-disabled="true"] :is(.starci-core-radio, .starci-core-choice-content, [data-grammar-field-label]) {
+        opacity: 1 !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-row[data-disabled="true"] [data-grammar-field-label] {
+        color: color-mix(in oklab, var(--muted) 80%, var(--fill)) !important;
+        font-weight: var(--grammar-weight-regular) !important;
     }
     .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-row:has([data-focus-visible="true"]) {
         outline: var(--grammar-ring-width) solid var(--focus) !important;

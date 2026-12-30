@@ -4,6 +4,7 @@
 import { AlertDialog } from "../core/frame/AlertDialog/index.js"
 import { CaretMenu } from "../core/branch/CaretMenu/index.js"
 import { Dialog } from "../core/frame/Dialog/index.js"
+import { PictureViewer } from "../core/frame/PictureViewer/index.js"
 import { Drawer } from "../core/frame/Drawer/index.js"
 import { DropdownMenu } from "../core/branch/DropdownMenu/index.js"
 import { Popover } from "../core/frame/Popover/index.js"
@@ -18,6 +19,7 @@ import { TypingDots } from "../core/leaf/TypingDots/index.js"
 
 export { AlertDialog, type AlertDialogProps } from "../core/frame/AlertDialog/index.js"
 export type { ActOutcome } from "../core/actOutcome.js"
+export { PictureViewer, type PictureViewerLabels, type PictureViewerProps, type ViewerPicture } from "../core/frame/PictureViewer/index.js"
 export { Dialog, type DialogPresentation, type DialogProps, type DialogSize, type OverlayFooter } from "../core/frame/Dialog/index.js"
 export { Drawer, type DrawerPlacement, type DrawerProps } from "../core/frame/Drawer/index.js"
 export {
@@ -60,6 +62,6 @@ export { GRAMMAR_ROOT_SELECTOR } from "../core/grammarRootSelector.js"
 
 /** Overlay and feedback renderers merged into `COMMON_GRAMMAR_COMPONENTS`. */
 export const COMMON_OVERLAYS_COMPONENTS = Object.freeze({
-    Alert, AlertDialog, CaretMenu, Dialog, Drawer, DropdownMenu, Kbd, Meter, Popover,
+    Alert, AlertDialog, CaretMenu, Dialog, Drawer, DropdownMenu, Kbd, Meter, PictureViewer, Popover,
     SelectionToolbar, Skeleton, Spinner, Toast, Toaster, TypingDots,
 } as const)

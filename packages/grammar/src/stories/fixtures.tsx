@@ -77,7 +77,7 @@ export const Matrix = ({ children, maxWidth }: { readonly children: ReactNode; r
     style={{
       display: 'flex',
       flexDirection: 'column',
-      gap: 'var(--grammar-region-gap, 1.5rem)',
+      gap: 'var(--grammar-region-gap, 3rem)',
       ...(maxWidth === undefined ? {} : { maxWidth }),
     }}
   >
@@ -104,7 +104,7 @@ export const State = ({
         flexDirection: direction,
         flexWrap: direction === 'row' ? 'wrap' : 'nowrap',
         alignItems: direction === 'row' ? 'center' : 'stretch',
-        gap: 'var(--grammar-row-gap, 0.75rem)',
+        gap: 'var(--grammar-row-gap, 1rem)',
       }}
     >
       {children}

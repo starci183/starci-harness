@@ -17,6 +17,7 @@ import { lengthPx } from "../../../lengthPx.js"
 import { useGraphScheme } from "../shared/scheme.js"
 import { PHONE_CONTROLS_ROOM } from "../shared/canvas.js"
 import { isPhoneScreen } from "../shared/phone.js"
+import { useGraphInPane } from "../shared/pane.js"
 import { SettingsPanel, type GraphViewLabels } from "./GraphView.js"
 import { fitTitles, knowledgeEdgeLine, neighbourIds, sizeNodes, type KnowledgeGraphNode } from "./boxes.js"
 import { GRAPH_VIEW_DEFAULT_SETTINGS, groupColourOf, hasSeveralClusters, visibleGraph, type GraphViewBounds, type GraphViewColour, type GraphViewEdge, type GraphViewSettings } from "./model.js"
@@ -69,7 +70,7 @@ const FIT_MAX_ZOOM = 1
  * than the pane at this zoom is centred on the current note (else on its middle) and panned, never shrunk further. The compact local graph may go a little smaller.
  */
 const FIT_MIN_ZOOM = 0.9
-const FIT_MIN_ZOOM_COMPACT = 0.7
+const FIT_MIN_ZOOM_COMPACT = 0.85
 const MIN_ZOOM = 0.1
 const MAX_ZOOM = 2
 /** Room the arrowhead takes at the target end, in graph units (the marker is drawn at the line's width). */
@@ -234,14 +235,11 @@ const PaneSize = ({ onSize }: { readonly onSize: (width: number, height: number)
     return null
 }
 
-/** The room the compact canvas keeps under the graph for its row of small zoom buttons (32 + the 12 inset on both sides). */
-const COMPACT_FOOT = 56
-
 /**
  * Fits the bounds once the pane is measured, again whenever the graph changes, and again when the pane changes size (a host that gets its height after the
  * first paint, a window made wider) as long as the reader has not moved the view (`moved`). The fit button hands the view back.
  */
-const FitOnLoad = ({ bounds, nodeKey, foot, least, focus, moved, onFit }: { readonly bounds: GraphViewBounds; readonly nodeKey: string; readonly foot: number; readonly least: number; readonly focus: { readonly x: number; readonly y: number } | null; readonly moved: RefObject<boolean>; readonly onFit: (fit: () => void) => void }): null => {
+const FitOnLoad = ({ bounds, nodeKey, hasControls, least, focus, moved, onFit }: { readonly bounds: GraphViewBounds; readonly nodeKey: string; readonly hasControls: boolean; readonly least: number; readonly focus: { readonly x: number; readonly y: number } | null; readonly moved: RefObject<boolean>; readonly onFit: (fit: () => void) => void }): null => {
     const flow = useReactFlow()
     const store = useStoreApi()
     const paneWidth = useStore((state) => state.width)
@@ -252,7 +250,7 @@ const FitOnLoad = ({ bounds, nodeKey, foot, least, focus, moved, onFit }: { read
         const fit = (): void => {
             moved.current = false
             const { width, height } = store.getState()
-            if (width > 0 && height > 0) void flow.setViewport(boundsView(bounds, { width, height }, foot, least, focus, foot === 0 && isPhoneScreen() ? PHONE_CONTROLS_ROOM : 0))
+            if (width > 0 && height > 0) void flow.setViewport(boundsView(bounds, { width, height }, 0, least, focus, hasControls && isPhoneScreen() ? PHONE_CONTROLS_ROOM : 0))
         }
         onFit(fit)
         if (paneWidth <= 0 || paneHeight <= 0) return
@@ -260,7 +258,7 @@ const FitOnLoad = ({ bounds, nodeKey, foot, least, focus, moved, onFit }: { read
         const last = done.current
         done.current = { key, size }
         if (last?.key !== key || (last.size !== size && !moved.current)) fit()
-    }, [paneWidth, paneHeight, key, bounds, foot, least, focus, moved, flow, store, onFit])
+    }, [paneWidth, paneHeight, key, bounds, hasControls, least, focus, moved, flow, store, onFit])
     return null
 }
 
@@ -271,11 +269,11 @@ const LabelZoom = ({ threshold, onHidden }: { readonly threshold: number | undef
     return null
 }
 
-const ZoomControls = ({ labels, compact, onZoom, onFit }: { readonly labels: KnowledgeGraphLabels; readonly compact: boolean; readonly onZoom: () => void; readonly onFit: () => void }): ReactElement => {
+const ZoomControls = ({ labels, onZoom, onFit }: { readonly labels: KnowledgeGraphLabels; readonly onZoom: () => void; readonly onFit: () => void }): ReactElement => {
     const flow = useReactFlow()
     return (
         <Panel position="bottom-left" className="starci-graph-zoom-panel">
-            <div className="starci-graph-zoom" role="group" aria-label={labels.fit} data-compact={compact ? "true" : "false"}>
+            <div className="starci-graph-zoom" role="group" aria-label={labels.fit}>
                 <IconButton source={HeroPlus} label={labels.zoomIn} onPress={() => { onZoom(); void flow.zoomIn() }} />
                 <IconButton source={HeroMinus} label={labels.zoomOut} onPress={() => { onZoom(); void flow.zoomOut() }} />
                 <IconButton source={HeroArrowsPointingOut} label={labels.fit} onPress={onFit} />
@@ -284,9 +282,17 @@ const ZoomControls = ({ labels, compact, onZoom, onFit }: { readonly labels: Kno
     )
 }
 
+/** The overview map, only while something of the graph is out of view: with everything in view it would only cover a node. */
+const Overview = ({ nodes }: { readonly nodes: ReadonlyArray<KnowledgeGraphNode> }): ReactElement | null => {
+    const isCut = useStore(({ transform: [x, y, zoom], width, height }) =>
+        width > 0 && nodes.some((node) => (node.x - node.width / 2) * zoom + x < -1 || (node.x + node.width / 2) * zoom + x > width + 1 || (node.y - node.height / 2) * zoom + y < -1 || (node.y + node.height / 2) * zoom + y > height + 1))
+    return isCut ? <MiniMap pannable zoomable className="starci-graph-minimap" nodeBorderRadius={4} /> : null
+}
+
 const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: given, onSettingsChange, onOpen, compact = false }: KnowledgeGraphProps): ReactElement => {
     const anchor = useRef<HTMLDivElement | null>(null)
     const scheme = useGraphScheme(anchor)
+    const isInPane = useGraphInPane()
     const [own, setOwn] = useState<GraphViewSettings>(GRAPH_VIEW_DEFAULT_SETTINGS)
     const settings = given ?? own
     const changeSettings = (next: GraphViewSettings): void => {
@@ -399,6 +405,7 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
             aria-label={labels.graph}
             data-component="KnowledgeGraph"
             data-compact={compact ? "true" : "false"}
+            data-grammar-in-pane={isInPane ? "true" : undefined}
             data-labels={labelsHidden ? "hidden" : "shown"}
         >
             <div className="starci-graph-canvas">
@@ -432,10 +439,10 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
                         {...(labels.minimap === undefined ? {} : { ariaLabelConfig: { "minimap.ariaLabel": labels.minimap } })}
                     >
                         <Background gap={22} size={1.4} color="var(--_graph-grid)" />
-                        <FitOnLoad bounds={bounds} nodeKey={nodeKey} foot={compact ? COMPACT_FOOT : 0} least={compact ? FIT_MIN_ZOOM_COMPACT : arranged === undefined ? FIT_MIN_ZOOM : MIN_ZOOM} focus={focus} moved={moved} onFit={(fit) => { fitRef.current = fit }} />
+                        <FitOnLoad bounds={bounds} nodeKey={nodeKey} hasControls={!compact} least={compact ? FIT_MIN_ZOOM_COMPACT : arranged === undefined ? FIT_MIN_ZOOM : MIN_ZOOM} focus={focus} moved={moved} onFit={(fit) => { fitRef.current = fit }} />
                         <PaneSize onSize={onSize} />
                         <LabelZoom threshold={settings.labelZoom} onHidden={setZoomHidden} />
-                        <ZoomControls labels={labels} compact={compact} onZoom={() => { moved.current = true }} onFit={() => fitRef.current()} />
+                        {compact ? null : <ZoomControls labels={labels} onZoom={() => { moved.current = true }} onFit={() => fitRef.current()} />}
                         {compact ? null : (
                             <Panel position="top-right">
                                 <Popover
@@ -450,7 +457,7 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
                                 </Popover>
                             </Panel>
                         )}
-                        {compact ? null : <MiniMap pannable zoomable className="starci-graph-minimap" nodeBorderRadius={4} />}
+                        {compact ? null : <Overview nodes={shown.nodes} />}
                     </ReactFlow>
                 </OpenContext.Provider>
             </div>
@@ -467,10 +474,10 @@ const Canvas = ({ nodes: served, edges, bounds: servedBounds, labels, settings: 
  * of the settings tints a node with its soft pair. Links are 1.5px lines in the strong separator colour that start and end ON the node borders
  * (the floating rule, `knowledgeEdgeLine`), arrowed only with `showArrows`. Pointing at a node dims everything but it and its neighbours.
  *
- * Pan and zoom, the zoom buttons at the bottom start (in, out, fit), the overview map at the bottom end; the graph opens fitted and centred in its pane, and stays so while the pane settles;
+ * Pan and zoom, the zoom buttons at the bottom start (in, out, fit), the overview map at the bottom end while something is out of view; the graph opens fitted and centred in its pane, and stays so while the pane settles;
  * nodes are never draggable (graph canvases are laid out by an algorithm). The settings (filters, colour groups, display,
  * forces: GraphView's own panel) open in a Popover from the settings button at the top end. The node size scales every card as one piece and pushes
- * apart the cards that would meet; the forces are only reported (`onSettingsChange`), the app asks the server for a new layout. `compact`: no settings, no map, small zoom buttons.
+ * apart the cards that would meet; the forces are only reported (`onSettingsChange`), the app asks the server for a new layout. `compact`: no settings, no map, no zoom buttons; the graph takes the whole canvas.
  */
 export const KnowledgeGraph = (props: KnowledgeGraphProps): ReactElement => (
     <ReactFlowProvider>

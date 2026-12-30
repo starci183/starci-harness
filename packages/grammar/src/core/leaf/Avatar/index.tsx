@@ -56,6 +56,11 @@ export type AvatarProps = NoChildren & {
     readonly src?: string
     /** Stable identity id that picks the plate colour; otherwise `name` does. The same seed or name always gets the same colour. */
     readonly seed?: string
+    /**
+     * `kind="logo"` only: the logo stands on a white rounded tile at the avatar's size, at seven tenths of it, in its own proportions. For a list on a ground where some makers
+     * only have a file with a white ground of its own: then every logo of the list takes it.
+     */
+    readonly hasPlate?: boolean
     /** `agent` only names the avatar for assistive technology ("Name (AI)"); the avatar draws no badge. The visible "AI" is the Chip `AgentName` puts after the name. */
     readonly kind?: AvatarKind
     /** A MARK instead of initials: an icon on a brand-colour circle, for a provider or a channel. `name` still names it. */
@@ -262,7 +267,7 @@ export const AvatarChannelBadge = ({ channel, label }: { readonly channel: Avata
     )
 }
 
-const AvatarInner = ({ name, src, seed, kind = "person", mark, fallback, size = "md", shape = "circle", isDecorative = false, isCurrent = false, tone = "default", channel, channelLabel, status, onPress, isDisabled, isLoading = false }: AvatarProps) => {
+const AvatarInner = ({ name, src, seed, kind = "person", mark, fallback, size = "md", shape = "circle", isDecorative = false, isCurrent = false, tone = "default", channel, channelLabel, status, onPress, isDisabled, isLoading = false, hasPlate = false }: AvatarProps) => {
     const statusId = useId()
     const avatarClassName = "starci-core-avatar"
     const group = useAvatarGroupContext()
@@ -284,6 +289,7 @@ const AvatarInner = ({ name, src, seed, kind = "person", mark, fallback, size = 
             data-component="Avatar" data-tier="leaf" data-grammar-avatar-size={size}
             data-grammar-avatar-shape={shape} data-grammar-avatar-kind={kind} data-grammar-current={isCurrent ? "true" : "false"}
             data-grammar-avatar-tone={plate}
+            {...(hasPlate && kind === "logo" ? { "data-grammar-logo-plate": "true" } : {})}
             {...(group === undefined ? {} : { "data-grammar-in-avatar-group": group.layout })}
             {...(group?.layout === "grid" ? { "data-grammar-cluster-slot": group.slot } : {})} {...raisedAttr}
             {...(style === undefined ? {} : { style })}

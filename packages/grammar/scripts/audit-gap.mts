@@ -3,17 +3,17 @@ import { chromium, type Browser } from "@playwright/test"
 
 /**
  * Audits the proximity law in a rendered page: inside any container, its children stand at least ONE step closer than the
- * container stands to its siblings (scale 4 identity, 8 inline, 12 row, 24 section, 32 region, 16 card inset). Measured by
+ * container stands to its siblings (scale 4 identity, 8 inline, 16 row, 32 section, 48 region; 12 and 24 are insets). Measured by
  * computed style in headless Chromium: for every flex or grid container with two or more rendered children, its inner gap is
  * compared with the gap of the nearest ancestor that spaces it from siblings. A bounded box (visible border, a background
- * differing from the ancestor's, or a shadow) groups its own content and is exempt; two region gaps (32 or more) are a
+ * differing from the ancestor's, or a shadow) groups its own content and is exempt; two region gaps (48 or more) are a
  * ceiling, not a violation. Gaps off the scale are listed as warnings.
  *
  * `node scripts/audit-gap.mts <url>... [--urls-file <file>] [--viewport 1440x900] [--json <out>] [--wait <ms|networkidle>]
  * [--storage-state <file>] [--browser <path>]`. Exit 1 when any violation is found, 2 when a page cannot be loaded.
  */
 
-const SCALE: readonly number[] = [0, 4, 8, 12, 16, 24, 32]
+const SCALE: readonly number[] = [0, 4, 8, 12, 16, 24, 32, 48]
 const TIMEOUT_MS = 60_000
 
 interface Violation {
@@ -180,7 +180,7 @@ function measure(scale: readonly number[]): PageAudit {
                     outer: outer.value,
                     outerAxis: outer.axis,
                 }
-                if (inner.value >= 32 && outer.value >= 32) ceilings.push(found)
+                if (inner.value >= 48 && outer.value >= 48) ceilings.push(found)
                 else if (inner.value >= outer.value) violations.push(found)
                 break
             }
@@ -245,7 +245,7 @@ for (const report of reports) {
         }
     }
     if (warnings.length > 0) {
-        console.log("  WARNINGS (gap off the 0/4/8/12/16/24/32 scale)")
+        console.log("  WARNINGS (gap off the 0/4/8/12/16/24/32/48 scale)")
         for (const warning of warnings) console.log(`  ${`${warning.gap}px ${warning.axis}`.padEnd(28)} ${label(warning.selector, warning.component)}`)
     }
 }

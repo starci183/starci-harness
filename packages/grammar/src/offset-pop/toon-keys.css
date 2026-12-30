@@ -382,6 +382,14 @@
         translate: 0 0 !important;
         transition: translate var(--offset-pop-beat) var(--offset-pop-ease-pop), background-size var(--offset-pop-beat) var(--offset-pop-ease-pop) !important;
     }
+    /* On a line of a list it is one field beside the words, as tall as they are, not a window of its own. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-line [data-component="NumberField"] .starci-core-number-field-group { padding: 0 !important; }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-line [data-component="NumberField"] .starci-core-number-field-input {
+        min-inline-size: 0 !important;
+        inline-size: 100% !important;
+        block-size: var(--starci-core-control-min-size) !important;
+        font-size: var(--grammar-text-lg) !important;
+    }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="NumberField"] .starci-core-number-field-step {
         display: inline-flex !important;
         flex: none !important;
@@ -479,6 +487,8 @@
         min-block-size: var(--offset-pop-touch) !important;
         gap: 0.75rem !important;
     }
+    /* After the stamp and its gap, on the edge of the label's words. */
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]) .starci-core-choice-content + .starci-core-field-description { padding-inline-start: 3rem !important; }
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]) [data-grammar-choice-control="checkbox"] {
         position: relative !important;
         isolation: isolate !important;
@@ -732,6 +742,7 @@
         counter-increment: offset-pop-pick !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-radio {
+        --_letter: 1.875rem;
         display: block !important;
         inline-size: 100% !important;
         margin: 0 !important;
@@ -770,14 +781,18 @@
         display: block !important;
         margin: 0 !important;
         padding-block: 0 0.5rem !important;
-        padding-inline: 2rem 0.75rem !important;
+        /* Under the label's words: after the key's inset, the letter and the gaps, and the mark where the option has one. */
+        padding-inline: calc(var(--_letter) + 2 * var(--grammar-item-gap)) 0.75rem !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-lead="true"] .starci-core-radio > [data-slot="description"] {
+        padding-inline-start: calc(var(--_letter) + var(--grammar-avatar-md-size) + 3 * var(--grammar-item-gap)) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] [data-grammar-choice-control="radio"] {
         display: grid !important;
         place-items: center !important;
         flex: none !important;
-        inline-size: 1.875rem !important;
-        block-size: 1.875rem !important;
+        inline-size: var(--_letter) !important;
+        block-size: var(--_letter) !important;
         border: var(--offset-pop-line) solid var(--foreground) !important;
         border-radius: var(--grammar-radius-pill) !important;
         background: var(--surface) !important;
@@ -1359,16 +1374,16 @@
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-footer .starci-offset-check-bar {
         margin-inline: -0.75rem !important;
-        margin-block-end: calc(-1 * var(--grammar-section-gap)) !important;
+        margin-block-end: calc(-1 * var(--grammar-inset-open)) !important;
     }
     @media (max-width: 30rem) {
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-footer .starci-offset-check-bar {
-            margin-block-end: calc(-1 * var(--grammar-row-gap)) !important;
+            margin-block-end: calc(-1 * var(--grammar-page-inset)) !important;
         }
     }
     @media (min-width: 64rem) {
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-footer .starci-offset-check-bar {
-            margin-block-end: calc(-1 * var(--grammar-region-gap)) !important;
+            margin-block-end: calc(-1 * var(--grammar-inset-wide)) !important;
         }
     }
 

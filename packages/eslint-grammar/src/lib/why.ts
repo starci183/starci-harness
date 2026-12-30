@@ -40,7 +40,7 @@ export const why: Record<string, WhyEntry> = {
   "no-nested-label": {
     code: "FE_NO_NESTED_LABEL",
     en: "A `Section` or `SurfaceCard` in `<file>` has its own Label inside a labelled `Section` or `SurfaceCard`.",
-    fix: "A section has ONE Label. A group inside it is named by a Sublabel: use `sublabel=\"...\"` instead of `title` / `label` (Grammar draws it 12 / 500 muted, 8px above the card, groups 24px apart).",
+    fix: "A section has ONE Label. A group inside it is named by a Sublabel: use `sublabel=\"...\"` instead of `title` / `label` (Grammar draws it 12 / 500 muted, 8px above the card, groups 32px apart).",
   },
   "fold-shape": {
     code: "FE_FOLD_SHAPE",

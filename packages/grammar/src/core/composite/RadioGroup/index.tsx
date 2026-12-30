@@ -4,6 +4,10 @@ import { keepUnit, textLength } from "../../textMeasure.js"
 import { useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react"
 import { withRegionLoading } from "../../regionScope.js"
 import { BrandMark, type LogoSource } from "../../leaf/BrandMark/index.js"
+import { Avatar } from "../../leaf/Avatar/index.js"
+import { IconTile } from "../../leaf/IconTile/index.js"
+import { Icon, type IconSource } from "../../leaf/Icon/index.js"
+import type { AvatarData } from "../../surfaceCardData.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { Radio as HeroRadio, RadioGroup as HeroRadioGroup } from "@heroui/react"
 import {
@@ -20,10 +24,22 @@ import { HeroCheck, HeroPlus } from "../../leaf/Icon/heroicons.js"
 import { radioGroupAppearanceOf, radioVerdictOf } from "./rules.js"
 
 /**
+ * What leads an option, one of three or none, in one place beside the `label`. All decorative: the label says the name. Options with a lead and no sentence
+ * stand as equal tiles side by side.
+ */
+export type RadioOptionLead =
+    /** The logo of what the option names (a tool, a provider, a channel), by a core logo's name (`claude`) or another logo's constant (`redisLogo`). */
+    | { readonly logo?: LogoSource; readonly icon?: never; readonly avatar?: never }
+    /** A plain glyph of the app's, for a thing that has no brand. */
+    | { readonly icon: IconSource; readonly logo?: never; readonly avatar?: never }
+    /** The face of what is chosen: a workspace's letter tile on its own colour (`shape: "rounded"`), a person, an agent. */
+    | { readonly avatar: AvatarData; readonly logo?: never; readonly icon?: never }
+
+/**
  * One option of a `RadioGroup`: a `ChoiceOption` with the facts that say WHAT is being chosen. The group draws itself from them
  * (a fact in, a look out: contexts/update/grammar); the app never names a shape.
  */
-export type RadioOption = ChoiceOption & {
+export type RadioOption = ChoiceOption & RadioOptionLead & {
     /** Content shown under the description only while the option is selected (a people picker under "Only the people chosen"). */
     readonly reveal?: ReactNode
     /**
@@ -31,11 +47,6 @@ export type RadioOption = ChoiceOption & {
      * Decorative and never interactive: the `label` alone names the option.
      */
     readonly preview?: ReactNode
-    /**
-     * The logo of what the option names (a tool, a provider, a channel), by a core logo's name (`claude`) or another logo's constant (`redisLogo`): the plain mark beside the `label`. Decorative:
-     * the label says the name. Options with a logo and no sentence stand as equal tiles side by side.
-     */
-    readonly logo?: LogoSource
     /** The colour the option IS (any CSS colour): the options stand as round swatches, `label` naming each for assistive technology. */
     readonly color?: string
     /** An amount's second figure, a few characters ("400.000đ"): `label` over it, the options standing as a grid of tiles. */
@@ -114,7 +125,7 @@ export const radioGroupShapeOf = (options: ReadonlyArray<RadioOption>, appearanc
     if (options.some((option) => option.detail !== undefined)) return "amounts"
     const text = radioGroupAppearanceOf(options, appearance)
     if (appearance !== undefined || text === "rows") return text
-    if (options.some((option) => option.logo !== undefined)) return "logos"
+    if (options.some((option) => option.logo !== undefined || option.icon !== undefined || option.avatar !== undefined)) return "logos"
     const isShort = options.length >= 2 && options.length <= 3 && options.every((option) => typeof option.label === "string" && option.label.length <= RADIO_GROUP_SEGMENT_MAX)
     return isShort ? "segments" : "plain"
 }
@@ -219,6 +230,7 @@ const RadioGroupControl = ({
                             data-selected={isSelected ? "true" : "false"}
                             {...(isOff || field.isDisabled === true ? { "data-disabled": "true" } : {})}
                             {...(verdict === undefined ? {} : { "data-grammar-choice-result": verdict })}
+                            {...(look === "rows" && (option.logo ?? option.icon ?? option.avatar) !== undefined ? { "data-grammar-choice-lead": "true" } : {})}
                             onClick={pressRow(option)}
                         >
                             <HeroRadio
@@ -233,7 +245,13 @@ const RadioGroupControl = ({
                                     <HeroRadio.Control className="starci-core-choice-control" data-grammar-choice-control="radio">
                                         <HeroRadio.Indicator />
                                     </HeroRadio.Control>
-                                    {option.logo === undefined ? null : <span className="starci-core-choice-logo" aria-hidden="true"><BrandMark name={option.logo} /></span>}
+                                    {option.logo === undefined && option.icon === undefined && option.avatar === undefined ? null : (
+                                        <span className="starci-core-choice-logo" aria-hidden="true">
+                                            {option.logo !== undefined ? look === "rows" ? <IconTile artwork={<BrandMark name={option.logo} />} /> : <BrandMark name={option.logo} />
+                                                : option.icon !== undefined ? look === "rows" ? <IconTile source={option.icon} /> : <Icon source={option.icon} usage="control" />
+                                                    : <Avatar {...option.avatar as AvatarData} size={look === "rows" ? "md" : "sm"} isDecorative />}
+                                        </span>
+                                    )}
                                     <FieldLabel>{isDataLoading ? <SkeletonPlaceholder>{label}</SkeletonPlaceholder> : label}</FieldLabel>
                                     {verdict === undefined ? null : <span className="starci-core-choice-verdict" data-grammar-choice-verdict={verdict}>{words[verdict]}</span>}
                                     {look === "plain" || look === "segments" ? null : <span className="starci-core-choice-check" aria-hidden="true"><HeroCheck /></span>}

@@ -100,7 +100,7 @@ type BodyCard = Shell & OptionallyNamed & Head & {
     readonly menu?: ItemMenu
     /**
      * The one band of commands at the foot of the object (approve and decline, reconnect, choose): under a `--separator` hairline,
-     * padded by the row step and the card's inline padding. It holds buttons and links; `Tabs`, `SearchField` and `Divider` are refused there.
+     * padded by the row inset (12) and the card's inline padding. It holds buttons and links; `Tabs`, `SearchField` and `Divider` are refused there.
      */
     readonly actions?: ReactNode
 }

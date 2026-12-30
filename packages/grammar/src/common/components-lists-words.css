@@ -1,0 +1,155 @@
+@layer starci-grammar-common {
+    /*
+     * The lists and the words of a talk at their defaults: what a drawn page had to lay over the parts, now their own.
+     * Accordion rows with a tile and a second line, a message with a table, a fold and rows under it, logos, the whole-window dialog and the viewer over a set.
+     */
+    /* @grammar-owner: Accordion */
+    /* An open row's content stands clear of the name over it. */
+    .starci-core-generic-accordion .starci-core-generic-accordion-body {
+        padding-block-start: var(--grammar-inline-gap);
+    }
+
+    /* @grammar-owner: Accordion */
+    .starci-core-generic-accordion-description { display: block; }
+    /* An open row cuts what is under it as it opens, never what stands out at its sides: the fill of a chosen option, a focus ring. */
+    .starci-core-generic-accordion-panel { overflow-x: visible; }
+
+    /* A row with a second line keeps its state at the end: the words give way, never the state. */
+    .starci-core-generic-accordion-trigger[data-grammar-accordion-lines="two"]:has(> .starci-core-generic-accordion-summary) { flex-wrap: nowrap; }
+    .starci-core-generic-accordion-trigger[data-grammar-accordion-lines="two"] > .starci-core-generic-accordion-title { flex: 1 1 0; min-inline-size: 0; max-inline-size: none; }
+    .starci-core-generic-accordion-trigger[data-grammar-accordion-lines="two"] > .starci-core-generic-accordion-summary { flex: none; }
+
+    /* On a phone what an open row shows takes the whole width: no indent under the title's column. */
+    @media (max-width: 47.999rem) {
+        .starci-core-generic-accordion-item:has(.starci-core-generic-accordion-trigger .starci-core-icon-tile) > .starci-core-generic-accordion-panel .starci-core-generic-accordion-body {
+            padding-inline-start: var(--_accordion-inset, var(--grammar-inset-card));
+        }
+    }
+
+    /* @grammar-owner: MessageBubble */
+
+    /* What stands under a message's words (rows, a card of them) stands one inline step from them: the stack's own gap and this make 8. */
+    .starci-core-message-bubble-footer { margin-block-start: 0.25rem; }
+    
+    /* A quiet fold between a name and an answer is one line of the talk; it keeps the control's height to the finger, round the line. */
+    .starci-core-message-bubble-body .starci-core-disclosure[data-grammar-disclosure-kind="quiet"] .starci-core-disclosure-trigger { position: relative; }
+    .starci-core-message-bubble-body .starci-core-disclosure[data-grammar-disclosure-kind="quiet"] .starci-core-disclosure-trigger::after {
+        position: absolute;
+        inset-inline: 0;
+        inset-block: calc((100% - var(--starci-core-control-min-size)) / 2);
+        content: "";
+    }
+
+    /* A table in a message is rows with a line between them, no box, its columns as wide as their words. */
+    .starci-core-message-bubble-body .starci-core-markdown-table-frame > table { table-layout: auto; }
+    .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame :is(th, td) { min-width: 0; }
+
+    /* A phone: one block for each row, its first cell the title, the others in one muted line under it. */
+    @media (max-width: 40rem) {
+        .starci-core-message-bubble-body .starci-core-markdown-table-frame tr { display: flex; flex-wrap: wrap; column-gap: 0.25rem; padding-block: var(--grammar-inline-gap); }
+        .starci-core-message-bubble-body .starci-core-markdown-table-frame td { display: inline; width: auto; }
+        .starci-core-message-bubble-body .starci-core-markdown-table-frame td:first-child { flex: 0 0 100%; }
+        .starci-core-message-bubble-body .starci-core-markdown-table-frame td:not(:first-child):not(:last-child)::after { content: " ·"; }
+    }
+
+    /* A place as wide as its words keeps a status in it on one line (InlineStatus reads the property); under the words of a narrow row it has the row's width and may break. */
+    /* @grammar-owner: PaneHeader */
+    .starci-core-pane-header-status { --starci-core-status-lines: nowrap; }
+    /* @grammar-owner: DataTable */
+    .starci-core-data-table-cell:not([data-grammar-table-multiline="true"]) { --starci-core-status-lines: nowrap; }
+    /* @grammar-owner: ListRow */
+    .starci-core-list-row > :is(.starci-core-list-row-value, .starci-core-list-row-trail) { --starci-core-status-lines: nowrap; }
+    @container starci-core-surface (max-width: 30rem) {
+        .starci-core-list-row > :is(.starci-core-list-row-value, .starci-core-list-row-trail) { --starci-core-status-lines: normal; }
+    }
+
+    /* @grammar-owner: ListBox */
+
+    /* On the ground of a pane, and in an open row of an Accordion, the words of a list start on the edge of the title over them, and the fill under the pointer reaches past it by the row's own inset. */
+    :is(.starci-core-pane-section, .starci-core-generic-accordion-body) > .starci-core-list-box[data-grammar-list-inset="panel"] { margin-inline: -0.5rem; inline-size: calc(100% + 1rem); max-inline-size: none; }
+
+    /* @grammar-owner: DescriptionList */
+
+    /* A value that is a person has no text baseline: its term stands level with the face and the name. */
+    .starci-core-description-list[data-grammar-description-layout="columns"]:not([data-grammar-in-header-meta="true"]) .starci-core-description-pair:has(> .starci-core-description-value .starci-core-avatar) { align-items: center; }
+
+    /* @grammar-owner: Image */
+
+    /* A maker's logo keeps the corners its owner drew. */
+    [data-grammar-tile-mark="logo"] :is(.starci-core-image, .starci-core-image-element) { border-radius: 0; }
+
+    /* @grammar-owner: PictureViewer, Dialog */
+
+    .starci-core-overlay-title-line { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; column-gap: var(--grammar-inline-gap); }
+    .starci-core-overlay-tools { display: flex; flex: none; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: var(--grammar-inline-gap); }
+    .starci-core-overlay-tools > * { flex: none; inline-size: auto; }
+    .starci-core-overlay-tools > .starci-core-switch { inline-size: max-content; }
+    .starci-core-overlay-tools .starci-core-switch-content { inline-size: auto; }
+    .starci-core-overlay-tools .starci-core-switch-text { flex: none; }
+    /* The head of a dialog with tools: its title takes what they leave; on a phone they stand on their own line under it, the close still at the title's end. */
+    .starci-core-overlay-header:has(> .starci-core-overlay-tools) > .starci-core-overlay-heading-group { flex: 1 1 0; }
+    @media (max-width: 47.999rem) {
+        .starci-core-overlay-header:has(> .starci-core-overlay-tools) { flex-wrap: wrap !important; }
+        .starci-core-overlay-header > .starci-core-overlay-tools { order: 1; flex: 1 0 100%; flex-wrap: wrap; justify-content: flex-start; margin-block-start: var(--grammar-inline-gap); }
+    }
+
+    /* `size="full"` is the whole window: nothing of the page shows round it. */
+    .starci-core-overlay-backdrop:has(> .starci-core-dialog-container[data-size="full"]) { padding: 0; }
+    .starci-core-dialog-container[data-size="full"]:not([data-grammar-dialog-presentation="inline"]) { inline-size: 100%; block-size: 100%; max-block-size: 100%; padding: 0; }
+    .starci-core-dialog-container[data-size="full"]:not([data-grammar-dialog-presentation="inline"]) > .starci-core-dialog { inline-size: 100%; max-inline-size: 100%; block-size: 100%; max-block-size: 100%; margin: 0; }
+
+    .starci-core-picture-viewer { display: flex; min-width: 0; min-height: 0; block-size: 100%; flex-direction: column; gap: var(--grammar-inline-gap); margin: 0; }
+    .starci-core-picture-viewer-stage { display: flex; min-width: 0; min-height: 0; flex: 1 1 0; overflow: auto; }
+    .starci-core-picture-viewer-image { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
+    .starci-core-picture-viewer[data-grammar-picture-size="actual"] .starci-core-picture-viewer-image { flex: none; inline-size: auto; block-size: auto; max-inline-size: none; margin: auto; }
+    .starci-core-picture-viewer-caption { flex: none; text-align: center; }
+    .starci-core-picture-viewer-place { font-variant-numeric: tabular-nums; white-space: nowrap; }
+}
+
+@layer starci-grammar-lock {
+    /* @grammar-owner: Accordion */
+    .starci-core-generic-accordion-description { color: var(--muted) !important; font-size: var(--grammar-text-sm) !important; font-weight: var(--grammar-weight-regular) !important; line-height: var(--grammar-leading-sm) !important; }
+    .starci-core-generic-accordion-trigger[data-grammar-accordion-lines="two"] > .starci-core-generic-accordion-summary { white-space: nowrap !important; }
+
+    /* @grammar-owner: MessageBubble */
+    .starci-core-message-bubble-body .starci-core-disclosure[data-grammar-disclosure-kind="quiet"] .starci-core-disclosure-trigger { min-block-size: 1.5rem !important; padding-block: 0 !important; }
+    /* @grammar-owner: MarkdownArticle */
+    /* The words of an agent and of a person have one line height. */
+    .starci-core-markdown-article[data-grammar-in-bubble] { line-height: inherit !important; }
+    .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame { border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; max-width: 100% !important; }
+    .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame :is(table, thead, tr, th, td) { background: transparent !important; border-inline: 0 !important; }
+    .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame :is(th, td) { padding-inline: 0 1rem !important; border-block: 0 !important; border-block-end: var(--grammar-hairline) solid var(--separator) !important; }
+    .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame :is(th, td):last-child { padding-inline-end: 0 !important; }
+    .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame tr:last-child td { border-block-end: 0 !important; }
+    @media (max-width: 40rem) {
+        .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame tr { border-block-end: var(--grammar-hairline) solid var(--separator) !important; }
+        .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame tr:last-child { border-block-end: 0 !important; }
+        .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame td { padding: 0 !important; border: 0 !important; color: var(--muted) !important; font-size: var(--grammar-text-sm) !important; line-height: var(--grammar-leading-sm) !important; }
+        .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame td:first-child { color: var(--foreground) !important; font-size: var(--grammar-text-md) !important; font-weight: var(--grammar-weight-semibold) !important; line-height: var(--grammar-leading-md) !important; }
+        .starci-core-markdown-article[data-grammar-in-bubble] .starci-core-markdown-table-frame td::before { content: none !important; }
+    }
+
+    /* @grammar-owner: InlineStatus */
+    /* As the second line of a list option a status takes the size of that line. */
+    [data-grammar-item-description] .starci-core-inline-status { font-size: inherit !important; line-height: inherit !important; }
+
+    /* @grammar-owner: DataTable */
+    /* In the phone list the state comes first on its line, so it stands at one place in every row whatever the words before it are. */
+    .starci-core-data-table-list-value:has(> .starci-core-data-table-list-content > :is([data-component="Badge"]:not([data-tone="muted"]), [data-component="Chip"], [data-component="InlineStatus"], [data-component="StatusDot"], .starci-core-chip)) { order: -1 !important; }
+
+    /* @grammar-owner: Avatar */
+    .starci-core-avatar[data-grammar-avatar-kind="logo"][data-grammar-logo-plate="true"]:has(img:not(.starci-core-avatar-initials)) { background: var(--white) !important; border-radius: var(--grammar-radius-item) !important; }
+    .starci-core-avatar[data-grammar-avatar-kind="logo"][data-grammar-logo-plate="true"] img:not(.starci-core-avatar-initials) { position: absolute !important; inset: 15% !important; inline-size: 70% !important; block-size: 70% !important; }
+
+    /* @grammar-owner: IconTile */
+    /* A maker's logo stands on the neutral plate, as a glyph does. */
+    .starci-core-icon-tile:has(> .starci-core-brand-mark) { background: var(--default) !important; }
+
+    /* @grammar-owner: Image */
+    [data-grammar-tile-mark="logo"] :is(.starci-core-image, .starci-core-image-element) { border-radius: 0 !important; }
+
+    /* @grammar-owner: Dialog */
+    .starci-core-overlay-backdrop:has(> .starci-core-dialog-container[data-size="full"]) { padding: 0 !important; }
+    .starci-core-dialog-container[data-size="full"]:not([data-grammar-dialog-presentation="inline"]) > .starci-core-dialog { border-radius: 0 !important; }
+    .starci-core-picture-viewer-caption, .starci-core-picture-viewer-place { color: var(--muted) !important; font-size: var(--grammar-text-sm) !important; line-height: var(--grammar-leading-sm) !important; }
+}

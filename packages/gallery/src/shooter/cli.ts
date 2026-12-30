@@ -5,17 +5,13 @@ import { DEFAULT_WIDTHS, runGalleryShooter } from "./capture.ts"
 import { runDraftShooter } from "./draft.ts"
 
 export const SHOOTER_CLI_HELP = `usage: starci test shoot [-- node <this program> [<area>/<screen> | <area> ...] [--screens <id,id>] [--local-web http://localhost:3560] [--member owner] [--base <origin>] [--widths 1440,390] [--scale 1] [--json <file>] [--help]]
-       starci test shoot -- node <this program> --shapes [--skeletons] [<kind>s | <kind>s/<Name> | <kind>s/<Name>/<shape> ...] [the same flags]
        starci test shoot -- node <this program> --draft <module.tsx> --out <folder> [--widths 1440,390] [--scale 1] [--json <file>]
   <this program> is node_modules/@starci/gallery/dist/shooter/cli.js of the app or of its gallery/. Reads gallery/shoot.json, gallery/fixtures/<name>.json, and gallery/screens/<area>/<screen>.state.json; shoots gallery/pages/<area>/<screen>/ at 1440 and 390.
-  --shapes reads gallery/shapes/<kind>s/<Name>/shape.yaml and shoots every shape (contexts/media/shape/shots.yaml); --skeletons shoots the skeletons in their place, to check them: the gallery never shows one.
   --draft mounts a TSX module (default export: one React element or component without props for each shape id, Grammar only) in a browser with the app's front end and writes <folder>/<shape>.<width>.png; no web server of the app and no gallery/shoot.json are read.`
 
 export interface ParsedShooterArgs {
     readonly help: boolean
     readonly filters: readonly string[]
-    readonly shapes?: boolean
-    readonly skeletons?: boolean
     readonly member?: string
     readonly base?: string
     readonly widths?: readonly number[]
@@ -31,7 +27,7 @@ export interface ParsedShooterArgs {
 const VALUE_FLAGS = new Set(["--member", "--base", "--widths", "--scale", "--json", "--local-web", "--screens", "--draft", "--out"])
 
 /** What names another target or another origin, so it cannot go with a draft. */
-const NOT_WITH_DRAFT = ["--shapes", "--skeletons", "--screens", "--member", "--base", "--local-web"] as const
+const NOT_WITH_DRAFT = ["--screens", "--member", "--base", "--local-web"] as const
 
 /** Parses CLI arguments for the declarative gallery shooter. */
 export function parseShooterArgs(argv: readonly string[]): ParsedShooterArgs {
@@ -45,8 +41,6 @@ export function parseShooterArgs(argv: readonly string[]): ParsedShooterArgs {
     let scale: number | undefined
     let localWeb: string | undefined
     let jsonOut: string | undefined
-    let shapes = false
-    let skeletons = false
     let draft: string | undefined
     let out: string | undefined
 
@@ -84,14 +78,6 @@ export function parseShooterArgs(argv: readonly string[]): ParsedShooterArgs {
             }
             continue
         }
-        if (token === "--skeletons") {
-            skeletons = true
-            continue
-        }
-        if (token === "--shapes") {
-            shapes = true
-            continue
-        }
         if (token.startsWith("--")) {
             throw new Error(`unknown flag ${token}`)
         }
@@ -108,8 +94,6 @@ export function parseShooterArgs(argv: readonly string[]): ParsedShooterArgs {
     return {
         help: false,
         filters,
-        ...(shapes ? { shapes } : {}),
-        ...(skeletons ? { skeletons } : {}),
         ...(member !== undefined ? { member } : {}),
         ...(base !== undefined ? { base } : {}),
         ...(widths !== undefined ? { widths } : {}),
@@ -145,8 +129,6 @@ export async function runShooterCli(argv: readonly string[], repoRoot: string = 
     const report = await runGalleryShooter({
         repoRoot,
         filters: parsed.filters,
-        ...(parsed.shapes === true ? { shapes: true } : {}),
-        ...(parsed.skeletons === true ? { skeletons: true } : {}),
         widths: parsed.widths ?? DEFAULT_WIDTHS,
         ...(parsed.member !== undefined ? { member: parsed.member } : {}),
         ...(parsed.base !== undefined ? { base: parsed.base } : {}),

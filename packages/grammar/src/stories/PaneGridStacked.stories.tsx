@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import * as G from '../common/index.js';
+import { HeroMegaphone } from './heroicons.js';
 
 /**
  * PANE-GRID-STACKED (0.37.14): below the stacking breakpoint (48rem of the grid's own width) the panes stop owning their scroll and grow with their content, so the page scrolls
@@ -310,3 +311,39 @@ export const StackedPanesNoGap: Story = {
 };
 
 StackedPanesNoGap.parameters = { ...{ grammar: { bleed: false } }, ...StackedPanesNoGap.parameters };
+
+/** A list bar with a way back over a head whose words and commands wrap: stacked, each head is as tall as what it holds; side by side they share one height. */
+const TwoHeads = () => (
+  <G.Page chrome="panes" layout="workspace" header={{ title: 'Orders' }}>
+    <G.PaneGrid label="Orders" areas={{ base: ['list', 'main'], medium: ['list main'] }} columns={{ base: ['fill'], medium: ['standard', 'fill'] }}>
+      <G.Pane area="list" content="full" label="List">
+        <G.PaneSection><G.PaneHeader title="Orders" back={{ label: 'Back', onPress: () => undefined }} /></G.PaneSection>
+      </G.Pane>
+      <G.Pane area="main" content="full" label="Order">
+        <G.PaneSection>
+          <G.PaneHeader
+            title="Order 1042"
+            description="Placed at 9:40 today by the shop on Main street"
+            actions={<><G.Switch label="Send mail" isLabelHidden defaultSelected /><G.Button variant="border" onPress={() => undefined}>Open the order</G.Button></>}
+          />
+        </G.PaneSection>
+        <G.PaneSection gap="section">
+          <G.Section title="Waits for you" filter={<G.Text tone="muted">You read the words first, then they are sent.</G.Text>}>
+            <G.Section kind="list" layout="settings" ariaLabel="Steps" items={STEP_ROWS} empty={<G.EmptyNotice message="Empty" />} />
+          </G.Section>
+        </G.PaneSection>
+      </G.Pane>
+    </G.PaneGrid>
+  </G.Page>
+);
+
+const STEP_ROWS = [
+  { id: 'ask', title: 'Ask the customer again', description: 'Which colour and which size', leading: { icon: HeroMegaphone }, value: 'Always asks' },
+  { id: 'offer', title: 'Send the offer', description: 'You refuse, then it is written again', leading: { icon: HeroMegaphone }, value: 'Always asks' },
+];
+
+export const StackedHeads: Story = {
+  name: 'Stacked heads each take their own height',
+  parameters: { layout: 'fullscreen' },
+  render: () => <TwoHeads />,
+};

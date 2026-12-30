@@ -93,8 +93,16 @@ test("tabs-in-well: the second layer stands in the header band, never in the wel
       { filename: BLOCK, code: `export const A = () => <Page header={{ title: "x" }}><Section kind="list" title="Topics" items={rows} empty={null} filter={<><Tabs label="Level" kind="filter" ${ITEMS} selectedKey={s} /><SearchField label="Search" /></>} /></Page>` },
       { filename: BLOCK, code: `export const A = () => <Page header={{ title: "x", tabs }}><Section ariaLabel="Find" filter={ready && <Tabs label="Level" kind="filter" ${ITEMS} selectedKey={s} />}><Content /></Section></Page>` },
       { filename: BLOCK, code: `export const A = () => <Pane label="Side"><PaneSection><Section kind="list" title="Runs" items={rows} empty={null} filter={<Tabs label="Status" kind="filter" ${ITEMS} selectedKey={s} />} /></PaneSection></Pane>` },
+      // a pane's own views, directly after its PaneHeader, with no kind or kind "views"
+      { filename: BLOCK, code: `export const A = () => <Pane label="Item"><PaneSection><PaneHeader title="x" />\n  {/* views */}\n  <Tabs label="Views" ${ITEMS} selectedKey={s} /></PaneSection></Pane>` },
+      { filename: BLOCK, code: `export const A = () => <Pane label="Item"><PaneSection><PaneHeader title="x" />{ready && <Tabs label="Views" kind="views" ${ITEMS} selectedKey={s} />}</PaneSection></Pane>` },
     ],
     invalid: [
+      // loose still: no PaneHeader, something between, the PaneHeader of another band, or a filter strip
+      { filename: BLOCK, code: `export const A = () => <Pane label="Item"><PaneSection><Tabs label="Views" ${ITEMS} selectedKey={s} /><PaneHeader title="x" /></PaneSection></Pane>`, errors: [{ messageId: "well" }] },
+      { filename: BLOCK, code: `export const A = () => <Pane label="Item"><PaneSection><PaneHeader title="x" /><Text>y</Text><Tabs label="Views" ${ITEMS} selectedKey={s} /></PaneSection></Pane>`, errors: [{ messageId: "well" }] },
+      { filename: BLOCK, code: `export const A = () => <Pane label="Item"><PaneSection><PaneHeader title="x" /></PaneSection><PaneSection><Tabs label="Views" ${ITEMS} selectedKey={s} /></PaneSection></Pane>`, errors: [{ messageId: "well" }] },
+      { filename: BLOCK, code: `export const A = () => <Pane label="Item"><PaneSection><PaneHeader title="x" /><Tabs label="Level" kind="filter" ${ITEMS} selectedKey={s} /></PaneSection></Pane>`, errors: [{ messageId: "well" }] },
       { filename: BLOCK, code: `export const A = () => <Page header={{ title: "Agent", tabs }}><Tabs label="Status" ${ITEMS} selectedKey={s} /></Page>`, errors: [{ messageId: "well" }] },
       { filename: BLOCK, code: `export const A = () => <Pane label="Side"><PaneSection><Tabs label="Status" ${ITEMS} selectedKey={s} /></PaneSection></Pane>`, errors: [{ messageId: "well" }] },
       // a card body is no header row

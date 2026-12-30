@@ -103,7 +103,7 @@
 
     .starci-graph-view-panel {
         inline-size: 18rem;
-        max-inline-size: calc(100vw - var(--grammar-region-gap));
+        max-inline-size: calc(100vw - var(--grammar-inset-wide));
         min-block-size: 0;
         overflow: auto;
     }

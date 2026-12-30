@@ -1,0 +1,223 @@
+// One shape, drawn from the app's code: `shape.html?s=<job>`.
+import type { ReactElement, ReactNode } from "react"
+import { blockBox, groundOf, maskPage, masksPage, overlayBox, PLACE_STYLE, withMargin } from "./box.ts"
+import { install } from "./door.ts"
+import type { Door } from "./door.ts"
+import type { Box, FrameMessage, Job } from "./job.ts"
+import { calm } from "./quiet.ts"
+import { act, find, isVisible, sleep, until } from "./runner.ts"
+import { spaced } from "./selector.ts"
+import { fill, labelsFor } from "../labels.ts"
+
+type Result = { readonly ok: true; readonly box: Box; readonly warn: readonly string[]; readonly text: string } | { readonly ok: false; readonly why: string }
+
+declare global {
+    interface Window {
+        /** What became of the frame, for a check run from outside. */
+        __shape?: Result
+        __route?: Job["route"]
+        __intl?: { readonly locale: string; readonly messages: Record<string, unknown>; readonly timeZone: string }
+    }
+}
+
+const started = performance.now()
+const framed = window.parent !== window
+const tell = (message: FrameMessage): void => {
+    if (framed) window.parent.postMessage(message, location.origin)
+}
+
+function fail(id: string, error: unknown): void {
+    const why = (error instanceof Error ? error.message : String(error)).slice(0, 300)
+    window.reportError(new Error(`shape ${id}: ${why}`, { cause: error }))
+    const note = document.createElement("div")
+    note.style.cssText = "font:15px/1.5 sans-serif;color:#8a1c1c;background:#fdeeee;padding:16px;margin:8px;border-radius:8px"
+    note.textContent = fill(labelsFor(document.documentElement.lang).shapeNotDrawn, { why })
+    document.body.replaceChildren(note)
+    window.__shape = { ok: false, why }
+    tell({ t: "shape", phase: "done", ok: false, why, ms: performance.now() - started })
+}
+
+const frame = (): Promise<void> =>
+    new Promise((done) => {
+        const late = setTimeout(done, 50)
+        requestAnimationFrame(() => {
+            clearTimeout(late)
+            done()
+        })
+    })
+
+/** Waits until the page stands still: no request still being answered and no change of the document for a while. */
+const stillOf = (door: Door) => (max = 6000, quiet = 150): Promise<void> =>
+    new Promise((done) => {
+        let last = performance.now()
+        const end = last + max
+        const seen = new MutationObserver(() => {
+            last = performance.now()
+        })
+        seen.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true })
+        const look = (): void => {
+            const now = performance.now()
+            if (now > end || (door.pending === 0 && now - last >= quiet)) {
+                seen.disconnect()
+                void frame().then(done)
+            } else setTimeout(look, 30)
+        }
+        setTimeout(look, 30)
+    })
+
+/** Makes the frame as tall as the page's content. */
+async function fit(still: ReturnType<typeof stillOf>): Promise<void> {
+    if (!framed) return
+    for (let pass = 0; pass < 3; pass += 1) {
+        let tallest = document.documentElement.scrollHeight
+        for (const element of document.querySelectorAll("*")) {
+            if (element.scrollHeight > element.clientHeight + 4 && /auto|scroll/u.test(getComputedStyle(element).overflowY)) tallest = Math.max(tallest, innerHeight - element.clientHeight + element.scrollHeight)
+        }
+        const want = Math.min(Math.ceil(tallest), 6000)
+        if (want <= innerHeight + 2) break
+        tell({ t: "shape", phase: "size", want })
+        const before = innerHeight
+        for (let step = 0; step < 40 && innerHeight === before; step += 1) await sleep(25)
+        await still(3000)
+    }
+}
+
+async function read<T>(real: typeof fetch, url: string): Promise<T> {
+    const answer = await real(url)
+    if (!answer.ok) throw new Error(`the build has no ${url}`)
+    return (await answer.json()) as T
+}
+
+async function draw(id: string): Promise<void> {
+    const real = window.fetch.bind(window)
+    const app = await import("virtual:starci-gallery/app")
+    const [job, defaults] = await Promise.all([read<Job>(real, `${app.data}/${encodeURIComponent(id)}.json`), read<Record<string, unknown>>(real, `${app.data}/answers.json`)])
+    calm(job.now)
+    const door = install(window, job, defaults)
+    const still = stillOf(door)
+    window.__route = job.route
+    window.__intl = { locale: app.locale, messages: app.messages, timeZone: app.timeZone }
+    history.replaceState(null, "", `${job.route.pathname}${job.route.search}${job.route.search === "" ? "?" : "&"}shape=${encodeURIComponent(id)}`)
+    const [React, { createRoot }] = await Promise.all([import("react"), import("react-dom/client")])
+
+    // a server component is async: awaited here, before React sees the tree
+    const settle = async (node: ReactNode): Promise<ReactNode> => {
+        if (Array.isArray(node)) return Promise.all((node as ReactNode[]).map(settle))
+        if (!React.isValidElement(node)) return node
+        const element = node as ReactElement<Record<string, unknown>>
+        const type = element.type as unknown
+        if (typeof type === "function" && type.constructor.name === "AsyncFunction") return settle(await (type as (props: unknown) => Promise<ReactNode>)(element.props))
+        const props: Record<string, unknown> = {}
+        let changed = false
+        for (const [key, value] of Object.entries(element.props)) {
+            const holds = React.isValidElement(value) || (Array.isArray(value) && (value as unknown[]).some((one) => React.isValidElement(one)))
+            props[key] = holds ? await settle(value as ReactNode) : value
+            changed ||= holds
+        }
+        if (!changed) return element
+        const { children, ...rest } = props
+        return React.createElement(element.type, { ...rest, key: element.key }, ...(children === undefined ? [] : [children as ReactNode]))
+    }
+    const moduleOf = async (files: typeof app.pages, file: string): Promise<(props: Readonly<Record<string, unknown>>) => ReactNode> => {
+        const load = files[file]
+        if (load === undefined) throw new Error(`the build holds no ${file}`)
+        return (await load()).default
+    }
+    const params = Promise.resolve(job.route.params)
+    const searchParams = Promise.resolve(Object.fromEntries(new URLSearchParams(job.route.search)))
+    let element: ReactNode = job.page === null ? React.createElement("div", { "data-gallery-slot": "", style: PLACE_STYLE }) : await (await moduleOf(app.pages, job.page))({ params, searchParams })
+    for (const layout of [...job.layouts].reverse()) element = await (await moduleOf(app.layouts, layout))({ params, children: await settle(element) })
+    element = await settle(element)
+
+    const thrown: string[] = []
+    let isFatal = false
+    const say = (error: unknown): void => {
+        thrown.push(String(error instanceof Error ? error.message : error).slice(0, 200))
+    }
+    const mount = document.querySelector("#root")
+    if (mount === null) throw new Error("the frame has no root")
+    createRoot(mount, {
+        onUncaughtError: (error) => {
+            isFatal = true
+            say(error)
+        },
+        onCaughtError: say,
+    }).render(React.createElement(app.Providers, { locale: app.locale, messages: app.messages, timeZone: app.timeZone, children: element }))
+    const sound = (): void => {
+        if (isFatal) throw new Error(`the code threw: ${thrown[0] ?? ""}`)
+    }
+    await frame()
+    await document.fonts.ready
+    // a shape no act changes is shown as soon as its content stands, before the quiet the check below waits for
+    if (framed && job.actions.length === 0 && job.waitFor === null && job.kind !== "overlay" && !masksPage(job)) {
+        await still(6000, 60)
+        sound()
+        const early = earlyBox(job, door)
+        if (early !== null) tell({ t: "shape", phase: "paint", box: early, ground: groundOf(early, false) })
+    }
+    await still(10_000, 250)
+    sound()
+    if (job.waitFor !== null) {
+        const wanted = job.waitFor
+        await until(() => find(wanted).some(isVisible), masksPage(job) ? 1500 : 6000)
+    }
+    for (const action of job.actions) await act(action, (max) => still(max))
+    await still(4000, 200)
+    sound()
+    if (job.kind !== "overlay") await fit(still)
+    if (masksPage(job)) maskPage()
+
+    const box = boxOf(job, door)
+    const text = spaced(document.body.innerText)
+    if (text.length < 8) throw new Error("the shape drew no words")
+    const warn = warnings(text, door)
+    const ground = groundOf(box, job.kind === "overlay")
+    window.__shape = { ok: true, box, warn, text }
+    tell({ t: "shape", phase: "done", ok: true, box, ground, warn, ms: performance.now() - started })
+}
+
+/** The box of a shape that is still settling, or null while it shows a skeleton or cannot be found yet. */
+function earlyBox(job: Job, door: Door): Box | null {
+    if (document.querySelector('[class*="skeleton"]') !== null || (document.body.innerText.trim().length < 8)) return null
+    try {
+        return boxOf(job, door, true)
+    } catch {
+        return null
+    }
+}
+
+const wholeWindow = (): Box => ({ x: 0, y: 0, width: innerWidth, height: innerHeight })
+
+function boxOf(job: Job, door: Door, isMeasureOnly = false): Box {
+    if (job.kind === "layout") return wholeWindow()
+    if (job.kind === "page") {
+        const main = document.querySelector("main")?.getBoundingClientRect()
+        const isOver = document.querySelector("[role=dialog],[role=alertdialog]") !== null
+        return isOver || main === undefined || main.width === 0 ? wholeWindow() : { x: main.x + scrollX, y: main.y + scrollY, width: main.width, height: main.height }
+    }
+    if (job.kind === "block") {
+        const found = blockBox(job, isMeasureOnly)
+        const unanswered = door.unanswered.size === 0 ? "" : ` (no answer: ${[...door.unanswered].join(", ")})`
+        if (found === null) throw new Error(`${job.select ?? job.component} is not drawn at ${String(innerWidth)}${unanswered}`)
+        return withMargin(found, innerWidth)
+    }
+    const open = overlayBox(job.select)
+    if (open === null) throw new Error("no overlay is open")
+    return open
+}
+
+/** What is drawn but should be looked at: a skeleton left, the words of an error, a read nothing answers. */
+function warnings(text: string, door: Door): string[] {
+    const warn: string[] = []
+    const skeletons = [...document.querySelectorAll('[class*="skeleton"]')].filter((one) => one.getBoundingClientRect().height > 0 && one.checkVisibility({ visibilityProperty: true })).length
+    if (skeletons > 0) warn.push(`skeleton (${String(skeletons)})`)
+    const shown = /Không tìm thấy [^.]{0,40}|Đã (?:xảy ra|có) lỗi[^.]{0,40}|Không (?:tải|đọc|mở) được[^.]{0,40}|Chưa (?:tải|đọc) được[^.]{0,40}|Something went wrong[^.]{0,40}|Could not (?:load|read|open)[^.]{0,40}|gallery: no answer[^.]{0,60}/iu.exec(text)
+    if (shown !== null) warn.push(`error words on screen: ${shown[0]}`)
+    if (door.unanswered.size > 0) warn.push(`no answer: ${[...door.unanswered].join(", ")}`)
+    return warn
+}
+
+const asked = new URLSearchParams(location.search).get("s") ?? ""
+draw(asked).catch((error: unknown) => {
+    fail(asked, error)
+})

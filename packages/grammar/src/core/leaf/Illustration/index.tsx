@@ -6,6 +6,7 @@ import { Skeleton as HeroSkeleton } from "@heroui/react"
 import { assetSlotAttributes, type AssetSlotProps } from "../Image/assetSlot.js"
 import { reportUnresolvedStatics, useMediaUrl, type MediaSourceRef } from "../Image/mediaSource.js"
 import type { ImageLoadState } from "../Image/index.js"
+import { useIllustrationFailure } from "../../hostContexts.js"
 import type { NoChildren } from "../../tier.js"
 
 /** Below 48rem (767.98px): the compact breakpoint at which an Illustration swaps to its `compact` crop. */
@@ -34,7 +35,7 @@ export type IllustrationProps = NoChildren & AssetSlotProps & MediaSourceRef & {
 /**
  * A decorative image region for hero, marketing, character/mascot art and page-level empty states: art that says nothing the words beside it do
  * not. The box claims its ratio, a shimmer stands in it until the art decodes, and a failed file leaves the box empty with no
- * mark (the art is never the only way to read the page). The box paints no plate in any fit (full white, 0.64.18): a transparent file (such as
+ * mark (the art is never the only way to read the page); a host that has a mark of its own hears of it (`IllustrationFailureContext`). The box paints no plate in any fit (full white, 0.64.18): a transparent file (such as
  * brand character art with `fit="contain"`) stands directly on the ground under it. Below 48rem a `compact` file and ratio may replace the wide crop
  * (art direction), so a banner crop does not shrink to a smudge on a phone. Decorative unless `alt` names it (contexts/ui/judge/accessibility/icon-name.yaml); carries `AssetSlotProps`
  * tying generated artwork to its asset-workflow slot.
@@ -63,8 +64,23 @@ const IllustrationInner = ({
         }
         setState("loading")
         const image = imageRef.current
-        if (image !== null && image.complete && image.naturalWidth > 0) setState("loaded")
+        if (image === null || !image.complete) return
+        if (image.naturalWidth > 0) {
+            setState("loaded")
+            return
+        }
+        // The file failed before React listened (a page the server drew): `complete` with no width. `decode` tells it from art that has no width of its own.
+        let isCurrent = true
+        image.decode().then(
+            () => { if (isCurrent) setState("loaded") },
+            () => { if (isCurrent) setState("error") },
+        )
+        return () => { isCurrent = false }
     }, [url, compactUrl])
+    const onFailure = useIllustrationFailure()
+    useEffect(() => {
+        if (state === "error") onFailure?.()
+    }, [state, onFailure])
 
     return (
         <span

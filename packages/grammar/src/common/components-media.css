@@ -83,8 +83,8 @@
 
     .starci-core-lightbox-close {
         position: absolute;
-        inset-block-start: var(--grammar-row-gap);
-        inset-inline-end: var(--grammar-row-gap);
+        inset-block-start: var(--grammar-inset);
+        inset-inline-end: var(--grammar-inset);
         z-index: 1;
     }
 
@@ -361,6 +361,8 @@
         inline-size: var(--grammar-illustration-state);
         max-inline-size: 100%;
     }
+    /* The picture did not load: the icon of the reason stands in its place, at its own size. */
+    .starci-core-notice-art[data-grammar-notice-art="fallback"] { inline-size: auto; }
 
     /*
      * A page-level state fills the page body and centres its stack in it (0.64.27: the empty Lead page sat low). The body is
@@ -390,8 +392,8 @@
     }
 
     /* The same floor for a notice alone in a growing band of a stacked grid (0.64.123): the pane has no middle of its own there, so the page body's is used. */
-    .starci-core-pane-grid[data-grammar-pane-stacked="grow"] .starci-core-pane-section[data-grammar-pane-section-grow="true"] > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
-    .starci-core-pane-grid[data-grammar-pane-stacked="grow"] .starci-core-pane-section[data-grammar-pane-section-grow="true"] > .starci-core-pane-section-content > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]) {
+    .starci-core-pane-grid[data-grammar-pane-stacked="grow"] .starci-core-pane-section[data-grammar-pane-section-grow="true"] > .starci-core-empty-notice:last-child:not([data-grammar-empty-mark="none"]:not(:only-child), [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
+    .starci-core-pane-grid[data-grammar-pane-stacked="grow"] .starci-core-pane-section[data-grammar-pane-section-grow="true"] > .starci-core-pane-section-content > .starci-core-empty-notice:last-child:not([data-grammar-empty-mark="none"]:not(:only-child), [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]) {
         --starci-core-fill-top: 12rem;
         --starci-core-fill-bottom: 0px;
         --starci-core-fill-after: 0px;
@@ -403,7 +405,7 @@
         flex-wrap: wrap;
         align-items: center;
         justify-content: center;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-item-gap);
     }
 
     /*
@@ -417,7 +419,7 @@
         margin: 0;
         padding: 0;
         flex-direction: column;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-item-gap);
         list-style: none;
     }
 
@@ -425,7 +427,7 @@
         display: flex;
         min-width: 0;
         align-items: flex-start;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-mark-gap);
         padding-block-start: var(--grammar-inline-gap);
     }
 
@@ -525,7 +527,7 @@
         flex-direction: row;
         align-items: center;
         gap: var(--grammar-inline-gap);
-        padding-block: var(--grammar-row-gap);
+        padding-block: var(--grammar-row-inset-block);
     }
 
     .starci-core-media-grid[data-grammar-media-layout="list"] .starci-core-media-grid-preview {

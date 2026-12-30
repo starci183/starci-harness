@@ -62,8 +62,10 @@ export const HorizontalScrollFrame = forwardRef<HTMLDivElement, HorizontalScroll
     const frameRef = useTabsFit(carets && appearance === "tabs")
     const setRef = useCallback((node: HTMLDivElement | null) => {
         scrollerRef.current = node
-        if (typeof forwardedRef === "function") forwardedRef(node)
-        else if (forwardedRef !== null) forwardedRef.current = node
+        // A caller's ref may answer with its own clean-up, which React then runs when the scroller goes.
+        if (typeof forwardedRef === "function") return forwardedRef(node)
+        if (forwardedRef !== null) forwardedRef.current = node
+        return undefined
     }, [forwardedRef])
     const scrollPage = (direction: number) => {
         const node = scrollerRef.current

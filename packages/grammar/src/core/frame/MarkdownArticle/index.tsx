@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
-import { markdownArticleClassName, markdownTableFrameClassName } from "./classNames.js"
+import { markdownTableFrameClassName } from "./classNames.js"
+import { ArticleRoot } from "./ArticleRoot.js"
 
 /**
  * Content kind of a Markdown document:
@@ -72,18 +73,7 @@ const scrollFrameProps = (label: string | undefined) => ({
 })
 
 /** Own the business-neutral reading rhythm for one semantic Markdown document. */
-export const MarkdownArticle = (props: MarkdownArticleProps) => (
-    <div
-        aria-label={props.ariaLabel}
-        className={markdownArticleClassName}
-        data-grammar-markdown-measure={props.measure ?? "reading"}
-        data-grammar-markdown-kind={props.kind ?? "note"}
-        data-component="MarkdownArticle"
-        data-tier="frame"
-    >
-        {props.children}
-    </div>
-)
+export const MarkdownArticle = (props: MarkdownArticleProps) => <ArticleRoot {...props} />
 
 /** Keep a vendor-rendered table inside the same bounded reading frame as semantic tables. */
 export const MarkdownTableFrame = (props: MarkdownTableFrameProps) => (

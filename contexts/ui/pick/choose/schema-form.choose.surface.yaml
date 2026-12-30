@@ -13,7 +13,7 @@ rows:
   - row: fill
     when: a person or an agent writes the fields of a result (a script, a brief, a quote)
     use: SchemaForm
-    how: "the schema picks each control; `marks` and `proposals` show what the agent wrote; `meters` reads a limit over an array"
+    how: "the schema picks each control; `marks` and `proposals` show what the agent wrote; `meters` reads a limit or a total over an array"
     not: { Form: "drawn by hand it drifts from the schema and loses the agent's marks" }
     story: forms-schema-form-and-agent-surfaces--filled
   - row: memory

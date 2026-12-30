@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
-import { join, relative } from "node:path"
+import { join } from "node:path"
 import { z } from "zod"
 import { recordOf, SHAPE_FILE } from "@starci/hfs/runtime/scripts/hfs/shape-yaml.mjs"
 import { Refusal } from "../../shared/errors.js"
@@ -10,14 +10,17 @@ import { readTruthTree, rowKeys } from "../../shared/truth-tree.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 
 /**
- * `starci check shape-pick`, run in an app: every part drawn by a record of the gallery (contexts/media/shape/parts.yaml) names its component and the
+ * `starci check shape-pick`, run in an app: every part drawn by a shape record (contexts/media/shape/parts.yaml) names its component and the
  * choice and row it was made by, and both are read against the choices this CLI ships. A record is read, never a render.
  */
 
-const SHAPES = "gallery/shapes"
+/** The records stand beside their components under the front end (contexts/media/shape/record.yaml). */
+const FRONT = "fe"
 const TRUNK = "origin/dev"
 /** The `pick` of a part no row fits. */
 const NO_ROW = "none"
+/** Folders that hold no record of the app. */
+const SKIPPED: ReadonlySet<string> = new Set(["node_modules", "dist", ".next"])
 /** A part that is not drawn by its record. */
 const NOT_DRAWN: ReadonlySet<unknown> = new Set(["omitted", "page"])
 const PICK = /^([a-z0-9-]+\.choose\.[a-z0-9.-]+):([a-z0-9-]+)$/
@@ -97,10 +100,18 @@ const partFaults = (part: Readonly<Record<string, unknown>>, catalog: ReadonlyMa
     return use === undefined || use === component ? out : [...out, `is drawn with ${component}, and ${only.id}:${only.row} draws ${use}: say why, or draw it with ${use}`]
 }
 
+/** The parts of one record: its own, and those of each view under the view's name. Undefined when the record holds neither. */
+const partsOf = (record: Readonly<Record<string, unknown>> | undefined): readonly (readonly [string, unknown])[] | undefined => {
+    const own = mapOf(record?.parts)
+    const views = Object.entries(mapOf(record?.views) ?? {})
+    if (own === undefined && views.length === 0) return undefined
+    return [...Object.entries(own ?? {}), ...views.flatMap(([view, held]) => Object.entries(mapOf(mapOf(held)?.parts) ?? {}).map(([part, value]) => [`${view}/${part}`, value] as const))]
+}
+
 const recordFaults = (file: string, text: string, catalog: ReadonlyMap<string, Choice>, family: string): ShapePickFinding[] => {
-    const parts = mapOf(recordOf(text)?.parts)
+    const parts = partsOf(mapOf(recordOf(text)))
     if (parts === undefined) return [{ file, part: "-", says: "is not a record with a map of parts (contexts/media/shape/record.yaml)" }]
-    return Object.entries(parts).flatMap(([part, value]) => {
+    return parts.flatMap(([part, value]) => {
         const held = mapOf(value)
         if (held === undefined) return [{ file, part, says: "is not a map" }]
         return NOT_DRAWN.has(held.place) ? [] : partFaults(held, catalog, family).map((says) => ({ file, part, says }))
@@ -113,25 +124,28 @@ const declaration = z.object({ sides: z.object({ fe: z.object({ grammar: filled 
 const familyOf = (root: string): string => {
     const file = join(root, "hfs.json")
     const held = existsSync(file) ? declaration.safeParse(JSON.parse(readFileSync(file, "utf8"))).data : undefined
-    if (held === undefined) throw new Refusal("SHAPE_PICK_NO_FAMILY", `${file} names no sides.fe.grammar, the family the parts are drawn in: run it in the app that holds ${SHAPES}`)
+    if (held === undefined) throw new Refusal("SHAPE_PICK_NO_FAMILY", `${file} names no sides.fe.grammar, the family the parts are drawn in: run it in the app that holds the records`)
     return held.sides.fe.grammar
 }
 
-const allRecords = (root: string): string[] => {
-    const dir = join(root, SHAPES)
-    if (!existsSync(dir)) return []
-    return readdirSync(dir, { recursive: true, withFileTypes: true })
-        .filter((entry) => entry.isFile() && entry.name === SHAPE_FILE)
-        .map((entry) => relative(root, join(entry.parentPath, entry.name)).replaceAll("\\", "/"))
-        .sort((left, right) => left.localeCompare(right, "en"))
+/** Every record under `dir` of `root`, installed packages and build output left out. */
+const recordsUnder = (root: string, dir: string): string[] => {
+    const at = join(root, dir)
+    if (!existsSync(at)) return []
+    return readdirSync(at, { withFileTypes: true }).flatMap((entry) => {
+        if (entry.isDirectory()) return SKIPPED.has(entry.name) ? [] : recordsUnder(root, `${dir}/${entry.name}`)
+        return entry.name === SHAPE_FILE ? [`${dir}/${entry.name}`] : []
+    })
 }
+
+const allRecords = (root: string): string[] => recordsUnder(root, FRONT).sort((left, right) => left.localeCompare(right, "en"))
 
 /** The records the branch changed since it forked from origin/dev, uncommitted and untracked ones included, and the commit they are compared with. */
 const changedRecords = async (root: string): Promise<{ readonly base: string; readonly files: string[] }> => {
     const fork = (await refExists(root, TRUNK)) ? await captureGit(["merge-base", "HEAD", TRUNK], root) : undefined
     if (fork?.exitCode !== 0) throw new Refusal("SHAPE_PICK_NO_BASE", `${root} has no ${TRUNK} to compare with: fetch it, or judge every record with --all`)
     const base = fork.stdout.trim()
-    const files = (await changedFiles(root, base)).filter((file) => file.startsWith(`${SHAPES}/`) && file.endsWith(`/${SHAPE_FILE}`) && existsSync(join(root, file)))
+    const files = (await changedFiles(root, base)).filter((file) => file.startsWith(`${FRONT}/`) && file.endsWith(`/${SHAPE_FILE}`) && existsSync(join(root, file)))
     return { base, files }
 }
 
@@ -147,12 +161,12 @@ export const judgeShapePicks = async (root: string, knowledge: string, all: bool
 /** `starci check shape-pick [--all]`, in an app. */
 export const checkShapePickVerb = defineVerb({
     path: ["check", "shape-pick"],
-    summary: "in an app: judge every part drawn by the records gallery/shapes/**/shape.yaml the branch changed against origin/dev: it names its component and a choice and row that exist in contexts/, and another component than the row's says why",
+    summary: "in an app: judge every part drawn by the records fe/**/shape.yaml the branch changed against origin/dev: it names its component and a choice and row that exist in contexts/, and another component than the row's says why",
     effect: "read",
     judges: true,
     roles: EVERYONE,
     schema: "starci/check-shape-pick",
-    flags: { all: { kind: "boolean", summary: "judge every record of the gallery, not only the ones the branch changed" } },
+    flags: { all: { kind: "boolean", summary: "judge every record, not only the ones the branch changed" } },
     run: async (context, flags) => {
         const root = await repositoryRoot(context.cwd)
         const report = await judgeShapePicks(root, join(runtimeRoot(), "contexts"), flags.all)

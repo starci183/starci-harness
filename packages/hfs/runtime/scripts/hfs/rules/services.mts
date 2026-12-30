@@ -90,7 +90,8 @@ function workbenchProblems({ repoRoot, file, files }: { repoRoot: string; file: 
 function servicePlacementFindings({ repoRoot, files, repo }: { repoRoot: string; files: string[]; repo: Repo }) {
   const findings = [];
   const clientCliManifests = new Set((repo.sides?.be?.apps ?? []).filter((app: Parsed) => app.kind === CLIENT_CLI_KIND && typeof app.name === 'string').map((app: Parsed) => `be/apps/${String(app.name)}/package.json`));
-  const gallery = `${galleryParams().dir}/package.json`; // the screenshot gallery is a standalone Vite app, not a service (R395)
+  const { dir, site } = galleryParams(); // the gallery is a standalone site, not a service (R395)
+  const galleries = new Set([`${dir}/package.json`, `${site}/package.json`]);
   // a declared documentation site is a standalone docs app with its own manifest (R452, contexts/project/docs/sites.yaml), not a service; an undeclared docs/<x>/package.json stays a finding
   const docsManifests = new Set(((repo.docsSites as readonly DocsSite[] | undefined) ?? []).map((site) => `${siteFolder(site.name)}package.json`));
   for (const file of files) {
@@ -101,7 +102,7 @@ function servicePlacementFindings({ repoRoot, files, repo }: { repoRoot: string;
       if (problems.length > 0) findings.push(found(SERVICE_PLACEMENT, file, `${file} is the manifest of an agent workbench (packages/<pkg>/workbench/<app>/), a standalone front-end app, but ${problems.join('; ')}.`));
       continue;
     }
-    const manifest = path.posix.basename(file) === 'package.json' && file !== 'package.json' && file !== gallery && !WORKSPACE_PACKAGE_JSON.test(file) && !clientCliManifests.has(file) && !docsManifests.has(file);
+    const manifest = path.posix.basename(file) === 'package.json' && file !== 'package.json' && !galleries.has(file) && !WORKSPACE_PACKAGE_JSON.test(file) && !clientCliManifests.has(file) && !docsManifests.has(file);
     const rootDockerfile = file === 'Dockerfile';
     if (!dockerfile && !manifest && !rootDockerfile) continue;
     const what = manifest ? 'a package.json of its own' : 'a Dockerfile';

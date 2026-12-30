@@ -10,7 +10,8 @@
 //                             is `npm ci` (never `npm install`); a back-end runtime installs `--omit=dev --ignore-scripts`, a front-end runtime installs nothing
 //   HFS_DOCKER_ENTRY          the runtime starts the app's own built entry (be: node be/dist/apps/<app>/src/main.js; fe: node fe/apps/<app>/server.js); an api or
 //                             next app EXPOSEs the PORT it serves and carries a HEALTHCHECK, a worker carries a process HEALTHCHECK, the cli app
-//                             says `HEALTHCHECK NONE` and exposes nothing; a Next app builds `output: "standalone"` and its build runs turbo for its own workspace
+//                             says `HEALTHCHECK NONE` and exposes nothing; a Next app builds `output: "standalone"` (in its
+//                             next.config.ts or in the file that re-exports lead to) and its build runs turbo for its own workspace
 //   HFS_DOCKER_BASE_PIN       every FROM is a prior stage, the one node base image of the canon, or an image pinned by digest; never a moving tag
 //   HFS_DOCKER_SECRETS        no secret enters an image: no COPY or ADD of an .env file or of .starcistacks, .secrets, a key or a certificate, no ADD of a
 //                             URL, no ARG or ENV whose name is a credential (NEXT_PUBLIC_* are published by design and are the one exception)
@@ -20,6 +21,7 @@ import { loadTypescript } from '../../lib/package-at.mjs';
 import { propertyText } from '../../lib/ts-ast.mjs';
 import { execForm, parseDockerfile, shellCommands, words } from '../../lib/dockerfile.mjs';
 import { found, readText } from './read.mjs';
+import { configTarget } from './next-config.mjs';
 import { healthProbeReachesLive } from './docker-health.mjs';
 import { isHttpApp } from '../server-transports.mjs';
 import type { Finding, Parsed, Repo, Ts } from './rule-types.mjs';
@@ -216,15 +218,26 @@ function healthReachabilityFindings({ repoRoot, file, parsed, side, app, kind, t
   return [found(DOCKER_HEALTHCHECK_FAKE, file, `${file}:${health.line} the API HEALTHCHECK must request its reachable /health/live route on the runtime's local port and fail when the probe fails; a constant-success command or a URL without a registered live route does not probe this app.`, { line: health.line })];
 }
 
-function nextEntryFindings({ repoRoot, file, parsed, app, project, ts }: { repoRoot: string; file: string; parsed: Parsed; app: Parsed; project: Parsed; ts: Ts | null }) {
+/** R189: the config the app builds with, its own or the one its re-exports lead to, asks Next for the standalone output. */
+function standaloneFindings({ repoRoot, tracked, file, app, ts }: { repoRoot: string; tracked: readonly string[]; file: string; app: Parsed; ts: Ts | null }) {
+  const config = `fe/apps/${app}/next.config.ts`;
+  const text = readText(repoRoot, config);
+  if (text === null || !ts) return [];
+  const target = configTarget({ ts, repoRoot, tracked, config, text });
+  const ships = `the runtime stage of ${file} ships the standalone output`;
+  if ('nowhere' in target) return [found(DOCKER_ENTRY, config, `${config} re-exports a config and the chain leads nowhere: ${target.nowhere}; ${ships}, so point the re-export at a file that sets \`output: "standalone"\`.`, { expected: 'standalone' })];
+  if (nextOutput(ts, target.text) === 'standalone') return [];
+  const subject = target.file === config ? `${config} does not set` : `${config} re-exports ${target.file}, which does not set`;
+  return [found(DOCKER_ENTRY, config, `${subject} \`output: "standalone"\`; ${ships}.`, { expected: 'standalone' })];
+}
+
+function nextEntryFindings({ repoRoot, tracked, file, parsed, app, project, ts }: { repoRoot: string; tracked: readonly string[]; file: string; parsed: Parsed; app: Parsed; project: Parsed; ts: Ts | null }) {
   const findings = [];
   const build = parsed.stages.find((stage: Parsed) => stage.name === BUILD_STAGE);
   const filter = `--filter=@${project}/${app}`;
   const builds = build && commandsOf(build).some((command: Parsed) => command.words.some((word: string) => word === 'turbo' || word.endsWith('/turbo')) && command.words.includes('build') && command.words.includes(filter));
   if (!builds) findings.push(found(DOCKER_ENTRY, file, `${file} ${BUILD_STAGE} stage does not run \`turbo run build ${filter}\`; a Next image builds its own workspace (and the packages it imports) through turbo.`, { expected: filter }));
-  const config = `fe/apps/${app}/next.config.ts`;
-  const text = readText(repoRoot, config);
-  if (text !== null && ts && nextOutput(ts, text) !== 'standalone') findings.push(found(DOCKER_ENTRY, config, `${config} does not set \`output: "standalone"\`; the runtime stage of ${file} ships the standalone output.`, { expected: 'standalone' }));
+  findings.push(...standaloneFindings({ repoRoot, tracked, file, app, ts }));
   return findings;
 }
 
@@ -240,7 +253,7 @@ function nodeEntryOf(exec: readonly string[] | null): string | null {
 }
 
 /** R189: the entry, the port and the health of the runtime. */
-function entryFindings({ repoRoot, file, parsed, side, app, kind, transports, project, ts }: { repoRoot: string; file: string; parsed: Parsed; side: string; app: Parsed; kind: string; transports?: readonly string[]; project: Parsed; ts: Ts | null }) {
+function entryFindings({ repoRoot, tracked, file, parsed, side, app, kind, transports, project, ts }: { repoRoot: string; tracked: readonly string[]; file: string; parsed: Parsed; side: string; app: Parsed; kind: string; transports?: readonly string[]; project: Parsed; ts: Ts | null }) {
   const findings: Finding[] = [];
   const runtime = parsed.stages.at(-1);
   if (runtime?.name !== RUNTIME_STAGE) return findings;
@@ -251,7 +264,7 @@ function entryFindings({ repoRoot, file, parsed, side, app, kind, transports, pr
   const health = instructionsOf(runtime, 'HEALTHCHECK').map((item: Parsed) => words(item.text));
   const none = health.some((parts: string[]) => parts[0]?.toUpperCase() === 'NONE');
   findings.push(...entryHealthFindings(file, runtime, side, kind, transports, exposes, health, none));
-  if (side === 'fe') findings.push(...nextEntryFindings({ repoRoot, file, parsed, app, project, ts }));
+  if (side === 'fe') findings.push(...nextEntryFindings({ repoRoot, tracked, file, parsed, app, project, ts }));
   return findings;
 }
 
@@ -346,7 +359,7 @@ export function dockerFindings({ repoRoot, files, repo }: { repoRoot: string; fi
       ...contextFindings(file, parsed, side, app),
       ...(side === 'fe' && kind === 'next' && readsContracts ? contractCopyFindings(file, parsed, holdsContracts) : []),
       ...stageFindings(file, parsed, side, kind),
-      ...entryFindings({ repoRoot, file, parsed, side, app, kind, ...(transports === undefined ? {} : { transports }), project: repo.project, ts }),
+      ...entryFindings({ repoRoot, tracked: files, file, parsed, side, app, kind, ...(transports === undefined ? {} : { transports }), project: repo.project, ts }),
       ...healthReachabilityFindings({ repoRoot, file, parsed, side, app, kind, ...(transports === undefined ? {} : { transports }), ts }),
       ...pinFindings(file, parsed),
       ...secretFindings(file, parsed),

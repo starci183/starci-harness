@@ -145,10 +145,10 @@
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-drawer-handle] > * {
         background: var(--foreground) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Dialog"] :is(h1, h2, h3),
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="AlertDialog"] :is(h1, h2, h3),
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Drawer"] :is(h1, h2, h3),
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Popover"] :is(h1, h2, h3) {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Dialog"] :is(h1, h2, h3):not(.starci-core-section-title, [data-component="Heading"]),
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="AlertDialog"] :is(h1, h2, h3):not(.starci-core-section-title, [data-component="Heading"]),
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Drawer"] :is(h1, h2, h3):not(.starci-core-section-title, [data-component="Heading"]),
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Popover"] :is(h1, h2, h3):not(.starci-core-section-title, [data-component="Heading"]) {
         color: var(--foreground) !important;
         font-weight: var(--grammar-weight-black) !important;
         letter-spacing: var(--grammar-tracking-tight) !important;

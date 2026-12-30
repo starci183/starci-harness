@@ -10,7 +10,7 @@
     }
 
     .starci-knowledge-graph[data-compact="true"] {
-        block-size: 14rem;
+        block-size: 17rem;
         min-block-size: 0;
     }
 
@@ -119,11 +119,6 @@
     .starci-knowledge-graph-settings {
         max-block-size: min(32rem, calc(100vh - 8rem));
         overflow: auto;
-    }
-
-    /* The compact canvas: the three small zoom buttons in one row at the bottom start, under the graph (the fit keeps their room). */
-    .starci-knowledge-graph .starci-graph-zoom[data-compact="true"] {
-        flex-direction: row;
     }
 
     /* The zoom buttons and the settings button keep the canvas's inset (xyflow's panels sit 15px in by default). */

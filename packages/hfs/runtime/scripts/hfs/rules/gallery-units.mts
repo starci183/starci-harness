@@ -1,4 +1,4 @@
-// gallery-units.mts - what of a front end has to stand in a record of `gallery/shapes` (R395, contexts/media/shape/what-is-recorded.yaml): its blocks, and each page, layout and
+// gallery-units.mts - what of a front end has to stand in a shape record (R395, contexts/media/shape/what-is-recorded.yaml): its blocks, and each page, layout and
 // overlay that draws something of its own. Read from the code alone: what a file renders and what it imports.
 import fs from 'node:fs';
 import path from 'node:path';

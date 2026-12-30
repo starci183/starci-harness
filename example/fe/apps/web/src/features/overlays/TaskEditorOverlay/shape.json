@@ -1,0 +1,14 @@
+{
+  "edit": {
+    "mock": {
+      "Tasks": {
+        "$shared": "tasks"
+      }
+    },
+    "actions": [
+      {
+        "click": "button:has-text(\"Thêm công việc\")"
+      }
+    ]
+  }
+}

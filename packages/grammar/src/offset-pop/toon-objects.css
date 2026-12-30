@@ -269,7 +269,7 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-finish-actions {
         display: flex;
         flex-direction: column;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-item-gap);
         margin-block-start: auto;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-finish .starci-offset-pop-ticket-stub {
@@ -380,7 +380,7 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toast {
         --_toast-mark: var(--offset-pop-ring-size);
         position: relative;
-        margin-block-end: var(--grammar-row-gap);
+        margin-block-end: var(--grammar-inset);
         transform-origin: 85% 100%;
         animation: offset-pop-squash var(--offset-pop-beat) var(--offset-pop-ease-pop);
     }
@@ -398,7 +398,7 @@
         transform: translateY(-50%) rotate(45deg);
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toaster:is([data-placement="top-start"], [data-placement="top"], [data-placement="top-end"]) .starci-core-toast {
-        margin-block: var(--grammar-row-gap) 0;
+        margin-block: var(--grammar-inset) 0;
         transform-origin: 85% 0;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toaster:is([data-placement="top-start"], [data-placement="top"], [data-placement="top-end"]) .starci-core-toast::after {
@@ -498,7 +498,7 @@
     }
     /* Current (an accent edge) wears a small ticket, unavailable a dashed lock ring; both only where the row has no leading of its own. */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row:is([data-edge-tone="accent"], [data-grammar-state="unavailable"])[data-grammar-leading="false"] {
-        --offset-pop-mark-lane: calc(2.5rem + var(--grammar-nav-item-gap));
+        --offset-pop-mark-lane: calc(2.5rem + var(--grammar-mark-gap));
         position: relative;
         padding-inline-start: var(--offset-pop-mark-lane);
     }
@@ -814,13 +814,13 @@
     /* @grammar-owner: CardKeyboard */
     /* Its keys are keys: a gap parts them, no seam. */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-card-keyboard:not([data-grammar-keyboard-kind="input"], [data-grammar-keyboard-kind="settled"]) {
-        gap: var(--grammar-row-gap) !important;
+        gap: var(--grammar-item-gap) !important;
         padding: var(--grammar-inset-nested) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-card-keyboard-row {
         display: flex !important;
         flex-wrap: wrap !important;
-        gap: var(--grammar-row-gap) var(--grammar-inline-gap) !important;
+        gap: var(--grammar-item-gap) var(--grammar-inline-gap) !important;
     }
     /* A key is never narrower than its longest word: one that has no room takes the next line. */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-card-keyboard-key {
@@ -841,6 +841,10 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-graph,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-graph .starci-graph-minimap {
         border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+    }
+    /* In a pane the pane is the frame, in this family too. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-graph[data-grammar-in-pane="true"] {
+        border: 0 !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-graph-node, .starci-graph-entity):not([data-selected="true"]),
     .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-loop-node, .starci-step-jump) {

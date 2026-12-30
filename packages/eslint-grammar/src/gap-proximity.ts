@@ -6,16 +6,16 @@ import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 import type { Context, Node } from "./lib/types.ts"
 /**
  * The proximity law (GAP-PROXIMITY): inside any container, its children stand at least ONE step
- * closer than the container stands to its siblings. The gap roles rise strictly: identity 4 < inline 8 < row 12 <
- * section 24 < region 32. A layout element whose role is the same as, or wider than, its parent's makes the child's
+ * closer than the container stands to its siblings. The gap roles rise strictly: identity 4 < inline 8 < row 16 <
+ * section 32 < region 48. A layout element whose role is the same as, or wider than, its parent's makes the child's
  * parts read as far apart as the parent's siblings, so the grouping disappears.
  *
  * WHAT IT READS. A Grammar layout element (imported from `@starci/grammar`) nested DIRECTLY in another: through plain
  * fragments, `{cond ? <x/> : null}`, `{cond && <x/>}` and `{items.map(() => <x/>)}`, never through another element.
  * Roles: `Stack` and `Cluster` are their `gap` literal (a non-literal gap has no role and is skipped); `PaneSection` is
- * its `gap`, default `inline`; `Section` is `row` (its head, filter and body stand 12 apart); `Grid` by kind (`cards`,
+ * its `gap`, default `inline`; `Section` is `row` (its head, filter and body stand 16 apart); `Grid` by kind (`cards`,
  * `week`, `week-summary` inline; `sections`, `pair`, `featured`, `form` section; `main-rail` region); `Form` and
- * `Fieldset` are section (their fields stand 24 apart).
+ * `Fieldset` are section (their fields stand 32 apart).
  *
  * WHAT IT LEAVES ALONE.
  * - A `SurfaceCard`, `Drawer`, `Dialog`, `AlertDialog` or `Popover` is a reset: a surface is its own edge, so what
@@ -23,9 +23,9 @@ import type { Context, Node } from "./lib/types.ts"
  * - A field stack: a `Stack gap="section"` whose children are all form controls (Input, Select, Textarea, NumberField,
  *   ComboBox, Autocomplete, CheckboxGroup, RadioGroup, Switch, DatePicker, DateField, TimeField,
  *   SearchField, Slider, CopyField, Fieldset, Field), directly inside a `Form` or a `Fieldset` (a Drawer body is
- *   a reset already). Fields stand 24 apart; that is the Field rule's own rhythm.
- * - A `Form` or `Fieldset` directly in a `Section`: a form on a page. A Section's 12 is its head to its body, not a gap between the things
- *   in the body, so the fields' 24 reads against the sections around it, and the heading still stands nearer its first field than a field to
+ *   a reset already). Fields stand 32 apart; that is the Field rule's own rhythm.
+ * - A `Form` or `Fieldset` directly in a `Section`: a form on a page. A Section's 16 is its head to its body, not a gap between the things
+ *   in the body, so the fields' 32 reads against the sections around it, and the heading still stands nearer its first field than a field to
  *   the next.
  * - `Grid kind="main-rail"`: nothing in it is compared with it, and it is not compared with a region parent. It fixes
  *   its own role and region is the top of the scale, so there is nothing to step down to.
@@ -39,7 +39,7 @@ import type { Context, Node } from "./lib/types.ts"
 /** The gap roles, narrowest first. */
 const ROLES = ["identity", "inline", "row", "section", "region"] as const
 type RoleName = (typeof ROLES)[number]
-const PIXELS: Readonly<Record<RoleName, number>> = { identity: 4, inline: 8, row: 12, section: 24, region: 32 }
+const PIXELS: Readonly<Record<RoleName, number>> = { identity: 4, inline: 8, row: 16, section: 32, region: 48 }
 
 /** The layout elements whose gap is a role. */
 const LAYOUTS = new Set(["Stack", "Cluster", "PaneSection", "Section", "Grid", "Form", "Fieldset"])
@@ -78,6 +78,11 @@ const roleOf = (context: Context, element: TSESTree.JSXElement): Role | null => 
   if (name === "Section") return { name, role: "row", steppable: false }
   if (name === "Grid") {
     const kind = stringProp(opening, "kind")
+    // A form grid takes a `gap` of its own (`FormGridGap`): the written role is its gap, and the app steps it.
+    if (kind === "form" && attributeOf(opening, "gap") !== undefined) {
+      const gap = stringProp(opening, "gap")
+      return isRole(gap) ? { name: `${name} kind="${kind}"`, role: gap, steppable: true } : null
+    }
     const role = kind === null ? undefined : GRID_ROLES[kind]
     return role === undefined || kind === null ? null : { name: `${name} kind="${kind}"`, role, steppable: false }
   }

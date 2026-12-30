@@ -3,7 +3,7 @@
 import { withRegionLoading } from "../../regionScope.js"
 import { useInComposer } from "../../composerContext.js"
 import { TextArea as HeroTextArea, TextField as HeroTextField } from "@heroui/react"
-import { useEffect, useId, useMemo, useState, type ClipboardEvent, type KeyboardEvent } from "react"
+import { useEffect, useId, useMemo, useState, type ClipboardEvent, type CSSProperties, type KeyboardEvent } from "react"
 import { Button } from "../../leaf/Button/index.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import type { GlyphName } from "../../leaf/Icon/glyphs.js"
@@ -44,7 +44,7 @@ export type TextareaMentions = {
 }
 
 /**
- * The send action of a chat composer: its own control-height commit Button beside the box, 12px (the row gap) after it,
+ * The send action of a chat composer: its own control-height commit Button beside the box, 12px (the item gap) after it,
  * bottom-aligned so it stays level with the last line as the box grows. From a wide viewport it shows the send glyph and `label`;
  * on a compact viewport (below 48rem) it is the round icon button with `label` as its accessible name.
  */
@@ -54,6 +54,8 @@ export type TextareaSend = {
     readonly onPress: () => void
     readonly isDisabled?: boolean
     readonly isPending?: boolean
+    /** The page has its own main act beside the talk, so sending is not it: the button stays a quiet one in every state. */
+    readonly isSecondary?: boolean
     /**
      * The glyph of the action: `send` (default), or `stop` while an answer the reader asked for is still streaming, so the same button stops it
      * (`label` then names the stop, e.g. "Stop"). The button keeps its place, size and look.
@@ -77,8 +79,10 @@ export type TextareaStartAction = {
 export const COMPOSER_MIN_ROWS = 1
 /** A chat composer grows with its text up to 6 lines and then scrolls. */
 export const COMPOSER_MAX_ROWS = 6
-/** The lines of a text area whose app names none. */
-export const DEFAULT_ROWS = 4
+/** The fewest lines a text area shows whose app names none: it is as tall as its words, from one line. */
+export const DEFAULT_ROWS = 1
+/** The same for source code and for a secret of several lines: an empty box of one line would say that one line is wanted. */
+export const DEFAULT_BLOCK_ROWS = 4
 /** The share of `maxLength` from which the `count / max` shows (unless `isCountShown`): 80%, the point where the budget starts to matter. */
 export const COUNT_NEAR_LIMIT = 0.8
 
@@ -86,7 +90,8 @@ type TextareaBaseProps = NoChildren & {
     readonly id?: string
     readonly placeholder?: string
     /**
-     * Initial visible lines (default 4). A chat composer (a Textarea with `onSubmitShortcut`) ignores it: it always starts at
+     * The fewest lines it shows, however short the text (default 1; 4 for `isCode` and `kind="secret"`). It is as tall as its words above that, with no grip and no bar of its own,
+     * so name a number only where the length is part of the question. A chat composer (a Textarea with `onSubmitShortcut`) ignores it: it always starts at
      * `COMPOSER_MIN_ROWS` line (1, the control height), grows with its text up to `COMPOSER_MAX_ROWS` (6), then scrolls,
      * and shrinks back when the text is cleared.
      */
@@ -131,7 +136,7 @@ type TextTextareaProps = TextareaBaseProps & FieldControlProps & {
      */
     readonly onSubmitShortcut?: () => void
     /**
-     * Chat composer send action: its own commit Button 12px after the box (the row gap), level with the box's bottom
+     * Chat composer send action: its own commit Button 12px after the box (the item gap), level with the box's bottom
      * (icon only on a compact viewport). Use it with `onSubmitShortcut`; the same `onPress` should run for both.
      */
     readonly send?: TextareaSend
@@ -194,9 +199,11 @@ export const filterMentionOptions = (options: ReadonlyArray<TextareaMentionOptio
  * a rule on the hook adds to the shared anatomy and never has to replace it.
  */
 
+const rowsOf = ({ rows, isCode, kind }: { readonly [K in "rows" | "isCode" | "kind"]?: TextareaProps[K] | undefined }): number => rows ?? (isCode === true || kind === "secret" ? DEFAULT_BLOCK_ROWS : DEFAULT_ROWS)
+
 /** The box a loading text area holds: its own lines, or the one line of a composer, which is higher where it holds a start action or its send. */
 const loadingBoxOf = (props: TextareaProps): FieldSkeletonControl => props.onSubmitShortcut === undefined
-    ? { kind: "field", rows: props.rows ?? DEFAULT_ROWS }
+    ? rowsOf(props) === 1 ? { kind: "field" } : { kind: "field", rows: rowsOf(props) }
     : { kind: "field", composer: props.startAction !== undefined ? "start" : props.send !== undefined ? "send" : "line" }
 
 /**
@@ -217,7 +224,7 @@ const TextareaControl = ({
     placeholder,
     value,
     defaultValue,
-    rows = DEFAULT_ROWS,
+    rows: givenRows,
     send,
     startAction,
     maxLength,
@@ -297,6 +304,15 @@ const TextareaControl = ({
     }
 
     const isComposer = onSubmitShortcut !== undefined
+    const rows = rowsOf({ rows: givenRows, isCode })
+    // A text area is as tall as its words by the sheet (`field-sizing`); a browser that lacks it gets the height here.
+    useEffect(() => {
+        if (isComposer || CSS.supports("field-sizing", "content")) return
+        const control = document.getElementById(controlId)
+        if (!(control instanceof HTMLTextAreaElement)) return
+        control.style.blockSize = "auto"
+        control.style.blockSize = `${control.scrollHeight + control.offsetHeight - control.clientHeight}px`
+    }, [isComposer, controlId, value, length])
     // A composer grows with its text: the box takes its content height between the 1-line floor (the control height) and the 6-line ceiling.
     useEffect(() => {
         if (!isComposer) return
@@ -357,6 +373,7 @@ const TextareaControl = ({
                     <HeroTextArea
                         id={controlId}
                         rows={isComposer ? COMPOSER_MIN_ROWS : rows}
+                        {...(isComposer ? {} : { style: { "--_textarea-rows": rows } as CSSProperties })}
                         {...(isComposer ? { "data-grammar-composer": "true" } : {})}
                         {...(placeholder === undefined ? {} : { placeholder })}
                         className="starci-core-textarea-control"
@@ -409,8 +426,7 @@ const TextareaControl = ({
                     <span className="starci-core-textarea-send" data-grammar-composer-send="true">
                         <span className="starci-core-textarea-send-wide">
                             <Button
-                                variant="primary"
-                                startGlyph={send.glyph ?? "send"}
+                                {...(send.isSecondary === true ? { variant: "border" as const } : { variant: "primary" as const, startGlyph: send.glyph ?? "send" })}
                                 onPress={send.onPress}
                                 {...(send.isDisabled === undefined ? {} : { isDisabled: send.isDisabled })}
                                 {...(send.isPending === undefined ? {} : { isPending: send.isPending })}
@@ -419,7 +435,7 @@ const TextareaControl = ({
                         <span className="starci-core-textarea-send-compact">
                             <IconButton
                                 glyph={send.glyph ?? "send"}
-                                variant="primary"
+                                variant={send.isSecondary === true ? "border" : "primary"}
                                 label={send.label}
                                 onPress={send.onPress}
                                 {...(send.isDisabled === undefined ? {} : { isDisabled: send.isDisabled })}

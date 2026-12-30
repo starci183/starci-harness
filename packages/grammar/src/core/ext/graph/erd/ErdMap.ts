@@ -8,6 +8,7 @@ import { isPhoneScreen, PHONE_LEAST_OPEN, useLayoutDirection } from "../shared/p
 import { PHONE_CONTROLS_ROOM } from "../shared/canvas.js"
 import { FlowZoom, zoomWords } from "../shared/zoom.js"
 import { useGraphScheme } from "../shared/scheme.js"
+import { useGraphInPane } from "../shared/pane.js"
 import { erdBounds, layoutErd, type ErdLayout, type ErdRoute, type Point } from "./layout.js"
 import { NO_GLYPH } from "./glyphs.js"
 import { endMarker, markerAngle, unitFrom, type Marker } from "./markers.js"
@@ -21,8 +22,8 @@ const CORNER = 12
 const OPEN_INSETS = { top: 16, right: 16, bottom: 16, left: 16 } as const
 /** The room when something of the map would stand under the zoom controls at the bottom left: theirs is added at the left. */
 const CONTROLS_INSETS = { ...OPEN_INSETS, left: 72 } as const
-/** The least zoom a desktop opens at: the map's smallest words (the caption role, 12px) are drawn at their own size, so a map that does not fit is panned, never shrunk. */
-const LEAST_OPEN = 1
+/** The least zoom a map opens at, the readable size of every graph: a map opens whole down to it, and one that needs less is panned from its start. */
+const LEAST_OPEN = PHONE_LEAST_OPEN
 /** On a phone the controls stand along the top, so the room is above the map. */
 const PHONE_OPEN_INSETS = { top: PHONE_CONTROLS_ROOM, right: 16, bottom: 16, left: 16 } as const
 
@@ -219,7 +220,7 @@ const focusOf = (model: ErdModel, layout: ErdLayout, focusId: string | undefined
 }
 
 /**
- * The view of the map and its zoom controls. A screen opens at 100% (`LEAST_OPEN`): the whole map, centred, when it fits, else from its start, past the zoom controls, or on the focus (a phone: its one column fits the width, never under the readable zoom, on the focus or the selected entity, else from the top), and
+ * The view of the map and its zoom controls. A screen opens on the whole map, centred, at 100% or as much under it as the map needs, never under the readable size (`LEAST_OPEN`): a larger map opens there from its start, past the zoom controls, or on the focus (a phone: its one column fits the width, never under the readable zoom, on the focus or the selected entity, else from the top), and
  * the person drags it and pinches to zoom. The fit button shows the whole map, however small: it fits `bounds` (and, when something of the graph would stand under the controls, fits again with their room added at
  * the left, or above on a phone, a few passes at most since the zoom changes with each).
  */
@@ -276,6 +277,7 @@ const Canvas = (props: ErdMapProps): ReactElement => {
     const model = useMemo(() => resolveErd(entities, relations, maxFields), [entities, relations, maxFields])
     const direction = useLayoutDirection<"RIGHT" | "DOWN">("RIGHT", "DOWN")
     const [frameWidth, setFrameWidth] = useState(0)
+    const isInPane = useGraphInPane()
     // A map that takes its drawing's height leaves one finger to the page; it is dragged once zoomed in.
     const [zoomedIn, setZoomedIn] = useState(false)
     const key = `${direction}|${erdStructureKey(model)}`
@@ -299,7 +301,7 @@ const Canvas = (props: ErdMapProps): ReactElement => {
         return () => { observer.disconnect() }
     })
 
-    const outer = { className: "starci-graph", role: "region", "aria-label": label, "data-mode": "erd", ref: anchor }
+    const outer = { className: "starci-graph", role: "region", "aria-label": label, "data-mode": "erd", "data-grammar-in-pane": isInPane ? "true" : undefined, ref: anchor }
     const ready = placed?.key === key ? placed.layout : undefined
 
     if (isLoading) return h("div", { ...outer, "aria-busy": true }, h(GraphSkeleton))

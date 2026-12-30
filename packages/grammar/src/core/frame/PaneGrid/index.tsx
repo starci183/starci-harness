@@ -19,6 +19,7 @@ import {
     type ReactElement,
     type ReactNode,
 } from "react"
+import { useKeepPlace } from "../../keepPlace.js"
 import { roomInPort, scrollPortOf } from "../../scrollPort.js"
 import { HeroXMark } from "../../leaf/Icon/heroicons.js"
 import { PaneSection } from "../PaneSection/index.js"
@@ -120,10 +121,16 @@ type PaneScrollProps =
     | {
         /** The pane is its own vertical scroll owner; it then needs an accessible name. */
         readonly scroll: true
+        /**
+         * The name this pane keeps its place under ("leads"). Someone who opens an item of it and comes back finds the list where they left it, in the same tab of the browser. One name
+         * for one list: a list filtered another way is another name. On a phone the page scrolls, not the pane, and the app's router keeps that place.
+         */
+        readonly keepPlace?: string
         readonly label: string
     }
     | {
         readonly scroll?: false
+        readonly keepPlace?: never
         /** Accessible name; a pane with a label is exposed as a region. */
         readonly label?: string
     }
@@ -178,7 +185,7 @@ type PaneCollapseProps =
         readonly onOpenChange?: never
     }
 
-export type PaneProps = PaneAreaProps & (PaneChatProps & { readonly scroll?: never; readonly label?: string } | PaneBandsProps & PaneScrollProps) & PaneCollapseProps
+export type PaneProps = PaneAreaProps & (PaneChatProps & { readonly scroll?: never; readonly keepPlace?: never; readonly label?: string } | PaneBandsProps & PaneScrollProps) & PaneCollapseProps
 
 const isDevelopment = process.env.NODE_ENV !== "production"
 
@@ -206,7 +213,8 @@ const usePaneRegistry = (area: string, inset: PaneInset, checks: boolean): PaneC
  * a divider) to its PaneSections, so dividers and scrollbars stay full-bleed. A pane takes no app class.
  */
 export const Pane = (props: PaneProps) => {
-    const { area, inset = "content", label, scroll = false, content: contentKind, children, footer, head } = props
+    const { area, inset = "content", label, scroll = false, keepPlace, content: contentKind, children, footer, head } = props
+    const place = useKeepPlace(keepPlace)
     const isChat = contentKind === "chat"
     const models = useContext(PaneModelsContext)
     const pane = usePaneRegistry(area, inset, !isChat)
@@ -250,6 +258,7 @@ export const Pane = (props: PaneProps) => {
     const body = scroll
         ? (
             <VerticalScrollRegionPart
+                ref={place}
                 aria-label={label}
                 className="starci-core-pane-scroll"
                 isScrollable
@@ -371,12 +380,25 @@ const paneHasTabStripHead = (pane: Element): boolean => {
 const paneHasHead = (pane: Element): boolean => {
     const first = pane.querySelector(".starci-core-pane-stack")?.firstElementChild
     if (first === null || first === undefined) return false
-    return first.tagName === "HEADER" || first.firstElementChild?.classList.contains("starci-core-pane-header") === true || paneHasTabStripHead(pane)
+    // A section that opens with a header and holds more than it is content, not a head: cutting it to the head's height would lose the rest.
+    const isHeaderAlone = first.firstElementChild?.classList.contains("starci-core-pane-header") === true && first.childElementCount === 1
+    return first.tagName === "HEADER" || isHeaderAlone || paneHasTabStripHead(pane)
 }
 
 /**
- * The shared head row (0.37.3) is decided per outermost grid: `row` when EVERY leaf pane (a pane that holds no PaneGrid) has a head, `lone` when only some do,
- * `none` when none does. CSS cannot ask "does every pane have a head" (no nested `:has`), so the grid writes the answer on its tracks and keeps it current.
+ * The panes that stand in a stack: another shown pane is above or below them and none is beside them. Read from the boxes, so it holds for every arrangement and for
+ * nested grids; the height of a head never changes the answer.
+ */
+const stackedPanes = (leaves: ReadonlyArray<Element>): ReadonlySet<Element> => {
+    const shown = leaves.map((pane) => ({ pane, box: pane.getBoundingClientRect() })).filter(({ box }) => box.width > 0 && box.height > 0)
+    return new Set(shown
+        .filter(({ pane, box }) => shown.length > 1 && !shown.some((other) => other.pane !== pane && other.box.top < box.bottom - 1 && other.box.bottom > box.top + 1))
+        .map(({ pane }) => pane))
+}
+
+/**
+ * The shared head row (0.37.3) is decided per outermost grid: `row` when EVERY leaf pane (a pane that holds no PaneGrid) has a head, `lone` when only some do or
+ * when a pane stands in a stack (its head then has no neighbour to be level with, `data-grammar-pane-head-size="own"`), `none` when none does. CSS cannot ask "does every pane have a head" (no nested `:has`), so the grid writes the answer on its tracks and keeps it current.
  */
 const useHeadRowMode = () => {
     const ref = useRef<HTMLDivElement>(null)
@@ -390,7 +412,12 @@ const useHeadRowMode = () => {
             // A head that ends in its own tab strip (split panes, each with its own head and tabs) is a sub-head taller than the row: no
             // shared row line can cross it, so every head of the grid then stands alone on its own line.
             const tabbed = leaves.some((pane) => paneHasHead(pane) && pane.querySelector(".starci-core-pane-stack > .starci-core-pane-section:first-child > .starci-core-tabs-frame") !== null)
-            const mode: PaneHeadRowMode = heads === 0 ? "none" : heads === leaves.length && !tabbed ? "row" : "lone"
+            const stacked = stackedPanes(leaves)
+            for (const pane of leaves) {
+                if (stacked.has(pane)) pane.setAttribute("data-grammar-pane-head-size", "own")
+                else pane.removeAttribute("data-grammar-pane-head-size")
+            }
+            const mode: PaneHeadRowMode = heads === 0 ? "none" : heads === leaves.length && !tabbed && stacked.size === 0 ? "row" : "lone"
             if (tracks.getAttribute("data-grammar-head-row") !== mode) tracks.setAttribute("data-grammar-head-row", mode)
             setHeadRowMode((previous) => (previous === mode ? previous : mode))
             // A row that holds a tab-strip head (note tabs, a side panel) is the strips' height, the touch size (0.64.55): every head of it, a PaneHeader too, is 44.
@@ -410,7 +437,7 @@ const useHeadRowMode = () => {
          * The head height grows with a head that wraps (0.64.66). Every head is `--_pane-head-size` tall and the grid's one divider stands at that
          * height, so a PaneHeader whose description wraps (a phone) crossed the line. A head is measured by its PaneHeader's own box, which stays natural
          * inside the fixed band: its height beyond the touch minimum is what the band lacks, and the tallest head sets one size for the whole row, so
-         * the heads and the divider stay level. Written on the tracks (nested grids inherit it); removed again when nothing wraps.
+         * the heads and the divider stay level. A head in a stack is out of it: it takes its own height and lends none. Written on the tracks (nested grids inherit it); removed again when nothing wraps.
          */
         const GROW = "--_pane-head-size"
         const grow = () => {
@@ -419,10 +446,16 @@ const useHeadRowMode = () => {
             for (const header of tracks.querySelectorAll<HTMLElement>(".starci-core-pane-header")) {
                 const band = header.parentElement
                 // only a head: the first band of a pane's stack, holding the PaneHeader as its first element
-                if (band === null || band.parentElement?.firstElementChild !== band || band.firstElementChild !== header) continue
+                if (band === null || band.parentElement?.firstElementChild !== band || band.firstElementChild !== header || (band.classList.contains("starci-core-pane-section") && header.nextElementSibling !== null)) continue
                 const isChat = band.classList.contains("starci-core-chat-frame-header")
                 if (isChat ? header.nextElementSibling !== null : !band.classList.contains("starci-core-pane-section")) continue
-                const extra = header.offsetHeight - (Number.parseFloat(getComputedStyle(header).minHeight) || 0)
+                if (band.closest('[data-grammar-pane-head-size="own"]') !== null) continue
+                // a pane squeezed to nothing breaks its head at every word and shows none of it
+                if (header.offsetWidth === 0) continue
+                const floor = Number.parseFloat(getComputedStyle(header).minHeight) || 0
+                // without the touch minimum the head is no bar (Core's read pane): its band is as tall as its words and lends nothing
+                if (floor === 0) continue
+                const extra = header.offsetHeight - floor
                 if (extra > 0.5 && (tallest === null || extra > tallest.extra)) tallest = { band, extra }
             }
             if (tallest === null) {
@@ -436,9 +469,14 @@ const useHeadRowMode = () => {
             const lacking = tallest.band.classList.contains("starci-core-chat-frame-header") ? 0 : tallest.extra
             if (baseSize > 0) tracks.style.setProperty(GROW, `${Math.ceil(baseSize + lacking)}px`)
         }
-        const resizes = new ResizeObserver(grow)
+        // The arrangement changes with the grid's width, so a new size asks again which panes are stacked before it measures the heads.
+        const resizes = new ResizeObserver(() => {
+            decide()
+            grow()
+        })
         const observeHeaders = () => {
             resizes.disconnect()
+            resizes.observe(tracks)
             for (const header of tracks.querySelectorAll(".starci-core-pane-header")) resizes.observe(header)
         }
         const refresh = () => {
@@ -476,7 +514,7 @@ const showsSurface = (pane: Element) => isSurface(pane) || [...pane.querySelecto
 
 /**
  * PANE-GRID-STACKED (0.37.14): CSS container queries pick the arrangement, but they cannot restyle the grid's own box, so the grid writes `data-grammar-pane-stacked="grow"`
- * on itself while it is narrower than the stacking breakpoint and holds no chat frame or footer; the stylesheet then lets the grid, its tracks and its panes grow with their content (the page scrolls once).
+ * on itself while it is narrower than the stacking breakpoint and holds no chat frame, nor a footer of a pane that stands alone; the stylesheet then lets the grid, its tracks and its panes grow with their content (the page scrolls once).
  */
 const useStackedMode = () => {
     const ref = useRef<HTMLElement>(null)
@@ -484,8 +522,9 @@ const useStackedMode = () => {
         const grid = ref.current
         if (grid === null) return undefined
         const decide = () => {
-            // A grid with a chat frame, a scrolling band or a pane footer keeps its bounded height: only those scroll inside their pane. A `Pane scroll` is no such band: stacked, it grows too and the page scrolls once.
-            const hasBounded = grid.querySelector('.starci-core-pane[data-grammar-pane-footer="true"], .starci-core-pane-section[data-grammar-pane-section-scroll="true"], .starci-core-chat-frame') !== null
+            // A grid with a chat frame or a scrolling band keeps its bounded height: only those scroll inside their pane. A `Pane scroll` is no such band: stacked, it grows too and the page scrolls once.
+            const hasBounded = grid.querySelector('.starci-core-pane-section[data-grammar-pane-section-scroll="true"], .starci-core-chat-frame') !== null
+            const hasFooter = grid.querySelector('.starci-core-pane[data-grammar-pane-footer="true"]') !== null
             // Between the stacking step and the wide step (768 to 1120) an arrangement that stacks panes in more than one row shared the
             // bounded height in equal shares (two panes at half height, a third row clipped): stacked panes take their natural height there too.
             const width = grid.getBoundingClientRect().width
@@ -494,7 +533,8 @@ const useStackedMode = () => {
             const areaRows = tracks === null ? [] : getComputedStyle(tracks).gridTemplateAreas.match(/"[^"]*"/g) ?? []
             const rowCount = tracks === null ? 1 : areaRows.length
             const stacksRows = width < WIDE_FROM_PX && rowCount > 1
-            const isGrowing = (width < STACKED_UNDER_PX || stacksRows) && !hasBounded
+            // So does a pane with a footer that stands alone. With another pane under it the foot would stand in the middle of the screen, so they grow and the foot sticks to the end of the screen.
+            const isGrowing = (width < STACKED_UNDER_PX || stacksRows) && !hasBounded && !(hasFooter && rowCount < 2)
             if (isGrowing) grid.setAttribute("data-grammar-pane-stacked", "grow")
             else grid.removeAttribute("data-grammar-pane-stacked")
             if (tracks === null) return

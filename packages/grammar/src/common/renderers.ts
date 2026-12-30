@@ -102,6 +102,7 @@ export { ChoiceCard, type ChoiceCardCell, type ChoiceCardOption, type ChoiceCard
 export { CHOICE_CARD_SHORT_MAX, choiceCardCellsOf, choiceCardMoveOf } from "../core/composite/ChoiceCard/cells.js"
 export { HorizontalScrollRegion, type HorizontalScrollRegionProps } from "../core/frame/HorizontalScrollRegion/index.js"
 export { VerticalScrollRegion, type VerticalScrollRegionProps } from "../core/frame/VerticalScrollRegion/index.js"
+export type { ErrorCode } from "../core/ErrorCodeLine.js"
 export type { ErrorData, ErrorReason } from "../core/loadingState.js"
 export { SurfaceCard, type SurfaceCardHighlightTone, type SurfaceCardProps, type SurfaceCardTone } from "../core/frame/SurfaceCard/index.js"
 export type {
@@ -119,7 +120,7 @@ export * from "./renderers-navigation.js"
 export * from "./renderers-shell.js"
 export * from "./renderers-vault.js"
 
-export { SchemaForm, emptyOf, isBlank, joinPath, kindOf, schemaFormMissing, sumOf, valueAt, withValueAt, type SchemaFormChoice, type SchemaFormDecision, type SchemaFormField, type SchemaFormKind, type SchemaFormLabels, type SchemaFormMark, type SchemaFormMeter, type SchemaFormPath, type SchemaFormProps, type SchemaFormUploadSlot, type SchemaFormValue } from "../core/frame/SchemaForm/index.js"
+export { SchemaForm, emptyOf, isBlank, joinPath, kindOf, schemaFormMissing, sumOf, valueAt, withValueAt, withoutItemAt, type SchemaFormChoice, type SchemaFormDecision, type SchemaFormField, type SchemaFormKind, type SchemaFormLabels, type SchemaFormMark, type SchemaFormMeter, type SchemaFormPath, type SchemaFormProps, type SchemaFormUnsaved, type SchemaFormUploadSlot, type SchemaFormValue } from "../core/frame/SchemaForm/index.js"
 export { ApprovalCard, type ApprovalCardLabels, type ApprovalCardProps } from "../core/frame/ApprovalCard/index.js"
 export { ConflictCard, type ConflictCardProps, type ConflictChoice, type ConflictSide } from "../core/frame/ConflictCard/index.js"
 export { ProductFrame, type ProductFrameProps } from "../core/frame/ProductFrame/index.js"

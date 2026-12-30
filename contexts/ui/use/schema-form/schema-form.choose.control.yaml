@@ -2,8 +2,12 @@ ask: How is a field of the schema drawn?
 answer: The first row that applies; the schema decides and no author picks a control.
 rows:
 - {row: choice, when: '`enum` or `oneOf`', then: '`Select` with the titles of `oneOf`'}
-- {row: rows, when: an array of objects, then: 'numbered rows with move, remove and an add button (`addLabel`, `maxItems` with its note)'}
-- {row: list, when: an array of strings, then: 'the same rows, one line each'}
+- {row: read, when: '`readOnly` on the field, since another hand fills it', then: 'its value in words, in the middle of the form; a list of short words as chips'}
+- {row: uploads, when: 'an array whose items have `format` `image` or `file`', then: 'one upload field that holds several (`isMany` of the slot), at most `maxItems`'}
+- {row: line, when: an array of objects of one text and one number, then: 'one line each: number, words, figure, remove; the names once over the first line, on a phone the words under the rest'}
+- {row: rows, when: an array of any other objects, then: 'a block each: its name and remove, its fields under them'}
+- {row: list, when: an array of strings, then: 'one line each: number, words, remove'}
+- {row: order, when: '`isReorderable`, since the order means something to the app', then: 'two arrows on each item of any of these lists; left out, none'}
 - {row: group, when: an object inside the object, then: a fieldset titled by the field}
 - {row: number, when: '`number` or `integer`', then: '`NumberField` without steppers, unit in the label'}
 - {row: switch, when: '`boolean`', then: '`Switch kind="compact"`'}

@@ -10,8 +10,9 @@ import { TIMED_OUT } from "../../shared/heavy/index.js"
 import type { RunResult } from "../../shared/heavy/index.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { installRoot, recoverAside, setAside } from "./detach.js"
+import { sweepTrash } from "../../shared/packages/install-trash.js"
 import { ownModules } from "../../shared/packages/install-cache.js"
-import { assertPrivate, npmPorts } from "./install.js"
+import { assertPrivate, heldLine, npmPorts } from "./install.js"
 import type { NpmPorts } from "./install.js"
 import { handedOn, outcomeOf } from "../../shared/outcome.js"
 import type { HandedOn } from "../../shared/outcome.js"
@@ -37,6 +38,7 @@ export const cleanInstall = async (given: { readonly root: string; readonly lane
         assertNotRemoving(root)
         if (recoverAside(root)) ports.say("an install that was killed here left the old node_modules aside: it is put back")
         assertPrivate(root)
+        await sweepTrash(root)
         const old = setAside(root, ownModules(root))
         let last: RunResult | null = null
         const npm: NpmRunner = async (args) => {
@@ -55,11 +57,7 @@ export const cleanInstall = async (given: { readonly root: string; readonly lane
             if (failed !== null && failed.state !== "passed") return { source: null, result: failed }
             throw error
         }
-        try {
-            old.discard()
-        } catch (error: unknown) {
-            ports.say(`the old node_modules is not all deleted yet (${error instanceof Error ? error.message : String(error)}); the next install here finishes it`)
-        }
+        for (const left of old.discard()) ports.say(heldLine(left))
         return { source, result: ended() }
     })
 }

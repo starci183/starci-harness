@@ -185,7 +185,7 @@
         margin-inline: auto;
         flex-direction: column;
         gap: var(--grammar-section-gap);
-        padding: var(--grammar-section-gap) var(--grammar-page-inset);
+        padding: var(--grammar-inset-open) var(--grammar-page-inset);
     }
 
     .starci-core-site-header-panel-intro {
@@ -230,7 +230,7 @@
         display: flex;
         min-inline-size: 0;
         align-items: flex-start;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-mark-gap);
         padding: var(--grammar-inline-gap);
     }
 
@@ -273,7 +273,7 @@
         align-items: center;
         justify-content: space-between;
         gap: var(--grammar-row-gap);
-        padding-block-start: var(--grammar-row-gap);
+        padding-block-start: var(--grammar-row-inset-block);
     }
 
     @media (prefers-reduced-motion: reduce) {

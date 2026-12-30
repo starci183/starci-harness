@@ -3,7 +3,7 @@ rows:
 - row: head
   when: a title or identity row in a shared grid row
   then: '`PaneSection align="center"` with a `PaneHeader` (`back` where a phone shows the pane alone, `headingLevel={1}` on the subject''s pane), ONE primary in `actions`,
-    further text commands `secondary`'
+    further text commands `secondary`, one that destroys with `tone: "danger"`: it waits behind the "..." at every width'
 - {row: fixed, when: 'a search, filter row, meter, composer or hint', then: 'one `PaneSection` per band, its children spaced by `gap`'}
 - row: list
   when: a list or table taking the rest and scrolling

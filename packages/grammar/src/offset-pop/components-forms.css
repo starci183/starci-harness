@@ -203,7 +203,7 @@
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Slider"] [data-grammar-slider-fill] {
         border-radius: var(--offset-pop-pill-radius) !important;
-        background: var(--accent) !important;
+        background: var(--_slider-fill, var(--accent)) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Slider"] [data-grammar-slider-thumb] {
         border: var(--offset-pop-outline-width) solid var(--foreground) !important;

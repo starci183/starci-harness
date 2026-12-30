@@ -1,20 +1,12 @@
-// The book of shapes: what an address means, what a place of the menu holds, what the menu counts, and the size of a picture.
+// The book of shapes: what an address means, what a place of the menu holds and what the menu counts.
 import assert from "node:assert/strict"
-import fs from "node:fs"
-import os from "node:os"
-import path from "node:path"
 import { test } from "node:test"
-import { addressOf, bottomPlaces, countsOf, defaultPlace, groupsIn, readAddress, sentences, settledOf, takenAtOf, walkOf } from "./book.ts"
-import { loadGallery, pngSize } from "./load.ts"
-import type { LoadedShapes } from "./load.ts"
-import { shapeStateOf } from "./shape.ts"
+import { addressOf, bottomPlaces, countsOf, defaultPlace, groupsIn, readAddress, sentences, settledOf, walkOf } from "./book.ts"
+import type { LoadedShapes } from "./shape.ts"
 
 const thing = (id: string, more: Partial<LoadedShapes> = {}): LoadedShapes => {
     const [folder = "", name = ""] = id.split("/")
-    return {
-        id, kind: folder.slice(0, -1) as LoadedShapes["kind"], name, title: name, source: null, with: [], component: name, select: null, area: "demo", app: null, at: null, data: null,
-        layout: [], shapes: [], considered: [], review: null, shots: [], status: "none", states: {}, pictures: {}, takenAt: null, ...more,
-    }
+    return { id, kind: folder.slice(0, -1) as LoadedShapes["kind"], name, folder: name, app: "web", title: name, area: "demo", at: null, layout: [], shapes: [], considered: [], review: null, status: "none", states: {}, ...more }
 }
 const THINGS = [
     thing("pages/Home"),
@@ -31,6 +23,7 @@ test("an address names a place, a thing or one shape of a thing, and reads back"
     assert.deepEqual(readAddress("area/alpha"), { place: { type: "area", area: "alpha" }, thing: null, shape: null })
     assert.deepEqual(readAddress("flows"), { place: { type: "flows" }, thing: null, shape: null })
     assert.deepEqual(readAddress("blocks/Alpha/empty"), { place: null, thing: "blocks/Alpha", shape: "empty" })
+    assert.deepEqual(readAddress("blocks/Alpha/confirm/open"), { place: null, thing: "blocks/Alpha", shape: "confirm/open" })
     assert.deepEqual(readAddress("status/nothing"), { place: null, thing: null, shape: null })
     for (const address of ["blocks", "status/stale", "area/alpha", "flows"]) assert.equal(addressOf(readAddress(address).place ?? { type: "flows" }), address)
 })
@@ -67,53 +60,12 @@ test("the bottom bar holds the first places and puts the rest behind one more", 
     assert.equal(bottomPlaces(["a"], ["a"]), null)
 })
 
-test("the closed findings are those the last round does not hold open", () => {
-    const open = { shape: "s", law: null, says: "still", verdict: "open" as const, why: null }
+test("the closed findings are those no longer open", () => {
+    const open = { shape: "s", law: null, fix: null, says: "still", verdict: "open" as const, why: null }
     const fixed = { ...open, says: "done", verdict: "fixed" as const }
-    const review = { builder: "a", reviewer: "b", rounds: 2, at: null, isWaiting: false, isForOwner: false, isOld: false, findings: [open, fixed], open: [open], shots: {} }
-    assert.deepEqual(settledOf(review), [fixed])
+    assert.deepEqual(settledOf({ by: "a", at: null, seen: ["s"], findings: [open, fixed], ask: null }), [fixed])
+    assert.deepEqual(settledOf({ by: "a", at: null, seen: ["s"], findings: null, ask: null }), [])
     assert.deepEqual(settledOf(null), [])
-})
-
-test("a picture has the size its file says, and the book says when the last was taken", () => {
-    const png = Buffer.alloc(24)
-    png.write("\x89PNG\r\n\x1a\n", 0, "latin1")
-    png.writeUInt32BE(13, 8)
-    png.write("IHDR", 12, "latin1")
-    png.writeUInt32BE(390, 16)
-    png.writeUInt32BE(68, 20)
-    assert.deepEqual(pngSize(png), { width: 390, height: 68 })
-    assert.equal(pngSize(Buffer.from("png")), null)
-    assert.equal(takenAtOf([thing("pages/A", { takenAt: 5 }), thing("pages/B", { takenAt: 9 }), thing("pages/C")]), 9)
-    assert.equal(takenAtOf([thing("pages/C")]), null)
-
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "gallery-book-"))
-    try {
-        const dir = path.join(root, "shapes", "pages", "Demo")
-        fs.mkdirSync(dir, { recursive: true })
-        fs.writeFileSync(path.join(dir, "shape.yaml"), "schema: 2\nshapes: { a: { widths: [390] } }\nreview: { builder: a, reviewer: b, rounds: [{ n: 1, at: 2026-12-22T18:35:44.000Z, shots: {}, findings: [] }] }\n")
-        fs.writeFileSync(path.join(dir, "a.390.png"), png)
-        const [demo] = loadGallery({ root, pages: "pages", canvas: "canvas" }).shapes
-        assert.deepEqual(demo?.pictures, { "a.390.png": { width: 390, height: 68 } })
-        assert.equal(demo.review?.at, "2026-12-22T18:35:44.000Z")
-        assert.ok((demo.takenAt ?? 0) > 0)
-    } finally {
-        fs.rmSync(root, { recursive: true, force: true })
-    }
-})
-
-test("each shape of a thing says where its own review stands", () => {
-    const fault = { shape: "open", law: null, says: "x", verdict: "open" as const, why: null }
-    const review = { builder: "a", reviewer: "b", rounds: 1, at: null, isWaiting: false, isForOwner: false, isOld: false, findings: [fault], open: [fault], shots: { "open.390": "1", "fine.390": "2", "moved.390": "3" } }
-    const state = (id: string, sha: string, more: Partial<typeof review> = {}) => shapeStateOf({ ...review, ...more }, id, { [`${id}.390`]: sha }, [`${id}.390`])
-    assert.equal(state("open", "1"), "open")
-    assert.equal(state("fine", "2"), "reviewed")
-    assert.equal(state("moved", "other"), "stale")
-    assert.equal(state("new", "4"), "none", "no round saw it")
-    assert.equal(state("fine", "2", { isWaiting: true }), "waiting")
-    assert.equal(state("open", "1", { isForOwner: true }), "owner")
-    assert.equal(state("fine", "2", { isForOwner: true }), "reviewed")
-    assert.equal(shapeStateOf(null, "open", {}, ["open.390"]), "none")
 })
 
 test("words put together end each sentence once", () => {

@@ -15,7 +15,7 @@ rows:
   - { when: "R146, each workspace declares what it imports", then: "Add the import to that workspace's `package.json`; the app root declares no workspace package." }
   - { when: "R270, documentation is true", then: "Correct or delete a cited path, script, verb, environment key or rule id that does not exist." }
   - { when: "R282, the repository stays small", then: "Keep assets inside the `be.assets` budget and allowlist; never track model weights or datasets." }
-  - { when: "R395, every app carries a screenshot gallery", then: "Apply what the check shows for `gallery/`; every route of the front end has a screen, or a reasoned exclusion in `gallery/routes.json` (`media/gallery`)." }
+  - { when: "R395, every app carries a screenshot gallery", then: "Apply what the check shows for the gallery; every block, page, layout and overlay stands in a record, and a gallery of screens has a screen or a reasoned exclusion for every route (`media/gallery`, `media/shape`)." }
   - { when: "R437, the brand sheet and the prompts of the AI images", then: "A prompt file records the version of the base it names, a subject, and a prompt that starts with the base, as the image drawer writes it (`media/brand`)." }
   - { when: "R314, navbar control size", then: "Use one control height and one icon size per region from the Grammar scale." }
   - { when: "R315, navbar order", then: "Order the cluster language, theme, notifications, account, each from the Grammar." }

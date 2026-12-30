@@ -131,7 +131,7 @@ export const TwoRows: Story = { render: () => <Scroller><ThreadsPage tabs /></Sc
 /** The same at 390: the dropdowns, chips and clear fold behind one "Lọc" button with the count of active filters; the tabs stay on the row. */
 export const TwoRowsPhone: Story = { render: () => <Scroller width={390}><ThreadsPage tabs /></Scroller> };
 
-/** Level 2 with no level 1 (NIVO /threads): the toolbar 12 under the description, the list 8 under it, no dead band above the tabs. */
+/** Level 2 with no level 1: the toolbar 16 under the description, the list 8 under it, no dead band above the tabs. */
 export const ToolbarWithoutViews: Story = { render: () => <Scroller><ThreadsPage tabs={false} /></Scroller> };
 
 /** A label that adds information sits on the tabs' row, left of them, split by a short vertical divider; never stacked above the tabs. */

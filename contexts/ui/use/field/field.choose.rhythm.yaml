@@ -4,6 +4,9 @@ rows:
 - row: field-2
   when: from a control to its help, error or counter
   then: '`--grammar-identity-gap`, by the control; the description of a group stands an inline gap from the label and from the options'
+- row: field-6
+  when: 'in a `Checkbox`, a `CheckboxGroup` or a plain `RadioGroup`, on a phone too'
+  then: 'an inline gap from the group''s label to the first words, `--grammar-identity-gap` from an option''s words to its sentence; words to words 32 on a desk, a control''s height on a phone, whose room for the finger lies round the words'
 - row: field-3
   when: from one field to the next
   then: '`--grammar-section-gap`, by the `Form`, the `Grid kind="form"`, the `Fieldset` or a `Stack gap="section"` of controls; never a gap or a margin on one field'

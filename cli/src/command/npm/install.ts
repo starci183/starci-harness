@@ -14,6 +14,8 @@ import { Refusal, UsageError } from "../../shared/errors.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import type { VerbContext } from "../../shared/verb.js"
 import { installRoot, recoverAside, setAside, sharedWith } from "./detach.js"
+import { sweepTrash } from "../../shared/packages/install-trash.js"
+import type { Left } from "../../shared/packages/install-trash.js"
 import { handedOn, outcomeOf } from "../../shared/outcome.js"
 import type { HandedOn } from "../../shared/outcome.js"
 
@@ -53,6 +55,9 @@ const exactPins = (dir: string, names: readonly string[]): string[] => {
     })
 }
 
+/** What an install says of an old copy it could not delete. */
+export const heldLine = (left: Left): string => `the old node_modules is not all deleted (${left.reason}): it waits in ${left.at}, outside the package, and a later install here deletes it`
+
 /** What an install did. */
 export interface Installed {
     readonly result: RunResult
@@ -83,6 +88,7 @@ export const installPackages = async (given: { readonly dir: string; readonly pa
         assertNotRemoving(root)
         if (recoverAside(root)) ports.say("an install that was killed here left the old node_modules aside: it is put back")
         assertPrivate(root)
+        await sweepTrash(root)
         const folders = ownModules(root)
         const detached = sharedWith(root, folders)
         const files = [join(dir, "package.json"), join(root, "package-lock.json"), join(root, "npm-shrinkwrap.json")].filter((file) => existsSync(file)).map((file) => ({ file, bytes: readFileSync(file) }))
@@ -99,11 +105,7 @@ export const installPackages = async (given: { readonly dir: string; readonly pa
                 return { result, saved: [], detached: detached ?? null }
             }
             const saved = exactPins(dir, packages.map(nameOf))
-            try {
-                old.discard()
-            } catch (error: unknown) {
-                ports.say(`the old node_modules is not all deleted yet (${error instanceof Error ? error.message : String(error)}); the next install here finishes it`)
-            }
+            for (const left of old.discard()) ports.say(heldLine(left))
             return { result, saved, detached: detached ?? null }
         } catch (error: unknown) {
             undo()

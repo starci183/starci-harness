@@ -3,7 +3,7 @@
 import { FieldSkeletonScope } from "../Field/index.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { Slider as HeroSlider } from "@heroui/react"
-import { useId, useState } from "react"
+import { useId, useLayoutEffect, useRef, useState } from "react"
 import { FieldLabel, StaticFieldError, fieldStateAttributes, isFieldInvalid, type FieldControlProps } from "../Field/index.js"
 import type { NoChildren } from "../../tier.js"
 
@@ -23,12 +23,25 @@ export type SliderProps = NoChildren & FieldControlProps & {
     readonly maxValue?: number
     readonly step?: number
     readonly formatOptions?: Intl.NumberFormatOptions
+    /** What the value reads as, where a bare number says nothing ("02:14 / 06:42"): it stands in the number's place and a screen reader says it. For one value, not a range. */
+    readonly valueText?: string
+    /** The colour of the part before the thumb. `foreground` spends no accent: a slider beside the one main act of a page, a recording that is played. Default `accent`. */
+    readonly tone?: "accent" | "foreground"
     /** Accessible name per thumb for a range, e.g. minimum and maximum. */
     readonly thumbLabels?: ReadonlyArray<string>
     readonly orientation?: "horizontal" | "vertical"
 }
 
 const toVendor = (value: SliderValue): number | Array<number> => (typeof value === "number" ? value : [...value])
+
+/** The vendor writes the number in the thumb's spoken value; the words take its place after each of its renders. */
+const SpokenValue = ({ text }: { readonly text: string }) => {
+    const mark = useRef<HTMLSpanElement | null>(null)
+    useLayoutEffect(() => {
+        mark.current?.parentElement?.querySelector("input")?.setAttribute("aria-valuetext", text)
+    })
+    return <span ref={mark} hidden />
+}
 
 /*
  * Consumer hooks: `starci-core-slider-track`, `starci-core-slider-fill` name HeroUI parts whose
@@ -51,6 +64,8 @@ const SliderControl = ({
     maxValue = 100,
     step,
     formatOptions,
+    valueText,
+    tone = "accent",
     thumbLabels,
     orientation = "horizontal",
     label,
@@ -79,6 +94,7 @@ const SliderControl = ({
             data-tier="leaf"
             data-component="Slider"
             data-grammar-orientation={orientation}
+            data-grammar-slider-tone={tone}
             className="starci-core-field starci-core-slider"
             {...fieldStateAttributes({ isInvalid: invalid, isDisabled, isReadOnly, isRequired })}
             {...(isDisabled === true ? { isDisabled: true } : {})}
@@ -97,7 +113,7 @@ const SliderControl = ({
         >
             <div className="starci-core-slider-header">
                 <FieldLabel isHidden={isLabelHidden} isRequired={isRequired}>{label}</FieldLabel>
-                <HeroSlider.Output className="starci-core-slider-output" />
+                <HeroSlider.Output className="starci-core-slider-output">{valueText}</HeroSlider.Output>
             </div>
             <HeroSlider.Track className="starci-core-slider-track" data-grammar-field-control="true">
                 {({ state }) => (
@@ -115,6 +131,7 @@ const SliderControl = ({
                                 {...(errorId === undefined ? {} : { "aria-errormessage": errorId })}
                             />
                         ))}
+                        {valueText === undefined ? null : <SpokenValue text={valueText} />}
                     </>
                 )}
             </HeroSlider.Track>

@@ -1,4 +1,4 @@
 ask: Which space changes with the width of the window?
-answer: The gutter of the page and the gap between the cards of a page. A surface, a pane and a side at a divider keep one value at every width.
+answer: The gutter of the page, the gap between the cards of a page, and the inset of a pane, which follows whether another pane stands beside it. A surface keeps one value at every width.
 held: [review]
 see: [grammar/rule/space/space.inset]

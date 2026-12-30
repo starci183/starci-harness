@@ -7,7 +7,8 @@ import { BellGlyph, BookGlyph, HomeGlyph, Matrix, State, UserGlyph, familyScope,
 /**
  * The one empty state: a centred stack of media, title, description and actions (one primary, at most one secondary). The media follows the
  * scope of the state: an in-page state (`scope="region"`, the default) wears an icon on a soft brand-tone circle; a page-level state
- * (`scope="page"`: first visit, empty page, paywall, 404, 500) wears a decorative illustration, 160px at 1440 and 120px below 48rem.
+ * (`scope="page"`: first visit, empty page, paywall) an icon too. Only the 404, and the 500 that took the app's whole frame, wear a decorative
+ * illustration, 160px at 1440 and 120px below 48rem.
  */
 const meta: Meta = { title: 'Media/Empty state', parameters: { layout: 'padded' } };
 export default meta;
@@ -27,7 +28,7 @@ export const RegionState: Story = {
   ),
 };
 
-/** A page-level state: the illustration (a statics key) over the title, the description and the actions. */
+/** A page-level state: the subject's icon over the title, the description and the actions. */
 export const PageState: Story = {
   parameters: { layout: 'fullscreen' },
   render: () => (
@@ -45,7 +46,7 @@ export const PageState: Story = {
   ),
 };
 
-/** A page-level state with no art falls back to the icon; a failed illustration keeps the stack and the actions. */
+/** The two system pages whose picture does not come: the icon of the reason stands in its place, for a file that fails and for a key nothing resolves. */
 export const PageStateWithoutArt: Story = {
   parameters: { grammar: { catalog: true } },
   render: () => (
@@ -53,7 +54,13 @@ export const PageStateWithoutArt: Story = {
       <State label="scope page, an icon" direction="column">
         <G.EmptyNotice scope="page" message="This page could not be found" description="Check the address, or go back." media={{ icon: BookGlyph }} actionLabel="Back to the home page" actionHref="/" />
       </State>
-      <State label="scope page, illustration that fails to load" direction="column">
+      <State label="404, the picture fails to load: the missing mark" direction="column">
+        <G.EmptyNotice scope="page" message="Page not found" description="The address you opened does not exist or has moved." media={{ systemPage: 'not-found', illustration: { src: '/media/missing.svg' } }} actionLabel="Back to the home page" actionHref="/" />
+      </State>
+      <State label="500, a statics key with no provider above it: the failed mark" direction="column">
+        <G.EmptyNotice scope="page" message="Something went wrong" description="Try again in a moment." media={{ systemPage: 'server-error', illustration: { staticsKey: 'missing.svg' } }} actionLabel="Back to the home page" actionHref="/" secondary={{ label: 'Try again', onPress: noop }} />
+      </State>
+      <State label="500, the picture fails to load: the failed mark" direction="column">
         <G.EmptyNotice scope="page" message="Something went wrong" description="Try again in a moment." media={{ systemPage: 'server-error', illustration: { src: '/media/missing.svg' } }} actionLabel="Back to the home page" actionHref="/" secondary={{ label: 'Try again', onPress: noop }} />
       </State>
     </Matrix>
@@ -70,7 +77,7 @@ export const NotFoundPage: Story = {
   ),
 };
 
-/** The server-error page every web app carries (gallery screen errors/server-error): home as the primary, retry as the secondary. */
+/** The last failure (gallery screen errors/server-error): the whole app is gone, its frame too. The one failure with a picture; home as the primary, retry as the secondary. */
 export const ServerErrorPage: Story = {
   parameters: { layout: 'fullscreen' },
   render: () => (
@@ -177,6 +184,31 @@ export const PageEmptyStateCentred: Story = {
             actionLabel="Add lead"
             onAction={noop}
             secondary={{ label: 'Connect a channel', href: '#connect' }}
+          />
+        </G.Page>
+      )}
+    />
+  ),
+};
+
+/** One page that failed while the frame round it still stands (a route's error boundary): the icon of the reason, retry and the way home, never the picture of a system page. */
+export const PageFailedInsideFrame: Story = {
+  name: 'Page failed inside the app frame',
+  parameters: { layout: 'fullscreen', grammar: { bleed: true } },
+  render: (_, { globals }) => (
+    <CentredShell
+      globals={globals}
+      page={(
+        <G.Page header={{ title: 'Leads' }}>
+          <G.EmptyNotice
+            scope="page"
+            isError
+            reason="failed"
+            message="This page could not be shown"
+            description="The rest of the app still works. Try again, or go back to the home page."
+            actionLabel="Try again"
+            onAction={noop}
+            secondary={{ label: 'Back to the home page', href: '/' }}
           />
         </G.Page>
       )}
@@ -362,6 +394,23 @@ export const ReadFailedByReason: Story = {
       <State label="forbidden" direction="column"><G.EmptyNotice isError reason="forbidden" message="You cannot see this list" description="Ask the workspace owner for access." /></State>
       <State label="missing" direction="column"><G.EmptyNotice isError reason="missing" message="This lead no longer exists" secondary={{ label: 'Back to leads', href: '#leads' }} /></State>
     </Matrix>
+  ),
+};
+
+/** A page that failed, with the code a person gives when they ask for help: the last line under the buttons, copied by its icon. */
+export const FailedPageWithCode: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: () => (
+    <G.EmptyNotice
+      scope="page"
+      isError
+      message="This page did not open"
+      description="Your data is safe."
+      actionLabel="Try again"
+      onAction={noop}
+      secondary={{ label: 'Back to the home page', href: '/' }}
+      code={{ label: 'Error code', value: '4F9A-2C1B', copyLabel: 'Copy the error code', copiedLabel: 'Copied', copyErrorLabel: 'The code was not copied' }}
+    />
   ),
 };
 

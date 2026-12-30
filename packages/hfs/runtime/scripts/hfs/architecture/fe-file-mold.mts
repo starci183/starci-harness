@@ -2,12 +2,12 @@ import { allowsFile } from '../allows.mjs';
 import type { Expression, Node, SourceFile } from 'typescript';
 import type { ArchitectureConfig, TypeScriptApi } from './config.mjs';
 import { bare } from './mold-core.mjs';
-import { belowRoot, fileCheck, inSlot, isComponentFile, placeOf, type FeFile } from './mold-fe.mjs';
+import { belowRoot, fileCheck, inSlot, isComponentFile, placeOf, referencesOf, type FeFile } from './mold-fe.mjs';
 
 /**
  * R91 `fe-file-mold` (FE_SOURCE_FORM), the mold of a front-end component, surface and route file: what a surface folder holds,
- * what never lives in the component tree, which side a layer sits on, what the route tree holds and the names a folder and a
- * route slot fix.
+ * what never lives in the component tree, which side a layer sits on, what the route tree holds, the names a folder and a
+ * route slot fix, and that no code imports a shape record or its data.
  */
 export const FE_FILE_MOLD_RULE_IDS = ['FE_SOURCE_FORM'];
 
@@ -154,6 +154,9 @@ function tierMarker(ts: TypeScriptApi, file: FeFile, report: (node: Node | null,
   }
 }
 
+/** A specifier that names a shape record or its data (contexts/media/shape/record.yaml), whatever way it is written. */
+const SHAPE_FILE_SPECIFIER = /(?:^|\/)shape\.(?:json|yaml)(?:\?.*)?$/u;
+
 const mold = (judge: Parameters<typeof fileCheck>[1]) => fileCheck(FE_FILE_MOLD_RULE_IDS[0] as string, judge);
 const said = (report: (node: Node | null, message: string) => void, message: string | null): void => { if (message !== null) report(null, message); };
 
@@ -163,6 +166,11 @@ export const checkFeTierSide = mold(({ config }, file, report) => said(report, s
 export const checkFeRouteTree = mold(({ config }, file, report) => said(report, routeTree(config, file)));
 export const checkFeFolderExport = mold(({ ts }, file, report) => said(report, folderExport(ts, file)));
 export const checkFeTierMarker = mold(({ ts }, file, report) => tierMarker(ts, file, report));
+export const checkFeShapeImport = mold(({ ts }, file, report) => {
+  for (const { value, node } of referencesOf(ts, file.sourceFile, file)) {
+    if (SHAPE_FILE_SPECIFIER.test(value)) report(node, `\`${value}\` is a shape record or its sample data: the gallery alone reads \`shape.yaml\` and \`shape.json\`, so nothing of them reaches the build of the app (contexts/media/shape/record.yaml). Write the value the code needs in the code, or move a shared one to \`modules/\`.`);
+  }
+});
 export const checkFeRouteSlotName = mold(({ ts }, file, report) => {
   const expected = inSlot(file, 'fe.route') ? ROUTE_SLOT_NAME[String(file.role)] : undefined;
   if (!expected) return;

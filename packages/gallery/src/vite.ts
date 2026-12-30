@@ -1,4 +1,4 @@
-// The Vite side of the gallery: an app's whole gallery is one config file, `export default defineGallery({ app, locale, allowedHosts })`. The plugin reads the pages, the
+// The Vite side of the gallery of screens: `export default defineGallery({ app, locale, allowedHosts })`. The gallery by shape is run by `starci test gallery`. The plugin reads the pages, the
 // flows and the design canvas at build and dev time, serves the shots and the canvas frames, and mounts the gallery app that this
 // package compiles.
 import fs from "node:fs"
@@ -11,7 +11,6 @@ import { loadGallery, watchedPaths } from "./load.ts"
 import type { Loaded } from "./load.ts"
 import { buildModel } from "./model.ts"
 import { publicCut } from "./public.ts"
-import { SHAPES_DIR, shapeShot } from "./shape.ts"
 
 export interface GalleryOptions {
     /** The app's name, shown in the title and the top bar. */
@@ -24,10 +23,8 @@ export interface GalleryOptions {
     readonly canvas?: string
     /** The base URL of the dev app: a screen with a static route gets an "open on dev" link to `<devUrl><route>`. Omit when the app declares none. */
     readonly devUrl?: string
-    /** The public hosts (the dev tunnel's gallery host) that get the BUILT gallery, by `vite preview`: pictures and names, and the reviews when `publicReviews` says so. The live server answers localhost only. Default none. */
+    /** The public hosts (the dev tunnel's gallery host) that get the BUILT gallery, by `vite preview`: pictures and names. The live server answers localhost only. Default none. */
     readonly allowedHosts?: readonly string[]
-    /** Whether a built gallery keeps what the reviews say: the notes beside a picture, the badges and the statuses of the menu. No route, source, sample, design frame or dev address with it. Default false. */
-    readonly publicReviews?: boolean
 }
 
 const VIRTUAL_DATA = "virtual:starci-gallery/data"
@@ -39,16 +36,15 @@ const MIME: Readonly<Record<string, string>> = { ".png": "image/png", ".html": "
 export function gallery(options: GalleryOptions): Plugin {
     let root = process.cwd()
     let loaded: Loaded | null = null
-    // a build is what an address serves: pictures and names, with the reviews only when the app asks. `vite build --mode full` keeps everything, for a copy that only its owner opens.
+    // a build is what an address serves: pictures and names. `vite build --mode full` keeps everything, for a copy that only its owner opens.
     let isPublic = false
     const settings = () => ({ root, pages: options.pages ?? "pages", canvas: options.canvas ?? "../.starcistacks/canvas" })
     const current = (): Loaded => (loaded ??= loadGallery(settings()))
     const shotPath = (id: string, width: string): string => path.resolve(root, settings().pages, ...id.split("/"), `${width}.png`)
     const data = (): string => {
-        const { raw, shapes } = current()
-        const model = buildModel(raw)
-        const shown = isPublic ? { devUrl: null, ...publicCut(model, current(), options.publicReviews === true) } : { devUrl: options.devUrl ?? null, model, shapes }
-        const json = JSON.stringify({ app: options.app, locale: galleryLocale(options.locale), showsReviews: !isPublic || options.publicReviews === true, ...shown }, (key, value: unknown) => (key === "noteMarkdown" ? undefined : value))
+        const model = buildModel(current().raw)
+        const shown = isPublic ? { devUrl: null, model: publicCut(model) } : { devUrl: options.devUrl ?? null, model }
+        const json = JSON.stringify({ app: options.app, locale: galleryLocale(options.locale), showsReviews: false, ...shown, shapes: [] }, (key, value: unknown) => (key === "noteMarkdown" ? undefined : value))
         return `export default ${json}`
     }
     const asset = (url: string): { body: Buffer | string; type: string } | null => {
@@ -60,14 +56,6 @@ export function gallery(options: GalleryOptions): Plugin {
         const shot = /^\/__shots\/([^/]+)\/([^/]+)\/(1440|390)\.png$/u.exec(url)
         if (shot?.[1] !== undefined && shot[2] !== undefined && shot[3] !== undefined) {
             const file = shotPath(`${shot[1]}/${shot[2]}`, shot[3])
-            return fs.existsSync(file) ? { body: fs.readFileSync(file), type: MIME[".png"] ?? "" } : null
-        }
-        const shape = /^\/__shapes\/([^/]+\/[^/]+)\/([^/]+\.png)$/u.exec(url)
-        const known = shape === null ? undefined : current().shapes.find((one) => one.id === shape[1])
-        const name = shape?.[2]
-        // asked of the disk each time: a picture taken while the server runs shows on the next reload
-        if (known !== undefined && name !== undefined && known.shapes.some((one) => name === shapeShot(one.id, "1440", false) || name === shapeShot(one.id, "390", false))) {
-            const file = path.resolve(root, SHAPES_DIR, ...known.id.split("/"), name)
             return fs.existsSync(file) ? { body: fs.readFileSync(file), type: MIME[".png"] ?? "" } : null
         }
         return null
@@ -107,16 +95,13 @@ export function gallery(options: GalleryOptions): Plugin {
             })
         },
         generateBundle() {
-            const { raw, frames, frameCss, shapes } = current()
+            const { raw, frames, frameCss } = current()
             if (!isPublic) {
                 this.emitFile({ type: "asset", fileName: "__frames/frames.css", source: frameCss })
                 for (const frame of frames) this.emitFile({ type: "asset", fileName: `__frames/${frame.file}`, source: frame.html })
             }
-            for (const [id, screen] of isPublic && shapes.length > 0 ? [] : Object.entries(raw.screens)) {
+            for (const [id, screen] of Object.entries(raw.screens)) {
                 for (const width of screen.shots) this.emitFile({ type: "asset", fileName: `__shots/${id}/${width}.png`, source: fs.readFileSync(shotPath(id, width)) })
-            }
-            for (const thing of shapes) {
-                for (const shot of thing.shots) this.emitFile({ type: "asset", fileName: `__shapes/${thing.id}/${shot}`, source: fs.readFileSync(path.resolve(root, SHAPES_DIR, ...thing.id.split("/"), shot)) })
             }
         },
     }
@@ -125,7 +110,7 @@ export function gallery(options: GalleryOptions): Plugin {
 /**
  * The whole Vite config of an app's gallery: the plugin, Tailwind for the Grammar's stylesheet, and the dev server the stack expects (the IPv4 loopback, contexts/media/gallery/port.yaml;
  * the shots are many and copied in bulk, so the PNGs are not watched: reload the page after adding some). The live server reads files off the disk, so it answers localhost only (and `/@fs/` serves the gallery folder and this package, never the app's
- * source); a public host gets the built gallery from `vite preview`, a folder of pictures and names (with the reviews when `publicReviews` says so).
+ * source); a public host gets the built gallery from `vite preview`, a folder of pictures and names.
  */
 export function defineGallery(options: GalleryOptions): UserConfig {
     return {

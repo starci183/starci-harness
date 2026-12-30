@@ -441,6 +441,7 @@ const VideoInner = ({
                             maxValue={duration > 0 ? duration : 100}
                             step={0.1}
                             value={duration > 0 ? currentTime : 0}
+                            valueText={`${formatVideoTime(currentTime)} / ${formatVideoTime(duration)}`}
                             isDisabled={failed || duration <= 0}
                             onValueChange={handleSliderChange}
                         />

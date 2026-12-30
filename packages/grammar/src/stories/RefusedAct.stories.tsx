@@ -13,7 +13,7 @@ export default meta
 type Story = StoryObj
 
 const formLabels: G.SchemaFormLabels = {
-    edited: "Edited", writing: "Writing", missing: "Required", proposes: "New proposal", current: "Now", suggested: "Proposed", accept: "Accept", reject: "Skip",
+    edited: "Edited", writing: "Writing", missing: "Required", proposes: "New proposal", accept: "Accept", reject: "Skip",
     remove: (item) => `Remove ${item}`, moveUp: (item) => `Move ${item} up`, moveDown: (item) => `Move ${item} down`, atMost: (max) => `At most ${String(max)}`,
     uploadPrompt: "Choose a file", empty: "Not set",
 }

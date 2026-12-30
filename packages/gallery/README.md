@@ -8,15 +8,14 @@ design canvas (`.starcistacks/canvas`: `design.json` and the fragments of `pages
 // gallery/vite.config.js (managed by its template)
 import { defineGallery } from "@starci/gallery/vite"
 
-export default defineGallery({ app: "starci-next", locale: "vi", allowedHosts: [], publicReviews: false })
+export default defineGallery({ app: "shop", locale: "vi", allowedHosts: [] })
 ```
 
 | option | meaning |
 |---|---|
 | `app` | the app's name (title and top bar) |
 | `locale` | the app's default locale; `vi` and `en` have a table, any other reads `en` |
-| `allowedHosts` | the public hosts that get the built gallery from `vite preview`: pictures and names, and the reviews only with `publicReviews` (`vite build --mode full` keeps everything, for its owner). The live server answers localhost only |
-| `publicReviews` | `true` keeps in a normal `vite build` what the reviews say: the notes beside a thing, the badges, the statuses of the menu, why it is drawn so. Routes, source paths, samples, design frames and `devUrl` stay out. Default `false` |
+| `allowedHosts` | the public hosts that get the built gallery from `vite preview`: pictures and names (`vite build --mode full` keeps everything, for its owner). The live server answers localhost only |
 | `devUrl` | the base URL of the dev app: a screen with a static route gets "Mở trên dev" |
 | `pages` | the pages folder, default `pages` |
 | `canvas` | the canvas folder, default `../.starcistacks/canvas` |
@@ -34,21 +33,48 @@ export default defineGallery({ app: "starci-next", locale: "vi", allowedHosts: [
 - The explanation: the screen's `screen.yaml` (sections, the options considered and the UI audit table) (or the note of its canvas fragment when it has no folder yet), the overview as rows, each region with
   its `Vì sao`, `Luật` and `Grammar` lines, the flags `CHƯA RÕ` and `SAI`.
 
-## The gallery by shape
+## The gallery by shape: drawn live from the code
 
-An app that keeps `gallery/shapes/` ([media/shape/record](../../contexts/media/shape/record.yaml)) gets the book of shapes (`#/shapes`): its pages, blocks, overlays and layouts, one record
-`gallery/shapes/<kind>s/<Name>/shape.yaml` each. It follows the system's light or dark.
+The states of an app's components ([media/shape/record](../../contexts/media/shape/record.yaml): `shape.yaml` and `shape.json` beside each component under
+`fe/`) are no pictures. The book draws every shape in a frame from the app's own code, with the sample's answers, without a server or an API of the app.
+It lives in `fe/gallery/`, whose `package.json` names this package as its only dependency:
 
-- The menu is the filter: the kinds, the statuses of the reviews and the areas, each with its count; the flow map and the screens keep an entry when the app has them. On a phone a bottom bar holds the first three kinds and the faults, and "more" the rest. The search looks through every thing.
-- The wall of a place: every thing as its cover, whole in a 4:3 field, with its area, its number of shapes and where its review stands.
-- A thing: all its shapes at once, small, at the width chosen (desktop or phone); beside them what its review found ([media/shape/review](../../contexts/media/shape/review.yaml)) and why it is drawn so. A press opens one shape large, never blown up past its own size, with the arrows to the next (also the arrow keys), Escape to close, and the open finding under it.
-- Every place, thing and shape has an address: `#/shapes/<kind>s/<Name>/<shape>`.
+| command | what it does |
+|---|---|
+| `starci test gallery build` | writes the static book to `fe/gallery/dist`, reviews left out, and lists what cannot be drawn |
+| `starci test gallery dev --port <port> [--allow-host <host>]...` | builds, then serves the folder on this computer and to the named hosts |
+| `starci test gallery live --port <port>` | follows the code as it changes; 127.0.0.1 only |
 
-Loading is no shape, so no skeleton is shown.
-`starci test shoot --shapes <list>` takes the pictures, against the web server that already runs. The list is `all`, or `<kind>s`, `<kind>s/<Name>` and `<kind>s/<Name>/<shape>` with commas between.
-It starts this package's module `@starci/gallery/shooter-cli`; the package declares no command of its own. The pictures come from the samples in `gallery/data/` (or the screens of a gallery that still has them): a block is cut out by the name of its component (a development
-build keeps the names) or by `select`, a layout is the window with its `main` masked, a page is its `main` (or `select`) to its end, without the layout round it, an overlay is the box of the dialog, menu or list its `actions` open, without what it covers.
-`--skeletons` beside `--shapes` shoots the skeletons instead, to compare each with the shape it borrows.
+```ts
+// fe/gallery/gallery.config.ts: only what the tree cannot say
+import { defineGallery } from "@starci/gallery"
+
+export default defineGallery({ title: "Shop", locale: "vi", timeZone: "Europe/Paris" })
+```
+
+| field | meaning |
+|---|---|
+| `title`, `locale` | the product's name and the one language the book is drawn in |
+| `timeZone` | the zone of the frames |
+| `publicReviews` | `true` keeps the notes, the statuses and why a thing is drawn so in the built folder; default `false`. `live` always shows them. Source paths, routes and dev addresses stay out either way |
+| `env` | public values that change what is drawn; every other `NEXT_PUBLIC_*` answers nothing |
+| `user` | who is signed in for the samples |
+| `apps.<app>.words` | a module of `fe/gallery/` whose default export is the messages, where the app joins its message files in code |
+| `apps.<app>.providers` | a module exporting `Providers`, where the stack is not `src/app/[locale]/providers.tsx`; `./` means from `fe/gallery/` |
+
+**What a frame answers.** `fe/gallery/shared/answers.json` (`{ "<operation or /path>": <answer> }`) lies under every shape; the record's `shared`, the shape's
+`mock` and then its `patch` lie over it. Nothing is taken from another record. An answer nobody gives is a warning on the shape; an event stream stays open and
+silent; no request leaves the frame. A path key is `/<path>` or `<METHOD> /<path>`, a regular expression over the whole path.
+
+**What a shape holds.** A page is what the page itself draws; a layout is the window with a striped place for its page; a block is itself with a small margin; an
+overlay is itself alone.
+
+**The book.** The menu filters by kind, review status and area; the wall shows each thing by its first shape; a thing shows all its shapes small, one of them
+large, where it can be pressed and scrolled, with what the review found. `#/sheet?things=<Name>,...` lays every shape of the named things on one page, 390 beside
+1440. Frames are made near the window, a few at once.
+
+A public build holds no schema, no path of the computer, no source map and no environment value. The faces of `next/font/google` are fetched once into
+`fe/gallery/node_modules/.cache` and served from the folder.
 
 ## Pictures of a draft
 

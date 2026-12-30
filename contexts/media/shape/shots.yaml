@@ -1,11 +1,13 @@
-ask: How are the pictures of a shape taken?
+ask: What does the gallery draw of a shape?
 answer: >-
-  The shooter of `@starci/gallery`, told to take shapes (`--shapes`), writes `<shape>.<width>.png` beside the record, git-ignored. A picture shows what
-  the own code of the thing draws and nothing round it (`rows`). `--skeletons` writes `<shape>.loading.<width>.png`, for the skeleton check only. The gallery's Shape view shows them with the
-  review.
+  Every shape, live from the code of the thing with its data (`media/shape/data`); no picture of a shape is taken or kept, so a changed style shows at once. A frame
+  holds what the own code of the thing draws and nothing round it (`rows`), at 1440 or 390, brought into its state by the actions of its data, on the clock its
+  data fixes, light and without motion. The sheet (`/#/sheet?things=...`) lays all shapes of the named things on one page, 390 beside 1440.
 rows:
-  - { when: a page, then: "its `main` to its end, as wide as its layout leaves it; no top bar, menu or bottom bar, for those are the picture of the layout" }
-  - { when: a layout, then: "the window, with what stands inside it masked by stripes" }
-  - { when: a block, then: "its own box with a small margin of the ground it lies on" }
-  - { when: "an overlay", then: "its own box from head to foot, without the page it covers" }
-  - { when: "a picture shows more than that", then: "it is taken again before its look is judged" }
+  - { when: a page, then: "what the page itself draws, at the width it has inside its layout; no top bar, menu or bottom bar, for those are the layout" }
+  - { when: a layout, then: "the window, with a striped place where the page stands" }
+  - { when: a block, then: "its own box with a small margin" }
+  - { when: an overlay, then: "itself alone, from head to foot, nothing behind" }
+  - { when: a shape that cannot be drawn, then: "its frame says so in words, the error stands in the console and the build lists it; never a blank frame" }
+held: ["packages/gallery/src/app", review]
+see: [media/gallery/built-or-live]

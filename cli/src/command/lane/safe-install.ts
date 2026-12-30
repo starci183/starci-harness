@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs"
 import { join } from "node:path"
 import { Refusal } from "../../shared/errors.js"
+import { discardCopy } from "../../shared/packages/install-trash.js"
 
 /**
  * The in-place install of `lane pull`, which never leaves a half-wiped `node_modules`. A sync builds first in a staging worktree of the whole tree and
@@ -10,15 +11,13 @@ import { Refusal } from "../../shared/errors.js"
  *     Windows a rename of a folder whose file a process loaded fails at once, before anything is deleted; one bounded retry follows a
  *     short pause (a process that was just ended may still be letting go of its files);
  *  2. npm ci installs into the emptied places;
- *  3. on failure what it wrote is removed and every copy is moved back; on success the copies are renamed to a trash name and removed.
+ *  3. on failure what it wrote is removed and every copy is moved back; on success the copies go to the trash outside every package and are deleted there
+ *     (shared/packages/install-trash.ts), so a file a process holds keeps no copy inside a package.
  * A copy left aside by a sync that died halfway is the last whole install: the next sync moves it back before it installs again.
  */
 
 /** The suffix of a `node_modules` moved aside while an install runs. */
 export const ASIDE = ".starci-aside"
-
-/** The suffix of an old copy being removed after a swap; never moved back. */
-const TRASH = ".starci-trash-"
 
 /** The filesystem seam of an install (renames and removals), real by default and replaced by the specs. */
 export interface InstallFs {
@@ -141,12 +140,7 @@ export const installWithCopyAside = async (root: string, install: () => Promise<
         throw error
     }
     for (const place of aside.moved) {
-        const trash = `${place}${TRASH}${String(Date.now())}`
-        try {
-            fs.rename(`${place}${ASIDE}`, trash)
-            fs.remove(trash)
-        } catch (error) {
-            say(`the old copy ${place}${ASIDE} could not be removed (${codeOf(error)}); remove it by hand`)
-        }
+        const left = discardCopy(root, `${place}${ASIDE}`, fs)
+        if (left !== undefined) say(`the old copy of ${place} could not be removed (${left.reason}): it waits in ${left.at}, and a later sync deletes it`)
     }
 }

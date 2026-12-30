@@ -24,13 +24,14 @@ type GlobalErrorNoticeProps = {
 
 /**
  * The last-resort failure: the whole document, drawn here because this boundary replaces the layout that would have drawn it. The page inside it is the
- * app's one error page, `ErrorNotice`, so the last-resort failure and a render failure show the same page (R447).
+ * app's one error page, `ErrorNotice` (R447), told that the frame is gone: only here it wears the server-error picture.
  */
 export const GlobalErrorNotice = (props: GlobalErrorNoticeProps) => (
     <html lang={props.lang}>
         <body className={bodyClassName(props.fontClass)}>
             <GrammarRoot>
                 <ErrorNotice
+                    isFrameGone
                     title={props.words.title}
                     description={props.words.description}
                     homeLabel={props.words.home}

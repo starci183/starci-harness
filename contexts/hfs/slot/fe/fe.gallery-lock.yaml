@@ -1,0 +1,9 @@
+ask: What does slot fe.gallery-lock hold?
+data:
+  order: 1986
+  profiles: [fe]
+  path: gallery/package-lock.json
+  presence: optional
+  tracked: tracked
+  tier: none
+  tests: none

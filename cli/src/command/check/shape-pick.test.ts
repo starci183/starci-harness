@@ -38,10 +38,10 @@ const knowledge = (): string =>
         "ui/use/thing/thing.choose.look.yaml": "ask: Which look?\nrows:\n  - { row: plain, when: always, then: plain }\n",
     })
 
-const record = (parts: string): string => `schema: 2\nkind: block\nparts:\n${parts}shapes: {}\n`
+const record = (parts: string): string => `title: T\nparts:\n${parts}shapes: {}\n`
 
 const app = (parts: string, extra: Readonly<Record<string, string>> = {}): string =>
-    folder({ "hfs.json": JSON.stringify({ sides: { fe: { grammar: "core" } } }), "gallery/shapes/blocks/One/shape.yaml": record(parts), ...extra })
+    folder({ "hfs.json": JSON.stringify({ sides: { fe: { grammar: "core" } } }), "fe/apps/web/src/components/blocks/One/shape.yaml": record(parts), ...extra })
 
 const lines = async (root: string, all = true): Promise<string[]> => (await judgeShapePicks(root, knowledge(), all)).findings.map((finding) => `${finding.part}: ${finding.says}`)
 
@@ -96,14 +96,23 @@ void test("without --all the records the branch changed are judged, and none cha
     git("update-ref", "refs/remotes/origin/dev", "HEAD")
     const same = await judgeShapePicks(root, knowledge(), false)
     assert.deepEqual([same.judged, same.findings.length], [0, 0])
-    put(root, { "gallery/shapes/blocks/Two/shape.yaml": record(part("b", "component: DataList, pick: 'thing.choose.role:nope'")) })
+    put(root, { "fe/apps/web/src/components/blocks/Two/shape.yaml": record(part("b", "component: DataList, pick: 'thing.choose.role:nope'")) })
     const changed = await judgeShapePicks(root, knowledge(), false)
     assert.equal(changed.judged, 1)
-    assert.deepEqual(changed.findings.map((finding) => finding.file), ["gallery/shapes/blocks/Two/shape.yaml"])
+    assert.deepEqual(changed.findings.map((finding) => finding.file), ["fe/apps/web/src/components/blocks/Two/shape.yaml"])
+})
+
+void test("the parts of a view are judged with its name, and a record under node_modules is not one", async () => {
+    const view = "title: T\nshapes: {}\nviews:\n  add:\n    parts:\n      a: { title: T, component: Table, pick: 'thing.choose.role:list' }\n    shapes: {}\n"
+    const root = app(part("b", "component: DataList, pick: 'thing.choose.role:list'"), {
+        "fe/apps/web/src/app/[locale]/about/shape.yaml": view,
+        "fe/apps/web/node_modules/x/shape.yaml": view,
+    })
+    assert.deepEqual(await lines(root), ["add/a: is drawn with Table, and thing.choose.role:list draws DataList: say why, or draw it with DataList"])
 })
 
 void test("records without a family in hfs.json, and no origin/dev without --all, are refused", async () => {
-    const bare = folder({ "hfs.json": "{}", "gallery/shapes/blocks/One/shape.yaml": record(part("a", "component: X, pick: none, why: w")) })
+    const bare = folder({ "hfs.json": "{}", "fe/apps/web/src/components/blocks/One/shape.yaml": record(part("a", "component: X, pick: none, why: w")) })
     await assert.rejects(judgeShapePicks(bare, knowledge(), true), /sides\.fe\.grammar/)
     const alone = app(part("a", "component: X, pick: none, why: w"))
     assert.equal(captureGitSync(["init", "-q"], alone).exitCode, 0)

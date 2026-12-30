@@ -139,10 +139,14 @@ export interface Labels {
     readonly shapeThingCount: string
     readonly shapeParts: string
     readonly shapeCovers: string
-    readonly shapeNoShot: string
+    readonly shapeNotDrawn: string
+    readonly shapeDrawing: string
+    readonly bookSheet: string
     readonly shapeWidthOnly: string
     readonly shapeCount: string
     readonly shapeReviewBy: string
+    readonly shapeAsks: string
+    readonly bookLooked: string
     readonly shapeReviewWaits: string
     readonly shapeNoReview: string
     readonly shapeNoFinding: string
@@ -153,7 +157,6 @@ export interface Labels {
     readonly shapeOpenCount: string
     readonly shapeNoMatch: string
     readonly shapeClear: string
-    readonly shapeEnlarge: string
     readonly shapeShrink: string
     readonly shapeDesktop: string
     readonly shapePhone: string
@@ -170,14 +173,11 @@ export interface Labels {
     readonly bookAlso: string
     readonly bookSearch: string
     readonly bookResults: string
-    readonly bookTakenAt: string
     readonly bookBack: string
     readonly bookMore: string
     readonly bookClose: string
     readonly bookPictures: string
     readonly bookNotes: string
-    readonly bookRounds: string
-    readonly bookRoundsLast: string
     readonly bookSettled: string
     readonly bookWidths: string
     readonly bookWide: string
@@ -325,11 +325,15 @@ export const LABELS = Object.freeze({
         shapeThingCount: "{n} things",
         shapeParts: "Made of: {parts}",
         shapeCovers: "Also: {cases}",
-        shapeNoShot: "Not shot yet at {width}",
+        shapeNotDrawn: "Cannot be drawn: {why}",
+        shapeDrawing: "Drawing from the code…",
+        bookSheet: "All shapes side by side",
+        shapeAsks: "A question for the owner",
+        bookLooked: "Looked at on {date}",
         shapeWidthOnly: "Stands at {width} only",
         shapeCount: "{n} shapes",
-        shapeReviewBy: "{reviewer} reviewed what {builder} built",
-        shapeReviewWaits: "The last round waits for its reviewer",
+        shapeReviewBy: "Reviewed by {reviewer}",
+        shapeReviewWaits: "Handed out for review, not written yet",
         shapeNoReview: "Not reviewed yet",
         shapeNoFinding: "Nothing found",
         shapeVerdicts: { open: "Open", fixed: "Fixed", kept: "Kept" },
@@ -339,7 +343,6 @@ export const LABELS = Object.freeze({
         shapeOpenCount: "{n} faults open",
         shapeNoMatch: "Nothing matches",
         shapeClear: "Clear the search",
-        shapeEnlarge: "Enlarge the picture",
         shapeShrink: "Close",
         shapeDesktop: "Desktop, 1440",
         shapePhone: "Phone, 390",
@@ -355,26 +358,23 @@ export const LABELS = Object.freeze({
         bookAlso: "More views",
         bookSearch: "Search",
         bookResults: "Search results",
-        bookTakenAt: "Shot at {at}",
         bookBack: "Back",
         bookMore: "More",
         bookClose: "Close",
-        bookPictures: "Pictures",
+        bookPictures: "Shapes",
         bookNotes: "Notes",
-        bookRounds: "{n} rounds",
-        bookRoundsLast: "{n} rounds, last on {date}",
         bookSettled: "Settled",
         bookWidths: "Screen width",
         bookWide: "Desktop",
         bookNarrow: "Phone",
-        bookTiles: "{n} shapes, press a picture to enlarge it",
+        bookTiles: "{n} shapes, press one to enlarge it",
         bookNth: "Shape {n} of {total}",
         bookPreviousShape: "Previous shape",
         bookNextShape: "Next shape",
         bookOpenFault: "Open: {says}",
     },
     vi: {
-        title: "Thư viện ảnh {app}",
+        title: "Thư viện giao diện {app}",
         counts: "{total} màn",
         countsMatches: "{n} khớp",
         countsNotCoded: "{n} chưa code",
@@ -508,11 +508,15 @@ export const LABELS = Object.freeze({
         shapeThingCount: "{n} mục",
         shapeParts: "Gồm: {parts}",
         shapeCovers: "Dùng chung cho: {cases}",
-        shapeNoShot: "Chưa chụp ở {width}",
+        shapeNotDrawn: "Không vẽ được: {why}",
+        shapeDrawing: "Đang vẽ từ code…",
+        bookSheet: "Xem mọi trạng thái cạnh nhau",
+        shapeAsks: "Câu hỏi cho chủ",
+        bookLooked: "Soi ngày {date}",
         shapeWidthOnly: "Chỉ có ở {width}",
         shapeCount: "{n} trạng thái",
-        shapeReviewBy: "{reviewer} soi bản {builder} làm",
-        shapeReviewWaits: "Vòng cuối đang chờ người soi",
+        shapeReviewBy: "{reviewer} soi",
+        shapeReviewWaits: "Đã giao soi, chưa ghi kết quả",
         shapeNoReview: "Chưa soi",
         shapeNoFinding: "Không thấy lỗi nào",
         shapeVerdicts: { open: "Còn lỗi", fixed: "Đã sửa", kept: "Giữ lại" },
@@ -522,7 +526,6 @@ export const LABELS = Object.freeze({
         shapeOpenCount: "Còn {n} lỗi",
         shapeNoMatch: "Không có mục nào khớp",
         shapeClear: "Bỏ tìm",
-        shapeEnlarge: "Phóng to ảnh",
         shapeShrink: "Đóng",
         shapeDesktop: "Máy tính, 1440",
         shapePhone: "Điện thoại, 390",
@@ -538,19 +541,16 @@ export const LABELS = Object.freeze({
         bookAlso: "Xem thêm",
         bookSearch: "Tìm kiếm",
         bookResults: "Kết quả tìm",
-        bookTakenAt: "Chụp lúc {at}",
         bookBack: "Quay lại",
         bookMore: "Thêm",
         bookClose: "Đóng",
-        bookPictures: "Hình",
+        bookPictures: "Trạng thái",
         bookNotes: "Nhận xét",
-        bookRounds: "Soi {n} vòng",
-        bookRoundsLast: "Soi {n} vòng, lần cuối {date}",
         bookSettled: "Đã xử lý",
         bookWidths: "Cỡ màn",
         bookWide: "Máy tính",
         bookNarrow: "Điện thoại",
-        bookTiles: "{n} trạng thái, bấm hình để phóng to",
+        bookTiles: "{n} trạng thái, bấm để phóng to",
         bookNth: "Trạng thái {n} trên {total}",
         bookPreviousShape: "Trạng thái trước",
         bookNextShape: "Trạng thái sau",

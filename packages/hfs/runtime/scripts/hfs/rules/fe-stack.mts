@@ -9,6 +9,7 @@
 import fs from 'node:fs';
 import { parseYaml } from '../../../engine/yaml.mjs';
 import { found, readJson } from './read.mjs';
+import { galleryParams } from '../gallery.mjs';
 import { DEPENDENCY_SECTIONS } from './fe-no-tests.mjs';
 import { globExpression } from '../../lib/glob.mjs';
 import type { Parsed, Repo } from './rule-types.mjs';
@@ -19,6 +20,9 @@ export const FE_STACK_CORE_MISSING = 'FE_STACK_CORE_MISSING';
 const CATALOG_FILE = new URL('../../../knowledge/hfs/fe-stack.yaml', import.meta.url);
 const PACKAGE_JSON = /(?:^|\/)package\.json$/;
 const APP_ROOT_MANIFEST = 'package.json';
+
+/** The manifest of the gallery site below the fe side: a side tool outside the workspaces, with its own managed package.json (slot fe.gallery), not a front end of the catalog. */
+const gallerySiteManifest = (): string => `${galleryParams().site.replace(/^fe\//u, '')}/package.json`;
 
 let forbidden: Parsed = null;
 
@@ -73,7 +77,7 @@ export function feStackFindings({ repoRoot, files, repo, manifest }: { repoRoot:
   if (repo.profile === 'be') return [];
   const atRoot = repo.profile !== 'fe';
   const skip = atRoot ? backendOwned(manifest) : new Set();
-  const manifests = files.filter((file: string) => !file.includes('node_modules/') && (atRoot ? file === APP_ROOT_MANIFEST : PACKAGE_JSON.test(file)));
+  const manifests = files.filter((file: string) => !file.includes('node_modules/') && (atRoot ? file === APP_ROOT_MANIFEST : PACKAGE_JSON.test(file) && file !== gallerySiteManifest()));
   return manifests.flatMap((rel: string) => manifestFindings(repoRoot, rel, skip));
 }
 
@@ -118,7 +122,7 @@ function unlistedFindings(rel: string, pkg: Parsed, allowed: Parsed, extras: Par
 export function feStackAllowlistFindings({ repoRoot, files, all = files, repo, inScope = () => true }: { repoRoot: string; files: string[]; all?: string[]; repo: Repo; inScope?: (file: string) => boolean }) {
   if (repo.profile !== 'fe' || repo.kind === 'runtime') return [];
   const declaration = readJson(repoRoot, '../hfs.json') ?? repo;
-  const manifests = all.filter((file: string) => PACKAGE_JSON.test(file) && !file.includes('node_modules/'));
+  const manifests = all.filter((file: string) => PACKAGE_JSON.test(file) && !file.includes('node_modules/') && file !== gallerySiteManifest());
   const packages = new Map(manifests.map((file: string) => [file, readJson(repoRoot, file)]));
   const workspaces = new Set([...packages].filter(([file]) => file.startsWith('packages/')).map(([, pkg]) => pkg?.name).filter(Boolean));
   const { allowed, core } = stackCatalog();

@@ -206,3 +206,52 @@ test('an app declared inline passes the adopted context stages and secret rules 
   assert.ok(rendered.files.some((file) => file.endsWith('/Dockerfile')));
   assert.deepEqual(dockerFindings(rendered).filter((finding) => codes.has(finding.code)), []);
 });
+
+const ADMIN_CONFIG = 'fe/apps/admin/next.config.ts';
+const SHARED_CONFIG = 'packages/next-config/next.config.ts';
+const RE_EXPORT = 'export { default } from "../../../packages/next-config/next.config"\n';
+const STANDALONE = 'export default { output: "standalone" }\n';
+
+/** The HFS_DOCKER_ENTRY findings of two Next apps whose configs, and whatever they re-export, are `configs`. */
+function twoNextApps(t: TestContext, configs: Record<string, string>) {
+  const declaration = declarationOf();
+  const repo = { ...declaration, sides: { ...declaration.sides, fe: { apps: [{ name: 'web', kind: 'next' }, { name: 'admin', kind: 'next' }] } } };
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-docker-next-config-'));
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  const files = imageFiles(repo as unknown as ResolvedApp, { hasImage: () => true }); // reason: the renderer reads only the project and sides of the declaration
+  files.push(...Object.entries(configs).map(([file, content]) => ({ path: file, content })));
+  for (const file of files) {
+    fs.mkdirSync(path.dirname(path.join(repoRoot, file.path)), { recursive: true });
+    fs.writeFileSync(path.join(repoRoot, file.path), file.content);
+  }
+  return dockerFindings({ repoRoot, repo, files: files.map((file) => file.path) })
+    .filter((finding) => finding.code === 'HFS_DOCKER_ENTRY').map((finding) => ({ path: finding.path, message: finding.message }));
+}
+
+test('HFS_DOCKER_ENTRY follows the re-export of two Next apps to the shared config it leads to', (t) => {
+  assert.deepEqual(twoNextApps(t, { [CONFIG]: RE_EXPORT, [ADMIN_CONFIG]: RE_EXPORT, [SHARED_CONFIG]: STANDALONE }), []);
+  const imported = 'import config from "../../../packages/next-config/next.config"\nexport default config\n';
+  assert.deepEqual(twoNextApps(t, { [CONFIG]: imported, [ADMIN_CONFIG]: RE_EXPORT, [SHARED_CONFIG]: STANDALONE }), []);
+  const byName = 'export { nextConfig as default } from "@proof/next-config"\n';
+  assert.deepEqual(twoNextApps(t, {
+    [CONFIG]: byName, [ADMIN_CONFIG]: byName,
+    'packages/next-config/package.json': JSON.stringify({ name: '@proof/next-config', exports: { '.': './dist/index.js' } }),
+    'packages/next-config/src/index.ts': 'export { nextConfig } from "./next-config"\n',
+    'packages/next-config/src/next-config.ts': 'export const nextConfig = { output: "standalone" }\n',
+  }), []);
+});
+
+test('HFS_DOCKER_ENTRY stays red when a re-export leads to a config without standalone', (t) => {
+  const found = twoNextApps(t, { [CONFIG]: RE_EXPORT, [ADMIN_CONFIG]: RE_EXPORT, [SHARED_CONFIG]: 'export default { reactStrictMode: true }\n' });
+  assert.deepEqual(found.map((finding) => finding.path), [CONFIG, ADMIN_CONFIG]);
+  for (const finding of found) assert.match(finding.message, /re-exports packages\/next-config\/next\.config\.ts, which does not set `output: "standalone"`/u);
+});
+
+test('HFS_DOCKER_ENTRY says when a chain of re-exports leads nowhere', (t) => {
+  const missing = twoNextApps(t, { [CONFIG]: RE_EXPORT, [ADMIN_CONFIG]: STANDALONE, [SHARED_CONFIG]: 'export { default } from "./gone"\n' });
+  assert.deepEqual(missing.map((finding) => finding.path), [CONFIG]);
+  assert.match(missing[0]?.message ?? '', /leads nowhere: packages\/next-config\/next\.config\.ts re-exports "\.\/gone", and no file is there/u);
+  const circle = twoNextApps(t, { [CONFIG]: RE_EXPORT, [ADMIN_CONFIG]: STANDALONE, [SHARED_CONFIG]: 'export { default } from "../../fe/apps/web/next.config"\n' });
+  assert.deepEqual(circle.map((finding) => finding.path), [CONFIG]);
+  assert.match(circle[0]?.message ?? '', /leads nowhere: .*comes back to/u);
+});

@@ -16,7 +16,7 @@ import type { LockResult } from '../scaffold/app.mjs';
 import { init } from '../runtime/scripts/api/git/init.mjs';
 import { loadSlotManifest } from '../runtime/scripts/hfs/slots.mjs';
 import { galleryParams, galleryPort, declaredBasePort, galleryLocale, galleryTexts, declaredDefaultLocale, GALLERY_LABELS, declaredGalleryHosts, galleryAllowedHosts } from '../runtime/scripts/hfs/gallery.mjs';
-import { appGalleryFindings, galleryScreens, GALLERY_FILES } from '../runtime/scripts/hfs/rules/gallery.mjs';
+import { appGalleryFindings, galleryScreens, GALLERY_FILES, SITE_FILES } from '../runtime/scripts/hfs/rules/gallery.mjs';
 import { hasOptionsSection, parseExplain, missingFrontMatter, linkTargets, flowList, SHOT_FILES } from '../runtime/scripts/hfs/gallery-explain.mjs';
 import { A15_CODES, FINDERS } from '../runtime/scripts/hfs/rules/a15-findings.mjs';
 import { loadLocalConfig, withGallery } from '../stack/local-config.mjs';
@@ -42,13 +42,22 @@ const at = (root: string, ...parts: string[]): string => path.join(root, ...part
 const read = (root: string, file: string): string => fs.readFileSync(at(root, ...file.split('/')), 'utf8');
 const findings = (root: string, all: string[] = []) => appGalleryFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true, all });
 
+/** An app that still keeps a screen: the starter with one explained screen and the managed files of its root gallery, as the check shows them. */
+async function screenApp(t: TestContext): Promise<string> {
+  const root = starter(t);
+  fs.mkdirSync(at(root, 'gallery', 'pages', 'home', 'start'), { recursive: true });
+  fs.writeFileSync(at(root, 'gallery', 'pages', 'home', 'start', 'explain.md'), '---\ntitle: Start\nroute: /\narea: home\n---\n## Header\nVì sao: because\nGrammar: `Page`\n');
+  await apply(root);
+  return root;
+}
+
 /** What the check says of the managed files. */
 const drift = (root: string): Promise<ManagedFinding[]> => managedFileFindings(root, { presets: bundledPresets(), pins: specPins() });
 /** The managed files as their templates say, written by the spec in the place of the agent. */
 const apply = async (root: string): Promise<void> => { writeTargets(root, (await renderRepo(root, { presets: bundledPresets(), pins: specPins() })).targets); };
 
 test('the manifest carries the gallery values once: the folder, the dev script, the +50 offset, a pinned vite, and the slots that own the files', () => {
-  assert.deepEqual({ ...PARAMS }, { dir: 'gallery', devScript: 'dev', portOffset: 50, vite: '6.3.5', pages: 'gallery/pages', ignoredShots: 'pages/**/*.png' });
+  assert.deepEqual({ ...PARAMS }, { dir: 'gallery', site: 'fe/gallery', devScript: 'dev', portOffset: 50, vite: '6.3.5', pages: 'gallery/pages', ignoredShots: 'pages/**/*.png' });
   assert.match(PARAMS.vite, /^\d+\.\d+\.\d+$/u);
   const slots = new Map(loadSlotManifest().slots.map((slot) => [slot.id, slot]));
   assert.equal(slots.get('app.gallery')?.managedBy, 'gallery');
@@ -67,57 +76,52 @@ test('the rule is wired: its codes ship with the check and its finder runs', () 
   assert.ok(FINDERS.includes(appGalleryFindings));
 });
 
-test(`a scaffold writes the gallery on base + 50, pinned, with its shots ignored, and the gate is green`, (t) => {
+test('a scaffold writes the site fe/gallery on base + 50 and no root gallery, and the gate is green', async (t) => {
   const root = starter(t);
-  for (const file of GALLERY_FILES) assert.ok(fs.existsSync(at(root, 'gallery', ...file.split('/'))), file);
+  for (const file of SITE_FILES) assert.ok(fs.existsSync(at(root, 'fe', 'gallery', file)), file);
+  assert.equal(fs.existsSync(at(root, 'gallery')), false);
   const base = scaffoldBasePort('demo');
-  const pkg = JSON.parse(read(root, 'gallery/package.json'));
+  const pkg = JSON.parse(read(root, 'fe/gallery/package.json'));
   assert.equal(pkg.name, 'demo-gallery');
-  assert.equal(pkg.scripts.dev, `vite build && vite preview --port ${base + 50} --strictPort`);
-  assert.equal(pkg.scripts.live, `vite --port ${base + 50} --strictPort`);
-  assert.equal(pkg.devDependencies.vite, PARAMS.vite);
-  assert.match(read(root, 'gallery/index.html'), /<title>Th\u01b0 vi\u1ec7n \u1ea3nh demo<\/title>/u, 'the starter default locale is vi');
-  assert.match(read(root, 'gallery/README.md'), new RegExp(`http://localhost:${base + 50}`, 'u'));
-  assert.match(read(root, '.gitignore'), /^gallery\/pages\/\*\*\/\*\.png$/mu);
+  assert.deepEqual(pkg.scripts, { dev: `starci test gallery dev --port ${base + 50}`, live: `starci test gallery live --port ${base + 50}`, build: 'starci test gallery build' });
+  assert.equal(pkg.devDependencies['@starci/gallery'], (specPins()['@starci/gallery'] as { version: string }).version);
+  const config = read(root, 'fe/gallery/gallery.config.ts');
+  assert.match(config, /import \{ defineGallery \} from "@starci\/gallery"/u);
+  assert.match(config, /title: "demo",\s+locale: "vi"/u);
+  assert.doesNotMatch(config, /\{\{/u);
   assert.deepEqual(findings(root, []), []);
+  assert.deepEqual(await drift(root), [], 'the starter equals its templates');
 });
 
-test('the shipped gallery is a thin config over @starci/gallery: one vite.config.js, no page code, the package pinned like the other harness packages', (t) => {
-  const root = starter(t);
+test('an app that keeps a screen gets the managed root gallery, a thin config over @starci/gallery', async (t) => {
+  const root = await screenApp(t);
+  for (const file of GALLERY_FILES) assert.doesNotMatch(read(root, `gallery/${file}`), /\{\{/u, `no template variable leaks into ${file}`);
   const config = read(root, 'gallery/vite.config.js');
   assert.match(config, /import \{ defineGallery \} from "@starci\/gallery\/vite"/u);
   assert.match(config, /app: "demo"/u);
-  assert.match(config, /locale: "vi"/u);
-  assert.match(config, /allowedHosts: \[\]/u);
   assert.match(read(root, 'gallery/index.html'), /src="\/@starci-gallery\/main\.js"/u, "the entry is the package's");
-  for (const file of GALLERY_FILES) assert.doesNotMatch(read(root, `gallery/${file}`), /\{\{/u, `no template variable leaks into ${file}`);
-  assert.equal(fs.existsSync(at(root, 'gallery', 'src')), false, 'no app code per page');
-  const pin = (specPins()['@starci/gallery'] as { version: string }).version;
-  assert.equal(JSON.parse(read(root, 'gallery/package.json')).devDependencies['@starci/gallery'], pin);
+  assert.equal(JSON.parse(read(root, 'gallery/package.json')).scripts.dev, `vite build && vite preview --port ${scaffoldBasePort('demo') + 50} --strictPort`);
+  assert.deepEqual(await drift(root), []);
 });
 
-test('the thin gallery is the one truth: neither the gallery rule nor a template asks for gallery/src (contexts/media/gallery/app.yaml)', async (t) => {
+test('no site at all is HFS_APP_GALLERY_MISSING and names the check that shows its files', (t) => {
   const root = starter(t);
-  assert.deepEqual(findings(root), []);
-  assert.deepEqual(await drift(root), [], 'the starter equals its templates');
-  assert.equal(fs.existsSync(at(root, 'gallery', 'src')), false);
-});
-
-test('no gallery at all is HFS_APP_GALLERY_MISSING and names the check that shows its files', (t) => {
-  const root = starter(t);
-  fs.rmSync(at(root, 'gallery'), { recursive: true });
+  fs.rmSync(at(root, 'fe', 'gallery'), { recursive: true });
   const [missing, ...rest] = findings(root);
   assert.equal(missing?.code, 'HFS_APP_GALLERY_MISSING');
   assert.equal(missing?.level, 'error');
   assert.match(missing?.message ?? '', /write the files `starci app check` shows/u);
   assert.match(missing?.message ?? '', /port \d+50\b/u);
-  assert.deepEqual(rest.map((finding) => finding.code), [], 'the missing folder is one finding, not four');
+  assert.deepEqual(rest.map((finding) => finding.code), [], 'the missing folder is one finding');
 });
 
-test('one missing managed file is named', (t) => {
+test('one missing file of the site or of a screen gallery is named', async (t) => {
   const root = starter(t);
-  fs.rmSync(at(root, 'gallery', 'vite.config.js'));
-  const [missing] = findings(root);
+  fs.rmSync(at(root, 'fe', 'gallery', 'gallery.config.ts'));
+  assert.match(findings(root)[0]?.message ?? '', /missing fe\/gallery\/gallery\.config\.ts/u);
+  const screens = await screenApp(t);
+  fs.rmSync(at(screens, 'gallery', 'vite.config.js'));
+  const [missing] = findings(screens);
   assert.equal(missing?.code, 'HFS_APP_GALLERY_MISSING');
   assert.match(missing?.message ?? '', /missing gallery\/vite\.config\.js/u);
 });
@@ -127,33 +131,33 @@ test('an app that declares no basePort cannot get a gallery port: the gate asks 
   const stack = at(root, '.starcistacks', 'application-stacks.yaml');
   fs.writeFileSync(stack, read(root, '.starcistacks/application-stacks.yaml').replace(/^\s+basePort: \d+\n/mu, ''));
   assert.equal(declaredBasePort(parseYaml(read(root, '.starcistacks/application-stacks.yaml'))), null);
-  fs.rmSync(at(root, 'gallery'), { recursive: true });
+  fs.rmSync(at(root, 'fe', 'gallery'), { recursive: true });
   assert.match(findings(root)[0]?.message ?? '', /declare environments\.dev\/<stack>\.local\.basePort/u);
 });
 
 test('only an app root is judged', (t) => {
   const root = starter(t);
-  fs.rmSync(at(root, 'gallery'), { recursive: true });
+  fs.rmSync(at(root, 'fe', 'gallery'), { recursive: true });
   assert.deepEqual(appGalleryFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: false }), []);
   assert.deepEqual(appGalleryFindings({ repoRoot: root, repo: { kind: 'be' } as never, isRoot: true }), []);
 });
 
 test('the check shows an existing app the whole text of each gallery file it lacks, and the lines of a hand edit', async (t) => {
   const root = starter(t);
-  const before = read(root, 'gallery/package.json');
-  fs.rmSync(at(root, 'gallery'), { recursive: true });
+  const before = read(root, 'fe/gallery/package.json');
+  fs.rmSync(at(root, 'fe', 'gallery', 'package.json'));
   const missing = await drift(root);
-  assert.deepEqual(GALLERY_FILES.filter((file) => !missing.some((finding) => finding.path === `gallery/${file}` && /is missing; create it with the text below$/u.test(finding.message))), []);
+  assert.ok(missing.some((finding) => finding.path === 'fe/gallery/package.json' && /is missing; create it with the text below$/u.test(finding.message)));
   // An agent writes what it was shown; nothing else is needed.
   for (const finding of missing) { fs.mkdirSync(path.dirname(at(root, finding.path)), { recursive: true }); fs.writeFileSync(at(root, finding.path), finding['difference'] as string); }
-  assert.equal(read(root, 'gallery/package.json'), before);
+  assert.equal(read(root, 'fe/gallery/package.json'), before);
   assert.deepEqual(await drift(root), []);
-  fs.writeFileSync(at(root, 'gallery', 'package.json'), before.replace(' --strictPort', ''));
+  fs.writeFileSync(at(root, 'fe', 'gallery', 'package.json'), before.replace('starci test gallery live', 'starci test gallery dev'));
   const [edited, ...rest] = await drift(root);
   assert.deepEqual(rest, []);
-  assert.match(edited?.['difference'] as string, /^--- a\/gallery\/package\.json\n[\s\S]*^-.*"dev"[\s\S]*^\+.*--strictPort/mu);
-  fs.writeFileSync(at(root, 'gallery', 'package.json'), before);
-  assert.deepEqual([...new Set(codes(findings(root)))], ['HFS_APP_GALLERY_ROUTE_MISSING', 'HFS_APP_GALLERY_SHAPE_MISSING'], 'the files are the app, never its records: an app that had none has every route to cover (contexts/media/gallery/route-coverage.yaml) and every unit to record (contexts/media/shape/what-is-recorded.yaml)');
+  assert.match(edited?.['difference'] as string, /^--- a\/fe\/gallery\/package\.json\n[\s\S]*^-.*starci test gallery dev[\s\S]*^\+.*starci test gallery live/mu);
+  fs.writeFileSync(at(root, 'fe', 'gallery', 'package.json'), before);
+  assert.deepEqual(codes(findings(root)), [], 'the records stand beside their components: the files of the site give and take none');
 });
 
 test('the dev stack starts the gallery on base + 50 next to web and api, with its install, a readiness row and an origin', (t) => {
@@ -163,10 +167,10 @@ test('the dev stack starts the gallery on base + 50 next to web and api, with it
   const gallery = local.processes.find((run) => run.name === 'gallery');
   assert.deepEqual(local.processes.map((run) => run.name), ['api', 'web', 'gallery']);
   assert.equal(local.ports['gallery'], base + 50);
-  assert.deepEqual({ argv: gallery?.argv, cwd: gallery?.cwd, port: gallery?.port }, { argv: ['npm', 'run', 'dev'], cwd: 'gallery', port: 'gallery' });
+  assert.deepEqual({ argv: gallery?.argv, cwd: gallery?.cwd, port: gallery?.port }, { argv: ['npm', 'run', 'dev'], cwd: 'fe/gallery', port: 'gallery' });
   assert.equal(gallery?.health?.url, 'http://127.0.0.1:${port.gallery}/');
   const install = local.setup.find((run) => run.name === 'gallery-install');
-  assert.deepEqual({ argv: install?.argv, cwd: install?.cwd, skip: install?.skipIfExists, heavy: install?.heavy }, { argv: ['npm', 'install', '--no-audit', '--no-fund'], cwd: 'gallery', skip: 'node_modules', heavy: 'install' });
+  assert.deepEqual({ argv: install?.argv, cwd: install?.cwd, skip: install?.skipIfExists, heavy: install?.heavy }, { argv: ['npm', 'install', '--no-audit', '--no-fund'], cwd: 'fe/gallery', skip: 'node_modules', heavy: 'install' });
   assert.ok(local.ready.some((row) => row.name === 'gallery-live' && row.url === 'http://127.0.0.1:${port.gallery}/'));
   assert.ok(local.origins.some((origin) => origin.name === 'gallery'));
   assert.equal(local.ports['web'], base);
@@ -194,20 +198,20 @@ test('the declared gallery hosts are the hosts of the routes named gallery, sort
   assert.equal(galleryAllowedHosts(['a.example.org']), '["a.example.org"]');
 });
 
-test(`a app that declares a gallery tunnel host gets it in server.allowedHosts and a bind the tunnel reaches, and the stack routes it to the gallery port`, async (t) => {
+test('a declared gallery tunnel host reaches `dev` as --allow-host, never `live`, and the stack routes it to the gallery port', async (t) => {
   const root = starter(t);
-  assert.match(read(root, 'gallery/vite.config.js'), /127\.0\.0\.1/u, 'the config says why the bind is the IPv4 loopback, which defineGallery sets (packages/gallery vite.spec.ts)');
-  assert.match(read(root, 'gallery/vite.config.js'), /allowedHosts: \[\]/u, 'no declared host, no extra host');
-  assert.doesNotMatch(read(root, 'gallery/vite.config.js'), /\{\{/u);
+  const scripts = (): Record<string, string> => JSON.parse(read(root, 'fe/gallery/package.json')).scripts as Record<string, string>;
+  assert.doesNotMatch(scripts()['dev'] ?? '', /allow-host/u, 'no declared host, no extra host');
   declareGalleryHost(root, 'demo-gallery-dev.example.org');
-  assert.match((await drift(root))[0]?.['difference'] as string, /^\+.*allowedHosts: \["demo-gallery-dev\.example\.org"\]/mu, 'a declared host the config does not carry is drift');
+  assert.match((await drift(root))[0]?.['difference'] as string, /^\+.*--allow-host demo-gallery-dev\.example\.org/mu, 'a declared host the script does not carry is drift');
   await apply(root);
-  assert.match(read(root, 'gallery/vite.config.js'), /allowedHosts: \["demo-gallery-dev\.example\.org"\]/u);
+  assert.match(scripts()['dev'] ?? '', / --allow-host demo-gallery-dev\.example\.org$/u);
+  assert.doesNotMatch(scripts()['live'] ?? '', /allow-host/u);
   assert.deepEqual(await drift(root), []);
   const local = loadLocalConfig({ repoRoot: root, env: 'dev/app' });
   assert.deepEqual(local.tunnel?.routes, [{ name: 'gallery', host: 'demo-gallery-dev.example.org', port: 'gallery' }]);
   assert.equal(local.ports['gallery'], galleryPort(local.basePort, PARAMS), 'the route reaches the derived gallery port');
-  fs.rmSync(at(root, 'gallery'), { recursive: true });
+  fs.rmSync(at(root, 'fe', 'gallery'), { recursive: true });
   assert.throws(() => loadLocalConfig({ repoRoot: root, env: 'dev/app' }), /STACK_LOCAL_TUNNEL_GALLERY|serves no gallery/u, 'a gallery route with no gallery is refused');
 });
 
@@ -232,7 +236,7 @@ test('the gallery process joins only an app that has a gallery and a base port, 
   assert.equal(withGallery(own, root), own, 'a declared gallery process is kept');
   const taken = normalizeLocal({ ...raw, ports: { ...raw.ports, other: 3150 } }, { project: 'demo', env: 'dev' }).config!;
   assert.equal(withGallery(taken, root), taken, 'a port already declared by the app is never reused');
-  fs.rmSync(at(root, 'gallery'), { recursive: true });
+  fs.rmSync(at(root, 'fe', 'gallery'), { recursive: true });
   assert.equal(withGallery(parsed, root), parsed, 'no gallery folder, no process');
 });
 
@@ -240,8 +244,8 @@ test(`the whole check of a fresh starter finds nothing wrong with the gallery fo
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-gallery-check-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
   const { root, files } = scaffoldApp({ name: 'demo', harness: HARNESS, pins: specPins(HARNESS), into, presets: bundledPresets(), lock: lockedOk, initGit: init });
-  assert.ok(files.includes('gallery/package.json'));
-  const mine = checkRepo({ repoRoot: root, harness: HARNESS, pins: specPins(HARNESS), files }).findings.filter((finding) => /^gallery(?:\/|$)/u.test(finding.path ?? '') || /GALLERY|HFS_DOC_/u.test(finding.code));
+  assert.ok(files.includes('fe/gallery/package.json'));
+  const mine = checkRepo({ repoRoot: root, harness: HARNESS, pins: specPins(HARNESS), files }).findings.filter((finding) => /^(?:fe\/)?gallery(?:\/|$)/u.test(finding.path ?? '') || /GALLERY|HFS_DOC_/u.test(finding.code));
   assert.deepEqual(mine.map((finding) => `${finding.code} ${finding.path}`), []);
 });
 
@@ -267,7 +271,7 @@ test('the gallery language is the default locale of the app: vi and en have a ta
 });
 
 test(`a app whose default locale is vi gets a Vietnamese gallery, one whose is en an English one, and a locale that changed is drift`, async (t) => {
-  const root = starter(t);
+  const root = await screenApp(t);
   // the scaffold default is vi
   assert.equal(read(root, 'gallery/index.html').includes('<html lang="vi">'), true);
   assert.match(read(root, 'gallery/index.html'), /<title>Th\u01b0 vi\u1ec7n \u1ea3nh demo<\/title>/u);
@@ -355,8 +359,8 @@ test('the gallery package reads explain.md, links and flows as the gate does: bo
   for (const json of [{ a: ['x/y'] }, [{ name: 'a', screens: ['x/y'] }], { a: 'x/y' }, [{ name: 'a' }], null]) assert.deepEqual(pkg.flowList(json), flowList(json) ?? [], JSON.stringify(json));
 });
 
-test('a screen folder with shots and no explain.md is HFS_APP_GALLERY_EXPLAIN_MISSING, in the work tree where the shots are', (t) => {
-  const root = starter(t);
+test('a screen folder with shots and no explain.md is HFS_APP_GALLERY_EXPLAIN_MISSING, in the work tree where the shots are', async (t) => {
+  const root = await screenApp(t);
   page(root, 'inbox', 'today', ['1440.png', '390.png'], null);
   page(root, 'inbox', 'empty-folder', [], null);
   const [finding, ...rest] = findings(root);
@@ -370,8 +374,8 @@ test('a screen folder with shots and no explain.md is HFS_APP_GALLERY_EXPLAIN_MI
   assert.deepEqual(findings(root), []);
 });
 
-test('a front matter that lacks title, route or area, or names another area than its folder, is a warning', (t) => {
-  const root = starter(t);
+test('a front matter that lacks title, route or area, or names another area than its folder, is a warning', async (t) => {
+  const root = await screenApp(t);
   const body = '## Header\nVì sao: because\nGrammar: `Page`\n';
   page(root, 'inbox', 'today', ['1440.png'], `---\ntitle: T\n---\n${body}`);
   const [finding, ...rest] = findings(root);
@@ -384,26 +388,27 @@ test('a front matter that lacks title, route or area, or names another area than
   assert.deepEqual(codes(findings(root)), ['HFS_APP_GALLERY_FRONT_MATTER']);
 });
 
-test('the explanation is judged from the tracked explain.md even when CI has no shots, and a scoped run skips pages outside its scope', (t) => {
-  const root = starter(t);
+test('the explanation is judged from the tracked explain.md even when CI has no shots, and a scoped run skips pages outside its scope', async (t) => {
+  const root = await screenApp(t);
   page(root, 'inbox', 'today', [], '---\ntitle: T\n---\n## Header\nVì sao: because\nGrammar: `Page`\n');
   assert.deepEqual(codes(findings(root)), ['HFS_APP_GALLERY_FRONT_MATTER']);
   const scoped = appGalleryFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true, inScope: (file) => !file.includes('/inbox/') });
   assert.deepEqual(scoped, []);
 });
 
-test(`a starter's whole check has no placement or doc finding for gallery pages with an explanation`, (t) => {
+test(`a starter's whole check has no placement or doc finding for gallery pages with an explanation`, async (t) => {
   const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-gallery-pages-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
   const { root, files: scaffolded } = scaffoldApp({ name: 'demo', harness: HARNESS, pins: specPins(HARNESS), into, presets: bundledPresets(), lock: lockedOk, initGit: init });
   page(root, 'inbox', 'today', ['1440.png', '390.png'], EXPLAIN_OK);
-  const files = ['gallery/pages/inbox/today/explain.md'];
+  await apply(root);
+  const files = ['gallery/pages/inbox/today/explain.md', ...GALLERY_FILES.map((file) => `gallery/${file}`)];
   const mine = checkRepo({ repoRoot: root, harness: HARNESS, pins: specPins(HARNESS), files: [...scaffolded, ...files] }).findings.filter((finding) => /^gallery(?:\/|$)/u.test(finding.path ?? '') || /GALLERY/u.test(finding.code));
   assert.deepEqual(mine.map((finding) => `${finding.code} ${finding.path}`), []);
 });
 
-test('a screen folder holds only the two widths, explain.md and links.json: a variant name, a before folder or any other file is HFS_APP_GALLERY_SCREEN_FILE', (t) => {
-  const root = starter(t);
+test('a screen folder holds only the two widths, explain.md and links.json: a variant name, a before folder or any other file is HFS_APP_GALLERY_SCREEN_FILE', async (t) => {
+  const root = await screenApp(t);
   page(root, 'inbox', 'today', ['1440.png', '1440-open.png', 'sales-1440.png', 'before/1440.png', 'notes.txt', 'sub/390.png', '1920.png'], EXPLAIN_OK);
   const [finding, ...rest] = findings(root);
   assert.equal(finding?.code, 'HFS_APP_GALLERY_SCREEN_FILE');
@@ -422,8 +427,8 @@ test('a screen folder holds only the two widths, explain.md and links.json: a va
   assert.deepEqual(findings(root), [], 'the open state is its own screen folder');
 });
 
-test('a file straight in pages/ or in an area folder is outside a screen folder; dot files are ignored', (t) => {
-  const root = starter(t);
+test('a file straight in pages/ or in an area folder is outside a screen folder; dot files are ignored', async (t) => {
+  const root = await screenApp(t);
   page(root, 'inbox', 'today', ['1440.png'], EXPLAIN_OK);
   fs.writeFileSync(at(root, 'gallery', 'pages', 'README.md'), 'x');
   fs.writeFileSync(at(root, 'gallery', 'pages', 'inbox', '1440.png'), 'png');
@@ -432,8 +437,8 @@ test('a file straight in pages/ or in an area folder is outside a screen folder;
   assert.deepEqual(found.map((finding) => `${finding.code} ${finding.path}`), ['HFS_APP_GALLERY_SCREEN_FILE gallery/pages/inbox/1440.png', 'HFS_APP_GALLERY_SCREEN_FILE gallery/pages/README.md']);
 });
 
-test('links.json and flows.json name existing screen folders; a malformed or dangling one is HFS_APP_GALLERY_LINKS', (t) => {
-  const root = starter(t);
+test('links.json and flows.json name existing screen folders; a malformed or dangling one is HFS_APP_GALLERY_LINKS', async (t) => {
+  const root = await screenApp(t);
   const today = page(root, 'inbox', 'today', ['1440.png'], EXPLAIN_OK);
   page(root, 'inbox', 'detail', ['1440.png'], EXPLAIN_OK);
   fs.writeFileSync(at(today, 'links.json'), JSON.stringify([{ to: 'inbox/detail', x: 0.1, y: 0.1, w: 0.2, h: 0.1 }]));

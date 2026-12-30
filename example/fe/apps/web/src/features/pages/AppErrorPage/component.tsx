@@ -22,7 +22,7 @@ export type AppErrorPageBaseProps = {
     readonly on: AppErrorPageActions
 }
 
-/** Draw the failure of the locale segment as the page-level empty state: home as the primary, retry as the secondary. */
+/** Draw the failure of the locale segment inside the frame that still stands: the icon of its reason, the retry and the way home. */
 export const AppErrorPageBase = (props: AppErrorPageBaseProps) => (
     <ErrorNotice {...props.props} homeHref={APP_ROUTES.home} onRetry={props.on.retry} />
 )

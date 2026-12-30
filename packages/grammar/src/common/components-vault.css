@@ -221,7 +221,7 @@
         gap: var(--grammar-nav-item-gap);
         margin-inline: var(--grammar-identity-gap);
         padding-inline: var(--grammar-nav-item-padding-inline) var(--grammar-identity-gap);
-        padding-inline-start: calc(var(--grammar-nav-item-padding-inline) + var(--grammar-row-gap) * var(--starci-file-tree-depth));
+        padding-inline-start: calc(var(--grammar-nav-item-padding-inline) + var(--grammar-inset) * var(--starci-file-tree-depth));
         cursor: pointer;
     }
 
@@ -242,8 +242,16 @@
         overflow: hidden;
     }
 
+    /* A row with a hint: the name keeps at least half of the row and the hint is cut first. */
+    .starci-core-file-tree-name:has(~ .starci-core-file-tree-hint) {
+        min-inline-size: 50%;
+    }
     .starci-core-file-tree-hint {
-        flex: none;
+        flex: 0 1 auto;
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .starci-core-file-tree-rename {
@@ -306,7 +314,7 @@
         flex: 0 0 auto;
         align-items: center;
         gap: var(--grammar-inline-gap);
-        padding-inline: var(--grammar-row-gap) var(--grammar-identity-gap);
+        padding-inline: var(--grammar-control-padding-inline-md) var(--grammar-identity-gap);
         cursor: pointer;
         user-select: none;
     }
@@ -440,7 +448,7 @@
         box-sizing: border-box;
         align-items: center;
         justify-content: space-between;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-item-gap);
         padding-inline: var(--grammar-inline-gap);
     }
 
@@ -448,7 +456,7 @@
         display: flex;
         min-inline-size: 0;
         align-items: center;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-item-gap);
         margin: 0;
         padding: 0;
         list-style: none;
@@ -554,8 +562,8 @@
         background: var(--default) !important;
     }
     .starci-core-file-tree-row[data-selected="true"] {
-        background: var(--accent-soft) !important;
-        color: var(--accent-soft-foreground) !important;
+        background: var(--default) !important;
+        color: var(--foreground) !important;
     }
     .starci-core-file-tree-row:focus-visible {
         outline: 2px solid var(--focus) !important;

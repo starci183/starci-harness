@@ -13,6 +13,7 @@ import { DropdownMenu } from "../../branch/DropdownMenu/index.js"
 import { AgentName } from "../../leaf/AgentName/index.js"
 import { Avatar } from "../../leaf/Avatar/index.js"
 import { Badge } from "../../leaf/Badge/index.js"
+import { BrandMark } from "../../leaf/BrandMark/index.js"
 import { Button } from "../../leaf/Button/index.js"
 import { Icon } from "../../leaf/Icon/index.js"
 import { glyphSource } from "../../leaf/Icon/glyphs.js"
@@ -89,6 +90,7 @@ export type ListRowProps = NoChildren & {
 }
 
 const Leading = ({ leading }: { readonly leading: ItemLeading }) => {
+    if ("logo" in leading) return <IconTile artwork={<BrandMark name={leading.logo} />} />
     if (leading.avatar !== undefined) return <Avatar {...leading.avatar} size={leading.size ?? "md"} isDecorative />
     // A number is always the round 20 item tile, a pressable row included; 40 is for an icon (contexts/grammar/rule/size/tile.size).
     if (leading.step !== undefined) return <IconTile step={leading.step} tone={leading.tone ?? "neutral"} size="item" />
@@ -98,7 +100,8 @@ const Leading = ({ leading }: { readonly leading: ItemLeading }) => {
     }
     if (leading.icon !== undefined) {
         if (leading.activity !== undefined) return <IconTile source={leading.icon} activity={leading.activity} />
-        return leading.state === undefined ? <IconTile source={leading.icon} /> : <IconTile source={leading.icon} state={leading.state} />
+        if (leading.state !== undefined) return <IconTile source={leading.icon} state={leading.state} />
+        return <IconTile source={leading.icon} {...("tone" in leading && leading.tone !== undefined ? { tone: leading.tone } : {})} />
     }
     return <LeadingNumber position={leading.position} {...(leading.format === undefined ? {} : { format: leading.format })} />
 }
@@ -164,7 +167,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
     const hasActions = row.action !== undefined || row.menu !== undefined || row.control != null
     const hasTrail = row.meta !== undefined || row.badges !== undefined
     // A pressable row (onPress or href) ends in a chevron, unless it has its own command, menu or control: those already end it, and a chevron after a button would read as a second one.
-    const hasChevron = (row.onPress !== undefined || row.href !== undefined) && !hasActions
+    const hasChevron = boardRole === null && (row.onPress !== undefined || row.href !== undefined) && !hasActions
     const chevronOnly = hasChevron && !hasTrail
     // Two or more commands (an action and a menu, a control): on a narrow container they stand under the text, which keeps the row's width.
     const actionCount = [row.action, row.menu, row.control].filter((part) => part != null).length
@@ -248,7 +251,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                     <span className="starci-core-list-row-leading" {...(row.leading?.step === undefined ? {} : { "data-grammar-leading-step": "true" })} data-grammar-leading-size={row.leading !== undefined && "state" in row.leading && row.leading.state !== undefined ? "md" : row.leading !== undefined && "size" in row.leading ? row.leading.size ?? "md" : "md"}>
                         {/* A diff row loads with the same gutter column (0.37.29): the mark's box is kept, its glyph not shown, so the loading row is the loaded row's box. */}
                         {row.diff === undefined ? null : <span className="starci-core-list-row-diff" data-grammar-diff-mark={row.diff} aria-hidden="true">{DIFF_GLYPHS[row.diff]}</span>}
-                        {!hasLeading ? null : row.leading?.step !== undefined ? <Skeleton shape="box" width="var(--grammar-tile-item-size)" height="var(--grammar-tile-item-size)" radius="full" /> : row.leading?.icon === undefined ? <Skeleton shape="circle" size="md" /> : <span className="starci-core-list-row-skeleton-tile"><Skeleton shape="box" width="100%" height="100%" radius="full" /></span>}
+                        {!hasLeading ? null : row.leading?.step !== undefined ? <Skeleton shape="box" width="var(--grammar-tile-item-size)" height="var(--grammar-tile-item-size)" radius="full" /> : row.leading?.icon === undefined && !(row.leading !== undefined && "logo" in row.leading) ? <Skeleton shape="circle" size="md" /> : <span className="starci-core-list-row-skeleton-tile"><Skeleton shape="box" width="100%" height="100%" radius="full" /></span>}
                     </span>
                 ) : null}
                 <span className="starci-core-list-row-copy">
@@ -346,7 +349,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                         />
                         {row.emphasis === "unread" ? <span className="starci-core-list-row-unread" data-grammar-unread-dot="true" aria-hidden="true" /> : null}
                     </span>
-                    {row.description === undefined ? null : <span className="starci-core-list-row-description" {...(typeof row.description === "string" ? {} : { "data-grammar-description-rich": "true" })}>{keepUnit(row.description)}</span>}
+                    {row.description === undefined ? null : <span className="starci-core-list-row-description" {...(typeof row.description === "string" ? {} : { "data-grammar-description-rich": "true" })} {...(row.descriptionLines === undefined ? {} : { "data-grammar-description-lines": row.descriptionLines })}>{keepUnit(row.description)}</span>}
                     {row.diff !== "changed" || row.change === undefined ? null : <span className="starci-core-list-row-change" data-grammar-diff-change="true">{row.change.from} <Icon source={glyphSource("arrow-end")} usage="control" /> {row.change.to}</span>}
                 </span>
                 {row.value == null ? null : <span className="starci-core-list-row-value" data-grammar-row-value="true">{row.value}</span>}

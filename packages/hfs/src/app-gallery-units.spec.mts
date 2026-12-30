@@ -18,8 +18,8 @@ function repo(t: TestContext, files: Record<string, string>): string {
   }
   return root;
 }
-/** A record naming `source` (and `with`): only what it names is under test here. */
-const record = (source: string, ...parts: string[]): string => `schema: 2\nsource: ${source}\n${parts.length === 0 ? '' : `with: [${parts.join(', ')}]\n`}`;
+/** A record naming `parts` under `with`: only what it names, by where it stands and by that list, is under test here. */
+const record = (...parts: string[]): string => (parts.length === 0 ? 'title: X\n' : `with: [${parts.join(', ')}]\n`);
 const missing = (root: string): string[] => shapeFindings(root, galleryParams()).filter((finding) => finding.code === 'HFS_APP_GALLERY_SHAPE_MISSING')
   .flatMap((finding) => {
     const place = finding.path as string;
@@ -29,7 +29,7 @@ const missing = (root: string): string[] => shapeFindings(root, galleryParams())
 const unit = (at: string, body: string, head = ''): [string, string] => [`${APP}/${at}`, `${head}export const X = (props: { children?: ReactNode }) => ${body}\n`];
 const page = (name: string): string => `import { ${name} } from "@/features/pages/${name}"\nconst Page = () => <${name} />\nexport default Page\n`;
 
-test('a page, a layout and an overlay in no record are red, with or without gallery/shapes, in every environment', (t) => {
+test('a page, a layout and an overlay in no record are red, with or without any record, in every environment', (t) => {
   const root = repo(t, Object.fromEntries([
     unit('features/pages/OrdersPage/index.tsx', '<Page />'),
     unit('features/layouts/ShellLayout/index.tsx', '<Shell navigation={<Nav />}>{props.children}</Shell>'),
@@ -47,10 +47,10 @@ test('a route file that only draws a page is one thing with it: either name reco
     [`${APP}/app/[locale]/orders/page.tsx`, page('OrdersPage')],
   ]);
   assert.deepEqual(missing(repo(t, files)), [`${APP}/features/pages/OrdersPage`], 'named once, by its folder');
-  for (const source of [`${APP}/features/pages/OrdersPage`, `${APP}/features/pages/OrdersPage/index.tsx`, `${APP}/app/[locale]/orders/page.tsx`]) {
-    assert.deepEqual(missing(repo(t, { ...files, 'gallery/shapes/pages/Orders/shape.yaml': record(source) })), [], source);
+  for (const folder of [`${APP}/features/pages/OrdersPage`, `${APP}/app/[locale]/orders`]) {
+    assert.deepEqual(missing(repo(t, { ...files, [`${folder}/shape.yaml`]: record() })), [], folder);
   }
-  assert.deepEqual(missing(repo(t, { ...files, 'gallery/shapes/pages/Other/shape.yaml': record('x', `${APP}/features/pages/OrdersPage`) })), [], '`with` counts');
+  assert.deepEqual(missing(repo(t, { ...files, [`${APP}/features/pages/Other/shape.yaml`]: record(`${APP}/features/pages/OrdersPage`) })), [], '`with` counts');
 });
 
 test('what draws nothing is not asked for, and neither is what only a boundary file draws', (t) => {
@@ -70,7 +70,7 @@ test('what draws nothing is not asked for, and neither is what only a boundary f
 
 test('a thing that only draws one other thing is one with it; two, or one and something of its own, are a thing', (t) => {
   const block = unit('components/blocks/Pitch/index.tsx', '<Card />');
-  const named = { 'gallery/shapes/blocks/Pitch/shape.yaml': record(`${APP}/components/blocks/Pitch`) };
+  const named = { [`${APP}/components/blocks/Pitch/shape.yaml`]: record() };
   const layout = (body: string): string[] => missing(repo(t, { ...Object.fromEntries([block, unit('features/layouts/PitchLayout/index.tsx', body, 'import { Pitch } from "@/components/blocks/Pitch"\n')]), ...named }));
   assert.deepEqual(layout('<Pitch />'), []);
   assert.deepEqual(layout('<>{props.children}<Pitch /></>'), []);

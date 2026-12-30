@@ -15,7 +15,8 @@ import { changedSince, regionLostFindings } from '../runtime/scripts/hfs/rules/g
 import { appGalleryFindings } from '../runtime/scripts/hfs/rules/gallery.mjs';
 import { auditBrief, nextCycle, nextRound, parseScreen, PLACES, SCREEN_SCHEMA, stringifyYaml } from '../runtime/scripts/hfs/screen-yaml.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
-import { recordProblems } from '../runtime/scripts/hfs/shape-yaml.mjs';
+import { recordTextProblems } from '../runtime/scripts/hfs/shape-yaml.mjs';
+import { kindOfFolder } from '../runtime/scripts/hfs/rules/gallery-shapes.mjs';
 import { uiAuditFindings } from '../cache/uiaudit-family.mjs';
 import { bundledPresets } from '../managed/index.mjs';
 import { nativeOrchestrate } from './fixtures/orchestrate.mts';
@@ -129,12 +130,12 @@ test('a broken connection whose consequence is folded fails; open at the top it 
 });
 
 test('the starter records are valid', () => {
-  const shapes = fileURLToPath(new URL('../templates/app/skeleton/gallery/shapes/', import.meta.url));
-  const files = fs.globSync('*/*/shape.yaml', { cwd: shapes });
+  const skeleton = fileURLToPath(new URL('../templates/fe/skeleton/', import.meta.url));
+  const files = fs.globSync('apps/*/src/**/shape.yaml', { cwd: skeleton });
   assert.ok(files.length >= 11);
   for (const file of files) {
-    const doc = parseYaml(fs.readFileSync(path.join(shapes, file), 'utf8')) as Record<string, unknown>;
-    assert.deepEqual(recordProblems(doc, doc['kind'] as 'page', { exists: () => true, data: () => true }), [], file);
+    const folder = `fe/${path.dirname(file).replaceAll('\\', '/')}`;
+    assert.deepEqual(recordTextProblems(fs.readFileSync(path.join(skeleton, file), 'utf8'), kindOfFolder(folder, new Set()), { exists: () => true, shared: () => null }), [], file);
   }
 });
 

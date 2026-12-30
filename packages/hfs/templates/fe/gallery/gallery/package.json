@@ -1,0 +1,16 @@
+{
+  "name": "{{project}}-gallery",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "The gallery of {{project}}: every shape of its blocks, pages, layouts and overlays, drawn live from the code by @starci/gallery.",
+  "scripts": {
+    "dev": "starci test gallery dev --port {{galleryPort}}{{galleryHostFlags}}",
+    "live": "starci test gallery live --port {{galleryPort}}",
+    "build": "starci test gallery build"
+  },
+  "devDependencies": {
+    "@starci/gallery": "{{galleryPackage}}",
+    "vite": "{{galleryVite}}"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "example-gallery",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "The gallery of example: every shape of its blocks, pages, layouts and overlays, drawn live from the code by @starci/gallery.",
+  "scripts": {
+    "dev": "starci test gallery dev --port 4650",
+    "live": "starci test gallery live --port 4650",
+    "build": "starci test gallery build"
+  },
+  "devDependencies": {
+    "@starci/gallery": "0.1.83",
+    "vite": "6.3.5"
+  }
+}

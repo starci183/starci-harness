@@ -8,8 +8,10 @@ import { declaredUnits, ENVIRONMENT_LEVELS, levelOf } from '../lib/stack-units.m
 
 /** The `ruleParams.gallery` block of the slot manifest. */
 export interface GalleryParams {
-  /** The folder of the gallery app at the app root. */
+  /** The folder of a gallery that still keeps screens, at the app root (contexts/media/gallery/old-screens). */
   dir: string;
+  /** The folder of the gallery site that draws the shapes (contexts/media/gallery/app). */
+  site: string;
   /** The package script that serves it. */
   devScript: string;
   /** The gallery port is the project base port plus this. */
@@ -68,7 +70,10 @@ export function declaredGalleryHosts(doc: unknown): string[] {
 /** The JSON array literal of `server.allowedHosts` the managed vite.config.js carries: the declared gallery hosts, `[]` when none (Vite always admits localhost and addresses). */
 export const galleryAllowedHosts = (hosts: readonly string[]): string => JSON.stringify([...hosts]);
 
-/** The words the managed files carry: the document title and the README. The gallery app's own words (search box, tabs, status names) live in @starci/gallery, which reads the same locale from vite.config.js. */
+/** The tunnel hosts as the flags of `starci test gallery dev` in the managed package.json of the site; a host that is no plain host name is left out. */
+export const galleryHostFlags = (hosts: readonly string[]): string => hosts.filter((host) => /^[A-Za-z0-9.-]+$/u.test(host)).map((host) => ` --allow-host ${host}`).join('');
+
+/** The words the managed files of a gallery of screens carry: the document title and the README. The gallery app's own words (search box, tabs, status names) live in @starci/gallery, which reads the same locale from vite.config.js. */
 export interface GalleryLabels {
   /** The document title, with `{project}`. */
   title: string;
@@ -83,7 +88,6 @@ export const GALLERY_LABELS: Readonly<Record<string, GalleryLabels>> = Object.fr
     readme: [
       'One folder per screen: its shots at each width and the explanation of every region (contexts/media/gallery/app.yaml, contexts/media/gallery/explain-regions.yaml). The gallery app is a thin config over @starci/gallery: vite.config.js is the whole of it.',
       '',
-      '- `shapes/<kind>s/<Name>/` is one block, page, layout or overlay: its shape.yaml holds the parts, the shapes and the review (contexts/media/shape/record.yaml, contexts/media/shape/review-record.yaml), beside its pictures; the samples are in the folder data. The lines below about screens hold only while the gallery still has some.',
       '- `pages/<area>/<screen>/` is one screen (one agent, one state). It holds only the shots `<width>.png` (1440 and 390), the explanation file explain.md and the optional links.json, nothing else. A state or an agent variant is its own folder (`<screen>-empty`, `<screen>-loading`, `<screen>-error`); before and after comparisons belong in fix reports.',
       '- explain.md has a front matter (`title`, `route`, `area`) and one `## <region name>` per region, each with the lines `Vì sao:`, `Luật:` (the path of a truth in contexts/ or the name of a decision file) and `Grammar:`. A region that cannot be explained with a law and a Grammar reference is a bug: fix it before reporting; CHƯA RÕ or SAI is a warning locally and an error in `starci app check --env prod`.',
       '- links.json lists hotspots of the screen, `{ "to": "<area>/<screen>", "x", "y", "w", "h" }` (fractions of the shot); flows.json names ordered screen ids, `{ "<flow name>": ["<area>/<screen>"] }`. The Flow map view draws them.',
@@ -97,7 +101,6 @@ export const GALLERY_LABELS: Readonly<Record<string, GalleryLabels>> = Object.fr
     readme: [
       'Mỗi màn hình một thư mục: ảnh ở từng độ rộng và lời giải thích của mọi vùng (contexts/media/gallery/app.yaml, contexts/media/gallery/explain-regions.yaml). Ứng dụng thư viện là một cấu hình mỏng trên @starci/gallery: vite.config.js là toàn bộ.',
       '',
-      '- `shapes/<kind>s/<Name>/` là một khối, trang, khung hoặc lớp phủ: shape.yaml ghi các phần, các shape và phần duyệt (contexts/media/shape/record.yaml, contexts/media/shape/review-record.yaml), bên cạnh là ảnh; dữ liệu mẫu nằm ở thư mục data. Các dòng dưới về màn hình chỉ còn dùng khi thư viện còn màn hình.',
       '- `pages/<area>/<screen>/` là một màn hình (một agent, một trạng thái). Thư mục chỉ chứa các ảnh `<width>.png` (1440 và 390), tệp giải thích explain.md và links.json tùy chọn, không gì khác. Bản trạng thái hoặc bản của agent khác là thư mục riêng (`<screen>-empty`, `<screen>-loading`, `<screen>-error`); so sánh trước/sau nằm trong báo cáo sửa.',
       '- explain.md có front matter (`title`, `route`, `area`) và mỗi vùng một mục `## <tên vùng>` với các dòng `Vì sao:`, `Luật:` (đường dẫn của một luật trong contexts/ hoặc tên tệp quyết định) và `Grammar:`. Vùng không giải thích được bằng một luật và một tham chiếu Grammar là lỗi: sửa trước khi báo cáo; CHƯA RÕ hoặc SAI là cảnh báo khi chạy local và là lỗi ở `starci app check --env prod`.',
       '- links.json liệt kê các vùng bấm của màn hình, `{ "to": "<area>/<screen>", "x", "y", "w", "h" }` (tỉ lệ của ảnh); flows.json đặt tên các luồng gồm mã màn hình có thứ tự, `{ "<tên luồng>": ["<area>/<screen>"] }`. Chế độ Bản đồ luồng vẽ chúng.',

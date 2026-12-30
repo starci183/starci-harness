@@ -11,6 +11,7 @@ const CHECKS: Record<string, string> = {
   'export-matches-folder': 'feFolderExport',
   'source-tier-marker-matches-folder': 'feTierMarker',
   'route-slot-fixed-name': 'feRouteSlotName',
+  'no-shape-record-import': 'feShapeImport',
 };
 
 test('the file mold answers every case of the layout rules', (t) => assertMoldCases(t, 'fe-file-mold', (rule) => CHECKS[rule] as string));

@@ -30,6 +30,9 @@ void test("a change under be/ restarts the api, under fe/ the web, anything a pr
     assert.deepEqual(changedSides(["packages/ui/src/a.ts"]), ["be", "fe"])
     assert.deepEqual(changedSides(["README.md", ".starcistacks/concepts/orders.md", ".starcistacks/master-plan.yaml", ".starcistacks/brand/index.yaml", ".starcistacks/writing/README.md", ".starcistacks/uat/pro-page.yaml", ".starcistacks/tech-debt/slow-report.yaml", ".starcistacks/canvas/pages/home.html", ".github/workflows/ci.yml"]), [])
     assert.deepEqual(changedSides([".starcistacks/dev/self-hosted/runtime/env/api.env.tpl"]), ["be", "fe"])
+    // the records beside the components and the gallery site are read by no running process of the app
+    assert.deepEqual(changedSides(["fe/gallery/package.json", "fe/gallery/shared/tasks.json", "fe/apps/web/src/components/blocks/TaskList/shape.yaml", "fe/apps/web/src/app/[locale]/about/shape.json"]), [])
+    assert.deepEqual(changedSides(["fe/apps/web/src/components/blocks/TaskList/index.tsx"]), ["fe"])
     assert.deepEqual(processesFor(["be"], PROCESSES), ["api"])
     assert.deepEqual(processesFor(["be", "fe"], { be: ["api", "worker"], fe: ["web"] }), ["api", "worker", "web"])
     assert.deepEqual(processesFor([], PROCESSES), [])
@@ -253,7 +256,7 @@ const fakeDeps = (log: string[], extra: Partial<DevSyncDeps> & { readonly refuse
                 log.push("rename refused")
                 throw Object.assign(new Error("EPERM: operation not permitted, rename lightningcss.win32-x64-msvc.node"), { code: "EPERM" })
             }
-            log.push(`rename ${from.endsWith(ASIDE) && !to.includes(".starci-trash-") ? "back" : to.endsWith(ASIDE) ? "aside" : "trash"}`)
+            log.push(`rename ${from.endsWith(ASIDE) && !to.includes(".starci-trash") ? "back" : to.endsWith(ASIDE) ? "aside" : "trash"}`)
             renameSync(from, to)
         },
     }

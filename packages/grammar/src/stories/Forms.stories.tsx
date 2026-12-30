@@ -799,7 +799,7 @@ export const Form: Story = {
 /**
  * THE FIELD RULE: every control kind in one Form so the rhythm reads top to bottom: label -> control 8,
  * control -> help, error or counter 4, field -> field 24 (set by the Form, never by a field). A Fieldset: legend -> fields 8,
- * fields 24 apart, the actions 24 below the last field.
+ * fields 32 apart, the actions 32 below the last field.
  */
 export const FieldRhythm: Story = {
   render: () => (

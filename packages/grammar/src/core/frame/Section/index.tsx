@@ -128,7 +128,7 @@ type NoSublabel = { readonly sublabel?: never }
 
 /**
  * A GROUP inside a labelled section (0.37.7, contexts/ui/use/card/sublabel.yaml): it is named by a Sublabel (12 / 500 muted) set 8px above its body, never by a second Label. A section has
- * exactly ONE Label; sibling groups stand 24px apart. `sublabel` and `title` are never given together.
+ * exactly ONE Label; sibling groups stand 32px apart. `sublabel` and `title` are never given together.
  */
 type SublabelSection = (RegionSection | ListSection) & {
     readonly sublabel: string

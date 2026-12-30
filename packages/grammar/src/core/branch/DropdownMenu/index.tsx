@@ -10,7 +10,7 @@ import { overlayOpenProps, useOverlayContainer, type OverlayOpenState } from "..
 import { Badge } from "../../leaf/Badge/index.js"
 import { Icon, type IconSource } from "../../leaf/Icon/index.js"
 import { iconButtonBadgeText } from "../../leaf/IconButton/index.js"
-import { kbdChordContent } from "../../leaf/Kbd/index.js"
+import { KbdChord } from "../../leaf/Kbd/KbdChord.js"
 import type { NavigationBadgeTone } from "../../navigationBadgeTone.js"
 import type { NoChildren } from "../../tier.js"
 import { StandingReset } from "../../standingContext.js"
@@ -167,7 +167,7 @@ export const DropdownMenu = ({
                 )}
                 {badgeText === null ? null : <span aria-hidden="true" className="starci-core-menu-item-badge" data-grammar-menu-badge="true" data-grammar-badge-tone={item.badgeTone ?? "neutral"}><Badge kind="count" tone={item.badgeTone ?? "neutral"}>{badgeText}</Badge></span>}
                 {item.shortcut === undefined ? null : (
-                    <HeroKbd data-grammar-menu-shortcut="true" slot="keyboard" variant="light">{kbdChordContent(item.shortcut)}</HeroKbd>
+                    <HeroKbd data-grammar-menu-shortcut="true" slot="keyboard" variant="light"><KbdChord keys={item.shortcut} /></HeroKbd>
                 )}
                 {item.submenu === undefined ? null : <HeroDropdown.SubmenuIndicator><HeroChevronRight aria-hidden="true" /></HeroDropdown.SubmenuIndicator>}
             </>

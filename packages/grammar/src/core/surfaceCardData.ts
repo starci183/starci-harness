@@ -1,13 +1,15 @@
+import type { LogoSource } from "./logos/logo.js"
 import type { ReactNode } from "react"
+import type { ItemDescriptionLines } from "./collectionItem.js"
 import type { PresentationState } from "./state.js"
 import type { MarkState } from "./statusMark.js"
 import type { DropdownMenuEntry } from "./branch/DropdownMenu/index.js"
-import type { AvatarKind, AvatarMark, AvatarShape } from "./leaf/Avatar/index.js"
+import type { AvatarChannel, AvatarKind, AvatarMark, AvatarShape } from "./leaf/Avatar/index.js"
 import type { ToneSlot } from "./toneSlot.js"
 import type { BadgeTone } from "./leaf/Badge/index.js"
 import type { IconSource } from "./leaf/Icon/index.js"
 import type { InlineStatusState } from "./leaf/InlineStatus/index.js"
-import type { TileActivity, TileImage } from "./leaf/IconTile/index.js"
+import type { IconTileTone, TileActivity, TileImage } from "./leaf/IconTile/index.js"
 import type { SurfaceHeadingLevel } from "./leaf/Label/index.js"
 import type { LinkProps } from "./leaf/Link/index.js"
 import type { ButtonProps, ButtonVariant } from "./leaf/Button/index.js"
@@ -28,12 +30,17 @@ export type AvatarData = {
     readonly name: string
     readonly seed?: string
     readonly src?: string
+    /** With `kind: "logo"`: the logo on the white tile (`Avatar hasPlate`). */
+    readonly hasPlate?: boolean
     readonly kind?: AvatarKind
     readonly shape?: AvatarShape
     /** The app's own soft pair for the initials (`ToneSlot`, 0.55.1), as on an `Avatar`. */
     readonly tone?: ToneSlot
     /** A brand mark instead of the initials, as on an `Avatar`: a provider whose picture is not there yet shows its logo. An `src` that loads covers it. */
     readonly mark?: AvatarMark
+    /** The channel the person writes on, as on an `Avatar`, with the name it is read by. */
+    readonly channel?: AvatarChannel
+    readonly channelLabel?: string
 }
 
 /** A picture as data. `alt` is required; pass "" only for a purely decorative one. */
@@ -66,8 +73,15 @@ export type ItemMenu = {
 
 /** The mark that leads a row. */
 export type ItemLeading =
+    /** A maker's own logo from the Grammar's registry (`BrandMark`), on the neutral 40 tile. */
+    | { readonly logo: LogoSource; readonly size?: never; readonly avatar?: never; readonly icon?: never; readonly position?: never; readonly state?: never; readonly activity?: never; readonly step?: never; readonly image?: never }
     | { readonly avatar: AvatarData; readonly size?: "sm" | "md"; readonly icon?: never; readonly position?: never; readonly step?: never; readonly image?: never }
-    | { readonly icon: IconSource; readonly size?: "sm" | "md"; readonly avatar?: never; readonly position?: never; readonly state?: never; readonly activity?: never; readonly step?: never; readonly image?: never }
+    | {
+        readonly icon: IconSource
+        /** The tile's soft pair (`IconTile tone`): a built-in or declared tone, or the app's own pair (`ToneSlot`), so an agent in a row wears its own colour. Neutral when omitted. */
+        readonly tone?: IconTileTone | ToneSlot
+        readonly size?: "sm" | "md"; readonly avatar?: never; readonly position?: never; readonly state?: never; readonly activity?: never; readonly step?: never; readonly image?: never
+    }
     /**
      * A row among DIFFERENT things side by side (0.55.0, the status-mark rule, case 2 "which thing is which?": a run or workflow list, notification
      * rows): the subject icon on the round 40px plate of the state's tone. The status then trails as an `InlineStatus` (the row's `value`), never a second circle.
@@ -141,6 +155,8 @@ export type ListRowData = {
      * is drawn at 12, muted, directly under the name at the identity gap; keep it to one line of inline content.
      */
     readonly description?: ReactNode
+    /** The lines a string description takes before it is cut, as on a `ListBox`: 1, 2, 3, or `wrap` for every line (a review's findings). Default two, three on a phone. */
+    readonly descriptionLines?: ItemDescriptionLines
     readonly leading?: ItemLeading
     /** At most two: the operational state, then one exception. */
     readonly badges?: readonly [BadgeData] | readonly [BadgeData, BadgeData]

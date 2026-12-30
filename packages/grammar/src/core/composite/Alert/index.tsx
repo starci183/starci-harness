@@ -40,6 +40,10 @@ export type AlertAction = AlertPress & {
      */
     readonly isDestructive?: boolean
     /**
+     * The page already has its own main act, so this one is not it: a negative banner's way out stays the quiet pill of the other actions instead of the solid one.
+     */
+    readonly isSecondary?: boolean
+    /**
      * `button` (default): a pill button at the end. `row`: the whole banner is the one press target (an invisible button over the row,
      * a chevron at its end, the action's `label` as its name), for a banner that opens what it announces ("3 to approve").
      */
@@ -210,7 +214,7 @@ const AlertInner = (props: AlertProps) => {
                 {form === undefined ? null : <div className="starci-core-alert-form" data-grammar-alert-form-slot="true">{unseen(form)}</div>}
             </HeroAlert.Content>
             {action === undefined && secondaryAction === undefined && (actions === undefined || actions.length === 0) && props.dismissLabel === undefined ? null : (
-                <span className="starci-core-alert-actions" data-grammar-alert-actions="true" {...(action === undefined ? {} : { "data-grammar-alert-main": "true" })}>
+                <span className="starci-core-alert-actions" data-grammar-alert-actions="true" {...(action === undefined || action.isSecondary === true ? {} : { "data-grammar-alert-main": "true" })}>
                     {secondaryAction === undefined ? null : (
                         <Button isLoading={isLoading} width="fill-narrow" variant="border" {...pressOf(secondaryAction)}>{secondaryAction.label}</Button>
                     )}

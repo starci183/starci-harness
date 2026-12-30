@@ -1,5 +1,7 @@
 import { existsSync, lstatSync, readFileSync, readlinkSync, realpathSync, renameSync } from "node:fs"
 import { dirname, isAbsolute, join, relative } from "node:path"
+import { discardCopy } from "../../shared/packages/install-trash.js"
+import type { Left } from "../../shared/packages/install-trash.js"
 import { ASIDE_PREFIX, installHomes, installInputs, packageLinks, removeModules } from "../../shared/packages/install-cache.js"
 import { Refusal } from "../../shared/errors.js"
 
@@ -10,8 +12,6 @@ import { Refusal } from "../../shared/errors.js"
 
 /** The old install while npm runs: put back by the next command when this one is killed. */
 const ASIDE = `${ASIDE_PREFIX}aside`
-/** An old install npm has replaced, on its way out: never put back. */
-const TRASH = `${ASIDE_PREFIX}trash`
 
 /** The markers the harness leaves in a node_modules made from a cache: package links (install-cache.ts) and hard links (shared-install.ts). */
 const SHARED_MARKERS = [".starci-linked", ".starci-hardlinked"]
@@ -58,23 +58,15 @@ const beside = (root: string, folder: string, name: string): string => join(dirn
 export interface Detached {
     /** Drops what npm made and puts the old folders back. */
     readonly restore: () => void
-    /** Deletes the old folders; what cannot be deleted now goes at the next install. */
-    readonly discard: () => void
+    /** Takes the old folders out of their packages and deletes them; answers those a process still holds, which a later sweep of the trash deletes. */
+    readonly discard: () => readonly Left[]
 }
 
-const discardAt = (aside: string): void => {
-    const trash = join(dirname(aside), TRASH)
-    removeModules(trash)
-    renameSync(aside, trash)
-    removeModules(trash)
-}
-
-/** Finishes what a killed install left in `root`: an old install that never got replaced is put back, one that was replaced is deleted. */
+/** Finishes what a killed install left in `root`: an old install that never got replaced is put back (a replaced one is the sweep's, install-trash.ts). */
 export const recoverAside = (root: string): boolean => {
     let restored = false
     for (const home of installHomes(root)) {
         const at = join(root, home)
-        removeModules(join(at, TRASH))
         if (lstatSync(join(at, ASIDE), { throwIfNoEntry: false }) === undefined) continue
         removeModules(join(at, "node_modules"))
         renameSync(join(at, ASIDE), join(at, "node_modules"))
@@ -105,8 +97,9 @@ export const setAside = (root: string, folders: readonly string[]): Detached => 
     return {
         restore: back,
         discard: () => {
-            for (const folder of moved) discardAt(beside(root, folder, ASIDE))
+            const held = moved.flatMap((folder) => discardCopy(root, beside(root, folder, ASIDE), { rename: renameSync, remove: removeModules }) ?? [])
             moved.length = 0
+            return held
         },
     }
 }

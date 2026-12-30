@@ -1,0 +1,16 @@
+title: App frame
+area: frame
+at: /
+purpose: The frame every page of the product stands in, with the brand and the way home.
+parts:
+  frame:
+    title: The bar with the brand
+    component: SiteShell
+    pick: none
+    why: No row speaks of the frame round every page
+shapes:
+  framed:
+    title: Every page
+    has: [frame]
+considered: []
+review: null

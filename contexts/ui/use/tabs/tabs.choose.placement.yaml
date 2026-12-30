@@ -1,7 +1,7 @@
 ask: Where does a tab bar stand?
 answer: 'Decided by what the tabs switch; the first row that applies. There is no level 3: a third choice is a toolbar dropdown.'
 rows:
-- {row: pane, when: the page is split panes, then: 'each pane takes the tuple: `Pane head={{ tabs: [views] | [views, filter] }}`'}
+- {row: pane, when: the page is split panes, then: 'each pane takes the tuple: `Pane head={{ tabs: [views] | [views, filter] }}`; a pane with its own `PaneHeader` carries its views as the `Tabs` directly after it in the same `PaneSection`'}
 - {row: page, when: they switch the whole page, then: row 1 of `Page header.tabs`}
 - row: toolbar
   when: they filter inside the view of row 1

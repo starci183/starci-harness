@@ -1,8 +1,10 @@
 ask: What does the gallery's address serve?
 answer: >-
-  The built gallery: `npm run dev` is `vite build && vite preview`, so a new shot shows after a restart. The build leaves out routes, source
-  paths, samples, reviews, reasons and the canvas (`publicCut`), since anyone with the address can open it; `vite build --mode full` keeps them for
-  its owner. `npm run live` reads files off the disk and answers localhost only.
+  The built gallery, static files: a change shows after a new build, while `npm run live` follows the code at once and answers localhost only. Anyone with the
+  address can open the build, so it holds no source path, no source map, no path of the computer that built it, no token, no environment value and no schema of
+  the API.
 rows:
-  - { when: "the owner wants the reviews read at the address", then: "`publicReviews: true` in `defineGallery`: the build keeps the notes, the statuses and why a thing is drawn so; routes, sources, samples, the canvas and `devUrl` stay out" }
-paths: ["<app>/gallery/**"]
+  - { when: "shapes are drawn", then: "live from the app's code: `npm run build` of `fe/gallery/` writes the static files and `npm run dev` builds and serves them; the answers their data asks for are completed at build time, and only those are shipped" }
+  - { when: "a gallery of screens", then: "`npm run dev` is `vite build && vite preview`; routes, samples, reviews, reasons and the canvas are left out (`publicCut`), and `vite build --mode full` keeps them for its owner" }
+  - { when: "the owner wants the reviews read at the address", then: "`publicReviews: true` in `gallery.config.ts`, default false: the build keeps the notes, the statuses and why a thing is drawn so; source paths, routes and dev addresses stay out, and `live` shows them always" }
+paths: ["<app>/fe/gallery/**", "<app>/gallery/**"]

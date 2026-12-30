@@ -1,12 +1,12 @@
 /*
  * Common anatomy for SchemaForm and the agent surfaces beside it (ApprovalCard, ConflictCard).
  *
- * SchemaForm: one control per field of a schema, the label over the control, a field the agent proposes a change to drawing the difference under it, the markers of a form filled by
- * two hands ("You edited", "Claude is writing") at the end of the label, and a required field left empty carrying its need in the warning ink. The `kv` layout is a card of facts:
- * the label in a column beside its value or control. Every colour is a semantic token; every gap a spacing step.
+ * SchemaForm: one control per field of a schema, the label over the control, what waits for a decision on a field (the agent's new words, a save that failed) under it, the markers of
+ * a form filled by two hands ("You edited", "Claude is writing") at the end of the label, and a required field left empty carrying its need in the warning ink. A list of short items is
+ * lines, not blocks. The `kv` layout is a card of facts: the label in a column beside its value or control. Every colour is a semantic token; every gap a spacing step.
  */
 @layer starci-grammar-common {
-    .starci-core-schema-form { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-card-padding-block); container: starci-core-schema / inline-size; }
+    .starci-core-schema-form { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-section-gap); container: starci-core-schema / inline-size; }
 
     .starci-core-schema-field { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); }
 
@@ -16,6 +16,7 @@
     .starci-core-schema-mark {
         display: inline-flex;
         align-items: center;
+        align-self: flex-start;
         gap: var(--grammar-identity-gap);
         padding-inline: var(--grammar-inline-gap);
     }
@@ -24,47 +25,120 @@
     /* A required field left empty: the warning edge and its words, never colour alone. */
     /* A field with the agent's proposal: the control keeps its look; the proposal block under it is the signal. */
 
-    /* The agent's proposal: the value now (struck) over the suggested one, with Accept and Reject. The two lines use the version diff's tones. */
-    .starci-core-schema-proposal {
+    /*
+     * What waits for a decision on a field: the agent's new words, or the reason a value was not saved, on the ground's grey. The two buttons stand beside the words while the words keep
+     * 16rem, else under them; a long text pushes nothing out.
+     */
+    .starci-core-schema-decision {
+        display: flex;
+        min-width: 0;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--grammar-inline-gap) var(--grammar-row-gap);
+        padding: var(--grammar-inset-card);
+    }
+    .starci-core-schema-decision-words { display: flex; min-width: 0; flex: 1 1 16rem; flex-direction: column; gap: var(--grammar-identity-gap); }
+    .starci-core-schema-decision-text { margin: 0; }
+    .starci-core-schema-decision-mark { display: inline-block; margin-inline-end: var(--grammar-identity-gap); vertical-align: text-bottom; }
+    .starci-core-schema-decision-actions { display: flex; max-width: 100%; flex: 0 1 auto; flex-wrap: wrap; gap: var(--grammar-inline-gap); }
+
+    /* A group of fields is a fieldset: the legend is its title, the fields keep the form's gap. */
+    .starci-core-schema-group { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-section-gap); margin: 0; padding: 0; }
+    .starci-core-schema-group-title { padding: 0; margin-block-end: var(--grammar-inline-gap); }
+
+    /* A list: its title, its items, then the add button with its limit and the total, or a meter. The commands of every item are as many, so the columns of the lines meet. */
+    .starci-core-schema-rows {
+        --_schema-number: 1.25rem;
+        --_schema-figure: 5rem;
+        --_schema-actions: var(--starci-core-control-min-size);
         display: flex;
         min-width: 0;
         flex-direction: column;
         gap: var(--grammar-inline-gap);
-        padding: var(--grammar-inline-gap);
     }
-    .starci-core-schema-proposal-line { display: flex; margin: 0; flex-wrap: wrap; gap: 0 var(--grammar-inline-gap); }
-    .starci-core-schema-proposal-actions { display: flex; flex-wrap: wrap; gap: var(--grammar-inline-gap); }
+    .starci-core-schema-rows[data-grammar-schema-reorder="true"] { --_schema-actions: calc(3 * var(--starci-core-control-min-size) + 2 * var(--grammar-identity-gap)); }
+    .starci-core-schema-rows[data-grammar-schema-figure="long"] { --_schema-figure: 8rem; }
+    .starci-core-schema-rows-body { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); }
+    .starci-core-schema-row-list { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); margin: 0; padding: 0; list-style: none; }
+    .starci-core-schema-row-actions { display: inline-flex; flex: none; margin-inline-start: auto; gap: var(--grammar-identity-gap); }
 
-    /* A group of fields is a fieldset: the legend is its title, the fields keep the form's gap. */
-    .starci-core-schema-group { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-card-padding-block); margin: 0; padding: 0; }
-    .starci-core-schema-group-title { padding: 0; margin-block-end: var(--grammar-inline-gap); }
-
-    /* A list of rows: a head with the title, the numbered rows with their actions at the end of their head, an add button and its limit, then the meter. */
-    .starci-core-schema-rows { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); }
-    .starci-core-schema-row-list { display: flex; min-width: 0; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-    .starci-core-schema-row { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); padding-block: var(--grammar-card-padding-block); }
+    /* An item with more to fill than a line: its name and commands, its fields under them, a hairline to the next. */
+    .starci-core-schema-row { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); }
+    .starci-core-schema-row + .starci-core-schema-row { margin-block-start: var(--grammar-inline-gap); padding-block-start: var(--grammar-row-gap); }
     .starci-core-schema-row-head { display: flex; min-width: 0; align-items: center; gap: var(--grammar-inline-gap); }
-    .starci-core-schema-row-name { min-width: 0; flex: 1 1 auto; }
-    .starci-core-schema-row-actions { display: inline-flex; margin-inline-start: auto; gap: var(--grammar-identity-gap); }
+    .starci-core-schema-row-name { min-width: 0; }
     /* The fields of a row: the wide ones take the room, the narrow ones (a number, a choice) a fixed measure; below 30rem they stack. */
-    .starci-core-schema-row-fields { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); }
+    .starci-core-schema-row-fields { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-row-gap); }
     @container starci-core-schema (min-width: 30rem) {
         .starci-core-schema-row-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); align-items: start; }
         .starci-core-schema-row-fields[data-grammar-schema-columns="wide narrow"] { grid-template-columns: minmax(0, 1fr) 6rem; }
         .starci-core-schema-row-fields[data-grammar-schema-columns="narrow wide"] { grid-template-columns: 6rem minmax(0, 1fr); }
+        /* A switch carries its own name, so it stands level with the boxes beside it, not with their labels. */
+        .starci-core-schema-row-fields > .starci-core-schema-field[data-grammar-schema-kind="boolean"] { align-self: end; }
     }
-    .starci-core-schema-rows-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--grammar-inline-gap); padding-block-start: var(--grammar-inline-gap); }
-    .starci-core-schema-meter { padding-block-start: var(--grammar-inline-gap); }
+
+    /* An item of one text, or of one text and one number, on one line: number, words, figure, commands; what waits for a decision under the whole of it. */
+    .starci-core-schema-line, .starci-core-schema-line-head {
+        display: grid;
+        min-width: 0;
+        grid-template-columns: var(--_schema-number) minmax(0, 1fr) var(--_schema-actions);
+        align-items: start;
+        gap: var(--grammar-inline-gap);
+    }
+    [data-grammar-schema-items="figure"] :is(.starci-core-schema-line, .starci-core-schema-line-head) {
+        grid-template-columns: var(--_schema-number) minmax(0, 1fr) var(--_schema-figure) var(--_schema-actions);
+    }
+    .starci-core-schema-line-head { align-items: end; }
+    .starci-core-schema-line-head > :first-child { grid-column: 2; }
+    /* The number, a phone's name of the item and its figure's name are one control high, so they stand level with the first line of the words. */
+    .starci-core-schema-line-number, .starci-core-schema-line-item, .starci-core-schema-line-name { padding-block: calc((var(--starci-core-control-min-size) - 1lh) / 2); }
+    .starci-core-schema-line-words, .starci-core-schema-line-figure { min-width: 0; }
+    .starci-core-schema-line-item, .starci-core-schema-line-name { display: none; }
+    .starci-core-schema-line-notes { display: flex; min-width: 0; flex-direction: column; grid-column: 2 / -1; gap: var(--grammar-inline-gap); }
+    /* A marker belongs to the line over it, so it stands nearer to it than the next line does. */
+    .starci-core-schema-line-notes > .starci-core-schema-mark:first-child { margin-block-start: calc(-1 * var(--grammar-identity-gap)); }
+    .starci-core-schema-line:has(> .starci-core-schema-line-notes):not(:last-child) { margin-block-end: var(--grammar-inline-gap); }
+
+    .starci-core-schema-rows-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--grammar-inline-gap); }
+    .starci-core-schema-rows[data-grammar-schema-items="block"] > .starci-core-schema-rows-foot { margin-block-start: var(--grammar-inline-gap); }
+    .starci-core-schema-rows-foot > .starci-core-schema-total { margin-inline-start: auto; }
+    .starci-core-schema-rows:is([data-grammar-schema-items="figure"], [data-grammar-schema-items="line"]) > :is(.starci-core-schema-rows-foot, .starci-core-schema-meter) {
+        padding-inline: calc(var(--_schema-number) + var(--grammar-inline-gap)) calc(var(--_schema-actions) + var(--grammar-inline-gap));
+    }
+
+    /* Where the form is narrow an item with a figure is two lines: its name, the figure with its own name, the commands; then the words over the whole width. */
+    @container starci-core-schema (max-width: 29.999rem) {
+        [data-grammar-schema-items="figure"] .starci-core-schema-line-head { display: none; }
+        [data-grammar-schema-items="figure"] .starci-core-schema-row-list { gap: var(--grammar-row-gap); }
+        [data-grammar-schema-items="figure"] .starci-core-schema-line { grid-template-columns: minmax(0, 1fr) auto var(--_schema-actions); row-gap: var(--grammar-identity-gap); }
+        [data-grammar-schema-items="figure"] .starci-core-schema-line-number { display: none; }
+        [data-grammar-schema-items="figure"] .starci-core-schema-line-item { display: block; min-width: 0; }
+        [data-grammar-schema-items="figure"] .starci-core-schema-line-figure { display: flex; gap: var(--grammar-inline-gap); }
+        [data-grammar-schema-items="figure"] .starci-core-schema-line-figure > .starci-core-schema-line-name { display: block; }
+        [data-grammar-schema-items="figure"] .starci-core-schema-line-figure > .starci-core-schema-field { inline-size: calc(var(--_schema-figure) - 1rem); flex: none; }
+        [data-grammar-schema-items="figure"] :is(.starci-core-schema-line-words, .starci-core-schema-line-notes) { grid-column: 1 / -1; }
+        [data-grammar-schema-items="figure"] .starci-core-schema-line-words { grid-row: 2; }
+        [data-grammar-schema-items="figure"] .starci-core-schema-line-notes { margin-block-start: var(--grammar-identity-gap); }
+        /* With the arrows the commands take the first line, and the figure goes under the words. */
+        [data-grammar-schema-reorder="true"][data-grammar-schema-items="figure"] .starci-core-schema-line { grid-template-columns: minmax(0, 1fr) var(--_schema-actions); }
+        [data-grammar-schema-reorder="true"][data-grammar-schema-items="figure"] .starci-core-schema-line-figure { grid-column: 1 / -1; grid-row: 3; }
+        .starci-core-schema-rows[data-grammar-schema-items="figure"] > :is(.starci-core-schema-rows-foot, .starci-core-schema-meter) { margin-block-start: var(--grammar-inline-gap); padding-inline: 0; }
+    }
 
     /*
      * The view layout (`readOnly`, and every field in `kv`): the label in a column beside the value, hairlines between facts; a field left as a control inside it keeps its own box.
      * Below 30rem the label stands over the value.
      */
     .starci-core-schema-form[data-layout="kv"] { gap: 0; }
-    .starci-core-schema-read { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-identity-gap); padding-block: var(--grammar-inline-gap); }
+    .starci-core-schema-read { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-identity-gap); }
+    .starci-core-schema-form[data-layout="kv"] .starci-core-schema-read { padding-block: var(--grammar-inline-gap); }
     .starci-core-schema-read-text { min-width: 0; }
-    .starci-core-schema-read-list { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-identity-gap); }
-    .starci-core-schema-read-items { display: flex; margin: 0; padding-inline-start: var(--grammar-inset-card); flex-direction: column; gap: var(--grammar-identity-gap); }
+    .starci-core-schema-read-list { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); }
+    .starci-core-schema-read-items { display: flex; margin: 0; padding: 0; flex-direction: column; gap: var(--grammar-inline-gap); list-style: none; }
+    .starci-core-schema-read-item { display: grid; min-width: 0; grid-template-columns: 1.25rem minmax(0, 1fr) auto; column-gap: var(--grammar-inline-gap); }
+    .starci-core-schema-read-item > .starci-core-schema-line-number { padding-block: 0; }
+    .starci-core-schema-read-list > .starci-core-schema-total { align-self: flex-end; }
+    .starci-core-schema-read-chips { display: flex; min-width: 0; flex-wrap: wrap; gap: var(--grammar-inline-gap); margin: 0; padding: 0; list-style: none; }
     @container starci-core-schema (min-width: 30rem) {
         .starci-core-schema-form[data-layout="kv"] > .starci-core-schema-read,
         .starci-core-schema-form[data-layout="kv"] > .starci-core-schema-field,
@@ -75,6 +149,7 @@
             align-items: start;
             padding-block: var(--grammar-inline-gap);
         }
+        .starci-core-schema-form[data-layout="kv"] > .starci-core-schema-rows > :not(.starci-core-schema-rows-head) { grid-column: 2; }
     }
 
     /* --- ApprovalCard: the card of facts, and the quick edit's Save and Cancel under it --- */
@@ -103,19 +178,18 @@
     }
     .starci-core-schema-missing { color: var(--warning, var(--warning)) !important;
     }
-    .starci-core-schema-proposal {
-        border-radius: var(--grammar-radius-surface) !important;
+    .starci-core-schema-decision {
+        border-radius: var(--grammar-radius-field) !important;
         background: var(--surface-secondary) !important;
+        color: var(--foreground) !important;
         font-size: var(--grammar-text-sm) !important;
         line-height: var(--grammar-leading-sm) !important;
     }
-    .starci-core-schema-proposal-head { color: var(--muted) !important; font-size: var(--grammar-text-xs) !important; font-weight: var(--grammar-weight-medium) !important; line-height: var(--grammar-leading-xs) !important;
+    .starci-core-schema-decision-title { color: var(--muted) !important; font-size: var(--grammar-text-xs) !important; font-weight: var(--grammar-weight-medium) !important; line-height: var(--grammar-leading-xs) !important;
     }
-    .starci-core-schema-proposal-name { color: var(--muted) !important; font-size: var(--grammar-text-xs) !important;
+    .starci-core-schema-decision-text { overflow-wrap: anywhere !important; white-space: pre-line !important;
     }
-    .starci-core-schema-proposal-line[data-grammar-diff="removed"] del { color: var(--danger) !important; text-decoration-thickness: 1px !important;
-    }
-    .starci-core-schema-proposal-line[data-grammar-diff="added"] ins { color: var(--success) !important; text-decoration: none !important;
+    .starci-core-schema-decision-mark { color: var(--danger) !important;
     }
     .starci-core-schema-group { border: 0 !important;
     }
@@ -123,13 +197,17 @@
     }
     .starci-core-schema-rows-title { color: var(--foreground) !important; font-size: var(--grammar-text-sm) !important; font-weight: var(--grammar-weight-medium) !important; line-height: var(--grammar-leading-sm) !important;
     }
-    .starci-core-schema-row { border-block-start: var(--grammar-seam-width) solid var(--separator) !important;
+    .starci-core-schema-row + .starci-core-schema-row { border-block-start: var(--grammar-seam-width) solid var(--separator) !important;
     }
-    .starci-core-schema-row-number { color: var(--muted) !important; font-size: var(--grammar-text-sm) !important; font-variant-numeric: tabular-nums !important;
+    .starci-core-schema-line-number { color: var(--muted) !important; font-size: var(--grammar-text-sm) !important; font-variant-numeric: tabular-nums !important; line-height: var(--grammar-leading-sm) !important;
     }
-    .starci-core-schema-row-name { color: var(--muted) !important; font-size: var(--grammar-text-sm) !important; line-height: var(--grammar-leading-sm) !important;
+    .starci-core-schema-row-name, .starci-core-schema-line-item { color: var(--foreground) !important; font-size: var(--grammar-text-sm) !important; line-height: var(--grammar-leading-sm) !important; overflow-wrap: anywhere !important;
     }
-    .starci-core-schema-rows-foot { border-block-start: 1px solid var(--separator) !important;
+    .starci-core-schema-line-name { color: var(--muted) !important; font-size: var(--grammar-text-sm) !important; line-height: var(--grammar-leading-sm) !important; overflow-wrap: normal !important;
+    }
+    .starci-core-schema-line-head { color: var(--foreground) !important; font-size: var(--grammar-text-sm) !important; font-weight: var(--grammar-weight-medium) !important; line-height: var(--grammar-leading-sm) !important;
+    }
+    .starci-core-schema-total { color: var(--foreground) !important; font-size: var(--grammar-text-sm) !important; font-variant-numeric: tabular-nums !important; line-height: var(--grammar-leading-sm) !important;
     }
     .starci-core-schema-rows-limit { color: var(--muted) !important; font-size: var(--grammar-text-xs) !important; line-height: var(--grammar-leading-xs) !important;
     }
@@ -139,9 +217,13 @@
     }
     .starci-core-schema-read-text[data-grammar-schema-empty="true"], .starci-core-schema-read-empty { color: var(--muted) !important;
     }
-    .starci-core-schema-read-aside, .starci-core-schema-read-total { color: var(--muted) !important;
+    .starci-core-schema-read-items { font-size: var(--grammar-text-sm) !important; line-height: var(--grammar-leading-sm) !important;
     }
-    .starci-core-schema-read-total { font-size: var(--grammar-text-xs) !important; line-height: var(--grammar-leading-xs) !important;
+    .starci-core-schema-read-words { overflow-wrap: anywhere !important;
+    }
+    .starci-core-schema-read-aside, .starci-core-schema-read-figure { color: var(--muted) !important;
+    }
+    .starci-core-schema-read-figure { font-variant-numeric: tabular-nums !important; white-space: nowrap !important;
     }
     @container starci-core-schema (min-width: 30rem) {
         .starci-core-schema-form[data-layout="kv"] > .starci-core-schema-read,

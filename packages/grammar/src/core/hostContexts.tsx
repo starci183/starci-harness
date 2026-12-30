@@ -13,3 +13,8 @@ export const useChipHost = (): ChipHost | null => useContext(ChipHostContext)
 export const ChatThreadContext = createContext<boolean>(false)
 
 export const useInChatThread = (): boolean => useContext(ChatThreadContext)
+
+/** Provided by a host with a mark of its own for art that does not load (EmptyNotice): an Illustration calls it when its file failed. */
+export const IllustrationFailureContext = createContext<(() => void) | null>(null)
+
+export const useIllustrationFailure = (): (() => void) | null => useContext(IllustrationFailureContext)

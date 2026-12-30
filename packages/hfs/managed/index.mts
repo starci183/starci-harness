@@ -35,7 +35,7 @@ import { desktopVariables } from './desktop.mjs';
 import { docsVariables } from './docs-sites.mjs';
 import { FE_PACKAGES_WORKSPACE, LIBRARY_WORKSPACES, ROOT_PACKAGES_WORKSPACE, feAppPackageName } from '../runtime/scripts/hfs/rules/monorepo.mjs';
 import { bundledPins, type CanonPins } from '../runtime/scripts/hfs/canon-pins.mjs';
-import { declaredDefaultLocale, galleryAllowedHosts, galleryParams, galleryPort, galleryTexts } from '../runtime/scripts/hfs/gallery.mjs';
+import { declaredDefaultLocale, galleryAllowedHosts, galleryHostFlags, galleryParams, galleryPort, galleryTexts } from '../runtime/scripts/hfs/gallery.mjs';
 import { DEFAULT_PORT, NODE_IMAGE, dockerfilePath } from '../runtime/scripts/hfs/rules/docker.mjs';
 import { IMAGE_ROOT_INPUTS } from '../runtime/scripts/hfs/rules/image-inputs.mjs';
 import { isFile } from '../runtime/scripts/lib/fs-kind.mjs';
@@ -107,6 +107,8 @@ type ParseYaml = (text: string) => any;
 /** The app's source facts the templates are rendered from (appSource). */
 export interface AppSourceFacts {
   runtimeExample: boolean; files: string[]; read: (file: string) => string; hasImage: (file: string) => boolean;
+  /** True when the root gallery/ still keeps a screen (`gallery/pages/<area>/<screen>/` with screen.yaml or explain.md). */
+  screenGallery?: boolean;
   hasBrandStatics: boolean; // the repository holds statics/brand/, the shared brand a package bakes into its seed (package.static.from: ../../statics/brand/<name>)
   hasContracts: boolean; // the back end holds be/contracts/ (a back end that emits no contract has none)
   /** True when the repository holds a root `db/` folder (migrations and bootstrap SQL). */
@@ -129,12 +131,13 @@ export interface AppSourceFacts {
 /**
  * The condition a slot's `managedWhen` names: `swarm` (some environment of the stack declaration runs
  * docker-swarm, the one runtime stack-deploy.yml deploys) or `k3s-ci` (some k3s environment declares deploy.auto, which k3s-deploy.yml deploys). Without source facts (a render of the declaration alone, a scaffold) the starter's facts hold: its
- * prod/app is a Swarm unit.
+ * prod/app is a Swarm unit. `screen-gallery` holds for an app whose root gallery/ still keeps a screen (contexts/media/gallery/old-screens).
  */
 const factHolds = (fact: string, source: AppSourceFacts | undefined): boolean => {
   // A stack the declaration does not decide (no declaration file, a hand-built stub) keeps the starter's Swarm workflow.
   if (fact === 'swarm') return source?.stack?.swarm !== false;
   // k3s-ci: some k3s environment declares deploy.auto (the one condition under which k3s-deploy.yml is rendered); the starter declares none.
+  if (fact === 'screen-gallery') return source?.screenGallery === true;
   return fact === 'k3s-ci' && source?.stack?.k3sCi === true;
 };
 
@@ -445,6 +448,12 @@ export function appDefaultLocale(root: SourceRoot): string | null {
   return null;
 }
 
+/** Whether the root gallery/ still keeps a screen (contexts/media/gallery/old-screens). */
+function screenGalleryOf(root: SourceRoot): boolean {
+  return entriesOf(root, 'gallery/pages').some(area => area.isDirectory() && entriesOf(root, `gallery/pages/${area.name}`)
+    .some(screen => screen.isDirectory() && ['screen.yaml', 'explain.md'].some(file => regular(root, `gallery/pages/${area.name}/${screen.name}/${file}`))));
+}
+
 /** Tracked seed folders under `.starcistacks/` (shared `.starcistacks/seeds` and unit-scoped `.starcistacks/<level>/<stack>/seeds`), sorted. */
 function cliSeedPathsOf(root: SourceRoot): string[] {
   const found: string[] = [];
@@ -484,7 +493,7 @@ export function appSource(root: string, { parseYaml, index }: { parseYaml?: Pars
       const scope = scopes(folder);
       return scope === null ? [] : [[folder, scope]];
     })),
-    hasContracts: contains(tree, 'be/contracts'), hasBrandStatics: contains(tree, 'statics/brand'), hasDb: contains(tree, 'db'),
+    screenGallery: screenGalleryOf(tree), hasContracts: contains(tree, 'be/contracts'), hasBrandStatics: contains(tree, 'statics/brand'), hasDb: contains(tree, 'db'),
     hasStackManifest: regular(tree, '.starcistacks/application-stacks.yaml'), cliSeedPaths: cliSeedPathsOf(tree), hasImage: (file: string) => regular(tree, file),
     stack: readDeclaredStack(root, { parseYaml }), quality: readDeclaredQuality(root, { parseYaml }),
     badges: readDeclaredBadges(root, { parseYaml }),
@@ -741,6 +750,8 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     get galleryPackage() { return (pins ?? bundledPins())['@starci/gallery']?.version ?? ''; },
     // The tunnel hosts the stack declares for the gallery (`local.tunnel.routes[]` named gallery): Vite answers 403 to any other Host.
     galleryAllowedHosts: galleryAllowedHosts(source.stack?.galleryHosts ?? []),
+    // The same hosts as the flags of `starci test gallery dev` of the site (fe/gallery/package.json); `live` binds the loopback and takes none.
+    galleryHostFlags: galleryHostFlags(source.stack?.galleryHosts ?? []),
     // The boot-check modules hfs.json declares (sides.be.apps[].boot.module, relative to be/) other than the default app module: test-only wiring that imports
     // fixtures, so the production build (be/tsconfig.build.json) never takes one as a root.
     bootExcludes: withBe ? bootCheckModules(app.sides.be as { apps?: readonly { name: string; boot?: unknown }[] }).map(file => `, ${JSON.stringify(file)}`).join('') : '',

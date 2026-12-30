@@ -12,7 +12,7 @@ export type FormGridProps = {
     /** Fields per row at a wide container; below it every row is one column (contexts/ui/structure/width/form-columns.yaml). Default 2. */
     readonly columns?: FormGridColumns
     /**
-     * The distance from field to field, on both axes: `section` (default, 24, contexts/ui/use/field/field.choose.rhythm.yaml), or `row` (12) for the fields of ONE repeated row under its own
+     * The distance from field to field, on both axes: `section` (default, 32, contexts/ui/use/field/field.choose.rhythm.yaml), or `row` (16) for the fields of ONE repeated row under its own
      * name (each scene of a video, each line of a price list), so the name stands nearer its own fields than the row before it.
      */
     readonly gap?: FormGridGap

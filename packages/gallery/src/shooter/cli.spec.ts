@@ -12,7 +12,7 @@ test("a draft takes a module, a folder and the picture flags", () => {
 })
 
 test("without --draft nothing of a draft is parsed", () => {
-    const parsed = parseShooterArgs(["--shapes", "blocks"])
+    const parsed = parseShooterArgs(["site/home"])
     assert.equal(parsed.draft, undefined)
     assert.equal(parsed.out, undefined)
 })
@@ -25,9 +25,13 @@ test("--draft and --out only go together, each with a value", () => {
 
 test("another target or origin is refused beside --draft", () => {
     const draft = ["--draft", "d.tsx", "--out", "pics"]
-    for (const extra of [["--shapes"], ["--skeletons"], ["--screens", "a/b"], ["--member", "owner"], ["--base", "http://x"], ["--local-web", "http://x"], ["area/screen"]]) {
+    for (const extra of [["--screens", "a/b"], ["--member", "owner"], ["--base", "http://x"], ["--local-web", "http://x"], ["area/screen"]]) {
         assert.throws(() => parseShooterArgs([...draft, ...extra]), new RegExp(`leave out ${String(extra[0])}`, "u"))
     }
+})
+
+test("the shooter takes no picture of a shape", () => {
+    for (const flag of ["--shapes", "--skeletons"]) assert.throws(() => parseShooterArgs([flag]), /unknown flag/u)
 })
 
 test("any problem of a draft run exits 1", () => {

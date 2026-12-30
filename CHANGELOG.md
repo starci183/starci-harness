@@ -2,6 +2,13 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.82 - 2026-12-30
+
+- Added: `starci test gallery <dev|live|build>` runs the gallery of shapes of the app around the working folder, by its own `@starci/gallery` (0.1.89). App follow-up: the scripts of `fe/gallery/package.json` run it.
+- Fixed: an install that meets a file a process holds no longer leaves the old copy of `node_modules` inside the package, where the linter walks it. `starci npm ci`, `starci npm install` and `starci lane pull` move what they replaced into `.starci-trash` outside every package folder on the same drive; the next of those commands, or `starci lane prune-installs --execute` for the lanes folder, deletes what stayed, once the process that made it is gone. App follow-up: none.
+- Changed: the truth of `HFS_DOCKER_ENTRY` says that `output: "standalone"` may stand in the file a `next.config.ts` re-exports (`@starci/hfs` 6.18.126). App follow-up: none.
+- Changed: the law, the flows and the hooks of the gallery say that a shape record stands beside its component in `fe` (`contexts/media/shape`), and `starci test ui-review` and `starci check shape-pick` take the records there (`@starci/hfs` 6.18.126). App follow-up: as `@starci/hfs` 6.18.126 says.
+- Changed: the gallery draws every shape live from the app's code and keeps no picture of one (`@starci/gallery` 0.1.87); the command table the documentation check reads follows. App follow-up: as `@starci/hfs` 6.18.126 says.
 ## 1.0.81 - 2026-12-30
 
 - Changed: the CLI requires @starci/hfs@6.18.126, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
@@ -12,6 +19,12 @@ Earlier release notes are in Git at `85624cbbe`.
 
 - Changed: the truth of a REST operation (`contexts/code/be/transport/openapi-operation.yaml`) says how a server-sent stream is typed, as R396 of `@starci/hfs` 6.18.124 judges it. App follow-up: none.
 
+## 1.0.75 - 2026-12-30
+
+- Changed: the truths of space carry one wider scale for every family: 4 identity, 8 inline, 16 row, 32 section, 48 region; 12 and 24 are insets; a page keeps 16 at its edge below 48rem, a raised pane 24 from 48rem. New law `DNA-COMMON-STACKED-HEAD-HEIGHT`: a stacked pane head takes the height of what it holds. App follow-up: with the version of `@starci/grammar` that carries the scale, look at every page at 390 and 1440 and remove a measure an app set from the old numbers.
+- Changed: drawn art stands only on the 404 and on the 500 that has no frame; an empty state, a failure and every other page take an icon. App follow-up: none for the CLI; an app follows the changelog of `@starci/grammar`.
+
+## 1.0.72 - 2026-12-29
 ## 1.0.78 - 2026-12-30
 
 - Changed: the CLI requires @starci/hfs@6.18.122, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
@@ -63,6 +76,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Added: a component has one folder for every width, with no `Mobile*` or `Desktop*` twin.
 - Changed: the model pages of a family and their pictures lie in one folder: `grammar/<family>/page/` and `pages/` are now `grammar/<family>/models/`.
 - Removed: `isDivided` of the two-column layout, with `@starci/grammar` 0.64.139.
+  App follow-up: take `@starci/gallery` 0.1.84 and `@starci/grammar` 0.64.139 in a lane of the app and remove `isDivided`; a changed record whose part is drawn otherwise than its row says why or is redrawn.
   App follow-up: take `@starci/gallery` 0.1.85 and `@starci/grammar` 0.64.139 in a lane of the app and remove `isDivided`; a changed record whose part is drawn otherwise than its row says why or is redrawn.
 
 ## 1.0.70 - 2026-12-29

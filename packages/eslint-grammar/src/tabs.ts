@@ -172,22 +172,32 @@ const WELL_HOSTS: ReadonlySet<string> = new Set(["Page", "Pane", "PaneSection"])
 const isSectionFilter = (node: TSESTree.JSXAttribute): boolean =>
   node.name.type === "JSXIdentifier" && node.name.name === "filter" && node.parent.type === "JSXOpeningElement" && elementName(node.parent) === "Section"
 
+/** Whether the `Tabs` are a pane's own views: in a `PaneSection`, the element directly after its `PaneHeader`, `kind="views"` or none. */
+const isPaneViews = (opening: TSESTree.JSXOpeningElement, host: TSESTree.JSXElement, child: TSESTree.Node): boolean => {
+  if (elementName(host.openingElement) !== "PaneSection") return false
+  const kind = attributeOf(opening, "kind")
+  if (kind !== undefined && literalOf(kind) !== "views") return false
+  const drawn = host.children.filter((each) => (each.type === "JSXText" ? each.value.trim() !== "" : each.type !== "JSXExpressionContainer" || each.expression.type !== "JSXEmptyExpression"))
+  const before = drawn[drawn.indexOf(child as TSESTree.JSXChild) - 1]
+  return before?.type === "JSXElement" && elementName(before.openingElement) === "PaneHeader"
+}
+
 /**
  * The second tab layer stands in the white header band (TABS-IN-WELL): `Page header={{ tabs, subTabs }}`, on its own
  * full-width separator, flush with the band's left inset. An underline `Tabs` written as a child of a `Page`, `Pane` or `PaneSection`
  * stands loose in the page body or in a pane body, so it is a finding, unless it narrows a list or a region from the header row of its own: a
- * `Tabs kind="filter"` in a `Section`'s `filter` row. A drawer, dialog, modal, popover or sheet starts its own surface.
+ * `Tabs kind="filter"` in a `Section`'s `filter` row, or is the views of a pane, directly after its `PaneHeader`. A drawer, dialog, modal, popover or sheet starts its own surface.
  */
 export const tabsInWell: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
     docs: {
-      description: "An underline Tabs stands in the header band (Page header.subTabs) or, kind=\"filter\", a Section's filter row; never loose in the page body or a pane body.",
+      description: "An underline Tabs stands in the header band (Page header.subTabs) or, kind=\"filter\", a Section's filter row or, the views of a pane, directly after its PaneHeader; never loose in the page body or a pane body.",
       url: "contexts/grammar/role/tabs.yaml",
     },
     schema: [],
     messages: {
-      well: "This underline `Tabs` stands in the body of a `{{host}}`, loose in the page body or in a pane. The second tab layer sits in the header band under the page tabs: `Page header` with `subTabs`, on its own full-width separator and flush with the band left inset. Move it to `header.subTabs`, or, to narrow a list or a region, pass it as `Tabs kind=\"filter\"` in the `filter` row of its `Section`.",
+      well: "This underline `Tabs` stands in the body of a `{{host}}`, loose in the page body or in a pane. The second tab layer sits in the header band under the page tabs: `Page header` with `subTabs`, on its own full-width separator and flush with the band left inset. Move it to `header.subTabs`, or, to narrow a list or a region, pass it as `Tabs kind=\"filter\"` in the `filter` row of its `Section`. The views of one pane stand directly after its `PaneHeader`, in the same `PaneSection`.",
     },
   },
   create(context) {
@@ -204,7 +214,7 @@ export const tabsInWell: Rule.RuleModule = defineRule({
           if (name === null) continue
           if (SURFACE_BOUNDARIES.has(name)) return
           if (WELL_HOSTS.has(name) && node.children.includes(child as TSESTree.JSXChild)) {
-            context.report({ node: opening, messageId: "well", data: { host: name } })
+            if (!isPaneViews(opening, node, child)) context.report({ node: opening, messageId: "well", data: { host: name } })
             return
           }
         }

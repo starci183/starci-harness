@@ -1,5 +1,5 @@
 ask: What separates a `ChatFrame` from what stands round it?
 answer: >-
   The ground of its host, or a raised surface when it stands alone, round on a phone too where the page keeps its inset. No line under the head or
-  over the foot: the thread fades out at both ends.
+  over the foot: the thread fades out at both ends. A `decision` is no reply, so its foot is a grey `--default` band from edge to edge, its quiet buttons white.
 see: [ui/use/message-bubble/chat-frame]

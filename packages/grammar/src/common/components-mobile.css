@@ -116,8 +116,9 @@
 
     /* Over a phone's bottom bar the bar keeps the safe area; where the window scrolls both are pinned to its foot, and the action bar stands on the navigation. */
     @media (max-width: 47.999rem) {
-        .starci-core-workspace-shell:has(> .starci-core-workspace-shell-compact-navigation > .starci-core-bottom-nav) .starci-core-pinned-action-bar { padding-block-end: var(--grammar-inset); }
+        .starci-core-workspace-shell:has(> .starci-core-workspace-shell-compact-navigation > .starci-core-bottom-nav) .starci-core-pinned-action-bar { padding-block-end: var(--_bar-foot); }
         .starci-core-workspace-shell[data-grammar-workspace-viewport="flow"] .starci-core-pinned-action-bar { inset-block-end: var(--starci-core-bottom-bar-room); }
+        .starci-core-workspace-shell[data-grammar-workspace-viewport="flow"] .starci-core-pane-grid[data-grammar-pane-stacked="grow"] .starci-core-pane-footer { inset-block-end: var(--starci-core-bottom-bar-room); }
     }
 
     /* A page body already stands in the gutter: the bar adds none, so its line and its command share the content's two edges. */
@@ -141,15 +142,15 @@
         }
     }
 
-    /* A centred entry on a phone: the page inset is the row gap, so a 360 screen keeps 336 for the card, not 312. */
+    /* A centred entry on a phone: the page inset (16) and not the entry's own, so a 360 screen keeps 328 for the card, not 312. */
     @media (max-width: 30rem) {
         .starci-core-entry-task {
-            padding: var(--grammar-row-gap);
+            padding: var(--grammar-page-inset);
         }
 
         .starci-core-entry-center {
             justify-content: flex-start;
-            padding-block-start: var(--grammar-section-gap);
+            padding-block-start: var(--grammar-inset-open);
         }
     }
 }

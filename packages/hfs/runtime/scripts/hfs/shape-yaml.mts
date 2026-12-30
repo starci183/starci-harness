@@ -1,82 +1,61 @@
-// shape-yaml.mts - the one record of the gallery (contexts/media/shape/record.yaml): `gallery/shapes/<kind>s/<Name>/shape.yaml` holds what a block, a page, a
-// layout or an overlay is made of (`parts`, each written once), its shapes (which parts each one `has`), the options weighed (`considered`) and the review (`review`: the models that
-// built and reviewed it, and per round the pictures it judged and what it found). Pure functions: the validator, the state of a review, the next round and the brief a reviewer reads,
-// and the parts a new version lost. The harness never calls a model, and a review never refuses anything.
-import crypto from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
+// shape-yaml.mts - the one record of the gallery (contexts/media/shape/record.yaml): `shape.yaml`, beside a component in `fe/`, holds what the component is made of (`parts`, each
+// written once), its shapes (which parts each one `has`), the options weighed (`considered`), what its folder draws besides (`views`) and the one look (`review`); `shape.json`
+// beside it holds the data the shapes are drawn from. The form of the record is its schema file (shape-form.mts). Pure functions: what a schema cannot say, the state of a
+// review, the look to hand out and the brief a reviewer reads, and the parts a new version lost. The harness never calls a model, and a review never refuses anything.
 import { isPlainObject as plain } from '../../engine/plain-object.mjs';
 import { parseYaml } from '../../engine/yaml.mjs';
-import { isoInstant, MAX_OPEN, PLACES } from './screen-yaml.mjs';
+import { isoInstant, MAX_OPEN } from './screen-yaml.mjs';
+import { dataFormProblems, formProblems, withLine } from './shape-form.mjs';
 
 export const SHAPE_FILE = 'shape.yaml';
+export const DATA_FILE = 'shape.json';
 export const SHAPE_KINDS = Object.freeze(['block', 'page', 'layout', 'overlay'] as const);
 export type ShapeKind = (typeof SHAPE_KINDS)[number];
-/** The schema a record is written in. */
-export const SHAPE_SCHEMA = 2;
-/** The folder of the sample data a shape names, inside the gallery folder. */
-export const DATA_DIR = 'data';
-/** A finding is open until the builder settled it: `fixed`, or `kept` with the reason. */
-export const REVIEW_VERDICTS = Object.freeze(['open', 'fixed', 'kept'] as const);
-/** Where a finding is fixed: on the page, in the Grammar, in the rule (contexts/update/grammar/mend-finding.yaml, contexts/grammar/rule/change/finding.choose.root), or in the sample of `gallery/data` it was seen with. */
-export const FINDING_ROOTS = Object.freeze(['page', 'grammar', 'law', 'sample'] as const);
-/** What a reviewer writes of the pictures before opening the record. */
-export const THINK_LINES = Object.freeze(['saw', 'job', 'beauty', 'better'] as const);
-/** The reviewer's last word on a round. */
-export const ROUND_VERDICTS = Object.freeze(['pass', 'fix', 'owner'] as const);
-export const MAX_REVIEW_ROUNDS = 4;
 
 /** The page that holds what a reviewer asks and in which order; the code repeats none of it. */
 export const AUDIT_PAGE = 'contexts/ui/judge/order.yaml';
 
-const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
-const DATA_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/u;
-const SHA256 = /^[0-9a-f]{64}$/u;
 const NO_SHAPE = /(?:^|-)(?:loading|skeleton|error|failed|offline|not-found)$/u;
-const AT = /^\/\S*$/u;
-const PICTURE = /^[a-z0-9]+(?:-[a-z0-9]+)*\.(?:1440|390)$/u;
-const WIDTHS = ['1440', '390'] as const;
 /** A choice as a record names it (contexts/ui/think/cite-choice.yaml). Its form alone is judged: the package carries no `contexts/ui`, so whether the choice and its row exist is judged by `starci check shape-pick`. */
 const CHOICE = /^[a-z0-9-]+\.choose\.[a-z0-9-]+:[a-z0-9-]+$/u;
 /** The `pick` of a part no row fits; its `why` says so. */
 const NO_ROW = 'none';
-/**
- * `component` of a record is a hint that finds its folder; `component` of a part names what draws it, the one that carries its decision when it is made of several. `purpose` and, of each
- * part drawn here, `component` and `pick` are required. The rest of the thinking (`questions`, per part `not`, per shape `leads`) is read by people: any value is taken.
- */
-const RECORD_KEYS = new Set(['schema', 'kind', 'title', 'area', 'source', 'with', 'component', 'select', 'app', 'at', 'data', 'purpose', 'questions', 'workspace', 'form', 'parts', 'shapes', 'considered', 'review']);
-const PART_KEYS = new Set(['title', 'shows', 'why', 'actions', 'place', 'answer', 'to', 'urgent', 'was', 'component', 'pick', 'not']);
-const SHAPE_KEYS = new Set(['title', 'has', 'leads', 'covers', 'loading', 'widths', 'at', 'data', 'select']);
 
 const text = (value: unknown): value is string => typeof value === 'string' && value.trim() !== '';
 const texts = (value: unknown): value is string[] => Array.isArray(value) && value.length > 0 && value.every(text);
-const strange = (value: object, known: ReadonlySet<string>): string => Object.keys(value).filter((key) => !known.has(key)).join(', ');
+const mapOf = (value: unknown): Record<string, unknown> => (plain(value) ? value as Record<string, unknown> : {});
 
-/** What a record is checked against: whether a repository path, a sample of `gallery/data` and a gallery record exist. */
+/** What a record is checked against: whether a repository path exists, and what a shared data file of the gallery holds (null when there is none). */
 export interface RecordWorld {
   exists: (rel: string) => boolean;
-  data: (name: string) => boolean;
+  shared: (name: string) => { value: unknown } | null;
 }
 
-/** `law` is absent when no rule covers the fault: it is a finding all the same. `weight` and `fix` are for people, and nothing here reads them. */
+/** `law` is absent when no rule covers the fault: it is a finding all the same. `fix` is for people, and nothing here reads it. */
 export interface Finding {
-  shape: string; says: string; weight?: 'high' | 'medium' | 'low'; fix?: string; law?: string;
-  /** Where it is fixed; left out, on the page. */
-  root?: (typeof FINDING_ROOTS)[number]; verdict: (typeof REVIEW_VERDICTS)[number]; why?: string;
+  shape: string; says: string; fix?: string; law?: string;
+  /** Where it is mended; left out, on the page. */
+  root?: 'page' | 'grammar' | 'law' | 'sample'; verdict: 'open' | 'fixed' | 'kept'; why?: string;
 }
-export type Think = Record<(typeof THINK_LINES)[number], string | null>;
-export interface ReviewRound {
-  n: number; at: string; shots: Record<string, string>;
-  /** Absent on a round from before a reviewer wrote what it saw; a line is null until it is written. */
-  think?: Think;
-  /** null while the round waits for its reviewer. */
-  findings: Finding[] | null;
-  /** Written last. */
-  verdict?: (typeof ROUND_VERDICTS)[number] | null;
+/** The one look at a record: who looked, when, at which shapes, what was found (null until written) and a question for the owner. */
+export interface Review { by: string; at: string; seen: string[]; findings: Finding[] | null; ask?: string }
+
+/** One thing a record draws: its own (`view` null) or a view of it. */
+export interface ShapeThing { view: string | null; kind: ShapeKind; value: Record<string, unknown>; /** `views.<name>.` before the path of a view, empty for the top. */ prefix: string }
+
+/** What a record draws, the top first; a view is of the kind of its folder unless it says another. */
+export function shapeThings(doc: Readonly<Record<string, unknown>>, folder: ShapeKind): ShapeThing[] {
+  const kindOf = (value: Record<string, unknown>): ShapeKind => (SHAPE_KINDS as readonly unknown[]).includes(value['kind']) ? value['kind'] as ShapeKind : folder;
+  return [
+    { view: null, kind: kindOf(doc), value: doc as Record<string, unknown>, prefix: '' },
+    ...Object.entries(mapOf(doc['views'])).map(([view, value]) => ({ view, kind: kindOf(mapOf(value)), value: mapOf(value), prefix: `views.${view}.` })),
+  ];
 }
-/** Something ugly or awkward that no law covers, on the picture `<shape>.<width>` it was seen on: the owner decides whether it becomes a law. */
-export interface Proposal { picture: string; says: string }
-export interface Review { builder: string; reviewer: string; rounds: ReviewRound[]; escalate?: string; proposals?: Proposal[]; /** One line for each finding of the rounds that were closed when the review started again. */ earlier?: string[] }
+
+/** Every shape of a record by its address in the file, `<shape>` or `<view>/<shape>`. */
+export function shapeAddresses(doc: Readonly<Record<string, unknown>>): string[] {
+  return shapeThings(doc, 'block').flatMap(({ view, value }) => Object.keys(mapOf(value['shapes'])).map((shape) => (view === null ? shape : `${view}/${shape}`)));
+}
 
 /** What draws a part and the choice it was made by; a part that is omitted or moved to another page is not drawn here. */
 function choiceProblems(at: string, part: Record<string, unknown>, kind: ShapeKind): string[] {
@@ -93,294 +72,257 @@ function choiceProblems(at: string, part: Record<string, unknown>, kind: ShapeKi
   return problems;
 }
 
-/** The problems of one part; a page says where each part stands and why (contexts/ui/structure/fold/part-place.yaml). */
-function partProblems(id: string, value: unknown, kind: ShapeKind): string[] {
-  if (!KEBAB.test(id)) return [`parts.${id} is not kebab case`];
-  if (!plain(value)) return [`parts.${id} is not a map with a title`];
-  const problems: string[] = [];
-  const at = `parts.${id}`;
-  const extra = strange(value, PART_KEYS);
-  if (extra !== '') problems.push(`${at} has unknown keys ${extra}`);
-  if (!text(value['title'])) problems.push(`${at} has no title`);
-  for (const key of ['shows', 'why', 'answer', 'to'] as const) if (value[key] !== undefined && !text(value[key])) problems.push(`${at}.${key} is not a text`);
-  if (value['actions'] !== undefined && !texts(value['actions'])) problems.push(`${at}.actions is not a list of the words on its controls`);
-  if (value['urgent'] !== undefined && typeof value['urgent'] !== 'boolean') problems.push(`${at}.urgent is not true or false`);
-  if (value['was'] !== undefined && !(texts(value['was']) && value['was'].every((old) => KEBAB.test(old)))) problems.push(`${at}.was is not a list of the ids of the parts it replaces`);
-  problems.push(...choiceProblems(at, value, kind));
+/** The problems of one part the schema cannot say; a page says where each part stands and why (contexts/ui/structure/fold/part-place.yaml). */
+function partProblems(at: string, value: Record<string, unknown>, kind: ShapeKind): string[] {
+  const problems = choiceProblems(at, value, kind);
   const place = value['place'];
-  const isPlaced = typeof place === 'string' && (PLACES as readonly string[]).includes(place);
-  if (place !== undefined && !isPlaced) problems.push(`${at}.place is ${JSON.stringify(place)}: write one of ${PLACES.join(', ')} (contexts/ui/structure/fold/part-place.yaml)`);
-  if (kind === 'page' && place === undefined) problems.push(`${at} has no place: a page says where each part stands, one of ${PLACES.join(', ')} (contexts/ui/structure/fold/part-place.yaml)`);
+  if (kind === 'page' && place === undefined) problems.push(`${at} has no place: a page says where each part stands (contexts/ui/structure/fold/part-place.yaml)`);
   if (kind === 'page' && !text(value['why'])) problems.push(`${at} has no why: say why it stands there (contexts/ui/structure/fold/part-place.yaml)`);
   if ((place === 'setting' || place === 'accordion') && !text(value['answer'])) problems.push(`${at}.answer is missing: a closed ${place} shows its value (contexts/ui/structure/fold/part-place.yaml)`);
   if (place === 'page' && !text(value['to'])) problems.push(`${at}.to is missing: name the page that holds it now (contexts/ui/structure/fold/closed-row.yaml)`);
-  if (value['urgent'] === true && isPlaced && place !== 'open') problems.push(`${at} is urgent and its place is ${place}: what waits on the reader is open (contexts/ui/structure/fold/part-place.yaml)`);
+  if (value['urgent'] === true && text(place) && place !== 'open') problems.push(`${at} is urgent and its place is ${place}: what waits on the reader is open (contexts/ui/structure/fold/part-place.yaml)`);
   if (place === 'omitted' && value['actions'] !== undefined) problems.push(`${at} is omitted and still has actions: move each to the part that holds it now (contexts/ui/structure/fold/part-place.yaml)`);
   return problems;
 }
 
-/** The problems of the shapes, against the parts they are made of. */
-function shapesProblems(shapes: Record<string, unknown>, parts: Record<string, unknown>, doc: Record<string, unknown>, world: RecordWorld): string[] {
+/** The problems of the shapes of one thing, against the parts they are made of. */
+function shapesProblems({ value: thing, prefix }: ShapeThing, at: unknown): string[] {
   const problems: string[] = [];
+  const parts = mapOf(thing['parts']);
   const made = new Map<string, string>();
   const used = new Set<string>();
-  for (const [id, value] of Object.entries(shapes)) {
-    const at = `shapes.${id}`;
-    if (!KEBAB.test(id)) { problems.push(`${at} is not kebab case`); continue; }
-    if (!plain(value)) { problems.push(`${at} is not a map`); continue; }
-    if (NO_SHAPE.test(id)) problems.push(`${at}: loading and a failed read are no shapes; the skeleton is \`loading: true\` on the shape it borrows`);
-    const extra = strange(value, SHAPE_KEYS);
-    if (extra !== '') problems.push(`${at} has unknown keys ${extra}${'state' in value ? `: the answers of a sample live in gallery/${DATA_DIR}/, named by \`data\`` : ''}`);
-    if (!text(value['title'])) problems.push(`${at} has no title`);
+  const placeOf = (part: string): unknown => mapOf(parts[part])['place'];
+  for (const [id, held] of Object.entries(mapOf(thing['shapes']))) {
+    const here = `${prefix}shapes.${id}`;
+    const value = mapOf(held);
+    if (NO_SHAPE.test(id)) problems.push(`${here}: loading and a failed read are no shapes; the skeleton is \`loading: true\` on the shape it borrows`);
+    if (value['at'] === undefined && at === undefined) problems.push(`${here} has no \`at\`, and the record has none: say the address it is seen at`);
     const has = value['has'];
-    if (!texts(has)) problems.push(`${at} has no \`has\`, the ids of the parts it is made of`);
-    else {
-      const unknown = has.filter((part) => !(part in parts));
-      if (unknown.length > 0) problems.push(`${at}.has names ${unknown.join(', ')}, which \`parts\` does not have`);
-      const twice = has.filter((part, index) => has.indexOf(part) !== index);
-      if (twice.length > 0) problems.push(`${at}.has names ${twice.join(', ')} twice`);
-      for (const part of has) used.add(part);
-      const gone = has.filter((part) => plain(parts[part]) && (parts[part] as Record<string, unknown>)['place'] === 'omitted');
-      if (gone.length > 0) problems.push(`${at}.has names ${gone.join(', ')}, which is omitted: no shape is made of it`);
-      const key = [...has].sort().join('|');
-      const same = made.get(key);
-      if (same !== undefined) problems.push(`${id} has the same parts as ${same}: they are one shape, name the case under its \`covers\``);
-      else made.set(key, id);
-      const open = has.filter((part) => plain(parts[part]) && (parts[part] as Record<string, unknown>)['place'] === 'open');
-      if (open.length > MAX_OPEN && !text(doc['workspace'])) problems.push(`${at} has ${String(open.length)} open parts (${open.join(', ')}), at most ${String(MAX_OPEN)}: fold, move or omit the others, or write workspace: <reason> (contexts/ui/structure/fold/open-regions.yaml)`);
-    }
-    if (value['covers'] !== undefined && !texts(value['covers'])) problems.push(`${at}.covers is not a list of the cases that share the shape`);
-    if (value['loading'] !== undefined && typeof value['loading'] !== 'boolean') problems.push(`${at}.loading is not true or false`);
-    const widths = value['widths'];
-    if (widths !== undefined && !(Array.isArray(widths) && widths.length === 1 && (widths[0] === 1440 || widths[0] === 390))) problems.push(`${at}.widths is [1440] or [390], and absent when the shape stands at both`);
-    if (value['at'] !== undefined && !(text(value['at']) && AT.test(value['at']))) problems.push(`${at}.at is not an address starting with "/"`);
-    if (value['at'] === undefined && doc['at'] === undefined) problems.push(`${at} has no \`at\`, and the record has none: say the address it is seen at`);
-    if (value['data'] !== undefined && value['data'] !== null && !(text(value['data']) && DATA_NAME.test(value['data']) && world.data(value['data']))) problems.push(`${at}.data names ${JSON.stringify(value['data'])}, which gallery/${DATA_DIR}/ does not have`);
+    if (!texts(has)) continue;
+    const unknown = has.filter((part) => !(part in parts));
+    if (unknown.length > 0) problems.push(`${here}.has names ${unknown.join(', ')}, which \`parts\` does not have`);
+    const twice = has.filter((part, index) => has.indexOf(part) !== index);
+    if (twice.length > 0) problems.push(`${here}.has names ${twice.join(', ')} twice`);
+    for (const part of has) used.add(part);
+    const gone = has.filter((part) => placeOf(part) === 'omitted');
+    if (gone.length > 0) problems.push(`${here}.has names ${gone.join(', ')}, which is omitted: no shape is made of it`);
+    const key = [...has].sort().join('|');
+    const same = made.get(key);
+    if (same !== undefined) problems.push(`${here} has the same parts as ${same}: they are one shape, name the case under its \`covers\``);
+    else made.set(key, id);
+    const open = has.filter((part) => placeOf(part) === 'open');
+    if (open.length > MAX_OPEN && !text(thing['workspace'])) problems.push(`${here} has ${String(open.length)} open parts (${open.join(', ')}), at most ${String(MAX_OPEN)}: fold, move or omit the others, or write workspace: <reason> (contexts/ui/structure/fold/open-regions.yaml)`);
   }
-  const unused = Object.entries(parts).filter(([id, part]) => !used.has(id) && !(plain(part) && ['omitted', 'page'].includes(String(part['place'])))).map(([id]) => id);
-  if (unused.length > 0) problems.push(`parts ${unused.join(', ')} are in no shape: name them under \`has\`, or drop them`);
+  const unused = Object.keys(parts).filter((id) => !used.has(id) && !['omitted', 'page'].includes(String(placeOf(id))));
+  if (unused.length > 0) problems.push(`${prefix}parts ${unused.join(', ')} are in no shape: name them under \`has\`, or drop them`);
   return problems;
 }
 
-/** What the reviewer has not written yet in a round that has `think`; a value of another type or an unknown word is not written. Empty for a finished round. */
-export function unwritten(round: Readonly<Record<string, unknown>>): string[] {
-  const think = plain(round['think']) ? round['think'] : {};
-  return [...THINK_LINES.filter((line) => !text(think[line])), ...(Array.isArray(round['findings']) ? [] : ['findings']), ...((ROUND_VERDICTS as readonly unknown[]).includes(round['verdict']) ? [] : ['verdict'])];
-}
-/** Whether a round is from before a reviewer wrote what it saw. */
-const isOldRound = (round: Readonly<Record<string, unknown>>): boolean => round['think'] === undefined;
-
-/** The problems of the review; empty for `null` (not reviewed yet). A last round that is half written waits for its reviewer: what it holds is not judged yet. */
-export function reviewProblems(review: unknown, shapes: Readonly<Record<string, unknown>>): string[] {
-  if (review === null || review === undefined) return [];
-  if (!plain(review)) return ['review is neither null nor a map'];
+/** The problems of one thing of a record: its kind, its parts and its shapes. */
+function thingProblems(thing: ShapeThing, doc: Readonly<Record<string, unknown>>, folder: ShapeKind): string[] {
+  const { value, kind, prefix, view } = thing;
   const problems: string[] = [];
-  const extra = strange(review, new Set(['builder', 'reviewer', 'rounds', 'escalate', 'proposals', 'earlier']));
-  if (extra !== '') problems.push(`review has unknown keys ${extra}`);
-  for (const side of ['builder', 'reviewer'] as const) if (!text(review[side])) problems.push(`review.${side} is not the model that did it, such as claude-opus-5-6`);
-  if (review['escalate'] !== undefined && !text(review['escalate'])) problems.push('review.escalate is not the question for the owner');
-  const proposals = review['proposals'];
-  if (proposals !== undefined && !(Array.isArray(proposals) && proposals.every((one) => plain(one) && strange(one, new Set(['picture', 'says'])) === '' && text(one['picture']) && PICTURE.test(one['picture']) && text(one['says'])))) problems.push('review.proposals is not a list of { picture: <shape>.<width>, says }');
-  if (review['earlier'] !== undefined && !texts(review['earlier'])) problems.push('review.earlier is not a list of the findings of the closed rounds, a text each');
-  const rounds = review['rounds'];
-  if (!Array.isArray(rounds) || rounds.length === 0) return [...problems, 'review.rounds is empty: review is null until its first round'];
-  for (const [index, round] of rounds.entries()) {
-    const at = `review.rounds[${String(index)}]`;
-    if (!plain(round)) { problems.push(`${at} is not a map`); continue; }
-    if (round['n'] !== index + 1) problems.push(`${at}.n is ${JSON.stringify(round['n'])}, expected ${String(index + 1)}`);
-    if (isoInstant(round['at']) === null) problems.push(`${at}.at is not an ISO timestamp with its zone`);
-    const shots = round['shots'];
-    if (!plain(shots) || Object.values(shots).some((sha) => typeof sha !== 'string' || !SHA256.test(sha))) problems.push(`${at}.shots is not a map of a picture (<shape>.<width>) to its sha256`);
-    if (index === rounds.length - 1 && !isOldRound(round) && unwritten(round).length > 0) continue;
-    const findings = round['findings'];
-    if (findings === null) {
-      if (index < rounds.length - 1) problems.push(`${at}.findings is empty and a later round stands: only the last round waits for its reviewer`);
-      continue;
-    }
-    if (!Array.isArray(findings)) { problems.push(`${at}.findings is not a list ([] when the reviewer found nothing, null while the round waits)`); continue; }
-    for (const [row, finding] of findings.entries()) {
-      const here = `${at}.findings[${String(row)}]`;
-      if (!plain(finding) || !text(finding['shape']) || !text(finding['says'])) { problems.push(`${here} needs shape and says`); continue; }
-      if (!(finding['shape'] in shapes) && index === rounds.length - 1) problems.push(`${here}.shape is ${finding['shape']}, which the record does not have`);
-      const root = finding['root'];
-      if (root !== undefined && !(FINDING_ROOTS as readonly unknown[]).includes(root)) problems.push(`${here}.root is ${JSON.stringify(root)}, not ${FINDING_ROOTS.join(', ')}: where the fault is fixed`);
-      const verdict = finding['verdict'];
-      if (typeof verdict !== 'string' || !(REVIEW_VERDICTS as readonly string[]).includes(verdict)) problems.push(`${here}.verdict is ${JSON.stringify(verdict)}, not ${REVIEW_VERDICTS.join(', ')}`);
-      else if (verdict === 'kept' && !text(finding['why'])) problems.push(`${here} is kept with no why: say why it stays`);
-    }
+  if (value['kind'] === folder) problems.push(`${prefix}kind is ${folder}, which its folder says: write kind only for another (contexts/media/shape/shelves.yaml)`);
+  const at = value['at'] ?? doc['at'];
+  if (view === null && kind === 'page' && at === undefined) problems.push('needs at, the route of the page');
+  for (const [id, part] of Object.entries(mapOf(value['parts']))) problems.push(...partProblems(`${prefix}parts.${id}`, mapOf(part), kind));
+  problems.push(...shapesProblems(thing, at));
+  const flags = Object.values(mapOf(value['shapes'])).map((shape) => mapOf(shape)['loading']);
+  if ((kind === 'block' || kind === 'page') && flags.length > 0 && !flags.some((flag) => typeof flag === 'boolean')) problems.push(`${prefix}shapes says nowhere whether it loads: \`loading: true\` on the shape its skeleton borrows, or \`loading: false\` when it reads nothing`);
+  return problems;
+}
+
+/** The problems of the review the schema cannot say; empty for `null` (nobody has looked yet). */
+function reviewProblems(doc: Readonly<Record<string, unknown>>): string[] {
+  const review = doc['review'];
+  if (!plain(review)) return [];
+  const problems: string[] = [];
+  const held = review as Record<string, unknown>;
+  if (text(held['at']) && isoInstant(held['at']) === null) problems.push('review.at is not an ISO timestamp with its zone');
+  const shapes = new Set(shapeAddresses(doc));
+  for (const [row, finding] of (Array.isArray(held['findings']) ? held['findings'] : []).map(mapOf).entries()) {
+    const here = `review.findings[${String(row)}]`;
+    // a closed finding may name a shape its mend took away
+    if (finding['verdict'] === 'open' && text(finding['shape']) && !shapes.has(finding['shape'])) problems.push(`${here}.shape is ${finding['shape']}, which the record does not have`);
+    if (finding['verdict'] === 'kept' && !text(finding['why'])) problems.push(`${here} is kept with no why: say why it stays`);
   }
   return problems;
 }
 
-/** Whether any picture stands in the folder of a record. */
-export function isPictured(dir: string): boolean {
-  try { return fs.readdirSync(dir).some((name) => name.endsWith('.png')); } catch { return false; }
+/** Whether nobody has looked and a component it names under `with` is not written yet: a record written before its code. */
+export function namesUnwritten(doc: Readonly<Record<string, unknown>>, world: RecordWorld): boolean {
+  return doc['review'] === null && shapeThings(doc, 'block').some(({ value }) => texts(value['with']) && value['with'].some((one) => !world.exists(one)));
 }
 
-/** Whether a record is written before its code: a folder or file it is drawn by does not exist yet, and it has neither a picture nor a review. */
-export function isPlanned(doc: Record<string, unknown>, world: RecordWorld, hasPictures: boolean): boolean {
-  return !hasPictures && doc['review'] === null && [doc['source'], ...(texts(doc['with']) ? doc['with'] : [])].some((one) => text(one) && !world.exists(one));
+/** The problems of a record in a folder of `kind`; empty when it is well formed. A record that is planned may name code that is not there yet. */
+export function recordProblems(doc: Record<string, unknown>, kind: ShapeKind, world: RecordWorld, planned = false): string[] {
+  const things = shapeThings(doc, kind);
+  const missing = planned || namesUnwritten(doc, world) ? [] : things.flatMap(({ value, prefix }) => (texts(value['with']) ? value['with'] : [])
+    .filter((one) => !world.exists(one)).map((one) => `${prefix}with names ${one}, which does not exist`));
+  return [...formProblems(doc), ...things.flatMap((thing) => thingProblems(thing, doc, kind)), ...missing, ...reviewProblems(doc)];
 }
 
-/** The problems of a record of `kind`; empty when it is well formed. A record that is planned may name code that is not there yet. */
-export function recordProblems(doc: Record<string, unknown>, kind: ShapeKind, world: RecordWorld, hasPictures = true): string[] {
-  const problems: string[] = [];
-  const planned = isPlanned(doc, world, hasPictures);
-  const extra = strange(doc, RECORD_KEYS);
-  if (extra !== '') problems.push(`has unknown keys ${extra}`);
-  if (doc['kind'] !== kind) problems.push(`needs kind: ${kind}, the kind of its folder`);
-  if (!text(doc['title'])) problems.push('needs a title');
-  if (!text(doc['purpose'])) problems.push('needs purpose: one sentence on what it is for and who comes to it, written before the code (contexts/media/shape/record.yaml)');
-  if (!text(doc['area']) || !KEBAB.test(doc['area'])) problems.push('needs area, the part of the product it belongs to, in kebab case');
-  if (!text(doc['source']) || (!planned && !world.exists(doc['source']))) problems.push(`needs source, the folder or file that draws it${text(doc['source']) ? ` (${doc['source']} does not exist)` : ''}`);
-  if (doc['with'] !== undefined && !texts(doc['with'])) problems.push('with is not a list of the folders drawn as parts of it');
-  else if (!planned) for (const part of (doc['with'] ?? []) as string[]) if (!world.exists(part)) problems.push(`with names ${part}, which does not exist`);
-  for (const key of ['component', 'select', 'app', 'workspace', 'form'] as const) if (doc[key] !== undefined && !text(doc[key])) problems.push(`${key} is not a text`);
-  if (doc['at'] !== undefined && !(text(doc['at']) && AT.test(doc['at']))) problems.push('at is not an address starting with "/"');
-  if (kind === 'page' && doc['at'] === undefined) problems.push('needs at, the route of the page');
-  if (doc['data'] !== undefined && !(text(doc['data']) && DATA_NAME.test(doc['data']) && world.data(doc['data']))) problems.push(`data names ${JSON.stringify(doc['data'])}, which gallery/${DATA_DIR}/ does not have`);
-  if (doc['questions'] !== undefined && !(texts(doc['questions']) && doc['questions'].length <= 3)) problems.push('questions is the 1 to 3 questions of its reader, each a text');
-  if (doc['considered'] !== undefined && !(Array.isArray(doc['considered']) && doc['considered'].every((one) => plain(one) && text(one['option']) && typeof one['chosen'] === 'boolean' && text(one['why'])))) problems.push('considered is not a list of { option, chosen, why }');
-  if (!('review' in doc)) problems.push('has no review: null until its first round');
-  const parts = doc['parts'];
-  const shapes = doc['shapes'];
-  if (!plain(parts) || Object.keys(parts).length === 0) problems.push('needs parts, a map of what it is made of, each written once');
-  else for (const [id, part] of Object.entries(parts)) problems.push(...partProblems(id, part, kind));
-  if (!plain(shapes) || Object.keys(shapes).length === 0) return [...problems, 'needs shapes, a map with one entry per shape'];
-  if (plain(parts)) problems.push(...shapesProblems(shapes, parts, doc, world));
-  const flags = Object.values(shapes).map((shape) => (plain(shape) ? shape['loading'] : undefined));
-  if ((kind === 'block' || kind === 'page') && !flags.some((flag) => typeof flag === 'boolean')) problems.push('says nowhere whether it loads: `loading: true` on the shape its skeleton borrows, or `loading: false` when it reads nothing');
-  return [...problems, ...reviewProblems(doc['review'], shapes)];
+/** The name a value takes with `{ "$shared": "<name>" }`, or undefined when it takes none. */
+const takenName = (value: unknown): unknown => (plain(value) && Object.keys(value as object).length === 1 ? (value as Record<string, unknown>)['$shared'] : undefined);
+
+/** Every shared name a value takes, however deep. */
+export function sharedNames(value: unknown): string[] {
+  if (Array.isArray(value)) return value.flatMap(sharedNames);
+  if (!plain(value)) return [];
+  return Object.entries(value as Record<string, unknown>).flatMap(([key, held]) => (key === '$shared' && typeof held === 'string' ? [held] : sharedNames(held)));
+}
+
+const SHARED_NAME = /^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/u;
+/** A value that takes a file the gallery does not have: left out of what is judged, for the missing file is already told. */
+const GONE = Symbol('gone');
+
+/** `value` with every shared file it takes in its place. */
+function taken(value: unknown, world: RecordWorld, missing: Set<string>, seen: ReadonlySet<string>): unknown {
+  const name = takenName(value);
+  if (name !== undefined) {
+    const held = typeof name === 'string' && SHARED_NAME.test(name) && !seen.has(name) ? world.shared(name) : null;
+    if (held === null) { missing.add(JSON.stringify(name)); return GONE; }
+    return taken(held.value, world, missing, new Set([...seen, name as string]));
+  }
+  if (Array.isArray(value)) return value.map((item) => taken(item, world, missing, seen)).filter((item) => item !== GONE);
+  if (!plain(value)) return value;
+  return Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([key, held]) => [key, taken(held, world, missing, seen)]).filter(([, held]) => held !== GONE));
+}
+
+/** A read named by a path, whose path does not compile. */
+const badPath = (read: string): boolean => {
+  const path = /^(?:[A-Z]+ )?(\/.*)$/u.exec(read)?.[1];
+  if (path === undefined) return false;
+  try { new RegExp(`^(?:${path})$`, 'u'); return false; } catch { return true; }
+};
+
+/** The reads named by a path whose path does not compile, each told at `at`. */
+const badPaths = (reads: unknown, at: string): string[] => Object.keys(mapOf(reads)).filter(badPath).map((read) => `${at}.${read} has a path that is no regular expression`);
+
+/** The problems of the default answers laid under every sample (`shared/answers.json`): each read named as in `mock`, with whatever it answers. */
+export function answersProblems(source: string, world: RecordWorld): string[] {
+  let answers: unknown;
+  try { answers = JSON.parse(source); } catch (error) { return [`is not JSON: ${error instanceof Error ? error.message : String(error)}`]; }
+  if (!plain(answers)) return ['is not an object'];
+  const missing = new Set<string>();
+  const held = mapOf(taken(answers, world, missing, new Set()));
+  const form = dataFormProblems({ answers: { mock: held } }).map((problem) => problem.replace(/^answers\.mock\./u, ''));
+  return [...form, ...badPaths(held, 'mock'), ...[...missing].map((name) => `takes $shared ${name}, which the gallery does not have under shared/`)];
+}
+
+/** The problems of the data beside a record: an optional `shared`, then one entry for every shape and no other, each of the form of its schema (contexts/media/shape/data.yaml). */
+export function dataProblems(source: string, doc: Readonly<Record<string, unknown>>, world: RecordWorld): string[] {
+  let data: unknown;
+  try { data = JSON.parse(source); } catch (error) { return [`is not JSON: ${error instanceof Error ? error.message : String(error)}`]; }
+  if (!plain(data)) return ['is not an object'];
+  const missing = new Set<string>();
+  const held = Object.fromEntries(Object.entries(data as Record<string, unknown>).map(([key, value]) => [key, taken(value, world, missing, new Set())]).filter(([, value]) => value !== GONE)) as Record<string, unknown>;
+  const written = Object.keys(data as Record<string, unknown>);
+  const shapes = shapeAddresses(doc);
+  const problems = dataFormProblems(held);
+  const lacking = shapes.filter((shape) => !written.includes(shape));
+  if (lacking.length > 0) problems.push(`has no entry for the shapes ${lacking.join(', ')}: write \`{}\` for one that needs no data`);
+  const strange = written.filter((key) => key !== 'shared' && !shapes.includes(key));
+  if (strange.length > 0) problems.push(`has ${strange.join(', ')}, which ${strange.length === 1 ? 'is no shape' : 'are no shapes'} of the record`);
+  for (const [shape, entry] of Object.entries(held)) {
+    const { now, rest, mock, patch } = mapOf(entry);
+    problems.push(...badPaths(mock, `${shape}.mock`), ...badPaths(patch, `${shape}.patch`));
+    if (text(now) && isoInstant(now) === null) problems.push(`${shape}.now is not an ISO timestamp with its zone`);
+    for (const [row, answer] of (Array.isArray(rest) ? rest : []).map(mapOf).entries()) {
+      if (text(answer['file']) && !world.exists(answer['file'])) problems.push(`${shape}.rest[${String(row)}].file names ${answer['file']}, which does not exist`);
+    }
+  }
+  for (const name of missing) problems.push(`takes $shared ${name}, which the gallery does not have under shared/`);
+  return problems;
+}
+
+/** The problems of the text of a record, each with its line. */
+export function recordTextProblems(source: string, kind: ShapeKind, world: RecordWorld, planned = false): string[] {
+  let doc: unknown;
+  try { doc = parseYaml(source); } catch (error) { return [`is not YAML: ${error instanceof Error ? error.message : String(error)}`]; }
+  if (!plain(doc)) return ['is not a map'];
+  return recordProblems(doc as Record<string, unknown>, kind, world, planned).map((problem) => withLine(source, problem));
 }
 
 /** The map a YAML text holds, or null. */
 export function recordOf(source: string | null): Record<string, unknown> | null {
   if (source === null) return null;
-  try { const value: unknown = parseYaml(source); return plain(value) ? value : null; } catch { return null; }
+  try { const value: unknown = parseYaml(source); return plain(value) ? value as Record<string, unknown> : null; } catch { return null; }
 }
 
-/** The parts of `base` a `now` no longer accounts for, with the actions they held: neither there by id nor named in the `was` of a part. */
+/** The parts of every thing of a record, with their ids. */
+const partsOf = (doc: Readonly<Record<string, unknown>>): [string, Record<string, unknown>][] => shapeThings(doc, 'block').flatMap(({ value }) => Object.entries(mapOf(value['parts'])).map(([id, part]): [string, Record<string, unknown>] => [id, mapOf(part)]));
+
+/** The parts of `base` a `now` no longer accounts for, with the actions they held: neither there by id, in the record or a view of it, nor named in the `was` of a part. */
 export function lostParts(base: Record<string, unknown> | null, now: Record<string, unknown> | null): { id: string; actions: string[] }[] {
-  if (base?.['schema'] !== SHAPE_SCHEMA || now?.['schema'] !== SHAPE_SCHEMA || !plain(base['parts']) || !plain(now['parts'])) return [];
-  const kept = new Set(Object.entries(now['parts']).flatMap(([id, part]) => [id, ...(plain(part) && texts(part['was']) ? part['was'] : [])]));
-  return Object.entries(base['parts'])
-    .filter(([id, part]) => !kept.has(id) && !(plain(part) && part['place'] === 'omitted'))
-    .map(([id, part]) => ({ id, actions: plain(part) && texts(part['actions']) ? part['actions'] : [] }));
+  if (base === null || now === null) return [];
+  const kept = new Set(partsOf(now).flatMap(([id, part]) => [id, ...(texts(part['was']) ? part['was'] : [])]));
+  const lost = new Map(partsOf(base).filter(([id, part]) => !kept.has(id) && part['place'] !== 'omitted').map(([id, part]) => [id, texts(part['actions']) ? part['actions'] : []]));
+  return [...lost].map(([id, actions]) => ({ id, actions }));
 }
 
-/** The pictures the shapes of a record ask for, `<shape>.<width>`, in order. */
-export function shotKeys(doc: Record<string, unknown>): string[] {
-  const shapes = plain(doc['shapes']) ? doc['shapes'] : {};
-  return Object.entries(shapes).flatMap(([id, shape]) => {
-    const widths = plain(shape) && Array.isArray(shape['widths']) ? (shape['widths'] as unknown[]).map(String) : null;
-    return WIDTHS.filter((width) => widths === null || widths.includes(width)).map((width) => `${id}.${width}`);
-  });
-}
+export type ReviewState = 'none' | 'waiting' | 'needs-owner' | 'open' | 'stale' | 'ok';
 
-/** The sha256 of each picture of the record that is on this machine. */
-export function shotsOf(dir: string, doc: Record<string, unknown>): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const key of shotKeys(doc)) {
-    try { out[key] = crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, `${key}.png`))).digest('hex'); } catch { /* not shot on this machine */ }
-  }
-  return out;
-}
-
-export type ReviewState = 'none' | 'waiting' | 'open' | 'needs-owner' | 'stale' | 'no-picture' | 'ok';
+/** The first four of `items`, then how many more. */
+const some = (items: readonly string[]): string => `${items.slice(0, 4).join(', ')}${items.length > 4 ? `, and ${String(items.length - 4)} more` : ''}`;
 
 /**
- * Where the review of a record stands, read from its last round: `none` (never reviewed), `waiting` (the reviewer has not written all of it, or its findings are answered and it looks again),
- * `needs-owner` (the reviewer asks the owner, or a finding is open after round four), `open` (a finding is not settled), `stale` (the round is from before a reviewer wrote what it saw, it
- * never judged one of the shapes, or a picture on this machine is not the one it judged), `no-picture` (it passed, but a picture it judged is not on this machine, as in a fresh worktree, so nothing here says
- * the review still holds), or `ok`, which only the reviewer's own `pass` on the very pictures of this machine gives.
+ * Where the one look at a record stands: `none` (nobody has looked), `waiting` (the look is handed out and its findings are not written), `needs-owner` (the reviewer asks the
+ * owner), `open` (a finding is not answered), `stale` (a shape no look saw) or `ok`. A later change of how a shape is drawn opens nothing (contexts/media/shape/review.yaml).
  */
-export function reviewState(doc: Record<string, unknown>, disk: Readonly<Record<string, string>>): { state: ReviewState; detail: string } {
-  const review = doc['review'];
-  const last: unknown = plain(review) && Array.isArray(review['rounds']) ? review['rounds'].at(-1) : undefined;
-  if (!plain(review) || !plain(last)) return { state: 'none', detail: 'not reviewed yet' };
-  const round = `round ${String(last['n'])}`;
-  const isOld = isOldRound(last);
-  const missing = unwritten(last);
-  if (!isOld && missing.length > 0) return { state: 'waiting', detail: `${round} waits for ${missing.join(', ')}` };
-  if (!Array.isArray(last['findings'])) return { state: 'waiting', detail: `${round} waits for its reviewer` };
-  if (!isOld && last['verdict'] === 'owner') return { state: 'needs-owner', detail: `${round} asks the owner` };
-  const open = last['findings'].filter((finding) => plain(finding) && finding['verdict'] === 'open').length;
-  if (open > 0) return Number(last['n']) >= MAX_REVIEW_ROUNDS ? { state: 'needs-owner', detail: `${String(open)} open after ${round}` } : { state: 'open', detail: `${round}: ${String(open)} open` };
-  if (isOld) return { state: 'stale', detail: 'reviewed before an audit wrote what it saw' };
-  if (last['verdict'] === 'fix') return { state: 'waiting', detail: `${round} is answered: look again` };
-  const shots = plain(last['shots']) ? last['shots'] : {};
-  const unseen = shotKeys(doc).filter((key) => shots[key] === undefined);
-  if (unseen.length > 0) return { state: 'stale', detail: `${round} never judged ${unseen.slice(0, 4).join(', ')}${unseen.length > 4 ? `, and ${String(unseen.length - 4)} more` : ''}` };
-  const changed = Object.entries(disk).filter(([key, sha]) => shots[key] !== sha).map(([key]) => key);
-  if (changed.length > 0) return { state: 'stale', detail: `not the picture ${round} judged: ${changed.slice(0, 4).join(', ')}${changed.length > 4 ? `, and ${String(changed.length - 4)} more` : ''}` };
-  const absent = shotKeys(doc).filter((key) => disk[key] === undefined);
-  if (absent.length > 0) return { state: 'no-picture', detail: `no picture here of ${absent.slice(0, 4).join(', ')}${absent.length > 4 ? `, and ${String(absent.length - 4)} more` : ''}: shoot it, and the hashes of ${round} say whether it is the one judged` };
-  const count = (review['rounds'] as unknown[]).length;
-  return { state: 'ok', detail: `${String(count)} round${count === 1 ? '' : 's'}, reviewed by ${String(review['reviewer'])}` };
+export function reviewState(doc: Readonly<Record<string, unknown>>): { state: ReviewState; detail: string } {
+  if (!plain(doc['review'])) return { state: 'none', detail: 'nobody has looked yet' };
+  const review = doc['review'] as Record<string, unknown>;
+  if (!Array.isArray(review['findings'])) return { state: 'waiting', detail: 'the findings are not written yet' };
+  if (text(review['ask'])) return { state: 'needs-owner', detail: 'the reviewer asks the owner' };
+  const open = review['findings'].filter((finding) => mapOf(finding)['verdict'] === 'open').length;
+  if (open > 0) return { state: 'open', detail: `${String(open)} open` };
+  const unseen = unseenShapes(doc);
+  if (unseen.length > 0) return { state: 'stale', detail: `never looked at ${some(unseen)}` };
+  return { state: 'ok', detail: `looked at by ${String(review['by'])}` };
 }
 
-/** Whether the builder or the owner has to act before anyone looks at the pictures again; an old review is looked at again whatever it left open. */
-export function isAnswerDue(doc: Record<string, unknown>): boolean {
-  const rounds = (doc['review'] as Review | null | undefined)?.rounds;
-  const last = Array.isArray(rounds) ? rounds.at(-1) : undefined;
-  return last?.think !== undefined && ['open', 'needs-owner'].includes(reviewState(doc, {}).state);
+/** The shapes of a record no look saw. */
+export function unseenShapes(doc: Readonly<Record<string, unknown>>): string[] {
+  const seen = mapOf(doc['review'])['seen'];
+  const held = new Set(Array.isArray(seen) ? seen : []);
+  return shapeAddresses(doc).filter((shape) => !held.has(shape));
 }
 
-/** One finding as a line. */
-const findingLine = ({ shape, law, says, verdict, why }: Finding): string => `${shape}${text(law) ? ` [${law}]` : ''}: ${says} (${verdict}${text(why) ? `, ${why}` : ''})`;
+/** One record with the look handed out: the shapes to look at, or why none is due. */
+export type NextReview = { value: Record<string, unknown>; shapes: string[] } | { error: string };
 
-/** Closes every round and keeps each of its findings as a line under `earlier`; the pictures they judged stay in git history. */
-function closeRounds(review: Review): void {
-  const lines = review.rounds.flatMap(({ n, at, findings }) => (findings ?? []).map((finding) => `${at.slice(0, 10)} round ${String(n)}, ${findingLine(finding)}`));
-  if (lines.length > 0) review.earlier = [...(review.earlier ?? []), ...lines];
-  review.rounds = [];
-}
-
-const EMPTY_THINK: Think = Object.freeze({ saw: null, job: null, beauty: null, better: null });
-
-/** The record with its next review round prepared: the pictures taken now, and its lines `null` for the reviewer to write. */
-export function nextReview(doc: Record<string, unknown>, { disk, builder, reviewer, now }: { disk: Readonly<Record<string, string>>; builder?: string | undefined; reviewer?: string | undefined; now: string }): { value: Record<string, unknown>; note: string } | { error: string } {
-  const missing = shotKeys(doc).filter((key) => disk[key] === undefined);
-  if (missing.length > 0) return { error: `has no picture ${missing.slice(0, 6).map((key) => `${key}.png`).join(', ')}${missing.length > 6 ? ` and ${String(missing.length - 6)} more` : ''}: shoot it with \`starci test shoot\` first` };
-  const value = structuredClone(doc);
-  const review = (plain(value['review']) ? value['review'] : { builder: '', reviewer: '', rounds: [] }) as unknown as Review;
-  if (builder !== undefined) review.builder = builder;
-  if (reviewer !== undefined) review.reviewer = reviewer;
-  if (!text(review.builder) || !text(review.reviewer)) return { error: 'needs --builder <model> and --reviewer <model> for its first round' };
-  const last = review.rounds.at(-1);
-  value['review'] = review;
-  if (last !== undefined && !isOldRound({ ...last }) && unwritten({ ...last }).length > 0) {
-    last.shots = { ...disk };
-    if (plain(last.think)) last.think = { ...EMPTY_THINK, ...last.think };
-    last.findings ??= null;
-    last.verdict ??= null;
-    return { value, note: `round ${String(last.n)} still waits for its reviewer; its pictures are the ones on this machine now` };
+/** Hands out the look at a record: its first, the one a new shape asks for, the one that was never written, or (`again`, on the owner's word) one more over every shape. */
+export function nextReview(doc: Readonly<Record<string, unknown>>, { by, now, again = false }: { by?: string | undefined; now: string; again?: boolean }): NextReview {
+  const before = plain(doc['review']) ? doc['review'] as unknown as Review : undefined;
+  const { state, detail } = reviewState(doc);
+  if (!again && (state === 'ok' || state === 'open' || state === 'needs-owner')) {
+    const why = state === 'ok' ? 'it was looked at, and no shape is new' : `${detail}: ${state === 'open' ? 'the builder answers each finding' : 'the owner answers, and `ask` is removed'}`;
+    return { error: `gets no second look (${why}); a new one only when the owner asks, with --again` };
   }
-  const isOld = last !== undefined && isOldRound({ ...last });
-  if (!isOld && last !== undefined && last.n >= MAX_REVIEW_ROUNDS && last.findings?.some((finding) => finding.verdict === 'open') === true) return { error: `is still open after round ${String(last.n)}: write review.escalate with the question for the owner` };
-  // a review from before a reviewer wrote what it saw, and one settled after its fourth round and changed since, start again
-  if (isOld || (last !== undefined && last.n >= MAX_REVIEW_ROUNDS)) closeRounds(review);
-  const n = review.rounds.length + 1;
-  review.rounds.push({ n, at: now, shots: { ...disk }, think: { ...EMPTY_THINK }, findings: null, verdict: null });
-  return { value, note: `round ${String(n)} prepared` };
+  const model = by ?? before?.by;
+  if (!text(model)) return { error: 'needs --by <model>, the model that looks' };
+  const all = shapeAddresses(doc);
+  const shapes = again || before === undefined || state === 'waiting' ? all : unseenShapes(doc);
+  const seen = again || before === undefined ? all : [...new Set([...before.seen.filter((shape) => all.includes(shape)), ...shapes])];
+  const review: Review = { by: model, at: now, seen, findings: null };
+  return { value: { ...doc, review }, shapes };
 }
 
-/** What a reviewer is handed: the page that holds the questions, the pictures, what the round before found, and last the path of the record, whose text would tell it what to see. */
-export function reviewBrief({ id, file, doc, pictures, beside }: { id: string; file: string; doc: Record<string, unknown>; pictures: readonly string[]; /** The pictures of the other records seen at the same address. */ beside: readonly string[] }): string {
-  const { rounds } = doc['review'] as unknown as Review;
-  const n = rounds.at(-1)?.n ?? 1;
-  const before = rounds.at(-2)?.findings ?? [];
+/** What a reviewer is handed: the page that holds the questions, the sheet with every shape to look at and the records to write in; no part and no reason. */
+export function reviewBrief({ sheet, records }: { sheet: string; records: readonly { file: string; shapes: readonly string[] }[] }): string {
   return [
-    `# Review of ${id}, round ${String(n)}`,
+    `# One quick look at ${String(records.length)} record${records.length === 1 ? '' : 's'}`,
     '',
-    `Read \`${AUDIT_PAGE}\` first and follow it. You did not build this; you find, you do not fix.`,
+    `Read \`${AUDIT_PAGE}\` first. You did not build these; you find, you do not fix.`,
+    'Look once: all shapes of a record together on the sheet, 390 beside 1440; open large only what looks doubtful or cannot be read.',
     '',
-    '## Pictures',
-    ...pictures.map((picture) => `- ${picture}`),
-    ...(beside.length === 0 ? [] : ['', '## Seen at the same address', ...beside.map((picture) => `- ${picture}`)]),
-    ...(before.length === 0 ? [] : ['', '## What the round before found: check each again on the new pictures', ...before.map((finding) => `- ${findingLine(finding)}`)]),
+    `Sheet: ${sheet}`,
     '',
-    '## The record',
-    `${file}: open it at question 7, and write round ${String(n)} there.`,
+    '## Records',
+    ...records.map(({ file, shapes }) => `- ${file}: ${shapes.join(', ')}`),
+    '',
+    'In the `review` of each, write `findings`: `[]` when nothing is wrong, else one `{ shape, says, fix, verdict: open }` per fault a user would feel (wrong, hidden, unreadable, broken, against a settled law).',
+    '`ask` only for a real question to the owner. Read nothing else of the record.',
   ].join('\n');
 }

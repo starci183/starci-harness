@@ -1,10 +1,10 @@
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import { FORWARDED, runHfs } from "../../shared/hfs/hfs.js"
 
-/** `starci test ui-review <kind>s/<Name>`: prepare the next review round of a gallery record and print the reviewer's brief; the harness never calls a model, a reviewer that did not build it fills the round. */
+/** `starci test ui-review <record> --by <model> --out <brief.md>`: the one quick look at a shape record; the harness never calls a model, another agent than the builder reads the brief. */
 export const testUiReviewVerb = defineVerb({
     path: ["test", "ui-review"],
-    summary: "prepare the next review round of a block, page, layout or overlay (contexts/media/shape/review-commands.yaml): record the sha256 of each of its pictures in its gallery/shapes/<kind>s/<Name>/shape.yaml and print the brief (the pictures, what to ask of its kind, what the round before found) that a reviewer who did not build it reads, writing one finding per defect; --builder and --reviewer name the models, --out writes the brief to a file, and --all prepares every record that has no settled review, one brief each in the --out folder",
+    summary: "the one quick look at a shape record (contexts/media/shape/review-commands.yaml): print the brief for a reviewer who did not build it, naming the live sheet of its shapes; <record> is the folder of its component under fe, --by names the reviewer's model, --out writes the brief to a file, --all puts every record that is due into one brief, --again looks a second time on the owner's word",
     effect: "local-write",
     roles: EVERYONE,
     schema: "starci/test-ui-review",

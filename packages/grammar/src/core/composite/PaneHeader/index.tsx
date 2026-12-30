@@ -15,12 +15,12 @@ import { PaneHostContext } from "../../paneContext.js"
 import type { NoChildren } from "../../tier.js"
 import { HeroArrowLeft } from "../../leaf/Icon/heroicons.js"
 
-/** One secondary command of a head (0.64.66): a text command, drawn as a `border` Button in a wide head and as a row of the "..." menu in a narrow one. */
+/** One secondary command of a head: a text command, drawn as a `border` Button in a wide head and as a row of the "..." menu in a narrow one. */
 export type PaneHeaderSecondary = {
     readonly id: string
     readonly label: string
     readonly onPress: () => void
-    /** `danger` draws the Button in the danger look and its menu row as a destructive one. */
+    /** `danger` is a command that destroys something: it stands behind the "..." at every width, never as a Button beside the title. */
     readonly tone?: "danger"
     readonly isDisabled?: boolean
 }
@@ -51,9 +51,9 @@ export type PaneHeaderProps = NoChildren & {
      */
     readonly actions?: ReactNode
     /**
-     * The secondary text commands (0.64.66), before `actions`. A head is one primary action; the rest never queue up as Buttons that overflow a phone.
-     * Where the head is wide each is a `border` Button; where the head is narrower than 36rem (its own width, so a side pane on a desktop folds too) they
-     * fold into ONE "..." icon button whose menu lists them in the same order. `label` names that icon button ("More actions").
+     * The secondary text commands, before `actions`. A head is one primary action; the rest never queue up as Buttons that overflow a phone.
+     * Where the head is wide each is a `border` Button, and the `danger` ones wait behind a "..." icon button after them; where the head is narrower than 36rem (its own
+     * width, so a side pane on a desktop folds too) all fold into ONE "..." whose menu lists them in the same order. `label` names that icon button ("More actions").
      */
     readonly secondary?: { readonly label: string; readonly items: ReadonlyArray<PaneHeaderSecondary> }
     /**
@@ -86,30 +86,37 @@ export type PaneHeaderProps = NoChildren & {
 export const PaneHeader = ({ title, headingLevel = 2, description, meta, mark, status, actions, secondary, back, drawerOpener, close, isLoading: ownLoading }: PaneHeaderProps) => {
     const isLoading = useIsLoading(ownLoading)
     const secondaryItems = secondary?.items ?? []
-    const secondaryControls = secondary === undefined || secondaryItems.length === 0 ? null : (
-        <>
-            <span className="starci-core-pane-header-secondary" data-grammar-pane-header-secondary="buttons">
-                {secondaryItems.map((item) => (
-                    <Button key={item.id} variant={item.tone === "danger" ? "danger" : "border"} onPress={item.onPress} {...(item.isDisabled === undefined ? {} : { isDisabled: item.isDisabled })}>
-                        {item.label}
-                    </Button>
-                ))}
-            </span>
-            <span className="starci-core-pane-header-secondary" data-grammar-pane-header-secondary="menu">
-                <DropdownMenu
-                    placement="bottom end"
-                    trigger={<IconButton variant="border" glyph="more" label={secondary.label} />}
-                    entries={secondaryItems.map((item) => ({
-                        id: item.id,
-                        label: item.label,
-                        onAction: item.onPress,
-                        ...(item.tone === undefined ? {} : { tone: item.tone }),
-                        ...(item.isDisabled === undefined ? {} : { isDisabled: item.isDisabled }),
-                    }))}
-                />
-            </span>
-        </>
+    const quietItems = secondaryItems.filter((item) => item.tone !== "danger")
+    const heldItems = secondaryItems.filter((item) => item.tone === "danger")
+    const menuOf = (label: string, items: ReadonlyArray<PaneHeaderSecondary>) => (
+        <DropdownMenu
+            placement="bottom end"
+            trigger={<IconButton variant="border" glyph="more" label={label} />}
+            entries={items.map((item) => ({
+                id: item.id,
+                label: item.label,
+                onAction: item.onPress,
+                ...(item.tone === undefined ? {} : { tone: item.tone }),
+                ...(item.isDisabled === undefined ? {} : { isDisabled: item.isDisabled }),
+            }))}
+        />
     )
+    const secondaryControls = secondary === undefined || secondaryItems.length === 0 ? null
+        // Only commands that destroy: the "..." alone, at every width.
+        : quietItems.length === 0 ? <span className="starci-core-pane-header-secondary">{menuOf(secondary.label, heldItems)}</span>
+        : (
+            <>
+                <span className="starci-core-pane-header-secondary" data-grammar-pane-header-secondary="buttons">
+                    {quietItems.map((item) => (
+                        <Button key={item.id} variant="border" onPress={item.onPress} {...(item.isDisabled === undefined ? {} : { isDisabled: item.isDisabled })}>
+                            {item.label}
+                        </Button>
+                    ))}
+                    {heldItems.length === 0 ? null : menuOf(secondary.label, heldItems)}
+                </span>
+                <span className="starci-core-pane-header-secondary" data-grammar-pane-header-secondary="menu">{menuOf(secondary.label, secondaryItems)}</span>
+            </>
+        )
     const openerButton = drawerOpener === undefined ? null : <PaneDrawerOpener pane={drawerOpener.pane} icon={drawerOpener.icon} label={drawerOpener.label} />
     return (
         <div
@@ -118,27 +125,29 @@ export const PaneHeader = ({ title, headingLevel = 2, description, meta, mark, s
             className="starci-core-pane-header"
             {...(isLoading ? { "data-loading": "true", "aria-busy": true } : {})}
         >
-            {back === undefined ? null : (
-                <span className="starci-core-pane-header-back" data-grammar-back-placement={back.placement ?? "narrow"}>
-                    <IconButton variant="border" source={HeroArrowLeft} label={back.label} {...(back.href === undefined ? { onPress: back.onPress } : { href: back.href })} />
-                </span>
-            )}
-            {mark === undefined ? null : <span className="starci-core-pane-header-mark" aria-hidden={isLoading || undefined}>{isLoading ? <SkeletonPlaceholder shape="block">{mark}</SkeletonPlaceholder> : mark}</span>}
-            <div className="starci-core-pane-header-copy">
-                <div className="starci-core-pane-header-title-line">
-                    <div className="starci-core-pane-header-title">
-                        <PaneHostContext.Provider value="pane-header">
-                            <Heading level={headingLevel} isLoading={isLoading}>{title}</Heading>
-                        </PaneHostContext.Provider>
-                    </div>
-                    {status === undefined ? null : <span className="starci-core-pane-header-status" aria-hidden={isLoading || undefined}>{isLoading ? <SkeletonPlaceholder>{status}</SkeletonPlaceholder> : status}</span>}
-                </div>
-                {description === undefined ? null : (
-                    <PaneHostContext.Provider value="pane-header">
-                        <Text role="caption" isLoading={isLoading}>{description}</Text>
-                    </PaneHostContext.Provider>
+            <div className="starci-core-pane-header-lead">
+                {back === undefined ? null : (
+                    <span className="starci-core-pane-header-back" data-grammar-back-placement={back.placement ?? "narrow"}>
+                        <IconButton variant="border" source={HeroArrowLeft} label={back.label} {...(back.href === undefined ? { onPress: back.onPress } : { href: back.href })} />
+                    </span>
                 )}
-                {meta === undefined ? null : <div className="starci-core-pane-header-meta" aria-hidden={isLoading || undefined}><HeaderMetaHost>{isLoading ? <SkeletonPlaceholder>{meta}</SkeletonPlaceholder> : meta}</HeaderMetaHost></div>}
+                {mark === undefined ? null : <span className="starci-core-pane-header-mark" aria-hidden={isLoading || undefined}>{isLoading ? <SkeletonPlaceholder shape="block">{mark}</SkeletonPlaceholder> : mark}</span>}
+                <div className="starci-core-pane-header-copy">
+                    <div className="starci-core-pane-header-title-line">
+                        <div className="starci-core-pane-header-title">
+                            <PaneHostContext.Provider value="pane-header">
+                                <Heading level={headingLevel} isLoading={isLoading}>{title}</Heading>
+                            </PaneHostContext.Provider>
+                        </div>
+                        {status === undefined ? null : <span className="starci-core-pane-header-status" aria-hidden={isLoading || undefined}>{isLoading ? <SkeletonPlaceholder>{status}</SkeletonPlaceholder> : status}</span>}
+                    </div>
+                    {description === undefined ? null : (
+                        <PaneHostContext.Provider value="pane-header">
+                            <Text role="caption" isLoading={isLoading}>{description}</Text>
+                        </PaneHostContext.Provider>
+                    )}
+                    {meta === undefined ? null : <div className="starci-core-pane-header-meta" aria-hidden={isLoading || undefined}><HeaderMetaHost>{isLoading ? <SkeletonPlaceholder>{meta}</SkeletonPlaceholder> : meta}</HeaderMetaHost></div>}
+                </div>
             </div>
             {actions === undefined && secondaryControls === null && openerButton === null && close === undefined ? null : (
                 <span className="starci-core-pane-header-actions" aria-hidden={isLoading || undefined}>

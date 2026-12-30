@@ -36,6 +36,8 @@ export type InlineStatusProps = NoChildren & {
  * tone, the soft foreground) on NO plate: x-circle error, check-circle done, arrow-path turning while running, ellipsis-circle for a person under way, clock needs you, pause-circle
  * pending, no-symbol expired, stop-circle stopped, question-mark-circle ask, minus-circle at rest (neutral grey). For a status word in a row or a
  * cell, a legend, a graph edge label, and the status that trails a (B) or (C) tile in a row: glyph, then words, then time.
+ * A sentence breaks its words under themselves, the glyph on the first line; the time goes on after the last word, or whole to the next line when there is no room. A place that is
+ * as wide as its words (a table cell, the end of a wide row, a chip) keeps it on one line.
  */
 export const InlineStatus = ({ state, label, meta, isLoading: ownLoading }: InlineStatusProps) => {
     const isLoading = useIsLoading(ownLoading)
@@ -50,8 +52,10 @@ export const InlineStatus = ({ state, label, meta, isLoading: ownLoading }: Inli
     return (
         <span className="starci-core-inline-status" data-component="InlineStatus" data-tier="leaf" data-tone={tone} data-grammar-mark-state={state} data-grammar-activity={activity} data-grammar-in-chip={chipHost ?? undefined} data-grammar-on-edge={onEdge ? "true" : undefined}>
             <Glyph aria-hidden="true" className={activity === "running" ? "starci-core-inline-status-glyph starci-core-status-spin" : "starci-core-inline-status-glyph"} data-grammar-status-glyph={activity} />
-            <span className="starci-core-inline-status-label">{label}</span>
-            {meta === undefined ? null : <span className="starci-core-inline-status-meta">{meta}</span>}
+            <span className="starci-core-inline-status-words">
+                <span className="starci-core-inline-status-label">{label}</span>
+                {meta === undefined ? null : <>{" "}<span className="starci-core-inline-status-meta">{meta}</span></>}
+            </span>
         </span>
     )
 }

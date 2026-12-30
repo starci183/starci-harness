@@ -423,6 +423,23 @@
         --_graph-edge-width: 3px;
     }
 
+    /* The front layer of the dots where lines leave (`PortDot`): over the steps (a selected one is 1000), under nothing it could cover. */
+    .starci-graph-port-dot {
+        position: absolute;
+        z-index: 1001;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: visible;
+        pointer-events: none;
+    }
+
+    /* A port a person points at rises with its step over that layer, so its accent ring shows. */
+    .react-flow__node:has(.starci-step-port--editable:hover) {
+        z-index: 1002 !important;
+    }
+
     /*
      * The wire of a workflow step graph (`StepWire`, final): ONE look, a solid 2px line in the secondary text colour (`--muted`), the start
      * dot hollow on the surface and the open V stroke-only, both in the wire's colour and width. What a road means is its words on the line; dashes mean
@@ -524,6 +541,22 @@
         gap: 0.25rem;
         inline-size: max-content;
     }
+
+    /* The only thing of a phone page in a pane: the map takes what the pane has left, not a height of its own. */
+    @media (width < 48rem) {
+        .starci-core-pane-section:has(> .starci-graph[data-grammar-in-pane="true"]:only-child:not([data-compact="true"])) {
+            display: flex;
+            flex: 1 0 auto;
+            flex-direction: column;
+        }
+        .starci-graph[data-grammar-in-pane="true"]:only-child:not([data-compact="true"]) {
+            flex: 1 0 auto;
+            block-size: auto;
+        }
+        .starci-graph[data-mode="erd"][data-grammar-in-pane="true"]:only-child {
+            min-block-size: 70vh;
+        }
+    }
 }
 @layer starci-grammar-lock-ext {
     /* @grammar-owner: Graph */
@@ -531,6 +564,11 @@
         background: var(--surface) !important;
         border: 1px solid var(--border) !important;
         border-radius: var(--grammar-radius-surface) !important;
+    }
+    /* In a pane the pane is the frame: a border and a radius of the map's own would make a frame in a frame. */
+    .starci-graph[data-grammar-in-pane="true"] {
+        border: 0 !important;
+        border-radius: 0 !important;
     }
     .starci-graph :is(.starci-graph-node, .starci-graph-entity, .starci-graph-container) {
         box-shadow: none !important;

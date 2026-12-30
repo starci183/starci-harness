@@ -6,6 +6,7 @@ import { BoardCardContext } from "../../boardCardContext.js"
 import { BoardStageNameContext, type SaidStage } from "../../boardStageNameContext.js"
 import { HorizontalScrollRegionPart } from "../HorizontalScrollRegion/index.js"
 import { ListRow } from "../../composite/ListRow/index.js"
+import { useKeepPlace } from "../../keepPlace.js"
 import { Badge } from "../../leaf/Badge/index.js"
 import { Heading } from "../../leaf/Heading/index.js"
 import { OverlayCountContext } from "../../overlayCountContext.js"
@@ -109,6 +110,8 @@ export type BoardProps = {
     /** Accessible names of the previous and next page controls of the scroller (the app's words). */
     readonly scrollPreviousLabel?: string
     readonly scrollNextLabel?: string
+    /** The name this board keeps its place under ("leads"): someone who opens a card and comes back finds the stages scrolled where they left them, in the same tab of the browser. */
+    readonly keepPlace?: string
     /** The first read has no data yet: each column draws its ready rows as geometry, its title kept and its count hidden. */
     readonly isLoading?: boolean
     /** The read failed: this takes the board's place, in its region. Loading comes first, then error. */
@@ -285,7 +288,7 @@ const prefersReducedMotion = (): boolean => typeof window.matchMedia === "functi
  * stood, travels as a lifted card with a soft shadow, and the stage under it opens a drop slot (a dashed card-sized place with the stage's `dropHint`). An `endBand` is one more
  * place after the last stage, shown only while dragging.
  */
-export const Board = ({ label, columns, filter, scrollPreviousLabel, scrollNextLabel, isLoading: ownLoading, error, onMove, moveLabels, onRefuse, onNeedsData, endBand, carriedId }: BoardProps) => {
+export const Board = ({ label, columns, filter, scrollPreviousLabel, scrollNextLabel, keepPlace, isLoading: ownLoading, error, onMove, moveLabels, onRefuse, onNeedsData, endBand, carriedId }: BoardProps) => {
     const isLoading = useIsLoading(ownLoading)
     const [draggingId, setDraggingId] = useState<string | null>(null)
     /** The card in flight, read at once by the drop places: a drag starts and is judged before React renders again. */
@@ -301,6 +304,11 @@ export const Board = ({ label, columns, filter, scrollPreviousLabel, scrollNextL
     const sayStage = useCallback((stripId: string, said: SaidStage | null) => setSaidStages((current) => ({ ...current, [stripId]: said })), [])
     const root = useRef<HTMLDivElement | null>(null)
     const scroller = useRef<HTMLDivElement | null>(null)
+    const place = useKeepPlace(keepPlace)
+    const holdScroller = useCallback((node: HTMLDivElement | null) => {
+        scroller.current = node
+        return place(node)
+    }, [place])
     /** When the last edge step ran (the drag event clock); the first step of a drag is never held back. */
     const lastStep = useRef(Number.NEGATIVE_INFINITY)
     const refocus = useRef<string | null>(null)
@@ -385,7 +393,7 @@ export const Board = ({ label, columns, filter, scrollPreviousLabel, scrollNextL
         setOverPlace(null)
     }
     /** The drop places' side of a drag: a card of this board lands on any place but its own stage; a refusing place still takes it and answers on the drop. */
-    const place: DropPlace | null = movable ? {
+    const dropPlace: DropPlace | null = movable ? {
         accepts: (placeId) => {
             const id = draggingRef.current
             return id !== null && columnOf(id)?.id !== placeId
@@ -465,7 +473,7 @@ export const Board = ({ label, columns, filter, scrollPreviousLabel, scrollNextL
           >
             {header}
             <HorizontalScrollRegionPart
-                ref={scroller}
+                ref={holdScroller}
                 aria-label={label}
                 carets={false}
                 overflow="needed"
@@ -483,7 +491,7 @@ export const Board = ({ label, columns, filter, scrollPreviousLabel, scrollNextL
                             isLoading={isLoading}
                             state={dropState(column.id)}
                             refusal={refusalOf(column.id)}
-                            place={place}
+                            place={dropPlace}
                             carriedId={carriedId}
                             isNamedAbove={isNamedAbove}
                             hasFacts={columns.some((stage) => stage.fact !== undefined)}
@@ -491,7 +499,7 @@ export const Board = ({ label, columns, filter, scrollPreviousLabel, scrollNextL
                     ))}
                 </div>
             </HorizontalScrollRegionPart>
-            {endBand === undefined || draggingId === null ? null : <BoardBand band={endBand} state={bandState} place={place} />}
+            {endBand === undefined || draggingId === null ? null : <BoardBand band={endBand} state={bandState} place={dropPlace} />}
             {moveLabels === undefined && !targets.some((target) => target.canDrop !== undefined) ? null : <span className="starci-core-board-announce" role="status" aria-live="polite">{announcement}</span>}
           </div>
         </LoadingScope>

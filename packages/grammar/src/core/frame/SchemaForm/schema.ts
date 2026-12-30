@@ -2,8 +2,8 @@
  * The schema a `SchemaForm` is drawn from, and the pure helpers over a value of it.
  *
  * The schema is the JSON Schema subset a zod schema emits (`z.toJSONSchema`) or a person writes by hand: `type`, `title`, `description`, `enum` or `oneOf` of `const` and `title`,
- * `format`, `minimum`, `maximum`, `minLength`, `maxLength`, `minItems`, `maxItems`, `items`, `properties`, `required`, and `default`; a zod `.meta({ ... })` carries the few keys below that
- * JSON Schema has no word for (`placeholder`, `unit`, `itemLabel`, `addLabel`, `accept`). Nothing here reads a zod object: the app converts, so Grammar adds no dependency.
+ * `format`, `minimum`, `maximum`, `minLength`, `maxLength`, `minItems`, `maxItems`, `items`, `properties`, `required`, `readOnly` and `default`; a zod `.meta({ ... })` carries the few keys below that
+ * JSON Schema has no word for (`placeholder`, `unit`, `itemLabel`, `addLabel`, `isReorderable`, `accept`). Nothing here reads a zod object: the app converts, so Grammar adds no dependency.
  */
 
 /** The wording of a closed list's option when the schema gives a title to a `const`. */
@@ -36,7 +36,7 @@ export type SchemaFormField = {
     readonly maxLength?: number
     readonly minItems?: number
     readonly maxItems?: number
-    /** What each item of an array is; an object makes the array a list of rows the person adds to, removes and reorders. */
+    /** What each item of an array is: a text or an object makes a list the person adds to and removes from, an `image` or `file` one field that holds several. */
     readonly items?: SchemaFormField
     readonly properties?: Readonly<Record<string, SchemaFormField>>
     /** The keys of `properties` that must be filled before the form is complete. */
@@ -49,6 +49,10 @@ export type SchemaFormField = {
     readonly itemLabel?: string
     /** The words of the button that adds an item of an array ("Add a scene"). */
     readonly addLabel?: string
+    /** The order of an array's items is the person's to change: each item has the two arrows. Left out, the order means nothing to the app and no arrow is drawn. */
+    readonly isReorderable?: boolean
+    /** JSON Schema's own word: another hand fills this field, so the person reads its value in the middle of the form. A list of short words reads as chips. */
+    readonly readOnly?: boolean
     /** The file kinds an `image` or `file` field takes, the native `accept` list. */
     readonly accept?: string
 }
@@ -91,12 +95,22 @@ export const withValueAt = (root: unknown, path: SchemaFormPath, next: unknown):
     return { ...base, [head]: withValueAt(seeded, tail, next) }
 }
 
-/** The kind a node is drawn as. */
-export type SchemaFormKind = "text" | "textarea" | "number" | "boolean" | "choice" | "image" | "file" | "list" | "rows" | "group"
+/** A copy of `root` without the item at `path` ("scenes.1"): what an app writes once the person has said yes to a removal (`SchemaForm onRemove`). */
+export const withoutItemAt = (root: unknown, path: SchemaFormPath): unknown => {
+    const cut = path.lastIndexOf(".")
+    const parent = cut < 0 ? "" : path.slice(0, cut)
+    const list = valueAt(root, parent)
+    return Array.isArray(list) ? withValueAt(root, parent, list.filter((_item, index) => index !== Number(path.slice(cut + 1)))) : root
+}
+
+/** The kind a node is drawn as. `images` and `files`: one field that holds several. */
+export type SchemaFormKind = "text" | "textarea" | "number" | "boolean" | "choice" | "image" | "file" | "images" | "files" | "list" | "rows" | "group"
 
 /** The control a node takes (the first row that applies): a closed list is a choice, whatever its `type`. */
 export const kindOf = (field: SchemaFormField): SchemaFormKind => {
     if (field.oneOf !== undefined || field.enum !== undefined) return "choice"
+    if (field.type === "array" && field.items?.format === "image") return "images"
+    if (field.type === "array" && field.items?.format === "file") return "files"
     if (field.type === "array") return field.items?.type === "object" || field.items?.properties !== undefined ? "rows" : "list"
     if (field.type === "object" || (field.type === undefined && field.properties !== undefined)) return "group"
     if (field.type === "number" || field.type === "integer") return "number"
@@ -105,6 +119,18 @@ export const kindOf = (field: SchemaFormField): SchemaFormKind => {
     if (field.format === "file") return "file"
     if (field.format === "textarea") return "textarea"
     return "text"
+}
+
+/** The two keys of an item that is one text and one number: what stands on one line of a list. */
+export type SchemaFormLine = { readonly words: string; readonly figure: string }
+
+/** An item that is exactly one text and one number stands on one line. One whose field has guidance of its own, or is only read, says more than a line holds. */
+export const lineOf = (item: SchemaFormField): SchemaFormLine | null => {
+    const fields = Object.entries(item.properties ?? {})
+    if (fields.length !== 2 || fields.some(([, field]) => field.description !== undefined || field.readOnly === true)) return null
+    const words = fields.find(([, field]) => ["text", "textarea"].includes(kindOf(field)))?.[0]
+    const figure = fields.find(([, field]) => kindOf(field) === "number")?.[0]
+    return words === undefined || figure === undefined ? null : { words, figure }
 }
 
 /** Whether a value counts as not filled: no value, a blank string, a number that is not one, or an empty list. A `false` is an answer. */
@@ -124,6 +150,8 @@ export const schemaFormMissing = (schema: SchemaFormField, value: unknown, path:
     const kind = kindOf(schema)
     if (kind === "group") {
         return Object.entries(schema.properties ?? {}).flatMap(([key, child]) => {
+            // What another hand fills is not the person's to complete.
+            if (child.readOnly === true) return []
             const at = joinPath(path, key)
             const own = valueAt(value, at)
             const required = schema.required?.includes(key) === true
@@ -157,7 +185,7 @@ export const emptyOf = (field: SchemaFormField): unknown => {
     if (field.default !== undefined) return field.default
     const kind = kindOf(field)
     if (kind === "group") return Object.fromEntries(Object.entries(field.properties ?? {}).map(([key, child]) => [key, emptyOf(child)]).filter(([, child]) => child !== undefined))
-    if (kind === "rows" || kind === "list") return []
+    if (kind === "rows" || kind === "list" || kind === "images" || kind === "files") return []
     if (kind === "boolean") return false
     return undefined
 }

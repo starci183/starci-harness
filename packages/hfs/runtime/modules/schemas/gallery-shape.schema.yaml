@@ -1,0 +1,143 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: starci/gallery-shape
+title: Shape record
+description: >-
+  The form of `shape.yaml`, the record beside a component in `fe/` (contexts/media/shape/record.yaml). The place of a record says which kind it is, what
+  draws it and which app it belongs to, so a record writes none of that and no schema line. The gallery check (R395) judges a record by this file; what a
+  schema cannot say stands in code: a path, part, shape or shared data that must exist, what a part drawn here must name, the form of a `pick`, a `kept`
+  finding with its `why`, an ISO instant, and where a review stands.
+type: object
+additionalProperties: false
+required: [title, area, purpose, parts, shapes, review]
+properties:
+  title: {$ref: '#/$defs/text'}
+  area: {$ref: '#/$defs/id'}
+  purpose: {$ref: '#/$defs/text'}
+  kind: {$ref: '#/$defs/kind'}
+  at: {$ref: '#/$defs/address'}
+  component: {$ref: '#/$defs/text'}
+  select: {$ref: '#/$defs/text'}
+  with: {$ref: '#/$defs/texts'}
+  questions: {$ref: '#/$defs/questions'}
+  workspace: {$ref: '#/$defs/text'}
+  form: {$ref: '#/$defs/text'}
+  parts: {$ref: '#/$defs/parts'}
+  shapes: {$ref: '#/$defs/shapes'}
+  considered: {$ref: '#/$defs/considered'}
+  views:
+    description: What the folder draws besides its own thing, such as a dialog, a tab or a section; `at` and `with` only where they differ from the top.
+    type: object
+    minProperties: 1
+    propertyNames: {pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'}
+    additionalProperties: {$ref: '#/$defs/view'}
+  review:
+    description: Null until somebody has looked; then one flat block, for there is one look.
+    type: [object, 'null']
+    additionalProperties: false
+    required: [by, at, seen, findings]
+    properties:
+      by: {description: The model that looked., $ref: '#/$defs/text'}
+      at: {$ref: '#/$defs/text'}
+      seen:
+        description: The shapes that were looked at, `<shape>` or `<view>/<shape>`.
+        type: array
+        minItems: 1
+        items: {$ref: '#/$defs/shapeAddress'}
+      findings:
+        description: Null while the look is handed out and not written; `[]` when nothing is wrong.
+        type: [array, 'null']
+        items: {$ref: '#/$defs/finding'}
+      ask: {description: A real question to the owner; it is removed once answered., $ref: '#/$defs/text'}
+
+$defs:
+  text: {type: string, pattern: '\S'}
+  texts: {type: array, minItems: 1, items: {$ref: '#/$defs/text'}}
+  id: {type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'}
+  shapeAddress: {type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)?$'}
+  address: {type: string, pattern: '^/\S*$'}
+  kind: {type: string, enum: [block, page, layout, overlay]}
+  questions: {type: array, minItems: 1, maxItems: 3, items: {$ref: '#/$defs/text'}}
+  parts:
+    type: object
+    minProperties: 1
+    propertyNames: {pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'}
+    additionalProperties: {$ref: '#/$defs/part'}
+  shapes:
+    type: object
+    minProperties: 1
+    propertyNames: {pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'}
+    additionalProperties: {$ref: '#/$defs/shape'}
+  considered:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [option, chosen, why]
+      properties:
+        option: {$ref: '#/$defs/text'}
+        chosen: {type: boolean}
+        why: {$ref: '#/$defs/text'}
+  part:
+    type: object
+    additionalProperties: false
+    required: [title]
+    properties:
+      title: {$ref: '#/$defs/text'}
+      component: {$ref: '#/$defs/text'}
+      pick:
+        type: [string, array]
+        pattern: '\S'
+        minItems: 1
+        items: {$ref: '#/$defs/text'}
+      why: {$ref: '#/$defs/text'}
+      actions: {$ref: '#/$defs/texts'}
+      place: {type: string, enum: [frame, open, setting, accordion, dialog, drawer, page, omitted]}
+      shows: {$ref: '#/$defs/text'}
+      answer: {$ref: '#/$defs/text'}
+      to: {$ref: '#/$defs/text'}
+      urgent: {type: boolean}
+      was: {description: The ids of the parts this one takes over., type: array, minItems: 1, items: {$ref: '#/$defs/id'}}
+      not: {description: What the near component left would lose; read by people.}
+  shape:
+    type: object
+    additionalProperties: false
+    required: [title, has]
+    properties:
+      title: {$ref: '#/$defs/text'}
+      has: {type: array, minItems: 1, items: {$ref: '#/$defs/id'}}
+      covers: {$ref: '#/$defs/texts'}
+      loading: {type: boolean}
+      at: {$ref: '#/$defs/address'}
+      widths: {type: array, minItems: 1, maxItems: 1, items: {type: integer, enum: [1440, 390]}}
+      select: {$ref: '#/$defs/text'}
+      leads: {description: What is seen first; read by people.}
+  view:
+    type: object
+    additionalProperties: false
+    required: [title, purpose, parts, shapes]
+    properties:
+      kind: {$ref: '#/$defs/kind'}
+      title: {$ref: '#/$defs/text'}
+      purpose: {$ref: '#/$defs/text'}
+      at: {$ref: '#/$defs/address'}
+      with: {$ref: '#/$defs/texts'}
+      component: {$ref: '#/$defs/text'}
+      select: {$ref: '#/$defs/text'}
+      questions: {$ref: '#/$defs/questions'}
+      workspace: {$ref: '#/$defs/text'}
+      form: {$ref: '#/$defs/text'}
+      parts: {$ref: '#/$defs/parts'}
+      shapes: {$ref: '#/$defs/shapes'}
+      considered: {$ref: '#/$defs/considered'}
+  finding:
+    type: object
+    additionalProperties: false
+    required: [shape, says, verdict]
+    properties:
+      shape: {$ref: '#/$defs/shapeAddress'}
+      says: {$ref: '#/$defs/text'}
+      fix: {$ref: '#/$defs/text'}
+      verdict: {type: string, enum: [open, fixed, kept]}
+      why: {$ref: '#/$defs/text'}
+      root: {description: 'Where it is mended; left out, on the page.', type: string, enum: [page, grammar, law, sample]}
+      law: {$ref: '#/$defs/text'}

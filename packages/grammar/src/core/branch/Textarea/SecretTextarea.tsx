@@ -1,11 +1,11 @@
 "use client"
 
 import { TextArea as HeroTextArea, TextField as HeroTextField } from "@heroui/react"
-import { useId, useRef, useState, type ClipboardEvent, type DragEvent } from "react"
+import { useId, useRef, useState, type CSSProperties, type ClipboardEvent, type DragEvent } from "react"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { HeroEye, HeroEyeSlash } from "../../leaf/Icon/heroicons.js"
 import { FieldDescription, FieldErrorText, FieldLabel, vendorFieldProps } from "../../leaf/Field/index.js"
-import { DEFAULT_ROWS, type SecretTextareaProps } from "./index.js"
+import { DEFAULT_BLOCK_ROWS, type SecretTextareaProps } from "./index.js"
 
 const DOT = "•"
 /** What the page holds in place of a hidden value: always this many dots, so not even its length is told. */
@@ -25,7 +25,7 @@ export const SecretTextarea = ({
     id,
     placeholder,
     value,
-    rows = DEFAULT_ROWS,
+    rows = DEFAULT_BLOCK_ROWS,
     revealLabel,
     hideLabel,
     onValueChange,
@@ -91,6 +91,7 @@ export const SecretTextarea = ({
                     <HeroTextArea
                         id={id ?? `textarea-${generatedId}`}
                         rows={rows}
+                        style={{ "--_textarea-rows": rows } as CSSProperties}
                         {...(placeholder === undefined ? {} : { placeholder })}
                         className="starci-core-textarea-control"
                         data-grammar-field-control="true"

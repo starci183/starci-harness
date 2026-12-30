@@ -108,7 +108,7 @@
     /* Room for what sticks out of the box: the tail, the spikes, the cloud's bumps. */
 
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-tail="true"] > .starci-offset-pop-speech-bubble {
-        margin-block-end: var(--grammar-row-gap);
+        margin-block-end: var(--grammar-inset);
     }
 
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-voice="whisper"] > .starci-offset-pop-speech-bubble {
@@ -118,9 +118,9 @@
     }
 
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-voice="shout"] > .starci-offset-pop-speech-bubble {
-        margin: var(--grammar-row-gap);
+        margin: var(--grammar-inset);
         padding-block: var(--grammar-inset-card);
-        padding-inline: var(--grammar-section-gap);
+        padding-inline: var(--grammar-inset-open);
         font-size: var(--grammar-text-xl);
         font-weight: var(--grammar-weight-black);
         line-height: var(--grammar-leading-tight);
@@ -128,16 +128,16 @@
 
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-voice="think"] > .starci-offset-pop-speech-bubble {
         margin: var(--grammar-inline-gap);
-        padding-block: var(--grammar-row-gap);
-        padding-inline: var(--grammar-section-gap);
+        padding-block: var(--grammar-inset);
+        padding-inline: var(--grammar-inset-open);
     }
 
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-voice="shout"][data-grammar-tail="true"] > .starci-offset-pop-speech-bubble {
-        margin-block-end: var(--grammar-section-gap);
+        margin-block-end: var(--grammar-inset-open);
     }
 
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-voice="think"][data-grammar-tail="true"] > .starci-offset-pop-speech-bubble {
-        margin-block-end: var(--grammar-region-gap);
+        margin-block-end: var(--grammar-inset-wide);
     }
 
     /* The burst stands tilted; the words in it stay straight (contexts/grammar/offset-pop/why/turn). Only an outline ever moves. */
@@ -190,8 +190,8 @@
     }
 
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech:has(.starci-offset-pop-speech-reactions) > .starci-offset-pop-speech-bubble {
-        margin-block-end: var(--grammar-section-gap);
-        padding-block-end: var(--grammar-row-gap);
+        margin-block-end: var(--grammar-inset-open);
+        padding-block-end: var(--grammar-inset);
     }
 
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech-reactions .starci-core-reaction-pill {
@@ -218,8 +218,8 @@
     }
 
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-typing-dot {
-        inline-size: var(--grammar-row-gap);
-        block-size: var(--grammar-row-gap);
+        inline-size: var(--grammar-inset);
+        block-size: var(--grammar-inset);
         animation-name: offset-pop-hop;
     }
 
@@ -278,7 +278,7 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-narration[data-grammar-skeleton] {
         border: var(--offset-pop-outline-width) dashed var(--foreground);
         border-radius: var(--offset-pop-control-radius);
-        padding: var(--grammar-row-gap);
+        padding: var(--grammar-inset);
     }
 
     /* ReplyTray: the answers under the thumb. */
@@ -312,14 +312,14 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray-replies {
         display: flex;
         flex-wrap: wrap;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-item-gap);
         padding-block-end: var(--grammar-identity-gap);
     }
 
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray-compose {
         display: flex;
         align-items: center;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-item-gap);
         padding-block-end: var(--grammar-identity-gap);
     }
 

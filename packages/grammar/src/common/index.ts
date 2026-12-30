@@ -1,5 +1,6 @@
 export { PRESENTATION_STATES, assertPresentationState, isPresentationState, type PresentationState } from "./state.js"
 export { overlayRootOf } from "./overlayRoot.js"
+export { useSystemColorScheme } from "./colorScheme.js"
 export { COMMON_GAP_ROLES, COMMON_SPACING_SCALE, COMMON_SPACING_TOKENS, type CommonGapRole, type CommonSpacingStep, type CommonSpacingValue, type GapRole } from "./spacing.js"
 export * from "./renderers.js"
 export {

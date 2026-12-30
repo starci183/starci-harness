@@ -30,6 +30,8 @@ import type { Parsed, Repo } from './rule-types.mjs';
 
 /** The files the gallery is made of, gallery-relative: the managed ones (slot app.gallery). */
 export const GALLERY_FILES = Object.freeze(['package.json', 'index.html', 'README.md', 'vite.config.js']);
+/** The files of the gallery site, relative to `ruleParams.gallery.site`: the managed package.json (slot fe.gallery) and the app's config (slot fe.gallery-source). */
+export const SITE_FILES = Object.freeze(['package.json', 'gallery.config.ts']);
 const posix = path.posix;
 
 /** The state shots (`empty-1440.png`) a screen.yaml lists under `shots`: the one extra a screen folder may hold (contexts/media/screen-record/fields.yaml). */
@@ -120,24 +122,24 @@ function routeFindings(repoRoot: string, params: GalleryParams, screens: readonl
   const routes = feRoutes(repoRoot);
   if (routes.length === 0) return [];
   const findings = [];
-  const file = `${params.dir}/routes.json`;
+  const file = `${screens.length > 0 ? params.dir : params.site}/routes.json`;
   const { exclusions, problem } = routeExclusions(readText(repoRoot, file));
   if (problem !== null) findings.push(found('HFS_APP_GALLERY_LINKS', file, `${file} ${problem} (contexts/media/gallery/route-exclusion.yaml)`));
   const stale = staleExclusions(exclusions, routes);
   if (stale.length > 0) findings.push(found('HFS_APP_GALLERY_LINKS', file, `${file} excludes ${named(stale.map((entry) => entry.route))}, which ${stale.length === 1 ? 'is' : 'are'} no route of the front end: drop the entr${stale.length === 1 ? 'y' : 'ies'} (contexts/media/gallery/route-exclusion.yaml)`));
   const excluded = excludedKeys(exclusions, routes);
   const { keys: covered, ambiguous } = screenRouteKeys(repoRoot, params, screens, routes);
-  // a page record of schema 2 covers the route its `at` names (contexts/media/shape/record.yaml)
-  for (const { id, kind, file: record, doc } of shapeRecords(repoRoot, params)) {
+  // a page record covers the route its `at` names; the app is the one it stands in (contexts/media/shape/record.yaml)
+  for (const { id, kind, app, file: record, doc } of shapeRecords(repoRoot, params)) {
     if (kind !== 'page' || doc === null || typeof doc['at'] !== 'string') continue;
-    const resolved = resolveScreenRoute(routes, { route: doc['at'], ...(typeof doc['app'] === 'string' ? { app: doc['app'] } : {}) });
+    const resolved = resolveScreenRoute(routes, { route: doc['at'], ...(app === null ? {} : { app }) });
     if (resolved.key !== null) covered.add(resolved.key);
     if (resolved.ambiguous.length > 0) ambiguous.push({ id, file: record, apps: resolved.ambiguous, route: doc['at'] });
   }
   for (const entry of ambiguous) findings.push(found('HFS_APP_GALLERY_ROUTE_AMBIGUOUS', entry.file, `the screen ${entry.id} shows ${entry.route}, which the apps ${entry.apps.join(' and ')} both serve: set \`app\` in its record to the one it shows (contexts/media/gallery/route-app.yaml)`, { local: true }));
   for (const route of routes) {
     if (covered.has(route.key) || excluded.has(route.key)) continue;
-    findings.push(found('HFS_APP_GALLERY_ROUTE_MISSING', route.file, `the route ${route.route} of ${route.app} is in no record of the gallery: write ${params.dir}/shapes/pages/<Name>/shape.yaml whose \`at\` is ${route.route}, or declare the route in ${file} with a reason (a developer-only route); a warning in --env local, an error in --env prod (contexts/media/gallery/route-coverage.yaml)`, { local: true }));
+    findings.push(found('HFS_APP_GALLERY_ROUTE_MISSING', route.file, `the route ${route.route} of ${route.app} is in no record of the gallery: write the shape.yaml beside its page whose \`at\` is ${route.route}, or declare the route in ${file} with a reason (a developer-only route); a warning in --env local, an error in --env prod (contexts/media/gallery/route-coverage.yaml)`, { local: true }));
   }
   return findings;
 }
@@ -201,19 +203,25 @@ function explainFindings(repoRoot: string, params: GalleryParams, inScope: (file
 export function appGalleryFindings({ repoRoot, repo, isRoot, inScope = () => true, manifest }: { repoRoot: string; repo: Repo; isRoot: boolean; all?: string[]; inScope?: (file: string) => boolean; manifest?: Parsed }) {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   const params = galleryParams(manifest);
-  const at = (file: string) => posix.join(params.dir, file);
+  // A gallery of screens stands at the root (contexts/media/gallery/old-screens); every other app has the site that draws its shapes.
+  const screened = galleryScreens(repoRoot, params).screens.length > 0;
+  // the site draws the front end: an app with no front end owes none
+  if (!screened && !fs.existsSync(path.join(repoRoot, 'fe'))) return [];
+  const dir = screened ? params.dir : params.site;
+  const files = screened ? GALLERY_FILES : SITE_FILES;
+  const at = (file: string) => posix.join(dir, file);
   const stack = findStackDeclaration(repoRoot);
   const base = stack.doc ? declaredBasePort(stack.doc) : null;
   const port = galleryPort(base, params);
   const findings = [];
-  const missing = GALLERY_FILES.filter((file) => readText(repoRoot, at(file)) === null);
+  const missing = files.filter((file) => readText(repoRoot, at(file)) === null);
   if (missing.length > 0) {
     const how = base === null ? 'declare environments.dev/<stack>.local.basePort in .starcistacks/application-stacks.yaml (R389), then run `starci app check` and apply what it shows' : `write the files \`starci app check\` shows (the gallery serves on port ${port})`;
-    findings.push(found('HFS_APP_GALLERY_MISSING', `${params.dir}/`, `the app has no screenshot gallery (missing ${missing.map(at).join(', ')}): every app source repository carries ${params.dir}/, a Vite app that shows ${params.pages}/<area>/<page>/ (the shots and the explain.md of each page, contexts/media/gallery/app.yaml, contexts/media/gallery/app.yaml); ${how}`));
+    findings.push(found('HFS_APP_GALLERY_MISSING', `${dir}/`, `the app has no gallery (missing ${missing.map(at).join(', ')}): every app source repository carries ${dir}/, ${screened ? `a Vite app that shows ${params.pages}/<area>/<page>/ (contexts/media/gallery/old-screens.yaml)` : 'the site that draws every shape live from the code (contexts/media/gallery/app.yaml)'}; ${how}`));
   }
   findings.push(...explainFindings(repoRoot, params, inScope));
   // No gallery at all is one finding (HFS_APP_GALLERY_MISSING), not one per route.
-  if (missing.length < GALLERY_FILES.length) {
+  if (missing.length < files.length) {
     const { screens } = galleryScreens(repoRoot, params);
     findings.push(...routeFindings(repoRoot, params, screens), ...designFindings(repoRoot, params, screens, screens.length === 0 && shapeRecords(repoRoot, params).length > 0), ...shapeFindings(repoRoot, params));
   }

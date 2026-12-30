@@ -86,7 +86,7 @@ const MovableBoard = () => {
         empty: <G.EmptyNotice message="Nothing here" description="Drag a card here." />,
     }))
     return (
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--grammar-row-gap, 0.75rem)" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "var(--grammar-row-gap, 1rem)" }}>
             <G.Board
                 label="Sales pipeline"
                 columns={board}

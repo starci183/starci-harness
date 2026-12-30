@@ -184,12 +184,12 @@ export const CATALOG = {
           "json": "flag"
         },
         "shape-pick": {
-          "summary": "in an app: judge every part drawn by the records gallery/shapes/**/shape.yaml the branch changed against origin/dev: it names its component and a choice and row that exist in contexts/, and another component than the row's says why",
+          "summary": "in an app: judge every part drawn by the records fe/**/shape.yaml the branch changed against origin/dev: it names its component and a choice and row that exist in contexts/, and another component than the row's says why",
           "flags": [
             {
               "name": "all",
               "type": "boolean",
-              "summary": "judge every record of the gallery, not only the ones the branch changed"
+              "summary": "judge every record, not only the ones the branch changed"
             }
           ],
           "positional": [],
@@ -652,7 +652,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "ui-review": {
-          "summary": "prepare the next review round of a block, page, layout or overlay (contexts/media/shape/review-commands.yaml): record the sha256 of each of its pictures in its gallery/shapes/<kind>s/<Name>/shape.yaml and print the brief (the pictures, what to ask of its kind, what the round before found) that a reviewer who did not build it reads, writing one finding per defect; --builder and --reviewer name the models, --out writes the brief to a file, and --all prepares every record that has no settled review, one brief each in the --out folder",
+          "summary": "the one quick look at a shape record (contexts/media/shape/review-commands.yaml): print the brief for a reviewer who did not build it, naming the live sheet of its shapes; <record> is the folder of its component under fe, --by names the reviewer's model, --out writes the brief to a file, --all puts every record that is due into one brief, --again looks a second time on the owner's word",
           "flags": [],
           "positional": [
             {
@@ -681,7 +681,7 @@ export const CATALOG = {
             {
               "name": "journey",
               "type": "string",
-              "summary": "the journey the script walks, by the name of its file in .starcistacks/uat/; the variables of its account are handed over as --pass-env does, and the password gallery/look.json seals for the seeded account of a dev unit is opened when the shell does not set it"
+              "summary": "the journey the script walks, by the name of its file in .starcistacks/uat/; the variables of its account are handed over as --pass-env does, and the password fe/gallery/look.json seals for the seeded account of a dev unit is opened when the shell does not set it"
             },
             {
               "name": "forward",
@@ -792,8 +792,31 @@ export const CATALOG = {
           "positional": [],
           "json": "flag"
         },
+        "gallery": {
+          "summary": "the gallery of shapes of the app around the working folder, by its own @starci/gallery over fe/gallery: dev builds and serves on 127.0.0.1 and the --allow-host names, live follows the code on 127.0.0.1 only, build writes fe/gallery/dist",
+          "flags": [
+            {
+              "name": "port",
+              "type": "string",
+              "summary": "the port of dev and live"
+            },
+            {
+              "name": "allow-host",
+              "type": "list",
+              "summary": "a host dev answers to besides this computer (a tunnel's); repeatable"
+            }
+          ],
+          "positional": [
+            {
+              "name": "act",
+              "required": true,
+              "variadic": false
+            }
+          ],
+          "json": "flag"
+        },
         "look": {
-          "summary": "look at the running dev stack with real data (contexts/media/ui-change/look-on-dev.yaml): sign in as the app's seed owner (gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome, whose memory is booked in the pool, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
+          "summary": "look at the running dev stack with real data (contexts/media/ui-change/look-on-dev.yaml): sign in as the app's seed owner (fe/gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome, whose memory is booked in the pool, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
           "flags": [
             {
               "name": "app",
@@ -803,7 +826,7 @@ export const CATALOG = {
             {
               "name": "env",
               "type": "string",
-              "summary": "the unit (<env>/<stack>) of gallery/look.json to look at; a bare environment holding one stack names it (default dev)"
+              "summary": "the unit (<env>/<stack>) of fe/gallery/look.json to look at; a bare environment holding one stack names it (default dev)"
             },
             {
               "name": "paths",
@@ -847,16 +870,6 @@ export const CATALOG = {
               "name": "screens",
               "type": "string",
               "summary": "comma-separated screen ids or areas forwarded to @starci/gallery/shooter-cli (--screens)"
-            },
-            {
-              "name": "shapes",
-              "type": "string",
-              "summary": "shoot the shapes of gallery/shapes in place of the screens: all, or a comma list of <kind>s, <kind>s/<Name>, <kind>s/<Name>/<shape>"
-            },
-            {
-              "name": "skeletons",
-              "type": "boolean",
-              "summary": "with --shapes: shoot their skeletons in their place, to check them"
             },
             {
               "name": "member",
@@ -1318,7 +1331,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "prune-installs": {
-          "summary": "delete the reinstallable folders (janitor.dirs of .config/lanes.yaml: node_modules, .next, dist, .turbo, and safe-install trash) of every lane worktree of the lanes folder idle at least --idle-hours that nothing holds (no removal lock, no live lock of its lane, no git operation, no process working inside it); links are unlinked first, never deleted through; the worktree, its branch and every tracked file stay; then the Docker sweep of janitor.docker: build cache unused for buildCacheHours (72), dangling images, and unused anonymous volumes (64-hex name, attached to no container) removed batch (50) per docker call, each removal logged in <lanes>/_docker-janitor.log, never a named volume, a container or a tagged image (dry run until --execute, printing what and how many MB)",
+          "summary": "delete the reinstallable folders (janitor.dirs of .config/lanes.yaml: node_modules, .next, dist, .turbo, and safe-install trash) of every lane worktree of the lanes folder idle at least --idle-hours that nothing holds (no removal lock, no live lock of its lane, no git operation, no process working inside it); links are unlinked first, never deleted through; --execute also deletes what installs of the lanes left in <lanes>/.starci-trash once their process is gone; the worktree, its branch and every tracked file stay; then the Docker sweep of janitor.docker: build cache unused for buildCacheHours (72), dangling images, and unused anonymous volumes (64-hex name, attached to no container) removed batch (50) per docker call, each removal logged in <lanes>/_docker-janitor.log, never a named volume, a container or a tagged image (dry run until --execute, printing what and how many MB)",
           "flags": [
             {
               "name": "idle-hours",

@@ -4,4 +4,8 @@ answer: Every target meets `target.coarse` on touch and `target.fine` with a poi
 rows:
   - when: an open month stands on a phone where seven targets of `target.coarse` are wider than its box
     then: a day is pressed on a seventh of that box, 39 wide and 43 high at 320
+  - when: a `Link` stands in a sentence, in a `Text`, a paragraph or an item of a list
+    then: it is as tall as its line at every width; a link that stands alone keeps `target.coarse`
+  - when: 'a `TextAction` stands in a sentence of a `Text` or a paragraph, or it, a `Link` or a quiet `Button` is the value of a `DescriptionList`'
+    then: it keeps its press height and lends the line none of it, and its words start where the other words start
 held: ['UAT: measured render']

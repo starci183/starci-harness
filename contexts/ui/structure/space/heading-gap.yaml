@@ -1,6 +1,8 @@
 ask: How far does a heading stand from what it names?
 rows:
-- {when: a title and its supporting line, then: '`identity`'}
-- {when: the head of a section and its content, then: '`row`'}
-- {when: the header of a page and its body, then: '`region`; none when the body is a pane grid'}
+- {when: a title and its supporting line, then: '`identity`, by `PaneHeader`, by `PageHeader` and by a `Section` whose first child or whole `filter` is that one `Text`'}
+- {when: the head of a section and its content, then: '`row`, from its words; with a command that has a ground, over a card on a page, from the command'}
+- {when: 'a titled `Section` of a pane and what is before it (a `Section`, a field, words, the `PaneHeader`), in one `PaneSection` or first in the next', then: '`section`, by the `PaneSection`, whatever its `gap`; one step of 16 under a row of tabs'}
+- {when: the header of a page and its body, then: '`region`; none when the body is a pane grid; one step of 16 under a row of tabs, since what they open belongs to them'}
+- {when: 'something taller than the title at the end of its row (a button, a switch, a chip)', then: 'it reaches over and under the line by the same; the head goes down by that reach where its host keeps less than 16 over it, and the heads beside it in a `Grid` go down with it; in a page, a pane or a card the title keeps its line'}
 held: [review]

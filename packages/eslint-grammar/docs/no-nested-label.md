@@ -2,7 +2,7 @@
 
 Law module: `no-nested-label.ts`. Finding code: `FE_NO_NESTED_LABEL`. Knowledge: `contexts/ui/use/card/sublabel.yaml`.
 
-A section has exactly ONE Label (its head, 14 / 500, 12px above its content). The groups inside it are named by a Sublabel (12 / 500 muted, 8px above the card): a `Section` or `SurfaceCard` takes `sublabel` and then has no `title` / `label` (the types refuse both together). Groups stand 24px apart.
+A section has exactly ONE Label (its head, 14 / 500, 16px above its content). The groups inside it are named by a Sublabel (12 / 500 muted, 8px above the card): a `Section` or `SurfaceCard` takes `sublabel` and then has no `title` / `label` (the types refuse both together). Groups stand 24px apart.
 
 Every rule below is an error in `grammarConfig`; none can be switched off or suppressed inline.
 

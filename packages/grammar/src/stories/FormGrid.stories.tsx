@@ -82,7 +82,7 @@ export const Skeleton: Story = {
   ),
 };
 
-/** Repeated rows of one form (0.64.125): inside a row the fields stand 12 apart, so each name is nearer its own fields than the row before it. */
+/** Repeated rows of one form (0.64.125): inside a row the fields stand 16 apart, so each name is nearer its own fields than the row before it. */
 export const RepeatedRows: Story = {
   render: () => (
     <div style={{ maxWidth: 360 }}>
@@ -106,7 +106,7 @@ export const RepeatedRows: Story = {
     const fields = [...(second?.querySelectorAll('[data-component="Input"]') ?? [])].map((field) => field.getBoundingClientRect());
     const before = (names[1]?.top ?? 0) - (first?.getBoundingClientRect().bottom ?? 0);
     const between = fields.slice(1).map((box, index) => Math.round(box.top - (fields[index]?.bottom ?? 0)));
-    await expect(between).toEqual([12, 12]);
+    await expect(between).toEqual([16, 16]);
     await expect((fields[0]?.top ?? 0) - (names[1]?.bottom ?? 0)).toBeLessThan(before);
   },
 };

@@ -13,6 +13,8 @@ export interface Route {
     readonly flows: boolean
     /** The thing whose shapes are shown (`blocks/CheckoutOrder`), "" for the first, null when another view is open. */
     readonly shapes: string | null
+    /** The things the sheet lays side by side, null when it is not open. */
+    readonly sheet: readonly string[] | null
     readonly width: Width
     readonly view: View
 }
@@ -24,8 +26,10 @@ export function parseHash(hash: string): Route {
     const width = params.get("w")
     const view = params.get("v")
     const isShapes = path === "shapes" || path.startsWith("shapes/")
+    const isSheet = path === "sheet"
     return {
-        screen: path === "" || path === "flows" || isShapes ? null : decodeURIComponent(path),
+        sheet: isSheet ? (params.get("things") ?? "").split(",").filter((name) => name !== "") : null,
+        screen: path === "" || path === "flows" || isShapes || isSheet ? null : decodeURIComponent(path),
         flows: path === "flows",
         shapes: isShapes ? decodeURIComponent(path.slice("shapes/".length)) : null,
         width: SHOT_WIDTHS.find((one) => one === width) ?? "1440",
@@ -35,6 +39,7 @@ export function parseHash(hash: string): Route {
 
 export const hashOf = (route: Route): string => {
     const params = new URLSearchParams({ w: route.width, v: route.view })
+    if (route.sheet !== null) return `#/sheet?things=${route.sheet.map(encodeURIComponent).join(",")}`
     if (route.shapes !== null) return `#/shapes${route.shapes === "" ? "" : `/${route.shapes}`}`
     return route.flows ? "#/flows" : `#/${route.screen ?? ""}?${params.toString()}`
 }
@@ -46,5 +51,5 @@ export function useRoute(): [Route, (next: Partial<Route>) => void] {
         window.addEventListener("hashchange", sync)
         return () => { window.removeEventListener("hashchange", sync) }
     }, [])
-    return [route, (next) => { window.location.hash = hashOf({ ...route, ...next }) }]
+    return [route, (next) => { window.location.hash = hashOf({ ...route, sheet: null, ...next }) }]
 }

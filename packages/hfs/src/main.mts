@@ -354,7 +354,7 @@ const VERB_USAGE: Record<string, string[]> = {
   audit: [AUDIT_USAGE.replace(/^usage: /, '').replace(' [--cwd <dir>]', '')],
   artifact: ARTIFACT_USAGE.replace(/^usage: /, '').split(' | ').map((text) => text.replace(' [--cwd <dir>]', '')),
   uiaudit: ['starci test ui-audit <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>]', 'starci test ui-audit-close <area>/<screen> --reason <why>'],
-  shape: ['starci test ui-review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]', 'starci test ui-review --all --out <folder> [--builder <model>] [--reviewer <model>]'],
+  shape: ['starci test ui-review <record> --by <model> --out <brief.md> [--again]', 'starci test ui-review --all --by <model> --out <brief.md>'],
   draw: ['starci app draw <shot> [--execute] [--redraw] [--json]'],
 };
 // The release check is a form of `check` (release/index.mts releaseCheckMain).

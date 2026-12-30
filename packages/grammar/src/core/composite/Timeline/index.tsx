@@ -108,6 +108,9 @@ export const Timeline = ({ label, items, isLoading: ownLoading, error }: Timelin
             const state = item.state ?? "neutral"
             assertPresentationState(state)
             const mark = timelineMarkState(item)
+            // The entry the reader is at, when nothing says it is running: its mark stands still.
+            const isStill = item.isCurrent === true && item.status === undefined && (state === "neutral" || state === "informative")
+            const isStacked = item.description !== undefined && typeof item.description !== "string" && typeof item.description !== "number"
             return (
                 <li
                     key={item.id}
@@ -117,6 +120,7 @@ export const Timeline = ({ label, items, isLoading: ownLoading, error }: Timelin
                     data-grammar-current={item.isCurrent ? "true" : "false"}
                     data-grammar-attention={item.isAttention ? "true" : undefined}
                     data-grammar-mark-state={mark}
+                    data-grammar-timeline-still={isStill ? "true" : undefined}
                     {...(isPlainEntry(item) ? { "data-grammar-timeline-plain": "true" } : {})}
                 >
                     <span aria-hidden="true" className="starci-core-timeline-marker" data-grammar-timeline-marker="true">
@@ -127,7 +131,7 @@ export const Timeline = ({ label, items, isLoading: ownLoading, error }: Timelin
                     <div className="starci-core-timeline-copy">
                         <p className="starci-core-timeline-title">{item.title}</p>
                         {item.timeLabel === undefined && item.description === undefined ? null : (
-                            <div className="starci-core-timeline-meta" data-grammar-timeline-meta="true">
+                            <div className="starci-core-timeline-meta" data-grammar-timeline-meta="true" data-grammar-timeline-stacked={isStacked ? "true" : undefined}>
                                 {item.timeLabel === undefined ? null : (
                                     <time className="starci-core-timeline-time" {...(item.dateTime === undefined ? {} : { dateTime: item.dateTime })}>{item.timeLabel}</time>
                                 )}

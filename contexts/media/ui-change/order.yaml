@@ -6,7 +6,7 @@ rows:
   - { when: "drawn", then: "a draft of the states the change touches (`media/shape/draft`), pictured at 1440 and 390, looked at by an agent that did not draw it and mended (`media/shape/draft-look`); the code then waits for nobody" }
   - { when: "coded", then: "the data wired into the components of the draft; a drawing the canvas holds of the page is taken out (`media/canvas/purpose`)" }
   - { when: "landed", then: "a look on dev with real data (`media/ui-change/look-on-dev`), and the owner's OK on it" }
-  - { when: "accepted, in a gallery of shapes", then: "the pictures and the review of every shape (`media/shape/shots`, `media/shape/review`), in a stage of its own with the flow `review`, by an agent that did not build it, once the owner has said yes on dev; this ends the order" }
+  - { when: "accepted, in a gallery of shapes", then: "one quick look at the shapes no look has seen (`media/shape/review`), in a stage of its own with the flow `review`, by an agent that did not build it, once the owner has said yes on dev; this ends the order" }
   - { when: "accepted, in a gallery that still has screens", then: "in a stage of its own with the flow `review`, once the owner has said yes on dev: the shots of every screen it reaches in `gallery/pages/<area>/<screen>/` with its `screen.yaml`, taken from the running code and never drawn; then an agent that did not build it reviews them (`media/ui-change/review`)" }
 held: [review]
 see: [media/ui-change/applies-to, every-task/stage, media/shape/record, media/shape/review]

@@ -89,6 +89,7 @@ import { laneBatchVerb } from "./command/lane/batch.js"
 import { laneHotfixVerb } from "./command/lane/hotfix.js"
 import { laneKillVerb } from "./command/lane/kill.js"
 import { laneLockVerb } from "./command/lane/lock.js"
+import { testGalleryVerb } from "./command/test/gallery.js"
 import { testLookVerb } from "./command/test/look.js"
 import { testShootVerb } from "./command/test/shoot.js"
 import type { AnyVerb, TreeKind } from "./shared/verb.js"
@@ -193,6 +194,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     laneHotfixVerb,
     laneLockVerb,
     laneKillVerb,
+    testGalleryVerb,
     testLookVerb,
     testShootVerb,
     laneRemoveVerb,

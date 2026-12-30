@@ -27,9 +27,9 @@ function starter(t: TestContext): string {
 
 /** The gallery lockfile an earlier render left: it records vite alone, not the @starci/gallery the render now adds. */
 const staleGalleryLock = (root: string): void => {
-  const manifest = JSON.parse(fs.readFileSync(at(root, 'gallery', 'package.json'), 'utf8'));
+  const manifest = JSON.parse(fs.readFileSync(at(root, 'fe', 'gallery', 'package.json'), 'utf8'));
   const { vite } = manifest.devDependencies;
-  fs.writeFileSync(at(root, 'gallery', 'package-lock.json'), `${JSON.stringify({ name: manifest.name, lockfileVersion: 3, requires: true, packages: { '': { name: manifest.name, devDependencies: { vite } } } })}\n`);
+  fs.writeFileSync(at(root, 'fe', 'gallery', 'package-lock.json'), `${JSON.stringify({ name: manifest.name, lockfileVersion: 3, requires: true, packages: { '': { name: manifest.name, devDependencies: { vite } } } })}\n`);
 };
 
 test('lockDifference names the dependency ranges the lockfile does not record, and a lockfile with no root entry', () => {
@@ -43,12 +43,12 @@ test('lockDifference names the dependency ranges the lockfile does not record, a
 test('the managed check names a sub-package lockfile that no longer matches its package.json, with the command; a gallery with no lockfile is not judged', async (t) => {
   const root = starter(t);
   staleGalleryLock(root);
-  assert.deepEqual(nestedLockDrift(root, ['gallery/package.json']).map((item) => [item.dir, item.names]), [['gallery', ['@starci/gallery']]]);
-  const ofLock = async (): Promise<ManagedFinding[]> => (await managedFindings({ repoRoot: root, tracked: ['hfs.json'], presets: bundledPresets(), pins: specPins() })).filter((finding) => finding.path === 'gallery/package-lock.json');
+  assert.deepEqual(nestedLockDrift(root, ['fe/gallery/package.json']).map((item) => [item.dir, item.names]), [['fe/gallery', ['@starci/gallery']]]);
+  const ofLock = async (): Promise<ManagedFinding[]> => (await managedFindings({ repoRoot: root, tracked: ['hfs.json'], presets: bundledPresets(), pins: specPins() })).filter((finding) => finding.path === 'fe/gallery/package-lock.json');
   const found = await ofLock();
   assert.deepEqual(found.map((finding) => [finding.code, finding.level]), [['HFS_MANAGED_FILE_DRIFT', 'error']]);
-  assert.ok((found[0]?.message ?? '').includes(nestedLockFix('gallery')), found[0]?.message);
-  fs.rmSync(at(root, 'gallery', 'package-lock.json'));
+  assert.ok((found[0]?.message ?? '').includes(nestedLockFix('fe/gallery')), found[0]?.message);
+  fs.rmSync(at(root, 'fe', 'gallery', 'package-lock.json'));
   assert.deepEqual(await ofLock(), []);
 });
 

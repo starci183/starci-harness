@@ -10,29 +10,28 @@ import { lintRule, textAt } from "./testing.ts"
 const rule = (declarations: string) => lintRule("spacing-scale", `[data-a] { ${declarations} }`, "apps/web/src/app/x.css")
 
 test("accepts every step of the scale, in rem or px, either sign, in a fallback or a calc term", async () => {
-  assert.deepEqual(await rule("padding: 0.75rem; gap: 0.25rem 0.5rem; margin-block: 1.5rem 2rem;"), [])
-  assert.deepEqual(await rule("padding-inline: 12px 24px; row-gap: 32px; column-gap: 4px;"), [])
+  assert.deepEqual(await rule("padding: 0.75rem; gap: 0.25rem 0.5rem; margin-block: 1.5rem 2rem; padding-block: 1rem 3rem;"), [])
+  assert.deepEqual(await rule("padding-inline: 12px 24px; row-gap: 32px; column-gap: 4px; margin: 16px 48px;"), [])
   assert.deepEqual(await rule("margin-inline: calc(-1 * var(--grammar-inset, 0.75rem)); padding: var(--grammar-row-gap, 0.75rem);"), [])
   assert.deepEqual(await rule("margin: -1px; gap: 1px; padding: 2px; padding-block: 0;"), [])
 })
 
-test("accepts 16 as the value of the card inset token alone", async () => {
-  assert.deepEqual(await rule("--grammar-inset-card: 1rem;"), [])
-  assert.deepEqual(await rule("--grammar-inset-card: 16px;"), [])
+test("judges a custom property that carries a gap or an inset by the same steps", async () => {
+  assert.deepEqual(await rule("--grammar-inset-card: 1rem; --grammar-region-gap: 3rem;"), [])
   assert.equal((await rule("--grammar-inset-card: 1.25rem;")).length, 1)
-  assert.equal((await rule("--grammar-card-padding-inline: 1rem;")).length, 1)
+  assert.equal((await rule("--grammar-region-gap: 40px;")).length, 1)
 })
 
-test("refuses a length between the steps, and 16 outside the card inset token, wherever it is written", async () => {
+test("refuses a length between the steps or above the last, wherever it is written", async () => {
   const meter = await rule("gap: 0.375rem;")
   assert.equal(meter.length, 1)
   assert.match(textAt(meter, 0), /gap: 0\.375rem.*not a step of the spacing scale/)
-  assert.equal((await rule("padding: 1rem;")).length, 1)
-  assert.equal((await rule("padding: 16px;")).length, 1)
+  assert.equal((await rule("padding: 1.25rem;")).length, 1)
+  assert.equal((await rule("padding: 20px;")).length, 1)
   assert.equal((await rule("margin: -3px; padding: 3px;")).length, 2)
-  assert.equal((await rule("padding: var(--grammar-inset, 1rem);")).length, 1)
-  assert.equal((await rule("gap: calc(1rem + 2px);")).length, 1)
-  assert.equal((await rule("--grammar-pane-inset-inline: 1rem;")).length, 1)
+  assert.equal((await rule("padding: var(--grammar-inset, 1.25rem);")).length, 1)
+  assert.equal((await rule("gap: calc(4rem + 2px);")).length, 1)
+  assert.equal((await rule("--grammar-pane-inset-inline: 2.5rem;")).length, 1)
 })
 
 test("refuses a fluid spacing value", async () => {

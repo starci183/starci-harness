@@ -2,6 +2,16 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.64.24 - 2026-12-30
+
+- `gap-proximity`: `Grid kind="form"` with a `gap` counts as that role and can be stepped; without one it is `section`, as before. App follow-up: none.
+- `route-page-is-one-page`: a segment `layout` whose `Page` hands `children` to a `Pane` (a list beside its open item) is the one `Page` of the routes under it, as a tabbed one is; a second `Page` under it stays a finding. App follow-up: none.
+- `tabs-in-well`: the views of a pane, `Tabs` (`kind="views"` or none) directly after its `PaneHeader` in the same `PaneSection`, are no finding. App follow-up: none.
+
+## 0.64.23 - 2026-12-30
+
+- `gap-proximity` reads the space scale of `@starci/grammar` 0.64.141: identity 4, inline 8, row 16, section 32, region 48. Findings name these sizes; which nestings are refused is unchanged. App follow-up: none.
+
 ## 0.64.22 - 2026-12-29
 
 - Every rule writes down which other files it read, so the lint cache judges it again only when one of them moved. Findings unchanged. App follow-up: none.

@@ -39,4 +39,4 @@ data:
           reason: "column resizer pseudo-element draws the resize hairline"
         - kind: style
           target: "Table.Footer:padding"
-          reason: "table footer aligns inline to the table bleed and separates from rows by --grammar-row-gap"
+          reason: "table footer aligns inline to the table bleed and separates from rows by --grammar-row-inset-block"

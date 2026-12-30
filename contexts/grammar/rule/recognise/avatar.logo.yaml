@@ -1,2 +1,4 @@
 ask: How does a brand's logo differ from a picture?
-answer: It is the plain image, fitted whole, with no plate and no edge (`kind="logo"`), at the avatar's size.
+answer: >-
+  It is the plain image, fitted whole, with no plate and no edge (`kind="logo"`), at the avatar's size. In a list on a ground where some makers only have a file with a
+  white ground of its own, every logo of the list takes `hasPlate`: a white rounded tile of that size, the logo inside in its own proportions.

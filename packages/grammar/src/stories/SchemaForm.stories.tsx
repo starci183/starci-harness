@@ -6,9 +6,9 @@ import { Matrix, State } from './fixtures.js';
 
 /**
  * A FORM DRAWN FROM A SCHEMA, and the agent surfaces beside it. `SchemaForm` takes the JSON Schema a zod schema emits (`z.toJSONSchema`) and draws one control per field: a line, several
- * lines, a number, a switch, a choice, an image or file in an upload slot, a list of lines, a list of rows the person adds to, removes and reorders (with a meter for a limit such as 15
- * seconds). The states of a form two hands fill: a field the person edited carries a marker so the agent leaves it alone, a field the agent is writing is read-only, a field the agent
- * proposes a change to shows the difference with Accept and Reject, a required field left empty says it is needed. `ApprovalCard` is the card of facts with a quick edit, and
+ * lines, a number, a switch, a choice, an image or file in an upload slot, a list of lines, a list of rows the person adds to, removes and here reorders (with a meter for a limit such as
+ * 15 seconds). The states of a form two hands fill: a field the person edited carries a marker so the agent leaves it alone, a field the agent is writing is read-only, a field the agent
+ * proposes a change to shows the new words with Reject and Accept, a required field left empty says it is needed. `ApprovalCard` is the card of facts with a quick edit, and
  * `ConflictCard` compares two notes that disagree. Every word is the app's; here they are generic.
  */
 const meta: Meta = { title: 'Forms/Schema form and agent surfaces', parameters: { layout: 'padded' } };
@@ -26,6 +26,7 @@ const script: G.SchemaFormField = {
       itemLabel: 'Scene',
       addLabel: 'Add a scene',
       maxItems: 8,
+      isReorderable: true,
       items: {
         type: 'object',
         required: ['text', 'seconds'],
@@ -47,8 +48,6 @@ const labels: G.SchemaFormLabels = {
   writing: 'Claude is writing',
   missing: 'Needed',
   proposes: 'Claude suggests',
-  current: 'Now',
-  suggested: 'Suggested',
   accept: 'Use it',
   reject: 'Keep mine',
   remove: (item) => `Remove ${item}`,

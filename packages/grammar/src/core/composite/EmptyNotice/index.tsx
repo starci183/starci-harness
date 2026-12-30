@@ -1,17 +1,19 @@
 "use client"
 
-import type { ReactNode } from "react"
+import { useCallback, useEffect, useState, type ReactNode } from "react"
 import { Button } from "../../leaf/Button/index.js"
 import { IconTile } from "../../leaf/IconTile/index.js"
 import type { IconSource } from "../../leaf/Icon/index.js"
 import { glyphSource } from "../../leaf/Icon/glyphs.js"
 import { Illustration, type IllustrationCompact } from "../../leaf/Illustration/index.js"
 import type { AssetSlotProps, MediaSourceRef } from "../../leaf/Image/index.js"
+import { reportUnresolvedStatics, useMediaUrl } from "../../leaf/Image/mediaSource.js"
 import { Text } from "../../leaf/Text/index.js"
-import { ErrorView, type ErrorReason } from "../../loadingState.js"
+import { ErrorView, ReasonMark, type ErrorReason } from "../../loadingState.js"
+import { ErrorCodeLine, type ErrorCode } from "../../ErrorCodeLine.js"
 import { StepMark } from "../../StepMark.js"
 import { useSurfaceHost } from "../../surfaceContext.js"
-import { useInChatThread } from "../../hostContexts.js"
+import { IllustrationFailureContext, useInChatThread } from "../../hostContexts.js"
 import { useInGrowingBand, usePaneHost } from "../../paneContext.js"
 import { usePageStateFill } from "../../fillMeasure.js"
 import type { NoChildren } from "../../tier.js"
@@ -20,7 +22,8 @@ import { Stand } from "../../standingContext.js"
 /**
  * The picture of the two system pages, the 404 and the 500: decorative art the app delivers
  * as a statics key (or a resolved `src`), drawn by `Illustration` at the state step: 160px, 120px below 48rem. It is
- * decorative (`aria-hidden`): the title says the state.
+ * decorative (`aria-hidden`): the title says the state. A file that does not load, or a key nothing resolves, gives its place to the icon of the
+ * reason (`missing` for the 404, `failed` for the 500): when the server is down the statics may be down with it.
  */
 export type EmptyNoticeIllustration = MediaSourceRef & AssetSlotProps & {
     /** Another crop below 48rem, when the wide art does not survive a phone. */
@@ -28,13 +31,16 @@ export type EmptyNoticeIllustration = MediaSourceRef & AssetSlotProps & {
     readonly loading?: "lazy" | "eager"
 }
 
+/** The mark that stands in for the picture of a system page. */
+const SYSTEM_PAGE_REASONS: Readonly<Record<"not-found" | "server-error", ErrorReason>> = { "not-found": "missing", "server-error": "failed" }
+
 /** The icon of an in-page state: a glyph in a neutral circle, since a brand or status tone would read as an alert. */
 type EmptyNoticeIcon = { readonly icon: IconSource; readonly illustration?: never }
 
 /**
  * The notice's one mark, by the scope of the state. A `region` (the default) is a state inside a page (an empty Section, a list or a
  * table, a no-match after a filter, a panel); a `page` is the whole page's state. Both wear an `icon`. Art stands on two pages only, the
- * not-found (404) and the server error (500), and the caller says which one it draws: the type refuses an `illustration` without `systemPage`,
+ * not-found (404) and the server error (500: the whole app is gone, its frame too), and the caller says which one it draws: the type refuses an `illustration` without `systemPage`,
  * and on a region, so the rule is held by the compiler.
  */
 type EmptyNoticeMedia =
@@ -129,6 +135,7 @@ type EmptyNoticeAllClear = {
     readonly steps?: never
     readonly isError?: never
     readonly reason?: never
+    readonly code?: never
 }
 
 type EmptyNoticeRegular = EmptyNoticeMedia & EmptyNoticeAction & {
@@ -155,6 +162,8 @@ type EmptyNoticeRegular = EmptyNoticeMedia & EmptyNoticeAction & {
     readonly isError?: boolean
     /** Why the read gave nothing, with `isError`: it picks the mark (`failed` by default, `offline`, `forbidden`, `missing`). */
     readonly reason?: ErrorReason
+    /** The code of the failure with its copy button, the last and quietest line under the actions, for the person who asks for help with it. */
+    readonly code?: ErrorCode
 }
 
 export type EmptyNoticeProps = EmptyNoticeBase & (EmptyNoticeRegular | EmptyNoticeAllClear)
@@ -162,7 +171,8 @@ export type EmptyNoticeProps = EmptyNoticeBase & (EmptyNoticeRegular | EmptyNoti
 /**
  * The one empty state of the Grammar: a centred stack of media, title, description and actions (one primary and at most one
  * secondary). Settled answer for a region with nothing, a page that has never held content, a no-match, or a page-level
- * failure. Every state takes an icon; only the 404 and the 500 take an illustration.
+ * failure. Every state takes an icon; only the 404 and the 500 that took the app's whole frame take an illustration. One page that failed while the frame
+ * round it stands is `scope="page" isError`: the icon of its reason.
  */
 export const EmptyNotice = ({
     message,
@@ -180,6 +190,7 @@ export const EmptyNotice = ({
     onAction,
     isError = false,
     reason,
+    code,
     frame = "frameless",
     steps,
     isAllClear = false,
@@ -195,8 +206,18 @@ export const EmptyNotice = ({
     // A page-level state fills the page body below its own top (measured), so its stack sits in the body's middle (0.64.27).
     // Alone in a growing band of a pane it does the same where the pane has no height of its own (a grid stacked on a phone).
     const inGrowingBand = useInGrowingBand()
+    const urlOf = useMediaUrl()
+    const illustration = media?.illustration
+    const artUrl = illustration === undefined ? null : urlOf(illustration)
+    // The url that failed, not a flag: another picture gets its own try.
+    const [failedUrl, setFailedUrl] = useState<string | null>(null)
+    useEffect(() => {
+        if (illustration !== undefined && artUrl === null) reportUnresolvedStatics("EmptyNotice", illustration)
+    }, [artUrl])
+    const onArtFailure = useCallback(() => setFailedUrl(artUrl), [artUrl])
+    const hasArt = artUrl !== null && artUrl !== failedUrl
     const isLine = mark === "none" && !isAllClear && scope === "region"
-    const fillRef = usePageStateFill((scope === "page" || (inGrowingBand && !isLine)) && !isError)
+    const fillRef = usePageStateFill((scope === "page" || inGrowingBand) && !isError)
     const framed = frame === "card" && !inCard && scope !== "page"
     // The main action is one look: with `actionHref` it is a link element, with `onAction` a button element.
     const primary = actionLabel === undefined ? null : (
@@ -211,14 +232,14 @@ export const EmptyNotice = ({
     // With steps the primary stands under the first open step; with none open (or no steps) it stands in the actions row.
     const primaryInStep = steps !== undefined && openIndex >= 0
     return isError ? (
-    <ErrorView error={{ message, ...(reason === undefined ? {} : { reason }), ...(description === undefined ? {} : { description }), ...(actionLabel === undefined ? {} : { actionLabel }), ...(onAction === undefined ? {} : { onAction }), ...(actionHref === undefined ? {} : { actionHref }), ...(secondary?.href === undefined ? {} : { back: { label: secondary.label, href: secondary.href } }), ...(scope === "page" ? { scope: "page" as const } : {}) }} />
+    <ErrorView error={{ message, ...(reason === undefined ? {} : { reason }), ...(code === undefined ? {} : { code }), ...(description === undefined ? {} : { description }), ...(actionLabel === undefined ? {} : { actionLabel }), ...(onAction === undefined ? {} : { onAction }), ...(actionHref === undefined ? {} : { actionHref }), ...(secondary?.href === undefined ? {} : { back: { label: secondary.label, href: secondary.href } }), ...(scope === "page" ? { scope: "page" as const } : {}) }} />
 ) : (
     <div
         ref={fillRef}
         data-tier="composite"
         data-component="EmptyNotice"
         data-grammar-empty-scope={scope}
-        data-grammar-empty-mark={isAllClear ? "success" : isLine ? "none" : media?.illustration === undefined ? "icon" : "illustration"}
+        data-grammar-empty-mark={isAllClear ? "success" : isLine ? "none" : hasArt ? "illustration" : "icon"}
         {...(isAllClear ? { "data-grammar-empty-kind": "all-clear" } : steps === undefined ? {} : { "data-grammar-empty-kind": "steps" })}
         {...(media?.illustration === undefined ? {} : { "data-grammar-system-page": media.systemPage })}
         {...(framed ? {} : { "data-grammar-empty-frame": "none" })}
@@ -226,7 +247,13 @@ export const EmptyNotice = ({
         {...(inSection ? { "data-grammar-in-section": "true" } : {})}
         className="starci-core-empty-notice"
     >
-        {isLine ? null : isAllClear ? <Stand slot="all-clear-mark"><IconTile state="done" size="head" /></Stand> : media?.illustration === undefined ? <Stand slot="empty-mark"><IconTile source={media?.icon ?? glyphSource("empty")} tone="neutral" size="head" /></Stand> : <span className="starci-core-notice-art" data-grammar-notice-art="true"><Illustration {...media.illustration} ratio="1:1" fit="contain" /></span>}
+        {isLine ? null : isAllClear ? <Stand slot="all-clear-mark"><IconTile state="done" size="head" /></Stand> : media?.illustration === undefined ? <Stand slot="empty-mark"><IconTile source={media?.icon ?? glyphSource("empty")} tone="neutral" size="head" /></Stand> : hasArt ? (
+            <span className="starci-core-notice-art" data-grammar-notice-art="true">
+                <IllustrationFailureContext.Provider value={onArtFailure}><Illustration {...media.illustration} ratio="1:1" fit="contain" /></IllustrationFailureContext.Provider>
+            </span>
+        ) : (
+            <span className="starci-core-notice-art" data-grammar-notice-art="fallback"><Stand slot="empty-mark"><ReasonMark reason={SYSTEM_PAGE_REASONS[media.systemPage]} size="head" /></Stand></span>
+        )}
         <div className="starci-core-notice-copy">
             <Text {...(isLine ? { role: "body" as const, tone: "muted" as const } : scope === "page" ? { role: "title.page" as const } : { role: "title.section" as const })}>{message}</Text>
             {description === undefined ? null : <Text role="body" tone="muted">{description}</Text>}
@@ -258,6 +285,7 @@ export const EmptyNotice = ({
                 )}
             </div>
         ) : null}
+        {code === undefined ? null : <ErrorCodeLine code={code} />}
     </div>
 )
 }

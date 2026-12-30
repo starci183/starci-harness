@@ -196,5 +196,16 @@
     ],
     "invalid": [
       {"path":"apps/web/src/components/leaves/Text/index.tsx","code":"export const Text = () => null","apps":["web","admin"],"packages":true,"errors":1}
+    ] },
+  { "rule": "no-shape-record-import",
+    "valid": [
+      {"path":"apps/web/src/components/blocks/Plan/index.tsx","code":"import shape from './shape'\nexport const Plan = () => shape","apps":["web","admin"],"packages":true},
+      {"path":"apps/web/src/modules/utils/words.ts","code":"import words from './words.json'\nexport const w = words","apps":["web","admin"],"packages":true}
+    ],
+    "invalid": [
+      {"path":"apps/web/src/components/blocks/Team/index.tsx","code":"import data from './shape.json'\nexport const Team = () => data","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/features/pages/HomePage/component.tsx","code":"export const load = () => import('./shape.json')","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"apps/web/src/app/[locale]/about/page.tsx","code":"import record from './shape.yaml'\nexport default function Page() { return record }","apps":["web","admin"],"packages":true,"errors":1},
+      {"path":"packages/app-ui/src/leaves/Mark/index.tsx","code":"export { default as Mark } from './shape.json'","apps":["web","admin"],"packages":true,"errors":1}
     ] }
 ]

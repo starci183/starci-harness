@@ -1,7 +1,7 @@
 /**
  * What R325 reads beyond the owner's own file: whether the one connected block an owner renders draws the `Page`, whether
  * a page owner is mounted only under an auth route group whose layout is its page frame, and whether a route segment
- * `layout` above it already draws the one `Page` of its tabbed segment.
+ * `layout` above it already draws the one `Page` of its segment (tabbed, or a list beside the open item).
  */
 import fs from "node:fs"
 import path from "node:path"
@@ -75,6 +75,28 @@ const headerObject = (context: ParsedContext, opening: TSESTree.JSXOpeningElemen
 const headsTabbedSegment = (context: ParsedContext, opening: TSESTree.JSXOpeningElement): boolean =>
   headerObject(context, opening)?.properties.some((property) => property.type === "Property" && property.key.type === "Identifier" && property.key.name === "tabs") === true
 
+/** True when the element's JSX reads `children` (`{children}`, `{props.children}`, `children={children}`). */
+const readsChildren = (context: ParsedContext, element: TSESTree.JSXElement): boolean => {
+  let found = false
+  walk(context.sourceCode, element, (node) => {
+    if (node.type === "Identifier" && node.name === "children") found = true
+  })
+  return found
+}
+
+/** True when a `Page` element hands `children` to a `Pane` inside it: the page is the list beside the open item of its segment. */
+const pageFillsPane = (context: ParsedContext, page: TSESTree.JSXElement): boolean => {
+  let found = false
+  walk(context.sourceCode, page, (node) => {
+    if (node.type === "JSXElement" && openingName(node.openingElement) === "Pane" && readsChildren(context, node)) found = true
+  })
+  return found
+}
+
+/** True when a file draws the `Page` of a segment: its `header` carries `tabs`, or one of its panes takes the segment's `children`. */
+const drawsSegmentFrame = (context: ParsedContext): boolean =>
+  pagesIn(context).some((page) => headsTabbedSegment(context, page.openingElement) || pageFillsPane(context, page))
+
 /** The files of an app block (`fe.components`, kind `blocks`) an element draws, with its pure half; null for anything else. */
 const blockFiles = (context: ReaderContext, opening: TSESTree.JSXOpeningElement): ParsedContext[] | null => {
   const owner = importedHeader(context, opening)
@@ -93,15 +115,13 @@ export const blockDrawsPage = (context: ReaderContext, opening: TSESTree.JSXOpen
   connectedPageDrawing(context, opening) !== null
 
 /**
- * True when a unit (a layout owner) draws a `Page` whose header carries `tabs`: itself, through its pure half, or through
- * the one connected block either renders, read one level deep as for a page owner.
+ * True when a unit (a layout owner) draws the `Page` of its segment: itself, through its pure half, or through the one
+ * connected block either renders, read one level deep as for a page owner.
  */
-const unitDrawsTabbedPage = (context: ParsedContext): boolean =>
-  withHalves(context).some((file) => {
-    const tabbed = (target: ParsedContext): boolean => pagesIn(target).some((page) => headsTabbedSegment(target, page.openingElement))
-    if (tabbed(file)) return true
-    return elementsOf(file).some((element) => blockFiles(file, element.openingElement)?.some(tabbed) === true)
-  })
+const unitDrawsSegmentFrame = (context: ParsedContext): boolean =>
+  withHalves(context).some(
+    (file) => drawsSegmentFrame(file) || elementsOf(file).some((element) => blockFiles(file, element.openingElement)?.some(drawsSegmentFrame) === true),
+  )
 
 /** The route group whose layout frames sign-in, sign-up, password and auth callback pages. */
 export const AUTH_GROUP = "(auth)"
@@ -157,18 +177,18 @@ export const mountedOnlyUnderAuthGroup = (context: ReaderContext): boolean => {
 }
 
 /**
- * True when a route segment `layout` draws the one `Page` of its tabbed segment: the layout file, or a layout owner it
- * renders (`fe.feature`, kind `layouts`) through itself, its pure half or the one connected block it renders as its root,
- * draws a `Page` whose `header` carries `tabs`.
+ * True when a route segment `layout` draws the one `Page` of its segment: the layout file, or a layout owner it renders
+ * (`fe.feature`, kind `layouts`) through itself, its pure half or the one connected block it renders as its root, draws a
+ * `Page` whose `header` carries `tabs`, or whose `Pane` takes the segment's `children` (a list beside the open item).
  */
 const layoutDrawsSegmentPage = (context: ReaderContext, layout: string): boolean => {
   const file = parsedSource(context, layout)
-  if (pagesIn(file).some((page) => headsTabbedSegment(file, page.openingElement))) return true
+  if (drawsSegmentFrame(file)) return true
   return elementsOf(file).some((element) => {
     const owner = importedHeader(file, element.openingElement)
     if (owner === null) return false
     const found = hfsOf(context).classify(owner.context.filename)
-    return found.slot === "fe.feature" && found.kind === "layouts" && unitDrawsTabbedPage(owner.context)
+    return found.slot === "fe.feature" && found.kind === "layouts" && unitDrawsSegmentFrame(owner.context)
   })
 }
 

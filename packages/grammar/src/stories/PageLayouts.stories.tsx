@@ -4,7 +4,7 @@ import * as G from '../common/index.js';
 /**
  * THE LAYOUT AND RESPONSIVE LAW. A page declares one frame type with `Page layout`. Every breakpoint belongs to Grammar (desktop from
  * 1280, tablet 768 to 1279, phone below 768); an app writes no media query. Resize the canvas (or use the viewport toolbar) to see each tier:
- * the page inset steps 32, 24, 12 (16 once the spacing scale has the step), a report keeps its cards in one column, a workspace grid shows one pane at a time on a phone.
+ * the page inset steps 32, 24, 16, a report keeps its cards in one column, a workspace grid shows one pane at a time on a phone.
  */
 const meta: Meta = {
   title: 'Compositions/Page layouts',
@@ -17,7 +17,7 @@ const Card = ({ label }: { readonly label: string }) => (
   <G.SurfaceCard label={label}><G.Text>Cards of a report stack in one vertical column.</G.Text></G.SurfaceCard>
 );
 
-/** A: the report page. One white ground (0.64.18), one column of cards 24 apart (12 on a phone), page inset 32 / 24 / 12, content width at most 1280. */
+/** A: the report page. One white ground (0.64.18), one column of cards 24 apart (16 on a phone), page inset 32 / 24 / 16, content width at most 1280. */
 export const ReportPage: Story = {
   render: () => (
     <G.Page layout="report" header={{ title: 'Overview' }}>
@@ -79,8 +79,8 @@ export const FullWhite: Story = {
 
 /**
  * A panes page reads like a report page (0.64.23): the band (breadcrumb, title, tabs) keeps the page
- * inset (32 / 24 / 12), the first pane's content starts on the title's edge and the last pane's content ends at the page inset; between the panes the
- * pane inset (12) stays and the divider runs full height. A flush pane (a canvas) stays edge to edge. Compare with `ReportPage` at the same width.
+ * inset (32 / 24 / 16), the first pane's content starts on the title's edge and the last pane's content ends at the page inset; between the panes the
+ * pane inset (24 in the pane that is read, 12 beside it) stays and the divider runs full height. A flush pane (a canvas) stays edge to edge. Compare with `ReportPage` at the same width.
  */
 export const PanesLikeAPage: Story = {
   render: () => (

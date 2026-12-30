@@ -1,6 +1,6 @@
 // The book of shapes (contexts/media/shape/shots.yaml): what an address means, what a place of the menu holds and what the menu counts. Nothing here draws.
-import type { LoadedShapes } from "./load.ts"
-import type { ShapeFinding, ShapeKind, ShapeReview, ShapeStatus } from "./shape.ts"
+import { openFindings } from "./shape.ts"
+import type { LoadedShapes, ShapeFinding, ShapeKind, ShapeReview, ShapeStatus } from "./shape.ts"
 
 /** The kinds as a reader looks for them: the page first, then what stands on it, then what opens over it, then its frame. */
 export const BOOK_KINDS: readonly ShapeKind[] = ["page", "block", "overlay", "layout"]
@@ -33,10 +33,10 @@ export function addressOf(place: Place): string {
 
 /** Reads the part of the address after `#/shapes/`; what names nothing reads as the start of the book. */
 export function readAddress(address: string): Address {
-    const [first = "", second, third] = address.split("/").filter((part) => part !== "")
+    const [first = "", second, ...rest] = address.split("/").filter((part) => part !== "")
     const kind = BOOK_KINDS.find((one) => `${one}s` === first)
     if (kind !== undefined) {
-        return second === undefined ? { ...NOWHERE, place: { type: "kind", kind } } : { place: null, thing: `${first}/${second}`, shape: third ?? null }
+        return second === undefined ? { ...NOWHERE, place: { type: "kind", kind } } : { place: null, thing: `${first}/${second}`, shape: rest.length === 0 ? null : rest.join("/") }
     }
     if (first === "flows") return { ...NOWHERE, place: { type: "flows" } }
     if (first === "area" && second !== undefined) return { ...NOWHERE, place: { type: "area", area: second } }
@@ -117,17 +117,14 @@ export function bottomPlaces<T>(first: readonly T[], all: readonly T[]): { reado
     return { items, more: items.length === 2 && more.length === 0 ? items : more }
 }
 
-/** The findings the last round does not hold open: fixed, kept, or open in a round that is over. */
-export const settledOf = (review: ShapeReview | null): readonly ShapeFinding[] => (review === null ? [] : review.findings.filter((finding) => !review.open.some((open) => open.says === finding.says && open.shape === finding.shape)))
+/** The findings nobody holds open: fixed or kept. */
+export const settledOf = (review: ShapeReview | null): readonly ShapeFinding[] => {
+    const open = openFindings(review)
+    return (review?.findings ?? []).filter((finding) => !open.includes(finding))
+}
 
 /** Parts said one after another, each ended once; what is absent is left out. */
 export const sentences = (parts: readonly (string | null)[]): string =>
     parts
         .filter((part): part is string => part !== null && part !== "")
         .reduce((all, part) => (all === "" ? part : `${all}${/[.!?…]$/u.test(all) ? "" : "."} ${part}`), "")
-
-/** When the last picture was taken, in milliseconds; null when there is none. */
-export const takenAtOf = (things: readonly LoadedShapes[]): number | null => {
-    const times = things.flatMap((thing) => (thing.takenAt === null ? [] : [thing.takenAt]))
-    return times.length === 0 ? null : Math.max(...times)
-}

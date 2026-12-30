@@ -17,7 +17,7 @@ const failure: G.ErrorData = {
 export const Default: Story = {
     render: () => (
         <div style={{ height: "26rem", border: "1px solid var(--separator)" }}>
-            <G.PaneGrid label="Chi tiết đơn hàng" areas={["list main"]} columns={["list", "fill"]}>
+            <G.PaneGrid label="Chi tiết đơn hàng" areas={{ base: ["list", "main"], medium: ["list main"] }} columns={{ base: ["fill"], medium: ["list", "fill"] }} rows={{ base: ["auto", "auto"], medium: ["fill"] }}>
                 <G.Pane area="list" label="Danh sách đơn">
                     <G.PaneSection as="header">
                         <G.PaneHeader title="Đơn hàng hôm nay" description="12 đơn chờ xác nhận" />

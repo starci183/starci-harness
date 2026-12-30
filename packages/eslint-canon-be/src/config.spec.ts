@@ -14,6 +14,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
 import { TSESLint } from "@typescript-eslint/utils"
+import { ESLint } from "eslint"
 import type { RuleEntry } from "./lib/rule.ts"
 import plugin, { linterOptions, loadHfs, recommended, starciBeConfig } from "./index.ts"
 import { BORROWED, IGNORED, SOURCE_FILES, STYLE, buildBeConfig, canonLevel } from "./lib/config.ts"
@@ -48,13 +49,23 @@ test("every published rule ships at its canon level: error, warn for a style rul
     assert.deepEqual(Object.keys(recommended).sort(), Object.keys(plugin.rules).map((name) => `starci-be/${name}`).sort())
 })
 
+test("the build output of the back end and of each app is never linted, a dist folder inside src is", async () => {
+    const eslint = new ESLint({ cwd: tmpdir(), overrideConfigFile: true, overrideConfig: [{ ignores: [...IGNORED] }, { files: [...SOURCE_FILES] }] })
+    for (const built of ["dist/apps/api/src/main.js", "apps/api/dist/main.js", "apps/worker/dist/src/main.d.ts"]) {
+        assert.equal(await eslint.isPathIgnored(join(tmpdir(), built)), true, built)
+    }
+    for (const source of ["apps/api/src/main.ts", "apps/api/src/dist/main.ts", "src/modules/dist/main.ts"]) {
+        assert.equal(await eslint.isPathIgnored(join(tmpdir(), source)), false, source)
+    }
+})
+
 test("the config is one ignore block and one typed rule block over every source, with the HFS settings", async () => {
     const hfs = fixtureHfs()
     const config = await starciBeConfig({ hfs })
     const block = ruleBlockOf(config)
     const rules = rulesOf(block)
     assert.deepEqual(config[0], { ignores: [...IGNORED] })
-    assert.deepEqual(IGNORED, ["dist/**", "coverage/**", "**/node_modules/**"])
+    assert.deepEqual(IGNORED, ["dist/**", "apps/*/dist/**", "coverage/**", "**/node_modules/**"])
     assert.deepEqual(block.files, [...SOURCE_FILES])
     assert.ok(block.languageOptions?.parserOptions?.projectService, "typed linting is on")
     assert.equal(block.languageOptions?.parserOptions?.tsconfigRootDir, hfs.repoRoot)

@@ -2,9 +2,9 @@ ask: A page, a region or a value has nothing to show. What stands there, once fo
 look: [why it is missing, whether several parts share that reason, how much is missing]
 rows:
   - row: system-page
-    when: "the address does not exist (404), or the whole page broke (500), also a route's `error.tsx` inside the app's frame"
+    when: "the address does not exist (404), or the whole app is gone, its frame too (500, `global-error`)"
     use: EmptyNotice
-    how: "`scope=\"page\"` with `media={{ systemPage, illustration }}`, the only two with art today (offline: `illustration.choose.place`); the app's shared NotFoundNotice and ErrorNotice draw it"
+    how: "`scope=\"page\"` with `media={{ systemPage, illustration }}`, the only two with art today (offline: `illustration.choose.place`); the app's NotFoundNotice and GlobalErrorNotice draw it"
     story: media-empty-state--not-found-page
     check: "type: an `illustration` only with `systemPage`"
   - row: several
@@ -26,6 +26,13 @@ rows:
     how: "its row stays: \"Chưa tải được\" where the value stands, \"Thử lại\" as its button; two failed values are two such rows"
     not: { Alert: "a banner far from the row, over a list that works" }
     story: page-examples-core--part-not-read
+  - row: page-failed
+    when: "one page failed and the frame round it still stands (a route's `error.tsx`)"
+    use: EmptyNotice
+    how: "`scope=\"page\" isError reason=\"failed\"`: the icon, \"Thử lại\" (the boundary's reset) and, as `secondary`, the way home; the app's shared ErrorNotice draws it"
+    not: { Illustration: "the frame says that the app still works; the picture is kept for the app that is gone" }
+    story: media-empty-state--page-failed-inside-frame
+    check: "type: `media` with an `illustration` only with `systemPage`"
   - row: failed
     when: a page or a region could not be read (network, server, no right, deleted), and no older data is on screen
     use: EmptyNotice

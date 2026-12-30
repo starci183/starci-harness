@@ -105,7 +105,9 @@ const ImageInner = ({
     const framedGround = useFramedGround()
     const effectivePlate = framedGround === "mascot" ? "none" : plate
     const source = (staticsKey === undefined ? { src: src ?? "" } : { staticsKey }) as MediaSourceRef
-    const url = urlOf(source)
+    // An empty address names no picture: it is shown as failed, never a shimmer that waits for a request no browser makes.
+    const resolved = urlOf(source)
+    const url = resolved === "" ? null : resolved
     const isDataUri = url !== null && url.startsWith("data:")
     const srcSet = renditions === undefined ? undefined : renditionSrcSet(renditions, urlOf)
     const [state, setState] = useState<ImageLoadState>(url === null ? "error" : isDataUri ? "loaded" : "loading")

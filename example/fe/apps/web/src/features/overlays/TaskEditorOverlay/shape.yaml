@@ -1,0 +1,25 @@
+title: Task title
+area: home
+at: /
+purpose: The signed-in reader names a new task or renames an existing one.
+parts:
+  editor:
+    title: Task title and validation
+    shows: Current title or a blank field for a new task
+    actions: [Cancel, Add, Save]
+    component: Dialog
+    pick: ["dialog-drawer.choose.role:short", "entry-frame.choose.role:ordinary", "text-field.choose.role:line"]
+    why: Both operations need one line of text.
+shapes:
+  edit:
+    title: Enter a task title
+    has: [editor]
+    covers: [Add task, Rename task, Invalid title]
+considered:
+  - option: Use one editor for both operations
+    chosen: true
+    why: The same validation applies to the same field.
+  - option: Open a separate page
+    chosen: false
+    why: Leaving the list for one field adds a trip back.
+review: null

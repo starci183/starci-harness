@@ -1,4 +1,4 @@
-// The book of shapes (contexts/media/shape/shots.yaml): a menu that is the filter, the wall of the place chosen, and one thing with its pictures and its notes. Every place, thing
+// The book of shapes (contexts/media/shape/shots.yaml): a menu that is the filter, the wall of the place chosen, and one thing with its shapes drawn live and its notes. Every place, thing
 // and shape has its own address: `#/shapes/<kind>s/<Name>/<shape>`.
 import {
     ArrowsRightLeftIcon,
@@ -20,27 +20,25 @@ import {
     ViewColumnsIcon,
     WindowIcon,
 } from "@heroicons/react/24/outline"
-import { Avatar, Badge, BottomNav, Cluster, IconButton, Page, Pane, PaneGrid, PaneSection, PlainPressable, SearchField, Sidebar, Text, TopBar, WorkspaceShell } from "@starci/grammar/core"
+import { Avatar, Badge, BottomNav, Button, Cluster, IconButton, Page, Pane, PaneGrid, PaneSection, PlainPressable, SearchField, Sidebar, Text, TopBar, WorkspaceShell } from "@starci/grammar/core"
 import type { BottomNavProps, IconSource, SidebarGroup, SidebarItem } from "@starci/grammar/core"
 import { useRef, useState } from "react"
 import type { ReactElement } from "react"
-import { addressOf, BOOK_STATUSES, bottomPlaces, countsOf, defaultPlace, groupsIn, readAddress, takenAtOf, walkOf } from "../book.ts"
+import { addressOf, BOOK_STATUSES, bottomPlaces, countsOf, defaultPlace, groupsIn, readAddress, walkOf } from "../book.ts"
 import type { Place } from "../book.ts"
 import { fill, labelsFor } from "../labels.ts"
 import type { Labels } from "../labels.ts"
-import type { Width } from "../explain.ts"
-import type { ShapeKind, ShapeStatus } from "../shape.ts"
+import type { ShapeKind, ShapeStatus, ShapeWidth as Width } from "../shape.ts"
 import { BookFlows, BookWall } from "./BookWall.tsx"
 import { ShapeNotes, ShapeTiles, ShapeView, Steps } from "./BookThing.tsx"
 import { cap } from "./cap.ts"
 import { data } from "./data.ts"
 import { PHONE_QUERY, useMedia } from "./media.ts"
-import { day, STATUS_TONE, statusWords } from "./words.ts"
+import { STATUS_TONE, statusWords } from "./words.ts"
 
 const { model, shapes, showsReviews } = data
 const labels: Labels = labelsFor(data.locale)
 const counts = countsOf(shapes)
-const takenAt = takenAtOf(shapes)
 const START = defaultPlace(shapes)
 
 const KIND_ICONS: Readonly<Record<ShapeKind, IconSource>> = { page: DocumentIcon, block: CubeIcon, overlay: WindowIcon, layout: Squares2X2Icon }
@@ -208,7 +206,6 @@ export function Book({ address }: { readonly address: string }): ReactElement {
                 </PlainPressable>
             }
             search={{ wide: field }}
-            {...(takenAt === null ? {} : { actions: <Text role="caption" tone="muted">{fill(labels.bookTakenAt, { at: day(takenAt, data.locale, true) })}</Text> })}
         />
     )
 
@@ -238,7 +235,7 @@ export function Book({ address }: { readonly address: string }): ReactElement {
                         key={shown.id}
                         chrome="panes"
                         headerCollapse="narrow"
-                        header={{ title, actions: steps, ...(showsReviews ? { status: <Badge tone={STATUS_TONE[shown.status]}>{statusWords(shown, labels)}</Badge> } : {}) }}
+                        header={{ title, actions: <Cluster gap="inline"><Button variant="border" href={`#/sheet?things=${encodeURIComponent(shown.name)}`}>{labels.bookSheet}</Button>{steps}</Cluster>, ...(showsReviews ? { status: <Badge tone={STATUS_TONE[shown.status]}>{statusWords(shown, labels)}</Badge> } : {}) }}
                     >
                         {showsReviews ? (
                             <PaneGrid label={title} areas={{ base: ["main", "side"], wide: ["main side"] }} columns={{ base: ["fill"], wide: ["fill", "wide"] }}>

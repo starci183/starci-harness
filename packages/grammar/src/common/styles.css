@@ -48,31 +48,41 @@
 @import "./components-editorial.css";
 @import "./components-wizard.css";
 @import "./components-bento-scale.css";
+@import "./components-lists-words.css";
 
 @layer starci-grammar-common {
     .grammar-common-root {
         /* The base type of everything the family draws is the UI text step (14); a part that sets no size, a Link among them, inherits it. */
         /*
-         * THE SPACING SCALE IS 0 4 8 12 16 24 32 (common/spacing.ts), and every value below names one step by its role.
-         * Gaps, by the relation between siblings: identity 4 < inline 8 < row 12 < section 24 < region 32.
+         * THE SPACING SCALE IS 0 4 8 12 16 24 32 48 (common/spacing.ts), and every value below names one step by its role.
+         * Gaps, by the relation between siblings: identity 4 < inline 8 < row 16 < section 32 < region 48. Each step is about twice the one
+         * before, so the eye tells them apart. 12 is no gap between the parts of a group: it is the measure of the four names under them.
          */
         --grammar-identity-gap: 0.25rem;
         --grammar-inline-gap: 0.5rem;
-        --grammar-row-gap: 0.75rem;
+        --grammar-row-gap: 1rem;
+        /*
+         * WHAT KEEPS 12. A distance that is not the gap between two parts of a group has a name of its own, so the row gap can change and a list, a
+         * menu or a table stays as dense as it was. mark: a face, a tile, a number or a box and the words beside it. item: the items of one
+         * list, set or bar that no line divides, and the parts inside one row. row inset: what a row or a band keeps against its own hairline.
+         * bar inset: what a head, a composer or a foot keeps above and below the controls that stand in it.
+         */
+        --grammar-mark-gap: 0.75rem;
+        --grammar-item-gap: 0.75rem;
+        --grammar-row-inset-block: 0.75rem;
+        --grammar-bar-inset-block: 0.75rem;
         /* A list row's own inner inline padding (0.48.0): the text is indented this far (the 4 step) under the section title while the divider and the hover fill start at the title's edge. */
         --grammar-row-inset-inline: var(--grammar-inset-card);
-        /* The 16 a row keeps on a side that touches the list's edge (its first row's top, its last row's bottom); a side that touches a divider keeps --grammar-row-gap (12). */
+        /* The 16 a row keeps on a side that touches the list's edge (its first row's top, its last row's bottom); a side that touches a divider keeps --grammar-row-inset-block (12). */
         --grammar-row-inset-edge: var(--grammar-inset-card);
-        --grammar-section-gap: 1.5rem;
-        /* A section or card head row holds its command, so it is the one control size (contexts/grammar/token/size.yaml, 0.64.49). */
-        --grammar-section-head-size: var(--starci-core-control-min-size);
-        --grammar-region-gap: 2rem;
+        --grammar-section-gap: 2rem;
+        --grammar-region-gap: 3rem;
         /* The tab line step: what stands under an underline tab row (the page header's tabs, a second tab row) starts 16 below its line. */
         --grammar-tab-line-gap: var(--grammar-inset-card);
         /*
          * THE PROXIMITY LAW: inside any container, its children stand at least ONE step closer than
          * the container stands to its siblings, so what belongs together reads together. Each container default below
-         * records how it holds the law. Two exemptions: the region step (32) is the ceiling, so the shell frames that
+         * records how it holds the law. Two exemptions: the region step (48) is the ceiling, so the shell frames that
          * separate regions (WorkspaceShell layout and primary, Page, Page body) all take it; and a box with its own edge
          * (a card's surface, a board column's ground) groups its content by the edge, so its inner gap is compared with
          * its own children, not with its siblings. The lint rule `@starci/grammar-core/gap-proximity` holds it in JSX and
@@ -81,13 +91,14 @@
         /*
          * Insets, by the level of the box. Every container (card, pane, overlay, notice, band) holds its content 12 in
          * on every side, so a closed box has equal block sides; a box inside a card takes the nested step (8); a large
-         * empty or waiting region takes the open step (24). Extra separation belongs to the parent's gap.
+         * empty or waiting region takes the open step (24), and a whole page with little on it the wide step (32). Extra separation belongs to the parent's gap.
          */
         --grammar-inset: 0.75rem;
         --grammar-inset-nested: 0.5rem;
         --grammar-inset-open: 1.5rem;
-        /* The page gutter steps by breakpoint (12 on a phone, 24 from 48rem, 32 from 80rem), never fluid; so does the gap between a report page's cards (12, then 24). The owner asked for 16 on a phone; the spacing scale (0 4 8 12 24 32) has no 16, so the phone keeps 12 until the scale gains the step. */
-        --grammar-page-inset: 0.75rem;
+        --grammar-inset-wide: 2rem;
+        /* The page gutter steps by breakpoint (16 on a phone, 24 from 48rem, 32 from 80rem), never fluid; so does the gap between a report page's cards (16, then 24). */
+        --grammar-page-inset: 1rem;
         /* Where a sidebar item's icon starts from the sidebar's edge: the list's inset (12) plus the item's own (8) (0.48.0, TopBar startInset="sidebar"). */
         --grammar-sidebar-icon-inset: calc(0.75rem + 0.5rem);
         /*
@@ -111,11 +122,11 @@
         --grammar-nav-item-text: var(--grammar-text-md);
         --grammar-nav-item-line: var(--grammar-leading-md);
         --grammar-nav-item-action: var(--starci-core-control-min-size);
-        --grammar-card-gap: 0.75rem;
+        --grammar-card-gap: 1rem;
         /*
          * Card box padding, one place per axis: SurfaceCard content. A card holds its content one
          * step wider than the container inset (16, not 12), so its body clears the card radius and every card kind puts
-         * its content on one inline edge. A row or band the card divides by lines keeps the row rhythm (12) on its block
+         * its content on one inline edge. A row or band the card divides by lines keeps the row inset (12) on its block
          * sides and the card's 16 inline, so rows stay equal in height and their text lines up with the body.
          */
         --grammar-inset-card: 1rem;
@@ -125,16 +136,20 @@
         --grammar-overlay-inset: var(--grammar-inset);
         /*
          * Pane inset, one place per side. Inline: both pane edges. Block start: the side facing a divider or the page
-         * band. Block end: the grid's outer bottom edge, or a divider below. One value on every side.
+         * band. Block end: the grid's outer bottom edge, or a divider below. One value on every side: 16 while the panes stand alone or under each
+         * other; side by side (PANE INSET below) the pane read as the page takes 24 and the panes beside it 12.
          */
-        --grammar-pane-inset-inline: var(--grammar-inset);
+        --grammar-pane-inset-inline: var(--grammar-inset-card);
         /* The inline inset of a pane side on the grid's outer edge (0.64.23): the pane inset, and the page inset in a `Page chrome="panes"`. */
         --grammar-pane-outer-inset-inline: var(--grammar-pane-inset-inline);
-        --grammar-pane-inset-block-start: var(--grammar-inset);
-        --grammar-pane-inset-block-end-outer: var(--grammar-inset);
-        --grammar-pane-inset-block-end-divider: var(--grammar-inset);
-        /* The one head row of a workspace grid (0.37.1): a touch-size control between two block-start insets, the same height in every pane. */
-        --_pane-head-size: calc(var(--grammar-touch-size) + 2 * var(--grammar-pane-inset-block-start));
+        --grammar-pane-inset-block-start: var(--grammar-inset-card);
+        --grammar-pane-inset-block-end-outer: var(--grammar-inset-card);
+        --grammar-pane-inset-block-end-divider: var(--grammar-inset-card);
+        /*
+         * The one head row of a workspace grid (0.37.1): a touch-size control between two bar insets (68), the same height in every pane that stands
+         * beside another. It is a bar, so it takes the bar inset and not the pane's: a wider pane never makes its head taller.
+         */
+        --_pane-head-size: calc(var(--grammar-touch-size) + 2 * var(--grammar-bar-inset-block));
         /*
          * Control inline padding by size step (sm 8, md 12, lg 24). A Button with a glyph takes the vendor's measure on both
          * sides instead: 12 on sm, 16 on md and lg, the 16 read from the one token that carries that step. Block padding is
@@ -160,7 +175,7 @@
         }
     }
 
-    /* Desktop from 1280: the page inset is 32 here, 24 on a tablet (768 to 1279) and 12 on a phone (see the scale note above). */
+    /* Desktop from 1280: the page inset is 32 here, 24 on a tablet (768 to 1279) and 16 on a phone. */
     @media (min-width: 80rem) {
         .grammar-common-root {
             --grammar-page-inset: 2rem;
@@ -320,8 +335,8 @@
 
     /*
      * A section is blocks under one heading: its head, its filter and its body stand one row step apart (contexts/ui/structure/space/space.choose.gap.yaml). Proximity: a
-     * section stands a region step (32) from its siblings in the page body, so its own children take the row step (12), and
-     * a container inside it takes the inline step (8) or less. Was the section step (24) before 0.27.
+     * section stands a region step (48) from its siblings in the page body, so its own children take the row step (16), and
+     * a container inside it takes the inline step (8) or less.
      */
     .starci-core-section {
         display: flex;
@@ -360,7 +375,7 @@
     .starci-core-section[data-grammar-section-role] {
         width: 100%;
         overflow: visible;
-        padding-block: calc(var(--grammar-region-gap) * 1.5);
+        padding-block: var(--grammar-region-gap);
     }
     /* @grammar-owner: Section */
 
@@ -375,35 +390,34 @@
         gap: var(--grammar-row-gap);
     }
 
-    /* The head row: the copy and the page command are companions of one unit (contexts/ui/structure/space/space.choose.gap.yaml); the command hugs its label. */
+    /*
+     * The head row: the copy and the page command are companions of one unit (contexts/ui/structure/space/space.choose.gap.yaml); the command hugs its label.
+     * The head is as tall as its title (contexts/ui/structure/space/heading-gap.yaml), with a command or without one, so the rows of two sections side by side start on one line.
+     * Only a command that would leave the title under 8rem drops to a line of its own.
+     */
     .starci-core-section-header {
+        --_section-head-line: var(--grammar-type-title-section-line);
         display: flex;
         min-width: 0;
-        /* ONE nowrap row of a fixed height (0.37.3): the label truncates before the chip or the link ever drops to a new line. */
-        flex-wrap: nowrap;
-        align-items: center;
+        flex-wrap: wrap;
+        align-items: flex-start;
         justify-content: space-between;
-        /* A fixed height (0.37.3): the 20px label row and the command (the one control size) both fit, so no head is taller or shorter than another. */
-        block-size: var(--grammar-section-head-size);
-        gap: var(--grammar-inline-gap);
+        /* A command on a line of its own stands the inline step under the title. */
+        gap: calc(var(--grammar-inline-gap) + var(--_head-reach)) var(--grammar-inline-gap);
     }
 
-    /* When an eyebrow kicker sits above the title (Q04=B), let the head grow cleanly while keeping the control size as its floor. */
-    .starci-core-section-header[data-grammar-section-has-eyebrow="true"] {
-        block-size: auto;
-        min-block-size: var(--grammar-section-head-size);
-        align-items: flex-end;
-    }
+    /* Tabs are as wide as a title, so they share its line only while both are whole there; a button leaves a long title its second line. */
+    .starci-core-section-header:has(> .starci-core-section-action > .starci-core-tabs-frame) > .starci-core-section-header-copy { flex-basis: auto; }
 
     .starci-core-section-eyebrow {
         margin: 0;
     }
 
-    /* The copy gives way first: the label truncates, the action and the chip keep their size. */
+    /* The copy gives way first: the title takes a second line, the action and the chip keep their size. */
     .starci-core-section-header-copy {
         display: flex;
         min-width: 0;
-        flex: 1 1 0%;
+        flex: 1 1 8rem;
         flex-direction: column;
         gap: var(--grammar-identity-gap);
     }
@@ -415,61 +429,89 @@
     }
 
     /* A section's label (0.36.0): 14, weight 500. The count chip beside it is 12. */
-    /* The label and its chip stay on ONE line (0.36.2): the label truncates, the chip never wraps below it. */
+    /* The title is read whole, on as many lines as it takes; its count follows the last word and never leaves it. */
     :is(h2, h3, h4, h5, h6).starci-core-section-title {
-        display: flex;
-        align-items: center;
-        gap: var(--grammar-inline-gap);
-        flex-wrap: nowrap;
+        display: block;
         /* 0.54.0: the section title is the title.section role (16 / 24 / 500) with the count chip beside it. */
     }
 
-    .starci-core-section-title-text {
-        min-width: 0;
-        overflow: hidden;
+    .starci-core-section-title > .starci-core-section-count[data-grammar-section-count] {
+        display: inline;
+        margin-inline-start: var(--grammar-inline-gap);
     }
 
-    /*
-     * A phone (390px) head: the row wraps instead of squeezing the title. The copy keeps the width it needs; the action slot stays at the end of its line
-     * when both fit whole, and drops to its own line below it, at the start, its own commands wrapping if they must, when they do not.
-     * Wider than 30rem the head stays the ONE nowrap row of a fixed height above.
-     */
-    @media (max-width: 29.999rem) {
-        .starci-core-section-header {
-            flex-wrap: wrap;
-            block-size: auto;
-        }
-
-        .starci-core-section-header:not(:has(> .starci-core-section-action)) { min-block-size: 0; }
-
-        .starci-core-section-header-copy {
-            flex: 1 1 auto;
-        }
-
-        .starci-core-section-header > .starci-core-section-action {
-            flex: 0 1 auto;
-            flex-wrap: wrap;
-            justify-content: flex-start;
-            gap: var(--grammar-inline-gap);
-        }
-    }
-
-    /*
-     * Proximity (contexts/ui/structure/space/heading-gap.yaml under contexts/ui/structure/space/space.choose.gap.yaml): a heading alone is as tall as its words, so the row step (12) is all that parts it from what it names while a region step (32)
-     * parts it from what is above; in the fixed box the line's own room made that 20 against 40 on a desk. A head with a command keeps the box, and so does a head in a
-     * grid, where the sections of two columns start on one line.
-     */
-    .starci-core-section-header:not(:has(> .starci-core-section-action), .starci-core-grid *, .starci-core-primary-rail-layout *) {
-        block-size: auto;
-        min-block-size: 0;
-    }
+    /* A `link` Button paints no box, so its words, not its clear padding, stand on the section's end edge. */
+    .starci-core-section-action > .starci-core-button[data-grammar-variant="link"]:last-child { margin-inline-end: calc(-1 * var(--grammar-control-padding-inline-md)); }
 
     /* The head command: a Link in it (size `inherit`) reads at the body step, the size of the head's own text line. */
+    /* It is centred on the first line of the title: what is taller than the line reaches over and under it, and the head stays as tall as its words. */
     .starci-core-section-action {
         display: flex;
-        flex: none;
+        min-width: 0;
+        flex: 0 1 auto;
         align-items: center;
+        block-size: var(--_section-head-line);
     }
+
+    /*
+     * ROOM ROUND A HEAD, one rule for a section's and a card's. What stands at the end of a head and has a ground (a button, an icon button, a switch, a chip) is taller than the title's line and reaches over and
+     * under it by half of what the control size leaves.
+     *  - Over it: the head goes down by that reach (`--_head-over`) wherever nothing gives it room (`--_head-tight`, 1 unless a host says 0). A host that keeps 16 or more over its content (a page, a
+     *    pane, a card, an overlay, the row step and wider in a stack) is that room, so there the title stays where a title alone would stand.
+     *  - Under it: on a page the head keeps that reach free (`--_head-under`), so the row step stands between the command and the card. In a pane or a card (`--_head-flat`, 0) rows have no edge to run into,
+     *    and a chip needs none.
+     *  - The sections and cards of one row of a grid take both together, so their titles and their cards stay on one line.
+     */
+    .starci-core-section-header,
+    .starci-core-surface-label {
+        --_head-reach: calc((var(--starci-core-control-min-size) - var(--grammar-type-title-section-line)) / 2);
+        margin-block: calc(var(--_head-tight) * var(--_head-over, 0) * var(--_head-reach)) calc(var(--_head-flat) * var(--_head-under, 0) * var(--_head-reach));
+    }
+
+    /* A card's label always has the edge of its card under it. */
+    .starci-core-surface-label { --_head-flat: 1; }
+
+    .starci-core-section-header:not([data-grammar-section-has-eyebrow="true"]):has(> .starci-core-section-action > :not(.starci-core-link, [data-component="Text"], .starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"])),
+    .starci-core-surface-label:has(> .starci-core-surface-label-end > :not(.starci-core-link, [data-component="Text"], .starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"])) { --_head-over: 1; }
+    .starci-core-section-header:has(> .starci-core-section-action > :not(.starci-core-link, [data-component="Text"], .starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], [data-component="Badge"])),
+    .starci-core-surface-label:has(> .starci-core-surface-label-end > :not(.starci-core-link, [data-component="Text"], .starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], [data-component="Badge"])) { --_head-under: 1; }
+
+    /* While it loads the command is wrapped, and the head keeps the height it will have. */
+    :is(.starci-core-section-header, .starci-core-surface-label):has(> :is(.starci-core-section-action, .starci-core-surface-label-end) > .starci-core-skeleton-placeholder > :is(.starci-core-link, [data-component="Text"], .starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"])) { --_head-over: 0; --_head-under: 0; }
+    :is(.starci-core-section-header, .starci-core-surface-label):has(> :is(.starci-core-section-action, .starci-core-surface-label-end) > .starci-core-skeleton-placeholder > [data-component="Badge"][data-tier]) { --_head-under: 0; }
+
+    /* Side by side only: in one column (a phone) each head answers for itself. */
+    @media (min-width: 48rem) {
+        .starci-core-grid:has(> * > :is(.starci-core-section-header, .starci-core-surface-label) > :is(.starci-core-section-action, .starci-core-surface-label-end) > :not(.starci-core-link, [data-component="Text"], .starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"])),
+        .starci-core-grid-regions:has(> * > :is(.starci-core-section-header, .starci-core-surface-label) > :is(.starci-core-section-action, .starci-core-surface-label-end) > :not(.starci-core-link, [data-component="Text"], .starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"]), > [data-grammar-grid-slot] > * > :is(.starci-core-section-header, .starci-core-surface-label) > :is(.starci-core-section-action, .starci-core-surface-label-end) > :not(.starci-core-link, [data-component="Text"], .starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"])),
+        .starci-core-primary-rail-layout:has(> * > * > :is(.starci-core-section-header, .starci-core-surface-label) > :is(.starci-core-section-action, .starci-core-surface-label-end) > :not(.starci-core-link, [data-component="Text"], .starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"]), > * > .starci-core-stack:first-child > :first-child > :is(.starci-core-section-header, .starci-core-surface-label) > :is(.starci-core-section-action, .starci-core-surface-label-end) > :not(.starci-core-link, [data-component="Text"], .starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"])) { --_head-over: 1; }
+        .starci-core-grid:has(> * > :is(.starci-core-section-header, .starci-core-surface-label) > :is(.starci-core-section-action, .starci-core-surface-label-end) > :not(.starci-core-link, [data-component="Text"], .starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], [data-component="Badge"])),
+        .starci-core-grid-regions:has(> * > :is(.starci-core-section-header, .starci-core-surface-label) > :is(.starci-core-section-action, .starci-core-surface-label-end) > :not(.starci-core-link, [data-component="Text"], .starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], [data-component="Badge"]), > [data-grammar-grid-slot] > * > :is(.starci-core-section-header, .starci-core-surface-label) > :is(.starci-core-section-action, .starci-core-surface-label-end) > :not(.starci-core-link, [data-component="Text"], .starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], [data-component="Badge"])),
+        .starci-core-primary-rail-layout:has(> * > * > :is(.starci-core-section-header, .starci-core-surface-label) > :is(.starci-core-section-action, .starci-core-surface-label-end) > :not(.starci-core-link, [data-component="Text"], .starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], [data-component="Badge"]), > * > .starci-core-stack:first-child > :first-child > :is(.starci-core-section-header, .starci-core-surface-label) > :is(.starci-core-section-action, .starci-core-surface-label-end) > :not(.starci-core-link, [data-component="Text"], .starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], [data-component="Badge"])) { --_head-under: 1; }
+    }
+
+    /* The line that explains a title runs under the command as well, in a pane too. */
+    .starci-core-section-header:has(> .starci-core-section-action > :not(.starci-core-link, [data-component="Text"], .starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], [data-component="Badge"])):has(+ [data-component="Text"], + .starci-core-section-filter > [data-component="Text"]:only-child) { --_head-flat: 1; }
+
+    /* What follows a head or another block is a row of its own: it takes no part in the row above. */
+    :is(.starci-core-section-header, .starci-core-surface-label, .starci-core-stack > *) ~ * {
+        --_head-over: 0;
+        --_head-under: 0;
+    }
+
+    :is(.starci-core-page-body, .starci-core-pane-section, .starci-core-section-role-inner, .starci-core-surface, .starci-core-popover, .starci-core-dialog, .starci-core-drawer, .starci-core-side-panel),
+    :is(.starci-core-section-header, .starci-core-stack:is([data-grammar-gap="row"], [data-grammar-gap="section"], [data-grammar-gap="region"]) > *) ~ * { --_head-tight: 0; }
+
+    .starci-core-page:is([data-grammar-page-chrome="bleed"], [data-grammar-page-chrome="document"]) > .starci-core-page-body,
+    .starci-core-page-header[data-grammar-page-header-toolbar="true"] + .starci-core-page-body,
+    .starci-core-product-frame-stage,
+    .starci-core-stack:is([data-grammar-gap="identity"], [data-grammar-gap="inline"]) > * ~ * { --_head-tight: 1; }
+
+    :is(.starci-core-pane:not([data-grammar-pane-ground="page"]), .starci-core-surface, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) { --_head-flat: 0; }
+    .starci-core-product-frame-stage { --_head-flat: 1; }
+
+    /* A kicker takes the line above the title, so the command goes down by it. */
+    .starci-core-section-header[data-grammar-section-has-eyebrow="true"] > :is(.starci-core-section-action, .starci-core-section-meta) { margin-block-start: calc(1rem + var(--grammar-identity-gap)); }
 
     /*
      * The filter row of a section, a list's or a region's alike (0.43.1): ONE flat wrapping row in the order given, the controls on one bottom
@@ -482,6 +524,14 @@
     /* A filter over several groups stands as far from the first as the groups stand from each other: it narrows them all, not the first. */
     .starci-core-section-filter + .starci-core-stack:is([data-grammar-gap="section"], [data-grammar-gap="region"]) {
         margin-block-start: calc(var(--starci-core-flow-gap) - var(--grammar-row-gap));
+    }
+
+    /*
+     * THE LINE THAT EXPLAINS A HEADING (contexts/ui/structure/space/heading-gap.yaml): a `Text` right under the title row, as the section's first child or alone in its
+     * `filter` row, belongs to the title: it stands the identity step (4) under it, never the section's row gap.
+     */
+    .starci-core-section > .starci-core-section-header + :is([data-component="Text"], .starci-core-section-filter:has(> [data-component="Text"]:only-child)) {
+        margin-block-start: calc(var(--grammar-identity-gap) - var(--grammar-row-gap));
     }
 
     .starci-core-section-filter {
@@ -564,15 +614,18 @@
 
     /* The trailing meta (0.6.0): the section's source time, contexts/ui/structure/type/rank.yaml muted, at the end of the row. */
     .starci-core-section-meta {
+        display: flex;
         min-width: 0;
+        min-block-size: var(--_section-head-line);
         flex: 0 1 auto;
+        align-items: center;
     }
 
     /*
      * PageHeader: a surface band across the primary region. Its body is a PageContainer of the page's measure, so the
      * band's content edges are the page content's edges; the inline inset is the page inset.
      *
-     * THE HEADER RHYTHM: 16 above the trail or the title (--grammar-inset-card), 12 from the description to the
+     * THE HEADER RHYTHM: 16 above the trail or the title (--grammar-inset-card), 16 from the description to the
      * tabs (the body's row gap), the level-1 tabs flush on their line (0), 8 to the toolbar, 8 under it (--grammar-inline-gap). Without
      * tabs the band keeps 16 under its last row, and the body starts 8 below the band: 24 from the header to the content. Above the tabs
      * there is only this rhythm, never a section gap or a page-body margin.
@@ -616,7 +669,7 @@
     }
 
     /*
-     * With a toolbar the body ends 12 under its last row: the level-1 tabs then stand in their own full-width row whose bottom edge is their line
+     * With a toolbar the body ends 16 under its last row: the level-1 tabs then stand in their own full-width row whose bottom edge is their line
      * (a hosted strip, the indicator over the line), and the toolbar follows 8 below that line. With no level-1 tabs the toolbar follows the body.
      */
     .starci-core-page-header[data-grammar-page-header-toolbar="true"] .starci-core-page-header-body {
@@ -632,7 +685,7 @@
         padding-block: var(--grammar-inline-gap);
     }
 
-    /* With no level-1 tabs above it, the toolbar keeps the body's row step (12) from the description. */
+    /* With no level-1 tabs above it, the toolbar keeps the body's row step (16) from the description. */
     .starci-core-page-header[data-grammar-page-header-tabs="false"] .starci-core-page-header-toolbar {
         padding-block-start: var(--grammar-row-gap);
     }
@@ -652,7 +705,7 @@
         .starci-core-page-header[data-grammar-page-header-tabs="true"]:has(> .starci-core-page-header-toolbar > [data-grammar-toolbar-lone="true"]) > .starci-core-page-header-body { grid-column: 1 / -1; }
         .starci-core-page-header[data-grammar-page-header-tabs="true"]:has(> .starci-core-page-header-toolbar > [data-grammar-toolbar-lone="true"]) > .starci-core-page-header-tabrow > .starci-core-page-container { padding-inline-end: var(--grammar-inline-gap); }
         /* Without tabs the body's own rows are the grid's: the trail takes the whole line, the title shares its line with the button. */
-        .starci-core-page-header[data-grammar-page-header-tabs="false"]:has(> .starci-core-page-header-toolbar > [data-grammar-toolbar-lone="true"]) { gap: var(--grammar-row-gap); padding-block: var(--grammar-inset-card) var(--grammar-row-gap); padding-inline: var(--grammar-page-inset); }
+        .starci-core-page-header[data-grammar-page-header-tabs="false"]:has(> .starci-core-page-header-toolbar > [data-grammar-toolbar-lone="true"]) { gap: var(--grammar-row-gap); padding-block: var(--grammar-inset-card) var(--grammar-inset); padding-inline: var(--grammar-page-inset); }
         .starci-core-page-header[data-grammar-page-header-tabs="false"]:has(> .starci-core-page-header-toolbar > [data-grammar-toolbar-lone="true"]) > .starci-core-page-header-body { display: contents; }
         .starci-core-page-header[data-grammar-page-header-tabs="false"]:has(> .starci-core-page-header-toolbar > [data-grammar-toolbar-lone="true"]) > .starci-core-page-header-body > * { grid-column: 1 / -1; min-inline-size: 0; }
         .starci-core-page-header[data-grammar-page-header-tabs="false"]:has(> .starci-core-page-header-toolbar > [data-grammar-toolbar-lone="true"]) > .starci-core-page-header-body > .starci-core-page-header-row { grid-column: 1; }
@@ -675,7 +728,7 @@
         min-width: 0;
         flex: 1 1 min(100%, 12rem);
         align-items: center;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-mark-gap);
     }
 
     /*
@@ -736,7 +789,7 @@
         align-items: center;
         gap: var(--grammar-inline-gap);
         padding-block: var(--grammar-identity-gap);
-        padding-inline: var(--grammar-row-gap);
+        padding-inline: var(--grammar-inset);
     }
 
     .starci-core-page-header-eyebrow-dot {
@@ -780,10 +833,10 @@
         block-size: var(--grammar-icon-control);
     }
 
-    /* The provider buttons and their "or" divider (`SocialSignIn`): one column on the row gap. */
+    /* The provider buttons and their "or" divider (`SocialSignIn`): one column, the item gap (12) between them. */
     .starci-core-social-sign-in {
         display: grid;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-item-gap);
     }
 
     /* The places a link can be sent to (`ShareTargets`): equal cells that share the width, each cell the whole press target, its mark over its name. */
@@ -1052,14 +1105,14 @@
      * Tabs of ONE section of a multi-section page: a `Section`'s `filter` row that holds the tab strip alone is the head's tab row.
      * It stands 8 under the section title; `Tabs` reads `PaneHostContext("section-filter")` and owns its own full-width bottom hairline in Tabs' section.
      */
-    .starci-core-section > .starci-core-section-header + .starci-core-section-filter:has(> .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not([data-grammar-tabs-shape="pill"]):only-child) {
+    .starci-core-section > .starci-core-section-header:not(:has(> .starci-core-section-action > :not(.starci-core-link, [data-component="Text"], .starci-core-button[data-grammar-variant="link"], .starci-core-icon-button[data-variant="link"], [data-component="Badge"]))) + .starci-core-section-filter:has(> .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not([data-grammar-tabs-shape="pill"]):only-child) {
         margin-block-start: calc(var(--grammar-inline-gap) - var(--grammar-row-gap));
     }
 
     /*
      * Page: the single owner of the page inset and rhythm. The header band runs full width; the body is the page's
      * PageContainer, one region step below the band (or below the top without one) and one above the bottom, its
-     * sections a region step apart. The body clips one gutter step (0.75rem, the least gutter) beyond its content box, so
+     * sections a region step apart. The body clips one gutter step (1rem, the least gutter) beyond its content box, so
      * nothing in it (a negative margin, a full-bleed width) reaches across the gutter, while focus rings and card shadows
      * still draw. Overlays portal to the Grammar root, so the clip never cuts one.
      */
@@ -1078,7 +1131,7 @@
     /*
      * Under a header band that carries tabs, the body starts one tab line step (16) below the band's bottom border, the line the page tabs stand
      * on: the tabs belong to the header, and a second tab row at the top of the body starts 16 below them, its own line under it,
-     * never a region step (32) away. The page keeps its region rhythm everywhere else.
+     * never a region step (48) away. The page keeps its region rhythm everywhere else.
      */
     .starci-core-page[data-grammar-page-chrome="standard"] > .starci-core-page-header[data-grammar-page-header-tabs="true"] + .starci-core-page-body {
         margin-block-start: calc(var(--grammar-tab-line-gap) - var(--grammar-region-gap));
@@ -1100,12 +1153,12 @@
 
     /* Only a standard page with no header keeps a region step above its body: bleed and panes fill their region from its edge, a document owns no padding. */
     .starci-core-page[data-grammar-page-chrome="standard"][data-grammar-page-header="false"]:not([data-grammar-page-trail="true"]) {
-        padding-block-start: var(--grammar-region-gap);
+        padding-block-start: var(--grammar-inset-wide);
     }
 
     /* A trail with no band owns its top gap (0.36.2), so the sticky trail covers it and no strip of well stands above the breadcrumb when scrolled. */
     .starci-core-page[data-grammar-page-trail="true"] > .starci-core-page-trail {
-        padding-block-start: var(--grammar-region-gap);
+        padding-block-start: var(--grammar-inset-wide);
     }
 
     .starci-core-page-body {
@@ -1140,7 +1193,7 @@
      */
     .starci-core-page[data-grammar-page-chrome="panes"] {
         /*
-         * A panes page reads like a standard one (0.64.23): the band keeps the page inset (32 / 24 / 12),
+         * A panes page reads like a standard one (0.64.23): the band keeps the page inset (32 / 24 / 16),
          * and the outer side of the first and the last pane takes it too, so the title, the first tab and the panes' content share one start edge and
          * one end edge; between panes the pane inset stays. A pane grid nested in a pane takes the pane inset on its own outer sides.
          */
@@ -1150,7 +1203,42 @@
         padding-block: 0;
     }
 
-    .starci-core-pane .starci-core-pane-grid {
+    /*
+     * PANE INSET. A pane alone or under another keeps 16 on every side; that is said on the pane itself, so a grid nested in a wider pane does not inherit that
+     * pane's inset. Side by side (the grid from 48rem) the pane read as the page (`main`, `room`, `thread`, `chat`) takes 24 and the panes beside it 12, so a
+     * list stays dense and the text that is read stands clear of its edge. A declared well of cards keeps 12: each card holds its own inset.
+     * The outer side follows the pane's own inset, except in a panes page, whose first and last panes stand on the page inset.
+     */
+    .starci-core-pane {
+        --grammar-pane-inset-inline: var(--grammar-inset-card);
+        --grammar-pane-inset-block-start: var(--grammar-inset-card);
+        --grammar-pane-inset-block-end-outer: var(--grammar-inset-card);
+        --grammar-pane-inset-block-end-divider: var(--grammar-inset-card);
+    }
+
+    /* Cards in a pane stand the row step apart at every width: a pane is narrower than a page. A declared well of cards keeps the page's gap. */
+    .starci-core-pane:not([data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"]) {
+        --grammar-card-gap: var(--grammar-row-gap);
+    }
+
+    @container starci-core-pane-grid (min-width: 48rem) {
+        .starci-core-pane {
+            --grammar-pane-inset-inline: var(--grammar-inset);
+            --grammar-pane-inset-block-start: var(--grammar-inset);
+            --grammar-pane-inset-block-end-outer: var(--grammar-inset);
+            --grammar-pane-inset-block-end-divider: var(--grammar-inset);
+        }
+
+        .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not([data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"]) {
+            --grammar-pane-inset-inline: var(--grammar-inset-open);
+            --grammar-pane-inset-block-start: var(--grammar-inset-open);
+            --grammar-pane-inset-block-end-outer: var(--grammar-inset-open);
+            --grammar-pane-inset-block-end-divider: var(--grammar-inset-open);
+        }
+    }
+
+    .starci-core-pane:not([data-grammar-page-chrome="panes"] *),
+    .starci-core-pane .starci-core-pane {
         --grammar-pane-outer-inset-inline: var(--grammar-pane-inset-inline);
     }
 
@@ -1239,7 +1327,13 @@
     /* Over panes the trail is the band: it ends in the separator the grid attaches to. */
     /* @grammar-owner: Page */
     .starci-core-page[data-grammar-page-chrome="panes"] > .starci-core-page-trail {
-        padding-block: var(--grammar-pane-inset-block-start);
+        padding-block: var(--grammar-bar-inset-block);
+        padding-inline: var(--grammar-page-inset);
+    }
+
+    /* A page that bleeds to its edges leaves the inset to its content; the trail is no part of that content and keeps its own. No separator. */
+    /* @grammar-owner: Page */
+    .starci-core-page[data-grammar-page-chrome="bleed"] > .starci-core-page-trail {
         padding-inline: var(--grammar-page-inset);
     }
 
@@ -1333,7 +1427,7 @@
     .starci-core-form-page {
         display: flex;
         min-height: 100dvh;
-        padding: var(--grammar-section-gap) var(--grammar-page-inset);
+        padding: var(--grammar-inset-open) var(--grammar-page-inset);
         align-items: center;
         justify-content: center;
         overflow: hidden;
@@ -1426,9 +1520,9 @@
     }
 
     /*
-     * LABEL / SUBLABEL HIERARCHY (0.37.7, contexts/ui/use/card/sublabel.yaml). A Label (section head, 14 / 500) stands one ROW step (12) above its content: the Section's own gap and the card's
+     * LABEL / SUBLABEL HIERARCHY (0.37.7, contexts/ui/use/card/sublabel.yaml). A Label (section head, 14 / 500) stands one ROW step (16) above its content: the Section's own gap and the card's
      * label gap are both --grammar-row-gap. A Sublabel (12 / 500 muted) names a group nested in a labelled section and stands one INLINE step (8) above its card; sibling groups
-     * ALSO stand 8 apart (owner: they must read as belonging to their Label); the larger step (24) is only BETWEEN top-level Label sections. A section or card with a sublabel has no Label of its own (the types refuse both).
+     * ALSO stand 8 apart (owner: they must read as belonging to their Label); the larger step (32) is only BETWEEN top-level Label sections. A section or card with a sublabel has no Label of its own (the types refuse both).
      */
     .starci-core-surface-card { --_surface-card-gap: var(--grammar-row-gap); }
 
@@ -1570,7 +1664,7 @@
 
     @media (min-width: 40rem) {
         .starci-core-form-page {
-            padding-block: var(--grammar-region-gap);
+            padding-block: var(--grammar-inset-wide);
         }
 
         .starci-core-form-scroll-viewport {
@@ -1585,7 +1679,7 @@
 
     /*
      * The card root holds its outside label, the surface and the note. Proximity: cards stand a row step apart in a Section
-     * (12), so the label sits one inline step (8) above its surface (was 12 before 0.27); in a cards Grid (peers 8 apart) it
+     * (16), so the label sits one inline step (8) above its surface; in a cards Grid (peers 8 apart) it
      * takes the identity step (4), so a label never reads as its neighbour's.
      */
     .starci-core-surface-card {
@@ -1623,12 +1717,10 @@
         align-items: center;
         /* The chip and the fact sit right after the label (0.37.3); only the end action takes the far end (margin-inline-start: auto). */
         justify-content: flex-start;
-        block-size: var(--grammar-section-head-size);
+        /* As tall as its words, with an act at its end or without one, as a section's heading is (above): the names of cards and sections side by side stand on one line. */
+        block-size: var(--grammar-type-title-section-line);
         gap: var(--grammar-inline-gap);
     }
-
-    /* A card's label alone is as tall as its words, as a section's heading is (above): 12 from its card. */
-    .starci-core-surface-label:not(:has(> .starci-core-surface-label-end), .starci-core-grid *, .starci-core-primary-rail-layout *) { block-size: auto; }
 
     .starci-core-surface-label > :first-child {
         min-width: 0;
@@ -1677,7 +1769,7 @@
     }
 
     /*
-     * The one band of commands at the foot of an object card: a `--separator` hairline above it, the row step on its block sides and
+     * The one band of commands at the foot of an object card: a `--separator` hairline above it, the row inset (12) on its block sides and
      * the card's inline padding, its buttons in one wrapping row at the start.
      */
     .starci-core-surface-actions {
@@ -1686,7 +1778,7 @@
         flex-wrap: wrap;
         align-items: center;
         gap: var(--grammar-inline-gap);
-        padding-block: var(--grammar-row-gap);
+        padding-block: var(--grammar-row-inset-block);
         padding-inline: var(--grammar-card-padding-inline);
     }
 
@@ -2010,7 +2102,7 @@
 
     /*
      * Text edge: the first underline tab's label stands on the content edge it shares with the page title and the
-     * card or pane box below; its hit area keeps the end padding, so two labels sit one section step apart.
+     * card or pane box below; its hit area keeps the end padding, so two labels sit 24 apart.
      */
     .starci-core-tabs-frame { --_tab-padding-start: var(--grammar-inset); }
 
@@ -2163,7 +2255,7 @@
     .starci-core-proportion-bar { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); }
     .starci-core-proportion-track { display: flex; }
     .starci-core-proportion-segment { flex: 0 0 var(--starci-core-proportion-share); min-inline-size: 0; }
-    .starci-core-proportion-legend { display: flex; flex-wrap: wrap; gap: var(--grammar-inline-gap) var(--grammar-inset); margin: 0; padding: 0; list-style: none; }
+    .starci-core-proportion-legend { display: flex; flex-wrap: wrap; gap: var(--grammar-inline-gap) var(--grammar-item-gap); margin: 0; padding: 0; list-style: none; }
     /*
      * A label that wraps keeps its dot on its FIRST line (Next v0.0.10 audit): the row aligns to the start, and the dot drops by half of
      * what one line is taller than it, so it stands at the centre of the first line however many lines follow.
@@ -2287,7 +2379,7 @@
         min-width: 0;
         margin: 0;
         align-items: flex-start;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-mark-gap);
         padding: var(--_row-inset, var(--grammar-inset));
     }
     /* @grammar-owner: StaticList */
@@ -2310,6 +2402,8 @@
     }
 
     /* 0.64.48: a row that touches the list's edge keeps the nav item's block padding too (it was 16 there, 12 at a divider): every row is the one box. */
+    /* A list that stands without a surface and holds nothing to press has no ground to inset its words from, so they stand level with the heading above it. */
+    .starci-core-section-list:not([data-grammar-list-layout], :has(a, button, input, select, textarea, [role="switch"], [tabindex="0"], [data-grammar-skeleton="true"])):not(:is(.starci-core-surface, .starci-core-pane-section, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) *) > .starci-core-list-row { padding-inline: 0; }
     .starci-core-section-list:not([data-grammar-list-layout]):not(:is(.starci-core-surface, .starci-core-pane-section, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) *) > .starci-core-list-row:first-child:not([data-grammar-diff], [data-grammar-diff-skeleton]) { padding-block-start: var(--grammar-nav-item-padding-block); }
     .starci-core-section-list:not([data-grammar-list-layout]):not(:is(.starci-core-surface, .starci-core-pane-section, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) *) > .starci-core-list-row:last-child:not([data-grammar-diff], [data-grammar-diff-skeleton]) { padding-block-end: var(--grammar-nav-item-padding-block); }
 
@@ -2373,7 +2467,7 @@
         /* The chevron of a row with facts under its copy stands at the row's own end, halfway down it: it belongs to the row, not to the last chip. */
         .starci-core-list-row:not([data-grammar-list-layout="suggestions"] *):has(> .starci-core-list-row-trail > .starci-core-list-row-chevron) {
             position: relative;
-            padding-inline-end: calc(var(--grammar-nav-item-padding-inline) + var(--grammar-region-gap));
+            padding-inline-end: calc(var(--grammar-nav-item-padding-inline) + 2 * var(--grammar-inset-card));
         }
 
         .starci-core-list-row:not([data-grammar-list-layout="suggestions"] *) > .starci-core-list-row-trail > .starci-core-list-row-chevron {
@@ -2388,7 +2482,7 @@
         /* A row that only opens, with a detail under its words and no facts: its chevron stands at the row's end, halfway down, as on a row with facts. */
         .starci-core-list-row[data-grammar-chevron-only="true"]:not([data-grammar-list-layout="suggestions"] *):has(> .starci-core-list-row-detail) {
             position: relative;
-            padding-inline-end: calc(var(--grammar-nav-item-padding-inline) + var(--grammar-region-gap));
+            padding-inline-end: calc(var(--grammar-nav-item-padding-inline) + 2 * var(--grammar-inset-card));
         }
 
         .starci-core-list-row[data-grammar-chevron-only="true"]:not([data-grammar-list-layout="suggestions"] *):has(> .starci-core-list-row-detail) > .starci-core-list-row-actions {
@@ -2400,7 +2494,7 @@
 
         /* A meter under the words ends where the chevron does: one end for the row, as on a wide one. */
         .starci-core-list-row:has(> .starci-core-list-row-trail > .starci-core-list-row-chevron, > .starci-core-list-row-actions .starci-core-list-row-chevron):not([data-grammar-list-layout="suggestions"] *) > .starci-core-list-row-detail:has([data-component="Meter"], [data-component="Progress"]) {
-            margin-inline-end: calc(-1 * var(--grammar-region-gap));
+            margin-inline-end: calc(-2 * var(--grammar-inset-card));
         }
 
         /* A command comes after what the row says: under the copy it stands below the detail (the person's chips), not between it and the facts. */
@@ -2459,17 +2553,28 @@
 
     /*
      * THE PLAIN LINE (0.48.0, `mark="none"`): a no-match, an empty panel, a palette with no result, an empty sub-section.
-     * No tile, no picture, no card: one muted 14 / 400 line and its hint at the region's start edge, the small action after it, the row step above and below (the illustration rule).
+     * No tile, no picture, no card: one muted 14 / 400 line and its hint at the region's start edge, the small action after it, the row inset (12) above and below (the illustration rule).
      */
     /* @grammar-owner: EmptyNotice */
     .starci-core-empty-notice[data-grammar-empty-mark="none"] {
         align-items: flex-start;
         gap: var(--grammar-inline-gap);
-        padding: var(--grammar-row-gap) 0 !important;
+        padding: var(--grammar-row-inset-block) 0 !important;
         text-align: start;
     }
 
     .starci-core-empty-notice[data-grammar-empty-mark="none"] > .starci-core-notice-actions { justify-content: flex-start; }
+
+    /*
+     * The line that is all a pane says (a growing band with nothing else in it, the pane's only band or the one under its head) stands in the middle, as a notice with an icon does. A line under
+     * a filter, in a list or in a band that does not grow stays where the content will be.
+     */
+    :is(.starci-core-pane-stack > .starci-core-pane-section[data-grammar-pane-section-grow="true"]:is(:only-child, :first-child:last-child, .starci-core-pane-section:first-child:has(> .starci-core-pane-header:only-child) + :last-child), .starci-core-pane-section[data-grammar-pane-section-scroll="true"]:is(:only-child, .starci-core-pane-section:first-child:has(> .starci-core-pane-header:only-child) + :last-child) > .starci-core-pane-section-content) > .starci-core-empty-notice[data-grammar-empty-mark="none"]:only-child {
+        flex: 1 0 auto;
+        align-items: center;
+        justify-content: safe center;
+        text-align: center;
+    }
 
     /*
      * ListRow: an interactive row on the static row's geometry (inset, row gap, edge-to-edge separator).
@@ -2496,7 +2601,8 @@
         flex-wrap: wrap;
         align-items: center;
         align-content: center;
-        column-gap: var(--grammar-nav-item-gap);
+        /* a list row's mark stands the mark gap (12) from its words; its lines keep the nav item's step (8) */
+        column-gap: var(--grammar-mark-gap);
         row-gap: var(--grammar-nav-item-gap);
         grid-template-columns: var(--_row-track-leading) minmax(var(--_row-copy-min), 1fr) var(--_row-track-value) var(--_row-track-trail) var(--_row-track-actions);
     }
@@ -2525,7 +2631,7 @@
      * LIST-ROW-DIFF (0.37.28, owner drawing "Compare versions"; a block since 0.55.0): a diff row is a ROUNDED block
      * in its tone's soft pair (added success, removed danger, changed warning), at the item corner (contexts/ui/structure/surface/corner.yaml, a row inside a surface) with 12
      * padding on every side (`--grammar-inset`), and consecutive diff blocks stand a small gap (8) apart with no hairline between them. The gutter mark (+, −, ~)
-     * is monospace in the pair's ink, one width, in a column of its own a row gap (12) from the copy, on the title's line. `diffLabel` is a visible 12 label in
+     * is monospace in the pair's ink, one width, in a column of its own the mark gap (12) from the copy, on the title's line. `diffLabel` is a visible 12 label in
      * the pair's ink over the title; a removed row's title is struck through, its label is not. A changed row's "from", arrow icon, "to" is the 12 muted line.
      * The meaning is the glyph and the label, never the colour alone. The loading block keeps the mark's column and the label's line: the same box.
      */
@@ -2535,8 +2641,6 @@
     /* @grammar-owner: ListRow */
     .starci-core-list-row:is([data-grammar-diff], [data-grammar-diff-skeleton]) {
         --_row-inset: var(--grammar-inset);
-        /* The mark's column stands a row gap (12) from the copy at every width, the narrow (compact) row included. */
-        column-gap: var(--grammar-row-gap);
     }
     /* The change line holds the arrow icon (20), so its loading line is as tall: the loading block is the loaded block's box. */
     .starci-core-list-row[data-grammar-diff-skeleton] .starci-core-list-row-change { min-block-size: var(--grammar-icon-control); }
@@ -2557,7 +2661,7 @@
         inline-size: 1ch;
     }
 
-    .starci-core-list-row-leading:has(> .starci-core-list-row-diff + *) { gap: var(--grammar-row-gap); }
+    .starci-core-list-row-leading:has(> .starci-core-list-row-diff + *) { gap: var(--grammar-mark-gap); }
 
     /*
      * A numbered row (0.64.11, contexts/grammar/rule/size/tile.size.yaml): its number is the round 20 item tile even on a pressable row,
@@ -2691,22 +2795,26 @@
         overflow: hidden;
     }
 
-    .starci-core-list-row:not([data-grammar-skeleton="true"]) > .starci-core-list-row-copy > .starci-core-list-row-description:not([data-grammar-description-rich="true"], [data-grammar-list-layout="settings"] *),
+    :is(.starci-core-list-row-description, .starci-core-list-row-meta) { --_row-lines: 2; }
+
+    .starci-core-list-row:not([data-grammar-skeleton="true"]) > .starci-core-list-row-copy > .starci-core-list-row-description:not([data-grammar-description-rich="true"], [data-grammar-description-lines="wrap"], [data-grammar-list-layout="settings"] *),
     .starci-core-list-row:not([data-grammar-skeleton="true"]) > .starci-core-list-row-trail > .starci-core-list-row-meta {
         display: -webkit-box;
         -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        line-clamp: 2;
+        -webkit-line-clamp: var(--_row-lines);
+        line-clamp: var(--_row-lines);
         overflow-wrap: anywhere;
     }
 
     /* A phone's line is short, so the second line of a row takes a third before it is cut. */
     @media (max-width: 47.999rem) {
-        .starci-core-list-row:not([data-grammar-skeleton="true"]) > .starci-core-list-row-copy > .starci-core-list-row-description:not([data-grammar-description-rich="true"], [data-grammar-list-layout="settings"] *) {
-            -webkit-line-clamp: 3;
-            line-clamp: 3;
-        }
+        .starci-core-list-row-description { --_row-lines: 3; }
     }
+
+    /* A row that names its lines (`descriptionLines`) is cut there, at every width. */
+    .starci-core-list-row-description[data-grammar-description-lines="1"] { --_row-lines: 1; }
+    .starci-core-list-row-description[data-grammar-description-lines="2"] { --_row-lines: 2; }
+    .starci-core-list-row-description[data-grammar-description-lines="3"] { --_row-lines: 3; }
 
     /* A node description (inline text with 16px marks) is 12, muted, directly under the name at the identity gap, marks centred on the text line. */
     .starci-core-list-row-description[data-grammar-description-rich="true"] {
@@ -2758,7 +2866,7 @@
         min-width: 0;
         flex: 1 1 100%;
         flex-direction: column;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-item-gap);
     }
 
         /* actionPlacement="end": the commands stay at the end of the row at every width (the grid the wide row uses), the copy wraps beside them. */
@@ -2789,14 +2897,14 @@
             column-gap: 0;
         }
 
-        .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-leading { grid-column: lead !important; margin-inline-end: var(--grammar-row-gap); }
+        .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-leading { grid-column: lead !important; margin-inline-end: var(--grammar-mark-gap); }
         .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-copy { grid-column: copy !important; }
         .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row:not([data-grammar-leading="true"]) > .starci-core-list-row-copy { grid-column: lead-start / copy-end !important; }
         .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-trail { display: contents; }
-        .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-trail > .starci-core-list-row-meta { grid-column: meta !important; justify-self: end; margin-inline-start: var(--grammar-row-gap); }
-        .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-trail > .starci-core-list-row-badges { grid-column: chips !important; justify-self: start; margin-inline-start: var(--grammar-row-gap); }
+        .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-trail > .starci-core-list-row-meta { grid-column: meta !important; justify-self: end; margin-inline-start: var(--grammar-item-gap); }
+        .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-trail > .starci-core-list-row-badges { grid-column: chips !important; justify-self: start; margin-inline-start: var(--grammar-item-gap); }
         .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-actions,
-        .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-trail > .starci-core-list-row-chevron { grid-column: act !important; justify-self: end; margin-inline-start: var(--grammar-row-gap); }
+        .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-trail > .starci-core-list-row-chevron { grid-column: act !important; justify-self: end; margin-inline-start: var(--grammar-item-gap); }
         .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row > .starci-core-list-row-detail { grid-column: copy-start / act-end !important; }
         .starci-core-section-list[data-grammar-list-trail="aligned"] > .starci-core-list-row:not([data-grammar-leading="true"]) > .starci-core-list-row-detail { grid-column: lead-start / act-end !important; }
     }
@@ -3039,7 +3147,7 @@
         align-items: start;
         /* 0.47.1: the rows of a tile shorter than its row keep their own height at the top; the grid never stretches them to the card's height. */
         align-content: start;
-        column-gap: var(--grammar-row-gap);
+        column-gap: var(--grammar-mark-gap);
         row-gap: var(--starci-core-copy-gap);
     }
 
@@ -3155,6 +3263,9 @@
      */
     .starci-core-markdown-article h3 { margin-block-start: var(--grammar-row-gap); }
     .starci-core-markdown-article h4 { margin-block-start: var(--grammar-inline-gap); }
+    /* A note's headings stand 32 over and 12 under as drawn (h4 24 over): the column's own gap is part of both, so the margin is only the rest. */
+    .starci-core-markdown-article:not([data-grammar-markdown-kind="article"]) :where(h2, h3, h4) { margin-block-end: calc(var(--grammar-inline-gap) * 1.5 - var(--grammar-row-gap)); }
+    .starci-core-markdown-article:not([data-grammar-markdown-kind="article"]) h2 { margin-block-start: var(--grammar-row-gap); }
 
     /*
      * Long-form published article (`kind="article"`): steps onto Grammar's reading type ramp (ramps.css) so blog posts,
@@ -3423,13 +3534,15 @@
             align-items: flex-start;
             flex-direction: column;
             block-size: auto;
-            min-block-size: var(--grammar-section-head-size);
         }
+
+        .starci-core-surface-label:not(:has(> .starci-core-surface-label-end > [data-component="Badge"]:only-child)) { margin-block: 0; }
 
         .starci-core-surface-label:has(> .starci-core-surface-label-end):not(:has(> .starci-core-surface-label-end > [data-component="Badge"]:only-child)) > :first-child { flex: none; max-inline-size: 100%; }
 
         .starci-core-static-row {
-            gap: var(--starci-core-row-gap-compact);
+            /* the lines of a narrow row stand closer; the mark keeps its step (12) from the words */
+            gap: var(--starci-core-row-gap-compact) var(--grammar-mark-gap);
         }
     }
 
@@ -3461,11 +3574,6 @@
             z-index: 1;
             order: -1;
         }
-    }
-
-    @container starci-core-primary-rail (max-width: 32rem) {
-        /* Collapsed to a column, the command keeps the end of the head's line while both fit whole, and wraps under the title when they do not. */
-        .starci-core-section-header { flex-wrap: wrap; }
     }
 
     @media (max-width: 47.999rem) {
@@ -3868,7 +3976,7 @@
 
     .starci-core-sidebar[data-collapsed="true"] .starci-core-sidebar-list {
         align-items: center;
-        gap: var(--grammar-section-gap);
+        gap: calc(2 * var(--grammar-item-gap));
         padding: var(--grammar-inset) !important;
     }
 
@@ -4170,7 +4278,7 @@
     }
 
     /*
-     * The sections of a pane stack with the row gap between them (gap owns sibling distance). Proximity: a band stands 12 from
+     * The sections of a pane stack with the row gap between them (gap owns sibling distance). Proximity: a band stands 16 from
      * the next band, so a band's own children default to the inline step (8; `PaneSection gap`, was `row` before 0.27). A band
      * alone in its pane (a head band, a lone scroll band) has no sibling, so `gap="row"` or `"section"` stays open to it.
      */
@@ -4279,7 +4387,7 @@
 
     /*
      * THE PANE FOOTER (0.37.5): a pane with a `footer` is a column of a body and a band. The pane clips; the body (the scroll region, no scrollbar) takes the room and is
-     * the only part that scrolls; the footer holds the pane's bottom edge, over a hairline.
+     * the only part that scrolls; the footer holds the pane's bottom edge, over a hairline (none in Core over a PinnedActionBar: core/look-surfaces.css).
      */
     .starci-core-pane[data-grammar-pane-footer="true"] {
         overflow: hidden;
@@ -4324,19 +4432,19 @@
     }
 
     /*
-     * A notice alone in a big pane stands in its middle (0.64.123): a growing band, scrolling or not, and a band that is the pane's only one. It fills
-     * the band, so its own stack is what is centred, and no app asks for it. `safe` keeps the first line in reach when the notice is taller than the pane.
+     * A notice that ends a pane stands in the middle of the room left in it: alone, under the pane's head, under tabs, in a band that grows, scrolls or does neither.
+     * It fills that room, so its own stack is what is centred, and no app asks for it. `safe` keeps the first line in reach when the notice is taller than the room.
      */
-    .starci-core-pane-section[data-grammar-pane-section-scroll="true"]:has(> .starci-core-pane-section-content > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"])) { display: flex; flex-direction: column; }
+    .starci-core-pane-section[data-grammar-pane-section-scroll="true"]:has(> .starci-core-pane-section-content > .starci-core-empty-notice:last-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"])) { display: flex; flex-direction: column; }
 
-    .starci-core-pane-section[data-grammar-pane-section-scroll="true"] > .starci-core-pane-section-content:has(> .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"])),
-    .starci-core-pane-section[data-grammar-pane-section-scroll="true"] > .starci-core-pane-section-content > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
-    .starci-core-pane-stack > .starci-core-pane-section:only-child:not([data-grammar-pane-section-grow="true"]):has(> .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"])),
-    .starci-core-pane-stack > .starci-core-pane-section:only-child:not([data-grammar-pane-section-grow="true"]) > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]) { flex: 1 0 auto; }
+    .starci-core-pane-section[data-grammar-pane-section-scroll="true"] > .starci-core-pane-section-content:has(> .starci-core-empty-notice:last-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"])),
+    .starci-core-pane-section[data-grammar-pane-section-scroll="true"] > .starci-core-pane-section-content > .starci-core-empty-notice:last-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
+    .starci-core-pane-stack > .starci-core-pane-section:last-child:not([data-grammar-pane-section-grow="true"]):has(> .starci-core-empty-notice:last-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"])),
+    .starci-core-pane-stack > .starci-core-pane-section:last-child > .starci-core-empty-notice:last-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]) { flex: 1 0 auto; }
 
-    .starci-core-pane-section[data-grammar-pane-section-grow="true"] > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
-    .starci-core-pane-section[data-grammar-pane-section-grow="true"] > .starci-core-pane-section-content > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
-    .starci-core-pane-stack > .starci-core-pane-section:only-child > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]) { justify-content: safe center; }
+    .starci-core-pane-section[data-grammar-pane-section-grow="true"] > .starci-core-empty-notice:last-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
+    .starci-core-pane-section[data-grammar-pane-section-grow="true"] > .starci-core-pane-section-content > .starci-core-empty-notice:last-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
+    .starci-core-pane-stack > .starci-core-pane-section:last-child > .starci-core-empty-notice:last-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]) { justify-content: safe center; }
 
     .starci-core-pane[data-grammar-pane-footer="true"] > .starci-core-pane-scroll {
         min-height: 0;
@@ -4373,9 +4481,12 @@
         gap: var(--grammar-row-gap);
         min-block-size: var(--_pane-head-size);
         /* the line counts inside the head height (0.64.55): a touch-size head ends on the same y as a PaneHeader head and a tab-strip head beside it */
-        padding-block: var(--grammar-pane-inset-block-start) calc(var(--grammar-pane-inset-block-start) - var(--grammar-hairline));
+        padding-block: var(--grammar-bar-inset-block) calc(var(--grammar-bar-inset-block) - var(--grammar-hairline));
         padding-inline: var(--grammar-pane-inset-inline);
     }
+
+    /* A head that draws nothing (a phone, where the bar above names the talk) keeps no band. */
+    .starci-core-chat-frame-header:empty { display: none; }
 
     .starci-core-chat-frame-thread {
         display: flex;
@@ -4406,6 +4517,10 @@
      */
     .starci-core-chat-frame-thread-content:is([data-grammar-chat-empty="true"], :has(> .starci-core-empty-notice:only-child)) {
         justify-content: center;
+    }
+
+    /* A lone notice stands in the middle of both axes; anything more (a list to start from) takes the width of the talk. */
+    .starci-core-chat-frame-thread-content:has(> :is(.starci-core-empty-notice, [data-component="EmptyNotice"]):only-child) {
         align-items: center;
     }
 
@@ -4420,8 +4535,8 @@
         display: flex;
         flex: none;
         flex-direction: column;
-        gap: var(--grammar-row-gap);
-        padding-block: var(--grammar-row-gap) var(--grammar-pane-inset-block-end-outer);
+        gap: var(--grammar-item-gap);
+        padding-block: var(--grammar-bar-inset-block) var(--grammar-pane-inset-block-end-outer);
         padding-inline: var(--grammar-pane-inset-inline);
     }
 
@@ -4447,7 +4562,6 @@
 
     .starci-core-chat-frame[data-grammar-chat-column="reading"] .starci-core-chat-frame-thread-content[data-grammar-chat-empty="true"]:not(:has(> :is(.starci-core-empty-notice, [data-component="EmptyNotice"]):only-child)) {
         justify-content: flex-start;
-        align-items: stretch;
     }
 
     /* In a pane the frame is the pane's whole content: the pane stands on the one white ground and its stack is bounded by it. */
@@ -4463,10 +4577,6 @@
         min-height: 0;
         flex-direction: column;
         overflow: hidden;
-    }
-
-    .starci-core-drawer .starci-core-chat-frame-header {
-        padding-block-start: var(--grammar-row-gap);
     }
 
     /*
@@ -4507,7 +4617,8 @@
         display: flex;
         min-width: 0;
         flex-direction: column;
-        gap: var(--grammar-inline-gap);
+        --_band-gap: var(--grammar-inline-gap);
+        gap: var(--_band-gap);
         padding-inline: var(--starci-core-pane-inset-inline-start) var(--starci-core-pane-inset-inline-end);
     }
 
@@ -4519,26 +4630,34 @@
         padding-block-end: var(--starci-core-pane-inset-block-end);
     }
 
-    .starci-core-pane-section[data-grammar-pane-section-gap="row"] { gap: var(--grammar-row-gap); }
-    .starci-core-pane-section[data-grammar-pane-section-gap="section"] { gap: var(--grammar-section-gap); }
+    .starci-core-pane-section[data-grammar-pane-section-gap="row"] { --_band-gap: var(--grammar-row-gap); }
+    .starci-core-pane-section[data-grammar-pane-section-gap="section"] { --_band-gap: var(--grammar-section-gap); }
+
+    /* A titled section begins a new subject, so it stands the section step under whatever is before it (a field, words, a section, the head), and tabs the row step under the head they belong to, whatever the band's own gap. What narrows the section (tabs, a search, a row of tools) keeps that gap. */
+    :is(.starci-core-pane-section, .starci-core-pane-section-content) > :not(.starci-core-tabs-frame, .starci-core-page-toolbar, .starci-core-search-field, [data-component="SearchField"]) + .starci-core-section:has(> .starci-core-section-header) { margin-block-start: calc(var(--grammar-section-gap) - var(--_band-gap)); }
+    .starci-core-pane-section > .starci-core-pane-header + .starci-core-tabs-frame,
+    :is(.starci-core-pane-section, .starci-core-pane-section-content) > .starci-core-tabs-frame:not([data-grammar-tabs-kind="filter"]) + .starci-core-section:has(> .starci-core-section-header) { margin-block-start: calc(var(--grammar-row-gap) - var(--_band-gap)); }
+
+    /* So does a band that opens with a titled section, under another band; a band that is only a head or ends in tabs keeps its own step. */
+    .starci-core-pane-stack > .starci-core-pane-section:not(header, [data-grammar-pane-head], :has(> :is(.starci-core-pane-header, .starci-core-tabs-frame, [data-component="Heading"]):last-child)) + .starci-core-pane-section:not(footer, [data-grammar-pane-section-rule="start"]):has(> .starci-core-section:first-child > .starci-core-section-header, > .starci-core-pane-section-content > .starci-core-section:first-child > .starci-core-section-header) { margin-block-start: calc(var(--grammar-section-gap) - var(--grammar-row-gap)); }
 
     /* rule="start": a hairline across the block-start edge of the band (R4-27, a pinned decision bar). */
     /* @grammar-owner: PaneSection */
 
     /*
-     * The composer band (a pinned footer or a band with a start rule: the suggestions row, then the input row): the row gap (12) stands
-     * between the divider and the first row and between the rows, so nothing is glued to the line.
+     * The composer band (a pinned footer or a band with a start rule: the suggestions row, then the input row): the bar inset (12) stands
+     * between the divider and the first row and the item gap (12) between the rows, so nothing is glued to the line.
      */
     .starci-core-pane-section:is(footer, [data-grammar-pane-section-rule="start"]) {
-        padding-block-start: var(--grammar-row-gap);
-        gap: var(--grammar-row-gap);
+        padding-block-start: var(--grammar-bar-inset-block);
+        --_band-gap: var(--grammar-item-gap);
     }
 
     /*
      * PaneSection self-owned host rules (A11-02, Law 7): PaneSection reads PaneHeadRowContext and PaneHostContext and stamps
      * data-grammar-pane-head and data-grammar-pane-host on itself instead of PaneGrid/Pane reaching into it.
      */
-    .starci-core-pane-section[data-grammar-pane-head="row"]:is(header, :has(> .starci-core-pane-header)):first-child:not(:has(> .starci-core-tabs-frame)) {
+    .starci-core-pane-section[data-grammar-pane-head="row"]:is(header, :has(> .starci-core-pane-header)):first-child:not(:has(> .starci-core-tabs-frame), :has(> .starci-core-pane-header ~ *)) {
         box-sizing: border-box;
         flex: none;
         justify-content: center;
@@ -4550,7 +4669,7 @@
         padding-block-start: 0;
     }
 
-    .starci-core-pane-section[data-grammar-pane-head="lone"]:is(header, :has(> .starci-core-pane-header)):first-child:not(:has(> .starci-core-tabs-frame)) {
+    .starci-core-pane-section[data-grammar-pane-head="lone"]:is(header, :has(> .starci-core-pane-header)):first-child:not(:has(> .starci-core-tabs-frame), :has(> .starci-core-pane-header ~ *)) {
         box-sizing: border-box;
         flex: none;
         justify-content: center;
@@ -4566,6 +4685,32 @@
         padding-block-start: 0;
     }
 
+    /*
+     * A STACKED HEAD: where no other pane stands beside it (`data-grammar-pane-head-size="own"`, written by PaneGrid), there is no line to keep level, so a head is
+     * as tall as what it holds and one inline step above and below: 60 with a back control, more only where its own words wrap.
+     */
+    .starci-core-pane[data-grammar-pane-head-size="own"] {
+        --_pane-head-size: auto;
+    }
+
+    .starci-core-pane[data-grammar-pane-head-size="own"] > .starci-core-pane-stack > .starci-core-pane-section[data-grammar-pane-head]:is(header, :has(> .starci-core-pane-header)):first-child:not(:has(> .starci-core-tabs-frame)),
+    .starci-core-pane[data-grammar-pane-head-size="own"] > .starci-core-pane-section[data-grammar-pane-host="pane-head-slot"] {
+        padding-block: var(--grammar-inline-gap);
+    }
+
+    .starci-core-pane[data-grammar-pane-head-size="own"] > .starci-core-pane-stack > .starci-core-pane-section:first-child:has(> .starci-core-tabs-frame:only-child:not([data-grammar-tabs-variant="primary"])) {
+        padding-block-start: var(--grammar-inline-gap);
+    }
+
+    /* A head that carries more under its title (tabs) keeps the bar inset over the title too, so the titles of the panes side by side stand on one line whatever inset each pane has. */
+    .starci-core-pane-stack > .starci-core-pane-section:first-child:has(> .starci-core-pane-header:first-child ~ *) {
+        padding-block-start: var(--grammar-bar-inset-block);
+    }
+
+    .starci-core-pane[data-grammar-pane-head-size="own"] > .starci-core-pane-stack > .starci-core-pane-section:first-child:has(> .starci-core-pane-header:first-child ~ *) {
+        padding-block-start: var(--grammar-inline-gap);
+    }
+
     .starci-core-pane-section[data-grammar-pane-host^="pane-head-slot"] {
         position: sticky;
         z-index: 2;
@@ -4579,7 +4724,7 @@
     .starci-core-pane-section:is([data-grammar-pane-host="pane-head-slot-tabs"], [data-grammar-pane-host="pane-head-slot-filter"]) {
         justify-content: flex-start;
         block-size: auto;
-        padding-block: var(--starci-core-pane-inset-block-start) 0;
+        padding-block: var(--grammar-bar-inset-block) 0;
     }
 
     .starci-core-pane-section[data-grammar-pane-host="pane-head-slot-filter"] {
@@ -4632,7 +4777,17 @@
         min-width: 0;
         min-height: var(--grammar-touch-size);
         align-items: center;
-        gap: var(--grammar-row-gap);
+        /* the mark, the words and the commands are one row: its own parts, never the parts of a group */
+        gap: var(--grammar-mark-gap);
+    }
+
+    /* The way back, the mark and the words are one unit that gives way first; the commands stand beside it. */
+    .starci-core-pane-header-lead {
+        display: flex;
+        min-width: 0;
+        flex: 1 1 0%;
+        align-items: center;
+        gap: var(--grammar-mark-gap);
     }
 
     .starci-core-pane-header-back,
@@ -4646,13 +4801,16 @@
     .starci-core-pane-header-actions { gap: var(--grammar-inline-gap); margin-inline-start: auto; }
 
     /*
-     * The secondary commands (0.64.66, `secondary`): Buttons while the head is 36rem or wider, ONE "..." icon button (its menu holds the same commands) below it.
+     * The secondary commands (`secondary`): Buttons while the head is 36rem or wider, those that destroy behind the "..." after them; ONE "..." icon button that holds them all below it.
      * The head keeps one primary action; nothing queues up past a phone's edge.
      */
     .starci-core-pane-header-secondary { display: inline-flex; flex: none; align-items: center; gap: var(--grammar-inline-gap); }
     .starci-core-pane-header-secondary[data-grammar-pane-header-secondary="menu"] { display: none; }
 
     .starci-core-pane-header-primary { display: inline-flex; flex: none; align-items: center; gap: var(--grammar-inline-gap); }
+
+    /* A `link` Button paints no box, so its words, not its clear padding, stand on the head's end edge. */
+    .starci-core-pane-header-actions > .starci-core-pane-header-primary:last-child > .starci-core-button[data-grammar-variant="link"]:last-child { margin-inline-end: calc(-1 * var(--grammar-control-padding-inline-md)); }
 
     @container (max-width: 36rem) {
         .starci-core-pane-header-secondary[data-grammar-pane-header-secondary="buttons"] { display: none; }
@@ -4666,24 +4824,25 @@
         .starci-core-pane-header-actions:has(> .starci-core-pane-header-primary [data-component="Button"]) { display: contents; }
 
         .starci-core-pane-header-primary:has([data-component="Button"]) {
+            flex-grow: 1;
             flex-basis: 100%;
             order: 1;
         }
 
+        /* Two commands or more on that line stand at both ends of it: the first at the start, the others at the end; one alone starts it. */
+        .starci-core-pane-header-primary:has([data-component="Button"]) > .starci-core-cluster:only-child { flex: 1 1 auto; }
+        .starci-core-pane-header-primary:has([data-component="Button"]) > :first-child:not(:only-child),
+        .starci-core-pane-header-primary:has([data-component="Button"]) > .starci-core-cluster:only-child > :first-child:not(:only-child) { margin-inline-end: auto; }
+
         /*
-         * A head of words and that Button alone: the Button stays on the title's row while the words fit whole beside it, and only then drops. With a back control, a
-         * mark or icon buttons the row is theirs and the title's, so there it always drops.
+         * The Button stays on the title's row while the title fits whole beside it, with a back control and a mark or without, and only then drops: the supporting line counts for
+         * nothing there, for it wraps. Beside icon buttons ("...", close) the row is theirs and the title's, so there it always drops. The words outgrow the commands on a shared row, so the
+         * commands spread only on a line of their own.
          */
-        .starci-core-pane-header-copy:first-child:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary:only-child [data-component="Button"]) { flex-basis: auto; }
-        .starci-core-pane-header-copy:first-child + .starci-core-pane-header-actions > .starci-core-pane-header-primary:only-child:has([data-component="Button"]) { flex-basis: auto; }
-
-        /* the title and the description are one line each, ended in an ellipsis */
-        /* @grammar-owner: Text */
-
-        [data-component="Text"][data-grammar-in-pane-header] {
-            min-width: 0;
-            overflow: hidden;
-        }
+        .starci-core-pane-header-lead:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary:only-child [data-component="Button"]) { flex: 9999 1 auto; }
+        .starci-core-pane-header-lead + .starci-core-pane-header-actions > .starci-core-pane-header-primary:only-child:has([data-component="Button"]) { flex-basis: auto; }
+        /* Words with no box have no start edge to line up with the title, so on either row they end the head. */
+        .starci-core-pane-header-primary:has(> .starci-core-button[data-grammar-variant="link"]:only-child) { justify-content: flex-end; }
     }
 
     /* The head opener of a drawer pane (`drawerOpener`): shown only where the pane's area is not arranged. */
@@ -4698,9 +4857,13 @@
         min-width: 0;
         flex: 1 1 0%;
         flex-direction: column;
-        gap: 0;
+        /* the name and its supporting line are one reading cluster (contexts/ui/structure/space/heading-gap.yaml) */
+        gap: var(--grammar-identity-gap);
         /* the description wraps inside the head (0.64.66): a long run (an address, host:port) breaks rather than pass the head's edge, and the head grows with its lines */
     }
+
+    /* The supporting lines take the width the title leaves them and never ask for more of their own. */
+    .starci-core-pane-header-copy > :is([data-component="Text"], .starci-core-pane-header-meta) { inline-size: 0; min-inline-size: 100%; }
 
     .starci-core-pane-header-title-line {
         display: flex;
@@ -4753,12 +4916,9 @@
         display: flex;
         min-width: 0;
         flex-direction: column;
-        gap: var(--grammar-inline-gap);
+        gap: var(--_band-gap);
         padding-inline: var(--starci-core-pane-inset-inline-start) var(--starci-core-pane-inset-inline-end);
     }
-
-    .starci-core-pane-section[data-grammar-pane-section-gap="row"] > .starci-core-pane-section-content { gap: var(--grammar-row-gap); }
-    .starci-core-pane-section[data-grammar-pane-section-gap="section"] > .starci-core-pane-section-content { gap: var(--grammar-section-gap); }
 
     .starci-core-pane-stack > .starci-core-pane-section:first-child > .starci-core-pane-section-content {
         padding-block-start: var(--starci-core-pane-inset-block-start);
@@ -4780,10 +4940,10 @@
     }
 
     /*
-     * 0.37.14 (PANE-GRID-STACKED): below the stacking breakpoint (the grid's own width under 48rem; the grid writes `data-grammar-pane-stacked="grow"` on itself when none of its panes is a chat thread or has a footer) the panes of a grid
+     * 0.37.14 (PANE-GRID-STACKED): below the stacking breakpoint (the grid's own width under 48rem; the grid writes `data-grammar-pane-stacked="grow"` on itself when none of its panes is a chat thread, or has a footer while it stands alone) the panes of a grid
      * stop owning their height and their scroll: the grid, its tracks and its panes grow with their content (rows auto, nothing clipped), the page fill becomes a floor instead
      * of a height, and the page (or the shell's primary region) scrolls ONCE. The aside is the first block of the well, as the app's `base` areas order it. A grid that holds a
-     * chat thread (a scrolling PaneSection) or a pane footer keeps its bounded height: only those scroll inside their pane.
+     * chat thread (a scrolling PaneSection), or a pane footer with no pane stacked over or under it, keeps its bounded height: only those scroll inside their pane.
      */
     .starci-core-pane-grid[data-grammar-pane-stacked="grow"] {
         height: auto;
@@ -4803,8 +4963,15 @@
 
     /* A `Pane scroll` stacked (0.37.21) is no scroll owner: its body grows with its content, so the rows of the stack are their content's height, never an equal share. */
     .starci-core-pane-grid[data-grammar-pane-stacked="grow"] .starci-core-pane-scroll {
-        flex: none;
+        flex: 1 0 auto;
         overflow: visible;
+    }
+
+    /* The foot of a stacked pane stands at the foot of the screen while its pane is read, and comes to rest at that pane's end, above the next one. */
+    .starci-core-pane-grid[data-grammar-pane-stacked="grow"] .starci-core-pane-footer {
+        position: sticky;
+        z-index: 2;
+        inset-block-end: 0;
     }
 
     .starci-core-page-fill:has(.starci-core-pane-grid[data-grammar-pane-stacked="grow"]) {
@@ -4819,12 +4986,19 @@
     }
 
     .starci-core-pane-scroll {
+        display: flex;
         min-height: 0;
         min-width: 0;
         flex: 1;
+        flex-direction: column;
         overflow-y: auto;
         overscroll-behavior: contain;
         scroll-behavior: smooth;
+    }
+
+    /* The stack is at least the pane's height, so what fills a pane (a notice, a growing band) has a height to fill. */
+    .starci-core-pane-scroll > .starci-core-pane-stack {
+        flex: 1 0 auto;
     }
     /* @grammar-owner: Pane, PaneDrawerOpener, PaneGrid */
 
@@ -5023,7 +5197,7 @@
         }
 
         /* The app drew no bar here (an open chat room hands the phone's foot to its composer): no line, no ground, no room. */
-        .starci-core-workspace-shell-compact-navigation:empty { display: none; }
+        .starci-core-workspace-shell-compact-navigation:is(:empty, :has(> :only-child:empty), :has(> .starci-core-bottom-nav > .starci-core-bottom-nav-list:empty)) { display: none; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -5123,8 +5297,8 @@
         grid-auto-flow: column;
         grid-auto-columns: minmax(16rem, 1fr);
         align-items: start;
-        /* Each column is a gray lane (2026-12-02); the columns still stand a section step apart. */
-        gap: var(--grammar-section-gap);
+        /* Each column is a gray lane (2026-12-02); the columns stand the card gap apart. */
+        gap: var(--grammar-row-gap);
     }
 
     .starci-core-board-column {
@@ -5141,17 +5315,17 @@
     .starci-core-board-column {
         display: flex;
         flex-direction: column;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-item-gap);
         padding: var(--grammar-inline-gap);
     }
     .starci-core-board-column-head { display: flex; align-items: center; gap: var(--grammar-inline-gap); padding-inline: var(--grammar-inline-gap); }
     /* What the stage comes to, right under its name. */
     .starci-core-board-column-fact { margin: 0; padding-inline: var(--grammar-inline-gap); }
-    .starci-core-board-column-head + .starci-core-board-column-fact { margin-block-start: calc(-1 * var(--grammar-row-gap)); }
+    .starci-core-board-column-head + .starci-core-board-column-fact { margin-block-start: calc(-1 * var(--grammar-item-gap)); }
     /* Proximity: the column spaces its head and its cards by 12, so the cards, peers inside it, stand 8 apart (12 before 0.27).
-       The columns stand 24 apart: on the one white ground the wider gap, not a tinted ground, tells them apart. */
+       The columns stand the card gap (24 from 48rem) apart: on the one white ground the wider gap, not a tinted ground, tells them apart. */
     .starci-core-board-cards { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); margin: 0; padding: 0; list-style: none; container: starci-core-surface / inline-size; }
-    /* Board card (BoardCardContext, Law 7): ListRow owns its own card face (surface ground, card radius, 1px `--border` edge, card padding, no shadow) when inside a Board column or BoardCardGhost. */
+    /* Board card (BoardCardContext, Law 7): ListRow owns its own card face (surface ground, item corner, 1px `--border` edge, card padding, no shadow) when inside a Board column or BoardCardGhost. */
     /* @grammar-owner: ListRow */
     .starci-core-list-row[data-grammar-board-card] {
         --_row-inset: var(--grammar-card-padding-block) var(--grammar-card-padding-inline);
@@ -5377,7 +5551,7 @@
         max-width: 100%;
         overflow: hidden;
     }
-    .starci-core-schedule-empty { padding-block-start: var(--grammar-row-gap); }
+    .starci-core-schedule-empty { padding-block-start: var(--grammar-row-inset-block); }
 
     @container starci-core-schedule (max-width: 47.999rem) {
         .starci-core-schedule-table,
@@ -5465,7 +5639,7 @@
     .starci-core-select .select__value { min-width: 0; overflow: hidden; }
     .starci-core-select:is([data-grammar-select-appearance="pill"], [data-grammar-select-appearance="compact"]) .select__value { min-width: 0; overflow: hidden; }
 
-    .starci-core-disclosure-trigger > .starci-core-accordion-step { margin-inline-end: var(--grammar-row-gap); }
+    .starci-core-disclosure-trigger > .starci-core-accordion-step { margin-inline-end: var(--grammar-mark-gap); }
 
     /* --- Empty notice --- */
     .starci-core-empty-notice {
@@ -5486,7 +5660,7 @@
 
     /* Inside a Section, the empty notice sits directly on the page ground with section block padding. */
     .starci-core-empty-notice[data-grammar-in-section="true"]:not([data-grammar-error-layout]) {
-        padding-block: var(--grammar-section-gap);
+        padding-block: var(--grammar-inset-open);
     }
 
     /* The notice's words: the title (what happened or what is missing) over its one muted supporting line. */
@@ -5498,6 +5672,15 @@
         gap: var(--grammar-identity-gap);
     }
 
+    /* The code of a failure and its copy button, one quiet line. */
+    .starci-core-notice-code {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: var(--grammar-identity-gap);
+        overflow-wrap: anywhere;
+    }
+
     /*
      * A failed read in a pane's own band: a soft danger band across the band (mark, copy, retry in one row), the title in
      * the danger pair's foreground, so the failure sits where the data would have been and never reads as the empty notice.
@@ -5505,7 +5688,7 @@
     .starci-core-empty-notice:is([data-grammar-error-layout="band"], [data-grammar-error-layout="row"]) {
         flex-flow: row wrap;
         align-items: flex-start;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-mark-gap);
         padding: var(--grammar-inset-nested);
     }
 
@@ -5623,7 +5806,7 @@
     .starci-core-cluster[data-grammar-justify="center"] { justify-content: center; }
     .starci-core-cluster[data-grammar-justify="between"] { justify-content: space-between; }
 
-    /* A heading over a grid of cards sits 12 above it, further than the cards are from each other: every Section's own
+    /* A heading over a grid of cards sits 16 above it, further than the cards are from each other: every Section's own
        gap since 0.27, so no override is left here. */
     .starci-core-grid {
         --_grid-gap: var(--grammar-card-gap);
@@ -5632,7 +5815,7 @@
     }
 
     .starci-core-grid[data-grammar-grid-kind="cards"] {
-        /* Cards are siblings of one row: the card gap (12 on a phone, 24 from 48rem) between them, and every card stretches to the height of the tallest (0.37.3). */
+        /* Cards are siblings of one row: the card gap (16 on a phone and in a pane, 24 from 48rem) between them, and every card stretches to the height of the tallest (0.37.3). */
         --_grid-gap: var(--grammar-card-gap);
         --_grid-min: 16rem;
         display: grid;
@@ -5694,6 +5877,9 @@
     }
 
     .starci-core-grid-regions > [data-grammar-grid-slot] > * { flex: 1 1 auto; min-block-size: 0; }
+
+    /* The rows of a pane have no edge of their own, so without a title over them the words of the first one start on the line of what stands beside it. */
+    .starci-core-pane:not([data-grammar-pane-ground="page"]) .starci-core-grid-regions > [data-grammar-grid-slot] > .starci-core-section > .starci-core-section-list:first-child { margin-block-start: calc(-1 * var(--grammar-nav-item-padding-block)); }
 
     /* Independent working regions answer the wide workspace viewport, as its page chrome does. */
     @media (min-width: 80rem) {
@@ -5772,7 +5958,7 @@
     }
 
     .starci-core-nav-landmark[data-grammar-nav-layout="bar"] {
-        gap: var(--grammar-section-gap);
+        gap: calc(2 * var(--grammar-item-gap));
     }
 
     .starci-core-nav-landmark { --_scroll-fade-size: 0px; }
@@ -5841,7 +6027,16 @@
         display: flex;
         min-width: 0;
         flex-direction: column;
-        padding: var(--grammar-inset) var(--grammar-inset) calc(var(--grammar-inset) + env(safe-area-inset-bottom, 0px));
+        --_bar-foot: var(--grammar-inset);
+        padding: var(--grammar-inset) var(--grammar-inset) calc(var(--_bar-foot) + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* The foot of a pane: the bar stands on the pane's own inset, a row step under what scrolls. */
+    .starci-core-pinned-action-bar[data-grammar-pane-host="pane-footer"] {
+        --_bar-foot: var(--starci-core-pane-inset-block-end);
+        position: relative;
+        padding-block-start: var(--grammar-row-gap);
+        padding-inline: var(--starci-core-pane-inset-inline-start) var(--starci-core-pane-inset-inline-end);
     }
 
     /* A summary bar lays the summary beside its actions and lets the actions drop below it when they do not fit. */
@@ -5874,6 +6069,16 @@
         align-items: center;
         justify-content: flex-end;
         gap: 0.5rem;
+        /* at the end of its line, beside the summary or under it */
+        margin-inline-start: auto;
+    }
+
+    /* Three actions on a phone: the summary keeps a line of its own, the three share the next one and the main action, the last, takes what the quiet ones leave. */
+    @media (max-width: 30rem) {
+        .starci-core-pinned-action-bar-summary:has(+ .starci-core-pinned-action-bar-actions > :nth-child(3)),
+        .starci-core-pinned-action-bar-actions:has(> :nth-child(3)) { flex: 1 1 100%; }
+
+        .starci-core-pinned-action-bar-actions:has(> :nth-child(3)) > :last-child { flex: 1 1 auto; }
     }
 
     @media (min-width: 48rem) {
@@ -6296,6 +6501,8 @@
         content: "";
         animation: starci-core-spin var(--grammar-loop-spin) var(--grammar-loop-easing) infinite;
     }
+    /* The entry the reader is at, not something running: the dot in its plate, no arc. */
+    [data-grammar-timeline-still] .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"][data-grammar-mark-state="running"]::before { content: none; }
 
     .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"][data-grammar-mark-state="running"] .starci-core-icon-tile-dot {
         inline-size: 0.5rem;
@@ -6370,9 +6577,14 @@
     .starci-core-inline-status {
         display: inline-flex;
         min-width: 0;
-        align-items: center;
+        max-inline-size: 100%;
+        align-items: flex-start;
         gap: var(--grammar-identity-gap);
     }
+
+    /* The words are one text that breaks under itself; the time goes on after the last word and falls whole to the next line. */
+    .starci-core-inline-status-words { align-self: first baseline; min-width: 0; overflow-wrap: break-word; }
+    .starci-core-inline-status-meta { display: inline-block; max-inline-size: 100%; }
 
     /*
      * The run-state glyph (0.64.19): a Heroicons outline glyph at 16 beside its words, at 20 inside a
@@ -6380,15 +6592,18 @@
      * reduced motion).
      */
     .starci-core-inline-status .starci-core-inline-status-glyph {
+        --_glyph: var(--grammar-icon-control);
+
         flex: none;
-        width: var(--grammar-icon-control);
-        height: var(--grammar-icon-control);
+        width: var(--_glyph);
+        height: var(--_glyph);
+        /* On the middle of the first line, at any size of the text. */
+        margin-block: calc((1lh - var(--_glyph)) / 2);
     }
 
     /* A status chip keeps one glyph size wherever it stands. */
     .starci-core-list-row .starci-core-inline-status:not([data-component="Badge"], [data-component="Badge"] *) .starci-core-inline-status-glyph {
-        width: var(--grammar-icon-row);
-        height: var(--grammar-icon-row);
+        --_glyph: var(--grammar-icon-row);
     }
     /* In a 12px line (a caption, a group label, a badge, code) or inside a Badge chip, the mark takes that line's size. */
     .starci-core-inline-status[data-loading="true"] { inline-size: 6rem; }
@@ -7414,14 +7629,14 @@
     }
 
     /*
-     * The composer row (0.52.0): the box, then the send action as its own commit Button the row gap (12px) after it, level with the
+     * The composer row (0.52.0): the box, then the send action as its own commit Button the item gap (12px) after it, level with the
      * box's bottom so it stays beside the last line as the box grows. From 48rem the Button shows the send glyph and its words; below it is
      * the round icon button named by the same words.
      */
     .starci-core-textarea-anchor[data-grammar-composer-row="true"] {
         display: flex;
         align-items: flex-end;
-        gap: var(--grammar-row-gap);
+        gap: var(--grammar-item-gap);
     }
 
     .starci-core-textarea-anchor[data-grammar-composer-row="true"] > .starci-core-textarea-box { flex: 1 1 auto; }
@@ -7981,14 +8196,10 @@
         line-height: var(--grammar-type-title-section-line) !important;
     }
 
+    /* A title is read whole, and one word longer than its line breaks. */
     .starci-core-section-title-text{
-        text-overflow: ellipsis !important;
-        white-space: nowrap !important;
-    }
-
-    /* A phone has no other place to read a heading, so a sentence title wraps there. */
-    @media (max-width: 29.999rem) {
-        .starci-core-section-title-text{ white-space: normal !important; }
+        overflow-wrap: anywhere !important;
+        white-space: normal !important;
     }
 
     .starci-core-media-caption{
@@ -9103,12 +9314,12 @@
     .starci-core-pane-section[data-grammar-pane-section-rule="start"]{ border-block-start: 1px solid var(--separator) !important;
     }
 
-    .starci-core-pane-section[data-grammar-pane-head="row"]:is(header, :has(> .starci-core-pane-header)):first-child:not(:has(> .starci-core-tabs-frame)){
+    .starci-core-pane-section[data-grammar-pane-head="row"]:is(header, :has(> .starci-core-pane-header)):first-child:not(:has(> .starci-core-tabs-frame), :has(> .starci-core-pane-header ~ *)){
         border-block-end: 0 !important;
         background: var(--surface) !important;
     }
 
-    .starci-core-pane-section[data-grammar-pane-head="lone"]:is(header, :has(> .starci-core-pane-header)):first-child:not(:has(> .starci-core-tabs-frame)){
+    .starci-core-pane-section[data-grammar-pane-head="lone"]:is(header, :has(> .starci-core-pane-header)):first-child:not(:has(> .starci-core-tabs-frame), :has(> .starci-core-pane-header ~ *)){
         border-block-end: 1px solid var(--separator) !important;
         background: var(--surface) !important;
     }
@@ -9136,9 +9347,9 @@
         }
         /* @grammar-owner: Text */
 
+        /* The supporting line is a sentence: it wraps, and a long run (an address) breaks rather than pass the edge. */
         [data-component="Text"][data-grammar-in-pane-header]{
-            text-overflow: ellipsis !important;
-            white-space: nowrap !important;
+            overflow-wrap: anywhere !important;
         }
     }
 
@@ -9227,7 +9438,8 @@
 
     .starci-core-list-row[data-grammar-board-card]{
         border: 1px solid var(--border) !important;
-        border-radius: var(--grammar-radius-surface) !important;
+        /* Concentric to its lane: the lane's corner less the inset between them. */
+        border-radius: var(--grammar-radius-item) !important;
         background: var(--surface) !important;
         color: var(--surface-foreground) !important;
     }
@@ -9300,19 +9512,19 @@
     }
     /* @grammar-owner: ListRow */
 
-    [data-grammar-row-more-host="true"] .starci-core-row-more{
+    [data-grammar-row-more-host="true"] .starci-core-row-more.starci-core-row-more{
         opacity: 0 !important;
     }
 
-    [data-grammar-row-more-host="true"]:is(:hover, :focus-within, [data-selected="true"], [data-menu-open="true"], [data-grammar-current="true"]) .starci-core-row-more,
-    [data-grammar-row-more-host="true"] .starci-core-row-more:is([aria-expanded="true"], :focus-visible, [data-focus-visible="true"]){
+    [data-grammar-row-more-host="true"]:is(:hover, :focus-within, [data-selected="true"], [data-menu-open="true"], [data-grammar-current="true"]) .starci-core-row-more.starci-core-row-more,
+    [data-grammar-row-more-host="true"] .starci-core-row-more.starci-core-row-more:is([aria-expanded="true"], :focus-visible, [data-focus-visible="true"]){
         opacity: 1 !important;
     }
 
     @media (hover: none){
         /* @grammar-owner: ListRow */
 
-        [data-grammar-row-more-host="true"] .starci-core-row-more{ opacity: 1 !important;
+        [data-grammar-row-more-host="true"] .starci-core-row-more.starci-core-row-more{ opacity: 1 !important;
         }
     }
 
@@ -9331,7 +9543,7 @@
 
     .starci-core-board-slot{
         border: 1.5px dashed var(--accent) !important;
-        border-radius: var(--grammar-radius-surface) !important;
+        border-radius: var(--grammar-radius-item) !important;
         background: var(--surface) !important;
         text-align: center !important;
     }
@@ -9636,9 +9848,9 @@
     .starci-core-status-glyph :where(path, circle, line, polyline, polygon, rect, ellipse){
         stroke-width: 1.5 !important;
     }
-    /* @grammar-owner: Badge, Text, InlineStatus, Sidebar, ListRow */
+    /* @grammar-owner: Badge, Text, InlineStatus, Sidebar */
 
-    :is(.starci-core-text:has(> .starci-core-icon), .starci-core-inline-status, [data-component="Badge"]:has(.starci-core-icon, .starci-core-inline-status-glyph), [data-grammar-menu-item]:has(.starci-core-icon), .starci-core-sidebar-item:has(.starci-core-icon), .starci-core-sidebar-item:has(.starci-core-icon) .starci-core-sidebar-item-label, .starci-core-list-row:has(> .starci-core-list-row-leading .starci-core-icon) .starci-core-list-row-name){
+    :is(.starci-core-text:has(> .starci-core-icon), .starci-core-inline-status, [data-component="Badge"]:has(.starci-core-icon, .starci-core-inline-status-glyph), [data-grammar-menu-item]:has(.starci-core-icon), .starci-core-sidebar-item:has(.starci-core-icon), .starci-core-sidebar-item:has(.starci-core-icon) .starci-core-sidebar-item-label){
         font-weight: var(--grammar-weight-regular) !important;
     }
     /* @grammar-owner: Select */
@@ -9912,7 +10124,11 @@
         font-size: var(--grammar-type-label-item-size) !important;
         font-weight: var(--grammar-weight-regular) !important;
         line-height: var(--grammar-type-label-item-line) !important;
-        white-space: nowrap !important;
+        /* A place as wide as its words (a table cell, the end of a wide row, a head) says so through the property; a chip and a mark on an edge are one line. */
+        white-space: var(--starci-core-status-lines, normal) !important;
+    }
+
+    .starci-core-inline-status:is([data-grammar-in-chip], [data-grammar-on-edge]){ white-space: nowrap !important;
     }
 
     .starci-core-inline-status[data-tone="success"]{ color: var(--starci-core-soft-ink, var(--success)) !important;
@@ -10917,15 +11133,22 @@
 @layer starci-grammar-common {
     /* KEY-VALUE ROWS (0.37.5): `Section kind="list" layout="keyValue"`. The key (title) is muted, the value is normal text at the end; a narrow card wraps the value under the key. */
     /* @grammar-owner: ListRow */
+    /* The value takes its own width and stands at the row's end; the words take the rest, so they wrap only when the row is full. */
     .starci-core-list-row-value {
         min-width: 0;
+        flex: 0 1 auto;
+        margin-inline-start: auto;
+    }
+
+    [data-grammar-list-layout="keyValue"] > .starci-core-list-row > .starci-core-list-row-value {
         flex: 1 1 auto;
+        margin-inline-start: 0;
     }
 
     [data-grammar-list-layout="keyValue"] > .starci-core-list-row {
         flex-wrap: wrap;
         align-items: baseline;
-        column-gap: var(--grammar-row-gap);
+        column-gap: var(--grammar-item-gap);
     }
 
     [data-grammar-list-layout="keyValue"] > .starci-core-list-row > .starci-core-list-row-copy {

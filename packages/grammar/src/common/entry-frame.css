@@ -26,7 +26,7 @@
 
     .starci-core-entry-intro {
         max-inline-size: var(--grammar-entry-intro-measure);
-        padding: var(--grammar-region-gap);
+        padding: var(--grammar-inset-wide);
     }
 
     .starci-core-entry-task {
@@ -34,7 +34,7 @@
         min-inline-size: 0;
         min-block-size: 100dvh;
         flex-direction: column;
-        padding: var(--grammar-section-gap);
+        padding: var(--grammar-inset-open);
     }
 
     .starci-core-entry-tools {
@@ -50,7 +50,7 @@
         align-items: center;
         justify-content: center;
         gap: var(--grammar-section-gap);
-        padding-block: var(--grammar-region-gap);
+        padding-block: var(--grammar-inset-wide);
     }
 
     .starci-core-entry-identity,
@@ -87,6 +87,6 @@
         .starci-core-entry-frame[data-grammar-entry-layout="split"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .starci-core-entry-frame[data-grammar-entry-layout="split"] .starci-core-entry-context { display: flex; }
         .starci-core-entry-identity { display: none; }
-        .starci-core-entry-task { padding: var(--grammar-region-gap); }
+        .starci-core-entry-task { padding: var(--grammar-inset-wide); }
     }
 }

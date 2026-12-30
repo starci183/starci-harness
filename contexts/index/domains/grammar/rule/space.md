@@ -7,7 +7,7 @@
 - How wide is a divider? `contexts/grammar/rule/space/space.divider.yaml`
 - Where do the boxes of one container start? `contexts/grammar/rule/space/space.edge.yaml`
 - What is a gap role named after? `contexts/grammar/rule/space/space.gap-name.yaml`
-- Where may the 16 step stand? `contexts/grammar/rule/space/space.inset-step.yaml`
+- What is each step of the scale for? `contexts/grammar/rule/space/space.inset-step.yaml`
 - Which inset does a box take? `contexts/grammar/rule/space/space.inset.yaml`
 - Where may the Grammar write a margin? `contexts/grammar/rule/space/space.margin.yaml`
 - Which inset has a Page inside a bounded frame? `contexts/grammar/rule/space/space.page-container.yaml`

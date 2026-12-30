@@ -32,7 +32,7 @@ const Picker = ({ isLoading = false, noSlots = false }: { readonly isLoading?: b
     const [date, setDate] = useState<DateValue>(parseDate("2026-11-05"))
     const [time, setTime] = useState("14:00")
     return (
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--grammar-section-gap, 1.5rem)", maxWidth: 360 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "var(--grammar-section-gap, 2rem)", maxWidth: 360 }}>
             <G.Calendar
                 label="Appointment date"
                 previousLabel="Previous month"
@@ -81,7 +81,7 @@ const requests = [
 const FilterTabs = ({ initial, width }: { readonly initial: string; readonly width?: number }) => {
     const [selected, setSelected] = useState(initial)
     return (
-        <div style={{ ...(width === undefined ? {} : { width }), display: "flex", flexDirection: "column", gap: "var(--grammar-row-gap, 0.75rem)" }}>
+        <div style={{ ...(width === undefined ? {} : { width }), display: "flex", flexDirection: "column", gap: "var(--grammar-row-gap, 1rem)" }}>
             <G.SearchField label="Search the list" isLabelHidden placeholder="Search" />
             <G.Tabs
                 label="Status"
@@ -113,14 +113,14 @@ export const BookingCardFill: Story = {
     render: () => (
         <Matrix maxWidth={560}>
             <State label="Calendar width=fill in a 520px card (the month spans the card), weekdays multiple, submit fill-narrow" direction="column">
-                <div style={{ display: "flex", flexDirection: "column", gap: "var(--grammar-section-gap, 1.5rem)", inlineSize: "100%" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: "var(--grammar-section-gap, 2rem)", inlineSize: "100%" }}>
                     <G.Calendar label="Appointment date" previousLabel="Previous month" nextLabel="Next month" width="fill" defaultValue={parseDate("2026-11-05")} />
                     <G.CheckboxGroup label="Repeat on" orientation="horizontal" options={weekdays} defaultValue={["Mon", "Wed"]} />
                     <G.Button variant="primary" width="fill-narrow">Book this time</G.Button>
                 </div>
             </State>
             <State label="The same, loading" direction="column">
-                <div style={{ display: "flex", flexDirection: "column", gap: "var(--grammar-section-gap, 1.5rem)", inlineSize: "100%" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: "var(--grammar-section-gap, 2rem)", inlineSize: "100%" }}>
                     <G.Calendar label="Appointment date" previousLabel="Previous month" nextLabel="Next month" width="fill" isLoading />
                     <G.CheckboxGroup label="Repeat on" orientation="horizontal" options={weekdays} isLoading />
                     <G.Button variant="primary" width="fill-narrow" isLoading>Book this time</G.Button>

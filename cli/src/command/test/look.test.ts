@@ -1,7 +1,10 @@
 // starci test look (contexts/media/ui-change/look-on-dev.yaml): the declaration it reads, the shots it plans, the cookies it hands the browser and the index it writes.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { testLookVerb, lookEnvOf, lookIndex, lookPlan, lookStamp, sessionCookies, shotFile, signedOut, widthsOf } from "./look.js"
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { dirname, join } from "node:path"
+import { lookFileOf, testLookVerb, lookEnvOf, lookIndex, lookPlan, lookStamp, sessionCookies, shotFile, signedOut, widthsOf } from "./look.js"
 
 const declared = {
     schema: "starci/app-look",
@@ -21,14 +24,27 @@ void test("the verb is starci test look with the flags its usage names", () => {
     assert.equal(testLookVerb.flags.paths.required, true)
 })
 
-void test("an environment is read from gallery/look.json; a missing file, environment or field is refused by code", () => {
+void test("an environment is read from fe/gallery/look.json; a missing file, environment or field is refused by code", () => {
     const settings = lookEnvOf(JSON.stringify(declared), "dev/app")
     assert.equal(settings.web, "https://app-dev.example.org")
     assert.equal(settings.signIn.password.key, "SEED_MEMBER_PASSWORD")
-    assert.throws(() => lookEnvOf(null, "dev/app"), /LOOK_NOT_DECLARED|gallery\/look\.json is missing/u)
+    assert.throws(() => lookEnvOf(null, "dev/app"), /LOOK_NOT_DECLARED|fe\/gallery\/look\.json is missing/u)
     assert.throws(() => lookEnvOf(JSON.stringify(declared), "prod"), /declares no environment prod \(it declares dev\/app\)/u)
     assert.throws(() => lookEnvOf("{", "dev/app"), /is not JSON/u)
     assert.throws(() => lookEnvOf(JSON.stringify({ ...declared, envs: { "dev/app": { ...declared.envs["dev/app"], password: "x" } } }), "dev/app"), /envs\.dev\/app/u)
+})
+
+void test("the declaration is fe/gallery/look.json; a gallery of screens keeps it at its root", () => {
+    const root = mkdtempSync(join(tmpdir(), "starci-look-"))
+    const put = (file: string): void => {
+        mkdirSync(dirname(join(root, file)), { recursive: true })
+        writeFileSync(join(root, file), "{}")
+    }
+    assert.equal(lookFileOf(root), "fe/gallery/look.json")
+    put("gallery/look.json")
+    assert.equal(lookFileOf(root), "gallery/look.json")
+    put("fe/gallery/look.json")
+    assert.equal(lookFileOf(root), "fe/gallery/look.json")
 })
 
 void test("widths default to 1440 and 390 and take comma-separated or repeated values", () => {

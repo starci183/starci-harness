@@ -1,0 +1,17 @@
+{
+  "confirm": {
+    "mock": {
+      "Tasks": {
+        "$shared": "tasks"
+      }
+    },
+    "actions": [
+      {
+        "click": "[aria-label=\"Thao tác với “Confirm delivery for Friday morning”\"]"
+      },
+      {
+        "click": "text=\"Xóa\""
+      }
+    ]
+  }
+}

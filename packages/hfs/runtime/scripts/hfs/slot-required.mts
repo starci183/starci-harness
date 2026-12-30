@@ -32,9 +32,27 @@ function groupedBoundaryHeld(slotId: string, target: string, files: Iterable<str
   return false;
 }
 
+/** The record of a folder and its sample data (contexts/media/shape/record.yaml). */
+const SHAPE_FILES = new Set(['shape.yaml', 'shape.json']);
+/** The front-end owners a record stands in; their records are committed before their code (contexts/media/shape/when-written.yaml). */
+const RECORDED_SLOTS = new Set(['fe.components', 'fe.feature']);
+
+/** Whether the folder of `target` holds its record and nothing else yet. */
+function onlyRecorded(slotId: string, target: string, files: Iterable<string>): boolean {
+  if (!RECORDED_SLOTS.has(slotId)) return false;
+  const prefix = `${path.posix.dirname(target)}/`;
+  let recorded = false;
+  for (const file of files) {
+    if (!file.startsWith(prefix)) continue;
+    if (!SHAPE_FILES.has(file.slice(prefix.length))) return false;
+    recorded = true;
+  }
+  return recorded;
+}
+
 /** A populated fe.modules instance needs its index.ts only when it contains TypeScript, including nested files; a locale boundary may live in a route group. */
 export function requiredFileApplies(slotId: string, target: string, files: Iterable<string>): boolean {
-  if (groupedBoundaryHeld(slotId, target, files)) return false;
+  if (groupedBoundaryHeld(slotId, target, files) || onlyRecorded(slotId, target, files)) return false;
   if (!/^fe\.modules(?:\.|$)/u.test(slotId) || path.posix.basename(target) !== 'index.ts') return true;
   const prefix = `${path.posix.dirname(target)}/`;
   let populated = false;

@@ -1,8 +1,8 @@
 ask: How large is an empty state?
 rows:
 - row: page
-  when: 'it is the whole page: a first visit, nothing yet, a paywall, a 404, a 500'
-  then: '`scope="page"` with an icon; only the 404 and the 500 take an `illustration`, and say so with `systemPage`'
+  when: 'it is the whole page: a first visit, nothing yet, a paywall, a 404, a failure'
+  then: '`scope="page"` with an icon; only the 404, and the 500 where the whole app is gone with its frame, take an `illustration`, and say so with `systemPage`'
 - row: line
   when: nothing matches a filter or a search; an empty panel, palette or subsection
   then: '`mark="none"`: a plain line and at most one action'

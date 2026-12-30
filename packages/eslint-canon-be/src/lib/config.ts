@@ -7,7 +7,7 @@
  *     export default starciBeConfig({ hfs: loadHfs(import.meta.url) })
  *
  * The factory owns everything else: typed linting on every tracked TypeScript and JavaScript file
- * (`parserOptions.projectService`), the ignores (`dist/`, `coverage/`, `node_modules/` and nothing more), the
+ * (`parserOptions.projectService`), the ignores (`dist/` of the back end and of each of its apps, `coverage/`, `node_modules/` and nothing more), the
  * linter options that make a disable comment impossible, the borrowed typescript-eslint rules, every canon rule at
  * `error`, the Sonar way rules over the files the scan judges (scripts/lib/sonar-way.mjs: eslint-plugin-sonarjs and unicorn), and
  * `settings.starci.hfs` - the slot view each path-scoped rule asks instead of a path pattern.
@@ -38,8 +38,8 @@ export const linterOptions = Object.freeze({ noInlineConfig: true, reportUnusedD
 /** Every tracked source a back end holds; the factory lints them all. */
 export const SOURCE_FILES = Object.freeze(["**/*.ts", "**/*.mts", "**/*.cts", "**/*.js", "**/*.mjs", "**/*.cjs"])
 
-/** The only paths a back end never lints: build output, coverage output and installed packages. */
-export const IGNORED = Object.freeze(["dist/**", "coverage/**", "**/node_modules/**"])
+/** The only paths a back end never lints: build output (its own and that of each app, never a `dist` folder inside `src/`), coverage output and installed packages. */
+export const IGNORED = Object.freeze(["dist/**", "apps/*/dist/**", "coverage/**", "**/node_modules/**"])
 
 /**
  * Root-level JavaScript (the managed `eslint.config.mjs`, `jest.config.js`) is outside `tsconfig.json`

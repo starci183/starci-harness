@@ -12,7 +12,7 @@
     .starci-core-clause[data-grammar-clause-kind="entry"] {
         display: grid;
         grid-template-columns: 2.5rem minmax(0, 1fr);
-        column-gap: var(--grammar-row-gap);
+        column-gap: var(--grammar-mark-gap);
         align-items: baseline;
         padding-block: var(--grammar-inset-card);
     }
@@ -34,6 +34,12 @@
 
     .starci-core-figure-frame-content {
         min-inline-size: 0;
+    }
+
+    /* A sample stands in a box: a picture of a screen, not a part of this one. */
+    .starci-core-figure-frame-content[data-grammar-figure-sample="true"] {
+        overflow: hidden;
+        padding: var(--grammar-inset-card);
     }
 
     .starci-core-figure-frame-caption {
@@ -108,6 +114,11 @@
     }
     .starci-core-clause[data-grammar-clause-kind="entry"] .starci-core-clause-prose {
         color: var(--muted) !important;
+    }
+    .starci-core-figure-frame-content[data-grammar-figure-sample="true"] {
+        border: var(--grammar-hairline) solid var(--border) !important;
+        border-radius: var(--grammar-radius-item) !important;
+        background: var(--surface) !important;
     }
     .starci-core-figure-frame-caption {
         color: var(--muted) !important;

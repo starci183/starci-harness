@@ -119,7 +119,7 @@
             .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *):not([data-grammar-tabs-has-end="true"]) .starci-core-tabs .tabs__tab {
                 flex: 1 1 0 !important;
                 min-width: max-content !important;
-                padding-inline: var(--grammar-row-gap) !important;
+                padding-inline: var(--grammar-control-padding-inline-md) !important;
             }
             .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *):not([data-grammar-tabs-has-end="true"])[data-grammar-tabs-folds="true"] .starci-core-tabs {
                 flex: 1 1 auto !important;
@@ -157,7 +157,7 @@
             border: 0 !important;
         }
         .grammar-common-root[data-grammar-family="core"] .starci-core-top-bar-subnavigation .starci-core-tabs .tabs__list {
-            gap: var(--grammar-section-gap) !important;
+            gap: calc(2 * var(--grammar-item-gap)) !important;
         }
         .grammar-common-root[data-grammar-family="core"] .starci-core-top-bar-subnavigation .starci-core-tabs .tabs__tab {
             padding-inline: 0 !important;
@@ -182,7 +182,13 @@
             border-inline-end: 0 !important;
             background: var(--background) !important;
         }
-        /* @grammar-owner: DocsFrame */
+        /* No line parts two groups of the menu, nor the "more" item from them: room and the group's label do. The separator keeps its box as that room. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-sidebar :is(.starci-core-sidebar-list, .starci-core-sidebar-more) > [data-orientation] {
+        block-size: var(--grammar-inline-gap) !important;
+        border: 0 !important;
+        background: transparent !important;
+    }
+    /* @grammar-owner: DocsFrame */
         /* The side column has no rule either. */
         .grammar-common-root[data-grammar-family="core"] .starci-core-docs-frame-aside {
             border-inline-start: 0 !important;
@@ -280,7 +286,7 @@
         /* In a column the line runs from one mark to the next. */
         .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="vertical"] .starci-core-step:not(:last-child)::after {
             position: absolute !important;
-            inset-block: calc(var(--_step-pad) + var(--grammar-identity-gap) + (var(--_step-line) + var(--grammar-tile-item-size)) / 2) calc(0px - var(--grammar-row-gap) - (var(--_step-line) - var(--grammar-tile-item-size)) / 2) !important;
+            inset-block: calc(var(--_step-pad) + var(--grammar-identity-gap) + (var(--_step-line) + var(--grammar-tile-item-size)) / 2) calc(0px - var(--grammar-item-gap) - (var(--_step-line) - var(--grammar-tile-item-size)) / 2) !important;
             inset-inline-start: calc(var(--_step-pad) + var(--grammar-tile-item-size) / 2) !important;
             border-inline-start: var(--grammar-hairline) dashed color-mix(in oklab, var(--foreground) 24%, transparent) !important;
             content: "" !important;
@@ -325,7 +331,7 @@
      * glyph alone, a heavier glyph and a semibold name, so it reads without colour. Its hairline is look-conversation.css's (the ground of what stands on it).
      */
     @media (max-width: 47.999rem) {
-        .grammar-common-root[data-grammar-family="core"]:has(.starci-core-workspace-shell-compact-navigation > .starci-core-bottom-nav) { --starci-core-bottom-bar-room: calc(var(--grammar-bottom-bar-size) + env(safe-area-inset-bottom, 0px)) !important; }
+        .grammar-common-root[data-grammar-family="core"]:has(.starci-core-workspace-shell-compact-navigation > .starci-core-bottom-nav > .starci-core-bottom-nav-list:not(:empty)) { --starci-core-bottom-bar-room: calc(var(--grammar-bottom-bar-size) + env(safe-area-inset-bottom, 0px)) !important; }
 
         /* @grammar-owner: WorkspaceShell */
         .grammar-common-root[data-grammar-family="core"] .starci-core-workspace-shell-compact-navigation { background: var(--surface) !important; }

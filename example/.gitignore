@@ -35,7 +35,6 @@ nul
 .starci/
 # The screenshot gallery's shots and local dev sessions are local evidence/state, never source (contexts/media/gallery/pictures-untracked.yaml).
 gallery/pages/**/*.png
-gallery/shapes/**/*.png
 gallery/.session/
 # Jest transforms reused by the CI test job
 .jest-cache/

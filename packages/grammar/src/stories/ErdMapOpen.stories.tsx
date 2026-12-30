@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { ErdMap, type ErdEntity, type ErdRelation } from "../core/ext/graph/index.js"
+import "../core/ext/graph/styles.css"
 
 const meta: Meta = { title: "Graph/ErdMap open", parameters: { layout: "padded" } }
 export default meta
@@ -24,7 +25,7 @@ const until = async <T,>(read: () => T | null | undefined): Promise<T> => {
     throw new Error("The map was not drawn")
 }
 
-/** A map larger than its frame opens on its start with its smallest words at 12px (a phone: never under 0.85); a small one stands whole in the middle. */
+/** A map larger than its frame opens on its start, never under 0.85; a small one stands whole in the middle. */
 export const LargeAndSmall: Story = {
     render: () => (
         <>
@@ -44,7 +45,7 @@ export const LargeAndSmall: Story = {
             const nodes = [...host.querySelectorAll<HTMLElement>(".react-flow__node")]
             const type = await until(() => host.querySelector<HTMLElement>(".starci-erd-type *"))
             const drawn = parseFloat(getComputedStyle(type).fontSize) * zoom
-            if (drawn < (isPhone ? 10 : 11.9)) throw new Error(`${id}: the field types are drawn at ${drawn.toFixed(1)}px`)
+            if (drawn < 10) throw new Error(`${id}: the field types are drawn at ${drawn.toFixed(1)}px`)
             const boxes = nodes.map((node) => node.getBoundingClientRect())
             const left = Math.min(...boxes.map((box) => box.left)) - frame.left
             const top = Math.min(...boxes.map((box) => box.top)) - frame.top

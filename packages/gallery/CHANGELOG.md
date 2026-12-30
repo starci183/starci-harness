@@ -2,6 +2,26 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.1.89 - 2026-12-30
+
+- Changed: the package brings no command of its own: the bin `starci-gallery` is gone, `@starci/gallery/acts` exports `buildGallery`, `devGallery` and `liveGallery`, and `starci test gallery build|dev|live` of `@starci/cli` 1.0.82 calls those of the app's installed version. Arguments and behaviour are as before.
+  App follow-up: in `fe/gallery/package.json` the scripts `dev`, `live` and `build` run `starci test gallery ...` instead of `starci-gallery ...`; raise `@starci/cli` with it.
+
+## 0.1.88 - 2026-12-30
+
+- Changed: a wall is usable before anything draws, and reads well on a phone: a frame shows as soon as its content stands, one draws first and then two, the nearest the middle of the window, none while the reader scrolls, and only a few live (four on a phone). Tiles stand one to a row on a phone, wear the ground the shape has in the app, and show the upper part of a tall one. The menu groups are parted by room, the sheet names a shape by its words first, and the Vietnamese title says "Thư viện giao diện".
+- Fixed: a build writes no review and no reason into any file again (notes, findings, statuses, the reviewer, the question, why a thing is drawn so), and no source path or route into the book's data; `live` shows them all. `publicReviews: true` in `defineGallery`, default `false`, keeps the reviews in a build.
+  App follow-up: an app that wants its reviews at its public address sets `publicReviews: true` in `fe/gallery/gallery.config.ts`.
+- Fixed: a block's frame is no longer cut to what was drawn before the last change (content that arrived later fell outside it), and `live`'s frames get their stylesheet and one copy of React.
+- Measured, the aims not reached: at 390 with the processor slowed four times the page is usable in 1.9 to 6.3 s over four runs (aim 2 s), the first shape stands in 7.4 to 26.6 s (aim 6 s) and 95 of 100 frames of a scroll take under 0.8 to 1.2 s (aim 50 ms). At 390 unslowed: 0.3 to 0.6 s, 1.7 to 3.0 s and 17 ms.
+
+## 0.1.87 - 2026-12-30
+
+- Changed: a shape is drawn live from the app's code, in a frame of the book; no picture of a shape is taken or shown. The records are read beside the components (`fe/**/shape.yaml`, `shape.json`); a layout masks its page; answers come from `fe/gallery/shared/answers.json`, the sample and its patch only.
+- Added: the command `starci-gallery` (`build`, `dev`, `live`) of `fe/gallery/`, `defineGallery` from `@starci/gallery`, and the sheet `#/sheet?things=<Name>,...`. `graphql` and `vite` are its own dependencies.
+- Removed: `shooter --shapes` and `--skeletons`, `readShapes`, `shapeShot`, `publicReviews`, and the book of shapes in `@starci/gallery/vite`.
+  App follow-up: move the records beside their components, add `fe/gallery/` (`package.json`, `gallery.config.ts`, `shared/answers.json`) and build with `starci-gallery build`; drop `publicReviews` from `gallery/vite.config.js`.
+
 ## 0.1.86 - 2026-12-30
 
 - Changed: the shapes view is a book in the Grammar's workspace frame: a menu that is the filter, a wall of whole covers, all shapes of a thing small with one large over the window, the review beside them, and the system's dark look. A shape has its own address, `#/shapes/<kind>s/<Name>/<shape>`. Added: `publicReviews`, which keeps the reviews in a normal `vite build`; default `false`.

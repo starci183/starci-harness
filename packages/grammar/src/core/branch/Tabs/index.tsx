@@ -626,18 +626,21 @@ const TabsInner = (props: TabsProps) => {
             }
             return { left, right, width: Math.max(0, right - left) }
         }
-        // A tab the strip's edge or its page control cuts is hidden whole (its page control says more wait), so no sliver of a word and no bare count stands at an edge.
+        // The next tab, cut at its end, fades into the strip's edge, so the reader sees that more wait. A tab cut at its beginning, or down to a sliver of a word, is hidden whole, and no bare count stands at an edge.
         const trim = () => {
             const scroller = frame.querySelector<HTMLElement>(".tabs__list-container__scroller, .starci-core-tabs-pill-scroller")
             if (scroller === null) return
             const box = clearBox(scroller)
+            const least = 2 * lengthPx(scroller, "--scroll-shadow-size")
+            const isRtl = getComputedStyle(scroller).direction === "rtl"
             for (const tab of frame.querySelectorAll<HTMLElement>("[role='tab']")) {
                 const words = tab.querySelector<HTMLElement>("[data-grammar-tab-id]")?.getBoundingClientRect()
                 const count = tab.querySelector<HTMLElement>("[data-grammar-tab-count]")?.getBoundingClientRect()
                 const isShown = words !== undefined && words.width > 0 && box.width > 0 && tab.getAttribute("aria-selected") !== "true"
                 // The count follows the label: a label that is whole stays and only its cut count goes; a label cut at either side takes the whole tab.
                 const labelEnd = count === undefined ? words?.right ?? 0 : count.left
-                const isCut = isShown && (words.left < box.left - 1 || labelEnd > box.right + 1)
+                const isReadable = isShown && (isRtl ? words.right <= box.right + 1 && words.right - box.left >= least : words.left >= box.left - 1 && box.right - words.left >= least)
+                const isCut = isShown && !isReadable && (words.left < box.left - 1 || labelEnd > box.right + 1)
                 tab.toggleAttribute("data-grammar-tab-cut", isCut)
                 tab.toggleAttribute("data-grammar-tab-count-cut", isShown && !isCut && words.right > box.right + 1)
             }

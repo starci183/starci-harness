@@ -1,0 +1,77 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: starci/gallery-shape-data
+title: Shape data
+description: >-
+  The form of `shape.json`, the data beside a shape record (contexts/media/shape/data.yaml): an optional `shared` and one entry for each shape, each entry
+  closed to other keys, so a mistyped key is told and not drawn without its data. `{ "$shared": "<name>" }` may stand for any value and takes
+  fe/gallery/shared/<name>.json. What a schema cannot say stands in code: the entries are the shapes of the record, the shared files and the files of `rest`
+  exist, `now` is an ISO instant, and no shared file is left unnamed but `shared/answers.json`, the default answers under every sample, judged by the names of
+  `mock` here.
+type: object
+additionalProperties: {$ref: '#/$defs/entry'}
+
+$defs:
+  taken:
+    type: object
+    additionalProperties: false
+    required: ['$shared']
+    properties:
+      $shared: {type: string, pattern: '\S'}
+  text: {anyOf: [{type: string, pattern: '\S'}, {$ref: '#/$defs/taken'}]}
+  entry:
+    type: object
+    additionalProperties: false
+    properties:
+      path: {description: 'The address the shape is seen at, in place of the record''s `at`.', $ref: '#/$defs/text'}
+      params: {description: The values of the address's parameters., type: object, additionalProperties: {$ref: '#/$defs/text'}}
+      mock: {description: 'The answer of each read, by the name of its GraphQL operation or by `/<path>` or `<METHOD> /<path>`, the path a regular expression over the whole path.', type: object, propertyNames: {pattern: '^([A-Za-z_][A-Za-z0-9_]*|((GET|POST|PUT|PATCH|DELETE) )?/\S*)$'}}
+      guest: {anyOf: [{type: boolean}, {$ref: '#/$defs/taken'}]}
+      member: {$ref: '#/$defs/text'}
+      now: {description: The instant the clock is fixed at., $ref: '#/$defs/text'}
+      waitFor: {anyOf: [{type: [string, 'null']}, {$ref: '#/$defs/taken'}]}
+      keep: {description: The reads left to answer for themselves., anyOf: [{type: array, items: {$ref: '#/$defs/text'}}, {$ref: '#/$defs/taken'}]}
+      rest: {anyOf: [{type: array, items: {$ref: '#/$defs/restAnswer'}}, {$ref: '#/$defs/taken'}]}
+      patch:
+        description: 'For each read, the values put in its answer, each [dotted path, value].'
+        type: object
+        propertyNames: {pattern: '^([A-Za-z_][A-Za-z0-9_]*|((GET|POST|PUT|PATCH|DELETE) )?/\S*)$'}
+        additionalProperties:
+          anyOf:
+            - {type: array, items: {$ref: '#/$defs/patched'}}
+            - {$ref: '#/$defs/taken'}
+      actions: {anyOf: [{type: array, items: {$ref: '#/$defs/action'}}, {$ref: '#/$defs/taken'}]}
+  patched:
+    anyOf:
+      - {type: array, minItems: 2, maxItems: 2, prefixItems: [{type: string, pattern: '\S'}]}
+      - {$ref: '#/$defs/taken'}
+  restAnswer:
+    type: object
+    additionalProperties: false
+    required: [match]
+    properties:
+      match: {description: A regular expression of the address answered., $ref: '#/$defs/text'}
+      status: {type: integer, minimum: 100, maximum: 599}
+      contentType: {$ref: '#/$defs/text'}
+      headers: {type: object, additionalProperties: {$ref: '#/$defs/text'}}
+      json: {}
+      file: {description: A repository path whose bytes are the answer., $ref: '#/$defs/text'}
+  action:
+    description: 'One step that brings the shape into its state: a press of a control, a script, a key, or words typed into a field.'
+    type: object
+    additionalProperties: false
+    anyOf:
+      - {required: [click]}
+      - {required: [eval]}
+      - {required: [press]}
+      - {required: [type, into]}
+      - {required: ['$shared']}
+    properties:
+      click: {$ref: '#/$defs/text'}
+      eval: {$ref: '#/$defs/text'}
+      press: {$ref: '#/$defs/text'}
+      type: {type: string}
+      into: {$ref: '#/$defs/text'}
+      optional: {type: boolean}
+      timeout: {type: integer, minimum: 0}
+      settle: {type: integer, minimum: 0}
+      $shared: {type: string}

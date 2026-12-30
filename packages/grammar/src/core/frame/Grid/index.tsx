@@ -19,7 +19,7 @@ type GridCardsProps = {
     readonly children: ReactNode
     /** The most cards per row. Omit it to fit as many tracks of the card minimum as the width holds. */
     readonly columns?: GridCardColumns
-    /** The space between cards: `card` (default; the card gap, 12 on a phone and 24 from 48rem) or `inline` (8, tiles). */
+    /** The space between cards: `card` (default; the card gap, 16 on a phone and 24 from 48rem) or `inline` (8, tiles). */
     readonly gap?: "card" | "inline"
     /** `stretch` (default): every card of a row takes the height of the tallest. `start`: each card keeps its own height. */
     readonly align?: "stretch" | "start"
@@ -37,7 +37,7 @@ type GridFormProps = {
     readonly kind: "form"
     readonly children: ReactNode
     readonly columns?: FormGridColumns
-    /** `section` (default, 24) between the fields of a form; `row` (12) between the fields of one repeated row under its own name. */
+    /** `section` (default, 32) between the fields of a form; `row` (16) between the fields of one repeated row under its own name. */
     readonly gap?: FormGridGap
 }
 

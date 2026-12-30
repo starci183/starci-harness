@@ -182,7 +182,7 @@ test('the staged managed guard checks the index even when only the working copy 
   indexOnly(root, 'package.json', '{');
   await checkIndex('package.json');
   git(root, 'add', '--', 'package.json');
-  const lock = 'gallery/package-lock.json';
+  const lock = 'fe/gallery/package-lock.json';
   const lockPath = path.join(root, lock);
   const originalLock = fs.existsSync(lockPath) ? fs.readFileSync(lockPath) : null;
   fs.writeFileSync(lockPath, '{}\n');

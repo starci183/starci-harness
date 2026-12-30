@@ -145,6 +145,12 @@
         margin-inline: auto;
     }
 
+    /* An inline dialog keeps the width of its size, as the modal one does: its words never set it. */
+    .starci-core-dialog-container[data-grammar-dialog-presentation="inline"] > .starci-core-dialog {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+    }
+
     /*
      * Dialog presentation="inline" with `progress={0..1}`: Grammar owns the scrubbed stage inside a demo frame —
      * backdrop dimming, panel opacity, and the modal rise/scale entrance driven by `--_dialog-progress`.
@@ -180,7 +186,7 @@
      */
     .starci-core-dialog-container:has(.starci-core-command-palette) {
         justify-content: flex-start;
-        margin-block-start: var(--grammar-region-gap);
+        margin-block-start: var(--grammar-inset-wide);
     }
 
     /* The vendor dialog centres itself with auto block margins; the palette keeps its top edge. */
@@ -314,6 +320,9 @@
 
     .starci-core-overlay-footer[data-grammar-footer-stack="true"] [data-component="Button"] { inline-size: 100%; }
 
+    /* A body whose content drew nothing takes no room between the words and the two answers. */
+    .starci-core-alert-dialog > .starci-core-overlay-body:empty { display: none; }
+
     /* A destructive confirm paints the Common danger pair, never the decision accent. */
     /* @grammar-owner: Button */
     /* @grammar-owner: AlertDialog */
@@ -341,6 +350,15 @@
         .starci-core-overlay-footer > [data-grammar-overlay-action] > [data-component="Button"] {
             width: 100%;
         }
+
+        /* Buttons the app wrapped in a row of its own stack as the bare ones do, in their authored order: the way out first, the commit last. */
+        .starci-core-overlay-footer > :is(.starci-core-cluster, .starci-core-stack) {
+            inline-size: 100%;
+            flex-flow: column nowrap;
+            align-items: stretch;
+        }
+
+        .starci-core-overlay-footer > :is(.starci-core-cluster, .starci-core-stack) > [data-component="Button"] { width: 100%; }
 
         /* A disabled button with its reason stands in a wrapper: it fills the row like the plain button. */
         .starci-core-overlay-footer > .starci-core-tooltip-disabled-trigger:has(> [data-component="Button"]),
@@ -902,7 +920,12 @@
 
     /* A banner too narrow to give its words 16rem beside the button puts the button under them (a dialog, a drawer, a side card). */
     .starci-core-alert:has(> .starci-core-alert-actions > [data-component="Button"]) > .starci-core-alert-content {
-        flex-basis: min(16rem, calc(100% - var(--spacing) * 10));
+        flex-basis: min(16rem, calc(100% - 4rem));
+    }
+
+    /* With a cross in it too, the words leave the cross its place at the end of their row. */
+    .starci-core-alert:has(> .starci-core-alert-actions > [data-component="Button"]):has(> .starci-core-alert-actions > [data-component="IconButton"]) > .starci-core-alert-content {
+        flex-basis: min(16rem, calc(100% - 5rem - var(--starci-core-control-min-size)));
     }
 
     /* A loading Alert (skeleton parity): the glyph keeps its place as a round Skeleton tint. */
@@ -914,17 +937,28 @@
     }
 
     /*
-     * Below 30rem a button action leaves the end of the row: the actions wrapper dissolves, the dismiss stays at the end of the
-     * text row (order 0) and the button takes a row of its own under it, full width (the Button's `fill-narrow`).
+     * Below 30rem the button actions leave the end of the row: the actions wrapper dissolves, the dismiss stays at the end of the
+     * text row (order 0) and the buttons take a row of their own under it. Those that fit side by side share it, each growing to fill it; one that does not fit takes the next.
      */
     @media (max-width: 30rem) {
         .starci-core-alert-actions:has(> [data-component="Button"]) {
             display: contents;
         }
 
-        .starci-core-alert-actions > [data-component="Button"] {
+        /* Ends the row of the words, so no button ever stands beside them. */
+        .starci-core-alert:has(> .starci-core-alert-actions > [data-component="Button"]) {
+            row-gap: var(--grammar-inline-gap);
+        }
+
+        .starci-core-alert:has(> .starci-core-alert-actions > [data-component="Button"])::after {
+            content: "";
             order: 1;
-            flex: 1 1 100%;
+            flex: 0 0 100%;
+        }
+
+        .starci-core-alert-actions > [data-component="Button"] {
+            order: 2;
+            flex: 1 1 max-content;
         }
     }
 
@@ -942,10 +976,13 @@
     }
     /* Alert action button look is owned by Button (`[data-grammar-host-ground="alert"]`) via GroundContext (A10-02). */
 
+    /* In a column too narrow for one row of them the buttons wrap and stay in the box. */
     .starci-core-alert-actions {
         display: inline-flex;
-        flex: none;
+        flex: 0 1 auto;
+        flex-wrap: wrap;
         align-items: center;
+        justify-content: flex-end;
         gap: var(--grammar-inline-gap);
         margin-inline-start: auto;
     }
@@ -1539,6 +1576,9 @@
         border: 1px solid var(--border) !important;
         white-space: nowrap !important;
     }
+    /* A key may be a word (Ctrl, Shift), so the keys of a chord stand one identity gap apart, and the vendor's own margin between its signs goes. */
+    :is(.starci-core-kbd, [data-grammar-menu-shortcut]) { gap: var(--grammar-identity-gap) !important; }
+    :is(.starci-core-kbd, [data-grammar-menu-shortcut]) > * { margin-inline: 0 !important; }
     .starci-core-kbd abbr {
         text-decoration: none !important;
     }

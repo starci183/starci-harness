@@ -1,6 +1,7 @@
 ask: Which mark leads an empty state?
 rows:
-  - { when: the 404 and the 500 page, then: an `Illustration`; the type refuses one without its `systemPage` }
+  - { when: "the 404, and the 500 where the whole app is gone with its frame", then: an `Illustration`; the type refuses one without its `systemPage` }
+  - { when: "that picture does not load, or its key resolves to nothing", then: "the icon of the reason in its place: `missing` for the 404, `failed` for the 500" }
   - { when: a read failed, then: "the icon of its reason, from the Grammar's closed set: failed, offline, forbidden, missing" }
   - { when: nothing is there, then: "the subject's own icon, or the tray, on a neutral circle" }
-why: A picture that fails to load keeps the stack and its actions.
+why: When the server is down the files of its pictures may be down with it, and a notice with no mark reads as a page that is still loading.

@@ -67,7 +67,7 @@ import { checkRestDoorReason, checkRestRouteDeclared, REST_DOOR_RULE_IDS, REST_R
 import { checkModuleDefinition, MODULE_DEFINITION_RULE_IDS } from './module-definition.mjs';
 import { checkThirdPartyOwner, THIRD_PARTY_OWNER_RULE_IDS } from './third-party-owner.mjs';
 import { checkUnitTestColocated, UNIT_TEST_COLOCATED_RULE_IDS } from './unit-test-colocated.mjs';
-import { checkFeSurfaceFolder, checkFeHelperFolder, checkFeTierSide, checkFeRouteTree, checkFeFolderExport, checkFeTierMarker, checkFeRouteSlotName, FE_FILE_MOLD_RULE_IDS } from './fe-file-mold.mjs';
+import { checkFeSurfaceFolder, checkFeHelperFolder, checkFeTierSide, checkFeRouteTree, checkFeFolderExport, checkFeTierMarker, checkFeRouteSlotName, checkFeShapeImport, FE_FILE_MOLD_RULE_IDS } from './fe-file-mold.mjs';
 import { checkFeClientMark, checkFeClientImport, checkFeServerMark, checkFeWebStorage, FE_CLIENT_MARK_RULE_IDS, FE_CLIENT_IMPORT_RULE_IDS, FE_SERVER_MARK_RULE_IDS, FE_WEB_STORAGE_RULE_IDS } from './fe-boundary-mold.mjs';
 import { checkFeStackImport, checkFeSecondI18nStack, checkFeI18nModule, checkFeNavigation, checkFeFontOwner, checkFePageMetadata, FE_STACK_IMPORT_RULE_IDS, FE_I18N_STACK_RULE_IDS, FE_NAVIGATION_RULE_IDS, FE_FONT_OWNER_RULE_IDS, FE_PAGE_METADATA_RULE_IDS } from './fe-owner-mold.mjs';
 import { checkFeEnvOwner, FE_ENV_OWNER_RULE_IDS } from './fe-env-mold.mjs';
@@ -236,6 +236,7 @@ export const FRONTEND_MOLDS: Record<string, MachineEntry> = {
   feFolderExport: [checkFeFolderExport, FE_FILE_MOLD_RULE_IDS],
   feTierMarker: [checkFeTierMarker, FE_FILE_MOLD_RULE_IDS],
   feRouteSlotName: [checkFeRouteSlotName, FE_FILE_MOLD_RULE_IDS],
+  feShapeImport: [checkFeShapeImport, FE_FILE_MOLD_RULE_IDS],
   feClientMark: [checkFeClientMark, FE_CLIENT_MARK_RULE_IDS],
   feClientImport: [checkFeClientImport, FE_CLIENT_IMPORT_RULE_IDS],
   feServerMark: [checkFeServerMark, FE_SERVER_MARK_RULE_IDS],

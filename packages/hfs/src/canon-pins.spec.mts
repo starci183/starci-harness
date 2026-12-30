@@ -132,7 +132,7 @@ test('the numbers of the canon reach the manifests of an app and nothing else of
   assert.deepEqual(canon.files, spec.files);
   // A sealed file differs at every sealing, whatever the pins say.
   const moved = canon.files.filter((file) => !file.endsWith('.enc') && canon.read(file) !== spec.read(file));
-  assert.ok(moved.includes('package.json') && moved.includes('gallery/package.json'), moved.join(', '));
+  assert.ok(moved.includes('package.json') && moved.includes('fe/gallery/package.json'), moved.join(', '));
   assert.deepEqual(moved.filter((file) => path.posix.basename(file) !== 'package.json'), []);
   const pins = canonPins({ harness: HARNESS });
   for (const file of moved) {

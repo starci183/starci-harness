@@ -7,14 +7,6 @@ Type: law, it binds, and goes into `strict` of a plan.
 Holds what a screen holds, how it is arranged, which component does which job, how a component is used, its words, its states, and how it is judged. Not here: how a component looks and behaves (grammar), how a front end is coded (code/fe), how a screen is recorded, shot and reviewed (media).
 
 - [judge](ui/judge.md): how the picture of a screen is judged, and what counts as proof
-- [judge/accessibility](ui/judge/accessibility.md): what a screen reader, a keyboard and a finger must find
-- [judge/contrast](ui/judge/contrast.md): which contrasts a screen must reach
-- [judge/focus](ui/judge/focus.md): where the focus is seen and how it moves
-- [judge/motion](ui/judge/motion.md): what a screen says when nothing moves
-- [judge/source](ui/judge/source.md): whether a drawing or a capture keeps to the Grammar and the brand
-- [judge/taste](ui/judge/taste.md): the scored lens of taste, one criterion a file
-- [judge/truth](ui/judge/truth.md): whether a screen says only what is so
-- [judge/ux](ui/judge/ux.md): the scored lens of use, one criterion a file
 - [pick](ui/pick.md): which component does a job on a screen, by what the reader does there; the first row that is true answers
 - [state](ui/state.md): what a region shows while it loads, when it failed, when it is empty and after an action
 - [structure/accent](ui/structure/accent.md): where the accent and the other colours of emphasis may be spent
@@ -29,5 +21,47 @@ Holds what a screen holds, how it is arranged, which component does which job, h
 - [structure/type](ui/structure/type.md): which type role and tone a line of text takes, and how text wraps and is cut
 - [structure/width](ui/structure/width.md): how a page and its regions take width, overflow, and what changes on a phone
 - [think](ui/think.md): what to ask before a screen is drawn: its reader, their questions, the parts, and who decides what
-- use: what an app gives a component once it is chosen, and how it is used: [action-group](ui/use/action-group.md), [ai-chat](ui/use/ai-chat.md), [bottom-nav](ui/use/bottom-nav.md), [button](ui/use/button.md), [calendar-day](ui/use/calendar-day.md), [card](ui/use/card.md), [charts](ui/use/charts.md), [chip](ui/use/chip.md), [color-swatch](ui/use/color-swatch.md), [command-palette](ui/use/command-palette.md), [data-views](ui/use/data-views.md), [diagram](ui/use/diagram.md), [dialog-drawer](ui/use/dialog-drawer.md), [editorial](ui/use/editorial.md), [empty-state](ui/use/empty-state.md), [entry-frame](ui/use/entry-frame.md), [field](ui/use/field.md), [fragment](ui/use/fragment.md), [graph](ui/use/graph.md), [identity-mark](ui/use/identity-mark.md), [illustration](ui/use/illustration.md), [image](ui/use/image.md), [lesson](ui/use/lesson.md), [list-table](ui/use/list-table.md), [markdown](ui/use/markdown.md), [menu](ui/use/menu.md), [message-bubble](ui/use/message-bubble.md), [motion](ui/use/motion.md), [page-header](ui/use/page-header.md), [pane-grid](ui/use/pane-grid.md), [product-frame](ui/use/product-frame.md), [quote](ui/use/quote.md), [schema-form](ui/use/schema-form.md), [select](ui/use/select.md), [sidebar](ui/use/sidebar.md), [tabs](ui/use/tabs.md), [text-field](ui/use/text-field.md), [text](ui/use/text.md), [toast-alert](ui/use/toast-alert.md), [upload](ui/use/upload.md), [vault](ui/use/vault.md), [video](ui/use/video.md), [wizard](ui/use/wizard.md)
+- [use/action-group](ui/use/action-group.md): several buttons together: a decision, peer commands, an approval
+- [use/ai-chat](ui/use/ai-chat.md): a chat with an assistant
+- [use/bottom-nav](ui/use/bottom-nav.md): the bar of daily places on a phone
+- [use/button](ui/use/button.md): buttons, links in text, sign-in providers and share targets
+- [use/calendar-day](ui/use/calendar-day.md): the date of a region of a calendar
+- [use/card](ui/use/card.md): one object as a card or a tile
+- [use/charts](ui/use/charts.md): charts and sparklines
+- [use/chip](ui/use/chip.md): badges, status dots and tags
+- [use/color-swatch](ui/use/color-swatch.md): a colour as content, a colour picked, the brand accent
+- [use/command-palette](ui/use/command-palette.md): the one search of the whole app
+- [use/data-views](ui/use/data-views.md): boards, bento, schedules, figures, funnels, ranges, maps
+- [use/diagram](ui/use/diagram.md): a diagram written in Mermaid
+- [use/dialog-drawer](ui/use/dialog-drawer.md): dialogs, drawers, popovers and the spotlight
+- [use/editorial](ui/use/editorial.md): clauses, figures with a caption, changelog entries
+- [use/empty-state](ui/use/empty-state.md): a region or a page with nothing in it, and a read that failed
+- [use/entry-frame](ui/use/entry-frame.md): one entry task with no app round it
+- [use/field](ui/use/field.md): labels, rhythm and switches of a form
+- [use/fragment](ui/use/fragment.md): a region the app draws by hand, for another company's product
+- [use/graph](ui/use/graph.md): runs, data, knowledge and workflow canvases as graphs
+- [use/identity-mark](ui/use/identity-mark.md): the avatar and icon tile beside a name
+- [use/illustration](ui/use/illustration.md): decorative mascot art
+- [use/image](ui/use/image.md): a picture that carries content
+- [use/lesson](ui/use/lesson.md): code, graded choices, sidenotes and contents of a lesson
+- [use/list-table](ui/use/list-table.md): several of one kind: lists, tables and boards
+- [use/markdown](ui/use/markdown.md): long authored documents
+- [use/menu](ui/use/menu.md): commands that do not deserve a visible button
+- [use/message-bubble](ui/use/message-bubble.md): one message and the frame of a conversation
+- [use/motion](ui/use/motion.md): the movements of a marketing page
+- [use/page-header](ui/use/page-header.md): what names one page
+- [use/pane-grid](ui/use/pane-grid.md): a full-bleed area divided into panes
+- [use/product-frame](ui/use/product-frame.md): a real screen scaled into a slot or staged
+- [use/quote](ui/use/quote.md): words taken from a source
+- [use/schema-form](ui/use/schema-form.md): a form a person and an agent fill from a schema
+- [use/select](ui/use/select.md): choosing one or several values
+- [use/sidebar](ui/use/sidebar.md): the places of the app and their counts
+- [use/tabs](ui/use/tabs.md): switching which panel shows
+- [use/text-field](ui/use/text-field.md): typing or copying one value
+- [use/text](ui/use/text.md): words, links and sublabels
+- [use/toast-alert](ui/use/toast-alert.md): reporting an outcome or notice
+- [use/upload](ui/use/upload.md): taking files to upload
+- [use/vault](ui/use/vault.md): a knowledge base of linked notes
+- [use/video](ui/use/video.md): playing one video
+- [use/wizard](ui/use/wizard.md): one prompt at a time to a result
 - [words](ui/words.md): what the words of a screen say, and to whom

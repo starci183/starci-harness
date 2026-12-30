@@ -1,6 +1,6 @@
 ask: Which gap stands between rows or messages?
 rows:
-- {when: rows divided by lines, then: none}
+- {when: rows divided by lines, then: 'none; each row keeps `--grammar-row-inset-block` against its line, or the block padding of a row that only navigates'}
 - {when: a list of pills, then: '`identity`, so two hover fills never touch'}
 - {when: chat bubbles, then: '`identity` from one sender, `row` where the sender changes, `section` round a day divider'}
 held: [review]

@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 3.28.36 - 2026-12-30
+
+- Fixed: the build output of each app (`apps/<app>/dist`) is left out of the lint, as `dist` of the back end is; a built app gave one parsing error for each file in it. A `dist` folder inside `src/` is still linted.
+
 ## 3.28.35 - 2026-12-29
 
 - Changed: `realtime-topic-scope` (R186) knows a stream read service whose methods answer a `Promise` of an `Observable`, so its call must pass the principal too; a class with a method that answers a union with something that is no `Observable` is no stream read service, as R185 reads it in `@starci/hfs` 6.18.117. App follow-up: pass the principal to each such call.

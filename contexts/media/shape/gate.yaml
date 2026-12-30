@@ -4,7 +4,7 @@ answer: >-
   the CLI reads each cited choice against `contexts/`. That the choice is the right one, that `parts` is true and that no shape of a thing is
   missing is held by review.
 rows:
-  - { when: "a record is not its form, two shapes have the same parts, a shape is a loading or failed read, or a path or sample named does not exist (code of a record written before it apart)", then: "`HFS_APP_GALLERY_SHAPE_INVALID`" }
+  - { when: "a record is not its form, two shapes have the same parts, a shape is a loading or failed read, a path or shared data named does not exist (code not yet written apart), `shape.json` lacks a shape or has a key that is none, an entry of it is not of its schema (`media/shape/data`), or nothing names a shared file", then: "`HFS_APP_GALLERY_SHAPE_INVALID`" }
   - { when: "a record has no `purpose`, or a part drawn here has no `component` or no `pick`, or a `pick` of another form, or `none` without a `why`", then: "`HFS_APP_GALLERY_SHAPE_INVALID`, in every environment" }
   - { when: "a block, or a page, layout or overlay that draws something of its own, is in no record (`media/shape/what-is-recorded`)", then: "`HFS_APP_GALLERY_SHAPE_MISSING`, in every environment" }
   - { when: "a `pick` names a choice or a row that does not exist, or a part drawn otherwise than its row has no `why`", then: "the check of the CLI is red, on the records the branch changed" }

@@ -2,7 +2,7 @@ import type { HotkeyCombo, Chord } from "./useHotkey.js"
 
 // How a key chord is written and matched: plain values, which a server component can read too.
 
-const isMac = (): boolean => typeof navigator !== "undefined" && /mac|iphone|ipad/iu.test(navigator.platform || navigator.userAgent)
+export const isMac = (): boolean => typeof navigator !== "undefined" && /mac|iphone|ipad/iu.test(navigator.platform || navigator.userAgent)
 
 /** The chord a combo names, `mod` resolved for this platform. */
 export const parseHotkey = (combo: HotkeyCombo, mac: boolean = isMac()): Chord => {

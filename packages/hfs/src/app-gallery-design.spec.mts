@@ -18,7 +18,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { appGalleryFindings, GALLERY_FILES } from '../runtime/scripts/hfs/rules/gallery.mjs';
+import { appGalleryFindings, GALLERY_FILES, SITE_FILES } from '../runtime/scripts/hfs/rules/gallery.mjs';
 import { DESIGN_STATUSES, parseDesign } from '../runtime/scripts/hfs/rules/gallery-design.mjs';
 import { localOnlyCodes } from '../runtime/scripts/hfs/check-env.mjs';
 import { A15_CODES } from '../runtime/scripts/hfs/rules/a15-findings.mjs';
@@ -37,12 +37,13 @@ const write = (root: string, file: string, body: string | Buffer): void => {
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, body);
 };
-/** An app root with the gallery's managed files (content is not judged here), a screen per id with its explain.md, and the manifest. */
+/** An app root with the gallery's managed files (content is not judged here): of screens, a screen per id with its explain.md; with no id, the site of the shapes. Plus the manifest. */
 function app(t: TestContext, screens: string[], design: unknown): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-gallery-design-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  for (const file of GALLERY_FILES) write(root, `gallery/${file}`, file === 'package.json' ? '{"scripts":{"dev":"vite --port 3150 --strictPort"},"devDependencies":{"vite":"6.3.5"}}\n' : '\n');
-  write(root, '.gitignore', 'gallery/pages/**/*.png\ngallery/shapes/**/*.png\n');
+  for (const file of screens.length > 0 ? GALLERY_FILES : []) write(root, `gallery/${file}`, file === 'package.json' ? '{"scripts":{"dev":"vite --port 3150 --strictPort"},"devDependencies":{"vite":"6.3.5"}}\n' : '\n');
+  for (const file of screens.length > 0 ? [] : SITE_FILES) write(root, `fe/gallery/${file}`, '\n');
+  write(root, '.gitignore', 'gallery/pages/**/*.png\n');
   for (const id of screens) write(root, `gallery/pages/${id}/explain.md`, EXPLAIN(id.split('/')[0] as string));
   if (design !== undefined) write(root, '.starcistacks/canvas/design.json', typeof design === 'string' ? design : JSON.stringify(design));
   return root;
@@ -110,7 +111,7 @@ test(`a built page with no gallery screen is HFS_APP_GALLERY_DESIGN_PAGE_MISSING
 test('in a gallery of shapes a built page is judged by its record: no screen folder and no recorded shot is asked for', (t) => {
   const root = app(t, [], { areas: ['customers'], pages: { 'customers/list': { status: 'built', board: BOARD, approvedAt: APPROVED }, 'customers/list-empty': { status: 'approved', board: BOARD, approvedAt: APPROVED, shots: SHOTS } } });
   assert.deepEqual(codes(design(run(root))), ['HFS_APP_GALLERY_DESIGN_PAGE_MISSING', 'HFS_APP_GALLERY_DESIGN_SHOT_STALE']);
-  write(root, 'gallery/shapes/pages/CustomersPage/shape.yaml', 'schema: 2\nkind: page\n');
+  write(root, 'fe/apps/web/src/features/pages/CustomersPage/shape.yaml', 'title: Khách hàng\n');
   assert.deepEqual(codes(design(run(root))), ['HFS_APP_GALLERY_DESIGN_SHOT_STALE']);
 });
 

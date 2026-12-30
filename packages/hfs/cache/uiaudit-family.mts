@@ -15,7 +15,7 @@ import { galleryParams } from '../runtime/scripts/hfs/gallery.mjs';
 import { feRoutes, isSourceOf, resolveScreenRoute, type FeRoute } from '../runtime/scripts/hfs/gallery-routes.mjs';
 import { galleryScreens } from '../runtime/scripts/hfs/rules/gallery.mjs';
 import { shapeRecords } from '../runtime/scripts/hfs/rules/gallery-shapes.mjs';
-import { reviewState, SHAPE_SCHEMA, shotsOf } from '../runtime/scripts/hfs/shape-yaml.mjs';
+import { reviewState, shapeThings } from '../runtime/scripts/hfs/shape-yaml.mjs';
 import { pendingScreens } from '../runtime/scripts/hfs/rules/gallery-design.mjs';
 import { found, readText } from '../runtime/scripts/hfs/rules/read.mjs';
 import { createSlotResolver, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
@@ -135,13 +135,15 @@ export function uiAuditFindings({ repoRoot, changed, base, explicit = false }: {
     const facts = { id, value: source?.kind === 'yaml' ? source.value : null, disk: shotsOnDisk(repoRoot, folder), unrecorded: (sourceChanged || textChanged) && !yamlChanged, changed: causes };
     for (const finding of judgeAudit(facts)) findings.push(found(finding.code, yamlFile, finding.message, { local: true }) as CheckFinding);
   }
-  for (const { id, file, doc } of shapeRecords(repoRoot, params)) {
-    if (doc?.['schema'] !== SHAPE_SCHEMA) continue;
-    const drawn = [doc['source'], ...(Array.isArray(doc['with']) ? doc['with'] as unknown[] : [])].filter((one): one is string => typeof one === 'string').map((one) => one.replace(/\/+$/u, ''));
-    if (!changedSet.has(file) && ![...changedSet].some((one) => drawn.some((source) => one === source || one.startsWith(`${source}/`)))) { grandfathered += 1; continue; }
+  for (const { id, folder, file, kind, doc, planned } of shapeRecords(repoRoot, params)) {
+    if (doc === null || planned) continue;
+    const listed = shapeThings(doc, kind).flatMap(({ value }) => (Array.isArray(value['with']) ? value['with'] as unknown[] : []));
+    const drawn = [folder, ...listed.filter((one): one is string => typeof one === 'string').map((one) => one.replace(/\/+$/u, ''))];
+    if (![...changedSet].some((one) => drawn.some((source) => one === source || one.startsWith(`${source}/`)))) { grandfathered += 1; continue; }
     touched.push(id);
-    const { state, detail } = reviewState(doc, shotsOf(path.join(repoRoot, ...path.posix.dirname(file).split('/')), doc));
-    if (state !== 'ok') findings.push(found('UI_REVIEW_DUE', file, `${id} changed: ${detail}. Shoot it and run \`starci test ui-review ${id}\`; a reviewer that did not build it fills the round (contexts/media/shape/review-due.yaml; what a new Grammar version changed: contexts/update/app/take-grammar-version.yaml)`, { local: true }) as CheckFinding);
+    const { state, detail } = reviewState(doc);
+    // only a look that was never taken is due: an open finding is the builder's and a question the owner's (contexts/media/shape/review-due.yaml)
+    if (state === 'none' || state === 'waiting' || state === 'stale') findings.push(found('UI_REVIEW_DUE', file, `${id} changed: ${detail}. Run \`starci test ui-review ${id} --by <model>\`; an agent that did not build it takes the one look (contexts/media/shape/review-due.yaml; what a new Grammar version changed: contexts/update/app/take-grammar-version.yaml)`, { local: true }) as CheckFinding);
   }
   return { findings, touched, grandfathered, pending: skipped, capped: [...capped] };
 }

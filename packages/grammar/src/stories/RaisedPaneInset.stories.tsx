@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as G from "../common/index.js"
+import { BookGlyph, HomeGlyph } from "./fixtures.js"
 
 const meta: Meta = { title: "Surfaces/Raised pane inset", parameters: { layout: "fullscreen", grammar: { bleed: true } } }
 export default meta
@@ -42,3 +43,50 @@ export const ListAndThread: Story = {
         if (footer !== null && parseFloat(getComputedStyle(footer).paddingInlineEnd) !== end) throw new Error("The footer ends on another line than the mail")
     },
 }
+
+const groups: ReadonlyArray<G.SidebarGroup> = [
+    { id: "main", label: "Chính", items: [{ id: "home", label: "Trang chủ", source: HomeGlyph }, { id: "mail", label: "Thư", source: BookGlyph }] },
+]
+
+/** One white pane under a title and tabs, beside a sidebar that stands at every width. */
+const besideSidebar = (isCollapsed: boolean) => (
+    <G.WorkspaceShell
+        viewport="fixed"
+        header={<G.TopBar position="static" brand={<G.IdentityLockup title="Hoa Mộc Spa" subtitle="Chủ spa" />} />}
+        navigation={<G.Sidebar label="Không gian làm việc" groups={groups} selectedKey="mail" isCollapsed={isCollapsed} />}
+        navigationLabel="Điều hướng"
+        navigationTrack="intrinsic"
+        navigationVisibility="always"
+        primaryLabel="Thư"
+        primary={
+            <G.Page chrome="panes" header={{ title: "Thư", tabs: { label: "Thư", selectedKey: "inbox", items: [{ id: "inbox", label: "Hộp thư đến" }, { id: "sent", label: "Đã gửi" }] } }}>
+                <G.PaneGrid label="Thư" areas={["main"]}>
+                    <G.Pane area="main" content="full" label="Hộp thư đến"><G.PaneSection>{lines.slice(0, 5)}</G.PaneSection></G.Pane>
+                </G.PaneGrid>
+            </G.Page>
+        }
+    />
+)
+
+/**
+ * The white pane is a card or a flat ground, never half of each: where it stands off the sides it is round and stands off the tabs, on the title's own start edge;
+ * where it is square it touches both sides. The window's width does not decide it, the room beside the sidebar does.
+ */
+const wholeCardOrFlat = async ({ canvasElement }: { readonly canvasElement: HTMLElement }) => {
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    const grid = canvasElement.querySelector<HTMLElement>(".starci-core-pane-grid")
+    const pane = canvasElement.querySelector<HTMLElement>('[data-grammar-pane-area="main"]')
+    const title = canvasElement.querySelector<HTMLElement>(".starci-core-page-header h1")
+    if (grid === null || pane === null || title === null) throw new Error("The page was not drawn")
+    if (canvasElement.querySelector("[data-grammar-family]")?.getAttribute("data-grammar-family") !== "core") return
+    const [outer, inner] = [grid.getBoundingClientRect(), pane.getBoundingClientRect()]
+    const [start, end] = [inner.left - outer.left, outer.right - inner.right]
+    const isRound = parseFloat(getComputedStyle(pane).borderTopLeftRadius) > 0
+    if (Math.abs(start - end) > 1) throw new Error(`The pane stands ${String(start)} from one side and ${String(end)} from the other`)
+    if (isRound !== start > 1) throw new Error(`The pane is ${isRound ? "round" : "square"} and stands ${String(start)} off the side`)
+    if (isRound && Math.abs(inner.left - title.getBoundingClientRect().left) > 1) throw new Error("The card and the title start on two edges")
+}
+
+export const BesideAnOpenSidebar: Story = { render: () => besideSidebar(false), play: wholeCardOrFlat }
+
+export const BesideAFoldedSidebar: Story = { render: () => besideSidebar(true), play: wholeCardOrFlat }

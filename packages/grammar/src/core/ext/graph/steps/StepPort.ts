@@ -1,6 +1,6 @@
 "use client"
 
-import { Handle, Position, type Connection } from "@xyflow/react"
+import { Handle, Position, useNodeConnections, type Connection } from "@xyflow/react"
 import { createElement as h, type ReactElement } from "react"
 import type { LayoutPort, PortSide } from "../layout.js"
 import { isEntryPort } from "./entryPort.js"
@@ -33,13 +33,18 @@ export interface StepPortProps {
  * on hover) and `isConnectable`. Give it through the parts' `renderPort`: `renderPort={(port) => h(StepPort, { port, editable, onConnect })}`; the part
  * stands it at the port's point.
  */
-export const StepPort = ({ port, editable, onConnect }: StepPortProps): ReactElement =>
-    h(Handle, {
+export const StepPort = ({ port, editable, onConnect }: StepPortProps): ReactElement => {
+    const type = isEntryPort(port.id) ? "target" : "source"
+    // A way out that has its line wears the line's dot (`PortDot`), so the handle paints none of its own: one dot at a port, drawn once.
+    const lines = useNodeConnections({ handleType: type, handleId: port.id })
+    const wired = type === "source" && lines.length > 0 ? " starci-step-port--wired" : ""
+    return h(Handle, {
         id: port.id,
-        type: isEntryPort(port.id) ? "target" : "source",
+        type,
         position: SIDE[port.side],
         isConnectable: editable === true,
         // The edit look is a class: xyflow's Handle takes no data attributes in its props' type.
-        className: editable === true ? "starci-step-port starci-step-port--editable nodrag nopan" : "starci-step-port nodrag nopan",
+        className: `${editable === true ? "starci-step-port starci-step-port--editable" : "starci-step-port"}${wired} nodrag nopan`,
         ...(onConnect === undefined ? {} : { onConnect: (connection: Connection) => onConnect(connection.source, connection.target, { sourcePort: connection.sourceHandle ?? undefined, targetPort: connection.targetHandle ?? undefined }) }),
     })
+}

@@ -1,0 +1,43 @@
+{
+  "tasks": {
+    "mock": {
+      "Tasks": {
+        "$shared": "tasks"
+      }
+    }
+  },
+  "paged": {
+    "mock": {
+      "Tasks": {
+        "$shared": "tasks-paged"
+      }
+    }
+  },
+  "actions": {
+    "mock": {
+      "Tasks": {
+        "$shared": "tasks"
+      }
+    },
+    "actions": [
+      {
+        "click": "[aria-label=\"Thao tác với “Confirm delivery for Friday morning”\"]"
+      }
+    ]
+  },
+  "first-task": {
+    "mock": {
+      "Tasks": {
+        "data": {
+          "tasks": {
+            "nodes": [],
+            "pageInfo": {
+              "hasNextPage": false,
+              "endCursor": null
+            }
+          }
+        }
+      }
+    }
+  }
+}

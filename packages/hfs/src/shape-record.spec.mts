@@ -1,4 +1,5 @@
-// What a gallery record may say beside its parts and shapes (contexts/media/shape/record.yaml): the thinking written before the code, what every record says of it (what it is for, what draws each part and why), what a reviewer writes of a round, and what stays of the rounds before. Nothing compares a record with its code.
+// What a shape record may say beside its parts and shapes (contexts/media/shape/record.yaml): the thinking written before the code, what every record says of it (what it is
+// for, what draws each part and why), and the one look at it (contexts/media/shape/review.yaml) with the command that hands it out. Nothing compares a record with its code.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,12 +12,9 @@ import { recordOf, recordProblems, reviewState } from '../runtime/scripts/hfs/sh
 import { shapeMain } from '../uiaudit/shape-cli.mjs';
 
 const BLOCK = 'fe/apps/web/src/components/blocks/Use';
-const FILE = 'gallery/shapes/blocks/Use/shape.yaml';
-const YAML = `schema: 2
-kind: block
-title: Xài
+const FILE = `${BLOCK}/shape.yaml`;
+const YAML = `title: Xài
 area: harness
-source: ${BLOCK}
 at: /use
 purpose: Chọn công cụ trước khi chạy.
 parts:
@@ -31,10 +29,9 @@ const APP: Record<string, string> = {
   'hfs.json': JSON.stringify({ hfs: 3, kind: 'app', project: 'record-proof', sides: { fe: { apps: [{ name: 'web', kind: 'next' }], grammar: 'core' } } }),
   [`${BLOCK}/index.tsx`]: 'import { Select } from "@starci/grammar/core"\nexport const Use = () => <Select label="Tool" options={[{ id: "a", label: "A" }, { id: "b", label: "B" }]} value="a" />\n',
   [FILE]: YAML,
-  'gallery/shapes/blocks/Use/main.1440.png': 'a',
-  'gallery/shapes/blocks/Use/main.390.png': 'b',
 };
-const MODELS = ['--builder', 'claude-sonnet-5-6', '--reviewer', 'claude-opus-5-6'];
+const MODEL = ['--by', 'claude-sonnet-5-6'];
+const ANY = { exists: () => true, shared: () => ({ value: {} }) };
 
 function repo(t: TestContext, files: Record<string, string> = {}): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-record-'));
@@ -50,7 +47,7 @@ const run = (root: string, ...argv: string[]): { code: number; out: string; err:
   const code = shapeMain(argv, { cwd: root, stdout: (text) => { out += text; }, stderr: (text) => { err += text; } });
   return { code, out, err };
 };
-const problems = (yaml: string): string => recordProblems(recordOf(yaml) as Record<string, unknown>, 'block', { exists: () => true, data: () => true }).join('; ');
+const problems = (yaml: string): string => recordProblems(recordOf(yaml) as Record<string, unknown>, 'block', ANY).join('; ');
 
 test('every record says what it is for, and every drawn part what draws it and why that one', () => {
   const tool = 'component: Select, pick: "select.choose.role:words"';
@@ -58,7 +55,7 @@ test('every record says what it is for, and every drawn part what draws it and w
   assert.equal(problems(YAML), '');
   assert.equal(said('component: Select, pick: ["select.choose.role:words", "button.choose.variant:border"]'), '', 'a part of several pieces');
   assert.match(problems(YAML.replace('purpose: Chọn công cụ trước khi chạy.\n', '')), /needs purpose.*contexts\/media\/shape\/record\.yaml/u);
-  assert.match(problems(YAML.replace('purpose: Chọn công cụ trước khi chạy.', 'purpose: [a]')), /needs purpose/u);
+  assert.match(problems(YAML.replace('purpose: Chọn công cụ trước khi chạy.', 'purpose: [a]')), /purpose is not a text/u);
   assert.match(said('pick: "select.choose.role:words"'), /parts\.tool has no component.*contexts\/media\/shape\/parts\.yaml/u);
   assert.match(said('component: [Select, Button], pick: "select.choose.role:words"'), /parts\.tool\.component is a list: .*one name.*carries its decision.*`pick`.*parts\.yaml/u, 'the one that carries the decision');
   assert.match(said('component: Select'), /parts\.tool has no pick.*tabs\.choose\.level:region.*`pick: none`.*`why`.*contexts\/ui\/think\/cite-choice\.yaml/u);
@@ -72,12 +69,9 @@ test('a part that is not drawn here needs neither', () => {
   assert.equal(problems(gone), '');
 });
 
-/** A whole record as its author writes it before the code: `source` is not there yet. */
-const PLANNED = `schema: 2
-kind: page
-title: Opening hours
+/** A whole record as its author writes it before the code. */
+const PLANNED = `title: Opening hours
 area: branch
-source: fe/apps/app/src/app/branch/hours/page.tsx
 at: /branch/hours
 purpose: The branch manager, a phone in hand between two customers, opens this twice a month when a holiday is near, sets what is missing and goes back to the counter.
 questions: ["Are we open now, and until when?", "Is the next holiday right?"]
@@ -118,94 +112,115 @@ considered:
   - { option: "One line that answers, then only what is missing", chosen: true, why: "Most visits end at the first line" }
 review: null
 `;
-const HOURS = 'gallery/shapes/pages/BranchHours';
+const HOURS = 'fe/apps/app/src/app/branch/hours';
+const invalid = (root: string): string => shapeFindings(root, galleryParams()).filter(({ code }) => code === 'HFS_APP_GALLERY_SHAPE_INVALID').map(({ message }) => message).join();
+const looked = (more: string): string => `review: {by: claude-sonnet-5-6, at: "2026-12-30T03:00:00.000Z", ${more}}`;
+const reviewed = (more: string): string => YAML.replace('review: null', looked(more));
+const state = (yaml: string): string => { const { state: is, detail } = reviewState(recordOf(yaml) as Record<string, unknown>); return `${is}: ${detail}`; };
+const reviewOf = (root: string): { by: string; seen: string[]; findings: unknown } => recordOf(fs.readFileSync(path.join(root, FILE), 'utf8'))?.['review'] as never;
 
-test('a record written before its code is valid and planned; once it has a picture or a review, its code must be there', (t) => {
-  const invalid = (root: string): string => shapeFindings(root, galleryParams()).filter(({ code }) => code === 'HFS_APP_GALLERY_SHAPE_INVALID').map(({ message }) => message).join();
-  const root = repo(t, { [`${HOURS}/shape.yaml`]: PLANNED.replace('at: /branch', 'with: [fe/apps/app/src/components/blocks/Week]\nat: /branch') });
+test('a record written before its code is valid and planned; once it was looked at, what it names must be there', (t) => {
+  const planned = PLANNED.replace('at: /branch', 'with: [fe/apps/app/src/components/blocks/Week]\nat: /branch');
+  const root = repo(t, { [`${HOURS}/shape.yaml`]: planned });
   assert.equal(invalid(root), '');
-  const all = run(root, 'review', '--all', '--out', 'briefs', ...MODELS);
-  assert.deepEqual([all.code, /1 brief\(s\).*0 not ready, 1 planned/u.test(all.out)], [0, true], all.out);
-  fs.writeFileSync(path.join(root, HOURS, 'quiet.390.png'), 'x');
-  assert.match(invalid(root), /page\.tsx does not exist.*Week, which does not exist/u, 'a picture of code that is gone');
-  const review = 'review: {builder: a, reviewer: b, rounds: [{n: 1, at: "2026-12-23T00:00:00.000Z", shots: {}, findings: []}]}';
-  assert.match(invalid(repo(t, { [`${HOURS}/shape.yaml`]: PLANNED.replace('review: null', review) })), /page\.tsx does not exist/u);
-  const built = repo(t, { [`${HOURS}/shape.yaml`]: PLANNED, 'fe/apps/app/src/app/branch/hours/page.tsx': '' });
-  assert.equal(invalid(built), '');
-  assert.doesNotMatch(run(built, 'review', '--all', '--out', 'briefs', ...MODELS).out, /planned/u);
+  const all = run(root, 'review', '--all', ...MODEL);
+  assert.deepEqual([all.code, all.out.includes(HOURS), /1 in the brief.*0 not ready, 1 planned/u.test(all.err)], [0, false, true], all.err);
+  assert.match(run(root, 'review', 'hours', ...MODEL).err, /written before its code/u);
+  const seen = planned.replace('review: null', looked('seen: [quiet, holiday-near], findings: []'));
+  assert.match(invalid(repo(t, { [`${HOURS}/shape.yaml`]: seen })), /with names fe\/apps\/app\/src\/components\/blocks\/Week, which does not exist/u);
 });
 
-test('the rest of the thinking stays optional and is read by people: a value of another type breaks no record', () => {
-  const page = (from: string, to: string): string => { assert.ok(PLANNED.includes(from), from); return recordProblems(recordOf(PLANNED.replace(from, to)) as Record<string, unknown>, 'page', { exists: () => true, data: () => true }).join('; '); };
+test('the rest of the thinking stays optional and is read by people', () => {
+  const page = (from: string, to: string): string => { assert.ok(PLANNED.includes(from), from); return recordProblems(recordOf(PLANNED.replace(from, to)) as Record<string, unknown>, 'page', ANY).join('; '); };
   assert.equal(page('leads: holiday }', 'leads: gone }'), '');
   assert.equal(page('not: { Alert: "nothing broke; one thing waits for an answer" }', 'not: soon'), '');
   assert.equal(page('questions: ["Are we open now, and until when?", "Is the next holiday right?"]\n', ''), '');
-  assert.match(page('leads: holiday }', 'lead: holiday }'), /unknown keys lead/u, 'a typo is still named');
+  assert.match(page('questions: ["Are we open now, and until when?", "Is the next holiday right?"]', 'questions: [a, b, c, d]'), /questions holds more than 3/u);
+  assert.match(page('leads: holiday }', 'lead: holiday }'), /unknown key `lead`/u, 'a typo is still named');
 });
 
 test('a record written before its code is held to the same', () => {
-  const page = (yaml: string): string => recordProblems(recordOf(yaml) as Record<string, unknown>, 'page', { exists: () => false, data: () => true }, false).join('; ');
+  const page = (yaml: string): string => recordProblems(recordOf(yaml) as Record<string, unknown>, 'page', { exists: () => false, shared: () => null }, true).join('; ');
   assert.equal(page(PLANNED), '');
   assert.match(page(PLANNED.replace(/^purpose: .*\n/mu, '')), /needs purpose/u);
   assert.match(page(PLANNED.replace('    component: Dialog\n', '')), /parts\.holiday has no component/u);
 });
 
-test('a pick is never held beside the code: the brief suggests nothing', (t) => {
-  const root = repo(t, { [FILE]: YAML.replace('{title: Công cụ}', '{title: Công cụ, pick: "select.choose.role:words"}') });
-  const brief = run(root, 'review', 'blocks/Use', ...MODELS);
-  assert.equal(brief.code, 0, brief.err);
-  assert.doesNotMatch(brief.out, /Picked and drawn|suggested/u);
+test('the review is one flat block: who looked, when, the shapes seen and what was found', () => {
+  assert.equal(problems(reviewed('seen: [main], findings: []')), '');
+  assert.equal(problems(reviewed('seen: [main], findings: [{shape: main, says: x, fix: y, root: sample, law: contexts/ui/think/x.yaml, verdict: open}], ask: Which of the two?')), '');
+  for (const [more, said] of [
+    ['seen: [main]', /review needs findings/u], ['findings: []', /review needs seen/u], ['seen: [main], findings: [], rounds: []', /review has an unknown key `rounds`/u],
+    ['seen: [main], findings: [], builder: a', /unknown key `builder`/u], ['seen: [main], findings: [{shape: main, verdict: open}]', /review\.findings\[0\] needs says/u],
+    ['seen: [main], findings: [{shape: main, says: x, verdict: done}]', /verdict is "done": write one of open, fixed, kept/u],
+    ['seen: [main], findings: [{shape: main, says: x, verdict: kept}]', /is kept with no why/u],
+    ['seen: [main], findings: [{shape: gone, says: x, verdict: open}]', /shape is gone, which the record does not have/u],
+  ] as const) assert.match(problems(reviewed(more)), said, more);
+  assert.equal(problems(reviewed('seen: [main], findings: [{shape: gone, says: x, verdict: fixed}]')), '', 'a mend may take the shape away');
+  assert.match(problems(YAML.replace('review: null', 'review: {by: a, at: yesterday, seen: [main], findings: []}')), /review\.at is not an ISO timestamp/u);
 });
 
-test('a proposal for a law stays in the review from round to round with its picture', (t) => {
-  const with_ = (proposals: string): string => YAML.replace('review: null', `review: {builder: a, reviewer: b, proposals: ${proposals}, rounds: [{n: 1, at: "2026-12-23T00:00:00.000Z", shots: {}, findings: []}]}`);
-  const root = repo(t, { [FILE]: with_('[{picture: main.390, says: Hai hàng nút sát nhau trông nặng}]') });
-  assert.equal(run(root, 'review', 'blocks/Use').code, 0);
-  assert.match(fs.readFileSync(path.join(root, FILE), 'utf8'), /proposals:\s+- picture: main\.390\s+says: Hai hàng nút sát nhau trông nặng/u);
-  assert.match(run(repo(t, { [FILE]: with_('[{says: x}]') }), 'review', 'blocks/Use').err, /review\.proposals is not a list/u);
+test('where the one look stands', () => {
+  const finding = (verdict: string): string => `seen: [main], findings: [{shape: main, says: x, verdict: ${verdict}, why: y}]`;
+  assert.equal(state(YAML), 'none: nobody has looked yet');
+  assert.equal(state(reviewed('seen: [main], findings: null')), 'waiting: the findings are not written yet');
+  assert.equal(state(reviewed(`${finding('open')}, ask: Which?`)), 'needs-owner: the reviewer asks the owner');
+  assert.equal(state(reviewed(finding('open'))), 'open: 1 open');
+  assert.equal(state(reviewed(finding('fixed'))), 'ok: looked at by claude-sonnet-5-6');
+  assert.equal(state(reviewed(finding('kept'))), 'ok: looked at by claude-sonnet-5-6');
+  assert.equal(state(reviewed('seen: [old], findings: []')), 'stale: never looked at main');
 });
 
-const THINK = 'think: {saw: a, job: b, beauty: c, better: d}';
-const round = (n: number, more: string): string => `{n: ${String(n)}, at: "2026-12-2${String(n)}T00:00:00.000Z", shots: {}, ${more}}`;
-const reviewed = (...rounds: string[]): string => YAML.replace('review: null', `review: {builder: a, reviewer: b, rounds: [${rounds.join(', ')}]}`);
-const state = (yaml: string): string => { const { state: is, detail } = reviewState(recordOf(yaml) as Record<string, unknown>, {}); return `${is}: ${detail}`; };
-
-test('a half-written round waits and is never an error; a value it does not know is not written', () => {
-  for (const [more, detail] of [
-    ['think: {saw: a, job: b, beauty: null, better: null}, findings: [], verdict: null', 'beauty, better, verdict'],
-    ['think: {saw: 3, job: b, beauty: c, better: d}, findings: [{shape: main}], verdict: fine', 'saw, verdict'],
-    ['think: soon', 'saw, job, beauty, better, findings, verdict'],
-  ] as const) {
-    assert.equal(problems(reviewed(round(1, more))), '', more);
-    assert.equal(state(reviewed(round(1, more))), `waiting: round 1 waits for ${detail}`);
-  }
-  assert.match(problems(reviewed(round(1, `${THINK}, findings: [{shape: main}], verdict: fix`))), /needs shape and says/u, 'a finished round is judged');
+test('a record gets one look: the brief names the sheet and the records, and no part and no reason', (t) => {
+  const root = repo(t);
+  assert.match(run(root, 'review', 'Use').err, /needs --by <model>/u);
+  assert.equal(reviewOf(root), null);
+  const first = run(root, 'review', 'Use', ...MODEL);
+  assert.equal(first.code, 0, first.err);
+  assert.match(first.out, /contexts\/ui\/judge\/order\.yaml[\s\S]*Sheet: \/#\/sheet\?things=Use\n[\s\S]*- fe\/apps\/web\/src\/components\/blocks\/Use\/shape\.yaml: main/u);
+  assert.doesNotMatch(first.out, /select\.choose|Công cụ|Lời dẫn/u);
+  assert.deepEqual([reviewOf(root).by, reviewOf(root).seen, reviewOf(root).findings], ['claude-sonnet-5-6', ['main'], null]);
+  assert.equal(run(root, 'review', BLOCK).code, 0, 'a look nobody wrote is handed out again');
+  const file = path.join(root, FILE);
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('findings: null', 'findings: []'));
+  assert.match(run(root, 'review', 'Use').err, /gets no second look.*--again/u);
+  const again = run(root, 'review', 'Use', '--again', '--out', 'brief.md');
+  assert.equal(again.code, 0, again.err);
+  assert.equal(reviewOf(root).findings, null);
+  assert.match(fs.readFileSync(path.join(root, 'brief.md'), 'utf8'), /# One quick look at 1 record\n/u);
 });
 
-test('a finding needs no law and may lie in the sample; the last word is the reviewer\'s, and an open finding wins over it', () => {
-  const finding = (verdict: string): string => `{shape: main, weight: high, says: x, fix: y, root: sample, verdict: ${verdict}}`;
-  const one = (last: string, verdict: string): string => reviewed(round(1, `${THINK}, findings: [${finding(last)}], verdict: ${verdict}`));
-  assert.equal(problems(one('open', 'fix')), '');
-  assert.equal(state(one('open', 'pass')), 'open: round 1: 1 open');
-  assert.equal(state(one('open', 'owner')), 'needs-owner: round 1 asks the owner');
-  assert.equal(state(one('fixed', 'fix')), 'waiting: round 1 is answered: look again');
-  assert.match(state(one('fixed', 'pass')), /^stale: round 1 never judged main\.1440/u);
+test('only the shape nobody saw is looked at', (t) => {
+  const two = YAML.replace('shapes:\n', 'shapes:\n  bare: {title: Trơ, has: [tool]}\n').replace('review: null', looked('seen: [main], findings: []'));
+  const root = repo(t, { [FILE]: two });
+  const out = run(root, 'review', 'Use');
+  assert.equal(out.code, 0, out.err);
+  assert.match(out.out, /shape\.yaml: bare\n/u);
+  assert.deepEqual(reviewOf(root).seen, ['main', 'bare']);
 });
 
-test('a review from before the audit starts again at round 1, whatever it left open, and keeps each finding as a line', (t) => {
-  const old = (n: number, findings: string): string => round(n, `findings: ${findings}`);
-  const yaml = reviewed(old(1, '[{shape: main, law: contexts/ui/structure/fold/part-place.yaml, says: Hai nút, verdict: kept, why: cần cả hai}]'), old(2, '[]'), old(3, '[]'), old(4, '[{shape: main, law: contexts/ui/words/business-first.yaml, says: Chữ dài, verdict: open}]'));
-  assert.equal(problems(yaml), '');
-  assert.equal(state(reviewed(old(1, '[]'))), 'stale: reviewed before an audit wrote what it saw');
-  const root = repo(t, { [FILE]: yaml });
-  const all = run(root, 'review', '--all', '--out', 'briefs');
-  assert.equal(all.code, 0, all.out);
-  const text = fs.readFileSync(path.join(root, FILE), 'utf8');
-  const review = recordOf(text)?.['review'] as { builder: string; rounds: { n: number }[]; earlier: string[] };
-  assert.equal(problems(text), '');
-  assert.deepEqual([review.builder, review.rounds.map(({ n }) => n)], ['a', [1]]);
-  assert.deepEqual(review.earlier, ['2026-12-21 round 1, main [contexts/ui/structure/fold/part-place.yaml]: Hai nút (kept, cần cả hai)', '2026-12-24 round 4, main [contexts/ui/words/business-first.yaml]: Chữ dài (open)']);
-  assert.doesNotMatch(fs.readFileSync(path.join(root, 'briefs/blocks.Use.md'), 'utf8'), /Hai nút|Chữ dài/u, 'the reviewer looks before it reads what others found');
-  assert.equal(run(root, 'review', 'blocks/Use').code, 0);
-  assert.equal((recordOf(fs.readFileSync(path.join(root, FILE), 'utf8'))?.['review'] as { earlier: string[] }).earlier.length, 2, 'a second call adds nothing');
+test('--all writes one brief for every record that is due, and says what stands in the way of the others', (t) => {
+  const other = 'fe/apps/web/src/features/overlays/Cancel';
+  const open = 'fe/apps/web/src/components/blocks/Open';
+  const bad = 'fe/apps/web/src/components/blocks/Bad';
+  const root = repo(t, {
+    [`${other}/shape.yaml`]: YAML, [`${other}/index.tsx`]: '', [`${open}/index.tsx`]: '', [`${bad}/index.tsx`]: '',
+    [`${open}/shape.yaml`]: reviewed('seen: [main], findings: [{shape: main, says: x, verdict: open}]'),
+    [`${bad}/shape.yaml`]: YAML.replace('area: harness\n', ''),
+    '.starcistacks/application-stacks.yaml': 'environments:\n  dev/app:\n    runtime: docker-compose\n    local: {basePort: 4000}\n',
+  });
+  const all = run(root, 'review', '--all', '--out', 'brief.md', ...MODEL);
+  assert.equal(all.code, 1);
+  assert.match(all.out, /open +apps\/web\/src\/components\/blocks\/Open +1 open[\s\S]*4 record\(s\): 2 in the brief brief\.md, 0 already looked at, 1 waiting for the builder or the owner, 1 not ready/u);
+  assert.match(all.out, /not ready +apps\/web\/src\/components\/blocks\/Bad .*needs area/u);
+  assert.match(fs.readFileSync(path.join(root, 'brief.md'), 'utf8'), /# One quick look at 2 records[\s\S]*Sheet: http:\/\/localhost:\d+\/#\/sheet\?things=Use,Cancel\n/u);
+});
+
+test('a last name two folders have is named whole', (t) => {
+  const root = repo(t, { 'fe/apps/web/src/features/pages/Use/shape.yaml': YAML, 'fe/apps/web/src/features/pages/Use/index.tsx': '' });
+  assert.match(run(root, 'review', 'Use', ...MODEL).err, /Use names 2 records/u);
+  const out = run(root, 'review', 'fe/apps/web/src/components/blocks/Use/shape.yaml', ...MODEL);
+  assert.equal(out.code, 0, out.err);
+  assert.match(out.out, /things=apps\/web\/src\/components\/blocks\/Use\n/u);
+  assert.equal(run(root, 'review', 'Gone').code, 2);
 });

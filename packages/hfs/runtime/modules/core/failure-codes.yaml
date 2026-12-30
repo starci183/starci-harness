@@ -3022,13 +3022,13 @@ HFS_APPS_REQUIRED:
   kind: check-finding
 
 HFS_APP_GALLERY_MISSING:
-  title: "An app carries the screenshot gallery"
-  title_vi: "Ứng dụng thiếu thư viện ảnh chụp màn hình"
-  meaning_vi: "Kho ứng dụng không có thư mục gallery/ (hoặc thiếu một tệp được sync quản lý của nó): ứng dụng Vite nhỏ hiển thị gallery/pages/<khu>/<màn hình>/ (ảnh và explain.md của từng màn hình)."
+  title: "An app carries its gallery"
+  title_vi: "Ứng dụng thiếu thư viện giao diện"
+  meaning_vi: "Kho ứng dụng thiếu một tệp của thư viện: fe/gallery/ (package.json, gallery.config.ts), trang vẽ mọi shape trực tiếp từ code. Ứng dụng còn giữ ảnh màn hình thì mang gallery/ ở gốc kho thay vào đó."
   causes_vi:
-    - "Vi phạm R395: mọi kho nguồn ứng dụng đều phải có gallery để lưu ảnh trước và sau mỗi vòng sửa giao diện (contexts/media/gallery/app.yaml)."
+    - "Vi phạm R395: mọi kho nguồn ứng dụng đều phải có gallery (contexts/media/gallery/app.yaml, contexts/media/gallery/old-screens.yaml)."
     - "Ứng dụng có trước quy tắc này và chưa chạy `starci app check` và sửa tay theo nội dung nó in ra, hoặc chưa khai báo local.basePort nên chưa biết cổng của gallery."
-  nextStep_vi: "Khai báo environments.dev/<stack>.local.basePort nếu chưa có (R389), rồi chạy `starci app check` và sửa tay theo nội dung nó in ra để tạo gallery/ và commit nó."
+  nextStep_vi: "Khai báo environments.dev/<stack>.local.basePort nếu chưa có (R389), rồi chạy `starci app check`, sửa tay theo nội dung nó in ra và commit."
   kind: check-finding
 
 HFS_APP_GALLERY_EXPLAIN_MISSING:
@@ -3165,21 +3165,21 @@ HFS_APP_GALLERY_DESIGN_PENDING:
 
 HFS_APP_GALLERY_SHAPE_INVALID:
   title: "A record of shapes has its form and names what exists"
-  title_vi: "Tệp shape.yaml trong gallery/shapes sai dạng, có hai shape trùng nhau, hoặc trỏ tới thứ không tồn tại"
-  meaning_vi: "Mỗi block, trang, layout, overlay có một tệp gallery/shapes/<blocks|pages|layouts|overlays>/<Tên>/shape.yaml: schema 2, kind đúng thư mục, title, area, source (thư mục hoặc tệp code), at, parts (mỗi phần khai một lần; trang ghi thêm place và why), shapes (mỗi mục có title và has là các phần tạo nên nó), review. Hai shape có cùng phần là một shape. Dữ liệu mẫu nằm ở gallery/data, nêu tên ở data. Đang tải và đọc lỗi không phải shape."
+  title_vi: "shape.yaml hoặc shape.json cạnh component sai dạng, có hai shape trùng nhau, hoặc trỏ tới thứ không tồn tại"
+  meaning_vi: "Mỗi thư mục component trong fe có nhiều nhất một shape.yaml và một shape.json cạnh code. Dạng của shape.yaml nằm ở modules/schemas/gallery-shape.schema.yaml: title, area, purpose, at, parts (mỗi phần khai một lần; trang ghi thêm place và why), shapes (mỗi mục có title và has là các phần tạo nên nó), views khi thư mục vẽ thêm thứ khác, review; không ghi schema, source, app hay kind trùng với thư mục. shape.json có khóa shared (không bắt buộc) và đúng một khóa cho mỗi shape (<shape> hoặc <view>/<shape>); dữ liệu dùng chung nằm ở fe/gallery/shared/. Hai shape có cùng phần là một shape. Đang tải và đọc lỗi không phải shape."
   causes_vi:
     - "Vi phạm R395 (contexts/media/shape/what-is.yaml): shape là thứ một khối được tạo nên từ đó; đang tải chỉ là bộ xương của một shape có sẵn (`loading: true`), lỗi đọc là dấu báo trên trang."
-    - "source, with hoặc screen trỏ tới thư mục hay màn hình đã đổi tên hoặc đã xóa."
-  nextStep_vi: "Sửa shape.yaml theo contexts/media/shape/record.yaml: gộp các shape cùng parts vào một và ghi trường hợp vào covers, bỏ mục loading/error, sửa đường dẫn."
+    - "Thêm hoặc bỏ shape ở shape.yaml mà chưa sửa shape.json, hoặc with và $shared trỏ tới thứ đã đổi tên hay đã xóa."
+  nextStep_vi: "Sửa đúng dòng mà finding nêu (contexts/media/shape/record.yaml, contexts/media/shape/data.yaml): gộp các shape cùng parts và ghi trường hợp vào covers, bỏ mục loading/error, cho mỗi shape một khóa trong shape.json."
   kind: check-finding
 
 HFS_APP_GALLERY_SHAPE_MISSING:
   title: "Every block, page, layout and overlay is in a record of shapes"
-  title_vi: "Block, trang, khung hoặc lớp phủ chưa có trong tệp shape.yaml nào"
-  meaning_vi: "Một block, hoặc một trang, khung hay lớp phủ tự vẽ ra thứ gì đó, không được tệp gallery/shapes/**/shape.yaml nào nêu ở source hoặc with."
+  title_vi: "Block, trang, khung hoặc lớp phủ chưa có shape.yaml"
+  meaning_vi: "Một block, hoặc một trang, khung hay lớp phủ tự vẽ ra thứ gì đó, không có shape.yaml trong thư mục của nó và cũng không được record nào nêu ở with."
   causes_vi:
-    - "Vi phạm R395 (contexts/media/shape/what-is-recorded.yaml): thứ gì được vẽ cũng phải khai shape của nó, ở mọi môi trường, kể cả app chưa có gallery/shapes."
-  nextStep_vi: "Viết shape.yaml trong blocks/, pages/, layouts/ hoặc overlays/ (contexts/media/shape/record.yaml), hoặc nêu nó ở with của thứ chứa nó."
+    - "Vi phạm R395 (contexts/media/shape/what-is-recorded.yaml): thứ gì được vẽ cũng phải khai shape của nó, ở mọi môi trường."
+  nextStep_vi: "Viết shape.yaml cạnh code của nó (contexts/media/shape/record.yaml), hoặc nêu nó ở with của thứ chứa nó."
   kind: check-finding
 
 HFS_APP_GALLERY_SCREEN_INVALID:
@@ -3194,12 +3194,12 @@ HFS_APP_GALLERY_SCREEN_INVALID:
   kind: check-finding
 
 HFS_APP_GALLERY_REGION_LOST:
-  title: "A changed screen.yaml drops a region without saying where it went"
-  title_vi: "screen.yaml bỏ mất một vùng của trang mà không nói vùng đó đi đâu"
-  meaning_vi: "screen.yaml (schema 2) đã đổi so với nhánh gốc và không còn nhắc tới một vùng mà bản gốc có: không section nào mang id đó, cũng không section nào ghi id đó trong was."
+  title: "A changed record drops a region or a part without saying where it went"
+  title_vi: "Bản đã đổi bỏ mất một vùng hoặc một phần mà không nói nó đi đâu"
+  meaning_vi: "screen.yaml (schema 2) hoặc shape.yaml đã đổi so với nhánh gốc và không còn nhắc tới một vùng hay một phần mà bản gốc ở cùng đường dẫn có: không mục nào mang id đó, cũng không mục nào ghi id đó trong was."
   causes_vi:
     - "Vi phạm contexts/media/screen-record/region-lost.yaml và contexts/ui/structure/fold/placing-order.yaml: gấp hay dời một vùng không phải là xóa nó; mỗi vùng cũ phải còn id, hoặc được section mới nhận trong was. Vùng đã omitted ở bản gốc thì được bỏ hẳn."
-  nextStep_vi: "Giữ id với place mới, ghi id cũ vào was của section thay nó, hoặc giữ section với place: omitted và why; thao tác của vùng cũ ghi vào section đang giữ nó."
+  nextStep_vi: "Giữ id, ghi id cũ vào was của mục thay nó, hoặc giữ mục với place: omitted và why; thao tác của nó ghi vào mục đang giữ."
   kind: check-finding
 
 UI_AUDIT_MISSING:
@@ -3280,12 +3280,12 @@ UI_AUDIT_CONSIDERED_EMPTY:
   tracker: true
 
 UI_REVIEW_DUE:
-  title: "A changed block, page, layout or overlay waits for its review"
-  title_vi: "khối đã đổi mã mà chưa có vòng duyệt nào khớp ảnh hiện tại"
-  meaning_vi: "block, trang, layout hoặc overlay có mã hoặc shape.yaml đổi so với nhánh gốc, còn review của nó chưa có, đang chờ người duyệt, còn lỗi open, hoặc duyệt ảnh cũ."
+  title: "A block, page, layout or overlay has a shape nobody looked at"
+  title_vi: "khối đã đổi có shape chưa ai xem"
+  meaning_vi: "block, trang, layout hoặc overlay có code, shape.yaml hoặc shape.json đổi so với nhánh gốc, và chưa có lượt xem nào, lượt đã giao chưa ghi findings, hoặc có shape chưa nằm trong seen."
   causes_vi:
-    - "contexts/media/shape/review.yaml: sau khi viết mã và chụp, một agent không phải người làm mở từng ảnh, so với parts và mã, rồi ghi lỗi vào review của shape.yaml."
-  nextStep_vi: "Chụp lại, chạy `starci test ui-review <kind>s/<Tên>`, để agent khác điền findings; người làm sửa (fixed) hoặc giữ kèm lý do (kept). Chỉ nhắc, không chặn."
+    - "contexts/media/shape/review.yaml: mỗi record được xem nhanh đúng một lần, bởi một agent không phải người làm; đổi cách vẽ về sau không mở lại."
+  nextStep_vi: "Chạy `starci test ui-review <record> --by <model>`, để agent khác xem sheet và ghi findings; người làm trả lời từng cái (fixed, hoặc kept kèm why). Chỉ nhắc, không chặn."
   kind: check-finding
   localOnly: true
   tracker: true
@@ -3669,10 +3669,10 @@ HFS_DOCKER_BUILD_CONTEXT:
 HFS_DOCKER_ENTRY:
   title: "The Dockerfile does not start the app's own entry or declare its port and health"
   title_vi: "Dockerfile không chạy đúng entry của app hoặc thiếu cổng và healthcheck"
-  meaning_vi: "Stage `runtime` phải chạy entry đã build của chính app ở dạng exec (be: `node be/dist/apps/<app>/src/main.js`; fe: `node fe/apps/<app>/server.js`); app api hoặc Next đặt `ENV PORT`, EXPOSE đúng cổng đó và có HEALTHCHECK; worker có HEALTHCHECK theo tiến trình và không EXPOSE; cli/migrate ghi `HEALTHCHECK NONE` và không EXPOSE; app Next build bằng `turbo run build --filter=@<project>/<app>` và `next.config.ts` đặt `output: \"standalone\"`."
+  meaning_vi: "Stage `runtime` phải chạy entry đã build của chính app ở dạng exec (be: `node be/dist/apps/<app>/src/main.js`; fe: `node fe/apps/<app>/server.js`); app api hoặc Next đặt `ENV PORT`, EXPOSE đúng cổng đó và có HEALTHCHECK; worker có HEALTHCHECK theo tiến trình và không EXPOSE; cli/migrate ghi `HEALTHCHECK NONE` và không EXPOSE; app Next build bằng `turbo run build --filter=@<project>/<app>` và `next.config.ts` đặt `output: \"standalone\"`, tự nó hoặc trong file mà nó re-export tới."
   causes_vi:
     - "Vi phạm luật R189: một image khởi động sai entry, không công bố cổng hoặc không có healthcheck thì nền tảng không thể điều phối hay phát hiện lỗi của nó."
-  nextStep_vi: "Sửa CMD/ENTRYPOINT về entry của app, thêm `ENV PORT`, `EXPOSE`, `HEALTHCHECK` (hoặc `HEALTHCHECK NONE` cho cli), và đặt `output: \"standalone\"` trong `next.config.ts` của app Next."
+  nextStep_vi: "Sửa CMD/ENTRYPOINT về entry của app, thêm `ENV PORT`, `EXPOSE`, `HEALTHCHECK` (hoặc `HEALTHCHECK NONE` cho cli), và đặt `output: \"standalone\"` trong `next.config.ts` của app Next hoặc trong file mà nó re-export."
   kind: check-finding
 
 HFS_DOCKER_HEALTHCHECK_FAKE:

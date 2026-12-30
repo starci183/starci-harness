@@ -27,7 +27,7 @@
     .starci-core-segment-fill { display: flex; inline-size: var(--starci-core-segment-extent); block-size: 100%; }
     .starci-core-segment { flex: 0 0 var(--starci-core-segment-share); min-inline-size: 0; }
 
-    .starci-core-segment-legend { display: flex; flex-wrap: wrap; gap: var(--grammar-inline-gap) var(--grammar-inset); margin: 0; padding: 0; list-style: none; }
+    .starci-core-segment-legend { display: flex; flex-wrap: wrap; gap: var(--grammar-inline-gap) var(--grammar-item-gap); margin: 0; padding: 0; list-style: none; }
     .starci-core-segment-legend-item { display: inline-flex; align-items: start; gap: var(--grammar-identity-gap); }
     .starci-core-segment-dot { flex: none; inline-size: 0.5rem; block-size: 0.5rem; margin-block-start: calc((1lh - 0.5rem) / 2); }
 

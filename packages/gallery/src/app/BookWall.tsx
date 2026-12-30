@@ -1,25 +1,16 @@
-// The wall of one place of the book: every thing of it as its cover, whole, with where its review stands.
-import { Badge, Cluster, EmptyNotice, Grid, Image, PaneSection, PlainPressable, Section, Stack, Text } from "@starci/grammar/core"
+// The wall of one place of the book: every thing of it as its cover, drawn live, with where its review stands.
+import { Badge, Cluster, EmptyNotice, Grid, PaneSection, PlainPressable, Section, Stack, Text } from "@starci/grammar/core"
 import type { ReactElement } from "react"
 import type { KindGroup } from "../book.ts"
 import type { Flow } from "../explain.ts"
 import { fill } from "../labels.ts"
 import type { Labels } from "../labels.ts"
-import type { LoadedShapes } from "../load.ts"
+import type { LoadedShapes } from "../shape.ts"
 import { cap } from "./cap.ts"
 import { data } from "./data.ts"
+import { ShapeFrame } from "./Frame.tsx"
+import { PHONE_QUERY, useMedia } from "./media.ts"
 import { STATUS_TONE, statusWords } from "./words.ts"
-
-export const pictureOf = (thing: LoadedShapes, file: string): string => `${import.meta.env.BASE_URL}__shapes/${thing.id}/${file}`
-
-/** A source that is no picture, so the Grammar draws its "no picture" glyph; an empty source would shimmer for ever. */
-export const NO_PICTURE = "data:,"
-
-/** The picture a thing is known by: its first shape at 1440, else the first one there is. */
-const coverOf = (thing: LoadedShapes): string => {
-    const file = thing.shots.find((shot) => shot.endsWith(".1440.png")) ?? thing.shots[0]
-    return file === undefined ? NO_PICTURE : pictureOf(thing, file)
-}
 
 interface CoverProps {
     readonly thing: LoadedShapes
@@ -28,14 +19,16 @@ interface CoverProps {
     readonly onOpen: (id: string) => void
 }
 
-/** One thing: its picture in a 4:3 field, never cut, then its name, its area and number of shapes, and the badge of its review. */
+/** One thing: its first shape drawn whole in a 4:3 field, then its name, its area and number of shapes, and the badge of its review. */
 function Cover({ thing, name, labels, onOpen }: CoverProps): ReactElement {
+    // the thing is known by its first shape that can be drawn
+    const first = thing.shapes.find((shape) => shape.broken === null) ?? thing.shapes[0]
     const facts = [...(thing.area === null ? [] : [cap(thing.area)]), fill(labels.shapeCount, { n: thing.shapes.length })].join(", ")
     return (
         <PlainPressable aria-label={data.showsReviews ? `${name}, ${statusWords(thing, labels)}` : name} onPress={() => { onOpen(thing.id) }}>
             <span className="sg-cover">
                 <Stack gap="row">
-                    <Image src={coverOf(thing)} alt="" ratio="4:3" fit="contain" />
+                    {first === undefined ? null : <ShapeFrame app={thing.app} shape={first} width={first.widths[0] ?? "1440"} field="4:3" labels={labels} />}
                     <Stack gap="identity">
                         <Text as="span" role="label.item">{name}</Text>
                         <Text as="span" role="caption" tone="muted">{facts}</Text>
@@ -61,6 +54,8 @@ export interface BookWallProps {
 
 /** Every thing of a place; more than one kind stands under its own heading. */
 export function BookWall({ groups, labels, onOpen, onReset }: BookWallProps): ReactElement {
+    // one to a row on a phone: large enough to read, and no more in the window than may live at once
+    const isPhone = useMedia(PHONE_QUERY)
     if (groups.length === 0) {
         return (
             <PaneSection>
@@ -72,7 +67,7 @@ export function BookWall({ groups, labels, onOpen, onReset }: BookWallProps): Re
         <>
             {groups.map((group) => {
                 const grid = (
-                    <Grid kind="cards" columns={3} size="tile" align="start">
+                    <Grid kind="cards" columns={3} size={isPhone ? "card" : "tile"} align="start">
                         {group.things.map((thing) => <Cover key={thing.id} thing={thing} name={thing.title} labels={labels} onOpen={onOpen} />)}
                     </Grid>
                 )
@@ -95,6 +90,7 @@ export interface BookFlowsProps {
 
 /** The named flows of `flows.json` as their pages in order, each its cover. */
 export function BookFlows({ flows, things, labels, onOpen }: BookFlowsProps): ReactElement {
+    const isPhone = useMedia(PHONE_QUERY)
     if (flows.length === 0) {
         return (
             <PaneSection>
@@ -109,7 +105,7 @@ export function BookFlows({ flows, things, labels, onOpen }: BookFlowsProps): Re
                 return steps.length === 0 ? null : (
                     <PaneSection key={flow.name}>
                         <Section title={cap(flow.name)} headingLevel={2}>
-                            <Grid kind="cards" columns={3} size="tile" align="start">
+                            <Grid kind="cards" columns={3} size={isPhone ? "card" : "tile"} align="start">
                                 {steps.map((thing, index) => <Cover key={thing.id} thing={thing} name={`${String(index + 1)}. ${thing.title}`} labels={labels} onOpen={onOpen} />)}
                             </Grid>
                         </Section>

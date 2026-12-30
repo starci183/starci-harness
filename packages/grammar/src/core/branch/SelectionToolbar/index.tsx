@@ -98,6 +98,7 @@ const SelectionToolbarInner = ({
     const { anchor: overlayAnchor, container } = useOverlayContainer("SelectionToolbar")
     const [coords, setCoords] = useState<{ readonly x: number; readonly y: number } | null>(null)
 
+    // `container` is known one render after the first: a toolbar open from the start is measured once it is drawn there.
     useLayoutEffect(() => {
         if (!isOpen || anchor === undefined || toolbarRef.current === null) {
             setCoords(null)
@@ -105,7 +106,7 @@ const SelectionToolbarInner = ({
         }
         const rect = toolbarRef.current.getBoundingClientRect()
         setCoords(clampAboveSelection(anchor, rect.width, rect.height))
-    }, [isOpen, anchor, actions.length, inlinePrompt !== undefined])
+    }, [isOpen, anchor, container, actions.length, inlinePrompt !== undefined])
 
     if (!isOpen) return anchor === undefined ? null : overlayAnchor
 

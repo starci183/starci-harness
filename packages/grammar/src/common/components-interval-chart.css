@@ -11,7 +11,7 @@
         display: grid;
         min-width: 0;
         grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr) minmax(8rem, auto);
-        column-gap: var(--grammar-inset);
+        column-gap: var(--grammar-item-gap);
     }
 
     .starci-core-interval-rows {

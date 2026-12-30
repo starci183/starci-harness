@@ -1,20 +1,19 @@
-// shape-cli.mts - `starci test ui-review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]`
-// (contexts/media/shape/review-commands.yaml). The harness never calls a model: `review` records the pictures, prepares the next round in shape.yaml and prints the brief
-// a reviewer, never the agent that built it, reads and fills. `review --all` does it for every record without a settled review. A record that is not schema 2 gets no round.
-// Exit 0 done, 1 a record could not be prepared, 2 bad usage.
+// shape-cli.mts - `starci test ui-review <record> --by <model> [--out <brief.md>]` (contexts/media/shape/review-commands.yaml). The harness never calls a model: the command
+// hands out the one look at a record, writing who looks and at which shapes into its `review`, and prints the brief a reviewer, never the agent that built it, reads before it
+// writes its findings there. `--all` does it for every record that is due, in one brief; `--again` hands out another look, on the owner's word alone.
+// Exit 0 done, 1 a record could not be handed out, 2 bad usage.
 import fs from 'node:fs';
 import path from 'node:path';
 import { stringifyYaml } from '../runtime/engine/yaml.mjs';
-import { galleryParams } from '../runtime/scripts/hfs/gallery.mjs';
+import { declaredBasePort, galleryParams, galleryPort, type GalleryParams } from '../runtime/scripts/hfs/gallery.mjs';
 import { shapeRecords, shapeWorld } from '../runtime/scripts/hfs/rules/gallery-shapes.mjs';
 import type { ShapeRecord } from '../runtime/scripts/hfs/rules/gallery-shapes.mjs';
-import { isAnswerDue, isPictured, isPlanned, nextReview, recordProblems, reviewBrief, reviewState, SHAPE_FILE, SHAPE_KINDS, SHAPE_SCHEMA, shotKeys, shotsOf } from '../runtime/scripts/hfs/shape-yaml.mjs';
+import { nextReview, recordProblems, reviewBrief, reviewState } from '../runtime/scripts/hfs/shape-yaml.mjs';
+import { findStackDeclaration } from '../runtime/scripts/lib/stack-declaration.mjs';
 
-export const USAGE = 'usage: starci test ui-review <blocks|pages|layouts|overlays>/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>] | starci test ui-review --all --out <folder> [--builder <model>] [--reviewer <model>]';
+export const USAGE = 'usage: starci test ui-review <record> [--by <model>] [--again] [--out <brief.md>] | starci test ui-review --all [--by <model>] [--again] [--out <brief.md>]; <record> is a folder under fe/, or its last name where only one folder has it';
 
 interface Io { cwd: string; stdout: (text: string) => unknown; stderr: (text: string) => unknown }
-
-const ID = new RegExp(`^(?:${SHAPE_KINDS.map((kind) => `${kind}s`).join('|')})/[^/\\\\.][^/\\\\]*$`, 'u');
 
 /** The flags and operands of `argv`; throws on one it does not know. */
 function parse(argv: readonly string[], values: readonly string[], switches: readonly string[]): { flags: Map<string, string>; on: Set<string>; rest: string[] } {
@@ -35,83 +34,88 @@ function parse(argv: readonly string[], values: readonly string[], switches: rea
   return { flags, on, rest };
 }
 
-/** The most records whose pictures stand beside the ones under review. */
-const MAX_BESIDE = 8;
+const lastName = (id: string): string => id.slice(id.lastIndexOf('/') + 1);
 
-/** The pictures of `keys` in `dir` that are on this machine, the phone before the desktop. */
-const picturesOf = (dir: string, keys: readonly string[]): string[] => [...keys].sort((a, b) => Number(b.endsWith('.390')) - Number(a.endsWith('.390'))).map((key) => path.join(dir, `${key}.png`).replaceAll('\\', '/')).filter((file) => fs.existsSync(file));
+/** The name a record goes by in the address of the sheet: its folder's last name where only one folder has it, else its path under `fe/`. */
+const sheetName = (records: readonly ShapeRecord[], { id }: ShapeRecord): string => (records.filter((one) => lastName(one.id) === lastName(id)).length === 1 ? lastName(id) : id);
 
-/** The pictures of the first shape of the other records at the same address, pages first. */
-function besideOf(cwd: string, records: readonly ShapeRecord[], { id, doc }: ShapeRecord): string[] {
-  if (doc?.['at'] === undefined) return [];
-  return records.filter((one) => one.id !== id && one.doc?.['schema'] === SHAPE_SCHEMA && one.doc['at'] === doc['at'] && one.doc['app'] === doc['app'])
-    .sort((a, b) => Number(b.kind === 'page') - Number(a.kind === 'page'))
-    .map((one) => {
-      const keys = shotKeys(one.doc as Record<string, unknown>);
-      const first = keys[0]?.replace(/\.\d+$/u, '');
-      return picturesOf(path.join(cwd, ...path.posix.dirname(one.file).split('/')), keys.filter((key) => key.replace(/\.\d+$/u, '') === first));
-    })
-    .filter((pictures) => pictures.length > 0).slice(0, MAX_BESIDE).flat();
+/** The address of the live sheet of `things` (contexts/media/shape/shots.yaml), on the gallery port of the app where it declares one. */
+function sheetAddress(cwd: string, params: GalleryParams, things: readonly string[]): string {
+  const stack = findStackDeclaration(cwd);
+  const port = galleryPort(stack.doc ? declaredBasePort(stack.doc) : null, params);
+  return `${port === null ? '' : `http://localhost:${String(port)}`}/#/sheet?things=${things.map((thing) => encodeURI(thing)).join(',')}`;
 }
 
-/** Prepares the next round of one record and gives its brief, or says why it cannot. */
-function prepare(cwd: string, records: readonly ShapeRecord[], record: ShapeRecord, flags: ReadonlyMap<string, string>): { brief: string; note: string } | { error: string } {
-  const { id, kind, file, doc } = record;
-  if (doc === null) return { error: `${file} is not YAML` };
-  if (doc['schema'] !== SHAPE_SCHEMA) return { error: `${file} needs schema: ${String(SHAPE_SCHEMA)} (contexts/media/shape/record.yaml)` };
-  const dir = path.join(cwd, ...path.posix.dirname(file).split('/'));
-  const problems = recordProblems(doc, kind, shapeWorld(cwd, galleryParams()), isPictured(dir));
+/** A record handed out, with the shapes to look at; or why it gets no look. */
+type Handed = { record: ShapeRecord; shapes: string[] } | { error: string };
+
+/** Writes the look into one record. */
+function hand(cwd: string, record: ShapeRecord, by: string | undefined, again: boolean): Handed {
+  const { kind, file, doc, planned } = record;
+  if (doc === null) return { error: `${file} is missing or not YAML` };
+  if (planned) return { error: `${file} is written before its code: there is nothing to look at yet` };
+  const problems = recordProblems(doc, kind, shapeWorld(cwd, galleryParams()));
   if (problems.length > 0) return { error: `${file} ${problems.slice(0, 6).join('; ')}` };
-  const next = nextReview(doc, { disk: shotsOf(dir, doc), builder: flags.get('builder'), reviewer: flags.get('reviewer'), now: new Date().toISOString() });
+  const next = nextReview(doc, { by, again, now: new Date().toISOString() });
   if ('error' in next) return next;
-  fs.writeFileSync(path.join(dir, SHAPE_FILE), stringifyYaml(next.value));
-  const keys = shotKeys(next.value);
-  const skeletons = picturesOf(dir, keys.map((key) => key.replace(/\.(\d+)$/u, '.loading.$1'))).map((one) => `${one} (its skeleton)`);
-  return { brief: reviewBrief({ id, file, doc: next.value, pictures: [...picturesOf(dir, keys), ...skeletons], beside: besideOf(cwd, records, record) }), note: next.note };
+  fs.writeFileSync(path.join(cwd, ...file.split('/')), stringifyYaml(next.value));
+  return { record, shapes: next.shapes };
 }
 
-/** Every record that has no settled review of its pictures: a brief each in the folder `out`. */
-function reviewAll(records: readonly ShapeRecord[], flags: ReadonlyMap<string, string>, { cwd, stdout }: Io): number {
-  const out = flags.get('out');
-  if (out === undefined) throw new Error(`--all needs --out <folder> for its briefs; ${USAGE}`);
-  const world = shapeWorld(cwd, galleryParams());
-  let [ready, settled, waits, planned, absent] = [0, 0, 0, 0, 0];
+/** The one brief of the records handed out: to the file of `out`, else to the output. */
+function brief(records: readonly ShapeRecord[], handed: readonly Extract<Handed, { record: ShapeRecord }>[], out: string | undefined, { cwd, stdout }: Io): void {
+  const params = galleryParams();
+  const written = reviewBrief({ sheet: sheetAddress(cwd, params, handed.map(({ record }) => sheetName(records, record))), records: handed.map(({ record, shapes }) => ({ file: record.file, shapes })) });
+  if (out === undefined) { stdout(`${written}\n`); return; }
+  const file = path.resolve(cwd, out);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, `${written}\n`);
+}
+
+/** Every record that is due, in one brief. */
+function reviewAll(records: readonly ShapeRecord[], flags: ReadonlyMap<string, string>, again: boolean, io: Io): number {
+  const handed: Extract<Handed, { record: ShapeRecord }>[] = [];
+  let [settled, waits, refused, planned] = [0, 0, 0, 0];
   for (const record of records) {
-    const dir = path.join(cwd, ...path.posix.dirname(record.file).split('/'));
-    if (record.doc?.['schema'] === SHAPE_SCHEMA) {
-      if (isPlanned(record.doc, world, isPictured(dir))) { planned += 1; continue; }
-      const { state, detail } = reviewState(record.doc, shotsOf(dir, record.doc));
+    if (record.planned) { planned += 1; continue; }
+    if (record.doc !== null && !again) {
+      const { state, detail } = reviewState(record.doc);
       if (state === 'ok') { settled += 1; continue; }
-      if (state === 'no-picture') { absent += 1; stdout(`${state.padEnd(12)} ${record.id}  ${detail}\n`); continue; }
-      // an open finding is the builder's or the owner's to settle before anyone looks again
-      if (isAnswerDue(record.doc)) { waits += 1; stdout(`${state.padEnd(12)} ${record.id}  ${detail}\n`); continue; }
+      // a finding is the builder's to answer and a question the owner's, before anyone looks again
+      if (state === 'open' || state === 'needs-owner') { waits += 1; io.stdout(`${state.padEnd(12)} ${record.id}  ${detail}\n`); continue; }
     }
-    const made = prepare(cwd, records, record, flags);
-    if ('error' in made) { waits += 1; stdout(`not ready    ${record.id}  ${made.error}\n`); continue; }
-    const brief = path.resolve(cwd, out, `${record.id.replace('/', '.')}.md`);
-    fs.mkdirSync(path.dirname(brief), { recursive: true });
-    fs.writeFileSync(brief, `${made.brief}\n`);
-    ready += 1;
+    const made = hand(io.cwd, record, flags.get('by'), again);
+    if ('error' in made) { refused += 1; io.stdout(`not ready    ${record.id}  ${made.error}\n`); continue; }
+    handed.push(made);
   }
-  stdout(`test ui-review: ${String(records.length)} record(s): ${String(ready)} brief(s) in ${out}, ${String(settled)} already reviewed, ${String(waits)} not ready${absent === 0 ? '' : `, ${String(absent)} with no picture here`}${planned === 0 ? '' : `, ${String(planned)} planned`}\n`);
-  return waits === 0 && absent === 0 ? 0 : 1;
+  const out = flags.get('out');
+  if (handed.length > 0) brief(records, handed, out, io);
+  (out === undefined ? io.stderr : io.stdout)(`test ui-review: ${String(records.length)} record(s): ${String(handed.length)} in the brief${out === undefined || handed.length === 0 ? '' : ` ${out}`}, ${String(settled)} already looked at, ${String(waits)} waiting for the builder or the owner, ${String(refused)} not ready${planned === 0 ? '' : `, ${String(planned)} planned`}\n`);
+  return refused === 0 ? 0 : 1;
+}
+
+/** The record `name` says: a folder under `fe/` (with `fe/` or `shape.yaml` or without), or a last name one folder alone has. */
+function named(records: readonly ShapeRecord[], name: string): ShapeRecord {
+  const wanted = name.replaceAll('\\', '/').replace(/\/shape\.yaml$/u, '').replace(/\/+$/u, '').replace(/^fe\//u, '');
+  const whole = records.find((one) => one.id === wanted);
+  if (whole !== undefined) return whole;
+  const last = records.filter((one) => lastName(one.id) === wanted);
+  if (last.length === 1) return last[0] as ShapeRecord;
+  throw new Error(last.length === 0 ? `the front end has no record ${name} (contexts/media/shape/record.yaml); ${USAGE}` : `${name} names ${String(last.length)} records: ${last.map((one) => one.id).join(', ')}`);
 }
 
 function review(argv: readonly string[], io: Io): number {
-  const { cwd, stdout, stderr } = io;
-  const { flags, on, rest } = parse(argv, ['--builder', '--reviewer', '--out'], ['--all']);
-  const records = shapeRecords(cwd, galleryParams());
-  if (on.has('all')) { if (rest.length > 0) throw new Error(USAGE); return reviewAll(records, flags, io); }
-  const [id] = rest;
-  if (id === undefined || rest.length !== 1 || !ID.test(id)) throw new Error(`name the thing as blocks/<Name>, pages/<Name>, layouts/<Name> or overlays/<Name>, or pass --all; ${USAGE}`);
-  const record = records.find((one) => one.id === id);
-  if (record === undefined) { stderr(`starci shape: the gallery has no ${id} (contexts/media/shape/record.yaml)\n`); return 2; }
-  const made = prepare(cwd, records, record, flags);
-  if ('error' in made) { stderr(`starci shape: ${id}: ${made.error}\n`); return 1; }
+  const { flags, on, rest } = parse(argv, ['--by', '--out'], ['--all', '--again']);
+  const records = shapeRecords(io.cwd, galleryParams());
+  if (on.has('all')) { if (rest.length > 0) throw new Error(USAGE); return reviewAll(records, flags, on.has('again'), io); }
+  const [name] = rest;
+  if (name === undefined || rest.length !== 1) throw new Error(`name one record, or pass --all; ${USAGE}`);
+  const record = named(records, name);
+  const made = hand(io.cwd, record, flags.get('by'), on.has('again'));
+  if ('error' in made) { io.stderr(`starci shape: ${record.id}: ${made.error}\n`); return 1; }
   const out = flags.get('out');
-  if (out === undefined) stdout(`${made.brief}\n`);
-  else fs.writeFileSync(path.resolve(cwd, out), `${made.brief}\n`);
-  stderr(`starci shape: ${id}: ${made.note}${out === undefined ? '' : `; brief written to ${out}`}\n`);
+  brief(records, [made], out, io);
+  io.stderr(`starci shape: ${record.id}: ${String(made.shapes.length)} shape(s) to look at${out === undefined ? '' : `; brief written to ${out}`}\n`);
   return 0;
 }
 

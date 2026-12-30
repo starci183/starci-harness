@@ -105,7 +105,7 @@ What a command may do and call is [contexts/harness/cli/](../contexts/harness/cl
 
 ## Picks of the gallery
 
-`starci check shape-pick`, run in an app, reads the records `gallery/shapes/**/shape.yaml` against the choices of `contexts/` this CLI ships: each part
+`starci check shape-pick`, run in an app, reads the records `fe/**/shape.yaml` against the choices of `contexts/` this CLI ships: each part
 drawn there names its `component` and a `pick` whose choice and row exist (`none` with a `why`), and a part drawn by another component than its row's
 `use`, with one pick and no `why`, is red. A page record writes a `why` on every part, so this last is judged on blocks and layouts
 only, and on a page review holds it; component, choice and row are judged on pages too. It judges the records changed against `origin/dev`, uncommitted ones included; `--all` judges every record. The
@@ -278,7 +278,7 @@ A walk is a plain `.mjs` that does its work at top level and ends; the verb runs
 ([machine actions](../contexts/every-task/machine-actions.yaml)). The script stands in a scratch folder, outside the app's source; a relative path it
 writes lands in the folder of the run, `uat/<project>/<journey>/<time>/` beside the host store, where the verb leaves `result.yaml`
 ([what a walk leaves behind](../contexts/harness/state/walk.yaml)) and drops the older runs of that journey. `--journey` names the file of
-`.starcistacks/uat/` it walks: its steps stand in the result, and the variables of its account are handed over as `--pass-env` does; the password `gallery/look.json` seals for the
+`.starcistacks/uat/` it walks: its steps stand in the result, and the variables of its account are handed over as `--pass-env` does; the password `fe/gallery/look.json` seals for the
 seeded account is opened for a dev unit when the shell does not set it, by the same function as in `test look` (`command/test/account.ts`). `--env` names the unit (default `dev`). `--forward` names the host ports the browser reaches on
 `127.0.0.1`; on a Linux Docker engine the host service listens where the Docker gateway reaches it. `--pass-env A,B` passes variables of the
 calling shell by name only, and their values are taken out of all the walk prints and of the files it leaves (`[redacted:custody]`), so what is no secret is an argument. Arguments after `--` are the script's `process.argv`, and `STARCI_UAT_*` names are the harness's own.
@@ -337,6 +337,7 @@ the data stays inside them, since a caller can forget it: the memory pool, the r
   Anything else needs `--kind` (`RUN_KIND_REQUIRED` lists them). Only a command that says its own kind, writes no source (`--fix`, `-u`, a generator, read through the scripts it calls) and starts no test world
   may be stopped part way to be measured; the first run of any other is measured whole. `--smoke` is the caller's own word that it may be stopped.
 - **An install changes no other checkout.** `npm ci` and `npm install` hold the lock of the folder they install. A `node_modules` that is a link, or was made from a cache, is set aside before npm runs, so npm never
+- **A replaced install leaves the package.** `npm ci`, `npm install` and `lane pull` move what they replaced into `.starci-trash`, beside the highest folder above the checkout that has a `package.json` (same drive, so the move is a rename), and delete it there: a file a process holds would otherwise keep a copy inside the package, where the linter walks it. What stays is cleared by the next of those three commands on a checkout beside it, and for the lanes folder by `starci lane prune-installs --execute`; only an entry whose process is gone is deleted (`shared/packages/install-trash.ts`).
   writes through it; it is deleted when the install succeeds and put back, with the manifest and lockfile, when it fails (`command/npm/detach.ts`). A `node_modules` another worktree links to is refused (`NPM_INSTALL_SHARED`).
 - **No data is deleted.** `docker` takes a closed list of options. One that deletes volumes or images, in any spelling, is `DOCKER_DELETES_DATA`; one it does not know is a usage error (`command/docker/words.ts`).
 - **Memory of `up`.** It is read from the project's containers once they stop growing. A container that is gone or stopped, a read that failed, or an `up` that may build an image gives no figure at all

@@ -75,7 +75,7 @@ export const InPane: Story = {
             <G.PaneSection><G.Text tone="muted">Sam Carter</G.Text></G.PaneSection>
           </G.Pane>
           <G.Pane area="room" content="chat" label="Sam Carter">
-            <G.ChatFrame label="Conversation with Sam Carter" header={<CustomerHeader />} footer={<Decisions />}><Thread /></G.ChatFrame>
+            <G.ChatFrame label="Conversation with Sam Carter" header={<CustomerHeader />} decision={<Decisions />}><Thread /></G.ChatFrame>
           </G.Pane>
         </G.PaneGrid>
       </G.Page>
@@ -87,7 +87,7 @@ export const InPane: Story = {
 export const InDrawer: Story = {
   render: () => (
     <G.Drawer title="Reply to a message" description="Drafted by the assistant at 21:45" closeLabel="Close" isOpen onOpenChange={noop} placement="right" bodyInset="none">
-      <G.ChatFrame label="Conversation with Sam Carter" header={<CustomerHeader />} footer={<Decisions />}><Thread /></G.ChatFrame>
+      <G.ChatFrame label="Conversation with Sam Carter" header={<CustomerHeader />} decision={<Decisions />}><Thread /></G.ChatFrame>
     </G.Drawer>
   ),
 };
