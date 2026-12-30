@@ -3,7 +3,7 @@ import type { Reflector } from "@nestjs/core"
 import { InjectReflector } from "@modules/platform/composition"
 import { HttpSecurityError, HttpSecurityErrorCode } from "./errors/http-security.error"
 import { requestOf } from "./execution-request.mapper"
-import { InjectHttpSecurityOptions, REQUIRE_ORIGIN_KEY } from "./http-security.decorators"
+import { InjectHttpSecurityOptions, REQUIRE_ORIGIN_KEY, SAME_HOST_ORIGIN_KEY } from "./http-security.decorators"
 import type { HttpSecurityOptions } from "./http-security.options"
 
 const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"])
@@ -23,6 +23,13 @@ const originOf = (origin: string | undefined, referer: string | undefined): stri
     return referer !== undefined && URL.canParse(referer) ? new URL(referer).origin : undefined
 }
 
+/** True when the Origin is an `https` page of the host the request names, port included. */
+const fromOwnHost = (origin: string | undefined, host: string | undefined): boolean => {
+    if (origin === undefined || host === undefined || !URL.canParse(origin)) return false
+    const page = new URL(origin)
+    return page.protocol === "https:" && page.host === host.toLowerCase()
+}
+
 @Injectable()
 /**
  * The second app guard, the CSRF defence: cookie-bearing mutations and doors marked RequireOrigin need an actual allowed
@@ -38,6 +45,10 @@ export class OriginGuard implements CanActivate {
     canActivate(context: ExecutionContext): boolean {
         const request = requestOf(context)
         if (SAFE_METHODS.has(request.method)) return true
+        if (this.reflector.getAllAndOverride<boolean | undefined>(SAME_HOST_ORIGIN_KEY, [context.getHandler(), context.getClass()]) === true) {
+            if (request.headers.cookie === undefined && fromOwnHost(request.headers.origin, request.headers.host)) return true
+            throw new HttpSecurityError({ code: HttpSecurityErrorCode.OriginRejected })
+        }
         const requiresOrigin =
             this.reflector.getAllAndOverride<boolean | undefined>(REQUIRE_ORIGIN_KEY, [
                 context.getHandler(),

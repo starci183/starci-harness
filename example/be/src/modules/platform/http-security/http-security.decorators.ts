@@ -9,6 +9,15 @@ export const REQUIRE_ORIGIN_KEY = "platform.http-security.require-origin"
 /** Requires an allowed Origin on mutations even before the caller has received its first cookie. */
 export const RequireOrigin = (): DoorDecorator => SetMetadata(REQUIRE_ORIGIN_KEY, true)
 
+/** Metadata for a door whose mutation comes from a page of the very host it is sent to. */
+export const SAME_HOST_ORIGIN_KEY = "platform.http-security.same-host-origin"
+
+/**
+ * For a door the edge serves under many hosts, where no list of origins can be kept: a mutation is taken only from an `https` page of the host it is sent to, and
+ * never with a cookie.
+ */
+export const SameHostOrigin = (): DoorDecorator => SetMetadata(SAME_HOST_ORIGIN_KEY, true)
+
 /** Token of the http-security options, exported so a spec can provide it. */
 export const HTTP_SECURITY_OPTIONS: unique symbol = Symbol("platform.http-security.options")
 
