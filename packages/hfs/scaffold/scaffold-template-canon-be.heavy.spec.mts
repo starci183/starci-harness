@@ -1,4 +1,4 @@
-// scaffold-template-canon-be.spec.mts - the skeleton's platform capabilities, code and specs, the sign-in (identity and passport), its
+// scaffold-template-canon-be.heavy.spec.mts - the skeleton's platform capabilities, code and specs, the sign-in (identity and passport), its
 // specs included, and the store adapters of integrations/seed (the data standard, `data-store-invalid`) pass the back-end canon they ship with, its borrowed typescript-eslint, stylistic and Sonar way rules included (shippedCanon), and so do the entity base of platform/database and the table entity that extends it, which
 // the first `starci app add table` writes (contexts/code/be/persistence/entity.yaml), and everything the first `starci app add job` writes over
 // @starci/jobs, which is type-checked against the built package as well.

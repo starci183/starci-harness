@@ -1,4 +1,4 @@
-// scaffold-type-check.spec.mts - a freshly scaffolded app type-checks and builds on every side. The templates are
+// scaffold-type-check.heavy.spec.mts - a freshly scaffolded app type-checks and builds on every side. The templates are
 // written once and inherited by every new app, so a template that breaks types (a Grammar prop the contract lacks, a vendor type it
 // cannot satisfy, an unused import) fails here, not in a product. The app is scaffolded into a temp folder, its `@starci`
 // dependencies that the app compiles against are linked to the sibling packages of this repository (so the Grammar API the templates
