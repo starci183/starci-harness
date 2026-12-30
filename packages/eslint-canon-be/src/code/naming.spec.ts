@@ -1,7 +1,7 @@
 /**
  * Twin tests for the naming rules.
  *
- *   node --test src/naming.spec.ts
+ *   node --test src/code/naming.spec.ts
  *
  * `no-version-in-name` is the one with room to be wrong: a capital V followed by digits appears
  * inside perfectly good names, and it appears inside STRING values constantly (`claude-sonnet-5`,

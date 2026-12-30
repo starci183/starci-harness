@@ -1,7 +1,7 @@
 /**
  * Twin tests for the module-shape rules (`be-module-shape`).
  *
- *   node --test src/module-shape.spec.ts
+ *   node --test src/architecture/module-shape.spec.ts
  *
  * Type-aware cases use the fixture repository in `fixtures/typed`: `CatalogModule` and `OrderModule` are modules of
  * other owners, `CheckoutModule` the application module of the `checkout` feature.

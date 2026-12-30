@@ -3,7 +3,7 @@
 /**
  * Twin tests for the unit-spec form rules (`be-spec-quality` `BE_SPEC_QUALITY`, `be-spec-form-all-roles` `BE_SPEC_FORM_ALL_ROLES`).
  *
- *   node --test src/unit-spec.spec.ts
+ *   node --test src/testing/unit-spec.spec.ts
  *
  * A case's file path decides its slot (`at(...)` under the typed fixture repository); the types come from the stubs of
  * `@nestjs/testing`, `@starci/jest-preset` and `typeorm` in `fixtures/typed/node_modules`.

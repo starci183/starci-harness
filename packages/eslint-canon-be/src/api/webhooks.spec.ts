@@ -1,7 +1,7 @@
 /**
  * Twin tests for the webhook kind (`be-webhook-shape` `BE_WEBHOOK_SHAPE`, `be-webhook-unverified` `BE_WEBHOOK_UNVERIFIED`).
  *
- *   node --test src/webhooks.spec.ts
+ *   node --test src/api/webhooks.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

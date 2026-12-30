@@ -2,7 +2,7 @@
  * The one door to a weak format a vendor demands (`contexts/code/be/infra/vendor-format.yaml`): a raw MD5 or AES-CBC in a file of an app stays
  * refused by the Sonar way block, and a use of `@starci/vendor-crypto` passes it.
  *
- *   node --test src/vendor-crypto-door.spec.ts
+ *   node --test src/code/vendor-crypto-door.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

@@ -1,7 +1,7 @@
 /**
  * Twin tests for the projection laws (`be-projection-write-owner` `BE_PROJECTION_WRITE_OWNER`, `be-projection-shape` `BE_PROJECTION_SHAPE`).
  *
- *   node --test src/projections.spec.ts
+ *   node --test src/data/projections.spec.ts
  *
  * The fixture project declares the user-score projection (`projections/user-score`) with its entity and class; a case's path decides its
  * slot, tier and kind.

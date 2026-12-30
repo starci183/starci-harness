@@ -3,7 +3,7 @@
  * are dependencies of `@starci/bus` and no app file imports them, and the package is imported only by
  * `platform/event-bus`. Older HFS peers also assign the database adapter to `integrations/bus`.
  *
- *   node --test src/bus-package.spec.ts
+ *   node --test src/architecture/bus-package.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

@@ -1,7 +1,7 @@
 /**
  * Twin tests for `spec-typed-entity-manager` (`be-spec-quality`).
  *
- *   node --test src/spec-typed-entity-manager.spec.ts
+ *   node --test src/testing/spec-typed-entity-manager.spec.ts
  */
 import test from "node:test"
 import { at, typedTester } from "../../fixtures/typed/tester.ts"

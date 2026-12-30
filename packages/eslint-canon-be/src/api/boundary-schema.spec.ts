@@ -5,7 +5,7 @@
 /**
  * Twin tests for the boundary-schema rules (`be-schema-place` `BE_SCHEMA_PLACE`, `be-schema-bounded` `BE_SCHEMA_BOUNDED`).
  *
- *   node --test src/boundary-schema.spec.ts
+ *   node --test src/api/boundary-schema.spec.ts
  *
  * A schema is bounded by what its chain says, so the cases rename variables and aliases freely: the namespace, a renamed
  * `z` and a named constructor import all count as zod.

@@ -1,7 +1,7 @@
 /**
  * Twin tests for the builder rules (`be-test-builder-arranges`, `be-test-builder-home`, `be-test-row-by-builder`, `be-test-constraints-on`, contexts/code/be/test/builder.yaml).
  *
- *   node --test src/builders.spec.ts
+ *   node --test src/testing/builders.spec.ts
  */
 import test from "node:test"
 import { at, typedTester } from "../../fixtures/typed/tester.ts"

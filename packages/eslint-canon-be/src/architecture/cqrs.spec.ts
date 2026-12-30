@@ -1,7 +1,7 @@
 /**
  * Twin tests for the CQRS law (`be-cqrs-shape` `BE_CQRS_SHAPE`).
  *
- *   node --test src/cqrs.spec.ts
+ *   node --test src/architecture/cqrs.spec.ts
  *
  * Typed cases over the fixture repository (`fixtures/typed`): a case's file path decides its slot, and the types come
  * from the stubs of `@nestjs/cqrs`, `typeorm` and the fixture `platform/cqrs` capability.

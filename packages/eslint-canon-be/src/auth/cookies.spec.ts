@@ -1,7 +1,7 @@
 /**
  * Tests for `response-cookie-attributes` (`be-cookie-attributes` BE_COOKIE_ATTRIBUTES).
  *
- *   node --test src/cookies.spec.ts
+ *   node --test src/auth/cookies.spec.ts
  */
 import test from "node:test"
 import { at, typedTester } from "../../fixtures/typed/tester.ts"

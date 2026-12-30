@@ -1,7 +1,7 @@
 /**
  * Twin tests for the data-access rules (`be-transaction-external-call`, `be-unnamed-data-access`).
  *
- *   node --test src/data-access.spec.ts
+ *   node --test src/data/data-access.spec.ts
  *
  * Every case is a virtual file under the typed fixture root, so slots come from the path and `EntityManager`, `DataSource`,
  * `QueryRunner` and the repository types from the `typeorm` stub. The loopholes each rule closes are cases here: a renamed

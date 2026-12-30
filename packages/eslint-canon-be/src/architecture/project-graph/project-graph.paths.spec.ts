@@ -4,7 +4,7 @@
  * fixture (the tester git-inits and adds every file) and each rule reports the findings of its codes on the TypeScript file ESLint visits.
  * A finding on a file that is not TypeScript stays in `starci app check` and is not on the lint surface (see the last test).
  *
- *   node --test src/project-graph.paths.spec.ts
+ *   node --test src/architecture/project-graph/project-graph.paths.spec.ts
  */
 import test from "node:test"
 import { projectFixture } from "../../../fixtures/project/tester.ts"
