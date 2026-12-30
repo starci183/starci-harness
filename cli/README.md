@@ -386,8 +386,8 @@ a package without one is packed in place), up to four `npm publish` at a time (`
 commit on the remote main or the one cli-follow commit directly above its tip (`onMainOrFollowsIt`). `release affected` plans nothing for a diff that is a cli-follow
 commit whose CLI version npm serves (`isDoneFollow`).
 
-`release promote` (`command/release/promote.ts`) is the harness's train with no human step, run by `.github/workflows/promote.yml` after a green `ci` of dev
-in a checkout of that run's commit (`--sha`): a dev that moved past it releases nothing (`moved`); a main dev lacks is brought back first through
+`release promote` (`command/release/promote.ts`) is the harness's train, run by `.github/workflows/promote.yml` after a green dispatched `ci` of dev
+(`gh workflow run ci.yml --ref dev`; a push of dev starts no CI) in a checkout of that run's commit (`--sha`): a dev that moved past it releases nothing (`moved`); a main dev lacks is brought back first through
 `backMergeSettled` (`back-merged`); a dev holding nothing main lacks beyond `.cache` records releases nothing (`even`); else `check --release` on HEAD
 (red refuses `RELEASE_PROMOTE_RED` and pushes nothing), the records it wrote committed as `check: release record for <sha>`, and `pushJudged`
 (`command/release/push.ts`, the push gate) pushes HEAD to main, never forced. HEAD must be dev's tip (`RELEASE_PROMOTE_NOT_AT_DEV`).

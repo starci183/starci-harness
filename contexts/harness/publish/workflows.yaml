@@ -1,10 +1,11 @@
 ask: Which workflow of the harness does what?
-answer: "Nobody stands between a green dev and npm. Three workflows follow each other; the last writes npm, the first writes main, the middle one writes neither."
+answer: "A push of `dev` starts none of them. A person prepares `main` with `gh workflow run ci.yml --ref dev -R starci183/starci-harness`, and nobody stands between
+  its green run and npm. Three workflows follow each other; the last writes npm, the first writes main, the middle one writes neither."
 rows:
-  - { when: "`promote.yml`, after a green `ci` of a push to dev", then: "the train: the full check of dev's tip, its release record, which also settles
+  - { when: "`promote.yml`, after a green `ci` run of dev that was dispatched", then: "the train: the full check of dev's tip, its release record, which also settles
       what a landing still owes (`lane/land/unchecked`), then main moves to it by fast-forward. One
       train at a time: when a newer dev is green its train ends an older one still checking" }
-  - { when: "`ci.yml`, on every push", then: "tests, a package's heavy spec files on machines of their own (`update/rule/proof`); each package is packed once after its light specs, and publishes only when the heavy ones are green too. A newer push cancels the run of an older one" }
+  - { when: "`ci.yml`, on a push of `main`, a pull request, and the dispatch that prepares `main`", then: "tests, a package's heavy spec files on machines of their own (`update/rule/proof`); each package is packed once after its light specs, and publishes only when the heavy ones are green too. A newer push or dispatch of the branch cancels the run of an older one" }
   - { when: "`publish.yml`, after a green `ci` of a push to main", then: "publishes what npm lacks, from the tarballs that run tested. It is never cancelled, runs one at a time, and publishes nothing when
       its commit is no longer main's tip" }
 held: [".github/workflows/{promote,ci,publish}.yml"]

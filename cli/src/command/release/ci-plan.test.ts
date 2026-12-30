@@ -68,6 +68,7 @@ void test("CI requires a prior green ancestor, a green verifier and matching run
         const prior = repo.commit()
         const head = repo.commit({ "cli/src/new.ts": "export {}" })
         const script = `gh() {
+            printf '%s\\n' "$*" >> "$RUNNER_TEMP/asked"
             case "$*" in
                 *cache-verify*) echo "$VERIFY" ;;
                 *download*)
@@ -78,12 +79,14 @@ void test("CI requires a prior green ancestor, a green verifier and matching run
             esac
         }
         ${planScript("base")}`
-        const baseOf = (before: string, verify: string, event = "push", match = "missing"): string => {
+        const asked = join(repo.root, "asked")
+        const baseOf = (before: string, verify: string, event = "push", match = "missing", ref = "refs/heads/main", baseRef = ""): string => {
             const output = join(repo.root, "outputs")
             writeFileSync(output, "")
+            writeFileSync(asked, "")
             const run = spawnSync("bash", ["-c", script], {
                 cwd: repo.root, encoding: "utf8",
-                env: { ...process.env, GITHUB_EVENT_NAME: event, GITHUB_REF: "refs/heads/main", GITHUB_SHA: head, GITHUB_BASE_REF: "", GITHUB_REPOSITORY: "demo/repo", GITHUB_OUTPUT: output, PRIOR: before, MATCH: match, VERIFY: verify, RUNNER_TEMP: repo.root },
+                env: { ...process.env, GITHUB_EVENT_NAME: event, GITHUB_REF: ref, GITHUB_SHA: head, GITHUB_BASE_REF: baseRef, PR_BASE: before, GITHUB_REPOSITORY: "demo/repo", GITHUB_OUTPUT: output, PRIOR: before, MATCH: match, VERIFY: verify, RUNNER_TEMP: repo.root },
             })
             assert.equal(run.status, 0, run.stderr)
             return readFileSync(output, "utf8")
@@ -94,10 +97,26 @@ void test("CI requires a prior green ancestor, a green verifier and matching run
         assert.ok(baseOf(prior, "success", "push", "").includes(`cache_base=${prior}`))
         assert.match(baseOf(prior, "success"), /^base=\w{40}$/mu)
         assert.match(baseOf(prior, "success"), /^cache_base=$/mu, "missing evidence")
+        assert.match(readFileSync(asked, "utf8"), /ci\.yml\/runs\?branch=main&status=success&per_page=100 .*IN\("push"\)/u, "main is measured from its pushes alone")
         assert.match(baseOf(prior, "success", "workflow_dispatch"), /^base=$/mu)
+        assert.equal(readFileSync(asked, "utf8"), "", "a dispatch on a ref that is not dev checks everything")
+        assert.match(baseOf(prior, "success", "workflow_dispatch", "", "refs/heads/lane/x"), /^base=$/mu)
+        const dispatched = baseOf(prior, "success", "workflow_dispatch", "", "refs/heads/dev")
+        assert.ok(dispatched.includes(`base=${prior}\n`) && dispatched.includes(`cache_base=${prior}\n`), dispatched)
+        assert.match(dispatched, /^release=false$/mu)
+        assert.match(readFileSync(asked, "utf8"), /ci\.yml\/runs\?branch=dev&status=success&per_page=100 .*IN\("push","workflow_dispatch"\)/u)
+        assert.ok(baseOf(prior, "success", "pull_request", "", "refs/pull/1/merge", "dev").includes(`base=${prior}\n`))
+        assert.match(readFileSync(asked, "utf8"), /branch=dev&.*IN\("push","workflow_dispatch"\)/u, "a pull request into dev is measured from the same runs")
     } finally {
         repo.done()
     }
+})
+
+void test("ci.yml starts on a push of dev only while the repository's switch of unchecked landings is off", () => {
+    const workflow = parse(readFileSync(join(harness, ".github/workflows/ci.yml"), "utf8")) as { on: { push: { branches: readonly string[] } } }
+    const truth = parse(readFileSync(join(harness, "contexts/lane/data/unchecked.yaml"), "utf8")) as { data: { land: { unchecked: boolean } } }
+    assert.equal(workflow.on.push.branches.includes("dev"), !truth.data.land.unchecked)
+    assert.ok(workflow.on.push.branches.includes("main"))
 })
 
 /** What the plan job of ci.yml writes for the head of `repo`, or its exit code when it fails. `built` are the folders the job built before it. */

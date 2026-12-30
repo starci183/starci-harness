@@ -1,7 +1,8 @@
 // `deploy-workflow`: product workflow custody, immutable dependencies and release-only triggers,.
 // A release deploys through the reusable stack-deploy.yml: its jobs hold the environment, the age key and the transport; the job of ci.yml that calls it
 // (a deployment caller) holds permissions, concurrency and the environment name it passes. A pull_request run reads and never binds an environment.
-// ci.yml starts on a push of main and dev, the release candidates and the branches the stack declaration gives a branch profile (readBranchProfiles), nothing else.
+// ci.yml starts on a push of main, the release candidates, the branches the stack declaration gives a branch profile (readBranchProfiles) and, only
+// while the declaration has no `land.unchecked: true`, dev; nothing else.
 // An environment declared deploy.custody ci-key (a private repository without Environments) is the one unbound read of SOPS_AGE_KEY: stack-deploy.yml
 // alone (and images.yml's sealed job), behind the release-tag steps, may leave that name without an environment and read the repository's CI key
 // (unboundFindings). Every deployment caller of ci.yml passes its secrets to stack-deploy.yml by `secrets: inherit` (stackDeployCaller): GitHub hands a
@@ -11,7 +12,7 @@ import { found } from './read.mjs';
 import { appWorkflowFindings } from './app-workflow-findings.mjs';
 import { isPlainObject as record } from '../../../engine/plain-object.mjs';
 import { workflowEventOptions } from '../../lib/workflow-events.mjs';
-import { findStackDeclaration, readBranchProfiles } from '../../lib/stack-declaration.mjs';
+import { findStackDeclaration, landsUnchecked, readBranchProfiles } from '../../lib/stack-declaration.mjs';
 import type { Parsed } from './rule-types.mjs';
 import { isUnitId, unitSlug } from '../../lib/stack-units.mjs';
 
@@ -92,9 +93,12 @@ function hasAgeIdentity(job: Parsed, doc: Parsed) {
 
 /** The release candidate branches: `starci app release push` waits for the ci.yml run of the release sha there. */
 const CANDIDATE_BRANCHES = 'release/candidate-*';
-const pushFilterValid = (options: Parsed, ci: Parsed, profiles: readonly string[]) => record(options) && Object.keys(options).length > 0 && Object.keys(options).every((key) => key === 'tags' || key === 'branches')
+/** What the stack declaration says of the pushes ci.yml may start on. */
+interface PushRules { readonly profiles: readonly string[]; readonly unchecked: boolean }
+const workBranch = (branch: Parsed, { profiles, unchecked }: PushRules) => (branch === 'dev' ? !unchecked : branch === 'main' || profiles.includes(branch));
+const pushFilterValid = (options: Parsed, ci: Parsed, rules: PushRules) => record(options) && Object.keys(options).length > 0 && Object.keys(options).every((key) => key === 'tags' || key === 'branches')
   && (options.tags === undefined || (Array.isArray(options.tags) && options.tags.length === 1 && options.tags[0] === 'v*'))
-  && (options.branches === undefined || (Array.isArray(options.branches) && options.branches.length > 0 && new Set(options.branches).size === options.branches.length && options.branches.every((branch: Parsed) => branch === CANDIDATE_BRANCHES || (ci && (branch === 'main' || branch === 'dev' || profiles.includes(branch))))));
+  && (options.branches === undefined || (Array.isArray(options.branches) && options.branches.length > 0 && new Set(options.branches).size === options.branches.length && options.branches.every((branch: Parsed) => branch === CANDIDATE_BRANCHES || (ci && workBranch(branch, rules)))));
 
 const isCi = (file: string) => /(^|\/)ci\.ya?ml$/.test(file);
 /** The managed nightly verify of the committed check cache, the one app workflow that runs on a schedule. */
@@ -116,7 +120,8 @@ function pullRequestFindings(doc: Parsed, options: Parsed, refuse: Parsed, file:
   return findings;
 }
 
-function triggerFindings(doc: Parsed, refuse: Parsed, file = '', profiles: readonly string[] = []) {
+function triggerFindings(doc: Parsed, refuse: Parsed, file = '', rules: PushRules = { profiles: [], unchecked: false }) {
+  const { profiles, unchecked } = rules;
   const on = workflowEventOptions(doc.on);
   if (!record(on) || !Object.keys(on).length) return [refuse(TRIGGER, 'declare release tags [v*] and/or workflow_dispatch')];
   const findings = [];
@@ -133,8 +138,14 @@ function triggerFindings(doc: Parsed, refuse: Parsed, file = '', profiles: reado
       findings.push(refuse(TRIGGER, `trigger ${event} is forbidden; app CI starts only on release tags [v*], the release candidate branches, main and pull requests to main in ci.yml, workflow_call or workflow_dispatch, and the schedule of cache-verify.yml`));
       continue;
     }
-    if (!pushFilterValid(options, isCi(file), profiles)) {
-      findings.push(refuse(TRIGGER, `push may contain only tags: [v*] and branches: ['${CANDIDATE_BRANCHES}']; ci.yml may also name main, dev and the branches with a branch profile (${profiles.join(', ') || 'none declared'}); other branch and path filters are forbidden`));
+    let filters = options;
+    if (isCi(file) && unchecked && record(options) && Array.isArray(options.branches) && options.branches.includes('dev')) {
+      findings.push(refuse(TRIGGER, 'take dev out of the push branches: the declaration has land.unchecked: true, so nothing checks dev in CI and the full gate runs when main is prepared'));
+      // The rest of the filter is still judged.
+      filters = { ...options, branches: options.branches.filter((branch: Parsed) => branch !== 'dev') };
+    }
+    if (!pushFilterValid(filters, isCi(file), rules)) {
+      findings.push(refuse(TRIGGER, `push may contain only tags: [v*] and branches: ['${CANDIDATE_BRANCHES}']; ci.yml may also name ${unchecked ? 'main' : 'main, dev'} and the branches with a branch profile (${profiles.join(', ') || 'none declared'}); other branch and path filters are forbidden`));
     }
   }
   return findings;
@@ -355,18 +366,18 @@ function toolFindings(doc: Parsed, refuse: Parsed) {
   return findings;
 }
 
-function perWorkflow({ path: file, text }: { path: string; text: string }, profiles: readonly string[] = [], ciKey: ReadonlySet<string> = new Set()) {
+function perWorkflow({ path: file, text }: { path: string; text: string }, rules: PushRules, ciKey: ReadonlySet<string> = new Set()) {
   const refuse = (code: string, message: string) => found(code, file, `${code} ${file}: ${message}`);
   const doc = parseWorkflow(text);
   if (!record(doc)) return [refuse(TRIGGER, 'the workflow must be valid YAML with a release-only on block'), ...(deployName(file) ? [refuse(DEPLOY, 'the deploy workflow must be valid YAML')] : [])];
-  return [...triggerFindings(doc, refuse, file, profiles), ...deploymentFindings(doc, file, refuse, ciKey), ...ageKeyJobFindings(doc, file, refuse, ciKey), ...toolFindings(doc, refuse)];
+  return [...triggerFindings(doc, refuse, file, rules), ...deploymentFindings(doc, file, refuse, ciKey), ...ageKeyJobFindings(doc, file, refuse, ciKey), ...toolFindings(doc, refuse)];
 }
 
 /** Synchronous `deploy-workflow` findings over the tracked workflows of an app. */
 export function deployWorkflowFindings(ctx: Parsed) {
   const declaration = findStackDeclaration(ctx.repoRoot).doc;
-  const profiles = Object.keys(readBranchProfiles(declaration).profiles);
-  return appWorkflowFindings(ctx, (workflow: { path: string; text: string }) => perWorkflow(workflow, profiles, ciKeyEnvironments(declaration)));
+  const rules = { profiles: Object.keys(readBranchProfiles(declaration).profiles), unchecked: landsUnchecked(declaration) };
+  return appWorkflowFindings(ctx, (workflow: { path: string; text: string }) => perWorkflow(workflow, rules, ciKeyEnvironments(declaration)));
 }
 
 /**

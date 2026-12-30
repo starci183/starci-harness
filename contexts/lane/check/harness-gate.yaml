@@ -2,6 +2,6 @@ ask: "What does the gate of a lane run in the harness repository?"
 answer: >-
   the harness's own check, the same as a release runs: the light gates that the `gates` job of `.github/workflows/ci.yml` lists, then lint and tests of every
   package and of the CLI, each step reusing its record. It closes with the check that the built output of every package loads, which has a record, so an unchanged output installs and builds nothing. A red light gate refuses at once; with `--fresh` every step runs all the same. `--base` and `--level` are refused. The lint ratchet of the staged files of an app is no level: it lints the old and new text of the staged files and reads no lint record. It also writes and commits the generated files of `contexts/`. A landing before its full check (`lane/land/unchecked`) runs none of it.
-why: A spec, a lint or a light gate the lane breaks is red here and never first in the CI of `dev`.
+why: A spec, a lint or a light gate the lane breaks is red here and never first in the run that prepares `main`.
 held: [HARNESS_GATE_TEST, HARNESS_GATE_CHECK, "`cli/src/command/check/check.ts`"]
 see: [lane/cache/harness]
