@@ -60,7 +60,7 @@ data:
         - "if (piece.text.trim() !== '--no-verify') return false;"
         - "if (skipsHooks(piece, code, strings)) hits.push({ line: piece.line, label: '--no-verify', text: piece.text.trim() });"
       reason: "the bypass-marker scanner spells the flag it detects and the label it reports"
-    - path: packages/hfs/src/fixtures/loosening/forms.mjs
+    - path: packages/hfs/test/fixtures/loosening/forms.mjs
       marker: no-verify
       kind: fixture
       match:

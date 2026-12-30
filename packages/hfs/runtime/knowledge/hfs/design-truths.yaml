@@ -13,9 +13,9 @@ purpose: |
 # by the tree check; each is pinned by digest in design-truths.pins.yaml, only a package spec of packages/hfs/src may import the fixtures, and
 # a vendored file is a dependency copy, not authored source.
 fixtureFiles:
-  - packages/hfs/src/fixtures/loosening/forms.mjs
-  - packages/hfs/src/fixtures/loosening/swallows.mjs
-  - packages/hfs/src/fixtures/loosening/adversarial.mjs
+  - packages/hfs/test/fixtures/loosening/forms.mjs
+  - packages/hfs/test/fixtures/loosening/swallows.mjs
+  - packages/hfs/test/fixtures/loosening/adversarial.mjs
 vendored:
   - {path: engine/yaml.mjs, slot: runtime.vendored-yaml}
 

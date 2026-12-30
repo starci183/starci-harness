@@ -1,0 +1,32 @@
+// proves: BE_SCHEMA_AUTHORITY
+// proves: BE_SCHEMA_AUTHORITY
+import test from "node:test"
+import { appDeclaration } from "../../fixtures/app.ts"
+import { BE_DECLARATION, TYPED_ROOT, at, ruleTester } from "../../fixtures/typed/tester.ts"
+import { hfsFromDeclaration } from "../lib/hfs.ts"
+import { noRuntimeSchema } from "./schema-authority.ts"
+
+const SERVICE = at("src/modules/domain/order/order.service.ts")
+const MIGRATION = at("src/modules/domain/order/persistence/migrations/1770000000000-create-order.ts")
+const CLI = at("src/features/cli/migrate/subs/run.cli.ts")
+const TYPEORM = 'import { DataSource } from "typeorm"\ndeclare const dataSource: DataSource\n'
+
+test(`\`be-schema-authority\` keeps schema changes in migrations`, () => {
+      const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
+      ruleTester({ root: TYPED_ROOT, hfs }).run("no-runtime-schema", noRuntimeSchema, {
+          valid: [
+              { filename: SERVICE, code: `${TYPEORM}const source = new DataSource({ type: "postgres", synchronize: false })` },
+              { filename: CLI, code: `${TYPEORM}await dataSource.runMigrations()` },
+              { filename: SERVICE, code: "const sql = 'SELECT id FROM orders'" },
+          ],
+          invalid: [
+              { filename: MIGRATION, code: "await queryRunner.query('CREATE TABLE orders (id uuid primary key)')", errors: [{ messageId: "ddl" }] },
+              { filename: SERVICE, code: `${TYPEORM}const source = new DataSource({ type: "postgres", synchronize: true })`, errors: [{ messageId: "synchronize" }] },
+              { filename: SERVICE, code: `${TYPEORM}const source = new DataSource({ type: "postgres" })`, errors: [{ messageId: "synchronizeMissing" }] },
+              { filename: SERVICE, code: `${TYPEORM}await dataSource.synchronize()`, errors: [{ messageId: "synchronizeCall" }] },
+              { filename: SERVICE, code: `${TYPEORM}await dataSource.runMigrations()`, errors: [{ messageId: "runMigrations" }] },
+              { filename: SERVICE, code: "await manager.query('CREATE TABLE orders (id uuid primary key)')", errors: [{ messageId: "ddl" }] },
+              { filename: SERVICE, code: "const options = { migrationsRun: false }", errors: [{ messageId: "migrationsRun" }] },
+          ],
+      })
+  })

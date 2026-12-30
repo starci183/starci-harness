@@ -120,6 +120,6 @@
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint --flag unstable_native_nodejs_ts_config .",
     "prepack": "npm run build",
-    "test": "npm run typecheck && npm run lint && npm run build && node scripts/node-test.mjs \"src/*.spec.mts\""
+    "test": "npm run typecheck && npm run lint && npm run build && node scripts/node-test.mjs \"**/*.spec.mts\""
   }
 }

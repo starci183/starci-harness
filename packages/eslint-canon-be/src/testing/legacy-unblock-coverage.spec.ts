@@ -1,0 +1,34 @@
+// proves: BE_TEST_BUILDER_ARRANGES
+// proves: BE_SERVICE_ISOLATION
+import test from "node:test"
+import { appDeclaration } from "../../fixtures/app.ts"
+import { at, TYPED_ROOT, ruleTester } from "../../fixtures/typed/tester.ts"
+import { hfsFromDeclaration } from "../lib/hfs.ts"
+import { builderArrangesOnly } from "./builders.ts"
+
+const builder = at("src/tests/fixtures/builders/order.builder.ts")
+const service = at("apps/order/src/app.module.ts")
+
+const hfs = hfsFromDeclaration({ ...appDeclaration("be", {
+      apps: [{ name: "order", kind: "api" }, { name: "billing", kind: "worker" }],
+  }) }, TYPED_ROOT)
+  const tester = ruleTester({ root: TYPED_ROOT, hfs })
+
+  test(`\`be-test-builder-arranges\`: valid deterministic builders pass and invalid assertion imports fail`, () => {
+      tester.run("builder-arranges-only", builderArrangesOnly, {
+          valid: [
+              { filename: builder, code: 'export const arrange = () => ({ id: "order-1", createdAt: new Date("2026-01-01") })' },
+              { filename: builder, code: 'const expect = (value: string) => value; export const id = expect("fixed")' },
+              { filename: builder, code: 'import { fakeIds } from "@starci/jest-preset"; export const ids = fakeIds(["order-1"])' },
+              { filename: service, code: 'import expect from "expect"; expect(1).toBe(1)' },
+          ],
+          invalid: [
+              { filename: builder, code: 'import expect from "expect"; export const arrange = () => { expect(1).toBe(1); return { id: "fixed" } }', errors: [{ messageId: "assertion" }] },
+              { filename: builder, code: 'import { expect as verify } from "expect"; verify(1).toBe(1)', errors: [{ messageId: "assertion" }] },
+              { filename: builder, code: 'import * as assertions from "expect"; export const value = assertions', errors: [{ messageId: "assertion" }] },
+              { filename: builder, code: 'import { expect as verify } from "@jest/globals"; verify(1).toBe(1)', errors: [{ messageId: "assertion" }] },
+              { filename: builder, code: 'export const arrange = () => { expect(1).toBe(1); return { id: "fixed" } }', errors: [{ messageId: "assertion" }] },
+              { filename: builder, code: 'export const id = Math.random()', errors: [{ messageId: "random" }] },
+          ],
+      })
+  })

@@ -1,0 +1,86 @@
+// ci-commands.spec.mts - the managed CI builds the app's root workspace packages (packages/*, each folder holding a package.json and a src/) before
+// every step that reads their types or compiles code importing them: the fast job's boot proof, every side of the lint matrix, a multi-front-end build,
+// the Sonar scan and the nightly cache verify. An app without root packages renders as before.
+import { test } from 'node:test';
+import type { TestContext } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import type { LockResult } from './app.mjs';
+import { scaffoldApp } from './app.mjs';
+import { appSource, bundledPresets, renderTargets } from '../managed/index.mjs';
+import { BUILD_MODULES, ciWorkflowCommands, packagesBuildStep } from '../managed/ci-commands.mjs';
+import { qualityServices } from '../runtime/scripts/hfs/ci-declaration.mjs';
+import { ciStandardFindings } from '../runtime/scripts/hfs/rules/ci-standard.mjs';
+import { parseWorkflow } from '../runtime/scripts/hfs/runtime-rules/workflow-source.mjs';
+import { init } from '../runtime/scripts/api/git/init.mjs';
+import { mkdtemp } from '../test/helpers/tmpdir.mjs';
+import { specPins } from '../test/helpers/spec-pins.mjs';
+
+const lockedOk = (root: string): LockResult => {
+  fs.writeFileSync(path.join(root, 'package-lock.json'), '{}\n');
+  return { ok: true };
+};
+
+/** A fresh app, with one root workspace package (packages/ui-kit) when `packages` is true. */
+function app(t: TestContext, packages: boolean): string {
+  const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-ci-commands-'), harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), presets: bundledPresets(), lock: lockedOk, initGit: init });
+  if (!packages) return root;
+  fs.mkdirSync(path.join(root, 'packages', 'ui-kit', 'src'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'packages', 'ui-kit', 'package.json'), '{"name":"@demo/ui-kit","version":"0.0.0","private":true}\n');
+  fs.writeFileSync(path.join(root, 'packages', 'ui-kit', 'src', 'index.ts'), 'export {}\n');
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')) as { workspaces: string[] };
+  fs.writeFileSync(path.join(root, 'package.json'), `${JSON.stringify({ ...manifest, workspaces: [...manifest.workspaces, 'packages/*'] }, null, 2)}\n`);
+  return root;
+}
+
+const workflows = (root: string): { ci: string; verify: string } => {
+  const targets = renderTargets(JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8')), bundledPresets(), { pins: specPins(), source: appSource(root) });
+  const body = (file: string): string => targets.find((target) => target.path === file)?.content ?? '';
+  return { ci: body('.github/workflows/ci.yml'), verify: body('.github/workflows/cache-verify.yml') };
+};
+
+const stepNames = (doc: { jobs: Record<string, { steps?: { name?: string; run?: string; uses?: string }[] }> }, job: string): string[] =>
+  (doc.jobs[job]?.steps ?? []).map((step) => step.name ?? step.uses ?? step.run ?? '');
+
+test('the build command is the managed build:modules script, and its step renders only for an app with root packages', () => {
+  assert.equal(BUILD_MODULES, 'npm run build:modules --silent');
+  assert.equal(packagesBuildStep(false), '');
+  assert.equal(packagesBuildStep(true), '      - name: build the workspace packages\n        run: npm run build:modules --silent');
+  assert.equal(packagesBuildStep(true, 'x'), '      - name: build the workspace packages\n        if: x\n        run: npm run build:modules --silent');
+
+  const bare = ciWorkflowCommands({ files: [] }, 'be/coverage/lcov.info', undefined, { packages: true });
+  assert.equal(bare.ciPackagesBuild, packagesBuildStep(true), 'an app with fe packages (dist-only exports) builds them through build:modules');
+  assert.match(bare.ciLintSteps ?? '', /run: npm run build:modules --silent && npm run codegen --silent\n/);
+
+  const built = ciWorkflowCommands({ files: [] }, 'be/coverage/lcov.info', { ...qualityServices({}), sonar: { token: 'SONAR_TOKEN', hostVar: 'SONAR_HOST_URL' } }, { packages: true, rootPackages: true });
+  assert.equal(built.ciPackagesBuild, packagesBuildStep(true));
+  assert.match(built.ciLintSteps ?? '', /- name: build the lint inputs\n {8}run: npm run build:modules --silent && npm run codegen --silent\n/);
+  const sonar = built.sonarJob ?? '';
+  assert.ok(sonar.indexOf('build:modules') > 0 && sonar.indexOf('build:modules') < sonar.indexOf('SonarSource/sonarqube-scan-action'), 'the scan resolves the packages it imports, built');
+});
+
+test('an app with root packages builds them before its boot proof, on every lint side, before the scan and before the nightly verify; `ci-standard` accepts the render', (t) => {
+  const root = app(t, true);
+  const { ci, verify } = workflows(root);
+  const doc = parseWorkflow(ci);
+  const fast = stepNames(doc, 'fast');
+  assert.ok(fast.indexOf('build the workspace packages') >= 0 && fast.indexOf('build the workspace packages') < fast.indexOf('boot proof'), fast.join(' | '));
+  assert.ok(fast.indexOf('boot proof') < fast.indexOf('typecheck'), 'the boot proof still runs before the typecheck');
+  assert.match(ci, /^ {8}side: \[be, fe, packages\]$/m);
+  assert.match(ci, /- name: build the lint inputs\n {8}run: npm run build:modules --silent && npm run codegen --silent/);
+  const sonar = stepNames(doc, 'sonar');
+  assert.ok(sonar.indexOf('build the workspace packages') >= 0 && sonar.indexOf('build the workspace packages') < sonar.findIndex((name) => name.startsWith('SonarSource/sonarqube-scan-action@')), sonar.join(' | '));
+  assert.deepEqual(ciStandardFindings({ doc, file: '.github/workflows/ci.yml', scope: 'app-ci' }), []);
+  const nightly = stepNames(parseWorkflow(verify), 'verify');
+  assert.ok(nightly.indexOf('build the workspace packages') >= 0 && nightly.indexOf('build the workspace packages') < nightly.indexOf('verify the committed cache'), nightly.join(' | '));
+});
+
+test('an app without root packages renders no package build and no build:modules anywhere in its CI', (t) => {
+  const root = app(t, false);
+  const { ci, verify } = workflows(root);
+  assert.doesNotMatch(ci, /build:modules|build the workspace packages/);
+  assert.doesNotMatch(verify, /build:modules|build the workspace packages/);
+  assert.match(ci, /^ {8}side: \[be, fe\]$/m);
+  assert.deepEqual(ciStandardFindings({ doc: parseWorkflow(ci), file: '.github/workflows/ci.yml', scope: 'app-ci' }), []);
+});

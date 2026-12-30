@@ -10,7 +10,7 @@
   "exclude": [
     "node_modules",
     "templates",
-    "src/fixtures",
+    "test/fixtures",
     "**/*.spec.mts",
     "**/*.d.mts",
     "**/*.d.cts"

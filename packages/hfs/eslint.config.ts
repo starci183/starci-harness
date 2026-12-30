@@ -8,7 +8,7 @@ import { defineConfig } from 'eslint/config';
  * (no-unsafe-*, restrict-*) are not on; what is on finds a mistake whatever the type. Nothing is disabled inline.
  */
 export default defineConfig(
-  { ignores: ['**/*.mjs', '**/*.cjs', '**/*.js', '**/*.d.mts', '**/*.d.cts', 'node_modules/**', 'templates/**', 'src/fixtures/**', 'runtime/.runtime/**'] },
+  { ignores: ['**/*.mjs', '**/*.cjs', '**/*.js', '**/*.d.mts', '**/*.d.cts', 'node_modules/**', 'templates/**', 'test/fixtures/**', 'runtime/.runtime/**'] },
   {
     files: ['**/*.mts', '**/*.cts'],
     extends: [js.configs.recommended],
