@@ -1,3 +1,9 @@
 # Changelog
 
 Earlier release notes are in Git at `85624cbbe`.
+
+## 2.10.6 - 2026-12-30
+
+- Changed: `starci/spacing-scale` reads the wider scale of Grammar 0.64.141: 16 and 48 are steps like any other, no longer the card inset alone.
+  App follow-up: none; what passed still passes.
+- Changed: the vocabulary is read again from the CSS of Grammar 0.64.141 and from the HeroUI theme it stands on (`--fill` and `--fill-hover` are known, the breakpoint 29.999rem is gone).

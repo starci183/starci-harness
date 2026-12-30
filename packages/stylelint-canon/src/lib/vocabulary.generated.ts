@@ -51,6 +51,8 @@ export const DECLARED: readonly string[] = [
   "--field-placeholder",
   "--field-radius",
   "--field-shadow",
+  "--fill",
+  "--fill-hover",
   "--focus",
   "--foreground",
   "--info",
@@ -157,7 +159,6 @@ export const VENDOR: readonly string[] = [
 
 /** Width breakpoints of the grammar's media queries, ascending. */
 export const BREAKPOINTS: readonly string[] = [
-  "29.999rem",
   "30rem",
   "30.001rem",
   "40rem",
