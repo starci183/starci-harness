@@ -17,6 +17,7 @@
 //               record: the old stack's last release runs again on its own, untouched volumes. Its stored bytes are never redeployed under the new name.
 import fs from 'node:fs';
 import path from 'node:path';
+import { releasesBase } from './backup-folder.mjs';
 import type { DeployConfig } from './config.mjs';
 import type { StackContext } from './context.mjs';
 import { appRoleOf, declaredDatabase, expandPhase, FIRST_START_WAIT_SECONDS, messageOf, setAppRolePassword } from './db-phases.mjs';
@@ -93,7 +94,7 @@ async function upgradePreflight(ctx: StackContext, config: DeployConfig, run: Ru
   const deployed = images[database.service];
   if (deployed !== undefined && deployed !== upgrade.image) throw refusal('STACK_ADOPT_UPGRADE_IMAGE', `the restore into ${pair.to} was proven with ${String(upgrade.image)}, and this deploy runs ${database.service} with ${deployed}: deploy the image the upgrade proved, or upgrade again with this one; nothing was changed`);
   if (config.backup?.image && volumeEmpty(ctx, config.backup.image, pair.to)) throw refusal('STACK_ADOPT_VOLUME_EMPTY', `the upgraded volume ${pair.to} is empty; nothing was changed`);
-  return { kind: 'upgrade', stack: config.stack, releasesBase: config.remote.releasesBase ?? `/srv/${config.stack}`, release: previous, standby: '', upgrade: String(last.attempt), volumes: { [pair.to]: pair.from } };
+  return { kind: 'upgrade', stack: config.stack, releasesBase: releasesBase(config), release: previous, standby: '', upgrade: String(last.attempt), volumes: { [pair.to]: pair.from } };
 }
 
 /** Writes `adoptedFrom` into the rendered release record (release.json) before it is stored; the release id (the stack bytes' digest) is unchanged. */

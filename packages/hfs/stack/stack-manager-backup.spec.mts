@@ -22,7 +22,7 @@ const SERVER = `age1${'z'.repeat(58)}`;
 const CONTAINER = 'abcdef012345';
 const URL = 'postgresql://appowner@127.0.0.1:5432/appdb';
 const NAME = 'shop-20261031T100000000Z';
-const CONFIG = { stack: 'shop', project: 'shop', backup: null } as unknown as DeployConfig; // reason: the backup reads stack, project and backup only
+const CONFIG = { stack: 'shop', project: 'shop', env: 'production', backup: null, remote: { releasesBase: null } } as unknown as DeployConfig; // reason: the backup reads stack, project and backup only
 const CTX = {} as unknown as StackContext; // reason: an ungated context; the backup reads only env
 const GATED = { env: { STARCI_SSH_GATE: '1' } } as unknown as StackContext; // reason: the backup reads only env
 
@@ -30,14 +30,15 @@ const hasBash = spawnSync('bash', ['-c', 'true']).status === 0;
 const posix = (file: string) => (process.platform === 'win32' ? file.replace(/^([A-Za-z]):/u, (_all, drive: string) => `/${drive.toLowerCase()}`) : file).split(path.sep).join('/');
 
 test('the backup folder is the volume backup folder plus db, and an unsafe folder is refused', () => {
-  assert.equal(backupFolder({ stack: 'shop', backup: null }), '/var/backups/shop/db');
+  assert.equal(backupFolder({ stack: 'shop' }), '/srv/shop/backups/db', 'under the releases base, which the deploy user owns');
+  assert.equal(backupFolder({ stack: 'shop', remote: { host: 'vps', releasesBase: '/home/deploy/shop', sealed: null, serverRecipient: null } }), '/home/deploy/shop/backups/db');
   assert.equal(backupFolder({ stack: 'shop', backup: { image: 'x', keepDays: 1, dir: '/srv/backups', volumes: [] } }), '/srv/backups/db');
   assert.throws(() => backupFolder({ stack: 'shop', backup: { image: 'x', keepDays: 1, dir: '/srv/../etc', volumes: [] } }), /STACK_DEPLOY_BACKUP_DIR/u);
 });
 
 test('the dump takes the role and database of the container URL, never a password, and refuses anything not plain', () => {
-  const base = { dir: '/var/backups/shop/db', name: NAME, container: CONTAINER, url: URL, recipients: [RECIPIENT, SERVER] };
-  assert.deepEqual(dumpArguments(base), ['/var/backups/shop/db', NAME, CONTAINER, 'appowner', 'appdb', `${RECIPIENT},${SERVER}`]);
+  const base = { dir: '/srv/shop/backups/db', name: NAME, container: CONTAINER, url: URL, recipients: [RECIPIENT, SERVER] };
+  assert.deepEqual(dumpArguments(base), ['/srv/shop/backups/db', NAME, CONTAINER, 'appowner', 'appdb', `${RECIPIENT},${SERVER}`]);
   assert.throws(() => dumpArguments({ ...base, container: 'abc; rm -rf /' }), /STACK_DEPLOY_BACKUP_FAILED/u);
   assert.throws(() => dumpArguments({ ...base, recipients: [] }), /at least one age recipient/u);
   assert.throws(() => dumpArguments({ ...base, recipients: ["age1'; touch x; '"] }), /plain age1/u);
@@ -47,14 +48,14 @@ test('the dump takes the role and database of the container URL, never a passwor
 });
 
 test('the four steps are named operations: starci-op under the gate, the same body under sh -c without it', () => {
-  const args = dumpArguments({ dir: '/var/backups/shop/db', name: NAME, container: CONTAINER, url: URL, recipients: [RECIPIENT] });
+  const args = dumpArguments({ dir: '/srv/shop/backups/db', name: NAME, container: CONTAINER, url: URL, recipients: [RECIPIENT] });
   assert.equal(backupCommand(GATED, 'db-dump', args), `starci-op db-dump ${args.join(' ')}`);
-  assert.equal(backupCommand(GATED, 'db-measure', ['/var/backups/shop/db', NAME]), `starci-op db-measure /var/backups/shop/db ${NAME}`);
+  assert.equal(backupCommand(GATED, 'db-measure', ['/srv/shop/backups/db', NAME]), `starci-op db-measure /srv/shop/backups/db ${NAME}`);
   const inline = backupCommand(CTX, 'db-dump', args);
-  assert.ok(inline.startsWith("sh -c 'umask 077;") && inline.endsWith(` starci-op '/var/backups/shop/db' '${NAME}' '${CONTAINER}' 'appowner' 'appdb' '${RECIPIENT}'`), inline);
+  assert.ok(inline.startsWith("sh -c 'umask 077;") && inline.endsWith(` starci-op '/srv/shop/backups/db' '${NAME}' '${CONTAINER}' 'appowner' 'appdb' '${RECIPIENT}'`), inline);
   assert.ok(inline.includes('POSTGRES_PASSWORD_FILE') && !inline.includes('s3cret'), 'the container reads its own secret file');
   assert.ok(!inline.includes('\n'), 'one line, so the remote shell quoting stays whole');
-  for (const bad of [['/var/backups/shop/db', 'shop-1'], ['/var/backups/../etc', NAME], ['/var/backups/shop/db', `${NAME};id`]]) {
+  for (const bad of [['/srv/shop/backups/db', 'shop-1'], ['/srv/../etc', NAME], ['/srv/shop/backups/db', `${NAME};id`]]) {
     assert.throws(() => backupCommand(GATED, 'db-measure', bad), (error: { code?: string }) => error.code === 'STACK_GATE_ARGUMENT', bad.join(' '));
   }
 });
@@ -76,8 +77,8 @@ function runner(answers: { dump?: RemoteResult; measure?: RemoteResult; decrypt?
 test('the manager backup writes a receipt from the dump and judges it against a second reading of the archive', async () => {
   const { run, commands, sha } = runner();
   const made = await managerBackup(CTX, CONFIG, { run, container: CONTAINER, url: URL, recipients: [RECIPIENT], at: '2026-10-31T10:00:00.000Z' });
-  assert.equal(made.archive, `/var/backups/shop/db/${NAME}.tar.age`);
-  assert.equal(made.receiptPath, `/var/backups/shop/db/${NAME}.receipt.json`);
+  assert.equal(made.archive, `/srv/shop/backups/db/${NAME}.tar.age`);
+  assert.equal(made.receiptPath, `/srv/shop/backups/db/${NAME}.receipt.json`);
   assert.equal(made.receipt.bytes, 4096);
   assert.equal(made.receipt.sha256, sha);
   assert.equal(made.receipt.schemaOnly, false);
@@ -85,7 +86,7 @@ test('the manager backup writes a receipt from the dump and judges it against a 
   assert.deepEqual((made.receipt as unknown as { rowcounts: unknown }).rowcounts, { tables: 2, rows: '12' });
   assert.deepEqual(backupProblems(made.receipt, made.facts, Date.parse('2026-10-31T10:00:00.000Z')), []);
   const written = commands.find((entry) => entry.input !== undefined)!;
-  assert.equal(written.command, backupCommand(CTX, 'db-receipt', ['/var/backups/shop/db', NAME]));
+  assert.equal(written.command, backupCommand(CTX, 'db-receipt', ['/srv/shop/backups/db', NAME]));
   assert.equal(JSON.parse(Buffer.from(written.input!.trim(), 'base64').toString('utf8')).sha256, sha);
   assert.ok(commands.every((entry) => !entry.command.includes('s3cret')));
 });
@@ -95,7 +96,7 @@ test('under the gate the backup sends only starci-op commands', async () => {
   const made = await managerBackup(GATED, CONFIG, { run, container: CONTAINER, url: URL, recipients: [RECIPIENT, SERVER], at: '2026-10-31T10:00:00.000Z' });
   await managerDecrypt(GATED, { run, archive: made.archive, container: CONTAINER });
   assert.deepEqual(commands.map((entry) => entry.command.split(' ').slice(0, 2).join(' ')), ['starci-op db-dump', 'starci-op db-receipt', 'starci-op db-measure', 'starci-op db-decrypt']);
-  assert.equal(commands[3]!.command, `starci-op db-decrypt /var/backups/shop/db ${NAME} ${CONTAINER}`);
+  assert.equal(commands[3]!.command, `starci-op db-decrypt /srv/shop/backups/db ${NAME} ${CONTAINER}`);
 });
 
 test('a truncated archive (the second reading disagrees with the receipt) is not verified', async () => {
@@ -116,20 +117,20 @@ test('a failed dump is a failure that withholds the tool output', async () => {
 
 test('the test decrypt lists the parts; a failure names the likely cause and an unsafe archive or container is refused', async () => {
   const ok = runner();
-  const archive = `/var/backups/shop/db/${NAME}.tar.age`;
+  const archive = `/srv/shop/backups/db/${NAME}.tar.age`;
   assert.deepEqual(await managerDecrypt(CTX, { run: ok.run, archive, container: CONTAINER }), ['roles.sql', 'schema.sql', 'data.sql', 'rowcounts.json']);
   assert.ok(ok.commands[0]!.command.includes('/root/.config/sops/age/keys.txt'));
   assert.equal(ok.commands[0]!.input, undefined, 'the decrypt script is part of the operation, nothing is sent on stdin');
   const bad = runner({ decrypt: { status: 1, stdout: '', stderr: 'no identity matched' } });
   await assert.rejects(managerDecrypt(CTX, { run: bad.run, archive, container: CONTAINER }), /server recipient in \.sops\.yaml/u);
-  for (const unsafe of ['/var/backups/x; rm -rf /', '/var/backups/../etc/shop-20261031T100000000Z.tar.age', '/var/backups/shop/db/other.tar.age']) {
+  for (const unsafe of ['/srv/x; rm -rf /', '/srv/../etc/shop-20261031T100000000Z.tar.age', '/srv/shop/backups/db/other.tar.age']) {
     await assert.rejects(managerDecrypt(CTX, { run: ok.run, archive: unsafe, container: CONTAINER }), /plain absolute path/u, unsafe);
   }
   await assert.rejects(managerDecrypt(CTX, { run: ok.run, archive, container: 'abc; rm -rf /' }), /container id is not a plain id/u);
 });
 
 test('without root or passwordless sudo the decrypt runs in a container of the database image that sees only the identity, the archive and age, read-only', () => {
-  const command = backupCommand(CTX, 'db-decrypt', ['/var/backups/shop/db', NAME, CONTAINER]);
+  const command = backupCommand(CTX, 'db-decrypt', ['/srv/shop/backups/db', NAME, CONTAINER]);
   assert.ok(command.includes('if [ "$(id -u)" -eq 0 ]; then sh -s "$f"; elif sudo -n true 2>/dev/null; then sudo -n sh -s "$f"; else '), 'root, then sudo only when it answers');
   assert.ok(command.includes(`docker inspect --format '\\''{{.Image}}'\\'' "$c"`), "the image is the running database container's own");
   assert.ok(command.includes('docker run --rm -i --network none --user 0:0 --entrypoint sh '));
@@ -169,7 +170,7 @@ function manager(t: TestContext) {
     const result = spawnSync(gated ? 'sh' : 'bash', gated ? [posix(gate)] : ['-c', command], { input: options?.input, encoding: 'utf8', env, windowsHide: true });
     return { status: result.status ?? 1, stdout: result.stdout, stderr: result.stderr };
   }) as Runner;
-  const config = { stack: 'shop', project: 'shop', backup: { image: 'x', keepDays: 1, dir: posix(path.join(work, 'out')), volumes: [] } } as unknown as DeployConfig; // reason: as CONFIG
+  const config = { stack: 'shop', project: 'shop', env: 'production', backup: { image: 'x', keepDays: 1, dir: posix(path.join(work, 'out')), volumes: [] } } as unknown as DeployConfig; // reason: as CONFIG
   const read = (file: string): string => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '');
   return { work, runnerOf, config, log: () => read(log), dir: path.join(work, 'out', 'db') };
 }

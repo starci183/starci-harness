@@ -32,12 +32,19 @@ const ARCHIVE = 'f="$1/$2.tar.age"';
  * Prints the archive's sha256, its byte size, then the row counts JSON.
  */
 const DUMP = [
-  'umask 077', ARCHIVE, 'p="$f.partial"', 'c="$3"', 'u="postgresql://$4@127.0.0.1:5432/$5"', 'mkdir -p "$1" || exit 1',
-  'S=$(mktemp -d "$1/.plain.XXXXXX") || exit 1', "trap 'rm -rf \"$S\"' EXIT", `PW=${quoted(OWN_PASSWORD_SHELL)}`,
+  'umask 077', ARCHIVE, 'p="$f.partial"', 'c="$3"', 'u="postgresql://$4@127.0.0.1:5432/$5"', 'd="$1"',
+  // a failure names its cause and the user in two closed lines (backup-folder.mts); a full disk outranks the step it stopped
+  'fail() { echo "user=$(id -un)"; echo "cause=$1"; exit 1; }',
+  'full() { [ "$(df -Pk "$d" | tail -n 1 | { read -r _ _ _ free _; echo "$free"; })" = 0 ]; }',
+  'stop() { if full; then rm -f "$p"; fail disk-full; fi; rm -f "$p"; fail "$1"; }',
+  'mkdir -p "$d" || fail no-folder', '[ -w "$d" ] || fail not-writable',
+  'S=$(mktemp -d "$d/.plain.XXXXXX") || stop not-writable', "trap 'rm -rf \"$S\"' EXIT", 'command -v age >/dev/null 2>&1 || fail no-age', `PW=${quoted(OWN_PASSWORD_SHELL)}`,
   'dx() { docker exec "$c" sh -c "$PW" sh "$@" </dev/null; }',
   // the recipients are age1 keys joined by commas (a closed alphabet, checked by the gate): split with globbing off
   'set -f', 'R=', 'IFS=,', 'for r in $6; do R="$R -r $r"; done', 'unset IFS',
-  `{ dx pg_dumpall --roles-only --no-role-passwords --dbname "$u" > "$S/roles.sql" && dx pg_dump --schema-only --dbname "$u" > "$S/schema.sql" && dx pg_dump --data-only --dbname "$u" > "$S/data.sql" && dx psql -X -q -A -t -d "$u" -c ${quoted(ROWCOUNTS_SQL)} > "$S/rowcounts.json" && tar -cf "$S/backup.tar" -C "$S" ${BACKUP_PARTS.join(' ')} && age $R -o "$p" "$S/backup.tar" && mv "$p" "$f"; } || { rm -f "$p"; exit 1; }`,
+  `{ dx pg_dumpall --roles-only --no-role-passwords --dbname "$u" > "$S/roles.sql" && dx pg_dump --schema-only --dbname "$u" > "$S/schema.sql" && dx pg_dump --data-only --dbname "$u" > "$S/data.sql" && dx psql -X -q -A -t -d "$u" -c ${quoted(ROWCOUNTS_SQL)} > "$S/rowcounts.json"; } || stop dump`,
+  `tar -cf "$S/backup.tar" -C "$S" ${BACKUP_PARTS.join(' ')} || stop pack`,
+  'age $R -o "$p" "$S/backup.tar" || stop encrypt', 'mv "$p" "$f" || stop pack',
   'sha256sum "$f" | cut -d" " -f1', 'stat -c %s "$f"', 'cat "$S/rowcounts.json"',
 ].join('; ');
 
