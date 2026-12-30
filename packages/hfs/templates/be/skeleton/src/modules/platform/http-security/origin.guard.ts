@@ -45,8 +45,14 @@ export class OriginGuard implements CanActivate {
     canActivate(context: ExecutionContext): boolean {
         const request = requestOf(context)
         if (SAFE_METHODS.has(request.method)) return true
-        if (this.reflector.getAllAndOverride<boolean | undefined>(SAME_HOST_ORIGIN_KEY, [context.getHandler(), context.getClass()]) === true) {
-            if (request.headers.cookie === undefined && fromOwnHost(request.headers.origin, request.headers.host)) return true
+        if (
+            this.reflector.getAllAndOverride<boolean | undefined>(SAME_HOST_ORIGIN_KEY, [
+                context.getHandler(),
+                context.getClass(),
+            ]) === true
+        ) {
+            if (request.headers.cookie === undefined && fromOwnHost(request.headers.origin, request.headers.host))
+                return true
             throw new HttpSecurityError({ code: HttpSecurityErrorCode.OriginRejected })
         }
         const requiresOrigin =

@@ -218,7 +218,10 @@ describe("OriginGuard: a door that takes its own page only", () => {
         { name: "a page without TLS", headers: { origin: "http://shop.sites.test", host: "shop.sites.test" } },
         { name: "a Referer alone", headers: { referer: "https://shop.sites.test/", host: "shop.sites.test" } },
         { name: "no Host", headers: { origin: "https://shop.sites.test" } },
-        { name: "a cookie", headers: { origin: "https://shop.sites.test", host: "shop.sites.test", cookie: "session=opaque" } },
+        {
+            name: "a cookie",
+            headers: { origin: "https://shop.sites.test", host: "shop.sites.test", cookie: "session=opaque" },
+        },
     ])("refuses $name", async ({ headers }) => {
         expect(await sent(headers)).toThrow(HttpSecurityErrorCode.OriginRejected)
     })
