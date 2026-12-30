@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 9.22.34 - 2026-12-30
+
+- Changed: The rules lie in folders by what they are for, each with its spec beside it, and the spec of one rule loads that rule alone. What a rule reads in other files is noted by the one module of @starci/eslint-grammar, which this version requires at `~0.64.26`. Rule names, levels and findings are as they were.
+  App follow-up: Use @starci/eslint-grammar 0.64.26 or a later 0.64 patch.
+
 ## 9.22.33 - 2026-12-30
 
 - Changed: Count primary actions separately in open modals. Keep the trigger with its page. Distinguish repeated cards from single cards and exempt direct field projections from the function limit.

@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { openHfs } from './slots.mjs';
-import { depFindings } from './rules/deps.mjs';
+import { openHfs } from '../slots.mjs';
+import { depFindings } from './deps.mjs';
 
 const CODE = 'HFS_DEP_VERSION_SKEW';
 const WORKSPACE = 'fe/packages/ui/package.json';

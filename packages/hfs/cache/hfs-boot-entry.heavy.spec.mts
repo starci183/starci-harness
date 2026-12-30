@@ -21,11 +21,9 @@ import type { HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { errorTail, maskValues, withTail } from '../runtime/scripts/lib/error-tail.mjs';
 import { mkdtemp } from '../test/helpers/tmpdir.mjs';
 
-const FIXTURES = fileURLToPath(new URL('../.tmp-docs/', import.meta.url));
-const FIXTURES_EXISTED = fs.existsSync(FIXTURES);
+const FIXTURES = fileURLToPath(new URL('../.runtime/tmp-docs/', import.meta.url));
 after(() => {
-  if (FIXTURES_EXISTED) return;
-  try { fs.rmdirSync(FIXTURES); } catch { /* another test run owns files in it */ }
+  try { fs.rmdirSync(FIXTURES); fs.rmdirSync(path.dirname(FIXTURES)); } catch { /* another test run owns files in it */ }
 });
 const MODULE = 'apps/api/src/app.module.ts';
 const config = { compilerOptions: { target: 'ES2022', module: 'CommonJS', experimentalDecorators: true, emitDecoratorMetadata: true, esModuleInterop: true, skipLibCheck: true } };
@@ -249,6 +247,9 @@ function bootFixture(t: TestContext, files: Record<string, string>) {
   fs.mkdirSync(FIXTURES, { recursive: true });
   const root = fs.mkdtempSync(path.join(FIXTURES, 'boot-entries-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 25 }));
+  // A repository of its own, as an app is: git cannot list what it ignores from inside a folder it ignores.
+  const made = spawnSync('git', ['init', '--quiet', root], { encoding: 'utf8' });
+  assert.equal(made.status, 0, made.stderr);
   for (const [file, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     fs.writeFileSync(path.join(root, file), text);

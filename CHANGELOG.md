@@ -2,7 +2,14 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.87 - 2026-12-30
+
+- Changed: CI of the harness runs the spec files a change reaches and takes the others from the records of the last green run; the heavy spec files of a package run on machines of their own, and a package publishes only when all of them are green.
+  App follow-up: none.
+
 ## 1.0.86 - 2026-12-30
+
+- Changed: the CLI requires @starci/hfs@6.18.132, @starci/seed@0.3.6, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
 
 - Changed: Clarify ownership of backend and frontend checks, the scope of SQL probes and project checks, and the distinction between lane diagnostics and live dev errors.
   App follow-up: Use the owning service for foreign entity calls. Wrap UPDATE or DELETE with RETURNING in a CTE and select its rows in test-world SQL.

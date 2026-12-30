@@ -85,7 +85,7 @@ test("front end: a file shadowed by its .ts twin is judged, output and files out
 })
 
 test("HFS names the files the canon configs name", () => {
-  const canon = (file: string) => fs.readFileSync(new URL(`../../${file}`, import.meta.url), "utf8")
+  const canon = (file: string) => fs.readFileSync(new URL(`../../../../../${file}`, import.meta.url), "utf8")
   const list = (text: string, name: string): string[] => JSON.parse(`[${new RegExp(`export const ${name} = Object\\.freeze\\(\\[([^\\]]*)\\]`, "u").exec(text)![1]!.replace(/,\s*$/u, "")}]`) as string[]
   const be = canon("eslint-canon-be/src/lib/config.ts")
   const spelled = (globs: readonly string[]) => globs.flatMap(braceVariants).sort()

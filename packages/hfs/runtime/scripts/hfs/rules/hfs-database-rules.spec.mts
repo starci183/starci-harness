@@ -1,6 +1,6 @@
 // The db/ SQL rules L02-L08 (scripts/hfs/rules/database.mts over scripts/hfs/sql/pg-parse.mts, the WASM build of
 // libpg-query): DB_MIGRATION_SHAPE, DB_RLS_REQUIRED, DB_DYNAMIC_DDL, DB_POLICY_SHAPE, DB_DEFINER_SAFE,
-// DB_STORAGE_POLICY, DB_CONFIG_POLICY and DB_TYPES_DRIFT. Fixtures live in tests/fixtures/hfs-db/: clean.sql and
+// DB_STORAGE_POLICY, DB_CONFIG_POLICY and DB_TYPES_DRIFT. Fixtures live in test/fixtures/hfs-db/: clean.sql and
 // tricky.sql must produce no finding (the tricky file exists to prove the AST does not trip on literals, comments,
 // quoted identifiers, partitions, `if not exists`, `security invoker` or a later `alter function ... set`), and
 // violations.sql carries one case per rule. Each case is a temp directory holding the files under test; the git

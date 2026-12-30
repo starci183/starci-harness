@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 3.28.40 - 2026-12-30
+
+- Changed: The rules lie in folders by what they are for, each with its spec beside it, and the spec of one rule loads that rule alone. Rule names, levels and findings are as they were.
+  App follow-up: none.
+
 ## 3.28.39 - 2026-12-30
 
 - Changed: Report delegation and branches once per handler. Allow field projections and direct construction of value objects. Accept forwarded promises. Report synchronous and empty async bodies once.

@@ -2,6 +2,13 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.64.26 - 2026-12-30
+
+- Look: unchanged in both families at every width and in both modes.
+- Added: none.
+- Fixed: The rules lie in folders by what they are for, each with its spec beside it; each law publishes its rules already leaving Fragment regions alone, so the spec of one rule loads that rule alone. Rule names, levels and findings are as they were.
+  App follow-up: none.
+
 ## 0.64.25 - 2026-12-30
 
 - Look: unchanged in both families at every width and in both modes.

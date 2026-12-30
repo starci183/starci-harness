@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { managedScriptNames } from './managed-scripts.mjs';
 
-const template = (group: string): string => fs.readFileSync(new URL(`../templates/app/${group}/package.json`, import.meta.url), 'utf8');
+const template = (group: string): string => fs.readFileSync(new URL(`../../../../templates/app/${group}/package.json`, import.meta.url), 'utf8');
 
 test('the app renders test:integration, test:e2e and test:contract, never test:world or test:browser', () => {
   const names = managedScriptNames('app');

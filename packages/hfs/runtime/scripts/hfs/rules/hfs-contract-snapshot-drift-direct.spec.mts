@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { openHfs } from './slots.mjs';
-import { contractEmitFindings, contractFindings } from './rules/contract.mjs';
+import { openHfs } from '../slots.mjs';
+import { contractEmitFindings, contractFindings } from './contract.mjs';
 
 const SNAPSHOT = 'contracts/api/schema.graphql';
 const TRANSPORT = 'src/features/api/orders/transport/graphql/orders-graphql.module.ts';
