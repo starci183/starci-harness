@@ -3,7 +3,8 @@ name: promote
 # The harness release train (contexts/harness/publish/workflows.yaml): its one human step is preparing main, `gh workflow run ci.yml --ref dev`.
 # It starts when a dispatched `ci` run of dev succeeds (never when it failed or was cancelled: every job of dev's ci green) and runs `starci release promote --execute` on
 # that run's commit: a dev that moved past it is dispatched again; a main dev lacks is brought back into dev first; a dev holding nothing main lacks
-# releases nothing; else `starci check --release` (the release gate, as the coordinator ran it by hand), the records it wrote committed as the release record,
+# releases nothing; else `starci check --release --ci-run` (the release gate over the records that very run hands on, so it runs only what they do not prove; a run that is not
+# green, whole, dispatched, of this repository's dev and of this commit is refused), the records committed as the release record,
 # and the push gate's judgements (clean, fast-forward, no secret, the publish plan: RELEASE_VERSION_NOT_BUMPED, RELEASE_DEPENDENCY_SKEW,
 # RELEASE_PIN_UNPUBLISHED, the anchors) before main is pushed, never forced. A red step pushes nothing and fails the run, which the owner's channel tells as
 # a failure to fix (.config.example/telegram.yaml `release`). main's pushed commit starts main's ci, whose green run publish.yml publishes; publish.yml's
@@ -30,7 +31,8 @@ jobs:
       && github.event.workflow_run.head_repository.full_name == github.repository
       && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    # Minutes, since the records of the run stand. The rest is room for a nightly verify that turned red after that run began: the steps it left to older records then run here.
+    timeout-minutes: 90
     # One train at a time, and the newest wins: a newer dev that is green holds all an older one held, so its train ends the older one still checking (the
     # owner, 2026-12-30). Only a green ci of dev starts this job, so a red one ends no train. Main moves in one push at the very end: a train ended before it moved
     # nothing.
@@ -39,11 +41,12 @@ jobs:
       cancel-in-progress: true
     permissions:
       contents: read
-      # The release check trusts the check cache by the newest cache-verify.yml run, and release promote measures the plan from main's last green ci run.
+      # The release check reads the ci run and its artifacts, and trusts the committed records by the newest cache-verify.yml run.
       actions: read
     env:
       GH_TOKEN: ${{ github.token }}
       SHA: ${{ github.event.workflow_run.head_sha }}
+      CI_RUN: ${{ github.event.workflow_run.id }}
     steps:
       - name: The bot token is set
         env:
@@ -75,4 +78,4 @@ jobs:
           set -euo pipefail
           git config user.name "starci-harness-bot"
           git config user.email "starci-harness-bot@users.noreply.github.com"
-          node cli/dist/main.js release promote --execute --sha "$SHA"
+          node cli/dist/main.js release promote --execute --sha "$SHA" --ci-run "$CI_RUN"

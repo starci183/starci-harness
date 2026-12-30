@@ -322,6 +322,15 @@ export interface Book {
 
 const bookKey = (step: string, dir: string): string => `${step}\0${dir}`
 
+/** Whether a book holds this very record. */
+export const isIn = (book: Book, { step, path, hash }: HarnessRecord): boolean => (book.records.get(bookKey(step, path)) ?? []).some((record) => record.hash === hash)
+
+/** Two books as one. */
+export const joined = (left: Book, right: Book): Book => ({
+    records: new Map([...new Set([...left.records.keys(), ...right.records.keys()])].map((key) => [key, [...(left.records.get(key) ?? []), ...(right.records.get(key) ?? [])]])),
+    forged: [...left.forged, ...right.forged],
+})
+
 /** A book from the text of each record file, by repository path. */
 export const bookOf = (files: ReadonlyMap<string, string>, p: Primitives): Book => {
     const records = new Map<string, HarnessRecord[]>()
@@ -344,6 +353,9 @@ export const bookOf = (files: ReadonlyMap<string, string>, p: Primitives): Book 
     return { records, forged }
 }
 
+/** What is wrong with the records the work tree itself holds: each edited or malformed one. */
+export const treeFaults = async (root: string): Promise<readonly CacheFinding[]> => bookOf(readTreeFiles(root), await loadPrimitives()).forged
+
 /** The record files of the work tree's cache, by repository path. */
 export const readTreeFiles = (root: string): Map<string, string> => {
     const files = new Map<string, string>()
@@ -354,6 +366,17 @@ export const readTreeFiles = (root: string): Map<string, string> => {
         for (const file of readdirSync(join(folder, step.name))) if (file.endsWith(".jsonl")) files.set(`${CHECK_FOLDER}/${step.name}/${file}`, readFileSync(join(folder, step.name, file), "utf8"))
     }
     return files
+}
+
+/** The record files of several folders that each hold a cache of their own, by repository path: the lines of one file follow each other, each once. */
+export const gatherFiles = (folders: readonly string[]): Map<string, string> => {
+    const lines = new Map<string, Set<string>>()
+    for (const [file, text] of folders.flatMap((folder) => [...readTreeFiles(folder)])) {
+        const known = lines.get(file) ?? new Set<string>()
+        for (const line of text.split("\n").filter((each) => each !== "")) known.add(line)
+        lines.set(file, known)
+    }
+    return new Map([...lines].map(([file, known]) => [file, `${[...known].join("\n")}\n`]))
 }
 
 /** The record files of the cache as commit `rev` holds them, by repository path; empty when the commit has none or cannot be read. */
@@ -413,8 +436,8 @@ export interface Judge {
     readonly record: (asked: AskedStep, ran: ReadonlyMap<string, OwnerReads>) => HarnessRecord | undefined
     /** Takes a green record of this gate into the book, so that what follows it can rest on it. */
     readonly take: (record: HarnessRecord) => void
-    /** The record a step that stands should have now, or undefined when the one it has names the same builds: a build that ran again and wrote the same files has a new record. */
-    readonly renewed: (asked: AskedStep) => HarnessRecord | undefined
+    /** The one record a step that stands should have now: a build that ran again and wrote the same files has a new record, and spec files judged apart become one line. */
+    readonly renewed: (asked: AskedStep) => HarnessRecord
 }
 
 const BUILD = "build"
@@ -593,10 +616,9 @@ class Judging implements Judge {
         if (record.step === BUILD) this.#builds.clear()
     }
 
-    renewed(asked: AskedStep): HarnessRecord | undefined {
+    renewed(asked: AskedStep): HarnessRecord {
         const { standing } = this.#judge(asked)
-        const next = this.#green(asked, new Map([...standing].map(([name, { unit, inputs }]) => [name, { inputs, own: unit.own, built: unit.built }])))
-        return (this.#records.get(bookKey(asked.step, asked.dir)) ?? []).some((record) => record.hash === next.hash) ? undefined : next
+        return this.#green(asked, new Map([...standing].map(([name, { unit, inputs }]) => [name, { inputs, own: unit.own, built: unit.built }])))
     }
 }
 
@@ -826,28 +848,24 @@ export const readRunVerdict = async (root: string, run: VerifyRun): Promise<stri
     }
 }
 
-/** The cached steps whose verdicts CI's `package (...)` job repeats, by the npm scripts of the package: its build and the declarations check, and all its `npm test` runs. Pure. */
-export const ciPackageSteps = (scripts: Readonly<Record<string, string>>): CacheStep[] => {
-    const test = splitTest(scripts)
-    return [
-        ...(scripts.build === undefined ? [] : (["build", "declarations"] as const)),
-        ...(test?.typecheck === true ? (["types"] as const) : []),
-        ...(scripts.lint === undefined ? [] : (["lint"] as const)),
-        ...(scripts.test === undefined ? [] : (["test"] as const)),
-    ]
-}
+/** The cached steps of CI's `package (...)` job, by the npm scripts of the package: those the harness gate has for it. Pure. */
+export const ciPackageSteps = (scripts: Readonly<Record<string, string>>): CacheStep[] => [
+    ...(scripts.build === undefined ? [] : (["build", "declarations"] as const)),
+    ...(scripts.typecheck === undefined ? [] : (["types"] as const)),
+    ...(scripts.lint === undefined ? [] : (["lint"] as const)),
+    ...(scripts.test === undefined ? [] : (["test"] as const)),
+]
 
 /**
- * What the package job runs besides its build, which it always makes: `test` is the command of its specs, empty when a record proves them all. `npm test` brings the typecheck and the
- * lint of its script along; any other command, and none, leaves them to a step of their own, each run unless it is proven.
+ * What the package job runs besides its build, which it always makes and looks through for a declaration nobody can read: `steps` its typecheck and its lint, each unless a record proves it,
+ * and `test` the command of its specs, empty when a record proves them all. Pure.
  */
-export const packageJob = (scripts: Readonly<Record<string, string>>, steps: readonly CacheStep[], specs: string): { test: string; skipLint: boolean; runTypes: boolean } => {
+export const packageJob = (scripts: Readonly<Record<string, string>>, proven: readonly CacheStep[], specs: string): { steps: string; test: string } => {
     const split = splitTest(scripts)
     const skipTest = split !== undefined && scripts.pretest === undefined && scripts.posttest === undefined
-        && (split.rest === "" || steps.includes("test"))
-    const test = skipTest ? "" : specs
-    const isWhole = test === "npm test"
-    return { test, skipLint: steps.includes("lint") || (isWhole && split?.lint === true), runTypes: !isWhole && split?.typecheck === true && !steps.includes("types") }
+        && (split.rest === "" || proven.includes("test"))
+    const steps = ciPackageSteps(scripts).filter((step) => step === "declarations" || ((step === "types" || step === "lint") && !proven.includes(step)))
+    return { steps: steps.join(" "), test: skipTest ? "" : specs }
 }
 
 /** The cached steps of the harness job. */
@@ -872,7 +890,6 @@ export interface CiReuse {
 export const ciReuse = async (root: string, base: string, graph: readonly GraphNode[], packages: readonly string[], scriptsOf: (dir: string) => Readonly<Record<string, string>>, prepare?: (dir: string) => Promise<boolean>): Promise<CiReuse> => {
     const p = await loadPrimitives()
     const [judge] = await openJudges(root, graph, [bookOf(await readRevFiles(root, base), p)], prepare !== undefined)
-    const own = bookOf(readTreeFiles(root), p)
     const prepared = new Map<string, boolean>()
     const built = async (node: string): Promise<boolean> => {
         const known = prepared.get(node)
@@ -911,5 +928,5 @@ export const ciReuse = async (root: string, base: string, graph: readonly GraphN
         if (all && scripts.pretest === undefined && scripts.posttest === undefined) reused.push(dir)
     })
     const harness = await stand("cli", CI_HARNESS_STEPS)
-    return { reused, harness, steps, moved, forged: own.forged }
+    return { reused, harness, steps, moved, forged: await treeFaults(root) }
 }

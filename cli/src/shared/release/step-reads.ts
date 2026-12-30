@@ -352,7 +352,8 @@ export const ownerReads = (folder: string, context: ReadsContext): Map<Owner, Ow
                 if (path === undefined || path === "." && kind !== "g" && kind !== "t" && kind !== "l") continue
                 if (RECORDER.test(path) || (!context.tree.holds(path) && isOwnWork(text, { process, place, at }, written, removed))) continue
                 // Which spec files there are is the list of the step's units: one more or one less says nothing of the others.
-                const isLooking = ((kind === "g" || kind === "l") && `${path}/`.startsWith(`${context.dir}/`)) || (kind === "s" && isSpecOf(path, context.dir))
+                // The table it deals them out by says which machine takes a file, and nothing of the file.
+                const isLooking = (kind === "r" && path === `${context.dir}/test/heavy-seconds.json`) || ((kind === "g" || kind === "l") && `${path}/`.startsWith(`${context.dir}/`)) || (kind === "s" && isSpecOf(path, context.dir))
                 if (isRunner && isLooking) continue
                 gatherer.read(kind, path)
             }

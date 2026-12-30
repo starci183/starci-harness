@@ -50,8 +50,8 @@ const fakeDeps = (shape: Shape): { readonly deps: PromoteDeps; readonly log: str
             if (verb === "add") log.push(`add ${args.slice(1).join(" ")}`)
             return Promise.resolve(ok)
         },
-        check: () => {
-            log.push("check --release")
+        check: (_root, run) => {
+            log.push(run === undefined ? "check --release" : `check --release --ci-run ${run}`)
             return Promise.resolve({ green: shape.green ?? true, message: `full gate ${shape.green === false ? "red" : "green"}: 40 step(s) ran` })
         },
         backMerge: (_root, remote) => {
@@ -68,21 +68,22 @@ const fakeDeps = (shape: Shape): { readonly deps: PromoteDeps; readonly log: str
 
 void test("a green dev tip ahead of main is checked, its records committed as the release record, then main is pushed by the push gate's judgements", async () => {
     const { deps, log } = fakeDeps({})
-    const done = await promote({ root: "/r", sha: DEV, execute: true }, deps)
+    const done = await promote({ root: "/r", sha: DEV, run: "7", execute: true }, deps)
     assert.equal(done.state, "promoted")
     assert.equal(done.pushed, RECORD)
-    assert.deepEqual(log, ["check --release", "add --all -- .cache", `commit ${releaseRecordMessage(DEV)}`, "push main"])
+    assert.deepEqual(log, ["check --release --ci-run 7", "add --all -- .cache", `commit ${releaseRecordMessage(DEV)}`, "push main"])
 })
 
 void test("the check is the step `starci check --release` in the checkout; its report names the gate line and each finding, and a run without a report is red", async () => {
     const asked: unknown[] = []
     const depsOf = (called: Called) => realPromoteDeps({ call: (step: CommandStep) => { asked.push(step); return () => Promise.resolve(called) } } as unknown as VerbContext)
     const line = "full gate red: 3 step(s) ran"
-    const red = await depsOf({ state: "failed", reason: "exit 1", output: { line, findings: [{ level: "error", code: "HARNESS_GATE_LINT", path: "cli", message: "cli: lint is red" }] } }).check("/r")
+    const red = await depsOf({ state: "failed", reason: "exit 1", output: { line, findings: [{ level: "error", code: "HARNESS_GATE_LINT", path: "cli", message: "cli: lint is red" }] } }).check("/r", undefined)
     assert.deepEqual(red, { green: false, message: `${line}\n  HARNESS_GATE_LINT cli cli: lint is red` })
     assert.deepEqual(asked, [{ id: "check", command: "check", args: ["--release"], cwd: "/r" }])
-    assert.deepEqual(await depsOf({ state: "passed", output: { line: "full gate green", findings: [] } }).check("/r"), { green: true, message: "full gate green" })
-    assert.deepEqual(await depsOf({ state: "lost", reason: "its process is gone", output: undefined }).check("/r"), { green: false, message: "starci check --release lost: its process is gone" })
+    assert.deepEqual(await depsOf({ state: "passed", output: { line: "full gate green", findings: [] } }).check("/r", "7"), { green: true, message: "full gate green" })
+    assert.deepEqual(asked.at(-1), { id: "check", command: "check", args: ["--release", "--ci-run", "7"], cwd: "/r" }, "the run that judged the commit goes with it")
+    assert.deepEqual(await depsOf({ state: "lost", reason: "its process is gone", output: undefined }).check("/r", undefined), { green: false, message: "starci check --release lost: its process is gone" })
 })
 
 void test("a red release check commits and pushes nothing, and names the failure to fix", async () => {
@@ -145,7 +146,8 @@ void test("promote.yml starts only on a successful dispatched ci run of dev, one
     assert.doesNotMatch(workflow, /workflow_run\.event == 'push'/u, "a push of dev starts no ci run")
     assert.match(workflow, /github\.event\.workflow_run\.head_repository\.full_name == github\.repository/u)
     assert.match(workflow, /group: promote-main\s+cancel-in-progress: true/u)
-    assert.match(workflow, /release promote --execute --sha "\$SHA"/u)
+    assert.match(workflow, /release promote --execute --sha "\$SHA" --ci-run "\$CI_RUN"/u)
+    assert.match(workflow, /CI_RUN: \$\{\{ github\.event\.workflow_run\.id \}\}/u)
     assert.doesNotMatch(workflow, /--force|push -f/u, "main moves by fast-forward only")
 })
 

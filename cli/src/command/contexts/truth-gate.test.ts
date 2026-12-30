@@ -239,6 +239,7 @@ void test("a command a program calls needs no flow: a workflow, a hook, a script
     const patch = [GATE, verb(["npm", "patch"], "local-write")]
     const calls: Files = {
         "packages/hfs/templates/app/github/workflows/ci.yml": "jobs:\n  a:\n    steps:\n      - run: npx --no-install starci npm patch --all\n",
+        ".github/workflows/ci.yml": "jobs:\n  a:\n    steps:\n      - run: |\n          node cli/dist/main.js npm patch --all\n",
         "packages/hfs/templates/app/hooks/husky/pre-push": "starci npm patch || exit $?\n",
         "packages/hfs/templates/app/package.json": '{ "scripts": { "patch": "starci npm patch" } }\n',
         "infra/ops/nightly.sh": "cd /srv && starci-harness npm patch\n",
@@ -251,6 +252,7 @@ void test("a command a program calls needs no flow: a workflow, a hook, a script
     assert.deepEqual(judged({ ...own, "cli/src/command/lane/c.ts": 'import { other, patch } from "../../shared/packages/patching.js"\n' }, patch), [], "another command runs its function")
     const spoken: Files = {
         "packages/hfs/templates/app/github/workflows/ci.yml": "# starci npm patch\n- name: starci npm patch\n- run: echo\n",
+        ".github/workflows/ci.yml": "# node cli/dist/main.js npm patch\n- run: node cli/dist/main.js npm\n",
         "packages/hfs/managed/lines.mts": "// `npx starci npm patch`\nsay(`run starci npm patch`)\n",
         "packages/hfs/managed/lines.spec.mts": "const line = `npx starci npm patch`\n",
         "cli/src/command/lane/a.ts": 'run(["npm", "patch"])\nexport const verb = { path: ["npm", "patch"] }\n',

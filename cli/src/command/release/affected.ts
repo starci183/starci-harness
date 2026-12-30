@@ -1,8 +1,9 @@
 import { repositoryRoot } from "../../shared/git.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import { listPackages } from "../../shared/workspace.js"
-import { ciReuse, openTree, packageJob } from "../../shared/release/check-cache.js"
+import { ciReuse, openTree, packageJob, treeFaults } from "../../shared/release/check-cache.js"
 import type { CiReuse } from "../../shared/release/check-cache.js"
+import { judgedReleaseOf } from "../../shared/release/judged-run.js"
 import { ciTests, specsOf } from "../../shared/release/test-script.js"
 import { affectedBy } from "../../shared/release/affected.js"
 import type { Affected } from "../../shared/release/affected.js"
@@ -46,18 +47,28 @@ export const releaseAffectedVerb = defineVerb({
         base: { kind: "string", summary: "the commit the change is measured from (empty or unknown: every node is affected)" },
         sha: { kind: "string", summary: "the commit measured (default HEAD)" },
         "cache-base": { kind: "string", summary: "the trusted commit whose harness check cache (.cache/check) CI may reuse: a package whose every job step has a green record there that stands for this tree gets no job and is named in `reused`; the work tree's own records are checked, and a forged one fails the plan (HARNESS_CHECK_CACHE_FORGED)" },
+        every: { kind: "boolean", summary: "plan a run that speaks for the whole tree, the one main is prepared with: a package the diff leaves alone gets a job too when no record of the cache base stands for one of its steps" },
+        judged: { kind: "boolean", summary: "for a push of main: when a green dispatched ci run of dev judged this very tree, but for the check records, plan no job and name that run and its plan in `judged`" },
         built: { kind: "string", summary: "the folders this fresh checkout has built already, by a blank: with it the plan builds a sibling whose build moved, once, to see whether what its dependants load moved with it; without it such a dependant gets its job" },
     },
     run: async (context, flags) => {
         const plan = await affectedBy(context.cwd, flags.base, flags.sha)
         const cacheBase = flags["cache-base"]?.trim() ?? ""
         const root = await repositoryRoot(context.cwd)
+        const release = flags.judged ? await judgedReleaseOf(root, plan.head) : undefined
+        if (release !== undefined && "run" in release) {
+            const summary = [`judged: ci run ${String(release.run)} of dev ${release.sha.slice(0, 10)} was green over this tree, and only check records lie between them: its jobs and tarballs stand for this commit`]
+            const forged = await treeFaults(root)
+            return { data: { ...plan, harness: false, matrix: { include: [] }, heavy: { include: [] }, judged: release, findings: forged, summary }, message: [...summary, ...forged.map((finding) => `  ${finding.code} ${finding.path} ${finding.message}`)].join("\n"), exitCode: forged.length === 0 ? 0 : 1 }
+        }
+        const whole = flags.every ? await affectedBy(root, "", flags.sha) : plan
+        const unjudged = release === undefined ? [] : [`not judged before (${release.why}): every job of the plan runs`]
         const all = listPackages(root)
         const scriptsOf = (dir: string): Readonly<Record<string, string>> => all.find((pkg) => pkg.relativeDir === dir)?.scripts ?? {}
         const tree = await openTree(root, plan.graph)
         /** The jobs of the plan's packages, a record's proof left out: one for each package, and those of its heavy spec files. */
         const jobsOf = (proven?: Pick<CiReuse, "steps" | "moved">): CiJobs => {
-            const jobs = plan.matrix.include.map((entry) => {
+            const jobs = whole.matrix.include.map((entry) => {
                 const scripts = scriptsOf(entry.package)
                 const tests = ciTests(scripts, entry.package, specsOf(entry.package, scripts, tree), proven?.moved[entry.package])
                 const job = packageJob(scripts, proven?.steps[entry.package] ?? [], tests.test)
@@ -66,29 +77,34 @@ export const releaseAffectedVerb = defineVerb({
             })
             return { matrix: { include: jobs.map((job) => job.own) }, heavy: { include: jobs.flatMap((job) => job.heavy) } }
         }
-        if (cacheBase === "") return { data: { ...plan, ...jobsOf() }, message: plan.summary.join("\n") }
+        if (cacheBase === "") {
+            const summary = [...plan.summary, ...unjudged]
+            return { data: { ...plan, ...jobsOf(), harness: whole.harness, summary }, message: summary.join("\n") }
+        }
         // A change of what a package job runs is a change no record speaks for.
-        const candidates = plan.full ? [] : plan.packages.map((pkg) => pkg.dir)
-        const reuse = await ciReuse(root, cacheBase, plan.graph, candidates, scriptsOf, flags.built === undefined ? undefined : builderOf(root, plan, flags.built))
-        const reused = plan.packages.filter((pkg) => reuse.reused.includes(pkg.dir))
+        const candidates = plan.full ? [] : whole.packages.map((pkg) => pkg.dir)
+        const reuse = await ciReuse(root, cacheBase, plan.graph, candidates, scriptsOf, flags.built === undefined ? undefined : builderOf(root, whole, flags.built))
+        const reused = whole.packages.filter((pkg) => reuse.reused.includes(pkg.dir))
         const isReused = (dir: string): boolean => reused.some((pkg) => pkg.dir === dir)
         // The harness job typechecks the scripts of .github too, which no record holds.
-        const harnessStands = plan.harness && !plan.full && reuse.harness && !plan.changed.some((file) => file.startsWith(".github/"))
+        const harnessStands = whole.harness && !plan.full && reuse.harness && !plan.changed.some((file) => file.startsWith(".github/"))
         const jobs = jobsOf(reuse)
+        const isAffected = (dir: string): boolean => plan.packages.some((pkg) => pkg.dir === dir)
         const cli = plan.full || plan.changed.some((file) => file.startsWith(".github/")) ? [] : reuse.steps.cli ?? []
         const names = reused.map((pkg) => pkg.dir)
         const some = Object.entries(reuse.moved).map(([dir, files]) => `${dir}: ${String(files.length)} of ${String(specsOf(dir, scriptsOf(dir), tree)?.length ?? 0)} spec file(s) run, the records prove the others`)
         const data = {
             ...plan,
-            harness: plan.harness && !harnessStands,
+            harness: whole.harness && !harnessStands,
             matrix: { include: jobs.matrix.include.filter((entry) => !isReused(entry.package)) },
             heavy: jobs.heavy,
-            cache: { base: cacheBase, reused: names, harness: harnessStands, matrix: jobs.matrix, cli },
+            cache: { base: cacheBase, reused: names, harness: harnessStands, matrix: { include: jobs.matrix.include.filter((entry) => isAffected(entry.package) || !isReused(entry.package)) }, cli },
             findings: reuse.forged,
             summary: [
                 ...plan.summary,
-                `cache: ${String(names.length)} of ${String(plan.packages.length)} package(s) proven by the records of ${cacheBase.slice(0, 10)}${names.length > 0 ? ` (${names.join(", ")})` : ""}${harnessStands ? "; the harness job too" : ""}`,
+                `cache: ${String(names.length)} of ${String(whole.packages.length)} package(s) proven by the records of ${cacheBase.slice(0, 10)}${names.length > 0 ? ` (${names.join(", ")})` : ""}${harnessStands ? "; the harness job too" : ""}`,
                 ...some,
+                ...unjudged,
             ],
         }
         const lines = [...data.summary, ...reuse.forged.map((finding) => `  ${finding.code} ${finding.path} ${finding.message}`)]

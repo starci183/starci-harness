@@ -386,9 +386,17 @@ a package without one is packed in place), up to four `npm publish` at a time (`
 commit on the remote main or the one cli-follow commit directly above its tip (`onMainOrFollowsIt`). `release affected` plans nothing for a diff that is a cli-follow
 commit whose CLI version npm serves (`isDoneFollow`).
 
+One run judges a commit for main (`shared/release/judged-run.ts`): the dispatched `ci` of dev, planned with `release affected --every`. Its jobs call
+`check job <node>` (`command/check/job.ts`), the part of the harness gate one job takes: the gate's own steps and recorder over one package, the CLI, or `packages`
+for `check esm-dist`, with the spec files or a part of them; a green job writes the records of its node to `--records`, and believes none of the commit it
+judges. `check --release --ci-run <id>` refuses a run that is not green, finished, dispatched, of this repository's dev, of HEAD and whole (`CI_RUN_SHA_MISMATCH`,
+`CI_RUN_WORKFLOW`, `CI_NOT_GREEN`, `CI_RUN_UNREADABLE`) and a work tree that differs from HEAD (`HARNESS_GATE_NOT_CLEAN`); then it leaves out the light gates, which were jobs of that run, and runs each
+step neither a committed record nor one of the run proves. `release affected --judged` is main's side: when such a run judged HEAD, or the commit below it and only
+`.cache/check` records lie between, it plans no job and names the run, whose jobs and tarballs publish.yml goes by; else it says why and plans every job.
+
 `release promote` (`command/release/promote.ts`) is the harness's train, run by `.github/workflows/promote.yml` after a green dispatched `ci` of dev
 (`gh workflow run ci.yml --ref dev`; a push of dev starts no CI) in a checkout of that run's commit (`--sha`): a dev that moved past it releases nothing (`moved`); a main dev lacks is brought back first through
-`backMergeSettled` (`back-merged`); a dev holding nothing main lacks beyond `.cache` records releases nothing (`even`); else `check --release` on HEAD
+`backMergeSettled` (`back-merged`); a dev holding nothing main lacks beyond `.cache` records releases nothing (`even`); else `check --release --ci-run <id>` on HEAD, `<id>` being that run
 (red refuses `RELEASE_PROMOTE_RED` and pushes nothing), the records it wrote committed as `check: release record for <sha>`, and `pushJudged`
 (`command/release/push.ts`, the push gate) pushes HEAD to main, never forced. HEAD must be dev's tip (`RELEASE_PROMOTE_NOT_AT_DEV`).
 Dry until `--execute`. `release back-merge` tries a push dev refused because it moved meanwhile again, `BACK_MERGE_TRIES` times (`backMergeSettled`), and

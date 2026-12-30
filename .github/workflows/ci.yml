@@ -2,9 +2,10 @@ name: ci
 
 # Two lines (contexts/lane/branch/harness-branches.yaml): `dev`, where every harness lane lands, and `main`, moved once per release
 # train. A push of `dev` starts nothing (the switch of contexts/lane/data/unchecked.yaml): `dev` is checked once, when `main` is prepared, by
-# `gh workflow run ci.yml --ref dev`, whose green run promote.yml takes. That run and main's run the same jobs (the plan's packages built, linted
-# and tested, the CLI typechecked, linted and tested, the light gates) and both reuse green steps. Sonar analyses `main` alone. publish.yml
-# listens to main's runs only, so nothing of dev ever reaches npm.
+# `gh workflow run ci.yml --ref dev`. That run is the one that judges a release (contexts/lane/cache/trust.yaml): it speaks for the whole tree, packs the tarballs and hands
+# on the check records its jobs wrote. promote.yml takes it by its id, and main's own run repeats none of it: when main's tree is the one it judged plus records, only
+# Sonar runs, which analyses `main` alone. A commit of main nobody judged before (a cli-follow, a push by hand) runs its jobs here. publish.yml listens to
+# main's runs only, so nothing of dev ever reaches npm.
 on:
   push:
     branches: [main]
@@ -23,9 +24,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # What this run checks. A pull request is measured from its base, a push to main from the last main commit whose ci run
-  # succeeded, a dispatch on dev from the last dev commit whose ci run succeeded (a dispatched one, or a push of the time dev ran CI on push), and `starci release affected` turns the diff into the packages to test (each with the siblings
-  # it needs built first) and the harness job. A dispatch on any other ref, or a base that cannot be read, checks everything.
+  # What this run checks. A pull request is measured from its base; a push to main and a dispatch on dev, which prepares main, from the last main commit whose ci run
+  # succeeded, so that every package the release publishes gets its tarball. `starci release affected` turns the diff into the packages to test (each with the siblings
+  # it needs built first) and the harness job; for dev it adds every package a step of which no trusted record proves (`--every`). A dispatch on any other ref, or a base
+  # that cannot be read, checks everything.
   plan:
     runs-on: ubuntu-latest
     permissions:
@@ -33,13 +35,16 @@ jobs:
       actions: read
     outputs:
       base: ${{ steps.base.outputs.base }}
-      release: ${{ steps.base.outputs.release }}
+      cache_base: ${{ steps.base.outputs.cache_base }}
+      every: ${{ steps.base.outputs.every }}
+      judged: ${{ steps.plan.outputs.judged }}
       matrix: ${{ steps.plan.outputs.matrix }}
       packages: ${{ steps.plan.outputs.packages }}
       heavy: ${{ steps.plan.outputs.heavy }}
       heavies: ${{ steps.plan.outputs.heavies }}
       harness: ${{ steps.plan.outputs.harness }}
       cli_steps: ${{ steps.plan.outputs.cli_steps }}
+      cli_test: ${{ steps.plan.outputs.cli_test }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,14 +66,16 @@ jobs:
           base=""
           cache_base=""
           release=true
+          every=false
           branch="${GITHUB_BASE_REF:-${GITHUB_REF#refs/heads/}}"
-          if [ "$branch" = dev ]; then release=false; fi
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && [ "$branch" = dev ]; then release=false; fi
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$GITHUB_REF" = refs/heads/dev ]; then every=true; branch=main; fi
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then base="$PR_BASE"; fi
           environment="$(node -p 'process.platform + "-" + process.arch + "-" + process.version')-$(npm --version)-${ImageOS:-unknown}"
-          # main is measured from pushes of main, dev from its dispatched runs and its pushes: the runs of another event judged something else.
+          # main is measured from pushes of main, a pull request into dev from dev's dispatched runs: the runs of another event judged something else.
           events='"push"'
           if [ "$branch" = dev ]; then events='"push","workflow_dispatch"'; fi
-          if [[ "$GITHUB_EVENT_NAME" =~ ^(push|pull_request)$ && "$branch" =~ ^(dev|main)$ || "$GITHUB_EVENT_NAME" = workflow_dispatch && "$GITHUB_REF" = refs/heads/dev ]]; then
+          if [[ "$GITHUB_EVENT_NAME" =~ ^(push|pull_request)$ && "$branch" =~ ^(dev|main)$ || "$every" = true ]]; then
             runs="repos/$GITHUB_REPOSITORY/actions/workflows"
             if ! history=$(gh api "$runs/ci.yml/runs?branch=$branch&status=success&per_page=100" --jq ".workflow_runs[] | select(.event | IN($events)) | \"\(.id) \(.head_sha)\""); then
               history=""
@@ -94,6 +101,7 @@ jobs:
           echo "environment=$environment" >> "$GITHUB_OUTPUT"
           echo "cache_base=$cache_base" >> "$GITHUB_OUTPUT"
           echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "every=$every" >> "$GITHUB_OUTPUT"
       - name: Install the CLI on this commit's packages
         id: cli
         uses: ./.github/actions/cli-install
@@ -113,9 +121,9 @@ jobs:
           overwrite: true
           if-no-files-found: error
       # The harness check cache (contexts/lane/cache/trust.yaml) says which affected packages need a job: one whose every job step has a green record at the
-      # trusted base that stands for this commit, because nothing the step read has moved, takes no runner on dev. Release jobs still produce their tarballs. The commit's own records are
+      # trusted base that stands for this commit, because nothing the step read has moved, takes no runner. A package a release publishes has its job for the tarball all the same. The commit's own records are
       # only checked (a forged one fails this step). A dependant of a package that moved is judged by what that package's build gives out now: a build the CLI's
-      # install made already, else one made here, once.
+      # install made already, else one made here, once. A push of main asks first for the run of dev that judged this very tree (`--judged`).
       - name: The affected packages and jobs
         id: plan
         env:
@@ -123,20 +131,26 @@ jobs:
           CACHE_BASE: ${{ steps.base.outputs.cache_base }}
           TOOLCHAIN: ${{ steps.base.outputs.environment }}
           RELEASE: ${{ steps.base.outputs.release }}
+          EVERY: ${{ steps.base.outputs.every }}
+          GH_TOKEN: ${{ github.token }}
           BUILT: ${{ steps.cli.outputs.built }}
         run: |
           set -euo pipefail
-          # Release jobs still build and pack the affected packages of this commit.
-          node cli/dist/main.js release affected --base "$BASE" --cache-base "$CACHE_BASE" --built "$BUILT" --json > affected.json || { cat affected.json; exit 1; }
+          asks=()
+          if [ "$EVERY" = true ]; then asks+=(--every); fi
+          if [ "$GITHUB_EVENT_NAME" = push ]; then asks+=(--judged); fi
+          node cli/dist/main.js release affected --base "$BASE" --cache-base "$CACHE_BASE" --built "$BUILT" ${asks[@]+"${asks[@]}"} --json > affected.json || { cat affected.json; exit 1; }
           node -e '
             const { data } = JSON.parse(require("fs").readFileSync("affected.json", "utf8"))
             for (const line of data.summary) console.log(line)
             const release = process.env.RELEASE === "true"
             const matrix = release && data.cache ? data.cache.matrix : data.matrix
             const heavy = data.heavy
-            const cli = data.cache?.cli ?? []
+            const proven = data.cache?.cli ?? []
             const lines = [
-              `cli_steps=${JSON.stringify(cli)}`,
+              `judged=${data.judged?.run ?? ""}`,
+              `cli_steps=${["types", "lint"].filter((step) => !proven.includes(step)).join(" ")}`,
+              `cli_test=${proven.includes("test") ? "" : "npm test"}`,
               `matrix=${JSON.stringify(matrix)}`,
               `packages=${matrix.include.length > 0}`,
               `heavy=${JSON.stringify(heavy)}`,
@@ -144,10 +158,14 @@ jobs:
               `harness=${data.harness}`,
             ]
             require("fs").appendFileSync(process.env.GITHUB_OUTPUT, lines.join("\n") + "\n")
-            // What publish.yml reads back from this run: the base it was measured from, every package the change affects, the ones that got a job and the ones a record proves.
+            // What publish.yml and the release check read back from this run: the base it was measured from, every package the change affects, the ones that got a job, the ones a
+            // record proves, and the name of every job that must have ended green. A tree an earlier run judged has the plan of that run, whose jobs and tarballs stand for it.
             const reused = data.cache === undefined ? { packages: [], harness: false } : { packages: release ? [] : data.cache.reused, harness: data.cache.harness }
-            const plan = { sha: process.env.GITHUB_SHA, environment: process.env.TOOLCHAIN, base: process.env.BASE, affected: data.packages.map((pkg) => pkg.dir), matrix: matrix, heavy, reused, harness: data.harness }
-            require("fs").writeFileSync("ci-plan.json", JSON.stringify(plan))
+            const every = process.env.EVERY === "true"
+            const jobs = ["plan", ...matrix.include.map((leg) => `package (${leg.name})`), ...heavy.include.map((leg) => `package (${leg.name}, heavy ${leg.shard})`), ...(data.harness ? ["harness"] : []), ...(every ? ["esm-dist"] : []), "ci"]
+            const plan = { environment: process.env.TOOLCHAIN, base: process.env.BASE, affected: data.packages.map((pkg) => pkg.dir), matrix: matrix, heavy, reused, harness: data.harness, every, jobs }
+            const judged = data.judged && { ...data.judged.plan, judged: { run: data.judged.run, sha: data.judged.sha } }
+            require("fs").writeFileSync("ci-plan.json", JSON.stringify({ ...(judged ?? plan), sha: process.env.GITHUB_SHA }))
           '
       - name: Hand the plan to publish.yml
         uses: actions/upload-artifact@v4
@@ -164,6 +182,7 @@ jobs:
       contents: read
       actions: read
     needs: plan
+    if: needs.plan.outputs.judged == ''
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -216,8 +235,12 @@ jobs:
 
   # One job per affected package no record proves: its build order (the siblings it needs, then itself) is installed and built, its built
   # declarations name `.js` only (tsc keeps a source's `.ts` specifier, which a consumer's tsc cannot read; packages/README.md,
-  # build convention), and its specs run.
+  # build convention), and its specs run. `starci check job` runs them as the harness gate does and writes the records of what they read; what
+  # leaves no record is judged again by the release check, never taken for green.
   package:
+    permissions:
+      contents: read
+      actions: read
     needs: plan
     if: needs.plan.outputs.packages == 'true'
     runs-on: ubuntu-latest
@@ -235,32 +258,27 @@ jobs:
           cache-dependency-path: |
             cli/package-lock.json
             packages/*/package-lock.json
-      - name: Install and build ${{ matrix.package }} after the siblings it needs
-        env:
-          BUILD: ${{ matrix.build }}
-        run: for dir in $BUILD; do (cd "$dir" && npm ci --no-audit --no-fund && npm run build --if-present); done
-      - name: Declarations name .js
+      - name: Install the CLI on this commit's packages
+        uses: ./.github/actions/cli-install
+        with:
+          from-plan: "true"
+      # TEST is `npm test`, or the spec files alone that no record proves; empty when every one is proven. Heavy ones have jobs of their own (`heavy` below).
+      - name: Build and judge ${{ matrix.package }}
         env:
           PACKAGE: ${{ matrix.package }}
-        run: |
-          if [ -d "$PACKAGE/dist" ] && grep -rnE "(from |import\()[\"']\.\.?/[^\"']+\.ts[\"']" "$PACKAGE/dist" --include=*.d.ts; then
-            echo "a built declaration imports a .ts specifier"; exit 1
-          fi
-      - name: Typecheck ${{ matrix.package }}
-        if: matrix.runTypes == true
-        working-directory: ${{ matrix.package }}
-        run: npm run typecheck
-      - name: Lint ${{ matrix.package }}
-        if: matrix.skipLint != true
-        working-directory: ${{ matrix.package }}
-        run: npm run lint --if-present
-      # `npm test`, or the spec files alone that no record proves; empty when every one is proven. Heavy ones have jobs of their own (`heavy` below).
-      - name: Test ${{ matrix.package }}
-        if: matrix.test != ''
-        working-directory: ${{ matrix.package }}
-        env:
+          STEPS: ${{ matrix.steps }}
           TEST: ${{ matrix.test }}
-        run: npm exec -c "$TEST"
+        run: node cli/dist/main.js check job "$PACKAGE" --steps "$STEPS" --test "$TEST" --records "$RUNNER_TEMP/records"
+      - name: Hand the records to the release
+        if: needs.plan.outputs.every == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: check-records-package-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/records/
+          include-hidden-files: true
+          overwrite: true
+          retention-days: 14
+          if-no-files-found: ignore
       # The tested bits are the bits that publish: the package is packed here, once, after its specs and checks, and publish.yml
       # publishes this tarball as it is (stamped with the commit, never rebuilt). A private package is never published.
       - name: Pack ${{ matrix.package }}
@@ -281,12 +299,16 @@ jobs:
         with:
           name: tarball-${{ steps.pack.outputs.name }}-${{ github.sha }}
           path: ${{ runner.temp }}/tarballs/${{ steps.pack.outputs.name }}.tgz
+          overwrite: true
           retention-days: 14
           if-no-files-found: error
 
   # The heavy spec files of a package (`*.heavy.spec.mts`, contexts/update/rule/proof.yaml), dealt out to machines of their own by the seconds each takes: the package's own job runs
   # the light ones and packs, and publish.yml publishes the package only when all of these are green too.
   heavy:
+    permissions:
+      contents: read
+      actions: read
     needs: plan
     if: needs.plan.outputs.heavies == 'true'
     runs-on: ubuntu-latest
@@ -304,15 +326,25 @@ jobs:
           cache-dependency-path: |
             cli/package-lock.json
             packages/*/package-lock.json
-      - name: Install and build ${{ matrix.package }} after the siblings it needs
-        env:
-          BUILD: ${{ matrix.build }}
-        run: for dir in $BUILD; do (cd "$dir" && npm ci --no-audit --no-fund && npm run build --if-present); done
+      - name: Install the CLI on this commit's packages
+        uses: ./.github/actions/cli-install
+        with:
+          from-plan: "true"
       - name: Test ${{ matrix.package }}, heavy ${{ matrix.shard }}
-        working-directory: ${{ matrix.package }}
         env:
+          PACKAGE: ${{ matrix.package }}
           TEST: ${{ matrix.test }}
-        run: npm exec -c "$TEST"
+        run: node cli/dist/main.js check job "$PACKAGE" --test "$TEST" --records "$RUNNER_TEMP/records"
+      - name: Hand the records to the release
+        if: needs.plan.outputs.every == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: check-records-heavy-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/records/
+          include-hidden-files: true
+          overwrite: true
+          retention-days: 14
+          if-no-files-found: ignore
 
   # The CLI and the trees it reads (cli/, contexts/, flows/, hooks/, infra/, or a package the CLI requires changed).
   harness:
@@ -335,27 +367,69 @@ jobs:
         uses: ./.github/actions/cli-install
         with:
           from-plan: "true"
-      - name: Typecheck the CLI
-        if: ${{ !contains(fromJSON(needs.plan.outputs.cli_steps), 'types') }}
-        working-directory: cli
-        run: npm run typecheck
+      # The CLI's own tests (node --test over the built tests) among them: a red one keeps publish.yml from publishing the CLI.
+      - name: Build and judge the CLI
+        env:
+          STEPS: ${{ needs.plan.outputs.cli_steps }}
+          TEST: ${{ needs.plan.outputs.cli_test }}
+        run: node cli/dist/main.js check job cli --steps "$STEPS" --test "$TEST" --records "$RUNNER_TEMP/records"
       - name: Typecheck the CI scripts
         run: node cli/node_modules/typescript/bin/tsc -p .github/scripts/tsconfig.json
-      - name: Lint the CLI
-        if: ${{ !contains(fromJSON(needs.plan.outputs.cli_steps), 'lint') }}
-        working-directory: cli
-        run: npm run lint
-      # The CLI's own tests (node --test over the built tests): a red one keeps publish.yml from publishing the CLI.
-      - name: Test the CLI
-        if: ${{ !contains(fromJSON(needs.plan.outputs.cli_steps), 'test') }}
-        working-directory: cli
-        run: node --import ../.github/scripts/spec-temp.mts --test --test-concurrency=2 "dist/**/*.test.js"
+      - name: Hand the records to the release
+        if: needs.plan.outputs.every == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: check-records-harness
+          path: ${{ runner.temp }}/records/
+          include-hidden-files: true
+          overwrite: true
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # Every back-end package loads through jest from its built files (`check esm-dist`): one check for all the packages, so only the run that speaks for the whole tree makes it.
+  # What the trusted base proves of it stands: a tree whose built files are the same builds nothing here.
+  esm-dist:
+    permissions:
+      contents: read
+      actions: read
+    needs: plan
+    if: needs.plan.outputs.every == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The records of the trusted base are read from its commit.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            cli/package-lock.json
+            packages/*/package-lock.json
+      - name: Install the CLI on this commit's packages
+        uses: ./.github/actions/cli-install
+        with:
+          from-plan: "true"
+      - name: Load every package from its built files
+        env:
+          CACHE_BASE: ${{ needs.plan.outputs.cache_base }}
+        run: node cli/dist/main.js check job packages --steps esm-dist --cache-base "$CACHE_BASE" --records "$RUNNER_TEMP/records"
+      - name: Hand the records to the release
+        if: needs.plan.outputs.every == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: check-records-esm-dist
+          path: ${{ runner.temp }}/records/
+          include-hidden-files: true
+          overwrite: true
+          retention-days: 14
+          if-no-files-found: ignore
 
   # Once per pull request into main and push to main: the CLI is analysed for issues and duplication, never coverage
-  # (sonar-project.properties), so it needs nothing the other jobs build.
+  # (sonar-project.properties), so it needs nothing the other jobs build and waits for none of them.
   sonar:
-    needs: plan
-    if: needs.plan.outputs.release == 'true'
+    if: (github.base_ref || github.ref_name) == 'main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -382,7 +456,7 @@ jobs:
 
   # The one required check: green when the plan and every job it needed passed, a job the plan did not need being skipped.
   ci:
-    needs: [plan, gates, package, heavy, harness, sonar]
+    needs: [plan, gates, package, heavy, harness, esm-dist, sonar]
     if: always()
     runs-on: ubuntu-latest
     steps:

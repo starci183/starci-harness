@@ -296,12 +296,13 @@ void test("forged: an edited record is HARNESS_CHECK_CACHE_FORGED and never reus
     }
 })
 
-void test("a package can rerun its typecheck alone, but npm lifecycle hooks require the whole test", () => {
-    const scripts = { test: "npm run typecheck && npm run lint && node --test", typecheck: "tsc --noEmit", lint: "eslint ." }
-    assert.deepEqual(packageJob(scripts, ["test", "lint"], "npm test"), { test: "", skipLint: true, runTypes: true })
-    assert.deepEqual(packageJob(scripts, ["test", "types"], "npm test"), { test: "", skipLint: false, runTypes: false })
-    assert.deepEqual(packageJob(scripts, [], "npm test"), { test: "npm test", skipLint: true, runTypes: false })
-    assert.deepEqual(packageJob(scripts, [], "node --test a.spec.ts"), { test: "node --test a.spec.ts", skipLint: false, runTypes: true }, "a run of some spec files brings neither along")
+void test("a package job runs each step no record proves on its own, looks through its declarations always, and npm lifecycle hooks require the whole test", () => {
+    const scripts = { build: "tsc", test: "npm run typecheck && npm run lint && node --test", typecheck: "tsc --noEmit", lint: "eslint ." }
+    assert.deepEqual(packageJob(scripts, ["test", "lint"], "npm test"), { test: "", steps: "declarations types" })
+    assert.deepEqual(packageJob(scripts, ["declarations", "test", "types"], "npm test"), { test: "", steps: "declarations lint" })
+    assert.deepEqual(packageJob(scripts, [], "npm test"), { test: "npm test", steps: "declarations types lint" })
+    assert.deepEqual(packageJob(scripts, [], "node --test a.spec.ts"), { test: "node --test a.spec.ts", steps: "declarations types lint" })
+    assert.deepEqual(packageJob({ typecheck: "tsc", test: "node --test" }, [], "npm test"), { test: "npm test", steps: "types" }, "a typecheck the test script does not run is judged too")
     assert.equal(packageJob({ ...scripts, pretest: "node prepare.js" }, ["test", "types", "lint"], "npm test").test, "npm test")
     assert.equal(packageJob({ ...scripts, posttest: "node report.js" }, ["test", "types", "lint"], "npm test").test, "npm test")
 })

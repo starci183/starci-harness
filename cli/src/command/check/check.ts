@@ -13,6 +13,7 @@ import { verdictOf } from "../../shared/release/check-cache.js"
 import { findingLines, runStep } from "../../shared/release/check-steps.js"
 import { CI_WORKFLOW, ciLightGates, ESM_DIST, openGateCache, runHarnessGate } from "../../shared/release/harness-gate.js"
 import type { HarnessGate, LightGate } from "../../shared/release/harness-gate.js"
+import { githubSource, judgedRecords } from "../../shared/release/judged-run.js"
 import { OWN_VERSION_NOTE } from "./pins.js"
 
 /**
@@ -40,12 +41,20 @@ const changedSinceFork = async (root: string): Promise<string[]> => {
     return diff.stdout.split("\n").filter((line) => line !== "")
 }
 
+/** The records of the green ci run that judged HEAD. That run read the commit, so a work tree that differs from it is refused. */
+const recordsOf = async (root: string, head: string, run: string): Promise<ReadonlyMap<string, string>> => {
+    const status = await captureGit(["status", "--porcelain=v1"], root)
+    if (status.exitCode !== 0 || status.stdout.trim() !== "") throw new Refusal("HARNESS_GATE_NOT_CLEAN", `${root} holds changes no commit has, and run ${run} judged ${head.slice(0, 9)} as committed: run the check in a clean checkout of it`)
+    return judgedRecords(githubSource(root), head, run)
+}
+
 /** Flags of the two-level check, kept only so that each is refused with what to run instead. */
 const GONE = ["base", "level"] as const
 
 /**
  * `starci check [--release]`: the harness's own check (contexts/lane/branch/harness-branches.yaml), one level everywhere: the gate a lane lands
- * with and the gate of the train's dev -> main merge are the same steps. `--release` changes only which committed records are trusted.
+ * with and the gate of the train's dev -> main merge are the same steps. `--release` changes only which committed records are trusted; `--ci-run` brings those of the ci run that
+ * judged this commit (judged-run.ts), whose jobs were the light gates too.
  */
 export const checkVerb = defineVerb({
     path: ["check"],
@@ -55,6 +64,7 @@ export const checkVerb = defineVerb({
     schema: "starci/release-gate",
     flags: {
         release: { kind: "boolean", summary: "the train's dev -> main merge: the committed records are trusted only as the nightly verify allows" },
+        "ci-run": { kind: "string", summary: "with --release: the id of the green dispatched ci run of dev that judged this very commit; its light gates are not run again and the records its jobs wrote stand beside the committed ones, so what runs here is what that run left unproven" },
         verdict: { kind: "string", summary: "write the gate's verdict (starci/check-verdict: the sha, the forged records it found, the cached steps that did not verify) to this file; the nightly cache-verify.yml uploads it so the release check can trust the records of every step a red run did verify" },
         fresh: { kind: "boolean", summary: "ignore the harness check cache (.cache/check): run every step, rewrite the records, and report a committed record the run contradicts as HARNESS_CHECK_CACHE_FORGED (the nightly verify runs --release --fresh)" },
         base: { kind: "string", summary: "gone: starci check judges the whole tree" },
@@ -62,6 +72,7 @@ export const checkVerb = defineVerb({
     },
     demands: (given) => {
         const gone = GONE.find((flag) => given[flag] !== undefined)
+        if (given["ci-run"] !== undefined && (given.release !== true || given.fresh === true)) return "--ci-run names the run whose records a release check takes: use it with --release and without --fresh"
         return gone === undefined ? undefined : `--${gone} is gone: starci check has one level and judges the whole tree. Run \`starci check\`, or \`starci check --fresh\` to run every step again.`
     },
     run: async (context, flags) => {
@@ -71,8 +82,11 @@ export const checkVerb = defineVerb({
         const plan = await affectedBy(root, "", undefined)
         const all = listPackages(root)
         const scriptsOf = (dir: string): Readonly<Record<string, string>> => all.find((pkg) => pkg.relativeDir === dir)?.scripts ?? {}
-        const light = verifyLightGates(ciLightGates(readFileSync(join(root, CI_WORKFLOW), "utf8")), flags.fresh && flags.verdict !== undefined)
-        const cache = await openGateCache(root, plan, flags.release, flags.fresh, plan.head, scriptsOf)
+        const run = flags["ci-run"]
+        const given = run === undefined ? undefined : { files: await recordsOf(root, plan.head, run), from: `ci run ${run}` }
+        // The jobs of that run were these very gates over this commit.
+        const light = given === undefined ? verifyLightGates(ciLightGates(readFileSync(join(root, CI_WORKFLOW), "utf8")), flags.fresh && flags.verdict !== undefined) : []
+        const cache = await openGateCache(root, plan, flags.release, flags.fresh, plan.head, scriptsOf, undefined, undefined, given)
         const gate = await runHarnessGate(root, plan, scriptsOf, light, runStep, context.progress, cache, recordPlan, flags.fresh, [ESM_DIST])
         const written = await cache.record()
         const findings = [...gate.findings, ...cache.forged, ...written.contradicted]

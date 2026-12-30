@@ -3,11 +3,12 @@
 // package and the CLI when any job of the run it reads is not green.
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
+import { parse } from "yaml"
 
 const repo = fileURLToPath(new URL("../../../../", import.meta.url))
 
@@ -78,11 +79,51 @@ void test("a package without a job publishes only when the plan names it as prov
     assert.equal(gate(skipped, { ...TESTED, harness: false }).cli, "true", "not wanted")
 })
 
-void test("the plan of ci.yml hands publish.yml what it reads, and a reused package takes no runner", () => {
+/** The step `id` of publish.yml played over a plan and the jobs of two runs: main's own (1) and the one of dev that judged the tree (7). */
+const testedRun = (plan: object): { readonly output: string; readonly jobs: readonly { readonly name: string; readonly conclusion: string | null }[] } => {
+    const workflow = parse(readFileSync(join(repo, ".github", "workflows", "publish.yml"), "utf8")) as { jobs: { publish: { steps: { id?: string; run?: string }[] } } }
+    const dir = mkdtempSync(join(tmpdir(), "publish-tested-"))
+    try {
+        mkdirSync(join(dir, "ci-plan"))
+        writeFileSync(join(dir, "ci-plan", "ci-plan.json"), JSON.stringify(plan))
+        writeFileSync(join(dir, "jobs.json"), ["plan", "sonar"].map((name) => JSON.stringify({ name, conclusion: "success" })).join("\n"))
+        writeFileSync(join(dir, "judged.json"), JSON.stringify({ jobs: [{ name: "package (@starci/seed)", conclusion: null }, { name: "sonar", conclusion: "skipped" }] }))
+        writeFileSync(join(dir, "out"), "")
+        // gh answers with the jobs of run 7 through the --jq it is given, as the real one does.
+        const script = `gh() { case "$*" in *runs/7/jobs*) jq -c "\${@: -1}" "$RUNNER_TEMP/judged.json" ;; *) return 1 ;; esac; }\n${workflow.jobs.publish.steps.find((step) => step.id === "tested")?.run ?? "exit 9"}`
+        const run = spawnSync("bash", ["-c", script], { cwd: dir, encoding: "utf8", env: { ...process.env, RUNNER_TEMP: ".", CI_RUN_ID: "1", GITHUB_REPOSITORY: "demo/repo", GITHUB_OUTPUT: "out" } })
+        assert.equal(run.status, 0, run.stderr)
+        return { output: readFileSync(join(dir, "out"), "utf8").trim(), jobs: readFileSync(join(dir, "jobs.json"), "utf8").trim().split("\n").map((line) => JSON.parse(line) as { name: string; conclusion: string | null }) }
+    } finally {
+        rmSync(dir, { recursive: true, force: true })
+    }
+}
+
+void test("publish.yml goes by the jobs of the run that judged the tree with main's own Sonar beside them, and by its own run's when none did", () => {
+    const judged = testedRun({ judged: { run: 7, sha: "dev" } })
+    assert.equal(judged.output, "run=7")
+    assert.deepEqual(judged.jobs, [{ name: "package (@starci/seed)", conclusion: null }, { name: "sonar", conclusion: "success" }], "a job started again since has no end, and the gate holds everything for it")
+    const own = testedRun({})
+    assert.equal(own.output, "run=1")
+    assert.deepEqual(own.jobs.map((job) => job.name), ["plan", "sonar"])
+    assert.match(readFileSync(join(repo, ".github", "workflows", "publish.yml"), "utf8"), /pattern: tarball-\*[\s\S]*?run-id: \$\{\{ steps\.tested\.outputs\.run \}\}/u, "its tarballs too")
+})
+
+void test("the plan of ci.yml hands publish.yml what it reads, a judged tree runs no job again, and only the run that speaks for the whole tree hands on records", () => {
     const ci = readFileSync(join(repo, ".github", "workflows", "ci.yml"), "utf8")
-    assert.match(ci, /if: matrix\.test != ''/u)
-    assert.match(ci, /if: matrix\.skipLint != true/u)
-    assert.equal(ci.match(/from-plan: "true"/gu)?.length, 2)
+    const { jobs } = parse(ci) as { jobs: Record<string, { if?: string; needs?: string | readonly string[]; steps: { if?: string; run?: string; uses?: string; with?: Record<string, unknown> }[] }> }
+    assert.equal(jobs.gates?.if, "needs.plan.outputs.judged == ''")
+    assert.equal(jobs["esm-dist"]?.if, "needs.plan.outputs.every == 'true'")
+    assert.equal(jobs.sonar?.if, "(github.base_ref || github.ref_name) == 'main'")
+    assert.deepEqual(jobs.ci?.needs, Object.keys(jobs).filter((name) => name !== "ci"), "the verdict waits for every job")
+    for (const name of ["package", "heavy", "harness", "esm-dist"]) {
+        const steps = jobs[name]?.steps ?? []
+        assert.ok(steps.some((step) => step.run?.startsWith("node cli/dist/main.js check job ")), name)
+        const hands = steps.find((step) => String(step.with?.name).startsWith("check-records-"))
+        assert.equal(hands?.if, "needs.plan.outputs.every == 'true'", name)
+        assert.equal(hands.with?.["include-hidden-files"], true, "the records lie in a hidden folder")
+    }
+    assert.equal(ci.match(/from-plan: "true"/gu)?.length, 5)
     assert.match(ci, /path: ~\/\.sonar\/cache/u)
     assert.match(ci, /sonar\.qualitygate\.wait=true/u)
     for (const key of ["affected:", "matrix:", "heavy", "reused", "harness:"]) assert.ok(/const plan = \{.*\}/u.exec(ci)?.[0].includes(key), key)
