@@ -3,12 +3,12 @@ import fs from "node:fs"
 import path from "node:path"
 import test, { type TestContext } from "node:test"
 import { appRepo, FILES, write } from "../test/helpers/check-cache-structure-support.mts"
-import { git } from "./git.mjs"
-import { dependantsOf } from "./exported-types.mjs"
-import { comparable } from "./source-program.mjs"
+import { git } from "../cache/git.mjs"
+import { dependantsOf } from "../cache/exported-types.mjs"
+import { comparable } from "../cache/source-program.mjs"
 import { nativeTestNode } from "../test/fixtures/heavy-node.mts"
-import { checkProgramFiles } from "../src/check-files-programs.mjs"
-import type { JestEnvironment } from "./test-family.mjs"
+import { checkProgramFiles } from "./check-files-programs.mjs"
+import type { JestEnvironment } from "../cache/test-family.mjs"
 
 function input(repoRoot: string, files: string[]) {
     const reasons: string[] = []
