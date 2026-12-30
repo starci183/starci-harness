@@ -1,9 +1,10 @@
 // The result cache of the structure pass (`--gate hfs`) and of the secrets family: contexts/lane/cache/what-is-reused.yaml. Every test runs the real pass
 // (the content rules, the managed files, the unused-symbol analysis) over a small two-sided app in a temp git repository, with the architecture machine and the contract emit
 // as doubles that count their runs. The app has a git-ignored generated input the fe program includes, the case that never reused its whole-program steps.
-import test from 'node:test';
+import test, { after, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { git } from './git.mjs';
 import { HFS_FOLDER } from './hfs-family.mjs';
@@ -15,6 +16,24 @@ const FILE_RULES = (files: readonly string[]): string[] => files.map((file) => `
 const sorted = (list: readonly string[]): string[] => [...list].sort();
 /** The records a run rewrote other than the always-run rules' own findings (step `hfs`). */
 const steps = (keys: readonly string[]): string[] => keys.filter((key) => !key.endsWith(' hfs'));
+
+const cleanups: (() => void)[] = [];
+after(() => { for (const clean of cleanups) clean(); });
+let firstPass: Promise<{ root: string; hfs: Awaited<ReturnType<typeof runPass>>['hfs'] }> | undefined;
+/** The `FILES` app after its cold pass, made once for the file when a test first asks. No test writes to it. */
+const judged = (): NonNullable<typeof firstPass> => firstPass ??= (async () => {
+  const root = appRepo({ after: (clean: () => void) => { cleanups.push(clean); } } as unknown as TestContext);
+  return { root, hfs: (await runPass(root)).hfs };
+})();
+
+/** A test's own copy of that app, its cache included (a record holds content, never the folder it was made in), and what the cold pass recorded. */
+async function warmRepo(t: TestContext): Promise<{ root: string; cold: Awaited<ReturnType<typeof runPass>>['hfs'] }> {
+  const from = await judged();
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-structure-warm-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.cpSync(from.root, root, { recursive: true });
+  return { root, cold: structuredClone(from.hfs) };
+}
 
 test('one architecture record serves a run whose lint judged a file and one without lint, and hides no violation from the second', async (t) => {
   const root = appRepo(t);
@@ -43,12 +62,11 @@ test('S2 a tracked file edited during the run gets no per-file record, the files
 });
 
 test("S2 a one-file edit re-runs that file's per-file rules and the side's whole-program steps, nothing else of the files", async (t) => {
-  const root = appRepo(t);
-  const cold = await runPass(root);
+  const { root, cold } = await warmRepo(t);
   write(root, 'fe/src/list.ts', 'export const list = 3;\n');
   const next = await runPass(root);
   assert.deepEqual(next.calls, ['fe']);
-  assert.deepEqual(steps(changed(cold.hfs, next.hfs)).filter((key) => !key.includes(' rule:')), sorted([...FILE_RULES(['fe/src/list.ts']), 'fe/src/list.ts unit:package-imports', ...WHOLE_PROGRAM('fe')]));
+  assert.deepEqual(steps(changed(cold, next.hfs)).filter((key) => !key.includes(' rule:')), sorted([...FILE_RULES(['fe/src/list.ts']), 'fe/src/list.ts unit:package-imports', ...WHOLE_PROGRAM('fe')]));
 });
 
 test('S2 package evidence follows the edited file and the current dependency alias on cache hits', async (t) => {
@@ -63,14 +81,13 @@ test('S2 package evidence follows the edited file and the current dependency ali
 });
 
 test('S2 a deleted file drops its records and an added file gets its own; the files nobody touched keep theirs', async (t) => {
-  const root = appRepo(t);
-  const cold = await runPass(root);
+  const { root, cold } = await warmRepo(t);
   git(root, ['rm', '-q', 'be/src/other.ts']);
   write(root, 'be/src/third.ts', 'export const third = 3;\n');
   git(root, ['add', 'be/src/third.ts']);
   const next = await runPass(root);
   assert.deepEqual(next.calls, ['be']);
-  const rewritten = steps(changed(cold.hfs, next.hfs));
+  const rewritten = steps(changed(cold, next.hfs));
   assert.ok(rewritten.includes('be/src/other.ts file-rules'), 'the deleted file\'s record is gone');
   assert.ok(rewritten.includes('be/src/third.ts file-rules'), 'the added file is judged');
   assert.ok(!rewritten.includes('fe/src/page.ts file-rules') && !rewritten.some((key) => key.startsWith('fe ') && !key.startsWith('fe rule:')), 'the other side and its files are untouched');
@@ -119,8 +136,7 @@ test('S3 a README\'s secret findings are keyed on the stack manifest beside it',
 });
 
 test('S3 a secrets-only run keeps the structure family\'s whole-program records, and an hfs run reuses what it recorded', async (t) => {
-  const root = appRepo(t);
-  await runPass(root);
+  const { root } = await warmRepo(t);
   const alone = await runPass(root, { hfs: false, secrets: true });
   assert.deepEqual(alone.calls, []);
   assert.ok(alone.hfs.some((record) => record.path === 'fe' && record.step === 'machine'), 'the fe machine record survived');
@@ -142,8 +158,7 @@ test('a family that runs in full (a changed fingerprint) judges everything and r
 });
 
 test('the cache folder it writes is byte-stable: a second identical run rewrites nothing', async (t) => {
-  const root = appRepo(t);
-  await runPass(root);
+  const { root } = await warmRepo(t);
   await runPass(root);
   const folder = path.join(root, '.starcistacks/cache', ...HFS_FOLDER.split('/'));
   const snapshot = (): string => JSON.stringify(fs.readdirSync(folder, { recursive: true }).map(String).sort().map((entry) => [entry, fs.statSync(path.join(folder, entry)).isFile() ? fs.readFileSync(path.join(folder, entry), 'utf8') : null]));
