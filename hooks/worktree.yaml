@@ -14,9 +14,9 @@ end:
   - do: "`starci` in an app is `node_modules/.bin/starci` of this worktree; in the harness `node <build>/cli/dist/main.js`, where `<build>` is the worktree `_cli-<sha>` the coordinator names
       (`contexts/lane/worktree/which-cli.yaml`). Once the worktree is gone it is the CLI of the harness checkout"
   - do: "commit only your own paths, git hooks on: `git diff --cached --stat` shows them before each commit"
-  - do: "the stage drew a screen: `git log --reverse --stat --format=%h origin/<branch>..` shows its record in a commit before the first one of that screen's code, or the record
+  - do: "the stage coded a screen from a draft somebody asked for: `git log --reverse --stat --format=%h origin/<branch>..` shows its record in a commit before the first one of that screen's code, or the record
       stands already on `<branch>` and shows this very change. Neither: hold the code against the record and the pictures of the draft now, mend what differs, and say in the report
-      that it was coded before it was drawn. A gallery that still has only screens has no record (`media/ui-change/order`): the pictures of the draft go with the report"
+      that it was coded before it was drawn. A gallery that still has only screens has no record (`media/ui-change/order`): the pictures of the draft go with the report. No draft was asked for: nothing to show here"
   - do: "your role does not land (`contexts/every-task/role.yaml`): stop here and take `stopped`"
   - run: starci lane gate <lane> --push --land      # merges the newest dev, checks unless `land.unchecked` is on, puts the change on dev as one commit and removes the worktree
   - do: "it said `landed unchecked, full check owed` (`contexts/lane/land/unchecked.yaml`): the report says so too. In an app the coordinator settles it: `starci lane gate <lane> --push --land --full` on the
@@ -29,8 +29,8 @@ end:
   - do: "the landing printed `kept: <reason>`: end the processes you started, by the pid you noted, and leave the folder, which is nearly always the reason. Then from outside it, once dev is synced,
       `starci lane remove <worktree> --execute`"
   - do: "see it work on dev. A screen: `starci test look --env <dev unit> --paths <route,...>` over every route and state it reaches, judged as `flows/review` does. An operation: call it as its caller does, and read
-      the answer. What is wrong there opens a new stage, since this worktree is gone: mended, landed and looked at again, until nothing is. A screen is through only with the owner's OK on what dev shows; what
-      its gallery asks for and the review come after that, a stage of their own (`contexts/media/ui-change/order.yaml`). Nothing to see, as after a rename or a text of the documentation: the report says so. Nobody looked: it
+      the answer. What is wrong there opens a new stage, since this worktree is gone: mended, landed and looked at again, until nothing is. A screen is through only with the owner's OK on what dev shows; a
+      record of it or a review comes after that, when somebody asks for one (`contexts/media/ui-change/order.yaml`). Nothing to see, as after a rename or a text of the documentation: the report says so. Nobody looked: it
       says `not looked at on dev`"
   - do: "read `ci` in `<lanes>/_land-status/<lane>.json` before the last word. Red: a new stage mends exactly those checks, forward. Not settled: the report says `pending`"
   - do: "report as `contexts/every-task/report.yaml` says, with the sha on dev"
