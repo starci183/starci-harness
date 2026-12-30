@@ -4,7 +4,7 @@
  * doubles; `integrations/passport` may import `@starci/auth` and `@starci/auth/server`; any other file is refused; `jose` is refused
  * everywhere.
  *
- *   node --test src/auth-owner.spec.ts
+ *   node --test src/architecture/auth-owner.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

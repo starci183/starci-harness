@@ -1,7 +1,7 @@
 /**
  * Twin tests for the `test-world` law (`be-test-topology`).
  *
- *   node --test src/test-world.spec.ts
+ *   node --test src/testing/test-world.spec.ts
  */
 import test from "node:test"
 import { at, typedTester } from "../../fixtures/typed/tester.ts"

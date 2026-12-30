@@ -1,7 +1,7 @@
 /**
  * The one door that follows jobs (`be-job-progress-shape` `job-progress-shape`) and what it may inject and pass (`be-realtime-writes`, `be-realtime-topic-scope`).
  *
- *   node --test src/jobs-follow.spec.ts
+ *   node --test src/background/jobs-follow.spec.ts
  */
 import test from "node:test"
 import { at, typedTester, BE_DECLARATION } from "../../fixtures/typed/tester.ts"

@@ -636,7 +636,7 @@ test("an exported const, type or interface that only renames another declaration
 
 test("scaffold env templates declare their own fields, while an empty options extension remains an alias", (t) => {
     // The scaffold env templates of @starci/hfs, rendered for the app "api": fixtures/scaffold-env/...
-    const template = (relative: string) => readFileSync(new URL(`../fixtures/scaffold-env/${relative}`, import.meta.url), "utf8")
+    const template = (relative: string) => readFileSync(new URL(`../../../fixtures/scaffold-env/${relative}`, import.meta.url), "utf8")
     const modules = {
         "tsconfig.json": JSON.stringify({
             compilerOptions: {

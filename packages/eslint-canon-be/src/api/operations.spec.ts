@@ -1,7 +1,7 @@
 /**
  * Twin tests for the operation table law (`be-operation-contract` `BE_OPERATION_CONTRACT`).
  *
- *   node --test src/operations.spec.ts
+ *   node --test src/api/operations.spec.ts
  *
  * Typed cases over the fixture repository (`fixtures/typed`): the platform capability `operations` declares the canon types
  * (`OperationContract`, `query`, `mutation`, `defineOperations`, `OperationRequest`, `OperationReply`).

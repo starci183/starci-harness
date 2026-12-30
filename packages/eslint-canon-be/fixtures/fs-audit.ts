@@ -311,7 +311,7 @@ export function installFsAudit(canon: AuditedCanon): void {
             const found = published === undefined ? [] : uncovered(published)
             if (found.length > 0) {
                 const lines = [...new Set(found)].map((line) => `  ${line}`)
-                const message = [`${canon.name}: ${found.length} file read(s) of a rule that crossFileInputs and the import graph do not cover (declare them in src/cross-file-inputs.ts):`, ...lines].join("\n")
+                const message = [`${canon.name}: ${found.length} file read(s) of a rule that crossFileInputs and the import graph do not cover (declare them in src/lib/cross-file-inputs.ts):`, ...lines].join("\n")
                 failures.push(message)
                 throw new Error(message)
             }

@@ -1,7 +1,7 @@
 /**
  * Twin tests for `spec-no-skip` (`be-spec-quality`).
  *
- *   node --test src/spec-no-skip.spec.ts
+ *   node --test src/testing/spec-no-skip.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

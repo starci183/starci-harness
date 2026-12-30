@@ -1,7 +1,7 @@
 /**
  * Twin tests for the thin-feature law (`be-feature-thin` `BE_FEATURE_THIN`).
  *
- *   node --test src/feature-thin.spec.ts
+ *   node --test src/architecture/feature-thin.spec.ts
  */
 // proves: HFS_FEATURE_LOGIC_ROLE
 import assert from "node:assert/strict"

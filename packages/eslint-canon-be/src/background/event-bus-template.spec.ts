@@ -3,7 +3,7 @@
  * `BE_PERSISTENCE_NO_RAW_SQL`): every database call of the pgmq bus goes through `callDbFunction` to a function the canon lists
  * and no outbox write is listed.
  *
- *   node --test src/event-bus-template.spec.ts
+ *   node --test src/background/event-bus-template.spec.ts
  */
 import { readFileSync } from "node:fs"
 import test from "node:test"
