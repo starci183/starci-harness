@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import type * as TypeScript from 'typescript';
+import { isEmptyInstall } from './packages-in.mjs';
 import { directoryDigest, entryDigest } from './tsc-resolution.mjs';
 
 import { comparable, checkSources } from './source-program.mjs';
@@ -31,6 +32,13 @@ const remember = (file: string, found: boolean, directory = false): boolean => {
 const record = args[0] !== '--diagnostics-only';
 if (!record) args.shift();
 else process.once('exit', () => fs.writeFileSync(hiddenFile, JSON.stringify(Object.fromEntries([...resolution.keys()].sort().map((key) => [key, resolution.get(key)])))));
+/** An empty `node_modules` folder is told as missing, so the compiler asks for no package inside it: what it asks is then the same in every worktree. */
+const folders = new Map<string, boolean>();
+const holds = (folder: string): boolean => {
+  const known = folders.get(folder) ?? (ts.sys.directoryExists(folder) && !isEmptyInstall(folder));
+  folders.set(folder, known);
+  return known;
+};
 const probes: Partial<TypeScript.System> = record ? {
   readFile: (file, encoding) => {
     const text = ts.sys.readFile(file, encoding);
@@ -38,7 +46,7 @@ const probes: Partial<TypeScript.System> = record ? {
     return text;
   },
   fileExists: (file) => remember(file, ts.sys.fileExists(file)),
-  directoryExists: (folder) => remember(folder, ts.sys.directoryExists(folder), true),
+  directoryExists: (folder) => remember(folder, holds(folder), true),
   getDirectories: (folder) => {
     const names = ts.sys.getDirectories(folder);
     note(folder, directoryDigest(names), true);

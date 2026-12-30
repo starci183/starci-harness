@@ -10,6 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { main } from '../src/main.mjs';
 import { bundledPresets, renderRepo } from './index.mjs';
 import { nativeCommand, orchestrateWith, outcomeStep } from '../test/fixtures/orchestrate.mts';
+import { addGallerySite } from '../test/helpers/gallery-site.mjs';
 
 const HARNESS = { version: '1.1.0-alpha.3' };
 const lockedOk = (root: string) => { fs.writeFileSync(path.join(root, 'package-lock.json'), '{}\n'); return { ok: true as const }; };
@@ -152,6 +153,9 @@ test('the staged managed guard renders the workspace inventory in the index', as
 
 test('the staged managed guard checks the index even when only the working copy was repaired', async (t) => {
   const root = await scaffolded(t);
+  // the app asked for the gallery site, so its lockfile is one of those the guard reads
+  await addGallerySite(root, 'bundled');
+  git(root, 'add', '--', 'fe/gallery');
   const file = '.editorconfig';
   const disk = path.join(root, file);
   const original = fs.readFileSync(disk, 'utf8');

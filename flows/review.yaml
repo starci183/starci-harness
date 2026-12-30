@@ -13,7 +13,7 @@ steps:
   - do: "only then read what the change added: `changes` in `<lanes>/_land-status/<lane>.json` (`lane/land/status`; the task looks at what nobody has just changed: there is none), and ask `creative/made-up` of each thing a reader meets"
   - do: "the task asks for a review of the gallery, or the owner has said yes to the screen on dev, and the gallery keeps screens: take their pictures with `starci test shoot --port <web port>
       --screens <area>/<screen>`"
-  - do: "shapes: one call for each record that is due, `starci test ui-review <record> --by <model> --out <brief.md>`, or one brief for all of them with `--all`; hand it to an agent that did
+  - do: "shapes: one call for each record the task asks to have reviewed, `starci test ui-review <record> --by <model> --out <brief.md>`, or one brief for all of them with `--all`; hand it to an agent that did
       not build the screen, and nothing else. A record already looked at is opened again only on the owner's word, with `--again`. Of a gallery of screens it is `starci test ui-audit
       <area>/<screen> --builder <agent> --auditor <agent> --out <brief.md>`; after its fourth round `starci test ui-audit-close <area>/<screen> --reason <why>` comes first"
   - do: "what only shows when somebody goes through several screens is a journey: the flow `uat` walks it"

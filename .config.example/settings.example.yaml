@@ -48,6 +48,6 @@ ciWatch:
   minutes: 45
   notifySession: 00000000-0000-0000-0000-000000000000
 
-# The owner's: lanes land on dev before their full check, where the repository's own `land.unchecked` says the same (contexts/lane/land/unchecked.yaml).
+# The owner's: every lane of this computer lands on dev before its full check; a repository's own `land.unchecked` does the same for it alone (contexts/lane/land/unchecked.yaml).
 land:
   unchecked: false

@@ -7,6 +7,7 @@
   "cache/check-cache-lint-eslint.heavy.spec.mts": 17,
   "cache/check-cache-lint-rules.heavy.spec.mts": 101,
   "cache/check-cache-precise-keys.heavy.spec.mts": 15,
+  "cache/check-cache-record-layout.heavy.spec.mts": 26,
   "cache/check-cache-recorded-reads.heavy.spec.mts": 9,
   "cache/check-cache-secret-records.heavy.spec.mts": 15,
   "cache/check-cache-sonar-scan.heavy.spec.mts": 11,
@@ -56,6 +57,10 @@
   "runtime/scripts/hfs/architecture/hfs-fe-file-mold.heavy.spec.mts": 7,
   "runtime/scripts/hfs/architecture/hfs-fe-owner-mold.heavy.spec.mts": 9,
   "runtime/scripts/hfs/architecture/hfs-fe-project-molds.heavy.spec.mts": 49,
+  "runtime/scripts/hfs/architecture/hfs-mold-door-classes.heavy.spec.mts": 71,
+  "runtime/scripts/hfs/architecture/hfs-mold-door-imports.heavy.spec.mts": 141,
+  "runtime/scripts/hfs/architecture/hfs-mold-door-owners.heavy.spec.mts": 60,
+  "runtime/scripts/hfs/architecture/hfs-mold-door-ownership.heavy.spec.mts": 42,
   "runtime/scripts/hfs/architecture/hfs-register-once.heavy.spec.mts": 9,
   "runtime/scripts/hfs/architecture/hfs-repository-tree-layout.heavy.spec.mts": 9,
   "runtime/scripts/hfs/architecture/hfs-rest-doors.heavy.spec.mts": 10,
@@ -100,5 +105,5 @@
   "stack/scaffold-stack-secrets.heavy.spec.mts": 9,
   "stack/stack-local.heavy.spec.mts": 7,
   "stack/stack-ssh-gate-deploy.heavy.spec.mts": 6,
-  "test/node-test-runner.heavy.spec.mts": 9
+  "test/node-test-runner.heavy.spec.mts": 17
 }

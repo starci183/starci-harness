@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.1.91 - 2026-12-31
+
+- Changed: the README says that a gallery is written when somebody asks for one. The code is as it was.
+  App follow-up: none.
+
 ## 0.1.90 - 2026-12-30
 
 - Changed: The gallery uses @starci/grammar 0.64.142.

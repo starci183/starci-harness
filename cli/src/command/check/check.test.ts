@@ -7,7 +7,7 @@ import { join } from "node:path"
 import test from "node:test"
 import { blockingFindings } from "../../shared/lane/lane-state.js"
 import { verifyLightGates } from "./check.js"
-import { ciLightGates, ESM_DIST, failingTests, failureMessage, harnessGateSteps, runHarnessGate } from "../../shared/release/harness-gate.js"
+import { ciGateJobs, ciLightGates, ESM_DIST, failingTests, failureMessage, harnessGateSteps, runHarnessGate } from "../../shared/release/harness-gate.js"
 import { judgeSkews } from "./pins.js"
 import { findingLines, tsSpecifierDeclarations } from "../../shared/release/check-steps.js"
 import type { GateCache } from "../../shared/release/harness-gate.js"
@@ -90,17 +90,8 @@ void test("a red light gate refuses the gate at once: the other light gates stil
     assert.ok(all.includes("test cli") && all.includes("test packages/gallery"), all.join(", "))
 })
 
-void test("a gate asked for some kinds of step runs those alone: the floor of a landing whose full check is owed", async () => {
-    const ran: string[] = []
-    await runHarnessGate("/r", plan(), scriptsOf, [], (_root, step) => {
-        ran.push(step.kind)
-        return Promise.resolve({ ok: true, output: "" })
-    }, undefined, undefined, undefined, false, [], new Set(["install", "build", "typecheck"]))
-    assert.deepEqual([...new Set(ran)].toSorted((left, right) => left.localeCompare(right)), ["build", "install", "typecheck"])
-})
-
 /** A cache that proves the steps `stands` says and asks for nothing. */
-const cacheOf = (stands: (step: GateStep) => boolean): GateCache => ({ line: "", forged: [], answer: (step) => (stands(step) ? { state: "stands" } : { state: "moved", units: [""] }), restored: () => Promise.resolve(false), keep: () => Promise.resolve(undefined), built: () => undefined, ran: () => undefined, record: () => Promise.resolve({ files: [], contradicted: [] }) })
+const cacheOf = (stands: (step: GateStep) => boolean): GateCache => ({ line: "", forged: [], answer: (step) => (stands(step) ? { state: "stands" } : { state: "moved", units: [""] }), restored: () => Promise.resolve(false), keep: () => Promise.resolve(undefined), kept: () => Promise.resolve([]), built: () => undefined, ran: () => undefined, record: () => Promise.resolve({ files: [], contradicted: [] }) })
 
 void test("the gate names what is to run before its first step starts, with the labels of the runs, and leaves out what a record proves", async () => {
     const order: string[] = []
@@ -121,6 +112,9 @@ void test("the gate names what is to run before its first step starts, with the 
 void test("the light gates are the list of ci.yml's gates job itself, and a workflow without one is refused, never an empty list", () => {
     const listed = ciLightGates(readFileSync(new URL("../../../../.github/workflows/ci.yml", import.meta.url), "utf8")).map((args) => args.join(" "))
     for (const known of ["check heavy-sites", "check secrets --all", "contexts anatomy"]) assert.ok(listed.includes(known), known)
+    const jobs = ciGateJobs(readFileSync(new URL("../../../../.github/workflows/ci.yml", import.meta.url), "utf8"))
+    assert.equal(jobs.length, listed.length)
+    assert.ok(jobs.includes("gate (repo) loosening (contexts/lane/data/loosening.yaml)"), "each by the name its job has in a run")
     for (const text of ["jobs: {}", "jobs: { gates: { strategy: { matrix: { include: [] } } } }"]) {
         assert.throws(() => ciLightGates(text), (error: unknown) => error instanceof Error && "code" in error && error.code === "HARNESS_GATE_CI_LIST")
     }

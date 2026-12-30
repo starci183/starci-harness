@@ -12,10 +12,13 @@ const RUN_FILE = /\/(?:workflows|actions|hooks|husky)\/[^.][^/]*$|\.(?:sh|ps1)$|
 /** The code that builds such lines or starts a command itself. */
 const CODE_FILE = /(?<!\.test|\.spec|\.d)\.m?ts$/
 
-const NAME = "starci(?:-harness)? ([a-z][\\w-]*(?: [a-z][\\w-]*){0,2})"
+const WORDS = "([a-z][\\w-]*(?: [a-z][\\w-]*){0,2})"
+const NAME = `starci(?:-harness)? ${WORDS}`
 /** A line that is run, not a comment, a title or a message. */
 const SAID_ONLY = /^\s*(?:#|\/\/|\/?\*|-?\s*(?:name|description):|echo\b)/
 const RUN_LINE = new RegExp(`(?<![\`\\w@/.-])${NAME}`, "g")
+/** The same in a workflow of the harness, which runs the CLI it has just built. */
+const OWN_BUILD = new RegExp(`(?<![\`\\w@/.-])node cli/dist/main\\.js ${WORDS}`, "g")
 /** In code: a text or a line of a workflow that begins with the call. */
 const BUILT_LINE = new RegExp(`(?:['"\`(]|run: )npx (?:--[\\w-]+ )*${NAME}`, "g")
 /** In code: the words of a call in a list, after the CLI's own path or alone; never the `path` a command declares. */
@@ -34,7 +37,7 @@ const inRunFile = (text: string): string[] =>
     text
         .split("\n")
         .filter((line) => !SAID_ONLY.test(line))
-        .flatMap((line) => [...line.matchAll(RUN_LINE)].flatMap((match) => match[1] ?? []))
+        .flatMap((line) => [...line.matchAll(RUN_LINE), ...line.matchAll(OWN_BUILD)].flatMap((match) => match[1] ?? []))
 
 const inCode = (text: string, tools: ReadonlySet<string>): string[] => {
     const code = text.split("\n").filter((line) => !SAID_ONLY.test(line)).join("\n")

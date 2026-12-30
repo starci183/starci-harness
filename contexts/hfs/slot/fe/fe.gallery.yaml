@@ -9,4 +9,5 @@ data:
   tier: none
   tests: none
   managedBy: gallery
-  rules: [HFS_MANAGED_FILE_DRIFT, HFS_APP_GALLERY_MISSING]
+  managedWhen: [gallery-site] # only an app that keeps a site: nothing asks for one (media/gallery/app)
+  rules: [HFS_MANAGED_FILE_DRIFT]

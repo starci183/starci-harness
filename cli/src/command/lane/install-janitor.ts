@@ -186,6 +186,23 @@ export const commitsAfter = (worktree: string, landed: string): number => {
 export const landedShaOf = (root: string, lane: string): string | undefined => readStatuses(root).find((status) => status.lane === lane)?.laneSha
 
 /**
+ * Why the processes keep a worktree: each one (not this process or its ancestors) whose working folder or command line lies inside it, such as a
+ * detached CI watcher running a script of its install, or the one reason that the process table could not be read, so nothing proves it idle.
+ */
+export const processReasons = (worktree: string, context: Pick<LiveContext, "processes" | "spared">): string[] => {
+    if (typeof context.processes === "string") return [`the process table could not be read (${context.processes})`]
+    const key = busySubject(worktree)
+    const within = (path: string): boolean => {
+        const at = busySubject(path)
+        return at === key || at.startsWith(`${key}/`)
+    }
+    const inLine = (line: string): boolean => slashed(line).toLowerCase().includes(`${key.toLowerCase()}/`) || slashed(line).toLowerCase().endsWith(key.toLowerCase())
+    return context.processes
+        .filter((item) => !context.spared.has(item.pid) && ((item.cwd !== null && within(item.cwd)) || inLine(item.commandLine)))
+        .map((item) => `pid ${String(item.pid)} ${item.name} works there`)
+}
+
+/**
  * Why a worktree is live and must keep its install, each reason one clause; empty when nothing holds it: a removal lock on it, a lock of its lane
  * not proven gone, a git operation under way (index.lock), a process (not this one or its ancestors) whose working folder or command line lies
  * inside it, a process table that could not be read, uncommitted work, commits after `landedSha` (the lane's branch moved on), or a touch within
@@ -205,19 +222,7 @@ export const liveReasons = (tree: LaneTree, context: LiveContext, landedSha?: st
     }
     const gitdir = gitDirOf(tree.path)
     if (gitdir !== undefined && existsSync(join(gitdir, "index.lock"))) reasons.push("a git operation is under way (index.lock)")
-    if (typeof context.processes === "string") reasons.push(`the process table could not be read (${context.processes})`)
-    else {
-        const key = busySubject(tree.path)
-        const within = (path: string): boolean => {
-            const at = busySubject(path)
-            return at === key || at.startsWith(`${key}/`)
-        }
-        const inLine = (line: string): boolean => slashed(line).toLowerCase().includes(`${key.toLowerCase()}/`) || slashed(line).toLowerCase().endsWith(key.toLowerCase())
-        for (const item of context.processes) {
-            if (context.spared.has(item.pid)) continue
-            if ((item.cwd !== null && within(item.cwd)) || inLine(item.commandLine)) reasons.push(`pid ${String(item.pid)} ${item.name} works there`)
-        }
-    }
+    reasons.push(...processReasons(tree.path, context))
     const dirs = context.rules.janitor?.dirs ?? []
     const work = uncommittedWork(tree.path, dirs, afterLanding)
     if (work.length > 0) reasons.push(`uncommitted work (${work.slice(0, 3).join(", ")}${work.length > 3 ? ", ..." : ""})`)

@@ -23,6 +23,7 @@ import { checkedKey, indexToolReads, readsContext, readsJson, readsOfPaths } fro
 import type { CacheRecord, CheckSession, FamilyReport, Finding } from './types.mjs';
 import { adoptBuildInfo, configTokens, prepareBuildInfo, programSettings, sealBuildInfo, shareBuildInfo, type ProgramSettings } from './build-info.mjs';
 import { git } from './git.mjs';
+import { lockEntries, platformOwners } from './fingerprint.mjs';
 import { withPackedFiles } from './package-content.mjs';
 import { judgeDigest } from './judge-digest.mjs';
 import { installElsewhere } from './install-record.mjs';
@@ -263,6 +264,7 @@ export async function runTypesFamily(options: TypesFamilyOptions): Promise<Types
   };
   const context = importContext(true);
   const onDisk = importContext(false);
+  const owners = platformOwners(lockEntries(session.root));
   const settingsOf = options.settingsOf ?? ((program: TypesProgram) => programSettings(session.root, path.resolve(session.root, program.tsconfig), (file) => session.index.hashOf(file) !== undefined));
   const sharedDir = options.sharedDir ?? path.resolve(toolCacheDir, '..', '..', 'tsbuildinfo-shared');
   // A run that never reads the cache (`--fresh`, a bypass) starts from no build info either; a raise only voids records, and TypeScript itself judges what moved.
@@ -318,7 +320,7 @@ export async function runTypesFamily(options: TypesFamilyOptions): Promise<Types
     const folders = readsOf(program);
     const covered = (file: string): boolean => file !== program.tsconfig && !omitted.has(file) && folders.some((prefix) => within(file, prefix));
     // Only the tracked content index covers a file. Keep every untracked declaration tsc listed, including a dependency's build outputs.
-    const reads = readsOfPaths(session.root, sources, (file) => covered(file) && session.index.hashOf(file) !== undefined, true);
+    const reads = readsOfPaths(session.root, sources, (file) => covered(file) && session.index.hashOf(file) !== undefined, true, owners);
     let record: CacheRecord | undefined;
     // A verdict is what tsc ends with: clean and with the files it listed, or with diagnostics (exit 1 or 2). A tsc that died or listed nothing gave none.
     const verdict = outcome.status === 0 ? outcome.files.length > 0 : (outcome.status === 1 || outcome.status === 2) && current.length > 0;

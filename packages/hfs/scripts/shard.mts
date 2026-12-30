@@ -1,5 +1,6 @@
-// shard.mts - which spec files one part of the package's spec run takes. The heavy ones (`*.heavy.spec.mts`, contexts/update/rule/proof.yaml) run on machines of their own in CI, dealt out by
-// the seconds they took there (test/heavy-seconds.json), so that every machine is done at about the same time. Every file lies in exactly one part, whatever the table knows of it.
+// shard.mts - which spec files one part of the package's spec run takes. CI deals each group to machines of its own: the heavy ones (`*.heavy.spec.mts`, contexts/update/rule/proof.yaml)
+// by the seconds they took there (test/heavy-seconds.json), so that every machine is done at about the same time, the light ones evenly in the order of their names. Every file lies in
+// exactly one part, whatever the table knows of it.
 
 /** The two groups of the spec files. */
 export type Group = 'light' | 'heavy';
@@ -8,8 +9,11 @@ export interface Shard { readonly index: number; readonly of: number }
 
 const HEAVY = /\.heavy\.spec\.mts$/u;
 
+/** Whether a spec file is a heavy one. */
+export const isHeavy = (file: string): boolean => HEAVY.test(file);
+
 /** The files of one group. */
-export const groupOf = (files: readonly string[], group: Group): string[] => files.filter((file) => HEAVY.test(file) === (group === 'heavy'));
+export const groupOf = (files: readonly string[], group: Group): string[] => files.filter((file) => isHeavy(file) === (group === 'heavy'));
 
 /** `2/4` as a shard. Anything else is refused: a part nobody asked for would leave specs unrun. */
 export const parseShard = (text: string): Shard => {

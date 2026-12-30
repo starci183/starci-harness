@@ -93,3 +93,15 @@ test('backups retain their push and delete behavior; another allowed ref cannot 
   const result = push(repo, [ref('refs/backup/lane', repo.head), ref('refs/heads/main', ZERO, repo.head)]);
   assert.equal(result.status, 1);
 });
+
+test('a repository that lands before its full check has nothing judged on a push of dev, and main is judged as always', t => {
+  const repo = repository(t, HOOK.replace('{{devPush}}', 'unjudged'), { depsExit: 1 });
+  const dev = push(repo, [ref('refs/heads/dev', repo.head, repo.older)]);
+  assert.equal(dev.status, 0, dev.stderr);
+  assert.doesNotMatch(`${dev.stdout}${dev.stderr}`, /DEPS_PIN_UNPUBLISHED/);
+  for (const refs of [[ref('refs/heads/main', repo.head, repo.older)], [ref('refs/heads/main', repo.head, repo.older), ref('refs/heads/dev', repo.head, repo.older)], [ref('refs/heads/lane/x', repo.head, ZERO)]]) {
+    const judged = push(repo, refs);
+    assert.equal(judged.status, 1, judged.stderr);
+    assert.match(judged.stderr, /DEPS_PIN_UNPUBLISHED/);
+  }
+});

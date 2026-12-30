@@ -1,6 +1,11 @@
 ask: "Which committed records does a run believe?"
 rows:
   - { when: a release, then: "the committed ones, as far as the last nightly verify allows" }
+  - when: "a release of the harness that names the `ci` run it stands on"
+    then: >-
+      also those the jobs of that run wrote. It must be a green, finished, dispatched run of `ci.yml` on `dev` of this repository, of exactly the commit, over the whole tree,
+      with every job its plan and the list of light gates name green. Red, cancelled, partial, of a fork or a pull request, it proves nothing and is refused. An edited record of it is a
+      forged one, and one that rests on another tree has its step run
   - { when: on a desk, then: those of the working tree }
   - when: in the CI of an app
     then: >-
@@ -8,9 +13,10 @@ rows:
       itself brings, which are compared
   - when: in the CI of the harness
     then: >-
-      On both lines only a successful push of that branch at an earlier ancestor, the exact base on a pull request. The last finished
+      Only those of the commit of an earlier successful run: the last push of `main` that is an ancestor, for a push of `main` and for the dispatch of `dev` that prepares it; the
+      exact base, on a pull request. The last finished
       verification of main or either commit must be green and the saved plan must match the commit, platform, architecture, runner image,
-      Node and npm. Missing evidence means no reuse. Without a diff base, and on a manual run, check every node.
+      Node and npm. Missing evidence means no reuse. Without a diff base, and on a dispatch of another branch than `dev`, check every node.
 why: A hand edit can then cost time and never pass a file.
 held: [hfs/rule/repo/check-cache-forged]
 see: [lane/cache/verify, lane/cache/red-verify]

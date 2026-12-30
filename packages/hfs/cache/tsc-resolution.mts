@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { hashText } from './hash.mjs';
+import { isEmptyInstall } from './packages-in.mjs';
 
 /** Preserve condition order within exports and imports. Installed package identity is tracked by package-content. */
 export function entryDigest(text: string): string {
@@ -23,7 +24,7 @@ function observe(root: string, file: string): string | undefined {
     const full = path.join(root, file);
     const stat = fs.statSync(full, { throwIfNoEntry: false });
     if (file.endsWith('/')) {
-      if (!stat?.isDirectory()) return 'missing';
+      if (!stat?.isDirectory() || isEmptyInstall(full)) return 'missing';
       const entries = fs.readdirSync(full, { withFileTypes: true });
       const names = entries.filter((entry) => entry.isDirectory() || (entry.isSymbolicLink() && fs.statSync(path.join(full, entry.name)).isDirectory()));
       return directoryDigest(names.map((entry) => entry.name));

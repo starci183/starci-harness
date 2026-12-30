@@ -1,7 +1,7 @@
 // The committed check cache is a function of the commit (contexts/lane/cache/machine-local.yaml): two checkouts of one commit write
 // byte-identical records into .starcistacks/cache whatever each built or fetched. One checkout is clean; the other has what a framework build leaves (a
-// git-ignored environment declaration that imports the build folder's route types, the types themselves, one of them ill-typed) and remote refs that
-// moved (origin/dev and origin/main at another commit). Both run the structure pass, the types family with the real tsc and a project
+// git-ignored environment declaration that imports the build folder's route types, the types themselves, one of them ill-typed, and a `node_modules` folder below the
+// root that holds nothing but the state of a tool) and remote refs that moved (origin/dev and origin/main at another commit). Both run the structure pass, the types family with the real tsc and a project
 // check that names a ref, then their committed caches are compared byte for byte; the ref-keyed verdicts are kept machine-local in the tool cache.
 import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,7 +37,7 @@ const FILES: Readonly<Record<string, string>> = {
   'be/src/notes.ts': 'export const notes = 1;\n',
   'fe/tsconfig.json': JSON.stringify({ compilerOptions: { strict: true, types: [] } }),
   'fe/apps/web/tsconfig.json': JSON.stringify(WEB_TSCONFIG),
-  'fe/apps/web/src/page.ts': 'import { generated } from "./__generated__/graphql";\nexport const page: number = generated;\n',
+  'fe/apps/web/src/page.ts': 'import type { SourceFile } from "typescript";\nimport { generated } from "./__generated__/graphql";\nexport const page: number = generated;\nexport type Page = SourceFile;\n',
   'db/migrations/0001_init.sql': 'create table public.notes (id uuid primary key default gen_random_uuid(), body text not null);\n',
   'ext/manifest.json': JSON.stringify({ schema: 'starci/project-ext', api: 1, checks: [{ id: 'published-seed', run: 'ext/checks/published.mts', why: 'compares with the published seed', reads: ['db'], refs: ['origin/dev:db'] }] }),
   'ext/checks/published.mts': 'process.exit(0);\n',
@@ -48,6 +48,7 @@ const GENERATED = 'fe/apps/web/src/__generated__/graphql.ts';
 const ARTIFACTS: Readonly<Record<string, string>> = {
   'fe/apps/web/next-env.d.ts': 'import "./.next/types/routes.d.ts";\n',
   'fe/apps/web/.next/types/routes.d.ts': 'declare const routes: readonly string[];\n',
+  'fe/apps/web/node_modules/.cache/build/state.json': '{}\n',
   'fe/apps/web/.next/types/validator.ts': 'export const broken: number = "not a number";\n',
 };
 

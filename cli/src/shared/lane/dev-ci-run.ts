@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from "node:timers/promises"
 import { parse } from "yaml"
-import { captureTool } from "../../shared/exec.js"
-import { gitOutcome } from "../../shared/git.js"
+import { captureTool } from "../exec.js"
+import { gitOutcome } from "../git.js"
 
 /** One GitHub run of a commit, as `gh run list --json` gives it. */
 export interface DevCiRun {
@@ -93,12 +93,13 @@ const waitForRun = async (root: string, sha: string, deps: CiRunDeps): Promise<D
 const named = (runs: readonly DevCiRun[]): string => runs.map((run) => `${run.workflowName} ${String(run.databaseId)}`).join(", ")
 
 /**
- * The run of a landed commit. GitHub starts one for a push only where the workflow listens to that branch, so the landing looks, and starts `ci.yml` itself when there is
- * none and the workflow allows it. A dispatch runs the newest commit of a branch, so it is asked only while `sha` is that commit.
+ * The run of a commit. GitHub starts one for a push only where the workflow listens to that branch, so the caller looks, and, where it may `dispatch`, starts `ci.yml` itself
+ * when there is none and the workflow allows it. A dispatch runs the newest commit of a branch, so it is asked only while `sha` is that commit.
  */
-export const ensureCiRun = async (root: string, sha: string, deps: CiRunDeps = realCiRunDeps): Promise<CiRunFound> => {
+export const ensureCiRun = async (root: string, sha: string, deps: CiRunDeps = realCiRunDeps, dispatch = true): Promise<CiRunFound> => {
     const started = await waitForRun(root, sha, deps)
     if (started.length > 0) return { state: "run", said: `run ${named(started)}` }
+    if (!dispatch) return { state: "none", said: "no run of it yet, and none is started: land.unchecked of this computer's settings starts no CI" }
     const heads = await deps.heads(root, sha)
     const branch = heads.includes("dev") ? "dev" : heads.find((head) => head !== "main")
     if (branch === undefined) return { state: "superseded", said: "no run, and a newer commit already took its branch: that one's CI judges both" }

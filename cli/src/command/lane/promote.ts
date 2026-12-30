@@ -10,7 +10,7 @@ import { landedLanesOf, landPaths, lanesDir, releaseLockFile, takeDevLock } from
 import type { LandedLane } from "../../shared/lane/lane-state.js"
 import { skipCiOf, skipsCi, withSkipCi } from "../../shared/skip-ci.js"
 import { devSyncForRepo, landBranchSchema, loadDevSettings } from "../../shared/config/machines.js"
-import { startDevCiWatch } from "./dev-ci-watch.js"
+import { startDevCiWatch } from "../../shared/lane/dev-ci-watch.js"
 import { publishDev } from "../../shared/release/dev-publish.js"
 import { requestDevSync } from "./pull-runner.js"
 import { inAppWorktree } from "../../shared/lane/app-worktree.js"

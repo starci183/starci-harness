@@ -26,7 +26,7 @@ Secrets and public actions are held in both cases (`every-task/secret`, `every-t
    created and not made up. That no rule speaks of it opens nothing.
 7. **Go round again**, for a rule brings a file, a file its flow and a flow its rules, until a round changes nothing in the plan. A plan that asks the owner something, or touches what weighs, is then read by another agent for what is wrong in it
    ([when, and how](contexts/every-task/plan-check.yaml)); settle what it finds. Then begin, with the `start` of the hook.
-8. **Do the flows** one after the other, in the order of their `after`: the last step of one is done before the first edit of the next, and the record of a screen is committed before its code. A result calls for
+8. **Do the flows** one after the other, in the order of their `after`: the last step of one is done before the first edit of the next. A result calls for
    another flow, or you touch a file of one: steps 5 and 6 for it, before you go on.
 9. **End**: [close the plan](contexts/every-task/report.yaml), each row with its `kept`, but for acts of a later step, and nothing new in the change that no row opened; then the `end` of the hook, and last the report. The work failed or stops halfway:
    the hook's `stopped`, and the report all the same.

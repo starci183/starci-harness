@@ -1,4 +1,5 @@
 import fs from "node:fs"
+import { fileCache } from "@starci/hfs/runtime/scripts/lib/file-cache.mjs"
 import path from "node:path"
 import ts from "typescript"
 import { normalizePath } from "./path.ts"
@@ -74,20 +75,15 @@ export const schemaFileProblems = (text: string): string[] => {
     })
 }
 
-const CACHE = new Map<string, { stamp: number; ok: boolean }>()
+const verdicts = fileCache<boolean>()
 
 /**
  * Whether the sibling `<name>.schema.ts` of a `<name>.schema.spec.ts` is a real boundary schema: it exists, lives in an owner tier of `be-schema-place` and is
- * value-only (schemaFileProblems). Read from disk once per file and modification time.
+ * value-only (schemaFileProblems). Read again when the file moves.
  */
 export const siblingIsValueSchema = (hfs: HfsView, specFile: string): boolean => {
     const sibling = normalizePath(path.resolve(specFile.replace(/\.spec\.ts$/u, ".ts")))
     noteFile(sibling)
     if (!fs.existsSync(sibling) || !SCHEMA_TIERS.has(hfs.tierOf(sibling))) return false
-    const stamp = fs.statSync(sibling).mtimeMs
-    const cached = CACHE.get(sibling)
-    if (cached?.stamp === stamp) return cached.ok
-    const ok = schemaFileProblems(fs.readFileSync(sibling, "utf8")).length === 0
-    CACHE.set(sibling, { stamp, ok })
-    return ok
+    return verdicts.read(sibling, () => [sibling], () => schemaFileProblems(fs.readFileSync(sibling, "utf8")).length === 0)
 }

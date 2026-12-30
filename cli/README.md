@@ -386,16 +386,24 @@ a package without one is packed in place), up to four `npm publish` at a time (`
 commit on the remote main or the one cli-follow commit directly above its tip (`onMainOrFollowsIt`). `release affected` plans nothing for a diff that is a cli-follow
 commit whose CLI version npm serves (`isDoneFollow`).
 
-`release promote` (`command/release/promote.ts`) is the harness's train with no human step, run by `.github/workflows/promote.yml` after a green `ci` of dev
-in a checkout of that run's commit (`--sha`): a dev that moved past it releases nothing (`moved`); a main dev lacks is brought back first through
-`backMergeSettled` (`back-merged`); a dev holding nothing main lacks beyond `.cache` records releases nothing (`even`); else `check --release` on HEAD
+One run judges a commit for main (`shared/release/judged-run.ts`): the dispatched `ci` of dev, planned with `release affected --every`. Its jobs call
+`check job <node>` (`command/check/job.ts`), the part of the harness gate one job takes: the gate's own steps and recorder over one package, the CLI, or `packages`
+for `check esm-dist`, with the spec files or a part of them; a green job writes the records of its node to `--records`, and believes none of the commit it
+judges. `check --release --ci-run <id>` refuses a run that is not green, finished, dispatched, of this repository's dev, of HEAD and whole (`CI_RUN_SHA_MISMATCH`,
+`CI_RUN_WORKFLOW`, `CI_NOT_GREEN`, `CI_RUN_UNREADABLE`) and a work tree that differs from HEAD (`HARNESS_GATE_NOT_CLEAN`); then it leaves out the light gates, which were jobs of that run, and runs each
+step neither a committed record nor one of the run proves. `release affected --judged` is main's side: when such a run judged HEAD, or the commit below it and only
+`.cache/check` records lie between, it plans no job and names the run, whose jobs and tarballs publish.yml goes by; else it says why and plans every job.
+
+`release promote` (`command/release/promote.ts`) is the harness's train, run by `.github/workflows/promote.yml` after a green dispatched `ci` of dev
+(`gh workflow run ci.yml --ref dev`; a push of dev starts no CI) in a checkout of that run's commit (`--sha`): a dev that moved past it releases nothing (`moved`); a main dev lacks is brought back first through
+`backMergeSettled` (`back-merged`); a dev holding nothing main lacks beyond `.cache` records releases nothing (`even`); else `check --release --ci-run <id>` on HEAD, `<id>` being that run
 (red refuses `RELEASE_PROMOTE_RED` and pushes nothing), the records it wrote committed as `check: release record for <sha>`, and `pushJudged`
 (`command/release/push.ts`, the push gate) pushes HEAD to main, never forced. HEAD must be dev's tip (`RELEASE_PROMOTE_NOT_AT_DEV`).
 Dry until `--execute`. `release back-merge` tries a push dev refused because it moved meanwhile again, `BACK_MERGE_TRIES` times (`backMergeSettled`), and
 publish.yml's back-merge job runs it after every publish run of main that was not cancelled.
 
 `app auto-release` (`command/app/auto-release.ts`) is an app's release with no human step, which `lane ci-watch` runs once the verdict of the dev commit a
-landing pushed is green (`afterGreen` of `command/lane/dev-ci-watch.ts`, `releaseAfterGreen`, said and never thrown; the harness is skipped, it releases
+landing pushed is green (`afterGreen` of `shared/lane/dev-ci-watch.ts`, `releaseAfterGreen`, said and never thrown; the harness is skipped, it releases
 through promote.yml). It fetches origin with its tags and reads dev's `package.json` version and the declaration's `release.tagPrefix` (`releaseTag`):
 a dev that moved past `--sha` releases nothing (`moved`), a version whose tag exists is released already (`released-already`), and another release of
 the app holding `<lanes>/_app-release-<repo>.lock` is `busy`. Else `inAppWorktree` of `command/lane/promote.ts` (a detached worktree at dev's tip, installed
@@ -403,6 +411,13 @@ and prepared as a lane is, under the gate lock of its name, removed after; `lane
 `app check --release --execute`, then `app release push --execute` (`RELEASE_STEPS`). A red step refuses `APP_RELEASE_AUTO_RED` and writes
 `starci/app-release-failure` to `<lanes>/_land-status/_release/<repo>-<sha>.json`, which `command/host/release-notices.ts` turns into a `release` notice of the
 owner's channel (`hostReleaseNoticesOf`, keyed by tag and commit). Dry until `--execute`.
+
+An app whose repository switch is `land.unchecked` starts no CI and no release on a landing (`startDevCiWatch` writes the verdict `skipped`; with the
+switch of the computer alone nothing is dispatched and a run GitHub started is followed). `app auto-release --prepare-main` (`command/app/prepare-main.ts`)
+is its release: `ci.yml` of dev's tip is started or followed (`ensureCiRun`, `watchDevCi`); green, and while dev owes a full check, `app check --env prod`
+judged as main runs in a worktree at the tip and, green, commits the records with `Full-check: green <tree>` and pushes that commit to dev with
+`app push` under the dev lock; then the release above runs for the new tip. A red CI refuses `APP_RELEASE_AUTO_CI`, a red check `APP_RELEASE_AUTO_RED`,
+and neither pushes anything.
 
 #### A local registry
 

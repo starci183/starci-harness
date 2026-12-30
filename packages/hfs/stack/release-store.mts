@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { firstLine, lines as splitLines } from './context.mjs';
 import { isReleaseId } from './digest.mjs';
+import { releasesBase } from './backup-folder.mjs';
 import { failure, refusal } from './errors.mjs';
 import { gatedCommand, inlineCommand } from './ssh-gate.mjs';
 import type { RemoteResult } from './remote.mjs';
@@ -94,7 +95,7 @@ const checkedId = (id: unknown): string => {
 };
 
 const checkedBase = (config: Pick<DeployConfig, 'remote' | 'stack'>): string => {
-  const base = config.remote?.releasesBase ?? `/srv/${config.stack}`;
+  const base = releasesBase(config);
   if (!BASE.test(base) || base.includes('..')) throw refusal('STACK_RELEASE_BASE', `the releases base ${base} must be an absolute path without ..`);
   return base;
 };

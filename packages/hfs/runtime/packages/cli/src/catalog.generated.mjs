@@ -117,7 +117,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "promote": {
-          "summary": "the harness release train with no human step (promote.yml runs it after a green ci of dev): dev's green tip checked with starci check --release, its records committed as the release record and main fast-forwarded to it by the push gate's judgements; a main dev lacks is brought back into dev first; dry until --execute",
+          "summary": "the harness release train (promote.yml runs it after a green dispatched ci of dev): dev's green tip checked with starci check --release, its records committed as the release record and main fast-forwarded to it by the push gate's judgements; a main dev lacks is brought back into dev first; dry until --execute",
           "flags": [
             {
               "name": "remote",
@@ -184,7 +184,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "shape-pick": {
-          "summary": "in an app: judge every part drawn by the records fe/**/shape.yaml the branch changed against origin/dev: it names its component and a choice and row that exist in contexts/, and another component than the row's says why",
+          "summary": "in an app: judge every part drawn by the records fe/**/shape.yaml the branch changed against origin/dev: it names its component and a choice and row that exist in contexts/, and another component than the row's says why; a record the branch adds is in English, its samples too",
           "flags": [
             {
               "name": "all",
@@ -325,7 +325,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "check": {
-          "summary": "--release is the release check: every row of the release on a clean HEAD, reusing the committed check cache while the newest cache verify is green and running fresh otherwise or with --fresh, then with --execute the L4 record and the annotated tag; without --release, run the app ESLint canons and judge the tree, managed output, contracts, formatting and architecture, and run the project checks ext/manifest.json `checks` declares as their own step wherever the hfs gate runs (a red one is HFS_PROJECT_CHECK_FAILED with its exit and output); there is ONE level: a lane gate, a push of dev or main, the release and CI run the same whole check, which judges the whole tree and reuses every record that still stands (a push first runs the deps gate, always for main and a release tag, and reuses results only after validating the inputs of each gate); audit and the Sonar server answer ask an outside service, so on a person's computer they run only when asked by --gate (CI runs them on every push of dev and main); --save-baseline saves local input hashes, --compute-diff lists changed inputs or passes source changes to --files with an explicit --gate, --cache-status inspects schema compatibility and per-gate reuse, --gate selects, --files <path,...> with one or more --gate selections runs local PARTIAL diagnostics without renewing check records, --side limits the lint, --fix fixes it, --out writes the Sonar import, --staged is the pre-commit guard; --env local|prod (default local) judges the same code checks in both (prod first refuses HOST_SERVICE_MISSING when an environment's declared hostServices are hosted by none of its machines in this host's settings.yaml) and only decides whether the findings a local-registry loop alone causes (a pin the lockfile resolved from the local registry, a cache written from a build with no source digest) are report-only (local) or block (prod: the pre-push hook, CI, the release gate); every run is under the branch profile of the branch it judges (`branches` of .starcistacks/application-stacks.yaml, chosen in CI from GITHUB_BASE_REF, where a pull request into main is the full gate, then GITHUB_HEAD_REF, then GITHUB_REF, else the checked-out branch): a gate the profile reports runs and records but never counts, an off gate does not run, and where lint reports the lint ratchet blocks a commit that adds lint findings to a file it touches; --profile prints the profile (with one --gate, that gate's mode), --ratchet is the pre-commit lint ratchet; an app may also declare gates off for the whole app on every branch (`gates` of .starcistacks/application-stacks.yaml: any gate but hfs and secrets, each `{ run: off, reason }`, contexts/lane/lint/gate-off.yaml): a declared gate does not run, is listed `off (declared: <reason>)` and is never counted as passed",
+          "summary": "--release is the release check: every row of the release on a clean HEAD, reusing the committed check cache while the newest cache verify is green and running fresh otherwise or with --fresh, then with --execute the L4 record and the annotated tag; without --release, run the app ESLint canons and judge the tree, managed output, contracts, formatting and architecture, and run the project checks ext/manifest.json `checks` declares as their own step wherever the hfs gate runs (a red one is HFS_PROJECT_CHECK_FAILED with its exit and output); there is ONE level: a lane gate, a push of dev or main, the release and CI run the same whole check, which judges the whole tree and reuses every record that still stands (a push first runs the deps gate, always for main and a release tag, and reuses results only after validating the inputs of each gate); audit and the Sonar server answer ask an outside service, so on a person's computer they run only when asked by --gate (CI runs them on every push of dev and main); --save-baseline saves local input hashes, --compute-diff lists changed inputs or passes source changes to --files with an explicit --gate, --cache-status inspects schema compatibility and per-gate reuse, --gate selects, --files <path,...> with one or more --gate selections runs local PARTIAL diagnostics without renewing check records, --side limits the lint, --fix fixes it, --out writes the Sonar import, --staged is the pre-commit guard; --env local|prod (default local) judges the same code checks in both (prod first refuses HOST_SERVICE_MISSING when an environment's declared hostServices are hosted by none of its machines in this host's settings.yaml) and checks live dev state only in local mode. A lane skips the shared dev stack entirely and checks its migrations with starci app db drift. The dev checkout checks ports, pending migrations and repeated dead letters. Findings a local-registry loop alone causes (a pin the lockfile resolved from the local registry, a cache written from a build with no source digest) are report-only (local) or block (prod: the pre-push hook, CI, the release gate); every run is under the branch profile of the branch it judges (`branches` of .starcistacks/application-stacks.yaml, chosen in CI from GITHUB_BASE_REF, where a pull request into main is the full gate, then GITHUB_HEAD_REF, then GITHUB_REF, else the checked-out branch): a gate the profile reports runs and records but never counts, an off gate does not run, and where lint reports the lint ratchet blocks a commit that adds lint findings to a file it touches; --profile prints the profile (with one --gate, that gate's mode), --ratchet is the pre-commit lint ratchet; an app may also declare gates off for the whole app on every branch (`gates` of .starcistacks/application-stacks.yaml: any gate but hfs and secrets, each `{ run: off, reason }`, contexts/lane/lint/gate-off.yaml): a declared gate does not run, is listed `off (declared: <reason>)` and is never counted as passed",
           "flags": [],
           "positional": [
             {
@@ -526,7 +526,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "auto-release": {
-          "summary": "the automatic release of an app (the dev CI watcher runs it once the dev CI of a landing is green): when dev's tip is --sha and its package.json version has no release tag, a worktree at it runs starci app check --release --execute and starci app release push --execute (main and the tag, never forced), one release of an app at a time; a red step is recorded for the owner's channel and pushes nothing past itself; dry until --execute",
+          "summary": "the automatic release of an app (the dev CI watcher runs it once the dev CI of a landing is green): when dev's tip is --sha and its package.json version has no release tag, a worktree at it runs starci app check --release --execute and starci app release push --execute (main and the tag, never forced), one release of an app at a time; a red step is recorded for the owner's channel and pushes nothing past itself. With --prepare-main, the way of an app whose landings start no CI (land.unchecked): start ci.yml on dev's tip or follow its run, and, green, run the full check a landing still owes (app check --env prod, judged as main, settled by a commit on dev), then release; dry until --execute",
           "flags": [
             {
               "name": "dir",
@@ -542,6 +542,11 @@ export const CATALOG = {
               "name": "execute",
               "type": "boolean",
               "summary": "release for real (default: say what would be released)"
+            },
+            {
+              "name": "prepare-main",
+              "type": "boolean",
+              "summary": "start or follow the CI of dev's tip first, then run the full check dev owes, then release"
             }
           ],
           "positional": [],
@@ -960,7 +965,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "ci-watch": {
-          "summary": "follow the GitHub CI runs of a dev commit a landing pushed (gh run list --commit) until they settle or ciWatch.minutes (45) passes, then write the verdict (green, red, superseded, pending, none, unreadable) into <lanes>/_land-status/_dev-ci/<sha>.json and the ci of each landed lane's status; a red one is printed loudly and sent to ciWatch.notifySession of the local settings (claude -p --resume) when set; a green one of an app starts its automatic release (starci app auto-release: dev's untagged version released through app check --release --execute and app release push --execute). Never reverts or blocks dev. lane gate --land starts it detached after each landing",
+          "summary": "follow the GitHub CI runs of a dev commit a landing pushed (gh run list --commit) until they settle or ciWatch.minutes (45) passes, then write the verdict (green, red, superseded, pending, none, unreadable) into <lanes>/_land-status/_dev-ci/<sha>.json and the ci of each landed lane's status; a red one is printed loudly and sent to ciWatch.notifySession of the local settings (claude -p --resume) when set; a green one of an app starts its automatic release (starci app auto-release: dev's untagged version released through app check --release --execute and app release push --execute). Never reverts or blocks dev. lane gate --land starts it detached after each landing, except in a repository whose own land.unchecked switch is on: there no CI is started and none is watched",
           "flags": [
             {
               "name": "dir",
@@ -1069,7 +1074,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "gate": {
-          "summary": "the local gate of a lane before it lands: merge origin/dev, npm ci when the merge changed a manifest or lockfile, codegen, then the app's own app check --env prod (the one whole check, reusing every record that still stands), or --push app push (check, commit the records, push once), and --land land it on dev at once (under the dev lock: merge the newest origin/dev, a fast re-check only when dev moved since the gate, ONE squashed commit pushed to dev, never forced; a conflict stops for the lane to fix; then the harness dev publish and the debounced lane pull); a repository whose lanes land into an integration branch (devSync.repos.<repo>.landInto of the local settings, or --into <branch>) merges and lands on that branch instead, under its own lock, with no lane pull and no harness dev publish (starci lane promote moves dev to it); a new gate of the same lane first cancels the lane's running gate (kills its process tree)",
+          "summary": "the local gate of a lane before it lands: merge origin/dev, npm ci when the merge changed a manifest or lockfile, codegen, then the app's own app check --env prod (the one whole check, reusing every record that still stands), or --push app push (check, commit the records, push once), and --land land it on dev at once, before its full check when land.unchecked of this computer or of the repository is on (then nothing is installed, built or checked, the git commands of the landing start no hook, and nothing is checked again), else (under the dev lock: merge the newest origin/dev, a fast re-check only when dev moved since the gate, ONE squashed commit pushed to dev, never forced; a conflict stops for the lane to fix; then the harness dev publish and the debounced lane pull); a repository whose lanes land into an integration branch (devSync.repos.<repo>.landInto of the local settings, or --into <branch>) merges and lands on that branch instead, under its own lock, with no lane pull and no harness dev publish (starci lane promote moves dev to it); a new gate of the same lane first cancels the lane's running gate (kills its process tree)",
           "flags": [
             {
               "name": "ref",
@@ -1099,12 +1104,12 @@ export const CATALOG = {
             {
               "name": "land",
               "type": "boolean",
-              "summary": "after a green push, land the lane on dev now: under the dev lock merge the newest origin/dev, re-check (the app's app check --gate types, the harness CLI's typecheck) only when dev moved since the gate, squash into ONE commit on dev and push it (never forced); a conflict refuses LANE_LAND_CONFLICT with its files; then the harness publishes its dev line and the dev checkout is marked for its debounced sync; with an integration branch (--into, landInto) all of it happens on that branch, and neither the dev publish nor the lane pull follows"
+              "summary": "land the lane on dev now, after a green push, or with no check and no git hook when land.unchecked is on: under the dev lock merge the newest origin/dev, re-check (the app's app check --gate types, the harness CLI's typecheck) only when dev moved since the gate, squash into ONE commit on dev and push it (never forced); a conflict refuses LANE_LAND_CONFLICT with its files; then the harness publishes its dev line and the dev checkout is marked for its debounced sync; with an integration branch (--into, landInto) all of it happens on that branch, and neither the dev publish nor the lane pull follows"
             },
             {
               "name": "full",
               "type": "boolean",
-              "summary": "with --land: run the full gate although land.unchecked of this computer and of the repository would let the lane land before it; green, it settles every full check dev owes"
+              "summary": "with --land: run the full gate although land.unchecked of this computer or of the repository would let the lane land before it; green, it settles every full check dev owes"
             },
             {
               "name": "keep",
@@ -1162,7 +1167,7 @@ export const CATALOG = {
             {
               "name": "full",
               "type": "boolean",
-              "summary": "with --land: run the full gate although land.unchecked of this computer and of the repository would let the batch land before it; green, it settles every full check dev owes"
+              "summary": "with --land: run the full gate although land.unchecked of this computer or of the repository would let the batch land before it; green, it settles every full check dev owes"
             },
             {
               "name": "keep",

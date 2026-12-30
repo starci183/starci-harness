@@ -1,15 +1,24 @@
 ask: "When does a lane land before its full check, and what does it owe then?"
 answer: >-
-  When the owner switched it on twice: `land: { unchecked: true }` in `.config/settings.yaml` of the computer that lands, and the same key in the
-  repository. Then the landing on `dev` runs the types and the secret scan only, and its commit says that the full check is owed.
+  When one switch is on: `land: { unchecked: true }` in `.config/settings.yaml` of the computer that lands, or the same key in the repository; one is
+  enough. Then no check runs before `dev`, and the landing's commit says that the full check is owed; the full check, with the secret scan of
+  everything the release brings, runs on the way to `main`.
 rows:
   - { when: "the repository's switch", then: "an app: `.starcistacks/application-stacks.yaml`; the harness: `contexts/lane/data/unchecked.yaml`. It is read from the tree that lands, so the lane that brings it lands by it" }
-  - { when: "the computer's switch", then: "the owner's alone, in no repository: it keeps a lane from opening this road by itself" }
-  - { when: "a switch is off or missing, the branch is not `dev`, or a harness lane changes `charts/`", then: "the full gate, and the landing says why" }
+  - { when: "the computer's switch", then: "the owner's, in no repository: it opens the road for every landing on `dev` from this computer" }
+  - { when: "both switches are off or missing, or the branch is not `dev`", then: "the full gate, and the landing says why" }
+  - when: "such a landing runs, of one lane or of a batch"
+    then: "it merges the newest `dev`, refuses a conflict, squashes and pushes under the dev lock, never by force. Nothing is installed, built, generated or judged: no types, no secret scan, no comparison of package versions, and nothing again when `dev` moved"
+  - when: "the hooks of the repository"
+    then: "the git commands that landing runs itself (its commits, its merge, its squash commit, its push of `dev`) start none, by `-c core.hooksPath` of an empty folder for each command; no config is written. A push of `main`, a tag or a release branch, a landing with `--full` or with both switches off, and a person's own `git commit` and `git push` run their hooks"
   - { when: "the check is owed", then: "`main`, a tag, npm, a deploy and the automatic release wait; other lanes land on, each owing its own" }
-  - { when: "it is settled", then: "a landing whose full gate judged a tree that holds the owed commits says so in its commit; one that adds no file does too. In the harness the train settles it as well: its release check judges the whole tree, and the commit `main` moves to says so. A green CI alone settles nothing, and `[skip ci]` even less" }
+  - when: "the repository's switch is on"
+    then: "a landing starts no CI run and waits for none, and starts no release (`release/train/app-release`); the night verify of the check cache leaves `dev` out, and the hook of an app judges nothing on a push of `dev`. `main` is judged whole"
+  - { when: "the computer's switch alone is on", then: "a landing starts no CI run itself; a run GitHub starts for its push of `dev` is followed, and none is no red" }
+  - { when: "it is settled", then: "a landing whose full gate judged a tree that holds the owed commits says so in its commit; one that adds no file does too. In the harness the train settles it as well: its release check holds the whole tree to a verdict, run there or recorded by the `ci` run it stands on, and the commit `main` moves to says so. A green CI alone settles nothing, and `[skip ci]` even less" }
+  - { when: "a generated file of the harness is stale, or a package changed under a number already taken", then: "the full check or the train finds it before `main` moves (`lane/land/package-version`); it is mended forward on `dev`" }
   - { when: "the full check is red", then: "it is mended forward on `dev`; landings go on, and the debt stands until a full check is green" }
   - { when: "what `dev` owes now", then: "the status of its lane pull names it (`release/dev-sync/settings`)" }
 why: "Many finished lanes wait for one long check. One check over all of them costs as much as one over each, and what it finds is mended forward before anything leaves `dev`."
-held: [LAND_CHECK_OWED, "LAND_CHECK_UNREADABLE: a shallow clone", "`cli/src/shared/lane/owed-check.ts`"]
-see: [lane/land/landing, lane/hotfix/gate, lane/land/red-dev]
+held: [LAND_CHECK_OWED, "LAND_CHECK_UNREADABLE: a shallow clone", "`cli/src/shared/lane/owed-check.ts`", "`cli/src/command/lane/unchecked.ts`"]
+see: [lane/land/landing, lane/land/red-dev]

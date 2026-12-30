@@ -65,7 +65,6 @@ export const APP_GATES: Readonly<Record<AppGateId, GateDeclaration>> = {
     reads: 'the paths the check declares and what its run read, recorded; for the boot proof, what composing one app read',
     unit: 'check, app or package', wider: 'a check whose run cannot be followed (another program, a whole tree listed) and the check of a nivoos package stand by the content of @starci/hfs and every installed package',
   },
-  uiaudit: { never: 'it judges the screens the diff touches, every time' },
   audit: { never: 'the advisories of the registry change outside the tree' },
   coverage: { never: 'it reads the coverage this run merged' },
   sonar,

@@ -2,7 +2,6 @@ ask: What does slot fe.modules.auth hold?
 data:
 
   order: 1930
-  renders: false
   profiles: [fe]
   # The identity-provider client (fe-stack auth, `code/fe/transport/auth-client`): the session, the access token the Apollo link attaches and the
   # sign-in/sign-out calls. It talks only to the app's own back-end auth doors and holds no credential: the refresh token lives in

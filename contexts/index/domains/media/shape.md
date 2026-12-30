@@ -9,7 +9,7 @@
 - From what is a draft drawn? `contexts/media/shape/draft-source.yaml`
 - What is the draft of a screen? `contexts/media/shape/draft.yaml`
 - Which states of a screen does a draft draw? `contexts/media/shape/drawn-states.yaml`
-- How is a gallery of screens turned into shapes? `contexts/media/shape/from-screens.yaml`
+- How is a gallery of screens turned into shapes, when somebody asks for it? `contexts/media/shape/from-screens.yaml`
 - What does the gate check of shape records? `contexts/media/shape/gate.yaml`
 - In which language is a shape record written? `contexts/media/shape/language.yaml`
 - Is loading or a failed read a shape? `contexts/media/shape/no-loading-shape.yaml`
@@ -17,12 +17,11 @@
 - What does each part and each shape of a record say? `contexts/media/shape/parts.yaml`
 - What does shape.yaml hold? `contexts/media/shape/record.yaml`
 - What does the brief of a shape review give the reviewer? `contexts/media/shape/review-commands.yaml`
-- Does a missing review block anything? `contexts/media/shape/review-due.yaml`
 - What does the review block of a shape record hold? `contexts/media/shape/review-record.yaml`
 - Whose turn is it on a shape review? `contexts/media/shape/review-turn.yaml`
-- How is every shape reviewed? `contexts/media/shape/review.yaml`
+- How is a shape record reviewed? `contexts/media/shape/review.yaml`
 - Of which kind is a shape record? `contexts/media/shape/shelves.yaml`
 - What does the gallery draw of a shape? `contexts/media/shape/shots.yaml`
 - What of a front end has to stand in a shape record? `contexts/media/shape/what-is-recorded.yaml`
 - What makes two screens one shape or two? `contexts/media/shape/what-is.yaml`
-- Which record of a screen or a part is written when? `contexts/media/shape/when-written.yaml`
+- When is a record of a screen or a part written? `contexts/media/shape/when-written.yaml`

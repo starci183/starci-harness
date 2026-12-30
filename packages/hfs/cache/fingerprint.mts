@@ -13,7 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { combineHashes, hashFile, hashText } from './hash.mjs';
 import { codeDigest } from './rule-digest.mjs';
-import { typescriptOf } from './screen-reach.mjs';
+import { typescriptOf } from './app-typescript.mjs';
 import { RECORD_SHAPE, READS_SHAPE, FAMILIES, type FamilyId, type FingerprintPart } from './types.mjs';
 
 /**
@@ -22,9 +22,6 @@ import { RECORD_SHAPE, READS_SHAPE, FAMILIES, type FamilyId, type FingerprintPar
  */
 const extensionLintInput = (file: string): boolean => file === 'ext/manifest.json' || file.startsWith('ext/rules/eslint/') || file.startsWith('ext/lint/');
 const CONFIG_NAME = /^(hfs\.json|package\.json|tsconfig[^/]*\.json|eslint\.config\.mjs|stylelint\.config\.mjs|jest\.config\.[cm]?[jt]s|jest\.config\.json|\.prettierrc[^/]*|prettier\.config\.[cm]?[jt]s|\.prettierignore|\.editorconfig|sonar-project\.properties|codecov\.yml)$/;
-
-/** The families the code of `@starci/hfs` computes: a new hfs re-runs these and no other. The CLI that runs it computes none of their records. */
-const HFS_RUN: readonly FamilyId[] = ['uiaudit']; // hfs, secrets and wiring key on the code of their own judge and on what each of them read
 
 /**
  * The pure-data files of `@starci/hfs` that are parts of their own, by part name, with the families whose cached records read them. The package's source digest
@@ -62,7 +59,6 @@ const LOCK_TOOLCHAIN: Readonly<Record<'lint' | 'format' | 'test', RegExp>> = {
 
 /** The @starci packages a family is made of, by name; any other @starci package is a library like any other. */
 const STARCI_FAMILIES: Readonly<Record<string, readonly FamilyId[]>> = {
-  hfs: HFS_RUN,
   'eslint-canon-be': ['lint', 'sonar'],
   'eslint-canon-fe': ['lint', 'sonar'],
   'eslint-grammar': ['lint', 'sonar'],
@@ -78,7 +74,7 @@ const STARCI_FAMILIES: Readonly<Record<string, readonly FamilyId[]>> = {
  * secret custody and the boot proof judge by), and the lint canons read it too.
  */
 function familiesOfConfig(base: string): readonly FamilyId[] {
-  if (base === 'hfs.json') return [...HFS_RUN, 'lint', 'sonar'];
+  if (base === 'hfs.json') return ['lint', 'sonar'];
   if (/^tsconfig/u.test(base)) return ['types', 'lint', 'test', 'sonar'];
   if (base === 'eslint.config.mjs' || base === 'stylelint.config.mjs') return ['lint', 'sonar'];
   if (/^jest\.config/u.test(base)) return ['test', 'sonar'];
@@ -130,7 +126,7 @@ export function familiesReading(name: string): readonly FamilyId[] {
     return owner === undefined ? FAMILIES : [owner];
   }
   if (name === LINT_JUDGE) return ['lint'];
-  if (name === 'hfs' || name === 'pkg:@starci/hfs') return [...HFS_RUN, 'lint', 'sonar'];
+  if (name === 'hfs' || name === 'pkg:@starci/hfs') return ['lint', 'sonar'];
   for (const [part, families] of Object.entries(SPLIT_PARTS)) if (name === `hfs:${part}` || name === `pkg:@starci/hfs:${part}`) return families;
   if (name === 'node') return ['lint', 'test', 'sonar'];
   if (name.startsWith('pkg:@starci/')) return STARCI_FAMILIES[name.slice('pkg:@starci/'.length)] ?? [];
@@ -205,7 +201,7 @@ export interface FingerprintInput {
   readonly nodeVersion?: string | undefined;
 }
 
-export type LockEntry = { version?: string; integrity?: string; link?: boolean; resolved?: string; dependencies?: Record<string, string>; peerDependencies?: Record<string, string>; optionalDependencies?: Record<string, string> };
+export type LockEntry = { version?: string; integrity?: string; link?: boolean; resolved?: string; dependencies?: Record<string, string>; peerDependencies?: Record<string, string>; optionalDependencies?: Record<string, string>; os?: readonly string[]; cpu?: readonly string[]; libc?: readonly string[] };
 
 const sorted = (parts: FingerprintPart[]): FingerprintPart[] => [...parts].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 
@@ -262,8 +258,20 @@ export function localReasonOf(name: string, entry: LockEntry | undefined, linked
 }
 
 /**
+ * Of each package the lockfile holds for one platform only (`os`, `cpu`, `libc`), the packages that bring it as an optional dependency. Every computer installs another of
+ * these builds, so a record names the package they were built for, whose digest holds them all.
+ */
+export function platformOwners(entries: Readonly<Record<string, LockEntry>>): ReadonlyMap<string, readonly string[]> {
+  const builds = new Set(Object.entries(entries).flatMap(([key, entry]) => ((entry.os ?? entry.cpu ?? entry.libc) === undefined ? [] : [lockPackageName(key) ?? key])));
+  const askedBy = new Map<string, Set<string>>();
+  for (const [key, entry] of Object.entries(entries)) for (const name of Object.keys(entry.optionalDependencies ?? {})) if (builds.has(name)) askedBy.set(name, (askedBy.get(name) ?? new Set()).add(lockPackageName(key) ?? key));
+  const ownersOf = (name: string, trail: ReadonlySet<string>): string[] => [...askedBy.get(name) ?? []].flatMap((owner) => (!builds.has(owner) ? [owner] : trail.has(owner) ? [] : ownersOf(owner, new Set([...trail, owner]))));
+  return new Map([...builds].flatMap((name) => { const owners = [...new Set(ownersOf(name, new Set([name])))].sort(); return owners.length === 0 ? [] : [[name, owners] as const]; }));
+}
+
+/**
  * One digest per installed package name: every install of it, by path and by what identifies its content: the source digest its installed manifest carries
- * (read from `root` when given), else its version and integrity.
+ * (read from `root` when given), else its version and integrity. The digest of a package holds those of its builds for each platform.
  */
 export function packageDigests(entries: Readonly<Record<string, LockEntry>>, root?: string): Map<string, string> {
   const installs = new Map<string, string[]>();
@@ -274,7 +282,9 @@ export function packageDigests(entries: Readonly<Record<string, LockEntry>>, roo
     const source = root === undefined ? undefined : sourceOf(readJson(path.join(root, ...key.split('/'), 'package.json')));
     installs.set(name, [...(installs.get(name) ?? []), source === undefined ? `${key}\0${entry.version ?? ''}\0${entry.integrity ?? entry.resolved ?? ''}` : `${key}\0source:${source}`]);
   }
-  return new Map([...installs].map(([name, lines]) => [name, hashText(lines.join('\n'))]));
+  const builds = new Map<string, string[]>();
+  for (const [name, owners] of platformOwners(entries)) for (const owner of owners) builds.set(owner, [...(builds.get(owner) ?? []), ...(installs.get(name) ?? [])]);
+  return new Map([...installs].map(([name, lines]) => [name, hashText([...lines, ...(builds.get(name) ?? []).sort()].join('\n'))]));
 }
 
 /** The `scripts` of a manifest, a part of their own; null when it has none. */

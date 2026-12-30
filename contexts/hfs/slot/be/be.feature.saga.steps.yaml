@@ -10,4 +10,3 @@ data:
   allows: ["<step>.saga-step.ts"] # one step of the flow: its name and the event it puts on the wire (the contract); its work is done by the domain, not by the step
   tests: none
   coverage: none
-  rules: []

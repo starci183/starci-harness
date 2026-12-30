@@ -17,25 +17,23 @@ guideline:
   - { know: "how a screen is cut into units, what each half takes, and what each shape owes", where: code/fe/function, missing: stop }
   - { know: "how any line of code is written: types, names, imports, comments, layout. A file under `<app>/packages/` also takes `project/package`, and one of a package that `hfs.json` names under `sides.nivoos` also `project/business-repo`",
       where: code/shared, missing: stop }
-  - { know: "how a screen and its parts, each dialog and drawer too, are recorded in the gallery before the code and drawn as a draft; a gallery that keeps no shapes has a record of another kind (`media/screen-record`)",
-      where: media/shape, missing: stop }
-  - { know: "what follows the code, and in which order: the look on dev, the owner's OK, and the one quick look by another agent, a stage your plan names now",
+  - { know: "what a record that stands for what you change must stay true to; no record is owed (`media/shape/when-written`), and a gallery of screens has a record of another kind (`media/screen-record`)",
+      where: media/shape, missing: leave }
+  - { know: "what follows the code, and in which order: the look on dev, the owner's OK, and a review only when somebody asks for one",
       where: media/ui-change, missing: stop, cli: "starci test look --env <dev unit> --paths <route,...>" }
 steps:
-  - do: "look for the record before you edit anything: `git log --oneline origin/<branch>.. -- '*shape.yaml'` names its commit on this lane, or it stands already on `<branch>` and shows this
-      very change. `media/ui-change/applies-to` asks for a draft and neither holds a record of this change, or no draft was looked at: back to `flows/design`, also for a small change.
-      A gallery that still has only screens has no record (`media/ui-change/order`): ask for the draft alone. An element is called new only after the search that truth asks for"
-  - do: "look at the screen as it runs today and at the pictures of the draft, and for a toast, the navigation or a layer read the concept of the frame (`every-task/base-context`); they leave
-      open what leads, what folds or what a part is for: settle that in the record and the draft first. A distance looks wrong: measure the running page before the mend and after it
+  - do: "a draft of this change was asked for and does not stand yet: `flows/design` first. Nothing else waits for a draft or a record (`media/ui-change/applies-to`)"
+  - do: "look at the screen as it runs today, and at the pictures of the draft where there is one, and for a toast, the navigation or a layer read the concept of the frame (`every-task/base-context`); they leave
+      open what leads, what folds or what a part is for: settle that in the plan, and in the draft where there is one, first. A distance looks wrong: measure the running page before the mend and after it
       (`ui/structure/space/measure-page`)"
   - do: "a value the screen shows is computed, filtered, sorted or mapped, a form, a read or a route changes, or the copy of a page takes a new field: that code lies in a `.ts` file, so
       `flows/fe-logic` belongs to the stage too. A colour, the typeface or the mark of the brand changes: so does `flows/image`"
-  - do: "a change that is not drawn: a record it makes untrue is edited in the same commit; a gallery that has only screens gets its record after the code (`media/shape/when-written`)"
+  - do: "a record that stands for what you change and that the change makes untrue is edited in the same commit, or deleted when nobody wants it; none is written unless somebody asks"
   - do: "a new part (page, layout, overlay, frame, composite, branch, leaf, connection, block): `starci app add <kind> <name>` lays its files down, with `--fe` for a connection or a
       block and `--kind modal` or `--kind drawer` for an overlay; where any other file lies says `starci app slot <path>`"
   - do: "a page or a part a reader could open is taken away: what goes with it in the same change, and what stays, stands in `every-task/take-away`"
-  - do: wire the data into the components of the draft, each shape of the record, and put its words into the catalog of every locale
-  - run: starci check shape-pick    # in the root of the app; red: say why in the record, or draw it with the component of its row
+  - do: wire the data, into the components of the draft and each of its shapes where there is one, and put the words into the catalog of every locale
+  - run: starci check shape-pick    # in the root of the app, where records stand; red: say why in the record, or draw it with the component of its row
   - do: "the canvas holds a drawing of this page and it has a new draft: see that the drawing is out, as `media/canvas/purpose` says"
   - do: "a concept of the app (`.starcistacks/concepts/`) that is no longer true or whole once the change stands is edited in the same commit, by `flows/docs`: which ones, and what the
       plan says of them, stands in `project/concept/change`"
@@ -45,4 +43,4 @@ steps:
       `tsconfig.json` they belong to. You edited one of the app's own packages: whoever imports it sees that only once it is built, which the gate does; what is red
       only for that, it judges"
   - do: "write down every route and state the change reaches; they are looked at once it stands on dev. The order of a visible change does not end there (`media/ui-change/order`): the
-      owner's OK follows, then the one quick look at its shapes by another agent, a stage of its own with `flows/review`"
+      owner's OK follows; a review by another agent is a stage of its own with `flows/review`, only when somebody asks for one"

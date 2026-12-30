@@ -3,7 +3,7 @@ import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { refusal } from '../stack/errors.mjs';
 import { byCodeUnit } from '../lint/order.mjs';
 import { ENTITY_LIST } from '../db/entity-list.mjs';
-import { idleJobs, isBranchPattern, readBranchProfiles, readGateDeclarations, type BranchProfiles, type ProfileGate } from '../runtime/scripts/lib/stack-declaration.mjs';
+import { idleJobs, isBranchPattern, landsUnchecked, readBranchProfiles, readGateDeclarations, type BranchProfiles, type ProfileGate } from '../runtime/scripts/lib/stack-declaration.mjs';
 import { sideDeclared } from '../runtime/scripts/hfs/project-sides.mjs';
 import { qualityServices } from '../runtime/scripts/hfs/ci-declaration.mjs';
 import { GITHUB_RUNNER, NPM_CACHE, runnerVariables, type CiRunner } from './ci-runner.mjs';
@@ -55,9 +55,12 @@ function planBranchProfiles(profiles: BranchProfiles): string {
   return ['', '          if [[ "$EVENT" == push && "$REF_TYPE" == branch ]]; then', '            case "$GITHUB_REF_NAME" in', ...cases, '            esac', '          fi'].join('\n');
 }
 
-/** The push filter lines of the profile branches (block-sequence entries under on.push.branches), or nothing. */
-/** The template names dev itself (CI runs on every push of dev), so a dev profile adds no second entry. */
-const pushProfileBranches = (profiles: BranchProfiles): string => Object.keys(profiles.profiles).filter((branch) => branch !== 'dev').map((branch) => `      - ${JSON.stringify(branch)}`).join('\n');
+/**
+ * The push filter lines after main and the release candidates (block-sequence entries under on.push.branches): `dev` unless the repository lands
+ * before its full check (`land.unchecked`), then the profile branches; nothing when neither holds. `dev` comes from the switch alone, never from a profile of it.
+ */
+const pushWorkBranches = (profiles: BranchProfiles, unchecked: boolean): string =>
+  [...(unchecked ? [] : ['dev']), ...Object.keys(profiles.profiles).filter((branch) => branch !== 'dev')].map((branch) => `      - ${JSON.stringify(branch)}`).join('\n');
 
 /** Codecov uploads on every full run and on a push to a branch whose profile reports codecov, with its required authentication; a missing report, an unavailable endpoint or a rejected upload fails the job. */
 function codecovSteps(lcovReport: string, codecov: Declaration): string {
@@ -351,6 +354,7 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
     : (libraries ? BUILD_MODULES : 'true'));
   // A refused branches block renders no profile (readBranchProfiles keeps only the sound entries; the app check names the problems).
   const profiles = readBranchProfiles(declaration);
+  const unchecked = landsUnchecked(declaration);
   const runsOnVariables = runnerVariables(runner);
   const isolateCoverage = runner.use !== 'github' && runner.containerizedCoverage === true;
   return {
@@ -359,7 +363,14 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
     // Inside a rootless job container the archive's numeric owners are subordinate host IDs. Restore as the runner instead.
     coverageContainer: isolateCoverage ? '    container: ' + NODE_IMAGE + '\n    env:\n      TAR_OPTIONS: --no-same-owner\n' : '',
     coverageTools: isolateCoverage ? COVERAGE_CACHE_TOOL : '',
-    pushProfileBranches: pushProfileBranches(profiles),
+    pushWorkBranches: pushWorkBranches(profiles, unchecked),
+    // The switch also takes dev out of the night verify (cache-verify.yml) and of the pre-push hook: dev is not checked, main is.
+    devVerified: unchecked ? '' : 'yes',
+    nightDevNote: unchecked ? '' : ' and, once that run has ended, on `dev`',
+    devPush: unchecked ? 'unjudged' : 'judged',
+    ciDevSummary: unchecked
+      ? 'a push starts nothing (land.unchecked: the full gate runs once, when main is prepared); a manual run checks the app without building images'
+      : 'pushes and manual runs check the app without building images; the audit and the Sonar server are asked there as on main (the two gates a person\'s computer runs only when --gate names them)',
     planBranchProfiles: planBranchProfiles(profiles),
     lintSides: `[${scopes.join(', ')}]`,
     lcovShardsDir: lcovReport.split('/').slice(0, -1).concat('shards').join('/'),

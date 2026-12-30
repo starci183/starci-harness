@@ -10,7 +10,7 @@ import type { LandProfileName } from "./land-profile.js"
 import { landedLanesOf } from "./lane-state.js"
 
 /**
- * The full check a landing owes (contexts/lane/land/unchecked.yaml). Two switches open the road: `land.unchecked` of this computer's settings.yaml and `land.unchecked` of
+ * The full check a landing owes (contexts/lane/land/unchecked.yaml). Either of two switches opens the road: `land.unchecked` of this computer's settings.yaml or `land.unchecked` of
  * the repository's own tree. The debt and its settlement are trailers of commits on dev, so any clone that holds the history reads them, a runner's
  * too: `Full-check: owed` on a commit that landed before its full check, `Full-check: green <tree>` on the first landing whose own full gate judged a tree that holds it.
  */
@@ -19,8 +19,11 @@ type Git = (cwd: string, args: readonly string[]) => Promise<{ readonly ok: bool
 
 const TRAILER = "Full-check"
 
-/** The trailer of a landing that owes its full check: it names the two switches that let it through. */
-export const OWED_TRAILER = `${TRAILER}: owed (land.unchecked of this computer and of the repository)`
+/** How the trailer of an owing landing begins; what follows says why and is not read. */
+const OWED = `${TRAILER}: owed`
+
+/** The trailer of a landing that owes its full check: it names the switch that let it through. */
+export const OWED_TRAILER = `${OWED} (land.unchecked)`
 
 /** The trailer that settles every debt below the commit of `tree`; it counts on a commit of that very tree only, so a message copied to another commit settles nothing. Pure. */
 export const settledTrailer = (tree: string): string => `${TRAILER}: green ${tree}`
@@ -54,7 +57,7 @@ export const owedAt = async (root: string, commit: string, git: Git = gitOutcome
     const lines = (body: string): string[] => body.split("\n").map((line) => line.trim())
     const settled = (await marked([commit])).filter((each) => lines(each.body).includes(settledTrailer(each.tree))).slice(0, SETTLEMENTS)
     const open = await marked([commit, ...settled.map((each) => `^${each.sha}`)])
-    return open.filter((each) => lines(each.body).includes(OWED_TRAILER)).map((each) => ({ sha: each.sha, lanes: landedLanesOf(each.body).map((lane) => lane.lane) }))
+    return open.filter((each) => lines(each.body).some((line) => line.startsWith(OWED))).map((each) => ({ sha: each.sha, lanes: landedLanesOf(each.body).map((lane) => lane.lane) }))
 }
 
 /** What is owed, in words. Pure. */
@@ -79,17 +82,26 @@ export const SWITCH_FILES: Readonly<Record<LandProfileName, string>> = { app: ".
 
 const switchSchema = z.object({ land: z.object({ unchecked: z.boolean() }).optional() })
 
-/** The switch of the tree at `root`: the tree that lands, since a repository can only declare it by a landing. Absent or unreadable is off. */
-const repositorySwitch = (root: string, profile: LandProfileName): boolean => {
-    const file = join(root, SWITCH_FILES[profile])
-    if (!existsSync(file)) return false
-    const raw: unknown = parse(readFileSync(file, "utf8"))
-    const parsed = (profile === "harness" ? truthData(switchSchema) : switchSchema).safeParse(raw)
+/** Whether the text of a switch file turns the switch on; text that does not say so leaves it off. */
+const onIn = (text: string, profile: LandProfileName): boolean => {
+    const parsed = (profile === "harness" ? truthData(switchSchema) : switchSchema).safeParse(parse(text))
     return parsed.success && parsed.data.land?.unchecked === true
 }
 
-/** The switches that are off for a landing of the tree at `root`, each by the file that holds it; none means it lands before its full check. */
-export const switchesOff = (root: string, profile: LandProfileName): readonly string[] => [
-    ...(loadDevSettings().land.unchecked ? [] : ["land.unchecked of .config/settings.yaml (this computer)"]),
-    ...(repositorySwitch(root, profile) ? [] : [`land.unchecked of ${SWITCH_FILES[profile]} (the repository)`]),
-]
+/** The switch of the tree at `root`: the tree that lands, since a repository can only declare it by a landing. Absent or unreadable is off. */
+const repositorySwitch = (root: string, profile: LandProfileName): boolean => {
+    const file = join(root, SWITCH_FILES[profile])
+    return existsSync(file) && onIn(readFileSync(file, "utf8"), profile)
+}
+
+/** The repository's switch as the commit `ref` of the repository at `root` holds it. */
+export const switchOnIn = async (root: string, profile: LandProfileName, ref: string, git: Git): Promise<boolean> => {
+    const shown = await git(root, ["show", `${ref}:${SWITCH_FILES[profile]}`])
+    return shown.ok && onIn(shown.out, profile)
+}
+
+/** Why neither switch opens a landing before the full check for the tree at `root`, or undefined when one does: either is enough. */
+export const switchedOff = (root: string, profile: LandProfileName): string | undefined =>
+    loadDevSettings().land.unchecked || repositorySwitch(root, profile)
+        ? undefined
+        : `land.unchecked is on neither in .config/settings.yaml (this computer) nor in ${SWITCH_FILES[profile]} (the repository)`

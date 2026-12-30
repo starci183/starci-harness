@@ -90,7 +90,7 @@ const run = async ({ verb, options, flags }: CommandLine, verbs: readonly AnyVer
         // What `app check` judges runs in children, which book themselves; this is its own process, until a measured figure says it needs none.
         const ownMb = key === "app check" ? Math.max(heavyRules().checkMb, check?.parentMb ?? 0) : undefined
         const result = await (profile ? coordinate({ kind: profile, label, cwd, ownMb }, perform) : perform())
-        if (label === "app check" && editableCheck(process.argv)) syncBudgets(cwd)
+        if (label === "app check" && editableCheck(process.argv)) syncBudgets(cwd, heavyRules().safetyFactor)
         printResult(mode, verb.schema, result)
         if (result.exitCode !== undefined) process.exitCode = result.exitCode
     } catch (error: unknown) {

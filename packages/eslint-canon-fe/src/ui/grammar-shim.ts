@@ -9,6 +9,7 @@
  */
 import type { TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type AnyContext, type Node, type Rules, type Recommended } from "../lib/rule.ts"
+import { fileCache } from "@starci/hfs/runtime/scripts/lib/file-cache.mjs"
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, resolve } from "node:path"
 import { unwrap, variableOf } from "../lib/bindings.ts"
@@ -19,28 +20,27 @@ const GRAMMAR_SOURCE = /^@starci\/grammar(?:\/|$)/
 /** The Grammar package's own manifest name; its source re-exports by design. */
 const GRAMMAR_PACKAGE = "@starci/grammar"
 
-/** The manifest name of the package owning each directory, read once per directory. */
-const packageNames = new Map<string, string | null>()
+/** The name each `package.json` declares, or null; read again when the file moves. */
+const manifestNames = fileCache<string | null>()
 
-/** The `name` of the nearest `package.json` that declares one, or null at the filesystem root. */
-const packageNameOf = (directory: string): string | null => {
-  const known = packageNames.get(directory)
-  if (known !== undefined) return known
-  const parent = dirname(directory)
-  const manifest = resolve(directory, "package.json")
-  let name: string | null = null
-  if (existsSync(manifest)) {
+/** The `name` the `package.json` at `manifest` declares, or null when there is none to read. */
+const declaredName = (manifest: string): string | null =>
+  manifestNames.read(manifest, () => [manifest], () => {
+    if (!existsSync(manifest)) return null
     try {
       const parsed: unknown = JSON.parse(readFileSync(manifest, "utf8"))
       const declared = typeof parsed === "object" && parsed !== null && "name" in parsed ? parsed.name : undefined
-      if (typeof declared === "string") name = declared
+      return typeof declared === "string" ? declared : null
     } catch {
-      name = null
+      return null
     }
-  }
-  if (name === null && parent !== directory) name = packageNameOf(parent)
-  packageNames.set(directory, name)
-  return name
+  })
+
+/** The `name` of the nearest `package.json` that declares one, or null at the filesystem root. */
+const packageNameOf = (directory: string): string | null => {
+  const name = declaredName(resolve(directory, "package.json"))
+  const parent = dirname(directory)
+  return name === null && parent !== directory ? packageNameOf(parent) : name
 }
 
 /** True for a type-only import or export, declaration-wide or per specifier; a type is no component to shim. */

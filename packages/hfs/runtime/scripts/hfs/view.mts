@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { allowsFile } from './allows.mjs';
 import { openHfs } from './slots.mjs';
+import { fileCache } from '../lib/file-cache.mjs';
 import type { AllowsResult } from './allows.mjs';
 import type { OpenedHfs, ClassifiedPath, RepoView, RuleParams } from './slots.mjs';
 import type { Parsed } from './manifest-shape.mjs';
@@ -203,12 +204,11 @@ function packagesView(opened: OpenedHfs, repoRoot: string, side: 'be' | 'fe'): H
     const relative = rel(file);
     return slot !== undefined && ROOT_PACKAGE_SLOTS.has(slot) ? relative.split('/').slice(0, 2).join('/') : null;
   };
-  const contracts = new Map<string, PackageContract>();
+  const contracts = fileCache<PackageContract>();
   const packageContract = (file: string): PackageContract | null => {
     const dir = packageOf(file);
     if (dir === null) return null;
-    if (!contracts.has(dir)) contracts.set(dir, readPackageContract(repoRoot, dir));
-    return contracts.get(dir) as PackageContract;
+    return contracts.read(dir, () => [path.join(repoRoot, dir, 'package.json')], () => readPackageContract(repoRoot, dir));
   };
   return Object.freeze({
     repoRoot,

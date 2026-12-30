@@ -277,8 +277,17 @@ const pathOf = (doc: ReturnType<typeof parseDocument>, place: readonly string[],
     return [...place, variant]
 }
 
+/**
+ * Whether a measured figure left the written one behind: by more than the margin every figure already carries over its peaks (`safetyFactor`), either way.
+ * A figure that wobbles within it says nothing new, and a check of an unchanged tree rewrites nothing.
+ */
+const moved = (written: unknown, measured: number, margin: number): boolean => {
+    const held = budgetOf(written)
+    return held === undefined || measured > held * margin || measured * margin < held
+}
+
 /** Updates only the budget mapping, entry by entry: one that finds no place is named and costs no other its own. */
-export const memoryBlock = (doc: ReturnType<typeof parseDocument>, learned: readonly { job?: unknown; mb?: unknown }[]): Budgets => {
+export const memoryBlock = (doc: ReturnType<typeof parseDocument>, learned: readonly { job?: unknown; mb?: unknown }[], margin: number): Budgets => {
     let changed = false
     const skipped: string[] = []
     for (const row of learned) {
@@ -291,7 +300,7 @@ export const memoryBlock = (doc: ReturnType<typeof parseDocument>, learned: read
             continue
         }
         const path = pathOf(doc, place, variant)
-        if (doc.getIn(path) !== row.mb) {
+        if (moved(doc.getIn(path), Number(row.mb), margin)) {
             doc.setIn(path, row.mb)
             changed = true
         }
@@ -313,7 +322,7 @@ const projectRoot = (cwd: string): string | undefined => {
 const declarationOf = (root: string): string => join(root, ".starcistacks", "application-stacks.yaml")
 
 /** Publish learned budgets only at the end of an editable local check, and never from inside another run. Never rewrite other stack declarations. */
-export const syncBudgets = (cwd: string): void => {
+export const syncBudgets = (cwd: string, margin: number): void => {
     const root = process.env[parentKey] === undefined ? projectRoot(cwd) : undefined
     if (root === undefined) return
     const file = declarationOf(root)
@@ -327,7 +336,7 @@ export const syncBudgets = (cwd: string): void => {
         const project = projectIdFor(db, root)
         // The figure of a stopped smoke is a first estimate of this host, never a budget other checkouts seed from.
         const learned = db.prepare("SELECT job, mb FROM heavy_history WHERE project = ? AND partial IS NOT 1 ORDER BY job").all(project)
-        const { block, skipped } = memoryBlock(doc, learned)
+        const { block, skipped } = memoryBlock(doc, learned, margin)
         if (skipped.length > 0) process.stderr.write(`starci: ${field} of ${file} holds a number where these measured commands need names, so their figures are not written: ${skipped.join(", ")}\n`)
         if (!block) return
         const eol = text.includes("\r\n") ? "\r\n" : "\n"

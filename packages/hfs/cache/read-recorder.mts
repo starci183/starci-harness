@@ -235,7 +235,11 @@ function record(to: string): void {
       } catch (error) {
         if (asked !== null) probe(asked);
         else if (specifier.startsWith('@starci/')) packageEntry(from, specifier, true, error);
-        else if (!specifier.startsWith('node:') && !specifier.startsWith('#')) probe(path.join(from, 'node_modules', ...specifier.split('/').slice(0, specifier.startsWith('@') ? 2 : 1)));
+        else if (!specifier.startsWith('node:') && !specifier.startsWith('#')) {
+          // Node looked in the `node_modules` of every folder on the way up: the root's is the one that names what is missing.
+          const name = specifier.split('/').slice(0, specifier.startsWith('@') ? 2 : 1);
+          for (let at = from; ; at = path.dirname(at)) { probe(path.join(at, 'node_modules', ...name)); if (path.dirname(at) === at) break; }
+        }
         throw error;
       }
     },

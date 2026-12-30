@@ -2,16 +2,19 @@ import { existsSync, readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { setTimeout as sleep } from "node:timers/promises"
-import { captureTool } from "../../shared/exec.js"
-import type { ToolRun } from "../../shared/exec.js"
-import { startRelayed } from "../../shared/relay.js"
-import { skipsCi } from "../../shared/skip-ci.js"
+import { captureTool } from "../exec.js"
+import type { ToolRun } from "../exec.js"
+import { gitOutcome } from "../git.js"
+import { profileNameFor } from "./land-profile.js"
+import { SWITCH_FILES, switchOnIn } from "./owed-check.js"
+import { startRelayed } from "../relay.js"
+import { skipsCi } from "../skip-ci.js"
 import { ensureCiRun, judgingRuns, listCommitRuns, realCiRunDeps } from "./dev-ci-run.js"
 import type { CiRunDeps, CiRunFound, DevCiRun } from "./dev-ci-run.js"
-import { landPaths, writeJsonWhole, writeStatus } from "../../shared/lane/lane-state.js"
-import type { LaneStatus } from "../../shared/lane/lane-state.js"
-import { loadDevSettings } from "../../shared/config/machines.js"
-import type { DevCiVerdict } from "../../shared/check/ci.js"
+import { landPaths, writeJsonWhole, writeStatus } from "./lane-state.js"
+import type { LaneStatus } from "./lane-state.js"
+import { loadDevSettings } from "../config/machines.js"
+import type { DevCiVerdict } from "../check/ci.js"
 
 const RED = new Set(["failure", "timed_out", "startup_failure", "action_required"])
 
@@ -58,6 +61,8 @@ export interface CiWatchGiven {
     /** Give up after this long and write `pending` (default `ciWatch.minutes`, 45). */
     readonly limitMs: number
     readonly pollMs?: number
+    /** A commit nothing may have a run of: with none after three minutes the verdict is `skipped`, not red (land.unchecked of this computer). */
+    readonly mayStartNone?: boolean
     readonly notifySession?: string
     readonly say: (line: string) => void
 }
@@ -95,7 +100,7 @@ export const redBanner = (verdict: DevCiVerdict, lanes: readonly string[]): stri
 
 /**
  * Follows the runs of `sha` until they settle or `limitMs` passes, then writes the verdict (pending when the limit came first, unreadable when gh
- * could not answer the last time it was asked). A commit GitHub still has no run of after three minutes is red: nothing judges it, and waiting starts none. A red verdict is said loudly and sent to `notifySession` when one is set; a failed send is said, never
+ * could not answer the last time it was asked). A commit GitHub still has no run of after three minutes is red: nothing judges it, and waiting starts none; where `mayStartNone` it is skipped. A red verdict is said loudly and sent to `notifySession` when one is set; a failed send is said, never
  * thrown. Never touches dev.
  */
 export const watchDevCi = async (given: CiWatchGiven, deps: CiWatchDeps = realCiWatchDeps): Promise<DevCiVerdict> => {
@@ -112,7 +117,9 @@ export const watchDevCi = async (given: CiWatchGiven, deps: CiWatchDeps = realCi
         }
         if (verdict.state === "red" || verdict.state === "green" || verdict.state === "superseded") break
         if (verdict.state === "none" && deps.now() + pollMs > runBy) {
-            verdict = { ...verdict, state: "red", reason: "GitHub has no run of this commit, so nothing judged it: start ci.yml on its branch (gh workflow run ci.yml --ref <branch>)" }
+            verdict = given.mayStartNone === true
+                ? { ...verdict, state: "skipped", reason: "GitHub started no run of this commit, and land.unchecked asks for none" }
+                : { ...verdict, state: "red", reason: "GitHub has no run of this commit, so nothing judged it: start ci.yml on its branch (gh workflow run ci.yml --ref <branch>)" }
             break
         }
         if (deps.now() + pollMs > until) {
@@ -155,9 +162,9 @@ export const watcherScript = (dir: string, running: string = mainScript(), exist
 }
 
 /** The search never stops a landing: what GitHub or git did not answer is said, and the watcher asks again. */
-const findRun = async (root: string, sha: string, deps: CiRunDeps): Promise<CiRunFound> => {
+const findRun = async (root: string, sha: string, deps: CiRunDeps, dispatch: boolean): Promise<CiRunFound> => {
     try {
-        return await ensureCiRun(root, sha, deps)
+        return await ensureCiRun(root, sha, deps, dispatch)
     } catch (error) {
         return { state: "none", said: `its run could not be looked up (${error instanceof Error ? error.message : String(error)})` }
     }
@@ -166,7 +173,9 @@ const findRun = async (root: string, sha: string, deps: CiRunDeps): Promise<CiRu
 /**
  * Starts the watch of a landed sha detached (the relay), so the landing returns at once; its output goes to `<lanes>/_land-status/_dev-ci/<sha>.log`.
  * A failure to start is said, never thrown: the landing stands. A commit that says GitHub shall start no run (shared/skip-ci.ts) is not watched: its verdict is `skipped` at
- * once. Any other needs a run: the landing says which one it is, or starts it (dev-ci-run.ts), or says there is none, and then the watcher ends red.
+ * once, and so is one of a repository whose own switch lands before the full check (`land.unchecked` as the commit holds it): a landing starts no CI there and waits for
+ * none. With the switch of this computer alone nothing is started, and a run GitHub started by itself is followed. Any other needs a run: the landing says which one it
+ * is, or starts it (dev-ci-run.ts), or says there is none, and then the watcher ends red.
  */
 export const startDevCiWatch = async (root: string, dir: string, sha: string, lanes: readonly string[], say: (line: string) => void, seams: { readonly start: typeof startRelayed; readonly run: CiRunDeps } = { start: startRelayed, run: realCiRunDeps }): Promise<void> => {
     if (await skipsCi(root, sha)) {
@@ -174,7 +183,14 @@ export const startDevCiWatch = async (root: string, dir: string, sha: string, la
         say(`dev CI of ${sha.slice(0, 10)}: skipped by the commit itself, so nothing is watched`)
         return
     }
-    const found = await findRun(root, sha, seams.run)
+    const profile = profileNameFor(root, undefined)
+    if (await switchOnIn(root, profile, sha, gitOutcome)) {
+        const reason = `land.unchecked of ${SWITCH_FILES[profile]}: a landing starts no CI run`
+        writeDevCiVerdict(dir, lanes, { sha, state: "skipped", reason, runs: [], at: new Date().toISOString() })
+        say(`dev CI of ${sha.slice(0, 10)}: ${reason}, and none is watched`)
+        return
+    }
+    const found = await findRun(root, sha, seams.run, !loadDevSettings().land.unchecked)
     say(`dev CI of ${sha.slice(0, 10)}: ${found.said}`)
     if (found.state === "superseded") {
         writeDevCiVerdict(dir, lanes, { sha, state: "superseded", reason: found.said, runs: [], at: new Date().toISOString() })

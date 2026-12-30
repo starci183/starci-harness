@@ -1,7 +1,6 @@
 ask: What does slot fe.transport.client hold?
 data:
   order: 1840
-  renders: false
   profiles: [fe]
   path: "apps/<app>/src/modules/api/graphql/clients/"
   presence: optional

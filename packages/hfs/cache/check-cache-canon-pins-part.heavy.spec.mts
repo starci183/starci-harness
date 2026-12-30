@@ -38,7 +38,7 @@ const familiesBetween = (before: { root: string; hfsDir: string }, after: { root
 test('the pins are a part of their own that no family reads; the hfs part is the core of the source', (t) => {
   assert.deepEqual(familiesOfPart('hfs:canon-pins'), []);
   assert.deepEqual(familiesOfPart('pkg:@starci/hfs:canon-pins'), []);
-  assert.deepEqual(familiesOfPart('hfs'), ['uiaudit', 'sonar']);
+  assert.deepEqual(familiesOfPart('hfs'), ['sonar']);
   const one = app(t, { source: digest('1'), parts: { core: digest('c'), 'canon-pins': digest('a') } });
   const names = printed(one).parts.map((part) => part.name);
   assert.ok(names.includes('hfs') && names.includes('hfs:canon-pins') && names.includes('pkg:@starci/hfs') && names.includes('pkg:@starci/hfs:canon-pins'), names.join(', '));
@@ -53,18 +53,18 @@ test('a change of canon-pins alone leaves every family\'s fingerprint as it was;
   assert.deepEqual([...familiesBetween(before, pinsOnly).keys()], [], 'a Grammar-only release moves the whole digest and the pins part, and no family');
   assert.deepEqual(fingerprintDifferences(printed(before).parts, printed(pinsOnly).parts), ['hfs:canon-pins', 'pkg:@starci/hfs:canon-pins']);
   const rules = app(t, { source: digest('3'), parts: { core: digest('d'), 'canon-pins': digest('a') } });
-  assert.deepEqual([...familiesBetween(before, rules).keys()].sort(), ['lint', 'sonar', 'uiaudit']);
+  assert.deepEqual([...familiesBetween(before, rules).keys()].sort(), ['lint', 'sonar']);
   const both = app(t, { source: digest('4'), parts: { core: digest('d'), 'canon-pins': digest('b') } });
-  assert.deepEqual([...familiesBetween(before, both).keys()].sort(), ['lint', 'sonar', 'uiaudit']);
+  assert.deepEqual([...familiesBetween(before, both).keys()].sort(), ['lint', 'sonar']);
 });
 
 test('a build packed before the parts existed is keyed by its whole digest, as it was: any change re-runs the families that read the part', (t) => {
   const before = app(t, { source: digest('1') });
   const after = app(t, { source: digest('2') });
-  assert.deepEqual([...familiesBetween(before, after).keys()].sort(), ['lint', 'sonar', 'uiaudit']);
+  assert.deepEqual([...familiesBetween(before, after).keys()].sort(), ['lint', 'sonar']);
   assert.equal(printed(before).parts.some((part) => part.name.includes('canon-pins')), false);
   const mixed = app(t, { source: digest('1'), parts: { core: digest('c'), 'canon-pins': digest('a') } });
-  assert.deepEqual([...familiesBetween(before, mixed).keys()].sort(), ['lint', 'sonar', 'uiaudit'], 'a build with parts never matches one without: the cache is conservative across the change');
+  assert.deepEqual([...familiesBetween(before, mixed).keys()].sort(), ['lint', 'sonar'], 'a build with parts never matches one without: the cache is conservative across the change');
 });
 
 test('a manifest whose parts are unreadable, or that lacks the whole digest, is keyed by the whole digest', (t) => {

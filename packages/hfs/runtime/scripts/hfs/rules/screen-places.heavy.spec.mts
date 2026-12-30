@@ -17,7 +17,6 @@ import { auditBrief, nextCycle, nextRound, parseScreen, PLACES, SCREEN_SCHEMA, s
 import { parseYaml } from '../../../engine/yaml.mjs';
 import { recordTextProblems } from '../shape-yaml.mjs';
 import { kindOfFolder } from './gallery-shapes.mjs';
-import { uiAuditFindings } from '../../../../cache/uiaudit-family.mjs';
 import { bundledPresets } from '../../../../managed/index.mjs';
 import { nativeOrchestrate } from '../../../../test/fixtures/orchestrate.mts';
 import { main } from '../../../../src/main.mjs';
@@ -237,13 +236,11 @@ test('`starci app check` refuses a lost region in both environments, on the lane
   }
 });
 
-test('`app-gallery-missing` reports a schema 2 problem as SCREEN_INVALID, and a schema 1 file as needing schema 2; no other code speaks of places', (t) => {
-  const { root, base } = app(t, OLD);
+test('`app-gallery-invalid` reports a schema 2 problem as SCREEN_INVALID, and a schema 1 file as needing schema 2; no other code speaks of places', (t) => {
+  const { root } = app(t, OLD);
   const invalid = () => appGalleryFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true, all: [] }).filter((finding) => finding.code === 'HFS_APP_GALLERY_SCREEN_INVALID');
   assert.equal(invalid().length, 1);
   assert.match(String(invalid()[0]?.message), /needs schema: 2/u);
-  write(root, FEATURE, 'export const LeadPage = () => 1\n');
-  assert.deepEqual(uiAuditFindings({ repoRoot: root, changed: changedSince(root, base), base }).findings.map((finding) => finding.code).filter((code) => code === 'UI_PLACE_MISSING'), []);
   write(root, FILE, stringifyYaml(document([region('header', 'frame'), region('timeline', 'accordion')])));
   assert.match(String(invalid()[0]?.message), /answer is missing/u);
 });

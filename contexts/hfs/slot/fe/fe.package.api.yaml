@@ -1,7 +1,6 @@
 ask: What does slot fe.package.api hold?
 data:
   order: 1970
-  renders: false
   profiles: [fe]
   path: "packages/<family>-api/"
   presence: opt-in

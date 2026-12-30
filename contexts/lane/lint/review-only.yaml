@@ -3,6 +3,5 @@ rows:
   - { when: the pins of an app, then: "the harness gate does not compare them; the app check does, with the copy `@starci/hfs` bundles" }
   - { when: a published contract, then: whether an older copy of it is pinned (`be-contract-breaking`) }
   - { when: a published package, then: whether the change stands in its CHANGELOG }
-  - { when: a change of the interface, then: whether the gallery holds what it must (`app-gallery-missing`) }
   - { when: a folder a task touches, then: whether a concept covers it }
 held: [review]

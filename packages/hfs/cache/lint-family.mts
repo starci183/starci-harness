@@ -19,6 +19,7 @@ import { createRequire } from 'node:module';
 import type TypeScript from 'typescript';
 import { braceVariants, globExpression } from '../runtime/scripts/lib/glob.mjs';
 import { combineHashes, hashFile, hashText } from './hash.mjs';
+import { builtPackagesOf, builtPackagesOfSide } from './built-packages.mjs';
 import { AMBIENT, DeclaredPackages } from './declared-packages.mjs';
 import { NAME } from './module-names.mjs';
 import { installDifferences, installedEntries } from './installed-state.mjs';
@@ -521,8 +522,13 @@ const NOT_PUBLISHED: ReadonlySet<string> = new Set([...OUTPUTS].filter((name) =>
 /** The declaration Next writes beside an app, which names the type folder of whichever of `next build` and `next dev` ran last. */
 const NEXT_ENV = 'next-env.d.ts';
 
-/** The declarations the workspace packages of the app were built to, by content; no framework build output, which would differ before and after a build. */
-function builtDeclarations(root: string, locked: Readonly<Record<string, LockEntry>>): string {
+/**
+ * The declarations the workspace packages a lint of `side` reads were built to, by content; no framework build output, which would differ before and after a build, and none of
+ * a package only the other side reads: this lint does not build it, so what lies there is left from another run.
+ */
+function builtDeclarations(root: string, locked: Readonly<Record<string, LockEntry>>, paths: readonly string[], side: string): string {
+  const built = builtPackagesOf(root, paths), read = new Set(builtPackagesOfSide(root, paths, built, side));
+  const unread = new Set(built.filter((pkg) => !read.has(pkg)).map((pkg) => pkg.dir));
   const lines: string[] = [];
   const visit = (folder: string): void => {
     let entries: fs.Dirent[] = [];
@@ -532,7 +538,7 @@ function builtDeclarations(root: string, locked: Readonly<Record<string, LockEnt
       if (entry.isDirectory()) { if (!NOT_PUBLISHED.has(entry.name)) visit(at); } else if (/\.d\.[cm]?ts$/u.test(entry.name) && entry.name !== NEXT_ENV) lines.push(`${at}\0${hashFile(path.join(root, at)) ?? 'absent'}`);
     }
   };
-  for (const folder of new Set(Object.values(locked).flatMap((entry) => (entry.link === true && entry.resolved !== undefined ? [posix(entry.resolved)] : [])))) visit(folder);
+  for (const folder of new Set(Object.values(locked).flatMap((entry) => (entry.link === true && entry.resolved !== undefined ? [posix(entry.resolved)] : [])))) if (!unread.has(folder)) visit(folder);
   return hashText(lines.sort().join('\n'));
 }
 
@@ -685,7 +691,7 @@ export async function lintSide(input: LintSideInput, clean?: Map<string, string>
   // what a workspace package was built to stands beside its sources: git does not hold it, and the compiler reads it
   // the lockfile says what should be installed, npm's record what is: a raise that is pulled and not installed yet is judged on the old packages, and its verdicts stand under these
   const differing = installDifferences(session.root, locked), present = { ...locked, ...installedEntries(session.root) };
-  const installsKey = combineHashes({ ...Object.fromEntries(installed), '#built': builtDeclarations(session.root, locked), ...(differing?.length === 0 ? {} : { '#installed': hashText(differing?.join('\n') ?? 'npm left no record') }) });
+  const installsKey = combineHashes({ ...Object.fromEntries(installed), '#built': builtDeclarations(session.root, locked, session.index.paths, side), ...(differing?.length === 0 ? {} : { '#installed': hashText(differing?.join('\n') ?? 'npm left no record') }) });
   /** The folders with installs of their own, deepest first; an app file beside the side finds the root's. */
   const installFolders = [...new Set(Object.keys(present).filter((key) => key.includes('/node_modules/') && !key.startsWith('node_modules/')).map((key) => path.posix.relative(side, key.slice(0, key.indexOf('/node_modules/')))))].filter((folder) => folder !== '').sort((a, b) => b.length - a.length);
   const installsOf = (file: string): string | undefined => installFolders.find((folder) => file.startsWith(`${folder}/`)) ?? (file.startsWith('../') ? '..' : undefined);

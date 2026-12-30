@@ -27,8 +27,8 @@ test('no other name stands for them', () => {
 
 test('the gallery site is fe/gallery; no slot holds a record or a sample under a root gallery', () => {
   const slot = (file: string) => resolver.classifyPath(file);
-  for (const file of ['fe/gallery/package.json', 'fe/gallery/gallery.config.ts', 'fe/gallery/look.json', 'fe/gallery/shared/tasks.json', 'fe/gallery/routes.json', 'fe/gallery/package-lock.json']) assert.equal(slot(file).status, 'owned', file);
-  for (const file of ['gallery/shapes/blocks/One/shape.yaml', 'gallery/data/one.json', 'fe/gallery/vite.config.js']) assert.notEqual(slot(file).status, 'owned', file);
+  for (const file of ['fe/gallery/package.json', 'fe/gallery/gallery.config.ts', 'fe/gallery/look.json', 'fe/gallery/shared/tasks.json', 'fe/gallery/package-lock.json']) assert.equal(slot(file).status, 'owned', file);
+  for (const file of ['gallery/shapes/blocks/One/shape.yaml', 'gallery/data/one.json', 'fe/gallery/vite.config.js', 'fe/gallery/routes.json']) assert.notEqual(slot(file).status, 'owned', file);
   assert.ok(loadSlotManifest().slots.every((entry) => !String(entry.path).includes('gallery/shapes')));
 });
 

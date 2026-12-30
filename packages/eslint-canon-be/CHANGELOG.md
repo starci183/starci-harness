@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 3.28.41 - 2026-12-31
+
+- Fixed: what a rule keeps of another file is read again when that file changes, so a resident lint worker answers for the tree as it is.
+  App follow-up: none.
+
 ## 3.28.40 - 2026-12-30
 
 - Changed: The rules lie in folders by what they are for, each with its spec beside it, and the spec of one rule loads that rule alone. Rule names, levels and findings are as they were.

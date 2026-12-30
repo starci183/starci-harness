@@ -89,8 +89,8 @@ export const gitOutcome = async (cwd: string, args: readonly string[]): Promise<
  * conflicting files. The one merge-or-abort of the lane gate, the dev landing and batch landing; `options` go before the ref (a batch merges each lane
  * `--no-ff -m <message>`), none for the lane gate and the dev landing.
  */
-export const mergeOrAbort = async (root: string, ref: string, options: readonly string[] = []): Promise<{ readonly ok: true } | { readonly ok: false; readonly files: readonly string[]; readonly err: string }> => {
-    const merge = await gitOutcome(root, ["merge", "--no-edit", ...options, ref])
+export const mergeOrAbort = async (root: string, ref: string, options: readonly string[] = [], config: readonly string[] = []): Promise<{ readonly ok: true } | { readonly ok: false; readonly files: readonly string[]; readonly err: string }> => {
+    const merge = await gitOutcome(root, [...config, "merge", "--no-edit", ...options, ref])
     if (merge.ok) return { ok: true }
     const files = (await gitOutcome(root, ["diff", "--name-only", "--diff-filter=U"])).out.split("\n").filter((file) => file !== "")
     await gitOutcome(root, ["merge", "--abort"])

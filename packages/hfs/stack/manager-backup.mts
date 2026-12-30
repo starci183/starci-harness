@@ -1,6 +1,6 @@
 // manager-backup.mts - the database backup of a deploy whose database runs in the stack (database.target: stack): the dump is made ON the
 // manager from the database container (pg_dumpall roles, pg_dump schema and data, per-table row counts), tarred and encrypted with age to the
-// .sops.yaml recipients plus the server's own, and kept on the manager beside the volume backups (deploy.backup.dir, else /var/backups/<stack>/db).
+// .sops.yaml recipients plus the server's own, and kept on the manager beside the volume backups (deploy.backup.dir, else `backups` under the releases base, backup-folder.mts).
 // No plaintext leaves a root-private scratch directory that a trap removes, no database URL or password exists on the machine that runs the
 // deploy (the container reads its own POSTGRES_PASSWORD_FILE), and the receipt is written next to the archive. The archive stays on the manager;
 // copying it to another failure domain remains the owner's job. The four remote steps are the named operations of backup-ops.mts (db-dump,
@@ -10,12 +10,14 @@ import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { DB_IDENT } from '../db/postgres.mjs';
 import { RECEIPT_SCHEMA } from '../db/backup-receipt.mjs';
+import { backupBase, backupWords, dumpFailure, safeLine } from './backup-folder.mjs';
+import type { Where } from './backup-folder.mjs';
 import type { BackupReceipt } from './db-phases.mjs';
 import type { DeployConfig } from './config.mjs';
 import type { StackContext } from './context.mjs';
 import { AGE_HEADER, BACKUP_PARTS } from './backup-ops.mjs';
 import { failure, refusal } from './errors.mjs';
-import type { Runner } from './remote.mjs';
+import type { RemoteResult, Runner } from './remote.mjs';
 import { gateIsOn, gatedCommand, inlineCommand } from './ssh-gate.mjs';
 
 export { BACKUP_PARTS };
@@ -32,9 +34,8 @@ const RECIPIENT = /^age1[0-9a-z]{50,}$/u;
 const ARCHIVE = /^(\/[A-Za-z0-9._/-]+)\/([A-Za-z0-9_-]+-[0-9]{8}T[0-9]{9}Z)\.tar\.age$/u;
 
 /** The folder of the database backups on the manager. */
-export function backupFolder(config: Pick<DeployConfig, 'backup' | 'stack'>): string {
-  const base = config.backup?.dir ?? `/var/backups/${config.stack}`;
-  const dir = `${base}/db`;
+export function backupFolder(config: Where): string {
+  const dir = `${backupBase(config)}/db`;
   if (!BASE.test(dir) || dir.split('/').includes('..')) throw refusal('STACK_DEPLOY_BACKUP_DIR', `the backup folder ${dir} must be an absolute path without ..`);
   return dir;
 }
@@ -80,6 +81,17 @@ function summarize(text: string): { tables: number; rows: string } {
 }
 
 /**
+ * Why the dump failed: the cause the operation named (backup-folder.mts), else the step and its exit code; then the server's first stderr line
+ * when it can hold no secret. No other output of the manager is repeated.
+ */
+function dumpRefusal(result: RemoteResult, dir: string, env: string): string {
+  const { cause, user } = dumpFailure(result.stdout);
+  const told = cause && user ? backupWords(cause, { dir, user, env }) : `the dump on the manager into ${dir} ended with exit ${result.status}`;
+  const line = safeLine(result.stderr);
+  return line ? `${told}; the manager said: ${line}` : `${told}; other output withheld`;
+}
+
+/**
  * Dumps the database of `container` on the manager and writes the receipt beside the archive. Returns the receipt and what the manager measures on
  * the archive afterwards (a second reading, so the receipt is judged against the file, not against the script that wrote it).
  */
@@ -90,7 +102,7 @@ export async function managerBackup(ctx: Pick<StackContext, 'env'>, config: Depl
   const archive = `${dir}/${file}`;
   const receiptPath = `${dir}/${name}.receipt.json`;
   const dumped = run(backupCommand(ctx, 'db-dump', dumpArguments({ dir, name, container, url, recipients })));
-  if (dumped.status !== 0) throw failure('STACK_DEPLOY_BACKUP_FAILED', 'the dump on the manager failed; output withheld');
+  if (dumped.status !== 0) throw failure('STACK_DEPLOY_BACKUP_FAILED', dumpRefusal(dumped, dir, config.env));
   const [sha256 = '', bytes = '', ...rest] = dumped.stdout.split('\n');
   if (!/^[a-f0-9]{64}$/u.test(sha256.trim()) || !/^\d+$/u.test(bytes.trim())) throw failure('STACK_DEPLOY_BACKUP_FAILED', 'the dump on the manager printed no archive size or hash');
   const receipt = {
@@ -98,9 +110,9 @@ export async function managerBackup(ctx: Pick<StackContext, 'env'>, config: Depl
     parts: [...BACKUP_PARTS], rowcounts: summarize(rest.join('\n')), schemaOnly: false,
   };
   const written = run(backupCommand(ctx, 'db-receipt', [dir, name]), { input: `${Buffer.from(`${JSON.stringify(receipt, null, 2)}\n`).toString('base64')}\n` });
-  if (written.status !== 0) throw failure('STACK_DEPLOY_BACKUP_FAILED', 'the receipt could not be written on the manager');
+  if (written.status !== 0) throw failure('STACK_DEPLOY_BACKUP_FAILED', `the receipt could not be written in ${dir} on the manager (exit ${written.status}): check the free space and the rights of the deploy user there`);
   const measured = run(backupCommand(ctx, 'db-measure', [dir, name]));
-  if (measured.status !== 0) throw failure('STACK_DEPLOY_BACKUP_FAILED', 'the archive could not be measured on the manager');
+  if (measured.status !== 0) throw failure('STACK_DEPLOY_BACKUP_FAILED', `the archive in ${dir} could not be measured on the manager (exit ${measured.status})`);
   const reading = Object.fromEntries(measured.stdout.split('\n').map((line) => line.trim().split('=')).filter((pair) => pair.length === 2) as [string, string][]);
   const facts: ArchiveFacts = { exists: reading.exists === '1', size: Number(reading.bytes ?? 0), header: reading.header === '1', sha256: reading.sha256 ?? '' };
   return { receiptPath, receipt, archive, facts };

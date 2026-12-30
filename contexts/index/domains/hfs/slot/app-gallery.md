@@ -6,7 +6,6 @@
 - What does slot app.gallery-flows hold? `contexts/hfs/slot/app-gallery/app.gallery-flows.yaml`
 - What does slot app.gallery-lock hold? `contexts/hfs/slot/app-gallery/app.gallery-lock.yaml`
 - What does slot app.gallery-look hold? `contexts/hfs/slot/app-gallery/app.gallery-look.yaml`
-- What does slot app.gallery-routes hold? `contexts/hfs/slot/app-gallery/app.gallery-routes.yaml`
 - What does slot app.gallery-session hold? `contexts/hfs/slot/app-gallery/app.gallery-session.yaml`
 - What does slot app.gallery-shoot hold? `contexts/hfs/slot/app-gallery/app.gallery-shoot.yaml`
 - What does slot app.gallery-shots hold? `contexts/hfs/slot/app-gallery/app.gallery-shots.yaml`

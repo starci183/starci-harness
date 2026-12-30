@@ -32,7 +32,7 @@ const doubleOk = (v: Parsed) => isPlainObject(v) && /^[A-Za-z][A-Za-z0-9]*$/.tes
 const regexOk = (v: Parsed) => { try { return typeof v === 'string' && v.length > 0 && Boolean(new RegExp(v)); } catch { return false; } };
 const dbExtensionsOk = (value: Parsed) => Array.isArray(value) && value.every((name: Parsed) => typeof name === 'string' && name.length > 0) && new Set(value).size === value.length;
 const DB_PARAMS: Record<string, (value: Parsed) => boolean> = { extensions: dbExtensionsOk };
-/** True for an absent block or the gallery parameters of `app-gallery-missing`: the folder of a gallery of screens, the folder of the site, the dev script, a whole port offset, an exact Vite version, the pages folder below the app root and the pattern below the gallery folder that ignores them. */
+/** True for an absent block or the gallery parameters of `app-gallery-invalid`: the folder of a gallery of screens, the folder of the site, the dev script, a whole port offset, an exact Vite version, the pages folder below the app root and the pattern below the gallery folder that ignores them. */
 const GALLERY_KEYS = 'devScript,dir,ignoredShots,pages,portOffset,site,vite';
 export const galleryParamsOk = (gallery: Parsed) => gallery === undefined || (isPlainObject(gallery) && Object.keys(gallery).sort().join() === GALLERY_KEYS
   && [gallery.dir, gallery.site, gallery.devScript, gallery.pages, gallery.ignoredShots].every((value: Parsed) => typeof value === 'string' && value.length > 0 && !value.startsWith('/') && !value.split('/').includes('..'))

@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 9.22.35 - 2026-12-31
+
+- Fixed: what a rule keeps of another file is read again when that file changes, so a resident lint worker answers for the tree as it is.
+  App follow-up: Use @starci/eslint-grammar 0.64.27 or a later 0.64 patch.
+
 ## 9.22.34 - 2026-12-30
 
 - Changed: The rules lie in folders by what they are for, each with its spec beside it, and the spec of one rule loads that rule alone. What a rule reads in other files is noted by the one module of @starci/eslint-grammar, which this version requires at `~0.64.26`. Rule names, levels and findings are as they were.

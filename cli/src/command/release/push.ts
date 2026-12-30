@@ -31,8 +31,8 @@ const describeFindings = (findings: readonly SecretFinding[]): string =>
 /** Refuses a pushed range that adds secret material, judged on its diff and on the sealed files as they stand at head. */
 const assertNoSecretsAdded = async (root: string, head: string, previous: string | null): Promise<void> => {
     const range = previous === null ? [EMPTY_TREE, head] : [`${previous}..${head}`]
-    const files = nulPaths(await git(root, ["diff", "--name-only", "-z", "--diff-filter=AMR", ...range]))
-    const diff = await git(root, ["diff", "-U0", "--no-color", "--diff-filter=AMR", ...range])
+    const files = nulPaths(await git(root, ["diff", "--name-only", "-z", "--diff-filter=d", ...range]))
+    const diff = await git(root, ["diff", "-U0", "--no-color", "--diff-filter=d", ...range])
     const encrypted = new Map<string, string>()
     const shownFiles = await Promise.all(
         files

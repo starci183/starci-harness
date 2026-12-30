@@ -21,8 +21,6 @@ const PLANTED = `${SRC}/planted.ts`
 const ROADS = new Set(["declarations", "valueDeclaration", "getDeclarations", "declaration", "getDeclaration", "getSourceFile", "getSourceFiles", "resolveModuleName"])
 /** The caches a module may hold itself: none of them keeps anything the door handed out. */
 const OWN_CACHES = new Map([
-    ["lib/schema-values.ts", "CACHE"],
-    ["lib/subject-values.ts", "VALUE_OBJECTS"],
     ["testing/unit-spec.ts", "COMPILED"],
 ])
 

@@ -25,7 +25,6 @@ const OWN_CACHES = new Map([
     ["shared/fragment.ts", "analyses"],
     ["shared/owner-source.ts", "roots,origins"],
     ["shared/root-page.ts", "childrenProofs"],
-    ["surface/tokens.ts", "themeCache"],
 ])
 
 const config = ts.parseJsonConfigFileContent(

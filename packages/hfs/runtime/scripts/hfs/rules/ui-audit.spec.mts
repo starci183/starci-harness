@@ -1,37 +1,17 @@
-// proves: UI_AUDIT_MISSING
-// proves: UI_AUDIT_MISSING
-// proves: UI_AUDIT_STALE
-// proves: UI_AUDIT_STALE
-// proves: UI_AUDIT_SELF_REVIEW
-// proves: UI_AUDIT_SELF_REVIEW
-// proves: UI_AUDIT_ROUNDS_FEW
-// proves: UI_AUDIT_ROUNDS_FEW
-// proves: UI_AUDIT_OPEN
-// proves: UI_AUDIT_OPEN
-// proves: UI_AUDIT_NEEDS_OWNER
-// proves: UI_AUDIT_NEEDS_OWNER
-// proves: UI_AUDIT_CONSIDERED_EMPTY
-// proves: UI_AUDIT_CONSIDERED_EMPTY
 // proves: HFS_APP_GALLERY_SCREEN_INVALID
-// proves: HFS_APP_GALLERY_SCREEN_INVALID
-// The UI Audit gate (cache/uiaudit-family.mts, rules/screen-yaml.mts; contexts/media/screen-record/todo-list.yaml, train 188): a screen the diff touches carries a
-// screen.yaml audit whose first cycle passes (2 to 4 rounds of the ten lenses by an auditor who is not the builder, on the shots it records, with the options considered); that pass is its
-// baseline, and after it nothing about the audit (drift, later cycles) is a finding. A malformed audit block is HFS_APP_GALLERY_SCREEN_INVALID for every screen. An unchanged screen is
-// grandfathered; `test ui-audit` prepares the next round and records the baseline; `test ui-audit-close` opens the next cycle.
+// The UI audit of a screen (uiaudit/cli.mts, screen-yaml.mts; contexts/media/screen-record/run.yaml): `test ui-audit` prepares the next round and records the baseline, `test ui-audit-close`
+// opens the next cycle. It runs when somebody asks for it: no screen owes a record or an audit. A malformed audit block of a written screen.yaml is HFS_APP_GALLERY_SCREEN_INVALID.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { starterDeclaration } from '../../../../scaffold/app.mjs';
-import { changedSince } from './gallery-coupling.mjs';
 import { appGalleryFindings } from './gallery.mjs';
-import { CONTENT_LENSES, CORE_LENSES, isoInstant, LENS_MEANING, LENSES, parseScreen, stringifyYaml, judgeAudit } from '../screen-yaml.mjs';
-import { uiAuditFindings } from '../../../../cache/uiaudit-family.mjs';
+import { CONTENT_LENSES, CORE_LENSES, isoInstant, LENS_MEANING, LENSES, parseScreen, stringifyYaml } from '../screen-yaml.mjs';
 import { uiauditMain } from '../../../../uiaudit/cli.mjs';
 
 const PAGE = 'fe/apps/web/src/app/[locale]/(console)/customers/page.tsx';
@@ -58,8 +38,8 @@ const screen = (over: Record<string, unknown> = {}): string => stringifyYaml({
   audit: { builder: { agent: 'lane-a' }, auditor: { agent: 'lane-b' }, rounds: [round(1, { order: 'fixed' }), round(2)], escalate: null }, ...over,
 });
 
-/** An app with one screen (route /customers) committed with `yaml`; the base is that commit. */
-function app(t: TestContext, yaml: string | null): { root: string; base: string } {
+/** An app with one screen (route /customers) committed with `yaml`. */
+function app(t: TestContext, yaml: string | null): { root: string } {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-ui-audit-')));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   git(root, 'init', '-q', '-b', 'main');
@@ -72,94 +52,9 @@ function app(t: TestContext, yaml: string | null): { root: string; base: string 
   if (yaml !== null) write(root, `${FOLDER}/screen.yaml`, yaml);
   git(root, 'add', '-A');
   git(root, 'commit', '-q', '-m', 'one');
-  return { root, base: git(root, 'rev-parse', 'HEAD').trim() };
+  return { root };
 }
-/** An audit whose first cycle has not passed (round 2 still has a lens open): the gate still judges its shots and code. */
-const unpassed = { builder: { agent: 'lane-a' }, auditor: { agent: 'lane-b' }, rounds: [round(1, { order: 'open' }), round(2, { states: 'open' })], escalate: null };
-const touchSource = (root: string): void => write(root, FEATURE, 'export const CustomersPage = () => 1\n');
-/** The audit codes. */
-const codes = (root: string, base: string): string[] => uiAuditFindings({ repoRoot: root, changed: changedSince(root, base), base }).findings.map((finding) => String(finding.code));
 const io = (cwd: string) => { const out: string[] = []; const err: string[] = []; return { out, err, io: { cwd, stdout: (text: string) => out.push(text), stderr: (text: string) => err.push(text) } }; };
-
-test(`an unchanged screen is grandfathered, even with no audit`, (t) => {
-  const { root, base } = app(t, screen({ audit: null }));
-  assert.deepEqual(codes(root, base), []);
-  write(root, 'README.md', 'x');
-  assert.deepEqual(codes(root, base), []);
-});
-
-test(`a changed screen with no audit is UI_AUDIT_MISSING; one whose first cycle has not passed is stale on an old screen.yaml; one that passed once is never judged`, (t) => {
-  const bare = app(t, screen({ audit: null }));
-  touchSource(bare.root);
-  assert.deepEqual(codes(bare.root, bare.base), ['UI_AUDIT_MISSING']);
-  const first = app(t, screen({ audit: unpassed }));
-  touchSource(first.root);
-  assert.deepEqual(codes(first.root, first.base), ['UI_AUDIT_STALE', 'UI_AUDIT_OPEN']);
-  const passed = app(t, screen());
-  touchSource(passed.root);
-  assert.deepEqual(codes(passed.root, passed.base), [], 'the pass is the baseline: drift is evidence, not a finding');
-  write(passed.root, `${FOLDER}/1440.png`, 'drifted');
-  assert.deepEqual(codes(passed.root, passed.base), []);
-});
-
-test(`a catalog over the rule read budget (1 MiB) counts only for the screens that read a changed key`, (t) => {
-  const CATALOG = 'fe/apps/web/src/modules/i18n/messages/vi.json';
-  const catalog = (title: string, other: string): string => {
-    const pad = Object.fromEntries(Array.from({ length: 11000 }, (_, i) => [`k${String(i)}`, 'x'.repeat(100)]));
-    return `${JSON.stringify({ customers: { customersTitle: title }, approvals: { otherNote: other }, pad }, null, 2)}\n`;
-  };
-  const { root } = app(t, screen({ audit: unpassed }));
-  // the reach resolves imports with the app's own TypeScript: the fixture borrows this package's, linked (and unlinked before the folder goes)
-  const linked = path.join(root, 'node_modules', 'typescript');
-  fs.mkdirSync(path.dirname(linked), { recursive: true });
-  fs.symlinkSync(path.dirname(createRequire(import.meta.url).resolve('typescript/package.json')), linked, 'junction');
-  try {
-    write(root, '.gitignore', 'node_modules/\n');
-    write(root, CATALOG, catalog('Khách hàng', 'Ghi chú'));
-    write(root, FEATURE, 'import vi from "../../../modules/i18n/messages/vi.json"\nconst KEY = "customers.customersTitle"\nexport const CustomersPage = () => KEY.split(".").reduce((at: any, part) => at[part], vi)\n');
-    write(root, 'fe/apps/web/tsconfig.json', `${JSON.stringify({ compilerOptions: { resolveJsonModule: true, module: 'esnext', moduleResolution: 'bundler', jsx: 'preserve', baseUrl: '.', paths: { '@/*': ['./src/*'] } } })}\n`);
-    git(root, 'add', '-A');
-    git(root, 'commit', '-q', '-m', 'catalog');
-    const base = git(root, 'rev-parse', 'HEAD').trim();
-    assert.ok(fs.statSync(path.join(root, CATALOG)).size > 1024 * 1024);
-    write(root, CATALOG, catalog('Khách hàng', 'Ghi chú mới'));
-    assert.deepEqual(codes(root, base), [], 'a key the screen does not read');
-    write(root, CATALOG, catalog('Mọi khách hàng', 'Ghi chú mới'));
-    assert.deepEqual(codes(root, base), ['UI_AUDIT_STALE', 'UI_AUDIT_OPEN'], 'a key the screen reads');
-  } finally {
-    fs.unlinkSync(linked);
-  }
-});
-
-test(`shot hashes on disk must match the audited ones; a fresh checkout without PNGs is not judged`, (t) => {
-  const { root, base } = app(t, screen({ audit: unpassed }));
-  touchSource(root);
-  write(root, `${FOLDER}/screen.yaml`, screen({ summary: 'mới', audit: unpassed }));
-  write(root, `${FOLDER}/1440.png`, 'a');
-  write(root, `${FOLDER}/390.png`, 'b');
-  assert.deepEqual(codes(root, base), ['UI_AUDIT_OPEN']);
-  write(root, `${FOLDER}/390.png`, 'changed');
-  assert.deepEqual(codes(root, base), ['UI_AUDIT_STALE', 'UI_AUDIT_OPEN']);
-});
-
-test(`builder equal to auditor, fewer than two rounds, open lenses, the fourth round and an empty considered`, () => {
-  const facts = (over: Record<string, unknown>) => judgeAudit({ id: 'customers/list', value: JSON.parse(JSON.stringify({ ...(JSON.parse(JSON.stringify({ audit: null })) as object), ...over })) as Record<string, unknown>, disk: {}, unrecorded: false });
-  const base = { shots: { 1440: { sha256: sha('a') }, 390: { sha256: sha('b') } }, considered: [{ option: 'a', chosen: true, why: 'b' }] };
-  const audit = (rounds: unknown[], auditor = 'lane-b') => ({ builder: { agent: 'Lane-A' }, auditor: { agent: auditor }, rounds, escalate: null });
-  const codesOf = (over: Record<string, unknown>) => facts({ ...base, ...over }).map((finding) => finding.code);
-  assert.deepEqual(codesOf({ audit: audit([round(1), round(2)], ' lane-a ') }), ['UI_AUDIT_SELF_REVIEW']);
-  assert.deepEqual(codesOf({ audit: audit([round(1)]) }), ['UI_AUDIT_ROUNDS_FEW']);
-  assert.deepEqual(codesOf({ audit: audit([round(1), round(2, { states: 'open' })]) }), ['UI_AUDIT_OPEN']);
-  assert.deepEqual(codesOf({ audit: audit([round(1, { states: 'open' }), round(2, { states: 'open' }), round(3, { states: 'open' }), round(4, { states: 'open' })]) }), ['UI_AUDIT_NEEDS_OWNER']);
-  assert.deepEqual(codesOf({ audit: audit([round(1), round(2, { states: 'open' })]), considered: [] }), ['UI_AUDIT_OPEN', 'UI_AUDIT_CONSIDERED_EMPTY']);
-  // a malformed block is HFS_APP_GALLERY_SCREEN_INVALID (the gallery rule), not a finding of the gate
-  assert.deepEqual(codesOf({ audit: { ...audit([round(1), { n: 2, at: '2026-11-19T12:00:00Z', lenses: { order: { verdict: 'pass' } } }]) } }), []);
-  assert.deepEqual(codesOf({ audit: audit([round(1), round(2)]) }), []);
-  // passed once: a later round with a lens open, five rounds, a later cycle: none is judged
-  assert.deepEqual(codesOf({ audit: audit([round(1), round(2), round(3, { layout: 'open' })]) }), ['UI_AUDIT_OPEN'], 'no baseline recorded yet: the current rounds decide');
-  assert.deepEqual(codesOf({ audit: { ...audit([round(1), round(2), round(3, { layout: 'open' })]), baseline: { at: '2026-11-19T12:00:00Z', rounds: 2 } } }), []);
-  assert.deepEqual(codesOf({ audit: { ...audit([round(1, { layout: 'open' })]), baseline: { at: '2026-11-19T12:00:00Z', rounds: 2 } } }), []);
-});
 
 test(`the audit block is part of the screen.yaml schema; what the rounds found is not a schema problem`, () => {
   const doc = (audit: unknown) => parseScreen(screen({ audit }), 'customers/list');
@@ -182,9 +77,6 @@ test(`the three content lenses (business, hand-composed, tech-leak): a round car
   assert.deepEqual(doc([legacy(1), legacy(2)]), [], 'a round from before the content lenses stays valid');
   const partial = { n: 2, at: '2026-11-19T12:00:00Z', lenses: { ...legacy(2).lenses, business: { verdict: 'pass' } } };
   assert.match(doc([legacy(1), partial]).join('; '), /lenses\.hand-composed is missing/);
-  const judged = (rounds: unknown[]) => judgeAudit({ id: 'customers/list', value: { shots: { 1440: { sha256: sha('a') }, 390: { sha256: sha('b') } }, considered: [{ option: 'a', chosen: true, why: 'b' }], audit: { builder: { agent: 'Lane-A' }, auditor: { agent: 'lane-b' }, rounds, escalate: null } }, disk: {}, unrecorded: false }).map((finding) => finding.code);
-  assert.deepEqual(judged([round(1), round(2, { 'tech-leak': 'open' })]), ['UI_AUDIT_OPEN'], 'an open content lens keeps the first cycle open');
-  assert.deepEqual(judged([legacy(1), legacy(2)]), [], 'a legacy pass on the seven core lenses passes');
 });
 
 test(`screen.yaml questions (contexts/ui/words/business-first.yaml): optional, and when present the 2 or 3 owner questions as texts`, () => {
@@ -271,16 +163,14 @@ test(`ui-audit records the baseline the first time the rounds pass, and a new cy
   assert.match(fs.readFileSync(file, 'utf8'), /baseline:\n\s+at: .*\n\s+rounds: 2/);
 });
 
-test(`\`app-gallery-missing\` reads screen.yaml, flags an invalid one and the route coverage counts it`, (t) => {
+test(`\`app-gallery-invalid\` reads screen.yaml and flags an invalid one, and nothing else is owed`, (t) => {
   const { root } = app(t, screen({ title: '' }));
   const declared = JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8')) as { kind?: string };
   const found = appGalleryFindings({ repoRoot: root, repo: { ...declared, kind: 'app' } as never, isRoot: true, all: [] }).map((finding) => String(finding.code));
   assert.ok(found.includes('HFS_APP_GALLERY_SCREEN_INVALID'), found.join(','));
-  assert.ok(!found.includes('HFS_APP_GALLERY_ROUTE_MISSING'), 'screen.yaml route covers /customers');
   fs.rmSync(path.join(root, FOLDER, 'screen.yaml'));
-  write(root, `${FOLDER}/explain.md`, '---\ntitle: T\nroute: /customers\narea: customers\n---\n## Header\nVì sao: because\nLuật: l\nGrammar: `Page`\n');
-  const legacy = appGalleryFindings({ repoRoot: root, repo: { ...declared, kind: 'app' } as never, isRoot: true, all: [] }).map((finding) => String(finding.code));
-  assert.ok(!legacy.includes('HFS_APP_GALLERY_EXPLAIN_MISSING') && !legacy.includes('HFS_APP_GALLERY_ROUTE_MISSING'), legacy.join(','));
+  write(root, `${FOLDER}/1440.png`, 'x');
+  assert.deepEqual(appGalleryFindings({ repoRoot: root, repo: { ...declared, kind: 'app' } as never, isRoot: true, all: [] }), [], 'a shot with no record owes nothing');
 });
 
 test(`ui-audit records the shots and writes ten open lenses`, (t) => {

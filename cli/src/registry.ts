@@ -37,6 +37,7 @@ import { checkPinsVerb } from "./command/check/pins.js"
 import { checkShapePickVerb } from "./command/check/shape-pick.js"
 import { checkPublishShapeVerb } from "./command/check/publish-shape.js"
 import { checkEsmDistVerb } from "./command/check/esm-dist.js"
+import { checkJobVerb } from "./command/check/job.js"
 import { checkHeavySitesVerb } from "./command/check/heavy-sites.js"
 import { laneGcVerb } from "./command/lane/gc.js"
 import { testUatVerb } from "./command/test/uat.js"
@@ -104,6 +105,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     releasePublishVerb,
     releaseAffectedVerb,
     checkVerb,
+    checkJobVerb,
     releaseBackMergeVerb,
     releasePromoteVerb,
     appAddVerb,

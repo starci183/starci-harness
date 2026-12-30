@@ -75,35 +75,45 @@ export const testCommands = (split: TestSplit, dir: string, files: readonly stri
     return commands.map((names) => split.rest.replace(`"${String(split.specs)}"`, () => names))
 }
 
-/** A spec file that takes long: CI runs these on machines of their own (contexts/update/rule/proof.yaml). */
+/** A spec file that takes long (contexts/update/rule/proof.yaml). */
 const HEAVY = /\.heavy\.spec\.[cm]?[jt]s$/u
-/** The machines the heavy spec files of one package are dealt out to. */
-const HEAVY_JOBS = 4
+/** The machines the light spec files of one package are dealt out to, at most. */
+const LIGHT_PARTS = 3
+/** The light spec files a machine gets through in about a minute: a part with fewer is not worth a machine. */
+const LIGHT_PART_FILES = 100
+/** The machines the heavy spec files of one package are dealt out to, at most. */
+const HEAVY_PARTS = 4
 /** The runner that takes a group of the files and a part of it (packages/hfs/scripts/node-test.mts). */
 const DEALS = /\bnode-test\.mjs\s/u
 
-/** What CI runs of a package's specs: the command of its own job, empty for none, and that of each job of heavy ones. */
+/** What CI runs of a package's specs: the command of its own job, empty for none, and that of each further job, named `light 2/3` or `heavy 1/4`. */
 export interface CiTests {
     readonly test: string
-    readonly heavy: readonly { readonly shard: string; readonly test: string }[]
+    readonly parts: readonly { readonly part: string; readonly test: string }[]
 }
+
+/** The `of` parts of one group's command; a command that is the only light part takes the whole group. */
+const partsOf = (command: string, group: "light" | "heavy", of: number): CiTests["parts"] =>
+    Array.from({ length: of }, (_, at) => `${String(at + 1)}/${String(of)}`).map((shard) => ({ part: `${group} ${shard}`, test: group === "light" && of === 1 ? command : `${command} --shard ${shard}` }))
 
 /**
  * The commands of the spec files `moved` names, or of all of them when it is undefined. `specs` are the ones the tree holds. A step whose files have no verdict of their own,
- * or one npm runs something before or after, stays `npm test`. Pure.
+ * or one npm runs something before or after, stays `npm test`. The package's own job runs the first light part. Pure.
  */
 export const ciTests = (scripts: Readonly<Record<string, string>>, dir: string, specs: readonly string[] | "built" | undefined, moved: readonly string[] | undefined): CiTests => {
     const split = splitTest(scripts)
-    if (split?.specs === undefined || specs === undefined || specs === "built" || scripts.pretest !== undefined || scripts.posttest !== undefined) return { test: "npm test", heavy: [] }
+    if (split?.specs === undefined || specs === undefined || specs === "built" || scripts.pretest !== undefined || scripts.posttest !== undefined) return { test: "npm test", parts: [] }
     const files = moved ?? specs
-    const heavy = DEALS.test(split.rest) ? files.filter((file) => HEAVY.test(file)) : []
-    if (moved === undefined && heavy.length === 0) return { test: "npm test", heavy: [] }
+    const deals = DEALS.test(split.rest)
+    const heavy = deals ? files.filter((file) => HEAVY.test(file)) : []
     const light = files.filter((file) => !heavy.includes(file))
+    const lights = deals ? Math.min(LIGHT_PARTS, Math.floor(light.length / LIGHT_PART_FILES) || 1) : 1
+    if (moved === undefined && heavy.length === 0 && lights === 1) return { test: "npm test", parts: [] }
     const command = (some: readonly string[], group: string): string =>
         (moved === undefined ? `${split.rest} --group ${group}` : split.rest.replace(`"${String(split.specs)}"`, () => some.map((file) => `"${file.slice(dir.length + 1)}"`).join(" ")))
-    const jobs = Math.min(HEAVY_JOBS, heavy.length)
+    const [own, ...more] = light.length === 0 ? [] : partsOf(command(light, "light"), "light", lights)
     return {
-        test: light.length === 0 ? "" : command(light, "light"),
-        heavy: Array.from({ length: jobs }, (_, at) => `${String(at + 1)}/${String(jobs)}`).map((shard) => ({ shard, test: `${command(heavy, "heavy")} --shard ${shard}` })),
+        test: own?.test ?? "",
+        parts: [...more, ...partsOf(command(heavy, "heavy"), "heavy", Math.min(HEAVY_PARTS, heavy.length))],
     }
 }

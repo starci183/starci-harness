@@ -7,4 +7,4 @@
 - Does any check refuse code whose screen was not drawn first? `contexts/media/ui-change/no-design-gate.yaml`
 - What does each stage of a visible change leave behind? `contexts/media/ui-change/order.yaml`
 - What about the look of a screen waits for the owner? `contexts/media/ui-change/owner-word.yaml`
-- How is the whole gallery reviewed after a UI change? `contexts/media/ui-change/review.yaml`
+- How is a gallery of screens reviewed after a UI change, when somebody asks? `contexts/media/ui-change/review.yaml`

@@ -1,7 +1,6 @@
 ask: What does slot fe.hooks.socketio hold?
 data:
   order: 1770
-  renders: false
   profiles: [fe]
   # Realtime (fe-stack realtime, `code/fe/realtime/push-to-cache`): one socket.io-client singleton per namespace in sockets.ts and one side-effect
   # component that wires the listeners to redux and SWR.

@@ -435,12 +435,12 @@ test('ESLint lints a text as the file it stands for through a typed config (lint
 test('CI: a push to dev runs the reduced CI (sonar and codecov report, lint through the app check), main and a pull request into main the full gate', (t) => {
   const read = (yaml: string) => (file: string): string => { if (file === '../.starcistacks/application-stacks.yaml') return yaml; throw Object.assign(new Error('absent'), { code: 'ENOENT' }); };
   const dev = ciWorkflowCommands({ files: [], read: read(declaration('branches:\n  dev:\n    gates:\n      lint: report\n      sonar: report\n      codecov: report\n')) });
-  assert.equal(dev['pushProfileBranches'], '', 'the template names dev itself');
+  assert.equal(dev['pushWorkBranches'], '      - "dev"', 'a profile of dev adds no second entry');
   assert.match(dev['planBranchProfiles'] ?? '', /if \[\[ "\$EVENT" == push && "\$REF_TYPE" == branch \]\]; then\n {12}case "\$GITHUB_REF_NAME" in\n {14}"dev"\) sonar=report codecov=report note="branch profile dev: checks only; lint report, sonar report, codecov report/u);
   const none = ciWorkflowCommands({ files: [], read: read(declaration('')) });
-  assert.deepEqual([none['pushProfileBranches'], none['planBranchProfiles']], ['', '']);
+  assert.deepEqual([none['pushWorkBranches'], none['planBranchProfiles']], ['      - "dev"', '']);
   const refused = ciWorkflowCommands({ files: [], read: read(declaration('branches:\n  main:\n    gates:\n      lint: report\n')) });
-  assert.deepEqual([refused['pushProfileBranches'], refused['planBranchProfiles']], ['', ''], 'a refused profile renders nothing');
+  assert.deepEqual([refused['pushWorkBranches'], refused['planBranchProfiles']], ['      - "dev"', ''], 'a refused profile renders nothing');
   const source = { files: [], read: read(declaration(DEV)), quality: { ...qualityServices({}), sonar: { token: 'SONAR_TOKEN', hostVar: 'SONAR_HOST_URL' } }, stack: { images: [], passEnv: [], imageEnvironments: {}, environments: [], imageCache: 'gha' }, hasImage: () => true } as unknown as NonNullable<NonNullable<Parameters<typeof renderTargets>[2]>['source']>;
   const text = renderTargets({ ...structuredClone(APP) }, PRESETS, { source }).find((target) => target.path === '.github/workflows/ci.yml')?.content ?? '';
   const ci: Doc = parseWorkflow(text);
@@ -467,10 +467,37 @@ test('CI: a push to dev runs the reduced CI (sonar and codecov report, lint thro
   assert.match(triggers()[0]?.message ?? '', /ci\.yml may also name main, dev and the branches with a branch profile \(none declared\)/u);
 });
 
+test('CI: an app whose lanes land unchecked has no push of dev, and the rule tells one that still lists it', (t) => {
+  const UNCHECKED = 'land:\n  unchecked: true\nbranches:\n  dev:\n    gates:\n      lint: report\n';
+  const root = mkdtemp(t, 'starci-unchecked-ci-');
+  fs.mkdirSync(path.join(root, '.github', 'workflows'), { recursive: true });
+  fs.mkdirSync(path.join(root, '.starcistacks'));
+  const render = (yaml: string): string => {
+    const read = (file: string): string => { if (file === '../.starcistacks/application-stacks.yaml') return yaml; throw Object.assign(new Error('absent'), { code: 'ENOENT' }); };
+    const source = { files: [], read, quality: { ...qualityServices({}), sonar: { token: 'SONAR_TOKEN', hostVar: 'SONAR_HOST_URL' } }, stack: { images: [], passEnv: [], imageEnvironments: {}, environments: [], imageCache: 'gha' }, hasImage: () => true } as unknown as NonNullable<NonNullable<Parameters<typeof renderTargets>[2]>['source']>;
+    return renderTargets({ ...structuredClone(APP) }, PRESETS, { source }).find((target) => target.path === '.github/workflows/ci.yml')?.content ?? '';
+  };
+  const triggers = (declared: string, workflow: string): string[] => {
+    fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), declared);
+    fs.writeFileSync(path.join(root, '.github', 'workflows', 'ci.yml'), workflow);
+    return deployWorkflowFindings({ repoRoot: root, files: ['.github/workflows/ci.yml'], repo: { kind: 'app' }, isRoot: true }).filter((finding: Doc) => finding.code === 'HFS_APP_WORKFLOW_TRIGGER').map((finding: Doc) => finding.message);
+  };
+  const off = render(declaration('land:\n  unchecked: false\n'));
+  const on = render(declaration(UNCHECKED));
+  assert.deepEqual(parseWorkflow(off).on.push.branches, ['main', 'release/candidate-*', 'dev']);
+  assert.deepEqual(parseWorkflow(on).on.push.branches, ['main', 'release/candidate-*'], 'a profile of dev brings it back into no trigger');
+  assert.match(on, /# {3}dev {11}a push starts nothing \(land\.unchecked/u);
+  assert.deepEqual(triggers(declaration(UNCHECKED), on), []);
+  assert.deepEqual(triggers(declaration(''), off), []);
+  const told = triggers(declaration(UNCHECKED), off);
+  assert.equal(told.length, 1, told.join('\n'));
+  assert.match(told[0] ?? '', /take dev out of the push branches: the declaration has land\.unchecked: true/u);
+});
+
 test('CI: a push to a branch a pattern covers runs the reduced plan; the plan matches the pattern as a case glob after the named branches', () => {
   const read = (yaml: string) => (file: string): string => { if (file === '../.starcistacks/application-stacks.yaml') return yaml; throw Object.assign(new Error('absent'), { code: 'ENOENT' }); };
   const commands = ciWorkflowCommands({ files: [], read: read(declaration('branches:\n  "ui/*":\n    gates:\n      lint: report\n      sonar: report\n  dev:\n    gates:\n      lint: report\n')) });
-  assert.equal(commands['pushProfileBranches'], '      - "ui/*"');
+  assert.equal(commands['pushWorkBranches'], '      - "dev"\n      - "ui/*"');
   const plan = commands['planBranchProfiles'] ?? '';
   assert.ok(plan.indexOf('"dev") sonar=blocking') < plan.indexOf('"ui/"*) sonar=report'), plan);
   const script = `GITHUB_REF_NAME="$1"; sonar=blocking; case "$GITHUB_REF_NAME" in\n${plan.split('\n').filter((line) => /^\s+"/u.test(line)).join('\n')}\nesac; echo "$sonar"`;

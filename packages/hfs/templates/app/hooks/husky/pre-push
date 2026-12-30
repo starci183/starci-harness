@@ -13,6 +13,11 @@
 # whose every ref is dev or a lane branch, of an app declaring hfs.json deps.devAllowsLocalRegistry, may carry local-registry pins (dev only).
 set -e
 refs=$(cat)
+# A repository that lands before its full check (`land.unchecked`) has this `unjudged`: a push of `dev` is judged by nobody, the hook drops its line. Main, a tag and every
+# other ref are judged as always (contexts/lane/land/unchecked.yaml).
+if [ "{{devPush}}" = unjudged ]; then
+  refs=$(printf '%s\n' "$refs" | awk '$3 != "refs/heads/dev"')
+fi
 # Git hands the hook only the refs it is about to send: a push it rejects itself (non-fast-forward, a stale ref) reaches the hook with NO refs. There is nothing to judge then:
 # exit 0 runs no check, and git reports its own rejection.
 if [ -z "$(printf '%s' "$refs" | tr -d '[:space:]')" ]; then

@@ -148,7 +148,8 @@ const factsOf = (raw: unknown, runId: number): RunFacts => {
     return { id: runId, sha: text(raw.head_sha), status: text(raw.status), conclusion: text(raw.conclusion), path: text(raw.path), event: text(raw.event), url: text(raw.html_url) }
 }
 
-const jobsOf = async (read: GithubReader, runId: number): Promise<RunJob[]> => {
+/** The jobs of a run as they ended in its newest attempt, every page of them. */
+export const runJobs = async (read: GithubReader, runId: number): Promise<RunJob[]> => {
     const jobs: RunJob[] = []
     for (let page = 1; page <= MAX_PAGES; page += 1) {
         const raw = await read(`actions/runs/${String(runId)}/jobs?filter=latest&per_page=${String(PAGE_SIZE)}&page=${String(page)}`)
@@ -254,7 +255,7 @@ export const requireCiRun = async (read: GithubReader, sha: string, ciRun: strin
     const runId = Number(ciRun)
     const run = factsOf(await read(`actions/runs/${ciRun}`), runId)
     if (run.sha !== sha) return judgeRun(sha, run, [], standard)
-    return judgeRun(sha, run, await jobsOf(read, runId), standard)
+    return judgeRun(sha, run, await runJobs(read, runId), standard)
 }
 
 /**
@@ -272,7 +273,7 @@ export const findCiRun = async (read: GithubReader, sha: string, standard: Requi
     const reasons: string[] = []
     for (const candidate of runs.filter((each) => each.sha === sha && each.path === CI_WORKFLOW_PATH && EVIDENCE_EVENTS.includes(each.event))) {
         try {
-            return judgeRun(sha, candidate, await jobsOf(read, candidate.id), standard)
+            return judgeRun(sha, candidate, await runJobs(read, candidate.id), standard)
         } catch (error: unknown) {
             if (!(error instanceof Refusal) || error.code !== "CI_NOT_GREEN") throw error
             reasons.push(error.message)

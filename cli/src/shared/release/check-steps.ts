@@ -31,6 +31,8 @@ export interface StepOptions {
     readonly specs?: readonly string[] | undefined
     /** The scripts of the folder. */
     readonly scripts?: Readonly<Record<string, string>> | undefined
+    /** The command of the part of a package's spec files this machine takes; it runs instead of all of them, and of `specs`. */
+    readonly part?: string | undefined
 }
 
 /** The seam a spec replaces: runs one step in the repository `root`. */
@@ -70,7 +72,7 @@ export const tsSpecifierDeclarations = (folder: string): string[] => {
 }
 
 /** The real steps: npm in the folder under the heavy-command governor; the CLI's tests over its build, as CI's harness job runs them. */
-export const runStep: StepRunner = async (root, step, { notes, specs, scripts } = {}) => {
+export const runStep: StepRunner = async (root, step, { notes, specs, scripts, part } = {}) => {
     const folder = join(root, step.dir)
     try {
         if (step.kind === "install") {
@@ -89,6 +91,7 @@ export const runStep: StepRunner = async (root, step, { notes, specs, scripts } 
             return { ok: run.exitCode === 0, output: tail(run.stdout, run.stderr) }
         }
         if (step.kind === "test") {
+            if (part !== undefined) return await npmStep(root, step.dir, "test", "test", notes, ["npm", "exec", "-c", part])
             const split = scripts === undefined ? undefined : splitTest(scripts)
             // The parts of `npm test` that are steps of the gate have run as such: what is left runs as npm runs a script.
             if (split === undefined) return await npmStep(root, step.dir, "test", "test", notes)

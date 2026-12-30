@@ -5,7 +5,7 @@
 // the database step) takes the lockfile closure of the manifests it builds from.
 import fs from 'node:fs';
 import path from 'node:path';
-import { lockEntries, lockPackageName, packageDigests, sourceOf } from './fingerprint.mjs';
+import { lockEntries, lockPackageName, packageDigests, platformOwners, sourceOf } from './fingerprint.mjs';
 import { combineHashes, hashFile } from './hash.mjs';
 import { contentDigestOf } from './package-content.mjs';
 import { READS_SHAPE, type CacheRecord, type CheckSession, type JsonValue } from './types.mjs';
@@ -33,9 +33,10 @@ export function installOf(relative: string): string | null {
  * The reads of a tool from the absolute paths it reported: each path under `node_modules` stands for its package's install, any other path inside the app for
  * itself unless `covered` (the files the result's own key already holds). A path outside the app and outside any install is the harness's own code or a linked package,
  * which the fingerprint covers (a linked `@starci` package has no portable fingerprint). A package outside the app (a node_modules that is a link to another tree's
- * install) is in no lockfile of this app: the reads are unknown (null) and the result is judged, never kept.
+ * install) is in no lockfile of this app: the reads are unknown (null) and the result is judged, never kept. A build of a package for this computer's platform stands as the
+ * package it was built for (`owners`, platformOwners of the lockfile).
  */
-export function readsOfPaths(root: string, paths: Iterable<string>, covered: (file: string) => boolean = () => false, traceEntries = false): ToolReads | null {
+export function readsOfPaths(root: string, paths: Iterable<string>, covered: (file: string) => boolean = () => false, traceEntries = false, owners = platformOwners(lockEntries(root))): ToolReads | null {
   const packages = new Set<string>();
   const files = new Set<string>();
   const entries = new Map<string, Set<string>>();
@@ -48,6 +49,11 @@ export function readsOfPaths(root: string, paths: Iterable<string>, covered: (fi
     const install = installOf(relative);
     if (install === null) {
       if (!covered(relative)) files.add(relative);
+      continue;
+    }
+    const built = owners.get(lockPackageName(install) ?? install);
+    if (built !== undefined) {
+      for (const name of built) packages.add(`node_modules/${name}`);
       continue;
     }
     packages.add(install);

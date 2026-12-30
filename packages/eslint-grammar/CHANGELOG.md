@@ -2,6 +2,17 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.64.27 - 2026-12-31
+
+- Look: unchanged in both families at every width and in both modes.
+  App follow-up: none.
+
+- Added: none.
+  App follow-up: none.
+
+- Fixed: the theme tokens a rule reads are read again when the stylesheet changes, so a resident lint worker no longer passes a removed token or refuses a new one.
+  App follow-up: none.
+
 ## 0.64.26 - 2026-12-30
 
 - Look: unchanged in both families at every width and in both modes.

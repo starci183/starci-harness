@@ -9,6 +9,8 @@ import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { autoRelease, failureFile, releaseAfterGreen, releaseLock, releaseTag } from "../../shared/lane/auto-release.js"
 import type { AutoReleaseDeps, ReleaseFailure } from "../../shared/lane/auto-release.js"
+import { prepareMain } from "./prepare-main.js"
+import type { PrepareDeps } from "./prepare-main.js"
 
 const DEV = "b".repeat(40)
 
@@ -99,4 +101,56 @@ void test("after a green dev the watcher's release step says what happened and n
     await releaseAfterGreen(harness, "/lanes", DEV, (line) => quiet.push(line), deps)
     assert.deepEqual(quiet, [])
     assert.deepEqual(log, [])
+})
+
+const OWING = `${"c".repeat(40)} ${"d".repeat(40)}\nland lane a onto dev\n\nFull-check: owed (land.unchecked)\n`
+
+/** `fakeDeps` with the CI and the full check of preparing main: dev owes it when `owed`, and the settlement moves dev to `tip`. */
+const prepareDeps = (given: { readonly owed?: boolean; readonly ci?: boolean; readonly check?: string }) => {
+    const base = fakeDeps({})
+    const tip = "e".repeat(40)
+    let dev = DEV
+    const deps: PrepareDeps = {
+        ...base.deps,
+        git: (cwd, args) => {
+            if (args[0] === "rev-parse" && args[1] === "origin/dev") return Promise.resolve({ ok: true, out: dev, err: "" })
+            if (args[0] === "log") return Promise.resolve({ ok: true, out: given.owed === true && dev === DEV ? OWING : "", err: "" })
+            return base.deps.git(cwd, args)
+        },
+        ci: (_repo, _lanes, sha) => {
+            base.log.push(`ci ${sha.slice(0, 4)}`)
+            return Promise.resolve({ green: given.ci ?? true, said: "said" })
+        },
+        settle: (_repo, sha) => {
+            base.log.push(`full check ${sha.slice(0, 4)}`)
+            if (given.check !== undefined) return Promise.resolve({ step: given.check, run: { exitCode: 1, timedOut: false, stdout: "", stderr: "HFS_GATE_RED secrets" } })
+            dev = tip
+            return Promise.resolve({ tip })
+        },
+    }
+    return { ...base, deps }
+}
+
+const steps = (log: readonly string[]): string[] => log.filter((line) => /^(?:ci|full check|release) /u.test(line))
+
+void test("preparing main follows the CI of dev, runs the full check dev owes, and releases the commit that settled it", async () => {
+    const owing = prepareDeps({ owed: true })
+    assert.equal((await prepareMain({ repo: "/apps/nivoos", lanes: "/lanes", execute: true }, owing.deps)).state, "released")
+    assert.deepEqual(steps(owing.log), ["ci bbbb", "full check bbbb", "release eeee"])
+    const clear = prepareDeps({})
+    assert.equal((await prepareMain({ repo: "/apps/nivoos", lanes: "/lanes", execute: true }, clear.deps)).state, "released")
+    assert.deepEqual(steps(clear.log), ["ci bbbb", "release bbbb"])
+})
+
+void test("preparing main releases nothing on a red CI or a red full check, and does nothing when dry", async () => {
+    const red = prepareDeps({ owed: true, ci: false })
+    await assert.rejects(prepareMain({ repo: "/apps/nivoos", lanes: "/lanes", execute: true }, red.deps), (error: { code?: string }) => error.code === "APP_RELEASE_AUTO_CI")
+    assert.deepEqual(steps(red.log), ["ci bbbb"])
+    const failing = prepareDeps({ owed: true, check: "starci app check --env prod" })
+    await assert.rejects(prepareMain({ repo: "/apps/nivoos", lanes: "/lanes", execute: true }, failing.deps), (error: { code?: string }) => error.code === "APP_RELEASE_AUTO_RED")
+    assert.deepEqual(steps(failing.log), ["ci bbbb", "full check bbbb"])
+    assert.deepEqual(failing.records.map((record) => record.step), ["starci app check --env prod"])
+    const dry = prepareDeps({ owed: true })
+    assert.equal((await prepareMain({ repo: "/apps/nivoos", lanes: "/lanes", execute: false }, dry.deps)).state, "would-release")
+    assert.deepEqual(steps(dry.log), [])
 })
