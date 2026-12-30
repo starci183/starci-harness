@@ -2,6 +2,23 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.88 - 2026-12-31
+
+- Changed: a landing on dev with `land.unchecked` on, in the repository or in this computer's settings, runs no check, no secret scan and no git hook, and starts no CI. The full check runs when main is prepared.
+  App follow-up: to land that way, declare `land: { unchecked: true }` in the stack declaration.
+
+- Added: `app auto-release --prepare-main` starts or follows the CI of dev's tip, runs the full check dev owes, settles it and releases.
+  App follow-up: none.
+
+- Changed: one run of CI judges a commit of the harness for main: `check job` is the part one CI job takes, `check --release --ci-run` and `release promote --ci-run` take its records and run only what they leave unproven, and publish takes its tarballs.
+  App follow-up: none; the harness's own check records are judged again once.
+
+- Changed: rules and flows ask for a screen record or a draft only when somebody wants the page drawn or reviewed.
+  App follow-up: none.
+
+- Fixed: a check writes a measured memory figure only when it moved by a margin that matters, and `lane remove` refuses a worktree a process still works in.
+  App follow-up: none.
+
 ## 1.0.87 - 2026-12-30
 
 - Changed: the CLI requires @starci/hfs@6.18.133, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).

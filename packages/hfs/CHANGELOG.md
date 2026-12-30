@@ -2,6 +2,26 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.134 - 2026-12-31
+
+- Changed: the gallery and its shape records are optional. A front end without a gallery, and a block, page, layout, overlay or route without a record, is no finding; a record that exists is judged as before. The `uiaudit` gate of the app check and its reminders are gone, and a new app gets no gallery site (contexts/media/gallery/adopt.yaml says how to ask for one).
+  App follow-up: delete `gallery/routes.json` and `fe/gallery/routes.json`; take `uiaudit` out of `gates` and `branchProfiles` of the stack declaration.
+
+- Changed: with `land.unchecked: true` in the stack declaration, the managed `ci.yml` has no push of `dev`, `cache-verify.yml` has no night run of `dev`, and the pre-push hook judges nothing on a push of `dev`. `main`, tags and releases are judged as before.
+  App follow-up: an app with that switch takes the three managed files the app check shows.
+
+- Fixed: a check record holds what the commit and its lockfile say, never how node_modules was installed or whether a dist was built, so a release in a fresh worktree no longer stops with RELEASE_TREE_DIRTY.
+  App follow-up: none; the records that moved are judged again once.
+
+- Fixed: a record names only the parts of the stack declaration its rule reads, so a measured memory figure makes none stale; a cache of a lint worker reads a changed file again; the text output of the check names the file and line of a lint finding.
+  App follow-up: none.
+
+- Fixed: a failed database backup names the folder or step, the user and what mends it, and `stack prepare` and `doctor` try the backup folders and look for `age` before a deploy. The default backup folder is `backups` under the releases base, which the deploy user owns (it was `/var/backups/<stack>`).
+  App follow-up: none when `deploy.backup.dir` is declared. A unit on the old default finds new archives under `/srv/<stack>/backups`; those in `/var/backups/<stack>` stay and are no longer pruned. A CI key behind the SSH gate gets the named causes once the gate is installed again (`starci app stack ci-key --print-gate`).
+
+- Changed: the spec run of the package ends a spec process that does not end and names it (SPEC_HUNG); its light spec files run in parts too.
+  App follow-up: none.
+
 ## 6.18.133 - 2026-12-30
 
 - Changed: Each spec of the package lies beside the code it guards, its fixtures under `test/`, and the ones that take long are `*.heavy.spec.mts`. The spec runner takes one group of them (`--group`) and one part (`--shard`). The published package ships no spec, no fixture and no script of its own.

@@ -1,6 +1,6 @@
 {
   "name": "@starci/eslint-canon-fe",
-  "version": "9.22.34",
+  "version": "9.22.35",
   "description": "Universal front-end lint laws for TypeScript and Next.js, independent of the selected Grammar family.",
   "type": "module",
   "license": "MIT",
@@ -51,8 +51,8 @@
     "node": ">=22.13.0"
   },
   "peerDependencies": {
-    "@starci/eslint-grammar": "~0.64.26",
-    "@starci/hfs": "~6.18.132",
+    "@starci/eslint-grammar": "~0.64.27",
+    "@starci/hfs": "~6.18.134",
     "eslint": ">=10",
     "eslint-plugin-react-hooks": ">=7",
     "typescript": ">=5.9"
