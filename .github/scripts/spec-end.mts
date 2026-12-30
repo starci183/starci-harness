@@ -5,8 +5,9 @@
 //   - a test registered after an `await` at the top of its file, under `--test-force-exit`: the process ends before it is known (SPEC_ENDED_EARLY);
 //   - a file without a test, which node passes (SPEC_ENDED_EARLY);
 //   - every test after a call that ended the process with code 0, in a test or in the code it runs (SPEC_ENDED_EARLY).
-// A runner that is a process of its own (packages/hfs/scripts/node-test.mts) names a file in STARCI_SPEC_ENDS: each spec process writes the path of its spec to
-// it at its end, and the runner compares them with the files it was given.
+// A runner that is a process of its own (packages/hfs/scripts/node-test.mts) names a ledger in STARCI_SPEC_ENDS: each spec process writes to it a line at its
+// start and one at its end, each with its process id, the path of its spec and the time. The runner compares the ends with the files it was given, and watches
+// for a process that does not end (packages/hfs/scripts/spec-watch.mts).
 import { appendFileSync, realpathSync, writeSync } from "node:fs"
 import { registerHooks } from "node:module"
 import { after, beforeEach } from "node:test"
@@ -41,7 +42,13 @@ const say = (file: string, why: string): void => {
 
 /** In a spec process: what is wrong with the way it ends; nothing of a process that fails already, which node reports by itself. */
 const judgeSpec = (file: string): void => {
-    const url = pathToFileURL(realpathSync(file)).href
+    const real = realpathSync(file)
+    const url = pathToFileURL(real).href
+    const tell = (at: "start" | "end"): void => {
+        const ledger = process.env[LEDGER]
+        if (ledger !== undefined) appendFileSync(ledger, `${JSON.stringify({ at, pid: process.pid, file: real, time: Date.now() })}\n`)
+    }
+    tell("start")
     let finished = false
     // The last line of the spec file says that everything above it, each top-level `await` included, has run.
     registerHooks({
@@ -80,8 +87,7 @@ const judgeSpec = (file: string): void => {
         if (code === 0 && Reflect.get(globalThis, READ) !== true) say(file, "the process ended before the file was read to its end, so a test after a top-level `await` never ran: register every test before the first one, or put the await into a test")
         else if (code === 0 && !finished) say(file, "a test, or the code it runs, ended the process with code 0, so the tests after it never ran: run that code in a child process")
         if (pipes.some((pipe) => pipe.writeQueueSize > 0)) say(file, "its last results did not reach the run")
-        const ledger = process.env[LEDGER]
-        if (ledger !== undefined) appendFileSync(ledger, `${realpathSync(file)}\n`)
+        tell("end")
     })
 }
 

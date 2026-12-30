@@ -10,14 +10,16 @@
 // running). Without them `node --test` waits for such a process for ever.
 // A process ended that way must not lose the last tests of its file: spec-end.mts, which spec-temp.mts loads, writes the results at once and turns a file that ended early
 // red, and a file this run was given that never came to its end is red here (SPEC_NOT_ENDED), whatever node itself says of the run.
-// `--group light|heavy` takes one of the two groups of the files the patterns name and `--shard 2/4` one part of that (shard.mts): CI runs the parts on machines of their own.
+// A spec process that does not end is named and ended while the run goes on, and the run is red (SPEC_HUNG, spec-watch.mts).
+// `--group light|heavy` takes one of the two groups of the files the patterns name and `--shard 2/4` one part of that (shard.mts): CI runs the parts of each group on machines of their own.
 // The run has one temporary folder of its own, removed when it ends (.github/scripts/spec-temp.mts).
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { existsSync, globSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { groupOf, parseShard, shardOf } from './shard.mjs';
+import { limitsOf, recordsOf, watchSpecs } from './spec-watch.mjs';
 import { withoutGitLocalEnv } from '../runtime/scripts/lib/git.mjs';
 
 const workers = Number(process.env.STARCI_TEST_WORKERS);
@@ -33,7 +35,7 @@ if (values.group !== undefined && values.group !== 'light' && values.group !== '
 /** The files a pattern names; what a package installs and what it renders into an app hold no spec of its own. */
 const named = positionals.flatMap((pattern) => globSync(pattern.replaceAll('\\', '/'), { exclude: (name) => name === 'node_modules' || name === 'templates' })).map((file) => file.replaceAll('\\', '/'));
 const group = values.group === undefined ? named : groupOf(named, values.group);
-/** What each heavy file took in CI; only a part of them needs it. */
+/** What each heavy file took in CI. A light file has no entry, so light ones are dealt out evenly. */
 const seconds = (): Record<string, number> => JSON.parse(readFileSync(new URL('../test/heavy-seconds.json', import.meta.url), 'utf8')) as Record<string, number>;
 const chosen = typeof values.shard === 'string' ? shardOf(group, seconds(), parseShard(values.shard)) : group;
 const asked = [...tokens.flatMap((token) => (token.kind === 'option' && token.name !== 'group' && token.name !== 'shard' ? [token.rawName + (token.value === undefined ? '' : `=${token.value}`)] : [])), ...(chosen.length === named.length ? positionals : chosen)];
@@ -44,10 +46,17 @@ if (chosen.length === 0) {
 }
 const folder = mkdtempSync(path.join(tmpdir(), 'spec-ends-'));
 const ends = path.join(folder, 'ends');
-const run = spawnSync(process.execPath, ['--import', new URL('../../../.github/scripts/spec-temp.mts', import.meta.url).href, '--test', `--test-timeout=${String(timeout)}`, '--test-force-exit', ...concurrency, ...asked], { stdio: 'inherit', env: { ...env, STARCI_SPEC_ENDS: ends } });
-const ended = new Set(existsSync(ends) ? readFileSync(ends, 'utf8').split('\n') : []);
+const run = spawn(process.execPath, ['--import', new URL('../../../.github/scripts/spec-temp.mts', import.meta.url).href, '--test', `--test-timeout=${String(timeout)}`, '--test-force-exit', ...concurrency, ...asked], { stdio: 'inherit', env: { ...env, STARCI_SPEC_ENDS: ends } });
+// A run that could not start has no process to watch and ends red.
+const watch = run.pid === undefined ? undefined : watchSpecs(ends, run.pid, limitsOf(process.env));
+const status = await new Promise<number | null>((resolve) => {
+  run.once('error', () => resolve(null));
+  run.once('exit', resolve);
+});
+const hung = watch?.stop() ?? 0;
+const ended = new Set(recordsOf(existsSync(ends) ? readFileSync(ends, 'utf8') : '').flatMap((record) => (record.ended === undefined ? [] : [record.file])));
 rmSync(folder, { recursive: true, force: true });
 const files = chosen.map((file) => realpathSync(file));
 const lost = files.filter((file) => !ended.has(file));
 for (const file of lost) process.stderr.write(`SPEC_NOT_ENDED ${file}: the run has no word from the end of this file, so what it reports of it may be incomplete\n`);
-process.exit(run.status !== 0 ? (run.status ?? 1) : Number(lost.length > 0));
+process.exit(status !== 0 ? (status ?? 1) : Number(lost.length > 0 || hung > 0));
