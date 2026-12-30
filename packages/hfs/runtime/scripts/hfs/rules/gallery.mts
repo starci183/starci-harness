@@ -20,6 +20,7 @@ import { declaredBasePort, galleryParams, galleryPort } from '../gallery.mjs';
 import type { GalleryParams } from '../gallery.mjs';
 import { flowList, linkTargets, missingFrontMatter, SHOT_FILES } from '../gallery-explain.mjs';
 import { excludedKeys, feRoutes, resolveScreenRoute, routeExclusions, staleExclusions, type FeRoute } from '../gallery-routes.mjs';
+import { pageAddressesOf } from '../shape-yaml.mjs';
 import { shapeFindings, shapeRecords } from './gallery-shapes.mjs';
 import { designFindings } from './gallery-design.mjs';
 import { parseScreen, screenSource, SCREEN_FILE, SCREEN_SCHEMA } from '../screen-yaml.mjs';
@@ -129,12 +130,13 @@ function routeFindings(repoRoot: string, params: GalleryParams, screens: readonl
   if (stale.length > 0) findings.push(found('HFS_APP_GALLERY_LINKS', file, `${file} excludes ${named(stale.map((entry) => entry.route))}, which ${stale.length === 1 ? 'is' : 'are'} no route of the front end: drop the entr${stale.length === 1 ? 'y' : 'ies'} (contexts/media/gallery/route-exclusion.yaml)`));
   const excluded = excludedKeys(exclusions, routes);
   const { keys: covered, ambiguous } = screenRouteKeys(repoRoot, params, screens, routes);
-  // a page record covers the route its `at` names; the app is the one it stands in (contexts/media/shape/record.yaml)
+  // a page record covers every route it says it is seen at, its views and single shapes too; the app is the one it stands in (contexts/media/shape/record.yaml)
   for (const { id, kind, app, file: record, doc } of shapeRecords(repoRoot, params)) {
-    if (kind !== 'page' || doc === null || typeof doc['at'] !== 'string') continue;
-    const resolved = resolveScreenRoute(routes, { route: doc['at'], ...(app === null ? {} : { app }) });
-    if (resolved.key !== null) covered.add(resolved.key);
-    if (resolved.ambiguous.length > 0) ambiguous.push({ id, file: record, apps: resolved.ambiguous, route: doc['at'] });
+    for (const at of doc === null ? [] : pageAddressesOf(doc, kind)) {
+      const resolved = resolveScreenRoute(routes, { route: at, ...(app === null ? {} : { app }) });
+      if (resolved.key !== null) covered.add(resolved.key);
+      if (resolved.ambiguous.length > 0) ambiguous.push({ id, file: record, apps: resolved.ambiguous, route: at });
+    }
   }
   for (const entry of ambiguous) findings.push(found('HFS_APP_GALLERY_ROUTE_AMBIGUOUS', entry.file, `the screen ${entry.id} shows ${entry.route}, which the apps ${entry.apps.join(' and ')} both serve: set \`app\` in its record to the one it shows (contexts/media/gallery/route-app.yaml)`, { local: true }));
   for (const route of routes) {
