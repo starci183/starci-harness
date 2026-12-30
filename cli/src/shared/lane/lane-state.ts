@@ -36,7 +36,7 @@ export interface LaneStatus {
     readonly migrations?: readonly string[]
     /** Each changed file with its flows, and what the change adds: what whoever reviews it asks "where from?" of. */
     readonly changes?: ChangeList
-    /** The GitHub CI verdict of the dev commit that carries it, written by the watcher the landing started (command/lane/dev-ci-watch.ts). */
+    /** The GitHub CI verdict of the dev commit that carries it, written by the watcher the landing started (shared/lane/dev-ci-watch.ts). */
     readonly ci?: DevCiVerdict
 }
 

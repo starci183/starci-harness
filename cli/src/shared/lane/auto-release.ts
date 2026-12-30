@@ -13,7 +13,7 @@ import { inAppWorktree } from "./app-worktree.js"
 
 /**
  * An app's release with no human step (contexts/release/train/app-release.yaml). The dev CI
- * watcher (`lane ci-watch`, command/lane/dev-ci-watch.ts) runs it on this machine when the CI of the dev commit a landing pushed is green. The release is the one an
+ * watcher (`lane ci-watch`, shared/lane/dev-ci-watch.ts) runs it on this machine when the CI of the dev commit a landing pushed is green. The release is the one an
  * app session ran by hand, every gate kept: a clean worktree at dev's green tip, `starci app check --release --execute` there (the cache warm round, every row of
  * the release, the L4 record and the annotated tag) and `starci app release push --execute` (main and the tag in one atomic push through the app's own pre-push
  * hook, never forced). What is released is data, as on the harness, where a version npm does not serve publishes: dev's `package.json` version, once no

@@ -12,6 +12,9 @@ rows:
   - when: "the hooks of the repository"
     then: "the git commands that landing runs itself (its commits, its merge, its squash commit, its push of `dev`) start none, by `-c core.hooksPath` of an empty folder for each command; no config is written. A push of `main`, a tag or a release branch, a landing with `--full` or with both switches off, and a person's own `git commit` and `git push` run their hooks"
   - { when: "the check is owed", then: "`main`, a tag, npm, a deploy and the automatic release wait; other lanes land on, each owing its own" }
+  - when: "the repository's switch is on"
+    then: "a landing starts no CI run and waits for none, and starts no release (`release/train/app-release`); the night verify of the check cache leaves `dev` out, and the hook of an app judges nothing on a push of `dev`. `main` is judged whole"
+  - { when: "the computer's switch alone is on", then: "a landing starts no CI run itself; a run GitHub starts for its push of `dev` is followed, and none is no red" }
   - { when: "it is settled", then: "a landing whose full gate judged a tree that holds the owed commits says so in its commit; one that adds no file does too. In the harness the train settles it as well: its release check judges the whole tree, and the commit `main` moves to says so. A green CI alone settles nothing, and `[skip ci]` even less" }
   - { when: "a generated file of the harness is stale, or a package changed under a number already taken", then: "the full check or the train finds it before `main` moves (`lane/land/package-version`); it is mended forward on `dev`" }
   - { when: "the full check is red", then: "it is mended forward on `dev`; landings go on, and the debt stands until a full check is green" }

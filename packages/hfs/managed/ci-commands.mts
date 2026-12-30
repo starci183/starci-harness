@@ -364,6 +364,10 @@ export function ciWorkflowCommands(source: CiSource | undefined, lcovReport = 'b
     coverageContainer: isolateCoverage ? '    container: ' + NODE_IMAGE + '\n    env:\n      TAR_OPTIONS: --no-same-owner\n' : '',
     coverageTools: isolateCoverage ? COVERAGE_CACHE_TOOL : '',
     pushWorkBranches: pushWorkBranches(profiles, unchecked),
+    // The switch also takes dev out of the night verify (cache-verify.yml) and of the pre-push hook: dev is not checked, main is.
+    devVerified: unchecked ? '' : 'yes',
+    nightDevNote: unchecked ? '' : ' and, once that run has ended, on `dev`',
+    devPush: unchecked ? 'unjudged' : 'judged',
     ciDevSummary: unchecked
       ? 'a push starts nothing (land.unchecked: the full gate runs once, when main is prepared); a manual run checks the app without building images'
       : 'pushes and manual runs check the app without building images; the audit and the Sonar server are asked there as on main (the two gates a person\'s computer runs only when --gate names them)',

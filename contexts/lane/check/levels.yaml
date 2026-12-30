@@ -3,7 +3,7 @@ rows:
   - when: "`git commit`"
     then: "none in an app: it has no commit hook, and a commit is a save. A data repository keeps its guard (`project/data/adapter-guard`)"
   - when: "any push, before git sends anything"
-    then: "the secret scan of every commit the remote does not hold yet, each by itself: a secret that a later commit removes is published all the same. The push of a landing before its full check starts no hook (`lane/land/unchecked`)"
+    then: "the secret scan of every commit the remote does not hold yet, each by itself: a secret that a later commit removes is published all the same. The push of a landing before its full check starts no hook, and the hook of an app with `land.unchecked: true` judges nothing on a push of `dev` (`lane/land/unchecked`)"
   - { when: "the gate of a lane, a push of any branch or tag, a release, CI", then: "the one check: the whole app check against production's rules, over the whole tree, every record that still stands reused; a landing on `dev` before its full check runs none of it (`lane/land/unchecked`)" }
   - { when: "the audit and the Sonar server's answer on a person's computer", then: "only when `--gate audit` or `--gate sonar` names them; an app's CI asks them on every push of `main`, and of `dev` where a push of it runs CI (`release/ci/events`)" }
 why: >-

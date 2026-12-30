@@ -8,9 +8,9 @@ import test from "node:test"
 import { devCiFile, devCiVerdict, startDevCiWatch, watchDevCi, watcherScript } from "./dev-ci-watch.js"
 import type { CiWatchDeps } from "./dev-ci-watch.js"
 import type { CiRunDeps, DevCiRun } from "./dev-ci-run.js"
-import { captureGitSync } from "../../shared/git.js"
-import { landPaths, writeStatus } from "../../shared/lane/lane-state.js"
-import type { LaneStatus } from "../../shared/lane/lane-state.js"
+import { captureGitSync } from "../git.js"
+import { landPaths, writeStatus } from "./lane-state.js"
+import type { LaneStatus } from "./lane-state.js"
 
 const SHA = "0115d663e9a1b2c3d4e5f60718293a4b5c6d7e8f"
 const run = (id: number, status: string, conclusion: string, event = "push", workflowName = "ci"): DevCiRun => ({ databaseId: id, workflowName, event, status, conclusion, url: `https://github.example/runs/${String(id)}` })
@@ -221,4 +221,56 @@ void test("a commit a newer push replaced before its run started is superseded: 
     const done = await landedWithoutRun(t, { workflow: "on: workflow_dispatch", heads: [] })
     assert.deepEqual([done.dispatched, done.started], [[], 0])
     assert.equal(status(done.dir, "a").ci?.state, "superseded")
+})
+
+/** What a landing of `dir` at `sha` does where GitHub starts no run of it: what was asked to start, how many watchers, what was said. */
+const landedQuietly = async (dir: string, sha: string): Promise<{ readonly dispatched: string[]; readonly started: number; readonly said: string[] }> => {
+    const dispatched: string[] = []
+    const said: string[] = []
+    let started = 0
+    const github: CiRunDeps = {
+        listRuns: () => Promise.resolve([]),
+        heads: () => Promise.resolve(["dev"]),
+        workflow: () => Promise.resolve("on: workflow_dispatch"),
+        dispatch: (_root, branch) => {
+            dispatched.push(branch)
+            return Promise.resolve(undefined)
+        },
+        pause: () => Promise.resolve(),
+    }
+    writeStatus(dir, { lane: "a", state: "landed", sha, laneSha: "a".repeat(40), branch: "lane/a" })
+    await startDevCiWatch(dir, dir, sha, ["a"], (line) => said.push(line), { start: () => Promise.resolve(++started), run: github })
+    return { dispatched, started, said }
+}
+
+void test("a repository whose committed switch lands before the full check starts no CI and watches none", async (t) => {
+    const dir = scratch(t)
+    const git = (...args: string[]): string => {
+        const done = captureGitSync(["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", ...args], dir)
+        assert.equal(done.exitCode, 0, done.stderr)
+        return done.stdout.trim()
+    }
+    git("init", "-q")
+    mkdirSync(join(dir, ".starcistacks"), { recursive: true })
+    writeFileSync(join(dir, ".starcistacks", "application-stacks.yaml"), "land:\n  unchecked: true\n")
+    git("add", ".starcistacks")
+    git("commit", "-q", "-m", "switch")
+    const done = await landedQuietly(dir, git("rev-parse", "HEAD"))
+    assert.deepEqual([done.dispatched, done.started], [[], 0])
+    assert.match(done.said[0] ?? "", /land\.unchecked of \.starcistacks\/application-stacks\.yaml: a landing starts no CI run/u)
+    assert.equal(status(dir, "a").ci?.state, "skipped")
+})
+
+void test("with the switch of this computer alone nothing is started, a run is still watched for, and none is no red", async (t) => {
+    const dir = scratch(t)
+    mkdirSync(join(dir, ".config"), { recursive: true })
+    writeFileSync(join(dir, ".config", "settings.yaml"), "schema: starci/machines\nland:\n  unchecked: true\n")
+    const done = await landedQuietly(dir, SHA)
+    assert.deepEqual([done.dispatched, done.started], [[], 1])
+    const notified: string[] = []
+    const verdict = await watchDevCi({ root: dir, dir, sha: SHA, lanes: ["a"], limitMs: 45 * 60_000, pollMs: 30_000, mayStartNone: true, notifySession: "coordinator", say: () => undefined }, fake([[]], notified))
+    assert.equal(verdict.state, "skipped")
+    assert.deepEqual(notified, [])
+    const red = await watchDevCi({ root: dir, dir, sha: SHA, lanes: ["a"], limitMs: 60_000, mayStartNone: true, say: () => undefined }, fake([[run(1, "completed", "failure")]], []))
+    assert.equal(red.state, "red", "a run GitHub did start is judged")
 })

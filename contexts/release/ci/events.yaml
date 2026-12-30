@@ -9,7 +9,7 @@ rows:
   - when: "`release/candidate-<version>`, for an app with `release.requireCi: true`"
     then: the release checks and the images; the run of the tag reuses both
   - { when: a tag `v<version>`, then: "the release checks, the images, then every unit with `deploy.auto`" }
-  - { when: "the night, or a dispatch of `cache-verify.yml`", then: the proof of the check cache }
+  - { when: "the night, or a dispatch of `cache-verify.yml`", then: "the proof of the check cache; the night run of the default branch asks for one of `dev`, except in an app with `land.unchecked: true`" }
   - { when: a dispatch of `stack-deploy.yml` or `k3s-deploy.yml`, then: "deploy, redeploy or roll back one unit, for a tag whose CI is green, or an urgent tag" }
 held: [hfs/rule/delivery/deploy-workflow, hfs/rule/delivery/ci-standard]
 see: [lane/lint/run-profile, lane/cache/verify]

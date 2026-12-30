@@ -395,7 +395,7 @@ Dry until `--execute`. `release back-merge` tries a push dev refused because it 
 publish.yml's back-merge job runs it after every publish run of main that was not cancelled.
 
 `app auto-release` (`command/app/auto-release.ts`) is an app's release with no human step, which `lane ci-watch` runs once the verdict of the dev commit a
-landing pushed is green (`afterGreen` of `command/lane/dev-ci-watch.ts`, `releaseAfterGreen`, said and never thrown; the harness is skipped, it releases
+landing pushed is green (`afterGreen` of `shared/lane/dev-ci-watch.ts`, `releaseAfterGreen`, said and never thrown; the harness is skipped, it releases
 through promote.yml). It fetches origin with its tags and reads dev's `package.json` version and the declaration's `release.tagPrefix` (`releaseTag`):
 a dev that moved past `--sha` releases nothing (`moved`), a version whose tag exists is released already (`released-already`), and another release of
 the app holding `<lanes>/_app-release-<repo>.lock` is `busy`. Else `inAppWorktree` of `command/lane/promote.ts` (a detached worktree at dev's tip, installed
@@ -403,6 +403,13 @@ and prepared as a lane is, under the gate lock of its name, removed after; `lane
 `app check --release --execute`, then `app release push --execute` (`RELEASE_STEPS`). A red step refuses `APP_RELEASE_AUTO_RED` and writes
 `starci/app-release-failure` to `<lanes>/_land-status/_release/<repo>-<sha>.json`, which `command/host/release-notices.ts` turns into a `release` notice of the
 owner's channel (`hostReleaseNoticesOf`, keyed by tag and commit). Dry until `--execute`.
+
+An app whose repository switch is `land.unchecked` starts no CI and no release on a landing (`startDevCiWatch` writes the verdict `skipped`; with the
+switch of the computer alone nothing is dispatched and a run GitHub started is followed). `app auto-release --prepare-main` (`command/app/prepare-main.ts`)
+is its release: `ci.yml` of dev's tip is started or followed (`ensureCiRun`, `watchDevCi`); green, and while dev owes a full check, `app check --env prod`
+judged as main runs in a worktree at the tip and, green, commits the records with `Full-check: green <tree>` and pushes that commit to dev with
+`app push` under the dev lock; then the release above runs for the new tip. A red CI refuses `APP_RELEASE_AUTO_CI`, a red check `APP_RELEASE_AUTO_RED`,
+and neither pushes anything.
 
 #### A local registry
 

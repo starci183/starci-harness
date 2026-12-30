@@ -14,7 +14,7 @@ import { devSyncForRepo, loadDevSettings } from "../../shared/config/machines.js
 import { publishDev } from "../../shared/release/dev-publish.js"
 import type { DevPublishData } from "../../shared/release/dev-publish.js"
 import { requestDevSync } from "./pull-runner.js"
-import { startDevCiWatch } from "./dev-ci-watch.js"
+import { startDevCiWatch } from "../../shared/lane/dev-ci-watch.js"
 import { commitCacheRecords } from "./lane-generated.js"
 import { skipCiOf, withSkipCi } from "../../shared/skip-ci.js"
 import { assertLaneVersions } from "./version-gate.js"
@@ -67,7 +67,7 @@ export interface LandDeps {
     /** The dev publish of the landed commit: the dev builds published, and those that failed (the rest are published anyway). */
     readonly publish: (root: string, sha: string, say: (line: string) => void) => Promise<Pick<DevPublishData, "published" | "failed">>
     readonly requestSync: (checkout: string, reason: string, say: (line: string) => void) => Promise<unknown>
-    /** Starts the detached watch of the pushed sha's GitHub CI (command/lane/dev-ci-watch.ts); it never throws and never waits for the verdict. */
+    /** Starts the detached watch of the pushed sha's GitHub CI (shared/lane/dev-ci-watch.ts); it never throws and never waits for the verdict. */
     readonly watchCi: (root: string, dir: string, sha: string, lanes: readonly string[], say: (line: string) => void) => Promise<void>
 }
 

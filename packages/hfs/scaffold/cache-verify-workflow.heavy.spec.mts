@@ -166,3 +166,16 @@ test('the night run asks for the run of dev after its own jobs, by dispatch, so 
   assert.deepEqual((night as { permissions?: unknown } | undefined)?.permissions, { actions: 'write', contents: 'read' });
   assert.match(night?.steps?.[0]?.run ?? '', /actions\/workflows\/cache-verify\.yml\/dispatches" -d '\{"ref":"dev"\}'/u);
 });
+
+test('an app that lands before its full check has no night run of dev; the night run of the default branch stays', (t) => {
+  const root = sampleApp(t);
+  const file = path.join(root, '.starcistacks', 'application-stacks.yaml');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.appendFileSync(file, '\nland:\n  unchecked: true\n');
+  const { text } = renderOf(root);
+  const { jobs } = parseWorkflow(text) as unknown as { jobs: Record<string, Job> };
+  assert.equal(jobs['night-dev'], undefined);
+  assert.ok(jobs.verify && jobs.verdict);
+  assert.match(text, /every night on the default branch, and on dispatch/u);
+  assert.match(text, /cron: "17 2 \* \* \*"/u);
+});
