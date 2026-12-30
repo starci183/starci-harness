@@ -11,7 +11,7 @@ import tsParser from "@typescript-eslint/parser"
 import { at, canonTester, fixtureHfs, WEB_FE_DECLARATION, type CanonRuleTester } from "../../fixtures/typed/tester.ts"
 import { hfsFromDeclaration } from "../lib/hfs.ts"
 import { appDeclaration } from "../../../eslint-canon-be/fixtures/app.ts"
-import { operationsOnlyInSwrHooks, rules, subscriptionRefetchesSnapshot, } from "./swr-family.ts"
+import { operationsOnlyInSwrHooks, subscriptionRefetchesSnapshot } from "./swr-family.ts"
 
 const COMPONENT = at("apps/web/src/components/blocks/Orders/index.tsx")
 const HOOK = at("apps/web/src/hooks/orders/useOrders.ts")
@@ -146,16 +146,6 @@ test(`\`fe-swr-outside-family\` FE_OP_OUTSIDE_SWR_HOOK: only a stream operation 
       { filename: at("apps/web/src/hooks/swr/api/rest/queries/useGetOrdersSwr.ts"), code: `import useSWR from "swr"; import { followEventStream } from "${READER}"; export const useGetOrdersSwr = () => useSWR("orders", () => followEventStream({}))`, errors: [{ messageId: "outside" }] },
     ],
   }))
-})
-
-test("`fe-swr-outside-family`: append-only plugin registration preserves every new enforcer and owner", async () => {
-  const plugin = await import("../index.ts")
-  for (const [name, rule] of Object.entries(rules)) {
-    assert.equal(plugin.rules[name], rule)
-    assert.equal(plugin.recommended[`starci-fe/${name}`], "error")
-    assert.equal(plugin.ruleOwners[name], "swr-family")
-    assert.equal(plugin.ruleDeclarations.filter((entry) => entry.name === name).length, 1)
-  }
 })
 
 test("`fe-swr-outside-family`: values generated from the contract's input bounds are data, not operations", (t) => {

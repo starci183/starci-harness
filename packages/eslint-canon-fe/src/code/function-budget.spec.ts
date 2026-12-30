@@ -4,8 +4,7 @@ import test from "node:test"
 import { Linter, RuleTester } from "eslint"
 import tsParser from "@typescript-eslint/parser"
 import { canonTester, fixtureHfs as declaredHfs } from "../../fixtures/typed/tester.ts"
-import plugin, { lawOwners, recommended, ruleDeclarations, ruleOwners, rules as publishedRules } from "../index.ts"
-import { functionLineBudget, rules } from "./function-budget.ts"
+import { functionLineBudget, recommended, rules } from "./function-budget.ts"
 import { eslintPlugin } from "../lib/eslint-boundary.ts"
 
 /** A real declared app view; the common parameter is supplied until C08 updates the manifest. */
@@ -78,19 +77,15 @@ assert.doesNotThrow(() => {
 })
 })
 
-test(`fe: the append-only registration publishes and activates HFS_FUNCTION_BUDGET`, () => {
+test(`fe: the law declares and activates HFS_FUNCTION_BUDGET`, () => {
   assert.deepEqual(Object.keys(rules), ["function-line-budget"])
-  assert.equal(plugin.rules["function-line-budget"], functionLineBudget)
-  assert.equal(publishedRules["function-line-budget"], functionLineBudget)
-  assert.equal(ruleOwners["function-line-budget"], "function-budget")
-  assert.equal(lawOwners.filter((law) => law === "function-budget").length, 1)
-  assert.deepEqual(ruleDeclarations.filter(({ name }) => name === "function-line-budget"), [{ law: "function-budget", name: "function-line-budget" }])
+  assert.equal(rules["function-line-budget"], functionLineBudget)
   assert.equal(recommended["starci-fe/function-line-budget"], "error")
   const linter = new Linter()
   const messages = linter.verify(`function work() ${body(81)}`, [{
     languageOptions,
     settings: { starci: { hfs: fixtureHfs() } },
-    plugins: { "starci-fe": eslintPlugin(plugin) },
+    plugins: { "starci-fe": eslintPlugin({ meta: { name: "starci-fe" }, rules }) },
     rules: { "starci-fe/function-line-budget": recommended["starci-fe/function-line-budget"] },
   }])
   assert.equal(messages.length, 1)

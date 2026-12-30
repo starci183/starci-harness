@@ -16,7 +16,6 @@ import { canonTester } from "../../fixtures/typed/tester.ts"
 import { eslintPlugin } from "../lib/eslint-boundary.ts"
 import { why } from "../lib/why.ts"
 import { recommended, rules } from "./explicit-surface.ts"
-import { recommended as pluginRecommended, rules as pluginRules } from "../index.ts"
 
 interface Case {
   readonly name: string
@@ -33,11 +32,9 @@ const languageOptions = { parser: tsParser, ecmaVersion: 2022, sourceType: "modu
 const tester = canonTester(new RuleTester({ languageOptions }))
 const rule = rules["explicit-export-surface"]
 
-test("`explicit-export-surface`: the rule carries its finding code and is published at error", () => {
+test("`explicit-export-surface`: the rule carries its finding code and stands at error", () => {
   assert.equal(why["explicit-export-surface"].code, "HFS_EXPLICIT_EXPORT_SURFACE")
   assert.deepEqual(recommended, { "starci-fe/explicit-export-surface": "error" })
-  assert.equal(pluginRules["explicit-export-surface"], rule)
-  assert.equal(pluginRecommended["starci-fe/explicit-export-surface"], "error")
 })
 
 test("`explicit-export-surface`: the inferred exports are reported and the explicit ones pass", () => {

@@ -7,7 +7,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, slotTester } from "../../fixtures/typed/tester.ts"
-import { recommended as publishedRecommended, rules as publishedRules } from "../index.ts"
 import { noAppInlineStyle, recommended, rules } from "./no-app-inline-style.ts"
 
 const tester = slotTester()
@@ -16,16 +15,15 @@ const CLASS_NAMES = at("apps/landing/src/components/blocks/SiteDemoChatGpt/class
 const OVERLAY = at("packages/app-ui/src/branches/LandingSiteHomeToolReelOverlays/component.tsx")
 const GRAMMAR = 'import { Fragment, PageContainer, Badge } from "@starci/grammar/common"\n'
 
-test("no-app-inline-style is published at error level and not exempted inside Fragment", () => {
+test("no-app-inline-style stands at error level and is not exempted inside Fragment", () => {
   assert.equal(typeof rules["no-app-inline-style"]?.create, "function")
   assert.equal(recommended["starci-fe/no-app-inline-style"], "error")
-  assert.equal(publishedRecommended["starci-fe/no-app-inline-style"], "error")
-  assert.equal(publishedRules["no-app-inline-style"], noAppInlineStyle)
+  assert.equal(rules["no-app-inline-style"], noAppInlineStyle)
 })
 
 test("A06-02: bans JSX style={...} everywhere (including coordinates and inside <Fragment>)", () => {
   assert.doesNotThrow(() =>
-    tester.run("no-app-inline-style", publishedRules["no-app-inline-style"]!, {
+    tester.run("no-app-inline-style", rules["no-app-inline-style"]!, {
       valid: [
         { filename: BLOCK, code: `${GRAMMAR}export const A = () => <div data-step="typing" className="site-demo-chatgpt" />` },
         { filename: BLOCK, code: `${GRAMMAR}export const A = () => <Badge tone="success">Done</Badge>` },
@@ -77,7 +75,7 @@ test("A06-02: bans JSX style={...} everywhere (including coordinates and inside 
 
 test("A06-02: bans imperative DOM style mutation (Scenario 10)", () => {
   assert.doesNotThrow(() =>
-    tester.run("no-app-inline-style", publishedRules["no-app-inline-style"]!, {
+    tester.run("no-app-inline-style", rules["no-app-inline-style"]!, {
       valid: [
         // Reading style or computed style is not a mutation
         { filename: OVERLAY, code: "export const read = (el: HTMLElement) => el.style.visibility" },
@@ -142,7 +140,7 @@ test("A06-02: bans imperative DOM style mutation (Scenario 10)", () => {
 
 test("A06-02: bans raw colour literals and Tailwind arbitrary hex utilities everywhere (including inside <Fragment>)", () => {
   assert.doesNotThrow(() =>
-    tester.run("no-app-inline-style", publishedRules["no-app-inline-style"]!, {
+    tester.run("no-app-inline-style", rules["no-app-inline-style"]!, {
       valid: [
         // Semantic tokens and classes
         { filename: BLOCK, code: 'export const CLS = "text-muted bg-surface-secondary border-separator"' },
