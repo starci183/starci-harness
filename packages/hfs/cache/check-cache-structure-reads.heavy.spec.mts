@@ -1,6 +1,6 @@
 // contexts/lane/cache/invalidated-by.yaml: a whole-program part of the structure step (cache/hfs-family.mts) is judged again when something its run read changed, and only then. The
 // children run for real over a small app; the fingerprint stands still, so what is judged again is the key's doing alone.
-import test from 'node:test';
+import test, { after } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,6 +9,7 @@ import { git } from './git.mjs';
 import { coveredBy } from './hfs-family.mjs';
 import { runNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { analysisNode, appRepo, FILES, runPass, write } from '../test/helpers/check-cache-structure-support.mjs';
+import { mkdtemp } from '../test/helpers/tmpdir.mjs';
 
 const manifest = (version: string): string => JSON.stringify({ name: 'app', private: true, scripts: { codegen: 'node codegen.mjs' }, dependencies: { used: version, unused: version } });
 const lock = (used: string, unused: string): string => JSON.stringify({ lockfileVersion: 3, packages: { '': {}, 'node_modules/typescript': { version: '5.9.3' }, 'node_modules/used': { version: used, integrity: `sha512-u${used}` }, 'node_modules/unused': { version: unused, integrity: `sha512-n${unused}` } } });
@@ -38,6 +39,24 @@ async function started(root: string): Promise<string[]> {
 }
 const ALL = ['machine be', 'machine fe', 'unused-symbol be', 'unused-symbol fe'];
 
+/** What removes the warmed app when the run of this file ends. */
+const cleanups: (() => unknown)[] = [];
+after(async () => { for (const cleanup of cleanups) await cleanup(); });
+let warmed: Promise<string> | undefined;
+
+/** `app` after one pass of the real analyses (`started`), as a copy of its own: files, times, git and cache. The pass runs once, for the first test that asks; a failure to make it fails each that asks. */
+async function warmApp(t: TestContext): Promise<string> {
+  warmed ??= (async () => {
+    const template = app({ after: (fn: () => unknown) => { cleanups.push(fn); } } as unknown as TestContext);
+    await started(template);
+    return template;
+  })();
+  const template = await warmed;
+  const root = mkdtemp(t, 'hfs-structure-cache-');
+  fs.cpSync(template, root, { recursive: true, preserveTimestamps: true });
+  return root;
+}
+
 test('a raise repeats the analyses that loaded the package, a pin that nothing loads none', async (t) => {
   const root = app(t);
   assert.deepEqual(await started(root), ALL);
@@ -65,8 +84,7 @@ test('a doc comment in the declarations of a @starci package repeats nothing, a 
 });
 
 test('an edit repeats its own side; a file outside the sides that a run read or looked for repeats the runs that did', async (t) => {
-  const root = app(t);
-  await started(root);
+  const root = await warmApp(t);
   write(root, 'fe/src/list.ts', 'export const list = 3;\n');
   assert.deepEqual(await started(root), ['machine fe', 'unused-symbol fe']);
   write(root, 'docs/other.md', '# other\n');
@@ -76,8 +94,7 @@ test('an edit repeats its own side; a file outside the sides that a run read or 
 });
 
 test('a commit changes what the machine is told of a file staged in one form and lying on disk in another', async (t) => {
-  const root = app(t);
-  await started(root);
+  const root = await warmApp(t);
   const passed = async (): Promise<string[]> => {
     const labels: string[] = [];
     const child = analysisNode();
@@ -95,8 +112,7 @@ test('a commit changes what the machine is told of a file staged in one form and
 });
 
 test('a migration that appears, changes or goes repeats the back-end machine, which proves the keys of the tables from them', async (t) => {
-  const root = app(t);
-  await started(root);
+  const root = await warmApp(t);
   const at = 'db/migrations/main/20260101000000_orders.sql';
   write(root, at, 'create table public.orders (id int primary key);\n');
   assert.deepEqual(await started(root), ['machine be'], 'a new one');

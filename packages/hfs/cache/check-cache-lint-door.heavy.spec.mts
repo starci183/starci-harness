@@ -91,7 +91,7 @@ interface Asked { whole: string[]; only: Record<string, string[]>; styles: strin
 interface Answer { root: string; asked: Asked; found: string[]; tree: Tree }
 
 /** Lints `tree` in a folder of its own, as another computer would hold it, and answers what the linters were asked, what stands, and the tree with the records of the run. */
-async function lint(context: TestContext, tree: Tree, fresh = false): Promise<Answer> {
+async function lint(context: Pick<TestContext, 'after'>, tree: Tree, fresh = false): Promise<Answer> {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'lint-door-')));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const all: Tree = { ...tree }, installs: Record<string, object> = {};
@@ -149,9 +149,19 @@ async function lint(context: TestContext, tree: Tree, fresh = false): Promise<An
 const changed = (tree: Tree, change: Readonly<Record<string, string | null>>): Tree => Object.fromEntries(Object.entries({ ...tree, ...change }).filter((entry): entry is [string, string] => entry[1] !== null));
 const edit = (file: string, from: string, to: string): Record<string, string> => { const text = APP[file] ?? ''; assert.ok(text.includes(from), `${file} holds ${from}`); return { [file]: text.replaceAll(from, to) }; };
 
+let appRun: Promise<Tree> | undefined;
+/** The tree a full run of `APP` leaves, a copy for each caller: run once by the first that asks, its folder removed with the run; a run that failed fails every caller. */
+const afterFullRun = async (): Promise<Tree> => {
+  appRun ??= (async () => {
+    const cleanups: (() => unknown)[] = [];
+    try { return (await lint({ after: (fn) => { cleanups.push(fn as () => unknown); } }, { ...APP })).tree; } finally { for (const cleanup of cleanups) await cleanup(); }
+  })();
+  return { ...await appRun };
+};
+
 /** One change after a full run: what it judges again, held against a run that reads no record, and the run after it, which judges nothing. */
-async function play(context: TestContext, change: Readonly<Record<string, string | null>>, from: Tree = { ...APP }): Promise<Answer> {
-  const first = await lint(context, from), tree = changed(first.tree, change);
+async function play(context: TestContext, change: Readonly<Record<string, string | null>>, from?: Tree): Promise<Answer> {
+  const tree = changed(from === undefined ? await afterFullRun() : (await lint(context, from)).tree, change);
   const raised = await lint(context, tree), full = await lint(context, tree, true), again = await lint(context, raised.tree);
   assert.deepEqual(raised.found, full.found, 'the records and a fresh run say the same');
   assert.deepEqual(raised.tree, full.tree, 'and leave the same records');
