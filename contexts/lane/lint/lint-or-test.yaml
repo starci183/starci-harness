@@ -2,10 +2,9 @@ ask: "Is a rule held by lint or by a test?"
 rows:
   - when: "the mold of a file, on either side: its folder, presence, imports, declarations that match another place, the class, base and library a file of its kind holds"
     then: the app check (hfs or the machine)
-  - when: "the output of a pure front-end function for given inputs"
-    then: "a project check in `ext/` can compare the actual result with expected output on tracked cases (`lane/lint/own-rule-engine`)"
   - { when: "the logic inside one file, on either side", then: lint }
-  - { when: "what a person sees or does on screen", then: "the journey and review in `code/shared/test/tested-side`" }
+  - when: the logic of the front end
+    then: "lint or a project check that runs it on tracked inputs; the front end has no test suite (`fe-no-tests`), and what one sees is looked at"
   - when: "the behaviour of the back end (who may call, what a query returns, a seed, a migration of published data)"
     then: "a spec: unit, integration, contract or e2e"
 why: >-

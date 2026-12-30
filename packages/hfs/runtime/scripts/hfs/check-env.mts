@@ -5,7 +5,6 @@
 import path from 'node:path';
 import { skillRoot } from '../../engine/runtime-root.mjs';
 import { readCatalogOnce } from './catalog-once.mjs';
-import { HFS_TECH_DEBT } from './rules/tech-debt.mjs';
 import { FAILURE_CODES_FILE } from './check.mjs';
 
 /** The environments `--env` accepts. */
@@ -24,7 +23,7 @@ export function localOnlyCodes(root: string = skillRoot): ReadonlySet<string> {
 }
 
 /** A finding as the environment reads it. */
-export interface EnvFinding { code?: string | null | undefined; level?: string | undefined; local?: unknown; due?: unknown; debtKind?: unknown; report?: boolean | undefined }
+export interface EnvFinding { code?: string | null | undefined; level?: string | undefined; local?: unknown; report?: boolean | undefined }
 
 /**
  * The failure codes the catalog marks `tracker: true`: the gallery's
@@ -46,13 +45,9 @@ export function trackedForEnv<T extends EnvFinding>(findings: readonly T[], env:
 /** Whether the finding is one a local-registry loop alone causes: a localOnly code the producer marked `local`. */
 export const isLocalOnly = (finding: EnvFinding, codes: ReadonlySet<string>): boolean => finding.local === true && typeof finding.code === 'string' && codes.has(finding.code);
 
-/** A due code cleanup warns locally. Only the marked local-only findings are report-only. Production keeps every error. */
+/** The findings as `env` judges them: in `local` each local-only finding is report-only (`report: true`, `local: true`); in `prod` nothing changes. */
 export function judgedForEnv<T extends EnvFinding>(findings: readonly T[], env: CheckEnv, codes: ReadonlySet<string> = localOnlyCodes()): T[] {
-  return findings.map((finding) => {
-    if (env !== 'local') return finding;
-    if (finding.code === HFS_TECH_DEBT && finding.due === true && finding.debtKind === 'code') return { ...finding, level: 'warning' };
-    return isLocalOnly(finding, codes) ? { ...finding, report: true } : finding;
-  });
+  return findings.map((finding) => (env === 'local' && isLocalOnly(finding, codes) ? { ...finding, report: true } : finding));
 }
 
 /** The error findings `--env local` lists as report-only: the local-only ones. */

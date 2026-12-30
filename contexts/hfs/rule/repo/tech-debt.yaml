@@ -1,7 +1,5 @@
 ask: What does HFS_TECH_DEBT require?
-answer: >-
-  Each debt in `.starcistacks/tech-debt/` follows `project/work/tech-debt`, names tracked paths and explains every move through the current `review` release.
-  Once the root `package.json` reaches `review`, `kind: code` warns locally and blocks production. A due bug or performance issue blocks both.
+answer: "Every app has the folder `.starcistacks/tech-debt/`, with `.gitkeep` alone while it has no known debt; a known debt is one file, `<id>.yaml`, of the schema `starci/tech-debt`, and nothing else lies there; every path it names is tracked, `moved` ends at `review` and each move says why, and the version of the root `package.json` has not reached `review`. A debt that has reached it blocks every check, a landing too, and there are two ways out: mend it and delete the file, or move `review` to a later release with a `moved` entry and its why."
 data:
   code: "HFS_TECH_DEBT"
   failureCodes: ["HFS_TECH_DEBT"]

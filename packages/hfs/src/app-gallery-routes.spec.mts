@@ -1,5 +1,6 @@
 // `app-gallery-missing` coverage and change coupling (rules/gallery.mts routeFindings, rules/gallery-coupling.mts, gallery-routes.mts; contexts/media/gallery/route-coverage.yaml):
-// Each page route has a shape or screen record or a reasoned exclusion. A missing route is a tracker finding.
+// every `page.tsx` route of the front end has a gallery screen whose explain.md `route` matches it (or a reasoned exclusion in gallery/routes.json), judged from the explain.md
+// files alone. The finding is `local`: report-only in `--env local`, errors in `--env prod`.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,7 +15,7 @@ import { init } from '../runtime/scripts/api/git/init.mjs';
 import { appGalleryFindings, GALLERY_FILES } from '../runtime/scripts/hfs/rules/gallery.mjs';
 import { changedSince } from '../runtime/scripts/hfs/rules/gallery-coupling.mjs';
 import { feRoutes, importedFeatures, pageRoute, routeExclusions, routeKey } from '../runtime/scripts/hfs/gallery-routes.mjs';
-import { judgedForEnv, localOnlyCodes, trackedForEnv } from '../runtime/scripts/hfs/check-env.mjs';
+import { judgedForEnv, localOnlyCodes } from '../runtime/scripts/hfs/check-env.mjs';
 import { A15_CODES } from '../runtime/scripts/hfs/rules/a15-findings.mjs';
 import { loadSlotManifest } from '../runtime/scripts/hfs/slots.mjs';
 import { specPins } from './helpers/spec-pins.mjs';
@@ -95,7 +96,7 @@ test(`a scaffold ships a screen for each of its starter routes, so the coverage 
   assert.deepEqual(findings(root), []);
 });
 
-test('a route with no screen is HFS_APP_GALLERY_ROUTE_MISSING (local tracker only); a dynamic route is one screen whatever its parameter is called', (t) => {
+test('a route with no screen is HFS_APP_GALLERY_ROUTE_MISSING (report-only in local, an error in prod); a dynamic route is one screen whatever its parameter is called', (t) => {
   const root = starter(t);
   write(root, `${AGENTS}/page.tsx`, 'export default () => null\n');
   write(root, DETAIL, PAGE_TEXT('AgentProfilePage'));
@@ -105,11 +106,8 @@ test('a route with no screen is HFS_APP_GALLERY_ROUTE_MISSING (local tracker onl
   assert.match(missing.find((finding) => finding.path === DETAIL)?.message ?? '', /the route \/workspaces\/\[workspaceId\]\/agents\/\[agentKey\] of web is in no record of the gallery: write the shape\.yaml beside its page whose `at` is/u);
   assert.equal(missing[0]?.level, 'error');
   assert.equal(missing[0]?.['local'], true);
-  const local = judgedForEnv(trackedForEnv(missing, 'local'), 'local');
-  assert.equal(local[0]?.report, true);
-  assert.equal(local[0]?.level, 'info');
-  assert.deepEqual(judgedForEnv(trackedForEnv(missing, 'prod'), 'prod'), []);
-  assert.doesNotMatch(local[0]?.message ?? '', /error in --env prod/u);
+  assert.equal(judgedForEnv(missing, 'local')[0]?.report, true, 'local: reported, not blocking');
+  assert.equal(judgedForEnv(missing, 'prod')[0]?.report, undefined, 'prod: blocking');
   screenGallery(root);
   write(root, 'gallery/pages/agents/list/explain.md', explain('/workspaces/:workspaceId/agents'));
   write(root, 'gallery/pages/agents/profile/explain.md', explain('/workspaces/:id/agents/:key'));

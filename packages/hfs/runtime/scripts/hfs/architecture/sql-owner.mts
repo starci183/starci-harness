@@ -12,8 +12,7 @@ import { sqlUniqueSetsOf } from './sql-keys.mjs';
 import { engineKind, isEngineCapability } from '../engine-owned.mjs';
 
 /**
- * `be-sql-table-owner` `sql-owner` (BE_SQL_TABLE_OWNER). A capability uses its own entity classes on its injected manager
- * and inside its transaction callbacks. Every `sql` tagged template (the tag declared in platform/database) of a
+ * `be-sql-table-owner` `sql-owner` (BE_SQL_TABLE_OWNER). Every `sql` tagged template (the tag declared in platform/database) of a
  * `<name>.sql.ts` file in a capability's `persistence/` is read with the tokenizer of sql-tokens.mts and judged against the
  * schema authority of the whole program:
  *   - it writes (INSERT INTO, UPDATE, DELETE FROM, MERGE INTO, TRUNCATE) only tables the file's own capability declares;
@@ -316,43 +315,9 @@ function inspectSqlTag(input: SqlInspection, state: SqlState, file: OwnedFile, c
   return true;
 }
 
-const ENTITY_TARGET_METHODS = new Set([
-  'find', 'findBy', 'findAndCount', 'findAndCountBy', 'findOne', 'findOneBy', 'findOneOrFail', 'findOneByOrFail',
-  'count', 'countBy', 'exists', 'existsBy', 'sum', 'average', 'minimum', 'maximum', 'createQueryBuilder',
-  'insert', 'update', 'delete', 'save', 'upsert', 'remove', 'increment', 'decrement', 'softDelete', 'softRemove', 'restore', 'recover', 'clear',
-]);
-
-/** Check only an explicit entity class and a manager whose injection or transaction the context model proves. */
-function inspectEntityTarget(input: SqlInspection, state: SqlState, file: OwnedFile, checker: TypeChecker, node: Node): void {
-  const { ts, kit, model } = input;
-  if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression)) return;
-  const target = node.arguments[0];
-  if (!target || !ENTITY_TARGET_METHODS.has(node.expression.name.text)) return;
-  const entity = model.unparen(target);
-  if (!entity || !(ts.isIdentifier(entity) || ts.isPropertyAccessExpression(entity))) return;
-  if (!model.connectionOfManager(checker, node.expression.expression)) return;
-  const declaration = kit.declarationsOf(checker, ts.isPropertyAccessExpression(entity) ? entity.name : entity).find(ts.isClassDeclaration);
-  if (!declaration) return;
-  const owner = kit.ownerOfDeclaration(declaration);
-  if (!owner || owner.root === file.owner.root || !owner.rel.endsWith('.entity.ts')) return;
-  const mapping = entityTableInfo(kit, kit.checkerOf(declaration.getSourceFile()), declaration);
-  if (!mapping?.table) return;
-  state.violations.push({
-    ruleId: RULE, path: file.rel, ...kit.at(file.rel, file.sourceFile, target), table: mapping.table, tableOwner: owner.root,
-    message: `Table ${mapping.table} belongs to ${owner.root}. Call its domain service or use a local projection instead of passing its entity to ${node.expression.name.text} in ${file.owner.root}.`,
-  });
-}
-
 function inspectSqlFile(input: SqlInspection, state: SqlState, file: GraphFile): void {
   const { kit } = input;
-  if (!hasOwner(file)) return;
-  if (file.tier === 'domain' || file.tier === 'platform' || file.tier === 'projections') {
-    if (!file.rel.endsWith('.spec.ts') && file.slot !== 'be.persistence') {
-      const checker = kit.checkerOf(file.sourceFile);
-      kit.walk(file.sourceFile, node => inspectEntityTarget(input, state, file, checker, node));
-    }
-  }
-  if (file.slot !== 'be.persistence' || !file.rel.endsWith('.sql.ts')) return;
+  if (file.slot !== 'be.persistence' || !path.posix.basename(file.rel).endsWith('.sql.ts') || !hasOwner(file)) return;
   const checker: TypeChecker = kit.checkerOf(file.sourceFile);
   kit.walk(file.sourceFile, (node: Node) => inspectSqlTag(input, state, file, checker, node));
 }

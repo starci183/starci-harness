@@ -1,5 +1,5 @@
 ask: What does FE_NAVBAR_CLUSTER require?
-answer: "Use the selected Grammar’s controls and the order for this shell in `ui/structure/shell/bar-end`. App commands use `ui/use/button/app-bar`."
+answer: Navbar controls appear in the order language, theme, notifications and account, each supplied by the selected Grammar.
 data:
   code: "FE_NAVBAR_CLUSTER"
   failureCodes: ["FE_NAVBAR_CLUSTER"]

@@ -10,7 +10,6 @@
  * from the import that binds it. No rule tests a directory spelled in a path pattern or a variable name.
  */
 import ts from "typescript"
-import { DECISION_NODES, isMapperCall } from "./lib/doors.ts"
 import { walk } from "./lib/ast.ts"
 import { hfsOf } from "./lib/hfs.ts"
 import { decoratorArguments, decoratorCallee, importOf, isImportedFrom } from "./lib/import-source.ts"
@@ -56,13 +55,6 @@ const declaredByCapability = (hfs: HfsView, file: string, capability: string): b
 /** The decorators a node carries, read off a node whose type is not known (undefined when it has none). */
 const decoratorsOf = (node: Node | undefined): TSESTree.Decorator[] | undefined => (node && "decorators" in node ? node.decorators : undefined)
 
-/** Methods whose dispatch and branches belong to transport-is-thin. */
-export const transportHandlers = (context: Context, node: TSESTree.ClassDeclaration, slot: string | null): TSESTree.MethodDefinition[] => {
-    if (!isTransportSlot(slot) || slot === null || KIND_DOOR_SLOTS.includes(slot)) return []
-    if ((node.decorators ?? decoratorsOf(node.parent) ?? []).some((decorator) => isImportedFrom(context, decoratorCallee(decorator), "@nestjs/common", "Module"))) return []
-    return handlerMethods(context, node, slot)
-}
-
 // -- transport-is-thin -------------------------------------------------------------------------------------
 
 /** What a transport class may hold, by the type of the injected value. */
@@ -97,6 +89,9 @@ const dispatchesOf = (context: Context, method: TSESTree.MethodDefinition): numb
     return count
 }
 
+/** Statements and expressions that are a decision or a repetition: none of them belongs in a door. */
+const DECISION_NODES = new Set(["IfStatement", "SwitchStatement", "ConditionalExpression", "LogicalExpression", "ForStatement", "ForInStatement", "ForOfStatement", "WhileStatement", "DoWhileStatement", "TryStatement", "ThrowStatement"])
+
 /** What an injected type is to a door: `bus`, `locale`, or null. */
 const injectedKind = (context: Context, annotation: TSESTree.TypeNode): "bus" | "locale" | null => {
     const origins = typeOrigins(context, annotation)
@@ -128,6 +123,11 @@ export const transportIsThin: RuleModule = {
         // a webhook or realtime door answers to its own kind laws (webhooks.mjs, realtime.mjs), not to the one-dispatch shape
         if (!isTransportSlot(slot) || slot === null || KIND_DOOR_SLOTS.includes(slot)) return {}
         const sourceCode = context.sourceCode
+        const isMapper = (callee: TSESTree.Expression): boolean => {
+            if (callee.type !== "Identifier") return false
+            const found = importOf(context, callee)
+            return found !== null && /(?:^|\/)[^/]+\.mapper(?:\.[cm]?[jt]s)?$/.test(found.source.replace(/\\/g, "/"))
+        }
         /** `unwrapOutcome` of `platform/primitives`, resolved by the symbol the name binds to, not by its spelling. */
         const isUnwrapOutcome = (callee: TSESTree.Expression): boolean => {
             if (callee.type !== "Identifier") return false
@@ -139,8 +139,8 @@ export const transportIsThin: RuleModule = {
         }
         return {
             ClassDeclaration(node) {
-                const handlers = transportHandlers(context, node, slot)
-                if (handlers.length === 0) return
+                // A Nest module class (`@Module`) wires the door into the container (registers consumers and jobs); it is not a door.
+                if ((node.decorators ?? decoratorsOf(node.parent) ?? []).some((decorator) => isImportedFrom(context, decoratorCallee(decorator), "@nestjs/common", "Module"))) return
                 const locales = new Set<string>()
                 const classify = (name: string | null, annotation: TSESTree.TypeNode): void => {
                     if (name === null) return
@@ -157,6 +157,8 @@ export const transportIsThin: RuleModule = {
                     const annotation = member.typeAnnotation?.typeAnnotation
                     if (annotation && isAllowedInjection(context, hfs, slot, annotation)) classify(member.key.type === "Identifier" ? member.key.name : null, annotation)
                 }
+                const handlers = handlerMethods(context, node, slot)
+                if (handlers.length === 0) return
                 for (const method of node.body.body) {
                     if (method.type !== "MethodDefinition" || method.kind !== "method" || !method.value.body) continue
                     walk(method.value.body, (child) => {
@@ -169,7 +171,7 @@ export const transportIsThin: RuleModule = {
                         const member = callee.type === "MemberExpression" && !callee.computed && callee.property.type === "Identifier" ? callee : null
                         const allowed = (member !== null && member.property.name === "execute" && isBus(context, member.object))
                             || (member !== null && isThisMember(member.object, locales))
-                            || isMapperCall(context, callee)
+                            || isMapper(callee)
                             || isUnwrapOutcome(callee)
                         if (!allowed) context.report({ node: child, messageId: "call", data: { what: sourceCode.getText(callee) } })
                     })

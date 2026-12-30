@@ -62,7 +62,7 @@ const declaration = { ...appDeclaration("be", BE_DECLARATION) }
           valid: [{ filename: HANDLER, code: handler("return this.orders.open(command.params.id)") }],
           invalid: [{
               filename: HANDLER,
-              code: handler("const id = command.params.id.trim(); return this.orders.open(id)"),
+              code: handler("const id = command.params.id; return this.orders.open(id)"),
               errors: [{ messageId: "body" }],
           }],
       })

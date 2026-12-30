@@ -1,5 +1,5 @@
 ask: What does FE_TRANSPORT_OWNER require?
-answer: "A front end has one transport, the auth and no-auth Apollo clients with their link chain plus one axios instance for uploads and auth endpoints, read by components only through SWR hooks. SWR keys include the identities the fetcher depends on."
+answer: "A front end has one transport: the auth and no-auth Apollo clients with their link chain plus one axios instance for uploads and auth endpoints, read by components only through SWR hooks."
 data:
   code: "FE_TRANSPORT_OWNER"
   failureCodes: ["FE_TRANSPORT_OWNER", "FE_EFFECT_FETCH", "FE_SWR_KEY_IDENTITY", "FE_SWR_MUTATION_RESOURCE_IDENTITY"]

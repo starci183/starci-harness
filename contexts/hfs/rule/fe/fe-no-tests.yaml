@@ -1,5 +1,5 @@
 ask: What does FE_NO_TESTS require?
-answer: "The front-end workspace holds no test suite, spec files, test folders, runner configuration, test scripts or test dependencies. Pure logic may be exercised against tracked inputs and expected outputs by an app-level project check (`lane/lint/own-rule-engine`). Browser journeys belong to the app."
+answer: "The front end has no tests: no spec files, test folders, runner configurations, test scripts or test dependencies."
 data:
   code: "FE_NO_TESTS"
   failureCodes: ["FE_NO_TESTS"]

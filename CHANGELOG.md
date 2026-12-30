@@ -2,11 +2,6 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
-## 1.0.86 - 2026-12-30
-
-- Changed: Clarify ownership of backend and frontend checks, the scope of SQL probes and project checks, and the distinction between lane diagnostics and live dev errors.
-  App follow-up: Use the owning service for foreign entity calls. Wrap UPDATE or DELETE with RETURNING in a CTE and select its rows in test-world SQL.
-
 ## 1.0.85 - 2026-12-30
 
 - Changed: The CLI and its truth index use the 336 HFS rule names. A rule is cited by its full truth path outside the catalog.

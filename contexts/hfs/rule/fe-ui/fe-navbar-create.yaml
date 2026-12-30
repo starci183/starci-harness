@@ -1,5 +1,5 @@
 ask: What does FE_NAVBAR_CREATE require?
-answer: "Create actions that depend on a page belong on that page. A creation command shared across the app may use `ui/use/button/app-bar` when it works independently of the current page."
+answer: Create actions live on the page that owns them, never in the global navbar.
 data:
   code: "FE_NAVBAR_CREATE"
   failureCodes: ["FE_NAVBAR_CREATE"]

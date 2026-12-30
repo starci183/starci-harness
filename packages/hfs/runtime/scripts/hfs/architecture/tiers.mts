@@ -12,7 +12,7 @@ import { registryListImport, registrySlot } from './entity-registry.mjs';
  *      a tier its `mayImport` lists (BE_TIER_DIRECTION / FE_TIER_DIRECTION); a backend feature importing another feature
  *      is the one direction with its own code (BE_FEATURE_IMPORTS_FEATURE, `be-feature-imports-feature`), never BE_TIER_DIRECTION, and a feature of one trigger
  *      kind (slot field `trigger`: api, webhooks, realtime, saga, reactors, jobs, cli) importing a feature of another is
- *      BE_KIND_ISOLATION,
+ *      BE_KIND_ISOLATION, whose fix is the event bus,
  *      an app never imports another app (BE_SERVICE_ISOLATION / FE_APP_ISOLATION), and a component layer imports only the layers after it;
  *      the entity registry naming a capability's `<c>Entities` from its public entry is the one platform-to-domain edge (entity-registry.mts);
  *   2. owner cycles: a strongly connected component of the owner graph, type-only imports included (ARCH_OWNER_CYCLE), the entity
@@ -171,7 +171,7 @@ function reportReasonedTierViolation(graph: HfsGraph, edge: GraphEdge, answer: I
   if (verdict.reason === 'crossApp') ruleId = graph.profile === 'be' ? 'BE_SERVICE_ISOLATION' : 'FE_APP_ISOLATION';
   const typeOnly = edge.runtime ? '' : ' (type-only imports count)';
   const message = crossKind
-    ? `${edge.from} -> ${edge.to}: a ${fromKind} feature imports a ${toKind} feature${typeOnly}. Move shared logic to a domain service. Hand off work through a job, a realtime publication or a declared event bus as code/be/architecture/kinds describes.`
+    ? `${edge.from} -> ${edge.to}: a ${fromKind} feature imports a ${toKind} feature; no kind imports another, every cross-kind call is an event published with eventBus.publish(event, tx) from a domain service${typeOnly}.`
     : `${edge.from} -> ${edge.to}: ${describe(verdict)}${typeOnly}.`;
   violations.push({
     ruleId,

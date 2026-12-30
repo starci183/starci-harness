@@ -1,9 +1,8 @@
 ask: What does the app check read from a running dev stack?
 answer: >-
-  Only a local check reads the dev stack, read-only and uncached, for each compose unit with a database. A lane (`lane/worktree/lane`) works in a separate checkout,
-  so findings from the shared database and API log warn there and remain errors in the dev checkout.
+  A check for this machine (`local`), never one for `prod`, reads each compose environment with a `local.database`, read-only and never cached; a stack that is not up is one
+  line, a database that cannot be read is a warning of the same code. An unapplied migration passes every static check and fails at run time.
 rows:
-  - { when: "`STACK_PENDING_MIGRATIONS`", then: "compare each ledger separately and distinguish the files changed in the lane from the rest (`hfs/rule/stack/stack-pending-migrations`)" }
-  - { when: "the database is down or unreadable", then: "report a stopped service in one line or a failed comparison as a warning" }
-  - { when: "`STACK_DEAD_LETTER_REPEAT`", then: "group repeated deliveries in the API log (`hfs/rule/stack/stack-dead-letter-repeat`) when the log exists" }
+  - { when: "`STACK_PENDING_MIGRATIONS` (`stack-pending-migrations`)", then: "a migration file the database has not recorded; bringing the stack up applies it" }
+  - { when: "`STACK_DEAD_LETTER_REPEAT` (`stack-dead-letter-repeat`)", then: "a queue or job dead-lettered more than once in the last 24h of the api log (`code/be/resilience/flow`)" }
 held: ['packages/hfs/stack/local-live-checks.mts']

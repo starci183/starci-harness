@@ -1,9 +1,5 @@
 ask: What does HFS_STARCIWORK_FORBIDDEN require?
-answer: >-
-  The app keeps its Work in `.starcistacks/` (`project/work/tree`). The presence of `.starciwork/` yields one finding (`project/work/old-folder`).
-  The `HFS_BACKING_*` checks match `sides.be.backing` to the clients, patterns and imported integrations that consume each service (`hfs/params/be/backing`).
-  The `HFS_PACKAGE_*` checks require the consuming workspace to declare and wire each capability through its owner.
-  Direct driver imports fail. An unused StarCi dependency warns and activates no service.
+answer: "An app has ONE edition, what the live apps run. (a) The code structure, slots, patterns and back-end unit specs. (b) No Work features catalog: the Work is `.starcistacks/` (`concepts/`, `master-plan.yaml`, `brand/`, and `writing/` in an app that writes content) and admits no `features/`; an app that still has the retired Work folder beside it is refused once, and is edited by hand. (c) Chat agents code directly and run the app gates before each commit. (d) The app runs its own stack on Docker Swarm with the backing services it declares: its own PostgreSQL db service, S3-compatible storage, Passport identity, and one minimal instance of each backing service hfs.json sides.be.backing declares (Redis for the queue, Qdrant for vectors); an unused StarCi dependency only warns and activates no backing service. A production import or declared pattern requires its package in the consuming workspace, with the prescribed owner and registration for Nest modules. Direct imports of the underlying drivers are forbidden. Use @starci/execa through integrations/process to run a command in a back end; only the migration runner of platform/database calls it besides. A reference to process types alone needs no driver. A client library of an undeclared backing service is HFS_BACKING_UNDECLARED and a declared service no dependency consumes (and no imported back-end module src/modules/integrations/<service>/, the client an app writes over the service's own protocol) is HFS_BACKING_UNUSED. The event bus is pgmq in the db service, the queue BullMQ on the declared Redis fed by the Postgres outbox. (e) The integration and e2e test world (useTestWorld, a browser journey) is allowed and runs only on request (`e2e-in-automatic-gate`)."
 data:
   code: "HFS_STARCIWORK_FORBIDDEN"
   failureCodes: ["HFS_STARCIWORK_FORBIDDEN", "HFS_BACKING_UNDECLARED", "HFS_BACKING_UNUSED", "HFS_PACKAGE_REQUIRED", "HFS_PACKAGE_OWNER", "HFS_PACKAGE_WIRING", "HFS_PACKAGE_BYPASS", "HFS_PACKAGE_UNUSED"]
@@ -13,4 +9,3 @@ data:
     - {kind: hfs, id: brand-work, at: scripts/hfs/path-findings.mjs}
     - {kind: work-validate, id: brand-work, at: scripts/work/validate/work-boundary-check.mjs}
   covers: repo/hfs-work-folder
-see: [code/be/infra/package-glue]

@@ -1,5 +1,6 @@
 ask: How does a unit spec build its subject?
-answer: "A Nest provider comes from a compiled testing module with the subject and its constructor dependencies. No manual provider construction, `imports`, `override*` or `jest.mock`."
+answer: "With the testing module from providers only, usually in one `build()`: the subject and exactly the dependencies of its constructor. No `new`
+  of the subject, no `imports`, no `override*`, no `jest.mock`."
 data: |
   const build = async () => {
       const members = mock<WorkspaceMembersService>()
@@ -18,12 +19,11 @@ rows:
   - { when: a domain service, then: its class with a `mock<T>()` }
   - when: a parameter with Nest's `@Optional()`
     then: may be left out to prove its absence; one that is optional only in TypeScript may not
-  - { when: a boundary schema, then: parse the value directly }
-  - { when: "the sibling exports classes, each undecorated and with no decorated constructor parameters", then: "construct the value objects directly with `new`" }
+  - { when: a `*.schema.ts`, then: parsed directly }
   - when: plain exported functions
     then: "under a local token as the real functions of that one file, `{ provide: SUBJECT, useValue: { fnA, fnB } }`; a function of another module is
       called directly"
-why: A provider built by hand drifts from its constructor, and an extra provider hides a dependency it lost.
+why: A subject built by hand drifts from its constructor, and an extra provider hides a dependency it lost.
 held:
   [
     "spec-builds-with-testing-module: `be-spec-form-all-roles`",

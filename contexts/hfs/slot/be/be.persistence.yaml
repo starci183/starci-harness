@@ -20,5 +20,5 @@ data:
   forbids: [index.ts, "<name>.repository.ts", migrations/, "<name>.sql.ts", "<name>.rows.ts"]
   tests: none
   coverage: none
-  rules: [BE_SCHEMA_OWNER, BE_SCHEMA_AUTHORITY, BE_PERSISTENCE_NO_RAW_SQL, BE_SQL_TABLE_OWNER, BE_CONTEXT_COUPLING, BE_CONTEXT_PLATFORM_TABLES]
+  rules: [BE_SCHEMA_OWNER, BE_SCHEMA_AUTHORITY, BE_PERSISTENCE_NO_RAW_SQL, BE_SQL_TABLE_OWNER, BE_SQL_RETURNING_SHAPE, BE_CONTEXT_COUPLING, BE_CONTEXT_PLATFORM_TABLES]
   why: A `.sql.ts` stands only in platform/database (the query tag, not a query) and in be/src/tests/world/, never in a persistence/ folder.

@@ -1,5 +1,5 @@
 ask: What does BE_MEMBER_DOC_MISSING require?
-answer: Describe the public surface of exported product types with English JSDoc. Overloads share one description and self-explanatory data constants need none (`code/be/comment/members`).
+answer: Every public member of an exported class, interface or object type in product source opens with English JSDoc.
 data:
   code: "BE_MEMBER_DOC_MISSING"
   failureCodes: ["BE_MEMBER_DOC_MISSING"]

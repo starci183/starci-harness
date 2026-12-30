@@ -1,5 +1,5 @@
 ask: What does FE_CHIP_LABEL_CASE require?
-answer: "A status Badge uses the spelling and case of its translated label. Capitalize its first letter where the language uses that convention. Preserve names, abbreviations and scripts without case."
+answer: The label of a status chip (a Badge, with or without its dot) starts with an uppercase letter, so every chip of an app reads in one vocabulary.
 data:
 
   code: "FE_CHIP_LABEL_CASE"

@@ -1,5 +1,5 @@
 ask: What does HFS_FUNCTION_BUDGET require?
-answer: "The body of a function, method or arrow stays within `ruleParams.common.functionLines`. A single returned object containing only direct field copies (`{ id: row.id }`) is exempt. Calls, computed keys, spreads and other logic count toward the limit."
+answer: Every function, method or arrow body stays within the function line budget (ruleParams.common.functionLines).
 data:
 
   code: "HFS_FUNCTION_BUDGET"

@@ -18,7 +18,7 @@ import { ESLint, RuleTester } from "eslint"
 import tsParser from "@typescript-eslint/parser"
 import { noFillCommandInHeader, noHeadingAboveCard, noHandBuiltPanes, noTableInCard, noAppSurfacePaint, rules } from "./surface-rules.ts"
 import { eslintRule } from "./lib/eslint-boundary.ts"
-import { at, canonTester, slotTester } from "../fixtures/typed/tester.ts"
+import { canonTester } from "../fixtures/typed/tester.ts"
 
 const tester = () => canonTester(new RuleTester({ languageOptions: { parser: tsParser, ecmaVersion: "latest", sourceType: "module", parserOptions: { ecmaFeatures: { jsx: true } } } }))
 const grammar = 'import { SurfaceCard, SearchField, ListBox } from "@starci/grammar/core"; '
@@ -237,27 +237,12 @@ test(`a command in a page or card header hugs its label`, () => {
   }))
 })
 
-test("the Grammar owns a direct heading in a body card, the canon owns a heading inside layout", () => {
-  const filename = at("apps/web/src/components/blocks/Team/component.tsx")
-  const head = 'import { Heading, SurfaceCard } from "@starci/grammar/core"; '
-  const errors = [{ messageId: "second" }]
-  slotTester().run("no-heading-above-card", noHeadingAboveCard, {
-    valid: [
-      { filename, code: head + 'const A = () => <SurfaceCard label="Team"><Heading>Members</Heading></SurfaceCard>' },
-    ],
-    invalid: [
-      { filename, code: head + 'const A = () => <SurfaceCard label="Team"><div><Heading>Members</Heading></div></SurfaceCard>', errors },
-      { filename, code: 'import { Heading as Title, SurfaceCard } from "@starci/grammar/core"; const A = () => <SurfaceCard label="Team"><Title>Members</Title></SurfaceCard>', errors },
-    ],
-  })
-})
-
 test(`a card has its own label, a Section around a single card is refused`, () => {
   const head = 'import { Heading, Section, Stack, SurfaceCard, Text } from "@starci/grammar/core"; '
   const header = { messageId: "header" }
   const second = { messageId: "second" }
   const name = { messageId: "name" }
-  assert.doesNotThrow(() => slotTester().run("no-heading-above-card", noHeadingAboveCard, {
+  assert.doesNotThrow(() => tester().run("no-heading-above-card", noHeadingAboveCard, {
     valid: [
       // the card carries the title
       head + 'const A = () => <div><SurfaceCard label="Rules" fact="3" labelEnd={<b />}>x</SurfaceCard></div>',
@@ -281,7 +266,7 @@ test(`a card has its own label, a Section around a single card is refused`, () =
     ],
     invalid: [
       { code: head + 'const A = () => <Section title="Rules"><SurfaceCard label="Rules">x</SurfaceCard></Section>', errors: [header] },
-      { code: head + 'const A = () => <Section title={t("rules")} action={<b />}><SurfaceCard ariaLabel={t("rules")}>x</SurfaceCard></Section>', errors: [header] },
+      { code: head + 'const A = () => <Section title={t("rules")} action={<b />}><SurfaceCard ariaLabel={t("rules")}>x</SurfaceCard></Section>', errors: [header, name] },
       { code: head + 'const A = () => <Section title="Rules"><SurfaceCard ariaLabel="Other">x</SurfaceCard></Section>', errors: [header] },
       // a labelled card that opens with a second title, also through plain layout
       { code: head + 'const A = () => <SurfaceCard label="To approve"><Heading level={3}>Waiting</Heading>x</SurfaceCard>', errors: [second] },

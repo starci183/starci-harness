@@ -2,11 +2,6 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
-## 6.18.132 - 2026-12-30
-
-- Changed: Check tagged RETURNING statements in the test world and direct entity access on injected managers. Keep local card nesting with the local rule. Show shared dev migration and dead-letter findings as warnings in lanes and overdue code cleanup as a warning in local checks.
-  App follow-up: Use the owning service for foreign entity calls. Wrap UPDATE or DELETE with RETURNING in a CTE and select its rows in test-world SQL.
-
 ## 6.18.131 - 2026-12-30
 
 - Changed: The rule catalog lists names in alphabetical order. Master Plan enforcement and exception citations resolve those names. Documentation checks validate rule paths and flag numeric citations.

@@ -1,5 +1,5 @@
 ask: What does FE_SURFACE_CARD_KIND require?
-answer: "A body SurfaceCard holds no raw ul, ol, li or dl, no Divider and no direct Heading or SectionHeader acting as a second title. `hfs/rule/fe-ui/fe-heading-above-card` owns the surrounding Section."
+answer: "A SurfaceCard is one component whose kind the compiler checks, and what a kind draws is not drawn by hand around it: a card of the body kind holds no raw ul, ol, li or dl, no Divider, and no Heading standing as a second title, and a Section whose only child is one SurfaceCard frames one subject twice."
 data:
 
   code: "FE_SURFACE_CARD_KIND"

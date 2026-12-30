@@ -333,12 +333,13 @@ BE_APP_OPTIONS_COMPOSITION:
   kind: check-finding
 
 BE_ASYNC_NO_AWAIT:
-  title: "Async function forwards a promise without awaiting it"
-  title_vi: "Hàm async chuyển tiếp promise mà không chờ"
-  meaning_vi: "Hàm đã trả về một promise. Bộ kiểm tra chỉ khuyến nghị xem lại từ khóa async trong trường hợp này."
+  title: "Async function that never awaits"
+  title_vi: "Hàm async không có await"
+  meaning_vi: "Một hàm async không chứa await nào, nên nó hứa việc bất đồng bộ mà không làm, biến lỗi ném ra thành promise bị từ chối vô ích và khiến người đọc tìm một điểm chờ không tồn tại."
   causes_vi:
-    - "Hàm async trả thẳng promise của hàm khác"
-  nextStep_vi: "Có thể trả thẳng promise và bỏ async nếu bên gọi chấp nhận lỗi được ném đồng bộ. Giữ async nếu bên gọi cần nhận lỗi qua promise bị từ chối."
+    - "async method chỉ return giá trị đồng bộ"
+    - "async arrow chỉ trả về promise của hàm khác"
+  nextStep_vi: "Bỏ async và trả giá trị (hoặc promise thân hàm đã có); nếu chữ ký phải trả Promise thì trả Promise.resolve(giá trị). Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
 BE_BACKGROUND_UNOWNED:
@@ -554,7 +555,7 @@ BE_CORS_ALLOWLIST:
 BE_CQRS_SHAPE:
   title: "Application layer is not in CQRS shape"
   title_vi: "Tầng ứng dụng sai hình CQRS"
-  meaning_vi: "Handler có thể dùng const để đặt tên cho trường đầu vào trước khi trả về một lời gọi service hoặc projection. Tầng application phải là CQRS: message Command<R>/Query<R> chỉ mang một trường readonly params kiểu ExecuteParams hoặc PublicExecuteParams, handler kế thừa ICQRSHandler và override process (không override execute). Bộ kiểm tra thấy tệp *.use-case.ts, service chuyển tiếp, message không khai kiểu kết quả, EventBus, @EventsHandler hoặc EventEmitter2, cũng như new EventEmitter() / extends EventEmitter, new Subject() (RxJS) dùng làm kênh, hoặc lớp giữ danh sách callback do nơi khác đăng ký (như *TransitionEmitter)."
+  meaning_vi: "Tầng application phải là CQRS: message Command<R>/Query<R> chỉ mang một trường readonly params kiểu ExecuteParams hoặc PublicExecuteParams, handler kế thừa ICQRSHandler và override process (không override execute). Bộ kiểm tra thấy tệp *.use-case.ts, service chuyển tiếp, message không khai kiểu kết quả, EventBus, @EventsHandler hoặc EventEmitter2, cũng như new EventEmitter() / extends EventEmitter, new Subject() (RxJS) dùng làm kênh, hoặc lớp giữ danh sách callback do nơi khác đăng ký (như *TransitionEmitter)."
   causes_vi:
     - "Còn lớp use case kiểu cũ"
     - "Message thiếu kiểu kết quả Command<R>"
@@ -671,7 +672,7 @@ BE_EVENT_CONSUMER_SHAPE:
 BE_FEATURE_IMPORTS_FEATURE:
   title: "A feature never imports a feature"
   title_vi: "Feature import feature khác"
-  meaning_vi: "Một feature import feature khác. Khi cả hai đã biết loại kích hoạt và khác loại, mã lỗi là BE_KIND_ISOLATION."
+  meaning_vi: "Feature `<a>` import feature `<b>`. Logic dùng chung phải là một capability domain."
   causes_vi:
     - "Vi phạm luật `be-feature-imports-feature`: Feature không import feature khác (kể cả qua `index.ts`); dùng chung thì đưa xuống domain."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra và mục của luật trong tiêu chuẩn HFS; nợ cũ cần quyết định thiết kế nên không thêm ngoại lệ, chỉ tách hoặc chuyển về đúng chủ."
@@ -711,7 +712,7 @@ BE_FEATURE_SHAPE:
 BE_FEATURE_THIN:
   title: "A feature file holds logic"
   title_vi: "Tệp feature chứa logic thay vì chỉ ủy quyền"
-  meaning_vi: "Các vai trò trong ruleParams.be.thinRoles ánh xạ tham số và không tính toán nghiệp vụ. Mapper chỉ đổi dạng dữ liệu. BE_CQRS_SHAPE và BE_TRANSPORT_SHAPE kiểm tra việc ủy quyền và rẽ nhánh trong các phương thức tương ứng. Các vai trò còn lại thực hiện tối đa một lệnh gọi ủy quyền ngoài các bước kiểm tra bắt buộc. Đặt logic nghiệp vụ tại modules/ và điều phối tại platform/."
+  meaning_vi: "Mọi tệp thuộc tầng feature có vai trò trong ruleParams.be.thinRoles (handler, resolver, controller, consumer, processor, step, saga, saga-step, compensation, webhook, gateway, subscription, cli, mapper, service của saga) chỉ ánh xạ tham số rồi thực hiện MỘT lệnh gọi ủy quyền vào modules/ (service, command bus, query bus, event bus hoặc queue producer): không if/switch/vòng lặp/toán tử ba ngôi/&&/||/??, không try/catch hay throw, không tính toán (so sánh, phép toán, chuỗi mẫu có biểu thức), không gọi hàm nào khác ngoài lệnh ủy quyền duy nhất, hàm ánh xạ thuần (*.mapper.ts) và logger. Logic nghiệp vụ nằm ở modules/** nơi được đo độ phủ 100% từng tệp; điều phối (thứ tự bước, bù trừ, claim, fencing, retry) nằm ở platform/*; tầng feature được kiểm chứng bằng integration và e2e, không bằng unit spec. A webhook POST delegates only to its durable inbox recording intake and may return the declared literal PROVIDER_ACK; its optional GET challenge delegates once to the domain verifier and echoes only that result. Webhook doors and HTTP modules import or inject no CommandBus, QueryBus or feature command handler; the reactor or job alone dispatches the processing command after commit."
   causes_vi:
     - "Handler, consumer hoặc processor có if/switch/vòng lặp/try để quyết định nghiệp vụ thay vì để service quyết định"
     - "Step hoặc saga service gọi hai service liên tiếp (điều phối nằm sai chỗ, phải thuộc platform/*)"
@@ -915,10 +916,11 @@ BE_SSE_DOOR_PLACEMENT:
 BE_KIND_ISOLATION:
   title: "No feature kind imports another kind"
   title_vi: "Một loại feature import trực tiếp loại feature khác"
-  meaning_vi: "Hai feature thuộc hai loại kích hoạt khác nhau phụ thuộc trực tiếp vào nhau, kể cả khi chỉ import kiểu."
+  meaning_vi: "Một feature thuộc một loại kích hoạt (api, webhooks, realtime, saga, reactors, jobs hoặc cli) import một feature thuộc loại khác (kể cả import chỉ-kiểu), nên hai loại dính vào nhau thay vì gặp nhau qua event bus."
   causes_vi:
-    - "Một handler hoặc step được gọi trực tiếp từ loại khác."
-  nextStep_vi: "Đưa logic chung vào domain service. Chọn job, thông báo realtime hoặc event bus đã khai báo theo `code/be/architecture/kinds`."
+    - "Vi phạm luật `be-kind-isolation`: mỗi loại feature chỉ import xuống `modules/*`, chỉ `be/apps/*` mới ghép các feature; mọi lời gọi giữa các loại (api sang saga hoặc jobs, saga sang jobs, jobs sang saga, cli sang jobs) đi qua event bus để vẫn bền khi một bên chết."
+    - "Một handler hoặc step được gọi trực tiếp từ loại khác để tiện, thay vì phát sự kiện từ domain service rồi để loại kia consume."
+  nextStep_vi: "Bỏ import giữa các loại; để domain service phát sự kiện bằng `eventBus.publish(event, tx)` trong transaction của nó, và loại kia consume sự kiện đó; phần dùng chung đưa xuống `modules/*`."
   kind: check-finding
 
 BE_PROOF_LANE_MISSING:
@@ -961,7 +963,7 @@ BE_LOG_SECRET:
 BE_MEMBER_DOC_MISSING:
   title: "A public member has no doc block"
   title_vi: "Thành viên công khai không có JSDoc"
-  meaning_vi: "Một thành viên công khai (phương thức, accessor, field hoặc signature) của class, interface hoặc type object được export ở `<file>` không có khối JSDoc ngay phía trên; đây là cảnh báo cho phần giao diện công khai (luật `be-member-doc-missing`, contexts/code/be/comment/members.yaml)."
+  meaning_vi: "Một thành viên công khai (phương thức, accessor, field hoặc signature) của class, interface hoặc type object được export ở `<file>` không có khối JSDoc ngay phía trên; người gọi chạm tới thành viên chứ không đọc doc của kiểu (luật `be-member-doc-missing`, contexts/code/be/comment/members.yaml)."
   causes_vi:
     - "Phương thức public của service hoặc handler không có /** ... */"
     - "Field của interface Request/Result được export không có doc"
@@ -1341,11 +1343,11 @@ BE_SOURCE_FORM:
 BE_SPEC_FORM_ALL_ROLES:
   title: "A logic-role unit spec does not prove behavior through its declared subject"
   title_vi: "Spec của vai trò logic không chứng minh hành vi qua đối tượng đã khai báo"
-  meaning_vi: "Spec lấy provider của Nest từ testing module đã compile, có thể dùng new cho value object và parse trực tiếp schema. Chỉ expect(x).toBeDefined() không chứng minh kết quả hay trạng thái."
+  meaning_vi: "Spec của policy, mapper, guard, client và các vai trò logic phải lấy đối tượng từ Nest testing module đã compile với provider rõ ràng, không new đối tượng hay mock module. Chỉ expect(x).toBeDefined() không chứng minh kết quả hay trạng thái."
   causes_vi:
-    - "Spec new provider của Nest hoặc mock module của ứng dụng"
+    - "Spec new đối tượng kiểm thử hoặc mock module của ứng dụng"
     - "Spec chỉ kiểm tra đối tượng tồn tại"
-  nextStep_vi: "Dựng provider của Nest bằng Test.createTestingModule với provider và double phù hợp, lấy bằng moduleRef.get, gọi hành vi rồi so sánh kết quả hoặc trạng thái cụ thể."
+  nextStep_vi: "Dựng đối tượng bằng Test.createTestingModule với provider và double phù hợp, lấy bằng moduleRef.get, gọi hành vi rồi so sánh kết quả hoặc trạng thái cụ thể."
   kind: check-finding
 
 BE_SPEC_PLACEMENT:
@@ -1379,13 +1381,13 @@ BE_SQL_INTERPOLATED:
     - "Template literal có ${biến} trong câu SQL"
     - "Ghép chuỗi SQL bằng dấu +"
     - "Thẻ sql nhận một phép thế không có kiểu SqlIdent (một chuỗi thường, một số)"
-  nextStep_vi: "Truyền giá trị bằng tham số đánh số ($1, $2) ở mảng đối số; tên cột hoặc bảng động đi qua ident(tên, danhSáchChoPhép), phép thế duy nhất thẻ sql chấp nhận; chỉ dùng thẻ sql để thăm dò trong src/tests/world/. Trong ứng dụng, dùng entity hoặc callDbFunction. Sửa theo thông báo của bộ kiểm tra."
+  nextStep_vi: "Truyền giá trị bằng tham số đánh số ($1, $2) ở mảng đối số; tên cột hoặc bảng động đi qua ident(tên, danhSáchChoPhép), phép thế duy nhất thẻ sql chấp nhận; câu lệnh là hằng SqlText trong persistence/<tên>.sql.ts chứ không ghép ở nơi gọi. Sửa theo thông báo của bộ kiểm tra."
   kind: check-finding
 
 BE_SQL_RETURNING_SHAPE:
   title: "UPDATE or DELETE with RETURNING is not wrapped in a SELECT"
   title_vi: "UPDATE hoặc DELETE có RETURNING chưa được bọc trong SELECT"
-  meaning_vi: "EntityManager.query của TypeORM trả về câu UPDATE hoặc DELETE có RETURNING dưới dạng [các dòng, số dòng bị ảnh hưởng] chứ không phải danh sách dòng, nên nơi gọi đọc kết quả như danh sách dòng sẽ đọc sai mà unit spec giả lập SQL không thấy được (saga kẹt, kho không được trả). Bộ kiểm tra đọc SQL có thẻ sql trong src/tests/world/ và từ chối câu có lệnh chính là UPDATE hoặc DELETE mà có RETURNING ở cấp ngoài cùng; INSERT ... RETURNING và RETURNING nằm trong CTE đã bọc thì hợp lệ."
+  meaning_vi: "EntityManager.query của TypeORM trả về câu UPDATE hoặc DELETE có RETURNING dưới dạng [các dòng, số dòng bị ảnh hưởng] chứ không phải danh sách dòng, nên nơi gọi đọc kết quả như danh sách dòng sẽ đọc sai mà unit spec giả lập SQL không thấy được (saga kẹt, kho không được trả). Bộ kiểm tra đọc từng hằng SqlText trong .sql.ts và từ chối câu bắt đầu bằng UPDATE hoặc DELETE mà có RETURNING ở cấp ngoài cùng; INSERT ... RETURNING và RETURNING nằm trong CTE đã bọc thì hợp lệ."
   causes_vi:
     - "UPDATE stock SET ... WHERE ... RETURNING id, qty chạy thẳng bằng manager.query rồi đọc rows[0]"
     - "DELETE ... RETURNING id trả về [rows, count]"
@@ -1395,13 +1397,13 @@ BE_SQL_RETURNING_SHAPE:
 BE_SQL_TABLE_OWNER:
   title: "SQL touches a table outside its capability or context, or reads unbounded"
   title_vi: "SQL ghi bảng ngoài năng lực, đọc bảng ngoài ngữ cảnh hoặc đọc không giới hạn"
-  meaning_vi: "Khi dùng EntityManager được tiêm hoặc manager trong transaction của nó, hãy gọi dịch vụ của chủ bảng thay vì truyền lớp entity của năng lực khác. Với SQL trong persistence, bộ kiểm tra phân tích từng hằng SqlText: câu lệnh ghi (INSERT, UPDATE, DELETE) chỉ được chạm bảng của entity thuộc chính năng lực đó; câu đọc (FROM, JOIN, USING, truy vấn con) chỉ được chạm bảng của chính ngữ cảnh của nó (ngữ cảnh là kết nối mà mảng entity của năng lực được đăng ký), tức bảng của năng lực mình hoặc của năng lực cùng ngữ cảnh mà chủ sở hữu được phép import; một bảng của ngữ cảnh khác, kể cả khi JOIN, bị từ chối vì dữ liệu giữa các ngữ cảnh chỉ đi bằng sự kiện (bản sao cục bộ do reactor cập nhật hoặc projection). SELECT nhiều dòng phải có LIMIT trừ khi lọc theo khóa chính hoặc khóa duy nhất hoặc chỉ tính tổng."
+  meaning_vi: "Bộ kiểm tra phân tích từng hằng SqlText: câu lệnh ghi (INSERT, UPDATE, DELETE) chỉ được chạm bảng của entity thuộc chính năng lực đó; câu đọc (FROM, JOIN, USING, truy vấn con) chỉ được chạm bảng của chính ngữ cảnh của nó (ngữ cảnh là kết nối mà mảng entity của năng lực được đăng ký), tức bảng của năng lực mình hoặc của năng lực cùng ngữ cảnh mà chủ sở hữu được phép import; một bảng của ngữ cảnh khác, kể cả khi JOIN, bị từ chối vì dữ liệu giữa các ngữ cảnh chỉ đi bằng sự kiện (bản sao cục bộ do reactor cập nhật hoặc projection). SELECT nhiều dòng phải có LIMIT trừ khi lọc theo khóa chính hoặc khóa duy nhất hoặc chỉ tính tổng."
   causes_vi:
     - "Service của năng lực A cập nhật bảng của năng lực B"
     - "JOIN hoặc truy vấn con sang bảng của ngữ cảnh khác (ví dụ order đọc bảng của identity)"
     - "Truy vấn danh sách quên LIMIT"
     - "Bảng chưa có entity khai báo ở năng lực sở hữu"
-  nextStep_vi: "Chuyển câu ghi về năng lực sở hữu bảng và gọi qua API công khai của năng lực đó. Với dữ liệu của ngữ cảnh khác: giữ bản sao cục bộ trong ngữ cảnh của mình do reactor cập nhật từ sự kiện, hoặc đọc một projection, rồi JOIN trên bảng cục bộ đó. Dùng entity với take hoặc truy vấn phân trang qua QueryBuilder theo code/be/persistence/list-bound. Sửa theo thông báo của bộ kiểm tra và mục của luật trong BE-CONVENTION; không thêm ngoại lệ, không tắt luật."
+  nextStep_vi: "Chuyển câu ghi về năng lực sở hữu bảng và gọi qua API công khai của năng lực đó. Với dữ liệu của ngữ cảnh khác: giữ bản sao cục bộ trong ngữ cảnh của mình do reactor cập nhật từ sự kiện, hoặc đọc một projection, rồi JOIN trên bảng cục bộ đó. Thêm LIMIT theo PAGE_SIZE_MAX, LIST_ROWS_MAX hoặc BATCH_ROWS của platform/database. Sửa theo thông báo của bộ kiểm tra và mục của luật trong BE-CONVENTION; không thêm ngoại lệ, không tắt luật."
   kind: check-finding
 
 
@@ -1419,12 +1421,12 @@ BE_TEST_BUILDER_ARRANGES:
 BE_TEST_BUILDER_HOME:
   title: "A test data builder is outside the builders folder"
   title_vi: "Builder dữ liệu test nằm ngoài thư mục builders"
-  meaning_vi: "Mọi hàm dựng dữ liệu test (hàm được export và tạo dòng trong cơ sở dữ liệu qua EntityManager, DataSource hoặc QueryRunner) chỉ được nằm trong src/tests/fixtures/builders/<khu>.builder.ts. Một mô-đun khác của cây test làm việc này là builder đặt sai chỗ, dù tên nó là gì."
+  meaning_vi: "Mọi hàm dựng dữ liệu test (hàm được export và tạo dòng trong cơ sở dữ liệu qua EntityManager, DataSource hoặc QueryRunner) chỉ được nằm trong src/tests/fixtures/builders/<khu>.builder.ts; SQL đi kèm nằm trong <khu>.sql.ts cạnh nó. Một mô-đun khác của cây test làm việc này là builder đặt sai chỗ, dù tên nó là gì."
   causes_vi:
     - "Mô-đun trong src/tests/world hoặc src/tests/fixtures (ngoài builders/) export hàm gọi save, insert hoặc upsert, hoặc chạy INSERT, qua EntityManager"
     - "Hàm seed hoặc anOrder viết ngay cạnh spec thay vì trong builders/"
     - "Tên tệp *.repository.ts, *.factory.ts hoặc *.fixture.ts trong src/tests (bị BE_SOURCE_FORM chặn cùng lúc)"
-  nextStep_vi: "Chuyển hàm sang src/tests/fixtures/builders/<khu>.builder.ts, dùng EntityManager của test world để ghi qua entity và sửa import trong spec. Sửa theo thông báo của bộ kiểm tra; không thêm ngoại lệ, không tắt luật."
+  nextStep_vi: "Chuyển hàm sang src/tests/fixtures/builders/<khu>.builder.ts, chuyển chuỗi SQL sang <khu>.sql.ts cạnh nó, sửa import trong spec. Sửa theo thông báo của bộ kiểm tra; không thêm ngoại lệ, không tắt luật."
   kind: check-finding
 
 BE_TEST_CONSTRAINTS_ON:
@@ -1949,13 +1951,13 @@ FE_BLOCK_PRODUCT_HOOK_DEFINITION:
   kind: check-finding
 
 FE_BUTTON_INTENT:
-  title: "Button uses an unsupported variant or repeats a primary action"
-  title_vi: "Kiểu nút không hợp lệ hoặc lặp hành động chính"
-  meaning_vi: "Nút dùng kiểu không hợp lệ, có nhiều nút primary trong cùng một màn hình đang hoạt động hoặc có nút primary trong từng phần tử danh sách."
+  title: "Button takes a look outside primary, border and danger"
+  title_vi: "Nút dùng kiểu ngoài primary, border và danger"
+  meaning_vi: "Button hoặc IconButton của ứng dụng dùng một kiểu ngoài ba kiểu primary, border, danger, có nhiều hơn một nút primary trong một lần render, hoặc đặt nút primary trong từng phần tử của danh sách."
   causes_vi:
-    - "Dùng variant không có trong Grammar."
-    - "Đặt hai nút primary trong cùng một hộp thoại hoặc một nút primary trong mỗi thẻ của danh sách."
-  nextStep_vi: "Chọn kiểu nút theo `grammar/token/button-variant` và giữ một hành động chính theo `ui/structure/action/primary-count`."
+    - "Dùng variant ngoài primary, border, danger (secondary, tertiary, ghost, danger-soft)"
+    - "Đặt hai nút primary trong cùng một lần render hoặc một nút primary trong mỗi thẻ của danh sách"
+  nextStep_vi: "Chọn variant primary, border hoặc danger theo vai trò của nút."
   kind: "check-finding"
 
 
@@ -2048,12 +2050,12 @@ FE_CONSOLE_CALL:
   kind: check-finding
 
 FE_CHIP_LABEL_CASE:
-  title: "A status chip uses incorrect capitalization for its locale"
-  title_vi: "Nhãn chip trạng thái viết hoa sai quy ước ngôn ngữ"
-  meaning_vi: "Nhãn trạng thái tại <file> không giữ cách viết theo bản dịch."
+  title: "A status chip label starts with a lowercase letter"
+  title_vi: "Nhãn chip trạng thái bắt đầu bằng chữ thường"
+  meaning_vi: "Nhãn chữ của một StatusDot hoặc Badge tại <file> bắt đầu bằng chữ cái thường, nên các chip trong cùng một màn hình đọc thành hai lối viết."
   causes_vi:
-    - "Tự đổi chữ hoa, chữ thường của tên riêng hoặc từ viết tắt."
-  nextStep_vi: "Dùng đúng tên trạng thái và quy ước viết hoa của ngôn ngữ đang hiển thị (`fe-chip-label-case`)."
+    - "Viết nhãn chip như `running` thay vì `Running`."
+  nextStep_vi: "Viết hoa chữ cái đầu của nhãn chip; luật tự sửa nhãn viết thẳng trong mã (quy định chip-label-uppercase)."
   kind: check-finding
 
 FE_GROUPED_CHOICE_CONTROL:
@@ -2183,10 +2185,10 @@ FE_GRAMMAR_LAYOUT_ONLY:
 FE_GRAPHQL_CONTRACT:
   title: "A front-end GraphQL document is one its back end serves"
   title_vi: "Tài liệu GraphQL của front end không khớp hợp đồng của back end"
-  meaning_vi: "Một thao tác trong tệp `.graphql` hoặc mẫu `gql` dưới `fe/` không khớp ảnh chụp hợp đồng `be/contracts/<service>/schema.graphql` của dịch vụ phục vụ trường gốc đầu tiên của nó: trường, đối số hoặc trường input không được khai báo, thiếu đối số bắt buộc, biến khác kiểu, chọn trường trên giá trị lá hoặc thiếu lựa chọn trên đối tượng, biến khai báo mà không dùng, hoặc không hợp đồng nào phục vụ trường gốc đó."
+  meaning_vi: "Một thao tác trong tệp `.graphql` dưới `fe/` không khớp ảnh chụp hợp đồng `be/contracts/<service>/schema.graphql` của dịch vụ phục vụ trường gốc đầu tiên của nó: trường, đối số hoặc trường input không được khai báo, thiếu đối số bắt buộc, biến khác kiểu, chọn trường trên giá trị lá hoặc thiếu lựa chọn trên đối tượng, biến khai báo mà không dùng, hoặc không hợp đồng nào phục vụ trường gốc đó."
   causes_vi:
     - "Vi phạm luật `fe-graphql-contract`: front end gửi một tài liệu viết theo hợp đồng cũ (ví dụ `(request: ...)` trong khi back end nhận `input`), nên lời gọi hỏng khi chạy mà type-check của front end không thấy."
-  nextStep_vi: "Sửa tài liệu `.graphql` hoặc mẫu `gql` cho khớp hợp đồng. Mọi phần nội suy của `gql` phải xác định được từ mã nguồn."
+  nextStep_vi: "Sửa tài liệu `.graphql` cho khớp hợp đồng (hoặc chạy `starci app emit` nếu ảnh chụp đã cũ); không thêm ngoại lệ."
   kind: check-finding
 
 FE_HOOKS_ARE_HOOKS:
@@ -2201,9 +2203,9 @@ FE_HOOKS_ARE_HOOKS:
 FE_SURFACE_NESTING:
   title: "A surface stands inside a surface, or a table, grid or heading stands where the card laws refuse it"
   title_vi: "Bề mặt nằm trong bề mặt, hoặc bảng, lưới, tiêu đề nằm sai chỗ"
-  meaning_vi: "Khi ghép các thành phần, `<file>` vẽ card hoặc `DataTable` trong card, `PaneGrid` sai khung, tiêu đề thừa trên một card hoặc card có nhãn lặp trong `Grid kind=\"cards\"`."
+  meaning_vi: "Qua các tệp, `<file>` vẽ một card trong card, trong `Pane surface` hoặc trong lớp phủ; một `DataTable` trong card; một `PaneGrid` ngoài `Page chrome=\"panes\"`; một tiêu đề đứng ngay trên một card; hoặc một card có nhãn lặp trong `Grid`. Từng tệp đứng riêng thì hợp lệ, ghép lại thì sai."
   causes_vi:
-    - "Một thành phần hoặc vị trí chèn nội dung tạo quan hệ lồng sai. Card được phép trong `Pane`, hộp thoại và ngăn kéo. `PaneGrid` thuộc `Pane` hoặc `Page chrome=\"panes\"`."
+    - "Vi phạm luật `fe-surface-nesting`: bề mặt trong bề mặt bị cấm hoàn toàn (kể cả hộp thoại và ngăn kéo); card tự mang nhãn nên không cần tiêu đề phía trên; bảng đứng trên trang; lưới chia pane chỉ đứng trong `Page chrome=\"panes\"`; ô lặp lại không có nhãn."
   nextStep_vi: "Bỏ card bên trong (đưa nội dung lên card ngoài), chuyển bảng ra trang, đưa tiêu đề vào nhãn của card, hoặc chuyển ô lặp thành tile không nhãn. Bộ kiểm tra nêu chuỗi thành phần dẫn tới chỗ sai."
   kind: check-finding
 
@@ -2424,10 +2426,10 @@ FE_STATE_PAGE_GROUP_MISSING:
 FE_NAVBAR_CLUSTER:
   title: "The navbar right cluster has the wrong kinds or order"
   title_vi: "Cụm bên phải navbar sai loại hoặc thứ tự"
-  meaning_vi: "Cụm điều khiển tại <file> không theo bố cục của loại trang đang dùng."
+  meaning_vi: "Cụm navbar tại <file> không giữ thứ tự ngôn ngữ, giao diện, thông báo và tài khoản."
   causes_vi:
     - "Cấu trúc shell không theo canon ứng dụng."
-  nextStep_vi: "Dùng các điều khiển của Grammar theo `ui/structure/shell/bar-end`. Chỉ hiển thị chuông khi có nguồn thông báo."
+  nextStep_vi: "Ghép IconButton ngôn ngữ, Switch giao diện, IconButton chuông và AvatarButton theo đúng thứ tự (`fe-navbar-cluster`; contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_NAVBAR_CONTROL_SIZE:
@@ -2440,12 +2442,12 @@ FE_NAVBAR_CONTROL_SIZE:
   kind: check-finding
 
 FE_NAVBAR_CREATE:
-  title: "A page-specific create action is placed in the navbar"
-  title_vi: "Thao tác tạo mới riêng của trang nằm trong navbar"
+  title: "A create action is placed in the navbar"
+  title_vi: "Thao tác tạo mới nằm trong navbar"
   meaning_vi: "Navbar tại <file> chứa thao tác tạo mới thuộc nội dung trang."
   causes_vi:
     - "Cấu trúc shell không theo canon ứng dụng."
-  nextStep_vi: "Đặt thao tác tạo mới phụ thuộc ngữ cảnh trang tại trang sở hữu nó (`fe-navbar-create`)."
+  nextStep_vi: "Đưa thao tác tạo mới về trang sở hữu nó (`fe-navbar-create`; contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_NESTED_VARIANT:
@@ -2496,7 +2498,7 @@ FE_NO_TESTS:
     - "Viết spec hoặc e2e cho component, hook hay trang"
     - "Thêm vitest, Playwright, jest, testing-library hoặc axe vào package.json"
     - "Thêm script test hoặc cấu hình test vào repository front end"
-  nextStep_vi: "Kiểm tra hàm thuần bằng cách so đầu ra với kết quả mong đợi trong chương trình của dự án ở ext/rules/project/ và khai báo trong ext/manifest.json. Đưa hành trình trình duyệt về cấp ứng dụng. Gỡ tệp, cấu hình, script và thư viện test khỏi fe/."
+  nextStep_vi: "Xóa tệp, cấu hình, script và thư viện test đó; front end không có ngoại lệ, kể cả thư mục scripts/. Kiểm tra giao diện bằng lint, typecheck và starci app check."
   kind: check-finding
 
 FE_OP_OUTSIDE_SWR_HOOK:
@@ -2714,12 +2716,12 @@ FE_SERVER_ONLY_MARK:
 
 
 FE_SINGLE_COMMIT_PER_RENDER:
-  title: "One active view contains multiple primary actions"
-  title_vi: "Một màn hình đang hoạt động có nhiều hành động chính"
-  meaning_vi: "Màn hình hoặc hộp thoại tại <file> có nhiều nút primary cùng lúc. Nút mở hộp thoại thuộc màn hình chứa nó."
+  title: "A component renders more than one commit"
+  title_vi: "Component hiển thị nhiều hơn một lệnh commit"
+  meaning_vi: "Một đường render của component tại <file> có nhiều nút commit cùng lúc."
   causes_vi:
     - "Nhiều lệnh cùng nhận thứ hạng hành động tiếp theo."
-  nextStep_vi: "Giữ một nút primary cho mỗi màn hình hoặc hộp thoại (`ui/structure/action/primary-count`)."
+  nextStep_vi: "Giữ một lệnh tiếp theo là commit và phân loại các lệnh còn lại theo hệ quả (contexts/ui/structure/action/primary-count.yaml)."
   kind: check-finding
 
 FE_SIZE_AND_STATE_BUDGET:
@@ -2783,10 +2785,10 @@ FE_STACK_FORBIDDEN:
 FE_STACK_UNLISTED:
   title: "A direct front-end dependency is absent from the stack catalog"
   title_vi: "Phụ thuộc trực tiếp của front end chưa có trong danh mục"
-  meaning_vi: "Manifest của workspace front end khai báo trực tiếp thư viện không có trong contexts/package/stack/fe.yaml và không có sides.fe.extraPackages kèm lý do trong hfs.json. Phụ thuộc runtime được package Grammar đã có trong danh mục mang theo không phải khai báo của app và không gây mã lỗi này."
+  meaning_vi: "Manifest của workspace front end khai báo trực tiếp thư viện không có trong contexts/package/stack/fe.yaml và không có fe.extraPackages kèm lý do trong hfs.json. Phụ thuộc runtime được package Grammar đã có trong danh mục mang theo không phải khai báo của app và không gây mã lỗi này."
   causes_vi:
     - "Thêm phụ thuộc trực tiếp ngoài danh mục mà chưa ghi rõ tên và lý do sử dụng."
-  nextStep_vi: "Dùng thư viện chuẩn hoặc khai báo tên và lý do trong sides.fe.extraPackages. Dependency bị cấm vẫn gây FE_STACK_FORBIDDEN; với @dicebear/*, dùng prop seed trên Grammar Avatar, AvatarButton hoặc thành viên AvatarGroup và gỡ dependency trực tiếp."
+  nextStep_vi: "Dùng thư viện chuẩn hoặc khai báo tên và lý do trong fe.extraPackages. Dependency bị cấm vẫn gây FE_STACK_FORBIDDEN; với @dicebear/*, dùng prop seed trên Grammar Avatar, AvatarButton hoặc thành viên AvatarGroup và gỡ dependency trực tiếp."
   kind: check-finding
 
 FE_STORAGE_OUTSIDE_MODULES:
@@ -2982,22 +2984,23 @@ HFS_APPS_REQUIRED:
   kind: check-finding
 
 HFS_APP_GALLERY_MISSING:
-  title: "The front end needs its gallery"
+  title: "An app carries its gallery"
   title_vi: "Ứng dụng thiếu thư viện giao diện"
   meaning_vi: "Kho ứng dụng thiếu một tệp của thư viện: fe/gallery/ (package.json, gallery.config.ts), trang vẽ mọi shape trực tiếp từ code. Ứng dụng còn giữ ảnh màn hình thì mang gallery/ ở gốc kho thay vào đó."
   causes_vi:
-    - "Vi phạm `app-gallery-missing`: ứng dụng có giao diện hoặc còn giữ hồ sơ màn hình cần gallery (contexts/media/gallery/app.yaml, contexts/media/gallery/old-screens.yaml)."
+    - "Vi phạm `app-gallery-missing`: mọi kho nguồn ứng dụng đều phải có gallery (contexts/media/gallery/app.yaml, contexts/media/gallery/old-screens.yaml)."
     - "Ứng dụng có trước quy tắc này và chưa chạy `starci app check` và sửa tay theo nội dung nó in ra, hoặc chưa khai báo local.basePort nên chưa biết cổng của gallery."
   nextStep_vi: "Khai báo environments.dev/<stack>.local.basePort nếu chưa có (`stacks-base-port-undeclared`), rồi chạy `starci app check`, sửa tay theo nội dung nó in ra và commit."
   kind: check-finding
 
 HFS_APP_GALLERY_EXPLAIN_MISSING:
-  title: "A gallery screen with shots needs a record"
-  title_vi: "Màn hình có ảnh nhưng thiếu hồ sơ"
-  meaning_vi: "Thư mục gallery/pages/<khu>/<trang>/ có ảnh nhưng thiếu cả screen.yaml và explain.md."
+  title: "A gallery page with shots has an explain.md"
+  title_vi: "Trang trong gallery có ảnh nhưng thiếu explain.md"
+  meaning_vi: "Thư mục gallery/pages/<khu>/<trang>/ có ảnh PNG nhưng không có explain.md: không ai biết vì sao mỗi vùng của trang được vẽ như vậy, theo luật nào, bằng thành phần Grammar nào."
   causes_vi:
-    - "Chưa ghi lại các vùng của màn hình theo contexts/media/screen-record/fields.yaml."
-  nextStep_vi: "Viết screen.yaml trong thư mục màn hình theo contexts/media/screen-record/fields.yaml."
+    - "Vi phạm `app-gallery-missing` (contexts/media/gallery/explain-regions.yaml): mỗi trang trong gallery phải đi kèm explain.md giải thích từng vùng nhìn thấy."
+    - "Người sửa giao diện chụp ảnh nhưng chưa viết hoặc chưa cập nhật lời giải thích."
+  nextStep_vi: "Viết gallery/pages/<khu>/<trang>/explain.md: front matter (title, route, area) và mỗi vùng một mục `## <tên vùng>` với ba dòng `Vì sao:`, `Luật:`, `Grammar:`; vùng không giải thích được là lỗi giao diện, sửa trang trước."
   kind: check-finding
 
 HFS_APP_GALLERY_FRONT_MATTER:
@@ -3012,11 +3015,11 @@ HFS_APP_GALLERY_FRONT_MATTER:
 HFS_APP_GALLERY_SCREEN_FILE:
   title: "A gallery screen folder holds only the allowed files"
   title_vi: "Thư mục màn hình trong gallery có tệp không được phép"
-  meaning_vi: "Thư mục màn hình có tệp không được phép, chứa cả screen.yaml và explain.md hoặc có tệp nằm ngoài thư mục màn hình."
+  meaning_vi: "Một thư mục gallery/pages/<khu>/<màn hình>/ có tệp hoặc thư mục ngoài 1440.png, 390.png, explain.md và links.json (kể cả thư mục before/), hoặc có tệp nằm ngoài thư mục màn hình, ví dụ 1440-open.png hay sales-1440.png."
   causes_vi:
     - "Vi phạm `app-gallery-missing` (contexts/media/gallery/screen-folder.yaml): mỗi thư mục là một màn hình (một agent, một trạng thái); bản trạng thái hoặc bản của agent khác là thư mục riêng, không phải tên tệp khác."
     - "Ảnh còn theo bố cục cũ gallery/shots hoặc đặt tên theo <trang>__<rộng>__<before|after>."
-  nextStep_vi: "Kiểm tra danh sách tệp trong contexts/media/gallery/screen-folder.yaml. Giữ một hồ sơ duy nhất và đặt ảnh trạng thái đúng tên đã khai báo."
+  nextStep_vi: "Chuyển mỗi biến thể sang thư mục màn hình riêng (ví dụ pages/<khu>/<màn hình>-open/1440.png) và đổi tên ảnh thành đúng 1440.png hoặc 390.png (ảnh 1920.png cũng là sai: thư viện chỉ có hai độ rộng, xóa nó)."
   kind: check-finding
 
 HFS_APP_GALLERY_LINKS:
@@ -3042,10 +3045,12 @@ HFS_APP_GALLERY_DESIGN_MANIFEST:
 HFS_APP_GALLERY_DESIGN_PAGE_MISSING:
   title: "A built design page has its gallery screen"
   title_vi: "Trang thiết kế đã built nhưng gallery chưa có màn hình đó"
-  meaning_vi: "Một trang đã built hoặc matches trong .starcistacks/canvas/design.json chưa có hồ sơ màn hình. Đây là nhắc nhở cục bộ."
+  meaning_vi: ".starcistacks/canvas/design.json ghi một trang ở trạng thái built hoặc matches mà gallery/pages/<khu>/<màn hình>/explain.md không tồn tại."
   causes_vi:
-    - "Tên trang trong sổ khác tên thư mục, hoặc thư mục chưa có screen.yaml hay explain.md."
-  nextStep_vi: "Viết screen.yaml trong thư mục màn hình hoặc sửa mã trang trong sổ cho đúng."
+    - "Vi phạm `app-gallery-missing` (contexts/media/canvas/severity.yaml): trang đã code phải có màn hình trong gallery với explain.md là đúng ghi chú đã được duyệt."
+    - "Mã trang trong sổ khác tên thư mục, hoặc lane code đặt built mà chưa chép explain.md vào gallery."
+    - "`--env local` chỉ liệt kê, `--env prod` (hook push, CI, phát hành) chặn."
+  nextStep_vi: "Chép explain.md đã duyệt vào gallery/pages/<khu>/<màn hình>/ (và chụp ảnh), hoặc sửa mã trang trong .starcistacks/canvas/design.json cho đúng thư mục."
   kind: check-finding
   localOnly: true
   tracker: true
@@ -3057,7 +3062,7 @@ HFS_APP_GALLERY_DESIGN_SHOT_MISSING:
   causes_vi:
     - "Vi phạm `app-gallery-missing` (contexts/media/canvas/order-proof.yaml): ảnh 1440 và 390 của trang đã code là bằng chứng để so với khung đã duyệt; ảnh không được commit nên sha trong sổ là bằng chứng mà CI đọc được."
     - "Lane code đặt built mà chưa chụp hoặc chưa ghi sha."
-    - "Chỉ nhắc ở local, không chặn phát hành."
+    - "`--env local` chỉ liệt kê, `--env prod` (hook push, CI, phát hành) chặn."
   nextStep_vi: "Chụp gallery/pages/<khu>/<màn hình>/1440.png và 390.png từ bản đã code, rồi ghi sha256 của chúng vào `shots` của trang trong .starcistacks/canvas/design.json."
   kind: check-finding
   localOnly: true
@@ -3078,10 +3083,12 @@ HFS_APP_GALLERY_DESIGN_SHOT_STALE:
 HFS_APP_GALLERY_ROUTE_MISSING:
   title: "Every route of the front end has a gallery screen"
   title_vi: "Route của front end chưa có màn hình trong gallery"
-  meaning_vi: "Một route người dùng thấy chưa có hồ sơ shape hay màn hình tương ứng và chưa được loại trừ có lý do. Đây là nhắc nhở cục bộ."
+  meaning_vi: "Một page.tsx của fe/apps/<app>/src/app (một route người dùng thấy) không có thư mục gallery/pages/<khu>/<màn hình>/ nào mà explain.md có `route` trùng với nó, và route cũng không được loại trừ trong gallery/routes.json. Segment động ([id]) tính là một màn hình."
   causes_vi:
-    - "Chưa khai báo đường dẫn trong hồ sơ trang theo contexts/media/gallery/route-coverage.yaml."
-  nextStep_vi: "Ghi `at` trong shape.yaml bên cạnh trang hoặc cập nhật hồ sơ màn hình. Với route nội bộ, ghi lý do trong routes.json của gallery."
+    - "Vi phạm `app-gallery-missing` (contexts/media/gallery/route-coverage.yaml): mỗi route của ứng dụng phải có ít nhất một màn hình trong gallery, kể cả khi chưa có ảnh (độ phủ tính bằng explain.md, ảnh là bằng chứng cục bộ)."
+    - "Ứng dụng có gallery (Vite) nhưng chưa ai viết gallery/pages cho các route, hoặc route mới được thêm mà màn hình chưa được thêm vào gallery."
+    - "`--env local` chỉ liệt kê (đang làm dở), `--env prod` (hook push, CI, phát hành) chặn."
+  nextStep_vi: "Tạo gallery/pages/<khu>/<màn hình>/explain.md với front matter `route` đúng route đó và mỗi vùng ba dòng Vì sao, Luật, Grammar; route chỉ dành cho nhà phát triển thì khai báo trong gallery/routes.json cùng lý do."
   kind: check-finding
   localOnly: true
   tracker: true
@@ -3934,7 +3941,7 @@ HFS_FORMAT_TOOL_MISSING:
 HFS_FUNCTION_BUDGET:
   title: "A function body exceeds its line budget"
   title_vi: "Thân hàm vượt hạn mức dòng"
-  meaning_vi: "Thân một hàm, phương thức hoặc hàm mũi tên của back end hoặc front end vượt hạn mức ruleParams.functionLines (80 dòng), kể cả dòng trống và chú thích. Hàm chỉ trả về một đối tượng sao chép trực tiếp từng trường (ví dụ id: row.id) không tính vào hạn mức này."
+  meaning_vi: "Thân một hàm, phương thức hoặc hàm mũi tên của back end hoặc front end vượt hạn mức ruleParams.functionLines (80 dòng), kể cả dòng trống và chú thích. Luật áp dụng cho mọi app, không cho phép giữ nguyên hàm cũ quá dài."
   causes_vi:
     - "Một hàm gộp nhiều trách nhiệm hoặc nhiều bước xử lý vào cùng một thân hàm"
     - "Thêm mã, chú thích hoặc dòng trống làm thân hàm vượt hạn mức"
@@ -4618,7 +4625,7 @@ HFS_CONCEPT_UNCATALOGUED:
 HFS_TECH_DEBT:
   title: "A known debt is of another form, stale, or due"
   title_vi: "Tệp nợ kỹ thuật sai dạng, đã cũ hoặc đã tới hạn"
-  meaning_vi: "`.starcistacks/tech-debt/<id>.yaml` không theo schema `starci/tech-debt` (thiếu trường, thừa trường, sai giá trị), tên không phải id kebab-case, thư mục chứa tệp khác, `paths` trỏ tới đường dẫn không còn, phiên bản đang phát hành đã tới `review`, hoặc `moved` không kết thúc ở `review` hay không ghi lý do. Nợ đến hạn thuộc `kind: code` chỉ cảnh báo khi kiểm tra local. Khi kiểm tra prod, mọi khoản nợ đến hạn đều chặn. Bản ghi sai, lỗi đến hạn và vấn đề hiệu năng đến hạn đều chặn ở cả hai chế độ."
+  meaning_vi: "`.starcistacks/tech-debt/<id>.yaml` không theo schema `starci/tech-debt` (thiếu trường, thừa trường, sai giá trị), tên không phải id kebab-case, thư mục chứa tệp khác, `paths` trỏ tới đường dẫn không còn, phiên bản đang phát hành đã tới `review`, hoặc `moved` không kết thúc ở `review` hay không ghi lý do. Trường hợp tới hạn chặn mọi lần check, kể cả khi landing."
   causes_vi:
     - "Vi phạm `tech-debt` (contexts/project/work/tech-debt.yaml): sửa hoặc xóa mã mà không sửa tệp nợ, hoặc nâng phiên bản tới `review` khi nợ chưa trả."
   nextStep_vi: "Làm theo thông báo: sửa tệp đúng dạng; sửa `paths` hoặc xóa tệp khi nợ đã hết; khi tới hạn thì trả nợ rồi xóa tệp, hoặc dời `review` và thêm `{ from, to, why }` vào `moved`."
@@ -4715,17 +4722,17 @@ HFS_DEV_BRANCH_MISSING:
 STACK_PENDING_MIGRATIONS:
   title: "The dev database has not applied migration files the repository holds"
   title_vi: "Database dev chưa áp dụng migration có trong repository"
-  meaning_vi: "Kiểm tra local đối chiếu tệp trong `db/migrations/<name>/` với sổ `starci_migrations.\"<name>\"` của từng cơ sở dữ liệu dev đang chạy. Tệp chưa áp dụng gây lỗi ở checkout dev. Trong lane, đây là cảnh báo, tách tệp do lane thay đổi khỏi các tệp còn lại."
+  meaning_vi: "starci app check --env local so sánh các file migration của repository (db/migrations, hoặc thư mục database.migrationsDir trong .starcistacks) với lịch sử đã áp dụng của database dev đang chạy (supabase_migrations.schema_migrations) và báo lỗi cho mỗi file chưa áp dụng. Code cần cột hoặc ràng buộc của migration đó sẽ lỗi lúc chạy (ví dụ vi phạm check constraint) dù mọi kiểm tra tĩnh đều xanh. Stack chưa chạy thì không có gì để so sánh và không báo lỗi."
   causes_vi:
     - "Migration mới được merge hoặc kéo về nhưng chưa chạy lại starci app stack up."
     - "Một migration được thêm vào nhánh khác rồi chuyển sang nhánh này sau khi database dev đã được migrate."
-  nextStep_vi: "Kiểm tra ở checkout dev sau khi đồng bộ. Không áp dụng migration của lane trực tiếp lên cơ sở dữ liệu dev chung."
+  nextStep_vi: "Chạy starci app stack up --env dev --execute (nó gọi starci app db migrate trên database dev và ghi biên nhận), rồi chạy lại starci app check."
   kind: check-finding
 
 STACK_DEAD_LETTER_REPEAT:
   title: "A queue or job dead-lettered more than once in the last 24 hours"
   title_vi: "Một queue hoặc job bị dead-letter nhiều lần trong 24 giờ qua"
-  meaning_vi: "Kiểm tra local đọc 24 giờ gần nhất trong api.log của dev. Mỗi cặp queue và job hoặc consumer và sự kiện có nhiều hơn một lần dead-letter được báo kèm lỗi gần nhất. Đây là lỗi ở checkout dev và cảnh báo trong lane."
+  meaning_vi: "starci app check --env local đọc 24 giờ gần nhất của api.log của môi trường dev (state/stack/<app>/<env>/logs/api.log) và báo lỗi cho mỗi queue/job có hơn một dòng dead-letter (queue.delivery.dead-lettered hoặc event-bus.delivery.dead), kèm tên queue, job và thông điệp lỗi gần nhất. Một job cứ dead-letter lặp lại là lỗi mà không lần thử lại nào tự sửa được và không ai nhìn thấy nếu không đọc log."
   causes_vi:
     - "Job định kỳ (tick) ghi một dòng vi phạm ràng buộc, ví dụ khóa dedupe sai định dạng, nên lần chạy nào cũng chết."
     - "Migration chưa áp dụng làm một câu lệnh của job luôn lỗi (xem STACK_PENDING_MIGRATIONS)."

@@ -1,6 +1,6 @@
 ask: How large may a function or a file be?
 rows:
-  - { when: lines of a function, then: "the limit and the field projection defined by `hfs/rule/repo/function-budget`" }
+  - { when: lines of a function, then: at most `ruleParams.common.functionLines` }
   - { when: parameters, then: "at most seven, a constructor that injects excepted; more become one named `<Name>Params` object" }
   - { when: a file, then: the budget of its slot; one that is over it never grows }
 why: A budget keeps every unit small enough to review.

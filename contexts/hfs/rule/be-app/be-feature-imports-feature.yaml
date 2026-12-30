@@ -1,5 +1,5 @@
 ask: What does BE_FEATURE_IMPORTS_FEATURE require?
-answer: A feature never imports another feature. An import across two known trigger kinds is reported by `hfs/rule/be-app/be-kind-isolation`.
+answer: A feature never imports a feature.
 data:
   code: "BE_FEATURE_IMPORTS_FEATURE"
   failureCodes: ["BE_FEATURE_IMPORTS_FEATURE"]

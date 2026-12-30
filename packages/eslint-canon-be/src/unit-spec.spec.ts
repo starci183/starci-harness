@@ -306,12 +306,10 @@ test("a value-object subject is built with new, a decorated or token-injected su
     assert.doesNotThrow(() => { tester.run("spec-no-new-subject", specNoNewSubject, {
         valid: [
             { filename: valueObject, code: window },
-            { filename: valueObject, code: 'import * as values from "./value-object.mapper"\nexport const subject = new values.Window(1, 2)' },
             { filename: valueObject, code: 'import { Window as Span } from "./value-object.mapper"\nexport const subject = new Span(1, 2)' },
         ],
         invalid: [
             { filename: injected, code: gate, errors: [{ messageId: "construct" }] },
-            { filename: injected, code: 'import * as values from "./injected-subject.mapper"\nexport const subject = new values.Gate(1)', errors: [{ messageId: "construct" }] },
             { filename: injected, code: 'import { Tokened } from "./injected-subject.mapper"\nexport const subject = new Tokened(1)', errors: [{ messageId: "construct" }] },
         ],
     }) })

@@ -126,7 +126,7 @@ const noRepositoryClass: Mold = {
     if (mayHoldEntityManager(file, rel) || inCli(file, rel) || inTestWorld(file, rel) || file.hfs.slotOf(rel)?.startsWith('be.tests.')) return null;
     const checkFunction = (fn: FunctionLikeDeclaration, id: Identifier): void => {
       if (persistenceTypeOf(file, fn.parameters[0]?.type) !== 'EntityManager') return;
-      file.report(id, `\`${id.text}\` is exported and takes an \`EntityManager\` as its first parameter: a statement module is a repository without a class. Use the entity manager in the domain service that owns the table, or call its database function through \`callDbFunction\`; only \`platform/database\`, the cli (\`apps/cli\`, \`src/features/cli\`) and \`src/tests\` take a manager in a free function.`);
+      file.report(id, `\`${id.text}\` is exported and takes an \`EntityManager\` as its first parameter: a statement module is a repository without a class. Put the SQL text in \`<name>.sql.ts\` and run it with \`this.entityManager.query(...)\` from the capability \`*.service.ts\` or the application \`*.handler.ts\`; only \`platform/database\`, the cli (\`apps/cli\`, \`src/features/cli\`) and \`src/tests\` take a manager in a free function.`);
     };
     const exported = (node: Node): boolean => {
       const modifiers = ts.canHaveModifiers(node) ? ts.getModifiers(node) ?? [] : [];

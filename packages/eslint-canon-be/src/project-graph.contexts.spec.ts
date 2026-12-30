@@ -279,33 +279,3 @@ test("context-owner: a registration literal in an app options file counts, an un
         invalid: [...bad(f, files, [["apps/order/src/order.options.ts", ["import { billingEntities", /App order imports src\/modules\/domain\/billing/], ["databases = [", /App order composes database billing, the context of billing/]]])],
     })
 })
-
-test("sql-owner checks entity targets of the injected manager and its transaction, ignoring unrelated receivers", (t) => {
-    const service = "src/modules/domain/order/order.service.ts"
-    const prelude = [
-        "import { InjectEntityManagerOf } from '../../platform/database/database.decorators'",
-        "import { OrderEntity } from './persistence/entities/order.entity'",
-        "import { CartEntity as Basket } from '../cart/persistence/entities/cart.entity'",
-        "import { IdentityEntity } from '../identity/persistence/entities/identity.entity'",
-        "import type { EntityManager } from 'typeorm'",
-        "export class OrderService {",
-        "  constructor(@InjectEntityManagerOf('order') private readonly em: EntityManager) {}",
-        "  async change(cache: Map<unknown, unknown>) {",
-        "    cache.delete(Basket)",
-        "    await this.em.update(OrderEntity, {}, {})",
-    ]
-    const source = (extra: string[]) => [...prelude, ...extra, "  }", "}", ""].join("\n")
-    const clean = { [service]: source([]) }
-    const valid = repo(t, clean)
-    valid.tester.run("sql-owner", ruleNamed(rules, "sql-owner"), { valid: ok(valid, clean, [service]), invalid: [] })
-    const files = { [service]: source([
-        "    await this.em.delete(Basket, {})",
-        "    await this.em.transaction(tx => tx.find(IdentityEntity, { take: 1 }))",
-        "    this.em.createQueryBuilder(Basket, 'cart')",
-    ]) }
-    const f = repo(t, files)
-    f.tester.run("sql-owner", ruleNamed(rules, "sql-owner"), {
-        valid: [],
-        invalid: bad(f, files, [[service, ["em.delete", /BE_SQL_TABLE_OWNER.*cart/], ["tx.find", /BE_SQL_TABLE_OWNER.*identity/], ["createQueryBuilder", /BE_SQL_TABLE_OWNER.*cart/]]]),
-    })
-})

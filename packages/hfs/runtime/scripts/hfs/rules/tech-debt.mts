@@ -3,7 +3,7 @@
 // One code, HFS_TECH_DEBT, for what the folder holds:
 //   - its form is the schema modules/schemas/tech-debt.schema.yaml (no unknown field), its name a kebab-case id, and nothing else lies there;
 //   - every path of `paths` is a tracked file or folder, so the list does not go stale;
-//   - the version of the root package.json has not reached `review`: check-env.mts warns locally on a due code cleanup and blocks every due debt for production;
+//   - the version of the root package.json has not reached `review`: the finding (`due`) blocks every run, a landing included;
 //   - `moved` ends at `review`, and each entry says why.
 import fs from 'node:fs';
 import { parseYaml } from '../../../engine/yaml.mjs';
@@ -37,7 +37,7 @@ function debtFindings(file: string, debt: Parsed, tracked: readonly string[], ve
   });
   if (gone.length > 0) refuse(`names ${gone.join(', ')}, which no tracked file is or lies under: write where the debt stands now, or delete the file when the debt went with the code`);
   const running = numbers(version), review = numbers(debt.review);
-  if (running && review && reached(running, review)) refuse(`has reached review ${String(debt.review)} (the version is ${String(version)}): mend it and delete the file, or move \`review\` to a later release and add \`{ from, to, why }\` to \`moved\``, { due: true, debtKind: debt.kind });
+  if (running && review && reached(running, review)) refuse(`has reached review ${String(debt.review)} (the version is ${String(version)}): mend it and delete the file, or move \`review\` to a later release and add \`{ from, to, why }\` to \`moved\``, { due: true });
   const moved = debt.moved as { to: string; why?: string }[];
   const last = moved.at(-1);
   if (last !== undefined && last.to !== debt.review) refuse(`has \`review: ${String(debt.review)}\` and the last \`to\` is ${last.to}: every move of \`review\` is one entry of \`moved\`, the last one ending at it`);

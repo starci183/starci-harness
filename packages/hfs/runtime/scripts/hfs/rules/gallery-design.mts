@@ -1,12 +1,13 @@
 // gallery-design.mts - `app-gallery-missing`, the drawings made earlier (contexts/media/canvas/manifest.yaml): `.starcistacks/canvas/design.json` records, per gallery screen id
 // `<area>/<screen>`, how far its design has come (drafted, approved, built, matched against the frame). Nothing new is drawn on the canvas, and no approval gates the build. The findings:
 //   HFS_APP_GALLERY_DESIGN_MANIFEST      the manifest is not JSON or not its shape (an error);
-//   HFS_APP_GALLERY_DESIGN_PAGE_MISSING  a built or matched page has no screen record;
+//   HFS_APP_GALLERY_DESIGN_PAGE_MISSING  a built or matched page has no gallery/pages/<area>/<screen>/explain.md;
 //   HFS_APP_GALLERY_DESIGN_SHOT_MISSING  a built or matched page records no sha of its 1440 or 390 shot, or the work tree holds shots of it without that width;
 //   HFS_APP_GALLERY_DESIGN_SHOT_STALE    a shot record that predates the design (a drafted or approved page that carries `shots`), or a shot in the work tree
 //                                         that is not the one recorded.
 // A gallery of shapes (records beside the components, no screen folder) draws a built page live from its code, so a built page is judged by its record, not here.
-// Missing records and shots are local reminders. Stale evidence is report-only locally and blocks production.
+// All but the first are localOnly: a warning in `--env local`, an error in `--env prod`. The shots are never tracked (contexts/media/gallery/pictures-untracked.yaml), so the recorded sha
+// is the evidence a fresh checkout judges; the work tree's PNGs are compared with it wherever they exist.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -145,7 +146,7 @@ export function designFindings(repoRoot: string, params: GalleryParams, screens:
     }
     if (onlyShapes) continue;
     if (!hasExplain(id)) {
-      findings.push(found('HFS_APP_GALLERY_DESIGN_PAGE_MISSING', file, `the page ${id} is ${page.status} and ${folder}/ has no screen record: write its screen.yaml or correct the page id ${rule}`, local));
+      findings.push(found('HFS_APP_GALLERY_DESIGN_PAGE_MISSING', file, `the page ${id} is ${page.status} and ${folder}/explain.md does not exist: build the screen into its gallery folder with the approved explain.md, or correct the page id ${rule}`, local));
       continue;
     }
     if (page.status === 'matches') {

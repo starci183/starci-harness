@@ -21,9 +21,7 @@
  * `feature` or whose role is not a thin role. A clean thin file is never flagged: that is the bar.
  */
 import { keyName, walk } from "./lib/ast.ts"
-import { cqrsProcess } from "./cqrs.ts"
-import { transportHandlers } from "./transport.ts"
-import { aliasTarget, callsOf, DECISION_NODES, decoratorsFrom, injectedMembers, isMapperCall } from "./lib/doors.ts"
+import { aliasTarget, callsOf, decoratorsFrom, injectedMembers } from "./lib/doors.ts"
 import { hfsOf } from "./lib/hfs.ts"
 import { importOf, isImportedFrom } from "./lib/import-source.ts"
 import { baseName, isLoggerType, isOwnedType } from "./lib/ports.ts"
@@ -36,7 +34,7 @@ import type { Context, Node, Recommended, RuleListener, RuleModule, Rules } from
 import type { HfsView } from "./lib/hfs.ts"
 import { declarationsOf, sourceFileOf } from "./lib/foreign.ts"
 
-/** A node of one of the `DECISION_NODES` types: the visitors built over that set receive only these. */
+/** A node of one of the `BRANCH_NODES` types: the visitors built over that set receive only these. */
 type BranchNode = TSESTree.IfStatement | TSESTree.SwitchStatement | TSESTree.ConditionalExpression | TSESTree.ForStatement | TSESTree.ForInStatement
     | TSESTree.ForOfStatement | TSESTree.WhileStatement | TSESTree.DoWhileStatement | TSESTree.TryStatement | TSESTree.ThrowStatement | TSESTree.LogicalExpression
 
@@ -48,6 +46,9 @@ type FunctionRoot = TSESTree.FunctionDeclaration | TSESTree.FunctionExpression |
 
 /** A direct, non-computed member callee. */
 type Member = TSESTree.MemberExpressionNonComputedName
+
+/** The statements and expressions that are a decision, a repetition or an exit: none lives in a thin file. */
+const BRANCH_NODES = new Set(["IfStatement", "SwitchStatement", "ConditionalExpression", "ForStatement", "ForInStatement", "ForOfStatement", "WhileStatement", "DoWhileStatement", "TryStatement", "ThrowStatement", "LogicalExpression"])
 
 /** The expressions that compute a value (a `TemplateLiteral` with an expression joins them). */
 const COMPUTE_NODES = new Set(["BinaryExpression", "UnaryExpression", "UpdateExpression", "AssignmentExpression"])
@@ -175,6 +176,13 @@ export const featureThin: RuleModule = {
             return injectedNamesOf(classNode).has(member) ? member : null
         }
 
+        /** True for an imported pure `*.mapper.ts` function, resolved through any facade re-exports to its declaration. */
+        const isMapperCall = (callee: Node): boolean => {
+            if (callee.type !== "Identifier" || importOf(context, callee) === null) return false
+            const declarations = declarationsOf(aliasTarget(context, callee))
+            return declarations.length > 0 && declarations.every((declaration) => roleOf(sourceFileOf(declaration).fileName) === "mapper")
+        }
+
         /** True for a call `f(...)` where `f` is imported and its declaration lives outside the feature tier (a function of the modules). */
         const isModulesCall = (callee: Node): boolean => {
             if (callee.type !== "Identifier" || importOf(context, callee) === null) return false
@@ -212,7 +220,7 @@ export const featureThin: RuleModule = {
 
         const classify = (call: TSESTree.CallExpression): "free" | "call" | "delegating" => {
             const callee = call.callee
-            if (isMapperCall(context, callee)) return "free"
+            if (callee.type === "Identifier" && isMapperCall(callee)) return "free"
             const member = memberOf(callee)
             const special = classifyMapperOrCli(member, call)
             if (special !== null) return special
@@ -245,24 +253,9 @@ export const featureThin: RuleModule = {
             return "the function"
         }
 
-        // The two specialized laws own calls and branches inside their methods. Computation remains a file-wide check.
-        const specialized = new Set<Node>()
-        const slot = hfs.slotOf(context.filename)
-        const markMethods = (node: ClassNode): void => {
-            const process = cqrsProcess(context, node, slot)
-            if (process?.value.body) specialized.add(process.value.body)
-            if (node.type === "ClassDeclaration" && role !== "webhook") {
-                for (const method of transportHandlers(context, node, slot)) {
-                    if (method.value.body) specialized.add(method.value.body)
-                }
-            }
-        }
-        const visitors: RuleListener = { ClassDeclaration: markMethods, ClassExpression: markMethods }
-        for (const type of DECISION_NODES) {
-            visitors[type] = (node: BranchNode) => {
-                if (sourceCode.getAncestors(node).some((ancestor) => specialized.has(ancestor))) return
-                context.report({ node, messageId: "branch", data: { what: node.type === "LogicalExpression" ? `a \`${node.operator}\`` : BRANCH_WHAT[type], role } })
-            }
+        const visitors: RuleListener = {}
+        for (const type of BRANCH_NODES) {
+            visitors[type] = (node: BranchNode) => context.report({ node, messageId: "branch", data: { what: node.type === "LogicalExpression" ? `a \`${node.operator}\`` : BRANCH_WHAT[type], role } })
         }
         for (const type of COMPUTE_NODES) {
             visitors[type] = (node: ComputeNode) => {
@@ -277,7 +270,7 @@ export const featureThin: RuleModule = {
         visitors["Program:exit"] = (program) => {
             for (const root of rootFunctionsOf(program)) {
                 const body = root.type === "MethodDefinition" ? root.value?.body : root.body
-                if (!body || specialized.has(body)) continue
+                if (!body) continue
                 const proof = role === "webhook" && hfs.slotOf(context.filename) === "be.feature.webhooks.http" && root.type === "MethodDefinition" && decoratorsFrom(context, root, "@nestjs/common", "Post").length > 0
                     ? firstWebhookVerification(context, hfs, root) : null
                 const separateDomainProof = proof !== null && root.type === "MethodDefinition" && callsOf(root).filter(({ receiver }) => receiver !== null && isWebhookDomainServiceType(context, hfs, receiver)).length > 1
@@ -352,7 +345,7 @@ export const featureLogicRole: RuleModule = {
 
         const report = (node: Node, what: string | undefined): void => context.report({ node, messageId: "logic", data: { what, role } })
         const visitors: RuleListener = {}
-        for (const type of DECISION_NODES) {
+        for (const type of BRANCH_NODES) {
             visitors[type] = (node: BranchNode) => report(node, node.type === "LogicalExpression" ? `a \`${node.operator}\`` : BRANCH_WHAT[type])
         }
         for (const type of COMPUTE_NODES) {

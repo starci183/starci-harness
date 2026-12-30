@@ -1,5 +1,5 @@
 ask: What does BE_TEST_BUILDER_HOME require?
-answer: Shared builders and helpers that persist application rows belong in `be/src/tests/fixtures/builders/<area>.builder.ts`. A local in-memory builder may stay in its one spec (`code/be/test/builder`).
+answer: Test data builders live only in `be/src/tests/fixtures/builders/<area>.builder.ts`, and no other test module creates persisted rows.
 data:
   code: "BE_TEST_BUILDER_HOME"
   failureCodes: ["BE_TEST_BUILDER_HOME"]

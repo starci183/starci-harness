@@ -1,5 +1,5 @@
 ask: What does BE_ASYNC_NO_AWAIT require?
-answer: An `async` function awaits or returns a promise (`code/shared/typing/type-aware`). Forwarding a promise without awaiting it is advisory (`code/be/function/async`).
+answer: An `async` function contains an `await`.
 data:
   code: "BE_ASYNC_NO_AWAIT"
   failureCodes: ["BE_ASYNC_NO_AWAIT"]

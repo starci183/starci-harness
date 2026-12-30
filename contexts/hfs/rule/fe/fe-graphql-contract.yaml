@@ -1,5 +1,5 @@
 ask: What does FE_GRAPHQL_CONTRACT require?
-answer: "Every front-end operation in a `.graphql` file or a `gql` template validates against the back-end contract snapshot serving its first root field. Template substitutions must resolve to static GraphQL text."
+answer: Every GraphQL operation a front end keeps in a `.graphql` file validates against the back-end contract snapshot that declares its root field.
 data:
   code: "FE_GRAPHQL_CONTRACT"
   failureCodes: ["FE_GRAPHQL_CONTRACT"]

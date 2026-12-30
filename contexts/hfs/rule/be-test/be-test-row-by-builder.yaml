@@ -1,5 +1,5 @@
 ask: What does BE_TEST_ROW_BY_BUILDER require?
-answer: Specs arrange persisted rows through the area's builder. They never issue direct database writes or repeat a hand-built entity literal. `hfs/rule/be-test/be-test-builder-home` owns builder placement.
+answer: A spec never hand-builds rows through SQL or EntityManager writes; rows come from the area's builder.
 data:
   code: "BE_TEST_ROW_BY_BUILDER"
   failureCodes: ["BE_TEST_ROW_BY_BUILDER"]

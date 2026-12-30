@@ -1,6 +1,6 @@
 /**
- * contexts/ui/structure/action/primary-count.yaml: the one primary. A view shows at most one `primary`, and a collection item none.
- * An open modal is its own view. Its trigger still belongs to the view that opens it.
+ * contexts/ui/structure/action/primary-count.yaml: the one primary. A Grammar Button has three looks: `primary`, `border` (the default) and
+ * `danger`. A render shows at most one `primary`, and a collection item none; every other command is `border`, a destruction `danger`.
  * One item of a `.map` may hold the view's one primary when its guard provably picks ONE item (contexts/ui/structure/action/primary-in-item.yaml, the lead item): the callback's
  * index compared equal to a value that does not depend on the item (`index === 1`), or the item's React `key` compared equal to such a
  * value (`path.number === lead`), keys being unique among siblings. Every other primary in an item stays refused.
@@ -159,19 +159,10 @@ const lexicalFunction = (node: Node): Node | null => {
   return null
 }
 
-const MODALS = new Set<string | null>(["Dialog", "AlertDialog", "Drawer"])
-
-/** Each open modal owns its primary. Its trigger belongs to the enclosing modal or component. */
-const viewOwner = (context: AnyContext, node: Node): Node => {
-  let child = node
-  for (let current: Node | undefined = node.parent; current; current = current.parent) {
-    if (isFn(current) && !inlineRenderCallback(current)) return current
-    if (current.type === "JSXElement" && child !== current.openingElement && MODALS.has(roleOf(context, current.openingElement.name))) return current
-    if (current.type === "JSXOpeningElement" && MODALS.has(roleOf(context, current.name)) &&
-      !(child.type === "JSXAttribute" && child.name.name === "trigger")) return current.parent
-    child = current
-  }
-  return context.sourceCode.ast
+/** The nearest function owns a render; a component defined in a dialog is still its own subtree. */
+const functionOwner = (node: Node): Node | null => {
+  for (let current: Node | undefined = node.parent; current; current = current.parent) if (isFn(current) && !inlineRenderCallback(current)) return current
+  return null
 }
 
 /** Normalize a condition so `ready` and `!ready` select opposite render paths. */
@@ -233,16 +224,16 @@ const canCoexist = (left: RenderPath, right: RenderPath): boolean => {
   return [...left.guards].every(([condition, value]) => !right.guards.has(condition) || right.guards.get(condition) === value)
 }
 
-/** An active view exposes one primary, with exclusive branches counted separately. */
+/** A component render exposes one primary, with exclusive branches counted separately. */
 const singleCommitPerRender = defineRule({
-  meta: { type: "problem", docs: { description: "contexts/ui/structure/action/primary-count.yaml: at most one variant=\"primary\" is visible in one active view." }, schema: [], messages: {
-    FE_SINGLE_COMMIT_PER_RENDER: "FE_SINGLE_COMMIT_PER_RENDER: this view contains another variant=\"primary\" Button. Keep the one main action primary; every other command is border (the default), a destruction danger.",
+  meta: { type: "problem", docs: { description: "contexts/ui/structure/action/primary-count.yaml: at most one variant=\"primary\" is visible in a component render." }, schema: [], messages: {
+    FE_SINGLE_COMMIT_PER_RENDER: "FE_SINGLE_COMMIT_PER_RENDER: this render contains another variant=\"primary\" Button. Keep the one main action primary; every other command is border (the default), a destruction danger.",
   } },
   create(context) {
     const owners = new Map<Node, RenderPath[]>()
     return { JSXOpeningElement(opening: TSESTree.JSXOpeningElement) {
       if (!isButton(context, opening) || !hasValue(context, opening, "variant", "primary")) return
-      const owner = viewOwner(context, opening)
+      const owner = functionOwner(opening) ?? context.sourceCode.ast
       const base = renderPath(context, opening, owner)
       const paths = propsOf(context, opening, "variant").flatMap((prop): Path[] => prop.value ? valuePaths(context, prop.value) : prop.text === "primary" || prop.texts?.includes("primary") ? [{ guards: new Map(), choices: new Map() }] : [])
         .map((path): RenderPath => ({ returned: base.returned, guards: new Map([...base.guards, ...path.guards]), choices: new Map([...base.choices, ...path.choices]) }))

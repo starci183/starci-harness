@@ -240,10 +240,10 @@ export class RenderGraph {
     const key = `${file}\u0000${name}`;
     if (seen.has(key)) return null;
     seen.add(key);
-    // Resolve imports from declarations. The exporting file may still be waiting for its render walk.
+    if (this.components.get(file)?.has(name)) return { file, name };
     const table = this.exportTable(file);
     const direct = table.get(name);
-    if (direct) return direct.file === file ? direct : this.resolveExport(direct.file, direct.name, seen);
+    if (direct) return direct.file === file && direct.name === name ? direct : this.resolveExport(direct.file, direct.name, seen);
     const star = table.get('*');
     if (star) return this.resolveExport(star.file, name, seen);
     return null;
@@ -270,13 +270,8 @@ export class RenderGraph {
         }
       } else if (ts.isExportAssignment(statement) && ts.isIdentifier(statement.expression)) {
         table.set('default', { file, name: statement.expression.text });
-      } else if (ts.isFunctionDeclaration(statement) && statement.name && statement.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword)) {
-        const name = statement.name.text;
-        table.set(statement.modifiers.some(modifier => modifier.kind === ts.SyntaxKind.DefaultKeyword) ? 'default' : name, { file, name });
-      } else if (ts.isVariableStatement(statement) && statement.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword)) {
-        for (const { name } of statement.declarationList.declarations) {
-          if (ts.isIdentifier(name)) table.set(name.text, { file, name: name.text });
-        }
+      } else if (ts.isFunctionDeclaration(statement) && statement.name && statement.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.DefaultKeyword)) {
+        table.set('default', { file, name: statement.name.text });
       }
     }
     return table;

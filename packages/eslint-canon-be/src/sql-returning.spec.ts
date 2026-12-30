@@ -1,16 +1,17 @@
 // proves: BE_SQL_RETURNING_SHAPE
+// proves: BE_SQL_RETURNING_SHAPE
 import test from "node:test"
 import { projectFixture } from "../fixtures/project/tester.ts"
 import { rules } from "./project-graph.ts"
 import { ruleNamed } from '../fixtures/rule-tester.ts';
 
-const GOOD = "src/tests/world/stock.sql.ts"
-const BAD = "src/tests/world/stock-bad.sql.ts"
+const GOOD = "src/modules/domain/stock/persistence/stock.sql.ts"
+const BAD = "src/modules/domain/stock/persistence/stock-bad.sql.ts"
 const FILES = {
     "src/modules/platform/database/index.ts": "export { sql } from './sql';\n",
     "src/modules/platform/database/sql.ts": 'export const sql = (strings: TemplateStringsArray, ...values: unknown[]): string => strings.join("?") + values.length;\n',
     [GOOD]: [
-        "import { sql } from '../../modules/platform/database';",
+        "import { sql } from '../../../platform/database';",
         "export const RELEASE = sql`WITH changed AS (UPDATE stock_items SET qty = qty + $2 WHERE id = $1 RETURNING id, qty) SELECT id, qty FROM changed`;",
         "export const PURGE = sql`WITH gone AS (DELETE FROM stock_items WHERE id = $1 RETURNING id) SELECT id FROM gone`;",
         "export const ADD = sql`INSERT INTO stock_items (id, qty) VALUES ($1, $2) RETURNING id`;",
@@ -20,11 +21,10 @@ const FILES = {
         "",
     ].join("\n"),
     [BAD]: [
-        "import { sql } from '../../modules/platform/database';",
+        "import { sql } from '../../../platform/database';",
         "export const TAKE = sql`UPDATE stock_items SET qty = qty - $2 WHERE id = $1 RETURNING id, qty`;",
         "export const DROP = sql`DELETE FROM stock_items WHERE id = $1 RETURNING id`;",
         "export const TWO = sql`SELECT 1; UPDATE stock_items SET qty = 0 WHERE id = $1 RETURNING id`;",
-        "export const CHAIN = sql`WITH eligible AS (SELECT id FROM stock_items) DELETE FROM stock_items WHERE id IN (SELECT id FROM eligible) RETURNING id`;",
         "",
     ].join("\n"),
 }
@@ -41,7 +41,6 @@ test(`sql-returning accepts valid row results and rejects invalid bare RETURNING
                   { message: /BE_SQL_RETURNING_SHAPE/, line: 2 },
                   { message: /BE_SQL_RETURNING_SHAPE/, line: 3 },
                   { message: /BE_SQL_RETURNING_SHAPE/, line: 4 },
-                  { message: /BE_SQL_RETURNING_SHAPE/, line: 5 },
               ],
           }],
       })

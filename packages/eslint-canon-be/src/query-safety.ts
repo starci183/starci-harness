@@ -1,7 +1,7 @@
 /**
  * The rules that keep a database call safe to run in production (`be-sql-interpolated`, `be-query-unbounded`, `be-query-in-loop`).
  *
- * SQL text is a `SqlText` constant built with the `sql` tag in the test world; a dynamic identifier is a
+ * SQL text is a `SqlText` constant built with the `sql` tag in a persistence `<name>.sql.ts`; a dynamic identifier is a
  * `SqlIdent` from `ident()`; a value is a numbered parameter. Every receiver is identified by its TypeScript type
  * (`EntityManager`, `QueryRunner`, `DataSource` from `typeorm`), never by its name, and every path question goes to the
  * HFS slot view. No rule here parses SQL text: what a statement reads and writes is judged by the architecture
@@ -68,7 +68,7 @@ export const noInterpolatedSql: RuleModule = {
             substitution:
                 "This substitution (`{{expression}}`) is not a `SqlIdent`. A value spliced into a statement is an injection hole and defeats the plan cache. Pass a value as a numbered parameter (`$1`) in the array argument; a dynamic identifier goes through `ident(name, allowed)`, which checks it against a fixed list and is the only substitution the `sql` tag accepts.",
             built:
-                "This SQL text is built with a template or a `+`. A value spliced into a statement is an injection hole. Use the entity manager or callDbFunction. For a test-world probe, use the sql tag with numbered parameters ($1) and pass values in the argument array.",
+                "This SQL text is built with a template or a `+`. A value spliced into a statement is an injection hole. Write the statement as a `SqlText` constant with the `sql` tag in `persistence/<name>.sql.ts` and pass values as numbered parameters (`$1`) in the array argument.",
         },
     },
     create(context) {
