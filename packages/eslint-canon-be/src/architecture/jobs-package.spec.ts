@@ -2,7 +2,7 @@
  * The laws of the jobs hold for an app that takes them from `@starci/jobs`: a type the package declares counts as declared by
  * `platform/jobs`, `platform/queue` or `platform/effects`, and the package and its broker have one owner (`be-infra-owner` `BE_INFRA_OWNER`).
  *
- *   node --test src/jobs-package.spec.ts
+ *   node --test src/architecture/jobs-package.spec.ts
  */
 import test from "node:test"
 import { at, BE_DECLARATION, typedTester } from "../../fixtures/typed/tester.ts"

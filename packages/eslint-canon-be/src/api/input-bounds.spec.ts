@@ -1,7 +1,7 @@
 /**
  * Twin tests for the input-bounds rules (`be-input-bounded`).
  *
- *   node --test src/input-bounds.spec.ts
+ *   node --test src/api/input-bounds.spec.ts
  *
  * The bound a property owes comes from its TYPE (string, enum, array, nested object), so the cases rename fields freely.
  */

@@ -12,7 +12,6 @@ import ts from "typescript"
 import { canonRuleTester } from "../../fixtures/rule-tester.ts"
 import { declarationSurface } from "@starci/hfs/runtime/scripts/lib/declaration-surface.mjs"
 import { recommended, rules } from "./explicit-surface.ts"
-import { recommended as pluginRecommended, rules as pluginRules } from "../index.ts"
 
 interface Case {
     readonly name: string
@@ -31,8 +30,6 @@ const rule = rules["explicit-export-surface"]
 
 test("`explicit-export-surface`: the rule is published at error", () => {
     assert.deepEqual(recommended, { "starci-be/explicit-export-surface": "error" })
-    assert.equal(pluginRules["explicit-export-surface"], rule)
-    assert.equal(pluginRecommended["starci-be/explicit-export-surface"], "error")
 })
 
 test("`explicit-export-surface`: the inferred exports are reported and the explicit ones pass", () => {

@@ -1,7 +1,7 @@
 /**
  * Twin tests for `no-shared-mutable-state` (`be-module-shape`).
  *
- *   node --test src/shared-state.spec.ts
+ *   node --test src/architecture/shared-state.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

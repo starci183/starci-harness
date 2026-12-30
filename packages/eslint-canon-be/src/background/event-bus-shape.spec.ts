@@ -2,7 +2,7 @@
  * Twin tests for the event-bus law (`be-event-bus-shape` `BE_EVENT_BUS_SHAPE`): a
  * subscription is static data. The @starci/hfs templates of the receipt event and the event bus pass both rules.
  *
- *   node --test src/event-bus-shape.spec.ts
+ *   node --test src/background/event-bus-shape.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

@@ -1,7 +1,7 @@
 /**
  * Twin tests for the persistence law (`be-persistence-no-raw-sql` `BE_PERSISTENCE_NO_RAW_SQL`).
  *
- *   node --test src/no-raw-sql.spec.ts
+ *   node --test src/data/no-raw-sql.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

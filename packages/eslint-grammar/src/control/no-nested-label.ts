@@ -4,6 +4,7 @@ import { isProductSource } from "../shared/scope.ts"
 import { attributeOf, grammarName } from "../lib/grammar-jsx.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Context, Node } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
  * NO NESTED LABEL (contexts/ui/use/card/sublabel.yaml). A section has exactly ONE Label (its head, 14/500, 12px above its content). The groups nested inside it
@@ -61,9 +62,9 @@ export const noNestedLabel: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-nested-label": noNestedLabel,
-}
+})
 
 defineFamilyRules(rules, "contexts/ui/use/card/sublabel.yaml")
 

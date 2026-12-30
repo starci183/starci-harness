@@ -4,6 +4,7 @@ import { isProductSource } from "../shared/scope.ts"
 import { attributeOf, grammarName } from "../lib/grammar-jsx.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Context } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
  * THE TYPE NESTING LAW (TYPE-NESTING, contexts/grammar/rule/type; DNA-COMMON-TYPE-NESTED-NOT-LARGER and
@@ -91,8 +92,8 @@ export const typeNesting: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "type-nesting": typeNesting,
-}
+})
 
 defineFamilyRules(rules, "contexts/grammar/rule/type/type.role.yaml")

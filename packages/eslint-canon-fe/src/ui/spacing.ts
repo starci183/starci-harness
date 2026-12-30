@@ -6,6 +6,7 @@
  */
 import { classTextVisitors } from "../lib/class-text.ts"
 import { defineRule, type Recommended, type Rules } from "../lib/rule.ts"
+import { exemptFragmentRules } from "../lib/fragment.ts"
 
 /** The spacing utility families: padding, margin, gap and the space-between utilities, each side and axis (valid Tailwind spacing values only, never prose slugs like `my-project`). */
 const SPACING_UTILITY = /^-?(?:p|px|py|pt|pb|ps|pe|pl|pr|m|mx|my|mt|mb|ms|me|ml|mr|gap|gap-x|gap-y|space-x|space-y)-(\d+(?:\.\d+)?|px|auto|reverse|\[.+\]|\(--[^)]+\))$/
@@ -75,7 +76,7 @@ export const noSpacingUtility = defineRule({
 })
 
 /** The rules of the spacing law. */
-export const rules = { "no-spacing-utility": noSpacingUtility } satisfies Rules
+export const rules = exemptFragmentRules({ "no-spacing-utility": noSpacingUtility } satisfies Rules)
 
 /** Every spacing utility in app source is an error (`fe-spacing-utility`). */
 export const recommended: Recommended = { "starci-fe/no-spacing-utility": "error" }

@@ -352,7 +352,8 @@ export const ownerReads = (folder: string, context: ReadsContext): Map<Owner, Ow
                 if (path === undefined || path === "." && kind !== "g" && kind !== "t" && kind !== "l") continue
                 if (RECORDER.test(path) || (!context.tree.holds(path) && isOwnWork(text, { process, place, at }, written, removed))) continue
                 // Which spec files there are is the list of the step's units: one more or one less says nothing of the others.
-                if (isRunner && ((kind === "g" && path === context.dir) || (kind === "s" && isSpecOf(path, context.dir)))) continue
+                const isLooking = ((kind === "g" || kind === "l") && `${path}/`.startsWith(`${context.dir}/`)) || (kind === "s" && isSpecOf(path, context.dir))
+                if (isRunner && isLooking) continue
                 gatherer.read(kind, path)
             }
         }

@@ -1,6 +1,7 @@
 import type { Rule } from "eslint"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import { composesGrammar } from "../boundary/grammar-boundary.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 /**
  * The media law (HFS `fe-raw-media-element` `FE_RAW_MEDIA_ELEMENT`): pictures, video and decorative art are drawn by the Grammar's `Image`,
  * `Video` and `Illustration`, never by a raw `<img>`, `<video>` or `<picture>`.
@@ -50,9 +51,9 @@ export const noRawMedia: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-raw-media": noRawMedia,
-}
+})
 
 defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-raw-media-element.yaml")
 

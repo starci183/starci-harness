@@ -14,6 +14,7 @@ import type { TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "../lib/rule.ts"
 import { importOf, patternPath, someValue, unwrap, variableOf } from "../lib/bindings.ts"
 import { projectedReads, returnsLoading, slotProtectsFold } from "../lib/slot-read-origin.ts"
+import { exemptFragmentRules } from "../lib/fragment.ts"
 
 const pathOf = (context: AnyContext): string => context.filename.replaceAll("\\", "/")
 
@@ -315,14 +316,14 @@ export const noPlaceholderAsData = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules = {
+export const rules = exemptFragmentRules({
   "no-swr-default-array": noSwrDefaultArray,
   "no-foreign-slot-status": noForeignSlotStatus,
   "no-validating-as-loading": noValidatingAsLoading,
   "no-placeholder-object": noPlaceholderObject,
   "no-hand-skeleton": noHandSkeleton,
   "no-placeholder-as-data": noPlaceholderAsData,
-} satisfies Rules
+} satisfies Rules)
 
 /**
  * The level this law asks for: every rule at error. `no-hand-skeleton` joined when the Grammar took the loading shape (`isLoading` on

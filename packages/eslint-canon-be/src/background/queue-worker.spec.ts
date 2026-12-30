@@ -1,7 +1,7 @@
 /**
  * Twin tests for the worker law (`be-worker-stall-limit` `BE_WORKER_STALL_LIMIT`).
  *
- *   node --test src/queue-worker.spec.ts
+ *   node --test src/background/queue-worker.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

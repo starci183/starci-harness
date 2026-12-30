@@ -1,7 +1,7 @@
 /**
  * Twin tests for the error rules (`be-error-home`, `be-logger-required`).
  *
- *   node --test src/error-handling.spec.ts
+ *   node --test src/api/error-handling.spec.ts
  *
  * Type-aware cases run over the fixture repository in `fixtures/typed`: `DomainError` is declared by its
  * `src/modules/platform/errors`, `Logger` by `platform/logging`, so the owner of a type is judged by the slot view.

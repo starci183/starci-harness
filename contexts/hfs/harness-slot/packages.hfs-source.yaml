@@ -6,5 +6,5 @@ data:
     - packages/hfs/src/main.mts
     - packages/hfs/vendor-types.d.mts
   presence: optional
-  holds: the TypeScript source of @starci/hfs, one folder per app verb area beside runtime/, compiled in place to .mjs (.cjs from a .cts, a --require preload) at the paths it ships and is imported by (the emitted JavaScript and declarations are ignored); vendor-types.d.mts types the one dependency that ships none
+  holds: the TypeScript source of @starci/hfs, one folder per app verb area beside runtime/, each spec beside the code it guards; compiled in place to .mjs (.cjs from a .cts, a --require preload) at the paths it ships and is imported by (the emitted JavaScript and declarations are ignored); vendor-types.d.mts types the one dependency that ships none
   rule: every package is TypeScript; hfs keeps its published paths, so its source is not under src/

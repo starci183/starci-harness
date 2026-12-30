@@ -10,16 +10,37 @@
  * ./fixtures/gathered-plugin.ts; what follows is the back end's own.
  */
 import assert from "node:assert/strict"
-import { fileURLToPath } from "node:url"
-import { dirname } from "node:path"
+import { readdirSync } from "node:fs"
+import { fileURLToPath, pathToFileURL } from "node:url"
+import { basename, dirname, join } from "node:path"
 import test from "node:test"
-import plugin, { lawOwners, recommended, ruleDeclarations, rules } from "./index.ts"
-import { gatheredPluginSpec } from "../fixtures/gathered-plugin.ts"
+import plugin, { lawOwners, recommended, ruleDeclarations, ruleOwners, rules } from "./index.ts"
+import { gatheredPluginSpec, SUPPORT } from "../fixtures/gathered-plugin.ts"
 import type { RuleEntry } from "./lib/rule.ts"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 
 gatheredPluginSpec({ side: "be", dir: HERE, plugin, lawOwners, recommended, ruleDeclarations, rules })
+
+// The spec of one law judges its own module; what the plugin makes of each module is proven here, for every one.
+test("be: every law's rules are registered under its file name, owned once, at the level the law asks", async () => {
+    const files = readdirSync(HERE, { recursive: true, encoding: "utf8" })
+        .map((file) => file.replaceAll("\\", "/"))
+        .filter((file) => !SUPPORT.has(file.split("/")[0] ?? "") && file.endsWith(".ts") && !/\.spec\.ts$|\.d\.ts$|^index\.ts$/.test(file))
+    assert.ok(files.length > 0)
+    for (const file of files) {
+        const law = basename(file, ".ts")
+        const declared = (await import(pathToFileURL(join(HERE, file)).href)) as { readonly rules: Readonly<Record<string, unknown>>; readonly recommended: Readonly<Record<string, RuleEntry>> }
+        assert.equal(lawOwners.filter((owner) => owner === law).length, 1, `${law} is gathered once`)
+        for (const [name, rule] of Object.entries(declared.rules)) {
+            assert.equal(rules[name], rule, `${name} of ${law} is not the published rule`)
+            assert.equal(plugin.rules[name], rule, `${name} of ${law} is not in the plugin`)
+            assert.equal(ruleOwners[name], law, `${name} is owned by ${law}`)
+            assert.deepEqual(ruleDeclarations.filter((entry) => entry.name === name), [{ law, name }])
+        }
+        for (const [key, entry] of Object.entries(declared.recommended)) assert.deepEqual(recommended[key], entry, `${key} of ${law} keeps its level`)
+    }
+})
 
 test("be: every level is one a linter understands", () => {
     // A law may ask for a stock rule WITH options - `["error", { ... }]` - so the level is the head

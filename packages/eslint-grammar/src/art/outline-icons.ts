@@ -1,6 +1,7 @@
 import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
  * ICONS ARE OUTLINE ONLY (contexts/grammar/rule/icon/icon.filled.yaml). Never a filled or solid icon: no `@heroicons/react/16/solid`, `/20/solid` or `/24/solid`
@@ -51,9 +52,9 @@ export const outlineIconsOnly: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "outline-icons-only": outlineIconsOnly,
-}
+})
 
 defineFamilyRules(rules, "contexts/grammar/rule/icon/icon.filled.yaml")
 

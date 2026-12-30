@@ -5,6 +5,7 @@ import { attributeOf, elementNameOf, grammarName, hasSpread, nameOf, renderedChi
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import { isSiteFile } from "../lib/site-scope.ts"
 import type { Context, Node } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 /**
  * A card is one object (CARD-OBJECT): a customer, an agent, a provider, a plan, a message, an approval, a dialog or an overlay. A collection (a list, a
  * table, facts, figures, disclosures, a choice), a form and a placeholder stand flat, in a `Section` or on their own, never in a card.
@@ -158,9 +159,9 @@ export const cardIsObject: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "card-is-object": cardIsObject,
-}
+})
 
 defineFamilyRules(rules, "contexts/ui/structure/collection/card-object.yaml")
 

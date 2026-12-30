@@ -14,6 +14,7 @@
  */
 import { TSESLint, type TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type Node, type Recommended, type Rules } from "../lib/rule.ts"
+import { exemptFragmentRules } from "../lib/fragment.ts"
 
 const RENDERER = /(?:^|\/)packages\/[^/]+\/src\/.+\.tsx$/u
 const FRONT_END_PACKAGE = /(?:^|\/)fe\/packages\//u
@@ -213,7 +214,7 @@ const rendererPurity = defineRule<Id>({
 })
 
 /** The one rule of the law. */
-export const rules = { "renderer-presentation-only": rendererPurity } satisfies Rules
+export const rules = exemptFragmentRules({ "renderer-presentation-only": rendererPurity } satisfies Rules)
 
 /** The rule reaches consumers at error. */
 export const recommended: Recommended = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-fe/${name}`, "error"]))

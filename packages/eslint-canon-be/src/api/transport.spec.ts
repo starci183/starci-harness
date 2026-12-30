@@ -1,7 +1,7 @@
 /**
  * Twin tests for the transport law (`be-transport-shape` `BE_TRANSPORT_SHAPE`).
  *
- *   node --test src/transport.spec.ts
+ *   node --test src/api/transport.spec.ts
  *
  * Typed cases over the fixture repository (`fixtures/typed`): the path of a case decides its slot, the stubs of
  * `@nestjs/cqrs`, `typeorm` and the fixture platform capabilities decide what a receiver IS.

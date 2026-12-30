@@ -4,6 +4,7 @@ import { isProductSource } from "../shared/scope.ts"
 import { elementNameOf, grammarName, renderedChildren, stringProp } from "../lib/grammar-jsx.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Context, Node } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
  * NO CARD LEAD DESCRIPTION (contexts/ui/use/card/no-description.yaml). A card head is its label, a count chip, one fact and one end action: it has NO description. The
@@ -52,9 +53,9 @@ export const noCardLeadDescription: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-card-lead-description": noCardLeadDescription,
-}
+})
 
 defineFamilyRules(rules, "contexts/ui/use/card/content.yaml")
 

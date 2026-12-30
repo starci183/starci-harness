@@ -1,7 +1,7 @@
 /**
  * Twin tests for the comment rules.
  *
- *   node --test src/comments.spec.ts
+ *   node --test src/code/comments.spec.ts
  *
  * The data constant and the marked literal are the cases that matter. A doc rule that demanded a
  * sentence beside `export const MAX_ATTEMPTS = 3` would produce sentences restating names, which is

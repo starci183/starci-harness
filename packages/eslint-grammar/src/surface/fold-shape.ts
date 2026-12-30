@@ -5,6 +5,7 @@ import { variableOf } from "../shared/bindings.ts"
 import { attributeOf, FORM_CONTROLS, grammarName } from "../lib/grammar-jsx.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Context, FunctionNode, Node } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
  * THE FOLD SHAPE (FOLD-SHAPE; `contexts/ui/structure/fold/`). Only the parts of
@@ -477,9 +478,9 @@ export const foldShape: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "fold-shape": foldShape,
-}
+})
 
 defineFamilyRules(rules, "contexts/ui/structure/fold/closed-row.yaml")
 

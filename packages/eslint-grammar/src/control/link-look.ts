@@ -3,6 +3,7 @@ import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../shared/scope.ts"
 import { attributeOf, grammarName } from "../lib/grammar-jsx.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
  * THE LINK LOOK (LINK-LOOK). Grammar's `Link` is HeroUI v3's own link: the primary colour, the underline on hover only
@@ -51,9 +52,9 @@ export const linkLook: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "link-look": linkLook,
-}
+})
 
 defineFamilyRules(rules, "contexts/ui/use/text/link.yaml")
 

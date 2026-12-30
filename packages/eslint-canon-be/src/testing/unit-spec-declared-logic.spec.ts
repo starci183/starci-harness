@@ -5,7 +5,7 @@
  * `unit-test-colocated` (`be-test-topology`) and is held to the unit-spec form (`be-spec-quality`, `be-spec-form-all-roles`) like a logic-role spec; a spec beside a file that is neither
  * declared nor of a logic role stays a finding.
  *
- *   node --test src/unit-spec-declared-logic.spec.ts
+ *   node --test src/testing/unit-spec-declared-logic.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

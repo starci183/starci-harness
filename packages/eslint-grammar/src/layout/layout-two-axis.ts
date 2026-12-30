@@ -4,6 +4,7 @@ import { isProductSource } from "../shared/scope.ts"
 import { elementNameOf, grammarName, hasSpread, renderedChildren, stringProp } from "../lib/grammar-jsx.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Context } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 /**
  * The two-axis layout law (contexts/ui/structure/region/report-axis.yaml): a REPORT page (`Page` standard) stacks its card surfaces in ONE
  * direction, a vertical column 24 apart. Cards stand side by side only as siblings of the same role and height (figure cells, short
@@ -71,9 +72,9 @@ export const layoutTwoAxis: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "layout-two-axis": layoutTwoAxis,
-}
+})
 
 defineFamilyRules(rules, "contexts/ui/structure/region/report-axis.yaml")
 

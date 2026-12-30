@@ -3,6 +3,7 @@ import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../shared/scope.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import { attributeOf, descendants, elementOf, grammarBindings, isListRow, keyName, propertyOf } from "../lib/row-context.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
  * The row title link law (`FE_ROW_TITLE_LINK`): when a row opens, its title is plain text and the row is the one pressable. A
@@ -152,9 +153,9 @@ export const rowTitleLink: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "row-title-link": rowTitleLink,
-}
+})
 
 defineFamilyRules(rules, "contexts/grammar/role/list.yaml")
 

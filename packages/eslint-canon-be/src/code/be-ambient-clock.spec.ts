@@ -4,7 +4,7 @@ import test from "node:test"
 import { BE_DECLARATION, TYPED_ROOT, at, ruleTester } from "../../fixtures/typed/tester.ts"
 import { appDeclaration } from "../../fixtures/app.ts"
 import { hfsFromDeclaration } from "../lib/hfs.ts"
-import { noAmbientClock } from "../data/temporal.ts"
+import { noAmbientClock } from "./temporal.ts"
 
 const SERVICE = at("src/modules/domain/order/order.service.ts")
 const SPEC = at("src/modules/domain/order/order.service.spec.ts")

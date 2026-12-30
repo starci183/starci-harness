@@ -2,6 +2,7 @@ import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../shared/scope.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 /**
  * The rules that hold the one-way-to-choose law (HFS `fe-grouped-choice-control`, `FE_GROUPED_CHOICE_CONTROL`). Two or more adjacent `Button` or
  * `IconButton` elements (or one written in a `.map`) that carry `aria-pressed`, `isSelected` or `isActive` are joined buttons
@@ -143,10 +144,10 @@ export const noPrimaryTabsMisuse: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-button-view-switch": noButtonViewSwitch,
   "no-primary-tabs-misuse": noPrimaryTabsMisuse,
-}
+})
 
 defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-grouped-choice-control.yaml")
 

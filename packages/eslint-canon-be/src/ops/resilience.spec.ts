@@ -1,7 +1,7 @@
 /**
  * Twin tests for the resilience rules.
  *
- *   node --test src/resilience.spec.ts
+ *   node --test src/ops/resilience.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

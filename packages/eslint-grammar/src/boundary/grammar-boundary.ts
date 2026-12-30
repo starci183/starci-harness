@@ -21,6 +21,7 @@ import type { ReaderContext } from "../lib/types.ts"
  */
 
 import { hfsOf } from "../shared/hfs.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
  * The intrinsic elements of page structure and text, each with the grammar components that render it.
@@ -86,9 +87,9 @@ export const noRawStructuralElement: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-raw-structural-element": noRawStructuralElement,
-}
+})
 
 defineFamilyRules(rules, "contexts/code/fe/ui/compose-grammar.yaml")
 

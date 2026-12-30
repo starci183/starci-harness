@@ -9,6 +9,7 @@ import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
  */
 
 import { isComponentFile, kindOfFile, roleOfFile } from "../shared/scope.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /** The layers that may hold vendor mechanics: leaves and branches. */
 const MECHANICS_LAYERS = new Set<string | null>(["leaves", "branches"])
@@ -46,9 +47,9 @@ export const vendorPrimitiveHasNamedOwner: Rule.RuleModule = defineRule({
   },
 })
 
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "vendor-primitive-has-named-owner": vendorPrimitiveHasNamedOwner,
-}
+})
 
 defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-vendor-boundary.yaml")
 

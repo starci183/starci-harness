@@ -15,6 +15,7 @@
 import type { TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "../lib/rule.ts"
 import { classOf, isComponentFile } from "../lib/scope.ts"
+import { exemptFragmentRules } from "../lib/fragment.ts"
 
 /** Product component source these rules govern: a component owner's file, and not a spec (a placeholder in a test fixture is a fixture, not a second tree). */
 const isGoverned = (context: AnyContext): boolean => isComponentFile(context)
@@ -144,11 +145,11 @@ export const noRestingBranchAtCallSite = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules = {
+export const rules = exemptFragmentRules({
   "no-resting-twin-component": noRestingTwinComponent,
   "no-placeholder-prop": noPlaceholderProp,
   "no-resting-branch-at-call-site": noRestingBranchAtCallSite,
-} satisfies Rules
+} satisfies Rules)
 
 /**
  * The level this law asks for, as the plugin's own opinion.

@@ -1,7 +1,7 @@
 /**
  * Twin tests for the config rules (`be-config-owner`, `be-secret-default`) and the timing-safe secret comparison (`be-default-deny`).
  *
- *   node --test src/config-owner.spec.ts
+ *   node --test src/architecture/config-owner.spec.ts
  *
  * `Secret`, `Url` and `EnvSource` are declared by the fixture repository's `src/modules/platform/config`, so the owner of
  * a value's type is judged by the slot view.

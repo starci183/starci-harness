@@ -20,6 +20,7 @@ import { canonicalPackages } from "../shared/fe-stack.ts"
 import { hfsOf } from "../shared/hfs.ts"
 import { fileOf, isComponentFile, isProductSource, kindOfFile, roleOfFile } from "../shared/scope.ts"
 import { why } from "../lib/why.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /** The one module allowed to name a glyph from a library: the entry of the leaf owner named `Icon`. */
 const ICON_LEAF = { kind: "leaves", owner: "Icon" }
@@ -227,12 +228,12 @@ Object.assign(why, {
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-vendor-icon-outside-icon-leaf": noVendorIconOutsideIconLeaf,
   "heroicons-is-the-glyph-vendor": heroiconsIsTheGlyphVendor,
   "no-icon-size-class": noIconSizeClass,
   "no-inline-svg-outside-brand-mark-leaf": noInlineSvgOutsideBrandMarkLeaf,
-}
+})
 
 defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-vendor-boundary.yaml")
 

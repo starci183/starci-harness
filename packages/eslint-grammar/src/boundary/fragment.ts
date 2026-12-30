@@ -4,6 +4,7 @@ import { isGrammarFragment } from "../shared/fragment.ts"
 import { globalReferences, isProductSource } from "../shared/scope.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Node } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 /**
  * The Fragment law: `<Fragment reason="...">` is the one sanctioned place where anything goes (any markup, any class name, any
  * library) because no Grammar component fits, so it always says why. `reason` is a non-empty string literal such as
@@ -193,7 +194,7 @@ export const fragmentCssImport: Rule.RuleModule = defineRule({
 /** The rules this law contributes to the plugin. */
 export const rules: Record<string, Rule.RuleModule> = {
   "fragment-has-reason": fragmentHasReason,
-  "fragment-only-library": fragmentOnlyLibrary,
+  ...leavesFragments({ "fragment-only-library": fragmentOnlyLibrary }),
   "fragment-css-import": fragmentCssImport,
 }
 

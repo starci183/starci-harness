@@ -17,6 +17,7 @@
 import type { TSESTree } from "@typescript-eslint/utils"
 import { isContentFile } from "../code/comments.ts"
 import { defineRule, type Node, type Recommended, type Rules } from "../lib/rule.ts"
+import { exemptFragmentRules } from "../lib/fragment.ts"
 
 /** A Tailwind utility that sets a size, weight, style, case, leading or tracking (with any variant prefix). */
 const RAW_FONT_UTILITY =
@@ -91,9 +92,9 @@ export const noRawFont = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules = {
+export const rules = exemptFragmentRules({
   "no-raw-font": noRawFont,
-} satisfies Rules
+} satisfies Rules)
 
 /** Every rule is an error. */
 export const recommended: Recommended = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-fe/${name}`, "error"]))
