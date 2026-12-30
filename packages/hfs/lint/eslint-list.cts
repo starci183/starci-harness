@@ -83,6 +83,8 @@ async function main(): Promise<number> {
   const cwd = process.cwd();
   const { ESLint } = createRequire(path.join(cwd, 'package.json'))('eslint') as EslintApi;
   const excluded = new Set(job.exclude);
+  // This process lints once and exits: what a rule keeps of a file is looked at once, not held against the disk at every file (runtime/scripts/lib/file-cache.mts).
+  (globalThis as unknown as Record<symbol, unknown>)[Symbol.for('starci.lint-run')] = process.pid;
   const eslint = new ESLint({ cwd, fix: job.fix, globInputPaths: false, ruleFilter: ({ ruleId }) => !excluded.has(ruleId) });
   const results: Result[] = [];
   const groups = job.fix || job.texts !== undefined ? [] : job.only ?? [];

@@ -31,7 +31,12 @@ test("projectGraph answers the findings a project-graph rule reports, by side-re
     assert.deepEqual(projectGraph({ repoRoot: fixture.root, injectedTypeScript: ts }), graph)
 })
 
-test("projectGraphSnapshot hands out the graph this process built, equal to a fresh projectGraph, and builds nothing again", (t) => {
+test("projectGraphSnapshot hands out the graph a lint run built, equal to a fresh projectGraph, and builds nothing again within the run", (t) => {
+    // what lint/eslint-list.cts marks its process with: nothing is edited under a run
+    const run = Symbol.for("starci.lint-run")
+    const marks = globalThis as unknown as Record<symbol, unknown>
+    marks[run] = "run"
+    t.after(() => { delete marks[run] })
     const fixture = projectFixture({
         files: {
             "src/modules/domain/plan/index.ts": "export const plan = 1;\n",
@@ -41,7 +46,7 @@ test("projectGraphSnapshot hands out the graph this process built, equal to a fr
     t.after(fixture.cleanup)
     const built = projectGraph({ repoRoot: fixture.root, injectedTypeScript: ts })
     assert.deepEqual(projectGraphSnapshot({ repoRoot: fixture.root }), built)
-    // the tree grows: a fresh build sees it, the snapshot is the graph the process already holds
+    // the tree grows: a fresh build sees it, the snapshot is the graph the run already holds
     writeFileSync(path.join(fixture.root, "src/modules/domain/plan/errors/plan2.error.ts"), 'export enum Plan2ErrorCode { Missing = "PLAN_MISSING", Again = "PLAN_MISSING" }\n')
     assert.deepEqual(projectGraphSnapshot({ repoRoot: fixture.root }), built)
     assert.notDeepEqual(projectGraph({ repoRoot: fixture.root, injectedTypeScript: ts }), built)
@@ -52,4 +57,22 @@ test("the canon publishes crossFileInputs, projectGraph and projectGraphSnapshot
     assert.equal(canon.projectGraphSnapshot, projectGraphSnapshot)
     assert.ok(Array.isArray(canon.crossFileInputs) && canon.crossFileInputs.length > 0)
     for (const rule of Object.keys(rules)) assert.ok(rule in canon.rules)
+})
+
+test("a process that stays builds the graph again when a file of the tree moves, in both directions", (t) => {
+    const fixture = projectFixture({
+        files: {
+            "src/modules/domain/plan/index.ts": "export const plan = 1;\n",
+            "src/modules/domain/plan/errors/plan.error.ts": 'export enum PlanErrorCode { Missing = "PLAN_MISSING" }\n',
+        },
+    })
+    t.after(fixture.cleanup)
+    const file = "src/modules/domain/plan/errors/plan.error.ts"
+    const duplicates = (): number => (projectGraphSnapshot({ repoRoot: fixture.root }).byFile[file] ?? []).filter((finding) => finding.rule === "starci-be/error-code-unique").length
+    projectGraph({ repoRoot: fixture.root, injectedTypeScript: ts })
+    assert.equal(duplicates(), 0)
+    writeFileSync(fixture.at(file), 'export enum PlanErrorCode { Missing = "PLAN_MISSING", Again = "PLAN_MISSING" }\n')
+    assert.equal(duplicates(), 1)
+    writeFileSync(fixture.at(file), 'export enum PlanErrorCode { Missing = "PLAN_MISSING" }\n')
+    assert.equal(duplicates(), 0)
 })
