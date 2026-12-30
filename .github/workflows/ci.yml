@@ -36,8 +36,8 @@ jobs:
       release: ${{ steps.base.outputs.release }}
       matrix: ${{ steps.plan.outputs.matrix }}
       packages: ${{ steps.plan.outputs.packages }}
-      heavy: ${{ steps.plan.outputs.heavy }}
-      heavies: ${{ steps.plan.outputs.heavies }}
+      parts: ${{ steps.plan.outputs.parts }}
+      has_parts: ${{ steps.plan.outputs.has_parts }}
       harness: ${{ steps.plan.outputs.harness }}
       cli_steps: ${{ steps.plan.outputs.cli_steps }}
     steps:
@@ -133,20 +133,20 @@ jobs:
             for (const line of data.summary) console.log(line)
             const release = process.env.RELEASE === "true"
             const matrix = release && data.cache ? data.cache.matrix : data.matrix
-            const heavy = data.heavy
+            const parts = data.parts
             const cli = data.cache?.cli ?? []
             const lines = [
               `cli_steps=${JSON.stringify(cli)}`,
               `matrix=${JSON.stringify(matrix)}`,
               `packages=${matrix.include.length > 0}`,
-              `heavy=${JSON.stringify(heavy)}`,
-              `heavies=${heavy.include.length > 0}`,
+              `parts=${JSON.stringify(parts)}`,
+              `has_parts=${parts.include.length > 0}`,
               `harness=${data.harness}`,
             ]
             require("fs").appendFileSync(process.env.GITHUB_OUTPUT, lines.join("\n") + "\n")
             // What publish.yml reads back from this run: the base it was measured from, every package the change affects, the ones that got a job and the ones a record proves.
             const reused = data.cache === undefined ? { packages: [], harness: false } : { packages: release ? [] : data.cache.reused, harness: data.cache.harness }
-            const plan = { sha: process.env.GITHUB_SHA, environment: process.env.TOOLCHAIN, base: process.env.BASE, affected: data.packages.map((pkg) => pkg.dir), matrix: matrix, heavy, reused, harness: data.harness }
+            const plan = { sha: process.env.GITHUB_SHA, environment: process.env.TOOLCHAIN, base: process.env.BASE, affected: data.packages.map((pkg) => pkg.dir), matrix: matrix, parts, reused, harness: data.harness }
             require("fs").writeFileSync("ci-plan.json", JSON.stringify(plan))
           '
       - name: Hand the plan to publish.yml
@@ -221,6 +221,8 @@ jobs:
     needs: plan
     if: needs.plan.outputs.packages == 'true'
     runs-on: ubuntu-latest
+    # The last net: a spec process that does not end is named and ended long before by the spec runner (packages/hfs/scripts/spec-watch.mts).
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
@@ -254,7 +256,7 @@ jobs:
         if: matrix.skipLint != true
         working-directory: ${{ matrix.package }}
         run: npm run lint --if-present
-      # `npm test`, or the spec files alone that no record proves; empty when every one is proven. Heavy ones have jobs of their own (`heavy` below).
+      # `npm test`, or the spec files alone that no record proves; empty when every one is proven. Where they are many, or heavy, further parts have jobs of their own (`part` below).
       - name: Test ${{ matrix.package }}
         if: matrix.test != ''
         working-directory: ${{ matrix.package }}
@@ -284,17 +286,18 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
-  # The heavy spec files of a package (`*.heavy.spec.mts`, contexts/update/rule/proof.yaml), dealt out to machines of their own by the seconds each takes: the package's own job runs
-  # the light ones and packs, and publish.yml publishes the package only when all of these are green too.
-  heavy:
+  # The further spec parts of a package, each on a machine of its own: the light files dealt evenly (the package's own job runs the first part and packs), the heavy ones
+  # (`*.heavy.spec.mts`, contexts/update/rule/proof.yaml) by the seconds each takes. publish.yml publishes the package only when all of these are green too.
+  part:
     needs: plan
-    if: needs.plan.outputs.heavies == 'true'
+    if: needs.plan.outputs.has_parts == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.heavy) }}
+      matrix: ${{ fromJSON(needs.plan.outputs.parts) }}
     # publish.yml reads each leg by this name.
-    name: package (${{ matrix.name }}, heavy ${{ matrix.shard }})
+    name: package (${{ matrix.name }}, ${{ matrix.part }})
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -308,7 +311,7 @@ jobs:
         env:
           BUILD: ${{ matrix.build }}
         run: for dir in $BUILD; do (cd "$dir" && npm ci --no-audit --no-fund && npm run build --if-present); done
-      - name: Test ${{ matrix.package }}, heavy ${{ matrix.shard }}
+      - name: Test ${{ matrix.package }}, ${{ matrix.part }}
         working-directory: ${{ matrix.package }}
         env:
           TEST: ${{ matrix.test }}
@@ -382,7 +385,7 @@ jobs:
 
   # The one required check: green when the plan and every job it needed passed, a job the plan did not need being skipped.
   ci:
-    needs: [plan, gates, package, heavy, harness, sonar]
+    needs: [plan, gates, package, part, harness, sonar]
     if: always()
     runs-on: ubuntu-latest
     steps:

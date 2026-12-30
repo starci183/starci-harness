@@ -1,4 +1,4 @@
-// The parts of the package's spec run (scripts/shard.mts): no spec file is lost or run twice, and the heavy machines end at about the same time.
+// The parts of the package's spec run (scripts/shard.mts): no spec file is lost or run twice, the heavy machines end at about the same time and the light ones get as many files each.
 import assert from 'node:assert/strict';
 import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -9,12 +9,19 @@ const PACKAGE = path.resolve(import.meta.dirname, '..');
 const seconds = JSON.parse(readFileSync(path.join(PACKAGE, 'test', 'heavy-seconds.json'), 'utf8')) as Record<string, number>;
 const files = globSync('**/*.spec.mts', { cwd: PACKAGE, exclude: ['**/node_modules/**', 'templates/**'] }).map((file) => file.replaceAll('\\', '/'));
 const heavy = groupOf(files, 'heavy');
+const light = groupOf(files, 'light');
+const dealtOf = (group: readonly string[], of: number): string[][] => Array.from({ length: of }, (_, at) => shardOf(group, seconds, { index: at + 1, of }));
 
 test('every spec file of the package lies in exactly one part', () => {
   for (const parts of [1, 3, 4, 7]) {
-    const dealt = Array.from({ length: parts }, (_, at) => shardOf(heavy, seconds, { index: at + 1, of: parts }));
-    assert.deepEqual([...groupOf(files, 'light'), ...dealt.flat()].sort(), [...files].sort());
+    assert.deepEqual([...dealtOf(light, parts), ...dealtOf(heavy, parts)].flat().sort(), [...files].sort());
   }
+});
+
+test('the light parts differ by one file at most, whatever order the files are named in', () => {
+  const sizes = dealtOf(light, 3).map((part) => part.length);
+  assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1, sizes.join(', '));
+  assert.deepEqual(dealtOf([...light].reverse(), 3), dealtOf(light, 3));
 });
 
 test('the parts take about the same time, also with a file the table does not know', () => {

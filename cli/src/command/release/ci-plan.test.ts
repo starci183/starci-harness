@@ -24,7 +24,7 @@ interface Workflow {
 interface CiPlan {
     readonly affected: readonly string[]
     readonly matrix: { readonly include: readonly { readonly package: string; readonly name: string; readonly test: string; readonly skipLint: boolean }[] }
-    readonly heavy: { readonly include: readonly { readonly package: string; readonly name: string; readonly shard: string; readonly test: string }[] }
+    readonly parts: { readonly include: readonly { readonly package: string; readonly name: string; readonly part: string; readonly test: string }[] }
     readonly reused: { readonly packages: readonly string[]; readonly harness: boolean }
     readonly harness: boolean
 }
@@ -136,7 +136,7 @@ const planOf = (repo: Repo, base: string, built: readonly string[], level: strin
 const publishOf = (plan: CiPlan, due: readonly string[], without: readonly string[] = [], planned = "success"): { readonly publish: string; readonly held: string } => {
     const dir = mkdtempSync(join(tmpdir(), "starci-ci-plan-"))
     try {
-        const jobs = [{ name: "plan", conclusion: planned }, { name: "gate (repo) shape", conclusion: "success" }, { name: "harness", conclusion: plan.harness ? "success" : "skipped" }, ...plan.matrix.include.filter((entry) => !without.includes(entry.package)).map((entry) => ({ name: `package (${entry.name})`, conclusion: "success" })), ...plan.heavy.include.filter((entry) => !without.includes(`${entry.package} ${entry.shard}`)).map((entry) => ({ name: `package (${entry.name}, heavy ${entry.shard})`, conclusion: "success" }))]
+        const jobs = [{ name: "plan", conclusion: planned }, { name: "gate (repo) shape", conclusion: "success" }, { name: "harness", conclusion: plan.harness ? "success" : "skipped" }, ...plan.matrix.include.filter((entry) => !without.includes(entry.package)).map((entry) => ({ name: `package (${entry.name})`, conclusion: "success" })), ...plan.parts.include.filter((entry) => !without.includes(`${entry.package} ${entry.part}`)).map((entry) => ({ name: `package (${entry.name}, ${entry.part})`, conclusion: "success" }))]
         const nameIn = (folder: string): string => `@starci/${folder.slice("packages/".length)}`
         writeFileSync(join(dir, "plan.json"), JSON.stringify({ data: { rows: due.map((folder) => ({ action: "publish", dir: folder, package: nameIn(folder), version: "9.9.9" })) } }))
         writeFileSync(join(dir, "every.json"), JSON.stringify({ data: { packages: due.map((folder) => ({ dir: folder, name: nameIn(folder), build: [folder] })) } }))
@@ -228,7 +228,7 @@ void test("a hand-made record stops the plan, or, made without a fault, is no pr
         assert.notEqual(exit, 0, output)
         assert.match(output, /HARNESS_CHECK_CACHE_FORGED/u)
         assert.equal(plan, undefined, "no plan, so publish.yml has nothing to go by")
-        const proven = { affected: [ICONS], matrix: { include: [] }, heavy: { include: [] }, reused: { packages: [ICONS], harness: false }, harness: false }
+        const proven = { affected: [ICONS], matrix: { include: [] }, parts: { include: [] }, reused: { packages: [ICONS], harness: false }, harness: false }
         assert.deepEqual(publishOf(proven, [ICONS], [], "failure"), { publish: "", held: ICONS }, "and a run whose plan is red publishes nothing, whatever a plan would say")
     }, undefined, (repo) => {
         const file = join(repo.root, recordFile("test", ICONS))
@@ -307,9 +307,26 @@ void test("the heavy spec files of a package run in jobs of their own, and each 
         const { plan, output } = planOf(repo, base, [], "cold")
         assert.ok(plan !== undefined, output)
         assert.equal(plan.matrix.include.find((entry) => entry.package === HFS)?.test, 'node scripts/node-test.mjs "**/*.spec.mts" --group light')
-        assert.deepEqual(plan.heavy.include.map((entry) => [entry.package, entry.shard, entry.test]), ["1/2", "2/2"].map((shard) => [HFS, shard, `node scripts/node-test.mjs "**/*.spec.mts" --group heavy --shard ${shard}`]))
+        assert.deepEqual(plan.parts.include.map((entry) => [entry.package, entry.part, entry.test]), ["1/2", "2/2"].map((shard) => [HFS, `heavy ${shard}`, `node scripts/node-test.mjs "**/*.spec.mts" --group heavy --shard ${shard}`]))
         assert.deepEqual(publishOf(plan, [HFS]), { publish: HFS, held: "" })
-        assert.deepEqual(publishOf(plan, [HFS], [`${HFS} 2/2`]), { publish: "", held: HFS }, "one of them is not there")
+        assert.deepEqual(publishOf(plan, [HFS], [`${HFS} heavy 2/2`]), { publish: "", held: HFS }, "one of them is not there")
+    } finally {
+        repo.done()
+    }
+})
+
+void test("many light spec files are dealt out over jobs of their own, and a red one stops the package", () => {
+    const repo = harnessLike()
+    try {
+        const specs = Object.fromEntries(Array.from({ length: 300 }, (_, at) => [`packages/hfs/src/s${String(at)}.spec.mts`, "export {}\n"]))
+        const base = repo.commit({ "packages/hfs/package.json": manifest("@starci/hfs", { typecheck: "tsc", test: 'npm run typecheck && node scripts/node-test.mjs "**/*.spec.mts"' }), ...specs })
+        repo.commit({ "packages/hfs/src/recipients.ts": "export {}\n" })
+        const { plan, output } = planOf(repo, base, [], "cold")
+        assert.ok(plan !== undefined, output)
+        assert.match(plan.matrix.include.find((entry) => entry.package === HFS)?.test ?? "", / --group light --shard 1\/3$/u)
+        assert.deepEqual(plan.parts.include.map((entry) => entry.part), ["light 2/3", "light 3/3"])
+        assert.deepEqual(publishOf(plan, [HFS]), { publish: HFS, held: "" })
+        assert.deepEqual(publishOf(plan, [HFS], [`${HFS} light 3/3`]), { publish: "", held: HFS })
     } finally {
         repo.done()
     }
@@ -337,7 +354,7 @@ void test("a change under .github is every package's only when it moves what a p
         const all = await planOf({ ".github/workflows/ci.yml": workflow("npm test -- --more", "echo more") })
         assert.equal(all.full, true, "the job of the packages")
         assert.equal(all.dirs.length, 4)
-        assert.equal((await planOf({ ".github/workflows/ci.yml": `${workflow("npm test")}  heavy:\n    steps:\n      - run: npm test\n` })).full, true, "the job of the heavy spec files")
+        assert.equal((await planOf({ ".github/workflows/ci.yml": `${workflow("npm test")}  part:\n    steps:\n      - run: npm test\n` })).full, true, "the job of the further spec parts")
         assert.equal((await planOf({ ".github/workflows/ci.yml": "jobs: [\n" })).full, true, "a workflow nobody can read")
     } finally {
         repo.done()
