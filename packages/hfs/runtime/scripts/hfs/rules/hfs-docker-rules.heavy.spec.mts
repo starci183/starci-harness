@@ -6,15 +6,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { byCodeUnit } from '../lib/list.mjs';
-import { checkRepo } from './check.mjs';
-import { NODE_IMAGE } from './rules/docker.mjs';
-import { checkTargets, imageFiles, renderTargets, validateHfs } from '../../../managed/index.mjs';
-import { newImages } from '../../../scaffold/image.mjs';
-import { execForm, parseDockerfile, shellCommands, words } from '../lib/dockerfile.mjs';
-import { APP, PRESETS, appOf } from '../../../test/helpers/hfs-cli-fixture.mjs';
-import { cleanupDockerRuleFixtures, dockerRuleFixtureFiles, dockerRulesRepoOf, DOCKER_RULES_MANIFEST } from '../../../test/helpers/hfs-hfs-docker-rules-fixture.mjs';
-import { specPins } from '../../../test/helpers/spec-pins.mjs';
+import { byCodeUnit } from '../../lib/list.mjs';
+import { checkRepo } from '../check.mjs';
+import { NODE_IMAGE } from './docker.mjs';
+import { checkTargets, imageFiles, renderTargets, validateHfs } from '../../../../managed/index.mjs';
+import { newImages } from '../../../../scaffold/image.mjs';
+import { execForm, parseDockerfile, shellCommands, words } from '../../lib/dockerfile.mjs';
+import { APP, PRESETS, appOf } from '../../../../test/helpers/hfs-cli-fixture.mjs';
+import { cleanupDockerRuleFixtures, dockerRuleFixtureFiles, dockerRulesRepoOf, DOCKER_RULES_MANIFEST } from '../../../../test/helpers/hfs-hfs-docker-rules-fixture.mjs';
+import { specPins } from '../../../../test/helpers/spec-pins.mjs';
 
 test.after(cleanupDockerRuleFixtures);
 const MIXED = appOf({

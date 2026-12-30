@@ -9,17 +9,17 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bundledPresets } from '../../../managed/index.mjs';
-import { managedFileFindings } from '../../../managed/managed.mjs';
-import { scaffoldApp } from '../../../scaffold/app.mjs';
-import type { LockResult } from '../../../scaffold/app.mjs';
-import { init } from '../api/git/init.mjs';
-import { checkRepo } from './check.mjs';
-import { brandFindings, parseBasePrompt, parseMediaBases } from './rules/brand.mjs';
-import { localOnlyCodes } from './check-env.mjs';
-import { A15_CODES, FINDERS } from './rules/a15-findings.mjs';
-import { loadSlotManifest } from './slots.mjs';
-import { specPins } from '../../../test/helpers/spec-pins.mjs';
+import { bundledPresets } from '../../../../managed/index.mjs';
+import { managedFileFindings } from '../../../../managed/managed.mjs';
+import { scaffoldApp } from '../../../../scaffold/app.mjs';
+import type { LockResult } from '../../../../scaffold/app.mjs';
+import { init } from '../../api/git/init.mjs';
+import { checkRepo } from '../check.mjs';
+import { brandFindings, parseBasePrompt, parseMediaBases } from './brand.mjs';
+import { localOnlyCodes } from '../check-env.mjs';
+import { A15_CODES, FINDERS } from './a15-findings.mjs';
+import { loadSlotManifest } from '../slots.mjs';
+import { specPins } from '../../../../test/helpers/spec-pins.mjs';
 
 const CODES = ['HFS_BRAND_INVALID', 'HFS_BRAND_PROMPT_INVALID'];
 const BASE = 'A single 3D clay object on a white background, lit from the top left. One object plus at most one accent.';
@@ -28,7 +28,7 @@ const PROMPT = (over: Record<string, string> = {}): string => {
   const fields: Record<string, string> = { basePrompt: '\n  version: 1', subject: 'a contact card', prompt: `${BASE} a contact card`, model: 'image-model', seed: '7', ratio: '"1:1"', aiGenerated: 'true', approvedBy: 'owner', ...over };
   return `${Object.entries(fields).filter(([, value]) => value !== '').map(([key, value]) => `${key}: ${value}`).join('\n')}\n`;
 };
-const TEMPLATE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'templates', 'app', 'skeleton', '.starcistacks', 'brand');
+const TEMPLATE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'templates', 'app', 'skeleton', '.starcistacks', 'brand');
 
 const write = (root: string, file: string, body: string): void => {
   const target = path.join(root, ...file.split('/'));

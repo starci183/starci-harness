@@ -7,14 +7,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { judgedForEnv } from './check-env.mjs';
-import { checkRepo } from './check.mjs';
-import { init } from '../api/git/init.mjs';
-import { scaffoldApp } from '../../../scaffold/app.mjs';
-import type { LockResult } from '../../../scaffold/app.mjs';
-import { bundledPresets } from '../../../managed/index.mjs';
-import { APP } from '../../../test/helpers/hfs-cli-fixture.mjs';
-import { specPins } from '../../../test/helpers/spec-pins.mjs';
+import { judgedForEnv } from '../check-env.mjs';
+import { checkRepo } from '../check.mjs';
+import { init } from '../../api/git/init.mjs';
+import { scaffoldApp } from '../../../../scaffold/app.mjs';
+import type { LockResult } from '../../../../scaffold/app.mjs';
+import { bundledPresets } from '../../../../managed/index.mjs';
+import { APP } from '../../../../test/helpers/hfs-cli-fixture.mjs';
+import { specPins } from '../../../../test/helpers/spec-pins.mjs';
 
 // proves: HFS_TECH_DEBT
 
