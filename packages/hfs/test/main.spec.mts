@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { USAGE, main, VERBS } from '../src/main.mjs';
+import { USAGE, findingText, main, VERBS } from '../src/main.mjs';
 
 test('the published entry ships every sibling module it loads, including worker-only imports', () => {
   const published = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).files as string[];
@@ -176,4 +176,11 @@ test('the scaffold hint and the managed scripts name commands that exist', async
     if (verb === 'stack') assert.ok((STACK_ACTIONS as readonly string[]).includes(rest.trim().split(' ')[0] as string), `starci app stack${rest} names no action`);
     if (verb === 'world') assert.ok(['up', 'down', 'status'].includes(rest.trim().split(' ')[0] as string), `starci test world${rest} names no action`);
   }
+});
+
+test('the text report says where a linter finding is, and leaves a check finding, which names its own file, as it is', () => {
+  const finding = { engine: 'eslint', path: 'fe/apps/web/src/app/page.tsx', line: 7, message: 'no such token' };
+  assert.equal(findingText(finding), 'fe/apps/web/src/app/page.tsx:7: no such token');
+  assert.equal(findingText({ ...finding, engine: 'stylelint', line: null }), 'fe/apps/web/src/app/page.tsx: no such token');
+  assert.equal(findingText({ path: 'hfs.json', message: 'hfs.json: no apps' }), 'hfs.json: no apps');
 });

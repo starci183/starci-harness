@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import type { Rule } from "eslint"
+import { fileCache } from "@starci/hfs/runtime/scripts/lib/file-cache.mjs"
 import { classTextVisitors } from "../shared/class-text.ts"
 import { hfsOf } from "../shared/hfs.ts"
 import { themeFiles } from "../lib/theme-files.ts"
@@ -57,19 +58,17 @@ const TOKEN_CLASS_FAMILIES: readonly { readonly pattern: RegExp; readonly variab
   { pattern: /^min-h-([a-z][a-z0-9-]*)$/, variable: (name) => `--min-height-${name}` },
 ]
 
-/** Every theme read once per lint run. */
-const themeCache = new Map<string, string | null>()
+/** The theme text of each set of candidate stylesheets, read again when one of them moves. */
+const themes = fileCache<string | null>()
 
 const themeText = (context: ReaderContext): string | null => {
   const hfs = hfsOf(context)
   const candidates = themeFiles(context.filename, hfs).map((relative) => join(hfs.repoRoot, relative))
   if (candidates.length === 0) return null
-  const key = candidates.join("|")
-  if (!themeCache.has(key)) {
+  return themes.read(candidates.join("|"), () => candidates, () => {
     const found = candidates.filter((candidate) => existsSync(candidate)).map((candidate) => readFileSync(candidate, "utf8"))
-    themeCache.set(key, found.length > 0 ? found.join("\n") : null)
-  }
-  return themeCache.get(key) ?? null
+    return found.length > 0 ? found.join("\n") : null
+  })
 }
 
 /** A class naming a token the theme never defines is a class that draws nothing. */

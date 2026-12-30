@@ -1,6 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import ts from "typescript"
+import { fileCache } from "@starci/hfs/runtime/scripts/lib/file-cache.mjs"
 import { functionSubjectExports, valueObjectSubjects } from "@starci/hfs/runtime/scripts/hfs/architecture/function-spec-providers.mjs"
 import { importOf } from "./import-source.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
@@ -28,18 +29,15 @@ const realSubjectFunction = (context: Context, value: Node): string | null => {
     return imported.imported !== null && names?.includes(imported.imported) ? imported.imported : null
 }
 
-const VALUE_OBJECTS = new Map<string, { stamp: number; names: string[] }>()
+const valueObjects = fileCache<string[]>()
 
-/** The sibling module's value-object classes (undecorated, no constructor injection token), read from disk once per file; `[]` when none. */
+/** The sibling module's value-object classes (undecorated, no constructor injection token), read again when the file moves; `[]` when none. */
 export const valueObjectsOfSibling = (context: Context): string[] => {
     const sibling = path.resolve(context.filename.replace(/\.spec\.ts$/u, ".ts"))
     noteFile(sibling)
-    const stamp = fs.existsSync(sibling) ? fs.statSync(sibling).mtimeMs : -1
-    const cached = VALUE_OBJECTS.get(sibling)
-    if (cached?.stamp === stamp) return cached.names
-    const names = stamp < 0 ? [] : valueObjectSubjects(ts, ts.createSourceFile(sibling, fs.readFileSync(sibling, "utf8"), ts.ScriptTarget.Latest, true)) ?? []
-    VALUE_OBJECTS.set(sibling, { stamp, names })
-    return names
+    return valueObjects.read(sibling, () => [sibling], () => fs.existsSync(sibling)
+        ? valueObjectSubjects(ts, ts.createSourceFile(sibling, fs.readFileSync(sibling, "utf8"), ts.ScriptTarget.Latest, true)) ?? []
+        : [])
 }
 
 /** `new Subject(...)` where Subject is a value-object class imported from the sibling module. */

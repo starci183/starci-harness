@@ -374,14 +374,14 @@ function templateObservations(node: Parsed, file: string) {
 /** What one file says about recurring work: its pg_cron observations and the issues of its source. A function of the file's bytes, the manifest and the tools that parse it. */
 interface FileObservations { observations: Parsed[]; issues: Parsed[] }
 
-function observationsOf({ doc, repoRoot, file, sql }: { doc: Parsed; repoRoot: string; file: string; sql: boolean }): FileObservations {
+function observationsOf({ declared, repoRoot, file, sql }: { declared: { jobs: Parsed }; repoRoot: string; file: string; sql: boolean }): FileObservations {
   const text = readText(repoRoot, file);
   if (text === null) return { observations: [], issues: [] };
   if (sql) return { observations: sqlObservations(text, file), issues: [] };
   ts ??= loadTypescript(repoRoot, HERE);
   if (!ts) return { observations: [], issues: [scheduleIssue(file, 'TypeScript is required to inspect recurring application work')] };
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
-  const issues = sourceObservationIssues(doc, file, source, sourceBindings(source));
+  const issues = sourceObservationIssues(declared, file, source, sourceBindings(source));
   return { observations: sourceSqlObservations(source, file), issues };
 }
 
@@ -389,9 +389,11 @@ function recurringObservations({ doc, repoRoot, files, file, issues, links, tool
   const sql = file.startsWith('db/migrations/') && file.endsWith('.sql') && !isArchivedMigration(file);
   const sourceFile = SOURCE.test(file) && !TEST.test(file);
   if ((!sql && !sourceFile) || !publicReference(repoRoot, files, file, links)) return [];
-  // The result cache keeps this per file: the bytes of the file, the manifest and the parsers decide it (contexts/lane/cache/what.yaml).
+  // The result cache keeps this per file: the bytes of the file, the jobs of the manifest and the parsers decide it (contexts/lane/cache/what.yaml). The record's
+  // key holds what the reader is handed, so a part of the manifest it cannot see (a memory figure) moves no record.
+  const declared = { jobs: doc.jobs };
   const one = memoUnit<FileObservations>(repoRoot, 'recurring-observations', file, `${tools}
-${JSON.stringify(doc)}`, { observations: [], issues: [] }, () => observationsOf({ doc, repoRoot, file, sql }));
+${JSON.stringify(declared)}`, { observations: [], issues: [] }, () => observationsOf({ declared, repoRoot, file, sql }));
   issues.push(...one.issues);
   return one.observations;
 }

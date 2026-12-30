@@ -1,5 +1,5 @@
 // project-graph.mjs - the ONE project graph the lint canon shares: the architecture machine's module graph and slot manifest,
-// built once per process for a repository (or per app workspace when scoped) and cached, so every file a lint rule visits looks itself up in it.
+// built for a repository (or per app workspace when scoped) and kept while the work tree stands, so every file a lint rule visits looks itself up in it.
 //
 // When ESLint lints files inside one frontend app (`apps/<app>/...`), building all workspace TypeScript programs (and the root
 // base `tsconfig.json` that re-compiles every app and package) simultaneously in the same process as `@typescript-eslint/parser`'s
@@ -40,13 +40,21 @@ import { checkCrossAppDuplicate } from '@starci/hfs/runtime/scripts/hfs/architec
 import { checkFeSlotAllows } from '@starci/hfs/runtime/scripts/hfs/architecture/fe-slot-allows.mjs';
 import { checkI18nKeys } from '@starci/hfs/runtime/scripts/hfs/architecture/i18n-keys.mjs';
 import { checkGrammarTiers } from '@starci/hfs/runtime/scripts/hfs/architecture/component-tiers.mjs';
-import { openHfs } from '@starci/hfs/runtime/scripts/hfs/slots.mjs';
+import { locateDeclaration, openHfs } from '@starci/hfs/runtime/scripts/hfs/slots.mjs';
 import { pathFindings } from '@starci/hfs/runtime/scripts/hfs/path-findings.mjs';
 import { lsFiles } from '@starci/hfs/runtime/scripts/api/git/ls-files.mjs';
+import { fileCache } from '@starci/hfs/runtime/scripts/lib/file-cache.mjs';
 import { posixPath, sameOrUnder } from '@starci/hfs/runtime/scripts/lib/path-key.mjs';
 import { LINT_CODES, onLintSurface } from '@starci/hfs/runtime/scripts/hfs/architecture/surface.mjs';
 
-const cache = new Map();
+const graphs = fileCache();
+
+/** Every file a graph of `key` is read from: what Git holds or would hold in the whole work tree, and the app's declaration. */
+function graphInputs(key) {
+  const listed = lsFiles(['-z', '--cached', '--others', '--exclude-standard', '--', ':/'], { dir: key, maxBuffer: 256 * 1024 * 1024 });
+  if (listed.error || listed.status !== 0) throw new Error(`the project graph of ${key} needs a Git work tree (git ls-files failed)`);
+  return [...listed.stdout.split('\0').filter(Boolean).map((file) => path.resolve(key, file)), locateDeclaration(key).file];
+}
 
 const APP_SCOPE = /^(apps\/[^/]+)\//u;
 const APP_SOURCE_EXT = /\.[cm]?tsx?$/u;
@@ -157,7 +165,7 @@ function checkScopedFrontendApp({ key, opened, injectedTypeScript, scope, tracke
 }
 
 /**
- * The graph findings of the repository at `repoRoot`, built on the first call of the process and reused after.
+ * The graph findings of the repository at `repoRoot`, built on the first call and built again when a file of the work tree moved.
  *
  * @param {{ repoRoot: string, runtimeRoot: string, injectedTypeScript?: object, scope?: string }} input - `runtimeRoot` holds the slot manifest copy; `injectedTypeScript` is for hermetic fixtures only; `scope` optionally narrows to one app workspace (`apps/<app>`).
  * @returns {{ byFile: Map<string, object[]>, files: number }} Findings of the lint surface keyed by repository-relative path.
@@ -165,7 +173,7 @@ function checkScopedFrontendApp({ key, opened, injectedTypeScript, scope, tracke
 export function projectGraph({ repoRoot, runtimeRoot, injectedTypeScript, scope }) {
   const key = fs.realpathSync(repoRoot);
   const cacheKey = scope ? `${key}\0${scope}` : key;
-  if (!cache.has(cacheKey)) {
+  return graphs.read(cacheKey, () => graphInputs(key), () => {
     const opened = openHfs({ root: runtimeRoot, repoRoot: key });
     const listed = lsFiles(['-z', '--cached', '--exclude-standard'], { dir: key, maxBuffer: 256 * 1024 * 1024 });
     if (listed.error || listed.status !== 0) throw new Error(`the project graph of ${key} needs a Git work tree (git ls-files failed)`);
@@ -192,10 +200,9 @@ export function projectGraph({ repoRoot, runtimeRoot, injectedTypeScript, scope 
       const file = posixPath(violation.path ?? '');
       byFile.set(file, [...(byFile.get(file) ?? []), violation]);
     }
-    cache.set(cacheKey, { byFile, files });
-  }
-  return cache.get(cacheKey);
+    return { byFile, files };
+  });
 }
 
 /** Forget every built graph (fixtures that rewrite a repository between cases). */
-export const resetProjectGraphs = () => cache.clear();
+export const resetProjectGraphs = () => graphs.clear();
