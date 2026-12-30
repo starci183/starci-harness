@@ -2,7 +2,7 @@
 // (built-packages.mts). Both write into the work tree, so they are one step of the check, before every step that reads those files (schedule.mts); each is skipped while its
 // stamp holds. What it could not make is its own finding, and every part of the check that reads it is then named as not judged: what it found would only say that the files are missing.
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
-import { buildPackages, builtPackagesOf, TYPES_PACKAGE_BUILD_FAILED, type BuiltPackage, type PackageBuildResult } from './built-packages.mjs';
+import { buildPackages, builtPackagesOf, builtPackagesOfSide, TYPES_PACKAGE_BUILD_FAILED, type BuiltPackage, type PackageBuildResult } from './built-packages.mjs';
 import { inCi } from './distribution-checks.mjs';
 import { machineStore } from './machine-store.mjs';
 import { runCodegen, TYPES_CODEGEN_FAILED, type CodegenResult } from './codegen.mjs';
@@ -30,9 +30,10 @@ export function prepareFindings({ generated, builds }: Prepared): CheckFinding[]
   return (builds?.failed ?? []).map(({ pkg, message }) => finding(TYPES_PACKAGE_BUILD_FAILED, `${pkg.dir}/package.json`, message));
 }
 
-/** Generates the app's code, then builds its built packages, dependencies first. */
-export async function prepareInputs({ session, repoRoot, tracked, env, run }: { readonly session: CheckSession; readonly repoRoot: string; readonly tracked: readonly string[]; readonly env: NodeJS.ProcessEnv; readonly run: CommandRun }): Promise<Prepared> {
-  const built = builtPackagesOf(repoRoot, tracked);
+/** Generates the app's code, then builds its built packages, dependencies first; with `side`, only those that side reads. */
+export async function prepareInputs({ session, repoRoot, tracked, env, run, side }: { readonly session: CheckSession; readonly repoRoot: string; readonly tracked: readonly string[]; readonly env: NodeJS.ProcessEnv; readonly run: CommandRun; /** The one side a run that only lints was asked for. */ readonly side?: string | undefined }): Promise<Prepared> {
+  const all = builtPackagesOf(repoRoot, tracked);
+  const built = side === undefined ? all : builtPackagesOfSide(repoRoot, tracked, all, side);
   const folder = toolCacheDir(repoRoot, env);
   const generated = await runCodegen({ session, repoRoot, toolCacheDir: folder, env, run });
   const builds = generated.state === 'failed' || built.length === 0 ? undefined : await buildPackages({ session, repoRoot, built, toolCacheDir: folder, env, run, store: inCi(env) ? undefined : machineStore(repoRoot, env), fresh: session.decide('types').reason === '--fresh' });

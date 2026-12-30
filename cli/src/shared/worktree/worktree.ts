@@ -164,6 +164,6 @@ export const assertWorktreeHooks = async (worktree: string): Promise<void> => {
     const { hooks, missing } = found
     throw new Refusal(
         "WORKTREE_HOOKS_MISSING",
-        `the product's hooks are ${hooks} but ${missing.join(", ")}, so commits in ${worktree} would skip the product's pre-commit gate; run the product's installer (its prepare script, or husky of the main checkout) there, or copy ${hooks} from the main checkout with its modes, then retry`,
+        `the product's hooks are ${hooks} but ${missing.join(", ")}, so a push from ${worktree} would skip the product's gate; run the product's installer (its prepare script, or husky of the main checkout) there, or copy ${hooks} from the main checkout with its modes, then retry`,
     )
 }

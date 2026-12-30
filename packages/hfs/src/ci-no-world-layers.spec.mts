@@ -82,7 +82,7 @@ test(`the managed ci.yml, the hooks and the scripts they call run no integration
   assert.ok(text, 'the managed CI is rendered');
   assert.deepEqual(worldFindings(parseYaml(text)), []);
   assert.doesNotMatch(text, /test:(?:e2e|integration|contract)|--selectProjects[ =]+(?:e2e|integration|contract)|e2e-spec|integration-spec/u, 'the rendered CI names no world layer');
-  for (const hook of ['.husky/pre-commit', '.husky/pre-push']) {
+  for (const hook of ['.husky/pre-push']) {
     const hookText = rendered(hook);
     if (hookText === undefined) continue;
     assert.doesNotMatch(hookText, /test:(?:e2e|integration|contract)|--selectProjects[ =]+(?:e2e|integration|contract)|typecheck:tests/u, `${hook} runs no world layer`);

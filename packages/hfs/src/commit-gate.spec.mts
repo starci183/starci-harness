@@ -10,7 +10,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { checkAppRoot } from '../runtime/scripts/hfs/architecture/hfs.mjs';
 import { openHfs } from '../runtime/scripts/hfs/slots.mjs';
-import { runWorkHygiene } from '../managed/hygiene.mjs';
+import { branchHygieneFindings, runWorkHygiene } from '../managed/hygiene.mjs';
+import { retiredFiles, retiredReason } from '../managed/index.mjs';
 import { starterDeclaration } from '../scaffold/app.mjs';
 
 /** The app declaration the package's own scaffold writes: the package proof carries no examples/ tree. */
@@ -83,4 +84,35 @@ test('BE_UNIT_SPEC_NOT_STAGED is judged only at an HFS app root', async (t) => {
   write(root, 'be/src/modules/domain/order/order.service.ts', 'export class OrderService {}\n');
   git(root, 'add', '-A');
   assert.equal(await runWorkHygiene({ cwd: root, out: () => undefined }), 0);
+});
+
+test('what a branch brings is judged by the app check: a new logic file without its spec, and agent output forced into .starcistacks; what the base holds is not asked again', (t) => {
+  const root = appRepo(t, 'hfs-branch-hygiene-');
+  const identity = ['-c', 'user.name=t', '-c', 'user.email=t@t.t'];
+  const old = 'be/src/modules/domain/order/old.policy.ts';
+  const policy = 'be/src/modules/domain/order/order.policy.ts';
+  const log = '.starcistacks/evidence/run.log';
+  write(root, '.gitignore', '.starcistacks/evidence/\n');
+  write(root, old, 'export const old = (amount) => amount > 0;\n');
+  git(root, 'add', '-A');
+  git(root, ...identity, 'commit', '-q', '-m', 'base');
+  write(root, old, 'export const old = (amount) => amount > 1;\n');
+  write(root, policy, 'export const allowed = (amount) => amount > 0;\n');
+  write(root, log, 'line\n');
+  git(root, 'add', '-A');
+  git(root, 'add', '-f', log);
+  git(root, ...identity, 'commit', '-q', '-m', 'work');
+  const found = branchHygieneFindings(root, [old, policy, log], 'HEAD^');
+  assert.deepEqual(found.map(({ code, file }) => [code, file]).sort(), [['BE_UNIT_SPEC_NOT_STAGED', policy], ['HFS_WORK_AGENT_DATA', log]]);
+  const spec = policy.replace('.ts', '.spec.ts');
+  write(root, spec, 'it("allows", () => undefined);\n');
+  assert.deepEqual(branchHygieneFindings(root, [old, policy, spec], 'HEAD^'), [], 'a spec on the disk counts before it is committed');
+});
+
+test('an app that still has the commit hook is asked to delete it, with the reason; one without it is told nothing', (t) => {
+  const root = appRepo(t, 'hfs-retired-hook-');
+  assert.deepEqual(retiredFiles(root, { swarm: true, k3sCi: true }), []);
+  write(root, '.husky/pre-commit', 'exit 0\n');
+  assert.deepEqual(retiredFiles(root, { swarm: true, k3sCi: true }), ['.husky/pre-commit']);
+  assert.match(retiredReason('.husky/pre-commit'), /no commit hook/);
 });

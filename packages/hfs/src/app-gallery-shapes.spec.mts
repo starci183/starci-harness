@@ -252,3 +252,23 @@ review: null
   assert.equal(routes.length, 1);
   assert.match(routes[0] ?? '', /\/plans/u);
 });
+
+test('one page record covers every route it is seen at: its own, one of a view, one of a single shape; a view that is no page covers none', (t) => {
+  const page = 'fe/apps/web/src/features/pages/Vendor';
+  const route = (name: string): string => `fe/apps/web/src/app/[locale]/${name}/page.tsx`;
+  const record = `title: Vendor
+area: shop
+at: /zalo
+parts: {}
+shapes:
+  main: {title: Zalo, has: [], loading: true}
+  trip: {title: Trip, has: [], at: /trip}
+views:
+  meta: {title: Meta, at: /meta, parts: {}, shapes: {main: {title: Meta, has: []}, sapo: {title: Sapo, has: [], at: /sapo}}}
+  note: {kind: overlay, title: Note, at: /plans, parts: {}, shapes: {main: {title: Note, has: []}}}
+review: null
+`;
+  const root = repo(t, { [`${page}/shape.yaml`]: record, [`${page}/index.tsx`]: '', ...Object.fromEntries(['zalo', 'trip', 'meta', 'sapo', 'plans'].map((name) => [route(name), ''])), ...Object.fromEntries(SITE_FILES.map((file) => [`${galleryParams().site}/${file}`, ''])) });
+  const missing = appGalleryFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true, all: [] }).filter((finding) => finding.code === 'HFS_APP_GALLERY_ROUTE_MISSING').map((finding) => finding.path);
+  assert.deepEqual(missing, [route('plans')]);
+});

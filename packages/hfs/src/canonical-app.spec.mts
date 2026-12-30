@@ -88,7 +88,7 @@ test('add image, add service and add spec run the generators and refuse what a n
   }
 });
 
-test('check --staged is the pre-commit guard alone', async (t) => {
+test('check --staged is the guard of the staged files alone', async (t) => {
   const root = temp(t, 'hfs-canonical-staged-');
   git(root, 'init', '-q', '-b', 'main');
   const clean = await run(['check', '--staged'], { cwd: root });
@@ -102,7 +102,7 @@ test('check --staged is the pre-commit guard alone', async (t) => {
   for (const flag of [['--json'], ['--fresh'], ['--gate', 'wiring'], ['--gate', 'hfs'], ['--shard', '1/2'], ['--coverage-from', 'x.lcov']]) {
     const refused = await run(['check', '--staged', ...flag], { cwd: root });
     assert.equal(refused.code, 2, flag.join(' '));
-    assert.match(refused.err, /^starci app: starci app check --staged is the pre-commit guard alone and takes no /, flag.join(' '));
+    assert.match(refused.err, /^starci app: starci app check --staged is the guard of the staged files alone and takes no /, flag.join(' '));
   }
   git(root, 'rm', '-q', '-f', '--cached', '.env');
   fs.writeFileSync(path.join(root, 'hfs.json'), '{}\n');
@@ -111,7 +111,7 @@ test('check --staged is the pre-commit guard alone', async (t) => {
   assert.match(unreadable.err, /^HFS_MANAGED_HFS_INVALID: /);
 });
 
-test('the first commit of a scaffolded app passes the pre-commit guard, also where git could not make it (no user.name): every file is new, and each logic file brings its spec', async (t) => {
+test('the first commit of a scaffolded app passes the staged guard, also where git could not make it (no user.name): every file is new, and each logic file brings its spec', async (t) => {
   for (const shape of [[], ['--contract', 'rest']]) {
     const root = await scaffolded(t, shape);
     git(root, 'checkout', '-q', '--orphan', 'unborn');
@@ -196,7 +196,7 @@ test('the staged managed guard checks the index even when only the working copy 
   assert.equal(restored.code, 0, restored.out + restored.err);
 });
 
-test('the pre-commit guard refuses a managed file that differs from its template and prints the lines to edit, and writes nothing', async (t) => {
+test('the staged guard refuses a managed file that differs from its template and prints the lines to edit, and writes nothing', async (t) => {
   const root = await scaffolded(t);
   const properties = path.join(root, 'sonar-project.properties');
   const clean = await run(['check', '--staged'], { cwd: root });
@@ -301,9 +301,7 @@ test('an old spelling is an unknown verb or flag: exit 2, nothing written or mis
   assert.equal(fs.readFileSync(properties, 'utf8'), drifted, 'no removed verb writes');
 });
 
-test('the managed pre-commit hook and the scripts call the current spellings', () => {
-  const hook = fs.readFileSync(new URL('../templates/app/hooks/husky/pre-commit', import.meta.url), 'utf8');
-  assert.match(hook, /^npx --no-install starci app check --staged \|\| exit \$\?$/m);
+test('the managed scripts call the current spellings', () => {
   const scripts = fs.readFileSync(new URL('../templates/app/package-scripts/package.json', import.meta.url), 'utf8');
   assert.match(scripts, /"contract:emit": "{{appBinary}} emit"/);
   assert.doesNotMatch(scripts, /test:stack|test:world/);

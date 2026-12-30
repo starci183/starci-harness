@@ -5,6 +5,7 @@ import path from 'node:path';
 import { safeRemove } from '../api/fs/safe-remove.mjs';
 import { makeTempDir } from '../api/fs/make-temp-dir.mjs';
 import { diff as gitDiff } from '../api/git/diff.mjs';
+import { log as gitLog } from '../api/git/log.mjs';
 import { show as gitShow } from '../api/git/show.mjs';
 import { artifactHoldReason } from '../machine/artifact-hold.mjs';
 import { FORBIDDEN_FILES, secretHits, secretHitsInFile } from '../lib/secret-patterns.mjs';
@@ -16,12 +17,12 @@ import { forEachFileLine } from '../lib/read-text.mjs';
 export interface ScanFinding { file: string | null; line: number | null; pattern: string }
 /** scanRange's answer. */
 export interface ScanRangeResult { ok: boolean; error?: string; findings: ScanFinding[]; files?: string[] }
-type ScanGitVerb = 'diff' | 'show';
+type ScanGitVerb = 'diff' | 'log' | 'show';
 interface EncState { file: string; line: number | null; added: string[]; findings: ScanFinding[] }
 type EncText = (file: string) => string | null;
 type KeepHit = (file: string, line: number) => boolean;
 
-const SCAN_GIT = { diff: gitDiff, show: gitShow };
+const SCAN_GIT = { diff: gitDiff, log: gitLog, show: gitShow };
 /** The scan's git runner: `args[0]` names the scripts/api/git call file it runs, in `cwd`: {ok, stdout, stderr, error}. */
 function git([verb, ...args]: [verb: ScanGitVerb, ...args: string[]], { cwd }: { cwd: string }): { ok: boolean; stdout: string; stderr: string; error: string | null } {
   const r = SCAN_GIT[verb](args, { cwd, timeout: 300_000, maxBuffer: 64 * 1024 * 1024 });
@@ -111,6 +112,45 @@ function postImageReader(cwd: string, to: string): EncText {
     }
     return texts.get(file) ?? null;
   };
+}
+
+/** The line `git log` prints before each commit's diff; no diff line starts with a NUL. */
+const COMMIT_LINE = /^\0([0-9a-f]{40,64})$/;
+
+/**
+ * The secret scan of every commit a push brings to a remote: those `to` holds and none of `known` does (`--remotes=origin`, a commit). Each commit is scanned by
+ * itself, so a secret one commit adds and a later one removes is found: the push would publish both. A merge is scanned for what it changes by hand
+ * against the merge git makes (`--remerge-diff`); the commits it brings in are scanned as their own.
+ */
+export function scanCommits({ cwd, to, known }: { cwd: string; to: string; known: readonly string[] }): ScanRangeResult {
+  const failed = (run: { stderr: string; error: string | null }): ScanRangeResult => ({ ok: false, error: run.stderr || run.error || 'git log failed', findings: [] });
+  const range = ['--root', '--remerge-diff', '--no-ext-diff', '--no-textconv', '--src-prefix=a/', '--dst-prefix=b/', '--diff-filter=ACMR', '--format=%x00%H', to, ...(known.length > 0 ? ['--not', ...known] : [])];
+  const dir = makeTempDir('starci-push-scan-');
+  const out = path.join(dir, 'commits.diff');
+  const findings: ScanFinding[] = [];
+  try {
+    const named = git(['log', '--name-only', ...range], { cwd });
+    if (!named.ok) return failed(named);
+    const filesOf = new Map<string, string[]>();
+    for (const block of named.stdout.split('\0').filter(Boolean)) {
+      const [commit = '', ...files] = block.split(/\r?\n/).filter(Boolean);
+      filesOf.set(commit, files);
+    }
+    if (filesOf.size === 0) return { ok: true, findings, files: [] };
+    const diff = git(['log', '-p', '--no-color', '--unified=0', `--output=${out}`, ...range], { cwd });
+    if (!diff.ok) return failed(diff);
+    let scanner: ReturnType<typeof diffScanner> | null = null;
+    const close = (): void => { if (scanner !== null) findings.push(...scanner.findings); };
+    forEachFileLine(out, (raw: string) => {
+      const commit = COMMIT_LINE.exec(raw)?.[1];
+      if (commit === undefined) { scanner?.line(raw); return; }
+      close();
+      const text = postImageReader(cwd, commit);
+      scanner = diffScanner(filesOf.get(commit) ?? [], { encText: text, keepHit: badgeHitFilter(text) });
+    });
+    close();
+    return { ok: findings.length === 0, findings, files: [...new Set([...filesOf.values()].flat())] };
+  } finally { safeRemove(dir, { hold: artifactHoldReason }); }
 }
 
 /** The one fix a refused plaintext test credential gets: the product

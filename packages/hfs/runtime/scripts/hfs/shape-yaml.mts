@@ -57,6 +57,13 @@ export function shapeAddresses(doc: Readonly<Record<string, unknown>>): string[]
   return shapeThings(doc, 'block').flatMap(({ view, value }) => Object.keys(mapOf(value['shapes'])).map((shape) => (view === null ? shape : `${view}/${shape}`)));
 }
 
+/** The addresses a record says its pages are seen at, each once: `at` of the record, of a view and of a single shape. */
+export function pageAddressesOf(doc: Readonly<Record<string, unknown>>, folder: ShapeKind): string[] {
+  const pages = shapeThings(doc, folder).filter(({ kind }) => kind === 'page');
+  const said = pages.flatMap(({ value }) => [value['at'], ...Object.values(mapOf(value['shapes'])).map((shape) => mapOf(shape)['at'])]);
+  return [...new Set(said.filter(text))];
+}
+
 /** What draws a part and the choice it was made by; a part that is omitted or moved to another page is not drawn here. */
 function choiceProblems(at: string, part: Record<string, unknown>, kind: ShapeKind): string[] {
   if (part['place'] === 'omitted' || part['place'] === 'page') return [];

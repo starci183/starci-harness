@@ -4,8 +4,7 @@
 // constructor, an accessor) needs `<name>.<role>.spec.ts` in the same index. A measured file with nothing to execute (constants and
 // types only, such as an error-kind to HTTP-status table) has nothing a spec could call, and the spec rules refuse a spec of it
 // (spec-infra-double-from-kit); the coverage gate still reaches it through its callers. `starci app check --staged` judges the files the
-// index adds (packages/hfs/managed/hygiene.mts, run by the managed pre-commit hook), so a coding agent cannot commit the code first and
-// its spec afterwards. A file that already exists is the coverage gate's.
+// index adds, and `starci app check` those a branch adds to its base (packages/hfs/managed/hygiene.mts), so no code lands before its spec. A file that already exists is the coverage gate's.
 import { isMeasured } from '../coverage-scope.mjs';
 import type { Parsed, Ts } from './rule-types.mjs';
 
@@ -37,11 +36,11 @@ function holdsLogic(ts: Ts | null, text: string | null) {
  */
 export function stagedSpecFindings(manifest: Parsed, added: Parsed, indexed: Parsed, { ts = null, staged = () => null }: { ts?: Ts | null; staged?: (file: string) => string | null } = {}) {
   return added
-    .filter((file: string) => file.startsWith(BE) && !file.endsWith('.spec.ts') && isMeasured(manifest, file.slice(BE.length)) && !indexed.has(siblingSpec(file)))
+    .filter((file: string) => file.startsWith(BE) && !file.endsWith('.spec.ts') && !indexed.has(siblingSpec(file)) && isMeasured(manifest, file.slice(BE.length)))
     .filter((file: string) => holdsLogic(ts, staged(file)))
     .map((file: string) => ({
       file,
       code: SPEC_NOT_STAGED,
-      message: `is a new back-end logic file the unit coverage measures at its coverage tier and the per-file floor, staged without ${siblingSpec(file).slice(file.lastIndexOf('/') + 1)} beside it; write the spec in the same change and stage both`,
+      message: `is a new back-end logic file the unit coverage measures at its coverage tier and the per-file floor, without ${siblingSpec(file).slice(file.lastIndexOf('/') + 1)} beside it; write the spec in the same change`,
     }));
 }

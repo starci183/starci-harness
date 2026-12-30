@@ -119,7 +119,7 @@ function driftFindings(repoRoot: string, targets: readonly RenderedTarget[], ind
   return findings;
 }
 
-/** A conditional managed file whose condition no longer holds (a deploy workflow no environment uses): it is deleted. */
+/** A managed file that serves nothing any more (the commit hook, a deploy workflow no environment uses): it is deleted. */
 function retiredFindings(repoRoot: string, parseYaml: ParseYaml | undefined, index?: ManagedIndex): ManagedFinding[] {
   const stack = readDeclaredStack(repoRoot, { parseYaml });
   return retiredFiles(repoRoot, { swarm: stack.swarm !== false, k3sCi: stack.k3sCi === true, index })

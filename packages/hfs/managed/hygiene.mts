@@ -12,8 +12,9 @@
 // included), and in a standard with an adapter/ (R434, scripts/hfs/rules/data-adapter.mts) an output the adapter does not write from raw/ or a
 // missing guard. At an HFS app root (hfs.json) it also
 // refuses a back-end logic file the index adds without its unit spec beside it (BE_UNIT_SPEC_NOT_STAGED,
-// scripts/hfs/rules/staged-specs.mts over the coverage scope; a constants-only file has nothing to test), naming the file. The pre-commit hook judges the staged files;
-// scripts/gates/hfs-sync.mjs judges every tracked file.
+// scripts/hfs/rules/staged-specs.mts over the coverage scope; a constants-only file has nothing to test), naming the file. The commit hook of a data repository
+// (`starci app data standard`) and whoever asks run it; an app has no commit hook, and `starci app check` holds the same rules: secrets, bypass markers, canvas colours and data over the tree,
+// agent output and the missing spec over what the branch adds (branchHygieneFindings).
 // A merge commit (MERGE_HEAD set) is judged against the merged-in parent: what that branch brought in is its own gates' to judge, and a secret or bypass marker the commit adds against it is refused.
 //
 // Run inside a full runtime checkout — the repository under judgment is the checkout — it also reports the
@@ -116,15 +117,29 @@ export const trackedFiles = (cwd: string): string[] => gitList(cwd, ['ls-files',
 /** Files the index adds for the next commit (in a merge, the files it adds to `parent`, the merged-in commit). */
 const addedFiles = (cwd: string, parent: string | null = null): string[] => gitList(cwd, ['diff', '--cached', '--name-only', '--diff-filter=A', '-z', ...(parent === null ? [] : [parent, '--'])]);
 
+/**
+ * What `starci app check` judges of the files a branch brings (`changed` since `base`, gallery-coupling.mts changedSince), read from the disk: agent output or a plaintext
+ * secret forced into `.starcistacks/`, and a new back-end logic file without its unit spec. Each is asked of what the branch adds, so a file the base holds is never its finding.
+ */
+export function branchHygieneFindings(cwd: string, changed: readonly string[], base: string | null): HygieneFinding[] {
+  // The files of the base in one call: a branch may have changed thousands.
+  const held = new Set(base === null || changed.length === 0 ? [] : gitList(cwd, ['ls-tree', '-r', '-z', '--name-only', '--full-tree', base]));
+  const added = changed.filter((file) => !held.has(file) && fs.existsSync(path.join(cwd, file)));
+  const guarded = added.filter(GUARDED);
+  const onDisk = (file: string): string | null => { try { return fs.readFileSync(path.join(cwd, file), 'utf8'); } catch { return null; } };
+  const specs = activeProfile(cwd).declaredOff.test === undefined ? missingSpecFindings(cwd, { added, indexed: new Set([...trackedFiles(cwd), ...changed]), textOf: onDisk }) : [];
+  return [...hygieneFindings(guarded, ignoredAmong(cwd, guarded.filter(isWorkPath))), ...specs];
+}
+
 /** The new back-end logic files staged without their unit spec, at an HFS app root only (a repository without hfs.json has no slots). */
-function missingSpecFindings(cwd: string, { added = addedFiles(cwd), indexed, manifest }: { added?: string[]; indexed?: Set<string>; manifest?: unknown } = {}): HygieneFinding[] {
+function missingSpecFindings(cwd: string, { added = addedFiles(cwd), indexed, manifest, textOf }: { added?: string[]; indexed?: Set<string>; manifest?: unknown; textOf?: (file: string) => string | null } = {}): HygieneFinding[] {
   if (!fs.existsSync(path.join(cwd, 'hfs.json')) || !added.some(file => file.startsWith('be/'))) return [];
   const staged = (file: string): string | null => {
     try { return git(cwd, ['show', `:${file}`]); } catch { return null; }
   };
   let ts: ReturnType<typeof loadTypescript> = null;
   try { ts = loadTypescript(cwd, import.meta.dirname); } catch { ts = null; }
-  return stagedSpecFindings(manifest ?? loadSlotManifest(), added, indexed ?? new Set(trackedFiles(cwd)), { ts, staged });
+  return stagedSpecFindings(manifest ?? loadSlotManifest(), added, indexed ?? new Set(trackedFiles(cwd)), { ts, staged: textOf ?? staged });
 }
 
 const MAX_STAGED_BYTES = 1024 * 1024;

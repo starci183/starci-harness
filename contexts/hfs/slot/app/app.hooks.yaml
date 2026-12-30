@@ -2,7 +2,7 @@ ask: What does slot app.hooks hold?
 data:
   order: 140
   profiles: [app]
-  path: ".husky/{pre-commit,pre-push}"
+  path: ".husky/pre-push"
   presence: required
   tracked: tracked
   tier: none

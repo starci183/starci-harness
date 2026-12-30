@@ -3,10 +3,10 @@ answer: "What the rule protects, then the repair. The law itself is one sentence
 rows:
   - { when: "R07, the Work in `.starcistacks` stays product records", then: "Move agent or session data out of `.starcistacks`; its concepts, brand, writing rules and Master Plan hold product records only." }
   - { when: "R385, `scripts/` stays standing tooling", then: "Delete the one-off codemod or fix script; only tooling the app keeps running is committed." }
-  - { when: "R225, the hook model", then: "Keep pre-commit L0 only (no typecheck or test run) and let pre-push call the bundled push policy." }
+  - { when: "R225, the hook model", then: "Let pre-push call the bundled push policy, and delete `.husky/pre-commit`. A secret in a commit is taken out of that commit, not by a later one." }
   - { when: "R03, the tree holds only declared things", then: "Track the file under a slot, or add it to `.gitignore` through the managed block." }
   - { when: "R04, the shared ignore list", then: "Apply what the check shows; write nothing of your own inside the managed `.gitignore` block." }
-  - { when: "R13, no commit skips the gate", then: "Restore the pre-commit hook path and the CI lint step; never redirect `core.hooksPath`." }
+  - { when: "R13, nothing is pushed unjudged", then: "Restore the pre-push hook path and the CI lint step; never redirect `core.hooksPath`." }
   - { when: "R14, one version per dependency", then: "Align the versions or the root overrides; use npm only." }
   - { when: "R15, canon packages match their pins", then: "Change the pin in `contexts/package/stack/pins.yaml` or the dependency, not both silently." }
   - { when: "R24, the architecture machine reads the repository", then: "Fix `hfs.json` so the machine sees files; zero analysed files is red." }
