@@ -61,7 +61,7 @@ const oldNames = (command: string, verb: AnyVerb): Finding[] =>
 /** `migrate` or `sync` as a word of a name, `sync-runner` included; `async` is another word. */
 const REWRITES = /(?:^|[ -])(?:migrate|sync)(?=$|[ -])/
 
-/** The commands named so that change a database and no code; `app db migrate` is an action behind `app db`, which packages/hfs/src/main.spec.mts holds. */
+/** The commands named so that change a database and no code; `app db migrate` is an action behind `app db`, which packages/hfs/test/main.spec.mts holds. */
 const NOT_CODE = new Set(["db migrate"])
 
 const rewriteNames = (command: string, verb: AnyVerb): Finding[] =>

@@ -2,7 +2,7 @@
 // proves: BE_SOURCE_FORM
 // proves: BE_PUBLIC_CONTRACT_FORM
 // proves: BE_PUBLIC_CONTRACT_FORM
-// The lint enforcers of `be-source-form`; its repository enforcer (`source-suffix` of `starci app check`) is proved in packages/hfs/src/be-source-form-source-suffix.spec.mts.
+// The lint enforcers of `be-source-form`; its repository enforcer (`source-suffix` of `starci app check`) is proved in packages/hfs/runtime/scripts/hfs/be-source-form-source-suffix.spec.mts.
 import test from 'node:test';
 import tsParser from '@typescript-eslint/parser';
 import { appDeclaration } from '../../fixtures/app.ts';

@@ -1,9 +1,9 @@
 # The digests of the design-truths manifest, the fixtures of the loosening check and the vendored YAML (scripts/lib/loosening-state.mts
 # readTruthsPins). A pinned file that changes is red until the commit that changes it records its new sha256 here, so every change to the
-# exceptions is a reviewed change of this file; src/loosening-state.spec.mts holds the pins to the files.
+# exceptions is a reviewed change of this file; runtime/scripts/lib/loosening-state.spec.mts holds the pins to the files.
 schema: starci/design-truths-pins
 pins:
-  knowledge/hfs/design-truths.yaml: 9de48f15fc6ffd8a333bf5992ccb0fdf0be0be153808cdf9b3cfaaf05808e147
+  knowledge/hfs/design-truths.yaml: 2dc582415c1dd2df077bba866f850eea2370fa118252d542beaeb757a0c489cb
   packages/hfs/test/fixtures/loosening/forms.mjs: c8b3bb3e2985bde59d180bd45c1d5232846e6d96e63c6cb1b4b98d6b283c3664
   packages/hfs/test/fixtures/loosening/swallows.mjs: 6d7a711037a680a01a522fa4fe41f374ff23868bac5f765eb1c2b591b2000581
   packages/hfs/test/fixtures/loosening/adversarial.mjs: 78f10d660472d119194706ee3d0232f13ca2b77cf09d8bf2d7468b3a1b265b7f

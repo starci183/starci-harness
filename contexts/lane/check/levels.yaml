@@ -9,5 +9,5 @@ rows:
 why: >-
   A record makes a gate cost what changed, so nothing is left out to save time. The audit and the Sonar server ask an outside service, and a service that
   is down must not stop a landing on `dev`. A hook at the commit linted without the records and loaded the whole program for every fifty files, for what the gate judges again.
-held: ["`packages/hfs/runtime/scripts/guards/push-scan.mts`", "`packages/hfs/cache/outside-gates.mts`", "`packages/hfs/src/check-one-level.spec.mts`", "`cli/src/command/app/check-run.ts`"]
+held: ["`packages/hfs/runtime/scripts/guards/push-scan.mts`", "`packages/hfs/cache/outside-gates.mts`", "`packages/hfs/cache/check-one-level.spec.mts`", "`cli/src/command/app/check-run.ts`"]
 see: [lane/check/whole-check, lane/check/once-per-push]
