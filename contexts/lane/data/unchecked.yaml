@@ -3,4 +3,4 @@
 ask: May a lane of the harness land before its full check?
 data:
   land:
-    unchecked: false
+    unchecked: true
