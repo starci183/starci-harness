@@ -352,10 +352,10 @@ test('explain.md is read as front matter and regions: the three lines, bullets, 
   for (const bad of [[{ name: 'x' }], { x: 'a/b' }, { x: [3] }, 'x', null]) assert.equal(flowList(bad), null, JSON.stringify(bad));
 });
 
-// The reader of @starci/gallery (packages/gallery/src/explain.ts, built to dist) and the gate's reader answer alike over the same texts. Needs the package built (`npm run build` in packages/gallery).
-const GALLERY_DIST = new URL('../../../../gallery/dist/explain.js', import.meta.url);
-test('the gallery package reads explain.md, links and flows as the gate does: both answer alike over the same texts', { skip: !fs.existsSync(GALLERY_DIST) && 'packages/gallery is not built' }, async () => {
-  const pkg = (await import(GALLERY_DIST.href)) as { parseExplain: typeof parseExplain; linkList: (json: unknown) => { to: string }[]; flowList: (json: unknown) => { name: string; screens: string[] }[]; SHOT_WIDTHS: string[] };
+// The reader of @starci/gallery and the gate's reader answer alike over the same texts. Node takes the types off its source, so nothing has to be built and the comparison is made on every machine.
+const GALLERY_READER = new URL('../../../../gallery/src/explain.ts', import.meta.url);
+test('the gallery package reads explain.md, links and flows as the gate does: both answer alike over the same texts', async () => {
+  const pkg = (await import(GALLERY_READER.href)) as { parseExplain: typeof parseExplain; linkList: (json: unknown) => { to: string }[]; flowList: (json: unknown) => { name: string; screens: string[] }[]; SHOT_WIDTHS: string[] };
   const texts = [EXPLAIN_OK, '## A\nVì sao: CHƯA RÕ\nGrammar: x', '## A\r\nVì sao: SAI\r\nGrammar: `X`\r\n## B\r\nVì sao: fine', '---\ntitle: "Quoted"\n---\n## A\nGrammar: `X`', '', 'no regions at all', '## A\nVì sao: x\nGrammar: `X`\n## Phương án đã cân nhắc\n- Hai tab: loại.\n- Một Select: chọn.\n## B\nVì sao: y\nGrammar: `Y`'];
   for (const text of texts) assert.deepEqual(pkg.parseExplain(text), parseExplain(text), text.slice(0, 30));
   assert.deepEqual(pkg.SHOT_WIDTHS.map((width) => `${width}.png`).sort(), [...SHOT_FILES].sort());

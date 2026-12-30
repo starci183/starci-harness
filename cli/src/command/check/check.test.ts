@@ -191,13 +191,30 @@ void test("a red package test names its failing tests from node's TAP and spec r
     const many = failureMessage(step, Array.from({ length: 11 }, (_, n) => `not ok ${String(n + 1)} - t${String(n)}`).join("\n"))
     assert.match(many.split("\n")[0] ?? "", /11 failing: t0; t1; t2; t3; t4; t5; t6; t7; \+3 more$/)
     assert.ok(failureMessage(step, "x".repeat(10_000)).length <= 2400)
-    assert.equal(failureMessage({ dir: "packages/grammar", kind: "build" }, "TS2322"), "build in packages/grammar failed: TS2322", "other steps keep their one-line message")
+    assert.equal(failureMessage({ dir: "packages/grammar", kind: "build" }, "TS2322"), "build in packages/grammar failed: TS2322")
 
     const lines = findingLines({ code: "HARNESS_GATE_TEST", path: "packages/grammar", message })
     assert.equal(lines[0], "  HARNESS_GATE_TEST packages/grammar test in packages/grammar failed: 2 failing: renders the empty state; empty states")
     assert.equal(lines.length, 16)
     assert.equal(lines.at(-1), "      line 39")
-    assert.deepEqual(findingLines({ code: "HARNESS_GATE_BUILD", path: "packages/grammar", message: "build failed\nmore" }), ["  HARNESS_GATE_BUILD packages/grammar build failed"])
+    assert.deepEqual(findingLines({ code: "HARNESS_GATE_BUILD", path: "packages/grammar", message: "build failed\nmore" }), ["  HARNESS_GATE_BUILD packages/grammar build failed", "      more"])
+})
+
+void test("a red typecheck names its first compiler errors, never npm's header; another red step its first words and its last lines", () => {
+    const step: GateStep = { dir: "packages/eslint-canon-fe", kind: "typecheck" }
+    const header = "\n> @starci/eslint-canon-fe@9.22.35 typecheck\n> tsc --noEmit\n\n"
+    const errorAt = (line: number): string => `src/a.ts(${String(line)},1): error TS2322: Type 'string' is not assignable to type 'number'.`
+    const one = failureMessage(step, `${header}${errorAt(3)}\n  The expected type comes from property 'x'.\nnpm error code 2\n`)
+    assert.deepEqual(one.split("\n"), ["typecheck in packages/eslint-canon-fe failed: 1 compiler error(s)", errorAt(3)])
+    const many = failureMessage(step, `${header}${Array.from({ length: 40 }, (_, line) => `${errorAt(line)}${"z".repeat(400)}`).join("\n")}`)
+    const [first, ...errors] = many.split("\n")
+    assert.equal(first, "typecheck in packages/eslint-canon-fe failed: 40 compiler error(s), the first 10")
+    assert.equal(errors.length, 10)
+    assert.match(errors[0] ?? "", /^src\/a\.ts\(0,1\): error TS2322: .+…$/u)
+    assert.equal(findingLines({ code: "HARNESS_GATE_TYPECHECK", path: step.dir, message: many }).length, 11)
+    const lint = failureMessage({ ...step, kind: "lint" }, `${header.replaceAll("typecheck", "lint")}/r/src/a.ts\n  3:1  error  Missing comment  jsdoc/require-jsdoc\n\n1 problem`)
+    assert.deepEqual(lint.split("\n"), ["lint in packages/eslint-canon-fe failed: /r/src/a.ts", "  3:1  error  Missing comment  jsdoc/require-jsdoc", "1 problem"])
+    assert.equal(failureMessage(step, header), "typecheck in packages/eslint-canon-fe failed: it said nothing")
 })
 
 void test("a red package test is a blocking finding `lane gate` reads with its failing names, and the rest of the gate still runs", async () => {

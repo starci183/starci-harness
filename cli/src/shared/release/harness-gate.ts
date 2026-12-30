@@ -137,7 +137,7 @@ const SPEC_FAIL = /^\s*✖ (.+?)(?: \([\d.]+m?s\))?\s*$/
 /** Spec reporter headings that are not tests. */
 const NOT_A_TEST = /^(?:failing tests:?|fail(?:ed)? \d+)$/i
 /**
- * The budget of a red test's finding (TEST_FINDING_CHARS, what `lane gate` reads back): at most NAMED_FAILURES names, each cut at NAME_CHARS, on a
+ * The budget of a red step's finding (FINDING_CHARS, what `lane gate` reads back): at most NAMED_FAILURES names, each cut at NAME_CHARS, on a
  * names line cut at NAMES_CHARS; then the run's last TAIL_LINES lines, each cut at TAIL_LINE_CHARS. The caps add up below the budget, so a long
  * names line never pushes the last lines out: all TAIL_LINES of them always fit.
  */
@@ -145,11 +145,13 @@ const NAMED_FAILURES = 8
 const NAME_CHARS = 120
 const NAMES_CHARS = 480
 const TAIL_LINE_CHARS = 120
-const TEST_FINDING_CHARS = 2400
+const FINDING_CHARS = 2400
+/** A red typecheck names its first SHOWN_ERRORS errors, each cut at ERROR_CHARS: the later ones often follow from them. */
+const SHOWN_ERRORS = 10
+const ERROR_CHARS = 200
 
 /** `text` cut to `most` characters, marked with an ellipsis when it was cut. Pure. */
 const cut = (text: string, most: number): string => (text.length <= most ? text : `${text.slice(0, most - 1)}…`)
-const FINDING_CHARS = 600
 
 /**
  * The names of the failed tests in the output of a package's `npm test`, in order and each once: node's TAP and spec reporters both mark a
@@ -165,10 +167,22 @@ export const failingTests = (output: string): string[] => {
     return names
 }
 
-/** The message of a red step; a red test's first line names its failing tests and the lines after it are the run's last lines. Pure. */
+/** An error of the TypeScript compiler. */
+const COMPILER_ERROR = /\berror TS\d+:/u
+
+/** What a red step that is no test says of itself, without the `> ` lines npm writes above a script: the first errors of the compiler where it names any, else its first line and its last ones. Pure. */
+const failureLines = (head: string, output: string): string[] => {
+    const lines = output.split(/\r?\n/).filter((line) => line.trim() !== "" && !line.startsWith("> "))
+    const errors = lines.filter((line) => COMPILER_ERROR.test(line))
+    if (errors.length > 0) return [`${head}: ${String(errors.length)} compiler error(s)${errors.length > SHOWN_ERRORS ? `, the first ${String(SHOWN_ERRORS)}` : ""}`, ...errors.slice(0, SHOWN_ERRORS).map((line) => cut(line.trim(), ERROR_CHARS))]
+    const [first = "it said nothing", ...rest] = lines
+    return [`${head}: ${cut(first, NAMES_CHARS)}`, ...rest.slice(-TAIL_LINES).map((line) => cut(line.trimEnd(), TAIL_LINE_CHARS))]
+}
+
+/** The message of a red step: what broke on its first line, and the lines that say why after it (a red test's are the run's last). Pure. */
 export const failureMessage = (step: GateStep, output: string): string => {
     const head = `${step.kind}${step.args === undefined ? "" : ` ${step.args.join(" ")}`} in ${step.dir} failed`
-    if (step.kind !== "test") return `${head}: ${output}`.slice(0, FINDING_CHARS)
+    if (step.kind !== "test") return failureLines(head, output).join("\n").slice(0, FINDING_CHARS)
     const names = failingTests(output)
     const named =
         names.length === 0
@@ -179,7 +193,7 @@ export const failureMessage = (step: GateStep, output: string): string => {
         .filter((line) => line.trim() !== "")
         .slice(-TAIL_LINES)
         .map((line) => cut(line.trimEnd(), TAIL_LINE_CHARS))
-    return [`${head}: ${named}`, ...tail].join("\n").slice(0, TEST_FINDING_CHARS)
+    return [`${head}: ${named}`, ...tail].join("\n").slice(0, FINDING_CHARS)
 }
 
 /**

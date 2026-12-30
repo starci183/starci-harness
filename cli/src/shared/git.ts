@@ -22,7 +22,7 @@ const gitEnv = (env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv => Obje
 export const captureGit = (args: readonly string[], cwd: string, options: RunOptions = {}): Promise<ToolRun> => captureTool("git", [...HARNESS_CONFIG, ...args], cwd, { ...options, baseEnv: gitEnv(options.baseEnv) })
 
 /** captureGit for code that cannot await (opening the ledger); never throws. */
-export const captureGitSync = (args: readonly string[], cwd: string): ToolRun => captureToolSync("git", [...HARNESS_CONFIG, ...args], cwd, undefined, gitEnv())
+export const captureGitSync = (args: readonly string[], cwd: string, input?: string): ToolRun => captureToolSync("git", [...HARNESS_CONFIG, ...args], cwd, undefined, gitEnv(), input)
 
 /** The top folder and the common git dir of the checkout that holds a folder, as git says them. */
 export interface Checkout {

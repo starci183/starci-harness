@@ -6,7 +6,8 @@ answer: >-
   that, the code that judges and the majors of Node and npm are unchanged. The code that judges is `cli/src/shared/release` as far as the gate
   reaches in it, and the two files of `packages/hfs/cache` the records are written with; how a process is started, waits or is logged is none of it,
   and the nightly verify finds a record such code made wrong. What the recorder could not follow counts as the whole source of the
-  package and of every package it can read. CI runs only the spec files whose verdict no record of the trusted base proves (`lane/cache/trust`), so a
+  package and of every package it can read. A build writes only what git ignores: a file a step looked for in another package and did not find is a build's to bring where git
+  ignores it, and the tree's everywhere else. What a step saw of a package nobody had built stands wherever nobody has built it, so no package is built to judge it. CI runs only the spec files whose verdict no record of the trusted base proves (`lane/cache/trust`), so a
   rule that changes runs the specs that loaded it, and what every spec loads runs them all. The install and the light gates keep no record; a red step, a file edited during the run and an install
   that belongs to another tree write none. The files a build wrote are also kept on this machine, in one store for every worktree: where an equal
   build has run, the gate takes them from it instead of building, unless the disk holds a built file that build did not write, and a folder with such a file is never stored; `--fresh`, `--release`

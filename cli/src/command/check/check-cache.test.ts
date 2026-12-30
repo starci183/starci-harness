@@ -10,7 +10,7 @@ import test from "node:test"
 import { affectedBy, climbsToRoot, outsideReads } from "../../shared/release/affected.js"
 import { bookOf, ciReuse, closureOf, FORGED, greenRecord, isCachedKind, loadPrimitives, packageJob, parseVerdict, readTreeFiles, recordFile, trustOf, VERDICT_SCHEMA, verdictOf, verifyTrust, writeRecords } from "../../shared/release/check-cache.js"
 import type { Verdict, VerifyRun } from "../../shared/release/check-cache.js"
-import { openGateCache, runHarnessGate } from "../../shared/release/harness-gate.js"
+import { harnessGateSteps, openGateCache, runGateSteps, runHarnessGate } from "../../shared/release/harness-gate.js"
 import { fakeBuild, fakeRunner, fullPlan, gateOnce, harnessLike, manifest, scriptsIn } from "../../shared/release/check-cache-fixture.js"
 import type { FakeRun, Repo } from "../../shared/release/check-cache-fixture.js"
 
@@ -194,6 +194,83 @@ void test("a build that ran again and wrote the same files leaves its dependants
         assert.ok(!same.ran.some((step) => step.endsWith("packages/gallery")), same.ran.join(", "))
         repo.commit()
         assert.deepEqual((await gateOnce(repo)).ran, [])
+    } finally {
+        repo.done()
+    }
+})
+
+/** Takes away what every build wrote, as a machine that has only the commit sees the tree. */
+const unbuild = (repo: Repo): void => {
+    for (const dir of ["packages/grammar", "packages/gallery", "packages/heroicons", "cli"]) rmSync(join(repo.root, dir, "dist"), { recursive: true, force: true })
+}
+
+void test("two packages whose compilers look for each other's sources do not rest on each other's builds: only what git ignores can be a build's", async () => {
+    const reads = {
+        "build packages/grammar": ["r packages/grammar/src/tabs.ts", "s packages/heroicons/src/gone.d.ts"],
+        "build packages/heroicons": ["r packages/heroicons/src/index.ts", "r packages/grammar/dist/index.d.ts", "s packages/grammar/dist/gone.d.ts"],
+    }
+    const repo = harnessLike()
+    try {
+        await gateOnce(repo, { reads })
+        repo.commit()
+        unbuild(repo)
+        const kept = (dir: string): string => readFileSync(join(repo.root, recordFile("build", dir)), "utf8")
+        assert.match(kept("packages/grammar"), /"built":\{\}/u, "a source nobody has yet is the tree's to say")
+        assert.match(kept("packages/heroicons"), /"built":\{"packages\/grammar":/u, "a file of dist is the build's, there or not")
+        assert.deepEqual((await gateOnce(repo, { reads })).ran, [], "both builds stand, and nothing is built to see it")
+        repo.commit({ "packages/heroicons/src/gone.d.ts": "export {}\n" })
+        assert.ok((await gateOnce(repo, { reads })).ran.includes("build packages/grammar"), "the source has come")
+    } finally {
+        repo.done()
+    }
+})
+
+void test("a step that looked into a package nobody had built stands where nobody has built it, and runs where somebody has", async () => {
+    const step = "test packages/heroicons"
+    const reads = { "packages/heroicons/src/names.spec.ts": ["r packages/heroicons/src/names.spec.ts", "l packages/gallery"] }
+    const repo = harnessLike()
+    try {
+        await gateOnce(repo, { reads })
+        unbuild(repo)
+        const gallery = join(repo.root, recordFile("build", "packages/gallery"))
+        const text = readFileSync(gallery, "utf8")
+        // The machine of a job that takes this package alone: the record of the other's build is not there yet, so its own names none.
+        rmSync(gallery)
+        rmSync(join(repo.root, recordFile("test", "packages/heroicons")))
+        const plan = await fullPlan(repo)
+        const cache = await openGateCache(repo.root, plan, false, false, plan.head, scriptsIn(repo))
+        const steps = harnessGateSteps(plan, scriptsIn(repo), []).filter(({ dir }) => dir === "packages/heroicons")
+        await runGateSteps(repo.root, plan, steps, scriptsIn(repo), fakeRunner({ reads }).run, () => undefined, cache)
+        await cache.record()
+        writeFileSync(gallery, text)
+        repo.commit()
+        unbuild(repo)
+        assert.deepEqual((await gateOnce(repo, { reads })).ran, [], "the other package is not built to judge it")
+        fakeBuild(repo.root, "packages/gallery")
+        const built = await gateOnce(repo, { reads })
+        assert.ok(built.ran.includes(step), built.ran.join(", "))
+        assert.deepEqual(built.specs, ["packages/heroicons/src/names.spec.ts"])
+    } finally {
+        repo.done()
+    }
+})
+
+void test("a build another machine made again and that looked for one file more leaves what rests on the first where it was, while the first stands", async () => {
+    const again = { "build packages/grammar": ["r packages/grammar/src/tabs.ts", "s packages/grammar/src/more.ts"] }
+    const repo = harnessLike()
+    try {
+        await gateOnce(repo)
+        const first = readTreeFiles(repo.root)
+        await gateOnce(repo, { fresh: true, reads: again })
+        const build = recordFile("build", "packages/grammar")
+        const second = readFileSync(join(repo.root, build), "utf8")
+        assert.notEqual(second, first.get(build))
+        for (const [path, text] of first) writeFileSync(join(repo.root, path), path === build ? `${second}${text}` : text)
+        repo.commit()
+        unbuild(repo)
+        assert.deepEqual((await gateOnce(repo)).ran, [])
+        repo.commit({ "packages/grammar/src/tabs.ts": "export const taps = 1\n" })
+        assert.ok((await gateOnce(repo)).ran.includes("typecheck packages/gallery"), "neither build stands")
     } finally {
         repo.done()
     }

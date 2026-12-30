@@ -9,6 +9,7 @@ import { join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { parse } from "yaml"
+import { cliSpecsAtOnce } from "../../shared/release/check-steps.js"
 
 const repo = fileURLToPath(new URL("../../../../", import.meta.url))
 
@@ -16,6 +17,16 @@ void test("publish.yml starts only when the ci run succeeded, never on a failed 
     const workflow = readFileSync(join(repo, ".github", "workflows", "publish.yml"), "utf8")
     assert.match(workflow, /github\.event\.workflow_run\.conclusion == 'success'/u)
     assert.doesNotMatch(workflow, /workflow_run\.conclusion == 'failure'/u, "a failed ci run must never start a publication")
+})
+
+void test("the CLI moved onto the pins runs its whole suite before it is published, as many spec files at once as the harness job of ci", () => {
+    const { jobs } = parse(readFileSync(join(repo, ".github", "workflows", "publish.yml"), "utf8")) as { jobs: { publish: { steps: { name?: string; run?: string }[] } } }
+    const steps = jobs.publish.steps
+    const at = (name: string): number => steps.findIndex((step) => step.name === name)
+    assert.ok(at("Move the CLI onto the pins npm serves") < at("Publish the CLI"))
+    const suite = `--test --test-concurrency=${String(cliSpecsAtOnce({ CI: "true" }))} "dist/**/*.test.js"`
+    assert.ok(steps[at("Move the CLI onto the pins npm serves")]?.run?.includes(suite), suite)
+    assert.equal(cliSpecsAtOnce({}), 2, "a computer of ours is shared")
 })
 
 interface Tested {

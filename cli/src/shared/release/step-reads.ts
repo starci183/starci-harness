@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto"
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { basename, join, posix } from "node:path"
+import { captureGitSync, nulPaths } from "../git.js"
 import { MOST_CHARS } from "./read-names.js"
 import type { TreeView } from "./tree-view.js"
 
@@ -144,10 +145,24 @@ const installedOf = (given: string): Installed | undefined => {
     return { owner: path.slice(0, path.indexOf(NODE_MODULES)).replace(/\/$/u, ""), name, rest: rest.join("/"), at: path.slice(path.indexOf(NODE_MODULES), last + NODE_MODULES.length) + name }
 }
 
+/**
+ * Those of `paths`, none of them there, that git would ignore as a file or as a folder. A build writes only what git ignores, so no build can put anything at another one:
+ * to say of it that a build decides whether it is there would make two packages whose compilers look for each other's sources rest on each other's builds.
+ */
+const ignoredOf = (root: string, paths: readonly string[]): ReadonlySet<string> => {
+    if (paths.length === 0) return new Set()
+    const asked = captureGitSync(["check-ignore", "--no-index", "-z", "--stdin"], root, paths.flatMap((path) => [path, `${path}/`]).map((path) => `${path}\0`).join(""))
+    // 1 without a word says that none is ignored; anything else that git could not say it.
+    if (asked.exitCode > 1 || (asked.exitCode === 1 && asked.stderr !== "")) throw new Error(`git check-ignore failed: ${asked.stderr}`)
+    return new Set(nulPaths(asked.stdout).map((path) => path.replace(/\/$/u, "")))
+}
+
 /** The inputs of one owner, gathered note by note. */
 class Gatherer {
     readonly inputs = new Set<string>()
     readonly unnamed = new Set<string>()
+    /** What was looked for in another package that has a build, and was not there. */
+    readonly absent = new Set<string>()
     readonly #context: ReadsContext
 
     constructor(context: ReadsContext) {
@@ -202,7 +217,7 @@ class Gatherer {
         if (built && (there || path.startsWith(`${node}/dist`))) this.inputs.add(`O${kind === "l" || kind === "g" || kind === "t" ? kind : "f"} ${path}`)
         else if (there) this.whole(`${path}, which no commit holds`)
         else this.inputs.add(`e ${path}`)
-        if (built && !there && tree.nodeBuilds(node) && node !== dir) this.inputs.add(`Of ${path}`)
+        if (built && !there && tree.nodeBuilds(node) && node !== dir) this.absent.add(path)
     }
 
     /** A read under a `node_modules`: a copy of a sibling is the sibling's file, anything else is what the lockfile says of its package. */
@@ -359,5 +374,7 @@ export const ownerReads = (folder: string, context: ReadsContext): Map<Owner, Ow
             }
         }
     }
+    const ignored = ignoredOf(context.root, [...new Set([...found.values()].flatMap(({ absent }) => [...absent]))])
+    for (const { inputs, absent } of found.values()) for (const path of absent) if (ignored.has(path)) inputs.add(`Of ${path}`)
     return new Map([...found].map(([owner, { inputs, unnamed }]) => [owner, { inputs, unnamed: [...unnamed] }]))
 }

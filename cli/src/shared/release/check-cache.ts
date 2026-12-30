@@ -445,6 +445,9 @@ const BUILD = "build"
 /** The digest of what a unit read and what it was. */
 const readId = (inputs: readonly string[], unit: Unit): string => sha(JSON.stringify([inputs, unit.own, Object.entries(unit.built).toSorted(([left], [right]) => (left < right ? -1 : 1))]))
 
+/** What a unit read of a node none of whose built files was there: nothing a build of that node says, so no build is made to judge it. */
+const UNBUILT = "not built"
+
 /** A unit that stands, with the proof that holds it. */
 interface Standing {
     readonly unit: Unit
@@ -460,7 +463,8 @@ class Judging implements Judge {
     /** Whether a node's built files may be read from the disk when their build does not stand: never in CI's plan, which has none. */
     readonly #disk: boolean
     readonly #onDisk = new Set<string>()
-    readonly #builds = new Map<string, string | undefined>()
+    readonly #builds = new Map<string, readonly string[]>()
+    readonly #isBuilt = new Map<string, boolean>()
 
     constructor(root: string, tree: TreeView, book: Book, base: KeyBase, disk: boolean, combine: Primitives["combineHashes"]) {
         this.#root = root
@@ -486,17 +490,32 @@ class Judging implements Judge {
             known.set(input, digest)
             byNode.set(node, [...(byNode.get(node) ?? []), `${input}\0${digest}`])
         }
-        return Object.fromEntries([...byNode].map(([node, lines]) => [node, sha(lines.join("\n"))]))
+        return Object.fromEntries([...byNode].map(([node, lines]) => [node, this.#hasBuilt(node) ? sha(lines.join("\n")) : UNBUILT]))
+    }
+
+    /** Whether anything a build of `node` may have written lies on the disk. */
+    #hasBuilt(node: string): boolean {
+        const known = this.#isBuilt.get(node)
+        if (known !== undefined) return known
+        const isLeft = (folder: string): boolean => readdirSync(join(this.#root, folder), { withFileTypes: true }).some((entry) => {
+            const path = `${folder}/${entry.name}`
+            return entry.name !== "node_modules" && (entry.isDirectory() ? isLeft(path) : !this.tree.holds(path))
+        })
+        const found = existsSync(join(this.#root, node)) && isLeft(node)
+        this.#isBuilt.set(node, found)
+        return found
     }
 
     /**
-     * What the build of `node` read, when a record of it stands, else undefined. Two builds that read the same wrote the same, so it is no part of it which record says so.
+     * What each build of `node` read whose record stands, the newest first. Two builds that read the same wrote the same, so it is no part of it which record says so; a build that ran
+     * again on another machine may have looked for one file more, and what rests on the one before it still does while that one stands.
      * A build that rests on itself through others stands on nothing.
      */
-    #buildOf(node: string): string | undefined {
-        if (this.#builds.has(node)) return this.#builds.get(node)
-        this.#builds.set(node, undefined)
-        const [standing] = this.#proofs({ dir: node, step: BUILD }).flatMap((proof) => {
+    #buildsOf(node: string): readonly string[] {
+        const kept = this.#builds.get(node)
+        if (kept !== undefined) return kept
+        this.#builds.set(node, [])
+        const standing = this.#proofs({ dir: node, step: BUILD }).flatMap((proof) => {
             const unit = proof.units[""]
             return unit !== undefined && this.#unit(proof, unit, new Map()).length === 0 ? [readId(readBy(proof.reads, unit), unit)] : []
         })
@@ -510,8 +529,12 @@ class Judging implements Judge {
         if (this.#ownId(inputs) !== unit.own) return [""]
         const ask: string[] = []
         for (const [node, digest] of Object.entries(unit.built)) {
-            const built = this.#buildOf(node)
-            if (built !== undefined && built === proof.builds[node]) continue
+            if (digest === UNBUILT) {
+                if (this.#hasBuilt(node)) return [""]
+                continue
+            }
+            const build = proof.builds[node]
+            if (build !== undefined && this.#buildsOf(node).includes(build)) continue
             if (!this.#disk) return [""]
             if (!this.#onDisk.has(node)) ask.push(node)
             else if (this.#builtIds(inputs.filter((input) => input.startsWith("O") && (nodeOf(input.slice(input.indexOf(" ") + 1)) ?? ".") === node), known)[node] !== digest) return [""]
@@ -536,8 +559,8 @@ class Judging implements Judge {
         const ask = new Set<string>()
         if (asked.specs === "built") {
             // The list of the files is the build's: it is the recorded one only while that build is.
-            const built = this.#buildOf(asked.dir)
-            if (names.length === 0 || built === undefined || !proofs.some((proof) => proof.builds[asked.dir] === built)) return { standing, moved: this.#disk ? [] : [""], ask: this.#disk ? [asked.dir] : [] }
+            const builds = this.#buildsOf(asked.dir)
+            if (names.length === 0 || !proofs.some((proof) => builds.includes(proof.builds[asked.dir] ?? ""))) return { standing, moved: this.#disk ? [] : [""], ask: this.#disk ? [asked.dir] : [] }
         }
         for (const name of names) {
             const verdicts = proofs.flatMap((proof) => {
@@ -564,20 +587,21 @@ class Judging implements Judge {
     }
 
     buildOf(node: string): string | undefined {
-        return this.#buildOf(node)
+        return this.#buildsOf(node)[0]
     }
 
     built(node: string): void {
         this.#onDisk.add(node)
         // A build that could not be judged before these files were there can be now.
         this.#builds.clear()
+        this.#isBuilt.clear()
     }
 
     #green(asked: AskedStep, units: ReadonlyMap<string, { readonly inputs: readonly string[]; readonly own: string; readonly built: Readonly<Record<string, string>> }>): HarnessRecord {
         const reads = [...new Set([...units.values()].flatMap(({ inputs }) => inputs))].toSorted((left, right) => (left < right ? -1 : 1))
-        const nodes = new Set([...units.values()].flatMap(({ built }) => Object.keys(built)))
+        const nodes = new Set([...units.values()].flatMap(({ built }) => Object.keys(built).filter((node) => built[node] !== UNBUILT)))
         const builds = Object.fromEntries([...nodes].flatMap((node) => {
-            const read = this.#buildOf(node)
+            const [read] = this.#buildsOf(node)
             return read === undefined ? [] : [[node, read]]
         }))
         const proof: Proof = { reads, builds, units: Object.fromEntries([...units].map(([name, { inputs, own, built }]) => [name, { read: bitsOf(reads, new Set(inputs)), own, built }])) }

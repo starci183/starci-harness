@@ -47,6 +47,8 @@ const readsOf = (code: string, options: { readonly spec?: boolean; readonly loos
         const env = { ...Object.fromEntries(inherited), [READS_FOLDER]: notes, [READS_ROOT]: root, NODE_OPTIONS: `--import=${PRELOAD}` }
         const run = spawnSync(process.execPath, options.spec === true ? ["--test", "some.spec.js"] : ["run.js"], { cwd: join(root, "packages/a"), env, encoding: "utf8" })
         assert.equal(run.status, 0, `${run.stdout}${run.stderr}`)
+        writeFileSync(join(root, ".gitignore"), "dist/\n*.mjs\n")
+        spawnSync("git", ["init", "-q"], { cwd: root })
         const tree = viewTree(root, new Map(Object.keys(tracked).map((path) => [path, "1"])), () => "whole")
         return ownerReads(notes, { root, tree, dir: "packages/a" })
     } finally {
@@ -132,6 +134,14 @@ void test("an installed package is what the lockfile says of it, a copy of a sib
     assert.ok(!sibling.has(WHOLE))
     const stale = inputsOf('import "@starci/b"', { loose: { "packages/a/node_modules/@starci/b/dist/index.js": "export const b = 0\n" } })
     assert.ok(stale.has(WHOLE), "a copy that is not what the sibling holds")
+})
+
+void test("what is not there in another package is a build's to bring only where git ignores it", () => {
+    const looked = (path: string): readonly string[] => [...inputsOf(`import { existsSync } from "node:fs"; existsSync("${path}")`)].filter((input) => input.includes("gone"))
+    assert.deepEqual(looked("../b/src/gone.d.ts"), ["e packages/b/src/gone.d.ts"], "a source: the tree says it")
+    assert.deepEqual(looked("../b/src/gone.mjs"), ["e packages/b/src/gone.mjs", "Of packages/b/src/gone.mjs"], "built beside its source")
+    assert.deepEqual(looked("../b/gone/dist"), ["e packages/b/gone/dist", "Of packages/b/gone/dist"], "a folder")
+    assert.deepEqual(looked("../b/dist/gone.js"), ["Of packages/b/dist/gone.js"])
 })
 
 void test("what a step wrote before it read it is its own work, what it cannot be followed into is the whole source", () => {

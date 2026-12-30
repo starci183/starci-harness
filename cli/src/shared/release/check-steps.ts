@@ -44,12 +44,14 @@ const recorder = (root: string, notes: string | undefined): Readonly<Record<stri
 
 export const npmLabel = (script: string, dir: string): string => `release gate: npm run ${script} ${dir}`
 export const CLI_TESTS = "release gate: the CLI's tests"
+/** How many spec files of the CLI run at once: a runner of CI has its four cores to itself (publish.yml runs them so too), a computer of ours is shared. Pure over its argument. */
+export const cliSpecsAtOnce = (env: NodeJS.ProcessEnv = process.env): number => (env.CI === "true" ? 4 : 2)
 
 const npmStep = async (root: string, dir: string, kind: "tsc" | "eslint" | "test" | "build", script: string, notes: string | undefined, argv: readonly string[] = ["npm", "run", script]): Promise<StepRun> => {
     const folder = join(root, dir)
     const run = asToolRun(await runHeavy({ kind, label: npmLabel(script, dir), cwd: folder, argv, env: recorder(root, notes) }))
-    // A test run hands back its whole output: the names of its failed tests sit anywhere in it, and failureMessage keeps the names and the last lines.
-    return { ok: run.exitCode === 0, output: kind === "test" ? [run.stdout, run.stderr].join("\n") : tail(run.stdout, run.stderr) }
+    // A test run and a typecheck hand back their whole output: the names of the failed tests and the first errors sit anywhere in it, and failureMessage keeps what says why.
+    return { ok: run.exitCode === 0, output: kind === "test" || kind === "tsc" ? [run.stdout, run.stderr].join("\n") : tail(run.stdout, run.stderr) }
 }
 
 /** A built declaration that imports a `.ts` specifier, which a consumer's tsc cannot read (ci.yml "Declarations name .js", packages/README.md). */
@@ -87,7 +89,7 @@ export const runStep: StepRunner = async (root, step, { notes, specs, scripts, p
         }
         if (step.kind === "lint") return await npmStep(root, step.dir, "eslint", "lint", notes)
         if (step.kind === "test" && step.dir === CLI_DIR) {
-            const run = asToolRun(await runHeavy({ kind: "test", label: CLI_TESTS, cwd: folder, argv: [process.execPath, "--import", "../.github/scripts/spec-temp.mts", "--test", "--test-concurrency=2", ...(specs === undefined ? ["dist/**/*.test.js"] : specs.map((file) => file.slice(CLI_DIR.length + 1)))], env: recorder(root, notes) }))
+            const run = asToolRun(await runHeavy({ kind: "test", label: CLI_TESTS, cwd: folder, argv: [process.execPath, "--import", "../.github/scripts/spec-temp.mts", "--test", `--test-concurrency=${String(cliSpecsAtOnce())}`, ...(specs === undefined ? ["dist/**/*.test.js"] : specs.map((file) => file.slice(CLI_DIR.length + 1)))], env: recorder(root, notes) }))
             return { ok: run.exitCode === 0, output: tail(run.stdout, run.stderr) }
         }
         if (step.kind === "test") {
@@ -110,12 +112,10 @@ export const codeOf = (step: GateStep): string => `HARNESS_GATE_${step.kind.toUp
 export const TAIL_LINES = 15
 
 /**
- * The report lines of one finding: its code, folder and first line; a red test (HARNESS_GATE_TEST) also prints, indented, the last lines of its
- * run, so the refusal shows what broke without opening a log. `lane gate` prints its findings with this too. Pure.
+ * The report lines of one finding: its code, folder and first line, then the lines after it, indented: the first errors of a compiler, or the last lines of another run,
+ * so the refusal shows what broke without opening a log. `lane gate` prints its findings with this too. Pure.
  */
 export const findingLines = (finding: { readonly code: string; readonly path: string; readonly message: string }): string[] => {
     const [first = "", ...rest] = finding.message.split("\n")
-    const head = `  ${finding.code} ${finding.path} ${first}`.trimEnd()
-    if (finding.code !== codeOf({ dir: "", kind: "test" })) return [head]
-    return [head, ...rest.filter((line) => line.trim() !== "").slice(-TAIL_LINES).map((line) => `      ${line.trimEnd()}`)]
+    return [`  ${finding.code} ${finding.path} ${first}`.trimEnd(), ...rest.filter((line) => line.trim() !== "").slice(-TAIL_LINES).map((line) => `      ${line.trimEnd()}`)]
 }
