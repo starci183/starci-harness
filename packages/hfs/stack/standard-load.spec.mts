@@ -186,7 +186,7 @@ test('a drifting adapter at B is refused before any record of B applies, and wri
   const b = await commitStandard(repo, [lesson('01-welcome', 'Drifted')], 'standard B');
   writeStack(app, repo, b, ', force: true');
   doors.calls.length = 0;
-  // The real verifier over a drifting adapter commit is proved by data-adapter.spec.mts; here the gate's verdict for B is a drift finding.
+  // The real verifier over a drifting adapter commit is proved by data-adapter.heavy.spec.mts; here the gate's verdict for B is a drift finding.
   const drifting: PinVerifier = (pin) => ({ adapter: true, findings: pin.commit === b ? [{ code: 'HFS_DATA_ADAPTER_DRIFT', level: 'error', path: 'data/database/lessons/all.json', message: 'data/database/lessons/all.json differs from what the adapter writes from raw/' }] : [] });
   await assert.rejects(run({ standards: drifting }), (error: Error & { code?: string }) => error.code === 'STACK_SEED_ADAPTER_DRIFT');
   assert.equal(doors.calls.length, 0, 'no door opened');

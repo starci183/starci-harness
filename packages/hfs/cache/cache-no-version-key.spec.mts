@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import ts from 'typescript';
 
-const FOLDER = new URL('.//', import.meta.url);
+const FOLDER = new URL('./', import.meta.url);
 
 /** A schema marker such as a hand-numbered key field would evade the property-read check. */
 function numberedField(node: ts.Node): boolean {
@@ -58,7 +58,7 @@ const ALLOWED: Readonly<Record<string, string>> = {
 };
 
 test('no key of the cache holds a version number: whoever takes one is named with the reason', () => {
-  const files = fs.readdirSync(FOLDER).filter((file) => file.endsWith('.mts') && !file.endsWith('.d.mts')).sort();
+  const files = fs.readdirSync(FOLDER).filter((file) => file.endsWith('.mts') && !file.endsWith('.d.mts') && !file.endsWith('.spec.mts')).sort();
   const found = files.flatMap((file) => takers(fs.readFileSync(new URL(file, FOLDER), 'utf8')).map((one) => `${file} ${one}`));
   assert.deepEqual([...found].sort(), Object.keys(ALLOWED));
 });

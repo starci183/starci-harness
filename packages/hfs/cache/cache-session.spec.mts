@@ -357,7 +357,7 @@ test('a part of one side leaves the lint records of the other side alone, a part
     for (const side of ['be', 'fe']) assert.equal(next.decide('lint', side).mode, voided.includes(side) ? 'full' : 'diff', `${part} for ${side}`);
     assert.equal(next.decide('lint').mode, 'full', `${part} asked for no side`);
   }
-  // What the records hold themselves voids neither side (check-cache-lint-door.spec.mts plays what each judges again).
+  // What the records hold themselves voids neither side (check-cache-lint-door.heavy.spec.mts plays what each judges again).
   for (const part of ['hfs', 'pkg:@starci/hfs', 'pkg:@starci/eslint-canon-be', 'pkg:@starci/eslint-canon-fe', 'pkg:@starci/eslint-grammar', 'pkg:@starci/stylelint-canon', 'pkg:@starci/tsconfig',
     'file:hfs.json', 'file:be/src/tests/fixtures/x/tsconfig.json', 'shape:package.json', 'shape:fe/apps/web/package.json', 'shape:packages/x/package.json', 'scripts:package.json']) {
     const next = createDiskSession(options(root, ['a.ts'], { fingerprint: { ...PORTABLE, parts: [...PORTABLE.parts.filter(({ name }) => name !== part), { name: part, sha256: 'changed' }] } }));

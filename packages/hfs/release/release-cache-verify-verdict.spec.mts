@@ -82,7 +82,7 @@ test('shard names and verdict files are read strictly', () => {
 test('every module of the cache that reads another family folder is named in FAMILY_READS', () => {
   const dir = path.join(import.meta.dirname, '..', 'cache');
   const folders = new Map<string, string>();
-  for (const file of fs.readdirSync(dir).filter((name) => name.endsWith('.mts') && !name.endsWith('.d.mts'))) {
+  for (const file of fs.readdirSync(dir).filter((name) => name.endsWith('.mts') && !name.endsWith('.d.mts') && !name.endsWith('.spec.mts'))) {
     const text = fs.readFileSync(path.join(dir, file), 'utf8');
     for (const match of text.matchAll(/export const (\w+_FOLDER) = ['"`]([^'"`]+)['"`]/gu)) folders.set(match[1] as string, match[2] as string);
   }
@@ -93,7 +93,7 @@ test('every module of the cache that reads another family folder is named in FAM
     'quality-baselines.mts': ['SONAR_FOLDER', 'CODECOV_FOLDER', 'TEST_FOLDER'],
   };
   const reads: string[] = [];
-  for (const file of fs.readdirSync(dir).filter((name) => name.endsWith('.mts') && !name.endsWith('.d.mts'))) {
+  for (const file of fs.readdirSync(dir).filter((name) => name.endsWith('.mts') && !name.endsWith('.d.mts') && !name.endsWith('.spec.mts'))) {
     const text = fs.readFileSync(path.join(dir, file), 'utf8');
     for (const match of text.matchAll(/(?:session\.records|localRecordsOf)\((?:session, )?(\w+)\)/gu)) {
       const folder = match[1] as string;
