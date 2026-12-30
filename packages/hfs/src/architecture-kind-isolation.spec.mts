@@ -10,7 +10,7 @@ const PATTERNS = { patterns: ['event-bus', 'fenced-job'] };
 const kind = (report: Parameters<typeof findings>[0]) => findings(report, 'BE_KIND_ISOLATION');
 const featureImports = (report: Parameters<typeof findings>[0]) => findings(report, 'BE_FEATURE_IMPORTS_FEATURE');
 
-test('BE_KIND_ISOLATION: a jobs feature importing a reactors feature, and an api feature importing a jobs feature, are each refused with the event bus as the fix', t => {
+test('BE_KIND_ISOLATION: a jobs feature importing a reactors feature, and an api feature importing a jobs feature, are each refused, and the message names the durable ways across', t => {
   const root = archFixture(t, {
     declaration: PATTERNS,
     files: {
@@ -24,7 +24,7 @@ test('BE_KIND_ISOLATION: a jobs feature importing a reactors feature, and an api
   assert.equal(hits.length, 2, JSON.stringify(hits));
   const byPath = Object.fromEntries(hits.map(item => [item.path, item]));
   assert.match(byPath['src/features/jobs/send/index.ts'].message, /a jobs feature imports a reactors feature/);
-  assert.match(byPath['src/features/jobs/send/index.ts'].message, /eventBus\.publish\(event, tx\)/);
+  assert.match(byPath['src/features/jobs/send/index.ts'].message, /a job, a realtime publication or a declared event bus as code\/be\/architecture\/kinds describes/);
   assert.equal(byPath['src/features/api/orders/index.ts'].typeOnly, true);
   assert.deepEqual(featureImports(report), [], 'a cross-kind import is the kind finding, not a second one');
   assert.ok('checkedRuleIds' in report.coverage && report.coverage.checkedRuleIds?.includes('BE_KIND_ISOLATION'));
