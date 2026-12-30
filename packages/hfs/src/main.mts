@@ -109,8 +109,8 @@ import { pathToFileURL } from 'node:url';
 import { isMain } from '../runtime/scripts/lib/is-main.mjs';
 import { checkSelectedStructure, explainPath, readWhy, trackedFiles, untrackedFiles, withCheckProofs, type CheckFinding } from "../runtime/scripts/hfs/check.mjs"
 import { selectedArchitecture } from "../cache/architecture-index.mjs"
-import { checkProgramFiles, dependantFiles } from "../test/helpers/check-files-programs.mjs"
-import { checkProjectFiles, selectedCoverage } from "../test/helpers/check-files-project.mjs"
+import { checkProgramFiles, dependantFiles } from "./check-files-programs.mjs"
+import { checkProjectFiles, selectedCoverage } from "./check-files-project.mjs"
 import { containedPath } from "../runtime/scripts/lib/path-key.mjs"
 import { inputDiff, readBaseline, saveBaseline } from "../cache/input-diff.mjs"
 import { createContentIndex, inCacheDir } from "../cache/content-index.mjs"
@@ -1099,7 +1099,7 @@ export async function residentCheck(cwd: string, name: string, requested: string
     if (name !== "types" && name !== "lint" && name !== "test" && name !== "hfs") throw new Error("Unsupported diagnostic")
     const files = checkTargets(cwd, requested, tracked)
     if (!files.length || !files.every(file => /\.[cm]?[jt]sx?$/u.test(file))) throw new Error("Expected source files")
-    const { residentNode, residentLint, residentScopes, architectureWatcher, residentResolver, RESIDENT_SPEC_LIMIT } = await import("../test/helpers/check-resident.mjs")
+    const { residentNode, residentLint, residentScopes, architectureWatcher, residentResolver, RESIDENT_SPEC_LIMIT } = await import("./check-resident.mjs")
     const reasons: string[] = []
     const io = { cwd, env: process.env, stdout: () => undefined, stderr: () => undefined, runLinter: residentLint, lintScopes: residentScopes, watcher: architectureWatcher, structureResolver: name === "hfs" || name === "lint" ? residentResolver(cwd) : undefined }
     const outcomes = new Map<string, boolean>()

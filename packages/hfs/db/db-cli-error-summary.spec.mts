@@ -2,9 +2,9 @@
 // that psql prints first (nivoos v0.0.26: `starci app db migrate` said only `NOTICE: schema "starci_migrations" already exists, skipping`).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dbTarget, pgErrorSummary, psqlTransaction } from '../db/postgres.mjs';
-import { stackContext } from './context.mjs';
-import type { Spawn } from './context.mjs';
+import { dbTarget, pgErrorSummary, psqlTransaction } from './postgres.mjs';
+import { stackContext } from '../stack/context.mjs';
+import type { Spawn } from '../stack/context.mjs';
 
 const NOTICE = 'psql:db/migrations/launch/20261211180000_launch-jobs.sql:1: NOTICE:  schema "starci_migrations" already exists, skipping';
 const ERROR = 'psql:db/migrations/launch/20261211180000_launch-jobs.sql:7: ERROR:  permission denied for schema public';

@@ -8,9 +8,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import type { SpawnSyncOptions } from 'node:child_process';
-import { ARCHIVE_NAME, archiveParts } from '../db/dump.mjs';
-import { stackContext } from './context.mjs';
-import type { Spawn, SpawnOptions } from './context.mjs';
+import { ARCHIVE_NAME, archiveParts } from './dump.mjs';
+import { stackContext } from '../stack/context.mjs';
+import type { Spawn, SpawnOptions } from '../stack/context.mjs';
 
 const PARTS = ['roles.sql', 'schema.sql', 'rowcounts.json'];
 

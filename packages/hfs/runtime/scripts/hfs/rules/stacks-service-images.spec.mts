@@ -4,13 +4,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { stacksServiceImageFindings } from '../runtime/scripts/hfs/rules/stacks-service-images.mjs';
-import { scaffoldApp } from './app.mjs';
-import type { LockResult } from './app.mjs';
-import { bundledPresets } from '../managed/index.mjs';
-import { init } from '../runtime/scripts/api/git/init.mjs';
-import { mkdtemp } from '../test/helpers/tmpdir.mjs';
-import { specPins } from '../test/helpers/spec-pins.mjs';
+import { stacksServiceImageFindings } from './stacks-service-images.mjs';
+import { scaffoldApp } from '../../../../scaffold/app.mjs';
+import type { LockResult } from '../../../../scaffold/app.mjs';
+import { bundledPresets } from '../../../../managed/index.mjs';
+import { init } from '../../api/git/init.mjs';
+import { mkdtemp } from '../../../../test/helpers/tmpdir.mjs';
+import { specPins } from '../../../../test/helpers/spec-pins.mjs';
 
 const DIGEST = `sha256:${'a'.repeat(64)}`;
 

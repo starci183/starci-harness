@@ -7,7 +7,7 @@ import { git } from "./git.mjs"
 import { dependantsOf } from "./exported-types.mjs"
 import { comparable } from "./source-program.mjs"
 import { nativeTestNode } from "../test/fixtures/heavy-node.mts"
-import { checkProgramFiles } from "../test/helpers/check-files-programs.mjs"
+import { checkProgramFiles } from "../src/check-files-programs.mjs"
 import type { JestEnvironment } from "./test-family.mjs"
 
 function input(repoRoot: string, files: string[]) {

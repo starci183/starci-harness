@@ -3,7 +3,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import test, { type TestContext } from "node:test"
-import { checkProjectFiles, selectedCoverage, type ProjectFiles } from "../test/helpers/check-files-project.mts"
+import { checkProjectFiles, selectedCoverage, type ProjectFiles } from "./check-files-project.mts"
 
 function setup(t: TestContext, gate: string, files: string[]): ProjectFiles {
     const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), "project-files-"))

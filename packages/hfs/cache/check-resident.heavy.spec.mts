@@ -9,10 +9,10 @@ import { appRepo, FILES, write, recordFs } from "../test/helpers/check-cache-str
 import { toolCacheDir } from "./run-log.mjs"
 import { main, residentCheck } from "../src/main.mjs"
 import { nativeOrchestrate } from "../test/fixtures/orchestrate.mts"
-import { checkProgramFiles } from "../test/helpers/check-files-programs.mjs"
+import { checkProgramFiles } from "../src/check-files-programs.mjs"
 import { nativeTestNode } from "../test/fixtures/heavy-node.mts"
 import { createArchitectureWatcher, selectedArchitecture } from "./architecture-index.mjs"
-import { residentLint } from "../test/helpers/check-resident.mjs"
+import { residentLint } from "../src/check-resident.mjs"
 import ts from "typescript"
 import { fileStamp, lookupsHold, noLookups, watchLookups } from "./source-program.mjs"
 
@@ -39,7 +39,7 @@ test("a file missed as a directory and a directory missed as a file keep the pro
 
 test("a resident HFS resolver is shared only while the app declaration is identical", async t => {
     const cwd = appRepo(t, FILES)
-    const { residentResolver } = await import("../test/helpers/check-resident.mjs")
+    const { residentResolver } = await import("../src/check-resident.mjs")
     const previous = residentResolver(cwd)
     assert.equal(residentResolver(cwd), previous)
     write(cwd, "hfs.json", "{")
@@ -341,7 +341,7 @@ function fakeJest(cwd: string) {
 }
 
 test("a selection over the resident limit runs outside the worker with the same findings, one under it inside", async t => {
-    const { RESIDENT_SPEC_LIMIT } = await import("../test/helpers/check-resident.mjs")
+    const { RESIDENT_SPEC_LIMIT } = await import("../src/check-resident.mjs")
     const many = "be/src/many.ts", few = "be/src/few.ts"
     const spec = (name: string, source: string, text = "") => [`be/src/${name}.spec.ts`, `import '${source}'\nimport { x } from '${source}'\n${text}`] as const
     const files: Record<string, string> = { ...FILES, "package.json": "{}", [many]: "export const x = 1\n", [few]: "export const x = 2\n",

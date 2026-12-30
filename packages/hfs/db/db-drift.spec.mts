@@ -10,10 +10,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { main } from '../src/main.mjs';
-import type { VerbContext, VerbResult } from './index.mjs';
-import { bareType, compareEngineCatalog, compareSchema, driftCheck, loadEntityColumns, migrationFiles } from '../db/drift.mjs';
-import type { DriftFinding, EngineCatalog, EntityColumn, SchemaColumn } from '../db/drift.mjs';
-import { normalizeRelease } from './gate.mjs';
+import type { VerbContext, VerbResult } from '../release/index.mjs';
+import { bareType, compareEngineCatalog, compareSchema, driftCheck, loadEntityColumns, migrationFiles } from './drift.mjs';
+import type { DriftFinding, EngineCatalog, EntityColumn, SchemaColumn } from './drift.mjs';
+import { normalizeRelease } from '../release/gate.mjs';
 import { ciWorkflowCommands } from '../managed/ci-commands.mjs';
 
 const APP = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'test', 'fixtures', 'db-drift', 'app');

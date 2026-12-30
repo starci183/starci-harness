@@ -2,12 +2,12 @@
 import fs from "node:fs"
 import path from "node:path"
 import { createRequire } from "node:module"
-import type { HeavyNodeRun } from "../../runtime/scripts/api/node/run-node.mjs"
-import type { LinterRunner } from "../../lint/run.mjs"
-import { HFS_EDITOR_RULES } from "../../runtime/scripts/hfs/architecture/surface.mjs"
-import { checkSources, comparable, fileStamp, lookupsHold, noLookups, watchLookups } from "../../cache/source-program.mjs"
-import { locateDeclaration, openHfs } from "../../runtime/scripts/hfs/slots.mjs"
-import { createArchitectureWatcher } from "../../cache/architecture-index.mjs"
+import type { HeavyNodeRun } from "../runtime/scripts/api/node/run-node.mjs"
+import type { LinterRunner } from "../lint/run.mjs"
+import { HFS_EDITOR_RULES } from "../runtime/scripts/hfs/architecture/surface.mjs"
+import { checkSources, comparable, fileStamp, lookupsHold, noLookups, watchLookups } from "../cache/source-program.mjs"
+import { locateDeclaration, openHfs } from "../runtime/scripts/hfs/slots.mjs"
+import { createArchitectureWatcher } from "../cache/architecture-index.mjs"
 
 // Jest inside this process runs one spec after another; measured, a larger selection is faster in Jest's own workers.
 export const RESIDENT_SPEC_LIMIT = 15

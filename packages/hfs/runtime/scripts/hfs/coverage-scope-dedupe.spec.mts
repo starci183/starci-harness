@@ -1,8 +1,8 @@
 // The sonar.coverage.exclusions (and the Codecov ignores rendered from them) never repeat what a broader glob already excludes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadSlotManifest } from '../runtime/scripts/hfs/slots.mjs';
-import { coverageScope, withoutCovered } from '../runtime/scripts/hfs/coverage-scope.mjs';
+import { loadSlotManifest } from './slots.mjs';
+import { coverageScope, withoutCovered } from './coverage-scope.mjs';
 
 test('an entry that another glob already matches is not emitted, an uncovered one is', () => {
   assert.deepEqual(withoutCovered(['be/src/modules/platform/*/index.ts', 'be/src/modules/platform/logging/index.ts']), ['be/src/modules/platform/*/index.ts']);

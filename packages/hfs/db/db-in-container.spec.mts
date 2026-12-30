@@ -2,9 +2,9 @@
 // the database's own container against 127.0.0.1, each -f file is copied in first, and the password travels on stdin, never in argv or env.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { OWN_PASSWORD_SHELL, dbTarget, inContainer, ownContainerTarget, psqlTransaction, queryRows } from '../db/postgres.mjs';
-import { stackContext } from './context.mjs';
-import type { Spawn, SpawnOptions } from './context.mjs';
+import { OWN_PASSWORD_SHELL, dbTarget, inContainer, ownContainerTarget, psqlTransaction, queryRows } from './postgres.mjs';
+import { stackContext } from '../stack/context.mjs';
+import type { Spawn, SpawnOptions } from '../stack/context.mjs';
 
 const URL = 'postgresql://supabase_admin:s3cret@app-postgres:5432/postgres';
 const CONTAINER = 'abcdef0123456789';
