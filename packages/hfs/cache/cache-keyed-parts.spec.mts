@@ -113,7 +113,7 @@ for (const [name, file, text, families] of VOIDED) {
 test('a script of a manifest voids no lint record, whose side record holds it, and no program, spec or formatted file', (t) => {
   const root = judged(t);
   put(root, 'be/package.json', json({ ...MANIFEST, scripts: { test: 'jest --ci' } }));
-  // what the lint judges again for it: check-cache-lint-door.spec.mts
+  // what the lint judges again for it: check-cache-lint-door.heavy.spec.mts
   assert.equal(open(root).decide('lint', 'be').mode, 'diff');
   assert.deepEqual(familiesOfPart('scripts:be/package.json'), ['sonar']);
 });

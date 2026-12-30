@@ -1,5 +1,5 @@
 // The one classifier of an exported type surface: the ESLint result cache (surfaceOf: `open`) and the explicit-export-surface rule of both lint canons
-// (explicitSurfaceRule) read src/fixtures/explicit-surface-cases.json and must agree on every case.
+// (explicitSurfaceRule) read test/fixtures/explicit-surface-cases.json and must agree on every case.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
