@@ -11,6 +11,7 @@
 - What is generated or built before a check reads it? `contexts/lane/cache/generated-code.yaml`
 - What do I do when I change what a cached harness step runs? `contexts/lane/cache/harness-steps-changed.yaml`
 - How does the harness repository cache its own checks? `contexts/lane/cache/harness.yaml`
+- What of the way an app was installed stands in its records? `contexts/lane/cache/install-layout.yaml`
 - What does raising a dependency run again? `contexts/lane/cache/invalidated-by.yaml`
 - Do records written with a locally built harness package hold for npm's? `contexts/lane/cache/local-build.yaml`
 - Which verdicts are kept but never committed? `contexts/lane/cache/machine-local.yaml`

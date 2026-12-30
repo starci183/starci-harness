@@ -17,7 +17,7 @@ import { canonicalJson, recordLine, toLazyRecord } from './jsonl.mjs';
 import { checkedKey, indexToolReads, installOf, readsContext, readsJson, readsOfPaths, sessionReadsContext, type ToolReads } from './package-closure.mjs';
 import type { CacheRecord, CheckSession, FamilyReport, JsonValue } from './types.mjs';
 import { typescriptFrom } from './build-info.mjs';
-import { lockEntries, lockPackageName, packageDigests } from './fingerprint.mjs';
+import { lockEntries, lockPackageName, packageDigests, platformOwners } from './fingerprint.mjs';
 import { withPackedFiles, contentDigestOf } from './package-content.mjs';
 import { judgeDigest } from './judge-digest.mjs';
 import { randomUUID } from 'node:crypto';
@@ -217,7 +217,7 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
   const { session, jest, side, merge, judge } = options;
   const decision = session.decide('test');
   const hashOf = (file: string): string | undefined => session.index.hashOf(file) ?? hashFile(path.join(session.root, file));
-  const context = withPackedFiles(session.root, sessionReadsContext(session));
+  const context = withPackedFiles(session.root, sessionReadsContext(session)), owners = platformOwners(lockEntries(session.root));
   const keys = new Map(jest.specs.map((spec) => [spec, specKey({ spec, closure: jest.closureOf(spec), configHash: jest.configHash, hashOf })]));
   const stored = indexToolReads(session.records(TEST_FOLDER), SPEC_STEP);
   /** The reads of each spec's record: a kept record's from its data (parsed once), a fresh one's from its run. */
@@ -266,7 +266,7 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
           if (spec !== undefined && local !== undefined && !outcomes.has(spec)) {
             const covered = new Set([spec, snapshotOf(spec), ...jest.closureOf(spec)]);
             const said = file.passed && file.loaded !== null ? specReads(file.loaded, session.root, side) : null;
-            const observed = said === null || said.unkept ? null : readsOfPaths(session.root, said.paths, (entry) => covered.has(entry), true);
+            const observed = said === null || said.unkept ? null : readsOfPaths(session.root, said.paths, (entry) => covered.has(entry), true, owners);
             const hash = observed === null ? null : checkedKey(local, observed, context);
             const named = hash === null ? null : observed;
             const reads = said === null ? null : (named ?? { packages: [], files: [] });

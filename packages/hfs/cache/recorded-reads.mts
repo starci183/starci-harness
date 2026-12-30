@@ -1,7 +1,9 @@
 // recorded-reads.mts - what a child of the check read (read-recorder.mts), as marks a record can carry, and the key these marks give (contexts/lane/cache/invalidated-by.yaml:
 // a verdict stands while the code of its judge and everything it read are unchanged). A mark names one thing and never its content: the key takes the content as it is now.
 //
-//   package <name>          an installed package from elsewhere: every install of it as the lockfile resolves it (package-closure.mts), also one that was looked for and is not there
+//   package <name>          an installed package from elsewhere: every install of it as the lockfile resolves it (package-closure.mts), also one that was looked for and is not there;
+//                           of a whole scope (`@types`) the names installed in it; a build for one platform stands as the package it was built for
+//   installs <name>         where a @starci package or a workspace package is installed
 //   install <folder>        an installed package the lockfile does not name: its version on disk
 //   code <owner> <file>     a module of a @starci package that ran, without its comments
 //   manifest <owner>        the manifest of a @starci package as a module loader reads it: without its version and the versions it asks for
@@ -18,6 +20,10 @@
 //   new <path>              the files at or below a path that git neither tracks nor ignores (`git ls-files --others --exclude-standard`)
 //   scope <folder>          how the manifests above a module of the app make node load it (`type`, `imports`, `exports`)
 //
+// The marks and what they say follow from the commit and its lockfile, never from how a worktree is laid out (contexts/lane/cache/install-layout.yaml): a resolver that finds an
+// empty `node_modules` folder below the root asks for every package in it, one that finds none asks nothing, so a place where nothing is installed is counted by the name of the
+// package and never by the place (`#lacking`), and what appears in such a folder is in every key (`nested`). What git ignores and no code generation wrote is no answer.
+//
 // `<owner>` is `hfs` for the package that runs, wherever it lies, else the install path. What cannot be named by a mark (a file outside the app and its installs, an opaque act of
 // the child, a child that did not end by itself) leaves the run without reads: it is judged again every time, or kept on the key it had.
 import fs from 'node:fs';
@@ -27,6 +33,8 @@ import type TypeScript from 'typescript';
 import { builtPackagesOf } from './built-packages.mjs';
 import { git } from './git.mjs';
 import { inRepository, isGeneratedOutput } from './codegen.mjs';
+import { packagesIn } from './packages-in.mjs';
+import { buildArtifacts } from '../runtime/scripts/hfs/program-artifacts.mjs';
 import { newFilesOf } from '../runtime/scripts/hfs/architecture/required-files.mjs';
 import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
 import { tempRoot } from '../runtime/engine/temp-root.mjs';
@@ -34,7 +42,7 @@ import { unpinnedManifestOr } from '../runtime/scripts/lib/unpinned-manifest.mjs
 import { loadTypescript } from '../runtime/scripts/lib/package-at.mjs';
 import type { HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { OUTPUTS } from './output-folders.mjs';
-import { lockEntries, lockPackageName, packageDigests, workspaceMemberOf } from './fingerprint.mjs';
+import { lockEntries, lockPackageName, packageDigests, platformOwners, workspaceMemberOf } from './fingerprint.mjs';
 import { combineHashes, hashFile, hashText } from './hash.mjs';
 import { installOf, sessionReadsContext, type ReadsContext } from './package-closure.mjs';
 import type { ProcessReads } from './read-recorder.mjs';
@@ -122,13 +130,16 @@ function generatedBelow(root: string, at: string): string[] {
   return entries.flatMap((entry) => (OUTPUTS.has(entry.name) ? [] : generatedBelow(root, `${at}${entry.name}${entry.isDirectory() ? '/' : ''}`)));
 }
 
-/** The generated files git ignores. An ignored folder is listed as one name, so git does not walk the installs to answer. */
-function ignoredGenerated(root: string): string[] {
+/** What of the work tree git ignores. An ignored folder is listed as one name with a slash, so git does not walk the installs to answer. */
+function ignoredEntries(root: string): string[] {
   const answer = git(root, ['ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory']);
   // no answer is not "nothing generated"; outside a repository there is nothing git could ignore
   if (!answer.ok && inRepository(root)) throw new Error('git could not list what it ignores');
-  return answer.stdout.split('\0').filter((at) => at !== '' && !at.split('/').some((part) => OUTPUTS.has(part))).flatMap((at) => generatedBelow(root, at)).sort();
+  return answer.stdout.split('\0').filter((at) => at !== '');
 }
+
+/** The generated files git ignores. */
+const ignoredGenerated = (root: string): string[] => ignoredEntries(root).filter((at) => !at.split('/').some((part) => OUTPUTS.has(part))).flatMap((at) => generatedBelow(root, at)).sort();
 
 /** What a run can read that neither a lockfile nor the tracked tree says. */
 export interface Unrecorded {
@@ -177,37 +188,90 @@ const installsWithoutHfs = (root: string): string => combineHashes(Object.fromEn
 /** What a session answers about the tree, worked out once. */
 class Tree {
   readonly #session: CheckSession;
+  readonly #real: string;
   readonly #packages: ReadsContext;
   readonly #lock: ReturnType<typeof lockEntries>;
   readonly #locked: ReadonlySet<string | null>;
+  readonly #owners: ReadonlyMap<string, readonly string[]>;
   readonly #digests = new Map<string, string>();
   readonly #built: readonly { readonly dir: string }[];
   #children: Map<string, Set<string>> | undefined;
+  #ignored: ReadonlySet<string> | undefined;
+  #nested: string | undefined;
   #compiler: typeof TypeScript | null | undefined;
 
   constructor(session: CheckSession) {
     this.#session = session;
+    this.#real = fs.realpathSync(session.root);
     this.#packages = sessionReadsContext(session);
     this.#lock = lockEntries(session.root);
     this.#locked = new Set(Object.keys(this.#lock).map(lockPackageName));
+    this.#owners = platformOwners(this.#lock);
     this.#built = builtPackagesOf(session.root, session.index.paths);
   }
 
-  /** The names git tracks in `folder`, and the source files it does not. */
-  #names(folder: string): string[] {
-    if (this.#children === undefined) {
-      this.#children = new Map();
-      for (const file of this.#session.index.paths) for (let at = file, up = path.posix.dirname(at); ; at = up, up = path.posix.dirname(at)) {
-        const known = this.#children.get(up) ?? new Set();
-        this.#children.set(up, known);
-        if (known.has(path.posix.basename(at))) break;
-        known.add(path.posix.basename(at));
-        if (up === '.') break;
-      }
+  /** The path of the app `file` names, whichever way its root was reached; null outside it. */
+  #inApp(file: string): string | null { return within(this.#session.root, file) ?? within(this.#real, file); }
+
+  /** The names git tracks in each folder that holds a tracked file. */
+  #tracked(): ReadonlyMap<string, ReadonlySet<string>> {
+    if (this.#children !== undefined) return this.#children;
+    const children = new Map<string, Set<string>>();
+    for (const file of this.#session.index.paths) for (let at = file, up = path.posix.dirname(at); ; at = up, up = path.posix.dirname(at)) {
+      const known = children.get(up) ?? new Set();
+      children.set(up, known);
+      if (known.has(path.posix.basename(at))) break;
+      known.add(path.posix.basename(at));
+      if (up === '.') break;
     }
-    const names = new Set(this.#children.get(folder));
-    try { for (const entry of fs.readdirSync(path.join(this.#session.root, folder), { withFileTypes: true })) if (!entry.isDirectory() && SOURCE.test(entry.name)) names.add(entry.name); } catch { /* a folder that is not there holds nothing */ }
+    return this.#children = children;
+  }
+
+  /** Whether git ignores a file of the work tree that no code generation wrote: a build left it, so another worktree of the commit has none. */
+  #isLeftover(file: string): boolean {
+    if (isGeneratedOutput(file)) return false;
+    this.#ignored ??= new Set(ignoredEntries(this.#session.root));
+    if (this.#ignored.has(file)) return true;
+    for (let up = path.posix.dirname(file); up !== '.'; up = path.posix.dirname(up)) if (this.#ignored.has(`${up}/`)) return true;
+    return false;
+  }
+
+  /** The names git tracks in `folder`, and the source files it neither tracks nor ignores. */
+  #names(folder: string): string[] {
+    const names = new Set(this.#tracked().get(folder));
+    let entries: fs.Dirent[] = [];
+    try { entries = fs.readdirSync(path.join(this.#session.root, folder), { withFileTypes: true }); } catch { /* a folder that is not there holds nothing */ }
+    for (const { name } of entries.filter((entry) => !entry.isDirectory() && SOURCE.test(entry.name) && !names.has(entry.name))) if (!this.#isLeftover(path.posix.join(folder, name))) names.add(name);
     return [...names].sort();
+  }
+
+  /** The paths among `asked` that git ignores and no code generation writes, whether or not they are there now. */
+  leftovers(asked: readonly string[]): ReadonlySet<string> {
+    const inApp = asked.flatMap((file) => this.#inApp(file) ?? []).filter((at) => at !== '' && !at.startsWith('.git/') && !at.split('/').includes('node_modules') && this.#session.index.hashOf(at) === undefined && !this.#tracked().has(at));
+    // Git takes a name for a folder by its slash: a rule for folders holds for one that is not there yet too.
+    return new Set([...buildArtifacts(this.#session.root, [...new Set(inApp)].flatMap((at) => [at, `${at}/`]))].map((at) => at.replace(/\/$/u, '')));
+  }
+
+  /** The folder of the workspace package `name`, as the lockfile links it; null for a package from elsewhere. */
+  #memberFolder(name: string): string | null {
+    const link = Object.entries(this.#lock).find(([place, entry]) => entry.link === true && lockPackageName(place) === name);
+    return workspaceMemberOf(link?.[1], this.#lock);
+  }
+
+  /**
+   * What the installs below the root hold that the marks of a run need not name, for a run that found no install there may never have asked: a package no lockfile holds, the types
+   * of a package that has its own, and a package the root does not have.
+   */
+  nested(): string {
+    if (this.#nested !== undefined) return this.#nested;
+    const { root } = this.#session;
+    const unlocked = [...this.#tracked().keys()].filter((folder) => folder !== '.').flatMap((folder) => packagesIn(path.join(root, folder, 'node_modules')).map((name) => `${folder}/node_modules/${name}`)).filter((place) => this.#lock[place] === undefined);
+    // The place alone: a run that found the package names it, and its mark holds what it is.
+    const alone = Object.keys(this.#lock).filter((place) => {
+      const name = lockPackageName(place);
+      return name !== null && !place.startsWith('node_modules/') && (name.startsWith('@types/') || this.#lock[`node_modules/${name}`] === undefined);
+    });
+    return this.#nested = [...unlocked, ...alone].sort().join('\n');
   }
 
   /** The compiler that takes the comments out of a module: a reworded one judges nothing anew. */
@@ -221,7 +285,12 @@ class Tree {
   #digest(mark: string): string {
     const [kind = '', first = '', second = ''] = mark.split('\t'), { root, index } = this.#session;
     switch (kind) {
-      case 'package': return this.#packages.packageDigest(`node_modules/${first}`);
+      case 'package': return /^@[^/]+$/u.test(first) ? hashText([...new Set(Object.keys(this.#lock).flatMap((place) => lockPackageName(place) ?? []).filter((name) => name.startsWith(`${first}/`)))].sort().join('\n'))
+        : this.#packages.packageDigest(`node_modules/${first}`);
+      case 'installs': {
+        const places = new Set([`node_modules/${first}`, ...Object.keys(this.#lock).filter((place) => lockPackageName(place) === first)]);
+        return hashText([...places].sort().map((place) => `${place}\0${String(fs.existsSync(path.join(root, place)))}`).join('\n'));
+      }
       case 'install': return this.#packages.packageDigest(first);
       case 'dependency': { const manifest = readJson(path.join(HFS, 'node_modules', first, 'package.json')); return manifest === null ? 'absent' : String(manifest['version']); }
       case 'code': return codeText(this.#typescript(), path.join(this.#folderOf(first), second));
@@ -229,14 +298,15 @@ class Tree {
       case 'data': return hashFile(path.join(this.#folderOf(first), second)) ?? 'absent';
       case 'workspace-entry': {
         // A root probe can be answered by a file beside the target (resolution may add an extension) or the target directory itself.
-        // A different directory created by a later build answers neither. A directory listing keeps the whole set of names in 'beside'.
+        // Another name created by a later build answers neither. A directory listing keeps the whole set of names in 'beside'.
         try {
           const entries = fs.readdirSync(this.#folderOf(first), { withFileTypes: true });
-          const candidates = entries.filter((entry) => !entry.isDirectory() || entry.name.toLowerCase() === second.toLowerCase()).map((entry) => entry.isDirectory() ? entry.name + '/' : entry.name).sort();
+          const asked = second.toLowerCase(), answers = (name: string): boolean => name === asked || name.startsWith(`${asked}.`);
+          const candidates = entries.filter((entry) => (entry.isDirectory() ? entry.name.toLowerCase() === asked : answers(entry.name.toLowerCase()))).map((entry) => entry.isDirectory() ? entry.name + '/' : entry.name).sort();
           return hashText(JSON.stringify([workspaceMemberOf(this.#lock[first], this.#lock), candidates]));
         } catch { return 'absent'; }
       }
-      case 'beside': try { return hashText(fs.readdirSync(path.join(this.#folderOf(first), second)).sort().join('\n')); } catch { return 'absent'; }
+      case 'beside': try { return hashText(fs.readdirSync(path.join(this.#folderOf(first), second)).filter((name) => name !== 'node_modules').sort().join('\n')); } catch { return 'absent'; }
       case 'manifest': {
         const manifest = readJson(path.join(this.#folderOf(first), 'package.json'));
         // The compiler takes two installs of one version for one package, so how many carry this version counts, not which it is.
@@ -265,19 +335,29 @@ class Tree {
     return known;
   }
 
+  /** The mark of a package from elsewhere; a build for one platform stands as the package it was built for. */
+  #packageMarks(name: string): string[] { return (this.#owners.get(name) ?? [name]).map((one) => `package\t${one}`); }
+
   /** The marks of a package folder inside the app: a workspace package linked there stands for its sources. */
-  #ofInstall(install: string, asked: 'read' | 'probe'): string[] {
-    const { root } = this.#session;
+  #ofInstall(install: string, name: string, asked: 'read' | 'probe'): string[] {
     let real: string | null = null;
-    try { real = within(fs.realpathSync(root), fs.realpathSync(path.join(root, install))); } catch { /* it is not there */ }
-    if (real !== null && installOf(real) === null) return [`built\t${real}`];
-    const name = lockPackageName(install) ?? install;
-    return [asked === 'probe' || this.#locked.has(name) ? `package\t${name}` : `install\t${install}`];
+    try { real = within(this.#real, fs.realpathSync(path.join(this.#session.root, install))); } catch { /* it is not there */ }
+    if (real !== null && installOf(real) === null) return [`built\t${real}`, `installs\t${name}`];
+    return asked === 'probe' || this.#locked.has(name) ? this.#packageMarks(name) : [`install\t${install}`];
+  }
+
+  /**
+   * The marks of a place below the root where `name` was looked for and is not installed. The lockfile's own name alone counts: whoever looks on finds it at the root, where a run
+   * that saw no `node_modules` folder here asked first. Any other name (`zod.d.ts`, `@types/zod`) is asked only because the folder is there, and `nested` holds it.
+   */
+  #lacking(name: string): string[] {
+    if (name.startsWith('@types/') || !this.#locked.has(name)) return [];
+    return name.startsWith('@starci/') || this.#memberFolder(name) !== null ? [`installs\t${name}`] : this.#packageMarks(name);
   }
 
   /** The marks of one path the run read or asked about; null for one no mark can name. */
-  marksOf(file: string, asked: 'module' | 'read' | 'manifest' | 'unpinned' | 'probe' | 'list', covered: Covered): string[] | null {
-    const app = within(this.#session.root, file) ?? within(fs.realpathSync(this.#session.root), file);
+  marksOf(file: string, asked: 'module' | 'read' | 'manifest' | 'unpinned' | 'probe' | 'list', covered: Covered, leftovers: ReadonlySet<string>): string[] | null {
+    const app = this.#inApp(file);
     const install = app === null ? null : installOf(app);
     const seen = asked === 'module' || asked === 'read' || asked === 'unpinned' ? 'read' : 'probe';
     if (app !== null && install === null) {
@@ -287,6 +367,7 @@ class Tree {
       if (covered.file?.(at) === true || (seen === 'probe' && asked !== 'manifest' && covered.names?.(at) === true)) return [];
       const built = this.#built.find((pkg) => at.startsWith(`${pkg.dir}/`));
       if (built !== undefined && this.#session.index.hashOf(at) === undefined) return [`built\t${built.dir}`];
+      if ((asked === 'probe' || asked === 'list') && leftovers.has(at)) return [];
       if (asked === 'unpinned') return [`unpinned\t${at}`];
       if (asked === 'manifest') return [`scope\t${path.posix.dirname(at)}`];
       if (asked === 'list') return [`names\t${at}`];
@@ -304,17 +385,20 @@ class Tree {
     }
     const owner = hfs === null ? (install as string) : 'hfs';
     const inside = hfs ?? posix(path.relative(path.join(this.#session.root, owner), file));
-    if (hfs === null && !/(?:^|\/)node_modules\/@starci\/[^/]+$/u.test(owner)) {
+    const name = hfs === null ? lockPackageName(owner) ?? owner : '@starci/hfs';
+    if (hfs === null && owner !== `node_modules/${name}` && !fs.existsSync(path.join(this.#session.root, owner))) return this.#lacking(name);
+    if (hfs === null && !/^@starci\/[^/]+$/u.test(name)) {
       if (asked === 'list' && inside === '' && owner.endsWith('/node_modules')) return null;
-      return this.#ofInstall(owner, seen);
+      return this.#ofInstall(owner, name, seen);
     }
-    if (asked === 'unpinned' && hfs === null && app !== null && inside === 'package.json') return [`unpinned\t${app}`];
-    if (asked === 'manifest') return [`manifest\t${owner}`];
-    if (asked === 'module') return [`code\t${owner}\t${inside}`, `manifest\t${owner}`];
-    if (asked === 'read' || asked === 'unpinned') return [`${covered.declarations === true && /\.d\.[cm]?ts$/u.test(inside) ? 'declared' : 'data'}\t${owner}\t${inside}`];
+    const installs = hfs === null ? [`installs\t${name}`] : [];
+    if (asked === 'unpinned' && hfs === null && app !== null && inside === 'package.json') return [`unpinned\t${app}`, ...installs];
+    if (asked === 'manifest') return [`manifest\t${owner}`, ...installs];
+    if (asked === 'module') return [`code\t${owner}\t${inside}`, `manifest\t${owner}`, ...installs];
+    if (asked === 'read' || asked === 'unpinned') return [`${covered.declarations === true && /\.d\.[cm]?ts$/u.test(inside) ? 'declared' : 'data'}\t${owner}\t${inside}`, ...installs];
     const folder = asked === 'list' || inside === '' ? inside : path.posix.dirname(inside);
-    if (asked === 'probe' && (folder === '.' || folder === '') && hfs === null && workspaceMemberOf(this.#lock[owner], this.#lock) !== null) return [`workspace-entry\t${owner}\t${inside || '.'}`];
-    return [`beside\t${owner}\t${folder === '' ? '.' : folder}`];
+    if (asked === 'probe' && (folder === '.' || folder === '') && hfs === null && workspaceMemberOf(this.#lock[owner], this.#lock) !== null) return [`workspace-entry\t${owner}\t${inside || '.'}`, ...installs];
+    return [`beside\t${owner}\t${folder === '' ? '.' : folder}`, ...installs];
   }
 }
 
@@ -329,7 +413,7 @@ function treeOf(session: CheckSession): Tree {
 /** The key of a run that read `marks`, by the key of what else decides it. */
 export function keyOfMarks(session: CheckSession, base: string, marks: readonly string[]): string {
   const tree = treeOf(session);
-  return combineHashes({ '#base': base, ...Object.fromEntries(marks.map((mark) => [mark, tree.digest(mark)])) });
+  return combineHashes({ '#base': base, '#nested': tree.nested(), ...Object.fromEntries(marks.map((mark) => [mark, tree.digest(mark)])) });
 }
 
 let ownContent: string | undefined;
@@ -375,8 +459,9 @@ export class Recording {
     // What git was asked and no key holds: no key, however wide, holds its answer either.
     let question: string | undefined;
     const tree = treeOf(session), marks = new Set<string>();
-    for (const name of names.filter((one) => one.endsWith('.json'))) {
-      const reads = JSON.parse(fs.readFileSync(path.join(this.#folder, name), 'utf8')) as ProcessReads;
+    const processes = names.filter((one) => one.endsWith('.json')).map((name) => JSON.parse(fs.readFileSync(path.join(this.#folder, name), 'utf8')) as ProcessReads);
+    const leftovers = tree.leftovers(processes.flatMap((reads) => [...reads.probes, ...reads.folders]));
+    for (const reads of processes) {
       gap ??= reads.opaque[0];
       for (const one of reads.git) {
         const asked = JSON.parse(one) as { args: string[]; cwd: string };
@@ -394,7 +479,7 @@ export class Recording {
       }
       const lists = [['module', reads.modules], ['read', files], ['manifest', reads.manifests], ['unpinned', reads.unpinned], ['probe', reads.probes], ['list', reads.folders]] as const;
       for (const [asked, paths] of lists) for (const one of paths) {
-        const found = tree.marksOf(one, asked, covered);
+        const found = tree.marksOf(one, asked, covered, leftovers);
         if (found === null) {
           gap ??= `${asked === 'list' ? 'a folder' : 'a file'} outside the app and its packages: ${one}`;
           continue;
