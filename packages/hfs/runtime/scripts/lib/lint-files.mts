@@ -12,7 +12,7 @@ export interface LintScope {
 export const LINT_SCOPES: Readonly<Record<'be' | 'fe', LintScope>> = Object.freeze({
   be: Object.freeze({
     files: Object.freeze(['**/*.{ts,mts,cts,js,mjs,cjs}']),
-    ignores: Object.freeze(['dist/**', 'coverage/**', '**/node_modules/**']),
+    ignores: Object.freeze(['dist/**', 'apps/*/dist/**', 'coverage/**', '**/node_modules/**']),
   }),
   fe: Object.freeze({
     files: Object.freeze(['apps/*/src/**/*.{ts,tsx}', 'packages/*/src/**/*.{ts,tsx}']),

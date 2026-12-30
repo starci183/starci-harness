@@ -10,7 +10,7 @@ Earlier release notes are in Git at `85624cbbe`.
 - Changed: the canon pin of @starci/gallery is 0.1.89, which draws every shape live from the code; the scripts of the managed `fe/gallery/package.json` run `starci test gallery`, the gallery bringing no command of its own; `starci test shoot` takes no `--shapes` or `--skeletons`. App follow-up: raise it, take the new scripts (`starci app sync`), and drop `publicReviews` from `gallery/vite.config.js` if it is set.
 - Changed: pins @starci/eslint-grammar 0.64.24 (`~0.64.24`) and @starci/stylelint-canon 2.10.6. App follow-up: none.
 - Fixed: R50 (`FE_SWR_MUTATION_RESOURCE_IDENTITY`, `FE_SWR_KEY_IDENTITY`) no longer asks a key for the parameters and locals of a function the fetcher hands on (the transport a stream reader sends through): its caller fills them. What such a function closes over is still asked for.
-- Changed: the pin of `@starci/eslint-canon-be` is 3.28.36, which leaves `apps/<app>/dist` out of the lint. App follow-up: raise the pin.
+- Changed: the pin of `@starci/eslint-canon-be` is 3.28.36, which leaves `apps/<app>/dist` out of the lint; the molds of HFS leave it out too. App follow-up: raise the pin.
 - Changed: the realtime config of the scaffold says what R155 already asks: an app that runs binds the Redis or the Postgres hub, with one replica too; the memory hub is for tests only.
 
 ## 6.18.127 - 2026-12-30
