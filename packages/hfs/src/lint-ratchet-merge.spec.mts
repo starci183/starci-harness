@@ -22,7 +22,7 @@ test('in a merge the ratchet takes the file solved by hand alone; after it, ever
   git(root, 'checkout', '-q', 'lane');
   write('lane.ts', 'lane\n'); write('both.ts', 'lane\n');
   commit('lane');
-  assert.notEqual(spawnSync('git', ['merge', '--no-commit', 'dev'], { cwd: root, windowsHide: true }).status, 0, 'the two sides conflict');
+  assert.equal(spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t.t', 'merge', '--no-commit', 'dev'], { cwd: root, windowsHide: true }).status, 1, 'the two sides conflict');
   write('both.ts', 'solved\n');
   git(root, 'add', '-A');
   assert.deepEqual(stagedTouched(root).map((touched) => touched.file), ['be/both.ts']);

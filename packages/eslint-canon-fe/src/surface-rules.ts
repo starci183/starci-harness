@@ -1,4 +1,5 @@
 /** Grammar owns surface nesting, the single content edge of a panel list (contexts/ui/structure/surface/layers.yaml) and the column seams of a pane frame (PaneGrid). */
+import { isProductSource } from "./lib/scope.ts"
 import { attributeValue, stringOf, walk } from "./lib/ast.ts"
 import { importOf, patternPath, unwrap, variableOf } from "./lib/bindings.ts"
 import { typedClassStrings, typedPropertyStrings } from "./lib/typed-class-values.ts"
@@ -451,6 +452,14 @@ const firstDrawn = (parent: TSESTree.JSXElement | TSESTree.JSXFragment): TSESTre
 }
 const PLAIN_LAYOUT: ReadonlySet<string> = new Set(["div", "Stack", "Cluster"])
 
+/** surface-card-kind reads direct children of product body cards by their written tag names. */
+const grammarOwnsHeading = (context: AnyContext, card: TSESTree.JSXElement, heading: TSESTree.JSXElement): boolean => {
+  const tag = (name: TSESTree.JSXTagNameExpression) => name.type === "JSXMemberExpression" ? name.property.name : name.type === "JSXIdentifier" ? name.name : null
+  const kind = propText(context, card.openingElement, "kind")
+  return heading.parent === card && (kind === null || kind === "body") &&
+    tag(card.openingElement.name) === "SurfaceCard" && tag(heading.openingElement.name) === "Heading" && isProductSource(context)
+}
+
 /** A card has a label by design: a Section holding one card is a hand heading over that card, and a heading that opens a labelled card is its second title. */
 export const noHeadingAboveCard = defineRule({
   meta: {
@@ -473,7 +482,10 @@ export const noHeadingAboveCard = defineRule({
         if (section?.length === 1 && section[0] === "SurfaceCard" && propText(context, element.openingElement, "label") !== null) {
           const first = firstDrawn(element)
           const inner = first?.type === "JSXElement" ? grammarName(context, first.openingElement.name) : null
-          if (first?.type === "JSXElement" && inner?.length === 1 && (inner[0] === "Heading" || (inner[0] === "Section" && propText(context, first.openingElement, "title") !== null))) context.report({ node: first.openingElement, messageId: "second" })
+          if (first?.type !== "JSXElement" || inner?.length !== 1) return
+          if ((inner[0] === "Heading" && !grammarOwnsHeading(context, element, first)) || (inner[0] === "Section" && propText(context, first.openingElement, "title") !== null)) {
+            context.report({ node: first.openingElement, messageId: "second" })
+          }
           return
         }
         if (section?.length !== 1 || section[0] !== "Section") return
@@ -484,7 +496,10 @@ export const noHeadingAboveCard = defineRule({
           const name = grammarName(context, child.openingElement.name)
           return name?.length === 1 && name[0] !== undefined && LABELLED_CARDS.has(name[0])
         })
-        if (cards.length === 1 && children.length === 1) context.report({ node: element.openingElement, messageId: "header" })
+        if (cards.length === 1 && children.length === 1) {
+          context.report({ node: element.openingElement, messageId: "header" })
+          return
+        }
         const title = propText(context, element.openingElement, "title")
         if (title === null) return
         for (const card of cards) {

@@ -5,10 +5,10 @@ data: |
 
   orders.find.mockResolvedValue(orderOf({ status: "draft" }))
 rows:
-  - { when: one spec uses it, then: it may stand in that spec }
-  - { when: "several use it, or it writes rows", then: "`src/tests/fixtures/builders/<area>.builder.ts`" }
   - when: a row inserted by hand, the same row literal twice, a builder that asserts, a constraint dropped under `src/tests`
     then: refused
+  - { when: "several specs use it, or it writes rows", then: "`src/tests/fixtures/builders/<area>.builder.ts`" }
+  - { when: one spec uses it in memory, then: it may stand in that spec }
 why: A row written in each spec drifts from the schema and hides which value matters.
 held:
   [

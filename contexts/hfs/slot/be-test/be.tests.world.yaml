@@ -15,4 +15,4 @@ data:
   allows: [global-setup.ts, global-teardown.ts, use-test-world.ts, "fakes/<provider>/server.ts", fakes/, "<name>.sql.ts"] # jest globalSetup/globalTeardown default-export (Jest API); fakes/<provider>/server.ts is the fake server of a provider, a literal file name BE_SOURCE_FORM reads as its role; plus root files with a role suffix (test-world-files, `be-test-topology`)
   tests: none
   coverage: none
-  rules: [BE_TEST_TOPOLOGY, BE_TEST_CONSTRAINTS_ON]
+  rules: [BE_TEST_TOPOLOGY, BE_TEST_CONSTRAINTS_ON, BE_SQL_RETURNING_SHAPE]

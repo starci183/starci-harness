@@ -1,5 +1,5 @@
 ask: What does BE_SQL_TABLE_OWNER require?
-answer: SQL writes only its own capability's tables, reads only tables of its own context, and bounds every multi-row SELECT. The engine-owned objects of hfs.json sides.be.engineOwned belong to the declared engine capability alone.
+answer: "A capability uses only its own entity classes on its entity manager and in its transactions (`code/be/persistence/foreign-table`). The SQL check also rejects foreign writes, cross-context reads, unbounded multi-row SELECTs and access to another capability’s engine-owned objects in persistence SQL. `be-persistence-no-raw-sql` governs where SQL text may appear."
 data:
   code: "BE_SQL_TABLE_OWNER"
   failureCodes: ["BE_SQL_TABLE_OWNER"]

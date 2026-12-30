@@ -53,6 +53,7 @@ const ROOT_SCRIPTS = Object.freeze(["*.js", "*.mjs", "*.cjs"])
  */
 export const STYLE: Readonly<Record<string, string>> = Object.freeze({
     "@typescript-eslint/array-type": "Array<T> and T[] are one type to the compiler; the spelling is form",
+    "starci-be/async-needs-await": "a returned promise already satisfies the async contract, so forwarding style is advisory",
     "starci-be/require-export-jsdoc": "a missing JSDoc on an export changes no behaviour; it is documentation form",
     "starci-be/require-enum-member-jsdoc": "a missing JSDoc on an enum member changes no behaviour; it is documentation form",
     "starci-be/require-public-member-jsdoc": "a missing JSDoc on a public member changes no behaviour; it is documentation form",

@@ -5,5 +5,5 @@ rows:
     then: a method of the owner's domain service, which takes the caller's manager when the read must share its transaction
   - { when: "in another context, or for a shape of its own", then: a projection the reader owns }
 why: A foreign read ties the reader to a schema it does not review, so the owner can no longer change it alone.
-held: [ "sql-owner: `be-sql-table-owner`", "review: a read of another capability's table inside one context" ]
+held: [ "sql-owner: `be-sql-table-owner` for an explicit entity on an injected manager or its transaction manager", "review: indirect targets, joins and other manager origins" ]
 see: [ code/be/persistence/transaction, code/be/projections/writer ]

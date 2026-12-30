@@ -910,11 +910,13 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   // What the families and the whole-program parts of hfs could not judge, in one line, so that a run never reads as their verdict.
   const unread = [...notJudged, ...(parts.pass?.heavySkipped ?? [])];
   if (unmade !== undefined && unread.length > 0) lines.push(`  not judged: ${unread.sort().join(', ')}; the ${unmade} they read could not be made`);
+  let laneChanges: Set<string> | undefined;
   // The commits since the base, the index and the work tree are the judged set of the gallery coupling: a screen.yaml that drops a region of its base version is refused wherever hfs runs.
   if (session !== undefined && selected.has('hfs')) {
     const landing = landingBase(repoRoot, io.env, profile.branch);
     const galleryBase = landing.base;
     const galleryChanged = changedSince(repoRoot, galleryBase);
+    if (env === 'local' && profile.branch?.startsWith('lane/')) laneChanges = new Set(galleryChanged);
     const lost = regionLostFindings({ repoRoot, changed: galleryChanged, base: galleryBase });
     if (lost.length > 0) extra.push(...withWhy(lost as Dynamic[], readWhy(skillRoot, [...new Set(lost.map((finding) => String(finding.code)))])));
     // What a commit hook would have held of the files the branch brings (managed/hygiene.mts): agent output or a plaintext secret under .starcistacks, a new logic file without its spec.
@@ -932,7 +934,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   }
   // `--env local` also judges the LIVE dev environment (contexts/project/dev-stack/live-checks.yaml): the migration files its database has not applied and the queues that keep dead-lettering. Never cached; not asked of `--env prod`.
   if (env === 'local' && selected.has('hfs') && session !== undefined) {
-    const live = await liveStateFindings({ ctx: stackContext({ ...(io.stackIo ?? {}), cwd: repoRoot, env: io.env }), repoRoot });
+    const live = await liveStateFindings({ ctx: stackContext({ ...(io.stackIo ?? {}), cwd: repoRoot, env: io.env }), repoRoot, laneChanges });
     extra.push(...withWhy(live.findings as Dynamic[], readWhy(skillRoot, [...new Set(live.findings.map((finding) => finding.code))])));
     lines.push(...live.lines);
     // The SOPS_AGE_KEY guard (`sops-recipients`): the identity this machine would take opens the dev members `stack up` needs. Never cached.

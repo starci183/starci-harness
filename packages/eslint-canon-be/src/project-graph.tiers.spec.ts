@@ -690,7 +690,7 @@ test("scaffold env templates declare their own fields, while an empty options ex
     })
 })
 
-test("no feature kind imports another kind: the kinds meet through the event bus", () => {
+test("no feature imports a feature of a different trigger kind", () => {
     const files = {
         "src/features/jobs/send/index.ts": "import { stock } from '../../reactors/stock';\nexport const send = stock;\n",
         "src/features/jobs/send/steps/mail.step.ts": "import type { Order } from '../../../api/orders';\nexport type Step = Order;\n",

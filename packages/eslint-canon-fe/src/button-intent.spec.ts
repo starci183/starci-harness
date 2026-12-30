@@ -49,6 +49,24 @@ for (const family of ["core", "offset-pop"]) {
   })
 }
 
+test("an open modal is its own view, its trigger remains in the parent view", () => {
+  const dialog = 'import { Dialog as Modal, Drawer, AlertDialog, Button } from "@starci/grammar/core"; '
+  const primary = '<Button variant="primary" />'
+  const errors = [{ messageId: "FE_SINGLE_COMMIT_PER_RENDER" }]
+  tester().run("single-commit-per-render", rules["single-commit-per-render"], {
+    valid: [
+      dialog + `const Page=()=> <Modal trigger={${primary}} footer={${primary}} />`,
+      dialog + `const Page=()=> <>${primary}<Drawer>${primary}<AlertDialog>${primary}</AlertDialog></Drawer></>`,
+    ],
+    invalid: [
+      { code: dialog + `const Page=()=> <>${primary}<Modal trigger={${primary}} /></>`, errors },
+      { code: dialog + `const Page=()=> <Drawer footer={${primary}}>${primary}</Drawer>`, errors },
+      { code: dialog + `const Page=()=> <Drawer>${primary}<Modal trigger={${primary}} /></Drawer>`, errors },
+      { code: dialog + `const Page=()=> <>${primary}<CustomModal>${primary}</CustomModal></>`, errors },
+    ],
+  })
+})
+
 test(`contexts/ui/structure/action/primary-count.yaml: valid exclusive primary paths pass and concurrent primaries are rejected`, () => {
 assert.doesNotThrow(() => {
   tester().run("single-commit-per-render", rules["single-commit-per-render"], {

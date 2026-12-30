@@ -1,5 +1,5 @@
 ask: What does FE_GENERATED_ART_OUTSIDE_FRAME require?
-answer: Generated art, a .webp or .png under the public /images/ tree, renders only through Grammar's Illustration (including character/mascot art with fit="contain" on a transparent ground) or a framed Image; a bare Image, img or other src-taking element drawing it takes whatever box its page gives.
+answer: "Generated art from `media/statics/home` uses a staticsKey (`media/statics/url-building`) and renders through the Grammar’s Illustration or a framed Image. A character uses fit=\"contain\" on a transparent ground (`ui/use/illustration/mascot`)."
 data:
   code: "FE_GENERATED_ART_OUTSIDE_FRAME"
   failureCodes: ["FE_GENERATED_ART_OUTSIDE_FRAME"]

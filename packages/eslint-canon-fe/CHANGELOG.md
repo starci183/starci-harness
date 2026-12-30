@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 9.22.33 - 2026-12-30
+
+- Changed: Count primary actions separately in open modals. Keep the trigger with its page. Distinguish repeated cards from single cards and exempt direct field projections from the function limit.
+  App follow-up: Use @starci/hfs 6.18.132 or a later 6.18 patch.
+
 ## 9.22.32 - 2026-12-30
 
 - Changed: The front-end lint messages and documentation identify HFS rules by name.

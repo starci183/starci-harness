@@ -2,11 +2,11 @@
 
 Owner: contexts/ui/structure/action/primary-count.yaml
 
-A Grammar `Button` and `IconButton` have three looks, one prop: `variant` is `primary` (solid, the one main action of a card or region), `border` (the default: an outline, every secondary action) or `danger` (a destructive action). There is no intent, step, ghost, tertiary, secondary or soft-danger look. These laws apply to every Grammar family in both app editions; aliases and namespace imports retain the same obligations.
+A Grammar `Button` takes its `variant` from `contexts/grammar/token/button-variant.yaml`. A `Button` or `IconButton` with `variant="primary"` marks the main action of its view. There is no intent, step, ghost, tertiary, secondary or soft-danger look. These laws apply to every Grammar family in both app editions; aliases and namespace imports retain the same obligations.
 
 | Rule | Finding code | Required behavior |
 | --- | --- | --- |
-| `starci-fe/single-commit-per-render` | `FE_SINGLE_COMMIT_PER_RENDER` | Render at most one `variant="primary"` per component path. Different return paths, opposite conditional arms and opposite guards are mutually exclusive. |
+| `starci-fe/single-commit-per-render` | `FE_SINGLE_COMMIT_PER_RENDER` | Render at most one `variant="primary"` per active view. A `Dialog`, `AlertDialog` or `Drawer` has its own action while open. Its `trigger` belongs to the view that opens it. Different return paths, opposite conditional arms and opposite guards are mutually exclusive. |
 | `starci-fe/no-commit-in-collection-item` | `FE_NO_COMMIT_IN_COLLECTION_ITEM` | An item's command is `border` (the default). A `.map` callback or explicit Grammar collection item context cannot expose a primary, except the one lead item of a `.map` (`contexts/ui/structure/action/primary-in-item.yaml` below). |
 
 ```tsx
