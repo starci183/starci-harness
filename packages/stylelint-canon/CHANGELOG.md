@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.10.8 - 2026-12-31
+
+- Changed: The lockfile holds the current @starci/hfs and @starci/eslint-grammar. The rules are as they were.
+  App follow-up: none.
+
 ## 2.10.7 - 2026-12-30
 
 - Changed: CSS lint references use HFS rule names.

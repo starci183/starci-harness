@@ -60,31 +60,31 @@ pins:
     source: packages/next-i18n/package.json
     why: 'the next-intl stack of every front end (fe-stack i18n): defineI18n over the locales of the app, the locale-negotiating proxy, the locale-aware navigation, the request config that loads the catalogs of the app and the locale read of the [locale] layout; the app keeps its message catalogs and writes none of the stack.'
   '@starci/eslint-canon-be':
-    version: 3.28.39
-    range: '~3.28.39'
+    version: 3.28.40
+    range: '~3.28.40'
     group: starci
     install: registry
     side: be
     source: packages/eslint-canon-be/package.json
     why: 'the back-end ESLint canon: `loadHfs(import.meta.url)` of be/eslint.config.mjs finds the app-root hfs.json (kind app) and gives every linted file the view of the be side, and the project graph is built per side; its bundled runtime copies (slots, canon-pins, failure codes, the architecture machine) put .starcistacks and .sops.yaml at the app root; `starciBeConfig({ hfs: loadHfs(import.meta.url) })` is the typed factory and the BE-CONVENTION laws are its rules.'
   '@starci/eslint-canon-fe':
-    version: 9.22.33
-    range: '~9.22.33'
+    version: 9.22.34
+    range: '~9.22.34'
     group: starci
     install: registry
     side: fe
     source: packages/eslint-canon-fe/package.json
     why: 'the front-end ESLint canon: `loadHfs(import.meta.url)` of fe/eslint.config.mjs finds the app-root hfs.json (kind app) and gives every linted file the view of the fe side, and the project graph is built per side; its bundled runtime copies (slots, canon-pins, failure codes, the architecture machine) put .starcistacks and .sops.yaml at the app root; the front end has no tests (FE_NO_TESTS `fe-no-tests` in hfs) and no-vietnamese-in-source (`fe-source-form`) applies.'
   '@starci/eslint-grammar':
-    version: 0.64.25
-    range: '~0.64.25'
+    version: 0.64.26
+    range: '~0.64.26'
     group: starci
     install: registry
     side: fe
     source: packages/eslint-grammar/package.json
     why: 'the StarCi Grammar component API lint, one package for every family (every renderer, prop and anatomy rule and the Fragment law), versioned with @starci/grammar; front ends compose it after the universal FE canon.'
   '@starci/stylelint-canon':
-    version: 2.10.7
+    version: 2.10.8
     group: starci
     install: registry
     side: fe
@@ -209,7 +209,7 @@ pins:
     source: packages/steps/package.json
     why: 'ordered steps of one run on one machine, kept in a file, for a command-line program that must go on where it was cut; no database and no queue. Reached only through platform/steps (`be-infra-owner`).'
   '@starci/hfs':
-    version: 6.18.132
+    version: 6.18.133
     group: starci
     install: registry
     side: both

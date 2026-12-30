@@ -39,7 +39,7 @@ upstream it starts from (image by digest, release tarballs by sha256), the platf
 with its digest and `built`, the repository, commit, workflow and run that pushed that exact digest. The first references (2026-12) were built
 by one repository per image (`starci183/<name>`, workflow `image.yml`), so their `built` names those; the first rebuild from here records
 this repository, the harness commit and the `images.yml` run instead. `contexts/package/stack/pins.yaml` pins each reference once, and
-`packages/hfs/src/service-images.spec.mts` holds the pins, this manifest, the folders here, the workflow's image list and the hfs constants
+`packages/hfs/db/service-images.spec.mts` holds the pins, this manifest, the folders here, the workflow's image list and the hfs constants
 (`DB_BASE_IMAGE`, `MC_IMAGE`, `REDIS_IMAGE`) equal; `dev-storage.spec.mts` does the same for MinIO's `STORAGE_IMAGE`.
 
 ## Changing an image

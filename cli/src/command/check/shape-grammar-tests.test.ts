@@ -55,7 +55,7 @@ void test("the Grammar's source, stories, static checks and the other packages' 
         "packages/grammar/scripts/check-tone-tokens.mts",
         "packages/grammar/scripts/audit-gap.mts",
         "packages/grammar/tsconfig.build.json",
-        "packages/hfs/src/new-code.spec.mts",
+        "packages/hfs/cache/new-code.spec.mts",
         "cli/src/shared/check/ci.test.ts",
     ]) assert.notEqual(findingOf(file)?.slot, SLOT, file)
 })

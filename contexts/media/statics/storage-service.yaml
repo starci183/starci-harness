@@ -3,4 +3,4 @@ answer: >-
   It runs the digest-pinned StarCi MinIO (`minio` in `contexts/package/stack/pins.yaml`, hfs `STORAGE_IMAGE`) directly: no build, no app image, a
   healthcheck on `/minio/health/ready`. A one-shot `storage-init` service carries the app's media into its bucket.
 why: An untouched upstream server loaded through S3 keeps one pinned image per service and no per-app image build.
-held: [hfs/rule/stack/stack-storage-missing, 'packages/hfs/src/dev-storage.spec.mts']
+held: [hfs/rule/stack/stack-storage-missing, 'packages/hfs/runtime/scripts/hfs/dev-storage.spec.mts']

@@ -15,8 +15,8 @@ export default [...starciFeConfig({ hfs }), ...grammarConfig({ hfs })]
 ```
 
 Every rule uses the `starci-grammar` namespace and runs at error, with no counting cohort or warn rollout. The factory checks the selected
-Grammar and covers the same source files as the universal factory. Shared AST, type, slot and
-binding readers are imported from the universal package's explicit infrastructure exports.
+Grammar and covers the same source files as the universal factory. The shared AST, type, slot and
+binding readers live in this package, and the universal canon imports them through its `./lib/*` exports.
 Family helpers belong to this package; each rule cites its law in `contexts/` and its `docs/` page explains it offline.
 
 The rule IDs remain stable when their namespace moves. Laws cover the navbar control height,
@@ -29,8 +29,24 @@ The proximity and composition laws each have a doc: `gap-proximity` (a layout el
 
 Regression checks live in this ESLint package. The Grammar and consuming app front ends carry no specs.
 
-The source is TypeScript in `src/` (`src/lib/` holds the shared readers, `src/vendor.d.ts` types the untyped canon and runtime
-JavaScript it imports); `npm run build` emits `dist/`, which is what the package ships beside `docs/`.
+The source is TypeScript in `src/`; `npm run build` emits `dist/`, which is what the package ships beside `docs/`. A rule module lies in the folder of what it is for, with its spec beside it.
+
+| Path under `src/` | What it holds |
+| --- | --- |
+| `art/` | icons, media, illustrations, the vendor glyph set and slot status composition |
+| `boundary/` | what an app may reach: Grammar elements and internals, vendor imports and the Fragment region |
+| `control/` | buttons, links, fields, choice controls and the one control size |
+| `layout/` | the page, the app shell, tabs, breadcrumbs, section heads, gaps and scroll |
+| `row/` | rows, lists and menu entries |
+| `surface/` | cards, panes, surfaces in surfaces, folding, theme props and class tokens |
+| `type/` | type sizes, type roles and text |
+| `lib/` | what the rules of this package share among themselves, the Fragment inventory and its command line |
+| `shared/` | the source readers the universal canon imports too, built to `dist/shared/` and exported as `./lib/*` |
+| `types/` | the declarations of the `@starci/hfs` runtime JavaScript the source imports |
+| `fixtures/` | app sources the specs read, left out of the build |
+| `index.ts`, `families.ts` | the plugin with its factories, and the Grammar family registry (the `.` and `./families` exports) |
+
+`src/vendor.d.ts` types the untyped canon and runtime JavaScript.
 
 ## Fragment
 

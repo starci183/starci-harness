@@ -42,5 +42,5 @@ const SOURCE = "{ts,tsx,mts,cts,js,jsx,mjs,cjs}"
 /** Every disk read of this canon's rules beyond the import graph. */
 export const crossFileInputs: readonly CrossFileInput[] = [
     // an over-budget file is compared with its size at the merge-base with the base branch
-    { rule: "file-size-growth", kind: "git", relativeTo: "side", globs: [], minLines: HISTORY_MIN_LINES, appliesTo: [`**/*.${SOURCE}`], reader: "size-budget.ts" },
+    { rule: "file-size-growth", kind: "git", relativeTo: "side", globs: [], minLines: HISTORY_MIN_LINES, appliesTo: [`**/*.${SOURCE}`], reader: "code/size-budget.ts" },
 ]

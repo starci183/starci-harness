@@ -1,0 +1,518 @@
+/** Grammar owns surface nesting, the single content edge of a panel list (contexts/ui/structure/surface/layers.yaml) and the column seams of a pane frame (PaneGrid). */
+import { isProductSource } from "../lib/scope.ts"
+import { attributeValue, stringOf, walk } from "../lib/ast.ts"
+import { importOf, patternPath, unwrap, variableOf } from "../lib/bindings.ts"
+import { typedClassStrings, typedPropertyStrings } from "../lib/typed-class-values.ts"
+import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
+import type { PathStep } from "../lib/bindings.ts"
+import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "../lib/rule.ts"
+import type { TypedString } from "../lib/typed-class-values.ts"
+import { exemptFragmentRules } from "../lib/fragment.ts"
+
+/** A same-file variable definition: its declarator holds the binding pattern and the initializer. */
+type VariableDefinition = TSESLint.Scope.Definitions.VariableDefinition
+
+/** True when `text` is a string among `values`; any other value never is. */
+const isOneOf = (values: readonly string[], text: unknown): boolean => typeof text === "string" && values.includes(text)
+
+/** The name a member expression reads: its static computed text or its identifier. */
+const memberName = (node: TSESTree.MemberExpression): string | null => (node.computed ? stringOf(node.property) : node.property.name)
+
+/** True for a present node, as `.filter(Boolean)` keeps it. */
+const present = (value: Node | null | undefined): value is Node => Boolean(value)
+
+const GRAMMAR_ENTRY = /^@starci\/grammar(?:\/(?:common|core|offset-pop))?$/
+const CLASS_BUILDERS = new Set(["cn", "clsx", "classNames", "cva", "tv"])
+
+/** Resolve a JSX name to its Grammar export and optional compound parts, preserving lexical import identity. */
+const grammarName = (context: AnyContext, name: TSESTree.JSXTagNameExpression): string[] | null => {
+  if (name.type === "JSXMemberExpression") {
+    const owner = grammarName(context, name.object)
+    return owner === null ? null : [...owner, name.property.name]
+  }
+  if (name.type !== "JSXIdentifier") return null
+  const imported = importOf(context, name)
+  if (!imported || !GRAMMAR_ENTRY.test(imported.source)) return null
+  if (imported.imported !== null) return [imported.imported]
+  const binding = variableOf(context, name)?.defs.find((definition) => definition.type === "ImportBinding")
+  return binding?.node.type === "ImportNamespaceSpecifier" ? [] : null
+}
+
+/** Class and variant expressions expose their statically authored strings, including const aliases and cn branches. */
+const authoredStrings = (context: AnyContext, input: Node | null | undefined, seen = new Set<Node>(), mode = "classes"): TypedString[] => {
+  const node = unwrap(input?.type === "JSXExpressionContainer" ? input.expression : input)
+  if (!node || seen.has(node)) return []
+  seen.add(node)
+  const text = stringOf(node)
+  if (text !== null) return [{ node, text }]
+  if (node.type === "TemplateElement") return [{ node, text: node.value.cooked ?? node.value.raw }]
+  if (node.type === "Identifier") {
+    const values = bindingValues(context, node)
+    return values.length ? values.flatMap((value) => authoredStrings(context, value, seen, mode)) : typedClassStrings(context, node, mode)
+  }
+  if (node.type === "MemberExpression") {
+    const propertyName = memberName(node)
+    const values = propertyValues(context, node.object, propertyName)
+    return values.length ? values.flatMap((value) => authoredStrings(context, value, seen, mode)) : typedClassStrings(context, node, mode)
+  }
+  const children = stringChildren(node, mode)
+  return children.flatMap((child) => authoredStrings(context, child, seen, mode))
+}
+
+/** Only value-bearing positions contribute classes; object keys support cn's conditional class dictionary. */
+const stringChildren = (node: Node, mode: string): readonly (Node | null)[] => {
+  if (node.type === "TemplateLiteral") return mode === "classes" ? [...node.quasis, ...node.expressions] : []
+  if (node.type === "ArrayExpression") return node.elements
+  if (node.type === "CallExpression") return mode === "classes" ? node.arguments : []
+  if (node.type === "ConditionalExpression") return [node.consequent, node.alternate]
+  if (node.type === "LogicalExpression") return node.operator === "&&" ? [node.right] : [node.left, node.right]
+  if (node.type === "ObjectExpression") return node.properties.flatMap((property): Node[] => property.type === "Property" ? [property.key, property.value] : [property.argument])
+  return []
+}
+
+const classTokens = (text: string): string[] => text.split(/\s+/).map((token) => {
+  let depth = 0
+  let start = 0
+  for (let index = 0; index < token.length; index++) {
+    if (token[index] === "[") depth++
+    else if (token[index] === "]") depth--
+    else if (token[index] === ":" && depth === 0) start = index + 1
+  }
+  return token.slice(start).replace(/^!|!$/g, "")
+})
+/** Paint and typography belong to Grammar even when the app uses a token rather than a raw colour. */
+const paintProperty = (name: unknown): boolean => {
+  const property = String(name).replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`).replace(/^-(?:webkit|moz|ms)-/, "")
+  if (/^text-(?:align|overflow|wrap)(?:-|$)/.test(property)) return false
+  return /^(?:background|border|outline|font|text|fill|stroke|mask|color|accent-color|caret-color)(?:-|$)/.test(property)
+    || /^(?:opacity|box-shadow|filter|backdrop-filter|mix-blend-mode|appearance|letter-spacing|line-height|clip-path)$/.test(property)
+}
+
+const rawSurface = (token: string): boolean => {
+  const arbitrary = /^\[([^:]+):/.exec(token)
+  if (arbitrary) return paintProperty(arbitrary[1])
+  if (/^text-(?:left|right|center|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip)$/.test(token)) return false
+  return /^-?(?:bg|from|via|to|shadow|inset-shadow|text-shadow|ring|inset-ring|outline|border|divide|rounded|text|font|leading|tracking|fill|stroke|mask|accent|caret|decoration|opacity|mix-blend|bg-blend|blur|brightness|contrast|drop-shadow|grayscale|hue-rotate|invert|saturate|sepia|backdrop|filter|appearance)(?:-|$)/.test(token)
+    || /^(?:underline|overline|line-through|no-underline|italic|not-italic|antialiased|subpixel-antialiased)$/.test(token)
+}
+
+/** Computed keys select their evaluated static name, rather than the identifier's spelling. */
+const propertyName = (context: AnyContext, property: TSESTree.Property): PathStep => {
+  if (!property.computed) return property.key.type === "Identifier" ? property.key.name : property.key.value
+  const values = authoredStrings(context, property.key, new Set(), "variant")
+  const [only] = values
+  return values.length === 1 && only ? only.text : null
+}
+
+/** A binding selects its own object property; sibling declarations do not become its value. */
+const bindingValues = (context: AnyContext, node: TSESTree.Identifier, seen = new Set<Node>()): Node[] => {
+  const definition = variableOf(context, node)?.defs.find((entry): entry is VariableDefinition => entry.type === "Variable")
+  if (!definition) return []
+  const path = patternPath(definition.node.id, node.name)
+  if (path === null) return []
+  return path.reduce<(Node | null)[]>((values, key) => values.flatMap((value) => propertyValues(context, value, key, seen)), [definition.node.init]).filter(present)
+}
+
+/** Static object spreads retain the same published-prop obligations as ordinary JSX attributes. */
+const propertyValues = (context: AnyContext, input: Node | null | undefined, key: PathStep, seen = new Set<Node>()): Node[] => {
+  const node = unwrap(input)
+  if (!node || seen.has(node)) return []
+  seen.add(node)
+  if (node.type === "Identifier") {
+    return bindingValues(context, node, seen).flatMap((value) => propertyValues(context, value, key, seen))
+  }
+  if (node.type === "MemberExpression") {
+    const member = memberName(node)
+    return propertyValues(context, node.object, member, seen).flatMap((value) => propertyValues(context, value, key, seen))
+  }
+  if (node.type === "ConditionalExpression") return [node.consequent, node.alternate].flatMap((branch) => propertyValues(context, branch, key, seen))
+  if (node.type !== "ObjectExpression") return []
+  return node.properties.flatMap((property): Node[] => {
+    if (property.type === "SpreadElement") return propertyValues(context, property.argument, key, seen)
+    return propertyName(context, property) === key ? [property.value] : []
+  })
+}
+
+const propStrings = (context: AnyContext, entry: TSESTree.JSXAttribute | TSESTree.JSXSpreadAttribute, name: string, mode = "classes"): TypedString[] => {
+  if (entry.type === "JSXSpreadAttribute") {
+    const values = propertyValues(context, entry.argument, name)
+    return values.length ? values.flatMap((value) => authoredStrings(context, value, new Set(), mode)) : typedPropertyStrings(context, entry.argument, name, mode)
+  }
+  return entry.name.name === name ? authoredStrings(context, attributeValue(entry), new Set(), mode) : []
+}
+
+/** Resolve authored style objects without treating unrelated object siblings or conditions as CSS. */
+const stylePaint = (context: AnyContext, input: Node | null | undefined, seen = new Set<Node>()): Node[] => {
+  const node = unwrap(input?.type === "JSXExpressionContainer" ? input.expression : input)
+  if (!node || seen.has(node)) return []
+  seen.add(node)
+  if (node.type === "Identifier") {
+    const values = bindingValues(context, node)
+    return values.length ? values.flatMap((value) => stylePaint(context, value, seen))
+      : typedClassStrings(context, node, "style-keys").filter((entry) => paintProperty(entry.text)).map((entry) => entry.node)
+  }
+  if (node.type === "MemberExpression") {
+    const member = memberName(node)
+    const values = propertyValues(context, node.object, member)
+    return values.length ? values.flatMap((value) => stylePaint(context, value, seen))
+      : typedClassStrings(context, node, "style-keys").filter((entry) => paintProperty(entry.text)).map((entry) => entry.node)
+  }
+  if (node.type === "ConditionalExpression") return [node.consequent, node.alternate].flatMap((branch) => stylePaint(context, branch, seen))
+  if (node.type === "LogicalExpression") return (node.operator === "&&" ? [node.right] : [node.left, node.right]).flatMap((branch) => stylePaint(context, branch, seen))
+  if (node.type !== "ObjectExpression") return []
+  return node.properties.flatMap((property): Node[] => {
+    if (property.type === "SpreadElement") return stylePaint(context, property.argument, seen)
+    return paintProperty(propertyName(context, property)) ? [property] : []
+  })
+}
+
+/** App classes carry layout; Grammar owns surface paint. */
+export const noAppSurfacePaint = defineRule({
+  meta: {
+    type: "problem",
+    docs: { description: "App composition CSS is layout-only; Grammar paints surfaces." },
+    schema: [],
+    messages: { surface: "FE_GRAMMAR_LAYOUT_ONLY: app CSS paints or styles Grammar content. Keep composition CSS layout-only and use Grammar's published surfaces, typography and tone props." },
+  },
+  create(context) {
+    const reported = new Set<Node>()
+    const checkClassEntries = (entries: readonly TypedString[]): void => {
+      for (const entry of entries) {
+        if (!classTokens(entry.text).some(rawSurface) || reported.has(entry.node)) continue
+        reported.add(entry.node)
+        context.report({ node: entry.node, messageId: "surface" })
+      }
+    }
+    const checkClasses = (value: Node | null | undefined): void => checkClassEntries(authoredStrings(context, value))
+    const reportStyle = (nodes: readonly Node[]): void => {
+      for (const node of nodes) {
+        if (reported.has(node)) continue
+        reported.add(node)
+        context.report({ node, messageId: "surface" })
+      }
+    }
+    const checkStyle = (value: Node | null | undefined): void => {
+      reportStyle(stylePaint(context, value))
+    }
+    return {
+      JSXAttribute(node: TSESTree.JSXAttribute) {
+        if (isOneOf(["className", "class", "classNames"], node.name.name)) checkClasses(node.value)
+        if (node.name.name === "style") checkStyle(node.value)
+      },
+      JSXSpreadAttribute(node: TSESTree.JSXSpreadAttribute) {
+        for (const name of ["className", "class", "classNames"]) checkClassEntries(propStrings(context, node, name))
+        const values = propertyValues(context, node.argument, "style")
+        if (values.length) values.forEach((value) => checkStyle(value))
+        else reportStyle(typedPropertyStrings(context, node.argument, "style", "style-keys").filter((entry) => paintProperty(entry.text)).map((entry) => entry.node))
+      },
+      CallExpression(node: TSESTree.CallExpression) {
+        if (node.callee.type === "Identifier" && CLASS_BUILDERS.has(node.callee.name)) checkClasses(node)
+      },
+      VariableDeclarator(node: TSESTree.VariableDeclarator) {
+        if (/[Cc]lass/.test(node.id.type === "Identifier" ? node.id.name : "") || /(?:^|[/\\])classNames\.[cm]?[jt]sx?$/.test(context.filename)) checkClasses(node.init)
+      },
+      Property(node: TSESTree.Property) {
+        if (isOneOf(["className", "class", "classNames"], propertyName(context, node))) checkClasses(node.value)
+        if (propertyName(context, node) === "style") checkStyle(node.value)
+      },
+    }
+  },
+})
+
+/** True for a plain element (`div`), as opposed to a component. */
+const rawElement = (opening: TSESTree.JSXOpeningElement): boolean => opening.name.type === "JSXIdentifier" && /^[a-z]/.test(opening.name.name)
+
+/** The elements one JSX child can render, through fragments, conditionals and `&&`; anything else renders none this rule can name. */
+const elementsOfChild = (child: Node | null | undefined): TSESTree.JSXElement[] => {
+  if (!child) return []
+  if (child.type === "JSXElement") return [child]
+  if (child.type === "JSXFragment") return child.children.flatMap((entry) => elementsOfChild(entry))
+  if (child.type === "JSXExpressionContainer") return elementsOfChild(child.expression)
+  if (child.type === "ConditionalExpression") return [...elementsOfChild(child.consequent), ...elementsOfChild(child.alternate)]
+  if (child.type === "LogicalExpression") return child.operator === "&&" ? elementsOfChild(child.right) : [...elementsOfChild(child.left), ...elementsOfChild(child.right)]
+  return []
+}
+
+/** The children that render: whitespace-only text and empty expressions are left out. */
+const renderedChildren = (element: TSESTree.JSXElement): TSESTree.JSXChild[] =>
+  element.children.filter((child) => child.type === "JSXText" ? child.value.trim() !== "" : child.type !== "JSXExpressionContainer" || child.expression.type !== "JSXEmptyExpression")
+
+/** A column of a hand-built split: a plain block element (`div`, `aside`) or a Grammar `Section`. */
+const isColumn = (context: AnyContext, element: TSESTree.JSXElement): boolean =>
+  rawElement(element.openingElement) || grammarName(context, element.openingElement.name)?.[0] === "Section"
+
+/** How a plain element lays out its children, read from its authored classes: `row`, `stack` (a column), `none` (not flex or grid), or `unknown` (no static class). */
+const flowOf = (context: AnyContext, opening: TSESTree.JSXOpeningElement): "row" | "stack" | "none" | "unknown" => {
+  const texts = opening.attributes.flatMap((entry) => ["className", "class"].flatMap((name) => propStrings(context, entry, name).map((value) => value.text)))
+  if (texts.length === 0) return "unknown"
+  const tokens = texts.flatMap((text) => text.split(/\s+/)).filter((token) => token !== "")
+  if (!tokens.some((token) => /^(?:flex|inline-flex|grid|inline-grid)$/.test(token.slice(token.lastIndexOf(":") + 1)))) return "none"
+  const column = tokens.some((token) => token === "flex-col" || token === "flex-col-reverse")
+  const row = tokens.some((token) => /(?:^|:)flex-row(?:-reverse)?$/.test(token))
+  return column && !row ? "stack" : "row"
+}
+
+/** True when the opening element is a vertical Grammar Divider or Separator. */
+const verticalDivider = (context: AnyContext, opening: TSESTree.JSXOpeningElement): boolean => {
+  const name = grammarName(context, opening.name)
+  if (name?.length !== 1 || !isOneOf(["Divider", "Separator"], name[0])) return false
+  return opening.attributes.some((entry) => propStrings(context, entry, "orientation", "variant").some((value) => value.text === "vertical"))
+}
+
+/** True when the opening element is a Grammar SurfaceCard composed `joined`. */
+const joinedCard = (context: AnyContext, opening: TSESTree.JSXOpeningElement): boolean => {
+  const name = grammarName(context, opening.name)
+  return name?.length === 1 && name[0] === "SurfaceCard" && opening.attributes.some((entry) => propStrings(context, entry, "composition", "variant").some((value) => value.text === "joined"))
+}
+
+/** The columns a plain flex row holds side by side, or none when the element is not a row of two or more. */
+const rowColumns = (context: AnyContext, element: TSESTree.JSXElement): TSESTree.JSXElement[] => {
+  if (!rawElement(element.openingElement) || flowOf(context, element.openingElement) !== "row") return []
+  const columns = renderedChildren(element).flatMap((child) => elementsOfChild(child)).filter((child) => isColumn(context, child))
+  return columns.length >= 2 ? columns : []
+}
+
+/** The joined card element a node stands in, in this file, or null. */
+const enclosingJoinedCard = (context: AnyContext, node: Node): TSESTree.JSXElement | null => {
+  for (let current: Node | undefined = node.parent; current; current = current.parent) {
+    if (current.type === "JSXElement" && joinedCard(context, current.openingElement)) return current
+  }
+  return null
+}
+
+/** True when a joined card holds a plain row of columns as one of its own children: a pane frame drawn by hand. */
+const holdsColumnRow = (context: AnyContext, card: TSESTree.JSXElement): boolean =>
+  renderedChildren(card).flatMap((child) => elementsOfChild(child)).some((child) => rowColumns(context, child).length > 0)
+
+/** True when a vertical divider stands between plain columns of one flex row: directly, or inside a wrapper element that holds only it. */
+const isColumnSeam = (context: AnyContext, divider: TSESTree.JSXElement): boolean => {
+  let unit: TSESTree.JSXElement = divider
+  const wrapper = divider.parent
+  if (wrapper.type === "JSXElement" && rawElement(wrapper.openingElement) && renderedChildren(wrapper).length === 1) unit = wrapper
+  const container = unit.parent
+  if (container.type !== "JSXElement" || !rawElement(container.openingElement)) return false
+  if (!["row", "unknown"].includes(flowOf(context, container.openingElement))) return false
+  return renderedChildren(container).flatMap((child) => elementsOfChild(child)).some((sibling) => sibling !== unit && isColumn(context, sibling))
+}
+
+/** A multi-pane frame is a PaneGrid: a vertical divider between columns, or columns inside a joined card, is a pane frame drawn by hand. */
+export const noHandBuiltPanes = defineRule({
+  meta: {
+    type: "problem",
+    docs: { description: "PaneGrid owns the columns of a multi-pane frame and the dividers between them." },
+    schema: [],
+    messages: {
+      seam: "FE_HAND_BUILT_PANES: a vertical Divider between columns draws a pane seam by hand, so the divider, the column widths and the collapse below medium are this file's to keep in step. Compose the columns as `Pane`s of a `PaneGrid` (areas per breakpoint, `collapse=\"drawer\"` for a side pane), which draws the dividers itself.",
+      joined: "FE_HAND_BUILT_PANES: this joined SurfaceCard holds a flex row of columns, a pane frame drawn by hand inside a card. `joined` stacks bands divided by horizontal separators; side-by-side panes are a `PaneGrid` of `Pane`s, which a tabbed app page mounts as `Page chrome=\"panes\"`.",
+    },
+  },
+  create(context) {
+    return {
+      JSXOpeningElement(node: TSESTree.JSXOpeningElement) {
+        const element = node.parent
+        if (element.type !== "JSXElement") return
+        if (joinedCard(context, node)) {
+          if (holdsColumnRow(context, element)) context.report({ node, messageId: "joined" })
+          return
+        }
+        if (!verticalDivider(context, node)) return
+        const card = enclosingJoinedCard(context, node)
+        if (card !== null && holdsColumnRow(context, card)) return
+        if (card !== null || isColumnSeam(context, element)) context.report({ node, messageId: "seam" })
+      },
+    }
+  },
+})
+
+/** The capitalised same-file component a node renders inside (a declaration, a variable's function, or a wrapped one), or null. */
+const componentNameOf = (node: Node): string | null => {
+  for (let current: Node | undefined = node.parent; current; current = current.parent) {
+    if (current.type === "FunctionDeclaration") {
+      if (current.id !== null && /^[A-Z]/.test(current.id.name)) return current.id.name
+      continue
+    }
+    if (current.type !== "ArrowFunctionExpression" && current.type !== "FunctionExpression") continue
+    const holder = current.parent.type === "CallExpression" ? current.parent.parent : current.parent
+    if (holder.type === "VariableDeclarator" && holder.id.type === "Identifier" && /^[A-Z]/.test(holder.id.name)) return holder.id.name
+  }
+  return null
+}
+
+/** True when a SurfaceCard element encloses the node, or a component of this file that renders the node is itself rendered inside one. */
+const standsInCard = (context: AnyContext, node: Node, seen: Set<string>): boolean => {
+  for (let current: Node | undefined = node.parent; current; current = current.parent) {
+    if (current.type !== "JSXElement") continue
+    const name = grammarName(context, current.openingElement.name)
+    if (name?.length === 1 && name[0] === "SurfaceCard") return true
+  }
+  const component = componentNameOf(node)
+  if (component === null || seen.has(component)) return false
+  seen.add(component)
+  const usages: Node[] = []
+  walk(context.sourceCode, context.sourceCode.ast, (visited) => {
+    if (visited.type === "JSXOpeningElement" && visited.name.type === "JSXIdentifier" && visited.name.name === component) usages.push(visited)
+  })
+  return usages.some((usage) => standsInCard(context, usage, seen))
+}
+
+/** A table is not placed in a SurfaceCard: plain rows are a `Section kind="list"` with its title on the section and the note as its `caption`, no card around it. */
+export const noTableInCard = defineRule({
+  meta: {
+    type: "problem",
+    docs: { description: "A DataTable is not placed inside a SurfaceCard." },
+    schema: [],
+    messages: {
+      table:
+        "FE_TABLE_IN_CARD: this DataTable stands inside a SurfaceCard (here or in the component that renders it). Plain rows with a few facts are a `Section kind=\"list\"` with its `title` on the section and the note as its `caption`, and no card around it; a table is a `Section` holding a `DataTable` (title and count on the section, `footer={<Pagination />}` on the table), with no card around it.",
+    },
+  },
+  create(context) {
+    return {
+      JSXOpeningElement(node: TSESTree.JSXOpeningElement) {
+        const name = grammarName(context, node.name)
+        if (name?.length !== 1 || name[0] !== "DataTable") return
+        if (standsInCard(context, node, new Set())) context.report({ node, messageId: "table" })
+      },
+    }
+  },
+})
+
+/** The header slots whose command hugs its label: `PageHeader` `actions` and the `labelEnd` of a card and the `action` of a `Section` (a list section included). */
+const HEADER_SLOTS = new Map<string, readonly string[]>([
+  ["PageHeader", ["actions"]],
+  ["SurfaceCard", ["labelEnd"]],
+  ["Section", ["action"]],
+])
+
+/** True when the Button's own opening element sets `width="fill"`. */
+const fillsWidth = (context: AnyContext, opening: TSESTree.JSXOpeningElement): boolean =>
+  opening.attributes.some((entry) => propStrings(context, entry, "width", "variant").some((value) => value.text === "fill"))
+
+/** The header slot (`PageHeader actions`, `labelEnd`, `Section action`) a node is written in, or null. */
+const headerSlotOf = (context: AnyContext, node: Node): string | null => {
+  for (let current: Node | undefined = node.parent; current; current = current.parent) {
+    if (current.type !== "JSXAttribute" || current.name.type !== "JSXIdentifier") continue
+    const owner = current.parent
+    if (owner.type !== "JSXOpeningElement") continue
+    const name = grammarName(context, owner.name)
+    if (name?.length === 1 && name[0] !== undefined && HEADER_SLOTS.get(name[0])?.includes(current.name.name) === true) return `${name[0]} ${current.name.name}`
+  }
+  return null
+}
+
+/** A page or pane command hugs its label and sits at the end of its header row: a Button in a header slot is never `width="fill"`. */
+export const noFillCommandInHeader = defineRule({
+  meta: {
+    type: "problem",
+    docs: { description: "A command in a page or card header hugs its label." },
+    schema: [],
+    messages: {
+      fill:
+        "FE_COMMAND_FILLS_HEADER: this Button is `width=\"fill\"` in {{slot}}. A page or pane command hugs its label and sits at the end of its header row; `width=\"fill\"` is for a form submit, an auth panel and a phone action bar (`PinnedActionBar`). Drop `width`.",
+    },
+  },
+  create(context) {
+    return {
+      JSXOpeningElement(node: TSESTree.JSXOpeningElement) {
+        const name = grammarName(context, node.name)
+        if (name?.length !== 1 || name[0] !== "Button" || !fillsWidth(context, node)) return
+        const slot = headerSlotOf(context, node)
+        if (slot !== null) context.report({ node, messageId: "fill", data: { slot } })
+      },
+    }
+  },
+})
+
+/** The bounded surfaces that carry their own label. */
+const LABELLED_CARDS = new Set(["SurfaceCard"])
+
+/** The source text of a prop value, or null when the prop is absent: `"a"` and `{"a"}` read the same, an expression reads as written. */
+const propText = (context: AnyContext, opening: TSESTree.JSXOpeningElement, name: string): string | null => {
+  const attribute = opening.attributes.find((entry) => entry.type === "JSXAttribute" && entry.name.type === "JSXIdentifier" && entry.name.name === name)
+  if (attribute === undefined || attribute.type !== "JSXAttribute" || attribute.value === null) return null
+  const value = attribute.value
+  if (value.type === "Literal") return String(value.value)
+  if (value.type === "JSXExpressionContainer" && value.expression.type !== "JSXEmptyExpression") {
+    const expression = value.expression
+    return expression.type === "Literal" ? String(expression.value) : context.sourceCode.getText(expression)
+  }
+  return null
+}
+
+/** The element children of a JSX parent, whitespace-only text and empty expressions left out. */
+const meaningfulChildren = (parent: TSESTree.JSXElement | TSESTree.JSXFragment): TSESTree.JSXChild[] =>
+  parent.children.filter((child) => !(child.type === "JSXText" && child.value.trim() === "") && !(child.type === "JSXExpressionContainer" && child.expression.type === "JSXEmptyExpression"))
+
+/** The first thing a surface draws: plain layout around it is looked through. */
+const firstDrawn = (parent: TSESTree.JSXElement | TSESTree.JSXFragment): TSESTree.JSXChild | undefined => {
+  const first = meaningfulChildren(parent)[0]
+  if (first?.type === "JSXFragment") return firstDrawn(first)
+  if (first?.type !== "JSXElement") return first
+  const name = first.openingElement.name
+  return name.type === "JSXIdentifier" && PLAIN_LAYOUT.has(name.name) ? firstDrawn(first) : first
+}
+const PLAIN_LAYOUT: ReadonlySet<string> = new Set(["div", "Stack", "Cluster"])
+
+/** surface-card-kind reads direct children of product body cards by their written tag names. */
+const grammarOwnsHeading = (context: AnyContext, card: TSESTree.JSXElement, heading: TSESTree.JSXElement): boolean => {
+  const tag = (name: TSESTree.JSXTagNameExpression) => name.type === "JSXMemberExpression" ? name.property.name : name.type === "JSXIdentifier" ? name.name : null
+  const kind = propText(context, card.openingElement, "kind")
+  return heading.parent === card && (kind === null || kind === "body") &&
+    tag(card.openingElement.name) === "SurfaceCard" && tag(heading.openingElement.name) === "Heading" && isProductSource(context)
+}
+
+/** A card has a label by design: a Section holding one card is a hand heading over that card, and a heading that opens a labelled card is its second title. */
+export const noHeadingAboveCard = defineRule({
+  meta: {
+    type: "problem",
+    docs: { description: "One card has one title: its label. No Section heads a single card, and no heading opens a labelled one." },
+    schema: [],
+    messages: {
+      header:
+        "FE_HEADING_ABOVE_CARD: this Section holds a single card, and a card has a label by design. Drop the Section: move its title to the card's `label`, the count to `fact`, the action to `labelEnd`; a note is the card's `note`. Several cards under one Section stay legal.",
+      name:
+        "FE_HEADING_ABOVE_CARD: this card's `ariaLabel` repeats the title of the Section around it. Give the card that title as its `label` (count in `fact`, action in `labelEnd`, note in `note`) and drop the Section.",
+      second:
+        "FE_HEADING_ABOVE_CARD: this card has a `label` and opens with a second title. One thing is named once: drop the inner heading, or, when the card holds several things, make each its own card or row with its own name.",
+    },
+  },
+  create(context) {
+    return {
+      JSXElement(element) {
+        const section = grammarName(context, element.openingElement.name)
+        if (section?.length === 1 && section[0] === "SurfaceCard" && propText(context, element.openingElement, "label") !== null) {
+          const first = firstDrawn(element)
+          const inner = first?.type === "JSXElement" ? grammarName(context, first.openingElement.name) : null
+          if (first?.type !== "JSXElement" || inner?.length !== 1) return
+          if ((inner[0] === "Heading" && !grammarOwnsHeading(context, element, first)) || (inner[0] === "Section" && propText(context, first.openingElement, "title") !== null)) {
+            context.report({ node: first.openingElement, messageId: "second" })
+          }
+          return
+        }
+        if (section?.length !== 1 || section[0] !== "Section") return
+        if (propText(context, element.openingElement, "kind") === "list") return
+        const children = meaningfulChildren(element)
+        const cards = children.filter((child): child is TSESTree.JSXElement => {
+          if (child.type !== "JSXElement") return false
+          const name = grammarName(context, child.openingElement.name)
+          return name?.length === 1 && name[0] !== undefined && LABELLED_CARDS.has(name[0])
+        })
+        if (cards.length === 1 && children.length === 1) {
+          context.report({ node: element.openingElement, messageId: "header" })
+          return
+        }
+        const title = propText(context, element.openingElement, "title")
+        if (title === null) return
+        for (const card of cards) {
+          if (propText(context, card.openingElement, "ariaLabel") === title) context.report({ node: card.openingElement, messageId: "name" })
+        }
+      },
+    }
+  },
+})
+
+/** The surface laws ship at error in every composing source tree. */
+export const rules = exemptFragmentRules({ "no-hand-built-panes": noHandBuiltPanes, "no-fill-command-in-header": noFillCommandInHeader, "no-heading-above-card": noHeadingAboveCard, "no-table-in-card": noTableInCard, "no-app-surface-paint": noAppSurfacePaint } satisfies Rules)
+
+/** No app can lower or omit a surface law. */
+export const recommended: Recommended = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-fe/${name}`, "error"]))

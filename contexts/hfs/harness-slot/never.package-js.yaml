@@ -5,8 +5,8 @@ data:
     - "packages/<name>/**/*.{js,mjs,cjs,jsx}"
     - "packages/<name>/*.{d.ts,d.cts}"
   except:
-    # spec fixtures: test data a spec reads or imports (an imported module has a hand-written .d.mts beside it)
-    - "packages/*/src/fixtures/**"
+    # spec fixtures of hfs: modules a spec runs or imports (an imported one has a hand-written .d.mts beside it)
+    - "packages/hfs/test/fixtures/**/*.mjs"
     # app code a package renders into a product repository
     - "packages/*/templates/**"
     # the vendored yaml bundle

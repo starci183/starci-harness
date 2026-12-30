@@ -34,6 +34,8 @@ jobs:
       release: ${{ steps.base.outputs.release }}
       matrix: ${{ steps.plan.outputs.matrix }}
       packages: ${{ steps.plan.outputs.packages }}
+      heavy: ${{ steps.plan.outputs.heavy }}
+      heavies: ${{ steps.plan.outputs.heavies }}
       harness: ${{ steps.plan.outputs.harness }}
       cli_steps: ${{ steps.plan.outputs.cli_steps }}
     steps:
@@ -126,17 +128,20 @@ jobs:
             for (const line of data.summary) console.log(line)
             const release = process.env.RELEASE === "true"
             const matrix = release && data.cache ? data.cache.matrix : data.matrix
+            const heavy = data.heavy
             const cli = data.cache?.cli ?? []
             const lines = [
               `cli_steps=${JSON.stringify(cli)}`,
               `matrix=${JSON.stringify(matrix)}`,
               `packages=${matrix.include.length > 0}`,
+              `heavy=${JSON.stringify(heavy)}`,
+              `heavies=${heavy.include.length > 0}`,
               `harness=${data.harness}`,
             ]
             require("fs").appendFileSync(process.env.GITHUB_OUTPUT, lines.join("\n") + "\n")
             // What publish.yml reads back from this run: the base it was measured from, every package the change affects, the ones that got a job and the ones a record proves.
             const reused = data.cache === undefined ? { packages: [], harness: false } : { packages: release ? [] : data.cache.reused, harness: data.cache.harness }
-            const plan = { sha: process.env.GITHUB_SHA, environment: process.env.TOOLCHAIN, base: process.env.BASE, affected: data.packages.map((pkg) => pkg.dir), matrix: matrix, reused, harness: data.harness }
+            const plan = { sha: process.env.GITHUB_SHA, environment: process.env.TOOLCHAIN, base: process.env.BASE, affected: data.packages.map((pkg) => pkg.dir), matrix: matrix, heavy, reused, harness: data.harness }
             require("fs").writeFileSync("ci-plan.json", JSON.stringify(plan))
           '
       - name: Hand the plan to publish.yml
@@ -244,10 +249,13 @@ jobs:
         if: matrix.skipLint != true
         working-directory: ${{ matrix.package }}
         run: npm run lint --if-present
+      # `npm test`, or the spec files alone that no record proves; empty when every one is proven. Heavy ones have jobs of their own (`heavy` below).
       - name: Test ${{ matrix.package }}
-        if: matrix.skipTest != true
+        if: matrix.test != ''
         working-directory: ${{ matrix.package }}
-        run: npm test
+        env:
+          TEST: ${{ matrix.test }}
+        run: npm exec -c "$TEST"
       # The tested bits are the bits that publish: the package is packed here, once, after its specs and checks, and publish.yml
       # publishes this tarball as it is (stamped with the commit, never rebuilt). A private package is never published.
       - name: Pack ${{ matrix.package }}
@@ -270,6 +278,36 @@ jobs:
           path: ${{ runner.temp }}/tarballs/${{ steps.pack.outputs.name }}.tgz
           retention-days: 14
           if-no-files-found: error
+
+  # The heavy spec files of a package (`*.heavy.spec.mts`, contexts/update/rule/proof.yaml), dealt out to machines of their own by the seconds each takes: the package's own job runs
+  # the light ones and packs, and publish.yml publishes the package only when all of these are green too.
+  heavy:
+    needs: plan
+    if: needs.plan.outputs.heavies == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.heavy) }}
+    # publish.yml reads each leg by this name.
+    name: package (${{ matrix.name }}, heavy ${{ matrix.shard }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            cli/package-lock.json
+            packages/*/package-lock.json
+      - name: Install and build ${{ matrix.package }} after the siblings it needs
+        env:
+          BUILD: ${{ matrix.build }}
+        run: for dir in $BUILD; do (cd "$dir" && npm ci --no-audit --no-fund && npm run build --if-present); done
+      - name: Test ${{ matrix.package }}, heavy ${{ matrix.shard }}
+        working-directory: ${{ matrix.package }}
+        env:
+          TEST: ${{ matrix.test }}
+        run: npm exec -c "$TEST"
 
   # The CLI and the trees it reads (cli/, contexts/, flows/, hooks/, infra/, or a package the CLI requires changed).
   harness:
@@ -339,7 +377,7 @@ jobs:
 
   # The one required check: green when the plan and every job it needed passed, a job the plan did not need being skipped.
   ci:
-    needs: [plan, gates, package, harness, sonar]
+    needs: [plan, gates, package, heavy, harness, sonar]
     if: always()
     runs-on: ubuntu-latest
     steps:

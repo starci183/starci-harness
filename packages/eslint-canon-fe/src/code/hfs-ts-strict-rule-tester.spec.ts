@@ -1,0 +1,40 @@
+// proves: FE_TYPE_ESCAPE
+// proves: FE_TYPE_ESCAPE
+import test from 'node:test';
+import { RuleTester } from 'eslint';
+import tsParser from '@typescript-eslint/parser';
+import { rules } from './type-safety.ts';
+import { at, canonTester, fixtureHfs } from '../../fixtures/typed/tester.ts';
+import type { Rule } from '../lib/rule.ts';
+
+/** The rule type-safety publishes as `name`; a missing one fails the run. */
+const ruleOf = (name: string): Rule => {
+  const rule = rules[name];
+  if (rule === undefined) throw new Error(`type-safety publishes no ${name}`);
+  return rule;
+};
+
+
+test(`type escape rules reject unsafe expressions and accept checked types`, () => {
+  const tester = canonTester(new RuleTester({
+    languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: 'module' },
+    settings: { starci: { hfs: fixtureHfs(undefined) } },
+  }));
+  const filename = at('apps/web/src/modules/api/client.ts');
+  tester.run('no-double-cast', ruleOf('no-double-cast'), {
+    valid: [{ filename, code: 'const id = typeof value === "string" ? value : "";' }],
+    invalid: [{ filename, code: 'const id = value as unknown as string;', errors: [{ messageId: 'double' }] }],
+  });
+  tester.run('no-type-assertion', ruleOf('no-type-assertion'), {
+    valid: [{ filename, code: 'const id = typeof value === "string" ? value : "";' }],
+    invalid: [{ filename, code: 'const id = value as string;', errors: [{ messageId: 'assertion' }] }],
+  });
+  tester.run('no-non-null-assertion', ruleOf('no-non-null-assertion'), {
+    valid: [{ filename, code: 'const id = values[0] ?? "";' }],
+    invalid: [{ filename, code: 'const id = values[0]!;', errors: [{ messageId: 'bang' }] }],
+  });
+  tester.run('no-explicit-any', ruleOf('no-explicit-any'), {
+    valid: [{ filename, code: 'const id: unknown = value;' }],
+    invalid: [{ filename, code: 'const id: any = value;', errors: [{ messageId: 'any' }] }],
+  });
+});

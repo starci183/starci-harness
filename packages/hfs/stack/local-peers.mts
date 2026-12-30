@@ -30,7 +30,7 @@ export interface UnreadPeer { repoRoot: string; why: string }
 /** What the machine's registries hold besides this app: the projects compared, the checkouts that could not be read, the registries read. */
 export interface MachinePeers { peers: PeerBase[]; unread: UnreadPeer[]; registries: string[] }
 
-/** True when `dir` is a harness checkout. This package cannot import the CLI, so this is its copy of cli/src/shared/harness-checkout.ts (src/harness-checkout.spec.mts holds them equal). */
+/** True when `dir` is a harness checkout. This package cannot import the CLI, so this is its copy of cli/src/shared/harness-checkout.ts (stack/harness-checkout.spec.mts holds them equal). */
 export const isHarnessCheckout = (dir: string): boolean => {
   const declaration = path.join(dir, 'hfs.json');
   return fs.existsSync(path.join(dir, 'cli', 'package.json')) && fs.existsSync(declaration) && /"kind"\s*:\s*"runtime"/.test(fs.readFileSync(declaration, 'utf8'));

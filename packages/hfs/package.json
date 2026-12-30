@@ -1,6 +1,6 @@
 {
   "name": "@starci/hfs",
-  "version": "6.18.132",
+  "version": "6.18.133",
   "description": "The StarCi app command implementation for scaffolding, linting, checking and synchronizing one product repository.",
   "type": "module",
   "license": "MIT",
@@ -106,6 +106,8 @@
     "!**/*.cts",
     "templates/**/*.mts",
     "**/*.d.mts",
+    "!scripts/**",
+    "!test/**",
     "README.md",
     "CHANGELOG.md"
   ],
@@ -120,6 +122,6 @@
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint --flag unstable_native_nodejs_ts_config .",
     "prepack": "npm run build",
-    "test": "npm run typecheck && npm run lint && npm run build && node scripts/node-test.mjs \"src/*.spec.mts\""
+    "test": "npm run typecheck && npm run lint && npm run build && node scripts/node-test.mjs \"**/*.spec.mts\""
   }
 }

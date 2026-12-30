@@ -244,7 +244,7 @@ function exceptionFileFindings(file: string, text: string, truths: TruthsRead): 
 }
 
 const FIXTURE_IMPORT = /fixtures\/loosening\//;
-const PACKAGE_SPEC = /^packages\/hfs\/src\/[\w.-]+\.spec\.mjs$/;
+const PACKAGE_SPEC = /^packages\/hfs\/(?:[\w-]+\/)+[\w.-]+\.spec\.mjs$/;
 
 /** The findings of one file. */
 function fileFindings(file: string, text: string, truths: TruthsRead, canon: Canon, withLists: boolean): LooseningFinding[] {
@@ -254,7 +254,7 @@ function fileFindings(file: string, text: string, truths: TruthsRead, canon: Can
   if (isExceptionFile(file)) found.push(...exceptionFileFindings(file, text, truths));
   if (truths.limits?.file === file) found.push(...limitFindings(file, text, truths.limits));
   for (const pin of truths.budgets.filter((entry) => entry.file === file)) found.push(...budgetRecords(text, pin).map((detail) => finding('budget', file, 1, detail)));
-  if (bypassFileKind(file, text) === 'code' && !PACKAGE_SPEC.test(file) && FIXTURE_IMPORT.test(text)) found.push(finding('fixture-misuse', file, 1, 'only a package spec of packages/hfs/src may import the fixtures of the loosening check'));
+  if (bypassFileKind(file, text) === 'code' && !PACKAGE_SPEC.test(file) && FIXTURE_IMPORT.test(text)) found.push(finding('fixture-misuse', file, 1, 'only a spec of packages/hfs may import the fixtures of the loosening check'));
   return found;
 }
 

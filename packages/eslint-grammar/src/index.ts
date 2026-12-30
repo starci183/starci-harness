@@ -7,55 +7,54 @@ import { noted } from "./shared/foreign.ts"
 import type { ESLint, Linter, Rule } from "eslint"
 import tsParser from "@typescript-eslint/parser"
 import { SOURCE_FILES, linterOptions as canonLinterOptions, scopeToPackages } from "./shared/config-scope.ts"
-import { rules as appShellRules } from "./app-shell.ts"
-import { rules as avatarRowUsesGroupRules } from "./avatar-row-uses-group.ts"
-import { rules as brandThemePropsRules } from "./brand-theme-props.ts"
-import { rules as buttonArrowRules } from "./button-arrow.ts"
-import { rules as cardContentRules } from "./card-content.ts"
-import { rules as cardIsObjectRules } from "./card-is-object.ts"
-import { rules as choiceControlsRules } from "./choice-controls.ts"
-import { rules as fragmentRules } from "./fragment.ts"
-import { rules as fragmentReasonFormRules } from "./fragment-reason-form.ts"
-import { rules as drawingRules } from "./drawing.ts"
-import { rules as foldShapeRules } from "./fold-shape.ts"
-import { rules as fieldLabelRules } from "./field-label.ts"
-import { rules as gapProximityRules } from "./gap-proximity.ts"
-import { rules as grammarBoundaryRules } from "./grammar-boundary.ts"
-import { rules as iconRules } from "./icon.ts"
-import { rules as layoutTwoAxisRules } from "./layout-two-axis.ts"
-import { rules as linkLookRules } from "./link-look.ts"
-import { rules as linkPlacementRules } from "./link-placement.ts"
-import { rules as illustrationAssetSlotRules } from "./illustration-asset-slot.ts"
-import { rules as mediaRules } from "./media.ts"
-import { rules as menuEntriesRules } from "./menu-entries.ts"
-import { rules as noHandBuiltLookalikeRules } from "./no-hand-built-lookalike.ts"
-import { rules as noRawScrollRules } from "./no-raw-scroll.ts"
-import { rules as noRawSpacingStyleRules } from "./no-raw-spacing-style.ts"
-import { rules as noRawTypeSizeRules } from "./no-raw-type-size.ts"
-import { rules as oneControlSizeRules } from "./one-control-size.ts"
-import { rules as outlineIconsRules } from "./outline-icons.ts"
-import { rules as pageRules } from "./page.ts"
-import { rules as pageBreadcrumbsRules } from "./page-breadcrumbs.ts"
-import { rules as paneRules } from "./pane.ts"
-import { rules as rowTitleLinkRules } from "./row-title-link.ts"
-import { rules as rowsInCardRules } from "./rows-in-card.ts"
-import { rules as noCardLeadDescriptionRules } from "./no-card-lead-description.ts"
-import { rules as noGrammarInternalsRules } from "./no-grammar-internals.ts"
-import { rules as noComponentReachRules } from "./no-component-reach.ts"
-import { rules as noNestedLabelRules } from "./no-nested-label.ts"
-import { rules as sectionHeadActionRules } from "./section-head-action.ts"
-import { rules as siteTypeRoleRules } from "./site-type-role.ts"
-import { rules as sameLineSizeRules } from "./same-line-size.ts"
-import { rules as surfaceCardRules } from "./surface-card.ts"
-import { rules as surfaceDepthRules } from "./surface-depth.ts"
-import { rules as surfaceInSurfaceRules } from "./surface-in-surface.ts"
-import { rules as typeNestingRules } from "./type-nesting.ts"
-import { rules as tabsRules } from "./tabs.ts"
-import { rules as tableCellTypeRules } from "./table-cell-type.ts"
-import { rules as textRules } from "./text-rules.ts"
-import { rules as tokensRules } from "./tokens.ts"
-import { rules as vendorRules } from "./vendor-boundary.ts"
-import { fragmentContext } from "./shared/fragment.ts"
+import { rules as appShellRules } from "./layout/app-shell.ts"
+import { rules as avatarRowUsesGroupRules } from "./row/avatar-row-uses-group.ts"
+import { rules as brandThemePropsRules } from "./surface/brand-theme-props.ts"
+import { rules as buttonArrowRules } from "./control/button-arrow.ts"
+import { rules as cardContentRules } from "./surface/card-content.ts"
+import { rules as cardIsObjectRules } from "./surface/card-is-object.ts"
+import { rules as choiceControlsRules } from "./control/choice-controls.ts"
+import { rules as fragmentRules } from "./boundary/fragment.ts"
+import { rules as fragmentReasonFormRules } from "./boundary/fragment-reason-form.ts"
+import { rules as drawingRules } from "./art/drawing.ts"
+import { rules as foldShapeRules } from "./surface/fold-shape.ts"
+import { rules as fieldLabelRules } from "./control/field-label.ts"
+import { rules as gapProximityRules } from "./layout/gap-proximity.ts"
+import { rules as grammarBoundaryRules } from "./boundary/grammar-boundary.ts"
+import { rules as iconRules } from "./art/icon.ts"
+import { rules as layoutTwoAxisRules } from "./layout/layout-two-axis.ts"
+import { rules as linkLookRules } from "./control/link-look.ts"
+import { rules as linkPlacementRules } from "./control/link-placement.ts"
+import { rules as illustrationAssetSlotRules } from "./art/illustration-asset-slot.ts"
+import { rules as mediaRules } from "./art/media.ts"
+import { rules as menuEntriesRules } from "./row/menu-entries.ts"
+import { rules as noHandBuiltLookalikeRules } from "./boundary/no-hand-built-lookalike.ts"
+import { rules as noRawScrollRules } from "./layout/no-raw-scroll.ts"
+import { rules as noRawSpacingStyleRules } from "./layout/no-raw-spacing-style.ts"
+import { rules as noRawTypeSizeRules } from "./type/no-raw-type-size.ts"
+import { rules as oneControlSizeRules } from "./control/one-control-size.ts"
+import { rules as outlineIconsRules } from "./art/outline-icons.ts"
+import { rules as pageRules } from "./layout/page.ts"
+import { rules as pageBreadcrumbsRules } from "./layout/page-breadcrumbs.ts"
+import { rules as paneRules } from "./surface/pane.ts"
+import { rules as rowTitleLinkRules } from "./row/row-title-link.ts"
+import { rules as rowsInCardRules } from "./row/rows-in-card.ts"
+import { rules as noCardLeadDescriptionRules } from "./surface/no-card-lead-description.ts"
+import { rules as noGrammarInternalsRules } from "./boundary/no-grammar-internals.ts"
+import { rules as noComponentReachRules } from "./boundary/no-component-reach.ts"
+import { rules as noNestedLabelRules } from "./control/no-nested-label.ts"
+import { rules as sectionHeadActionRules } from "./layout/section-head-action.ts"
+import { rules as siteTypeRoleRules } from "./type/site-type-role.ts"
+import { rules as sameLineSizeRules } from "./row/same-line-size.ts"
+import { rules as surfaceCardRules } from "./surface/surface-card.ts"
+import { rules as surfaceDepthRules } from "./surface/surface-depth.ts"
+import { rules as surfaceInSurfaceRules } from "./surface/surface-in-surface.ts"
+import { rules as typeNestingRules } from "./type/type-nesting.ts"
+import { rules as tabsRules } from "./layout/tabs.ts"
+import { rules as tableCellTypeRules } from "./type/table-cell-type.ts"
+import { rules as textRules } from "./type/text-rules.ts"
+import { rules as tokensRules } from "./surface/tokens.ts"
+import { rules as vendorRules } from "./boundary/vendor-boundary.ts"
 import { why as familyWhy } from "./lib/why.ts"
 
 /** The Grammar families the lint serves. */
@@ -70,20 +69,8 @@ export type GrammarHfsView = {
   readonly slotOf: (file: string) => string | null
 }
 
-/** A rule that leaves the code of a `<Fragment>` region alone (`fragmentContext` of the universal canon). */
-const WRAPPED = new WeakSet<Rule.RuleModule>()
-const exemptFragment = (rule: Rule.RuleModule): Rule.RuleModule => {
-  if (WRAPPED.has(rule)) return rule
-  WRAPPED.add(rule)
-  const create = rule.create
-  rule.create = (context) => create.call(rule, fragmentContext(context))
-  return rule
-}
-
-/** The rules that judge the `<Fragment>` element itself (its reason), the stylesheet a region loads, Grammar internals, component reach, or hand-built Grammar lookalikes inside Fragments, and so are not wrapped. */
-const JUDGES_FRAGMENT_ITSELF: ReadonlySet<string> = new Set(["fragment-has-reason", "fragment-reason-form", "fragment-css-import", "no-grammar-internals", "no-component-reach", "no-hand-built-lookalike", "brand-theme-props"])
-
-const DECLARED: readonly { readonly law: string; readonly rules: Readonly<Record<string, Rule.RuleModule>> }[] = [
+/** Each law with its rules as it publishes them (`lib/leaves-fragments.ts`). */
+const CONTRIBUTIONS: readonly { readonly law: string; readonly rules: Readonly<Record<string, Rule.RuleModule>> }[] = [
   { law: "fragment", rules: fragmentRules },
   { law: "fragment-reason-form", rules: fragmentReasonFormRules },
   { law: "app-shell", rules: appShellRules },
@@ -133,15 +120,6 @@ const DECLARED: readonly { readonly law: string; readonly rules: Readonly<Record
   { law: "tokens", rules: tokensRules },
   { law: "vendor-boundary", rules: vendorRules },
 ]
-
-/**
- * Each law's rules as published: every rule but the two that judge the Fragment element and its stylesheet leaves the code of a `<Fragment>` region alone, and an import whose
- * every use is inside one (`fragment.mjs` of the universal canon). Code outside a region is judged as before.
- */
-const CONTRIBUTIONS: readonly { readonly law: string; readonly rules: Readonly<Record<string, Rule.RuleModule>> }[] = DECLARED.map(({ law, rules }) => ({
-  law,
-  rules: Object.fromEntries(Object.entries(rules).map(([name, rule]): [string, Rule.RuleModule] => [name, JUDGES_FRAGMENT_ITSELF.has(name) ? rule : exemptFragment(rule)])),
-}))
 
 /** Each concrete Grammar law has one gathered owner. */
 export const lawOwners: readonly string[] = CONTRIBUTIONS.map(({ law }) => law)
@@ -220,4 +198,4 @@ export { fragmentInventory, fragmentUsesOf, formatFragmentInventory } from "./li
 export type { FragmentUse } from "./lib/fragment-inventory.ts"
 
 // The Fragment-only library names and the Fragment stylesheet specifier test (the specs and the inventory read them).
-export { fragmentOnlyConcern, isFragmentStylesheet } from "./fragment.ts"
+export { fragmentOnlyConcern, isFragmentStylesheet } from "./boundary/fragment.ts"

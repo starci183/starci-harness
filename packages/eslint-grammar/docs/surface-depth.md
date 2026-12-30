@@ -1,6 +1,6 @@
 # A surface never stands inside another surface
 
-Law module: `surface-depth.ts`. Catalogue: `fe-raised-surface-in-surface` FE_RAISED_SURFACE_IN_SURFACE.
+Law module: `surface/surface-depth.ts`. Catalogue: `fe-raised-surface-in-surface` FE_RAISED_SURFACE_IN_SURFACE.
 
 A `SurfaceCard` inside another `SurfaceCard` is refused: a card never sits in a card. A `Pane`, `Drawer`, `Dialog`, `AlertDialog` or `Popover` may hold an object card, drawn as everywhere: a 1px `--border` edge and no shadow (`contexts/ui/structure/surface/card-edge.yaml`). Development throws the card-in-card refusal from the Grammar itself; this rule is its same-file half and `fe-surface-nesting` closes it across files.
 

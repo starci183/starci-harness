@@ -24,7 +24,7 @@
   "exclude": [
     "node_modules",
     "templates",
-    "src/fixtures",
+    "test/fixtures",
     "**/*.d.mts",
     "**/*.d.cts"
   ],

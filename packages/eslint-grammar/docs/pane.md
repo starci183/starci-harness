@@ -1,6 +1,6 @@
 # A pane grid holds panes, a pane holds sections
 
-Law module: `pane.ts`. Catalogue: `fe-pane-grid-child-not-pane` FE_PANE_GRID_CHILD_NOT_PANE, `fe-pane-child-not-section` FE_PANE_CHILD_NOT_SECTION, `fe-pane-section-padding` FE_PANE_SECTION_PADDING,
+Law module: `surface/pane.ts`. Catalogue: `fe-pane-grid-child-not-pane` FE_PANE_GRID_CHILD_NOT_PANE, `fe-pane-child-not-section` FE_PANE_CHILD_NOT_SECTION, `fe-pane-section-padding` FE_PANE_SECTION_PADDING,
 `fe-pane-grid-frame` FE_PANE_GRID_FRAME.
 
 `PaneGrid` places each child by the `area` of a `Pane` element and drops the rest. A `Pane` owns its content inset and

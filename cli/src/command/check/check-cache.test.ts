@@ -8,7 +8,7 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
 import { affectedBy, climbsToRoot, outsideReads } from "../../shared/release/affected.js"
-import { bookOf, ciReuse, closureOf, FORGED, greenRecord, isCachedKind, loadPrimitives, packageSkips, parseVerdict, readTreeFiles, recordFile, trustOf, VERDICT_SCHEMA, verdictOf, verifyTrust, writeRecords } from "../../shared/release/check-cache.js"
+import { bookOf, ciReuse, closureOf, FORGED, greenRecord, isCachedKind, loadPrimitives, packageJob, parseVerdict, readTreeFiles, recordFile, trustOf, VERDICT_SCHEMA, verdictOf, verifyTrust, writeRecords } from "../../shared/release/check-cache.js"
 import type { Verdict, VerifyRun } from "../../shared/release/check-cache.js"
 import { openGateCache, runHarnessGate } from "../../shared/release/harness-gate.js"
 import { fakeBuild, fakeRunner, fullPlan, gateOnce, harnessLike, manifest, scriptsIn } from "../../shared/release/check-cache-fixture.js"
@@ -298,11 +298,12 @@ void test("forged: an edited record is HARNESS_CHECK_CACHE_FORGED and never reus
 
 void test("a package can rerun its typecheck alone, but npm lifecycle hooks require the whole test", () => {
     const scripts = { test: "npm run typecheck && npm run lint && node --test", typecheck: "tsc --noEmit", lint: "eslint ." }
-    assert.deepEqual(packageSkips(scripts, ["test", "lint"]), { skipTest: true, skipLint: true, runTypes: true })
-    assert.deepEqual(packageSkips(scripts, ["test", "types"]), { skipTest: true, skipLint: false, runTypes: false })
-    assert.deepEqual(packageSkips(scripts, []), { skipTest: false, skipLint: true, runTypes: false })
-    assert.equal(packageSkips({ ...scripts, pretest: "node prepare.js" }, ["test", "types", "lint"]).skipTest, false)
-    assert.equal(packageSkips({ ...scripts, posttest: "node report.js" }, ["test", "types", "lint"]).skipTest, false)
+    assert.deepEqual(packageJob(scripts, ["test", "lint"], "npm test"), { test: "", skipLint: true, runTypes: true })
+    assert.deepEqual(packageJob(scripts, ["test", "types"], "npm test"), { test: "", skipLint: false, runTypes: false })
+    assert.deepEqual(packageJob(scripts, [], "npm test"), { test: "npm test", skipLint: true, runTypes: false })
+    assert.deepEqual(packageJob(scripts, [], "node --test a.spec.ts"), { test: "node --test a.spec.ts", skipLint: false, runTypes: true }, "a run of some spec files brings neither along")
+    assert.equal(packageJob({ ...scripts, pretest: "node prepare.js" }, ["test", "types", "lint"], "npm test").test, "npm test")
+    assert.equal(packageJob({ ...scripts, posttest: "node report.js" }, ["test", "types", "lint"], "npm test").test, "npm test")
 })
 
 void test("CI gives the harness job no run only while the CLI's lint is proven too: that job lints the CLI", async () => {

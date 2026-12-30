@@ -1,7 +1,7 @@
 // build-info.mts - when a program's `.tsbuildinfo` may be handed back to `tsc`, and how a new checkout takes one over. TypeScript replays the diagnostics a build info
 // holds for every file it does not judge again, and TypeScript 5.9 does not always see that it must: after a changed `module`, `moduleDetection`, `isolatedModules`
 // or `isolatedDeclarations`, and after a file that declared something global stops doing so (`declare global` removed, a script turned module), it replays "no
-// errors" where a run from nothing finds some (src/check-cache-types-build-info.spec.mts plays each). So a build info is kept only while
+// errors" where a run from nothing finds some (cache/check-cache-types-build-info.heavy.spec.mts plays each). So a build info is kept only while
 //   - the program's effective settings are those it was made under (the resolved compiler options, the content of the TypeScript install and the files the program takes), and
 //   - every file it names as affecting the global scope still has the content, and the `package.json` type, it had then.
 // Anything that cannot be read discards it: a run from nothing is always right.

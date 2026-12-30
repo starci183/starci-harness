@@ -1,0 +1,656 @@
+# The table of pins the specs run against (test/helpers/spec-pins.mts): the canon's own, but with every @starci package at 1.0.0, a number no release moves.
+# canon-pins.spec.mts holds the two together: a row or a version of another package that changes there is changed here with it.
+schema: starci/canon-pins
+pins:
+  '@starci/common':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: both
+  '@starci/heroicons':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: fe
+  '@starci/event-stream':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: fe
+  '@starci/next-data':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: fe
+  '@starci/grammar':
+    version: 1.0.0
+    range: '~1.0.0'
+    group: starci
+    install: registry
+    side: fe
+  '@starci/next-i18n':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: fe
+  '@starci/eslint-canon-be':
+    version: 1.0.0
+    range: '~1.0.0'
+    group: starci
+    install: registry
+    side: be
+  '@starci/eslint-canon-fe':
+    version: 1.0.0
+    range: '~1.0.0'
+    group: starci
+    install: registry
+    side: fe
+  '@starci/eslint-grammar':
+    version: 1.0.0
+    range: '~1.0.0'
+    group: starci
+    install: registry
+    side: fe
+  '@starci/stylelint-canon':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: fe
+  '@starci/tsconfig':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: both
+  '@starci/prettier-config':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: both
+  '@starci/jest-preset':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: be
+  '@starci/test-world':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: be
+  '@starci/ai-router':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: be
+  '@starci/nest-kit':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: be
+  '@starci/auth':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: both
+  '@starci/object-storage':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: be
+  '@starci/mail':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: be
+  '@starci/seed':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: both
+  '@starci/gallery':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: fe
+  '@starci/monitor':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: both
+  '@starci/bus':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: be
+  '@starci/jobs':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: be
+  '@starci/execa':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: be
+  '@starci/vendor-crypto':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: be
+  '@starci/steps':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: be
+  '@starci/hfs':
+    version: 1.0.0
+    group: starci
+    install: registry
+    side: both
+  typescript:
+    version: 5.9.3
+    group: tooling
+    side: both
+  turbo:
+    version: 2.11.6
+    group: tooling
+    side: fe
+  prettier:
+    version: 3.9.6
+    group: tooling
+    side: both
+  stylelint:
+    version: 17.15.0
+    group: tooling
+    side: fe
+  postcss-value-parser:
+    version: 4.2.0
+    group: tooling
+    side: fe
+  eslint:
+    version: 10.17.0
+    group: tooling
+    side: both
+  eslint-plugin-react-hooks:
+    version: 7.1.1
+    group: tooling
+    side: fe
+  '@types/node':
+    version: 22.20.4
+    group: tooling
+    side: both
+  '@types/express':
+    version: 4.17.25
+    group: tooling
+    side: be
+  '@types/react':
+    version: 19.3.0
+    group: tooling
+    side: fe
+  '@types/react-dom':
+    version: 19.3.0
+    group: tooling
+    side: fe
+  husky:
+    version: 9.1.7
+    group: tooling
+    side: both
+  ts-node-dev:
+    version: 2.0.0
+    group: tooling
+    side: be
+  tsc-alias:
+    version: 1.9.7
+    group: tooling
+    side: be
+  tsconfig-paths:
+    version: 4.2.0
+    group: tooling
+    side: be
+  jest:
+    version: 29.7.0
+    group: test
+    side: be
+  ts-jest:
+    version: 29.4.12
+    group: test
+    side: be
+  '@types/jest':
+    version: 29.5.14
+    group: test
+    side: be
+  next:
+    version: 16.4.5
+    group: framework
+    side: fe
+  react:
+    version: 19.2.3
+    group: framework
+    side: fe
+  react-dom:
+    version: 19.2.3
+    group: framework
+    side: fe
+  nest-commander:
+    version: 3.21.0
+    group: framework
+    side: be
+  '@nestjs/core':
+    version: 11.2.5
+    group: framework
+    side: be
+  '@nestjs/common':
+    version: 11.2.5
+    group: framework
+    side: be
+  '@nestjs/platform-express':
+    version: 11.2.7
+    group: framework
+    side: be
+  '@nestjs/testing':
+    version: 11.2.5
+    group: framework
+    side: be
+  '@nestjs/terminus':
+    version: 11.1.1
+    group: framework
+    side: be
+  '@langchain/core':
+    version: 1.3.5
+    group: framework
+    side: be
+  '@langchain/openai':
+    version: 1.8.2
+    group: framework
+    side: be
+  openai:
+    version: 7.62.0
+    group: framework
+    side: be
+  '@anthropic-ai/sdk':
+    version: 1.12.0
+    group: framework
+    side: be
+  '@nestjs/cqrs':
+    version: 11.0.3
+    group: framework
+    side: be
+  '@nestjs/typeorm':
+    version: 11.0.3
+    group: framework
+    side: be
+  typeorm:
+    version: 0.3.31
+    group: framework
+    side: be
+  pg:
+    version: 8.23.1
+    group: framework
+    side: be
+  bullmq:
+    version: 6.9.0
+    group: framework
+    side: be
+  nats:
+    version: 2.29.3
+    group: framework
+    side: be
+  reflect-metadata:
+    version: 0.2.2
+    group: framework
+    side: be
+  rxjs:
+    version: 7.8.2
+    group: framework
+    side: be
+  tslib:
+    version: 2.9.1
+    group: framework
+    side: be
+  server-only:
+    version: 0.0.1
+    group: framework
+    side: fe
+  next-intl:
+    version: 4.13.6
+    group: framework
+    side: fe
+  graphql:
+    version: 16.14.2
+    group: framework
+    side: both
+  supertest:
+    version: 7.3.0
+    group: tooling
+    side: be
+  '@xyflow/react':
+    version: 12.11.6
+    group: ui
+    side: fe
+  elkjs:
+    version: 0.12.0
+    group: ui
+    side: fe
+  d3-force:
+    version: 3.0.0
+    group: ui
+    side: fe
+  unified:
+    version: 11.0.5
+    group: ui
+    side: fe
+  remark-parse:
+    version: 11.0.0
+    group: ui
+    side: fe
+  mdast-util-directive:
+    version: 3.2.0
+    group: ui
+    side: fe
+  shiki:
+    version: 4.6.0
+    group: ui
+    side: fe
+  beautiful-mermaid:
+    version: 1.1.3
+    group: ui
+    side: fe
+  react-aria-components:
+    version: 1.23.0
+    group: ui
+    side: fe
+  '@heroui/react':
+    version: 3.2.9
+    group: ui
+    side: fe
+  '@heroui/styles':
+    version: 3.2.9
+    group: ui
+    side: fe
+  tailwindcss:
+    version: 4.3.3
+    group: ui
+    side: fe
+  '@tailwindcss/postcss':
+    version: 4.3.3
+    group: ui
+    side: fe
+  '@apollo/client':
+    version: 4.1.6
+    group: framework
+    side: fe
+  graphql-ws:
+    version: 6.2.1
+    group: framework
+    side: both
+  '@graphql-codegen/cli':
+    version: 7.4.6
+    group: tooling
+    side: fe
+  '@graphql-codegen/client-preset':
+    version: 6.2.3
+    group: tooling
+    side: fe
+  axios:
+    version: 1.23.0
+    group: framework
+    side: fe
+  swr:
+    version: 2.4.2
+    group: framework
+    side: fe
+  react-hook-form:
+    version: 7.77.0
+    group: framework
+    side: fe
+  '@hookform/resolvers':
+    version: 5.4.0
+    group: framework
+    side: fe
+  zod:
+    version: 4.6.7
+    group: framework
+    side: both
+  '@reduxjs/toolkit':
+    version: 2.11.2
+    group: framework
+    side: fe
+  react-redux:
+    version: 9.2.0
+    group: framework
+    side: fe
+  zustand:
+    version: 5.0.12
+    group: framework
+    side: fe
+  socket.io-client:
+    version: 4.8.3
+    group: framework
+    side: both
+  eventemitter2:
+    version: 6.4.9
+    group: framework
+    side: both
+  '@heroicons/react':
+    version: 2.2.0
+    group: ui
+    side: fe
+  next-themes:
+    version: 0.4.6
+    group: ui
+    side: fe
+  framer-motion:
+    version: 12.42.2
+    group: ui
+    side: fe
+  dayjs:
+    version: 1.11.21
+    group: framework
+    side: fe
+  decimal.js:
+    version: 10.6.0
+    group: framework
+    side: fe
+  superjson:
+    version: 2.2.6
+    group: framework
+    side: fe
+  lodash:
+    version: 4.17.23
+    group: framework
+    side: fe
+  usehooks-ts:
+    version: 3.1.1
+    group: framework
+    side: fe
+  recharts:
+    version: 3.8.1
+    group: ui
+    side: fe
+  react-markdown:
+    version: 10.1.0
+    group: ui
+    side: fe
+  remark-gfm:
+    version: 4.0.1
+    group: ui
+    side: fe
+  remark-directive:
+    version: 4.0.0
+    group: ui
+    side: fe
+  react-shiki:
+    version: 0.9.2
+    group: ui
+    side: fe
+  '@monaco-editor/react':
+    version: 4.7.0
+    group: ui
+    side: fe
+  mermaid:
+    version: 11.16.1
+    group: ui
+    side: fe
+  hls.js:
+    version: 1.7.4
+    group: ui
+    side: fe
+  dashjs:
+    version: 5.3.0
+    group: ui
+    side: fe
+  mdast-util-from-markdown:
+    version: 2.1.0
+    group: ui
+    side: fe
+  mdast-util-gfm:
+    version: 3.1.0
+    group: ui
+    side: fe
+  micromark-extension-gfm:
+    version: 3.0.0
+    group: ui
+    side: fe
+  react-dropzone:
+    version: 15.0.0
+    group: ui
+    side: fe
+  '@assistant-ui/react':
+    version: 0.15.38
+    group: ui
+    side: fe
+  '@fingerprintjs/fingerprintjs':
+    version: 5.2.0
+    group: framework
+    side: fe
+  '@nestjs/graphql':
+    version: 13.4.5
+    group: framework
+    side: be
+  '@graphql-tools/utils':
+    version: 12.1.0
+    group: framework
+    side: be
+  multer:
+    version: 2.5.0
+    group: framework
+    side: be
+  ws:
+    version: 8.23.1
+    group: framework
+    side: be
+  '@nestjs/apollo':
+    version: 13.4.5
+    group: framework
+    side: be
+  '@aws-sdk/client-s3':
+    version: 3.1194.0
+    group: framework
+    side: be
+  '@aws-sdk/s3-request-presigner':
+    version: 3.1194.0
+    group: framework
+    side: be
+  nodemailer:
+    version: 10.6.8
+    group: framework
+    side: be
+  '@apollo/server':
+    version: 5.5.1
+    group: framework
+    side: be
+  '@nestjs/websockets':
+    version: 11.2.5
+    group: framework
+    side: be
+  '@nestjs/platform-socket.io':
+    version: 11.2.5
+    group: framework
+    side: be
+  '@nestjs/swagger':
+    version: 11.4.8
+    group: framework
+    side: be
+  socket.io:
+    version: 4.8.3
+    group: framework
+    side: be
+  '@socket.io/postgres-adapter':
+    version: 0.5.0
+    group: framework
+    side: be
+  '@socket.io/redis-adapter':
+    version: 8.3.0
+    group: framework
+    side: be
+  ioredis:
+    version: 5.11.1
+    group: framework
+    side: be
+  '@types/pg':
+    version: 8.23.1
+    group: framework
+    side: be
+  '@as-integrations/express5':
+    version: 1.1.2
+    group: framework
+    side: be
+  undici:
+    version: 6.29.1
+    group: framework
+    side: be
+  winston:
+    version: 3.19.0
+    group: framework
+    side: be
+  winston-loki:
+    version: 6.1.7
+    group: framework
+    side: be
+  '@nestjs/passport':
+    version: 11.0.5
+    group: framework
+    side: be
+  passport:
+    version: 0.7.0
+    group: framework
+    side: be
+  passport-google-oauth20:
+    version: 2.0.0
+    group: framework
+    side: be
+  passport-local:
+    version: 1.0.0
+    group: framework
+    side: be
+  passport-oauth2:
+    version: 1.8.0
+    group: framework
+    side: be
+  bcryptjs:
+    version: 3.0.3
+    group: framework
+    side: be
+  '@types/passport-google-oauth20':
+    version: 2.0.17
+    group: framework
+    side: be
+  '@types/passport-local':
+    version: 1.0.38
+    group: framework
+    side: be
+  '@types/passport-oauth2':
+    version: 1.8.0
+    group: framework
+    side: be
+  jose:
+    version: 6.2.12
+    group: framework
+    side: be
+  class-transformer:
+    version: 0.5.1
+    group: framework
+    side: be
+  class-validator:
+    version: 0.15.1
+    group: framework
+    side: be

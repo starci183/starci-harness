@@ -837,12 +837,17 @@ export const ciPackageSteps = (scripts: Readonly<Record<string, string>>): Cache
     ]
 }
 
-/** The package job always builds. It runs missing checks separately when the rest of the test is proven. */
-export const packageSkips = (scripts: Readonly<Record<string, string>>, steps: readonly CacheStep[]): { skipLint: boolean; skipTest: boolean; runTypes: boolean } => {
+/**
+ * What the package job runs besides its build, which it always makes: `test` is the command of its specs, empty when a record proves them all. `npm test` brings the typecheck and the
+ * lint of its script along; any other command, and none, leaves them to a step of their own, each run unless it is proven.
+ */
+export const packageJob = (scripts: Readonly<Record<string, string>>, steps: readonly CacheStep[], specs: string): { test: string; skipLint: boolean; runTypes: boolean } => {
     const split = splitTest(scripts)
     const skipTest = split !== undefined && scripts.pretest === undefined && scripts.posttest === undefined
         && (split.rest === "" || steps.includes("test"))
-    return { skipLint: steps.includes("lint") || (!skipTest && split?.lint === true), skipTest, runTypes: skipTest && split.typecheck && !steps.includes("types") }
+    const test = skipTest ? "" : specs
+    const isWhole = test === "npm test"
+    return { test, skipLint: steps.includes("lint") || (isWhole && split?.lint === true), runTypes: !isWhole && split?.typecheck === true && !steps.includes("types") }
 }
 
 /** The cached steps of the harness job. */
@@ -851,6 +856,8 @@ const CI_HARNESS_STEPS: readonly CacheStep[] = ["build", "types", "lint", "test"
 /** What CI may reuse: the packages of the plan, and the CLI's job, whose every step has a green record at the trusted base; and the forged records of the commit. */
 export interface CiReuse {
     readonly steps: Readonly<Record<string, readonly CacheStep[]>>
+    /** The spec files that must run, by package, where the records prove the others of its test step. */
+    readonly moved: Readonly<Record<string, readonly string[]>>
     readonly reused: readonly string[]
     readonly harness: boolean
     readonly forged: readonly CacheFinding[]
@@ -875,13 +882,15 @@ export const ciReuse = async (root: string, base: string, graph: readonly GraphN
         if (ok) judge?.built(node)
         return ok
     }
+    const moved: Record<string, readonly string[]> = {}
     const stands = async (dir: string, step: CacheStep): Promise<boolean> => {
         const asked = { dir, step, specs: step === "test" ? specsOf(dir, scriptsOf(dir), judge?.tree ?? { ids: new Map() }) : undefined }
         for (let answer = judge?.answer(asked); answer !== undefined; answer = judge?.answer(asked)) {
+            if (answer.state === "moved" && step === "test" && !answer.units.includes("")) moved[dir] = answer.units
             if (answer.state !== "ask") return answer.state === "stands"
-            // A package whose own build must be made to judge it has moved: its job makes it.
+            // A package whose own build must be made to judge it has moved: its job makes it. Only the spec files, which are judged one by one, are worth making it here.
             const missing = answer.nodes.filter((node) => prepared.get(node) !== true)
-            if (missing.length === 0 || missing.includes(dir)) return false
+            if (missing.length === 0 || (missing.includes(dir) && !Array.isArray(asked.specs))) return false
             for (const node of missing) if (!(await built(node))) return false
         }
         return false
@@ -902,5 +911,5 @@ export const ciReuse = async (root: string, base: string, graph: readonly GraphN
         if (all && scripts.pretest === undefined && scripts.posttest === undefined) reused.push(dir)
     })
     const harness = await stand("cli", CI_HARNESS_STEPS)
-    return { reused, harness, steps, forged: own.forged }
+    return { reused, harness, steps, moved, forged: own.forged }
 }

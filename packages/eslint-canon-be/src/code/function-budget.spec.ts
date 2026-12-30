@@ -1,0 +1,113 @@
+// proves: HFS_FUNCTION_BUDGET
+import assert from "node:assert/strict"
+import test from "node:test"
+import { TSESLint } from "@typescript-eslint/utils"
+import tsParser from "@typescript-eslint/parser"
+import { appDeclaration } from "../../fixtures/app.ts"
+import { TYPED_ROOT } from "../../fixtures/typed/tester.ts"
+import { hfsFromDeclaration } from "../lib/hfs.ts"
+import { functionLineBudget, recommended, rules } from "./function-budget.ts"
+import { canonRuleTester } from "../../fixtures/rule-tester.ts"
+
+/** A real declared app view; the common parameter is supplied until C08 updates the manifest. */
+const fixtureHfs = (max = 80) => {
+    // the connection carries a provider, a field the fixture's declared connection shape does not list
+    const core = { name: "core", envPrefix: "CORE_DB", owner: "core", isolation: "schema", provider: "postgres" }
+    const declaration = appDeclaration("be", {
+        apps: [{ name: "core", kind: "api" }],
+        connections: [core],
+    })
+    const hfs = hfsFromDeclaration({ ...declaration }, TYPED_ROOT)
+    return { ...hfs, ruleParams: { ...hfs.ruleParams, functionLines: max } }
+}
+
+/** Exactly `count` physical body lines, with comments and blanks making up the interior. */
+const body = (count: number, newline = "\n") => ["{", ...Array.from({ length: count - 2 }, (_, index) => index % 2 === 0 ? "// counted comment" : ""), "}"].join(newline)
+const expression = (count: number) => ["[", ...Array(count - 2).fill("1,"), "]"].join("\n")
+const error = (lines: number, max = 80) => ({ messageId: "lines", data: { lines, max } })
+const fields = Array.from({ length: 81 }, (_, i) => `field${i}: row.field${i},`).join("\n")
+const languageOptions = { parser: tsParser, ecmaVersion: 2022, sourceType: "module" } as const
+
+test(`be: HFS_FUNCTION_BUDGET accepts 80 body lines and refuses 81 across function forms`, () => {
+      const hfs = fixtureHfs()
+      const tester = canonRuleTester({ languageOptions, settings: { starci: { hfs } } })
+      tester.run("function-line-budget", functionLineBudget, {
+          valid: [
+              { code: `const project = row => ({\n${fields}\n})` },
+              { code: `function project(row) { return {\n${fields}\n} }` },
+              { code: `function work() ${body(80)}` },
+              { code: `const work = function () ${body(80)}` },
+              { code: `const work = () => ${body(80)}` },
+              { code: `class Worker { work() ${body(80)} }` },
+              { code: `const worker = { work() ${body(80)} }` },
+              { code: `const work = () => ${expression(80)}` },
+              { code: `const work = () => (\n${expression(78)}\n)` },
+              { code: `function outer() {\nfunction inner() ${body(78)}\n}` },
+              { code: `function work(\n${Array.from({ length: 90 }, (_, index) => `p${index}: number`).join(",\n")}\n) {}` },
+              { code: `${Array(100).fill("// outside the body").join("\n")}\nfunction work() {}` },
+              { code: Array.from({ length: 90 }, (_, index) => `function work${index}() {}`).join("\n") },
+              { code: "declare function work(): void; interface Worker { work(): void }" },
+          ],
+          invalid: [
+              { code: `const project = row => ({\n${fields}\nvalue: run(row)\n})`, errors: [error(84)] },
+              { code: `function work() ${body(81)}`, errors: [error(81)] },
+              { code: `const work = function () ${body(81)}`, errors: [error(81)] },
+              { code: `const work = () => ${body(81)}`, errors: [error(81)] },
+              { code: `class Worker { work() ${body(81)} }`, errors: [error(81)] },
+              { code: `class Worker { constructor() ${body(81)} }`, errors: [error(81)] },
+              { code: `class Worker { get value() ${body(81)} }`, errors: [error(81)] },
+              { code: `class Worker { set value(value: number) ${body(81)} }`, errors: [error(81)] },
+              { code: `const worker = { work() ${body(81)} }`, errors: [error(81)] },
+              { code: `function* work() ${body(81)}`, errors: [error(81)] },
+              { code: `const work = async () => ${body(81)}`, errors: [error(81)] },
+              { code: `const work = () => ${expression(81)}`, errors: [error(81)] },
+              { code: `const work = () => (\n${expression(79)}\n)`, errors: [error(81)] },
+              { code: `const work = () => (\n${Array(79).fill("// counted comment").join("\n")}\n1)`, errors: [error(81)] },
+              { code: `function work() ${body(81, "\r\n")}\r\n`, errors: [error(81)] },
+              { code: `function outer() {\nconst inner = () => ${body(81)}\n}`, errors: [error(83), error(81)] },
+              { filename: "work.spec.ts", code: `function work() ${body(81)}`, errors: [error(81)] },
+          ],
+      })
+  })
+
+  test(`be: HFS_FUNCTION_BUDGET reads the common functionLines parameter`, () => {
+    assert.doesNotThrow(() => {
+        const tester = canonRuleTester({ languageOptions, settings: { starci: { hfs: fixtureHfs(3) } } })
+        tester.run("function-line-budget", functionLineBudget, {
+            valid: [{ code: `function work() ${body(3)}` }],
+            invalid: [{ code: `function work() ${body(4)}`, errors: [error(4, 3)] }],
+        })
+    })
+  })
+
+  test(`be: the rule is published and activates HFS_FUNCTION_BUDGET at error`, () => {
+      assert.deepEqual(Object.keys(rules), ["function-line-budget"])
+      assert.equal(rules["function-line-budget"], functionLineBudget)
+      assert.equal(recommended["starci-be/function-line-budget"], "error")
+      // typescript-eslint's Linter is ESLint's own class under the types that accept a canon rule
+      const linter = new TSESLint.Linter()
+      const messages = linter.verify(`function work() ${body(81)}`, [{
+          languageOptions,
+          settings: { starci: { hfs: fixtureHfs() } },
+          plugins: { "starci-be": { rules } },
+          rules: { "starci-be/function-line-budget": recommended["starci-be/function-line-budget"] },
+      }])
+      assert.equal(messages.length, 1)
+      const [message] = messages
+      assert.ok(message)
+      assert.equal(message.ruleId, "starci-be/function-line-budget")
+      assert.match(message.message, /HFS_FUNCTION_BUDGET/)
+  })
+
+test("be: the cap of 80 lines holds when the manifest sets no functionLines", () => {
+  assert.doesNotThrow(() => {
+      const full = fixtureHfs()
+      const { functionLines: _cap, ...ruleParams } = full.ruleParams
+      const hfs = { ...full, ruleParams }
+      const tester = canonRuleTester({ languageOptions, settings: { starci: { hfs } } })
+      tester.run("function-line-budget", functionLineBudget, {
+          valid: [{ code: `function work() ${body(80)}` }],
+          invalid: [{ code: `function work() ${body(81)}`, errors: [error(81)] }],
+      })
+  })
+})

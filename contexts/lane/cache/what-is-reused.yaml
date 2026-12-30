@@ -12,5 +12,5 @@ rows:
   - { when: "a tool a gate runs on is raised (TypeScript, ESLint, parsers, Jest, Prettier, the Node major)", then: the whole gate that runs on it }
   - when: "it reads what lies outside the tree (audit, a Sonar server, live reads)"
     then: never
-held: ["`packages/hfs/cache/declarations.mts`", "`packages/hfs/cache/`", "`check-cache-determinism.spec.mts`"]
+held: ["`packages/hfs/cache/declarations.mts`", "`packages/hfs/cache/`", "`check-cache-determinism.heavy.spec.mts`"]
 see: [lane/cache/invalidated-by, lane/cache/machine-local]

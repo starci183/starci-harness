@@ -29,6 +29,21 @@ The package is TypeScript: `src/**/*.ts` builds to `dist/` (`npm run build`), th
 the `lib/*` readers are the built files, `npm run typecheck` holds the source and specs strict, and
 `npm test` runs the specs on the source. The bundled `runtime/` is read through the package import
 `#runtime/*`.
+
+`src/` is laid out by what a law is for, each spec beside the code it guards; `index.ts` and the specs of the gathered plugin
+and its configs stand at the root.
+
+| Folder | Holds |
+| --- | --- |
+| `boundary/` | client and server edges, module directives, env access, Next.js conventions, renderer and presentational splits |
+| `boundary/project-graph/` | the rules that read the project graph, and their specs |
+| `code/` | source form: naming, comments, types, imports, size budgets, hygiene, Sonar parity |
+| `data/` | transport, SWR and loading state |
+| `i18n/` | translated copy and the served locale |
+| `ui/` | how components are drawn: props and slots, shapes, controls, surfaces, spacing, type and tokens |
+| `lib/` | what the laws share: AST and type readers, scope, config, declared cross-file inputs |
+| `types/` | type declarations of the bundled `runtime/` imports |
+
 The `docs/` directory carries the detailed behavior of the documented laws. `why` supplies
 failure codes and English guidance for the catalogued rules.
 

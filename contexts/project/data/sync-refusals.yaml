@@ -7,4 +7,4 @@ rows:
   - { when: "`DATA_SYNC_UNREACHABLE`", then: "a deployed environment is reached from its own host; a developer machine syncs dev compose only" }
   - { when: "a different sealing key held by the target", then: "a typed refusal, never a re-seal by guess" }
 why: Refusals exit 2 in a dry run too; no value, store error text or identity reaches output.
-held: [packages/hfs/src/data-verb.spec.mts]
+held: [packages/hfs/data/data-verb.spec.mts]

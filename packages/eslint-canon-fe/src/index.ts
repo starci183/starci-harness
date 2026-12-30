@@ -12,54 +12,53 @@ import { extEslintConfigs } from "@starci/hfs/runtime/scripts/lib/project-ext.mj
 import { createRequire } from "node:module"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
-import { recommended as brandValuesRecommended, rules as brandValuesRules } from "./brand-values.ts"
-import { recommended as typeScaleRecommended, rules as typeScaleRules } from "./type-scale.ts"
-import { recommended as buttonIntentRecommended, rules as buttonIntentRules } from "./button-intent.ts"
-import { recommended as controlHeightRecommended, rules as controlHeightRules } from "./control-height.ts"
-import { exemptFragmentRules } from "./lib/fragment.ts"
-import { recommended as clientBoundaryRecommended, rules as clientBoundaryRules } from "./client-boundary.ts"
-import { recommended as commentsRecommended, rules as commentsRules } from "./comments.ts"
-import { recommended as classNamesRecommended, rules as classNamesRules } from "./class-names.ts"
-import { recommended as envOwnerRecommended, rules as envOwnerRules } from "./env-owner.ts"
-import { recommended as fileLayoutRecommended, rules as fileLayoutRules } from "./file-layout.ts"
-import { recommended as formattingRecommended, rules as formattingRules } from "./formatting.ts"
-import { recommended as grammarShimRecommended, rules as grammarShimRules } from "./grammar-shim.ts"
-import { recommended as swrFamilyRecommended, rules as swrFamilyRules } from "./swr-family.ts"
-import { recommended as hygieneRecommended, rules as hygieneRules } from "./hygiene.ts"
-import { recommended as landmarkRecommended, rules as landmarkRules } from "./landmark.ts"
-import { recommended as listsRecommended, rules as listsRules } from "./lists.ts"
-import { recommended as loadingRecommended, rules as loadingRules } from "./loading.ts"
-import { recommended as directiveFirstRecommended, rules as directiveFirstRules } from "./directive-first.ts"
-import { recommended as importsFirstRecommended, rules as importsFirstRules } from "./imports-first.ts"
-import { recommended as rendererPurityRecommended, rules as rendererPurityRules } from "./renderer-purity.ts"
-import { recommended as explicitSurfaceRecommended, rules as explicitSurfaceRules } from "./explicit-surface.ts"
-import { recommended as skeletonStatesRecommended, rules as skeletonStatesRules } from "./skeleton-states.ts"
-import { recommended as lintEscapeRecommended, rules as lintEscapeRules } from "./lint-escape-hatch.ts"
-import { recommended as namingRecommended, rules as namingRules } from "./naming.ts"
-import { recommended as nativeControlsRecommended, rules as nativeControlsRules } from "./native-controls.ts"
-import { recommended as noAppInlineStyleRecommended, rules as noAppInlineStyleRules } from "./no-app-inline-style.ts"
-import { recommended as nextConventionsRecommended, rules as nextConventionsRules } from "./next-conventions.ts"
-import { recommended as propsRecommended, rules as propsRules } from "./props-and-slots.ts"
-import { recommended as servedLocaleRecommended, rules as servedLocaleRules } from "./served-locale.ts"
-import { recommended as shapeSlotRecommended, rules as shapeSlotRules } from "./shape-slot.ts"
-import { recommended as drawingRecommended, rules as drawingRules } from "./drawing.ts"
-import { recommended as sizeBudgetRecommended, rules as sizeBudgetRules } from "./size-and-state-budget.ts"
-import { recommended as sizeGrowthRecommended, rules as sizeGrowthRules } from "./size-growth.ts"
-import { recommended as surfaceRulesRecommended, rules as surfaceRules } from "./surface-rules.ts"
-import { recommended as splitRecommended, rules as splitRules } from "./the-split.ts"
-import { recommended as tokensRecommended, rules as tokensRules } from "./tokens.ts"
-import { recommended as transportRecommended, rules as transportRules } from "./transport.ts"
-import { recommended as translationRecommended, rules as translationRules } from "./translation.ts"
-import { recommended as typeSafetyRecommended, rules as typeSafetyRules } from "./type-safety.ts"
-import { recommended as projectGraphRecommended, rules as projectGraphRules } from "./project-graph.ts"
-import { recommended as sonarParityRecommended, rules as sonarParityRules } from "./sonar-parity.ts"
-import { recommended as spacingRecommended, rules as spacingRules } from "./spacing.ts"
+import { recommended as brandValuesRecommended, rules as brandValuesRules } from "./ui/brand-values.ts"
+import { recommended as typeScaleRecommended, rules as typeScaleRules } from "./ui/type-scale.ts"
+import { recommended as buttonIntentRecommended, rules as buttonIntentRules } from "./ui/button-intent.ts"
+import { recommended as controlHeightRecommended, rules as controlHeightRules } from "./ui/control-height.ts"
+import { recommended as clientBoundaryRecommended, rules as clientBoundaryRules } from "./boundary/client-boundary.ts"
+import { recommended as commentsRecommended, rules as commentsRules } from "./code/comments.ts"
+import { recommended as classNamesRecommended, rules as classNamesRules } from "./ui/class-names.ts"
+import { recommended as envOwnerRecommended, rules as envOwnerRules } from "./boundary/env-owner.ts"
+import { recommended as fileLayoutRecommended, rules as fileLayoutRules } from "./boundary/file-layout.ts"
+import { recommended as formattingRecommended, rules as formattingRules } from "./i18n/formatting.ts"
+import { recommended as grammarShimRecommended, rules as grammarShimRules } from "./ui/grammar-shim.ts"
+import { recommended as swrFamilyRecommended, rules as swrFamilyRules } from "./data/swr-family.ts"
+import { recommended as hygieneRecommended, rules as hygieneRules } from "./code/hygiene.ts"
+import { recommended as landmarkRecommended, rules as landmarkRules } from "./ui/landmark.ts"
+import { recommended as listsRecommended, rules as listsRules } from "./ui/lists.ts"
+import { recommended as loadingRecommended, rules as loadingRules } from "./data/loading.ts"
+import { recommended as directiveFirstRecommended, rules as directiveFirstRules } from "./boundary/directive-first.ts"
+import { recommended as importsFirstRecommended, rules as importsFirstRules } from "./code/imports-first.ts"
+import { recommended as rendererPurityRecommended, rules as rendererPurityRules } from "./boundary/renderer-purity.ts"
+import { recommended as explicitSurfaceRecommended, rules as explicitSurfaceRules } from "./code/explicit-surface.ts"
+import { recommended as skeletonStatesRecommended, rules as skeletonStatesRules } from "./ui/skeleton-states.ts"
+import { recommended as lintEscapeRecommended, rules as lintEscapeRules } from "./code/lint-escape-hatch.ts"
+import { recommended as namingRecommended, rules as namingRules } from "./code/naming.ts"
+import { recommended as nativeControlsRecommended, rules as nativeControlsRules } from "./ui/native-controls.ts"
+import { recommended as noAppInlineStyleRecommended, rules as noAppInlineStyleRules } from "./ui/no-app-inline-style.ts"
+import { recommended as nextConventionsRecommended, rules as nextConventionsRules } from "./boundary/next-conventions.ts"
+import { recommended as propsRecommended, rules as propsRules } from "./ui/props-and-slots.ts"
+import { recommended as servedLocaleRecommended, rules as servedLocaleRules } from "./i18n/served-locale.ts"
+import { recommended as shapeSlotRecommended, rules as shapeSlotRules } from "./ui/shape-slot.ts"
+import { recommended as drawingRecommended, rules as drawingRules } from "./ui/drawing.ts"
+import { recommended as sizeBudgetRecommended, rules as sizeBudgetRules } from "./code/size-and-state-budget.ts"
+import { recommended as sizeGrowthRecommended, rules as sizeGrowthRules } from "./code/size-growth.ts"
+import { recommended as surfaceRulesRecommended, rules as surfaceRules } from "./ui/surface-rules.ts"
+import { recommended as splitRecommended, rules as splitRules } from "./boundary/the-split.ts"
+import { recommended as tokensRecommended, rules as tokensRules } from "./ui/tokens.ts"
+import { recommended as transportRecommended, rules as transportRules } from "./data/transport.ts"
+import { recommended as translationRecommended, rules as translationRules } from "./i18n/translation.ts"
+import { recommended as typeSafetyRecommended, rules as typeSafetyRules } from "./code/type-safety.ts"
+import { recommended as projectGraphRecommended, rules as projectGraphRules } from "./boundary/project-graph/project-graph.ts"
+import { recommended as sonarParityRecommended, rules as sonarParityRules } from "./code/sonar-parity.ts"
+import { recommended as spacingRecommended, rules as spacingRules } from "./ui/spacing.ts"
 import type { ESLint, Linter } from "eslint"
 import { PLAIN_TREE_RULES, buildFeConfig, buildPlainSourceConfig, scopeToPackages, type CanonPlugin, type SonarPlugins } from "./lib/config.ts"
 import type { Rule, Rules } from "./lib/rule.ts"
 import { why } from "./lib/why.ts"
-import { recommended as uiRulingsRecommended, rules as uiRulingsRules } from "./ui-rulings.ts"
-import { recommended as functionBudgetRecommended, rules as functionBudgetRules } from "./function-budget.ts"
+import { recommended as uiRulingsRecommended, rules as uiRulingsRules } from "./ui/ui-rulings.ts"
+import { recommended as functionBudgetRecommended, rules as functionBudgetRules } from "./code/function-budget.ts"
 
 /** One law's rules and the level it asks for each; the views are replaced when a later law takes a rule over. */
 interface Contribution {
@@ -76,52 +75,52 @@ interface RuleDeclaration {
 
 /** Each law's contribution, kept separate so a duplicate name is detectable rather than silent. */
 const CONTRIBUTIONS: Contribution[] = [
-  { law: "ui-rulings", rules: exemptFragmentRules(uiRulingsRules), recommended: uiRulingsRecommended },
+  { law: "ui-rulings", rules: uiRulingsRules, recommended: uiRulingsRecommended },
     { law: "project-graph", rules: projectGraphRules, recommended: projectGraphRecommended },
-  { law: "brand-values", rules: exemptFragmentRules(brandValuesRules), recommended: brandValuesRecommended },
-  { law: "type-scale", rules: exemptFragmentRules(typeScaleRules), recommended: typeScaleRecommended },
-  { law: "button-intent", rules: exemptFragmentRules(buttonIntentRules), recommended: buttonIntentRecommended },
-  { law: "control-height", rules: exemptFragmentRules(controlHeightRules), recommended: controlHeightRecommended },
+  { law: "brand-values", rules: brandValuesRules, recommended: brandValuesRecommended },
+  { law: "type-scale", rules: typeScaleRules, recommended: typeScaleRecommended },
+  { law: "button-intent", rules: buttonIntentRules, recommended: buttonIntentRecommended },
+  { law: "control-height", rules: controlHeightRules, recommended: controlHeightRecommended },
   { law: "client-boundary", rules: clientBoundaryRules, recommended: clientBoundaryRecommended },
   { law: "comments", rules: commentsRules, recommended: commentsRecommended },
   {
     law: "class-names",
-    rules: exemptFragmentRules(classNamesRules),
+    rules: classNamesRules,
     recommended: classNamesRecommended,
   },
   { law: "env-owner", rules: envOwnerRules, recommended: envOwnerRecommended },
   { law: "file-layout", rules: fileLayoutRules, recommended: fileLayoutRecommended },
   { law: "formatting", rules: formattingRules, recommended: formattingRecommended },
-  { law: "grammar-shim", rules: exemptFragmentRules(grammarShimRules), recommended: grammarShimRecommended },
+  { law: "grammar-shim", rules: grammarShimRules, recommended: grammarShimRecommended },
   { law: "swr-family", rules: swrFamilyRules, recommended: swrFamilyRecommended },
   { law: "hygiene", rules: hygieneRules, recommended: hygieneRecommended },
-  { law: "landmark", rules: exemptFragmentRules(landmarkRules), recommended: landmarkRecommended },
-  { law: "lists", rules: exemptFragmentRules(listsRules), recommended: listsRecommended },
-  { law: "loading", rules: exemptFragmentRules(loadingRules), recommended: loadingRecommended },
+  { law: "landmark", rules: landmarkRules, recommended: landmarkRecommended },
+  { law: "lists", rules: listsRules, recommended: listsRecommended },
+  { law: "loading", rules: loadingRules, recommended: loadingRecommended },
   { law: "directive-first", rules: directiveFirstRules, recommended: directiveFirstRecommended },
   { law: "imports-first", rules: importsFirstRules, recommended: importsFirstRecommended },
-  { law: "renderer-purity", rules: exemptFragmentRules(rendererPurityRules), recommended: rendererPurityRecommended },
-  { law: "explicit-surface", rules: exemptFragmentRules(explicitSurfaceRules), recommended: explicitSurfaceRecommended },
-  { law: "skeleton-states", rules: exemptFragmentRules(skeletonStatesRules), recommended: skeletonStatesRecommended },
+  { law: "renderer-purity", rules: rendererPurityRules, recommended: rendererPurityRecommended },
+  { law: "explicit-surface", rules: explicitSurfaceRules, recommended: explicitSurfaceRecommended },
+  { law: "skeleton-states", rules: skeletonStatesRules, recommended: skeletonStatesRecommended },
   { law: "lint-escape-hatch", rules: lintEscapeRules, recommended: lintEscapeRecommended },
   { law: "naming", rules: namingRules, recommended: namingRecommended },
-  { law: "native-controls", rules: exemptFragmentRules(nativeControlsRules), recommended: nativeControlsRecommended },
+  { law: "native-controls", rules: nativeControlsRules, recommended: nativeControlsRecommended },
   { law: "no-app-inline-style", rules: noAppInlineStyleRules, recommended: noAppInlineStyleRecommended },
   { law: "next-conventions", rules: nextConventionsRules, recommended: nextConventionsRecommended },
   { law: "props-and-slots", rules: propsRules, recommended: propsRecommended },
   { law: "served-locale", rules: servedLocaleRules, recommended: servedLocaleRecommended },
   { law: "shape-slot", rules: shapeSlotRules, recommended: shapeSlotRecommended },
-  { law: "drawing", rules: exemptFragmentRules(drawingRules), recommended: drawingRecommended },
+  { law: "drawing", rules: drawingRules, recommended: drawingRecommended },
   { law: "size-and-state-budget", rules: sizeBudgetRules, recommended: sizeBudgetRecommended },
   { law: "size-growth", rules: sizeGrowthRules, recommended: sizeGrowthRecommended },
-  { law: "surface-rules", rules: exemptFragmentRules(surfaceRules), recommended: surfaceRulesRecommended },
+  { law: "surface-rules", rules: surfaceRules, recommended: surfaceRulesRecommended },
   { law: "the-split", rules: splitRules, recommended: splitRecommended },
-  { law: "tokens", rules: exemptFragmentRules(tokensRules), recommended: tokensRecommended },
+  { law: "tokens", rules: tokensRules, recommended: tokensRecommended },
   { law: "translation", rules: translationRules, recommended: translationRecommended },
   { law: "transport", rules: transportRules, recommended: transportRecommended },
   { law: "type-safety", rules: typeSafetyRules, recommended: typeSafetyRecommended },
   { law: "sonar-parity", rules: sonarParityRules, recommended: sonarParityRecommended },
-  { law: "spacing", rules: exemptFragmentRules(spacingRules), recommended: spacingRecommended },
+  { law: "spacing", rules: spacingRules, recommended: spacingRecommended },
 ]
 
 /** Every gathered law. */
@@ -370,5 +369,5 @@ noted(rules)
 // The result cache of `starci app check --gate lint` (contexts/lane/cache/what.yaml) reads these two declarations of the installed canon.
 export { crossFileInputs } from "./lib/cross-file-inputs.ts"
 export type { CrossFileInput } from "./lib/cross-file-inputs.ts"
-export { projectGraph, projectGraphSnapshot } from "./project-graph.ts"
-export type { ProjectGraphFinding, ProjectGraphSnapshot } from "./project-graph.ts"
+export { projectGraph, projectGraphSnapshot } from "./boundary/project-graph/project-graph.ts"
+export type { ProjectGraphFinding, ProjectGraphSnapshot } from "./boundary/project-graph/project-graph.ts"

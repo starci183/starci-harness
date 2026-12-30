@@ -17,7 +17,7 @@
  * file reads checks each rule's real reads against these declarations and the import graph.
  */
 
-import { themeFiles } from "../tokens.ts"
+import { themeFiles } from "./theme-files.ts"
 import type { HfsView } from "../shared/hfs.ts"
 
 /** One input of a rule that the import graph does not carry. */
@@ -54,7 +54,7 @@ export const crossFileInputs: readonly CrossFileInput[] = [
   // the page owner is judged by the blocks it renders as its root (a block that draws the Page, its own sub-blocks and the feature files it imports): a changed block re-judges the owner
   { rule: "route-page-is-one-page", kind: "content", relativeTo: "side", globs: ["**/src/components/{blocks,frames,composites,branches,leaves}/**/*.{ts,tsx}", "**/src/features/**/*.{ts,tsx}"], appliesTo: ["**/src/features/pages/**/*.{ts,tsx}", "**/src/app/**/*.{ts,tsx}"], reader: "lib/page-frame.ts" },
   // the theme an app defines its tokens in: the route slot's globals.css and the brand slot's brand.css
-  { rule: "no-unresolved-token-class", kind: "content", relativeTo: "side", globs: ["**/globals.css", "**/brand.css"], appliesTo: ["**/*.{ts,tsx}"], reader: "tokens.ts",
+  { rule: "no-unresolved-token-class", kind: "content", relativeTo: "side", globs: ["**/globals.css", "**/brand.css"], appliesTo: ["**/*.{ts,tsx}"], reader: "surface/tokens.ts",
     // Static literals, templates and JSX can spell a prefix directly, through an escape, or through an entity.
     targets: themeFiles, mentions: ["max-w-app-", "max-h-", "min-h-", "\\", "&"],
   },

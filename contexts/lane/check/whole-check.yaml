@@ -6,4 +6,4 @@ answer: >-
   CI owns application builds, boot proofs and migration checks on a scratch database.
 why: A green local check establishes code quality. CI must separately prove the app builds and its modules compose.
 see: [lane/check/levels, lane/cache/what, release/train/app-release]
-held: ["`packages/hfs/src/check-one-level.spec.mts`"]
+held: ["`packages/hfs/cache/check-one-level.spec.mts`"]

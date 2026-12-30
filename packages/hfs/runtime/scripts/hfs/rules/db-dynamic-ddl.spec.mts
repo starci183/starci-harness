@@ -1,0 +1,41 @@
+// proves: DB_DYNAMIC_DDL
+// proves: DB_DYNAMIC_DDL
+import test from 'node:test';
+import type { TestContext } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { checkDatabase } from './database.mjs';
+
+const FILE = 'db/migrations/20260101120000_items.sql';
+
+async function judge(t: TestContext, sql: string) {
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-dynamic-ddl-'));
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(repoRoot, 'hfs.json'), JSON.stringify({
+    hfs: 3, kind: 'app', project: 'proof', sides: {
+      be: {
+        apps: [{ name: 'api', kind: 'api' }],
+        connections: [{ name: 'core', envPrefix: 'CORE_DB', owner: 'api', isolation: 'schema', provider: 'postgres' }],
+      },
+      fe: { apps: [{ name: 'web', kind: 'next' }] },
+    },
+  }));
+  fs.mkdirSync(path.join(repoRoot, 'db/migrations'), { recursive: true });
+  fs.writeFileSync(path.join(repoRoot, FILE), sql);
+  return checkDatabase({ repoRoot, files: [FILE], git: () => ({ ok: false, stdout: '' }) });
+}
+
+test(`DB_DYNAMIC_DDL@ rejects CREATE TABLE hidden behind EXECUTE`, async (t) => {
+  const findings = await judge(t, "do $$ begin execute 'create table public.items (id uuid)'; end $$;");
+  assert.deepEqual(findings.map(({ code }) => code), ['DB_DYNAMIC_DDL']);
+  assert.equal(findings[0]!.path, FILE);
+  assert.match(findings[0]!.query as string, /create table public.items/);
+  assert.match(findings[0]!.message as string, /builds DDL dynamically/);
+});
+
+test(`DB_DYNAMIC_DDL@ accepts the same table as inspectable static DDL`, async (t) => {
+  const sql = 'create table public.items (id uuid primary key);\nalter table public.items enable row level security;';
+  assert.deepEqual(await judge(t, sql), []);
+});
