@@ -17,7 +17,7 @@
  * file reads checks each rule's real reads against these declarations and the import graph.
  */
 
-import { themeFiles } from "../surface/tokens.ts"
+import { themeFiles } from "./theme-files.ts"
 import type { HfsView } from "../shared/hfs.ts"
 
 /** One input of a rule that the import graph does not carry. */

@@ -4,7 +4,7 @@ import { join } from "node:path"
 import type { Rule } from "eslint"
 import { classTextVisitors } from "../shared/class-text.ts"
 import { hfsOf } from "../shared/hfs.ts"
-import type { HfsView } from "../shared/hfs.ts"
+import { themeFiles } from "../lib/theme-files.ts"
 import { isProductSource } from "../shared/scope.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Node, ReaderContext } from "../lib/types.ts"
@@ -57,30 +57,8 @@ const TOKEN_CLASS_FAMILIES: readonly { readonly pattern: RegExp; readonly variab
   { pattern: /^min-h-([a-z][a-z0-9-]*)$/, variable: (name) => `--min-height-${name}` },
 ]
 
-/**
- * The stylesheets an app declares its theme in: the route slot's `globals.css` (`fe.route`, named by its `allows`) and the brand slot's
- * `brand.css` (`fe.modules.brand`), both with `<app>` filled from the linted file's slot. Null when the file belongs to no app
- * (a shared package has no theme of its own).
- */
 /** Every theme read once per lint run. */
 const themeCache = new Map<string, string | null>()
-
-/** The path template of a slot the manifest must declare. */
-const slotPath = (hfs: HfsView, id: string): string => {
-  const slot = hfs.slot(id)
-  if (slot === null) throw new Error(`The slot manifest declares no slot ${id}`)
-  return slot.path
-}
-
-/** Side-relative candidates, including missing files. The reader and its cache ask exactly the same slot view. */
-export const themeFiles = (file: string, hfs: HfsView): readonly string[] => {
-  const app = hfs.classify(file).bindings?.app
-  if (app === undefined) return []
-  return [
-    join(slotPath(hfs, "fe.route").replace("<app>", app), "globals.css"),
-    slotPath(hfs, "fe.modules.brand").replace("<app>", app),
-  ]
-}
 
 const themeText = (context: ReaderContext): string | null => {
   const hfs = hfsOf(context)
