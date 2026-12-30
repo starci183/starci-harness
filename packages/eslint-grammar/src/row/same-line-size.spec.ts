@@ -1,7 +1,7 @@
 /**
  * Twin tests for the same line size law (`FE_SAME_LINE_SIZE`).
  *
- *   node --test src/same-line-size.spec.ts
+ *   node --test src/row/same-line-size.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

@@ -2,7 +2,7 @@
  * Twin tests for the pane laws (`fe-pane-grid-child-not-pane`, `fe-pane-child-not-section`, `fe-pane-section-padding`, `fe-pane-grid-frame`): a PaneGrid holds Panes, a Pane holds PaneSections, a section's outermost
  * elements carry no padding or margin utility, and a PaneGrid stands in `Page chrome="panes"` or in a Pane.
  *
- *   node --test src/pane.spec.ts
+ *   node --test src/surface/pane.spec.ts
  */
 import assert from "node:assert/strict"
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs"

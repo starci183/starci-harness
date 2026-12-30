@@ -1,13 +1,11 @@
 // proves: FE_NAVBAR_CONTROL_SIZE
 // proves: FE_NAVBAR_CONTROL_SIZE
-/** The FE app-shell contract runs through the same gathered ESLint rules as application gates. */
-import assert from "node:assert/strict"
+/** The FE app-shell contract runs the rules of its law, as application gates publish them. */
 import test from "node:test"
 import { RuleTester } from "eslint"
 import tsParser from "@typescript-eslint/parser"
 import { at, fixtureHfs } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { navbarControlSize, rules } from "./app-shell.ts"
-import { recommended, ruleOwners } from "../index.ts"
+import { navbarControlSize } from "./app-shell.ts"
 import { bar } from "../fixtures/app-shell.ts"
 
 const FILE = at("apps/web/src/features/layouts/AppShell/component.tsx")
@@ -79,11 +77,4 @@ test(`navbar controls pass their published control size and reject smaller, larg
       { filename: FILE, code: 'const view = <TopBar actions={<Switch label={copy.theme} isLabelHidden size="md" />} />', errors: [{ messageId: "control" }] },
     ],
   })
-})
-
-test("app-shell laws reach the gathered FE gate at error", () => {
-  for (const name of Object.keys(rules)) {
-    assert.equal(ruleOwners[name], "app-shell")
-    assert.equal(recommended[`starci-grammar/${name}`], "error")
-  }
 })

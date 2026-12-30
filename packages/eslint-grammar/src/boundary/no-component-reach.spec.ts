@@ -3,12 +3,11 @@
  * a Grammar component (on the component or its immediate wrapper), and no size, scale, position
  * or stacking utilities on a Grammar component.
  *
- *   node --test src/no-component-reach.spec.ts
+ *   node --test src/boundary/no-component-reach.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { rules as pluginRules } from "../index.ts"
 import { isLayoutOverrideUtility, isReachVariant, recommended, rules } from "./no-component-reach.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Overview/component.tsx")
@@ -19,7 +18,6 @@ const code = (body: string): string => `${IMPORTS}export const A = () => ${body}
 test("the law publishes one rule and it is an error", () => {
   assert.deepEqual(Object.keys(rules), ["no-component-reach"])
   assert.deepEqual(recommended, { "starci-grammar/no-component-reach": "error" })
-  assert.ok(pluginRules["no-component-reach"], "no-component-reach is published by the plugin")
 })
 
 test("isReachVariant classifies descendant/child reach variants without false positives", () => {
@@ -97,7 +95,7 @@ test("isLayoutOverrideUtility classifies size, scale, position and stacking util
 })
 
 test("no-component-reach: valid compositions and non-Grammar elements pass", () => {
-  const published = pluginRules["no-component-reach"]
+  const published = rules["no-component-reach"]
   assert.ok(published)
   slotTester().run("no-component-reach", published, {
     valid: [
@@ -127,7 +125,7 @@ test("no-component-reach: valid compositions and non-Grammar elements pass", () 
 })
 
 test("no-component-reach: arbitrary variants reaching into Grammar components are flagged", () => {
-  const published = pluginRules["no-component-reach"]
+  const published = rules["no-component-reach"]
   assert.ok(published)
   slotTester().run("no-component-reach", published, {
     valid: [],
@@ -195,7 +193,7 @@ test("no-component-reach: arbitrary variants reaching into Grammar components ar
 })
 
 test("no-component-reach: size, scale, position and stacking utilities on Grammar components are flagged", () => {
-  const published = pluginRules["no-component-reach"]
+  const published = rules["no-component-reach"]
   assert.ok(published)
   slotTester().run("no-component-reach", published, {
     valid: [],

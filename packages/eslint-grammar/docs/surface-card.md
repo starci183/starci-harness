@@ -1,6 +1,6 @@
 # A card is one object
 
-Law module: `surface-card.ts`. Catalogue: `fe-surface-card-kind` FE_SURFACE_CARD_KIND, `fe-label-in-grid` FE_LABEL_IN_GRID.
+Law module: `surface/surface-card.ts`. Catalogue: `fe-surface-card-kind` FE_SURFACE_CARD_KIND, `fe-label-in-grid` FE_LABEL_IN_GRID.
 
 `SurfaceCard` is one component whose `kind` the compiler checks: `body` (the default) and `tile`. A card is ONE object (a customer, an agent, a plan, a message), a dialog or an overlay; a body card holds the object's name, facts and commands (`actions`). A collection stands flat in a `Section`: a list is `Section kind="list"`, figures `Section kind="figures"`, a filter or search row the `filter` of a `Section`. What a `Section` draws is not drawn by hand in a card, and where the name sits follows the kind: a body card has a `label` outside the material, a tile names itself inside.
 

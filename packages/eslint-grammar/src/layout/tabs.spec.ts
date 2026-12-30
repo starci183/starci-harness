@@ -1,7 +1,7 @@
 /**
  * Twin tests for the Tabs laws: the pill stands only as a Section `action` or a row `control`, and a page stacks two underline layers.
  *
- *   node --test src/tabs.spec.ts
+ *   node --test src/layout/tabs.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

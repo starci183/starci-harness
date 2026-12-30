@@ -1,6 +1,6 @@
 # An Illustration names its asset slot
 
-Law module: `illustration-asset-slot.ts`. Catalogue: `fe-illustration-asset-slot-missing` FE_ILLUSTRATION_ASSET_SLOT_MISSING.
+Law module: `art/illustration-asset-slot.ts`. Catalogue: `fe-illustration-asset-slot-missing` FE_ILLUSTRATION_ASSET_SLOT_MISSING.
 
 Grammar's `Illustration` renders decorative and generated character art (with `fit="contain"` on a transparent ground for cut-out character art). It carries the asset-slot props (`assetSlot`, `assetSha256`, `assetPrompt`) that tie the render to the request.
 

@@ -36,7 +36,7 @@ test("every source file that reads the disk is declared or accounted for", () =>
   const readers = new Set(crossFileInputs.map((input) => input.reader))
   const reading = sourceFiles().filter((file) => READS_DISK.test(readFileSync(join(SRC, file), "utf8")))
   const unaccounted = reading.filter((file) => !readers.has(file) && !(file in ACCOUNTED))
-  assert.deepEqual(unaccounted, [], "declare these in src/cross-file-inputs.ts, or account for them in ACCOUNTED with the reason they need no declaration")
+  assert.deepEqual(unaccounted, [], "declare these in src/lib/cross-file-inputs.ts, or account for them in ACCOUNTED with the reason they need no declaration")
   for (const file of [...readers, ...Object.keys(ACCOUNTED)]) assert.ok(reading.includes(file), `${file} no longer reads the disk: drop its declaration`)
 })
 

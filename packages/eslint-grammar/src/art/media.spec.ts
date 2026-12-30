@@ -2,7 +2,7 @@
  * Twin tests for the media law (`fe-raw-media-element`): a picture, a video or decorative art is a Grammar `Image`, `Video` or `Illustration`,
  * never a raw `<img>`, `<video>` or `<picture>`.
  *
- *   node --test src/media.spec.ts
+ *   node --test src/art/media.spec.ts
  */
 import assert from "node:assert/strict"
 import { existsSync, readFileSync } from "node:fs"
@@ -25,7 +25,7 @@ test("the law publishes one rule and it is an error", () => {
 })
 
 test("every raw tag the rule refuses names a Grammar component that exists", () => {
-  const core = join(HERE, "..", "..", "grammar", "src", "core")
+  const core = join(HERE, "..", "..", "..", "grammar", "src", "core")
   for (const component of ["Image", "Illustration", "Video"]) {
     const file = ["leaf", "branch"].map((tier) => join(core, tier, component, "index.tsx")).find((candidate) => existsSync(candidate))
     assert.ok(file !== undefined && readFileSync(file, "utf8").includes(`export const ${component}`), component)

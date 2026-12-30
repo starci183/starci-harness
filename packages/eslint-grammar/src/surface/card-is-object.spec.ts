@@ -1,7 +1,7 @@
 /**
  * Twin tests for the card law (CARD-OBJECT): a card is one object; a collection, a form or a placeholder stands flat, not in a card.
  *
- *   node --test src/card-is-object.spec.ts
+ *   node --test src/surface/card-is-object.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

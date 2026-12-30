@@ -1,7 +1,7 @@
 /**
  * Twin tests for the type-roles law (TYPE-ROLES): app type is a Grammar role, never a raw size.
  *
- *   node --test src/no-raw-type-size.spec.ts
+ *   node --test src/type/no-raw-type-size.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

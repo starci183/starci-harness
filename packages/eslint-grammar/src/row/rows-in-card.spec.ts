@@ -1,7 +1,7 @@
 /**
  * Twin tests for the rows law (ROWS-IN-CARD): a DescriptionList stands in a Section or in the body of an object card.
  *
- *   node --test src/rows-in-card.spec.ts
+ *   node --test src/row/rows-in-card.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

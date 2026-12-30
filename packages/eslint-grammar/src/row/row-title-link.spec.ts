@@ -1,7 +1,7 @@
 /**
  * Twin tests for the row title link law (`FE_ROW_TITLE_LINK`).
  *
- *   node --test src/row-title-link.spec.ts
+ *   node --test src/row/row-title-link.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

@@ -1,7 +1,7 @@
 /**
  * Twin tests for the one-way-to-choose law (`fe-grouped-choice-control`): no Buttons carrying a selection state as a view switch, and primary tabs hold two to four fixed options.
  *
- *   node --test src/choice-controls.spec.ts
+ *   node --test src/control/choice-controls.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

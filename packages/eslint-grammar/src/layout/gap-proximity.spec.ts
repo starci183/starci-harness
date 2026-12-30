@@ -1,7 +1,7 @@
 /**
  * Twin tests for the proximity law (GAP-PROXIMITY): a Grammar layout element stands at least one gap step closer than its parent.
  *
- *   node --test src/gap-proximity.spec.ts
+ *   node --test src/layout/gap-proximity.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

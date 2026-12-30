@@ -1,7 +1,7 @@
 /**
  * Twin tests for the text and emphasis laws (`fe-text-block` text-inline-only, `fe-text-heading` no-text-heading, `fe-one-highlight` one-highlight-per-render).
  *
- *   node --test src/text-rules.spec.ts
+ *   node --test src/type/text-rules.spec.ts
  */
 // proves: FE_TEXT_BLOCK
 // proves: FE_TEXT_HEADING

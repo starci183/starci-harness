@@ -3,7 +3,7 @@
  * level, the block's two halves), a page owner mounted only under the auth route group is framed by that group's layout,
  * and a route segment layout whose owner draws a `Page` with `header.tabs` is the one `Page` of every route under it.
  *
- *   node --test src/page-owners.spec.ts
+ *   node --test src/layout/page-owners.spec.ts
  */
 import assert from "node:assert/strict"
 import fs from "node:fs"

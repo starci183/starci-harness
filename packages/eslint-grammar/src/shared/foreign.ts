@@ -7,7 +7,7 @@
  * rule was handed, `*` for a walk of every source. Installed packages are left out: the lock file answers for them. A file is noted
  * when it is handed out, so a search that opened it and found nothing is noted too.
  *
- * `cross-file-doors.spec.ts` refuses every other road, so a note that is missing cannot hide behind a raw call.
+ * `lib/cross-file-doors.spec.ts` refuses every other road, so a note that is missing cannot hide behind a raw call.
  */
 import ts from "typescript"
 import type { TSESLint } from "@typescript-eslint/utils"
@@ -41,7 +41,7 @@ interface Now {
 
 const NOW = Symbol.for("starci.foreign-running")
 
-// each canon carries a copy of this file, and one canon calls the readers of another: what is running is one for all of them, as the notes are
+// a canon may carry a door module of its own, and one canon calls the readers of another: what is running is one for all of them, as the notes are
 const current = (): Now => {
     const host = globalThis as { [NOW]?: Now }
     host[NOW] ??= { running: null, collectors: [] }

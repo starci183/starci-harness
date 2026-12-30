@@ -1,6 +1,6 @@
 # A route page is one Page
 
-Law module: `page.ts`. Catalogue: `fe-page-tabs-outside-header` FE_PAGE_TABS_OUTSIDE_HEADER, `fe-route-page-outside-page` FE_ROUTE_PAGE_OUTSIDE_PAGE.
+Law module: `layout/page.ts`. Catalogue: `fe-page-tabs-outside-header` FE_PAGE_TABS_OUTSIDE_HEADER, `fe-route-page-outside-page` FE_ROUTE_PAGE_OUTSIDE_PAGE.
 
 Grammar's `Page` is a route page: the header band full width, then the body inside the page measure and gutter one region step below it (or, with `chrome="bleed"`, an app surface whose body fills the region). It is the single owner of the page inset and the page rhythm, so the page tabs belong to its header and nothing of the page sits beside it.
 

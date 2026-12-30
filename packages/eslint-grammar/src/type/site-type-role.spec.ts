@@ -1,12 +1,11 @@
 /**
  * Twin tests for the site group law (SITE-TYPE-ROLES): display.*, lead and title.card are the public site's roles only.
  *
- *   node --test src/site-type-role.spec.ts
+ *   node --test src/type/site-type-role.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { recommended } from "../index.ts"
 import { SITE_ROLES, rules, siteTypeRole } from "./site-type-role.ts"
 
 const SITE_HEAD = at("apps/web/src/components/composites/SiteHead/classNames.ts")
@@ -22,9 +21,8 @@ const SITE_UI = at("packages/app-ui/src/composites/SitePricingPlans/index.tsx")
 const CONSOLE_UI = at("packages/app-ui/src/composites/PricingPlans/index.tsx")
 const code = (body: string): string => `export const A = () => ${body}`
 
-test("the law publishes one rule, blocking, for the five roles of the site group", () => {
+test("the law publishes one rule, for the five roles of the site group", () => {
   assert.deepEqual(Object.keys(rules), ["site-type-role"])
-  assert.equal(recommended["starci-grammar/site-type-role"], "error")
   assert.deepEqual([...SITE_ROLES], ["display.hero", "display.section", "display.figure", "lead", "title.card"])
 })
 

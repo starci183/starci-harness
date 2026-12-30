@@ -1,7 +1,7 @@
 /**
  * Twin tests for the breadcrumbs law (PAGE-BREADCRUMBS): the header of a console `Page` states `breadcrumbs`.
  *
- *   node --test src/page-breadcrumbs.spec.ts
+ *   node --test src/layout/page-breadcrumbs.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

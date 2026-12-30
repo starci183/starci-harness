@@ -1,7 +1,7 @@
 /**
  * Twin tests for the surface nesting law (`fe-raised-surface-in-surface`): a `SurfaceCard` never stands inside another surface.
  *
- *   node --test src/surface-depth.spec.ts
+ *   node --test src/surface/surface-depth.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

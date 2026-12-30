@@ -1,7 +1,7 @@
 /**
  * Twin tests for the grammar boundary (`fe-native-form-control` family: the grammar owns the element).
  *
- *   node --test src/grammar-boundary.spec.ts
+ *   node --test src/boundary/grammar-boundary.spec.ts
  */
 import assert from "node:assert/strict"
 import { readdirSync, readFileSync } from "node:fs"
@@ -12,7 +12,7 @@ import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.t
 import { GRAMMAR_OWNERS, noRawStructuralElement, recommended, rules } from "./grammar-boundary.ts"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const GRAMMAR_SRC = join(HERE, "..", "..", "grammar", "src")
+const GRAMMAR_SRC = join(HERE, "..", "..", "..", "grammar", "src")
 
 /** Every source file under a directory, without specs and stories. */
 const sources = (dir: string): string[] =>

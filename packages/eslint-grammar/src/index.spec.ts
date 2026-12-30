@@ -3,8 +3,8 @@ import assert from "node:assert/strict"
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
-import { dirname, join } from "node:path"
-import { fileURLToPath } from "node:url"
+import { basename, dirname, join } from "node:path"
+import { fileURLToPath, pathToFileURL } from "node:url"
 import test, { after } from "node:test"
 import { Linter } from "eslint"
 import type { Rule } from "eslint"
@@ -12,7 +12,8 @@ import { parseYaml } from "@starci/hfs/runtime/engine/yaml.mjs"
 import { gatheredPluginSpec, SUPPORT } from "../../eslint-canon-be/fixtures/gathered-plugin.ts"
 import { FE_DECLARATION, fixtureHfs } from "../../eslint-canon-fe/fixtures/typed/tester.ts"
 import { rules as universal } from "../../eslint-canon-fe/src/index.ts"
-import plugin, { lawOwners, recommended, ruleDeclarations, rules, grammarConfig, why } from "./index.ts"
+import plugin, { lawOwners, recommended, ruleDeclarations, ruleOwners, rules, grammarConfig, why } from "./index.ts"
+import { isLeavingFragments } from "./lib/leaves-fragments.ts"
 import { RULE_OWNERSHIP } from "./lib/rule-contract.ts"
 
 /**
@@ -33,6 +34,35 @@ after(() => rmSync(lawFolder, { recursive: true, force: true }))
 const pluginRules = plugin.rules
 assert.ok(pluginRules, "the plugin publishes its rules")
 gatheredPluginSpec({ side: "grammar", dir: lawFolder, plugin: { ...plugin, rules: pluginRules }, lawOwners, recommended, ruleDeclarations, rules })
+
+// The spec of one law judges its own module; what the plugin makes of each module is proven here, for every one.
+test("every law's rules are registered under its file name, owned once, at error", async () => {
+  const files = readdirSync(SOURCE_DIR, { recursive: true, encoding: "utf8" })
+    .map((file) => file.replaceAll("\\", "/"))
+    .filter((file) => !SUPPORT.has(file.split("/")[0] ?? "") && file.endsWith(".ts") && !/\.spec\.ts$|\.d\.ts$/.test(file) && file !== "index.ts" && file !== "families.ts")
+  assert.ok(files.length > 0)
+  for (const file of files) {
+    const law = basename(file, ".ts")
+    const declared = (await import(pathToFileURL(join(SOURCE_DIR, file)).href)) as { readonly rules: Readonly<Record<string, Rule.RuleModule>>; readonly recommended?: Readonly<Record<string, string>> }
+    assert.equal(lawOwners.filter((owner) => owner === law).length, 1, `${law} is gathered once`)
+    for (const [name, rule] of Object.entries(declared.rules)) {
+      assert.equal(rules[name], rule, `${name} of ${law} is not the published rule`)
+      assert.equal(plugin.rules?.[name], rule, `${name} of ${law} is not in the plugin`)
+      assert.equal(ruleOwners[name], law, `${name} is owned by ${law}`)
+      assert.deepEqual(ruleDeclarations.filter((entry) => entry.name === name), [{ law, name }])
+      assert.equal(recommended[`starci-grammar/${name}`], "error", `${name} of ${law} is recommended at error`)
+    }
+    for (const [key, level] of Object.entries(declared.recommended ?? {})) assert.equal(recommended[key], level, `${key} of ${law} keeps its level`)
+  }
+})
+
+/** The rules that judge the region itself (the element, the sheet it loads, what is built inside it), so they read its code. */
+const JUDGE_THE_REGION = ["brand-theme-props", "fragment-css-import", "fragment-has-reason", "fragment-reason-form", "no-component-reach", "no-grammar-internals", "no-hand-built-lookalike"]
+
+test("every published rule leaves a Fragment region alone, except those that judge the region itself", () => {
+  const judging = Object.entries(rules).filter(([, rule]) => !isLeavingFragments(rule)).map(([name]) => name)
+  assert.deepEqual(judging.sort(), JUDGE_THE_REGION)
+})
 
 /** The behavioral citations `defineFamilyRules` attaches to a rule's docs. */
 const citationsOf = (rule: Rule.RuleModule): { readonly url: unknown; readonly knowledge: unknown; readonly ownership: unknown } => {

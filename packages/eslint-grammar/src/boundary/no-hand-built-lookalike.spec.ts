@@ -7,7 +7,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { rules as publishedRules } from "../index.ts"
 import { noHandBuiltLookalike, recommended, rules } from "./no-hand-built-lookalike.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Sample/component.tsx")
@@ -17,7 +16,6 @@ const SCRIPT = at("scripts/build.tsx")
 test("the law publishes one error-level rule active inside Fragment", () => {
   assert.deepEqual(Object.keys(rules), ["no-hand-built-lookalike"])
   assert.deepEqual(recommended, { "starci-grammar/no-hand-built-lookalike": "error" })
-  assert.ok(publishedRules["no-hand-built-lookalike"])
 })
 
 test("no-hand-built-lookalike: IconTile (TSX and classNames.ts)", () => {
@@ -239,10 +237,8 @@ test("no-hand-built-lookalike: Tabs (row of buttons with active underline or fil
   })
 })
 
-test("no-hand-built-lookalike runs inside <Fragment reason> (published plugin rule is NOT exempted)", () => {
-  const published = publishedRules["no-hand-built-lookalike"]
-  assert.ok(published)
-  slotTester().run("no-hand-built-lookalike", published, {
+test("no-hand-built-lookalike runs inside <Fragment reason> (the published rule is NOT exempted)", () => {
+  slotTester().run("no-hand-built-lookalike", noHandBuiltLookalike, {
     valid: [
       // Plain layout box inside Fragment still passes
       {
