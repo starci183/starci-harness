@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.83 - 2026-12-30
+
+- Changed: the CLI requires @starci/hfs@6.18.129, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).
+
 ## 1.0.82 - 2026-12-30
 
 - Added: `starci test gallery <dev|live|build>` runs the gallery of shapes of the app around the working folder, by its own `@starci/gallery` (0.1.89). App follow-up: the scripts of `fe/gallery/package.json` run it.
