@@ -2,7 +2,7 @@
 // A product keeps every back-end service as a Nest app at `be/apps/<service>/` of the one repository, sharing the `be/src` libraries and
 // the one package.json; the services it does not own stay pinned images in the stack. Five tree checks:
 //   `service-placement` HFS_SERVICE_PLACEMENT      a service root (a Dockerfile, or a package.json other than the app's own and a workspace package's:
-//                                   fe/apps/<app>, fe/packages/<pkg> or a root packages/<name>, the screenshot gallery's of `app-gallery-missing`, or the
+//                                   fe/apps/<app>, fe/packages/<pkg> or a root packages/<name>, the screenshot gallery's of `app-gallery-invalid`, or the
 //                                   agent workbench's of a package: packages/<pkg>/workbench/<app>/, a standalone front-end app with exact
 //                                   dependency versions, outside the npm workspaces; or the manifest of a documentation site the app declares
 //                                   in hfs.json `docs.sites`, `docs/<site>/package.json`, which `docs-site-undeclared` requires)
@@ -90,7 +90,7 @@ function workbenchProblems({ repoRoot, file, files }: { repoRoot: string; file: 
 function servicePlacementFindings({ repoRoot, files, repo }: { repoRoot: string; files: string[]; repo: Repo }) {
   const findings = [];
   const clientCliManifests = new Set((repo.sides?.be?.apps ?? []).filter((app: Parsed) => app.kind === CLIENT_CLI_KIND && typeof app.name === 'string').map((app: Parsed) => `be/apps/${String(app.name)}/package.json`));
-  const { dir, site } = galleryParams(); // the gallery is a standalone site, not a service (`app-gallery-missing`)
+  const { dir, site } = galleryParams(); // the gallery is a standalone site, not a service (`app-gallery-invalid`)
   const galleries = new Set([`${dir}/package.json`, `${site}/package.json`]);
   // a declared documentation site is a standalone docs app with its own manifest (`docs-site-undeclared`, contexts/project/docs/sites.yaml), not a service; an undeclared docs/<x>/package.json stays a finding
   const docsManifests = new Set(((repo.docsSites as readonly DocsSite[] | undefined) ?? []).map((site) => `${siteFolder(site.name)}package.json`));

@@ -3,7 +3,7 @@
 //   starci app check --gate <gate>... --files <path>[,<path>...]... [--json]: local PARTIAL diagnostics, no cache or verdict
 //   starci app check --release [--execute] [--fresh] [--sha <ref>] [--tag-prefix <prefix>] [--backfill <tag>] [--json]: the release check (release/index.mts):
 //                                            every release row, the L4 record and the tag, reusing the trusted cache
-//   starci app check [--cwd <dir>] [--json] [--gate <hfs|format|secrets|types|lint|test|sonar|uiaudit|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--env local|prod] [--fresh] [--fresh-gate <family>]... [--verdict <file>] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
+//   starci app check [--cwd <dir>] [--json] [--gate <hfs|format|secrets|types|lint|test|sonar|audit|codecov>]... [--side be|fe|packages] [--fix] [--out <sonar file>] [--env local|prod] [--fresh] [--fresh-gate <family>]... [--verdict <file>] [--coverage-from <lcov>] [--shard <i>/<n>] | check --staged | check --ratchet | check --profile [--gate <gate>] [--json]
 //                                            every tracked path has a slot; required files exist; nothing forbidden or
 //                                            tracked-that-must-be-ignored; pins match; every managed file equals its render
 //                                            (managed/managed.mts, the .gitignore block and sonar-project.properties included); no empty or ghost
@@ -153,7 +153,7 @@ import { freshnessFindings } from '../cache/freshness.mjs';
 import { git as cacheGit } from '../cache/git.mjs';
 import { FORGED } from '../cache/trust.mjs';
 import { checkVerdictOf } from '../release/cache-verify-verdict.mjs';
-import { CHECK_ENVS, checkEnvOf, judgedForEnv, localOnlyCodes, localReported, localVerdictLine, trackedForEnv, type CheckEnv } from '../runtime/scripts/hfs/check-env.mjs';
+import { CHECK_ENVS, checkEnvOf, judgedForEnv, localOnlyCodes, localReported, localVerdictLine, type CheckEnv } from '../runtime/scripts/hfs/check-env.mjs';
 import { identityGuardFindings } from '../runtime/scripts/hfs/secret-identity-guard.mjs';
 import { cutoverDeclarationFindings, cutoverLines, cutoverReports, judgedForCutover, type CutoverReport } from '../runtime/scripts/hfs/check-cutover.mjs';
 import { declaredCutovers, todayOf } from '../runtime/scripts/lib/stack-cutover.mjs';
@@ -173,7 +173,6 @@ import { LINT_REPORT, runSonarScan } from '../cache/sonar-scan-family.mjs';
 import { createProgress, elapsedText, silentProgress } from '../cache/progress.mjs';
 import { familyLine } from '../cache/report.mjs';
 import { writeRunLog } from '../cache/run-log.mjs';
-import { runUiAuditFamily } from '../cache/uiaudit-family.mjs';
 import { CACHE_DIR, APP_CHECK_FAMILIES as FAMILIES, type FamilyId, type FamilyReport } from '../cache/types.mjs';
 import { SECRET_CODES as SECRET_CODE_LIST } from '../cache/hfs-family.mjs';
 import { linterReport, mergeReports, sonarReport, sourceRootsOf, writeReport } from '../lint/sonar.mjs';
@@ -621,7 +620,6 @@ const STAGED_REFUSES = ['--json', '--fix', '--fresh', '--coverage-from', '--shar
 function familyOf(finding: { code?: string | null; engine?: string; family?: FamilyId }): FamilyId {
   const code = finding.code ?? '';
   if (finding.family !== undefined) return finding.family;
-  if (/^UI_(?:AUDIT|PLACE|REVIEW)_/u.test(code)) return 'uiaudit';
   if (finding.engine === 'build' || finding.engine === 'audit' || finding.engine === 'sonar') return finding.engine;
   if (finding.engine === 'eslint' || finding.engine === 'stylelint') return 'lint';
   if (code === 'HFS_FORMAT') return 'format';
@@ -657,7 +655,7 @@ const stepFailed = (step: string, family: FamilyId, error: unknown): Dynamic => 
   code: STEP_FAILED, level: 'error', family, step, path: 'hfs.json', message: `the ${step} step reached no verdict: ${error instanceof Error ? error.message : String(error)}`,
 });
 
-const FAMILY_OF_STEP: Partial<Record<StepId, FamilyId>> = { test: 'test', types: 'types', lint: 'lint', hfs: 'hfs', format: 'format', audit: 'audit', sonar: 'sonar', uiaudit: 'uiaudit' };
+const FAMILY_OF_STEP: Partial<Record<StepId, FamilyId>> = { test: 'test', types: 'types', lint: 'lint', hfs: 'hfs', format: 'format', audit: 'audit', sonar: 'sonar' };
 
 /** The family a step that threw leaves without a verdict: its own, or the one its work belongs to. */
 const familyLeftBy = (id: StepId): FamilyId => FAMILY_OF_STEP[id] ?? ({ ratchet: 'lint', coverage: 'test', 'sonar-scan': 'sonar' } as Partial<Record<StepId, FamilyId>>)[id] ?? 'hfs';
@@ -820,21 +818,6 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
       return red(found.get('coverage'));
     });
   }
-  if (session !== undefined && selected.has('uiaudit')) {
-    bodies.set('uiaudit', async () => {
-      // The UI audit is a local UX/UI helper, never a gate: a prod run (the hook, CI, the release gate) does not judge it at all.
-      if (env !== 'local') {
-        found.set('uiaudit', []);
-        said.set('uiaudit', ['  ui audit: a local UX/UI to-do list (`--env local`), not judged under --env prod: it never refuses a push, a tag or a release']);
-        return { findings: [] };
-      }
-      const uiBase = landingBase(repoRoot, io.env, profile.branch).base;
-      const audited = runUiAuditFamily(session, { repoRoot, changed: changedSince(repoRoot, uiBase), base: uiBase });
-      found.set('uiaudit', withWhy(audited.findings as Dynamic[], readWhy(skillRoot, [...new Set(audited.findings.map((finding) => String(finding.code)))])));
-      said.set('uiaudit', audited.lines);
-      return red(found.get('uiaudit'));
-    });
-  }
   if (session !== undefined && selected.has('audit')) {
     const family = 'audit';
     bodies.set(family, async (step) => {
@@ -895,7 +878,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   // Said on stderr too: a caller that reads the report by code still tells a run whose heap ran out from one that judged the tree red.
   for (const finding of brokenFindings) io.stderr(`${STEP_FAILED}: ${String(finding.message)}\n`);
   const extra: Dynamic[] = CHECK_GRAPH.flatMap((spec) => found.get(spec.id) ?? []);
-  const lines: string[] = ['test', 'lint', 'checks', 'uiaudit', 'sonar', 'sonar-scan', 'ratchet'].flatMap((id) => said.get(id as StepId) ?? []);
+  const lines: string[] = ['test', 'lint', 'checks', 'sonar', 'sonar-scan', 'ratchet'].flatMap((id) => said.get(id as StepId) ?? []);
   lines.push(...unfollowedLines('hfs analyses', parts.pass?.unfollowed ?? []));
   for (const { id, readers } of failed) if (readers.length > 0) lines.push(`  not judged: ${readers.join(', ')}; the ${id} step they read reached no verdict`);
   // An app keeps main and dev (contexts/lane/branch/app-branches.yaml): a whole run warns when it has no dev branch.
@@ -968,8 +951,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   // `--env local` lists the findings only a local-registry loop causes as report-only (check-env.mts); `--env prod` judges them as every other finding.
   const localCodes = localOnlyCodes();
   // A pending cutover reports, for its environment alone, the findings of the codes the catalog marks cutoverTolerant (check-cutover.mts); every other finding still blocks.
-  // The gallery's tracker codes (a missing UI audit, screen.yaml or shot) never block: info in `--env local`, left out of `--env prod` (check-env.mts trackedForEnv).
-  const findings = judgedForCutover(judgedForEnv(trackedForEnv(branchJudged, env), env, localCodes), cutovers);
+  const findings = judgedForCutover(judgedForEnv(branchJudged, env, localCodes), cutovers);
   const cutover: CutoverReport[] = cutoverReports(cutovers, findings);
   const localListed = env === 'local' ? localReported(findings, localCodes) : [];
   // Green only with no error finding outside a report profile (gate-verdict.mts); every finding is still listed.

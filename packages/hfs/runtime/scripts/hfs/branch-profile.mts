@@ -15,7 +15,7 @@ import { findStackDeclaration, optionalGatePolicy, profileFor, profilePolicy, re
  */
 export interface ActiveProfile { branch: string | null; source: string; profile: string | null; modes: Record<ProfileGate, GateMode>; declaredOff: Partial<Record<ProfileGate, string>> }
 
-const FULL_GATE: Record<ProfileGate, GateMode> = Object.freeze({ hfs: 'blocking', format: 'blocking', secrets: 'blocking', wiring: 'blocking', types: 'blocking', lint: 'blocking', test: 'blocking', sonar: 'blocking', codecov: 'blocking', build: 'blocking', audit: 'blocking', checks: 'blocking', coverage: 'blocking', deps: 'blocking', uiaudit: 'report' });
+const FULL_GATE: Record<ProfileGate, GateMode> = Object.freeze({ hfs: 'blocking', format: 'blocking', secrets: 'blocking', wiring: 'blocking', types: 'blocking', lint: 'blocking', test: 'blocking', sonar: 'blocking', codecov: 'blocking', build: 'blocking', audit: 'blocking', checks: 'blocking', coverage: 'blocking', deps: 'blocking' });
 const set = (value: string | undefined): string | null => (value !== undefined && value.trim() !== '' ? value.trim() : null);
 
 /** The branch a run judges and how it was chosen: a pull request into `defaultBranch` is judged as the default branch. */
@@ -53,8 +53,6 @@ function resolveProfile(repoRoot: string, env: NodeJS.ProcessEnv, gates?: readon
   const profile = branchProfile(repoRoot, env, declaration.doc, gates)
   const modes = { ...profile.modes };
   for (const gate of Object.keys(switched.off) as ProfileGate[]) modes[gate] = 'off';
-  // The UI audit never blocks: a profile that names it blocking still only reports it.
-  if (modes.uiaudit === 'blocking') modes.uiaudit = 'report';
   return { ...profile, modes, declaredOff: switched.off };
 }
 

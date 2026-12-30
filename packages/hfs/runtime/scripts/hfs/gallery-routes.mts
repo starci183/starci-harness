@@ -1,13 +1,11 @@
-// gallery-routes.mts - the routes of an app's front end and the gallery screens that cover them (`app-gallery-missing`, contexts/media/gallery/route-coverage.yaml, contexts/media/gallery/route-app.yaml).
+// gallery-routes.mts - the routes of an app's front end, read so that a route a record names is the route of one app (`app-gallery-invalid`, contexts/media/gallery/route-app.yaml).
 // A user-facing route is a Next app router `page.tsx` under `fe/apps/<app>/src/app` (slot fe.route). The route pattern of a page is its folder
 // path with the structure stripped: the first `[locale]` segment (the i18n prefix), route groups `(console)`, and nothing else; a dynamic segment (`[id]`, `[...rest]`,
 // `[[...rest]]`) stays, written `[id]`. A parallel slot (`@modal`), an intercepting route (`(.)photo`) and a private folder (`_parts`) own no screen of their own and are skipped.
 // Two front-end apps can serve the same path (a landing and the product both serve `/`), so a route is KEYED by its app: `<app>:<path key>`. A screen names its app with the optional `app` of its
 // screen.yaml; without it the app whose route tree serves the route is the screen's, else the single front-end app; two apps serving the route and no `app` is ambiguous (resolveScreenRoute).
-// Matching an explain.md `route` to a page route compares KEYS: the locale prefix goes, a trailing slash goes, every dynamic segment (`[id]`, `:id`, `{id}`, `<id>`) is one
+// Matching a record's route to a page route compares KEYS: the locale prefix goes, a trailing slash goes, every dynamic segment (`[id]`, `:id`, `{id}`, `<id>`) is one
 // wildcard, case is ignored, so `/workspaces/:id/agents` and `/workspaces/[workspaceId]/agents` are one screen.
-// A screen's sources, for the change coupling: the route's `page.tsx` and every file under the feature folders (`features/pages/<Name>/`) that `page.tsx` imports; that
-// mapping is best effort (a component imported by a feature from `components/` is not followed).
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -28,8 +26,6 @@ export interface FeRoute {
   file: string;
   /** The front-end app folder name (`web`). */
   app: string;
-  /** The files that draw the screen: the page and the feature folders it imports, as app-root relative prefixes (a folder ends with `/`). */
-  sources: string[];
 }
 
 /** The comparison key of a route pattern without its app: no query or hash, no locale prefix, no trailing slash, one wildcard per dynamic segment, lower case. */
@@ -54,16 +50,6 @@ export function pageRoute(folder: string): string | null {
     kept.push(segment);
   }
   return `/${kept.join('/')}`;
-}
-
-/** The feature folders (`features/pages/<Name>/`) a page imports, as paths relative to the app's `src/`. */
-export function importedFeatures(pageText: string): string[] {
-  const found = new Set<string>();
-  for (const match of pageText.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/gu)) {
-    const hit = /(?:^|\/)features\/(pages|layouts|overlays)\/([^/'"]+)/u.exec(match[1] as string);
-    if (hit !== null && hit[1] === 'pages') found.add(`features/pages/${hit[2] as string}/`);
-  }
-  return [...found];
 }
 
 /** The directory entries of `dir`, sorted; empty when it is unreadable. */
@@ -96,7 +82,7 @@ export function feRoutes(repoRoot: string): FeRoute[] {
       try { text = fs.readFileSync(path.join(repoRoot, ...file.split('/')), 'utf8'); } catch { text = ''; }
       // The not-found catch-all (`[locale]/[...rest]/page.tsx` calling notFound()) renders the not-found page, which is its own screen: it is no route of the product.
       if (folder.split('/').pop()?.startsWith('[...') === true && text.includes('notFound(')) continue;
-      routes.push({ route, key: routeKey(route, posix.basename(appDir)), pathKey: routePathKey(route), file, app: posix.basename(appDir), sources: [file, ...importedFeatures(text).map((feature) => posix.join(appDir, 'src', feature))] });
+      routes.push({ route, key: routeKey(route, posix.basename(appDir)), pathKey: routePathKey(route), file, app: posix.basename(appDir) });
     }
   }
   return routes;
@@ -127,36 +113,4 @@ export function resolveScreenRoute(routes: readonly FeRoute[], meta: Readonly<Re
   if (serving.length > 1) return { key: null, app: null, ambiguous: serving };
   const apps = [...new Set(routes.map((entry) => entry.app))];
   return apps.length === 1 ? { key: routeKey(route, apps[0] as string), app: apps[0] as string, ambiguous: [] } : { key: null, app: null, ambiguous: [] };
-}
-
-/** Whether `file` (app-root relative) is one of the sources of `route`. */
-export const isSourceOf = (route: FeRoute, file: string): boolean => route.sources.some((source) => (source.endsWith('/') ? file.startsWith(source) : file === source));
-
-/** One declared exclusion of `gallery/routes.json`: a route that has no screen, and why. */
-export interface RouteExclusion { route: string; reason: string; /** The one app it applies to; absent: every app that serves the route. */ app?: string }
-
-/** The keys of the routes an exclusion list covers: an entry with an `app` its one route, an entry without every app's route of that path. */
-export function excludedKeys(exclusions: readonly RouteExclusion[], routes: readonly FeRoute[]): Set<string> {
-  return new Set(exclusions.flatMap((entry) => (entry.app === undefined ? routes.filter((route) => route.pathKey === routePathKey(entry.route)).map((route) => route.key) : [routeKey(entry.route, entry.app)])));
-}
-
-/** The exclusions that cover no route of the front end. */
-export function staleExclusions(exclusions: readonly RouteExclusion[], routes: readonly FeRoute[]): RouteExclusion[] {
-  const real = new Set(routes.map((route) => route.key));
-  return exclusions.filter((entry) => (entry.app === undefined ? !routes.some((route) => route.pathKey === routePathKey(entry.route)) : !real.has(routeKey(entry.route, entry.app))));
-}
-
-/**
- * The exclusions of `gallery/routes.json` text: `{ "exclude": [{ "route": "/dev/flow-canvas", "reason": "a developer tool, not a product screen" }] }`. `null` text is an absent
- * file (no exclusions). `problem` is set when the file is not JSON or an entry lacks a text `route` or a non-empty `reason`.
- */
-export function routeExclusions(text: string | null): { exclusions: RouteExclusion[]; problem: string | null } {
-  if (text === null) return { exclusions: [], problem: null };
-  let json: unknown;
-  try { json = JSON.parse(text); } catch { return { exclusions: [], problem: 'is not JSON' }; }
-  const list = typeof json === 'object' && json !== null && !Array.isArray(json) ? (json as Record<string, unknown>)['exclude'] : undefined;
-  if (!Array.isArray(list)) return { exclusions: [], problem: 'is an object { "exclude": [{ "route": "/path", "reason": "why it has no screen" }] }' };
-  const ok = list.every((entry) => typeof entry === 'object' && entry !== null && typeof (entry as Record<string, unknown>)['route'] === 'string' && (entry as { route: string }).route.trim() !== '' && typeof (entry as Record<string, unknown>)['reason'] === 'string' && (entry as { reason: string }).reason.trim() !== '');
-  if (!ok) return { exclusions: [], problem: 'has an exclusion without a text "route" or a non-empty "reason": every excluded route says why it has no screen' };
-  return { exclusions: (list as RouteExclusion[]).map((entry) => ({ route: entry.route.trim(), reason: entry.reason.trim(), ...(typeof entry.app === 'string' && entry.app.trim() !== '' ? { app: entry.app.trim() } : {}) })), problem: null };
 }

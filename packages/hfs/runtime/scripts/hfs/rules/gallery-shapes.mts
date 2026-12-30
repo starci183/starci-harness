@@ -1,14 +1,12 @@
-// gallery-shapes.mts - `app-gallery-missing`, the gallery by shape (contexts/media/shape/record.yaml): `shape.yaml`, beside a component of `fe/apps/<app>/src` or `fe/packages/<pkg>`, lists what
+// gallery-shapes.mts - `app-gallery-invalid`, the gallery by shape (contexts/media/shape/record.yaml): `shape.yaml`, beside a component of `fe/apps/<app>/src` or `fe/packages/<pkg>`, lists what
 // the component is made of in each of its shapes, and `shape.json` beside it holds their data. Loading is the skeleton of a shape and a failed read is a mark on the page: neither
-// is a shape. The findings:
+// is a shape. A record is written when somebody wants the thing drawn or reviewed; what is written is judged:
 //   HFS_APP_GALLERY_SHAPE_INVALID    a record or its data is not of its form, two shapes have the same parts, a path or shared data it names does not exist, its data lacks a
-//                                    shape or has a key that is none, or a shared file is named by nothing (an error);
-//   HFS_APP_GALLERY_SHAPE_MISSING    a block, page, layout or overlay of the front end that no record names, by standing in its folder or under `with` (gallery-units.mts).
+//                                    shape or has a key that is none, or a shared file is named by nothing (an error).
 import fs from 'node:fs';
 import path from 'node:path';
 import type { GalleryParams } from '../gallery.mjs';
-import { answersProblems, DATA_FILE, dataProblems, namesUnwritten, recordOf, recordTextProblems, SHAPE_FILE, SHAPE_KINDS, sharedNames, shapeThings, type RecordWorld, type ShapeKind } from '../shape-yaml.mjs';
-import { unrecorded } from './gallery-units.mjs';
+import { answersProblems, DATA_FILE, dataProblems, namesUnwritten, recordOf, recordTextProblems, SHAPE_FILE, SHAPE_KINDS, sharedNames, type RecordWorld, type ShapeKind } from '../shape-yaml.mjs';
 import { found, readText } from './read.mjs';
 
 export { DATA_FILE, SHAPE_FILE, SHAPE_KINDS, type ShapeKind };
@@ -69,21 +67,6 @@ export function shapeRecords(repoRoot: string, params: GalleryParams): ShapeReco
   });
 }
 
-/** What a record names as drawn: its folder, the route files it stands beside and what it lists under `with`. */
-function namedBy({ folder, kind, doc }: ShapeRecord, exists: (rel: string) => boolean): string[] {
-  const things = doc === null ? [] : shapeThings(doc, kind);
-  const kinds = new Set(things.map((thing) => thing.kind));
-  const [page, layout] = [`${folder}/page.tsx`, `${folder}/layout.tsx`];
-  // in a folder whose page and layout both draw, the record names each by drawing it (contexts/media/shape/shelves.yaml)
-  const routes = [page, layout].filter(exists);
-  const drawn = routes.length < 2 ? routes : [...(kinds.has('layout') ? [layout] : []), ...([...kinds].some((one) => one !== 'layout') ? [page] : [])];
-  const listed = things.flatMap(({ value }) => (Array.isArray(value['with']) ? value['with'] as unknown[] : []));
-  return [folder, ...drawn, ...listed.filter((one): one is string => typeof one === 'string' && one.trim() !== '').map((one) => one.trim().replace(/\/+$/u, ''))];
-}
-
-/** The first six of `items` quoted, then how many more. */
-const named = (items: readonly string[]): string => `${items.slice(0, 6).map((item) => `"${item}"`).join(', ')}${items.length > 6 ? `, and ${items.length - 6} more` : ''}`;
-
 const invalid = (file: string, problems: readonly string[]) => found('HFS_APP_GALLERY_SHAPE_INVALID', file, `${file} ${problems.slice(0, 6).join('; ')}${problems.length > 6 ? `; and ${problems.length - 6} more` : ''} (contexts/media/shape/gate.yaml)`);
 
 /** Every file under `dir`, by its path inside it. */
@@ -124,10 +107,8 @@ function deadShared(repoRoot: string, params: GalleryParams, data: readonly stri
 export function shapeFindings(repoRoot: string, params: GalleryParams) {
   const world = shapeWorld(repoRoot, params);
   const findings = [];
-  const drawn = new Set<string>();
   const written: string[] = [];
-  for (const record of shapeRecords(repoRoot, params)) {
-    const { folder, file, kind, doc, planned } = record;
+  for (const { folder, file, kind, doc, planned } of shapeRecords(repoRoot, params)) {
     const source = readText(repoRoot, file);
     const problems = source === null ? [`is missing: ${DATA_FILE} is the data of the record beside it`] : recordTextProblems(source, kind, world, planned);
     if (problems.length > 0) findings.push(invalid(file, problems));
@@ -135,16 +116,7 @@ export function shapeFindings(repoRoot: string, params: GalleryParams) {
     const lacks = data === null || doc === null ? [] : dataProblems(data, doc, world);
     if (lacks.length > 0) findings.push(invalid(`${folder}/${DATA_FILE}`, lacks));
     if (data !== null) written.push(data);
-    for (const one of namedBy(record, world.exists)) drawn.add(one);
-  }
-  const byPlace = new Map<string, string[]>();
-  for (const unit of unrecorded(repoRoot, drawn)) {
-    const place = /^fe\/apps\/[^/]+\/src\/(?:app|[^/]+\/[^/]+)/u.exec(unit)?.[0] ?? unit;
-    byPlace.set(place, [...(byPlace.get(place) ?? []), unit.slice(place.length + 1)]);
   }
   findings.push(...answers(repoRoot, params), ...deadShared(repoRoot, params, written));
-  for (const [place, names] of byPlace) {
-    findings.push(found('HFS_APP_GALLERY_SHAPE_MISSING', place, `${place}/ has ${String(names.length)} in no record: ${named(names)}. Write the ${SHAPE_FILE} of each beside its code, or name it under \`with\` of the thing it is a part of (contexts/media/shape/what-is-recorded.yaml, contexts/media/shape/record.yaml)`));
-  }
   return findings;
 }

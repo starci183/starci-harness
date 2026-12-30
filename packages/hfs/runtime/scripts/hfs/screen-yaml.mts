@@ -3,9 +3,8 @@
 // (`considered`) and the UI audit (`audit`: builder, auditor, rounds of the ten lenses: seven core, three content). Pure functions: the validator (HFS_APP_GALLERY_SCREEN_INVALID, the document and its
 // audit block alike), the reader that gives the older rules the explanation they already know, the skeleton and brief of `starci test ui-audit`, the new cycle of
 // `starci test ui-audit-close`.
-// The first pass is the baseline, later drift is evidence: a touched
-// screen is judged until its audit first passes (2+ rounds, no lens open in the last, by an auditor who is not the builder); from then on its audit records `baseline` and nothing
-// about it blocks or warns: shots or code drifted since, later cycles and their open lenses are the reference a later fix compares against.
+// The audit is evidence somebody asked for: no check judges whether a screen has one or what it found. The first pass (2+ rounds, no lens open in the last, by an auditor who is not
+// the builder) records `baseline`.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -280,29 +279,7 @@ export function sha256File(file: string): string | null {
   try { return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'); } catch { return null; }
 }
 
-/** The facts the UI audit judge reads about one touched screen. */
-export interface AuditFacts {
-  id: string;
-  /** The raw screen.yaml value (null when absent or unparseable). */
-  value: Record<string, unknown> | null;
-  /** The shot hashes found on disk by key (`1440`, `390`); absent keys are not on this machine (a fresh checkout holds no PNG). */
-  disk: Readonly<Record<string, string>>;
-  /** Source or screen text changed since the base while screen.yaml did not. */
-  unrecorded: boolean;
-  /** The changed files that reach the screen (its own source first, then what its route imports): the first one and the count name the cause of a stale audit. */
-  changed?: readonly string[];
-}
-
-export interface AuditFinding { code: string; message: string }
-export const AUDIT_CODES = Object.freeze({
-  missing: 'UI_AUDIT_MISSING', stale: 'UI_AUDIT_STALE', self: 'UI_AUDIT_SELF_REVIEW', few: 'UI_AUDIT_ROUNDS_FEW',
-  open: 'UI_AUDIT_OPEN', owner: 'UI_AUDIT_NEEDS_OWNER', considered: 'UI_AUDIT_CONSIDERED_EMPTY',
-});
-
 const norm = (agent: unknown): string => String(agent ?? '').trim().toLowerCase();
-
-/** The changed file that causes a stale audit, with how many more reach the screen. */
-export const causeOf = (changed: readonly string[] | undefined): string => (changed === undefined || changed.length === 0 ? '' : ` (changed: ${changed[0] as string}${changed.length > 1 ? ` and ${String(changed.length - 1)} more` : ''})`);
 
 /** Whether an audit's current rounds pass: at least two, the last filled with no lens open, by an auditor who is not the builder. */
 export function auditPasses(audit: Audit): boolean {
@@ -314,41 +291,6 @@ export function auditPasses(audit: Audit): boolean {
 /** Whether the screen has passed once: its audit records a baseline, or its current rounds pass (an audit that passed before `baseline` existed). */
 export function hasBaseline(audit: Audit): boolean {
   return plain(audit.baseline) || auditPasses(audit);
-}
-
-/**
- * The UI audit verdict of one touched screen (contexts/media/screen-record/todo-list.yaml): every finding with its code, empty when the audit stands. A screen with no audit is UI_AUDIT_MISSING; a screen whose
- * audit has passed once (its baseline) is never judged again; until then its first cycle is judged in full (stale shots or code, self-review, fewer than two rounds, open lenses,
- * open after round 4, nothing considered). A malformed audit block is HFS_APP_GALLERY_SCREEN_INVALID, reported for every screen by the gallery rule, not here.
- */
-export function judgeAudit(facts: AuditFacts): AuditFinding[] {
-  const { id, value } = facts;
-  const folder = `the screen ${id}`;
-  if (value === null || value['audit'] === null || value['audit'] === undefined) return [{ code: AUDIT_CODES.missing, message: `${folder} changed (its code, its screen.yaml or its shots) and has no audit: run \`starci test ui-audit ${id}\`, let an auditor agent other than the builder fill the rounds until they pass: the pass is its baseline (contexts/media/screen-record/run.yaml)` }];
-  if (auditProblems(value['audit']).length > 0) return [];
-  const audit = value['audit'] as unknown as Audit;
-  // passed once: from now on its screen.yaml is the reference a later fix compares against, never a finding
-  if (hasBaseline(audit)) return [];
-  const findings: AuditFinding[] = [];
-  const shots = (plain(value['shots']) ? value['shots'] : {}) as Record<string, ShotRecord | undefined>;
-  for (const width of SHOT_WIDTHS) {
-    const recorded = shots[width]?.sha256 ?? null;
-    if (recorded === null) findings.push({ code: AUDIT_CODES.stale, message: `${folder} records no sha256 for its ${width} shot: shoot it and run \`starci test ui-audit ${id}\` to record it (contexts/media/screen-record/todo-list.yaml)` });
-    else if (facts.disk[width] !== undefined && facts.disk[width] !== recorded) findings.push({ code: AUDIT_CODES.stale, message: `${folder}: ${width}.png is not the shot its first cycle saw (sha256 ${facts.disk[width]?.slice(0, 12)}, recorded ${recorded.slice(0, 12)}): run \`starci test ui-audit ${id}\` for a round on the new shot (contexts/media/screen-record/todo-list.yaml)` });
-  }
-  if (facts.unrecorded) findings.push({ code: AUDIT_CODES.stale, message: `${folder}: its code or text changed since the base and screen.yaml did not, and its first cycle has not passed${causeOf(facts.changed)}: run \`starci test ui-audit ${id}\` (contexts/media/screen-record/todo-list.yaml)` });
-  if (norm(audit.builder.agent) === norm(audit.auditor.agent)) findings.push({ code: AUDIT_CODES.self, message: `${folder}: the auditor (${audit.auditor.agent}) is the builder: another agent audits (contexts/media/screen-record/run.yaml)` });
-  if (audit.rounds.length < MIN_ROUNDS) findings.push({ code: AUDIT_CODES.few, message: `${folder} has ${audit.rounds.length} audit round${audit.rounds.length === 1 ? '' : 's'}, at least ${MIN_ROUNDS}: round 1 finds, the fixes land, round 2 checks (contexts/media/screen-record/run.yaml)` });
-  const last = audit.rounds.at(-1);
-  const open = last === undefined ? [] : lensesOf(last.lenses).filter((lens) => last.lenses[lens].verdict === 'open');
-  if (open.length > 0) {
-    findings.push(audit.rounds.length >= MAX_ROUNDS
-      ? { code: AUDIT_CODES.owner, message: `${folder} still has open lenses (${open.join(', ')}) after round ${MAX_ROUNDS} of its first cycle: fix and open the next cycle with \`starci test ui-audit-close ${id} --reason <why>\`, or the owner decides${audit.escalate === null ? ' (write audit.escalate)' : `: ${audit.escalate}`} (contexts/media/screen-record/rounds.yaml)` }
-      : { code: AUDIT_CODES.open, message: `${folder} has open lenses in round ${audit.rounds.length} (${open.join(', ')}): fix them, shoot again and run another round until the first cycle passes (contexts/media/screen-record/rounds.yaml)` });
-  }
-  const considered = Array.isArray(value['considered']) ? value['considered'] : [];
-  if (considered.length === 0) findings.push({ code: AUDIT_CODES.considered, message: `${folder} records no option considered: list each option weighed with why it was chosen or rejected (contexts/media/screen-record/todo-list.yaml)` });
-  return findings;
 }
 
 /** The explanation the explain.md rules know, built from a screen.yaml value: front matter, one region per section (`Vì sao` = why), the options section as a flag. */
@@ -479,7 +421,7 @@ export function auditBrief({ id, folder, value, shotPaths, cropPaths = [], laws 
     ...placeLines(value),
     '',
     '## The loop',
-    `Round 1 finds; the builder fixes what is open and shoots again; run \`starci test ui-audit ${id}\` for the next round. At least ${MIN_ROUNDS} rounds, at most ${MAX_ROUNDS} a cycle, until no lens is open. Still open after round ${MAX_ROUNDS}: set audit.escalate to "needs owner: <why>". The first pass is the screen's baseline; after it the rounds are evidence for the next fix, never a finding.`,
+    `Round 1 finds; the builder fixes what is open and shoots again; run \`starci test ui-audit ${id}\` for the next round. At least ${MIN_ROUNDS} rounds, at most ${MAX_ROUNDS} a cycle, until no lens is open. Still open after round ${MAX_ROUNDS}: set audit.escalate to "needs owner: <why>". The first pass is the screen's baseline; the rounds are evidence for the next fix, never a finding.`,
     'A lens you changed code for is "fixed" (notes: what changed), one that held is "pass", one still wrong is "open" (notes: what is wrong). Then fill audit.auditor.agent with your own id and `considered` with each option weighed and why it was chosen or rejected.',
     '',
     '## The laws to hold the screen to',

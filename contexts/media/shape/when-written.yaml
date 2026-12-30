@@ -1,13 +1,16 @@
-ask: Which record of a screen or a part is written when?
+ask: When is a record of a screen or a part written?
+answer: "Only when somebody wants it: work without one is complete, and no commit, lane or release waits for one."
 rows:
-  - when: the app keeps shape records
-    then: "`shape.yaml` and `shape.json` beside the component, in the same change as the new or changed thing and before its code: `purpose`, `questions`, the parts and shapes, and in `considered` every
-      option weighed, the dropped ones too, with why (`media/shape/record`). `review` stays `null`, and the folder may hold the record before its code"
-  - when: the gallery has only screens
-    then: "`screen.yaml`, after the code and the owner's OK (`media/screen-record/owner-ok`); nothing is written before the code"
-  - when: the app starts to keep shape records
-    then: "with every block, page, layout and overlay recorded (`media/shape/what-is-recorded`); a page record's `at` covers its route"
+  - when: somebody asks for a block, page, layout or overlay to be drawn or reviewed in a gallery of shapes
+    then: "`shape.yaml` beside the component, with `shape.json` when a shape needs data: `purpose`, `questions`, the parts and shapes, and in `considered` every option weighed, the dropped
+      ones too, with why (`media/shape/record`). `review` stays `null`"
+  - when: a draft of a screen is asked for before its code
+    then: "the same record, as the draft's own (`media/shape/draft`): the folder may hold it before its code, and nothing owes it afterwards"
+  - when: somebody asks for a screen in a gallery of screens
+    then: "`screen.yaml`, after the code and the owner's OK (`media/screen-record/owner-ok`)"
+  - when: a record already stands for what you change
+    then: "edit what the change made untrue, in the same change (`media/shape/part-lost`); a record nobody wants any more is deleted"
 never: ["a new record before the records of `fe/` were searched for the block, the page or the overlay by its parts and its job: the same parts with other words or numbers are the shape that
   stands there (`media/shape/what-is`), and its record is edited; the plan names it, or what was searched"]
-held: [HFS_APP_GALLERY_SHAPE_MISSING]
+held: [review]
 see: [media/shape/shelves, media/screen-record/when-used]

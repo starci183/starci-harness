@@ -1,5 +1,5 @@
 ask: What do I settle once the record is open?
-answer: Open `shape.yaml` and what the family tells the auditor.
+answer: Open `shape.yaml`, where there is one, and what the family tells the auditor.
 rows:
 - {when: did it arrive, then: 'compare `purpose` and `leads` with what you saw; where they differ, believe the picture'}
 - when: is it all there

@@ -9,7 +9,7 @@ import type { JudgeStep, More, Orchestrate } from '../runtime/scripts/api/node/p
 import { commandRunOf, nodeRunOf, type CommandRun } from './steps.mjs';
 
 /** A step of the run: a family, a part of one, or a part of the run that reads the results of others. */
-export type StepId = 'prepare' | 'test' | 'types' | 'lint' | 'analyses' | 'hfs' | 'format' | 'checks' | 'audit' | 'coverage' | 'sonar' | 'ratchet' | 'sonar-scan' | 'uiaudit';
+export type StepId = 'prepare' | 'test' | 'types' | 'lint' | 'analyses' | 'hfs' | 'format' | 'checks' | 'audit' | 'coverage' | 'sonar' | 'ratchet' | 'sonar-scan';
 
 /** One step: what must have ended before it starts, and the place of its children in the queue. */
 export interface StepSpec {
@@ -42,12 +42,11 @@ export const CHECK_GRAPH: readonly StepSpec[] = [
   { id: 'hfs', after: ['prepare', 'analyses', 'lint'], priority: 70, cache: '.starcistacks/cache/check/hfs, check/secrets' },
   { id: 'format', after: [], priority: 40, cache: '.starcistacks/cache/check/format' },
   { id: 'checks', after: ['prepare', ...READERS], priority: 33, cache: 'none (never cached unless the check declares reads: a project check reads what it reads; one that declares reads and refs is a machine-local record keyed on them, tool cache local-records/check/build)' },
-  { id: 'uiaudit', after: [], priority: 34, cache: 'none (diff-only over the screens the diff touches; stores nothing)' },
   { id: 'audit', after: [], priority: 30, cache: 'none (never cached)' },
   { id: 'coverage', after: ['test'], priority: 25, cache: 'none (reads the merged lcov)' },
   { id: 'sonar', after: ['test'], priority: 20, cache: '.starcistacks/cache/sonar-baseline, codecov-baseline' },
   { id: 'ratchet', after: ['prepare', 'lint'], priority: 15, cache: 'none (reads the lint records)' },
-  { id: 'sonar-scan', after: ['prepare', 'test', 'types', 'lint', 'analyses', 'hfs', 'format', 'checks', 'uiaudit', 'audit', 'coverage', 'sonar'], priority: 10, cache: 'tool cache sonar-scan' },
+  { id: 'sonar-scan', after: ['prepare', 'test', 'types', 'lint', 'analyses', 'hfs', 'format', 'checks', 'audit', 'coverage', 'sonar'], priority: 10, cache: 'tool cache sonar-scan' },
 ];
 
 /** The steps that read what `prepare` makes: it runs wherever one of them does. */

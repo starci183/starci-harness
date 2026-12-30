@@ -1,9 +1,10 @@
 ask: What is the gallery of an app?
 answer: >-
-  The site `fe/gallery/`, over `@starci/gallery`, which draws every shape live from the code (`media/shape/shots`). It holds `package.json` (scripts `dev`,
-  `live` and `build`, no other), `gallery.config.ts` (`defineGallery`: the title, the locale and only what the package cannot find by itself), `shared/<name>.json`
-  and `look.json`; the page, the Vite config and the rest come with the package. The records stand beside their components (`media/shape/record`), not in it. Everything about one
-  app comes from this folder, `hfs.json` and `tsconfig.json`; the package names no app. An app that still keeps screens has its gallery at the root
-  (`media/gallery/old-screens`).
-held: [HFS_APP_GALLERY_MISSING]
+  A site an app may keep: no app has to. It is `fe/gallery/`, over `@starci/gallery`, which draws every shape live from the code (`media/shape/shots`), with
+  any number of records, also none. It holds `package.json` (scripts `dev`, `live` and `build`, no other), `gallery.config.ts` (`defineGallery`: the title,
+  the locale and only what the package cannot find by itself), `shared/<name>.json` and `look.json`; the page, the Vite config and the rest come with the
+  package. The records stand beside their components (`media/shape/record`), not in it. Everything about one app comes from this folder, `hfs.json` and
+  `tsconfig.json`; the package names no app. An app that still keeps screens has its gallery at the root (`media/gallery/old-screens`).
+held: [HFS_MANAGED_FILE_DRIFT]
+see: [media/gallery/adopt]
 paths: ["<app>/fe/gallery/**"]

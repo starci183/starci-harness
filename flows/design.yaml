@@ -1,9 +1,9 @@
-when: "you draw the look of a screen, or of a change of one, before its data is wired: its record, then a draft of real components"
+when: "somebody asked to see a screen, or a change of one, drawn before its data is wired: a draft of real components, with the draft's own record"
 paths: ["<app>/fe/**/shape.{yaml,json}", "<app>/.starcistacks/canvas/**"]
 after: [review]
 guideline:
-  - { know: "whether the change is drawn at all, and what each stage leaves behind", where: media/ui-change, missing: stop }
-  - { know: "how a screen is recorded before its code, which states are drawn, what a draft is drawn from, what its module gives, where its pictures lie and who looks at them", where: media/shape, missing: stop }
+  - { know: "what a draft is worth drawing for, and what each stage leaves behind", where: media/ui-change, missing: stop }
+  - { know: "how the record of a draft is written, which states are drawn, what a draft is drawn from, what its module gives, where its pictures lie and who looks at them", where: media/shape, missing: stop }
   - { know: "what becomes of a drawing the canvas holds of this page", where: media/canvas, missing: leave }
   - { know: "the structure of the page: what leads, what folds, what leaves; a new page, or one redrawn as a whole, is first thought through by `ui/think`", where: ui/structure, missing: stop }
   - { know: "which component does each job, one row for each region", where: ui/pick, missing: stop }
@@ -14,9 +14,9 @@ steps:
   - do: "read in the code what the page does, its operations, its fields, the states of a record and who may do what, and read the records and the shapes the gallery draws of it; for a toast, the navigation
       or a layer also the concept of the frame (`every-task/base-context`). An element is called new only after the search `media/ui-change/applies-to` asks for"
   - do: "what the laws leave free is yours to create, each choice a row of `zone`: make it by `creative/page-layout`, and in a Core app by `grammar/core/creative/page`"
-  - do: "write the record of each page, block, layout and overlay the change touches: its purpose, its parts, each with its component and pick, the states of `media/shape/drawn-states` and
-      what you considered. Commit it by itself, before the first edit of the code of its screen; `flows/fe-ui` looks for this commit.
-      A gallery that still has only screens: nothing is written before the code (`media/shape/when-written`), and the pictures of the draft go with the report"
+  - do: "write the draft's own record of each page, block, layout and overlay it draws: its purpose, its parts, each with its component and pick, the states of `media/shape/drawn-states` and
+      what you considered. Nothing owes it afterwards: it stays when somebody wants the page drawn or reviewed there, else it leaves with the draft"
+  - do: "the app has no `@starci/gallery` installed: give it the gallery first (`media/gallery/adopt`), for the pictures need its shooter"
   - run: starci check shape-pick    # in the root of the app; red: mend the record
   - do: "write the draft module outside the app's tree (`media/shape/draft-module`), from what `media/shape/draft-source` says"
   - run: starci test shoot -- node <shooter> --draft <module> --out <folder>    # in the root of the app; <shooter> is node_modules/@starci/gallery/dist/shooter/cli.js of its gallery/, else of its root

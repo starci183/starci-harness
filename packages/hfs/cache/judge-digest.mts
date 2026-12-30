@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { combineHashes } from './hash.mjs';
 import { toolDigest } from './rule-digest.mjs';
-import { typescriptOf } from './screen-reach.mjs';
+import { typescriptOf } from './app-typescript.mjs';
 
 const known = new Map<string, string>();
 

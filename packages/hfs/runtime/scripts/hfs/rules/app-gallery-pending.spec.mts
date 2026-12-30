@@ -1,6 +1,6 @@
-// proves: HFS_APP_GALLERY_DESIGN_PENDING
-// proves: HFS_APP_GALLERY_DESIGN_PENDING
-// A screen design.json marks `pending: { reason }` (not buildable yet: it waits on data or an API) is skipped by the UI Audit, and a pending screen with no reason is refused (rules/gallery-design.mts).
+// proves: HFS_APP_GALLERY_DESIGN_MANIFEST
+// proves: HFS_APP_GALLERY_DESIGN_MANIFEST
+// A screen design.json marks `pending: { reason }` (not buildable yet: it waits on data or an API) is shown as waiting by the gallery, and a pending screen with no reason is refused (rules/gallery-design.mts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseDesign } from './gallery-design.mjs';

@@ -18,7 +18,7 @@ import { installElsewhere } from './install-record.mjs';
 import { installedEntries } from './installed-state.mjs';
 import { installOf } from './package-closure.mjs';
 import type { MachineStore } from './machine-store.mjs';
-import { typescriptOf } from './screen-reach.mjs';
+import { typescriptOf } from './app-typescript.mjs';
 import { inCacheDir } from './content-index.mjs';
 import type { BuiltPackage } from './built-packages.mjs';
 import type { CheckSession } from './types.mjs';

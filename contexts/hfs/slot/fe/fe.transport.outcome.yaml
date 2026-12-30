@@ -1,7 +1,6 @@
 ask: What does slot fe.transport.outcome hold?
 data:
   order: 1860
-  renders: false
   profiles: [fe]
   path: "apps/<app>/src/modules/api/graphql/types.ts"
   presence: optional

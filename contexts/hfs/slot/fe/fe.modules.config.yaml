@@ -1,7 +1,6 @@
 ask: What does slot fe.modules.config hold?
 data:
   order: 1870
-  renders: false
   profiles: [fe]
   path: "apps/<app>/src/modules/config/"
   presence: required

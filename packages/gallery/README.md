@@ -1,7 +1,7 @@
 # `@starci/gallery`
 
 The screenshot gallery of a StarCi app ([contexts/media/gallery/](../../contexts/media/gallery)) as one Vite config. The app's `gallery/`
-folder holds the pages (`pages/<area>/<screen>/` with the shots, `screen.yaml`, `links.json`), `flows.json` and `routes.json`; this package reads them with the
+folder holds the pages (`pages/<area>/<screen>/` with the shots, `screen.yaml`, `links.json`) and `flows.json`; this package reads them with the
 design canvas (`.starcistacks/canvas`: `design.json` and the fragments of `pages/`) and shows each screen.
 
 ```js

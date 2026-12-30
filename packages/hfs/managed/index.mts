@@ -107,6 +107,8 @@ type ParseYaml = (text: string) => any;
 /** The app's source facts the templates are rendered from (appSource). */
 export interface AppSourceFacts {
   runtimeExample: boolean; files: string[]; read: (file: string) => string; hasImage: (file: string) => boolean;
+  /** True when the app has a gallery site: fe/gallery/ holds its gallery.config.ts or package.json. */
+  gallerySite?: boolean;
   /** True when the root gallery/ still keeps a screen (`gallery/pages/<area>/<screen>/` with screen.yaml or explain.md). */
   screenGallery?: boolean;
   hasBrandStatics: boolean; // the repository holds statics/brand/, the shared brand a package bakes into its seed (package.static.from: ../../statics/brand/<name>)
@@ -131,13 +133,15 @@ export interface AppSourceFacts {
 /**
  * The condition a slot's `managedWhen` names: `swarm` (some environment of the stack declaration runs
  * docker-swarm, the one runtime stack-deploy.yml deploys) or `k3s-ci` (some k3s environment declares deploy.auto, which k3s-deploy.yml deploys). Without source facts (a render of the declaration alone, a scaffold) the starter's facts hold: its
- * prod/app is a Swarm unit. `screen-gallery` holds for an app whose root gallery/ still keeps a screen (contexts/media/gallery/old-screens).
+ * prod/app is a Swarm unit. `screen-gallery` holds for an app whose root gallery/ still keeps a screen (contexts/media/gallery/old-screens),
+ * `gallery-site` for one whose fe/gallery/ holds a gallery site (contexts/media/gallery/app).
  */
 const factHolds = (fact: string, source: AppSourceFacts | undefined): boolean => {
   // A stack the declaration does not decide (no declaration file, a hand-built stub) keeps the starter's Swarm workflow.
   if (fact === 'swarm') return source?.stack?.swarm !== false;
   // k3s-ci: some k3s environment declares deploy.auto (the one condition under which k3s-deploy.yml is rendered); the starter declares none.
   if (fact === 'screen-gallery') return source?.screenGallery === true;
+  if (fact === 'gallery-site') return source?.gallerySite === true;
   return fact === 'k3s-ci' && source?.stack?.k3sCi === true;
 };
 
@@ -493,7 +497,7 @@ export function appSource(root: string, { parseYaml, index }: { parseYaml?: Pars
       const scope = scopes(folder);
       return scope === null ? [] : [[folder, scope]];
     })),
-    screenGallery: screenGalleryOf(tree), hasContracts: contains(tree, 'be/contracts'), hasBrandStatics: contains(tree, 'statics/brand'), hasDb: contains(tree, 'db'),
+    screenGallery: screenGalleryOf(tree), gallerySite: ['gallery.config.ts', 'package.json'].some(file => regular(tree, `fe/gallery/${file}`)), hasContracts: contains(tree, 'be/contracts'), hasBrandStatics: contains(tree, 'statics/brand'), hasDb: contains(tree, 'db'),
     hasStackManifest: regular(tree, '.starcistacks/application-stacks.yaml'), cliSeedPaths: cliSeedPathsOf(tree), hasImage: (file: string) => regular(tree, file),
     stack: readDeclaredStack(root, { parseYaml }), quality: readDeclaredQuality(root, { parseYaml }),
     badges: readDeclaredBadges(root, { parseYaml }),
@@ -740,7 +744,7 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
   const grammarLint = scope === 'fe' ? grammarLintFor(fe.grammar) : null;
   return {
     header: HEADER,
-    // The screenshot gallery (`app-gallery-missing`): its dev port is the base port + the offset, and the Vite version its package.json pins (ruleParams.gallery).
+    // The screenshot gallery of an app that keeps one: its dev port is the base port + the offset, and the Vite version its package.json pins (ruleParams.gallery).
     galleryPort: String(galleryPort(source.stack?.basePort, galleryParams(manifest)) ?? ''),
     // The gallery's words follow the app's default locale (vi and en; en when none is declared or the locale has no table, gallery.mts GALLERY_LABELS).
     ...galleryTexts(source.defaultLocale, app.project, galleryPort(source.stack?.basePort, galleryParams(manifest)) ?? ''),
@@ -877,7 +881,7 @@ function renderOnce(hfs: unknown, presets: Presets | null | undefined, { sonarKe
     const declaredTargets = targetsOf(scope, { manifest, hasTemplate, enabled: slot => declaredSlotEnabled(slot, repo), declares: side => (side === DESKTOP_SIDE ? app.desktop !== undefined : sideDeclared(app, side as ProjectSide)), needs: fact => factHolds(fact, source), feApps: app.sides.fe?.apps ?? [] });
     if (scope === APP_SCOPE && source?.badges) declaredTargets.push({ path: 'README.md', mode: 'block', markdown: true, template: 'app/readme-badges/README.md' });
     const targets = declaredTargets
-      // The gallery serves on the base port + ruleParams.gallery.portOffset (`app-gallery-missing`): an app that declares no local.basePort has no port to render, and the rule asks for one.
+      // The gallery serves on the base port + ruleParams.gallery.portOffset: an app that declares no local.basePort has no port to render.
       .filter(target => target.group !== 'gallery' || galleryPort(source?.stack?.basePort, galleryParams(manifest)) !== null);
     return [...(scope === APP_SCOPE ? packagesLintTargets(app, source) : []), ...targets.map((target): RenderedTarget => {
       const template = target.path === 'codecov.yml' && source?.quality?.codecov.enabled === false

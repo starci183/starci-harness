@@ -1,0 +1,11 @@
+ask: What does app-gallery-invalid require?
+answer: >-
+  An app owes no gallery, no record and no picture (`media/gallery/app`). What it did write is true to itself: a shape record and its data follow `media/shape/gate`,
+  screen records `media/gallery/screen-folder` and `media/gallery/links-and-flows`, the design manifest `media/canvas/manifest`. A route two apps serve names its app
+  (`media/gallery/route-app`), and a changed record drops no region without saying where it went.
+data:
+  code: "HFS_APP_GALLERY_SHAPE_INVALID"
+  failureCodes: ["HFS_APP_GALLERY_SHAPE_INVALID", "HFS_APP_GALLERY_FRONT_MATTER", "HFS_APP_GALLERY_SCREEN_FILE", "HFS_APP_GALLERY_LINKS", "HFS_APP_GALLERY_ROUTE_AMBIGUOUS", "HFS_APP_GALLERY_SCREEN_INVALID", "HFS_APP_GALLERY_REGION_LOST", "HFS_APP_GALLERY_DESIGN_MANIFEST"]
+  enforcers:
+    - {kind: hfs, id: gallery, at: runtime/scripts/hfs/rules/gallery.mjs}
+  covers: repo/hfs-app-gallery-invalid

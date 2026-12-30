@@ -5,7 +5,6 @@ import { CI_WORKFLOW, parityStepsFor, shellArgv } from "../cache/parity-family.m
 import { formatPredictions, predict, readCodecovTargets, readSonarGate } from "../cache/quality-baselines.mjs"
 import { propertiesOf } from "../cache/sonar-scan-family.mjs"
 import type { CommandRun } from "../cache/steps.mjs"
-import { uiAuditFindings } from "../cache/uiaudit-family.mjs"
 import { skillRoot } from "../runtime/engine/runtime-root.mjs"
 import { makeTempDir } from "../runtime/scripts/api/fs/make-temp-dir.mjs"
 import type { HeavyNodeRun } from "../runtime/scripts/api/node/run-node.mjs"
@@ -36,15 +35,6 @@ type UnitCoverage = (input: ProjectFiles & { gate: "test"; coverageDirectory: st
 
 function empty(reason: string): Report {
     return { findings: [], expanded: [], lines: [reason], checked: 0 }
-}
-
-function screens(input: ProjectFiles): Report {
-    const { touched, findings, capped, pending } = uiAuditFindings({ repoRoot: input.repoRoot, changed: input.files, base: null, explicit: true })
-    if (touched.length) input.explain("Gallery records are checked for screens and shapes that use the selected files.")
-    const lines = touched.length ? [] : ["No linked gallery screen or shape was judged."]
-    if (pending?.length) lines.push("Pending screens excluded: " + pending.join(", "))
-    if (capped?.length) lines.push("Incomplete import walk: " + capped.join(", "))
-    return { findings, expanded: touched, checked: touched.length, lines }
 }
 
 async function audit(input: ProjectFiles): Promise<Report> {
@@ -124,7 +114,6 @@ export function selectedCoverage(collect: UnitCoverage) {
 /** Run only the requested diagnostics. No check session or previous coverage data participates. */
 export async function checkProjectFiles(input: ProjectFiles, collect?: UnitCoverage): Promise<Report> {
     switch (input.gate) {
-        case "uiaudit": return screens(input)
         case "audit": return audit(input)
         case "sonar":
         case "codecov":

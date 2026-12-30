@@ -5,7 +5,7 @@ rows:
   - { when: "only the app's own `version` is raised, in its root `package.json` and the lockfile", then: "`release`: that is the request for one, and the release is the stage after it (`release/train/app-release`)" }
   - { when: "any other change of a `package.json` or a lockfile, wherever it lies", then: "`package`" }
   - { when: "`.starcistacks/canvas/`, its `design.json` too", then: "`design`" }
-  - { when: "a `shape.yaml` or `shape.json` beside a component whose parts, shapes or look are thought out, for a change `media/ui-change/applies-to` has drawn first", then: "`design`" }
+  - { when: "a `shape.yaml` or `shape.json` beside a component whose parts, shapes or look are thought out, for a draft or a record somebody asked for", then: "`design`" }
   - { when: "the `review` of such a record", then: "`review`" }
   - { when: "such a record otherwise, as when it follows a change of code that is not drawn", then: "`fe-ui`" }
   - { when: "`.starcistacks/concepts/`", then: "`docs`" }

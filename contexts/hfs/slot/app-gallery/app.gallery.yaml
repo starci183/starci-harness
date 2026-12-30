@@ -9,4 +9,4 @@ data:
   tests: none
   managedBy: gallery
   managedWhen: [screen-gallery] # a gallery that still keeps screens (media/gallery/old-screens); a new app has fe/gallery (slot fe.gallery)
-  rules: [HFS_MANAGED_FILE_DRIFT, HFS_APP_GALLERY_MISSING]
+  rules: [HFS_MANAGED_FILE_DRIFT]

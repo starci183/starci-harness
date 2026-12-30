@@ -1,4 +1,4 @@
-ask: How is the whole gallery reviewed after a UI change?
+ask: How is a gallery of screens reviewed after a UI change, when somebody asks?
 do:
   - "This is the review of a gallery that still has screens; a gallery of shapes is reviewed by `media/shape/review` and writes no `screen.yaml` or screen audit."
   - "One agent other than the builder runs critique and audit once over every screen the change reaches, comparing shots, gallery and a drawing made earlier, where one stands."
@@ -7,5 +7,5 @@ do:
   - "Each round fills the ten lenses of every touched screen's `audit`; fixes land in code and the shots are retaken before the next."
   - "Record `considered` in each touched `screen.yaml` (or `## Phương án đã cân nhắc`): every option weighed, including the chosen ones, with why. Only then move the page `built` to `matches`."
 why: Grammar compliance alone is not enough; the screens must be sensible UX, which only the render shows.
-held: [HFS_APP_GALLERY_DESIGN_CRITIQUE_MISSING, review]
+held: [review]
 see: [media/screen-record/audit-record]
