@@ -106,6 +106,8 @@
     "!**/*.cts",
     "templates/**/*.mts",
     "**/*.d.mts",
+    "!scripts/**",
+    "!test/**",
     "README.md",
     "CHANGELOG.md"
   ],
