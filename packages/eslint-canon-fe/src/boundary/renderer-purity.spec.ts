@@ -1,7 +1,7 @@
 /**
  * Twin tests for RENDERER-PURITY-1: a renderer (a .tsx file) of a root workspace package holds presentation only.
  *
- *   node --test src/renderer-purity.spec.ts
+ *   node --test src/boundary/renderer-purity.spec.ts
  */
 // proves: FE_RENDERER_LOGIC
 import assert from "node:assert/strict"

@@ -1,7 +1,7 @@
 /**
  * Twin tests for the served-locale rules.
  *
- *   node --test src/served-locale.spec.ts
+ *   node --test src/i18n/served-locale.spec.ts
  *
  * The case that decides whether the first rule is honest is the EXEMPTION: a file that mentions
  * links but builds no terminal one must not be reported, because there is nothing there to attach a

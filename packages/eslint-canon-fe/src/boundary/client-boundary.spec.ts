@@ -1,7 +1,7 @@
 /**
  * Twin tests for the client-boundary rule (HFS `fe-client-boundary`).
  *
- *   node --test src/client-boundary.spec.ts
+ *   node --test src/boundary/client-boundary.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

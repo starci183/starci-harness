@@ -1,7 +1,7 @@
 /**
  * Twin tests for imports first (`imports-first`): every import of a module comes before its other statements, and the fix only moves imports up.
  *
- *   node --test src/imports-first.spec.ts
+ *   node --test src/code/imports-first.spec.ts
  */
 // proves: HFS_IMPORTS_FIRST
 import assert from "node:assert/strict"

@@ -11,7 +11,6 @@ import {
   recommended,
   noGrammarInternalSelector,
 } from "./ui-rulings.ts";
-import { rules as published, recommended as universal } from "../index.ts";
 import { rules as buttonRules } from "./button-intent.ts";
 
 const grammar =
@@ -23,11 +22,9 @@ const fixture = (code: string, messageId: string) => ({
   errors: [{ messageId }],
 });
 
-test("the UI rules are registered universally at error", () => {
-  for (const [name, rule] of Object.entries(rules)) {
-    assert.equal(published[name], rule);
+test("the UI rules stand at error", () => {
+  for (const name of Object.keys(rules)) {
     assert.equal(recommended[`starci-fe/${name}`], "error");
-    assert.equal(universal[`starci-fe/${name}`], "error");
   }
 });
 

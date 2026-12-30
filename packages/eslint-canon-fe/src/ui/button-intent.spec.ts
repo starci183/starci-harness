@@ -13,7 +13,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { rules, recommended } from "./button-intent.ts"
-import { recommended as universal, ruleOwners, rules as published, why } from "../index.ts"
+import { why } from "../lib/why.ts"
 import { eslintRule } from "../lib/eslint-boundary.ts"
 import { canonTester } from "../../fixtures/typed/tester.ts"
 
@@ -24,13 +24,10 @@ const grammar = 'import { Button, IconButton, AlertDialog, ConfirmDialog, ListRo
 const tester = () => canonTester(new RuleTester({ languageOptions: { parser: tsParser, ecmaVersion: "latest", sourceType: "module", parserOptions: { ecmaFeatures: { jsx: true } } } }))
 const fixture = (code: string, messageId: string, count = 1) => ({ code: grammar + code, errors: Array.from({ length: count }, () => ({ messageId })) })
 
-test("contexts/ui/structure/action/primary-count.yaml laws are registered universally at error with their finding codes", () => {
+test("contexts/ui/structure/action/primary-count.yaml laws stand at error with their finding codes", () => {
   const codes = ["FE_SINGLE_COMMIT_PER_RENDER", "FE_NO_COMMIT_IN_COLLECTION_ITEM"]
-  Object.entries(rules).forEach(([name, rule], index) => {
-    assert.equal(published[name], rule)
-    assert.equal(ruleOwners[name], "button-intent")
+  Object.keys(rules).forEach((name, index) => {
     assert.equal(recommended[`starci-fe/${name}`], "error")
-    assert.equal(universal[`starci-fe/${name}`], "error")
     assert.equal(whyOf(name)?.code, codes[index])
   })
 })

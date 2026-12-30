@@ -1,7 +1,7 @@
 /**
  * Twin tests for the rules of the environment owner (HFS `fe-env-owner`).
  *
- *   node --test src/env-owner.spec.ts
+ *   node --test src/boundary/env-owner.spec.ts
  */
 // proves: FE_ENV_OWNER
 import assert from "node:assert/strict"

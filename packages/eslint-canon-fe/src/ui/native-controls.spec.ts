@@ -1,7 +1,7 @@
 /**
  * Twin tests for the native form control rule (HFS `fe-native-form-control`).
  *
- *   node --test src/native-controls.spec.ts
+ *   node --test src/ui/native-controls.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

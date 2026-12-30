@@ -1,7 +1,7 @@
 /**
  * Tests for the Sonar parity law (`scan-smell` SCAN_SMELL) on the front end: the rule only this axis publishes, and the registration of the shared ones.
  *
- *   node --test src/sonar-parity.spec.ts
+ *   node --test src/code/sonar-parity.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

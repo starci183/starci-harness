@@ -3,7 +3,7 @@
  * The session issuer's client of `modules/auth` (contexts/code/fe/transport/auth-client.yaml): it is `@starci/auth/client` over the app's own back-end auth doors, so
  * no file of `modules/auth` takes a transport library or `fetch`, and none keeps module-level mutable state.
  *
- *   node --test src/auth-client.spec.ts
+ *   node --test src/data/auth-client.spec.ts
  */
 import test from "node:test"
 import { at, slotTester } from "../../fixtures/typed/tester.ts"

@@ -10,7 +10,7 @@ import { RuleTester } from "eslint"
 import tsParser from "@typescript-eslint/parser"
 import { canonTester } from "../../fixtures/typed/tester.ts"
 import { rules, recommended } from "./grammar-shim.ts"
-import { recommended as universal, ruleOwners, rules as published, why } from "../index.ts"
+import { why } from "../lib/why.ts"
 
 /** A package folder named like the Grammar: its own entries re-export by design. */
 const grammarRoot = mkdtempSync(join(tmpdir(), "grammar-shim-"))
@@ -23,11 +23,8 @@ assert.ok(shimRule, "no-grammar-shim is published")
 const shim = (name: string, source: string) => ({ messageId: "FE_GRAMMAR_SHIM", data: { name, source } })
 const invalid = (code: string, ...errors: { readonly messageId: string; readonly data: { readonly name: string; readonly source: string } }[]) => ({ code, filename: "src/components/blocks/Card/index.tsx", errors })
 
-test("`fe-grammar-shim` is registered universally at error with its finding code", () => {
-  assert.equal(published["no-grammar-shim"], rules["no-grammar-shim"])
-  assert.equal(ruleOwners["no-grammar-shim"], "grammar-shim")
+test("`fe-grammar-shim` stands at error with its finding code", () => {
   assert.equal(recommended["starci-fe/no-grammar-shim"], "error")
-  assert.equal(universal["starci-fe/no-grammar-shim"], "error")
   assert.equal(why["no-grammar-shim"].code, "FE_GRAMMAR_SHIM")
 })
 

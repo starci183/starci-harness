@@ -1,7 +1,7 @@
 /**
  * Twin tests for the naming rules.
  *
- *   node --test src/naming.spec.ts
+ *   node --test src/code/naming.spec.ts
  *
  * The cases that matter here are the NEGATIVE ones. Both rules are narrow on purpose, and a rule
  * that widens quietly is worse than one that misses: the day `handlerOnPrefix` starts firing on a

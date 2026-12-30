@@ -1,7 +1,7 @@
 /**
  * Twin tests for the transport rules (HFS `fe-transport-owner`, `fe-http-status-collapse`, `fe-wire-generated`).
  *
- *   node --test src/transport.spec.ts
+ *   node --test src/data/transport.spec.ts
  *
  * The cases that earn their place are the collapse shapes: `null`, an empty array and a bare throw
  * all say "something failed" and nothing else, and each looks like defensive code when read alone.

@@ -22,9 +22,9 @@ test(`\`fe-component-api\` rejects global fetch through a UI hook barrel and acc
     "apps/web/src/hooks/ui/useRemote.ts": 'export const useRemote = () => fetch("https://example.test");',
     "apps/web/src/hooks/ui/useLocal.ts": 'const fetch = () => 1; export const useLocal = () => fetch();',
     "apps/web/src/hooks/data/useData.ts": 'export const useData = () => 1;',
-    [branch]: 'import { useRemote } from "../../../../../hooks"; export const Remote = () => { const value = useRemote(); return <span>{String(value)}</span> };',
-    [intrinsic]: 'import { useLocal } from "../../../../../hooks"; export const Local = () => <span>{useLocal()}</span>;',
-    [block]: 'import { useData } from "../../../../../hooks"; import { DataView } from "./component"; export const Data = () => <DataView value={useData()}/>;',
+    [branch]: 'import { useRemote } from "../../../hooks"; export const Remote = () => { const value = useRemote(); return <span>{String(value)}</span> };',
+    [intrinsic]: 'import { useLocal } from "../../../hooks"; export const Local = () => <span>{useLocal()}</span>;',
+    [block]: 'import { useData } from "../../../hooks"; import { DataView } from "./component"; export const Data = () => <DataView value={useData()}/>;',
     "apps/web/src/components/blocks/Data/component.tsx": 'export const DataView = ({value}: {value: number}) => <span>{value}</span>;',
   }
   const fixture = projectFixture({ profile: "fe", files })

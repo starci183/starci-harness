@@ -1,7 +1,7 @@
 /**
  * Twin tests for the loading-state laws (`fe-swr-default-array`).
  *
- *   node --test src/skeleton-states.spec.ts
+ *   node --test src/ui/skeleton-states.spec.ts
  */
 // proves: FE_SWR_DEFAULT_ARRAY
 // proves: FE_FOREIGN_SLOT_STATUS

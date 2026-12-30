@@ -1,7 +1,7 @@
 /**
  * Tests of the front-end stack reader (`knowledge/hfs/fe-stack.yaml`, FE_STACK_FORBIDDEN).
  *
- *   node --test src/fe-stack.spec.ts
+ *   node --test src/lib/fe-stack.spec.ts
  *
  * The cases that matter are the ones a name check gets wrong: a SUBPATH of a forbidden package (`date-fns/format`,
  * `@mui/material/Button`) is the package, a package that merely starts like one (`d3-array` beside `d3`) is not, and the

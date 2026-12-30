@@ -1,7 +1,7 @@
 /**
  * Twin tests for the size and state budget rules (HFS `fe-size-and-state-budget`).
  *
- *   node --test src/size-and-state-budget.spec.ts
+ *   node --test src/code/size-and-state-budget.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

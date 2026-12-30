@@ -3,7 +3,7 @@
  * findings are judged by the architecture machine over the repository graph and served through ESLint (project-graph.mjs); each
  * block below ports the violating and the passing file trees of the machine specs (tests/architecture-*.spec.mjs).
  *
- *   node --test src/project-graph.routes.spec.ts
+ *   node --test src/boundary/project-graph/project-graph.routes.spec.ts
  */
 import test, { type TestContext } from "node:test"
 import type { RuleTester } from "eslint"

@@ -2,17 +2,17 @@
  * The Fragment region: no canon front-end law that judges markup, look or libraries reports anything in a Fragment subtree, an import
  * whose every use is there, or a same-file helper only Fragment renders; code outside it is judged as before.
  *
- *   node --test src/fragment.spec.ts
+ *   node --test src/ui/fragment.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, slotTester } from "../../fixtures/typed/tester.ts"
-import { rules } from "../index.ts"
+import { rules } from "./tokens.ts"
 
 const tester = slotTester()
 const BLOCK = at("apps/web/src/components/blocks/Runs/component.tsx")
 const GRAMMAR = "import { Fragment, SurfaceCard } from \"@starci/grammar/core\"\n"
-const rule = (name: string) => {
+const rule = (name: keyof typeof rules) => {
   const found = rules[name]
   assert.ok(found, `${name} is published`)
   return found

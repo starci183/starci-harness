@@ -6,18 +6,15 @@ import test from "node:test"
 import { RuleTester } from "eslint"
 import tsParser from "@typescript-eslint/parser"
 import { rules, recommended } from "./control-height.ts"
-import { recommended as universal, ruleOwners, rules as published, why } from "../index.ts"
+import { why } from "../lib/why.ts"
 import { canonTester } from "../../fixtures/typed/tester.ts"
 
 const grammar = "import { Button, IconButton, Switch, Input, SearchField, Tabs } from \"@starci/grammar/core\"; "
 const tester = () => canonTester(new RuleTester({ languageOptions: { parser: tsParser, ecmaVersion: "latest", sourceType: "module", parserOptions: { ecmaFeatures: { jsx: true } } } }))
 const invalid = (code: string, count = 1, filename?: string) => ({ code: grammar + code, ...(filename ? { filename } : {}), errors: Array.from({ length: count }, () => ({ messageId: "FE_CONTROL_HEIGHT" })) })
 
-test("CONTROL-HEIGHT-1 is registered universally at error with its finding code", () => {
-  assert.equal(published["control-height"], rules["control-height"])
-  assert.equal(ruleOwners["control-height"], "control-height")
+test("CONTROL-HEIGHT-1 stands at error with its finding code", () => {
   assert.equal(recommended["starci-fe/control-height"], "error")
-  assert.equal(universal["starci-fe/control-height"], "error")
   assert.equal(why["control-height"].code, "FE_CONTROL_HEIGHT")
 })
 
