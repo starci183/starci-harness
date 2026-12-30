@@ -157,7 +157,7 @@ void test("the same app shares a figure across runs and keeps apart other apps, 
     assert.equal(lint("stylelint fe").estimateMb, 98)
     assert.equal(lint("eslint fe chunk 1/7").estimateMb, 8192)
     assert.equal(lint("eslint fe chunk 7/7").key, "eslint.fe.no-cache")
-    syncBudgets(app)
+    syncBudgets(app, 1.2)
     assert.equal(readFileSync(join(app, ".starcistacks", "application-stacks.yaml"), "utf8"), yaml, "nothing is published outside a lane")
 })
 
@@ -170,9 +170,9 @@ void test("a warm measurement never seeds cold work, and the declared budgets ro
     assert.equal(at("cache").estimateMb, 600)
     assert.equal(at("no-cache").estimateMb, 8192)
     const rows = [{ job: "eslint.fe.unknown", mb: 121 }, { job: "eslint.fe", mb: 123 }, { job: "eslint.fe.cache", mb: 600 }, { job: "eslint.fe.no-cache", mb: 9000 }, { job: "test.be.cache.w2.0123", mb: 4200 }]
-    const block = must(memoryBlock(parseDocument(yaml), rows).block)
+    const block = must(memoryBlock(parseDocument(yaml), rows, 1.2).block)
     assert.deepEqual(parseDocument(block).toJS(), { heavyMemoryMiB: { eslint: { fe: { cache: 600, "no-cache": 9000 }, be: { cache: 3100 } }, test: { be: { cache: { "w2.0123": 4200 } } } } })
-    assert.deepEqual(memoryBlock(parseDocument(block), rows), { block: undefined, skipped: [] })
+    assert.deepEqual(memoryBlock(parseDocument(block), rows, 1.2), { block: undefined, skipped: [] })
     writeFileSync(join(app, ".starcistacks", "application-stacks.yaml"), `schema: starci/application-stacks\n${block}`)
     assert.equal(at("no-cache").estimateMb, 9000)
 })
@@ -181,15 +181,15 @@ void test("a command and its variants in one folder each keep their budget, whic
     // Rows of miamia, 2026-12-24: the bare one is `app check` itself, the others are the same verb with arguments. No figure of the app was written because of them.
     const rows = [{ job: "check.root.no-cache", mb: 730 }, { job: "check.root.no-cache.29a13da5c43b", mb: 214 }, { job: "check.root.no-cache.3be66daa8f9e", mb: 164 }, { job: "check.root.no-cache.65d37237024b", mb: 239 }, { job: "eslint.be.no-cache", mb: 1571 }, { job: "eslint.fe.no-cache", mb: 1943 }]
     const head = "schema: starci/application-stacks\n"
-    const { block, skipped } = memoryBlock(parseDocument(head), rows)
+    const { block, skipped } = memoryBlock(parseDocument(head), rows, 1.2)
     assert.deepEqual(skipped, [])
     const written = parseDocument(must(block)).toJS() as { readonly heavyMemoryMiB: Record<string, Record<string, Record<string, unknown>>> }
     assert.deepEqual(written.heavyMemoryMiB.check?.root?.["no-cache"], { plain: 730, "29a13da5c43b": 214, "3be66daa8f9e": 164, "65d37237024b": 239 })
-    assert.deepEqual(parseDocument(must(memoryBlock(parseDocument(head), rows.toReversed()).block)).toJS(), written, "in any order")
-    assert.equal(memoryBlock(parseDocument(must(block)), rows).block, undefined)
+    assert.deepEqual(parseDocument(must(memoryBlock(parseDocument(head), rows.toReversed(), 1.2).block)).toJS(), written, "in any order")
+    assert.equal(memoryBlock(parseDocument(must(block)), rows, 1.2).block, undefined)
     const app = appWith(head + must(block))
     assert.deepEqual([figureOf(app, "check", "app check", 1024).estimateMb, figureOf(app, "check", "app check", 1024).source], [730, "declared"])
-    const full = memoryBlock(parseDocument(`${head}heavyMemoryMiB:\n  check: 900\n`), rows)
+    const full = memoryBlock(parseDocument(`${head}heavyMemoryMiB:\n  check: 900\n`), rows, 1.2)
     assert.deepEqual(full.skipped, rows.map((row) => row.job).filter((job) => job.startsWith("check.")))
     assert.ok(parseDocument(must(full.block)).hasIn(["heavyMemoryMiB", "eslint", "be", "no-cache"]))
 })
@@ -226,4 +226,11 @@ void test("a docker build nobody can read books what the app builds of this host
     assert.ok(known < 12_288)
     assert.deepEqual([image().estimateMb, image().source], [known, "kind"])
     assert.equal(figureOf(root, "appBuild", "docker compose up", 12_288, { program: "docker-compose-up" }).source, "cap", "what containers take is read from them")
+})
+
+void test("a figure that wobbles within the margin rewrites nothing, one that moved past it either way is written", () => {
+    const yaml = "schema: starci/application-stacks\nheavyMemoryMiB:\n  eslint:\n    be:\n      cache: 1000\n"
+    const after = (mb: number): string | undefined => memoryBlock(parseDocument(yaml), [{ job: "eslint.be.cache", mb }], 1.2).block
+    for (const mb of [834, 999, 1000, 1001, 1200]) assert.equal(after(mb), undefined, String(mb))
+    for (const mb of [833, 1201]) assert.deepEqual(parseDocument(must(after(mb))).toJS(), { heavyMemoryMiB: { eslint: { be: { cache: mb } } } }, String(mb))
 })
