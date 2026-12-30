@@ -171,8 +171,8 @@ code it guards:
 | `architecture/project-graph/` | the rules that read the project graph |
 | `auth/` | identity, cookies, default deny, JWT verification |
 | `background/` | the event bus, idempotency, jobs and queue workers |
-| `code/` | the form of any source file: naming, comments, type safety, size, async, ambient ids, imports, exported surface, suppression, Sonar parity, the command line |
-| `data/` | data access, SQL, query safety, schema authority, projections, the clock |
+| `code/` | the form of any source file: naming, comments, type safety, size, async, ambient ids, the clock, imports, exported surface, suppression, Sonar parity, the command line |
+| `data/` | data access, SQL, query safety, schema authority, projections |
 | `ops/` | logs, observability, resilience, health and readiness |
 | `testing/` | specs, test data builders, the test world and end-to-end flows |
 | `lib/` | the helpers the rules share |
