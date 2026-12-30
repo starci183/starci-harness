@@ -2,8 +2,8 @@
 // proves: BE_SPEC_PLACEMENT
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSlotResolver, loadSlotManifest, resolveRepoDeclaration } from './slots.mjs';
-import { specPlacementFindings } from './rules/spec-placement.mjs';
+import { createSlotResolver, loadSlotManifest, resolveRepoDeclaration } from '../slots.mjs';
+import { specPlacementFindings } from './spec-placement.mjs';
 
 const manifest = loadSlotManifest();
 const resolverFor = () => createSlotResolver(manifest, resolveRepoDeclaration(manifest, {
