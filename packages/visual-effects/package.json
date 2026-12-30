@@ -78,7 +78,7 @@
     "@types/jsdom": "21.1.7",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "typescript": "5.9.3",
+    "typescript": "7.1.2",
     "typescript-eslint": "8.72.0"
   },
   "publishConfig": {
