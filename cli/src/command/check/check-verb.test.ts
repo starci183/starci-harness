@@ -13,13 +13,18 @@ import { captureGitSync } from "../../shared/git.js"
 const MAIN = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "main.js")
 
 void test("starci check has one level: --base and --level are refused with a line that says what to run, --release only changes which records are trusted", () => {
-    assert.deepEqual(Object.keys(checkVerb.flags), ["release", "verdict", "fresh", "base", "level"])
+    assert.deepEqual(Object.keys(checkVerb.flags), ["release", "ci-run", "verdict", "fresh", "base", "level"])
     for (const flag of ["base", "level"]) {
         const line = checkVerb.demands?.({ [flag]: "dev" }) ?? ""
         assert.match(line, new RegExp(`^--${flag} is gone: starci check has one level`, "u"))
         assert.match(line, /Run `starci check`/u)
     }
     assert.equal(checkVerb.demands?.({ release: true }), undefined)
+})
+
+void test("--ci-run belongs to a release check that believes records: without --release, and with --fresh, it is refused", () => {
+    assert.equal(checkVerb.demands?.({ "ci-run": "7", release: true, fresh: false }), undefined)
+    for (const given of [{ "ci-run": "7" }, { "ci-run": "7", release: false }, { "ci-run": "7", release: true, fresh: true }]) assert.match(checkVerb.demands?.(given) ?? "", /^--ci-run /u)
 })
 
 void test("the command line routes starci check and its subcommands, each to its own flags", () => {

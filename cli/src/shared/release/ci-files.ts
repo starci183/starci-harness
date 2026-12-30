@@ -3,7 +3,7 @@ import { join } from "node:path"
 import { parse } from "yaml"
 
 /**
- * What a change under `.github/` means for the package jobs of the harness's own CI. Only what such a job runs counts for every package: the `package` and `heavy` jobs of ci.yml, the
+ * What a change under `.github/` means for the package jobs of the harness's own CI. Only what such a job runs counts for every package: the `package` and `part` jobs of ci.yml, the
  * environment it runs in, and the action folders it uses. A script of `.github/scripts` counts for the packages whose files name it, or name one that imports it. All of
  * `.github/` counts for the CLI, whose specs read it.
  */
@@ -17,12 +17,12 @@ const isObject = (value: unknown): value is Readonly<Record<string, unknown>> =>
 
 const workOf = (job: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> => Object.fromEntries(Object.entries(job).filter(([key]) => !NOT_ITS_WORK.has(key)))
 
-/** The `package` job of a workflow's text with the one of the heavy spec files, and what they run in, or undefined when there is no package job to read. */
+/** The `package` job of a workflow's text with the one of the further spec parts, and what they run in, or undefined when there is no package job to read. */
 const packageJobs = (workflow: string | undefined): { readonly runsIn: unknown; readonly jobs: readonly Readonly<Record<string, unknown>>[] } | undefined => {
     try {
         const doc: unknown = parse(workflow ?? "")
         const all = isObject(doc) && isObject(doc.jobs) ? doc.jobs : {}
-        return isObject(doc) && isObject(all.package) ? { runsIn: [doc.env, doc.defaults], jobs: [all.package, all.heavy].filter(isObject).map(workOf) } : undefined
+        return isObject(doc) && isObject(all.package) ? { runsIn: [doc.env, doc.defaults], jobs: [all.package, all.part].filter(isObject).map(workOf) } : undefined
     } catch {
         return undefined
     }

@@ -12,8 +12,8 @@ const SHA = "a".repeat(40)
 const HERE = "starci183/starci-harness"
 const WORKFLOW = "jobs:\n  gates:\n    strategy:\n      matrix:\n        include:\n          - { gate: shape, scope: repo, run: check shape }\n"
 const RUN = { id: 7, path: ".github/workflows/ci.yml", event: "workflow_dispatch", head_branch: "dev", head_sha: SHA, status: "completed", conclusion: "success", repository: { full_name: HERE }, head_repository: { full_name: HERE } }
-const PLAN = { sha: SHA, every: true, jobs: ["plan", "package (@starci/bus)", "ci"], affected: ["packages/bus"] }
-const GREEN = ["plan", "gate (repo) shape", "package (@starci/bus)", "ci"].map((name) => ({ name, status: "completed", conclusion: "success" }))
+const PLAN = { sha: SHA, every: true, jobs: ["plan", "package (@starci/bus)", "package (@starci/bus, light 2/2)", "package (@starci/bus, heavy 1/1)", "ci"], affected: ["packages/bus"] }
+const GREEN = ["plan", "gate (repo) shape", "package (@starci/bus)", "package (@starci/bus, light 2/2)", "package (@starci/bus, heavy 1/1)", "ci"].map((name) => ({ name, status: "completed", conclusion: "success" }))
 const RECORD = ".cache/check/test/packages-bus.jsonl"
 
 interface Shape {
@@ -44,7 +44,7 @@ const github = (shape: Shape): { readonly source: RunSource; readonly fetched: s
                 if (pattern === "ci-plan") put(folder, "ci-plan/ci-plan.json", typeof shape.plan === "string" ? shape.plan : JSON.stringify(shape.plan ?? PLAN))
                 else {
                     put(folder, `check-records-package-0/${RECORD}`, "one\n")
-                    put(folder, `check-records-heavy-0/${RECORD}`, "two\none\n")
+                    put(folder, `check-records-part-0/${RECORD}`, "two\none\n")
                 }
                 return Promise.resolve()
             },
@@ -55,7 +55,7 @@ const github = (shape: Shape): { readonly source: RunSource; readonly fetched: s
 
 void test("the green dispatched run of dev at the commit hands on the records of all its jobs, those of one step in one file", async () => {
     const { source, fetched } = github({})
-    assert.deepEqual([...(await judgedRecords(source, SHA, "7"))], [[RECORD, "two\none\n"]], "a line two jobs wrote stands once")
+    assert.deepEqual([...(await judgedRecords(source, SHA, "7"))], [[RECORD, "one\ntwo\n"]], "a line two jobs wrote stands once")
     assert.deepEqual(fetched, ["ci-plan", "check-records-*"])
 })
 
@@ -78,6 +78,8 @@ const REFUSED: readonly (readonly [string, string, Shape])[] = [
     ["without the list of its jobs", "CI_RUN_UNREADABLE", { plan: { sha: SHA, every: true } }],
     ["with a plan nobody can read", "CI_RUN_UNREADABLE", { plan: "{" }],
     ["partial: a package job its plan wanted is missing", "CI_NOT_GREEN", { jobs: GREEN.filter((job) => !job.name.startsWith("package")) }],
+    ["partial: a light part of a package's spec files is missing", "CI_NOT_GREEN", { jobs: GREEN.filter((job) => !job.name.includes("light 2/2")) }],
+    ["partial: a heavy part of a package's spec files ran out of its time", "CI_NOT_GREEN", { jobs: GREEN.map((job) => (job.name.includes("heavy 1/1") ? { ...job, conclusion: "timed_out" } : job)) }],
     ["partial: a package job was skipped", "CI_NOT_GREEN", { jobs: GREEN.map((job) => (job.name.startsWith("package") ? { ...job, conclusion: "skipped" } : job)) }],
     ["partial: a light gate of the workflow is missing", "CI_NOT_GREEN", { jobs: GREEN.filter((job) => !job.name.startsWith("gate")) }],
     ["with one of two jobs of a name red", "CI_NOT_GREEN", { jobs: [...GREEN, { name: "gate (repo) shape", status: "completed", conclusion: "failure" }] }],

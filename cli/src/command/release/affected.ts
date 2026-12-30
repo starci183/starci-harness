@@ -10,10 +10,10 @@ import type { Affected } from "../../shared/release/affected.js"
 import { runStep } from "../../shared/release/check-steps.js"
 import { inOrder } from "../../shared/sequential.js"
 
-/** The jobs of a plan: each package's own (its build order, then `test`), and those that only run a part of its heavy spec files. */
+/** The jobs of a plan: each package's own (its build order, then `test`), and those that only run a further part of its spec files. */
 interface CiJobs {
     readonly matrix: { readonly include: readonly (Affected["matrix"]["include"][number] & ReturnType<typeof packageJob>)[] }
-    readonly heavy: { readonly include: readonly (Affected["matrix"]["include"][number] & { readonly shard: string; readonly test: string })[] }
+    readonly parts: { readonly include: readonly (Affected["matrix"]["include"][number] & { readonly part: string; readonly test: string })[] }
 }
 
 /** Builds a package after what it is built on, each folder once; `done` lie built already. Answers whether every step was green. */
@@ -59,23 +59,23 @@ export const releaseAffectedVerb = defineVerb({
         if (release !== undefined && "run" in release) {
             const summary = [`judged: ci run ${String(release.run)} of dev ${release.sha.slice(0, 10)} was green over this tree, and only check records lie between them: its jobs and tarballs stand for this commit`]
             const forged = await treeFaults(root)
-            return { data: { ...plan, harness: false, matrix: { include: [] }, heavy: { include: [] }, judged: release, findings: forged, summary }, message: [...summary, ...forged.map((finding) => `  ${finding.code} ${finding.path} ${finding.message}`)].join("\n"), exitCode: forged.length === 0 ? 0 : 1 }
+            return { data: { ...plan, harness: false, matrix: { include: [] }, parts: { include: [] }, judged: release, findings: forged, summary }, message: [...summary, ...forged.map((finding) => `  ${finding.code} ${finding.path} ${finding.message}`)].join("\n"), exitCode: forged.length === 0 ? 0 : 1 }
         }
         const whole = flags.every ? await affectedBy(root, "", flags.sha) : plan
         const unjudged = release === undefined ? [] : [`not judged before (${release.why}): every job of the plan runs`]
         const all = listPackages(root)
         const scriptsOf = (dir: string): Readonly<Record<string, string>> => all.find((pkg) => pkg.relativeDir === dir)?.scripts ?? {}
         const tree = await openTree(root, plan.graph)
-        /** The jobs of the plan's packages, a record's proof left out: one for each package, and those of its heavy spec files. */
+        /** The jobs of the plan's packages, a record's proof left out: one for each package, and those of its further spec parts. */
         const jobsOf = (proven?: Pick<CiReuse, "steps" | "moved">): CiJobs => {
             const jobs = whole.matrix.include.map((entry) => {
                 const scripts = scriptsOf(entry.package)
                 const tests = ciTests(scripts, entry.package, specsOf(entry.package, scripts, tree), proven?.moved[entry.package])
                 const job = packageJob(scripts, proven?.steps[entry.package] ?? [], tests.test)
                 const isProven = job.test === "" && tests.test !== ""
-                return { own: { ...entry, ...job }, heavy: isProven ? [] : tests.heavy.map((part) => ({ ...entry, ...part })) }
+                return { own: { ...entry, ...job }, parts: isProven ? [] : tests.parts.map((part) => ({ ...entry, ...part })) }
             })
-            return { matrix: { include: jobs.map((job) => job.own) }, heavy: { include: jobs.flatMap((job) => job.heavy) } }
+            return { matrix: { include: jobs.map((job) => job.own) }, parts: { include: jobs.flatMap((job) => job.parts) } }
         }
         if (cacheBase === "") {
             const summary = [...plan.summary, ...unjudged]
@@ -97,7 +97,7 @@ export const releaseAffectedVerb = defineVerb({
             ...plan,
             harness: whole.harness && !harnessStands,
             matrix: { include: jobs.matrix.include.filter((entry) => !isReused(entry.package)) },
-            heavy: jobs.heavy,
+            parts: jobs.parts,
             cache: { base: cacheBase, reused: names, harness: harnessStands, matrix: { include: jobs.matrix.include.filter((entry) => isAffected(entry.package) || !isReused(entry.package)) }, cli },
             findings: reuse.forged,
             summary: [

@@ -44,18 +44,33 @@ void test("a run of some spec files names each of them once, in as many commands
     for (const command of commands) assert.ok(command.startsWith("node --test ") && command.length < MOST_CHARS - 1000, String(command.length))
 })
 
+const DIR = "packages/a"
+const DEALING = { typecheck: "tsc", test: 'npm run typecheck && node scripts/node-test.mjs "**/*.spec.mts"' }
+const LIGHT = [`${DIR}/a.spec.mts`, `${DIR}/b.spec.mts`]
+const HEAVY = [1, 2, 3, 4, 5].map((at) => `${DIR}/h${String(at)}.heavy.spec.mts`)
+const RUN = 'node scripts/node-test.mjs "**/*.spec.mts"'
+const many = (count: number): readonly string[] => Array.from({ length: count }, (_, at) => `${DIR}/m${String(at)}.spec.mts`)
+
 void test("CI runs the spec files that moved, the heavy ones in jobs of their own, and npm test where a step has one verdict", () => {
-    const dir = "packages/a"
-    const deals = { typecheck: "tsc", test: 'npm run typecheck && node scripts/node-test.mjs "**/*.spec.mts"' }
-    const light = [`${dir}/a.spec.mts`, `${dir}/b.spec.mts`]
-    const heavy = [1, 2, 3, 4, 5].map((at) => `${dir}/h${String(at)}.heavy.spec.mts`)
-    const all = ciTests(deals, dir, [...light, ...heavy], undefined)
-    assert.equal(all.test, 'node scripts/node-test.mjs "**/*.spec.mts" --group light')
-    assert.deepEqual(all.heavy.map((job) => job.shard), ["1/4", "2/4", "3/4", "4/4"])
-    assert.equal(all.heavy[1]?.test, 'node scripts/node-test.mjs "**/*.spec.mts" --group heavy --shard 2/4')
-    assert.deepEqual(ciTests(deals, dir, [...light, ...heavy], [`${dir}/b.spec.mts`]), { test: 'node scripts/node-test.mjs "b.spec.mts"', heavy: [] })
-    assert.deepEqual(ciTests(deals, dir, [...light, ...heavy], [`${dir}/h3.heavy.spec.mts`]), { test: "", heavy: [{ shard: "1/1", test: 'node scripts/node-test.mjs "h3.heavy.spec.mts" --shard 1/1' }] })
-    assert.deepEqual(ciTests(deals, dir, light, undefined), { test: "npm test", heavy: [] }, "no heavy file")
-    assert.deepEqual(ciTests({ ...deals, pretest: "node x.js" }, dir, light, [`${dir}/b.spec.mts`]), { test: "npm test", heavy: [] }, "npm runs more around it")
-    assert.deepEqual(ciTests({ test: "node --test" }, dir, undefined, undefined), { test: "npm test", heavy: [] }, "one verdict for all")
+    const all = ciTests(DEALING, DIR, [...LIGHT, ...HEAVY], undefined)
+    assert.equal(all.test, `${RUN} --group light`)
+    assert.deepEqual(all.parts.map((job) => job.part), ["heavy 1/4", "heavy 2/4", "heavy 3/4", "heavy 4/4"])
+    assert.equal(all.parts[1]?.test, `${RUN} --group heavy --shard 2/4`)
+    assert.deepEqual(ciTests(DEALING, DIR, [...LIGHT, ...HEAVY], [`${DIR}/b.spec.mts`]), { test: 'node scripts/node-test.mjs "b.spec.mts"', parts: [] })
+    assert.deepEqual(ciTests(DEALING, DIR, [...LIGHT, ...HEAVY], [`${DIR}/h3.heavy.spec.mts`]), { test: "", parts: [{ part: "heavy 1/1", test: 'node scripts/node-test.mjs "h3.heavy.spec.mts" --shard 1/1' }] })
+    assert.deepEqual(ciTests(DEALING, DIR, LIGHT, undefined), { test: "npm test", parts: [] }, "few light files and no heavy one")
+    assert.deepEqual(ciTests({ ...DEALING, pretest: "node x.js" }, DIR, LIGHT, [`${DIR}/b.spec.mts`]), { test: "npm test", parts: [] }, "npm runs more around it")
+    assert.deepEqual(ciTests({ test: "node --test" }, DIR, undefined, undefined), { test: "npm test", parts: [] }, "one verdict for all")
+})
+
+void test("the light spec files are dealt out in three parts at most, and no part is smaller than a machine is worth", () => {
+    const whole = ciTests(DEALING, DIR, many(429), undefined)
+    assert.equal(whole.test, `${RUN} --group light --shard 1/3`)
+    assert.deepEqual(whole.parts, [2, 3].map((at) => ({ part: `light ${String(at)}/3`, test: `${RUN} --group light --shard ${String(at)}/3` })))
+    assert.deepEqual([199, 200, 299, 300].map((count) => ciTests(DEALING, DIR, many(count), undefined).parts.length), [0, 1, 1, 2])
+    assert.deepEqual(ciTests(DEALING, DIR, many(199), undefined), { test: "npm test", parts: [] })
+    const moved = ciTests(DEALING, DIR, many(429), many(200))
+    assert.deepEqual(moved.parts.map((job) => job.part), ["light 2/2"])
+    assert.ok(moved.test.startsWith('node scripts/node-test.mjs "m0.spec.mts" ') && moved.test.endsWith(" --shard 1/2"), moved.test.slice(-60))
+    assert.deepEqual(ciTests({ test: 'node --test "**/*.spec.mts"' }, DIR, many(429), undefined), { test: "npm test", parts: [] }, "a runner that deals no parts")
 })

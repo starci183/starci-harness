@@ -20,11 +20,11 @@ void test("publish.yml starts only when the ci run succeeded, never on a failed 
 
 interface Tested {
     readonly affected: readonly string[]
-    readonly heavy: { readonly include: readonly { readonly package: string; readonly shard: string }[] }
+    readonly parts: { readonly include: readonly { readonly package: string; readonly part: string }[] }
     readonly reused: { readonly packages: readonly string[]; readonly harness: boolean }
     readonly harness: boolean
 }
-const TESTED: Tested = { affected: ["packages/seed"], heavy: { include: [] }, reused: { packages: [], harness: false }, harness: true }
+const TESTED: Tested = { affected: ["packages/seed"], parts: { include: [] }, reused: { packages: [], harness: false }, harness: true }
 
 const gate = (jobs: readonly { readonly name: string; readonly conclusion: string }[], tested: Tested = TESTED): Record<string, string> => {
     const dir = mkdtempSync(join(tmpdir(), "publish-gate-"))
@@ -111,12 +111,13 @@ void test("publish.yml goes by the jobs of the run that judged the tree with mai
 
 void test("the plan of ci.yml hands publish.yml what it reads, a judged tree runs no job again, and only the run that speaks for the whole tree hands on records", () => {
     const ci = readFileSync(join(repo, ".github", "workflows", "ci.yml"), "utf8")
-    const { jobs } = parse(ci) as { jobs: Record<string, { if?: string; needs?: string | readonly string[]; steps: { if?: string; run?: string; uses?: string; with?: Record<string, unknown> }[] }> }
+    const { jobs } = parse(ci) as { jobs: Record<string, { name?: string; if?: string; needs?: string | readonly string[]; steps: { if?: string; run?: string; uses?: string; with?: Record<string, unknown> }[] }> }
     assert.equal(jobs.gates?.if, "needs.plan.outputs.judged == ''")
     assert.equal(jobs["esm-dist"]?.if, "needs.plan.outputs.every == 'true'")
     assert.equal(jobs.sonar?.if, "(github.base_ref || github.ref_name) == 'main'")
+    assert.deepEqual([jobs.package?.name, jobs.part?.name], ["package (${{ matrix.name }})", "package (${{ matrix.name }}, ${{ matrix.part }})"], "the names the plan lists")
     assert.deepEqual(jobs.ci?.needs, Object.keys(jobs).filter((name) => name !== "ci"), "the verdict waits for every job")
-    for (const name of ["package", "heavy", "harness", "esm-dist"]) {
+    for (const name of ["package", "part", "harness", "esm-dist"]) {
         const steps = jobs[name]?.steps ?? []
         assert.ok(steps.some((step) => step.run?.startsWith("node cli/dist/main.js check job ")), name)
         const hands = steps.find((step) => String(step.with?.name).startsWith("check-records-"))
@@ -126,6 +127,6 @@ void test("the plan of ci.yml hands publish.yml what it reads, a judged tree run
     assert.equal(ci.match(/from-plan: "true"/gu)?.length, 5)
     assert.match(ci, /path: ~\/\.sonar\/cache/u)
     assert.match(ci, /sonar\.qualitygate\.wait=true/u)
-    for (const key of ["affected:", "matrix:", "heavy", "reused", "harness:"]) assert.ok(/const plan = \{.*\}/u.exec(ci)?.[0].includes(key), key)
-    assert.match(readFileSync(join(repo, ".github", "workflows", "publish.yml"), "utf8"), /jq -c '\{affected, matrix, heavy, reused, harness\}'/u)
+    for (const key of ["affected:", "matrix:", "parts", "reused", "harness:"]) assert.ok(/const plan = \{.*\}/u.exec(ci)?.[0].includes(key), key)
+    assert.match(readFileSync(join(repo, ".github", "workflows", "publish.yml"), "utf8"), /jq -c '\{affected, matrix, parts, reused, harness\}'/u)
 })
