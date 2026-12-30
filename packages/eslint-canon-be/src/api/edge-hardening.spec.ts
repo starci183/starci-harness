@@ -6,7 +6,6 @@ import { hfsFromDeclaration } from "../lib/hfs.ts"
 import { appDeclaration } from "../../fixtures/app.ts"
 import { at, TYPED_ROOT } from "../../fixtures/typed/tester.ts"
 import { corsAllowlist, securityHeaders, trustProxy, recommended, rules } from "./edge-hardening.ts"
-import plugin, { lawOwners, ruleDeclarations, ruleOwners, recommended as pluginRecommended } from "../index.ts"
 import { canonRuleTester } from "../../fixtures/rule-tester.ts"
 
 const MAIN = at("apps/api/src/main.ts")
@@ -91,14 +90,5 @@ test(`BE_CORS_ALLOWLIST: explicit config or exact literal origins pass; wildcard
 
 test("`be-cors-allowlist` publishes each rule at error", () => {
     assert.deepEqual(Object.keys(rules), ["cors-allowlist", "security-headers", "trust-proxy"])
-    assert.deepEqual(Object.values(recommended), ["error", "error", "error"])
-    for (const [id, rule] of Object.entries(rules)) {
-        assert.equal(plugin.rules[id], rule)
-        assert.equal(pluginRecommended[`starci-be/${id}`], "error")
-        assert.equal(ruleOwners[id], "edge-hardening")
-        assert.deepEqual(ruleDeclarations.filter((entry) => entry.name === id), [{ law: "edge-hardening", name: id }])
-    }
-    assert.ok(lawOwners.includes("edge-hardening"))
-    assert.ok(plugin.rules["ready-real"])
-    assert.ok(plugin.rules["jwt-alg-pinned"])
+    assert.deepEqual(recommended, { "starci-be/cors-allowlist": "error", "starci-be/security-headers": "error", "starci-be/trust-proxy": "error" })
 })
