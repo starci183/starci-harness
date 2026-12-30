@@ -7,11 +7,13 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
 import { fragmentHasReason, fragmentOnlyConcern, isFragmentStylesheet, recommended, rules as fragmentRules } from "./fragment.ts"
-import { rules } from "../index.ts"
+import { rules as grammarBoundaryRules } from "./grammar-boundary.ts"
+import { rules as vendorBoundaryRules } from "./vendor-boundary.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Runs/component.tsx")
 const SCRIPT = at("scripts/render.tsx")
 const IMPORTS = "import { Fragment, SurfaceCard } from \"@starci/grammar/core\"\n"
+const rules = { ...fragmentRules, ...grammarBoundaryRules, ...vendorBoundaryRules }
 const rule = (name: string) => {
   const found = rules[name]
   assert.ok(found, `${name} is published`)

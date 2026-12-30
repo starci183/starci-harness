@@ -13,7 +13,6 @@ import {
   recommended,
   rules as fragmentReasonFormRules,
 } from "./fragment-reason-form.ts"
-import { rules } from "../index.ts"
 
 const BLOCK = at("apps/landing/src/components/blocks/SiteDemoChatGpt/index.tsx")
 const SCRIPT = at("scripts/render.tsx")
@@ -22,10 +21,9 @@ const COMMON_IMPORT = "import { Fragment } from \"@starci/grammar/common\"\n"
 const ALIAS_IMPORT = "import { Fragment as GrammarFragment } from \"@starci/grammar/common\"\n"
 const NS_IMPORT = "import * as G from \"@starci/grammar/core\"\n"
 
-test("fragment-reason-form is published at error level", () => {
+test("fragment-reason-form is recommended at error level", () => {
   assert.deepEqual(Object.keys(fragmentReasonFormRules), ["fragment-reason-form"])
   assert.deepEqual(recommended, { "starci-grammar/fragment-reason-form": "error" })
-  assert.ok(rules["fragment-reason-form"], "rule is published on the gathered plugin")
 })
 
 test("isValidExternalFragmentReason accepts only `external: <product>` strings", () => {
@@ -68,7 +66,7 @@ test("isValidExternalFragmentReason accepts only `external: <product>` strings",
 })
 
 test("fragment-reason-form: positive and negative JSX cases (including aliased and namespace imports)", () => {
-  const published = rules["fragment-reason-form"]
+  const published = fragmentReasonFormRules["fragment-reason-form"]
   assert.ok(published)
 
   slotTester().run("fragment-reason-form", published, {

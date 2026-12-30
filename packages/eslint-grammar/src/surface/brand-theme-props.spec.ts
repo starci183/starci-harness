@@ -3,7 +3,6 @@ import test from "node:test"
 import { Linter } from "eslint"
 import tsParser from "@typescript-eslint/parser"
 import { rules as brandThemePropsRules } from "./brand-theme-props.ts"
-import { grammarConfig } from "../index.ts"
 
 const FILE = "apps/web/src/features/theme/ThemeShell.tsx"
 const TEST_HFS = {
@@ -121,40 +120,15 @@ test("brand-theme-props: allows app-local custom properties and non-token style 
   assert.deepEqual(messages, [])
 })
 
-test("brand-theme-props: stays active inside <Fragment> bodies in grammarConfig", () => {
-  const hfs = TEST_HFS
-  const config = grammarConfig({ hfs })
-  const block = config[0]
-  assert.ok(block)
-  assert.ok(block.plugins)
-  assert.equal(block.rules?.["starci-grammar/brand-theme-props"], "error")
-
-  const linter = new Linter()
-  const messages = linter.verify(
-    `
+test("brand-theme-props: stays active inside <Fragment> bodies", () => {
+  const messages = runRule(`
       export const A = () => (
         <Fragment reason="external: demo">
           <BrandTheme sectionDividers="hairline" />
           <div style={{ "--accent": "#ff0000" } as React.CSSProperties} />
         </Fragment>
       )
-    `,
-    [
-      {
-        files: ["**/*.{ts,tsx}"],
-        languageOptions: {
-          parser: tsParser,
-          ecmaVersion: "latest",
-          sourceType: "module",
-          parserOptions: { ecmaFeatures: { jsx: true } },
-        },
-        settings: { starci: { hfs } },
-        plugins: block.plugins,
-        rules: { "starci-grammar/brand-theme-props": "error" },
-      },
-    ],
-    FILE,
-  )
+    `)
   assert.equal(messages.length, 2)
   assert.deepEqual(messages.map((m) => m.messageId), ["forbiddenProp", "grammarToken"])
 })

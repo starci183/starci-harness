@@ -14,7 +14,7 @@ import { leavesFragments } from "../lib/leaves-fragments.ts"
  * expression container holding a string literal or a template without substitutions), or is blank. An element with a spread
  * attribute is not judged (the spread may carry the reason).
  *
- * THE OTHER HALF. Every other rule of this plugin leaves a Fragment subtree alone (`exemptFragmentRules` in `index.ts`: nothing inside is
+ * THE OTHER HALF. Every other rule of this plugin leaves a Fragment subtree alone (`leavesFragments` of `lib/leaves-fragments.ts`, which each law module publishes through: nothing inside is
  * reported, nor an import whose every use is inside). The rules that judge the `<Fragment>` element itself (`fragment-has-reason`) or the stylesheet a
  * region loads (`fragment-css-import`) are not wrapped. The inventory of every use is `lib/fragment-inventory.ts`, a report and never an error.
  *

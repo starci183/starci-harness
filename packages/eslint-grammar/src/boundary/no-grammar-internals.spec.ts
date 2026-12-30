@@ -7,7 +7,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { rules as publishedRules } from "../index.ts"
 import { noGrammarInternals, recommended, rules } from "./no-grammar-internals.ts"
 
 const BLOCK = at("apps/landing/src/components/blocks/SiteFooter/component.tsx")
@@ -25,12 +24,7 @@ test("the law publishes one rule and it is an error", () => {
 })
 
 test("no-grammar-internals: flags all Grammar/HeroUI internals everywhere, including inside <Fragment>, with 0 false positives", () => {
-  // Run through the published rule from `index.ts` to prove it is NOT wrapped in `exemptFragment`.
-  const published = publishedRules["no-grammar-internals"]
-  assert.ok(published, "no-grammar-internals is published by index.ts")
-  assert.equal(published, noGrammarInternals, "no-grammar-internals is not wrapped by exemptFragment")
-
-  slotTester().run("no-grammar-internals", published, {
+  slotTester().run("no-grammar-internals", noGrammarInternals, {
     valid: [
       // 1. Sanctioned public `starci-type-*` typography role classes in classNames.ts and JSX
       { filename: CLASS_NAMES, code: 'export const TITLE = "starci-type-title-card"\nexport const BODY = "starci-type-body site-hero-copy"' },

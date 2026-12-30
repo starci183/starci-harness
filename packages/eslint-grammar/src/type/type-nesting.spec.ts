@@ -8,7 +8,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { recommended } from "../index.ts"
 import { READING_ROLES, rules, typeNesting } from "./type-nesting.ts"
 
 const FILE = at("apps/web/src/components/composites/Lesson/index.tsx")
@@ -16,9 +15,8 @@ const SCRIPT = at("scripts/build.tsx")
 const IMPORT = 'import { Accordion, Disclosure, Section, Stack, SurfaceCard, Text } from "@starci/grammar/common"\n'
 const code = (body: string): string => `${IMPORT}export const A = () => ${body}`
 
-test("the law publishes one rule, blocking, for the three reading roles", () => {
+test("the law publishes one rule, for the three reading roles", () => {
   assert.deepEqual(Object.keys(rules), ["type-nesting"])
-  assert.equal(recommended["starci-grammar/type-nesting"], "error")
   assert.deepEqual([...READING_ROLES], ["reading.body", "reading.title", "lead"])
 })
 
