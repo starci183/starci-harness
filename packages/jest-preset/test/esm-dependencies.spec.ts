@@ -130,7 +130,9 @@ module.exports = { rootDir: __dirname, testMatch: ["**/loads.spec.js"], transfor
 `
   fs.writeFileSync(path.join(be, "jest.config.cjs"), config)
   fs.writeFileSync(path.join(be, "package.json"), '{"name":"world-load-fixture","private":true}')
-  const result = spawnSync(process.execPath, [require.resolve("jest/bin/jest"), "--ci", "--runInBand", "--cacheDirectory", path.join(be, ".jest-cache")], { cwd: be, encoding: "utf8", timeout: 240_000 })
+  // a hook of the process itself, as a recorder of reads has one: it reads the attributes every import carries
+  const watcher = `data:text/javascript,${encodeURIComponent('import { registerHooks } from "node:module"; registerHooks({ resolve: (name, context, next) => { const found = next(name, context); if (!context.conditions.includes("require")) void context.importAttributes.type; return found } })')}`
+  const result = spawnSync(process.execPath, ["--import", watcher, require.resolve("jest/bin/jest"), "--ci", "--runInBand", "--cacheDirectory", path.join(be, ".jest-cache")], { cwd: be, encoding: "utf8", timeout: 240_000 })
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}\n${root}`)
   for (const name of ["global-setup", "global-teardown"]) assert.deepEqual(JSON.parse(fs.readFileSync(path.join(world, `${name}.json`), "utf8")), [51, "ERR_PACKAGE_PATH_NOT_EXPORTED", 42], name)
 })

@@ -21,7 +21,8 @@ export async function withImportCondition<Result>(run: () => Promise<Result>): P
                 const folder = dirname(fileURLToPath(parentURL))
                 const owner = IN_PACKAGE.exec(folder)?.[0]
                 if (owner === undefined || typeNear(folder, owner, new Map()) !== "module") throw error
-                return nextResolve(specifier, { ...context, conditions: conditions.map((condition) => (condition === "require" ? "import" : condition)) })
+                // a `require` carries no import attributes, an import always does: a hook below this one may read them
+                return nextResolve(specifier, { ...context, importAttributes: { ...context.importAttributes }, conditions: conditions.map((condition) => (condition === "require" ? "import" : condition)) })
             }
         },
     })
