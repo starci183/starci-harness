@@ -12,6 +12,7 @@ import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import ts from "typescript"
 import type { FunctionNode, PathStep } from "../lib/bindings.ts"
 import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "../lib/rule.ts"
+import { exemptFragmentRules } from "../lib/fragment.ts"
 
 /** A same-file variable definition: its declarator holds the binding pattern and the initializer. */
 type VariableDefinition = TSESLint.Scope.Definitions.VariableDefinition
@@ -405,10 +406,10 @@ const noCommitInCollectionItem = defineRule({
 })
 
 /** Every primary law is universal across Grammar families and apps. */
-export const rules = {
+export const rules = exemptFragmentRules({
   "single-commit-per-render": singleCommitPerRender,
   "no-commit-in-collection-item": noCommitInCollectionItem,
-} satisfies Rules
+} satisfies Rules)
 
 /** Both laws reach consumers at error. */
 export const recommended: Recommended = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-fe/${name}`, "error"]))

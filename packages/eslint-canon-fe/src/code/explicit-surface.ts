@@ -10,11 +10,12 @@
 import ts from "typescript"
 import { explicitSurfaceRule } from "@starci/hfs/runtime/scripts/hfs/explicit-surface-rule.mjs"
 import type { Recommended, Rules } from "../lib/rule.ts"
+import { exemptFragmentRules } from "../lib/fragment.ts"
 
 /** The rules this law contributes to the plugin. */
-export const rules = {
+export const rules = exemptFragmentRules({
   "explicit-export-surface": explicitSurfaceRule({ ts }),
-} satisfies Rules
+} satisfies Rules)
 
 /** Every exported type is written out, at error. */
 export const recommended: Recommended = {

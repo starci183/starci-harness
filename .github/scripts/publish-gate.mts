@@ -1,8 +1,8 @@
 // The gate of publish.yml's publish job (contexts/harness/publish/order.yaml): which due packages publish now, and in what order, and whether the CLI may follow.
 // Reads PLAN (`release publish --json`), EVERY (`release affected --json` with no base: every package with its build order),
 // TARBALLS (optional: the folder of tarballs the package jobs packed), JOBS (the jobs of the ci run being published, one `{name, conclusion}` per line) and TESTED (that run's plan: `affected` packages,
-// the `matrix` of those that got a job, the `reused` ones a green record of the trusted base proves, whether the `harness` job was wanted). A due package publishes when
-// every `gate (repo)` job is green and the `package` job of each folder of its build order (itself and the siblings it needs)
+// the `matrix` of those that got a job, the `heavy` jobs of their long spec files, the `reused` ones a green record of the trusted base proves, whether the `harness` job was wanted). A due package publishes when
+// every `gate (repo)` job is green and the `package` job, with every `heavy` one the plan names, of each folder of its build order (itself and the siblings it needs)
 // that the change affects is green, or the plan names it as reused; one with neither, whatever the reason, holds the package. A sibling the change does not affect is as it was at a green base.
 // Every other due package is held. Writes `publish` (folders, a dependency before its dependent), `build` (their build orders), `held` and `cli` (every `gate (` job green and the `harness` job green, or skipped because the plan did not want it: the CLI may be published) to GITHUB_OUTPUT.
 import { appendFileSync, existsSync, readFileSync } from "node:fs"
@@ -32,10 +32,11 @@ const every = (JSON.parse(read("EVERY")) as { data: { packages: EveryPackage[] }
 const jobs = read("JOBS").split("\n").filter((line) => line.trim() !== "").map((line) => JSON.parse(line) as JobRow)
 interface Tested {
     affected: string[]
+    heavy: { include: { package: string; shard: string }[] }
     reused: { packages: string[]; harness: boolean }
     harness: boolean
 }
-const { affected, reused, harness: harnessWanted } = JSON.parse(process.env.TESTED!) as Tested
+const { affected, heavy, reused, harness: harnessWanted } = JSON.parse(process.env.TESTED!) as Tested
 const unproven = new Set(affected.filter((dir) => !reused.packages.includes(dir)))
 for (const dir of reused.packages) console.log(`${dir}: proven by a record of the trusted base`)
 
@@ -51,15 +52,17 @@ for (const job of repoGates) console.log(`${job.name}: ${job.conclusion}`)
 
 const buildOf = (dir: string): string[] => every.find((pkg) => pkg.dir === dir)?.build ?? [dir]
 const nameOf = (dir: string): string => every.find((pkg) => pkg.dir === dir)?.name ?? rows.find((row) => row.dir === dir)?.package ?? dir
-/** A folder the change affects that no record proves and whose package job did not pass (failed, cancelled, skipped or missing). */
-const red = (dir: string): boolean => unproven.has(dir) && jobs.find((job) => job.name === `package (${nameOf(dir)})`)?.conclusion !== "success"
+/** The jobs that judge a folder: its own, and those of its heavy spec files. */
+const jobsOf = (dir: string): string[] => [`package (${nameOf(dir)})`, ...heavy.include.filter((leg) => leg.package === dir).map((leg) => `package (${nameOf(dir)}, heavy ${leg.shard})`)]
+/** The jobs of a folder the change affects and no record proves that did not pass (failed, cancelled, skipped or missing). */
+const redOf = (dir: string): string[] => (unproven.has(dir) ? jobsOf(dir).filter((name) => jobs.find((job) => job.name === name)?.conclusion !== "success") : [])
 
 const due = rows.filter((row) => row.action === "publish" && row.dir !== "cli")
 const reasonOf = (row: PlanRow): string | undefined => {
     if (!runGreen) return "the ci run is not green"
     if (!gatesGreen) return "a gate (repo) job is not green"
-    const failed = buildOf(row.dir).filter(red)
-    return failed.length > 0 ? `not green: ${failed.map((dir) => `package (${nameOf(dir)})`).join(", ")}` : undefined
+    const failed = buildOf(row.dir).flatMap(redOf)
+    return failed.length > 0 ? `not green: ${failed.join(", ")}` : undefined
 }
 const held: string[] = []
 const ready = new Set<string>()

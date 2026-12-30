@@ -4,8 +4,9 @@ import { RuleTester } from "eslint"
 import ts from "typescript"
 import { installFsAudit, packageRootOf } from "../../eslint-canon-be/fixtures/fs-audit.ts"
 import { crossFileInputs } from "../src/lib/cross-file-inputs.ts"
+import { noted } from "../src/lib/foreign.ts"
 
-// A spec that never uses RuleTester has no dependency on the registry or its project graph.
+// The registry and its project graph load only when a rule read a file its own name does not account for: the spec of one rule depends on that rule, not on all.
 const load = createRequire(import.meta.url)
 
 /** `@/x` is `<app>/src/x` for the file that imports it: the alias every app's tsconfig declares and a fixture's does not. */
@@ -17,6 +18,7 @@ const alias = (specifier: string, file: string): string | null => {
 installFsAudit({
     name: "@starci/eslint-canon-fe",
     get rules() { return (load("../src/index.ts") as typeof import("../src/index.ts")).rules },
-    get exempt() { return Object.keys((load("../src/boundary/project-graph/project-graph.ts") as typeof import("../src/boundary/project-graph/project-graph.ts")).rules) },
+    get exempt() { return Object.values((load("../src/boundary/project-graph/project-graph.ts") as typeof import("../src/boundary/project-graph/project-graph.ts")).rules) },
+    publish: (rule) => { noted({ rule }) },
     inputs: crossFileInputs, packageRoot: packageRootOf(import.meta.url), RuleTester, ts, alias,
 })

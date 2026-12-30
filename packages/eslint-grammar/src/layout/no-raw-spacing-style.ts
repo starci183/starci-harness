@@ -2,6 +2,7 @@ import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../shared/scope.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
  * THE SPACING ROLES (SPACING-ROLES; contexts/grammar/rule/space). A distance between two things an app
@@ -59,9 +60,9 @@ export const noRawSpacingStyle: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-raw-spacing-style": noRawSpacingStyle,
-}
+})
 
 defineFamilyRules(rules, "contexts/grammar/rule/space/space.scale.yaml")
 

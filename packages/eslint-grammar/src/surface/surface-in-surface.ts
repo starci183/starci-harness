@@ -4,6 +4,7 @@ import { isProductSource } from "../shared/scope.ts"
 import { elementNameOf, grammarName, nameOf, renderedChildren, stringProp } from "../lib/grammar-jsx.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Context } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 /**
  * The row list law (SURFACE-IN-SURFACE; LIST-ONE-LOOK): rows divided by lines that stand
  * inside a surface are the Grammar list, `Section kind="list"`, the same flat rows divided by hairlines wherever it stands (a card
@@ -79,9 +80,9 @@ export const surfaceInSurface: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "surface-in-surface": surfaceInSurface,
-}
+})
 
 defineFamilyRules(rules, "contexts/grammar/role/list.yaml")
 

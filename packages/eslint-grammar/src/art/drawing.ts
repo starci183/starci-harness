@@ -3,6 +3,7 @@ import type { Rule } from "eslint"
 import { pureHalf } from "../shared/drawing-scope.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Node } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 // -- contexts/code/fe/status/region.yaml -----------------------------------------------------------
 
@@ -54,7 +55,7 @@ export const slotStatusThroughSlotView: Rule.RuleModule = defineRule({
 })
 
 /** The family status recipe retains its published rule ID. */
-export const rules: Record<string, Rule.RuleModule> = { "slot-status-through-slotview": slotStatusThroughSlotView }
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({ "slot-status-through-slotview": slotStatusThroughSlotView })
 
 defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-component-api.yaml")
 

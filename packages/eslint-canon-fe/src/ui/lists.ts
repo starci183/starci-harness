@@ -19,6 +19,7 @@ import type { TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type Node, type Recommended, type Rules } from "../lib/rule.ts"
 import { attribute, attributeValue, calleeName, isFunction } from "../lib/ast.ts"
 import { absentValue, someValue, unwrap, variableOf } from "../lib/bindings.ts"
+import { exemptFragmentRules } from "../lib/fragment.ts"
 
 /** `.map(callback)` where the callback is written inline; the call node, else null. */
 /** A function written inline as a callback. */
@@ -194,11 +195,11 @@ export const noInlineLiteralPropInList = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules = {
+export const rules = exemptFragmentRules({
   "list-item-has-key": listItemHasKey,
   "no-index-key": noIndexKey,
   "no-inline-literal-prop-in-list": noInlineLiteralPropInList,
-} satisfies Rules
+} satisfies Rules)
 
 /** Every rule is an error. */
 export const recommended: Recommended = Object.fromEntries(Object.keys(rules).map((name) => [`starci-fe/${name}`, "error" as const]))

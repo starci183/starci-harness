@@ -4,6 +4,7 @@ import { importOf } from "../shared/bindings.ts"
 import { isProductSource } from "../shared/scope.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Context, Node } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 /**
  * The card laws (HFS `fe-surface-card-kind` `FE_SURFACE_CARD_KIND`, `fe-label-in-grid` `FE_LABEL_IN_GRID`): a `SurfaceCard` is one component with a `kind`,
  * and what a kind draws is not drawn by hand around it.
@@ -179,10 +180,10 @@ export const noLabelInGrid: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "surface-card-kind": surfaceCardKind,
   "no-label-in-grid": noLabelInGrid,
-}
+})
 
 defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-surface-card-kind.yaml")
 

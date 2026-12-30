@@ -14,6 +14,7 @@
 
 import { defineRule, type Rules, type Recommended } from "../lib/rule.ts"
 import { attribute } from "../lib/ast.ts"
+import { exemptFragmentRules } from "../lib/fragment.ts"
 
 /** Intrinsic elements a reader operates, that the grammar renders for the product. */
 const NATIVE = new Set(["select", "input", "textarea", "button"])
@@ -77,10 +78,10 @@ export const imageHasSize = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Rules = {
+export const rules: Rules = exemptFragmentRules({
   "no-native-form-control": noNativeFormControl,
   "image-has-size": imageHasSize,
-}
+})
 
 /** Every rule is an error. */
 export const recommended: Recommended = Object.fromEntries(Object.keys(rules).map((name) => [`starci-fe/${name}`, "error" as const]))

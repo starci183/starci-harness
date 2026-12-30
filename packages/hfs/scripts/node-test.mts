@@ -33,8 +33,9 @@ if (values.group !== undefined && values.group !== 'light' && values.group !== '
 /** The files a pattern names; what a package installs and what it renders into an app hold no spec of its own. */
 const named = positionals.flatMap((pattern) => globSync(pattern.replaceAll('\\', '/'), { exclude: (name) => name === 'node_modules' || name === 'templates' })).map((file) => file.replaceAll('\\', '/'));
 const group = values.group === undefined ? named : groupOf(named, values.group);
-const seconds = JSON.parse(readFileSync(new URL('../test/heavy-seconds.json', import.meta.url), 'utf8')) as Record<string, number>;
-const chosen = typeof values.shard === 'string' ? shardOf(group, seconds, parseShard(values.shard)) : group;
+/** What each heavy file took in CI; only a part of them needs it. */
+const seconds = (): Record<string, number> => JSON.parse(readFileSync(new URL('../test/heavy-seconds.json', import.meta.url), 'utf8')) as Record<string, number>;
+const chosen = typeof values.shard === 'string' ? shardOf(group, seconds(), parseShard(values.shard)) : group;
 const asked = [...tokens.flatMap((token) => (token.kind === 'option' && token.name !== 'group' && token.name !== 'shard' ? [token.rawName + (token.value === undefined ? '' : `=${token.value}`)] : [])), ...(chosen.length === named.length ? positionals : chosen)];
 // Node runs every test file it can find when it is given none: a part that names no file is refused before that.
 if (chosen.length === 0) {

@@ -4,6 +4,7 @@ import { isProductSource } from "../shared/scope.ts"
 import { grammarName } from "../lib/grammar-jsx.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Context, Node } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
  * ROWS IN A SECTION OR AN OBJECT CARD (ROWS-IN-CARD). Key-value rows (`DescriptionList`) stand in a `Section`
@@ -58,9 +59,9 @@ export const rowsInCard: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "rows-in-card": rowsInCard,
-}
+})
 
 defineFamilyRules(rules, "contexts/ui/structure/collection/owner-by-kind.yaml")
 

@@ -2,6 +2,7 @@ import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../shared/scope.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
  * The laws of text and emphasis (HFS `fe-text-block`, `fe-text-heading`, `fe-one-highlight`).
@@ -148,11 +149,11 @@ const oneHighlightPerRender: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "text-inline-only": textInlineOnly,
   "no-text-heading": noTextHeading,
   "one-highlight-per-render": oneHighlightPerRender,
-}
+})
 
 defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-text-block.yaml")
 

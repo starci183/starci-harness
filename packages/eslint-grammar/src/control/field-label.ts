@@ -4,6 +4,7 @@ import { isProductSource } from "../shared/scope.ts"
 import { FORM_CONTROLS, attributeOf, elementNameOf, grammarName, nameOf, renderedChildren } from "../lib/grammar-jsx.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Node } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 /**
  * The field label law (FIELD-LABEL): a control is labelled by its own `label` prop. The Field
  * contract spaces label to control 8, control to help 4, and field to field 24 (the Form or the field stack sets that
@@ -76,9 +77,9 @@ export const fieldLabel: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "field-label": fieldLabel,
-}
+})
 
 defineFamilyRules(rules, "contexts/grammar/role/input.yaml")
 

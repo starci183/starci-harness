@@ -3,7 +3,7 @@ import { join } from "node:path"
 import { parse } from "yaml"
 
 /**
- * What a change under `.github/` means for the package jobs of the harness's own CI. Only what such a job runs counts for every package: the `package` job of ci.yml, the
+ * What a change under `.github/` means for the package jobs of the harness's own CI. Only what such a job runs counts for every package: the `package` and `heavy` jobs of ci.yml, the
  * environment it runs in, and the action folders it uses. A script of `.github/scripts` counts for the packages whose files name it, or name one that imports it. All of
  * `.github/` counts for the CLI, whose specs read it.
  */
@@ -15,12 +15,14 @@ const NOT_ITS_WORK = new Set(["name", "needs", "if", "strategy"])
 
 const isObject = (value: unknown): value is Readonly<Record<string, unknown>> => typeof value === "object" && value !== null && !Array.isArray(value)
 
-/** The `package` job of a workflow's text and what it runs in, or undefined when there is none to read. */
-const packageJob = (workflow: string | undefined): Readonly<Record<string, unknown>> | undefined => {
+const workOf = (job: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> => Object.fromEntries(Object.entries(job).filter(([key]) => !NOT_ITS_WORK.has(key)))
+
+/** The `package` job of a workflow's text with the one of the heavy spec files, and what they run in, or undefined when there is no package job to read. */
+const packageJobs = (workflow: string | undefined): { readonly runsIn: unknown; readonly jobs: readonly Readonly<Record<string, unknown>>[] } | undefined => {
     try {
         const doc: unknown = parse(workflow ?? "")
-        const job = isObject(doc) && isObject(doc.jobs) ? doc.jobs.package : undefined
-        return isObject(doc) && isObject(job) ? { env: doc.env, defaults: doc.defaults, ...Object.fromEntries(Object.entries(job).filter(([key]) => !NOT_ITS_WORK.has(key))) } : undefined
+        const all = isObject(doc) && isObject(doc.jobs) ? doc.jobs : {}
+        return isObject(doc) && isObject(all.package) ? { runsIn: [doc.env, doc.defaults], jobs: [all.package, all.heavy].filter(isObject).map(workOf) } : undefined
     } catch {
         return undefined
     }
@@ -36,9 +38,9 @@ const actionsOf = (job: Readonly<Record<string, unknown>>): string[] => {
 export const movesPackageJob = (changed: readonly string[], before: string | undefined, after: string | undefined): boolean => {
     const files = changed.filter((file) => file.startsWith(".github/"))
     if (files.length === 0) return false
-    const [was, is] = [packageJob(before), packageJob(after)]
+    const [was, is] = [packageJobs(before), packageJobs(after)]
     if (was === undefined || is === undefined || JSON.stringify(was) !== JSON.stringify(is)) return true
-    return actionsOf(is).some((folder) => files.some((file) => file.startsWith(folder)))
+    return is.jobs.flatMap(actionsOf).some((folder) => files.some((file) => file.startsWith(folder)))
 }
 
 /** The scripts of `.github/scripts` a changed one reaches: itself, and every one that imports it. */

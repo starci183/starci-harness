@@ -12,6 +12,7 @@ import { defineRule, type AnyContext, type Node, type Rules, type Recommended } 
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, resolve } from "node:path"
 import { unwrap, variableOf } from "../lib/bindings.ts"
+import { exemptFragmentRules } from "../lib/fragment.ts"
 
 /** Every published entry of the Grammar package, the root and each subpath. */
 const GRAMMAR_SOURCE = /^@starci\/grammar(?:\/|$)/
@@ -129,7 +130,7 @@ const grammarShim = defineRule({
 })
 
 /** The one rule of the law. */
-export const rules: Rules = { "no-grammar-shim": grammarShim }
+export const rules: Rules = exemptFragmentRules({ "no-grammar-shim": grammarShim })
 
 /** The rule reaches consumers at error. */
 export const recommended: Recommended = Object.fromEntries(Object.keys(rules).map((name) => [`starci-fe/${name}`, "error" as const]))

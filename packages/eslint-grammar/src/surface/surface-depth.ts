@@ -4,6 +4,7 @@ import { importOf } from "../shared/bindings.ts"
 import { isProductSource } from "../shared/scope.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Context, Node } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 /**
  * The surface nesting law (HFS `fe-raised-surface-in-surface` `FE_RAISED_SURFACE_IN_SURFACE`): a surface never stands inside another surface. A
  * `SurfaceCard` inside another `SurfaceCard` is refused (a card inside a card is the only nesting refused; a `Pane`, `Drawer`,
@@ -85,9 +86,9 @@ export const noRaisedSurfaceInSurface: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-raised-surface-in-surface": noRaisedSurfaceInSurface,
-}
+})
 
 defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-raised-surface-in-surface.yaml")
 

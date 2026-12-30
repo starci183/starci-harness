@@ -3,6 +3,7 @@ import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../shared/scope.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Node } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 /**
  * The illustration asset-slot law (HFS `fe-illustration-asset-slot-missing` `FE_ILLUSTRATION_ASSET_SLOT_MISSING`): every `Illustration` stays tied to the asset workflow's request.
  *
@@ -87,9 +88,9 @@ export const illustrationAssetSlotRequired: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "illustration-asset-slot-required": illustrationAssetSlotRequired,
-}
+})
 
 defineFamilyRules({ "illustration-asset-slot-required": illustrationAssetSlotRequired }, "contexts/hfs/rule/fe-ui/fe-illustration-asset-slot-missing.yaml")
 

@@ -4,6 +4,7 @@ import { attribute, attributeValue } from "../lib/ast.ts";
 import { defineRule, type Node, type Recommended, type Rules } from "../lib/rule.ts";
 import { isProductSource } from "../lib/scope.ts";
 import { typedClassStrings } from "../lib/typed-class-values.ts";
+import { exemptFragmentRules } from "../lib/fragment.ts";
 
 /** Grammar internal selectors belong to Grammar, including selectors in colocated class declarations. */
 export const noGrammarInternalSelector = defineRule({
@@ -45,9 +46,9 @@ export const noGrammarInternalSelector = defineRule({
   },
 });
 
-export const rules = {
+export const rules = exemptFragmentRules({
   "no-grammar-internal-selector": noGrammarInternalSelector,
-} satisfies Rules;
+} satisfies Rules);
 
 /** Both rules are universal errors in the frontend canon. */
 export const recommended: Recommended = Object.fromEntries(

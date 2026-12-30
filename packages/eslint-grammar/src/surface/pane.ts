@@ -6,6 +6,7 @@ import { isProductSource } from "../shared/scope.ts"
 import { typedClassStrings } from "../shared/typed-class-values.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Context, Node } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 /**
  * The pane laws (HFS `fe-pane-grid-child-not-pane` `FE_PANE_GRID_CHILD_NOT_PANE`, `fe-pane-child-not-section` `FE_PANE_CHILD_NOT_SECTION`, `fe-pane-section-padding` `FE_PANE_SECTION_PADDING`, `fe-pane-grid-frame`
  * `FE_PANE_GRID_FRAME`): a `PaneGrid` holds `Pane`s, a `Pane` holds `PaneSection`s (or one nested `PaneGrid`, or the one `ChatFrame` of a chat pane), a
@@ -441,12 +442,12 @@ export const paneGridPage: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "pane-grid-children": paneGridChildren,
   "pane-children": paneChildren,
   "no-pane-section-padding": noPaneSectionPadding,
   "pane-grid-page": paneGridPage,
-}
+})
 
 defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-pane-grid-child-not-pane.yaml")
 

@@ -4,6 +4,7 @@ import { isProductSource } from "../shared/scope.ts"
 import { FORM_CONTROLS, attributeOf, elementNameOf, grammarName, isFragmentElement, renderedChildren, stringProp } from "../lib/grammar-jsx.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Context, Node } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 /**
  * The proximity law (GAP-PROXIMITY): inside any container, its children stand at least ONE step
  * closer than the container stands to its siblings. The gap roles rise strictly: identity 4 < inline 8 < row 16 <
@@ -200,9 +201,9 @@ export const gapProximity: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "gap-proximity": gapProximity,
-}
+})
 
 defineFamilyRules(rules, "contexts/ui/structure/space/nested-gap.yaml")
 

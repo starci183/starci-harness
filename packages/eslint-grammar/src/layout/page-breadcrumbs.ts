@@ -5,6 +5,7 @@ import { attributeOf, grammarName } from "../lib/grammar-jsx.ts"
 import { mountedOnlyUnderAuthGroup } from "../lib/page-frame.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Context } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 /**
  * The breadcrumbs law (PAGE-BREADCRUMBS): every console page states its trail. A `Page` whose
  * `header` has no `breadcrumbs` leaves the reader without a way up; the root page of a console says so with
@@ -92,9 +93,9 @@ export const pageBreadcrumbs: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "page-breadcrumbs": pageBreadcrumbs,
-}
+})
 
 defineFamilyRules(rules, "contexts/ui/use/page-header/job.yaml")
 

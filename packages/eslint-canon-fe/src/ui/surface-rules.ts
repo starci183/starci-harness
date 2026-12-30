@@ -7,6 +7,7 @@ import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import type { PathStep } from "../lib/bindings.ts"
 import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "../lib/rule.ts"
 import type { TypedString } from "../lib/typed-class-values.ts"
+import { exemptFragmentRules } from "../lib/fragment.ts"
 
 /** A same-file variable definition: its declarator holds the binding pattern and the initializer. */
 type VariableDefinition = TSESLint.Scope.Definitions.VariableDefinition
@@ -511,7 +512,7 @@ export const noHeadingAboveCard = defineRule({
 })
 
 /** The surface laws ship at error in every composing source tree. */
-export const rules = { "no-hand-built-panes": noHandBuiltPanes, "no-fill-command-in-header": noFillCommandInHeader, "no-heading-above-card": noHeadingAboveCard, "no-table-in-card": noTableInCard, "no-app-surface-paint": noAppSurfacePaint } satisfies Rules
+export const rules = exemptFragmentRules({ "no-hand-built-panes": noHandBuiltPanes, "no-fill-command-in-header": noFillCommandInHeader, "no-heading-above-card": noHeadingAboveCard, "no-table-in-card": noTableInCard, "no-app-surface-paint": noAppSurfacePaint } satisfies Rules)
 
 /** No app can lower or omit a surface law. */
 export const recommended: Recommended = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-fe/${name}`, "error"]))

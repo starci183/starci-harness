@@ -4,6 +4,7 @@ import { isProductSource } from "../shared/scope.ts"
 import { elementNameOf, grammarName, renderedChildren } from "../lib/grammar-jsx.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Context, Node } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
  * AVATARS IN A ROW ARE ONE AVATARGROUP (DNA-COMMON-AVATAR-ROW-GROUP). Avatars that stand side by side, or that come out of a list, are `<AvatarGroup items max>`: it overlaps them, shows `max - 1` and the "+N" tile,
@@ -88,9 +89,9 @@ export const avatarRowUsesGroup: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "avatar-row-uses-group": avatarRowUsesGroup,
-}
+})
 
 defineFamilyRules(rules, "contexts/grammar/role/avatar.yaml")
 

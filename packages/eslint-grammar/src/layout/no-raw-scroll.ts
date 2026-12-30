@@ -2,6 +2,7 @@ import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../shared/scope.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
  * Grammar never shows scrollbars (contexts/ui/structure/width/scrollbar.yaml). Every scroll area is drawn by Grammar, which hides the bar and
@@ -42,9 +43,9 @@ export const noRawScroll: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-raw-scroll": noRawScroll,
-}
+})
 
 defineFamilyRules(rules, "contexts/ui/structure/width/overflow.yaml")
 

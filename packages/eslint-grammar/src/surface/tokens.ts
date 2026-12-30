@@ -8,6 +8,7 @@ import type { HfsView } from "../shared/hfs.ts"
 import { isProductSource } from "../shared/scope.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Node, ReaderContext } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
  * A fractional step, in any family that measures.
@@ -130,10 +131,10 @@ export const noUnresolvedTokenClass: Rule.RuleModule = defineRule({
 })
 
 /** StarCi scale rules, bound to their knowledge owner. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-fractional-step": noFractionalStep,
   "no-unresolved-token-class": noUnresolvedTokenClass,
-}
+})
 
 defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-style-token-only.yaml")
 

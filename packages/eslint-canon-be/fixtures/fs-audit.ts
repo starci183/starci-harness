@@ -33,10 +33,13 @@ export interface AuditInput {
 /** What a canon hands the audit. `RuleTester` and `ts` are the canon's own instances (the ones its rules and specs load). */
 export interface AuditedCanon {
     readonly name: string
+    /** Every published rule. It and `exempt` are read only when a rule read a file its own name does not account for, so that the spec of one rule loads that rule alone. */
     readonly rules: Readonly<Record<string, unknown>>
     readonly inputs: readonly AuditInput[]
-    /** Rules whose reads the cache covers another way: the project-graph rules, whose whole-side inputs are compared as graph findings. */
-    readonly exempt?: readonly string[]
+    /** The rules whose reads the cache covers another way: the project-graph rules, whose whole-side inputs are compared as graph findings. */
+    readonly exempt?: readonly unknown[]
+    /** Gives a rule the form the plugin publishes it in, in place, with no other rule loaded. */
+    readonly publish?: (rule: object) => void
     /** The import alias of an app (`@/x` is `<app>/src/x`): its tsconfig maps it in a real app, a fixture's does not. Answers the base path of a specifier, or null. */
     readonly alias?: (specifier: string, file: string) => string | null
     readonly packageRoot: string
@@ -296,11 +299,16 @@ export function installFsAudit(canon: AuditedCanon): void {
     for (const tester of listed(canon.RuleTester)) {
         const original = tester.prototype.run
         tester.prototype.run = function run(this: unknown, name: string, rule: unknown, tests: unknown): void {
-            const published = Object.entries(canon.rules).find(([, candidate]) => candidate === rule)?.[0]
-            if (published === undefined || canon.exempt?.includes(published) === true) return original.call(this, name, rule, tests)
+            canon.publish?.(rule as object)
+            const named = name.slice(name.lastIndexOf("/") + 1)
             const scopes: Scope[] = []
-            original.call(this, name, wrap(rule as RuleLike, published, scopes), tests)
-            const found = scopes.flatMap((scope) => unrecorded(() => violations(canon, scope)))
+            original.call(this, name, wrap(rule as RuleLike, named, scopes), tests)
+            const uncovered = (published: string): string[] => scopes.flatMap((scope) => unrecorded(() => violations(canon, { ...scope, rule: published })))
+            // What a rule notes stands under the name it ran under. A declaration speaks for a published name, so it covers nothing before the rule is known to be the one of that name.
+            if (!canon.inputs.some((input) => input.rule === named) && uncovered(named).length === 0) return
+            if (canon.exempt?.includes(rule) === true) return
+            const published = Object.entries(canon.rules).find(([, candidate]) => candidate === rule)?.[0]
+            const found = published === undefined ? [] : uncovered(published)
             if (found.length > 0) {
                 const lines = [...new Set(found)].map((line) => `  ${line}`)
                 const message = [`${canon.name}: ${found.length} file read(s) of a rule that crossFileInputs and the import graph do not cover (declare them in src/cross-file-inputs.ts):`, ...lines].join("\n")
