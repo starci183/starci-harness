@@ -1,7 +1,7 @@
 ask: What does STACK_DEAD_LETTER_REPEAT require?
 answer: >-
   The local check reports a queue and job or an event consumer and event with more than one dead letter in the last 24 hours of the dev API log.
-  It names the pair and the latest error, as an error in the dev checkout and a warning in a lane (`project/dev-stack/live-checks`).
+  The dev checkout reports an error with the pair and the latest error message. A lane skips the shared log (`project/dev-stack/live-checks`).
 data:
   code: "STACK_DEAD_LETTER_REPEAT"
   failureCodes: ["STACK_DEAD_LETTER_REPEAT"]

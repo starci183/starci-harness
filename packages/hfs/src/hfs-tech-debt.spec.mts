@@ -91,20 +91,18 @@ test('a path that no longer exists is refused', (t) => {
   says(judged(t, { [FILE]: debt({ paths: '[be/src/modules/domain/rep]' }) }), /domain\/rep\b/u);
 });
 
-test('a review the version being released has reached is refused by the release check', (t) => {
+test('a review the version being released has reached is refused by every run', (t) => {
   for (const version of ['2.0.0', '2.0.1', '2.0.0-rc.1', '10.0.0']) says(judged(t, { [FILE]: debt() }, version), /reached review v2\.0\.0/u);
   assert.deepEqual(judged(t, { [FILE]: debt() }, '1.99.9'), []);
   assert.deepEqual(judged(t, { [FILE]: debt() }, '2.0.0').map((finding) => finding.report), [undefined]);
 });
 
-test('a due code cleanup warns locally and blocks production, while invalid records and user-facing debt still block both', (t) => {
-  const cleanup = judged(t, { [FILE]: debt({ kind: 'code' }) }, '2.0.0');
-  assert.deepEqual(judgedForEnv(cleanup, 'local').map((finding) => finding.level), ['warning']);
-  assert.deepEqual(judgedForEnv(cleanup, 'prod').map((finding) => finding.level), ['error']);
-  for (const overrides of [{ kind: 'bug' }, { kind: 'performance' }, { kind: 'code', paths: '[gone]' }]) {
-    const issues = judged(t, { [FILE]: debt(overrides) }, '2.0.0');
-    assert.equal(judgedForEnv(issues, 'local').filter((finding) => finding.level === 'error').length, 1);
-    assert.ok(judgedForEnv(issues, 'prod').every((finding) => finding.level === 'error'));
+test('due debt of every kind blocks local and production checks', (t) => {
+  for (const kind of ['code', 'bug', 'performance']) {
+    const issues = judged(t, { [FILE]: debt({ kind }) }, '2.0.0');
+    for (const env of ['local', 'prod'] as const) {
+      assert.deepEqual(judgedForEnv(issues, env).map((issue) => [issue.level, 'report' in issue && issue.report === true]), [['error', false]]);
+    }
   }
 });
 

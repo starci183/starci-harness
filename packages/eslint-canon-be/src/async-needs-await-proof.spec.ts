@@ -1,5 +1,4 @@
 // proves: BE_ASYNC_NO_AWAIT
-// proves: BE_ASYNC_NO_AWAIT
 import test from 'node:test';
 import { asyncNeedsAwait } from './async-discipline.ts';
 import { appDeclaration } from '../fixtures/app.ts';
@@ -16,11 +15,13 @@ test(`Async await valid and invalid cases`, () => {
       { filename, code: 'async function load(): Promise<number> { return 1; }' },
       { filename, code: 'async function load() { await using cleanup = acquire(); return Promise.resolve(1) }' },
       { filename, code: 'class Port extends Base { async load(): Promise<number> { return 1; } }' },
+      { filename, code: 'async function load(): Promise<number> { return Promise.resolve(1); }' },
+      { filename, code: 'const load = async (p: Promise<number>) => p;' },
+      { filename, code: 'async function load() { const nested = async () => await Promise.resolve(1); return nested(); }' },
     ],
     invalid: [
-      { filename, code: 'async function load(): Promise<number> { return Promise.resolve(1); }', errors: [{ messageId: 'noAwait' }] },
-      { filename, code: 'const load = async (p: Promise<number>) => p;', errors: [{ messageId: 'noAwait' }] },
-      { filename, code: 'async function load() { const nested = async () => await Promise.resolve(1); return nested(); }', errors: [{ messageId: 'noAwait' }] },
+      { filename, code: 'async function load() {}', errors: [{ messageId: 'noAwait' }] },
+      { filename, code: 'const load = async () => {}', errors: [{ messageId: 'noAwait' }] },
     ],
   });
 });

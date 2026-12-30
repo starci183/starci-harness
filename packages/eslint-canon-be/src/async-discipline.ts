@@ -1,11 +1,6 @@
-/**
- * The typed require-await rule owns async functions that never await or return a promise.
- * be-async-no-await warns only about forwarding a promise, where the async contract already holds.
- */
+/** The typed require-await rule skips empty bodies. Check that gap once and accept forwarded promises. */
 import type { TSESTree } from "@typescript-eslint/utils"
-import { walk } from "./lib/ast.ts"
 import { isDeclarationFile } from "./lib/path.ts"
-import { typed } from "./lib/types.ts"
 import type { Recommended, RuleModule, Rules } from "./lib/rule.ts"
 
 type FunctionNode = TSESTree.FunctionDeclaration | TSESTree.FunctionExpression | TSESTree.ArrowFunctionExpression
@@ -18,34 +13,21 @@ const asyncIsContractual = (fn: FunctionNode): boolean => {
     return method.decorators.length > 0 || method.override || Boolean(klass.superClass || klass.implements.length)
 }
 
-/** Advise on promise forwarding only when the function has no suspension point of its own. */
+/** An empty async body outside a prescribed contract does no asynchronous work. */
 export const asyncNeedsAwait: RuleModule = {
     meta: {
-        type: "suggestion",
-        docs: { description: "Prefer forwarding an existing promise directly when the caller's error contract permits it." },
+        type: "problem",
+        docs: { description: "An empty function has no asynchronous work." },
         schema: [],
         messages: {
-            noAwait: "This function returns a promise without awaiting it. Prefer returning it directly without `async` when callers do not rely on synchronous throws becoming rejections.",
+            noAwait: "This async function has an empty body. Remove async or return the promise required by the contract.",
         },
     },
     create(context) {
         if (isDeclarationFile(context.filename)) return {}
-        const { checker, toTs } = typed(context)
         const check = (fn: FunctionNode): void => {
-            if (!fn.async || fn.generator || !fn.body || asyncIsContractual(fn)) return
-            let suspends = false
-            let forwards = false
-            walk(fn.body, (node) => {
-                if (node.type === "AwaitExpression" || (node.type === "ForOfStatement" && node.await)
-                    || (node.type === "VariableDeclaration" && node.kind === "await using")) suspends = true
-                if (suspends || forwards) return
-                const result = node.type === "ReturnStatement" ? node.argument : node === fn.body && node.type !== "BlockStatement" ? node : null
-                if (!result) return
-                const type = checker.getTypeAtLocation(toTs(result))
-                const awaited = checker.getAwaitedType(type)
-                forwards = awaited !== undefined && awaited !== type && type.getProperty("then") !== undefined
-            }, { intoFunctions: false })
-            if (forwards && !suspends) context.report({ node: fn, messageId: "noAwait" })
+            if (!fn.async || fn.generator || fn.body?.type !== "BlockStatement" || fn.body.body.length > 0) return
+            if (!asyncIsContractual(fn)) context.report({ node: fn, messageId: "noAwait" })
         }
         return { FunctionDeclaration: check, FunctionExpression: check, ArrowFunctionExpression: check }
     },
@@ -58,5 +40,5 @@ export const rules = {
 
 /** The typed require-await error remains in the borrowed rules. */
 export const recommended: Recommended = {
-    "starci-be/async-needs-await": "warn",
+    "starci-be/async-needs-await": "error",
 }

@@ -333,12 +333,12 @@ BE_APP_OPTIONS_COMPOSITION:
   kind: check-finding
 
 BE_ASYNC_NO_AWAIT:
-  title: "Async function forwards a promise without awaiting it"
-  title_vi: "Hàm async chuyển tiếp promise mà không chờ"
-  meaning_vi: "Hàm đã trả về một promise. Bộ kiểm tra chỉ khuyến nghị xem lại từ khóa async trong trường hợp này."
+  title: "Empty async function"
+  title_vi: "Hàm async rỗng"
+  meaning_vi: "Thân hàm rỗng không có thao tác bất đồng bộ. Hàm trả về promise hợp lệ có thể chuyển tiếp trực tiếp."
   causes_vi:
-    - "Hàm async trả thẳng promise của hàm khác"
-  nextStep_vi: "Có thể trả thẳng promise và bỏ async nếu bên gọi chấp nhận lỗi được ném đồng bộ. Giữ async nếu bên gọi cần nhận lỗi qua promise bị từ chối."
+    - "Hàm khai báo async nhưng chưa có phần thực thi"
+  nextStep_vi: "Bỏ async nếu hàm đồng bộ hoặc trả về promise theo hợp đồng của hàm."
   kind: check-finding
 
 BE_BACKGROUND_UNOWNED:
@@ -4618,7 +4618,7 @@ HFS_CONCEPT_UNCATALOGUED:
 HFS_TECH_DEBT:
   title: "A known debt is of another form, stale, or due"
   title_vi: "Tệp nợ kỹ thuật sai dạng, đã cũ hoặc đã tới hạn"
-  meaning_vi: "`.starcistacks/tech-debt/<id>.yaml` không theo schema `starci/tech-debt` (thiếu trường, thừa trường, sai giá trị), tên không phải id kebab-case, thư mục chứa tệp khác, `paths` trỏ tới đường dẫn không còn, phiên bản đang phát hành đã tới `review`, hoặc `moved` không kết thúc ở `review` hay không ghi lý do. Nợ đến hạn thuộc `kind: code` chỉ cảnh báo khi kiểm tra local. Khi kiểm tra prod, mọi khoản nợ đến hạn đều chặn. Bản ghi sai, lỗi đến hạn và vấn đề hiệu năng đến hạn đều chặn ở cả hai chế độ."
+  meaning_vi: "`.starcistacks/tech-debt/<id>.yaml` không theo schema `starci/tech-debt` (thiếu trường, thừa trường, sai giá trị), tên không phải id kebab-case, thư mục chứa tệp khác, `paths` trỏ tới đường dẫn không còn, phiên bản đang phát hành đã tới `review`, hoặc `moved` không kết thúc ở `review` hay không ghi lý do. Trường hợp tới hạn chặn mọi lần check, kể cả khi landing."
   causes_vi:
     - "Vi phạm `tech-debt` (contexts/project/work/tech-debt.yaml): sửa hoặc xóa mã mà không sửa tệp nợ, hoặc nâng phiên bản tới `review` khi nợ chưa trả."
   nextStep_vi: "Làm theo thông báo: sửa tệp đúng dạng; sửa `paths` hoặc xóa tệp khi nợ đã hết; khi tới hạn thì trả nợ rồi xóa tệp, hoặc dời `review` và thêm `{ from, to, why }` vào `moved`."
@@ -4715,7 +4715,7 @@ HFS_DEV_BRANCH_MISSING:
 STACK_PENDING_MIGRATIONS:
   title: "The dev database has not applied migration files the repository holds"
   title_vi: "Database dev chưa áp dụng migration có trong repository"
-  meaning_vi: "Kiểm tra local đối chiếu tệp trong `db/migrations/<name>/` với sổ `starci_migrations.\"<name>\"` của từng cơ sở dữ liệu dev đang chạy. Tệp chưa áp dụng gây lỗi ở checkout dev. Trong lane, đây là cảnh báo, tách tệp do lane thay đổi khỏi các tệp còn lại."
+  meaning_vi: "Kiểm tra local đối chiếu tệp trong `db/migrations/<name>/` với sổ `starci_migrations.\"<name>\"` của từng cơ sở dữ liệu dev đang chạy. Checkout dev báo lỗi với mọi tệp chưa áp dụng. Lane bỏ qua database dev dùng chung và kiểm tra migration bằng starci app db drift trên database riêng."
   causes_vi:
     - "Migration mới được merge hoặc kéo về nhưng chưa chạy lại starci app stack up."
     - "Một migration được thêm vào nhánh khác rồi chuyển sang nhánh này sau khi database dev đã được migrate."
@@ -4725,7 +4725,7 @@ STACK_PENDING_MIGRATIONS:
 STACK_DEAD_LETTER_REPEAT:
   title: "A queue or job dead-lettered more than once in the last 24 hours"
   title_vi: "Một queue hoặc job bị dead-letter nhiều lần trong 24 giờ qua"
-  meaning_vi: "Kiểm tra local đọc 24 giờ gần nhất trong api.log của dev. Mỗi cặp queue và job hoặc consumer và sự kiện có nhiều hơn một lần dead-letter được báo kèm lỗi gần nhất. Đây là lỗi ở checkout dev và cảnh báo trong lane."
+  meaning_vi: "Kiểm tra local đọc 24 giờ gần nhất trong api.log của dev. Mỗi cặp queue và job hoặc consumer và sự kiện có nhiều hơn một lần dead-letter được báo kèm lỗi gần nhất. Lỗi này chỉ được kiểm tra ở checkout dev."
   causes_vi:
     - "Job định kỳ (tick) ghi một dòng vi phạm ràng buộc, ví dụ khóa dedupe sai định dạng, nên lần chạy nào cũng chết."
     - "Migration chưa áp dụng làm một câu lệnh của job luôn lỗi (xem STACK_PENDING_MIGRATIONS)."
@@ -4928,7 +4928,7 @@ STACK_LOCAL_BASE_PORT_TAKEN:
 STACK_BASE_PORT_OVERLAP:
   title: "The dev environment's base port range overlaps another project of the machine"
   title_vi: "Dải cổng gốc của môi trường dev trùng một dự án khác trên máy"
-  meaning_vi: "starci app check --env local so dải local.basePort..basePort+99 của mỗi môi trường dev với các dự án đã đăng ký trên máy (cùng cách stack doctor đọc) và cảnh báo khi trùng, nêu dự án trùng và cổng gốc trống kế tiếp. Chỉ báo, không chặn: cây mã có thể đúng luật và dự án nào dời cũng được, CI không có sổ đăng ký máy (--env prod không hỏi), còn stack up là nơi chặn."
+  meaning_vi: "Lane bỏ qua bước này. Ở checkout dev, starci app check --env local so dải local.basePort..basePort+99 của mỗi môi trường dev với các dự án đã đăng ký trên máy (cùng cách stack doctor đọc) và cảnh báo khi trùng, nêu dự án trùng và cổng gốc trống kế tiếp. Chỉ báo, không chặn: cây mã có thể đúng luật và dự án nào dời cũng được, CI không có sổ đăng ký máy (--env prod không hỏi), còn stack up là nơi chặn."
   causes_vi:
     - "Hai dự án trên cùng máy khai cùng một trăm cổng (`stacks-base-port-undeclared`)."
   nextStep_vi: "Đổi environments.<env>/<stack>.local.basePort của một trong hai dự án sang cổng gốc trống được đề xuất, rồi chạy lại starci app check."

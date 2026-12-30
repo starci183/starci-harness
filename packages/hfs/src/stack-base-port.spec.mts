@@ -348,16 +348,18 @@ test('app check --env local reports an overlap with another registered project a
   const clashing = app(t, BASE_APP(3000));
   const env = registryOf(t, [other, clashing]);
   const ctx = stackContext({ cwd: clashing, env });
-  const judged = await liveStateFindings({ ctx, repoRoot: clashing });
+  const lane = await liveStateFindings({ ctx, repoRoot: clashing, inLane: true, peers: () => assert.fail('read the port registry') });
+  assert.deepEqual(lane.findings, []);
+  const judged = await liveStateFindings({ ctx, repoRoot: clashing, inLane: false });
   assert.deepEqual(judged.findings.map((finding) => [finding.code, finding.level, finding.path]), [['STACK_BASE_PORT_OVERLAP', 'warning', '.starcistacks/application-stacks.yaml']]);
   assert.match(judged.findings[0]?.message ?? '', /^environments\.dev\/app\.local\.basePort: 3000\.\.3099 overlaps neighbour 3000\.\.3099 \(.+\); compared neighbour .*each project owns its own hundred: change local\.basePort to 3100, the next free base, .*starci app stack up --env dev\/app refuses to start on it \(STACK_LOCAL_BASE_PORT_TAKEN\)$/u);
   assert.match(judged.lines.join('\n'), /^ {2}machine dev\/app: base-port-overlap 1 project\(s\) \(3000\.\.3099 overlaps neighbour/mu);
   const apart = app(t, BASE_APP(3100));
-  const clear = await liveStateFindings({ ctx: stackContext({ cwd: apart, env: registryOf(t, [other, apart]) }), repoRoot: apart });
+  const clear = await liveStateFindings({ ctx: stackContext({ cwd: apart, env: registryOf(t, [other, apart]) }), repoRoot: apart, inLane: false });
   assert.deepEqual(clear.findings, []);
   assert.match(clear.lines.join('\n'), /machine dev\/app: base-port-overlap none \(3100\.\.3199 overlaps no other project; compared neighbour 3000\.\.3099/u);
   const unbased = app(t, BASE_APP(null));
-  assert.deepEqual(await liveStateFindings({ ctx: stackContext({ cwd: unbased, env: registryOf(t, [other, unbased]) }), repoRoot: unbased }), { findings: [], lines: [] }, 'no base declared: `stacks-base-port-undeclared` asks for one, nothing to compare');
+  assert.deepEqual(await liveStateFindings({ ctx: stackContext({ cwd: unbased, env: registryOf(t, [other, unbased]) }), repoRoot: unbased, inLane: false }), { findings: [], lines: [] }, 'no base declared: `stacks-base-port-undeclared` asks for one, nothing to compare');
   assert.equal(failureCatalog().STACK_BASE_PORT_OVERLAP?.kind, 'check-finding');
 });
 
