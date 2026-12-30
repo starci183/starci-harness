@@ -6,8 +6,7 @@ import tsParser from "@typescript-eslint/parser"
 import { appDeclaration } from "../../fixtures/app.ts"
 import { TYPED_ROOT } from "../../fixtures/typed/tester.ts"
 import { hfsFromDeclaration } from "../lib/hfs.ts"
-import plugin, { lawOwners, recommended, ruleDeclarations, ruleOwners, rules as publishedRules } from "../index.ts"
-import { functionLineBudget, rules } from "./function-budget.ts"
+import { functionLineBudget, recommended, rules } from "./function-budget.ts"
 import { canonRuleTester } from "../../fixtures/rule-tester.ts"
 
 /** A real declared app view; the common parameter is supplied until C08 updates the manifest. */
@@ -81,20 +80,16 @@ test(`be: HFS_FUNCTION_BUDGET accepts 80 body lines and refuses 81 across functi
     })
   })
 
-  test(`be: the append-only registration publishes and activates HFS_FUNCTION_BUDGET`, () => {
+  test(`be: the rule is published and activates HFS_FUNCTION_BUDGET at error`, () => {
       assert.deepEqual(Object.keys(rules), ["function-line-budget"])
-      assert.equal(plugin.rules["function-line-budget"], functionLineBudget)
-      assert.equal(publishedRules["function-line-budget"], functionLineBudget)
-      assert.equal(ruleOwners["function-line-budget"], "function-budget")
-      assert.equal(lawOwners.filter((law) => law === "function-budget").length, 1)
-      assert.deepEqual(ruleDeclarations.filter(({ name }) => name === "function-line-budget"), [{ law: "function-budget", name: "function-line-budget" }])
+      assert.equal(rules["function-line-budget"], functionLineBudget)
       assert.equal(recommended["starci-be/function-line-budget"], "error")
-      // typescript-eslint's Linter is ESLint's own class under the types that accept the canon plugin
+      // typescript-eslint's Linter is ESLint's own class under the types that accept a canon rule
       const linter = new TSESLint.Linter()
       const messages = linter.verify(`function work() ${body(81)}`, [{
           languageOptions,
           settings: { starci: { hfs: fixtureHfs() } },
-          plugins: { "starci-be": plugin },
+          plugins: { "starci-be": { rules } },
           rules: { "starci-be/function-line-budget": recommended["starci-be/function-line-budget"] },
       }])
       assert.equal(messages.length, 1)

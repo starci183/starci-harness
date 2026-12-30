@@ -5,7 +5,7 @@
 // proves: BE_FEATURE_IMPORTS_FEATURE
 import test from "node:test"
 import type { RuleTester } from "eslint"
-import bePlugin from "../../index.ts"
+import { rules as beGraphRules } from "./project-graph.ts"
 import { fePlugin } from "../../../fixtures/sibling-canon.ts"
 import { ruleNamed } from "../../../fixtures/rule-tester.ts"
 import { projectFixture } from "../../../fixtures/project/tester.ts"
@@ -26,7 +26,7 @@ test(`\`be-tier-direction\` backend tier direction accepts downward edges and re
       }
       const fixture = projectFixture({ files })
       t.after(fixture.cleanup)
-      fixture.tester.run("tier-direction", ruleNamed(bePlugin.rules, "tier-direction"), {
+      fixture.tester.run("tier-direction", ruleNamed(beGraphRules, "tier-direction"), {
           valid: [good(fixture, files, "src/features/api/orders/index.ts")],
           invalid: [bad(fixture, files, "src/modules/domain/orders/index.ts", /BE_TIER_DIRECTION/)],
       })
@@ -64,8 +64,8 @@ test(`\`be-tier-direction\` backend tier direction accepts downward edges and re
           const apps = [{ name: "demo", kind: profile === "fe" ? "next" : "api" }]
           const fixture = projectFixture({ profile, files, apps })
           t.after(fixture.cleanup)
-          const plugin = profile === "be" ? bePlugin : fePlugin
-          fixture.tester.run("package-imports-app", ruleNamed(plugin.rules, "package-imports-app"), {
+          const graphRules = profile === "be" ? beGraphRules : fePlugin.rules
+          fixture.tester.run("package-imports-app", ruleNamed(graphRules, "package-imports-app"), {
               valid: [good(fixture, files, "packages/ui/src/clean.ts")],
               invalid: [bad(fixture, files, "packages/ui/src/index.ts", /ARCH_PACKAGE_IMPORTS_APP/)],
           })
@@ -82,8 +82,8 @@ test(`\`be-tier-direction\` backend tier direction accepts downward edges and re
           }
           const fixture = projectFixture({ profile, files })
           t.after(fixture.cleanup)
-          const plugin = profile === "be" ? bePlugin : fePlugin
-          fixture.tester.run("owner-cycle", ruleNamed(plugin.rules, "owner-cycle"), {
+          const graphRules = profile === "be" ? beGraphRules : fePlugin.rules
+          fixture.tester.run("owner-cycle", ruleNamed(graphRules, "owner-cycle"), {
               valid: [good(fixture, files, base + "a/index.ts")],
               invalid: [bad(fixture, files, base + "x/index.ts", /ARCH_OWNER_CYCLE/)],
           })
@@ -101,7 +101,7 @@ test(`\`be-tier-direction\` backend tier direction accepts downward edges and re
       }
       const fixture = projectFixture({ files })
       t.after(fixture.cleanup)
-      fixture.tester.run("feature-imports-feature", ruleNamed(bePlugin.rules, "feature-imports-feature"), {
+      fixture.tester.run("feature-imports-feature", ruleNamed(beGraphRules, "feature-imports-feature"), {
           valid: [good(fixture, files, "src/features/api/clean/index.ts")],
           invalid: [
               bad(fixture, files, "src/features/api/a/index.ts", /BE_FEATURE_IMPORTS_FEATURE/),

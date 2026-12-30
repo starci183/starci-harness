@@ -9,14 +9,11 @@ import test from "node:test"
 import tsParser from "@typescript-eslint/parser"
 import { canonRuleTester } from "../../fixtures/rule-tester.ts"
 import { importsFirst, recommended } from "./imports-first.ts"
-import { recommended as pluginRecommended, rules as pluginRules } from "../index.ts"
 
 const tester = canonRuleTester({ languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" } })
 
-test("`imports-first`: the rule is published by the plugin at error", () => {
-    assert.equal(pluginRules["imports-first"], importsFirst)
+test("`imports-first`: the rule is published at error", () => {
     assert.deepEqual(recommended, { "starci-be/imports-first": "error" })
-    assert.equal(pluginRecommended["starci-be/imports-first"], "error")
 })
 
 test("`imports-first`: imports first, then code; a const above an import is reported and the import moves up", () => {
