@@ -104,6 +104,18 @@ function reachedBy(root: string, dir: string, built: readonly BuiltPackage[]): B
 }
 
 /**
+ * The packages of `built` a run over one side (`be`, `fe` or `packages`) reads. A package that lies in the folder of the other side is left out, unless a manifest outside that
+ * folder needs it; one that lies in neither may be read by both and stays.
+ */
+export function builtPackagesOfSide(root: string, tracked: readonly string[], built: readonly BuiltPackage[], side: string): BuiltPackage[] {
+  const others = ['be/', 'fe/'].filter((prefix) => prefix !== `${side}/`);
+  const foreign = (at: string): boolean => others.some((prefix) => at.startsWith(prefix));
+  const readers = ['.', ...workspaceDirs(readJson(root, 'package.json'), tracked).filter((dir) => !foreign(`${dir}/`)), ...(tracked.includes(`${side}/package.json`) ? [side] : [])];
+  const needed = new Set(readers.flatMap((dir) => reachedBy(root, dir, built)).map((pkg) => pkg.name));
+  return built.filter((pkg) => !foreign(`${pkg.dir}/`) || needed.has(pkg.name));
+}
+
+/**
  * The programs with the folders of the built packages they depend on added to what they read, so the key of a program that resolves a package through its build output
  * changes when that package's tracked sources do (the build output itself is untracked and no key part). A program keeps its first `reads` entry first.
  */

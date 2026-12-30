@@ -179,6 +179,28 @@ test('a failed package build is one coded failure, its dependents are not built 
   assert.deepEqual([...outcome.unread].sort(), ['fe/apps/web', 'fe/packages/ui'], 'they are named, not passed');
 });
 
+test('a lint of one side builds only what that side reads: a front end that cannot be built does not stop the back end', async () => {
+  const { root, files, tracked } = app();
+  const put = (file: string, text: string): void => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), text); files[file] = text; if (!tracked.includes(file)) tracked.push(file); };
+  put('package.json', json({ name: 'app', workspaces: ['fe/apps/*', 'fe/packages/*', 'packages/*'] }));
+  put('packages/sdk/package.json', built('@app/sdk'));
+  put('packages/sdk/src/index.ts', 'export const sdk = 1;\n');
+  const prepare = async (side?: string): Promise<{ order: string[]; failed: (string | undefined)[] }> => {
+    const order: string[] = [];
+    fs.rmSync(path.join(root, '.home'), { recursive: true, force: true });
+    for (const dir of ['fe/packages/ui', 'fe/packages/i18n', 'packages/sdk']) fs.rmSync(path.join(root, dir, 'dist'), { recursive: true, force: true });
+    const prepared = await prepareInputs({ session: createFakeSession({ files }), repoRoot: root, tracked, env: { STARCI_CACHE_HOME: path.join(root, '.home') }, run: builder(root, order, new Set(['fe/packages/i18n'])), side });
+    return { order, failed: prepareFindings(prepared).map((found) => found.path) };
+  };
+  assert.deepEqual(await prepare('be'), { order: ['packages/sdk'], failed: [] });
+  assert.deepEqual(await prepare('packages'), { order: ['packages/sdk'], failed: [] });
+  const whole = { order: ['fe/packages/i18n', 'packages/sdk'], failed: ['fe/packages/i18n/package.json'] };
+  assert.deepEqual(await prepare('fe'), whole);
+  assert.deepEqual(await prepare(), whole);
+  put('packages/sdk/package.json', built('@app/sdk', { dependencies: { '@app/i18n': '0.0.0' } }));
+  assert.deepEqual(await prepare('be'), { order: ['fe/packages/i18n'], failed: ['fe/packages/i18n/package.json'] }, 'a package of the front end that a shared one needs is built for the back end too');
+});
+
 test('the prepare step builds the packages before the first tsc, so a program that imports a dist finds it', async () => {
   const { root, files, tracked } = app();
   const order: string[] = [];

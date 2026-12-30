@@ -640,9 +640,9 @@ async function fixLint({ repoRoot, side, run }: { repoRoot: string; side: string
 }
 
 /** The `prepare` step for a lint that is no step of the check's plan: it reads the generated code and the built packages as that one does. */
-async function prepareAlone(io: AppIo, use: CacheUse, run: CommandRun): Promise<Prepared> {
+async function prepareAlone(io: AppIo, use: CacheUse, run: CommandRun, side?: string): Promise<Prepared> {
   const tracked = trackedFiles(io.cwd);
-  return prepareInputs({ session: openSession({ repoRoot: io.cwd, tracked, io, use, planned: tracked.length }), repoRoot: io.cwd, tracked, env: io.env, run });
+  return prepareInputs({ session: openSession({ repoRoot: io.cwd, tracked, io, use, planned: tracked.length }), repoRoot: io.cwd, tracked, env: io.env, run, side });
 }
 
 /** The linter transport of a step: the seam a spec gives, else the app's own linters through the step's governed node runner. */
@@ -680,7 +680,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   const branchName = profile.branch ?? profile.profile ?? 'this branch';
   if (fix) await asOneStep(io.orchestrate, 'lint --fix', async (execute, run) => {
     // Nothing is rewritten without what the typed rules read; the check then reports what could not be made.
-    if (io.checkApp === undefined && unmadeOf(await prepareAlone(io, use, run)) !== undefined) return;
+    if (io.checkApp === undefined && unmadeOf(await prepareAlone(io, use, run, side)) !== undefined) return;
     await fixLint({ repoRoot, side, run: linterOf(io, execute) });
   });
   const tracked = io.checkApp === undefined ? trackedFiles(repoRoot) : [];
@@ -730,7 +730,9 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     });
   } else if (session !== undefined) {
     if ([...selected].some((family) => READS_PREPARED.has(family as StepId))) bodies.set('prepare', async (step) => {
-      prepared = await prepareInputs({ session, repoRoot, tracked, env: io.env, run: step.run });
+      // `--side` narrows the lint alone, so another step that reads the packages still needs them all.
+      const lintOnly = [...selected].every((family) => family === 'lint' || !READS_PREPARED.has(family as StepId));
+      prepared = await prepareInputs({ session, repoRoot, tracked, env: io.env, run: step.run, side: lintOnly ? side : undefined });
       const failed = prepareFindings(prepared);
       found.set('prepare', withWhy(failed, readWhy(skillRoot, [...new Set(failed.map((finding) => finding.code))])));
       return { findings: failed };
