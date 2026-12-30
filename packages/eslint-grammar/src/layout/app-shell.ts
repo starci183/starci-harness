@@ -8,6 +8,7 @@ import { isAppBar, isAppShell, isNavigationDrawer } from "../lib/app-shell-scope
 import { visitVisible } from "../lib/app-shell-visible.ts"
 import type { Visit } from "../lib/app-shell-visible.ts"
 import type { ReaderContext, Resolved } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 const CANON = "contexts/ui/structure/shell/bar-controls.yaml"
 
@@ -86,9 +87,9 @@ export const navbarControlSize: Rule.RuleModule = defineRule({
 })
 
 /** Every app-shell enforcer is gathered into the ordinary FE lint and gate path. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "navbar-control-size": navbarControlSize,
-}
+})
 
 defineFamilyRules(rules, "contexts/ui/structure/shell/bar-controls.yaml")
 

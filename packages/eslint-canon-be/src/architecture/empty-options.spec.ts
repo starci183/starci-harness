@@ -1,7 +1,7 @@
 /**
  * Twin tests for `empty-options-type` (`be-module-shape`).
  *
- *   node --test src/empty-options.spec.ts
+ *   node --test src/architecture/empty-options.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

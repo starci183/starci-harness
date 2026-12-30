@@ -3,6 +3,7 @@ import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../shared/scope.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import { attributeOf, elementOf, grammarBindings, literalAttribute } from "../lib/row-context.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
  * The same line size law (`FE_SAME_LINE_SIZE`): one line, one size. The `Text` children that stand side by side on one line,
@@ -115,9 +116,9 @@ export const sameLineSize: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "same-line-size": sameLineSize,
-}
+})
 
 defineFamilyRules(rules, "contexts/ui/structure/type/same-line.yaml")
 

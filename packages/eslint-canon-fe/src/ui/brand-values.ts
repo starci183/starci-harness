@@ -21,6 +21,7 @@
 import type { TSESTree } from "@typescript-eslint/utils"
 import { isContentFile } from "../code/comments.ts"
 import { defineRule, type Node, type Recommended, type Rules } from "../lib/rule.ts"
+import { exemptFragmentRules } from "../lib/fragment.ts"
 
 /** A hex colour: 3, 4, 6 or 8 digits, not a longer word and not part of an identifier. */
 const HEX_COLOR = /(?<![\w&])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])/
@@ -187,9 +188,9 @@ export const noRawBrandValue = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules = {
+export const rules = exemptFragmentRules({
   "no-raw-brand-value": noRawBrandValue,
-} satisfies Rules
+} satisfies Rules)
 
 /** Every rule is an error. */
 export const recommended: Recommended = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-fe/${name}`, "error"]))

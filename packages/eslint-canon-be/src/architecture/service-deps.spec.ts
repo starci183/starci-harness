@@ -2,7 +2,7 @@
  * Twin tests for the service-dependency rules (`be-unnamed-data-access` `no-repository-class`, `be-raw-inject` `provider-param-token`, `be-source-form`
  * `no-test-double-in-source`).
  *
- *   node --test src/service-deps.spec.ts
+ *   node --test src/architecture/service-deps.spec.ts
  *
  * Every case is a virtual file under the typed fixture root: slots come from the path, `EntityManager`, `Repository`,
  * `DataSource` from the `typeorm` stub and the Nest decorators from the `@nestjs/common` stub.

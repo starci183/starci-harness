@@ -1,7 +1,7 @@
 /**
  * Twin tests for the query-safety rules (R36, `be-sql-interpolated`, `be-query-unbounded`, `be-query-in-loop`).
  *
- *   node --test src/query-safety.spec.ts
+ *   node --test src/data/query-safety.spec.ts
  *
  * Cases are virtual files under the typed fixture root: the slot comes from the path, `EntityManager` from the `typeorm`
  * stub, `SqlText`, `SqlIdent` and the `sql` tag from the fixture `platform/database/database.sql.ts`.

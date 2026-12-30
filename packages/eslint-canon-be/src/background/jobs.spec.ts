@@ -2,7 +2,7 @@
  * Twin tests for the fenced-job laws (`be-job-write-outside-owner` `BE_JOB_WRITE_OUTSIDE_OWNER`, `be-job-fence-required` `BE_JOB_FENCE_REQUIRED`, `be-job-effect-piece` `BE_JOB_EFFECT_PIECE`,
  * `be-job-shape` `BE_JOB_SHAPE`, `be-job-next-declared` `BE_JOB_NEXT_DECLARED`, `be-job-progress-shape` `BE_JOB_PROGRESS_SHAPE`).
  *
- *   node --test src/jobs.spec.ts
+ *   node --test src/background/jobs.spec.ts
  *
  * The fixture project declares `JobClaims`, `JobStep`, `defineJob`, `JobProgress`, `FencedProcessor` and the job entity under
  * `platform/jobs`, `Effects` under `platform/effects`, a search queue's jobs under `queues/search` and a mail gateway under

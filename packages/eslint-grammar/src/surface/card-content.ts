@@ -4,6 +4,7 @@ import { isProductSource } from "../shared/scope.ts"
 import { attributeOf, grammarName, stringProp } from "../lib/grammar-jsx.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Context } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
  * ONE OBJECT PER CARD (CARD-ONE-CONTENT). A `SurfaceCard` is ONE object (a customer, an agent, a plan, a message): its name, its facts and its commands
@@ -109,10 +110,10 @@ export const noLabelDescription: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "card-one-content": cardOneContent,
   "no-label-description": noLabelDescription,
-}
+})
 
 defineFamilyRules(rules, "contexts/ui/use/card/content.yaml")
 

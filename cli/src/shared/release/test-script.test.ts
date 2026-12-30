@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { MOST_CHARS } from "./read-names.js"
-import { specsOf, splitTest, testCommands } from "./test-script.js"
+import { ciTests, specsOf, splitTest, testCommands } from "./test-script.js"
 
 const scripts = (more: Readonly<Record<string, string>>): Readonly<Record<string, string>> => ({ typecheck: "tsc", lint: "eslint .", build: "tsc", ...more })
 const SPECS = 'node --test "src/**/*.spec.ts"'
@@ -42,4 +42,20 @@ void test("a run of some spec files names each of them once, in as many commands
     assert.ok(commands.length > 1)
     assert.deepEqual(commands.flatMap((command) => [...command.matchAll(/"([^"]+)"/gu)].map(([, name]) => name)), many)
     for (const command of commands) assert.ok(command.startsWith("node --test ") && command.length < MOST_CHARS - 1000, String(command.length))
+})
+
+void test("CI runs the spec files that moved, the heavy ones in jobs of their own, and npm test where a step has one verdict", () => {
+    const dir = "packages/a"
+    const deals = { typecheck: "tsc", test: 'npm run typecheck && node scripts/node-test.mjs "**/*.spec.mts"' }
+    const light = [`${dir}/a.spec.mts`, `${dir}/b.spec.mts`]
+    const heavy = [1, 2, 3, 4, 5].map((at) => `${dir}/h${String(at)}.heavy.spec.mts`)
+    const all = ciTests(deals, dir, [...light, ...heavy], undefined)
+    assert.equal(all.test, 'node scripts/node-test.mjs "**/*.spec.mts" --group light')
+    assert.deepEqual(all.heavy.map((job) => job.shard), ["1/4", "2/4", "3/4", "4/4"])
+    assert.equal(all.heavy[1]?.test, 'node scripts/node-test.mjs "**/*.spec.mts" --group heavy --shard 2/4')
+    assert.deepEqual(ciTests(deals, dir, [...light, ...heavy], [`${dir}/b.spec.mts`]), { test: 'node scripts/node-test.mjs "b.spec.mts"', heavy: [] })
+    assert.deepEqual(ciTests(deals, dir, [...light, ...heavy], [`${dir}/h3.heavy.spec.mts`]), { test: "", heavy: [{ shard: "1/1", test: 'node scripts/node-test.mjs "h3.heavy.spec.mts" --shard 1/1' }] })
+    assert.deepEqual(ciTests(deals, dir, light, undefined), { test: "npm test", heavy: [] }, "no heavy file")
+    assert.deepEqual(ciTests({ ...deals, pretest: "node x.js" }, dir, light, [`${dir}/b.spec.mts`]), { test: "npm test", heavy: [] }, "npm runs more around it")
+    assert.deepEqual(ciTests({ test: "node --test" }, dir, undefined, undefined), { test: "npm test", heavy: [] }, "one verdict for all")
 })

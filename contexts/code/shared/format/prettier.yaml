@@ -7,5 +7,5 @@ rows:
   - { when: a managed file, then: "rendered already formatted, so formatting it changes nothing and causes no `managed-file-drift` drift (`packages/hfs/managed/canon-layout.mts`)" }
 why: A formatter removes a class of review noise, and nothing before the push checks format, so an unformatted file first fails in CI.
 held: ["`HFS_FORMAT` (`format:check` in CI and the gate of a lane): `format`", "the `canon` gate (the setting names the canon package)",
-  "`prettier-ignore`: `inline-suppression`", "`managed-prettier.spec.mts`"]
+  "`prettier-ignore`: `inline-suppression`", "`managed-prettier.heavy.spec.mts`"]
 see: [code/shared/scripts/commit-scope]

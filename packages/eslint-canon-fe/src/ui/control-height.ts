@@ -3,6 +3,7 @@ import { attributeValue, stringOf } from "../lib/ast.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import { importOf } from "../lib/bindings.ts"
 import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "../lib/rule.ts"
+import { exemptFragmentRules } from "../lib/fragment.ts"
 
 const GRAMMAR_ENTRY = /^@starci\/grammar(?:\/(?:common|core|offset-pop))?$/
 const CONTROLS = new Set(["Button", "IconButton", "Switch", "Input", "SearchField", "Select", "Tabs", "Textarea", "NumberField", "ComboBox"])
@@ -74,7 +75,7 @@ const controlHeight = defineRule({
 })
 
 /** The one rule of the law. */
-export const rules = { "control-height": controlHeight } satisfies Rules
+export const rules = exemptFragmentRules({ "control-height": controlHeight } satisfies Rules)
 
 /** The rule reaches consumers at error. */
 export const recommended: Recommended = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-fe/${name}`, "error"]))

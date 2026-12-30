@@ -22,6 +22,7 @@ import { inSlot, tierOfFile } from "../lib/scope.ts"
 
 import { rootPageChildren } from "../lib/root-page.ts"
 import { pureHalf } from "../lib/drawing-scope.ts"
+import { exemptFragmentRules } from "../lib/fragment.ts"
 
 /** Type names that carry a rendered tree rather than data. */
 const NON_ATOM_TYPE = /^(?:ReactNode|ReactElement|ReactPortal|JSX\.Element|Element|ComponentType|FC|FunctionComponent|ElementType|ComponentProps|RenderFunction)$/
@@ -395,11 +396,11 @@ export const noViewDataStatus = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Rules = {
+export const rules: Rules = exemptFragmentRules({
   "base-props-atom": basePropsAtom,
   "no-data-status-shape": noDataStatusShape,
   "no-view-data-status": noViewDataStatus,
-}
+})
 
 /** Every FE canon rule is an error; existing debt is fixed before adoption. */
 export const recommended: Recommended = Object.fromEntries(Object.keys(rules).map((name) => [`starci-fe/${name}`, "error" as const]))

@@ -1,7 +1,7 @@
 /**
  * Tests for the app-composition rules (`be-app-options-composition`/`be-app-composition-budget`/`be-composition-untyped`).
  *
- *   node --test src/app-composition.spec.ts
+ *   node --test src/architecture/app-composition.spec.ts
  *
  * The fixture app `api` (kind api) holds `api.env.ts`, `api.options.ts`, `app.module.ts`, `main.ts` and the groups of `compose/`.
  */

@@ -3,6 +3,7 @@ import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../shared/scope.ts"
 import { attributeOf, grammarName, literalString } from "../lib/grammar-jsx.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
  * ONE CONTROL SIZE (ONE-CONTROL-SIZE). Every Grammar control has ONE height, the field height (`--starci-core-field-min-height`: 40 on a desk, 44
@@ -57,9 +58,9 @@ export const oneControlSize: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "one-control-size": oneControlSize,
-}
+})
 
 defineFamilyRules(rules, "contexts/grammar/token/size.yaml")
 

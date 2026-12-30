@@ -3,7 +3,7 @@
  * are the dependencies of `@starci/object-storage` and no app file imports them, the package is imported only by
  * `integrations/object-storage`, and `minio` is imported nowhere.
  *
- *   node --test src/object-storage-package.spec.ts
+ *   node --test src/architecture/object-storage-package.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

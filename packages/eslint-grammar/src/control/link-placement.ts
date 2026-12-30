@@ -4,6 +4,7 @@ import { isProductSource } from "../shared/scope.ts"
 import { attributeOf, grammarName, literalString } from "../lib/grammar-jsx.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Context } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
  * LINK PLACEMENT (LINK-PLACEMENT). The `link` look (a Button or IconButton that paints nothing) is ONLY for a button in a TIGHT spot:
@@ -77,9 +78,9 @@ export const linkPlacement: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "link-placement": linkPlacement,
-}
+})
 
 defineFamilyRules(rules, "contexts/grammar/role/button.yaml")
 

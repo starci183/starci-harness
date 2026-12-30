@@ -16,7 +16,6 @@ import { recommended as brandValuesRecommended, rules as brandValuesRules } from
 import { recommended as typeScaleRecommended, rules as typeScaleRules } from "./ui/type-scale.ts"
 import { recommended as buttonIntentRecommended, rules as buttonIntentRules } from "./ui/button-intent.ts"
 import { recommended as controlHeightRecommended, rules as controlHeightRules } from "./ui/control-height.ts"
-import { exemptFragmentRules } from "./lib/fragment.ts"
 import { recommended as clientBoundaryRecommended, rules as clientBoundaryRules } from "./boundary/client-boundary.ts"
 import { recommended as commentsRecommended, rules as commentsRules } from "./code/comments.ts"
 import { recommended as classNamesRecommended, rules as classNamesRules } from "./ui/class-names.ts"
@@ -76,52 +75,52 @@ interface RuleDeclaration {
 
 /** Each law's contribution, kept separate so a duplicate name is detectable rather than silent. */
 const CONTRIBUTIONS: Contribution[] = [
-  { law: "ui-rulings", rules: exemptFragmentRules(uiRulingsRules), recommended: uiRulingsRecommended },
+  { law: "ui-rulings", rules: uiRulingsRules, recommended: uiRulingsRecommended },
     { law: "project-graph", rules: projectGraphRules, recommended: projectGraphRecommended },
-  { law: "brand-values", rules: exemptFragmentRules(brandValuesRules), recommended: brandValuesRecommended },
-  { law: "type-scale", rules: exemptFragmentRules(typeScaleRules), recommended: typeScaleRecommended },
-  { law: "button-intent", rules: exemptFragmentRules(buttonIntentRules), recommended: buttonIntentRecommended },
-  { law: "control-height", rules: exemptFragmentRules(controlHeightRules), recommended: controlHeightRecommended },
+  { law: "brand-values", rules: brandValuesRules, recommended: brandValuesRecommended },
+  { law: "type-scale", rules: typeScaleRules, recommended: typeScaleRecommended },
+  { law: "button-intent", rules: buttonIntentRules, recommended: buttonIntentRecommended },
+  { law: "control-height", rules: controlHeightRules, recommended: controlHeightRecommended },
   { law: "client-boundary", rules: clientBoundaryRules, recommended: clientBoundaryRecommended },
   { law: "comments", rules: commentsRules, recommended: commentsRecommended },
   {
     law: "class-names",
-    rules: exemptFragmentRules(classNamesRules),
+    rules: classNamesRules,
     recommended: classNamesRecommended,
   },
   { law: "env-owner", rules: envOwnerRules, recommended: envOwnerRecommended },
   { law: "file-layout", rules: fileLayoutRules, recommended: fileLayoutRecommended },
   { law: "formatting", rules: formattingRules, recommended: formattingRecommended },
-  { law: "grammar-shim", rules: exemptFragmentRules(grammarShimRules), recommended: grammarShimRecommended },
+  { law: "grammar-shim", rules: grammarShimRules, recommended: grammarShimRecommended },
   { law: "swr-family", rules: swrFamilyRules, recommended: swrFamilyRecommended },
   { law: "hygiene", rules: hygieneRules, recommended: hygieneRecommended },
-  { law: "landmark", rules: exemptFragmentRules(landmarkRules), recommended: landmarkRecommended },
-  { law: "lists", rules: exemptFragmentRules(listsRules), recommended: listsRecommended },
-  { law: "loading", rules: exemptFragmentRules(loadingRules), recommended: loadingRecommended },
+  { law: "landmark", rules: landmarkRules, recommended: landmarkRecommended },
+  { law: "lists", rules: listsRules, recommended: listsRecommended },
+  { law: "loading", rules: loadingRules, recommended: loadingRecommended },
   { law: "directive-first", rules: directiveFirstRules, recommended: directiveFirstRecommended },
   { law: "imports-first", rules: importsFirstRules, recommended: importsFirstRecommended },
-  { law: "renderer-purity", rules: exemptFragmentRules(rendererPurityRules), recommended: rendererPurityRecommended },
-  { law: "explicit-surface", rules: exemptFragmentRules(explicitSurfaceRules), recommended: explicitSurfaceRecommended },
-  { law: "skeleton-states", rules: exemptFragmentRules(skeletonStatesRules), recommended: skeletonStatesRecommended },
+  { law: "renderer-purity", rules: rendererPurityRules, recommended: rendererPurityRecommended },
+  { law: "explicit-surface", rules: explicitSurfaceRules, recommended: explicitSurfaceRecommended },
+  { law: "skeleton-states", rules: skeletonStatesRules, recommended: skeletonStatesRecommended },
   { law: "lint-escape-hatch", rules: lintEscapeRules, recommended: lintEscapeRecommended },
   { law: "naming", rules: namingRules, recommended: namingRecommended },
-  { law: "native-controls", rules: exemptFragmentRules(nativeControlsRules), recommended: nativeControlsRecommended },
+  { law: "native-controls", rules: nativeControlsRules, recommended: nativeControlsRecommended },
   { law: "no-app-inline-style", rules: noAppInlineStyleRules, recommended: noAppInlineStyleRecommended },
   { law: "next-conventions", rules: nextConventionsRules, recommended: nextConventionsRecommended },
   { law: "props-and-slots", rules: propsRules, recommended: propsRecommended },
   { law: "served-locale", rules: servedLocaleRules, recommended: servedLocaleRecommended },
   { law: "shape-slot", rules: shapeSlotRules, recommended: shapeSlotRecommended },
-  { law: "drawing", rules: exemptFragmentRules(drawingRules), recommended: drawingRecommended },
+  { law: "drawing", rules: drawingRules, recommended: drawingRecommended },
   { law: "size-and-state-budget", rules: sizeBudgetRules, recommended: sizeBudgetRecommended },
   { law: "size-growth", rules: sizeGrowthRules, recommended: sizeGrowthRecommended },
-  { law: "surface-rules", rules: exemptFragmentRules(surfaceRules), recommended: surfaceRulesRecommended },
+  { law: "surface-rules", rules: surfaceRules, recommended: surfaceRulesRecommended },
   { law: "the-split", rules: splitRules, recommended: splitRecommended },
-  { law: "tokens", rules: exemptFragmentRules(tokensRules), recommended: tokensRecommended },
+  { law: "tokens", rules: tokensRules, recommended: tokensRecommended },
   { law: "translation", rules: translationRules, recommended: translationRecommended },
   { law: "transport", rules: transportRules, recommended: transportRecommended },
   { law: "type-safety", rules: typeSafetyRules, recommended: typeSafetyRecommended },
   { law: "sonar-parity", rules: sonarParityRules, recommended: sonarParityRecommended },
-  { law: "spacing", rules: exemptFragmentRules(spacingRules), recommended: spacingRecommended },
+  { law: "spacing", rules: spacingRules, recommended: spacingRecommended },
 ]
 
 /** Every gathered law. */

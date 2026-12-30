@@ -16,7 +16,7 @@
  * same registered rule over a hermetic manifest: the shipped text plus two slots whose patterns differ only in the name of a variable, which the
  * manifest loader's literal duplicate-pattern check does not see. The rule reads that manifest through the fixtures-only `injectedRuntimeRoot` setting.
  *
- *   node --test src/slot-ownership.spec.ts
+ *   node --test src/architecture/project-graph/slot-ownership.spec.ts
  */
 import test from "node:test"
 import fs from "node:fs"

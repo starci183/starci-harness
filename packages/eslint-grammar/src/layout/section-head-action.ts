@@ -4,6 +4,7 @@ import { isProductSource } from "../shared/scope.ts"
 import { attributeOf, grammarName, literalString } from "../lib/grammar-jsx.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Context } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
  * THE SECTION HEAD (SECTION-HEAD-ACTION). A section's head is ONE row: the label (14, 500) and an optional count chip at the
@@ -84,9 +85,9 @@ export const sectionHeadAction: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "section-head-action": sectionHeadAction,
-}
+})
 
 defineFamilyRules(rules, "contexts/grammar/rule/read/section.head.yaml")
 

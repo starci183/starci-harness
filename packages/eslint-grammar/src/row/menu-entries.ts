@@ -23,6 +23,7 @@ import { isProductSource } from "../shared/scope.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Node, ReaderContext, Resolved } from "../lib/types.ts"
 import { isNode } from "../lib/types.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /** The English terms of a destructive entry. */
 const DESTRUCTIVE_TERMS_EN = Object.freeze([
@@ -141,9 +142,9 @@ export const destructiveMenuEntryNeedsDangerTone: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "destructive-menu-entry-needs-danger-tone": destructiveMenuEntryNeedsDangerTone,
-}
+})
 
 defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-vendor-boundary.yaml")
 

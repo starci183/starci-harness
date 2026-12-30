@@ -55,7 +55,6 @@ import { rules as tableCellTypeRules } from "./type/table-cell-type.ts"
 import { rules as textRules } from "./type/text-rules.ts"
 import { rules as tokensRules } from "./surface/tokens.ts"
 import { rules as vendorRules } from "./boundary/vendor-boundary.ts"
-import { fragmentContext } from "./shared/fragment.ts"
 import { why as familyWhy } from "./lib/why.ts"
 
 /** The Grammar families the lint serves. */
@@ -70,20 +69,8 @@ export type GrammarHfsView = {
   readonly slotOf: (file: string) => string | null
 }
 
-/** A rule that leaves the code of a `<Fragment>` region alone (`fragmentContext` of the universal canon). */
-const WRAPPED = new WeakSet<Rule.RuleModule>()
-const exemptFragment = (rule: Rule.RuleModule): Rule.RuleModule => {
-  if (WRAPPED.has(rule)) return rule
-  WRAPPED.add(rule)
-  const create = rule.create
-  rule.create = (context) => create.call(rule, fragmentContext(context))
-  return rule
-}
-
-/** The rules that judge the `<Fragment>` element itself (its reason), the stylesheet a region loads, Grammar internals, component reach, or hand-built Grammar lookalikes inside Fragments, and so are not wrapped. */
-const JUDGES_FRAGMENT_ITSELF: ReadonlySet<string> = new Set(["fragment-has-reason", "fragment-reason-form", "fragment-css-import", "no-grammar-internals", "no-component-reach", "no-hand-built-lookalike", "brand-theme-props"])
-
-const DECLARED: readonly { readonly law: string; readonly rules: Readonly<Record<string, Rule.RuleModule>> }[] = [
+/** Each law with its rules as it publishes them (`lib/leaves-fragments.ts`). */
+const CONTRIBUTIONS: readonly { readonly law: string; readonly rules: Readonly<Record<string, Rule.RuleModule>> }[] = [
   { law: "fragment", rules: fragmentRules },
   { law: "fragment-reason-form", rules: fragmentReasonFormRules },
   { law: "app-shell", rules: appShellRules },
@@ -133,15 +120,6 @@ const DECLARED: readonly { readonly law: string; readonly rules: Readonly<Record
   { law: "tokens", rules: tokensRules },
   { law: "vendor-boundary", rules: vendorRules },
 ]
-
-/**
- * Each law's rules as published: every rule but the two that judge the Fragment element and its stylesheet leaves the code of a `<Fragment>` region alone, and an import whose
- * every use is inside one (`fragment.mjs` of the universal canon). Code outside a region is judged as before.
- */
-const CONTRIBUTIONS: readonly { readonly law: string; readonly rules: Readonly<Record<string, Rule.RuleModule>> }[] = DECLARED.map(({ law, rules }) => ({
-  law,
-  rules: Object.fromEntries(Object.entries(rules).map(([name, rule]): [string, Rule.RuleModule] => [name, JUDGES_FRAGMENT_ITSELF.has(name) ? rule : exemptFragment(rule)])),
-}))
 
 /** Each concrete Grammar law has one gathered owner. */
 export const lawOwners: readonly string[] = CONTRIBUTIONS.map(({ law }) => law)

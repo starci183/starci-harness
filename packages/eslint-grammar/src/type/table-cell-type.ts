@@ -3,6 +3,7 @@ import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../shared/scope.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import { attributeOf, descendants, elementOf, grammarBindings, isListRow, keyName, literalAttribute, propertyOf } from "../lib/row-context.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
  * The table and row type law (`FE_TABLE_CELL_TYPE`): the cells of a DataTable and the copy of a ListRow take the row type sizes,
@@ -113,9 +114,9 @@ export const tableCellType: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "table-cell-type": tableCellType,
-}
+})
 
 defineFamilyRules(rules, "contexts/ui/structure/type/same-line.yaml")
 

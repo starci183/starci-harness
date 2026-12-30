@@ -2,6 +2,7 @@ import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../shared/scope.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
+import { leavesFragments } from "../lib/leaves-fragments.ts"
 /**
  * The Tabs laws (`contexts/ui/use/tabs/tabs.choose.placement.yaml`): where the pill stands, and how many
  * underline layers a page stacks.
@@ -224,11 +225,11 @@ export const tabsInWell: Rule.RuleModule = defineRule({
 })
 
 /** The rules this law contributes to the plugin. */
-export const rules: Record<string, Rule.RuleModule> = {
+export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "tabs-switch-zone": tabsSwitchZone,
   "tabs-depth": tabsDepth,
   "tabs-in-well": tabsInWell,
-}
+})
 
 defineFamilyRules(rules, "contexts/ui/use/tabs/tabs.choose.placement.yaml")
 

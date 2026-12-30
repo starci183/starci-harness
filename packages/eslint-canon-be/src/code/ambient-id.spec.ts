@@ -3,7 +3,7 @@
 /**
  * Tests for `no-ambient-id` (`be-ambient-id` BE_AMBIENT_ID).
  *
- *   node --test src/ambient-id.spec.ts
+ *   node --test src/code/ambient-id.spec.ts
  */
 import test from "node:test"
 import { at, ruleTester, TYPED_ROOT, BE_DECLARATION } from "../../fixtures/typed/tester.ts"

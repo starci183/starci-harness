@@ -1,7 +1,7 @@
 /**
  * Twin tests for the event-bus and queue laws (`be-outbox-write-tx` `BE_OUTBOX_WRITE_TX`, `be-event-consumer-shape` `BE_EVENT_CONSUMER_SHAPE`, `be-queue-producer-shape` `BE_QUEUE_PRODUCER_SHAPE`).
  *
- *   node --test src/event-bus.spec.ts
+ *   node --test src/background/event-bus.spec.ts
  *
  * The fixture project declares the `EventBus`, `EventConsumer`, `EventDelivery` (platform/event-bus) and `QueueOutbox` (platform/queue)
  * stand-ins; a case's path decides its slot and tier.

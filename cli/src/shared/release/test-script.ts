@@ -74,3 +74,36 @@ export const testCommands = (split: TestSplit, dir: string, files: readonly stri
     }
     return commands.map((names) => split.rest.replace(`"${String(split.specs)}"`, () => names))
 }
+
+/** A spec file that takes long: CI runs these on machines of their own (contexts/update/rule/proof.yaml). */
+const HEAVY = /\.heavy\.spec\.[cm]?[jt]s$/u
+/** The machines the heavy spec files of one package are dealt out to. */
+const HEAVY_JOBS = 4
+/** The runner that takes a group of the files and a part of it (packages/hfs/scripts/node-test.mts). */
+const DEALS = /\bnode-test\.mjs\s/u
+
+/** What CI runs of a package's specs: the command of its own job, empty for none, and that of each job of heavy ones. */
+export interface CiTests {
+    readonly test: string
+    readonly heavy: readonly { readonly shard: string; readonly test: string }[]
+}
+
+/**
+ * The commands of the spec files `moved` names, or of all of them when it is undefined. `specs` are the ones the tree holds. A step whose files have no verdict of their own,
+ * or one npm runs something before or after, stays `npm test`. Pure.
+ */
+export const ciTests = (scripts: Readonly<Record<string, string>>, dir: string, specs: readonly string[] | "built" | undefined, moved: readonly string[] | undefined): CiTests => {
+    const split = splitTest(scripts)
+    if (split?.specs === undefined || specs === undefined || specs === "built" || scripts.pretest !== undefined || scripts.posttest !== undefined) return { test: "npm test", heavy: [] }
+    const files = moved ?? specs
+    const heavy = DEALS.test(split.rest) ? files.filter((file) => HEAVY.test(file)) : []
+    if (moved === undefined && heavy.length === 0) return { test: "npm test", heavy: [] }
+    const light = files.filter((file) => !heavy.includes(file))
+    const command = (some: readonly string[], group: string): string =>
+        (moved === undefined ? `${split.rest} --group ${group}` : split.rest.replace(`"${String(split.specs)}"`, () => some.map((file) => `"${file.slice(dir.length + 1)}"`).join(" ")))
+    const jobs = Math.min(HEAVY_JOBS, heavy.length)
+    return {
+        test: light.length === 0 ? "" : command(light, "light"),
+        heavy: Array.from({ length: jobs }, (_, at) => `${String(at + 1)}/${String(jobs)}`).map((shard) => ({ shard, test: `${command(heavy, "heavy")} --shard ${shard}` })),
+    }
+}

@@ -6,6 +6,7 @@
 import type { TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "../lib/rule.ts"
 import { isComponentFile, roleOfFile } from "../lib/scope.ts"
+import { exemptFragmentRules } from "../lib/fragment.ts"
 
 /** The owner a cn call may sit in, and the exports that publish one. */
 const FUNCTION_OWNERS = new Set(["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression"])
@@ -131,10 +132,10 @@ export const cnArgumentsAreSingleTokens = defineRule({
 })
 
 /** Every rule this law publishes. */
-export const rules = {
+export const rules = exemptFragmentRules({
   "no-inline-class-name": noInlineClassName,
   "cn-arguments-are-single-tokens": cnArgumentsAreSingleTokens,
-} satisfies Rules
+} satisfies Rules)
 
 /** Recommended severity for the classNames law. */
 export const recommended: Recommended = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-fe/${name}`, "error"]))

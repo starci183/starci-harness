@@ -1,7 +1,7 @@
 /**
  * Twin tests for the realtime kind (`be-realtime-shape` `BE_REALTIME_SHAPE`, `be-realtime-writes` `BE_REALTIME_WRITES`, `be-realtime-topic-scope` `BE_REALTIME_TOPIC_SCOPE`).
  *
- *   node --test src/realtime.spec.ts
+ *   node --test src/api/realtime.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"
