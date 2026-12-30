@@ -1,9 +1,9 @@
 // proves: HFS_BYPASS_MARKER
 // proves: HFS_BYPASS_MARKER
 // No bypass lands unnoticed (a loosening is always red). One marker table (scripts/lib/bypass-markers.mts) serves both readers of a tree as it stands:
-//   - the runtime's loosening-state self-check (scripts/lib/loosening-state.mts, specified by src/loosening-state.spec.mts);
+//   - the runtime's loosening-state self-check (scripts/lib/loosening-state.mts, specified by scripts/lib/loosening-state.spec.mts);
 //   - the product rule HFS_BYPASS_MARKER (scripts/hfs/rules/bypass-markers.mts) and `starci app check --staged`, which judge a tree and the index.
-// The forbidden spellings live in fixtures/loosening/, the declared fixture folder of knowledge/hfs/design-truths.yaml.
+// The forbidden spellings live in test/fixtures/loosening/, the declared fixture folder of knowledge/hfs/design-truths.yaml.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';

@@ -8,7 +8,7 @@ import { PROVISION_OPERATION_SCHEMA_REF, provisionOperationSchema } from './prov
 
 test('the bundled runtime carries both schemas the operations block is composed from', () => {
   for (const name of [PROVISION_OPERATION_SCHEMA_REF, 'application-stacks.schema.yaml']) {
-    assert.ok(fs.existsSync(new URL(`../runtime/modules/schemas/${name}`, import.meta.url)), `${name} is in the bundled runtime`);
+    assert.ok(fs.existsSync(new URL(`../../modules/schemas/${name}`, import.meta.url)), `${name} is in the bundled runtime`);
   }
 });
 
