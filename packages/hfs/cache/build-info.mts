@@ -6,6 +6,7 @@
 //   - every file it names as affecting the global scope still has the content, and the `package.json` type, it had then.
 // Anything that cannot be read discards it: a run from nothing is always right.
 import { installedContent } from './package-content.mjs';
+import { isEmptyInstall } from './packages-in.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -63,14 +64,15 @@ function fromApp(value: unknown, appRoot: string): JsonValue {
  */
 /**
  * Where the `node_modules` from the program's folder up to the app really are, each written from the app. A linked one is another folder of packages: tsc records
- * the files by where they are, so a build info must not pass between two installs, and the guard over the recorded global files would look at the other one.
+ * the files by where they are, so a build info must not pass between two installs, and the guard over the recorded global files would look at the other one. A folder that
+ * holds no package is none (contexts/lane/cache/install-layout.yaml).
  */
 function installsOf(app: string, folder: string): string[] {
   const found: string[] = [];
   const root = fs.realpathSync(app);
   for (let at = path.resolve(folder); ; at = path.dirname(at)) {
     const modules = path.join(at, 'node_modules');
-    if (fs.existsSync(modules)) found.push(`${slash(path.relative(app, at))} ${slash(path.relative(root, fs.realpathSync(modules)))}`);
+    if (fs.existsSync(modules) && !isEmptyInstall(modules)) found.push(`${slash(path.relative(app, at))} ${slash(path.relative(root, fs.realpathSync(modules)))}`);
     if (at === app || path.dirname(at) === at) return found;
   }
 }

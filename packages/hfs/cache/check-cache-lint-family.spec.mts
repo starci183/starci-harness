@@ -108,7 +108,8 @@ class World {
   /** Runs the family once over this tree against `records` and answers the outcome with the records it wrote. */
   async run(records: readonly CacheRecord[], options: { full?: string | null; canon?: CanonDeclarations; write?: boolean; style?: boolean; styleRules?: string; styleCanon?: CanonDeclarations; gitToken?: string; handOutGraph?: boolean } = {}): Promise<{ outcome: LintSideOutcome; written: readonly CacheRecord[] | undefined }> {
     const files: Record<string, string> = {};
-    for (const file of this.walk()) files[`${SIDE}/${file}`] = this.text(file);
+    // What lies in `fe/` is the other side's.
+    for (const file of this.walk()) files[file.startsWith('fe/') ? file : `${SIDE}/${file}`] = this.text(file);
     const session = createFakeSession({ files, records: { [`lint/${SIDE}`]: records }, root: this.root });
     const style = options.style === true;
     const outcome = await lintSide({
@@ -182,6 +183,19 @@ test('what a framework build writes into a workspace package moves no install ke
   world.write('apps/web/dist/index.d.ts', 'export declare const web: string;\n');
   const rebuilt = await world.run(first.written as CacheRecord[]);
   assert.notEqual(rebuilt.written, undefined, 'a workspace package built to other declarations is another install');
+});
+
+test('whether a package only the other side reads was built moves no install key of this side', async (context) => {
+  const world = new World(context);
+  seed(world);
+  world.write('package.json', JSON.stringify({ workspaces: ['fe/packages/*'] }));
+  world.write('fe/packages/ui/package.json', JSON.stringify({ name: '@app/ui', types: './dist/index.d.ts', scripts: { build: 'tsc' } }));
+  world.write('package-lock.json', JSON.stringify({ lockfileVersion: 3, packages: { 'node_modules/@app/ui': { resolved: 'fe/packages/ui', link: true }, 'fe/packages/ui': { name: '@app/ui' } } }));
+  const first = await world.run([]);
+  world.write('fe/packages/ui/dist/index.d.ts', 'export declare const ui: number;\n');
+  const built = await world.run(first.written as CacheRecord[]);
+  assert.equal(built.outcome.stats.reason, 'the side key is unchanged');
+  assert.equal(built.written, undefined);
 });
 
 test('a changed file is judged again with the files that reach it through imports, and nothing else', async (context) => {

@@ -205,7 +205,7 @@ export interface FingerprintInput {
   readonly nodeVersion?: string | undefined;
 }
 
-export type LockEntry = { version?: string; integrity?: string; link?: boolean; resolved?: string; dependencies?: Record<string, string>; peerDependencies?: Record<string, string>; optionalDependencies?: Record<string, string> };
+export type LockEntry = { version?: string; integrity?: string; link?: boolean; resolved?: string; dependencies?: Record<string, string>; peerDependencies?: Record<string, string>; optionalDependencies?: Record<string, string>; os?: readonly string[]; cpu?: readonly string[]; libc?: readonly string[] };
 
 const sorted = (parts: FingerprintPart[]): FingerprintPart[] => [...parts].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 
@@ -262,8 +262,20 @@ export function localReasonOf(name: string, entry: LockEntry | undefined, linked
 }
 
 /**
+ * Of each package the lockfile holds for one platform only (`os`, `cpu`, `libc`), the packages that bring it as an optional dependency. Every computer installs another of
+ * these builds, so a record names the package they were built for, whose digest holds them all.
+ */
+export function platformOwners(entries: Readonly<Record<string, LockEntry>>): ReadonlyMap<string, readonly string[]> {
+  const builds = new Set(Object.entries(entries).flatMap(([key, entry]) => ((entry.os ?? entry.cpu ?? entry.libc) === undefined ? [] : [lockPackageName(key) ?? key])));
+  const askedBy = new Map<string, Set<string>>();
+  for (const [key, entry] of Object.entries(entries)) for (const name of Object.keys(entry.optionalDependencies ?? {})) if (builds.has(name)) askedBy.set(name, (askedBy.get(name) ?? new Set()).add(lockPackageName(key) ?? key));
+  const ownersOf = (name: string, trail: ReadonlySet<string>): string[] => [...askedBy.get(name) ?? []].flatMap((owner) => (!builds.has(owner) ? [owner] : trail.has(owner) ? [] : ownersOf(owner, new Set([...trail, owner]))));
+  return new Map([...builds].flatMap((name) => { const owners = [...new Set(ownersOf(name, new Set([name])))].sort(); return owners.length === 0 ? [] : [[name, owners] as const]; }));
+}
+
+/**
  * One digest per installed package name: every install of it, by path and by what identifies its content: the source digest its installed manifest carries
- * (read from `root` when given), else its version and integrity.
+ * (read from `root` when given), else its version and integrity. The digest of a package holds those of its builds for each platform.
  */
 export function packageDigests(entries: Readonly<Record<string, LockEntry>>, root?: string): Map<string, string> {
   const installs = new Map<string, string[]>();
@@ -274,7 +286,9 @@ export function packageDigests(entries: Readonly<Record<string, LockEntry>>, roo
     const source = root === undefined ? undefined : sourceOf(readJson(path.join(root, ...key.split('/'), 'package.json')));
     installs.set(name, [...(installs.get(name) ?? []), source === undefined ? `${key}\0${entry.version ?? ''}\0${entry.integrity ?? entry.resolved ?? ''}` : `${key}\0source:${source}`]);
   }
-  return new Map([...installs].map(([name, lines]) => [name, hashText(lines.join('\n'))]));
+  const builds = new Map<string, string[]>();
+  for (const [name, owners] of platformOwners(entries)) for (const owner of owners) builds.set(owner, [...(builds.get(owner) ?? []), ...(installs.get(name) ?? [])]);
+  return new Map([...installs].map(([name, lines]) => [name, hashText([...lines, ...(builds.get(name) ?? []).sort()].join('\n'))]));
 }
 
 /** The `scripts` of a manifest, a part of their own; null when it has none. */

@@ -1,0 +1,12 @@
+ask: "What of the way an app was installed stands in its records?"
+answer: "Which packages the lockfile names, and where. One commit leaves the same bytes in every worktree, on Windows and on Linux."
+rows:
+  - { when: "`node_modules` is a link into another tree", then: "no record is read or written" }
+  - { when: "a `node_modules` folder below the root holds no package, only the state of a tool or nothing", then: "it counts as absent" }
+  - { when: "a package below the root that no lockfile names", then: "it runs again what could find it" }
+  - { when: "a package was looked for in a folder that does not have it", then: "its name counts, never the folder" }
+  - { when: "a package is built for one platform", then: "the package it was built for counts, with its builds for every platform" }
+  - { when: "the lockfile raises, adds or moves a package", then: "what read it runs again" }
+why: "A release runs its gates again in its own worktree: a record that named the layout would be written anew there, and the tree would no longer be the commit."
+held: ["`packages/hfs/cache/recorded-reads.mts`", "`packages/hfs/cache/packages-in.mts`", "`check-cache-record-layout.heavy.spec.mts`"]
+see: [lane/cache/build-artifacts, lane/cache/what-is-reused]
