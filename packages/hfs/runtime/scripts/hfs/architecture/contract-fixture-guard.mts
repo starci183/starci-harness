@@ -25,7 +25,7 @@ export interface ContractFixtureGuardResult {
 }
 
 /**
- * R47 `contract-fixture-guard` (BE_CONTRACT_UNGUARDED). A fake at the network edge serves payload fixtures; a fixture drifts
+ * `be-test-topology` `contract-fixture-guard` (BE_CONTRACT_UNGUARDED). A fake at the network edge serves payload fixtures; a fixture drifts
  * from the real provider silently unless a sandbox contract spec compares them. So every `fakes/<provider>/` of the test
  * world that holds payload fixtures (`payloads/*.json`) needs at least one `src/tests/contract/<provider>/*.contract-spec.ts`
  * (slot be.tests.contract) that, in its AST,

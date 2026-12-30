@@ -1,4 +1,4 @@
-// database-keys.mts - R431, the key shape of an app table, judged over the ordered active migrations of db/migrations (
+// database-keys.mts - `db-primary-key-shape`, the key shape of an app table, judged over the ordered active migrations of db/migrations (
 // through checkDatabase). A table the app creates in its schema has the primary key `id uuid` (DB_PRIMARY_KEY_SHAPE); a one-column
 // foreign key is named `<referenced table singular>_id` or `<role>_<referenced table singular>_id`, or is the table's own `id` when the
 // table shares the key of the row it extends (DB_FOREIGN_KEY_NAME); every foreign key has an index, a primary key or a unique
@@ -248,7 +248,7 @@ function foreignKeyNameFindings(fk: ForeignKey, primaries: ReadonlyMap<string, s
 }
 
 /**
- * R431 over the ordered active migrations (`analyses`: `{ file, facts }` with facts.statements): the key shape of each app table as the whole set leaves it (`finalShapes`),
+ * `db-primary-key-shape` over the ordered active migrations (`analyses`: `{ file, facts }` with facts.statements): the key shape of each app table as the whole set leaves it (`finalShapes`),
  * the name of each one-column foreign key still standing, and an index for every foreign key in the migration set. `db` is hfs.json `db`.
  */
 export function migrationSetKeyFindings(analyses: Parsed[], exposed: ReadonlySet<string>, db: Parsed): Finding[] {

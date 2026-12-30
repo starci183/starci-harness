@@ -7,6 +7,6 @@ why: >-
   Nine fixed layers put the same questions in the same place, and a rule as data can be handed to the task it binds and matched to the gate that
   holds it.
 held:
-  - "R449: HFS_MASTER_PLAN_INVALID for another shape, a repeated rule id or an unknown hfs rule; HFS_MASTER_PLAN_MISSING only warns"
+  - "hfs/rule/repo/master-plan-invalid: HFS_MASTER_PLAN_INVALID for another shape, a repeated rule id or an unknown hfs rule; HFS_MASTER_PLAN_MISSING only warns"
   - "review: whether a decision is right"
 paths: [<app>/.starcistacks/master-plan.yaml]

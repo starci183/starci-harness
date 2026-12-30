@@ -8,5 +8,5 @@ data:
   lang: json
   code: |
     "docs": { "sites": [ { "name": "<site>", "stack": "nextra", "locales": ["vi", "en"], "defaultLocale": "vi" } ] }
-held: [R452]
+held: [hfs/rule/repo/docs-site-undeclared]
 paths: ["<app>/hfs.json", "<app>/docs/**"]

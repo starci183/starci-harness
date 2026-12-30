@@ -1,4 +1,4 @@
-// R389 (rules/stacks-local.mts, scripts/hfs/stack-base-port.mts): the project base port of a dev environment, the role table its native process
+// `stacks-base-port-undeclared` (rules/stacks-local.mts, scripts/hfs/stack-base-port.mts): the project base port of a dev environment, the role table its native process
 // ports follow, the warning of an app that declares none, and the overlap against the other apps of the machine: the row of `starci app stack doctor`,
 // the report-only finding of `starci app check --env local` and the refusal of `starci app stack up`.
 import test from 'node:test';
@@ -165,14 +165,14 @@ function app(t: { after: (fn: () => void) => void }, local: string, project = 'd
 const findings = (root: string) => stacksLocalFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true });
 const processesBlock = (ports: string, processes: string[], base = ''): string => `${base}      ports: {cache: 56379, ${ports}}\n      services: [{name: db, wait: healthy}]\n      processes:\n${processes.map((name) => `        - {name: ${name}, argv: [node, ${name}.js], port: ${name}}\n`).join('')}`;
 
-test('R389 a layout that follows the role table raises nothing; one off it is STACKS_LOCAL_CONFIG_INVALID, an error naming the port', (t) => {
+test('`stacks-base-port-undeclared` a layout that follows the role table raises nothing; one off it is STACKS_LOCAL_CONFIG_INVALID, an error naming the port', (t) => {
   assert.deepEqual(findings(app(t, processesBlock('web: 3100, api: 3101, gateway: 3102, mcp: 3103, landing: 3104', ['web', 'api', 'gateway', 'mcp', 'landing'], '      basePort: 3100\n'))), []);
   const off = findings(app(t, processesBlock('web: 3100, api: 3102', ['web', 'api'], '      basePort: 3100\n')));
   assert.deepEqual(off.map((finding) => [finding.code, finding.level]), [['STACKS_LOCAL_CONFIG_INVALID', 'error']]);
   assert.match(off[0]?.message ?? '', /environments\.dev\/app\.local\.processes\.api: is the api: basePort \+ 1 = 3101, not 3102 \(basePort 3100/u);
 });
 
-test('R389 pass and fail fixtures of the compose ports: on their slots and published from local.ports raises nothing; off a slot, or a literal publish, is STACKS_LOCAL_CONFIG_INVALID', (t) => {
+test('`stacks-base-port-undeclared` pass and fail fixtures of the compose ports: on their slots and published from local.ports raises nothing; off a slot, or a literal publish, is STACKS_LOCAL_CONFIG_INVALID', (t) => {
   const compose = (root: string, text: string): void => fs.writeFileSync(path.join(root, '.starcistacks', 'dev', 'app', 'infra', 'compose', 'compose.yaml'), text);
   const lawful = app(t, '      basePort: 3100\n      ports: {web: 3100, mail: 3191, mailui: 3192, storage: 3193, storage-console: 3194}\n      services: [{name: db, wait: healthy}]\n      processes:\n        - {name: web, argv: [node, web.js], port: web}\n');
   compose(lawful, 'services:\n  db:\n    image: postgres\n  storage:\n    image: minio\n    ports:\n      - "127.0.0.1:${STACK_PORT_STORAGE}:9000"\n');
@@ -189,7 +189,7 @@ test('R389 pass and fail fixtures of the compose ports: on their slots and publi
   assert.deepEqual(findings(unbased), [], 'no base declared: nothing to derive from');
 });
 
-test('R389 an app with native processes on ports and no basePort gets STACKS_BASE_PORT_UNDECLARED as a warning, never an error', (t) => {
+test('`stacks-base-port-undeclared` an app with native processes on ports and no basePort gets STACKS_BASE_PORT_UNDECLARED as a warning, never an error', (t) => {
   const missing = findings(app(t, processesBlock('web: 3000, api: 3001', ['web', 'api'])));
   assert.deepEqual(missing.map((finding) => [finding.code, finding.level]), [['STACKS_BASE_PORT_UNDECLARED', 'warning']]);
   assert.match(missing[0]?.message ?? '', /environments\.dev\/app\.local\.basePort is not declared/u);
@@ -197,7 +197,7 @@ test('R389 an app with native processes on ports and no basePort gets STACKS_BAS
   assert.deepEqual(containersOnly, [], 'nothing native to place: nothing to ask for');
 });
 
-test('R389 a malformed basePort is the local-block finding STACKS_LOCAL_CONFIG_INVALID, not a second one', (t) => {
+test('`stacks-base-port-undeclared` a malformed basePort is the local-block finding STACKS_LOCAL_CONFIG_INVALID, not a second one', (t) => {
   const bad = findings(app(t, processesBlock('web: 3000', ['web'], '      basePort: 80\n')));
   assert.deepEqual(bad.map((finding) => finding.code), ['STACKS_LOCAL_CONFIG_INVALID']);
 });
@@ -357,7 +357,7 @@ test('app check --env local reports an overlap with another registered project a
   assert.deepEqual(clear.findings, []);
   assert.match(clear.lines.join('\n'), /machine dev\/app: base-port-overlap none \(3100\.\.3199 overlaps no other project; compared neighbour 3000\.\.3099/u);
   const unbased = app(t, BASE_APP(null));
-  assert.deepEqual(await liveStateFindings({ ctx: stackContext({ cwd: unbased, env: registryOf(t, [other, unbased]) }), repoRoot: unbased }), { findings: [], lines: [] }, 'no base declared: R389 asks for one, nothing to compare');
+  assert.deepEqual(await liveStateFindings({ ctx: stackContext({ cwd: unbased, env: registryOf(t, [other, unbased]) }), repoRoot: unbased }), { findings: [], lines: [] }, 'no base declared: `stacks-base-port-undeclared` asks for one, nothing to compare');
   assert.equal(failureCatalog().STACK_BASE_PORT_OVERLAP?.kind, 'check-finding');
 });
 

@@ -81,7 +81,7 @@ export function feStackFindings({ repoRoot, files, repo, manifest }: { repoRoot:
   return manifests.flatMap((rel: string) => manifestFindings(repoRoot, rel, skip));
 }
 
-/** R288 uses the same catalog as the scaffold, including tools installed once at the app root. */
+/** `fe-stack-unlisted` uses the same catalog as the scaffold, including tools installed once at the app root. */
 export function stackCatalog() {
   const catalog = parseYaml(fs.readFileSync(CATALOG_FILE, 'utf8'));
   const allowed = new Set();

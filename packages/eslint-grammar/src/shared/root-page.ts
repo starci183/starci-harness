@@ -1,5 +1,5 @@
 /**
- * The one-level connected page composition of contexts/code/fe/function/page-root.yaml / R325. The selected
+ * The one-level connected page composition of contexts/code/fe/function/page-root.yaml / `fe-route-page-outside-page`. The selected
  * canonical catalog owns renderer spellings; this reader owns the source proof.
  * No app setting, component name or unused JSX grants a block a content door.
  */
@@ -216,7 +216,7 @@ const segmentDrawing = (drawing: Owner): boolean => {
   )
 }
 
-/** Shared with R325: one connected entry, its actual sibling Base, its own Page. */
+/** Shared with `fe-route-page-outside-page`: one connected entry, its actual sibling Base, its own Page. */
 export const connectedPageDrawing = (context: AnyContext, opening: TSESTree.JSXOpeningElement): Owner | null => {
   const owner = resolvedOwner(importedHeader(context, opening))
   if (!owner) return null

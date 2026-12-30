@@ -1,4 +1,4 @@
-// Translators of R280: which catalog namespace a `t(...)` call reads, followed through destructuring and props.
+// Translators of `unused-symbol`: which catalog namespace a `t(...)` call reads, followed through destructuring and props.
 import { nameText } from '../../lib/ts-ast.mjs';
 import { unwrapCatalogExpression as unwrap } from '../../lib/ts-analysis.mjs';
 import { callable, staticStrings } from './unused-symbol-values.mjs';
@@ -252,7 +252,7 @@ function translatorShaped(state: Parsed, receiver: Parsed) {
 
 /**
  * Namespaces read by a call of `callee`; `null` stands for a translator handed in whose namespace cannot be followed
- * (R106 reads such a key by its leaf), and no result means the call is no catalog read.
+ * (`fe-i18n-keys` reads such a key by its leaf), and no result means the call is no catalog read.
  */
 export function catalogNamespace(state: Parsed, callee: Parsed) {
   const { ts } = state;

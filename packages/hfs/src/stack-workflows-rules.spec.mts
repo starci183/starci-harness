@@ -2,7 +2,7 @@
 // (6.17.69: the retry helper of images.yml held `while true` with a sleep, HFS_DEPLOY_SCHEDULER). Every managed workflow of representative apps (the runner's
 // builder with the gha cache, the remote builder with a registry cache, a mirrored registry, the app's own runner, charts and job images) is rendered into an
 // app and the whole rule set runs over it; any finding on a workflow fails. The scaffolded Dockerfiles of the same app ride along: their COPY sets are what the
-// images workflow keys (`in-<key>`), so R461 (HFS_IMAGE_INPUT_MISSING) and the docker rules judge them in the same run, and any finding on one fails too.
+// images workflow keys (`in-<key>`), so `image-input-missing` (HFS_IMAGE_INPUT_MISSING) and the docker rules judge them in the same run, and any finding on one fails too.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

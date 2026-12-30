@@ -6,7 +6,7 @@ import { machineKit } from './machine-ast.mjs';
 import { isHttpApp } from '../slots.mjs';
 
 /**
- * R39 `error-masked` (BE_ERROR_MASKED). Every api app root provides exactly one `APP_FILTER`, its class declared in
+ * `be-error-masked` `error-masked` (BE_ERROR_MASKED). Every api app root provides exactly one `APP_FILTER`, its class declared in
  * platform/errors (the one ExceptionFilter that masks everything that is not a DomainError), and every GraphQL module
  * registration of the program passes the `formatError` platform/errors exports. Filters and format functions defined
  * anywhere else, a second filter, or a GraphQL registration without `formatError` leak internal errors to the client.

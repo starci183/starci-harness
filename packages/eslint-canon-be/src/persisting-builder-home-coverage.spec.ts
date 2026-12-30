@@ -13,7 +13,7 @@ const WORLD = at("src/tests/world/seed.ts")
 const DB_IMPORT = "import { EntityManager, QueryRunner } from 'typeorm'\n"
 const PERSIST_ORDER = `${DB_IMPORT}export const orderBuilder = (db: EntityManager) => ({ build: async () => db.save({ id: 1 }) })`
 
-test(`R98 accepts persistent builders in their home and rejects misplaced exports`, () => {
+test(`\`be-test-builder-home\` accepts persistent builders in their home and rejects misplaced exports`, () => {
       const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
       assert.equal(hfs.slotOf(BUILDER), "be.tests.fixtures.builders")
       ruleTester({ root: TYPED_ROOT, hfs }).run("persisting-builder-in-builders-slot", persistingBuilderInBuildersSlot, {

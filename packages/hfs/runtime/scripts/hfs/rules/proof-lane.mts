@@ -1,4 +1,4 @@
-// proof-lane.mts - R155: declared patterns prove their scenarios in integration specs. One app gets one kind of finding for one missing
+// proof-lane.mts - `be-pattern-spec-missing`: declared patterns prove their scenarios in integration specs. One app gets one kind of finding for one missing
 // proof: BE_PATTERN_SPEC_MISSING per unproven scenario, or, when no declared pattern names a scenario and no integration spec exists at all,
 // BE_PROOF_LANE_MISSING (the code of the former R284, kept for the apps that name it).
 import path from 'node:path';
@@ -65,7 +65,7 @@ function integrationProof(ts: Ts | null,repoRoot: string, files: string[]) {
   return { specs, proven };
 }
 
-/** Findings of R155 at the app root; side passes must not duplicate them. */
+/** Findings of `be-pattern-spec-missing` at the app root; side passes must not duplicate them. */
 export function proofLaneFindings({ repoRoot, files, all = files, repo, manifest }: { repoRoot: string; files: string[]; all?: string[]; repo: Repo; manifest?: Parsed }) {
   if (!repo.sides?.be) return [];
   const patterns = [...new Set<string>(repo.sides.be.patterns ?? [])].filter((pattern) => PATTERNS.has(pattern));

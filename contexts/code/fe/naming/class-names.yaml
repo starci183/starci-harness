@@ -9,6 +9,6 @@ data: |
   /** The thread column, capped to its reading measure. */
   export const THREAD_CLASS_NAME = cn("min-w-0", "max-w-4xl")
 why: A named constant per role keeps class strings out of the markup and shows every box a unit owns in one file.
-held: ["class-names-in-colocated-file: R92", "no-inline-class-name: R92", "cn-arguments-are-single-tokens: R92",
+held: ["class-names-in-colocated-file: `fe-component-api`", "no-inline-class-name: `fe-component-api`", "cn-arguments-are-single-tokens: `fe-component-api`",
   "review: the export names"]
 see: [code/fe/ui/layout-classes]

@@ -62,8 +62,8 @@ export interface ServiceClass {
 type NamedClass = ClassDeclaration & { name: Identifier };
 
 /**
- * The constructor dependencies of a service, read the way the injection law (R85) writes them, shared by the unit-spec
- * provider check (R48 `unit-spec-providers`) and the token export check (R85 `injection-token-exported`).
+ * The constructor dependencies of a service, read the way the injection law (`be-raw-inject`) writes them, shared by the unit-spec
+ * provider check (`be-spec-quality` `unit-spec-providers`) and the token export check (`be-raw-inject` `injection-token-exported`).
  *
  * A constructor parameter is one of
  *   - `token`: decorated with a custom `Inject<Thing>()` decorator. The decorator is declared in a `<cap>.decorators.ts`

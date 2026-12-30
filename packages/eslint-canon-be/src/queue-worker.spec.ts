@@ -1,5 +1,5 @@
 /**
- * Twin tests for the worker law (R466 `BE_WORKER_STALL_LIMIT`).
+ * Twin tests for the worker law (`be-worker-stall-limit` `BE_WORKER_STALL_LIMIT`).
  *
  *   node --test src/queue-worker.spec.ts
  */

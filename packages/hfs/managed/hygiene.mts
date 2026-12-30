@@ -4,12 +4,12 @@
 // any tree, is read from the index and judged with the one secret judgement of `starci app check` (scripts/hfs/rules/secrets.mts: a secret by
 // being, an .enc that is no sops envelope, a line that matches a secret pattern), so no plaintext secret reaches the history whatever
 // .gitignore says (`git add -f`, a path tracked before a rule tightened). There is no override. It also
-// refuses every bypass marker the index holds (R303: an inline disable, a type-check escape, a skipped test, a failure swallowed in a hook or
+// refuses every bypass marker the index holds (`bypass-marker`: an inline disable, a type-check escape, a skipped test, a failure swallowed in a hook or
 // workflow; scripts/lib/bypass-markers.mts), so a bypass fails at the commit and not only at the release, and every canvas generator that writes a colour
-// (R445, scripts/hfs/rules/brand-one.mts). Its data guard (R400,
+// (`fe-brand-not-one`, scripts/hfs/rules/brand-one.mts). Its data guard (`data-in-code`,
 // scripts/hfs/rules/data-copies.mts) refuses a copy document in any repository but a copy repository, and in a copy repository
 // an unsealed backup file, a sealed standard, a manifest that disagrees with the data files, a file over 4 MiB or a snapshot over 500 MiB (raw/
-// included), and in a standard with an adapter/ (R434, scripts/hfs/rules/data-adapter.mts) an output the adapter does not write from raw/ or a
+// included), and in a standard with an adapter/ (`data-adapter-drift`, scripts/hfs/rules/data-adapter.mts) an output the adapter does not write from raw/ or a
 // missing guard. At an HFS app root (hfs.json) it also
 // refuses a back-end logic file the index adds without its unit spec beside it (BE_UNIT_SPEC_NOT_STAGED,
 // scripts/hfs/rules/staged-specs.mts over the coverage scope; a constants-only file has nothing to test), naming the file. The commit hook of a data repository
@@ -144,7 +144,7 @@ function missingSpecFindings(cwd: string, { added = addedFiles(cwd), indexed, ma
 
 const MAX_STAGED_BYTES = 1024 * 1024;
 
-/** A record file of a data repository (R400) is read up to this size: a sealed record file outgrows the secret guard's 1 MB. */
+/** A record file of a data repository (`data-in-code`) is read up to this size: a sealed record file outgrows the secret guard's 1 MB. */
 const MAX_DATA_BYTES = 64 * 1024 * 1024;
 
 /** The text of `file` as the index holds it (what the commit would record), or as the commit `rev` holds it, or null when it is absent, binary or over `max` bytes (1 MB). */
@@ -179,8 +179,8 @@ const newAgainst = (found: HygieneFinding[], inParent: () => HygieneFinding[], p
  */
 export const STAGED_FILE_RULES: Readonly<Record<string, string>> = Object.freeze({
   secret: 'secretGuardFindings: the one secret judgement (rules/secrets.mts) over each staged file read from the index',
-  'bypass-marker': 'bypassGuardFindings: the bypass markers (R303) of each staged file read from the index',
-  'canvas-literal': 'canvasGuardFindings: the colour a staged canvas generator writes (R445), read from the index',
+  'bypass-marker': 'bypassGuardFindings: the bypass markers (`bypass-marker`) of each staged file read from the index',
+  'canvas-literal': 'canvasGuardFindings: the colour a staged canvas generator writes (`fe-brand-not-one`), read from the index',
 });
 
 /** The secret findings of `files` read from the index (in a merge, only those the merged-in `parent` does not carry already), as {file, code, message}; a file the name check already refused is not reported twice. */
@@ -192,7 +192,7 @@ function secretGuardFindings(cwd: string, files: readonly string[], alreadyRefus
   return files.filter(file => !alreadyRefused.has(file)).flatMap((file) => newAgainst(at(file, ''), () => parent !== null && existsAt(cwd, file, parent) ? at(file, parent) : [], parent));
 }
 
-/** The bypass markers (R303) of `files` read from the index (in a merge, only those the merged-in `parent` does not carry already): an inline disable, a type-check escape, a skipped test or a swallowed failure fails at the commit. */
+/** The bypass markers (`bypass-marker`) of `files` read from the index (in a merge, only those the merged-in `parent` does not carry already): an inline disable, a type-check escape, a skipped test or a swallowed failure fails at the commit. */
 function bypassGuardFindings(cwd: string, files: readonly string[], parent: string | null = null): HygieneFinding[] {
   // The jobs of the managed ci.yml the staged gate declaration idles are its render (contexts/lane/lint/gate-off-shown.yaml), not a bypass; the commit records that declaration.
   const declared = stagedText(cwd, `${STACK_ROOT}/application-stacks.yaml`);
@@ -206,7 +206,7 @@ function bypassGuardFindings(cwd: string, files: readonly string[], parent: stri
   return files.flatMap((file) => newAgainst(at(file, ''), () => parent !== null && existsAt(cwd, file, parent) ? at(file, parent) : [], parent));
 }
 
-/** The colour literals (R445) of the canvas generators among `files`, read from the index (in a merge, only those the merged-in `parent` does not carry already). */
+/** The colour literals (`fe-brand-not-one`) of the canvas generators among `files`, read from the index (in a merge, only those the merged-in `parent` does not carry already). */
 function canvasGuardFindings(cwd: string, files: readonly string[], parent: string | null = null): HygieneFinding[] {
   const at = (file: string, rev: string): HygieneFinding[] => canvasLiteralFindings(file, stagedText(cwd, file, MAX_STAGED_BYTES, rev) ?? '').map((finding) => ({ file, code: finding.code, message: finding.message }));
   return files.filter(isCanvasGenerator).flatMap((file) => newAgainst(at(file, ''), () => parent !== null && existsAt(cwd, file, parent) ? at(file, parent) : [], parent));
@@ -272,14 +272,14 @@ const parseJson = (text: string | null): unknown => {
 };
 
 /**
- * R434 over the index of an adapter repository (scripts/hfs/rules/data-adapter.mts): raw/ as the index holds it is checked out into a scratch
+ * `data-adapter-drift` over the index of an adapter repository (scripts/hfs/rules/data-adapter.mts): raw/ as the index holds it is checked out into a scratch
  * folder, the adapter of the working tree (adapter/ with its node_modules) runs over it twice, and what it writes is compared by blob id with the
  * index's manifest.json, data/, blobs/ and index/. An adapter/ the index does not hold as it stands is refused first: the check would judge
  * code the commit does not record.
  */
 function adapterIndexDrift(cwd: string, tracked: readonly string[]): Array<{ code: string; path?: unknown; message: string }> {
   try { git(cwd, ['diff', '--quiet', '--', ADAPTER_DIR]); } catch {
-    return [{ code: 'HFS_DATA_ADAPTER_DRIFT', path: ADAPTER_DIR, message: `${ADAPTER_DIR} has changes the index does not hold: stage them (or set them aside) so the adapter that runs is the one the commit records (R434)` }];
+    return [{ code: 'HFS_DATA_ADAPTER_DRIFT', path: ADAPTER_DIR, message: `${ADAPTER_DIR} has changes the index does not hold: stage them (or set them aside) so the adapter that runs is the one the commit records (\`data-adapter-drift\`)` }];
   }
   const committed = new Map<string, string>();
   for (const line of (git(cwd, ['ls-files', '-s', '-z', '--', ...ADAPTER_OUTPUTS.map((output) => output.replace(/\/$/u, ''))], { maxBuffer: 64 * 1024 * 1024 }) as string).split('\0').filter(Boolean)) {
@@ -298,7 +298,7 @@ function adapterIndexDrift(cwd: string, tracked: readonly string[]): Array<{ cod
 }
 
 /**
- * The data guard (R400, scripts/hfs/rules/data-copies.mts) over `files` as the index holds them. In a copy repository (a root
+ * The data guard (`data-in-code`, scripts/hfs/rules/data-copies.mts) over `files` as the index holds them. In a copy repository (a root
  * manifest.json of schema starci/data-manifest, no hfs.json) every commit has the whole index judged: sealing by purpose, the manifest
  * against the data files, the size of a file and of the snapshot. In any other repository a staged copy document (a data manifest, a
  * sops binary-mode envelope) is refused: data lives in git only in a copy repository.

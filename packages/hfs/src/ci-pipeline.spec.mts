@@ -261,7 +261,7 @@ test(`every job that opens a sealed member installs a pinned, checksum-verified 
     // The deploy job's age step waits for the pause brake like every step after it.
     const deploySteps: Doc[] = parseWorkflow(workflows['stack-deploy']!).jobs.deploy.steps;
     assert.match(String(deploySteps.find((step) => step.name === 'install age')!.if), /steps\.pause\.outputs\.paused != 'true'/u);
-    // R251 and the supply-chain rules accept the rendered workflows.
+    // `deploy-workflow` and the supply-chain rules accept the rendered workflows.
     const root = tree(t, workflows);
     fs.mkdirSync(path.join(root, '.starcistacks'), { recursive: true });
     const yaml = ['environments:', '  staging/app:', '    deploy: {}', '  prod/app:', '    deploy:', custody ? `      custody: ${custody}` : '      {}'].join('\n');
@@ -271,7 +271,7 @@ test(`every job that opens a sealed member installs a pinned, checksum-verified 
   }
 });
 
-test(`a ci-key environment dispatches by choice, binds no Environment for its name, reads the repository's CI key and pause, and R251 accepts it only so`, (t) => {
+test(`a ci-key environment dispatches by choice, binds no Environment for its name, reads the repository's CI key and pause, and \`deploy-workflow\` accepts it only so`, (t) => {
   const stack: DeclaredStack = { ...TWO, environments: [environment('staging/app'), { ...environment('prod/app'), custody: 'ci-key' }] };
   const workflows = rendered(stack);
   const text = workflows['stack-deploy']!;
@@ -394,7 +394,7 @@ test(`ci.imageCache registry caches the layers in the registry, deploy.platforms
   assert.ok(arm.jobs.image.steps.some((step: Doc) => String(step.uses).startsWith('docker/setup-qemu-action@')));
 });
 
-test('no managed workflow renders db-deploy.yml or runs a world layer (R12)', () => {
+test('no managed workflow renders db-deploy.yml or runs a world layer (`e2e-in-automatic-gate`)', () => {
   const workflows = rendered(TWO);
   assert.equal(workflows['db-deploy'], undefined, 'no db-deploy.yml is rendered');
   assert.equal(workflows['e2e'], undefined, 'no e2e.yml is rendered');

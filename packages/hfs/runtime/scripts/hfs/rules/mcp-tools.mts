@@ -1,10 +1,10 @@
-// mcp-tools.mts - HFS_MCP_TOOLS_SNAPSHOT (R302): the committed MCP tool-catalog snapshot of an app has the canonical shape.
+// mcp-tools.mts - HFS_MCP_TOOLS_SNAPSHOT (`mcp-tools-snapshot`): the committed MCP tool-catalog snapshot of an app has the canonical shape.
 // An app that serves an MCP server commits the catalog its clients rely on at `contracts/<app>/<contract>.tools.json` (slot
 // be.contract.mcp-tools): `{ contract: "<server>@<major>", server: { name, version }, tools: [{ name, description, inputSchema, ... }] }`,
 // the `tools/list` result of the server at that contract major. The canon emits no MCP catalog, so the check is the shape: the
 // file names a declared be app and its own contract, the contract is the server name at an integer major, every tool has a unique
 // name, a description and an object input schema. A file that is not JSON is a finding too.
-// HFS_MCP_TOOLS_SNAPSHOT_MISSING (R302) is the presence half: a back end whose source (src/**, apps/**, specs aside) imports the MCP server
+// HFS_MCP_TOOLS_SNAPSHOT_MISSING (`mcp-tools-snapshot`) is the presence half: a back end whose source (src/**, apps/**, specs aside) imports the MCP server
 // entry of the SDK (`@modelcontextprotocol/sdk/server`, any subpath) serves an MCP server, so it commits at least one catalog under
 // contracts/<app>/; without one, the shape check above has nothing to judge and the agent runtime's tools are unreviewed. Reported in
 // `--env local`, blocking in `--env prod` (the code is localOnly).
@@ -51,7 +51,7 @@ function snapshotProblems(doc: Parsed, stem: string) {
   return [...problems, ...doc.tools.flatMap((tool: Parsed, index: number) => toolProblems(tool, index, seen))];
 }
 
-/** The findings of R302 for the be side at `repoRoot` (be-relative `files`, the side view `repo`). */
+/** The findings of `mcp-tools-snapshot` for the be side at `repoRoot` (be-relative `files`, the side view `repo`). */
 export function mcpToolsSnapshotFindings({ repoRoot, files, repo }: { repoRoot: string; files: string[]; repo: Repo }) {
   if (repo.profile !== 'be') return [];
   const apps = new Set((repo.apps ?? []).map((app: Parsed) => app.name));
@@ -80,5 +80,5 @@ function missingCatalogFindings(repoRoot: string, files: readonly string[]) {
   const servers = files.filter((file) => SOURCE.test(file) && !SPEC.test(file) && MCP_SERVER_IMPORT.test(readText(repoRoot, file) ?? ''));
   if (servers.length === 0) return [];
   const [first] = servers;
-  return [found(MCP_TOOLS_SNAPSHOT_MISSING, first!, `${first} serves an MCP server (it imports @modelcontextprotocol/sdk/server${servers.length > 1 ? `, as ${servers.length - 1} more file${servers.length === 2 ? ' does' : 's do'}` : ''}), but the back end commits no tool catalog: commit the server's \`tools/list\` result at contracts/<app>/<server>@<major>.tools.json of the app that serves it (R302, contexts/code/be/ai/runtime.yaml)`, { local: true, servers })];
+  return [found(MCP_TOOLS_SNAPSHOT_MISSING, first!, `${first} serves an MCP server (it imports @modelcontextprotocol/sdk/server${servers.length > 1 ? `, as ${servers.length - 1} more file${servers.length === 2 ? ' does' : 's do'}` : ''}), but the back end commits no tool catalog: commit the server's \`tools/list\` result at contracts/<app>/<server>@<major>.tools.json of the app that serves it (\`mcp-tools-snapshot\`, contexts/code/be/ai/runtime.yaml)`, { local: true, servers })];
 }

@@ -63,7 +63,7 @@ export type TabItem = {
 /**
  * Which component switches what: `Tabs` switch the views or periods of one block, or filter its list (the `filter` row of its
  * `Section`); `Select` or `RadioGroup` chooses a form value; a `Button` holds a command, never a selection state.
- * Two joined buttons or pills acting as tabs are banned (R380, `no-button-view-switch`).
+ * Two joined buttons or pills acting as tabs are banned (`fe-grouped-choice-control`, `no-button-view-switch`).
  *
  * Business-neutral peer tabs with the shared horizontal frame owning overflow, scroll shadows and the directional
  * controls. Controlled tabs pass `selectedKey` and `onSelect`; link tabs pass an `href` on every item and the selected

@@ -1,4 +1,4 @@
-// coverage-scope.mts - THE derivation of what a back end measures (R204 HFS_COVERAGE_SCOPE_DRIFT).
+// coverage-scope.mts - THE derivation of what a back end measures (`coverage-scope-drift` HFS_COVERAGE_SCOPE_DRIFT).
 //
 // One input: the slot manifest. Every tracked slot of the be profile declares `coverage: required | none`,
 // `ruleParams.be.logicRoles` names the roles that carry logic, and a required slot may declare in `logic` the files of its own that
@@ -258,7 +258,7 @@ function assignRoot({ root, files, services, imports, platformPaths, ownedBy }: 
 
 /**
  * The one test of whether a be-relative file is measured, over a coverage scope: a declared logic file of `files`, or `<name>.<role>.ts`
- * of a logic role below a measured root and inside no none directory of it. isMeasured and R273 (rules/coverage-below.mts) ask it.
+ * of a logic role below a measured root and inside no none directory of it. isMeasured and `coverage-below` (rules/coverage-below.mts) ask it.
  */
 export function measuredBy({ roots, roles, files, excludes }: { roots: string[]; roles: string[]; files: string[]; excludes: string[] }): (file: string) => boolean {
   const declared = files.map((file) => globExpression(file));
@@ -276,7 +276,7 @@ export const isMeasured = (manifest: ScopeManifest, file: string): boolean => me
 
 /**
  * The type modules of a root workspace package: `<name>.types.ts` and `<name>-types.ts` declare types and compile to nothing, so the unit run has no
- * line of theirs to measure. One that holds runtime code is refused by R273 (rules/coverage-below.mts, typeModuleRuntime).
+ * line of theirs to measure. One that holds runtime code is refused by `coverage-below` (rules/coverage-below.mts, typeModuleRuntime).
  */
 export const PACKAGE_TYPE_MODULE = /[.-]types\.ts$/;
 
@@ -285,7 +285,7 @@ export interface PackagesCoverage { folders: string[]; files: string[]; excludes
 
 /**
  * THE derivation of what the root packages measure (contexts/code/be/test/coverage.yaml): every TypeScript file below a package's `src/` but its barrels and type modules
- * (PACKAGE_ALWAYS_UNMEASURED) and the slots the project opts out with a reason (ext/manifest.json packages), at its coverage tier and the per-file floor in the back end's unit run. The rendered be/jest.config.js, Sonar's coverage exclusions and sources, Codecov's paths and R273 read it.
+ * (PACKAGE_ALWAYS_UNMEASURED) and the slots the project opts out with a reason (ext/manifest.json packages), at its coverage tier and the per-file floor in the back end's unit run. The rendered be/jest.config.js, Sonar's coverage exclusions and sources, Codecov's paths and `coverage-below` read it.
  */
 export function packagesCoverage(folders: readonly string[], declared: (folder: string) => readonly string[] | null = () => null): PackagesCoverage {
   const sorted = [...new Set(folders)].sort(byCodeUnit);
@@ -311,7 +311,7 @@ export function declaredPackageSlots(read: (file: string) => string | null): (fo
       try {
         const manifest = JSON.parse(read(PROJECT_EXT_MANIFEST) ?? 'null') as { packages?: unknown } | null;
         if (manifest !== null && typeof manifest === 'object' && manifest.packages !== null && typeof manifest.packages === 'object' && !Array.isArray(manifest.packages)) packages = manifest.packages as Record<string, unknown>;
-      } catch { /* an unreadable manifest declares nothing here; R381 reports it */ }
+      } catch { /* an unreadable manifest declares nothing here; `ext-invalid` reports it */ }
     }
     return packages;
   };
@@ -361,7 +361,7 @@ export function rootPackageFoldersOf(files: readonly string[]): string[] {
   return [...names].filter((name) => files.some((file) => file.startsWith(`packages/${name}/src/`))).map((name) => `packages/${name}`).sort(byCodeUnit);
 }
 
-/** The one test of whether an app-relative file is measured by a packages scope (a spec never is): R273 asks it. */
+/** The one test of whether an app-relative file is measured by a packages scope (a spec never is): `coverage-below` asks it. */
 export function packageMeasuredBy({ files, excludes }: PackagesCoverage): (file: string) => boolean {
   const measured = files.map((glob) => globExpression(glob));
   const unmeasured = excludes.map((glob) => globExpression(glob));

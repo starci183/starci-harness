@@ -7,7 +7,7 @@ rows:
     how: it draws its own ground; nothing round it
     not: { SurfaceCard: "a second frame, and less width for the columns" }
     story: surfaces-table-flat-and-section-head--table-looks-flat
-    check: R351; lint `starci-grammar/card-is-object`
+    check: hfs/rule/fe-ui/fe-table-in-card; lint `starci-grammar/card-is-object`
   - row: face
     when: each thing has a face of its own (a logo, a picture, a figure) to recognise and pick, and they stand in no card
     use: SurfaceCard

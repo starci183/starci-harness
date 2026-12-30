@@ -7,5 +7,5 @@ rows:
   - { when: "the machine can say whether a step is done", then: "`proof: machine`, and an `isDone` that throws when it cannot find out" }
   - { when: "only a person can judge a cut", then: "`onCut: person`, one try" }
 why: A step that is written down only after it was done is done twice after a kill, and a lock file outlives its holder.
-held: [ "infra-import-owner: R90", review ]
+held: [ "infra-import-owner: `be-infra-owner`", review ]
 see: [ code/be/infra/package-glue, code/be/jobs/own-platform, code/be/cli/client ]

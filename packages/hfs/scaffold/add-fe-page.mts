@@ -6,7 +6,7 @@
 //
 // The route files only adapt (contexts/code/fe/function/route-metadata.yaml, contexts/code/fe/architecture/route-owner.yaml,
 // contexts/code/fe/boundaries/boundary-files.yaml). The page owner `features/pages/<Name>Page` is a server component that resolves its copy and draws one Grammar
-// `Page` (R325) whose header carries the trail and the heading (page commands and page tabs go to the header, R324), and whose body
+// `Page` (`fe-route-page-outside-page`) whose header carries the trail and the heading (page commands and page tabs go to the header, `fe-page-tabs-outside-header`), and whose body
 // composes the `--blocks` (blocks of components/blocks that already exist), or the page's empty sentence when none is named. With
 // `--tabs`, the header carries the page tabs as link tabs (contexts/ui/use/tabs/tabs.choose.level.yaml `page`): the first tab is the route
 // itself and every other one its sub-route `<route>/<tab>`, which the author adds as its own page; Grammar selects the tab of the

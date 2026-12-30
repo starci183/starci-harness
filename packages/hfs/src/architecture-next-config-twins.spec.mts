@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { archFixture, runArch, findings } from './helpers/hfs-arch-fixture.mjs';
 
 // Every Next app writes its own next.config.ts: Next reads it from the app's root, and the Docker rule reads `output: "standalone"` in it. Two apps
-// that keep the starter's config therefore hold twins, which R21 asked to move to a package while the Docker rule refused the re-export.
+// that keep the starter's config therefore hold twins, which `duplicate-code` asked to move to a package while the Docker rule refused the re-export.
 
 const APPS = [{ name: 'admin', kind: 'next' }, { name: 'launch', kind: 'next' }];
 
@@ -32,11 +32,11 @@ const twinsAt = (t: Parameters<typeof archFixture>[0], place: string) => {
   return ['FE_CROSS_APP_DUPLICATE', 'HFS_DUPLICATE_CODE'].flatMap(rule => findings(report, rule)).map(item => `${item.ruleId} ${item.path}`);
 };
 
-test('R21: the next.config.ts of two Next apps is not compared', t => {
+test('`duplicate-code`: the next.config.ts of two Next apps is not compared', t => {
   assert.deepEqual(twinsAt(t, 'next.config.ts'), []);
 });
 
-test('R21: the same text in any other file of the two apps is still a copy, a next.config.ts below the app root included', t => {
+test('`duplicate-code`: the same text in any other file of the two apps is still a copy, a next.config.ts below the app root included', t => {
   const elsewhere = twinsAt(t, 'src/modules/statics/patterns.ts');
   assert.ok(elsewhere.some(item => item.startsWith('FE_CROSS_APP_DUPLICATE')), elsewhere.join('\n'));
   assert.ok(elsewhere.some(item => item.startsWith('HFS_DUPLICATE_CODE')), elsewhere.join('\n'));

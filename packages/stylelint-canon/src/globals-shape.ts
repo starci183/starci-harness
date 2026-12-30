@@ -1,5 +1,5 @@
 /**
- * `starci/globals-shape` (HFS R61 `FE_STYLE_TOKEN_ONLY`): the global stylesheet (`globals.css`) only imports and
+ * `starci/globals-shape` (HFS `fe-style-token-only` `FE_STYLE_TOKEN_ONLY`): the global stylesheet (`globals.css`) only imports and
  * declares tokens.
  *
  * Allowed at the top level: `@import`, `@source`, and a `:root`, `.dark` or `[data-theme]` block (or a Tailwind

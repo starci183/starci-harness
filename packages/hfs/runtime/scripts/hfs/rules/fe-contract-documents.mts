@@ -1,4 +1,4 @@
-// fe-contract-documents.mts - FE_GRAPHQL_CONTRACT (R113): every GraphQL document a front end sends is one its back end
+// fe-contract-documents.mts - FE_GRAPHQL_CONTRACT (`fe-graphql-contract`): every GraphQL document a front end sends is one its back end
 // serves. An app keeps the contract of each GraphQL service it runs as a snapshot, `be/contracts/<service>/schema.graphql`
 // (`starci app emit`, HFS_CONTRACT_SNAPSHOT_DRIFT keeps it current), and its front end keeps every operation it sends
 // in a `.graphql` file or a `gql` template under `fe/`. Each operation is judged against the contract of the service that serves its first
@@ -148,7 +148,7 @@ function documentsOf(repoRoot: string, files: string[], findings: Finding[]) {
   return documents;
 }
 
-/** The findings of R113 over the tracked paths `files` of the app at `repoRoot`. */
+/** The findings of `fe-graphql-contract` over the tracked paths `files` of the app at `repoRoot`. */
 export function feContractFindings({ repoRoot, files }: { repoRoot: string; files: string[] }) {
   const findings: Finding[] = [];
   const documents = documentsOf(repoRoot, files, findings);

@@ -2,13 +2,13 @@
  * What is a unit spec, decided by the slot manifest and the file's role suffix, never by a path pattern.
  *
  * A unit spec is a `*.spec.ts` outside the folders that own the other test kinds (`src/tests/{e2e,integration,contract,world}`)
- * only. Only a `<name>.<role>.spec.ts` beside `<name>.<role>.ts` is a legitimate unit spec (R47): of a spec-required unit role
+ * only. Only a `<name>.<role>.spec.ts` beside `<name>.<role>.ts` is a legitimate unit spec (`be-test-topology`): of a spec-required unit role
  * (`ruleParams.be.unitRoles`: a service, a cli command) anywhere its slot admits, and of any other LOGIC role (`ruleParams.be.logicRoles`: a policy,
  * a client, a guard, a mapper, ...) inside a slot whose `coverage` is required, where the spec is optional (the file owes its coverage bar per file, not a spec of
  * its own), and so is `<file>.spec.ts` beside a logic file its slot declares (`logic`), measured like a logic role. So is the spec of a door of a
  * feature kind that has no service of its own
  * (`<provider>.webhook.spec.ts`, `<channel>.gateway.spec.ts`, `<channel>.subscription.spec.ts` beside its door, in the kind's slot);
- * the quality rules of R48 judge the service specs.
+ * the quality rules of `be-spec-quality` judge the service specs.
  */
 import { basename } from "node:path"
 import type { HfsClassification, HfsUnitRole, HfsView } from "./hfs.ts"

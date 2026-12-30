@@ -1,4 +1,4 @@
-// cli-failure.mts - BE_CLI_FAILURE_EXIT (R148): a command that fails ends its process non-zero. nest-commander catches what a command throws in its
+// cli-failure.mts - BE_CLI_FAILURE_EXIT (`be-cli-bootstrap`): a command that fails ends its process non-zero. nest-commander catches what a command throws in its
 // `serviceErrorHandler`, and its default one prints the error and lets the process exit 0: a CronJob, a deploy step and an operator's script then take the failure
 // for success. `errorHandler` is no substitute, it receives only commander's own refusals (an unknown option). So the entry of every cli app hands
 // `CommandFactory` a `serviceErrorHandler`, and one written inline sets a non-zero exit code.

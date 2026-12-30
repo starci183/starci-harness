@@ -10,17 +10,17 @@ export const DB_PGMQ_DECLARED = 'DB_PGMQ_DECLARED';
 export const DB_EXTENSION_ALLOWED = 'DB_EXTENSION_ALLOWED';
 export const HFS_SEED_PII = 'HFS_SEED_PII';
 export const DB_VAULT_WRITE = 'DB_VAULT_WRITE';
-/** R431: an app table's primary key is `id uuid`. */
+/** `db-primary-key-shape`: an app table's primary key is `id uuid`. */
 export const DB_PRIMARY_KEY_SHAPE = 'DB_PRIMARY_KEY_SHAPE';
-/** R431: a one-column foreign key is named `[<role>_]<referenced table singular>_id`. */
+/** `db-primary-key-shape`: a one-column foreign key is named `[<role>_]<referenced table singular>_id`. */
 export const DB_FOREIGN_KEY_NAME = 'DB_FOREIGN_KEY_NAME';
-/** R431: every foreign key has an index leading with its columns. */
+/** `db-primary-key-shape`: every foreign key has an index leading with its columns. */
 export const DB_FOREIGN_KEY_INDEX = 'DB_FOREIGN_KEY_INDEX';
 
 export const DB_DIR = 'db';
 export const MIGRATIONS_DIR = `${DB_DIR}/migrations`;
 /**
- * The migrations of an app live in one folder per declared database (hfs.json `databases`, R454): `db/migrations/<name>/<ts14>_<kebab>.sql`. The
+ * The migrations of an app live in one folder per declared database (hfs.json `databases`, `db-databases-missing`): `db/migrations/<name>/<ts14>_<kebab>.sql`. The
  * migrations a database retired at a baseline cutover are `db/migrations/<name>/archive/` (slot app.db.migrations.archive): never applied, never
  * judged by L02-L08.
  */
@@ -39,7 +39,7 @@ export const migrationName = (file: string) => (file.startsWith(`${MIGRATIONS_DI
 export const migrationLeaf = (name: string) => name.slice(name.lastIndexOf('/') + 1);
 /** True for a migration `starci app db migrate` applies: a path under db/migrations/ outside an archive. */
 export const isActiveMigration = (file: string) => file.startsWith(`${MIGRATIONS_DIR}/`) && !isArchivedMigration(file);
-/** The shared SQL seed `db baseline --squash --seed-tables` writes the reference rows to, an entry of the shared seed level (R375). */
+/** The shared SQL seed `db baseline --squash --seed-tables` writes the reference rows to, an entry of the shared seed level (`seeds-shape`). */
 export const SEED_FILE = '.starcistacks/seeds/sql/reference.sql';
 /** The managed pre-migration bootstrap (slot app.db.bootstrap): the managed templates render it, and `db baseline --squash` owns one marked section. */
 export const BOOTSTRAP_FILE = `${DB_DIR}/bootstrap.sql`;

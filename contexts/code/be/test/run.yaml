@@ -1,9 +1,9 @@
 ask: When does each kind of spec run?
 rows:
   - { when: unit, then: "the spec of each changed file is written or updated first (`code/shared/test/own-tests`), then those the change reaches run, at every landing; all of them in CI" }
-  - { when: "integration, e2e or contract", then: "only on request, locally (R12). Each kind runs separately. Execute every selected file anew. No previous result can stand for it" }
+  - { when: "integration, e2e or contract", then: "only on request, locally (`e2e-in-automatic-gate`). Each kind runs separately. Execute every selected file anew. No previous result can stand for it" }
   - { when: "selecting files", then: "use `code/be/test/scenarios`. Choose the smallest set that covers every affected scenario at the required boundaries. Name each file once, in one invocation per kind. Omit a file only if no required proof is lost" }
   - { when: "the affected paths are unclear", then: "expand to all readers of the changed boundary. If the scope is still unknown, say why and run the whole affected kind within the request. Never silently widen a named selection or add a provider call" }
   - { when: "a full run was requested or the app is being tagged", then: "run the applicable suites in full as the task requires. No hook, gate or CI starts them" }
-held: [ "e2e-in-automatic-gate: R12" ]
+held: [ "e2e-in-automatic-gate: `e2e-in-automatic-gate`" ]
 see: [ code/shared/test/own-tests, code/be/test/scenarios, release/ci/world-suites ]

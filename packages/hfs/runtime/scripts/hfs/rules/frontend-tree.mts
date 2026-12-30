@@ -1,13 +1,13 @@
 // frontend.mts - the front-end tree checks of starci app check. Per app of the fe side (`apps/<app>`, kind next, side-relative paths):
-//   FE_I18N_PLACEMENT (R59)     next-intl with the `[locale]` segment: every route file sits under `src/app/[locale]/` (the root
+//   FE_I18N_PLACEMENT (`fe-i18n-placement`)     next-intl with the `[locale]` segment: every route file sits under `src/app/[locale]/` (the root
 //                               redirect page, global-error and health probes excepted), locale routing is `src/proxy.ts` and never
 //                               `middleware.ts`, and the default locale's catalog `vi.json` exists
-//   FE_I18N_CATALOG (R60)       every `modules/i18n/messages/<locale>.json` has the same key set
+//   FE_I18N_CATALOG (`fe-i18n-catalog`)       every `modules/i18n/messages/<locale>.json` has the same key set
 // Over the whole app (the root scope, app-relative paths: the one package.json and the be contract snapshots sit outside the fe side):
-//   FE_WIRE_GENERATED (R52)     wire types come from the be contract snapshots the fe side reads in place (its declared reads,
+//   FE_WIRE_GENERATED (`fe-wire-generated`)     wire types come from the be contract snapshots the fe side reads in place (its declared reads,
 //                               `be/contracts/`): the root package.json declares the `codegen` script, and each fe app's generated
 //                               types on disk (`modules/api/graphql/__generated__/`, never tracked) record the schema digest
-//   FE_I18N_PLACEMENT (R59)     `next-intl` is a dependency of an fe workspace (an fe app manifest, or a shared i18n package under fe/packages/)
+//   FE_I18N_PLACEMENT (`fe-i18n-placement`)     `next-intl` is a dependency of an fe workspace (an fe app manifest, or a shared i18n package under fe/packages/)
 // The files each app must hold (routing.ts, navigation.ts, request.ts, messages/, the [locale] layout) are the slot manifest's requires
 // (HFS_SLOT_REQUIRED_MISSING); which source may hold display text and how copy resolves is eslint-fe's.
 import fs from 'node:fs';
@@ -74,7 +74,7 @@ function appWireFindings({ repoRoot, files, app, snapshots, digest }: { repoRoot
   return [found(WIRE_GENERATED, generated, `${generated} ${problem}; run \`npm run codegen\` so its wire types and ${WIRE_SCHEMA_STAMP} match the schema`, { app, snapshots })];
 }
 
-/** R52's tracked-source obligations, plus generated local artifacts in the workspace phase. */
+/** `fe-wire-generated`'s tracked-source obligations, plus generated local artifacts in the workspace phase. */
 function wireFindings({ repoRoot, files, apps, reads, phase }: { repoRoot: string; files: string[]; apps: Parsed; reads: Parsed; phase: Parsed }) {
   const snapshots = files.filter((file: string) => file.endsWith('/schema.graphql') && reads.some((read: Parsed) => file.startsWith(read)));
   const findings = [];
@@ -87,7 +87,7 @@ function wireFindings({ repoRoot, files, apps, reads, phase }: { repoRoot: strin
   return findings;
 }
 
-/** R59 over the app: next-intl is a dependency of an fe workspace manifest (fe/apps/<app> or fe/packages/<pkg>; the workspace that imports it declares it, R146). */
+/** `fe-i18n-placement` over the app: next-intl is a dependency of an fe workspace manifest (fe/apps/<app> or fe/packages/<pkg>; the workspace that imports it declares it, `mono-workspace-dep`). */
 function intlDependencyFindings({ repoRoot, files }: { repoRoot: string; files: string[] }) {
   const declares = (file: string) => { const pkg = readJson(repoRoot, file); return pkg ? ['dependencies', 'devDependencies'].some((section) => pkg[section]?.['next-intl'] !== undefined) : false; };
   const workspaces = files.filter((file: string) => /^fe\/(?:apps|packages)\/[^/]+\/package\.json$/.test(file));
@@ -147,12 +147,12 @@ function catalogFindings({ repoRoot, app, tracked }: { repoRoot: string; app: Pa
   return findings;
 }
 
-/** The fe side's tree findings of R59 and R60 for every `next` app; `repoRoot` is the fe side folder, `files` side-relative. */
+/** The fe side's tree findings of `fe-i18n-placement` and `fe-i18n-catalog` for every `next` app; `repoRoot` is the fe side folder, `files` side-relative. */
 export function frontendFindings({ repoRoot, files, repo }: { repoRoot: string; files: string[]; repo: Repo }) {
   return repo.apps!.filter((a: Parsed) => a.kind === 'next').flatMap((a: Parsed) => [placementFindings, localeBoundaryFindings, catalogFindings].flatMap((check) => check({ repoRoot, app: a.name, tracked: files })));
 }
 
-/** The app's front-end findings that read the root; workspace checks include R52's ignored local artifacts. */
+/** The app's front-end findings that read the root; workspace checks include `fe-wire-generated`'s ignored local artifacts. */
 export function appFrontendFindings({ repoRoot, files, repo, phase = 'workspace' }: { repoRoot: string; files: string[]; repo: Repo; phase?: Parsed }) {
   const apps = repo.sides!.fe.apps.filter((a: Parsed) => a.kind === 'next').map((a: Parsed) => a.name);
   // The snapshots are the paths the fe side declares it reads of the be side (hfs.json sides.fe.reads: be/contracts/).

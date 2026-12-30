@@ -1,4 +1,4 @@
-// worker-start.mts - BE_WORKER_START_EXIT (R189): a worker whose start fails ends its process. A worker serves no port, so its HEALTHCHECK proves only that the process
+// worker-start.mts - BE_WORKER_START_EXIT (`docker-entry`): a worker whose start fails ends its process. A worker serves no port, so its HEALTHCHECK proves only that the process
 // exists; `process.exitCode = 1` leaves a process alive that an open database pool or broker connection keeps running, and it looks healthy while it consumes nothing.
 // The entry `be/apps/<app>/src/main.ts` therefore calls `process.exit(<non-zero>)` in the handler of its bootstrap's failure: a `.catch(...)` callback or a catch block.
 // Judged: an entry that boots a Nest application (`NestFactory.`). One that starts nothing asynchronously (a one-shot runner) ends by itself when it throws.

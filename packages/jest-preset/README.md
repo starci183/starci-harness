@@ -10,7 +10,7 @@ module.exports = require("@starci/jest-preset").starciJestConfig({
 ```
 
 The only option is `coverage`: the measured scope the managed template derives once from the slot manifest
-(`scripts/hfs/coverage-scope.mjs`, R204 `HFS_COVERAGE_SCOPE_DRIFT`) — the measured roots, the roles a measured file carries,
+(`scripts/hfs/coverage-scope.mjs`, `coverage-scope-drift` `HFS_COVERAGE_SCOPE_DRIFT`) — the measured roots, the roles a measured file carries,
 the logic files a slot declares (`logic`) and the exclusions. A repository has no other jest setting to tune.
 
 ## What it sets
@@ -37,7 +37,7 @@ the logic files a slot declares (`logic`) and the exclusions. A repository has n
   (the `ruleParams.be.logicRoles` of the rendered scope) plus each `coverage.files` entry (a logic file its slot declares), minus its `excludes`, `dist` and `coverage`, and `coverageThreshold` holds
   the rendered `coverage.perFile` (the per-file floor of the coverage tiers; its number is @starci/hfs knowledge/sonar-gate.yaml's, never this package's) on one union glob
   of those roots and files. Jest applies a glob threshold to each file on its own, so every file of a `ruleParams.be.logicRoles` role inside a measured slot, and every declared logic file,
-  must reach the floor on every metric (an average never passes); a scope rendered without `perFile` is refused. The tier bars, which hold a group of modules as a whole, are R273's and
+  must reach the floor on every metric (an average never passes); a scope rendered without `perFile` is refused. The tier bars, which hold a group of modules as a whole, are `coverage-below`'s and
   Codecov's, since a jest glob key cannot hold a group. The
   managed `test` script runs the unit project with `--coverage` and fails below it. Coverage is measured by v8, which counts the
   real source. The unit project overlays `isolatedModules: true`, `importHelpers: true` and `sourceMap: true` on the repository tsconfig, so ts-jest
@@ -233,7 +233,7 @@ stubs (`repo.find.mockResolvedValue(1)`) and members the type does not have are 
 ## `FakeClock`
 
 The test double for the injected `Clock` port (`platform/clock`). Business code asks `clock.now()` instead of reading
-`Date.now()` or `new Date()` ambiently (`no-ambient-clock`, `@starci/eslint-canon-be` R79 `BE_AMBIENT_CLOCK`); a spec
+`Date.now()` or `new Date()` ambiently (`no-ambient-clock`, `@starci/eslint-canon-be` `be-ambient-clock` `BE_AMBIENT_CLOCK`); a spec
 drives time explicitly instead of sleeping for real or racing the wall clock.
 
 ```ts

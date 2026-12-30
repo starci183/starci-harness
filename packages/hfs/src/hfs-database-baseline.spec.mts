@@ -139,8 +139,8 @@ test(`app db baseline: every misnamed file is named with the rule it broke, befo
   assert.equal(dbBaselineMain(['--stamp', replacement], { cwd: root, stdout: () => {}, stderr: (text: string) => err.push(text), runPostgres: recordInto(calls) }), 2);
   assert.equal(err.join(''), [
     'starci app db baseline: migration filenames break their chain rules:',
-    `  ${migrations}/20260101000000_Bad_Name.sql: name is not <ts14>_<kebab>.sql (R213)`,
-    `  ${migrations}/20260230000000_bad-time.sql: stamp 20260230000000 is no valid UTC time (R213)`,
+    `  ${migrations}/20260101000000_Bad_Name.sql: name is not <ts14>_<kebab>.sql (\`db-migration-shape\`)`,
+    `  ${migrations}/20260230000000_bad-time.sql: stamp 20260230000000 is no valid UTC time (\`db-migration-shape\`)`,
   ].join('\n') + '\n');
   assert.deepEqual(calls, []);
   const unstamped = fixture({ [old]: 'select 1;', [`${archive}/prototype.sql`]: 'select 1;' });

@@ -13,4 +13,4 @@ data: |
       }
   }
 why: A thin step keeps the decision in a service that is tested.
-held: [ "job-shape: R160", "feature-thin: R203" ]
+held: [ "job-shape: `be-job-shape`", "feature-thin: `be-feature-thin`" ]

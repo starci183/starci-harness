@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.1.90 - 2026-12-30
+
+- Changed: The gallery uses @starci/grammar 0.64.142.
+  App follow-up: none.
+
 ## 0.1.89 - 2026-12-30
 
 - Changed: the package brings no command of its own: the bin `starci-gallery` is gone, `@starci/gallery/acts` exports `buildGallery`, `devGallery` and `liveGallery`, and `starci test gallery build|dev|live` of `@starci/cli` 1.0.82 calls those of the app's installed version. Arguments and behaviour are as before.

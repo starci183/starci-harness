@@ -6,5 +6,5 @@ rows:
       providers, and `this.rooms.get()` inside a method"
   - { when: "a static, a `let` of the module or a class that only passes on", then: never }
 why: They hide the graph the lint reads; `LazyRef` names the one edge that waits, and refuses a lookup while things are built.
-held: [ "no-module-ref: R85", "no-forward-ref: R85" ]
+held: [ "no-module-ref: `be-raw-inject`", "no-forward-ref: `be-raw-inject`" ]
 see: [ code/be/injection/ring ]

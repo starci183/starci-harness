@@ -1,4 +1,4 @@
-// fe-no-tests.mts - FE_NO_TESTS (R97): a front-end repository has no tests by standard. There is no exception: a spec
+// fe-no-tests.mts - FE_NO_TESTS (`fe-no-tests`): a front-end repository has no tests by standard. There is no exception: a spec
 // anywhere in a front-end repository is a finding, `scripts/` included.
 //   - a tracked test file: `*.spec.*`, `*.test.*`, `*-spec.*` (also `*.e2e-spec.*`);
 //   - a tracked test directory: `e2e/`, `__tests__/`, `__mocks__/` or `test-support/`;
@@ -80,7 +80,7 @@ function packageTestFindings(repoRoot: string, file: string) {
   return findings;
 }
 
-/** The findings of R97 over the tracked paths `files` of a front-end repository at `repoRoot`. */
+/** The findings of `fe-no-tests` over the tracked paths `files` of a front-end repository at `repoRoot`. */
 export function feNoTestsFindings({ repoRoot, files }: { repoRoot: string; files: string[] }) {
   const findings = [];
   for (const file of files) {

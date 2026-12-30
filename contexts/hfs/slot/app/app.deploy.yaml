@@ -3,8 +3,8 @@ data:
   order: 230
   profiles: [app]
   # Production delivery tooling for the app's own processes: compose files, Caddyfile, *.env.example and ops shell scripts.
-  # An app keeps its encrypted custody in app.starcistacks; R06 scans every file here. deploy/k3s/ holds the one install script of a
-  # self-hosted distribution (R453); its shellcheck is the distribution check.
+  # An app keeps its encrypted custody in app.starcistacks; `plaintext-secret` scans every file here. deploy/k3s/ holds the one install script of a
+  # self-hosted distribution (`dist-check-failed`); its shellcheck is the distribution check.
   path: "deploy/"
   presence: optional
   tracked: tracked

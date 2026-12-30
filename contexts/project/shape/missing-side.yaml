@@ -6,4 +6,4 @@ rows:
   - { when: "a rule that joins two sides (the front-end wire from the back-end contract, `sides.fe.reads`)", then: holds only when both are declared }
   - when: "a declared side whose folder tracks nothing, a tracked folder of a side not declared, a `reads` of a side not declared"
     then: "refused, `HFS_DECLARATION_INVALID`"
-held: [R399, packages/hfs/runtime/scripts/hfs/project-sides.mts]
+held: [hfs/rule/repo/side-undeclared, packages/hfs/runtime/scripts/hfs/project-sides.mts]

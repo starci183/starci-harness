@@ -1,5 +1,5 @@
 /**
- * Twin tests for the size and state budget rules (HFS R65).
+ * Twin tests for the size and state budget rules (HFS `fe-size-and-state-budget`).
  *
  *   node --test src/size-and-state-budget.spec.ts
  */
@@ -134,7 +134,7 @@ test("contexts/code/fe/folder/unit-files.yaml: malformed export syntax is a pars
   assert.equal(messages[0]?.fatal, true)
 })
 
-test("contexts/hfs/rule/fe/R65.yaml: a unit holds at most six state hooks and six data hooks", () => {
+test("contexts/hfs/rule/fe/fe-size-and-state-budget.yaml: a unit holds at most six state hooks and six data hooks", () => {
   assert.doesNotThrow(() => tester.run("unit-hook-budget", unitHookBudget, {
     valid: [
       { filename: BLOCK, code: unit("Feed", 6, 6) },

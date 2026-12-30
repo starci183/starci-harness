@@ -1,19 +1,19 @@
 /**
- * The rules that keep a database call safe to run in production (R68, R69, R77).
+ * The rules that keep a database call safe to run in production (`be-sql-interpolated`, `be-query-unbounded`, `be-query-in-loop`).
  *
  * SQL text is a `SqlText` constant built with the `sql` tag in a persistence `<name>.sql.ts`; a dynamic identifier is a
  * `SqlIdent` from `ident()`; a value is a numbered parameter. Every receiver is identified by its TypeScript type
  * (`EntityManager`, `QueryRunner`, `DataSource` from `typeorm`), never by its name, and every path question goes to the
  * HFS slot view. No rule here parses SQL text: what a statement reads and writes is judged by the architecture
- * machine (R86).
+ * machine (`be-sql-table-owner`).
  *
- * - `no-interpolated-sql` (R68 `BE_SQL_INTERPOLATED`) - a substitution inside the `sql` tag is a `SqlIdent`; a `.query(`
- *   string built by template or concatenation is refused. One file is the owner R334 names for the call and LISTEN statements,
+ * - `no-interpolated-sql` (`be-sql-interpolated` `BE_SQL_INTERPOLATED`) - a substitution inside the `sql` tag is a `SqlIdent`; a `.query(`
+ *   string built by template or concatenation is refused. One file is the owner `be-persistence-no-raw-sql` names for the call and LISTEN statements,
  *   `platform/database/database.client.ts` of an app: there a `.query(` template may substitute only the checked parts its own
  *   validator brands (`DbFunctionPart`, `DbParameterList` declared in that file); any other substitution, a `+` and the same
  *   template in any other file stay refused.
- * - `query-needs-limit` (R69 `BE_QUERY_UNBOUNDED`) - `find`, `findBy` and `findAndCount` on an `EntityManager` carry `take`.
- * - `no-query-in-loop` (R77 `BE_QUERY_IN_LOOP`) - an `EntityManager` read does not run once per element of a loop.
+ * - `query-needs-limit` (`be-query-unbounded` `BE_QUERY_UNBOUNDED`) - `find`, `findBy` and `findAndCount` on an `EntityManager` carry `take`.
+ * - `no-query-in-loop` (`be-query-in-loop` `BE_QUERY_IN_LOOP`) - an `EntityManager` read does not run once per element of a loop.
  */
 import ts from "typescript"
 import { hfsOf } from "./lib/hfs.ts"
@@ -44,7 +44,7 @@ const isQueryCall = (context: Context, node: TSESTree.CallExpression): boolean =
 
 // -- R36 -----------------------------------------------------------------------------------------------
 
-/** The one file R334 names as the composer of a function-call statement: `platform/database/database.client.ts`. */
+/** The one file `be-persistence-no-raw-sql` names as the composer of a function-call statement: `platform/database/database.client.ts`. */
 const CALL_STATEMENT_FILE = "database.client.ts"
 
 /** The brands the call-statement file gives the checked parts it splices: a function-name part and a numbered parameter list. */
@@ -76,7 +76,7 @@ export const noInterpolatedSql: RuleModule = {
         const sourceCode = context.sourceCode
         const filename = context.filename
         const callStatementFile = isCallStatementFile(hfs, filename)
-        /** A `.query(` template is built text, unless every substitution is a part the call-statement file checked (R334). */
+        /** A `.query(` template is built text, unless every substitution is a part the call-statement file checked (`be-persistence-no-raw-sql`). */
         const builtTemplate = (template: TSESTree.TemplateLiteral): boolean =>
             template.expressions.length > 0 && !(callStatementFile && template.expressions.every((expression) => isCheckedCallPart(context, hfs, expression)))
         return {
@@ -98,7 +98,7 @@ export const noInterpolatedSql: RuleModule = {
     },
 }
 
-// -- R69 -----------------------------------------------------------------------------------------------
+// -- `be-query-unbounded` -----------------------------------------------------------------------------------------------
 
 /** The effective options type includes spreads in write order. Every possible options object needs a numeric bound. */
 const hasTake = (context: Context, options: TSESTree.CallExpressionArgument): boolean => {
@@ -145,7 +145,7 @@ export const queryNeedsLimit: RuleModule = {
     },
 }
 
-// -- R77 -----------------------------------------------------------------------------------------------
+// -- `be-query-in-loop` -----------------------------------------------------------------------------------------------
 
 const LOOP_READS = new Set(["find", "findBy", "findOne", "findOneBy", "findOneOrFail", "findOneByOrFail", "findAndCount", "findAndCountBy", "count", "countBy", "exists", "existsBy"])
 const ITERATION_METHODS = new Set(["map", "forEach", "flatMap", "filter", "reduce", "some", "every"])

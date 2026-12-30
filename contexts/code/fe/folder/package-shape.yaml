@@ -12,5 +12,5 @@ data: |
     "scripts": { "build": "tsc -p tsconfig.build.json" }
   }
 why: A package that ships source depends on its consumer's compiler, and a declared export with no file breaks the first consumer.
-held: ["`package-shape`: R63", "package-export-bypass: R30", "dead-exports: R25"]
+held: ["`package-shape`: `fe-package-shape`", "package-export-bypass: `be-public-surface`", "dead-exports: `unused-export`"]
 see: [code/fe/folder/second-entry]

@@ -16,5 +16,5 @@ rows:
   - when: the claim itself cannot be written
     then: "nothing has started: the delivery is put back and uses up no try (`code/be/jobs/start-count`)"
 why: Reading and then writing would race, and a delivery completed against the claim of a dead worker would lose the job.
-held: [ "job-write-owner: R157", "review: the rows, by the specs and proofs of `@starci/jobs`" ]
+held: [ "job-write-owner: `be-job-write-outside-owner`", "review: the rows, by the specs and proofs of `@starci/jobs`" ]
 see: [ code/be/jobs/start-count, code/be/queues/job-end ]

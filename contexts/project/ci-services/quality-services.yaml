@@ -3,4 +3,4 @@ answer: >-
   Every delivery, quality and platform service code and CI use (static analysis, coverage, dependency bot, audit, registry, error tracking,
   analytics): provider, mode (`local`, `hosted`, or `disabled` with a reason), host, auth, credentials as custody references. A service CI calls is
   declared, a disabled one never called. Thresholds are `sonarNewCode` in `contexts/lane/data/quality.yaml`.
-held: [R299, R301]
+held: [hfs/rule/delivery/workflow-context, hfs/rule/delivery/ci-standard]

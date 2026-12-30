@@ -5,10 +5,10 @@ import { isProductSource } from "./shared/scope.ts"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 import type { Context, Node } from "./lib/types.ts"
 /**
- * The surface nesting law (HFS R340 `FE_RAISED_SURFACE_IN_SURFACE`): a surface never stands inside another surface. A
+ * The surface nesting law (HFS `fe-raised-surface-in-surface` `FE_RAISED_SURFACE_IN_SURFACE`): a surface never stands inside another surface. A
  * `SurfaceCard` inside another `SurfaceCard` is refused (a card inside a card is the only nesting refused; a `Pane`, `Drawer`,
  * `Dialog` or `Popover` hosts cards, drawn bordered with no shadow). The Grammar throws the same refusal in development; this is its
- * same-file half, and R356 closes it across files.
+ * same-file half, and `fe-surface-nesting` closes it across files.
  *
  * WHAT IT READS. A `SurfaceCard` element (or `<ns>.SurfaceCard`) imported from `@starci/grammar` that a `SurfaceCard`,
  * `SurfaceCard` of the same file encloses. A surface nobody encloses in this file
@@ -63,7 +63,7 @@ const enclosingHost = (context: Context, opening: TSESTree.JSXOpeningElement): s
 export const noRaisedSurfaceInSurface: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R340: a SurfaceCard never stands inside another SurfaceCard." },
+    docs: { description: "`fe-raised-surface-in-surface`: a SurfaceCard never stands inside another SurfaceCard." },
     schema: [],
     messages: {
       nested:
@@ -89,7 +89,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "no-raised-surface-in-surface": noRaisedSurfaceInSurface,
 }
 
-defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/R340.yaml")
+defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-raised-surface-in-surface.yaml")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

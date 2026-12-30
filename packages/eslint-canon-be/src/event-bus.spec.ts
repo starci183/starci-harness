@@ -1,5 +1,5 @@
 /**
- * Twin tests for the event-bus and queue laws (R152 `BE_OUTBOX_WRITE_TX`, R153 `BE_EVENT_CONSUMER_SHAPE`, R154 `BE_QUEUE_PRODUCER_SHAPE`).
+ * Twin tests for the event-bus and queue laws (`be-outbox-write-tx` `BE_OUTBOX_WRITE_TX`, `be-event-consumer-shape` `BE_EVENT_CONSUMER_SHAPE`, `be-queue-producer-shape` `BE_QUEUE_PRODUCER_SHAPE`).
  *
  *   node --test src/event-bus.spec.ts
  *

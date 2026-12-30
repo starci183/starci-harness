@@ -406,7 +406,7 @@ function tableContext({ root, name, database }: { root: string, name: string, da
   const table = snakeOf(requestedName);
   const manifest = loadSlotManifest();
   const repo = readRepoDeclaration(manifest, root);
-  // The database is named in hfs.json `databases`: the only one by default, `--database <name>` among several (R454).
+  // The database is named in hfs.json `databases`: the only one by default, `--database <name>` among several (`db-databases-missing`).
   return { root, name, requestedName, feature, table, repo, database: databaseOf(root, database) };
 }
 
@@ -541,7 +541,7 @@ const deferredDatabaseFile = (skeleton: string, relative: string) => (text: stri
   text || render(fs.readFileSync(path.join(TEMPLATES_DIR, "be", skeleton, ...relative.split("/")), "utf8"), {});
 
 /**
- * An app's copy of the sql helpers written before a table's owner became `owner_user_id` (R431) reads the owner by its old column; it is
+ * An app's copy of the sql helpers written before a table's owner became `owner_user_id` (`db-primary-key-shape`) reads the owner by its old column; it is
  * moved to the entity property `ownerId`, which maps `owner_id` on an older table and `owner_user_id` on a new one, so both stay owned.
  */
 const ownerByProperty = (text: string): string => text.replace("owned.owner_id = :ownerId", "owned.ownerId = :ownerId");

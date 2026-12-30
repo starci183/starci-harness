@@ -23,7 +23,7 @@ export interface EventConsumer<Event extends BaseEvent> {
 export interface EventConsumerRegistry {
     /**
      * Reads `queue` for `consumer`. The queue is a literal `<TOPIC>_<CONSUMER>_TOPIC_QUEUE` constant of platform/event-bus whose
-     * pgmq queue, dead-letter queue and topic binding a migration declares (R258); the subscription is static (R336).
+     * pgmq queue, dead-letter queue and topic binding a migration declares (`db-pgmq-declared`); the subscription is static (`be-event-bus-shape`).
      */
     subscribe<Event extends BaseEvent>(queue: string, consumer: EventConsumer<Event>, options?: EventSubscriptionOptions): void
 }

@@ -1,4 +1,4 @@
-// stacks-service-images.mts - R374: a customised service runs from an image the app builds, never from an upstream image with code mounted into it.
+// stacks-service-images.mts - `stacks-code-bind-mount`: a customised service runs from an image the app builds, never from an upstream image with code mounted into it.
 //   STACKS_CODE_BIND_MOUNT      a stack or compose file bind-mounts code, a script, a plugin or a writable repository path into a service container.
 //                               Allowed: a named volume, a secret or config grant (not volumes), a bind under the data root (`${data}`, `${STACK_DATA_DIR}`) or a least grant (`${STACK_GRANT_<NAME>}`),
 //                               the docker socket read-only, a read-only plain data file (json, yaml, toml, conf, ini, properties, txt, pem, crt, csv), and the app's read-only `statics/` media folder.
@@ -35,7 +35,7 @@ function bindOf(entry: unknown): { source: string; readOnly: boolean } | null {
   return { source: long.source, readOnly: long.read_only === true };
 }
 
-/** Whether a bind mount is a data volume, plain read-only config data or the read-only `statics/` media folder, the line R374 draws. */
+/** Whether a bind mount is a data volume, plain read-only config data or the read-only `statics/` media folder, the line `stacks-code-bind-mount` draws. */
 const allowedBind = ({ source, readOnly }: { source: string; readOnly: boolean }, dir: string): boolean => {
   if (DATA_ROOT.test(source)) return true;
   if (!readOnly) return false;
@@ -89,7 +89,7 @@ function builtFromFolder(service: Parsed, name: string, project: string, namespa
   return image.includes('${') || image.startsWith(`${project}/`) || image.includes(`/${project}/`) || ownNamespace || repository === project || repository.startsWith(`${project}-`);
 }
 
-/** Findings of R374 for the app root. */
+/** Findings of `stacks-code-bind-mount` for the app root. */
 export function stacksServiceImageFindings({ repoRoot, repo, isRoot }: { repoRoot: string; repo: Repo; isRoot: boolean }): Finding[] {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   const { doc } = findStackDeclaration(repoRoot);

@@ -1,6 +1,6 @@
 // proves: HFS_STATIC_ASSET_OUTSIDE_STATICS
 // proves: HFS_STATIC_ASSET_OUTSIDE_STATICS
-// R439: media beside the code (rules/statics-outside.mts).
+// `static-asset-outside-statics`: media beside the code (rules/statics-outside.mts).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isStaticAssetOutside, staticsOutsideFindings } from '../runtime/scripts/hfs/rules/statics-outside.mjs';

@@ -124,7 +124,7 @@ test("a class naming a theme token is dead unless the theme defines it", () => {
   })
 })
 
-test(`R61 enforces the Grammar scale and resolves declared theme tokens`, () => {
+test(`\`fe-style-token-only\` enforces the Grammar scale and resolves declared theme tokens`, () => {
   const declaration = { ...appDeclaration("fe", FE_DECLARATION) }
   const hfs = hfsFromDeclaration(declaration, THEMED)
   const editionTester = new RuleTester({

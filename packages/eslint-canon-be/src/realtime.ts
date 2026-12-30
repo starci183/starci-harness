@@ -1,11 +1,11 @@
 /**
- * The rules that hold the realtime kind (R184 `BE_REALTIME_SHAPE`, R185 `BE_REALTIME_WRITES`, R186 `BE_REALTIME_TOPIC_SCOPE`).
+ * The rules that hold the realtime kind (`be-realtime-shape` `BE_REALTIME_SHAPE`, `be-realtime-writes` `BE_REALTIME_WRITES`, `be-realtime-topic-scope` `BE_REALTIME_TOPIC_SCOPE`).
  *
  * A realtime door (`src/features/realtime/<channel>/transport/websocket/<channel>.gateway.ts` for a socket, `transport/graphql/<x>.subscription.ts` for a GraphQL
  * subscription, `transport/sse/<channel>.controller.ts` for server-sent events, slot `be.feature.realtime`) READS and PUSHES. It never writes: the push is fed by a reactor that calls the `RealtimeHub`
  * of `platform/realtime`, and the door only subscribes a client to a topic of that hub.
  *
- *   - `realtime-topic-scope` (R186): the topic passed to `hub.subscribe` (or `hub.stream`, the SSE form) is built from the principal parameter of the handler
+ *   - `realtime-topic-scope` (`be-realtime-topic-scope`): the topic passed to `hub.subscribe` (or `hub.stream`, the SSE form) is built from the principal parameter of the handler
  *     (`@CurrentPrincipal()` of `domain/identity`, or `Principal` of `platform/cqrs` for a push-only stream), so a client
  *     can only listen to what the principal owns; a call to a stream read service passes that principal, which builds the topic the same
  *     way. A `Last-Event-ID` header only picks where the replay resumes inside that topic.

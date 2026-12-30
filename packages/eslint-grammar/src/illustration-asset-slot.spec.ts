@@ -7,7 +7,7 @@ const ROUTE = at("apps/web/src/app/[locale]/(auth)/sign-in/page.tsx")
 const SCRIPT = at("scripts/render.tsx")
 const IMPORTS = "import { Image, Illustration } from \"@starci/grammar/core\"\n"
 
-test("R339: every Illustration names its asset slot", () => {
+test("`fe-illustration-asset-slot-missing`: every Illustration names its asset slot", () => {
   slotTester().run("illustration-asset-slot-required", illustrationAssetSlotRequired, {
     valid: [
       { filename: BLOCK, code: IMPORTS + "export const A = () => <Illustration src=\"/images/character/welcome.webp\" assetSlot=\"onboarding.welcome\" />" },

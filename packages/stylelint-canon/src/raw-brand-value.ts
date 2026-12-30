@@ -1,5 +1,5 @@
 /**
- * `starci/raw-brand-value` (HFS R61 `FE_STYLE_TOKEN_ONLY`, the CSS half; the TypeScript half is
+ * `starci/raw-brand-value` (HFS `fe-style-token-only` `FE_STYLE_TOKEN_ONLY`, the CSS half; the TypeScript half is
  * `@starci/eslint-canon-fe` `no-raw-brand-value`, and both use `lib/brand-value.ts`'s one definition).
  *
  * A hex colour, a colour function (`rgb`, `hsl`, `oklch`, `color-mix`, ...) or a pixel length is a raw brand

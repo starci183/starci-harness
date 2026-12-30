@@ -1,6 +1,6 @@
 # Formatting numbers, money and dates
 
-Law module: `formatting.mjs`. Catalogue: R59 FE_I18N_PLACEMENT, sub-check `FE_I18N_FORMATTER`.
+Law module: `formatting.mjs`. Catalogue: `fe-i18n-placement` FE_I18N_PLACEMENT, sub-check `FE_I18N_FORMATTER`.
 
 `next-intl` owns the reader's locale and time zone and hands them to `useFormatter()` / `getFormatter()`. `toLocale*String`, `new Intl.*`, displayed `toFixed`, a currency symbol glued to a template substitution and the date libraries either guess the locale (server and browser disagree, so a price flickers on hydration) or hard-code one. `modules/i18n/**` is exempt: it is where formats are configured.
 

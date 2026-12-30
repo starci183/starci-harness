@@ -1,4 +1,4 @@
-// test-topology.mts - BE_TEST_TOPOLOGY (R47), the tree half of BE-CONVENTION 1.16: four test kinds by folder, one jest configuration.
+// test-topology.mts - BE_TEST_TOPOLOGY (`be-test-topology`), the tree half of BE-CONVENTION 1.16: four test kinds by folder, one jest configuration.
 //   - a unit spec is `<name>.spec.ts`: a tracked `*.test.*` file is refused;
 //   - there is no `testing/` folder: doubles and builders live in `src/tests/fixtures/`, next to the subject as `*.spec.ts`;
 //   - one `jest.config.js` at the root: a second jest config (`jest.config.<x>.js`, `jest.<x>.config.*`, one per app) and a
@@ -34,7 +34,7 @@ function packageFinding(repoRoot: string, file: string) {
   return pkg && Object.hasOwn(pkg, 'jest') ? found(TEST_TOPOLOGY, file, `${file} carries a jest key; jest is configured only by the root ${ROOT_JEST_CONFIG}`) : null;
 }
 
-/** The findings of R47 over the tracked paths `files` of a back-end repository at `repoRoot`. */
+/** The findings of `be-test-topology` over the tracked paths `files` of a back-end repository at `repoRoot`. */
 export function testTopologyFindings({ repoRoot, files }: { repoRoot: string; files: string[] }) {
   const findings = scenarioFindings(repoRoot, files);
   for (const file of files) {

@@ -8,7 +8,7 @@ import type { Context } from "./lib/types.ts"
 /**
  * ONE OBJECT PER CARD (CARD-ONE-CONTENT). A `SurfaceCard` is ONE object (a customer, an agent, a plan, a message): its name, its facts and its commands
  * (`actions`). A second collection, form or graph is not part of the object: it stands flat in its own `Section`. Items of the same kind stay in one list. A card
- * inside a card is `no-raised-surface-in-surface` (R340); a card whose ONLY content is a collection is `card-is-object`. A label has no description under it:
+ * inside a card is `no-raised-surface-in-surface` (`fe-raised-surface-in-surface`); a card whose ONLY content is a collection is `card-is-object`. A label has no description under it:
  * the description is a caption under the card (`Section caption`, `SurfaceCard note`).
  *
  * WHAT IT READS.

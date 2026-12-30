@@ -141,7 +141,7 @@ export const LINT_ENFORCERS: readonly LintEnforcer[] = Object.freeze([
   // The two below are emitted into context.errors today, not into violations.
   enforcer('package-imports-app', BOTH, ['ARCH_PACKAGE_IMPORTS_APP'], 'A package never imports an app.'),
   enforcer('package-export-bypass', BOTH, ['ARCH_PACKAGE_EXPORT_BYPASS'], 'A package is imported only through its declared exports.'),
-  // The molds of the back-end files (R33, R117, R160, R279): a file's place, siblings and base class.
+  // The molds of the back-end files (`be-entrypoint-only-in-apps`, R117, `be-job-shape`, `be-third-party-owner`): a file's place, siblings and base class.
   enforcer('job-shape', BE, ['BE_JOB_SHAPE'], 'A job processor extends `FencedProcessor` and a job step implements `JobStep`, each in its job folder and nowhere else.', { via: 'jobShape' }),
   enforcer('module-definition-required', BE, ['BE_MODULE_DEFINITION_MISSING'], 'A module has a sibling module definition and options file, extends its `ConfigurableModuleClass`, and is imported only as `X.register(...)`.', { via: 'moduleDefinition' }),
   enforcer('third-party-import-owner', BE, ['BE_THIRD_PARTY_OWNER'], 'A declared third-party SDK is imported only by one integration owner.', { via: 'thirdPartyOwner' }),

@@ -1,5 +1,5 @@
 /**
- * The rules that hold `contexts/code/be/persistence/` (R82, R83).
+ * The rules that hold `contexts/code/be/persistence/` (`be-transaction-external-call`, `be-unnamed-data-access`).
  *
  * The database is reached one way: the shared TypeORM `EntityManager`, injected through `InjectEntityManagerOf("<database>")`
  * with the name of a declared database as a string literal, called directly. Every rule here identifies its receiver by its
@@ -11,7 +11,7 @@
  * - `no-outer-manager-in-transaction` - inside `<manager>.transaction(async (tx) => ...)` every call uses `tx`; any other
  *   value typed `EntityManager` that was declared outside the callback is refused.
  * - `no-eager-relation` - a relation decorator carries no `eager: true`.
- * - `no-external-call-in-transaction` (R82) - inside a transaction callback, no call through a receiver typed from
+ * - `no-external-call-in-transaction` (`be-transaction-external-call`) - inside a transaction callback, no call through a receiver typed from
  *   `integrations/**`, `HttpClient` or `MessagePublisher`, and no `fetch`.
  */
 
@@ -167,7 +167,7 @@ export const noEagerRelation: RuleModule = {
     },
 }
 
-// -- R82 ---------------------------------------------------------------------------------------------
+// -- `be-transaction-external-call` ---------------------------------------------------------------------------------------------
 
 /** The platform types whose calls leave the process. */
 const PLATFORM_EXTERNAL_TYPES = new Set(["HttpClient", "MessagePublisher"])

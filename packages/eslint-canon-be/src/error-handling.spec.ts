@@ -1,5 +1,5 @@
 /**
- * Twin tests for the error rules (R38, R40).
+ * Twin tests for the error rules (`be-error-home`, `be-logger-required`).
  *
  *   node --test src/error-handling.spec.ts
  *
@@ -127,7 +127,7 @@ test("a thrown value's type derives from DomainError", () => {
     })
 })
 
-test("a throw that escapes a catch rethrows the caught value or carries it as cause (R108, contexts/code/be/error/catch.yaml)", () => {
+test("a throw that escapes a catch rethrows the caught value or carries it as cause (`be-error-cause-dropped`, contexts/code/be/error/catch.yaml)", () => {
     const DECLS = `declare class PlanError extends Error { constructor(input: { code: string; cause?: unknown }) }
 declare function a(): void
 declare function wrap(e: unknown): Error

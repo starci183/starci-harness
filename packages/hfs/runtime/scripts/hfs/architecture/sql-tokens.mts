@@ -1,5 +1,5 @@
 /**
- * A small PostgreSQL text reader for the R86 machine check (sql-owner). No SQL parser is a dependency of the runtime, so
+ * A small PostgreSQL text reader for the `be-sql-table-owner` machine check (sql-owner). No SQL parser is a dependency of the runtime, so
  * this is a tokenizer plus a clause scanner, written for exactly what the check needs: which tables a statement
  * writes, which it reads, and whether a SELECT is bounded. Comments and string literals never reach the scanner.
  * A substitution of the `sql` tag (a `${...}` hole, the SqlIdent form) is an opaque token: a table position that holds

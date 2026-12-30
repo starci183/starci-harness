@@ -12,7 +12,7 @@ import { importsOf } from '../../lib/ts-analysis.mjs';
 import { checkFunctionSubject, functionSubjectExports, keyOf as literalKey, valueObjectSubjects } from './function-spec-providers.mjs';
 
 /**
- * R48 `unit-spec-providers` (BE_SPEC_QUALITY), the unit test standard's rule 3: the unit spec of a service builds its
+ * `be-spec-quality` `unit-spec-providers` (BE_SPEC_QUALITY), the unit test standard's rule 3: the unit spec of a service builds its
  * subject with `Test.createTestingModule({ providers: [...] })`, and that providers array EQUALS the constructor
  * dependencies of the service under test: the service class first, then one provider for each required constructor parameter.
  * A parameter decorated by `Optional()` imported from `@nestjs/common` may be omitted to exercise its absent-provider branch.

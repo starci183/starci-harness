@@ -1,13 +1,13 @@
 /**
  * The rules that hold `hygiene.md`: the small runtime habits that pass every type check and fail in a
- * reader's browser (HFS R65 `FE_SIZE_AND_STATE_BUDGET` for the subscription, catch and console rules, R50
+ * reader's browser (HFS `fe-size-and-state-budget` `FE_SIZE_AND_STATE_BUDGET` for the subscription, catch and console rules, `fe-transport-owner`
  * `FE_TRANSPORT_OWNER` for the fetch rule).
  *
  * FOUR HABITS, ONE CAUSE: work started by a component that nobody owns the end of.
  *   - a timer, listener, observer, socket or subscription started by an effect that never releases it
  *     keeps running after the component is gone and sets state on nothing;
  *   - a fetch started in an effect has no cache, no dedupe, no error state and no cancel, which is
- *     what the SWR hooks over the `modules/api` operations already give for free (R50: reads use SWR);
+ *     what the SWR hooks over the `modules/api` operations already give for free (`fe-transport-owner`: reads use SWR);
  *   - an empty `catch` turns a failure into a blank screen with no trace;
  *   - `console.*` is a log nobody reads, in a place no log pipeline sees.
  *
@@ -26,7 +26,7 @@ import { EFFECT_HOOKS, reactHookOf } from "./lib/react.ts"
 import { isProductSource } from "./lib/scope.ts"
 import { isPromiseValued } from "./lib/types.ts"
 
-// -- contexts/hfs/rule/fe/R65.yaml -----------------------------------------------------------------
+// -- contexts/hfs/rule/fe/fe-size-and-state-budget.yaml -----------------------------------------------------------------
 
 /** The platform functions that start a timer or a frame callback and hand back a handle. */
 const HANDLE_STARTERS = new Map<string, "timer" | "frame">([

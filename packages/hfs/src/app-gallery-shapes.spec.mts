@@ -1,5 +1,5 @@
 // proves: UI_REVIEW_DUE
-// R395, the gallery by shape (rules/gallery-shapes.mts, contexts/media/shape/gate.yaml): what the shape.yaml beside a component and its shape.json must be, that every block is
+// `app-gallery-missing`, the gallery by shape (rules/gallery-shapes.mts, contexts/media/shape/gate.yaml): what the shape.yaml beside a component and its shape.json must be, that every block is
 // in a record, and what a changed record is judged for against its base.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';

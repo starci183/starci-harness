@@ -2,7 +2,7 @@ ask: What does slot app.ci-e2e hold?
 data:
   order: 160
   profiles: [app]
-  # No workflow runs a world layer (R12): a tracked one is deleted.
+  # No workflow runs a world layer (`e2e-in-automatic-gate`): a tracked one is deleted.
   path: ".github/workflows/e2e.yml"
   presence: forbidden
   tracked: external

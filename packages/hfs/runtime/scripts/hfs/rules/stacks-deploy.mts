@@ -1,4 +1,4 @@
-// stacks-deploy.mts - R294: `environments.<env>/<stack>.deploy` in .starcistacks/application-stacks.yaml is coherent.
+// stacks-deploy.mts - `stacks-deploy-config-invalid`: `environments.<env>/<stack>.deploy` in .starcistacks/application-stacks.yaml is coherent.
 // The block is judged by the same `normalizeDeploy` the `starci app stack` verbs use (scripts/hfs/stack-deploy-config.mts), against a
 // probe of the real tree: the files below .starcistacks/<env>/<stack>/, the services of the first composeFiles entry and the sealed members.
 // One finding per problem; an environment without a deploy block is not a finding.

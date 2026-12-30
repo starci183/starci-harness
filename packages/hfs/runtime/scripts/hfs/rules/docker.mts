@@ -115,7 +115,7 @@ function copySourceFindings(file: string, item: Parsed) {
   return findings;
 }
 
-/** R187: the header states this app's build command, and the build never reaches outside its context. */
+/** `docker-build-context`: the header states this app's build command, and the build never reaches outside its context. */
 function contextFindings(file: string, parsed: Parsed, side: string, app: Parsed) {
   const findings = [];
   const wanted = dockerfilePath(side, app);
@@ -125,14 +125,14 @@ function contextFindings(file: string, parsed: Parsed, side: string, app: Parsed
 }
 
 
-/** R187: a Next image copies be/contracts only when the back end holds it (a back end that emits no contract has no such folder). */
+/** `docker-build-context`: a Next image copies be/contracts only when the back end holds it (a back end that emits no contract has no such folder). */
 function contractCopyFindings(file: string, parsed: Parsed, holdsContracts: boolean) {
   if (holdsContracts) return [];
   const copies = parsed.instructions.filter((entry: Parsed) => entry.keyword === 'COPY' || entry.keyword === 'ADD').find((entry: Parsed) => contextSources(entry).some((source) => source.replace(/\/$/u, '') === CONTRACTS));
   return copies ? [found(DOCKER_BUILD_CONTEXT, file, `${file}:${copies.line} copies ${CONTRACTS}, which the app does not hold (its back end emits no contract), so the image build fails; drop the COPY until a contract is emitted.`, { line: copies.line, source: CONTRACTS })] : [];
 }
 
-/** R188: the stages and the install, the user and the build discipline of each. */
+/** `docker-stages`: the stages and the install, the user and the build discipline of each. */
 function stageInstallFindings(file: string, stages: Parsed) {
   const findings = [];
   for (const stage of stages) {
@@ -205,7 +205,7 @@ function entryHealthFindings(file: string, runtime: Parsed, side: string, kind: 
   return processHealthFindings(file, kind, exposes, health, none);
 }
 
-/** R262 strengthens only HTTP-serving API/server images: a constant success or an absent/local-unreachable live route is refused. */
+/** `be-ready-real` strengthens only HTTP-serving API/server images: a constant success or an absent/local-unreachable live route is refused. */
 function healthReachabilityFindings({ repoRoot, file, parsed, side, app, kind, transports, ts }: { repoRoot: string; file: string; parsed: Parsed; side: string; app: Parsed; kind: string; transports?: readonly string[]; ts: Ts | null }) {
   if (side !== 'be' || !isHttpApp({ kind, ...(transports === undefined ? {} : { transports }) }) || !ts) return [];
   const runtime = parsed.stages.at(-1);
@@ -218,7 +218,7 @@ function healthReachabilityFindings({ repoRoot, file, parsed, side, app, kind, t
   return [found(DOCKER_HEALTHCHECK_FAKE, file, `${file}:${health.line} the API HEALTHCHECK must request its reachable /health/live route on the runtime's local port and fail when the probe fails; a constant-success command or a URL without a registered live route does not probe this app.`, { line: health.line })];
 }
 
-/** R189: the config the app builds with, its own or the one its re-exports lead to, asks Next for the standalone output. */
+/** `docker-entry`: the config the app builds with, its own or the one its re-exports lead to, asks Next for the standalone output. */
 function standaloneFindings({ repoRoot, tracked, file, app, ts }: { repoRoot: string; tracked: readonly string[]; file: string; app: Parsed; ts: Ts | null }) {
   const config = `fe/apps/${app}/next.config.ts`;
   const text = readText(repoRoot, config);
@@ -252,7 +252,7 @@ function nodeEntryOf(exec: readonly string[] | null): string | null {
   return exec[at] ?? null;
 }
 
-/** R189: the entry, the port and the health of the runtime. */
+/** `docker-entry`: the entry, the port and the health of the runtime. */
 function entryFindings({ repoRoot, tracked, file, parsed, side, app, kind, transports, project, ts }: { repoRoot: string; tracked: readonly string[]; file: string; parsed: Parsed; side: string; app: Parsed; kind: string; transports?: readonly string[]; project: Parsed; ts: Ts | null }) {
   const findings: Finding[] = [];
   const runtime = parsed.stages.at(-1);
@@ -284,7 +284,7 @@ function resolvedImage(parsed: Parsed, image: string) {
   return unresolved ? null : text;
 }
 
-/** R190: every FROM is a prior stage, the canon node image, or an image pinned by digest. */
+/** `docker-base-pin`: every FROM is a prior stage, the canon node image, or an image pinned by digest. */
 function pinFindings(file: string, parsed: Parsed) {
   const findings = [];
   const earlier = new Set();
@@ -325,7 +325,7 @@ function variableSecretFindings(file: string, item: Parsed) {
   return findings;
 }
 
-/** R191: no secret enters an image. */
+/** `docker-secrets`: no secret enters an image. */
 function secretFindings(file: string, parsed: Parsed) {
   const findings = [];
   for (const item of parsed.instructions) {

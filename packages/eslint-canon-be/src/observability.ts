@@ -1,5 +1,5 @@
 /**
- * The rules that hold `contexts/code/be/logging/` (catalog R40 `BE_LOGGER_REQUIRED`, logging half).
+ * The rules that hold `contexts/code/be/logging/` (catalog `be-logger-required` `BE_LOGGER_REQUIRED`, logging half).
  *
  * Three rules covering the three ways a log escapes the pipeline: the framework's own logger, a name fused with its
  * data, and a failure line whose identity is its wording. The logger is identified by its TYPE - the `Logger` port of

@@ -32,7 +32,7 @@ export interface ContextTransactionResult {
 }
 
 /**
- * R176 `context-transaction` (BE_CONTEXT_TRANSACTION). One transaction touches one context's connection. In the callback of
+ * `be-context-transaction` `context-transaction` (BE_CONTEXT_TRANSACTION). One transaction touches one context's connection. In the callback of
  * `<manager>.transaction(async (manager) => ...)`, where `<manager>` is proven to be the entity manager of connection C (an
  * `InjectEntityManagerOf("<C>")` property or parameter), the code never:
  *   - uses the entity manager of another declared connection (proven by its injector's home file); or

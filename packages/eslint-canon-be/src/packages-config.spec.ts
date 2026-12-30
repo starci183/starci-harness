@@ -123,7 +123,7 @@ test("starciBePackagesConfig excludes the 5 BE-side-only capability-ownership ru
     } finally { app.cleanup() }
 })
 
-test("the code of a package is linted by the be rules (R368 explicit surface) without BE-side-only owner false positives", async () => {
+test("the code of a package is linted by the be rules (`explicit-export-surface` explicit surface) without BE-side-only owner false positives", async () => {
     const text = [
         'import Stripe from "stripe"',
         'import { sdk } from "@fixture/sdk"',
@@ -137,7 +137,7 @@ test("the code of a package is linted by the be rules (R368 explicit surface) wi
     try {
         const messages = await lint(app.root, app.hfs, "packages/sdk/src/node/total.ts", text)
         const found = messages.map((message) => message.ruleId).sort()
-        assert.ok(found.includes("starci-be/explicit-export-surface"), `R368 judges the package: ${found.join(", ")}`)
+        assert.ok(found.includes("starci-be/explicit-export-surface"), `\`explicit-export-surface\` judges the package: ${found.join(", ")}`)
         for (const excluded of [
         ]) {
             assert.equal(found.includes(excluded), false, `${excluded} must not fire on a root package: ${found.join(", ")}`)
@@ -198,11 +198,11 @@ const BASE_TEXT = [
 ].join("\n")
 const BARE_TEXT = "/** The error every refusal of the SDK derives from. */\nexport class SdkError extends Error {}\n"
 
-/** The findings of the error rules (R38) on a package file. */
+/** The findings of the error rules (`be-error-home`) on a package file. */
 const errorFindings = async (root: string, hfs: ReturnType<typeof packagesHfsFromDeclaration>, file: string, text: string) =>
     (await lint(root, hfs, file, text)).filter((message) => ["starci-be/throw-domain-error",].includes(message.ruleId ?? "")).map((message) => message.ruleId)
 
-test("a root package throws errors that derive from DomainError of @starci/common, and a raw Error is still refused (R38)", async () => {
+test("a root package throws errors that derive from DomainError of @starci/common, and a raw Error is still refused (`be-error-home`)", async () => {
     const own = [
         'import { SdkError } from "../errors"',
         "",
@@ -224,7 +224,7 @@ test("a root package throws errors that derive from DomainError of @starci/commo
     } finally { app.cleanup() }
 })
 
-test("a package's own bare Error class is refused, and errorBase is no declaration any more (R38)", async () => {
+test("a package's own bare Error class is refused, and errorBase is no declaration any more (`be-error-home`)", async () => {
     const app = appWith({ "src/errors.ts": BARE_TEXT })
     try {
         assert.deepEqual(await errorFindings(app.root, app.hfs, "packages/sdk/src/errors.ts", BARE_TEXT), [])
@@ -246,11 +246,11 @@ test("a package declaration that is not { name, file } stops the lint instead of
     } finally { app.cleanup() }
 })
 
-/** The ambient clock and id findings (R79, R142) of a package file. */
+/** The ambient clock and id findings (`be-ambient-clock`, `be-ambient-id`) of a package file. */
 const ambientFindings = async (root: string, hfs: ReturnType<typeof packagesHfsFromDeclaration>, file: string, text: string) =>
     (await lint(root, hfs, file, text)).filter((message) => message.ruleId === "starci-be/no-ambient-clock" || message.ruleId === "starci-be/no-ambient-id").map((message) => message.ruleId).sort()
 
-test("a package's declared composition root is the one file of it that may read the process clock and mint ids (R79, R142)", async () => {
+test("a package's declared composition root is the one file of it that may read the process clock and mint ids (`be-ambient-clock`, `be-ambient-id`)", async () => {
     const root = [
         'import { randomUUID } from "node:crypto"',
         "",

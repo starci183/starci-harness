@@ -11,4 +11,4 @@ rows:
   - { when: the options of a capability, then: "`Inject<Cap>Options`" }
   - { when: the client of a provider, then: "`Inject<Provider>`" }
 why: With fixed names a reader finds a port without opening its module.
-held: [ "injector-shape: R85", "review: the names" ]
+held: [ "injector-shape: `be-raw-inject`", "review: the names" ]

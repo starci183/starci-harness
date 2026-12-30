@@ -1,4 +1,4 @@
-// R276: an app runs exactly its own PostgreSQL (the declared db component running the digest-pinned StarCi PostgreSQL image) with pgvector and pgmq, and admits only the backing services hfs.json declares.
+// `stacks-backing-undeclared-store`: an app runs exactly its own PostgreSQL (the declared db component running the digest-pinned StarCi PostgreSQL image) with pgvector and pgmq, and admits only the backing services hfs.json declares.
 // (A declared Redis running as one AOF service on a named volume, and a sidecar keeping its storage on a declared volume, stay conventions held by review.)
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { DB_BASE_IMAGE } from '../../../../db/image.mjs';
@@ -52,7 +52,7 @@ export function backingIssues({ doc, environment, spec = doc?.environments?.[env
   return imageIssues(components, services, backing);
 }
 
-/** HFS finder over tracked rendered models; unavailable evidence is reported by R267. */
+/** HFS finder over tracked rendered models; unavailable evidence is reported by `stacks-release-undeclared`. */
 export function stacksBackingFindings(context: Parsed) {
   return stacksDeploymentFindings(context, backingIssues);
 }

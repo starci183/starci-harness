@@ -1,4 +1,4 @@
-/** The developer documentation sites an app declares (contexts/project/docs/declare.yaml, R452): hfs.json `docs.sites`, the slots app.docs-site and app.docs-site-build, the tree findings and the managed ignore lines. */
+/** The developer documentation sites an app declares (contexts/project/docs/declare.yaml, `docs-site-undeclared`): hfs.json `docs.sites`, the slots app.docs-site and app.docs-site-build, the tree findings and the managed ignore lines. */
 // proves: HFS_DOCS_SITE_UNDECLARED
 // proves: HFS_DOCS_SITE_MISSING
 // proves: HFS_DOCS_SITE_STACK
@@ -92,12 +92,12 @@ test('the slots: a declared site folder is app.docs-site and its build output ap
   assert.notEqual(none.classifyPath('docs/dev/content/vi/index.mdx').slot, 'app.docs-site');
 });
 
-test('R452 a whole nextra site and a whole docusaurus site have no finding', (t) => {
+test('`docs-site-undeclared` a whole nextra site and a whole docusaurus site have no finding', (t) => {
   const { repoRoot, all } = tree(t, { ...NEXTRA_SITE, ...DOCUSAURUS_SITE });
   assert.deepEqual(docsSitesFindings({ repoRoot, files: all, repo: declare({ sites: [NEXTRA, DOCUSAURUS] }) }), []);
 });
 
-test('R452 the declaration and the tree agree each way: an undeclared site folder and a declared site with no folder', (t) => {
+test('`docs-site-undeclared` the declaration and the tree agree each way: an undeclared site folder and a declared site with no folder', (t) => {
   const { repoRoot, all } = tree(t, { ...NEXTRA_SITE, 'docs/stray/package.json': '{}' });
   const found = docsSitesFindings({ repoRoot, files: all, repo: declare({ sites: [NEXTRA, DOCUSAURUS] }) });
   assert.deepEqual(codes(found), [
@@ -107,7 +107,7 @@ test('R452 the declaration and the tree agree each way: an undeclared site folde
   assert.match(found[0]!.message, /add \{ "name": "stray"/);
 });
 
-test('R452 the stack: the package.json names its stack, never the other one, and the dev and build scripts', (t) => {
+test('`docs-site-undeclared` the stack: the package.json names its stack, never the other one, and the dev and build scripts', (t) => {
   const wrong = { ...NEXTRA_SITE, 'docs/dev/package.json': JSON.stringify({ scripts: { dev: 'next dev' }, dependencies: { next: '15.5.0', nextra: '4.6.0', '@docusaurus/core': '3.9.2' } }) };
   const { repoRoot, all } = tree(t, wrong);
   const found = docsSitesFindings({ repoRoot, files: all, repo: declare({ sites: [NEXTRA] }) });
@@ -121,7 +121,7 @@ test('R452 the stack: the package.json names its stack, never the other one, and
 });
 
 for (const suffix of ['ts', 'mjs'] as const) {
-  test(`R452 a nextra site with only next.config.${suffix} meets the config requirement`, (t) => {
+  test(`\`docs-site-undeclared\` a nextra site with only next.config.${suffix} meets the config requirement`, (t) => {
     const files = { ...NEXTRA_SITE };
     delete files['docs/dev/next.config.mjs'];
     files[`docs/dev/next.config.${suffix}`] = 'export default {};\n';
@@ -130,7 +130,7 @@ for (const suffix of ['ts', 'mjs'] as const) {
   });
 }
 
-test('R452 a nextra site missing both tracked configs reports one finding with both choices', (t) => {
+test('`docs-site-undeclared` a nextra site missing both tracked configs reports one finding with both choices', (t) => {
   const files = { ...NEXTRA_SITE };
   delete files['docs/dev/next.config.mjs'];
   const { repoRoot, all } = tree(t, files);
@@ -139,7 +139,7 @@ test('R452 a nextra site missing both tracked configs reports one finding with b
   assert.ok(found[0]!.message.includes('docs/dev/next.config.ts or docs/dev/next.config.mjs'));
 });
 
-test('R452 the files each stack needs, and a page folder for every declared locale', (t) => {
+test('`docs-site-undeclared` the files each stack needs, and a page folder for every declared locale', (t) => {
   const nextra = Object.fromEntries(Object.entries(NEXTRA_SITE).filter(([file]) => !file.includes('layout') && !file.endsWith('package-lock.json') && !file.includes('content/en/')));
   const { repoRoot, all } = tree(t, nextra);
   assert.deepEqual(codes(docsSitesFindings({ repoRoot, files: all, repo: declare({ sites: [NEXTRA] }) })), [
@@ -157,7 +157,7 @@ test('R452 the files each stack needs, and a page folder for every declared loca
   ], 'docusaurus keeps the default locale in docs/ and every other one under i18n/<locale>/docusaurus-plugin-content-docs/current/');
 });
 
-test('R452 locale parity: every page of the default locale has its counterpart at the same path, and no other locale holds more', (t) => {
+test('`docs-site-undeclared` locale parity: every page of the default locale has its counterpart at the same path, and no other locale holds more', (t) => {
   const site = { ...DOCUSAURUS_SITE, 'docs/api-guide/docs/guide/deploy.mdx': '# Triển khai\n', 'docs/api-guide/i18n/en/docusaurus-plugin-content-docs/current/extra.md': '# Extra\n', 'docs/api-guide/docs/_category_.json': '{}' };
   const { repoRoot, all } = tree(t, site);
   const found = docsSitesFindings({ repoRoot, files: all, repo: declare({ sites: [DOCUSAURUS] }) });
@@ -169,7 +169,7 @@ test('R452 locale parity: every page of the default locale has its counterpart a
   assert.match(found[1]!.message, /has no page in the default locale vi/);
 });
 
-test('R452 a site holds no harness context and tracks no build output', (t) => {
+test('`docs-site-undeclared` a site holds no harness context and tracks no build output', (t) => {
   const { repoRoot, all } = tree(t, {
     ...NEXTRA_SITE,
     'docs/dev/.claude/settings.json': '{}',
@@ -188,7 +188,7 @@ test('R452 a site holds no harness context and tracks no build output', (t) => {
   ]);
 });
 
-test('a site is its own npm project: R14 and the canon pins never read its package.json', (t) => {
+test('a site is its own npm project: `dep-version-skew` and the canon pins never read its package.json', (t) => {
   const { repoRoot, all } = tree(t, {
     'package.json': JSON.stringify({ name: 'demo', dependencies: { react: '19.2.0' } }),
     'docs/dev/package.json': JSON.stringify({ name: 'dev-docs', dependencies: { react: '18.3.1' } }),

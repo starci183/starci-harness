@@ -5,4 +5,4 @@ rows:
     then: a reactor in `features/reactors/<name>-projection/` dispatches a command whose handler calls `recompute*`
   - { when: it is rebuilt, then: a job or a cli command pages the keys and recomputes each }
 why: A projection is derived; an event from it would let derived data drive the system of record.
-held: [ "outbox-write-tx: R152", "kind-isolation: R156" ]
+held: [ "outbox-write-tx: `be-outbox-write-tx`", "kind-isolation: `be-kind-isolation`" ]

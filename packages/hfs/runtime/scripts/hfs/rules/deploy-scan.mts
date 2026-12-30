@@ -1,4 +1,4 @@
-// R250: host scheduling and application logic do not belong in deployment sources; compose mutations stay in dev.
+// `host-cron`: host scheduling and application logic do not belong in deployment sources; compose mutations stay in dev.
 import { parseWorkflow } from '../runtime-rules/workflow-source.mjs';
 import { words } from '../../lib/dockerfile.mjs';
 import { isCacheVerify } from './deploy-workflow.mjs';

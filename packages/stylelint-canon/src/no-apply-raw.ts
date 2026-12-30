@@ -1,5 +1,5 @@
 /**
- * `starci/no-apply-raw` (HFS R61 `FE_STYLE_TOKEN_ONLY`): `@apply` composes scale utilities, never a raw value.
+ * `starci/no-apply-raw` (HFS `fe-style-token-only` `FE_STYLE_TOKEN_ONLY`): `@apply` composes scale utilities, never a raw value.
  *
  * `@apply bg-[#fff] w-[12px]` smuggles a raw brand value past `raw-brand-value` (which reads declarations) and
  * past the grammar's scale. An arbitrary value is allowed only when it is a token reference

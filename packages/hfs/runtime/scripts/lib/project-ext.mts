@@ -1,17 +1,17 @@
-// project-ext.mts - a project's extension folder (contexts/lane/lint/own-rules.yaml, R381): `ext/` at the app root, the one place a project adds its own laws to the
+// project-ext.mts - a project's extension folder (contexts/lane/lint/own-rules.yaml, `ext-invalid`): `ext/` at the app root, the one place a project adds its own laws to the
 // harness's gates. One rules subfolder per engine, and one manifest that declares everything the folder holds:
 //   ext/manifest.json   { schema: 'starci/project-ext', api: <the extension API it targets>, rules?: [<rule>, ...], checks?: [<check>, ...],
 //                         packages?: {<folder>: <slots>}, secretTargets?: [<target>, ...] }
 //   ext/rules/hfs/      machine rules of the hfs family: an ES module whose default export is `(context) => findings`
 //   ext/rules/eslint/   ESLint rules the canon factories (eslint-canon-be, eslint-canon-fe, the packages config) load: a module whose default
 //                       export is an ESLint rule (`{ meta, create }`)
-//   ext/rules/project/  project checks (R402): a `.mts` program the `checks` step of `starci app check` runs from the app root; exit 0 is green
+//   ext/rules/project/  project checks (`project-check-failed`): a `.mts` program the `checks` step of `starci app check` runs from the app root; exit 0 is green
 // Every rule carries an id (`APP-SHAPE-1`), a finding code (`APP_SHAPE_INCOMPLETE`), a severity (error or warning), its doc (a file below ext/ or
 // an https link), `appliesTo` (app-relative globs: the paths it judges; a rule reaches a package by naming its paths) and exactly one engine:
 //   hfs    '<file>'                                  a file of ext/rules/hfs/; `starci app check` runs it over the tracked files `appliesTo` matches
 //   lint   { tool: 'eslint', file: '<file>' }        a file of ext/rules/eslint/; loaded for the files `appliesTo` matches in the config that owns them
 // Every secret target is { id, why, root, environments: {<env>/<stack>: <file>}, recipients, under?, depth? }: a sealed file outside the stack's members that
-// `starci app secret set|unset|list --env <env> --ext <id>` writes (contexts/project/secrets/outside-stack.yaml, R429); the harness resolves it here and knows nothing of its content.
+// `starci app secret set|unset|list --env <env> --ext <id>` writes (contexts/project/secrets/outside-stack.yaml, `secret-target-missing`); the harness resolves it here and knows nothing of its content.
 // Every check is { id, run, why, reads?, refs? }: a kebab-case id, `run` the file `ext/rules/project/<id>.mts`, what it guards, and optionally what it reads (tracked files or folders) and the git revisions `<ref>:<path>` it compares the tree with, which scope and cache its verdict (cache/project-checks.mts runs it).
 // An extension only adds: a rule or manifest with any other key (an `off`, `overrides` or `disable`), a code the harness already reports, an id or a
 // code declared twice, a declared file that is not there and a manifest of another API version refuse the whole extension (HFS_EXT_INVALID,
@@ -77,7 +77,7 @@ const TARGET_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]*\.enc\.ya?ml$/u;
 const TARGET_ENV = UNIT_ID;
 const TARGET_SEGMENT = /^[A-Za-z0-9_-]+$/u;
 const RULE_KEYS = new Set(['id', 'code', 'severity', 'doc', 'appliesTo', 'hfs', 'lint']);
-/** A project check's id (kebab-case) and its file: a project program (R402). */
+/** A project check's id (kebab-case) and its file: a project program (`project-check-failed`). */
 const CHECK_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
 /** The program namespace is disjoint from HFS rule modules, including during the API 1 migration. */
 export const PROJECT_CHECKS_DIR = `${PROJECT_EXT_DIR}/${PROJECT_EXT_FOLDERS.check}/`;
@@ -148,7 +148,7 @@ export const hasProjectExt = (appRoot: string): boolean => { try { return fs.sta
 
 /**
  * The app-relative files of ext/rules/eslint/ that the manifest's rules declare, read from the manifest's text alone (no module is loaded): the lint rules
- * the canon factories load, which are therefore the project's law and no local rule (R16). An absent or unreadable manifest declares none.
+ * the canon factories load, which are therefore the project's law and no local rule (`tool-config-local`). An absent or unreadable manifest declares none.
  */
 export function declaredLintFiles(appRoot: string): Set<string> {
   try {
@@ -418,7 +418,7 @@ export interface ExtCheckFinding { code: string; level: ExtSeverity; path: strin
  */
 export function projectExtFindings({ repoRoot, files, reserved, read }: { repoRoot: string; files: readonly string[]; reserved: ReadonlySet<string>; read: (file: string) => string | null }): ExtCheckFinding[] {
   const ext = loadProjectExt(repoRoot, reserved);
-  const invalid = (message: string, code = PROJECT_EXT_INVALID): ExtCheckFinding => ({ code, level: 'error', path: PROJECT_EXT_MANIFEST, message: `${PROJECT_EXT_MANIFEST} ${message} (R381, contexts/lane/lint/own-rules.yaml)`, always: true });
+  const invalid = (message: string, code = PROJECT_EXT_INVALID): ExtCheckFinding => ({ code, level: 'error', path: PROJECT_EXT_MANIFEST, message: `${PROJECT_EXT_MANIFEST} ${message} (\`ext-invalid\`, contexts/lane/lint/own-rules.yaml)`, always: true });
   if (ext.problems.length > 0) return ext.problems.map((problem) => invalid(problem.message, problem.code));
   const out: ExtCheckFinding[] = [];
   for (const rule of ext.rules) {

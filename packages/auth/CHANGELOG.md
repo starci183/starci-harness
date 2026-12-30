@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.9.9 - 2026-12-30
+
+- Changed: The authentication guide cites the HFS rule for Passport ownership by name.
+  App follow-up: none.
+
 ## 0.9.8 - 2026-12-30
 
 - Fixed: several tabs refreshing one cookie at once signed the person out everywhere: within `reuseGraceMs` the request past the third racing one was taken for reuse and ended the session. It now gets an access token for the same session, with no new refresh token and no cookie write. A spent token presented after the window still ends the session, and a gone or disabled account is still refused.

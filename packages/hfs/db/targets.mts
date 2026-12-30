@@ -1,5 +1,5 @@
 // targets.mts - which physical databases the `starci app db size|dump|restore` verbs reach, and the one result line they end with.
-// An app declares its databases BY NAME (hfs.json `databases`, R454); each has a URL in its own `<N>_DB_URL`, or every one shares the variable
+// An app declares its databases BY NAME (hfs.json `databases`, `db-databases-missing`); each has a URL in its own `<N>_DB_URL`, or every one shares the variable
 // `--db-url-env` names (a chart's migrate Job gives them all `DATABASE_URL`). Several declared databases that resolve to one connection are one
 // PHYSICAL database: they are dumped, measured and restored once, and the dump records which names it holds. An app that declares none works on the
 // one database `--db-url-env` (default DATABASE_URL) names, the way `db dump` always did.

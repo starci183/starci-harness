@@ -14,7 +14,7 @@ data:
   minInstances: 1
   # The locale error.tsx and loading.tsx are also held by a route group directly under [locale] ("src/app/[locale]/(pages)/loading.tsx";
   # slot-required.mts). A loading boundary at [locale] wraps the [...rest] catch-all and turns an unknown address into a soft 404, so the
-  # group is the shape: pages, loading and error inside it; [...rest]/page.tsx (notFound()) and not-found.tsx outside it (frontend-tree.mts, R53).
+  # group is the shape: pages, loading and error inside it; [...rest]/page.tsx (notFound()) and not-found.tsx outside it (frontend-tree.mts, `fe-error-boundary-missing`).
   requires: [package.json, next.config.ts, tsconfig.json, postcss.config.mjs, src/app/, src/modules/i18n/, "src/app/global-error.tsx", "src/app/[locale]/layout.tsx", "src/app/[locale]/error.tsx", "src/app/[locale]/not-found.tsx", "src/app/[locale]/loading.tsx"]
   tests: none
   rules: [FE_APP_ISOLATION, FE_ERROR_BOUNDARY_MISSING, FE_NEXT_CONVENTIONS, HFS_MONO_FE_WORKSPACE, HFS_MONO_WORKSPACE_DEP]

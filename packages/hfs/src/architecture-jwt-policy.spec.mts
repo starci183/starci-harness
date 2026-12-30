@@ -46,25 +46,25 @@ const jwtPolicyFindings = (t: TestContext, algorithms: string | null, shorthandI
   return checkJwtPolicy({ config, context, graph }).violations.filter((finding) => finding.ruleId === 'BE_JWT_ALG_PINNED');
 };
 
-test(`R260 BE_JWT_ALG_PINNED accepts the literal asymmetric algorithm allowlist`, (t) => {
+test(`\`be-jwt-alg-pinned\` BE_JWT_ALG_PINNED accepts the literal asymmetric algorithm allowlist`, (t) => {
   assert.deepEqual(jwtPolicyFindings(t, "['ES256', 'RS256', 'EdDSA']"), []);
 });
 
-test(`R260 BE_JWT_ALG_PINNED traces a shorthand issuer property to the typed configuration`, (t) => {
+test(`\`be-jwt-alg-pinned\` BE_JWT_ALG_PINNED traces a shorthand issuer property to the typed configuration`, (t) => {
   assert.deepEqual(jwtPolicyFindings(t, "['ES256']", true), []);
 });
 
-test(`R260 BE_JWT_ALG_PINNED rejects a shared-secret algorithm`, (t) => {
+test(`\`be-jwt-alg-pinned\` BE_JWT_ALG_PINNED rejects a shared-secret algorithm`, (t) => {
   const findings = jwtPolicyFindings(t, "['HS256']");
   assert.equal(findings.length, 1);
   assert.equal(findings[0]!.ruleId, 'BE_JWT_ALG_PINNED');
 });
 
-test(`R260 BE_JWT_ALG_PINNED admits a role-free OIDC verifier whose audience is typed configuration`, (t) => {
+test(`\`be-jwt-alg-pinned\` BE_JWT_ALG_PINNED admits a role-free OIDC verifier whose audience is typed configuration`, (t) => {
   assert.deepEqual(jwtPolicyFindings(t, null, false, { 'src/modules/integrations/keycloak/keycloak.client.ts': oidcVerifier('options.clientId') }), []);
 });
 
-test(`R260 BE_JWT_ALG_PINNED rejects a role-free OIDC verifier with a literal audience`, (t) => {
+test(`\`be-jwt-alg-pinned\` BE_JWT_ALG_PINNED rejects a role-free OIDC verifier with a literal audience`, (t) => {
   const findings = jwtPolicyFindings(t, null, false, { 'src/modules/integrations/keycloak/keycloak.client.ts': oidcVerifier("'authenticated'") });
   assert.equal(findings.length, 1);
   assert.match(findings[0]!.message, /audience must derive from typed configuration/);

@@ -4,7 +4,7 @@
 
 Type: law, it binds, and goes into `strict` of a plan.
 
-Holds which file of an app may lie where, which tier may import which, and what each rule `R<n>` demands. Not here: why code is written that way (code), what an app is made of (project).
+Holds which file of an app may lie where, which tier may import which, and what each rule `<name>` demands. Not here: why code is written that way (code), what an app is made of (project).
 
 - Who may change a slot or a rule of the app shape? `contexts/hfs/change.yaml`
 - What does an app declare in hfs.json? `contexts/hfs/declaration.yaml`

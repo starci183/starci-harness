@@ -84,7 +84,7 @@ if (schemas.length === 0 || operationRoots.length === 0) {
             if (disableHeader.test(text)) fs.writeFileSync(target, text.replace(disableHeader, ""))
         }
     }
-    // Stamp only a successful generation, using the same sorted paths and LF-normalized schemas as R52.
+    // Stamp only a successful generation, using the same sorted paths and LF-normalized schemas as `fe-wire-generated`.
     const hash = createHash("sha256")
     for (const schema of schemas) {
         const source = fs.readFileSync(schema, "utf8").replaceAll("\r\n", "\n")

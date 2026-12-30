@@ -22,7 +22,7 @@ const ERROR = "declare function load(): void\ndeclare const pending: Promise<voi
 const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
   const tester = ruleTester({ root: TYPED_ROOT, hfs })
 
-  test(`R100 accepts intact constraints and rejects disabled constraints`, () => {
+  test(`\`be-test-constraints-on\` accepts intact constraints and rejects disabled constraints`, () => {
       assert.equal(hfs.slotOf(BUILDER), "be.tests.fixtures.builders")
       tester.run("tests-keep-constraints", testsKeepConstraints, {
           valid: [
@@ -44,7 +44,7 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
       })
   })
 
-  test(`R108 accepts preserved causes and rejects replacement throws that drop them`, () => {
+  test(`\`be-error-cause-dropped\` accepts preserved causes and rejects replacement throws that drop them`, () => {
       tester.run("replacement-throw-carries-cause", replacementThrowCarriesCause, {
           valid: [
               { filename: SERVICE, code: ERROR + "try { load() } catch (error) { throw error }" },
@@ -62,7 +62,7 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
       })
   })
 
-  test(`R109 accepts documented public members and rejects missing descriptions`, () => {
+  test(`\`be-member-doc-missing\` accepts documented public members and rejects missing descriptions`, () => {
       tester.run("require-public-member-jsdoc", requirePublicMemberJsdoc, {
           valid: [
               { filename: SERVICE, code: "export class Orders {\n/** Returns orders visible to this caller. */\nread(): void {}\n}" },

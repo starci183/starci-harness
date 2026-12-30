@@ -4,5 +4,5 @@ rows:
   - { when: "the root `package.json` depends on `@starci/object-storage`", then: "the same" }
   - { when: "the stack declaration holds a `storage` custody member or a sealed `storage-*` production secret", then: "the same" }
   - { when: "none of these", then: "no MinIO: a declared storage service is a store nothing uses (held by review)" }
-why: One function, `scripts/lib/storage-need.mts` of @starci/hfs, answers for the managed templates and R440, so template and check never differ.
-held: [R440]
+why: One function, `scripts/lib/storage-need.mts` of @starci/hfs, answers for the managed templates and `stack-storage-missing`, so template and check never differ.
+held: [hfs/rule/stack/stack-storage-missing]

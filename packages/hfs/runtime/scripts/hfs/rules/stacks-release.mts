@@ -1,4 +1,4 @@
-// R267/R268: immutable release references, recovery evidence and declared recurring CLI work.
+// `stacks-release-undeclared`/`schedule-undeclared`: immutable release references, recovery evidence and declared recurring CLI work.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -398,7 +398,7 @@ ${JSON.stringify(doc)}`, { observations: [], issues: [] }, () => observationsOf(
 
 /**
  * The apps whose own loop is their own process: an app of kind `client-cli` runs on the member's machine (`<bin> start`), so it is no
- * deployed component and a deployment job cannot apply to it. Its timers are its process schedule; R268 judges deployed server code only.
+ * deployed component and a deployment job cannot apply to it. Its timers are its process schedule; `schedule-undeclared` judges deployed server code only.
  */
 const clientAppRoots = (repoRoot: string): string[] => {
   const apps = readJson(repoRoot, 'hfs.json')?.sides?.be?.apps;

@@ -13,5 +13,5 @@ rows:
     then: "the name `hfs.json` declares for it (`databases.<name>.roles`, such as `app`), where it does; the names here are only the default:
       `code/be/database/role-names`"
 why: A bug or an injection can do only what its role can.
-held: [ "db-app-role: R255", "db-public-schema: R458" ]
+held: [ "db-app-role: `db-app-role`", "db-public-schema: `db-migration-public-schema`" ]
 see: [ code/be/database/role-names, code/be/database/cdc, code/be/database/row-security ]

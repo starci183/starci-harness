@@ -1,5 +1,5 @@
 /**
- * Twin tests for `spec-typed-entity-manager` (R48).
+ * Twin tests for `spec-typed-entity-manager` (`be-spec-quality`).
  *
  *   node --test src/spec-typed-entity-manager.spec.ts
  */
@@ -10,7 +10,7 @@ import { specTypedEntityManager } from "./spec-quality.ts"
 const SPEC = at("src/modules/domain/order/order.service.spec.ts")
 const KIT = 'import { mockEntityManager, fakeTransaction, mock } from "@starci/jest-preset"\n'
 
-test("R48: a unit spec's database double is the kit's mockEntityManager from @starci/jest-preset", () => {
+test("`be-spec-quality`: a unit spec's database double is the kit's mockEntityManager from @starci/jest-preset", () => {
     typedTester().run("spec-typed-entity-manager", specTypedEntityManager, {
         valid: [
             { filename: SPEC, code: `${KIT}const manager = mockEntityManager()\nexport const tx = fakeTransaction(manager)` },

@@ -1,4 +1,4 @@
-// statics-shape.mts - R438: the shape of statics/, the repo-owned media of an app (contexts/media/statics/home.yaml), over the tracked
+// statics-shape.mts - `statics-file-kind`: the shape of statics/, the repo-owned media of an app (contexts/media/statics/home.yaml), over the tracked
 // files under statics/ at the app root. The folder is mirrored into the project's own object store by storage-init (dev) or the app's static-assets job, so
 // a file there is a public object: it is named for a URL, sized for a download and kinded for a browser.
 //   HFS_STATICS_FILE_KIND         a file that is not media (png jpg jpeg webp avif gif svg mp4 webm), a prompt sidecar (<name>.prompt.yaml) or the
@@ -58,7 +58,7 @@ function keyFindings(file: string): Finding[] {
   return findings;
 }
 
-/** R438 over the tracked files of an app (app-relative, posix). */
+/** `statics-file-kind` over the tracked files of an app (app-relative, posix). */
 export function staticsShapeFindings({ repoRoot, repo, isRoot, all = [] }: { repoRoot: string; repo: Repo; isRoot: boolean; all?: string[] }): Finding[] {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   const files = all.map((file) => file.replaceAll('\\', '/')).filter((file) => file.startsWith(PREFIX) && !file.endsWith('/.gitkeep'));

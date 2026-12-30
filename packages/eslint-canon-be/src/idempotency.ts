@@ -1,5 +1,5 @@
 /**
- * The rule that holds inbox dedupe (catalog R80 `BE_INBOX_DEDUPE_MISSING`).
+ * The rule that holds inbox dedupe (catalog `be-inbox-dedupe-missing` `BE_INBOX_DEDUPE_MISSING`).
  *
  * A sender that gets no timely reply resends: a payment provider retries a webhook, a queue redelivers a message it
  * never saw acknowledged. The standard is one inbox table keyed by `(source, event id)` in front of every door
@@ -7,7 +7,7 @@
  * transition.
  *
  *   - `inbox-dedupe-required` judges every DELIVERY method of a service. Doors (consumers, `SignedWebhook` controllers) are
- *     thin (R88): they map the delivery and dispatch one message, so the claim lives in the `*.service.ts` the handler calls,
+ *     thin (`be-transport-shape`): they map the delivery and dispatch one message, so the claim lives in the `*.service.ts` the handler calls,
  *     inside its transaction. A delivery method is a public method of a `<name>.service.ts` whose FIRST parameter has an
  *     `eventId` property, read by the parameter's TYPE. Its first awaited work is the Inbox claim, directly or as the
  *     first work of the one write transaction it runs, with that transaction's manager, and the method must return

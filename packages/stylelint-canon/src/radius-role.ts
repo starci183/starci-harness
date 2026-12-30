@@ -1,5 +1,5 @@
 /**
- * `starci/radius-role` (HFS R61 `FE_STYLE_TOKEN_ONLY`): an app tunes its corners through ONE knob, HeroUI's `--radius` in brand.css.
+ * `starci/radius-role` (HFS `fe-style-token-only` `FE_STYLE_TOKEN_ONLY`): an app tunes its corners through ONE knob, HeroUI's `--radius` in brand.css.
  *
  * The Grammar draws every corner at one of six roles (round, pill, surface, item, overlay, chip) derived from `--radius`
  * (`@starci/grammar` `src/common/ramps.css` "CORNERS"). An app that writes a corner in px or rem, sets another radius property

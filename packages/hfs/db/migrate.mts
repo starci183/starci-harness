@@ -1,5 +1,5 @@
 // migrate.mts - `starci app db migrate`: puts a self-hosted database's migration history in the state the app's repository declares, idempotently.
-// An app declares its databases BY NAME (hfs.json `databases`, R454, runtime/scripts/hfs/databases.mts): each is migrated on its own, from
+// An app declares its databases BY NAME (hfs.json `databases`, `db-databases-missing`, runtime/scripts/hfs/databases.mts): each is migrated on its own, from
 // db/migrations/<name>/, into its own ledger (starci_migrations."<name>"), through its own URL (`<NAME>_DB_URL`, or the variable `--db-url-env` names) and
 // inside its own schema. Without `--database` every declared database runs, in declaration order. psql applies each migration and records it in the ledger
 // in ONE transaction (db/postgres.mts).

@@ -5,4 +5,4 @@ do:
   - "Declare it as `project/business-repo/declare`, then apply what the app check shows (`eslint.config.mjs`, the workspace entry, the coverage scope)."
   - "Write the package against the SDK, run its script `seed` (`npm run seed`), commit `seed/<name>@<version>.json` and have the app check green."
   - "Put seed data in the business's seed standard (`project/data/seed-copies`), never in this repository; the package's seed document is its build output."
-held: [R436]
+held: [hfs/rule/repo/nivoos-package-missing]

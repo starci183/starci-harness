@@ -1,4 +1,4 @@
-// hfs-env-plain.spec.mts - R248, the plain half: a plain key a chart or its values pass to a container is read by the code of that
+// hfs-env-plain.spec.mts - `env-required-unset`, the plain half: a plain key a chart or its values pass to a container is read by the code of that
 // container. The fixture has the shape of a real one: a service whose chart passed MESSAGE_NATS_URL while its code read NATS_URL.
 // proves: ENV_PLAIN_UNREAD
 import test from 'node:test';

@@ -7,7 +7,7 @@ import { canonical } from './config.mjs';
 import { belowRoot, fileCheck, inSlot, placeOf, referencesOf, type FeFile } from './mold-fe.mjs';
 
 /**
- * R56 `fe-hooks-mold` (FE_HOOKS_ARE_HOOKS), the mold of a file in `hooks/`: the names its family or domain gives it and what a
+ * `fe-hooks-are-hooks` `fe-hooks-mold` (FE_HOOKS_ARE_HOOKS), the mold of a file in `hooks/`: the names its family or domain gives it and what a
  * hook or shared file exports, an exported hook proven by the hook it calls. Across files the rule is `hooks-are-hooks`.
  */
 export const FE_HOOKS_MOLD_RULE_IDS = ['FE_HOOKS_ARE_HOOKS'];

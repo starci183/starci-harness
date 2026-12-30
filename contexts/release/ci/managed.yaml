@@ -2,5 +2,5 @@ ask: "May an app edit its delivery workflows?"
 answer: >-
   No: `@starci/hfs` renders them from `.starcistacks/application-stacks.yaml`, and a difference is drift. What should differ is declared there; what
   cannot be declared is a change of the harness.
-held: [R301]
+held: [hfs/rule/delivery/ci-standard]
 paths: [<app>/.github/workflows/**]

@@ -17,7 +17,7 @@ interface ConfirmSearchParams {
 /** The query of the page: the link of the mail carries its token there. */
 type AppConfirmPageProps = { readonly searchParams: Promise<ConfirmSearchParams> }
 
-/** The confirm door of the sign-in, drawn as one Grammar Page (R325). */
+/** The confirm door of the sign-in, drawn as one Grammar Page (`fe-route-page-outside-page`). */
 export const AppConfirmPage = async (props: AppConfirmPageProps): Promise<ReactElement> => {
     const { token } = await props.searchParams
     const t = await getTranslations("app.emailAuth.confirm")

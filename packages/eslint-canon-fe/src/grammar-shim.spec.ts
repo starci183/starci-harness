@@ -1,4 +1,4 @@
-/** R321 fixtures prove that an app never re-exports a Grammar export under its own name, independently of a Grammar family. */
+/** `fe-grammar-shim` fixtures prove that an app never re-exports a Grammar export under its own name, independently of a Grammar family. */
 // proves: FE_GRAMMAR_SHIM
 // proves: FE_GRAMMAR_SHIM
 import assert from "node:assert/strict"
@@ -23,7 +23,7 @@ assert.ok(shimRule, "no-grammar-shim is published")
 const shim = (name: string, source: string) => ({ messageId: "FE_GRAMMAR_SHIM", data: { name, source } })
 const invalid = (code: string, ...errors: { readonly messageId: string; readonly data: { readonly name: string; readonly source: string } }[]) => ({ code, filename: "src/components/blocks/Card/index.tsx", errors })
 
-test("R321 is registered universally at error with its finding code", () => {
+test("`fe-grammar-shim` is registered universally at error with its finding code", () => {
   assert.equal(published["no-grammar-shim"], rules["no-grammar-shim"])
   assert.equal(ruleOwners["no-grammar-shim"], "grammar-shim")
   assert.equal(recommended["starci-fe/no-grammar-shim"], "error")
@@ -31,7 +31,7 @@ test("R321 is registered universally at error with its finding code", () => {
   assert.equal(why["no-grammar-shim"].code, "FE_GRAMMAR_SHIM")
 })
 
-test(`R321: a Grammar component is imported where it renders, never re-exported from an app path`, () => {
+test(`\`fe-grammar-shim\`: a Grammar component is imported where it renders, never re-exported from an app path`, () => {
 assert.doesNotThrow(() => {
   tester().run("no-grammar-shim", shimRule, {
     valid: [

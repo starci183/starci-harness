@@ -186,7 +186,7 @@ function extStylesheetAllowed(grammar: GrammarContext, consumers: GrammarConsume
 
 /**
  * The lock-layer declaration of the grammar package (`<package>/layers.css`): the `@layer` order every app `globals.css`
- * imports first, before `tailwindcss` (stylelint `starci/globals-shape`, R61). It carries no rules, only the order, so it
+ * imports first, before `tailwindcss` (stylelint `starci/globals-shape`, `fe-style-token-only`). It carries no rules, only the order, so it
  * is part of every family's style contract; admitted when the Grammar install the source resolves declares it as a safe export.
  */
 function layersStylesheetAllowed(grammar: GrammarContext, consumers: GrammarConsumer[], installs: GrammarConsumer[], sourceFile: string, specifier: string): boolean {

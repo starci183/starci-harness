@@ -13,5 +13,5 @@ rows:
   - { when: "the back end could not be reached and no session is known", then: "the sign-in surface says so above a form that stays usable, with a retry that calls `refreshAccessToken`; never an empty page" }
   - { when: the first answer about the session is late (one second), then: "the sign-in form stands without it, and the session still moves the reader to signed in when it comes" }
 why: The back end authorizes every read and write; the front end only proves who the user is and holds no credential.
-held: ["fe-stack-import: R244", "fetch-only-in-api-client: R50", "no-shared-transport-state: R50",
+held: ["fe-stack-import: `fe-stack-forbidden`", "fetch-only-in-api-client: `fe-transport-owner`", "no-shared-transport-state: `fe-transport-owner`",
   "`transport-owner` refuses a transport library, `fetch` and module-level state in `modules/auth`: the package owns the doors"]

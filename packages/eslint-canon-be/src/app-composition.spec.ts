@@ -1,5 +1,5 @@
 /**
- * Tests for the app-composition rules (R245/R246/R265).
+ * Tests for the app-composition rules (`be-app-options-composition`/`be-app-composition-budget`/`be-composition-untyped`).
  *
  *   node --test src/app-composition.spec.ts
  *
@@ -98,7 +98,7 @@ test("a slot file budget counts the lines excluding import declarations, multi-l
   })
 })
 
-test(`R289 requires typed env delegation`, () => {
+test(`\`be-app-env-required\` requires typed env delegation`, () => {
     assert.doesNotThrow(() => {
         const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
         const typed = ruleTester({ root: TYPED_ROOT, hfs })

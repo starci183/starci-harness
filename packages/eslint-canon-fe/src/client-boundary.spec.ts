@@ -1,5 +1,5 @@
 /**
- * Twin tests for the client-boundary rule (HFS R55).
+ * Twin tests for the client-boundary rule (HFS `fe-client-boundary`).
  *
  *   node --test src/client-boundary.spec.ts
  */
@@ -81,7 +81,7 @@ test("contexts/code/fe/architecture/no-api.yaml: the front end holds no Server A
   })
 })
 
-test("contexts/hfs/rule/fe/R55.yaml: raw HTML only on a script", () => {
+test("contexts/hfs/rule/fe/fe-client-boundary.yaml: raw HTML only on a script", () => {
   assert.doesNotThrow(() => {
   slots.run("no-dangerous-html", noDangerousHtml, {
     valid: [

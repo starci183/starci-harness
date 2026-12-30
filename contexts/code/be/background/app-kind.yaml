@@ -12,5 +12,5 @@ rows:
   - { when: "`client-cli`", then: a published command-line app on the machine of a customer }
 why: A door that is copied for load must not copy a background loop with it, and going from one `server` to `api` and `worker` changes composition
   only, no feature.
-held: [ "background-unowned: R46", "feature-not-composed: R31", "stacks-release: R268", "deploy-scan: R250" ]
+held: [ "background-unowned: `be-background-unowned`", "feature-not-composed: `be-feature-not-composed`", "stacks-release: `schedule-undeclared`", "deploy-scan: `host-cron`" ]
 see: [ code/be/architecture/kinds, code/be/cli/ops-app, code/be/cli/client, code/be/queues/schedule ]

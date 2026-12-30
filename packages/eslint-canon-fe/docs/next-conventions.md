@@ -1,6 +1,6 @@
 # Next conventions and the one locale pattern
 
-Law module: `next-conventions.mjs`. Catalogue: FE_NEXT_CONVENTIONS, R58 (html lang), R59 (i18n placement, single-file half).
+Law module: `next-conventions.mjs`. Catalogue: FE_NEXT_CONVENTIONS, `fe-i18n-literal` (html lang), `fe-i18n-placement` (i18n placement, single-file half).
 
 One locale pattern everywhere: `next-intl`, a `[locale]` segment, default `vi`, `localePrefix: "as-needed"`, and `proxy.ts` (Next 16) instead of `middleware.ts`.
 
@@ -52,7 +52,7 @@ import { useTranslations } from "next-intl"
 
 ## `starci-fe/no-null-suspense-fallback`
 
-`<Suspense>` has a fallback that renders something; `fallback={null}` is forbidden (catalogue R53, sub-check `FE_SUSPENSE_NULL_FALLBACK`).
+`<Suspense>` has a fallback that renders something; `fallback={null}` is forbidden (catalogue `fe-error-boundary-missing`, sub-check `FE_SUSPENSE_NULL_FALLBACK`).
 
 **Invalid** (`src/components/blocks/Feed/component.tsx`)
 
@@ -74,7 +74,7 @@ import { useTranslations } from "next-intl"
 
 ## `starci-fe/no-native-anchor`
 
-An internal link is `Link` from `modules/routes`; an external `_blank` link carries `rel` (catalogue R59, sub-check `FE_I18N_NAVIGATION`).
+An internal link is `Link` from `modules/routes`; an external `_blank` link carries `rel` (catalogue `fe-i18n-placement`, sub-check `FE_I18N_NAVIGATION`).
 
 **Invalid** (`src/components/blocks/Feed/component.tsx`)
 
@@ -96,7 +96,7 @@ An internal link is `Link` from `modules/routes`; an external `_blank` link carr
 
 ## `starci-fe/no-hardcoded-route`
 
-A route path is built by `modules/routes`, never written as a literal at a link or a navigation call (catalogue R57, sub-check `FE_ROUTE_HARDCODED`).
+A route path is built by `modules/routes`, never written as a literal at a link or a navigation call (catalogue `fe-owner-reachable`, sub-check `FE_ROUTE_HARDCODED`).
 
 **Invalid** (`src/components/blocks/Feed/component.tsx`)
 

@@ -4,7 +4,7 @@
 // charts `images.charts` lists; stack-deploy.yml, rendered only for an app with a docker-swarm environment, hands the pinned references to `starci app stack
 // deploy`. Sync renders those lists into the workflows, so it reads the declaration here: the union over the declared environments of
 // `environments.<env>.deploy.images` (service -> { app, buildArgs }). Only names and the presence of build arguments are read; the real validation of the
-// block is stack-deploy-config.mts and stack-images-registry.mts (`starci app check`, rule R294). Everything this module returns is pure text assembled from
+// block is stack-deploy-config.mts and stack-images-registry.mts (`starci app check`, rule `stacks-deploy-config-invalid`). Everything this module returns is pure text assembled from
 // names that match the strict patterns below, so no free text reaches the rendered workflow.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,7 +35,7 @@ const publishedName = (image: StackImage): string => image.image ?? image.app;
 /** One environment that deploys: its deploy.kind (swarm or k3s), the deploy.auto, deploy.approval and deploy.platforms keys of its deploy block, and deploy.custody when it is ci-key (absent: environment). */
 export interface DeployEnvironment { name: string; /** Absent: swarm. */ kind?: 'swarm' | 'k3s'; auto: boolean; /** deploy.dispatch.actors of a k3s environment: only a run one of them started deploys it (a manual run of k3s-deploy.yml, and with auto a release tag one of them pushed). */ actors?: string[]; approval: 'none' | 'reviewers'; platforms: string[]; custody?: 'ci-key' }
 /** What the managed workflows render from the declaration. `environments` are the deploying ones in declared order; `imageCache` is ci.imageCache. */
-export interface DeclaredStack { imageRunnerVps?: string; imageRegistryConflict?: boolean; images: StackImage[]; /** `images.jobs`: the job-only stack images (names), each built from .starcistacks/images/<name>/Dockerfile and published, never a Swarm service. */ jobImages?: string[]; passEnv: string[]; imageEnvironments?: Record<string, string[]>; environments?: DeployEnvironment[]; imageCache?: 'gha' | 'registry'; /** ci.imageBuilder: `remote` builds through the server's rootless BuildKit (falling back to the runner), `runner` (default) on the runner alone. */ imageBuilder?: ImageBuilder; /** ci.imageMaxParallel: how many image builds run at once (strategy.max-parallel of images.yml); absent is DEFAULT_IMAGE_MAX_PARALLEL. */ imageMaxParallel?: number; /** ci.runner: where the jobs run (ci-runner.mts); absent is the GitHub-hosted image. */ runner?: CiRunner; /** `local.basePort` of the dev environment (R389); null when none is declared. */ basePort?: number | null; /** The public hosts `local.tunnel.routes[]` named `gallery` declare (contexts/media/gallery/public-host.yaml); empty when none. */ galleryHosts?: string[]; /** The top-level `images.registry` (stack-images-registry.mts); absent or null: ghcr.io. */ registry?: ImagesRegistry | null; /** `images.charts`: the Helm charts a release tag run publishes (an invalid list publishes none; R294 judges it). */ charts?: ChartPublish[]; /** `images.checks`: per image the script images.yml runs on what it built before the push (an invalid block checks nothing; R294 judges it). */ checks?: Record<string, string>; /** Some environment runs docker-swarm: only then is stack-deploy.yml rendered. */ swarm?: boolean; /** Some k3s environment declares deploy.auto: only then is k3s-deploy.yml rendered. */ k3sCi?: boolean }
+export interface DeclaredStack { imageRunnerVps?: string; imageRegistryConflict?: boolean; images: StackImage[]; /** `images.jobs`: the job-only stack images (names), each built from .starcistacks/images/<name>/Dockerfile and published, never a Swarm service. */ jobImages?: string[]; passEnv: string[]; imageEnvironments?: Record<string, string[]>; environments?: DeployEnvironment[]; imageCache?: 'gha' | 'registry'; /** ci.imageBuilder: `remote` builds through the server's rootless BuildKit (falling back to the runner), `runner` (default) on the runner alone. */ imageBuilder?: ImageBuilder; /** ci.imageMaxParallel: how many image builds run at once (strategy.max-parallel of images.yml); absent is DEFAULT_IMAGE_MAX_PARALLEL. */ imageMaxParallel?: number; /** ci.runner: where the jobs run (ci-runner.mts); absent is the GitHub-hosted image. */ runner?: CiRunner; /** `local.basePort` of the dev environment (`stacks-base-port-undeclared`); null when none is declared. */ basePort?: number | null; /** The public hosts `local.tunnel.routes[]` named `gallery` declare (contexts/media/gallery/public-host.yaml); empty when none. */ galleryHosts?: string[]; /** The top-level `images.registry` (stack-images-registry.mts); absent or null: ghcr.io. */ registry?: ImagesRegistry | null; /** `images.charts`: the Helm charts a release tag run publishes (an invalid list publishes none; `stacks-deploy-config-invalid` judges it). */ charts?: ChartPublish[]; /** `images.checks`: per image the script images.yml runs on what it built before the push (an invalid block checks nothing; `stacks-deploy-config-invalid` judges it). */ checks?: Record<string, string>; /** Some environment runs docker-swarm: only then is stack-deploy.yml rendered. */ swarm?: boolean; /** Some k3s environment declares deploy.auto: only then is k3s-deploy.yml rendered. */ k3sCi?: boolean }
 
 /** Where the images job builds: on the hosted runner (default) or through the remote BuildKit of a managed VPS, with the runner as fallback. */
 /** `runner`: the runner's own builder; `remote`: a managed VPS's BuildKit over ssh; `buildkit-host`: the BuildKit the app's own runner names in BUILDKIT_HOST. */
@@ -206,7 +206,7 @@ const INSTALL_SOPS = 'mdgreenwald/mozilla-sops-action@bb2d96a13ef438ad122e5827a5
 const SETUP_HELM = 'azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0';
 /** The helm release the chart job installs (the action verifies its published checksum: checksum-policy required). */
 export const HELM_VERSION = 'v4.3.3';
-/** The age release the workflows install (the `starci` secret verbs refuse to run without `age` and `age-keygen` on PATH, R251 judges the step). */
+/** The age release the workflows install (the `starci` secret verbs refuse to run without `age` and `age-keygen` on PATH, `deploy-workflow` judges the step). */
 export const AGE_VERSION = 'v1.2.1';
 /** sha256 of age-v1.2.1-linux-amd64.tar.gz: age publishes no checksum file, so this is the digest of two independent downloads of the release asset. */
 export const AGE_SHA256 = '7df45a6cc87d4da11cc03a539a7470c15b1041ab2b396af088fe9990f7c79d50';
@@ -1065,7 +1065,7 @@ function imageWorkflowVariables(stack: DeclaredStack, project: string, apps: rea
 
 /**
  * The environments CI deploys from a release tag: every one with deploy.auto, in declared order. A Swarm one through stack-deploy.yml, a k3s one through
- * k3s-deploy.yml (R294 admits auto on a k3s environment only inside its GitHub Environment and with a sealed remote; with deploy.dispatch.actors beside it,
+ * k3s-deploy.yml (`stacks-deploy-config-invalid` admits auto on a k3s environment only inside its GitHub Environment and with a sealed remote; with deploy.dispatch.actors beside it,
  * the guard of k3s-deploy.yml deploys only a release tag one of them pushed).
  */
 const autoDeployed = (environments: readonly DeployEnvironment[]): DeployEnvironment[] => environments.filter(environment => environment.auto);
@@ -1124,7 +1124,7 @@ function ciDeployVariables(stack: DeclaredStack, collected: boolean): Record<str
       '  permissions:', '    contents: read', '    packages: read', '    actions: read',
       '  concurrency:', `    group: deploy-${unitSlug(environment.name)}`, '    cancel-in-progress: false',
       `  uses: ./.github/workflows/${isK3s(environment) ? K3S_DEPLOY_WORKFLOW : 'stack-deploy.yml'}`,
-      // A called workflow reads only the secrets its caller passes, an Environment secret of its bound job included (R251 stackDeployCaller):
+      // A called workflow reads only the secrets its caller passes, an Environment secret of its bound job included (`deploy-workflow` stackDeployCaller):
       // without the inheritance SOPS_AGE_KEY is empty. A bound job reads its Environment's key, a ci-key one the repository's.
       '  secrets: inherit',
       '  with:',

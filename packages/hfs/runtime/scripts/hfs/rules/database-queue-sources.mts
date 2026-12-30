@@ -1,4 +1,4 @@
-// TypeScript queue constants and event-bus topic queue constants for migration parity (R258).
+// TypeScript queue constants and event-bus topic queue constants for migration parity (`db-pgmq-declared`).
 import pg from 'libpg-query';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

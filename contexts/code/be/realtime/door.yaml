@@ -6,5 +6,5 @@ rows:
   - when: the stream must begin with the current state
     then: one call of one stream read service, a class whose public methods only read and answer an `Observable` or a `Promise` of one; it gets the principal, the selector and
       `lastEventId`, checks membership, builds the topic, reads the state and follows the hub
-held: [ "realtime-read-only: R185", "feature-thin: R203" ]
+held: [ "realtime-read-only: `be-realtime-writes`", "feature-thin: `be-feature-thin`" ]
 see: [ code/be/realtime/topic, code/be/realtime/job-progress ]

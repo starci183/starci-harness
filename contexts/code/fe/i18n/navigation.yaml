@@ -11,4 +11,4 @@ data: |
   export const loginPath = (next?: string): string =>
       next === undefined ? AUTH_ROUTES.login : `${AUTH_ROUTES.login}?next=${encodeURIComponent(next)}`
 why: A Next `Link` or a hand-built path drops the locale and points at a 404, and an unrouted grammar link reloads the whole app.
-held: ["navigation-from-intl: R59", "no-native-anchor: R59", "no-hardcoded-route: R57", "owner-reachable: R57"]
+held: ["navigation-from-intl: `fe-i18n-placement`", "no-native-anchor: `fe-i18n-placement`", "no-hardcoded-route: `fe-owner-reachable`", "owner-reachable: `fe-owner-reachable`"]

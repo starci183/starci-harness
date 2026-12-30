@@ -212,7 +212,7 @@ async function migrate(ctx: StackContext, local: LocalConfig, custody: Custody, 
 
 /**
  * Adopts each held database (`database.holds`, else hfs.json `databases`, in order) that holds a schema and an empty ledger of its own, before migrate meets it
- * (`starci app db adopt --database <name> --execute --if-pending`, in this process): a database migrated before R454 named the databases gets the
+ * (`starci app db adopt --database <name> --execute --if-pending`, in this process): a database migrated before `db-databases-missing` named the databases gets the
  * rows of its files moved from the legacy ledger into its own (db/ledger-move.mts); a schema another tool built is compared with bootstrap + the
  * database's declared baseline and refused on any difference. A fresh empty database and an already migrated one adopt nothing. A refusal stops
  * `up` before migrate and names the per-database command that prints the whole report.
@@ -439,7 +439,7 @@ export const BASE_PORT_TAKEN = 'STACK_LOCAL_BASE_PORT_TAKEN';
 /**
  * Refuses, dry run and --execute alike, before anything starts, an environment whose base port range overlaps another registered project's: both
  * stacks would bind the same ports and the second up fails half way, or worse, serves the other project's process on a probe. Names the other
- * project and the next free base. An environment that declares no base is not judged here (R389 asks it for one).
+ * project and the next free base. An environment that declares no base is not judged here (`stacks-base-port-undeclared` asks it for one).
  */
 function refuseTakenRange(ctx: StackContext, local: LocalConfig, deps: LocalDeps): void {
   if (local.basePort === null) return;

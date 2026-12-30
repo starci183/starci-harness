@@ -1,9 +1,9 @@
-// pipeline.mts - HFS_CI_MISSING_CANON (R13): CI runs the pinned lint gate of `starci app check`.
+// pipeline.mts - HFS_CI_LINT_GATE_MISSING (`ci-lint-gate-missing`): CI runs the pinned lint gate of `starci app check`.
 //   .github/workflows/ci.yml   a `run:` step that runs the lint gate: `starci app check --gate lint`,
 //                              `npx starci-harness[@<version>] app check --gate lint`, or `npm run <script>` whose command runs it
 //                              (`npm run lint`, arguments after `--` allowed);
 //                              a version named in the step is the starci-harness pin,
-//                              the version of the CLI that runs the check (canon-pins.mts; an installed one is pinned by the pin check, R15)
+//                              the version of the CLI that runs the check (canon-pins.mts; an installed one is pinned by the pin check, `canon-pin-drift`)
 //   (the push hook is no lint or typecheck step: it checks the release gate, scripts/hfs/runtime-rules/hook-shape.mts keeps its shape)
 // An app whose stack declaration switches the lint gate off (contexts/lane/lint/gate-off.yaml) renders no lint step and is not required one; one that drops the step
 // without the declaration is refused.
@@ -14,7 +14,7 @@ import { isRuntimeExampleApp } from '../../lib/runtime-example.mjs';
 import { declaredGatesOff } from '../../lib/stack-declaration.mjs';
 import type { Parsed } from './rule-types.mjs';
 
-const CI_MISSING_CANON = 'HFS_CI_MISSING_CANON';
+const CI_LINT_GATE_MISSING = 'HFS_CI_LINT_GATE_MISSING';
 const CI_FILE = '.github/workflows/ci.yml';
 const hfsPackage = 'starci-harness';
 const RUN_PREFIX = /^\s*(?:-\s+)?run:/;
@@ -86,7 +86,7 @@ function expanded(command: string, scripts: Parsed) {
 /** Only the bundled example runner with its fixed current-app arguments delegates to the following argv. */
 const exampleCommandOf = (command: string) => command.startsWith(EXAMPLE_RUN_PREFIX) ? command.slice(EXAMPLE_RUN_PREFIX.length) : command;
 
-/** The findings of R13 over the repository at `repoRoot`; `harness` is the CLI that runs the check, whose version is the starci-harness pin (canon-pins.mts). */
+/** The findings of `ci-lint-gate-missing` over the repository at `repoRoot`; `harness` is the CLI that runs the check, whose version is the starci-harness pin (canon-pins.mts). */
 export function pipelineFindings({ repoRoot, files, harness }: { repoRoot: string; files: string[]; harness?: { version?: string | undefined } | undefined }) {
   const findings = [];
   const pinned = harness?.version;
@@ -96,9 +96,9 @@ export function pipelineFindings({ repoRoot, files, harness }: { repoRoot: strin
     const commands = commandsOf(ci);
     const selected = isRuntimeExampleApp(repoRoot) ? commands.map(exampleCommandOf) : commands;
     const lints = selected.flatMap((command: string) => chainedCommands(expanded(command, scripts))).map(lintCommandOf).filter(Boolean);
-    if (!lints.length) findings.push(found(CI_MISSING_CANON, CI_FILE, `${CI_FILE} has no step that runs \`starci app check --gate lint\` (directly or through \`npm run lint\`); CI runs the lint gate of the one app check`, { step: 'starci app check --gate lint' }));
+    if (!lints.length) findings.push(found(CI_LINT_GATE_MISSING, CI_FILE, `${CI_FILE} has no step that runs \`starci app check --gate lint\` (directly or through \`npm run lint\`); CI runs the lint gate of the one app check`, { step: 'starci app check --gate lint' }));
     else if (pinned && !lints.some((match: Parsed) => match.version === undefined || match.version === pinned)) {
-      findings.push(found(CI_MISSING_CANON, CI_FILE, `${CI_FILE} runs starci app check at ${lints[0]!.version}, but ${hfsPackage} is pinned at ${pinned}; run the pinned version`, { step: 'starci app check --gate lint', pinned }));
+      findings.push(found(CI_LINT_GATE_MISSING, CI_FILE, `${CI_FILE} runs starci app check at ${lints[0]!.version}, but ${hfsPackage} is pinned at ${pinned}; run the pinned version`, { step: 'starci app check --gate lint', pinned }));
     }
   }
   return findings;

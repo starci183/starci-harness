@@ -1,4 +1,4 @@
-// R372 (rules/stacks-local.mts): an app declares a runnable dev environment and the local block is coherent. Also the least grants a compose service mounts (STACK_GRANT_<NAME>).
+// `stacks-local-config-invalid` (rules/stacks-local.mts): an app declares a runnable dev environment and the local block is coherent. Also the least grants a compose service mounts (STACK_GRANT_<NAME>).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -28,16 +28,16 @@ function app(t: { after: (fn: () => void) => void }, { environment = `  dev/app:
 const run = (root: string) => stacksLocalFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true });
 const codes = (root: string): string[] => run(root).map((finding) => finding.code);
 
-test('R372 a coherent dev environment raises nothing', (t) => {
+test('`stacks-local-config-invalid` a coherent dev environment raises nothing', (t) => {
   assert.deepEqual(codes(app(t)), []);
 });
 
-test('R372 an app without a docker-compose environment is STACKS_LOCAL_CONFIG_INVALID, and a swarm dev is not one', (t) => {
+test('`stacks-local-config-invalid` an app without a docker-compose environment is STACKS_LOCAL_CONFIG_INVALID, and a swarm dev is not one', (t) => {
   const swarm = app(t, { environment: '  dev/app:\n    status: supported\n    runtime: docker-swarm\n    composeFiles: [infra/swarm/stack.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n' });
   assert.deepEqual(codes(swarm), ['STACKS_LOCAL_CONFIG_INVALID']);
 });
 
-test('R372 a docker-compose environment without a local block, or with a service the compose files lack, is STACKS_LOCAL_CONFIG_INVALID', (t) => {
+test('`stacks-local-config-invalid` a docker-compose environment without a local block, or with a service the compose files lack, is STACKS_LOCAL_CONFIG_INVALID', (t) => {
   const bare = app(t, { environment: '  dev/app:\n    status: supported\n    runtime: docker-compose\n    composeFiles: [infra/compose/compose.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n' });
   assert.deepEqual(codes(bare), ['STACKS_LOCAL_CONFIG_INVALID']);
   const ghost = app(t, { environment: `  dev/app:\n    status: supported\n    runtime: docker-compose\n    composeFiles: [infra/compose/compose.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n    local:\n      ports: {cache: 6380}\n      services: [{name: cache, wait: tcp, port: cache}]\n` });
@@ -46,7 +46,7 @@ test('R372 a docker-compose environment without a local block, or with a service
   assert.match(findings[0]?.message ?? '', /cache is not a service of the compose files of dev\/app/u);
 });
 
-test('R372 a unit holds, and a process binds, only databases hfs.json declares; a process binds only a database its unit holds', (t) => {
+test('`stacks-local-config-invalid` a unit holds, and a process binds, only databases hfs.json declares; a process binds only a database its unit holds', (t) => {
   const unit = (holds: string, bindings: string): string => `  dev/control:\n    status: supported\n    runtime: docker-compose\n    composeFiles: [infra/compose/compose.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n    local:\n      ports: {db: 54322}\n      services: [{name: db, wait: healthy}]\n      database: {service: db, port: db, urlEnv: LICENSING_DB_URL, holds: [${holds}], password: {member: db, key: OWNER_PASSWORD}, adminPassword: {member: db, key: ADMIN_PASSWORD}}\n      processes:\n${bindings}`;
   const bind = (name: string, database: string, key: string): string => `        - {name: ${name}, argv: [node, ${name}.js], database: {name: ${database}, urlEnv: ${key}}}\n`;
   const judged = (environment: string): string[] => {

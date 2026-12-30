@@ -7,4 +7,4 @@ rows:
   then: the number in the tab's `count`, never in the label; `isAttention` only on work waiting; a filter tab keeps a neutral 0, a page tab hides it; never a "+n"
     menu
 see: [grammar/core/look/nav.tabs, grammar/offset-pop/look/nav.tabs]
-held: [story Navigation & Data/Filter pills (0.46.2), starci-grammar/tabs-switch-zone, R380]
+held: [story Navigation & Data/Filter pills (0.46.2), starci-grammar/tabs-switch-zone, hfs/rule/fe-ui/fe-grouped-choice-control]

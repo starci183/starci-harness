@@ -20,7 +20,7 @@ interface GuardMessage {
 }
 
 /**
- * R41 `default-deny-app-guard` (BE_DEFAULT_DENY). Every api app root provides its `APP_GUARD` entries in the order
+ * `be-default-deny` `default-deny-app-guard` (BE_DEFAULT_DENY). Every api app root provides its `APP_GUARD` entries in the order
  * throttler -> CSRF origin guard -> CredentialGuard -> AuthGuard, each exactly once, so no request reaches a handler before it was
  * rate-limited, origin-checked, credential-authenticated and admitted. A guard is classified by structure, never by name or folder alone
  * (BE-CONVENTION 1.7 names the roles, not a library):

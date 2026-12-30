@@ -9,5 +9,5 @@ rows:
   - when: it is made for this one request and kept nowhere
     then: a REST route answers a `StreamableFile` with its type and file name
 why: The storage serves bytes better than the process, and a signed address ends by itself.
-held: [ "rest-door-needs-a-reason: R278" ]
+held: [ "rest-door-needs-a-reason: `be-rest-door-evidence`" ]
 see: [ code/be/transport/upload, code/be/transport/rest-reason, code/be/infra/library-owner ]

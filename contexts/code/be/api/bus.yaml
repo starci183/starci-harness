@@ -5,5 +5,5 @@ rows:
   - when: an `EventBus`, `@EventsHandler`, `EventEmitter`, an RxJS `Subject` used as a bus, or a class that keeps callbacks of others
     then: never
 why: An event inside the process does not survive a crash after the commit.
-held: [ "no-event-bus: R87", "transport-is-thin: R88" ]
+held: [ "no-event-bus: `be-cqrs-shape`", "transport-is-thin: `be-transport-shape`" ]
 see: [ code/be/domain/now-or-later ]

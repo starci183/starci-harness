@@ -1,5 +1,5 @@
 /**
- * The rule that holds "no suppression anywhere" (catalog R18 `HFS_INLINE_SUPPRESSION`).
+ * The rule that holds "no suppression anywhere" (catalog `inline-suppression` `HFS_INLINE_SUPPRESSION`).
  *
  * `no-inline-suppression` reports every comment that switches a check off, or declares an exemption, at the place it
  * is written:

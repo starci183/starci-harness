@@ -1,5 +1,5 @@
 // proves: DB_PRIMARY_KEY_SHAPE
-// A migration moved into its database's folder (R454: db/migrations/*.sql -> db/migrations/<name>/) stays a landed file: its R431 key-shape
+// A migration moved into its database's folder (`db-databases-missing`: db/migrations/*.sql -> db/migrations/<name>/) stays a landed file: its `db-primary-key-shape` key-shape
 // findings remain known items when git pairs it with its old path as a rename, or when its pre-move path db/migrations/<file> holds the same
 // text at the merge-base; a moved file whose text changed, and a file the branch brought, are judged in full.
 import test from 'node:test';
@@ -48,7 +48,7 @@ function app(t: TestContext, files: Record<string, string>, edits: Record<string
 
 const tracked = (root: string): string[] => run(root, 'ls-files', '--cached', '--others', '--exclude-standard').split('\n').filter(Boolean);
 
-/** The R431 primary-key findings of the work tree, after the landed downgrade, as `<level> <table>`. */
+/** The `db-primary-key-shape` primary-key findings of the work tree, after the landed downgrade, as `<level> <table>`. */
 async function keyShape(root: string): Promise<string[]> {
   const files = tracked(root);
   const findings: Finding[] = (await checkDatabase({ repoRoot: root, files, git: defaultGit })).filter((finding) => finding.code === 'DB_PRIMARY_KEY_SHAPE');

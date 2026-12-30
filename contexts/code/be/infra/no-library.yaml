@@ -5,4 +5,4 @@ rows:
   - { when: a scheduler or a cron library, then: "`code/be/queues/schedule`" }
   - { when: "`minio`", then: the S3 client of `@starci/object-storage` }
   - { when: "`jsonwebtoken`, `jwks-rsa`, `jwt-decode`, `openid-client`", then: "`@starci/auth`" }
-held: [ "third-party-import-owner: R279", "infra-import-owner: R331" ]
+held: [ "third-party-import-owner: `be-third-party-owner`", "infra-import-owner: `be-storage-owner`" ]

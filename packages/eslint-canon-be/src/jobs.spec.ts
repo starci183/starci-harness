@@ -1,6 +1,6 @@
 /**
- * Twin tests for the fenced-job laws (R157 `BE_JOB_WRITE_OUTSIDE_OWNER`, R158 `BE_JOB_FENCE_REQUIRED`, R159 `BE_JOB_EFFECT_PIECE`,
- * R160 `BE_JOB_SHAPE`, R403 `BE_JOB_NEXT_DECLARED`, R404 `BE_JOB_PROGRESS_SHAPE`).
+ * Twin tests for the fenced-job laws (`be-job-write-outside-owner` `BE_JOB_WRITE_OUTSIDE_OWNER`, `be-job-fence-required` `BE_JOB_FENCE_REQUIRED`, `be-job-effect-piece` `BE_JOB_EFFECT_PIECE`,
+ * `be-job-shape` `BE_JOB_SHAPE`, `be-job-next-declared` `BE_JOB_NEXT_DECLARED`, `be-job-progress-shape` `BE_JOB_PROGRESS_SHAPE`).
  *
  *   node --test src/jobs.spec.ts
  *

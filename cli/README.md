@@ -289,7 +289,7 @@ checkout. Refusals: `UAT_SCRIPT_MISSING`, `UAT_JOURNEY_UNKNOWN`, `UAT_JOURNEY_IN
 
 ### Integration, e2e and contract runs (`starci test integration|e2e|contract`)
 
-Run these suites locally on request (R12). Map each risk to the case that verifies its expected effect (`code/be/test/scenarios`).
+Run these suites locally on request (`e2e-in-automatic-gate`). Map each risk to the case that verifies its expected effect (`code/be/test/scenarios`).
 Group the affected files of one kind in one invocation. Repeat `--spec` with app-relative paths to avoid ambiguous matches.
 
 ```sh

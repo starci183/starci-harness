@@ -3,7 +3,7 @@ import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "./shared/scope.ts"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 /**
- * The rules that hold the one-way-to-choose law (HFS R380, `FE_GROUPED_CHOICE_CONTROL`). Two or more adjacent `Button` or
+ * The rules that hold the one-way-to-choose law (HFS `fe-grouped-choice-control`, `FE_GROUPED_CHOICE_CONTROL`). Two or more adjacent `Button` or
  * `IconButton` elements (or one written in a `.map`) that carry `aria-pressed`, `isSelected` or `isActive` are joined buttons
  * acting as tabs, a pill toggle ("This month / Last month"). A switch between views or periods of one block is `Tabs` (the
  * primary underline) in the `filter` row of the block's `Section` (a mode or period pill is `Section action`); a form value is a
@@ -62,7 +62,7 @@ const selectionButtonsOf = (node: TSESTree.Node | null | undefined, inMap = fals
 export const noButtonViewSwitch: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R380: no row of Buttons carrying aria-pressed, isSelected or isActive as a view switch; a switch between views or periods is Tabs in the `filter` row of the block's Section." },
+    docs: { description: "`fe-grouped-choice-control`: no row of Buttons carrying aria-pressed, isSelected or isActive as a view switch; a switch between views or periods is Tabs in the `filter` row of the block's Section." },
     schema: [],
     messages: {
       switch: "Buttons that carry `{{attribute}}` side by side are a view switch drawn as joined buttons or pills. Switching between views or periods of one block is `Tabs` (the primary underline) in the `filter` row of the block's `Section`, or a pill (`Tabs appearance=\"primary\"`) in its `action`; choosing a form value is a `Select` or a `RadioGroup`; a `Button` holds a command, never a selection state.",
@@ -102,7 +102,7 @@ const hasKind = (object: TSESTree.ObjectExpression, literal: string): boolean =>
 export const noPrimaryTabsMisuse: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R380: Tabs appearance=\"primary\" (a Section `action` or a row `control`) hold two to four short, fixed options with no count, no href and no attention mark; views, filters and navigation are the secondary underline tabs." },
+    docs: { description: "`fe-grouped-choice-control`: Tabs appearance=\"primary\" (a Section `action` or a row `control`) hold two to four short, fixed options with no count, no href and no attention mark; views, filters and navigation are the secondary underline tabs." },
     schema: [],
     messages: {
       primary: "Primary tabs (a pill in a track) switch a mode or period of the same data among two to four short, fixed options: {{problem}}. Views, filters with counts and destinations are the secondary (underline) `Tabs`.",
@@ -148,7 +148,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "no-primary-tabs-misuse": noPrimaryTabsMisuse,
 }
 
-defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/R380.yaml")
+defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-grouped-choice-control.yaml")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

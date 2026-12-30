@@ -14,7 +14,7 @@ import { createGitDriver } from "./driver.ts"
  * writes those entries through the one git driver into the standard layout (`manifest.json`, `data/`, `blobs/`,
  * `index/`), so an adapter never writes a copy file itself.
  *
- * Determinism is the contract the commit hook proves (R434, HFS_DATA_ADAPTER_DRIFT): the same `raw/` yields the same
+ * Determinism is the contract the commit hook proves (`data-adapter-drift`, HFS_DATA_ADAPTER_DRIFT): the same `raw/` yields the same
  * bytes. The driver already sorts sets and keys and writes canonical JSON; this file fixes the rest: `takenAt` is
  * STANDARD_TAKEN_AT (a standard is identified by its commit, never by a time) and `source.environment` is
  * STANDARD_ENVIRONMENT. What is left to the adapter is its content: no clock, no random id, no order the file system

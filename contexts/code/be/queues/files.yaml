@@ -5,4 +5,4 @@ rows:
     then: the name `<QUEUE>_QUEUE`, the enum `<Queue>Job`, and for each job a documented `<Job>Payload` of ids only, its guard `is<Job>Payload` and its `defineJob`, `<JOB>_JOB`
   - { when: "`<queue>.queue.ts`", then: the producer }
   - { when: "`<queue>.decorators.ts`", then: "`Inject<Queue>Queue`" }
-held: [ "queue-producer-shape: R154" ]
+held: [ "queue-producer-shape: `be-queue-producer-shape`" ]

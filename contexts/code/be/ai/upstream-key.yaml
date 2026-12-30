@@ -4,5 +4,5 @@ answer: "Only `integrations/ai-gateway`: its `ai-gateway.config.ts` reads them a
 rows:
   - when: more headroom is wanted
     then: "keys of separate accounts or providers, or with caps of their own: keys of one account share its credits and limits"
-held: [ "provider-key-custody: R326" ]
+held: [ "provider-key-custody: `be-ai-key-custody`" ]
 see: [ code/be/config/secret, code/be/config/default ]

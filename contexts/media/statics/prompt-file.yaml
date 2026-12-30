@@ -4,6 +4,6 @@ answer: >-
   It is judged against `.starcistacks/brand/` (`media/brand/findings`) and never loaded into the store. A picture made smaller keeps its name and its
   prompt file: `customers.webp` in place of `customers.png`. A picture nobody drew this way (a screenshot of the product, a video's
   poster, a logo, a photo) has none, and no check asks for one.
-held: [R437]
+held: [hfs/rule/repo/brand-invalid]
 see: [media/statics/photo]
 paths: ['statics/**']

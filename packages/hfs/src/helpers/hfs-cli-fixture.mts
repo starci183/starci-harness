@@ -68,14 +68,14 @@ function fixtureWriters(dir: string): Writers {
 }
 
 function writeManifests(dir: string, declaration: AppDeclaration, put: Put): void {
-  // The one package.json of the app, the monorepo root (R143): the fe workspaces, npm as the package manager, turbo pinned.
+  // The one package.json of the app, the monorepo root (`mono-workspaces`): the fe workspaces, npm as the package manager, turbo pinned.
   put('package.json', `${JSON.stringify({ name: path.basename(dir), private: true, packageManager: PACKAGE_MANAGER, workspaces: [...WORKSPACES], devDependencies: { turbo: PINS['turbo']!.version } })}\n`);
-  // Each product FE workspace declares the core stack from the catalog at the canonical pins (R288).
+  // Each product FE workspace declares the core stack from the catalog at the canonical pins (`fe-stack-unlisted`).
   for (const app of declaration.sides.fe.apps) {
     const pkg = { name: feAppPackageName(declaration.project, app.name), private: true, scripts: FE_APP_SCRIPTS, dependencies: FE_CORE_DEPENDENCIES };
     put(`fe/apps/${app.name}/package.json`, `${JSON.stringify(pkg, null, 2)}\n`);
   }
-  // The Nest monorepo of the declared be apps (R145), the default project the first api app.
+  // The Nest monorepo of the declared be apps (`mono-nest-projects`), the default project the first api app.
   const beApps = declaration.sides.be.apps;
   const defaultApp = (beApps.find((app) => app.kind === 'api') ?? beApps[0]) as AppEntry;
   const nest = {

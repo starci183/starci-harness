@@ -1,5 +1,5 @@
 /**
- * Tests for the Sonar parity law (R235 SCAN_SMELL) on the front end: the rule only this axis publishes, and the registration of the shared ones.
+ * Tests for the Sonar parity law (`scan-smell` SCAN_SMELL) on the front end: the rule only this axis publishes, and the registration of the shared ones.
  *
  *   node --test src/sonar-parity.spec.ts
  */

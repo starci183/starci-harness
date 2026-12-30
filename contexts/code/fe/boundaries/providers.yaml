@@ -17,5 +17,5 @@ data: |
       </ReduxProvider>
   </NextIntlClientProvider>
 why: One provider stack makes the runtime readable in one file, and keying the SWR cache by viewer drops one user's data when another signs in.
-held: ["use-client-only-at-boundary: R55", "review: the composition"]
+held: ["use-client-only-at-boundary: `fe-client-boundary`", "review: the composition"]
 see: [code/fe/i18n/navigation]

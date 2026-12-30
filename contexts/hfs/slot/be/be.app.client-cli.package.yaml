@@ -7,7 +7,7 @@ data:
   # declares them, files [dist], its runtime dependencies at the app root's pins) and tsconfig.build.json, which emits the
   # import closure of src/main.ts into apps/<app>/dist/ (`npm run build:<app>`); README.md is the package's page.
   # archiveServer names the HTTP app that packs and distributes a private client with version and checksum.
-  # bundle.mts only when hfs.json declares the client cli's `bundle`: it bundles that output into dist/bundle/<bin>.cjs (R397).
+  # bundle.mts only when hfs.json declares the client cli's `bundle`: it bundles that output into dist/bundle/<bin>.cjs (`be-cli-client`).
   path: "apps/<app>/{package.json,tsconfig.build.json,README.md,bundle.mts}"
   appKind: client-cli
   presence: opt-in

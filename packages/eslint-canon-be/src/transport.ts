@@ -1,5 +1,5 @@
 /**
- * The rules that hold BE-CONVENTION 1.6 (R88 `BE_TRANSPORT_SHAPE`).
+ * The rules that hold BE-CONVENTION 1.6 (`be-transport-shape` `BE_TRANSPORT_SHAPE`).
  *
  * A transport handler (a resolver method, a controller action, a gateway message handler, a consumer, a job, a CLI
  * entry) maps its input, dispatches exactly one command or query on the injected bus and maps the result. It injects

@@ -2,7 +2,7 @@
  * `FakeClock` -- the test double for the injected `Clock` port (`platform/clock`).
  *
  * Business code asks its `Clock` port for the time (`clock.now()`) instead of reading `Date.now()` or
- * `new Date()` ambiently (`no-ambient-clock`, R79). A spec then drives time explicitly: it starts the
+ * `new Date()` ambiently (`no-ambient-clock`, `be-ambient-clock`). A spec then drives time explicitly: it starts the
  * clock at a chosen instant, advances it by a duration, or sets it to a new instant, all without a real
  * sleep and without a race against the wall clock.
  */

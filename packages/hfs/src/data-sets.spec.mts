@@ -1,4 +1,4 @@
-/** Every copy is written through a driver (contexts/project/data/store-adapters.yaml, R427): the data sets of the stack declaration, and no bring-up loads a backup. */
+/** Every copy is written through a driver (contexts/project/data/store-adapters.yaml, `data-set-invalid`): the data sets of the stack declaration, and no bring-up loads a backup. */
 // proves: DATA_SET_INVALID
 // proves: DATA_COPY_NAME
 import test from 'node:test';
@@ -126,7 +126,7 @@ test('DATA_SET_INVALID: no seeds.yaml entry of any level, nor a document it name
   assert.deepEqual(backupLoadedFindings(['.starcistacks/seeds/seeds.yaml'], () => 'entries: [unclosed'), [], 'a manifest that does not parse is another rule\'s finding');
 });
 
-test('R427 over a work tree: the finder reads the stack declaration, ext/manifest.json and the seed levels', (t) => {
+test('`data-set-invalid` over a work tree: the finder reads the stack declaration, ext/manifest.json and the seed levels', (t) => {
   const root = mkdtemp(t, 'hfs-data-sets-');
   const write = (file: string, text: string): void => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), text); };
   write('.starcistacks/application-stacks.yaml', [

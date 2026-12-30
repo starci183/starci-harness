@@ -141,7 +141,7 @@ const LINTERS: Readonly<Record<string, {
     warning: (warning) => warning.severity === 'warning',
     rule: (warning) => warning.rule,
     text: stylelintText,
-    describe: (id) => `Stylelint rule ${id} of the StarCi CSS canon (@starci/stylelint-canon, HFS R61).`,
+    describe: (id) => `Stylelint rule ${id} of the StarCi CSS canon (@starci/stylelint-canon, HFS \`fe-style-token-only\`).`,
     describeError: 'Stylelint could not read a stylesheet: a parse error or an invalid option.',
   },
 });

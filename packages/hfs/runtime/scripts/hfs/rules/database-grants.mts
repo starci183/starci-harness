@@ -1,4 +1,4 @@
-// database-grants.mts - DB_GRANT_SHAPE (R255), over the grants files (slot app.db.grants, ../db-grants.mts): each statement is one of the three forms, its role
+// database-grants.mts - DB_GRANT_SHAPE (`db-app-role`), over the grants files (slot app.db.grants, ../db-grants.mts): each statement is one of the three forms, its role
 // and object are ones hfs.json `databases` allows, and a granted function is created SECURITY DEFINER by an active migration of the database that owns its schema.
 import { found, readText } from './read.mjs';
 import { migrationDatabase } from './database-constants.mjs';

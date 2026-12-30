@@ -1,4 +1,4 @@
-// secrets.mts - HFS_PLAINTEXT_SECRET (R06): secrets exist only as `.starcistacks/<env>/<stack>/secrets/<slug>.enc` sops envelopes.
+// secrets.mts - HFS_PLAINTEXT_SECRET (`plaintext-secret`): secrets exist only as `.starcistacks/<env>/<stack>/secrets/<slug>.enc` sops envelopes.
 // It judges the tracked tree with the one list of secret shapes the push scan refuses (scripts/lib/secret-patterns.mts):
 //   - a tracked file that is a secret by being (an env file, a key file, a credentials file, a plaintext member of a
 //     secrets directory), and every path a forbidden `external` slot names HFS_PLAINTEXT_SECRET for (the slot manifest);
@@ -40,7 +40,7 @@ function cacheRecordFindings(file: string, text: string) {
 }
 
 /**
- * The findings of R06 for one tracked file that no forbidden slot claims: a secret by being (an env file, a key file), an `.enc` that is
+ * The findings of `plaintext-secret` for one tracked file that no forbidden slot claims: a secret by being (an env file, a key file), an `.enc` that is
  * no sops envelope, or a line that matches a secret pattern. `text` is the file's text, or null when it cannot be read (binary, too
  * large, absent). The whole-tree check reads the work tree and the commit hook (`starci app check --staged`) reads the staged blob: one judgement.
  */
@@ -63,7 +63,7 @@ export function secretFileFindings({ file, text, manifestText }: { file: string;
 /** The application-stacks manifest beside a README (the one other file a README's secret findings read), in the README's own scope; null for any other file. */
 export const readmeManifestOf = (file: string): string[] | null => (/(?:^|\/)README\.md$/.test(file) ? [path.posix.join(path.posix.dirname(file), '.starcistacks/application-stacks.yaml')] : null);
 
-/** The findings of R06 over `files` (tracked paths) of `repoRoot`; `resolver` names the slots. */
+/** The findings of `plaintext-secret` over `files` (tracked paths) of `repoRoot`; `resolver` names the slots. */
 export function secretFindings({ repoRoot, files, resolver }: { repoRoot: string; files: string[]; resolver: Resolver }) {
   const findings = [];
   for (const file of files) {

@@ -1,4 +1,4 @@
-// contract.mts - HFS_CONTRACT_SNAPSHOT_DRIFT (R23): the back end commits its contract.
+// contract.mts - HFS_CONTRACT_SNAPSHOT_DRIFT (`contract-snapshot-drift`): the back end commits its contract.
 //   a be side with a GraphQL transport commits `contracts/<app>/schema.graphql` for each api app, and an api app with an operation table
 //   commits `contracts/<app>/openapi.json`; an api app whose hfs.json entry declares `contract: "rest"` commits `contracts/<app>/openapi.json`,
 //   the OpenAPI 3 document of its controllers, and no schema.graphql. The fe side of the same app reads those snapshots where they are (`be/contracts/`, the one
@@ -232,7 +232,7 @@ function contractHash(file: string) {
   try { return createHash('sha256').update(fs.readFileSync(file, 'utf8').replaceAll('\r\n', '\n')).digest('hex'); } catch { return null; }
 }
 
-/** The findings of R23 for the be side at `repoRoot` (a side of another profile has none). */
+/** The findings of `contract-snapshot-drift` for the be side at `repoRoot` (a side of another profile has none). */
 export function contractFindings({ repoRoot, files, repo, resolver }: { repoRoot: string; files: string[]; repo: Repo; resolver: Resolver }) {
   const findings: Finding[] = [];
   if (repo.profile !== 'be') return findings;
@@ -290,7 +290,7 @@ function artifactFindings({ repoRoot, tracked, scratch, app, artifact, what, emi
 }
 
 /**
- * R23, full pass: each committed `contracts/<app>/schema.graphql` and `contracts/<app>/openapi.json` equals what `emit` writes for
+ * `contract-snapshot-drift`, full pass: each committed `contracts/<app>/schema.graphql` and `contracts/<app>/openapi.json` equals what `emit` writes for
  * the app now. `emit({ repoRoot, declaration, outDir })` is `emitContracts` of packages/hfs/emit and answers `{ written, skipped }`;
  * it is injected because the runtime scripts do not import the hfs package. Every api app is emitted on its own into a temp
  * directory, so one app that cannot emit does not hide the others; an uncommitted emitted snapshot is a finding here too. Answers

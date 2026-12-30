@@ -35,7 +35,7 @@ const wordsOf = (text: string): string[] => text.toLowerCase().match(/[a-z0-9][a
 /** Whether two truths can say one thing twice: two families of the Grammar never do, each answers for itself. */
 const meet = (left: Truth, right: Truth): boolean => left.family === undefined || right.family === undefined || left.family === right.family
 
-const NAME = /^(?:[a-z0-9]+(?:[.-][a-z0-9]+)*|R\d+|DNA(?:-[A-Z0-9]+)+)$/
+const NAME = /^(?:[a-z0-9]+(?:[.-][a-z0-9]+)*|DNA(?:-[A-Z0-9]+)+)$/
 
 /** An article makes a name a sentence, and a path is read at once. */
 const ARTICLE = /(?:^|[.-])(?:a|an|the)(?=[.-]|$)/
@@ -134,7 +134,7 @@ const DOMAIN_NAMES = DOMAINS.join("|")
 const OWN = "(?<![\\w-]|[^.]/|(?<!\\.)\\./)"
 /** A path that names a truth, a folder of truths, a flow or another file of contexts/, in backticks or with `contexts/` before it. A whole name of it may be left to the task, `<family>`; `release/candidate-<version>` is a branch, and a hook is named with its `.yaml`, since `hooks/` is a folder of a front end too. */
 const NAMED = new RegExp(`\`((?:${DOMAIN_NAMES}|flows)(?:/(?:<[\\w-]+>|[\\w.-]+))+(?::[\\w-]+)?|hooks/[\\w-]+\\.yaml)\`|${OWN}contexts/([\\w./-]*[\\w-])`, "g")
-const PRINTED_NAME = /^(?:DNA(?:-[A-Z0-9]+)+|R\d+)$/
+const PRINTED_NAME = /^(?:DNA(?:-[A-Z0-9]+)+|R\d+|hfs\/rule\/[\w.-]+\/[\w.-]+)$/
 
 /** Every name `NAMED` finds in a text, once. */
 const namedIn = (text: string): string[] => [...new Set([...text.matchAll(NAMED)].flatMap((match) => match[1] ?? match[2] ?? []))]

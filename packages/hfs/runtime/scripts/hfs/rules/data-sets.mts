@@ -1,6 +1,6 @@
-// data-sets.mts - R427: every copy is written through a driver (contexts/project/data/data-block.yaml), over `data.sets[]` of
+// data-sets.mts - `data-set-invalid`: every copy is written through a driver (contexts/project/data/data-block.yaml), over `data.sets[]` of
 // .starcistacks/application-stacks.yaml:
-//   DATA_SET_INVALID    the code of R427 but DATA_COPY_NAME; its message names which of these it is:
+//   DATA_SET_INVALID    the code of `data-set-invalid` but DATA_COPY_NAME; its message names which of these it is:
 //     - a set with no id (or a twin), a purpose outside {seed-standard, seed-backup}, no or an unknown store, no or an
 //       unknown environment (stores name declared stores, environments name declared environments);
 //     - a set with no destination, a driver outside {git, s3}, or a git destination without a repository;
@@ -141,7 +141,7 @@ export function backupLoadedFindings(all: readonly string[], source: (file: stri
   return findings;
 }
 
-/** Findings of R427 at the app root of an app. */
+/** Findings of `data-set-invalid` at the app root of an app. */
 export function dataSetsFindings({ repoRoot, repo, isRoot, all = [] }: { repoRoot: string; repo: Repo; isRoot: boolean; all?: string[] }): Finding[] {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   const stack = findStackDeclaration(repoRoot);

@@ -11,4 +11,4 @@ rows:
       may use
   - { when: "`z.any()`, `z.unknown()`, `z.json()`", then: never }
 why: One schema is reader and type at once, and a collection without a bound can bring the service down.
-held: [ "schema-place: R304", "schema-file-values-only: R304", "schema-bounded: R305" ]
+held: [ "schema-place: `be-schema-place`", "schema-file-values-only: `be-schema-place`", "schema-bounded: `be-schema-bounded`" ]

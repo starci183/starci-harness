@@ -1,4 +1,4 @@
-/** A dev object store publishes its S3 API port only, never its admin console (contexts/project/ingress/object-store-route.yaml, R428). */
+/** A dev object store publishes its S3 API port only, never its admin console (contexts/project/ingress/object-store-route.yaml, `storage-public-route-console`). */
 // proves: STORAGE_PUBLIC_ROUTE_CONSOLE
 // proves: STORAGE_PUBLIC_ROUTE_CONSOLE
 import test from 'node:test';
@@ -37,7 +37,7 @@ test('a route to the admin console is STORAGE_PUBLIC_ROUTE_CONSOLE', () => {
   assert.deepEqual(found, ['STORAGE_PUBLIC_ROUTE_CONSOLE']);
 });
 
-test('local.tunnel and the service fields are judged by the one normaliser (R340): a loopback host, an unknown port, a twin host, a console outside an object store', () => {
+test('local.tunnel and the service fields are judged by the one normaliser (`fe-raised-surface-in-surface`): a loopback host, an unknown port, a twin host, a console outside an object store', () => {
   const problems = (mutate: (block: Json) => void): string[] => { const block = local(); mutate(block); return normalizeLocal(block, { project: 'demo', env: 'dev' }).problems.map((problem) => problem.at); };
   assert.deepEqual(problems(() => undefined), []);
   assert.deepEqual(problems((block) => { block.tunnel.routes[0].host = '127.0.0.1'; }), ['tunnel.routes[0].host']);

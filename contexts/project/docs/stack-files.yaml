@@ -4,5 +4,5 @@ rows:
   - { when: "`docusaurus` (Docusaurus 3)", then: "declares `@docusaurus/core`, never `nextra` or `nextra-theme-docs`; tracks `package.json`, `package-lock.json`, `docusaurus.config.*`; pages in `docs/` and `i18n/en/docusaurus-plugin-content-docs/current/`; `build/`, `.docusaurus/` untracked" }
   - { when: "a package of the wrong stack, or one of its own missing", then: "`HFS_DOCS_SITE_STACK`" }
   - { when: "a required file is missing, or a page folder holds nothing for a locale", then: "`HFS_DOCS_SITE_FILE_MISSING`" }
-held: [R452]
+held: [hfs/rule/repo/docs-site-undeclared]
 paths: ["<app>/docs/**"]

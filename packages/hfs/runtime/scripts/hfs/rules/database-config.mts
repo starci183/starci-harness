@@ -1,4 +1,4 @@
-// database-config.mts - the database content checks of db/ and seeds/ (R259: extensions, custody SQL, seed data). It starts no
+// database-config.mts - the database content checks of db/ and seeds/ (`db-extension-allowed`: extensions, custody SQL, seed data). It starts no
 // database and no Docker process.
 import { found, readJson, readText } from './read.mjs';
 import { databasesOf } from '../databases.mjs';
@@ -124,7 +124,7 @@ function seedPiiFindings(repoRoot: string, seeds: Parsed) {
   return findings;
 }
 
-/** R259 config/content checks, synchronously judged at the app root. */
+/** `db-extension-allowed` config/content checks, synchronously judged at the app root. */
 export function databaseConfigFindings({ repoRoot, files = [], all = files, repo = {}, manifest, isRoot, inScope = () => true }: { repoRoot: string; files?: string[]; all?: string[]; repo?: Repo; manifest?: Parsed; isRoot: boolean; inScope?: (file: string) => boolean }) {
   if (isRoot === false || ['be', 'fe'].some((value) => value === repo.profile)) return [];
   const parameters = dbParameters(manifest);

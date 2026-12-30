@@ -5,4 +5,4 @@ rows:
   - { when: a pure decision or a pure change of shape, then: "`<name>.policy.ts`, `<name>.mapper.ts`" }
   - { when: "its errors, texts and tables", then: "`errors/`, `messages/`, `persistence/`" }
   - { when: its entry, then: "`index.ts` and its module files" }
-held: [ "slot-undeclared: R01", "import-owner-entry: R30" ]
+held: [ "slot-undeclared: `slot-undeclared`", "import-owner-entry: `be-public-surface`" ]

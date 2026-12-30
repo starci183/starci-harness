@@ -8,5 +8,5 @@ rows:
   - { when: a form hook, then: "`hooks/rhf/use<X>Form.ts`" }
   - { when: "a guest read for a head or preview image", then: "`hooks/<domain>/<name>.server.ts`, camelCase, never named like a hook, exporting `read<Name>`" }
 why: The name says whether a file is an operation, a cache owner or a form, and which operation a hook wraps.
-held: ["hooks-folder-holds-hooks-only: R56", "swr-only-in-family: R285", "operations-only-in-swr-hooks: R285",
+held: ["hooks-folder-holds-hooks-only: `fe-hooks-are-hooks`", "swr-only-in-family: `fe-swr-outside-family`", "operations-only-in-swr-hooks: `fe-swr-outside-family`",
   "review: the operation and key names"]

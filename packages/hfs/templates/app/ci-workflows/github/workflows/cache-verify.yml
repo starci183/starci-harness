@@ -37,7 +37,7 @@ jobs:
 {{ciVerifyShards}}
     steps:
 {{> app/ci-workflows/install-steps.yml}}
-      # The hfs shard checks the distribution files present in this checkout (R453).
+      # The hfs shard checks the distribution files present in this checkout (`dist-check-failed`).
       - uses: {{ciSetupHelm}}
         if: ${{ matrix.args == '--gate hfs' && hashFiles('charts/*/Chart.yaml') != '' }}
         with:

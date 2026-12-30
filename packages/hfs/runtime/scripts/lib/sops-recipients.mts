@@ -30,7 +30,7 @@ export interface AppRecipients { ci: string | null }
 /** The recipient policy. */
 export interface RecipientPolicy {
   harness: string;
-  /** Whether R451 blocks (error) or only warns; a server's own `enforce` overrides it for its environments. */
+  /** Whether `sops-recipients` blocks (error) or only warns; a server's own `enforce` overrides it for its environments. */
   enforce: boolean;
   servers: Record<string, ServerRecipients>;
   /** Per app (its hfs.json `project`): its own CI recipient. */
@@ -109,7 +109,7 @@ export function recipientKind(policy: RecipientPolicy, recipient: string): Recip
   return { kind: 'app-only' };
 }
 
-/** Whether R451 blocks for an environment deploying to `server` (null: dev, a catch-all, or no known server): the server's own switch, else the global one. */
+/** Whether `sops-recipients` blocks for an environment deploying to `server` (null: dev, a catch-all, or no known server): the server's own switch, else the global one. */
 export const enforcedFor = (policy: RecipientPolicy, server: string | null): boolean => (server === null ? null : policy.servers[server]?.enforce ?? null) ?? policy.enforce;
 
 /** The set an environment must hold: the recipients resolved so far, and why any token could not be resolved (public facts only). */

@@ -6,4 +6,4 @@ rows:
   - { when: a pure helper with an owner, then: "`code/be/function/helper`" }
   - { when: a pure helper without an owner, then: "`platform/primitives`" }
 why: A folder that catches everything hides who owns what.
-held: [ "slot-undeclared: R01" ]
+held: [ "slot-undeclared: `slot-undeclared`" ]

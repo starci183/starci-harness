@@ -25,11 +25,11 @@ grant select, insert on table public.inbox to @@appRole@@;
 -- once to its topic, the event name, in the publisher's own transaction, and pgmq copies it into every consumer queue bound to that
 -- name, so a rolled-back change sends nothing and no relay runs. A reactor's migration declares its consumer: pgmq.create of
 -- '<topic>__<consumer>' and of its dead-letter queue '<topic>__<consumer>__dead', then pgmq.bind_topic('<topic>', '<topic>__<consumer>')
--- (R258). Each consumer reads its own queue with a visibility timeout, archives a handled message, and moves one past its
+-- (`db-pgmq-declared`). Each consumer reads its own queue with a visibility timeout, archives a handled message, and moves one past its
 -- maxDeliveries to its dead-letter queue.
 create extension if not exists pgmq;
 
--- The claim of one delivery and the bus operations, called through callDbFunction of platform/database (R334). The bus functions are
+-- The claim of one delivery and the bus operations, called through callDbFunction of platform/database (`be-persistence-no-raw-sql`). The bus functions are
 -- security definer over pgmq, so the application role holds no grant on the pgmq schema; a read names only a queue bound to a topic.
 create function public.inbox_claim_event(p_source text, p_event_id text)
 returns table (event_id text)

@@ -1,4 +1,4 @@
-// R401 BE_DI_RING: a provider ring is found before Nest is asked to build it. Nest 11 names a ring of two providers
+// `be-di-ring` BE_DI_RING: a provider ring is found before Nest is asked to build it. Nest 11 names a ring of two providers
 // (CircularDependencyException) but waits forever on a ring of three or more, so an app that holds one hangs at boot with no error.
 // The wiring proof's worker (app-wiring.mts) registers the real composition root with Nest's own DependenciesScanner, which records the
 // module graph and instantiates nothing, and this module walks what it recorded: every provider's construction edges, resolved to the
@@ -8,7 +8,7 @@
 // A construction edge is what Nest awaits before it constructs a provider: a constructor parameter (`design:paramtypes`, overridden by
 // `@Inject`), an `@Inject` property, an entry of a `useFactory` `inject` list, and the one target of a `useExisting` alias. An `@Optional`
 // dependency is an edge when it resolves (Nest awaits it then) and none when it does not. A `forwardRef` dependency is no edge: Nest
-// defers it, and resolves a ring it closes whatever the ring's length, through a class, a `useExisting` alias or a factory; R85
+// defers it, and resolves a ring it closes whatever the ring's length, through a class, a `useExisting` alias or a factory; `be-raw-inject`
 // (`no-forward-ref`) refuses forwardRef in product code, so such a ring is that rule's finding, never this one. A self edge is
 // Nest's own refusal (UnknownDependenciesException) and no ring.
 import path from 'node:path';

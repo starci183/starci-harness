@@ -7,5 +7,5 @@ do:
   - "Run the `mode: always` seed commands (a migration runner idempotent by its own ledger), then start and wait for each `after: migrate` service."
   - "Apply the seed levels with their receipts, then the other declared seed commands once per set of volumes."
   - "Start the native processes, wait for readiness, print the origins."
-held: [R372]
+held: [hfs/rule/stack/stacks-local-config-invalid]
 see: [project/data/seed-levels, media/statics/init-load]

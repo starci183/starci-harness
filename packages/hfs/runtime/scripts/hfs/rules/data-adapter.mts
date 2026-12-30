@@ -1,16 +1,16 @@
-// data-adapter.mts - R434: a seed-standard that keeps its authored material in raw/ and an adapter/ is, byte for byte, what the adapter writes
+// data-adapter.mts - `data-adapter-drift`: a seed-standard that keeps its authored material in raw/ and an adapter/ is, byte for byte, what the adapter writes
 // from raw/ (contexts/project/data/raw-adapter.yaml). One format for every project: the
 // committed output stays manifest.json, data/, blobs/ and index/; raw/ is what people author, adapter/ converts it through the git driver of
 // @starci/seed (renderStandard, runStandardAdapter). Judged in the copy repository's commit hook and CI (`starci app check --staged`,
 // managed/hygiene.mts) over what the index holds, and by the bring-up's seed step over a pinned commit (stack/standard-gate.mts):
-//   HFS_DATA_ADAPTER_DRIFT  the one code of R434; its message names which of these it is:
+//   HFS_DATA_ADAPTER_DRIFT  the one code of `data-adapter-drift`; its message names which of these it is:
 //     - the adapter did not run, two runs over the same raw/ differ (a non-deterministic adapter), or its output and
 //       the committed manifest.json, data/, blobs/ or index/ differ: a hand edit of data/ in an adapter repository,
 //       or a raw/ change committed without re-running the adapter;
 //     - an adapter repository lacks what runs the drift check: its entry adapter/main.ts and adapter/package.json,
 //       the commit hook .githooks/pre-commit and the CI workflow .github/workflows/seed-standard.yml, each of the
 //       last two running `starci app check --staged` (`starci app data-standard init` writes all four).
-// The sealing, size and manifest judgements of R400 (data-copies.mts) cover raw/ too. Findings name files, never a value.
+// The sealing, size and manifest judgements of `data-in-code` (data-copies.mts) cover raw/ too. Findings name files, never a value.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -63,7 +63,7 @@ export function adapterGuardFindings({ files, read }: { files: readonly string[]
   return findings;
 }
 
-const drift = (file: string, message: string): Finding => found('HFS_DATA_ADAPTER_DRIFT', file, `${message} (R434, contexts/project/data/adapter-guard.yaml)`);
+const drift = (file: string, message: string): Finding => found('HFS_DATA_ADAPTER_DRIFT', file, `${message} (\`data-adapter-drift\`, contexts/project/data/adapter-guard.yaml)`);
 
 /**
  * HFS_DATA_ADAPTER_DRIFT from two runs of the adapter over the same raw/ and the committed outputs (`committed`: output file -> blob id).

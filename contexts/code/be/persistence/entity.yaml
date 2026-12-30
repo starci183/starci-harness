@@ -7,5 +7,5 @@ rows:
   - { when: "`created_at`, `updated_at` and the generated uuid `id`", then: "`code/be/persistence/base-entity`" }
   - { when: "a relation that is eager, lazy or cascades, or a decorator of GraphQL or of a validator", then: none }
 why: One owner for a table gives every change of its schema one reviewer.
-held: [ "schema-owner: R35", "require-entity-table-name: R83", "no-eager-relation: R83", "no-entity-in-contract: R37" ]
+held: [ "schema-owner: `be-schema-owner`", "require-entity-table-name: `be-unnamed-data-access`", "no-eager-relation: `be-unnamed-data-access`", "no-entity-in-contract: `be-entity-in-contract`" ]
 see: [ code/be/domain/capability, code/be/persistence/registry, code/be/migration/change ]

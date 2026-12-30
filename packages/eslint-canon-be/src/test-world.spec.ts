@@ -1,5 +1,5 @@
 /**
- * Twin tests for the `test-world` law (R47).
+ * Twin tests for the `test-world` law (`be-test-topology`).
  *
  *   node --test src/test-world.spec.ts
  */
@@ -18,7 +18,7 @@ test("the law publishes its three rules", () => {
     assert.deepEqual(Object.keys(rules).sort(), [ "tests-no-override"])
 })
 
-test("R47: nothing under src/tests overrides a provider", () => {
+test("`be-test-topology`: nothing under src/tests overrides a provider", () => {
     const moduleRef = "declare const moduleRef: { overrideProvider(token: unknown): unknown; overrideGuard(guard: unknown): unknown }\n"
     assert.doesNotThrow(() => { tester.run("tests-no-override", testsNoOverride, {
         valid: [

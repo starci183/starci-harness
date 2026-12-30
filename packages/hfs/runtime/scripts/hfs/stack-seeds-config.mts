@@ -8,7 +8,7 @@
 // runs again, `upsert` runs again when its content hash changes or when its `probe` (an app command, an argv list) exits non-zero, and
 // `always` runs on every stack up for an idempotent, cheap command. A document names a secret as `{ "secret": "seeds-<name>" }`, a sealed
 // member of the environment (`.starcistacks/<env>/<stack>/secrets/seeds-<name>.enc.yaml`) the seed step opens in memory, never a value. The same
-// normaliser serves `starci app check` (R375) and the seed step of the stack verbs, so a manifest the check passes is one the step applies.
+// normaliser serves `starci app check` (`seeds-shape`) and the seed step of the stack verbs, so a manifest the check passes is one the step applies.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';

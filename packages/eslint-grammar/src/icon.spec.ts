@@ -142,7 +142,7 @@ test("contexts/grammar/rule/icon/icon.size.yaml: the call site passes the glyph 
 })
 
 
-test(`R286: FE_ICON_INLINE_SVG requires an exported brand-mark leaf`, () => {
+test(`\`fe-copy-in-call\`: FE_ICON_INLINE_SVG requires an exported brand-mark leaf`, () => {
   const settings = { starci: { hfs: fixtureHfs(undefined) } }
   const brandLeaf = at(`${R}/leaves/AgentMark/index.tsx`)
   const svg = "<svg viewBox=\"0 0 24 24\"><path d=\"M0 0h24v24H0z\" /></svg>"

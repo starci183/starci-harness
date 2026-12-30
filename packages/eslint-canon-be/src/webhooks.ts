@@ -1,16 +1,16 @@
 /**
- * The rules that hold the webhook kind (R182 `BE_WEBHOOK_SHAPE`, R183 `BE_WEBHOOK_UNVERIFIED`).
+ * The rules that hold the webhook kind (`be-webhook-shape` `BE_WEBHOOK_SHAPE`, `be-webhook-unverified` `BE_WEBHOOK_UNVERIFIED`).
  *
  * A provider webhook (`src/features/webhooks/<provider>/transport/http/<provider>.webhook.ts`, slot `be.feature.webhooks.http`) is a signed intake door. It
  * proves the delivery came from the provider, then hands it to exactly ONE domain intake method, which records it and
  * records the inbox delivery inside its own transaction. A reactor or job consumes it and dispatches the command. The door
  * writes nothing and decides nothing:
  *
- *   - `webhook-shape` (R182): the handler of a door has no
+ *   - `webhook-shape` (`be-webhook-shape`): the handler of a door has no
  *     branch, loop or `try`, makes one domain intake call, optionally preceded by a declared domain verifier, and returns nothing or
  *     its own exported literal `PROVIDER_ACK` or the declared combined intake result. An optional signed `@Get` verifies and echoes only the domain verifier result.
  *     A single declared domain method may verify and intake internally, using per-connection secrets.
- *   - `webhook-verify-first` (R183): the first statement is the unconditional shared or declared domain proof call, so no path reaches the
+ *   - `webhook-verify-first` (`be-webhook-unverified`): the first statement is the unconditional shared or declared domain proof call, so no path reaches the
  *     intake with an unproven delivery.
  *
  * The place and the declarations of a door (one controller, its routes, what it injects, its public reason, and where signed
@@ -199,7 +199,7 @@ const propertyValue = (checker: ts.TypeChecker, expression: ts.Node | null | und
     return null
 }
 
-/** R263: the domain intake a webhook door calls only records the delivery. */
+/** `be-webhook-scope`: the domain intake a webhook door calls only records the delivery. */
 export const webhookScope: RuleModule = {
     meta: {
         type: "problem",

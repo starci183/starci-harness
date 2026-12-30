@@ -6,7 +6,7 @@ import type { MachineKit } from './machine-ast.mjs';
  * The compositions an app may boot, read from its one boot. `NestFactory.create(AppModule.start(chosen))` loads exactly one
  * root module; where the expression that builds it branches (`if (chosen.role === 'worker') return {...}`), each branch is the
  * whole module graph of a process of its own, and no process ever loads two of them. What a module list says "once" about is
- * one such composition (R45 `register-once`).
+ * one such composition (`be-module-shape` `register-once`).
  *
  * The reading claims a second composition only where the code proves it, else there is one, the whole root:
  *   - the app calls `NestFactory.create*` at one place that runs once: in no loop, and in no function that is handed on or

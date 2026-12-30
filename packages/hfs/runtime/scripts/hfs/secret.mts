@@ -5,7 +5,7 @@
 // (the whole stdin for one key), or --generate (scripts/hfs/secret-prompt.mts).
 // Every verb runs at the app root or --cwd. Exit 0 done, 2 refusal; --reveal is the only plaintext stdout path.
 // unset, rename and remove edit one sealed member and are dry runs until --execute (scripts/hfs/secret-edit.mts); so is recipients --add/--remove.
-// verify decrypts each member in memory and names only keys and violated shapes, never a value (R249).
+// verify decrypts each member in memory and names only keys and violated shapes, never a value (`env-value-shape`).
 // `--ext <target>` (set, unset, list) seals into a secret target the project's ext/manifest.json declares instead of a member of the stack (scripts/hfs/secret-ext.mts).
 // server-key makes the deploy server's own age identity on the server and seals the environment to it (stack/server-key.mts).
 import fs from "node:fs";

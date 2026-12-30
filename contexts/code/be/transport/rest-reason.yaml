@@ -9,5 +9,5 @@ rows:
   - when: bytes, a redirect, a stream (`@Sse` in a realtime channel) or a declared table of operations
     then: the method itself shows it
   - { when: anything else, then: "never: it is a read that belongs in the schema the client already uses" }
-held: [ "rest-door-needs-a-reason: R278", "rest-route-declared: R278" ]
+held: [ "rest-door-needs-a-reason: `be-rest-door-evidence`", "rest-route-declared: `be-rest-door-evidence`" ]
 see: [ code/be/api-auth/input, code/be/realtime/channel, code/be/api/operations ]

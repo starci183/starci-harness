@@ -1,5 +1,5 @@
 /**
- * Twin tests for the transport law (R88 `BE_TRANSPORT_SHAPE`).
+ * Twin tests for the transport law (`be-transport-shape` `BE_TRANSPORT_SHAPE`).
  *
  *   node --test src/transport.spec.ts
  *

@@ -28,7 +28,7 @@ data:
           reason: "select popover binds Grammar overlay corner role and surface elevation"
         - kind: style
           target: "Select.Trigger:block-size"
-          rule: R320
+          rule: fe-control-height
           reason: "a single-line field is as tall as an md control"
         - kind: style
           target: "Select.Trigger:radius"

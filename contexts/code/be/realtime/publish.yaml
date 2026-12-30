@@ -4,5 +4,5 @@ rows:
   - { when: the hub is Postgres, then: inside its transaction (`within`) }
   - { when: the hub is Redis or memory, then: after the transaction resolved }
 why: A frame sent before the commit can announce a change that is rolled back.
-held: [ review, "infra-import-owner: R90" ]
+held: [ review, "infra-import-owner: `be-infra-owner`" ]
 see: [ code/be/realtime/hub ]

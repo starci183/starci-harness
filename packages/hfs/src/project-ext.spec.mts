@@ -2,8 +2,8 @@
 // proves: HFS_EXT_INVALID
 // proves: HFS_EXT_API_MISMATCH
 // proves: HFS_EXT_API_MISMATCH
-// The project extension folder (contexts/lane/lint/own-rules.yaml, R381): a project adds its own laws in ext/ at the app root, declared in ext/manifest.json. The app
-// check runs its machine rules under the rules' own codes (its project checks are R402, project-checks.spec.mts), the canon factories load its ESLint rules, and an extension that
+// The project extension folder (contexts/lane/lint/own-rules.yaml, `ext-invalid`): a project adds its own laws in ext/ at the app root, declared in ext/manifest.json. The app
+// check runs its machine rules under the rules' own codes (its project checks are `project-check-failed`, project-checks.spec.mts), the canon factories load its ESLint rules, and an extension that
 // tries to do anything but add a rule, declares what is not there or targets another API version lends nothing while the check is red.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
@@ -56,7 +56,7 @@ test('a sound extension lends its rules: the machine rule judges the tracked fil
     ['ACME-PROP-1', 'ACME_PROP_ESCAPE', 'warning', false, 'no-children-prop'],
     ['ACME-SHAPE-2', 'ACME_SHAPE_OTHER', 'warning', true, null],
   ]);
-  assert.deepEqual(ext.checks, [GENERATED], 'the project checks the manifest declares, for the checks step (R402)');
+  assert.deepEqual(ext.checks, [GENERATED], 'the project checks the manifest declares, for the checks step (`project-check-failed`)');
   // be/src/main.ts has no schema either, and the rule never sees it: its reach is its declared paths
   assert.deepEqual(projectExtFindings({ repoRoot: root, files: tracked, reserved: reservedCodes(), read: read(root) }), [
     { code: 'ACME_SHAPE_INCOMPLETE', level: 'error', path: 'packages/ui/src/card.ts', line: 1, message: 'packages/ui/src/card.ts has no schema (ACME-SHAPE-1, ext/docs/ACME-SHAPE-1.md)' },
@@ -152,8 +152,8 @@ test(`${PROJECT_EXT_INVALID}: an extension only adds; a rule that turns off, ove
     assert.ok(findings.length > 0 && findings.every((finding) => finding.code === PROJECT_EXT_INVALID && finding.level === 'error' && finding.path === 'ext/manifest.json'), 'the refusal is red whatever the path scope');
     assert.throws(() => extEslintConfigs(path.join(root, 'fe'), 'fe'), /HFS_EXT_INVALID: ext\/manifest\.json /u, 'a lint run never guesses');
   };
-  refused([{ ...SHAPE, off: ['R26'] }], /rule 0 has off: an extension only adds rules, it never turns one off, overrides or lowers it/u);
-  refused([{ ...SHAPE, overrides: { R26: 'warn' } }], /has overrides/u);
+  refused([{ ...SHAPE, off: ['be-tier-direction'] }], /rule 0 has off: an extension only adds rules, it never turns one off, overrides or lowers it/u);
+  refused([{ ...SHAPE, overrides: { 'be-tier-direction': 'warn' } }], /has overrides/u);
   refused([{ ...SHAPE, severity: 'off' }], /severity must be error or warning/u);
   refused([{ ...SHAPE, code: 'HFS_EXT_INVALID' }], /HFS_EXT_INVALID is a code the harness reports/u);
   refused([SHAPE, { ...OTHER, id: 'ACME-SHAPE-1' }], /ACME-SHAPE-1: the id is declared twice/u);
@@ -166,7 +166,7 @@ test(`${PROJECT_EXT_INVALID}: an extension only adds; a rule that turns off, ove
   refused([{ ...SHAPE, hfs: undefined }], /exactly one engine/u);
   refused([{ ...PROP, lint: { tool: 'stylelint', file: 'no-children-prop.mts' } }], /lint\.tool must be eslint/u);
   refused([{ ...SHAPE, hfs: undefined, check: { command: ['node', 'ext/checks/generate.mts'] } }], /rule 0 has check: an extension only adds rules/u);
-  refused([SHAPE], /has disable: an extension holds only schema, api, rules, checks, packages, secretTargets/u, { manifest: { schema: 'starci/project-ext', api: PROJECT_EXT_API, rules: [SHAPE], disable: ['R26'] } });
+  refused([SHAPE], /has disable: an extension holds only schema, api, rules, checks, packages, secretTargets/u, { manifest: { schema: 'starci/project-ext', api: PROJECT_EXT_API, rules: [SHAPE], disable: ['be-tier-direction'] } });
   refused([], /is not a starci\/project-ext manifest/u, { manifest: { schema: 'starci/rule-pack', api: PROJECT_EXT_API, rules: [SHAPE] } });
   refused([], /cannot be read as JSON/u, { manifest: '{ not json' });
   refused([], /declares no rule, no check, no package and no secret target/u, { manifest: { schema: 'starci/project-ext', api: PROJECT_EXT_API, rules: [] } });

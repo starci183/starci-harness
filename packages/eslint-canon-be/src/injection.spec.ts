@@ -1,5 +1,5 @@
 /**
- * Twin tests for the injection rules (R85).
+ * Twin tests for the injection rules (`be-raw-inject`).
  *
  *   node --test src/injection.spec.ts
  *

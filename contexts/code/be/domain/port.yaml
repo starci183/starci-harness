@@ -8,5 +8,5 @@ rows:
     then: "the port; the class that answers fits its shape and imports nothing of the asker, since a type closes a cycle too"
   - { when: an app composes the capability without an answer, then: "a class of the asker that answers empty, never a missing provider" }
 why: The asker owns the question, and only the app knows both sides.
-held: [ "owner-cycle: R27", "tier-direction: R26", "injector-only: R85", "di-ring: R401" ]
+held: [ "owner-cycle: `arch-owner-cycle`", "tier-direction: `be-tier-direction`", "injector-only: `be-raw-inject`", "di-ring: `be-di-ring`" ]
 see: [ code/be/architecture/tiers, code/be/injection/ring, code/be/projections/read-model ]

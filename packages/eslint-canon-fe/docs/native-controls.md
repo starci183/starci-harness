@@ -1,6 +1,6 @@
 # No native form controls
 
-Law module: `native-controls.mjs`. Catalogue: R62 FE_NATIVE_FORM_CONTROL.
+Law module: `native-controls.mjs`. Catalogue: `fe-native-form-control` FE_NATIVE_FORM_CONTROL.
 
 `<select>`, `<input>`, `<textarea>` and `<button>` are rendered by the grammar in product source, at every tier. If the grammar lacks the control, add it to the grammar.
 

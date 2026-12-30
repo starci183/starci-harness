@@ -4,5 +4,5 @@ answer: "Only `<db>_owner`, and nobody signs in as it: only definer functions an
 rows:
   - { when: "`<db>_readonly`", then: sees no row until the migration that makes the table writes it a read policy }
 why: Under an owner without that right a definer function would see no row.
-held: [ "db-rls: R214", "db-app-role: R255" ]
+held: [ "db-rls: `db-rls-required`", "db-app-role: `db-app-role`" ]
 see: [ code/be/migration/policy ]

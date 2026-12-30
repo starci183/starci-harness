@@ -9,4 +9,4 @@ rows:
   - { when: a module, then: "it points to modules, acyclically" }
   - { when: a reusable unit needs product state, then: "hand it the resolved values, or move the orchestration up to the block" }
 why: A one-way graph lets each unit be read alone, and a cycle makes two owners one.
-held: ["tier-direction: R26", "owner-cycle: R27", "owner-export-bypass: R30"]
+held: ["tier-direction: `be-tier-direction`", "owner-cycle: `arch-owner-cycle`", "owner-export-bypass: `be-public-surface`"]

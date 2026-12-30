@@ -1,4 +1,4 @@
-// The bus package (R90 BE_INFRA_OWNER): @starci/bus is owned by platform/event-bus alone,
+// The bus package (`be-infra-owner` BE_INFRA_OWNER): @starci/bus is owned by platform/event-bus alone,
 // eventemitter2 and nats are owned by nobody, and the stack pins @starci/bus at its own package version.
 import test from 'node:test';
 import assert from 'node:assert/strict';

@@ -1,4 +1,4 @@
-// cli.mts - the command lines of a back end: its one ops cli (R147 BE_CLI_REQUIRED) and its client clis (R397 BE_CLI_CLIENT).
+// cli.mts - the command lines of a back end: its one ops cli (`be-cli-required` BE_CLI_REQUIRED) and its client clis (`be-cli-client` BE_CLI_CLIENT).
 //   BE_CLI_REQUIRED       a back end that declares a connection (it has migrations to run) or tracks an ops command (src/features/cli/)
 //                         declares exactly one app of kind cli, named cli (be/apps/cli), and tracks its image be/apps/cli/Dockerfile:
 //                         one image, run as `cli <group> <command>`. An app of kind cli with another name, or a second one, is refused.
@@ -12,7 +12,7 @@
 //                         into dist/bundle/<bin>.cjs, the bin points there, files hold dist/bundle, prepack is `node bundle.mts` and
 //                         the manifest lists no runtime dependency (the bundle carries them); bundle.mts with no declared bundle is refused.
 // Where a command is declared and that every command has its unit spec beside it are eslint-be's (cli-command-shape, and
-// unit-test-colocated over ruleParams.be.unitRoles); what a client cli may import is eslint-be's cli-client-boundary (R398).
+// unit-test-colocated over ruleParams.be.unitRoles); what a client cli may import is eslint-be's cli-client-boundary (`be-cli-client-boundary`).
 // Paths are app-relative; the cli apps and the cli feature roots are read from the slot manifest through the resolver.
 import { byCodeUnit } from '../../lib/list.mjs';
 import { found, readJson } from './read.mjs';
@@ -49,7 +49,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 /** A path of package.json `files` or `bin` without its leading `./` and trailing `/`. */
 const plain = (value: unknown): string => String(value).replace(/^\.\//, '').replace(/\/+$/, '');
 
-/** R147 over the declared apps: the one ops cli, required by a connection or a tracked ops command, with its image. */
+/** `be-cli-required` over the declared apps: the one ops cli, required by a connection or a tracked ops command, with its image. */
 function opsFindings({ be, onBe, tracked, beResolver }: { be: Parsed; onBe: string[]; tracked: Set<string>; beResolver: Resolver }) {
   const commandFiles = onBe.filter((file: string) => beResolver.classifyPath(file).slot === CLI_FEATURE_SLOT);
   const findings = [];
@@ -68,7 +68,7 @@ function opsFindings({ be, onBe, tracked, beResolver }: { be: Parsed; onBe: stri
   return findings;
 }
 
-/** R397 over hfs.json: `package` and `bin` on every client cli and on no other app, each used once. */
+/** `be-cli-client` over hfs.json: `package` and `bin` on every client cli and on no other app, each used once. */
 function clientDeclarationFindings(be: Parsed) {
   const findings = [];
   const seen = new Map<string, string>();
@@ -87,7 +87,7 @@ function clientDeclarationFindings(be: Parsed) {
   return findings;
 }
 
-/** R397 over the feature roots: every client cli has its own, and every folder of be/src/features/client-cli/ is a declared client cli. */
+/** `be-cli-client` over the feature roots: every client cli has its own, and every folder of be/src/features/client-cli/ is a declared client cli. */
 function clientRootFindings({ clients, onBe, beResolver }: { clients: Parsed[]; onBe: string[]; beResolver: Resolver }) {
   const findings = [];
   const filesOf = new Map<string, string[]>();
@@ -149,7 +149,7 @@ function buildProblems(config: Record<string, unknown>): string[] {
   return bad;
 }
 
-/** R397 over be/apps/<app>/ of every client cli: its package.json and tsconfig.build.json. */
+/** `be-cli-client` over be/apps/<app>/ of every client cli: its package.json and tsconfig.build.json. */
 function clientPackageFindings({ clients, tracked, repoRoot }: { clients: Parsed[]; tracked: Set<string>; repoRoot: string | undefined }) {
   const findings = [];
   const root = repoRoot === undefined ? null : readJson(repoRoot, ROOT_MANIFEST);
@@ -178,7 +178,7 @@ function clientPackageFindings({ clients, tracked, repoRoot }: { clients: Parsed
   return findings;
 }
 
-/** The findings of R147 and R397 over the tracked paths `files` (app-relative) of the app `repo` at `repoRoot`; `resolver` is the app's. */
+/** The findings of `be-cli-required` and `be-cli-client` over the tracked paths `files` (app-relative) of the app `repo` at `repoRoot`; `resolver` is the app's. */
 export function cliFindings({ repoRoot, files, repo, resolver }: { repoRoot?: string; files: string[]; repo: Repo; resolver: Resolver }) {
   if (!repo?.sides) return [];
   const be = repo.sides.be;

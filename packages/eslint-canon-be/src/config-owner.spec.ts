@@ -1,5 +1,5 @@
 /**
- * Twin tests for the config rules (R43, R44) and the timing-safe secret comparison (R41).
+ * Twin tests for the config rules (`be-config-owner`, `be-secret-default`) and the timing-safe secret comparison (`be-default-deny`).
  *
  *   node --test src/config-owner.spec.ts
  *

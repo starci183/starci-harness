@@ -15,5 +15,5 @@ data:
         "nivoos": { "packages": [{ "name": "shop" }] }
       }
     }
-held: [R436]
+held: [hfs/rule/repo/nivoos-package-missing]
 paths: ["<app>/hfs.json"]

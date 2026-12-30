@@ -1,4 +1,4 @@
-/** Every store that must be kept has an adapter (contexts/project/data/store-adapters.yaml, R426): the data declaration's stores and derived entries against the stack's stateful components. */
+/** Every store that must be kept has an adapter (contexts/project/data/store-adapters.yaml, `data-store-invalid`): the data declaration's stores and derived entries against the stack's stateful components. */
 // proves: DATA_STORE_INVALID
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -41,7 +41,7 @@ test('the smallest example is green, and a project with no stateful component an
   assert.deepEqual(run({}), []);
 });
 
-test('the stateful definition is the one R267 uses: role, flag, database, volumes, declared backing', () => {
+test('the stateful definition is the one `stacks-release-undeclared` uses: role, flag, database, volumes, declared backing', () => {
   const doc = { components: { a: { role: 'stateful' }, b: { stateful: true }, c: { database: { provider: 'x' } }, d: { volumes: ['v:/data'] }, e: { role: 'stateless' } }, backing: { db: { provider: 'neon' } } };
   assert.deepEqual(statefulComponentsOf(doc).sort(), ['a', 'b', 'c', 'd', 'db']);
 });
@@ -137,7 +137,7 @@ test('DATA_STORE_INVALID: from is optional (a source outside the project), and a
   assert.deepEqual(run(empty), ['DATA_STORE_INVALID'], 'a from that is present but empty names no store');
 });
 
-test('R426 over a work tree: the finder reads the stack declaration and the adapter sources', (t) => {
+test('`data-store-invalid` over a work tree: the finder reads the stack declaration and the adapter sources', (t) => {
   const root = mkdtemp(t, 'hfs-data-stores-');
   const write = (file: string, text: string): void => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), text); };
   write('.starcistacks/application-stacks.yaml', [

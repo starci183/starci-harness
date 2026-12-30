@@ -1,5 +1,5 @@
 /**
- * The rules that keep input bounded (catalog R42 `BE_INPUT_BOUNDED`, BE-CONVENTION 1.7).
+ * The rules that keep input bounded (catalog `be-input-bounded` `BE_INPUT_BOUNDED`, BE-CONVENTION 1.7).
  *
  *   - `input-bounded` holds every property of an input class. An input class is one declared in a transport `dto/` folder
  *     in a file named `*.input.ts`, `*.args.ts` or `*.request.ts` (the slot decides which folder is a transport), or one

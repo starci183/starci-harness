@@ -1,5 +1,5 @@
 /**
- * Twin tests for the module-shape rules (R45).
+ * Twin tests for the module-shape rules (`be-module-shape`).
  *
  *   node --test src/module-shape.spec.ts
  *

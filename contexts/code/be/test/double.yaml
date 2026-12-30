@@ -10,11 +10,11 @@ rows:
 why: A typed double makes an old spec fail to compile, and a strict one turns an unexpected call into a failure instead of a silent `undefined`.
 held:
   [
-    "spec-infra-double-from-kit: R281",
-    "spec-typed-entity-manager: R48",
-    "no-return-only-generic: R48",
-    "spec-no-source-read: R48",
-    "no-ambient-clock: R79",
-    "no-direct-env-read: R43"
+    "spec-infra-double-from-kit: `be-spec-form-all-roles`",
+    "spec-typed-entity-manager: `be-spec-quality`",
+    "no-return-only-generic: `be-spec-quality`",
+    "spec-no-source-read: `be-spec-quality`",
+    "no-ambient-clock: `be-ambient-clock`",
+    "no-direct-env-read: `be-config-owner`"
   ]
 see: [ code/be/persistence/doubles, code/be/injection/time-and-ids ]

@@ -4,7 +4,7 @@
 // proves: DB_FOREIGN_KEY_NAME
 // proves: DB_FOREIGN_KEY_INDEX
 // proves: DB_FOREIGN_KEY_INDEX
-/** The key shape of an app table (R431): `id uuid`, `[<role>_]<referenced table singular>_id` foreign keys, an index per foreign key, and the landed backlog. */
+/** The key shape of an app table (`db-primary-key-shape`): `id uuid`, `[<role>_]<referenced table singular>_id` foreign keys, an index per foreign key, and the landed backlog. */
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';

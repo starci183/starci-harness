@@ -67,7 +67,7 @@ jobs:
             ${{ runner.os }}-node22-build-
       - run: npm ci --ignore-scripts
         if: steps.deps.outputs.cache-hit != 'true'
-      # The hfs shard checks the distribution files present in this checkout (R453).
+      # The hfs shard checks the distribution files present in this checkout (`dist-check-failed`).
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         if: ${{ matrix.args == '--gate hfs' && hashFiles('charts/*/Chart.yaml') != '' }}
         with:

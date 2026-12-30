@@ -9,5 +9,5 @@ rows:
     then: "refused, except the manifest of the workbench of an agent, `packages/<pkg>/workbench/<app>/package.json`: a front end the cli of the package
       builds, with exact versions, outside `workspaces`"
 why: Each service can be deployed alone while every rule sees all the code; an import between two apps makes them one again.
-held: [ "services-placement: R163", "service-isolation: R168", "services-stack-declaration: R165" ]
+held: [ "services-placement: `service-placement`", "service-isolation: `be-service-isolation`", "services-stack-declaration: `service-stack-declaration`" ]
 see: [ code/be/background/app-kind, code/be/event-bus/transport, code/be/database/one-schema ]

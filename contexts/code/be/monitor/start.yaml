@@ -9,5 +9,5 @@ rows:
   - { when: "a class that measures", then: "`@InjectMonitor()` of `platform/monitoring`, `injector<Monitor>(MONITOR)` over the token of the package; the decorator the package exports is refused, as every one of a library" }
   - { when: "the jobs", then: "`@starci/jobs` takes the token `JOBS_METRICS` as `host.metrics`; a queue of the app's own calls the same port. The events of `@starci/bus` go the same way: `BUS_METRICS` as `metrics`" }
 why: What each app measured by hand had its own names, so no alarm and no board fitted two apps.
-held: ["`MONITOR_CONFIG_INVALID`: the start", "third-party-import-owner: R279", "injector-only: R85", review]
+held: ["`MONITOR_CONFIG_INVALID`: the start", "third-party-import-owner: `be-third-party-owner`", "injector-only: `be-raw-inject`", review]
 see: [code/be/monitor/metric, code/be/injection/injector, code/be/infra/package-glue, code/fe/error/tracker, project/stacks/monitoring-opt-in]

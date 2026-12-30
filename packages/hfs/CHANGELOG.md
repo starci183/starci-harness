@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 6.18.131 - 2026-12-30
+
+- Changed: The rule catalog lists names in alphabetical order. Master Plan enforcement and exception citations resolve those names. Documentation checks validate rule paths and flag numeric citations.
+  App follow-up: Replace numeric HFS references with the rule name in the catalog, including Master Plan `enforcedBy` entries. Cite documentation paths as `hfs/rule/<topic>/<name>`. Use `HFS_CI_LINT_GATE_MISSING` in filters for the missing CI lint gate.
+
 ## 6.18.130 - 2026-12-30
 
 - Removed: the managed commit hook. An app has one hook, `.husky/pre-push`; an app that still holds `.husky/pre-commit` gets `HFS_MANAGED_FILE_DRIFT`, which asks for its deletion. Lint, format, secrets, bypass markers and managed files were already judged by `starci app check`. App follow-up: delete `.husky/pre-commit`, keep `prepare: husky`.

@@ -8,7 +8,7 @@ type Kit = ReturnType<typeof machineKit>;
 type ContextModel = ReturnType<typeof contextModelOf>;
 
 /**
- * R178 `context-platform-tables` (BE_CONTEXT_PLATFORM_TABLES). A platform capability the manifest lists as `perConnection` (the event-bus outbox, the inbox,
+ * `be-context-platform-tables` `context-platform-tables` (BE_CONTEXT_PLATFORM_TABLES). A platform capability the manifest lists as `perConnection` (the event-bus outbox, the inbox,
  * the job table, the rate-limit windows of http-security) keeps its tables on EVERY connection that uses it: when a call into the capability passes the entity manager of connection C
  * (an `InjectEntityManagerOf("<C>")` property, or the manager of a transaction on one), the capability's `<c>Entities` must be
  * registered on C, or the row the call writes has no table in C's database. The caller's connection is proven by the manager's origin; a call

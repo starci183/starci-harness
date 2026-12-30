@@ -1,4 +1,4 @@
-// R255-R256 inspect the final database access state: the application role (its attributes and every grant on schema auth), forced RLS, policies, views and storage prefixes.
+// `db-app-role`, `db-policy-tautology` inspect the final database access state: the application role (its attributes and every grant on schema auth), forced RLS, policies, views and storage prefixes.
 import { found } from './read.mjs';
 import { parseSql } from '../sql/pg-parse.mjs';
 import { eachInOrder } from '../../lib/in-order.mjs';
@@ -189,7 +189,7 @@ function authTargets(grant: Parsed): string[] {
 }
 
 /**
- * R255: the application role holds no privilege on schema auth, on a table or sequence in it, or by default privilege for the
+ * `db-app-role`: the application role holds no privilege on schema auth, on a table or sequence in it, or by default privilege for the
  * schema. The migrations are applied in order, so a grant that a later migration revokes (the contract step of an app that moved
  * to the identity account doors) is not held; what remains at the end is reported at the grant that left it.
  */
@@ -212,7 +212,7 @@ function authSchemaFindings(analyses: Parsed, appRole: Parsed) {
     .map((state) => note(DB_APP_ROLE, state, `${appRole} holds a grant on ${state.target}; reach accounts through the identity account doors (SECURITY DEFINER functions), never through a grant on schema ${ACCOUNT_SCHEMA}; the doors are managed templates`, { target: state.target }));
 }
 
-/** R255: a declared scope role is created NOLOGIN NOINHERIT NOBYPASSRLS without administrative attributes and is never altered to gain them; one never created in the migrations is refused. */
+/** `db-app-role`: a declared scope role is created NOLOGIN NOINHERIT NOBYPASSRLS without administrative attributes and is never altered to gain them; one never created in the migrations is refused. */
 function scopeRoleFindings(analyses: Parsed, scopeRoles: Set<string>, appRole: string) {
   const findings = [];
   const created = new Set<string>();

@@ -7,4 +7,4 @@ rows:
 - {when: 'fixed words of the frame: titles, tab labels, "Cancel", links, icon buttons', then: 'real, only inert'}
 - {when: a form control, then: 'one shape, its label a line as well'}
 - {when: 'a value, a count, a row, a chip with data, an avatar, a button labelled with a count', then: a shape}
-held: ['R367: starci-fe/no-placeholder-as-data']
+held: ['hfs/rule/fe/fe-swr-default-array: starci-fe/no-placeholder-as-data']

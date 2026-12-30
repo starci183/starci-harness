@@ -4,5 +4,5 @@ rows:
   - when: a door with `@Credential({ kind })`
     then: '`CredentialGuard` reads only the `Authorization` header; the door names its scheme with `@ApiBearerAuth("<scheme>")`'
   - { when: a client that acts for two workspaces, then: "two credentials: each carries exactly one workspace" }
-held: [ "rest-contract: R396" ]
+held: [ "rest-contract: `be-rest-operation-id`" ]
 see: [ code/be/api-auth/default-deny, code/be/api-auth/resource ]

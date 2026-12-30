@@ -12,5 +12,5 @@ rows:
 - row: content
   when: anything else, and always a command of a page or a pane
   then: leave `width` out; the label is one line and never breaks, so keep it short
-held: [R352, 'story Navigation & Data/Chat surfaces: ChatPane']
+held: [hfs/rule/fe-ui/fe-command-fills-header, 'story Navigation & Data/Chat surfaces: ChatPane']
 see: [ui/pick/talk/message-bubble.choose.suggestions]

@@ -37,7 +37,7 @@ const CONFIG = [
     "",
 ].join("\n")
 
-test(`R40 logger valid and invalid cases`, () => {
+test(`\`be-logger-required\` logger valid and invalid cases`, () => {
       const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
       const tester = ruleTester({ root: TYPED_ROOT, hfs })
       tester.run("catch-must-account", catchMustAccount, {
@@ -54,7 +54,7 @@ test(`R40 logger valid and invalid cases`, () => {
       })
   })
 
-  test(`R41 default deny valid and invalid cases`, () => {
+  test(`\`be-default-deny\` default deny valid and invalid cases`, () => {
       const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
       const tester = ruleTester({ root: TYPED_ROOT, hfs })
       tester.run("no-untyped-body", noUntypedBody, {
@@ -70,7 +70,7 @@ test(`R40 logger valid and invalid cases`, () => {
       })
   })
 
-  test(`R42 bounded input valid and invalid cases`, () => {
+  test(`\`be-input-bounded\` bounded input valid and invalid cases`, () => {
       const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
       const tester = ruleTester({ root: TYPED_ROOT, hfs })
       tester.run("input-bounded", inputBounded, {
@@ -87,7 +87,7 @@ test(`R40 logger valid and invalid cases`, () => {
       })
   })
 
-  test(`R43 config owner valid and invalid cases`, () => {
+  test(`\`be-config-owner\` config owner valid and invalid cases`, () => {
       const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
       const tester = ruleTester({ root: TYPED_ROOT, hfs })
       tester.run("config-parsed-in-main", configParsedInMain, {

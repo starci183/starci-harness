@@ -122,7 +122,7 @@ export interface HfsRuleParams {
     readonly ddlRenderers?: readonly { readonly path: string; readonly reason: string }[]
     /**
      * The receipt ports the app declares (hfs.json `sides.be.receiptPorts`): a class of the app, its method that records a delivery once, and the
-     * answer it gives a repeat; or `many: true` for a delivery of several events, whose method answers the list of the new ones (R263).
+     * answer it gives a repeat; or `many: true` for a delivery of several events, whose method answers the list of the new ones (`be-webhook-scope`).
      */
     readonly receiptPorts?: readonly HfsReceiptPort[]
 }

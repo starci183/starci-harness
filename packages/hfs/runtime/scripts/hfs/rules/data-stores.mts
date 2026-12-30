@@ -1,7 +1,7 @@
-// data-stores.mts - R426: every store that must be kept has an adapter (contexts/project/data/store-adapters.yaml), over the `data:` member
+// data-stores.mts - `data-store-invalid`: every store that must be kept has an adapter (contexts/project/data/store-adapters.yaml), over the `data:` member
 // of .starcistacks/application-stacks.yaml:
-//   DATA_STORE_INVALID  the one code of R426; its message names which of these it is:
-//     - a stateful component or declared backing (the one definition of stateful-components.mts, shared with R267) is the
+//   DATA_STORE_INVALID  the one code of `data-store-invalid`; its message names which of these it is:
+//     - a stateful component or declared backing (the one definition of stateful-components.mts, shared with `stacks-release-undeclared`) is the
 //       `component` of no store and of no `derived` entry, or a store or derived entry names a component the stack lacks;
 //     - a store with no id, an id declared twice, a kind outside the closed list (database, storage) or a level other than
 //       logical or physical;
@@ -11,7 +11,7 @@
 //       and for a store a seed-standard fills without a project `completeness` (the seed door the bring-up loader applies it through);
 //     - a `derived` entry whose `rebuild` is empty, whose component is missing or whose `from`, when present, is no declared store
 //       (`from` is optional: a source outside the project, such as an ingress's ACME certificates, names none).
-// A project with no stateful component and no `data:` member is green. R267's BACKUP_UNDECLARED (a swarm environment's backup records) is a
+// A project with no stateful component and no `data:` member is green. `stacks-release-undeclared`'s BACKUP_UNDECLARED (a swarm environment's backup records) is a
 // separate law over the same stateful definition.
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { findStackDeclaration } from '../../lib/stack-declaration.mjs';
@@ -92,7 +92,7 @@ export function dataStoreFindings(doc: Parsed, tracked: ReadonlySet<string>, sou
   return findings;
 }
 
-/** Findings of R426 at the app root of an app. */
+/** Findings of `data-store-invalid` at the app root of an app. */
 export function dataStoresFindings({ repoRoot, repo, isRoot, all = [] }: { repoRoot: string; repo: Repo; isRoot: boolean; all?: string[] }): Finding[] {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   const stack = findStackDeclaration(repoRoot);

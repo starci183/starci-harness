@@ -12,5 +12,5 @@ data: |
   const ErrorBoundary = (props: ErrorProps) => <AppErrorPage onRetry={props.reset} />
   export default ErrorBoundary
 why: Without a boundary a render error blanks the page; a boundary that writes its own markup is a second look of the same failure.
-held: ["no-null-suspense-fallback: R53", "`error-boundary-missing`: R53", "route-files-thin: R54", "route-slot-fixed-name: R91"]
+held: ["no-null-suspense-fallback: `fe-error-boundary-missing`", "`error-boundary-missing`: `fe-error-boundary-missing`", "route-files-thin: `fe-route-files-thin`", "route-slot-fixed-name: `fe-source-form`"]
 see: [code/fe/status/region, code/fe/ui/state-pages]

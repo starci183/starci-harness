@@ -160,12 +160,12 @@ test('BE_PATTERN_SPEC_MISSING: starci app check wires the proof lane', (t) => {
   }
 });
 
-test('R155 owns both proof codes: BE_PATTERN_SPEC_MISSING and the former R284 code BE_PROOF_LANE_MISSING', () => {
+test('`be-pattern-spec-missing` owns both proof codes: BE_PATTERN_SPEC_MISSING and the former R284 code BE_PROOF_LANE_MISSING', () => {
   const catalog = loadRuleCatalog();
   assert.equal(catalog.rules.find((rule) => rule.id === 'R284'), undefined);
-  assert.deepEqual(catalog.rules.filter((rule) => rule.failureCodes.includes('BE_PROOF_LANE_MISSING')).map((rule) => rule.id), ['R155']);
-  assert.deepEqual(catalog.rules.filter((rule) => rule.failureCodes.includes('BE_PATTERN_SPEC_MISSING')).map((rule) => rule.id), ['R155']);
-  assert.deepEqual(catalog.rules.find((rule) => rule.id === 'R155')?.enforcers, [
+  assert.deepEqual(catalog.rules.filter((rule) => rule.failureCodes.includes('BE_PROOF_LANE_MISSING')).map((rule) => rule.id), ['be-pattern-spec-missing']);
+  assert.deepEqual(catalog.rules.filter((rule) => rule.failureCodes.includes('BE_PATTERN_SPEC_MISSING')).map((rule) => rule.id), ['be-pattern-spec-missing']);
+  assert.deepEqual(catalog.rules.find((rule) => rule.id === 'be-pattern-spec-missing')?.enforcers, [
     { kind: 'hfs', id: 'proof-lane', at: 'scripts/hfs/rules/proof-lane.mjs', planned: false },
   ]);
 });

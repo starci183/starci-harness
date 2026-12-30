@@ -1,4 +1,4 @@
-// R395 (rules/gallery.mts, scripts/hfs/gallery.mts, scripts/hfs/gallery-explain.mts): every app source repository carries the screenshot gallery - a managed Vite app
+// `app-gallery-missing` (rules/gallery.mts, scripts/hfs/gallery.mts, scripts/hfs/gallery-explain.mts): every app source repository carries the screenshot gallery - a managed Vite app
 // at gallery/ that serves on local.basePort + 50, - and every page of it (gallery/pages/<area>/<page>/) carries a screen.yaml or explain.md
 // that says why each region is drawn that way. A scaffold writes it, `starci app check` shows an existing app its files, the dev stack starts it next to web and api, and the
 // gate names each way it can be missing and each page that is not explained.

@@ -1,6 +1,6 @@
 // log-push.mts - an app whose environment pushes its back end's logs to Loki carries the transport that does it (contexts/code/be/logging/loki.yaml,
 // contexts/machine/monitoring/log-push.yaml):
-//   BE_LOGGER_REQUIRED (R40)  an environment of `.starcistacks/application-stacks.yaml` declares `monitoring.logPush` (its services ship their
+//   BE_LOGGER_REQUIRED (`be-logger-required`)  an environment of `.starcistacks/application-stacks.yaml` declares `monitoring.logPush` (its services ship their
 //                             own lines to Loki, and the server's Alloy no longer collects their stdout), but no tracked source of the back end's
 //                             `platform/logging` imports `winston-loki`: the render hands those services LOKI_URL and nothing sends to it, so
 //                             their logs reach no store at all. Read from the tracked tree only: the declaration and the logging sources.
@@ -23,7 +23,7 @@ function pushingEnvironments(doc: Parsed): string[] {
   return Object.entries<Parsed>(environments).filter(([name, spec]) => isUnitId(name) && Array.isArray(spec?.monitoring?.logPush) && spec.monitoring.logPush.length > 0).map(([name]) => name);
 }
 
-/** R40 findings of an app root: `all` is every tracked path of the app, app-relative. */
+/** `be-logger-required` findings of an app root: `all` is every tracked path of the app, app-relative. */
 export function logPushFindings({ repoRoot, all }: { repoRoot: string; all: readonly string[] }): Finding[] {
   if (!all.includes(STACKS)) return [];
   const text = readText(repoRoot, STACKS);

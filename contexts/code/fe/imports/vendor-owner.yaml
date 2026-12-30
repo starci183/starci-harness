@@ -8,6 +8,6 @@ rows:
   - { when: "`axios`", then: "only `modules/api/rest`" }
   - { when: "`@starci/auth/client` and `@starci/auth/client/oidc`", then: "only `modules/auth`" }
 why: A vendor import elsewhere is a second owner of what the grammar or the module already owns, and the start of a local fork.
-held: ["vendor-primitive-has-named-owner: R93", "no-vendor-icon-outside-icon-leaf: R93", "fe-stack-import: R244",
-  "fetch-only-in-api-client: R50", "review: the provider-file allowance"]
+held: ["vendor-primitive-has-named-owner: `fe-vendor-boundary`", "no-vendor-icon-outside-icon-leaf: `fe-vendor-boundary`", "fe-stack-import: `fe-stack-forbidden`",
+  "fetch-only-in-api-client: `fe-transport-owner`", "review: the provider-file allowance"]
 see: [code/fe/i18n/navigation, code/fe/ui/glyphs]

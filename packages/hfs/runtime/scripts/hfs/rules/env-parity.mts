@@ -1,4 +1,4 @@
-// env-parity.mts - R248 HFS_ENV_PARITY (OPS K5/K11): the environment keys a back end reads, the
+// env-parity.mts - `env-required-unset` HFS_ENV_PARITY (OPS K5/K11): the environment keys a back end reads, the
 // keys sealed under `.starcistacks/<env>/<stack>/secrets/*.enc` and the keys the stack declares or passes are one set,
 // compared by name only (every back-end app reads its environment only through the typed
 // `EnvSource` of `<app>.env.ts` and the capability `*.config.ts` parse helpers).
@@ -425,7 +425,7 @@ function addExampleFindings(repoRoot: string, all: string[], reads: Parsed, find
   }
 }
 
-/** The findings of R248 over the tracked paths `all` of an app judged at its root scope. */
+/** The findings of `env-required-unset` over the tracked paths `all` of an app judged at its root scope. */
 export function envParityFindings({ repoRoot, all = [], isRoot }: { repoRoot: string; all?: string[]; isRoot: boolean }) {
   if (!isRoot) return [];
   const ts = typescriptFor(repoRoot);

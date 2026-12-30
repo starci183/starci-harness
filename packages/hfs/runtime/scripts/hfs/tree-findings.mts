@@ -6,7 +6,7 @@ import type { Resolver } from './slots.mjs';
 
 const CHECK_CACHE_DIR = '.starcistacks/cache';
 
-/** The tree findings of R03: empty directories, ghost siblings, untracked entries outside an ignored slot. */
+/** The tree findings of `untracked-root-entry`: empty directories, ghost siblings, untracked entries outside an ignored slot. */
 export function treeFindings({ repoRoot, resolver, tracked = [], reportedUntracked = new Set() }: { repoRoot: string; resolver: Resolver; tracked?: string[]; reportedUntracked?: Set<string> }): PathFinding[] {
   const inIgnoredSlot = (rel: string): boolean => resolver.classifyPath(`${rel}/.probe`).tracking === 'ignored';
   const findings = legacyWorkTreeFindings(repoRoot, tracked);

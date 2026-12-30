@@ -17,5 +17,5 @@ rows:
     then: "the job tries again until the object is gone, and a missing object counts as gone; after a rollback no job exists, so no row lost its object. Never a call inside
       the transaction, never one try after it whose failure is only logged"
 why: A key made from content saves space and hides that two rows share one object; the first delete then breaks a file somebody else keeps. A fresh key needs no lock.
-held: [ "no-external-call-in-transaction: R82, the call inside the transaction", "review: an integration spec with the same file sent by two people, one of them erased" ]
+held: [ "no-external-call-in-transaction: `be-transaction-external-call`, the call inside the transaction", "review: an integration spec with the same file sent by two people, one of them erased" ]
 see: [ code/be/persistence/outside-call, code/be/jobs/effect, code/be/function/race, code/be/transport/upload ]

@@ -271,7 +271,7 @@ test(`database access@a complete hardened migration has no findings`, async () =
   assert.deepEqual(await findingsFor(cleanSql), []);
 });
 
-// The catalog's proof discovery reads literal test blocks: one violating and one passing block name each R255 code.
+// The catalog's proof discovery reads literal test blocks: one violating and one passing block name each `db-app-role` code.
 test(`DB_APP_ROLE@a superuser application role is refused and a least-privilege one passes`, async () => {
   await expectCode('DB_APP_ROLE', 'create role app_be login noinherit nobypassrls superuser;', true);
   await expectCode('DB_APP_ROLE', 'create role app_be login noinherit nobypassrls nosuperuser;', false);
@@ -355,7 +355,7 @@ test('the be side takes sides.be.ddlRenderers as unique root-package paths with 
     [renderer, renderer], [{ path: renderer.path }], [{ ...renderer, extra: 1 }], 'packages/a/render.ts']) assert.equal(problems(bad).length, 1, JSON.stringify(bad));
 });
 
-test('the be side takes sides.be.receiptPorts as {class, method, repeat, reason} or {class, method, many: true, reason}, each class and method once, and no other side does (R263)', () => {
+test('the be side takes sides.be.receiptPorts as {class, method, repeat, reason} or {class, method, many: true, reason}, each class and method once, and no other side does (`be-webhook-scope`)', () => {
   const problems = (receiptPorts: unknown, side: 'be' | 'fe' = 'be') => declarationShapeProblems({ hfs: 3, kind: 'app', project: 'demo',
     sides: { be: { apps: [{ name: 'api', kind: 'api' }], ...(side === 'be' ? { receiptPorts } : {}) }, fe: { apps: [{ name: 'web', kind: 'next' }], grammar: 'core', ...(side === 'fe' ? { receiptPorts } : {}) } } }, ['be', 'fe'])
     .filter((problem: string) => problem.includes('receiptPorts'));

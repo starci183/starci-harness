@@ -6,4 +6,4 @@ rows:
   - { when: "a `matches` page with no `## Phương án đã cân nhắc` (`_CRITIQUE_MISSING`)", then: "error when `matchedAt` is at or after `2026-11-18T00:00:00+07:00`, else info; not judged in a gallery of shapes" }
   - { when: "a screen of a listed area with no entry or only `drafted`", then: "no finding: it is built like any other" }
   - { when: "any other design finding", then: "a warning in `--env local`, an error in `--env prod`" }
-held: [R395]
+held: [hfs/rule/repo/app-gallery-missing]

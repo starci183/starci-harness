@@ -1,4 +1,4 @@
-// The boundary helpers of rules/error-pages.mts that state-pages.mts (R447) reads: the closure of a boundary file and the page empty state it draws.
+// The boundary helpers of rules/error-pages.mts that state-pages.mts (`fe-state-page-not-shared`) reads: the closure of a boundary file and the page empty state it draws.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

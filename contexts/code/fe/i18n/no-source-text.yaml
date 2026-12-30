@@ -4,4 +4,4 @@ answer: >-
   messages, in any language. A connected half or page owner reads it with `t()` and passes it down resolved. There is no
   escape comment.
 why: One escape turns the rule into a convention; with none, every string is translatable and checkable.
-held: ["no-hardcoded-copy: R58", "no-copy-resolution-below-block: R58", "no-copy-in-call: R286"]
+held: ["no-hardcoded-copy: `fe-i18n-literal`", "no-copy-resolution-below-block: `fe-i18n-literal`", "no-copy-in-call: `fe-copy-in-call`"]

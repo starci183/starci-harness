@@ -1,5 +1,5 @@
 /**
- * The rule and flat-config fence that hold `lint-escape-hatch.md` (HFS R18, `HFS_INLINE_SUPPRESSION`).
+ * The rule and flat-config fence that hold `lint-escape-hatch.md` (HFS `inline-suppression`, `HFS_INLINE_SUPPRESSION`).
  *
  * NO LOCAL EXCEPTION, OF ANY SPELLING. A rule that a comment can switch off is a convention, and a
  * codebase learns which conventions are real by which ones it can suppress. The spellings this law

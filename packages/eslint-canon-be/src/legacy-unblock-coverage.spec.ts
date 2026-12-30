@@ -14,7 +14,7 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", {
   }) }, TYPED_ROOT)
   const tester = ruleTester({ root: TYPED_ROOT, hfs })
 
-  test(`R101: valid deterministic builders pass and invalid assertion imports fail`, () => {
+  test(`\`be-test-builder-arranges\`: valid deterministic builders pass and invalid assertion imports fail`, () => {
       tester.run("builder-arranges-only", builderArrangesOnly, {
           valid: [
               { filename: builder, code: 'export const arrange = () => ({ id: "order-1", createdAt: new Date("2026-01-01") })' },

@@ -1,6 +1,6 @@
 # Client boundary
 
-Law module: `client-boundary.mjs`. Catalogue: R55 FE_CLIENT_BOUNDARY.
+Law module: `client-boundary.mjs`. Catalogue: `fe-client-boundary` FE_CLIENT_BOUNDARY.
 
 Every rule below is an error in `starciFeConfig`, but `client-no-server-import` and `no-server-action`, on in `starciPlainSourceConfig` alone (in an app HFS judges it); none can be switched off or suppressed inline.
 
@@ -52,7 +52,7 @@ import useSWR from "swr"
 
 ## `starci-fe/response-cookie-attributes`
 
-A cookie written through Next's response cookies (`response.cookies.set`, `(await cookies()).set`, found by the method's declaring class `ResponseCookies` of `next`, never by a name) states `httpOnly` as a literal, carries `secure` and has `sameSite` `lax` or `strict`. The options are judged by their TYPE, so an `as const` constant and a spread of it (`{ ...SESSION_COOKIE_OPTIONS, maxAge: 0 }`) keep their literals (R107 `FE_COOKIE_ATTRIBUTES`).
+A cookie written through Next's response cookies (`response.cookies.set`, `(await cookies()).set`, found by the method's declaring class `ResponseCookies` of `next`, never by a name) states `httpOnly` as a literal, carries `secure` and has `sameSite` `lax` or `strict`. The options are judged by their TYPE, so an `as const` constant and a spread of it (`{ ...SESSION_COOKIE_OPTIONS, maxAge: 0 }`) keep their literals (`fe-cookie-attributes` `FE_COOKIE_ATTRIBUTES`).
 
 **Invalid** (`src/app/api/session/route.ts`)
 

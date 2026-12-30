@@ -1,4 +1,4 @@
-// The open path of R280's value walks (valuesOf, staticStrings and ownerProperty's owner literals), for their memo.
+// The open path of `unused-symbol`'s value walks (valuesOf, staticStrings and ownerProperty's owner literals), for their memo.
 // Each open frame has an index (its depth) and a lowlink: the lowest index a branch-local cycle check hit while the frame was open,
 // as in Tarjan's algorithm. A frame whose lowlink stays above its own index is the same under every path: a hit on a node pushed
 // after it is a cycle wholly inside its own walk, while a hit on the frame itself or on an ancestor means its leaves depend on the

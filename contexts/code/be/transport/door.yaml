@@ -16,5 +16,5 @@ data: |
       return toOptionalOrderType(result)
   }
 why: A door that reaches a service or the database passes by the failure log of the handler and the authorization of the service.
-held: [ "transport-is-thin: R88", "feature-thin: R203" ]
+held: [ "transport-is-thin: `be-transport-shape`", "feature-thin: `be-feature-thin`" ]
 see: [ code/be/error/refuse, code/be/api/handler ]

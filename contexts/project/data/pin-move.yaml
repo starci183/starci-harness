@@ -6,6 +6,6 @@ do:
 never:
   - "Edit by hand what the adapter writes."
   - "Show the content from the app's own copy of it."
-held: [R434, R435, review]
+held: [hfs/rule/repo/data-adapter-drift, hfs/rule/stack/stack-seed-standard-unreadable, review]
 paths: ["<app>/.starcistacks/application-stacks.yaml"]
 see: [project/data/seed-copies, project/data/standard-once]

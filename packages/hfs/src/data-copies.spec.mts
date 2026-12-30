@@ -1,4 +1,4 @@
-/** Data lives in git only in a seed copy repository (contexts/project/data/code-and-copies.yaml, R400): the hfs check of a code project and the commit hook's guard of a copy repository. */
+/** Data lives in git only in a seed copy repository (contexts/project/data/code-and-copies.yaml, `data-in-code`): the hfs check of a code project and the commit hook's guard of a copy repository. */
 // proves: HFS_DATA_IN_CODE
 // proves: HFS_DATA_COPY_INVALID
 import test from 'node:test';
@@ -81,7 +81,7 @@ test('HFS_DATA_IN_CODE: a package dependency, workspace, submodule or tsconfig p
   assert.deepEqual(dataDependencyFindings('README.md', 'See shop-seed-standard.\n'), [], 'prose is no dependency');
 });
 
-test('R400 the hfs check: a tracked manifest with its data tree, an envelope and a dependency are refused; a clean root is green', (t) => {
+test('`data-in-code` the hfs check: a tracked manifest with its data tree, an envelope and a dependency are refused; a clean root is green', (t) => {
   const root = mkdtemp(t, 'hfs-data-copies-');
   const write = (file: string, text: string): void => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), text); };
   write('package.json', json({ name: 'shop', devDependencies: { x: 'file:../shop-seed-standard' } }));
@@ -159,7 +159,7 @@ test('HFS_DATA_COPY_INVALID and HFS_DATA_COPY_INVALID: a data file over 4 MiB, a
   assert.deepEqual(under, [], 'negative control: 400 MiB is under the cap');
 });
 
-test('R400 the commit hook: a copy repository is judged by its index, any other repository refuses a copy document', (t) => {
+test('`data-in-code` the commit hook: a copy repository is judged by its index, any other repository refuses a copy document', (t) => {
   const gitEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
   const git = (cwd: string, ...args: string[]): void => { assert.equal(spawnSync('git', args, { cwd, env: gitEnv, windowsHide: true }).status, 0, `git ${args.join(' ')}`); };
   const repository = (files: Record<string, string>): string => {
@@ -184,7 +184,7 @@ test('R400 the commit hook: a copy repository is judged by its index, any other 
   assert.deepEqual(guard(code, ['manifest.json', 'be/x.sops.json']), ['HFS_DATA_IN_CODE manifest.json', 'HFS_DATA_IN_CODE be/x.sops.json'], 'a code project is no copy repository, whatever it tracks');
 });
 
-test('R400 over raw/ (R434): a raw/ file is sized and capped like a data file and never listed by the manifest', () => {
+test('`data-in-code` over raw/ (`data-adapter-drift`): a raw/ file is sized and capped like a data file and never listed by the manifest', () => {
   const files = { 'data/a/0.json': '{}', 'raw/a.md': '# a', 'raw/big.png': 'x' };
   const big = dataCopyFindings({ manifestText: json(standard(['data/a/0.json'])), ...reader(files, { 'raw/big.png': GIT_SHARD_BYTES + 1 }) });
   assert.deepEqual(big.map((finding) => `${finding.code} ${finding.path}`), ['HFS_DATA_COPY_INVALID raw/big.png']);

@@ -2,4 +2,4 @@ ask: What does the storage service of a Swarm stack declare?
 answer: >-
   One replica of the pinned MinIO, `stop-first` updates with rollback, its volume with a backup entry, and the sealed `storage-root` member (`MINIO_ROOT_USER`,
   `MINIO_ROOT_PASSWORD`, the same values as the API's `STORAGE_ACCESS_KEY_ID` and `STORAGE_SECRET_ACCESS_KEY`) as root credentials. The ingress routes `storage.<project>` to port 9000, never the console.
-held: [R440]
+held: [hfs/rule/stack/stack-storage-missing]

@@ -303,7 +303,7 @@ const checkSecret=(secret: Parsed,at: string,{envDir,root,tracked,secretNames,ad
   const enc=member??(nonempty(secret.where)?resolvedPath(envDir,`${secret.where}.enc.yaml`):null);
   // A member the declaration names that is not in the tree yet, or a key its envelope does not hold yet, is STACKS_SEALED_MEMBER_MISSING: the one
   // shape a pending cutover reports (contexts/project/cutover/cutover-tolerated.yaml); a file that is there but no envelope stays encrypted-ref-invalid.
-  // An environment that cannot be sealed yet (R451: no rule reaches it and its recipient set is unresolved, e.g. a new app's production before its
+  // An environment that cannot be sealed yet (`sops-recipients`: no rule reaches it and its recipient set is unresolved, e.g. a new app's production before its
   // server and backup keys exist) reports that once as HFS_SOPS_RECIPIENT_UNDECLARED; its absent members are not each a finding of their own.
   if(nonempty(secret.where)&&!member&&enc&&!fs.existsSync(enc)){
     if(!unsealable)add(SEALED_MEMBER_MISSING,`${at}.where`,`the member at ${secret.where} is not sealed: no ${secret.where}.enc.yaml (or a legacy ${secret.where}.enc) below the environment directory`);
@@ -325,7 +325,7 @@ const checkSecret=(secret: Parsed,at: string,{envDir,root,tracked,secretNames,ad
   if(tracked&&plain&&tracked.has(slash(path.relative(root,plain))))
     add('STACKS_PLAINTEXT_SECRET',`${at}.where`,'a decrypted secret member must never be a tracked file; only its .enc member is committed');
 };
-/** Whether `environment` cannot be sealed yet: no rule of the app's .sops.yaml reaches its members and its R451 recipient set is unresolved. */
+/** Whether `environment` cannot be sealed yet: no rule of the app's .sops.yaml reaches its members and its `sops-recipients` recipient set is unresolved. */
 const awaitingRecipients=(root: string,environment: string,spec: Parsed): boolean=>{
   let text: string|null=null;
   try{text=fs.readFileSync(path.join(root,'.sops.yaml'),'utf8');}catch{text=null;}
@@ -351,7 +351,7 @@ const checkSecrets=({spec,environment,envDir,root,add}: {spec: Parsed; environme
 const checkEnvironmentSpec=({spec,environment,envDir,ids,root,add}: {spec: Parsed; environment: unknown; envDir: string; ids: Set<string>; root: string; add: Add}): void=>{
   if(spec.status!=='supported')add('environment-unsupported',`environments.${environment}`,'environment must be explicitly supported');
   if(!['docker-compose','docker-swarm','k3s'].includes(spec.runtime))add('runtime-invalid',`environments.${environment}.runtime`,'runtime must be docker-compose, docker-swarm or k3s');
-  // A k3s environment keeps no compose sources: its chart and its values under infra/k3s/ are the source (R294 judges them).
+  // A k3s environment keeps no compose sources: its chart and its values under infra/k3s/ are the source (`stacks-deploy-config-invalid` judges them).
   if(spec.runtime!=='k3s')checkComposeFiles({spec,environment,envDir,root,add});
   const bindings=object(spec.components)?spec.components:{};
   for(const id of Object.keys(bindings))if(!ids.has(id))

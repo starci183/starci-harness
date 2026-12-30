@@ -9,7 +9,7 @@ import { allMoldSources, classesOf, isOwnedOrigin, isSpecPath, moldSources, orig
 import { sourceLocation } from '../../lib/ts-ast.mjs';
 
 /**
- * The mold of a webhook (R182 BE_WEBHOOK_SHAPE, R263 BE_WEBHOOK_SCOPE). A `<provider>.webhook.ts` declares one
+ * The mold of a webhook (`be-webhook-shape` BE_WEBHOOK_SHAPE, `be-webhook-scope` BE_WEBHOOK_SCOPE). A `<provider>.webhook.ts` declares one
  * `@Controller` class with one `@Post`, at most one `@Get`, each a signed public route, and injects only the signature
  * service and domain services. Signed metadata and public webhook, callback or events routes stand nowhere else. What a
  * door or an intake does in its body is lint's.

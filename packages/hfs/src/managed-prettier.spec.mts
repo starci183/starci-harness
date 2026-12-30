@@ -1,5 +1,5 @@
 // proves: HFS_FORMAT@sync
-// Every managed file passes the app's `prettier --check` (R19 HFS_FORMAT, the pre-commit hook) with the canon config as it is
+// Every managed file passes the app's `prettier --check` (`format` HFS_FORMAT, the pre-commit hook) with the canon config as it is
 // rendered, so formatting a managed file never makes HFS_MANAGED_FILE_DRIFT: the root eslint.config.mjs of the root packages and the managed
 // templates. The layout numbers of managed/canon-layout.mts are the canon config's own.
 import test from 'node:test';

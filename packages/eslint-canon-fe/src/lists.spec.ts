@@ -1,5 +1,5 @@
 /**
- * Twin tests for the list rules (`FE_LIST_KEY`, under R65).
+ * Twin tests for the list rules (`FE_LIST_KEY`, under `fe-size-and-state-budget`).
  *
  *   node --test src/lists.spec.ts
  */
@@ -25,7 +25,7 @@ test("every rule this law declares is a rule", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
 })
 
-test("contexts/hfs/rule/fe/R65.yaml: every element a map returns carries a key", () => {
+test("contexts/hfs/rule/fe/fe-size-and-state-budget.yaml: every element a map returns carries a key", () => {
   assert.doesNotThrow(() => {
   tester.run("list-item-has-key", listItemHasKey, {
     valid: [
@@ -58,7 +58,7 @@ test("contexts/hfs/rule/fe/R65.yaml: every element a map returns carries a key",
   })
 })
 
-test("contexts/hfs/rule/fe/R65.yaml: the key is stable data, never the index or a random value", () => {
+test("contexts/hfs/rule/fe/fe-size-and-state-budget.yaml: the key is stable data, never the index or a random value", () => {
   assert.doesNotThrow(() => {
   tester.run("no-index-key", noIndexKey, {
     valid: [

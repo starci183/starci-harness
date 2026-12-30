@@ -7,7 +7,7 @@ import { ruleNamed } from "../fixtures/rule-tester.ts"
 
 const SOURCE = "export const value = 1;\n"
 
-test(`R102: unit specs belong beside services and operational folders hold no specs`, (t) => {
+test(`\`be-spec-placement\`: unit specs belong beside services and operational folders hold no specs`, (t) => {
       const fixture = projectFixture({
           files: {
               "src/modules/domain/billing/record.service.ts": SOURCE,

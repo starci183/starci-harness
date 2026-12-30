@@ -1,8 +1,8 @@
-// stacks-storage-public.mts - R428: an object store a dev environment runs publishes its S3 API port only, never its admin console (contexts/project/ingress/object-store-route.yaml),
+// stacks-storage-public.mts - `storage-public-route-console`: an object store a dev environment runs publishes its S3 API port only, never its admin console (contexts/project/ingress/object-store-route.yaml),
 // over `environments.<env>/<stack>.local` of .starcistacks/application-stacks.yaml:
 //   STORAGE_PUBLIC_ROUTE_CONSOLE   a dev environment runs an object store (a service of `kind: object-store`, or the `component` of a `data.stores[]` of kind storage) and a
 //                                  `tunnel.routes[]` entry reaches the store's declared admin `console` port (the S3 API port is the only one published).
-// Production is not judged here: its ingress is R275's.
+// Production is not judged here: its ingress is `stacks-ingress-invalid`'s.
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { normalizeLocal } from '../stack-local-config.mjs';
 import type { LocalBlock, LocalService } from '../stack-local-config.mjs';
@@ -20,7 +20,7 @@ function objectStores(local: LocalBlock, storageComponents: ReadonlySet<string>)
   return local.services.filter((service) => (service.kind === 'object-store' || storageComponents.has(service.name)) && service.port !== null);
 }
 
-/** R428 over one parsed stack declaration. Pure. */
+/** `storage-public-route-console` over one parsed stack declaration. Pure. */
 export function storagePublicFindings(doc: Parsed): Finding[] {
   if (!plain(doc) || !plain(doc.environments)) return [];
   const data = plain(doc.data) ? doc.data : {};
@@ -43,7 +43,7 @@ export function storagePublicFindings(doc: Parsed): Finding[] {
   return findings;
 }
 
-/** Findings of R428 at the app root of an app. */
+/** Findings of `storage-public-route-console` at the app root of an app. */
 export function storagePublicRuleFindings({ repoRoot, repo, isRoot }: { repoRoot: string; repo: Repo; isRoot: boolean }): Finding[] {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   const stack = findStackDeclaration(repoRoot);

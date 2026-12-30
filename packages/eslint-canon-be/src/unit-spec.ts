@@ -1,7 +1,7 @@
 /**
- * The rules that hold the FORM of a unit spec (R48 `BE_SPEC_QUALITY`, extended by R281 `BE_SPEC_FORM_ALL_ROLES`).
+ * The rules that hold the FORM of a unit spec (`be-spec-quality` `BE_SPEC_QUALITY`, extended by `be-spec-form-all-roles` `BE_SPEC_FORM_ALL_ROLES`).
  *
- * A unit spec is `<name>.<role>.spec.ts` beside its logic-role subject (R47). It builds the subject the way Nest builds it
+ * A unit spec is `<name>.<role>.spec.ts` beside its logic-role subject (`be-test-topology`). It builds the subject the way Nest builds it
  * and takes every double from the one shared kit, `@starci/jest-preset`:
  *
  *   - `spec-builds-with-testing-module`: the spec calls `Test.createTestingModule(...)` from `@nestjs/testing`, awaits
@@ -766,7 +766,7 @@ const hasAssertion = (context: Context, fn: CallbackNode, seen = new Set<Callbac
 export const specBehaviorAssertion: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "Every logic-role unit test has an assertion, and its spec asserts behavior beyond presence or truthiness (R281 BE_SPEC_FORM_ALL_ROLES)." },
+        docs: { description: "Every logic-role unit test has an assertion, and its spec asserts behavior beyond presence or truthiness (`be-spec-form-all-roles` BE_SPEC_FORM_ALL_ROLES)." },
         schema: [],
         messages: {
             presenceOnly: "[BE_SPEC_FORM_ALL_ROLES] Every assertion in this spec checks only presence or truthiness. Assert an exact result, error or observable effect of the subject's behavior.",

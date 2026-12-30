@@ -1,4 +1,4 @@
-// docs-sites.mts - R452: the developer documentation sites an app declares (hfs.json `docs.sites`, docs-sites.mts, contexts/project/docs/sites.yaml and its neighbours) agree with its tree, each way:
+// docs-sites.mts - `docs-site-undeclared`: the developer documentation sites an app declares (hfs.json `docs.sites`, docs-sites.mts, contexts/project/docs/sites.yaml and its neighbours) agree with its tree, each way:
 //   HFS_DOCS_SITE_UNDECLARED      a folder docs/<x>/ tracks a package.json, but no docs.sites entry names <x>;
 //   HFS_DOCS_SITE_MISSING         a declared site's folder docs/<site>/ tracks nothing;
 //   HFS_DOCS_SITE_STACK           the site's package.json does not match its stack: a nextra site lacks next, nextra or nextra-theme-docs or declares
@@ -116,7 +116,7 @@ function forbiddenFindings(repoRoot: string, sites: readonly string[], tracked: 
   return findings;
 }
 
-/** The findings of R452 over the tracked tree `files` (app-relative, every tracked path) of the app root. */
+/** The findings of `docs-site-undeclared` over the tracked tree `files` (app-relative, every tracked path) of the app root. */
 export function docsSitesFindings({ repoRoot, files, repo }: { repoRoot: string; files: readonly string[]; repo: Repo }): Finding[] {
   const declared: readonly DocsSite[] = (repo.docsSites as readonly DocsSite[] | undefined) ?? [];
   const names = new Set(declared.map((site) => site.name));

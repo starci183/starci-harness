@@ -5,7 +5,7 @@
 // proves: HFS_SLOT_NOT_ENABLED
 // proves: HFS_SLOT_NOT_ENABLED
 /**
- * RuleTester proofs of the registered back-end rule `slot-undeclared` (R01) for the three codes it reports: a TypeScript
+ * RuleTester proofs of the registered back-end rule `slot-undeclared` (`slot-undeclared`) for the three codes it reports: a TypeScript
  * file is owned by exactly one enabled slot of the repository.
  *
  *   HFS_SLOT_UNDECLARED   no slot owns the path

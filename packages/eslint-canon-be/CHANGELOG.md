@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 3.28.38 - 2026-12-30
+
+- Changed: The back-end lint messages and documentation identify HFS rules by name.
+  App follow-up: none.
+
 ## 3.28.37 - 2026-12-30
 
 - Fixed: `spec-no-source-read`: a path joined under a folder the spec was handed is read whole, so a file in installed packages or build output there is no longer taken for source.

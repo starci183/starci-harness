@@ -10,5 +10,5 @@ rows:
   - { when: "`resume`", then: "who hands it back without being asked: left out, a new build and the sweep a few times; `{ sweep: 'unlimited', longestPauseMinutes }` for work no outage may end; `person` when its failure
       stands on the screen of the one who can start it again. A person may start each of them (`code/be/jobs/person-retry`)" }
 why: A reader and a checker find in one place what a job is, what follows it and what it does outside.
-held: [ "job-next-declared: R403", "queue-producer-shape: R154" ]
+held: [ "job-next-declared: `be-job-next-declared`", "queue-producer-shape: `be-queue-producer-shape`" ]
 see: [ code/be/jobs/person-retry, code/be/resilience/ladder, code/be/jobs/unknown-outcome, code/be/jobs/progress ]

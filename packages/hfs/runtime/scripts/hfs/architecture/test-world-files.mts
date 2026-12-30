@@ -52,7 +52,7 @@ interface WorldViolation {
 type FakeProviders = Map<string, string>;
 
 /**
- * R47 `test-world-files` (BE_TEST_TOPOLOGY). Judgements over the test world, read through slots, the repository's own
+ * `be-test-topology` `test-world-files` (BE_TEST_TOPOLOGY). Judgements over the test world, read through slots, the repository's own
  * stack definition (`.starcistacks/<env>/<stack>`, scripts/lib/stack-services.mts) and the world's declaration
  * (`test-world.config.ts`, read in the shape @starci/test-world defines), never through a path or a name list:
  *
@@ -61,7 +61,7 @@ type FakeProviders = Map<string, string>;
  *    its own slot, be.tests.world.kit) plus files at its root whose role suffix is in ruleParams.be.suffixes
  *    (`stripe.client.ts`, `checkout.contracts.ts`, `test-world.config.ts`, ...). Every tracked file below the world root is
  *    matched by the slot's own entries through `allowsFile`.
- * 2. The declaration. `test-world.config.ts` declares the world in a named form R89 allows: the destructured export
+ * 2. The declaration. `test-world.config.ts` declares the world in a named form `be-source-form` allows: the destructured export
  *    `export const { useTestWorld, useSandbox } = defineTestWorld({ ... })`, or the typed form
  *    `const world: TestWorldApi = defineTestWorld({ ... })` whose `useTestWorld` and `useSandbox` are exported consts typed from
  *    `TestWorldApi` (a `const` initialized by a `defineTestWorld(<object literal>)` call). A config without it (a default export, or a declaration the machine cannot
@@ -220,7 +220,7 @@ function worldDeclaration(graph: HfsGraph, ts: TypeScriptApi, worldRoot: string 
   if (configFile && !literal) {
     violations.push({
       ruleId: RULE, path: configPath, line: 1, column: 1, slot: WORLD_SLOT,
-      message: `${configPath} declares no world the machine can read. Declare it in the named form \`${NAMED_FORM}\` or the typed form \`${TYPED_FORM}\` (a const of a ${DEFINE} call with an object literal, imported from @starci/test-world); a default export is refused by R89 and is not read.`,
+      message: `${configPath} declares no world the machine can read. Declare it in the named form \`${NAMED_FORM}\` or the typed form \`${TYPED_FORM}\` (a const of a ${DEFINE} call with an object literal, imported from @starci/test-world); a default export is refused by \`be-source-form\` and is not read.`,
     });
   }
   return { configPath, configFile, literal };
@@ -293,7 +293,7 @@ function stacksEntry(ts: TypeScriptApi, literal: ObjectLiteralExpression, servic
   return property && ts.isPropertyAssignment(property) ? { node: property.initializer, property } : null;
 }
 
-/** R47 part 3: a world that declares `stacks.debezium` also declares the Postgres with logical replication and Redis, and the stack declares the Debezium service. */
+/** `be-test-topology` part 3: a world that declares `stacks.debezium` also declares the Postgres with logical replication and Redis, and the stack declares the Debezium service. */
 function reportDebeziumNeeds(ts: TypeScriptApi, sourceFile: SourceFile, literal: ObjectLiteralExpression, services: WorldService[], configPath: string | null, stackHint: string, violations: WorldViolation[]): void {
   const debezium = stacksEntry(ts, literal, 'debezium');
   if (!debezium) return;

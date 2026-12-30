@@ -1,4 +1,4 @@
-// project-sides.mts - R399: the sides a project declares (hfs.json `sides`, contexts/project/shape/project.yaml) agree with its tree and its
+// project-sides.mts - `side-undeclared`: the sides a project declares (hfs.json `sides`, contexts/project/shape/project.yaml) agree with its tree and its
 // stack declaration (contexts/project/stacks/sides.yaml), each way:
 //   HFS_SIDE_FOLDER_MISSING   a declared side (be, fe, packages) tracks no file under its folder;
 //   HFS_SIDE_UNDECLARED       a tracked folder be/, fe/ or packages/ belongs to a side hfs.json does not declare;
@@ -65,7 +65,7 @@ export function stackSideFindings(repo: Repo, doc: Parsed): Finding[] {
   return findings;
 }
 
-/** Findings of R399 at the app root of an app. */
+/** Findings of `side-undeclared` at the app root of an app. */
 export function projectSidesFindings({ repoRoot, repo, isRoot, all = [] }: { repoRoot: string; repo: Repo; isRoot: boolean; all?: string[] }): Finding[] {
   if (repo?.kind !== 'app' || isRoot === false || repo.sides === undefined) return [];
   const stack = findStackDeclaration(repoRoot);

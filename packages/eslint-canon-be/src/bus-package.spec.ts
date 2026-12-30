@@ -1,5 +1,5 @@
 /**
- * Twin tests for the bus owner law (R90 `BE_INFRA_OWNER`, judged by `infra-import-owner`): `eventemitter2` and `nats`
+ * Twin tests for the bus owner law (`be-infra-owner` `BE_INFRA_OWNER`, judged by `infra-import-owner`): `eventemitter2` and `nats`
  * are dependencies of `@starci/bus` and no app file imports them, and the package is imported only by
  * `platform/event-bus`. Older HFS peers also assign the database adapter to `integrations/bus`.
  *

@@ -1,6 +1,6 @@
 # @starci/test-world
 
-The shared e2e library of every StarCi back end. It owns everything that touches infrastructure (the warm stack, the Nest boot, the shared fakes); a repository keeps its declaration, the entry its specs import and its repo-specific fakes, in the world slot that R47 (`BE_TEST_TOPOLOGY`) defines:
+The shared e2e library of every StarCi back end. It owns everything that touches infrastructure (the warm stack, the Nest boot, the shared fakes); a repository keeps its declaration, the entry its specs import and its repo-specific fakes, in the world slot that `be-test-topology` (`BE_TEST_TOPOLOGY`) defines:
 
 ```
 be/src/tests/world/
@@ -169,7 +169,7 @@ stacks: {
 | `debezium.properties` | Further Debezium Server properties, written without the `debezium.` prefix (`"format.value.schemas.enable": "true"`, `"source.snapshot.mode": "initial"`, `"transforms": "unwrap"`), applied after the library's defaults. The ones the library owns (the source connection, the slot, the publication, the topic prefix, the sink and its address and DB) are refused. |
 | `debezium.image` | Rarely needed; it must still be the pinned one. |
 
-The image is pinned like Kafka's: exactly `DEBEZIUM_IMAGE` (`quay.io/debezium/server:3.0.8.Final@sha256:b898e370...`), found in the stack definition as the compose service `debezium` (or any service on the `quay.io/debezium/server` image); any other tag, an undigested reference or another vendor's image is `TEST_WORLD_STACK_DEFINITION`. It is a stack service, so it always runs real (`stacks.debezium: { fakedBy }` is `TEST_WORLD_CONFIG_INVALID`, as R47 requires).
+The image is pinned like Kafka's: exactly `DEBEZIUM_IMAGE` (`quay.io/debezium/server:3.0.8.Final@sha256:b898e370...`), found in the stack definition as the compose service `debezium` (or any service on the `quay.io/debezium/server` image); any other tag, an undigested reference or another vendor's image is `TEST_WORLD_STACK_DEFINITION`. It is a stack service, so it always runs real (`stacks.debezium: { fakedBy }` is `TEST_WORLD_CONFIG_INVALID`, as `be-test-topology` requires).
 
 Wiring, per slot (nothing is shared across slots or repositories): one container `starci-ts-debezium-<hash of image#<namespace.snake>>`, started by the slot's attach after its Postgres databases and Redis DB exist (its configuration is those), reading the slot's database through its own replication slot and publication `<namespace.snake>_cdc` (shortened with a hash of the namespace past the 63 characters Postgres allows) and writing to the slot's own Redis DB with topic prefix `<namespace.kebab>`. It captures changes only (`snapshot.mode=no_data`) over a `FOR ALL TABLES` publication, so tables the migrate step creates afterwards are captured; the migrate and seed rows of a run are events the first reset drops. The slot's lease holds the container; readiness is its `/q/health/live` and then the replication slot being active (it is streaming). It has no toxiproxy proxy: the app never talks to it.
 

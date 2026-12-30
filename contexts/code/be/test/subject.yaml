@@ -26,10 +26,10 @@ rows:
 why: A subject built by hand drifts from its constructor, and an extra provider hides a dependency it lost.
 held:
   [
-    "spec-builds-with-testing-module: R281",
-    "spec-no-new-subject: R281",
-    "spec-module-definition-only-providers: R281",
-    "spec-no-module-mock: R281",
-    "unit-spec-providers: R48"
+    "spec-builds-with-testing-module: `be-spec-form-all-roles`",
+    "spec-no-new-subject: `be-spec-form-all-roles`",
+    "spec-module-definition-only-providers: `be-spec-form-all-roles`",
+    "spec-no-module-mock: `be-spec-form-all-roles`",
+    "unit-spec-providers: `be-spec-quality`"
   ]
 see: [ code/be/test/double ]

@@ -1,6 +1,6 @@
 // proves: FE_TIER_DIRECTION
 // proves: FE_SLOT_FILE_ROLE
-// The server reader of a hooks domain (R285, hooks/<domain>/<name>.server.ts) in the slot manifest: it is the one file of a domain that may import an API
+// The server reader of a hooks domain (`fe-swr-outside-family`, hooks/<domain>/<name>.server.ts) in the slot manifest: it is the one file of a domain that may import an API
 // operation, the one part of the hooks tier a route may import, and it is imported by its own path. A list of `mayImportSlots` names a slot, or one role of
 // a slot (`fe.hooks#server`), on the importing side (`from`) and on the imported side (`to`); a name the manifest does not hold is refused.
 import test from 'node:test';

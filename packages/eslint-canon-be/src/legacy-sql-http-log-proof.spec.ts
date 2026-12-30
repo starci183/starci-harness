@@ -67,7 +67,7 @@ const error = (body: string) => ERROR + body
 
 const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
 
-  test(`R68 valid and invalid SQL substitutions`, () => {
+  test(`\`be-sql-interpolated\` valid and invalid SQL substitutions`, () => {
       ruleTester({ root: TYPED_ROOT, hfs }).run("no-interpolated-sql", noInterpolatedSql, {
           valid: [
               { filename: SQL, code: query("export const FIND = sql`SELECT id FROM orders WHERE owner = $1`") },
@@ -82,7 +82,7 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
       })
   })
 
-  test(`R69 valid and invalid bounded EntityManager reads`, () => {
+  test(`\`be-query-unbounded\` valid and invalid bounded EntityManager reads`, () => {
       ruleTester({ root: TYPED_ROOT, hfs }).run("query-needs-limit", queryNeedsLimit, {
           valid: [
               { filename: HANDLER, code: query("await manager.find(OrderEntity, { where: { owner }, take: LIST_ROWS_MAX })") },
@@ -96,7 +96,7 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
       })
   })
 
-  test(`R70 valid and invalid outbound HTTP deadlines`, () => {
+  test(`\`be-http-timeout\` valid and invalid outbound HTTP deadlines`, () => {
       ruleTester({ root: TYPED_ROOT, hfs }).run("http-needs-timeout", httpNeedsTimeout, {
           valid: [
               { filename: CLIENT, code: http("await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) })") },
@@ -114,7 +114,7 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
       })
   })
 
-  test(`R71 valid and invalid Logger fields`, () => {
+  test(`\`be-log-secret\` valid and invalid Logger fields`, () => {
       ruleTester({ root: TYPED_ROOT, hfs }).run("no-secret-in-log", noSecretInLog, {
           valid: [
               { filename: SERVICE, code: log("logger.info(OrderLogEvent.CheckoutRetried, { tokenCount: 3, secretName: 'mailer' })") },
@@ -129,7 +129,7 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
       })
   })
 
-  test(`R71 valid and invalid constructed error arguments`, () => {
+  test(`\`be-log-secret\` valid and invalid constructed error arguments`, () => {
       ruleTester({ root: TYPED_ROOT, hfs }).run("no-secret-in-error", noSecretInError, {
           valid: [
               { filename: SERVICE, code: error("throw new Error('checkout failed')") },

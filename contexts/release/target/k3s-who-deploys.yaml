@@ -10,5 +10,5 @@ rows:
 why: >-
   CI deploys a cluster only from inside a GitHub Environment, so `deploy.auto` also needs `deploy.remote` and custody `environment`, never
   `ci-key`.
-held: [R294, R251, "the first step of every job of `k3s-deploy.yml`: the actor", "review: a command from a machine, which the CLI does not refuse"]
+held: [hfs/rule/stack/stacks-deploy-config-invalid, hfs/rule/delivery/deploy-workflow, "the first step of every job of `k3s-deploy.yml`: the actor", "review: a command from a machine, which the CLI does not refuse"]
 see: [release/deploy/roll-back, release/target/rotate-login, release/target/run-command]

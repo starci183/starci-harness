@@ -1,5 +1,5 @@
 // A slot may declare which of its own files carry logic (`logic`): each is measured like a logic-role file (its coverage tier and the per-file floor, contexts/code/be/test/coverage.yaml)
-// (scripts/hfs/coverage-scope.mts, R204, R273), and its `<file>.spec.ts` beside it is admitted by the slot without being listed
+// (scripts/hfs/coverage-scope.mts, `coverage-scope-drift`, `coverage-below`), and its `<file>.spec.ts` beside it is admitted by the slot without being listed
 // (scripts/hfs/allows.mts). No role name joins ruleParams.be.logicRoles. be.integrations.passport declares its kit file (the verifier
 // mapping over @starci/auth). The same file also proves the object-storage slot's names are the capability folder's (`object-storage.*`).
 import test from 'node:test';
@@ -30,7 +30,7 @@ test('be.integrations.passport declares its kit file as logic, and no role name 
   for (const part of ['kit']) assert.equal(manifest.ruleParams.be.logicRoles.includes(part), false, part);
 });
 
-test('the coverage scope measures every declared logic file at its coverage tier and the per-file floor: jest files, R273 measured, never a Sonar coverage exclusion', () => {
+test('the coverage scope measures every declared logic file at its coverage tier and the per-file floor: jest files, `coverage-below` measured, never a Sonar coverage exclusion', () => {
   const scope = coverageScope(manifest);
   assert.deepEqual(scope.files, DECLARED);
   assert.deepEqual(jestCoverage(manifest).files, DECLARED);
@@ -44,7 +44,7 @@ test('the coverage scope measures every declared logic file at its coverage tier
   assert.equal(excluded(`be/${PASSPORT}passport.config.ts`), true, 'an undeclared file of no logic role stays excluded');
 });
 
-test('R273 counts a declared logic file in the app scope, where the passport slot exists', () => {
+test('`coverage-below` counts a declared logic file in the app scope, where the passport slot exists', () => {
   const files = DECLARED.map((file) => `be/${file}`);
   const report = coverageBelowReport({ repoRoot: '.', files, repo: resolveRepoDeclaration(manifest, { ...APP }), manifest, lcov: '' });
   assert.deepEqual(report.measured, files);

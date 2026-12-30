@@ -12,8 +12,8 @@ rows:
 why: Progress is a view of what the rows already hold, so it is right after a crash and costs nothing unwatched.
 held:
   [
-    "job-progress-shape: R404",
-    "realtime-topic-scope: R186",
+    "job-progress-shape: `be-job-progress-shape`",
+    "realtime-topic-scope: `be-realtime-topic-scope`",
     "review: that frames carry no text a person reads, which the specs prove"
   ]
 see: [ code/be/realtime/job-progress ]

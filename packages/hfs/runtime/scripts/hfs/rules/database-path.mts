@@ -7,7 +7,7 @@ export type DbPathIssue = 'supabase' | 'outside' | 'unplaced';
 
 /**
  * DB_MIGRATION_PATH: an app's schema lives only under db/: no supabase/ tree and no SQL file outside db/ but its seed data (the seed
- * levels of .starcistacks/, judged by R375), and every SQL file under db/ is a migration, the archive, the bootstrap, a grants file (slot
+ * levels of .starcistacks/, judged by `seeds-shape`), and every SQL file under db/ is a migration, the archive, the bootstrap, a grants file (slot
  * app.db.grants) or nothing.
  */
 export function dbPathIssue(file: string): DbPathIssue | null {

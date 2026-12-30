@@ -1,10 +1,10 @@
-// lint-suppression.mts - HFS_LINT_SUPPRESSION_FILE (R104): a repository keeps no lint-suppression file, script or option. A finding is
+// lint-suppression.mts - HFS_LINT_SUPPRESSION_FILE (`lint-suppression-file`): a repository keeps no lint-suppression file, script or option. A finding is
 // fixed in the code (or the rule is changed in the canon); it is never recorded away in a file that lets it stay.
 //   - a file named `eslint.suppressions*` or `eslint-suppressions*`;
 //   - a package.json script named `lint:suppressions` (or any `<x>:suppressions`), or one that passes `--suppressions-location`,
 //     `--suppress-all`, `--suppress-rule` or `--prune-suppressions` to eslint;
 //   - an `eslint.config.*` that names a suppressions configuration.
-// Comment-level suppression (`eslint-disable`) is the lint rule `no-inline-suppression`'s (R18).
+// Comment-level suppression (`eslint-disable`) is the lint rule `no-inline-suppression`'s (`inline-suppression`).
 import { found, readJson, readText } from './read.mjs';
 import type { Parsed } from './rule-types.mjs';
 
@@ -23,7 +23,7 @@ function packageSuppressionFindings(file: string, pkg: Parsed) {
   return findings;
 }
 
-/** The findings of R104 over the tracked paths `files` of the repository at `repoRoot`. */
+/** The findings of `lint-suppression-file` over the tracked paths `files` of the repository at `repoRoot`. */
 export function lintSuppressionFindings({ repoRoot, files }: { repoRoot: string; files: string[] }) {
   const findings = [];
   for (const file of files) {

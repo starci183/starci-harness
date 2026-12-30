@@ -2,7 +2,7 @@ ask: What does slot app.nivoos-package hold?
 data:
   order: 490
   profiles: [app]
-  # A business package the project declares under hfs.json `sides.nivoos.packages` (R436): agents, workflows, cells, steps, brain, accounts and the seed document
+  # A business package the project declares under hfs.json `sides.nivoos.packages` (`nivoos-package-missing`): agents, workflows, cells, steps, brain, accounts and the seed document
   # `nivoos package build` writes, at packages/<package>/, authored with the nivoos SDK. It is a root workspace package (its own package.json) that no side imports and
   # whose seed `nivoos package check` proves (HFS_NIVOOS_PACKAGE_CHECK), whose source the SDK authoring lint profile judges (`lintProfile: nivoos` of
   # @starci/eslint-canon-be), whose every cell and flow has a spec beside it (HFS_NIVOOS_SPEC_MISSING) and whose logic the back end's unit run measures at the

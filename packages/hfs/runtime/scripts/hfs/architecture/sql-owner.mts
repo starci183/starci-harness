@@ -12,7 +12,7 @@ import { sqlUniqueSetsOf } from './sql-keys.mjs';
 import { engineKind, isEngineCapability } from '../engine-owned.mjs';
 
 /**
- * R86 `sql-owner` (BE_SQL_TABLE_OWNER). Every `sql` tagged template (the tag declared in platform/database) of a
+ * `be-sql-table-owner` `sql-owner` (BE_SQL_TABLE_OWNER). Every `sql` tagged template (the tag declared in platform/database) of a
  * `<name>.sql.ts` file in a capability's `persistence/` is read with the tokenizer of sql-tokens.mts and judged against the
  * schema authority of the whole program:
  *   - it writes (INSERT INTO, UPDATE, DELETE FROM, MERGE INTO, TRUNCATE) only tables the file's own capability declares;

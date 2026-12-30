@@ -14,8 +14,8 @@
 // useSlotLabels, the SlotView composite and the shared `status` namespace of every catalog. Nothing that exists is overwritten.
 // A frame, composite, branch or leaf, SlotView among them, is vocabulary that knows no feature: in a front end of two or more apps with
 // the shared ui package (slot fe.package.ui) it lives in that package and its barrel, DataSlot and SlotLabels are declared beside
-// SlotView there and modules/types re-exports them (R91 `monorepo-tier-belongs-to-its-side`); else it lives in the app's components.
-// A shape that names a data status is refused by the lint (R92 `no-data-status-shape`), which owns that word list.
+// SlotView there and modules/types re-exports them (`fe-source-form` `monorepo-tier-belongs-to-its-side`); else it lives in the app's components.
+// A shape that names a data status is refused by the lint (`fe-component-api` `no-data-status-shape`), which owns that word list.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

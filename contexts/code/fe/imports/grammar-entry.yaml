@@ -7,5 +7,5 @@ rows:
   - { when: the package root or an internal path, then: never }
   - { when: an app re-exports a grammar export under its own name, then: never }
 why: A shim makes one app green while the defect stays in the grammar for every other, so the defect is reported to the grammar (`code/shared/loosening/wrong-rule`).
-held: ["grammar-entry: R93", "no-grammar-shim: R321"]
+held: ["grammar-entry: `fe-vendor-boundary`", "no-grammar-shim: `fe-grammar-shim`"]
 see: [code/shared/loosening/wrong-rule]

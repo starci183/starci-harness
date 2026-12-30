@@ -1,6 +1,6 @@
 // rest-contract.mts - the REST contract of an api app whose hfs.json entry declares `contract: "rest"` (contexts/code/be/transport/contract-kind.yaml),
-// judged on the committed `contracts/<app>/openapi.json` that `starci app emit` writes (its freshness is R23's):
-//   R396 BE_REST_OPERATION_ID   every operation names an explicit operationId `<area>.<action>` (dotted lower camel), unique in the document;
+// judged on the committed `contracts/<app>/openapi.json` that `starci app emit` writes (its freshness is `contract-snapshot-drift`'s):
+//   `be-rest-operation-id` BE_REST_OPERATION_ID   every operation names an explicit operationId `<area>.<action>` (dotted lower camel), unique in the document;
 //        BE_REST_UNTYPED        every request body is JSON of a named schema of components.schemas (a $ref, or an array of one; no door takes
 //                               a multipart upload, contexts/code/be/transport/upload.yaml), and a 2xx answer other than 204 declares at least
 //                               one media type, each of them concrete and typed: a JSON one (application/json, */*+json) by a named schema, any
@@ -10,8 +10,8 @@
 //                               and `message`;
 //        BE_REST_SECURITY       components.securitySchemes names at least one scheme, and every operation states its security (its own
 //                               `security` or the document's); an operation that states none (`security: []`) carries `x-public-reason`.
-//   R278 BE_REST_APP_GRAPHQL    a back end whose api apps declare rest holds a GraphQL door or the GraphQL platform: its door is the controller;
-//   R177 BE_CONTRACT_BREAKING   against `contracts/<app>/openapi.pin.json` (the published copy, opt-in per app): no pinned operation is
+//   `be-rest-door-evidence` BE_REST_APP_GRAPHQL    a back end whose api apps declare rest holds a GraphQL door or the GraphQL platform: its door is the controller;
+//   `be-contract-breaking` BE_CONTRACT_BREAKING   against `contracts/<app>/openapi.pin.json` (the published copy, opt-in per app): no pinned operation is
 //                               removed or renamed, no parameter or required body field is added as required, no pinned parameter, answer
 //                               media type or answer field is removed or retyped, unless the document's info.version raises the pin's major.
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
@@ -74,7 +74,7 @@ function untypedAnswer(doc: Parsed, status: string, answer: Parsed): string[] {
   });
 }
 
-/** The R396 problems of one REST document, as [code, message]. Pure. */
+/** The `be-rest-operation-id` problems of one REST document, as [code, message]. Pure. */
 export function restContractProblems(doc: Parsed): Array<[string, string]> {
   const problems: Array<[string, string]> = [];
   const operations = operationsOf(doc);
@@ -162,7 +162,7 @@ export function restBreakingChanges(pinned: Parsed, current: Parsed): string[] {
   return out;
 }
 
-/** The findings of R396 and of R177 over the REST snapshots of the be side at `repoRoot`. */
+/** The findings of `be-rest-operation-id` and of `be-contract-breaking` over the REST snapshots of the be side at `repoRoot`. */
 export function restContractFindings({ repoRoot, repo, files = [] }: { repoRoot: string; repo: Repo; files?: string[] }): Finding[] {
   if (repo?.profile !== 'be') return [];
   const tracked = new Set(files);
@@ -181,7 +181,7 @@ export function restContractFindings({ repoRoot, repo, files = [] }: { repoRoot:
     const pin = restPinPath(app.name);
     const pinned = tracked.has(pin) ? readJson(repoRoot, pin) : null;
     if (!plain(pinned)) continue;
-    for (const change of restBreakingChanges(pinned, doc)) findings.push(found('BE_CONTRACT_BREAKING', snapshot, `${snapshot}: ${change} against ${pin}; a published REST contract changes additively, or raises info.version's major (R177)`, { app: app.name }));
+    for (const change of restBreakingChanges(pinned, doc)) findings.push(found('BE_CONTRACT_BREAKING', snapshot, `${snapshot}: ${change} against ${pin}; a published REST contract changes additively, or raises info.version's major (\`be-contract-breaking\`)`, { app: app.name }));
   }
   return findings;
 }

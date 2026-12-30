@@ -1,9 +1,9 @@
 /**
- * The event-bus law (catalog R336 `BE_EVENT_BUS_SHAPE`; contexts/code/be/event-bus/loop.yaml): delivery on pgmq is at
+ * The event-bus law (catalog `be-event-bus-shape` `BE_EVENT_BUS_SHAPE`; contexts/code/be/event-bus/loop.yaml): delivery on pgmq is at
  * least once and unordered, so every event carries a business dedupe key and every consumer is a static subscription.
  *
  *   - `event-subscription-static` refuses a `subscribe(queue, consumer, options?)` call of a file that imports platform/event-bus whose
- *     queue is not a `*_TOPIC_QUEUE` constant imported from `@modules/platform/event-bus` (the literal constants R258 holds to the
+ *     queue is not a `*_TOPIC_QUEUE` constant imported from `@modules/platform/event-bus` (the literal constants `db-pgmq-declared` holds to the
  *     migrations), or whose options are not an object literal of literal values.
  *
  * The rule judges every app: the bus is pgmq.
@@ -23,7 +23,7 @@ export const eventSubscriptionStatic: RuleModule = {
         docs: { description: "A reactor subscribes with a *_TOPIC_QUEUE constant imported from platform/event-bus and literal options." },
         schema: [],
         messages: {
-            queue: "`subscribe` must name its queue with a `*_TOPIC_QUEUE` constant imported from `@modules/platform/event-bus`, the literal constant whose pgmq queue, dead-letter queue and topic binding a migration declares (R258); a computed or local queue name is a subscription nobody can see.",
+            queue: "`subscribe` must name its queue with a `*_TOPIC_QUEUE` constant imported from `@modules/platform/event-bus`, the literal constant whose pgmq queue, dead-letter queue and topic binding a migration declares (`db-pgmq-declared`); a computed or local queue name is a subscription nobody can see.",
             options: "`subscribe` options are an object literal of literal values (`{ maxDeliveries: 5 }`), so the subscription is static data.",
         },
     },

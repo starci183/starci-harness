@@ -3,7 +3,7 @@ import { bare } from './mold-core.mjs';
 import { fileCheck, inSlot, isComponentFile, placeOfSpecifier, referencesOf, walkNodes } from './mold-fe.mjs';
 
 /**
- * R92 component molds (FE_COMPONENT_API): class-name declarations stand in the colocated `classNames.ts`, and a pure
+ * `fe-component-api` component molds (FE_COMPONENT_API): class-name declarations stand in the colocated `classNames.ts`, and a pure
  * `component.tsx` is imported only by its sibling `index.tsx`, which never re-exports the pure `XBase`.
  */
 export const FE_COMPONENT_MOLD_RULE_IDS = ['FE_COMPONENT_API'];

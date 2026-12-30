@@ -1,7 +1,7 @@
 /**
- * The rules of the app identity (catalog R329 `BE_AUTH_JWT_OWN_JWKS`, R330 `BE_AUTH_REFRESH_COOKIE`; contexts/code/be/api-auth/token.yaml
+ * The rules of the app identity (catalog `be-auth-jwt-own-jwks` `BE_AUTH_JWT_OWN_JWKS`, `be-auth-refresh-cookie` `BE_AUTH_REFRESH_COOKIE`; contexts/code/be/api-auth/token.yaml
  * and contexts/code/be/api-auth/refresh.yaml). Which owner may import the identity and S3 libraries at all is the infrastructure table of the slot
- * manifest (`ruleParams.be.infraOwners`, judged by `infra-import-owner`: R328 `BE_AUTH_PASSPORT_OWNER`, R331 `BE_STORAGE_OWNER`): the
+ * manifest (`ruleParams.be.infraOwners`, judged by `infra-import-owner`: `be-auth-passport-owner` `BE_AUTH_PASSPORT_OWNER`, `be-storage-owner` `BE_STORAGE_OWNER`): the
  * identity libraries belong to `@starci/auth` and to no app file, and `@starci/auth` itself only to `integrations/passport`.
  *
  *   - `refresh-token-cookie-only`: a refresh token never travels in a body. No object literal, class property or type member is

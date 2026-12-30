@@ -1,4 +1,4 @@
-/** R263 scope proofs share a process isolated from the original webhook type fixtures. */
+/** `be-webhook-scope` scope proofs share a process isolated from the original webhook type fixtures. */
 // proves: BE_WEBHOOK_SCOPE
 import assert from "node:assert/strict"
 import test from "node:test"
@@ -10,7 +10,7 @@ import { webhookScope } from "./webhooks.ts"
 const DOOR = at("src/features/webhooks/payment/transport/http/payment.webhook.ts")
 const SPEC = at("src/features/webhooks/payment/transport/http/payment.webhook.spec.ts")
 
-test("R263 scope findings carry their runtime failure code", () => {
+test("`be-webhook-scope` scope findings carry their runtime failure code", () => {
     const { intake } = webhookScope.meta.messages
     assert.ok(intake)
     assert.match(intake, /^\[BE_WEBHOOK_SCOPE\] /)

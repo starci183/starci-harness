@@ -5,5 +5,5 @@ answer: >-
   brand file's path and sha256, then the brand layer byte for byte. Run it after every brand change and commit the result.
   What the brand file leaves to the Grammar (the neutrals, the soft tones) is not in it: the assembler of the canvas puts the light half of the theme
   the web apps import in front of it.
-held: ["FE_BRAND_CANVAS_TOKENS_STALE (R445)", skills/design/kit/build.mjs]
+held: ["FE_BRAND_CANVAS_TOKENS_STALE (`fe-brand-not-one`)", skills/design/kit/build.mjs]
 paths: ["<app>/.starcistacks/canvas/**", "<app>/fe/**/brand/**"]

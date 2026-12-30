@@ -10,11 +10,11 @@ rows:
 why: A thin root makes the start explicit and leaves everything else testable below it.
 held:
   [
-    "app-composition-only: R32",
-    "entrypoint-only-in-apps: R33",
-    "app-options-composition-free: R245",
-    "app-file-budget: R246",
-    "app-composition-typed: R265",
+    "app-composition-only: `be-app-composition-only`",
+    "entrypoint-only-in-apps: `be-entrypoint-only-in-apps`",
+    "app-options-composition-free: `be-app-options-composition`",
+    "app-file-budget: `be-app-composition-budget`",
+    "app-composition-typed: `be-composition-untyped`",
     app-env-required,
     app-module-list-inline
   ]

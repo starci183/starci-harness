@@ -1,5 +1,5 @@
 // A declared one-shot command runs in a k3s workload with a password made on the server on its stdin, and the password comes back only encrypted with
-// age (stack/run-command.mts). Three layers are proved: the declaration (`deploy.k3s.commands`, judged by R294's normalizeDeploy), the verb against a
+// age (stack/run-command.mts). Three layers are proved: the declaration (`deploy.k3s.commands`, judged by `stacks-deploy-config-invalid`'s normalizeDeploy), the verb against a
 // fake SSH runner (the arguments, the dry run, what is asked of the server), and the generated script itself, run by a real bash against a fake kubectl
 // and a fake age, so where the password goes (argv, stdin, output) is read from the real thing and not from the script's text.
 import test from 'node:test';
@@ -88,7 +88,7 @@ function fakeRunner(script: { status: number; stdout?: string; stderr?: string }
 
 // --- the declaration ------------------------------------------------------------------------------------------------------------------------------
 
-test('R294 admits a declared command and normalises it; a broken declaration is a finding at its field', () => {
+test('`stacks-deploy-config-invalid` admits a declared command and normalises it; a broken declaration is a finding at its field', () => {
   assert.equal(problems((text) => text), '');
   const { config } = setup();
   assert.deepEqual(config().k3s?.commands['staff-bootstrap'], {

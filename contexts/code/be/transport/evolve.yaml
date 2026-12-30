@@ -11,5 +11,5 @@ rows:
     then: "it only adds, or raises the major: `code/be/transport/openapi`"
 why: "Programs of others are a client of MCP (OAuth), a provider that holds a webhook or callback address, a customer's script or API key, an installed Relay older than the
   server, and an address already given to a person. Nobody can release them with us."
-held: [ "rest-contract-breaking: R177", "review: a GraphQL schema has no pin to compare with" ]
+held: [ "rest-contract-breaking: `be-contract-breaking`", "review: a GraphQL schema has no pin to compare with" ]
 see: [ code/be/migration/rename-column, code/be/services/evolve, code/fe/transport/wire-types ]

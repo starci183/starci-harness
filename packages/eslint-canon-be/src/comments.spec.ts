@@ -63,7 +63,7 @@ test("contexts/code/shared/comment/export-docblock.yaml: an export with a surfac
   })
 })
 
-test("contexts/code/be/comment/members.yaml (R109): every public member of an exported class, interface or object type carries a doc", () => {
+test("contexts/code/be/comment/members.yaml (`be-member-doc-missing`): every public member of an exported class, interface or object type carries a doc", () => {
   assert.doesNotThrow(() => {
     tester.run("require-public-member-jsdoc", requirePublicMemberJsdoc, {
       valid: [

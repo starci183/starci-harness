@@ -1,6 +1,6 @@
 // `starci app stack preflight` (stack/preflight.mts) proves a k3s cluster can take a release before anything is built: the chart renders, every Secret and key
 // the rendered manifests reference (a helm hook Job's optional ones too) exists, the declared probes answer from inside the cluster and the server tools work
-// as the deploy user. Proved here: the declaration (`deploy.k3s.preflight`, judged by R294), the reading of a rendered stream, the verb against a fake SSH
+// as the deploy user. Proved here: the declaration (`deploy.k3s.preflight`, judged by `stacks-deploy-config-invalid`), the reading of a rendered stream, the verb against a fake SSH
 // runner (what is asked of the server, that only key NAMES are read, the named failure codes), and the generated workflows (ci.yml preflights a release tag
 // before its images, k3s-deploy.yml runs the preflight before a deploy and admits it on a tag push of a dispatch unit's actor).
 import test from 'node:test';
@@ -133,7 +133,7 @@ function fakeRunner(answers: { tools?: number; render?: { status: number; stdout
 
 // --- the declaration ------------------------------------------------------------------------------------------------------------------------------
 
-test('R294 admits deploy.k3s.preflight and normalises it; a broken probe or image is a finding at its field', () => {
+test('`stacks-deploy-config-invalid` admits deploy.k3s.preflight and normalises it; a broken probe or image is a finding at its field', () => {
   assert.equal(problems((text) => text), '');
   const { config } = setup();
   assert.deepEqual(config().k3s?.preflight, { image: IMAGE, probes: [{ name: 'keycloak', url: 'http://keycloak.auth.svc:8080/realms/nivo', tcp: null }, { name: 'postgres', url: null, tcp: 'db.data.svc:5432' }] });

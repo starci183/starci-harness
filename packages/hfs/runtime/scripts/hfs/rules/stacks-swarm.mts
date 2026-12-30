@@ -1,4 +1,4 @@
-// R266: declaration-bound Swarm custody, routing and service safety.
+// `stacks-secret-not-external`: declaration-bound Swarm custody, routing and service safety.
 import path from 'node:path';
 import fs from 'node:fs';
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
@@ -334,7 +334,7 @@ export function swarmHardeningIssues(input: Parsed) {
   return issues;
 }
 
-/** R266 findings at the app root, over each available tracked rendered Swarm model. */
+/** `stacks-secret-not-external` findings at the app root, over each available tracked rendered Swarm model. */
 export function stacksSwarmFindings(context: Parsed) {
   return stacksDeploymentFindings(context, swarmHardeningIssues);
 }

@@ -1,4 +1,4 @@
-// globals-one.mts - R446: ONE GLOBAL STYLESHEET per web app. An app loads its CSS through exactly one globals entry, `src/app/globals.css`, which
+// globals-one.mts - `fe-globals-not-one`: ONE GLOBAL STYLESHEET per web app. An app loads its CSS through exactly one globals entry, `src/app/globals.css`, which
 // imports the Grammar stylesheet and the brand file; no route group, layout or component loads another stylesheet, so the marketing site and the
 // console of one app share the same global CSS (contexts/code/fe/ui/one-stylesheet.yaml). Per `apps/<app>` of the front end (side-relative paths):
 //   FE_GLOBALS_NOT_ONE         a tracked `.css` file under the app's `src/` besides `app/globals.css` and `modules/brand/brand.css` (a second global
@@ -9,21 +9,21 @@
 //                            A Fragment stylesheet, `<kebab-name>.fragment.css` (the shared one is `src/app/site.fragment.css`), is not a second global sheet: it is
 //                            the CSS of a Grammar `<Fragment reason>` region, imported by the module that renders it (or the root layout for the sheet beside
 //                            the globals), judged by `starci-grammar/fragment-css-import` and stylelint `fragment-scope`, and this finder lets it through.
-// R61 (stylelint `globals-shape`) judges what the globals hold; this rule judges that there is one and that it is the only door.
+// `fe-style-token-only` (stylelint `globals-shape`) judges what the globals hold; this rule judges that there is one and that it is the only door.
 import path from 'node:path';
 import { found, readText } from './read.mjs';
 import type { Finding, Repo } from './rule-types.mjs';
 
 export const FE_GLOBALS_NOT_ONE = 'FE_GLOBALS_NOT_ONE';
 export const FE_GLOBALS_IMPORTS_MISSING = 'FE_GLOBALS_IMPORTS_MISSING';
-const RULE = '(R446, contexts/code/fe/ui/one-stylesheet.yaml)';
+const RULE = '(`fe-globals-not-one`, contexts/code/fe/ui/one-stylesheet.yaml)';
 const posix = path.posix;
 /** A Fragment stylesheet: `<kebab-name>.fragment.css`, the app's own CSS of a Fragment region (lint owns who imports it and what it holds). */
 const FRAGMENT_CSS = /(?:^|\/)[^/]+\.fragment\.css$/u;
 /** The only stylesheets an app's source holds besides Fragment stylesheets: its globals entry and its brand file. */
 const GLOBALS = 'src/app/globals.css';
 const BRAND = 'src/modules/brand/brand.css';
-/** A stylesheet import of a TypeScript file: `import "./x.css"`, `import x from "./x.css"`, `import("./x.css")`; a `.module.css` is R61's `no-css-module`. */
+/** A stylesheet import of a TypeScript file: `import "./x.css"`, `import x from "./x.css"`, `import("./x.css")`; a `.module.css` is `fe-style-token-only`'s `no-css-module`. */
 const CSS_IMPORT = /(?:\bimport\s*(?:[^'"()]*?\bfrom\s*)?|\bimport\s*\(\s*|\brequire\s*\(\s*)['"](?<from>[^'"]+\.css)['"]/gu;
 const CSS_AT_IMPORT = /@import\s+(?:url\(\s*)?['"]?(?<from>[^'")\s;]+)/gu;
 const SOURCE = /\.(?:tsx?|jsx?|mts|cts|mjs|cjs)$/u;

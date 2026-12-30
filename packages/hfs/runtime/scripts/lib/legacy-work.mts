@@ -5,7 +5,7 @@
 
 /** The retired folder at the app root. */
 export const LEGACY_WORK_DIR = '.starciwork';
-/** The refusal code of a repository that still has it (R212). */
+/** The refusal code of a repository that still has it (`starciwork-forbidden`). */
 export const LEGACY_WORK_CODE = 'HFS_STARCIWORK_FORBIDDEN';
 
 /** The retired folder a repository-relative posix path is or lies in: at the root, or inside a side; null for any other path (the check cache mirrors the names of the

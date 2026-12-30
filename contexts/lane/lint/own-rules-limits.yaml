@@ -5,4 +5,4 @@ answer: >-
 why: >-
   An extension only adds. Its findings follow the same policy as the harness's: an hfs rule or a check blocks on every branch, a lint rule follows
   the lint gate and its ratchet.
-held: ["R381: HFS_EXT_INVALID"]
+held: ["hfs/rule/repo/ext-invalid: HFS_EXT_INVALID"]

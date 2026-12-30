@@ -2,7 +2,7 @@
 /**
  * A slot may declare which of its own files carry logic (`logic` in the slot manifest). The spec beside a declared logic file
  * (`passport.kit.spec.ts` beside the declared `passport.kit.ts` of be.integrations.passport) is a legitimate unit spec for
- * `unit-test-colocated` (R47) and is held to the unit-spec form (R48, R281) like a logic-role spec; a spec beside a file that is neither
+ * `unit-test-colocated` (`be-test-topology`) and is held to the unit-spec form (`be-spec-quality`, `be-spec-form-all-roles`) like a logic-role spec; a spec beside a file that is neither
  * declared nor of a logic role stays a finding.
  *
  *   node --test src/unit-spec-declared-logic.spec.ts

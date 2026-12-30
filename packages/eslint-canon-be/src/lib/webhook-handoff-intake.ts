@@ -1,4 +1,4 @@
-/** R263: a receipt transaction records and publishes; a reactor/job processes after commit. */
+/** `be-webhook-scope`: a receipt transaction records and publishes; a reactor/job processes after commit. */
 import ts from "typescript"
 import { baseName, ownerNameOf } from "./ports.ts"
 import { childNode, originsOfType, resolvedSymbol, typed, type TypeOrigin } from "./types.ts"

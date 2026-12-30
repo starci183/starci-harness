@@ -1,4 +1,4 @@
-/** The nivoos packages a project declares (contexts/project/business-repo/declare.yaml, R436): `sides.nivoos.packages` in hfs.json, the slot app.nivoos-package, the tree findings and the `nivoos package check` step of `starci app check`. */
+/** The nivoos packages a project declares (contexts/project/business-repo/declare.yaml, `nivoos-package-missing`): `sides.nivoos.packages` in hfs.json, the slot app.nivoos-package, the tree findings and the `nivoos package check` step of `starci app check`. */
 // proves: HFS_NIVOOS_PACKAGE_MISSING
 // proves: HFS_NIVOOS_PACKAGE_MISSING
 // proves: HFS_NIVOOS_UNDECLARED
@@ -129,7 +129,7 @@ test('HFS_DUPLICATE_CODE: be.tests.fixtures.nivoos-package version-diff fixtures
   assert.ok(archFindings(runArch(dupSide), 'HFS_DUPLICATE_CODE').length > 0, 'production code clones are still caught');
 });
 
-test('R436 the tree: a declared package has its files, and a package that depends on the SDK is declared', (t) => {
+test('`nivoos-package-missing` the tree: a declared package has its files, and a package that depends on the SDK is declared', (t) => {
   const repoRoot = mkdtemp(t, 'starci-nivoos-tree-');
   const write = (file: string, text: string) => { fs.mkdirSync(path.dirname(path.join(repoRoot, file)), { recursive: true }); fs.writeFileSync(path.join(repoRoot, file), text); };
   write('packages/biz/package.json', JSON.stringify({ name: '@demo/biz', devDependencies: { nivoos: 'file:../x' } }));
@@ -151,7 +151,7 @@ test('R436 the tree: a declared package has its files, and a package that depend
   assert.equal(dependsOnNivoosSdk({ dependencies: { zod: '1.0.0' } }), false);
 });
 
-test('R436 publishes: the published packages of the platform and the SDK itself are no business package', (t) => {
+test('`nivoos-package-missing` publishes: the published packages of the platform and the SDK itself are no business package', (t) => {
   const repoRoot = mkdtemp(t, 'starci-nivoos-publishes-');
   const write = (file: string, text: string) => { fs.mkdirSync(path.dirname(path.join(repoRoot, file)), { recursive: true }); fs.writeFileSync(path.join(repoRoot, file), text); };
   write('packages/nivoos-sdk/package.json', JSON.stringify({ name: '@starci/nivoos-sdk', dependencies: { '@nivoos/sdk': '1.0.0' } }));

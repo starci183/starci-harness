@@ -17,7 +17,7 @@ const appModule = (guards: readonly string[]) => [
 const VALID = appModule(["ThrottlerGuard", "CsrfOriginGuard", "CredentialGuard", "AuthGuard"])
 const INVALID = appModule(["ThrottlerGuard", "CsrfOriginGuard", "CredentialGuard"])
 
-test(`R41 app guard valid and invalid cases`, (t) => {
+test(`\`be-default-deny\` app guard valid and invalid cases`, (t) => {
       const fixture = projectFixture({
           apps: [{ name: "core", kind: "api" }, { name: "unguarded", kind: "api" }],
           files: {

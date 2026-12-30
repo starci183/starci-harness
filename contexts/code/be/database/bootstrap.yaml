@@ -9,5 +9,5 @@ rows:
   - when: "`anon`, `authenticated`, `service_role`"
     then: exist without login, only so that migrations written for a hosted provider apply
 why: "A role made by hand on one server is a fact no repository holds: the next install lacks it."
-held: [ "db-app-role: R255", review ]
+held: [ "db-app-role: `db-app-role`", review ]
 see: [ code/be/database/deploy-login, code/be/database/extensions ]

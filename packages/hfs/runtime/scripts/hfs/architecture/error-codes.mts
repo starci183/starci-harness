@@ -17,7 +17,7 @@ interface EnumScan {
 }
 
 /**
- * R38 error codes (BE_ERROR_HOME, machine half; the eslint half judges the error classes). The string value of every
+ * `be-error-home` error codes (BE_ERROR_HOME, machine half; the eslint half judges the error classes). The string value of every
  * member of a `<C>ErrorCode` enum in a capability's `errors/<c>.error.ts` is a string literal shaped
  * `<CAPABILITY>_<WHAT>` (UPPER_SNAKE of the owning capability, no `_ERROR` or `_EXCEPTION` suffix) and unique across the
  * whole repository, so a code names one refusal and one capability for the client and the log.

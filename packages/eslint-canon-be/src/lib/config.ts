@@ -1,7 +1,7 @@
 /**
  * The one flat config of a StarCi back end.
  *
- * A repository's `eslint.config.mjs` is a managed file (R05/R16), rendered from the managed templates as exactly:
+ * A repository's `eslint.config.mjs` is a managed file (`managed-file-drift`/`tool-config-local`), rendered from the managed templates as exactly:
  *
  *     import { loadHfs, starciBeConfig } from "@starci/eslint-canon-be"
  *     export default starciBeConfig({ hfs: loadHfs(import.meta.url) })
@@ -12,7 +12,7 @@
  * `error`, the Sonar way rules over the files the scan judges (scripts/lib/sonar-way.mjs: eslint-plugin-sonarjs and unicorn), and
  * `settings.starci.hfs` - the slot view each path-scoped rule asks instead of a path pattern.
  *
- * NO RULE IS OFF. A rule that catches a real bug or holds the architecture (un-awaited promises, unsafe any, layer imports, feature-thin R203,
+ * NO RULE IS OFF. A rule that catches a real bug or holds the architecture (un-awaited promises, unsafe any, layer imports, feature-thin `be-feature-thin`,
  * unused code) ships `error` and blocks a land; a pure style rule (`STYLE`, contexts/lane/lint/rule-level.yaml) ships `warn`: reported and counted
  * by `starci app check --gate lint`, never failing it. The factory refuses a recommendation in which any rule is at another level than that, so a
  * rule cannot be published weakened and still look adopted. The factory takes no rule overrides, globs or ignores: there is no parameter through
@@ -64,7 +64,7 @@ export const STYLE: Readonly<Record<string, string>> = Object.freeze({
 /** The level the canon asks for a rule: `warn` for a style rule (`STYLE`), `error` for every other. */
 export const canonLevel = (name: string): "error" | "warn" => (Object.hasOwn(STYLE, name) ? "warn" : "error")
 
-/** The typescript-eslint rules the canon borrows (BE-CONVENTION 1.17, R72/R73; Sonar S1874, S6551 and S7503 through R235), each at its canon level. */
+/** The typescript-eslint rules the canon borrows (BE-CONVENTION 1.17, `be-type-escape`/`be-async-no-await`; Sonar S1874, S6551 and S7503 through `scan-smell`), each at its canon level. */
 export const BORROWED: Recommended = Object.freeze<Recommended>({
     "@typescript-eslint/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     "@typescript-eslint/no-explicit-any": "error",

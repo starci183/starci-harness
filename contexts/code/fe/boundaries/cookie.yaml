@@ -6,5 +6,5 @@ rows:
   - { when: the session cookie, then: "written by the identity client of `modules/auth` or by the back end" }
   - { when: "a cookie the front end writes itself (the locale in `proxy.ts`, a remembered workspace)", then: the constant above }
 why: One options constant per cookie keeps its attributes in one reviewable place.
-held: ["response-cookie-attributes: R107"]
+held: ["response-cookie-attributes: `fe-cookie-attributes`"]
 see: [code/be/api-auth/cookie]

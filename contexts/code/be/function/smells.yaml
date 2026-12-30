@@ -9,10 +9,10 @@ rows:
 why: The scan measures these at every commit; the lint says it earlier, on the line.
 held:
   [
-    "prefer-code-point: R235",
-    "prefer-string-raw: R235",
-    "no-nested-conditional: R235",
-    "no-void-operator: R235",
-    "no-unused-import: R235",
-    "prefer-export-from: R235"
+    "prefer-code-point: `scan-smell`",
+    "prefer-string-raw: `scan-smell`",
+    "no-nested-conditional: `scan-smell`",
+    "no-void-operator: `scan-smell`",
+    "no-unused-import: `scan-smell`",
+    "prefer-export-from: `scan-smell`"
   ]

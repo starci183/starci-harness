@@ -1,11 +1,11 @@
 // standard-gate.mts - the seed step's gate over the seed-standards an environment loads (contexts/project/data/standard-verify.yaml): before
 // the seed step applies, every `data.sets` seed-standard of the environment (a git destination, pinned by `commit`, no project-defined
 // `completeness`) is read at its pinned commit, and when that commit carries an adapter/ the adapter is run over its raw/ twice and compared,
-// byte for byte, with the committed manifest.json, data/, blobs/ and index/ (R434, rules/data-adapter.mts). A pin whose output drifts, or
+// byte for byte, with the committed manifest.json, data/, blobs/ and index/ (`data-adapter-drift`, rules/data-adapter.mts). A pin whose output drifts, or
 // that cannot be read, is refused STACK_SEED_ADAPTER_DRIFT and nothing of the seed step applies. A verified pin is recorded in the seed
 // receipts (scope `standard`, the set's id, the commit as its hash), so each pin is verified once: the same commit is never judged twice.
 // The loader of standard-load.mts then applies each verified pin through the app's seed doors. This is the one path a standard takes into an
-// app: the app reads no standard by any other way (R435).
+// app: the app reads no standard by any other way (`stack-seed-standard-unreadable`).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -41,7 +41,7 @@ export interface PinVerdict { adapter: boolean; findings: readonly Finding[] }
 /** Verifies one pin; throws when the pinned commit cannot be read. */
 export type PinVerifier = (pin: StandardPin) => PinVerdict;
 
-/** The seed-standards `env` loads, from `data.sets` of the app at `repoRoot`; a set R427 refuses, or one a project kind judges (`completeness`), is not here. */
+/** The seed-standards `env` loads, from `data.sets` of the app at `repoRoot`; a set `data-set-invalid` refuses, or one a project kind judges (`completeness`), is not here. */
 export function standardPins(repoRoot: string, env: string): StandardPin[] {
   const doc = readDeclaration(repoRoot);
   const sets: unknown[] = plain(doc.data) && Array.isArray(doc.data.sets) ? doc.data.sets : [];
@@ -71,17 +71,17 @@ export function standardGate({ pins, receipts, execute, verify }: { pins: readon
   for (const pin of pins) {
     const name = `seed ${STANDARD_SCOPE}/${pin.set}`;
     if (receipts.some((row) => row.scope === STANDARD_SCOPE && row.id === pin.set && row.hash === pin.commit)) { lines.push(`${name}: verified before (${short(pin)}, once per pin)`); continue; }
-    if (!execute) { lines.push(`plan ${name}: verify ${short(pin)}, its adapter output against the committed standard when it carries an adapter (R434)`); continue; }
+    if (!execute) { lines.push(`plan ${name}: verify ${short(pin)}, its adapter output against the committed standard when it carries an adapter (\`data-adapter-drift\`)`); continue; }
     let verdict: PinVerdict;
     try { verdict = verify(pin); } catch (error) {
       const code = (error as { code?: unknown }).code;
       if (code === 'NPM_FAILED') throw refusal('STACK_SEED_ADAPTER_INSTALL', `${short(pin)} of the set ${pin.set}: npm ci of its adapter/ failed${(error as Error).message.includes(': ') ? ` (${(error as Error).message.slice((error as Error).message.indexOf(': ') + 2)})` : ''}; the adapter's dependencies must resolve from its lockfile (a dependency pinned to a version the registry does not serve fails here): fix adapter/package.json and its lockfile in the standard, commit, and pin that commit`);
       if (code === 'GIT_FAILED') throw refusal('STACK_SEED_STANDARD_UNREADABLE', `${short(pin)} of the set ${pin.set}: git could not check the pin out (${(error as Error).message}); nothing was seeded`);
-      throw refusal('STACK_SEED_ADAPTER_DRIFT', `${short(pin)} of the set ${pin.set} cannot be read at its pin${typeof code === 'string' ? ` (${code})` : ''}: a standard is loaded only from a commit the bring-up can verify (R434)`);
+      throw refusal('STACK_SEED_ADAPTER_DRIFT', `${short(pin)} of the set ${pin.set} cannot be read at its pin${typeof code === 'string' ? ` (${code})` : ''}: a standard is loaded only from a commit the bring-up can verify (\`data-adapter-drift\`)`);
     }
     if (verdict.findings.length > 0) {
       const named = verdict.findings.slice(0, 3).map((finding) => finding.message).join('; ');
-      throw refusal('STACK_SEED_ADAPTER_DRIFT', `${short(pin)} of the set ${pin.set}: the adapter's output over raw/ drifts from the committed standard (${String(verdict.findings.length)} finding(s): ${named}); the pin is refused and nothing is seeded: pin a commit whose own check is green (R434, contexts/project/data/standard-verify.yaml)`);
+      throw refusal('STACK_SEED_ADAPTER_DRIFT', `${short(pin)} of the set ${pin.set}: the adapter's output over raw/ drifts from the committed standard (${String(verdict.findings.length)} finding(s): ${named}); the pin is refused and nothing is seeded: pin a commit whose own check is green (\`data-adapter-drift\`, contexts/project/data/standard-verify.yaml)`);
     }
     lines.push(`${name}: ${verdict.adapter ? 'the adapter output matches the committed standard' : 'no adapter, the committed standard stands'} (${short(pin)})`);
     verified.push(pin);
@@ -103,7 +103,7 @@ const realSpawn: AdapterSpawn = (program, args, options) => spawnSync(program, [
 /**
  * The verifier of the seed step: the pinned commit through `pinRepository` of @starci/seed/git (one bare mirror per repository under
  * `cache`, outside every repository); when it carries adapter/main.ts, a scratch checkout at the commit, the adapter's dependencies installed
- * from its lockfile (scripts off), and the drift check of R434 over its raw/.
+ * from its lockfile (scripts off), and the drift check of `data-adapter-drift` over its raw/.
  */
 export function pinnedStandardVerifier({ cache, platform = process.platform, spawn = realSpawn }: VerifierDeps): PinVerifier {
   return (pin) => {

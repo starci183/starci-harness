@@ -1,4 +1,4 @@
-// font-load.mts - R464 FE_FONT_LOAD: the typeface of a web app is loaded by `next/font` from the app's own origin (contexts/media/brand/typeface-module.yaml).
+// font-load.mts - `fe-font-load` FE_FONT_LOAD: the typeface of a web app is loaded by `next/font` from the app's own origin (contexts/media/brand/typeface-module.yaml).
 // Three faults that are certain from the source alone, each an error in every environment (never localOnly):
 //   - a Google Fonts URL (`//fonts.googleapis.com`, `//fonts.gstatic.com`) in a string, JSX, stylesheet, HTML or SVG file, or either host in a policy: the page
 //     would fetch its face from another origin. A comment is not judged.
@@ -14,7 +14,7 @@ import { found, readText } from './read.mjs';
 import type { Finding, Parsed, Repo, Ts } from './rule-types.mjs';
 
 export const FE_FONT_LOAD = 'FE_FONT_LOAD';
-const RULE = '(R464, contexts/media/brand/typeface-module.yaml)';
+const RULE = '(`fe-font-load`, contexts/media/brand/typeface-module.yaml)';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = /\.(?:[cm]?[jt]sx?)$/u;
 const DECLARATION = /\.d\.[cm]?ts$/u;
@@ -124,7 +124,7 @@ function markupFacts(file: string, text: string): FileFacts {
   return { file, google: at < 0 ? null : text.slice(0, at).split('\n').length, usesNextFont: false, noVietnamese: [], refused: [] };
 }
 
-/** R464 over a front end (`repoRoot` the side folder, `files` side-relative). */
+/** `fe-font-load` over a front end (`repoRoot` the side folder, `files` side-relative). */
 export function fontLoadFindings({ repoRoot, files = [], repo, isRoot = false, inScope = () => true }: { repoRoot: string; files?: readonly string[]; repo: Repo; isRoot?: boolean; inScope?: (file: string) => boolean }): Finding[] {
   if (isRoot || repo?.profile !== 'fe') return [];
   const tracked = [...new Set(files.map((file) => file.replaceAll('\\', '/')))].sort();

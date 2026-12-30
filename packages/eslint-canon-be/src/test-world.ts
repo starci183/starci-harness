@@ -1,5 +1,5 @@
 /**
- * The rules that hold the test layout (catalog R47 `BE_TEST_TOPOLOGY`).
+ * The rules that hold the test layout (catalog `be-test-topology` `BE_TEST_TOPOLOGY`).
  *
  * Unit specs sit beside their subject. Everything else lives under `src/tests/`, one folder per kind:
  *   - `world/`        the ONLY test infrastructure (slot `be.tests.world`): `global-setup.ts` starts (or attaches to) the stack
@@ -13,7 +13,7 @@
  *   - `integration/`  `<capability>/*.integration-spec.ts`, `useTestWorld({ modules })`, real database, no HTTP.
  *   - `e2e/`          `<area>/*.e2e-spec.ts`, `useTestWorld({ apps })`.
  *   - `contract/`     `<provider>/*.contract-spec.ts`, provider sandboxes, run only by `test:contract`.
- * Folder and suffix agree by construction: a file whose suffix does not match its folder matches no slot (R01).
+ * Folder and suffix agree by construction: a file whose suffix does not match its folder matches no slot (`slot-undeclared`).
  *
  * Receivers and origins are judged by type and by the slot of their declaring file, never by name.
  */

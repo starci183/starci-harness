@@ -1,6 +1,6 @@
 // proves: FE_I18N_LOCALE_MISSING
 // proves: FE_I18N_LOCALE_MISSING
-// R60 FE_I18N_LOCALE_MISSING: every locale an app's defineI18n declares has its catalog, and every catalog is a declared locale.
+// `fe-i18n-catalog` FE_I18N_LOCALE_MISSING: every locale an app's defineI18n declares has its catalog, and every catalog is a declared locale.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,9 +13,9 @@ const repo = { profile: 'fe', apps: [{ name: 'web', kind: 'next' }] };
 const I18N = 'apps/web/src/modules/i18n';
 const routing = (locales: string) => `import { defineI18n } from "@starci/next-i18n"\n${locales}\nexport const i18n = defineI18n({\n    locales: LOCALES,\n    defaultLocale: "vi",\n    localePrefix: "never",\n})\n`;
 
-/** The R60 locale findings of an fe side holding `files` ({ side-relative path: text }). */
+/** The `fe-i18n-catalog` locale findings of an fe side holding `files` ({ side-relative path: text }). */
 function judge(t: TestContext, files: Record<string, string>) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-r60-locales-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-fe-i18n-catalog-locales-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const [file, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });

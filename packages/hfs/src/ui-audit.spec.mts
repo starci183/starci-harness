@@ -271,7 +271,7 @@ test(`ui-audit records the baseline the first time the rounds pass, and a new cy
   assert.match(fs.readFileSync(file, 'utf8'), /baseline:\n\s+at: .*\n\s+rounds: 2/);
 });
 
-test(`R395 reads screen.yaml, flags an invalid one and the route coverage counts it`, (t) => {
+test(`\`app-gallery-missing\` reads screen.yaml, flags an invalid one and the route coverage counts it`, (t) => {
   const { root } = app(t, screen({ title: '' }));
   const declared = JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8')) as { kind?: string };
   const found = appGalleryFindings({ repoRoot: root, repo: { ...declared, kind: 'app' } as never, isRoot: true, all: [] }).map((finding) => String(finding.code));

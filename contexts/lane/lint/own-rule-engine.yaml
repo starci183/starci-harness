@@ -7,5 +7,5 @@ rows:
   - when: "it computes once over the whole project, such as a generated list against its source"
     then: "`checks[].run`, a program in `ext/rules/project/` that exits 0 when green"
 why: The program runs in a process of its own; a script that exits cannot be loaded as a rule.
-held: ["R402: HFS_PROJECT_CHECK_FAILED"]
+held: ["hfs/rule/repo/project-check-failed: HFS_PROJECT_CHECK_FAILED"]
 paths: [<app>/ext/**]

@@ -1,4 +1,4 @@
-// Value flow for R280: the expressions an identifier, property or destructured element can hold,
+// Value flow for `unused-symbol`: the expressions an identifier, property or destructured element can hold,
 // followed through variables, parameters (state.arguments), array callbacks, for-of and literal tables.
 import { nameText as nameOf } from '../../lib/ts-ast.mjs';
 import { unwrapCatalogExpression as unwrap } from '../../lib/ts-analysis.mjs';
@@ -242,7 +242,7 @@ const isNullish = (ts: Ts, node: Parsed) => node.kind === ts.SyntaxKind.NullKeyw
 /**
  * Caps on one resolution, a backstop for pathological code: under the memo below every node outside a cycle is resolved once,
  * and only the frames inside a cycle back to their own path are walked again. Past any cap the node is its own unknown leaf and
- * `state.flowOverflow` names it: an unknown leaf can only hide a read, so R280 withholds the side's catalog-key verdicts and says so.
+ * `state.flowOverflow` names it: an unknown leaf can only hide a read, so `unused-symbol` withholds the side's catalog-key verdicts and says so.
  */
 export const FLOW_DEPTH_LIMIT = 256;
 export const FLOW_LEAF_LIMIT = 4096;

@@ -1,7 +1,7 @@
 // stack-local-config.mts - reads and judges `environments.<env>/<stack>.local`, the declaration of a dev environment (runtime docker-compose) that
 // `starci app stack up|down|doctor|prepare|status|logs|verify --env <env>` runs (contexts/project/stacks/operations.yaml). It holds names, ports, argv lists and
 // shapes only, never a value: custody keys are references into .starcistacks/<env>/<stack>/secrets (contexts/project/secrets/sealed-form.yaml). The authority for the fields is
-// this module; the same normaliser serves `starci app check` (rule R340) and the verbs, so a block the check passes is a block the verbs run.
+// this module; the same normaliser serves `starci app check` (rule `fe-raised-surface-in-surface`) and the verbs, so a block the check passes is a block the verbs run.
 import path from 'node:path';
 import { isPlainObject as plain } from '../../engine/plain-object.mjs';
 import { DATABASE_NAME } from './databases.mjs';
@@ -31,7 +31,7 @@ export interface LocalCommand {
 /** A compose service the environment starts and how its readiness is observed. */
 export interface LocalService {
   name: string; wait: 'healthy' | 'started' | 'tcp'; port: string | null;
-  /** `object-store`: an S3 API (MinIO) whose links reach browsers and providers (contexts/project/ingress/object-store-route.yaml, R428); `port` is its S3 port, never its admin console. */
+  /** `object-store`: an S3 API (MinIO) whose links reach browsers and providers (contexts/project/ingress/object-store-route.yaml, `storage-public-route-console`); `port` is its S3 port, never its admin console. */
   kind?: 'object-store';
   /** An object store only: the declared port of its admin console, which no tunnel route may reach. */
   console?: string;

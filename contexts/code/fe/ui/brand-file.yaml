@@ -7,5 +7,5 @@ rows:
   - { when: "any stylesheet or TS value other than the brand file", then: "no `px` length, grammar token declaration, class selector, `!important`, CSS module or off-scale breakpoint" }
   - { when: a colour has no token, then: "add the token to the brand file (and mark \"cần Grammar\" if the Grammar lacks the role); never write the value where used" }
 why: One file keeps the brand reviewable, the apps cannot drift apart, and the grammar's token layer keeps dark mode and contrast its job.
-held: ["`raw-brand-value`, `theme-layer-shape`, `no-token-redefinition`, `token-only`, `palette-owner`, `no-class-selector`, `no-important`, `no-css-module`, `breakpoint-scale` (stylelint): R61",
-  "no-raw-brand-value: R61", "`FE_BRAND_NOT_ONE`: R445", "`FE_BRAND_CANVAS_LITERAL`: R445"]
+held: ["`raw-brand-value`, `theme-layer-shape`, `no-token-redefinition`, `token-only`, `palette-owner`, `no-class-selector`, `no-important`, `no-css-module`, `breakpoint-scale` (stylelint): `fe-style-token-only`",
+  "no-raw-brand-value: `fe-style-token-only`", "`FE_BRAND_NOT_ONE`: `fe-brand-not-one`", "`FE_BRAND_CANVAS_LITERAL`: `fe-brand-not-one`"]

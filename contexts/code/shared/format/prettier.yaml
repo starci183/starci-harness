@@ -4,8 +4,8 @@ answer: >-
   layout, import order is not enforced and `prettier-ignore` does not exist. An op runs `npx prettier --write` on the
   files it changed before it reports.
 rows:
-  - { when: a managed file, then: "rendered already formatted, so formatting it changes nothing and causes no R05 drift (`packages/hfs/managed/canon-layout.mts`)" }
+  - { when: a managed file, then: "rendered already formatted, so formatting it changes nothing and causes no `managed-file-drift` drift (`packages/hfs/managed/canon-layout.mts`)" }
 why: A formatter removes a class of review noise, and nothing before the push checks format, so an unformatted file first fails in CI.
-held: ["`HFS_FORMAT` (`format:check` in CI and the gate of a lane): R19", "the `canon` gate (the setting names the canon package)",
-  "`prettier-ignore`: R18", "`managed-prettier.spec.mts`"]
+held: ["`HFS_FORMAT` (`format:check` in CI and the gate of a lane): `format`", "the `canon` gate (the setting names the canon package)",
+  "`prettier-ignore`: `inline-suppression`", "`managed-prettier.spec.mts`"]
 see: [code/shared/scripts/commit-scope]

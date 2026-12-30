@@ -1,6 +1,6 @@
 /**
  * `starci app emit`: writes `contracts/<service>/events.json` for every service that declares typed event classes under
- * `src/modules/events/<service>/` (events.mts: the async contract, R166), `contracts/<app>/schema.graphql` for every api app of hfs.json that serves GraphQL, and
+ * `src/modules/events/<service>/` (events.mts: the async contract, `event-contract`), `contracts/<app>/schema.graphql` for every api app of hfs.json that serves GraphQL, and
  * `contracts/<app>/openapi.json` for every api app whose `apps/<app>/src/operations.ts` exports the typed operation table
  * `OPERATIONS` (operations.mts: OpenAPI 3.1 derived from zod schema modules, with closed refusal codes proved by the checker). An api app
  * whose hfs.json entry declares `contract: "rest"` gets `contracts/<app>/openapi.json` alone: the OpenAPI 3 document of its controllers
@@ -20,7 +20,7 @@
  * TypeScript, Nest and graphql are the repository's own packages; nothing is added to the managed devDependencies. Every app
  * runs in its own child process (`schema-worker.mts`) because Nest GraphQL's type metadata is process-global.
  *
- * * artifact, so a redirected `outDir` (the R23 check mode, which emits into a scratch root) does not get them.
+ * * artifact, so a redirected `outDir` (the `contract-snapshot-drift` check mode, which emits into a scratch root) does not get them.
  */
 import { spawnSync } from 'node:child_process';
 import { childrenInTurn, completedNode, runHeavyNode, type HeavyNodeResult, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';

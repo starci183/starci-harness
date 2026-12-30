@@ -4,7 +4,7 @@ import { bare } from './mold-core.mjs';
 import { clientDirective, fileCheck, inSlot, isProductSource, prologue, referencesOf, walkNodes, type FeFile, type Reference } from './mold-fe.mjs';
 
 /**
- * R55 front-end boundary molds: where `"use client"` may stand (FE_CLIENT_BOUNDARY), what a client file may import
+ * `fe-client-boundary` front-end boundary molds: where `"use client"` may stand (FE_CLIENT_BOUNDARY), what a client file may import
  * (FE_CLIENT_SERVER_IMPORT), which module carries `import "server-only"` (FE_SERVER_ONLY_MARK) and who may touch web storage
  * (FE_STORAGE_OUTSIDE_MODULES).
  */

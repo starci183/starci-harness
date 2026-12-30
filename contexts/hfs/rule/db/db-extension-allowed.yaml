@@ -1,0 +1,9 @@
+ask: What does DB_EXTENSION_ALLOWED require?
+answer: "Database extensions follow the allowlist, and migrations write no vault secret or role password. What a migration drops is not judged. A migration already on the base unchanged is immutable (`db-migration-shape`), so its dynamic DDL is reported as a known item, not a blocker."
+data:
+  code: "DB_EXTENSION_ALLOWED"
+  failureCodes: ["DB_EXTENSION_ALLOWED", "HFS_SEED_PII", "DB_VAULT_WRITE"]
+  enforcers:
+    - {kind: hfs, id: db-config-ext, at: scripts/hfs/rules/database-config.mjs}
+    - {kind: hfs, id: db-migration-landed, at: scripts/hfs/rules/database-landed.mjs}
+  covers: repo/db-extension-allowed

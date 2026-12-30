@@ -1,4 +1,4 @@
-/** The self-hosted distribution an app carries at its root (R453): the slots of charts/, terraform/ and deploy/k3s/, and the checks of cache/distribution-checks.mts. */
+/** The self-hosted distribution an app carries at its root (`dist-check-failed`): the slots of charts/, terraform/ and deploy/k3s/, and the checks of cache/distribution-checks.mts. */
 // proves: HFS_DIST_TOOL_MISSING
 // proves: HFS_DIST_CHECK_FAILED
 // proves: HFS_DIST_DRIFT

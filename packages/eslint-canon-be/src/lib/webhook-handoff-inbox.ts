@@ -1,5 +1,5 @@
 /**
- * R263 extends inbox dedupe to scalar delivery ids and signed raw-body intakes. The claim is the platform Inbox's `claim` or `claimRow`, or the
+ * `be-webhook-scope` extends inbox dedupe to scalar delivery ids and signed raw-body intakes. The claim is the platform Inbox's `claim` or `claimRow`, or the
  * method of a receipt port the app declares in hfs.json `sides.be.receiptPorts` (`{ class, method, repeat, reason }`): a class of the app whose
  * method takes the transaction's manager first and answers a repeat exactly as the Inbox does (`false`, or `undefined`). A declared call is held
  * to the same contract: inside the receipt transaction, on that transaction's manager, with an argument that comes from the delivery, before any

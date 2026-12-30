@@ -77,7 +77,7 @@ test('add cli renders the queues group into an app that has its jobs platform, w
     assert.ok(created.includes(file), file);
   }
   assert.match(read(root, 'be/src/features/cli/seed/seed.module.ts'), /export class SeedModule extends ConfigurableModuleClass \{\}/);
-  // The cli's wiring proof doubles the data source of the named database, through the token function of platform/database (R84).
+  // The cli's wiring proof doubles the data source of the named database, through the token function of platform/database (`be-connection-duplicate`).
   assert.match(read(root, 'be/src/tests/fixtures/builders/cli.builder.ts'), /token: dataSourceToken\("core"\)/);
   // The runners are provided with their two injected values and exported to the cli groups that run them.
   const database = read(root, 'be/src/modules/platform/database/database.module.ts');

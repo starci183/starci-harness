@@ -1,9 +1,9 @@
 # The front-end stack of every app: for each concern the ONE library, its home (slot ids of
 # hfs/slot), the pattern rule that teaches its use when there is a decision beyond the choice, and the
 # alternatives a front end never depends on. Versions are package/stack/pins.yaml only. `core` packages are installed by every
-# scaffold; `opt` packages when a feature needs the concern. The lint rule fe-stack-import (R244) refuses `forbids`;
-# R212 requires the data companion with SWR. The shared i18n workspace may own routing for several apps.
-# R288 refuses a dependency listed nowhere here and undeclared in hfs.json fe.extraPackages. Both, and the scaffold, read the copy
+# scaffold; `opt` packages when a feature needs the concern. The lint rule fe-stack-import (`fe-stack-forbidden`) refuses `forbids`;
+# `starciwork-forbidden` requires the data companion with SWR. The shared i18n workspace may own routing for several apps.
+# `fe-stack-unlisted` refuses a dependency listed nowhere here and undeclared in hfs.json fe.extraPackages. Both, and the scaffold, read the copy
 # the build of @starci/hfs makes of this list (packages/hfs/scripts/bundle-catalog.mts).
 ask: Which one library serves each concern of a front end, and which are never used for it?
 data:
@@ -255,7 +255,7 @@ data:
       packages: ['@starci/eslint-grammar']
       home: [fe.tool-config]
       forbids: []
-      why: the lint of the grammar's API beside the universal canon, for every family; installed once at the app root (R288), so no workspace declares it.
+      why: the lint of the grammar's API beside the universal canon, for every family; installed once at the app root (`fe-stack-unlisted`), so no workspace declares it.
     - id: framework-support
       tier: opt
       packages: [server-only, rxjs]

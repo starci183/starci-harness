@@ -8,4 +8,4 @@ rows:
   - { when: a function of PostgreSQL the canon lists, then: named bare }
   - { when: any other name, then: refused with `DATABASE_IDENTIFIER_REJECTED` }
   - { when: an advisory lock or a notification, then: "`advisoryXactLock(manager, key)`, `notify(manager, channel, payload)`" }
-held: [ "no-raw-sql: R334", "no-interpolated-sql: R68", "db-function-created: R332, a listed function no migration creates" ]
+held: [ "no-raw-sql: `be-persistence-no-raw-sql`", "no-interpolated-sql: `be-sql-interpolated`", "db-function-created: `db-migration-path`, a listed function no migration creates" ]

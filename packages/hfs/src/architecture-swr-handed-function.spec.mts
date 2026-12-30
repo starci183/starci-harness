@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { archFixture, runArch, findings } from './helpers/hfs-arch-fixture.mjs';
 
-// FE_SWR_MUTATION_RESOURCE_IDENTITY (R50): a fetcher may hand a function on (the transport a stream reader sends through). What that function
+// FE_SWR_MUTATION_RESOURCE_IDENTITY (`fe-transport-owner`): a fetcher may hand a function on (the transport a stream reader sends through). What that function
 // declares itself, its parameters and locals, is filled by whoever calls it and is no identity of the hook; what it closes over still is.
 
 const SWR = {
@@ -47,15 +47,15 @@ const asked = (t: Parameters<typeof archFixture>[0], lines: string[]): string[] 
   return findings(report, 'FE_SWR_MUTATION_RESOURCE_IDENTITY').map(item => String((item as { identity?: unknown }).identity)).sort();
 };
 
-test('R50: a function handed to the reader asks the key for none of its own parameters or locals', t => {
+test('`fe-transport-owner`: a function handed to the reader asks the key for none of its own parameters or locals', t => {
   assert.deepEqual(asked(t, ['  return useSWRMutation<void, unknown, string, TurnRead>("READ_TURN", (_key, { arg }) => readTurn(httpFetch, arg))']), []);
 });
 
-test('R50: what the hook itself closes over is still asked for', t => {
+test('`fe-transport-owner`: what the hook itself closes over is still asked for', t => {
   assert.deepEqual(asked(t, ['  return useSWRMutation<void, unknown, string, TurnRead>("READ_TURN", (_key, { arg }) => readTurn(httpFetch, { turnId: workspaceId + arg.turnId }))']), ['workspaceId']);
 });
 
-test('R50: so is what a handed function closes over, and only that', t => {
+test('`fe-transport-owner`: so is what a handed function closes over, and only that', t => {
   assert.deepEqual(asked(t, [
     '  const send = (input: string, init?: RequestInit) => fetch(input, { ...init, headers: { "X-Workspace-Id": workspaceId } })',
     '  return useSWRMutation<void, unknown, string, TurnRead>("READ_TURN", (_key, { arg }) => readTurn(send, arg))',

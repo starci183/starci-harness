@@ -197,7 +197,7 @@ const rejectsOtherRoles = (ts: TypeScriptApi, checker: TypeChecker, call: Node):
   return false;
 };
 
-/** R260 is shared by the architecture machine and the published typed ESLint rule. */
+/** `be-jwt-alg-pinned` is shared by the architecture machine and the published typed ESLint rule. */
 export const jwtPolicyProblems = (ts: TypeScriptApi, checker: TypeChecker, call: CallExpression): string[] => {
   const problems: string[] = [];
   const options = objectValue(ts, checker, call.arguments[2]);

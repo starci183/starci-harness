@@ -7,5 +7,5 @@ rows:
   - { when: its work, then: "services, policies, mappers, clients" }
   - { when: "its errors, texts and data", then: "the folders `errors/`, `messages/`, `persistence/`" }
 why: A capability that holds only what it owns can be moved, replaced or deleted as one.
-held: [ "no-folder-reexport: R30", "import-owner-entry: R30", "slot-undeclared: R01" ]
+held: [ "no-folder-reexport: `be-public-surface`", "import-owner-entry: `be-public-surface`", "slot-undeclared: `slot-undeclared`" ]
 see: [ code/be/imports/index ]

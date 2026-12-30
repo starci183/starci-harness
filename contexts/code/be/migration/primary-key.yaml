@@ -7,4 +7,4 @@ rows:
     then: a unique constraint beside `id`, which `on conflict (<its columns>)` names
   - { when: it extends a row of another table, then: "it shares that key: its `id` references the row" }
 why: With one shape every reader and every generated query can join without looking the table up.
-held: [ "db-key-shape: R431" ]
+held: [ "db-key-shape: `db-primary-key-shape`" ]

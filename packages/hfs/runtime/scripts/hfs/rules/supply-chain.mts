@@ -1,4 +1,4 @@
-// R269: app repositories declare dependency updates, a production audit gate, and image SBOM/provenance.
+// `dependabot-missing`: app repositories declare dependency updates, a production audit gate, and image SBOM/provenance.
 import { parseWorkflow, workflowFindings } from '../runtime-rules/workflow-source.mjs';
 import { found, readText } from './read.mjs';
 import { declaredGatesOff } from '../../lib/stack-declaration.mjs';
@@ -205,7 +205,7 @@ function imageEvidence(steps: Parsed) {
   return sbom && provenance;
 }
 
-/** Synchronous judge of R269 at the app root; root-wide gates run only when their paths are in scope. */
+/** Synchronous judge of `dependabot-missing` at the app root; root-wide gates run only when their paths are in scope. */
 export function supplyChainFindings({ repoRoot, files, all = files, repo, isRoot, inScope = () => true }: { repoRoot: string; files: string[]; all?: string[]; repo: Repo; isRoot: boolean; inScope?: (file: string) => boolean }) {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   const tracked = new Set(all);

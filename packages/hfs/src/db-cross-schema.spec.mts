@@ -1,6 +1,6 @@
 // proves: DB_CROSS_SCHEMA_REFERENCE
 // proves: BE_CROSS_DATABASE_SQL
-// R459: a migration of one declared database names nothing in the schema of another declared database. R460: the backend module of one database writes no SQL against another's tables.
+// `db-cross-schema-reference`: a migration of one declared database names nothing in the schema of another declared database. `be-cross-database-sql`: the backend module of one database writes no SQL against another's tables.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';

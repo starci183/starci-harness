@@ -3,7 +3,7 @@ data:
   order: 1330
   profiles: [be]
   path: "src/modules/{domain,platform,projections}/<capability>/persistence/"
-  # R35/R178: the platform capabilities whose tables are per-service infrastructure state and exist on EVERY connection that uses them (the event-bus outbox, the
+  # `be-schema-owner`/`be-context-platform-tables`: the platform capabilities whose tables are per-service infrastructure state and exist on EVERY connection that uses them (the event-bus outbox, the
   # inbox of every service, the job table, the rate-limit windows of http-security), so each service keeps its own rows in its own domain database and never opens a
   # connection to another's; their arrays may be registered on several declared connections. Any other capability registers its arrays on exactly one
   # (BE_SCHEMA_OWNER). The list is the harness's alone: no hfs.json key extends it.
@@ -14,7 +14,7 @@ data:
   # The app maps its tables with TypeORM entities: each capability's
   # persistence/entities/<table>.entity.ts and an entities/index.ts exporting its <c>Entities array, which platform/database
   # lists by name; the schema authority stays db/migrations (ruleParams.be.schemaAuthority), so no be migration and no
-  # raw SQL file (R334 BE_PERSISTENCE_NO_RAW_SQL).
+  # raw SQL file (`be-persistence-no-raw-sql` BE_PERSISTENCE_NO_RAW_SQL).
   requires: []
   allows: ["entities/<table>.entity.ts", entities/index.ts, connection.ts]
   forbids: [index.ts, "<name>.repository.ts", migrations/, "<name>.sql.ts", "<name>.rows.ts"]

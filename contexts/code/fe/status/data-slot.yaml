@@ -11,4 +11,4 @@ rows:
   - { when: several reads feed one frame, then: "one status, loading while any read has no data" }
   - { when: a read revalidates, then: "`isValidating`: it never makes a slot loading" }
 why: A failed read is `isError`, never an empty array.
-held: ["no-data-status-shape: R92", "no-view-data-status: R92, a `state`, `status` or `shape` of a view type is never a string union that lists `loading` or two read-status words"]
+held: ["no-data-status-shape: `fe-component-api`", "no-view-data-status: `fe-component-api`, a `state`, `status` or `shape` of a view type is never a string union that lists `loading` or two read-status words"]

@@ -1,5 +1,5 @@
 /**
- * Twin tests for the service-dependency rules (R83 `no-repository-class`, R85 `provider-param-token`, R89
+ * Twin tests for the service-dependency rules (`be-unnamed-data-access` `no-repository-class`, `be-raw-inject` `provider-param-token`, `be-source-form`
  * `no-test-double-in-source`).
  *
  *   node --test src/service-deps.spec.ts
@@ -26,7 +26,7 @@ test("every rule this law declares is exported under its published name", () => 
     for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
 })
 
-test("R85: a provider's constructor parameter is a class token or carries an Inject<Thing>()", () => {
+test("`be-raw-inject`: a provider's constructor parameter is a class token or carries an Inject<Thing>()", () => {
     assert.doesNotThrow(() => { tester.run("provider-param-token", providerParamToken, {
         valid: [
             { filename: SERVICE, code: provider("private readonly clock: Clock") },

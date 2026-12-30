@@ -1,4 +1,4 @@
-/** Proofs for the typed operation table and its HTTP route (R95). */
+/** Proofs for the typed operation table and its HTTP route (`be-operation-contract`). */
 // proves: BE_OPERATION_CONTRACT
 // proves: BE_OPERATION_CONTRACT
 import test from "node:test"
@@ -18,7 +18,7 @@ export const OTHER = defineOperations({ "plan.other@1": query<{ readonly id: str
 export type Table = typeof OPERATIONS
 `
 
-test(`R95 accepts closed contracts and rejects undecidable contracts`, () => {
+test(`\`be-operation-contract\` accepts closed contracts and rejects undecidable contracts`, () => {
       const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
       ruleTester({ root: TYPED_ROOT, hfs }).run("operation-contract-decidable", operationContractDecidable, {
           valid: [
@@ -32,7 +32,7 @@ test(`R95 accepts closed contracts and rejects undecidable contracts`, () => {
       })
   })
 
-  test(`R95 accepts one route table and rejects half-typed or mismatched routes`, () => {
+  test(`\`be-operation-contract\` accepts one route table and rejects half-typed or mismatched routes`, () => {
       const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
       ruleTester({ root: TYPED_ROOT, hfs }).run("operation-route-driven-by-table", operationRouteDrivenByTable, {
           valid: [

@@ -1,5 +1,5 @@
 /**
- * Twin tests for the module directive position (R369).
+ * Twin tests for the module directive position (`fe-directive-first`).
  *
  *   node --test src/directive-first.spec.ts
  */
@@ -14,12 +14,12 @@ import { directiveFirst, recommended } from "./directive-first.ts"
 
 const tester = canonTester(new RuleTester({ languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module", parserOptions: { ecmaFeatures: { jsx: true } } } }))
 
-test("R369: the rule carries its finding code and is published at error", () => {
+test("`fe-directive-first`: the rule carries its finding code and is published at error", () => {
   assert.equal(why["directive-first"].code, "FE_DIRECTIVE_FIRST")
   assert.deepEqual(recommended, { "starci-fe/directive-first": "error" })
 })
 
-test("R369: a directive is valid in the prologue and reported anywhere below a statement", () => {
+test("`fe-directive-first`: a directive is valid in the prologue and reported anywhere below a statement", () => {
   assert.doesNotThrow(() =>
     tester.run("directive-first", directiveFirst, {
       valid: [

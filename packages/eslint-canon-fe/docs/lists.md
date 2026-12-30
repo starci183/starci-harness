@@ -1,6 +1,6 @@
 # Lists
 
-Law module: `lists.mjs`. Catalogue: R65 FE_SIZE_AND_STATE_BUDGET, sub-check `FE_LIST_KEY`.
+Law module: `lists.mjs`. Catalogue: `fe-size-and-state-budget` FE_SIZE_AND_STATE_BUDGET, sub-check `FE_LIST_KEY`.
 
 A list is items with identity. React reconciles a rendered list by `key`; a missing, positional or random key hands a deleted row's state to its neighbour or remounts every row. A component prop written as an object or array literal inside `.map` is a new value per row per render, so a memoised row never hits.
 

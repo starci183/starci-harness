@@ -7,9 +7,9 @@ rows:
 why: A repository is bound to one table and cannot carry a transaction into a second.
 held:
   [
-    "must-inject-entity-manager: R83",
-    "named-entity-manager-only: R83",
-    "no-injected-repository: R83",
-    "no-repository-class: R83",
-    "em-injection-slots: R88"
+    "must-inject-entity-manager: `be-unnamed-data-access`",
+    "named-entity-manager-only: `be-unnamed-data-access`",
+    "no-injected-repository: `be-unnamed-data-access`",
+    "no-repository-class: `be-unnamed-data-access`",
+    "em-injection-slots: `be-transport-shape`"
   ]

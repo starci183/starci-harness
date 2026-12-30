@@ -1,4 +1,4 @@
-// database-cross-schema.mts - R459 DB_CROSS_SCHEMA_REFERENCE and R460 BE_CROSS_DATABASE_SQL: every database an app declares in hfs.json `databases` owns ONE
+// database-cross-schema.mts - `db-cross-schema-reference` DB_CROSS_SCHEMA_REFERENCE and `be-cross-database-sql` BE_CROSS_DATABASE_SQL: every database an app declares in hfs.json `databases` owns ONE
 // schema and stays splittable into its own service later ("database per service"). A migration of database A never names an object of the
 // schema of another declared database B (no foreign key, view, function, trigger or insert across the line), and a back-end module of A never writes B's tables
 // in its SQL. Modules talk through APIs or queue events; splitting one out is then a pg_dump of its schema plus a new URL.
@@ -128,7 +128,7 @@ function lineOf(clean: string[] | null, from: number, ref: { schema: string; nam
 }
 
 /**
- * R459 DB_CROSS_SCHEMA_REFERENCE over the active migrations: a migration of database A that names an object in the schema of another declared database B
+ * `db-cross-schema-reference` DB_CROSS_SCHEMA_REFERENCE over the active migrations: a migration of database A that names an object in the schema of another declared database B
  * (a foreign key `references b.x`, a join or select of a view or function `from b.x`, a trigger on `b.x`, an `insert into b.x`, a qualified function or type)
  * is a finding naming the file, the line and both databases. The shared schemas (SHARED_SCHEMAS: those the superuser bootstrap makes, and the catalogs, plus
  * `db.sharedSchemas`) belong to no database and are always legal; a schema a database's own migration creates (`private`, `audit`) is that database's; `public`
@@ -194,7 +194,7 @@ function sourceStrings(ts: typeof import('typescript'), file: string, text: stri
 }
 
 /**
- * R460 BE_CROSS_DATABASE_SQL: a back-end source file of the module of database A whose raw SQL (any string or template that reads like SQL: a keyword, then
+ * `be-cross-database-sql` BE_CROSS_DATABASE_SQL: a back-end source file of the module of database A whose raw SQL (any string or template that reads like SQL: a keyword, then
  * `<schema>.<table>`) names a table in the schema of another declared database B. HEURISTIC and limited on purpose: the declaration maps a database to the
  * be APPS that connect to it, never a module to a database, so the module is read from its folder: `be/src/modules/<layer>/<name>/` or
  * `be/src/features/<kind>/<name>/` where `<name>` is a declared database's name (`modules/domain/launch/` belongs to database `launch`). A file whose module

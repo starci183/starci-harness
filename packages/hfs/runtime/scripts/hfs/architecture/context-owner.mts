@@ -4,7 +4,7 @@ import { contextModelOf, connectionsComposedBy } from './context-map.mjs';
 import { machineKit } from './machine-ast.mjs';
 
 /**
- * R174 `context-owner` (BE_CONTEXT_OWNER). A database of hfs.json `databases` IS a bounded context, and its `apps` are the service apps that compose it:
+ * `be-context-owner` `context-owner` (BE_CONTEXT_OWNER). A database of hfs.json `databases` IS a bounded context, and its `apps` are the service apps that compose it:
  *   - an api or worker app passes to the database module registration (or lists in its options) only the databases it is listed in (a monolith's
  *     one app is listed in them all);
  *   - an api or worker app imports no domain or projection capability of a context it is not listed in: it composes only its own contexts;

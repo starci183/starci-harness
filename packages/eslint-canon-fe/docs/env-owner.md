@@ -1,6 +1,6 @@
 # Environment owner
 
-Law module: `env-owner.mjs`. Catalogue: R49 FE_ENV_OWNER.
+Law module: `env-owner.mjs`. Catalogue: `fe-env-owner` FE_ENV_OWNER.
 
 The environment is read in `modules/config` alone, and nothing there has a literal default that stands in for a real deployment value. A missing production variable must fail when the config module loads, not point production at a developer's machine.
 

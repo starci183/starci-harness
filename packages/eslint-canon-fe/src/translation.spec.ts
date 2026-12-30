@@ -130,7 +130,7 @@ test("contexts/code/fe/i18n/no-source-text.yaml: no literal copy at any tier, in
 const settings = { starci: { hfs: fixtureHfs(WEB_FE_DECLARATION) } }
 const form = (code: string) => ({ filename: at("apps/web/src/hooks/rhf/useProfileForm.ts"), settings, code })
 
-test(`R286 FE_COPY_IN_CALL: validation and toast messages use catalogue copy`, () => {
+test(`\`fe-copy-in-call\` FE_COPY_IN_CALL: validation and toast messages use catalogue copy`, () => {
   assert.doesNotThrow(() => tester.run("no-copy-in-call", noCopyInCall, {
     valid: [
       form('z.string().email(t("profile.emailInvalid"))'),
@@ -159,7 +159,7 @@ test(`R286 FE_COPY_IN_CALL: validation and toast messages use catalogue copy`, (
   }))
 })
 
-test(`R286 FE_NO_ALERT: feedback uses the toast surface`, () => {
+test(`\`fe-copy-in-call\` FE_NO_ALERT: feedback uses the toast surface`, () => {
   assert.doesNotThrow(() => tester.run("no-alert", noAlert, {
     valid: [
       form('toast.success(t("profile.saved"))'),

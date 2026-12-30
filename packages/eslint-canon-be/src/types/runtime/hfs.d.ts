@@ -71,7 +71,7 @@ declare module "*/runtime/scripts/hfs/slots.mjs" {
 
 declare module "*/runtime/scripts/hfs/architecture/jwt-ast.mjs" {
     import type ts from "typescript"
-    /** The R260 (BE_JWT_ALG_PINNED) problems of a `jwtVerify` call, each a message. */
+    /** The `be-jwt-alg-pinned` (BE_JWT_ALG_PINNED) problems of a `jwtVerify` call, each a message. */
     export function jwtPolicyProblems(tsModule: typeof ts, checker: ts.TypeChecker, call: ts.CallExpression): string[]
 }
 

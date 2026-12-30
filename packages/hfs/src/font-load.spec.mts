@@ -1,5 +1,5 @@
 // proves: FE_FONT_LOAD
-// R464: the typeface is loaded by next/font from the app's own origin. The finder over small front ends, then the check a lane runs before it lands on dev
+// `fe-font-load`: the typeface is loaded by next/font from the app's own origin. The finder over small front ends, then the check a lane runs before it lands on dev
 // (`app check --env prod`, here narrowed to `--gate hfs`) through the real hfs family: each fault is an error there and in `--env local`, and the repaired app has none.
 import { nativeOrchestrate } from './fixtures/orchestrate.mts';
 import test from 'node:test';

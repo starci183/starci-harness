@@ -1,4 +1,4 @@
-// database-public-schema.mts - R458 DB_MIGRATION_PUBLIC_SCHEMA: a migration of a database whose declared schema is not `public` creates or alters
+// database-public-schema.mts - `db-migration-public-schema` DB_MIGRATION_PUBLIC_SCHEMA: a migration of a database whose declared schema is not `public` creates or alters
 // nothing in schema `public`. The migrate role of a deployed environment owns only the module schemas and PostgreSQL 15+ gives nobody CREATE on
 // `public`, so such a migration fails at deploy with `permission denied for schema public`; the check says so before the deploy does.
 import { found } from './read.mjs';

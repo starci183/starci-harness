@@ -1,4 +1,4 @@
-// migrations-dir.mts - where a scaffold generator writes a new migration: the folder of the database the app declares (hfs.json `databases`, R454).
+// migrations-dir.mts - where a scaffold generator writes a new migration: the folder of the database the app declares (hfs.json `databases`, `db-databases-missing`).
 import fs from 'node:fs';
 import path from 'node:path';
 import { chooseDatabase, databasesOf, type DatabaseScope } from '../runtime/scripts/hfs/databases.mjs';

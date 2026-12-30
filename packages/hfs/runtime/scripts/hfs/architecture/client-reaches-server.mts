@@ -32,7 +32,7 @@ interface ScanRuntime {
 }
 
 /**
- * R55 `client-reaches-server` (FE_CLIENT_REACHES_SERVER), the repository half of the eslint rule `client-no-server-import`,
+ * `fe-client-boundary` `client-reaches-server` (FE_CLIENT_REACHES_SERVER), the repository half of the eslint rule `client-no-server-import`,
  * which sees one hop from a file that carries the directive. The machine walks the resolved import graph from every module
  * whose directive prologue contains `"use client"`, over runtime edges only (a type-only import vanishes at build), and
  * reports any reachable module (the entry itself included) that imports a server-only surface:

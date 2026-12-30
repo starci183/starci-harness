@@ -12,4 +12,4 @@ rows:
       the command, the key stays optional and the command is not marked"
   - { when: the client sends it again, then: "the same key for every try of one intent, a new key for a new intent" }
 why: After a timeout a client cannot know whether its change was committed; the receipt binds what it asked to the durable result.
-held: [ "mutation-idempotent: R310, judges marked commands", "proof-lane: R155" ]
+held: [ "mutation-idempotent: `be-mutation-idempotent`, judges marked commands", "proof-lane: `be-pattern-spec-missing`" ]

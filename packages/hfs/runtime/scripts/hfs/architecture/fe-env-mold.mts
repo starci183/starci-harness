@@ -3,7 +3,7 @@ import type { TypeScriptApi } from './config.mjs';
 import { fileCheck, inSlot, walkNodes } from './mold-fe.mjs';
 
 /**
- * R49 front-end env owner (FE_ENV_OWNER): only `modules/config` reads the environment. What a name holds is followed through
+ * `fe-env-owner` front-end env owner (FE_ENV_OWNER): only `modules/config` reads the environment. What a name holds is followed through
  * its binding, so an alias, a destructuring or a constant computed key reads the environment as `process.env` does.
  */
 export const FE_ENV_OWNER_RULE_IDS = ['FE_ENV_OWNER'];

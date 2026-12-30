@@ -4,5 +4,5 @@ answer: >-
   `app.starcistacks`. An environment folder holds stack folders only: `infra`, `runtime`, `secrets`, `seeds` or a file directly under it is the old
   one-level layout, refused (`STACKS_LEGACY_LAYOUT`) and read by nothing.
 why: Two axes keep a safety level from being confused with a product, and one root keeps one manifest, one custody and one runbook per unit.
-held: [R10]
+held: [hfs/rule/stack/stacks-shape]
 paths: ['.starcistacks/**']

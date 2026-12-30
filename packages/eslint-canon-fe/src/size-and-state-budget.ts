@@ -1,5 +1,5 @@
 /**
- * The rules that hold `size-and-state-budget.md` (HFS R65, `FE_SIZE_AND_STATE_BUDGET`).
+ * The rules that hold `size-and-state-budget.md` (HFS `fe-size-and-state-budget`, `FE_SIZE_AND_STATE_BUDGET`).
  *
  * A BUDGET IS A SMELL DETECTOR, NOT A STYLE. A component past 300 lines, or one that holds more than
  * six pieces of state or reads six data hooks, is doing the work of several units: one repository's
@@ -120,7 +120,7 @@ export const componentLineBudget = defineRule({
   },
 })
 
-// -- contexts/hfs/rule/fe/R65.yaml -----------------------------------------------------------------
+// -- contexts/hfs/rule/fe/fe-size-and-state-budget.yaml -----------------------------------------------------------------
 
 /** A connected unit holds at most the slot's `useState` budget of state hooks and reads at most its `dataHooks` budget of data hooks. */
 export const unitHookBudget = defineRule({

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { archFixture, runArch, findings } from './helpers/hfs-arch-fixture.mjs';
 
-// R156 BE_KIND_ISOLATION: a feature whose owner slot names one trigger kind never imports a feature of another kind. The kinds are
+// `be-kind-isolation` BE_KIND_ISOLATION: a feature whose owner slot names one trigger kind never imports a feature of another kind. The kinds are
 // read from the slot field `trigger` of the owner (api = be.feature, jobs = be.feature.jobs, reactors = be.feature.reactors), never from
 // a folder name; the same-kind and no-kind cases keep the older code BE_FEATURE_IMPORTS_FEATURE.
 
@@ -57,6 +57,6 @@ test('BE_KIND_ISOLATION: imports inside one owner, down into modules, and betwee
   const report = runArch(root);
   assert.deepEqual(kind(report), []);
   const same = featureImports(report);
-  assert.equal(same.length, 1, 'two jobs features still never import each other (R28)');
+  assert.equal(same.length, 1, 'two jobs features still never import each other (`be-feature-imports-feature`)');
   assert.equal(same[0]?.path, 'src/features/jobs/other/index.ts');
 });

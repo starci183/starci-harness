@@ -15,7 +15,7 @@ import type { LexComment, LexString } from './js-lex.mjs';
 /**
  * A bypass marker found in a text: its 1-based line, its label and the text that carries it. `via` tells a suppression comment
  * ('comment') or a skipped or focused test ('test') of a source file apart from the other markers: the product rule leaves those two to the
- * canon lint of a TypeScript source file (R18 no-inline-suppression, R48 spec-no-skip), so one marker reaches one rule.
+ * canon lint of a TypeScript source file (`inline-suppression` no-inline-suppression, `be-spec-quality` spec-no-skip), so one marker reaches one rule.
  */
 export interface BypassHit { line: number; label: string; text: string; via?: 'comment' | 'test' }
 /** The kind of file the markers are read in. */

@@ -169,7 +169,7 @@ export const peersOf = (ctx: Pick<StackContext, 'env'>, local: Pick<LocalConfig,
 /** The doctor rows of the base port: the role table, then the overlap with every other project of the machine, naming each one compared. */
 export function basePortRows(local: LocalConfig, found: MachinePeers): Prerequisite[] {
   const base = local.basePort;
-  if (base === null) return [{ id: 'base port', ok: true, detail: 'not declared: declare environments.<env>/<stack>.local.basePort so the ports follow the role table (R389)', fix: null }];
+  if (base === null) return [{ id: 'base port', ok: true, detail: 'not declared: declare environments.<env>/<stack>.local.basePort so the ports follow the role table (`stacks-base-port-undeclared`)', fix: null }];
   const problems = basePortProblems(local);
   const rows: Prerequisite[] = [problems.length === 0
     ? { id: 'base port', ok: true, detail: `${base} (${base}..${base + BASE_PORT_SPAN - 1}): the native process and compose ports follow the role table`, fix: null }

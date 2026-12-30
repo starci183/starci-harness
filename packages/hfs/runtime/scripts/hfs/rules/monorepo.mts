@@ -73,7 +73,7 @@ function workspacesOf(files: string[]) {
   return [...folders].sort(byCodeUnit);
 }
 
-/** R143: the root package.json declares the workspaces, the package manager and turbo. */
+/** `mono-workspaces`: the root package.json declares the workspaces, the package manager and turbo. */
 function rootFindings(repoRoot: string, files: string[], repo: Repo) {
   const pkg = readJson(repoRoot, MANIFEST);
   if (!pkg) return [];
@@ -85,7 +85,7 @@ function rootFindings(repoRoot: string, files: string[], repo: Repo) {
   return findings;
 }
 
-/** R144: the manifest of each fe workspace. */
+/** `mono-fe-workspace`: the manifest of each fe workspace. */
 function appWorkspaceScriptFindings(file: string, project: Parsed, name: string, pkg: Parsed, scripts: Parsed) {
   const findings = [];
   const expected = feAppPackageName(project, name);
@@ -139,7 +139,7 @@ function nestRootFinding(cli: Parsed, beApps: Parsed) {
   return found(MONO_NEST_PROJECTS, NEST_CLI, `${NEST_CLI} has root ${JSON.stringify(cli.root ?? null)} and sourceRoot ${JSON.stringify(cli.sourceRoot ?? null)}; the default project is an api or server app (${apis.join(', ') || 'none declared'}): root apps/<api>, sourceRoot apps/<api>/src.`, { root: cli.root ?? null });
 }
 
-/** R145: be/nest-cli.json is the Nest monorepo of exactly the declared be apps. */
+/** `mono-nest-projects`: be/nest-cli.json is the Nest monorepo of exactly the declared be apps. */
 function nestFindings(repoRoot: string, files: string[], beApps: Parsed) {
   if (!files.includes(NEST_CLI)) return [];
   const cli = readJson(repoRoot, NEST_CLI);
@@ -203,7 +203,7 @@ function workspaceMissingDependencies(repoRoot: string, files: string[], folder:
   if (!pkg) return [];
   const missing = undeclaredImports(repoRoot, files, folder, pkg, declaredIn(pkg), ts);
   const findings = [...missing].sort(byCodeUnit).map(([name, file]) => {
-    const declaration = names.get(name) ? `declare the workspace package ${name} as "*"` : `declare ${name} in the dependencies of ${manifest} (one version across the workspace, R14)`;
+    const declaration = names.get(name) ? `declare the workspace package ${name} as "*"` : `declare ${name} in the dependencies of ${manifest} (one version across the workspace, \`dep-version-skew\`)`;
     return found(MONO_WORKSPACE_DEP, manifest, `${file} imports ${name}, which ${manifest} does not declare; ${declaration}.`, { dependency: name, importedBy: file });
   });
   return [...findings, ...workspaceVersionFindings(manifest, pkg, names)];
@@ -221,7 +221,7 @@ function workspaceVersionFindings(manifest: Parsed, pkg: Parsed, names: Parsed) 
   return findings;
 }
 
-/** R146: what each fe workspace imports, it declares; the root declares no workspace package. */
+/** `mono-workspace-dep`: what each fe workspace imports, it declares; the root declares no workspace package. */
 function workspaceDepFindings(repoRoot: string, files: string[], workspaces: Parsed) {
   const findings = [];
   const names = new Map(workspaces.map((folder: string) => [readJson(repoRoot, `${folder}/${MANIFEST}`)?.name, folder]).filter(([name]: Parsed) => typeof name === 'string'));

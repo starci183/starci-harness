@@ -237,7 +237,7 @@ test('`starci app check` refuses a lost region in both environments, on the lane
   }
 });
 
-test('R395 reports a schema 2 problem as SCREEN_INVALID, and a schema 1 file as needing schema 2; no other code speaks of places', (t) => {
+test('`app-gallery-missing` reports a schema 2 problem as SCREEN_INVALID, and a schema 1 file as needing schema 2; no other code speaks of places', (t) => {
   const { root, base } = app(t, OLD);
   const invalid = () => appGalleryFindings({ repoRoot: root, repo: { kind: 'app' } as never, isRoot: true, all: [] }).filter((finding) => finding.code === 'HFS_APP_GALLERY_SCREEN_INVALID');
   assert.equal(invalid().length, 1);

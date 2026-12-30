@@ -14,4 +14,4 @@ data: |
   export const settings: Settings = makeSettings()
   export function twice(value: number): number { return value * 2 }
 why: An inferred surface moves with the body, and the lint cache must lint every importer again (`lane/cache/what`).
-held: ["`starci-fe/explicit-export-surface`, `starci-be/explicit-export-surface`: R368, one classifier `declarationSurface` shared with the cache"]
+held: ["`starci-fe/explicit-export-surface`, `starci-be/explicit-export-surface`: `explicit-export-surface`, one classifier `declarationSurface` shared with the cache"]

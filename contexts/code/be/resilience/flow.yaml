@@ -11,9 +11,9 @@ rows:
 why: A flow that stays failed waits for somebody to notice; outbox, inbox, fence and effect ledger make the run after it safe.
 held:
   [
-    "flow-failure: R377, reads processors, steps, consumers and the domain files that name a `ClaimedJob`",
-    "job-fence-required: R158",
-    "job-effect-piece: R159",
+    "flow-failure: `be-flow-failure-swallowed`, reads processors, steps, consumers and the domain files that name a `ClaimedJob`",
+    "job-fence-required: `be-job-fence-required`",
+    "job-effect-piece: `be-job-effect-piece`",
     "review: a domain method a job reaches that takes no `ClaimedJob`"
   ]
 see:

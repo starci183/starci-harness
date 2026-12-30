@@ -1,5 +1,5 @@
 /**
- * The rules that hold BE-CONVENTION 1.5 (R87 `BE_CQRS_SHAPE`).
+ * The rules that hold BE-CONVENTION 1.5 (`be-cqrs-shape` `BE_CQRS_SHAPE`).
  *
  * The application layer is CQRS and nothing else: a typed message (`Command<R>` / `Query<R>` carrying one `params`), a
  * handler that extends the `ICQRSHandler` template and implements `process`, and no use-case class, no forwarder

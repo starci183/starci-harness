@@ -10,6 +10,6 @@ rows:
     then: >-
       the change that deletes its entry runs that gate and mends all it finds, with the flow of those files: a red spec or
       an uncovered module by `flows/be`. The managed workflow changes too; the check prints its text
-held: ["R430: HFS_GATE_DECLARATION_INVALID, after which the full gate runs"]
+held: ["hfs/rule/repo/gate-declaration-invalid: HFS_GATE_DECLARATION_INVALID, after which the full gate runs"]
 paths: [<app>/.starcistacks/application-stacks.yaml]
 see: [release/ci/world-suites, lane/lint/gates-that-stay, lane/lint/gate-readers, lane/lint/branch-profile]

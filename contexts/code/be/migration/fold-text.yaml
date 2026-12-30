@@ -8,5 +8,5 @@ data:
         as $$ select translate(lower(extensions.unaccent('extensions.unaccent'::regdictionary, input)), 'đ', 'd') $$;
     create index contacts_name_search_idx on public.contacts
         using gin (public.app_fold(display_name) extensions.gin_trgm_ops);
-held: [ review, "db-config-ext: R259" ]
+held: [ review, "db-config-ext: `db-extension-allowed`" ]
 see: [ code/be/database/extensions, code/be/persistence/search ]

@@ -3,7 +3,7 @@ answer: "Four in every app that lists it: `<N>_DB_URL`, a secret, `<N>_DB_SCHEMA
   s when absent). They are declared where the run or the deploy of the environment reads them, and listed in its `KEYS.md`."
 held:
   [
-    "databases: R454",
+    "databases: `db-databases-missing`",
     "review: a helm value file of an environment without `deploy.kind: k3s` names no chart, so the check merges it over the one chart that has its
       service"
   ]

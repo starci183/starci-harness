@@ -1,6 +1,6 @@
 /**
- * Twin tests for the page frame laws: page tabs are the header's tabs (R324), and a page owner draws one `Page` with
- * nothing beside it (R325).
+ * Twin tests for the page frame laws: page tabs are the header's tabs (`fe-page-tabs-outside-header`), and a page owner draws one `Page` with
+ * nothing beside it (`fe-route-page-outside-page`).
  *
  *   node --test src/page.spec.ts
  */
@@ -23,7 +23,7 @@ test("the laws publish two rules and both are errors", () => {
   assert.deepEqual(recommended, { "starci-grammar/page-tabs-in-header": "error", "starci-grammar/route-page-is-one-page": "error" })
 })
 
-test("R324: a Tabs at the top of a Page body is a page tab bar outside the band", () => {
+test("`fe-page-tabs-outside-header`: a Tabs at the top of a Page body is a page tab bar outside the band", () => {
   slotTester().run("page-tabs-in-header", pageTabsInHeader, {
     valid: [
       // the header's tabs
@@ -45,7 +45,7 @@ test("R324: a Tabs at the top of a Page body is a page tab bar outside the band"
   })
 })
 
-test("R325: a page or layout owner draws one Page with nothing beside it", () => {
+test("`fe-route-page-outside-page`: a page or layout owner draws one Page with nothing beside it", () => {
   slotTester().run("route-page-is-one-page", routePageIsOnePage, {
     valid: [
       { filename: OWNER, code: `export const A = () => <Page ${HEADER}><Card /></Page>` },

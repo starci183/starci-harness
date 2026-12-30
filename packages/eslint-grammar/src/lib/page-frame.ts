@@ -1,5 +1,5 @@
 /**
- * What R325 reads beyond the owner's own file: whether the one connected block an owner renders draws the `Page`, whether
+ * What `fe-route-page-outside-page` reads beyond the owner's own file: whether the one connected block an owner renders draws the `Page`, whether
  * a page owner is mounted only under an auth route group whose layout is its page frame, and whether a route segment
  * `layout` above it already draws the one `Page` of its segment (tabbed, or a list beside the open item).
  */

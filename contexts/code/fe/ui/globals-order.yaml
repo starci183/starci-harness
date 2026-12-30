@@ -4,7 +4,7 @@ answer: >-
   `modules/brand/brand.css`, then `@source` lines that each resolve to a real directory (the grammar's `dist` included).
   No layout or module imports `brand.css`.
 rows:
-  - { when: "the app draws with a core-ext stylesheet (`@starci/grammar/core/ext/graph.css`, `.../markdown.css`)", then: "import it right after the grammar's; R93 accepts a `core/ext/<name>.css` the installed Grammar exports and refuses any other Grammar CSS path" }
+  - { when: "the app draws with a core-ext stylesheet (`@starci/grammar/core/ext/graph.css`, `.../markdown.css`)", then: "import it right after the grammar's; `fe-vendor-boundary` accepts a `core/ext/<name>.css` the installed Grammar exports and refuses any other Grammar CSS path" }
 data: |
   @import "tailwindcss";
   @import "@heroui/styles/css";
@@ -12,5 +12,5 @@ data: |
   @import "../modules/brand/brand.css";
   @source "../../../../../node_modules/@starci/grammar/dist";
 why: The order is the cascade, so brand tokens win deterministically, and an unresolved `@source` silently drops classes.
-held: ["`globals-shape` (stylelint): R61", "`source-resolves` (stylelint): R61"]
+held: ["`globals-shape` (stylelint): `fe-style-token-only`", "`source-resolves` (stylelint): `fe-style-token-only`"]
 see: [code/fe/ui/one-stylesheet]

@@ -9,5 +9,5 @@ rows:
   - { when: the infrastructure of tests, then: only `src/tests/world/` }
   - { when: shared data and builders, then: "`src/tests/fixtures/`, and nothing else in it" }
 why: Placement by one rule makes a spec found by its path and keeps slow suites out of fast gates.
-held: [ "test-topology: R47", "spec-placement: R102" ]
+held: [ "test-topology: `be-test-topology`", "spec-placement: `be-spec-placement`" ]
 see: [ code/shared/test/integration-or-e2e, code/be/test/unit-owed, code/be/test/no-own-world ]

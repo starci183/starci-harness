@@ -1,4 +1,4 @@
-// The dev object store of the starters and the compose ports of the base port (R389, contexts/project/dev-stack/port-table.yaml): the starter's dev compose runs `db`, `storage` and the one-shot
+// The dev object store of the starters and the compose ports of the base port (`stacks-base-port-undeclared`, contexts/project/dev-stack/port-table.yaml): the starter's dev compose runs `db`, `storage` and the one-shot
 // `storage-init` on the StarCi PostgreSQL, MinIO and mc pinned once in contexts/package/stack/pins.yaml and held equal to the harness images/sources.json (contexts/media/statics/storage-service.yaml); every host
 // port of the rendered starters follows the role table.
 import test from 'node:test';
@@ -56,7 +56,7 @@ for (const [skeleton, compose] of STARTERS) {
     assert.deepEqual({ bucket: init.environment.STATICS_BUCKET, prefix: init.environment.STATICS_PREFIX, public: init.environment.STATICS_PUBLIC }, { bucket: 'demo-dev-app', prefix: 'statics', public: 'download' });
     assert.doesNotMatch(init.command.join('\n'), /--remove/u, 'storage-init never deletes');
     const loaded = [...init.command.join('\n').matchAll(/-name '\*\.([a-z0-9]+)'/gu)].map((match) => match[1]);
-    assert.deepEqual(loaded, [...STATICS_MEDIA, STATICS_CAPTIONS], 'storage-init loads each kind R438 admits, and no prompt');
+    assert.deepEqual(loaded, [...STATICS_MEDIA, STATICS_CAPTIONS], 'storage-init loads each kind `statics-file-kind` admits, and no prompt');
     assert.ok(Object.hasOwn(file.volumes, 'storage-data'));
     const { config, problems } = normalizeLocal(stacks.environments['dev/app'].local, { project: 'demo', env: 'dev/app' });
     assert.deepEqual(problems, []);

@@ -1,4 +1,4 @@
-// R273: an explicitly supplied lcov report proves the coverage bar of the canon (contexts/code/be/test/coverage.yaml): every measured logic file reaches
+// `coverage-below`: an explicitly supplied lcov report proves the coverage bar of the canon (contexts/code/be/test/coverage.yaml): every measured logic file reaches
 // the per-file floor on lines, functions and branches, and each coverage tier (the modules hfs.json sides.be.coverageTiers puts in it, the default
 // tier the rest) reaches its own lines and branches bar as a whole. The numbers are knowledge/sonar-gate.yaml's (coverageBar), never restated here.
 // The denominator is the existing slot-derived coverage scope, never the source records present in the report.
@@ -244,7 +244,7 @@ export function typeModuleRuntime(text: string, api: typeof ts): string | null {
   return statement ? (statement.getText(source).split(/\r?\n/u)[0] ?? '').slice(0, 120) : null;
 }
 
-/** R273 over the type modules of the root packages the unit run leaves out: each that holds runtime code is a finding, since nothing measures it. */
+/** `coverage-below` over the type modules of the root packages the unit run leaves out: each that holds runtime code is a finding, since nothing measures it. */
 function typeModuleFindings(repoRoot: string | undefined, unmeasured: string[]): Parsed[] {
   const typeModules = unmeasured.filter((file) => file.startsWith('packages/') && PACKAGE_TYPE_MODULE.test(file));
   if (!repoRoot || typeModules.length === 0) return [];
@@ -259,7 +259,7 @@ function typeModuleFindings(repoRoot: string | undefined, unmeasured: string[]):
 }
 
 /**
- * Read-only R273 report for an app or be side. `lcov` injects report text; `coverageFrom` selects a path relative to repoRoot.
+ * Read-only `coverage-below` report for an app or be side. `lcov` injects report text; `coverageFrom` selects a path relative to repoRoot.
  * Only an explicit report enables the check; ordinary app check does not infer a stale report from coverage/lcov.info.
  */
 export function coverageBelowReport({ repoRoot, files, all, repo, manifest, coverageFrom, lcov, bar = coverageBar() }: { repoRoot?: string; files?: string[]; all?: string[]; repo?: Repo; manifest?: Parsed; coverageFrom?: string; lcov?: string; bar?: CoverageBar } = {}) {

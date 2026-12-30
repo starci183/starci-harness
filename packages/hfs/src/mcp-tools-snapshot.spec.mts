@@ -2,7 +2,7 @@
 // proves: HFS_MCP_TOOLS_SNAPSHOT
 // proves: HFS_MCP_TOOLS_SNAPSHOT_MISSING
 // proves: HFS_MCP_TOOLS_SNAPSHOT_MISSING
-// R302 HFS_MCP_TOOLS_SNAPSHOT: a committed MCP tool catalog `contracts/<app>/<contract>.tools.json` has the canonical tools/list
+// `mcp-tools-snapshot` HFS_MCP_TOOLS_SNAPSHOT: a committed MCP tool catalog `contracts/<app>/<contract>.tools.json` has the canonical tools/list
 // shape and belongs to a declared be app.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
@@ -20,9 +20,9 @@ const catalog = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-/** The R302 findings of a be side holding `files` ({ be-relative path: JSON value or raw text }). */
+/** The `mcp-tools-snapshot` findings of a be side holding `files` ({ be-relative path: JSON value or raw text }). */
 function judge(t: TestContext, files: Record<string, unknown>) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-r302-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-mcp-tools-snapshot-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const [file, content] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });

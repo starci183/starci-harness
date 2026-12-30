@@ -1,6 +1,6 @@
-// deps.mts - HFS_DEP_VERSION_SKEW (R14): one version per dependency in the workspace.
+// deps.mts - HFS_DEP_VERSION_SKEW (`dep-version-skew`): one version per dependency in the workspace.
 //   - the root and every workspace package.json declare a dependency at one spec (a `file:`, `link:` or `workspace:` spec is
-//     a workspace link, not a version); a docs site's package.json (docs/<site>/, R452) is none of them: the site is its own npm
+//     a workspace link, not a version); a docs site's package.json (docs/<site>/, `docs-site-undeclared`) is none of them: the site is its own npm
 //     project with its own lockfile, outside the workspace;
 //   - a dependency the root `overrides` pins to a version (a string that is not a `$name` reference) is declared at that version everywhere
 //     it is declared: an override the manifests disagree with is a second version in disguise;
@@ -18,7 +18,7 @@ const LINK = /^(?:file|link|workspace|portal):/;
 const NESTED = /(?:^|\/)node_modules\/((?:@[^/]+\/)?[^/]+)$/;
 const HOISTED = /^node_modules\/((?:@[^/]+\/)?[^/]+)$/;
 
-/** Every package.json a repository tracks: the root and each workspace's. A docs site (docs/<site>/, R452) is its own npm project outside the workspace, with its own lockfile, so its manifest is not one of them. */
+/** Every package.json a repository tracks: the root and each workspace's. A docs site (docs/<site>/, `docs-site-undeclared`) is its own npm project outside the workspace, with its own lockfile, so its manifest is not one of them. */
 const manifestsOf = (files: string[]) => files.filter((file: string) => file === 'package.json' || (file.endsWith('/package.json') && !file.includes('node_modules/') && siteOfPath(file) === null));
 
 function recordDependencySpec(specs: Parsed, file: string, name: string, spec: Parsed) {
@@ -87,7 +87,7 @@ function nestedLockFindings(specs: Parsed, lock: Parsed) {
   return Object.entries<Parsed>(lock.packages).map(([key, entry]) => nestedCopyFinding(key, entry, declared, hoisted)).filter((finding): finding is Finding => Boolean(finding));
 }
 
-/** The findings of R14 over the tracked paths `files` of `repoRoot`. */
+/** The findings of `dep-version-skew` over the tracked paths `files` of `repoRoot`. */
 export function depFindings({ repoRoot, files }: { repoRoot: string; files: string[] }) {
   const specs = new Map();
   for (const file of manifestsOf(files)) collectManifestSpecs(repoRoot, file, specs);

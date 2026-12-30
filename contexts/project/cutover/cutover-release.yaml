@@ -4,4 +4,4 @@ answer: >-
   preflight, deploy or secret read), is named with reason and until, and its skipped preflight is accepted; images still build and every other
   preflight must pass. A `deploy.auto` unit after a pending one is not deployed either. An expired or unsound one fails the plan before any contact or
   build.
-held: ['packages/hfs/stack/cutover.mts', 'R301: CI_STANDARD']
+held: ['packages/hfs/stack/cutover.mts', 'hfs/rule/delivery/ci-standard: CI_STANDARD']

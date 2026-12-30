@@ -1,4 +1,4 @@
-// R397, server delivery. APP CHECK reads sources only. The image build verifies the actual archive before it is copied into the runtime.
+// `be-cli-client`, server delivery. APP CHECK reads sources only. The image build verifies the actual archive before it is copied into the runtime.
 import { readFileSync } from 'node:fs';
 import { parseDockerfile, words } from '../../lib/dockerfile.mjs';
 import { NAME, PACKAGE_NAME } from '../manifest-shape.mjs';

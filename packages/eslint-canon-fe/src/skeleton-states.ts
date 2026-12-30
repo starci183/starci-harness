@@ -1,5 +1,5 @@
 /**
- * The rules that keep a loading state honest (R367). A skeleton is drawn from what the page knows about its own reads, so the
+ * The rules that keep a loading state honest (`fe-swr-default-array`). A skeleton is drawn from what the page knows about its own reads, so the
  * defects are all one kind: the page believes it has data when it has only a default, or believes it is loading from the wrong
  * read.
  *
@@ -75,7 +75,7 @@ const isHookResult = (context: AnyContext, node: Node, identifier: TSESTree.Iden
 const noSwrDefaultArray = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R367: a hook that folds a read to [] says whether that read is still loading." },
+    docs: { description: "`fe-swr-default-array`: a hook that folds a read to [] says whether that read is still loading." },
     schema: [],
     messages: {
       fold: "FE_SWR_DEFAULT_ARRAY: `{{read}}` is folded to `[]` and this hook never returns `{{read}}.isLoading`, so the view cannot tell \"still loading\" from \"none\" and draws its empty state while the read is in flight (and a failed read as empty). Return the read's isLoading and error with the list, or return the read itself.",
@@ -107,7 +107,7 @@ const SLOT_NAME = /slot$/i
 const noForeignSlotStatus = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R367: a slot takes its loading and error from its own reads, never from another slot's." },
+    docs: { description: "`fe-swr-default-array`: a slot takes its loading and error from its own reads, never from another slot's." },
     schema: [],
     messages: {
       foreign: "FE_FOREIGN_SLOT_STATUS: this slot copies `{{from}}` from another slot, so a region shows another read's loading or error (a list skeleton on a thread read, an error notice in the wrong pane). Build the slot from every read it draws with the one `slotOfReads(...)` helper of hooks/slot.",
@@ -148,7 +148,7 @@ const mentionsValidating = (context: AnyContext, input: Node): boolean => someVa
 const noValidatingAsLoading = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R367: a background refresh never drives a loading flag or a status." },
+    docs: { description: "`fe-swr-default-array`: a background refresh never drives a loading flag or a status." },
     schema: [],
     messages: {
       validating: "FE_VALIDATING_AS_LOADING: `isValidating` is a background refresh, and it drives `{{name}}`, so the screen returns to its skeleton while the content it already has is being revalidated. A skeleton is `isLoading` (no data yet) alone; a refresh keeps the content.",
@@ -180,7 +180,7 @@ const hasEmptyArray = (node: TSESTree.ObjectExpression): boolean =>
 const noPlaceholderObject = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R367: a loading placeholder is not the ready data with its lists emptied." },
+    docs: { description: "`fe-swr-default-array`: a loading placeholder is not the ready data with its lists emptied." },
     schema: [],
     messages: {
       placeholder: "FE_PLACEHOLDER_OBJECT: `{{name}}` is the ready tree with its data stripped to `[]`: a second description of the real shape that drifts from it (a missing chip, a different row count). Let the component rest as itself with a loading flag.",
@@ -212,7 +212,7 @@ const HAND_SKELETONS = new Set(["Skeleton", "ChatBubbleSkeletons", "MessageBubbl
 export const noHandSkeleton = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R367: an app draws no skeleton by hand; the Grammar derives it from the ready structure." },
+    docs: { description: "`fe-swr-default-array`: an app draws no skeleton by hand; the Grammar derives it from the ready structure." },
     schema: [],
     messages: {
       hand: "FE_HAND_SKELETON: `<{{name}}>` is a skeleton drawn by hand, so its shape is a guess the ready screen will not keep. Pass the loading flag to the Grammar component and let it derive the skeleton from the structure it draws.",
@@ -282,7 +282,7 @@ const printedValue = (input: Node | null | undefined): TSESTree.MemberExpression
 export const noPlaceholderAsData = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R367: a value printed by a Text or Heading in a loading region takes the region's isLoading." },
+    docs: { description: "`fe-swr-default-array`: a value printed by a Text or Heading in a loading region takes the region's isLoading." },
     schema: [],
     messages: {
       value: "FE_PLACEHOLDER_AS_DATA: `{{value}}` is a value, and this `<{{name}}>` keeps its words while the region loads, so the reader takes the placeholder for real data. Pass the same flag, `<{{name}} isLoading={isLoading}>`, or give the value to a component that hides it (`DescriptionList`, a list row, a figure).",

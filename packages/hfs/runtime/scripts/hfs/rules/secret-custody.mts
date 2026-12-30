@@ -1,4 +1,4 @@
-// secret-custody.mts - L17 extends the one R06 secret scan. It keeps the ordinary
+// secret-custody.mts - L17 extends the one `plaintext-secret` secret scan. It keeps the ordinary
 // HFS_PLAINTEXT_SECRET judgement, then adds the reduced custody tree and provider-shaped literals
 // in the trees that hold no secret at all (fe/ and db/). Findings name shapes, never captured values.
 import { Buffer } from 'node:buffer';
@@ -89,8 +89,8 @@ export function sealedSecretCustodyFindings({ repoRoot, files, repo }: { repoRoo
 
 /**
  * Drop-in extension of secretFindings for scripts/hfs/check.mts. When an L17 finding identifies the same file/line as
- * the generic R06 scanner (a complete JWT, for example), the specific code wins so one physical issue is emitted once. A forbidden
- * custody path at the app root that R06 already refuses by its path (a root .env, secrets.env or .secrets/ file) stays R06's
+ * the generic `plaintext-secret` scanner (a complete JWT, for example), the specific code wins so one physical issue is emitted once. A forbidden
+ * custody path at the app root that `plaintext-secret` already refuses by its path (a root .env, secrets.env or .secrets/ file) stays `plaintext-secret`'s
  * HFS_PLAINTEXT_SECRET alone, never also HFS_SECRET_CUSTODY.
  */
 export function sealedSecretFindings(input: Parsed) {

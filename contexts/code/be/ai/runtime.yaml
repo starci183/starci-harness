@@ -5,5 +5,5 @@ answer: Only through the tools of the one MCP gateway. It authenticates the agen
 rows:
   - { when: the catalog of its tools, then: the committed `contracts/<app>/<server>@<major>.tools.json` }
 why: Every effect of an agent then passes the checks a person's request passes, and can be traced.
-held: [ "mcp-tools-snapshot: R302", "review: its credentials and tools" ]
+held: [ "mcp-tools-snapshot: `mcp-tools-snapshot`", "review: its credentials and tools" ]
 see: [ code/be/api-auth/resource, code/be/ai/virtual-key ]

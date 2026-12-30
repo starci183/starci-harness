@@ -6,5 +6,5 @@ rows:
   - when: a service of others that the app adapts
     then: an own image too, from `.starcistacks/images/<name>/`, with no code mounted into it
 why: With a tag that moves, two runs of one commit differ.
-held: [ "services-image-pins: R164", "stacks-service-images: R374" ]
+held: [ "services-image-pins: `image-unpinned`", "stacks-service-images: `stacks-code-bind-mount`" ]
 see: [ project/stacks/service-images ]

@@ -1,4 +1,4 @@
-/** A seed-standard with raw/ and an adapter/ is the adapter's output, byte for byte (contexts/project/data/adapter-guard.yaml, R434): the commit hook and CI judge the index, the bring-up's seed step judges the pinned commit. */
+/** A seed-standard with raw/ and an adapter/ is the adapter's output, byte for byte (contexts/project/data/adapter-guard.yaml, `data-adapter-drift`): the commit hook and CI judge the index, the bring-up's seed step judges the pinned commit. */
 // proves: HFS_DATA_ADAPTER_DRIFT
 // proves: STACK_SEED_ADAPTER_DRIFT
 // proves: STACK_SEED_ADAPTER_INSTALL
@@ -82,12 +82,12 @@ function standardRepository(t: TestContext, source = DETERMINISTIC): string {
 
 const guard = (root: string): string[] => judge(root, []).findings.filter((finding) => finding.code.startsWith('HFS_DATA_')).map((finding) => `${finding.code} ${finding.file}`);
 
-test('R434 the commit hook: an adapter repository whose committed output is the adapter\'s over raw/ is green', (t) => {
+test('`data-adapter-drift` the commit hook: an adapter repository whose committed output is the adapter\'s over raw/ is green', (t) => {
   const root = standardRepository(t);
   assert.deepEqual(guard(root), [], 'the output matches, the hook and the workflow run the guard');
 });
 
-test('R434 a hand edit of data/ in an adapter repository is refused, so is raw/ committed without its output', (t) => {
+test('`data-adapter-drift` a hand edit of data/ in an adapter repository is refused, so is raw/ committed without its output', (t) => {
   const root = standardRepository(t);
   fs.writeFileSync(path.join(root, 'data/database/articles/all.json'), '{"welcome":{"body":"edited by hand"}}\n');
   git(root, 'add', '-A');
@@ -101,7 +101,7 @@ test('R434 a hand edit of data/ in an adapter repository is refused, so is raw/ 
   assert.deepEqual(guard(raw), ['HFS_DATA_ADAPTER_DRIFT data/database/articles/all.json', 'HFS_DATA_ADAPTER_DRIFT manifest.json'], 'a raw/ change commits with the output it makes');
 });
 
-test('R434 the hook judges raw/ as the index holds it, and refuses an adapter/ the index does not hold', (t) => {
+test('`data-adapter-drift` the hook judges raw/ as the index holds it, and refuses an adapter/ the index does not hold', (t) => {
   const root = standardRepository(t);
   fs.writeFileSync(path.join(root, 'raw/contact.md'), '# Contact\n');
   assert.deepEqual(guard(root), [], 'an unstaged raw/ file is not part of the commit');
@@ -109,14 +109,14 @@ test('R434 the hook judges raw/ as the index holds it, and refuses an adapter/ t
   assert.deepEqual(guard(root), ['HFS_DATA_ADAPTER_DRIFT adapter/']);
 });
 
-test('R434 a non-deterministic adapter is refused: two runs over the same raw/ differ', (t) => {
+test('`data-adapter-drift` a non-deterministic adapter is refused: two runs over the same raw/ differ', (t) => {
   const root = standardRepository(t, CLOCKED);
   const findings = judge(root, []).findings.filter((finding) => finding.code === 'HFS_DATA_ADAPTER_DRIFT');
   assert.deepEqual(findings.map((finding) => finding.file), ['manifest.json']);
   assert.match(findings[0]?.message ?? '', /not deterministic/u);
 });
 
-test('R434 with R400 over raw/: a sealed file in raw/ and an oversize raw/ file are refused', (t) => {
+test('`data-adapter-drift` with `data-in-code` over raw/: a sealed file in raw/ and an oversize raw/ file are refused', (t) => {
   const root = standardRepository(t);
   fs.writeFileSync(path.join(root, 'raw/credentials.enc.yaml'), 'token: ENC[AES256_GCM,data:AA==,type:str]\nsops:\n  age: []\n');
   fs.writeFileSync(path.join(root, 'raw/huge.bin'), Buffer.alloc(4 * 1024 * 1024 + 1));
@@ -124,12 +124,12 @@ test('R434 with R400 over raw/: a sealed file in raw/ and an oversize raw/ file 
   assert.deepEqual(guard(root).sort(), ['HFS_DATA_COPY_INVALID raw/credentials.enc.yaml', 'HFS_DATA_COPY_INVALID raw/huge.bin']);
 });
 
-test('R434 HFS_DATA_ADAPTER_DRIFT: an adapter repository keeps its entry, its package, the hook and the CI workflow, each running the guard', () => {
+test('`data-adapter-drift` HFS_DATA_ADAPTER_DRIFT: an adapter repository keeps its entry, its package, the hook and the CI workflow, each running the guard', () => {
   const files = ['adapter/main.ts', 'adapter/package.json', STANDARD_HOOK, STANDARD_WORKFLOW, 'raw/a.md'];
   const texts: Record<string, string> = { [STANDARD_HOOK]: HOOK, [STANDARD_WORKFLOW]: WORKFLOW };
   const read = (file: string): string | null => texts[file] ?? null;
   assert.deepEqual(adapterGuardFindings({ files, read }), []);
-  assert.deepEqual(adapterGuardFindings({ files: ['raw/a.md', 'manifest.json'], read }), [], 'a standard without adapter/ is judged by R400 alone');
+  assert.deepEqual(adapterGuardFindings({ files: ['raw/a.md', 'manifest.json'], read }), [], 'a standard without adapter/ is judged by `data-in-code` alone');
   const bare = adapterGuardFindings({ files: ['adapter/convert.ts'], read });
   assert.deepEqual(bare.map((finding) => finding.path), ['adapter/main.ts', 'adapter/package.json', STANDARD_HOOK, STANDARD_WORKFLOW]);
   assert.ok(bare.every((finding) => finding.code === 'HFS_DATA_ADAPTER_DRIFT'));
@@ -138,7 +138,7 @@ test('R434 HFS_DATA_ADAPTER_DRIFT: an adapter repository keeps its entry, its pa
   assert.match(silent[0]?.message ?? '', /does not run `starci app check --staged`/u);
 });
 
-test('R434 the comparison: a run that fails, two runs that differ, a file missing from either side', () => {
+test('`data-adapter-drift` the comparison: a run that fails, two runs that differ, a file missing from either side', () => {
   const files = (entries: Record<string, string>): Rendered => ({ ok: true, files: new Map(Object.entries(entries)) });
   const committed = new Map([['manifest.json', 'a'], ['data/x/all.json', 'b']]);
   assert.deepEqual(adapterDriftFindings({ committed, first: files({ 'manifest.json': 'a', 'data/x/all.json': 'b' }), second: files({ 'manifest.json': 'a', 'data/x/all.json': 'b' }) }), []);
@@ -154,7 +154,7 @@ test('R434 the comparison: a run that fails, two runs that differ, a file missin
   assert.deepEqual(stripTypesFlags({}), ['--experimental-strip-types']);
 });
 
-test('R434 an adapter cannot render a suffixed copy format or set schema', (t) => {
+test('`data-adapter-drift` an adapter cannot render a suffixed copy format or set schema', (t) => {
   const root = mkdtemp(t, 'hfs-data-adapter-schema-');
   fs.mkdirSync(path.join(root, 'adapter'), { recursive: true });
   fs.writeFileSync(path.join(root, ADAPTER_ENTRY), '');
@@ -170,7 +170,7 @@ test('R434 an adapter cannot render a suffixed copy format or set schema', (t) =
   }
 });
 
-test('R434 an adapter that fails names its error, and a missing dependency names the install', (t) => {
+test('`data-adapter-drift` an adapter that fails names its error, and a missing dependency names the install', (t) => {
   const root = mkdtemp(t, 'hfs-data-adapter-run-');
   fs.mkdirSync(path.join(root, 'adapter'), { recursive: true });
   assert.deepEqual(renderAdapter(root, path.join(root, 'raw'), path.join(root, 'out')), { ok: false, reason: 'adapter/main.ts is missing' });
@@ -186,7 +186,7 @@ const PIN_A = 'a'.repeat(40);
 const stack = (sets: string): string => `environments:\n  dev: {}\n  production: {short: prod}\ndata:\n  stores:\n    - {id: database, kind: database, level: logical, component: db}\n  sets:\n${sets}`;
 const standardSet = (extra = ''): string => `    - {id: articles, purpose: seed-standard, stores: [database], environments: [dev, production], to: [{driver: git, repository: https://github.com/example/shop-seed-standard}], commit: ${PIN_A}${extra}}\n`;
 
-test('R434 the bring-up reads the pins of the environment: a git seed-standard pinned by commit, never a backup or a project kind', (t) => {
+test('`data-adapter-drift` the bring-up reads the pins of the environment: a git seed-standard pinned by commit, never a backup or a project kind', (t) => {
   const root = mkdtemp(t, 'hfs-standard-pins-');
   fs.mkdirSync(path.join(root, '.starcistacks'));
   fs.writeFileSync(path.join(root, '.starcistacks/application-stacks.yaml'), stack(`${standardSet()}${standardSet(', completeness: "ext:core"').replace('articles', 'core')}    - {id: backup, purpose: seed-backup, stores: [database], environments: [dev], to: [{driver: git, repository: "https://github.com/example/shop-seed-backup-{env}"}]}\n    - {id: loose, purpose: seed-standard, stores: [database], environments: [dev], to: [{driver: s3}], commit: ${PIN_A}}\n    - {id: unpinned, purpose: seed-standard, stores: [database], environments: [dev], to: [{driver: git, repository: https://github.com/example/x-seed-standard}]}\n`));
@@ -195,7 +195,7 @@ test('R434 the bring-up reads the pins of the environment: a git seed-standard p
   assert.deepEqual(standardPins(mkdtemp(t, 'hfs-standard-none-'), 'dev'), [], 'an app with no stack declaration loads no standard');
 });
 
-test('R434 STACK_SEED_ADAPTER_DRIFT: the gate verifies each pin once, refuses a drifting or unreadable pin, and plans in a dry run', () => {
+test('`data-adapter-drift` STACK_SEED_ADAPTER_DRIFT: the gate verifies each pin once, refuses a drifting or unreadable pin, and plans in a dry run', () => {
   const pin: StandardPin = { set: 'articles', repository: 'https://github.com/example/shop-seed-standard', name: 'shop-seed-standard', commit: PIN_A, stores: ['database'], force: false };
   const clean: PinVerifier = () => ({ adapter: true, findings: [] });
   assert.deepEqual(standardGate({ pins: [pin], receipts: [], execute: true, verify: clean }), { lines: ['seed standard/articles: the adapter output matches the committed standard (shop-seed-standard@aaaaaaaaaaaa)'], verified: [pin] });
@@ -209,7 +209,7 @@ test('R434 STACK_SEED_ADAPTER_DRIFT: the gate verifies each pin once, refuses a 
   assert.throws(() => standardGate({ pins: [pin], receipts: [], execute: true, verify: () => { throw new Error('boom'); } }), /cannot be read at its pin: a standard/u);
 });
 
-test('R434 STACK_SEED_ADAPTER_INSTALL: an npm ci of the adapter that fails is named as such, never as drift; a failed checkout is unreadable', () => {
+test('`data-adapter-drift` STACK_SEED_ADAPTER_INSTALL: an npm ci of the adapter that fails is named as such, never as drift; a failed checkout is unreadable', () => {
   const pin: StandardPin = { set: 'articles', repository: 'https://github.com/example/shop-seed-standard', name: 'shop-seed-standard', commit: PIN_A, stores: ['database'], force: false };
   const npm: PinVerifier = () => { throw Object.assign(new Error('npm ci failed: npm error notarget No matching version found for starci-harness@1.1.0-alpha.137'), { code: 'NPM_FAILED' }); };
   assert.throws(() => standardGate({ pins: [pin], receipts: [], execute: true, verify: npm }), (error: Error & { code?: string }) => error.code === 'STACK_SEED_ADAPTER_INSTALL' && /npm ci of its adapter\/ failed \(npm error notarget No matching version found for starci-harness@1\.1\.0-alpha\.137\)/u.test(error.message));
@@ -217,7 +217,7 @@ test('R434 STACK_SEED_ADAPTER_INSTALL: an npm ci of the adapter that fails is na
   assert.throws(() => standardGate({ pins: [pin], receipts: [], execute: true, verify: git }), (error: Error & { code?: string }) => error.code === 'STACK_SEED_STANDARD_UNREADABLE');
 });
 
-test('R434 the real verifier: a pinned commit is checked out, its adapter installed from its lockfile and run; a drifting commit is named', (t) => {
+test('`data-adapter-drift` the real verifier: a pinned commit is checked out, its adapter installed from its lockfile and run; a drifting commit is named', (t) => {
   const root = standardRepository(t);
   git(root, 'commit', '-q', '-m', 'standard');
   const good = git(root, 'rev-parse', 'HEAD');
@@ -244,7 +244,7 @@ test('R434 the real verifier: a pinned commit is checked out, its adapter instal
 
 const NO_ENTRY = "seed: no entry in .starcistacks/seeds or the environment's level";
 
-test('R434 the seed step runs the gate before any entry: a drifting pin refuses the step, a verified pin writes its receipt once', async (t) => {
+test('`data-adapter-drift` the seed step runs the gate before any entry: a drifting pin refuses the step, a verified pin writes its receipt once', async (t) => {
   const root = mkdtemp(t, 'hfs-standard-step-');
   fs.mkdirSync(path.join(root, '.starcistacks'));
   fs.writeFileSync(path.join(root, '.starcistacks/application-stacks.yaml'), stack(standardSet()));
@@ -284,7 +284,7 @@ scratchGit('add', '-A');
 scratchGit('commit', '-q', '-m', 'the scratch render commit');
 fs.rmSync(scratch, { recursive: true, force: true });`);
 
-test('R434 under a real pre-commit hook the adapter runs without the hook\'s GIT_* environment: the branch keeps only the user\'s commit and the index is untouched', (t) => {
+test('`data-adapter-drift` under a real pre-commit hook the adapter runs without the hook\'s GIT_* environment: the branch keeps only the user\'s commit and the index is untouched', (t) => {
   const root = standardRepository(t, SCRATCH_GIT_ADAPTER);
   const hook = path.join(root, '.git', 'hooks', 'pre-commit');
   const judgeUrl = new URL('../managed/hygiene.mjs', import.meta.url).href;

@@ -5,4 +5,4 @@ do:
 never:
   - turn the logger off, since a provider the root does not compose then ends every command silently
   - create an HTTP app or listen, since a process that never listens cannot become an unguarded door
-held: [R148, R272]
+held: [hfs/rule/be-door/be-cli-bootstrap, hfs/rule/be-test/be-app-boot-proof-missing]

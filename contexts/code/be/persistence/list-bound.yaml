@@ -5,5 +5,5 @@ rows:
   - when: rows are needed for each element of a list
     then: read them at once by all keys and look them up; never one read in each round of a loop
 why: A read without a bound turns a growing table into an outage.
-held: [ "query-needs-limit: R69", "no-query-in-loop: R77" ]
+held: [ "query-needs-limit: `be-query-unbounded`", "no-query-in-loop: `be-query-in-loop`" ]
 see: [ code/be/api-auth/page ]

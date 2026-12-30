@@ -15,4 +15,4 @@ data: |
       {(leads, isLoading) => <LeadRows rows={leads} isLoading={isLoading} />}
   </SlotView>
 why: A region that draws its own loading, error or empty branch is one more variant somebody has to draw.
-held: ["slot-status-through-slotview: R92", "review: that the copy of a status comes from the shared status namespace through `useSlotLabels`"]
+held: ["slot-status-through-slotview: `fe-component-api`", "review: that the copy of a status comes from the shared status namespace through `useSlotLabels`"]

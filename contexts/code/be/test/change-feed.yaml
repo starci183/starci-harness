@@ -3,4 +3,4 @@ answer: "End to end in the test world: `stacks.debezium` with `postgresql.logica
   `@starci/test-world` has the rest."
 data: |
   stacks: { postgresql: { connections: [{ name: "primary" }], logicalReplication: true }, redis: {}, debezium: {} }
-held: [ "test-world-files: R47" ]
+held: [ "test-world-files: `be-test-topology`" ]

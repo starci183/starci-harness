@@ -1,4 +1,4 @@
-/** The engine-owned database objects (hfs.json sides.be.engineOwned): R86 lets only the declared capability touch them, R35 lets only it map them. */
+/** The engine-owned database objects (hfs.json sides.be.engineOwned): `be-sql-table-owner` lets only the declared capability touch them, `be-schema-owner` lets only it map them. */
 // proves: BE_SQL_TABLE_OWNER
 // proves: BE_SCHEMA_OWNER
 import fs from "node:fs"
@@ -36,7 +36,7 @@ const FILES = {
     [SALES_VIEW_SQL]: `${SQL_TAG}export const A = sql\`SELECT id FROM v_order LIMIT 10\`;\n`,
 }
 
-test("R86 lets only the declared engine capability touch engine-owned tables, partitions and views", (t: TestContext) => {
+test("`be-sql-table-owner` lets only the declared engine capability touch engine-owned tables, partitions and views", (t: TestContext) => {
     const fixture = projectFixture({ files: FILES, rootFiles: { "db/migrations/core/20261105000000_engine.sql": MIGRATION }, declaration: { engineOwned } })
     t.after(fixture.cleanup)
     fixture.tester.run("sql-owner", ruleNamed(rules, "sql-owner"), {
@@ -49,7 +49,7 @@ test("R86 lets only the declared engine capability touch engine-owned tables, pa
     })
 })
 
-test("R86 without the declaration refuses the engine capability's own writes to records, partitions and views", (t: TestContext) => {
+test("`be-sql-table-owner` without the declaration refuses the engine capability's own writes to records, partitions and views", (t: TestContext) => {
     const fixture = projectFixture({ files: FILES, rootFiles: { "db/migrations/core/20261105000000_engine.sql": MIGRATION } })
     t.after(fixture.cleanup)
     fixture.tester.run("sql-owner", ruleNamed(rules, "sql-owner"), {
@@ -80,7 +80,7 @@ const entityRepo = (t: TestContext, entityTable: string, owner: string) => {
 }
 const THING = "src/modules/domain/billing/persistence/entities/thing.entity.ts"
 
-test("R35 refuses another capability's entity over an engine-owned table, partition or view", (t: TestContext) => {
+test("`be-schema-owner` refuses another capability's entity over an engine-owned table, partition or view", (t: TestContext) => {
     for (const table of ["records", "records_order", "v_order"]) {
         const fixture = entityRepo(t, table, "billing")
         fixture.tester.run("schema-owner", ruleNamed(rules, "schema-owner"), {
@@ -90,7 +90,7 @@ test("R35 refuses another capability's entity over an engine-owned table, partit
     }
 })
 
-test("R35 accepts an ordinary entity beside the engine-owned declaration", (t: TestContext) => {
+test("`be-schema-owner` accepts an ordinary entity beside the engine-owned declaration", (t: TestContext) => {
     const fixture = entityRepo(t, "entries", "billing")
     fixture.tester.run("schema-owner", ruleNamed(rules, "schema-owner"), { valid: [source(fixture, THING)], invalid: [] })
 })

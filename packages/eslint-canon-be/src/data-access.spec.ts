@@ -1,5 +1,5 @@
 /**
- * Twin tests for the data-access rules (R82, R83).
+ * Twin tests for the data-access rules (`be-transaction-external-call`, `be-unnamed-data-access`).
  *
  *   node --test src/data-access.spec.ts
  *
@@ -30,7 +30,7 @@ test("every rule this law declares is exported under its published name", () => 
     for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
 })
 
-test("R83: no property injection, no injected DataSource or QueryRunner outside the platform database capability, no getRepository", () => {
+test("`be-unnamed-data-access`: no property injection, no injected DataSource or QueryRunner outside the platform database capability, no getRepository", () => {
   assert.doesNotThrow(() => {
       tester.run("named-entity-manager-only", namedEntityManagerOnly, {
           valid: [
@@ -69,7 +69,7 @@ test("R83: no property injection, no injected DataSource or QueryRunner outside 
   })
 })
 
-test("R83: everything inside a transaction receives the transactional manager", () => {
+test("`be-unnamed-data-access`: everything inside a transaction receives the transactional manager", () => {
   assert.doesNotThrow(() => {
       const head = `${TYPEORM}class H {\n constructor(private readonly entityManager: EntityManager, private readonly clock: Date) {}\n async run() {\n`
       const inside = (body: string) => `${head}${body}\n }\n}`
@@ -121,7 +121,7 @@ test("contexts/code/be/persistence/entity.yaml: a relation carries no eager: tru
   })
 })
 
-test("R82: no transaction spans an external call", () => {
+test("`be-transaction-external-call`: no transaction spans an external call", () => {
   assert.doesNotThrow(() => {
       const head = `${TYPEORM}import { StripeClient } from "@modules/integrations/stripe/stripe.client"\nimport { BetaPayGateway } from "@modules/integrations/beta-pay/beta-pay.gateway"\nimport { HttpClient } from "@modules/platform/http/http.client"\nimport { EventBus as MessagePublisher } from "@modules/platform/event-bus/event-bus.port"\nimport { HttpClient as LocalClient } from "@modules/domain/order/http.client"\n`
       const S = `${head}class S {\n constructor(private readonly entityManager: EntityManager, private readonly stripe: StripeClient, private readonly betaPay: BetaPayGateway, private readonly http: HttpClient, private readonly publisher: MessagePublisher, private readonly local: LocalClient, private readonly deps: { stripe: StripeClient }) {}\n`

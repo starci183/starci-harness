@@ -1,4 +1,4 @@
-// explicit-surface-rule.mts — the factory of the `explicit-export-surface` lint rule, built by both lint canons (HFS R368, HFS_EXPLICIT_EXPORT_SURFACE).
+// explicit-surface-rule.mts — the factory of the `explicit-export-surface` lint rule, built by both lint canons (HFS `explicit-export-surface`, HFS_EXPLICIT_EXPORT_SURFACE).
 //
 // An exported declaration whose type the isolated declaration emit cannot write without inference is a surface its importers cannot read from the
 // file's signature: the type moves with the body and the files the body reads, so the lint result cache must lint every importer again whenever the

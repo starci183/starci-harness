@@ -1,5 +1,5 @@
 // scaffold-template-canon-be.spec.mts - the skeleton's platform capabilities, code and specs, the sign-in (identity and passport), its
-// specs included, and the store adapters of integrations/seed (the data standard, R426) pass the back-end canon they ship with, its borrowed typescript-eslint, stylistic and Sonar way rules included (shippedCanon), and so do the entity base of platform/database and the table entity that extends it, which
+// specs included, and the store adapters of integrations/seed (the data standard, `data-store-invalid`) pass the back-end canon they ship with, its borrowed typescript-eslint, stylistic and Sonar way rules included (shippedCanon), and so do the entity base of platform/database and the table entity that extends it, which
 // the first `starci app add table` writes (contexts/code/be/persistence/entity.yaml), and everything the first `starci app add job` writes over
 // @starci/jobs, which is type-checked against the built package as well.
 // An app copies a platform capability byte-identical, so a skeleton file the canon refuses is a finding every app inherits
@@ -160,7 +160,7 @@ const addTable = (root: string) => {
 
 test(`the skeleton's platform capabilities pass the starci-be canon`, { timeout: 300_000 }, async (t) => {
   const { root } = scaffoldApp({ name: 'demo', into: mkdtemp(t, 'starci-template-canon-be-'), harness: { version: '1.1.0-alpha.3' }, pins: specPins({ version: '1.1.0-alpha.3' }), presets: bundledPresets(), lock: lockedOk, initGit: init });
-  assert.equal(fs.existsSync(path.join(root, 'be', ENTITY_BASE)), false, 'a starter carries no entity base: no starter table extends it (R25)');
+  assert.equal(fs.existsSync(path.join(root, 'be', ENTITY_BASE)), false, 'a starter carries no entity base: no starter table extends it (`unused-export`)');
   assertConnectRetry(fs.readFileSync(path.join(root, 'be', 'src/modules/platform/database/database.module.ts'), 'utf8'));
   addTable(root);
   const jobFiles = addJob(root);

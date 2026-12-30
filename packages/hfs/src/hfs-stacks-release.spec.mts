@@ -533,7 +533,7 @@ test('HFS_SCHEDULE_UNDECLARED: comments, inert literals, tests, archive and ordi
   });
 });
 
-test('R267/R268: violating release, backup and schedule evidence fails with standard code, level and declaration/source paths', () => {
+test('`stacks-release-undeclared`/`schedule-undeclared`: violating release, backup and schedule evidence fails with standard code, level and declaration/source paths', () => {
   withFixture((value: Fixture) => {
     delete value.spec.release;
     delete value.spec.backup[0].restoreProof;
@@ -554,7 +554,7 @@ test('R267/R268: violating release, backup and schedule evidence fails with stan
   });
 });
 
-test('R267/R268: finder respects root and profile boundaries; non-Swarm development keeps its contract', () => {
+test('`stacks-release-undeclared`/`schedule-undeclared`: finder respects root and profile boundaries; non-Swarm development keeps its contract', () => {
   withFixture((value: Fixture) => {
     assert.deepEqual(stacksReleaseFindings({ ...value, isRoot: false }), []);
     assert.deepEqual(stacksReleaseFindings({ ...value, repo: { profile: 'runtime' } }), []);

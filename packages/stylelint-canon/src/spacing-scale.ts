@@ -1,5 +1,5 @@
 /**
- * `starci/spacing-scale` (HFS R350 `FE_SPACING_OFF_SCALE`): a padding, margin, gap or scroll inset takes a step of
+ * `starci/spacing-scale` (HFS `fe-spacing-utility` `FE_SPACING_OFF_SCALE`): a padding, margin, gap or scroll inset takes a step of
  * the Grammar's spacing scale, 0 4 8 12 16 24 32 48 (`@starci/grammar` `src/common/spacing.ts`), and never a fluid value.
  *
  * The scale is the one source of every distance: a 6px meter gap or a 3px body offset is a second, private scale,

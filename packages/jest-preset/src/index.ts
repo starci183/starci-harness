@@ -83,7 +83,7 @@ export type StarciJestConfig = Omit<Config, "projects" | "coverageReporters" | "
  * never measured. The scope is NOT written here: the managed templates render it from the manifest (scripts/hfs/coverage-scope.mjs) into the repository's
  * jest.config.js as `starciJestConfig({ coverage: { roots, roles, files, excludes } })`, and the same derivation renders Sonar's
  * `sonar.coverage.exclusions` and the Codecov paths and components, so the three can never disagree. Every measured file must reach the rendered per-file
- * floor (`perFile`) on every metric; the tier bars (a group of modules as a whole) are held by R273 over the lcov and by Codecov, since a jest glob key holds each file alone.
+ * floor (`perFile`) on every metric; the tier bars (a group of modules as a whole) are held by `coverage-below` over the lcov and by Codecov, since a jest glob key holds each file alone.
  * The unit run also writes `coverage/lcov.info`: Sonar and Codecov import it.
  */
 const COVERAGE_EXCLUDES: string[] = ["**/dist/**", "**/coverage/**"]
@@ -359,7 +359,7 @@ const MODULE_NAME_MAPPER: Readonly<Record<string, string>> = Object.freeze({
   "^@tests/(.*)$": "<rootDir>/src/tests/$1",
 })
 
-/** The test folders under `src/tests/` that a project other than `unit` owns (R47). */
+/** The test folders under `src/tests/` that a project other than `unit` owns (`be-test-topology`). */
 const TEST_KIND_FOLDERS: readonly string[] = Object.freeze(["world", "integration", "e2e", "contract"])
 const underTests = (folder: string): string => String.raw`[\\/]src[\\/]tests[\\/]` + folder + String.raw`[\\/]`
 
@@ -367,7 +367,7 @@ const underTests = (folder: string): string => String.raw`[\\/]src[\\/]tests[\\/
  * The whole jest config of a Nest repository: projects `unit` (colocated `<name>.spec.ts`), `integration`
  * (`src/tests/integration/<capability>/<name>.integration-spec.ts`), `e2e` (`src/tests/e2e/<area>/<name>.e2e-spec.ts`) and
  * `contract` (`src/tests/contract/<provider>/<name>.contract-spec.ts`). It takes the coverage scope and, in an app with root workspace packages, those packages: the
- * repository's `jest.config.js` is a managed file (R05), rendered from the managed templates as `module.exports = require("@starci/jest-preset").starciJestConfig({ coverage: { roots, roles,
+ * repository's `jest.config.js` is a managed file (`managed-file-drift`), rendered from the managed templates as `module.exports = require("@starci/jest-preset").starciJestConfig({ coverage: { roots, roles,
  * files, excludes }, packages: { folders, files, excludes } })`, both derived from the slot manifest; the specs of the packages run in a second `unit` project.
  *
  * The managed scripts select one project each (`test` = unit, `test:integration`, `test:e2e`, `test:contract`); the
@@ -567,7 +567,7 @@ function starciJestConfig(options: StarciJestOptions): StarciJestConfig {
     }
   }
   // A shard of the managed CI (STARCI_COVERAGE_SHARD=1, one of npm test -- --shard=i/N) measures only the files its tests load, without the per-file threshold, and
-  // writes istanbul JSON: the coverage job merges the shards by source location (merge.ts) and the coverage proof (R273) enforces the per-file floor and the tiers on the merged report. The
+  // writes istanbul JSON: the coverage job merges the shards by source location (merge.ts) and the coverage proof (`coverage-below`) enforces the per-file floor and the tiers on the merged report. The
   // all-files instrumentation of collectCoverageFrom is off there: it instruments an unloaded file with another transform (other functions and branches).
   // The check cache's unit run (STARCI_SPEC_COVERAGE_DIR=<folder>, `starci app check --gate test`) is a partial run too: it runs the specs whose key changed, writes the coverage of
   // each spec file on its own (spec-coverage-reporter.ts) with the files it loaded (spec-loaded-runtime.ts) and leaves the threshold to the merged total of every spec's record.

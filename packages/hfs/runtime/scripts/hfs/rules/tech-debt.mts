@@ -1,4 +1,4 @@
-// tech-debt.mts - R467: the known debts of an app, `.starcistacks/tech-debt/<id>.yaml`, one file a debt (contexts/project/work/tech-debt.yaml).
+// tech-debt.mts - `tech-debt`: the known debts of an app, `.starcistacks/tech-debt/<id>.yaml`, one file a debt (contexts/project/work/tech-debt.yaml).
 // Every app has the folder, with `.gitkeep` alone while it has no debt (a missing one is HFS_SLOT_REQUIRED_MISSING of the slot, check.mts).
 // One code, HFS_TECH_DEBT, for what the folder holds:
 //   - its form is the schema modules/schemas/tech-debt.schema.yaml (no unknown field), its name a kebab-case id, and nothing else lies there;
@@ -57,7 +57,7 @@ function fileFindings(repoRoot: string, file: string, shape: Parsed, tracked: re
   return debtFindings(file, debt, tracked, version);
 }
 
-/** Findings of R467 at the app root. */
+/** Findings of `tech-debt` at the app root. */
 export function techDebtFindings({ repoRoot, repo, isRoot, files, all = files }: { repoRoot: string; repo: Parsed; isRoot: boolean; files: readonly string[]; all?: readonly string[] }): Finding[] {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   const debts = files.filter((file) => file.startsWith(TECH_DEBT_DIR)).sort(byCodeUnit);

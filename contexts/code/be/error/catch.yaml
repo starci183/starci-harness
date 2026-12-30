@@ -11,8 +11,8 @@ rows:
 why: A swallowed error turns a real failure into a state nobody can explain.
 held:
   [
-    "catch-must-account: R40",
-    "replacement-throw-carries-cause: R108",
-    "throw-domain-error: R38",
+    "catch-must-account: `be-logger-required`",
+    "replacement-throw-carries-cause: `be-error-cause-dropped`",
+    "throw-domain-error: `be-error-home`",
     "review: a catch that only logs what it could have let travel, which the lint cannot tell from a side effect that must not fail its caller"
   ]

@@ -18,7 +18,7 @@
 # custody ci-key (a private repository on a plan without Environments): the dispatch offers the declared environments as a choice, the jobs
 #   bind no Environment for that name and read the repository secret SOPS_AGE_KEY, the app's own CI key (a recipient of the environment, never
 #   the server key); the pause is the repository variable STARCI_DEPLOY_PAUSED_<ENV>_<STACK>. Any workflow on any ref can read a repository secret, so
-#   the guard is the workflow allow-list, the release-tag steps below (a v* tag that is the package version) and R251, which allows the unbound
+#   the guard is the workflow allow-list, the release-tag steps below (a v* tag that is the package version) and `deploy-workflow`, which allows the unbound
 #   read only here: the exposure the tag deploy already has with that key, and weaker than an Environment's deployment-ref policy.
 # The transport is sealed: the CI deploy key, the pinned host keys and the host are the member vps-ci under .starcistacks/<env>/<stack>/secrets, opened with
 # the server identity (a key of its own, never the owner's, authorised on the manager with a forced command). Nothing else is a secret: the images

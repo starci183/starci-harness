@@ -1,5 +1,5 @@
 /**
- * Twin tests for the formatting rule (`FE_I18N_FORMATTER`, under R59).
+ * Twin tests for the formatting rule (`FE_I18N_FORMATTER`, under `fe-i18n-placement`).
  *
  *   node --test src/formatting.spec.ts
  */

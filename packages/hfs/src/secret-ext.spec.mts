@@ -1,4 +1,4 @@
-/** `starci app secret set|unset|list --env <env> --ext <target>` and R429 (contexts/project/secrets/outside-stack.yaml): a sealed file the project's ext/manifest.json declares. */
+/** `starci app secret set|unset|list --env <env> --ext <target>` and `secret-target-missing` (contexts/project/secrets/outside-stack.yaml): a sealed file the project's ext/manifest.json declares. */
 // proves: HFS_SECRET_TARGET_MISSING
 // proves: HFS_SECRET_TARGET_MISSING
 // proves: HFS_SECRET_TARGET_UNSEALED
@@ -147,7 +147,7 @@ test('a flat target (depth 1, no under) takes plain KEY names', async (t) => {
   assert.deepEqual(seam.files.get(path.resolve(standard, 'secrets.dev.enc.yaml')), { API_TOKEN: 'VALUE' });
 });
 
-test('R429: a missing file, an unsealed file and a sealed file holding a plain value are findings; an absent checkout and a sealed file are not', (t) => {
+test('`secret-target-missing`: a missing file, an unsealed file and a sealed file holding a plain value are findings; an absent checkout and a sealed file are not', (t) => {
   const { app, standard } = project(t, );
   const repo = { kind: 'app' };
   const codes = (): string[] => secretTargetFindings({ repoRoot: app, repo: repo as never, isRoot: true }).map((finding) => finding.code);

@@ -1,5 +1,5 @@
 // proves: BE_LOGGER_REQUIRED
-/** R40, its tree half: an environment that pushes its back end's logs to Loki (`monitoring.logPush`) has a `platform/logging` that imports winston-loki. */
+/** `be-logger-required`, its tree half: an environment that pushes its back end's logs to Loki (`monitoring.logPush`) has a `platform/logging` that imports winston-loki. */
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,7 +15,7 @@ const PUSHING = 'environments:\n  prod/app:\n    runtime: docker-swarm\n    moni
 const COLLECTED = 'environments:\n  prod/app:\n    runtime: docker-swarm\n    monitoring:\n      logs: true\n';
 
 function tree(t: TestContext, files: Record<string, string>) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-r40-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-proof-be-logger-required-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const [file, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });

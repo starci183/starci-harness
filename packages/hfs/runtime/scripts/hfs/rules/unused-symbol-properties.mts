@@ -1,4 +1,4 @@
-// Ordered object and JSX property provenance for R280; unknown writers remain barriers.
+// Ordered object and JSX property provenance for `unused-symbol`; unknown writers remain barriers.
 import { nameText } from '../../lib/ts-ast.mjs';
 import { unwrapCatalogExpression as unwrap } from '../../lib/ts-analysis.mjs';
 import { hitOnPath, onPath } from './unused-symbol-path.mjs';

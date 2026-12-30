@@ -1,4 +1,4 @@
-// ratchet.mts - the lint ratchet (R379 LINT_RATCHET_RAISED) of a branch whose profile runs lint as `report`: a commit there never adds lint findings to the
+// ratchet.mts - the lint ratchet (`lint-ratchet-raised` LINT_RATCHET_RAISED) of a branch whose profile runs lint as `report`: a commit there never adds lint findings to the
 // files it touches. Each touched source file has no more ESLint error findings than at the base, and a new file has none; the findings it already
 // carried stay report-only. Both versions of each touched file are linted in ONE ESLint child per scope, as texts in place of the file (lintText with the
 // file's path: lint/eslint-list.cts), through the side's installed config, so the typed rules judge the base text against the same program. Only the

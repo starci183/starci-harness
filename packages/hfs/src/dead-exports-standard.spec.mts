@@ -1,4 +1,4 @@
-// `MaxJsonBytes` of platform/graphql ships with every app that has the capability, because `input-bounded` (R42) sends a free-form object to it: it is no
+// `MaxJsonBytes` of platform/graphql ships with every app that has the capability, because `input-bounded` (`be-input-bounded`) sends a free-form object to it: it is no
 // dead export before the first such field, while every other export of that entry and the same name elsewhere still are.
 import test from 'node:test';
 import type { TestContext } from 'node:test';

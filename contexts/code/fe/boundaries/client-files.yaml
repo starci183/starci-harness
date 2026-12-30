@@ -8,5 +8,5 @@ rows:
   - { when: a client file, then: "never imports `next/headers`, `server-only` or a Node built-in" }
   - { when: a module imports one of those, then: 'starts with `import "server-only"`' }
 why: A client layout ships its whole subtree and catalog to every page, and a server module reached from the client breaks the build or leaks a secret.
-held: ["use-client-only-at-boundary: R55", "client-no-server-import: R55", "server-module-marks-server-only: R55",
-  "client-reaches-server: R55", "directive-first: R369 (below an import a directive does nothing and `next build` stops)"]
+held: ["use-client-only-at-boundary: `fe-client-boundary`", "client-no-server-import: `fe-client-boundary`", "server-module-marks-server-only: `fe-client-boundary`",
+  "client-reaches-server: `fe-client-boundary`", "directive-first: `fe-directive-first` (below an import a directive does nothing and `next build` stops)"]

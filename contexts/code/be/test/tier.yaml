@@ -8,5 +8,5 @@ data:
       "A": ["domain/billing", "domain/identity", "platform/jobs"],
       "C": ["integrations/*", "platform/*"]
     }
-held: [ "coverage-below: R273" ]
+held: [ "coverage-below: `coverage-below`" ]
 see: [ code/be/test/coverage, code/be/test/module-tier ]

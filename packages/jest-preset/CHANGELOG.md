@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 3.0.3 - 2026-12-30
+
+- Changed: The coverage and test clock documentation now names each HFS rule.
+  App follow-up: none.
+
 ## 3.0.2 - 2026-12-30
 
 - Fixed: the world's global setup and teardown load an import-only export of an installed ES module (`@starci/execa`), as a spec does since 3.0.1. App follow-up: none.

@@ -20,7 +20,7 @@ export interface InjectionTokenExportedResult {
 }
 
 /**
- * R85 `injection-token-exported` (BE_RAW_INJECT), the injection law's last obligation: a spec can only provide a token it
+ * `be-raw-inject` `injection-token-exported` (BE_RAW_INJECT), the injection law's last obligation: a spec can only provide a token it
  * can import. Every `Inject<Thing>()` decorator that a service constructor uses resolves to a token (the argument of its
  * `injector<T>(TOKEN)`), and that token must be EXPORTED, by name, from the file of the decorator (`<cap>.decorators.ts`),
  * from the `<cap>.decorators.ts` that declares it, or from the index.ts of the capability that owns either file. A token

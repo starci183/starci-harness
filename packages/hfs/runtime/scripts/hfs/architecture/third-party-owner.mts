@@ -12,9 +12,9 @@ import { sourceLocation } from '../../lib/ts-ast.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 
 /**
- * R279 `third-party-import-owner` (BE_THIRD_PARTY_OWNER). The SDK inventory comes from the app-root package.json, not a list of
+ * `be-third-party-owner` `third-party-import-owner` (BE_THIRD_PARTY_OWNER). The SDK inventory comes from the app-root package.json, not a list of
  * SDK names, so an unknown dependency is subject to ownership at once: a declared third-party SDK is imported only by one
- * `integrations/<provider>` capability. R90's infrastructure table stays authoritative for its own libraries.
+ * `integrations/<provider>` capability. `be-infra-owner`'s infrastructure table stays authoritative for its own libraries.
  */
 export const THIRD_PARTY_OWNER_RULE_IDS = ['BE_THIRD_PARTY_OWNER'];
 

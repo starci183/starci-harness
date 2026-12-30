@@ -21,7 +21,7 @@ gatheredPluginSpec({ side: "fe", dir: HERE, plugin, lawOwners, recommended, rule
 
 test("fe: the plugin publishes rules only - no repository audit rides beside it", async () => {
   const module: Readonly<Record<string, unknown>> = await import("./index.ts")
-  assert.equal(module.audits, undefined, "the plugin exports rules only; the managed eslint.config.mjs carries the effective config (R17)")
+  assert.equal(module.audits, undefined, "the plugin exports rules only; the managed eslint.config.mjs carries the effective config (`rule-off-without-replacement`)")
   assert.equal(module.auditOwners, undefined)
 })
 

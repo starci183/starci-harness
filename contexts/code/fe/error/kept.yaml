@@ -9,4 +9,4 @@ data: |
   if (!result.data) throw new Error("workbench answered no data")
   return result.data.workbench
 why: A collapsed failure renders as "nothing here", and it must stay distinct from valid empty data.
-held: ["no-failure-collapse: R51", "client-maps-auth-to-refused: R51", "outcome-kinds-exhaustive: R51"]
+held: ["no-failure-collapse: `fe-http-status-collapse`", "client-maps-auth-to-refused: `fe-http-status-collapse`", "outcome-kinds-exhaustive: `fe-http-status-collapse`"]

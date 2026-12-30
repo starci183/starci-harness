@@ -8,5 +8,5 @@ rows:
   - { when: the viewer, then: "isolated by the SWR cache the providers key by `viewerCacheKey` (`code/fe/boundaries/providers`); a stream key also carries the viewer id" }
   - { when: a write must reach that cache, then: "through the app's one `createViewerCache()` instance, because SWR's exported `mutate` reaches only its default cache" }
 why: A key without the tenant or the viewer shows one workspace's or one user's data to the next.
-held: ["swr-data-lifecycle: R50", "review: an app's own SWR middleware or cache binding (R244) and the use of the key helpers"]
+held: ["swr-data-lifecycle: `fe-transport-owner`", "review: an app's own SWR middleware or cache binding (`fe-stack-forbidden`) and the use of the key helpers"]
 see: [code/fe/boundaries/providers]

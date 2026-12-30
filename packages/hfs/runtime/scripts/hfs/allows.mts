@@ -40,7 +40,7 @@ const SPEC = /\.spec\.ts$/;
 /**
  * Whether `relative` is the unit spec `<stem>.spec.ts` of a measured file beside it that the slot names: a file the slot declares in
  * `logic`, or a `requires`/`allows` file of a logic role (ruleParams.be.logicRoles), in a slot whose coverage is required and whose tests
- * are unit-beside. The slot admits that spec without listing it, as unit-test-colocated (R47) accepts it.
+ * are unit-beside. The slot admits that spec without listing it, as unit-test-colocated (`be-test-topology`) accepts it.
  */
 function isMeasuredSpec(resolver: Resolver, classified: PlacedPath, slot: Slot, relative: string, named: EntryMatcher[]): boolean {
   if (!SPEC.test(relative) || slot.coverage !== 'required' || slot.tests !== 'unit-beside') return false;

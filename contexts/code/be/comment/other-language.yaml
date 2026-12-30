@@ -5,5 +5,5 @@ rows:
   - when: an escape of a control, whitespace or zero-width character, or a regex literal
     then: it is no letter and may stand anywhere
 why: The catalog is the one place where translations are reviewed.
-held: [ "no-non-ascii-source: R89" ]
+held: [ "no-non-ascii-source: `be-source-form`" ]
 see: [ code/shared/comment/english-source, code/be/messages/bundle ]

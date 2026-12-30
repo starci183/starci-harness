@@ -1,4 +1,4 @@
-// Workspace outputs prepared before a type program can resolve its imports. R12 checks the same packages.
+// Workspace outputs prepared before a type program can resolve its imports. `e2e-in-automatic-gate` checks the same packages.
 import path from 'node:path';
 
 /** Every string target a manifest's entry fields name (`exports` at any depth, `main`, `module`, `types`, `typings`). */

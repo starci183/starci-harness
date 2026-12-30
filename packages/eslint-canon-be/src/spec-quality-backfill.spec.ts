@@ -20,7 +20,7 @@ const FLOW = at("src/tests/e2e/checkout/project-purchase.e2e-spec.ts")
 const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
   const settings = { starci: { hfs } }
 
-  test(`R48 accepts behavioral file reads and rejects source-reading specs`, () => {
+  test(`\`be-spec-quality\` accepts behavioral file reads and rejects source-reading specs`, () => {
       tester.run("spec-no-source-read", specNoSourceRead, {
           valid: [{
               filename: UNIT,
@@ -36,7 +36,7 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
       })
   })
 
-  test(`R48 accepts one asserted flow outcome and rejects a conditional step`, () => {
+  test(`\`be-spec-quality\` accepts one asserted flow outcome and rejects a conditional step`, () => {
       typed.run("no-branch-in-flow-step", noBranchInFlowStep, {
           valid: [{
               filename: FLOW,
@@ -52,7 +52,7 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
       })
   })
 
-  test(`R48 accepts polling for state and rejects sleeping for a duration`, () => {
+  test(`\`be-spec-quality\` accepts polling for state and rejects sleeping for a duration`, () => {
       typed.run("no-sleep-in-flow", noSleepInFlow, {
           valid: [{
               filename: FLOW,
@@ -68,7 +68,7 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
       })
   })
 
-  test(`R48 accepts shared world boot and rejects wiring inside a flow`, () => {
+  test(`\`be-spec-quality\` accepts shared world boot and rejects wiring inside a flow`, () => {
       tester.run("no-wiring-in-flow-spec", noWiringInFlowSpec, {
           valid: [{
               filename: FLOW,
@@ -84,7 +84,7 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
       })
   })
 
-  test(`R48 accepts a persisted-state assertion and rejects response-only evidence`, () => {
+  test(`\`be-spec-quality\` accepts a persisted-state assertion and rejects response-only evidence`, () => {
       typed.run("e2e-asserts-persisted-state", e2eAssertsPersistedState, {
           valid: [{
               filename: FLOW,
@@ -100,7 +100,7 @@ const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPE
       })
   })
 
-  test(`R48 accepts a result assertion and rejects a call-only spec`, () => {
+  test(`\`be-spec-quality\` accepts a result assertion and rejects a call-only spec`, () => {
       tester.run("no-call-only-spec", noCallOnlySpec, {
           valid: [{
               filename: UNIT,

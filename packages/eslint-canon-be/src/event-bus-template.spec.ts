@@ -1,5 +1,5 @@
 /**
- * The event bus templates of @starci/hfs (templates/be/inbox/platform/event-bus) against the persistence law (R334
+ * The event bus templates of @starci/hfs (templates/be/inbox/platform/event-bus) against the persistence law (`be-persistence-no-raw-sql`
  * `BE_PERSISTENCE_NO_RAW_SQL`): every database call of the pgmq bus goes through `callDbFunction` to a function the canon lists
  * and no outbox write is listed.
  *

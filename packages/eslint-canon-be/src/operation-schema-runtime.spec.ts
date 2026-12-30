@@ -24,7 +24,7 @@ const route = (body: string) => `@Controller("operations") class C { @Post() asy
 
 const tester = ruleTester({ root: TYPED_ROOT, hfs: hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT) })
 
-  test(`R95: operation tables require input and output schema declarations in their owners`, () => {
+  test(`\`be-operation-contract\`: operation tables require input and output schema declarations in their owners`, () => {
       tester.run("operation-table-schemas", operationTableSchemas, {
           valid: [
               { filename: TABLE, code: `${HEAD}export const OPERATIONS = defineOperations({ "plan.read@1": ${ENTRY}, "plan.close@1": mutation({ input: PlanInputSchema, output: PlanOutputSchema, refusal: ["DENIED"] as const }) })` },
@@ -33,7 +33,7 @@ const tester = ruleTester({ root: TYPED_ROOT, hfs: hfsFromDeclaration({ ...appDe
               { filename: TABLE, code: `${HEAD}import * as schemas from "@modules/platform/operations/plan.schema"; const entries = { "plan.read@1": query({ input: schemas.PlanInputSchema, output: schemas.PlanOutputSchema }) }; export const OPERATIONS = defineOperations({ ...entries })` },
               { filename: TABLE, code: `${HEAD}import { defineOperations as register, query as read } from "@modules/platform/operations"; export const OPERATIONS = register({ "plan.read@1": read({ input: PlanInputSchema, output: PlanOutputSchema }) })` },
               { filename: TABLE, code: `${HEAD}import { PlanInputSchema as Input, PlanOutputSchema as Output } from "@modules/platform/operations"; export const OPERATIONS = defineOperations({ "plan.read@1": query({ input: Input, output: Output }) })` },
-              // A spec keeps a stub table to itself and serves no operation, so R95 does not judge it.
+              // A spec keeps a stub table to itself and serves no operation, so `be-operation-contract` does not judge it.
               { filename: SPEC, code: `${HEAD}const STUB = defineOperations({ "plan.read@1": query({ input: FakeInputSchema, output: PlanOutputSchema }) })` },
               // Contract type declarations are also checked separately for decidability.
               { filename: TABLE, code: `${HEAD}const contract = query<{ readonly id: string }, { readonly ok: boolean }>()` },
@@ -59,7 +59,7 @@ const tester = ruleTester({ root: TYPED_ROOT, hfs: hfsFromDeclaration({ ...appDe
       })
   })
 
-  test(`R95: schema-based operation types remain closed`, () => {
+  test(`\`be-operation-contract\`: schema-based operation types remain closed`, () => {
       tester.run("operation-contract-decidable", operationContractDecidable, {
           valid: [
               { filename: TABLE, code: `${HEAD}export const OPERATIONS = defineOperations({ "plan.read@1": ${ENTRY} })` },
@@ -79,7 +79,7 @@ const tester = ruleTester({ root: TYPED_ROOT, hfs: hfsFromDeclaration({ ...appDe
       })
   })
 
-  test(`R95: request validation uses the canon pipe and the exact operation table`, () => {
+  test(`\`be-operation-contract\`: request validation uses the canon pipe and the exact operation table`, () => {
       tester.run("operation-route-driven-by-table", operationRouteDrivenByTable, {
           valid: [
               { filename: CONTROLLER, code: `${ROUTE}${route("@Body(new OperationValidationPolicy(OPERATIONS))")}` },
@@ -98,7 +98,7 @@ const tester = ruleTester({ root: TYPED_ROOT, hfs: hfsFromDeclaration({ ...appDe
       })
   })
 
-  test(`R95: accepts owner generic plumbing and rejects undecidable parsed schema types inside and outside the owner`, () => {
+  test(`\`be-operation-contract\`: accepts owner generic plumbing and rejects undecidable parsed schema types inside and outside the owner`, () => {
       const owner = at("src/modules/platform/operations/registered.contracts.ts")
       tester.run("operation-contract-decidable", operationContractDecidable, {
           valid: [
@@ -121,7 +121,7 @@ const tester = ruleTester({ root: TYPED_ROOT, hfs: hfsFromDeclaration({ ...appDe
       })
   })
 
-  test(`R95: accepts optional fields and parsed defaults but rejects absent root input and output values`, () => {
+  test(`\`be-operation-contract\`: accepts optional fields and parsed defaults but rejects absent root input and output values`, () => {
       const owner = at("src/modules/platform/operations/registered.contracts.ts")
       const absent = (label: string) => ({ messageId: "type", data: { label, why: "undefined or void at the root" } })
       tester.run("operation-contract-decidable", operationContractDecidable, {

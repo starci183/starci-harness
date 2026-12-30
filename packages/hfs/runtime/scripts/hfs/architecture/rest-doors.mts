@@ -8,7 +8,7 @@ import { classesOf, moldSources, originsOfType, packageMoldSources, resolved, ty
 import { sourceLocation } from '../../lib/ts-ast.mjs';
 
 /**
- * R278 `rest-door-needs-a-reason` (BE_REST_DOOR_EVIDENCE) and `rest-route-declared` (BE_REST_ROUTE_UNDECLARED): in a back end
+ * `be-rest-door-evidence` `rest-door-needs-a-reason` (BE_REST_DOOR_EVIDENCE) and `rest-route-declared` (BE_REST_ROUTE_UNDECLARED): in a back end
  * whose default door is GraphQL, a REST route has a declared place (an operation table) or a reason at the route. The two share
  * one reading of each route; bodies are read only for an excuse.
  */

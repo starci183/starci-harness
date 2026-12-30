@@ -8,7 +8,7 @@ import { judgedPaths } from './mold-sources.mjs';
 import type { ArchitectureViolation, CheckInput } from './hfs-graph.mjs';
 
 /**
- * R262 `health-signals` (BE_HEALTH_SIGNALS): the module composition of every HTTP-serving app registers both `/health/live`
+ * `be-ready-real` `health-signals` (BE_HEALTH_SIGNALS): the module composition of every HTTP-serving app registers both `/health/live`
  * and `/health/ready`. The composition is followed from `AppModule` through the imports its modules really use; an import
  * nothing wires installs no route. Readiness itself (`ready-real`) is what a handler does, and lint judges it.
  */

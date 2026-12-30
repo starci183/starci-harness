@@ -6,5 +6,5 @@ rows:
   - { when: a pure decision, then: "`.policy.ts`" }
   - { when: a pure change of shape, then: "`.mapper.ts`" }
 why: What a file is follows from where it lies and what it is called.
-held: [ "source-suffix: R89", "slot-undeclared: R01" ]
+held: [ "source-suffix: `be-source-form`", "slot-undeclared: `slot-undeclared`" ]
 see: [ code/shared/naming/identifier-case ]

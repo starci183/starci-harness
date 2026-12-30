@@ -453,7 +453,7 @@ test('CI: a push to dev runs the reduced CI (sonar and codecov report, lint thro
   assert.equal(ci.jobs.sonar.steps.find((step: Doc) => String(step.uses).startsWith('SonarSource/sonarqube-quality-gate-action@')).if, "${{ !cancelled() && (needs.plan.outputs.full == 'true' || (needs.plan.outputs.outside == 'true' && needs.plan.outputs.sonar != 'report')) }}", 'a profile that only reports sonar leaves the quality gate unjudged');
   assert.match(ci.jobs.verdict.steps[0].run, /if \[\[ "\$CHECKS" == true && \( "\$FULL" == true \|\| "\$SONAR" == report \|\| "\$OUTSIDE" == true \) \]\]; then expect sonar success; else expect sonar idle; fi/u);
   assert.match(ci.jobs.lint.steps.find((step: Doc) => /app check --gate lint/u.test(String(step.run))).run, /npx --no-install starci app check --gate lint --side \$\{\{ matrix\.side \}\}/u, 'the lint job takes the profile itself');
-  // R251 takes the push of a profile branch only while the declaration gives it a profile.
+  // `deploy-workflow` takes the push of a profile branch only while the declaration gives it a profile.
   const root = mkdtemp(t, 'starci-branch-ci-');
   fs.mkdirSync(path.join(root, '.github', 'workflows'), { recursive: true });
   fs.mkdirSync(path.join(root, '.starcistacks'));

@@ -1,20 +1,20 @@
-// services.mts - the microservice policy of a product that runs more than one service (R163 to R166).
+// services.mts - the microservice policy of a product that runs more than one service (`service-placement`, `image-unpinned`, `service-stack-declaration`, `event-contract`).
 // A product keeps every back-end service as a Nest app at `be/apps/<service>/` of the one repository, sharing the `be/src` libraries and
 // the one package.json; the services it does not own stay pinned images in the stack. Five tree checks:
-//   R163 HFS_SERVICE_PLACEMENT      a service root (a Dockerfile, or a package.json other than the app's own and a workspace package's:
-//                                   fe/apps/<app>, fe/packages/<pkg> or a root packages/<name>, the screenshot gallery's of R395, or the
+//   `service-placement` HFS_SERVICE_PLACEMENT      a service root (a Dockerfile, or a package.json other than the app's own and a workspace package's:
+//                                   fe/apps/<app>, fe/packages/<pkg> or a root packages/<name>, the screenshot gallery's of `app-gallery-missing`, or the
 //                                   agent workbench's of a package: packages/<pkg>/workbench/<app>/, a standalone front-end app with exact
 //                                   dependency versions, outside the npm workspaces; or the manifest of a documentation site the app declares
-//                                   in hfs.json `docs.sites`, `docs/<site>/package.json`, which R452 requires)
+//                                   in hfs.json `docs.sites`, `docs/<site>/package.json`, which `docs-site-undeclared` requires)
 //                                   exists only at be/apps/<service>/ (fe/apps/<app>/Dockerfile is a front end's);
-//   R164 HFS_IMAGE_UNPINNED         in a multi-service product every component image of application-stacks.yaml is a digest or an exact
+//   `image-unpinned` HFS_IMAGE_UNPINNED         in a multi-service product every component image of application-stacks.yaml is a digest or an exact
 //                                   version (x.y.z), never a missing tag, `latest`, a branch word or a major/minor-only tag;
-//   R165 HFS_SERVICE_STACK_DECLARATION  each api or worker app of a multi-service product is a `role: service` component of the stack,
+//   `service-stack-declaration` HFS_SERVICE_STACK_DECLARATION  each api or worker app of a multi-service product is a `role: service` component of the stack,
 //                                   named after the app or mapped to it by `environments.<env>/<stack>.deploy.images.<component>.app`;
-//   R166 HFS_EVENT_CONTRACT         the async contract is vendored: `be/contracts/<service>/events.json` equals the provider's
+//   `event-contract` HFS_EVENT_CONTRACT         the async contract is vendored: `be/contracts/<service>/events.json` equals the provider's
 //                                   `apps/<service>/src/events.ts` table (an event may declare `compensates: "<event>"`), every event a
 //                                   consumer's `apps/<app>/src/consumes.ts` names exists in that snapshot at the same version;
-// "Multi-service" = two or more be apps of kind api or worker. A single-service product is judged by R163 and R166 only.
+// "Multi-service" = two or more be apps of kind api or worker. A single-service product is judged by `service-placement` and `event-contract` only.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findStackDeclaration } from '../../lib/stack-declaration.mjs';
@@ -35,7 +35,7 @@ const EVENT_CONTRACT = 'HFS_EVENT_CONTRACT';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SERVICE_KINDS = new Set(['api', 'worker', 'server']);
-/** The app kind whose `be/apps/<name>/package.json` is its published package (R397). */
+/** The app kind whose `be/apps/<name>/package.json` is its published package (`be-cli-client`). */
 const CLIENT_CLI_KIND = 'client-cli';
 const BE_SERVICE_FILE = /^be\/apps\/([^/]+)\/(.+)$/;
 const DOCKERFILE = /(?:^|\/)Dockerfile(?:\.[^/]+)?$/;
@@ -56,7 +56,7 @@ const servicesOf = (repo: Repo) => (repo.sides?.be?.apps ?? []).filter((app: Par
 /** The TypeScript compiler of the app (else of the runtime), or null. */
 const typescriptFor = (repoRoot: string) => loadTypescript(repoRoot, HERE);
 
-// ------------------------------------------------------------------------------------------------ R163 placement
+// ------------------------------------------------------------------------------------------------ `service-placement` placement
 
 /** A workspace pattern as a regular expression over a repository path (`*` one segment, `**` any depth). */
 const workspaceExpression = (pattern: string) => {
@@ -83,16 +83,16 @@ function workbenchProblems({ repoRoot, file, files }: { repoRoot: string; file: 
 }
 
 /**
- * Findings of R163: a service root outside `be/apps/<service>/`. The manifest of a client cli (`be/apps/<name>/package.json` of an app hfs.json
- * declares with kind `client-cli`) is the package R397 requires that app to publish, so it is no second service root; the same file of any
+ * Findings of `service-placement`: a service root outside `be/apps/<service>/`. The manifest of a client cli (`be/apps/<name>/package.json` of an app hfs.json
+ * declares with kind `client-cli`) is the package `be-cli-client` requires that app to publish, so it is no second service root; the same file of any
  * other be app, of an undeclared folder, or nested deeper stays one.
  */
 function servicePlacementFindings({ repoRoot, files, repo }: { repoRoot: string; files: string[]; repo: Repo }) {
   const findings = [];
   const clientCliManifests = new Set((repo.sides?.be?.apps ?? []).filter((app: Parsed) => app.kind === CLIENT_CLI_KIND && typeof app.name === 'string').map((app: Parsed) => `be/apps/${String(app.name)}/package.json`));
-  const { dir, site } = galleryParams(); // the gallery is a standalone site, not a service (R395)
+  const { dir, site } = galleryParams(); // the gallery is a standalone site, not a service (`app-gallery-missing`)
   const galleries = new Set([`${dir}/package.json`, `${site}/package.json`]);
-  // a declared documentation site is a standalone docs app with its own manifest (R452, contexts/project/docs/sites.yaml), not a service; an undeclared docs/<x>/package.json stays a finding
+  // a declared documentation site is a standalone docs app with its own manifest (`docs-site-undeclared`, contexts/project/docs/sites.yaml), not a service; an undeclared docs/<x>/package.json stays a finding
   const docsManifests = new Set(((repo.docsSites as readonly DocsSite[] | undefined) ?? []).map((site) => `${siteFolder(site.name)}package.json`));
   for (const file of files) {
     if (file.startsWith('.starcistacks/') || file.includes('node_modules/')) continue;
@@ -111,7 +111,7 @@ function servicePlacementFindings({ repoRoot, files, repo }: { repoRoot: string;
   return findings;
 }
 
-// ------------------------------------------------------------------------------------------------ R164 pinned images
+// ------------------------------------------------------------------------------------------------ `image-unpinned` pinned images
 
 /** The image reference with `${VAR:-default}` resolved to its default, or null when it cannot be (a bare `${VAR}`). */
 function resolvedImage(image: string) {
@@ -132,7 +132,7 @@ function unpinnedReason(image: string) {
   return EXACT_TAG.test(tag) ? null : `its tag \`${tag}\` is not an exact version (x.y.z) or a digest, so it moves`;
 }
 
-/** Findings of R164 over a multi-service product's stack declaration. */
+/** Findings of `image-unpinned` over a multi-service product's stack declaration. */
 function imagePinFindings({ repoRoot, repo }: { repoRoot: string; repo: Repo }) {
   if (servicesOf(repo).length < 2) return [];
   const declaration = findStackDeclaration(repoRoot);
@@ -149,19 +149,19 @@ function imagePinFindings({ repoRoot, repo }: { repoRoot: string; repo: Repo }) 
   return findings;
 }
 
-// ------------------------------------------------------------------------------------------------ R165 stack declaration
+// ------------------------------------------------------------------------------------------------ `service-stack-declaration` stack declaration
 
 /**
  * The component names that stand for `app`: the app's own name, then every `environments.<env>/<stack>.deploy.images` key whose `app` is
  * the app (the one tie between component and app the declaration states, read by scripts/hfs/stack-deploy-config.mts). A product
  * whose deployed service is named after its stack (`shop-api: {app: api}`) keeps that name; renaming it would rename the live
- * service and put the short app alias on a shared network (R294).
+ * service and put the short app alias on a shared network (`stacks-deploy-config-invalid`).
  */
 function componentNamesOf(doc: Parsed, app: Parsed) {
   return [...new Set([app, ...deployImageApps(doc).filter((tie: Parsed) => tie.app === app).map((tie: Parsed) => tie.service)])];
 }
 
-/** Findings of R165: each service app of a multi-service product is a `role: service` component, named after it or mapped to it by deploy.images. */
+/** Findings of `service-stack-declaration`: each service app of a multi-service product is a `role: service` component, named after it or mapped to it by deploy.images. */
 function serviceStackFindings({ repoRoot, repo }: { repoRoot: string; repo: Repo }) {
   const services = servicesOf(repo);
   if (services.length < 2) return [];
@@ -180,7 +180,7 @@ function serviceStackFindings({ repoRoot, repo }: { repoRoot: string; repo: Repo
   return findings;
 }
 
-// ------------------------------------------------------------------------------------------------ R166 event contract
+// ------------------------------------------------------------------------------------------------ `event-contract` event contract
 
 /** The typed event classes of every service: `[{ service, file, className, name, version, compensates, payload }]` and the problems of the ones that cannot be read. */
 function eventClassesOf({ repoRoot, files, ts }: { repoRoot: string; files: string[]; ts: Ts }) {
@@ -224,7 +224,7 @@ function undeclaredCompensationFindings(classes: Parsed, declared: Parsed) {
     .map((event: Parsed) => found(EVENT_CONTRACT, event.file, `${event.file}: event "${event.name}" compensates "${event.compensates}", which no event class declares; name the event whose step it undoes.`, { service: event.service, event: event.name }));
 }
 
-/** Findings of R166: event classes and literal tables match their snapshots, consumers agree, and compensation targets exist. */
+/** Findings of `event-contract`: event classes and literal tables match their snapshots, consumers agree, and compensation targets exist. */
 function eventContractFindings({ repoRoot, files }: { repoRoot: string; files: string[] }) {
   const snapshots = files.filter((file: string) => SNAPSHOT.test(file));
   const ts = typescriptFor(repoRoot);

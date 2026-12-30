@@ -21,5 +21,5 @@ why: Without the address the library would call the provider, and without the ke
   retry in the library pays twice.
 never:
   - "`maxTokens` of the constructor for any other name: it is sent as `max_tokens`, which newer models of OpenAI refuse"
-held: [ "ai-client-through-gateway: R327", "infra-import-owner: R90", "review: retries, the name" ]
+held: [ "ai-client-through-gateway: `be-ai-gateway-client`", "infra-import-owner: `be-infra-owner`", "review: retries, the name" ]
 see: [ code/be/infra/integration, code/be/config/default, code/be/ai/answer ]

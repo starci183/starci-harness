@@ -1,34 +1,34 @@
 // The managed-file findings of `starci app check`: the files rendered from their templates (index.mts), compared
 // with the repository, and the tool configuration nothing may add to it. Each finding of a file carries `difference`, what an agent applies by hand: the
 // diff from the file to its template, or the whole expected text of a file or block that is missing (difference.mts).
-//   HFS_MANAGED_FILE_DRIFT (R05)  a managed file that is missing, that differs from its template or that the app's declaration no longer needs:
-//                                 tsconfig*.json (but see R22), jest.config.js (back end), .prettierrc, .prettierignore, husky hooks, the workflows,
+//   HFS_MANAGED_FILE_DRIFT (`managed-file-drift`)  a managed file that is missing, that differs from its template or that the app's declaration no longer needs:
+//                                 tsconfig*.json (but see `ts-strict`), jest.config.js (back end), .prettierrc, .prettierignore, husky hooks, the workflows,
 //                                 sonar files, and the `scripts` block of package.json (compared as parsed JSON, so key order is
-//                                 not drift). The `.gitignore` block is R04's.
-//   HFS_GITIGNORE_BLOCK_DRIFT (R04)
+//                                 not drift). The `.gitignore` block is `gitignore-block-drift`'s.
+//   HFS_GITIGNORE_BLOCK_DRIFT (`gitignore-block-drift`)
 //                                 the managed block of `.gitignore` differs from the rendered block, or is not there; the
 //                                 repository's own lines around the block are not judged.
-//   HFS_RULE_OFF_WITHOUT_REPLACEMENT (R17)
+//   HFS_RULE_OFF_WITHOUT_REPLACEMENT (`rule-off-without-replacement`)
 //                                 eslint.config.mjs (either profile) or stylelint.config.mjs (front end) differs from its render.
 //                                 The render is the one-liner that calls the canon factory, and the factory takes no override, so a rule can be off, warned or redefined
-//                                 in a repository only through a difference from the render: R17's proof is the comparison.
-//                                 The file is judged here and not under R05, so one edit is one finding.
-//   HFS_TOOL_CONFIG_LOCAL (R16)   what the render does not cover and could still weaken the canon: a tracked file that defines
+//                                 in a repository only through a difference from the render: `rule-off-without-replacement`'s proof is the comparison.
+//                                 The file is judged here and not under `managed-file-drift`, so one edit is one finding.
+//   HFS_TOOL_CONFIG_LOCAL (`tool-config-local`)   what the render does not cover and could still weaken the canon: a tracked file that defines
 //                                 an ESLint rule (`meta.type` plus `create(context)`) or a stylelint plugin (`createPlugin`), a script or
 //                                 nested package.json that runs eslint, stylelint or prettier with a flag that swaps or switches off the
 //                                 configuration, and a package.json that carries a tool configuration key (`eslintConfig`, `stylelint`,
 //                                 `prettier`, `lint-staged`, `jest`). Forbidden tool-config files (.eslintrc*, .eslintignore, a second
 //                                 eslint.config.*) are refused by hfs-check through the slot manifest under the same code.
-//   HFS_COVERAGE_SCOPE_DRIFT (R204)
+//   HFS_COVERAGE_SCOPE_DRIFT (`coverage-scope-drift`)
 //                                 a file that states the coverage scope no longer states what the slot manifest derives (the `coverage` field of
 //                                 contexts/hfs/slot through scripts/hfs/coverage-scope.mts): be/jest.config.js, codecov.yml, or the
 //                                 `sonar.coverage.exclusions` line of sonar-project.properties. The scope is never edited by hand.
-//   HFS_SONAR_CONFIG (R11)        sonar-project.properties differs from its render (the render names no host URL, the source folders as
+//   HFS_SONAR_CONFIG (`sonar-config`)        sonar-project.properties differs from its render (the render names no host URL, the source folders as
 //                                 `sonar.tests` too, the jest preset's test patterns as `sonar.test.inclusions` moved out of the sources by
 //                                 `sonar.exclusions` beside the build and dependency folders (managed/index.mts sonarScope), the be lcov with the logic of be/src/modules as the coverage scope, the ESLint report and the
 //                                 HFS import files Sonar reads), or the stack declaration names a quality gate other than the one
 //                                 gate of knowledge/sonar-gate.yaml (bundled in the runtime copy). One edit is one finding.
-//   HFS_TS_STRICT (R22)           the root tsconfig.json drift (either profile), named by flag (ts-strict.mts) instead of by hash.
+//   HFS_TS_STRICT (`ts-strict`)           the root tsconfig.json drift (either profile), named by flag (ts-strict.mts) instead of by hash.
 import fs from 'node:fs';
 import path from 'node:path';
 import { managedIndex, type ManagedIndex } from './hygiene.mjs';
@@ -48,10 +48,10 @@ type ParseYaml = (text: string) => any;
 /** One finding of the managed-file check: a code, a level, the path it is about and its message, with the extras some codes carry. */
 export interface ManagedFinding { code: string; level: string; path: string; message: string; [extra: string]: unknown }
 
-// The managed one-liners whose difference from the render is the proof that no rule is off, warned or redefined (R17).
+// The managed one-liners whose difference from the render is the proof that no rule is off, warned or redefined (`rule-off-without-replacement`).
 const ONE_LINER_FILES = new Set(['eslint.config.mjs', 'stylelint.config.mjs']);
 const SONAR_PROPERTIES_FILE = 'sonar-project.properties';
-// The files whose whole content is a statement of the coverage scope, and the one line of the Sonar file that is (R204).
+// The files whose whole content is a statement of the coverage scope, and the one line of the Sonar file that is (`coverage-scope-drift`).
 const COVERAGE_SCOPE_FILES = new Set(['be/jest.config.js', 'codecov.yml']);
 const SONAR_COVERAGE_LINE = 'sonar.coverage.exclusions=';
 /** Whether every changed line of a diff is the coverage line of the Sonar file. */
@@ -105,7 +105,7 @@ function driftFindings(repoRoot: string, targets: readonly RenderedTarget[], ind
     const target = targets.find(candidate => candidate.path === result.path) as RenderedTarget;
     if (result.status === 'ok') continue;
     const absent = index ? !index.has(result.path) : !fs.existsSync(path.join(repoRoot, result.path));
-    // A side's tsconfig.json (be/tsconfig.json, fe/tsconfig.json: the side's own root) is judged by flag (R22).
+    // A side's tsconfig.json (be/tsconfig.json, fe/tsconfig.json: the side's own root) is judged by flag (`ts-strict`).
     if (!absent && target.scope !== 'app' && result.path === `${target.scope}/${TS_STRICT_FILE}`) {
       const flags = tsStrictFindings(index?.get(result.path) ?? fs.readFileSync(path.join(repoRoot, result.path), 'utf8'), target.content, result.path);
       if (flags.length) {
@@ -139,7 +139,7 @@ function nestedLockFindings(repoRoot: string, targets: readonly RenderedTarget[]
   return nestedLockDrift(repoRoot, targets.map(target => target.path), index).map(item => ({ code: 'HFS_MANAGED_FILE_DRIFT', level: 'error', path: item.lock, message: `${item.lock} does not match ${item.dir}/package.json (${item.names.join(', ')}), so npm ci in ${item.dir}/ fails; run "${nestedLockFix(item.dir)}"` }));
 }
 
-/** R11: the quality gate the be side's stack declaration names is the one gate of the bundled knowledge/sonar-gate.yaml. */
+/** `sonar-config`: the quality gate the be side's stack declaration names is the one gate of the bundled knowledge/sonar-gate.yaml. */
 function sonarGateFindings(repoRoot: string, parseYaml: ParseYaml | undefined): ManagedFinding[] {
   const declared = readDeclaredSonarGate(repoRoot, { parseYaml });
   if (declared === null) return [];
@@ -149,8 +149,8 @@ function sonarGateFindings(repoRoot: string, parseYaml: ParseYaml | undefined): 
 }
 
 /**
- * R16: a file that defines an ESLint rule or a stylelint plugin by its content. The one lawful home of a project's own lint rule is its extension
- * folder: a file of ext/rules/eslint/ that ext/manifest.json declares is loaded by the canon factories (contexts/lane/lint/own-rules.yaml, R381) and is not judged here; the
+ * `tool-config-local`: a file that defines an ESLint rule or a stylelint plugin by its content. The one lawful home of a project's own lint rule is its extension
+ * folder: a file of ext/rules/eslint/ that ext/manifest.json declares is loaded by the canon factories (contexts/lane/lint/own-rules.yaml, `ext-invalid`) and is not judged here; the
  * same file undeclared, or a rule anywhere else, is a local rule.
  */
 function ruleFileFindings(repoRoot: string, tracked: readonly string[]): ManagedFinding[] {

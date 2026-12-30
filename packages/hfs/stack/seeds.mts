@@ -10,7 +10,7 @@
 // to the app command it names on stdin, never in argv, a file or a log; its receipt is written once the command succeeded. A `files` entry
 // is validated only: the harness has no object-storage client, so its upload stays the app's. Without `execute` the step reads the
 // receipts and prints what would apply. Before any entry, the gate of standard-gate.mts verifies each pinned seed-standard of the environment
-// once per pin (R434): a standard whose adapter output drifts from its committed layout is refused STACK_SEED_ADAPTER_DRIFT. Then the loader of
+// once per pin (`data-adapter-drift`): a standard whose adapter output drifts from its committed layout is refused STACK_SEED_ADAPTER_DRIFT. Then the loader of
 // standard-load.mts applies each verified pin through the app's seed doors (an upsert by natural key, one receipt per standard and commit, a
 // changed pin only with the set's `force: true`), still before any entry of the levels: a standard is how the environment is born.
 import crypto from 'node:crypto';
@@ -230,7 +230,7 @@ export async function seedStep(input: SeedStepInput): Promise<ActionResult> {
   if (planned.length === 0 && pins.length === 0 && extensions.length === 0) return { ok: true, lines: ['seed: no entry in .starcistacks/seeds or the level of the environment'], data: { applied: [], entries: 0 } };
   const receipts = receiptsOf(input);
   const applied: string[] = [];
-  // The standards first: a pin whose adapter output drifts refuses the step before any entry applies (R434).
+  // The standards first: a pin whose adapter output drifts refuses the step before any entry applies (`data-adapter-drift`).
   const gate = standardGate({ pins, receipts, execute: input.execute, verify: input.standards ?? pinnedStandardVerifier({ cache: standardCache() }) });
   const lines: string[] = [...gate.lines];
   if (input.execute) psqlTransaction(input.ctx, input.target, [...RECEIPTS_DDL.map((sql) => ({ sql })), ...gate.verified.map((pin) => ({ sql: pinReceiptSql(pin, input.env) }))], { code: 'STACK_SEED_RECEIPT' });

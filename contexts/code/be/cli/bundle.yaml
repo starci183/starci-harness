@@ -6,4 +6,4 @@ do:
 never:
   - a runtime `dependencies` entry
   - a tracked `bundle.mts` without the declaration
-held: [R397]
+held: [hfs/rule/be-door/be-cli-client]

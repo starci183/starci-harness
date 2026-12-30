@@ -1,4 +1,4 @@
-// R299: GitHub Actions expressions use only contexts available at their workflow key.
+// `workflow-context`: GitHub Actions expressions use only contexts available at their workflow key.
 import { parseWorkflow } from '../runtime-rules/workflow-source.mjs';
 import { found } from './read.mjs';
 import { appWorkflowFindings } from './app-workflow-findings.mjs';

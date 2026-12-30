@@ -11,5 +11,5 @@ rows:
     then: '`createQueryBuilder(Entity, "alias")` with named parameters; never a table name'
   - { when: "the file reads objects of `@starci/nivoos-sdk` with `.query({ where, sort, limit })`", then: "fine, that is no SQL" }
 why: One boundary for data can be parsed and checked for ownership, and nothing is ever glued into a statement.
-held: [ "no-raw-sql: R334", "no-interpolated-sql: R68" ]
+held: [ "no-raw-sql: `be-persistence-no-raw-sql`", "no-interpolated-sql: `be-sql-interpolated`" ]
 see: [ code/be/persistence/returning, code/be/persistence/world-sql ]

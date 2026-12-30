@@ -1,7 +1,7 @@
-// database-landed.mts - a migration already on the base branch (byte-identical at the merge-base) is landed: R213 keeps its text immutable while it is in
+// database-landed.mts - a migration already on the base branch (byte-identical at the merge-base) is landed: `db-migration-shape` keeps its text immutable while it is in
 // the tree, so its dynamic-DDL and key-shape findings can no longer be acted on in that file. They are reported as known items, never as blockers,
-// while the file stays unchanged; a changed landed file is DB_MIGRATION_SHAPE (R213), and a new file is judged in full.
-// A migration moved into its database's folder (R454: db/migrations/*.sql -> db/migrations/<name>/) keeps its landed identity: the file it
+// while the file stays unchanged; a changed landed file is DB_MIGRATION_SHAPE (`db-migration-shape`), and a new file is judged in full.
+// A migration moved into its database's folder (`db-databases-missing`: db/migrations/*.sql -> db/migrations/<name>/) keeps its landed identity: the file it
 // stands for at the merge-base is the same path, else the source git's rename detection pairs it with, else its pre-move path, and it is
 // landed only when its text equals that file's there. A new file, or a moved file whose text changed, has no such twin and is judged in full.
 import { mergeBase } from '../../api/git/merge-base.mjs';
@@ -16,7 +16,7 @@ type LandableFinding = { code: string; level: string; path?: string | undefined;
 
 /**
  * The codes a landed migration reports as known items: the dynamic DDL only a rewrite of the immutable file could clear, and the key shape of
- * R431, whose tables and foreign keys on the base are the backlog a new migration does not inherit (a later migration may still clear one).
+ * `db-primary-key-shape`, whose tables and foreign keys on the base are the backlog a new migration does not inherit (a later migration may still clear one).
  */
 export const LANDED_KNOWN_CODES: ReadonlySet<string> = new Set([DB_DYNAMIC_DDL, DB_PRIMARY_KEY_SHAPE, DB_FOREIGN_KEY_NAME, DB_FOREIGN_KEY_INDEX]);
 
@@ -36,7 +36,7 @@ const committedText = (git: Parsed, repoRoot: string, sha: string, file: string)
 };
 
 /**
- * The path a migration had before R454 moved it into its database's folder: `db/migrations/<name>/<rest>` -> `db/migrations/<rest>` (an archive file
+ * The path a migration had before `db-databases-missing` moved it into its database's folder: `db/migrations/<name>/<rest>` -> `db/migrations/<rest>` (an archive file
  * `db/migrations/<name>/archive/x.sql` -> `db/migrations/archive/x.sql`); null for a path that sits in no database folder.
  */
 export const preMovePath = (file: string): string | null => {
@@ -97,6 +97,6 @@ export function withLandedMigrationsKnown<T extends LandableFinding>(findings: r
   const landed = new Set(files.filter((file) => sameText(readText(repoRoot, file), twinText(file))));
   return findings.map((finding) => {
     if (!landable(finding) || !landed.has(finding.path)) return finding;
-    return { ...finding, level: 'info', landed: at.ref, message: `${String(finding.message ?? '')} (known: ${finding.path} is on ${at.ref} unchanged and immutable (R213), so it is reported, not blocking)` };
+    return { ...finding, level: 'info', landed: at.ref, message: `${String(finding.message ?? '')} (known: ${finding.path} is on ${at.ref} unchanged and immutable (\`db-migration-shape\`), so it is reported, not blocking)` };
   });
 }

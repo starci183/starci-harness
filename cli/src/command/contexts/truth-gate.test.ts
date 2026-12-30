@@ -28,7 +28,8 @@ const GREEN: Files = {
     "contexts/creative/about.yaml": "holds: how to make what is left free\ntype: creative\n",
     [CARD]: "ask: What belongs to Card in every family?\ndata:\n  title: Card\n  renderers: [SurfaceCard]\n  variants:\n    kind: { chosenBy: the app }\nheld: [starci-grammar/card-is-object]\n",
     [LAW]: "ask: Does a card cast a shadow?\nanswer: No.\ndata:\n  role: card\n  measure: { kind: style, select: .card, metric: shadow, op: '=', value: none }\n  owner: grammar/role/card\n",
-    [GAP]: "ask: Which gap parts two cards?\nanswer: \"The place decides, as `ui/structure/surface/depth:grid` says.\"\nrows:\n  - { when: in a grid, then: \"16\" }\nwhy: The eye groups by nearness.\nheld: [DNA-COMMON-CARD-FLAT, R12]\nsee: [grammar/role/card, ui/structure]\n",
+    "contexts/hfs/rule/delivery/e2e-in-automatic-gate.yaml": "ask: What runs automatically?\nanswer: The gate.\n",
+    [GAP]: "ask: Which gap parts two cards?\nanswer: \"The place decides, as `ui/structure/surface/depth:grid` says.\"\nrows:\n  - { when: in a grid, then: \"16\" }\nwhy: The eye groups by nearness.\nheld: [DNA-COMMON-CARD-FLAT, hfs/rule/delivery/e2e-in-automatic-gate]\nsee: [grammar/role/card, ui/structure]\n",
     "contexts/grammar/core/look/button.kind.yaml": `${LOOK}answer: A plain fill.\n`,
     "contexts/grammar/offset-pop/look/button.kind.yaml": `${LOOK}answer: A key on a wall.\n`,
     [DEPTH]: "ask: How deep may surfaces nest?\nrows:\n  - { row: grid, when: in a grid, then: one level }\n  - { when: anywhere else, then: two }\n",
@@ -58,7 +59,7 @@ const inTree = <T>(files: Files, use: (knowledge: string) => T): T => {
     }
 }
 
-const judged = (files: Files, verbs: readonly AnyVerb[] = [GATE]): TruthFinding[] => inTree(files, (knowledge) => judgeTruths(knowledge, readTruthTree(knowledge), { flows: readFlowTree(join(knowledge, "..")), verbs, isRule: (id) => id === "R12" }))
+const judged = (files: Files, verbs: readonly AnyVerb[] = [GATE]): TruthFinding[] => inTree(files, (knowledge) => judgeTruths(knowledge, readTruthTree(knowledge), { flows: readFlowTree(join(knowledge, "..")), verbs, isRule: (id) => id === "e2e-in-automatic-gate" }))
 
 /** The one finding a change of the green tree makes. */
 const only = (files: Files, kind: TruthFinding["kind"], file: string, says: RegExp, verbs?: readonly AnyVerb[]): void => {
@@ -73,6 +74,11 @@ const changed = (file: string, from: string, to: string): Files => {
     assert.ok(text.includes(from), from)
     return { [file]: text.replace(from, to) }
 }
+
+void test("a rule uses the same file names as other truths", () => {
+    const file = "contexts/hfs/rule/delivery/R999.yaml"
+    only({ [file]: "ask: What names a state?\nanswer: Its role.\n" }, "truth-form", file, /lower case/)
+})
 
 void test("a tree whose truths each answer one question, and whose names all lead somewhere, is green", () => {
     assert.deepEqual(judged({}), [])
@@ -145,7 +151,7 @@ void test("`see`, `held` and the paths in a text name what exists, and a law nam
     only(changed(GAP, "ui/structure]", "ui/gone]"), "truth-see", GAP, /see names ui\/gone/)
     only(changed(GAP, "depth:grid", "depth:shelf"), "truth-see", GAP, /names ui\/structure\/surface\/depth:shelf/)
     only(changed(GAP, "DNA-COMMON-CARD-FLAT,", "DNA-COMMON-GONE,"), "truth-see", GAP, /held names DNA-COMMON-GONE/)
-    only(changed(GAP, "R12", "R13"), "truth-see", GAP, /held names R13/)
+    only(changed(GAP, "hfs/rule/delivery/e2e-in-automatic-gate", "hfs/rule/delivery/absent"), "truth-see", GAP, /held names hfs\/rule\/delivery\/absent/)
     only(changed(LAW, "role: card", "role: icon-tile"), "truth-see", LAW, /names the role icon-tile/)
     assert.deepEqual(judged(changed(LAW, "role: card", "role: root")), [])
     only(changed(LAW, "owner: grammar/role/card", "owner: grammar/role/gone"), "truth-see", LAW, /names its owner grammar\/role\/gone/)

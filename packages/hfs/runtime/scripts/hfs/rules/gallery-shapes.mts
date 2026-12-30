@@ -1,4 +1,4 @@
-// gallery-shapes.mts - R395, the gallery by shape (contexts/media/shape/record.yaml): `shape.yaml`, beside a component of `fe/apps/<app>/src` or `fe/packages/<pkg>`, lists what
+// gallery-shapes.mts - `app-gallery-missing`, the gallery by shape (contexts/media/shape/record.yaml): `shape.yaml`, beside a component of `fe/apps/<app>/src` or `fe/packages/<pkg>`, lists what
 // the component is made of in each of its shapes, and `shape.json` beside it holds their data. Loading is the skeleton of a shape and a failed read is a mark on the page: neither
 // is a shape. The findings:
 //   HFS_APP_GALLERY_SHAPE_INVALID    a record or its data is not of its form, two shapes have the same parts, a path or shared data it names does not exist, its data lacks a

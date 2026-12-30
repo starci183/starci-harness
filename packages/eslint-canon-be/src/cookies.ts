@@ -1,5 +1,5 @@
 /**
- * The rule that holds the cookie half of the back-end transport law (catalog R141 `BE_COOKIE_ATTRIBUTES`).
+ * The rule that holds the cookie half of the back-end transport law (catalog `be-cookie-attributes` `BE_COOKIE_ATTRIBUTES`).
  *
  * No back-end door writes a cookie under the canon today (the session travels as a bearer or as the front end's own httpOnly
  * cookie), so this law is built ahead of the first one: a cookie a door writes through the response of Express or Fastify

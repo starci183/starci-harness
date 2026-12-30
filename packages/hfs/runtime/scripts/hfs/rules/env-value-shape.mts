@@ -1,4 +1,4 @@
-// env-value-shape.mts - R249 HFS_ENV_VALUE_SHAPE (OPS K6: `WORKER_MANAGE_AGENTS=1` for an `env.bool`
+// env-value-shape.mts - `env-value-shape` HFS_ENV_VALUE_SHAPE (OPS K6: `WORKER_MANAGE_AGENTS=1` for an `env.bool`
 // read): a stored environment value parses as the type its `EnvSource` reader declares. The reader shapes come from
 // the same static TypeScript walk as the env-key parity (collectEnvReads).
 //   - the finder judges the concrete values of `*.env.example` files: a value that is not a placeholder must parse;
@@ -67,7 +67,7 @@ function shapeViolations(reads: Parsed, map: Parsed) {
   return violations;
 }
 
-/** The findings of R249 over the `*.env.example` files of an app judged at its root scope. */
+/** The findings of `env-value-shape` over the `*.env.example` files of an app judged at its root scope. */
 export function envValueShapeFindings({ repoRoot, all = [], isRoot }: { repoRoot: string; all?: string[]; isRoot: boolean }) {
   if (!isRoot) return [];
   const examples = all.filter((file) => file.endsWith('.env.example'));

@@ -6,4 +6,4 @@ rows:
   - { when: a new event, then: free }
   - { when: anything that breaks, then: "a new event `<event>.v2` beside the old one, which stays until its consumers have moved" }
 why: Events already on their way and consumers released at another time cannot change in one commit.
-held: [ "contract-compat: R177" ]
+held: [ "contract-compat: `be-contract-breaking`" ]

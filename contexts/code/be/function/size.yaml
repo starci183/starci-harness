@@ -4,4 +4,4 @@ rows:
   - { when: parameters, then: "at most seven, a constructor that injects excepted; more become one named `<Name>Params` object" }
   - { when: a file, then: the budget of its slot; one that is over it never grows }
 why: A budget keeps every unit small enough to review.
-held: [ "function-line-budget: R291", "max-params: R235", "file-size-growth: R20" ]
+held: [ "function-line-budget: `function-budget`", "max-params: `scan-smell`", "file-size-growth: `size-growth`" ]

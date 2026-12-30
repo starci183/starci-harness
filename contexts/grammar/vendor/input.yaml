@@ -34,7 +34,7 @@ data:
         - { kind: style, target: "InputGroup.Root:shadow", reason: "CopyField focus-visible paints Grammar focus ring" }
         - kind: style
           target: "InputGroup.Input:block-size"
-          rule: R320
+          rule: fe-control-height
           reason: "a single-line field is as tall as an md control"
         - kind: style
           target: "InputGroup.Input:padding"

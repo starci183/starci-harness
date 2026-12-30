@@ -40,7 +40,7 @@ function pinFileFindings(repoRoot: string, file: string, profile: string, pins: 
   return findings;
 }
 
-/** The package.json files of `files` the pins judge: every one the app tracks, a docs site's aside (docs/<site>/, R452): a site is its own npm project, with its own lockfile and versions. */
+/** The package.json files of `files` the pins judge: every one the app tracks, a docs site's aside (docs/<site>/, `docs-site-undeclared`): a site is its own npm project, with its own lockfile and versions. */
 export const pinnedManifests = (files: readonly string[], profile: string, only?: ReadonlySet<string> | null): string[] =>
   files.filter((f) => (f === 'package.json' || (f.endsWith('/package.json') && (profile !== APP_SCOPE || siteOfPath(f) === null))) && (!only || only.has(f)));
 

@@ -7,5 +7,5 @@ rows:
     then: "`NatsJetStreamTransportAdapter`, with `nats` in `sides.be.backing` of `hfs.json`: each row is published once to its subject, and each consumer has a durable
       subscription of its own"
   - { when: a job, then: "never on the bus: it stays on BullMQ" }
-held: [ "infra-import-owner: R90", review ]
+held: [ "infra-import-owner: `be-infra-owner`", review ]
 see: [ code/be/background/app-kind, code/be/services/place, code/be/queues/producer ]

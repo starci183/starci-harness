@@ -1,5 +1,5 @@
 /**
- * The rule that holds `platform/ids` (catalog R142 `BE_AMBIENT_ID`).
+ * The rule that holds `platform/ids` (catalog `be-ambient-id` `BE_AMBIENT_ID`).
  *
  *   - `no-ambient-id` refuses every source of an identifier that does not come from the injected `Ids` port:
  *     `randomUUID` of `node:crypto` (a named import, a namespace or default import, or the global `crypto`), the

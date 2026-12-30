@@ -213,7 +213,7 @@ test('the units added to a scaffolded app pass the starci-fe canon and the core 
   assert.ok(skeletonPages.length >= 4, 'the skeleton has page owners');
   const frame = (await eslint.lintFiles(skeletonPages)).flatMap((result) => result.messages.filter((message) => message.ruleId === 'starci-grammar/route-page-is-one-page')
     .map((message) => `${path.relative(fe, result.filePath).split(path.sep).join('/')}:${message.line} ${message.message}`));
-  assert.deepEqual(frame, [], 'every skeleton page owner draws one Page (R325)');
+  assert.deepEqual(frame, [], 'every skeleton page owner draws one Page (`fe-route-page-outside-page`)');
 });
 
 test('add block with three shapes and one slot writes the pair, the shape inventory, the status owners and the stories; tsc is green', (t) => {

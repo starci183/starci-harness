@@ -1,4 +1,4 @@
-/** The rest contract option: hfs.json `contract`, the emitted OpenAPI document and its drift (R23), its shape (R396), its additive evolution (R177) and the GraphQL doors a rest back end refuses (R278). */
+/** The rest contract option: hfs.json `contract`, the emitted OpenAPI document and its drift (`contract-snapshot-drift`), its shape (`be-rest-operation-id`), its additive evolution (`be-contract-breaking`) and the GraphQL doors a rest back end refuses (`be-rest-door-evidence`). */
 // proves: BE_REST_OPERATION_ID
 // proves: BE_REST_OPERATION_ID
 import test from 'node:test';
@@ -78,14 +78,14 @@ test('hfs.json contract: graphql is the default, rest is declared by an api app 
   refused({ apps: [{ name: 'api', kind: 'api' }] }, { apps: [{ name: 'web', kind: 'next', contract: 'rest' }] });
 });
 
-test('starci app emit writes the OpenAPI document of a rest app from its controllers and head, and R23 judges it fresh, then stale', t => {
+test('starci app emit writes the OpenAPI document of a rest app from its controllers and head, and `contract-snapshot-drift` judges it fresh, then stale', t => {
   const { root, put } = restApp(t);
   const emitted = emitContracts({ repoRoot: root, declaration: REST });
   assert.deepEqual(emitted.written, ['contracts/api/openapi.json']);
   const doc: Json = JSON.parse(fs.readFileSync(path.join(root, 'contracts/api/openapi.json'), 'utf8'));
   assert.equal(doc.info.version, '1.0.0');
   assert.equal(doc.paths['/items'].get.operationId, 'items.list');
-  assert.deepEqual(restContractProblems(doc), [], 'the emitted document of the fixture app keeps every R396 law');
+  assert.deepEqual(restContractProblems(doc), [], 'the emitted document of the fixture app keeps every `be-rest-operation-id` law');
   const repo = { profile: 'be', apps: REST.apps } as Json;
   const files = ['contracts/api/openapi.json'];
   const fresh = contractEmitFindings({ repoRoot: root, files, repo, emit: emitContracts });
@@ -94,7 +94,7 @@ test('starci app emit writes the OpenAPI document of a rest app from its control
   put('apps/api/src/items.controller.ts', CONTROLLER.replace("'items.create'", "'items.add'"));
   const stale = contractEmitFindings({ repoRoot: root, files, repo, emit: emitContracts });
   assert.deepEqual(stale.findings.map((finding: Json) => [finding.code, finding.drift]), [['HFS_CONTRACT_SNAPSHOT_DRIFT', 'stale']]);
-  console.log(`fail fixture R23: ${stale.findings[0]?.message}`);
+  console.log(`fail fixture \`contract-snapshot-drift\`: ${stale.findings[0]?.message}`);
 });
 
 const OK: Json = {
@@ -126,7 +126,7 @@ const OK: Json = {
 };
 const clone = (): Json => structuredClone(OK);
 
-test('R396: a stable, typed, secured, paged document passes; each law fails on its own fixture', () => {
+test('`be-rest-operation-id`: a stable, typed, secured, paged document passes; each law fails on its own fixture', () => {
   assert.deepEqual(restContractProblems(OK), []);
   const cases: Array<[string, (doc: Json) => void]> = [
     ['BE_REST_OPERATION_ID', (doc) => { doc.paths['/items'].get.operationId = 'ItemsController_list'; }],
@@ -149,7 +149,7 @@ test('R396: a stable, typed, secured, paged document passes; each law fails on i
   }
 });
 
-test('R177: a REST contract changes additively against its pin, or raises the major of info.version', () => {
+test('`be-contract-breaking`: a REST contract changes additively against its pin, or raises the major of info.version', () => {
   assert.deepEqual(restBreakingChanges(OK, OK), []);
   const added = clone();
   added.paths['/items/{id}'] = { get: { operationId: 'items.read', responses: {} } };
@@ -174,7 +174,7 @@ test('R177: a REST contract changes additively against its pin, or raises the ma
   assert.deepEqual(restBreakingChanges(OK, broken), [], 'a major raise publishes the break');
 });
 
-test('restContractFindings reads the committed snapshot and pin of each rest app and refuses GraphQL doors in a rest back end (R278)', t => {
+test('restContractFindings reads the committed snapshot and pin of each rest app and refuses GraphQL doors in a rest back end (`be-rest-door-evidence`)', t => {
   const { root, put } = fixture(t, {});
   put('contracts/api/openapi.json', JSON.stringify(OK));
   const pinned = clone();
@@ -222,7 +222,7 @@ const answering = (content: Json): Json => {
   return doc;
 };
 
-test('R396: a 2xx answer is typed when each media type it declares is typed: JSON by a named schema, a file by the binary schema, an event stream as text', () => {
+test('`be-rest-operation-id`: a 2xx answer is typed when each media type it declares is typed: JSON by a named schema, a file by the binary schema, an event stream as text', () => {
   const typed: Json[] = [
     { 'image/png': { schema: BINARY } },
     { 'image/png': { schema: BINARY }, 'image/jpeg': { schema: BINARY } },
@@ -255,13 +255,13 @@ test('R396: a 2xx answer is typed when each media type it declares is typed: JSO
   }
 });
 
-test('R396: no door takes a multipart upload, so a multipart request body stays refused (R312)', () => {
+test('`be-rest-operation-id`: no door takes a multipart upload, so a multipart request body stays refused (`be-upload-buffered`)', () => {
   const doc = clone();
   doc.paths['/items'].post.requestBody = { content: { 'multipart/form-data': { schema: { type: 'object', properties: { file: BINARY } } } } };
   assert.deepEqual(restContractProblems(doc).map(([code]) => code), ['BE_REST_UNTYPED']);
 });
 
-test('R177: a media type a pinned 2xx answer declared is not removed', () => {
+test('`be-contract-breaking`: a media type a pinned 2xx answer declared is not removed', () => {
   const pinned = answering({ 'image/png': { schema: BINARY }, 'image/jpeg': { schema: BINARY } });
   assert.deepEqual(restBreakingChanges(pinned, answering({ 'image/png': { schema: BINARY }, 'image/jpeg': { schema: BINARY }, 'image/webp': { schema: BINARY } })), [], 'a new media type is additive');
   assert.deepEqual(restBreakingChanges(pinned, answering({ 'image/png': { schema: BINARY } })), ['POST /items 201 drops the media type image/jpeg']);

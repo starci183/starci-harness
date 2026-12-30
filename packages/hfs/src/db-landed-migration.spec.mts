@@ -1,4 +1,4 @@
-// A migration already on the base branch is immutable (R213), so its dynamic-DDL and key-shape findings are known items while it stays
+// A migration already on the base branch is immutable (`db-migration-shape`), so its dynamic-DDL and key-shape findings are known items while it stays
 // byte-identical there; a changed one, a new one and a repository without a base keep blocking.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
@@ -51,7 +51,7 @@ test('the dynamic DDL and the key shape of a landed migration are known items, t
   const judged: Array<(typeof findings)[number] & { landed?: string }> = withLandedMigrationsKnown(findings, { repoRoot: root });
   const known = judged.filter((finding) => finding.level === 'info');
   assert.equal(known.length, 2);
-  assert.ok(known.every((finding) => LANDED_KNOWN_CODES.has(finding.code) && finding.landed === 'main' && /known: .* is on main unchanged and immutable \(R213\)/u.test(finding.message)));
+  assert.ok(known.every((finding) => LANDED_KNOWN_CODES.has(finding.code) && finding.landed === 'main' && /known: .* is on main unchanged and immutable \(`db-migration-shape`\)/u.test(finding.message)));
   assert.deepEqual(judged.filter((finding) => finding.level === 'error').map((finding) => finding.code), ['DB_MIGRATION_SHAPE'], 'only the codes a rewrite would clear are known');
   assert.equal(gateVerdict(judged.filter((finding) => finding.level === 'error' && finding.code !== 'DB_MIGRATION_SHAPE')).pass, true);
 });

@@ -259,7 +259,7 @@ test(`STACKS_SERVICE_POLICY_MISSING/update@update, rollback and restart contract
   assert.ok(issuesFor(value, 'STACKS_SERVICE_POLICY_MISSING/update').length > 0);
 });
 
-test('R266 tracked finder uses renderedModel and returns standard findings', t => {
+test('`stacks-secret-not-external` tracked finder uses renderedModel and returns standard findings', t => {
   const value = fixture(t), renderedFile = '.starcistacks/prod/app/infra/swarm/rendered.json';
   value.manifest.environments['prod/app'].renderedModel = 'infra/swarm/rendered.json';
   value.write();
@@ -279,7 +279,7 @@ test('R266 tracked finder uses renderedModel and returns standard findings', t =
   assert.deepEqual(stacksSwarmFindings(finderContext(value)), []);
 });
 
-test('R266 tracked finder uses all files and runs at the app root only', t => {
+test('`stacks-secret-not-external` tracked finder uses all files and runs at the app root only', t => {
   const value = fixture(t);
   delete value.model.services.api.healthcheck;
   value.write();
@@ -291,7 +291,7 @@ test('R266 tracked finder uses all files and runs at the app root only', t => {
   assert.deepEqual(stacksSwarmFindings({ ...context, files: [DECLARATION] }), []);
 });
 
-test('R266 Caddy routes require a tracked config or matching docker-proxy labels', t => {
+test('`stacks-secret-not-external` Caddy routes require a tracked config or matching docker-proxy labels', t => {
   const value = fixture(t), ingress = value.model.services.ingress;
   ingress.image = pinned('caddy:2.10.2');
   value.manifest.components.ingress.image = ingress.image;
@@ -308,7 +308,7 @@ test('R266 Caddy routes require a tracked config or matching docker-proxy labels
   assert.deepEqual(issuesFor(value, 'STACKS_INGRESS_INVALID/host'), []);
 });
 
-test('R266 config reads reject secret paths, parent traversal and symlinks', t => {
+test('`stacks-secret-not-external` config reads reject secret paths, parent traversal and symlinks', t => {
   const value = fixture(t), ingress = value.model.services.ingress;
   ingress.image = pinned('caddy:2.10.2');
   delete value.model.services.api.deploy.labels;

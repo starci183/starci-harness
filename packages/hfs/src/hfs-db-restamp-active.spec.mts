@@ -127,7 +127,7 @@ test(`app db restamp: missing or invalid active stamps and malformed active name
       const refused = io(root);
       assert.equal(dbRestampMain(['--map', 'restamp.yaml', ...flags], refused.ports), 2, name);
       assert.ok(refused.err.join('').includes(`migration filenames break their chain rules:\n  ${MIGRATIONS_DIR}/${name}: `), name);
-      assert.match(refused.err.join(''), /\(R213\)\n$/);
+      assert.match(refused.err.join(''), /\(`db-migration-shape`\)\n$/);
       assert.deepEqual(refused.out, []);
       assert.deepEqual(refused.calls, []);
       assert.deepEqual(snapshot(root), before);

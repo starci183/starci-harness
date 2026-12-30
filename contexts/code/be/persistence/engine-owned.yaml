@@ -4,4 +4,4 @@ answer: "Those of an engine that `sides.be.engineOwned` of `hfs.json` declares, 
   `EntitySchema`s and typed views reach them, and the drift check compares them with the engine's manifest."
 rows:
   - { when: "another capability maps one with `@Entity`, or names one in SQL", then: refused }
-held: [ "schema-owner: R35", "sql-owner: R86", "db-drift: R333" ]
+held: [ "schema-owner: `be-schema-owner`", "sql-owner: `be-sql-table-owner`", "db-drift: `be-entity-schema-drift`" ]

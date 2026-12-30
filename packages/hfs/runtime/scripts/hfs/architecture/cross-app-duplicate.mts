@@ -14,7 +14,7 @@ interface AppFile {
 }
 
 /**
- * R21 `cross-app-duplicate` (FE_CROSS_APP_DUPLICATE): the slot manifest's `crossApp` law says apps never import each other and
+ * `duplicate-code` `cross-app-duplicate` (FE_CROSS_APP_DUPLICATE): the slot manifest's `crossApp` law says apps never import each other and
  * shared code is a `packages/<pkg>` slot. `HFS_DUPLICATE_CODE` sees blocks of a size inside the owner graph; this sees whole
  * files of any size, route-tree files included: two TypeScript files under different apps whose token-normalised content is
  * equal (comments and whitespace do not exist in the token sequence; identifiers and literals are kept) are one file copied

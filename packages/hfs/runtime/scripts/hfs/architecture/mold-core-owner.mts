@@ -5,12 +5,12 @@ import { isName, bare, aliasTarget, isRelativeSpecifier, originsAt, resolveRelat
 import { inCli, inTestWorld, mayHoldEntityManager } from './mold-core-data.mjs';
 
 /**
- * The molds of ownership: who may import a raw infrastructure library (R90), a sibling service app (R168), hold persistence in a
- * class of its own (R83), or carry the name of a test double in production source (R89).
+ * The molds of ownership: who may import a raw infrastructure library (`be-infra-owner`), a sibling service app (`be-service-isolation`), hold persistence in a
+ * class of its own (`be-unnamed-data-access`), or carry the name of a test double in production source (`be-source-form`).
  */
 const SLOT_OWNER = 'slot:';
 
-// -- R90: infra-import-owner -----------------------------------------------------------------------
+// -- `be-infra-owner`: infra-import-owner -----------------------------------------------------------------------
 
 /** The longest key of the table a specifier is, or is a subpath of; a `node:` builtin also by its bare name. */
 function keyOf(table: Readonly<Record<string, readonly string[]>>, specifier: string): string | null {
@@ -68,7 +68,7 @@ const infraImportOwner: Mold = {
   },
 };
 
-// -- R168: service-isolation -----------------------------------------------------------------------
+// -- `be-service-isolation`: service-isolation -----------------------------------------------------------------------
 
 const serviceIsolation: Mold = {
   id: 'service-isolation',
@@ -95,7 +95,7 @@ const serviceIsolation: Mold = {
   },
 };
 
-// -- R83: no-repository-class ----------------------------------------------------------------------
+// -- `be-unnamed-data-access`: no-repository-class ----------------------------------------------------------------------
 
 const PERSISTENCE_TYPES: ReadonlySet<string> = new Set(['EntityManager', 'Repository', 'TreeRepository', 'MongoRepository', 'DataSource', 'QueryRunner']);
 
@@ -152,7 +152,7 @@ const noRepositoryClass: Mold = {
   },
 };
 
-// -- R89: no-test-double-in-source -----------------------------------------------------------------
+// -- `be-source-form`: no-test-double-in-source -----------------------------------------------------------------
 
 const DOUBLE_WORDS: ReadonlySet<string> = new Set(['mock', 'fake', 'stub']);
 const doubleWordOf = (name: string): string | null =>

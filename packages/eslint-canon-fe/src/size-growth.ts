@@ -1,5 +1,5 @@
 /**
- * The rule that holds the file size budget (HFS R20 `HFS_SIZE_GROWTH`, the file-level half).
+ * The rule that holds the file size budget (HFS `size-growth` `HFS_SIZE_GROWTH`, the file-level half).
  *
  * A source file has a hard-growth budget of `fileLines.soft` lines while `fileLines.hardGrowth` holds
  * (`ruleParams.fe.fileLines` of the slot manifest, read through the slot view `hfsOf(context).ruleParams`). `file-size-growth` is the ratchet and

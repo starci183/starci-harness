@@ -1,5 +1,5 @@
 /**
- * Twin tests for the surface nesting law (R340): a `SurfaceCard` never stands inside another surface.
+ * Twin tests for the surface nesting law (`fe-raised-surface-in-surface`): a `SurfaceCard` never stands inside another surface.
  *
  *   node --test src/surface-depth.spec.ts
  */
@@ -18,7 +18,7 @@ test("the law publishes one rule and it is an error", () => {
   assert.deepEqual(recommended, { "starci-grammar/no-raised-surface-in-surface": "error" })
 })
 
-test("R340: a card never stands inside another card; a white surface hosts cards", () => {
+test("`fe-raised-surface-in-surface`: a card never stands inside another card; a white surface hosts cards", () => {
   slotTester().run("no-raised-surface-in-surface", noRaisedSurfaceInSurface, {
     valid: [
       // a card at the top

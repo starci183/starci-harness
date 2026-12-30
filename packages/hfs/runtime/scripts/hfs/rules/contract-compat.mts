@@ -1,4 +1,4 @@
-// contract-compat.mts - event contracts evolve only additively (BE_CONTRACT_BREAKING, R177).
+// contract-compat.mts - event contracts evolve only additively (BE_CONTRACT_BREAKING, `be-contract-breaking`).
 //
 // A service publishes its events in `be/contracts/<service>/events.json` (the vendored snapshot hfs emits from the service's event table).
 // The previous published contract is pinned beside it as `be/contracts/<service>/events.pin.json` (the same format, copied when a contract is
@@ -73,7 +73,7 @@ export function breakingChanges(pinned: Parsed, current: Parsed) {
   return problems;
 }
 
-/** R177: the findings of every service whose contract is pinned. `files` are the repository-relative tracked paths. */
+/** `be-contract-breaking`: the findings of every service whose contract is pinned. `files` are the repository-relative tracked paths. */
 export function contractCompatFindings({ repoRoot, files }: { repoRoot: string; files: string[] }) {
   const findings = [];
   for (const rel of [...files].sort(byCodeUnit)) {

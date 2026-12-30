@@ -16,7 +16,7 @@ rows:
     not: { TagGroup: "chips select nothing", CheckboxGroup: "one state at a time needs no boxes" }
     see: tabs.choose.placement
     story: navigation-data-phone-fixes-0-48-0--filter-tabs-scroll
-    check: R353 (no selection on `TagGroup`)
+    check: hfs/rule/fe-ui/fe-tag-group-selection (no selection on `TagGroup`)
   - row: switch
     when: one thing is shown another way (a period, a unit, a format), or a settings row holds a value of two to four short names
     use: Tabs

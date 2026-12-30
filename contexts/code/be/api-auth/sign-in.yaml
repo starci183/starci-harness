@@ -7,5 +7,5 @@ rows:
   - { when: a person signs every other device out, then: "`IdentitySignInService.endOthers`" }
   - { when: what the app writes, then: the settings it parses and the providers it lists }
 why: A new app signs in without a line of authentication written by hand.
-held: [ "infra-import-owner: R328", "managed-file-drift: R05" ]
+held: [ "infra-import-owner: `be-auth-passport-owner`", "managed-file-drift: `managed-file-drift`" ]
 see: [ code/be/api-auth/account-tables, code/be/api-auth/token ]

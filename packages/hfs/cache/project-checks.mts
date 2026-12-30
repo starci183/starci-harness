@@ -1,4 +1,4 @@
-// project-checks.mts - the `checks` step of `starci app check` (R402, contexts/lane/lint/own-rule-engine.yaml): the project checks the project's extension manifest declares
+// project-checks.mts - the `checks` step of `starci app check` (`project-check-failed`, contexts/lane/lint/own-rule-engine.yaml): the project checks the project's extension manifest declares
 // (`ext/manifest.json` `checks`, each { id, run, why } with `run` the program path), which the step runs with the Node that runs the
 // check, from the app root, through the heavy governor (a `build` child of the step's parity port), one after another in declaration order. A check
 // is green when it exits 0 and red otherwise: its finding HFS_PROJECT_CHECK_FAILED names the check, its file, its exit and the last lines it
@@ -6,7 +6,7 @@
 // selects hfs, never reused. A check that DECLARES what it reads (`reads`: tracked files or folders; `refs`: git revisions `<ref>:<path>` whose object it compares the tree with) is scoped: its verdict
 // is a record of check/build (cache/check-verdicts.mts) keyed on the content of those tracked paths, the objects the refs name, its own file, the Node major and what its run read besides (the
 // packages it loaded, its helpers: cache/recorded-reads.mts; the harness version and the whole lockfile when the run could not be followed), and an unchanged key reuses it (a check whose
-// verdict hangs on the network, the clock or the environment must not declare reads). The shape of the declaration is judged with the rest of the manifest (scripts/lib/project-ext.mts, R381).
+// verdict hangs on the network, the clock or the environment must not declare reads). The shape of the declaration is judged with the rest of the manifest (scripts/lib/project-ext.mts, `ext-invalid`).
 import fs from 'node:fs';
 import path from 'node:path';
 import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
@@ -31,7 +31,7 @@ export type ProjectCheck = ExtCheck;
 /** The step of a project check's verdict in the records of check/build. */
 export const PROJECT_CHECK_STEP = 'project-check';
 
-/** The checks ext/manifest.json `checks` declares at `repoRoot`, in order; none when it declares none or cannot be read (R381 judges the manifest's shape). */
+/** The checks ext/manifest.json `checks` declares at `repoRoot`, in order; none when it declares none or cannot be read (`ext-invalid` judges the manifest's shape). */
 export function declaredChecks(repoRoot: string): ProjectCheck[] {
   let declaration: { checks?: unknown; schema?: unknown; api?: unknown } | null;
   try { declaration = JSON.parse(fs.readFileSync(path.join(repoRoot, PROJECT_EXT_MANIFEST), 'utf8')) as typeof declaration; } catch { return []; }

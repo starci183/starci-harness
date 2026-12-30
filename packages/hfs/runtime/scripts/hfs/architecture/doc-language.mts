@@ -8,7 +8,7 @@ import { documentLanguageHits, isDocument, isLocalizedDataFile } from '../../lib
 import { byCodeUnit } from '../../lib/list.mjs';
 
 /**
- * R96 `doc-language` (HFS_DOC_NOT_ENGLISH). Every Markdown and YAML document under knowledge/, docs/, src/ and apps/ is English:
+ * `doc-not-english` `doc-language` (HFS_DOC_NOT_ENGLISH). Every Markdown and YAML document under knowledge/, docs/, src/ and apps/ is English:
  * prose, patterns and examples alike, and a code fence inside Markdown counts because an example is read exactly like the
  * prose around it. Detection is structural on characters (scripts/lib/language.mts), never a word list.
  *

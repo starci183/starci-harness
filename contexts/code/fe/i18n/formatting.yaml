@@ -14,4 +14,4 @@ rows:
   - { when: "money and decimals", then: "decimal.js in `modules/utils`, never float math; shown with the next-intl formatter with the currency" }
 never: [a display clock of a unit, "`toLocaleString`, `Intl.*` or `toFixed` to show a value"]
 why: Arithmetic and display each have one owner, and live time has one ticker across the page.
-held: ["use-intl-formatter: R59", "no-app-relative-clock: R65"]
+held: ["use-intl-formatter: `fe-i18n-placement`", "no-app-relative-clock: `fe-size-and-state-budget`"]

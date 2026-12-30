@@ -1,6 +1,6 @@
 /**
- * The rules that hold HFS configuration and secrets (catalog R43 `BE_CONFIG_OWNER`, R44 `BE_SECRET_DEFAULT`,
- * and the secret-comparison half of R41 `BE_DEFAULT_DENY`).
+ * The rules that hold HFS configuration and secrets (catalog `be-config-owner` `BE_CONFIG_OWNER`, `be-secret-default` `BE_SECRET_DEFAULT`,
+ * and the secret-comparison half of `be-default-deny` `BE_DEFAULT_DENY`).
  *
  *   - `config-parsed-in-main` keeps the parsing of configuration in `main.ts` or `<app>.env.ts`: a call of a function exported by a
  *     `<capability>.config.ts` (or of a function returning a `<capability>.options.ts` type, at module scope) is refused
@@ -189,7 +189,7 @@ const NOT_A_CREDENTIAL_QUALIFIERS = new Set(["fencing", "idempotency", "cursor",
 /**
  * Whether a value's own name says it IS a credential: its last word is one (`password`, `accessToken`, `clientSecret`,
  * `signingKey`), unless the name is an UPPER_SNAKE constant naming a key or a counter or cursor qualifies it. Shared by the
- * comparison rule here and the error rule of R71.
+ * comparison rule here and the error rule of `be-log-secret`.
  */
 export const isCredentialName = (name: string) => {
     // an UPPER_SNAKE name is a constant naming a key, not the value it names

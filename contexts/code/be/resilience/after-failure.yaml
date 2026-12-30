@@ -5,7 +5,7 @@ rows:
   - { when: an event consumer, then: "the event is delivered again after a pause, and set aside after its last try: `code/be/event-bus/failure`" }
   - { when: the failure is transient and starts are left, then: it goes back to the queue and runs again on its ladder }
   - { when: "any other failure, or no start left", then: a dead letter }
-held: [ "flow-failure: R377" ]
+held: [ "flow-failure: `be-flow-failure-swallowed`" ]
 see:
   [
     code/be/jobs/dead-letter,

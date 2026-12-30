@@ -1,6 +1,6 @@
 // proves: HFS_PROJECT_CHECK_FAILED
 // proves: HFS_PROJECT_CHECK_FAILED
-// R402 and contexts/lane/lint/own-rule-engine.yaml (cache/project-checks.mts, scripts/lib/project-ext.mts): the project checks the project's
+// `project-check-failed` and contexts/lane/lint/own-rule-engine.yaml (cache/project-checks.mts, scripts/lib/project-ext.mts): the project checks the project's
 // ext/manifest.json `checks` declares run as the `checks` step of `starci app check`, green on exit 0 and HFS_PROJECT_CHECK_FAILED with the exit and
 // the output otherwise; the declaration's shape.
 import test from 'node:test';
@@ -92,7 +92,7 @@ test('an app that declares no check runs none and says so in one line; the check
   const { run, asked } = recordingRun();
   assert.deepEqual(await runProjectChecks({ repoRoot: root, run, env: process.env }), { findings: [], lines: ['  project checks: none declared (ext/manifest.json checks)'] });
   assert.deepEqual(asked, []);
-  assert.deepEqual(declaredChecks(appWith(t, { 'hfs.json': JSON.stringify(DECLARATION), 'ext/manifest.json': '{' })), [], 'an unreadable manifest is the extension check\'s (R381), not this step\'s');
+  assert.deepEqual(declaredChecks(appWith(t, { 'hfs.json': JSON.stringify(DECLARATION), 'ext/manifest.json': '{' })), [], 'an unreadable manifest is the extension check\'s (`ext-invalid`), not this step\'s');
   const step = CHECK_GRAPH.find((spec) => spec.id === 'checks');
   assert.ok(step?.after.includes('prepare') && step.after.includes('lint'), 'project checks use generated inputs and the lint report');
   assert.match(step?.cache ?? '', /^none \(never cached/u);
@@ -113,7 +113,7 @@ test('the manifest checks is a non-empty list of {id, run, why}: a unique kebab-
   assert.ok(inDeclaration.some((problem) => /unknown key checks: a project adds its own laws and checks in its ext\/ folder/u.test(problem)), JSON.stringify(inDeclaration));
 });
 
-test('R402 refuses duplicate ids across program roots and never launches a rule or an invalid check', async (t) => {
+test('`project-check-failed` refuses duplicate ids across program roots and never launches a rule or an invalid check', async (t) => {
   const program = { id: 'shape', run: 'ext/rules/project/shape.mts', why: 'shape' };
   for (const checks of [[program, { ...program, run: 'ext/checks/shape.mts' }], [{ ...program, run: 'ext/rules/hfs/shape.mts' }], [{ ...program, id: 'other' }]]) {
     const repoRoot = appWith(t, { 'ext/manifest.json': manifestOf(checks), [program.run]: '', 'ext/checks/shape.mts': '' });
@@ -124,7 +124,7 @@ test('R402 refuses duplicate ids across program roots and never launches a rule 
   }
 });
 
-test('R402 keys reuse on the program, tracked inputs and blocking package coverage, and clears stale records', async (t) => {
+test('`project-check-failed` keys reuse on the program, tracked inputs and blocking package coverage, and clears stale records', async (t) => {
   const program = 'ext/rules/project/shape.mts';
   const check = { id: 'shape', run: program, why: 'shape', reads: ['data'] };
   const files = { 'ext/manifest.json': manifestOf([check]), [program]: 'original', 'data/one': 'x' };

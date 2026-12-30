@@ -18,7 +18,7 @@ const good = (fixture: ProjectFixture, files: Readonly<Record<string, string>>, 
 }
 const bad = (fixture: ProjectFixture, files: Readonly<Record<string, string>>, rel: string, message: RegExp): RuleTester.InvalidTestCase => ({ ...good(fixture, files, rel), errors: [{ message, line: 1 }] })
 
-test(`R26 backend tier direction accepts downward edges and rejects upward edges`, (t) => {
+test(`\`be-tier-direction\` backend tier direction accepts downward edges and rejects upward edges`, (t) => {
       const files = {
           "src/features/api/orders/index.ts": "import { config } from '../../../modules/platform/config';\nexport const orders = config;\n",
           "src/modules/domain/orders/index.ts": "import { orders } from '../../../features/api/orders';\nexport const domain = orders;\n",
@@ -32,7 +32,7 @@ test(`R26 backend tier direction accepts downward edges and rejects upward edges
       })
   })
 
-  test(`R26 frontend tier direction accepts downward edges and rejects upward edges`, (t) => {
+  test(`\`be-tier-direction\` frontend tier direction accepts downward edges and rejects upward edges`, (t) => {
       const files = {
           "apps/web/src/features/pages/home/index.tsx": "import { config } from '../../../modules/config';\nexport const Home = config;\n",
           "apps/web/src/modules/catalog/index.ts": "import { useCart } from '../../hooks/cart';\nexport const catalog = useCart;\n",
@@ -48,7 +48,7 @@ test(`R26 backend tier direction accepts downward edges and rejects upward edges
   })
 
   for (const profile of ["be", "fe"] as const) {
-      test(`R26 ${profile} packages accept internal imports and reject type-only app imports`, (t) => {
+      test(`\`be-tier-direction\` ${profile} packages accept internal imports and reject type-only app imports`, (t) => {
           const files = {
               "../package.json": JSON.stringify({ private: true, workspaces: [profile + "/packages/*"] }),
               "tsconfig.json": JSON.stringify({
@@ -71,7 +71,7 @@ test(`R26 backend tier direction accepts downward edges and rejects upward edges
           })
       })
 
-      test(`R27 ${profile} owners accept acyclic chains and reject type-only cycles`, (t) => {
+      test(`\`arch-owner-cycle\` ${profile} owners accept acyclic chains and reject type-only cycles`, (t) => {
           let base = "src/modules/domain/"
           if (profile === "fe") base = "apps/web/src/modules/"
           const files = {
@@ -90,7 +90,7 @@ test(`R26 backend tier direction accepts downward edges and rejects upward edges
       })
   }
 
-  test(`R28 features accept domain dependencies and reject runtime and type-only feature imports`, (t) => {
+  test(`\`be-feature-imports-feature\` features accept domain dependencies and reject runtime and type-only feature imports`, (t) => {
       const files = {
           "src/features/api/a/index.ts": "import { b } from '../b';\nexport const a = b;\n",
           "src/features/api/b/index.ts": "export const b = 1;\n",

@@ -19,5 +19,5 @@ data: |
       }
   }
 why: A crawler and a chat preview run no JavaScript, and a guest read never lets one reader's data into a shared picture.
-held: ["operations-only-in-swr-hooks: R285", "hooks-folder-holds-hooks-only: R56",
+held: ["operations-only-in-swr-hooks: `fe-swr-outside-family`", "hooks-folder-holds-hooks-only: `fe-hooks-are-hooks`",
   "`lint` refuses a `throw` that leaves the file", "review: that a failed read inside the operation is caught"]

@@ -7,5 +7,5 @@ rows:
   - { when: a flat prop or local handler a reader triggers, then: "`onX`, never `handleX`" }
   - { when: a boolean field, then: "starts with `is` or `has`" }
 why: A predictable vocabulary lets a reader find the part they need, and `onX` keeps one name from declaration to call site.
-held: ["base-props-atom: R92", "handler-on-prefix: R91", "review: the `is`/`has` prefix"]
+held: ["base-props-atom: `fe-component-api`", "handler-on-prefix: `fe-source-form`", "review: the `is`/`has` prefix"]
 see: [code/fe/function/split-unit]

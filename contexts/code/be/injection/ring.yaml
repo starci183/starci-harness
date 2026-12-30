@@ -8,5 +8,5 @@ rows:
   - when: the usual shape
     then: "a consumer injects the token of a port, the token is `useExisting: B`, and `B` injects the consumer"
 why: Nest names a ring of two; on a ring of three every member waits, and the app hangs at boot without a line.
-held: [ "di-ring: R401, the wiring check names each ring with its files" ]
+held: [ "di-ring: `be-di-ring`, the wiring check names each ring with its files" ]
 see: [ code/be/test/wiring ]

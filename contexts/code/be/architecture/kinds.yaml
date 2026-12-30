@@ -6,5 +6,5 @@ rows:
   - { when: the pattern `event-bus` is declared, then: an event through `@starci/bus` }
 why: An import would run the callee in the process and the transaction of the caller; what is handed over durably can be tried again and seen, and the
   kinds scale apart.
-held: [ "kind-isolation: R156", "feature-imports-feature: R28" ]
+held: [ "kind-isolation: `be-kind-isolation`", "feature-imports-feature: `be-feature-imports-feature`" ]
 see: [ code/be/domain/now-or-later, code/be/background/app-kind ]

@@ -14,5 +14,5 @@ data: |
       }
   }
 why: One template gives every operation the same failure log, and a decision outside the feature is one a service spec reaches.
-held: [ "handler-overrides-process: R87", "handler-is-thin: R87", "explicit-handler-return-type: R75", "feature-thin: R203" ]
+held: [ "handler-overrides-process: `be-cqrs-shape`", "handler-is-thin: `be-cqrs-shape`", "explicit-handler-return-type: `be-return-type`", "feature-thin: `be-feature-thin`" ]
 see: [ code/be/api/scenario, code/be/error/log ]

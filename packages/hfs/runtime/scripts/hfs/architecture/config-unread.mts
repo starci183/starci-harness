@@ -1,7 +1,7 @@
 import type { ArchitectureViolation, CheckInput } from './hfs-graph.mjs';
 
 /**
- * R24 `arch-config-unread` (HFS_ARCH_CONFIG_UNREAD). The machine reads `hfs.json`; a declaration that yields no analysed
+ * `arch-config-unread` `arch-config-unread` (HFS_ARCH_CONFIG_UNREAD). The machine reads `hfs.json`; a declaration that yields no analysed
  * file is a machine that judged nothing, and that is red: a repository whose declaration and tsconfig load but whose
  * program holds no production source file.
  */

@@ -106,7 +106,7 @@ test(`STACKS_INGRESS_INVALID/second@unlisted rendered ingress and second declare
   assert.ok(issuesFor(value, 'STACKS_INGRESS_INVALID/unknown').length > 0);
 });
 
-test('R275: non-Swarm development environment retains its existing contract', () => {
+test('`stacks-ingress-invalid`: non-Swarm development environment retains its existing contract', () => {
   const value = fixture();
   value.spec.runtime = 'docker-compose';
   delete value.spec.ingress;
@@ -151,7 +151,7 @@ for (const { code, violate } of finderMutations) {
   });
 }
 
-test('R275 HFS finder reads the tracked model and returns standard findings', () => {
+test('`stacks-ingress-invalid` HFS finder reads the tracked model and returns standard findings', () => {
   const value = fixture();
   delete value.spec.ingress;
   trackedFixture(value, context => {
@@ -165,7 +165,7 @@ test('R275 HFS finder reads the tracked model and returns standard findings', ()
   });
 });
 
-test('R275 HFS finder leaves unavailable rendered model evidence to R267', () => {
+test('`stacks-ingress-invalid` HFS finder leaves unavailable rendered model evidence to `stacks-release-undeclared`', () => {
   trackedFixture(fixture(), context => {
     context.files = [DECLARATION];
     assert.deepEqual(stacksIngressFindings(context), []);

@@ -8,4 +8,4 @@ rows:
   - { when: the app itself, then: "it puts no `compression()` of Express in front of a stream" }
   - { when: the ingress, then: "neither compresses nor buffers the stream, and speaks HTTP/2 to the browser, which opens at most six HTTP/1.1 connections to one origin" }
 why: A proxy cuts a quiet stream, and a buffered one delivers nothing.
-held: [ "realtime-shape: R184", "review: the settings of the ingress, `compression()`" ]
+held: [ "realtime-shape: `be-realtime-shape`", "review: the settings of the ingress, `compression()`" ]

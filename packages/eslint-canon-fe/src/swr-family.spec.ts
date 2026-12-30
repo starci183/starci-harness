@@ -24,7 +24,7 @@ const tester: CanonRuleTester = canonTester(new RuleTester({
   settings: { starci: { hfs: fixtureHfs(WEB_FE_DECLARATION) } },
 }))
 
-test(`R285 FE_OP_OUTSIDE_SWR_HOOK: only wrappers consume operations`, () => {
+test(`\`fe-swr-outside-family\` FE_OP_OUTSIDE_SWR_HOOK: only wrappers consume operations`, () => {
   assert.doesNotThrow(() => tester.run("operations-only-in-swr-hooks", operationsOnlyInSwrHooks, {
     valid: [
       { filename: WRAPPER, code: `import useSWR from "swr"; import { queryOrders } from "${OP}"; export const useQueryOrdersSwr = () => useSWR("orders", queryOrders)` },
@@ -65,7 +65,7 @@ test(`R285 FE_OP_OUTSIDE_SWR_HOOK: only wrappers consume operations`, () => {
   }))
 })
 
-test("R285: bare workspace API imports use declared package identity", (t) => {
+test("`fe-swr-outside-family`: bare workspace API imports use declared package identity", (t) => {
   const temporaryRoot = resolve(tmpdir())
   const root = mkdtempSync(join(temporaryRoot, "starci-a14-api-"))
   const withinTemporaryRoot = relative(temporaryRoot, resolve(root))
@@ -97,7 +97,7 @@ const GRAPHQL_STREAM_OP = "@/modules/api/graphql/subscriptions/subscription-orde
 const subscribeHook = (operation: string, name: string, call: string): string =>
   `import useSWRSubscription from "swr/subscription"; import { ${name} } from "${operation}"; export const useSubscribeOrderStatusSwr = () => useSWRSubscription("order", (key, { next }) => { ${call}; return () => undefined })`
 
-test(`R285 FE_SUBSCRIPTION_NO_SNAPSHOT: a subscription hook revalidates its snapshot when the stream opens`, () => {
+test(`\`fe-swr-outside-family\` FE_SUBSCRIPTION_NO_SNAPSHOT: a subscription hook revalidates its snapshot when the stream opens`, () => {
   assert.doesNotThrow(() => tester.run("subscription-refetches-snapshot", subscriptionRefetchesSnapshot, {
     valid: [
       { filename: SUBSCRIPTION, code: subscribeHook(STREAM_OP, "streamOrderStatus", "void streamOrderStatus({ onOpen: () => void mutate(\"order\"), onPush: (push) => next(null, push) })") },
@@ -118,7 +118,7 @@ const ns = (call: string): string =>
   `import useSWRSubscription from "swr/subscription"; import * as ops from "${STREAM_OP}"; export const useSubscribeOrderStatusSwr = () => useSWRSubscription("order", (key, { next }) => { ${call}; return () => undefined })`
 const READER = "@/modules/api/sse/clients/read-event-stream"
 
-test(`R285 FE_SUBSCRIPTION_NO_SNAPSHOT: namespaces, aliases, a mutate in onOpen and the stream reader`, () => {
+test(`\`fe-swr-outside-family\` FE_SUBSCRIPTION_NO_SNAPSHOT: namespaces, aliases, a mutate in onOpen and the stream reader`, () => {
   assert.doesNotThrow(() => tester.run("subscription-refetches-snapshot", subscriptionRefetchesSnapshot, {
     valid: [
       { filename: SUBSCRIPTION, code: ns('void ops.streamOrderStatus({ onOpen: () => void mutate("order") })') },
@@ -138,7 +138,7 @@ test(`R285 FE_SUBSCRIPTION_NO_SNAPSHOT: namespaces, aliases, a mutate in onOpen 
   }))
 })
 
-test(`R285 FE_OP_OUTSIDE_SWR_HOOK: only a stream operation imports the stream reader, even inside a fetcher`, () => {
+test(`\`fe-swr-outside-family\` FE_OP_OUTSIDE_SWR_HOOK: only a stream operation imports the stream reader, even inside a fetcher`, () => {
   assert.doesNotThrow(() => tester.run("operations-only-in-swr-hooks", operationsOnlyInSwrHooks, {
     valid: [],
     invalid: [
@@ -148,7 +148,7 @@ test(`R285 FE_OP_OUTSIDE_SWR_HOOK: only a stream operation imports the stream re
   }))
 })
 
-test("R285: append-only plugin registration preserves every new enforcer and owner", async () => {
+test("`fe-swr-outside-family`: append-only plugin registration preserves every new enforcer and owner", async () => {
   const plugin = await import("./index.ts")
   for (const [name, rule] of Object.entries(rules)) {
     assert.equal(plugin.rules[name], rule)
@@ -158,7 +158,7 @@ test("R285: append-only plugin registration preserves every new enforcer and own
   }
 })
 
-test("R285: values generated from the contract's input bounds are data, not operations", (t) => {
+test("`fe-swr-outside-family`: values generated from the contract's input bounds are data, not operations", (t) => {
   const temporaryRoot = resolve(tmpdir())
   const root = mkdtempSync(join(temporaryRoot, "starci-bounds-api-"))
   t.after(() => rmSync(root, { recursive: true, force: true }))
@@ -210,7 +210,7 @@ const reading = (body: string, head = MARK + READ): string => `${head}export con
 const GUEST_READ = "try { const { data } = await queryOrders({ request: { slug }, isAnonymous: true, signal: AbortSignal.timeout(5000) }); return data?.order.name } catch { return undefined }"
 const refused = (code: string, ...messageIds: string[]) => ({ filename: READER_FILE, code, errors: messageIds.map((messageId) => ({ messageId })) })
 
-test("R285 FE_OP_OUTSIDE_SWR_HOOK: a server reader is marked for the server, holds no hook and reads queries as a guest", () => {
+test("`fe-swr-outside-family` FE_OP_OUTSIDE_SWR_HOOK: a server reader is marked for the server, holds no hook and reads queries as a guest", () => {
   assert.doesNotThrow(() => tester.run("operations-only-in-swr-hooks", operationsOnlyInSwrHooks, {
     valid: [
       { filename: READER_FILE, code: reading(GUEST_READ) },
@@ -259,7 +259,7 @@ test("R285 FE_OP_OUTSIDE_SWR_HOOK: a server reader is marked for the server, hol
   }))
 })
 
-test("R285 FE_OP_OUTSIDE_SWR_HOOK: only what makes the head or the preview image of a page imports a server reader", () => {
+test("`fe-swr-outside-family` FE_OP_OUTSIDE_SWR_HOOK: only what makes the head or the preview image of a page imports a server reader", () => {
   const importing = `import { readOrderHead } from "${READER_SOURCE}"; `
   const metadata = "export const orderMetadata = async (slug) => ({ title: await readOrderHead(slug) }); "
   const page = "export const OrderPage = () => null"

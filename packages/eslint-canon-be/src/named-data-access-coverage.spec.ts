@@ -1,4 +1,4 @@
-/** R83 proves every shipped data-access enforcer. */
+/** `be-unnamed-data-access` proves every shipped data-access enforcer. */
 // proves: BE_UNNAMED_DATA_ACCESS
 // proves: BE_UNNAMED_DATA_ACCESS
 import test from "node:test"
@@ -12,7 +12,7 @@ const ENTITY = at("src/modules/domain/order/persistence/entities/order.entity.ts
 const TYPEORM = 'import { EntityManager, DataSource, Repository } from "typeorm"; declare class OrderEntity {};\n'
 const NAMED_MANAGER = TYPEORM + "class Service { constructor(@InjectEntityManagerOf('core') private readonly entityManager: EntityManager) {} }"
 
-test(`R83 accepts direct named data access and rejects every forbidden alternative`, () => {
+test(`\`be-unnamed-data-access\` accepts direct named data access and rejects every forbidden alternative`, () => {
       const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
       ruleTester({ root: TYPED_ROOT, hfs }).run("named-entity-manager-only", namedEntityManagerOnly, {
           valid: [{ filename: HANDLER, code: NAMED_MANAGER }],

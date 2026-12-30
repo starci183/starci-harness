@@ -135,7 +135,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "no-unresolved-token-class": noUnresolvedTokenClass,
 }
 
-defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/R61.yaml")
+defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-style-token-only.yaml")
 
 /** Every family scale rule is mandatory. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

@@ -4,7 +4,7 @@
 // proves: HFS_STATICS_KEY
 // proves: HFS_STATICS_FILE_SIZE
 // proves: HFS_STATICS_FILE_SIZE
-// R438: the shape of statics/ (rules/statics-shape.mts): the kinds, the kebab-case key, the sizes. Each code has a good and a bad fixture.
+// `statics-file-kind`: the shape of statics/ (rules/statics-shape.mts): the kinds, the kebab-case key, the sizes. Each code has a good and a bad fixture.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

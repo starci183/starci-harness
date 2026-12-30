@@ -11,4 +11,4 @@ rows:
   - when: whoever reads the output stops reading
     then: "the process goes on serving, nothing waits for the reader; past about 16 MB waiting on one stream further lines are dropped and counted, and one
       `platform.logging.output.lost` line says how many once the reader is back. Mend the reader (runtime or collector)"
-held: [ "infra-import-owner: R90" ]
+held: [ "infra-import-owner: `be-infra-owner`" ]

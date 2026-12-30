@@ -117,7 +117,7 @@ function fakeMerge(): MergeSpecRecords & { merged: Array<Record<string, SourceIt
   return merge;
 }
 
-/** The per-file threshold of R273 over the fake lcov: every source at 100 lines. */
+/** The per-file threshold of `coverage-below` over the fake lcov: every source at 100 lines. */
 const judge: JudgeCoverage & { seen: string[] } = Object.assign((lcov: string) => {
   judge.seen.push(lcov);
   const findings = fs.readFileSync(lcov, 'utf8').split('end_of_record\n').filter(Boolean).flatMap((block) => {

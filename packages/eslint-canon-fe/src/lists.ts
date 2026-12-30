@@ -1,5 +1,5 @@
 /**
- * The rules that hold `lists.md` (HFS R65 `FE_SIZE_AND_STATE_BUDGET`, sub-check `FE_LIST_KEY`).
+ * The rules that hold `lists.md` (HFS `fe-size-and-state-budget` `FE_SIZE_AND_STATE_BUDGET`, sub-check `FE_LIST_KEY`).
  *
  * A LIST IS ITEMS WITH IDENTITY. React reconciles a rendered list by `key`: the key is how it knows
  * that the third row is still the third row after the first was deleted. With no key React falls
@@ -76,7 +76,7 @@ const isPositional = (call: TSESTree.CallExpression, callback: Callback): boolea
   return item !== undefined && item.type === "Identifier" && item.name.startsWith("_")
 }
 
-// -- contexts/hfs/rule/fe/R65.yaml -----------------------------------------------------------------
+// -- contexts/hfs/rule/fe/fe-size-and-state-budget.yaml -----------------------------------------------------------------
 
 /** Every element a `.map` callback returns carries a `key`. */
 export const listItemHasKey = defineRule({
@@ -108,7 +108,7 @@ export const listItemHasKey = defineRule({
   },
 })
 
-// -- contexts/hfs/rule/fe/R65.yaml -----------------------------------------------------------------
+// -- contexts/hfs/rule/fe/fe-size-and-state-budget.yaml -----------------------------------------------------------------
 
 /** The key is never the position, and never made up on every render. */
 export const noIndexKey = defineRule({

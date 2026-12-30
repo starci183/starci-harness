@@ -9,5 +9,5 @@ rows:
   - when: the contract is published
     then: it is pinned as `contracts/<app>/openapi.pin.json`; it only adds, or raises the major of `info.version`
 why: Other projects read only this file.
-held: [ "contract-snapshot-drift: R23", "rest-contract-breaking: R177" ]
+held: [ "contract-snapshot-drift: `contract-snapshot-drift`", "rest-contract-breaking: `be-contract-breaking`" ]
 see: [ code/be/transport/openapi-operation ]

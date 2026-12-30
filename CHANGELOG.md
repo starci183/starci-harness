@@ -2,6 +2,10 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 1.0.85 - 2026-12-30
+
+- Changed: The CLI and its truth index use the 336 HFS rule names. A rule is cited by its full truth path outside the catalog.
+  App follow-up: Replace numeric HFS references with the rule name in the catalog, including Master Plan `enforcedBy` entries. Cite documentation paths as `hfs/rule/<topic>/<name>`. Use `HFS_CI_LINT_GATE_MISSING` in filters for the missing CI lint gate.
 ## 1.0.83 - 2026-12-30
 
 - Changed: the CLI requires @starci/hfs@6.18.129, its pin in contexts/package/stack/pins.yaml (contexts/harness/publish/workflows.yaml, the cli-follow step of publish.yml).

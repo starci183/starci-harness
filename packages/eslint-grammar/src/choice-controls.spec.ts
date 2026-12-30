@@ -1,5 +1,5 @@
 /**
- * Twin tests for the one-way-to-choose law (R380): no Buttons carrying a selection state as a view switch, and primary tabs hold two to four fixed options.
+ * Twin tests for the one-way-to-choose law (`fe-grouped-choice-control`): no Buttons carrying a selection state as a view switch, and primary tabs hold two to four fixed options.
  *
  *   node --test src/choice-controls.spec.ts
  */
@@ -19,7 +19,7 @@ test("the law publishes two rules and all are errors", () => {
   })
 })
 
-test("R380: primary tabs hold two to four fixed options, no count, no href", () => {
+test("`fe-grouped-choice-control`: primary tabs hold two to four fixed options, no count, no href", () => {
   slotTester().run("no-primary-tabs-misuse", noPrimaryTabsMisuse, {
     valid: [
       { filename: BLOCK, code: "export const A = () => <Tabs appearance=\"primary\" label=\"Period\" items={[{ id: \"a\", label: \"This month\" }, { id: \"b\", label: \"Last month\" }]} selectedKey=\"a\" />" },
@@ -35,7 +35,7 @@ test("R380: primary tabs hold two to four fixed options, no count, no href", () 
   })
 })
 
-test("R380: Buttons carrying a selection state side by side are a view switch", () => {
+test("`fe-grouped-choice-control`: Buttons carrying a selection state side by side are a view switch", () => {
   slotTester().run("no-button-view-switch", noButtonViewSwitch, {
     valid: [
       // one toggle on its own is a command with a state

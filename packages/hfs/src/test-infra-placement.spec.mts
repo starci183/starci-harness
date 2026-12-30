@@ -1,6 +1,6 @@
 // proves: BE_TEST_TOPOLOGY
 // proves: BE_SPEC_WORLD_MISSING
-// R47 / contexts/code/be/test/no-own-world.yaml: test infrastructure lives only in src/tests/world/, no test overrides a provider, and every integration or
+// `be-test-topology` / contexts/code/be/test/no-own-world.yaml: test infrastructure lives only in src/tests/world/, no test overrides a provider, and every integration or
 // e2e spec gets its world from useTestWorld of src/tests/world/use-test-world. Apps carry e2e flows too (useTestWorld({ apps })).
 import test from 'node:test';
 import type { TestContext } from 'node:test';
@@ -91,7 +91,7 @@ test(`BE_SPEC_WORLD_MISSING: an e2e spec and a spec that imports useTestWorld fr
   assert.deepEqual(run(root).filter((hit) => hit.code === 'BE_SPEC_WORLD_MISSING').map((hit) => hit.path), ['src/tests/e2e/deploy/deploy.e2e-spec.ts', 'src/tests/integration/chat/chat.integration-spec.ts']);
 });
 
-test(`BE_TEST_TOPOLOGY: override calls in a non-unit spec outside src/tests are refused, a unit spec is left to R48`, (t) => {
+test(`BE_TEST_TOPOLOGY: override calls in a non-unit spec outside src/tests are refused, a unit spec is left to \`be-spec-quality\``, (t) => {
   const root = repoWith(t, {
     'src/tests/world/use-test-world.ts': WORLD_ENTRY,
     'src/modules/domain/orders/orders.service.spec.ts': "import { Test } from '@nestjs/testing';\nTest.createTestingModule({}).overrideGuard('g');\n",

@@ -7,7 +7,7 @@ import { inCli, inDatabaseCapability, relOfOrigin } from './mold-core-data.mjs';
 import { hasAnyFlag } from '../../lib/ts-ast.mjs';
 
 /**
- * The molds of an app's composition files (R245, R265, R289), and the import halves of R37 and R34: what a file of each role may
+ * The molds of an app's composition files (`be-app-options-composition`, `be-composition-untyped`, `be-app-env-required`), and the import halves of `be-entity-in-contract` and `be-schema-authority`: what a file of each role may
  * hold and import. An app's `src/` holds `main.ts`, `app.module.ts`, `<app>.env.ts`, `<app>.options.ts` and `compose/<area>.ts`.
  */
 const ENV_ROLE = '<app>.env.ts';
@@ -334,7 +334,7 @@ const appModuleListInline: Mold = {
   },
 };
 
-// -- R289: the typed env reader (the shape half; what main.ts calls stays in eslint) ----------------
+// -- `be-app-env-required`: the typed env reader (the shape half; what main.ts calls stays in eslint) ----------------
 
 const appEnvRequired: Mold = {
   id: 'app-env-required',
@@ -370,7 +370,7 @@ const appEnvRequired: Mold = {
   },
 };
 
-// -- R37 and R34: the import halves ------------------------------------------------------------------
+// -- `be-entity-in-contract` and `be-schema-authority`: the import halves ------------------------------------------------------------------
 
 const noEntityInContract: Mold = {
   id: 'no-entity-in-contract',

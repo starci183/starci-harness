@@ -5,7 +5,7 @@ import type { Node, NodeArray, Statement } from 'typescript';
 import type { TypeScriptApi } from './config.mjs';
 
 /**
- * R361 `render-prop-across-server` (FE_RENDER_PROP_ACROSS_SERVER): a function cannot cross from a server file into a client
+ * `fe-render-prop-across-server` `render-prop-across-server` (FE_RENDER_PROP_ACROSS_SERVER): a function cannot cross from a server file into a client
  * component. React serialises props across that line, and a function is not serialisable, so `<Client render={() => ...} />`
  * from a server file fails at run time (or, with `'use server'`, becomes an action nobody meant). The check reads the render
  * graph: a JSX element in a file with no `'use client'` directive whose tag is an app component declared in a file that has

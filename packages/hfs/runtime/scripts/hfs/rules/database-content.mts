@@ -69,7 +69,7 @@ function rolesOfFile(scopes: ReturnType<typeof databasesOf>, file: string) {
 
 /** The access rules (the app role's attributes, grants, policies, forced RLS) of each database's migrations, judged against that database's own app role. */
 async function accessByDatabase(analyses: Parsed[], declared: Parsed, scopes: ReturnType<typeof databasesOf>) {
-  // No declared database means no configured role: R454 refuses the tree, and no role rule has a name to judge against.
+  // No declared database means no configured role: `db-databases-missing` refuses the tree, and no role rule has a name to judge against.
   if (scopes.length === 0) return [];
   const groups = new Map<string, Parsed[]>();
   for (const analysis of analyses) {

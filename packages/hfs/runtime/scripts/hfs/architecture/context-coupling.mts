@@ -7,13 +7,13 @@ import { contextModelOf } from './context-map.mjs';
 import { machineKit } from './machine-ast.mjs';
 
 /**
- * R175 `context-coupling` (BE_CONTEXT_COUPLING). Bounded contexts are coupled by events only, never by their schema or their code:
+ * `be-context-coupling` `context-coupling` (BE_CONTEXT_COUPLING). Bounded contexts are coupled by events only, never by their schema or their code:
  *   - an entity relation (`OneToOne`, `OneToMany`, `ManyToOne`, `ManyToMany` imported from typeorm) whose target class is an entity of a capability
  *     of another context is refused;
  *   - a domain or projection file imports no file of a capability of another context (its entities, services or SQL).
  * A capability's context is the database its entity lists are registered on (context-map.mts). A file with no proven context
  * (a platform capability, a capability registered nowhere) is never judged. A foreign key across databases is refused in the SQL migration
- * itself (R459 DB_CROSS_SCHEMA_REFERENCE).
+ * itself (`db-cross-schema-reference` DB_CROSS_SCHEMA_REFERENCE).
  */
 export const CONTEXT_COUPLING_RULE_IDS = ['BE_CONTEXT_COUPLING'];
 

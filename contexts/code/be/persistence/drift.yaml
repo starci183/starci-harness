@@ -6,5 +6,5 @@ rows:
   - { when: a partitioned table outside a declared engine, then: only its parent is compared }
   - when: "what no entity maps: functions, triggers, grants, policies, queues, scheduled jobs, reference rows"
     then: "not compared: an app that relies on one holds it with a spec that applies the chain to a scratch database"
-held: [ "db-drift: R333" ]
+held: [ "db-drift: `be-entity-schema-drift`" ]
 see: [ code/be/persistence/engine-owned ]

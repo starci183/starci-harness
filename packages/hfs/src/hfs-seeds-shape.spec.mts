@@ -1,8 +1,8 @@
 // proves: HFS_SEEDS_SHAPE
-// The seed data of an app lives in the seed levels of .starcistacks (R375): the shared seeds/ and <env>/seeds/ of a declared environment, each a
+// The seed data of an app lives in the seed levels of .starcistacks (`seeds-shape`): the shared seeds/ and <env>/seeds/ of a declared environment, each a
 // seeds.yaml manifest (starci/seeds) listing every file of its sql/, data/ and files/; no custody, no schema statement (seed data is never a
-// migration), data that validates against its declared schema, no test data where production applies; a plaintext secret is R06's, and the
-// db/ tree keeps no SQL but migrations, the archive and the bootstrap (R332), so the db/seed.sql of manifest 3.17 is refused.
+// migration), data that validates against its declared schema, no test data where production applies; a plaintext secret is `plaintext-secret`'s, and the
+// db/ tree keeps no SQL but migrations, the archive and the bootstrap (`db-migration-path`), so the db/seed.sql of manifest 3.17 is refused.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -85,7 +85,7 @@ test('a seed file is a file of a seed level but its placeholders, and the enviro
   assert.equal(declaredEnvironments(tree(t, { '.starcistacks/application-stacks.yaml': 'environments: [dev]\n' })), null);
 });
 
-test('R375 accepts the three levels with their manifests, and judges nothing without a seed file', (t) => {
+test('`seeds-shape` accepts the three levels with their manifests, and judges nothing without a seed file', (t) => {
   assert.deepEqual(judge(t, VALID), []);
   assert.deepEqual(judge(t, { '.starcistacks/application-stacks.yaml': DECLARATION }), []);
 });
@@ -207,14 +207,14 @@ test('HFS_SEED_PII scans the SQL and the JSON and YAML data of the levels, and s
   assert.deepEqual(seedLiterals('x.json', '{ not'), []);
 });
 
-test('a plaintext secret on a seed line is R06 (HFS_PLAINTEXT_SECRET), the one judgement of every tracked file', () => {
+test('a plaintext secret on a seed line is `plaintext-secret` (HFS_PLAINTEXT_SECRET), the one judgement of every tracked file', () => {
   // The key header is built from its parts, so this spec holds no secret-shaped line of its own.
   const header = ['-----BEGIN', 'RSA PRIVATE', 'KEY-----'].join(' ');
   const list = secretFileFindings({ file: '.starcistacks/seeds/data/integrations.json', text: `{"key": "${header}\\nMIIE"}\n` });
   assert.equal(list[0]?.code, 'HFS_PLAINTEXT_SECRET');
 });
 
-test('R332: the SQL of a seed level is no SQL outside db/, and db/ keeps no SQL but its migrations, the archive and the bootstrap', () => {
+test('`db-migration-path`: the SQL of a seed level is no SQL outside db/, and db/ keeps no SQL but its migrations, the archive and the bootstrap', () => {
   const list = dbPathFindings(['.starcistacks/seeds/sql/a.sql', 'db/seed.sql', 'db/bootstrap.sql', 'db/migrations/20261103000000_x.sql', 'db/migrations/archive/20250101000000_y.sql', 'scripts/fix.sql']);
   assert.deepEqual(list.map((item) => item.path), ['db/seed.sql', 'scripts/fix.sql']);
   assert.match(list[0]?.message ?? '', /seed data is an entry of a seed level/u);
@@ -230,12 +230,12 @@ test('addSeedEntries creates a manifest, keeps an id it already holds and writes
   assert.match(fs.readFileSync(path.join(root, '.starcistacks/dev/app/seeds/seeds.yaml'), 'utf8'), /^schema: starci\/seeds\nentries:\n {2}- id: reference[\s\S]*- id: more/u);
 });
 
-test(`starci app check places the seed levels in app.starcistacks and reports R375 through the app root`, (t) => {
+test(`starci app check places the seed levels in app.starcistacks and reports \`seeds-shape\` through the app root`, (t) => {
   const files = { ...VALID, '.starcistacks/dev/app/environment.json': '{}', '.starcistacks/dev/app/seeds/old.sql': 'select 1;\n' };
   const root = tree(t, files);
   const declaration = { hfs: 3, kind: 'app', project: 'fixture', sides: { be: { apps: [{ name: 'core', kind: 'api' }] }, fe: { apps: [{ name: 'web', kind: 'next' }] } } };
   const report = checkRepo({ repoRoot: root, declaration, files: Object.keys(files), tree: false });
-  // The fixture's production environment declares no Swarm sources; that runtime finding is R10's own and not judged here.
+  // The fixture's production environment declares no Swarm sources; that runtime finding is `stacks-shape`'s own and not judged here.
   const relevant = report.findings.filter((item) => item.code.startsWith('HFS_SEED') || (item.code === 'HFS_STACKS_SHAPE' && item.path !== '.starcistacks/application-stacks.yaml'));
   assert.deepEqual(codes(relevant), ['HFS_SEEDS_SHAPE .starcistacks/dev/app/seeds/old.sql', 'HFS_STACKS_SHAPE .starcistacks/dev/app/seeds/old.sql']);
 });

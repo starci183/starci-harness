@@ -1,4 +1,4 @@
-// edition.mts - R212, the one app shape. It reports what no slot path can state:
+// edition.mts - `starciwork-forbidden`, the one app shape. It reports what no slot path can state:
 //   - a backing service that is not declared or not used: a client library of a service of ruleParams.be.backing (bullmq for
 //     redis) or a declared pattern that needs one (queue) while hfs.json sides.be.backing does not declare it is
 //     HFS_BACKING_UNDECLARED, and a declared service no dependency of the app consumes is HFS_BACKING_UNUSED. A declared service is also
@@ -71,7 +71,7 @@ function dependencyFindings(rel: string, pkg: Parsed, { catalog, declared }: { c
     const deps = pkg[section];
     if (!isPlainObject(deps)) continue;
     for (const name of Object.keys(deps)) {
-      // R212 judges StarCi clients at their use sites. A tooling install alone needs no service.
+      // `starciwork-forbidden` judges StarCi clients at their use sites. A tooling install alone needs no service.
       if (name.startsWith('@starci/')) continue;
       const service = serviceOfClient(catalog, name);
       if (service !== null && !declared.has(service)) findings.push(found(HFS_BACKING_UNDECLARED, rel, `${rel} ${section} has ${name}, a client of ${service}, which hfs.json sides.be.backing does not declare: declare ${service} for the capability that needs it, or remove the dependency`, { section, name, service }));
@@ -100,7 +100,7 @@ function backingFindings({ repoRoot, beView, catalog, files, beFolder }: { repoR
 }
 
 /**
- * R212 for one scope (the app root or one side), over `files` (scope-relative). The declaration findings are judged from the be
+ * `starciwork-forbidden` for one scope (the app root or one side), over `files` (scope-relative). The declaration findings are judged from the be
  * side (its patterns and backing): the root scope looks at sides.be, a standalone be-side check at its own view.
  * `withDeclaration: false` (a side scope of a whole-app check) skips them: the root scope already reported them on hfs.json.
  */

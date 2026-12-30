@@ -1,7 +1,7 @@
 // proves: BE_PERSISTENCE_NO_RAW_SQL
-// R334's database functions: the canon lists the pg built-ins bare and every other function schema-qualified, an app lists
+// `be-persistence-no-raw-sql`'s database functions: the canon lists the pg built-ins bare and every other function schema-qualified, an app lists
 // its own schema-qualified, the skeleton's platform/database/database.client.ts calls only those shapes, and its call
-// statement stays readable to R268's recurring-work scanner (HFS_SCHEDULE_UNDECLARED).
+// statement stays readable to `schedule-undeclared`'s recurring-work scanner (HFS_SCHEDULE_UNDECLARED).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -82,7 +82,7 @@ function scheduleFindings(t: TestContext, text: string) {
   return scheduleIssues({ doc: {}, repoRoot, files: [CLIENT_AT] }).filter((issue) => issue.code === 'HFS_SCHEDULE_UNDECLARED');
 }
 
-test('R268 reads the client call statement as no recurring work, and still flags a statement it cannot parse', (t) => {
+test('`schedule-undeclared` reads the client call statement as no recurring work, and still flags a statement it cannot parse', (t) => {
   assert.deepEqual(scheduleFindings(t, fs.readFileSync(CLIENT, 'utf8')), []);
   const unparsable = 'declare const manager: { query(text: string): unknown }\ndeclare const name: string\nmanager.query(`SELECT * FROM ${name}()`)\n';
   assert.equal(scheduleFindings(t, unparsable).length, 1);

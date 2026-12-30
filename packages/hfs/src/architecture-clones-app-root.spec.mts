@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { archFixture, runArch, findings } from './helpers/hfs-arch-fixture.mjs';
 
-// HFS_DUPLICATE_CODE (R21) reads its threshold from the rule parameters of the profile it judges. The app root (profile app) has no
+// HFS_DUPLICATE_CODE (`duplicate-code`) reads its threshold from the rule parameters of the profile it judges. The app root (profile app) has no
 // rule parameters of its own: a run on an app root that has its own tsconfig threw "Cannot destructure property 'lines'" out of
 // checkClones. The root now reads the one value its sides share (ruleParams.common.duplicateBlock).
 

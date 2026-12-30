@@ -2,6 +2,11 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 2.10.7 - 2026-12-30
+
+- Changed: CSS lint references use HFS rule names.
+  App follow-up: none.
+
 ## 2.10.6 - 2026-12-30
 
 - Changed: `starci/spacing-scale` reads the wider scale of Grammar 0.64.141: 16 and 48 are steps like any other, no longer the card inset alone.

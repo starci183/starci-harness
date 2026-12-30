@@ -1,4 +1,4 @@
-// image-inputs.mts - R461 HFS_IMAGE_INPUT_MISSING: the COPY set of every image covers what its build reads. The source key of an image (cache/image-inputs.mts,
+// image-inputs.mts - `image-input-missing` HFS_IMAGE_INPUT_MISSING: the COPY set of every image covers what its build reads. The source key of an image (cache/image-inputs.mts,
 // `starci app artifact key`) is made of the files its Dockerfile copies, so a tight COPY list keeps the key still across unrelated commits; this rule is the
 // other half: it proves that the tight list still holds everything the build needs, so a file left out is a finding here and never a failed build or a broken
 // container later. The COPY set is the one `contextReads` derives for the key (globs, folders and the .dockerignore applied); what the build needs is derived from
@@ -15,7 +15,7 @@
 //     tracks it (an untracked target is generated during the build); a copied tsconfig's relative `extends` and `references` are copied. Test files (`*.spec.*`,
 //     `*.test.*`, a `tests`, `test` or `__tests__` folder) are no part of an image build and are not read;
 //   - the canon root inputs: an image that builds a workspace copies hfs.json (the root a package reads a shared folder from) and statics/brand when the repository
-//     holds it (R187; the scaffold writes both into every image, managed/index.mts `imageFiles`).
+//     holds it (`docker-build-context`; the scaffold writes both into every image, managed/index.mts `imageFiles`).
 // Every tracked Dockerfile is judged with the app root as its build context, as the images workflow builds it. The imports are read with TypeScript's own
 // pre-processor and a tsconfig as TypeScript resolves it (monorepo.mts does the same), never by a regular expression.
 import { isBuiltin } from 'node:module';
@@ -31,7 +31,7 @@ import type { Finding, Parsed, Ts } from './rule-types.mjs';
 import { slash } from '../../lib/path-key.mjs';
 
 const IMAGE_INPUT_MISSING = 'HFS_IMAGE_INPUT_MISSING';
-/** The canon root inputs of an image that builds a workspace (R187): the repository root marker and the shared brand, when the repository holds them. */
+/** The canon root inputs of an image that builds a workspace (`docker-build-context`): the repository root marker and the shared brand, when the repository holds them. */
 export const IMAGE_ROOT_INPUTS: readonly string[] = Object.freeze(['hfs.json', 'statics/brand']);
 const MANIFEST = 'package.json';
 const LOCKFILE = 'package-lock.json';
@@ -437,8 +437,8 @@ function imageNeeds(facts: RepoFacts, dockerfile: string, reads: ContextReads): 
   // A workspace the sources import is built too, so turbo runs its task scripts.
   reader.taskScripts(1);
   if (needs.built.size > 0) for (const input of IMAGE_ROOT_INPUTS) {
-    if (facts.tracked.has(input)) needs.file(input, 'an image that builds a workspace holds the canon root inputs (R187)');
-    else needs.folder(input, 'an image that builds a workspace holds the canon root inputs (R187)');
+    if (facts.tracked.has(input)) needs.file(input, 'an image that builds a workspace holds the canon root inputs (`docker-build-context`)');
+    else needs.folder(input, 'an image that builds a workspace holds the canon root inputs (`docker-build-context`)');
   }
   return needs;
 }
@@ -464,7 +464,7 @@ function imageFindings(dockerfile: string, reads: ContextReads, needs: NeedSet):
 }
 
 /**
- * The findings of R461 over the tracked paths `files` (app-relative) of the app at `repoRoot`: one per input an image's build reads that its Dockerfile does not copy.
+ * The findings of `image-input-missing` over the tracked paths `files` (app-relative) of the app at `repoRoot`: one per input an image's build reads that its Dockerfile does not copy.
  * `ts` is the app's TypeScript (imports and tsconfigs are not read without it).
  */
 export function imageInputFindings({ repoRoot, files, ts }: { repoRoot: string; files: string[]; ts: Ts | null }): Finding[] {

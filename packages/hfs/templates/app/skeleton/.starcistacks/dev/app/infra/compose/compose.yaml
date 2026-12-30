@@ -1,5 +1,5 @@
 # The dev environment's dependencies, run by `starci app stack up --env dev/app --execute` (contexts/project/stacks/unit-kinds.yaml, contexts/project/dev-stack/dev-up.yaml).
-# Host ports come from the local.ports of the dev/app environment through STACK_PORT_<NAME>, which derive from the project base port (R389, contexts/project/dev-stack/port-table.yaml);
+# Host ports come from the local.ports of the dev/app environment through STACK_PORT_<NAME>, which derive from the project base port (`stacks-base-port-undeclared`, contexts/project/dev-stack/port-table.yaml);
 # every credential is read from a file through the least grant of its service (STACK_GRANT_<NAME>, a directory holding only that service's
 # keys), never from the environment. Every port publishes on loopback only.
 # `mail` is the dev mail sink (Mailpit, an unmodified upstream image pinned by digest in contexts/package/stack/pins.yaml): the api sends the

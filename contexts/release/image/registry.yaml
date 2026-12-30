@@ -7,5 +7,5 @@ rows:
   - when: what more than one project uses
     then: "public, `ghcr.io/starci183/<name>` and `oci://ghcr.io/starci183/charts/<name>`, so a customer pulls it without a login"
 why: "An application image has no fallback registry or public mirror. Pull requests build without publishing."
-held: ["R294: STACKS_IMAGES_REGISTRY_INVALID"]
+held: ["hfs/rule/stack/stacks-deploy-config-invalid: STACKS_IMAGES_REGISTRY_INVALID"]
 paths: [<app>/.starcistacks/application-stacks.yaml]

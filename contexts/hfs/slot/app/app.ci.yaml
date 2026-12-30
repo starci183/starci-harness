@@ -8,4 +8,4 @@ data:
   tier: none
   tests: none
   managedBy: ci-workflows
-  rules: [HFS_E2E_IN_AUTOMATIC_GATE, HFS_CI_MISSING_CANON, HFS_MANAGED_FILE_DRIFT]
+  rules: [HFS_E2E_IN_AUTOMATIC_GATE, HFS_CI_LINT_GATE_MISSING, HFS_MANAGED_FILE_DRIFT]

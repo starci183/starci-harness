@@ -1,4 +1,4 @@
-// R258: pgmq is the event bus and jobs run on BullMQ, so the active migrations leave no pgmq queue
+// `db-pgmq-declared`: pgmq is the event bus and jobs run on BullMQ, so the active migrations leave no pgmq queue
 // for a queue constant, and every pgmq queue they leave is an event-bus topic queue named by a literal *_TOPIC_QUEUE constant under
 // platform/event-bus, beside its dead-letter queue `<queue>__dead`. A topic binding names a declared queue and a literal pattern,
 // and pgmq grants reach only the q_ and a_ tables of declared queues, for the application role alone.
@@ -66,7 +66,7 @@ function inspectBindingCall(state: Parsed, call: Parsed, file: string, migration
 
 /**
  * The pg_cron jobs an archived chain still schedules, which `starci app db baseline` carries over. pg_cron is not an allowed extension
- * (R259), so no rule judges them here.
+ * (`db-extension-allowed`), so no rule judges them here.
  */
 function recordSchedule(state: Parsed, call: Parsed, migration: Parsed) {
   if (!migration) return;
@@ -208,7 +208,7 @@ function validateQueues(state: Parsed, inScope: (file: string) => boolean) {
   return state.findings.filter((finding: Parsed) => inScope(finding.path));
 }
 
-/** Cross-file R258 findings. An app participates when it contains a db/ tree. */
+/** Cross-file `db-pgmq-declared` findings. An app participates when it contains a db/ tree. */
 export function databaseQueuesFindings(context: Parsed) {
   // The app-root pass owns the cross-file inventory; a side pass cannot see its migrations.
   if (context.appSide === true) return [];

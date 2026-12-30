@@ -4,7 +4,7 @@ import type { Violation } from './ast-walks.mjs';
 import type { CheckInput } from './hfs-graph.mjs';
 
 /**
- * R356 `surface-nesting` (FE_SURFACE_NESTING), the whole-program half of the one-file card laws (R340, R351, R354, R348, R366).
+ * `fe-surface-nesting` `surface-nesting` (FE_SURFACE_NESTING), the whole-program half of the one-file card laws (`fe-raised-surface-in-surface`, `fe-table-in-card`, `fe-heading-above-card`, `fe-pane-grid-frame`, `fe-label-in-grid`).
  * ESLint judges one file; an app draws a screen across several, so the check walks the render graph (render-graph.mts) from every
  * app component and reports, at the inner element, what stands wrongly inside what once every component is replaced by what it
  * draws and every `children` by what its caller handed it:
@@ -16,7 +16,7 @@ import type { CheckInput } from './hfs-graph.mjs';
  *   label-in-grid        a labelled card repeated by a `.map` in a `Grid kind="cards"` (a repeated tile has no label).
  *
  * A finding carries `crossFile: true` when the two elements are drawn in different files, which is what one-file lint cannot see.
- * A card written directly in a card in one file (no component between them) is the one-file lint's alone (R340 surface-depth) and is never
+ * A card written directly in a card in one file (no component between them) is the one-file lint's alone (`fe-raised-surface-in-surface` surface-depth) and is never
  * reported here: one nesting reaches one rule.
  */
 export const SURFACE_NESTING_RULE_IDS = ['FE_SURFACE_NESTING'];

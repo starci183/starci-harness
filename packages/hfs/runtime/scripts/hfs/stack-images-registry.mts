@@ -1,4 +1,4 @@
-// stack-images-registry.mts - the ONE reader of the top-level `images.registry` of .starcistacks/application-stacks.yaml (R294), and the one place that
+// stack-images-registry.mts - the ONE reader of the top-level `images.registry` of .starcistacks/application-stacks.yaml (`stacks-deploy-config-invalid`), and the one place that
 // names an image repository. The app's images come from this registry (host, namespace, a push secret for CI, a pull secret for the deploy); absent,
 // they come from ghcr.io as they always did. `starci app check` (rules/stacks-deploy.mts), `starci app stack` (stack/config.mts, build.mts) and
 // the managed CI workflows (managed/stack-images.mts) all read it here, so they cannot disagree. Pure: names and shapes only, never a value.

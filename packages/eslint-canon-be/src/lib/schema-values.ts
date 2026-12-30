@@ -5,7 +5,7 @@ import { normalizePath } from "./path.ts"
 import type { HfsView } from "./hfs.ts"
 import { noteFile } from "./foreign.ts"
 
-/** Tiers a schema file may live in: the owners of boundary data (R304). */
+/** Tiers a schema file may live in: the owners of boundary data (`be-schema-place`). */
 export const SCHEMA_TIERS: ReadonlySet<string | null> = new Set<string | null>(["domain", "platform", "integrations"])
 
 const ZOD = /^zod(?:\/|$)/
@@ -77,7 +77,7 @@ export const schemaFileProblems = (text: string): string[] => {
 const CACHE = new Map<string, { stamp: number; ok: boolean }>()
 
 /**
- * Whether the sibling `<name>.schema.ts` of a `<name>.schema.spec.ts` is a real boundary schema: it exists, lives in an owner tier of R304 and is
+ * Whether the sibling `<name>.schema.ts` of a `<name>.schema.spec.ts` is a real boundary schema: it exists, lives in an owner tier of `be-schema-place` and is
  * value-only (schemaFileProblems). Read from disk once per file and modification time.
  */
 export const siblingIsValueSchema = (hfs: HfsView, specFile: string): boolean => {

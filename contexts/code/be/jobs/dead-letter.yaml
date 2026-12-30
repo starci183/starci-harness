@@ -12,9 +12,9 @@ rows:
 why: One judge and one row for each job mean that no flow stops silently.
 held:
   [
-    "flow-failure: R377",
-    "no-hand-rolled-retry: R81",
-    "job-write-owner: R157",
+    "flow-failure: `be-flow-failure-swallowed`",
+    "no-hand-rolled-retry: `be-hand-rolled-retry`",
+    "job-write-owner: `be-job-write-outside-owner`",
     "review: the numbers of a ladder and a try count on a domain row; the platform's specs prove the rest"
   ]
 see: [ code/be/resilience/failure-class, code/be/resilience/ladder, code/be/jobs/start-count, code/be/jobs/hand-back, code/be/jobs/person-item ]

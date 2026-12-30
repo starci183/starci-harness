@@ -1,4 +1,4 @@
-/** R367: prove that a returned canonical slot consumes the folded data and the reads that produced it. */
+/** `fe-swr-default-array`: prove that a returned canonical slot consumes the folded data and the reads that produced it. */
 import path from "node:path"
 import ts from "typescript"
 import type { TSESTree } from "@typescript-eslint/utils"

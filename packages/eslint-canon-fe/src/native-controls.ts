@@ -1,5 +1,5 @@
 /**
- * The rule that holds `native-controls.md` (HFS R62, `FE_NATIVE_FORM_CONTROL`).
+ * The rule that holds `native-controls.md` (HFS `fe-native-form-control`, `FE_NATIVE_FORM_CONTROL`).
  *
  * THE GRAMMAR OWNS THE CONTROL. A bare `<select>`, `<input>`, `<textarea>` or `<button>` in product
  * source is a control with no focus ring, no dark value, no density, no disabled or invalid state
@@ -39,7 +39,7 @@ export const noNativeFormControl = defineRule({
   },
 })
 
-// -- contexts/hfs/rule/fe-ui/R62.yaml --------------------------------------------------------------
+// -- contexts/hfs/rule/fe-ui/fe-native-form-control.yaml --------------------------------------------------------------
 
 /** Every `next/image` reserves its space: a size, or `fill` inside a sized parent with `sizes`. */
 export const imageHasSize = defineRule({

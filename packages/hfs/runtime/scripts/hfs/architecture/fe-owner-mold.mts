@@ -6,7 +6,7 @@ import { forbiddingPackage } from '../rules/fe-stack.mjs';
 import { fileCheck, inSlot, isProductSource, placeOfSpecifier, referencesOf, walkNodes, type FeFile } from './mold-fe.mjs';
 
 /**
- * R244 and R59 front-end owner molds: which library a source file may import (FE_STACK_FORBIDDEN), which one i18n stack there is
+ * `fe-stack-forbidden` and `fe-i18n-placement` front-end owner molds: which library a source file may import (FE_STACK_FORBIDDEN), which one i18n stack there is
  * and who builds it (FE_I18N_PLACEMENT), who may import Next navigation (FE_I18N_NAVIGATION), who loads the font (FE_FONT_LOAD)
  * and what a page exports (FE_PAGE_METADATA_MISSING).
  */

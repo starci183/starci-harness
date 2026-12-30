@@ -1,5 +1,5 @@
 /**
- * The rules that hold `client-boundary.md` (HFS R55, `FE_CLIENT_BOUNDARY`): what a client file never imports, what the server
+ * The rules that hold `client-boundary.md` (HFS `fe-client-boundary`, `FE_CLIENT_BOUNDARY`): what a client file never imports, what the server
  * never declares, how raw HTML and response cookies are written.
  */
 
@@ -59,7 +59,7 @@ export const clientNoServerImport = defineRule({
   },
 })
 
-// -- contexts/code/fe/architecture/no-api.yaml (R243 FE_SERVER_ACTION_FORBIDDEN) -------------------
+// -- contexts/code/fe/architecture/no-api.yaml (`fe-server-action-forbidden` FE_SERVER_ACTION_FORBIDDEN) -------------------
 
 /**
  * The front end serves no API: no `"use server"` directive, at the top of a module or as the first statement of a function.
@@ -95,7 +95,7 @@ export const noServerAction = defineRule({
   },
 })
 
-// -- contexts/hfs/rule/fe/R55.yaml -----------------------------------------------------------------
+// -- contexts/hfs/rule/fe/fe-client-boundary.yaml -----------------------------------------------------------------
 
 /** Raw HTML is set only on a `<script>`, where the framework has no other way to inline JSON-LD or the theme bootstrap. */
 export const noDangerousHtml = defineRule({
@@ -120,7 +120,7 @@ export const noDangerousHtml = defineRule({
   },
 })
 
-// -- contexts/code/fe/boundaries/cookie.yaml (R107 FE_COOKIE_ATTRIBUTES) ---------------------------
+// -- contexts/code/fe/boundaries/cookie.yaml (`fe-cookie-attributes` FE_COOKIE_ATTRIBUTES) ---------------------------
 
 /** Forward-slash file name of a declaration, and the package a `node_modules/<pkg>/` (or `@scope/<pkg>`) file belongs to. */
 const packageOfDeclaration = (declaration: ts.Node): string | null => {

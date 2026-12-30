@@ -4,12 +4,12 @@ import { isProductSource } from "./shared/scope.ts"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 
 /**
- * The laws of text and emphasis (HFS R357, R358, R359).
+ * The laws of text and emphasis (HFS `fe-text-block`, `fe-text-heading`, `fe-one-highlight`).
  *
- *   text-inline-only (R357)          `Text` is a run of words: a block component inside it is a layout drawn in a paragraph.
- *   no-text-heading (R358)           a strong `Text` that only heads a group of blocks is a hand heading: use `Section`, a card
+ *   text-inline-only (`fe-text-block`)          `Text` is a run of words: a block component inside it is a layout drawn in a paragraph.
+ *   no-text-heading (`fe-text-heading`)           a strong `Text` that only heads a group of blocks is a hand heading: use `Section`, a card
  *                                    `label` or `Heading`, which own the level, the spacing and the outline.
- *   one-highlight-per-render (R359)  a render states one highlighted thing (G-9): a second `isHighlight` dilutes the first.
+ *   one-highlight-per-render (`fe-one-highlight`)  a render states one highlighted thing (G-9): a second `isHighlight` dilutes the first.
  *
  * WHAT THEY READ. Grammar names are resolved through the file's own imports from `@starci/grammar`, so an alias or a local
  * component of the same name is not judged. A spread attribute or a computed value is not judged.
@@ -66,7 +66,7 @@ const meaningful = (children: readonly TSESTree.JSXChild[]): TSESTree.JSXChild[]
 const textInlineOnly: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R357: Text holds a run of words; a block component inside it is refused.", url: "contexts/hfs/rule/fe-ui/R357.yaml" },
+    docs: { description: "`fe-text-block`: Text holds a run of words; a block component inside it is refused.", url: "contexts/hfs/rule/fe-ui/fe-text-block.yaml" },
     schema: [],
     messages: { block: "`{{name}}` is a block, and `Text` is a run of words: a block inside it is a layout drawn in a paragraph. Close the `Text` and place the block beside it, or use the component that owns that layout." },
   },
@@ -90,7 +90,7 @@ const textInlineOnly: Rule.RuleModule = defineRule({
 const noTextHeading: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R358: a strong Text alone heading a group of blocks is a hand heading.", url: "contexts/hfs/rule/fe-ui/R358.yaml" },
+    docs: { description: "`fe-text-heading`: a strong Text alone heading a group of blocks is a hand heading.", url: "contexts/hfs/rule/fe-ui/fe-text-heading.yaml" },
     schema: [],
     messages: { heading: "This strong `Text` only titles the blocks that follow it, which is a heading written by hand: it has no level in the outline and each page spaces it differently. Give the group a `Section` title, a card `label`, or `Heading`." },
   },
@@ -114,7 +114,7 @@ type FunctionLike = TSESTree.FunctionDeclaration | TSESTree.FunctionExpression |
 const oneHighlightPerRender: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R359: a render states one highlighted thing; a second isHighlight is refused.", url: "contexts/hfs/rule/fe-ui/R359.yaml" },
+    docs: { description: "`fe-one-highlight`: a render states one highlighted thing; a second isHighlight is refused.", url: "contexts/hfs/rule/fe-ui/fe-one-highlight.yaml" },
     schema: [],
     messages: { second: "A second `isHighlight` in one render: when two things are highlighted neither is, and the eye has no first place to land. Keep the one that matters now and give the other its plain state." },
   },
@@ -154,7 +154,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "one-highlight-per-render": oneHighlightPerRender,
 }
 
-defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/R357.yaml")
+defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-text-block.yaml")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

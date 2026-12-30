@@ -1,5 +1,5 @@
 /**
- * Twin tests for `empty-options-type` (R45).
+ * Twin tests for `empty-options-type` (`be-module-shape`).
  *
  *   node --test src/empty-options.spec.ts
  */
@@ -17,7 +17,7 @@ test("the law publishes empty-options-type", () => {
     assert.deepEqual(Object.keys(rules), ["empty-options-type"])
 })
 
-test("R45: an options type with no options is EmptyOptions of @starci/common", () => {
+test("`be-module-shape`: an options type with no options is EmptyOptions of @starci/common", () => {
     assert.doesNotThrow(() => { tester.run("empty-options-type", emptyOptionsType, {
         valid: [
             { filename: OPTIONS, code: `${IMPORT}\nexport type LivenessOptions = EmptyOptions` },

@@ -62,7 +62,7 @@ const passInput = (input: AppRunInput): PassInput => ({
  */
 export const runAnalysesStep = (input: AppRunInput): Promise<StructureAnalyses> => analyseStructure(input.session, passInput(input));
 
-/** The structure step (`hfs`, and `secrets`, which the same pass finds): the rules over the tree with the answers of the analyses, in a child of their own. They judge generated output on the real disk (FE_WIRE_GENERATED, R52), so they too read what `prepare` made. */
+/** The structure step (`hfs`, and `secrets`, which the same pass finds): the rules over the tree with the answers of the analyses, in a child of their own. They judge generated output on the real disk (FE_WIRE_GENERATED, `fe-wire-generated`), so they too read what `prepare` made. */
 export async function runStructureStep(input: AppRunInput, analyses: StructureAnalyses, parts: AppPassParts): Promise<void> {
   parts.pass = await judgeStructureApart(input.session, { ...passInput(input), nativeLint: input.nativeLint }, analyses);
 }
@@ -79,7 +79,7 @@ export function mergeAppPass(input: Pick<AppRunInput, 'repoRoot' | 'tracked' | '
   const extra: CheckFinding[] = parts.format ?? [];
   const judged = extra.length === 0 ? [] : withWhy(extra, readWhy(skillRoot, [...new Set(extra.map((finding) => finding.code))])) as CheckFinding[];
   // A family's findings reach the result once: the pass already holds the ones the always-run rules produced. A migration already on the
-  // base is immutable, so what only a rewrite of it could clear is reported as a known item (R213, database-landed.mts).
+  // base is immutable, so what only a rewrite of it could clear is reported as a known item (`db-migration-shape`, database-landed.mts).
   const findings = withLandedMigrationsKnown([...base.findings, ...judged], { repoRoot, base: input.base });
   const counts = summarize(findings);
   return { ...base, findings, counts, ok: counts.error === 0, families: reports };

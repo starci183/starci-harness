@@ -14,5 +14,5 @@ rows:
     then: "its fragment, its brief and its row in `design.json`, and the canvas assembled again (`media/canvas/purpose`)"
   - { when: "a concept", then: "the sentences that describe it (`project/concept/change`)" }
 why: What is left behind is read as living by whoever comes next, and is kept in order for nobody.
-held: ["`HFS_UNUSED_EXPORT`: R25", "`i18n-keys`: R106", "`unused-symbol`: R280", review]
+held: ["`HFS_UNUSED_EXPORT`: `unused-export`", "`i18n-keys`: `fe-i18n-keys`", "`unused-symbol`: `unused-symbol`", review]
 see: [code/shared/imports/used-exports, code/be/transport/evolve, release/migration/shape, media/ui-change/applies-to]

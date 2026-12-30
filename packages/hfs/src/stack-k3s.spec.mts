@@ -128,7 +128,7 @@ test('an image repository is <host>/<namespace>/<app>, and ghcr.io keeps <owner>
   assert.equal(imagePrefix(null, 'p'), 'ghcr.io/${owner}/p-');
 });
 
-test('R294 judges a k3s environment and images.registry, and a runtime/kind mismatch is its own finding', () => {
+test('`stacks-deploy-config-invalid` judges a k3s environment and images.registry, and a runtime/kind mismatch is its own finding', () => {
   const root = tree();
   const input = { repoRoot: root, repo: { kind: 'app' }, isRoot: true } as Parameters<typeof stacksDeployFindings>[0];
   assert.deepEqual(stacksDeployFindings(input).map((finding) => finding.message), []);

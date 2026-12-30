@@ -1,4 +1,4 @@
-// R271: a product release keeps its v<semver> tag, root package version, image tags and database deployment ref together. The pushed images are named by the
+// `release-tag-mismatch`: a product release keeps its v<semver> tag, root package version, image tags and database deployment ref together. The pushed images are named by the
 // commit (sha-<sha>); the release name v<version> is a retag of that digest under a release guard. A migration runs in the stack deploy after the release tag.
 // Ordinary untagged development trees have no release version to compare. Workflow checks still run there.
 // YAML is parsed, so comments and unrelated jobs cannot supply a guard. Shell guards are deliberately a small, explicit form;
