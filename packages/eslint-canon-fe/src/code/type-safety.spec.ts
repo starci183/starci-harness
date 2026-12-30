@@ -1,7 +1,7 @@
 /**
  * Twin tests for the type-safety rule.
  *
- *   node --test src/type-safety.spec.ts
+ *   node --test src/code/type-safety.spec.ts
  *
  * The single cast is the case that matters. `x as T` is a narrowing the compiler can still partly
  * check, and forbidding it would make the rule an argument rather than a boundary - so the valid

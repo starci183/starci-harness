@@ -2,7 +2,7 @@
  * Discipline 5 (A06-02): no inline JSX `style`, no imperative DOM style mutation, and no raw colour
  * literals in app TS/TSX — active everywhere, including inside `<Fragment>`.
  *
- *   node --test src/no-app-inline-style.spec.ts
+ *   node --test src/ui/no-app-inline-style.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

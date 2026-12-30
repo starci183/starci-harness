@@ -1,7 +1,7 @@
 /**
  * Twin tests for the loading rules.
  *
- *   node --test src/loading.spec.ts
+ *   node --test src/data/loading.spec.ts
  *
  * The case that decides whether these rules are liveable is the `null` arm. A control that has
  * nowhere to go YET is drawn as nothing on purpose - contexts/ui/state/absent.yaml - and a rule that read that as a

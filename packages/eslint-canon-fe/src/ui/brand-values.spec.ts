@@ -1,7 +1,7 @@
 /**
  * Twin tests for the raw brand value rule (HFS `fe-style-token-only`, TypeScript half).
  *
- *   node --test src/brand-values.spec.ts
+ *   node --test src/ui/brand-values.spec.ts
  *
  * The cases that earn their place are the near misses: a fragment link that reads like a hex colour,
  * a component's `color="primary"` prop that reads like a paint, and a `data:` URI full of `#` and `px`.

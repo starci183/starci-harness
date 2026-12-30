@@ -1,7 +1,7 @@
 /**
  * Twin tests for the Next conventions rules (`FE_NEXT_CONVENTIONS`).
  *
- *   node --test src/next-conventions.spec.ts
+ *   node --test src/boundary/next-conventions.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

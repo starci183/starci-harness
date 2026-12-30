@@ -1,7 +1,7 @@
 /**
  * Twin tests for the size-growth law (HFS `size-growth` `HFS_SIZE_GROWTH`).
  *
- *   node --test src/size-growth.spec.ts
+ *   node --test src/code/size-growth.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

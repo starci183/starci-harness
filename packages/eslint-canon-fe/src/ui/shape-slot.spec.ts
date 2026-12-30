@@ -1,7 +1,7 @@
 /**
  * Twin tests for the shape and slot law.
  *
- *   node --test src/shape-slot.spec.ts
+ *   node --test src/ui/shape-slot.spec.ts
  *
  * The cases that matter sit at the edges of each scope: the connected half may hold status, SlotView and a route's
  * loading page own the status recipe, and a branch may keep its own interaction state.

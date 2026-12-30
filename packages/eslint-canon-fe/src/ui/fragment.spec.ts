@@ -2,7 +2,7 @@
  * The Fragment region: no canon front-end law that judges markup, look or libraries reports anything in a Fragment subtree, an import
  * whose every use is there, or a same-file helper only Fragment renders; code outside it is judged as before.
  *
- *   node --test src/fragment.spec.ts
+ *   node --test src/ui/fragment.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

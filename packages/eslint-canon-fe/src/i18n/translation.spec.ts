@@ -1,7 +1,7 @@
 /**
  * Twin tests for the translation rules.
  *
- *   node --test src/translation.spec.ts
+ *   node --test src/i18n/translation.spec.ts
  *
  * The cases that earn their place are the ones that separate a SENTENCE from a TOKEN in an object or
  * a generic prop (`"sm"` is a size, `"Search projects"` is copy), and the ones where a block is

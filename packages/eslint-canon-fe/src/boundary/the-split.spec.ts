@@ -1,7 +1,7 @@
 /**
  * Twin tests for the split rule.
  *
- *   node --test src/the-split.spec.ts
+ *   node --test src/boundary/the-split.spec.ts
  *
  * The scope is a slot role, so the cases that matter are the ones just outside it: the connected
  * half is SUPPOSED to reach for the world, and a rule that widened to every file in a surface

@@ -4,7 +4,7 @@
  * findings of its codes on the file ESLint visits. The trees below are the violating and the passing trees of
  * tests/architecture-*.spec.mjs, written to a hermetic repository (hfs.json, tsconfig, the files listed).
  *
- *   node --test src/project-graph.owners.spec.ts
+ *   node --test src/boundary/project-graph/project-graph.owners.spec.ts
  */
 import test, { type TestContext } from "node:test"
 import type { RuleTester } from "eslint"
@@ -278,7 +278,7 @@ const ACCEPTED = {
     "apps/web/src/features/pages/HomePage/index.tsx": 'import { CatalogBlock } from "../../../components/blocks/catalog/CatalogBlock"\nexport const HomePage = () => <CatalogBlock />\n',
     "apps/web/src/components/blocks/catalog/CatalogBlock/index.tsx": '"use client"\nimport { useCatalog } from "../../../../hooks"\nimport { CatalogBlockView } from "./component"\nexport const CatalogBlock = () => {\n  const value = useCatalog()\n  return <CatalogBlockView value={value} />\n}\n',
     "apps/web/src/components/blocks/catalog/CatalogBlock/component.tsx": 'import { CatalogLeaf } from "../../../leaves/CatalogLeaf"\nexport const CatalogBlockView = ({ value }: { readonly value: string }) => <CatalogLeaf value={value} />\n',
-    "apps/web/src/components/leaves/CatalogLeaf/index.tsx": 'import { useState } from "react"\nimport { useAutoScroll } from "../../../../../hooks"\nexport const CatalogLeaf = ({ value }: { readonly value: string }) => {\n  const ref = useAutoScroll()\n  const [open, setOpen] = useState(false)\n  return <button ref={ref} onClick={() => setOpen(!open)}>{open ? value : "closed"}</button>\n}\n',
+    "apps/web/src/components/leaves/CatalogLeaf/index.tsx": 'import { useState } from "react"\nimport { useAutoScroll } from "../../../hooks"\nexport const CatalogLeaf = ({ value }: { readonly value: string }) => {\n  const ref = useAutoScroll()\n  const [open, setOpen] = useState(false)\n  return <button ref={ref} onClick={() => setOpen(!open)}>{open ? value : "closed"}</button>\n}\n',
     "apps/web/src/hooks/index.ts": 'export { useCatalog } from "./catalog/use-catalog"\nexport { useAutoScroll } from "./ui/use-auto-scroll"\n',
     "apps/web/src/hooks/catalog/use-catalog.ts": 'import { readCatalog } from "../../modules/catalog/read-catalog"\nexport const useCatalog = () => readCatalog()\n',
     "apps/web/src/hooks/ui/use-auto-scroll.ts": 'import { useRef } from "react"\nexport const useAutoScroll = () => useRef(null)\n',
@@ -356,7 +356,7 @@ test("component-purity: a pure component reaches no data or world state, its con
             "apps/web/src/components/blocks/home/Plain/index.tsx": "import { useRouter } from 'next/navigation'\nimport { Plain } from './component'\nexport const Connected = () => {\n  useRouter()\n  return <Plain />\n}\n",
             "apps/web/src/components/leaves/Disclosure/index.tsx": 'import { useEffect, useRef, useState } from "react"\nexport const Disclosure = () => {\n  const ref = useRef(null)\n  const [open, setOpen] = useState(false)\n  useEffect(() => {}, [])\n  return <button ref={ref} onClick={() => setOpen(!open)}>{open}</button>\n}\n',
             // a leaf that owns product-world state
-            "apps/web/src/components/leaves/WorldLeaf/index.tsx": 'import { useThing } from "../../../../../hooks"\nexport const WorldLeaf = () => {\n  const value = useThing()\n  return <span>{value}</span>\n}\n',
+            "apps/web/src/components/leaves/WorldLeaf/index.tsx": 'import { useThing } from "../../../hooks"\nexport const WorldLeaf = () => {\n  const value = useThing()\n  return <span>{value}</span>\n}\n',
         },
     })
     s.tester.run("component-purity", ruleOf("component-purity"), {

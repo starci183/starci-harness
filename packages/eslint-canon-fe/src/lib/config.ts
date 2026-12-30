@@ -114,7 +114,7 @@ export const buildFeConfig = ({ hfs, plugin, source, reactHooks, tsPlugin, sonar
 /**
  * The canon rules that need no slot view: they judge a node and its types, never where the file sits in an app. A tree that is no HFS front end (a
  * runtime package, the harness UI) is linted by exactly these plus the type-aware, React Hooks and Sonar way rules. The set is closed by
- * config.spec.mjs: every other rule of the plugin refuses to run without `settings.starci.hfs`, so a rule added to the plugin is either listed here
+ * config.spec.ts: every other rule of the plugin refuses to run without `settings.starci.hfs`, so a rule added to the plugin is either listed here
  * or proven slot-bound there.
  */
 export const SLOT_FREE_RULES = Object.freeze([

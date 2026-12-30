@@ -1,7 +1,7 @@
 /**
  * Twin tests for the drawing law.
  *
- *   node --test src/drawing.spec.ts
+ *   node --test src/ui/drawing.spec.ts
  *
  * The scope is the pure half of a split tier. The cases that matter sit just outside it: the
  * connected half and the recipe composite are SUPPOSED to read status flags, and a layout alone

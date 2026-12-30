@@ -2,7 +2,7 @@
  * Twin tests for the explicit exported surface (`explicit-export-surface`): an exported declaration states its type, and the rule reports exactly the files the lint result
  * cache counts as open. The cases are the table the cache holds (packages/hfs/test/fixtures/explicit-surface-cases.json).
  *
- *   node --test src/explicit-surface.spec.ts
+ *   node --test src/code/explicit-surface.spec.ts
  */
 // proves: HFS_EXPLICIT_EXPORT_SURFACE
 import assert from "node:assert/strict"

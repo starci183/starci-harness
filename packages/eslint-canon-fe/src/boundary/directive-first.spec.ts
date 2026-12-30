@@ -1,7 +1,7 @@
 /**
  * Twin tests for the module directive position (`fe-directive-first`).
  *
- *   node --test src/directive-first.spec.ts
+ *   node --test src/boundary/directive-first.spec.ts
  */
 // proves: FE_DIRECTIVE_FIRST
 import assert from "node:assert/strict"

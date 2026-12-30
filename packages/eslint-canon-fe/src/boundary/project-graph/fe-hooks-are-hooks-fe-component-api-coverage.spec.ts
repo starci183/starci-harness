@@ -34,10 +34,10 @@ test(`\`fe-hooks-are-hooks\` \`fe-component-api\` accepts owned hooks and pure r
     "apps/web/src/hooks/index.ts": 'export { useData } from "./data/useData";',
     [shared]: 'export const helper = () => 1;',
     [clean]: 'export const Clean = () => <span />;',
-    [data]: 'import { useData } from "../../../../../hooks"; export const Data = () => null;',
+    [data]: 'import { useData } from "../../../hooks"; export const Data = () => null;',
     [react]: 'import { useContext } from "react"; export const ReactView = () => null;',
     [router]: 'import { useRouter } from "next/navigation"; export const Router = () => null;',
-    [own]: 'import { useData } from "../../../../../hooks"; const useOwn = () => useData(); export const Own = () => <span>{useOwn()}</span>;',
+    [own]: 'import { useData } from "../../../hooks"; const useOwn = () => useData(); export const Own = () => <span>{useOwn()}</span>;',
     [deep]: 'import { useData } from "../../../hooks/data/useData"; export const Deep = () => null;',
     [misplaced]: 'import { useRef } from "react"; export const useMisplaced = () => useRef(null);',
   }

@@ -1,7 +1,7 @@
 /**
  * Twin tests for the list rules (`FE_LIST_KEY`, under `fe-size-and-state-budget`).
  *
- *   node --test src/lists.spec.ts
+ *   node --test src/ui/lists.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"

@@ -1,7 +1,7 @@
 /**
  * Twin tests for the type-scale rule.
  *
- *   node --test src/type-scale.spec.ts
+ *   node --test src/ui/type-scale.spec.ts
  */
 import assert from "node:assert/strict"
 import test from "node:test"
