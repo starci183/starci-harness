@@ -4,12 +4,14 @@
 // An environment that declares `deploy.renamedFrom` (contexts/project/data/rename-declaration.yaml) is checked on both sides: each new volume of the map and the old volume it is copied
 // from, the old stack's services and how many still run, and the old releases base with its last accepted release (the rollback target of the adoption).
 import fs from 'node:fs';
+import { backupBase, backupWords, readFolder, releasesBase } from './backup-folder.mjs';
 import type { DeployConfig } from './config.mjs';
 import { firstLine, lines as splitLines } from './context.mjs';
 import type { Report, Spawn, StackContext } from './context.mjs';
 import { RELEASE_ID } from './digest.mjs';
 import { approvalMissing, refusal } from './errors.mjs';
 import { installAge } from './age-install.mjs';
+import { backupFolder } from './manager-backup.mjs';
 import { describeClash, edgeCollisions } from './edge-alias.mjs';
 import { checkLiveRestore, fixLiveRestore } from './live-restore.mjs';
 import type { LiveRestoreOutcome } from './live-restore.mjs';
@@ -111,8 +113,6 @@ function checkDisk(run: Runner, report: Report): void {
   else report.bad(`disk: only ${gigabytes} GB free under ${target}`);
 }
 
-const releasesBase = (config: DeployConfig): string => config.remote.releasesBase ?? `/srv/${config.stack}`;
-
 function directoryState(run: Runner, config: DeployConfig): string {
   const quoted = shellQuote(releasesBase(config));
   return run(`if [ ! -d ${quoted} ]; then echo missing; elif [ ! -w ${quoted} ]; then echo readonly; else echo writable; fi`).stdout.trim();
@@ -124,6 +124,23 @@ function checkReleasesDirectory(run: Runner, report: Report, config: DeployConfi
   if (state === 'writable') report.ok(`releases directory ${base} is writable`);
   else if (state === 'readonly') report.bad(`releases directory ${base} is not writable by the deploy user`);
   else report.bad(`releases directory ${base} is missing (create it once, owned by the deploy user)`);
+}
+
+/** The folders a deploy and `backup` write to on the manager: the unit's backups, its database backups under them, and the ingress stores. */
+const backupDirectories = (config: DeployConfig): string[] => [...new Set([backupBase(config), backupFolder(config), config.ingress?.backup?.dir].filter((dir): dir is string => typeof dir === 'string'))];
+
+/** Each backup folder takes a file, or can still be made, by the deploy user, and age is there: what a migration's backup needs, said before a deploy. */
+function checkBackupFolders(run: Runner, report: Report, config: DeployConfig): void {
+  let noAge = '';
+  for (const dir of backupDirectories(config)) {
+    const read = readFolder(run, dir);
+    if (!read) report.bad(`backup folder ${dir}: cannot be read on the manager`);
+    else if (read.state === 'ready') report.ok(`backup folder ${dir} takes a file of the user ${read.user}`);
+    else if (read.state === 'absent') report.ok(`backup folder ${dir} is not there yet; the user ${read.user} can make it`);
+    else report.bad(backupWords(read.state, { dir, user: read.user, env: config.env }));
+    if (read && !read.age) noAge = backupWords('no-age', { dir, user: read.user, env: config.env });
+  }
+  if (noAge) report.bad(noAge);
 }
 
 /**
@@ -166,6 +183,7 @@ function baseChecks(run: Runner, report: Report, config: DeployConfig): boolean 
   checkVolumes(run, report, config);
   checkDisk(run, report);
   checkReleasesDirectory(run, report, config);
+  checkBackupFolders(run, report, config);
   checkRenamedFrom(run, report, config);
   return true;
 }
@@ -214,16 +232,13 @@ function createVolumes(run: Runner, report: Report, config: DeployConfig, execut
   return created;
 }
 
-/** The backup directories the deploy block declares (volume backups and the ingress store backups), without duplicates. */
-const backupDirectories = (config: DeployConfig): string[] => [...new Set([config.backup?.dir, config.ingress?.backup?.dir].filter((dir): dir is string => typeof dir === 'string'))];
-
-/** Creates one declared backup directory (mode 750, owned by the deploy user): as the user first, with passwordless sudo when the parent is not theirs. */
+/** Creates one directory of the unit (mode 750, owned by the deploy user): as the user first, with passwordless sudo when the parent is not theirs. */
 function ensureDirectory(run: Runner, report: Report, dir: string): void {
   const quoted = shellQuote(dir);
   if (run(`test -d ${quoted}`).status === 0) return;
   const made = run(`install -d -m 750 ${quoted} || sudo -n install -d -o "$(id -un)" -m 750 ${quoted}`);
   if (made.status === 0) report.note(`created ${dir} (mode 750, owned by the deploy user)`);
-  else report.bad(`cannot create ${dir}: ${firstLine(made.stderr)} (declare a backup dir under the releases root, or create it once with sudo)`);
+  else report.bad(`cannot create ${dir}: ${firstLine(made.stderr)} (declare deploy.backup.dir under the releases base, or create it once with sudo)`);
 }
 
 /** Creates the releases directory and installs age (the backup encryptor) once, with passwordless sudo when the host allows it. */
@@ -316,7 +331,7 @@ async function checkEdgeNames(run: Runner, report: Report, config: DeployConfig)
   if (found.clashes.length === 0) report.ok(`edge networks (${found.networks.length}): no short service name is resolved by another tenant`);
 }
 
-/** The dry run of prepare: the prepare checks plus services, managed secrets and configs and the release pointers. Changes nothing. */
+/** The dry run of prepare: the prepare checks plus services, managed secrets and configs and the release pointers. Changes nothing: the file tried in a backup folder is removed at once. */
 export async function doctorHost(ctx: StackContext, config: DeployConfig, { sshCmd = null }: { sshCmd?: string | null } = {}, deps: RunnerDeps = {}): Promise<ActionResult> {
   return withRunner(ctx, config, { sshCmd }, deps, async (run, notes): Promise<ActionResult> => {
     const report = newReport();

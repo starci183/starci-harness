@@ -6,6 +6,7 @@
 // The files are NOT moved off the machine: copying them and proving a restore on an isolated host is the owner's job.
 import fs from 'node:fs';
 import path from 'node:path';
+import { backupBase } from './backup-folder.mjs';
 import type { BackupBlock, DeployConfig } from './config.mjs';
 import { firstLine } from './context.mjs';
 import type { StackContext } from './context.mjs';
@@ -50,7 +51,7 @@ function archiveJob(name: string, producer: string, { dir, stamp, recipient }: A
 }
 
 function planJobs(config: BackupConfig, { swarmState, stamp, recipient }: { swarmState: boolean; stamp: string; recipient: string }): ArchivePlan {
-  const dir = config.backup.dir ?? `/var/backups/${config.stack}`;
+  const dir = backupBase(config);
   const shared = { dir, stamp, recipient };
   const jobs = config.backup.volumes.map((entry) => {
     const mount = shellQuote(`${entry.volume}:/src:ro`);

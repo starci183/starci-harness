@@ -33,7 +33,7 @@ import type { DatabaseDecl, DatabaseTarget, MigrationPhase, SealedRef } from '..
 import type { DeployConfig } from './config.mjs';
 import { firstLine, lines as splitLines, tool } from './context.mjs';
 import type { StackContext } from './context.mjs';
-import { refusal } from './errors.mjs';
+import { StackError, refusal } from './errors.mjs';
 import type { ArchiveFacts, ManagerBackup } from './manager-backup.mjs';
 import type { ActionResult, Runner } from './remote.mjs';
 
@@ -350,7 +350,9 @@ async function stackBackup(p: PhaseInput, reached: Reached, lines: string[], sta
   const recipients = [...new Set([...backupRecipients(config.repoRoot), ...(config.remote.serverRecipient ? [config.remote.serverRecipient] : [])])];
   let made: ManagerBackup;
   try { made = await f.managerBackup(ctx, config, { run: p.run, container: reached.container, url: reached.pg.url, recipients, at: new Date(ctx.now()).toISOString() }); } catch (error) {
-    return { code: 'STACK_DEPLOY_BACKUP_FAILED', message: `the fresh database backup failed (${reasonOf(error)}); nothing was migrated or deployed` };
+    // A StackError of this module holds words written for a person and nothing the database or a tool printed; anything else is withheld.
+    const why = error instanceof StackError ? error.message.slice(error.code.length + 2) : reasonOf(error);
+    return { code: 'STACK_DEPLOY_BACKUP_FAILED', message: `the fresh database backup failed (${why}); nothing was migrated or deployed` };
   }
   const problems = backupProblems(made.receipt, made.facts, started);
   if (problems.length > 0) return { code: 'STACK_DEPLOY_BACKUP_UNVERIFIED', message: `${problems.join('; ')}; nothing was migrated or deployed` };
