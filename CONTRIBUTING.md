@@ -15,9 +15,9 @@ node cli/dist/main.js check loosening     # nothing weakens a check
 node cli/dist/main.js check secrets       # nothing secret lies in the tree
 ```
 
-## One way, in one home
+## One way, in one home, placed on purpose
 
-The harness does not teach how to code. It does two things.
+The harness does not teach how to code. Three principles hold all of it.
 
 **n → 1.** Where a job has several right ways, the harness writes down **one**, and everybody takes it. What is plainly wrong is never written: no page, no rule and no check of ours says it.
 
@@ -40,6 +40,17 @@ The test: could a good engineer or designer argue for the other way? Then choose
 | anything no machine can hold | `contexts/` | one sentence on one page; another page links to it |
 
 What a machine holds is not said again in `contexts/`, and what a type refuses gets no rule. The same line of an app is never reported twice for one fact. A new choice looks for its home first: what stands there already is changed, not joined by a second.
+
+**Placed on purpose.** A folder is a domain. What belongs to a domain lies in its folder, and nothing of another domain does: `contexts/`, `cli/` and every package alike.
+
+| | Several right ways: ours in bold |
+| --- | --- |
+| Grouping | by kind of file (all judges, all YAML, all specs), or **by domain: `db/` holds what judges a database, its data and its spec** |
+| A name | what a file is made of (`utils`, `helpers`, `rules`), what it once was, or **the domain it serves today** |
+| The same domain in two parts | a name of its own in each, or **one name everywhere: `db` in the catalog, in the judges and in the codes (`DB_`)** |
+| What two domains use | in the first that needed it, or **in `shared/` of the folder that holds both, and only once a second one uses it** |
+
+Before you add a file, say its domain in one word. The folder of that name takes it; none has it, it is a new folder and never the nearest one. A folder whose files answer two questions is two folders, and one that lost its purpose changes its name or goes in the same change.
 
 ## Why is it needed?
 
