@@ -90,7 +90,7 @@ test('`seeds-shape` accepts the three levels with their manifests, and judges no
   assert.deepEqual(judge(t, { '.starcistacks/application-stacks.yaml': DECLARATION }), []);
 });
 
-test('HFS_SEEDS_SHAPE: a loose seed, a level of an undeclared environment; custody in a level is the secret judges' line', (t) => {
+test('HFS_SEEDS_SHAPE: a loose seed, a level of an undeclared environment; custody in a level is left to the secret judges', (t) => {
   const list = judge(t, {
     '.starcistacks/application-stacks.yaml': DECLARATION,
     '.starcistacks/dev/app/seeds/old.sql': 'select 1;\n',
