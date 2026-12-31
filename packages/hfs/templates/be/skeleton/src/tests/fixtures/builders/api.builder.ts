@@ -34,7 +34,7 @@ export const buildWiringProof = (): WiringProof => ({
             refreshTtlSeconds: 2592000,
             bcryptCost: 4,
             returnOrigin: "https://app.fixture.example",
-            google: null,
+            providers: [],
             cookie: { name: "refresh_token" },
             budget: { loginAttempts: 10, resetAttempts: 5, windowMs: 900000 },
         },

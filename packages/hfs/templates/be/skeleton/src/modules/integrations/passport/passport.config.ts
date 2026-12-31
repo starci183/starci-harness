@@ -1,3 +1,4 @@
+import { google } from "@starci/auth/server"
 import type { EnvSource } from "@modules/platform/config"
 import type { PassportOptions } from "./passport.options"
 
@@ -9,15 +10,17 @@ const LOGIN_ATTEMPTS = 10
 const RESET_ATTEMPTS = 5
 const ATTEMPT_WINDOW_MS = 900_000
 
-/** The Google client, or null when the deployment declares none (the Google door is then unavailable). */
-const readGoogle = (env: EnvSource): PassportOptions["google"] =>
+/** The sign-in providers the deployment declares: Google when it has a client, else none (the Google door is then unavailable). */
+const readProviders = (env: EnvSource): PassportOptions["providers"] =>
     env.has("GOOGLE_CLIENT_ID")
-        ? {
-              clientId: env.string("GOOGLE_CLIENT_ID"),
-              clientSecret: env.secret("GOOGLE_CLIENT_SECRET"),
-              callbackUrl: env.url("GOOGLE_CALLBACK_URL"),
-          }
-        : null
+        ? [
+              google({
+                  clientId: env.string("GOOGLE_CLIENT_ID"),
+                  clientSecret: env.secret("GOOGLE_CLIENT_SECRET"),
+                  callbackUrl: env.url("GOOGLE_CALLBACK_URL"),
+              }),
+          ]
+        : []
 
 /** The key set: the signing key, and the previous public key while its access tokens are still valid (a rotation). */
 const readKeys = (env: EnvSource): PassportOptions["keys"] => {
@@ -37,7 +40,7 @@ export const parsePassportConfig = (env: EnvSource): PassportOptions => ({
     refreshTtlSeconds: env.int("AUTH_REFRESH_TTL_SECONDS", REFRESH_TTL_SECONDS),
     bcryptCost: env.int("AUTH_BCRYPT_COST", BCRYPT_COST),
     returnOrigin: new URL(env.url("AUTH_WEB_ORIGIN")).origin,
-    google: readGoogle(env),
+    providers: readProviders(env),
     cookie: {
         name: env.optionalCookieName("AUTH_COOKIE_NAME") ?? REFRESH_COOKIE_NAME,
         domain: env.optionalDomain("AUTH_COOKIE_DOMAIN"),

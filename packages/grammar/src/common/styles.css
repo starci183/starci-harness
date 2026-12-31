@@ -2251,6 +2251,8 @@
     /* A list row's title line carries a short fact at its end, and its marks sit in one wrapping row under the description. */
     .starci-core-list-box-item [data-grammar-list-head="true"] { display: flex; align-items: baseline; justify-content: space-between; gap: var(--grammar-inline-gap); min-inline-size: 0; }
     .starci-core-list-box-item [data-grammar-list-meta="true"] { flex: none; }
+    /* The count under the time takes its own width and a step: the last message keeps every word that fits. */
+    .starci-core-list-box-item [data-grammar-list-head="true"]:has(> [data-grammar-list-trailing="true"]) { gap: var(--grammar-identity-gap); }
     .starci-core-list-box-item [data-grammar-list-footer="true"] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--grammar-identity-gap); margin-block-start: var(--grammar-identity-gap); }
 
     /* One track split by share, the legend under it: the dot, the label and the amount. Track, tones and forced-colors are owned by `components-bar-track.css`. */
@@ -5726,6 +5728,8 @@
         align-items: center;
         gap: 0.75rem;
     }
+
+    .starci-core-divider > span { display: flex; }
 
     .starci-core-divider-rule {
         flex: 1 1 0%;
