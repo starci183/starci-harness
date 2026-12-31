@@ -67,7 +67,7 @@ function fixture(context: TestContext): Fixture {
 }
 
 const cleanCheck = (root: string, findings: Record<string, unknown>[] = []) => ({ ok: findings.length === 0, repoRoot: root, profile: 'app', manifest: '3.4.0', tracked: 3,
-  findings, counts: { error: findings.length, warning: 0, info: 0 }, machine: { status: 'ran', files: 3, kinds: ['backend', 'frontend'] } });
+  findings, counts: { error: findings.length, warning: 0, info: 0 }, molds: { status: 'ran', files: 3, kinds: ['backend', 'frontend'] } });
 
 function transport(fixture: Fixture, calls: Run[]): LinterRunner {
   return async ({ cwd, linter, files }) => {

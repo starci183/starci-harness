@@ -1,5 +1,5 @@
 // scaffold-template-canon-be.heavy.spec.mts - the skeleton's platform capabilities, code and specs, the sign-in (identity and passport), its
-// specs included, and the store adapters of integrations/seed (the data standard, `data-store-invalid`) pass the back-end canon they ship with, its borrowed typescript-eslint, stylistic and Sonar way rules included (shippedCanon), and so do the entity base of platform/database and the table entity that extends it, which
+// specs included, and the store adapters of integrations/seed (the data standard, `data-store-invalid`) pass the back-end canon they ship with, and so do the entity base of platform/database and the table entity that extends it, which
 // the first `starci app add table` writes (contexts/code/data.md), and everything the first `starci app add job` writes over
 // @starci/jobs, which is type-checked against the built package as well.
 // An app copies a platform capability byte-identical, so a skeleton file the canon refuses is a finding every app inherits
@@ -41,22 +41,6 @@ const lockedOk = (root: string): LockResult => {
   fs.writeFileSync(path.join(root, 'package-lock.json'), '{}\n');
   return { ok: true };
 };
-
-/**
- * The typescript-eslint rules whose verdict is the installed type graph: this fixture installs the packages a judged file's types come from
- * only where a rule needs them (the kit, nest-kit, auth, mail), so a type of @nestjs/cqrs or typeorm reads as unresolved here and these
- * rules would judge the fixture, not the template. An app installs everything and its own lint runs them.
- */
-const TYPE_GRAPH_RULES = new Set(['@typescript-eslint/no-unsafe-assignment', '@typescript-eslint/no-unsafe-member-access', '@typescript-eslint/no-unsafe-call', '@typescript-eslint/no-unsafe-return', '@typescript-eslint/no-unsafe-argument']);
-
-/**
- * The canon's flat config as the rendered be/eslint.config.mjs builds it: the starci-be laws, the borrowed typescript-eslint rules
- * (array-type, consistent-type-assertions, ...), the stylistic and Sonar way blocks, all of it but TYPE_GRAPH_RULES. A managed file
- * `app check` requires byte for byte and the canon it ships with therefore never contradict each other.
- */
-const shippedCanon = (config: Linter.Config[]): Linter.Config[] => config.map((block) => (block.rules === undefined ? block : {
-  ...block, rules: Object.fromEntries(Object.entries(block.rules).filter(([id]) => !TYPE_GRAPH_RULES.has(id))),
-}));
 
 /** A tsconfig beside the app's that resolves every package from the installs above; the app's own tsconfig stays as rendered. */
 const lintProject = (be: string) => {
@@ -176,9 +160,8 @@ test(`the skeleton's platform capabilities pass the starci-be canon`, { timeout:
   const project = lintProject(be);
   // reason: the canon answers typescript-eslint's FlatConfig blocks; they are eslint's flat config, but under exactOptionalPropertyTypes its
   // LanguageOptions lacks the index signature eslint's own type declares, so the one boundary is named here.
-  const config = shippedCanon(await starciBeConfig({ hfs: loadHfs(pathToFileURL(path.join(be, 'eslint.config.mjs')).href) }) as Linter.Config[]);
-  assert.ok(config.some((block) => Object.keys(block.rules ?? {}).includes('starci-be/http-needs-timeout')), 'the canon rules are on');
-  assert.ok(config.some((block) => Object.keys(block.rules ?? {}).includes('@typescript-eslint/array-type')), 'the borrowed rules are on');
+  const config = (starciBeConfig({ hfs: loadHfs(pathToFileURL(path.join(be, 'eslint.config.mjs')).href) }) as Linter.Config[]);
+  assert.ok(config.some((block) => Object.keys(block.rules ?? {}).includes('starci-be/no-raw-sql')), 'the canon rules are on');
   const eslint = new ESLint({ cwd: be, overrideConfigFile: true, errorOnUnmatchedPattern: false, overrideConfig: [
     ...config, { files: ['**/*.ts'], languageOptions: { parserOptions: { projectService: false, project, tsconfigRootDir: be } } },
   ] });

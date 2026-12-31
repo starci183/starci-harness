@@ -33,12 +33,6 @@ const lockedOk = (root: string): LockResult => {
   return { ok: true };
 };
 
-/** Type-graph verdicts judge the fixture's partial installs, not the template (an app installs everything and runs them itself). */
-const TYPE_GRAPH_RULES = new Set(['@typescript-eslint/no-unsafe-assignment', '@typescript-eslint/no-unsafe-member-access', '@typescript-eslint/no-unsafe-call', '@typescript-eslint/no-unsafe-return', '@typescript-eslint/no-unsafe-argument']);
-const shippedCanon = (config: Linter.Config[]): Linter.Config[] => config.map((block) => (block.rules === undefined ? block : {
-  ...block, rules: Object.fromEntries(Object.entries(block.rules).filter(([id]) => !TYPE_GRAPH_RULES.has(id))),
-}));
-
 const installBuilt = (root: string, name: string) => {
   for (const part of ['package.json', 'dist']) fs.cpSync(path.resolve(HFS, '..', name, part), path.join(root, 'node_modules', '@starci', name, part), { recursive: true });
 };
@@ -91,8 +85,8 @@ for (const signUp of ['mail', 'direct']) test(`every managed TypeScript file of 
     fs.writeFileSync(path.join(root, target.path), target.content);
   }
   const sides = [
-    { name: 'be', files: managed.filter((target) => target.path.startsWith('be/')), canon: async (dir: string) => shippedCanon(await starciBeConfig({ hfs: loadBeHfs(pathToFileURL(path.join(dir, 'eslint.config.mjs')).href) }) as Linter.Config[]) },
-    { name: 'fe', files: managed.filter((target) => target.path.startsWith('fe/')), canon: async (dir: string) => shippedCanon(starciFeConfig({ hfs: loadFeHfs(pathToFileURL(path.join(dir, 'eslint.config.mjs')).href) }) as Linter.Config[]) },
+    { name: 'be', files: managed.filter((target) => target.path.startsWith('be/')), canon: async (dir: string) => (starciBeConfig({ hfs: loadBeHfs(pathToFileURL(path.join(dir, 'eslint.config.mjs')).href) }) as Linter.Config[]) },
+    { name: 'fe', files: managed.filter((target) => target.path.startsWith('fe/')), canon: async (dir: string) => (starciFeConfig({ hfs: loadFeHfs(pathToFileURL(path.join(dir, 'eslint.config.mjs')).href) }) as Linter.Config[]) },
   ];
   const judged: string[] = [];
   const problems: string[] = [];

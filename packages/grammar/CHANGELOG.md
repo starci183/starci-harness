@@ -2,6 +2,12 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## 0.65.0 - 2027-01-01
+
+- Look: nothing moved.
+- Changed: the line follows `@starci/eslint-grammar` 0.65, whose rules are in three parts (common, core, offset-pop) and hold the elements, classes and tokens that `@starci/eslint-canon-fe` held. The two are taken together.
+  App follow-up: raise both in one change.
+
 ## 0.64.143 - Look, Core: Core is HeroUI. `core/theme.css` sets only the brand accent pair, the font and the Terminal tokens: every grey, status hue, shadow and field token is HeroUI's own, light and dark.
 - Fixed, both families: in a step graph laid by `layoutSteps` the road into a step that wears an edit tag is long enough for its "+" to stand clear of the tag. The boxes say it (`stepCardBox`, `stepShapeSize`, `loopNodeBox` give `hasTag` from the props they are given).
 - Added: `PlacedGraph` takes `fitWidth`: the first view fits the frame's width, so a tall flow opens at up to 1 and runs on below. Off unless asked, as the canvas is.
