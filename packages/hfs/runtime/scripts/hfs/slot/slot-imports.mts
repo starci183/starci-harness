@@ -9,7 +9,7 @@ import { braceVariants, globExpression } from '../../lib/glob.mjs';
 const isEntryFile = (name: string): boolean => name === 'index.ts' || name === 'index.tsx';
 
 function declaredEntry(slot: Slot, relative: string): boolean {
-  return (slot.entries ?? []).some((entry: string) => braceVariants(entry).some((pattern: string) => globExpression(pattern).test(relative)));
+  return (slot.entries ?? []).some((entry: string) => braceVariants(entry.replace(/<[^>]+>/g, '*')).some((pattern: string) => globExpression(pattern).test(relative)));
 }
 
 function unownedPathProblem(from: ClassifiedPath, to: ClassifiedPath): ImportVerdict | null {

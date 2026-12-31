@@ -1,7 +1,7 @@
-// fe-hooks.mts - where a custom hook is declared, what a file and a domain of `hooks/` hold, and who reaches for SWR's request hooks.
+// fe-hooks.mts - where a custom hook is declared, what a hook file and a domain of `hooks/` hold, and who reaches for SWR's request hooks.
+// Which files lie in a folder of `hooks/` is the slot manifest's (FE_SLOT_FILE_ROLE).
 import path from 'node:path';
 import { allowsFile } from '../../../slot/allows.mjs';
-import { treeOf } from '../../../architecture/required-files.mjs';
 import { byCodeUnit } from '../../../../lib/list.mjs';
 import type { Judging, TreeRule } from '../../rule.mjs';
 import type { SideTree } from '../../side-tree.mjs';
@@ -66,32 +66,22 @@ const isSwrKeyName = (name: string): boolean => /^[A-Z][A-Z0-9_]*_SWR_KEY$/u.tes
 const HOOK_FILE = /^use[A-Z0-9]\w*\.ts$/u;
 const SERVER_READER = /^(?!use[A-Z0-9])[a-z][A-Za-z0-9]*\.server\.ts$/u;
 
-/** How a file sits in `hooks/`: what is wrong with its name, and whether its exports are judged as a hook's or a shared file's. */
-interface Placement { readonly stray: string | null; readonly hookFile: boolean; readonly sharedFile: boolean; readonly serverReader: boolean }
-const NONE = { stray: null, hookFile: false, sharedFile: false, serverReader: false } as const;
+/** How the exports of a file of `hooks/` are judged: as a hook's, as a shared file's, or neither. */
+interface Placement { readonly hookFile: boolean; readonly sharedFile: boolean; readonly serverReader: boolean }
 
-const placementOf = (judging: Judging, fe: FeTree, file: FeFile): Placement | null => {
-  // A file no slot names under a hooks domain is not a hook either.
-  const near = file.slot === null ? fe.place(file.rel) : null;
-  if (near?.status === 'no-slot' && near.nearest?.slot === 'fe.hooks') return { ...NONE, stray: 'This file is in `hooks/` but is not a React hook. Hooks are `use<Name>.ts`.' };
+const placementOf = (judging: Judging, file: FeFile): Placement | null => {
   const base = path.posix.basename(file.rel);
   if (inSlot(file, ...FAMILY_SLOTS)) {
-    const verdict = allowsFile(judging.tree.config.hfs, file.rel);
-    if (verdict === null || verdict.allowed) return { ...NONE, hookFile: !file.role && HOOK_FILE.test(base) };
-    return { ...NONE, stray: /\/api\/(?:sse|graphql)\/subscriptions\//u.test(file.rel)
-      ? `\`${base}\` is not a file \`${file.slot}\` names in a subscriptions folder. A stream or GraphQL subscription hook is \`useSubscribe<X>Swr.ts\`, one hook per file, exporting at most its \`SUBSCRIBE_<X>_SWR_KEY\`.`
-      : `\`${base}\` is not a file \`${file.slot}\` names. This family holds \`${verdict.allows.join('`, `')}\`.` };
+    const allowed = allowsFile(judging.tree.config.hfs, file.rel)?.allowed !== false;
+    return { hookFile: allowed && !file.role && HOOK_FILE.test(base), sharedFile: false, serverReader: false };
   }
   if (!inSlot(file, 'fe.hooks')) return null;
-  if (file.rel === file.root) return { ...NONE, stray: 'A file directly in `hooks/`. Hooks live in a family folder or in `hooks/<domain>/use<Name>.ts`.' };
-  const inDomain = file.rel === `${file.root}/${base}`;
-  const sharedFile = inDomain && file.role === 'shared';
-  const hookFile = HOOK_FILE.test(base);
-  const serverReader = SERVER_READER.test(belowRoot(file));
-  const stray = !hookFile && !sharedFile && !(inDomain && file.role === 'entry') && !serverReader
-    ? `\`${base}\` is in \`hooks/\` but is not a React hook. Hooks are \`use<Name>.ts\`; the domain's non-hook helpers go in \`<domain>.shared.ts\`; a guest read for a page's head or preview image goes in \`<name>.server.ts\`.`
-    : null;
-  return { stray, hookFile, sharedFile, serverReader };
+  const inFolder = file.rel !== file.root;
+  return {
+    hookFile: inFolder && HOOK_FILE.test(base),
+    sharedFile: file.rel === `${file.root}/${base}` && file.role === 'shared',
+    serverReader: SERVER_READER.test(belowRoot(file)),
+  };
 };
 
 /** One name a file exports: where its statement stands, and the declaration behind it when the file declares it. */
@@ -138,39 +128,17 @@ const hooksMold: TreeRule = {
   judge(judging) {
     const fe = feTreeOf(judging.tree);
     for (const file of fe.sources) {
-      const judged = placementOf(judging, fe, file);
+      const judged = placementOf(judging, file);
       if (judged === null) continue;
-      if (judged.stray !== null) judging.report(HOOKS_RULE, file.rel, TOP, judged.stray);
       for (const use of referencesOf(file.skeleton)) {
         if (use.form !== 'import' || !SERVER_ONLY.has(use.specifier) || (judged.serverReader && use.specifier === 'server-only')) continue;
         judging.report(HOOKS_RULE, file.rel, use.from, `\`${use.specifier}\` marks server-only code, which is not a hook. The front end reads its back end through the operations of \`modules/api\`, wrapped by the SWR hooks of \`hooks/swr/\`.`);
       }
-      if (judged.stray !== null) continue;
       if (judged.sharedFile) {
         for (const entry of entriesOf(file.skeleton)) if (HOOK_NAME.test(entry.name)) judging.report(HOOKS_RULE, file.rel, entry.at, `\`${entry.name}\` is a hook exported from the shared helper file. Give it its own \`use<Name>.ts\`.`);
       } else if (judged.hookFile) judgeHookFile(judging, file);
     }
   },
-};
-
-const SHARED = /\.shared\.[cm]?tsx?$/u;
-const stemOf = (rel: string): string => path.posix.basename(rel).replace(/\.[cm]?tsx?$/u, '');
-
-/** A hooks domain has one shared file, named after it. */
-const judgeSharedFiles = ({ tree, report }: Judging, fe: FeTree): void => {
-  const byDomain = new Map<string, string[]>();
-  for (const rel of [...treeOf(tree.config.root).files].sort(byCodeUnit)) {
-    const { slot, root } = fe.place(rel);
-    if (slot !== 'fe.hooks' || !root || /\.spec\.[cm]?tsx?$/u.test(rel) || !SHARED.test(rel)) continue;
-    const list = byDomain.get(root);
-    if (list) list.push(rel); else byDomain.set(root, [rel]);
-  }
-  for (const [root, list] of byDomain) {
-    const domain = path.posix.basename(root);
-    const isOwn = (rel: string): boolean => stemOf(rel) === `${domain}.shared` && path.posix.dirname(rel) === root;
-    for (const rel of list.filter(item => !isOwn(item))) report(HOOKS_RULE, rel, TOP, `${rel} is a shared file that is not ${root}/${domain}.shared.ts; a hooks domain has one shared file for its non-hook helpers, named after the domain. Move the helpers into it.`);
-    for (const rel of list.filter(isOwn).slice(1)) report(HOOKS_RULE, rel, TOP, `${rel} is a second shared file of hooks domain ${domain}; a domain has exactly one, ${domain}.shared.ts. Merge the helpers into it.`);
-  }
 };
 
 /** A helper two files of a domain declare is copied instead of shared. */
@@ -200,9 +168,7 @@ const judgeCopiedHelpers = ({ report }: Judging, fe: FeTree): void => {
 const hooksAreHooks: TreeRule = {
   codes: [HOOKS_RULE], sides: ['fe'],
   judge(judging) {
-    const fe = feTreeOf(judging.tree);
-    judgeSharedFiles(judging, fe);
-    judgeCopiedHelpers(judging, fe);
+    judgeCopiedHelpers(judging, feTreeOf(judging.tree));
   },
 };
 

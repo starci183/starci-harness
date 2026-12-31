@@ -251,6 +251,8 @@ function checkSideRootEntry(state: HfsState, entry: string) {
     if (entry === 'src') { finding('HFS_ROOT_SRC_FORBIDDEN_FE', entry, 'The fe side keeps source only under apps/<app>/src; the fe/src/ tree must move.'); return; }
     if (isFeTestPath(entry) || isFeTestPath(`${entry}/x`)) return;
   }
+  // A path a forbidden slot names is that slot's one finding (path-findings.mts).
+  if (state.resolver.classifyPath(entry).status === 'forbidden') return;
   if (!allowed.has(entry)) finding('HFS_ROOT_ENTRY_FORBIDDEN', entry, `Root entry ${entry} of the ${profile} side is not in the slots of the ${profile} side.`);
 }
 
@@ -380,7 +382,7 @@ export function checkAppRoot({ root, resolver, tree = treeView(root) }: { root: 
   violations.push(...checkRepoPresentation({ root, tree, profile: 'app' }).violations);
   const allowed = slotRootEntries(resolver, 'app');
   for (const entry of [...tree.top].sort(byCodeUnit)) {
-    if (NON_NPM_ENTRIES.has(entry) || /\.md$/iu.test(entry)) continue;
+    if (NON_NPM_ENTRIES.has(entry) || /\.md$/iu.test(entry) || resolver.classifyPath(entry).status === 'forbidden') continue;
     if (!allowed.has(entry)) finding('HFS_ROOT_ENTRY_FORBIDDEN', entry, `Root entry ${entry} is not in the slots of the app root.`);
   }
   for (const entry of [...requiredRootEntries(resolver)].sort(byCodeUnit)) {

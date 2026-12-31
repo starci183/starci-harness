@@ -10,36 +10,29 @@ const of = (t: TestContext, code: string, files: FileMap, apps?: { name: string;
 const S = 'apps/web/src';
 const UTIL = `${S}/modules/utils/a.ts`;
 
-test('a concern of the stack has one library, the Fragment aside', (t) => {
-  assert.deepEqual(of(t, 'FE_STACK_FORBIDDEN', { [UTIL]: "import clsx from 'clsx';\n", [`${S}/modules/utils/b.ts`]: "import { Fragment } from '@starci/grammar';\nimport 'moment';\n" }), []);
-  assert.deepEqual(of(t, 'FE_STACK_FORBIDDEN', { [UTIL]: "import moment from 'moment';\n" }), [`FE_STACK_FORBIDDEN ${UTIL}:1`]);
+test('a library the Grammar alone reaches is not imported by the app; what the manifest forbids is told there', (t) => {
+  assert.deepEqual(of(t, 'FE_STACK_FORBIDDEN', { [UTIL]: "import clsx from 'clsx';\nimport moment from 'moment';\n", [`${S}/modules/utils/b.ts`]: "import { Fragment } from '@starci/grammar';\nimport 'elkjs';\n" }), []);
+  assert.deepEqual(of(t, 'FE_STACK_FORBIDDEN', { [UTIL]: "import { ReactFlow } from '@xyflow/react';\n" }), [`FE_STACK_FORBIDDEN ${UTIL}:1`]);
 });
 
-test('there is one i18n stack, built by the shared package', (t) => {
+test('the proxy takes no routes barrel', (t) => {
   const proxy = `${S}/proxy.ts`;
-  assert.deepEqual(of(t, 'FE_I18N_PLACEMENT', { [UTIL]: "import { createNavigation } from '@starci/next-i18n';\nexport const nav = createNavigation();\n", [proxy]: "import createProxy from '@starci/next-i18n/proxy';\nexport default createProxy({});\n" }), []);
-  assert.deepEqual(of(t, 'FE_I18N_PLACEMENT', {
-    [UTIL]: "import i18n from 'rosetta';\nimport { createNavigation } from 'next-intl/navigation';\nimport * as routing from 'next-intl/routing';\nexport const { Link } = createNavigation(routing.defineRouting({}));\n",
-    [proxy]: "import createMiddleware from 'next-intl/middleware';\nimport { r } from './modules/routes';\nexport default createMiddleware(r);\n",
-    [`${S}/modules/routes/index.ts`]: 'export const r = 1;\n',
-  }), [`FE_I18N_PLACEMENT ${UTIL}:1`, `FE_I18N_PLACEMENT ${UTIL}:4`, `FE_I18N_PLACEMENT ${UTIL}:4`, `FE_I18N_PLACEMENT ${proxy}:2`, `FE_I18N_PLACEMENT ${proxy}:3`]);
+  const routes = { [`${S}/modules/routes/index.ts`]: 'export const r = 1;\n' };
+  assert.deepEqual(of(t, 'FE_I18N_PLACEMENT', { ...routes, [proxy]: "import createProxy from '@starci/next-i18n/proxy';\nexport default createProxy({});\n" }), []);
+  assert.deepEqual(of(t, 'FE_I18N_PLACEMENT', { ...routes, [proxy]: "import { r } from './modules/routes';\nexport default r;\n" }), [`FE_I18N_PLACEMENT ${proxy}:1`]);
 });
 
 test('navigation knows the locale, and one module loads the font', (t) => {
   assert.deepEqual(of(t, 'FE_I18N_NAVIGATION', { [UTIL]: "import { notFound } from 'next/navigation';\nimport type Link from 'next/link';\n", [`${S}/modules/routes/index.ts`]: "import Link from 'next/link';\n" }), []);
   assert.deepEqual(of(t, 'FE_I18N_NAVIGATION', { [UTIL]: "import Link from 'next/link';\nimport { useRouter } from 'next/navigation';\n" }), [`FE_I18N_NAVIGATION ${UTIL}:1`, `FE_I18N_NAVIGATION ${UTIL}:2`]);
-  assert.deepEqual(of(t, 'FE_FONT_LOAD', { [`${S}/modules/brand/font.ts`]: "import { Inter } from 'next/font/google';\n", [`${S}/app/[locale]/layout.tsx`]: "import { Inter } from 'next/font/google';\n" }), []);
-  assert.deepEqual(of(t, 'FE_FONT_LOAD', { [UTIL]: "import { Inter } from 'next/font/google';\n" }), [`FE_FONT_LOAD ${UTIL}:1`]);
+  assert.deepEqual(of(t, 'FE_FONT_OWNER', { [`${S}/modules/brand/font.ts`]: "import { Inter } from 'next/font/google';\n", [`${S}/app/[locale]/layout.tsx`]: "import { Inter } from 'next/font/google';\n" }), []);
+  assert.deepEqual(of(t, 'FE_FONT_OWNER', { [UTIL]: "import { Inter } from 'next/font/google';\n" }), [`FE_FONT_OWNER ${UTIL}:1`]);
 });
 
-test('a page exports its metadata and is a server adapter with one local default', (t) => {
+test('a page exports its metadata', (t) => {
   const page = `${S}/app/[locale]/page.tsx`;
-  const right = { [page]: 'export const metadata = {};\nconst Page = () => null;\nexport default Page;\n' };
-  for (const code of ['FE_PAGE_METADATA_MISSING', 'FE_ROUTE_DEFAULT_EXPORT', 'FE_ROUTE_CLIENT_BOUNDARY']) assert.deepEqual(of(t, code, right), []);
-  const wrong = { [page]: "'use client';\nimport { useRouter } from 'next/navigation';\nexport default function Page() {}\n" };
-  assert.deepEqual(of(t, 'FE_PAGE_METADATA_MISSING', wrong), [`FE_PAGE_METADATA_MISSING ${page}:1`]);
-  assert.deepEqual(of(t, 'FE_ROUTE_CLIENT_BOUNDARY', wrong), [`FE_ROUTE_CLIENT_BOUNDARY ${page}:1`]);
-  assert.deepEqual(of(t, 'FE_ROUTE_DEFAULT_EXPORT', { [page]: "export { Page as default } from './other';\n" }), [`FE_ROUTE_DEFAULT_EXPORT ${page}:1`]);
+  assert.deepEqual(of(t, 'FE_PAGE_METADATA_MISSING', { [page]: 'export const metadata = {};\nconst Page = () => null;\nexport default Page;\n' }), []);
+  assert.deepEqual(of(t, 'FE_PAGE_METADATA_MISSING', { [page]: 'export default function Page() {}\n' }), [`FE_PAGE_METADATA_MISSING ${page}:1`]);
 });
 
 test('a mounting route file imports one feature and declares no second component', (t) => {

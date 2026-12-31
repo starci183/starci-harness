@@ -61,18 +61,27 @@ function allowsOf(slot: Slot, kind: string | undefined): string[] {
   });
 }
 
-/** The filename placeholder uses the same lowercase word boundaries as the Fragment stylesheet prefix. */
+/**
+ * The filename placeholders a glob cannot say: `<kebab-name>` (the lowercase word boundaries of the Fragment stylesheet prefix), `<Name>` (what
+ * follows `use` in a hook file) and `<reader>` (a camelCase name that is not a hook's).
+ */
+const FILENAMES: Readonly<Record<string, string>> = {
+  'kebab-name': '[a-z][a-z0-9]*(?:-[a-z0-9]+)*',
+  Name: '[A-Z0-9][A-Za-z0-9_]*',
+  reader: '(?!use[A-Z0-9])[a-z][A-Za-z0-9]*',
+};
+
 function entryExpression(variant: string): RegExp {
   const glob = globExpression(variant);
-  if (!variant.includes('<kebab-name>')) return glob;
-  return new RegExp(glob.source.replaceAll('<kebab-name>', '[a-z][a-z0-9]*(?:-[a-z0-9]+)*'), 'u');
+  const source = Object.entries(FILENAMES).reduce((text, [name, form]) => text.replaceAll(`<${name}>`, form), glob.source);
+  return source === glob.source ? glob : new RegExp(source, 'u');
 }
 
 function matchersOf(entries: readonly string[] | undefined, bindings: Bindings): EntryMatcher[] {
   return (entries ?? []).flatMap((entry) => {
     const directory = entry.endsWith('/');
     const body = directory ? entry.slice(0, -1) : entry;
-    const filled = body.replace(VAR, (whole: string, name: string) => bindings[name] ?? (name === 'kebab-name' ? whole : '*'));
+    const filled = body.replace(VAR, (whole: string, name: string) => bindings[name] ?? (Object.hasOwn(FILENAMES, name) ? whole : '*'));
     return braceVariants(filled).map((variant: string) => ({ entry, directory, expression: entryExpression(directory ? `${variant}/**` : variant) }));
   });
 }

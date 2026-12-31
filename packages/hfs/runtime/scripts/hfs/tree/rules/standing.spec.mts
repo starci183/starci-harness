@@ -3,12 +3,10 @@ import { test } from 'node:test';
 import { judged, said } from '../../../../../test/helpers/tree-fixture.mjs';
 import { STANDING_RULES } from './standing.mjs';
 
-test('the folders of a side hold what their slot asks, in English', (t) => {
+test('the documents of a side are in English', (t) => {
   const findings = said(judged(t, STANDING_RULES, { files: {
-    'apps/core/src/app.module.ts': null,
     'src/modules/platform/clock/README.md': 'Đồng hồ của hệ thống.\n',
   } }));
-  assert.ok(findings.some(item => item.startsWith('HFS_REQUIRED_FILE_MISSING apps/core/src/app.module.ts')), findings.join('\n'));
   assert.ok(findings.some(item => item.startsWith('HFS_DOC_NOT_ENGLISH src/modules/platform/clock/README.md')), findings.join('\n'));
 });
 

@@ -7,8 +7,8 @@ import path from 'node:path';
  * A package that must hand a consumer something its root barrel cannot (a server-safe subset the root barrel's hook-using composites
  * would poison in a Server Component) declares the entry in its `package.json` `exports` map as `"./<name>"` and writes it as
  * `src/entries/<name>.ts`, built to `dist/entries/<name>.js`. Nothing else is an entry: a key with a path or a pattern, a file with
- * another extension, a nested folder and an undeclared name are not. The entry names live here once; the source-layout check
- * (FE_SOURCE_LAYOUT_INVALID) and the package-shape check (FE_PACKAGE_SHAPE) read them.
+ * another extension, a nested folder and an undeclared name are not. The entry names live here once; the package-shape
+ * check (FE_PACKAGE_SHAPE) reads them.
  */
 export const ENTRIES_FOLDER = 'entries';
 

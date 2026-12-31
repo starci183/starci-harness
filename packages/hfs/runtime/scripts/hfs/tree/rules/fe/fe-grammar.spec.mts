@@ -23,8 +23,11 @@ const app = (sheet: string): FileMap => ({
 });
 const right = (): FileMap => app(contract.styleEntry);
 
-test('an install with every peer keeps the contract, one without a peer does not', (t) => {
+test('the installed package keeps the contract; what the app declares is not judged here', (t) => {
   assert.deepEqual(of(t, 'ARCH_GRAMMAR_CONTRACT_INVALID', right()), []);
-  const bare = { ...right(), 'apps/web/package.json': JSON.stringify({ name: '@fixture/web', dependencies: { [contract.package]: '1.0.0' } }) };
-  assert.notDeepEqual(of(t, 'ARCH_GRAMMAR_CONTRACT_INVALID', bare), []);
+  // A missing peer and a missing sheet are FE_STACK_CORE_MISSING's and FE_GLOBALS_IMPORTS_MISSING's.
+  const bare = { ...right(), 'apps/web/package.json': JSON.stringify({ name: '@fixture/web', dependencies: { [contract.package]: '1.0.0' } }), [`${S}/app/globals.css`]: '' };
+  assert.deepEqual(of(t, 'ARCH_GRAMMAR_CONTRACT_INVALID', bare), []);
+  const unexported = { ...right(), [`../node_modules/${contract.package}/package.json`]: JSON.stringify({ name: contract.package, exports: {}, peerDependencies: {} }) };
+  assert.notDeepEqual(of(t, 'ARCH_GRAMMAR_CONTRACT_INVALID', unexported), []);
 });

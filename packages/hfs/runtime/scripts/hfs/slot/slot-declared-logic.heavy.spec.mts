@@ -89,7 +89,7 @@ function storageApp(made: string[], names: string[]) {
   return installTypeScript(gitAdd(dir));
 }
 
-const SLOT_CODES = /^(?:HFS_SLOT_|HFS_REQUIRED_FILE_MISSING|BE_SOURCE_FORM|BE_SPEC_PLACEMENT)/;
+const SLOT_CODES = /^(?:HFS_SLOT_|BE_SOURCE_FORM|BE_SPEC_PLACEMENT)/;
 const storageFindings = (result: ReturnType<typeof checkRepo>) => result.findings.filter((finding) => SLOT_CODES.test(finding.code) && String(finding.path).includes('integrations/object-storage'));
 
 test('a scaffold-shaped object-storage tree with the skeleton names is complete and every file is one the slot admits', (t) => {

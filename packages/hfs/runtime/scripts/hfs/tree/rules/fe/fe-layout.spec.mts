@@ -1,4 +1,4 @@
-// fe-layout.spec.mts - each demand on the folders, roots, route slots and packages: an app that keeps it and one that breaks it.
+// fe-layout.spec.mts - each demand on the folders, route slots and packages: an app that keeps it and one that breaks it.
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
 import type { FileMap } from '../../../../../../test/helpers/side-fixture.mjs';
@@ -17,16 +17,12 @@ test('a component tree holds folders of components, their own names, and reads n
     [`${S}/app/[locale]/page.tsx`]: 'const Page = () => null;\nexport default Page;\n',
   }), []);
   assert.deepEqual(of(t, 'FE_SOURCE_FORM', {
-    [`${S}/features/pages/Home/blocks/Card.tsx`]: 'export const Card = 1;\n',
-    [`${S}/components/leaves/Mark/utils/sum.ts`]: 'export const sum = 1;\n',
-    [`${S}/components/leaves/Mark/index.tsx`]: "import shape from './shape.json';\nexport const meta = { shape: 'block' };\nexport const Other = shape;\n",
-    [`${S}/app/helper.ts`]: 'export const a = 1;\n',
+    [`${S}/components/leaves/Mark/index.tsx`]: "export const meta = { shape: 'block' };\nexport const Other = 1;\n",
     [`${S}/app/[locale]/page.tsx`]: 'const Home = () => null;\nexport default Home;\n',
     [`${S}/app/[locale]/layout.tsx`]: 'export const a = 1;\n',
   }), [
-    `FE_SOURCE_FORM ${S}/app/[locale]/layout.tsx:1`, `FE_SOURCE_FORM ${S}/app/[locale]/page.tsx:2`, `FE_SOURCE_FORM ${S}/app/helper.ts:1`,
-    `FE_SOURCE_FORM ${S}/components/leaves/Mark/index.tsx:1`, `FE_SOURCE_FORM ${S}/components/leaves/Mark/index.tsx:1`, `FE_SOURCE_FORM ${S}/components/leaves/Mark/index.tsx:2`,
-    `FE_SOURCE_FORM ${S}/components/leaves/Mark/utils/sum.ts:1`, `FE_SOURCE_FORM ${S}/features/pages/Home/blocks/Card.tsx:1`,
+    `FE_SOURCE_FORM ${S}/app/[locale]/layout.tsx:1`, `FE_SOURCE_FORM ${S}/app/[locale]/page.tsx:2`,
+    `FE_SOURCE_FORM ${S}/components/leaves/Mark/index.tsx:1`, `FE_SOURCE_FORM ${S}/components/leaves/Mark/index.tsx:1`,
   ]);
 });
 
@@ -40,25 +36,37 @@ test('with two apps a layer that knows no feature lies in the shared package, an
   ]);
 });
 
-test('source under an app belongs to a tier or is loaded by name', (t) => {
-  assert.deepEqual(of(t, 'FE_SOURCE_LAYOUT_INVALID', { [`${S}/instrumentation.ts`]: '', [`${S}/hooks/cart/useCart.ts`]: '', [`${S}/components/leaves/Mark/index.tsx`]: '', [`${S}/features/index.ts`]: '' }), []);
-  assert.deepEqual(of(t, 'FE_SOURCE_LAYOUT_INVALID', { [`${S}/helpers.ts`]: '', [`${S}/hooks/useCart.ts`]: '', [`${S}/components/shells/A/index.tsx`]: '', [`${S}/features/shared/a.ts`]: '' }), [
-    `FE_SOURCE_LAYOUT_INVALID ${S}/components/shells/A/index.tsx:1`, `FE_SOURCE_LAYOUT_INVALID ${S}/features/shared/a.ts:1`, `FE_SOURCE_LAYOUT_INVALID ${S}/helpers.ts:1`, `FE_SOURCE_LAYOUT_INVALID ${S}/hooks/useCart.ts:1`,
-  ]);
+/** Every finding of these rules over an app with these files, the fixture's placeholders left out. */
+const all = (t: TestContext, files: FileMap): string[] => said(judged(t, RULES, { profile: 'fe', files, declaration: { grammar: 'core' } })).filter(line => !line.includes('.keep'));
+
+test('a stray file is told once, by the slot that refuses it', (t) => {
+  for (const file of [`${S}/components/leaves/Mark/utils/sum.ts`, `${S}/features/pages/Home/blocks/Card.tsx`, `${S}/app/api/pay/route.ts`, `${S}/app/orders/page.tsx`,
+    `${S}/hooks/useCart.ts`, `${S}/hooks/cart/sum.ts`, `${S}/hooks/cart/user.ts`, `${S}/hooks/cart/useCart.server.ts`, `${S}/components/blocks/Card/card.css`, `${S}/modules/cart/cart.css`]) {
+    const code = file.endsWith('page.tsx') ? 'export default function Page() { return null; }\n' : '';
+    assert.deepEqual(all(t, { [file]: code }), [`FE_SLOT_FILE_ROLE ${file}:1`], file);
+  }
+  assert.deepEqual(all(t, { [`${S}/modules/brand/brand.css`]: '', [`${S}/app/globals.css`]: '', [`${S}/app/health/live/route.ts`]: '', [`${S}/hooks/cart/useCart.ts`]: '', [`${S}/hooks/cart/og.server.ts`]: '' }), []);
+  // A picture beside the code is HFS_STATIC_ASSET_OUTSIDE_STATICS's alone.
+  assert.deepEqual(all(t, { [`${S}/components/leaves/Mark/a.png`]: '' }), []);
 });
 
-test('the only route handler is the liveness probe, and every slot file has a name its slot knows', (t) => {
-  const roles = (files: FileMap): string[] => of(t, 'FE_SLOT_FILE_ROLE', files).filter(line => !line.includes('.keep'));
-  assert.deepEqual(of(t, 'FE_ROUTE_HANDLER_FORBIDDEN', { [`${S}/app/health/live/route.ts`]: '' }), []);
-  assert.deepEqual(of(t, 'FE_ROUTE_HANDLER_FORBIDDEN', { [`${S}/app/api/pay/route.ts`]: '' }), [`FE_ROUTE_HANDLER_FORBIDDEN ${S}/app/api/pay/route.ts:1`]);
-  assert.deepEqual(roles({ [`${S}/hooks/cart/index.ts`]: '', [`${S}/hooks/cart/useCart.ts`]: '' }), []);
-  assert.deepEqual(roles({ [`${S}/hooks/cart/page.tsx`]: '' }), [`FE_SLOT_FILE_ROLE ${S}/hooks/cart/page.tsx:1`]);
+test('a page default-exports one function of its own file', (t) => {
+  const page = `${S}/app/[locale]/page.tsx`;
+  for (const code of ["export { Home as default } from './other';\n", "export { Page as default } from './other';\n", "import Page from './other';\nexport default Page;\n"]) {
+    assert.equal(of(t, 'FE_SOURCE_FORM', { [page]: code }).length, 1, code);
+  }
 });
 
-test('an app has its error boundaries', (t) => {
-  const boundaries = Object.fromEntries(['global-error', '[locale]/error', '[locale]/not-found', '[locale]/loading'].map(name => [`${S}/app/${name}.tsx`, '']));
-  assert.deepEqual(of(t, 'FE_ERROR_BOUNDARY_MISSING', boundaries), []);
-  assert.equal(of(t, 'FE_ERROR_BOUNDARY_MISSING', { [`${S}/app/global-error.tsx`]: '' }).length, 3);
+test('a shape record is read by the gallery alone', (t) => {
+  const index = `${S}/components/leaves/Mark/index.tsx`;
+  assert.deepEqual(all(t, { [index]: "import shape from './shape.json';\nexport const Mark = shape;\n" }), [`FE_SHAPE_IMPORT ${index}:1`]);
+});
+
+test('a shared component package holds tiers and declared entries, no helper folder', (t) => {
+  const manifest = { '../package.json': JSON.stringify({ private: true, workspaces: ['fe/apps/*', 'fe/packages/*'] }), 'packages/fixture-ui/package.json': JSON.stringify({ name: '@fixture/ui', scripts: { build: 'tsc' }, exports: { '.': './dist/index.js' } }), 'packages/fixture-ui/src/leaves/Mark/index.tsx': 'export const Mark = 1;\n' };
+  const of2 = (files: FileMap): string[] => said(judged(t, RULES, { profile: 'fe', files: { ...manifest, ...files }, declaration: { optionalSlots: ['repo.packages', 'fe.package.ui'], grammar: 'core' } })).filter(line => !line.includes('.keep'));
+  assert.deepEqual(of2({ 'packages/fixture-ui/src/shells/a.ts': 'export const a = 1;\n' }), ['FE_PACKAGE_SHAPE packages/fixture-ui/src/shells/a.ts:1']);
+  assert.deepEqual(of2({ 'packages/fixture-ui/src/leaves/Mark/utils/sum.ts': 'export const sum = 1;\n' }), ['FE_SOURCE_FORM packages/fixture-ui/src/leaves/Mark/utils/sum.ts:1']);
 });
 
 test('a shared package is built and exports what it built', (t) => {
