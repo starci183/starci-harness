@@ -1,4 +1,4 @@
-// contexts/lane/cache/invalidated-by.yaml: a whole-program part of the structure step (cache/hfs-family.mts) is judged again when something its run read changed, and only then. The
+// contexts/work/lane.md: a whole-program part of the structure step (cache/hfs-family.mts) is judged again when something its run read changed, and only then. The
 // children run for real over a small app; the fingerprint stands still, so what is judged again is the key's doing alone.
 import test from 'node:test';
 import type { TestContext } from 'node:test';

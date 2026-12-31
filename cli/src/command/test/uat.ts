@@ -123,7 +123,7 @@ const mountable = (path: string, what: string): string => {
     return path
 }
 
-// A folder outside git is a project of its own (contexts/harness/state/project.yaml), so the app is the working directory.
+// A folder outside git is a project of its own (contexts/machine/computer.md), so the app is the working directory.
 const repositoryOrCwd = async (cwd: string): Promise<string> => {
     try {
         return resolve(await repositoryRoot(cwd))
@@ -151,7 +151,7 @@ const walkedApp = async (root: string): Promise<{ readonly project: string; read
 /** The folder name of the runs of a script that walks no journey; no journey can carry it. */
 const NO_JOURNEY = "_look"
 
-/** Drops the older runs of the journey (contexts/harness/state/walk.yaml), a run on the commit of a tag never, and none git cannot answer for; returns what went. */
+/** Drops the older runs of the journey (contexts/machine/computer.md), a run on the commit of a tag never, and none git cannot answer for; returns what went. */
 const dropOlder = async (root: string, runs: string, keep: number): Promise<string[]> => {
     const released = async (name: string): Promise<boolean> => {
         const commit = commitOfRun(join(runs, name))
@@ -222,7 +222,7 @@ const describeRun = (data: UatRunData, timeoutMs: number): string[] => {
         `forwards ${forwards}`,
         `env ${env}; args ${args}`,
         `run ${data.out}: ${files}`,
-        `result ${data.result}: open every picture, then write what you saw and the verdict of each step into it (contexts/harness/state/walk.yaml)`,
+        `result ${data.result}: open every picture, then write what you saw and the verdict of each step into it (contexts/machine/computer.md)`,
         ...(data.dropped.length === 0 ? [] : [`dropped older runs: ${data.dropped.join(", ")}`]),
         pagesNote(data.pages),
         verdictOf(data, timeoutMs),
@@ -253,7 +253,7 @@ const prepareApp = async (root: string, timeoutMs: number, progress: (line: stri
 /** `starci test uat <script>`: runs a Playwright script in the pinned Playwright image, with host ports forwarded on 127.0.0.1, into a run folder of its own. */
 export const testUatVerb = defineVerb({
     path: ["test", "uat"],
-    summary: "run a Playwright ESM script in the pinned Playwright image (contexts/lane/data/uat.yaml), after giving the checkout its install and the workspace dependencies its app imports (UAT_APP_SETUP_FAILED when one cannot be given): host ports forwarded on 127.0.0.1, named variables and -- arguments handed to it, whose values are taken out of all it prints and leaves. The run gets a folder of its own in the harness state, at /evidence in the container, and leaves its pictures and result.yaml there (contexts/harness/state/walk.yaml), with --journey every step of it to be judged; older runs of the journey go. Exit 0 is a script that ran through; a walk whose every page answered 5xx refuses UAT_APP_UNSERVED and leaves no run",
+    summary: "run a Playwright ESM script in the pinned Playwright image (cli/data/uat.yaml), after giving the checkout its install and the workspace dependencies its app imports (UAT_APP_SETUP_FAILED when one cannot be given): host ports forwarded on 127.0.0.1, named variables and -- arguments handed to it, whose values are taken out of all it prints and leaves. The run gets a folder of its own in the harness state, at /evidence in the container, and leaves its pictures and result.yaml there (contexts/machine/computer.md), with --journey every step of it to be judged; older runs of the journey go. Exit 0 is a script that ran through; a walk whose every page answered 5xx refuses UAT_APP_UNSERVED and leaves no run",
     effect: "host",
     roles: ["worker", "agent", "owner"],
     schema: "starci/test-uat",
@@ -261,7 +261,7 @@ export const testUatVerb = defineVerb({
         script: { kind: "string", summary: "the script (.mjs): `import { chromium } from \"playwright\"`, work at top level, relative paths land in the run folder", required: true, positional: true },
         journey: { kind: "string", summary: "the journey the script walks, by the name of its file in .starcistacks/uat/; the variables of its account are handed over as --pass-env does, and the password fe/gallery/look.json seals for the seeded account of a dev unit is opened when the shell does not set it" },
         forward: { kind: "string", summary: "host ports the browser reaches on 127.0.0.1 inside the container (port,port,...)" },
-        timeout: { kind: "string", summary: "seconds to the deadline of the run; the container is killed and removed at it (default contexts/lane/data/uat.yaml timeoutMs)" },
+        timeout: { kind: "string", summary: "seconds to the deadline of the run; the container is killed and removed at it (default cli/data/uat.yaml timeoutMs)" },
         image: { kind: "string", summary: "another official Playwright image (<repo>:v<x.y.z>-<distro>) instead of the pinned one" },
         env: { kind: "string", summary: "the unit (<env>/<stack>) that is walked; a bare environment holding one stack names it (default dev). The sealed account is opened for a dev unit only, and prod is not walked" },
         "pass-env": { kind: "string", summary: "variables of this process's environment handed to the script by name only (NAME,NAME,...); the values never reach argv or the output" },
@@ -273,7 +273,7 @@ export const testUatVerb = defineVerb({
         const journey = flags.journey === undefined ? undefined : readJourney(root, flags.journey)
         const forwards = portsOf(flags.forward)
         const level = flags.env === undefined ? null : levelOf(unitOf(root, flags.env))
-        if (level === "prod") throw new Refusal("UAT_PROD_REFUSED", `${String(flags.env)} is production, which no journey touches (contexts/project/work/journey.yaml); walk a dev or a staging unit`)
+        if (level === "prod") throw new Refusal("UAT_PROD_REFUSED", `${String(flags.env)} is production, which no journey touches (contexts/code/test.md); walk a dev or a staging unit`)
         const account = journey?.account ?? []
         const handed = await handedOf(root, () => unitOf(root, flags.env ?? "dev"), account, namesOf(flags["pass-env"], account))
         const timeoutMs = timeoutOf(flags.timeout, config.timeoutMs)

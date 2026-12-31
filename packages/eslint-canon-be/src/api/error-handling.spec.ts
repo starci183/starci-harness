@@ -127,7 +127,7 @@ test("a thrown value's type derives from DomainError", () => {
     })
 })
 
-test("a throw that escapes a catch rethrows the caught value or carries it as cause (`be-error-cause-dropped`, contexts/code/be/error/catch.yaml)", () => {
+test("a throw that escapes a catch rethrows the caught value or carries it as cause (`be-error-cause-dropped`, contexts/code/be.md)", () => {
     const DECLS = `declare class PlanError extends Error { constructor(input: { code: string; cause?: unknown }) }
 declare function a(): void
 declare function wrap(e: unknown): Error

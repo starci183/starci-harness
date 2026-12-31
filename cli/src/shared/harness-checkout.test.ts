@@ -30,7 +30,7 @@ void test("an empty folder, an app and an installed CLI are not", (t) => {
     const empty = tree(t, [])
     const app = tree(t, ["package.json", "hfs.json", "be/package.json", "fe/package.json", "cli/package.json"])
     declare(app, "app")
-    const installed = tree(t, ["package.json", "contexts/index/main.md"])
+    const installed = tree(t, ["package.json", "AGENTS.md"])
     declare(installed, "runtime")
     for (const root of [empty, app, installed]) assert.equal(isHarnessCheckout(root), false, root)
 })

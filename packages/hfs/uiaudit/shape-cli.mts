@@ -1,4 +1,4 @@
-// shape-cli.mts - `starci test ui-review <record> --by <model> [--out <brief.md>]` (contexts/media/shape/review-commands.yaml). The harness never calls a model: the command
+// shape-cli.mts - `starci test ui-review <record> --by <model> [--out <brief.md>]` (contexts/app/brand.md). The harness never calls a model: the command
 // hands out the one look at a record, writing who looks and at which shapes into its `review`, and prints the brief a reviewer, never the agent that built it, reads before it
 // writes its findings there. `--all` does it for every record that is due, in one brief; `--again` hands out another look, on the owner's word alone.
 // Exit 0 done, 1 a record could not be handed out, 2 bad usage.
@@ -39,7 +39,7 @@ const lastName = (id: string): string => id.slice(id.lastIndexOf('/') + 1);
 /** The name a record goes by in the address of the sheet: its folder's last name where only one folder has it, else its path under `fe/`. */
 const sheetName = (records: readonly ShapeRecord[], { id }: ShapeRecord): string => (records.filter((one) => lastName(one.id) === lastName(id)).length === 1 ? lastName(id) : id);
 
-/** The address of the live sheet of `things` (contexts/media/shape/shots.yaml), on the gallery port of the app where it declares one. */
+/** The address of the live sheet of `things` (contexts/app/brand.md), on the gallery port of the app where it declares one. */
 function sheetAddress(cwd: string, params: GalleryParams, things: readonly string[]): string {
   const stack = findStackDeclaration(cwd);
   const port = galleryPort(stack.doc ? declaredBasePort(stack.doc) : null, params);
@@ -101,7 +101,7 @@ function named(records: readonly ShapeRecord[], name: string): ShapeRecord {
   if (whole !== undefined) return whole;
   const last = records.filter((one) => lastName(one.id) === wanted);
   if (last.length === 1) return last[0] as ShapeRecord;
-  throw new Error(last.length === 0 ? `the front end has no record ${name} (contexts/media/shape/record.yaml); ${USAGE}` : `${name} names ${String(last.length)} records: ${last.map((one) => one.id).join(', ')}`);
+  throw new Error(last.length === 0 ? `the front end has no record ${name} (contexts/app/brand.md); ${USAGE}` : `${name} names ${String(last.length)} records: ${last.map((one) => one.id).join(', ')}`);
 }
 
 function review(argv: readonly string[], io: Io): number {

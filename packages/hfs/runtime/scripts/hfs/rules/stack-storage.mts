@@ -1,4 +1,4 @@
-// stack-storage.mts - `stack-storage-missing`: a project ships its own MinIO, in development and in deployment, on ONE condition (contexts/media/statics/storage-condition.yaml):
+// stack-storage.mts - `stack-storage-missing`: a project ships its own MinIO, in development and in deployment, on ONE condition (contexts/app/brand.md):
 // it has statics/ (a file other than the .gitkeep starter) or its back end needs object storage (scripts/lib/storage-need.mts: the @starci/object-storage
 // dependency, a `storage` custody member, a sealed storage-* secret). No condition met: no MinIO.
 //   STACK_STORAGE_MISSING       the condition holds and the dev environment declares no `storage` service (or a Swarm production stack defines none);
@@ -17,7 +17,7 @@ import { isUnitId } from '../../lib/stack-units.mjs';
 
 const STACK_FILE = `${STACK_ROOT}/application-stacks.yaml`;
 const KEBAB_PATH = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/u;
-const WHY = '(contexts/media/statics/storage-condition.yaml)';
+const WHY = '(contexts/app/brand.md)';
 const map = (value: unknown): Record<string, unknown> => (plain(value) ? value : {});
 
 /** The environment of a compose service as a map, whatever form it is written in (mapping or KEY=VALUE list). */

@@ -26,7 +26,7 @@ test("every rule this law declares is exported under its published name", () => 
   }
 })
 
-test("contexts/code/fe/function/split-unit.yaml: the drawing half receives everything and asks for nothing", () => {
+test("contexts/code/fe.md: the drawing half receives everything and asks for nothing", () => {
   assert.doesNotThrow(() => tester.run("presentational-purity", presentationalPurity, {
     valid: [
       { filename: DRAWING, code: "const E = (input) => input.props.label" },
@@ -74,7 +74,7 @@ test("contexts/code/fe/function/split-unit.yaml: the drawing half receives every
   }))
 })
 
-test("contexts/code/fe/function/connected-half.yaml: a connected block renders only its exact pure twin", () => {
+test("contexts/code/fe.md: a connected block renders only its exact pure twin", () => {
   assert.doesNotThrow(() => tester.run("connected-block-has-presentational-twin", connectedBlockHasPresentationalTwin, {
     valid: [
       {

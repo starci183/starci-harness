@@ -29,4 +29,4 @@ A figure's unit is lighter than its value by design: a price's "/tháng", a coun
 <Text role="figure" tabular unit="/tháng">490.000đ</Text>
 ```
 
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).
+Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe.md).

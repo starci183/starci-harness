@@ -63,7 +63,7 @@ const withoutRecord = async (root: string, folders: readonly string[], stale: re
     if (committed.length === 0) {
         return [
             `${head}, and HEAD does not. By hand, for the pins this install wrote and nothing else:`,
-            "1. read git diff of the package.json files and set each pin that names a local version back to the one HEAD has; any other edit there stays (contexts/lane/worktree/move-edit.yaml)",
+            "1. read git diff of the package.json files and set each pin that names a local version back to the one HEAD has; any other edit there stays (contexts/work/lane.md)",
             `2. delete from the lockfile every "node_modules/..." entry whose "resolved" names this machine: ${stale.join(", ")}`,
             "3. run starci npm install in the lockfile's folder: npm resolves the entries that are gone",
         ].join("\n")

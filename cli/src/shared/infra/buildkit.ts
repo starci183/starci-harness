@@ -12,7 +12,7 @@ import type { Keep, Measured } from "./services.js"
 import { shellQuote } from "./ssh.js"
 
 /**
- * The remote BuildKit of a managed VPS (contexts/machine/buildkit/service.yaml): one rootless
+ * The remote BuildKit of a managed VPS (contexts/machine/server.md): one rootless
  * buildkitd per server as a host-level docker compose project, its only door a Unix socket that the ssh user `starci-build` reaches through
  * a forced-command gate admitting exactly `buildctl dial-stdio`. The service is the self-contained folder infra/vps/services/buildkit
  * (service.yaml, compose.yaml, buildkitd.toml); the host roles catalog deploys it as the `buildkit` service of the `starci` role (kind
@@ -80,7 +80,7 @@ export const loadBuildkit = (infraDir: string = locateInfra()): BuildkitService 
     return { ...service, folder, composeTemplate: readText(join(folder, "compose.yaml")), tomlTemplate: readText(join(folder, "buildkitd.toml")) }
 }
 
-/** The image by digest from contexts/package/stack/pins.yaml; its tag must be the buildctl release, rootless. */
+/** The image by digest from cli/data/pins.yaml; its tag must be the buildctl release, rootless. */
 export const buildkitImage = (service: BuildkitService, infraDir: string = locateInfra()): string => {
     const image = resolveImages({ buildkit: service.image }, infraDir).buildkit
     const tag = image.slice(service.image.image.length + 1, image.indexOf("@"))

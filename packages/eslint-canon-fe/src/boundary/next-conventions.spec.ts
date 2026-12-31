@@ -21,7 +21,7 @@ test("every rule this law declares is a rule", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
 })
 
-test("contexts/code/fe/i18n/stack-owner.yaml: next-intl is the only i18n stack", () => {
+test("contexts/code/fe.md: next-intl is the only i18n stack", () => {
   assert.doesNotThrow(() => tester.run("no-second-i18n-stack", noSecondI18nStack, {
     valid: [
       { code: "import { useTranslations } from \"next-intl\"" },
@@ -40,7 +40,7 @@ test("contexts/code/fe/i18n/stack-owner.yaml: next-intl is the only i18n stack",
   }))
 })
 
-test("contexts/code/fe/i18n/stack-owner.yaml: html lang comes from the locale", () => {
+test("contexts/code/fe.md: html lang comes from the locale", () => {
   assert.doesNotThrow(() => tester.run("html-lang-from-locale", htmlLangFromLocale, {
     valid: [
       { code: "const L = ({ locale }) => <html lang={locale}><body /></html>" },
@@ -56,7 +56,7 @@ test("contexts/code/fe/i18n/stack-owner.yaml: html lang comes from the locale", 
   }))
 })
 
-test("contexts/code/fe/boundaries/boundary-files.yaml: a Suspense boundary has a fallback that renders something", () => {
+test("contexts/code/fe.md: a Suspense boundary has a fallback that renders something", () => {
   assert.doesNotThrow(() => tester.run("no-null-suspense-fallback", noNullSuspenseFallback, {
     valid: [
       { code: "const A = () => <Suspense fallback={<Skeleton />}><B /></Suspense>" },
@@ -72,7 +72,7 @@ test("contexts/code/fe/boundaries/boundary-files.yaml: a Suspense boundary has a
   }))
 })
 
-test("contexts/code/fe/i18n/navigation.yaml: no hand-drawn anchor for an internal route", () => {
+test("contexts/code/fe.md: no hand-drawn anchor for an internal route", () => {
   assert.doesNotThrow(() => tester.run("no-native-anchor", noNativeAnchor, {
     valid: [
       { code: 'const A = () => <a href="https://example.com" target="_blank" rel="noopener noreferrer">x</a>' },
@@ -91,7 +91,7 @@ test("contexts/code/fe/i18n/navigation.yaml: no hand-drawn anchor for an interna
   }))
 })
 
-test("contexts/code/fe/i18n/navigation.yaml: a route is built by modules/routes, not written at the call", () => {
+test("contexts/code/fe.md: a route is built by modules/routes, not written at the call", () => {
   const NAV = at("apps/web/src/components/blocks/Nav/index.tsx")
   assert.doesNotThrow(() => tester.run("no-hardcoded-route", noHardcodedRoute, {
     valid: [

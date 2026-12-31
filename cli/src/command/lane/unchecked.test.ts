@@ -1,4 +1,4 @@
-// A landing before its full check (contexts/lane/land/unchecked): either of two switches opens it, nothing is checked and its git commands start no hook,
+// A landing before its full check (contexts/work/lane.md): either of two switches opens it, nothing is checked and its git commands start no hook,
 // the commit says what it owes, and nothing but a full gate over a tree that holds it settles that. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"

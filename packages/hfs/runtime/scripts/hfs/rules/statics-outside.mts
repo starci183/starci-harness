@@ -1,4 +1,4 @@
-// statics-outside.mts - `static-asset-outside-statics`: an app's media lives in statics/, never beside the code (contexts/media/statics/media-beside-code.yaml). A tracked media file
+// statics-outside.mts - `static-asset-outside-statics`: an app's media lives in statics/, never beside the code (contexts/app/brand.md). A tracked media file
 // (png jpg jpeg webp avif gif svg mp4 webm, or vtt captions) under `fe/**/public/**` or `{fe,be}/**/src/**` is HFS_STATIC_ASSET_OUTSIDE_STATICS: move it to
 // statics/<area>/ and reference it by its staticsKey, so one folder holds every image, the project's own MinIO serves it, and a page never bundles it.
 // `fe/**/public/` may hold only the favicon, the app's own logo and the PWA/manifest icons (PUBLIC_ALLOWED, a fixed name pattern, no hfs.json allowlist);
@@ -32,5 +32,5 @@ export function isStaticAssetOutside(file: string): boolean {
 export function staticsOutsideFindings({ repo, isRoot, all = [] }: { repo: Repo; isRoot: boolean; all?: string[] }): Finding[] {
   if (repo?.kind !== 'app' || isRoot === false) return [];
   return all.map((file) => file.replaceAll(String.fromCharCode(92), '/')).filter(isStaticAssetOutside)
-    .map((file) => found('HFS_STATIC_ASSET_OUTSIDE_STATICS', file, `${file} is a media file beside the code: move it to statics/<area>/ and reference it by its staticsKey, the path under statics/ (contexts/media/statics/media-beside-code.yaml)`));
+    .map((file) => found('HFS_STATIC_ASSET_OUTSIDE_STATICS', file, `${file} is a media file beside the code: move it to statics/<area>/ and reference it by its staticsKey, the path under statics/ (contexts/app/brand.md)`));
 }

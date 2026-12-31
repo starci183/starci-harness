@@ -1,4 +1,4 @@
-// sign-up.mts - how a person signs up with email and password (hfs.json `sides.be.signUp`, contexts/code/be/api-auth/sign-up.yaml): `mail`, the default,
+// sign-up.mts - how a person signs up with email and password (hfs.json `sides.be.signUp`, contexts/code/be.md): `mail`, the default,
 // where a mail confirms the address before the first sign-in and also resets a forgotten password; or `direct`, where the sign-up signs the person in at
 // once and no mail is sent. A back end that declares none signs up by mail.
 

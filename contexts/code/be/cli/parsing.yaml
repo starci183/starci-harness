@@ -1,5 +1,0 @@
-ask: Who may parse the command line?
-answer: >-
-  Only the cli apps and their feature roots import `nest-commander`; `process.argv`, `commander`, `yargs` and `minimist` are used nowhere.
-why: A flag read in an api `main.ts` is an operator door no review sees and no spec covers.
-held: [hfs/rule/be-door/be-cli-owner]

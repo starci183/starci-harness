@@ -16,8 +16,8 @@ import { viewTree } from "./tree-view.js"
 import type { TreeView } from "./tree-view.js"
 
 /**
- * The committed check cache of the harness repository itself (contexts/lane/cache/harness.yaml), the harness counterpart of an app's
- * `.starcistacks/cache/` (contexts/lane/cache/what.yaml). It keeps, per CI node (a package folder or `cli`) and per step of the harness gate, the green
+ * The committed check cache of the harness repository itself (contexts/work/lane.md), the harness counterpart of an app's
+ * `.starcistacks/cache/` (contexts/work/lane.md). It keeps, per CI node (a package folder or `cli`) and per step of the harness gate, the green
  * verdict of the last real run in `.cache/check/<step>/<node slug>.jsonl`, with what that run READ: the gate starts each step with a recorder
  * (read-trace.ts), and the verdict stands while everything it read and the code that judges (judging-code.ts) are as they were. A test step that starts one
  * process for each spec file keeps that for each file, so an edit runs the files that read it. What a build wrote counts by its content, not by the sources behind it.
@@ -882,7 +882,7 @@ export interface CiReuse {
 }
 
 /**
- * The reuse of CI's plan job (contexts/lane/cache/trust.yaml). Only the records of the trusted `base` are trusted (the commit's own records
+ * The reuse of CI's plan job (contexts/work/lane.md). Only the records of the trusted `base` are trusted (the commit's own records
  * are a claim CI has not judged): each step whose green record still stands can be reused. The commit's own records are read only to be checked: an edited or malformed one is FORGED, an error that fails the plan.
  * Where a record rests on the built files of a sibling whose build has moved, only a build of this commit can say whether they moved: `prepare` makes it (once, here, instead of a job for
  * every dependant) and answers whether it could; without it, or after a red one, the dependant is not reused.

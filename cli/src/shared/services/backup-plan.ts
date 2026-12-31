@@ -9,7 +9,7 @@ import { LOCAL, machineSealedFile } from "../config/machines.js"
 import { Refusal } from "../errors.js"
 
 /**
- * `starci host backup status|run|login` and what `vps up local` needs of the service `backup.pull` (contexts/machine/server.yaml
+ * `starci host backup status|run|login` and what `vps up local` needs of the service `backup.pull` (contexts/machine/server.md
  * "Backup copies"). The registry password of each app is sealed to the owner key in this machine's sealed file and opened in memory only.
  */
 

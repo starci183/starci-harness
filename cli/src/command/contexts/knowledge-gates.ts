@@ -25,7 +25,7 @@ const walk = (dir: string, accept: (name: string) => boolean, skip: (path: strin
 /** The knowledge that states what is true now: every file of contexts/ but the index, which is generated. */
 const livingKnowledge = (knowledge: string): string[] => walk(knowledge, (name) => name.endsWith(".yaml"), (path) => path === join(knowledge, "index"))
 
-/** A file of contexts/ui: its path from the knowledge folder and its text. */
+/** A file of contexts/ui/screen.md: its path from the knowledge folder and its text. */
 interface Page {
     readonly path: string
     readonly body: string
@@ -86,7 +86,7 @@ const familyWords = (page: Page, families: readonly string[]): Map<number, { wor
 }
 
 /**
- * contexts/ui holds what is true in every grammar: a truth there names no family but in the path of a file of its own, paints
+ * contexts/ui/screen.md holds what is true in every grammar: a truth there names no family but in the path of a file of its own, paints
  * nothing with a raw colour word and cites no family sheet. One finding per line.
  */
 export const judgeUiFamilies = (knowledge: string): KnowledgeFinding[] => {
@@ -94,13 +94,13 @@ export const judgeUiFamilies = (knowledge: string): KnowledgeFinding[] => {
     if (pages.length === 0) return []
     const kind = "ui-names-family" as const
     const families = grammarFamilies(join(knowledge, "grammar"))
-    if (families.length === 0) return [{ kind, subject: "contexts/grammar/about.yaml", detail: "contexts/grammar/about.yaml lists no `families`, so nothing can say which names contexts/ui must not hold: list the families there" }]
+    if (families.length === 0) return [{ kind, subject: "contexts/ui/screen.md", detail: "contexts/ui/screen.md lists no `families`, so nothing can say which names contexts/ui/screen.md must not hold: list the families there" }]
     return pages.flatMap((page) =>
         [...familyWords(page, families)].sort(([left], [right]) => left - right).map(([line, row]) => {
             const subject = `contexts/${page.path}:${String(line)}`
-            const owners = (row.families.size > 0 ? [...row.families] : families).map((id) => `contexts/grammar/${id}/dna.yaml`).join(" and ")
+            const owners = (row.families.size > 0 ? [...row.families] : families).map((id) => `contexts/ui/screen.md${id}/dna.yaml`).join(" and ")
             const words = [...row.words].map((word) => `"${word}"`).join(", ")
-            return { kind, subject, detail: `${subject} says ${words}, and contexts/ui holds only what is true in every grammar: how a family draws it belongs in ${owners}; keep the law here in neutral words (ground, surface, soft fill, raised) and name the path there` }
+            return { kind, subject, detail: `${subject} says ${words}, and contexts/ui/screen.md holds only what is true in every grammar: how a family draws it belongs in ${owners}; keep the law here in neutral words (ground, surface, soft fill, raised) and name the path there` }
         }),
     )
 }
@@ -132,7 +132,7 @@ export const judgeContract = (knowledge: string): KnowledgeFinding[] => {
     return found.map(({ file, detail }) => ({ kind: "contract" as const, subject: `packages/grammar/contract/${file}`, detail: `packages/grammar/contract/${file}: ${detail}` }))
 }
 
-/** The files contexts/ui, contexts/grammar and contexts/update may hold; a family is a folder of contexts/grammar. */
+/** The files contexts/ui/screen.md, contexts/ui/screen.md and CONTRIBUTING.md may hold; a family is a folder of contexts/ui/screen.md. */
 const LOOK_PLACES: readonly RegExp[] = [
     /^ui\/(?:about|lines)\.yaml$/,
     /^ui\/words\/(?:about|write)\.yaml$/,
@@ -141,7 +141,7 @@ const LOOK_PLACES: readonly RegExp[] = [
     /^update\/about\.yaml$/,
     /^update\/app\//,
 ]
-/** The most lines of contexts/ui/lines.yaml, what every screen holds to. */
+/** The most lines of contexts/ui/screen.md, what every screen holds to. */
 const LINES_MOST = 10
 
 /**
@@ -154,9 +154,9 @@ export const judgeLookPlaces = (knowledge: string): KnowledgeFinding[] => {
         .map((file) => relative(knowledge, file).replaceAll("\\", "/"))
         .filter((file) => !LOOK_PLACES.some((place) => place.test(file)))
         .sort((left, right) => left.localeCompare(right, "en"))
-        .map((file) => ({ kind: "look-place" as const, subject: `contexts/${file}`, detail: `contexts/${file}: ${file.startsWith("update/") ? "how the harness is changed stands in CONTRIBUTING.md, and contexts/update holds only about.yaml and app/" : "how a component is used stands in its JSDoc; how a family thinks in its dna; nothing else about a look is written"}` }))
+        .map((file) => ({ kind: "look-place" as const, subject: `contexts/${file}`, detail: `contexts/${file}: ${file.startsWith("update/") ? "how the harness is changed stands in CONTRIBUTING.md, and CONTRIBUTING.md holds only about.yaml and app/" : "how a component is used stands in its JSDoc; how a family thinks in its dna; nothing else about a look is written"}` }))
     const lines = join(knowledge, "ui", "lines.yaml")
     const count = existsSync(lines) ? read(lines).trimEnd().split("\n").length : 0
-    const long = count <= LINES_MOST ? [] : [{ kind: "look-long" as const, subject: "contexts/ui/lines.yaml", detail: `contexts/ui/lines.yaml has ${String(count)} lines and may have ${String(LINES_MOST)}: what every screen holds to stays short, so take a line out for the one you add` }]
+    const long = count <= LINES_MOST ? [] : [{ kind: "look-long" as const, subject: "contexts/ui/screen.md", detail: `contexts/ui/screen.md has ${String(count)} lines and may have ${String(LINES_MOST)}: what every screen holds to stays short, so take a line out for the one you add` }]
     return [...stray, ...long]
 }

@@ -85,7 +85,7 @@ export const landInto = (flag: string | undefined, repo: string): string => {
     return parsed.data
 }
 
-/** The app's own pinned CLI: a lane is judged with the harness its app pins (contexts/lane/worktree/which-cli.yaml), never a global one. */
+/** The app's own pinned CLI: a lane is judged with the harness its app pins (contexts/work/lane.md), never a global one. */
 const appCli = (root: string): string => join(root, "node_modules", "starci-harness", "dist", "main.js")
 
 /**
@@ -185,17 +185,17 @@ interface HarnessGated {
 
 /**
  * How far the CLI that runs this gate is behind `base`, the harness dev it gates against: the commits of `base` its checkout lacks that change
- * the harness's own judge (cli/, infra/, contexts/lane/data/), or undefined when it lacks none or is no checkout of the same repository (an installed CLI).
+ * the harness's own judge (cli/, infra/, cli/data/), or undefined when it lacks none or is no checkout of the same repository (an installed CLI).
  * A stale CLI judges a lane by rules dev no longer holds, so the gate says so loudly at its start and in its result.
  */
 export const staleCli = async (root: string, cliRoot: string, base: string): Promise<string | undefined> => {
     const head = await gitOut(cliRoot, ["rev-parse", "HEAD"])
     if (!head.ok || head.out === base) return undefined
-    const behind = await gitOut(root, ["rev-list", "--count", `${head.out}..${base}`, "--", "cli", "infra", "contexts/lane/data"])
+    const behind = await gitOut(root, ["rev-list", "--count", `${head.out}..${base}`, "--", "cli", "infra", "cli/data"])
     const count = Number(behind.out)
     if (!behind.ok || !Number.isFinite(count) || count === 0) return undefined
     const sha = head.out
-    return `the CLI running this gate (${cliRoot}, at ${sha.slice(0, 10)}) lacks ${String(count)} commit(s) of ${base.slice(0, 10)} that change cli/, infra/ or contexts/lane/data/: it judges the lane by rules dev no longer holds; build a CLI from dev (git worktree add --detach <lanes>/_cli-<sha> origin/dev, npm ci and npm run build in its cli/) and gate with it`
+    return `the CLI running this gate (${cliRoot}, at ${sha.slice(0, 10)}) lacks ${String(count)} commit(s) of ${base.slice(0, 10)} that change cli/, infra/ or cli/data/: it judges the lane by rules dev no longer holds; build a CLI from dev (git worktree add --detach <lanes>/_cli-<sha> origin/dev, npm ci and npm run build in its cli/) and gate with it`
 }
 
 /** The verdict of a gate's run: out of memory says nothing of the tree, and neither does a report nobody could read. */
@@ -221,7 +221,7 @@ const gateHarness = async (given: { readonly root: string; readonly lane: string
     const { root, lane, branch, ref, push, slots, wait, say } = given
     const base = (await gitOut(root, ["rev-parse", given.merging ? ref : "HEAD"])).out
     const profile = harnessProfile(join(runningCliRoot(), "dist", "main.js"))
-    // The generated contexts files (contexts/index/) are regenerated on the lane's tree and committed with it, so the gate judges, and dev receives, a tree whose generated files are not stale.
+    // The generated contexts files (AGENTS.md) are regenerated on the lane's tree and committed with it, so the gate judges, and dev receives, a tree whose generated files are not stale.
     await commitGenerated(root, say)
     const stale = await staleCli(root, runningCliRoot(), base)
     if (stale !== undefined) say(`WARNING: ${stale}`)
@@ -233,7 +233,7 @@ const gateHarness = async (given: { readonly root: string; readonly lane: string
     const { findings, unread } = await reportOf(root, profile.gateLabel, run)
     for (const notice of noticesOf(run.stdout)) say(`NOTICE: ${notice}`)
     const verdict = verdictOf(isOutOfMemory(run.exitCode, run.stderr), unread, findings)
-    // The records the gate wrote into .cache/ ride with the lane's code (contexts/lane/cache/harness.yaml), so the landing carries them to dev: committed after every finished run (a red or
+    // The records the gate wrote into .cache/ ride with the lane's code (contexts/work/lane.md), so the landing carries them to dev: committed after every finished run (a red or
     // a check-only gate too), so the worktree is never left modified for the next gate's merge to trip on, and the last step proves the tree is clean (LANE_GATE_DIRTY_AFTER).
     if (verdict !== "oom" && verdict !== "no-verdict") await commitCacheRecords(root, "harness", say)
     try {
@@ -288,7 +288,7 @@ export const laneGateVerb = defineVerb({
         if (branch === undefined) throw new Refusal("LANE_GATE_DETACHED", "the worktree is on no branch")
         const merging = !flags["skip-merge"]
         const profileName = profileNameFor(root, flags.profile)
-        // The branch the lane merges and lands into: --into, else the repository's landInto of the local settings, else dev (contexts/lane/branch/integration-branch.yaml).
+        // The branch the lane merges and lands into: --into, else the repository's landInto of the local settings, else dev (contexts/work/lane.md).
         const into = landInto(flags.into, await mainCheckout(root))
         const ref = flags.ref ?? `origin/${into}`
         // A landing before its full check starts no hook, in the commits and the merge it makes before the push too.
@@ -313,7 +313,7 @@ export const laneGateVerb = defineVerb({
         const landLabel = `lane land ${lane}`
         recordPlan([{ id: "gate", label: gate, kind: gate === "app check" ? "check" : "gate" }, ...(flags.land ? [{ id: "land", label: landLabel, kind: "land" }] : [])])
         const merged = merging ? await mergeRef(root, ref, say, quiet) : null
-        // A switch on: the lane lands with no check at all and its full check is owed (contexts/lane/land/unchecked.yaml). Read from the merged tree, the one that lands.
+        // A switch on: the lane lands with no check at all and its full check is owed (contexts/work/lane.md). Read from the merged tree, the one that lands.
         const fullGate = flags.land ? fullGateReason({ root, profile: profileName, into, full: flags.full }) : undefined
         const unchecked = flags.land && fullGate === undefined
         if (flags.land) say(unchecked ? "landing before the full check: no check and no git hook now, the full check owed (land.unchecked is on; --full asks for the full gate)" : `full gate: ${fullGate ?? ""}`)

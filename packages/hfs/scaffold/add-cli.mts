@@ -331,7 +331,7 @@ export function ensureCliApp({ root, manifest, pins = bundledPins() }: { root: s
       "be/src/modules/platform/database/migration-runner.service.ts",
       read("be/skeleton/src/modules/platform/database/migration-runner.service.ts"),
     ],
-    // contexts/code/be/test/unit-owed.yaml: each runner service owes its unit spec beside it.
+    // contexts/code/test.md: each runner service owes its unit spec beside it.
     [
       "be/src/modules/platform/database/migration-runner.service.spec.ts",
       read("be/skeleton/src/modules/platform/database/migration-runner.service.spec.ts"),

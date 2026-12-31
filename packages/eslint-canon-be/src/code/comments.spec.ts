@@ -42,7 +42,7 @@ test("every rule this law declares is exported under its published name", () => 
   }
 })
 
-test("contexts/code/shared/comment/export-docblock.yaml: an export with a surface needs a doc; a data constant does not", () => {
+test("contexts/code/be.md: an export with a surface needs a doc; a data constant does not", () => {
   assert.doesNotThrow(() => {
     tester.run("require-export-jsdoc", requireExportJsdoc, {
       valid: [
@@ -63,7 +63,7 @@ test("contexts/code/shared/comment/export-docblock.yaml: an export with a surfac
   })
 })
 
-test("contexts/code/be/comment/members.yaml (`be-member-doc-missing`): every public member of an exported class, interface or object type carries a doc", () => {
+test("contexts/code/be.md (`be-member-doc-missing`): every public member of an exported class, interface or object type carries a doc", () => {
   assert.doesNotThrow(() => {
     tester.run("require-public-member-jsdoc", requirePublicMemberJsdoc, {
       valid: [
@@ -100,7 +100,7 @@ test("contexts/code/be/comment/members.yaml (`be-member-doc-missing`): every pub
   })
 })
 
-test("contexts/code/be/comment/members.yaml: every member of an exported enum carries its own doc", () => {
+test("contexts/code/be.md: every member of an exported enum carries its own doc", () => {
   assert.doesNotThrow(() => {
     tester.run("require-enum-member-jsdoc", requireEnumMemberJsdoc, {
       valid: [
@@ -122,7 +122,7 @@ test("contexts/code/be/comment/members.yaml: every member of an exported enum ca
 const VI_TEXT = "kh\u00E1ch v\u1EEBa chuy\u1EC3n kho\u1EA3n"
 const I18N_FIXTURE = at("src/tests/fixtures/i18n/customer.rows.ts")
 
-test("contexts/code/be/comment/other-language.yaml: a spec or fixture gets no exemption: Vietnamese is refused wherever it is not a message catalog", () => {
+test("contexts/code/be.md: a spec or fixture gets no exemption: Vietnamese is refused wherever it is not a message catalog", () => {
   assert.doesNotThrow(() => {
     const SPEC = at("src/features/api/plan/application/place-order.handler.spec.ts")
     const FIXTURE = at("src/tests/fixtures/database.ts")
@@ -149,7 +149,7 @@ test("contexts/code/be/comment/other-language.yaml: a spec or fixture gets no ex
   })
 })
 
-test("contexts/code/be/comment/other-language.yaml: the i18n fixtures slot is the one test placement that may carry localized text", () => {
+test("contexts/code/be.md: the i18n fixtures slot is the one test placement that may carry localized text", () => {
   assert.doesNotThrow(() => {
     tester.run("no-non-ascii-source", noNonAsciiSource, {
       valid: [
@@ -165,7 +165,7 @@ test("contexts/code/be/comment/other-language.yaml: the i18n fixtures slot is th
   })
 })
 
-test("contexts/code/be/comment/other-language.yaml: source prose is English and no marker exempts a line", () => {
+test("contexts/code/be.md: source prose is English and no marker exempts a line", () => {
   assert.doesNotThrow(() => {
     tester.run("no-non-ascii-source", noNonAsciiSource, {
       valid: [
@@ -194,7 +194,7 @@ test("contexts/code/be/comment/other-language.yaml: source prose is English and 
   })
 })
 
-test("contexts/code/be/comment/other-language.yaml: a letter written as an escape is refused like the letter, and a non-letter escape is not", () => {
+test("contexts/code/be.md: a letter written as an escape is refused like the letter, and a non-letter escape is not", () => {
   assert.doesNotThrow(() => {
     const escaped = { messageId: "escapedText" } as const
     tester.run("no-non-ascii-source", noNonAsciiSource, {
@@ -252,7 +252,7 @@ test("contexts/code/be/comment/other-language.yaml: a letter written as an escap
   })
 })
 
-test("contexts/code/shared/comment/export-docblock.yaml: a doc block that only re-spells the declared name is a doc in shape only", () => {
+test("contexts/code/be.md: a doc block that only re-spells the declared name is a doc in shape only", () => {
   assert.doesNotThrow(() => {
     tester.run("no-restated-name-jsdoc", noRestatedNameJsdoc, {
       valid: [

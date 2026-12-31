@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse, stringify } from "yaml"
 
-/** A catalog and a slot list as one yaml text each; a spec states them whole and gets the folder form of contexts/hfs. */
+/** A catalog and a slot list as one yaml text each; a spec states them whole and gets the folder form of packages/hfs/catalog. */
 export interface HfsFixture {
     readonly rules?: string
     readonly slots?: string
@@ -10,7 +10,7 @@ export interface HfsFixture {
 
 const truth = (ask: string, data: unknown, answer?: unknown): string => stringify({ ask, ...(answer === undefined ? {} : { answer }), data })
 
-/** Writes `contexts/hfs/` under `root`: one file a rule and a slot, the other top keys in the head folders. */
+/** Writes `packages/hfs/catalog/` under `root`: one file a rule and a slot, the other top keys in the head folders. */
 export const putHfs = (root: string, { rules = "enforcerKinds: {}\nrules: []\n", slots = "slots: []\n" }: HfsFixture = {}): void => {
     const hfs = join(root, "contexts", "hfs")
     for (const folder of ["rule/repo", "slot/app", "rule-catalog", "manifest", "params"]) mkdirSync(join(hfs, folder), { recursive: true })

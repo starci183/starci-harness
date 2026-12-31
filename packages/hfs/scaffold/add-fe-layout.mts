@@ -3,7 +3,7 @@
 //   starci app add layout settings                          app/[locale]/settings/layout.tsx and features/layouts/SettingsLayout
 //   starci app add layout settings --blocks settings-nav-block   the blocks fill the frame's rail
 //
-// The route file only mounts the layout owner (contexts/code/fe/architecture/route-owner.yaml). The owner is a server
+// The route file only mounts the layout owner (contexts/code/fe.md). The owner is a server
 // component that composes a Grammar layout frame, `Grid kind="main-rail"`: the routed page is its primary region and the `--blocks`
 // (existing blocks of components/blocks) its rail. A frame places regions only and never insets a page or draws a page head;
 // `Page` owns both. The owner has no copy to resolve, so it has no pure half and no story:

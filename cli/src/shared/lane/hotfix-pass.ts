@@ -5,7 +5,7 @@ import { captureGitSync } from "../git.js"
 import { prePushTarget } from "../packages/dev-local.js"
 
 /**
- * The one sanctioned way past the pre-push gate (contexts/lane/hotfix/gate.yaml): while
+ * The one sanctioned way past the pre-push gate (contexts/work/lane.md): while
  * `starci lane hotfix` pushes its one commit it writes a PASS beside the repository's git objects, and the fast-level check the pre-push hook runs
  * (`app check --push-refs`, command/app/check-run.ts) reads it. A pass lets exactly one push through: the push of that commit to dev alone, while the process that
  * wrote it is alive and for at most `PASS_MINUTES`. There is no flag, environment variable or setting that opens the gate for anything else.

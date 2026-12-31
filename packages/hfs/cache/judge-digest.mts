@@ -1,4 +1,4 @@
-// judge-digest.mts - the digest of the code that judges one check (contexts/lane/cache/invalidated-by.yaml): the statements of every module of the @starci packages the
+// judge-digest.mts - the digest of the code that judges one check (contexts/work/lane.md): the statements of every module of the @starci packages the
 // entry imports, the data files they name and the packages from elsewhere they reach (rule-digest.mts toolDigest). A record that carries it is judged again when the
 // code of its judge moved, and never because a version number did. A judge that cannot be read has no digest, and a check without one is never reused.
 import { createRequire } from 'node:module';

@@ -27,4 +27,4 @@ A Grammar `Section` with `title`, or a `SurfaceCard` with `label`, whose JSX anc
 </Section>
 ```
 
-Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe/ownership/placement.yaml).
+Rule ownership: [code/fe/ownership/placement](../../../contexts/code/fe.md).

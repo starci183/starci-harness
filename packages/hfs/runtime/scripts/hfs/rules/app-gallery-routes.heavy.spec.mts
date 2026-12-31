@@ -1,4 +1,4 @@
-// `app-gallery-invalid`, routes and change coupling (rules/gallery.mts routeFindings, rules/gallery-coupling.mts, gallery-routes.mts; contexts/media/gallery/route-app.yaml):
+// `app-gallery-invalid`, routes and change coupling (rules/gallery.mts routeFindings, rules/gallery-coupling.mts, gallery-routes.mts; contexts/app/brand.md):
 // no route is owed a record; a screen folder whose route two apps serve must name its app.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';

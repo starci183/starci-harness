@@ -42,7 +42,7 @@ void test("a change under be/ restarts the api, under fe/ the web, anything a pr
     assert.deepEqual(changedSides(["statics/art/a.png", "fe/y.tsx"], imageOnly), ["fe"])
 })
 
-/** A dev compose with a read-only repo bind mount (`statics/` on `storage-init`, plus a config file) and a custom built sidecar (contexts/project/stacks/service-images.yaml). */
+/** A dev compose with a read-only repo bind mount (`statics/` on `storage-init`, plus a config file) and a custom built sidecar (contexts/app/stack.md). */
 const IMAGE_STACK = "schema: starci/application-stacks\nenvironments:\n  dev/app:\n    composeFiles: [infra/compose/compose.yaml]\n"
 const IMAGE_COMPOSE = "services:\n  storage-init:\n    image: ghcr.io/starci183/mc:1\n    volumes:\n      - ../../../../../statics:/statics:ro\n  cdc:\n    image: debezium:1\n    volumes:\n      - ./cdc.properties:/etc/cdc.properties:ro\n  sidecar:\n    build: ../../../../images/sidecar\n  cache:\n    image: redis\n"
 const IMAGE_FILES: Record<string, string> = {
@@ -133,7 +133,7 @@ void test("a dry run fetches and plans the fast-forward and the side to restart;
     assert.equal(gitIn(checkout, "rev-parse", "HEAD"), start, "a dry run never moves the checkout")
     const done = await devSync(request(checkout, { execute: true }))
     assert.equal(gitIn(checkout, "rev-parse", "HEAD"), target)
-    assert.equal(gitIn(checkout, "status", "--porcelain", "--untracked-files=no"), "", "contexts/harness/cli/app-code.yaml: every tracked file is the commit's")
+    assert.equal(gitIn(checkout, "status", "--porcelain", "--untracked-files=no"), "", "CONTRIBUTING.md: every tracked file is the commit's")
     assert.equal(done.data.restart, "skipped")
     assert.match(summaryLine(done.data), /^lane pull: moved [0-9a-f]{9} -> [0-9a-f]{9}; restart skipped; local overlay: none/u)
 })

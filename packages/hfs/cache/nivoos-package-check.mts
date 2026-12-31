@@ -1,4 +1,4 @@
-// nivoos-package-check.mts - the nivoos package check of `starci app check` (`nivoos-package-missing`, contexts/project/business-repo/declare.yaml): for each package
+// nivoos-package-check.mts - the nivoos package check of `starci app check` (`nivoos-package-missing`, contexts/app/stack.md): for each package
 // hfs.json `sides.nivoos.packages` declares, `nivoos package check <entry> --out <out>` run from the package folder with this Node, through the heavy governor
 // (a `build` child of the step's parity port). The nivoos CLI type-checks the entry under the package's own tsconfig, loads it, builds the seed document in memory and
 // fails when the committed seed document or secrets template differs from that fresh build. It runs inside the `checks` step, beside the project checks
@@ -222,7 +222,7 @@ export async function runNivoosPackageChecks({ repoRoot, run, env, session }: { 
     const folder = `packages/${entry.name}`;
     const cli = nivoosCli(repoRoot, entry.name);
     if (cli === null) {
-      findings.push({ code: NIVOOS_PACKAGE_CHECK, level: 'error', path: `${folder}/package.json`, message: `the nivoos CLI is not installed for ${folder}: add "@starci/nivoos-cli" to the devDependencies of ${folder}/package.json (with the nivoos SDK it authors with) and run npm install, then \`nivoos package check ${entry.entry} --out ${entry.out}\` runs here (contexts/project/business-repo/app-check.yaml)` });
+      findings.push({ code: NIVOOS_PACKAGE_CHECK, level: 'error', path: `${folder}/package.json`, message: `the nivoos CLI is not installed for ${folder}: add "@starci/nivoos-cli" to the devDependencies of ${folder}/package.json (with the nivoos SDK it authors with) and run npm install, then \`nivoos package check ${entry.entry} --out ${entry.out}\` runs here (contexts/app/stack.md)` });
       lines.push(`  nivoos package check ${entry.name}: red, the nivoos CLI is not installed`);
       continue;
     }

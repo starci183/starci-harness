@@ -1,4 +1,4 @@
-// hfs-source.mjs - the one reader of the hfs truths of contexts/hfs: one yaml file a rule, a slot or a harness slot, put back
+// hfs-source.mjs - the one reader of the hfs truths of packages/hfs/catalog: one yaml file a rule, a slot or a harness slot, put back
 // together as the three documents the loaders validate. Hand-written and tracked (like yaml.mjs): the CLI reads the folder of a
 // harness checkout with it and the build of @starci/hfs bundles the folder with it. The caller passes its yaml parser.
 import fs from 'node:fs';

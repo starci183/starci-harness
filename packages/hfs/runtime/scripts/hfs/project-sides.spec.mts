@@ -1,4 +1,4 @@
-/** The sides a project declares (contexts/project/shape/project.yaml): hfs.json `sides` is any non-empty subset of be, fe and packages; `side-undeclared` holds the tree and the stack declaration to it. */
+/** The sides a project declares (contexts/app/stack.md): hfs.json `sides` is any non-empty subset of be, fe and packages; `side-undeclared` holds the tree and the stack declaration to it. */
 // proves: HFS_SIDE_UNDECLARED
 // proves: HFS_SIDE_UNDECLARED
 // proves: HFS_SIDE_FOLDER_MISSING

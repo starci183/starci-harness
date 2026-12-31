@@ -1,5 +1,5 @@
-// add-api-rest.spec.mts - `starci app add api <feature>` writes the door of the contract the app's api apps declare (contexts/code/be/transport/contract-kind.yaml,
-// contexts/code/be/transport/openapi.yaml): a rest app gets the swagger-described controller, its DTOs, mapper and HTTP module, composed in the api group, and never
+// add-api-rest.spec.mts - `starci app add api <feature>` writes the door of the contract the app's api apps declare (contexts/code/be.md,
+// contexts/code/be.md): a rest app gets the swagger-described controller, its DTOs, mapper and HTTP module, composed in the api group, and never
 // a GraphQL door, peer or platform (`be-rest-door-evidence`); a graphql app keeps its resolver. The emitted document and `be-rest-operation-id` are proved on a scaffold (rest-contract.spec).
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
@@ -81,5 +81,5 @@ test('a contract entry belongs to its contract alone, its optional notwithstandi
 
 test('a webhook says that its event bus is laid down on pgmq and is written by hand on @starci/bus', (t) => {
   const { notes } = addOrders(app(t, 'rest'), 'webhook');
-  assert.ok(notes?.some((note) => note.includes('pgmq') && note.includes('@starci/bus') && note.includes('contexts/code/be/event-bus/')));
+  assert.ok(notes?.some((note) => note.includes('pgmq') && note.includes('@starci/bus') && note.includes('contexts/code/jobs.md')));
 });

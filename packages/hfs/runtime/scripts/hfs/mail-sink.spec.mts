@@ -1,5 +1,5 @@
 // The dev mail sink of the starter: the dev compose runs an unmodified upstream Mailpit pinned by digest in
-// contexts/package/stack/pins.yaml, `starci app stack up` starts it and waits for its healthcheck, the api sends to it over a plain channel on
+// cli/data/pins.yaml, `starci app stack up` starts it and waits for its healthcheck, the api sends to it over a plain channel on
 // loopback only, its web UI is a declared origin, and the dev runbook says how to read the mails.
 import test from 'node:test';
 import assert from 'node:assert/strict';

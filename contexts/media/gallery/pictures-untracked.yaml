@@ -1,5 +1,0 @@
-ask: Are the gallery's pictures committed?
-answer: >-
-  No: the managed `.gitignore` ignores `gallery/pages/**/*.png`, the shots of screens; of a shape there is no picture. The gallery, every record, `links.json` and
-  `flows.json` are source and are committed.
-paths: ["<app>/gallery/**"]

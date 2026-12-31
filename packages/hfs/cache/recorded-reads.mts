@@ -1,4 +1,4 @@
-// recorded-reads.mts - what a child of the check read (read-recorder.mts), as marks a record can carry, and the key these marks give (contexts/lane/cache/invalidated-by.yaml:
+// recorded-reads.mts - what a child of the check read (read-recorder.mts), as marks a record can carry, and the key these marks give (contexts/work/lane.md:
 // a verdict stands while the code of its judge and everything it read are unchanged). A mark names one thing and never its content: the key takes the content as it is now.
 //
 //   package <name>          an installed package from elsewhere: every install of it as the lockfile resolves it (package-closure.mts), also one that was looked for and is not there;
@@ -20,7 +20,7 @@
 //   new <path>              the files at or below a path that git neither tracks nor ignores (`git ls-files --others --exclude-standard`)
 //   scope <folder>          how the manifests above a module of the app make node load it (`type`, `imports`, `exports`)
 //
-// The marks and what they say follow from the commit and its lockfile, never from how a worktree is laid out (contexts/lane/cache/install-layout.yaml): a resolver that finds an
+// The marks and what they say follow from the commit and its lockfile, never from how a worktree is laid out (contexts/work/lane.md): a resolver that finds an
 // empty `node_modules` folder below the root asks for every package in it, one that finds none asks nothing, so a place where nothing is installed is counted by the name of the
 // package and never by the place (`#lacking`), and what appears in such a folder is in every key (`nested`). What git ignores and no code generation wrote is no answer.
 //

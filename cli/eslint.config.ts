@@ -62,7 +62,7 @@ export default defineConfig(
         },
     },
     {
-        // The structure of the CLI: contexts/harness/cli/.
+        // The structure of the CLI: CONTRIBUTING.md.
         files: ["src/**/*.ts"],
         plugins: { structure: structureLint },
         rules: {
@@ -74,7 +74,7 @@ export default defineConfig(
     {
         files: ["src/main.ts"],
         rules: {
-            "no-restricted-syntax": ["error", { selector: "CallExpression[callee.property.name=/^alias(?:es)?$/]", message: "contexts/harness/cli/one-name.yaml: a command has one name. Rename it everywhere in the same change; the old name is gone" }],
+            "no-restricted-syntax": ["error", { selector: "CallExpression[callee.property.name=/^alias(?:es)?$/]", message: "CONTRIBUTING.md: a command has one name. Rename it everywhere in the same change; the old name is gone" }],
         },
     },
     {

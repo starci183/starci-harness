@@ -48,7 +48,7 @@ services:
   # infra/host/stack/ (sonar.yaml, tunnel.yaml, registry.yaml, embeddings.yaml). Every container of it is a service here with `stack: starci`, and
   # `starci host up --stack starci` brings the whole stack up. `start` runs `docker compose up -d --no-recreate <service>`: only what is
   # down starts, a running container is never recreated, and no volume is touched. `stop` is `docker stop`, never `compose down`.
-  # `secrets` come from the CLI's secret loader (contexts/lane/data/security.yaml secretKeys) into the compose process's environment only.
+  # `secrets` come from the CLI's secret loader (cli/data/security.yaml secretKeys) into the compose process's environment only.
   # A check's `http` reads one URL (a status, and with `json` a body value).
   - id: sonar-postgres
     summary: the PostgreSQL of the shared SonarQube (container starci-sonarqube-postgres, volume starci-sonarqube-postgres-data), healthy
@@ -151,7 +151,7 @@ services:
     install:
       kind: none
     requires: [docker]
-  # The host's embedding model, published as https://embed.starci.org for any app (contexts/machine/host-stack/what.yaml).
+  # The host's embedding model, published as https://embed.starci.org for any app (contexts/machine/server.md).
   # The model runs in the native Ollama of the host, never in a container (its GPU works natively; Docker Desktop's GPU passthrough
   # on Windows/WSL is fragile; the model is already pulled there); the gate and the tunnel are containers of the stack
   # (infra/host/stack/embeddings.yaml). `embeddings-gate` and `embeddings-tunnel` are up when they refuse a call without the token,

@@ -19,7 +19,7 @@ data:
 const world = (files: Readonly<Record<string, string>>): { readonly kinds: string[]; readonly subjects: string[] } => {
     const root = mkdtempSync(join(tmpdir(), "capability-owners-"))
     try {
-        for (const [path, text] of Object.entries({ "contexts/harness/capabilities.yaml": REGISTRY, ...files })) {
+        for (const [path, text] of Object.entries({ "cli/data/capabilities.yaml": REGISTRY, ...files })) {
             mkdirSync(dirname(join(root, path)), { recursive: true })
             writeFileSync(join(root, path), text)
         }

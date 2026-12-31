@@ -1,6 +1,6 @@
 # {{project}} media
 
-The concept of the app's other generated media: social images, video b-roll and the AI presenter (contexts/media/brand/base-fields.yaml).
+The concept of the app's other generated media: social images, video b-roll and the AI presenter (contexts/app/brand.md).
 The base prompt of each is a named entry of `media.yaml` (`bases`, versioned); it is not copied here. The illustration keeps its own base in
 `illustration.yaml` and is read as the base named `illustration`. Edit both files to the app's brand; a change of a base text raises its version.
 
@@ -23,4 +23,4 @@ A base added here is a lowercase kebab-case name, with `{ version, text }` or th
 ## How one is made
 
 A still is a shot: `shots/<name>.yaml` names its base (`base: social-image`), and `starci app draw <name> --execute` draws it and writes its prompt file under `statics/`
-(contexts/media/brand/one-road.yaml). A moving clip is not drawn by that command; its prompt file still names its base and that base's version.
+(contexts/app/brand.md). A moving clip is not drawn by that command; its prompt file still names its base and that base's version.

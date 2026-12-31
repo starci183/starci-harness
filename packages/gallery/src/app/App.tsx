@@ -78,7 +78,7 @@ export function App(): ReactElement {
     const open = (id: string): void => {
         go({ screen: id, flows: false, shapes: null })
     }
-    // a gallery whose screens all became shapes has no view of screens (contexts/media/shape/from-screens.yaml): the book is all of it
+    // a gallery whose screens all became shapes has no view of screens (contexts/app/brand.md): the book is all of it
     if (route.sheet !== null) {
         return (
             <CoreGrammarRoot>

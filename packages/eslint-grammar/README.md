@@ -3,7 +3,7 @@
 The Grammar lint: one package for every Grammar family. It holds the Grammar API rules of an app (every renderer, prop and anatomy, the spacing rhythm, the size ladder, the presentation states, the three Button looks, the root mechanics and the Fragment law). A grammar changes paint inside its scope and nothing else, so every rule holds in every grammar; the family is the one the app's `hfs.json` selects.
 
 Concrete StarCi Grammar component, prop, variant and token contracts belong here under
-[code/fe/ownership/placement](../../contexts/code/fe/ownership/placement.yaml).
+[code/fe/ownership/placement](../../contexts/code/fe.md).
 The package version follows `@starci/grammar`; universal FE laws remain in `@starci/eslint-canon-fe`.
 
 ```js

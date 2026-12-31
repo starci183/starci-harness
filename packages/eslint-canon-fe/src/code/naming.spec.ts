@@ -21,7 +21,7 @@ test("every rule this law declares is exported under its published name", () => 
   }
 })
 
-test("contexts/code/shared/naming/arrow-functions.yaml: a module-level function declaration goes back to an arrow const", () => {
+test("contexts/code/be.md: a module-level function declaration goes back to an arrow const", () => {
   assert.doesNotThrow(() => tester.run("prefer-arrow-export", preferArrowExport, {
     valid: [
       "export const E = () => null",
@@ -56,7 +56,7 @@ test("contexts/code/shared/naming/arrow-functions.yaml: a module-level function 
   }))
 })
 
-test("contexts/code/fe/naming/contract-parts.yaml: a handler is named for the slot it will be passed into", () => {
+test("contexts/code/fe.md: a handler is named for the slot it will be passed into", () => {
   assert.doesNotThrow(() => tester.run("handler-on-prefix", handlerOnPrefix, {
     valid: [
       "const onClaim = () => claim()",

@@ -1,6 +1,6 @@
 /**
- * The rules that hold the shape and the slot of a front-end unit (contexts/code/fe/status/region.yaml,
- * contexts/code/fe/function/axes.yaml): the three axes of a unit are named shape, slot and error, and the code uses those words.
+ * The rules that hold the shape and the slot of a front-end unit (contexts/code/fe.md,
+ * contexts/code/fe.md): the three axes of a unit are named shape, slot and error, and the code uses those words.
  *
  * SHAPE. The pure half switches on `props.shape` (or a destructured `shape`) over its `XShape` union, and the switch is
  * exhaustive: a member nobody draws is a drawing the owner approved and the screen never shows.
@@ -33,7 +33,7 @@ const calleeNameOf = (call: TSESTree.CallExpression): string | undefined => {
   return undefined
 }
 
-// -- contexts/code/fe/function/shape-members.yaml --------------------------------------------------
+// -- contexts/code/fe.md --------------------------------------------------
 
 /** The name of a pure half's shape union. */
 const SHAPE_NAME = /^[A-Z][A-Za-z0-9]*Shape$/
@@ -157,7 +157,7 @@ export const exhaustiveShapeSwitch = defineRule({
   },
 })
 
-// -- contexts/code/fe/function/tier-axes.yaml ------------------------------------------------------
+// -- contexts/code/fe.md ------------------------------------------------------
 
 /** The data-status props only SlotView takes; a lower unit gets `isLoading` (the one flag a leaf, branch or composite knows) and nothing else. */
 const STATUS_PROPS = new Set(["isError", "isForbidden", "isEmpty", "isValidating", "isFailed", "failure"])
@@ -192,7 +192,7 @@ export const noDataStatusProp = defineRule({
   },
 })
 
-// -- contexts/code/fe/function/connected-half.yaml -------------------------------------------------
+// -- contexts/code/fe.md -------------------------------------------------
 
 /** A data hook of `hooks/swr`: `useQueryOrdersSwr`, `useGetHandoffSwr`. */
 const SWR_HOOK = /^use[A-Za-z0-9]*Swr$/

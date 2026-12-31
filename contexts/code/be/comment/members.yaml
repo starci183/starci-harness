@@ -1,5 +1,0 @@
-ask: Which members need a docblock?
-answer: "Describe public methods, accessors and fields of exported product types, and each exported enum member. One description covers a name's overloads.
-  A field initialized to a literal or named constant needs none. Say what a value holds, when it is absent and what it refuses, in English."
-why: The unit, the owner and the absence of a field are not in its name.
-held: [ "require-public-member-jsdoc: `be-member-doc-missing`", "require-enum-member-jsdoc: `be-source-form`", "no-restated-name-jsdoc: `be-source-form`" ]

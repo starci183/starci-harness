@@ -1,4 +1,4 @@
-// brand.mts - `brand-invalid`: an AI-generated image is prompted from the app's brand folder (contexts/media/brand/sheet.yaml, contexts/media/brand/base-or-shot.yaml). The folder `.starcistacks/brand/` holds
+// brand.mts - `brand-invalid`: an AI-generated image is prompted from the app's brand folder (contexts/app/brand.md, contexts/app/brand.md). The folder `.starcistacks/brand/` holds
 // `illustration.yaml`, whose `basePrompt` every prompt of an image starts with: `{ version, text }`, or `{ version, medium, line, colour, ... }`, whose block ../brand-prompt.mts renders; each image under `statics/` has a sibling `<name>.prompt.yaml` that records the
 // `basePrompt.version` it was prompted with and its `subject`. The findings:
 //   HFS_BRAND_INVALID            `.starcistacks/brand/illustration.yaml` is not YAML or its `basePrompt` is neither `{ version: <positive integer>, text: <non-empty> }` nor an art direction (an error);
@@ -22,12 +22,12 @@ import type { Parsed } from './rule-types.mjs';
 export const BRAND_DIR = '.starcistacks/brand';
 /** The machine-readable half of the brand: the one place the base prompt and its version are written. */
 export const BRAND_ILLUSTRATION_FILE = `${BRAND_DIR}/illustration.yaml`;
-/** The named media bases beside the illustration (contexts/media/brand/base-or-shot.yaml): `bases: { <name>: { version, text } }`. Optional. */
+/** The named media bases beside the illustration (contexts/app/brand.md): `bases: { <name>: { version, text } }`. Optional. */
 export const BRAND_MEDIA_FILE = `${BRAND_DIR}/media.yaml`;
-/** The folder of the app's statics (contexts/media/statics/home.yaml) whose prompt files this rule judges. */
+/** The folder of the app's statics (contexts/app/brand.md) whose prompt files this rule judges. */
 export const STATICS_DIR = 'statics';
 export const PROMPT_SUFFIX = '.prompt.yaml';
-const RULE = '(contexts/media/brand/base-or-shot.yaml)';
+const RULE = '(contexts/app/brand.md)';
 /** A walk of the statics folder reads at most this many prompt files: more is a generated dump, not provenance. */
 const MAX_PROMPT_FILES = 2000;
 
@@ -115,7 +115,7 @@ export function brandFindings({ repoRoot, repo, isRoot }: { repoRoot: string; re
   if (mediaParsed !== null && mediaParsed.bases === null) findings.push(found('HFS_BRAND_INVALID', BRAND_MEDIA_FILE, `${BRAND_MEDIA_FILE} ${mediaParsed.problem as string}: it holds \`bases: { <name>: { version: <integer from 1>, text: <the block every prompt of that name starts with> } }\`, or an art direction (\`version\`, \`medium\` and the fields beside it) in place of a text ${RULE}`));
   const files = promptFiles(repoRoot);
   if (files.length === 0) return findings;
-  if (sheet === null && media === null) return [...findings, found('HFS_BRAND_PROMPT_INVALID', BRAND_ILLUSTRATION_FILE, `${files.length} prompt file${files.length === 1 ? '' : 's'} under ${STATICS_DIR}/ (first: ${files[0] as string}) and no ${BRAND_ILLUSTRATION_FILE}: write the brand folder (\`starci app scaffold\` writes the starter, contexts/media/brand/sheet.yaml), then prompt the images again from its basePrompt ${RULE}`, local)];
+  if (sheet === null && media === null) return [...findings, found('HFS_BRAND_PROMPT_INVALID', BRAND_ILLUSTRATION_FILE, `${files.length} prompt file${files.length === 1 ? '' : 's'} under ${STATICS_DIR}/ (first: ${files[0] as string}) and no ${BRAND_ILLUSTRATION_FILE}: write the brand folder (\`starci app scaffold\` writes the starter, contexts/app/brand.md), then prompt the images again from its basePrompt ${RULE}`, local)];
   const known = new Map<string, BrandBase>(mediaParsed?.bases ?? []);
   if (parsed?.base) known.set(DEFAULT_BASE, parsed.base);
   for (const file of files) {

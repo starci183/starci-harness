@@ -87,9 +87,9 @@ const privateFiles = new Map(["lanes", "heavy", "telegram"].map((file) => [file,
 /** Each file of the tree: its folder below the root, and its path in that folder. */
 const TREE_FILES: Readonly<Record<string, readonly [folder: string, path: string]>> = {
     host: ["infra", "host/services.yaml"],
-    uat: ["contexts/lane/data", "uat.yaml"],
+    uat: ["cli/data", "uat.yaml"],
     vps: ["infra", "vps/policy.yaml"],
-    hotfix: ["contexts/lane/data", "hotfix.yaml"],
+    hotfix: ["cli/data", "hotfix.yaml"],
 }
 
 /** The files whose settings lie under `data`, since they are truths of contexts/. */

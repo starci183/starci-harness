@@ -1,13 +1,13 @@
 # The remote BuildKit of a managed VPS that CI and dev build through: one rootless buildkitd per server,
 # a host-level docker compose project (not a Swarm stack: buildkitd needs seccomp and AppArmor unconfined, which a Swarm service cannot
 # take). Read by cli/src/shared/infra/buildkit.ts; the host roles catalog deploys it as the `buildkit` service of the `starci` role
-# (kind host-compose). contexts/machine/buildkit/service.yaml.
+# (kind host-compose). contexts/machine/server.md.
 #
 # ROOTLESS ONLY: moby/buildkit:<pin>-rootless as uid 1000, never `privileged`, never the Docker
 # socket, never host PID, IPC or network. The render refuses any of those (BUILDKIT_RENDER_UNSAFE), and the preflight stops with the exact
 # reason when the kernel cannot run it rootless; there is no privileged fallback (that would be an owner decision).
 #
-# The folder is self-contained: this file, compose.yaml and buildkitd.toml. The image digest is contexts/package/stack/pins.yaml images.buildkit;
+# The folder is self-contained: this file, compose.yaml and buildkitd.toml. The image digest is cli/data/pins.yaml images.buildkit;
 # buildctl (the host binary sshd runs for `buildctl dial-stdio`) is the same release, pinned here by the sha256 of its release tarball.
 # Tokens in `{{...}}` of the two templates are filled from this file: {{image}}, {{project}}, {{daemon.uid}}, {{socket.dir}},
 # {{socket.path}}, {{limits.cpus}}, {{limits.memory}}, {{limits.pids}}, {{limits.parallelism}}, {{storage.volume}},

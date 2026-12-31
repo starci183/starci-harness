@@ -12,8 +12,8 @@ import { isRuleId } from "../rule-paths.js"
  * - a yaml entry's `id:` value, when it names a rule or a decision (isAnchorId); an id that names a record (`card`,
  *   `button-group`) is a record key;
  * - else the fallback: the file and the GitHub slug of the heading (`CONTRIBUTING.md#commits`), or the file and
- *   the yaml key, with the record key of an entry (`contexts/lane/data/quality.yaml#profiles.app`,
- *   `contexts/package/stack/fe.yaml#concerns.data`);
+ *   the yaml key, with the record key of an entry (`cli/data/quality.yaml#profiles.app`,
+ *   `packages/hfs/catalog/stack/fe.yaml#concerns.data`);
  * - a truth of contexts/ (shared/truth-tree.ts): its path, `ui/words/write`, and the other names it answers to.
  */
 

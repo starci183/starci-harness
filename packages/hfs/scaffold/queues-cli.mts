@@ -1,4 +1,4 @@
-// `cli queues resume [--job <id>]` of an app (contexts/code/be/jobs/hand-back.yaml): the operator's resume of parked jobs. The cli process has no Redis,
+// `cli queues resume [--job <id>]` of an app (contexts/code/jobs.md): the operator's resume of parked jobs. The cli process has no Redis,
 // so the command asks the running app through the outbox (@starci/jobs writes one row on the sweep queue) and the app's
 // sweep resumes. The group also carries `cli queues prune` and `cli queues close-sent` (the step after a database restore). It is rendered once both
 // halves exist: by `add job` when the cli app is there, by `add cli` when platform/jobs is.
@@ -263,7 +263,7 @@ const FILES: ReadonlyArray<readonly [string, string]> = [
 ];
 
 /** What the owner still does once the group is there: only the app knows who its staff are and where they look. */
-export const CLOSED_JOBS_ITEMS = 'name `closedJobs` at JobsModule.register in be/apps/cli/src/compose/platform.ts: the token of a provider that implements ClosedJobItems of @starci/jobs and writes something your staff see for each job a restore closed; until then `cli queues close-sent` closes nothing and fails (contexts/code/be/jobs/hand-back.yaml)';
+export const CLOSED_JOBS_ITEMS = 'name `closedJobs` at JobsModule.register in be/apps/cli/src/compose/platform.ts: the token of a provider that implements ClosedJobItems of @starci/jobs and writes something your staff see for each job a restore closed; until then `cli queues close-sent` closes nothing and fails (contexts/code/jobs.md)';
 
 /** That step, when a noun has just written the group. */
 export const queuesCliNotes = (created: readonly string[]): string[] => created.includes(`${GROUP}/subs/close-sent.cli.ts`) ? [CLOSED_JOBS_ITEMS] : [];

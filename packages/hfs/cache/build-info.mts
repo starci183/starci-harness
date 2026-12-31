@@ -65,7 +65,7 @@ function fromApp(value: unknown, appRoot: string): JsonValue {
 /**
  * Where the `node_modules` from the program's folder up to the app really are, each written from the app. A linked one is another folder of packages: tsc records
  * the files by where they are, so a build info must not pass between two installs, and the guard over the recorded global files would look at the other one. A folder that
- * holds no package is none (contexts/lane/cache/install-layout.yaml).
+ * holds no package is none (contexts/work/lane.md).
  */
 function installsOf(app: string, folder: string): string[] {
   const found: string[] = [];

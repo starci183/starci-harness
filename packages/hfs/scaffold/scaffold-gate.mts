@@ -19,7 +19,7 @@ export class ScaffoldRefusal extends Error {
  */
 export class AdapterRefusal extends ScaffoldRefusal {
   constructor(command: string, topics: readonly string[]) {
-    super(command, `${command}: the package carries no templates for ${topics.join(', ')}; write its files by hand, as contexts/code/be/${topics[0]}/ says`);
+    super(command, `${command}: the package carries no templates for ${topics.join(', ')}; write its files by hand, as contexts/code/be.md${topics[0]}/ says`);
     this.name = 'AdapterRefusal';
   }
 }

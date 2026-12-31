@@ -1,4 +1,4 @@
-// contexts/lane/cache/invalidated-by.yaml: a changed mold judges again no file of the content rules, whose judge never calls a mold.
+// contexts/work/lane.md: a changed mold judges again no file of the content rules, whose judge never calls a mold.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

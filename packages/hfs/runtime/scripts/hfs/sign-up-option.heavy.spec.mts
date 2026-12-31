@@ -1,4 +1,4 @@
-// The sign-up option of a back end (hfs.json `sides.be.signUp`, contexts/code/be/api-auth/sign-up.yaml): left out or `mail`, a sign-up is confirmed by a
+// The sign-up option of a back end (hfs.json `sides.be.signUp`, contexts/code/be.md): left out or `mail`, a sign-up is confirmed by a
 // mail and the managed sign-in renders as it always did; `direct`, a sign-up signs the person in and the mail doors have no file at all.
 import test from 'node:test';
 import assert from 'node:assert/strict';

@@ -40,7 +40,7 @@ export const galleryActsOf = async (gallery: string): Promise<GalleryActs> => {
     return (await import(pathToFileURL(entry).href)) as GalleryActs
 }
 
-/** `starci test gallery <dev|live|build>`: the gallery of shapes of the app around the working folder (contexts/media/gallery/app.yaml). */
+/** `starci test gallery <dev|live|build>`: the gallery of shapes of the app around the working folder (contexts/app/brand.md). */
 export const testGalleryVerb = defineVerb({
     path: ["test", "gallery"],
     summary: "the gallery of shapes of the app around the working folder, by its own @starci/gallery over fe/gallery: dev builds and serves on 127.0.0.1 and the --allow-host names, live follows the code on 127.0.0.1 only, build writes fe/gallery/dist",

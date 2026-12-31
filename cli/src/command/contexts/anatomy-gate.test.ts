@@ -16,8 +16,8 @@ const judge = (rules: string): { kinds: string[]; planned: string[] } => {
     const root = mkdtempSync(join(tmpdir(), "anatomy-gate-"))
     try {
         putHfs(root, { rules })
-        put(root, "contexts/code/about.yaml", "holds: how code is written\ntype: law\n")
-        put(root, "contexts/code/page.yaml", "ask: What is a page?\nanswer: A route.\nwhy: '`be-test-constraints-on`, `be-test-builder-arranges` and `be-spec-placement` hold it.'\n")
+        put(root, "contexts/code/be.md", "holds: how code is written\ntype: law\n")
+        put(root, "contexts/code/be.md", "ask: What is a page?\nanswer: A route.\nwhy: '`be-test-constraints-on`, `be-test-builder-arranges` and `be-spec-placement` hold it.'\n")
         regenerateContexts(join(root, "contexts"))
         const verdict = judgeAnatomy(join(root, "contexts"))
         return { kinds: verdict.red.map((gap) => gap.kind), planned: verdict.planned.map((rule) => rule.id) }

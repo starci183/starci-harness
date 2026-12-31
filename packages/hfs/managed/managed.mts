@@ -21,7 +21,7 @@
 //                                 eslint.config.*) are refused by hfs-check through the slot manifest under the same code.
 //   HFS_COVERAGE_SCOPE_DRIFT (`coverage-scope-drift`)
 //                                 a file that states the coverage scope no longer states what the slot manifest derives (the `coverage` field of
-//                                 contexts/hfs/slot through scripts/hfs/coverage-scope.mts): be/jest.config.js, codecov.yml, or the
+//                                 packages/hfs/catalog/slot through scripts/hfs/coverage-scope.mts): be/jest.config.js, codecov.yml, or the
 //                                 `sonar.coverage.exclusions` line of sonar-project.properties. The scope is never edited by hand.
 //   HFS_SONAR_CONFIG (`sonar-config`)        sonar-project.properties differs from its render (the render names no host URL, the source folders as
 //                                 `sonar.tests` too, the jest preset's test patterns as `sonar.test.inclusions` moved out of the sources by
@@ -95,7 +95,7 @@ function driftMessage(target: RenderedTarget, status: TargetCheck['status'], abs
   if (target.mode === 'block') return status === 'missing' ? `${target.path} lacks its managed block; add the text below, in the place of an older marked block if it has one` : `the managed block of ${target.path} differs from its template; apply the diff`;
   if (target.mode === 'scripts') return 'the scripts of package.json differ from their template; apply the diff (the order of the keys is free)';
   const why = code === 'HFS_RULE_OFF_WITHOUT_REPLACEMENT' ? ', so a rule can be off or redefined in it' : code === 'HFS_COVERAGE_SCOPE_DRIFT' ? ', so it no longer states the coverage scope derived from the slot manifest' : '';
-  return `${target.path} differs from its template${why}; apply the diff (harness contexts/update/app/take-version.yaml)`;
+  return `${target.path} differs from its template${why}; apply the diff (harness contexts/work/package.md)`;
 }
 
 /** Every managed target that is missing or differs from its render, as one finding each. */
@@ -150,7 +150,7 @@ function sonarGateFindings(repoRoot: string, parseYaml: ParseYaml | undefined): 
 
 /**
  * `tool-config-local`: a file that defines an ESLint rule or a stylelint plugin by its content. The one lawful home of a project's own lint rule is its extension
- * folder: a file of ext/rules/eslint/ that ext/manifest.json declares is loaded by the canon factories (contexts/lane/lint/own-rules.yaml, `ext-invalid`) and is not judged here; the
+ * folder: a file of ext/rules/eslint/ that ext/manifest.json declares is loaded by the canon factories (contexts/work/lane.md, `ext-invalid`) and is not judged here; the
  * same file undeclared, or a rule anywhere else, is a local rule.
  */
 function ruleFileFindings(repoRoot: string, tracked: readonly string[]): ManagedFinding[] {
@@ -159,7 +159,7 @@ function ruleFileFindings(repoRoot: string, tracked: readonly string[]): Managed
   for (const file of tracked.filter(candidate => RULE_FILE.test(candidate) && !declared.has(candidate))) {
     const text = readText(repoRoot, file);
     if (text === null) continue;
-    if (RULE_META.test(text) && RULE_CREATE.test(text)) findings.push(local(file, `${file} defines an ESLint rule; a repository defines no rule outside its extension folder: the canon plugin is the generic source, and a project's own rule is a file of ext/rules/eslint/ that ext/manifest.json declares (contexts/lane/lint/own-rules.yaml)`));
+    if (RULE_META.test(text) && RULE_CREATE.test(text)) findings.push(local(file, `${file} defines an ESLint rule; a repository defines no rule outside its extension folder: the canon plugin is the generic source, and a project's own rule is a file of ext/rules/eslint/ that ext/manifest.json declares (contexts/work/lane.md)`));
     else if (STYLELINT_CREATE_PLUGIN.test(text) && STYLELINT_IMPORT.test(text)) findings.push(local(file, `${file} defines a stylelint plugin; a repository defines no rule, @starci/stylelint-canon is the only source`));
   }
   return findings;

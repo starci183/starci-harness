@@ -1,5 +1,0 @@
-ask: Where do the pictures of a draft lie?
-answer: >-
-  In a folder the call names, as `<shape>.<width>.png` at 1440 and 390. They never lie beside a record, and none is committed: the gallery keeps
-  no picture of a shape (`media/shape/shots`).
-held: ["packages/gallery/src/shooter/draft.ts", review]

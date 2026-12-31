@@ -1,6 +1,6 @@
 // check-structure.mts - the HFS app check, behind `starci app check | slot` (packages/hfs) and reusable by any
 // runtime check. It reads three things and nothing else: the app's hfs.json, the slot manifest
-// (contexts/hfs/slot through scripts/hfs/slots.mts) and the pins (canon-pins.mts: the bundled knowledge/hfs/canon-pins.yaml
+// (packages/hfs/catalog/slot through scripts/hfs/slots.mts) and the pins (canon-pins.mts: the bundled knowledge/hfs/canon-pins.yaml
 // and the version of the starci-harness that runs the check). It never
 // writes to the repository it inspects.
 //
@@ -266,13 +266,13 @@ interface ContentRuleInput {
 
 /**
  * The rules whose findings for a file depend on that file alone (and the files `deps` names), so the result cache keeps them per file by content hash
- * (contexts/lane/cache/what-is-reused.yaml): the plaintext secrets (`plaintext-secret` and the custody L17), the bypass markers (`bypass-marker`).
+ * (contexts/work/lane.md): the plaintext secrets (`plaintext-secret` and the custody L17), the bypass markers (`bypass-marker`).
  * Each rule's findings carry the path of the file they judge; `check-cache-structure-rules.spec.mts` proves that and the declared `deps` under a file-system recorder.
  */
 export function perFileRules({ repoRoot, repo, resolver, inScope }: { repoRoot: string; repo: CheckRepo; resolver: CheckResolver; inScope: (file: string) => boolean }): FileRule[] {
   return [
     { id: 'secret', readsContent: secretReadsContent, run: (list) => sealedSecretFindings({ repoRoot, files: list.filter((file) => inScope(file)), resolver, repo }), deps: (file) => readmeManifestOf(file) ?? [] },
-    // The managed ci.yml is judged with the gate declaration, whose idled jobs are its render (`bypass-marker`, contexts/lane/lint/gate-off.yaml).
+    // The managed ci.yml is judged with the gate declaration, whose idled jobs are its render (`bypass-marker`, contexts/work/lane.md).
     { id: 'bypass-marker', readsContent: bypassReadsContent, run: (list) => bypassMarkerFindings({ repoRoot, files: list.filter((file) => inScope(file)) }), deps: (file) => (file === MANAGED_CI ? [`${STACK_ROOT}/${DECLARATION}`] : []) },
   ];
 }

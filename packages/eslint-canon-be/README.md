@@ -1,6 +1,6 @@
 # @starci/eslint-canon-be
 
-**ESLint rules, grouped by law (the count is `Object.keys(rules)`; contexts/hfs/rule names the HFS rule each one enforces), that hold a NestJS-shaped back end to one way of being written.**
+**ESLint rules, grouped by law (the count is `Object.keys(rules)`; packages/hfs/catalog/rule names the HFS rule each one enforces), that hold a NestJS-shaped back end to one way of being written.**
 
 Not a style pack. These rules enforce *architecture*: which layer may import which, whether a
 failure carries its own identity, where a query is allowed to be built, what an end-to-end test is
@@ -21,12 +21,12 @@ export default starciBeConfig({ hfs: loadHfs(import.meta.url) })
 ```
 
 That is the whole configuration. `loadHfs` reads the repository's `hfs.json` beside the config file and the slot
-manifest this package ships in `runtime/` (a byte copy of `contexts/hfs/slot`, refreshed by
+manifest this package ships in `runtime/` (a byte copy of `packages/hfs/catalog/slot`, refreshed by
 `scripts/hfs/sync-runtime.mjs`). `starciBeConfig` returns the flat config: typed linting
 (`parserOptions.projectService`) over every `.ts/.mts/.cts/.js/.mjs/.cjs`, ignores `dist/`, `coverage/` and
 `node_modules/` only, `noInlineConfig` with unused-disable reporting, the borrowed typescript-eslint rules, every canon
 rule at `error` but the pure style rules of `STYLE` (`src/lib/config.ts`: array-type and the JSDoc and naming-form rules), which ship at
-`warn` (`contexts/lane/lint/rule-level.yaml`), and `settings.starci.hfs` - the slot view each path-scoped rule asks (`src/lib/hfs.ts`). The factory takes
+`warn` (`contexts/work/lane.md`), and `settings.starci.hfs` - the slot view each path-scoped rule asks (`src/lib/hfs.ts`). The factory takes
 no globs, ignores or rule overrides, and refuses a recommendation with any rule not at its canon level. A rule the standard no
 longer holds is deleted from the plugin; every rule that ships is on.
 
@@ -42,7 +42,7 @@ file comment; the same code in an undeclared package is judged by the whole cano
 - `no-non-ascii-source` is not applied (Vietnamese copy and comments are expected; identifiers stay ASCII by the package convention), and `explicit-export-surface`, `require-public-member-jsdoc` and `throw-domain-error` are not applied, each with its reason in `NIVOOS_RELAXED` (nothing imports a package's source and the SDK's
   interfaces type its members; a member is a field of the SDK interface; `.step.ts` is a workflow step, not a job step; an SDK node fails by a thrown coded `Error`).
 
-[contexts/project/business-repo/](../../contexts/project/business-repo) holds it.
+[contexts/app/stack.md](../../contexts/app/stack.md) holds it.
 
 ## What it actually catches
 
@@ -73,7 +73,7 @@ A sample, not the list:
 | **CQRS** | A message extends `Command<R>` / `Query<R>` from `@nestjs/cqrs`, carries one `readonly params: ExecuteParams<X>` (no entity reachable from `X`), a handler extends `ICQRSHandler` and overrides `process`; a handler is thin: it injects services, projections and the Logger, and `process` can name input fields with `const` before one `return this.<service>.<method>(...)` with no branch, loop, EntityManager or second call (`handler-is-thin`); no `*.use-case.ts`, no forwarder service, no `EventBus`, `@nestjs/event-emitter`, `EventEmitter` or RxJS `Subject` constructed or extended, and no class that stores callbacks other code registers (`handler-overrides-process`, `message-carries-params-only`, `message-typed-result`, `execute-params-shape`, `no-use-case`, `no-event-bus`) |
 | **Module layering** | Another owner is imported through its public `index.ts` (`@modules/domain/plan`, `@features/api/plan`), never through a path into it, and a same-owner import is relative and never through the own index (`import-owner-entry`); an owner has one `index.ts` (a nested one is refused) that holds only named `export { }` lines, with no `export *`, and a bounded number of names (`no-folder-reexport`); self-aliases and relative escapes are refused (`no-self-module-alias`, `no-relative-capability-escape`). Owners come from the HFS slots, aliases from the program's `compilerOptions.paths`. |
 | **Data access** | The database is reached through the shared `EntityManager` only, received as a constructor parameter with the named injector of a declared connection - a lookalike name, property injection, an injected `DataSource` or `QueryRunner` outside `platform/database` and the cli (`apps/cli`, `src/features/cli/`), `getRepository` and repository types are refused, specs included (`must-inject-entity-manager`, `named-entity-manager-only`, `no-injected-repository`); a `DataSource` or `QueryRunner` is not written as a type, awaited value or `provide:` token outside those places, and a class that receives a wrapper exposing one is refused (`named-entity-manager-only`); a class outside an application handler, a domain service and a platform persistence capability takes, holds or returns no `EntityManager`, `Repository`, `DataSource` or `QueryRunner` whatever it is called, and no exported function takes an `EntityManager` first (a statement module); `src/tests` is exempt (`no-repository-class`); a `DataSource` or `QueryRunner` is not written as a type, awaited value or `provide:` token outside those places, and a class that receives a wrapper exposing one is refused (`named-entity-manager-only`); a class outside an application handler, a domain service and a platform persistence capability takes, holds or returns no `EntityManager`, `Repository`, `DataSource` or `QueryRunner`, whatever it is called, and no exported function takes an `EntityManager` first (a statement module); the test tree (`src/tests`) is exempt (`no-repository-class`); inside a transaction callback only the manager it received is used (`no-outer-manager-in-transaction`); no call through an integration, `HttpClient` or `MessagePublisher` typed receiver spans a transaction (`no-external-call-in-transaction`); the manager is injected only in application handlers, domain services and the platform database, inbox, outbox and lease capabilities (`em-injection-slots`) |
-| **Entity base** | An `@Entity` class does not repeat the columns every table shares: a database-set `created_at` or `updated_at` (`@CreateDateColumn`, `@UpdateDateColumn`, or a `@Column` on those names with `insert: false`, `update: false` or a `default`) and, beside both, the generated uuid `id` are inherited from `UuidAbstractEntity` or `AbstractEntity` of `@modules/platform/database`; the finding names the base. A table whose timestamps the application sets, or that lacks one of them, extends nothing, and the base file `platform/database/abstract.entity.ts` is exempt (`entity-extends-base`, `be-entity-extends-base`, `contexts/code/be/persistence/base-entity.yaml`) |
+| **Entity base** | An `@Entity` class does not repeat the columns every table shares: a database-set `created_at` or `updated_at` (`@CreateDateColumn`, `@UpdateDateColumn`, or a `@Column` on those names with `insert: false`, `update: false` or a `default`) and, beside both, the generated uuid `id` are inherited from `UuidAbstractEntity` or `AbstractEntity` of `@modules/platform/database`; the finding names the base. A table whose timestamps the application sets, or that lacks one of them, extends nothing, and the base file `platform/database/abstract.entity.ts` is exempt (`entity-extends-base`, `be-entity-extends-base`, `contexts/code/data.md`) |
 | **Connections** | One database is one connection and one `Inject<Conn>EntityManager()` injector: `InjectEntityManager(`, `InjectDataSource(` and `getEntityManagerToken(` are called only in `platform/database/<conn>.decorators.ts`, the cli and the test world; an exported EntityManager injector is exactly the declared connection's; `TypeOrmModule.forRoot*` and `new DataSource(` live in the platform database capability and the cli; the connection name is written once, in its `<conn>.connection.ts`; a `<conn>.config.ts` reads only keys of its `envPrefix` (`one-connection-per-database`) |
 | **Operations** | A versioned operation is declared once in the app's typed operation table (`query({ input, output, refusal })` / `mutation(...)` registered by `defineOperations`, declared by the platform capability `operations`): bounded input and output schemas come from an owner's `*.schema.ts` file, their inferred types are closed, and refusal codes form a closed union of string literals. A route takes `OperationRequest<Table>`, validates it with the canon `OperationValidationPolicy` constructed from that same table, and answers `Promise<OperationReply<Table>>` (`operation-contract-decidable`, `operation-table-schemas`, `operation-route-driven-by-table`) |
 | **Webhooks and realtime** | A provider webhook door injects only the `WebhookSignatureService` and domain services, verifies first (awaited when async), and hands the POST delivery to exactly one domain intake that records the inbox receipt and outbox event; a domain method may combine proof and intake. The POST can forward the unmodified result of its declared combined verifying intake, return nothing or return the own-feature exported literal `PROVIDER_ACK`. One optional GET challenge handler returns only its declared domain verifier's result. The door and HTTP module import or inject no `CommandBus`, `QueryBus` or feature command handler, and its resolved domain intake dispatches no command/query bus or feature handler; a reactor or job dispatches after commit (`webhook-shape`, `webhook-verify-first`, `feature-thin`). A realtime door is one gateway, subscription or SSE controller that injects the `RealtimeHub` (an SSE door may instead inject ONE stream read service whose public methods only answer an `Observable`, called with the principal) and subscribes to a topic built from its `@CurrentPrincipal()` (`realtime-shape`, `realtime-read-only`, `realtime-topic-scope`) |
@@ -137,7 +137,7 @@ the first-statement proof.
 A subscription provider may have one GET handler beside the one POST. Its first statement calls a declared domain verifier
 and it echoes exactly that result, for example `const challenge = this.verifier.challenge(query); return challenge`.
 The awaited form is required for an async verifier. GET has no intake and no other computed response. Both handlers carry
-the signed-webhook public reason and strict rate tier. See `contexts/code/be/webhooks/` for the full Meta-style
+the signed-webhook public reason and strict rate tier. See `contexts/code/be.md` for the full Meta-style
 door, receipt and reactor file tree.
 
 ## Companion
@@ -187,14 +187,14 @@ in `src/lib/hfs-view.ts`, which is emitted, so the published declarations of `lo
 untyped runtime file. `fixtures/` is spec data and stays JavaScript with
 `.d.mts` contracts, because the front-end canon and the Grammar lint families import its helpers by path.
 
-The [explicit exported surface](../../contexts/code/shared/typing/export-types.yaml) (`explicit-export-surface`) is `explicit-export-surface`
+The [explicit exported surface](../../contexts/code/be.md) (`explicit-export-surface`) is `explicit-export-surface`
 (`HFS_EXPLICIT_EXPORT_SURFACE`): an exported function's return type, an exported variable's type and a parameter's type are
 written where they are exported, never inferred from a body or from other files; a component that returns only JSX, `null` or
 `undefined` is explicit. It reports each export TypeScript's isolated declaration emit cannot write, at the offending span, and says
 which annotation to add. It reads the classifier the lint result cache reads (`declarationSurface`, the bundled
 `runtime/scripts/lib/declaration-surface.mjs`), so it reports exactly the files the cache counts as open.
 
-[Imports first](../../contexts/code/shared/imports/imports-first.yaml) (`imports-first`) is `imports-first` (`HFS_IMPORTS_FIRST`): every import
+[Imports first](../../contexts/code/be.md) (`imports-first`) is `imports-first` (`HFS_IMPORTS_FIRST`): every import
 of a module comes before its other statements, after the directive prologue only; its fix moves the imports up and never moves
 another statement.
 
@@ -204,7 +204,7 @@ afresh, the second answers from the graph the process has already built, which i
 ## HFS rules and their why codes
 
 Every rule of this plugin is an enforcer of one HFS rule. The relation (rule id -> HFS rule -> catalogued Vietnamese why code)
-lives in exactly one place, `contexts/hfs/rule` (`enforcers`), and `scripts/checks/check-hfs-rules.mjs` refuses a
+lives in exactly one place, `packages/hfs/catalog/rule` (`enforcers`), and `scripts/checks/check-hfs-rules.mjs` refuses a
 rule of this plugin that no catalog entry names. There is no second table here.
 
 ## The runtime copy

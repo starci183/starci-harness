@@ -35,7 +35,7 @@ const publishedName = (image: StackImage): string => image.image ?? image.app;
 /** One environment that deploys: its deploy.kind (swarm or k3s), the deploy.auto, deploy.approval and deploy.platforms keys of its deploy block, and deploy.custody when it is ci-key (absent: environment). */
 export interface DeployEnvironment { name: string; /** Absent: swarm. */ kind?: 'swarm' | 'k3s'; auto: boolean; /** deploy.dispatch.actors of a k3s environment: only a run one of them started deploys it (a manual run of k3s-deploy.yml, and with auto a release tag one of them pushed). */ actors?: string[]; approval: 'none' | 'reviewers'; platforms: string[]; custody?: 'ci-key' }
 /** What the managed workflows render from the declaration. `environments` are the deploying ones in declared order; `imageCache` is ci.imageCache. */
-export interface DeclaredStack { imageRunnerVps?: string; imageRegistryConflict?: boolean; images: StackImage[]; /** `images.jobs`: the job-only stack images (names), each built from .starcistacks/images/<name>/Dockerfile and published, never a Swarm service. */ jobImages?: string[]; passEnv: string[]; imageEnvironments?: Record<string, string[]>; environments?: DeployEnvironment[]; imageCache?: 'gha' | 'registry'; /** ci.imageBuilder: `remote` builds through the server's rootless BuildKit (falling back to the runner), `runner` (default) on the runner alone. */ imageBuilder?: ImageBuilder; /** ci.imageMaxParallel: how many image builds run at once (strategy.max-parallel of images.yml); absent is DEFAULT_IMAGE_MAX_PARALLEL. */ imageMaxParallel?: number; /** ci.runner: where the jobs run (ci-runner.mts); absent is the GitHub-hosted image. */ runner?: CiRunner; /** `local.basePort` of the dev environment (`stacks-base-port-undeclared`); null when none is declared. */ basePort?: number | null; /** The public hosts `local.tunnel.routes[]` named `gallery` declare (contexts/media/gallery/public-host.yaml); empty when none. */ galleryHosts?: string[]; /** The top-level `images.registry` (stack-images-registry.mts); absent or null: ghcr.io. */ registry?: ImagesRegistry | null; /** `images.charts`: the Helm charts a release tag run publishes (an invalid list publishes none; `stacks-deploy-config-invalid` judges it). */ charts?: ChartPublish[]; /** `images.checks`: per image the script images.yml runs on what it built before the push (an invalid block checks nothing; `stacks-deploy-config-invalid` judges it). */ checks?: Record<string, string>; /** Some environment runs docker-swarm: only then is stack-deploy.yml rendered. */ swarm?: boolean; /** Some k3s environment declares deploy.auto: only then is k3s-deploy.yml rendered. */ k3sCi?: boolean }
+export interface DeclaredStack { imageRunnerVps?: string; imageRegistryConflict?: boolean; images: StackImage[]; /** `images.jobs`: the job-only stack images (names), each built from .starcistacks/images/<name>/Dockerfile and published, never a Swarm service. */ jobImages?: string[]; passEnv: string[]; imageEnvironments?: Record<string, string[]>; environments?: DeployEnvironment[]; imageCache?: 'gha' | 'registry'; /** ci.imageBuilder: `remote` builds through the server's rootless BuildKit (falling back to the runner), `runner` (default) on the runner alone. */ imageBuilder?: ImageBuilder; /** ci.imageMaxParallel: how many image builds run at once (strategy.max-parallel of images.yml); absent is DEFAULT_IMAGE_MAX_PARALLEL. */ imageMaxParallel?: number; /** ci.runner: where the jobs run (ci-runner.mts); absent is the GitHub-hosted image. */ runner?: CiRunner; /** `local.basePort` of the dev environment (`stacks-base-port-undeclared`); null when none is declared. */ basePort?: number | null; /** The public hosts `local.tunnel.routes[]` named `gallery` declare (contexts/app/brand.md); empty when none. */ galleryHosts?: string[]; /** The top-level `images.registry` (stack-images-registry.mts); absent or null: ghcr.io. */ registry?: ImagesRegistry | null; /** `images.charts`: the Helm charts a release tag run publishes (an invalid list publishes none; `stacks-deploy-config-invalid` judges it). */ charts?: ChartPublish[]; /** `images.checks`: per image the script images.yml runs on what it built before the push (an invalid block checks nothing; `stacks-deploy-config-invalid` judges it). */ checks?: Record<string, string>; /** Some environment runs docker-swarm: only then is stack-deploy.yml rendered. */ swarm?: boolean; /** Some k3s environment declares deploy.auto: only then is k3s-deploy.yml rendered. */ k3sCi?: boolean }
 
 /** Where the images job builds: on the hosted runner (default) or through the remote BuildKit of a managed VPS, with the runner as fallback. */
 /** `runner`: the runner's own builder; `remote`: a managed VPS's BuildKit over ssh; `buildkit-host`: the BuildKit the app's own runner names in BUILDKIT_HOST. */
@@ -52,7 +52,7 @@ export const declaredImageMaxParallel = (value: unknown): number => (typeof valu
 /**
  * The failures an image job retries, the one list: a network error, a builder connection that did not come up, a registry that answered 5xx or 429.
  * Each is an extended regular expression alternative that `grep -E` reads in the tail of the failed attempt's output; anything else (a compile or type error, a failing test, a
- * Dockerfile error) fails the step at once. Documented in contexts/release/image/retry.yaml.
+ * Dockerfile error) fails the step at once. Documented in contexts/work/release.md.
  */
 export const TRANSIENT_FAILURE_PATTERNS: readonly string[] = [
   // network
@@ -1145,7 +1145,7 @@ function ciDeployVariables(stack: DeclaredStack, collected: boolean): Record<str
 export const preflightUnits = (environments: readonly DeployEnvironment[]): DeployEnvironment[] => environments.filter(environment => isK3s(environment) && environment.approval !== 'reviewers' && (environment.auto || (environment.actors ?? []).length > 0));
 
 /**
- * The preflight of ci.yml (contexts/release/target/preflight.yaml): one call of k3s-deploy.yml with operation preflight per k3s unit a release deploys, on a release
+ * The preflight of ci.yml (contexts/work/release.md): one call of k3s-deploy.yml with operation preflight per k3s unit a release deploys, on a release
  * tag run only, and the images job waits for every one of them, so a cluster that cannot take the release (a chart that does not render, a Secret or key missing, a
  * probe that fails, a server tool missing) fails the run with a named reason before anything is built. On any other run the preflight jobs are skipped and the
  * images job runs as before; without a k3s unit nothing changes. A unit the plan found pending its cutover (cutoverVariables) is not preflighted either:
@@ -1186,7 +1186,7 @@ function ciPreflightVariables(environments: readonly DeployEnvironment[]): Recor
 const notPending = (unit: string): string => `!contains(needs.plan.outputs.cutover, '"${unit}":')`;
 
 /**
- * The cutovers of ci.yml (contexts/project/cutover/cutover-release.yaml): on a release tag the plan job asks `starci app stack cutover` which units wait for
+ * The cutovers of ci.yml (contexts/app/stack.md): on a release tag the plan job asks `starci app stack cutover` which units wait for
  * their cutover, and no job of the run contacts one of them. The question is asked at run time because its answer changes without a sync: a declaration
  * expires, and the runbook removes it. So the steps are rendered for every app whose release reaches a unit, whatever it declares at the sync. An expired or
  * unsound declaration fails the plan, so no job that reaches a server, builds an image or reads a secret starts. Empty when a release reaches no unit:
@@ -1201,7 +1201,7 @@ function cutoverVariables(environments: readonly DeployEnvironment[], nodeMajor:
   return {
     planCutoverOutput: block(["cutover: ${{ steps.cutover.outputs.cutover || '{}' }}"], ' '.repeat(6)),
     planCutoverSteps: block([
-      '# A unit that declares a pending cutover is not contacted by a release (contexts/project/cutover/cutover-release.yaml); an expired or unsound declaration fails here, before any unit is.',
+      '# A unit that declares a pending cutover is not contacted by a release (contexts/app/stack.md); an expired or unsound declaration fails here, before any unit is.',
       `- uses: ${SETUP_NODE}`, release, '  with:', `    node-version: ${nodeMajor}`, `    cache: ${NPM_CACHE}`,
       '- run: npm ci --ignore-scripts', release,
       '- name: units pending their cutover', '  id: cutover', release, '  run: npx --no-install starci app stack cutover',

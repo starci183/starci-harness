@@ -12,10 +12,10 @@ const hotfixSchema = z.strictObject({
     healthWaitSeconds: z.number().int().positive(),
 })
 
-/** The limits of a hotfix (contexts/lane/data/hotfix.yaml). */
+/** The limits of a hotfix (cli/data/hotfix.yaml). */
 export type HotfixRules = z.infer<typeof hotfixSchema>
 
-/** Loads and validates contexts/lane/data/hotfix.yaml from `dir`. */
+/** Loads and validates cli/data/hotfix.yaml from `dir`. */
 export const loadHotfixRules = (dir: string = locateLaneData()): HotfixRules => {
     const file = join(dir, "hotfix.yaml")
     let raw: unknown

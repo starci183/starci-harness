@@ -1,5 +1,5 @@
 /**
- * The rules that hold `contexts/code/be/persistence/` (`be-transaction-external-call`, `be-unnamed-data-access`).
+ * The rules that hold `contexts/code/data.md` (`be-transaction-external-call`, `be-unnamed-data-access`).
  *
  * The database is reached one way: the shared TypeORM `EntityManager`, injected through `InjectEntityManagerOf("<database>")`
  * with the name of a declared database as a string literal, called directly. Every rule here identifies its receiver by its
@@ -125,7 +125,7 @@ export const noOuterManagerInTransaction: RuleModule = {
     },
 }
 
-// -- contexts/code/be/persistence/entity.yaml ------------------------------------------------------
+// -- contexts/code/data.md ------------------------------------------------------
 
 /** Relation decorators whose `eager` option can grant the relation to every caller. */
 const RELATION_DECORATORS = /^(?:ManyToOne|OneToOne|OneToMany|ManyToMany)$/
@@ -135,7 +135,7 @@ export const noEagerRelation: RuleModule = {
     meta: {
         type: "problem",
         docs: {
-            description: "A relation decorator carries no `eager: true` (contexts/code/be/persistence/entity.yaml).",
+            description: "A relation decorator carries no `eager: true` (contexts/code/data.md).",
         },
         schema: [],
         messages: {

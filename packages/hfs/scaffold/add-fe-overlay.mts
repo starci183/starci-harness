@@ -4,8 +4,8 @@
 //   starci app add overlay edit-details --kind drawer --form   a Drawer from the trailing edge holding a one-column form
 //
 // The two shells an overlay owner may draw are Grammar's `Dialog` (a modal) and `Drawer`.
-// The connected half (`"use client"`, an overlay entry of contexts/code/fe/boundaries/client-files.yaml) owns whether it is open and resolves
-// every label; the pure half takes `{ props, on }` of atoms (contexts/code/fe/function/split-unit.yaml). The decision group puts the way out first and the
+// The connected half (`"use client"`, an overlay entry of contexts/code/fe.md) owns whether it is open and resolves
+// every label; the pure half takes `{ props, on }` of atoms (contexts/code/fe.md). The decision group puts the way out first and the
 // commit last, always in the shell's footer. With `--form`, the body holds a Form with an `id`
 // whose fields stand in the `Form` itself, one column 24 apart (a form `Grid` inside a `Form` repeats its section step, which gap-proximity refuses), and the footer's commit is `type="submit"` with
 // `form="<id>"`, so it submits that form from outside it. The bodies are templates/fe/units/overlay/; the stories draw it closed and open. A page or layout owner mounts it.

@@ -1,4 +1,4 @@
-// built-store.mts - the build outputs of workspace packages that another worktree of the same content takes over (contexts/lane/cache/machine-local.yaml). An entry of the
+// built-store.mts - the build outputs of workspace packages that another worktree of the same content takes over (contexts/work/lane.md). An entry of the
 // machine store holds the files one build wrote into its package, under a key that holds everything the build read:
 //   - a package built only by `tsc` commands (`tsc`, `tsc -p <config>`) whose config writes and includes inside the package: the files of its program, found the way the compiler
 //     finds them (the config's files, then what they import, wherever in the app it lies), the config chain, every manifest and tsconfig of the app, and what npm says

@@ -1,5 +1,5 @@
 // proves: HFS_APP_GALLERY_SCREEN_INVALID
-// The UI audit of a screen (uiaudit/cli.mts, screen-yaml.mts; contexts/media/screen-record/run.yaml): `test ui-audit` prepares the next round and records the baseline, `test ui-audit-close`
+// The UI audit of a screen (uiaudit/cli.mts, screen-yaml.mts; contexts/app/brand.md): `test ui-audit` prepares the next round and records the baseline, `test ui-audit-close`
 // opens the next cycle. It runs when somebody asks for it: no screen owes a record or an audit. A malformed audit block of a written screen.yaml is HFS_APP_GALLERY_SCREEN_INVALID.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
@@ -79,7 +79,7 @@ test(`the three content lenses (business, hand-composed, tech-leak): a round car
   assert.match(doc([legacy(1), partial]).join('; '), /lenses\.hand-composed is missing/);
 });
 
-test(`screen.yaml questions (contexts/ui/words/write.yaml): optional, and when present the 2 or 3 owner questions as texts`, () => {
+test(`screen.yaml questions (contexts/ui/words.md): optional, and when present the 2 or 3 owner questions as texts`, () => {
   const doc = (questions: unknown) => parseScreen(screen({ questions }), 'customers/list').doc.join('; ');
   assert.doesNotMatch(doc(['Hôm nay bán được bao nhiêu?', 'Việc gì cần tôi?']), /questions/);
   assert.doesNotMatch(parseScreen(screen(), 'customers/list').doc.join('; '), /questions/, 'a screen from before the rule passes');

@@ -23,7 +23,7 @@ import type { CanonPins } from './canon-pins.mjs';
 import { specPins } from '../../../test/helpers/spec-pins.mjs';
 import { mkdtemp } from '../../../test/helpers/tmpdir.mjs';
 
-/** The packages pinned by a same-minor range (contexts/harness/publish/family.yaml): the Grammar family and the two canons. */
+/** The packages pinned by a same-minor range (CONTRIBUTING.md): the Grammar family and the two canons. */
 const RANGED = ['@starci/grammar', '@starci/eslint-grammar', '@starci/eslint-canon-be', '@starci/eslint-canon-fe'];
 
 const REPOSITORY = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
@@ -63,12 +63,12 @@ test('the canon packages carry no copy of the pins: they read them from the inst
     const manifest = JSON.parse(fs.readFileSync(path.join(REPOSITORY, 'packages', pkg, 'package.json'), 'utf8')); // reason: parsed package.json
     const range = manifest.peerDependencies?.['@starci/hfs'] ?? '';
     assert.match(range, /^~\d+\.\d+\.\d+$/u, `${pkg} peers @starci/hfs by a same-minor range`);
-    // contexts/harness/publish/family.yaml: every hfs minor cuts every canon that peers it, the Grammar lint included, in the commit that raises hfs.
+    // CONTRIBUTING.md: every hfs minor cuts every canon that peers it, the Grammar lint included, in the commit that raises hfs.
     assert.ok(meetsPin(range, hfs), `${pkg} peers @starci/hfs ${range}, which excludes this hfs ${hfs}: raise the peer range and cut ${pkg} with the hfs minor`);
   }
 });
 
-test('contexts/package/stack/pins.yaml names every @starci package at its bundled pin and pins no command line either', () => {
+test('cli/data/pins.yaml names every @starci package at its bundled pin and pins no command line either', () => {
   const stack = parseYaml(fs.readFileSync(path.join(REPOSITORY, 'contexts', 'package', 'stack', 'pins.yaml'), 'utf8')).pins;
   assert.equal(Object.hasOwn(stack, HARNESS_PACKAGE), false);
   for (const [name, pin] of Object.entries(bundledPins()).filter(([, row]) => row.group === 'starci')) assert.deepEqual([stack[name]?.version, stack[name]?.range], [pin.version, pin.range], name);

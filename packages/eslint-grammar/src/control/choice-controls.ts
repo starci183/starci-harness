@@ -90,7 +90,7 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-button-view-switch": noButtonViewSwitch,
 })
 
-defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-grouped-choice-control.yaml")
+defineFamilyRules(rules, "packages/hfs/catalog/rule/fe-ui/fe-grouped-choice-control.yaml")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

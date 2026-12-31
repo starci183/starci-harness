@@ -11,7 +11,7 @@ import { pushJudged } from "./push.js"
 import { owedAt, settledTrailer } from "../../shared/lane/owed-check.js"
 
 /**
- * The harness's release train (contexts/harness/publish/workflows.yaml): `.github/workflows/promote.yml` runs it when a dispatched `ci`
+ * The harness's release train (CONTRIBUTING.md): `.github/workflows/promote.yml` runs it when a dispatched `ci`
  * run of dev succeeds, in a checkout of that run's commit. The train is the one the coordinator ran by hand, every gate kept: the dev tip CI found
  * green, `starci check --release --ci-run` on it (that run's records stand, so nothing it judged runs again), the check cache records committed as the release record, then the push gate's judgements (clean,
  * fast-forward, no secret, the publish plan CI judges: RELEASE_VERSION_NOT_BUMPED, RELEASE_DEPENDENCY_SKEW, RELEASE_PIN_UNPUBLISHED, the anchors) and the push
@@ -112,7 +112,7 @@ export const realPromoteDeps = (context: VerbContext): PromoteDeps => ({
 
 /**
  * `starci release promote`: the release train of the harness, run by `.github/workflows/promote.yml` after a green dispatched ci run of dev
- * (contexts/harness/publish/workflows.yaml). Dry until --execute.
+ * (CONTRIBUTING.md). Dry until --execute.
  */
 export const releasePromoteVerb = defineVerb({
     path: ["release", "promote"],

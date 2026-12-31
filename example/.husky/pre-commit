@@ -7,7 +7,7 @@
 # eslint of the staged files of the root workspace packages through the managed root eslint.config.mjs (the packages are built first: they import each other's
 # emitted types) and stylelint over the staged CSS of fe; where a branch profile reports lint, the lint ratchet (starci app check --ratchet: no staged file
 # gains a lint finding over HEAD, a new one carries none); where it is off, nothing. An app can declare gates off for every branch (`gates` of the declaration,
-# contexts/lane/lint/gate-off.yaml): lint and format are then skipped here and the hook says so (`starci app check --profile` lists each reason); the unit-spec guard
+# contexts/work/lane.md): lint and format are then skipped here and the hook says so (`starci app check --profile` lists each reason); the unit-spec guard
 # of `app check --staged` follows the test gate. hfs, secrets and db are never off.
 # A merge commit (MERGE_HEAD): lint, the ratchet and prettier take only the staged files that differ from BOTH parents; a file taken unchanged from either side
 # was linted when it landed. The guards of `app check --staged` stay on every staged file.

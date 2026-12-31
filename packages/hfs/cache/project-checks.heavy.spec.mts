@@ -1,6 +1,6 @@
 // proves: HFS_PROJECT_CHECK_FAILED
 // proves: HFS_PROJECT_CHECK_FAILED
-// `project-check-failed` and contexts/lane/lint/own-rule-engine.yaml (cache/project-checks.mts, runtime/scripts/lib/project-ext.mts): the project checks the project's
+// `project-check-failed` and contexts/work/lane.md (cache/project-checks.mts, runtime/scripts/lib/project-ext.mts): the project checks the project's
 // ext/manifest.json `checks` declares run as the `checks` step of `starci app check`, green on exit 0 and HFS_PROJECT_CHECK_FAILED with the exit and
 // the output otherwise; the declaration's shape.
 import test from 'node:test';

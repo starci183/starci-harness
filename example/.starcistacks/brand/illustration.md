@@ -1,6 +1,6 @@
 # example illustration
 
-How the pictures of example look and why (contexts/media/brand/base-or-shot.yaml). What the drawing tool reads is [illustration.yaml](illustration.yaml); this page
+How the pictures of example look and why (contexts/app/brand.md). What the drawing tool reads is [illustration.yaml](illustration.yaml); this page
 says what a field cannot, and copies none of them.
 
 ## Why it looks like this

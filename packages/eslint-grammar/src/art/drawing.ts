@@ -1,11 +1,11 @@
-/** StarCi per-slot status composition, governed by contexts/code/fe/ownership/placement.yaml. */
+/** StarCi per-slot status composition, governed by contexts/code/fe.md. */
 import type { Rule } from "eslint"
 import { pureHalf } from "../shared/drawing-scope.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import type { Node } from "../lib/types.ts"
 import { leavesFragments } from "../lib/leaves-fragments.ts"
 
-// -- contexts/code/fe/status/region.yaml -----------------------------------------------------------
+// -- contexts/code/fe.md -----------------------------------------------------------
 
 /** Flags that are a slot's data status. */
 const STATUS_FLAG = /^(?:isLoading|isError|isForbidden|isPending|isValidating|isEmpty)$/
@@ -57,7 +57,7 @@ export const slotStatusThroughSlotView: Rule.RuleModule = defineRule({
 /** The family status recipe retains its published rule ID. */
 export const rules: Record<string, Rule.RuleModule> = leavesFragments({ "slot-status-through-slotview": slotStatusThroughSlotView })
 
-defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-component-api.yaml")
+defineFamilyRules(rules, "packages/hfs/catalog/rule/fe-ui/fe-component-api.yaml")
 
 /** Every family composition rule is mandatory. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

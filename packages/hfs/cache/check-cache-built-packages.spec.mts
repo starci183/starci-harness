@@ -1,4 +1,4 @@
-// The types step builds the workspace packages that programs resolve through a build output before it runs `tsc` (contexts/lane/cache/what-is-reused.yaml):
+// The types step builds the workspace packages that programs resolve through a build output before it runs `tsc` (contexts/work/lane.md):
 // a fresh tree holds no dist, so a program that imports one would report every import. The key of such a program changes with the package's tracked sources.
 import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';

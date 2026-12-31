@@ -1,5 +1,5 @@
 /**
- * The persistence law (catalog `be-persistence-no-raw-sql` `BE_PERSISTENCE_NO_RAW_SQL`; contexts/code/be/persistence/read-write.yaml):
+ * The persistence law (catalog `be-persistence-no-raw-sql` `BE_PERSISTENCE_NO_RAW_SQL`; contexts/code/data.md):
  * TypeScript holds no SQL text outside the test world. A table is read and written through its TypeORM entity on an
  * EntityManager (`find`, `save`, `update`, `delete`, `upsert`, a pessimistic `lock` option, `createQueryBuilder(Entity, "alias")`
  * with named parameters); anything else is a database function called through `callDbFunction` of `platform/database`.

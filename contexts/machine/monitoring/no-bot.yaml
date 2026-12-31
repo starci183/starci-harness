@@ -1,4 +1,0 @@
-ask: What happens with no alert bot listed?
-answer: >-
-  The centre runs and every alert goes to the receiver `held`, so nobody is told. Listing the bot in the chart's values and upgrading rewires it.
-held: [review]

@@ -1,4 +1,4 @@
-// brand-draw.mts - `starci app draw <shot> [--execute] [--redraw] [--json]` (contexts/media/brand/one-road.yaml): joins a base of `.starcistacks/brand/` and `shots/<shot>.yaml` in one fixed
+// brand-draw.mts - `starci app draw <shot> [--execute] [--redraw] [--json]` (contexts/app/brand.md): joins a base of `.starcistacks/brand/` and `shots/<shot>.yaml` in one fixed
 // order (runtime/scripts/hfs/brand-prompt.mts) and prints the prompt. With --execute the Codex CLI of this machine draws it (codex.mts); the picture and its `<name>.prompt.yaml` are written under statics/.
 // Exit 0 done, 1 the sheets or Codex gave no picture (nothing is written), 2 bad usage.
 import { createHash } from 'node:crypto';
@@ -89,7 +89,7 @@ const MARGIN_SAID: Readonly<Record<Exclude<Frame['kept'], null>, string>> = {
   'wide-enough': 'was there already', 'no-plain-ground': 'was NOT set: the corners differ, so the picture has no plain ground to take it from; draw again, or give this shot `margin: 0`', empty: 'was NOT set: the picture is one flat colour',
 };
 
-/** The prompt file of a drawn picture (contexts/media/brand/prompt-file.yaml). */
+/** The prompt file of a drawn picture (contexts/app/brand.md). */
 function record(name: string, { shot, base, prompt, ratio, references }: Plan): string {
   return stringifyYaml({
     basePrompt: { name: shot.base, version: base.version }, shot: `shots/${name}.yaml`, references: references.map(({ file, sha256 }) => ({ file, sha256 })),

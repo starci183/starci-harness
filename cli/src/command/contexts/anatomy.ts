@@ -35,7 +35,7 @@ interface AnatomyData {
 export const knowledgeDir = (root: string = runtimeRoot()): string => join(root, "contexts")
 
 /**
- * The harness checkout a run works on: the nearest harness checkout at or above `cwd` that holds `contexts/hfs/slot` (so `--cwd <dir>` and a
+ * The harness checkout a run works on: the nearest harness checkout at or above `cwd` that holds `packages/hfs/catalog/slot` (so `--cwd <dir>` and a
  * lane worktree write into themselves, never into the checkout the CLI was built in), else the runtime root of the running CLI. Pure over the disk.
  */
 export const harnessRootOf = (cwd: string): string => {
@@ -64,12 +64,12 @@ const firstDifference = (actual: string, expected: string): number | null => {
     return (index < 0 ? left.length : index) + 1
 }
 
-/** The files the generator writes, each whole: contexts/index/. */
+/** The files the generator writes, each whole: AGENTS.md. */
 const wholeFiles = (knowledge: string): { readonly file: string; readonly text: string }[] => [
     ...indexPages(readTruthTree(knowledge), readFlowTree(join(knowledge, ".."))).map(({ file, text }) => ({ file: join(knowledge, file), text })),
 ]
 
-/** The pages of contexts/index/ the generator does not write any more: a folder of truths that is gone, renamed or shorter. */
+/** The pages of AGENTS.md the generator does not write any more: a folder of truths that is gone, renamed or shorter. */
 const staleIndex = (knowledge: string, whole: ReturnType<typeof wholeFiles>): string[] => {
     const folder = join(knowledge, "index")
     if (!existsSync(folder)) return []
@@ -104,13 +104,13 @@ const checkAnatomy = (file: string, whole: ReturnType<typeof wholeFiles>, stale:
         const lines = drifted.map((item) => `drift: ${item.file} differs from the generator at line ${String(item.firstDifference)}`)
         return { data: data("drift"), message: `${lines.join("\n")}\nrun \`starci contexts anatomy --execute\`${note}`, exitCode: 1 }
     }
-    const matched = `the ${String(files.length)} generated file(s) of contexts/index/ match the generator`
+    const matched = `the ${String(files.length)} generated file(s) of AGENTS.md match the generator`
     if (gate.red.length > 0) return { data: data("gap"), message: `red: ${matched}; ${String(gate.red.length)} completeness gap(s)${note}`, exitCode: 1 }
     return { data: data("green"), message: `green: ${matched}${note}`, exitCode: 0 }
 }
 
 /**
- * Rewrites the generated files of the knowledge tree at `knowledge` that differ from the generator (contexts/index/), deletes the
+ * Rewrites the generated files of the knowledge tree at `knowledge` that differ from the generator (AGENTS.md), deletes the
  * pages of the index that list nothing any more, with the folders they leave empty, and leaves the others untouched, so a lane's gate commits only real changes: what `--execute`
  * does. Returns the changed files, relative to the harness root with forward slashes.
  */
@@ -132,19 +132,19 @@ const gapsOf = (gate: GateVerdict, only: string | undefined): GateVerdict => {
 }
 
 /**
- * `starci contexts anatomy`: judges contexts/, flows/ and hooks/ (anatomy-gate.ts) and generates contexts/index/ from the truths and the flows (truth-index.ts). Its dry run (the default) exits
+ * `starci contexts anatomy`: judges contexts/, flows/ and hooks/ (anatomy-gate.ts) and generates AGENTS.md from the truths and the flows (truth-index.ts). Its dry run (the default) exits
  * 1 when a generated file differs from the generator or the gate finds a gap, and lists the rules judged only by planned enforcers
  * (information, never red); `--execute` rewrites the files and exits 1 when a gap is left, which no writing mends. Runtime only.
  */
 export const contextsAnatomyVerb = defineVerb({
     path: ["contexts", "anatomy"],
     runtimeOnly: true,
-    summary: "judge contexts/, flows/ and hooks/: each truth asks one question and answers it once, a flow or a hook leads only to folders, commands and flags that are there, every name of a truth leads to one, contexts/index/ is as generated (drift or a gap exits 1); --execute writes it",
+    summary: "judge contexts/, flows/ and hooks/: each truth asks one question and answers it once, a flow or a hook leads only to folders, commands and flags that are there, every name of a truth leads to one, AGENTS.md is as generated (drift or a gap exits 1); --execute writes it",
     effect: "local-write",
     roles: EVERYONE,
     schema: "starci/contexts-anatomy",
     flags: {
-        execute: { kind: "boolean", summary: "write contexts/index/, then exit 1 when the gate finds a gap (default: a dry run that exits 1 for a gap and for a page that differs from the generator)" },
+        execute: { kind: "boolean", summary: "write AGENTS.md, then exit 1 when the gate finds a gap (default: a dry run that exits 1 for a gap and for a page that differs from the generator)" },
         only: { kind: "string", summary: "judge one folder of contexts/ (code/be/error), or flows, or hooks: its gaps alone, no generated file" },
     },
     run: (context, flags) => {

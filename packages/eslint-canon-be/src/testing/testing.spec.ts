@@ -33,7 +33,7 @@ test("every rule this law declares is exported under its published name", () => 
   }
 })
 
-test("contexts/code/be/test/assert.yaml: a spec whose every assertion is a call restates the source", () => {
+test("contexts/code/test.md: a spec whose every assertion is a call restates the source", () => {
   assert.doesNotThrow(() => { tester.run("no-call-only-spec", noCallOnlySpec, {
     valid: [
       // asserts a result
@@ -67,7 +67,7 @@ test("contexts/code/be/test/assert.yaml: a spec whose every assertion is a call 
   }) })
 })
 
-test("contexts/code/be/test/fake.yaml: an e2e that never reads state back only proves the server replied", () => {
+test("contexts/code/test.md: an e2e that never reads state back only proves the server replied", () => {
   const READER = "import { EntityManager, DataSource, QueryRunner } from 'typeorm'\n"
   const WORLD = "import { useTestWorld } from '../../world/test-world.contracts'\n"
   assert.doesNotThrow(() => { typed.run("e2e-asserts-persisted-state", e2eAssertsPersistedState, {

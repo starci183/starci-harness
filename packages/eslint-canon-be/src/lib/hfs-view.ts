@@ -1,7 +1,7 @@
 /**
  * The shapes of the HFS view `runtime/scripts/hfs/view.mjs` builds (a bundled copy of @starci/hfs's runtime, untyped JavaScript):
  * the frozen object a lint factory puts in `settings.starci.hfs` and every path-scoped rule reads. The shapes are the slot
- * manifest's (`runtime/contexts/hfs/slot`) as this package reads them; this module is emitted, so the published
+ * manifest's (`runtime/packages/hfs/catalog/slot`) as this package reads them; this module is emitted, so the published
  * declarations of `loadHfs` and `starciBeConfig` name a declared type.
  */
 /** One app of a side (`hfs.json` sides.<side>.apps). */
@@ -66,7 +66,7 @@ export interface HfsSlot {
     readonly allows?: readonly string[]
     /** The files of the slot that carry logic without a logic-role suffix (names relative to the slot path): measured like a logic role, each with its optional spec beside it. */
     readonly logic?: readonly string[]
-    /** The one special part a file slot plays that a rule reads: `entity-registry` (contexts/code/be/persistence/entity.yaml). */
+    /** The one special part a file slot plays that a rule reads: `entity-registry` (contexts/code/data.md). */
     readonly role?: string
     /** The side-relative path patterns of the only files that may import this file by deep path. */
     readonly importedBy?: readonly string[]

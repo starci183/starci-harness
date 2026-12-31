@@ -11,7 +11,7 @@ import { locateInfra } from "../config/infra.js"
 import { recipientPolicyFile } from "./policy.js"
 
 /**
- * The host services an app environment needs (contexts/machine/host-stack/app-needs.yaml), declared in its
+ * The host services an app environment needs (contexts/machine/server.md), declared in its
  * `.starcistacks/application-stacks.yaml` as `environments.<env>/<stack>.hostServices`:
  *
  *   hostServices:

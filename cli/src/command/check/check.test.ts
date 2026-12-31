@@ -114,7 +114,7 @@ void test("the light gates are the list of ci.yml's gates job itself, and a work
     for (const known of ["check heavy-sites", "check secrets --all", "contexts anatomy"]) assert.ok(listed.includes(known), known)
     const jobs = ciGateJobs(readFileSync(new URL("../../../../.github/workflows/ci.yml", import.meta.url), "utf8"))
     assert.equal(jobs.length, listed.length)
-    assert.ok(jobs.includes("gate (repo) loosening (contexts/lane/data/loosening.yaml)"), "each by the name its job has in a run")
+    assert.ok(jobs.includes("gate (repo) loosening (cli/data/loosening.yaml)"), "each by the name its job has in a run")
     for (const text of ["jobs: {}", "jobs: { gates: { strategy: { matrix: { include: [] } } } }"]) {
         assert.throws(() => ciLightGates(text), (error: unknown) => error instanceof Error && "code" in error && error.code === "HARNESS_GATE_CI_LIST")
     }
@@ -231,8 +231,8 @@ void test("a family's context counts as the proof of its component's change", ()
     const changed = ["packages/grammar/src/offset-pop/frame/Ticket/index.tsx", "packages/grammar/src/stories/Ticket.stories.tsx"]
     const read = () => "Ticket"
     assert.equal(grammarProofNotices(changed, read).length, 1)
-    assert.deepEqual(grammarProofNotices([...changed, "contexts/grammar/offset-pop/look/card.tone.yaml"], read), [])
-    assert.equal(grammarProofNotices([...changed, "contexts/grammar/core/look/card.tone.yaml"], read).length, 1)
+    assert.deepEqual(grammarProofNotices([...changed, "contexts/grammar/offset-pop.md"], read), [])
+    assert.equal(grammarProofNotices([...changed, "contexts/grammar/core.md"], read).length, 1)
 })
 
 void test("only the run that proves the cache writes a CLI that trails this repository's own versions as a note; the release gate keeps it red", () => {

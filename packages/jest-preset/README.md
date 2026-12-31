@@ -1,6 +1,6 @@
 # @starci/jest-preset
 
-The jest config of a Nest repository and the one shared unit-test double kit (`mock<T>()`, `mockEntityManager`, `fakeTransaction`, `fakeQueryBuilder`, `queueQueryBuilders`, `fakeCache`, `fakeLock`, `recordingEventBus`, `recordingQueueOutbox`, `fakeInbox`, `builder`, `FakeClock`, `fakeIds` and the Outcome matchers). Install it from the npm registry at the exact version in the StarCi runtime's `contexts/package/stack/pins.yaml` (see [`packages/README.md`](../README.md)).
+The jest config of a Nest repository and the one shared unit-test double kit (`mock<T>()`, `mockEntityManager`, `fakeTransaction`, `fakeQueryBuilder`, `queueQueryBuilders`, `fakeCache`, `fakeLock`, `recordingEventBus`, `recordingQueueOutbox`, `fakeInbox`, `builder`, `FakeClock`, `fakeIds` and the Outcome matchers). Install it from the npm registry at the exact version in the StarCi runtime's `cli/data/pins.yaml` (see [`packages/README.md`](../README.md)).
 
 ```js
 // jest.config.js (a managed file: the managed templates render it, `starci app check` compares it; do not edit)
@@ -24,7 +24,7 @@ the logic files a slot declares (`logic`) and the exclusions. A repository has n
   (a framework registry such as `@nestjs/graphql`'s type metadata) reaches the file; on the data slots of `@starci/test-world` the app declares (`tests.<kind>.workers`, one file at a time when absent;
   `STARCI_TEST_WORLD_SLOT`), up to `min(workers, slots)` files at once, an exclusive spec alone afterwards, never two files on one slot,
   because the test world resets a slot's data when a file boots (see "Selection and slots" below). The runner reads test-world state protocol 2 only: pin
-  the two packages together (`contexts/package/stack/pins.yaml`); another protocol fails with `JEST_PRESET_WORLD_PAIR_MISMATCH`. Only the unit project has a `setupFilesAfterEnv`. The managed scripts select one
+  the two packages together (`cli/data/pins.yaml`); another protocol fails with `JEST_PRESET_WORLD_PAIR_MISMATCH`. Only the unit project has a `setupFilesAfterEnv`. The managed scripts select one
   project each: `test`, `test:integration`, `test:e2e`, `test:contract`; a contract spec skips itself without sandbox config.
 - **No spec ends the run.** Every project loads `no-exit.js` through `setupFiles`: `process.exit`, `process.reallyExit` and `process.abort` throw `JEST_PRESET_PROCESS_ENDED` there, with the file and the test that called. Without it one `process.exit(0)` ends the whole run with code 0 and no report. Test an exit with a mock of your own (`jest.spyOn(process, "exit").mockImplementation(...)`, which replaces the refusal until it is restored) or in a child process. `process.exitCode` is untouched.
 - **The three path aliases** `@features/*`, `@modules/*`, `@tests/*` (`MODULE_NAME_MAPPER`), the same ones the managed `tsconfig.json` declares.
@@ -88,7 +88,7 @@ const service = moduleRef.get(CommissionService)
 ```
 
 No `new` of the service, no `imports`, no `overrideProvider`, no `jest.mock`, no casts, no `Date.now()` and no `process.env`. The
-full rules and the dependency-to-double-to-cases table are `contexts/code/be/test/`. Every
+full rules and the dependency-to-double-to-cases table are `contexts/code/test.md`. Every
 export below is on the package root (`@starci/jest-preset`); the sub-paths `./mock`, `./clock`, `./entity-manager`, `./ids`,
 `./query-builder`, `./matchers`, `./cache`, `./lock`, `./event-bus`, `./queue`, `./inbox` and `./builders` exist as well.
 

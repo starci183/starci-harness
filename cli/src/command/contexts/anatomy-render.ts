@@ -60,7 +60,7 @@ const parsed = <T>(file: string, value: unknown, schema: z.ZodType<T>): T => {
 /** Code-unit order, so a generated block does not depend on the locale of the machine that renders it. */
 const byCodeUnit = (left: string, right: string): number => Number(left > right) - Number(left < right)
 
-/** The slot ids (or family prefixes) each topic of contexts/code/{be,fe} declares in its about.yaml, and the slots its files land in. */
+/** The slot ids (or family prefixes) each topic of contexts/code/be.md{be,fe} declares in its about.yaml, and the slots its files land in. */
 const readPatterns = (knowledge: string): Topics => {
     const declared = new Map<string, string[]>()
     const files = new Map<string, string[]>()
@@ -73,7 +73,7 @@ const readPatterns = (knowledge: string): Topics => {
     return { declared, files }
 }
 
-/** The slot catalog of the knowledge tree at `knowledge`: hfs/slot/ and the about.yaml of the topics of contexts/code/{be,fe}. */
+/** The slot catalog of the knowledge tree at `knowledge`: hfs/slot/ and the about.yaml of the topics of contexts/code/be.md{be,fe}. */
 export const readSlotCatalog = (knowledge: string): SlotCatalog => {
     const manifest = parsed(join(knowledge, "hfs", "slot"), readHfsSlots(knowledge), z.object({ slots: z.array(slotSchema), appKinds: z.record(z.string(), z.array(z.string())).optional() }))
     return { slots: manifest.slots, appKinds: manifest.appKinds ?? {}, patterns: readPatterns(knowledge) }
@@ -102,7 +102,7 @@ const rulesOf = (slot: Slot, rules: readonly Rule[], dangling: Set<string>): Rul
 }
 
 /**
- * The topics of a slot (`be/cli`, relative to contexts/code/): those declaring its id or a family prefix that is no slot
+ * The topics of a slot (`be/cli`, relative to contexts/code/be.md): those declaring its id or a family prefix that is no slot
  * itself (`be.app` for `be.app.api`); a slot no topic declares falls back to the topics whose `files` land in it. On `side`
  * (be or fe) only the topics of that side count; on the app root every one does.
  */

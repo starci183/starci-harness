@@ -19,7 +19,7 @@ import { devSync, markResyncWhole } from "./pull.js"
 import { appCli, readStackProcesses } from "./stack-stop.js"
 
 /**
- * The debounced lane pull of an app's dev checkout (contexts/release/train/dev-and-prod.yaml): a landing on dev only marks the checkout as wanting a sync
+ * The debounced lane pull of an app's dev checkout (contexts/work/release.md): a landing on dev only marks the checkout as wanting a sync
  * (`requestDevSync`, written by `lane gate --land`) and makes sure its one runner runs. The runner waits until no landing marked it for the debounce
  * window (devSync.debounceSeconds, 120 s by default), syncs ONCE to the newest origin/dev (`lane pull --execute`: the new tree is built in a staging
  * worktree first, the api and web are swapped last), writes its status with the reason of a failure, and syncs again only when a landing marked the

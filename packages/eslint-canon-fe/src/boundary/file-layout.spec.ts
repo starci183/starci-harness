@@ -22,7 +22,7 @@ test("every rule this law declares is exported under its published name", () => 
   }
 })
 
-test("contexts/code/fe/naming/unit-exports.yaml: a family is exported as members, not as one object", () => {
+test("contexts/code/fe.md: a family is exported as members, not as one object", () => {
   assert.doesNotThrow(() => {
   tester.run("no-runtime-namespace", noRuntimeNamespace, {
     valid: [

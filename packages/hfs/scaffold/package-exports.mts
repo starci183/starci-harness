@@ -13,7 +13,7 @@ interface Registration {
 }
 
 const REGISTRATIONS: Readonly<Record<string, readonly Registration[]>> = Object.freeze({
-  // The entity base a generated table entity extends (contexts/code/be/persistence/base-entity.yaml); AbstractEntity stays file-local until an
+  // The entity base a generated table entity extends (contexts/code/data.md); AbstractEntity stays file-local until an
   // app's own composite-key entity imports it.
   "entity-base": [
     {

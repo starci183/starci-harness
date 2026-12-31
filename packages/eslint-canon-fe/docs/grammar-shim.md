@@ -1,6 +1,6 @@
 # Grammar shims (`fe-grammar-shim`)
 
-Law module: `grammar-shim.mjs`. HFS rule: `fe-grammar-shim`. Knowledge: `contexts/code/fe/ui/compose-grammar.yaml` (the app makes no visual choice; the Grammar owns every visual element).
+Law module: `grammar-shim.mjs`. HFS rule: `fe-grammar-shim`. Knowledge: `contexts/ui/screen.md` (the app makes no visual choice; the Grammar owns every visual element).
 
 An app imports a Grammar component where it renders it. It never hands one on from an app path under its own name: such a shim makes one app green while the defect it works around (a missing `"use client"`, a wrong prop, a broken export) stays in the Grammar for every other app. The defect is reported to the Grammar instead; an op files `blocked` naming the package, the component and the error.
 

@@ -1,4 +1,4 @@
-// What the build reads outside the package folder is named in its manifest (contexts/package/edit/change-package.yaml): the release judges a change of
+// What the build reads outside the package folder is named in its manifest (contexts/work/package.md): the release judges a change of
 // those files as a change of this package.
 import test from 'node:test';
 import assert from 'node:assert/strict';

@@ -141,7 +141,7 @@ const leavesOf = (context: Context, parent: TSESTree.JSXElement | TSESTree.JSXFr
 export const paneGridChildren: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "`fe-pane-grid`: a PaneGrid child is a Pane element (directly, in a conditional or in a map, or a `const` that holds one), never a wrapper component, a fragment or a variable the file cannot prove holds a Pane.", url: "contexts/hfs/rule/fe-ui/fe-pane-grid.yaml" },
+    docs: { description: "`fe-pane-grid`: a PaneGrid child is a Pane element (directly, in a conditional or in a map, or a `const` that holds one), never a wrapper component, a fragment or a variable the file cannot prove holds a Pane.", url: "packages/hfs/catalog/rule/fe-ui/fe-pane-grid.yaml" },
     schema: [],
     messages: {
       notPane:
@@ -222,7 +222,7 @@ const panesChildProblem = (page: TSESTree.JSXElement): string | null => {
 export const paneGridPage: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "`fe-pane-grid`: a PaneGrid is the one child of Page chrome=\"panes\", written there as an element, or stands inside a Pane, never in a card or another page chrome.", url: "contexts/hfs/rule/fe-ui/fe-pane-grid.yaml" },
+    docs: { description: "`fe-pane-grid`: a PaneGrid is the one child of Page chrome=\"panes\", written there as an element, or stands inside a Pane, never in a card or another page chrome.", url: "packages/hfs/catalog/rule/fe-ui/fe-pane-grid.yaml" },
     schema: [],
     messages: {
       frame:
@@ -255,7 +255,7 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "pane-grid-page": paneGridPage,
 })
 
-defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-pane-grid.yaml")
+defineFamilyRules(rules, "packages/hfs/catalog/rule/fe-ui/fe-pane-grid.yaml")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

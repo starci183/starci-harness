@@ -202,7 +202,7 @@ const strayFindings = (knowledge: string): TruthFinding[] => [
         .flatMap((file) => {
             const folder = file.split("/")[0] ?? ""
             if (folder === "index") return []
-            if (file.endsWith(".md")) return [finding("page-by-hand", file, "is a page outside contexts/index/: write each truth of it as a yaml file of its domain and delete the page")]
+            if (file.endsWith(".md")) return [finding("page-by-hand", file, "is a page outside AGENTS.md: write each truth of it as a yaml file of its domain and delete the page")]
             return (DOMAINS as readonly string[]).includes(folder) ? [] : [finding("truth-form", file, `lies in no domain: contexts/ holds ${DOMAINS.join("/, ")}/ and index/`)]
         }),
 ]

@@ -9,7 +9,7 @@ import { CHECK_CACHE_DIR, HARNESS_CACHE_DIR, captureGit, isCacheRecordPath, trac
 import type { LandProfileName } from "../../shared/lane/land-profile.js"
 
 /**
- * The generated files of a harness lane (contexts/lane/land/refused.yaml): contexts/index/ repeats the questions of the truths and the `when` of
+ * The generated files of a harness lane (contexts/work/lane.md): AGENTS.md repeats the questions of the truths and the `when` of
  * the flows and hooks, so a lane that edits one of those makes it stale, and the full release
  * gate (`contexts anatomy`) goes red on the first stale line after forty minutes. `lane gate` of a harness lane therefore regenerates
  * them in its own worktree before it gates and commits what changed as part of the lane. A lane that changed nothing generated commits nothing.
@@ -60,7 +60,7 @@ const regenerateWithOwnCli = async (root: string, run: StepRunner): Promise<stri
 
 /**
  * Regenerates the generated contexts files of the harness worktree `root` with its own CLI and commits those that changed (only them: nothing else in the tree is staged).
- * A tree that is no harness (no contexts/hfs/slot) is left alone. Refuses LANE_GATE_GENERATED when that CLI
+ * A tree that is no harness (no packages/hfs/catalog/slot) is left alone. Refuses LANE_GATE_GENERATED when that CLI
  * does not build or write, finds a gap in contexts/, flows/ or hooks/ (named, before the gate's long steps), or the commit fails.
  */
 export const commitGenerated = async (root: string, say: (line: string) => void = () => undefined, run: StepRunner = runStep): Promise<GeneratedCommit> => {
@@ -76,7 +76,7 @@ export const commitGenerated = async (root: string, say: (line: string) => void 
     return { files, sha }
 }
 
-/** The committed check cache folder of each profile: an app's `.starcistacks/cache` (contexts/lane/cache/what.yaml), the harness's `.cache` (contexts/lane/cache/harness.yaml). */
+/** The committed check cache folder of each profile: an app's `.starcistacks/cache` (contexts/work/lane.md), the harness's `.cache` (contexts/work/lane.md). */
 export const cacheFolderOf = (profile: LandProfileName): string => (profile === "harness" ? HARNESS_CACHE_DIR : CHECK_CACHE_DIR).replace(/[/]$/u, "")
 
 /** The message of the commit that carries the check cache records a lane's gate (or its landing's re-check) wrote. */

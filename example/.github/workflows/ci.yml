@@ -11,7 +11,7 @@ name: ci
 #   main          a push is refused unless its commit is on origin/dev (the pre-push hook's rule, held again here for a push that bypassed the hook); judged only when no release tag points at the pushed commit (the app release push sends main and its tag together; the tag run is the release run)
 #   candidate     release/candidate-<version>: the run of a release the tag run then reuses
 #   tag v*        the release run: plan, checks and images in parallel (the images are tagged v<version>), the verdict; a unit that declares a pending cutover is not contacted (no preflight, no
-#                 deploy) and the run names it; an expired or unsound declaration fails the plan (contexts/project/cutover/cutover-pending.yaml)
+#                 deploy) and the run names it; an expired or unsound declaration fails the plan (contexts/app/stack.md)
 on:
   push:
     branches:
@@ -32,7 +32,7 @@ on:
 permissions:
   contents: read
 
-# The committed check cache (.starcistacks/cache, contexts/lane/cache/what.yaml): a run judges only what differs from the cache at its trusted base
+# The committed check cache (.starcistacks/cache, contexts/work/lane.md): a run judges only what differs from the cache at its trusted base
 # (the first parent of a push to main, the merge-base with main of a release candidate or tag, whose cache main's CI verified); the nightly
 # cache-verify.yml proves that trust.
 env:
@@ -101,7 +101,7 @@ jobs:
           fi
           if [[ "$EVENT" == push && "$REF_TYPE" == branch && ( "$GITHUB_REF_NAME" == main || "$GITHUB_REF_NAME" == dev ) && "$checks" == true ]]; then outside=true; fi
           if [[ "$EVENT" == push && "$REF_TYPE" == branch && "$GITHUB_REF_NAME" == main ]]; then
-            git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/dev || { echo "::error::main moves only to a commit on dev (contexts/lane/branch/app-branches.yaml)"; exit 1; }
+            git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/dev || { echo "::error::main moves only to a commit on dev (contexts/work/lane.md)"; exit 1; }
           fi
           if [[ "$GITHUB_REF" == refs/heads/dev ]]; then images=false push=false note="dev images build locally"; fi
           if [[ "$sonar" == off ]]; then outside=false; fi

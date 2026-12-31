@@ -1,4 +1,4 @@
-// build.mjs - the assembler of the design canvas (skills/design, contexts/media/canvas/). Run it from the app's
+// build.mjs - the assembler of the design canvas (skills/design, contexts/app/brand.md). Run it from the app's
 // .starcistacks/canvas/: it joins the Grammar's theme, tokens.css, canvas.css and every pages/<NN>-<slug>.html in NN order into <app>-design.html,
 // with an index of the screens. It refuses a fragment that holds a <script> or a section without id, data-pid and data-title, and an app whose
 // Grammar is not installed (exit 1, naming the file).

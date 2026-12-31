@@ -48,7 +48,7 @@ import { worktreeGit } from "../../shared/worktree/worktree-turn.js"
  *
  * The invariant, with or without `--ungated`: a landed lane has been inside a green gate. A batch lands only a group whose own gate was green (and, when
  * the land branch moved, whose rebuilt tree passed `recheckMoved`); a lane red alone, held or unjudged is reported and never lands, its branch untouched.
- * `--ungated` drops only the lane's own earlier gate, never the batch's. Where a switch of contexts/lane/land/unchecked.yaml is on, the batch has no gate, its git
+ * `--ungated` drops only the lane's own earlier gate, never the batch's. Where a switch of contexts/work/lane.md is on, the batch has no gate, its git
  * commands start no hook, a moved land branch is merged and not re-checked, and the landing owes the full check.
  */
 
@@ -107,7 +107,7 @@ export interface LaneBatch {
 
 /** Refuses LANE_BATCH_OFF unless this machine's settings turn batch landing on. */
 export const assertBatchEnabled = (settings: LaneBatchSettings, file: string): void => {
-    if (!settings.enabled) throw new Refusal("LANE_BATCH_OFF", `batch landing is off on this machine: set devSync.laneBatch.enabled: true in ${file} to turn it on (contexts/lane/land/one-batch.yaml); until then each lane lands alone with starci lane gate --push --land`)
+    if (!settings.enabled) throw new Refusal("LANE_BATCH_OFF", `batch landing is off on this machine: set devSync.laneBatch.enabled: true in ${file} to turn it on (contexts/work/lane.md); until then each lane lands alone with starci lane gate --push --land`)
 }
 
 const firstLine = (error: unknown): string => ((error instanceof Error ? error.message : String(error)).split(/\r?\n/u)[0] ?? "").slice(0, 300)
@@ -198,7 +198,7 @@ const today = (): string => new Date().toISOString().slice(0, 10)
 
 /**
  * Bump once (step 3): each published package the batch changes gets ONE version step above `base` (`planBumps`), set in its package.json and its own lockfile's
- * root; every exact pin of it raised in the same commit by the one pin raise (raise-pins.ts `raisePins`: contexts/package/stack/pins.yaml, each canon-pins.yaml,
+ * root; every exact pin of it raised in the same commit by the one pin raise (raise-pins.ts `raisePins`: cli/data/pins.yaml, each canon-pins.yaml,
  * the manifests that pin it exactly, and a step of each published dependent whose pin moved); and its changelog folded into one section; then committed on
  * the batch branch. Returns the bumps, those steps included (empty when the batch changes no published package).
  */
@@ -269,7 +269,7 @@ export const realBatchGate = (given: { readonly dir: string; readonly into: stri
     return { verdict: "unjudged", detail: `${verdict ?? "no verdict"}${findings === "" ? "" : `: ${findings}`}` }
 }
 
-/** The gate of a group of a landing: none when a switch lets it land before its full check (contexts/lane/land/unchecked.yaml), else the whole gate. */
+/** The gate of a group of a landing: none when a switch lets it land before its full check (contexts/work/lane.md), else the whole gate. */
 export const landingGate = (given: { readonly into: string; readonly profile: LandProfileName; readonly full: boolean; readonly say: (line: string) => void }, whole: BatchGate): BatchGate => async (group) => {
     const reason = fullGateReason({ root: group.worktree, profile: given.profile, into: given.into, full: given.full })
     if (reason !== undefined) {

@@ -67,11 +67,11 @@ test(`\`fe-source-form\` accepts valid tier placement and rejects invalid source
   t.after(fixture.cleanup)
   assert.doesNotThrow(() => canonTester(fixture.tester).run("frontend-source-layout", frontendSourceLayout, {
     valid: [{ filename: fixture.at(validPath), code: validCode }],
-    invalid: [{ filename: fixture.at(invalidPath), code: invalidCode, errors: [{ messageId: "finding", data: { message: "[FE_SOURCE_LAYOUT_INVALID] Production source under a Next application root must belong to app, features, components, hooks or modules, or be a framework-pinned root file Next.js loads from the source root (contexts/code/fe/folder/framework-pinned.yaml); configuration cannot hide an unclassified owner." } }] }],
+    invalid: [{ filename: fixture.at(invalidPath), code: invalidCode, errors: [{ messageId: "finding", data: { message: "[FE_SOURCE_LAYOUT_INVALID] Production source under a Next application root must belong to app, features, components, hooks or modules, or be a framework-pinned root file Next.js loads from the source root (packages/hfs/catalog/stack/framework-pinned.yaml); configuration cannot hide an unclassified owner." } }] }],
   }))
 })
 
-test(`\`fe-source-form\` contexts/code/fe/folder/second-entry.yaml: a package accepts exactly the entries its exports map declares in src/entries/<name>.ts`, (t) => {
+test(`\`fe-source-form\` contexts/code/fe.md: a package accepts exactly the entries its exports map declares in src/entries/<name>.ts`, (t) => {
   const fixture = projectFixture({ profile: "fe", files: PACKAGE_ENTRY_FILES, declaration: PACKAGE_ENTRY_DECLARATION })
   t.after(fixture.cleanup)
   const file = (rel: string) => ({ filename: fixture.at(rel), code: PACKAGE_ENTRY_FILES[rel] ?? "" })

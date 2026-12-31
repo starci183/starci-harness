@@ -1,5 +1,5 @@
 // The assembler of the design canvas (skills/design/kit/build.mjs) shows a screen in the colours the app ships: a brand file sets only what differs from the
-// Grammar's theme, so the theme an app's stylesheet imports goes in front of tokens.css (contexts/media/brand/canvas-tokens.yaml). Judged on the Grammar's own sheets.
+// Grammar's theme, so the theme an app's stylesheet imports goes in front of tokens.css (contexts/app/brand.md). Judged on the Grammar's own sheets.
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"

@@ -449,7 +449,7 @@ export function planQueue({ repoRoot, repo, noun, patterns, now, pins }: { repoR
   if (!['queue', 'job'].includes(noun)) return null;
   const beRoot = path.join(repoRoot, 'be');
   if (fs.existsSync(path.join(beRoot, 'src', 'modules', 'platform', 'queue', 'index.ts'))) {
-    throw new ScaffoldError('HFS_ADD_JOBS_OWN_PLATFORM', `add ${noun} writes code that stands on @starci/jobs, and this app still carries a platform/queue of its own. Adopt the package first (contexts/code/be/jobs/own-platform.yaml), or write this one after a queue or job beside it`);
+    throw new ScaffoldError('HFS_ADD_JOBS_OWN_PLATFORM', `add ${noun} writes code that stands on @starci/jobs, and this app still carries a platform/queue of its own. Adopt the package first (contexts/code/jobs.md), or write this one after a queue or job beside it`);
   }
   const needsWorker = !(repo.sides?.be?.apps ?? []).some((app) => app.kind === 'worker');
   const consumers = needsWorker ? ['worker'] : queueServicesOf(repo);

@@ -25,7 +25,7 @@ const uatSchema = z.object({
 
 const pinsSchema = z.object({ images: z.record(z.string(), z.object({ version: z.string().min(1) })) })
 
-/** contexts/lane/data/uat.yaml, validated, with its image resolved to `<repository>:<tag>@<digest>` by contexts/package/stack/pins.yaml. */
+/** cli/data/uat.yaml, validated, with its image resolved to `<repository>:<tag>@<digest>` by cli/data/pins.yaml. */
 export type UatConfig = Omit<z.infer<typeof uatSchema>, "image"> & { readonly image: string }
 
 const readData = <T>(file: string, schema: z.ZodType<T>): T => {
@@ -40,7 +40,7 @@ const readData = <T>(file: string, schema: z.ZodType<T>): T => {
     return parsed.data
 }
 
-/** Loads and validates contexts/lane/data/uat.yaml from `dir`. */
+/** Loads and validates cli/data/uat.yaml from `dir`. */
 export const loadUat = (dir: string = locateLaneData()): UatConfig => {
     const config = readData(join(dir, "uat.yaml"), truthData(uatSchema))
     const pins = join(locateContexts(), "package", "stack", "pins.yaml")
@@ -258,7 +258,7 @@ export const runContainer = async (spec: UatRunSpec, cwd: string): Promise<UatRu
 /** The name of a journey: the file `<name>.yaml` of `.starcistacks/uat/`. */
 const JOURNEY_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-/** A journey as an app writes it down (contexts/project/work/journey.yaml). */
+/** A journey as an app writes it down (contexts/code/test.md). */
 const journeySchema = z.strictObject({
     name: z.string().min(1),
     who: z.string().min(1),
@@ -278,7 +278,7 @@ export const readJourney = (root: string, name: string): Journey => {
     const file = join(folder, `${name}.yaml`)
     if (!JOURNEY_NAME.test(name) || !existsSync(file)) {
         const there = existsSync(folder) ? readdirSync(folder).filter((each) => each.endsWith(".yaml")).map((each) => each.slice(0, -".yaml".length)) : []
-        throw new Refusal("UAT_JOURNEY_UNKNOWN", `${WORK_DIR}/uat/${name}.yaml is no journey of ${root}; it has ${there.join(", ") || "none"}. Write the journey first (contexts/project/work/journey.yaml)`)
+        throw new Refusal("UAT_JOURNEY_UNKNOWN", `${WORK_DIR}/uat/${name}.yaml is no journey of ${root}; it has ${there.join(", ") || "none"}. Write the journey first (contexts/code/test.md)`)
     }
     let raw: unknown
     try {
@@ -287,11 +287,11 @@ export const readJourney = (root: string, name: string): Journey => {
         throw new Refusal("UAT_JOURNEY_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
     }
     const parsed = journeySchema.safeParse(raw)
-    if (!parsed.success) throw new Refusal("UAT_JOURNEY_INVALID", `${file} is not a journey (contexts/project/work/journey.yaml): ${z.prettifyError(parsed.error)}`)
+    if (!parsed.success) throw new Refusal("UAT_JOURNEY_INVALID", `${file} is not a journey (contexts/code/test.md): ${z.prettifyError(parsed.error)}`)
     return parsed.data
 }
 
-/** The file a walk leaves in its folder beside the pictures; its keys are said in contexts/harness/state/walk.yaml. */
+/** The file a walk leaves in its folder beside the pictures; its keys are said in contexts/machine/computer.md. */
 export const RESULT_FILE = "result.yaml"
 
 /** What the harness itself saw of the script it ran; null in the result of a walk made by hand. */

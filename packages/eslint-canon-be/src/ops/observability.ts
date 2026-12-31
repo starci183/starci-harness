@@ -1,5 +1,5 @@
 /**
- * The rules that hold `contexts/code/be/logging/` (catalog `be-logger-required` `BE_LOGGER_REQUIRED`, logging half).
+ * The rules that hold `contexts/code/be.md` (catalog `be-logger-required` `BE_LOGGER_REQUIRED`, logging half).
  *
  * Three rules covering the three ways a log escapes the pipeline: the framework's own logger, a name fused with its
  * data, and a failure line whose identity is its wording. The logger is identified by its TYPE - the `Logger` port of
@@ -18,7 +18,7 @@ import { hfsOf } from "../lib/hfs.ts"
 import { baseName, enumsOf, isLoggerCall, isOwnedBy } from "../lib/ports.ts"
 import type { Node, Recommended, RuleModule, Rules } from "../lib/rule.ts"
 
-// -- contexts/code/be/logging/event.yaml -----------------------------------------------------------
+// -- contexts/code/be.md -----------------------------------------------------------
 
 /** The event name is a member of an owner's log-event enum, never a string built at the call site. */
 export const noInterpolatedLogMessage: RuleModule = {
@@ -136,14 +136,14 @@ const scanErrorUsage = (node: Node | null | undefined, errorName: string, found:
  * A failure log's data carries the exception's `code`, not only its rendered message. Scoped to log
  * calls sitting inside a `catch`, and to references to that `catch`'s OWN error identifier - a field
  * that happens to be named `error` elsewhere is not this rule's business, and neither is a call
- * outside a `catch`, since contexts/code/be/logging/event.yaml only binds where the line is what an alert groups by.
+ * outside a `catch`, since contexts/code/be.md only binds where the line is what an alert groups by.
  */
 export const noErrorWordingAsLogIdentity: RuleModule = {
   meta: {
     type: "problem",
     docs: {
       description:
-        "contexts/code/be/logging/event.yaml: a failure log's data carries the exception's `code`, so improving the wording never splits an alert in two.",
+        "contexts/code/be.md: a failure log's data carries the exception's `code`, so improving the wording never splits an alert in two.",
     },
     schema: [],
     messages: {
@@ -188,7 +188,7 @@ export const noErrorWordingAsLogIdentity: RuleModule = {
   },
 }
 
-// -- contexts/code/be/error/log.yaml: a refusal is answered, never logged -------------------------------------------------
+// -- contexts/code/be.md: a refusal is answered, never logged -------------------------------------------------
 
 /**
  * A `DomainError` is a declared refusal: the global errors filter maps it to its code and status and logs nothing, and the
@@ -200,7 +200,7 @@ export const noErrorWordingAsLogIdentity: RuleModule = {
 export const noDomainErrorLogged: RuleModule = {
   meta: {
     type: "problem",
-    docs: { description: "contexts/code/be/error/log.yaml: a `DomainError` is answered by the errors filter, never logged as a failure." },
+    docs: { description: "contexts/code/be.md: a `DomainError` is answered by the errors filter, never logged as a failure." },
     schema: [],
     messages: {
       logged:

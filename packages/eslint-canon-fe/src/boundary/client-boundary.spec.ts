@@ -25,7 +25,7 @@ test("every rule this law declares is a rule", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
 })
 
-test("contexts/code/fe/boundaries/client-files.yaml: a client component imports nothing that exists only on the server", () => {
+test("contexts/code/fe.md: a client component imports nothing that exists only on the server", () => {
   assert.doesNotThrow(() => {
   const CLIENT = at("apps/web/src/components/blocks/Feed/index.tsx")
   slots.run("client-no-server-import", clientNoServerImport, {
@@ -58,7 +58,7 @@ test("contexts/code/fe/boundaries/client-files.yaml: a client component imports 
   })
 })
 
-test("contexts/code/fe/architecture/no-api.yaml: the front end holds no Server Action", () => {
+test("contexts/code/fe.md: the front end holds no Server Action", () => {
   assert.doesNotThrow(() => {
   slots.run("no-server-action", noServerAction, {
     valid: [
@@ -81,7 +81,7 @@ test("contexts/code/fe/architecture/no-api.yaml: the front end holds no Server A
   })
 })
 
-test("contexts/hfs/rule/fe/fe-client-boundary.yaml: raw HTML only on a script", () => {
+test("packages/hfs/catalog/rule/fe/fe-client-boundary.yaml: raw HTML only on a script", () => {
   assert.doesNotThrow(() => {
   slots.run("no-dangerous-html", noDangerousHtml, {
     valid: [
@@ -108,7 +108,7 @@ const SESSION = [
   "",
 ].join("\n")
 
-test("contexts/code/fe/boundaries/cookie.yaml: a written cookie states httpOnly and is secure and same-site", () => {
+test("contexts/code/fe.md: a written cookie states httpOnly and is secure and same-site", () => {
   assert.doesNotThrow(() => {
   cookieTester.run("response-cookie-attributes", responseCookieAttributes, {
     valid: [

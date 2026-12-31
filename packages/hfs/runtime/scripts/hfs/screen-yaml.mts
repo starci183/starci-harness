@@ -1,4 +1,4 @@
-// screen-yaml.mts - the one structured file of a gallery screen (contexts/media/screen-record/fields.yaml): `gallery/pages/<area>/<screen>/screen.yaml` replaces `explain.md`
+// screen-yaml.mts - the one structured file of a gallery screen (contexts/app/brand.md): `gallery/pages/<area>/<screen>/screen.yaml` replaces `explain.md`
 // and `audit.json`. It holds the screen's identity (title, route, area, summary, code), the shot hashes, the sections (what each region shows and why), the options weighed
 // (`considered`) and the UI audit (`audit`: builder, auditor, rounds of the ten lenses: seven core, three content). Pure functions: the validator (HFS_APP_GALLERY_SCREEN_INVALID, the document and its
 // audit block alike), the reader that gives the older rules the explanation they already know, the skeleton and brief of `starci test ui-audit`, the new cycle of
@@ -212,7 +212,7 @@ export function lostRegions(base: Record<string, unknown> | null, value: Record<
 /** The problems of the document outside the audit block (HFS_APP_GALLERY_SCREEN_INVALID). `id` is `<area>/<screen>` of the folder. */
 export function docProblems(value: unknown, id: string): string[] {
   if (!plain(value)) return ['is not a mapping'];
-  if (value['schema'] !== SCREEN_SCHEMA) return [`needs schema: ${String(SCREEN_SCHEMA)}, with the place of each region (contexts/media/screen-record/fields.yaml, contexts/media/screen-record/places.yaml)`];
+  if (value['schema'] !== SCREEN_SCHEMA) return [`needs schema: ${String(SCREEN_SCHEMA)}, with the place of each region (contexts/app/brand.md, contexts/app/brand.md)`];
   const problems: string[] = [];
   if (value['screen'] !== id) problems.push(`screen is ${JSON.stringify(value['screen'])}, the folder is ${id}`);
   const [area = ''] = id.split('/');

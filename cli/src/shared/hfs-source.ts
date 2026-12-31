@@ -12,7 +12,7 @@ interface Assembler {
     readonly readHarnessSource: (dir: string, parseYaml: (text: string) => unknown) => HfsDocument
 }
 
-/** The reader of contexts/hfs, which @starci/hfs owns: the one of the checkout, or packaged CLI, that runs. */
+/** The reader of packages/hfs/catalog, which @starci/hfs owns: the one of the checkout, or packaged CLI, that runs. */
 const assembler = (): Assembler => createRequire(import.meta.url)(join(runtimeRoot(), "packages", "hfs", "runtime", "engine", "hfs-source.mjs")) as Assembler
 
 const readYaml = (text: string): unknown => parse(text)

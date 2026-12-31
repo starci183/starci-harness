@@ -18,15 +18,15 @@ import { laneIfAny, positiveInt } from "../../shared/lane/holder.js"
 import { appRootAbove } from "../../shared/hfs/hfs.js"
 import { openPassword } from "./account.js"
 
-/** The app's own declaration of how its running stack is looked at (contexts/media/ui-change/look-on-dev.yaml), in the folder of its gallery. */
+/** The app's own declaration of how its running stack is looked at (contexts/app/brand.md), in the folder of its gallery. */
 export const LOOK_CONFIG = "fe/gallery/look.json"
-/** The same file of an app whose gallery still keeps screens (contexts/media/gallery/old-screens.yaml). */
+/** The same file of an app whose gallery still keeps screens (contexts/app/brand.md). */
 const SCREEN_LOOK_CONFIG = "gallery/look.json"
 
 /** The declaration the app at `root` holds, app-relative: the one of fe/gallery, else the one of a gallery of screens. */
 export const lookFileOf = (root: string): string => [LOOK_CONFIG, SCREEN_LOOK_CONFIG].find((file) => existsSync(join(root, file))) ?? LOOK_CONFIG
 
-/** The widths of a look by default: the two of every gallery shot (contexts/media/gallery/what-to-save.yaml). */
+/** The widths of a look by default: the two of every gallery shot (contexts/app/brand.md). */
 export const DEFAULT_WIDTHS: readonly number[] = [1440, 390]
 
 /** The viewport height of each width; a look is a full-page shot, so the height only decides what the first paint sees. */
@@ -59,7 +59,7 @@ export type LookEnv = z.infer<typeof envSchema>
 
 /** The look settings of one environment from the text of `look.json`; refused when the file or the environment is missing or malformed. */
 export const lookEnvOf = (text: string | null, env: string): LookEnv => {
-    if (text === null) throw new Refusal("LOOK_NOT_DECLARED", `${LOOK_CONFIG} is missing: declare { "schema": "starci/app-look", "envs": { "${env}": { "web", "api", "signIn": { "path", "email", "password": { "member", "key" } }, "workspace"?: { "route", "default"? } } } } (contexts/media/ui-change/look-on-dev.yaml)`)
+    if (text === null) throw new Refusal("LOOK_NOT_DECLARED", `${LOOK_CONFIG} is missing: declare { "schema": "starci/app-look", "envs": { "${env}": { "web", "api", "signIn": { "path", "email", "password": { "member", "key" } }, "workspace"?: { "route", "default"? } } } } (contexts/app/brand.md)`)
     let json: unknown
     try {
         json = JSON.parse(text)
@@ -348,14 +348,14 @@ const shoot = async (page: Page, shot: LookShot, file: string, settle: number): 
 }
 
 /**
- * `starci test look --env dev --paths /chat,/leads`: look at the RUNNING dev stack with real data (contexts/media/ui-change/look-on-dev.yaml). It never
+ * `starci test look --env dev --paths /chat,/leads`: look at the RUNNING dev stack with real data (contexts/app/brand.md). It never
  * starts a server: it checks the declared web and api answer, books the memory of its browser in the pool, signs in as the app's seed owner through the
  * app's api (the password read from the app's secret custody, never printed), opens every route at every width in the installed Chrome
- * with that session, full-page, and writes the PNGs plus `index.json` (route, width, time, the dev sha) into `reports/look/` or `--out` (contexts/project/work/screenshots.yaml).
+ * with that session, full-page, and writes the PNGs plus `index.json` (route, width, time, the dev sha) into `reports/look/` or `--out` (contexts/app/docs.md).
  */
 export const testLookVerb = defineVerb({
     path: ["test", "look"],
-    summary: "look at the running dev stack with real data (contexts/media/ui-change/look-on-dev.yaml): sign in as the app's seed owner (fe/gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome, whose memory is booked in the pool, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
+    summary: "look at the running dev stack with real data (contexts/app/brand.md): sign in as the app's seed owner (fe/gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome, whose memory is booked in the pool, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
     effect: "local-write",
     roles: EVERYONE,
     schema: "starci/test-look",

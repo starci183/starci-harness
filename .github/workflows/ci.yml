@@ -1,8 +1,8 @@
 name: ci
 
-# Two lines (contexts/lane/branch/harness-branches.yaml): `dev`, where every harness lane lands, and `main`, moved once per release
-# train. A push of `dev` starts nothing (the switch of contexts/lane/data/unchecked.yaml): `dev` is checked once, when `main` is prepared, by
-# `gh workflow run ci.yml --ref dev`. That run is the one that judges a release (contexts/lane/cache/trust.yaml): it speaks for the whole tree, packs the tarballs and hands
+# Two lines (contexts/work/lane.md): `dev`, where every harness lane lands, and `main`, moved once per release
+# train. A push of `dev` starts nothing (the switch of cli/data/unchecked.yaml): `dev` is checked once, when `main` is prepared, by
+# `gh workflow run ci.yml --ref dev`. That run is the one that judges a release (contexts/work/lane.md): it speaks for the whole tree, packs the tarballs and hands
 # on the check records its jobs wrote. promote.yml takes it by its id, and main's own run repeats none of it: when main's tree is the one it judged plus records, only
 # Sonar runs, which analyses `main` alone. A commit of main nobody judged before (a cli-follow, a push by hand) runs its jobs here. publish.yml listens to
 # main's runs only, so nothing of dev ever reaches npm.
@@ -18,7 +18,7 @@ permissions:
 
 # Only the newest run matters, on a pull request, on dev and on main alike: a push or a dispatch cancels the run still going for an older commit
 # and the newer run tests the whole change. Nothing here writes to npm, main or dev, so a cancelled run leaves nothing half done: the publication is
-# publish.yml's, which starts when a run of main completes and is never cancelled (contexts/harness/publish/workflows.yaml).
+# publish.yml's, which starts when a run of main completes and is never cancelled (CONTRIBUTING.md).
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -120,7 +120,7 @@ jobs:
           retention-days: 1
           overwrite: true
           if-no-files-found: error
-      # The harness check cache (contexts/lane/cache/trust.yaml) says which affected packages need a job: one whose every job step has a green record at the
+      # The harness check cache (contexts/work/lane.md) says which affected packages need a job: one whose every job step has a green record at the
       # trusted base that stands for this commit, because nothing the step read has moved, takes no runner. A package a release publishes has its job for the tarball all the same. The commit's own records are
       # only checked (a forged one fails this step). A dependant of a package that moved is judged by what that package's build gives out now: a build the CLI's
       # install made already, else one made here, once. A push of main asks first for the run of dev that judged this very tree (`--judged`).
@@ -188,19 +188,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - gate: anatomy (the form of contexts/, flows/ and hooks/, and contexts/index/ as generated)
+          - gate: anatomy (the form of contexts/, flows/ and hooks/, and AGENTS.md as generated)
             scope: harness
             run: contexts anatomy
-          - gate: loosening (contexts/lane/data/loosening.yaml)
+          - gate: loosening (cli/data/loosening.yaml)
             scope: repo
             run: check loosening
-          - gate: secret scan of the whole tree (contexts/lane/data/security.yaml)
+          - gate: secret scan of the whole tree (cli/data/security.yaml)
             scope: repo
             run: check secrets --all
-          - gate: harness shape (contexts/hfs/harness-slot)
+          - gate: harness shape (packages/hfs/catalog/harness-slot)
             scope: repo
             run: check shape
-          - gate: CLI pins (the CLI's @starci requirements and lockfile at contexts/package/stack/pins.yaml)
+          - gate: CLI pins (the CLI's @starci requirements and lockfile at cli/data/pins.yaml)
             scope: harness
             run: check pins
           - gate: publish shape (no file, link or workspace specifier in a publishable package's dependencies or peerDependencies, no private sibling)
@@ -447,7 +447,7 @@ jobs:
           key: sonar-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('sonar-project.properties', '.github/workflows/ci.yml') }}
           restore-keys: |
             sonar-${{ runner.os }}-${{ runner.arch }}-
-      - name: Sonar (new-code gate, contexts/lane/data/quality.yaml sonarNewCode)
+      - name: Sonar (new-code gate, cli/data/quality.yaml sonarNewCode)
         uses: SonarSource/sonarqube-scan-action@v5
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

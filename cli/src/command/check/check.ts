@@ -52,7 +52,7 @@ const recordsOf = async (root: string, head: string, run: string): Promise<Reado
 const GONE = ["base", "level"] as const
 
 /**
- * `starci check [--release]`: the harness's own check (contexts/lane/branch/harness-branches.yaml), one level everywhere: the gate a lane lands
+ * `starci check [--release]`: the harness's own check (contexts/work/lane.md), one level everywhere: the gate a lane lands
  * with and the gate of the train's dev -> main merge are the same steps. `--release` changes only which committed records are trusted; `--ci-run` brings those of the ci run that
  * judged this commit (judged-run.ts), whose jobs were the light gates too.
  */

@@ -7,7 +7,7 @@ import { Refusal } from "../../shared/errors.js"
 import { readHfsSlots } from "../../shared/hfs-source.js"
 
 /** The first line of the generated Sonar block of an app's sonar-project.properties. */
-export const SONAR_BEGIN = "# starci:sonar-scope begin (managed: derived from contexts/hfs/slot)"
+export const SONAR_BEGIN = "# starci:sonar-scope begin (managed: derived from packages/hfs/catalog/slot)"
 
 /** What names the first line: the note behind it is the template's and an app that pins an older @starci/hfs carries its wording. */
 const SONAR_BEGIN_NAME = "# starci:sonar-scope begin"
@@ -20,7 +20,7 @@ export const SONAR_END = "# starci:sonar-scope end"
 /** The properties file the block lives in, at the app root. */
 export const SONAR_FILE = "sonar-project.properties"
 
-/** The slot fields the derivation reads (contexts/hfs/slot-fields.yaml). */
+/** The slot fields the derivation reads (packages/hfs/catalog/slot-fields.yaml). */
 interface Slot {
     readonly id: string
     readonly profiles: readonly string[]
@@ -53,7 +53,7 @@ const effectiveSlot = (merged: Record<string, unknown>): Slot => {
     const id = text(merged.id)
     const path = text(merged.path)
     const profiles = strings(merged.profiles)
-    if (id === undefined || path === undefined || profiles === undefined) throw new Refusal("SLOTS_INVALID", `a slot of contexts/hfs/slot lacks id, path or profiles (${id ?? path ?? "?"})`)
+    if (id === undefined || path === undefined || profiles === undefined) throw new Refusal("SLOTS_INVALID", `a slot of packages/hfs/catalog/slot lacks id, path or profiles (${id ?? path ?? "?"})`)
     return {
         id,
         path,
@@ -74,10 +74,10 @@ interface Manifest {
     readonly be: Record<string, unknown>
 }
 
-/** Reads the slot manifest of contexts/hfs of the runtime this CLI belongs to. */
+/** Reads the slot manifest of packages/hfs/catalog of the runtime this CLI belongs to. */
 const readManifest = (): Manifest => {
     const knowledge = join(runtimeRoot(), "contexts")
-    if (!existsSync(join(knowledge, "hfs", "slot"))) throw new Refusal("CONTEXTS_NOT_FOUND", `no contexts/hfs/slot under ${runtimeRoot()}`)
+    if (!existsSync(join(knowledge, "hfs", "slot"))) throw new Refusal("CONTEXTS_NOT_FOUND", `no packages/hfs/catalog/slot under ${runtimeRoot()}`)
     const parsed: unknown = readHfsSlots(knowledge)
     if (!isRecord(parsed) || !Array.isArray(parsed.slots) || !isRecord(parsed.ruleParams) || !isRecord(parsed.ruleParams.be)) {
         throw new Refusal("SLOTS_INVALID", `${join(knowledge, "hfs")} has no slots or ruleParams.be`)

@@ -1,5 +1,5 @@
 // master-plan.mts - `master-plan-invalid`: the Master Plan of a project, `.starcistacks/master-plan.yaml` (schema `starci/master-plan`,
-// contexts/project/plan/what-it-holds.yaml). It holds the nine layers in their fixed order (business, tech, patterns, ui, data,
+// contexts/app/docs.md). It holds the nine layers in their fixed order (business, tech, patterns, ui, data,
 // testing, security, observability, domains); each layer its `decisions[]`, its `reason`, its `rules[]` (each `{ id, kind: always|never,
 // text, enforcedBy? }`) and an optional `roadmap[]`. The check reads the shape and the rule ids, never whether a decision is right:
 //   HFS_MASTER_PLAN_MISSING  a warning in every env: the app root tracks no master-plan.yaml yet (`starci app scaffold` writes the skeleton);
@@ -20,7 +20,7 @@ export const MASTER_PLAN_FILE = '.starcistacks/master-plan.yaml';
 export const MASTER_PLAN_SCHEMA = 'starci/master-plan';
 /** The nine layers, in the order the file holds them: a later layer never contradicts an earlier one. */
 export const MASTER_PLAN_LAYERS = Object.freeze(['business', 'tech', 'patterns', 'ui', 'data', 'testing', 'security', 'observability', 'domains'] as const);
-const RULE = '(contexts/project/plan/what-it-holds.yaml)';
+const RULE = '(contexts/app/docs.md)';
 const RULE_ID = /^[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*$/u;
 const TOP_KEYS = new Set(['schema', 'project', 'layers']);
 const LAYER_KEYS = new Set(['id', 'title', 'decisions', 'reason', 'rules', 'roadmap']);

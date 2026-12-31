@@ -1,5 +1,5 @@
-// The dev object store of the starters and the compose ports of the base port (`stacks-base-port-undeclared`, contexts/project/dev-stack/port-table.yaml): the starter's dev compose runs `db`, `storage` and the one-shot
-// `storage-init` on the StarCi PostgreSQL, MinIO and mc pinned once in contexts/package/stack/pins.yaml and held equal to the harness images/sources.json (contexts/media/statics/storage-service.yaml); every host
+// The dev object store of the starters and the compose ports of the base port (`stacks-base-port-undeclared`, contexts/app/stack.md): the starter's dev compose runs `db`, `storage` and the one-shot
+// `storage-init` on the StarCi PostgreSQL, MinIO and mc pinned once in cli/data/pins.yaml and held equal to the harness images/sources.json (contexts/app/brand.md); every host
 // port of the rendered starters follows the role table.
 import test from 'node:test';
 import assert from 'node:assert/strict';

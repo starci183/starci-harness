@@ -7,7 +7,7 @@ import type { FolderType, Truth, TruthTree } from "../../shared/truth-tree.js"
 import type { TruthFinding } from "./truth-gate.js"
 
 /**
- * contexts/index/, the way to a truth without reading everything: main.md leads a job to its flow and its domains and names the hooks, domains/<domain>.md
+ * AGENTS.md, the way to a truth without reading everything: main.md leads a job to its flow and its domains and names the hooks, domains/<domain>.md
  * has a line for each folder of a domain, domains/<domain>/<folder>.md the question and the path of each truth. All of it is generated from the
  * about.yaml of the folders, the questions, flows/ and hooks/, and none of it says an answer. The type of a folder (`law`, `model`, `creative`) groups
  * the domains and is said on the page of a domain and beside a folder that has another one.
@@ -163,7 +163,7 @@ const mainPage = (tree: TruthTree, { flows, hooks }: FlowTree): IndexPage => {
     return page(MAIN, jobs.length + domains.length, MAX_LINES.main, [lines.join("\n")])
 }
 
-/** Every page of contexts/index/, relative to contexts/. */
+/** Every page of AGENTS.md, relative to contexts/. */
 export const indexPages = (tree: TruthTree, flows: FlowTree): IndexPage[] => [mainPage(tree, flows), ...domainsOf(tree).flatMap((domain) => domainPages(tree, domain))]
 
 const finding = (kind: TruthFinding["kind"], file: string, detail: string): TruthFinding => ({ kind, file, detail })

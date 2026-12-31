@@ -1,5 +1,5 @@
 /**
- * The rules that hold `contexts/code/fe/transport/` (HFS `fe-transport-owner` `FE_TRANSPORT_OWNER`, `fe-http-status-collapse` `FE_HTTP_STATUS_COLLAPSE`,
+ * The rules that hold `contexts/code/fe.md` (HFS `fe-transport-owner` `FE_TRANSPORT_OWNER`, `fe-http-status-collapse` `FE_HTTP_STATUS_COLLAPSE`,
  * `fe-wire-generated` `FE_WIRE_GENERATED`).
  *
  * ONE WIRE, ONE VOCABULARY. A front end talks to its back end only through its API layer, `modules/api` (HFS slot
@@ -120,7 +120,7 @@ const transportUses = (context: AnyContext): TransportUse[] => {
   return uses
 }
 
-// -- contexts/code/fe/transport/graphql-operation.yaml ---------------------------------------------
+// -- contexts/code/fe.md ---------------------------------------------
 
 /** Read writes in order. Forwarded options may carry a signal until a later explicit value overrides it. */
 const signalWrite = (context: AnyContext, input: Node, seen = new Set<Node>()): boolean | undefined => {
@@ -198,7 +198,7 @@ export const noSharedTransportState = defineRule({
   },
 })
 
-// -- contexts/code/fe/error/kept.yaml --------------------------------------------------------------
+// -- contexts/code/fe.md --------------------------------------------------------------
 
 /** Removes the wrappers that do not change what an expression is. */
 const unwrap = (node: Node | null | undefined): Node | null | undefined => {
@@ -423,7 +423,7 @@ export const clientMapsAuthToRefused = defineRule({
   },
 })
 
-// -- contexts/code/fe/error/kept.yaml --------------------------------------------------------------
+// -- contexts/code/fe.md --------------------------------------------------------------
 
 /** The object of `x.ok`, else null. */
 const okSubject = (node: Node | null | undefined): TSESTree.Expression | null => {
@@ -536,7 +536,7 @@ export const noFailureCollapse = defineRule({
   },
 })
 
-// -- contexts/code/fe/transport/wire-types.yaml ----------------------------------------------------
+// -- contexts/code/fe.md ----------------------------------------------------
 
 /** The operand under an `await` or a non-null assertion. */
 const awaitedOperand = (node: TSESTree.AwaitExpression | TSESTree.TSNonNullExpression): Node =>
@@ -646,7 +646,7 @@ export const noHandTypedWire = defineRule({
   },
 })
 
-// -- contexts/code/fe/error/kept.yaml --------------------------------------------------------------
+// -- contexts/code/fe.md --------------------------------------------------------------
 
 /** The kinds of `Outcome<T>` (HFS section 6.2): a reader is owed a screen for each. */
 const OUTCOME_KINDS = ["ok", "refused", "invalid", "not-found", "unavailable"]
@@ -676,7 +676,7 @@ export const outcomeKindsExhaustive = defineRule({
   },
 })
 
-// -- contexts/code/fe/error/outcome.yaml -----------------------------------------------------------
+// -- contexts/code/fe.md -----------------------------------------------------------
 
 /** The `kind` values of an Outcome failure (HFS section 6.2, plus the session-accepted-but-denied `forbidden`): a `kind` union that carries one is a result union. */
 const RESULT_KINDS = new Set<unknown>([...OUTCOME_KINDS, "forbidden"])

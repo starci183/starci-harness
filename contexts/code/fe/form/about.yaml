@@ -1,2 +1,0 @@
-holds: form hooks and the feedback of a write
-slots: [fe.hooks.rhf, fe.modules.toast, fe.components.providers]

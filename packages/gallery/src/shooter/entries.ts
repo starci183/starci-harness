@@ -70,7 +70,7 @@ export interface DiscoveredScreen {
     readonly outdated?: boolean
     /** Whether it has a screen.yaml, which records the place of every region: only then is a breach of the fold rules a problem, else it is a note. */
     readonly placed?: boolean
-    /** Why the page is a working surface, or a form (contexts/media/screen-record/places.yaml's two exemptions, screen.yaml). */
+    /** Why the page is a working surface, or a form (contexts/app/brand.md's two exemptions, screen.yaml). */
     readonly workspace?: string
     readonly form?: string
 }

@@ -1,5 +1,5 @@
 // framework-pinned.mts - the Next.js files that only load from a source root (the directory holding
-// app/). Listed in contexts/code/fe/folder/framework-pinned.yaml, which the build of @starci/hfs bundles
+// app/). Listed in packages/hfs/catalog/stack/framework-pinned.yaml, which the build of @starci/hfs bundles
 // (scripts/bundle-catalog.mts), never hard-coded here. Read by the architecture check (FE_SOURCE_LAYOUT_INVALID).
 //
 // An unreadable or malformed list is a broken install, not "no pinned files": the reader throws

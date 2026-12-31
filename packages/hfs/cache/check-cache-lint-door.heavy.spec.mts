@@ -1,4 +1,4 @@
-// A raise of the lint packages, seen from the door: the session on disk decides, `cachedLinters` judges, the records are written and read back (contexts/lane/cache/invalidated-by.yaml).
+// A raise of the lint packages, seen from the door: the session on disk decides, `cachedLinters` judges, the records are written and read back (contexts/work/lane.md).
 // Every play starts from the records an earlier run left, changes one thing, and is held against a run over the same tree that reads no record.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

@@ -5,7 +5,7 @@
 //      app-relative, whole on every run (no result records), the project graph left to the sides;
 //   2. stylelint judges the fe side's stylesheets (sync STYLE_GLOB) from fe/ with its stylelint.config.mjs.
 // `cachedLinters` is the one entry of `app check`: per side it judges only what the records of `.starcistacks/cache/lint/<side>/` cannot
-// vouch for (cache/lint-family.mts, contexts/lane/cache/what.yaml), and `eslintRepository` is the launcher it and the cacheless run share.
+// vouch for (cache/lint-family.mts, contexts/work/lane.md), and `eslintRepository` is the launcher it and the cacheless run share.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -402,7 +402,7 @@ async function launchEslint({ app, repoRoot, opts, changed, existing, run = runL
   app: RepoDeclaration; repoRoot: string; opts: { side?: string | undefined; fix?: boolean }; changed: unknown; existing: readonly string[]; run?: LinterRunner | undefined; scopes?: Readonly<Record<string, readonly string[]>>; handOutGraph?: boolean; stream?: LintStream | undefined; part?: string | undefined; only?: readonly RuleGroup[] | undefined;
 }): Promise<EslintLaunch[]> {
   const launches: EslintLaunch[] = [];
-  // The app sides hfs.json declares (contexts/project/shape/missing-side.yaml); an undeclared side has no folder to lint.
+  // The app sides hfs.json declares (contexts/app/stack.md); an undeclared side has no folder to lint.
   const scopesToLint = app ? [...declaredAppSides(app), ...(hasPackagesLint(repoRoot) ? [PACKAGES] : [])].filter((candidate: string) => opts.side === undefined || opts.side === candidate) : [];
   for (const side of scopesToLint) {
     const packages = side === PACKAGES;

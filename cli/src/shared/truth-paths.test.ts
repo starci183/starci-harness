@@ -85,8 +85,8 @@ const REAL: readonly { readonly path: string; readonly text: string; readonly sh
     { path: "cli/src/command/host/guard.ts", text: "flags: {}", shown: ["flows/harness"] },
     { path: "cli/src/shared/lane/lane-state.ts", text: "", shown: ["flows/harness"] },
     { path: ".config.example/telegram.yaml", text: "", shown: ["flows/harness"] },
-    { path: "contexts/hfs/rule/be-app/be-kind-isolation.yaml", text: "", shown: ["flows/harness"] },
-    { path: "contexts/ui/lines.yaml", text: "", shown: ["flows/harness"] },
+    { path: "packages/hfs/catalog/rule/be-app/be-kind-isolation.yaml", text: "", shown: ["flows/harness"] },
+    { path: "contexts/ui/screen.md", text: "", shown: ["flows/harness"] },
     { path: "README.md", text: "", shown: [] },
 ]
 

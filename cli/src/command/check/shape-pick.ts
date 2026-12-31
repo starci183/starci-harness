@@ -8,15 +8,15 @@ import { componentsOf, findGrammar } from "../../shared/grammar-components.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 
 /**
- * `starci check shape-pick`, run in an app: every part drawn by a shape record (contexts/media/shape/parts.yaml) names its component, one
+ * `starci check shape-pick`, run in an app: every part drawn by a shape record (contexts/app/brand.md) names its component, one
  * the app's Grammar family exports, and may say why in plain words. A record the branch adds is written in English
- * (contexts/media/shape/language.yaml). A record is read, never a render.
+ * (contexts/app/brand.md). A record is read, never a render.
  */
 
-/** The records stand beside their components under the front end (contexts/media/shape/record.yaml). */
+/** The records stand beside their components under the front end (contexts/app/brand.md). */
 const FRONT = "fe"
 const TRUNK = "origin/dev"
-/** The samples beside a record (contexts/media/shape/data.yaml). */
+/** The samples beside a record (contexts/app/brand.md). */
 const DATA_FILE = "shape.json"
 /** Folders that hold no record of the app. */
 const SKIPPED: ReadonlySet<string> = new Set(["node_modules", "dist", ".next"])
@@ -49,7 +49,7 @@ const isFilled = (value: unknown): value is string => filled.safeParse(value).su
 /** What is wrong with a part that is drawn; `exported` is undefined where no Grammar is installed to say. */
 const partFaults = (part: Readonly<Record<string, unknown>>, exported: ReadonlySet<string> | undefined, family: string): string[] => {
     const component = part.component
-    if (!isFilled(component)) return ["has no component: write the one Grammar component that draws it (contexts/media/shape/parts.yaml)"]
+    if (!isFilled(component)) return ["has no component: write the one Grammar component that draws it (contexts/app/brand.md)"]
     return exported === undefined || exported.has(component) ? [] : [`is drawn with ${component}, which @starci/grammar/${family} does not export: \`starci contexts components\` lists what it does`]
 }
 
@@ -64,7 +64,7 @@ const partsOf = (record: Readonly<Record<string, unknown>> | undefined): readonl
 /** One drawn part of the records read: what is wrong with it, and whether it still carries a `pick`. */
 const recordFaults = (file: string, text: string, exported: ReadonlySet<string> | undefined, family: string): { readonly findings: readonly ShapePickFinding[]; readonly picks: number } => {
     const parts = partsOf(mapOf(recordOf(text)))
-    if (parts === undefined) return { findings: [{ file, part: "-", says: "is not a record with a map of parts (contexts/media/shape/record.yaml)" }], picks: 0 }
+    if (parts === undefined) return { findings: [{ file, part: "-", says: "is not a record with a map of parts (contexts/app/brand.md)" }], picks: 0 }
     let picks = 0
     const findings = parts.flatMap(([part, value]) => {
         const held = mapOf(value)
@@ -92,7 +92,7 @@ const languageFaults = (file: string, held: unknown): ShapePickFinding[] => {
     if (foreign.length === 0) return []
     const more = foreign.length > QUOTED ? ` and ${String(foreign.length - QUOTED)} more` : ""
     const quoted = foreign.slice(0, QUOTED).map((one) => `"${one}"`).join(", ")
-    return [{ file, part: "-", says: `is new and not in English: ${quoted}${more}. Write every text of it in English, and name a control by what it does; the app's own labels come from its message catalog (contexts/media/shape/language.yaml)` }]
+    return [{ file, part: "-", says: `is new and not in English: ${quoted}${more}. Write every text of it in English, and name a control by what it does; the app's own labels come from its message catalog (contexts/app/brand.md)` }]
 }
 
 /** What the samples beside a record hold; nothing when there are none, or when they are no JSON, which the form check says. */

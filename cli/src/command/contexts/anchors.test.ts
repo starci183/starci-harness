@@ -25,21 +25,21 @@ const RULES = "# Rules\n\n## BE-ERROR-1 One envelope\n\nText.\n\n## Where to loo
 
 void test("a link to a heading, to a rule and to a file that is there is green", () => {
     const report = judged({
-        "contexts/code/rules.md": RULES,
-        "contexts/code/other.md": "# Other\n\n[a](rules.md#where-to-look), [b](rules.md#be-error-1-one-envelope), [c](rules.md), [d](rules.md#L3)\n",
+        "contexts/code/be.md": RULES,
+        "contexts/code/be.md": "# Other\n\n[a](rules.md#where-to-look), [b](rules.md#be-error-1-one-envelope), [c](rules.md), [d](rules.md#L3)\n",
     })
     assert.deepEqual([report.duplicates, report.dangling], [[], []])
 })
 
 void test("a link to a heading or a file that is not there is dangling, with the line that names it", () => {
-    const report = judged({ "contexts/code/rules.md": RULES, "contexts/code/other.md": "# Other\n\n[a](rules.md#gone)\n[b](lost.md)\n" })
+    const report = judged({ "contexts/code/be.md": RULES, "contexts/code/be.md": "# Other\n\n[a](rules.md#gone)\n[b](lost.md)\n" })
     assert.deepEqual(report.dangling.map(({ ref, from, line }) => [ref, from, line]), [
-        ["contexts/code/rules.md#gone", "contexts/code/other.md", 3],
-        ["contexts/code/lost.md", "contexts/code/other.md", 4],
+        ["contexts/code/be.md#gone", "contexts/code/be.md", 3],
+        ["contexts/code/be.md", "contexts/code/be.md", 4],
     ])
 })
 
 void test("an id two places declare is a duplicate", () => {
-    const report = judged({ "contexts/code/rules.md": RULES, "contexts/code/again.md": "# Again\n\n## BE-ERROR-1 Another envelope\n\nText.\n" })
+    const report = judged({ "contexts/code/be.md": RULES, "contexts/code/be.md": "# Again\n\n## BE-ERROR-1 Another envelope\n\nText.\n" })
     assert.deepEqual(report.duplicates.map(({ id, places }) => [id, places.length]), [["BE-ERROR-1", 2]])
 })

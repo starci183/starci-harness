@@ -1,6 +1,6 @@
 // scaffold-template-canon-be.heavy.spec.mts - the skeleton's platform capabilities, code and specs, the sign-in (identity and passport), its
 // specs included, and the store adapters of integrations/seed (the data standard, `data-store-invalid`) pass the back-end canon they ship with, its borrowed typescript-eslint, stylistic and Sonar way rules included (shippedCanon), and so do the entity base of platform/database and the table entity that extends it, which
-// the first `starci app add table` writes (contexts/code/be/persistence/entity.yaml), and everything the first `starci app add job` writes over
+// the first `starci app add table` writes (contexts/code/data.md), and everything the first `starci app add job` writes over
 // @starci/jobs, which is type-checked against the built package as well.
 // An app copies a platform capability byte-identical, so a skeleton file the canon refuses is a finding every app inherits
 // and cannot fix. The starter is scaffolded into a temp folder and every file under its src/modules/platform is linted, typed, with the
@@ -135,7 +135,7 @@ const typeErrors = (be: string, project: string, files: readonly string[]): stri
 /** The entity base of platform/database and the entity of the table `add table` writes over a postgres connection. */
 const ENTITY_BASE = 'src/modules/platform/database/abstract.entity.ts';
 const TABLE_ENTITY = 'src/modules/domain/widgets/persistence/entities/widgets.entity.ts';
-/** The one integration of @starci/seed: the starter's store adapter, its spec and the module that registers it (contexts/code/be/infra/library-owner.yaml, contexts/project/data/store-module.yaml). */
+/** The one integration of @starci/seed: the starter's store adapter, its spec and the module that registers it (contexts/code/be.md, contexts/code/data.md). */
 const SEED_INTEGRATION = 'src/modules/integrations/seed/**/*.ts';
 
 /**

@@ -622,7 +622,7 @@ test('with a real Jest: closures come from its resolver and mapper, warm runs re
   }
 });
 
-/** A root workspace package (contexts/project/package/specs.yaml) beside the back end: its specs run in a second unit project rooted at the app root. */
+/** A root workspace package (contexts/app/stack.md) beside the back end: its specs run in a second unit project rooted at the app root. */
 const PACKAGE_SOURCES: Record<string, string> = {
   'packages/sdk/package.json': JSON.stringify({ name: '@demo/sdk', private: true }),
   'packages/sdk/src/index.ts': 'export { pick } from "./pick";\n',

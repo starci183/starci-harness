@@ -179,13 +179,13 @@ export const grammarConfig: (input: { readonly hfs: GrammarHfsView }) => Linter.
 /**
  * The Grammar rules for the front-end files of an app's root workspace packages (every `.tsx` file and the slots the project declares `lint: "fe"`, ext/manifest.json packages):
  * the config of `grammarConfig` over the package view (`loadPackagesHfs` of the universal canon), narrowed to those files, so a root
- * package draws with the Grammar's components alone under the very laws of the front end (contexts/code/fe/folder/package-draws.yaml).
+ * package draws with the Grammar's components alone under the very laws of the front end (contexts/code/fe.md).
  * @param input - The package view of the app root.
  * @returns A typed source block with every family rule at error over the package files.
  */
 export const grammarPackagesConfig: typeof grammarConfig = (input) => scopeToPackages(grammarConfig(input), input.hfs)
 
-// The result cache of `starci app check --gate lint` (contexts/lane/cache/what.yaml) reads the disk inputs the family rules declare.
+// The result cache of `starci app check --gate lint` (contexts/work/lane.md) reads the disk inputs the family rules declare.
 export { crossFileInputs } from "./lib/cross-file-inputs.ts"
 export type { CrossFileInput } from "./lib/cross-file-inputs.ts"
 

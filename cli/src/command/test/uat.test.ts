@@ -1,4 +1,4 @@
-// What a walk is handed (contexts/project/work/journey.yaml): the seeded account of a dev unit opened from custody, never one of staging or prod, and no value in what the run leaves.
+// What a walk is handed (contexts/code/test.md): the seeded account of a dev unit opened from custody, never one of staging or prod, and no value in what the run leaves.
 import assert from "node:assert/strict"
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"

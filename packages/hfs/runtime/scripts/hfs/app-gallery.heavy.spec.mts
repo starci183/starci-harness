@@ -299,7 +299,7 @@ test(`a app whose default locale is vi gets a Vietnamese gallery, one whose is e
   assert.deepEqual(findings(root, []), []);
 });
 
-// ---- the explanation of every page (contexts/media/gallery/explain-regions.yaml) ----
+// ---- the explanation of every page (contexts/app/brand.md) ----
 
 const EXPLAIN_OK = [
   '---', 'title: Inbox today', 'route: /inbox/today', 'area: inbox', '---', '',

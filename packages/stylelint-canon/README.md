@@ -3,7 +3,7 @@
 The CSS half of the StarCi lint canon (HFS `fe-style-token-only` `FE_STYLE_TOKEN_ONLY`). The TypeScript half is
 `starci-fe/no-raw-brand-value` in `@starci/eslint-canon-fe`; both use one definition of a *raw brand value*
 (`src/lib/brand-value.ts`: a hex colour, a colour function such as `rgb`/`hsl`/`oklch`/`color-mix`, or a `px` length).
-Rule ownership follows `contexts/code/fe/ownership/placement.yaml`; the selected Grammar's lint package owns its component and token API checks.
+Rule ownership follows `contexts/code/fe.md`; the selected Grammar's lint package owns its component and token API checks.
 
 A repository's `stylelint.config.mjs` is the managed one-liner (`starci app check` compares it, `managed-file-drift`/`rule-off-without-replacement`):
 
@@ -13,7 +13,7 @@ import { loadAppTokens, starciStylelintConfig } from "@starci/stylelint-canon"
 export default starciStylelintConfig({ appTokens: loadAppTokens(import.meta.url) })
 ```
 
-Peers: `stylelint` (17) and `postcss-value-parser`; exact versions are in `contexts/package/stack/pins.yaml`.
+Peers: `stylelint` (17) and `postcss-value-parser`; exact versions are in `cli/data/pins.yaml`.
 
 ## No rule is off
 

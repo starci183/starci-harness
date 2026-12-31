@@ -43,8 +43,8 @@ const said = (text: string, file = "flows/one.yaml"): string[] => {
     const root = mkdtempSync(join(tmpdir(), "flows-"))
     try {
         const files: Record<string, string> = {
-            "contexts/harness/about.yaml": "holds: the harness\n",
-            "contexts/harness/note.yaml": "ask: What is a note?\nanswer: A line.\n",
+            "CONTRIBUTING.md": "holds: the harness\n",
+            "CONTRIBUTING.md": "ask: What is a note?\nanswer: A line.\n",
         }
         files[file] = file.startsWith("flows/")
             ? `when: you work\npaths: ["**"]\nguideline:\n  - { know: what a note is, where: harness, missing: stop }\nsteps:\n  - do: ${JSON.stringify(text)}\n`
@@ -85,7 +85,7 @@ void test("a call gives what the command's own `demands` asks for, unless a name
 })
 
 void test("a truth of the CLI may say the bare name of a command, and the arguments of a forwarded one are not read", () => {
-    const own = "contexts/harness/cli/one.yaml"
+    const own = "CONTRIBUTING.md"
     assert.deepEqual(said("`starci vps grant` gives access", own), [])
     assert.equal(said("`starci vps grant <id>` gives access", own).length, 1)
     refused("`starci app db restore --anything`")

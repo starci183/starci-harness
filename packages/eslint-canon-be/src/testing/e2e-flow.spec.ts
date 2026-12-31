@@ -27,7 +27,7 @@ test("every rule this law declares is exported under its published name", () => 
   }
 })
 
-test("contexts/code/be/test/assert.yaml: a flow polls for a state and never waits for a duration", () => {
+test("contexts/code/test.md: a flow polls for a state and never waits for a duration", () => {
   assert.doesNotThrow(() => {
     const SLEEP = "declare const sleep: (ms: number) => Promise<void>\n"
     tester.run("no-sleep-in-flow", noSleepInFlow, {
@@ -110,7 +110,7 @@ test("a step asserts one outcome, so it takes no branch", () => {
   })
 })
 
-test("contexts/code/be/test/no-own-world.yaml (per-file half): a flow boots through the shared setup, not a testing module of its own", () => {
+test("contexts/code/test.md (per-file half): a flow boots through the shared setup, not a testing module of its own", () => {
   assert.doesNotThrow(() => {
     tester.run("no-wiring-in-flow-spec", noWiringInFlowSpec, {
       valid: [

@@ -42,7 +42,7 @@ export const harnessLike = (): Repo => {
     write({
         ".gitignore": "dist/\n",
         "hfs.json": '{ "kind": "runtime" }',
-        "contexts/index/main.md": "# contexts\n",
+        "AGENTS.md": "# contexts\n",
         "infra/roles.yaml": "roles: {}\n",
         "packages/grammar/package.json": manifest("@starci/grammar", { build: "tsc", typecheck: "tsc --noEmit" }),
         "packages/grammar/src/tabs.ts": "export const tabs = 1\n",

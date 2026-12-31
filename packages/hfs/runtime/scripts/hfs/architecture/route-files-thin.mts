@@ -6,7 +6,7 @@ import type { MachineKit } from './machine-ast.mjs';
 import { machineKit } from './machine-ast.mjs';
 
 /**
- * `fe-route-files-thin` `route-files-thin` (FE_ROUTE_FILES_THIN, contexts/hfs/rule). A route file only mounts an owner: it holds no
+ * `fe-route-files-thin` `route-files-thin` (FE_ROUTE_FILES_THIN, packages/hfs/catalog/rule). A route file only mounts an owner: it holds no
  * inline component, no drawing and no hook. For every file of the route slot (fe.route, apps/<app>/src/app) named
  * `layout`, `template`, `loading` or `not-found`:
  *

@@ -59,7 +59,7 @@ void test("a ui truth that names a family, a paint word or a family sheet is nam
     for (const [sentence, says] of cases) {
         split({ "ui/field.yaml": `ask: How does it look?\nanswer: >-\n  ${sentence}\n` }, (knowledge) => {
             const found = judgeUiFamilies(knowledge)
-            assert.deepEqual(found.map((finding) => finding.subject), ["contexts/ui/field.yaml:3"], sentence)
+            assert.deepEqual(found.map((finding) => finding.subject), ["contexts/ui/screen.md:3"], sentence)
             assert.match(found[0]?.detail ?? "", says)
         })
     }
@@ -77,7 +77,7 @@ void test("the families come from the about.yaml of the Grammar, and one that li
         assert.match(judgeUiFamilies(knowledge)[0]?.detail ?? "", /says "Paper Cut", and/)
     })
     split({ ...page, "grammar/about.yaml": "holds: x\n" }, (knowledge) => {
-        assert.deepEqual(judgeUiFamilies(knowledge).map((finding) => finding.subject), ["contexts/grammar/about.yaml"])
+        assert.deepEqual(judgeUiFamilies(knowledge).map((finding) => finding.subject), ["contexts/ui/screen.md"])
     })
 })
 
@@ -113,7 +113,7 @@ void test("the contract is red for a file that is not its form and a law that na
     )
 })
 
-void test("contexts/ui and contexts/grammar and contexts/update hold their files and no other, and ui/lines stays short", () => {
+void test("contexts/ui/screen.md and contexts/ui/screen.md and CONTRIBUTING.md hold their files and no other, and ui/lines stays short", () => {
     const kept = ["ui/about.yaml", "ui/words/about.yaml", "ui/words/write.yaml", "grammar/core/about.yaml", "grammar/core/dna.yaml", "grammar/offset-pop/about.yaml", "grammar/offset-pop/dna.yaml", "update/about.yaml", "update/app/take-version.yaml"]
     split(Object.fromEntries([...kept.map((path) => [path, "x\n"]), ["ui/lines.yaml", "x\n".repeat(10)]]), (knowledge) => {
         assert.deepEqual(judgeLookPlaces(knowledge), [])
@@ -121,7 +121,7 @@ void test("contexts/ui and contexts/grammar and contexts/update hold their files
     const stray = ["grammar/core/kit/a.html", "grammar/core/models/a.yaml", "grammar/rule/a.yaml", "ui/first-look.yaml", "ui/pick/a/b.yaml", "ui/words/right-and-wrong.yaml", "update/grammar/about.yaml", "update/rule/proof.yaml"]
     split(Object.fromEntries([...stray.map((path) => [path, "x\n"]), ["ui/lines.yaml", "x\n".repeat(11)]]), (knowledge) => {
         const found = judgeLookPlaces(knowledge)
-        assert.deepEqual(found.map((finding) => finding.subject), [...stray.map((path) => `contexts/${path}`), "contexts/ui/lines.yaml"])
+        assert.deepEqual(found.map((finding) => finding.subject), [...stray.map((path) => `contexts/${path}`), "contexts/ui/screen.md"])
         assert.match(found[0]?.detail ?? "", /how a component is used stands in its JSDoc; how a family thinks in its dna/)
     })
 })

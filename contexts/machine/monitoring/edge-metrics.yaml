@@ -1,7 +1,0 @@
-ask: Where are the edge's metrics read?
-answer: >-
-  By the host's collector, from the edge Traefik's entrypoint `:8082`, published on no port.
-rows:
-  - { when: "the harness's edge stack runs without the entrypoint", then: "the next bring-up of the server gives it" }
-  - { when: "a proxy the harness did not make runs the edge", then: "whoever runs it adds `--entrypoints.metrics.address=:8082`, `--metrics.prometheus=true` and `--metrics.prometheus.entryPoint=metrics`; a bring-up of the edge stack beside it would fight it for 80 and 443" }
-held: [review]

@@ -1,4 +1,4 @@
-// The model of the gallery by shape (contexts/media/shape/record.yaml): a thing is one folder of `fe/` with a `shape.yaml`, its shapes are what it is made of. No file is
+// The model of the gallery by shape (contexts/app/brand.md): a thing is one folder of `fe/` with a `shape.yaml`, its shapes are what it is made of. No file is
 // read here (records.ts does) and nothing is drawn: the browser takes these types and the standing of a review.
 export const SHOT_SIZES = ["1440", "390"] as const
 /** A width a shape is drawn at. */
@@ -32,7 +32,7 @@ export interface ShapePart {
     readonly answer: string | null
 }
 
-/** One finding of a review (contexts/media/shape/review-record.yaml). */
+/** One finding of a review (contexts/app/brand.md). */
 export interface ShapeFinding {
     readonly shape: string
     readonly says: string

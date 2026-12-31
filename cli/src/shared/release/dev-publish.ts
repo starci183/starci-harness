@@ -83,7 +83,7 @@ export const isDocsFile = (file: string): boolean => {
 /**
  * The dev-line packages the apps consume that `files` change: changedNodes of the files that are not docs or contexts, and the
  * package beside the CLI that is built from one. `packages/hfs/stack/local-edge.mts`
- * names `@starci/hfs`; `contexts/code/be/cli/` names none (the CLI's tarball carries contexts/, yet no app restarts or syncs for a rule's wording). Pure.
+ * names `@starci/hfs`; `contexts/code/be.md` names none (the CLI's tarball carries contexts/, yet no app restarts or syncs for a rule's wording). Pure.
  */
 export const consumedPackages = (nodes: readonly DevNode[], files: readonly string[]): string[] =>
     [...new Set([...changedNodes(nodes, files.filter((file) => !isDocsFile(file))), ...nodes.filter((node) => node.dir !== CLI_DIR && files.some((file) => coveredBy(node.builtFrom, file))).map((node) => node.name)])].toSorted((left, right) => left.localeCompare(right))

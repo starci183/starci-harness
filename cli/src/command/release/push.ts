@@ -46,7 +46,7 @@ const assertNoSecretsAdded = async (root: string, head: string, previous: string
 }
 
 /**
- * The light gate of a push of `branch` and the push itself (contexts/harness/publish/by-hand.yaml), the last step of `release promote`: the tree is clean and its
+ * The light gate of a push of `branch` and the push itself (CONTRIBUTING.md), the last step of `release promote`: the tree is clean and its
  * HEAD is what is pushed (so the tree judged is the commit pushed), the deps push gate, a fast-forward of `<remote>/<branch>`, no secret in the pushed
  * range, and in the harness repository the publish plan CI would judge (RELEASE_VERSION_NOT_BUMPED, RELEASE_DEPENDENCY_SKEW, RELEASE_PIN_UNPUBLISHED, ...)
  * and the contexts anchors; then `git push <remote> HEAD:refs/heads/<branch>`, never forced, unless `dryRun`.

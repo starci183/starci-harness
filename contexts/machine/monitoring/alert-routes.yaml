@@ -1,6 +1,0 @@
-ask: Which alerts does a bot get?
-answer: >-
-  Those of the environments listed in the chart's `bot.bots`: an alert goes to the bot of the app its `stack` label names, a machine alert (no
-  stack label) to one bot of every app, everything else to `held`. With the bot off or a bot not listed, the alert is held.
-held: [review]
-paths: ['charts/monitor/templates/alertmanager.yaml']

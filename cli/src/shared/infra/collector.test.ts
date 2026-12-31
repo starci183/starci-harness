@@ -1,4 +1,4 @@
-// The host collector of the monitoring (contexts/machine/monitoring/collector.yaml) rendered without a server: a compose project, never a
+// The host collector of the monitoring (contexts/machine/server.md) rendered without a server: a compose project, never a
 // Swarm stack; only the socket proxy holds the Docker socket; it publishes no port; everything leaves through the one door with the host's
 // token, which reaches the server on the step's stdin only. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"

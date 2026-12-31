@@ -51,7 +51,7 @@ const filesUnder = (root: string, dir: string, pattern: RegExp): string[] =>
         : []
 
 
-/** Whether a file, relative to contexts/, repeats another one: contexts/index/. */
+/** Whether a file, relative to contexts/, repeats another one: AGENTS.md. */
 const isRepeating = (file: string): boolean => file.startsWith("index/")
 
 /** The files of the corpus, relative to the runtime root: contexts/, the data of infra/, the examples of .config/, the skills and the harness documents. */

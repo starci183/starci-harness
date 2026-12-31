@@ -389,7 +389,7 @@ function recurringObservations({ doc, repoRoot, files, file, issues, links, tool
   const sql = file.startsWith('db/migrations/') && file.endsWith('.sql') && !isArchivedMigration(file);
   const sourceFile = SOURCE.test(file) && !TEST.test(file);
   if ((!sql && !sourceFile) || !publicReference(repoRoot, files, file, links)) return [];
-  // The result cache keeps this per file: the bytes of the file, the jobs of the manifest and the parsers decide it (contexts/lane/cache/what.yaml). The record's
+  // The result cache keeps this per file: the bytes of the file, the jobs of the manifest and the parsers decide it (contexts/work/lane.md). The record's
   // key holds what the reader is handed, so a part of the manifest it cannot see (a memory figure) moves no record.
   const declared = { jobs: doc.jobs };
   const one = memoUnit<FileObservations>(repoRoot, 'recurring-observations', file, `${tools}

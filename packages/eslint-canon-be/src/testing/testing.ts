@@ -49,7 +49,7 @@ const matcherOf = (expectCall: Node) => {
   return last
 }
 
-// -- contexts/code/be/test/assert.yaml -------------------------------------------------------------
+// -- contexts/code/test.md -------------------------------------------------------------
 
 /** A spec whose every assertion is about a call restates the source instead of testing it. */
 export const noCallOnlySpec: RuleModule = {
@@ -86,7 +86,7 @@ export const noCallOnlySpec: RuleModule = {
   },
 }
 
-// -- contexts/code/be/test/fake.yaml ---------------------------------------------------------------
+// -- contexts/code/test.md ---------------------------------------------------------------
 
 /** The typeorm types a flow reads persisted state through. */
 const STATE_TYPES = ["EntityManager", "DataSource", "QueryRunner"]

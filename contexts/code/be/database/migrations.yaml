@@ -1,5 +1,0 @@
-ask: Where do the migrations of one database stand?
-answer: In `db/migrations/<name>/`, the archive in `archive/` below it. Each database is migrated by itself,
-  through its own URL, schema and ledger `starci_migrations."<name>"`.
-held: [ "databases: `db-databases-missing`" ]
-see: [ code/be/migration/change, code/be/database/adopt ]

@@ -12,7 +12,7 @@ import { isHarnessCheckout } from "../harness-checkout.js"
 import { inAppWorktree } from "./app-worktree.js"
 
 /**
- * An app's release with no human step (contexts/release/train/app-release.yaml). The dev CI
+ * An app's release with no human step (contexts/work/release.md). The dev CI
  * watcher (`lane ci-watch`, shared/lane/dev-ci-watch.ts) runs it on this machine when the CI of the dev commit a landing pushed is green. The release is the one an
  * app session ran by hand, every gate kept: a clean worktree at dev's green tip, `starci app check --release --execute` there (the cache warm round, every row of
  * the release, the L4 record and the annotated tag) and `starci app release push --execute` (main and the tag in one atomic push through the app's own pre-push

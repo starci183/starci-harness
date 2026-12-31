@@ -1,4 +1,4 @@
-// brand-prompt.mts - a picture's prompt from its two sheets (contexts/media/brand/base-fields.yaml): a base of the brand folder, then one shot. The base is `{ version, text }`, a block written
+// brand-prompt.mts - a picture's prompt from its two sheets (contexts/app/brand.md): a base of the brand folder, then one shot. The base is `{ version, text }`, a block written
 // by hand, or `{ version, medium, line, colour, ... }`, the art direction field by field, rendered here to its block in one fixed order. `brand-invalid` (rules/brand.mts) and `starci app draw`
 // (emit/brand-draw.mts) read this one module, so the prompt a picture is drawn from and the prompt the check expects never differ. Pure: no disk, no process.
 import { isPlainObject as plain } from '../../engine/plain-object.mjs';
@@ -19,7 +19,7 @@ const SHOT_FIELDS: readonly string[] = ['base', 'subject', 'story', 'composition
 const PLACE_FIELDS: readonly string[] = ['key', 'at', 'sizes'];
 /** A picture of the brand's own references folder: no way out of it. */
 const REFERENCE_FILE = /^references\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*\.(?:png|jpe?g|webp)$/u;
-/** A staticsKey without its extension: an area folder, then kebab-case names (contexts/media/statics/key.yaml). */
+/** A staticsKey without its extension: an area folder, then kebab-case names (contexts/app/brand.md). */
 const KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)+$/u;
 const RATIO = /^[1-9]\d*:[1-9]\d*$/u;
 

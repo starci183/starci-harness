@@ -1,4 +1,4 @@
-// shape-yaml.mts - the one record of the gallery (contexts/media/shape/record.yaml): `shape.yaml`, beside a component in `fe/`, holds what the component is made of (`parts`, each
+// shape-yaml.mts - the one record of the gallery (contexts/app/brand.md): `shape.yaml`, beside a component in `fe/`, holds what the component is made of (`parts`, each
 // written once), its shapes (which parts each one `has`), the options weighed (`considered`), what its folder draws besides (`views`) and the one look (`review`); `shape.json`
 // beside it holds the data the shapes are drawn from. The form of the record is its schema file (shape-form.mts). Pure functions: what a schema cannot say, the state of a
 // review, the look to hand out and the brief a reviewer reads, and the parts a new version lost. The harness never calls a model, and a review never refuses anything.
@@ -13,7 +13,7 @@ export const SHAPE_KINDS = Object.freeze(['block', 'page', 'layout', 'overlay'] 
 export type ShapeKind = (typeof SHAPE_KINDS)[number];
 
 /** The page that holds what a reviewer asks and in which order; the code repeats none of it. */
-export const AUDIT_PAGE = 'contexts/media/screen-record/lenses.yaml';
+export const AUDIT_PAGE = 'contexts/app/brand.md';
 
 const NO_SHAPE = /(?:^|-)(?:loading|skeleton|error|failed|offline|not-found)$/u;
 const text = (value: unknown): value is string => typeof value === 'string' && value.trim() !== '';
@@ -62,8 +62,8 @@ export function pageAddressesOf(doc: Readonly<Record<string, unknown>>, folder: 
 /** What draws a part; a part that is omitted or moved to another page is not drawn here. An old `pick` field is read by nothing. */
 function componentProblems(at: string, part: Record<string, unknown>): string[] {
   if (part['place'] === 'omitted' || part['place'] === 'page') return [];
-  if (Array.isArray(part['component'])) return [`${at}.component is a list: write one name, the piece that carries its decision (contexts/media/shape/parts.yaml)`];
-  return text(part['component']) ? [] : [`${at} has no component: write the one Grammar component that draws it, such as Select; of several pieces, the one that carries its decision (contexts/media/shape/parts.yaml)`];
+  if (Array.isArray(part['component'])) return [`${at}.component is a list: write one name, the piece that carries its decision (contexts/app/brand.md)`];
+  return text(part['component']) ? [] : [`${at} has no component: write the one Grammar component that draws it, such as Select; of several pieces, the one that carries its decision (contexts/app/brand.md)`];
 }
 
 /** The problems of one part the schema cannot say; a page says where each part stands and why. */
@@ -116,7 +116,7 @@ function shapesProblems({ value: thing, prefix }: ShapeThing, at: unknown): stri
 function thingProblems(thing: ShapeThing, doc: Readonly<Record<string, unknown>>, folder: ShapeKind): string[] {
   const { value, kind, prefix, view } = thing;
   const problems: string[] = [];
-  if (value['kind'] === folder) problems.push(`${prefix}kind is ${folder}, which its folder says: write kind only for another (contexts/media/shape/shelves.yaml)`);
+  if (value['kind'] === folder) problems.push(`${prefix}kind is ${folder}, which its folder says: write kind only for another (contexts/app/brand.md)`);
   const at = value['at'] ?? doc['at'];
   if (view === null && kind === 'page' && at === undefined) problems.push('needs at, the route of the page');
   for (const [id, part] of Object.entries(mapOf(value['parts']))) problems.push(...partProblems(`${prefix}parts.${id}`, mapOf(part), kind));
@@ -204,7 +204,7 @@ export function answersProblems(source: string, world: RecordWorld): string[] {
   return [...form, ...badPaths(held, 'mock'), ...[...missing].map((name) => `takes $shared ${name}, which the gallery does not have under shared/`)];
 }
 
-/** The problems of the data beside a record: an optional `shared`, then one entry for every shape and no other, each of the form of its schema (contexts/media/shape/data.yaml). */
+/** The problems of the data beside a record: an optional `shared`, then one entry for every shape and no other, each of the form of its schema (contexts/app/brand.md). */
 export function dataProblems(source: string, doc: Readonly<Record<string, unknown>>, world: RecordWorld): string[] {
   let data: unknown;
   try { data = JSON.parse(source); } catch (error) { return [`is not JSON: ${error instanceof Error ? error.message : String(error)}`]; }
@@ -262,7 +262,7 @@ const some = (items: readonly string[]): string => `${items.slice(0, 4).join(', 
 
 /**
  * Where the one look at a record stands: `none` (nobody has looked), `waiting` (the look is handed out and its findings are not written), `needs-owner` (the reviewer asks the
- * owner), `open` (a finding is not answered), `stale` (a shape no look saw) or `ok`. A later change of how a shape is drawn opens nothing (contexts/media/shape/review.yaml).
+ * owner), `open` (a finding is not answered), `stale` (a shape no look saw) or `ok`. A later change of how a shape is drawn opens nothing (contexts/app/brand.md).
  */
 export function reviewState(doc: Readonly<Record<string, unknown>>): { state: ReviewState; detail: string } {
   if (!plain(doc['review'])) return { state: 'none', detail: 'nobody has looked yet' };

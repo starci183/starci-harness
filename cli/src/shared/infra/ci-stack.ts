@@ -12,7 +12,7 @@ import type { StepSecret, VpsPlan } from "./plan.js"
 import { shellQuote } from "./ssh.js"
 
 /**
- * The CI stack of a managed VPS (`starci vps up`, infra/vps/ci/components.yaml, contexts/machine/ci/stack.yaml). Every component is one
+ * The CI stack of a managed VPS (`starci vps up`, infra/vps/ci/components.yaml, contexts/machine/server.md). Every component is one
  * entry and one toggle. The plan assembles the stack file and the config files of exactly the components that run, names every config and
  * secret by its content's hash, and prints the memory budget of what runs. Nothing here reaches a server; a secret's value reaches it only on
  * the step's stdin (ssh.ts), never in the plan. The monitoring is no stack of this kind: its centre is the Helm chart charts/monitor and a
@@ -332,6 +332,6 @@ export const ciUpPlan = (policy: VpsPolicy, target: CiTarget, render: CiRender, 
     }
 }
 
-/** The images of the selected components, pinned by contexts/package/stack/pins.yaml. */
+/** The images of the selected components, pinned by cli/data/pins.yaml. */
 export const ciImages = (components: Readonly<Record<string, CiComponent>>, selected: readonly string[], infraDir: string): Record<string, string> =>
     resolveImages(Object.fromEntries(selected.map((name) => [name, componentOf(components, name).image])), infraDir)

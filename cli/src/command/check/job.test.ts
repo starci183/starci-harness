@@ -1,4 +1,4 @@
-// The jobs of CI as parts of the harness gate (command/check/job.ts, contexts/lane/cache/trust.yaml): each runs in a checkout of its own and leaves the records of what it judged; the release
+// The jobs of CI as parts of the harness gate (command/check/job.ts, contexts/work/lane.md): each runs in a checkout of its own and leaves the records of what it judged; the release
 // check takes the records of them all, runs nothing they prove, and still judges what no job did. Through the real plan, keys, records and gate loop, with a runner that keeps what ran.
 import assert from "node:assert/strict"
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"

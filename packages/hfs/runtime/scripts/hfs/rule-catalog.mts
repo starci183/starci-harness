@@ -9,7 +9,7 @@ import { isPlainObject } from '../../engine/plain-object.mjs';
 import { SEMVER } from './manifest-shape.mjs';
 import { fail } from './slot-errors.mjs';
 
-/** The bundle the build of @starci/hfs writes from contexts/hfs (scripts/bundle-catalog.mts). */
+/** The bundle the build of @starci/hfs writes from packages/hfs/catalog (scripts/bundle-catalog.mts). */
 const HFS_RULES_FILE = 'knowledge/hfs/rules.json';
 const ENFORCER_FAMILIES = Object.freeze(['eslint-be', 'eslint-fe', 'grammar-lint', 'eslint-grammar', 'stylelint', 'machine', 'hfs', 'work-validate', 'sonar', 'runtime']);
 const FINDING_CODE = /^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$/;
@@ -112,7 +112,7 @@ function checkRule(rule: Parsed, index: Parsed, catalog: Parsed, codeOwner: Pars
   checkRuleEnforcers(rule, label, bad);
 }
 
-/** Shape and semantic problems of a parsed contexts/hfs/rule, in the words of modules/schemas/hfs-rules.schema.yaml. */
+/** Shape and semantic problems of a parsed packages/hfs/catalog/rule, in the words of modules/schemas/hfs-rules.schema.yaml. */
 function ruleCatalogProblems(catalog: Parsed): string[] {
   const bad: string[] = [];
   if (!isPlainObject(catalog)) return ['the rule catalog is not a map'];
@@ -134,7 +134,7 @@ export interface CatalogEnforcer {
   planned: boolean;
 }
 
-/** One rule of contexts/hfs/rule, as loadRuleCatalog returns it (frozen). */
+/** One rule of packages/hfs/catalog/rule, as loadRuleCatalog returns it (frozen). */
 export interface CatalogRule {
   id: string;
   topic: string;
@@ -174,7 +174,7 @@ export interface RuleCatalog {
 
 /**
  * The parsed and validated HFS rule catalog. `text` (or `file`, or `root`) selects the source; the default is the runtime's
- * own contexts/hfs/rule. A catalog that breaks its shape or a semantic rule is refused whole (HFS_RULES_INVALID), and
+ * own packages/hfs/catalog/rule. A catalog that breaks its shape or a semantic rule is refused whole (HFS_RULES_INVALID), and
  * so is one whose major differs from the slot manifest passed as `manifest` (HFS_MANIFEST_MAJOR_MISMATCH).
  * Answers: rule(id), byCode(code), forEnforcer(kind, id), planned() and unbuilt().
  */

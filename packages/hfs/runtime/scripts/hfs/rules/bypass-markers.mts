@@ -11,7 +11,7 @@
 // The tree is read as it stands, by the library of the runtime's own loosening check (scripts/lib/loosening-state.mts, knowledge/hfs/design-truths.yaml);
 // `starci app check --staged` reads the staged bypass markers with the same table (scripts/lib/bypass-markers.mts). The ignore and
 // exclude lists of a managed config are the managed-file drift's (HFS_MANAGED_FILE_DRIFT).
-// One marker reaches one rule (contexts/lane/lint/one-check.yaml): a suppression comment and a skipped or focused test in a TypeScript source
+// One marker reaches one rule (contexts/work/lane.md): a suppression comment and a skipped or focused test in a TypeScript source
 // file are the canon lint's (`inline-suppression` no-inline-suppression / no-inline-lint-config, `be-spec-quality` spec-no-skip); a rule switched off in a managed eslint or stylelint
 // config is the managed-file drift's (`rule-off-without-replacement`); a strictness option of a side's tsconfig.json is `ts-strict`'s; a lint-suppression file is `lint-suppression-file`'s.
 import fs from 'node:fs';
@@ -66,7 +66,7 @@ const markerReadsText = (file: string): boolean => !file.endsWith('.json') || by
 export const bypassReadsContent = (file: string): boolean => markerReadsText(file) || isJudged(file, readTruths(designTruths()));
 
 const markerFindings = ({ repoRoot, files }: { repoRoot: string; files: string[] }) => {
-  // The jobs of the managed ci.yml the gate declaration idles are its render (contexts/lane/lint/gate-off.yaml), not a bypass.
+  // The jobs of the managed ci.yml the gate declaration idles are its render (contexts/work/lane.md), not a bypass.
   // Read only when the managed ci.yml is judged: its per-file record depends on the declaration (perFileRules deps), every other file on itself alone.
   const idle = files.includes(MANAGED_CI) ? idleJobs(declaredGatesOff(repoRoot)) : new Set<string>();
   return files.flatMap((file: string) => {

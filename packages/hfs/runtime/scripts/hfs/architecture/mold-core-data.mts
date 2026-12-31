@@ -9,7 +9,7 @@ import { hasAnyFlag } from '../../lib/ts-ast.mjs';
 
 /**
  * The molds of the persistence door: who may hold an `EntityManager` or a connection (`be-unnamed-data-access`, `be-transport-shape`), the one injector per database
- * (`be-connection-duplicate`), what an entity declares (`be-entity-extends-base` and contexts/code/be/persistence/entity.yaml).
+ * (`be-connection-duplicate`), what an entity declares (`be-entity-extends-base` and contexts/code/data.md).
  */
 const INFRA_TYPES: ReadonlySet<string> = new Set(['EntityManager', 'DataSource', 'QueryRunner']);
 const CONNECTION_TYPES: ReadonlySet<string> = new Set(['DataSource', 'QueryRunner']);
@@ -371,8 +371,8 @@ const entityExtendsBase: Mold = {
       });
       const keys = new Set(timestamps.map((entry) => entry.column)).size === Object.keys(TIMESTAMPS).length ? properties.filter((member) => isGeneratedUuid(file, member)) : [];
       const base = keys.length > 0 ? 'UuidAbstractEntity' : 'AbstractEntity';
-      for (const { member, column } of timestamps) file.report(member, `\`${entity}\` maps \`${column}\` itself. Columns every table shares are inherited, never repeated (contexts/code/be/persistence/base-entity.yaml): extend \`${base}\` imported from \`${DATABASE_MODULE}\` and drop this property. A table whose timestamps the application sets, or that lacks one of them, extends nothing and maps its own with a plain \`@Column\`; one that has only one of them, set by the database, maps it with \`@Column({ ..., insert: false, update: false })\`.`);
-      for (const member of keys) file.report(member, `\`${entity}\` maps the generated uuid \`id\` beside \`created_at\` and \`updated_at\` itself. Columns every table shares are inherited, never repeated (contexts/code/be/persistence/base-entity.yaml): extend \`UuidAbstractEntity\` imported from \`${DATABASE_MODULE}\` and drop the three properties.`);
+      for (const { member, column } of timestamps) file.report(member, `\`${entity}\` maps \`${column}\` itself. Columns every table shares are inherited, never repeated (contexts/code/data.md): extend \`${base}\` imported from \`${DATABASE_MODULE}\` and drop this property. A table whose timestamps the application sets, or that lacks one of them, extends nothing and maps its own with a plain \`@Column\`; one that has only one of them, set by the database, maps it with \`@Column({ ..., insert: false, update: false })\`.`);
+      for (const member of keys) file.report(member, `\`${entity}\` maps the generated uuid \`id\` beside \`created_at\` and \`updated_at\` itself. Columns every table shares are inherited, never repeated (contexts/code/data.md): extend \`UuidAbstractEntity\` imported from \`${DATABASE_MODULE}\` and drop the three properties.`);
     };
     return { node: (node) => { if (ts.isClassDeclaration(node) || ts.isClassExpression(node)) judgeClass(node); } };
   },

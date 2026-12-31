@@ -1,6 +1,0 @@
-ask: How does an app get the gallery, when somebody asks for one?
-do:
-  - "Declare `local.basePort` in the dev unit of `application-stacks.yaml` if the app has none (the gallery port derives from it)."
-  - "Write `fe/gallery/gallery.config.ts` (`media/gallery/app`); no scaffold writes it."
-  - "Run the app check and write the `fe/gallery/package.json` it shows, which is managed from then on."
-  - "Install once (the dev stack does it too when it comes up) and commit the gallery with its lockfile."

@@ -93,7 +93,7 @@ export const rules: Record<string, Rule.RuleModule> = {
   "fragment-reason-form": fragmentReasonForm,
 }
 
-defineFamilyRules(rules, "contexts/code/fe/ui/compose-grammar.yaml")
+defineFamilyRules(rules, "contexts/ui/screen.md")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(

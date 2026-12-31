@@ -408,7 +408,7 @@ export const noHandBuiltLookalike: Rule.RuleModule = defineRule({
     type: "problem",
     docs: {
       description: "Compose Grammar components (`IconTile`, `Badge`, `Avatar`, `SurfaceCard`, `Tabs`) instead of hand-building lookalikes in TSX or `classNames.ts`.",
-      url: "contexts/code/fe/ui/compose-grammar.yaml",
+      url: "contexts/ui/screen.md",
     },
     schema: [],
     messages: {
@@ -531,7 +531,7 @@ export const rules: Readonly<Record<string, Rule.RuleModule>> = {
   "no-hand-built-lookalike": noHandBuiltLookalike,
 }
 
-defineFamilyRules(rules, "contexts/code/fe/ui/compose-grammar.yaml")
+defineFamilyRules(rules, "contexts/ui/screen.md")
 
 /** Mandatory error-level enforcement. */
 export const recommended: Readonly<Record<string, "error">> = Object.fromEntries(

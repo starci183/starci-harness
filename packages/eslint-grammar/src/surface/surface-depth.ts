@@ -90,7 +90,7 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-raised-surface-in-surface": noRaisedSurfaceInSurface,
 })
 
-defineFamilyRules(rules, "contexts/hfs/rule/fe-ui/fe-raised-surface-in-surface.yaml")
+defineFamilyRules(rules, "packages/hfs/catalog/rule/fe-ui/fe-raised-surface-in-surface.yaml")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

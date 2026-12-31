@@ -1,4 +1,4 @@
-// contexts/lane/cache/invalidated-by.yaml: the reads of a child of the check (cache/read-recorder.mts, cache/recorded-reads.mts). What the preload cannot follow leaves the run
+// contexts/work/lane.md: the reads of a child of the check (cache/read-recorder.mts, cache/recorded-reads.mts). What the preload cannot follow leaves the run
 // without reads, and a mark names a thing whose change moves the key.
 import test from 'node:test';
 import type { TestContext } from 'node:test';

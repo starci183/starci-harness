@@ -114,7 +114,7 @@ test(`${BE_FLOW_FAILURE_SWALLOWED} is one of the codes the app check reports`, (
   assert.ok(ALL_CHECK_CODES.includes(BE_FLOW_FAILURE_SWALLOWED));
 });
 
-test(`${BE_FLOW_FAILURE_SWALLOWED}: accepts a bounded retention of the broker copy and a declared option, and refuses every removeOnFail that deletes (contexts/code/be/resilience/broker-copy.yaml)`, (t) => {
+test(`${BE_FLOW_FAILURE_SWALLOWED}: accepts a bounded retention of the broker copy and a declared option, and refuses every removeOnFail that deletes (contexts/code/be.md)`, (t) => {
   const source = (option: string) => `await queue.add(name, data, { jobId, attempts: 5, removeOnComplete: { age: 3600 }, ${option} })\n`;
   const accepted: Record<string, string> = {
     // The durable failure is the parked row (JobClaims.park, failed_awaiting_fix in PostgreSQL); the broker copy expires, so Redis stays bounded under noeviction.

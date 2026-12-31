@@ -20,7 +20,7 @@ import { inSlot, } from "../lib/scope.ts"
 /** Another i18n stack: a second place that decides which language a reader sees (one the fe-stack catalog forbids by name is fe-stack-import's finding). */
 const OTHER_I18N = /^(?:react-i18next|i18next|next-i18next|react-intl|next-translate|typesafe-i18n|rosetta)(?:\/.*)?$|^@lingui\/.+$/
 
-// -- contexts/code/fe/i18n/stack-owner.yaml --------------------------------------------------------
+// -- contexts/code/fe.md --------------------------------------------------------
 
 /** Exactly one i18n stack: next-intl. */
 export const noSecondI18nStack = defineRule({
@@ -43,7 +43,7 @@ export const noSecondI18nStack = defineRule({
   },
 })
 
-// -- contexts/code/fe/i18n/stack-owner.yaml --------------------------------------------------------
+// -- contexts/code/fe.md --------------------------------------------------------
 
 /** `<html lang>` follows the `[locale]` segment. */
 export const htmlLangFromLocale = defineRule({
@@ -75,7 +75,7 @@ export const htmlLangFromLocale = defineRule({
   },
 })
 
-// -- contexts/code/fe/boundaries/boundary-files.yaml -----------------------------------------------
+// -- contexts/code/fe.md -----------------------------------------------
 
 /** A Suspense boundary shows something while it waits. */
 export const noNullSuspenseFallback = defineRule({
@@ -109,7 +109,7 @@ export const noNullSuspenseFallback = defineRule({
   },
 })
 
-// -- contexts/code/fe/i18n/navigation.yaml ---------------------------------------------------------
+// -- contexts/code/fe.md ---------------------------------------------------------
 
 /** An href that leaves the app: a scheme, a protocol-relative URL, or an in-page anchor. */
 const isExternalHref = (text: string): boolean => /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(text)
@@ -141,7 +141,7 @@ export const noNativeAnchor = defineRule({
   },
 })
 
-// -- contexts/code/fe/i18n/navigation.yaml ---------------------------------------------------------
+// -- contexts/code/fe.md ---------------------------------------------------------
 
 /** The functions whose first argument is a route: the router's methods and the two redirects. */
 const isNavigation = (name: string): boolean =>

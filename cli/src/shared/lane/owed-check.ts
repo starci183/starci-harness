@@ -10,7 +10,7 @@ import type { LandProfileName } from "./land-profile.js"
 import { landedLanesOf } from "./lane-state.js"
 
 /**
- * The full check a landing owes (contexts/lane/land/unchecked.yaml). Either of two switches opens the road: `land.unchecked` of this computer's settings.yaml or `land.unchecked` of
+ * The full check a landing owes (contexts/work/lane.md). Either of two switches opens the road: `land.unchecked` of this computer's settings.yaml or `land.unchecked` of
  * the repository's own tree. The debt and its settlement are trailers of commits on dev, so any clone that holds the history reads them, a runner's
  * too: `Full-check: owed` on a commit that landed before its full check, `Full-check: green <tree>` on the first landing whose own full gate judged a tree that holds it.
  */
@@ -78,7 +78,7 @@ export const trainStop = async (root: string, commit: string, git: Git): Promise
 }
 
 /** Where a repository keeps its switch: an app beside what it declares, the harness beside the data of its lanes. */
-export const SWITCH_FILES: Readonly<Record<LandProfileName, string>> = { app: ".starcistacks/application-stacks.yaml", harness: "contexts/lane/data/unchecked.yaml" }
+export const SWITCH_FILES: Readonly<Record<LandProfileName, string>> = { app: ".starcistacks/application-stacks.yaml", harness: "cli/data/unchecked.yaml" }
 
 const switchSchema = z.object({ land: z.object({ unchecked: z.boolean() }).optional() })
 

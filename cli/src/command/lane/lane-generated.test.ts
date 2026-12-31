@@ -48,10 +48,10 @@ const lane = (): string => {
     put(root, "hfs.json", '{ "kind": "runtime" }')
     put(root, "packages/.gitkeep", "")
     putHfs(root, { rules: "enforcerKinds:\n  hfs: a check of the hfs CLI\nrules: []\n" })
-    mkdirSync(join(root, "contexts/code/be"), { recursive: true })
-    put(root, "contexts/code/be/.gitkeep", "")
-    put(root, "contexts/code/fe/.gitkeep", "")
-    put(root, "contexts/index/main.md", "stale\n")
+    mkdirSync(join(root, "contexts/code/be.md"), { recursive: true })
+    put(root, "contexts/code/be.md", "")
+    put(root, "contexts/code/fe.md", "")
+    put(root, "AGENTS.md", "stale\n")
     git(root, "init", "-q")
     // commitGenerated commits with the repository's own identity, as a lane worktree has one; a CI runner has no global identity, so the fixture sets a local one.
     git(root, "config", "user.name", "t")
@@ -64,19 +64,19 @@ const lane = (): string => {
 void test("a lane's gate regenerates the stale generated files and commits only them with the lane", async () => {
     const root = lane()
     try {
-        put(root, "contexts/harness/extra.md", "# Extra\n\nA page the lane added.\n")
+        put(root, "CONTRIBUTING.md", "# Extra\n\nA page the lane added.\n")
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", "lane: a docs change")
         put(root, "notes.txt", "not generated, not committed")
         const done = await commitGenerated(root, undefined, sameCli)
-        assert.ok(done.files.includes("contexts/index/main.md"), "the stale page is regenerated")
+        assert.ok(done.files.includes("AGENTS.md"), "the stale page is regenerated")
         assert.ok(!done.files.includes("notes.txt"))
         assert.equal(git(root, "log", "-1", "--format=%s"), GENERATED_COMMIT_MESSAGE)
         assert.equal(git(root, "log", "-1", "--format=%H"), done.sha)
         const committed = git(root, "show", "--name-only", "--format=", "HEAD").split("\n").sort((left, right) => left.localeCompare(right))
         assert.deepEqual(committed, [...done.files].sort((left, right) => left.localeCompare(right)))
         assert.equal(git(root, "status", "--porcelain"), "?? notes.txt", "only the unrelated file stays outside the commit")
-        assert.ok(git(root, "show", "HEAD:contexts/index/main.md").startsWith("#"), "the committed page is the generated one")
+        assert.ok(git(root, "show", "HEAD:AGENTS.md").startsWith("#"), "the committed page is the generated one")
     } finally {
         rmSync(root, { recursive: true, force: true })
     }
@@ -104,7 +104,7 @@ void test("a lane that changes the generator is written by its own CLI, the one 
             if (step.kind === "build") {
                 put(tree, "cli/dist/main.js", `import { writeFileSync } from "node:fs"
 import { join } from "node:path"
-const file = join(process.cwd(), "contexts/index/main.md")
+const file = join(process.cwd(), "AGENTS.md")
 writeFileSync(file, "the lane's generator\\n")
 console.log(JSON.stringify({ data: { files: [{ file }] } }))
 `)
@@ -113,8 +113,8 @@ console.log(JSON.stringify({ data: { files: [{ file }] } }))
         }
         const done = await commitGenerated(root, undefined, ownCli)
         assert.deepEqual(built, ["install cli", "build cli"], "the lane's CLI is built from its tree first")
-        assert.deepEqual(done.files, ["contexts/index/main.md"])
-        assert.equal(git(root, "show", "HEAD:contexts/index/main.md"), "the lane's generator")
+        assert.deepEqual(done.files, ["AGENTS.md"])
+        assert.equal(git(root, "show", "HEAD:AGENTS.md"), "the lane's generator")
     } finally {
         rmSync(root, { recursive: true, force: true })
     }

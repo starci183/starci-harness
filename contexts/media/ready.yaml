@@ -1,7 +1,0 @@
-ask: When may a finished picture or video be used?
-do:
-  - "Open it at full size, a video from its first second to its last, and look for what it must not show; for a drawn picture that is its negative list (`media/brand/look`)."
-  - "Check that every name, number and claim in it is true and may be public."
-  - "Show it to whoever asked for it. It is used on their yes, never on yours; until then it is a draft that nothing in the app shows, and the report says where it lies and whose yes is missing."
-held: [review]
-see: [media/ui-change/order]

@@ -1,5 +1,5 @@
-// What a shape record may say beside its parts and shapes (contexts/media/shape/record.yaml): the thinking written before the code, what every record says of it (what it is
-// for, what draws each part and why), and the one look at it (contexts/media/shape/review.yaml) with the command that hands it out. Nothing compares a record with its code.
+// What a shape record may say beside its parts and shapes (contexts/app/brand.md): the thinking written before the code, what every record says of it (what it is
+// for, what draws each part and why), and the one look at it (contexts/app/brand.md) with the command that hands it out. Nothing compares a record with its code.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -145,7 +145,7 @@ test('a record written before its code is held to the same', () => {
 
 test('the review is one flat block: who looked, when, the shapes seen and what was found', () => {
   assert.equal(problems(reviewed('seen: [main], findings: []')), '');
-  assert.equal(problems(reviewed('seen: [main], findings: [{shape: main, says: x, fix: y, root: sample, law: contexts/ui/think/x.yaml, verdict: open}], ask: Which of the two?')), '');
+  assert.equal(problems(reviewed('seen: [main], findings: [{shape: main, says: x, fix: y, root: sample, law: contexts/ui/screen.md, verdict: open}], ask: Which of the two?')), '');
   for (const [more, said] of [
     ['seen: [main]', /review needs findings/u], ['findings: []', /review needs seen/u], ['seen: [main], findings: [], rounds: []', /review has an unknown key `rounds`/u],
     ['seen: [main], findings: [], builder: a', /unknown key `builder`/u], ['seen: [main], findings: [{shape: main, verdict: open}]', /review\.findings\[0\] needs says/u],

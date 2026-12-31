@@ -3,7 +3,7 @@ import { REDIS_ARGS } from "../naming"
 import type { ServiceDefinition } from "./definition"
 
 /**
- * Redis: one shared server per image; each namespace leases one DB index (0..15) from the registry. It keeps the append-only file a deployment keeps (`contexts/code/be/queues/redis.yaml`):
+ * Redis: one shared server per image; each namespace leases one DB index (0..15) from the registry. It keeps the append-only file a deployment keeps (`contexts/code/jobs.md`):
  * the queue relay waits for that file before it marks a row sent.
  */
 export const redisService: ServiceDefinition<RunRedis> = {

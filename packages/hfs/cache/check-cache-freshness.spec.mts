@@ -1,4 +1,4 @@
-// Spec: every push carries the warm cache a real run on its tree writes (`starci app check --env prod`, the managed pre-push hook; contexts/lane/app-check/before-push.yaml).
+// Spec: every push carries the warm cache a real run on its tree writes (`starci app check --env prod`, the managed pre-push hook; contexts/work/lane.md).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

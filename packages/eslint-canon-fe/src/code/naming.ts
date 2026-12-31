@@ -1,5 +1,5 @@
 /**
- * The rules that hold `contexts/code/fe/naming/` and `contexts/code/shared/naming/`.
+ * The rules that hold `contexts/code/fe.md` and `contexts/code/be.md`.
  *
  * Two spellings, both of which work, which is exactly why they are rules: nothing corrects the
  * second one, so a file written on a Tuesday reads differently from its neighbour and every diff
@@ -35,7 +35,7 @@ const overloadNameOf = (statement: TSESTree.ProgramStatement): string | null => 
 const isAssertsPredicate = (node: TSESTree.FunctionDeclaration): boolean =>
   node.returnType?.typeAnnotation.type === "TSTypePredicate" && node.returnType.typeAnnotation.asserts === true
 
-// -- contexts/code/shared/naming/arrow-functions.yaml ----------------------------------------------
+// -- contexts/code/be.md ----------------------------------------------
 
 /** A module-level function is an arrow const, so nothing exists before the line that declares it. */
 export const preferArrowExport = defineRule({
@@ -72,7 +72,7 @@ export const preferArrowExport = defineRule({
   },
 })
 
-// -- contexts/code/fe/naming/contract-parts.yaml ---------------------------------------------------
+// -- contexts/code/fe.md ---------------------------------------------------
 
 /** Something a reader triggers is named `onX`, so the name survives being passed. */
 export const handlerOnPrefix = defineRule({

@@ -5,7 +5,7 @@ import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 
 /**
- * One capability, one owner (contexts/lane/lint/one-owner.yaml): the `data` of contexts/harness/capabilities.yaml names each capability of
+ * One capability, one owner (contexts/work/lane.md): the `data` of cli/data/capabilities.yaml names each capability of
  * the harness, the module that owns it and the text that marks an implementation of it. A file outside the owners that holds a mark
  * reimplements the capability instead of calling its owner; a `known` entry is a reimplementation still to be folded into its owner, and the
  * list only shrinks.
@@ -70,10 +70,10 @@ export const capabilityGaps = (root: string, registryFile: string): CapabilityGa
         for (const file of [...holding].sort((a, b) => a.localeCompare(b))) {
             if (capability.owners.includes(file) || file in known) continue
             const owner = capability.owners.length > 0 ? `call its owner (${capability.owners.join(", ")})` : "run it through its owner verb"
-            gaps.push({ kind: "capability-reimplemented", subject: file, detail: `${file} implements ${capability.id} (${capability.summary}) itself: ${owner} instead (contexts/harness/capabilities.yaml)` })
+            gaps.push({ kind: "capability-reimplemented", subject: file, detail: `${file} implements ${capability.id} (${capability.summary}) itself: ${owner} instead (cli/data/capabilities.yaml)` })
         }
         for (const file of Object.keys(known).sort((a, b) => a.localeCompare(b))) {
-            if (!holding.has(file)) gaps.push({ kind: "capability-known-stale", subject: file, detail: `${file} is listed as a known reimplementation of ${capability.id} and no longer holds its mark: delete the entry from contexts/harness/capabilities.yaml` })
+            if (!holding.has(file)) gaps.push({ kind: "capability-known-stale", subject: file, detail: `${file} is listed as a known reimplementation of ${capability.id} and no longer holds its mark: delete the entry from cli/data/capabilities.yaml` })
         }
     }
     return gaps

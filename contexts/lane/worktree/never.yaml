@@ -1,8 +1,0 @@
-ask: "What does a lane never do?"
-answer: >-
-  It never uses `--no-verify` or redirects the hooks itself (the one exception is the owner's: the landing verbs start no hook for a landing
-  before its full check, `lane/land/unchecked`), never force-pushes, never pushes to `dev` or `main` by hand, and never adds an exception to a harness rule: that is
-  the owner's, so it stops and reports. It never turns on the switches of a landing before its full check. It never touches the shared stack,
-  except as `lane/stack/may-touch` allows.
-held: [the scan for loosening, review]
-see: [lane/land/unchecked]

@@ -1,6 +1,6 @@
 // proves: HFS_APP_GALLERY_SCREEN_INVALID
 // proves: HFS_APP_GALLERY_REGION_LOST
-// Schema 2 of screen.yaml (runtime/scripts/hfs/screen-yaml.mts; contexts/media/screen-record/places.yaml, contexts/ui/structure/fold/part-place.yaml): every region of a page has a place
+// Schema 2 of screen.yaml (runtime/scripts/hfs/screen-yaml.mts; contexts/app/brand.md, contexts/ui/screen.md): every region of a page has a place
 // with its reason, and a region the base version had is never dropped in silence (rules/gallery-coupling.mts). Schema 1 stays valid as it stands.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';

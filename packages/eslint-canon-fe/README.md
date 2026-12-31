@@ -1,7 +1,7 @@
 # @starci/eslint-canon-fe
 
 Universal front-end laws for TypeScript and Next.js applications, classified by
-`contexts/code/fe/ownership/placement.yaml` (the StarCi runtime's `contexts/code/fe/ownership/placement.yaml`).
+`contexts/code/fe.md` (the StarCi runtime's `contexts/code/fe.md`).
 The canon owns composition, data and effect boundaries, translations, accessibility, source
 structure, typed contracts, token discipline and check integrity across Grammar families.
 
@@ -71,14 +71,14 @@ canonical page renderer. Only those exact input members may take `children`; ord
 renderers and shape records containing rendered trees remain refused. The selected canonical Grammar catalog owns
 semantic renderer bindings; universal code carries no concrete renderer spelling.
 
-The [explicit exported surface](../../contexts/code/shared/typing/export-types.yaml) (`explicit-export-surface`) is `explicit-export-surface`
+The [explicit exported surface](../../contexts/code/be.md) (`explicit-export-surface`) is `explicit-export-surface`
 (`HFS_EXPLICIT_EXPORT_SURFACE`): an exported function's return type, an exported variable's type and a parameter's type are
 written where they are exported, never inferred from a body or from other files; a component that returns only JSX, `null` or
 `undefined` is explicit. It reports each export TypeScript's isolated declaration emit cannot write, at the offending span, and says
 which annotation to add. It reads the classifier the lint result cache reads (`declarationSurface`, the bundled
 `runtime/scripts/lib/declaration-surface.mjs`), so it reports exactly the files the cache counts as open.
 
-[Imports first](../../contexts/code/shared/imports/imports-first.yaml) (`imports-first`) is `imports-first` (`HFS_IMPORTS_FIRST`): every import
+[Imports first](../../contexts/code/be.md) (`imports-first`) is `imports-first` (`HFS_IMPORTS_FIRST`): every import
 of a module comes before its other statements, after the directive prologue only; its fix moves the imports up and never moves
 another statement.
 

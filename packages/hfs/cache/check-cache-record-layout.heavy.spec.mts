@@ -1,4 +1,4 @@
-// contexts/lane/cache/install-layout.yaml: what a run leaves in its record follows from the commit and the lockfile. How npm laid the packages out below the root, what a tool keeps
+// contexts/work/lane.md: what a run leaves in its record follows from the commit and the lockfile. How npm laid the packages out below the root, what a tool keeps
 // in an emptied `node_modules`, a build that ran before and the platform change no byte of it; a package that really changed or appeared moves the key.
 import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';

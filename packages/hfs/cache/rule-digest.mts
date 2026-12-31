@@ -1,4 +1,4 @@
-// rule-digest.mts - what each lint rule of a side is made of, as one digest per rule, read from the JavaScript that is INSTALLED (contexts/lane/cache/invalidated-by.yaml).
+// rule-digest.mts - what each lint rule of a side is made of, as one digest per rule, read from the JavaScript that is INSTALLED (contexts/work/lane.md).
 //
 // A raised lint canon, Grammar lint or @starci/hfs changes a few rules out of hundreds. The lint family keeps the table of the run that judged a file and judges
 // the file again only for the rules whose digest moved. The table is made at run time, because no package can know at its build which others lie beside it.

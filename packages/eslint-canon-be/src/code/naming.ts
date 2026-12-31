@@ -1,5 +1,5 @@
 /**
- * The rules that hold `contexts/code/be/naming/`.
+ * The rules that hold `contexts/code/be.md`.
  *
  * Three rules, which are the parts of naming a parser can actually judge: whether a name encodes a
  * schema VERSION, whether an exported function is a bare verb, and whether a `.module.ts` file's
@@ -95,7 +95,7 @@ export const preferArrowExport: RuleModule = {
   },
 }
 
-// -- contexts/code/be/naming/method.yaml -----------------------------------------------------------
+// -- contexts/code/be.md -----------------------------------------------------------
 
 /** A name says what a thing is, never which schema generation it was built for. */
 export const noVersionInName: RuleModule = {
@@ -133,7 +133,7 @@ export const noVersionInName: RuleModule = {
   },
 }
 
-// -- contexts/code/shared/naming/named-exports.yaml ------------------------------------------------
+// -- contexts/code/be.md ------------------------------------------------
 
 // -- no-default-export -------------------------------------------------------------------------------------------
 

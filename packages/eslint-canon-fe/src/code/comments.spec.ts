@@ -21,7 +21,7 @@ test("every rule this law declares is exported under its published name", () => 
   }
 })
 
-test("contexts/code/shared/comment/export-docblock.yaml: an export opens with a documentation block", () => {
+test("contexts/code/be.md: an export opens with a documentation block", () => {
   assert.doesNotThrow(() => {
   tester.run("require-export-jsdoc", requireExportJsdoc, {
     valid: [
@@ -43,7 +43,7 @@ test("contexts/code/shared/comment/export-docblock.yaml: an export opens with a 
   })
 })
 
-test("contexts/code/shared/comment/english-source.yaml: no emoji in source", () => {
+test("contexts/code/be.md: no emoji in source", () => {
   assert.doesNotThrow(() => {
   tester.run("no-emoji-in-source", noEmojiInSource, {
     valid: [
@@ -67,7 +67,7 @@ const VI_NFC = "h\u1ea1n cu\u1ed1i \u0111\u00e3 qua"
 /** The same text decomposed (NFD): base letters followed by combining marks. */
 const VI_NFD = VI_NFC.normalize("NFD")
 
-test("contexts/code/shared/comment/english-source.yaml: no Vietnamese anywhere in source, specs and test titles included", () => {
+test("contexts/code/be.md: no Vietnamese anywhere in source, specs and test titles included", () => {
   assert.notEqual(VI_NFC, VI_NFD)
   tester.run("no-vietnamese-in-source", noVietnameseInSource, {
     valid: [

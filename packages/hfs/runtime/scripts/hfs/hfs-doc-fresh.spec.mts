@@ -99,12 +99,12 @@ test(`HFS_DOC_PATH_MISSING@current paths, relative links, directories, URLs and 
 });
 
 test(`HFS_DOC_PATH_MISSING@a harness truth is no path of an app; a link to one, and a repository with contexts/ of its own, are still judged`, (t) => {
-  const text = 'The verbs (`contexts/project/dev-stack/dev-verbs.yaml`, contexts/media/gallery/app.yaml), a truth in contexts/ (or in contexts/media/).';
+  const text = 'The verbs (`contexts/app/stack.md`, contexts/app/brand.md), a truth in contexts/ (or in contexts/app/brand.md).';
   assert.deepEqual(docFreshFindings(fixture(t, { ...manifests, 'README.md': text })), []);
-  const linked = docFreshFindings(fixture(t, { ...manifests, 'README.md': '[verbs](contexts/project/dev-stack/dev-verbs.yaml)' }));
+  const linked = docFreshFindings(fixture(t, { ...manifests, 'README.md': '[verbs](contexts/app/stack.md)' }));
   assert.deepEqual(linked.map((finding) => finding.code), ['HFS_DOC_PATH_MISSING']);
-  const own = docFreshFindings(fixture(t, { ...manifests, 'contexts/media/gallery/app.yaml': 'ask: x', 'README.md': text }));
-  assert.deepEqual(own.map((finding) => finding.reference), ['contexts/project/dev-stack/dev-verbs.yaml']);
+  const own = docFreshFindings(fixture(t, { ...manifests, 'contexts/app/brand.md': 'ask: x', 'README.md': text }));
+  assert.deepEqual(own.map((finding) => finding.reference), ['contexts/app/stack.md']);
 });
 
 test(`HFS_DOC_PATH_MISSING@a path in running text ends before its bracket, quote, comma or full stop; brackets of its own stay`, (t) => {
@@ -195,13 +195,13 @@ test(`HFS_DOC_RULE_UNKNOWN@nonexistent rule references fail`, (t) => {
 });
 
 test('HFS_DOC_RULE_UNKNOWN checks the topic and name only in rule paths', (t) => {
-  const context = fixture(t, { ...manifests, 'README.md': 'absent-rule, hfs/rule/repo/absent-rule and contexts/hfs/rule/fe/plaintext-secret.yaml.' });
+  const context = fixture(t, { ...manifests, 'README.md': 'absent-rule, hfs/rule/repo/absent-rule and packages/hfs/catalog/rule/fe/plaintext-secret.yaml.' });
   const hits = docFreshFindings(context).filter((finding) => finding.code === 'HFS_DOC_RULE_UNKNOWN');
-  assert.deepEqual(hits.map((hit) => hit.reference), ['hfs/rule/repo/absent-rule', 'contexts/hfs/rule/fe/plaintext-secret.yaml']);
+  assert.deepEqual(hits.map((hit) => hit.reference), ['hfs/rule/repo/absent-rule', 'packages/hfs/catalog/rule/fe/plaintext-secret.yaml']);
 });
 
 test(`HFS_DOC_RULE_UNKNOWN@current catalog rule ids resolve`, (t) => {
-  const context = fixture(t, { ...manifests, 'README.md': 'Follow `hfs/rule/repo/plaintext-secret` and `contexts/hfs/rule/fe/fe-server-action-forbidden.yaml`.' });
+  const context = fixture(t, { ...manifests, 'README.md': 'Follow `hfs/rule/repo/plaintext-secret` and `packages/hfs/catalog/rule/fe/fe-server-action-forbidden.yaml`.' });
   assert.deepEqual(docFreshFindings(context).filter((finding) => finding.code === 'HFS_DOC_RULE_UNKNOWN'), []);
 });
 

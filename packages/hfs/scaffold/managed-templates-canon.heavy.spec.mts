@@ -62,7 +62,7 @@ const addTable = (root: string) => {
   addKind({ repoRoot: root, noun: 'table', name: 'widgets' });
 };
 
-/** How the app says people sign up (hfs.json sides.be.signUp), and for a direct one what its author writes (contexts/code/be/api-auth/sign-up-direct.yaml): the service of the sign-up in place of the mail's. */
+/** How the app says people sign up (hfs.json sides.be.signUp), and for a direct one what its author writes (contexts/code/be.md): the service of the sign-up in place of the mail's. */
 const declareSignUp = (root: string, signUp: string) => {
   const file = path.join(root, 'hfs.json');
   const hfs = JSON.parse(fs.readFileSync(file, 'utf8'));

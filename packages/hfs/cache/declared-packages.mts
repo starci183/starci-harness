@@ -1,4 +1,4 @@
-// declared-packages.mts - what the installed packages say to the types of a side (contexts/lane/cache/edit-reach.yaml).
+// declared-packages.mts - what the installed packages say to the types of a side (contexts/work/lane.md).
 //
 // A typed rule reads the declarations behind an import and never the JavaScript or the styles of a package. So an import stands here by the declaration files it
 // leads to: the file the compiler resolves it to and every file that one names, however far, through this package and others, found by the compiler's own resolver.

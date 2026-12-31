@@ -18,7 +18,7 @@ import { checkRepo } from '../runtime/scripts/hfs/check.mjs';
 import { specPins } from '../test/helpers/spec-pins.mjs';
 
 const HARNESS = { version: '1.1.0-alpha.3' };
-// HFS_DOC_ too: a runbook the starter writes cites only what the app holds (`doc-path-missing`: a harness path like contexts/machine/monitoring/owner.yaml is missing in the app).
+// HFS_DOC_ too: a runbook the starter writes cites only what the app holds (`doc-path-missing`: a harness path like contexts/machine/server.md is missing in the app).
 const JUDGED = /^(?:STACKS_|HFS_DOCKER_|HFS_DOC_)/u;
 
 const lockedOk = (root: string): LockResult => {

@@ -10,7 +10,7 @@ import { aliasTarget, isRelativeSpecifier, resolveRelative, type Mold, type Mold
 const CODE = 'BE_PUBLIC_SURFACE';
 /** The tiers whose files belong to an owner with a root `index.ts`. */
 const OWNER_TIERS: ReadonlySet<string> = new Set(['feature', 'domain', 'platform', 'integrations']);
-/** The entity list of a capability: `<owner>/persistence/entities/index.ts` (contexts/code/be/persistence/registry.yaml). */
+/** The entity list of a capability: `<owner>/persistence/entities/index.ts` (contexts/code/data.md). */
 const ENTITY_LIST = /(?:^|\/)persistence\/entities\/index\.ts$/;
 
 /** The owner directory a file belongs to; a slot whose root is the file itself owns nothing. */

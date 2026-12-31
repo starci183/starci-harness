@@ -6,7 +6,7 @@ import { configuredLanesRoot, takeLiveLock } from "../config/lanes.js"
 import type { DevCiVerdict } from "../check/ci.js"
 
 /**
- * The state of a machine's lanes folder (contexts/lane/land/landing.yaml): the dev lock a landing holds while it pushes dev, the
+ * The state of a machine's lanes folder (contexts/work/lane.md): the dev lock a landing holds while it pushes dev, the
  * status a landed lane leaves, the slots. Every file lives in one lanes folder shared by the lanes of a machine.
  */
 

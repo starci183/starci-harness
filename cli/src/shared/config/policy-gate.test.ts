@@ -62,7 +62,7 @@ void test("a quality.yaml that sets gate.errorLimit is refused with a message th
     }
 })
 
-/** A committed git repository at `root` holding a copy of the runtime checks under `contexts/lane/data/`. */
+/** A committed git repository at `root` holding a copy of the runtime checks under `cli/data/`. */
 const repositoryWithChecks = (root: string): void => {
     cpSync(locateLaneData(), join(root, "contexts", "lane", "data"), { recursive: true })
     assert.equal(captureGitSync(["init", "-q", "-b", "dev", root], root).exitCode, 0)

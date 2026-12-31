@@ -1,4 +1,4 @@
-// ledger-move.mts - the rows of the one ledger every database shared before an app named its databases (contexts/code/be/database/adopt.yaml, `db-databases-missing`), claimed per database.
+// ledger-move.mts - the rows of the one ledger every database shared before an app named its databases (contexts/code/data.md, `db-databases-missing`), claimed per database.
 // Before `db-databases-missing` `starci app db migrate` recorded every migration of an app in ONE table, supabase_migrations.schema_migrations (LEGACY_LEDGER), from the
 // flat folder db/migrations/. `db-databases-missing` moved each migration into its database's folder (db/migrations/<name>/) and gives each database its own ledger
 // (starci_migrations."<name>"), so a database migrated before the move holds its history in the legacy table and an empty ledger of its own: migrate

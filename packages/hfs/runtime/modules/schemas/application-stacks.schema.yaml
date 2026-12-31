@@ -43,7 +43,7 @@ properties:
                 additionalProperties: {type: integer, minimum: 1}
   sides:
     description: >-
-      The sides of the project (contexts/project/shape/project.yaml), each true or false; they equal the sides hfs.json declares, and no
+      The sides of the project (contexts/app/stack.md), each true or false; they equal the sides hfs.json declares, and no
       component runs an app of a side the project lacks (`side-undeclared`, STACKS_SIDES_DRIFT, STACKS_COMPONENT_SIDE).
     type: object
     additionalProperties: false
@@ -54,7 +54,7 @@ properties:
       packages: {type: boolean}
   data:
     description: >-
-      The project's data declaration (contexts/project/data/data-block.yaml, contexts/project/data/store-adapters.yaml): the stores that must be kept (each
+      The project's data declaration (contexts/code/data.md, contexts/code/data.md): the stores that must be kept (each
       with its adapter), the components rebuilt from a store (derived), and the data sets, each a seed-standard or a seed-backup with its
       destinations (`data-store-invalid` data-stores, `data-set-invalid` data-sets). Absent when the project has no stateful component.
     type: object
@@ -207,7 +207,7 @@ properties:
     description: >-
       The stacks of the app: what runs (control, self-hosted, saas, app), each declared once with what it runs. A stack may run in some environments
       only (a dev-only self-hosted, a control in dev, staging and prod): each environments entry names one (environment, stack) pair. A folder
-      .starcistacks/<env>/<stack>/ holding only .gitkeep is a planned stack and needs no declaration (contexts/project/stacks/home.yaml).
+      .starcistacks/<env>/<stack>/ holding only .gitkeep is a planned stack and needs no declaration (contexts/app/stack.md).
     type: object
     minProperties: 1
     propertyNames: {pattern: '^(?!(?:infra|runtime|secrets|seeds)$)[a-z][a-z0-9-]*$'}
@@ -229,7 +229,7 @@ properties:
   k3ses:
     description: >-
       Optional app-owned k3s guests keyed by the deploy.remote.host of their staging and production units.
-      The harness checks cluster bindings, namespaces and runner placement (contexts/project/stacks/unit-kinds.yaml).
+      The harness checks cluster bindings, namespaces and runner placement (contexts/app/stack.md).
     type: object
     minProperties: 1
     propertyNames: {$ref: '#/$defs/placementName'}
@@ -257,7 +257,7 @@ properties:
       reason: {type: string, minLength: 1}
   tests:
     description: >-
-      The world slots the integration and e2e runs of a back end declare (contexts/code/be/test/slots.yaml): how many spec files of a kind run at
+      The world slots the integration and e2e runs of a back end declare (contexts/code/test.md): how many spec files of a kind run at
       once, each on a data slot of its own. A kind absent runs one file at a time. The test world provisions that many slots, from 1 to 8 (the
       library's slots are the same for every app).
     type: object
@@ -268,7 +268,7 @@ properties:
   ci: {$ref: '#/$defs/ciDeclaration'}
   images:
     description: >-
-      The app's image settings (contexts/release/image/registry.yaml). `registry` says where CI pushes the images and where the deploys pull them from;
+      The app's image settings (contexts/work/release.md). `registry` says where CI pushes the images and where the deploys pull them from;
       absent, ghcr.io as before. `stacks-deploy-config-invalid` judges it (STACKS_IMAGES_REGISTRY_INVALID).
     type: object
     additionalProperties: false
@@ -308,7 +308,7 @@ properties:
     description: >-
       Quality gates this app does not run, on every branch and in every runner (starci app check in both envs, the managed pre-push hook, the release gate and the rendered
       CI): per gate `{ run: off, reason }`, the reason mandatory. Every gate but hfs and secrets (the harness's own rules, never switched off) may be, and only those
-      contexts/lane/data/loosening.yaml optionalGates lists. A gate left out runs; a gate whose reader stays on (test: coverage, codecov, sonar; lint: sonar; coverage: codecov) is refused. An off gate is reported as `off (declared: <reason>)`, never counted as passed. scripts/lib/stack-declaration.mjs
+      cli/data/loosening.yaml optionalGates lists. A gate left out runs; a gate whose reader stays on (test: coverage, codecov, sonar; lint: sonar; coverage: codecov) is refused. An off gate is reported as `off (declared: <reason>)`, never counted as passed. scripts/lib/stack-declaration.mjs
       readGateDeclarations judges it (HFS_GATE_DECLARATION_INVALID); a refused block switches nothing off.
     type: object
     additionalProperties: false
@@ -326,7 +326,7 @@ properties:
       checks: {$ref: '#/$defs/gateOff'}
       deps: {$ref: '#/$defs/gateOff'}
   land:
-    description: 'unchecked: true lets a lane of this repository land on dev before its full check, when the settings of the computer that lands it say the same (contexts/lane/land/unchecked.yaml); main, a tag and a deploy wait until that check ran green. Absent is false.'
+    description: 'unchecked: true lets a lane of this repository land on dev before its full check, when the settings of the computer that lands it say the same (contexts/work/lane.md); main, a tag and a deploy wait until that check ran green. Absent is false.'
     type: object
     additionalProperties: false
     required: [unchecked]
@@ -335,7 +335,7 @@ properties:
   branches:
     description: >-
       Branch profiles: per branch, or per branch pattern (ui/*: a literal first segment, * any characters but /, never release/), the mode of each gate it names (blocking, report: run, print and record but never count, off: not run); a gate left
-      out blocks. Only lint, sonar and codecov may be lowered, only on a branch contexts/lane/data/loosening.yaml branchProfiles allows, and the default branch is
+      out blocks. Only lint, sonar and codecov may be lowered, only on a branch cli/data/loosening.yaml branchProfiles allows, and the default branch is
       never declared, by name or by a pattern that matches it; scripts/lib/stack-declaration.mjs readBranchProfiles judges it (HFS_BRANCH_PROFILE_INVALID) and starci app check, the hooks and
       the rendered CI apply it.
     type: object
@@ -805,7 +805,7 @@ $defs:
     properties:
       short:
         description: >-
-          The unit's short name, the `<env>` of its seed-backup repository `<name>-seed-backup-<env>` (contexts/project/data/copy-repository-name.yaml) and what `{env}` in
+          The unit's short name, the `<env>` of its seed-backup repository `<name>-seed-backup-<env>` (contexts/code/data.md) and what `{env}` in
           a repository template becomes: lowercase kebab, at most 12 characters, unique across the units. Absent, the unit's slug <env>-<stack> is used.
         type: string
         maxLength: 12
@@ -814,7 +814,7 @@ $defs:
       cutover:
         description: >-
           Optional: this environment still runs the previous release and waits for the owner's cutover while the branch already carries the
-          code of the next shape (contexts/project/cutover/cutover-pending.yaml). `starci app check` reports, for this environment alone, the
+          code of the next shape (contexts/app/stack.md). `starci app check` reports, for this environment alone, the
           findings of the codes modules/core/failure-codes.yaml marks `cutoverTolerant` (a sealed member not created yet, a kept old member
           nobody reads, the rendered stack of the old shape) and lists them in its own section; every other finding still blocks. `stack deploy`
           in every form and `stack prepare --execute` refuse the environment (STACK_CUTOVER_PENDING) while the block is present. A past `until`
@@ -837,7 +837,7 @@ $defs:
             items: {type: string, pattern: '^[a-z0-9][a-z0-9._-]*(?:/[A-Za-z_][A-Za-z0-9_]*)?$'}
       runtime:
         description: >-
-          docker-compose (the dev kind), docker-swarm (the VPS delivery), or k3s (a k3s server installed by helm: contexts/release/target/choose.yaml; its deploy block declares kind: k3s
+          docker-compose (the dev kind), docker-swarm (the VPS delivery), or k3s (a k3s server installed by helm: contexts/work/release.md; its deploy block declares kind: k3s
           and k3s, its infra tree is .starcistacks/<env>/<stack>/infra/k3s/ and it declares no composeFiles).
         enum: [docker-compose, docker-swarm, k3s]
       composeFiles:
@@ -859,13 +859,13 @@ $defs:
       deploy: {$ref: '#/$defs/deploy'}
       local:
         description: >-
-          The dev declaration `starci app stack up|down|doctor|prepare|status|logs|verify` runs for a docker-compose environment (contexts/project/dev-stack/dev-verbs.yaml):
+          The dev declaration `starci app stack up|down|doctor|prepare|status|logs|verify` runs for a docker-compose environment (contexts/app/stack.md):
           ports, compose services, the environment's own database role, dev-only custody to generate once, setup and seed commands, native app
           processes, readiness and verification probes. Names, ports and argv lists only, never a value. The authority is scripts/hfs/stack-local-config.mjs; rule `fe-raised-surface-in-surface` judges it.
           `basePort` (a whole port, 1024 to 65436) is the project base port: the native process ports follow the role table of scripts/hfs/stack-base-port.mjs
           (front end base, api base+1, AI gateway base+2, the rest above, all within base..base+99; rule `stacks-base-port-undeclared`).
-          `tunnel` ({name, routes: [{name, host, port}]}) names the machine's locally managed named tunnel and the public hosts it routes to declared ports (a route named `gallery` with port `gallery` publishes the screenshot gallery on its derived port, base + 50: contexts/media/gallery/public-host.yaml); a `services[]` entry of `kind: object-store` (with an optional `console` port) is an S3 store whose S3 port must be routed there, and its processes set `STORAGE_PUBLIC_URL` to that host (contexts/project/ingress/object-store-route.yaml; rule `storage-public-route-console`).
-          A `services[]` entry with `after: migrate` is started and waited for only once the database is migrated (a reader of an object the migrations create, such as a Debezium publication); never the database service (contexts/project/dev-stack/dev-services.yaml).
+          `tunnel` ({name, routes: [{name, host, port}]}) names the machine's locally managed named tunnel and the public hosts it routes to declared ports (a route named `gallery` with port `gallery` publishes the screenshot gallery on its derived port, base + 50: contexts/app/brand.md); a `services[]` entry of `kind: object-store` (with an optional `console` port) is an S3 store whose S3 port must be routed there, and its processes set `STORAGE_PUBLIC_URL` to that host (contexts/app/stack.md; rule `storage-public-route-console`).
+          A `services[]` entry with `after: migrate` is started and waited for only once the database is migrated (a reader of an object the migrations create, such as a Debezium publication); never the database service (contexts/app/stack.md).
           `database.holds` lists the hfs.json databases the unit's database component holds (absent: every declared one): role setup, adopt, migrations and change data capture reach only those, so a unit on plain postgres holds no database that needs an extension it lacks.
           `processes[].database` ({name, urlEnv}) binds a process to one held database: it gets that database's own app-role URL under `urlEnv` (`<urlEnv>_FILE`, or the variable with `database.urlAs: env`) and not `database.urlEnv` (rule `stacks-local-config-invalid`: only databases hfs.json declares, and only one its unit holds).
         type: object
@@ -950,7 +950,7 @@ $defs:
             items: {type: string, minLength: 1}
       monitoring:
         description: >-
-          Optional, docker-swarm only: this environment opts in to the monitoring collector of its server (contexts/machine/monitoring/opt-in.yaml).
+          Optional, docker-swarm only: this environment opts in to the monitoring collector of its server (contexts/machine/server.md).
           Absent, the stack renders exactly as without it. Present, `starci app stack render` puts the scrape labels on each service of
           `metrics` and of a scraped exporter, adds the exporter sidecars, puts the probe labels on the ingress, sets the trace
           endpoint, joins those services to the external monitoring `network`, and with `logs` (default true) labels every service of the
@@ -968,7 +968,7 @@ $defs:
           logPush:
             description: >-
               The services that push their own log lines to the collector through the Winston adapter of platform/logging
-              (contexts/code/be/logging/loki.yaml): the render sets LOKI_URL, LOKI_APP, LOKI_ENV and LOKI_SERVICE on each, joins it to the
+              (contexts/code/be.md): the render sets LOKI_URL, LOKI_APP, LOKI_ENV and LOKI_SERVICE on each, joins it to the
               monitoring network and leaves it out of `logs`, so its lines reach Loki once.
             type: array
             items: {type: string, minLength: 1}
@@ -1020,7 +1020,7 @@ $defs:
               - {type: array, items: {type: string, minLength: 1}}
           alerts:
             description: >-
-              Where the server's Alertmanager sends this environment's alerts (contexts/machine/monitoring/alert-bot.yaml): the app's own
+              Where the server's Alertmanager sends this environment's alerts (contexts/machine/server.md): the app's own
               Telegram bot, never the harness bot. `telegram.member` is the sealed member (sealed like every member of the environment: its server,
               backup and CI recipients) holding ALERTS_TELEGRAM_BOT_TOKEN; `telegram.owner` is the owner's Telegram username, plain config: the
               server's monitor bot learns their chat when they first write to the bot (`starci app alerts` writes both). Absent, the alerts of this environment are held behind a null receiver.
@@ -1039,7 +1039,7 @@ $defs:
                     pattern: '^@?[A-Za-z][A-Za-z0-9_]{4,31}$'
       services:
         description: >-
-          Optional, docker-swarm only: the shared services of the server this environment calls (contexts/machine/shared-services/opt-in.yaml), each deployed
+          Optional, docker-swarm only: the shared services of the server this environment calls (contexts/machine/server.md), each deployed
           once per server by `starci vps up <id> --service <name>`. Absent, the stack renders exactly as without it. Present, `starci app stack
           render` joins each consumer to the service's external network, sets its URL variable, and grants it the sealed key the service's gate checks
           (`<KEY>_FILE`). A key whose member is not sealed yet renders without it and is reported (STACKS_SEALED_MEMBER_PENDING) unless `required: true`.
@@ -1068,7 +1068,7 @@ $defs:
               urlEnv: {description: "The variable the URL is set in (default EMBEDDINGS_BASE_URL).", type: string, pattern: '^[A-Z][A-Z0-9_]*$'}
       hostServices:
         description: >-
-          Optional: the host services this environment needs (the harness's infra/roles.yaml, contexts/machine/host-stack/app-needs.yaml),
+          Optional: the host services this environment needs (the harness's infra/roles.yaml, contexts/machine/server.md),
           judged by the starci CLI against the owner host's own config.yaml (the machines are never in a repository). `starci app check --env prod`
           and `starci app stack deploy` refuse HOST_SERVICE_MISSING when no machine of a need's list hosts the service, HOST_ROLE_MISSING when the
           server the environment lands on lacks the app-host role, and HOST_MACHINE_UNKNOWN when config.yaml does not know it; a host with no
@@ -1509,7 +1509,7 @@ $defs:
       mirrorGhcr: {type: boolean, default: false}
   deployK3s:
     description: >-
-      How a k3s environment is installed (contexts/release/target/k3s-declare.yaml): `helm upgrade --install --atomic` of `release` in `namespace` from the chart at `chart` (a path from the repository root) with the value files
+      How a k3s environment is installed (contexts/work/release.md): `helm upgrade --install --atomic` of `release` in `namespace` from the chart at `chart` (a path from the repository root) with the value files
       `values` (below .starcistacks/<env>/<stack>/infra/k3s/), over the sealed SSH remote when the environment declares deploy.remote (without it the deploy, verify, status and rollback verbs
       refuse and the release is rolled by hand on the server from what `stack render` writes). With deploy.auto: true (deploy.remote required, custody environment) a release tag's CI deploys it through k3s-deploy.yml inside its GitHub Environment (deployment refs v* tags; with approval reviewers, once a reviewer approves; without, the gate is who pushes the tag). `secrets` are Kubernetes Secrets made from the keys of sealed members. `kubeconfig` is the file on the server (default
       /etc/rancher/k3s/k3s.yaml); `sudo` runs helm and kubectl through sudo.
@@ -1539,7 +1539,7 @@ $defs:
             keys: {$ref: '#/$defs/deployKeyList'}
       commands:
         description: >-
-          Named one-shot commands run by `starci app stack run-command --command <name>` (contexts/release/target/run-command.yaml): `argv` is fixed here and runs
+          Named one-shot commands run by `starci app stack run-command --command <name>` (contexts/work/release.md): `argv` is fixed here and runs
           inside the Deployment `deployment` (its `container`, else the default one) by `kubectl exec -i`; only the declared `args` come from the caller, each passed
           as `--<name> <value>` (two argv entries; `token`: ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$, `text`: letters, marks, digits, single spaces, . _ -, at most 80).
           `stdin: generated-password`: the server makes a password, pipes it on the command's stdin and returns it only age-encrypted (ASCII armor) to `recipients`.
@@ -1571,7 +1571,7 @@ $defs:
               items: {type: string, pattern: '^age1[a-z0-9]+$'}
       preflight:
         description: >-
-          What `starci app stack preflight` probes from inside the cluster before a release builds its images (contexts/release/target/probes.yaml), besides
+          What `starci app stack preflight` probes from inside the cluster before a release builds its images (contexts/work/release.md), besides
           what it always checks (the chart renders with the value files, every Secret and key the rendered manifests reference exists on the cluster, the server
           tools). Each probe names exactly one of `url` (an HTTP(S) URL that answers 2xx or 3xx) and `tcp` (`host:port` that accepts a connection) and runs in a short
           pod of `image`, a digest-pinned image carrying wget and nc. Probe only what exists before the deploy (an identity provider, a database outside the chart).
@@ -1592,7 +1592,7 @@ $defs:
                 tcp: {type: string, pattern: '^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?:[1-9][0-9]{0,4}$'}
       seed:
         description: >-
-          What the seed step of a k3s deploy runs in (contexts/project/data/seed-k3s.yaml), and `starci app stack seed`. `cronJob`: a CronJob of the release whose
+          What the seed step of a k3s deploy runs in (contexts/code/data.md), and `starci app stack seed`. `cronJob`: a CronJob of the release whose
           pod runs the cli image; the seed pod copies its template (image, environment, Secrets) and runs the app commands of the seeds. `database`: the
           StatefulSet that holds the receipts. `memory`: the seed pod's limit, large enough for the content of a pinned standard; omitted, the CronJob's own.
           Required when the environment loads a pinned seed-standard (STACK_K3S_SEED_UNDECLARED).
@@ -1615,7 +1615,7 @@ $defs:
       visibility: {enum: [public, private], default: public}
   deployRenamedFrom:
     description: >-
-      The stack this environment's stack was renamed from (contexts/project/data/rename-declaration.yaml). `stack deploy --adopt` takes over its copied
+      The stack this environment's stack was renamed from (contexts/code/data.md). `stack deploy --adopt` takes over its copied
       data instead of a first start, `stack volume copy` copies each old volume into the new one, and `stack standby --renamed-from` / `stack resume
       --renamed-from` act on the old stack. Absent, the environment renders and deploys exactly as before. The normaliser checks that `stack` is not this
       environment's own stack and that every new volume is one of `volumes`.
@@ -1635,7 +1635,7 @@ $defs:
         additionalProperties: {$ref: '#/$defs/deployVolumeName'}
   deployDbUpgrade:
     description: >-
-      The database volume of a Postgres major upgrade that keeps the stack name (contexts/project/data/postgres-major.yaml). `stack db-upgrade`
+      The database volume of a Postgres major upgrade that keeps the stack name (contexts/code/data.md). `stack db-upgrade`
       restores the old volume into the new one with the target major, and `stack deploy --adopt` then starts the database alone on it. The normaliser
       checks that the one new volume is one of `volumes` and differs from the old one. Absent, the environment renders and deploys exactly as before.
     type: object

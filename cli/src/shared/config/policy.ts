@@ -93,7 +93,7 @@ export type LooseningException = z.infer<typeof looseningException>
 
 /** The polish gates of an app check, the only gates an app's branch profile may lower (@starci/hfs keeps every other gate blocking). */
 export const POLISH_GATES = ["lint", "sonar", "codecov"] as const
-/** The gates an app may switch off for the whole app (`gates` of its .starcistacks/application-stacks.yaml, contexts/lane/lint/gate-off.yaml): every gate but the hfs ones (hfs and secrets). */
+/** The gates an app may switch off for the whole app (`gates` of its .starcistacks/application-stacks.yaml, contexts/work/lane.md): every gate but the hfs ones (hfs and secrets). */
 export const OPTIONAL_GATES = ["lint", "format", "sonar", "codecov", "test", "coverage", "types", "build", "audit", "wiring", "checks", "deps"] as const
 
 // A branch name, or a pattern of @starci/hfs (`ui/*`: a literal first segment, then segments where `*` stands for any characters but `/`), which can never be a
@@ -222,7 +222,7 @@ const refuseUncited = (file: string, profiles: BranchProfilePolicy, optional: Op
     if (!ids.has(optional.cites)) throw new Refusal("EXCEPTION_RULE_UNKNOWN", `${file}: optionalGates cites ${optional.cites}, which is no rule of contexts/`)
 }
 
-/** The policy files of contexts/lane/data/, validated. */
+/** The policy files of cli/data/, validated. */
 export interface Policy {
     readonly dir: string
     readonly quality: QualityPolicy
@@ -248,7 +248,7 @@ export const locateContexts = (): string => {
     return found
 }
 
-/** The contexts/lane/data/ folder, the data of a lane that code reads: quality.yaml, loosening.yaml, security.yaml, uat.yaml and hotfix.yaml. */
+/** The cli/data/ folder, the data of a lane that code reads: quality.yaml, loosening.yaml, security.yaml, uat.yaml and hotfix.yaml. */
 export const locateLaneData = (): string => join(locateContexts(), "lane", "data")
 
 const readYaml = <T>(file: string, schema: z.ZodType<T>): T => {
@@ -280,8 +280,8 @@ const worktreeRepository = (root: string): string | undefined => {
 
 /**
  * Whether `repositoryRoot` is a checkout, any linked worktree included, of the git repository whose worktree root holds the
- * runtime's data folder `dir` (`<root>/contexts/lane/data`). Identity is the git common dir, which no file of a project can claim (an hfs.json `"kind": "runtime"` could);
- * the root above `contexts/lane/data/` must be the top of its worktree, so a published copy under an app's node_modules is never the app's runtime.
+ * runtime's data folder `dir` (`<root>/cli/data`). Identity is the git common dir, which no file of a project can claim (an hfs.json `"kind": "runtime"` could);
+ * the root above `cli/data/` must be the top of its worktree, so a published copy under an app's node_modules is never the app's runtime.
  */
 const isRuntimeRepository = (repositoryRoot: string, dir: string): boolean => {
     if (sameDir(join(repositoryRoot, "contexts", "lane", "data"), dir)) return true
@@ -299,7 +299,7 @@ const checkCrossReferences = (dir: string, quality: QualityPolicy, security: Sec
 }
 
 /**
- * Loads and validates the policy of contexts/lane/data/. The declared exceptions name the runtime repository's own files, so any
+ * Loads and validates the policy of cli/data/. The declared exceptions name the runtime repository's own files, so any
  * other `repositoryRoot` starts with none; a project picks its profile in hfs.json and carries no policy file of its own.
  */
 export const loadPolicy = (repositoryRoot?: string, dir: string = locateLaneData()): Policy => {

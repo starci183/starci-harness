@@ -23,7 +23,7 @@ export interface DistManifest {
 }
 
 const PRESET = "jest-preset"
-const PINS = "contexts/package/stack/pins.yaml"
+const PINS = "cli/data/pins.yaml"
 const CHECK = "cli/src/command/check/esm-dist.ts"
 
 /** The packages a back end's unit suite never imports: lint, style and config tooling. */

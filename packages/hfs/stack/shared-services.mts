@@ -1,5 +1,5 @@
 // shared-services.mts - the optional shared-service opt-in of a Swarm environment (`environments.<env>/<stack>.services` of .starcistacks/application-stacks.yaml,
-// contexts/machine/shared-services/opt-in.yaml): which of the server's shared services (`starci vps up <id> --service <name>`, infra/vps/services/<name>/)
+// contexts/machine/server.md): which of the server's shared services (`starci vps up <id> --service <name>`, infra/vps/services/<name>/)
 // this stack calls. Absent, nothing here runs and the render is byte for byte what it was. Present, the render (render.mts) joins each consumer to the
 // service's external network, sets its endpoint URL, and grants the sealed key the service's gate checks. Generic: a service is a name, a network, a URL
 // and a key; the harness catalog (infra/vps/services/<name>/components.yaml `app`) holds the same defaults the table below does.
@@ -79,7 +79,7 @@ export function sharedServicesOf(environment: Parsed, context: { services: Set<s
 }
 
 /**
- * The secret grants of the opt-ins: each consumer gets the key from its sealed member, through `<KEY>_FILE` (contexts/code/be/config/secret.yaml). A source not marked required
+ * The secret grants of the opt-ins: each consumer gets the key from its sealed member, through `<KEY>_FILE` (contexts/code/be.md). A source not marked required
  * carries `optional`, so the render leaves it out while its member is not sealed yet (config.mts `pendingOf`).
  */
 export const sharedServiceGrants = (optIns: readonly SharedServiceOptIn[]): SecretGrant[] =>

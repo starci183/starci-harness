@@ -31,7 +31,7 @@ import { leavesFragments } from "../lib/leaves-fragments.ts"
  * the layout owners they render (the same one level). A page owner that draws no JSX (its body only calls
  * `redirect()` or `notFound()`, or returns null) draws no UI and is not judged, nor is a layout owner for a missing
  * `Page`. A `Tabs` lower in the body, a `Page` wrapped alone in a provider, and files outside a page or layout owner (for
- * `fe-route-page-outside-page`) are not judged. The segment boundary owners of contexts/code/fe/boundaries/boundary-files.yaml (`*ErrorPage`, `*LoadingPage`, `*NotFoundPage`) are not judged for a missing `Page`:
+ * `fe-route-page-outside-page`) are not judged. The segment boundary owners of contexts/code/fe.md (`*ErrorPage`, `*LoadingPage`, `*NotFoundPage`) are not judged for a missing `Page`:
  * an app-level boundary stands in for whichever page failed or waits and draws its notice.
  */
 
@@ -91,7 +91,7 @@ const ownerKind = (context: ReaderContext): "pages" | "layouts" | null => {
   return kind === "pages" || kind === "layouts" ? kind : null
 }
 
-/** The segment boundary owners of contexts/code/fe/boundaries/boundary-files.yaml: an error, loading or not-found page, which may draw a notice. */
+/** The segment boundary owners of contexts/code/fe.md: an error, loading or not-found page, which may draw a notice. */
 const BOUNDARY_OWNER = /\/features\/pages\/[^/]*(?:ErrorPage|LoadingPage|NotFoundPage)\//
 
 /** True when the file is a boundary owner's, judged by its owner folder. */
@@ -188,8 +188,8 @@ export const routePageIsOnePage: Rule.RuleModule = defineRule({
 const tabsRules: Record<string, Rule.RuleModule> = { "page-tabs-in-header": pageTabsInHeader }
 const rootRules: Record<string, Rule.RuleModule> = { "route-page-is-one-page": routePageIsOnePage }
 
-defineFamilyRules(tabsRules, "contexts/hfs/rule/fe-ui/fe-page-tabs-outside-header.yaml")
-defineFamilyRules(rootRules, "contexts/hfs/rule/fe-ui/fe-route-page-outside-page.yaml")
+defineFamilyRules(tabsRules, "packages/hfs/catalog/rule/fe-ui/fe-page-tabs-outside-header.yaml")
+defineFamilyRules(rootRules, "packages/hfs/catalog/rule/fe-ui/fe-route-page-outside-page.yaml")
 
 /** The rules these laws contribute to the plugin. */
 export const rules: Record<string, Rule.RuleModule> = leavesFragments({ ...tabsRules, ...rootRules })

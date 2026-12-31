@@ -17,9 +17,9 @@
   "private": false,
   "starci": {
     "builtFrom": [
-      "contexts/hfs",
-      "contexts/code/fe/folder/framework-pinned.yaml",
-      "contexts/package/stack/fe.yaml"
+      "packages/hfs/catalog",
+      "packages/hfs/catalog/stack/framework-pinned.yaml",
+      "packages/hfs/catalog/stack/fe.yaml"
     ]
   },
   "exports": {
