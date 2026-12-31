@@ -44,8 +44,8 @@ export const why: Record<string, WhyEntry> = {
   },
   "fold-shape": {
     code: "FE_FOLD_SHAPE",
-    en: "A fold in `<file>` breaks the fold rules: an Accordion item with no `summary`, a third level, a danger or warning `Alert` folded away, or a trigger that only says \"more\" or \"details\".",
-    fix: "State the answer in the item's `summary` (a FAQ says `kind=\"faq\"` and titles every item with a question); keep two levels (page, one accordion, dialog or drawer, one `Disclosure` inside) and give a third its own page; stand what is wrong open at the top with its one action; name the trigger after the thing it opens.",
+    en: "A negative or cautionary `Alert` in `<file>` is folded away, so a fault is hidden.",
+    fix: "Stand the alert open with its one action.",
   },
   "section-head-action": {
     code: "FE_SECTION_HEAD_ACTION",
@@ -81,11 +81,6 @@ export const why: Record<string, WhyEntry> = {
     code: "FE_LINK_LOOK",
     en: "A `Link` in `<file>` sets a `size` or a size, underline or decoration class.",
     fix: "A Link is HeroUI's own link: the primary colour, the underline on hover only, the anchor icon at the end, and the size of the line it stands in (14 in a body, 12 in meta). Remove the prop or class; wrap the link in a `Text` of the size you want.",
-  },
-  "no-primary-tabs-misuse": {
-    code: "FE_GROUPED_CHOICE_CONTROL",
-    en: "Primary `Tabs` (a `Section action` or a row `control`) in `<file>` hold a count, an href, an attention mark, one item or more than four items.",
-    fix: "Primary tabs switch a mode or period of the same data among two to four short, fixed options. Views, filters with counts and destinations are the secondary (underline) `Tabs`.",
   },
   "no-button-view-switch": {
     code: "FE_GROUPED_CHOICE_CONTROL",
@@ -132,11 +127,6 @@ export const why: Record<string, WhyEntry> = {
     en: "A page tab bar in `<file>` is a Tabs at the top of the Page body or right after a PageHeader, outside the header band.",
     fix: "Pass the tabs as Page header.tabs (or PageHeader tabs): { label, items, selectedKey, onSelect }, or link tabs whose items carry an href each.",
   },
-  "pane-children": {
-    code: "FE_PANE_CHILD_NOT_SECTION",
-    en: "A raw element or a Grammar component other than PaneSection, PaneGrid and ChatFrame is placed straight in a `Pane` in `<file>`, skipping the inset the pane publishes.",
-    fix: "Wrap it in a `<PaneSection>` (grow, scroll, align or bleed as the band needs), or make the pane's one child a nested `<PaneGrid>`.",
-  },
   "pane-grid-children": {
     code: "FE_PANE_GRID_CHILD_NOT_PANE",
     en: "A child of `PaneGrid` in `<file>` is not a `Pane` element (a wrapper component, a fragment or a variable), so its cell renders blank.",
@@ -167,16 +157,6 @@ export const why: Record<string, WhyEntry> = {
     en: "A second `isHighlight` in one render of `<file>`.",
     fix: "Keep the highlight on the one thing that matters now and give the other its plain state.",
   },
-  "no-pane-section-padding": {
-    code: "FE_PANE_SECTION_PADDING",
-    en: "The outermost element a `PaneSection` renders in `<file>` carries a padding or margin utility, a second inset beside the one the pane publishes.",
-    fix: "Remove the utility: PaneSection pads inline by the pane inset and spaces its own children by `gap`; use `bleed=\"inline\"` for a scroller that reaches the pane edges.",
-  },
-  "no-label-in-grid": {
-    code: "FE_LABEL_IN_GRID",
-    en: "A `SurfaceCard` with a `label` is repeated in a `Grid kind=\"cards\"` in `<file>`: the label sits outside the material, so the grid reads as headings over boxes.",
-    fix: "A peer you recognise and open is a tile: `<SurfaceCard kind=\"tile\" name mark description badge action />`, named inside beside its mark. Comparing a fact across peers is one `Section kind=\"list\"` or a `Section` holding a `DataTable`.",
-  },
   "no-raised-surface-in-surface": {
     code: "FE_RAISED_SURFACE_IN_SURFACE",
     en: "A `SurfaceCard` in `<file>` stands inside another SurfaceCard: a card never stands inside a card (a Pane surface, Dialog, Drawer or Popover hosts cards, bordered).",
@@ -191,11 +171,6 @@ export const why: Record<string, WhyEntry> = {
     code: "FE_CARD_IS_OBJECT",
     en: "A `SurfaceCard` in `<file>` holds only a collection, a form or a placeholder (a `DataTable`, a `Section`, a `DescriptionList`, an `Accordion`, a `Form` or a lone field, an `EmptyNotice`, `Markdown`, a chart): a card is one object.",
     fix: "Drop the card and stand the content flat: a table is `<Section title ...><DataTable .../></Section>`, a list `Section kind=\"list\"`, facts `<Section title ...><DescriptionList isDivided items={...} /></Section>`, disclosures `<Section title ...><Accordion items={...} /></Section>`, a form or field `<Section title ...><Form .../></Section>`, an empty state an `EmptyNotice` on its own, markdown or a chart a `Section`. A card keeps an object's name and facts beside a control; a sign-in form with no page around it keeps `measure=\"formCompact\"`; on the public site a request form that sends (a `Form` holding a `Button type=\"submit\"`, a contact or sign-up request) may keep its card.",
-  },
-  "surface-card-kind": {
-    code: "FE_SURFACE_CARD_KIND",
-    en: "A `body` SurfaceCard in `<file>` holds a hand-built list, a Divider, or a SectionHeader or Heading as a second title.",
-    fix: "Rows are a `Section kind=\"list\"` (never a card), key figures `Section kind=\"figures\"`, a band of commands at the card's foot is `actions`, a filter or search row the `filter` of a `Section`; the card's title is its `label`, a second subject its own `Section`.",
   },
   "no-typed-arrow": {
     code: "FE_NO_TYPED_ARROW",

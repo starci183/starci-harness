@@ -8,32 +8,17 @@ import type { Context, FunctionNode, Node } from "../lib/types.ts"
 import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
- * THE FOLD SHAPE (FOLD-SHAPE; the fold rules). Only the parts of
- * the law that the source states are judged:
- *
- *   - `summary`: an item of a Grammar `Accordion` with no `summary`, or a statically empty one (`null`, `undefined`,
- *     `false`, `""`). The one exception is a FAQ, which says so: `<Accordion kind="faq">`. Nothing else exempts an item.
- *   - `faq`: an item of a `kind="faq"` Accordion whose static `title` is not a question (no closing `?`), so the kind is
- *     no way around `summary`.
- *   - `level`: an `Accordion` inside an Accordion item's `content`; an `Accordion`, `Dialog` or `Drawer` inside `Dialog`
- *     content; a `Disclosure` inside a `Disclosure`. One `Disclosure` inside an item, a Dialog or a Drawer, one `Accordion`
- *     inside a `Drawer`, and an `AlertDialog` anywhere are no third level. A second `Disclosure` in the same item, Dialog or
- *     Drawer is reported too, when both are written as JSX in that content, always drawn.
- *   - `hidden`: an `Alert` of tone `negative` (danger) or `cautionary` (warning) inside an Accordion item's `content` or a
- *     `Disclosure` `body`; a `Dialog` or `Drawer` inside them starts its own surface and is not read. The one alert allowed
- *     there is the answer to an action of that content: its render is guarded by a condition AND the same folded content
- *     holds a form control or a `Form`.
- *   - `trigger`: an item `title` or a `Disclosure` `title` that only says "more", "details" or "other".
+ * THE FOLD SHAPE (FOLD-SHAPE, HFS `fe-fold-shape`). One thing is judged, because it is wrong in every layout: an `Alert` of tone
+ * `negative` (danger) or `cautionary` (warning) inside an Accordion item's `content` or a `Disclosure` `body` hides a fault. A `Dialog`
+ * or `Drawer` inside them starts its own surface and is not read. The one alert allowed there is the answer to an action of that
+ * content: its render is guarded by a condition AND the same folded content holds a form control or a `Form`.
  *
  * WHAT IT READS. The JSX of the file, a same-file `const`, component or helper one step away, `.map`, conditions, spreads of
- * arrays, `useMemo`. What it cannot read (an import, a parameter, a prop, a hook result, a spread that may bring the value) is
- * never reported.
+ * arrays, `useMemo`. What it cannot read (an import, a parameter, a prop, a hook result) is never reported.
  *
  * WHERE IT APPLIES. Product source (`isProductSource`).
  */
 
-/** The words a trigger may not consist of, compared trimmed and lower-cased. */
-const EMPTY_TRIGGERS: ReadonlySet<string> = new Set(["xem thêm", "chi tiết", "khác", "thêm", "more", "details", "other", "see more", "show more"])
 /** The `Alert` tones that say something is wrong: `negative` draws danger, `cautionary` draws warning. */
 const WRONG_TONES: ReadonlySet<string> = new Set(["negative", "cautionary"])
 /** What makes folded content a form: an alert there may answer it. `CopyField` is read-only and is no form. */
@@ -50,38 +35,6 @@ const STEPS = 1
 
 /** An expression a function returns, and whether only some runs reach it. */
 type Returned = { readonly node: TSESTree.Node; readonly guarded: boolean }
-
-/** True when a spread on the element may bring the prop: anything but object literals, in every branch, without it. */
-const spreadMayBring = (opening: TSESTree.JSXOpeningElement, name: string): boolean => {
-  const may = (node: TSESTree.Node): boolean => {
-    if (node.type === "ObjectExpression") return propertyOf(node, name) !== "absent"
-    if (node.type === "ConditionalExpression") return may(node.consequent) || may(node.alternate)
-    if (node.type === "LogicalExpression") return may(node.right)
-    return true
-  }
-  return opening.attributes.some((entry) => entry.type === "JSXSpreadAttribute" && may(entry.argument))
-}
-
-/**
- * The Grammar `Disclosure` elements written as JSX in the content itself and always drawn: through elements and fragments
- * only, never through a condition, a `.map`, a const or a component, and not into another fold or surface.
- */
-const writtenDisclosures = (context: Context, contents: readonly TSESTree.Node[]): TSESTree.JSXOpeningElement[] => {
-  const found: TSESTree.JSXOpeningElement[] = []
-  const go = (node: TSESTree.Node): void => {
-    if (node.type === "JSXFragment") {
-      for (const child of node.children) go(child)
-      return
-    }
-    if (node.type !== "JSXElement") return
-    const name = grammarName(context, node.openingElement)
-    if (name === "Disclosure") found.push(node.openingElement)
-    if (name === "Disclosure" || name === "Accordion" || name === "Dialog" || name === "Drawer" || name === "AlertDialog") return
-    for (const child of node.children) go(child)
-  }
-  for (const content of contents) go(content)
-  return found
-}
 
 const unwrapped = (node: TSESTree.Node): TSESTree.Node => {
   if (node.type === "TSAsExpression" || node.type === "TSSatisfiesExpression" || node.type === "TSNonNullExpression" || node.type === "ChainExpression") return unwrapped(node.expression)
@@ -330,19 +283,6 @@ const staticString = (context: Context, node: TSESTree.Node, steps: number = STE
   return local === null ? null : staticString(context, local, steps - 1)
 }
 
-/** True when every run of the expression draws nothing: `null`, `undefined`, `false`, `""`. */
-const isEmpty = (context: Context, node: TSESTree.Node, steps: number = STEPS): boolean => {
-  const inner = unwrapped(node)
-  if (inner.type === "Literal") return inner.value === null || inner.value === false || inner.value === ""
-  if (inner.type === "UnaryExpression") return inner.operator === "void"
-  if (inner.type === "TemplateLiteral") return inner.expressions.length === 0 && inner.quasis[0]?.value.cooked === ""
-  if (inner.type === "ConditionalExpression") return isEmpty(context, inner.consequent, steps) && isEmpty(context, inner.alternate, steps)
-  if (inner.type !== "Identifier") return false
-  if (inner.name === "undefined") return true
-  const local = steps === 0 ? null : localOf(context, inner)
-  return local !== null && isEmpty(context, local, steps - 1)
-}
-
 /** True when the tone the source spells, in every branch, says something is wrong. */
 const isWrongTone = (context: Context, node: TSESTree.Node): boolean => {
   if (node.type === "ConditionalExpression") return isWrongTone(context, node.consequent) && isWrongTone(context, node.alternate)
@@ -362,48 +302,20 @@ const holdsForm = (context: Context, content: TSESTree.Node): boolean => {
   return found
 }
 
-/** The fold states its answer, goes two levels at most, never hides what is wrong, and its trigger names the thing. */
+/** What is wrong is never folded. */
 export const foldShape: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "FOLD-SHAPE (the fold rules): an Accordion item states its summary, folding stops at two levels, a danger or warning Alert is never folded and a trigger names the thing." },
+    docs: { description: "FOLD-SHAPE: a danger or warning Alert is never folded." },
     schema: [],
     messages: {
-      summary:
-        "This `Accordion` item has no `summary`: a closed row must already say its answer (\"5 mốc, mới nhất 10:12\"). State the count, the value or the state in `summary`. A FAQ needs none and says so on the accordion: `<Accordion kind=\"faq\">`, every title a question.",
-      faq:
-        "This `Accordion kind=\"faq\"` item is titled \"{{words}}\", which is no question. Every title of a FAQ ends in \"?\"; otherwise drop `kind=\"faq\"` and give each item a `summary`.",
-      level:
-        "This `{{inner}}` is one level too many: {{where}}. Folding goes two levels at most (the page, then one accordion, dialog or drawer, then a single `Disclosure`). Draw it open, or give it a page of its own.",
       hidden:
-        "This `Alert` of tone `{{tone}}` is folded inside {{outer}}: what is wrong is never folded. Stand it open at the top with its one action, and state its count or state in the `summary`.",
-      trigger:
-        "The trigger \"{{words}}\" names nothing: the reader cannot tell what is behind it. Name the thing and its answer (\"Lịch sử thay đổi\", with a `summary`).",
+        "This `Alert` of tone `{{tone}}` is folded inside {{outer}}: what is wrong is never folded. Stand it open at the top with its one action.",
     },
   },
   create(context) {
     if (!isProductSource(context)) return {}
     const reported = new Set<string>()
-    const report = (node: TSESTree.Node, messageId: "summary" | "faq" | "level" | "hidden" | "trigger", data: Record<string, string> = {}): void => {
-      const key = `${messageId}:${node.range[0]}:${node.range[1]}`
-      if (reported.has(key)) return
-      reported.add(key)
-      context.report({ node: node as Node, messageId, data })
-    }
-
-    /** Refuses each named component inside the content; its inside is judged by its own visit. */
-    const levels = (content: TSESTree.Node, refused: ReadonlySet<string>, outer: string): void => {
-      walk(context, content, (name, opening) => {
-        if (name === null || !refused.has(name)) return undefined
-        report(opening, "level", { inner: name, where: `it stands inside ${outer}` })
-        return "stop"
-      })
-    }
-
-    /** Refuses every `Disclosure` after the first of one content. */
-    const single = (contents: readonly TSESTree.Node[], outer: string): void => {
-      for (const extra of writtenDisclosures(context, contents).slice(1)) report(extra, "level", { inner: "Disclosure", where: `${outer} already holds one \`Disclosure\`` })
-    }
 
     /** Refuses a danger or warning Alert in folded content, unless it answers a form of that content. */
     const hidden = (content: TSESTree.Node, outer: string): void => {
@@ -415,54 +327,26 @@ export const foldShape: Rule.RuleModule = defineRule({
         const tone = valueOf(opening, "tone")
         if (tone === null || !isWrongTone(context, tone)) return undefined
         if (guarded && (form ??= holdsForm(context, content))) return undefined
-        report(opening, "hidden", { tone: staticString(context, tone) ?? "negative or cautionary", outer })
+        const key = `${opening.range[0]}:${opening.range[1]}`
+        if (reported.has(key)) return undefined
+        reported.add(key)
+        context.report({ node: opening as Node, messageId: "hidden", data: { tone: staticString(context, tone) ?? "negative or cautionary", outer } })
         return undefined
       })
-    }
-
-    const trigger = (node: TSESTree.Node, value: TSESTree.Node): void => {
-      const words = staticString(context, value)?.trim()
-      if (words !== undefined && EMPTY_TRIGGERS.has(words.normalize("NFC").toLowerCase())) report(node, "trigger", { words })
     }
 
     const accordion = (opening: TSESTree.JSXOpeningElement): void => {
       const items = valueOf(opening, "items")
       if (items === null) return
-      const kind = valueOf(opening, "kind")
-      const spelled = kind === null ? null : staticString(context, kind)
-      const isFaq = spelled === "faq"
-      // a kind the source does not spell may be "faq": neither side of the law is read then
-      const isUnread = kind === null ? spreadMayBring(opening, "kind") : spelled === null
       for (const item of itemsOf(context, items)) {
-        const title = propertyOf(item, "title")
-        const summary = propertyOf(item, "summary")
         const content = propertyOf(item, "content")
-        if (typeof title !== "string") trigger(title, title)
-        const words = typeof title === "string" ? null : staticString(context, title)?.trim()
-        if (isFaq) {
-          if (typeof title !== "string" && typeof words === "string" && !words.endsWith("?")) report(title, "faq", { words })
-        } else if (!isUnread && summary !== "unknown" && (summary === "absent" || isEmpty(context, summary))) report(item, "summary")
-        if (typeof content === "string") continue
-        levels(content, new Set(["Accordion"]), "an `Accordion` item")
-        hidden(content, "an `Accordion` item")
-        single([content], "this `Accordion` item")
+        if (typeof content !== "string") hidden(content, "an `Accordion` item")
       }
     }
 
     const disclosure = (opening: TSESTree.JSXOpeningElement): void => {
-      const title = valueOf(opening, "title")
-      if (title !== null) trigger(opening, title)
       const body = valueOf(opening, "body")
-      if (body === null) return
-      levels(body, new Set(["Disclosure"]), "a `Disclosure`")
-      hidden(body, "a `Disclosure`")
-    }
-
-    const dialog = (opening: TSESTree.JSXOpeningElement): void => {
-      const element = opening.parent as TSESTree.JSXElement
-      const attributes = ["children", "description", "footer"].map((name) => valueOf(opening, name)).filter((value) => value !== null)
-      for (const content of [...element.children, ...attributes]) levels(content, new Set(["Accordion", "Dialog", "Drawer"]), "a `Dialog`")
-      single(element.children, "this `Dialog`")
+      if (body !== null) hidden(body, "a `Disclosure`")
     }
 
     return {
@@ -470,8 +354,6 @@ export const foldShape: Rule.RuleModule = defineRule({
         const name = grammarName(context, opening)
         if (name === "Accordion") accordion(opening)
         else if (name === "Disclosure") disclosure(opening)
-        else if (name === "Dialog") dialog(opening)
-        else if (name === "Drawer") single((opening.parent as TSESTree.JSXElement).children, "this `Drawer`")
       },
     }
   },

@@ -8,5 +8,4 @@ data:
     layout, trail: { chosenBy: "app, from what a row says" }
   states: [ ready, loading, error, empty ]
   grammarMayChange: [ the weight of the heading ]
-held: [ starci-fe/no-heading-above-card ]
 see: [ui/use/list-table]

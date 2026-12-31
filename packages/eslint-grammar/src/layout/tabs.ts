@@ -11,7 +11,7 @@ import { leavesFragments } from "../lib/leaves-fragments.ts"
  * `Section` (`<Section title action={<Tabs appearance="primary" label items selectedKey onSelect />} />`); a `<Tabs appearance="primary">` written in JSX
  * anywhere else (a page body, under the page tabs, a pane, a drawer) is a finding. One more place: a row-level mode choice
  * ("Tu dong | Hoi" on an agent's ability row) lives in the row's `control` slot, so a pill that is the value of a `control` (an object property named
- * `control` in a list row literal, or a JSX attribute `control={...}`) is allowed. The item checks (two to four, no count, no href) stay in `no-primary-tabs-misuse`.
+ * `control` in a list row literal, or a JSX attribute `control={...}`) is allowed.
  *
  * `tabs-depth`. A page stacks at most two underline layers: the page tabs (`Page header.tabs`) and one region set. A `Tabs`
  * is nested in another when it stands in the panel the other selects: inside a conditional or `&&` whose test reads the

@@ -1,9 +1,10 @@
 ask: What does FE_CONTROL_HEIGHT require?
-answer: Every standalone control uses the selected Grammar's default control height, larger only for a landing hero call to action, and controls of one row share one size.
+answer: Every standalone control uses the selected Grammar's default control height, larger only for a landing hero call to action, and controls of one row share one size. Navbar controls share one height and icons one size per region.
 data:
 
   code: "FE_CONTROL_HEIGHT"
-  failureCodes: ["FE_CONTROL_HEIGHT"]
+  failureCodes: ["FE_CONTROL_HEIGHT", "FE_NAVBAR_CONTROL_SIZE"]
   enforcers:
     - {kind: eslint-fe, id: control-height}
+    - {kind: eslint-grammar, id: navbar-control-size}
   covers: code/fe-control-height

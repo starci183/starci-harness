@@ -5,12 +5,12 @@ import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
- * The laws of text and emphasis (HFS `fe-text-block`, `fe-text-heading`, `fe-one-highlight`).
+ * The laws of text and emphasis (HFS `fe-text-block`, `fe-text-heading`, `fe-button-intent`).
  *
  *   text-inline-only (`fe-text-block`)          `Text` is a run of words: a block component inside it is a layout drawn in a paragraph.
  *   no-text-heading (`fe-text-heading`)           a strong `Text` that only heads a group of blocks is a hand heading: use `Section`, a card
  *                                    `label` or `Heading`, which own the level, the spacing and the outline.
- *   one-highlight-per-render (`fe-one-highlight`)  a render states one highlighted thing (G-9): a second `isHighlight` dilutes the first.
+ *   one-highlight-per-render (`fe-button-intent`)  a render states one highlighted thing (G-9): a second `isHighlight` dilutes the first.
  *
  * WHAT THEY READ. Grammar names are resolved through the file's own imports from `@starci/grammar`, so an alias or a local
  * component of the same name is not judged. A spread attribute or a computed value is not judged.
@@ -115,7 +115,7 @@ type FunctionLike = TSESTree.FunctionDeclaration | TSESTree.FunctionExpression |
 const oneHighlightPerRender: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "`fe-one-highlight`: a render states one highlighted thing; a second isHighlight is refused.", url: "contexts/hfs/rule/fe-ui/fe-one-highlight.yaml" },
+    docs: { description: "`fe-button-intent`: a render states one highlighted thing; a second isHighlight is refused.", url: "contexts/hfs/rule/fe-ui/fe-button-intent.yaml" },
     schema: [],
     messages: { second: "A second `isHighlight` in one render: when two things are highlighted neither is, and the eye has no first place to land. Keep the one that matters now and give the other its plain state." },
   },

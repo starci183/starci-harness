@@ -14,9 +14,6 @@ data:
 held:
   [
     starci-grammar/pane-grid-children,
-    starci-grammar/pane-children,
-    starci-grammar/no-pane-section-padding,
-    starci-grammar/pane-grid-page,
-    starci-fe/no-hand-built-panes
+    starci-grammar/pane-grid-page
   ]
 see: [ui/use/pane-grid]

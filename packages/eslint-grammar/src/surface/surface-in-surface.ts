@@ -15,7 +15,7 @@ import { leavesFragments } from "../lib/leaves-fragments.ts"
  * `Dialog`, `PaneSection`, or the `rail` of a `Grid kind="main-rail"`. Only the list element is reported.
  *
  * WHAT IT LEAVES ALONE. A card inside a card is `no-raised-surface-in-surface` (`fe-raised-surface-in-surface`) and a `Divider` directly in a
- * `body` SurfaceCard is `surface-card-kind` (`fe-surface-card-kind`); neither is read again here. A list outside a surface, a
+ * `body` SurfaceCard is not read here. A list outside a surface, a
  * Divider that separates nothing (the only child), and a list in an overlay `trigger` are not judged.
  *
  * WHERE IT APPLIES. Product source (`isProductSource`).

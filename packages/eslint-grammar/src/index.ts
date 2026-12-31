@@ -45,7 +45,6 @@ import { rules as noNestedLabelRules } from "./control/no-nested-label.ts"
 import { rules as sectionHeadActionRules } from "./layout/section-head-action.ts"
 import { rules as siteTypeRoleRules } from "./type/site-type-role.ts"
 import { rules as sameLineSizeRules } from "./row/same-line-size.ts"
-import { rules as surfaceCardRules } from "./surface/surface-card.ts"
 import { rules as surfaceDepthRules } from "./surface/surface-depth.ts"
 import { rules as surfaceInSurfaceRules } from "./surface/surface-in-surface.ts"
 import { rules as typeNestingRules } from "./type/type-nesting.ts"
@@ -108,7 +107,6 @@ const CONTRIBUTIONS: readonly { readonly law: string; readonly rules: Readonly<R
   { law: "no-nested-label", rules: noNestedLabelRules },
   { law: "section-head-action", rules: sectionHeadActionRules },
   { law: "site-type-role", rules: siteTypeRoleRules },
-  { law: "surface-card", rules: surfaceCardRules },
   { law: "surface-depth", rules: surfaceDepthRules },
   { law: "surface-in-surface", rules: surfaceInSurfaceRules },
   { law: "tabs", rules: tabsRules },

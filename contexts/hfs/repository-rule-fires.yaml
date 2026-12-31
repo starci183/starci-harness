@@ -17,9 +17,6 @@ rows:
   - { when: "`asset-oversize`, the repository stays small", then: "Keep assets inside the `be.assets` budget and allowlist; never track model weights or datasets." }
   - { when: "`app-gallery-invalid`, a record or screen folder somebody wrote is true to itself", then: "Mend what the check names in the record, or delete a record nobody wants: none is owed (`media/shape/gate`, `media/gallery`)." }
   - { when: "`brand-invalid`, the brand sheet and the prompts of the AI images", then: "A prompt file records the version of the base it names, a subject, and a prompt that starts with the base, as the image drawer writes it (`media/brand`)." }
-  - { when: "`fe-navbar-control-size`, navbar control size", then: "Use one control height and one icon size per region from the Grammar scale." }
-  - { when: "`fe-navbar-cluster`, navbar order", then: "Use the Grammar controls for this shell." }
-  - { when: "`fe-app-shell-bottom-tabs`, no bottom tabs", then: "Keep the Grammar shell's navigation on every viewport; the only bottom bar is the Grammar `BottomNav` as the `compactNavigation` of a `WorkspaceShell`; draw no other bottom tab bar." }
   - { when: "`check-cache-forged`, the check cache is trusted only at its base", then: "Re-run the check and commit the computed cache; never edit a record." }
   - { when: "`branch-profile-invalid`, a branch profile lowers only the polish gates", then: "Lower only lint, sonar or codecov, on `dev`; keep every safety gate blocking and never declare main." }
   - { when: "`lint-ratchet-raised`, a report branch never raises lint (the lint ratchet, `lane/lint/branch-profile`)", then: "Fix the new lint findings of the files you touched; leave their older ones and every untouched file to the report." }

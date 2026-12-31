@@ -1,8 +1,0 @@
-ask: What does FE_CHIP_LABEL_CASE require?
-answer: "A status Badge uses the spelling and case of its translated label. Capitalize its first letter where the language uses that convention. Preserve names, abbreviations and scripts without case."
-data:
-
-  code: "FE_CHIP_LABEL_CASE"
-  failureCodes: ["FE_CHIP_LABEL_CASE"]
-  enforcers: []
-  covers: review/fe-chip-label-case

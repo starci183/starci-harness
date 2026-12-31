@@ -6,32 +6,15 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, slotTester } from "../../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { noButtonViewSwitch, noPrimaryTabsMisuse, recommended, rules } from "./choice-controls.ts"
+import { noButtonViewSwitch, recommended, rules } from "./choice-controls.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Booking/component.tsx")
 const SCRIPT = at("scripts/build.tsx")
 
-test("the law publishes two rules and all are errors", () => {
-  assert.deepEqual(Object.keys(rules), ["no-button-view-switch", "no-primary-tabs-misuse"])
+test("the law publishes one rule and it is an error", () => {
+  assert.deepEqual(Object.keys(rules), ["no-button-view-switch"])
   assert.deepEqual(recommended, {
     "starci-grammar/no-button-view-switch": "error",
-    "starci-grammar/no-primary-tabs-misuse": "error",
-  })
-})
-
-test("`fe-grouped-choice-control`: primary tabs hold two to four fixed options, no count, no href", () => {
-  slotTester().run("no-primary-tabs-misuse", noPrimaryTabsMisuse, {
-    valid: [
-      { filename: BLOCK, code: "export const A = () => <Tabs appearance=\"primary\" label=\"Period\" items={[{ id: \"a\", label: \"This month\" }, { id: \"b\", label: \"Last month\" }]} selectedKey=\"a\" />" },
-      { filename: BLOCK, code: "export const A = () => <Tabs label=\"Status\" kind=\"filter\" items={[{ id: \"a\", label: \"All\", count: 3 }, { id: \"b\", label: \"Mine\", href: \"/m\" }]} />" },
-      { filename: BLOCK, code: "export const z = { kind: \"switch\", label: \"Period\", items: [{ id: \"d\", label: \"Day\" }, { id: \"w\", label: \"Week\" }] }" },
-      { filename: SCRIPT, code: "export const A = () => <Tabs appearance=\"primary\" label=\"x\" items={[{ id: \"a\", label: \"A\", count: 1 }, { id: \"b\", label: \"B\" }]} />" },
-    ],
-    invalid: [
-      { filename: BLOCK, code: "export const A = () => <Tabs appearance=\"primary\" label=\"Period\" items={[{ id: \"a\", label: \"A\", count: 3 }, { id: \"b\", label: \"B\" }]} />", errors: [{ messageId: "primary" }] },
-      { filename: BLOCK, code: "export const A = () => <Tabs appearance=\"primary\" label=\"Nav\" items={[{ id: \"a\", label: \"A\", href: \"/a\" }, { id: \"b\", label: \"B\", href: \"/b\" }]} />", errors: [{ messageId: "primary" }] },
-      { filename: BLOCK, code: "export const z = { kind: \"switch\", label: \"Range\", items: [{ id: \"1\" }, { id: \"2\" }, { id: \"3\" }, { id: \"4\" }, { id: \"5\" }] }", errors: [{ messageId: "primary" }] },
-    ],
   })
 })
 

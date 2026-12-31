@@ -1920,24 +1920,6 @@ FE_APP_ISOLATION:
   nextStep_vi: "Chuyển phần dùng chung vào một gói packages/<pkg> hoặc nhân bản có chủ đích; nếu cần ô gói mới thì người bảo trì HFS thêm ô vào bảng kê."
   kind: check-finding
 
-FE_APP_SHELL_BOTTOM_TABS:
-  title: "The application shell has a bottom tab bar other than BottomNav in compactNavigation"
-  title_vi: "Khung ứng dụng có thanh tab dưới"
-  meaning_vi: "Khung ứng dụng tại <file> đặt điều hướng trong thanh tab dưới thay vì Sidebar drawer."
-  causes_vi:
-    - "Cấu trúc shell không theo canon ứng dụng."
-  nextStep_vi: "Dùng hàng mở drawer bên dưới navbar và Sidebar presentation=\"drawer\" (`fe-app-shell-bottom-tabs`; contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
-  kind: check-finding
-
-FE_APP_SHELL_FRAME:
-  title: "The application frame bypasses the selected Grammar shell"
-  title_vi: "Khung ứng dụng không dùng WorkspaceShell cố định"
-  meaning_vi: "Khung ứng dụng tại <file> không giao bố cục và cuộn cho WorkspaceShell."
-  causes_vi:
-    - "Cấu trúc shell không theo canon ứng dụng."
-  nextStep_vi: "Ghép khung ứng dụng bằng WorkspaceShell viewport=\"fixed\" (`fe-app-shell-frame`; contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
-  kind: check-finding
-
 FE_BLOCK_PRODUCT_HOOK_DEFINITION:
   title: "Block defines a product hook"
   title_vi: "Khối giao diện tự định nghĩa hook sản phẩm"
@@ -2045,15 +2027,6 @@ FE_CONSOLE_CALL:
   causes_vi:
     - "Vi phạm luật `fe-size-and-state-budget`: Không `console.*` trong mã sản phẩm; trả outcome có kiểu, hiển thị trạng thái lỗi, hoặc để lỗi tới `error.tsx`."
   nextStep_vi: "Sửa theo thông báo của bộ kiểm tra; chia phần nợ cũ thành các lane sửa cơ học. Không thêm ngoại lệ hoặc tắt luật."
-  kind: check-finding
-
-FE_CHIP_LABEL_CASE:
-  title: "A status chip uses incorrect capitalization for its locale"
-  title_vi: "Nhãn chip trạng thái viết hoa sai quy ước ngôn ngữ"
-  meaning_vi: "Nhãn trạng thái tại <file> không giữ cách viết theo bản dịch."
-  causes_vi:
-    - "Tự đổi chữ hoa, chữ thường của tên riêng hoặc từ viết tắt."
-  nextStep_vi: "Dùng đúng tên trạng thái và quy ước viết hoa của ngôn ngữ đang hiển thị (`fe-chip-label-case`)."
   kind: check-finding
 
 FE_GROUPED_CHOICE_CONTROL:
@@ -2199,12 +2172,12 @@ FE_HOOKS_ARE_HOOKS:
   kind: check-finding
 
 FE_SURFACE_NESTING:
-  title: "A surface stands inside a surface, or a table, grid or heading stands where the card laws refuse it"
-  title_vi: "Bề mặt nằm trong bề mặt, hoặc bảng, lưới, tiêu đề nằm sai chỗ"
-  meaning_vi: "Khi ghép các thành phần, `<file>` vẽ card hoặc `DataTable` trong card, `PaneGrid` sai khung, tiêu đề thừa trên một card hoặc card có nhãn lặp trong `Grid kind=\"cards\"`."
+  title: "A card stands inside a card, or a PaneGrid stands outside its host"
+  title_vi: "Card nằm trong card, hoặc PaneGrid nằm sai khung"
+  meaning_vi: "Khi ghép các thành phần, `<file>` vẽ card trong card hoặc `PaneGrid` sai khung."
   causes_vi:
     - "Một thành phần hoặc vị trí chèn nội dung tạo quan hệ lồng sai. Card được phép trong `Pane`, hộp thoại và ngăn kéo. `PaneGrid` thuộc `Pane` hoặc `Page chrome=\"panes\"`."
-  nextStep_vi: "Bỏ card bên trong (đưa nội dung lên card ngoài), chuyển bảng ra trang, đưa tiêu đề vào nhãn của card, hoặc chuyển ô lặp thành tile không nhãn. Bộ kiểm tra nêu chuỗi thành phần dẫn tới chỗ sai."
+  nextStep_vi: "Bỏ card bên trong (đưa nội dung lên card ngoài) hoặc đặt `PaneGrid` trong `Pane` hay `Page chrome=\"panes\"`. Bộ kiểm tra nêu chuỗi thành phần dẫn tới chỗ sai."
   kind: check-finding
 
 FE_RENDER_PROP_ACROSS_SERVER:
@@ -2421,31 +2394,13 @@ FE_STATE_PAGE_GROUP_MISSING:
   nextStep_vi: "Thêm `error.tsx` và `not-found.tsx` vào route group, mỗi file chỉ nối tới composite dùng chung (`fe-state-page-not-shared`; contexts/code/fe/ui/state-pages.yaml)."
   kind: check-finding
 
-FE_NAVBAR_CLUSTER:
-  title: "The navbar right cluster has the wrong kinds or order"
-  title_vi: "Cụm bên phải navbar sai loại hoặc thứ tự"
-  meaning_vi: "Cụm điều khiển tại <file> không theo bố cục của loại trang đang dùng."
-  causes_vi:
-    - "Cấu trúc shell không theo canon ứng dụng."
-  nextStep_vi: "Dùng các điều khiển của Grammar theo `ui/structure/shell/bar-end`. Chỉ hiển thị chuông khi có nguồn thông báo."
-  kind: check-finding
-
 FE_NAVBAR_CONTROL_SIZE:
   title: "A navbar control bypasses the selected Grammar control scale"
   title_vi: "Điều khiển navbar không dùng cỡ control"
   meaning_vi: "Điều khiển trong navbar tại <file> không khai báo cùng cỡ control của Grammar."
   causes_vi:
     - "Cấu trúc shell không theo canon ứng dụng."
-  nextStep_vi: "Đặt size=\"control\" trên từng điều khiển trong thanh (`fe-navbar-control-size`; contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
-  kind: check-finding
-
-FE_NAVBAR_CREATE:
-  title: "A page-specific create action is placed in the navbar"
-  title_vi: "Thao tác tạo mới riêng của trang nằm trong navbar"
-  meaning_vi: "Navbar tại <file> chứa thao tác tạo mới thuộc nội dung trang."
-  causes_vi:
-    - "Cấu trúc shell không theo canon ứng dụng."
-  nextStep_vi: "Đặt thao tác tạo mới phụ thuộc ngữ cảnh trang tại trang sở hữu nó (`fe-navbar-create`)."
+  nextStep_vi: "Đặt size=\"control\" trên từng điều khiển trong thanh (`fe-control-height`; contexts/code/fe/ownership/placement.yaml; packages/eslint/grammar-core/README.md)."
   kind: check-finding
 
 FE_NESTED_VARIANT:

@@ -51,11 +51,8 @@ failure codes and English guidance for the catalogued rules.
 tree. `starciTypedSourceConfig({ root })` provides the shared typed, React Hooks and Sonar
 configuration for source that has not adopted the product composition laws.
 
-The [surface composition law](docs/surface-rules.md) (`fe-nested-variant`) holds that no surface is boxed by hand, for every
-family that publishes the shared HeroUI surface and field API: `no-app-surface-paint` keeps surface paint in Grammar (`FE_GRAMMAR_LAYOUT_ONLY`) and
-`no-hand-built-panes` refuses a multi-pane frame drawn by hand, a vertical divider as a column seam or
-columns inside a joined card, where `PaneGrid` owns both (`FE_HAND_BUILT_PANES`), and
-`no-heading-above-card` refuses a `Section` around a single card (`FE_HEADING_ABOVE_CARD`), `no-fill-command-in-header` refuses a `width="fill"` Button in a page, card or section header slot (`FE_COMMAND_FILLS_HEADER`), and `no-table-in-card` refuses a `DataTable` inside a `SurfaceCard`, where a `Section` holds the table and a `Section kind="list"` with its note as `caption` holds plain rows (`FE_TABLE_IN_CARD`). The `fe-size-and-state-budget` budget law's
+The [surface composition law](docs/surface-rules.md) (`fe-nested-variant`): `no-app-surface-paint` keeps surface paint in Grammar
+(`FE_GRAMMAR_LAYOUT_ONLY`), for every family that publishes the shared HeroUI surface and field API. The `fe-size-and-state-budget` budget law's
 `no-app-relative-clock` leaves live relative time and countdowns to Grammar's shared clock.
 
 The spacing law (`fe-spacing-utility`) leaves every distance to Grammar: `no-spacing-utility` refuses a padding, margin, gap
