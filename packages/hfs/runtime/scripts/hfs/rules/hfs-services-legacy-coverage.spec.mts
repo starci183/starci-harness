@@ -81,6 +81,24 @@ test(`HFS_SERVICE_PLACEMENT accepts the package.json of an agent workbench (pack
   assert.deepEqual(place({ 'package.json': root([]), 'packages/shop/workbench/package.json': workbench() }), ['HFS_SERVICE_PLACEMENT'], 'the workbench folder itself is no app');
 });
 
+test(`HFS_SERVICE_PLACEMENT leaves a manifest that is data, of a test fixture or of a folder its package ships, and refuses one that starts something`, (t) => {
+  const place = (contents: Record<string, string>) => findings(t, contents, 'HFS_SERVICE_PLACEMENT');
+  const json = (value: unknown) => `${JSON.stringify(value)}\n`;
+  const fixture = 'be/src/tests/fixtures/e2e/packages/parcel/package.json';
+  const starter = 'packages/shop/starter/package.json';
+  const shop = json({ name: '@demo/shop', files: ['dist', 'starter'] });
+  const site = { name: 'starter', private: true, scripts: { dev: 'next dev', build: 'next build' }, dependencies: { next: '16.0.0' } };
+  assert.deepEqual(place({ [fixture]: json({ name: 'parcel', private: true }) }), []);
+  assert.deepEqual(place({ 'packages/shop/package.json': shop, [starter]: json(site) }), []);
+  const refused = ['HFS_SERVICE_PLACEMENT'];
+  assert.deepEqual(place({ [fixture]: json({ name: 'parcel', scripts: { start: 'node server.js' } }) }), refused, 'a fixture with a start');
+  assert.deepEqual(place({ 'packages/shop/package.json': shop, [starter]: json({ ...site, scripts: { dev: 'nest start --watch' } }) }), refused, 'a script that starts a server');
+  assert.deepEqual(place({ 'packages/shop/package.json': shop, [starter]: json(site), 'packages/shop/starter/src/main.ts': 'export {};\n' }), refused, 'a main entry');
+  assert.deepEqual(place({ 'packages/shop/package.json': shop, [starter]: json(site), 'packages/shop/starter/Dockerfile': 'FROM node:24.0.0\n' }), [...refused, ...refused], 'a Dockerfile');
+  assert.deepEqual(place({ 'packages/shop/package.json': json({ name: '@demo/shop', files: ['dist'] }), [starter]: json(site) }), refused, 'a folder the package does not ship');
+  assert.deepEqual(place({ 'be/parcel/package.json': json({ name: 'parcel', private: true }) }), refused, 'a manifest beside the back end');
+});
+
 test(`HFS_IMAGE_UNPINNED rejects a moving service image`, (t) => {
   assert.deepEqual(findings(t, {
     [STACK_FILE]: stack({ image: 'demo/core:latest' }),
