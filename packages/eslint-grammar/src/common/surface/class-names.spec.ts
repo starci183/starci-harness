@@ -13,7 +13,6 @@ const tester = plainTester()
 const COMPONENT = at("apps/web/src/components/leaves/Badge/index.tsx")
 const STYLES = at("apps/web/src/components/leaves/Badge/classNames.ts")
 const PACKAGE_LEAF = at("packages/app-ui/src/leaves/Badge/index.tsx")
-const PACKAGE_STYLES = at("packages/app-ui/src/leaves/Badge/classNames.ts")
 const NOT_A_COMPONENT = at("apps/web/src/modules/components/Badge.tsx")
 
 test("exports every classNames rule", () => {
@@ -36,6 +35,8 @@ test("component JSX consumes imported class names", () => {
   assert.doesNotThrow(() => {
   tester.run("no-inline-class-name", noInlineClassName, {
     valid: [
+      // `gap-2` has to go wherever it stands: `no-spacing-utility` is the one finding
+      { filename: COMPONENT, code: "const C = () => <div className=\"flex gap-2\" />" },
       { filename: COMPONENT, code: "import { badgeClassName } from './classNames'; const C = () => <div className={badgeClassName} />" },
       { filename: COMPONENT, code: "import { getBadgeClassName } from './classNames'; const C = (props) => <div className={getBadgeClassName(props.tone)} />" },
       { filename: COMPONENT, code: "import * as badgeClasses from './classNames'; const C = (props) => <div className={badgeClasses.getBadgeClassName(props.tone)} />" },
@@ -50,9 +51,9 @@ test("component JSX consumes imported class names", () => {
       { filename: PACKAGE_LEAF, code: "import { badgeClassName } from './classNames'; const C = () => <div className={badgeClassName} />" },
     ],
     invalid: [
-      { filename: COMPONENT, code: "const C = () => <div className=\"flex gap-2\" />", errors: [{ messageId: "inline" }] },
+      { filename: COMPONENT, code: "const C = () => <div className=\"flex items-center\" />", errors: [{ messageId: "inline" }] },
       // a shared package leaf is a component layer too
-      { filename: PACKAGE_LEAF, code: "const C = () => <div className=\"flex gap-2\" />", errors: [{ messageId: "inline" }] },
+      { filename: PACKAGE_LEAF, code: "const C = () => <div className=\"flex items-center\" />", errors: [{ messageId: "inline" }] },
       { filename: COMPONENT, code: "const C = () => <div className={cn(\"flex\", active && \"bg-success\")} />", errors: [{ messageId: "inline" }] },
       { filename: COMPONENT, code: "const C = () => <div className={badgeClassName} />", errors: [{ messageId: "inline" }] },
       { filename: COMPONENT, code: "import { otherClassName } from './otherStyles'; const C = () => <div className={otherClassName} />", errors: [{ messageId: "inline" }] },
@@ -65,22 +66,18 @@ test("component JSX consumes imported class names", () => {
   })
 })
 
-test("cn receives one utility token per variadic argument", () => {
+test("a cn value of a classNames file is exported", () => {
   assert.doesNotThrow(() => {
   tester.run("cn-arguments-are-single-tokens", cnArgumentsAreSingleTokens, {
     valid: [
+      // what a token is is the token rules' business: one finding each, never a second one for how it was passed
+      { filename: STYLES, code: "export const badgeClassName = cn(\"flex gap-2\")" },
       { filename: STYLES, code: "export const badgeClassName = cn(\"inline-flex\", active ? \"text-success\" : undefined)" },
       { filename: STYLES, code: "export const getBadgeClassName = (active) => cn(active && \"text-success\", active ? \"font-bold\" : undefined)" },
       // a classNames.ts outside a component owner is not judged here
       { filename: at("apps/web/src/modules/components/classNames.ts"), code: "const x = cn(\"flex gap-2\")" },
     ],
     invalid: [
-      { filename: STYLES, code: "export const badgeClassName = cn([\"flex\", \"gap-2\"])", errors: [{ messageId: "array" }] },
-      { filename: STYLES, code: "export const badgeClassName = cn(\"flex gap-2\")", errors: [{ messageId: "token" }] },
-      { filename: STYLES, code: "export const badgeClassName = cn(\"gap-1,5\")", errors: [{ messageId: "token" }] },
-      { filename: STYLES, code: "export const badgeClassName = cn(active ? \"flex gap-2\" : \"flex\")", errors: [{ messageId: "token" }] },
-      { filename: STYLES, code: "export const badgeClassName = cn(active ? \"text-1,5\" : undefined)", errors: [{ messageId: "token" }] },
-      { filename: PACKAGE_STYLES, code: "export const badgeClassName = cn(\"flex gap-2\")", errors: [{ messageId: "token" }] },
       { filename: STYLES, code: "const privateClassName = cn(\"flex\")", errors: [{ messageId: "unexported" }] },
     ],
   })

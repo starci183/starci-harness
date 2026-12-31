@@ -5,6 +5,9 @@ import { isProductSource } from "../../shared/scope.ts"
 import { defineRule } from "../../lib/rule-contract.ts"
 import type { ReaderContext } from "../../lib/types.ts"
 import { leavesFragments } from "../../lib/leaves-fragments.ts"
+import { READING_TEXT_ROLES, SITE_TEXT_ROLES, TEXT_ROLES } from "../../shared/grammar-scale.generated.ts"
+import { inRefusedStyle } from "../../shared/refused-style.ts"
+import { underLookalike } from "../boundary/no-hand-built-lookalike.ts"
 
 /**
  * `no-raw-type-size` (TYPE-ROLES): type in an app is a role the Grammar draws, `<Text role="label.item">` or the class of the role
@@ -43,9 +46,16 @@ const CSS_FONT_SIZE = /(?:^|[\s;{])font-size\s*:/
 /** The theme layer of an app: its tokens, never judged here. */
 const TOKEN_FILE = /(?:^|\/)modules\/brand\//
 
-const ROLES = "figure, title.page, title.section, label.item, body, label.field, label.group, caption, badge, code (the public site also has display.hero, display.section, display.figure, lead, title.card)"
+const named: readonly string[] = [...SITE_TEXT_ROLES, ...READING_TEXT_ROLES]
+const ROLES = `${TEXT_ROLES.filter((role) => !named.includes(role)).join(", ")} (the public site also has ${SITE_TEXT_ROLES.join(", ")}; long reading has ${READING_TEXT_ROLES.join(", ")})`
 
-const isTokenFile = (context: ReaderContext): boolean => TOKEN_FILE.test(context.filename.replaceAll("\\", "/"))
+/** A `font-size` declaration in a CSS text, with its value: what `no-raw-brand-value` leaves to this rule. */
+export const CSS_FONT_SIZE_DECLARATION = /font-size\s*:[^;}]*/g
+
+/** Whether a class list holds a size, weight, leading or case of its own. */
+export const holdsTypeUtility = (text: string): boolean => TEXT_SIZE_UTILITY.test(text) || TYPE_UTILITY.test(text)
+
+export const isTokenFile = (context: ReaderContext): boolean => TOKEN_FILE.test(context.filename.replaceAll("\\", "/"))
 
 const keyName = (node: TSESTree.Property): string | null => {
   if (node.computed) return null
@@ -70,7 +80,8 @@ export const noRawTypeSize: Rule.RuleModule = defineRule({
     if (!isProductSource(context) || isTokenFile(context)) return {}
     const reported = new Set<TSESTree.Node>()
     const report = (node: TSESTree.Node, messageId: "utility" | "fontSize" | "family" | "css", token?: string): void => {
-      if (reported.has(node)) return
+      // a `style` is `no-raw-brand-value`'s one finding, and an element drawn by hand is `no-hand-built-lookalike`'s
+      if (reported.has(node) || inRefusedStyle(node) || underLookalike(context, node)) return
       reported.add(node)
       context.report({ node: node as never, messageId, data: token === undefined ? {} : { token } })
     }

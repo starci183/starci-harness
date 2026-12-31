@@ -30,8 +30,10 @@ test("`fe-spacing-utility`: an app writes no padding, margin, gap or space utili
       { filename: BLOCK, code: "const SAMPLE_NAME = \"my-project\"" },
     ],
     invalid: [
+      // a step that is no role: the advice names the roles on each side, never a rounded number
+      { filename: BLOCK, code: "const View = () => <div className=\"flex gap-6\" />", errors: [{ messageId: "utility", data: { cls: "gap-6", instead: "the role of the relation on a Stack, Cluster or Grid gap (this step is between row (16) and section (32): name the relation, do not round the number)" } }] },
       { filename: CLASS_NAMES, code: "export const LIST_HEAD_CLASS_NAME = \"shrink-0 px-4 pt-3 pb-2\"", errors: [{ messageId: "utility" }, { messageId: "utility" }, { messageId: "utility" }] },
-      { filename: BLOCK, code: "const View = () => <div className=\"flex gap-4\" />", errors: [{ messageId: "utility", data: { cls: "gap-4", instead: "gap=\"section\" on the Stack or Cluster that holds these siblings" } }] },
+      { filename: BLOCK, code: "const View = () => <div className=\"flex gap-4\" />", errors: [{ messageId: "utility", data: { cls: "gap-4", instead: "gap=\"row\" on the Stack or Cluster that holds these siblings" } }] },
       { filename: BLOCK, code: "const C = \"sm:px-6 gap-[13px]\"", errors: [{ messageId: "utility" }, { messageId: "utility" }] },
       { filename: BLOCK, code: "const C = \"my-4 my-px my-auto my-[12px] my-(--gap)\"", errors: [{ messageId: "utility" }, { messageId: "utility" }, { messageId: "utility" }, { messageId: "utility" }, { messageId: "utility" }] },
       { filename: CLASS_NAMES, code: "const C = { x: { classes: [\"flex\", \"-mt-1\", \"space-y-2\"] } }", errors: [{ messageId: "utility" }, { messageId: "utility" }] },

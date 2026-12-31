@@ -43,6 +43,13 @@ test("no-grammar-internals: flags all Grammar/HeroUI internals everywhere, inclu
       { filename: WEB_MODULE, code: 'export type LegacyClass = "starci-core-dialog" | ".grammar-common-root"' },
       // 8. Non-product files outside product slots are not judged
       { filename: SCRIPT, code: 'export const X = ".starci-core-dialog"' },
+      // SiteDemoConsole: a `--grammar-*` key inside a `style` is `no-raw-brand-value`'s one finding on the `style`
+      {
+        filename: at("apps/landing/src/components/blocks/SiteDemoConsole/index.tsx"),
+        code:
+          FRAGMENT_IMPORT +
+          'export const A = () => <Fragment reason="console"><div style={{ ...({ "--grammar-page-inset": "1.5rem" } satisfies Record<string, string>) }} /></Fragment>',
+      },
     ],
     invalid: [
       // 1. SiteFooter: Tailwind arbitrary variants targeting `.starci-core-footer-*` in array `.join(" ")`
@@ -117,14 +124,6 @@ test("no-grammar-internals: flags all Grammar/HeroUI internals everywhere, inclu
       {
         filename: OVERLAY,
         code: 'export const APP_INSET = { "--grammar-page-inset": "1.5rem" }',
-        errors: [{ messageId: "token" }],
-      },
-      // 13. SiteDemoConsole: writing `--grammar-page-inset` in a spread style object INSIDE `<Fragment>`
-      {
-        filename: at("apps/landing/src/components/blocks/SiteDemoConsole/index.tsx"),
-        code:
-          FRAGMENT_IMPORT +
-          'export const A = () => <Fragment reason="console"><div style={{ ...({ "--grammar-page-inset": "1.5rem" } satisfies Record<string, string>) }} /></Fragment>',
         errors: [{ messageId: "token" }],
       },
       // 14. `closest` and `matches` targeting Grammar internals

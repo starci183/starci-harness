@@ -15,6 +15,7 @@ import type { TSESTree } from "@typescript-eslint/types"
 import { GRAMMAR_CLASS_NAMESPACES, GRAMMAR_STAMP_ATTRIBUTES, GRAMMAR_TOKEN_PREFIXES } from "../../families.ts"
 import { defineRule } from "../../lib/rule-contract.ts"
 import { isProductSource } from "../../shared/scope.ts"
+import { inRefusedStyle } from "../../shared/refused-style.ts"
 
 /** DOM query methods whose first argument is a CSS selector or class name. */
 const DOM_QUERY_METHODS: ReadonlySet<string> = new Set([
@@ -231,7 +232,8 @@ export const noGrammarInternals: Rule.RuleModule = defineRule({
       Property(node: TSESTree.Property) {
         if (node.parent.type !== "ObjectExpression" || isTypePosition(node)) return
         const key = staticString(node.key)
-        if (key !== null && isPrivateGrammarToken(key)) reportToken(node.key, key)
+        // inside a `style` the `style` is the finding (`no-raw-brand-value`)
+        if (key !== null && isPrivateGrammarToken(key) && !inRefusedStyle(node)) reportToken(node.key, key)
       },
 
       Literal(node: TSESTree.Literal) {

@@ -5,6 +5,7 @@ import { attributeOf, grammarName } from "../../lib/grammar-jsx.ts"
 import { defineRule } from "../../lib/rule-contract.ts"
 import type { Context, Node } from "../../lib/types.ts"
 import { leavesFragments } from "../../lib/leaves-fragments.ts"
+import { cardFindingOf } from "../surface/card-is-object.ts"
 
 /**
  * NO NESTED LABEL. A section has exactly ONE Label (its head, 14/500, 12px above its content). The groups nested inside it
@@ -13,7 +14,7 @@ import { leavesFragments } from "../../lib/leaves-fragments.ts"
  * WHAT IT READS. In product source, a Grammar `Section` with a `title` or a `SurfaceCard` with a `label` whose JSX ancestor in the same file is a Grammar `Section` with a
  * `title` or a `SurfaceCard` with a `label`. A Grammar element passed as a JSX attribute value is judged where the receiver draws it.
  *
- * WHAT IT LEAVES ALONE. Nesting across files (a block that returns a labelled card inside a parent's labelled section) and non-product source.
+ * WHAT IT LEAVES ALONE. A `SurfaceCard` in a `SurfaceCard` (the Grammar throws it), a `Section` in a card `card-is-object` reports, nesting across files (a block that returns a labelled card inside a parent's labelled section) and non-product source.
  */
 
 const LABEL_PROP: Readonly<Record<string, string>> = { Section: "title", SurfaceCard: "label" }
@@ -26,13 +27,13 @@ const labelOf = (context: Context, opening: TSESTree.JSXOpeningElement): string 
   return prop !== undefined && attributeOf(opening, prop) !== undefined ? name : null
 }
 
-const labelledAncestor = (context: Context, opening: TSESTree.JSXOpeningElement): string | null => {
+const labelledAncestor = (context: Context, opening: TSESTree.JSXOpeningElement): { readonly name: string; readonly element: TSESTree.JSXElement } | null => {
   let previous: Node = opening
   for (let current: Node | null | undefined = opening.parent?.parent; current !== undefined && current !== null; previous = current, current = current.parent) {
     if (current.type === "JSXAttribute") return null
     if (current.type !== "JSXElement" || previous === current.openingElement) continue
     const found = labelOf(context, current.openingElement)
-    if (found !== null) return found
+    if (found !== null) return { name: found, element: current }
   }
   return null
 }
@@ -53,8 +54,11 @@ export const noNestedLabel: Rule.RuleModule = defineRule({
       JSXOpeningElement(opening: TSESTree.JSXOpeningElement) {
         const name = labelOf(context, opening)
         if (name === null) return
-        const parent = labelledAncestor(context, opening)
-        if (parent === null) return
+        const found = labelledAncestor(context, opening)
+        if (found === null) return
+        const parent = found.name
+        // a card in a card is the Grammar's own throw; a card `card-is-object` reports is one finding already
+        if (parent === "SurfaceCard" && (name === "SurfaceCard" || cardFindingOf(context, found.element) !== null)) return
         context.report({ node: opening as never, messageId: "nested", data: { name, parent, prop: LABEL_PROP[name] ?? "label" } })
       },
     }

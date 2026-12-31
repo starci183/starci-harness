@@ -9,24 +9,32 @@ import { defineRule } from "../../shared/rule.ts"
 import type { Rule as EslintRule } from "eslint"
 import { eslintRules } from "../../shared/eslint-boundary.ts"
 import { exemptFragmentRules } from "../../shared/fragment.ts"
+import { GAP_ROLES, SPACING_PX } from "../../shared/grammar-scale.generated.ts"
+import { underLookalike } from "../boundary/no-hand-built-lookalike.ts"
 
 /** The spacing utility families: padding, margin, gap and the space-between utilities, each side and axis (valid Tailwind spacing values only, never prose slugs like `my-project`). */
 const SPACING_UTILITY = /^-?(?:p|px|py|pt|pb|ps|pe|pl|pr|m|mx|my|mt|mb|ms|me|ml|mr|gap|gap-x|gap-y|space-x|space-y)-(\d+(?:\.\d+)?|px|auto|reverse|\[.+\]|\(--[^)]+\))$/
 
-/** The role a Tailwind gap step names; a step with no role is a judgement. */
-export const GAP_STEP_ROLE: Readonly<Record<string, string>> = Object.freeze({
-  "0": "seam (a joined face or a divider)",
-  "0.5": "identity",
-  "1": "identity",
-  "1.5": "identity",
-  "2": "inline",
-  "2.5": "inline",
-  "3": "row",
-  "4": "section",
-  "5": "section",
-  "6": "region",
-  "8": "region",
-})
+/** The px of one Tailwind spacing step: the Grammar's steps are Tailwind's (step 4 is 16px). */
+const STEP_PX = SPACING_PX[1]
+
+const SEAM = "seam (a joined face or a divider)"
+
+/** The role a Tailwind gap step names, from the Grammar's gap roles; a step with no role is a judgement. */
+export const GAP_STEP_ROLE: Readonly<Record<string, string>> = Object.freeze(
+  Object.fromEntries(Object.entries(GAP_ROLES).map(([role, step]) => [String(step), role === "seam" ? SEAM : role])),
+)
+
+/** The advice for a gap step that is no role: the roles on each side of it, so the author names the relation instead of rounding a number. */
+const between = (step: string): string => {
+  const px = Number(step) * STEP_PX
+  const roles = Object.entries(GAP_ROLES).map(([role, roleStep]) => ({ role, px: roleStep * STEP_PX }))
+  const below = roles.filter((entry) => entry.px < px).at(-1)
+  const above = roles.find((entry) => entry.px > px)
+  if (!Number.isFinite(px) || (below === undefined && above === undefined)) return "the role of the relation on a Stack, Cluster or Grid gap"
+  const range = below && above ? `between ${below.role} (${String(below.px)}) and ${above.role} (${String(above.px)})` : above ? `under ${above.role} (${String(above.px)})` : `over ${below?.role ?? ""} (${String(below?.px)})`
+  return `the role of the relation on a Stack, Cluster or Grid gap (this step is ${range}: name the relation, do not round the number)`
+}
 
 /** The utility a class names once its variants (`sm:`, `hover:`, `[&>*]:`) and importance (`!`) are dropped. */
 export const baseUtility = (cls: string): string => {
@@ -52,7 +60,7 @@ const instead = (cls: string): string => {
   if (family === "gap" || family === "space") {
     const role = GAP_STEP_ROLE[match?.[1] ?? ""]
     return role === undefined
-      ? "the role of the relation on a Stack, Cluster or Grid gap"
+      ? between(match?.[1] ?? "")
       : `gap="${role}" on the Stack or Cluster that holds these siblings`
   }
   if (family.startsWith("m")) return "the parent's gap (a Stack or Cluster role); the Grammar alone places a margin"
@@ -71,7 +79,7 @@ export const noSpacingUtility = defineRule({
   },
   create(context) {
     return classTextVisitors(context, (node, text) => {
-      if (!text) return
+      if (!text || underLookalike(context, node)) return
       for (const cls of spacingUtilities(text)) context.report({ node, messageId: "utility", data: { cls, instead: instead(cls) } })
     })
   },

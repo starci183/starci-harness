@@ -6,9 +6,12 @@ const BLOCK = at("apps/web/src/components/blocks/Runs/component.tsx")
 const SCRIPT = at("scripts/build.tsx")
 const IMPORT = "import { Button, Icon, TextAction } from \"@starci/grammar\"\n"
 
-test("FE_BUTTON_ARROW: a typed or passed arrow, or endArrow with a start mark, is red", () => {
+test("FE_BUTTON_ARROW: a typed or passed arrow, is red", () => {
   plainTester().run("button-arrow", buttonArrow, {
     valid: [
+      // a typed mark in a label is `no-typed-arrow`'s; `endArrow` beside a start icon is refused by the Button's type
+      { filename: BLOCK, code: IMPORT + "export const A = () => <Button href=\"/runs\">Open ›</Button>" },
+      { filename: BLOCK, code: IMPORT + "export const A = () => <Button variant=\"primary\" href=\"/runs\" endArrow startGlyph=\"send\">View</Button>" },
       { filename: BLOCK, code: IMPORT + "export const A = () => <Button href=\"/runs\" endArrow>View runs</Button>" },
       { filename: BLOCK, code: IMPORT + "export const A = () => <Button variant=\"primary\" onPress={save} startGlyph=\"send\">Send</Button>" },
       { filename: BLOCK, code: IMPORT + "export const A = () => <Button endContent={<Badge>3</Badge>}>Inbox</Button>" },
@@ -26,13 +29,10 @@ test("FE_BUTTON_ARROW: a typed or passed arrow, or endArrow with a start mark, i
       { filename: SCRIPT, code: IMPORT + "export const A = () => <Button>Next →</Button>" },
     ],
     invalid: [
-      { filename: BLOCK, code: IMPORT + "export const A = () => <Button href=\"/runs\">{go ? \"Open »\" : \"Open ›\"}</Button>", errors: [{ messageId: "label" }, { messageId: "label" }] },
       { filename: BLOCK, code: IMPORT + "export const A = () => <Button href=\"/runs\" endContent={<Icon source={ArrowRightIcon} />}>View</Button>", errors: [{ messageId: "endContent" }] },
       { filename: BLOCK, code: IMPORT + "export const A = () => <Button href=\"/runs\" endContent={<ArrowRightIcon />}>View</Button>", errors: [{ messageId: "endContent" }] },
       { filename: BLOCK, code: IMPORT + "export const A = () => <Button href=\"/runs\" endContent={<ChevronRightIcon />}>View</Button>", errors: [{ messageId: "endContent" }] },
       { filename: BLOCK, code: IMPORT + "export const A = () => <Button href=\"/runs\" endContent={<Icon glyph=\"chevron-end\" />}>View</Button>", errors: [{ messageId: "endContent" }] },
-      { filename: BLOCK, code: IMPORT + "export const A = () => <Button variant=\"primary\" href=\"/runs\" endArrow startGlyph=\"send\">View</Button>", errors: [{ messageId: "both" }] },
-      { filename: BLOCK, code: IMPORT + "export const A = () => <Button variant=\"primary\" href=\"/runs\" endArrow startContent={<Icon source={x} />}>View</Button>", errors: [{ messageId: "both" }] },
     ],
   })
 })
@@ -48,6 +48,7 @@ test("FE_NO_TYPED_ARROW: an arrow or a check or cross character in any rendered 
       { filename: SCRIPT, code: IMPORT + "export const A = () => <Text>Next →</Text>" },
     ],
     invalid: [
+      { filename: BLOCK, code: IMPORT + "export const A = () => <Button href=\"/runs\">Open ›</Button>", errors: [{ messageId: "typed" }] },
       { filename: BLOCK, code: IMPORT + "export const A = () => <Text>Xem đơn →</Text>", errors: [{ messageId: "typed" }] },
       { filename: BLOCK, code: IMPORT + "export const A = () => <Button href=\"/runs\">View runs →</Button>", errors: [{ messageId: "typed" }] },
       { filename: BLOCK, code: IMPORT + "export const A = () => <div>{\"Next ->\"}</div>", errors: [{ messageId: "typed" }] },

@@ -4,11 +4,15 @@ import { isProductSource } from "../../shared/scope.ts"
 import { defineRule } from "../../lib/rule-contract.ts"
 import { attributeOf, descendants, elementOf, grammarBindings, isListRow, keyName, literalAttribute, propertyOf } from "../../lib/row-context.ts"
 import { leavesFragments } from "../../lib/leaves-fragments.ts"
+import { SITE_TEXT_ROLES } from "../../shared/grammar-scale.generated.ts"
+import { isSiteFile } from "../../lib/site-scope.ts"
+import { enclosingBlocks, READING_ROLES } from "./type-nesting.ts"
 
 /**
  * The table and row type law (`FE_TABLE_CELL_TYPE`): the cells of a DataTable and the copy of a ListRow take the row type sizes,
- * the final type scale: 14px text (`Text`, `Text size="md"`, `Text size="sm"`; the primary is 14 / 500 `Text isStrong`, the
- * secondary 14 muted) and 12px for small names (`Text size="xs"`). A Text of another size (`lg`, `xl`, `figure`), a `Heading`, a `Label` or an `h1`-`h6` in a cell or a row is a heading drawn in a list.
+ * the final type scale: 14px text (the primary is 14 / 500 `Text isStrong`, the secondary 14 muted) and 12px for small names
+ * (`Text role="caption"`). A Text of a heading role, a `Heading` or a `Label` in a cell or a row is a heading drawn in a list (a raw `h1`-`h6`
+ * is `no-raw-structural-element`'s; a site role in a console is `site-type-role`'s; a reading role inside a headed block is `type-nesting`'s).
  *
  * WHAT IT READS.
  *   - the function a `DataTable` takes as `renderCell` (inline, or a function or arrow declared by name in the file), and the
@@ -19,13 +23,8 @@ import { leavesFragments } from "../../lib/leaves-fragments.ts"
  * and passed by name is not followed.
  */
 
-/** The Text sizes a cell or row takes: 14 (md, sm) and 12 (xs). */
-const CELL_SIZES: ReadonlySet<string> = new Set(["xs", "sm", "md"])
-
 /** The type roles above the row sizes (and the site group): a figure or a title in a cell or a row is a heading drawn in a list. */
-const HEADING_ROLES: ReadonlySet<string> = new Set(["figure", "title.page", "title.section", "display.hero", "display.section", "display.figure", "lead", "title.card"])
-
-const HEADING_TAGS: ReadonlySet<string> = new Set(["h1", "h2", "h3", "h4", "h5", "h6"])
+const HEADING_ROLES: ReadonlySet<string> = new Set(["figure", "title.page", "title.section", ...SITE_TEXT_ROLES])
 
 const isFunction = (node: TSESTree.Node): node is TSESTree.ArrowFunctionExpression | TSESTree.FunctionExpression | TSESTree.FunctionDeclaration =>
   node.type === "ArrowFunctionExpression" || node.type === "FunctionExpression" || node.type === "FunctionDeclaration"
@@ -33,11 +32,11 @@ const isFunction = (node: TSESTree.Node): node is TSESTree.ArrowFunctionExpressi
 export const tableCellType: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "FE_TABLE_CELL_TYPE: no Text above 14, Heading, Label or h1-h6 in a DataTable cell or a ListRow." },
+    docs: { description: "FE_TABLE_CELL_TYPE: no heading-role Text, Heading or Label in a DataTable cell or a ListRow." },
     schema: [],
     messages: {
       heading:
-        "{{what}} in {{where}} is a heading drawn in a list. The primary of a row or a cell is 14 / 500 (`<Text isStrong>`), the secondary 14 muted (`<Text tone=\"muted\">`), a small name (meta, count, timestamp) 12 (`<Text size=\"xs\" tone=\"muted\">`).",
+        "{{what}} in {{where}} is a heading drawn in a list. The primary of a row or a cell is 14 / 500 (`<Text isStrong>`), the secondary 14 muted (`<Text tone=\"muted\">`), a small name (meta, count, timestamp) 12 (`<Text role=\"caption\" tone=\"muted\">`).",
     },
   },
   create(context) {
@@ -46,17 +45,20 @@ export const tableCellType: Rule.RuleModule = defineRule({
     const source = context.sourceCode
     const reported = new Set<TSESTree.Node>()
 
+    /** A site role in a console is `site-type-role`'s, a reading role inside a headed block is `type-nesting`'s: one role, one report. */
+    const reportedElsewhere = (node: TSESTree.JSXElement, role: string): boolean =>
+      (SITE_TEXT_ROLES.includes(role as (typeof SITE_TEXT_ROLES)[number]) && !isSiteFile(context, context.filename))
+      || (READING_ROLES.includes(role) && enclosingBlocks(context, node.openingElement).length > 0)
+
     /** Report every heading-size element under a node. */
     const scan = (root: TSESTree.Node, where: string): void => {
       for (const node of descendants(root, source)) {
         if (node.type !== "JSXElement" || reported.has(node)) continue
-        const { grammar, tag } = elementOf(node.openingElement, bound)
+        const { grammar } = elementOf(node.openingElement, bound)
         let what: string | null = null
-        const size = grammar === "Text" ? literalAttribute(node.openingElement, "size") : null
-        if (size !== null && !CELL_SIZES.has(size)) what = `\`Text size="${size}"\``
-        else if (grammar === "Text" && HEADING_ROLES.has(literalAttribute(node.openingElement, "role") ?? "")) what = `\`Text role="${literalAttribute(node.openingElement, "role") ?? ""}"\``
+        const role = grammar === "Text" ? literalAttribute(node.openingElement, "role") : null
+        if (role !== null && HEADING_ROLES.has(role) && !reportedElsewhere(node, role)) what = `\`Text role="${role}"\``
         else if (grammar === "Heading" || grammar === "Label") what = `\`${grammar}\``
-        else if (tag !== null && HEADING_TAGS.has(tag)) what = `\`<${tag}>\``
         if (what === null) continue
         reported.add(node)
         context.report({ node, messageId: "heading", data: { what, where } })

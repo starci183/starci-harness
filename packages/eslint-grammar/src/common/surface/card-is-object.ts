@@ -156,6 +156,19 @@ const sends = (context: Context, root: TSESTree.JSXElement): boolean => {
 const isSiteRequest = (context: Context, lone: Lone): boolean =>
   grammarName(context, lone.element.openingElement) === "Form" && isSiteFile(context, context.filename) && sends(context, lone.element)
 
+/** What `card-is-object` says of an element, or null. The rules that stand silent inside a card it reports ask here. */
+export const cardFindingOf = (context: Context, element: TSESTree.JSXElement): { readonly messageId: "collection" | "many"; readonly data: Record<string, string> } | null => {
+  const opening = element.openingElement
+  if (grammarName(context, opening) !== "SurfaceCard") return null
+  const counted = stringProp(opening, "kind") === "tile" ? [] : element.children.flatMap((child) => countedIn(context, child))
+  if (counted.length > 1) return { messageId: "many", data: { count: String(counted.length), names: counted.join(", ") } }
+  if (hasSpread(opening) || !isBodyCard(opening)) return null
+  if (stringProp(opening, "measure") === "formCompact") return null
+  const found = loneContent(context, renderedChildren(element.children))
+  if (found === null || isSiteRequest(context, found)) return null
+  return { messageId: "collection", data: { content: found.content, fix: found.fix } }
+}
+
 /** A card is one object: a collection, a form or a placeholder is never its only content. */
 export const cardIsObject: Rule.RuleModule = defineRule({
   meta: {
@@ -171,15 +184,8 @@ export const cardIsObject: Rule.RuleModule = defineRule({
     if (!isProductSource(context)) return {}
     return {
       JSXElement(element) {
-        const opening = element.openingElement
-        if (grammarName(context, opening) !== "SurfaceCard") return
-        const counted = stringProp(opening, "kind") === "tile" ? [] : element.children.flatMap((child) => countedIn(context, child))
-        if (counted.length > 1) return context.report({ node: opening, messageId: "many", data: { count: String(counted.length), names: counted.join(", ") } })
-        if (hasSpread(opening) || !isBodyCard(opening)) return
-        if (stringProp(opening, "measure") === "formCompact") return
-        const found = loneContent(context, renderedChildren(element.children))
-        if (found === null || isSiteRequest(context, found)) return
-        context.report({ node: opening, messageId: "collection", data: { content: found.content, fix: found.fix } })
+        const finding = cardFindingOf(context, element)
+        if (finding !== null) context.report({ node: element.openingElement, ...finding })
       },
     }
   },
