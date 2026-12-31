@@ -1010,6 +1010,11 @@
         flex: 1 0 auto;
     }
 
+    /* A message under a field makes the field taller, not the row: the button stays level with the control, one caption line and its gap above the end. */
+    .starci-core-form[data-grammar-form-layout="inline"]:has(> [data-component] > .starci-core-field-error:not(:empty)) > :is([data-component="Button"], .starci-core-tooltip-disabled-trigger) {
+        margin-block-end: calc(1rem + var(--grammar-identity-gap));
+    }
+
     .starci-core-form[data-grammar-form-layout="inline"] > .starci-core-tooltip-disabled-trigger {
         flex-direction: column;
         align-items: stretch;
