@@ -4,6 +4,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 6.18.135 - 2026-12-31
 
+- Fixed: a project check that declares `reads` is not reused over a change it was seen to read: what an unfollowed run did read, and the files git does not track yet under `reads`, are in its key; a run that opened a connection is never kept. App follow-up: none; every declared check is judged once after the raise.
 - Fixed: the check of a nivoos package calls `nivoos build <entry> --check --out <out>`, the verb the CLI has now; a CLI that refuses the call is reported as that, with the side to raise, and no verdict of the old call is reused. App follow-up: a nivoos CLI that knows `nivoos build --check`.
 - Fixed: `FE_GRAPHQL_CONTRACT` reads a fragment an operation takes from another file by a relative import or re-export; it was reported as unresolved. App follow-up: none.
 - Fixed: `HFS_UNUSED_FILE` roots `apps/<app>/src/openapi.ts` of a `rest` app, which `app emit` reads. App follow-up: none.

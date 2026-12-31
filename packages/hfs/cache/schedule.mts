@@ -41,7 +41,7 @@ export const CHECK_GRAPH: readonly StepSpec[] = [
   { id: 'analyses', after: ['prepare'], priority: 70, cache: '.starcistacks/cache/check/hfs' },
   { id: 'hfs', after: ['prepare', 'analyses', 'lint'], priority: 70, cache: '.starcistacks/cache/check/hfs, check/secrets' },
   { id: 'format', after: [], priority: 40, cache: '.starcistacks/cache/check/format' },
-  { id: 'checks', after: ['prepare', ...READERS], priority: 33, cache: 'none (never cached unless the check declares reads: a project check reads what it reads; one that declares reads and refs is a machine-local record keyed on them, tool cache local-records/check/build)' },
+  { id: 'checks', after: ['prepare', ...READERS], priority: 33, cache: 'none (never cached unless the check declares reads: a project check reads what it reads; one that declares reads and refs, or has a file git does not track yet under its reads, is a machine-local record, tool cache local-records/check/build; a run that opened a connection is never kept)' },
   { id: 'audit', after: [], priority: 30, cache: 'none (never cached)' },
   { id: 'coverage', after: ['test'], priority: 25, cache: 'none (reads the merged lcov)' },
   { id: 'sonar', after: ['test'], priority: 20, cache: '.starcistacks/cache/sonar-baseline, codecov-baseline' },
