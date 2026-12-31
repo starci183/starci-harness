@@ -15,13 +15,6 @@
     "url": "https://github.com/starci183/starci-harness/issues"
   },
   "private": false,
-  "starci": {
-    "builtFrom": [
-      "packages/hfs/catalog",
-      "packages/hfs/catalog/stack/framework-pinned.yaml",
-      "packages/hfs/catalog/stack/fe.yaml"
-    ]
-  },
   "exports": {
     ".": {
       "types": "./src/main.d.mts",

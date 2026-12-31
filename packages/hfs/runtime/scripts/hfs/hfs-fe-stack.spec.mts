@@ -56,7 +56,7 @@ test('FE_STACK_FORBIDDEN: a forbidden alternative in an app or a package manifes
     'fe/packages/demo-ui/package.json|optionalDependencies|sonner|toast',
     'fe/packages/demo-ui/package.json|peerDependencies|lucide-react|icons',
   ]);
-  assert.ok(found.every((f) => f.level === 'error' && /contexts\/package\/stack\/fe\.yaml/.test(f.message!)), JSON.stringify(found, null, 1));
+  assert.ok(found.every((f) => f.level === 'error' && /front-end stack forbids/.test(f.message!)), JSON.stringify(found, null, 1));
   assert.match(found.find((f) => f.dependency === 'urql')!.message!, /@apollo\/client/, 'the finding names the canonical package');
 });
 
@@ -86,7 +86,7 @@ const allowlist = (repoRoot: string, files: Record<string, unknown>, extra: obje
   repo: { profile: 'fe', kind: 'app', ...FE, ...extra },
 });
 
-test('the shipped catalog is the truth packages/hfs/catalog/stack/fe.yaml, each concern naming the truth that teaches it', () => {
+test('the shipped catalog is packages/hfs/catalog/stack/fe.yaml, each concern naming the page that teaches it', () => {
   const root = new URL('../../../../../', import.meta.url);
   const owner: { data: { concerns: (Concern & { pattern?: string })[] } } = parseYaml(fs.readFileSync(new URL('packages/hfs/catalog/stack/fe.yaml', root), 'utf8'));
   const shipped = catalog.concerns as (Concern & { pattern: string })[];
