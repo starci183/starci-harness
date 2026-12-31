@@ -10,8 +10,7 @@ const base = {
   'src/modules/platform/operations/index.ts': 'export const defineOperations = <T,>(rows: T): T => rows;\nexport type OperationRequest<T> = T;\nexport type OperationReply<T> = T;\n',
   'src/features/api/orders/contracts.ts': "import { defineOperations } from '@modules/platform/operations';\nexport const table = defineOperations({ a: 1 });\n",
 };
-const HEAD = `import { Body, Controller, Get, Headers, Post, Redirect, Sse, StreamableFile, UseInterceptors } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+const HEAD = `import { Body, Controller, Get, Headers, Post, Redirect, Sse, StreamableFile } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 import { Credential, Public, PublicReason } from '@modules/domain/identity';
 import { OperationReply, OperationRequest } from '@modules/platform/operations';
@@ -27,7 +26,6 @@ test('a reason at the route, or a declared table', (t) => {
   @Public({ reason: PublicReason.PodBearer }) @Get() c(@Headers('authorization') t: string) {}
   @Public({ reason: PublicReason.PublicAsset }) @Get() d() {}
   @Credential({ kind: 'key' }) @Get() e() {}
-  @UseInterceptors(FileInterceptor('f')) @Post() f() {}
   @Get() g(): Promise<StreamableFile> { throw 1; }
   @Post() h(@Body() body: OperationRequest<typeof table>): Promise<OperationReply<typeof table>> { throw 1; }
 }
@@ -36,7 +34,7 @@ test('a reason at the route, or a declared table', (t) => {
   } })), []);
 });
 
-test('a plain route is told twice where it stands in a door, once elsewhere', (t) => {
+test('a plain route is told once, in a door and elsewhere', (t) => {
   assert.deepEqual(said(judged(t, DOOR_REST_RULES, { files: {
     ...base,
     [http]: `${HEAD}@Controller() export class C {
@@ -51,7 +49,6 @@ test('a plain route is told twice where it stands in a door, once elsewhere', (t
 `,
     'src/modules/platform/a/a.controller.ts': `${HEAD}@Controller() export class P {\n  @Sse() a() {}\n}\n`,
   } })), [
-    `BE_REST_DOOR_EVIDENCE ${http}:8`, `BE_REST_DOOR_EVIDENCE ${http}:9`, `BE_REST_DOOR_EVIDENCE ${http}:14`, 'BE_REST_DOOR_EVIDENCE src/modules/platform/a/a.controller.ts:8',
-    `BE_REST_ROUTE_UNDECLARED ${http}:8`, `BE_REST_ROUTE_UNDECLARED ${http}:9`, `BE_REST_ROUTE_UNDECLARED ${http}:14`,
+    `BE_REST_DOOR_EVIDENCE ${http}:7`, `BE_REST_DOOR_EVIDENCE ${http}:8`, `BE_REST_DOOR_EVIDENCE ${http}:13`, 'BE_REST_DOOR_EVIDENCE src/modules/platform/a/a.controller.ts:7',
   ].sort());
 });

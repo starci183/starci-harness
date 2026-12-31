@@ -1,5 +1,5 @@
 // be-doors-rest.mts - in a back end whose default door is GraphQL, a REST route has a declared place (an operation table) or a reason at the route:
-// BE_REST_DOOR_EVIDENCE and BE_REST_ROUTE_UNDECLARED. A reason is told by decorators, parameters and the written return type.
+// BE_REST_DOOR_EVIDENCE. A reason is told by decorators, parameters and the written return type.
 import { calledName, entryOf, type Ask } from '../../../ask.mjs';
 import type { Judging, TreeRule } from '../../../rule.mjs';
 import type { SideTree, TreeFile } from '../../../side-tree.mjs';
@@ -172,10 +172,9 @@ const isServedOnlyByRest = ({ tree }: Judging, rel: string): boolean => {
 };
 
 const DOOR_MESSAGE = 'This REST route shows none of the reasons a door may not be GraphQL: a route-level probe, auth handshake or signed webhook (`@Public({ reason: PublicReason.X })`), a pod bearer (`@Public({ reason: PublicReason.PodBearer })` on a route that reads `@Headers("authorization")`), a public asset (`@Public({ reason: PublicReason.PublicAsset })` on the route or controller of a `@Get`/`@Head` route with no body, no `Authorization` or cookie read and no `CommandBus`/`EventBus` injected), a byte transfer, an OAuth redirect, an event stream (`@Sse` in the sse slot of a realtime channel) or a declared public v1 operation table. A plain JSON read belongs in the GraphQL schema, where the client already is.';
-const TABLE_MESSAGE = 'This REST route is absent from the app\'s defineOperations table. Serve public v1 JSON through @Body() request: OperationRequest<Table> and Promise<OperationReply<Table>> of the same declared table; otherwise expose it through GraphQL.';
 
 const restDoors: TreeRule = {
-  codes: ['BE_REST_DOOR_EVIDENCE', 'BE_REST_ROUTE_UNDECLARED'], sides: ['be'],
+  codes: ['BE_REST_DOOR_EVIDENCE'], sides: ['be'],
   judge(judging) {
     const { ask, tree } = judging;
     for (const file of tree.sources.values()) {
@@ -191,8 +190,7 @@ const restDoors: TreeRule = {
           if ((isRest ??= isServedOnlyByRest(judging, file.rel))) continue;
           const route: Route = { ask, tree, file, controller, method };
           if (isExcused(route) || isDeclaredRoute(route)) continue;
-          if (declaration.is === 'class') judging.report('BE_REST_DOOR_EVIDENCE', file.rel, found.at, DOOR_MESSAGE);
-          if (inTransport) judging.report('BE_REST_ROUTE_UNDECLARED', file.rel, method.at, TABLE_MESSAGE);
+          if (declaration.is === 'class' || inTransport) judging.report('BE_REST_DOOR_EVIDENCE', file.rel, found.at, DOOR_MESSAGE);
         }
       }
     }

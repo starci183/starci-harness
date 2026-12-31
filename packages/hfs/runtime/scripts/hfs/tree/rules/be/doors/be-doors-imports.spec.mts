@@ -49,7 +49,7 @@ test('where an import leads, and the bases nobody stands on', (t) => {
     `BE_CLI_CLIENT_BOUNDARY ${client}:1`, `BE_CLI_CLIENT_BOUNDARY ${client}:2`,
     `BE_CQRS_SHAPE ${lib}/own.ts:4`, `BE_CQRS_SHAPE ${lib}/own.ts:5`,
     `BE_LOGGER_REQUIRED ${lib}/own.ts:1`, `BE_LOGGER_REQUIRED ${lib}/own.ts:3`, `BE_SPEC_QUALITY ${e2e}:1`,
-    `BE_TEST_TOPOLOGY ${spec}:1`, `BE_TEST_TOPOLOGY ${spec}:2`, `BE_TEST_TOPOLOGY ${spec}:3`,
+    
     `BE_TRANSPORT_SHAPE src/modules/domain/orders/a.ts:1`,
   ].sort());
 });

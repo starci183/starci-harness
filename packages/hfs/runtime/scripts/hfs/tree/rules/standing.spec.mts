@@ -8,7 +8,8 @@ test('the folders of a side hold what their slot asks, in English', (t) => {
     'apps/core/src/app.module.ts': null,
     'src/modules/platform/clock/README.md': 'Đồng hồ của hệ thống.\n',
   } }));
-  assert.ok(findings.some(item => item.startsWith('HFS_REQUIRED_FILE_MISSING apps/core/src/app.module.ts')), findings.join('\n'));
+  // a file a back end must have is check-structure's line (HFS_SLOT_REQUIRED_MISSING), not a second one here
+  assert.deepEqual(findings.filter(item => item.startsWith('HFS_REQUIRED_FILE_MISSING')), []);
   assert.ok(findings.some(item => item.startsWith('HFS_DOC_NOT_ENGLISH src/modules/platform/clock/README.md')), findings.join('\n'));
 });
 

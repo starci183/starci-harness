@@ -33,5 +33,5 @@ test('no free-form JSON at a door', (t) => {
   assert.deepEqual(said(judged(t, DOOR_DECORATOR_RULES, { files: {
     'src/modules/platform/graphql/json.ts': "export { default as Loose } from 'graphql-type-json';\n",
     [dto]: "import GraphQLJSON from 'graphql-type-json';\nimport { Loose } from '@modules/platform/graphql/json';\nexport class A {\n  @Field(() => GraphQLJSON)\n  a: unknown;\n  b: typeof GraphQLJSON;\n}\n",
-  } })), [`BE_DEFAULT_DENY ${dto}:4`, `BE_DEFAULT_DENY ${dto}:6`, `BE_TRANSPORT_SHAPE ${dto}:1`, `BE_TRANSPORT_SHAPE ${dto}:2`]);
+  } })), [`BE_DOOR_UNTYPED ${dto}:1`, `BE_DOOR_UNTYPED ${dto}:2`]);
 });

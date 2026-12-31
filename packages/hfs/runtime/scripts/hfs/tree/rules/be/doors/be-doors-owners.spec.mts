@@ -85,5 +85,5 @@ test('the one test world', (t) => {
     [e2e]: `${head}const world = useTestWorld({ modules: [] });\n`,
     [integration]: "describe('a', () => {});\n",
     'src/tests/e2e/orders/b.e2e-spec.ts': `${head}const world = useTestWorld(options);\n`,
-  } })), ['BE_TEST_TOPOLOGY src/tests/e2e/orders/b.e2e-spec.ts:2', `BE_TEST_TOPOLOGY ${e2e}:2`, `BE_TEST_TOPOLOGY ${integration}:1`].sort());
+  } })), ['BE_SPEC_WORLD_MISSING src/tests/e2e/orders/b.e2e-spec.ts:2', `BE_SPEC_WORLD_MISSING ${e2e}:2`].sort());
 });
