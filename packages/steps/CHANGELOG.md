@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 - 2027-01-01
 
 - Removed: names of the entry that no app and no package imports: the defaults and system classes behind its helpers. Everything the README names stays.
 

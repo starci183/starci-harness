@@ -2,7 +2,7 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
-## Unreleased
+## 0.4.0 - 2027-01-01
 
 - Removed: the entry `@starci/seed/postgres`. No app imports it: a database is backed up by `starci app db dump`.
 - Removed: helpers of the root entry that no app imports and the README does not name.

@@ -1,6 +1,6 @@
 {
   "name": "@starci/event-stream",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "description": "A framework-agnostic Server-Sent Events client for browsers and Node 18+: Bearer auth with one renewal, Last-Event-ID resume, backoff, heartbeat timeout, interceptors and an async iterator.",
   "type": "module",
   "license": "MIT",

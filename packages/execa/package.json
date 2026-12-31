@@ -1,6 +1,6 @@
 {
   "name": "@starci/execa",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Run an executable with literal arguments, isolated environment options and explicit stream and process lifetimes.",
   "keywords": [
     "cli",

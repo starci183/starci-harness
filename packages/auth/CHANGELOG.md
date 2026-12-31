@@ -2,7 +2,7 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
-## Unreleased
+## 0.11.0 - 2027-01-01
 
 - Removed: the entries `@starci/auth/client/react` and `@starci/auth/client/oidc`, with the types and codes only they used. No app imports them: a browser keeps its session with `createAuthClient`, and an outside identity provider is reached through the server.
 - Removed: constants and helpers of `./server`, `./oidc` and `./client` that no app imports and the README does not name.
