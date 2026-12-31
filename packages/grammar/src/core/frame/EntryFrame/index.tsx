@@ -48,7 +48,11 @@ const CentredTask = ({ identity, tools, footer, children }: EntryFrameBase) => (
     </div>
 )
 
-/** A full-height entry task: a desktop context pane beside one bounded form, or the form centred alone under a bar. */
+/**
+ * Use when the whole page is one step of the way into an app, with no app chrome round it; not for a task of a signed-in reader: `WorkspaceShell`.
+ *
+ * A full-height entry task: a desktop context pane beside one bounded form, or the form centred alone under a bar.
+ */
 export const EntryFrame = (props: EntryFrameProps) => (
     <main
         aria-label={props.label}

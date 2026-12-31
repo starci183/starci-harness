@@ -46,6 +46,8 @@ const IdentityLockupInner = ({ title, subtitle, logoSrc, markShape = "square", m
 )
 
 /**
+ * Use when a workspace or brand is named by its mark, as a switcher; not when a person or provider stands alone: `Avatar`.
+ *
  * An uploaded logo (transparent and contained by default) or the Grammar's own initials beside a title and a muted subtitle, drawn with no caret and no button chrome. The whole lockup is a
  * PlainPressable, so it can trigger a menu or popover (the workspace switcher of a top bar). The name is the visible text.
  */

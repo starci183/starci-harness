@@ -53,6 +53,8 @@ const ShareTargetsInner = ({ label, targets }: ShareTargetsProps) => (
 )
 
 /**
+ * Use when a link is sent to one of several places; not for ordinary commands: `Button`.
+ *
  * COMPOSITE - `ShareTargets`: the row of places a link can be sent to. Every target is one equal cell, the whole of it the press target (at least the 44
  * touch size on both axes): the mark on the quiet round tile of a row (a glyph through `IconTile`, a logo at the same glyph size on the same plate), its name centred under it. A target that leaves the app is a real link
  * opened in a new tab; a command of the page (the system's share sheet) is a button; both look the same. Cells share the width and wrap when it runs out.

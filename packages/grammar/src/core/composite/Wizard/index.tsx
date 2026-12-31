@@ -232,6 +232,8 @@ const WizardInner = ({
 }
 
 /**
+ * Use when the reader answers one part at a time because a later one depends on it; not when one page holds every field: `Form`, or nothing is answered: `Stepper`.
+ *
  * Multi-step flow with progress tracking, per-step validation gating, Back/Next/Finish navigation, and an optional
  * completed result panel.
  */

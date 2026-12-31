@@ -88,7 +88,7 @@ export type CodeBlockProps = NoChildren & CodeBlockSource & {
     readonly copyable?: boolean
     readonly scheme?: CodeBlockScheme
     readonly labels?: Partial<CodeBlockLabels>
-    /** Unresolved code (contexts/ui/state/nothing-jumps.yaml): the frame and header keep their box; the code is laid out unseen under a shimmer, `aria-busy`. */
+    /** Unresolved code: the frame and header keep their box; the code is laid out unseen under a shimmer, `aria-busy`. */
     readonly isLoading?: boolean
 }
 
@@ -125,6 +125,8 @@ const DiffLines = ({ rows, tokens, words }: { readonly rows: readonly CodeDiffLi
 const lineCount = (code: string): number => code.replace(/\n$/, "").split("\n").length
 
 /**
+ * Use when code stands on its own in a page; not inside `Markdown`, whose fences draw it themselves.
+ *
  * FRAME - `CodeBlock`: a lesson's code on its own, outside an article. One bordered block: a header naming the file
  * and its language with the Copy command; the code numbered from `start`, the marked ranges in the code palette's highlight-line tint; a note under it.
  * The header is drawn only when it has something to hold; a Copy with nothing beside it stands at the end of the code. A line range is said only

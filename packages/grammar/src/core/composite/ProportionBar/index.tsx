@@ -63,6 +63,8 @@ const SEQUENCE: readonly ProportionBarTone[] = ["accent", "success", "warning", 
 type SegmentStyle = CSSProperties & { readonly "--starci-core-proportion-share": string }
 
 /**
+ * Use when one whole is split in parts read as amounts, or filled against a quota (`total`, `rest`, never a neutral part for what is left); not when several wholes are compared: `SegmentBar`.
+ *
  * One track split into segments, each part's share of the whole, with a legend under it (a dot in the part's tone, its label and
  * its amount as real text). With a `total` the parts fill only their share of it and the rest of the track stays empty. The track is HeroUI ProgressBar's (8px at md, its corner, never a pill). A list for assistive technology: every item reads "label, amount". It draws no axis, no percentage
  * and no animation; two or three parts of one whole are this, many columns on one scale are the ext `BarChart`.

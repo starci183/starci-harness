@@ -53,7 +53,7 @@ export const headerTabRows = (tabs: PageHeaderTabs | TabRows | undefined): { rea
 }
 
 export type PageHeaderProps = PageHeaderTabRows & {
-    /** The page heading, the document's one `h1` (contexts/ui/structure/type/rank.yaml). */
+    /** The page heading, the document's one `h1`. */
     readonly title: ReactNode
     /** Optional short topic/category pill kicker above the page heading, led by the brand accent dot (Q04=B). */
     readonly eyebrow?: string
@@ -66,9 +66,9 @@ export type PageHeaderProps = PageHeaderTabRows & {
      * trail by design. An app console page states one of the two (lint `page-breadcrumbs`); `"root"` draws nothing.
      */
     readonly breadcrumbs?: PageHeaderBreadcrumbs | "root"
-    /** The one supporting line under the heading (contexts/ui/structure/type/rank.yaml, muted). */
+    /** The one supporting line under the heading (muted). */
     readonly description?: ReactNode
-    /** A short summary line of facts about the page's subject (contexts/ui/structure/type/rank.yaml, muted), e.g. "Acme Pay · Globex Bank · ****6789". */
+    /** A short summary line of facts about the page's subject (muted), e.g. "Acme Pay · Globex Bank · ****6789". */
     readonly meta?: ReactNode
     /** Status chips beside the heading (`Badge`, `StatusDot`): settled facts about the page's subject. */
     readonly status?: ReactNode
@@ -79,7 +79,7 @@ export type PageHeaderProps = PageHeaderTabRows & {
     /** The measure of the page content below, so the header's content edges align with it. Default `product`. */
     readonly measure?: PageContainerProps["measure"]
     /**
-     * Draw the header as inert geometry while the subject is unresolved (contexts/ui/state/loading-and-failed.yaml). Skeleton parity: `title`,
+     * Draw the header as inert geometry while the subject is unresolved. Skeleton parity: `title`,
      * `description`, `meta`, `status`, `mark` and `actions` keep their slots and are laid out unseen as measured
      * placeholders under a shimmer, so the loading band has the ready band's box. The breadcrumbs and the tabs stay real
      * (a crumb whose label is unknown takes its own `isLoading`); the root is `aria-busy`.
@@ -94,6 +94,8 @@ const slot = (content: ReactNode, isLoading: boolean, shape: "text" | "block" = 
     isLoading ? <SkeletonPlaceholder shape={shape}>{content}</SkeletonPlaceholder> : content
 
 /**
+ * Use when a `Page` draws it from `header`; not placed by an app.
+ *
  * The page header band: the trail, the page heading with its mark, status and summary, the page's commands, the level-1 page tabs and the toolbar
  * tier, on a surface band across the primary region.
  *

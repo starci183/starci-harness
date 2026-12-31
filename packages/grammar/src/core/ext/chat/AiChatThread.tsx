@@ -100,6 +100,8 @@ const appendedText = (message: AppendMessage): string =>
     message.content.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("\n")
 
 /**
+ * Use when one reader talks with one AI assistant; not for people talking together: `ChatFrame` with `MessageBubble`.
+ *
  * EXT - `AiChatThread` (`@starci/grammar/core/ext/chat`): a whole chat with an assistant, the way Claude and Codex draw one. Built on
  * assistant-ui's headless primitives over its EXTERNAL STORE runtime (`useExternalStoreRuntime`): the app owns the messages and the run, and
  * every send, stop and retry goes through the runtime to the app's callbacks; assistant-ui keeps the viewport (it follows a streaming answer

@@ -22,12 +22,12 @@ type ChatFrameBase = {
     readonly children?: ReactNode
     /**
      * What the thread shows while it holds no message (an `EmptyState` or `EmptyNotice`). With no message and this given, it stands in the middle of the thread,
-     * on both axes (contexts/ui/use/empty-state/empty-state.choose.place.yaml); a thread with messages never draws it. The first read is `isLoading`, never this.
+     * on both axes; a thread with messages never draws it. The first read is `isLoading`, never this.
      */
     readonly empty?: ReactNode
     /** The element that scrolls (the thread), for jump-to-message. */
     readonly scrollRef?: Ref<HTMLDivElement>
-    /** The first read of the thread has no data yet (contexts/ui/state/loading-and-failed.yaml): the thread draws its loading structure. */
+    /** The first read of the thread has no data yet: the thread draws its loading structure. */
     readonly isLoading?: boolean
     /** The read failed: this takes the place of the thread's messages. Loading comes first, then error. */
     readonly error?: ErrorData
@@ -41,7 +41,7 @@ type ChatFrameBase = {
 
 /** A talk the reader writes in. */
 type ChatFrameWithFooter = ChatFrameBase & {
-    /** The composer. Omitted, the frame draws no footer and no line above it. */
+    /** The composer. Omitted, the frame draws no footer and no line above it. A suggested answer to a customer fills the composer and waits to be sent: a wrong price or date cannot be taken back. */
     readonly footer?: ReactNode
     readonly decision?: never
 }
@@ -93,6 +93,8 @@ const useFollowNewest = (scrollRef: Ref<HTMLDivElement> | undefined, isEmpty: bo
 }
 
 /**
+ * Use when people talk together, on a pane (`Pane content="chat"`), a `Drawer` body or a section with a height; not when one reader talks with an assistant: `AiChatThread`.
+ *
  * The one chat frame, on any host (a `Pane content="chat"` of a PaneGrid, a `Drawer` body, a page `Section`): the header zone (who the reader talks to), one 1px
  * full-width line, the thread (the only scroller, on the one white ground, opening at the newest message and following new ones while the reader is at the foot), one
  * 1px full-width line, then the footer zone (omitted with its line when neither `footer` nor `decision` is given). Nothing else in the frame draws a divider. The frame fills the

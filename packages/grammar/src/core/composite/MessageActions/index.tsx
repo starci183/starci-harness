@@ -53,7 +53,7 @@ export type MessageActionsProps = NoChildren & {
 /** What `MessageBubble messageActions` takes: everything but the side, which the bubble knows. */
 export type MessageActionsConfig = Omit<MessageActionsProps, "side" | "isVisible">
 
-/** The one control size (contexts/grammar/token/size.yaml, 0.64.49): the vendor `md` box, held at that size by the sheet. */
+/** The one control size (0.64.49): the vendor `md` box, held at that size by the sheet. */
 const ACTION = { variant: "ghost", size: "md", isIconOnly: true } as const
 
 /**
@@ -138,5 +138,9 @@ const MessageActionsInner = ({ side, labels, onReact, onMore, onReply, menu, onM
 
 const MessageActionsGate = (props: MessageActionsProps) => useIsLoading(undefined) ? null : <MessageActionsInner {...props} />
 
-/** The hover rail of a chat message: react, reply and more as ghost icon buttons. The whole behaviour is described on `MessageActionsInner` above. */
+/**
+ * Use when acts done to one message are offered, through `MessageBubble` `messageActions`; not as a row of buttons under a message.
+ *
+ * The hover rail of a chat message: react, reply and more as ghost icon buttons. The whole behaviour is described on `MessageActionsInner` above.
+ */
 export const MessageActions = MessageActionsGate

@@ -424,6 +424,8 @@ const Canvas = (props: ErdMapProps): ReactElement => {
 const NODE_TYPES: NodeTypes = { erd: EntityView }
 
 /**
+ * Use when a relation starts at a field or says one or many; not when it only says two kinds are linked: `SchemaMap`.
+ *
  * The map of the records of an app: a box per entity (a round tile, its name and record count, a row per field with its plain type, a port on each side of every row)
  * and a line per relation, from the field that points to the head of the entity it points at, laid out by ELK (left to right) and, on a phone, in one column with the relations in lanes at its right, with a crow's foot
  * where many stand and two bars where one stands. Pressing an entity calls `onOpen`; hovering a relation or an entity lights both ends. Render it inside a Grammar `Fragment`.

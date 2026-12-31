@@ -25,7 +25,7 @@ export type MessageBubbleGroupPosition = "single" | "first" | "middle" | "last"
 
 /**
  * `incoming`: someone else wrote it (start side, the FLAT surface: `--surface` with its foreground, the edge line, no shadow, on the thread's `--background`).
- * `outgoing`: the reader's own message (end side, the brand fill `--accent` with `--accent-foreground`). contexts/grammar/rule/talk/message.faces.yaml; the app never restyles a face.
+ * `outgoing`: the reader's own message (end side, the brand fill `--accent` with `--accent-foreground`). the app never restyles a face.
  */
 export type MessageBubbleSide = "incoming" | "outgoing"
 
@@ -105,6 +105,7 @@ type MessageBubbleFace =
         /**
          * The card's bottom area (0.64.16, `CardKeyboard`): `rows` of 1 to 3 keys running edge to edge of the card, a `list` of picks (label start, meta end),
          * an `input` row (the app's field and the send key), or the `settled` line of an answered card. Omitted, the card has no bottom area.
+         * Answers are this data, never `Button`s or a `Grid` in the body; a card that is only a question is a `ChoiceCard`.
          */
         readonly keyboard?: CardKeyboardData
         /** The reply keyboard: rows of keys ATTACHED under the card face, one shared edge, the face's bottom corners squared and the keyboard's rounded. */
@@ -112,7 +113,7 @@ type MessageBubbleFace =
     }
 
 /**
- * One unresolved message (contexts/ui/state/loading-and-failed.yaml): with a `side`, the bubble face on that side with two Skeleton text lines in the
+ * One unresolved message: with a `side`, the bubble face on that side with two Skeleton text lines in the
  * body and, only with `hasAvatar`, a Skeleton circle in its column. No author, meta, status, actions or footer are drawn, so no
  * control exists. The bubble is `aria-hidden`.
  */
@@ -124,7 +125,7 @@ type MessageBubbleSkeleton = {
 }
 
 /**
- * A conversation whose messages have not been read (contexts/ui/state/loading-and-failed.yaml): without a `side`, one `aria-busy` thread of bubbles that
+ * A conversation whose messages have not been read: without a `side`, one `aria-busy` thread of bubbles that
  * alternate incoming and outgoing, the way a list of `MessageBubble` reads. The Grammar chooses how many. Place it as the
  * conversation content of a `PaneGrid` (or any scroll owner). `hasAvatar` gives each incoming bubble a Skeleton circle.
  */
@@ -300,7 +301,7 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
 /**
  * One message of a conversation. The app owns the thread (order, grouping, day dividers with `Divider label`, scroll with
  * `VerticalScrollRegion`); this owns the anatomy of a single message: avatar column, author line, the bubble face and its
- * actions. A family draws both faces its own way (contexts/grammar/rule/talk/message.faces.yaml). Common: incoming is the flat surface pair (edge line, no shadow), outgoing
+ * actions. A family draws both faces its own way. Common: incoming is the flat surface pair (edge line, no shadow), outgoing
  * the brand fill (the accent pair; inline content inherits its foreground), and two bubbles of one run square the corners where they meet, on the sender's side. Core: the
  * reader's own message is the one bubble, one corner on every side, and everyone else's is plain words. With `isLoading` it draws inert geometry instead, one bubble or a
  * whole loading thread; with `error` the failure.
@@ -323,9 +324,11 @@ const MessageBubbleInner = (props: MessageBubbleProps) => {
 }
 
 /**
+ * Use when people talk in a thread (`ChatFrame`); not when one reader talks with one assistant: `AiChatThread`, and no app draws its own bubble.
+ *
  * One message of a conversation. The app owns the thread (order, grouping, day dividers with `Divider label`, scroll with
  * `VerticalScrollRegion`); this owns the anatomy of a single message: avatar column, author line, the bubble face and its
- * actions. A family draws both faces its own way (contexts/grammar/rule/talk/message.faces.yaml). Common: incoming is the flat surface pair (edge line, no shadow), outgoing
+ * actions. A family draws both faces its own way. Common: incoming is the flat surface pair (edge line, no shadow), outgoing
  * the brand fill (the accent pair; inline content inherits its foreground), and two bubbles of one run square the corners where they meet, on the sender's side. Core: the
  * reader's own message is the one bubble, one corner on every side, and everyone else's is plain words. With `isLoading` it draws inert geometry instead, one bubble or a
  * whole loading thread; with `error` the failure.

@@ -56,7 +56,7 @@ type ListSection = {
     /**
      * `rows` (default): title (16) with a supporting line (14), indented under the section title with p-4 at the list's edge and p-3 at a divider (0.48.0).
      * `settings` (0.48.0): the same rows flush with the section title (no indent), each a 16 title, its 14 hint and its `control` at the end (a Switch, a Select).
-     * `keyValue`: each row is a key (`title`, 16, primary) and its `value` (14, secondary, at the end), so the hierarchy reads key then value. `suggestions` (contexts/ui/use/message-bubble/replies.yaml): the replies a message card offers, one row per reply, its plain text (14,
+     * `keyValue`: each row is a key (`title`, 16, primary) and its `value` (14, secondary, at the end), so the hierarchy reads key then value. `suggestions`: the replies a message card offers, one row per reply, its plain text (14,
      * regular, wrapping, never truncated) with a trailing chevron; give every row `onPress` (it sends that text) and nothing else.
      */
     readonly layout?: "rows" | "keyValue" | "suggestions" | "settings"
@@ -95,10 +95,10 @@ type FiguresSection = NoChildren & {
     readonly items: readonly Figure[]
 } & ((SectionHeadProps & { readonly ariaLabel?: never }) | HeadlessFigures)
 
-/** The status every section takes from its read (contexts/ui/state/read-states.yaml). */
+/** The status every section takes from its read. */
 type SectionStatus = {
     /**
-     * The first read has no data yet (contexts/ui/state/read-states.yaml). The head keeps its title and draws `meta` and
+     * The first read has no data yet. The head keeps its title and draws `meta` and
      * `action` as geometry, and the caption below the body as a skeleton line; the count is hidden; the rows are drawn from the rows given (the block's same-shape placeholder)
      * or a default few; a region's children follow. A refresh that already has data is not loading. Inside a loading
      * region the section follows the region.
@@ -127,7 +127,7 @@ type SectionCaption = {
 type NoSublabel = { readonly sublabel?: never }
 
 /**
- * A GROUP inside a labelled section (0.37.7, contexts/ui/use/card/sublabel.yaml): it is named by a Sublabel (12 / 500 muted) set 8px above its body, never by a second Label. A section has
+ * A GROUP inside a labelled section (0.37.7): it is named by a Sublabel (12 / 500 muted) set 8px above its body, never by a second Label. A section has
  * exactly ONE Label; sibling groups stand 32px apart. `sublabel` and `title` are never given together.
  */
 type SublabelSection = (RegionSection | ListSection) & {
@@ -204,15 +204,17 @@ const ListBody = ({ list, isLoading, error }: { readonly list: ListSection; read
 }
 
 /**
+ * Use when a named part of a page holds a list, facts, figures or a region (never a card round them); not when it is one object with a face of its own: `SurfaceCard`.
+ *
  * A named part of a page: a real `<section>` landmark with no surface, border or padding, headed by its own title.
  * The title is the heading and the landmark's name, so there is no free heading to place and no label to repeat.
- * Its head, its filter and its body are blocks under one heading: one row step apart (contexts/ui/structure/space/space.choose.gap.yaml; the section step before 0.27),
+ * Its head, its filter and its body are blocks under one heading: one row step apart (the section step before 0.27),
  * one step closer than the region step a section keeps from its siblings (the proximity law).
  *
  * `kind="region"` (the default) holds `children`, with an optional flat `filter` row that narrows all of them (a catalog of several lists under one
  * toolbar, never a rowless card borrowed for its zones); a region whose heading the page already gives takes `ariaLabel` in place of `title`
  * (0.43.1). `kind="list"` is THE list, wherever it stands (the page canvas, a card body, a
- * drawer, a pane): rows divided by hairlines, bare or in one surface as contexts/ui/structure/surface/bare-or-surface.yaml says (a pressable list on the page). Typed `items`, an optional `layout`, an optional `filter` and a required `empty` state; its title owns the list heading and
+ * drawer, a pane): rows divided by hairlines, bare, or in one surface where the list is pressed on the page. Typed `items`, an optional `layout`, an optional `filter` and a required `empty` state; its title owns the list heading and
  * accessible name.
  * `kind="figures"` is the one strip of key figures: separate soft-grey tiles with no border and no line between them, wherever it stands, never a bordered card; a required `ariaLabel`
  * keeps an already-headed strip headless, while `title` gives a strip its own visible heading. Those forms cannot be mixed.

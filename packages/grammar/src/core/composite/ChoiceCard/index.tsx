@@ -42,6 +42,8 @@ export type ChoiceCardProps = NoChildren & {
 export type ChoiceCardCell = { readonly kind: "option"; readonly index: number; readonly row: number; readonly col: number; readonly isFull: boolean } | { readonly kind: "other"; readonly row: number; readonly col: 0; readonly isFull: true }
 
 /**
+ * Use when a message is one question with a closed set of short answers; not when the message also states facts first: `MessageBubble` with `keyboard`, and a form field that waits to be sent: `RadioGroup`.
+ *
  * COMPOSITE - `ChoiceCard`: a question with its answers as ONE card (Telegram's inline keyboard, the iOS alert), the body of `MessageBubble content="card"`:
  * the short question on top, then the answers as cells in the same frame, separated by hairlines (horizontal between rows, vertical between the two cells
  * of a row). A long answer fills its row, short ones go two to a row; `other` adds the last full-width cell ("Việc khác…"). Each cell names the thing,

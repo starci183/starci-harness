@@ -4,7 +4,7 @@ import { useStanding } from "../../standingContext.js"
 import { markdownArticleClassName } from "./classNames.js"
 import type { MarkdownArticleProps } from "./index.js"
 
-/** The article's own element. In a bubble's body it says so, and its sheet draws a table as rows on the talk's ground (contexts/grammar/core/look/chat.message). */
+/** The article's own element. In a bubble's body it says so, and its sheet draws a table as rows on the talk's ground. */
 export const ArticleRoot = (props: MarkdownArticleProps) => {
     const { bubble } = useStanding()
     return (

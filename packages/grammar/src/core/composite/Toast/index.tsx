@@ -62,7 +62,7 @@ export type ToastQueue = {
     readonly add: (options: ToastOptions) => string
     /** Merge options into a toast. */
     readonly update: (id: string, options: Partial<ToastOptions>) => void
-    /** Turn a toast into another: its options are replaced whole, its id and its place are kept. */
+    /** Turn a toast into another: its options are replaced whole, its id and its place are kept. One act is one toast: a `pending` one is turned into its result here. */
     readonly replace: (id: string, options: ToastOptions) => void
     readonly dismiss: (id: string) => void
     readonly clear: () => void
@@ -409,6 +409,8 @@ export const ToastRegionView = ({
 }
 
 /**
+ * Use when mounted once, to draw the shared `toastQueue`; not per page or per form.
+ *
  * COMPOSITE - `Toaster`: the fixed notification region that renders a toast queue.
  *
  * Mount it once inside the app's `GrammarRoot`; wherever that is, it renders into that root, as every overlay does. A

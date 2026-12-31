@@ -74,7 +74,7 @@ type RowDragDom = {
 export type ListRowProps = NoChildren & {
     readonly row: ListRowData
     /**
-     * Draw the row as inert geometry while its content is unresolved (contexts/ui/state/loading-and-failed.yaml): the title becomes a Skeleton
+     * Draw the row as inert geometry while its content is unresolved: the title becomes a Skeleton
      * text line, the description a second line, the leading mark a Skeleton circle and the action a small Skeleton
      * footprint, each only if the row carries it, so the loading row has the size of the loaded one. The `detail` is
      * drawn as the caller built it, from the same data with its own skeleton flag. The row is `aria-hidden` and
@@ -93,7 +93,7 @@ const Leading = ({ leading }: { readonly leading: ItemLeading }) => {
     if ("logo" in leading) return <IconTile artwork={<BrandMark name={leading.logo} />} />
     // A logo with no size is the small mark in a row (`Avatar` reads the row lead); every other avatar is the 40 round mark.
     if (leading.avatar !== undefined) return <Stand isRowLead><Avatar {...leading.avatar} {...(leading.size === undefined ? {} : { size: leading.size })} isDecorative /></Stand>
-    // A number is always the round 20 item tile, a pressable row included; 40 is for an icon (contexts/grammar/rule/size/tile.size).
+    // A number is always the round 20 item tile, a pressable row included; 40 is for an icon.
     if (leading.step !== undefined) return <IconTile step={leading.step} tone={leading.tone ?? "neutral"} size="item" />
     if ("image" in leading && leading.image !== undefined) {
         if (leading.activity !== undefined) return <IconTile image={leading.image} activity={leading.activity} />
@@ -409,6 +409,8 @@ const ListRowInner = ({ row, isLoading = false, isCarried = false }: ListRowProp
 )
 
 /**
+ * Use when a `Section` or `Board` draws its rows from data; not as a card or a loose row of your own.
+ *
  * The one drawing of a row, inside the `Section` of rows (and a Board item card): leading mark, title with its
  * badges, one supporting line, one visible command and a menu, with an optional detail under the copy. It is an `<li>`
  * and is never rendered loose; the collection that holds it is the list.

@@ -73,11 +73,13 @@ export type PaneHeaderProps = NoChildren & {
      * after `actions`, for a side pane that opens beside the page and goes away.
      */
     readonly close?: { readonly label: string; readonly onPress: () => void }
-    /** The subject is unresolved (contexts/ui/state/loading-and-failed.yaml): `title`, `description`, `mark`, `status` and `actions` lay out unseen under a shimmer. */
+    /** The subject is unresolved: `title`, `description`, `mark`, `status` and `actions` lay out unseen under a shimmer. */
     readonly isLoading?: boolean
 }
 
 /**
+ * Use when a pane or a side panel needs its head; not when a part of a scrolling page is headed: `Section`.
+ *
  * The head band of one pane: the back control of a phone, the identity mark, the title with its status and one supporting
  * line, and the pane's commands, in one row as tall as a touch target so that heads side by side across a PaneGrid row
  * share one height. It is the content of a `PaneSection align="center"`; it takes no padding of its own (the section

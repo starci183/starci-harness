@@ -39,6 +39,8 @@ export type FormProps = {
 }
 
 /**
+ * Use when the app writes the fields itself and the reader sends them once; not when a schema gives the fields: `SchemaForm`.
+ *
  * The form boundary. Controls inside validate on submit (native constraint validation, required
  * values, and any `validationErrors` from the server matched by field name) and show the message in
  * their own error slot; the first invalid control receives focus. So does it when the app validates (`errorMessage` or

@@ -53,6 +53,8 @@ export const INITIAL_WIDTH = 320
 export const CAPACITY_LABEL = { fill: CHART_TEXT_FILL, ...CHART_TEXT_STYLE } as const
 
 /**
+ * Use when one amount per category or period is read by name; not when the shape over many dates matters: `AreaChart`.
+ *
  * EXT (`@starci/grammar/core/ext/recharts`) - `BarChart`: one series of bars over a category or date axis. Responsive to its
  * container's width; the same look at 1440 and 390, only narrower. Use for charts only; an app never imports `recharts` itself.
  */

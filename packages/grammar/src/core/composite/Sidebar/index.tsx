@@ -105,6 +105,8 @@ const sectionKey = (id: string) => `sidebar-section:${id}`
 type SidebarTooltipItem = { readonly target: Element; readonly id: string; readonly label: string }
 
 /**
+ * Use when a signed-in app's places fall in groups or are too many for one line, as the `navigation` of `WorkspaceShell`; not on a public site: `TopBar` or `SiteHeader`.
+ *
  * Shared grouped sidebar renderer; apps own route, permission, copy and persistence policy.
  *
  * Geometry is owned by `.starci-core-sidebar*` in the packaged stylesheet, and the collapsed and

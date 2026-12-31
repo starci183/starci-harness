@@ -158,6 +158,8 @@ export type TopBarProps = NoChildren & AriaAttributes & (WithSubnavigation | Wit
 }
 
 /**
+ * Use when an app or site has one bar over every page (`fit` moves what does not fit into its menu; never wrap or hand-build the row); not when a site entry opens a panel of links: `SiteHeader`.
+ *
  * The application bar (`<header>`, the banner landmark at page level): brand, inline navigation,
  * actions and a menu trigger that replaces the inline navigation below 48rem, and at most one more layer (`subnavigation`). The trigger reports
  * `aria-expanded`; the drawer it opens stays app/overlay-owned.

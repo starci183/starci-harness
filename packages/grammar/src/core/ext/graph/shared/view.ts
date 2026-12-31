@@ -1,5 +1,5 @@
 /**
- * The first view of every graph mode, on every screen alike (contexts/grammar/rule/ext/graph.first-view): fitted. The whole graph is visible, centred in the frame
+ * The first view of every graph mode, on every screen alike: fitted. The whole graph is visible, centred in the frame
  * inside the insets (the zoom buttons' room), at 100% or less, never enlarged. Only a graph that would need less than the least zoom is shown at that zoom: at its start
  * while its focus (the running step, the heaviest bubble or the app's `focusId`) stands in view there, else centred on that focus, its start never further in than the inset.
  *

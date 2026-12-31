@@ -44,7 +44,7 @@ export type DescriptionListProps = NoChildren & {
      */
     readonly density?: "default" | "compact"
     /**
-     * Unresolved values (contexts/ui/state/loading-real-parts.yaml): every `term` stays real text; each `description` is laid out unseen under a
+     * Unresolved values: every `term` stays real text; each `description` is laid out unseen under a
      * shimmer bar, so every pair keeps its ready size (skeleton parity). The list is `aria-busy`.
      */
     readonly isLoading?: boolean
@@ -110,6 +110,8 @@ const DescriptionListInner = (props: DescriptionListProps) => {
 }
 
 /**
+ * Use when label and value facts are only read; not when they are compared across records: `DataTable`, and key figures: `Section kind="figures"`.
+ *
  * Term/value pairs (details, metadata, settings summaries) as a real `<dl>`. Key figures are not pairs: a strip of
  * them is `Section kind="figures"`, the ribbon, which owns the cells, the lines between them and the figure scale.
  */

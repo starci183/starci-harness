@@ -88,7 +88,7 @@ type AlertBase = {
      */
     readonly urgency?: AlertUrgency
     /**
-     * Unresolved banner (contexts/ui/state/skeleton-plain.yaml): the same anatomy in the neutral tone, not announced (no status role), its
+     * Unresolved banner: the same anatomy in the neutral tone, not announced (no status role), its
      * glyph, title, description and actions laid out unseen under shimmers, so it keeps the ready box (skeleton parity).
      */
     readonly isLoading?: boolean
@@ -244,6 +244,8 @@ const AlertInner = (props: AlertProps) => {
 }
 
 /**
+ * Use when something a reload would still find true (broken, unpaid, blocked, stale) or the verdict a page is opened for must be told in place; not when it only answers a press: `Toast`.
+ *
  * COMPOSITE - `Alert`: an inline, in-flow banner about the region it sits in.
  *
  * Its one look is the tone's soft pair: the background is `--<tone>-soft` at full strength, the

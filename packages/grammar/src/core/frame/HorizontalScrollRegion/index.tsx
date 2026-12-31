@@ -8,8 +8,8 @@ import { scrollRegionFocusProps } from "../VerticalScrollRegion/index.js"
 /**
  * Which overflow answer this region gives for its one axis.
  *
- * `always` is the region standing on its own: the axis scrolls, full stop (contexts/ui/structure/width/overflow.yaml). `needed` is
- * the same one axis scrolling only where the content actually overflows (contexts/ui/structure/width/overflow.yaml) - the answer a
+ * `always` is the region standing on its own: the axis scrolls, full stop. `needed` is
+ * the same one axis scrolling only where the content actually overflows - the answer a
  * peer strip gives.
  */
 export type HorizontalScrollRegionOverflow = "always" | "needed"
@@ -64,7 +64,11 @@ export const HorizontalScrollRegionPart = forwardRef<HTMLDivElement, HorizontalS
 
 HorizontalScrollRegionPart.displayName = "HorizontalScrollRegionPart"
 
-/** Preserve intrinsic inline content and expose HeroUI's horizontal overflow affordance. */
+/**
+ * Use when content of its own width must scroll sideways; not for tables, boards or tabs, which scroll by themselves.
+ *
+ * Preserve intrinsic inline content and expose HeroUI's horizontal overflow affordance.
+ */
 export const HorizontalScrollRegion = forwardRef<HTMLDivElement, HorizontalScrollRegionProps>((props, ref) => <HorizontalScrollRegionPart {...props} ref={ref} />)
 
 HorizontalScrollRegion.displayName = "HorizontalScrollRegion"

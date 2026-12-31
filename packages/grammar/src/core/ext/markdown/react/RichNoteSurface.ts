@@ -9,6 +9,8 @@ export interface RichNoteSurfaceProps {
 }
 
 /**
+ * Use when the app's own editor writes a note (its content host is `children`); not to show one: `Markdown`.
+ *
  * The page of a note being edited: it fills its pane, scrolls inside itself and draws the editor's content with the type and spacing of
  * the same note rendered. It holds no editor: the app brings one and names its nodes with `RICH_NOTE_CLASS`.
  */

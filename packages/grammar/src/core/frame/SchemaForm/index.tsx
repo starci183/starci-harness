@@ -609,6 +609,8 @@ const Fields = ({ parent, schema, isGiven = false, ctx }: { readonly parent: Sch
 )
 
 /**
+ * Use when a schema gives the fields, or a person and an agent fill them together; not to ask a yes for written facts: `ApprovalCard`.
+ *
  * A form drawn from a schema (a zod schema through `z.toJSONSchema`, or a JSON Schema written by hand): one control per field by its kind (a line, several lines, a number, a switch, a
  * choice, one or several images or files in an upload slot, a list the person adds to, removes from and, where the app says so, reorders), the label over the control, and the states of
  * a form that is filled by two hands: a field the person edited carries "You edited" so the agent leaves it alone; a field the agent is writing is read-only and says so; a field the

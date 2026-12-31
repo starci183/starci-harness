@@ -46,7 +46,7 @@ type StepperBaseProps = NoChildren & {
     /** App-owned assistive text per state, e.g. "completed". Omitted states are announced by position only. */
     readonly stateLabel?: (state: StepperStepState) => string | undefined
     /**
-     * The flow is loading (contexts/ui/state/loading-real-parts.yaml): step labels stay real text when given (an empty label draws a Skeleton text line), each
+     * The flow is loading: step labels stay real text when given (an empty label draws a Skeleton text line), each
      * marker becomes a static Skeleton circle, descriptions are not drawn, no step is current or a button, and the landmark is `aria-busy`.
      * The horizontal connector lines keep the border colour, since no step is complete.
      */
@@ -266,6 +266,8 @@ const StepperMarkers = ({
 }
 
 /**
+ * Use when the reader watches which stage a run or a form has reached; not when each step is answered: `Wizard`.
+ *
  * A multi-step flow's progress. The current step carries `aria-current="step"`; each step exposes
  * `data-grammar-step-state`. With `onStepSelect` the steps are buttons and the arrow keys move
  * between them. A horizontal stepper centres each marker over its label and joins the markers with a connector line

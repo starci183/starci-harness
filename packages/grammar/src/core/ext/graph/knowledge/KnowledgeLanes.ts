@@ -16,7 +16,7 @@ const NUMBER_PLATE: ToneSlot = { soft: "var(--success)", ink: "var(--success-for
 
 /**
  * How far a wire stops short of the chip it points at: the graphs' open V is drawn with its point on the chip's edge and the wire runs on into the V,
- * as a line of the knowledge map does (contexts/grammar/rule/ext/graph.line-end).
+ * as a line of the knowledge map does.
  */
 const HEAD_INSET = 0.75
 
@@ -253,6 +253,8 @@ const wireOf = (key: string, relation: "pre" | "next", from: DOMRect, to: DOMRec
 const reducedMotion = (): boolean => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 /**
+ * Use when many things to learn have an order; not when they have none: `KnowledgeMap`.
+ *
  * A learning roadmap as lanes: one ROW per cluster, one COLUMN per learning step (`stepsOf`: 0 with no prerequisite, else one past its highest
  * prerequisite), every item a chip in its cell, ready items (with a `number`) first. Pointing at, focusing or tapping a chip dims the rest, marks its
  * prerequisites and the items it unlocks and draws curved arrows to and from it (the graphs' open V) in an overlay measured from the page; a click or

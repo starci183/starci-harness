@@ -35,6 +35,8 @@ export type NoteTabsProps = NoChildren & {
 }
 
 /**
+ * Use when several notes are open above a vault's editor; not when a page switches views: `Tabs`.
+ *
  * COMPOSITE - `NoteTabs` (0.64.43): the tabs of the notes open above an editor. A tab is a glyph, the title (cut with an ellipsis) and its
  * close button; the current tab stands on the editor's ground with the accent line under it, the others on the secondary surface. Too many
  * tabs scroll sideways (the current one scrolled into view), the `trailing` slot staying in place after them. A middle click closes a tab,

@@ -216,6 +216,8 @@ const floorPropsOf = (props: PlacedGraphProps): Pick<GraphCanvasProps, "floorZoo
 }
 
 /**
+ * Use when the app places every node and draws what stands in it; not when the Grammar should lay them out: `FlowGraph`.
+ *
  * The ext's graph canvas over caller-placed nodes and roads: owns height facts, camera bridge/focus,
  * typed node/edge/edge-label slots, and optional client-router navigation with no `className` or `style` surface.
  */

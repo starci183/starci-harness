@@ -21,7 +21,7 @@ export type LayerStackProps = NoChildren & {
     readonly spread?: number
     /** The layer being explained now: it slides out and grows a little with a halo while the others fade. Omit when no layer is singled out. */
     readonly activeId?: string
-    /** Skeleton parity (contexts/ui/state/nothing-jumps.yaml): the stack keeps its box and draws one shimmer in it, no layer; `aria-busy` unless the region carries it. */
+    /** Skeleton parity: the stack keeps its box and draws one shimmer in it, no layer; `aria-busy` unless the region carries it. */
     readonly isLoading?: boolean
 }
 
@@ -94,4 +94,5 @@ const LayerStackInner = ({ label, layers, spread = 1, activeId, isLoading = fals
     )
 }
 
+/** Use when one system is drawn as stacked layers that open on scroll, inside a `ScrollStage`; not when each step has its own picture: `StickyStory`. */
 export const LayerStack = withRegionLoading(LayerStackInner)

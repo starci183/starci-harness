@@ -123,6 +123,8 @@ const Words = ({ item, onOpen }: { readonly item: MediaItem; readonly onOpen: ((
 )
 
 /**
+ * Use when the files of a collection are browsed by their preview; not when they are rows of facts: `Section kind="list"`.
+ *
  * The files of a collection: in a grid, a square preview per file (the picture, the video that plays in place, a sound's player, the glyph of a document) with its
  * name, one line of facts and a link to the record it is used by; in a list, one hairline row per file with a small preview. The name opens the file's detail
  * (`onOpen`); the preview stays the media's own control, so a video plays where it stands. No card in a card: tiles sit on the surface they are drawn on, with the

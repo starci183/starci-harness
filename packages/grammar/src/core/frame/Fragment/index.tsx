@@ -18,6 +18,8 @@ export type FragmentProps = {
 }
 
 /**
+ * Use when a region shows another company's product or embeds an engine the Grammar lacks; not when a Grammar component expresses it, charts, graphs, maps, video and long markdown included.
+ *
  * The sanctioned escape hatch: a region where anything goes, like React's Fragment it renders no wrapper element by default,
  * only its children. When `box="fill"` is passed, it renders a plain fill-container box in Grammar's own common layer with no
  * paint, inset or radius, so external regions fill their host slot without apps opening `@layer starci-grammar-common`.

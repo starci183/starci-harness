@@ -11,7 +11,7 @@ export type PaneSectionProps = {
     readonly children: ReactNode
     /** Takes the remaining block size of the pane (min-height 0). */
     readonly grow?: boolean
-    /** Its own vertical scroll owner (contexts/ui/structure/region/scroll-owner.yaml) with the inset inside the scroller. Implies grow. */
+    /** Its own vertical scroll owner with the inset inside the scroller. Implies grow. */
     readonly scroll?: {
         readonly label: string
         /** @deprecated Since 0.64.18 (full white) the band paints no ground in either value; kept so no app breaks. Drop it. */
@@ -35,7 +35,7 @@ export type PaneSectionProps = {
     /** `start`: a hairline on the block-start edge, for a pinned decision bar or footer that the content above must not run into. */
     readonly rule?: "start"
     /**
-     * The first read of this band has no data yet (contexts/ui/state/loading-reach.yaml). The band is `aria-busy` and tells every Grammar component
+     * The first read of this band has no data yet. The band is `aria-busy` and tells every Grammar component
      * inside it (`Section`, `SurfaceCard`, `ListBox`, `Timeline`, `DataTable`, `MessageBubble`) to draw its loading structure, so
      * one flag covers the band. A refresh that has data is not loading.
      */
@@ -45,6 +45,8 @@ export type PaneSectionProps = {
 }
 
 /**
+ * Use when a `Pane` needs a band (its head, a filter, a list, a composer); not outside a `Pane`.
+ *
  * One band of a Pane: it pads inline by the pane's inset, the sections of a pane stack with the row gap between them,
  * the first takes the pane's block-start inset and the last its block-end inset. With `scroll` the band is its own
  * full-bleed scroll owner and the inset sits on its content, so the scrollbar stays on the pane edge. A section outside

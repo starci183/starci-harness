@@ -4,8 +4,8 @@ import { ScrollShadow } from "@heroui/react"
 /**
  * Which overflow answer this region gives for its one axis.
  *
- * `always` is the region standing on its own: the block axis scrolls, full stop (contexts/ui/structure/width/overflow.yaml).
- * `needed` is that same one axis scrolling only where the content actually overflows (contexts/ui/structure/width/overflow.yaml).
+ * `always` is the region standing on its own: the block axis scrolls, full stop.
+ * `needed` is that same one axis scrolling only where the content actually overflows.
  */
 export type VerticalScrollRegionOverflow = "always" | "needed"
 
@@ -81,7 +81,11 @@ export const VerticalScrollRegionPart = (props: VerticalScrollRegionPartProps) =
         : createElement(Element, { ...regionProps, "data-component": component, "data-tier": tier }, children)
 }
 
-/** Use HeroUI's Vertical ScrollShadow without making consumers own its DOM contract. */
+/**
+ * Use when a region of the app's own scrolls; not inside a `Drawer`, `Dialog` or `PaneSection scroll`, which scroll by themselves.
+ *
+ * Use HeroUI's Vertical ScrollShadow without making consumers own its DOM contract.
+ */
 export const VerticalScrollRegion = (props: VerticalScrollRegionProps) => (
     <VerticalScrollRegionPart {...props} data-component="VerticalScrollRegion" data-tier="frame" />
 )

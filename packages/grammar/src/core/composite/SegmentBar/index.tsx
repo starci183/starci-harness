@@ -68,6 +68,8 @@ const toneOf = (series: SegmentBarSeries, index: number, quiet: boolean): Segmen
     quiet ? (index === 0 ? "ink" : "muted") : series.tone ?? SEQUENCE[index % SEQUENCE.length] ?? "accent"
 
 /**
+ * Use when several wholes, split into the same parts, are compared on one scale; not when there is one whole: `ProportionBar`.
+ *
  * Rows of bars on ONE scale (the longest row's sum is the full track), each bar split into the series' segments, a legend of the series under the rows and each row's own reading at
  * its end ("4 / 10"). Where `ProportionBar` is one whole, this is several wholes told against each other (leads by channel and how many of them booked).
  * Bars over the same parts are rows of ONE chart, a total among them, so one legend names them. Every row's track starts and ends at the same place, whatever its words. The track is HeroUI

@@ -37,6 +37,8 @@ export type DropzoneProps = NoChildren & {
 }
 
 /**
+ * Use when an app takes any upload; not when picking a file is one small action among others: `FileButton`.
+ *
  * EXT - `Dropzone`: the one upload of the core grammar (`@starci/grammar/core/ext/dropzone`). A zone with a 1px dashed edge that takes
  * files and folders by drag and drop or by its pickers, says in words why a drop was refused (too big, wrong type, too many), and lists
  * the app's uploads with a file-type icon, an info Progress bar and an inline status. Keyboard: the zone is a tab stop, Enter or Space

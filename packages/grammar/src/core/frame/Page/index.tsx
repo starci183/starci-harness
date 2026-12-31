@@ -54,7 +54,7 @@ type PageCommonProps = {
      * the page's only head. Pass it only while a narrow grid shows a detail pane; wide screens and a list pane keep the band.
      */
     readonly headerCollapse?: "narrow"
-    /** Unresolved page subject (contexts/ui/state/nothing-jumps.yaml): passed to the header, which keeps its slots' boxes. The body owns its own loading. */
+    /** Unresolved page subject: passed to the header, which keeps its slots' boxes. The body owns its own loading. */
     readonly isLoading?: boolean
     /**
      * The content zone is loading (0.52.3): everything below the page header is skeleton edge to edge, section headings, labels and copy
@@ -138,6 +138,8 @@ const isPaneGridElement = (child: ReactNode): boolean => {
 }
 
 /**
+ * Use when a route draws its one page; not a second time inside it or in the routed child of a segment whose layout draws it.
+ *
  * One route page: the header band across the region, then the body in the page measure and gutter, one region step
  * below it. Page is the single owner of the page inset and the page's vertical rhythm; layout frames (WorkspaceShell,
  * Grid, PaneGrid) only place regions and never wrap a page in a measure of their own. PageHeader, PageContainer and

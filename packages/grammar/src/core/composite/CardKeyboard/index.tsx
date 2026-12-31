@@ -99,6 +99,8 @@ const Key = ({ cardKey, kind, layout }: { readonly cardKey: CardKey; readonly ki
 }
 
 /**
+ * Use when the Grammar draws a message card's answers from `keyboard` data; not when an app wants keys: pass `MessageBubble` `keyboard`, never place this by hand.
+ *
  * COMPOSITE - `CardKeyboard`: the bottom area of a message card (Telegram's inline keyboard), drawn by the card face from `keyboard` data, never placed
  * by an app. `rows`: rows of 1 to 3 keys, each its equal share of the row, the rows running edge to edge of the card under a seam, a seam between rows and
  * between the keys of a row, every key at least the touch size (44) tall; the primary key is filled, a danger key in the danger ink, a plain key in the
