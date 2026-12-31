@@ -107,8 +107,8 @@ const exchange = (init: { body?: object; query?: object; cookie?: string }): { e
     return { exchange: { req, res } as unknown as HttpExchange, res }
 }
 
-const googleStrategyOf = (moduleRef: { get<T>(token: symbol): T }): Record<string, unknown> | undefined =>
-    moduleRef.get<ReadonlyMap<string, ProviderEntry>>(AUTH_PROVIDERS).get("google")?.strategy as unknown as Record<string, unknown> | undefined
+const googleStrategyOf = (moduleRef: { get(token: symbol): unknown }): Record<string, unknown> | undefined =>
+    (moduleRef.get(AUTH_PROVIDERS) as ReadonlyMap<string, ProviderEntry>).get("google")?.strategy as unknown as Record<string, unknown> | undefined
 
 const boot = async (withGoogle: boolean) => {
     const directory = new Directory()
