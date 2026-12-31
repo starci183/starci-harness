@@ -1,3 +1,0 @@
-ask: How does a field part from the ground it stands on?
-answer: "As HeroUI paints it: the component picks HeroUI's own variant for the ground, the quiet one on a surface. No token is set and no edge is added."
-see: [text-field.choose.role, ui/use/field/job, grammar/core/look/button.kind, grammar/core/look/nav.current]

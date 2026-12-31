@@ -1,5 +1,0 @@
-ask: Where may the product's generated character stand?
-answer: >-
-  In an `EntryFrame` `artwork`, a page-level `EmptyNotice` or a bounded layout track (first-run wizard, split sign-in, the 404, the 500 of an app that is gone with its frame), naming its provenance in
-  a non-empty `assetSlot`. Which states of a page may have art: `illustration.choose.place`.
-held: [hfs/rule/fe-ui/fe-generated-art-outside-frame, hfs/rule/fe-ui/fe-illustration-asset-slot-missing, starci-grammar/illustration-asset-slot-required]

@@ -1,3 +1,0 @@
-ask: How is a `DataTable` drawn on a phone?
-answer: One white raised list, or raised cards. In the list a row's state comes first on its line, at one place in every row.
-see: [grammar/rule/scan/table.narrow]
