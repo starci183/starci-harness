@@ -23,7 +23,7 @@ steps:
   - run: starci test shoot -- node <shooter> --draft <module> --out <folder>    # in the root of the app; <shooter> is node_modules/@starci/gallery/dist/shooter/cli.js of its gallery/, else of its root
   - do: "a problem it names, mend it and shoot again. Open every picture at full size, 390 before 1440, and mend what you see"
   - do: "have the pictures looked at as `media/shape/draft-look` says, mend the three weakest spots and shoot again. The frame itself is weak: draw another, a mend will not save it"
-  - do: "set the pictures beside those of a page of this app that the owner approved, and mend what reads as another house"
+  - do: "set the pictures beside those of a page of this app that the owner approved: the ground, the parts and the words are of one house, the arrangement is its own"
   - do: "the canvas holds a drawing of this page: take out its fragment, its brief and its row in `design.json`, then run `node <harness>/skills/design/kit/build.mjs <app> \"<Title>\"` in
       `.starcistacks/canvas/`, and commit both in another commit than the record's"
   - do: "hand over what `fe-ui` builds from, the draft module and its pictures by their paths, and report the operations the code lacks (`flows/be`), the components the Grammar lacks
