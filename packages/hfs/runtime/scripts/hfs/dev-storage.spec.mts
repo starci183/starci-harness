@@ -14,7 +14,7 @@ import { DB_BASE_IMAGE, MC_IMAGE, STORAGE_IMAGE } from '../../../db/image.mjs';
 
 const REPOSITORY = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
 const TEMPLATES = path.join(import.meta.dirname, '..', '..', '..', 'templates', 'app');
-const pins = parseYaml(fs.readFileSync(path.join(REPOSITORY, 'contexts', 'package', 'stack', 'pins.yaml'), 'utf8')).images;
+const pins = parseYaml(fs.readFileSync(path.join(REPOSITORY, 'cli', 'data', 'pins.yaml'), 'utf8')).images;
 const sources = JSON.parse(fs.readFileSync(path.join(REPOSITORY, 'images', 'sources.json'), 'utf8'));
 const render = (text: string, base: number): string => Object.entries(scaffoldPorts(base)).reduce((out, [name, port]) => out.replaceAll(`{{${name}}}`, port), text)
   .replaceAll('{{project}}', 'demo').replaceAll('{{stackSidesNote}}', 'This project has a back end (be) and a front end (fe).').replaceAll('{{stackSides}}', '{be: true, fe: true, packages: false}')

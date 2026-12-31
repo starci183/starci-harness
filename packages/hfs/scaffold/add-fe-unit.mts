@@ -1,7 +1,6 @@
 // starci app add <block|frame|composite|branch|leaf> <name> - one front-end unit, already in the shape-slot pattern.
 //
-// The bodies are templates/fe/units/<tier>/; this module only fills them and places them (contexts/code/fe.md,
-// contexts/code/fe.md).
+// The bodies are templates/fe/units/<tier>/; this module only fills them and places them (contexts/code/fe.md).
 //
 //   starci app add block handoff-block                                  HandoffBlock: one read folded into a DataSlot, no shape
 //   starci app add block handoff-block --shapes prepared,sent,returned  plus HANDOFF_BLOCK_SHAPES, HandoffBlockShape and an exhaustive switch

@@ -3,7 +3,7 @@ data:
   # ----- BE: feature kinds that are not an api: a webhook door and a realtime door. Each kind is a folder of src/features/ named by
   # the kind and holds one folder per provider or channel; a kind imports only modules/* (never another kind) and only an
   # api-kind app composes it. Their doors answer to the same door laws as every transport (default deny, bounded input,
-  # no envelope), plus the kind laws of contexts/code/be.md and contexts/code/be.md.
+  # no envelope), plus the kind laws of contexts/code/be.md.
   order: 1180
   profiles: [be]
   path: "src/features/webhooks/<provider>/"

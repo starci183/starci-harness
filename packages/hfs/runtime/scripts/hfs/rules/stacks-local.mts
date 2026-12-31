@@ -79,6 +79,6 @@ export function stacksLocalFindings({ repoRoot, repo, isRoot }: { repoRoot: stri
   const declared = new Set<string>(plain(hfs?.databases) ? Object.keys(hfs.databases as object) : []);
   const judged = Object.entries(mapping(mapping(doc).environments)).filter(([environment, spec]) => ENV_NAME.test(environment) && plain(spec) && (spec as Parsed).runtime === 'docker-compose');
   const findings = judged.flatMap(([environment, spec]) => localFindings({ repoRoot, project, environment, spec, declared }));
-  if (judged.length === 0) findings.push(found('STACKS_LOCAL_CONFIG_INVALID', DECLARATION, 'an app declares its dev environment: an environment with runtime docker-compose and a local block, run by `starci app stack up --env dev` (contexts/app/stack.md, contexts/app/stack.md)'));
+  if (judged.length === 0) findings.push(found('STACKS_LOCAL_CONFIG_INVALID', DECLARATION, 'an app declares its dev environment: an environment with runtime docker-compose and a local block, run by `starci app stack up --env dev` (contexts/app/stack.md)'));
   return findings;
 }

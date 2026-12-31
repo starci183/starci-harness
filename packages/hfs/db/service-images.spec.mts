@@ -12,7 +12,7 @@ import { REDIS_IMAGE } from '../managed/index.mjs';
 
 const REPOSITORY = path.resolve(import.meta.dirname, '..', '..', '..');
 const IMAGES = path.join(REPOSITORY, 'images');
-const pins = parseYaml(fs.readFileSync(path.join(REPOSITORY, 'contexts', 'package', 'stack', 'pins.yaml'), 'utf8')).images;
+const pins = parseYaml(fs.readFileSync(path.join(REPOSITORY, 'cli', 'data', 'pins.yaml'), 'utf8')).images;
 type Source = { kind: string; why: string; repository: string; recipe: string; workflow: string; published?: { reference: string; built: { repository: string; commit: string; workflow: string; run: string } } };
 const sources = JSON.parse(fs.readFileSync(path.join(IMAGES, 'sources.json'), 'utf8')) as Record<string, Source>;
 

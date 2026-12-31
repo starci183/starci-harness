@@ -4,7 +4,7 @@ data:
   profiles: [be]
   path: "src/modules/platform/jobs/"
   presence: opt-in
-  pattern: queue # the ONE glue of @starci/jobs, which carries the outbox, its relay, BullMQ, the claim and its fence, retries, parking and outside effects (contexts/code/jobs.md, contexts/code/jobs.md)
+  pattern: queue # the ONE glue of @starci/jobs, which carries the outbox, its relay, BullMQ, the claim and its fence, retries, parking and outside effects (contexts/code/jobs.md)
   tracked: tracked
   tier: platform
   owner: true

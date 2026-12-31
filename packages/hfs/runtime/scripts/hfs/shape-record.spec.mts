@@ -55,10 +55,10 @@ test('every record says what it is for, and every drawn part what draws it', () 
   assert.equal(problems(YAML), '');
   assert.equal(said('component: Select'), '', 'a part names its component alone');
   assert.equal(said('component: Select, pick: hai phím có logo'), '', 'an old pick is read by nothing');
-  assert.match(problems(YAML.replace('purpose: Chọn công cụ trước khi chạy.\n', '')), /needs purpose.*contexts\/media\/shape\/record\.yaml/u);
+  assert.match(problems(YAML.replace('purpose: Chọn công cụ trước khi chạy.\n', '')), /needs purpose.*contexts\/app\/brand\.md/u);
   assert.match(problems(YAML.replace('purpose: Chọn công cụ trước khi chạy.', 'purpose: [a]')), /purpose is not a text/u);
-  assert.match(said('why: chưa biết'), /parts\.tool has no component.*contexts\/media\/shape\/parts\.yaml/u);
-  assert.match(said('component: [Select, Button]'), /parts\.tool\.component is a list: .*one name.*carries its decision.*parts\.yaml/u, 'the one that carries the decision');
+  assert.match(said('why: chưa biết'), /parts\.tool has no component.*contexts\/app\/brand\.md/u);
+  assert.match(said('component: [Select, Button]'), /parts\.tool\.component is a list: .*one name.*carries its decision.*contexts\/app\/brand\.md/u, 'the one that carries the decision');
 });
 
 test('a part that is not drawn here needs neither', () => {
@@ -174,7 +174,7 @@ test('a record gets one look: the brief names the sheet and the records, and no 
   assert.equal(reviewOf(root), null);
   const first = run(root, 'review', 'Use', ...MODEL);
   assert.equal(first.code, 0, first.err);
-  assert.match(first.out, /contexts\/ui\/judge\/order\.yaml[\s\S]*Sheet: \/#\/sheet\?things=Use\n[\s\S]*- fe\/apps\/web\/src\/components\/blocks\/Use\/shape\.yaml: main/u);
+  assert.match(first.out, /contexts\/app\/brand\.md[\s\S]*Sheet: \/#\/sheet\?things=Use\n[\s\S]*- fe\/apps\/web\/src\/components\/blocks\/Use\/shape\.yaml: main/u);
   assert.doesNotMatch(first.out, /select\.choose|Công cụ|Lời dẫn/u);
   assert.deepEqual([reviewOf(root).by, reviewOf(root).seen, reviewOf(root).findings], ['claude-sonnet-5-6', ['main'], null]);
   assert.equal(run(root, 'review', BLOCK).code, 0, 'a look nobody wrote is handed out again');

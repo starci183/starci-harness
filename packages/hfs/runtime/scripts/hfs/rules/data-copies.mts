@@ -221,6 +221,6 @@ export function dataCopyFindings({ manifestText, files, read, sizeOf }: { manife
     total += size;
     if (size > GIT_SHARD_BYTES) findings.push(found('HFS_DATA_COPY_INVALID', file, `${file} is ${String(size)} bytes; no data file or raw/ file of a git copy exceeds ${String(GIT_SHARD_BYTES)} bytes (4 MiB): write it in smaller shards or chunks, or split the authored file (contexts/code/data.md)`, { bytes: size }));
   }
-  if (total > GIT_CAP_BYTES) findings.push(found('HFS_DATA_COPY_INVALID', DATA_MANIFEST, `the data files and raw/ of this copy hold ${String(total)} bytes, over the ${String(GIT_CAP_BYTES)} bytes (500 MiB) a git copy may hold: the data set has outgrown git, declare the s3 driver for it (contexts/code/data.md, contexts/code/data.md)`, { bytes: total }));
+  if (total > GIT_CAP_BYTES) findings.push(found('HFS_DATA_COPY_INVALID', DATA_MANIFEST, `the data files and raw/ of this copy hold ${String(total)} bytes, over the ${String(GIT_CAP_BYTES)} bytes (500 MiB) a git copy may hold: the data set has outgrown git, declare the s3 driver for it (contexts/code/data.md)`, { bytes: total }));
   return findings;
 }

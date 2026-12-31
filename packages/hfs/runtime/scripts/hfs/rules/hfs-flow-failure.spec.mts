@@ -71,7 +71,7 @@ test(`${BE_FLOW_FAILURE_SWALLOWED}: refuses a flow file that swallows a failure 
     `${BE_FLOW_FAILURE_SWALLOWED} be/src/features/saga/order/compensations/reserve.compensation.ts`,
     `${BE_FLOW_FAILURE_SWALLOWED} be/src/modules/platform/queue/bullmq-queue-transport.client.ts`,
   ]);
-  assert.match(flowFailureFindings(context)[0]?.message ?? '', /\(`be-flow-failure-swallowed`, contexts\/code\/be\/resilience\/flow\.yaml\)$/u);
+  assert.match(flowFailureFindings(context)[0]?.message ?? '', /\(`be-flow-failure-swallowed`, contexts\/code\/be\.md\)$/u);
 });
 
 test(`${BE_FLOW_FAILURE_SWALLOWED}: accepts the runner, a catch that rethrows or parks, comments, specs and other files`, (t) => {
@@ -133,5 +133,5 @@ test(`${BE_FLOW_FAILURE_SWALLOWED}: accepts a bounded retention of the broker co
   };
   assert.deepEqual(codesOf(fixture(t, refused)).sort(), Object.keys(refused).map((file) => `${BE_FLOW_FAILURE_SWALLOWED} ${file}`).sort());
   const message = flowFailureFindings(fixture(t, { 'be/src/q.client.ts': source('removeOnFail: true') }))[0]?.message ?? '';
-  assert.match(message, /removeOnFail: \{ age: <seconds> \}\) \(`be-flow-failure-swallowed`, contexts\/code\/be\/resilience\/broker-copy\.yaml\)$/u);
+  assert.match(message, /removeOnFail: \{ age: <seconds> \}\) \(`be-flow-failure-swallowed`, contexts\/code\/be\.md\)$/u);
 });

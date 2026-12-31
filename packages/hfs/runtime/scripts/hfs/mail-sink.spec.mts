@@ -12,7 +12,7 @@ import { scaffoldPorts } from '../../../scaffold/app.mjs';
 const REPOSITORY = path.resolve(import.meta.dirname, '..', '..', '..', '..', '..');
 const STACKS = path.join(import.meta.dirname, '..', '..', '..', 'templates', 'app', 'skeleton', '.starcistacks');
 const read = (...parts: string[]): string => fs.readFileSync(path.join(STACKS, ...parts), 'utf8');
-const pins = parseYaml(fs.readFileSync(path.join(REPOSITORY, 'contexts', 'package', 'stack', 'pins.yaml'), 'utf8')).images;
+const pins = parseYaml(fs.readFileSync(path.join(REPOSITORY, 'cli', 'data', 'pins.yaml'), 'utf8')).images;
 // The template carries the project and base port placeholders; the parsers see a project name and a base port.
 const render = (text: string): string => Object.entries(scaffoldPorts(3000)).reduce((out, [name, port]) => out.replaceAll(`{{${name}}}`, port), text.replaceAll('{{project}}', 'demo')).replaceAll('{{stackSidesNote}}', 'This project has a back end (be) and a front end (fe).').replaceAll('{{stackSides}}', '{be: true, fe: true, packages: false}');
 const compose = parseYaml(render(read('dev', 'app', 'infra', 'compose', 'compose.yaml')));

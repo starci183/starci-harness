@@ -40,6 +40,6 @@ test(`a starter's web app depends on @starci/next-data at its pin and keys its S
 });
 
 test('the data concern of the stack names the package', () => {
-  const stack = fs.readFileSync(path.join(REPOSITORY, 'contexts', 'package', 'stack', 'fe.yaml'), 'utf8');
+  const stack = fs.readFileSync(path.join(REPOSITORY, 'packages', 'hfs', 'catalog', 'stack', 'fe.yaml'), 'utf8');
   assert.match(stack, /packages: \[swr, '@starci\/next-data'\]/u);
 });

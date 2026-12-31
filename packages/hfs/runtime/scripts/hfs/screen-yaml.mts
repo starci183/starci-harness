@@ -212,7 +212,7 @@ export function lostRegions(base: Record<string, unknown> | null, value: Record<
 /** The problems of the document outside the audit block (HFS_APP_GALLERY_SCREEN_INVALID). `id` is `<area>/<screen>` of the folder. */
 export function docProblems(value: unknown, id: string): string[] {
   if (!plain(value)) return ['is not a mapping'];
-  if (value['schema'] !== SCREEN_SCHEMA) return [`needs schema: ${String(SCREEN_SCHEMA)}, with the place of each region (contexts/app/brand.md, contexts/app/brand.md)`];
+  if (value['schema'] !== SCREEN_SCHEMA) return [`needs schema: ${String(SCREEN_SCHEMA)}, with the place of each region (contexts/app/brand.md)`];
   const problems: string[] = [];
   if (value['screen'] !== id) problems.push(`screen is ${JSON.stringify(value['screen'])}, the folder is ${id}`);
   const [area = ''] = id.split('/');

@@ -63,7 +63,7 @@ function manifestFindings(repoRoot: string, rel: string, skip: Parsed) {
       const entry = forbiddingPackage(name);
       if (!entry || skip.has(name)) continue;
       const canonical = entry.canonical.length ? entry.canonical.join(', ') : 'the canonical library of the concern';
-      findings.push(found(FE_STACK_FORBIDDEN, rel, `${rel} ${section} declares ${name}, which the front-end stack forbids for the ${entry.concern} concern (packages/hfs/catalog/stack/fe.yaml); use ${canonical} and delete ${name}. ${entry.why}`, { section, dependency: name, concern: entry.concern }));
+      findings.push(found(FE_STACK_FORBIDDEN, rel, `${rel} ${section} declares ${name}, which the front-end stack forbids for the ${entry.concern} concern of @starci/hfs; use ${canonical} and delete ${name}. ${entry.why}`, { section, dependency: name, concern: entry.concern }));
     }
   }
   return findings;

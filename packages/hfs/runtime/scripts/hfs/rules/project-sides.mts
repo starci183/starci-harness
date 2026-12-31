@@ -43,7 +43,7 @@ export function stackSideFindings(repo: Repo, doc: Parsed): Finding[] {
   if (stated === undefined) findings.push({ ...found('STACKS_SIDES_UNDECLARED', STACK_FILE, `the stack declaration states no sides: add \`sides: ${JSON.stringify(expected).replaceAll('"', '').replaceAll(',', ', ').replaceAll(':', ': ')}\`, the sides hfs.json declares (contexts/app/stack.md)`), level: 'warning' });
   else {
     const off = PROJECT_SIDES.filter((side) => !plain(stated) || stated[side] !== expected[side]);
-    if (off.length) findings.push(found('STACKS_SIDES_DRIFT', STACK_FILE, `the stack declaration states sides ${JSON.stringify(stated ?? null)}, but hfs.json declares ${PROJECT_SIDES.filter((side) => expected[side]).join(', ')}: ${off.map((side) => `${side} must be ${String(expected[side])}`).join('; ')} (contexts/app/stack.md, contexts/app/stack.md)`, { sides: off }));
+    if (off.length) findings.push(found('STACKS_SIDES_DRIFT', STACK_FILE, `the stack declaration states sides ${JSON.stringify(stated ?? null)}, but hfs.json declares ${PROJECT_SIDES.filter((side) => expected[side]).join(', ')}: ${off.map((side) => `${side} must be ${String(expected[side])}`).join('; ')} (contexts/app/stack.md)`, { sides: off }));
   }
   const apps = declaredApps(repo);
   // A job-only stack image (`images.jobs`) is built from .starcistacks/images/<name>, not from a side.

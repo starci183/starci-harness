@@ -19,8 +19,8 @@ const RULE_UNKNOWN = 'HFS_DOC_RULE_UNKNOWN';
 const DOCUMENT = /(?:^|\/)README\.md$|(?:^|\/)docs\/.+\.mdx?$/i;
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i;
 const PLACEHOLDER = /[<>{}*$]/;
-/** A truth of the harness (`contexts/<area>/…/<name>.yaml`) or a folder of truths (`contexts/`): it stands in the harness, never in an app. */
-const HARNESS_TRUTH = /^contexts\/(?:[\w.-]+\/)*(?:[\w.-]+\.yaml)?$/;
+/** A file of the harness under `contexts/` (a page `contexts/<domain>/<page>.md`, a data file, or the folder itself): it stands in the harness, never in an app. */
+const HARNESS_TRUTH = /^contexts\/(?:[\w.-]+\/)*(?:[\w.-]+\.(?:yaml|md))?$/;
 const RULE_PATH = /\b(?:contexts\/)?hfs\/rule\/([\w-]+)\/([a-z0-9-]+(?:\.(?!yaml\b)[a-z0-9-]+)*)(?:\.yaml)?\b/;
 const PATH_TOKEN = /^(?:\.\.?\/)?[\w@.-]+(?:\/[\w@.()[\]-]+)*\/?$/;
 let runtimeCatalogs;
@@ -97,7 +97,7 @@ function pathReferences(line: string) {
   return refs;
 }
 
-/** A cited host location (the untracked custody file `.claude/secret.env`, `~/...`) or a prose pair (`expand/contract`: no extension and no tracked top-level folder of that name) is no repository path. So is a harness truth, in a repository that has no `contexts/` of its own. */
+/** A cited host location (the untracked custody file `.claude/secret.env`, `~/...`) or a prose pair (`expand/contract`: no extension and no tracked top-level folder of that name) is no repository path. So is a file of the harness, in a repository that has no `contexts/` of its own. */
 function hostOrProse(target: Parsed, tracked: Parsed, link: Parsed, roots: Parsed) {
   if (!link && (target === 'process.env' || target === 'import.meta.env')) return true;
   if (!link && HARNESS_TRUTH.test(target) && !trackedPath('contexts', tracked)) return true;

@@ -1,4 +1,4 @@
-// cli.mts - `starci app data <status|verify|sync>`: the explicit read of a seed-backup copy (contexts/code/data.md, contexts/code/data.md).
+// cli.mts - `starci app data <status|verify|sync>`: the explicit read of a seed-backup copy (contexts/code/data.md).
 //   starci app data status --env <env> [--set <id>] [--json]
 //   starci app data verify --env <env> --set <id> [--from <commit>] [--json]
 //   starci app data sync   --env <env> --set <id> --from <commit> [--execute] [--json]
@@ -177,7 +177,7 @@ async function sync(ctx: VerbContext, declaration: DataDeclaration, env: string,
   if (declared.length !== set.stores.length) throw refusal('DATA_SYNC_STORE_COMMAND', `the set ${set.id} names a store that data.stores does not declare`);
   const stores = (deps.stores ?? openLocalStores)(ctx, env, declared);
   if (await holdsData(stores, verdict.manifest.sets) && !(await protectedByBackup(ctx, open, env, set, ref, identity))) {
-    throw refusal('DATA_SYNC_TARGET_UNPROTECTED', `the stores of ${env} hold data and no healthy backup of ${env} younger than ${String(set.maxAgeMinutes)} minutes other than this snapshot exists: take a backup first (the reset rule of contexts/app/stack.md)`);
+    throw refusal('DATA_SYNC_TARGET_UNPROTECTED', `the stores of ${env} hold data and no healthy backup of ${env} younger than ${String(set.maxAgeMinutes)} minutes other than this snapshot exists: take a backup first (contexts/code/data.md)`);
   }
   const source = await open.driver.read(ref, identity);
   const reports = await restoreFrom(source, stores, { dryRun: !execute, mode: 'merge' });

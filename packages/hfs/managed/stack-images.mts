@@ -1201,7 +1201,7 @@ function cutoverVariables(environments: readonly DeployEnvironment[], nodeMajor:
   return {
     planCutoverOutput: block(["cutover: ${{ steps.cutover.outputs.cutover || '{}' }}"], ' '.repeat(6)),
     planCutoverSteps: block([
-      '# A unit that declares a pending cutover is not contacted by a release (contexts/app/stack.md); an expired or unsound declaration fails here, before any unit is.',
+      '# A unit that declares a pending cutover is not contacted by a release; an expired or unsound declaration fails here, before any unit is.',
       `- uses: ${SETUP_NODE}`, release, '  with:', `    node-version: ${nodeMajor}`, `    cache: ${NPM_CACHE}`,
       '- run: npm ci --ignore-scripts', release,
       '- name: units pending their cutover', '  id: cutover', release, '  run: npx --no-install starci app stack cutover',

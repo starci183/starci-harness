@@ -195,13 +195,13 @@ test(`HFS_DOC_RULE_UNKNOWN@nonexistent rule references fail`, (t) => {
 });
 
 test('HFS_DOC_RULE_UNKNOWN checks the topic and name only in rule paths', (t) => {
-  const context = fixture(t, { ...manifests, 'README.md': 'absent-rule, hfs/rule/repo/absent-rule and packages/hfs/catalog/rule/fe/plaintext-secret.yaml.' });
+  const context = fixture(t, { ...manifests, 'README.md': 'absent-rule, hfs/rule/repo/absent-rule and hfs/rule/fe/plaintext-secret.yaml.' });
   const hits = docFreshFindings(context).filter((finding) => finding.code === 'HFS_DOC_RULE_UNKNOWN');
-  assert.deepEqual(hits.map((hit) => hit.reference), ['hfs/rule/repo/absent-rule', 'packages/hfs/catalog/rule/fe/plaintext-secret.yaml']);
+  assert.deepEqual(hits.map((hit) => hit.reference), ['hfs/rule/repo/absent-rule', 'hfs/rule/fe/plaintext-secret.yaml']);
 });
 
 test(`HFS_DOC_RULE_UNKNOWN@current catalog rule ids resolve`, (t) => {
-  const context = fixture(t, { ...manifests, 'README.md': 'Follow `hfs/rule/repo/plaintext-secret` and `packages/hfs/catalog/rule/fe/fe-server-action-forbidden.yaml`.' });
+  const context = fixture(t, { ...manifests, 'README.md': 'Follow `hfs/rule/repo/plaintext-secret` and `hfs/rule/fe/fe-server-action-forbidden.yaml`.' });
   assert.deepEqual(docFreshFindings(context).filter((finding) => finding.code === 'HFS_DOC_RULE_UNKNOWN'), []);
 });
 

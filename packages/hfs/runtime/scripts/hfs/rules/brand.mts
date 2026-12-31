@@ -1,4 +1,4 @@
-// brand.mts - `brand-invalid`: an AI-generated image is prompted from the app's brand folder (contexts/app/brand.md, contexts/app/brand.md). The folder `.starcistacks/brand/` holds
+// brand.mts - `brand-invalid`: an AI-generated image is prompted from the app's brand folder (contexts/app/brand.md). The folder `.starcistacks/brand/` holds
 // `illustration.yaml`, whose `basePrompt` every prompt of an image starts with: `{ version, text }`, or `{ version, medium, line, colour, ... }`, whose block ../brand-prompt.mts renders; each image under `statics/` has a sibling `<name>.prompt.yaml` that records the
 // `basePrompt.version` it was prompted with and its `subject`. The findings:
 //   HFS_BRAND_INVALID            `.starcistacks/brand/illustration.yaml` is not YAML or its `basePrompt` is neither `{ version: <positive integer>, text: <non-empty> }` nor an art direction (an error);

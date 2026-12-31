@@ -1,5 +1,5 @@
 /**
- * The rules that hold `contexts/code/be.md` and `contexts/code/be.md`.
+ * The rules that hold `contexts/code/be.md`.
  *
  * Six rules, and each is careful about a different false positive:
  *

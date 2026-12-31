@@ -1,4 +1,4 @@
-// gallery.mts - the screenshot gallery an app may keep, never one it owes (`app-gallery-invalid`, contexts/app/brand.md and contexts/app/brand.md): the parameters the rule, the sync
+// gallery.mts - the screenshot gallery an app may keep, never one it owes (`app-gallery-invalid`, contexts/app/brand.md): the parameters the rule, the sync
 // templates and the dev stack read from `ruleParams.gallery` of the slot manifest, and the one place the gallery port is derived from the project
 // base port (`environments.<env>/<stack>.local.basePort`, stack-base-port.mts): base + `portOffset`. Pure functions; nothing here touches the disk.
 import { isPlainObject as plain } from '../../engine/plain-object.mjs';
@@ -86,10 +86,10 @@ export const GALLERY_LABELS: Readonly<Record<string, GalleryLabels>> = Object.fr
   en: {
     title: '{project} gallery',
     readme: [
-      'One folder per screen: its shots at each width and the explanation of every region (contexts/app/brand.md, contexts/app/brand.md). The gallery app is a thin config over @starci/gallery: vite.config.js is the whole of it.',
+      'One folder per screen: its shots at each width and the explanation of every region (contexts/app/brand.md). The gallery app is a thin config over @starci/gallery: vite.config.js is the whole of it.',
       '',
       '- `pages/<area>/<screen>/` is one screen (one agent, one state). It holds only the shots `<width>.png` (1440 and 390), the explanation file explain.md and the optional links.json, nothing else. A state or an agent variant is its own folder (`<screen>-empty`, `<screen>-loading`, `<screen>-error`); before and after comparisons belong in fix reports.',
-      '- explain.md has a front matter (`title`, `route`, `area`) and one `## <region name>` per region, each with the lines `Vì sao:`, `Luật:` (the path of a truth in contexts/ or the name of a decision file) and `Grammar:`. A region that cannot be explained with a law and a Grammar reference is a bug: fix it before reporting; CHƯA RÕ or SAI is a warning locally and an error in `starci app check --env prod`.',
+      '- explain.md has a front matter (`title`, `route`, `area`) and one `## <region name>` per region, each with the lines `Vì sao:`, `Luật:` (the path of a page in contexts/ or the name of a decision file) and `Grammar:`. A region that cannot be explained with a law and a Grammar reference is a bug: fix it before reporting; CHƯA RÕ or SAI is a warning locally and an error in `starci app check --env prod`.',
       '- links.json lists hotspots of the screen, `{ "to": "<area>/<screen>", "x", "y", "w", "h" }` (fractions of the shot); flows.json names ordered screen ids, `{ "<flow name>": ["<area>/<screen>"] }`. The Flow map view draws them.',
       '- The design canvas (the canvas folder of .starcistacks, contexts/app/brand.md) gives each screen its approved frame beside the real shot and its status dot (design.json): matches green, built but differs amber, stale red, not built grey.',
       '- `npm install && npm run dev` serves it on http://localhost:{port} (the app base port + 50); `starci app stack up --env dev` starts it with the app. New files appear on reload. The gallery shows only the screens that have an explain.md or a design entry; `starci app check` fails on the others.',
@@ -99,7 +99,7 @@ export const GALLERY_LABELS: Readonly<Record<string, GalleryLabels>> = Object.fr
   vi: {
     title: 'Thư viện ảnh {project}',
     readme: [
-      'Mỗi màn hình một thư mục: ảnh ở từng độ rộng và lời giải thích của mọi vùng (contexts/app/brand.md, contexts/app/brand.md). Ứng dụng thư viện là một cấu hình mỏng trên @starci/gallery: vite.config.js là toàn bộ.',
+      'Mỗi màn hình một thư mục: ảnh ở từng độ rộng và lời giải thích của mọi vùng (contexts/app/brand.md). Ứng dụng thư viện là một cấu hình mỏng trên @starci/gallery: vite.config.js là toàn bộ.',
       '',
       '- `pages/<area>/<screen>/` là một màn hình (một agent, một trạng thái). Thư mục chỉ chứa các ảnh `<width>.png` (1440 và 390), tệp giải thích explain.md và links.json tùy chọn, không gì khác. Bản trạng thái hoặc bản của agent khác là thư mục riêng (`<screen>-empty`, `<screen>-loading`, `<screen>-error`); so sánh trước/sau nằm trong báo cáo sửa.',
       '- explain.md có front matter (`title`, `route`, `area`) và mỗi vùng một mục `## <tên vùng>` với các dòng `Vì sao:`, `Luật:` (đường dẫn của một luật trong contexts/ hoặc tên tệp quyết định) và `Grammar:`. Vùng không giải thích được bằng một luật và một tham chiếu Grammar là lỗi: sửa trước khi báo cáo; CHƯA RÕ hoặc SAI là cảnh báo khi chạy local và là lỗi ở `starci app check --env prod`.',

@@ -1,4 +1,4 @@
-// declaration.mts - the `data:` member of .starcistacks/application-stacks.yaml as `starci app data` reads it (contexts/code/data.md, contexts/code/data.md):
+// declaration.mts - the `data:` member of .starcistacks/application-stacks.yaml as `starci app data` reads it (contexts/code/data.md):
 // the stores with the argv of the app command that serves each, the seed-backup sets, and the label of each unit (its `short` name, else its slug
 // `<env>-<stack>`: a repository name carries no slash).
 // `data-store-invalid` and `data-set-invalid` judge the declaration; this reads what they accepted and refuses what a verb cannot act on.

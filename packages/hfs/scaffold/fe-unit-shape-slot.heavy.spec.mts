@@ -1,5 +1,5 @@
 // fe-unit-shape-slot.heavy.spec.mts - `starci app add block|composite|branch|leaf|page|overlay|layout` writes every front-end unit
-// already in the canon's shape (contexts/code/fe.md, contexts/code/fe.md, contexts/code/fe.md,
+// already in the canon's shape (contexts/code/fe.md,
 // contexts/ui/screen.md). A block with three shapes and one slot, a composite, a
 // branch, a leaf, a page composing the block, a modal, a drawer holding a form and a segment layout are added to a scaffolded
 // app and linted with the starci-fe canon and the core Grammar's rules, as the app's own fe/eslint.config.mjs would; the same units

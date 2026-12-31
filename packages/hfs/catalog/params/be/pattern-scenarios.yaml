@@ -8,7 +8,7 @@ data:
     queue: [enqueue-atomic-with-transaction, relay-job-id-is-outbox-id, scheduler-fires-once]
     webhooks: [bad-signature-is-refused, replay-is-refused, accepted-delivery-publishes-once]
     realtime: [subscriber-receives-push, foreign-topic-is-isolated, disconnect-releases-subscription, push-crosses-replicas, resume-after-reconnect]
-    # stopped-worker-parks-once and database-away-loses-no-job: contexts/code/jobs.md; broker-loses-its-data-runs-once: contexts/code/jobs.md; resumed-job-runs-again: contexts/code/jobs.md
+    # stopped-worker-parks-once, database-away-loses-no-job, broker-loses-its-data-runs-once and resumed-job-runs-again: contexts/code/jobs.md
     fenced-job: [claim-bumps-token, zombie-fenced-out, redispatch-isolated, stopped-worker-parks-once, database-away-loses-no-job, broker-loses-its-data-runs-once, resumed-job-runs-again]
     projection: [recompute-is-idempotent, replay-rebuilds]
     idempotency: [repeat-returns-same-outcome, reused-key-other-body-is-refused]

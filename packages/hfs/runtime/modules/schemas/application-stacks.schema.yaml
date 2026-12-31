@@ -54,7 +54,7 @@ properties:
       packages: {type: boolean}
   data:
     description: >-
-      The project's data declaration (contexts/code/data.md, contexts/code/data.md): the stores that must be kept (each
+      The project's data declaration (contexts/code/data.md): the stores that must be kept (each
       with its adapter), the components rebuilt from a store (derived), and the data sets, each a seed-standard or a seed-backup with its
       destinations (`data-store-invalid` data-stores, `data-set-invalid` data-sets). Absent when the project has no stateful component.
     type: object

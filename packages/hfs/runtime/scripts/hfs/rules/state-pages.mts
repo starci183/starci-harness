@@ -1,6 +1,6 @@
 // state-pages.mts - `fe-state-page-not-shared`: ONE PAGE PER SYSTEM STATE. A web app draws each system state (not found, error, offline) with one shared page
 // component, and every route group carries its own boundary wired to it, so the marketing site and the console of one app never fall
-// through to a different look (contexts/ui/screen.md, contexts/ui/screen.md).
+// through to a different look (contexts/ui/screen.md).
 // R443 (error-pages.mts) judges that a boundary draws the Grammar's empty state; this rule judges that all of them draw the SAME component, from the route tree:
 //   FE_STATE_PAGE_NOT_SHARED    two boundaries of one kind reach different page components. A boundary's page component is the file of its reachable
 //                               source (the closure R443 reads) that draws the `EmptyNotice scope="page"`; the kinds are not-found (every `not-found.tsx`),

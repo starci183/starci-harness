@@ -338,6 +338,6 @@ test('budgets: the hook input limits equal their pins, and a raised byte bound o
 test('a citation names a catalog rule or a truth file', () => {
   const problems = (rule: string) => readTruths({ ...TRUTHS, gateLimits: { ...TRUTHS.gateLimits, cite: { rule } } }).problems;
   assert.deepEqual(problems('bypass-marker'), []);
-  assert.deepEqual(problems('contexts/code/be.md'), []);
+  for (const truth of TRUTHS.truths) assert.deepEqual(problems(truth.cite.rule), [], truth.id);
   for (const rule of ['R999', 'unknown-rule']) assert.ok(problems(rule).some((problem) => problem.includes('gateLimits')));
 });
