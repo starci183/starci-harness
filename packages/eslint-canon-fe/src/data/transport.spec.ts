@@ -11,7 +11,7 @@ import test from "node:test"
 import { clientFetchHasSignal, noHandTypedWire, rules } from "./transport.ts"
 import { at, plainTester } from "../../fixtures/tester.ts"
 
-// Rules that read the slot of the file (fetch-only-in-api-client, ...) run under the fixture repository: two apps and the
+// Rules that read the slot of the file run under the fixture repository: two apps and the
 // shared packages, so `at("apps/web/...")` is an app file and `at("packages/shop-api/...")` the shared api package.
 const slots = plainTester()
 
@@ -91,7 +91,7 @@ test("contexts/code/fe.md: a response body is narrowed from unknown or typed by 
       { filename: at("apps/web/src/modules/api/graphql/mutations/mutation-enroll.ts"), code: "const document = `mutation Enroll { enroll { success } }`" },
       { filename: at("apps/web/src/modules/api/graphql/clients/links/refresh-token/mutation.ts"), code: "export const REFRESH = gql`mutation Refresh { refresh { success } }`" },
       { filename: at("packages/shop-api/src/graphql/queries/query-project.ts"), code: "export const QUERY_PROJECT = \"query Project { project { id } }\"" },
-      // a cast of something that is not a response read is `no-type-assertion`'s business
+      // a cast of something that is not a response read is not judged here
       { filename: OPERATION, code: "const x = y as GraphqlResult<Project>" },
       { filename: OPERATION, code: "const body = JSON.parse(text)\nconst x = body as Project" },
     ],

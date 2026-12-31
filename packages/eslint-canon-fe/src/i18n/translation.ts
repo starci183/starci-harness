@@ -27,7 +27,7 @@
 
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "../lib/rule.ts"
-import { isContentFile } from "../code/comments.ts"
+import { isContentFile } from "../lib/scope.ts"
 import { variableOf } from "../lib/bindings.ts"
 import { isComponentFile, kindOfFile } from "../lib/scope.ts"
 import { why } from "../lib/why.ts"

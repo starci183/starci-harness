@@ -1,52 +1,14 @@
 /**
- * The Grammar lint: the Grammar API rules every grammar is held to (renderer use, anatomy, composition, spacing, size, states, the Fragment law,
- * vendor and grammar boundaries), versioned with the Grammar line that owns their vocabulary. One package for every family: a grammar changes
- * paint inside its scope and judges nothing differently, and the family is the one the app's hfs view selects.
+ * The Grammar lint: whatever judges an element, a class, a colour, a type size or a look of the app that draws with `@starci/grammar`. One package in
+ * three parts: `common` holds every family, `core` and `offset-pop` add what speaks of their own look. The app's hfs view selects the family.
  */
 import type { ESLint, Linter, Rule } from "eslint"
 import tsParser from "@typescript-eslint/parser"
 import { SOURCE_FILES, linterOptions as canonLinterOptions, scopeToPackages } from "./shared/config-scope.ts"
-import { rules as appShellRules } from "./layout/app-shell.ts"
-import { rules as avatarRowUsesGroupRules } from "./row/avatar-row-uses-group.ts"
-import { rules as brandThemePropsRules } from "./surface/brand-theme-props.ts"
-import { rules as buttonArrowRules } from "./control/button-arrow.ts"
-import { rules as cardContentRules } from "./surface/card-content.ts"
-import { rules as cardIsObjectRules } from "./surface/card-is-object.ts"
-import { rules as choiceControlsRules } from "./control/choice-controls.ts"
-import { rules as fragmentRules } from "./boundary/fragment.ts"
-import { rules as fragmentReasonFormRules } from "./boundary/fragment-reason-form.ts"
-import { rules as drawingRules } from "./art/drawing.ts"
-import { rules as foldShapeRules } from "./surface/fold-shape.ts"
-import { rules as fieldLabelRules } from "./control/field-label.ts"
-import { rules as gapProximityRules } from "./layout/gap-proximity.ts"
-import { rules as grammarBoundaryRules } from "./boundary/grammar-boundary.ts"
-import { rules as iconRules } from "./art/icon.ts"
-import { rules as linkLookRules } from "./control/link-look.ts"
-import { rules as linkPlacementRules } from "./control/link-placement.ts"
-import { rules as illustrationAssetSlotRules } from "./art/illustration-asset-slot.ts"
-import { rules as mediaRules } from "./art/media.ts"
-import { rules as menuEntriesRules } from "./row/menu-entries.ts"
-import { rules as noHandBuiltLookalikeRules } from "./boundary/no-hand-built-lookalike.ts"
-import { rules as noRawScrollRules } from "./layout/no-raw-scroll.ts"
-import { rules as noRawSpacingStyleRules } from "./layout/no-raw-spacing-style.ts"
-import { rules as noRawTypeSizeRules } from "./type/no-raw-type-size.ts"
-import { rules as oneControlSizeRules } from "./control/one-control-size.ts"
-import { rules as pageRules } from "./layout/page.ts"
-import { rules as paneRules } from "./surface/pane.ts"
-import { rules as rowsInCardRules } from "./row/rows-in-card.ts"
-import { rules as noCardLeadDescriptionRules } from "./surface/no-card-lead-description.ts"
-import { rules as noGrammarInternalsRules } from "./boundary/no-grammar-internals.ts"
-import { rules as noNestedLabelRules } from "./control/no-nested-label.ts"
-import { rules as sectionHeadActionRules } from "./layout/section-head-action.ts"
-import { rules as siteTypeRoleRules } from "./type/site-type-role.ts"
-import { rules as sameLineSizeRules } from "./row/same-line-size.ts"
-import { rules as surfaceDepthRules } from "./surface/surface-depth.ts"
-import { rules as surfaceInSurfaceRules } from "./surface/surface-in-surface.ts"
-import { rules as typeNestingRules } from "./type/type-nesting.ts"
-import { rules as tabsRules } from "./layout/tabs.ts"
-import { rules as tableCellTypeRules } from "./type/table-cell-type.ts"
-import { rules as textRules } from "./type/text-rules.ts"
-import { rules as tokensRules } from "./surface/tokens.ts"
+import { common } from "./common/index.ts"
+import { core } from "./core/index.ts"
+import { offsetPop } from "./offset-pop/index.ts"
+import type { Law } from "./lib/part.ts"
 import { why as familyWhy } from "./lib/why.ts"
 
 /** The Grammar families the lint serves. */
@@ -61,62 +23,26 @@ export type GrammarHfsView = {
   readonly slotOf: (file: string) => string | null
 }
 
-/** Each law with its rules as it publishes them (`lib/leaves-fragments.ts`). */
-const CONTRIBUTIONS: readonly { readonly law: string; readonly rules: Readonly<Record<string, Rule.RuleModule>> }[] = [
-  { law: "fragment", rules: fragmentRules },
-  { law: "fragment-reason-form", rules: fragmentReasonFormRules },
-  { law: "app-shell", rules: appShellRules },
-  { law: "avatar-row-uses-group", rules: avatarRowUsesGroupRules },
-  { law: "brand-theme-props", rules: brandThemePropsRules },
-  { law: "button-arrow", rules: buttonArrowRules },
-  { law: "card-content", rules: cardContentRules },
-  { law: "card-is-object", rules: cardIsObjectRules },
-  { law: "choice-controls", rules: choiceControlsRules },
-  { law: "drawing", rules: drawingRules },
-  { law: "field-label", rules: fieldLabelRules },
-  { law: "fold-shape", rules: foldShapeRules },
-  { law: "gap-proximity", rules: gapProximityRules },
-  { law: "grammar-boundary", rules: grammarBoundaryRules },
-  { law: "icon", rules: iconRules },
-  { law: "link-look", rules: linkLookRules },
-  { law: "link-placement", rules: linkPlacementRules },
-  { law: "illustration-asset-slot", rules: illustrationAssetSlotRules },
-  { law: "media", rules: mediaRules },
-  { law: "menu-entries", rules: menuEntriesRules },
-  { law: "no-hand-built-lookalike", rules: noHandBuiltLookalikeRules },
-  { law: "no-raw-scroll", rules: noRawScrollRules },
-  { law: "no-raw-spacing-style", rules: noRawSpacingStyleRules },
-  { law: "no-raw-type-size", rules: noRawTypeSizeRules },
-  { law: "one-control-size", rules: oneControlSizeRules },
-  { law: "page", rules: pageRules },
-  { law: "pane", rules: paneRules },
-  { law: "same-line-size", rules: sameLineSizeRules },
-  { law: "rows-in-card", rules: rowsInCardRules },
-  { law: "no-card-lead-description", rules: noCardLeadDescriptionRules },
-  { law: "no-grammar-internals", rules: noGrammarInternalsRules },
-  { law: "no-nested-label", rules: noNestedLabelRules },
-  { law: "section-head-action", rules: sectionHeadActionRules },
-  { law: "site-type-role", rules: siteTypeRoleRules },
-  { law: "surface-depth", rules: surfaceDepthRules },
-  { law: "surface-in-surface", rules: surfaceInSurfaceRules },
-  { law: "tabs", rules: tabsRules },
-  { law: "table-cell-type", rules: tableCellTypeRules },
-  { law: "text-rules", rules: textRules },
-  { law: "type-nesting", rules: typeNestingRules },
-  { law: "tokens", rules: tokensRules },
-]
+/** What each family adds to the common part. */
+export const familyParts: Readonly<Record<GrammarFamilyId, readonly Law[]>> = { core, "offset-pop": offsetPop }
+
+/** The laws one family runs: the common ones and its own. */
+export const lawsOf = (family: GrammarFamilyId): readonly Law[] => [...common, ...familyParts[family]]
+
+/** Every law of the package, each in exactly one part. */
+const LAWS: readonly Law[] = [...common, ...Object.values(familyParts).flat()]
 
 /** Each concrete Grammar law has one gathered owner. */
-export const lawOwners: readonly string[] = CONTRIBUTIONS.map(({ law }) => law)
+export const lawOwners: readonly string[] = LAWS.map(({ law }) => law)
 
 /** Preserve declarations before gathering so duplicate rule names remain observable. */
-export const ruleDeclarations: readonly { readonly law: string; readonly name: string }[] = CONTRIBUTIONS.flatMap(({ law, rules }) => Object.keys(rules).map((name) => ({ law, name })))
+export const ruleDeclarations: readonly { readonly law: string; readonly name: string }[] = LAWS.flatMap(({ law, rules }) => Object.keys(rules).map((name) => ({ law, name })))
 
 /** The law that owns each published rule ID. */
 export const ruleOwners: Readonly<Record<string, string>> = Object.fromEntries(ruleDeclarations.map(({ law, name }): [string, string] => [name, law]))
 
-/** Every rule of the selected family contract. */
-export const rules: Readonly<Record<string, Rule.RuleModule>> = Object.fromEntries(CONTRIBUTIONS.flatMap(({ rules }) => Object.entries(rules)))
+/** Every rule of the package. */
+export const rules: Readonly<Record<string, Rule.RuleModule>> = Object.fromEntries(LAWS.flatMap(({ rules }) => Object.entries(rules)))
 
 /** Every family rule runs at error, with no consumer override surface. */
 export const recommended: Readonly<Record<string, "error">> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))
@@ -130,9 +56,6 @@ export const linterOptions: Readonly<Linter.LinterOptions> = canonLinterOptions
 const plugin: ESLint.Plugin = { meta: { name: "@starci/eslint-grammar" }, rules }
 export default plugin
 
-/** The families the lint serves: a family adds no rule of its own. */
-const SERVED_FAMILIES: readonly string[] = Object.freeze(["core", "offset-pop"])
-
 /**
  * Add the complete Grammar contract to the universal front-end flat config; the family is the one the view selects.
  * @param input - The selected FE slot view.
@@ -142,11 +65,9 @@ export const grammarConfig: (input: { readonly hfs: GrammarHfsView }) => Linter.
   if (!hfs || typeof hfs.slotOf !== "function" || typeof hfs.repoRoot !== "string" || hfs.profile !== "fe") {
     throw new Error("grammarConfig needs the FE view from loadHfs(import.meta.url)")
   }
-  if (!SERVED_FAMILIES.includes(hfs.grammar)) {
+  if (!Object.hasOwn(familyParts, hfs.grammar)) {
     throw new Error(`grammarConfig does not serve the selected Grammar ${hfs.grammar}`)
   }
-  const missing = Object.keys(rules).filter((name) => recommended[`starci-grammar/${name}`] !== "error")
-  if (missing.length) throw new Error(`grammarConfig requires every family rule at error: ${missing.join(", ")}`)
   return [{
     files: [...SOURCE_FILES],
     languageOptions: {
@@ -158,7 +79,7 @@ export const grammarConfig: (input: { readonly hfs: GrammarHfsView }) => Linter.
     linterOptions: { ...linterOptions },
     plugins: { "starci-grammar": plugin },
     settings: { starci: { hfs } },
-    rules: recommended,
+    rules: Object.fromEntries(lawsOf(hfs.grammar).flatMap(({ rules }) => Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))),
   }]
 }
 
@@ -176,4 +97,4 @@ export { fragmentInventory, fragmentUsesOf, formatFragmentInventory } from "./li
 export type { FragmentUse } from "./lib/fragment-inventory.ts"
 
 // The Fragment stylesheet specifier test (the specs and the inventory read them).
-export { isFragmentStylesheet } from "./boundary/fragment.ts"
+export { isFragmentStylesheet } from "./common/boundary/fragment.ts"

@@ -9,7 +9,6 @@
  *     is the cost of naming a capability, not composition. The budget is absolute, not a ratchet: an app root that outgrows it moves
  *     an area into a new group.
  */
-import { lineCount } from "../../runtime/scripts/lib/line-count.mjs"
 import { APP_ENV_ROLE, APP_OPTIONS_ROLE, appRoleOf } from "../lib/app-roles.ts"
 import { hfsOf } from "../lib/hfs.ts"
 import { isDeclarationFile, normalizePath } from "../lib/path.ts"
@@ -22,7 +21,8 @@ const linesExcludingImports = (text: string, body: ReadonlyArray<{ readonly type
         if ((statement.type !== "ImportDeclaration" && statement.type !== "TSImportEqualsDeclaration") || !statement.loc) continue
         for (let line = statement.loc.start.line; line <= statement.loc.end.line; line += 1) covered.add(line)
     }
-    return lineCount(text) - covered.size
+    // a trailing newline opens no line
+    return text.split(/\r?\n/).length - (text.endsWith("\n") ? 1 : 0) - covered.size
 }
 
 /** Each composition file of an app stays within the line budget its app slot names, counted without its import lines. */

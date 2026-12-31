@@ -6,7 +6,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, plainTester } from "../../fixtures/tester.ts"
-import { noHardcodedRoute, noNativeAnchor, noNullSuspenseFallback, rules } from "./next-conventions.ts"
+import { noHardcodedRoute, noNullSuspenseFallback, rules } from "./next-conventions.ts"
 
 const tester = plainTester()
 
@@ -26,24 +26,6 @@ test("contexts/code/fe.md: a Suspense boundary has a fallback that renders somet
       { code: "const A = () => <Suspense><B /></Suspense>", errors: [{ messageId: "nullFallback" }] },
       { code: "const A = () => <Suspense fallback={undefined}><B /></Suspense>", errors: [{ messageId: "nullFallback" }] },
       { code: "const A = () => <React.Suspense fallback={null}><B /></React.Suspense>", errors: [{ messageId: "nullFallback" }] },
-    ],
-  }))
-})
-
-test("contexts/code/fe.md: no hand-drawn anchor for an internal route", () => {
-  assert.doesNotThrow(() => tester.run("no-native-anchor", noNativeAnchor, {
-    valid: [
-      { code: 'const A = () => <a href="https://example.com" target="_blank" rel="noopener noreferrer">x</a>' },
-      { code: 'const A = () => <a href="mailto:help@example.com">x</a>' },
-      { code: 'const A = () => <a href="tel:+84900000000">x</a>' },
-      { code: 'const A = () => <a href="#main">skip</a>' },
-      { code: "const A = () => <a href={url}>x</a>" },
-      { code: 'const A = () => <Link href="/projects">x</Link>' },
-    ],
-    invalid: [
-      { code: 'const A = () => <a href="/projects">x</a>', errors: [{ messageId: "internal" }] },
-      { code: "const A = () => <a href={`/projects`}>x</a>", errors: [{ messageId: "internal" }] },
-      { code: 'const A = () => <a href="/x" target="_blank">x</a>', errors: [{ messageId: "internal" }] },
     ],
   }))
 })

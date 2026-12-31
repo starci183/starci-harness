@@ -14,7 +14,6 @@ import plugin, {
   linterOptions,
   reactHooksRules,
   recommended,
-  ruleOwners,
   rules,
   starciFeConfig,
   why,
@@ -162,37 +161,8 @@ test("the factory's config lints a real file: a hardcoded copy string is an erro
 
 // -- the why map -----------------------------------------------------------------------------------
 
-/** Laws whose every rule carries a catalogue code, and so a why. */
-const CATALOGUED_LAWS = [
-  "button-intent",
-  "env-owner",
-  "transport",
-  "client-boundary",
-  "next-conventions",
-  "brand-values",
-  "native-controls",
-  "size-and-state-budget",
-  "lint-escape-hatch",
-  "lists",
-  "hygiene",
-  "formatting",
-]
-/** The rules of laws that mix catalogued and older rules. */
-const CATALOGUED_RULES = [
-  "no-hardcoded-copy",
-  "page-exports-metadata",
-  "no-null-suspense-fallback",
-  "navigation-from-intl",
-  "no-native-anchor",
-  "no-hardcoded-route",
-  "image-has-size",
-]
-
-test("every catalogued rule has a why with a code, an English headline and an English next step", () => {
-  const needed = Object.entries(ruleOwners)
-    .filter(([name, law]) => CATALOGUED_LAWS.includes(law) || CATALOGUED_RULES.includes(name))
-    .map(([name]) => name)
-  for (const name of needed) {
+test("every why has a code, an English headline and an English next step", () => {
+  for (const name of Object.keys(why)) {
     const entry = whyOf[name]
     assert.ok(entry, `${name} has no why`)
     assert.match(entry.code, /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$/, `${name}: code is not UPPER_SNAKE`)

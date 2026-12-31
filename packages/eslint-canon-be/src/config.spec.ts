@@ -85,8 +85,8 @@ test("the config is one ignore block and one rule block over every source, with 
 test("a missing HFS view, the view of the fe side or a weakened recommendation is refused", () => {
     assert.throws(() => starciBeConfig({}), /loadHfs\(import\.meta\.url\)/)
     assert.throws(() => starciBeConfig({ hfs: { ...fixtureHfs(), profile: "fe", side: "fe" } }), /this view is the fe side/)
-    assert.throws(() => buildBeConfig({ hfs: fixtureHfs(), plugin, recommended: { ...recommended, "starci-be/throw-domain-error": "warn" } }), /not at their canon level.*starci-be\/throw-domain-error/)
-    assert.throws(() => buildBeConfig({ hfs: fixtureHfs(), plugin, recommended: { ...recommended, "starci-be/throw-domain-error": ["off"] } }), /not at their canon level/)
+    assert.throws(() => buildBeConfig({ hfs: fixtureHfs(), plugin, recommended: { ...recommended, "starci-be/no-eager-relation": "warn" } }), /not at their canon level.*starci-be\/no-eager-relation/)
+    assert.throws(() => buildBeConfig({ hfs: fixtureHfs(), plugin, recommended: { ...recommended, "starci-be/no-eager-relation": ["off"] } }), /not at their canon level/)
     assert.throws(() => buildBeConfig({ hfs: fixtureHfs(), plugin, recommended: { ...recommended, "starci-be/require-export-jsdoc": "error" } }), /not at their canon level.*require-export-jsdoc/)
     assert.throws(() => buildBeConfig({ hfs: fixtureHfs(), plugin, recommended: {} }), /empty recommendation/)
 })

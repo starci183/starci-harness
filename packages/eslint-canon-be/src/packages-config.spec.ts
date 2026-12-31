@@ -158,19 +158,6 @@ test("a package view is the be profile over the paths of the app root: the tier 
         assert.ok(app.hfs.ruleParams?.infraOwners, "the infrastructure owners of the be side judge what a package imports")
     } finally { app.cleanup() }
 })
-const BARE_TEXT = "/** The error every refusal of the SDK derives from. */\nexport class SdkError extends Error {}\n"
-
-/** The findings of the error rules (`be-error-home`) on a package file. */
-const errorFindings = async (root: string, hfs: ReturnType<typeof packagesHfsFromDeclaration>, file: string, text: string) =>
-    (await lint(root, hfs, file, text)).filter((message) => ["starci-be/throw-domain-error",].includes(message.ruleId ?? "")).map((message) => message.ruleId)
-
-test("a package's own bare Error class is refused, and errorBase is no declaration any more (`be-error-home`)", async () => {
-    const app = appWith({ "src/errors.ts": BARE_TEXT })
-    try {
-        assert.deepEqual(await errorFindings(app.root, app.hfs, "packages/sdk/src/errors.ts", BARE_TEXT), [])
-    } finally { app.cleanup() }
-})
-
 test("a package declaration that is not { name, file } stops the lint instead of being guessed", () => {
     for (const starci of [true, { errorBase: { name: "SdkError", file: "src/errors.ts" } }, { outcome: { name: "Result", file: "../outside.ts" } }, { errorBase: "SdkError" }, { runtime: { name: "processRuntime", file: "../outside.ts" } }, { runtime: "src/plugin/runtime.ts" }]) {
         const app = appWith({}, starci)

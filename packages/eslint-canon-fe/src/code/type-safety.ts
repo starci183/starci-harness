@@ -148,9 +148,5 @@ export const rules: Rules = {
  * Exact - it matches one syntactic shape - but a repository adopting it with history should expect
  * each report to be real work: a double cast is usually load-bearing by the time anybody notices,
  * and removing one means giving the value a shape it did not have.
- *
- * `any` and the array spelling are NOT published here. They belong to the TypeScript plugin's own
- * rules, which a consuming repository already has: `@typescript-eslint/no-explicit-any` and
- * `@typescript-eslint/array-type` with the generic default.
  */
 export const recommended: Recommended = Object.fromEntries(Object.keys(rules).map((name) => [`starci-fe/${name}`, "error" as const]))

@@ -1,25 +1,7 @@
-/**
- * The rules that hold the test data builder standard (contexts/code/test.md, catalog `be-test-builder-home`, `be-test-row-by-builder`, `be-test-constraints-on`, `be-test-builder-arranges`).
- *
- * Builders live only in `src/tests/fixtures/builders/<area>.builder.ts` (slot `be.tests.fixtures.builders`). The slot manifest refuses the
- * file names (`*.repository.ts`, `*.fixture.ts`, `*.factory.ts`, a `*.builder.ts` elsewhere: BE_SOURCE_FORM); these rules judge what
- * the files DO, so a builder cannot hide under another name:
- *
- *   - `persisting-builder-in-builders-slot` (`be-test-builder-home`): a module of the test tree that exports something creating persisted rows through an
- *     EntityManager, DataSource or QueryRunner IS a builder, wherever it sits and whatever it is called, so it must be in the builders slot.
- *   - `spec-no-raw-insert` (`be-test-row-by-builder`): a spec never runs a raw INSERT/UPDATE/DELETE or writes (`save`, `insert`, ...) through a database receiver.
- *   - `spec-no-repeated-row-literal` (`be-test-row-by-builder`): a spec never builds the same persistence entity as an object literal twice; the row comes from a builder.
- *   - `builder-arranges-only` (`be-test-builder-arranges`): a builder never asserts and has deterministic defaults.
- *   - `tests-keep-constraints` (`be-test-constraints-on`): nothing in the test tree switches database constraints off.
- *
- * A receiver is recognised by its TYPE, an entity by its declaration (a class decorated with typeorm's `@Entity`), a builder file by
- * its slot; nothing is matched by a name.
- */
+/** A test data builder only arranges: it never asserts, and its defaults are the same on every run. A file is a builder by its slot, `be.tests.fixtures.builders`. */
 import { hfsOf } from "../lib/hfs.ts"
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import type { Recommended, RuleModule, Rules } from "../lib/rule.ts"
-
-// -- persisting-builder-in-builders-slot -----------------------------------------------------------
 
 const BUILDERS = "be.tests.fixtures.builders"
 

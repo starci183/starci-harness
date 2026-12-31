@@ -1,31 +1,13 @@
 /**
- * The rules that hold the FORM of a unit spec (`be-spec-quality` `BE_SPEC_QUALITY`, extended by `be-spec-form-all-roles` `BE_SPEC_FORM_ALL_ROLES`).
+ * The form of a unit spec.
  *
- * A unit spec is `<name>.<role>.spec.ts` beside its logic-role subject (`be-test-topology`). It builds the subject the way Nest builds it
- * and takes every double from the one shared kit, `@starci/jest-preset`:
+ *   - `spec-module-definition-only-providers`: the testing module is told by its `providers` alone: no `imports`, no `override*` call.
+ *   - `spec-no-module-mock`: a collaborator is provided through its injection token, never by mocking its module (`jest.mock` and its kin).
+ *   - `spec-exact-values`: ids and clocks come from the doubles of the kit (`fakeIds()`, `FakeClock`), so no `expect.any(String)`,
+ *     `expect.any(Number)` or `expect.any(Date)`.
+ *   - `spec-behavior-assertion`: each `it` asserts an exact result or effect, not presence alone.
  *
- *   - `spec-builds-with-testing-module`: the spec calls `Test.createTestingModule(...)` from `@nestjs/testing`, awaits
- *     `.compile()` and reads the subject with `.get(...)` on the resulting `TestingModule`. A spec of a value role
- *     (`ruleParams.be.valueRoles`) is exempt only while its sibling is a real boundary schema (an owner tier, zod values and types
- *     only, `schema-file-values-only`): its subject is a declared value, parsed directly.
- *   - `spec-no-new-subject`: a Nest subject comes from the module. Value objects from the sibling file are constructed directly.
- *   - `spec-module-definition-only-providers`: the module definition has a `providers` list and nothing else: no `imports` key
- *     and no `override*` call (`overrideProvider`, `overrideGuard`, `overrideModule`, `overrideFilter`, `overridePipe`,
- *     `overrideInterceptor`).
- *   - `spec-no-module-mock`: no `jest.mock`, `jest.doMock`, `jest.unstable_mockModule`, `jest.requireMock`, `jest.setMock`, of
- *     an own module or of a third-party library: a collaborator is provided through its injection token.
- *   - `no-return-only-generic`: no helper in a spec or in the test fixtures launders a cast into a name: a type parameter that
- *     appears only in the return type (`<T>(value: unknown): T`), an `unknown`/`any` parameter handed back as a concrete type,
- *     `JSON.parse(JSON.stringify(x))`, or `Object.assign(new X(), y)` returned as another type.
- *   - `spec-infra-double-from-kit`: a provider `{ provide: TOKEN, useValue: X }` takes X from the kit double the token calls
- *     for. The table (token pattern -> double) is `ruleParams.be.specDoubles` of the slot manifest, not this file.
- *   - `spec-exact-values`: no `expect.any(String)`, `expect.any(Number)` or `expect.any(Date)` (`expect` being the jest global
- *     or the `@jest/globals` import): ids and clocks come from the kit's deterministic doubles (`fakeIds()`, `FakeClock`), so a
- *     unit spec asserts the exact value.
- *   - `spec-behavior-assertion`: every `it`/`test` asserts a result or effect; a spec with only presence/truthiness
- *     assertions must assert an exact result or effect.
- *
- * Paths are asked of the slot manifest (`lib/unit-spec.mjs`), a name is judged by the import that binds it, never by its spelling.
+ * The role of a spec is told by its slot, a name by the import that binds it.
  */
 import { hfsOf } from "../lib/hfs.ts"
 import { keyName, memberKeyValue, nameOrValue, walk } from "../lib/ast.ts"

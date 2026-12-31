@@ -30,20 +30,12 @@
     },
     "./package.json": "./package.json"
   },
-  "imports": {
-    "#runtime/*": {
-      "types": "./src/types/runtime/*",
-      "default": "./runtime/*"
-    }
-  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [
     "LICENSE",
     "dist/**/*.js",
     "dist/**/*.d.ts",
-    "runtime/**",
-    "docs/*.md",
     "CHANGELOG.md",
     "README.md"
   ],

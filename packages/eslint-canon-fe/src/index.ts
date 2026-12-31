@@ -11,16 +11,11 @@ import { extEslintConfigs } from "@starci/hfs/runtime/scripts/lib/project-ext.mj
 import { createRequire } from "node:module"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
-import { recommended as brandValuesRecommended, rules as brandValuesRules } from "./ui/brand-values.ts"
-import { recommended as typeScaleRecommended, rules as typeScaleRules } from "./ui/type-scale.ts"
-import { recommended as controlHeightRecommended, rules as controlHeightRules } from "./ui/control-height.ts"
 import { recommended as clientBoundaryRecommended, rules as clientBoundaryRules } from "./boundary/client-boundary.ts"
 import { recommended as commentsRecommended, rules as commentsRules } from "./code/comments.ts"
-import { recommended as classNamesRecommended, rules as classNamesRules } from "./ui/class-names.ts"
 import { recommended as envOwnerRecommended, rules as envOwnerRules } from "./boundary/env-owner.ts"
 import { recommended as fileLayoutRecommended, rules as fileLayoutRules } from "./boundary/file-layout.ts"
 import { recommended as swrFamilyRecommended, rules as swrFamilyRules } from "./data/swr-family.ts"
-import { recommended as landmarkRecommended, rules as landmarkRules } from "./ui/landmark.ts"
 import { recommended as listsRecommended, rules as listsRules } from "./ui/lists.ts"
 import { recommended as loadingRecommended, rules as loadingRules } from "./data/loading.ts"
 import { recommended as rendererPurityRecommended, rules as rendererPurityRules } from "./boundary/renderer-purity.ts"
@@ -28,8 +23,6 @@ import { recommended as explicitSurfaceRecommended, rules as explicitSurfaceRule
 import { recommended as skeletonStatesRecommended, rules as skeletonStatesRules } from "./ui/skeleton-states.ts"
 import { recommended as lintEscapeRecommended, rules as lintEscapeRules } from "./code/lint-escape-hatch.ts"
 import { recommended as namingRecommended, rules as namingRules } from "./code/naming.ts"
-import { recommended as nativeControlsRecommended, rules as nativeControlsRules } from "./ui/native-controls.ts"
-import { recommended as noAppInlineStyleRecommended, rules as noAppInlineStyleRules } from "./ui/no-app-inline-style.ts"
 import { recommended as nextConventionsRecommended, rules as nextConventionsRules } from "./boundary/next-conventions.ts"
 import { recommended as propsRecommended, rules as propsRules } from "./ui/props-and-slots.ts"
 import { recommended as servedLocaleRecommended, rules as servedLocaleRules } from "./i18n/served-locale.ts"
@@ -37,11 +30,9 @@ import { recommended as shapeSlotRecommended, rules as shapeSlotRules } from "./
 import { recommended as drawingRecommended, rules as drawingRules } from "./ui/drawing.ts"
 import { recommended as sizeBudgetRecommended, rules as sizeBudgetRules } from "./code/size-and-state-budget.ts"
 import { recommended as splitRecommended, rules as splitRules } from "./boundary/the-split.ts"
-import { recommended as tokensRecommended, rules as tokensRules } from "./ui/tokens.ts"
 import { recommended as transportRecommended, rules as transportRules } from "./data/transport.ts"
 import { recommended as translationRecommended, rules as translationRules } from "./i18n/translation.ts"
 import { recommended as typeSafetyRecommended, rules as typeSafetyRules } from "./code/type-safety.ts"
-import { recommended as spacingRecommended, rules as spacingRules } from "./ui/spacing.ts"
 import type { ESLint, Linter } from "eslint"
 import { buildFeConfig, scopeToPackages, type CanonPlugin } from "./lib/config.ts"
 import type { Rule, Rules } from "./lib/rule.ts"
@@ -63,20 +54,11 @@ interface RuleDeclaration {
 
 /** Each law's contribution, kept separate so a duplicate name is detectable rather than silent. */
 const CONTRIBUTIONS: Contribution[] = [
-  { law: "brand-values", rules: brandValuesRules, recommended: brandValuesRecommended },
-  { law: "type-scale", rules: typeScaleRules, recommended: typeScaleRecommended },
-  { law: "control-height", rules: controlHeightRules, recommended: controlHeightRecommended },
   { law: "client-boundary", rules: clientBoundaryRules, recommended: clientBoundaryRecommended },
   { law: "comments", rules: commentsRules, recommended: commentsRecommended },
-  {
-    law: "class-names",
-    rules: classNamesRules,
-    recommended: classNamesRecommended,
-  },
   { law: "env-owner", rules: envOwnerRules, recommended: envOwnerRecommended },
   { law: "file-layout", rules: fileLayoutRules, recommended: fileLayoutRecommended },
   { law: "swr-family", rules: swrFamilyRules, recommended: swrFamilyRecommended },
-  { law: "landmark", rules: landmarkRules, recommended: landmarkRecommended },
   { law: "lists", rules: listsRules, recommended: listsRecommended },
   { law: "loading", rules: loadingRules, recommended: loadingRecommended },
   { law: "renderer-purity", rules: rendererPurityRules, recommended: rendererPurityRecommended },
@@ -84,8 +66,6 @@ const CONTRIBUTIONS: Contribution[] = [
   { law: "skeleton-states", rules: skeletonStatesRules, recommended: skeletonStatesRecommended },
   { law: "lint-escape-hatch", rules: lintEscapeRules, recommended: lintEscapeRecommended },
   { law: "naming", rules: namingRules, recommended: namingRecommended },
-  { law: "native-controls", rules: nativeControlsRules, recommended: nativeControlsRecommended },
-  { law: "no-app-inline-style", rules: noAppInlineStyleRules, recommended: noAppInlineStyleRecommended },
   { law: "next-conventions", rules: nextConventionsRules, recommended: nextConventionsRecommended },
   { law: "props-and-slots", rules: propsRules, recommended: propsRecommended },
   { law: "served-locale", rules: servedLocaleRules, recommended: servedLocaleRecommended },
@@ -93,11 +73,9 @@ const CONTRIBUTIONS: Contribution[] = [
   { law: "drawing", rules: drawingRules, recommended: drawingRecommended },
   { law: "size-and-state-budget", rules: sizeBudgetRules, recommended: sizeBudgetRecommended },
   { law: "the-split", rules: splitRules, recommended: splitRecommended },
-  { law: "tokens", rules: tokensRules, recommended: tokensRecommended },
   { law: "translation", rules: translationRules, recommended: translationRecommended },
   { law: "transport", rules: transportRules, recommended: transportRecommended },
   { law: "type-safety", rules: typeSafetyRules, recommended: typeSafetyRecommended },
-  { law: "spacing", rules: spacingRules, recommended: spacingRecommended },
   { law: "function-budget", rules: functionBudgetRules, recommended: functionBudgetRecommended },
 ]
 

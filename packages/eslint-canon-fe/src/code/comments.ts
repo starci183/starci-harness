@@ -16,11 +16,11 @@
  * judgement-based exception would be argued per file forever. An emoji is refused in a spec's strings as anywhere else.
  */
 
+import { isContentFile } from "../lib/scope.ts"
 import { hasSecondLanguage } from "@starci/hfs/runtime/scripts/lib/language.mjs"
-import { jsdocBefore } from "#runtime/scripts/lib/jsdoc.mjs"
+import { jsdocBefore } from "../lib/jsdoc.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type AnyContext, type Comment, type Listener, type Node, type Recommended, type Rules } from "../lib/rule.ts"
-import { fileOf, inSlot } from "../lib/scope.ts"
 import { isQuotedInSpec } from "../lib/spec-text.ts"
 
 /**
@@ -33,21 +33,6 @@ import { isQuotedInSpec } from "../lib/spec-text.ts"
 const hasEmoji = (text: unknown): boolean =>
   typeof text === "string" &&
   (/\p{Extended_Pictographic}/u.test(text) || /[\u{1F1E6}-\u{1F1FF}]{2}/u.test(text))
-
-/**
- * Files whose second-language text or emoji is CONTENT rather than authoring, decided by what the file IS.
- *
- * One kind only: the locale dictionaries (a `.json` file of an i18n slot, `fe.modules.i18n` or `fe.package.i18n`),
- * which are the product's other language. There is no "copy module": a `resources/` folder of strings is copy that
- * skipped the catalogue.
- *
- * @param context - The ESLint rule context.
- * @returns True when the linted file holds content rather than authoring.
- */
-export const isContentFile = (context: AnyContext): boolean => {
-  const file = fileOf(context)
-  return inSlot(context, "fe.modules.i18n", "fe.package.i18n") && file.endsWith(".json")
-}
 
 /** Walk every place prose can hide, and hand each to one check. */
 const proseVisitors = (context: AnyContext, report: (node: Node | Comment, text: string | null | undefined) => void): Listener => {

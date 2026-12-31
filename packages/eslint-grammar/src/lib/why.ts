@@ -7,6 +7,46 @@ export interface WhyEntry {
 }
 
 export const why: Record<string, WhyEntry> = {
+  "no-spacing-utility": {
+    code: "FE_SPACING_UTILITY",
+    en: "`<file>` writes a padding, margin, gap or space utility (`<what>`): a distance the Grammar owns.",
+    fix: "Name the relation instead: a Stack or Cluster gap role, a Grid kind, or the inset of the Grammar box that holds the content.",
+  },
+  "control-height": {
+    code: "FE_CONTROL_HEIGHT",
+    en: "`<file>` picks a larger control size or mixes control sizes in one row.",
+    fix: "Omit size so Grammar draws the one control height, 40 on a desk and 44 on a phone; use lg only for a landing hero call to action.",
+  },
+  "no-hand-skeleton": {
+    code: "FE_HAND_SKELETON",
+    en: "`<file>` draws a skeleton by hand.",
+    fix: "Pass isLoading to the Grammar component and let it draw its loading structure; the block hands it the same-shape placeholder (contexts/code/fe.md).",
+  },
+  "no-placeholder-as-data": {
+    code: "FE_PLACEHOLDER_AS_DATA",
+    en: "`<file>` prints a placeholder as if it were data while its region loads.",
+    fix: "Pass the region's isLoading to that Text or Heading, or give the value to a component that hides it (DescriptionList, a list row, a figure).",
+  },
+  "no-raw-brand-value": {
+    code: "FE_STYLE_TOKEN_ONLY",
+    en: "`<file>` uses a raw colour/length value (`<what>`). Colour and spacing come only from grammar tokens; brand colour lives only in `brand.css`.",
+    fix: "Use a grammar token class or variable; a colour value is declared only in `modules/brand/brand.css`.",
+  },
+  "no-native-form-control": {
+    code: "FE_NATIVE_FORM_CONTROL",
+    en: "Raw `<tag>` in `<file>`. Use the grammar renderer.",
+    fix: "Replace it with the grammar component; if none exists yet, add it to grammar instead of drawing it in place.",
+  },
+  "no-native-anchor": {
+    code: "FE_I18N_NAVIGATION",
+    en: "`<a>` in `<file>` points at an internal route (reloads the whole page, loses the locale, loses prefetch) or opens a new tab without `rel`.",
+    fix: "Use the locale-aware Link with an href built by modules/routes; a _blank link adds rel=\"noopener noreferrer\".",
+  },
+  "image-has-size": {
+    code: "FE_NATIVE_IMAGE",
+    en: "`Image` in `<file>` lacks `width` and `height` (or has `fill` without `sizes`): the browser cannot hold the space.",
+    fix: "Give both `width` and `height`, or `fill` inside a sized frame with `sizes`.",
+  },
   "tabs-switch-zone": {
     code: "FE_TABS_SWITCH_ZONE",
     en: "A pill (`Tabs appearance=\"primary\"`) is written in JSX in `<file>`, outside the `action` of a `Section` and not the value of a row `control`.",

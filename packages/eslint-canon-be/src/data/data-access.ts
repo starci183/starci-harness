@@ -1,19 +1,4 @@
-/**
- * The rules that hold `contexts/code/data.md` (`be-transaction-external-call`, `be-unnamed-data-access`).
- *
- * The database is reached one way: the shared TypeORM `EntityManager`, injected through `InjectEntityManagerOf("<database>")`
- * with the name of a declared database as a string literal, called directly. A receiver is known by the type this file writes for it
- * (lib/names.ts, lib/transactions.ts) and every path question goes through the HFS slot view: no variable name, no path regular
- * expression, no spec exemption.
- *
- * - `named-entity-manager-only` - no `getRepository(...)` on a manager or data source, and outside the platform database
- *   capability, the cli app and the test world no `DataSource` or `QueryRunner` is awaited out of a value.
- * - `no-outer-manager-in-transaction` - inside `<manager>.transaction(async (tx) => ...)` every call uses `tx`; any other
- *   `EntityManager` that was declared outside the callback is refused.
- * - `no-eager-relation` - a relation decorator carries no `eager: true`.
- * - `no-external-call-in-transaction` (`be-transaction-external-call`) - inside a transaction callback, no call through a receiver typed from
- *   `integrations/**`, `HttpClient` or `MessagePublisher`, and no `fetch`.
- */
+/** An entity grants no relation to every reader: a relation decorator carries no `eager: true`, and the call that needs the relation asks for it. */
 
 import type { TSESTree } from "@typescript-eslint/utils"
 import { nameOrValue } from "../lib/ast.ts"

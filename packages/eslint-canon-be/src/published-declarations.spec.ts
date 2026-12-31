@@ -3,10 +3,8 @@
  *
  *   node --test src/published-declarations.spec.ts
  *
- * The managed `be/eslint.config.mjs` of every app is typed-linted, so `starciBeConfig({ hfs: loadHfs(import.meta.url) })`
- * must type in the consumer. A declaration reachable from the package entry that imports a bundled `runtime/` file
- * (untyped JavaScript with no declaration beside it) resolves there to an error type, and the managed line fails
- * `no-unsafe-assignment`. This spec emits the declarations of the entry in memory and walks their relative imports.
+ * `starciBeConfig({ hfs: loadHfs(import.meta.url) })` must type in the app that calls it, so no declaration reachable from the entry may import a file
+ * that is not published. This spec emits the declarations of the entry in memory and walks their relative imports.
  */
 import assert from "node:assert/strict"
 import { dirname, join, relative, resolve } from "node:path"

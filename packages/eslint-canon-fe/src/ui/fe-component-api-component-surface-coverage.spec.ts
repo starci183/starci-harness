@@ -4,7 +4,6 @@ import { rules as props } from "./props-and-slots.ts"
 import { rules as drawing } from "./drawing.ts"
 import { rules as split } from "../boundary/the-split.ts"
 import { rules as loading } from "../data/loading.ts"
-import { rules as classes } from "./class-names.ts"
 import type { Rule, Rules } from "../lib/rule.ts"
 
 /** The rule a law publishes as `name`; a missing one fails the run. */
@@ -20,8 +19,6 @@ const ruleOf = (law: Rules, name: string): Rule => {
 const COMPONENT = at("apps/web/src/components/branches/SurfaceCard/index.tsx")
 const BLOCK = at("apps/web/src/components/blocks/sales/HandoffBlock/component.tsx")
 const INDEX = at("apps/web/src/components/blocks/sales/HandoffBlock/index.tsx")
-const STYLES = at("apps/web/src/components/leaves/Badge/classNames.ts")
-const LEAF = at("apps/web/src/components/leaves/Badge/index.tsx")
 test(`\`fe-component-api\` accepts canon component surfaces and rejects forbidden props, styling and data reads`, () => {
   const tester = plainTester()
   tester.run("no-inline-parameter-type", ruleOf(props, "no-inline-parameter-type"), {
@@ -31,18 +28,6 @@ test(`\`fe-component-api\` accepts canon component surfaces and rejects forbidde
   tester.run("public-component-signature", ruleOf(props, "public-component-signature"), {
     valid: [{filename: COMPONENT, code: "export const SurfaceCard = (props: SurfaceCardProps) => <div>{props.children}</div>"}],
     invalid: [{filename: COMPONENT, code: "export const SurfaceCard = ({children}: SurfaceCardProps) => <div>{children}</div>", errors: [{messageId: "parameter"}]}],
-  })
-  tester.run("no-per-part-classname-prop", ruleOf(props, "no-per-part-classname-prop"), {
-    valid: [{filename: COMPONENT, code: "type Props = {tone: string}"}],
-    invalid: [{filename: COMPONENT, code: "type Props = {titleClassName?: string}", errors: [{messageId: "perPart"}]}],
-  })
-  tester.run("no-public-frame-css-props", ruleOf(props, "no-public-frame-css-props"), {
-    valid: [{filename: COMPONENT, code: "type Props = {tone: string}"}],
-    invalid: [{filename: COMPONENT, code: "type Props = {gap?: string}", errors: [{messageId: "css"}]}],
-  })
-  tester.run("no-css-door-type-laundering", ruleOf(props, "no-css-door-type-laundering"), {
-    valid: [{filename: COMPONENT, code: "type Props = Pick<Base, 'tone'>"}],
-    invalid: [{filename: COMPONENT, code: "type Props = Omit<Base, 'className'>", errors: [{messageId: "utility"}]}],
   })
   tester.run("no-data-status-shape", ruleOf(drawing, "no-data-status-shape"), {
     valid: [{filename: BLOCK, code: 'export type HandoffBlockShape = "sent" | "returned"'}],
@@ -63,13 +48,5 @@ test(`\`fe-component-api\` accepts canon component surfaces and rejects forbidde
   tester.run("no-resting-branch-at-call-site", ruleOf(loading, "no-resting-branch-at-call-site"), {
     valid: [{filename: BLOCK, code: 'const X = () => isLoading ? <Row props={a} /> : <Row props={b} />'}],
     invalid: [{filename: BLOCK, code: 'const X = () => isLoading ? <RowSkeleton /> : <Row props={b} />', errors: [{messageId: "branch"}]}],
-  })
-  tester.run("no-inline-class-name", ruleOf(classes, "no-inline-class-name"), {
-    valid: [{filename: LEAF, code: 'import { badgeClassName } from "./classNames"; const X = () => <div className={badgeClassName} />'}],
-    invalid: [{filename: LEAF, code: 'const X = () => <div className="flex" />', errors: [{messageId: "inline"}]}],
-  })
-  tester.run("cn-arguments-are-single-tokens", ruleOf(classes, "cn-arguments-are-single-tokens"), {
-    valid: [{filename: STYLES, code: 'export const badgeClassName = cn("flex", "gap-2")'}],
-    invalid: [{filename: STYLES, code: 'export const badgeClassName = cn("flex gap-2")', errors: [{messageId: "token"}]}],
   })
 })

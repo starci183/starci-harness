@@ -41,7 +41,7 @@ import { recommended as testingRecommended, rules as testingRules } from "./test
 import { recommended as testWorldRecommended, rules as testWorldRules } from "./testing/test-world.ts"
 import { recommended as typeSafetyRecommended, rules as typeSafetyRules } from "./code/type-safety.ts"
 import { recommended as unitSpecRecommended, rules as unitSpecRules } from "./testing/unit-spec.ts"
-import { recommended as featureThinRecommended, rules as featureThinRules } from "./architecture/feature-thin.ts"
+import { recommended as featureLogicRoleRecommended, rules as featureLogicRoleRules } from "./architecture/feature-logic-role.ts"
 import type { TSESLint } from "@typescript-eslint/utils"
 import type { CanonPlugin } from "./lib/config.ts"
 import type { HfsView } from "./lib/hfs.ts"
@@ -87,7 +87,7 @@ const CONTRIBUTIONS: Contribution[] = [
     { law: "test-world", rules: testWorldRules, recommended: testWorldRecommended },
     { law: "type-safety", rules: typeSafetyRules, recommended: typeSafetyRecommended },
     { law: "unit-spec", rules: unitSpecRules, recommended: unitSpecRecommended },
-    { law: "feature-thin", rules: featureThinRules, recommended: featureThinRecommended },
+    { law: "feature-logic-role", rules: featureLogicRoleRules, recommended: featureLogicRoleRecommended },
     { law: "function-budget", rules: functionBudgetRules, recommended: functionBudgetRecommended },
     { law: "edge-hardening", rules: edgeHardeningRules, recommended: edgeHardeningRecommended },
 ]

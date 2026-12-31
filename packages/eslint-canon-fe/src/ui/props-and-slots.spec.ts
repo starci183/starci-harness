@@ -2,7 +2,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, plainTester } from "../../fixtures/tester.ts"
-import { noCssDoorTypeLaundering, noInlineParameterType, noPerPartClassNameProp, noPublicFrameCssProps, propsFieldsReadonly, publicComponentSignature, rules } from "./props-and-slots.ts"
+import { noInlineParameterType, propsFieldsReadonly, publicComponentSignature, rules } from "./props-and-slots.ts"
 
 const tester = plainTester()
 const COMPONENT = at("apps/web/src/components/branches/SurfaceCard/index.tsx")
@@ -43,27 +43,6 @@ test("exported React components use one props parameter with the matching type",
       { filename: PACKAGE_BRANCH, code: "export const SurfaceCard = (props: SurfaceCardProps, extra: number) => <div />", errors: [{ messageId: "parameter" }] },
       { filename: COMPONENT, code: "export function SurfaceCard(props: SurfaceCardProps) { return <div>{props.children}</div> }", errors: [{ messageId: "parameter" }] },
     ],
-  }))
-})
-
-test("styling ownership rules keep internal CSS doors closed", () => {
-  assert.doesNotThrow(() => tester.run("no-per-part-classname-prop", noPerPartClassNameProp, {
-    valid: [{ filename: COMPONENT, code: "type Props = { tone: 'quiet' | 'loud' }" }, { filename: NOT_A_COMPONENT, code: "type Props = { titleClassName?: string }" }],
-    invalid: [{ filename: PACKAGE_BRANCH, code: "type Props = { titleClassName?: string }", errors: [{ messageId: "perPart" }] }, { filename: COMPONENT, code: "type Props = { titleClassName?: string }", errors: [{ messageId: "perPart" }] }],
-  }))
-  assert.doesNotThrow(() => tester.run("no-public-frame-css-props", noPublicFrameCssProps, {
-    valid: [
-      { filename: at("apps/web/src/components/leaves/Stack/index.tsx"), code: "type Props = { gap?: string }" },
-      { filename: at("packages/app-ui/src/leaves/Stack/index.tsx"), code: "type Props = { gap?: string }" },
-      { filename: NOT_A_COMPONENT, code: "type Props = { gap?: string }" },
-    ],
-    invalid: [{ filename: PACKAGE_BRANCH, code: "type Props = { gap?: string }", errors: [{ messageId: "css" }] }, { filename: COMPONENT, code: "type Props = { gap?: string }", errors: [{ messageId: "css" }] }],
-  }))
-  assert.doesNotThrow(() => tester.run("no-css-door-type-laundering", noCssDoorTypeLaundering, {
-    valid: [
-      { filename: COMPONENT, code: "type Props = Pick<Base, 'tone'>" },
-    ],
-    invalid: [{ filename: at("apps/web/src/hooks/item/useItem.ts"), code: "type Props = Omit<Base, 'style'>", errors: [{ messageId: "utility" }] }, { filename: COMPONENT, code: "type Props = Omit<Base, 'className'>", errors: [{ messageId: "utility" }] }],
   }))
 })
 

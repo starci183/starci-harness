@@ -12,7 +12,7 @@
  */
 
 import type { TSESTree } from "@typescript-eslint/utils"
-import { attribute, attributeValue, calleeName, leadingTextOf, stringOf } from "../lib/ast.ts"
+import { attribute, attributeValue, calleeName, leadingTextOf } from "../lib/ast.ts"
 import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "../lib/rule.ts"
 import { inSlot, } from "../lib/scope.ts"
 
@@ -47,33 +47,6 @@ export const noNullSuspenseFallback = defineRule({
           (value.type === "Literal" && value.value === null) ||
           (value.type === "Identifier" && value.name === "undefined")
         if (empty) context.report({ node, messageId: "nullFallback" })
-      },
-    }
-  },
-})
-
-// -- contexts/code/fe.md ---------------------------------------------------------
-
-/** An href that leaves the app: a scheme, a protocol-relative URL, or an in-page anchor. */
-const isExternalHref = (text: string): boolean => /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(text)
-
-/** No hand-drawn `<a>` for an internal route; an external one opens safely. */
-export const noNativeAnchor = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "An internal link uses the locale-aware public navigation entry." },
-    schema: [],
-    messages: {
-      internal:
-        "`<a href=\"{{href}}\">` for a route of this app reloads the page, skips prefetch and drops the locale prefix. Use the locale-aware Link with an href built by modules/routes.",
-    },
-  },
-  create(context) {
-    return {
-      JSXOpeningElement(node: TSESTree.JSXOpeningElement) {
-        if (node.name.type !== "JSXIdentifier" || node.name.name !== "a") return
-        const href = stringOf(attributeValue(attribute(node, "href")))
-        if (href !== null && href !== "" && !isExternalHref(href)) context.report({ node, messageId: "internal", data: { href } })
       },
     }
   },
@@ -127,7 +100,6 @@ export const noHardcodedRoute = defineRule({
 /** The rules this law contributes to the plugin. */
 export const rules: Rules = {
   "no-null-suspense-fallback": noNullSuspenseFallback,
-  "no-native-anchor": noNativeAnchor,
   "no-hardcoded-route": noHardcodedRoute,
 }
 

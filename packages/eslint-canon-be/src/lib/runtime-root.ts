@@ -14,6 +14,3 @@ export const PACKAGE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", 
  * machine are read from it at run time, never from a copy bundled here, so an hfs data change releases hfs alone.
  */
 export const RUNTIME_ROOT = join(dirname(createRequire(import.meta.url).resolve("@starci/hfs/package.json")), "runtime")
-
-/** The files this package keeps of its own in runtime/ (the project graph rule, the jsdoc and sonar helpers, the package-scripts template). */
-export const OWN_RUNTIME_ROOT = join(PACKAGE_ROOT, "runtime")

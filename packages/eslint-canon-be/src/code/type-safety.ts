@@ -1,21 +1,6 @@
 /**
- * The rules that hold the type-safety law (catalog `be-type-escape` `BE_TYPE_ESCAPE` and the type-shape rows).
- *
- * WHAT THE FACTORY BORROWS, SO THIS FILE DOES NOT REIMPLEMENT IT. `starciBeConfig` turns on, at `error`, in every file
- * of the repository and with no lane of exemption (a spec, a fixture and an e2e setup file get the same law):
- * `@typescript-eslint/consistent-type-assertions` with `assertionStyle: "never"` (no `x as T`, no `<T>x`, hence no
- * `as never`, no `as unknown as T`, no cast out of an `unknown` value; only `as const` stays),
- * `@typescript-eslint/no-non-null-assertion` (no `x!`) and `@typescript-eslint/no-explicit-any`. One obligation, one
- * rule: this canon writes no second copy of any of them, so the four house rules that once restated them
- * (`no-never-cast`, `no-non-null-assertion`, `no-double-cast`, `no-unguarded-unknown-cast`) are deleted.
- *
- * What is house-written is what the borrowed set does not cover: `Function` as a type and `eval` (`be-type-escape`), the inline
- * parameter type and the inline object type in every other position (contexts/code/be.md), the const enum (contexts/code/be.md) and the
- * handler return type (`be-return-type`).
- *
- * The boolean-flag product is NOT among them, and that absence was tested rather than assumed: a rule was
- * written, measured against the reference backend and withdrawn because both of its real firings were wrong. It stays
- * a reader's job.
+ * How a type is written: a parameter and an object shape have a named type, and a handler names what it returns. What a cast, `any` or `x!`
+ * hides is oxlint's to say.
  */
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { Node, Recommended, RuleModule, Rules } from "../lib/rule.ts"
@@ -279,9 +264,6 @@ export const rules = {
 
 /**
  * The level this law asks for: every rule at `error`, in every file, specs included.
- *
- * The borrowed type-escape rules (`consistent-type-assertions` never, `no-non-null-assertion`, `no-explicit-any`)
- * are added by the factory (`lib/config.mjs`), not listed here. The array spelling rule stays with this law.
  */
 export const recommended: Recommended = {
   "starci-be/no-inline-param-type": "error",

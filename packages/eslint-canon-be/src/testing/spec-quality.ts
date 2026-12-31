@@ -1,15 +1,6 @@
 /**
- * The rule that holds spec quality (catalog `be-spec-quality` `BE_SPEC_QUALITY`, the unit-spec half).
- *
- *   - `spec-no-source-read` refuses a spec that reads source files. An architecture rule is a lint rule or a
- *     check, not a unit test that opens `src/` with `fs` and greps it; such a spec passes and fails on text, not on
- *     behavior, and it goes stale the day a file moves.
- *
- * The other half of `be-spec-quality` is the borrowed typescript-eslint set the factory turns on in every file, specs included:
- * `consistent-type-assertions` (`never`) and `no-non-null-assertion` leave no `as never`, no `as unknown as X`,
- * no `as X` and no `x!` in a spec. A double is `mock<T>()` (`@starci/jest-preset/mock`), which fails to compile when
- * the dependency's shape changes; a cast keeps compiling and lies. This canon writes no second rule for what the
- * borrowed rules already state. The e2e rules of `be-spec-quality` live in `e2e-flow.mjs` and `testing.mjs`.
+ * `spec-no-source-read`: a spec proves behaviour, so it opens no source file. A rule about how code is written is a lint rule; a spec that greps
+ * `src/` passes and fails on text and goes stale the day a file moves.
  */
 import { basename, posix } from "node:path"
 import { staticText, walk } from "../lib/ast.ts"

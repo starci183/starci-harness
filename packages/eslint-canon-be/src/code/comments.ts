@@ -21,12 +21,6 @@
  *     a fixture outside the i18n slot gets no exemption. The same law reads the text a string or template DECODES to: a letter written as a `\u`, `\u{...}`
  *     or `\x` escape is refused like the letter itself (the line scan cannot see it), by Unicode category, while an escape that
  *     decodes to a control, whitespace, zero-width or punctuation character, and a regex literal, pass.
- *   - `no-restated-name-jsdoc` holds the decidable slice of contexts/code/be.md - a doc block whose only
- *     content is the declared name re-spelled in words teaches nothing beyond the import line, so it
- *     is a doc in shape only. It fires only on an exact match between the
- *     doc's content words and the name's own words, so a doc that adds any real information is left
- *     alone - the rest of that truth (whether a sentence explains something outside the line) is not
- *     decidable and stays a human read.
  */
 
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
@@ -35,7 +29,7 @@ import { hfsOf } from "../lib/hfs.ts"
 import { normalizePath } from "../lib/path.ts"
 import { isQuotedInSpec } from "../lib/spec-text.ts"
 import { hasSecondLanguage } from "@starci/hfs/runtime/scripts/lib/language.mjs"
-import { jsdocBefore } from "../../runtime/scripts/lib/jsdoc.mjs"
+import { jsdocBefore } from "../lib/jsdoc.ts"
 import type { Node, Recommended, RuleModule, Rules } from "../lib/rule.ts"
 
 /** The slots of the per-owner message catalogs: the only source files that may hold Vietnamese. */

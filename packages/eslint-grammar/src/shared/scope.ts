@@ -112,3 +112,17 @@ export const resolveImport = (context: AnyContext, specifier: string): string | 
   return join(hfs.repoRoot, appDirectory, "src", specifier.slice(2))
 }
 
+/**
+ * Files whose second-language text or emoji is CONTENT rather than authoring, decided by what the file IS.
+ *
+ * One kind only: the locale dictionaries (a `.json` file of an i18n slot, `fe.modules.i18n` or `fe.package.i18n`),
+ * which are the product's other language. There is no "copy module": a `resources/` folder of strings is copy that
+ * skipped the catalogue.
+ *
+ * @param context - The ESLint rule context.
+ * @returns True when the linted file holds content rather than authoring.
+ */
+export const isContentFile = (context: AnyContext): boolean => {
+  const file = fileOf(context)
+  return inSlot(context, "fe.modules.i18n", "fe.package.i18n") && file.endsWith(".json")
+}

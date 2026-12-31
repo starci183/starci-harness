@@ -1,18 +1,6 @@
 # @starci/eslint-canon-be
 
-**ESLint rules, grouped by law (the count is `Object.keys(rules)`; packages/hfs/catalog/rule names the HFS rule each one enforces), that hold a NestJS-shaped back end to one way of being written.**
-
-Not a style pack. These rules enforce *architecture*: which layer may import which, whether a
-failure carries its own identity, where a query is allowed to be built, what an end-to-end test is
-permitted to assume. Prettier decides how code looks; this decides what it is allowed to be.
-
-```bash
-npm i -D @starci/eslint-canon-be
-```
-
-## Use it
-
-`eslint.config.mjs` of a back end is a managed file (the managed templates render it; `starci app check` refuses any other content):
+ESLint rules that hold a NestJS back end of StarCi to one way of being written.
 
 ```js
 import { loadHfs, starciBeConfig } from "@starci/eslint-canon-be"
@@ -20,190 +8,36 @@ import { loadHfs, starciBeConfig } from "@starci/eslint-canon-be"
 export default starciBeConfig({ hfs: loadHfs(import.meta.url) })
 ```
 
-That is the whole configuration. `loadHfs` reads the repository's `hfs.json` beside the config file and the slot
-manifest this package ships in `runtime/` (the slot catalog of the installed `@starci/hfs`). `starciBeConfig` returns the flat config: typed linting
-(`parserOptions.projectService`) over every `.ts/.mts/.cts/.js/.mjs/.cjs`, ignores `dist/`, `coverage/` and
-`node_modules/` only, `noInlineConfig` with unused-disable reporting, the borrowed typescript-eslint rules, every canon
-rule at `error` but the pure style rules of `STYLE` (`src/lib/config.ts`: array-type, the JSDoc rules and the default export rule), which ship at
-`warn`, and `settings.starci.hfs` - the slot view each path-scoped rule asks (`src/lib/hfs.ts`). The factory takes
-no globs, ignores or rule overrides, and refuses a recommendation with any rule not at its canon level. A rule the standard no
-longer holds is deleted from the plugin; every rule that ships is on.
+This is the whole `eslint.config.mjs` of a back end; the managed templates write it. `loadHfs` reads the `hfs.json` of the app and gives each rule the slot of
+the file it judges. The factory takes no globs, ignores or overrides, and no comment switches a rule off. Every rule stands at `error` but the four of `STYLE`
+(`src/lib/config.ts`), which warn. `starciBePackagesConfig` holds the same rules over the root packages of an app; a package written with the nivoos SDK is
+judged by them less what it cannot satisfy (`src/lib/nivoos-profile.ts`).
 
-Also exported: `rules`, `ruleOwners`, `lawOwners`, `ruleDeclarations`, `recommended`, `linterOptions`.
+## What a rule here is
 
-## A business package: the SDK authoring profile
+A rule holds one chosen way, where several ways are right and an app writes one. Right and wrong logic is for the tests, types are for the compiler,
+bought rules are oxlint's, and where a file lies, what it is called and who imports whom is for `@starci/hfs`.
 
-A package authored with the nivoos SDK (agents, workflows, cells, steps, brain, accounts, seed) is declared in `hfs.json` `sides.nivoos.packages`; its folder is then the slot `app.nivoos-package`
-(`lintProfile: nivoos`), and `starciBePackagesConfig` judges `packages/<name>/src/**` with the same canon less what an SDK package cannot satisfy. The profile is chosen by the slot and takes no
-file comment; the same code in an undeclared package is judged by the whole canon (`src/lib/nivoos-profile.ts`, `src/architecture/project-graph/nivoos-profile.spec.ts`):
+A rule judges **one file from that file alone**: its text, and its path, which names its slot. No TypeScript program is built and no second file is opened.
+What a written name stands for is answered by `src/lib/names.ts`. The head of each rule says what it holds and what it lets through; its message says the
+way to write it. The list of the rules is `Object.keys(rules)`.
 
-- `no-default-export` accepts the default export of the entry `src/<name>.package.ts`, which the SDK loads;
-- `no-non-ascii-source` is not applied (Vietnamese copy and comments are expected; identifiers stay ASCII by the package convention), and `explicit-export-surface`, `require-public-member-jsdoc` and `throw-domain-error` are not applied, each with its reason in `NIVOOS_RELAXED` (nothing imports a package's source and the SDK's
-  interfaces type its members; a member is a field of the SDK interface; `.step.ts` is a workflow step, not a job step; an SDK node fails by a thrown coded `Error`).
+## A new rule
 
-## What it actually catches
+1. Say the way in one sentence, and name the other right way it refuses. No other right way: it is no rule.
+2. Write it in the folder of its subject, with its spec beside it: the chosen way passing, one other way refused, through `plainTester` of
+   `fixtures/tester.ts`.
+3. Run it over a real app and read each finding once.
 
-A sample, not the list:
-
-| Area | What the rules hold |
-|---|---|
-| **Errors** | A `catch` rethrows, calls a method on a `Logger` receiver (typed, from `platform/logging`) or returns an outcome carrying its cause; a `DomainError` subclass lives only in `errors/<capability>.error.ts` of its owner, and that file is one code enum, one `Record<Code, ErrorKind>` table and one empty class; a `throw` throws a `DomainError`, never a bare `Error`, a framework exception or a platform error out of a domain; a `DomainError` is the class `@starci/common` declares, which the app re-exports in `platform/errors` and a root workspace package or a `@starci` package extends directly; a failure is logged once, where it is answered: outside `platform/errors`, `platform/logging`, `platform/cqrs` and `platform/jobs` a catch never both logs and throws, and no `Logger.error` takes a cause typed as a `DomainError` (`catch-must-account`, `error-home`, `throw-domain-error`, `error-family-shape`, `no-domain-error-logged`) |
-| **Schema authority** | Migrations only: every DataSource or TypeORM options object states the literal `synchronize: false` (found by the contextual type), no `migrationsRun`, no DDL string in back-end source, for the schema changes by `db/migrations/<connection>/*.sql` alone (but the renderer files hfs.json `sides.be.ddlRenderers` declares, which only build and return DDL text and are not reachable from run-time code), no entity glob; no `@Entity` type reachable from a transport signature, a handler `execute`, a contract or a message, and no GraphQL or validator import in an entity file (`no-runtime-schema`, `no-entity-in-contract`) |
-| **Config and secrets** | `process.env` (any form) is allowed in the `platform/config` file declaring `EnvSource`, the test world (slot `be.tests.world`) and the app bootstrap roles `apps/<app>/src/main.ts` and its matching `<app>.env.ts`; only those two app roles may read `EnvSource` or capability parse helpers. Compose groups and `<app>.options.ts` never read `process.env` or `EnvSource`. `@nestjs/config` and `dotenv` are forbidden config paths. A function exported by a `<capability>.config.ts` keeps its existing name and is called only from these bootstrap roles, its own config file or spec, the test world and a provider contract spec (`config-parsed-in-main`). Secrets use `EnvSource.secret()`: `<NAME>_FILE` takes priority for `.starcistacks` custody, and plain `<NAME>` is read only when the file key is absent; a declared file supplies exact contents and an empty or unreadable path fails startup without fallback. No default of any kind for a value typed `Secret` or `Url`; secrets compare with `timingSafeEqual` (`no-direct-env-read`, `config-parsed-in-main`, `no-secret-default`, `secret-compare-timing-safe`) |
-| **Model calls** (`be-ai-key-custody`, `be-ai-gateway-client`, `be-ai-virtual-key`) | Every model call goes through the `@starci/ai-router` gateway: an upstream provider key variable (`PROVIDER_KEY_VARIABLES` of `src/api/ai-gateway.ts`, with its `_FILE` twin) is named only in the gateway's custody owner `integrations/ai-gateway`, specs and the test world included; code builds only `ChatOpenAI` and `OpenAIEmbeddings` of `@langchain/openai`, each from an inline options object whose `configuration.baseURL` is read from a `<c>.options.ts` type and whose `apiKey` is a `platform/config` `Secret` revealed; Which owner may import LangChain, `openai`, a provider SDK or an agent framework is the infrastructure table (`provider-key-custody`, `ai-client-through-gateway`, `infra-import-owner`) |
-| **Ambient ids** (`be-ambient-id`) | `randomUUID` of Node's crypto (named, namespace or global), the `v1`, `v4`, `v6` and `v7` generators of `uuid`, `nanoid` and `ulid` are used only inside `platform/ids`, specs included: code asks the injected `Ids` port and a spec provides `fakeIds()`; the generators are found by the module they are imported from, never by a local name (`no-ambient-id`) |
-| **App composition** (`be-app-options-composition`, `be-app-composition-budget`) | `apps/<app>/src/<app>.env.ts` exports an explicit typed `<App>Env` interface and `read<App>Env(env: EnvSource): <App>Env` (for example `ApiEnv` and `readApiEnv`). The interface declares its own readonly parsed members, such as `readonly server: ReturnType<typeof parseServerConfig>`, structurally compatible with the app's options. The role name stays `<app>.env.ts`, never `env.ts`; capability `<capability>.config.ts` files stay unchanged. `main.ts` creates `EnvSource` once, imports and calls the reader, builds options and boots. The env file holds fail-fast parsing only, with no localhost or default host fallback, logic, module composition, business code or feature imports; `<app>.options.ts` holds env-derived options and port bindings only, with no parsing. Both refuse an array listing `*Module` classes, module or queue registrations (`register`, `forRoot`, `registerQueue`) or scheduler entries, and an `imports`, `modules`, `schedulers` or `processors` list; the env file also refuses standalone module or queue registration calls. Composition belongs in a `compose/<area>.ts` group that `app.module.ts` spreads (`app-options-composition-free`, `BE_APP_OPTIONS_COMPOSITION`). Each app file stays within its slot's line budget: `main.ts` 80, env 150, options 200, group 120, root 250 (`app-file-budget`, `BE_APP_COMPOSITION_BUDGET`). The interface and reader exports are a documented scaffold contract; they need no new lint rule |
-| **Sonar parity** (`scan-smell`) | The smells SonarCloud measures that a lint rule can decide: no `await` inside a loop (`no-await-in-loop`, S9382; `for (;;)` and `while (true)` are spared), no `charCodeAt`/`fromCharCode` (`prefer-code-point`), no string that only escapes backslashes (`prefer-string-raw`), no nested conditional (`no-nested-conditional`), `void` only on a call (`no-void-operator`), no unused import (`no-unused-import`), `export ... from` for an import that is only handed on (`prefer-export-from`), no raw bidirectional control character (`no-bidirectional-character`), no leftover `TODO` marker comment (`todo-tag`, S1135: the upper-case word `TODO`, or `todo:` and `todo(`; the noun in prose or a name such as `guide.todo` is no marker), one import per module with `--fix` merging a value and a type import (`no-duplicate-import`); the Sonar way block also maps the unicorn, core and typescript-eslint rules of `scripts/lib/sonar-way.mjs`, and the specs run the test-scoped rules of the profile; the factory also turns on typescript-eslint `no-deprecated`, `no-base-to-string` and `require-await`. The files `*.spec.ts` and `*.e2e-spec.ts` are outside the scan, so outside these rules |
-| **Cookies** (`be-cookie-attributes`) | A cookie a door writes through the response of Express or Fastify (`cookie`, `setCookie`) states `httpOnly: true`, `secure: true` and `sameSite` `lax` or `strict` in options typed with those literals, and `Set-Cookie` is never written as a header; the call is recognised by where its signature is declared (`response-cookie-attributes`). A secret-derived value is compared with `timingSafeEqual`: a `Secret` of `platform/config` and the `.digest()` of a `Hash` or `Hmac` of Node's crypto are recognised by type (`secret-compare-timing-safe`) |
-| **Default deny** | Typed bodies and arguments, no `GraphQLJSON` tunnel, no `switch (operation)`, `@Public` carries a `PublicReason` member of `domain/identity`, no `@UseGuards` (the global `APP_GUARD` chain decides) and no guard injected into another guard (`no-untyped-body`, `public-needs-reason`, `no-auth-use-guards`, `no-guard-injects-guard`) |
-| **Module shape** | No `@Global()`; `isGlobal: true` only in an app's `app.module.ts`; no import of another owner's module; typed `ConfigurableModuleBuilder`; `static register` is the only factory; every module (capability, sub-module, feature, transport, cli group) has a sibling `<x>.module-definition.ts` and `<x>.options.ts`, extends its own `ConfigurableModuleClass` and is listed only as `X.register(...)` (`module-definition-required`); only a capability's representative module keeps `.setExtras({ isGlobal: false })` and the `register` override (`capability-module-shape`); one module per file; no `new` of a provider; no module-level `let` (`no-global-decorator`, `is-global-only-in-app`, `no-cross-owner-module-import`, `static-module-register`) |
-| **Suppression** | No `eslint-disable`, `eslint-env`, `/* global */`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, `istanbul`, `c8` or `v8 ignore`, `NOSONAR`, `sonar-disable`, or `prettier-ignore` comment, anywhere (`no-inline-suppression`) |
-| **Size** | A source file, a spec included, over the manifest's line budget is not new and does not grow past its size at the parent commit; the rule takes no option (`file-size-growth`) |
-| **Query safety** | The application uses entities and entity query builders. Tagged SQL probes belong to the test world (`be-persistence-no-raw-sql`, `be-sql-returning-shape`). The injected manager and its transaction use the owning capability’s entity (`be-sql-table-owner`); the tag's only substitution is a `SqlIdent` and a `.query` string is never built by template or `+` (`no-interpolated-sql`); `find`, `findBy` and `findAndCount` on an `EntityManager` state `take` and no `EntityManager` read runs per loop element (`query-needs-limit`, `no-query-in-loop`) |
-| **Resilience** | An outbound HTTP call states a timeout or signal; `JSON.parse` of outside text sits in a `try`; a loop that catches and waits goes through `platform/retry` - the wait is `setTimeout`, `node:timers/promises` or a function outside `platform/retry` whose body waits, whatever it is called (`http-needs-timeout`, `json-parse-needs-guard`, `no-hand-rolled-retry`) |
-| **Log safety** | A call on the `Logger` port (found by the receiver's type) passes no `Secret` or `Pii` value and no value named like a credential or a personal identifier (`no-secret-in-log`); a constructed error (its type derives from `Error`) carries no `Secret` value and no text value named like a credential (`no-secret-in-error`) |
-| **Async and types** | An `async` function awaits or returns a promise. Forwarding a promise directly is valid. An empty async function outside a framework or inheritance contract is an error. Handlers and public methods declare a return type; no `Function` type, no `eval`; an inline object type takes a name; no `const enum`. Casts, `x!` and `any` are refused in every file, specs included, by the typescript-eslint rules the factory turns on (`async-needs-await`, `explicit-handler-return-type`, `no-function-or-eval`, `no-inline-param-type`, `no-inline-object-type`, `no-const-enum`) |
-| **Input** | Every property of an input class has the `class-validator` decorators its type calls for (string `@MaxLength`, enum `@IsEnum`, array `@ArrayMaxSize`, nested `@ValidateNested()` and `@Type` naming a class with validators, a free-form object `@IsObject()` and `@MaxJsonBytes`); reads page by cursor, never by `skip`, `offset` or `OFFSET`; a door opened for `PublicReason.AuthHandshake` or `PublicReason.SignedWebhook` carries `RateTier.Strict` of `platform/http-security` on the method or its class (`input-bounded`, `no-offset-pagination`, `auth-door-strict-rate-tier`) |
-| **Boundary schema** (`be-schema-place`, `be-schema-bounded`) | `zod` reads only boundary data that never reaches a DTO (a provider response, model output, a queue or outbox payload read back): it is imported only from a `<name>.schema.ts` of a domain, platform or integrations owner, or from any file of a root workspace package (tier `package`: `packages/<name>/`, whose node, block and vocabulary contracts are zod schemas), never in a feature, a transport door or a `dto/` folder, and a schema file imports no `class-validator`, `class-transformer` or `@nestjs/graphql` (`schema-place`) and holds only zod values and types (`schema-file-values-only`; its spec is exempt from the testing module of `be-spec-form-all-roles` only while this holds); every string, array, set, record and map of a schema has an upper bound (a record by a refinement on its entry count or by a closed `z.enum` key set, the bound a nivoos package schema can state) and `z.any()`, `z.unknown()` and `z.json()` do not exist (`schema-bounded`) |
-| **Spec quality** | A spec does not read repository source with `fs` (`spec-no-source-read`); the borrowed `consistent-type-assertions` (`never`) and `no-non-null-assertion` leave no `as` and no `x!` in a spec, and `no-ambient-clock` and `no-direct-env-read` cover specs, so no `Date.now()`, argless `new Date()` or `process.env`. A unit spec parses a boundary schema directly and can construct value objects with `new`. It builds a Nest provider with `Test.createTestingModule({ providers })` from `@nestjs/testing`, `.compile()` and `moduleRef.get(...)` (`spec-builds-with-testing-module`), never `new` on the service (`spec-no-new-subject`), no `imports` key and no `override*` (`spec-module-definition-only-providers`), no `jest.mock`/`doMock`/`unstable_mockModule`/`requireMock` of an own module or a library (`spec-no-module-mock`), no cast-laundering helper in a spec or fixture: a return-only generic, an `unknown` handed back as another type, `JSON.parse(JSON.stringify(x))`, `Object.assign(new X(), y)` returned as another type (`no-return-only-generic`); a provider `{ provide: TOKEN, useValue: X }` takes X from the matching `@starci/jest-preset` double, the token table being `ruleParams.be.specDoubles` of the slot manifest (`spec-infra-double-from-kit`); a unit spec asserts exact values, never `expect.any(String)`, `expect.any(Number)` or `expect.any(Date)` (`expect` being the jest global or the `@jest/globals` import): ids come from `fakeIds()` and dates from `FakeClock` (`spec-exact-values`); the EntityManager double is the kit's `mockEntityManager()`/`fakeTransaction()`, never ad hoc (`spec-typed-entity-manager`); test data goes through builders, see the **Test data builders** row |
-| **Test data builders** (`be-test-builder-home`, `be-test-row-by-builder`, `be-test-constraints-on`, `be-test-builder-arranges`) | A local in-memory builder can stay in its one spec. Shared or persisting builders live in `src/tests/fixtures/builders/<area>.builder.ts`: a module of the test tree that exports a function creating persisted rows through an EntityManager, DataSource or QueryRunner is a builder wherever it sits (`persisting-builder-in-builders-slot`, `be-test-builder-home`); a spec never runs a raw INSERT/UPDATE/DELETE or a direct write (`save`, `insert`, `upsert`, `update`, `delete`, `remove`) on a typeorm receiver and never builds the same `@Entity` class as an object literal twice (`spec-no-raw-insert`, `spec-no-repeated-row-literal`, `be-test-row-by-builder`); a builder never asserts and has deterministic defaults (`builder-arranges-only`, `be-test-builder-arranges`); nothing under `src/tests` disables or drops a constraint (`tests-keep-constraints`, `be-test-constraints-on`) |
-| **CQRS** | A message extends `Command<R>` / `Query<R>` from `@nestjs/cqrs`, carries one `readonly params: ExecuteParams<X>` (no entity reachable from `X`), a handler extends `ICQRSHandler` and overrides `process`; a handler is thin: it injects services, projections and the Logger, and `process` can name input fields with `const` before one `return this.<service>.<method>(...)` with no branch, loop, EntityManager or second call (`handler-is-thin`); no `*.use-case.ts`, no forwarder service, no `EventBus`, `@nestjs/event-emitter`, `EventEmitter` or RxJS `Subject` constructed or extended, and no class that stores callbacks other code registers (`handler-overrides-process`, `message-carries-params-only`, `message-typed-result`, `execute-params-shape`, `no-use-case`, `no-event-bus`) |
-| **Module layering** | Another owner is imported through its public `index.ts` (`@modules/domain/plan`, `@features/api/plan`), never through a path into it, and a same-owner import is relative and never through the own index (`import-owner-entry`); an owner has one `index.ts` (a nested one is refused) that holds only named `export { }` lines, with no `export *`, and a bounded number of names (`no-folder-reexport`); self-aliases and relative escapes are refused (`no-self-module-alias`, `no-relative-capability-escape`). Owners come from the HFS slots, aliases from the program's `compilerOptions.paths`. |
-| **Data access** | The database is reached through the shared `EntityManager` only, received as a constructor parameter with the named injector of a declared connection - a lookalike name, property injection, an injected `DataSource` or `QueryRunner` outside `platform/database` and the cli (`apps/cli`, `src/features/cli/`), `getRepository` and repository types are refused, specs included (`must-inject-entity-manager`, `named-entity-manager-only`, `no-injected-repository`); a `DataSource` or `QueryRunner` is not written as a type, awaited value or `provide:` token outside those places, and a class that receives a wrapper exposing one is refused (`named-entity-manager-only`); a class outside an application handler, a domain service and a platform persistence capability takes, holds or returns no `EntityManager`, `Repository`, `DataSource` or `QueryRunner` whatever it is called, and no exported function takes an `EntityManager` first (a statement module); `src/tests` is exempt (`no-repository-class`); a `DataSource` or `QueryRunner` is not written as a type, awaited value or `provide:` token outside those places, and a class that receives a wrapper exposing one is refused (`named-entity-manager-only`); a class outside an application handler, a domain service and a platform persistence capability takes, holds or returns no `EntityManager`, `Repository`, `DataSource` or `QueryRunner`, whatever it is called, and no exported function takes an `EntityManager` first (a statement module); the test tree (`src/tests`) is exempt (`no-repository-class`); inside a transaction callback only the manager it received is used (`no-outer-manager-in-transaction`); no call through an integration, `HttpClient` or `MessagePublisher` typed receiver spans a transaction (`no-external-call-in-transaction`); the manager is injected only in application handlers, domain services and the platform database, inbox, outbox and lease capabilities (`em-injection-slots`) |
-| **Entity base** | An `@Entity` class does not repeat the columns every table shares: a database-set `created_at` or `updated_at` (`@CreateDateColumn`, `@UpdateDateColumn`, or a `@Column` on those names with `insert: false`, `update: false` or a `default`) and, beside both, the generated uuid `id` are inherited from `UuidAbstractEntity` or `AbstractEntity` of `@modules/platform/database`; the finding names the base. A table whose timestamps the application sets, or that lacks one of them, extends nothing, and the base file `platform/database/abstract.entity.ts` is exempt (`entity-extends-base`, `be-entity-extends-base`) |
-| **Connections** | One database is one connection and one `Inject<Conn>EntityManager()` injector: `InjectEntityManager(`, `InjectDataSource(` and `getEntityManagerToken(` are called only in `platform/database/<conn>.decorators.ts`, the cli and the test world; an exported EntityManager injector is exactly the declared connection's; `TypeOrmModule.forRoot*` and `new DataSource(` live in the platform database capability and the cli; the connection name is written once, in its `<conn>.connection.ts`; a `<conn>.config.ts` reads only keys of its `envPrefix` (`one-connection-per-database`) |
-| **Operations** | A versioned operation is declared once in the app's typed operation table (`query({ input, output, refusal })` / `mutation(...)` registered by `defineOperations`, declared by the platform capability `operations`): bounded input and output schemas come from an owner's `*.schema.ts` file, their inferred types are closed, and refusal codes form a closed union of string literals. A route takes `OperationRequest<Table>`, validates it with the canon `OperationValidationPolicy` constructed from that same table, and answers `Promise<OperationReply<Table>>` (`operation-contract-decidable`, `operation-table-schemas`, `operation-route-driven-by-table`) |
-| **Webhooks and realtime** | A provider webhook door injects only the `WebhookSignatureService` and domain services, verifies first (awaited when async), and hands the POST delivery to exactly one domain intake that records the inbox receipt and outbox event; a domain method may combine proof and intake. The POST can forward the unmodified result of its declared combined verifying intake, return nothing or return the own-feature exported literal `PROVIDER_ACK`. One optional GET challenge handler returns only its declared domain verifier's result. The door and HTTP module import or inject no `CommandBus`, `QueryBus` or feature command handler, and its resolved domain intake dispatches no command/query bus or feature handler; a reactor or job dispatches after commit (`webhook-shape`, `webhook-verify-first`, `feature-thin`). A realtime door is one gateway, subscription or SSE controller that injects the `RealtimeHub` (an SSE door may instead inject ONE stream read service whose public methods only answer an `Observable`, called with the principal) and subscribes to a topic built from its `@CurrentPrincipal()` (`realtime-shape`, `realtime-read-only`, `realtime-topic-scope`) |
-| **Jobs** (`be-job-write-outside-owner`, `be-job-fence-required`, `be-job-effect-piece`, `be-job-shape`, `be-job-next-declared`, `be-job-progress-shape`) | The job row is written only by the jobs platform, which `@starci/jobs` is (its types count as `platform/jobs`) through guarded writes that require the fencing token (`job-write-owner`, `job-fence-required`); a processor extends `FencedProcessor` and a step implements `JobStep` in their job folder (`job-shape`); in a step, and in any function that takes a `ClaimedJob`, every call on an integration port its port does not declare an outside read (`OutsideReads` of `@starci/jobs`) is the `act` or `confirm` of an `Effects.once` call (`job-effect-piece`); a `defineJob` `next` lists only declared jobs, as readable names (`job-next-declared`); a `progress.topic` returns the platform's principal-first `JobProgressTopic`, and a function that takes a `ClaimedJob` never calls the `RealtimeHub` (`job-progress-shape`); a job enqueues its next job through an outbox write of its own transaction (`outbox-write-tx`) |
-| **Queue workers** (`be-worker-stall-limit`) | In an app that still has a `platform/queue` of its own, every BullMQ worker it starts, by `new Worker(...)` or by the `worker(...)` of its factory, ends its options with `maxStalledCount: MAX_STALLED` from `queue.policy.ts`, and `MAX_STALLED` is `Number.MAX_SAFE_INTEGER`: the row of a job counts its starts and ends it, BullMQ never does (`worker-stall-limit`) |
-| **Transport** | A door injects only `CommandBus` / `QueryBus` (and `RequestLocale` in REST) and dispatches exactly one message per handler, holding no branch, loop, EntityManager or call other than the bus, and pure `*.mapper.ts` functions and `unwrapOutcome` of `platform/primitives` (`transport-is-thin`); no response envelope, no `GraphQLJSON`, no `unknown` body, no `switch (input.operation)`; a REST door lives in `transport/http` and shows a public reason, a byte stream or a redirect; a capability never imports a feature (`transport-is-thin`, `no-response-envelope`, `no-graphql-json`, `door-lives-in-features`, `rest-door-needs-a-reason`, `no-capability-imports-features`) |
-| **Feature thin** (`be-feature-thin` BE_FEATURE_THIN) | A feature-tier file of a thin role (`<name>.handler.ts`, `.resolver.ts`, `.controller.ts`, `.consumer.ts`, `.processor.ts`, `.step.ts`, `.saga.ts`, `.saga-step.ts`, `.compensation.ts`, `.webhook.ts`, `.gateway.ts`, `.subscription.ts`, `.cli.ts`, `.mapper.ts`, `.service.ts`) maps fields without computation. The CQRS and transport rules own branches and delegation in their handlers. Mappers convert shapes only. Other roles make at most one delegating call into the modules - an injected member, a bus `execute` or a modules function in statement position - with no branch, loop, `try`, `throw` or computation; free calls are pure `*.mapper.ts` functions, the `Logger` port and a webhook's first verification call when followed by one separate intake (a combined domain verification and intake call counts as the delegation). A webhook POST may return its declared literal `PROVIDER_ACK`; its optional GET challenge has one domain verifier call and echoes only that result. Webhook doors and their HTTP modules reach no command/query bus or feature command handler; orchestration (step order, compensation, claim, fencing, retry) belongs to the platform (`feature-thin`) |
-| **Infrastructure owners** | Each raw library (HTTP, cache, queue, scheduler, logger, date, config, events) is imported or reached as a global only inside the capability the manifest names for it (`ruleParams.be.infraOwners`); `@nestjs/config`, `dotenv` and `@nestjs/event-emitter` nowhere; the `HttpClient` port of `platform/http` (found by the receiver's type) is called only in an `integrations` owner, `platform/http` and the test world (`infra-import-owner`, `http-client-only-in-integrations`) |
-| **Observability** | Logs leave through the `Logger` port of `platform/logging`, never the framework's `Logger`; a log call's first argument is a member of an owner's `<owner>.log-events.ts` enum; a failure log carries the exception's identity, not only its wording (`no-framework-logger`, `no-interpolated-log-message`, `no-error-wording-as-log-identity`) |
-| **Testing** | A unit spec is `<name>.<role>.spec.ts` beside its subject: REQUIRED beside every file of a spec-required role of `ruleParams.be.unitRoles` (every `<name>.service.ts` its `<name>.service.spec.ts`, every `<name>.cli.ts` of `src/features/cli/` its `<name>.cli.spec.ts`) and beside a webhook or realtime door that has no service of its own; OPTIONAL beside any other file of a `ruleParams.be.logicRoles` role inside a slot whose `coverage` is `required` (the file owes its coverage bar per file, not a spec of its own); any other `*.spec.ts` outside `src/tests/{e2e,integration,contract,world}` (handler, resolver, controller, consumer, entity, module, composition) is a finding; there is no `.test.ts`, `int-spec` or `harness-spec`; a spec asserts a result or a state, not only a call; an e2e reads persisted state back through a typeorm `EntityManager` and reaches no model provider outside `src/tests/e2e/live/` (`unit-test-colocated`, `no-call-only-spec`, `e2e-asserts-persisted-state`, `no-model-call-in-e2e`) |
-| **Command line** | A command line is a nest-commander cli app with its own feature root: the one ops cli `apps/cli` with `src/features/cli/` (every one-off action), and a client cli `apps/<app>` with `src/features/client-cli/<app>/` (a command line a user installs from npm). Its `main.ts` boots with `CommandFactory.run` and never serves (`cli-bootstrap`); a `@Command` or `@SubCommand` is declared only in a cli feature root as `<group>/<group>.cli.ts` or `<group>/subs/<name>.cli.ts`, one per file, each with its `<name>.cli.spec.ts` beside it (`cli-command-shape`, `unit-test-colocated`); `nest-commander` is imported only by the cli apps and their feature roots, and `process.argv`, `commander`, `yargs` and `minimist` nowhere (`cli-owner`); a client cli imports no domain, events, queues or projections module, nothing of the database capability or of a persistence folder, and no database library (`cli-client-boundary`) |
-| **End-to-end flows** | One file, one flow, named steps; the flow enters through transport (a `CommandBus`, `QueryBus` or a handler, consumer or job is never called), boots through `src/tests/e2e/setup` (no `Test.createTestingModule`), **never sleeps** — it polls with `waitFor` until the state settles, with a deadline — and takes no branch inside a step (`e2e-uses-production-transport`, `no-wiring-in-flow-spec`, `no-sleep-in-flow`, `no-branch-in-flow-step`) |
-| **CDC · event delivery** | Projections and events follow the declared delivery contract |
-| **Service dependencies · source form** | Production source declares no `Mock*`, `Fake*` or `Stub*` class, function or constant: the marker is a whole PascalCase or camelCase word of the identifier, a double lives in a spec or `src/tests`, and an offline driver is an options-driven adapter named for what it does (`no-test-double-in-source`); the provider, repository-class and connection rules of this law are listed under Dependency injection and Data access |
-| **Comments · naming · type safety** | Comments say why; no double cast through `unknown`; named exports only, the Jest `*.global-setup.ts` being the one default export; Vietnamese only in a message catalog or the `src/tests/fixtures/i18n/` fixtures slot (`be.tests.fixtures.i18n`), never in an identifier, a string of product code, a comment or a test title (a spec may quote it in a string, a template or a regular expression: it proves the sentence a customer reads), in NFC or NFD spelling (`no-default-export`, `no-non-ascii-source`); no version in an exported name, a file or folder, a media key, or an event, queue, job, channel or cache key or route the app declares (`no-version-in-name`: a vendor's paths, models and SDK names pass) |
-| **User copy** | A literal message of an error class (judged by the constructed type extending `Error`), a text property handed to an outbound port (a receiver typed from `integrations` or `platform/messaging`) or a response copy in a transport slot comes from the messages catalog through the typed `MessageCatalog` port, specs included (`user-copy-through-catalog`) |
-| **Temporal** | `Date.now`, a bare `new Date()`, `performance.now`, `process.hrtime` and `Temporal.Now` are referenced (not only called) only inside `platform/clock`, specs included (`no-ambient-clock`) |
-| **Dependency injection** | Raw `Inject(`, `InjectEntityManager(`, `InjectDataSource(`, `InjectQueue(`, `InjectRepository(` and any third-party `Inject*` are called only in a `<owner>.decorators.ts` at an owner root, and injectors decorate constructor parameters only; an injector is zero-argument, typed `TypedParameterDecorator<T>`, built with `injector<T>(token)`, documented, over a `unique symbol` token; `T` equals the parameter type; a parameter typed by a platform, integrations or package declaration carries an injector (only domain services and the same owner are class-injected); no `ModuleRef`, no `forwardRef`, no string token; a constructor parameter of a Nest provider is typed by a class or carries an `Inject<Thing>()`, never a bare primitive, `Map`, union or interface; a parameter that injects a port of the table `ruleParams.be.paramNames` of the slot manifest (`Clock`, `Logger`, `Cache`, `CommandBus`, `QueryBus`, `EntityManager`, an `*Options`) carries the name that table gives it (`injector-only`, `injector-shape`, `injector-type-match`, `infra-needs-injector`, `provider-param-token`, `injected-param-name`, `no-module-ref`, `no-forward-ref`, `no-string-token`) |
-| **Idempotency** | The first awaited expression of a public service method whose first parameter has an `eventId` is `claim(source, eventId)` on a receiver typed as the `Inbox` port, followed by an early return on `false`; doors are thin and claim nothing (`inbox-dedupe-required`) |
-| **Service isolation** | A file of a service app (`apps/<service>/`) imports no file of a sibling service app, through a relative path or an alias of the program's own `paths`: the app that owns each file comes from the slot view, never from a name (`service-isolation`, `be-service-isolation` `BE_SERVICE_ISOLATION`). Services share only the `src` libraries and meet through the wire. |
-
-Every rule names the law that declares it — `ruleOwners` maps rule name to law, so a failing build
-line leads straight to the document that explains why.
-
-## Domain webhook verification
-
-The first call may be a method on a domain service whose declared class name ends in `Verifier` or `verify`.
-The service must resolve to a domain `<name>.service.ts`; a local alias or a lookalike class from another tier does not grant proof.
-For an existing service with another name, declare the exact verification method in the adjacent
-`<provider>-http.module.ts`:
-
-```ts
-export const webhookVerifiers = [BillingService.prototype.receiveGammaPayWebhook] as const
-```
-
-The declaration names TypeScript method symbols, never strings. Its first unconditional call must finish proof before
-processing the delivery and must be awaited when async. A method may combine verification and intake as the handler's only
-call, or a dedicated verification call may precede exactly one separate intake call. No data read, nested call or side effect
-may run in the door before proof; the domain verifier owns connection-secret resolution. The verifier's service spec proves
-that invalid proof refuses the delivery before intake, because lint establishes the call's declaration and order, not its
-cryptographic behavior.
-
-The POST intake records the delivery through the shared inbox and publishes its receipt event in the same transaction.
-The existing `Inbox` port supplies `claim`; `inbox.record` describes this domain recording method, such as
-`recordProviderDelivery`, rather than a second inbox API. A reactor or job consumes the durable receipt and dispatches the
-processing command. The webhook door and its HTTP module may not import or inject `CommandBus`, `QueryBus` or a feature
-command handler. Lint also refuses typed command/query-bus and feature-handler receivers in the resolved called intake method; calls hidden behind
-helpers, dynamic receivers or unavailable implementations need semantic review.
-
-For a provider that requires a fixed response, declare the constant in the door or its own HTTP module:
-
-```ts
-export const PROVIDER_ACK = { success: true } as const
-```
-
-After proof and its one intake call, the POST may `return PROVIDER_ACK`. A readonly literal object type or literal string
-is also supported. Only literal contents qualify: an inline returned object, computed value, call, spread, interpolated
-template, input-derived constant or another feature's constant remains a `returns` finding. The constant never replaces
-the first-statement proof.
-
-A subscription provider may have one GET handler beside the one POST. Its first statement calls a declared domain verifier
-and it echoes exactly that result, for example `const challenge = this.verifier.challenge(query); return challenge`.
-The awaited form is required for an async verifier. GET has no intake and no other computed response. Both handlers carry
-the signed-webhook public reason and strict rate tier.
-
-## Companion
-
-- **[@starci/eslint-canon-fe](https://www.npmjs.com/package/@starci/eslint-canon-fe)** — the
-  front-end half: 58 rules from 16 laws covering component tiers, structure contracts, the
-  fetch/draw split, vendor boundaries and the design-token scale.
-
-## Where the laws live
-
-Each rule is the enforceable half of a written law. The prose — why the rule exists, what it
-refuses, which cases sit just outside it — is published openly at
-[starci183/starci-claude-skills](https://github.com/starci183/starci-claude-skills).
-
-A rule that cannot be pointed at in real code is a proposal, not a law. Everything here is
-pointed at.
-
-## Requirements
-
-ESLint 9+ (flat config), Node 22.13+ (`engines`).
-
-## Source and build
-
-The package is TypeScript. A rule module lies in the folder of `src/` for what it is about, and each spec beside the
-code it guards:
+## Source
 
 | Folder of `src/` | What it holds |
 | --- | --- |
-| `api/` | the doors and their data: transport, operations, input and boundary schemas, errors, user copy, webhooks, realtime, edge hardening, the model gateway |
-| `architecture/` | how an app is put together: composition, modules, CQRS, injection, thin features, provider dependencies, configuration, shared state |
-| `architecture/project-graph/` | the rules that read the project graph |
-| `auth/` | identity, cookies, default deny, JWT verification |
-| `background/` | the event bus, idempotency, jobs and queue workers |
-| `code/` | the form of any source file: naming, comments, type safety, size, async, ambient ids, the clock, imports, exported surface, suppression, Sonar parity, the command line |
-| `data/` | data access, SQL, query safety, schema authority, projections |
-| `ops/` | logs, observability, resilience, health and readiness |
-| `testing/` | specs, test data builders, the test world and end-to-end flows |
-| `lib/` | the helpers the rules share |
-| `types/` | the declarations of the bundled `runtime/` |
+| `api/`, `auth/` | the doors, their data and who may enter |
+| `architecture/`, `background/` | how an app is put together; events, jobs and workers |
+| `code/` | the form of any source file |
+| `data/`, `ops/` | the database; logs, health and outbound calls |
+| `testing/` | specs, builders and the test world |
+| `lib/` | what the rules share |
 
-`src/index.ts` gathers the rules into the plugin; the specs that judge the package as a whole lie beside it. The source
-builds with `tsc -p tsconfig.build.json` into `dist/`, which is what `exports` and `files` publish, with `runtime/`.
-`npm run typecheck` checks source and specs strictly (no `any`); `npm test` runs the specs straight from the TypeScript
-(`node --test`, Node strips the types), so a spec needs no build. The bundled `runtime/` is untyped JavaScript; the parts
-this package imports are declared in `src/types/runtime/`, and the HFS view is imported through `#runtime/*` with its shapes
-in `src/lib/hfs-view.ts`, which is emitted, so the published declarations of `loadHfs` and `starciBeConfig` name no
-untyped runtime file. `fixtures/` is spec data and stays JavaScript with
-`.d.mts` contracts, because the front-end canon and the Grammar lint families import its helpers by path.
-
-`explicit-export-surface` (`HFS_EXPLICIT_EXPORT_SURFACE`): an exported function's return type, an exported variable's type and a parameter's type are
-written where they are exported, never inferred from a body or from other files; a component that returns only JSX, `null` or
-`undefined` is explicit. It reports each export TypeScript's isolated declaration emit cannot write, at the offending span, and says
-which annotation to add. It reads the classifier the lint result cache reads (`declarationSurface`, the bundled
-`runtime/scripts/lib/declaration-surface.mjs`), so it reports exactly the files the cache counts as open.
-
-`imports-first` (`HFS_IMPORTS_FIRST`): every import
-of a module comes before its other statements, after the directive prologue only; its fix moves the imports up and never moves
-another statement.
-
-`projectGraph` and `projectGraphSnapshot` are the cache's two readers of the project graph the graph rules share: the first builds it
-afresh, the second answers from the graph the process has already built, which is how the ESLint child hands its graph to the cache.
-
-## HFS rules and their why codes
-
-Every rule of this plugin is an enforcer of one HFS rule. The relation (rule id -> HFS rule -> catalogued Vietnamese why code)
-lives in exactly one place, `packages/hfs/catalog/rule` (`enforcers`), and `scripts/checks/check-hfs-rules.mjs` refuses a
-rule of this plugin that no catalog entry names. There is no second table here.
-
-## The runtime copy
-
-`runtime/` holds the StarCi runtime files the rules import (the slot manifest and view, the project graph and the
-architecture machine it runs, the Sonar syntax rules), byte for byte at their runtime paths. It is committed source of
-this package, edited in place ([packages/README.md](../README.md) says how the bundled copies move together).
+`npm run build` writes `dist/`; `npm run typecheck` holds source and specs strict; `npm test` runs the specs from the source.
