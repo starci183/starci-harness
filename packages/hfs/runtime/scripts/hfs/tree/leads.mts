@@ -232,13 +232,27 @@ export function readSide(input: LeadsInput): SideReading {
   const links = new Map(judged.map(file => [file.rel, linksOf(file)]));
   if (projects.length > 0 && judged.length === 0) errors.push({ ruleId: 'ARCH_NO_SOURCE', message: 'The configured TypeScript projects contain no production TypeScript or JavaScript source.' });
   const byRel = new Map([...all.values()].map(file => [file.rel, file]));
+  const resolvers = projects.map(project => resolverOf(input, project));
+  /** A file no project reaches, such as a spec: the project around it answers for it. */
+  const knownOf = (rel: string): Known | null => {
+    const known = byRel.get(rel);
+    if (known) return known;
+    const absolute = path.resolve(config.root, rel);
+    let resolver: Resolver | undefined;
+    for (const item of resolvers) if (!resolver || rankOf(item.project, absolute) > rankOf(resolver.project, absolute)) resolver = item;
+    if (!resolver) return null;
+    const file = { absolute, rel, resolver, skeleton: input.skeletonOf(absolute) };
+    byRel.set(rel, file);
+    return file;
+  };
+  const isOwn = (rel: string, found: string): boolean => isInside(config.root, found) || (rel.startsWith('../packages/') && isInside(path.join(config.packageRoot, 'packages'), found));
   return {
     projects, files, links, errors,
     beside: new Map([...byRel].filter(([rel]) => !files.has(rel)).map(([rel, file]) => [rel, file.skeleton])),
     lead(from, specifier) {
-      const file = byRel.get(from);
+      const file = knownOf(from);
       const found = file ? target(file, specifier) : null;
-      return found !== null && isInside(config.root, found) ? slash(path.relative(config.root, found)) : null;
+      return found !== null && isOwn(from, found) ? slash(path.relative(config.root, found)) : null;
     },
   };
 }

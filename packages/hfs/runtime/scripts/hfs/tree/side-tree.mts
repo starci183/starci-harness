@@ -1,13 +1,18 @@
 // side-tree.mts - the tree of an app, built in memory at each run: every source file read once, its skeleton kept, the skeletons joined by their imports.
 import fs from 'node:fs';
+import path from 'node:path';
 import type { ArchitectureConfig, TypeScriptApi } from '../architecture/config.mjs';
 import type { OwnerRoot } from '../architecture/hfs-graph.mjs';
+import { newFilesOf, treeOf } from '../architecture/required-files.mjs';
 import type { ArchitectureError } from '../architecture/typescript.mjs';
+import { byCodeUnit } from '../../lib/list.mjs';
+import { isLinted } from '../../lib/lint-files.mjs';
 import { readDisk } from './disk.mjs';
 import { readSide } from './leads.mjs';
 import type { Link, SideReading } from './leads.mjs';
 import { joinNames } from './names.mjs';
 import type { Names } from './names.mjs';
+import { packageFilesOf, sideOf } from './package-files.mjs';
 import { skeletonReader } from './read-skeleton.mjs';
 import type { Skeleton } from './skeleton.mjs';
 
@@ -19,6 +24,8 @@ export interface TreeFile {
   readonly tier: string | null;
   readonly owner: ReturnType<ArchitectureConfig['hfs']['ownerOf']> | null;
   readonly skeleton: Skeleton;
+  /** Set for a file of a workspace package at the root of the app. */
+  readonly package?: { readonly nivoos: boolean };
 }
 
 export interface SideTree {
@@ -26,6 +33,8 @@ export interface SideTree {
   readonly profile: string;
   /** The source the machine judges. */
   readonly files: ReadonlyMap<string, TreeFile>;
+  /** What the molds judge: every tracked or new script file of the side, specs and test world included, and the source of the root packages (`../packages/…`). Sorted. */
+  readonly sources: ReadonlyMap<string, TreeFile>;
   /** Specs and declaration files the projects reach. */
   readonly beside: ReadonlyMap<string, Skeleton>;
   /** Every import between two of `files`, those of one file in the order of the text. */
@@ -47,16 +56,33 @@ export interface TreeReader {
   readonly read: { readonly files: number; readonly characters: number };
 }
 
-const joinSide = (config: ArchitectureConfig, reading: SideReading): SideTree => {
+type Place = (rel: string, skeleton: Skeleton) => TreeFile;
+
+/** What the molds judge. A file no project reaches is read here. */
+const readSources = (config: ArchitectureConfig, reading: SideReading, files: ReadonlyMap<string, TreeFile>, place: Place, skeletonOf: (absolute: string) => Skeleton): Map<string, TreeFile> => {
+  const side = sideOf(config);
+  const listed = [...new Set([...treeOf(config.root).files, ...newFilesOf(config.root)])].filter(rel => isLinted(side, rel)).sort(byCodeUnit);
+  const sources = new Map(listed.map(rel => [rel, files.get(rel) ?? place(rel, reading.beside.get(rel) ?? skeletonOf(path.join(config.root, rel)))]));
+  for (const { rel, nivoos } of packageFilesOf(config)) {
+    sources.set(rel, { rel, slot: 'app.packages', status: 'ok', tier: 'package', owner: null, skeleton: skeletonOf(path.resolve(config.root, rel)), package: { nivoos } });
+  }
+  return sources;
+};
+
+const joinSide = (config: ArchitectureConfig, reading: SideReading, skeletonOf: (absolute: string) => Skeleton): SideTree => {
   const resolver = config.hfs;
   const files = new Map<string, TreeFile>();
   const ownerRoots = new Map<string, OwnerRoot>();
   const units = new Map<string, string | null>();
+  const place: Place = (rel, skeleton) => {
+    const { slot, status } = resolver.classifyPath(rel);
+    return { rel, slot: slot ?? null, status, tier: slot ? resolver.tierOf(rel) : null, owner: slot ? resolver.ownerOf(rel) : null, skeleton };
+  };
   for (const [rel, skeleton] of reading.files) {
-    const { slot, status, root } = resolver.classifyPath(rel);
-    const owner = slot ? resolver.ownerOf(rel) : null;
-    files.set(rel, { rel, slot: slot ?? null, status, tier: slot ? resolver.tierOf(rel) : null, owner, skeleton });
-    const unit = owner ? `${owner.slot}:${owner.root}` : slot ? `${slot}:${String(root)}` : null;
+    const file = place(rel, skeleton);
+    const { slot, owner } = file;
+    files.set(rel, file);
+    const unit = owner ? `${owner.slot}:${owner.root}` : slot ? `${slot}:${String(resolver.classifyPath(rel).root)}` : null;
     units.set(rel, unit);
     if (owner && unit !== null && !ownerRoots.has(unit)) ownerRoots.set(unit, { slot: owner.slot, root: owner.root, tier: resolver.slot(owner.slot)?.tier ?? '' });
   }
@@ -66,9 +92,10 @@ const joinSide = (config: ArchitectureConfig, reading: SideReading): SideTree =>
     const known = to.get(link.to);
     if (known) known.push(link); else to.set(link.to, [link]);
   }
+  const sources = readSources(config, reading, files, place, skeletonOf);
   return {
-    config, profile: resolver.repo.profile, files, beside: reading.beside, links, from: reading.links, to, ownerRoots, errors: reading.errors, lead: reading.lead,
-    names: joinNames(file => reading.files.get(file) ?? reading.beside.get(file), reading.lead),
+    config, profile: resolver.repo.profile, files, sources, beside: reading.beside, links, from: reading.links, to, ownerRoots, errors: reading.errors, lead: reading.lead,
+    names: joinNames(file => reading.files.get(file) ?? reading.beside.get(file) ?? sources.get(file)?.skeleton, reading.lead),
     unit: rel => units.get(rel) ?? null,
   };
 };
@@ -89,5 +116,5 @@ export function treeReader(ts: TypeScriptApi): TreeReader {
     }
     return known;
   };
-  return { read, side: config => joinSide(config, readSide({ ts, config, disk, skeletonOf })) };
+  return { read, side: config => joinSide(config, readSide({ ts, config, disk, skeletonOf }), skeletonOf) };
 }
