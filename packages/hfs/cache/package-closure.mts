@@ -8,7 +8,6 @@ import path from 'node:path';
 import { lockEntries, lockPackageName, packageDigests, platformOwners, sourceOf } from './lockfile.mjs';
 import { combineHashes, hashFile } from './hash.mjs';
 import { contentDigestOf } from './package-content.mjs';
-import type { CheckSession } from './types.mjs';
 
 /** What a result read: installed packages by install path (`node_modules/x`, `be/node_modules/@s/y`) and app files, app-relative posix, sorted. */
 export interface ToolReads {
@@ -96,11 +95,6 @@ export function readsContext(root: string, hashOf: (file: string) => string | un
     },
     hashOf: (file) => hashOf(file) ?? hashFile(path.join(root, file)) ?? 'absent',
   };
-}
-
-/** The reads context of a session: its root's lockfile and its content index. */
-export function sessionReadsContext(session: CheckSession): ReadsContext {
-  return readsContext(session.root, (file) => session.index.hashOf(file));
 }
 
 /** The key of a result: the key of what it read by its own key (`base`), every package of its reads by its lockfile digest and every file by its hash. */
