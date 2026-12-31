@@ -33,14 +33,28 @@ const config = ts.parseJsonConfigFileContent(
     path.resolve(SRC, ".."),
 )
 
-/** A program of the canon's sources, with `planted` standing among them when it is given. */
+const host = ts.createCompilerHost(config.options)
+const readSource = host.getSourceFile.bind(host)
+const exists = host.fileExists.bind(host)
+/** The source files read so far: every program of this file takes them from here, so the libraries are parsed and bound once. */
+const parsed = new Map<string, ts.SourceFile | undefined>()
+let plantedText = ""
+host.getSourceFile = (file, language, ...rest) => {
+    if (file === PLANTED) return ts.createSourceFile(file, plantedText, language, true)
+    if (!parsed.has(file)) parsed.set(file, readSource(file, language, ...rest))
+    return parsed.get(file)
+}
+host.fileExists = (file) => file === PLANTED || exists(file)
+
+let canonProgram: ts.Program | undefined
+let last: ts.Program | undefined
+
+/** The program of the canon's sources, or one of `planted` alone when it is given. */
 const programOf = (planted: string | null): ts.Program => {
-    const host = ts.createCompilerHost(config.options)
-    const read = host.getSourceFile.bind(host)
-    host.getSourceFile = (file, language, ...rest) => (planted !== null && file === PLANTED ? ts.createSourceFile(file, planted, language, true) : read(file, language, ...rest))
-    const exists = host.fileExists.bind(host)
-    host.fileExists = (file) => (planted !== null && file === PLANTED) || exists(file)
-    return ts.createProgram(planted === null ? config.fileNames : [PLANTED], config.options, host)
+    if (planted === null) return (canonProgram ??= ts.createProgram(config.fileNames, config.options, host))
+    plantedText = planted
+    last = ts.createProgram([PLANTED], config.options, host, last)
+    return last
 }
 
 /**
