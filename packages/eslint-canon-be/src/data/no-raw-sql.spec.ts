@@ -7,7 +7,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import tsParser from "@typescript-eslint/parser"
 import { canonRuleTester } from "../../fixtures/rule-tester.ts"
-import { BE_DECLARATION, at, fixtureHfs } from "../../fixtures/typed/tester.ts"
+import { BE_DECLARATION, at, fixtureHfs, typedTester } from "../../fixtures/typed/tester.ts"
 import { noRawSql, rules } from "./no-raw-sql.ts"
 
 const PASS_THROUGH_FILE = "src/modules/domain/reports/customer-source.client.ts"
@@ -66,11 +66,15 @@ test("no-raw-sql: the nivoos SDK's typed object read is not SQL; any other query
     const sdk = `import type { NodeReach } from "@starci/nivoos-sdk"
 declare const em: { query(text: string): Promise<unknown> }
 `
-    tester.run("no-raw-sql", noRawSql, {
+    const reach = "interface Reach { objects(type: unknown): { query(args: unknown): unknown } }\n"
+    typedTester().run("no-raw-sql", noRawSql, {
         valid: [
             { filename: DOMAIN, code: `${sdk}export const run = (reach: NodeReach<object>) => reach.objects(Object).query({ where: {}, limit: 5 })` },
+            // the SDK's own cell imports the reach by a relative path: the door is known by where it is declared
+            { filename: at("packages/nivoos-sdk/src/round/write-round.cell.ts"), code: `${reach}export const run = (reach: Reach) => reach.objects(Object).query({ limit: 5 })` },
         ],
         invalid: [
+            { filename: at("packages/shop-sdk/src/round/write-round.cell.ts"), code: `${reach}export const run = (reach: Reach) => reach.objects(Object).query({ limit: 5 })`, errors: [{ messageId: "query" }] },
             { filename: DOMAIN, code: `${sdk}export const run = () => em.query("select 1")`, errors: [{ messageId: "query" }] },
             { filename: DOMAIN, code: `declare const reach: { objects(t: unknown): { query(q: unknown): unknown } }
 export const run = () => reach.objects(Object).query({})`, errors: [{ messageId: "query" }] },

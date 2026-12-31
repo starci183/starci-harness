@@ -4,6 +4,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 3.28.42 - 2026-12-31
 
+- Fixed: `no-raw-sql` knows the typed read `reach.objects(Type).query(...)` by where the SDK declares it too, so a cell of the SDK itself, which imports it by a relative path, passes. App follow-up: none.
 - Fixed: `throw-domain-error` leaves the rethrow of the `error` in an answer of `@starci/nivoos-sdk` (`const { error } = reach.call(...)`, `written.error`), known by the package that declares it. App follow-up: none.
 - Fixed: `spec-infra-double-from-kit` asks `mock<T>()` for a service of the repository whose name spells a port (`...HoldService` was asked for `fakeLock`); a double could not be provided, and the real service needed providers `BE_SPEC_QUALITY` refuses. App follow-up: none.
 - Changed: `no-version-in-name` is an error (it was a warning) and judges files, folders, media keys and declared keys too. A vendor's own paths, models and SDK names pass, and so does the version of a vendor the app marks in `statics/vendors/`.
