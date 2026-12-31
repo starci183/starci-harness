@@ -1,6 +1,3 @@
-// proves: FE_SWR_OUTSIDE_FAMILY
-// proves: FE_OP_OUTSIDE_SWR_HOOK
-// proves: FE_SUBSCRIPTION_NO_SNAPSHOT
 import assert from "node:assert/strict"
 import test from "node:test"
 import { RuleTester } from "eslint"

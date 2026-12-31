@@ -1,4 +1,3 @@
-// proves: BE_SPEC_QUALITY
 import test from "node:test"
 import { BE_DECLARATION, PLAIN_ROOT, at, plainTester } from "../../fixtures/tester.ts"
 import { appDeclaration } from "../../fixtures/app.ts"

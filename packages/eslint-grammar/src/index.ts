@@ -91,10 +91,3 @@ export const grammarConfig: (input: { readonly hfs: GrammarHfsView }) => Linter.
  * @returns A source block with every family rule at error over the package files.
  */
 export const grammarPackagesConfig: typeof grammarConfig = (input) => scopeToPackages(grammarConfig(input), input.hfs)
-
-// The audit inventory of every `<Fragment reason="...">` region: a report, never a finding (the fragment inventory script prints it).
-export { fragmentInventory, fragmentUsesOf, formatFragmentInventory } from "./lib/fragment-inventory.ts"
-export type { FragmentUse } from "./lib/fragment-inventory.ts"
-
-// The Fragment stylesheet specifier test (the specs and the inventory read them).
-export { isFragmentStylesheet } from "./common/boundary/fragment.ts"

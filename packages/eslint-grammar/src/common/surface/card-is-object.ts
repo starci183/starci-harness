@@ -21,6 +21,9 @@ import { leavesFragments } from "../../lib/leaves-fragments.ts"
  * The body is read through fragments, `cond && <x/>`, `cond ? <x/> : <y/>` and `.map`, and through the layout wrappers `Stack`, `Cluster`, `Inline`, `Grid`
  * and a plain `div` that hold that one content.
  *
+ * A card (any kind but `tile`) whose body holds MORE than one collection, form or chart, at any depth, is refused too (`many`): the second is no part of the
+ * object and stands flat in its own `Section`.
+ *
  * WHAT IT LEAVES ALONE. A card with `measure="formCompact"` (the sign-in form with no page around it), a `kind="tile"` card, a body card with more than one
  * content (an object's name or facts beside a control is an object), a card with a JSX spread, a non-Grammar `SurfaceCard`, and non-product source.
  * On the public site (`isSiteFile`), a card whose one content is a `Form` that sends (it holds a Grammar `Button type="submit"`) is the site's
@@ -79,6 +82,26 @@ const CONTENT: ReadonlyMap<string, Replacement> = new Map<string, Replacement>([
   ["ProportionBar", CHART],
   ["MermaidDiagram", CHART],
 ])
+
+/** The contents a card holds one of: what `CONTENT` names but a lone field, and the row and diagram parts that only stand beside another content. */
+const COUNTED: ReadonlySet<string | null> = new Set([
+  "ListBox", "ItemList", "ListRow", "DescriptionList", "DataTable", "BarChart", "ProportionBar", "Sparkline", "Timeline", "Accordion",
+  "MermaidDiagram", "Form", "FormGrid", "Fieldset", "Gallery", "ScheduleGrid", "Board", "Stepper",
+])
+
+/** The counted contents below a node, in source order, not looking into one of them. */
+const countedIn = (context: Context, node: Node): string[] => {
+  if (node.type === "JSXElement") {
+    const name = grammarName(context, node.openingElement)
+    const kind = name === "Section" ? stringProp(node.openingElement, "kind") : null
+    if (name !== null && COUNTED.has(name)) return [name]
+    if (kind === "list" || kind === "figures") return [`Section ${kind}`]
+  }
+  return (context.sourceCode.visitorKeys[node.type] ?? []).flatMap((key) => {
+    const child: unknown = Reflect.get(node, key)
+    return (Array.isArray(child) ? child : [child]).flatMap((entry: unknown) => (entry !== null && typeof entry === "object" && "range" in entry ? countedIn(context, entry as Node) : []))
+  })
+}
 
 /** What a `Section` of this kind is and where it stands instead. */
 const sectionContent = (kind: string | null): Replacement => {
@@ -141,6 +164,7 @@ export const cardIsObject: Rule.RuleModule = defineRule({
     schema: [],
     messages: {
       collection: "SurfaceCard holds only {{content}}: a card is one object (a customer, an agent, a plan, a message). {{fix}}",
+      many: "This `SurfaceCard` holds {{count}} contents ({{names}}). A card is one object. Put each further list, table, form or chart flat in its own `Section` (a ribbon is `Section kind=\"figures\"`); items of the same kind stay in one list.",
     },
   },
   create(context) {
@@ -148,7 +172,10 @@ export const cardIsObject: Rule.RuleModule = defineRule({
     return {
       JSXElement(element) {
         const opening = element.openingElement
-        if (grammarName(context, opening) !== "SurfaceCard" || hasSpread(opening) || !isBodyCard(opening)) return
+        if (grammarName(context, opening) !== "SurfaceCard") return
+        const counted = stringProp(opening, "kind") === "tile" ? [] : element.children.flatMap((child) => countedIn(context, child))
+        if (counted.length > 1) return context.report({ node: opening, messageId: "many", data: { count: String(counted.length), names: counted.join(", ") } })
+        if (hasSpread(opening) || !isBodyCard(opening)) return
         if (stringProp(opening, "measure") === "formCompact") return
         const found = loneContent(context, renderedChildren(element.children))
         if (found === null || isSiteRequest(context, found)) return

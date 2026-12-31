@@ -12,11 +12,6 @@ export const why: Record<string, WhyEntry> = {
     en: "`<file>` writes a padding, margin, gap or space utility (`<what>`): a distance the Grammar owns.",
     fix: "Name the relation instead: a Stack or Cluster gap role, a Grid kind, or the inset of the Grammar box that holds the content.",
   },
-  "control-height": {
-    code: "FE_CONTROL_HEIGHT",
-    en: "`<file>` picks a larger control size or mixes control sizes in one row.",
-    fix: "Omit size so Grammar draws the one control height, 40 on a desk and 44 on a phone; use lg only for a landing hero call to action.",
-  },
   "no-hand-skeleton": {
     code: "FE_HAND_SKELETON",
     en: "`<file>` draws a skeleton by hand.",
@@ -29,23 +24,8 @@ export const why: Record<string, WhyEntry> = {
   },
   "no-raw-brand-value": {
     code: "FE_STYLE_TOKEN_ONLY",
-    en: "`<file>` uses a raw colour/length value (`<what>`). Colour and spacing come only from grammar tokens; brand colour lives only in `brand.css`.",
-    fix: "Use a grammar token class or variable; a colour value is declared only in `modules/brand/brand.css`.",
-  },
-  "no-native-form-control": {
-    code: "FE_NATIVE_FORM_CONTROL",
-    en: "Raw `<tag>` in `<file>`. Use the grammar renderer.",
-    fix: "Replace it with the grammar component; if none exists yet, add it to grammar instead of drawing it in place.",
-  },
-  "no-native-anchor": {
-    code: "FE_I18N_NAVIGATION",
-    en: "`<a>` in `<file>` points at an internal route (reloads the whole page, loses the locale, loses prefetch) or opens a new tab without `rel`.",
-    fix: "Use the locale-aware Link with an href built by modules/routes; a _blank link adds rel=\"noopener noreferrer\".",
-  },
-  "image-has-size": {
-    code: "FE_NATIVE_IMAGE",
-    en: "`Image` in `<file>` lacks `width` and `height` (or has `fill` without `sizes`): the browser cannot hold the space.",
-    fix: "Give both `width` and `height`, or `fill` inside a sized frame with `sizes`.",
+    en: "`<file>` writes a look beside the grammar: a `style`, a raw colour or a pixel length (`<what>`).",
+    fix: "Use a prop, a token class or a token of the grammar; a colour value stands in `modules/brand/brand.css` alone. A drawing in a `<Fragment>` takes its look from its `*.fragment.css`, moved by `data-*` attributes.",
   },
   "tabs-switch-zone": {
     code: "FE_TABS_SWITCH_ZONE",
@@ -69,7 +49,7 @@ export const why: Record<string, WhyEntry> = {
   },
   "no-card-lead-description": {
     code: "FE_NO_CARD_LEAD_DESCRIPTION",
-    en: "A muted `Text` in `<file>` stands directly above a `SurfaceCard` as its description.",
+    en: "A muted `Text` in `<file>` stands directly above a `SurfaceCard` as its description, or a labelled card has a `description`.",
     fix: "A card has no description. Put the line in the row subtitle (a `ListRow` subtitle of a `Section kind=\"list\"`, or an option `description` of a `RadioGroup`), or, when it explains the card's data (a legend, a source, a period), in the card `note`.",
   },
   "avatar-row-uses-group": {
@@ -99,23 +79,8 @@ export const why: Record<string, WhyEntry> = {
   },
   "one-control-size": {
     code: "FE_ONE_CONTROL_SIZE",
-    en: "A Grammar `Button`, `IconButton` or field in `<file>` asks for `size=\"sm\"` or `\"xs\"`, a step below the one control size.",
-    fix: "Mọi control của Grammar cao bằng nhau ở mọi chỗ (page head, toolbar, card, row, drawer), 40 trên máy bàn và 44 trên điện thoại: drop the `size` attribute (the fix does it); `size=\"sm\"` already renders as the default. A landing hero may keep `size=\"lg\"`.",
-  },
-  "card-one-content": {
-    code: "FE_CARD_ONE_CONTENT",
-    en: "A `SurfaceCard` in `<file>` holds more than one content (a list, facts, a table, a graph, a form).",
-    fix: "A card is ONE object. A second list, table, form or graph is not part of it: put each flat in its own `Section` (a ribbon is `Section kind=\"figures\"`); items of the same kind stay in one list.",
-  },
-  "no-label-description": {
-    code: "FE_NO_LABEL_DESCRIPTION",
-    en: "A labelled `SurfaceCard` in `<file>` has a `description` under its label.",
-    fix: "A card's label has no description under it: the line is the card's `note`, under it.",
-  },
-  "link-look": {
-    code: "FE_LINK_LOOK",
-    en: "A `Link` in `<file>` sets a `size` or a size, underline or decoration class.",
-    fix: "A Link is HeroUI's own link: the primary colour, the underline on hover only, the anchor icon at the end, and the size of the line it stands in (14 in a body, 12 in meta). Remove the prop or class; wrap the link in a `Text` of the size you want.",
+    en: "A `Button` or `IconButton` in `<file>` asks for `size=\"lg\"` outside the hero of a landing page.",
+    fix: "Drop `size`: every control has one height, 40 on a desk and 44 on a phone. `lg` is for the call to action of a landing hero.",
   },
   "no-button-view-switch": {
     code: "FE_GROUPED_CHOICE_CONTROL",
@@ -132,30 +97,10 @@ export const why: Record<string, WhyEntry> = {
     en: "A Grammar layout element in `<file>` (Stack, Cluster, PaneSection, Section, Grid, Form, Fieldset) stands directly inside another whose gap role is not wider: the child's gap is not at least one step closer than its container's.",
     fix: "Step the child down one role (region -> section -> row -> inline -> identity), or step the parent up. Section is always row and Grid and Form fix their own role: do not nest them where the parent is as close. A field stack of controls inside a Form or Fieldset is exempt, and so is a pair, sections or featured Grid in a PaneSection of gap section.",
   },
-  "illustration-asset-slot-required": {
-    code: "FE_ILLUSTRATION_ASSET_SLOT_MISSING",
-    en: "An `Illustration` in `<file>` names no `assetSlot`, so nothing ties the art it draws to the asset workflow's request.",
-    fix: "Pass `assetSlot` (the slot id of the request) and `assetSha256` once the file is delivered.",
-  },
-  "no-raw-media": {
-    code: "FE_RAW_MEDIA_ELEMENT",
-    en: "A raw `<img>`, `<video>` or `<picture>` in `<file>`: it reserves no ratio, loads at once and carries none of the Grammar's alt, rendition, caption, track or stream contract.",
-    fix: "Use `Image` (a picture with content: `alt` is required, `ratio`, `renditions` and `sizes`, `caption`, `zoom`), `Illustration` (decorative art: `compact` for art direction) or `Video` (`sources` of MP4, WebM, HLS or DASH, `poster`, `tracks`); a `staticsKey` names an asset of the app's statics.",
-  },
-  "navbar-control-size": {
-    code: "FE_NAVBAR_CONTROL_SIZE",
-    en: "A navbar control does not use Grammar's shared control height.",
-    fix: "Give every visible bar control the shared height: Button and IconButton at md (the default), Switch kind=\"toggle\" (never compact), the other controls size=\"control\".",
-  },
   "no-raw-structural-element": {
     code: "FE_NATIVE_FORM_CONTROL",
-    en: "Raw `<tag>` in `<file>`. Page structure and text are composed from grammar components, not hand-written HTML.",
-    fix: "Replace it with the matching grammar component (`Heading`, `Text`, `SurfaceCard`, ...); if grammar lacks it, add it to grammar or the ui package instead of drawing it in place.",
-  },
-  "page-tabs-in-header": {
-    code: "FE_PAGE_TABS_OUTSIDE_HEADER",
-    en: "A page tab bar in `<file>` is a Tabs at the top of the Page body or right after a PageHeader, outside the header band.",
-    fix: "Pass the tabs as Page header.tabs (or PageHeader tabs): { label, items, selectedKey, onSelect }, or link tabs whose items carry an href each.",
+    en: "Raw `<tag>` in `<file>`: structure, text, media and controls are grammar components, and a route of the app is a locale-aware `Link`.",
+    fix: "Use the component the message names; if the grammar has none, add it to the grammar or the ui package instead of drawing it in place.",
   },
   "pane-grid-children": {
     code: "FE_PANE_GRID_CHILD_NOT_PANE",
@@ -189,7 +134,7 @@ export const why: Record<string, WhyEntry> = {
   },
   "card-is-object": {
     code: "FE_CARD_IS_OBJECT",
-    en: "A `SurfaceCard` in `<file>` holds only a collection, a form or a placeholder (a `DataTable`, a `Section`, a `DescriptionList`, an `Accordion`, a `Form` or a lone field, an `EmptyNotice`, `Markdown`, a chart): a card is one object.",
+    en: "A `SurfaceCard` in `<file>` holds only a collection, a form or a placeholder (a `DataTable`, a `Section`, a `DescriptionList`, an `Accordion`, a `Form` or a lone field, an `EmptyNotice`, `Markdown`, a chart), or more than one of them: a card is one object.",
     fix: "Drop the card and stand the content flat: a table is `<Section title ...><DataTable .../></Section>`, a list `Section kind=\"list\"`, facts `<Section title ...><DescriptionList isDivided items={...} /></Section>`, disclosures `<Section title ...><Accordion items={...} /></Section>`, a form or field `<Section title ...><Form .../></Section>`, an empty state an `EmptyNotice` on its own, markdown or a chart a `Section`. A card keeps an object's name and facts beside a control; a sign-in form with no page around it keeps `measure=\"formCompact\"`; on the public site a request form that sends (a `Form` holding a `Button type=\"submit\"`, a contact or sign-up request) may keep its card.",
   },
   "no-typed-arrow": {
@@ -209,8 +154,8 @@ export const why: Record<string, WhyEntry> = {
   },
   "no-raw-type-size": {
     code: "FE_RAW_TYPE_SIZE",
-    en: "`<file>` sets a type size of its own: a Tailwind text-size utility (`text-sm`, `text-[13px]`), a `fontSize` or a CSS `font-size`.",
-    fix: "Type is a Grammar role: use `<Text role=\"label.item\">` or the class of the role, `starci-type-<role>` with dots as dashes (`starci-type-label-item`). The roles: figure, title.page, title.section, label.item, body, label.field, label.group, caption, badge, code; on the public site also display.hero, display.section, display.figure, lead and title.card.",
+    en: "`<file>` sets type of its own: a size, weight, leading, tracking or case utility (`text-sm`, `font-bold`), a `fontSize`, a CSS `font-size` or a face by name.",
+    fix: "Type is a Grammar role: `<Text role=\"label.item\">`, or the class of the role, `starci-type-<role>` with dots as dashes (`starci-type-label-item`). The roles: figure, title.page, title.section, label.item, body, label.field, label.group, caption, badge, code; on the public site also display.hero, display.section, display.figure, lead and title.card.",
   },
   "type-nesting": {
     code: "FE_TYPE_NESTING",
@@ -231,10 +176,5 @@ export const why: Record<string, WhyEntry> = {
     code: "FE_SAME_LINE_SIZE",
     en: "The Text children of one Cluster line in `<file>` have different sizes.",
     fix: "One line, one size: give every Text of the line the same step: 14 (md, sm), 12 (xs) or display (figure); sm and md are the same 14. A Badge or chip may stay as it is. A figure's lighter unit (a price's \"/tháng\") is the figure's own `unit` (`<Text role=\"figure\" unit=\"/tháng\">490.000đ</Text>`), and `unit` is for a figure role only.",
-  },
-  "brand-theme-props": {
-    code: "FE_BRAND_THEME_PROPS",
-    en: "`<file>` passes an unsupported or spread prop to `BrandTheme`, or writes a Grammar-owned `--*` custom property from app TSX (`style` or `.style.setProperty`).",
-    fix: "Pass only `accent`, `scope`, and `mode` to `<BrandTheme>` (no spread attributes), and move any public theme-contract token overrides into the app's `theme.css` / `brand.css`.",
   },
 }

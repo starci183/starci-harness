@@ -1,7 +1,3 @@
-// proves: BE_SCHEMA_PLACE
-// proves: BE_SCHEMA_PLACE
-// proves: BE_SCHEMA_BOUNDED
-// proves: BE_SCHEMA_BOUNDED
 /**
  * Twin tests for the boundary-schema rules (`be-schema-place` `BE_SCHEMA_PLACE`, `be-schema-bounded` `BE_SCHEMA_BOUNDED`).
  *

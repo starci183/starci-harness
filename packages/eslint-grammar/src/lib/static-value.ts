@@ -1,37 +1,14 @@
-/** Static readers for the visible Grammar app-bar composition, including local JSX owners. */
+/** What a value written in this file is, followed through its constants, its object literals and its own small functions. */
 import type { TSESTree } from "@typescript-eslint/types"
-import { attributeValue, stringOf } from "../shared/ast.ts"
-import { functionOf, importOf, unwrap, variableOf } from "../shared/bindings.ts"
+import { stringOf } from "../shared/ast.ts"
+import { functionOf, unwrap, variableOf } from "../shared/bindings.ts"
 import type { Node, ReaderContext, Resolved, SyntheticMember } from "./types.ts"
 import { isNode } from "./types.ts"
 
-const GRAMMAR_SOURCE = /^@starci\/grammar(?:\/|$)/
-/** Grammar controls whose visible hit target belongs to the navbar band's size contract. */
-const BAR_CONTROLS = new Set(["Button", "IconButton", "Switch", "Avatar", "IdentityLockup", "SearchField", "Input", "TextField", "Select", "TextAction"])
-const BAR_WRAPPERS = new Set(["GrammarRoot", "WorkspaceShell", "TopBar", "Section", "NavLandmark", "Form", "Fieldset", "Field", "ButtonGroup", "DropdownMenu", "Popover", "Drawer", "Tooltip"])
-const ACTION_PROPS = ["onPress", "onClick", "onAction", "onValueChange", "onSelectionChange", "onSelectedChange", "onChange", "onInputChange"]
-const INTERACTION_PROPS = new Set(["label", "value", "defaultValue", "selectedKey", "selectedKeys", "selectionMode", "href", ...ACTION_PROPS])
-
 /** The effective value of a prop: `known` is false when an unresolvable spread could still supply it. */
-export interface PropValue {
+interface PropValue {
   readonly known: boolean
   readonly value: Node | null
-  readonly present?: true
-}
-
-/** The name of a plain (non-namespaced) JSX attribute; null for a namespaced one. */
-const attributeName = (entry: TSESTree.JSXAttribute): string | null => (entry.name.type === "JSXIdentifier" ? entry.name.name : null)
-
-/** Bar policy also counts labelled/value/selection/action field owners, so an extra control cannot vanish from the cluster. */
-export const isBarControl = (context: ReaderContext, opening: TSESTree.JSXOpeningElement, name: string | null): boolean => {
-  if (name !== null && BAR_CONTROLS.has(name)) return true
-  if (!name || !/^[A-Z]/.test(name) || BAR_WRAPPERS.has(name)) return false
-  if (opening.attributes.some((entry) => {
-    if (entry.type !== "JSXAttribute") return false
-    const attribute = attributeName(entry)
-    return attribute !== null && INTERACTION_PROPS.has(attribute)
-  })) return true
-  return [...INTERACTION_PROPS].some((prop) => propOf(context, opening, prop).value !== null)
 }
 
 /** The identifier name of a member property, or undefined for any other kind of key. */
@@ -61,7 +38,7 @@ const resolveCall = (context: ReaderContext, node: TSESTree.CallExpression, seen
 }
 
 /** A resolved value as a parsed node; a synthesized member stands for no function or value of the tree. */
-export const realNode = (value: Resolved | null | undefined): Node | null | undefined => (value && isNode(value) ? value : null)
+const realNode = (value: Resolved | null | undefined): Node | null | undefined => (value && isNode(value) ? value : null)
 
 const resolveMember = (context: ReaderContext, node: TSESTree.MemberExpression | SyntheticMember, seen: Set<Resolved>): Resolved | null | undefined => {
   const key = node.computed ? stringOf(node.property) : memberPropertyName(node.property)
@@ -77,35 +54,6 @@ const initializerOf = (declaration: TSESTree.VariableDeclarator, node: TSESTree.
     return { type: "MemberExpression", object: declaration.init, property: property.key, computed: property.computed }
   }
   return declaration.init
-}
-
-/** The imported Grammar component's name; aliases and namespace imports keep their identity. */
-export const grammarName = (context: ReaderContext, opening: TSESTree.JSXOpeningElement): string | null => {
-  const name = opening.name
-  if (name.type === "JSXIdentifier") {
-    const canonical = expressionName(context, name)
-    if (canonical) return canonical
-    return variableOf(context, name)?.defs.length ? null : name.name
-  }
-  if (name.type !== "JSXMemberExpression" || name.object.type !== "JSXIdentifier") return null
-  return expressionName(context, { type: "MemberExpression", object: name.object, property: name.property, computed: false }) ?? null
-}
-
-const expressionName = (context: ReaderContext, expression: Resolved): string | null | undefined => {
-  const resolved = resolveLocal(context, expression)
-  if (resolved?.type === "MemberExpression") {
-    return namespaceName(context, resolved.object, resolved.computed ? stringOf(resolved.property) : memberPropertyName(resolved.property))
-  }
-  if (resolved?.type !== "Identifier" && resolved?.type !== "JSXIdentifier") return null
-  const imported = importOf(context, resolved)
-  return imported && GRAMMAR_SOURCE.test(imported.source) ? imported.imported : null
-}
-
-const namespaceName = (context: ReaderContext, expression: Node | null, property: string | null | undefined): string | null | undefined => {
-  const object = resolveLocal(context, expression)
-  if (object?.type !== "Identifier" && object?.type !== "JSXIdentifier") return null
-  const imported = importOf(context, object)
-  return imported && GRAMMAR_SOURCE.test(imported.source) ? property : null
 }
 
 /** The value of a named property of an object expression: `known` is false when a spread or condition hides it. */
@@ -139,22 +87,3 @@ const conditionalObjectValue = (context: ReaderContext, node: TSESTree.Condition
   const values = [node.consequent, node.alternate].map((branch) => objectValue(context, branch, name, new Set(visited)))
   return { known: values.every((value) => value.known && value.value === null), value: null }
 }
-
-/** The effective prop, respecting JSX spread order; unknown later spreads cannot prove a value. */
-export const propOf = (context: ReaderContext, opening: TSESTree.JSXOpeningElement, name: string): PropValue => {
-  let result: PropValue = { known: true, value: null }
-  for (const entry of opening.attributes) {
-    if (entry.type === "JSXSpreadAttribute") {
-      const spread = objectValue(context, entry.argument, name)
-      if (!spread.known || spread.value !== null) result = spread
-    } else if (entry.name.name === name) result = { known: true, value: attributeValue(entry), present: true }
-  }
-  return result
-}
-
-/** A statically proven string prop, or null for missing/unknown values. */
-export const textProp = (context: ReaderContext, opening: TSESTree.JSXOpeningElement, name: string): string | null => {
-  const prop = propOf(context, opening, name)
-  return prop.known ? stringOf(realNode(resolveLocal(context, prop.value))) : null
-}
-

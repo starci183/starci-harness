@@ -11,16 +11,17 @@ import { extEslintConfigs } from "@starci/hfs/runtime/scripts/lib/project-ext.mj
 import { createRequire } from "node:module"
 import { join } from "node:path"
 import { pathToFileURL } from "node:url"
+import { recommended as browserGlobalsRecommended, rules as browserGlobalsRules } from "./boundary/browser-globals.ts"
 import { recommended as clientBoundaryRecommended, rules as clientBoundaryRules } from "./boundary/client-boundary.ts"
 import { recommended as commentsRecommended, rules as commentsRules } from "./code/comments.ts"
 import { recommended as envOwnerRecommended, rules as envOwnerRules } from "./boundary/env-owner.ts"
 import { recommended as fileLayoutRecommended, rules as fileLayoutRules } from "./boundary/file-layout.ts"
 import { recommended as swrFamilyRecommended, rules as swrFamilyRules } from "./data/swr-family.ts"
-import { recommended as listsRecommended, rules as listsRules } from "./ui/lists.ts"
 import { recommended as loadingRecommended, rules as loadingRules } from "./data/loading.ts"
 import { recommended as rendererPurityRecommended, rules as rendererPurityRules } from "./boundary/renderer-purity.ts"
 import { recommended as explicitSurfaceRecommended, rules as explicitSurfaceRules } from "./code/explicit-surface.ts"
 import { recommended as skeletonStatesRecommended, rules as skeletonStatesRules } from "./ui/skeleton-states.ts"
+import { recommended as formattingRecommended, rules as formattingRules } from "./i18n/formatting.ts"
 import { recommended as lintEscapeRecommended, rules as lintEscapeRules } from "./code/lint-escape-hatch.ts"
 import { recommended as namingRecommended, rules as namingRules } from "./code/naming.ts"
 import { recommended as nextConventionsRecommended, rules as nextConventionsRules } from "./boundary/next-conventions.ts"
@@ -54,16 +55,17 @@ interface RuleDeclaration {
 
 /** Each law's contribution, kept separate so a duplicate name is detectable rather than silent. */
 const CONTRIBUTIONS: Contribution[] = [
+  { law: "browser-globals", rules: browserGlobalsRules, recommended: browserGlobalsRecommended },
   { law: "client-boundary", rules: clientBoundaryRules, recommended: clientBoundaryRecommended },
   { law: "comments", rules: commentsRules, recommended: commentsRecommended },
   { law: "env-owner", rules: envOwnerRules, recommended: envOwnerRecommended },
   { law: "file-layout", rules: fileLayoutRules, recommended: fileLayoutRecommended },
   { law: "swr-family", rules: swrFamilyRules, recommended: swrFamilyRecommended },
-  { law: "lists", rules: listsRules, recommended: listsRecommended },
   { law: "loading", rules: loadingRules, recommended: loadingRecommended },
   { law: "renderer-purity", rules: rendererPurityRules, recommended: rendererPurityRecommended },
   { law: "explicit-surface", rules: explicitSurfaceRules, recommended: explicitSurfaceRecommended },
   { law: "skeleton-states", rules: skeletonStatesRules, recommended: skeletonStatesRecommended },
+  { law: "formatting", rules: formattingRules, recommended: formattingRecommended },
   { law: "lint-escape-hatch", rules: lintEscapeRules, recommended: lintEscapeRecommended },
   { law: "naming", rules: namingRules, recommended: namingRecommended },
   { law: "next-conventions", rules: nextConventionsRules, recommended: nextConventionsRecommended },

@@ -13,11 +13,11 @@
 import { dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 import { declaredHfsView, declaredPackagesHfsView, openHfsView, openPackagesHfsView } from "@starci/hfs/runtime/scripts/hfs/view.mjs"
-import type { HfsClassification, HfsSlot, HfsView } from "./hfs-view.ts"
+import type { HfsSlot, HfsView } from "./hfs-view.ts"
 import { RUNTIME_ROOT } from "./runtime-root.ts"
 import type { AnyContext } from "./rule.ts"
 
-export type { HfsAllowance, HfsApp, HfsClassification, HfsRuleParams, HfsSlot, HfsView } from "./hfs-view.ts"
+export type { HfsAllowance, HfsApp, HfsRuleParams, HfsSlot, HfsView } from "./hfs-view.ts"
 
 const RUNTIME = RUNTIME_ROOT
 
@@ -85,15 +85,6 @@ export const hfsOf = (context: AnyContext): HfsView => {
     throw new Error(`${context.id ?? "a starci-fe rule"} needs settings.starci.hfs: lint through starciFeConfig({ hfs: loadHfs(import.meta.url) })`)
   }
   return hfs
-}
-
-/**
- * The root of a classification the caller already knows is owned: a rule asks for it only after its scope test placed the
- * file in a slot, so a missing root is a broken manifest and stops the run, as reading it always has.
- */
-export const requiredRoot = (found: HfsClassification): string => {
-  if (found.root === undefined) throw new TypeError(`no slot root for ${found.path} (${found.status})`)
-  return found.root
 }
 
 /** A slot the manifest always declares (`fe.app.next`, `fe.package.ui`, ...): a missing one is a broken manifest and stops the run. */

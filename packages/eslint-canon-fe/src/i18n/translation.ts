@@ -1,28 +1,12 @@
 /**
- * The rules that hold `translation.md` (HFS `fe-i18n-literal`, `FE_I18N_LITERAL`, and `fe-copy-in-call` feedback copy).
+ * Where a word a reader sees comes from.
  *
- * The original pair forbids a translation call below a block - easy and mostly redundant, since
- * the split rule already stops the drawing half reaching for the runtime - and holds the law:
- * NO LITERAL COPY AT ANY TIER, IN ANY LANGUAGE, AND NO PRAGMA.
+ *   - `no-hardcoded-copy`: from the `next-intl` catalogue through `t()`, at every tier. Text in JSX and in the attributes a reader hears (`label`, `alt`,
+ *     `aria-*`) is copy whatever it says; an object value or a generic prop (`description`) is copy when it reads like prose; the message of a toast and
+ *     of a Zod check is copy.
+ *   - `no-copy-resolution-below-block`: a leaf, a branch and a composite receive their words.
  *
- * One escape is enough to turn a rule into a comment convention, so there is no tier
- * exemption and no pragma: a word a reader can see or hear comes from `t()` over a `next-intl`
- * catalogue, and the catalogue (`messages/<locale>.json`) is the only place a second language is
- * content.
- *
- * THE ATTRIBUTES MATTER MORE THAN THE MARKUP. Copy hides in `aria-label`, `placeholder`, `title`
- * and `alt` precisely because none of them reads as a sentence when you scan the file - and an
- * `aria-label` is not a small case: a screen reader treats it as the primary text, so an English
- * one on a translated surface is the loudest defect on the page for the reader least able to work
- * around it. It also hides in object copy (`{ title: "..." }`), which is how a page's metadata
- * ends up in one language regardless of the URL.
- *
- * TWO STRENGTHS OF TEST, ON PURPOSE. JSX text and the attributes a reader hears (`label`, `title`,
- * `alt`, `placeholder`, the `aria-*` set) are copy whatever they say, so ANY word reports: `Save` is
- * copy, `logo` is copy. An object property or a generic prop (`description`, `hint`) may carry a
- * token (`{ title: "sm" }`), so those need to look like prose - a space, a non-ASCII letter or a
- * leading capital. A crude test that fires on real copy
- * and spares tokens is worth more than a clever one nobody trusts.
+ * WHAT IT LETS THROUGH: a lone letter (a unit, a key cap), a token (`{ title: "sm" }`), a format (`YYYY-MM-DD`), and text of another file.
  */
 
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
@@ -30,7 +14,6 @@ import { defineRule, type AnyContext, type Node, type Recommended, type Rules } 
 import { isContentFile } from "../lib/scope.ts"
 import { variableOf } from "../lib/bindings.ts"
 import { isComponentFile, kindOfFile } from "../lib/scope.ts"
-import { why } from "../lib/why.ts"
 
 /** True when a file sits in a component layer that must not resolve copy: every layer but `blocks` receives every word it renders, so it can know no domain and no sentence. */
 const isVocabularyFile = (context: AnyContext): boolean => isComponentFile(context) && kindOfFile(context) !== "blocks"
@@ -180,8 +163,6 @@ const keyName = (property: TSESTree.Property): string | null => {
   return null
 }
 
-// -- contexts/code/fe.md -----------------------------------------------------
-
 /** A component below a block never resolves a word. */
 export const noCopyResolutionBelowBlock = defineRule({
   meta: {
@@ -200,68 +181,6 @@ export const noCopyResolutionBelowBlock = defineRule({
         const callee = node.callee
         if (!callee || callee.type !== "Identifier" || !RESOLVES_COPY.test(callee.name)) return
         context.report({ node, messageId: "resolves", data: { name: callee.name } })
-      },
-    }
-  },
-})
-
-// -- contexts/code/fe.md -----------------------------------------------------
-
-/** No literal copy at any tier, in any language, and no pragma to allow one. */
-export const noHardcodedCopy = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "User-facing text comes from a `next-intl` catalogue through `t()`, at every tier." },
-    schema: [],
-    messages: {
-      text:
-        "`{{text}}` is copy written into source. A reader in another language sees it exactly as written, and there is no tier or comment that makes that acceptable: take the sentence from the catalogue with `t(\"key\")`.",
-      attribute:
-        "`{{attr}}=\"{{text}}\"` is copy, hardcoded. One reader in another language sees it verbatim - and `{{attr}}` is where copy hides, because it does not read as a sentence when scanning the file. Use `t(\"key\")`.",
-      property:
-        "`{{key}}: \"{{text}}\"` is copy in an object, so whatever displays this object (a page title, an empty state, a toast) shows it in one language. Use `t(\"key\")`, or build the object where `t` is in scope.",
-    },
-  },
-  create(context) {
-    if (isContentFile(context)) return {}
-    const source = context.sourceCode
-    return {
-      JSXText(node) {
-        const text = String(node.value || "").trim()
-        if (hasLetter(text)) context.report({ node, messageId: "text", data: { text } })
-      },
-      JSXExpressionContainer(node) {
-        // `<p>{"Hello"}</p>`: a literal in child position is JSX text with braces around it.
-        const parent = node.parent
-        if (!parent || (parent.type !== "JSXElement" && parent.type !== "JSXFragment")) return
-        if (templateHasWord(node.expression)) {
-          return context.report({ node, messageId: "text", data: { text: source.getText(node.expression) } })
-        }
-        const text = staticString(node.expression)
-        if (text === null || !hasLetter(text.trim())) return
-        context.report({ node, messageId: "text", data: { text: text.trim() } })
-      },
-      JSXAttribute(node) {
-        const attr = node.name && node.name.type === "JSXIdentifier" ? node.name.name : null
-        if (!attr) return
-        const strict = STRICT_ATTRS.has(attr)
-        if (!strict && !PROSE_ATTRS.has(attr)) return
-        const value = attributeValueNode(node)
-        const template = templateText(value)
-        const text = template ?? attributeText(node)
-        if (text === null) return
-        if (strict ? !hasLetter(text.replaceAll("#", " ")) : !looksLikeProse(text)) return
-        context.report({ node, messageId: "attribute", data: { attr, text: template === null ? text : source.getText(value ?? undefined) } })
-      },
-      Property(node) {
-        const key = keyName(node)
-        if (!key || node.parent.type !== "ObjectExpression") return
-        const template = templateText(node.value)
-        const text = template ?? staticString(node.value)
-        if (text === null) return
-        // a copy key needs prose; any other key needs a whole sentence: { ready: "Your project is ready" } in a hook is copy
-        if (!(COPY_KEYS.has(key) ? looksLikeProse(text) : looksLikeSentence(text))) return
-        context.report({ node, messageId: "property", data: { key, text: template === null ? text : source.getText(node.value) } })
       },
     }
   },
@@ -309,49 +228,86 @@ const ZOD_MESSAGE_SECOND = new Set<string | null>([
 /** Toast methods that receive visible feedback as their first argument; dismiss receives an id. */
 const TOAST_MESSAGE_METHODS = new Set<string | null>(["success", "error", "info", "warning", "warn", "loading", "message"])
 
-/** Literal feedback and validation messages are catalogue copy. */
-export const noCopyInCall = defineRule({
+/** The message a toast or a Zod check of this call shows, or null for any other call. */
+const shownMessage = (context: AnyContext, node: TSESTree.CallExpression): Node | null => {
+  const root = callRoot(node.callee)
+  if (!root) return null
+  const binding = variableOf(context, root)?.defs[0] ?? null
+  const importBinding = binding?.type === "ImportBinding" ? binding : null
+  const imported = importBinding ? importSource(importBinding) : null
+  const method = memberName(node.callee)
+  const isToast = root.name === "toast" || (imported !== null && /(?:^|\/)toast(?:\/|$)/.test(imported) &&
+    importBinding !== null && (importBinding.node.type === "ImportDefaultSpecifier" || importedName(importBinding.node) === "toast"))
+  if (isToast && (node.callee.type === "Identifier" || TOAST_MESSAGE_METHODS.has(method))) return node.arguments[0] ?? null
+  if (imported !== "zod" && !imported?.startsWith("zod/") && (binding || root.name !== "z")) return null
+  if (ZOD_MESSAGE_FIRST.has(method)) return node.arguments[0] ?? null
+  return ZOD_MESSAGE_SECOND.has(method) ? node.arguments[1] ?? null : null
+}
+
+/** No literal copy at any tier, in any language, and no pragma to allow one. */
+export const noHardcodedCopy = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "FE_COPY_IN_CALL: toast and Zod validation messages come from next-intl." },
+    docs: { description: "User-facing text comes from a `next-intl` catalogue through `t()`, at every tier." },
     schema: [],
     messages: {
-      copy: "FE_COPY_IN_CALL: `{{text}}` is literal feedback or validation copy. Resolve the message from the catalogue with t().",
+      text:
+        "`{{text}}` is copy written into source. A reader in another language sees it exactly as written, and there is no tier or comment that makes that acceptable: take the sentence from the catalogue with `t(\"key\")`.",
+      attribute:
+        "`{{attr}}=\"{{text}}\"` is copy, hardcoded. One reader in another language sees it verbatim - and `{{attr}}` is where copy hides, because it does not read as a sentence when scanning the file. Use `t(\"key\")`.",
+      property:
+        "`{{key}}: \"{{text}}\"` is copy in an object, so whatever displays this object (a page title, an empty state, a toast) shows it in one language. Use `t(\"key\")`, or build the object where `t` is in scope.",
+      call: "`{{text}}` is the message of a toast or of a validation, written into source. Use `t(\"key\")`.",
     },
   },
   create(context) {
+    if (isContentFile(context)) return {}
     const source = context.sourceCode
     return {
       CallExpression(node) {
-        const root = callRoot(node.callee)
-        if (!root) return
-        const binding = variableOf(context, root)?.defs[0] ?? null
-        const importBinding = binding?.type === "ImportBinding" ? binding : null
-        const imported = importBinding ? importSource(importBinding) : null
-        const method = memberName(node.callee)
-        const zod = imported === "zod" || imported?.startsWith("zod/") || (!binding && root.name === "z")
-        const toast = root.name === "toast" || (imported && /(?:^|\/)toast(?:\/|$)/.test(imported) &&
-          importBinding !== null && (importBinding.node.type === "ImportDefaultSpecifier" || importedName(importBinding.node) === "toast"))
-        let message: TSESTree.CallExpressionArgument | undefined
-        if (toast && (node.callee.type === "Identifier" || TOAST_MESSAGE_METHODS.has(method))) message = node.arguments[0]
-        else if (zod && ZOD_MESSAGE_FIRST.has(method)) message = node.arguments[0]
-        else if (zod && ZOD_MESSAGE_SECOND.has(method)) message = node.arguments[1]
-        if (!message) return
+        const message = shownMessage(context, node)
         const text = staticString(message)
-        if (text !== null ? hasLetter(text) : templateHasWord(message)) {
-          context.report({ node: message, messageId: "copy", data: { text: text ?? source.getText(message) } })
+        if (message === null || !(text === null ? templateHasWord(message) : hasLetter(text))) return
+        context.report({ node: message, messageId: "call", data: { text: text ?? source.getText(message) } })
+      },
+      JSXText(node) {
+        const text = String(node.value || "").trim()
+        if (hasLetter(text)) context.report({ node, messageId: "text", data: { text } })
+      },
+      JSXExpressionContainer(node) {
+        // `<p>{"Hello"}</p>`: a literal in child position is JSX text with braces around it.
+        const parent = node.parent
+        if (!parent || (parent.type !== "JSXElement" && parent.type !== "JSXFragment")) return
+        if (templateHasWord(node.expression)) {
+          return context.report({ node, messageId: "text", data: { text: source.getText(node.expression) } })
         }
+        const text = staticString(node.expression)
+        if (text === null || !hasLetter(text.trim())) return
+        context.report({ node, messageId: "text", data: { text: text.trim() } })
+      },
+      JSXAttribute(node) {
+        const attr = node.name && node.name.type === "JSXIdentifier" ? node.name.name : null
+        if (!attr) return
+        const strict = STRICT_ATTRS.has(attr)
+        if (!strict && !PROSE_ATTRS.has(attr)) return
+        const value = attributeValueNode(node)
+        const template = templateText(value)
+        const text = template ?? attributeText(node)
+        if (text === null) return
+        if (strict ? !hasLetter(text.replaceAll("#", " ")) : !looksLikeProse(text)) return
+        context.report({ node, messageId: "attribute", data: { attr, text: template === null ? text : source.getText(value ?? undefined) } })
+      },
+      Property(node) {
+        const key = keyName(node)
+        if (!key || node.parent.type !== "ObjectExpression") return
+        const template = templateText(node.value)
+        const text = template ?? staticString(node.value)
+        if (text === null) return
+        // a copy key needs prose; any other key needs a whole sentence: { ready: "Your project is ready" } in a hook is copy
+        if (!(COPY_KEYS.has(key) ? looksLikeProse(text) : looksLikeSentence(text))) return
+        context.report({ node, messageId: "property", data: { key, text: template === null ? text : source.getText(node.value) } })
       },
     }
-  },
-})
-
-// Subcodes remain available to catalog validation when this module is imported independently.
-Object.assign(why, {
-  "no-copy-in-call": {
-    code: "FE_COPY_IN_CALL",
-    en: "`<file>` passes literal copy to a toast or a Zod validation message.",
-    fix: "Resolve feedback and validation messages from the next-intl catalogue with t().",
   },
 })
 
@@ -359,15 +315,7 @@ Object.assign(why, {
 export const rules = {
   "no-copy-resolution-below-block": noCopyResolutionBelowBlock,
   "no-hardcoded-copy": noHardcodedCopy,
-  "no-copy-in-call": noCopyInCall,
 } satisfies Rules
 
-/**
- * The level this law asks for, as the plugin's own opinion.
- *
- * `no-hardcoded-copy` is the one a repository with history should expect a large count from, and
- * every report is a real move: the string has to be lifted into a catalogue key and read through
- * `t()`, which is work rather than a deletion. That is the reason there is no `warn` rollout and no
- * pragma - a repository burns the count down before it adopts, it does not live beside it.
- */
+/** Every rule is an error. */
 export const recommended: Recommended = Object.fromEntries(Object.keys(rules).map((name) => [`starci-fe/${name}`, "error" as const]))

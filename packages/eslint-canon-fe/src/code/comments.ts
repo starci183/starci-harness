@@ -1,19 +1,9 @@
 /**
- * The rules that hold `contexts/code/be.md`.
+ * What a file says beside its code, and in which language.
  *
- * Both reach further than their names suggest, and deliberately. An emoji rule that read only JSX
- * would miss the one in a log message, so it walks comments, identifiers, string literals, template
- * chunks and JSX text alike - everywhere prose can hide in a source file.
- *
- * `no-vietnamese-in-source` holds the English-only law: identifiers, string literals, template text, JSX text,
- * comments and test titles carry no Vietnamese letter. In a spec the string literals, templates and regular expressions may, the
- * titles of `describe` and `it` excepted: a spec proves the very sentence a customer reads, and a constant in its place hides what is
- * proven, while a title is written for the reader of the repository (lib/spec-text.ts). There is no exemption marker. Detection is
- * structural on characters (`scripts/lib/language.mjs`, folded to NFC), never a word list.
- *
- * The exceptions that remain are placements, not judgements, and that is on purpose: a locale dictionary
- * IS the other language, and a fixture reproducing a real string has to reproduce it exactly. A
- * judgement-based exception would be argued per file forever. An emoji is refused in a spec's strings as anywhere else.
+ *   - `require-export-jsdoc`: an export opens with a sentence that names its role.
+ *   - `no-non-ascii-source`: source is English, with no emoji. A sentence for a reader stands in `messages/<locale>.json`, and a spec may quote it in a
+ *     string, never in a title (lib/spec-text.ts). A loanword (`naïve`) is no Vietnamese.
  */
 
 import { isContentFile } from "../lib/scope.ts"
@@ -68,8 +58,6 @@ const declaredId = (declaration: Node): Node | null | undefined => {
   return declaration.type === "VariableDeclaration" ? declaration.declarations[0]?.id : undefined
 }
 
-// -- contexts/code/be.md ---------------------------------------------
-
 /** Every export opens with a documentation block. */
 export const requireExportJsdoc = defineRule({
   meta: {
@@ -96,42 +84,21 @@ export const requireExportJsdoc = defineRule({
   },
 })
 
-// -- contexts/code/be.md ----------------------------------------------
-
-/** No Unicode emoji in source: stable product reactions use attributed checked-in SVG artwork. */
-export const noEmojiInSource = defineRule({
+/** Source is English and holds no emoji. */
+export const noNonAsciiSource = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "No emoji in source authoring." },
+    docs: { description: "No emoji and no Vietnamese in source, but for what a spec quotes." },
     schema: [],
     messages: {
-      emoji:
-        "Unicode emoji in source authoring. It renders differently on every platform, sorts unpredictably, breaks a terminal that is not expecting it, and does not mean the same thing in two countries. Generic marks belong to the icon vocabulary; product reactions use the attributed checked-in SVG artwork through the reaction leaf.",
+      emoji: "A Unicode emoji in source: it is drawn differently on every platform. A mark is an icon of the Grammar; a reaction is the checked-in artwork of its leaf.",
+      vietnamese: "A Vietnamese letter in source. Write it in English: a sentence for a reader stands in `messages/<locale>.json` behind `t()`, and a spec may quote it in a string, never in a title.",
     },
   },
   create(context) {
-    if (isContentFile(context)) return {}
+    const isContent = isContentFile(context)
     return proseVisitors(context, (node, text) => {
-      if (hasEmoji(text)) context.report({ node, messageId: "emoji" })
-    })
-  },
-})
-
-// -- contexts/code/be.md ----------------------------------------------
-
-/** Source prose is English: no Vietnamese letter in an identifier, string, comment, JSX text or test title; a spec may quote what a customer reads. */
-export const noVietnameseInSource = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "No Vietnamese in source authoring, but for what a spec quotes." },
-    schema: [],
-    messages: {
-      vietnamese:
-        "A Vietnamese letter in source. Every reader has to be able to read all of the code, its comments and its test titles, and half of a two-language file is unavailable to somebody. Write it in English; product copy lives in the `messages/<locale>.json` catalogue behind `t()`, and a spec may quote it in a string, never in a title; there is no pragma.",
-    },
-  },
-  create(context) {
-    return proseVisitors(context, (node, text) => {
+      if (!isContent && hasEmoji(text)) return context.report({ node, messageId: "emoji" })
       if ((node.type === "Literal" || node.type === "TemplateElement") && isQuotedInSpec(context.filename, node)) return
       if (hasSecondLanguage(text)) context.report({ node, messageId: "vietnamese" })
     })
@@ -141,15 +108,8 @@ export const noVietnameseInSource = defineRule({
 /** The rules this law contributes to the plugin. */
 export const rules = {
   "require-export-jsdoc": requireExportJsdoc,
-  "no-emoji-in-source": noEmojiInSource,
-  "no-vietnamese-in-source": noVietnameseInSource,
+  "no-non-ascii-source": noNonAsciiSource,
 } satisfies Rules
 
-/**
- * The level this law asks for, as the plugin's own opinion.
- *
- * `require-export-jsdoc` is the one a repository adopting this with history should expect a count
- * from - every undocumented export in the tree reports at once. The other two are usually already
- * at zero, because a second language in source is noticed by readers long before a rule arrives.
- */
+/** Every rule is an error. */
 export const recommended: Recommended = Object.fromEntries(Object.keys(rules).map((name) => [`starci-fe/${name}`, "error" as const]))

@@ -1,5 +1,4 @@
 /** Spacing is the Grammar's: an app class string carries no padding, margin, gap or space utility (`fe-spacing-utility`). */
-// proves: FE_SPACING_UTILITY
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, plainTester } from "../../../../eslint-canon-fe/fixtures/tester.ts"

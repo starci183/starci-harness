@@ -2,13 +2,13 @@
 
 Law module: `surface/no-card-lead-description.ts`. Finding code: `FE_NO_CARD_LEAD_DESCRIPTION`.
 
-A card head is its label, a count chip, one fact and one end action. It has no description or subtitle (the `SurfaceCard` type has no such prop). A line that explains the card's data (a legend, a source, a period) is the card `note`; a line that explains a row is that row's subtitle.
+A card head is its label, a count chip, one fact and one end action. It has no description or subtitle. A line that explains the card's data (a legend, a source, a period) is the card `note`; a line that explains a row is that row's subtitle.
 
 Every rule below is an error in `grammarConfig`; none can be switched off or suppressed inline.
 
 ## `starci-grammar/no-card-lead-description`
 
-A Grammar `Text` with `tone="muted"` written immediately before a Grammar `SurfaceCard` in the same children list (message `lead`). A muted `Text` anywhere else, a native `<p>` and any other tone are not read.
+A Grammar `Text` with `tone="muted"` written immediately before a Grammar `SurfaceCard` in the same children list (message `lead`), and a `description` on a labelled `SurfaceCard` that is no tile (message `labelled`). A muted `Text` anywhere else, a native `<p>` and any other tone are not read.
 
 **Invalid**
 

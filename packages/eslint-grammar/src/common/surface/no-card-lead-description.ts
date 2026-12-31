@@ -1,7 +1,7 @@
 import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../../shared/scope.ts"
-import { elementNameOf, grammarName, renderedChildren, stringProp } from "../../lib/grammar-jsx.ts"
+import { attributeOf, elementNameOf, grammarName, renderedChildren, stringProp } from "../../lib/grammar-jsx.ts"
 import { defineFamilyRules, defineRule } from "../../lib/rule-contract.ts"
 import type { Context, Node } from "../../lib/types.ts"
 import { leavesFragments } from "../../lib/leaves-fragments.ts"
@@ -11,7 +11,8 @@ import { leavesFragments } from "../../lib/leaves-fragments.ts"
  * words that explain a card's data go in the card's `note` (a legend, a source, a period); the words that explain a row are that row's own subtitle (a `ListRow` subtitle of a
  * `Section kind="list"`, or an option `description` of a `RadioGroup`). A free-standing muted line placed directly above a card (the title + description + card pattern) is the same description drawn by hand.
  *
- * WHAT IT READS. In product source, a Grammar `Text` with `tone="muted"` that is the sibling written IMMEDIATELY BEFORE a Grammar `SurfaceCard` in the same children list.
+ * WHAT IT READS. In product source, a Grammar `Text` with `tone="muted"` that is the sibling written IMMEDIATELY BEFORE a Grammar `SurfaceCard` in the same children list, and a
+ * `description` on a `SurfaceCard` (not a tile) that has a `label`.
  *
  * WHAT IT LEAVES ALONE. A muted `Text` anywhere else (inside a card, between two cards, below a card), a native `<p>`, and any `Text` with another tone: no static signal tells
  * those apart from a legend or a body line, so the rule stays on the one pattern that is certain.
@@ -33,6 +34,7 @@ export const noCardLeadDescription: Rule.RuleModule = defineRule({
     schema: [],
     messages: {
       lead: "A muted `Text` stands directly above a `SurfaceCard` as its description. A card has no description: put the line in the row subtitle (a `ListRow` subtitle of a `Section kind=\"list\"`, or an option `description` of a `RadioGroup`) or, if it explains the card's data (a legend, a source, a period), in the card `note`.",
+      labelled: "A labelled `SurfaceCard` with a `description`: a card's label has no line under it. Put the line under the card as its `note`.",
     },
   },
   create(context) {
@@ -46,6 +48,11 @@ export const noCardLeadDescription: Rule.RuleModule = defineRule({
       })
     }
     return {
+      JSXOpeningElement(opening: TSESTree.JSXOpeningElement) {
+        const description = attributeOf(opening, "description")
+        if (description === undefined || attributeOf(opening, "label") === undefined || grammarName(context, opening) !== "SurfaceCard" || stringProp(opening, "kind") === "tile") return
+        context.report({ node: description as never, messageId: "labelled" })
+      },
       JSXElement(node: TSESTree.JSXElement) { check(node.children) },
       JSXFragment(node: TSESTree.JSXFragment) { check(node.children) },
     }

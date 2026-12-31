@@ -24,11 +24,6 @@ export const why = {
     en: "`<file>` lets a background refresh (isValidating) drive a loading flag or a status.",
     fix: "Drive the skeleton from isLoading alone; a refresh keeps the content on screen.",
   },
-  "no-placeholder-object": {
-    code: "FE_PLACEHOLDER_OBJECT",
-    en: "`<file>` holds a placeholder object that is the ready data with its lists emptied.",
-    fix: "Delete the placeholder; pass a loading flag and let the Grammar component derive the skeleton from the structure it draws.",
-  },
   "renderer-presentation-only": {
     code: "FE_RENDERER_LOGIC",
     en: "`<file>` is a client renderer of a root package that holds `<what>`.",
@@ -78,11 +73,6 @@ export const why = {
     code: "FE_TYPE_ESCAPE",
     en: "`<file>` writes an inline object type instead of a named type.",
     fix: "Move the object shape into a named `interface` or top-level `type` alias and reference that name.",
-  },
-  "no-inline-literal-prop-in-list": {
-    code: "FE_LIST_KEY",
-    en: "A component in a `.map` in `<file>` receives an object or array literal as a prop: every row gets a new value every render, so memo never hits.",
-    fix: "Hoist the constant outside the component or build it once before `.map`.",
   },
   "no-null-suspense-fallback": {
     code: "FE_SUSPENSE_NULL_FALLBACK",

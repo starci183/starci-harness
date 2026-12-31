@@ -10,12 +10,8 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, fixtureHfs, WEB_FE_DECLARATION, plainTester } from "../../fixtures/tester.ts"
-import { noCopyInCall, noCopyResolutionBelowBlock, noHardcodedCopy, rules } from "./translation.ts"
+import { noCopyResolutionBelowBlock, noHardcodedCopy, rules } from "./translation.ts"
 
-// proves: FE_COPY_IN_CALL
-// proves: FE_COPY_IN_CALL
-// proves: FE_NO_ALERT
-// proves: FE_NO_ALERT
 
 const tester = plainTester()
 
@@ -130,8 +126,8 @@ test("contexts/code/fe.md: no literal copy at any tier, in any language, and no 
 const settings = { starci: { hfs: fixtureHfs(WEB_FE_DECLARATION) } }
 const form = (code: string) => ({ filename: at("apps/web/src/hooks/rhf/useProfileForm.ts"), settings, code })
 
-test(`\`fe-copy-in-call\` FE_COPY_IN_CALL: validation and toast messages use catalogue copy`, () => {
-  assert.doesNotThrow(() => tester.run("no-copy-in-call", noCopyInCall, {
+test("no-hardcoded-copy: validation and toast messages use catalogue copy", () => {
+  assert.doesNotThrow(() => tester.run("no-hardcoded-copy", noHardcodedCopy, {
     valid: [
       form('z.string().email(t("profile.emailInvalid"))'),
       form('toast.success(t("profile.saved"))'),
@@ -145,16 +141,16 @@ test(`\`fe-copy-in-call\` FE_COPY_IN_CALL: validation and toast messages use cat
       form('toast.success(`${count}`)'),
     ],
     invalid: [
-      { ...form('z.string().email("literal")'), errors: [{ messageId: "copy" }] },
-      { ...form('toast.success("literal")'), errors: [{ messageId: "copy" }] },
-      { ...form('toast.error("Save failed")'), errors: [{ messageId: "copy" }] },
-      { ...form('toast("Saved successfully")'), errors: [{ messageId: "copy" }] },
-      { ...form('z.string().min(2, "Too short")'), errors: [{ messageId: "copy" }] },
-      { ...form('z.string().regex(/^[a-z]+$/, "Letters only")'), errors: [{ messageId: "copy" }] },
-      { ...form('toast["success"](`Saved ${count} items`)'), errors: [{ messageId: "copy" }] },
-      { ...form('import { z as schema } from "zod"; schema.string().email("Email is invalid")'), errors: [{ messageId: "copy" }] },
-      { ...form('import { toast as notify } from "@/modules/toast"; notify.success("Profile saved")'), errors: [{ messageId: "copy" }] },
-      { ...form('import * as schema from "zod"; schema.z.string().email(`Email is invalid`)'), errors: [{ messageId: "copy" }] },
+      { ...form('z.string().email("literal")'), errors: [{ messageId: "call" }] },
+      { ...form('toast.success("literal")'), errors: [{ messageId: "call" }] },
+      { ...form('toast.error("Save failed")'), errors: [{ messageId: "call" }] },
+      { ...form('toast("Saved successfully")'), errors: [{ messageId: "call" }] },
+      { ...form('z.string().min(2, "Too short")'), errors: [{ messageId: "call" }] },
+      { ...form('z.string().regex(/^[a-z]+$/, "Letters only")'), errors: [{ messageId: "call" }] },
+      { ...form('toast["success"](`Saved ${count} items`)'), errors: [{ messageId: "call" }] },
+      { ...form('import { z as schema } from "zod"; schema.string().email("Email is invalid")'), errors: [{ messageId: "call" }] },
+      { ...form('import { toast as notify } from "@/modules/toast"; notify.success("Profile saved")'), errors: [{ messageId: "call" }] },
+      { ...form('import * as schema from "zod"; schema.z.string().email(`Email is invalid`)'), errors: [{ messageId: "call" }] },
     ],
   }))
 })

@@ -1,41 +1,35 @@
-/** Universal closed-token discipline, independent of a Grammar scale. */
-import { classTextVisitors } from "../../shared/class-text.ts"
-import { defineRule } from "../../shared/rule.ts"
+/**
+ * `no-arbitrary-value`: a size in a class is a whole step of the scale (`w-40`). The other right ways, a length in brackets (`w-[173px]`) and half a step
+ * (`h-2.5`), are not ours: they match nothing else on any screen and do not move when the scale moves.
+ *
+ * WHAT IT LETS THROUGH: a gap, a padding and a margin, which `no-spacing-utility` refuses whole, and a class string the reader cannot follow.
+ */
 import type { Rule as EslintRule } from "eslint"
+import { defineFamilyRules } from "../../lib/rule-contract.ts"
+import { classTextVisitors } from "../../shared/class-text.ts"
 import { eslintRules } from "../../shared/eslint-boundary.ts"
 import { exemptFragmentRules } from "../../shared/fragment.ts"
-import { defineFamilyRules } from "../../lib/rule-contract.ts"
+import { defineRule } from "../../shared/rule.ts"
 
-/** A bracketed length: a value chosen once, for one screen, findable by nobody. */
-const ARBITRARY_LENGTH =
-  /\b(?:gap|gap-x|gap-y|p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|space-x|space-y|size|w|h|min-w|min-h|max-w|max-h)-\[[^\]]+\]/
+const OFF_THE_SCALE = /\b(?:(?:size|w|h|min-w|min-h|max-w|max-h)-(?:\[[^\]]+\]|\d+\.\d+)|(?:inset|inset-x|inset-y|top|bottom|left|right|start|end)-\d+\.\d+)/
 
-/** A raw colour, which escapes the semantic palette even when it matches it today. */
-const RAW_COLOUR = /\b(?:text|bg|border|ring|from|to|via|fill|stroke|shadow|decoration)-\[#[0-9a-fA-F]/
-
-/** An arbitrary value escapes the system, whatever it happens to evaluate to. */
+/** A size is a whole step of the scale. */
 export const noArbitraryValue = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "Bracketed lengths and raw colours escape the closed vocabulary." },
+    docs: { description: "A size class is a whole step of the scale: no bracketed length and no half step." },
     schema: [],
     messages: {
-      length:
-        "`{{cls}}` is a value chosen once, for one screen. Even where it happens to equal a rung, nobody searching the scale can find it and it does not move when the scale moves. Use a member of the vocabulary, or add one deliberately.",
-      colour:
-        "`{{cls}}` is a raw colour, outside the semantic palette. A colour named for what it MEANS follows the theme; one named for what it is stays the same in a theme where it is wrong.",
+      length: "`{{cls}}` is off the scale: it matches nothing else on any screen and does not move when the scale moves. Use the nearest whole step, or the size prop of the Grammar component.",
     },
   },
   create(context) {
     return classTextVisitors(context, (node, text) => {
-      if (!text) return
-      const length = text.match(ARBITRARY_LENGTH)
-      if (length) context.report({ node, messageId: "length", data: { cls: length[0] } })
-      const colour = text.match(RAW_COLOUR)
-      if (colour) context.report({ node, messageId: "colour", data: { cls: colour[0] } })
+      const length = OFF_THE_SCALE.exec(text ?? "")
+      if (length !== null) context.report({ node, messageId: "length", data: { cls: length[0] } })
     })
   },
 })
 
-/** Rules of universal token discipline. */
+/** The rules of this file, by name. */
 export const rules: Readonly<Record<string, EslintRule.RuleModule>> = defineFamilyRules(eslintRules(exemptFragmentRules({ "no-arbitrary-value": noArbitraryValue })), "contexts/code/fe.md")

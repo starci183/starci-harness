@@ -1,89 +1,74 @@
-/**
- * Twin tests for the raw brand value rule (HFS `fe-style-token-only`, TypeScript half).
- *
- *   node --test src/ui/brand-values.spec.ts
- *
- * The cases that earn their place are the near misses: a fragment link that reads like a hex colour,
- * a component's `color="primary"` prop that reads like a paint, and a `data:` URI full of `#` and `px`.
- */
-// proves: FE_STYLE_TOKEN_ONLY
-import assert from "node:assert/strict"
+/** A look comes from the Grammar. The cases that earn their place are the near misses: a fragment link that reads like a hex, a tone word, a `data:` URI. */
 import test from "node:test"
-import { at, fixtureHfs, plainTester } from "../../../../eslint-canon-fe/fixtures/tester.ts"
-import { noRawBrandValue, rules } from "./brand-values.ts"
-
-const tester = plainTester()
+import { at, plainTester } from "../../../../eslint-canon-fe/fixtures/tester.ts"
+import { rules } from "./brand-values.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Feed/index.tsx")
+const GRAMMAR = 'import { Fragment } from "@starci/grammar/core"\n'
+const rule = rules["no-raw-brand-value"]!
+const valid = (code: string) => ({ filename: BLOCK, code })
+const refused = (code: string, ...ids: readonly string[]) => ({ filename: BLOCK, code, errors: ids.map((messageId) => ({ messageId })) })
 
-test("every rule this law declares is a rule", () => {
-  for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
-})
-
-test("contexts/ui/screen.md: no raw colour, hex or px value outside brand.css", () => {
-  assert.doesNotThrow(() => {
-  tester.run("no-raw-brand-value", noRawBrandValue, {
+test("no-raw-brand-value: a colour, a palette class and a pixel length", () => {
+  plainTester().run("no-raw-brand-value", rule, {
     valid: [
-      { filename: BLOCK, code: "const E = () => <div className=\"bg-surface text-foreground p-4\" />" },
-      // a fragment link and ids are not colours
-      { filename: BLOCK, code: "const E = () => <a href=\"#fee\">skip</a>" },
-      { filename: BLOCK, code: "const E = () => <label htmlFor=\"#abc\" id=\"#def\" />" },
-      // a component variant is a name, not a paint
-      { filename: BLOCK, code: "const E = () => <Chip color=\"primary\" />" },
-      { filename: BLOCK, code: "const o = { color: \"primary\" }" },
-      // tokens and keywords
-      { filename: BLOCK, code: "const E = () => <div style={{ color: \"var(--foreground)\", background: \"transparent\" }} />" },
-      { filename: BLOCK, code: "const E = () => <svg><path fill=\"currentColor\" stroke=\"none\" /></svg>" },
-      { filename: BLOCK, code: "const E = () => <div style={{ width: 0, opacity: 0.5, flex: 1 }} />" },
-      // a data URI is opaque payload
-      { filename: BLOCK, code: "const u = \"data:image/svg+xml,%3Csvg width='12px' fill='#fff'/%3E\"" },
-      // an id that only looks like a number with a unit
-      { filename: BLOCK, code: "const s = \"step2px\"" },
-      // Tailwind arbitrary px belongs to no-arbitrary-value
-      { filename: BLOCK, code: "const c = \"w-[12px]\"" },
-      // a token reference in an arbitrary value, and a word that only starts like a colour
-      { filename: BLOCK, code: "const c = \"bg-[var(--accent)] text-[length:var(--x)] bg-redwood\"" },
+      valid('const E = () => <div className="bg-surface text-foreground p-4" />'),
+      valid('const E = () => <a href="#fee">skip</a>'),
+      valid('const E = () => <label htmlFor="#abc" id="#def" />'),
+      valid('const E = () => <Chip color="primary" tone="red" />'),
+      valid('const E = () => <svg><path fill="currentColor" stroke="none" /></svg>'),
+      valid('const u = "data:image/svg+xml,%3Csvg width=\'12px\' fill=\'#fff\'/%3E"'),
+      valid('const u = "https://example.test/a#fff"'),
+      valid('import a from "./a#fff"\nexport { b } from "./b#fff"'),
+      valid('const s = "step2px"'),
+      // the brackets of a size class belong to no-arbitrary-value
+      valid('const c = "w-[12px]"'),
+      valid('const c = "bg-[var(--accent)] text-[length:var(--x)] bg-redwood"'),
     ],
     invalid: [
-      { filename: at("packages/app-ui/src/leaves/Badge/index.tsx"), code: "const c = \"#ff0000\"", errors: [{ messageId: "color" }] },
-      // a folder named fixtures inside a component owner is authoring, not content
-      { filename: at("apps/web/src/components/blocks/Feed/fixtures/copy.ts"), code: "const c = \"#ff0000\"", errors: [{ messageId: "color" }] },
-      { filename: BLOCK, code: "const c = \"#ff0000\"", errors: [{ messageId: "color" }] },
-      { filename: BLOCK, code: "const c = \"#f00\"", errors: [{ messageId: "color" }] },
-      { filename: BLOCK, code: "const c = \"#ff000080\"", errors: [{ messageId: "color" }] },
-      { filename: BLOCK, code: "const E = () => <div style={{ color: \"#fff\" }} />", errors: [{ messageId: "color" }] },
-      { filename: BLOCK, code: "const c = \"rgba(0, 0, 0, 0.5)\"", errors: [{ messageId: "color" }] },
-      { filename: BLOCK, code: "const c = \"oklch(0.7 0.1 200)\"", errors: [{ messageId: "color" }] },
-      { filename: BLOCK, code: "const c = \"bg-[#fff]\"", errors: [{ messageId: "color" }] },
-      // contexts/ui/screen.md (one brand source): a named colour or a default-palette class in a class string is a colour outside the brand file
-      { filename: BLOCK, code: "const c = \"bg-[red] p-4\"", errors: [{ messageId: "arbitrary" }] },
-      { filename: BLOCK, code: "const c = \"text-[color:navy]\"", errors: [{ messageId: "arbitrary" }] },
-      { filename: BLOCK, code: "const c = \"hover:bg-red-500\"", errors: [{ messageId: "palette" }] },
-      { filename: BLOCK, code: "const c = `border-slate-200 p-4`", errors: [{ messageId: "palette" }] },
-      { filename: BLOCK, code: "const c = `1px solid #ccc`", errors: [{ messageId: "color" }] },
-      { filename: BLOCK, code: "const w = \"12px\"", errors: [{ messageId: "length" }] },
-      { filename: BLOCK, code: "const w = \"margin 0 -4.5px\"", errors: [{ messageId: "length" }] },
-      { filename: BLOCK, code: "const E = () => <div style={{ width: 12 }} />", errors: [{ messageId: "length" }] },
-      { filename: BLOCK, code: "const E = () => <div style={{ padding: 8, fontSize: 14 }} />", errors: [{ messageId: "length" }, { messageId: "length" }] },
-      { filename: BLOCK, code: "const E = () => <div style={{ color: \"red\" }} />", errors: [{ messageId: "named" }] },
-      { filename: BLOCK, code: "const E = () => <svg><path fill=\"red\" /></svg>", errors: [{ messageId: "named" }] },
-      { filename: BLOCK, code: "const E = () => <svg><path fill=\"#123456\" /></svg>", errors: [{ messageId: "color" }] },
+      { filename: at("packages/app-ui/src/leaves/Badge/index.tsx"), code: 'const c = "#ff0000"', errors: [{ messageId: "color" }] },
+      { filename: at("apps/web/src/components/blocks/Feed/fixtures/copy.ts"), code: 'const c = "#ff0000"', errors: [{ messageId: "color" }] },
+      ...['"#f00"', '"#ff000080"', '"rgba(0, 0, 0, 0.5)"', '"oklch(0.7 0.1 200)"', '"bg-[#fff]"', '"bg-[red] p-4"', '"text-[color:navy]"', '"hover:bg-red-500"', "`border-slate-200 p-4`", "`1px solid #ccc`"]
+        .map((text) => refused(`const c = ${text}`, "color")),
+      refused('const w = "12px"', "length"),
+      refused('const w = "margin 0 -4.5px"', "length"),
+      refused('const E = () => <svg><path fill="red" /></svg>', "color"),
+      refused('const E = () => <svg><path fill={"#123456"} /></svg>', "color"),
     ],
-  })
-
   })
 })
 
-test(`FE_STYLE_TOKEN_ONLY: accepts token references and refuses raw brand values`, () => {
-  const hfs = fixtureHfs(undefined)
-  const settings = { starci: { hfs } }
-  tester.run("no-raw-brand-value", noRawBrandValue, {
+test("no-raw-brand-value: a style, on an element or on a DOM node", () => {
+  plainTester().run("no-raw-brand-value", rule, {
     valid: [
-      { filename: BLOCK, settings, code: 'const Feed = () => <div className="p-4" style={{ color: "var(--foreground)" }} />' },
+      valid("element.dataset.state = value"),
+      valid('element.setAttribute("data-state", value)'),
+      valid("const look = Object.assign({}, style)"),
+      valid('map.setProperty("name", value)'),
+      valid("const E = (p) => <Chart {...p} />"),
     ],
     invalid: [
-      { filename: BLOCK, settings, code: 'const Feed = () => <div style={{ color: "#fff" }} />', errors: [{ messageId: "color" }] },
-      { filename: BLOCK, settings, code: 'const Feed = () => <div style={{ padding: 12 }} />', errors: [{ messageId: "length" }] },
+      refused("const E = () => <div style={{ width: 0 }} />", "style"),
+      refused("const E = () => <Card style={look} />", "style"),
+      refused("const E = () => <Card {...{ style: look }} />", "style"),
+      refused("element.style.width = value", "domStyle"),
+      refused("ref.current!.style.width = value", "domStyle"),
+      refused('element.style.setProperty("--x", value)', "domStyle"),
+      refused('element.style.removeProperty("--x")', "domStyle"),
+      refused('element.setAttribute("style", value)', "domStyle"),
+      refused("Object.assign(element.style, look)", "domStyle"),
+    ],
+  })
+})
+
+test("no-raw-brand-value: a Fragment region keeps its own classes and lengths, and no style and no hex", () => {
+  const region = (inside: string) => `${GRAMMAR}export const A = () => <Fragment reason="own: seat map">${inside}</Fragment>`
+  plainTester().run("no-raw-brand-value", rule, {
+    valid: [valid(region('<i className="bg-red-500" title="12px" />')), valid(region('<svg><path stroke="red" /></svg>'))],
+    invalid: [
+      refused(region("<i style={{ width: 0 }} />"), "style"),
+      refused(region('<svg><path stroke="#123456" /></svg>'), "color"),
+      refused(`${GRAMMAR}export const A = () => <><i title="12px" /><Fragment reason="own: seat map"><i title="12px" /></Fragment></>`, "length"),
     ],
   })
 })

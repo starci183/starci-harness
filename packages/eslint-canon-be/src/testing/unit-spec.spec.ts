@@ -1,5 +1,3 @@
-// proves: BE_SPEC_FORM_ALL_ROLES
-// proves: BE_SPEC_FORM_ALL_ROLES
 /**
  * Twin tests for the unit-spec form rules (`be-spec-quality` `BE_SPEC_QUALITY`, `be-spec-form-all-roles` `BE_SPEC_FORM_ALL_ROLES`).
  *

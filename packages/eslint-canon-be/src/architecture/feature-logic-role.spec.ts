@@ -3,7 +3,6 @@
  *
  *   node --test src/architecture/feature-logic-role.spec.ts
  */
-// proves: HFS_FEATURE_LOGIC_ROLE
 import assert from "node:assert/strict"
 import test from "node:test"
 import { BE_DECLARATION, PLAIN_ROOT, at, ruleTester } from "../../fixtures/tester.ts"

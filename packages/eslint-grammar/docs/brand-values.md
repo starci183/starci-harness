@@ -1,32 +1,20 @@
-# No raw brand values in TypeScript
+# No raw brand value
 
-Law module: `brand-values.mjs`. Catalogue: `fe-style-token-only` FE_STYLE_TOKEN_ONLY (TypeScript half; CSS belongs to @starci/stylelint-canon).
-
-Colour values exist only in `modules/brand/brand.css`, on the tokens the grammar declares, with a light and a dark value. A hex, a colour function, a named paint colour or a pixel length in TypeScript skips the token scale.
-
-A Tailwind arbitrary colour (`bg-[red]`, `text-[color:navy]`; `bg-[#fff]` is a hex) and a default-palette class (`bg-red-500`) are refused too: the brand file is the one source of colour for the site, the app and the canvas (HFS `fe-brand-not-one`).
-
-Every rule below is an error in `starciFeConfig`; none can be switched off or suppressed inline.
+Law module: `surface/brand-values.ts`. Finding code: `FE_STYLE_TOKEN_ONLY` (the TypeScript half; CSS belongs to `@starci/stylelint-canon`).
 
 ## `starci-grammar/no-raw-brand-value`
 
-No hex, colour function, named paint colour or px length in TypeScript; tokens only.
+A look comes from the Grammar, as a prop, a token class or a token. A colour value stands in `modules/brand/brand.css` alone, with a light and a dark value.
 
-**Invalid** (`src/components/blocks/Feed/index.tsx`)
+| Refused | Inside a `<Fragment>` |
+| --- | --- |
+| the `style` attribute, also in a spread object, and a style written on a DOM node | refused |
+| a hex (`#fff`, `bg-[#fff]`) and a colour function (`rgba(...)`, `oklch(...)`) | refused |
+| a palette class (`bg-red-500`), a colour by name in a class or an SVG paint attribute, a pixel length | the region's own |
 
-```ts
-const c = "#ff0000"
-<div style={{ width: 12 }} />
-```
+A region takes its look from its `*.fragment.css`, moved by `data-*` attributes.
 
-**Valid** (`src/components/blocks/Feed/index.tsx`)
-
-```ts
+```tsx
+<div className="bg-red-500" style={{ width: 12 }} />   // refused
 <div className="bg-surface p-4" />
 ```
-
-**Finding code:** `FE_STYLE_TOKEN_ONLY`
-
-**Why:** `<file>` uses a raw colour/length value (`<what>`). Colours and spacing come only from grammar tokens; brand colours live only in `brand.css`.
-
-**Fix:** Use a grammar token class or variable; colour values are declared only in `modules/brand/brand.css`.

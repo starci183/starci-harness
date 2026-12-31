@@ -1,4 +1,3 @@
-// proves: HFS_FUNCTION_BUDGET
 import assert from "node:assert/strict"
 import test from "node:test"
 import { Linter, RuleTester } from "eslint"

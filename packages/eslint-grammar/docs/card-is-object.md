@@ -21,7 +21,9 @@ A Grammar `SurfaceCard` of the body kind (no `kind`, or `kind="body"`) whose ONL
 | `Markdown` | `<Section title ...><Markdown .../></Section>` |
 | `BarChart`, `LineChart`, `Sparkline`, `ProportionBar`, `MermaidDiagram` | `<Section title ...><BarChart .../></Section>` |
 
-Not flagged: a card with `measure="formCompact"` (the sign-in form with no page around it), on the public site a card whose one content is a `Form` that sends (case-2 below), a `kind="tile"` card, a body card with more than one content (an object's name or facts beside a control is an object), a card with a JSX spread, a `kind` that is not a literal, a non-Grammar `SurfaceCard`, and non-product source. `Meter`, `Progress`, `Timeline` and `ListBox` are not in the table. There is no autofix: the card's `label` becomes the `Section` title, which the author reads.
+A card of any kind but `tile` whose body holds MORE than one collection, form or chart, at any depth, is refused too (message `many`): each further one stands flat in its own `Section`.
+
+Not flagged: a card with `measure="formCompact"` (the sign-in form with no page around it), on the public site a card whose one content is a `Form` that sends (case-2 below), a `kind="tile"` card, a body card whose one collection stands beside the object's name or a control, a card with a JSX spread, a `kind` that is not a literal, a non-Grammar `SurfaceCard`, and non-product source. `Meter`, `Progress`, `Timeline` and `ListBox` are not in the table. There is no autofix: the card's `label` becomes the `Section` title, which the author reads.
 
 **Invalid**
 

@@ -1,19 +1,4 @@
-/**
- * Twin tests for the served-locale rules.
- *
- *   node --test src/i18n/served-locale.spec.ts
- *
- * The case that decides whether the first rule is honest is the EXEMPTION: a file that mentions
- * links but builds no terminal one must not be reported, because there is nothing there to attach a
- * locale to. A rule that fires on every file in a clients folder would be satisfied by scattering
- * the locale link through helpers, which is the opposite of what the law asks for.
- *
- * The second rule's honest case is the locale link ITSELF. A rule refusing `Accept-Language` everywhere
- * would refuse the one file that has to write it, and there would be no correct way to satisfy the
- * pair at once.
- */
-// proves: FE_TRANSPORT_OWNER
-// proves: FE_TRANSPORT_OWNER
+/** The locale header stands in one link, and every chain that reaches the network attaches it. */
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, fixtureHfs, WEB_FE_DECLARATION, plainTester } from "../../fixtures/tester.ts"
@@ -46,7 +31,7 @@ test("the header this law is about is the one the server reads", () => {
   assert.equal(LOCALE_HEADER, "Accept-Language")
 })
 
-tester.run("api-client-attaches-the-locale", named(rules, "api-client-attaches-the-locale"), {
+tester.run("locale-header-belongs-to-the-link", named(rules, "locale-header-belongs-to-the-link"), {
   valid: [
     {
       // The chain the law asks for: the locale attached beside the auth link, unconditionally.

@@ -37,10 +37,10 @@ way to write it. The list of the rules is `Object.keys(rules)`.
 | `common/{control,layout,surface,type,row,art,boundary}/` | the rules of every family, by subject |
 | `core/`, `offset-pop/` | what one family adds; empty today |
 | `shared/` | the readers `@starci/eslint-canon-fe` imports too, exported as `./lib/*` |
-| `lib/` | what the rules of this package share, and the Fragment inventory |
+| `lib/` | what the rules of this package share |
 | `families.ts` | the names each family owns, exported as `./families` |
 
 ## Fragment
 
 `<Fragment reason="...">` of `@starci/grammar` is the one region where an app writes any markup: no rule reports in it, but those that judge the region itself
-(`docs/fragment.md`). `node node_modules/@starci/eslint-grammar/dist/lib/fragment-inventory-cli.js [root] [--json]` lists every use.
+(`docs/fragment.md`).

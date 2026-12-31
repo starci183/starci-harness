@@ -17,7 +17,7 @@
 
 import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
-import { propertyKeyText, resolveLocal } from "../../lib/app-shell.ts"
+import { propertyKeyText, resolveLocal } from "../../lib/static-value.ts"
 import { stringOf } from "../../shared/ast.ts"
 import { isProductSource } from "../../shared/scope.ts"
 import { defineFamilyRules, defineRule } from "../../lib/rule-contract.ts"

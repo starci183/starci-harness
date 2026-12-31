@@ -6,9 +6,6 @@
  * The fixture app `api` (kind api) holds `api.env.ts`, `api.options.ts`, `app.module.ts`, `main.ts` and the groups of `compose/`.
  */
 import test from "node:test"
-// proves: BE_COMPOSITION_UNTYPED
-// proves: BE_APP_ENV_REQUIRED BE_APP_MODULE_LIST_INLINE
-// proves: BE_APP_BUSINESS_ROLE
 import assert from "node:assert/strict"
 import { at, plainTester } from "../../fixtures/tester.ts"
 import { appFileBudget, rules } from "./app-composition.ts"

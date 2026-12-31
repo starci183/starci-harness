@@ -2,6 +2,12 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## Unreleased
+
+- Added: `use-intl-formatter` and `browser-global-owner`. App follow-up: `starci app check --gate lint` names what is written another way.
+- Joined: `no-emoji-in-source` and `no-vietnamese-in-source` are `no-non-ascii-source`; `no-copy-in-call` is in `no-hardcoded-copy`; `api-client-attaches-the-locale` in `locale-header-belongs-to-the-link`; `no-resting-branch-at-call-site` and `no-placeholder-object` in `no-placeholder-prop`; `no-data-status-prop` and `starci-grammar/slot-status-through-slotview` in `region-reads-through-slot`; `no-inline-parameter-type` in `no-inline-object-type`.
+- Removed: `no-inline-literal-prop-in-list`.
+
 ## 9.23.0 - 2027-01-01
 
 - Changed: the canon judges front-end code as the back-end canon does, one file at a time and without types. Elements, classes, tokens and looks are judged by `@starci/eslint-grammar`.

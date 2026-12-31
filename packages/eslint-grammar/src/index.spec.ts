@@ -57,7 +57,7 @@ test("every law's rules are registered under its file name, owned once, at error
 })
 
 /** The rules that judge the region itself (the element, the sheet it loads, what is built inside it), so they read its code. */
-const JUDGE_THE_REGION = ["brand-theme-props", "fragment-css-import", "fragment-has-reason", "fragment-reason-form", "no-app-inline-style", "no-grammar-internals", "no-hand-built-lookalike"]
+const JUDGE_THE_REGION = ["fragment-css-import", "fragment-reason-form", "no-grammar-internals", "no-hand-built-lookalike", "no-raw-brand-value"]
 
 test("every published rule leaves a Fragment region alone, except those that judge the region itself", () => {
   const judging = Object.entries(rules).filter(([, rule]) => !isLeavingFragments(rule)).map(([name]) => name)

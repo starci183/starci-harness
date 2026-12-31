@@ -1,5 +1,3 @@
-// proves: BE_AMBIENT_ID
-// proves: BE_AMBIENT_ID
 /**
  * Tests for `no-ambient-id` (`be-ambient-id` BE_AMBIENT_ID).
  *

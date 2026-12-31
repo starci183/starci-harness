@@ -1,69 +1,19 @@
 import type { Rule } from "eslint"
-import type { TSESTree } from "@typescript-eslint/types"
 import { isGrammarFragment } from "../../shared/fragment.ts"
 import { globalReferences, isProductSource } from "../../shared/scope.ts"
 import { defineFamilyRules, defineRule } from "../../lib/rule-contract.ts"
 import type { Node } from "../../lib/types.ts"
-import { leavesFragments } from "../../lib/leaves-fragments.ts"
 /**
- * The Fragment law: `<Fragment reason="...">` is the one sanctioned place where anything goes (any markup, any class name, any
- * library) because no Grammar component fits, so it always says why. `reason` is a non-empty string literal such as
- * `"workflow graph editor"`, and it serves the lint and the inventory (a Fragment renders no element, so there is nothing to stamp).
- *
- * WHAT IT READS. A Grammar `Fragment` element (`Fragment`, its import alias such as `GrammarFragment`, or `<ns>.Fragment`; never React's Fragment or `<>`) whose `reason` attribute is missing, is not a string literal (a literal, or an
- * expression container holding a string literal or a template without substitutions), or is blank. An element with a spread
- * attribute is not judged (the spread may carry the reason).
- *
- * THE OTHER HALF. Every other rule of this plugin leaves a Fragment subtree alone (`leavesFragments` of `lib/leaves-fragments.ts`, which each law module publishes through: nothing inside is
- * reported, nor an import whose every use is inside). The rules that judge the `<Fragment>` element itself (`fragment-has-reason`) or the stylesheet a
- * region loads (`fragment-css-import`) are not wrapped. The inventory of every use is `lib/fragment-inventory.ts`, a report and never an error.
- *
- * ALL FRAGMENT LAW LIVES HERE (Common owns it, so it holds in every grammar): the reason and who may import a `*.fragment.css` sheet (`fragment-css-import`). The region detection they share (`isGrammarFragment`,
- * `fragmentContext`, the same-file helper and constant exemption) is `shared/fragment.ts` (`@starci/eslint-grammar/lib/fragment.mjs`): Common is
- * the base, and the canon imports it for its own laws that leave a region alone.
- *
- * WHERE IT APPLIES. Product source (`isProductSource`).
+ * `fragment-css-import`: the stylesheet of a region, `<name>.fragment.css`, is loaded by the module that renders the `<Fragment>`, or, for the one sheet
+ * beside `globals.css`, by the root layout. The other right way, a stylesheet beside any component, is not ours: outside a region the look is the Grammar's.
+ * What the sheet may hold is stylelint's to say (`starci/fragment-scope`).
  */
-
-/** The statically known text of an attribute value; null when it is computed. */
-const literalText = (value: TSESTree.JSXAttribute["value"]): string | null => {
-  if (value === null) return null
-  const node = value.type === "JSXExpressionContainer" ? value.expression : value
-  if (node.type === "Literal") return typeof node.value === "string" ? node.value : null
-  if (node.type === "TemplateLiteral" && node.expressions.length === 0) return node.quasis[0]?.value.cooked ?? ""
-  return null
-}
-
-/** A Fragment region always says why no Grammar component fits. */
-export const fragmentHasReason: Rule.RuleModule = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "A Fragment region names its reason, a non-empty string literal saying why no Grammar component fits." },
-    schema: [],
-    messages: {
-      reason:
-        "`<Fragment>` needs `reason=\"...\"`, a non-empty string saying why no Grammar component fits (for example \"workflow graph editor\"). Fragment is a last resort and the reason is the audit trail: name it, or compose a Grammar component instead.",
-    },
-  },
-  create(context) {
-    if (!isProductSource(context)) return {}
-    return {
-      JSXOpeningElement(node) {
-        if (node.parent.type !== "JSXElement" || !isGrammarFragment(context, node.parent)) return
-        if (node.attributes.some((entry) => entry.type === "JSXSpreadAttribute")) return
-        const reason = node.attributes.find((entry): entry is TSESTree.JSXAttribute => entry.type === "JSXAttribute" && entry.name.type === "JSXIdentifier" && entry.name.name === "reason")
-        const text = reason === undefined ? null : literalText(reason.value)
-        if (text === null || text.trim() === "") context.report({ node, messageId: "reason" })
-      },
-    }
-  },
-})
 
 /** The query or hash a bundler import may carry after a stylesheet path. */
 const SUFFIX = /[?#].*$/u
 
 /** True for the specifier of a Fragment stylesheet: `<kebab-name>.fragment.css`, any folder in front. */
-export const isFragmentStylesheet = (specifier: unknown): specifier is string => typeof specifier === "string" && /(?:^|\/)[^/]+\.fragment\.css$/u.test(specifier.replace(SUFFIX, ""))
+const isFragmentStylesheet = (specifier: unknown): specifier is string => typeof specifier === "string" && /(?:^|\/)[^/]+\.fragment\.css$/u.test(specifier.replace(SUFFIX, ""))
 
 /**
  * The app's root-segment layout: `src/app/layout.(tsx|ts|jsx|js)`, or the layout of the one top-level dynamic segment (`src/app/[locale]/layout.tsx`).
@@ -132,8 +82,6 @@ export const fragmentCssImport: Rule.RuleModule = defineRule({
 
 /** The rules this law contributes to the plugin. */
 export const rules: Record<string, Rule.RuleModule> = {
-  "fragment-has-reason": fragmentHasReason,
-  ...leavesFragments({ }),
   "fragment-css-import": fragmentCssImport,
 }
 

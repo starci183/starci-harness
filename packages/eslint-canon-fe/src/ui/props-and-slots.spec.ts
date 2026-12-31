@@ -2,7 +2,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, plainTester } from "../../fixtures/tester.ts"
-import { noInlineParameterType, propsFieldsReadonly, publicComponentSignature, rules } from "./props-and-slots.ts"
+import { propsFieldsReadonly, publicComponentSignature, rules } from "./props-and-slots.ts"
 
 const tester = plainTester()
 const COMPONENT = at("apps/web/src/components/branches/SurfaceCard/index.tsx")
@@ -11,13 +11,6 @@ const NOT_A_COMPONENT = at("apps/web/src/modules/components/SurfaceCard.tsx")
 
 test("every exported rule has the ESLint rule shape", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule?.meta && rule.create, `${name} is not a rule`)
-})
-
-test("parameters use named object types", () => {
-  assert.doesNotThrow(() => tester.run("no-inline-parameter-type", noInlineParameterType, {
-    valid: ["const read = (props: RowProps) => props", "const read = (value: string) => value"],
-    invalid: [{ code: "const Row = (props: { label: string }) => props.label", errors: [{ messageId: "inline" }] }],
-  }))
 })
 
 test("exported React components use one props parameter with the matching type", () => {
