@@ -1,21 +1,15 @@
-// be-contracts-layers.mts - an app file is one its slot names, composes and holds no business role, and its environment file knows no feature; the application layer of a feature knows no transport, direct or through imports.
-import path from 'node:path';
-import { allowsFile, slotAdmitsFile } from '../../../../slot/allows.mjs';
-import { lastName } from '../../../ask.mjs';
+// be-contracts-layers.mts - an app environment file knows no feature; the application layer of a feature knows no transport, direct or through imports.
+import { allowsFile } from '../../../../slot/allows.mjs';
 import { reachedFrom } from '../../../reach.mjs';
 import type { Judging, TreeRule } from '../../../rule.mjs';
 import type { Link } from '../../../leads.mjs';
 import type { SideTree, TreeFile } from '../../../side-tree.mjs';
-import { atOf, nameAtOf, type At, type Binding, type Class, type Decorator, type Skeleton, type Use } from '../../../skeleton.mjs';
+import { type At, type Binding, type Skeleton, type Use } from '../../../skeleton.mjs';
 import { below } from './be-contracts-shared.mjs';
 
-const ROLE = 'BE_APP_BUSINESS_ROLE';
 const COMPOSITION = 'BE_APP_COMPOSITION_ONLY';
 const IMPORTS = 'BE_APPLICATION_IMPORTS_TRANSPORT';
 const FRAMEWORK = 'BE_APPLICATION_TRANSPORT_FRAMEWORK';
-const ROLE_FILE = /(?:^|\.)(?:service|provider|providers|resolver|controller|handler|repository|entity|use-case|command|query|listener|consumer|processor)\.[cm]?[jt]sx?$/iu;
-const ROLE_NAME = /(?:Service|Provider|Resolver|Controller|Handler|Repository|Entity|UseCase|Command|Query|Listener|Consumer|Processor)$/u;
-const ROLE_DECORATORS: ReadonlySet<string> = new Set(['Controller', 'Resolver', 'Injectable', 'Processor', 'WebSocketGateway']);
 const TRANSPORT = new RegExp(`^(?:${[
   '@nestjs/(?:graphql|microservices|platform-[^/]+|websockets)(?:/|$)',
   '@apollo/',
@@ -28,38 +22,6 @@ const TRANSPORT = new RegExp(`^(?:${[
 ].join('|')})`, 'u');
 const COMMON = '@nestjs/common';
 const COMMON_TRANSPORT: ReadonlySet<string> = new Set(['Controller', 'Get', 'Post', 'Put', 'Patch', 'Delete', 'Options', 'Head', 'Body', 'Param', 'Query', 'Req', 'Request', 'Res', 'Response', 'Headers', 'Header', 'HttpCode', 'Redirect', 'Render', 'Sse', 'UploadedFile', 'UploadedFiles', 'UseGuards', 'UseInterceptors', 'UsePipes']);
-
-/** The first decorator or declared name of a file that says a business role, in the order of the text. */
-const roleIn = (skeleton: Skeleton): { at: At; detail: string } | null => {
-  const marked = (decorators: readonly Decorator[] | undefined): { at: At; detail: string } | null => {
-    const found = decorators?.find(item => ROLE_DECORATORS.has(lastName(item.name)));
-    return found ? { at: found.at, detail: `@${lastName(found.name)}` } : null;
-  };
-  const inClass = (item: Class, name: string | null, at: At): { at: At; detail: string } | null => marked(item.decorators)
-    ?? (name !== null && ROLE_NAME.test(name) ? { at, detail: name } : null)
-    ?? item.members.map(member => marked(member.decorators) ?? marked((member.parameters ?? []).flatMap(parameter => parameter.decorators ?? []))).find(Boolean) ?? null;
-  for (const item of skeleton.declarations) {
-    let found: { at: At; detail: string } | null = null;
-    if (item.is === 'class') found = inClass(item.class, item.class.name, nameAtOf(item));
-    else if (item.is === 'function') found = ROLE_NAME.test(item.name) ? { at: nameAtOf(item), detail: item.name } : null;
-    else if (item.is === 'variable' && item.value?.is === 'class') found = inClass(item.value.class, null, item.value.at);
-    if (found) return found;
-  }
-  return null;
-};
-
-const judgeApp = (judging: Judging, { rel, skeleton }: TreeFile): void => {
-  const inApp = below(rel, judging.tree.config.backend.apps)?.split('/') ?? [];
-  if (!inApp.includes('src')) return;
-  const role = roleIn(skeleton);
-  if (role) {
-    judging.report(ROLE, rel, role.at, `Application composition source contains measurable business/provider role ${role.detail}. Move that role under src/features or src/modules.`);
-    return;
-  }
-  if (slotAdmitsFile(judging.tree.config.hfs, rel) !== true) {
-    judging.report(ROLE_FILE.test(path.posix.basename(rel)) ? ROLE : COMPOSITION, rel, atOf(1, 1), `Application source ${inApp.slice(inApp.indexOf('src') + 1).join('/')} is not a file its app slot requires or allows (main.ts, app.module.ts, <app>.env.ts, <app>.options.ts, compose/<area>.ts).`);
-  }
-};
 
 /** The environment file of an app reaches no feature, by a type or through another file either. */
 const judgeEnvironment = ({ tree, ask, report }: Judging, rel: string): void => {
@@ -158,18 +120,19 @@ const reexported = (tree: SideTree, first: Link): string | null => {
 const reachesTransport = (tree: SideTree, first: string): boolean => [...reachedFrom(tree, [first])].some(file => isIn(tree, file, 'transport'));
 
 export const LAYER_RULES: readonly TreeRule[] = [{
-  codes: [ROLE, COMPOSITION, IMPORTS, FRAMEWORK], sides: ['be'],
+  codes: [COMPOSITION, IMPORTS, FRAMEWORK], sides: ['be'],
   judge(judging) {
     const { tree } = judging;
     for (const file of tree.files.values()) {
-      judgeApp(judging, file);
       judgeEnvironment(judging, file.rel);
       if (!isIn(tree, file.rel, 'application')) continue;
       judgeImports(judging, file);
       for (const link of tree.from.get(file.rel) ?? []) {
         const detail = reexported(tree, link);
         if (detail !== null) judging.report(FRAMEWORK, file.rel, link.at, `Feature application code imports protocol surface ${detail} through an internal re-export. Keep protocol decorators and types under transport/.`);
-        if (reachesTransport(tree, link.to)) judging.report(IMPORTS, file.rel, link.at, 'Feature application code cannot depend on transport adapters or DTOs, including through a type import or barrel.');
+        // an import into another feature is the tier rule's line
+        const isForeign = judging.ask.tierOf(link.to) === 'feature' && judging.ask.ownerOf(link.to) !== judging.ask.ownerOf(file.rel);
+        if (!isForeign && reachesTransport(tree, link.to)) judging.report(IMPORTS, file.rel, link.at, 'Feature application code cannot depend on transport adapters or DTOs, including through a type import or barrel.');
       }
     }
   },

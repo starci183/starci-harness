@@ -1,5 +1,5 @@
 // be-compose-owners.mts - a third-party SDK has one `integrations/<provider>` owner (BE_THIRD_PARTY_OWNER), and the one token
-// verifier is @starci/auth, composed by the passport integration (BE_AUTH_JWT_OWN_JWKS). Both are read from the imports.
+// verifier is @starci/auth, composed by the passport integration (BE_AUTH_JWT_OWN_JWKS; a JWT library is refused by BE_INFRA_OWNER). Both are read from the imports.
 import fs from 'node:fs';
 import path from 'node:path';
 import { isBuiltin } from 'node:module';
@@ -103,8 +103,6 @@ const THIRD_PARTY_OWNER: TreeRule = {
 const OWN_JWKS = 'BE_AUTH_JWT_OWN_JWKS';
 const PASSPORT = 'be.integrations.passport';
 const ENTRY = '@starci/auth/server';
-const DECODERS: ReadonlySet<string> = new Set(['decode', 'decodeJwt', 'jwtDecode']);
-const JWT_MODULES: ReadonlySet<string> = new Set(['jose', 'jsonwebtoken', 'jwt-decode']);
 
 const IDENTITY: TreeRule = {
   codes: [OWN_JWKS], sides: ['be'],
@@ -112,19 +110,6 @@ const IDENTITY: TreeRule = {
     const slot = tree.config.hfs.slot(PASSPORT);
     const integrations = [...tree.files.values()].filter(file => file.slot === PASSPORT);
     if (!slot || !tree.config.hfs.slotEnabled(slot) || integrations.length === 0) return;
-    for (const file of tree.files.values()) {
-      for (const use of file.skeleton.uses) {
-        if (!JWT_MODULES.has(use.specifier) || !use.runtime) continue;
-        for (const binding of use.names ?? []) {
-          if (binding.typeOnly) continue;
-          const names = binding.name === '*' ? use.members ?? [] : [use.specifier === 'jwt-decode' && binding.name === 'default' ? 'jwtDecode' : binding.name];
-          for (const name of names) {
-            if (DECODERS.has(name)) report(OWN_JWKS, file.rel, binding.at, `${use.specifier}.${name} decodes a token without proving its signature; verify it through integrations/passport.`);
-            if (use.specifier === 'jose' && name === 'jwtVerify') report(OWN_JWKS, file.rel, binding.at, `jwtVerify is called in the app; @starci/auth verifies the own access tokens, reached through ${PASSPORT}.`);
-          }
-        }
-      }
-    }
     const isComposed = integrations.some(file => file.skeleton.uses.some(use => use.form === 'import' && use.specifier === ENTRY));
     const anchor = integrations.find(file => path.posix.basename(file.rel) === 'index.ts') ?? integrations[0];
     if (!isComposed && anchor) report(OWN_JWKS, anchor.rel, anchor.skeleton.start, `${PASSPORT} does not import ${ENTRY}, the one verifier of the own access tokens.`);

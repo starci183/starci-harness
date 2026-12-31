@@ -16,8 +16,14 @@ test("no-raw-sql: entities on the manager pass, SQL text and a repository are re
             { filename: at("src/tests/world/probe.ts"), code: "await manager.query(\"SELECT 1\")" },
             // a test makes a state the app refuses to make
             { filename: at("src/tests/integration/order/late.integration-spec.ts"), code: "await manager.query(\"alter table events disable trigger refuse\")" },
+            { filename: at("src/modules/platform/database/database.sql.ts"), code: "export const text = 1" },
+            { filename: at("src/tests/world/a.sql.ts"), code: "import { sql } from \"@modules/platform/database\"" },
         ],
         invalid: [
+            // one line: at the use when the tag is used, at the import when it is not
+            { filename: SERVICE, code: "import { sql } from \"typeorm\"\nconst text = sql`SELECT 1`", errors: [{ messageId: "template", line: 2 }] },
+            { filename: SERVICE, code: "import { sql, SqlIdent as I } from \"@modules/platform/database\"", errors: [{ messageId: "imported" }, { messageId: "imported" }] },
+            { filename: at("src/modules/domain/order/order.sql.ts"), code: "export const COLUMNS = \"id, total\"", errors: [{ messageId: "file" }] },
             { filename: SERVICE, code: inService("this.manager.query(statement)"), errors: [{ messageId: "query" }] },
             { filename: SERVICE, code: "await client.query(`SELECT * FROM orders`)", errors: [{ messageId: "query" }] },
             { filename: SERVICE, code: "const text = sql`SELECT 1`", errors: [{ messageId: "template" }] },

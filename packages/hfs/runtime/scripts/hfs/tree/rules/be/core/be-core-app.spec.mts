@@ -48,3 +48,16 @@ test('a compose group writes the type of what it exports', (t) => {
     `BE_APP_BUSINESS_ROLE ${APP}/compose/wrong.ts:4`, ...[2, 3, 5].map(line => `BE_COMPOSITION_UNTYPED ${APP}/compose/wrong.ts:${line}`),
   ]);
 });
+
+test('the app folder holds composition alone: a role or a stray file is told once', (t) => {
+  const found = said(judged(t, BE_CORE_APP_RULES, { files: {
+    'apps/core/src/core.options.ts': 'export const options = {};\n',
+    'apps/core/src/a.ts': "import { Injectable } from '@nestjs/common';\nclass A {}\n@Injectable()\nexport class B {}\n",
+    'apps/core/src/b.ts': 'export class PayService {}\n',
+    'apps/core/src/c.ts': 'export function payHandler() {}\nexport const x = 1;\n',
+    'apps/core/src/pay.service.ts': 'export const x = 1;\n',
+    'apps/core/src/thing.ts': 'export const x = 1;\n',
+    'src/features/api/orders/application/pay.service.ts': 'export class PayService {}\n',
+  } })).filter(line => /^BE_APP_(?:BUSINESS_ROLE|COMPOSITION_ONLY)/u.test(line));
+  assert.deepEqual(found, ['BE_APP_BUSINESS_ROLE apps/core/src/a.ts:3', 'BE_APP_BUSINESS_ROLE apps/core/src/b.ts:1', 'BE_APP_BUSINESS_ROLE apps/core/src/c.ts:1', 'BE_APP_BUSINESS_ROLE apps/core/src/pay.service.ts:1', 'BE_APP_COMPOSITION_ONLY apps/core/src/thing.ts:1']);
+});

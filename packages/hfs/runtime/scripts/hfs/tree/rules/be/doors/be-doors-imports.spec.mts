@@ -17,8 +17,8 @@ test('the table of names and modules', (t) => {
     [`${lib}/bus.ts`]: "import { OnEvent } from '@nestjs/event-emitter';\nimport { EventBus } from '@nestjs/cqrs';\n",
     [`${lib}/ai.ts`]: "import { AzureChatOpenAI, ChatOpenAI } from '@langchain/openai';\nimport * as openai from '@langchain/openai';\nexport const a = new openai.OpenAI();\n",
   } })), [
-    `BE_AI_GATEWAY_CLIENT ${lib}/ai.ts:1`, `BE_AI_GATEWAY_CLIENT ${lib}/ai.ts:2`, `BE_AUTH_JWT_OWN_JWKS ${lib}/jwt.ts:1`, `BE_CLI_OWNER ${lib}/run.ts:1`, `BE_CLI_OWNER ${lib}/run.ts:2`,
-    `BE_CQRS_SHAPE ${lib}/bus.ts:1`, `BE_CQRS_SHAPE ${lib}/bus.ts:2`, `BE_LOGGER_REQUIRED ${lib}/log.ts:1`, `BE_SPEC_QUALITY ${e2e}:1`, `BE_SPEC_QUALITY ${e2e}:2`,
+    `BE_AI_GATEWAY_CLIENT ${lib}/ai.ts:1`, `BE_AI_GATEWAY_CLIENT ${lib}/ai.ts:2`, `BE_CLI_OWNER ${lib}/run.ts:1`, `BE_CLI_OWNER ${lib}/run.ts:2`,
+    `BE_EVENT_IN_PROCESS ${lib}/bus.ts:2`, `BE_LOGGER_REQUIRED ${lib}/log.ts:1`, `BE_SPEC_QUALITY ${e2e}:1`, `BE_SPEC_QUALITY ${e2e}:2`,
     `BE_UPLOAD_BUFFERED ${lib}/up.ts:1`, `BE_UPLOAD_BUFFERED ${lib}/up.ts:2`,
   ].sort());
 });
@@ -47,9 +47,7 @@ test('where an import leads, and the bases nobody stands on', (t) => {
     [`${lib}/own.ts`]: "import { ConsoleLogger as Base } from '@nestjs/common';\nimport { Subject } from 'rxjs';\nexport class Own extends Base {}\nexport class Bus extends Subject {}\nexport const bus = new Subject();\n",
   } })), [
     `BE_CLI_CLIENT_BOUNDARY ${client}:1`, `BE_CLI_CLIENT_BOUNDARY ${client}:2`,
-    `BE_CQRS_SHAPE ${lib}/own.ts:4`, `BE_CQRS_SHAPE ${lib}/own.ts:5`,
-    `BE_LOGGER_REQUIRED ${lib}/own.ts:1`, `BE_LOGGER_REQUIRED ${lib}/own.ts:3`, `BE_SPEC_QUALITY ${e2e}:1`,
-    
-    `BE_TRANSPORT_SHAPE src/modules/domain/orders/a.ts:1`,
+    `BE_EVENT_IN_PROCESS ${lib}/own.ts:4`, 
+    `BE_LOGGER_REQUIRED ${lib}/own.ts:1`,  `BE_SPEC_QUALITY ${e2e}:1`,
   ].sort());
 });

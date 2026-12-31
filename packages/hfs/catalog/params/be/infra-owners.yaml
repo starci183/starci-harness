@@ -1,7 +1,12 @@
 data:
   infraOwners:
+    child_process: [] # commands run through @starci/execa
+    execa: []
+    cross-spawn: []
+    prom-client: [] # metrics, errors and traces go through @starci/monitor
+    "@sentry/node": []
+    "@opentelemetry/sdk-node": []
     "@starci/execa": [integrations/process, platform/database] # platform/database: the one command of its migration runner, `npm run db:push`
-    fetch: [platform/http]
     axios: [platform/http]
     got: [platform/http]
     undici: [platform/http]
@@ -58,8 +63,6 @@ data:
     "@nestjs/schedule": [] # schedules are job schedulers of @starci/jobs, never in-process Nest cron
     cron: [] # schedules are job schedulers of @starci/jobs, never node cron
     eventemitter2: []
-    setInterval: [platform/retry, platform/event-bus, platform/queue, platform/http, platform/realtime]
-    setTimeout: [platform/retry, platform/event-bus, platform/queue, platform/http]
     "node:timers": [platform/retry, platform/event-bus, platform/queue, platform/http]
     "node:timers/promises": [platform/retry, platform/event-bus, platform/queue, platform/http]
     winston: [platform/logging] # the adapter of the Logger port

@@ -66,6 +66,12 @@ const injects = (ask: Ask, rel: string, uses: readonly Use[], decorator: Decorat
   }));
 };
 
+/** Whether the import of this class is refused by itself: a package no file may import (BE_INFRA_OWNER) or the in-process bus (BE_EVENT_IN_PROCESS). */
+const refusedAtImport = (ask: Ask, { module, name }: Origin): boolean => {
+  const params = ask.params as unknown as { infraOwners: Readonly<Record<string, readonly string[]>>; eventBus: { imports: Readonly<Record<string, readonly string[]>> } };
+  return module !== null && (params.infraOwners[module]?.length === 0 || params.eventBus.imports[module]?.includes(name) === true);
+};
+
 const judgeInfra = ({ ask, report }: Judging, { rel, skeleton }: TreeFile): void => {
   const own = ask.ownerOf(rel);
   for (const item of allClasses(skeleton)) {
@@ -77,7 +83,7 @@ const judgeInfra = ({ ask, report }: Judging, { rel, skeleton }: TreeFile): void
       for (const parameter of parameters) {
         const { type } = parameter;
         const infra = type ? infraOrigin(ask, rel, own, type) : null;
-        if (!type || !infra || (parameter.decorators ?? []).some(decorator => injects(ask, rel, skeleton.uses, decorator))) continue;
+        if (!type || !infra || refusedAtImport(ask, infra) || (parameter.decorators ?? []).some(decorator => injects(ask, rel, skeleton.uses, decorator))) continue;
         const where = infra.module !== null ? `package ${infra.module}` : `${ask.tierOf(infra.file ?? '') ?? ''} ${path.posix.basename(ask.ownerOf(infra.file ?? '') ?? '')}`;
         report(CODE, rel, parameter.at, `\`${infra.name || writtenName(type)}\` is infrastructure (${where}) and is injected here without an injector. Decorate the parameter with the owner's \`Inject<Thing>()\`; only domain services and types of this owner are injected by class.`);
       }

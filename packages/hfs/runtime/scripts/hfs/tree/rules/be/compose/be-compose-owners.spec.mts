@@ -31,9 +31,10 @@ test('an SDK outside an integration and in a second one', (t) => {
   }), [`BE_THIRD_PARTY_OWNER ${DOMAIN}/a.ts:1`, `BE_THIRD_PARTY_OWNER ${MAILER}/mailer.client.ts:1`, 'BE_THIRD_PARTY_OWNER src/modules/integrations/other/other.client.ts:1'].sort());
 });
 
-test('a second verifier, a decoder and a passport that composes none', (t) => {
+test('a passport that composes no verifier', (t) => {
   assert.deepEqual(run(t, {
     [`${DOMAIN}/token.ts`]: "import { jwtVerify, decodeJwt, type JWTPayload } from 'jose';\nexport { jwtVerify, decodeJwt };\nexport type { JWTPayload };\n",
     [`${PASSPORT}/index.ts`]: 'export const passport = 1;\n',
-  }).filter(line => line.startsWith('BE_AUTH')), [`BE_AUTH_JWT_OWN_JWKS ${DOMAIN}/token.ts:1`, `BE_AUTH_JWT_OWN_JWKS ${DOMAIN}/token.ts:1`, `BE_AUTH_JWT_OWN_JWKS ${PASSPORT}/index.ts:1`]);
+  }).filter(line => line.startsWith('BE_AUTH')), // the import of jose is BE_INFRA_OWNER's line; this rule says only that nothing composes the one verifier
+  [`BE_AUTH_JWT_OWN_JWKS ${PASSPORT}/index.ts:1`]);
 });

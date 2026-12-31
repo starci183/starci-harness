@@ -8,9 +8,6 @@
 // proves: BE_KIND_TRANSPORT
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import { kindFindings } from './kinds.mjs';
 
 const api = ['be/src/features/api/orders/index.ts', 'be/src/features/api/orders/orders.module.ts'];

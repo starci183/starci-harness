@@ -127,7 +127,8 @@ export function judgePackages({ root, side, params, rows, scope, metadata = [], 
                     (use.buildsRequestConfig ? buildingConcern("next-intl/routing") : undefined) : undefined
                 const replacement = side === "be" ? drivers.get(key.replace(/^node:/u, "")) : built?.canonical.find((option: string) => catalog.has(option))
                 if (replacement && !use.runtime && catalog.get(replacement)?.runtimeDriversOnly) continue
-                if (replacement) report("HFS_PACKAGE_BYPASS", source, "Import " + replacement + " through its owner. The app imports " + key + " directly." +
+                // on the back end BE_INFRA_OWNER refuses the driver by its name; an npm alias hides the name from it, so it is told here
+                if (replacement && (side === "fe" || key !== bare(use.specifier))) report("HFS_PACKAGE_BYPASS", source, "Import " + replacement + " through its owner. The app imports " + key + " directly." +
                     (replacement === "@starci/next-i18n" ? " Describe the languages with `defineI18n` and use `createProxy`, `createI18nNavigation`, `createRequestConfig` and `createReadLocaleSegment`." : ""), use.line)
                 continue
             }
@@ -140,7 +141,8 @@ export function judgePackages({ root, side, params, rows, scope, metadata = [], 
             const misplaced = allowed && !allowed.some(owner => name.startsWith("src/modules/" + owner + "/"))
             const monitor = key === "@starci/monitor" && registered && !/^(?:apps\/|src\/(?:apps\/|main\.|app\.module\.|modules\/platform\/composition\/))/u.test(name)
             if (misplaced || monitor) {
-                if (selected) report("HFS_PACKAGE_OWNER", source, entry + " belongs in " + (allowed?.join(" or ") ?? "the app composition root"), use.line)
+                // a misplaced import on the back end is BE_INFRA_OWNER's line
+                if (selected && (side === "fe" || monitor)) report("HFS_PACKAGE_OWNER", source, entry + " belongs in " + (allowed?.join(" or ") ?? "the app composition root"), use.line)
                 continue
             }
             if (!use.runtime && !item.contracts) continue

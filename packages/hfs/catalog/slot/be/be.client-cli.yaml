@@ -4,7 +4,7 @@ data:
   # The feature root of one client cli, compiled only into apps/<client>: the same layout as the ops root (a group @Command in
   # <group>/<group>.cli.ts, its @SubCommand classes in <group>/subs/<name>.cli.ts, each with its unit spec beside it), under a
   # root module named after the app (<client>.module.ts). Its folder is named after a declared app of kind client-cli
-  # (BE_CLI_CLIENT); it imports no feature of another kind, the ops root included (BE_KIND_ISOLATION), and nothing of the
+  # (BE_CLI_CLIENT); it imports no feature of another kind, the ops root included (BE_FEATURE_IMPORTS_FEATURE), and nothing of the
   # domain or the database (BE_CLI_CLIENT_BOUNDARY).
   path: "src/features/client-cli/<client>/"
   presence: optional

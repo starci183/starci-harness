@@ -13,10 +13,10 @@ data:
   # The app maps its tables with TypeORM entities: each capability's
   # persistence/entities/<table>.entity.ts and an entities/index.ts exporting its <c>Entities array, which platform/database
   # lists by name; the schema authority stays db/migrations (ruleParams.be.schemaAuthority), so no be migration and no
-  # raw SQL file (`be-persistence-no-raw-sql` BE_PERSISTENCE_NO_RAW_SQL).
+  # raw SQL file (`starci-be/no-raw-sql`).
   requires: []
   allows: ["entities/<table>.entity.ts", entities/index.ts, connection.ts]
   forbids: [index.ts, "<name>.repository.ts", migrations/, "<name>.sql.ts", "<name>.rows.ts"]
   tests: none
   coverage: none
-  rules: [BE_SCHEMA_OWNER, BE_SCHEMA_AUTHORITY, BE_PERSISTENCE_NO_RAW_SQL, BE_CONTEXT_COUPLING]
+  rules: [BE_SCHEMA_OWNER, BE_SCHEMA_AUTHORITY, BE_CONTEXT_COUPLING]

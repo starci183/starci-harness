@@ -1,5 +1,4 @@
-// proves: BE_PERSISTENCE_NO_RAW_SQL
-// `be-persistence-no-raw-sql`'s database functions: the canon lists the pg built-ins bare and every other function schema-qualified, an app lists
+// the database functions of `starci-be/no-raw-sql`: the canon lists the pg built-ins bare and every other function schema-qualified, an app lists
 // its own schema-qualified, the skeleton's platform/database/database.client.ts calls only those shapes, and its call
 // statement stays readable to `schedule-undeclared`'s recurring-work scanner (HFS_SCHEDULE_UNDECLARED).
 import assert from 'node:assert/strict';
