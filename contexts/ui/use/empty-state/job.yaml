@@ -8,7 +8,4 @@ see:
 - ui/structure/action/primary-count
 - ui/state/retry
 - ui/state/loading-and-failed
-- ui/structure/rank/signature-moment
 - ui/structure/rank/generated-picture
-- ui/judge/source/mascot
-- ui/judge/taste/states

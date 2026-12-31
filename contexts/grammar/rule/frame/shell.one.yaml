@@ -1,4 +1,3 @@
 ask: How many shells does an app have?
 answer: One, and each axis has one owner that scrolls.
 held: [ DNA-COMMON-ONE-SHELL, DNA-COMMON-ONE-SCROLL-OWNER ]
-see: [ grammar/rule/shape/shape.app-shell ]

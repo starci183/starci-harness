@@ -1,4 +1,0 @@
-ask: What decides that a layout changes with the width?
-answer: 'One named owner for each branch: the container query or the viewport query of a composition, with its values. No general tablet breakpoint.'
-held: [review]
-see: [code/fe/folder/one-width-folder]

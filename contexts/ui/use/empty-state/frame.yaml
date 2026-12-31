@@ -4,4 +4,3 @@ rows:
 - when: it is anything else
   then: 'none, the default: a card says "this is an object", and round nothing it is the loudest thing on the screen'
 held: [review]
-see: [ui/judge/taste/states]

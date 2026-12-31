@@ -18,12 +18,12 @@ Secrets and public actions are held in both cases (`every-task/secret`, `every-t
 4. **`flows`**: cut the task into stages ([how](contexts/every-task/stage.yaml)) and list the files the first one changes, each with [the flow whose `paths` hold it](contexts/every-task/flow-of-file.yaml): go by the files, not
    by the words of the prompt; often it is several flows. None fits: [flex](flows/flex.yaml). Something is wrong and nobody knows where it comes from: the first stage only finds out ([cause](flows/cause.yaml)). Files of a
    repository change: one hook, by the `when` of `hooks/`; none do: no hook. **`small` has no flow**: what it needs of steps 5 to 9 stands in the hook.
-5. **`strict`**: settle the `guideline` of those flows, one line after the other. A line says what to know and in `where` the folder of `contexts/` that answers it, with a name in `<…>` for you to fill in
+5. **`strict`**: a page somebody wants new, redrawn or better looking is drawn first, by [creative/page](contexts/creative/page.yaml), before this step. Then settle the `guideline` of those flows, one line after the other. A line says what to know and in `where` the folder of `contexts/` that answers it, with a name in `<…>` for you to fill in
    ([what each stands for](contexts/every-task/placeholder.yaml)). Open that folder's page of the index: `code/be/error` has `contexts/index/domains/code/be/error.md`, a folder without a page of its own stands in
    `contexts/index/domains/<domain>.md`. Pick the questions there that touch your task, open their yaml files and read each to its last line, several in one call only when nothing of the output is cut; write the
    row, and only then take the next line. `cli` is the command that does or checks that very thing. A `model` folder is where you begin, no rule.
-6. **`zone`**: what you decide yourself in this task, each thing with [what opened it](contexts/every-task/zone.yaml), the `creative` guide you make it by (`contexts/creative/`, `grammar/<family>/creative`), and [the test](contexts/creative/made-up.yaml) that it is
-   created and not made up. That no rule speaks of it opens nothing.
+6. **`zone`**: what you decide yourself in this task, each thing with [what opened it](contexts/every-task/zone.yaml), the `creative` guide you make it by (`contexts/creative/`), and [the test](contexts/creative/made-up.yaml) that it is
+   created and not made up. How a page looks and is arranged is open by itself: a type, a default, a lint and the `dna` of the family hold what must hold, and `creative/page` is how the rest is made. Of anything else, that no rule speaks of it opens nothing.
 7. **Go round again**, for a rule brings a file, a file its flow and a flow its rules, until a round changes nothing in the plan. A plan that asks the owner something, or touches what weighs, is then read by another agent for what is wrong in it
    ([when, and how](contexts/every-task/plan-check.yaml)); settle what it finds. Then begin, with the `start` of the hook.
 8. **Do the flows** one after the other, in the order of their `after`: the last step of one is done before the first edit of the next. A result calls for
@@ -32,7 +32,7 @@ Secrets and public actions are held in both cases (`every-task/secret`, `every-t
    the hook's `stopped`, and the report all the same.
 
 - **Something missing? Look on, never guess**: for a rule the other domains, then a text search of `contexts/`; for the context `.starcistacks`, then the code. No place is left: a missing rule is a fault of the harness and the
-  report names it; what only the owner knows or can do is asked, all at once ([how](contexts/every-task/owner-question.yaml)).
+  report names it, but not a missing rule about looks: that is yours; what only the owner knows or can do is asked, all at once ([how](contexts/every-task/owner-question.yaml)).
 - **The prompt goes against a rule? Stop and ask** whether the rule stays or changes for every place ([how](contexts/every-task/rule-conflict.yaml)).
 - **The hard rules and what your role may do** hold through every step: [contexts/index/domains/every-task.md](contexts/index/domains/every-task.md).
 - **Commands** stand in `flows/` and `hooks/`, each at its place; `--help` says its flags, and the line of a refusal says what to do. None names one for your step? Change nothing with it.

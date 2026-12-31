@@ -17,5 +17,5 @@ never:
 held:
   - "NotInOffsetPop: an absent name does not type-check and names the replacement"
   - "ANATOMY_UI_NAMES_FAMILY: a family named in contexts/ui"
-  - "ANATOMY_LOOK_PAIR: a look file one family has and the other lacks"
+  - "ANATOMY_FAMILY_DNA: a family with no `dna.yaml`, or one that asks other rows"
   - "review: the scope and layer of each sheet"

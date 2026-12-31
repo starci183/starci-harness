@@ -1,0 +1,11 @@
+ask: How do I pick between drawings I did not make?
+answer: "From the pictures alone, before you read why they look so."
+do:
+  - "Say of each what you saw first, what the page is for and where you would press. Wrong on one of them: it is out."
+  - "See them small beside today's page, the page next to it and the last picture the owner said yes to (`grammar/<family>/taste`). One that passes for another is out."
+  - "Ask of each: do the ground, the sheet, the sunken and the accent still mean what `grammar/<family>/dna` says; does what is drawn tell the truth of the records; what could be taken away?"
+  - "Name the one you would open every morning, and its weakest place. Neither beats today's page: a third is drawn. You cannot tell: the owner sees both."
+never:
+  - "a score, or a law named as the reason"
+held: [review]
+see: [creative/page, ui/lines]

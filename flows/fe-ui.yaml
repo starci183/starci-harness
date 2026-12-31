@@ -2,15 +2,12 @@ when: "you build or change what a reader sees: a screen, its layout, its states,
 paths: ["<app>/fe/**/*.tsx", "<app>/fe/**/*.css", "<app>/packages/**/*.tsx", "<app>/fe/**/i18n/messages/*.json", "<app>/fe/**/shape.{yaml,json}", "<app>/fe/gallery/**", "<app>/gallery/**", "<app>/{statics,fe}/**/*.{mp4,webm,vtt}"]
 after: [review, design, image, package, fe-logic]
 guideline:
-  - { know: "what becomes of a drawing the canvas holds of this page, and what its status means", where: media/canvas, missing: leave }
-  - { know: "which component does a job the record leaves open", where: ui/pick, missing: stop }
-  - { know: "how the parts stand: the gap between two, the width, the overflow and what a phone changes, the type role, tone and colour of a line; where the draft leaves it open, also what leads, what folds and what stands in a surface",
-      where: ui/structure, missing: stop }
-  - { know: "what each component of the screen is given, and how it is used", where: ui/use/<component>, missing: stop }
-  - { know: "how each component of the screen looks in the app's family, `sides.fe.grammar` in `hfs.json` (`look`); for a new page or its frame, the page it is closest to (`models`)",
-      where: grammar/<family>, missing: stop }
+  - { know: "how this family thinks: what lies on the ground, on the sheet and sunken, what leads, what has a colour (`dna`)", where: grammar/<family>, missing: stop }
+  - { know: "the four lines that hold on every screen (`lines`)", where: ui, missing: stop }
+  - { know: "which component does a job, once the drawing stands", where: ui/pick, missing: leave }
+  - { know: "what a component of the screen is given: its doc comment beside its code first, and here what that leaves open", where: ui/use/<component>, missing: leave }
   - { know: "where a video file the screen plays and its captions lie, and their key", where: media/statics, missing: stop }
-  - { know: "what stands there while it waits, when it is empty and when it failed", where: ui/state, missing: stop }
+  - { know: "what stands there while it waits, when it is empty and when it failed", where: ui/state, missing: leave }
   - { know: "the words, in the language of the reader", where: ui/words, missing: leave }
   - { know: "where a text lies in code, in which languages, and how a date, a number, money or a countdown is shown", where: code/fe/i18n, missing: stop }
   - { know: "how a screen is composed in code, and what may be styled by hand", where: code/fe/ui, missing: stop }
@@ -22,6 +19,7 @@ guideline:
   - { know: "what follows the code, and in which order: the look on dev, the owner's OK, and a review only when somebody asks for one",
       where: media/ui-change, missing: stop, cli: "starci test look --env <dev unit> --paths <route,...>" }
 steps:
+  - do: "the page is new, redrawn or wanted better looking: `creative/page` to its last line, the picked drawing beside the plan, before the first line of code. What stands on the drawing and the Grammar lacks is asked of the Grammar, never flattened"
   - do: "a draft of this change was asked for and does not stand yet: `flows/design` first. Nothing else waits for a draft or a record (`media/ui-change/applies-to`)"
   - do: "look at the screen as it runs today, and at the pictures of the draft where there is one, and for a toast, the navigation or a layer read the concept of the frame (`every-task/base-context`); they leave
       open what leads, what folds or what a part is for: settle that in the plan, and in the draft where there is one, first. A distance looks wrong: measure the running page before the mend and after it

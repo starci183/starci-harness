@@ -1,3 +1,3 @@
-ask: Where does the main act lie on a phone?
-answer: In the lower half, or in a pinned bar that hides nothing. What destroys stands at least one target away from it.
+ask: Where does an act that destroys lie on a phone?
+answer: At least one target away from the main act. A pinned bar hides nothing.
 held: [target.*]

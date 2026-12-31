@@ -1,6 +1,9 @@
 ask: What do I do when a brief, a plan, an answer or a change went against a rule the tree holds?
 answer: Whoever finds it mends its cause in the change that mends the damage; a lessons note is not a repair (`update/rule/feedback`).
 do:
+  - part: it was the look of a page
+    steps:
+      - Not here, and no sentence is added for it (`update/grammar/mend-finding`).
   - part: nobody opened it
     steps:
       - Give the truth `paths`, so that the edit hook names it to whoever edits those files.

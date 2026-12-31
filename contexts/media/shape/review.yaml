@@ -3,7 +3,7 @@ do:
   - "A review is run when somebody asks for it; no check lists a record as due and nothing waits for one."
   - "A record asked for gets one quick look, by another agent than the one who built it, given the brief and nothing of the builder's account; one agent takes many records in one go."
   - "It looks in the browser at the sheet of the gallery (`media/shape/shots`), all shapes of a record together, and opens large only what looks doubtful or cannot be read."
-  - "It writes only a fault a user would feel (`ui/judge/finding`); `ask` is for a real question to the owner: a change of what the owner settled, or two good ways that differ in taste."
+  - "It writes only a fault a user would feel; `ask` is for a real question to the owner: a change of what the owner settled, or two good ways that differ in taste."
   - "The builder answers every finding `fixed`, or `kept` with why, and looks at its own mend. That closes the review: nobody looks again."
   - "A later change of how a shape is drawn opens nothing. A shape no look saw is looked at only when somebody asks, and then only that shape."
 never:

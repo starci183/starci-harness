@@ -15,6 +15,4 @@ see:
 - ui/structure/surface/line
 - ui/structure/space/space.choose.gap
 - ui/structure/width/overflow
-- ui/structure/region/count
 - ui/structure/width/start-edge
-- ui/structure/width/query-owner

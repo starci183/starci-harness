@@ -8,4 +8,4 @@ never:
   - "a glyph chosen in the drawing for each item: the next item saved has none"
 why: A list held as data gains an item at any time, and nothing in the data names a glyph.
 held: [review]
-see: [identity-mark.choose.role, ui/judge/symbol]
+see: [identity-mark.choose.role]

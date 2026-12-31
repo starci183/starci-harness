@@ -22,4 +22,4 @@ held:
 - starci-fe/single-commit-per-render
 - starci-fe/no-commit-in-collection-item
 - 'starci-grammar/link-placement: warn'
-see: [ui/use/button/second-primary, ui/structure/action/destructive]
+see: [ui/structure/action/destructive]

@@ -6,4 +6,4 @@ rows:
     then: "the law is not deleted: it moves from `common` to the grammars that keep it"
 why: A departure nobody wrote down reads as a mistake, and the next one mends it away.
 held: [review]
-see: [grammar/core/why/departures, grammar/offset-pop/why/departures]
+see: [grammar/offset-pop/why/departures]

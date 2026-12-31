@@ -1,4 +1,0 @@
-ask: Where do the answers go?
-answer: Each, in one line, into the plan, or into the `shape.yaml` of the page where a draft is asked for (`media/shape/record`), before any code. What cannot be written in a line is not decided yet.
-held: [review]
-see: [ui/think/example]

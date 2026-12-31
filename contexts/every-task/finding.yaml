@@ -4,4 +4,4 @@ answer: "As a list, the worst first. Each finding names the place, what is wrong
 never:
   - "a file changed on the way: `git status` shows nothing of yours, and what you would mend is a stage of its own"
 held: [review]
-see: [every-task/report, ui/judge/finding]
+see: [every-task/report]

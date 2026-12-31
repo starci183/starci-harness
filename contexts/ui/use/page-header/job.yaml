@@ -9,9 +9,7 @@ held:
 see:
 - ui/pick/read/page-header.choose.head
 - ui/structure/rank/reading-order
-- ui/structure/type/rank
 - ui/structure/action/primary-count
-- ui/structure/action/button-look
 - ui/state/peer-choice
 - ui/state/loading-and-failed
 - ui/structure/surface/line
