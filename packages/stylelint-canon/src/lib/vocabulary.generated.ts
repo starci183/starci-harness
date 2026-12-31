@@ -9,6 +9,7 @@ export const DECLARED: readonly string[] = [
   "--accent-soft-foreground",
   "--accent-soft-hover",
   "--avatar-group-overlap",
+  "--avatar-group-seam",
   "--avatar-size",
   "--backdrop",
   "--background",
@@ -135,7 +136,6 @@ export const DECLARED: readonly string[] = [
 /** Un-prefixed custom properties the grammar reads but a vendor layer declares. */
 export const VENDOR: readonly string[] = [
   "--accent-border",
-  "--avatar-group-seam",
   "--code-surface",
   "--danger-border",
   "--default-border",
