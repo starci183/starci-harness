@@ -2,17 +2,14 @@
 // proves: BE_TRANSACTION_EXTERNAL_CALL
 // proves: BE_TRANSACTION_EXTERNAL_CALL
 import test from "node:test"
-import { appDeclaration } from "../../fixtures/app.ts"
-import { BE_DECLARATION, TYPED_ROOT, at, ruleTester } from "../../fixtures/typed/tester.ts"
-import { hfsFromDeclaration } from "../lib/hfs.ts"
+import { at, plainTester } from "../../fixtures/plain-tester.ts"
 import { noExternalCallInTransaction } from "./data-access.ts"
 
 const HANDLER = at("src/features/api/checkout/application/place.handler.ts")
 const IMPORTS = 'import { EntityManager } from "typeorm"; import { StripeClient } from "@modules/integrations/stripe/stripe.client"; declare class OrderEntity {}; declare const manager: EntityManager; declare const stripe: StripeClient;\n'
 
 test(`\`be-transaction-external-call\` accepts calls after commit and rejects calls inside transactions`, () => {
-      const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
-      ruleTester({ root: TYPED_ROOT, hfs }).run("no-external-call-in-transaction", noExternalCallInTransaction, {
+      plainTester().run("no-external-call-in-transaction", noExternalCallInTransaction, {
           valid: [
               { filename: HANDLER, code: IMPORTS + 'manager.transaction(async tx => { const later = () => fetch("/"); return later })' },
               { filename: HANDLER, code: IMPORTS + 'manager.transaction(async tx => () => globalThis.fetch("/"))' },

@@ -2,14 +2,14 @@
  * The rules that hold `contexts/code/data.md` (`be-transaction-external-call`, `be-unnamed-data-access`).
  *
  * The database is reached one way: the shared TypeORM `EntityManager`, injected through `InjectEntityManagerOf("<database>")`
- * with the name of a declared database as a string literal, called directly. Every rule here identifies its receiver by its
- * TypeScript type (`isPackageType(..., "typeorm")`) and every path question goes through the HFS slot view: no variable
- * name, no path regular expression, no spec exemption.
+ * with the name of a declared database as a string literal, called directly. A receiver is known by the type this file writes for it
+ * (lib/names.ts, lib/transactions.ts) and every path question goes through the HFS slot view: no variable name, no path regular
+ * expression, no spec exemption.
  *
  * - `named-entity-manager-only` - no `getRepository(...)` on a manager or data source, and outside the platform database
  *   capability, the cli app and the test world no `DataSource` or `QueryRunner` is awaited out of a value.
  * - `no-outer-manager-in-transaction` - inside `<manager>.transaction(async (tx) => ...)` every call uses `tx`; any other
- *   value typed `EntityManager` that was declared outside the callback is refused.
+ *   `EntityManager` that was declared outside the callback is refused.
  * - `no-eager-relation` - a relation decorator carries no `eager: true`.
  * - `no-external-call-in-transaction` (`be-transaction-external-call`) - inside a transaction callback, no call through a receiver typed from
  *   `integrations/**`, `HttpClient` or `MessagePublisher`, and no `fetch`.
@@ -19,10 +19,11 @@ import ts from "typescript"
 import type { TSESTree } from "@typescript-eslint/utils"
 import { nameOrValue, walk } from "../lib/ast.ts"
 import { hfsOf, inTestWorld } from "../lib/hfs.ts"
-import { resolveVariable, transactionCallback } from "../lib/transactions.ts"
+import { isGlobalName, originOf, typesOf } from "../lib/names.ts"
+import { tierOfModule } from "../lib/slots.ts"
+import { connectionOf, resolveVariable, transactionCallback } from "../lib/transactions.ts"
 import { inDatabaseCapability, inCli, infraTypeOf } from "../lib/persistence.ts"
-import { originsOfType, typed, typeOrigins } from "../lib/types.ts"
-import { isGlobalReference } from "../ops/resilience.ts"
+import { originsOfType, typed } from "../lib/types.ts"
 import type { Context, Node, Recommended, RuleModule, Rules } from "../lib/rule.ts"
 
 /** The shared manager is injected by name, as a constructor parameter, and called directly. */
@@ -86,10 +87,15 @@ const readsValue = (node: TSESTree.Identifier): boolean => {
     const parent = node.parent
     if (parent.type === "MemberExpression" && parent.property === node && !parent.computed) return false
     if (parent.type === "Property" && parent.key === node && !parent.computed && !parent.shorthand) return false
-    return !parent.type.startsWith("TS")
+    return !parent.type.startsWith("TS") || ["TSNonNullExpression", "TSAsExpression", "TSSatisfiesExpression"].includes(parent.type)
 }
 
-/** Everything inside a transaction receives the transactional manager, not one declared outside it. */
+/**
+ * Everything inside a transaction receives the transactional manager, not one declared outside it.
+ *
+ * LET THROUGH, for the file does not say it: a manager whose type nobody writes here (inherited from an imported class, returned by an imported
+ * function), one taken out of `this` inside the callback by destructuring, and a method called from the callback that uses its own manager.
+ */
 export const noOuterManagerInTransaction: RuleModule = {
     meta: {
         type: "problem",
@@ -117,7 +123,7 @@ export const noOuterManagerInTransaction: RuleModule = {
                 if (!callback) return
                 walk(callback.body, (child) => {
                     const isReference = child.type === "MemberExpression" || (child.type === "Identifier" && readsValue(child))
-                    if (!isReference || infraTypeOf(context, child) !== "EntityManager") return
+                    if (!isReference || connectionOf(context, child) !== "EntityManager") return
                     if (declaredOutside(child, callback.range)) context.report({ node: child, messageId: "outerManager", data: { name: sourceCode.getText(child) } })
                 })
             },
@@ -200,7 +206,15 @@ const deferredCall = (context: Context, call: TSESTree.CallExpression, callback:
     return false
 }
 
-/** No transaction spans an external call: commit first, then call out (or write an outbox message inside the transaction). */
+/**
+ * No transaction spans an external call: commit first, then call out (or write an outbox message inside the transaction).
+ *
+ * A receiver is external when the type written for it, or the value itself, is imported from `integrations/**`, or is the `HttpClient` or
+ * `MessagePublisher` of the platform.
+ *
+ * LET THROUGH, for the file does not say it: a client whose type nobody writes here (the result of a factory, a member of an imported type), and a
+ * method called from the callback that calls out by itself.
+ */
 export const noExternalCallInTransaction: RuleModule = {
     meta: {
         type: "problem",
@@ -214,11 +228,13 @@ export const noExternalCallInTransaction: RuleModule = {
     create(context) {
         const hfs = hfsOf(context)
         const sourceCode = context.sourceCode
-        /** Whether a value's type is declared in `integrations/**` or is the platform `HttpClient` / `MessagePublisher`. */
+        /** Whether a value is imported from `integrations/**`, or written with a type from there or the platform's `HttpClient` / `MessagePublisher`. */
         const isExternalReceiver = (node: Node): boolean =>
-            typeOrigins(context, node).some(
-                (origin) => hfs.tierOf(origin.file) === "integrations" || (PLATFORM_EXTERNAL_TYPES.has(origin.name) && hfs.slotOf(origin.file) === "be.platform"),
-            )
+            [originOf(context, node), ...typesOf(context, node)].some((origin) => {
+                if (origin?.kind !== "import" || origin.from === null) return false
+                const tier = tierOfModule(hfs, context.filename, origin.from)
+                return tier === "integrations" || (tier === "platform" && PLATFORM_EXTERNAL_TYPES.has(origin.name))
+            })
         return {
             CallExpression(node) {
                 const callback = transactionCallback(context, node)
@@ -226,7 +242,7 @@ export const noExternalCallInTransaction: RuleModule = {
                 walk(callback.body, (child) => {
                     if (child.type !== "CallExpression") return
                     const { callee } = child
-                    if (isGlobalReference(context, callee, "fetch") || receiversOf(callee).some(isExternalReceiver)) {
+                    if (isGlobalName(context, callee, "fetch") || receiversOf(callee).some(isExternalReceiver)) {
                         if (deferredCall(context, child, callback)) return
                         context.report({ node: child, messageId: "external", data: { call: sourceCode.getText(callee).slice(0, 60) } })
                     }

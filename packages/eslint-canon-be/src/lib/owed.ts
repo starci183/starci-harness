@@ -33,8 +33,6 @@ export const OWED: ReadonlySet<string> = new Set([
     "queue-producer-shape",
     "job-fence-required",
     "job-progress-shape",
-    "no-outer-manager-in-transaction",
-    "no-external-call-in-transaction",
     "named-entity-manager-only",
     "no-raw-sql",
     "projection-shape",
