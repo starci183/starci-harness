@@ -80,6 +80,12 @@
     /* A run by its steps: what is done is green and the one at hand blue, so how far it is reads without the words. A tone the caller names colours the done ones alone. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-progress[data-grammar-progress-mode="steps"][data-grammar-progress-tone="accent"] { --_bar-fill: var(--success); }
 
+    /* @grammar-owner: PaneSection, Tabs */
+    /* The strip that heads a side pane stands 12 from its top and 24 over what it shows. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-pane-section:first-child:has(> .starci-core-tabs-frame[data-grammar-tabs-pane="side"]:only-child) { block-size: auto; padding-block: var(--grammar-inset) 0; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-pane-section:first-child:has(> .starci-core-tabs-frame[data-grammar-tabs-pane="side"]:only-child) + .starci-core-pane-section[data-grammar-pane-section-scroll="true"] > .starci-core-pane-section-content { padding-block-start: var(--grammar-inline-gap); }
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-pane-section, .starci-core-pane-section-content) > .starci-core-tabs-frame[data-grammar-tabs-pane="side"]:not([data-grammar-tabs-kind="filter"]) + .starci-core-section { margin-block-start: calc(var(--grammar-inset-open) - var(--_band-gap)); }
+
     /* @grammar-owner: PaneHeader */
     .grammar-common-root[data-grammar-family="core"] .starci-core-pane-header-copy { gap: 0; }
 

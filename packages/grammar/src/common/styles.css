@@ -4846,6 +4846,12 @@
          */
         .starci-core-pane-header-lead:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary:only-child [data-component="Button"]) { flex: 9999 1 auto; }
         .starci-core-pane-header-lead + .starci-core-pane-header-actions > .starci-core-pane-header-primary:only-child:has([data-component="Button"]) { flex-basis: auto; }
+
+        /* One Button beside the "...": both stand on the title's row, in the order of a wide head, while 9rem are left for the title; else they go under it together. */
+        .starci-core-pane-header-lead:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary:not(:only-child):has([data-component="Button"]):not(:has([data-component="Button"] ~ [data-component="Button"]))) { flex-basis: 9rem; }
+        .starci-core-pane-header-actions:has(> .starci-core-pane-header-primary:not(:only-child) [data-component="Button"]):not(:has([data-component="Button"] ~ [data-component="Button"])) { display: inline-flex; }
+        .starci-core-pane-header-actions > .starci-core-pane-header-primary:not(:only-child):has([data-component="Button"]):not(:has([data-component="Button"] ~ [data-component="Button"])) { flex: none; order: 0; }
+        .starci-core-pane-header-actions:has(> .starci-core-pane-header-primary:not(:only-child) [data-component="Button"]):not(:has([data-component="Button"] ~ [data-component="Button"])) > .starci-core-pane-header-secondary { order: 1; }
         /* Words with no box have no start edge to line up with the title, so on either row they end the head. */
         .starci-core-pane-header-primary:has(> .starci-core-button[data-grammar-variant="link"]:only-child) { justify-content: flex-end; }
     }
@@ -5381,20 +5387,21 @@
     /*
      * SECONDARY COMMANDS AT REST (0.64.16, `ListRowData.actionsAtRest: "hidden"`): a Board card's "take it" button and its menu are drawn only while the pointer is
      * over the card or focus is inside it, and always where nothing can hover (a touch screen). They fade (opacity, never display), so a keyboard still reaches them by
-     * Tab: focus inside the row draws them. At the foot of a Board card they take no room of their own: they stand over the card's top end corner on its ground, so a card is
-     * as tall as its facts and never jumps.
+     * Tab: focus inside the row draws them. They take no room of their own: they stand over the end of the title's line on a small sheet, so the words keep the whole
+     * row, a card is as tall as its facts, and nothing jumps.
      */
     @media (hover: hover) {
-        .starci-core-list-row[data-grammar-row][data-grammar-board-card][data-grammar-actions-at-rest="hidden"] { position: relative; }
-        .starci-core-list-row[data-grammar-row][data-grammar-board-card][data-grammar-actions-at-rest="hidden"] > .starci-core-list-row-actions {
-            position: absolute;
+        .starci-core-list-row[data-grammar-row][data-grammar-actions-at-rest="hidden"] { position: relative; }
+        .starci-core-list-row[data-grammar-row][data-grammar-actions-at-rest="hidden"] > .starci-core-list-row-actions {
             z-index: 1;
             inset-block-start: var(--grammar-identity-gap);
-            inset-inline-end: var(--grammar-identity-gap);
+            inset-inline-end: 0;
             margin: 0;
             border-radius: var(--grammar-radius-pill);
             background: var(--surface);
         }
+
+        .starci-core-list-row[data-grammar-board-card][data-grammar-actions-at-rest="hidden"] > .starci-core-list-row-actions { inset-inline-end: var(--grammar-identity-gap); }
     }
     .starci-core-list-row[data-grammar-actions-at-rest="hidden"] > .starci-core-list-row-actions {
         transition: opacity var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
@@ -9484,6 +9491,12 @@
 
     .starci-core-list-row[data-grammar-actions-at-rest="hidden"] > .starci-core-list-row-actions{
         opacity: 0 !important;
+    }
+
+    /* Out of the row's tracks at every width: none is kept for them. */
+    @media (hover: hover) {
+        .starci-core-list-row[data-grammar-actions-at-rest="hidden"] { --_row-track-actions: !important; --_row-track-command: !important; --_row-track-more: !important; }
+        .starci-core-list-row[data-grammar-actions-at-rest="hidden"] > .starci-core-list-row-actions { position: absolute !important; display: flex !important; }
     }
 
     .starci-core-list-row[data-grammar-actions-at-rest="hidden"]:is(:hover, :focus-within) > .starci-core-list-row-actions,

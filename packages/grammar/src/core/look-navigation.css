@@ -65,11 +65,6 @@
             inset-block-end: 0 !important;
             inset-inline: 1rem !important;
         }
-        /* A neutral count would vanish on the track: unselected tabs give it the white ground. */
-        /* @grammar-owner: Badge */
-        .grammar-common-root[data-grammar-family="core"] [data-component="Badge"][data-tone="neutral"][data-grammar-nav="tab"][data-grammar-nav="tab"][data-grammar-nav-current="false"]:not([data-loading="true"]):not(.starci-core-top-bar-subnavigation *) {
-            background-color: var(--surface) !important;
-        }
         /* @grammar-owner: Tabs */
         /* The fold menu is its own small track after the strip; holding the selected tab it shows the same pill. */
         /* The fit counts the tabs and a 64 menu, not the two tracks' own padding nor the gap between them: the frame is that much narrower and its last part takes it back. */
