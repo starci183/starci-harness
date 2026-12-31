@@ -102,6 +102,19 @@ interface Module {
   readonly stars: Target[];
   readonly bare: Target[];
 }
+/** What the text of a module says by itself, before any import of it is looked up. */
+interface Parsed {
+  readonly text: string;
+  readonly source: TypeScript.SourceFile;
+  readonly statements: Statement[];
+  readonly names: Map<string, number>;
+  readonly imports: readonly (readonly [local: string, spec: string, name: string])[];
+  readonly exports: readonly (readonly [name: string, from: { readonly local: string } | { readonly spec: string; readonly name: string }])[];
+  readonly stars: readonly string[];
+  readonly bare: readonly string[];
+}
+/** The parsed modules of a process, by compiler and file: a run asks for a dozen digests over the same code. One is used only while the file, read again each time, holds the very text it was parsed from. */
+const parsedModules = new WeakMap<Ts, Map<string, Parsed>>();
 /** What a walk over the statements found. */
 interface Reach { readonly bindings: ReadonlySet<string>; readonly statements: ReadonlyMap<string, { readonly module: Module; readonly at: number }>; readonly outside: ReadonlySet<string>; readonly opaque: boolean }
 
@@ -163,10 +176,14 @@ class Installed {
   readonly #ts: Ts;
   readonly #printer: TypeScript.Printer;
   readonly #modules = new Map<string, Module>();
+  readonly #labels = new Map<string, string>();
+  readonly #parsed: Map<string, Parsed>;
 
   constructor(ts: Ts) {
     this.#ts = ts;
     this.#printer = ts.createPrinter({ removeComments: true });
+    this.#parsed = parsedModules.get(ts) ?? new Map<string, Parsed>();
+    parsedModules.set(ts, this.#parsed);
   }
 
   /** The file `spec` stands for when `from` imports it, null when it lies outside the @starci packages. A @starci import that leads nowhere is an error. */
@@ -184,8 +201,13 @@ class Installed {
 
   /** A file named by its package, so the digest is the same on every machine. */
   label(file: string): string {
-    const own = ownFolder(file);
-    return `${nameOf(own)}/${path.relative(own, file).replaceAll('\\', '/')}`;
+    let label = this.#labels.get(file);
+    if (label === undefined) {
+      const own = ownFolder(file);
+      label = `${nameOf(own)}/${path.relative(own, file).replaceAll('\\', '/')}`;
+      this.#labels.set(file, label);
+    }
+    return label;
   }
 
   isBinding(node: TypeScript.Statement): boolean {
@@ -199,37 +221,55 @@ class Installed {
   module(file: string): Module {
     const known = this.#modules.get(file);
     if (known !== undefined) return known;
-    const ts = this.#ts;
-    const source = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
-    const module: Module = { file, source, statements: [], names: new Map(), imports: new Map(), exports: new Map(), stars: [], bare: [] };
+    const { source, statements, names, imports, exports, stars, bare } = this.#parse(file, fs.readFileSync(file, 'utf8'));
+    const module: Module = { file, source, statements, names, imports: new Map(), exports: new Map(), stars: [], bare: [] };
     this.#modules.set(file, module);
-    const target = (spec: string, name: string): Target => ({ file: this.resolve(file, spec), name, spec });
+    const found = new Map<string, string | null>();
+    const target = (spec: string, name: string): Target => {
+      if (!found.has(spec)) found.set(spec, this.resolve(file, spec));
+      return { file: found.get(spec) ?? null, name, spec };
+    };
+    for (const spec of bare) module.bare.push(target(spec, '*'));
+    for (const [local, spec, name] of imports) module.imports.set(local, target(spec, name));
+    for (const spec of stars) module.stars.push(target(spec, '*'));
+    for (const [name, from] of exports) module.exports.set(name, 'local' in from ? from : target(from.spec, from.name));
+    return module;
+  }
+
+  #parse(file: string, text: string): Parsed {
+    const known = this.#parsed.get(file);
+    if (known?.text === text) return known;
+    const ts = this.#ts;
+    const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+    const statements: Statement[] = [], names = new Map<string, number>(), imports: [string, string, string][] = [], exports: [string, { local: string } | { spec: string; name: string }][] = [], stars: string[] = [], bare: string[] = [];
     for (const node of source.statements) {
       if (ts.isImportDeclaration(node)) {
         const spec = (node.moduleSpecifier as TypeScript.StringLiteral).text, clause = node.importClause;
-        if (clause === undefined) { module.bare.push(target(spec, '*')); continue; }
-        if (clause.name !== undefined) module.imports.set(clause.name.text, target(spec, 'default'));
+        if (clause === undefined) { bare.push(spec); continue; }
+        if (clause.name !== undefined) imports.push([clause.name.text, spec, 'default']);
         const bindings = clause.namedBindings;
-        if (bindings !== undefined && ts.isNamespaceImport(bindings)) module.imports.set(bindings.name.text, target(spec, '*'));
-        else if (bindings !== undefined) for (const element of (bindings as TypeScript.NamedImports).elements) module.imports.set(element.name.text, target(spec, (element.propertyName ?? element.name).text));
+        if (bindings !== undefined && ts.isNamespaceImport(bindings)) imports.push([bindings.name.text, spec, '*']);
+        else if (bindings !== undefined) for (const element of (bindings as TypeScript.NamedImports).elements) imports.push([element.name.text, spec, (element.propertyName ?? element.name).text]);
         continue;
       }
       if (ts.isExportDeclaration(node)) {
         const spec = node.moduleSpecifier === undefined ? undefined : (node.moduleSpecifier as TypeScript.StringLiteral).text, clause = node.exportClause;
-        if (clause === undefined) module.stars.push(target(spec as string, '*'));
-        else if (ts.isNamespaceExport(clause)) module.exports.set(clause.name.text, target(spec as string, '*'));
-        else for (const element of clause.elements) { const from = (element.propertyName ?? element.name).text; module.exports.set(element.name.text, spec === undefined ? { local: from } : target(spec, from)); }
+        if (clause === undefined) stars.push(spec as string);
+        else if (ts.isNamespaceExport(clause)) exports.push([clause.name.text, { spec: spec as string, name: '*' }]);
+        else for (const element of clause.elements) { const from = (element.propertyName ?? element.name).text; exports.push([element.name.text, spec === undefined ? { local: from } : { spec, name: from }]); }
         continue;
       }
-      const names = this.#declared(node);
-      const at = module.statements.length;
-      module.statements.push(this.#statement(node, source, names.length === 0));
+      const declared = this.#declared(node);
+      const at = statements.length;
+      statements.push(this.#statement(node, source, declared.length === 0));
       const exported = ts.canHaveModifiers(node) && ts.getModifiers(node)?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword) === true;
       const isDefault = ts.canHaveModifiers(node) && ts.getModifiers(node)?.some((modifier) => modifier.kind === ts.SyntaxKind.DefaultKeyword) === true;
-      for (const name of names) { module.names.set(name, at); if (exported || name === 'default') module.exports.set(name, { local: name }); }
-      if (isDefault) { module.names.set('default', at); module.exports.set('default', { local: 'default' }); }
+      for (const name of declared) { names.set(name, at); if (exported || name === 'default') exports.push([name, { local: name }]); }
+      if (isDefault) { names.set('default', at); exports.push(['default', { local: 'default' }]); }
     }
-    return module;
+    const parsed: Parsed = { text, source, statements, names, imports, exports, stars, bare };
+    this.#parsed.set(file, parsed);
+    return parsed;
   }
 
   #declared(node: TypeScript.Statement): string[] {

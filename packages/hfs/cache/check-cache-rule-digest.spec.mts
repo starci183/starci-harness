@@ -8,7 +8,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import type { TestContext } from 'node:test';
-import { owedRules, readTable, ruleTable, stampOf, type ConfigBlock, type RuleTable } from './rule-digest.mjs';
+import { owedRules, readTable, ruleTable, stampOf, toolDigest, type ConfigBlock, type RuleTable } from './rule-digest.mjs';
 
 const CANON = 'node_modules/@starci/eslint-canon-x', HFS = 'node_modules/@starci/hfs';
 /** One small install: a canon with five rules, the hfs runtime they lean on, and two packages from elsewhere. */
@@ -258,4 +258,28 @@ test('a namespace import follows a barrel that exports a locally imported bindin
   const before = await tableOf(context, change(1));
   const after = await tableOf(context, change(2));
   assert.deepEqual(owedRules(before, after)?.moved, ['x/word']);
+});
+
+test('a process parses a module once for all its digests, and again as soon as the file says something else', (context) => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'rule-digest-once-')));
+  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const write = (files: Readonly<Record<string, string>>): void => { for (const [file, text] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), text); } };
+  write(INSTALL);
+  const parsed: string[] = [];
+  const counting = Object.create(ts, { createSourceFile: { value: (file: string, ...rest: [string, ts.ScriptTarget]) => { parsed.push(path.basename(file)); return ts.createSourceFile(file, ...rest); } } }) as typeof ts;
+  const digest = (compiler = counting): string => toolDigest({ ts: compiler, entry: path.join(root, CANON, 'dist/index.js'), sideRoot: root, tools: [] });
+  const first = digest();
+  assert.ok(parsed.includes('shared.js'));
+  parsed.length = 0;
+  assert.equal(digest(), first);
+  assert.deepEqual(parsed, []);
+  const shared = `${CANON}/dist/lib/shared.js`;
+  write(replaced(shared, 'report("one")', 'report("two")'));
+  const second = digest();
+  assert.notEqual(second, first);
+  assert.deepEqual(parsed, ['shared.js']);
+  assert.equal(digest(Object.create(ts) as typeof ts), second, 'as a process that parses everything says it');
+  // the same text leads elsewhere once another file answers its import: what an import finds is never kept
+  fs.rmSync(path.join(root, HFS), { recursive: true });
+  assert.throws(() => digest(), /@starci\/hfs/u);
 });
