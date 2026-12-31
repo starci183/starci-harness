@@ -128,7 +128,7 @@ const judgeConnectionDoors = ({ ask, report }: Judging, { rel, skeleton }: TreeF
     reported.add(`${at}\0${found}`);
     report(UNNAMED, rel, at, `\`${found}\` is written here outside the platform database capability, the cli app and the test world. A wrapper service that returns, holds or hands out a connection is the same door as injecting it: the connection is opened and held only by \`platform/database\`, and everything else calls the shared EntityManager through its named injector.`);
   });
-  walkValues(skeleton, ({ value, entry, object }) => {
+  walkValues(skeleton, ({ entry, object }) => {
     if (entry?.name !== 'provide' || !object) return;
     const bound = entryOf(object, 'useValue');
     const built = entryOf(object, 'useFactory');
