@@ -85,6 +85,33 @@ test('a program that reads the text of a module it also runs is judged by that t
   assert.ok(marksOf(reads).includes('data\tnode_modules/@starci/kit\tindex.js'));
 });
 
+test('a file of a package, or one git does not track, that is removed or written while the run goes on leaves no record; one that was never there does no harm', async (t) => {
+  const kit = 'node_modules/@starci/kit', load = `import fs from 'node:fs'; import '@starci/kit';`;
+  // The change is made by the test, not the run: a file the run changes itself is refused already.
+  const changed = async (program: string, change: (root: string) => void): Promise<RunReads> => {
+    const root = mkdtemp(t, 'starci-reads-'), tracked = { 'run.mjs': `${load} ${program}`, ...KIT };
+    write(root, tracked);
+    const past = new Date(Date.now() - 60_000);
+    for (const at of [`${kit}/index.js`, `${kit}/data.yaml`, `${kit}/package.json`, kit, '.']) fs.utimesSync(path.join(root, at), past, past);
+    const session = createFakeSession({ root, files: { 'run.mjs': tracked['run.mjs'] } });
+    return withRecording(async (recording) => {
+      const ran = spawnSync(process.execPath, ['run.mjs'], { cwd: root, env: recording.env(process.env, path.join(root, 'run.mjs')), encoding: 'utf8' });
+      assert.equal(ran.status, 0, ran.stderr);
+      change(root);
+      return recording.reads(session, {});
+    });
+  };
+  assert.ok('marks' in await changed('', () => undefined), 'nothing moved');
+  assert.ok('marks' in await changed(`try { fs.readFileSync('${kit}/more.yaml'); } catch {}`, () => undefined), 'an optional file that was never there');
+  for (const file of ['index.js', 'data.yaml']) {
+    const reads = await changed('', (root) => { fs.rmSync(path.join(root, kit, file)); });
+    assert.equal(untraced(reads), `changed during the run: ${kit}/${file}`);
+    assert.ok('unstable' in reads);
+  }
+  assert.match(untraced(await changed('', (root) => { fs.rmSync(path.join(root, kit), { recursive: true }); })), /^changed during the run/u);
+  assert.match(untraced(await changed('', (root) => { fs.appendFileSync(path.join(root, kit, 'data.yaml'), 'b: 1\n'); })), /^changed during the run/u);
+});
+
 test('a wrapped readFileSync still distinguishes loading a module from opening its source as data', async (t) => {
   const preload = "import fs from 'node:fs'; const read = fs.readFileSync; fs.readFileSync = (...args) => read(...args);";
   const program = "import fs from 'node:fs'; import '@starci/kit';";

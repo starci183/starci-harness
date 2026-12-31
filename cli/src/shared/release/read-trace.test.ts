@@ -144,6 +144,14 @@ void test("what is not there in another package is a build's to bring only where
     assert.deepEqual(looked("../b/dist/gone.js"), ["Of packages/b/dist/gone.js"])
 })
 
+void test("what git ignores decides that no build brings a file, so a pattern more is a change", () => {
+    const code = 'import { existsSync } from "node:fs"; existsSync("../b/src/gone.d.ts")'
+    const read = (tracked: Readonly<Record<string, string>>): readonly string[] => [...inputsOf(code, { tracked })].filter((input) => input.endsWith(".gitignore")).toSorted((left, right) => (left < right ? -1 : 1))
+    assert.deepEqual(read({ "packages/b/src/here.ts": "" }), ["e .gitignore", "e packages/.gitignore", "e packages/b/.gitignore", "e packages/b/src/.gitignore"], "none is there: one that appears is a change")
+    assert.deepEqual(read({ ".gitignore": "dist/\n", "packages/b/.gitignore": "*.log\n" }), ["e packages/.gitignore", "f .gitignore", "f packages/b/.gitignore"])
+    assert.deepEqual([...inputsOf('import { existsSync } from "node:fs"; existsSync("../b/dist/gone.js")')].filter((input) => input.endsWith(".gitignore")), [], "an ignored one is the build's already")
+})
+
 void test("what a step wrote before it read it is its own work, what it cannot be followed into is the whole source", () => {
     assert.ok(![...inputsOf('import { readFileSync, writeFileSync } from "node:fs"; writeFileSync("own.txt", "x"); readFileSync("own.txt")')].some((input) => input.includes("own.txt")))
     const changed = 'import { readFileSync, writeFileSync } from "node:fs"; writeFileSync("dist/x.js", readFileSync("dist/x.js", "utf8") + "2")'

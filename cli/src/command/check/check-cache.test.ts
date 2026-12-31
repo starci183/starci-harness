@@ -270,6 +270,35 @@ void test("a step that looked into a package nobody had built stands where nobod
     }
 })
 
+void test("a test that asked for a built file of a package nobody had built keeps no record: it may have skipped itself, and it runs again where that package is not built either", async () => {
+    const skips = "packages/heroicons/src/names.spec.ts"
+    const reads = { [skips]: [`r ${skips}`, "s packages/gallery/dist/index.js"] }
+    const repo = harnessLike()
+    try {
+        await gateOnce(repo, { reads })
+        unbuild(repo)
+        const gallery = join(repo.root, recordFile("build", "packages/gallery"))
+        const text = readFileSync(gallery, "utf8")
+        rmSync(gallery)
+        rmSync(join(repo.root, recordFile("test", "packages/heroicons")))
+        const plan = await fullPlan(repo)
+        const cache = await openGateCache(repo.root, plan, false, false, plan.head, scriptsIn(repo))
+        const steps = harnessGateSteps(plan, scriptsIn(repo), []).filter(({ dir }) => dir === "packages/heroicons")
+        await runGateSteps(repo.root, plan, steps, scriptsIn(repo), fakeRunner({ reads }).run, () => undefined, cache)
+        await cache.record()
+        const kept = readFileSync(join(repo.root, recordFile("test", "packages/heroicons")), "utf8")
+        assert.ok(kept.includes("index.spec.ts") && !kept.includes("names.spec.ts"), "only the spec that asked for nothing keeps its verdict")
+        writeFileSync(gallery, text)
+        repo.commit()
+        unbuild(repo)
+        const after = await gateOnce(repo, { reads })
+        assert.ok(after.ran.includes("test packages/heroicons"), after.ran.join(", "))
+        assert.deepEqual(after.specs, [skips])
+    } finally {
+        repo.done()
+    }
+})
+
 void test("a build another machine made again and that looked for one file more leaves what rests on the first where it was, while the first stands", async () => {
     const again = { "build packages/grammar": ["r packages/grammar/src/tabs.ts", "s packages/grammar/src/more.ts"] }
     const repo = harnessLike()
