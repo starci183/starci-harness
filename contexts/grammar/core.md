@@ -15,7 +15,7 @@ Everything else is yours.
 
 ## The models
 
-Pages the owner approved, each at its fullest: every region, control and kind of row, filled and working. Open the one or two nearest your page, `models/<name>.1440.webp` and `.390.webp`, never all. Yours is their sister: take away what your app has not, keep the frame and the rhythm, invent nothing. The `.html` beside it gives a measure; build with the components, never with its CSS.
+Pages the owner approved, each at its fullest: every region, control and kind of row, filled and working. Whoever draws, builds or judges a screen opens all first, every `models/*.1440.webp`, and the `.390.webp` of the nearest; a prompt that hands on a screen names this folder. Yours is their sister: take away what your app has not, invent nothing. The `.html` gives a measure; build with the components, never with its CSS.
 
 | Your page | Model |
 | --- | --- |

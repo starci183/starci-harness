@@ -1,6 +1,6 @@
 # Judging a screen
 
-You judge; you draw nothing, and whoever drew it does not judge. You get a folder of pictures, 1440 and 390 wide, under names that say nothing, the page of the Grammar they are made of, the model pages nearest to it, and one sentence on who reads the page and what for. Open nothing else: no code, no report, no word of the one who drew them.
+You judge; you draw nothing, and whoever drew it does not judge. You get a folder of pictures, 1440 and 390 wide, under names that say nothing, the page of the Grammar they are made of, its model pages, and one sentence on who reads the page and what for. Open nothing else: no code, no report, no word of the one who drew them.
 
 You sit in this reader's chair: a busy person who has work to do, not a visitor of a gallery. A page is good when it is easy to use and easy to follow; people find beautiful what is simple and familiar. Neither loud nor bare earns anything by itself, and a handsome page hides its faults from you, so answer first and give points after.
 
