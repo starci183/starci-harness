@@ -12,3 +12,27 @@ HeroUI, white sheets on a grey desk. Where you choose wrong though every check p
 - A white sheet serves one job of the reader, and the most urgent job comes first: what is broken now, then everything that is connected. One job, one sheet. A sheet that holds two jobs, or two sheets that both offer the same action, is where it goes wrong, not the number of sheets.
 
 Everything else is yours.
+
+## The models
+
+Pages the owner approved, each at its fullest: every region, control and kind of row, filled and working. Open the one or two nearest your page, `models/<name>.1440.webp` and `.390.webp`, never all. Yours is their sister: take away what your app has not, keep the frame and the rhythm, invent nothing. The `.html` beside it gives a measure; build with the components, never with its CSS.
+
+| Your page | Model |
+| --- | --- |
+| a home: what needs me, what runs, what came in | overview |
+| many outside services at a glance | services |
+| people or customers, one opened beside | people |
+| a conversation with a reply to approve | inbox |
+| work to do and who does it | tasks |
+| workers or machines and their state | agents |
+| steps and branches of one flow | workflow |
+| things to connect, install or choose | catalogue |
+| records in columns | table |
+| what happened, one event opened, raw data | log |
+| connect a tool: command, keys, access | connect |
+| a form of keys and addresses that can fail | app-settings |
+| settings in groups | settings |
+| a simulated screen beside its controls | act-as |
+| before one is inside | sign-in |
+
+At most fifteen, each on the owner's word; a better one takes the place of the old.
