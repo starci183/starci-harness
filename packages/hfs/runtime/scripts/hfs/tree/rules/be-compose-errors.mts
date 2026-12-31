@@ -1,5 +1,4 @@
-// be-compose-errors.mts - an error code names one refusal of one capability (BE_ERROR_HOME), and the token a service is injected
-// with is one a unit spec can import (BE_RAW_INJECT).
+// be-compose-errors.mts - the token a service is injected with is one a unit spec can import (BE_RAW_INJECT).
 import path from 'node:path';
 import { byCodeUnit } from '../../../lib/list.mjs';
 import { lastName } from '../ask.mjs';
@@ -9,28 +8,6 @@ import type { Declaration, Parameter, Value } from '../skeleton.mjs';
 import { declaredAt, walkValue } from './be-compose-shared.mjs';
 
 const upperSnake = (name: string): string => name.replaceAll('-', '_').toUpperCase();
-
-const ERROR_HOME: TreeRule = {
-  codes: ['BE_ERROR_HOME'], sides: ['be'],
-  judge({ tree, report }) {
-    const files = [...tree.files.values()].filter(file => file.slot === 'be.errors' && file.owner !== null && file.rel.endsWith('.error.ts'))
-      .sort((a, b) => a.rel.localeCompare(b.rel));
-    for (const file of files) {
-      const capability = upperSnake(path.posix.basename(file.owner?.root ?? ''));
-      const shape = new RegExp(`^${capability}_[A-Z0-9]+(?:_[A-Z0-9]+)*$`, 'u');
-      for (const item of file.skeleton.declarations) {
-        if (item.is !== 'enum' || !item.name.endsWith('ErrorCode')) continue;
-        for (const member of item.members) {
-          const say = (message: string): void => { report('BE_ERROR_HOME', file.rel, member.at, message); };
-          const name = member.name || '?';
-          const { value } = member;
-          if (typeof value !== 'string') { say(`${item.name}.${name} must be a string literal code (\`${capability}_<WHAT>\`); a computed or numeric code cannot be checked or told apart in a log.`); continue; }
-          if (!shape.test(value) || /_(?:ERROR|EXCEPTION)$/u.test(value)) say(`${item.name}.${name} = "${value}" must match ${capability}_<WHAT> in UPPER_SNAKE with the capability prefix and no _ERROR or _EXCEPTION suffix.`);
-        }
-      }
-    }
-  },
-};
 
 const INJECT_NAME = /^Inject(?:[A-Z][A-Za-z0-9]*)?$/u;
 /** `InjectEntityManagerOf("core")` names the constant `CORE_ENTITY_MANAGER` beside the decorator. */
@@ -58,7 +35,8 @@ const tokenOf = (judging: Judging, file: string, written: string, parameter: Par
   }
   if (argument?.is !== 'name' || argument.name.includes('.')) return { reason: 'its token is not a plain identifier of an exported const' };
   const origin = declaredAt(judging, file, argument);
-  if (origin?.module) return null;
+  // A class is a token of its own.
+  if (origin?.module || origin?.declarations.some(item => item.is === 'class')) return null;
   return origin?.file && origin.declarations.some(item => item.is === 'variable') ? { name: origin.name, file: origin.file } : { reason: `the token ${argument.name} does not resolve to a declaration` };
 };
 
@@ -102,4 +80,4 @@ const INJECTION_TOKEN: TreeRule = {
   },
 };
 
-export const COMPOSE_ERROR_RULES: readonly TreeRule[] = [ERROR_HOME, INJECTION_TOKEN];
+export const COMPOSE_ERROR_RULES: readonly TreeRule[] = [INJECTION_TOKEN];

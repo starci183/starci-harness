@@ -17,12 +17,4 @@ data:
   tests: unit-beside # <name>.service.spec.ts beside each <name>.service.ts, nothing else
   coverage: required
   budget: {indexExports: 60}
-  molds:
-    - file: "<capability>.module.ts"
-      rule: BE_MODULE_SHAPE
-      class: "<Capability>Module"
-      extends: {name: ConfigurableModuleClass, from: "./<capability>.module-definition"}
-      decorator: {oneOf: [Module], from: "@nestjs/common"}
-      require: [static register]
-      beside: [["<capability>.module-definition.ts"], ["<capability>.options.ts"], [index.ts]]
-  rules: [BE_TIER_DIRECTION, ARCH_OWNER_CYCLE, BE_PUBLIC_SURFACE, BE_ERROR_HOME, BE_CONFIG_OWNER, BE_CONTEXT_COUPLING, BE_CONTEXT_TRANSACTION, BE_MODULE_SHAPE]
+  rules: [BE_TIER_DIRECTION, ARCH_OWNER_CYCLE, BE_PUBLIC_SURFACE, BE_ERROR_HOME, BE_CONFIG_OWNER, BE_CONTEXT_COUPLING, BE_CONTEXT_TRANSACTION]

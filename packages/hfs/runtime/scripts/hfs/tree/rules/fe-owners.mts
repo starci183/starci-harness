@@ -153,13 +153,13 @@ const MOUNTING_ROUTES = new Set(['layout', 'template', 'loading', 'not-found']);
 /** The client providers wrap the mounted owner like a package shell; they are not a second owner. */
 const PROVIDERS_SLOT = 'fe.components.providers';
 
-/** The feature owners a file imports, each once: the file and name an imported binding ends at. */
+/** The feature owners a file imports, each once: the folder of the feature an imported binding ends in. */
 const ownersImported = ({ tree }: Judging, file: FeFile): ReadonlySet<string> => new Set(importsOf(file.skeleton).filter(use => use.runtime).flatMap(use => (use.names ?? []).flatMap((item) => {
   if (item.typeOnly) return [];
   const found = tree.names.through(file.rel, use.specifier, item.name);
   if (found?.is !== 'declared' && found?.is !== 'module') return [];
   const target = tree.files.get(found.file);
-  return target?.tier === 'feature' && target.slot !== PROVIDERS_SLOT ? [`${found.file}#${found.is === 'declared' ? found.name : '*'}`] : [];
+  return target?.tier === 'feature' && target.slot !== PROVIDERS_SLOT ? [target.owner?.root ?? found.file] : [];
 })));
 
 /** A mounting route file mounts one feature and declares no component of its own. */

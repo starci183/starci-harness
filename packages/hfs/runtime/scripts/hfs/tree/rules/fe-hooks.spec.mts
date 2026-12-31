@@ -57,8 +57,8 @@ test('the request hooks of SWR are imported by the SWR family alone', (t) => {
   }), [1, 2, 3, 4].map(line => `FE_SWR_OUTSIDE_FAMILY ${S}/modules/utils/a.ts:${line}`));
 });
 
-test('the slot of the SWR hooks asks a hook file for its hook, its library and the client directive', (t) => {
+test('the slot of the SWR hooks asks a hook file for its hook and its library', (t) => {
   const at = `${S}/hooks/swr/api/graphql/queries/useQueryCartSwr.ts`;
-  assert.deepEqual(of(t, 'FE_HOOKS_ARE_HOOKS', { [at]: "'use client';\nimport useSWR from 'swr';\nexport const useCartSwr = () => useSWR;\n" }), []);
-  assert.deepEqual(of(t, 'FE_HOOKS_ARE_HOOKS', { [at]: 'export const useCart = () => 1;\n' }), [`FE_HOOKS_ARE_HOOKS ${at}`, `FE_HOOKS_ARE_HOOKS ${at}`, `FE_HOOKS_ARE_HOOKS ${at}`]);
+  assert.deepEqual(of(t, 'FE_HOOKS_ARE_HOOKS', { [at]: "import useSWR from 'swr';\nexport const useCartSwr = () => useSWR;\n" }), []);
+  assert.deepEqual(of(t, 'FE_HOOKS_ARE_HOOKS', { [at]: 'export const useCart = () => 1;\n' }), [`FE_HOOKS_ARE_HOOKS ${at}`, `FE_HOOKS_ARE_HOOKS ${at}`]);
 });

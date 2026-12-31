@@ -15,6 +15,6 @@ data:
   tests: none
   budget: {file: 200, barrel: 400}
   rules: [FE_HOOKS_ARE_HOOKS, FE_TRANSPORT_OWNER]
-  # A hook file exports its hook, is a client module and wraps one request hook of SWR. The name of the hook need not be that of the file.
+  # A hook file exports its hook and wraps one request hook of SWR. The name of the hook need not be that of the file.
   molds:
-    - {file: "api/**/use<Name>Swr.ts", rule: FE_HOOKS_ARE_HOOKS, export: ["use*Swr"], imports: {must: [[swr, swr/mutation, swr/immutable, swr/subscription]]}, directive: {use client: must}}
+    - {file: "api/**/use<Name>Swr.ts", rule: FE_HOOKS_ARE_HOOKS, export: ["use*Swr"], imports: {must: [[swr, swr/mutation, swr/immutable, swr/subscription]]}}

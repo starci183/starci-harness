@@ -2,7 +2,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { judged, said } from '../../../../../test/helpers/tree-fixture.mjs';
-import { DECLARED_MOLDS } from '../mold.mjs';
 import { BE_CORE_MODULE_RULES } from './be-core-module.mjs';
 
 const ORDERS = 'src/modules/domain/orders';
@@ -55,20 +54,4 @@ test('only a representative module overrides register, and only as the one overr
     'src/modules/domain/wrong/wrong.module.ts': `${nest}@Module({})\nexport class WrongModule {\n  static register(options: object): DynamicModule { return options as never; }\n}\n`,
   } });
   assert.deepEqual(said(found), ['BE_MODULE_SHAPE src/modules/domain/right/sub.module.ts:4', 'BE_MODULE_SHAPE src/modules/domain/wrong/wrong.module.ts:4']);
-});
-
-test('the mold of a domain capability: its class, base, decorator, register and the files beside it', (t) => {
-  const beside = (name: string): Record<string, string> => ({
-    [`src/modules/domain/${name}/${name}.module-definition.ts`]: `${kit}export const { ConfigurableModuleClass } = defineCapabilityModule<object>();\n`,
-    [`src/modules/domain/${name}/${name}.options.ts`]: 'export interface Options {}\n',
-    [`src/modules/domain/${name}/index.ts`]: 'export {};\n',
-  });
-  const module = (name: string): string => `${nest}import { ConfigurableModuleClass } from './${name}.module-definition';\n@Module({})\nexport class ${name === 'right' ? 'Right' : 'Other'}Module extends ConfigurableModuleClass {\n  static register() {}\n}\n`;
-  assert.deepEqual(said(judged(t, [DECLARED_MOLDS], { files: {
-    ...beside('right'), 'src/modules/domain/right/right.module.ts': module('right'),
-    'src/modules/domain/wrong/wrong.module.ts': `${nest}@Module({})\nexport class OtherModule {}\n`,
-  } })), [
-    'BE_MODULE_SHAPE src/modules/domain/wrong/wrong.module.ts', 'BE_MODULE_SHAPE src/modules/domain/wrong/wrong.module.ts', 'BE_MODULE_SHAPE src/modules/domain/wrong/wrong.module.ts',
-    'BE_MODULE_SHAPE src/modules/domain/wrong/wrong.module.ts:2', 'BE_MODULE_SHAPE src/modules/domain/wrong/wrong.module.ts:2', 'BE_MODULE_SHAPE src/modules/domain/wrong/wrong.module.ts:2',
-  ]);
 });

@@ -6,7 +6,7 @@ import type { Ask } from '../ask.mjs';
 import type { Judging, TreeRule } from '../rule.mjs';
 import type { TreeFile } from '../side-tree.mjs';
 import { atOf, placeOf, type At, type Skeleton, type Use } from '../skeleton.mjs';
-import { aliasTarget, firstStatement, isRelative, judgedFiles, resolveRelative } from './be-core-shared.mjs';
+import { firstStatement, isRelative, judgedFiles, resolveRelative } from './be-core-shared.mjs';
 
 const CODE = 'BE_PUBLIC_SURFACE';
 /** The tiers whose files belong to an owner with a root `index.ts`. */
@@ -33,7 +33,7 @@ const importsRegistry = (ask: Ask, rel: string, target: string): boolean => {
 
 interface Importer extends Judging { readonly rel: string; readonly self: string | null; readonly use: Use }
 
-const judgeOwnerEntry = ({ ask, report, rel, self, use }: Importer): void => {
+const judgeOwnerEntry = ({ ask, tree, report, rel, self, use }: Importer): void => {
   const { specifier, at } = use;
   const say = (message: string): void => { report(CODE, rel, at, message); };
   if (isRelative(specifier)) {
@@ -42,7 +42,7 @@ const judgeOwnerEntry = ({ ask, report, rel, self, use }: Importer): void => {
     if (path.posix.basename(target) === 'index' && path.posix.dirname(target) === self) say(`\`${specifier}\` goes through this owner's own \`index.ts\`. The index is the surface other owners see; inside the owner import the file that declares the symbol, relatively.`);
     return;
   }
-  const target = aliasTarget(specifier);
+  const target = tree.aliased(specifier);
   if (target === null) return;
   const owner = ownerOfTarget(ask, target);
   if (!owner) {
@@ -56,11 +56,11 @@ const judgeOwnerEntry = ({ ask, report, rel, self, use }: Importer): void => {
   if (inside !== '' && inside !== 'index' && !importsRegistry(ask, rel, target)) say(`\`${specifier}\` reaches into a file of another owner. Import the owner's public entry (its \`index.ts\`) and export what you need from there.`);
 };
 
-const judgeSelfAndEscape = ({ ask, report, rel, self, use }: Importer): void => {
+const judgeSelfAndEscape = ({ ask, tree, report, rel, self, use }: Importer): void => {
   if (!self) return;
   const { specifier, at } = use;
   if (!isRelative(specifier)) {
-    const target = aliasTarget(specifier);
+    const target = tree.aliased(specifier);
     if (target !== null && ownerOfTarget(ask, target) === self) report(CODE, rel, at, `\`${specifier}\` reaches this owner through its own public alias. That is the owner talking to itself through its front door: a cycle magnet, and a lie about the boundary - the alias exists to say "this comes from elsewhere". Use a relative import.`);
     return;
   }

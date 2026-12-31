@@ -1,12 +1,12 @@
-// be-core-owner.mts - who may import a raw infrastructure library (`BE_INFRA_OWNER`) or a sibling service app (`BE_SERVICE_ISOLATION`), hold persistence in a
-// class or a function of its own (`BE_UNNAMED_DATA_ACCESS`), or carry the name of a test double in production source (`BE_SOURCE_FORM`).
+// be-core-owner.mts - who may import a raw infrastructure library (`BE_INFRA_OWNER`) or a sibling service app (`BE_SERVICE_ISOLATION`), or hold persistence in a
+// class or a function of its own (`BE_UNNAMED_DATA_ACCESS`).
 import path from 'node:path';
 import type { Ask } from '../ask.mjs';
 import type { Judging, TreeRule } from '../rule.mjs';
 import type { TreeFile } from '../side-tree.mjs';
 import type { At, Class, Member, Parameter, Written } from '../skeleton.mjs';
 import { mayHoldEntityManager } from './be-core-data.mjs';
-import { aliasTarget, allClasses, inCli, inTestWorld, isRelative, isSpecPath, judgedFiles, resolveRelative } from './be-core-shared.mjs';
+import { allClasses, inCli, inTestWorld, isRelative, judgedFiles, resolveRelative } from './be-core-shared.mjs';
 
 const SLOT_OWNER = 'slot:';
 
@@ -48,7 +48,7 @@ const judgeServices = ({ ask, tree, report }: Judging, { rel, skeleton }: TreeFi
   for (const use of skeleton.uses) {
     if (use.form !== 'import' && use.form !== 'export' && use.form !== 'dynamic') continue;
     const led = isRelative(use.specifier) ? null : tree.lead(rel, use.specifier);
-    const target = isRelative(use.specifier) ? resolveRelative(rel, use.specifier) : aliasTarget(use.specifier) ?? led?.replace(/\.[cm]?[jt]sx?$/u, '') ?? null;
+    const target = isRelative(use.specifier) ? resolveRelative(rel, use.specifier) : tree.aliased(use.specifier) ?? led?.replace(/\.[cm]?[jt]sx?$/u, '') ?? null;
     if (!target) continue;
     const reached = [`${target}.ts`, `${target}/index.ts`].find(isAppSlot);
     const other = reached ? ask.ownerOf(reached) : null;
@@ -94,30 +94,12 @@ const judgeHolders = ({ ask, report }: Judging, { rel, skeleton }: TreeFile): vo
   }
 };
 
-// -- test doubles ------------------------------------------------------------------------------------------------
-
-const DOUBLE_WORDS: ReadonlySet<string> = new Set(['mock', 'fake', 'stub']);
-const doubleWordOf = (name: string): string | null =>
-  name.split(/[^A-Za-z0-9]+/u).flatMap(part => part.match(/[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+/gu) ?? []).find(word => DOUBLE_WORDS.has(word.toLowerCase())) ?? null;
-
-const judgeDoubles = ({ ask, report }: Judging, { rel, skeleton }: TreeFile): void => {
-  if (isSpecPath(rel) || ask.slotOf(rel)?.startsWith('be.tests.')) return;
-  const say = (name: string, at: At): void => {
-    const word = doubleWordOf(name);
-    if (word) report('BE_SOURCE_FORM', rel, at, `\`${name}\` carries the test-double word \`${word}\` in production source. A double belongs in a spec or \`src/tests\`; a production offline or deterministic driver is an options-driven adapter of the port (its behaviour chosen by the module's options), renamed for what it does (\`TemplateCatalogAdapter\`, \`OfflineDrafter\`), and selected by configuration, never by being a mock.`);
-  };
-  for (const item of allClasses(skeleton)) if (item.name !== null) say(item.name, item.at);
-  for (const item of skeleton.declarations) {
-    if (item.is === 'function' || (item.is === 'variable' && item.exported === 'named' && item.of === undefined)) say(item.name, item.at);
-  }
-};
-
 export const BE_CORE_OWNER_RULES: readonly TreeRule[] = [{
-  codes: ['BE_INFRA_OWNER', 'BE_SERVICE_ISOLATION', 'BE_UNNAMED_DATA_ACCESS', 'BE_SOURCE_FORM'], sides: ['be'],
+  codes: ['BE_INFRA_OWNER', 'BE_SERVICE_ISOLATION', 'BE_UNNAMED_DATA_ACCESS'], sides: ['be'],
   judge(judging) {
     for (const file of judgedFiles(judging.tree)) {
       if (!file.package) judgeImports(judging, file);
-      for (const judge of [judgeServices, judgeHolders, judgeDoubles]) judge(judging, file);
+      for (const judge of [judgeServices, judgeHolders]) judge(judging, file);
     }
   },
 }];

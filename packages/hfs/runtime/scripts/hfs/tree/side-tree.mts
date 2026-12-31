@@ -1,6 +1,7 @@
 // side-tree.mts - the tree of an app, built in memory at each run: every source file read once, its skeleton kept, the skeletons joined by their imports.
 import fs from 'node:fs';
 import path from 'node:path';
+import { isInside, slash } from '../architecture/config.mjs';
 import type { ArchitectureConfig, TypeScriptApi } from '../architecture/config.mjs';
 import type { OwnerRoot } from '../architecture/hfs-graph.mjs';
 import { canonCloneNodes } from '../architecture/canon-clones.mjs';
@@ -51,6 +52,8 @@ export interface SideTree {
   /** The tokens of a file of `files`, names and values left out: what the search for repeated code compares. */
   tokens(rel: string): TokenizedFile | null;
   lead: SideReading['lead'];
+  /** The path below the side, without an extension, that an alias of its tsconfig files names, whether or not anything lies there; null for any other specifier. */
+  aliased(specifier: string): string | null;
   packageEntries: SideReading['packageEntries'];
   /** `<slot>:<root>` of the owner of a file, else of its slot instance. */
   unit(rel: string): string | null;
@@ -64,6 +67,22 @@ export interface TreeReader {
   /** How many files were read, and the characters of their text. */
   readonly read: { readonly files: number; readonly characters: number };
 }
+
+/** The `paths` of the projects of a side: an alias that two of them spell differently goes by the first. */
+const aliasesOf = (config: ArchitectureConfig, { projects }: SideReading): SideTree['aliased'] => {
+  const paths = projects.flatMap(({ folder, options }) => Object.entries(options.paths ?? {}).flatMap(([alias, [target]]) => (target === undefined ? []
+    : [{ alias, target: path.resolve(options.baseUrl ?? folder, target) }])));
+  return (specifier) => {
+    for (const { alias, target } of paths) {
+      const [head = '', tail] = alias.split('*');
+      const isHere = tail === undefined ? specifier === alias : specifier.length >= head.length + tail.length && specifier.startsWith(head) && specifier.endsWith(tail);
+      if (!isHere) continue;
+      const found = target.replace('*', specifier.slice(head.length, specifier.length - (tail?.length ?? 0))).replace(/\.[cm]?[jt]sx?$/u, '');
+      return isInside(config.root, found) ? slash(path.relative(config.root, found)) : null;
+    }
+    return null;
+  };
+};
 
 type Place = (rel: string, skeleton: Skeleton) => TreeFile;
 
@@ -103,7 +122,7 @@ const joinSide = (ts: TypeScriptApi, config: ArchitectureConfig, reading: SideRe
   }
   const sources = readSources(config, reading, files, place, skeletonOf);
   return {
-    ts, config, profile: resolver.repo.profile, files, sources, beside: reading.beside, links, from: reading.links, to, ownerRoots, errors: reading.errors, lead: reading.lead, packageEntries: reading.packageEntries,
+    ts, config, profile: resolver.repo.profile, files, sources, beside: reading.beside, links, from: reading.links, to, ownerRoots, errors: reading.errors, lead: reading.lead, aliased: aliasesOf(config, reading), packageEntries: reading.packageEntries,
     names: joinNames(file => reading.files.get(file) ?? reading.beside.get(file) ?? sources.get(file)?.skeleton, reading.lead),
     unit: rel => units.get(rel) ?? null,
     tokens: rel => tokens.get(path.join(config.root, rel)) ?? null,

@@ -37,14 +37,6 @@ export const inCli = (ask: Ask, rel: string): boolean => ask.slotOf(rel) === 'be
 export const isRelative = (specifier: string): boolean => specifier === '.' || specifier === '..' || specifier.startsWith('./') || specifier.startsWith('../');
 export const resolveRelative = (rel: string, specifier: string): string => path.posix.join(path.posix.dirname(rel), specifier);
 
-/** The aliases the managed tsconfig of a back end declares (templates/be/tool-config/tsconfig.json). */
-const ALIASES: readonly (readonly [string, string])[] = [['@features/', 'src/features/'], ['@modules/', 'src/modules/'], ['@tests/', 'src/tests/']];
-/** The path of the side (no extension) an alias names, whether or not anything lies there. */
-export const aliasTarget = (specifier: string): string | null => {
-  const alias = ALIASES.find(([prefix]) => specifier.startsWith(prefix));
-  return alias ? path.posix.join(alias[1], specifier.slice(alias[0].length)) : null;
-};
-
 /** The classes a file writes: declared, held by a constant, or written inside a value. */
 export const allClasses = (skeleton: Skeleton): readonly Class[] => {
   const found = skeleton.declarations.flatMap(item => (item.is === 'class' ? [item.class] : []));

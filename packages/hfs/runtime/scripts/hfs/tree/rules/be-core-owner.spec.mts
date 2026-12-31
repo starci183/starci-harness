@@ -29,12 +29,3 @@ test('persistence is held by no class and no free function of its own', (t) => {
   const found = judged(t, BE_CORE_OWNER_RULES, { files: { [`${DIR}/orders.service.ts`]: `${orm}export class Right { constructor(readonly em: EntityManager) {} }\n`, [`${DIR}/wrong.ts`]: text } });
   assert.deepEqual(said(found), [2, 5, 6, 8].map(line => `BE_UNNAMED_DATA_ACCESS ${DIR}/wrong.ts:${line}`));
 });
-
-test('no name of production source carries the word of a test double', (t) => {
-  const found = judged(t, BE_CORE_OWNER_RULES, { files: {
-    [`${DIR}/right.ts`]: 'export class TemplateAdapter {}\nconst mock = 1;\nexport const { fake } = { fake: 1 };\nexport const stubborn = 1;\n',
-    [`${DIR}/a.spec.ts`]: 'export class FakeClock {}\n',
-    [`${DIR}/wrong.ts`]: 'export class FakeClock {}\nfunction mockOrders() {}\nexport const stub_mail = 1;\n',
-  } });
-  assert.deepEqual(said(found), [1, 2, 3].map(line => `BE_SOURCE_FORM ${DIR}/wrong.ts:${line}`));
-});

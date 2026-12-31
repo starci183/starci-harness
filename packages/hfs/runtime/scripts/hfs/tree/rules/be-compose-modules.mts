@@ -12,7 +12,7 @@ import { classesIn, lastName } from '../ask.mjs';
 import type { Judging, TreeRule } from '../rule.mjs';
 import type { TreeFile } from '../side-tree.mjs';
 import { atOf, type At, type Class, type Value } from '../skeleton.mjs';
-import { compositionOf, declaredAt, entryNamed, groupBy, isComposeGroup, isFrom, isModuleClass, rootModuleOf, rootsOf, walkFile, walkValue } from './be-compose-shared.mjs';
+import { compositionOf, declaredAt, entryNamed, groupBy, isComposeGroup, isFrom, isModuleClass, rootsOf, walkFile, walkValue } from './be-compose-shared.mjs';
 
 const SHAPE = 'BE_MODULE_SHAPE';
 const CAPABILITY_TIERS: ReadonlySet<string> = new Set(['domain', 'platform', 'integrations']);
@@ -55,7 +55,7 @@ interface Reference {
 
 const isAppRoot = (file: TreeFile): boolean => Boolean(file.slot?.startsWith('be.app.')) && (path.posix.basename(file.rel) === 'app.module.ts' || isComposeGroup(file.rel));
 
-/** The references of one file, and its `isGlobal: true` where no app is composed. */
+/** The references of one file. */
 const referencesOf = (judging: Judging, modules: Modules, file: TreeFile): Reference[] => {
   const found: Reference[] = [];
   const seen = new Set<Value>();
@@ -74,14 +74,9 @@ const referencesOf = (judging: Judging, modules: Modules, file: TreeFile): Refer
     if (imports?.is === 'array') for (const element of imports.items) note(element, true, root.of);
     else if (value.is === 'array' && isComposeGroup(file.rel)) for (const element of value.items) note(element, true, root.of);
     else if (isRegister(value)) note(value, false, root.of);
-    const global = entryNamed(value, 'isGlobal');
-    if (global && isTrue(global.value) && !isRoot) judging.report(SHAPE, file.rel, global.at, '`isGlobal: true` appears only in the app root (apps/<app>/src/app.module.ts or a group of apps/<app>/src/compose/), where the representative module of a capability is registered; a module never decides its own globality.');
   });
   return found;
 };
-
-const appOfRoot = ({ tree }: Judging, rel: string): string | null => tree.config.apps
-  .find(app => rel === rootModuleOf(app.name) || (isComposeGroup(rel) && rel.startsWith(`apps/${app.name}/src/compose/`)))?.name ?? null;
 
 const judgeRoots = (judging: Judging, references: readonly Reference[]): void => {
   for (const item of references) {
@@ -92,16 +87,13 @@ const judgeRoots = (judging: Judging, references: readonly Reference[]): void =>
   }
 };
 
-const judgeImporters = (judging: Judging, references: readonly Reference[], inApps: ReadonlyMap<string, ReadonlySet<string>>): void => {
+const judgeImporters = (judging: Judging, references: readonly Reference[], inApps: ReadonlySet<string>): void => {
   for (const [key, list] of groupBy(references.filter(item => !item.isRoot && item.viaImports), item => item.key)) {
     const [first] = list;
     if (!first) continue;
     const { target } = first;
-    const apps = inApps.get(key);
-    if (apps) {
-      for (const item of list) judging.report(SHAPE, item.rel, item.at, `${target.name} is registered in the root of app ${[...apps].sort(byCodeUnit).join(', ')}, so no other module imports it; consume it through its Inject*() decorators.`);
-      continue;
-    }
+    // One that the app root registers is no sub-module: importing it is the finding of another owner's module.
+    if (inApps.has(key)) continue;
     const importers = new Set(list.map(item => item.importer));
     const owner = target.file.owner?.root;
     const isFeatureCase = target.file.tier === 'feature' && owner !== undefined && list.every(item => item.importerOwner === owner);
@@ -117,13 +109,8 @@ const REGISTER_ONCE: TreeRule = {
     // The test world composes apps the way an app root does: it is no importer of a module.
     const references = [...judging.tree.files.values()].filter(file => !isTestWorldSlot(file.slot)).flatMap(file => referencesOf(judging, modules, file));
     const roots = references.filter(item => item.isRoot);
-    const inApps = new Map<string, Set<string>>();
-    for (const item of roots) {
-      const apps = inApps.get(item.key) ?? new Set<string>();
-      inApps.set(item.key, apps.add(appOfRoot(judging, item.rel) ?? item.rel));
-    }
     judgeRoots(judging, roots);
-    judgeImporters(judging, references, inApps);
+    judgeImporters(judging, references, new Set(roots.map(item => item.key)));
   },
 };
 

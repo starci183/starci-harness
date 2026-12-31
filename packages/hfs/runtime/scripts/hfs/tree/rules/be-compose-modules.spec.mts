@@ -48,14 +48,13 @@ test('an app registers a capability app-wide', (t) => {
   }, 'BE_MODULE_SHAPE'), [`BE_MODULE_SHAPE ${ROOT}:4`, `BE_MODULE_SHAPE ${ROOT}:4`]);
 });
 
-test('a second importer of a sub-module, a registered one imported again and a stray isGlobal', (t) => {
+test('a second importer of a sub-module; one the app root registers is no sub-module', (t) => {
   const sub = (name: string, imports: string) => ({ [`${ORDERS}/${name}.module.ts`]: `${HEAD}import { PartModule } from './part.module';\nimport { ClockModule } from '@modules/platform/clock/clock.module';\n@Module({ imports: [${imports}] }) export class ${name}Module {}\n` });
   assert.deepEqual(judge(t, {
     [`${ORDERS}/part.module.ts`]: `${HEAD}@Module({}) export class PartModule {}\n`,
     ...sub('a', 'PartModule'),
     ...sub('b', 'PartModule,\n  ClockModule'),
-    [`${ORDERS}/c.ts`]: 'export const options = { isGlobal: true };\n',
-  }, 'BE_MODULE_SHAPE'), [`BE_MODULE_SHAPE ${ORDERS}/b.module.ts:4`, `BE_MODULE_SHAPE ${ORDERS}/b.module.ts:5`, `BE_MODULE_SHAPE ${ORDERS}/c.ts:1`]);
+  }, 'BE_MODULE_SHAPE'), [`BE_MODULE_SHAPE ${ORDERS}/b.module.ts:4`]);
 });
 
 test('a feature has one module per transport, and its definitions and builders stay beside them', (t) => {
