@@ -2,8 +2,9 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
-## 0.1.93 - 2027-01-01
+## 0.2.0 - 2027-01-01
 
+- Removed: the gallery of screens: the exports `@starci/gallery/vite` and `@starci/gallery/shooter`, the parsers of `explain.md` and `screen.yaml`, the flow map, the design comparison and the run over running pages of `shooter-cli`, which now draws a draft alone (`--draft`). App follow-up: delete the root `gallery/` folder and draw the pages from their `shape.yaml` in `fe/gallery/`.
 - Changed: requires `@starci/grammar` 0.65.0. App follow-up: none.
 
 ## 0.1.92 - 2026-12-31

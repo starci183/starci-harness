@@ -5,9 +5,8 @@ import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import type TypeScript from "typescript"
 import type { ViteDevServer } from "vite"
-import type { GalleryShotResult } from "./capture.ts"
 import type { PlaywrightBrowser, PlaywrightPage } from "./playwright-types.ts"
-import { findFrontEnd, isInside, oneLine, openPage, packageFolder, rootImport, serve, tsAliases, waitStill } from "./render.ts"
+import { findFrontEnd, oneLine, openPage, packageFolder, rootImport, serve, tsAliases, waitStill } from "./render.ts"
 import type { FrontEnd } from "./render.ts"
 import { SHOT_HEIGHTS, fitViewportToScrollers, loadPlaywright, sha256File } from "./viewport.ts"
 
@@ -77,6 +76,14 @@ export function shapesOf(state: DraftState | null, draft: string, errors: readon
     return state.keys
 }
 
+/** One picture of a shape at a width. */
+export interface DraftShot {
+    readonly id: string
+    readonly width: number
+    readonly sha256: string
+    readonly notes: readonly string[]
+}
+
 /** What a draft run is told. */
 export interface RunDraftOptions {
     readonly repoRoot: string
@@ -91,7 +98,7 @@ export interface RunDraftOptions {
 
 /** What a draft run made. */
 export interface DraftReport {
-    readonly results: readonly GalleryShotResult[]
+    readonly results: readonly DraftShot[]
     readonly problems: readonly string[]
 }
 
@@ -103,11 +110,10 @@ export async function runDraftShooter(options: RunDraftOptions): Promise<DraftRe
     const draft = resolve(repoRoot, options.draft)
     const out = resolve(repoRoot, options.out)
     const widths = options.widths.filter(isShotWidth)
-    if (widths.length === 0 || widths.length !== options.widths.length) throw new Error(`gallery shots are 1440 and 390 only (got ${options.widths.join(",")})`)
+    if (widths.length === 0 || widths.length !== options.widths.length) throw new Error(`the pictures of a draft are 1440 and 390 only (got ${options.widths.join(",")})`)
     if (!existsSync(draft)) throw new Error(`no draft module at ${draft}`)
-    if (isInside(join(repoRoot, "gallery"), out)) throw new Error("--out lies inside gallery/: pictures of a draft never lie in the gallery")
     const front = findFrontEnd(repoRoot)
-    const ts = createRequire(join(packageFolder("typescript", [front.folder, repoRoot, join(repoRoot, "gallery")]), "package.json"))(".") as typeof TypeScript
+    const ts = createRequire(join(packageFolder("typescript", [front.folder, repoRoot, join(repoRoot, "fe", "gallery")]), "package.json"))(".") as typeof TypeScript
     const markup = handMarkup(ts, draft)
     if (markup.length > 0) throw new Error(`a draft is Grammar only:\n${markup.join("\n")}`)
 
@@ -117,7 +123,7 @@ export async function runDraftShooter(options: RunDraftOptions): Promise<DraftRe
     const stderr = options.stderr ?? ((line: string) => {
         process.stderr.write(`${line}\n`)
     })
-    const results: GalleryShotResult[] = []
+    const results: DraftShot[] = []
     const problems: string[] = []
     const work = mkdtempSync(join(tmpdir(), "starci-draft-"))
     let server: ViteDevServer | undefined
@@ -154,7 +160,7 @@ export async function runDraftShooter(options: RunDraftOptions): Promise<DraftRe
                     const notes = [...new Set(errors)]
                     problems.push(...notes.map((note) => `${label}: ${note}`))
                     const digest = sha256File(file)
-                    results.push({ id: shape, width, state: "draft", sha256: digest, notes })
+                    results.push({ id: shape, width, sha256: digest, notes })
                     stdout(`sha256 ${label} ${digest}`)
                 } catch (error) {
                     problems.push(`${label}: ${oneLine(error instanceof Error ? error.message : String(error))}`)

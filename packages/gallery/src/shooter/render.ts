@@ -45,7 +45,7 @@ export function packageFolder(name: string, folders: readonly string[]): string 
             continue
         }
     }
-    throw new Error(`${name} is not installed in the app: run npm install at its root and in gallery/`)
+    throw new Error(`${name} is not installed in the app: run npm install at its root and in fe/gallery/`)
 }
 
 /** The line that imports the Grammar root of the app's family as `Root`. */
@@ -180,7 +180,7 @@ const compileStyles = async (folder: string): Promise<string> => {
 /** Serves `entry` with the front end of the app on a free port of 127.0.0.1; `faults` gathers what vite could not transform. */
 export const serve = async (opts: ServeOptions): Promise<{ readonly server: ViteDevServer; readonly url: string; readonly faults: readonly string[] }> => {
     const { repoRoot, front, work } = opts
-    const folders = [join(repoRoot, "gallery"), front.folder, repoRoot]
+    const folders = [join(repoRoot, "fe", "gallery"), front.folder, repoRoot]
     const vite = (await import(pathToFileURL(join(packageFolder("vite", folders), "dist", "node", "index.js")).href)) as typeof Vite
     const styles = await compileStyles(front.folder)
     const alias: { find: RegExp; replacement: string }[] = []

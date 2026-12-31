@@ -1,4 +1,4 @@
-// Reusable low-level Playwright helpers for gallery capture scripts (shared by declarative shooter and custom app scripts).
+// The Playwright helpers of the pictures of a draft (draft.ts, render.ts).
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
@@ -86,30 +86,6 @@ export async function fitViewportToScrollers(
         await page.waitForTimeout(100)
     }
     return current
-}
-
-/** Hides Next.js dev overlays (`nextjs-portal`) so dev indicators never pollute gallery screenshots. */
-export async function hideDevOverlays(page: PlaywrightPage): Promise<void> {
-    await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" })
-}
-
-/**
- * Scrolls down the document in `0.8 * innerHeight` steps to wake intersection-observed sections and lazy media,
- * returns to `(0, 0)`, and waits (bounded) for all `document.images` to finish decoding.
- */
-export async function scrollWakeLazyMedia(page: PlaywrightPage): Promise<void> {
-    await page.evaluate(async (): Promise<void> => {
-        for (let y = 0; y < document.documentElement.scrollHeight; y += Math.max(200, Math.floor(window.innerHeight * 0.8))) {
-            window.scrollTo(0, y)
-            await new Promise<void>((done) => {
-                setTimeout(done, 80)
-            })
-        }
-        window.scrollTo(0, 0)
-    })
-    await page
-        .waitForFunction(() => Array.from(document.images).every((image) => image.complete), undefined, { timeout: 10000 })
-        .catch(() => undefined)
 }
 
 /** Returns the hex SHA-256 digest of a file on disk. */

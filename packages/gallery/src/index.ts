@@ -1,14 +1,8 @@
-// The pure side of @starci/gallery: the explain.md reader, the model of screens, statuses and states, the words. The config of the gallery by shape is `defineGallery` here; the Vite config of a gallery of screens is `@starci/gallery/vite`.
-export { FIELDS, SHOT_WIDTHS, flowList, introClauses, linkList, noteToMarkdown, parseExplain } from "./explain.ts"
-export type { Explain, Field, Flow, Link, Problem, Region, Width } from "./explain.ts"
-export { LENSES, MAX_ROUNDS, MIN_ROUNDS, auditFlag, explainOf, readScreen } from "./screen.ts"
-export type { AuditFlag, Lens, ScreenAudit, ScreenConsidered, ScreenDoc, ScreenRound, ScreenSection, Verdict } from "./screen.ts"
-export { LABELS, capitalize, fill, galleryLocale } from "./labels.ts"
-export type { Labels } from "./labels.ts"
-export { STATE_KINDS, buildModel, devPath, splitState, statusOf } from "./model.ts"
-export type { Area, Counts, Model, RawFrame, RawGallery, RawScreen, Screen, StateKind, Status } from "./model.ts"
+// The pure side of @starci/gallery: the config an app writes (`defineGallery`), the shapes as data, the words.
 export { defineGallery } from "./config.ts"
 export type { GalleryAppConfig, GalleryConfig, GalleryUser } from "./config.ts"
 export { SHAPE_KINDS, SHOT_SIZES } from "./shape.ts"
 export type { Shape, ShapeDoc, ShapeKind, ShapeReview, ShapeStatus } from "./shape.ts"
 export { kindOfFolder } from "./records.ts"
+export { LABELS, capitalize, fill, galleryLocale } from "./labels.ts"
+export type { Labels } from "./labels.ts"
