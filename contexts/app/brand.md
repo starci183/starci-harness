@@ -7,7 +7,7 @@
 A changed brand is the owner's choice, and reaches further than the file:
 
 - raise the `version` of the base: every picture of an older version is drawn again;
-- where the app keeps a canvas: `node node_modules/@starci/hfs/runtime/scripts/hfs/canvas-tokens.mjs`, commit the result;
+- where the app keeps a canvas: `node node_modules/@starci/hfs/runtime/scripts/hfs/gallery/canvas-tokens.mjs`, commit the result;
 - look at the screens that show the brand;
 - a new typeface: change the one font module, then read the computed `font-family` and the console on the served page.
 
