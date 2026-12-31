@@ -4,7 +4,8 @@
  * `skeleton`, `placeholder` or `fallback` prop, an imported `...Skeleton` twin, a waiting flag that picks between two different components, and a
  * `...Placeholder` object that is the ready data with its lists emptied.
  *
- * WHAT IT LETS THROUGH: a flag that draws nothing (`isLoading ? null : <SeeMore />`), the same component on both sides, a shape built in another file.
+ * WHAT IT LETS THROUGH: a flag that draws nothing (`isLoading ? null : <SeeMore />`), the same component on both sides, the
+ * fallback of a `Suspense` or an error boundary, a shape built in another file.
  */
 
 import type { TSESTree } from "@typescript-eslint/utils"
@@ -37,6 +38,9 @@ const armName = (expression: Node): string | null => {
   if (expression.type === "JSXElement") return jsxElementName(expression.openingElement)
   return expression.type === "JSXFragment" ? "<>" : null
 }
+
+/** A boundary of React shows its fallback in the place of a part that is not there: `no-null-suspense-fallback` asks for that markup. */
+const BOUNDARY = /(?:^|\.)(?:Suspense|\w*Boundary)$/
 
 const PLACEHOLDER = /Placeholder$/
 
@@ -82,7 +86,7 @@ export const noPlaceholderProp = defineRule({
         const name = node.name && node.name.type === "JSXIdentifier" ? node.name.name : null
         if (name !== "skeleton" && name !== "placeholder" && name !== "fallback") return
         const value = node.value
-        if (!value || value.type !== "JSXExpressionContainer") return
+        if (!value || value.type !== "JSXExpressionContainer" || BOUNDARY.test(jsxElementName(node.parent) ?? "")) return
         const expression = value.expression
         if (expression.type === "JSXElement" || expression.type === "JSXFragment") {
           context.report({ node, messageId: "prop" })

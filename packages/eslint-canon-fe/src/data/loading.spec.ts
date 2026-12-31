@@ -29,6 +29,7 @@ test("contexts/ui/screen.md: a ready-made resting shape is not handed", () => {
       { filename: BLOCK, code: "const E = () => <Card isLoading={pending} />" },
       // the leaf a component rests WITH is not a twin of one
       { filename: BLOCK, code: "import { Skeleton } from \"./Skeleton\"" },
+      { filename: at("apps/web/src/features/pages/OrdersPage/index.tsx"), code: "const E = () => <Suspense fallback={<LoadingNotice label={t('wait')} />}><Orders /></Suspense>" },
       // a string fallback is not a tree
       { filename: BLOCK, code: "const E = () => <Card fallback=\"none yet\" />" },
     ],
