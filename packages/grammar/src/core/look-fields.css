@@ -1,45 +1,10 @@
 /* The HeroUI look of Core: fields. Only the Core family; Offset Pop keeps Common's paints. */
 @layer starci-grammar-lock-core {
     /* @grammar-owner: Input, Textarea, Select, ComboBox, SearchField, NumberField, DatePicker, OtpInput, CopyField, ColorPicker, PressableField */
-    /* On a white host (card, overlay, raised pane) a field is HeroUI's secondary input: the `--fill` ground, no shadow. */
-    /* The placeholder is a little darker there: `--muted` alone is under 4.5:1 on the fill. */
-    .grammar-common-root[data-grammar-family="core"] :is(
-        .starci-core-surface,
-        .starci-core-dialog,
-        .starci-core-drawer,
-        .starci-core-popover,
-        .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not(:has(.starci-core-pane-grid), [data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"]),
-        .starci-core-chat-frame:not(.starci-core-pane *, [data-grammar-overlay-surface] *, .starci-core-surface *, .starci-core-split-pane *, .starci-core-vault-frame *),
-        .starci-core-split-pane:not(.starci-core-pane *, .starci-core-surface *) > .starci-core-split-region[data-grammar-split-region="primary"]:not(:has(.starci-core-pane-grid)),
-        .starci-core-vault-center,
-        .starci-core-section-list:not(:is(.starci-core-surface, .starci-core-pane:where(:not([data-grammar-pane-ground="page"])), .starci-core-pane-section:where(:not([data-grammar-pane-ground="page"] *)), .starci-core-side-panel, .starci-core-sidebar, [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *),
-        .starci-core-data-table-list:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *)
-    ) {
-        --field-background: var(--fill);
-        --field-hover: var(--fill-hover);
-        --field-focus: var(--fill);
-        --field-shadow: 0 0 0 0 transparent;
-        --field-placeholder: color-mix(in oklab, var(--muted), var(--foreground) 10%);
-        --color-field: var(--fill);
-        --color-field-hover: var(--fill-hover);
-        --input-autofill-base: var(--surface);
-        --textarea-autofill-base: var(--surface);
-        --search-field-group-autofill-base: var(--surface);
-    }
-
     /*
-     * A notice or an accordion standing on the page is a white card too, so a field or a copied value inside it parts from it with the same
-     * fill. Weight (0,3,0): a notice inside a card keeps its own rule.
+     * A field has one paint on every ground: the theme's `--fill` and the hairline inside its edge. The fill is translucent, so it is one step darker than
+     * whatever it stands on, and no host is asked for.
      */
-    /* @grammar-owner: Alert, Accordion */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-alert,
-    .grammar-common-root[data-grammar-family="core"] :where(.starci-core-generic-accordion:not(:is(.starci-core-surface, .starci-core-pane:where(:not([data-grammar-pane-ground="page"])), .starci-core-pane-section:where(:not([data-grammar-pane-ground="page"] *)), .starci-core-side-panel, .starci-core-sidebar, [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *)) {
-        --field-background: var(--fill);
-        --field-hover: var(--fill-hover);
-        --field-focus: var(--fill);
-        --color-field: var(--fill);
-        --color-field-hover: var(--fill-hover);
-    }
 
     /* @grammar-owner: Checkbox, RadioGroup */
     /* A mark on a white host is HeroUI's secondary mark (`--default`), not the field fill. */

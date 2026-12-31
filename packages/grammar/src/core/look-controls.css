@@ -1,9 +1,9 @@
 /* The HeroUI 3.2.9 look of Core: controls. Only the Core family; Offset Pop keeps Common's paints. */
 @layer starci-grammar-lock-core {
     /* @grammar-owner: Button */
-    /* `border` is HeroUI's tertiary: a `--default` fill, no edge. Band, alert and card-key buttons keep their own paints. */
+    /* `border` is the quiet button: a `--quiet` fill, one step darker than a field, no edge. Band, alert and card-key buttons keep their own paints. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-variant="border"]:not([data-grammar-button-ground], [data-grammar-in-key], [data-grammar-host-ground="alert"]) {
-        background-color: var(--default) !important;
+        background-color: var(--quiet) !important;
         color: var(--default-foreground) !important;
     }
 
@@ -17,7 +17,7 @@
 
     /* Hover and press, which Common's locked rest paint would otherwise flatten. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-variant="border"]:not([data-grammar-button-ground], [data-grammar-in-key], [data-grammar-host-ground="alert"]):is(:hover, [data-hovered="true"], :active, [data-pressed="true"]) {
-        background-color: var(--default-hover) !important;
+        background-color: var(--quiet-hover) !important;
     }
 
     .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-variant="primary"]:is(:hover, [data-hovered="true"], :active, [data-pressed="true"]):not([data-grammar-button-ground], [data-grammar-button-tone], [data-grammar-in-key], [data-grammar-host-ground]) {
@@ -50,18 +50,18 @@
     }
 
     .grammar-common-root[data-grammar-family="core"] .starci-core-icon-button[data-variant="border"]:is(:disabled, [aria-disabled="true"], [data-disabled="true"]):not([data-loading="true"], [data-action-pending="true"]):not([data-floating="true"], [data-grammar-host-ground="band"]) {
-        --button-bg: var(--default) !important;
-        --button-bg-hover: var(--default) !important;
-        --button-bg-pressed: var(--default) !important;
+        --button-bg: var(--quiet) !important;
+        --button-bg-hover: var(--quiet) !important;
+        --button-bg-pressed: var(--quiet) !important;
         --button-fg: var(--default-foreground) !important;
     }
 
     /* @grammar-owner: IconButton */
     /* The bordered circle is the same tertiary fill; a floating one stays white, a band one stays clear. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-icon-button[data-variant="border"]:not([data-floating="true"], [data-grammar-host-ground="band"]) {
-        --button-bg: var(--default) !important;
-        --button-bg-hover: var(--default-hover) !important;
-        --button-bg-pressed: var(--default-hover) !important;
+        --button-bg: var(--quiet) !important;
+        --button-bg-hover: var(--quiet-hover) !important;
+        --button-bg-pressed: var(--quiet-hover) !important;
     }
 
     /* @grammar-owner: Button */

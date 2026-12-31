@@ -313,11 +313,11 @@
         letter-spacing: var(--grammar-tracking-tight) !important;
     }
     /* @grammar-owner: Sidebar */
-    /* Selected is the neutral --default fill with page ink (the app's selected variables still win); no accent. */
+    /* Selected is the neutral --quiet fill with page ink (the app's selected variables still win); no accent. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-sidebar-item:is([data-selected="true"], [data-grammar-current="true"]),
     .grammar-common-root[data-grammar-family="core"] .starci-core-sidebar-more .starci-core-sidebar-item:is([data-selected="true"], [data-grammar-current="true"]),
     .grammar-common-root[data-grammar-family="core"] [data-grammar-menu-rows="nav"] [data-grammar-menu-item][data-grammar-current="true"] {
-        background: var(--starci-core-sidebar-selected, var(--default)) !important;
+        background: var(--starci-core-sidebar-selected, var(--quiet)) !important;
         color: var(--starci-core-sidebar-selected-foreground, var(--foreground)) !important;
     }
     /* A neutral count would vanish on that fill. */

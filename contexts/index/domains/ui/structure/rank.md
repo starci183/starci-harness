@@ -11,6 +11,7 @@
 - How does the mascot stand on a first-run wizard? `contexts/ui/structure/rank/first-run-mascot.yaml`
 - How many things of a page may stand out? `contexts/ui/structure/rank/focal-point.yaml`
 - What must hold of a picture made by a model? `contexts/ui/structure/rank/generated-picture.yaml`
+- May an item that comes from data carry an icon? `contexts/ui/structure/rank/item-icon.yaml`
 - How does a key figure stand among its words? `contexts/ui/structure/rank/key-figure.yaml`
 - Where does no mascot and no motif stand? `contexts/ui/structure/rank/no-mascot.yaml`
 - How many carriers does one fact have on a page? `contexts/ui/structure/rank/one-carrier.yaml`

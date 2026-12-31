@@ -140,17 +140,18 @@
     .grammar-common-root[data-grammar-family="core"] button.starci-core-reply-strip:not([data-grammar-on-accent]):hover { background: var(--fill-hover) !important; }
 
     /* @grammar-owner: ListBox */
-    /* A row has the item corner; the selected one is the neutral fill. */
+    /* A row has the item corner; the selected one is the quiet fill, darker than a field and with no edge. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-list-box-item { border-radius: var(--grammar-radius-item) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-list-box-item:is([aria-selected="true"], [data-selected="true"]) {
         /* The muted ink reads under 4.5:1 on the neutral fill. */
         --muted: color-mix(in oklab, var(--foreground) 65%, var(--surface));
 
-        background: var(--default) !important;
+        background: var(--quiet) !important;
         color: var(--foreground) !important;
     }
 
     /* @grammar-owner: ListRow */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-list-row[data-grammar-current="true"]:not([data-grammar-diff], [data-grammar-board-card]) { --_row-fill: var(--starci-core-sidebar-selected, var(--quiet)); background: var(--starci-core-sidebar-selected, var(--quiet)) !important; }
     /* A pressable row of a pane list (a conversation) hovers as a list item. */
     /* In every list host (card, pane, page) a filled row (hover, current) has the item corner, like a rail item, and no divider touches it: neither its own line nor the next row's. The other dividers stay straight. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-list-row:is([data-grammar-row-pressable="true"]:hover, [data-grammar-current="true"]):not([data-grammar-diff], [data-grammar-board-card]) { --_row-rule: transparent; border-radius: var(--grammar-radius-item) !important; border-top-color: transparent !important; }

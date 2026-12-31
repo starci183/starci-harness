@@ -147,3 +147,15 @@ void test("records without a family in hfs.json, and no origin/dev without --all
     assert.equal(captureGitSync(["init", "-q"], alone).exitCode, 0)
     await assert.rejects(judgeShapePicks(alone, knowledge(), false), /origin\/dev/)
 })
+
+const page = (body: string): string =>
+    folder({ "hfs.json": JSON.stringify({ sides: { fe: { grammar: "core" } } }), "fe/apps/web/src/features/pages/OnePage/shape.yaml": `title: T\n${body}parts:\n${part("list", "component: DataList, pick: 'thing.choose.role:list'")}` })
+
+void test("a shape of a page or a block names a leading part it has, and a page what only it has", async () => {
+    const found = await lines(page("shapes: { ready: { title: R, has: [list] }, gone: { title: G, has: [list], leads: other } }\nviews: { side: { shapes: { open: { title: O, has: [list], leads: list } } } }\n"))
+    assert.equal(found.length, 3)
+    assert.match(found[0] ?? "", /^-: is a page with no own/)
+    assert.match(found[1] ?? "", /^ready: is a shape with no leads/)
+    assert.match(found[2] ?? "", /^gone: is led by other, which it does not have; its parts: list$/)
+    assert.deepEqual(await lines(page("own: The two sides and the way between them\nshapes: { ready: { title: R, has: [list], leads: list } }\n")), [])
+})

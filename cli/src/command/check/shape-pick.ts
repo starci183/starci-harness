@@ -12,7 +12,8 @@ import { EVERYONE, defineVerb } from "../../shared/verb.js"
 /**
  * `starci check shape-pick`, run in an app: every part drawn by a shape record (contexts/media/shape/parts.yaml) names its component and the
  * choice and row it was made by, and both are read against the choices this CLI ships. A record the branch adds is written in English
- * (contexts/media/shape/language.yaml). A record is read, never a render.
+ * (contexts/media/shape/language.yaml). Each shape of a block or a page names the part that leads, and a page the one thing only it has
+ * (contexts/ui/think/leads.yaml, only-here.yaml). A record is read, never a render.
  */
 
 /** The records stand beside their components under the front end (contexts/media/shape/record.yaml). */
@@ -26,6 +27,9 @@ const NO_ROW = "none"
 const SKIPPED: ReadonlySet<string> = new Set(["node_modules", "dist", ".next"])
 /** A part that is not drawn by its record. */
 const NOT_DRAWN: ReadonlySet<unknown> = new Set(["omitted", "page"])
+/** The shelves whose shapes name what leads; the first of them also names what only it has. */
+const PAGE_SHELF = "/features/pages/"
+const BLOCK_SHELF = "/components/blocks/"
 /** How many of its foreign strings a finding quotes; the rest are counted. */
 const QUOTED = 3
 const PICK = /^([a-z0-9-]+\.choose\.[a-z0-9.-]+):([a-z0-9-]+)$/
@@ -113,14 +117,35 @@ const partsOf = (record: Readonly<Record<string, unknown>> | undefined): readonl
     return [...Object.entries(own ?? {}), ...views.flatMap(([view, held]) => Object.entries(mapOf(mapOf(held)?.parts) ?? {}).map(([part, value]) => [`${view}/${part}`, value] as const))]
 }
 
+/** The shapes of a record and of its views that do not say what leads, or name a part they do not have. */
+const leadFaults = (record: Readonly<Record<string, unknown>> | undefined): (readonly [string, string])[] => {
+    const held = [["", record] as const, ...Object.entries(mapOf(record?.views) ?? {}).map(([view, value]) => [`${view}/`, mapOf(value)] as const)]
+    return held.flatMap(([under, one]) => Object.entries(mapOf(one?.shapes) ?? {}).flatMap(([id, value]): (readonly [string, string])[] => {
+        const shape = mapOf(value)
+        const has: readonly unknown[] = Array.isArray(shape?.has) ? shape.has : []
+        if (!isFilled(shape?.leads)) return [[`${under}${id}`, "is a shape with no leads: name the part the reader must have after three seconds (contexts/ui/think/leads.yaml)"]]
+        return has.includes(shape.leads) ? [] : [[`${under}${id}`, `is led by ${shape.leads}, which it does not have; its parts: ${has.join(", ")}`]]
+    }))
+}
+
+/** What a page or a block does not say about the whole: what leads, and on a page what only it has. */
+const wholeFaults = (file: string, record: Readonly<Record<string, unknown>> | undefined): ShapePickFinding[] => {
+    const isPage = file.includes(PAGE_SHELF)
+    if (!isPage && !file.includes(BLOCK_SHELF)) return []
+    const own = isPage && !isFilled(record?.own) ? [["-", "is a page with no own: name the one thing no other page has, in a sentence (contexts/ui/think/only-here.yaml)"] as const] : []
+    return [...own, ...leadFaults(record)].map(([part, says]) => ({ file, part, says }))
+}
+
 const recordFaults = (file: string, text: string, catalog: ReadonlyMap<string, Choice>, family: string): ShapePickFinding[] => {
-    const parts = partsOf(mapOf(recordOf(text)))
+    const record = mapOf(recordOf(text))
+    const parts = partsOf(record)
     if (parts === undefined) return [{ file, part: "-", says: "is not a record with a map of parts (contexts/media/shape/record.yaml)" }]
-    return parts.flatMap(([part, value]) => {
+    const drawn = parts.flatMap(([part, value]) => {
         const held = mapOf(value)
         if (held === undefined) return [{ file, part, says: "is not a map" }]
         return NOT_DRAWN.has(held.place) ? [] : partFaults(held, catalog, family).map((says) => ({ file, part, says }))
     })
+    return [...drawn, ...wholeFaults(file, record)]
 }
 
 /** Every text of a record, the names of its parts and shapes included; a comment is none. */
@@ -235,7 +260,7 @@ export const judgeShapePicks = async (root: string, knowledge: string, all: bool
 /** `starci check shape-pick [--all]`, in an app. */
 export const checkShapePickVerb = defineVerb({
     path: ["check", "shape-pick"],
-    summary: "in an app: judge every part drawn by the records fe/**/shape.yaml the branch changed against origin/dev: it names its component and a choice and row that exist in contexts/, and another component than the row's says why; a record the branch adds is in English, its samples too",
+    summary: "in an app: judge every part drawn by the records fe/**/shape.yaml the branch changed against origin/dev: it names its component and a choice and row that exist in contexts/, and another component than the row's says why; each shape of a block or a page names the part that leads, and a page the one thing only it has; a record the branch adds is in English, its samples too",
     effect: "read",
     judges: true,
     roles: EVERYONE,

@@ -1,7 +1,7 @@
 ask: Who looks at a draft before its data is wired?
 do:
   - "An agent that did not draw it, given the pictures alone."
-  - "It opens every picture at full size, 390 before 1440, and names the three weakest spots."
+  - "It opens every picture at full size, 390 before 1440, and answers each row of `ui/think/whole`, and names the three weakest spots."
   - "They are mended and the pictures taken again. Then the data is wired."
 never:
   - "a verdict or a line in the record: that is the review of what is coded (`media/shape/review`)"
