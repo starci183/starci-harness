@@ -35,3 +35,19 @@ test('no free-form JSON at a door', (t) => {
     [dto]: "import GraphQLJSON from 'graphql-type-json';\nimport { Loose } from '@modules/platform/graphql/json';\nexport class A {\n  @Field(() => GraphQLJSON)\n  a: unknown;\n  b: typeof GraphQLJSON;\n}\n",
   } })), [`BE_DOOR_UNTYPED ${dto}:1`, `BE_DOOR_UNTYPED ${dto}:2`]);
 });
+
+test('a server-sent event stream is opened only by the sse door of a realtime channel', (t) => {
+  const door = 'src/features/realtime/room/transport/sse/room.controller.ts';
+  const refused = {
+    'src/features/api/orders/transport/http/orders.controller.ts': "import { Sse } from '@nestjs/common';\nexport class C { @Sse('stream') s() {} }\n",
+    'src/features/api/orders/transport/http/export.controller.ts': "export const open = (res: any) => res.setHeader('Content-Type', 'text/event-stream');\n",
+    'src/modules/platform/realtime/hub.service.ts': "export const open = (reply: any) => reply.type('text/event-stream');\n",
+  };
+  const found = said(judged(t, DOOR_DECORATOR_RULES, { files: refused }));
+  assert.deepEqual(found.map((line) => line.split(':')[0]).sort(), Object.keys(refused).map((file) => `BE_TRANSPORT_SHAPE ${file}`).sort());
+  assert.deepEqual(said(judged(t, DOOR_DECORATOR_RULES, { files: {
+    [door]: "import { Controller, Sse } from '@nestjs/common';\n@Controller() export class C { @Sse() s() {} }\n",
+    'src/features/api/orders/transport/http/notes.controller.ts': '// use @Sse( in realtime\n/** Sets Content-Type: text/event-stream there. */\nexport class N {}\n',
+    'src/features/api/orders/transport/http/client.ts': "export const headers = { Accept: 'text/event-stream' };\n",
+  } })), []);
+});

@@ -6,8 +6,6 @@
 // proves: BE_KIND_UNKNOWN
 // proves: BE_KIND_TRANSPORT
 // proves: BE_KIND_TRANSPORT
-// proves: BE_SSE_DOOR_PLACEMENT
-// proves: BE_SSE_DOOR_PLACEMENT
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -111,38 +109,4 @@ test(`BE_KIND_TRANSPORT accepts the transports each kind declares`, () => {
     ...job,
   ];
   assert.deepEqual(kindFindings(context(files, { kinds: [] })).filter((finding) => finding.code === 'BE_KIND_TRANSPORT'), []);
-});
-
-function sseRepo(files: Record<string, string>) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-sse-door-'));
-  for (const [file, text] of Object.entries(files)) {
-    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-    fs.writeFileSync(path.join(root, file), text);
-  }
-  test.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  return { root, files: Object.keys(files) };
-}
-const sseFindings = ({ root, files }: { root: string; files: string[] }) =>
-  kindFindings({ files, repo: { sides: { be: { kinds: ['api'] } } }, repoRoot: root }).filter((finding) => finding.code === 'BE_SSE_DOOR_PLACEMENT');
-
-test(`BE_SSE_DOOR_PLACEMENT rejects @Sse and a text/event-stream header outside a realtime sse transport`, () => {
-  const repo = sseRepo({
-    'be/src/features/api/orders/transport/http/orders.controller.ts': `@Controller()\nclass C { @Sse('stream') s() {} }\n`,
-    'be/src/features/api/orders/transport/http/export.controller.ts': `res.setHeader('Content-Type', 'text/event-stream');\n`,
-    'be/src/features/realtime/room/transport/websocket/room.gateway.ts': `@Header('Content-Type', 'text/event-stream')\n`,
-    'be/src/modules/platform/realtime/hub.service.ts': `reply.type('text/event-stream')\n`,
-  });
-  assert.deepEqual(sseFindings(repo).map((finding) => finding.path), repo.files);
-});
-
-test(`BE_SSE_DOOR_PLACEMENT accepts the door of a realtime channel and files that only mention a stream`, () => {
-  const repo = sseRepo({
-    'be/src/features/realtime/room/transport/sse/room.controller.ts': `@Controller()\nclass C { @Sse() s() {} }\n`,
-    'be/src/features/realtime/room/transport/sse/room.controller.spec.ts': `@Sse()\n`,
-    'be/src/features/api/orders/transport/http/orders.controller.spec.ts': `@Sse()\n`,
-    'be/src/features/api/orders/transport/http/notes.controller.ts': `// use @Sse( in realtime\n/** Sets Content-Type: text/event-stream there. */\nclass N {}\n`,
-    'be/src/tests/integration/room.integration.spec.ts': `headers: { Accept: 'text/event-stream' }\n`,
-    'be/src/features/api/orders/transport/http/orders.controller.ts': `headers: { Accept: 'text/event-stream' } // Sse is documented elsewhere\n`,
-  });
-  assert.deepEqual(sseFindings(repo), []);
 });

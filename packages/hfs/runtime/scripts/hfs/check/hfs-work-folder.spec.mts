@@ -32,12 +32,13 @@ function appOf(t: { after: (fn: () => void) => void }) {
 /** A Work folder the shape does not declare. */
 const OUTSIDE = '.work';
 
-test('a folder the shape does not declare is refused file by file by the general path rule', (t) => {
+test('a folder the shape does not declare is refused once, as a folder, by the general path rule', (t) => {
   const { put, run } = appOf(t);
   const files = [`${OUTSIDE}/concepts/orders.md`, `fe/${OUTSIDE}/brand/index.yaml`];
   put(...files);
-  const about = run(files, true).filter((finding) => files.includes(String(finding.path)));
-  assert.deepEqual([...new Set(about.map((finding) => String(finding.path)))].sort(), [...files].sort());
+  // one line per folder no slot knows, not one per file
+  const about = run(files, true).filter((finding) => String(finding.path).includes(OUTSIDE) && finding.code === 'HFS_SLOT_UNDECLARED');
+  assert.deepEqual(about.map((finding) => String(finding.path)).sort(), [`${OUTSIDE}/`, `fe/${OUTSIDE}/`]);
 });
 
 test('such a folder only left on disk is an untracked entry of the root', (t) => {
