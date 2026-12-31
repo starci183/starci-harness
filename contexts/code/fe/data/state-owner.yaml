@@ -12,4 +12,4 @@ never: [React context as a store, "server data or app-wide state in zustand", fe
   "a `key` of the record on such a box as the only measure: it drops the words"]
 why: One owner per kind keeps shared state traceable and the global store small. Words that stay in the box while the record changes are sent to the wrong person.
 held: ["unit-hook-budget: `fe-size-and-state-budget`", "review: the owner of each kind"]
-see: [code/fe/data/browser-storage, ui/use/text-field/composer]
+see: [code/fe/data/browser-storage]

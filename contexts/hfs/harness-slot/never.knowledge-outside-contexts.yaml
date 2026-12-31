@@ -7,4 +7,4 @@ data:
     - "notes/"
   presence: forbidden
   holds: knowledge outside contexts/; knowledge an agent loads lives only in contexts/
-  rule: update/rule/one-home; contexts/index/main.md
+  rule: CONTRIBUTING.md#every-change; contexts/index/main.md

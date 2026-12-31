@@ -25,7 +25,7 @@ import { DateSegments, type DateGranularity } from "../../leaf/DateField/index.j
 import type { NoChildren } from "../../tier.js"
 
 export type DatePickerProps = NoChildren & FieldControlProps & {
-    /** Unresolved (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
+    /** Unresolved: the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
     readonly isLoading?: boolean
     readonly value?: DateValue | null
     readonly defaultValue?: DateValue | null

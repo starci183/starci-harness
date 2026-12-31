@@ -8,7 +8,7 @@ import type { Context, FunctionNode, Node } from "../lib/types.ts"
 import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
- * THE FOLD SHAPE (FOLD-SHAPE; `contexts/ui/structure/fold/`). Only the parts of
+ * THE FOLD SHAPE (FOLD-SHAPE; the fold rules). Only the parts of
  * the law that the source states are judged:
  *
  *   - `summary`: an item of a Grammar `Accordion` with no `summary`, or a statically empty one (`null`, `undefined`,
@@ -366,7 +366,7 @@ const holdsForm = (context: Context, content: TSESTree.Node): boolean => {
 export const foldShape: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "FOLD-SHAPE (contexts/ui/structure/fold/): an Accordion item states its summary, folding stops at two levels, a danger or warning Alert is never folded and a trigger names the thing." },
+    docs: { description: "FOLD-SHAPE (the fold rules): an Accordion item states its summary, folding stops at two levels, a danger or warning Alert is never folded and a trigger names the thing." },
     schema: [],
     messages: {
       summary:
@@ -482,7 +482,7 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "fold-shape": foldShape,
 })
 
-defineFamilyRules(rules, "contexts/ui/structure/fold/closed-row.yaml")
+defineFamilyRules(rules, "packages/eslint-grammar/docs/fold-shape.md")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

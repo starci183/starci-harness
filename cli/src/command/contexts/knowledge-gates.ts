@@ -132,12 +132,13 @@ export const judgeContract = (knowledge: string): KnowledgeFinding[] => {
     return found.map(({ file, detail }) => ({ kind: "contract" as const, subject: `packages/grammar/contract/${file}`, detail: `packages/grammar/contract/${file}: ${detail}` }))
 }
 
-/** The files contexts/ui and contexts/grammar may hold; a family is a folder of contexts/grammar. */
+/** The files contexts/ui, contexts/grammar and contexts/update/grammar may hold; a family is a folder of contexts/grammar. */
 const LOOK_PLACES: readonly RegExp[] = [
     /^ui\/(?:about|lines)\.yaml$/,
     /^ui\/words\/(?:about|write)\.yaml$/,
     /^grammar\/about\.yaml$/,
     /^grammar\/[^/]+\/(?:about|dna)\.yaml$/,
+    /^update\/grammar\/(?:about|change|release)\.yaml$/,
 ]
 /** The most lines of contexts/ui/lines.yaml, what every screen holds to. */
 const LINES_MOST = 10
@@ -147,7 +148,7 @@ const LINES_MOST = 10
  * stands beside its component or is nowhere.
  */
 export const judgeLookPlaces = (knowledge: string): KnowledgeFinding[] => {
-    const files = ["ui", "grammar"].flatMap((folder) => (existsSync(join(knowledge, folder)) ? walk(join(knowledge, folder), () => true) : []))
+    const files = ["ui", "grammar", "update/grammar"].flatMap((folder) => (existsSync(join(knowledge, folder)) ? walk(join(knowledge, folder), () => true) : []))
     const stray = files
         .map((file) => relative(knowledge, file).replaceAll("\\", "/"))
         .filter((file) => !LOOK_PLACES.some((place) => place.test(file)))

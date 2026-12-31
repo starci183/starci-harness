@@ -175,7 +175,6 @@ public Grammar parts, and no animation library is used anywhere.
 | `npm run check:brand-contract` | a theme token outside the public contract |
 | `npm run check:libraries` | a graph, motion or app-owned library outside its extension |
 | `npm run check:page-document`, `check:landing-apis` | a broken page or landing API |
-| `npm run check:examples` | a page example that differs from its story |
 | `npm run check:parity` | a HeroUI wrapper that differs from the vendor without a reason |
 | `npm run build` | a build that fails or a directive lost in `dist/` |
 

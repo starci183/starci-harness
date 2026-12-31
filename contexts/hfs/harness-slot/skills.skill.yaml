@@ -9,4 +9,4 @@ data:
   requires:
     - SKILL.md
   holds: a skill an agent host loads, with its references and, for a skill that ships one, its kit (stylesheets and node scripts it copies or runs)
-  rule: update/rule/one-home
+  rule: CONTRIBUTING.md#every-change

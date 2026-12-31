@@ -13,12 +13,12 @@ import { parseYaml, stringifyYaml } from '../../engine/yaml.mjs';
 import { EXPLAIN_FIELDS, hasOptionsSection, parseExplain, SHOT_WIDTHS, UNCLEAR_VALUE, type ExplainRegion, type Explanation } from './gallery-explain.mjs';
 
 export const SCREEN_FILE = 'screen.yaml';
-/** The one schema of screen.yaml: every section names its place on the page (contexts/ui/structure/fold/part-place.yaml). */
+/** The one schema of screen.yaml: every section names its place on the page. */
 export const SCREEN_SCHEMA = 2;
-/** Where a region of the page stands (schema 2, contexts/ui/structure/fold/part-place.yaml): `frame` is the shell and the page's title block, `setting` a row with its value, `page` its own page or tab, `omitted` no longer drawn. */
+/** Where a region of the page stands (schema 2): `frame` is the shell and the page's title block, `setting` a row with its value, `page` its own page or tab, `omitted` no longer drawn. */
 export const PLACES = ['frame', 'open', 'setting', 'accordion', 'dialog', 'drawer', 'page', 'omitted'] as const;
 export type Place = (typeof PLACES)[number];
-/** The most sections a schema 2 document places `open`, unless it states a `workspace` (the budget of contexts/ui/structure/fold/open-regions.yaml). */
+/** The most sections a schema 2 document places `open`, unless it states a `workspace` (the budget of an open page). */
 export const MAX_OPEN = 4;
 /**
  * The seven core lenses of the UI audit, in order, then the three content lenses (t195, contexts/ui/words/write.yaml): a round has all ten. A round written before the content lenses
@@ -30,7 +30,7 @@ export const LENSES = [...CORE_LENSES, ...CONTENT_LENSES] as const;
 export type Lens = (typeof LENSES)[number];
 export const LENS_MEANING: Readonly<Record<Lens, string>> = Object.freeze({
   order: 'Content order: what the user needs first comes first.',
-  layout: 'Arrangement first, and in words: does each region stand where contexts/ui/structure/fold/part-place.yaml puts it (`place` and `why` in screen.yaml); does the first view say what state this is, what to do now and what it is about; do words stand on the ground, a surface only round what is pressed or is an object (contexts/ui/structure/surface/bare-or-surface.yaml); is a long page really two jobs? Name the weakest region and its better place, or why there is none: a pass without that reading is no verdict. Only then the Grammar rules and the control checklist below (control height, no wrapped label, overflow to the menu).',
+  layout: 'Arrangement first, and in words: does each region stand where screen.yaml puts it (`place` and `why`); does the first view say what state this is, what to do now and what it is about; do words stand on the ground, a surface only round what is pressed or is an object; is a long page really two jobs? Name the weakest region and its better place, or why there is none: a pass without that reading is no verdict. Only then the Grammar rules and the control checklist below (control height, no wrapped label, overflow to the menu).',
   actionable: 'Every value shows how to change it.',
   live: 'Running, done, waiting and failed are visible with an icon and motion.',
   words: 'No mixed English or raw ids; one term per concept.',
@@ -48,8 +48,8 @@ export const lensesOf = (lenses: Readonly<Record<string, unknown>> | undefined):
  */
 export const LAYOUT_CHECKLIST: readonly string[] = Object.freeze([
   'control height: every button, field and menu trigger is 40px tall at 1440 and 44px at 390 wherever it stands, a list item, a toolbar and a header included (one control size: there is no sm control)',
-  'no wrapped label: every button label, header action and link is on ONE line at 390 - contexts/ui/structure/width/phone-controls.yaml',
-  'overflow goes to the menu: a header with more actions than fit moves them into the three-line menu (TopBar fit), it never wraps, scrolls or runs off the edge - contexts/ui/structure/width/phone-header.yaml',
+  'no wrapped label: every button label, header action and link is on ONE line at 390',
+  'overflow goes to the menu: a header with more actions than fit moves them into the three-line menu (TopBar fit), it never wraps, scrolls or runs off the edge',
 ]);
 export const VERDICTS = ['pass', 'fixed', 'open'] as const;
 export type Verdict = (typeof VERDICTS)[number];
@@ -95,7 +95,7 @@ const STATE_SHOT = /^[a-z0-9]+(?:-[a-z0-9]+)*-(?:1440|390)$/u;
 
 export interface ShotRecord { file: string; sha256: string | null }
 export interface Section { id: string; title: string; shows?: string; why: string; actions?: string[]; states?: Record<string, string | null>; needsApi?: string[]; law?: string; grammar?: string;
-  /** Schema 2 (contexts/ui/structure/fold/part-place.yaml): where the region stands; `why` says why there. */
+  /** Schema 2: where the region stands; `why` says why there. */
   place?: Place;
   /** What the closed row of a `setting` or `accordion` shows. */
   answer?: string;
@@ -158,38 +158,38 @@ const SECTION_KEYS: ReadonlySet<string> = new Set(['id', 'title', 'shows', 'why'
 const ROUTE = /^\/\S*$/u;
 const SCREEN_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
-/** The problems of one schema 2 section's place (contexts/ui/structure/fold/part-place.yaml). `at` names the section. */
+/** The problems of one schema 2 section's place. `at` names the section. */
 function placeProblems(section: Record<string, unknown>, at: string): string[] {
   const problems: string[] = [];
   const place = section['place'];
   const placed = typeof place === 'string' && (PLACES as readonly string[]).includes(place);
-  if (place === undefined) problems.push(`${at} has no place: ask the questions of contexts/ui/structure/fold/part-place.yaml in order and write one of ${PLACES.join(', ')}, with why it stands there`);
-  else if (!placed) problems.push(`${at}.place is ${JSON.stringify(place)}: write one of ${PLACES.join(', ')} (contexts/ui/structure/fold/part-place.yaml)`);
+  if (place === undefined) problems.push(`${at} has no place: write one of ${PLACES.join(', ')}, with why it stands there`);
+  else if (!placed) problems.push(`${at}.place is ${JSON.stringify(place)}: write one of ${PLACES.join(', ')}`);
   const answer = section['answer'];
-  if ((place === 'setting' || place === 'accordion') && !text(answer)) problems.push(`${at}.answer is missing: a closed ${place} shows its value or answer, write the words it shows (contexts/ui/structure/fold/closed-row.yaml)`);
+  if ((place === 'setting' || place === 'accordion') && !text(answer)) problems.push(`${at}.answer is missing: a closed ${place} shows its value or answer, write the words it shows`);
   else if (answer !== undefined && !text(answer)) problems.push(`${at}.answer is not a text`);
   const to = section['to'];
-  if (place === 'page' && to === undefined) problems.push(`${at}.to is missing: name the page that holds the region now, a route such as /customers or a gallery screen <area>/<screen> (contexts/ui/structure/fold/part-place.yaml)`);
-  else if (to !== undefined && placed && place !== 'page' && place !== 'omitted') problems.push(`${at}.to belongs to place page or omitted: drop it, or place the region on its own page (contexts/ui/structure/fold/part-place.yaml)`);
-  else if (to !== undefined && (typeof to !== 'string' || !(ROUTE.test(to) || SCREEN_ID.test(to)))) problems.push(`${at}.to is ${JSON.stringify(to)}: write a route starting with "/" or a gallery screen <area>/<screen> (contexts/ui/structure/fold/part-place.yaml)`);
+  if (place === 'page' && to === undefined) problems.push(`${at}.to is missing: name the page that holds the region now, a route such as /customers or a gallery screen <area>/<screen>`);
+  else if (to !== undefined && placed && place !== 'page' && place !== 'omitted') problems.push(`${at}.to belongs to place page or omitted: drop it, or place the region on its own page`);
+  else if (to !== undefined && (typeof to !== 'string' || !(ROUTE.test(to) || SCREEN_ID.test(to)))) problems.push(`${at}.to is ${JSON.stringify(to)}: write a route starting with "/" or a gallery screen <area>/<screen>`);
   const urgent = section['urgent'];
   if (urgent !== undefined && typeof urgent !== 'boolean') problems.push(`${at}.urgent is not true: write urgent: true, or leave it out`);
-  else if (urgent === true && placed && place !== 'open') problems.push(`${at} is urgent and its place is ${String(place)}: what is wrong now or waits on the reader is never folded or moved away, write place: open (contexts/ui/structure/fold/part-place.yaml)`);
+  else if (urgent === true && placed && place !== 'open') problems.push(`${at} is urgent and its place is ${String(place)}: what is wrong now or waits on the reader is never folded or moved away, write place: open`);
   const was = section['was'];
   if (was !== undefined && !(Array.isArray(was) && was.every((old) => typeof old === 'string' && KEBAB.test(old)))) problems.push(`${at}.was is not a list of the ids of the older sections it replaces`);
-  if (place === 'omitted' && Array.isArray(section['actions']) && section['actions'].length > 0) problems.push(`${at} is omitted and still has actions (${section['actions'].map((action) => `"${String(action)}"`).join(', ')}): move each action to the section that now holds it (contexts/ui/structure/fold/part-place.yaml)`);
+  if (place === 'omitted' && Array.isArray(section['actions']) && section['actions'].length > 0) problems.push(`${at} is omitted and still has actions (${section['actions'].map((action) => `"${String(action)}"`).join(', ')}): move each action to the section that now holds it`);
   const unknown = Object.keys(section).filter((key) => !SECTION_KEYS.has(key));
   if (unknown.length > 0) problems.push(`${at} has the unknown key${unknown.length === 1 ? '' : 's'} ${unknown.join(', ')}: a section holds ${[...SECTION_KEYS].join(', ')}`);
   return problems;
 }
 
-/** The problems of a schema 2 document's `workspace`, `form` and count of open sections (contexts/ui/structure/fold/). */
+/** The problems of a schema 2 document's `workspace`, `form` and count of open sections (the fold rules). */
 function budgetProblems(value: Record<string, unknown>, sections: readonly unknown[]): string[] {
   const problems: string[] = [];
-  if ('workspace' in value && !text(value['workspace'])) problems.push('workspace is not a text: say why the page is a working surface (an editor, a board, a chat, a canvas), or leave it out (contexts/ui/structure/fold/open-regions.yaml)');
-  if ('form' in value && !text(value['form'])) problems.push('form is not a text: say why the page\'s job is to be filled in (sign-up, checkout, create), or leave it out (contexts/ui/structure/fold/open-fields.yaml)');
+  if ('workspace' in value && !text(value['workspace'])) problems.push('workspace is not a text: say why the page is a working surface (an editor, a board, a chat, a canvas), or leave it out');
+  if ('form' in value && !text(value['form'])) problems.push('form is not a text: say why the page\'s job is to be filled in (sign-up, checkout, create), or leave it out');
   const open = sections.filter(plain).filter((section) => section['place'] === 'open').map((section) => String(section['id'] ?? '?'));
-  if (open.length > MAX_OPEN && !text(value['workspace'])) problems.push(`has ${open.length} sections with place: open (${open.join(', ')}), at most ${MAX_OPEN}: make the others a setting, accordion, dialog, drawer, page or omitted, or write workspace: <reason> when the page is an editor, a board, a chat or a canvas (contexts/ui/structure/fold/open-regions.yaml)`);
+  if (open.length > MAX_OPEN && !text(value['workspace'])) problems.push(`has ${open.length} sections with place: open (${open.join(', ')}), at most ${MAX_OPEN}: make the others a setting, accordion, dialog, drawer, page or omitted, or write workspace: <reason> when the page is an editor, a board, a chat or a canvas`);
   return problems;
 }
 
@@ -416,7 +416,7 @@ export function auditBrief({ id, folder, value, shotPaths, cropPaths = [], laws 
     '## The layout lens checklist (answer each item in the layout notes, on the crops)',
     ...LAYOUT_CHECKLIST.map((item) => `- ${item}`),
     '',
-    '## The place of each region (the layout lens reads every one, contexts/ui/structure/fold/part-place.yaml)',
+    '## The place of each region (the layout lens reads every one)',
     `Check on the shots that each region stands where its place says and that its why holds: what is wrong now or waiting on the reader is open, a closed row shows its answer, at most ${MAX_OPEN} regions are open unless the page is a workspace. A region on the shot that is not listed here is an open lens.`,
     ...placeLines(value),
     '',

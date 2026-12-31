@@ -14,7 +14,6 @@
 - What does harness slot cli.verbs hold? `contexts/hfs/harness-slot/cli.verbs.yaml`
 - What does harness slot contexts.harness-shape hold? `contexts/hfs/harness-slot/contexts.harness-shape.yaml`
 - What does harness slot contexts.knowledge hold? `contexts/hfs/harness-slot/contexts.knowledge.yaml`
-- What does harness slot contexts.model-page-pictures hold? `contexts/hfs/harness-slot/contexts.model-page-pictures.yaml`
 - What does harness slot evals.sets hold? `contexts/hfs/harness-slot/evals.sets.yaml`
 - What does harness slot flows.flow hold? `contexts/hfs/harness-slot/flows.flow.yaml`
 - What does harness slot github.actions hold? `contexts/hfs/harness-slot/github.actions.yaml`

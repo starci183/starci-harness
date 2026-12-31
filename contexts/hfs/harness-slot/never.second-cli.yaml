@@ -5,4 +5,4 @@ data:
     - "packages/{cli,*-cli}/"
   presence: forbidden
   holds: a second CLI package; the CLI is one, cli/ (starci-harness)
-  rule: the CLI is one package, cli/; update/rule/one-home
+  rule: the CLI is one package, cli/; CONTRIBUTING.md#every-change

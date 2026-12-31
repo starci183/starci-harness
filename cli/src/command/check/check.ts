@@ -93,7 +93,7 @@ export const checkVerb = defineVerb({
         const verdict = findings.length === 0 ? "green" : "red"
         const ran = gate.steps.filter((step) => step.ok === true || step.ok === false).length
         const reusedCount = gate.steps.filter((step) => step.ok === "reused").length
-        // A Grammar component changed without its story or its contract and context (contexts/update/grammar/prove-and-review.yaml): a notice for the review, never red.
+        // A Grammar component changed without its story or its contract and context (contexts/update/grammar/change.yaml): a notice for the review, never red.
         const notices = flags.release ? [] : grammarProofNoticesIn(root, await changedSinceFork(root))
         const skipped = gate.steps.filter((step) => step.ok === "skipped").length
         const line = `gate ${verdict}: ${String(ran)} step(s) ran, ${String(reusedCount)} reused, ${String(skipped)} skipped behind a red build or light gate`

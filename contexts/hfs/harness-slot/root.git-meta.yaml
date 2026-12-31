@@ -7,4 +7,4 @@ data:
     - .gitignore
     - .gitattributes
   holds: what git ignores (env files, build output, state) and the LF line endings
-  rule: update/rule/code-style
+  rule: CONTRIBUTING.md#every-change

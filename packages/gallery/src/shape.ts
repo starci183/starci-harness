@@ -23,7 +23,7 @@ export interface Shape {
     readonly broken: string | null
 }
 
-/** Where a part of a page stands and why (contexts/ui/structure/fold/part-place.yaml). */
+/** Where a part of a page stands and why. */
 export interface ShapePart {
     readonly id: string
     readonly title: string

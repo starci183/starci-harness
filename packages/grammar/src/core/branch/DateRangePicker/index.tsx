@@ -26,7 +26,7 @@ import type { NoChildren } from "../../tier.js"
 export type DateRangeValue = RangeValue<DateValue>
 
 export type DateRangePickerProps = NoChildren & Omit<FieldControlProps, "name"> & {
-    /** Unresolved (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
+    /** Unresolved: the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
     readonly isLoading?: boolean
     readonly value?: DateRangeValue | null
     readonly defaultValue?: DateRangeValue | null

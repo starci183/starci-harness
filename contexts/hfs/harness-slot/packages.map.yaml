@@ -6,4 +6,4 @@ data:
   path: packages/README.md
   presence: required
   holds: the map of packages and their build and install convention
-  rule: update/rule/one-home
+  rule: CONTRIBUTING.md#every-change

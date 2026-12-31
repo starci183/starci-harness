@@ -1,6 +1,6 @@
 # Table and row type
 
-Law module: `type/table-cell-type.ts`. Finding code: `FE_TABLE_CELL_TYPE`. Knowledge: `contexts/ui/structure/type/same-line.yaml`.
+Law module: `type/table-cell-type.ts`. Finding code: `FE_TABLE_CELL_TYPE`.
 
 The text of a table cell or a list row is read in a column of equals, so it takes the size of body copy (`sm` equals `md`), and the small one only for small names (`<Text size="xs" tone="muted">`: meta, count, timestamp). A larger Text (`lg`, `xl`, `figure`), a `Heading`, a `Label` or an `h1`-`h6` there is a heading drawn in a list.
 

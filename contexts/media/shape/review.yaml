@@ -10,4 +10,4 @@ never:
   - "a second look the owner did not ask for"
 why: Code gates read that code is well formed; only an eye sees that the screen is good, and a second round costs more than it finds. The owner has the last word on taste.
 held: [review]
-see: [media/shape/review-record, ui/judge/order]
+see: [media/shape/review-record]

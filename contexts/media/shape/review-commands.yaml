@@ -4,4 +4,4 @@ answer: >-
   look is the reviewer's own. One brief may cover every record asked for. A record already looked at gets no second brief unless the owner asks. The
   coordinator hands each brief to an agent that did not build the screen; the harness calls no model.
 held: ["packages/hfs/uiaudit/shape-cli.mts"]
-see: [media/shape/review, ui/judge/order]
+see: [media/shape/review]

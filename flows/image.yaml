@@ -4,8 +4,6 @@ after: [design]
 guideline:
   - { know: "how the brand sheet and a shot are written, what a changed brand asks for, what draws the picture, how it is looked at, and which of its files are committed", where: media/brand, missing: stop }
   - { know: "where a picture lies, its key and its size", where: media/statics, missing: stop }
-  - { know: "which names, numbers and claims may stand on it", where: ui/judge/truth, missing: stop }
-  - { know: "where on a screen a picture may stand", where: ui/pick/recognise, missing: leave }
 steps:
   - do: read the whole brand folder of the app, its shots too, so that the new picture is their sibling
   - do: "the brand changed: its sheet and the base of its pictures say the new one, with the `version` raised (`media/brand/base-fields`), and where the app keeps a canvas its tokens are made

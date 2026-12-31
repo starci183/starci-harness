@@ -21,6 +21,7 @@
 - Who owns the brand folder after it is written? `contexts/media/brand/scaffold.yaml`
 - Where does an app keep how it looks, sounds and draws? `contexts/media/brand/sheet.yaml`
 - What does the shot of a picture say? `contexts/media/brand/shot-fields.yaml`
+- How do I think up a picture? `contexts/media/brand/think-up.yaml`
 - How is the typeface served to the browser? `contexts/media/brand/typeface-delivery.yaml`
 - Where does a front end load its typeface? `contexts/media/brand/typeface-module.yaml`
 - Which name carries the typeface? `contexts/media/brand/typeface-name.yaml`

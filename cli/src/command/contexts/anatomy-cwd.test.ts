@@ -48,7 +48,7 @@ void test("contexts anatomy --execute writes the index and is red all the same w
         put(root, "contexts/ui/lines.yaml", "ask: What stands first?\n")
         const left = await contextsAnatomyVerb.run(contextAt(root), { execute: true } as never)
         assert.equal(left.exitCode, 1)
-        assert.match((left as { message: string }).message, /^red: \d+ completeness gap\(s\); wrote [^]*\nANATOMY_[A-Z_]+: [^\n]*ui\/order/u)
+        assert.match((left as { message: string }).message, /^red: \d+ completeness gap\(s\); wrote [^]*\nANATOMY_[A-Z_]+: [^\n]*ui\/lines/u)
         assert.ok(existsSync(join(root, "contexts/index/domains/ui.md")), "the index is written all the same")
         put(root, "contexts/ui/lines.yaml", "ask: What stands first?\nanswer: The title.\n")
         put(root, "contexts/grammar/plain/about.yaml", "holds: the plain family\n")
@@ -64,7 +64,7 @@ void test("harnessRootOf finds the harness above a sub folder and regenerateCont
     try {
         mkdirSync(join(root, "contexts", "project", "deeper"), { recursive: true })
         assert.equal(harnessRootOf(join(root, "contexts", "project", "deeper")), root)
-        assert.deepEqual(regenerateContexts(join(root, "contexts")).sort((left, right) => left.localeCompare(right)), ["contexts/index/domains/gone.md", "contexts/index/domains/hfs.md", "contexts/index/domains/ui.md", "contexts/index/main.md"])
+        assert.deepEqual(regenerateContexts(join(root, "contexts")).sort((left, right) => left.localeCompare(right)), ["contexts/index/domains/gone.md", "contexts/index/domains/grammar.md", "contexts/index/domains/hfs.md", "contexts/index/domains/ui.md", "contexts/index/main.md"])
         assert.deepEqual(regenerateContexts(join(root, "contexts")), [], "a second run changes nothing")
         // Stale again: only the page that drifted is reported.
         put(root, "contexts/index/domains/ui.md", "stale\n")

@@ -1,6 +1,6 @@
 # Grammar surface composition
 
-Law module: `surface-rules.mjs`. HFS rule: `fe-nested-variant`. Canon: `contexts/ui/structure/surface/box-by-hand.yaml`.
+Law module: `surface-rules.mjs`. HFS rule: `fe-nested-variant`.
 
 ## `starci-fe/no-app-surface-paint`
 

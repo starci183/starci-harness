@@ -4,4 +4,4 @@ data:
   path: infra/host/services.yaml
   presence: required
   holds: the services of this machine (liveness, start, stop, schedule), as data the host verbs run
-  rule: update/rule/data
+  rule: CONTRIBUTING.md#every-change

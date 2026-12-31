@@ -13,7 +13,7 @@ import { leavesFragments } from "../lib/leaves-fragments.ts"
  * `Text` whose `size` is not a literal (a variable, a spread) is skipped. A `Badge`, `StatusDot`, `Chip` or `TagGroup` is not a
  * `Text`, so it is exempt. The first `Text` sets the line's size; each later `Text` of another size is a finding.
  *
- * A FIGURE'S UNIT. A price's "/tháng" or a count's "người" is lighter than its value (contexts/ui/structure/rank/key-figure.yaml) and belongs to it: it is the figure's
+ * A FIGURE'S UNIT. A price's "/tháng" or a count's "người" is lighter than its value and belongs to it: it is the figure's
  * own `unit` (`<Text role="figure" unit="/tháng">490.000đ</Text>`), which Grammar draws on the value's line, never a second, smaller
  * `Text` beside or inside the figure (message `unit`, the fix named). A `unit` on a `Text` whose literal role is not `figure` or
  * `display.figure` (no role is `body`) is refused (message `unitRole`): elsewhere it would mix two sizes on one line by the back door.
@@ -120,7 +120,7 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "same-line-size": sameLineSize,
 })
 
-defineFamilyRules(rules, "contexts/ui/structure/type/same-line.yaml")
+defineFamilyRules(rules, "packages/eslint-grammar/docs/same-line-size.md")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

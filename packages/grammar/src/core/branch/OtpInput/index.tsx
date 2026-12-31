@@ -12,7 +12,7 @@ import type { NoChildren } from "../../tier.js"
 export type OtpInputProps = NoChildren & {
     /** In a `Grid kind="form"` (`FormGrid`): `full` makes the field stand alone on its own row across every column. The control itself ignores it. */
     readonly span?: "full"
-    /** Unresolved (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
+    /** Unresolved: the label, the control and the description are inert Skeleton shapes; a loading region is inherited. */
     readonly isLoading?: boolean
     readonly id: string
     readonly name: string

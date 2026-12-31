@@ -14,4 +14,4 @@ do:
 never:
   - "a last report with an empty `kept`: the work is not finished"
 held: [review]
-see: [every-task/needs, every-task/made-up, update/harness/mend-miss]
+see: [every-task/needs, every-task/made-up, CONTRIBUTING.md#contexts-flows-and-hooks]

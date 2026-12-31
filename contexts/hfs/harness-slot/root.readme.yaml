@@ -4,4 +4,4 @@ data:
   path: README.md
   presence: required
   holds: what the harness is, how it works, how to install it, the verb groups and CI
-  rule: update/rule/one-home
+  rule: CONTRIBUTING.md#every-change

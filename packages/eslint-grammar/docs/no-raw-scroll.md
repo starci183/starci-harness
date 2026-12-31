@@ -1,6 +1,6 @@
 # No raw scroll
 
-Law module: `layout/no-raw-scroll.ts`. Finding code: `FE_NO_RAW_SCROLL`. Knowledge: `contexts/ui/structure/width/overflow.yaml`.
+Law module: `layout/no-raw-scroll.ts`. Finding code: `FE_NO_RAW_SCROLL`.
 
 Grammar never shows scrollbars. Every scroll area is drawn by Grammar with HeroUI's ScrollShadow behaviour: a fading edge where content continues, the bar hidden, wheel, touch and keyboard scrolling kept. An app element that makes its own scroll area with an `overflow-y-auto` or `overflow-auto` class has no fading edge.
 

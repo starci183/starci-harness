@@ -24,7 +24,7 @@ export type CheckboxProps = NoChildren & Omit<FieldControlProps, "isLabelHidden"
     readonly onSelectedChange?: (isSelected: boolean) => void
     /** Mixed state for a parent of partially selected children. */
     readonly isIndeterminate?: boolean
-    /** Initial unresolved content (contexts/ui/state/loading-real-parts.yaml): the label, the control and the description are inert Skeleton shapes. */
+    /** Initial unresolved content: the label, the control and the description are inert Skeleton shapes. */
     readonly isLoading?: boolean
 }
 
@@ -57,7 +57,7 @@ export const CheckboxItem = ({ label, description, errorMessage, isStandalone, i
  */
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * Skeleton parity: `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
  * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 const CheckboxInner = ({ isLoading = false, ...props }: CheckboxProps) => isLoading
@@ -95,7 +95,7 @@ const CheckboxControl = ({
 }
 
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * Skeleton parity: `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
  * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 export const Checkbox = withRegionLoading(CheckboxInner)

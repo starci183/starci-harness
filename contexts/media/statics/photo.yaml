@@ -5,5 +5,5 @@ answer: >-
 rows:
   - { when: a real person is on it, then: "only with that person's permission; without it, ask the owner" }
 held: [review]
-see: [media/statics/key, media/statics/size, ui/structure/rank/generated-picture]
+see: [media/statics/key, media/statics/size]
 paths: ['statics/**']

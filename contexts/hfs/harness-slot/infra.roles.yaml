@@ -6,4 +6,4 @@ data:
   path: infra/roles.yaml
   presence: required
   holds: the roles a machine can host and the services each turns on, as data cli/src/shared/infra/host-roles.ts validates
-  rule: update/rule/data
+  rule: CONTRIBUTING.md#every-change

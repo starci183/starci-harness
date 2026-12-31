@@ -1,6 +1,6 @@
 # Children stand closer than their container's siblings
 
-Law module: `layout/gap-proximity.ts`. Knowledge: `contexts/ui/structure/space/nested-gap.yaml`. Finding code: `FE_GAP_PROXIMITY`.
+Law module: `layout/gap-proximity.ts`. Finding code: `FE_GAP_PROXIMITY`.
 
 Inside any container, its children stand at least one step closer than the container stands to its siblings. The gap roles rise strictly: identity 4, inline 8, row 16, section 32, region 48.
 

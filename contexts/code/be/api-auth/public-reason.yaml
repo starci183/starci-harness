@@ -8,7 +8,7 @@ rows:
   - { when: "`PodBearer`", then: "a server of the same install, proven by its bearer" }
   - { when: "`PrivateLink`", then: "a page or a file opened by the secret of its link, or one its owner published (`code/be/api-auth/private-link`)" }
   - { when: "`PublicAsset`", then: static files for anonymous visitors }
-  - { when: "none of these fits (a contact form of a stranger)", then: "the door is not opened under another reason: ask for a new one, `update/harness/change-rule`" }
+  - { when: "none of these fits (a contact form of a stranger)", then: "the door is not opened under another reason: ask for a new one, `CONTRIBUTING.md#a-rule-or-a-check`" }
 why: A new reason opens a new kind of door in every app, so it is a change of the canon and not of one app.
 held: [ "hfs/rule/be-door/be-public-reason-closed: review", "public-needs-reason: `be-default-deny`" ]
-see: [ code/be/api-auth/private-link, code/be/api-auth/default-deny, code/be/transport/rest-reason, code/be/webhooks/signed-route ]
+see: [code/be/api-auth/private-link, code/be/api-auth/default-deny, code/be/transport/rest-reason, code/be/webhooks/signed-route]

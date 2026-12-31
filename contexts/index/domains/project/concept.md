@@ -8,4 +8,5 @@
 - Which concept does every app have? `contexts/project/concept/conventions.yaml`
 - Which headings does a concept have, in which order? `contexts/project/concept/headings.yaml`
 - What never stands in a concept? `contexts/project/concept/left-out.yaml`
+- How do I think up a rule of the business that the owner leaves to me? `contexts/project/concept/new-rule.yaml`
 - What does a concept of a product hold? `contexts/project/concept/what-it-holds.yaml`

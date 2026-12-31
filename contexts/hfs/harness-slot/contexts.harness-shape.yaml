@@ -6,4 +6,4 @@ data:
   path: "contexts/hfs/harness-slot/"
   presence: required
   holds: this manifest, the harness repository's own shape
-  rule: update/rule/new-check
+  rule: CONTRIBUTING.md#ask-the-owner-first

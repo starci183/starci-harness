@@ -14,4 +14,4 @@ data:
       - contexts/package/stack/fe.yaml
     how: copies of the owner files in contexts/ a package ships; one owner per fact means the package makes them at build, never by hand
   holds: generated runtime copies and generated modules a package ships
-  rule: update/rule/one-home
+  rule: CONTRIBUTING.md#every-change

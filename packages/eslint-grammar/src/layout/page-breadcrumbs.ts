@@ -97,7 +97,7 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "page-breadcrumbs": pageBreadcrumbs,
 })
 
-defineFamilyRules(rules, "contexts/ui/use/page-header/job.yaml")
+defineFamilyRules(rules, "packages/eslint-grammar/docs/page-breadcrumbs.md")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

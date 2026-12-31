@@ -1,6 +1,6 @@
 # A fold states its answer, stops at two levels and hides nothing that is wrong
 
-Law module: `surface/fold-shape.ts`. Finding code: `FE_FOLD_SHAPE`. Knowledge: `contexts/ui/structure/fold/`.
+Law module: `surface/fold-shape.ts`. Finding code: `FE_FOLD_SHAPE`.
 
 Every rule below is an error in `grammarConfig`; none can be switched off or suppressed inline. There is no allowlist and no option.
 
@@ -29,7 +29,7 @@ An alert that is always drawn, or a guarded one in content with no form, is refu
 
 ### What it reads
 
-The JSX of the file, and one step through a same-file `const`, component or helper; `.map`, `.filter`, `useMemo`, conditions and array spreads. It never reports what it cannot see: imported components and data, props and parameters, hook results, `let`, items pushed into an array, a title or tone that is not a literal, an accordion whose `kind` is not spelled (a `kind={x}` or an opaque spread), and an item whose object spread may bring the `summary`. It does not judge the other rows of `contexts/ui/structure/fold/` (what belongs in the first view, the four-region budget, settings rows).
+The JSX of the file, and one step through a same-file `const`, component or helper; `.map`, `.filter`, `useMemo`, conditions and array spreads. It never reports what it cannot see: imported components and data, props and parameters, hook results, `let`, items pushed into an array, a title or tone that is not a literal, an accordion whose `kind` is not spelled (a `kind={x}` or an opaque spread), and an item whose object spread may bring the `summary`. It does not judge the other rows of the fold rules (what belongs in the first view, the four-region budget, settings rows).
 
 **Invalid**
 

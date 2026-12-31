@@ -1,7 +1,5 @@
 ask: What does FE_RAISED_SURFACE_IN_SURFACE require?
-answer: A `SurfaceCard` never stands inside another `SurfaceCard`, judged within one file; what may host a card is `grammar/rule/scan/card.no-nesting`.
-see:
-  - grammar/rule/scan/card.no-nesting
+answer: A `SurfaceCard` never stands inside another `SurfaceCard`, judged within one file.
 data:
 
   code: "FE_RAISED_SURFACE_IN_SURFACE"

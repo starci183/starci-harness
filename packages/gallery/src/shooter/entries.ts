@@ -68,7 +68,7 @@ export interface DiscoveredScreen {
     readonly app?: string
     /** Its screen.yaml is of another schema number than 2: nothing else of it is read, and it is not shot. */
     readonly outdated?: boolean
-    /** Whether it has a screen.yaml, which records the place of every region: only then is a breach of contexts/ui/structure/fold/ a problem, else it is a note. */
+    /** Whether it has a screen.yaml, which records the place of every region: only then is a breach of the fold rules a problem, else it is a note. */
     readonly placed?: boolean
     /** Why the page is a working surface, or a form (contexts/media/screen-record/places.yaml's two exemptions, screen.yaml). */
     readonly workspace?: string

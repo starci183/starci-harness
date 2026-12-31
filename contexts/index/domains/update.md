@@ -13,18 +13,8 @@ Holds what each kind of change to the harness, the Grammar or an app's version a
 
 ## grammar: changing a component, a prop, a look, a token, a lint, and releasing it
 
-- What do I do when I add a component to the Grammar? `contexts/update/grammar/add-component.yaml`
-- What do I do when I add a grammar, a family of its own? `contexts/update/grammar/add-family.yaml`
-- What do I do when I add or change a prop, a kind, a slot, a default or a context? `contexts/update/grammar/add-prop.yaml`
-- What do I do when I change state, focus, ARIA, motion, a loading form, a hook, a context or an export? `contexts/update/grammar/change-behaviour.yaml`
-- What do I do when a change must be seen in Core only or in Offset Pop only? `contexts/update/grammar/change-family.yaml`
-- What do I do when I change how a component looks? `contexts/update/grammar/change-look.yaml`
-- What do I do when I use or change a colour, a tone, a token, a ramp, a layer or an icon? `contexts/update/grammar/change-paint.yaml`
-- What do I do when I add or change a lint rule or a DNA law of the Grammar? `contexts/update/grammar/change-rule.yaml`
-- What do I do when a page or a component looks wrong? `contexts/update/grammar/mend-finding.yaml`
-- How do I prove a change of the Grammar, and how do I review one? `contexts/update/grammar/prove-and-review.yaml`
-- What do I do when I raise the version of a Grammar package or write its CHANGELOG? `contexts/update/grammar/release.yaml`
-- What more do I do when I remove or rename a component, prop, value, token, class, story or export of the Grammar? `contexts/update/grammar/remove-or-rename.yaml`
+- What do I decide when I change the Grammar, that no check decides for me? `contexts/update/grammar/change.yaml`
+- What do I write when a Grammar package gets a new version? `contexts/update/grammar/release.yaml`
 
 ## harness: changing a command, a rule, a setting, other code or these contexts
 

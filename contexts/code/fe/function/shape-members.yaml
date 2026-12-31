@@ -5,6 +5,6 @@ answer: >-
   and a story of `XBase` drawn from a fixture (`args: { shape: "<member>" }`).
 rows:
   - { when: the unit, then: "also one skeleton story with every slot loading (`parameters: { dna: { pair, phase: \"loading\" } }`, the pair the DNA gate compares)" }
-  - { when: "a standard state of a leaf or control (default, filled, disabled, invalid, loading)", then: "the grammar's to render (`ui/use`), not a shape" }
+  - { when: "a standard state of a leaf or control (default, filled, disabled, invalid, loading)", then: "the grammar's to render, not a shape" }
 why: A member nobody enumerated is a screen nobody drew, and it surfaces first in production.
 held: ["exhaustive-shape-switch: `fe-component-api`", "review: one story per member"]

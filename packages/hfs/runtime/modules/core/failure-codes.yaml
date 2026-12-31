@@ -2485,7 +2485,7 @@ FE_NO_COMMIT_IN_COLLECTION_ITEM:
   meaning_vi: "Một phần tử collection hoặc callback map tại <file> hiển thị nút commit."
   causes_vi:
     - "Mỗi hàng giành vai trò hành động chính của toàn màn hình."
-  nextStep_vi: "Dùng alternative cho hành động tiếp theo của hàng và giữ commit ở quyết định của màn hình (contexts/ui/structure/action/primary-in-item.yaml)."
+  nextStep_vi: "Dùng alternative cho hành động tiếp theo của hàng và giữ commit ở quyết định của màn hình."
   kind: check-finding
 
 FE_NO_TESTS:
@@ -3058,7 +3058,7 @@ HFS_APP_GALLERY_REGION_LOST:
   title_vi: "Bản đã đổi bỏ mất một vùng hoặc một phần mà không nói nó đi đâu"
   meaning_vi: "screen.yaml (schema 2) hoặc shape.yaml đã đổi so với nhánh gốc và không còn nhắc tới một vùng hay một phần mà bản gốc ở cùng đường dẫn có: không mục nào mang id đó, cũng không mục nào ghi id đó trong was."
   causes_vi:
-    - "Vi phạm contexts/media/screen-record/region-lost.yaml và contexts/ui/structure/fold/placing-order.yaml: gấp hay dời một vùng không phải là xóa nó; mỗi vùng cũ phải còn id, hoặc được section mới nhận trong was. Vùng đã omitted ở bản gốc thì được bỏ hẳn."
+    - "Vi phạm contexts/media/screen-record/region-lost.yaml và gấp hay dời một vùng không phải là xóa nó; mỗi vùng cũ phải còn id, hoặc được section mới nhận trong was. Vùng đã omitted ở bản gốc thì được bỏ hẳn."
   nextStep_vi: "Giữ id, ghi id cũ vào was của mục thay nó, hoặc giữ mục với place: omitted và why; thao tác của nó ghi vào mục đang giữ."
   kind: check-finding
 

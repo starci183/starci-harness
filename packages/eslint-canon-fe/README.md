@@ -51,7 +51,7 @@ failure codes and English guidance for the catalogued rules.
 tree. `starciTypedSourceConfig({ root })` provides the shared typed, React Hooks and Sonar
 configuration for source that has not adopted the product composition laws.
 
-The [surface composition law](docs/surface-rules.md) (`fe-nested-variant`) holds `contexts/ui/structure/surface/box-by-hand.yaml` for every
+The [surface composition law](docs/surface-rules.md) (`fe-nested-variant`) holds that no surface is boxed by hand, for every
 family that publishes the shared HeroUI surface and field API: `no-app-surface-paint` keeps surface paint in Grammar (`FE_GRAMMAR_LAYOUT_ONLY`) and
 `no-hand-built-panes` refuses a multi-pane frame drawn by hand, a vertical divider as a column seam or
 columns inside a joined card, where `PaneGrid` owns both (`FE_HAND_BUILT_PANES`), and
@@ -63,7 +63,7 @@ or space utility (`p-*`, `px-*`, `m*-*`, `gap-*`, `space-*`, arbitrary values an
 string, where a role prop names the relation instead (`Stack`/`Cluster` `gap`, `Grid` `kind`, `PaneSection`, `Page`;
 `FE_SPACING_UTILITY`). It runs at error alongside every other FE canon rule.
 
-The [button intent law](docs/button-intent.md) (`contexts/ui/structure/action/primary-count.yaml`) requires every app Button and IconButton to
+The [button intent law](docs/button-intent.md) requires every app Button and IconButton to
 declare intent and leave variants to Grammar. It contains destructive confirms in their same-file
 dialog, counts mutually exclusive render paths separately and reserves commit for the view's
 decision rather than repeated collection items.

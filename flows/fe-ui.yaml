@@ -4,10 +4,7 @@ after: [review, design, image, package, fe-logic]
 guideline:
   - { know: "how this family thinks: what lies on the ground, on the sheet and sunken, what leads, what has a colour (`dna`)", where: grammar/<family>, missing: stop }
   - { know: "the four lines that hold on every screen (`lines`)", where: ui, missing: stop }
-  - { know: "which component does a job, once the drawing stands", where: ui/pick, missing: leave }
-  - { know: "what a component of the screen is given: its doc comment beside its code first, and here what that leaves open", where: ui/use/<component>, missing: leave }
   - { know: "where a video file the screen plays and its captions lie, and their key", where: media/statics, missing: stop }
-  - { know: "what stands there while it waits, when it is empty and when it failed", where: ui/state, missing: leave }
   - { know: "the words, in the language of the reader", where: ui/words, missing: leave }
   - { know: "where a text lies in code, in which languages, and how a date, a number, money or a countdown is shown", where: code/fe/i18n, missing: stop }
   - { know: "how a screen is composed in code, and what may be styled by hand", where: code/fe/ui, missing: stop }
@@ -19,26 +16,23 @@ guideline:
   - { know: "what follows the code, and in which order: the look on dev, the owner's OK, and a review only when somebody asks for one",
       where: media/ui-change, missing: stop, cli: "starci test look --env <dev unit> --paths <route,...>" }
 steps:
-  - do: "the page is new, redrawn or wanted better looking: `creative/page` to its last line, the picked drawing beside the plan, before the first line of code. What stands on the drawing and the Grammar lacks is asked of the Grammar, never flattened"
+  - do: "what the screen needs and the Grammar lacks is asked of the Grammar, never flattened"
   - do: "a draft of this change was asked for and does not stand yet: `flows/design` first. Nothing else waits for a draft or a record (`media/ui-change/applies-to`)"
-  - do: "look at the screen as it runs today, and at the pictures of the draft where there is one, and for a toast, the navigation or a layer read the concept of the frame (`every-task/base-context`); they leave
-      open what leads, what folds or what a part is for: settle that in the plan, and in the draft where there is one, first. A distance looks wrong: measure the running page before the mend and after it
-      (`ui/structure/space/measure-page`)"
+  - do: "look at the screen as it runs today, and at the pictures of the draft where there is one, before the first edit; for a toast, the navigation or a layer read the concept of the frame (`every-task/base-context`)"
   - do: "a value the screen shows is computed, filtered, sorted or mapped, a form, a read or a route changes, or the copy of a page takes a new field: that code lies in a `.ts` file, so
       `flows/fe-logic` belongs to the stage too. A colour, the typeface or the mark of the brand changes: so does `flows/image`"
   - do: "a record that stands for what you change and that the change makes untrue is edited in the same commit, or deleted when nobody wants it; none is written unless somebody asks"
   - do: "a new part (page, layout, overlay, frame, composite, branch, leaf, connection, block): `starci app add <kind> <name>` lays its files down, with `--fe` for a connection or a
       block and `--kind modal` or `--kind drawer` for an overlay; where any other file lies says `starci app slot <path>`"
   - do: "a page or a part a reader could open is taken away: what goes with it in the same change, and what stays, stands in `every-task/take-away`"
-  - do: wire the data, into the components of the draft and each of its shapes where there is one, and put the words into the catalog of every locale
-  - run: starci check shape-pick    # in the root of the app, where records stand; red: say why in the record, or draw it with the component of its row
+  - do: wire the data, into the components of the draft and each of its shapes where there is one
+  - run: starci check shape-pick    # in the root of the app, where records stand; red: name a component the Grammar exports
   - do: "the canvas holds a drawing of this page and it has a new draft: see that the drawing is out, as `media/canvas/purpose` says"
   - do: "a concept of the app (`.starcistacks/concepts/`) that is no longer true or whole once the change stands is edited in the same commit, by `flows/docs`: which ones, and what the
       plan says of them, stands in `project/concept/change`"
   - do: "format, lint and typecheck what you touched, never the whole app; a front end has no specs: `starci npm exec --kind eslint -- prettier --write <files>` in the root of the app,
       then in `fe/` `starci npm exec -- eslint <files>`, for CSS `starci npm exec -- stylelint <files>`, and `starci npm exec -- tsc --noEmit -p apps/<app>` or `-p packages/<name>`; for
-      a file of `<app>/packages/` (not of `fe/packages/`) the last two in the root of the app, with `-p packages/<name>`. Types have no form for single files, so it is the
-      `tsconfig.json` they belong to. You edited one of the app's own packages: whoever imports it sees that only once it is built, which the gate does; what is red
+      a file of `<app>/packages/` (not of `fe/packages/`) the last two in the root of the app, with `-p packages/<name>`. You edited one of the app's own packages: whoever imports it sees that only once it is built, which the gate does; what is red
       only for that, it judges"
   - do: "write down every route and state the change reaches; they are looked at once it stands on dev. The order of a visible change does not end there (`media/ui-change/order`): the
       owner's OK follows; a review by another agent is a stage of its own with `flows/review`, only when somebody asks for one"

@@ -4,4 +4,4 @@ data:
   path: "packages/<name>/docs/*.md"
   presence: optional
   holds: the page a lint rule's message links to; it names its owner in contexts/ and never restates the law
-  rule: update/rule/one-home
+  rule: CONTRIBUTING.md#every-change

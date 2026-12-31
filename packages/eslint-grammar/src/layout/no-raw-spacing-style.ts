@@ -5,7 +5,7 @@ import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
- * THE SPACING ROLES (SPACING-ROLES; contexts/grammar/rule/space). A distance between two things an app
+ * THE SPACING ROLES (SPACING-ROLES). A distance between two things an app
  * places is a ROLE the Grammar resolves (`Stack gap`, `Cluster gap`, `Grid`, `PaneSection`, `Page`, the inset of a Grammar box), never
  * a raw value. The class-string half is the canon's `starci-fe/no-spacing-utility` (`fe-spacing-utility`); this rule is the `style` half.
  *
@@ -64,7 +64,7 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-raw-spacing-style": noRawSpacingStyle,
 })
 
-defineFamilyRules(rules, "contexts/grammar/rule/space/space.scale.yaml")
+defineFamilyRules(rules, "packages/eslint-grammar/docs/no-raw-spacing-style.md")
 
 /** Every raw spacing style in app source is an error. */
 export const recommended: Record<string, "error"> = { "starci-grammar/no-raw-spacing-style": "error" }

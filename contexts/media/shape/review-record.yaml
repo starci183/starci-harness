@@ -4,7 +4,7 @@ answer: >-
   `packages/hfs/runtime/modules/schemas/gallery-shape.schema.yaml`.
 rows:
   - { when: "who looked, when, and at which shapes (`media/shape/record`)", then: "`by` (the model, not the agent), `at` and `seen`; written by the command" }
-  - { when: "what was found", then: "`findings`, `[]` when nothing is wrong, each `open` until the builder answers it; where it is mended (`grammar/rule/change/finding.choose.root`) and the rule it breaks may stand beside it" }
+  - { when: "what was found", then: "`findings`, `[]` when nothing is wrong, each `open` until the builder answers it; where it is mended and the rule it breaks may stand beside it" }
   - { when: "a real question to the owner", then: "`ask`" }
 held: [HFS_APP_GALLERY_SHAPE_INVALID]
 see: [media/shape/review]

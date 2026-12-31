@@ -113,12 +113,12 @@ void test("the contract is red for a file that is not its form and a law that na
     )
 })
 
-void test("contexts/ui and contexts/grammar hold nine places and no other, and ui/lines stays short", () => {
-    const kept = ["ui/about.yaml", "ui/words/about.yaml", "ui/words/write.yaml", "grammar/core/about.yaml", "grammar/core/dna.yaml", "grammar/offset-pop/about.yaml", "grammar/offset-pop/dna.yaml"]
+void test("contexts/ui and contexts/grammar and contexts/update/grammar hold their files and no other, and ui/lines stays short", () => {
+    const kept = ["ui/about.yaml", "ui/words/about.yaml", "ui/words/write.yaml", "grammar/core/about.yaml", "grammar/core/dna.yaml", "grammar/offset-pop/about.yaml", "grammar/offset-pop/dna.yaml", "update/grammar/about.yaml", "update/grammar/change.yaml", "update/grammar/release.yaml"]
     split(Object.fromEntries([...kept.map((path) => [path, "x\n"]), ["ui/lines.yaml", "x\n".repeat(10)]]), (knowledge) => {
         assert.deepEqual(judgeLookPlaces(knowledge), [])
     })
-    const stray = ["grammar/core/kit/a.html", "grammar/core/models/a.yaml", "grammar/rule/a.yaml", "ui/first-look.yaml", "ui/pick/a/b.yaml", "ui/words/right-and-wrong.yaml"]
+    const stray = ["grammar/core/kit/a.html", "grammar/core/models/a.yaml", "grammar/rule/a.yaml", "ui/first-look.yaml", "ui/pick/a/b.yaml", "ui/words/right-and-wrong.yaml", "update/grammar/change-look.yaml"]
     split(Object.fromEntries([...stray.map((path) => [path, "x\n"]), ["ui/lines.yaml", "x\n".repeat(11)]]), (knowledge) => {
         const found = judgeLookPlaces(knowledge)
         assert.deepEqual(found.map((finding) => finding.subject), [...stray.map((path) => `contexts/${path}`), "contexts/ui/lines.yaml"])

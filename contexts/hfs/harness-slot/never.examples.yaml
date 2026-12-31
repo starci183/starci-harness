@@ -4,4 +4,4 @@ data:
   path: "**/examples/"
   presence: forbidden
   holds: scattered example trees. The one reusable app lives at the repository root in example/
-  rule: update/rule/examples
+  rule: CONTRIBUTING.md#every-change

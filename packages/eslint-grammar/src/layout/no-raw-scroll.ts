@@ -5,7 +5,7 @@ import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import { leavesFragments } from "../lib/leaves-fragments.ts"
 
 /**
- * Grammar never shows scrollbars (contexts/ui/structure/width/scrollbar.yaml). Every scroll area is drawn by Grammar, which hides the bar and
+ * Grammar never shows scrollbars. Every scroll area is drawn by Grammar, which hides the bar and
  * fades the edge where content continues (HeroUI's ScrollShadow behaviour). An app element that makes its own scroll area with
  * an `overflow-y-auto` / `overflow-auto` class (or the `-x-`, `-scroll` forms) has no such edge and, in a browser that draws bars, shows one.
  *
@@ -23,7 +23,7 @@ const RAW_SCROLL = /(?<![\w-])overflow-(?:[xy]-)?(?:auto|scroll)(?![\w-])/
 export const noRawScroll: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "contexts/ui/structure/width/scrollbar.yaml: Grammar never shows scrollbars; a scroll area is a Grammar scroller or `PaneSection scroll`, not an `overflow-y-auto` class." },
+    docs: { description: "Grammar never shows scrollbars; a scroll area is a Grammar scroller or `PaneSection scroll`, not an `overflow-y-auto` class." },
     schema: [],
     messages: {
       raw: "`{{token}}` makes a scroll area outside Grammar. Grammar never shows scrollbars: every scroll area fades its edge where content continues and hides the bar. Use the Grammar scroller (`VerticalScrollRegion`, `HorizontalScrollRegion`) or `PaneSection scroll`, which keep wheel and keyboard scrolling.",
@@ -47,7 +47,7 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-raw-scroll": noRawScroll,
 })
 
-defineFamilyRules(rules, "contexts/ui/structure/width/overflow.yaml")
+defineFamilyRules(rules, "packages/eslint-grammar/docs/no-raw-scroll.md")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

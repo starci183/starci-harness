@@ -4,7 +4,7 @@ answer: >-
   stylesheet of its own, and no layout, page or module imports another `.css` file. An app without a `globals.css`, or
   whose globals import no Grammar stylesheet or no brand file, is refused.
 rows:
-  - { when: "the app's own CSS of a `<Fragment reason>` region", then: "a `<kebab-name>.fragment.css`, placed and imported as `grammar/rule/fragment/fragment.sheet` says; it is no second global sheet" }
+  - { when: "the app's own CSS of a `<Fragment reason>` region", then: "a `<kebab-name>.fragment.css`, imported by the file that draws the region; it is no second global sheet" }
 why: A second global sheet is a second design system for part of the routes.
 held: ["`FE_GLOBALS_NOT_ONE`, `FE_GLOBALS_IMPORTS_MISSING`: `fe-globals-not-one`", "`starci-grammar/fragment-css-import`", "stylelint `fragment-scope`"]
-see: [code/fe/ui/globals-order, grammar/rule/fragment/fragment.sheet]
+see: [code/fe/ui/globals-order]

@@ -4,4 +4,4 @@ data:
   path: "{CHANGELOG.md,CODE_OF_CONDUCT.md,SECURITY.md}"
   presence: optional
   holds: the CLI changelog, the conduct expected and how to report a vulnerability
-  rule: update/rule/one-home
+  rule: CONTRIBUTING.md#every-change

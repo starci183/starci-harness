@@ -4,7 +4,7 @@ answer: >-
   data reaches. All of these are looked for.
 rows:
   - { when: "the lenses", then: "tech-leak, truth and business (`media/screen-record/lenses`)" }
-  - { when: "the edges", then: "rows of a list share one left edge, and every control has the one control height (`grammar/token/size`)" }
+  - { when: "the edges", then: "rows of a list share one left edge, and every control has the one control height" }
   - { when: "the words", then: every truncation is deliberate }
   - { when: "something is found", then: "it is fixed, landed, synced and looked at again, until nothing is" }
   - { when: "nothing is found any more", then: "the owner is asked for an OK on it; a review of the gallery, when one is asked, comes only after that (`media/ui-change/order`)" }

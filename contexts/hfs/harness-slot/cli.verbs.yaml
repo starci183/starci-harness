@@ -6,4 +6,4 @@ data:
     - "cli/src/command/<group>/*.ts"
   presence: optional
   holds: each verb as one defineVerb file at command/<group>/<verb>.ts (command/<verb>.ts for a command of one word with no group), beside its group's helpers and specs
-  rule: harness/cli/group; update/harness/add-command-or-flag
+  rule: harness/cli/group; CONTRIBUTING.md#the-cli

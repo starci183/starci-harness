@@ -17,6 +17,7 @@ Holds the rules no task may bend, what each role may do, and what to settle befo
 - How do I take on improving something that already runs? `contexts/every-task/improve.yaml`
 - What do I do when a check stands in my way? `contexts/every-task/loosening.yaml`
 - May I install a browser or run Docker by hand? `contexts/every-task/machine-actions.yaml`
+- Is this choice created, or made up? `contexts/every-task/made-up.yaml`
 - What must I have before I start to make something? `contexts/every-task/needs.yaml`
 - What does a message to the owner have to pass before it is sent? `contexts/every-task/owner-message.yaml`
 - In which form do I ask the owner? `contexts/every-task/owner-question.yaml`

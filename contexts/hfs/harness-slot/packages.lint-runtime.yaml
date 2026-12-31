@@ -7,4 +7,4 @@ data:
     - "packages/eslint-canon-fe/runtime/scripts/lib/next-contract.mjs"
   presence: optional
   holds: the files a lint package ships under runtime/ and owns; a file there that this list does not name has no slot
-  rule: update/rule/one-home
+  rule: CONTRIBUTING.md#every-change

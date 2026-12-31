@@ -10,4 +10,4 @@ do:
 never:
   - "a change whose only reason is that it looks better to you, but on a page somebody asked to have redrawn"
 held: [review]
-see: [every-task/build-new, update/grammar/mend-finding, ui/judge]
+see: [every-task/build-new, CONTRIBUTING.md#the-grammar]

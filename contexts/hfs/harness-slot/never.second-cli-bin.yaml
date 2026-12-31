@@ -9,4 +9,4 @@ data:
   jsonKey: bin
   presence: forbidden
   holds: a package that declares a bin, which makes it a second CLI; only cli/package.json declares one
-  rule: the CLI is one package, cli/; update/rule/one-home
+  rule: the CLI is one package, cli/; CONTRIBUTING.md#every-change

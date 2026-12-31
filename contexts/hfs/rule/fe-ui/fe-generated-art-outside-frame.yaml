@@ -1,5 +1,5 @@
 ask: What does FE_GENERATED_ART_OUTSIDE_FRAME require?
-answer: "Generated art from `media/statics/home` uses a staticsKey (`media/statics/url-building`) and renders through the Grammar’s Illustration or a framed Image. A character uses fit=\"contain\" on a transparent ground (`ui/use/illustration/mascot`)."
+answer: "Generated art from `media/statics/home` uses a staticsKey (`media/statics/url-building`) and renders through the Grammar’s Illustration or a framed Image. A character uses fit=\"contain\" on a transparent ground."
 data:
   code: "FE_GENERATED_ART_OUTSIDE_FRAME"
   failureCodes: ["FE_GENERATED_ART_OUTSIDE_FRAME"]

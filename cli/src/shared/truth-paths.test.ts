@@ -78,10 +78,10 @@ void test("an app's file is judged by the harness that runs, a harness's by its 
 /** Real paths of this repository: the text of an edit and the truths its editor has to see among those shown. */
 const REAL: readonly { readonly path: string; readonly text: string; readonly shown: readonly string[] }[] = [
     { path: "packages/grammar/src/core/composite/SurfaceCard/index.tsx", text: "export const SurfaceCard = () => null", shown: ["flows/grammar"] },
-    { path: "packages/grammar/src/core/look-surfaces.css", text: ".starci-core-surface-card { box-shadow: none }", shown: ["update/grammar/change-look"] },
-    { path: "packages/grammar/src/offset-pop/components-forms.css", text: ".starci-core-button { box-shadow: 4px 4px 0 }", shown: ["update/grammar/change-look"] },
+    { path: "packages/grammar/src/core/look-surfaces.css", text: ".starci-core-surface-card { box-shadow: none }", shown: ["update/grammar/change"] },
+    { path: "packages/grammar/src/offset-pop/components-forms.css", text: ".starci-core-button { box-shadow: 4px 4px 0 }", shown: ["update/grammar/change"] },
     { path: "packages/grammar/package.json", text: '"version": "0.64.3"', shown: ["update/grammar/release"] },
-    { path: "packages/grammar/src/stories/Button.stories.tsx", text: "export default {}", shown: ["update/grammar/prove-and-review"] },
+    { path: "packages/grammar/src/stories/Button.stories.tsx", text: "export default {}", shown: ["update/grammar/change"] },
     { path: "cli/src/command/host/guard.ts", text: "flags: {}", shown: ["update/harness/add-command-or-flag"] },
     { path: "cli/src/shared/lane/lane-state.ts", text: "", shown: ["flows/harness", "update/harness/change-code"] },
     { path: ".config.example/telegram.yaml", text: "", shown: ["update/harness/change-shared-state"] },

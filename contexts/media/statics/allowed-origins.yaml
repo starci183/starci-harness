@@ -6,4 +6,4 @@ rows:
   - { when: "another server hands out the statics", then: "it answers with `Access-Control-Allow-Origin` for those pages" }
 why: A video with captions is asked for with CORS, so a store that leaves out the origin of the page loses the video too.
 held: [review]
-see: [media/statics/public-read, ui/use/video/video.choose.captions]
+see: [media/statics/public-read]

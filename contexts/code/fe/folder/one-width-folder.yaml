@@ -4,4 +4,4 @@ answer: >-
   differs by width is done by the Grammar component; what is left is one named query of the composition. A
   `desktop/` folder of a repository is the shell of the desktop app and nothing else (`project/desktop/tree`).
 held: [review]
-see: [ui/structure/width/one-branch, code/fe/folder/unit-files]
+see: [code/fe/folder/unit-files]

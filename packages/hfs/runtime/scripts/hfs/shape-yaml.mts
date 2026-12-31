@@ -13,7 +13,7 @@ export const SHAPE_KINDS = Object.freeze(['block', 'page', 'layout', 'overlay'] 
 export type ShapeKind = (typeof SHAPE_KINDS)[number];
 
 /** The page that holds what a reviewer asks and in which order; the code repeats none of it. */
-export const AUDIT_PAGE = 'contexts/ui/judge/order.yaml';
+export const AUDIT_PAGE = 'contexts/media/screen-record/lenses.yaml';
 
 const NO_SHAPE = /(?:^|-)(?:loading|skeleton|error|failed|offline|not-found)$/u;
 const text = (value: unknown): value is string => typeof value === 'string' && value.trim() !== '';
@@ -66,16 +66,16 @@ function componentProblems(at: string, part: Record<string, unknown>): string[] 
   return text(part['component']) ? [] : [`${at} has no component: write the one Grammar component that draws it, such as Select; of several pieces, the one that carries its decision (contexts/media/shape/parts.yaml)`];
 }
 
-/** The problems of one part the schema cannot say; a page says where each part stands and why (contexts/ui/structure/fold/part-place.yaml). */
+/** The problems of one part the schema cannot say; a page says where each part stands and why. */
 function partProblems(at: string, value: Record<string, unknown>, kind: ShapeKind): string[] {
   const problems = componentProblems(at, value);
   const place = value['place'];
-  if (kind === 'page' && place === undefined) problems.push(`${at} has no place: a page says where each part stands (contexts/ui/structure/fold/part-place.yaml)`);
-  if (kind === 'page' && !text(value['why'])) problems.push(`${at} has no why: say why it stands there (contexts/ui/structure/fold/part-place.yaml)`);
-  if ((place === 'setting' || place === 'accordion') && !text(value['answer'])) problems.push(`${at}.answer is missing: a closed ${place} shows its value (contexts/ui/structure/fold/part-place.yaml)`);
-  if (place === 'page' && !text(value['to'])) problems.push(`${at}.to is missing: name the page that holds it now (contexts/ui/structure/fold/closed-row.yaml)`);
-  if (value['urgent'] === true && text(place) && place !== 'open') problems.push(`${at} is urgent and its place is ${place}: what waits on the reader is open (contexts/ui/structure/fold/part-place.yaml)`);
-  if (place === 'omitted' && value['actions'] !== undefined) problems.push(`${at} is omitted and still has actions: move each to the part that holds it now (contexts/ui/structure/fold/part-place.yaml)`);
+  if (kind === 'page' && place === undefined) problems.push(`${at} has no place: a page says where each part stands`);
+  if (kind === 'page' && !text(value['why'])) problems.push(`${at} has no why: say why it stands there`);
+  if ((place === 'setting' || place === 'accordion') && !text(value['answer'])) problems.push(`${at}.answer is missing: a closed ${place} shows its value`);
+  if (place === 'page' && !text(value['to'])) problems.push(`${at}.to is missing: name the page that holds it now`);
+  if (value['urgent'] === true && text(place) && place !== 'open') problems.push(`${at} is urgent and its place is ${place}: what waits on the reader is open`);
+  if (place === 'omitted' && value['actions'] !== undefined) problems.push(`${at} is omitted and still has actions: move each to the part that holds it now`);
   return problems;
 }
 
@@ -105,7 +105,7 @@ function shapesProblems({ value: thing, prefix }: ShapeThing, at: unknown): stri
     if (same !== undefined) problems.push(`${here} has the same parts as ${same}: they are one shape, name the case under its \`covers\``);
     else made.set(key, id);
     const open = has.filter((part) => placeOf(part) === 'open');
-    if (open.length > MAX_OPEN && !text(thing['workspace'])) problems.push(`${here} has ${String(open.length)} open parts (${open.join(', ')}), at most ${String(MAX_OPEN)}: fold, move or omit the others, or write workspace: <reason> (contexts/ui/structure/fold/open-regions.yaml)`);
+    if (open.length > MAX_OPEN && !text(thing['workspace'])) problems.push(`${here} has ${String(open.length)} open parts (${open.join(', ')}), at most ${String(MAX_OPEN)}: fold, move or omit the others, or write workspace: <reason>`);
   }
   const unused = Object.keys(parts).filter((id) => !used.has(id) && !['omitted', 'page'].includes(String(placeOf(id))));
   if (unused.length > 0) problems.push(`${prefix}parts ${unused.join(', ')} are in no shape: name them under \`has\`, or drop them`);

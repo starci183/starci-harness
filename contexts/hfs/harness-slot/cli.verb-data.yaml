@@ -4,4 +4,4 @@ data:
   path: "cli/src/command/<group>/*.json"
   presence: optional
   holds: data a verb group reads and owns (the search evaluation set)
-  rule: update/rule/data
+  rule: CONTRIBUTING.md#every-change

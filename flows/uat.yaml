@@ -6,7 +6,6 @@ guideline:
   - { know: "whose the running stack is, and what you may do with it", where: lane/stack, missing: stop }
   - { know: "how a browser is driven here, and how an account reaches it", where: lane/check, missing: stop }
   - { know: "what a run leaves behind, where, in which words, and what is never kept (`harness/state/walk`)", where: harness/state, missing: stop }
-  - { know: "what counts as proof that a screen is right, and which names, numbers and claims may stand there", where: ui/judge, missing: stop }
   - { know: "how a fault is written down, and who may do what", where: every-task, missing: stop }
 steps:
   - do: "choose the journeys: those of `.starcistacks/uat/` that go through a screen, an operation or a record the change reaches; before a release all of them. Name in the plan the ones left out, and why"

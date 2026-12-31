@@ -115,7 +115,7 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "no-label-description": noLabelDescription,
 })
 
-defineFamilyRules(rules, "contexts/ui/use/card/content.yaml")
+defineFamilyRules(rules, "packages/eslint-grammar/docs/card-content.md")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

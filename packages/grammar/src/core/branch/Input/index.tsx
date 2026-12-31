@@ -105,7 +105,7 @@ const KINDS = {
  * `align-items: start` and offset the action by the label above the box, so a description or an error never shifts it.
  */
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * Skeleton parity: `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
  * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 const InputInner = ({ isLoading = false, ...props }: InputProps) => isLoading
@@ -282,7 +282,7 @@ const InputControl = ({
  * `align-items: start` and offset the action by the label above the box, so a description or an error never shifts it.
  */
 /**
- * Skeleton parity (contexts/ui/state/nothing-jumps.yaml): `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
+ * Skeleton parity: `isLoading` draws `FieldSkeletonScope` in place of the control: the label, the control box and the
  * description as inert Skeleton shapes, so the loading field keeps the ready box.
  */
 export const Input = withRegionLoading(InputInner)

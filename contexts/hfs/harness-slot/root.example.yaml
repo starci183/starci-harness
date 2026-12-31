@@ -9,4 +9,4 @@ data:
     - example/package-lock.json
     - example/hfs.json
   holds: the reusable CRUD app with its own scaffold and exact dependency pins
-  rule: update/rule/examples
+  rule: CONTRIBUTING.md#every-change

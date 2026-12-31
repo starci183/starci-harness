@@ -103,8 +103,6 @@ export const noVendorIconOutsideIconLeaf: Rule.RuleModule = defineRule({
   },
 })
 
-// -- contexts/grammar/rule/icon/icon.set.yaml ------------------------------------------------------
-
 /**
  * The icon leaf owns the map, but that ownership does not license a second glyph vocabulary: every glyph comes from the
  * heroicons family on its two cuts. Phosphor, Iconify, Lucide and every other glyph catalogue are refused, including the
@@ -132,8 +130,6 @@ export const heroiconsIsTheGlyphVendor: Rule.RuleModule = defineRule({
     }
   },
 })
-
-// -- contexts/grammar/rule/icon/icon.size.yaml (call site) -----------------------------------------
 
 /** A size utility on the class of a glyph: `size-5`, `w-4`, `h-6`, `min-w-4`. */
 const SIZE_UTILITY = /(?:^|\s)(?:size|w|h|min-w|min-h|max-w|max-h)-\S+/

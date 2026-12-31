@@ -1,6 +1,6 @@
 # App shell
 
-Owner: contexts/ui/structure/shell/bar-controls.yaml
+
 
 `navbar-control-size` requires the shared control height of each bar control through its published API: `Button` and
 `IconButton` at `md` (their default), `Switch` as `kind="toggle"` (a stated `kind` wins and the Grammar ignores `size` beside it;

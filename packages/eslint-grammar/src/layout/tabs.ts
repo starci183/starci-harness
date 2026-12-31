@@ -4,7 +4,7 @@ import { isProductSource } from "../shared/scope.ts"
 import { defineFamilyRules, defineRule } from "../lib/rule-contract.ts"
 import { leavesFragments } from "../lib/leaves-fragments.ts"
 /**
- * The Tabs laws (`contexts/ui/use/tabs/tabs.choose.placement.yaml`): where the pill stands, and how many
+ * The Tabs laws: where the pill stands, and how many
  * underline layers a page stacks.
  *
  * `tabs-switch-zone`. The pill (`Tabs appearance="primary"`) is a mode or period switch of one block. It stands as the `action` of the block's
@@ -72,7 +72,7 @@ export const tabsSwitchZone: Rule.RuleModule = defineRule({
     type: "problem",
     docs: {
       description: "A pill (Tabs appearance=\"primary\") stands only as the `action` of a Section or as the value of a row `control`; written in JSX anywhere else it is a finding.",
-      url: "contexts/ui/use/tabs/tabs.choose.placement.yaml",
+      url: "packages/eslint-grammar/docs/tabs.md",
     },
     schema: [],
     messages: {
@@ -118,7 +118,7 @@ export const tabsDepth: Rule.RuleModule = defineRule({
     type: "problem",
     docs: {
       description: "A page stacks at most two underline Tabs layers (page tabs and one region set).",
-      url: "contexts/ui/use/tabs/tabs.choose.level.yaml",
+      url: "packages/eslint-grammar/docs/tabs.md",
     },
     schema: [],
     messages: {
@@ -231,7 +231,7 @@ export const rules: Record<string, Rule.RuleModule> = leavesFragments({
   "tabs-in-well": tabsInWell,
 })
 
-defineFamilyRules(rules, "contexts/ui/use/tabs/tabs.choose.placement.yaml")
+defineFamilyRules(rules, "packages/eslint-grammar/docs/tabs.md")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))
