@@ -5,7 +5,7 @@ import { FeaturedSurface } from "../../surfaceContext.js"
 import type { NoChildren } from "../../tier.js"
 
 /**
- * The most cards a row of a `cards` grid holds once its width allows; below that it holds fewer. `balanced` (0.36.2) picks the cap from the number of
+ * The most cards a row of a `cards` grid holds once its width allows; below that it holds fewer. `balanced` picks the cap from the number of
  * cards so the last row is never one orphan: 5 or 6 cards cap at 3 (3 + 2, 3 + 3), 7 or 8 at 4 (4 + 3, 4 + 4), up to 4 cards at their own count.
  */
 export type GridCardColumns = 2 | 3 | 4 | 5 | "balanced"
@@ -24,7 +24,7 @@ type GridCardsProps = {
     /** `stretch` (default): every card of a row takes the height of the tallest. `start`: each card keeps its own height. */
     readonly align?: "stretch" | "start"
     /**
-     * The track floor (0.47.1). `card` (default): 16rem, so a phone holds one card per row. `tile`: 9rem, for small peers (a product, a table, a
+     * The track floor. `card` (default): 16rem, so a phone holds one card per row. `tile`: 9rem, for small peers (a product, a table, a
      * provider) that stand two to a row on a 390 phone and as many as the width holds on a wide page; `columns` still caps the row. A card in a
      * `tile` grid keeps its own touch targets: the floor narrows the track, never the control. Cells that are all bare `Image`s hold no words, so in a
      * host too narrow for three tracks of 9rem they stand three to a row (never under 5rem each).

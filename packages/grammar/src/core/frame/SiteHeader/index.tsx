@@ -15,15 +15,14 @@ import { Link } from "../../leaf/Link/index.js"
 import type { NoChildren } from "../../tier.js"
 
 /*
- * FRAME - `SiteHeader` (0.64.65, h-grammar-mobile-2): the header of a public marketing site. The TopBar is the console's bar (a workspace, a
+ * `SiteHeader`: the header of a public marketing site. The TopBar is the console's bar (a workspace, a
  * switcher, a bell); a site's header is another object: a logo, a few top entries of which some open a MEGA MENU (a panel of columns of
  * destinations under the header, across the window), the site's tools (a language globe), a quiet secondary action ("Đăng nhập") and the one
  * primary ("Bắt đầu"). Below its wide breakpoint it becomes the phone header: the logo, the tools, the primary under its short label and a
- * menu button that opens a two-level sheet (the entries, then one menu's destinations). It was the NIVO landing's own region before (an app
- * header with hand-built mega menus whose language globe still wore a ring, because the Grammar ghost look only reached inside a TopBar).
+ * menu button that opens a two-level sheet (the entries, then one menu's destinations).
  *
  * Everything that is a control is the one control size. The header's icon tools are GHOST icon buttons
- * (the bar rule of 0.64.64 extends to `.starci-core-site-header-tools`): an app passes its `IconButton variant="border"` and the header
+ * (the bar rule extends to `.starci-core-site-header-tools`): an app passes its `IconButton variant="border"` and the header
  * paints no ring. An entry that opens a menu ends in the caret, which points down and turns up while its menu is open.
  */
 

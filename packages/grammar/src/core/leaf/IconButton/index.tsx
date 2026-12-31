@@ -14,7 +14,7 @@ import type { NoChildren } from "../../tier.js"
 /**
  * The plate an icon-only action wears is one of the Button's four looks (`link` 2026-12-02 "icon as link"), from `variant`:
  * `border` (the default) the outline plate, for an icon action that stands as a control (a close, a glyph action beside a card title, a toolbar);
- * `link` is the GHOST icon button (0.64.51; the vendor ghost, repainted): it paints nothing in any state (clear at rest, no ring, no hover ground, dimmed on hover, accent when `isActive`), only in a tight spot (a row's "...", an explorer head's upload, attach in a composer). There is no `ghost` value: the owner's rule "a row's more is a ghost icon button, never a bordered circle" is `variant="link"`, which `RowMore` and a `ListRow` or `Section kind="list"` row `menu` already use;
+ * `link` is the GHOST icon button (the vendor ghost, repainted): it paints nothing in any state (clear at rest, no ring, no hover ground, dimmed on hover, accent when `isActive`), only in a tight spot (a row's "...", an explorer head's upload, attach in a composer). There is no `ghost` value: the owner's rule "a row's more is a ghost icon button, never a bordered circle" is `variant="link"`, which `RowMore` and a `ListRow` or `Section kind="list"` row `menu` already use;
  * `primary` the solid accent plate (one per view); `danger` the destructive one. With neither `source` nor `glyph` it draws the close glyph.
  */
 type IconButtonGlyph =
@@ -37,7 +37,7 @@ export type IconButtonProps = NoChildren & {
     /** The look: `border` (default), `link`, `primary` or `danger`, as on `Button`. */
     readonly variant?: ButtonVariant
     /**
-     * `md` (default) is the one control size, wherever the button stands (0.64.49); `lg` (48) is the landing
+     * `md` (default) is the one control size, wherever the button stands; `lg` (48) is the landing
      * hero step.
      */
     readonly size?: "md" | "lg"
@@ -58,8 +58,8 @@ export type IconButtonProps = NoChildren & {
     /** Largest number shown before it collapses to `n+`. Default 99. */
     readonly badgeMax?: number
     /**
-     * Grammar's own parts built on the icon button (0.64.51): `row-more` is a row's "..." (`RowMore`, shown on the row's hover or focus, its glyph 16).
-     * An app never passes it: it takes `RowMore` or a `ListRow` / `Section kind="list"` row `menu`. `field-action` (0.64.64) is an action inside a
+     * Grammar's own parts built on the icon button: `row-more` is a row's "..." (`RowMore`, shown on the row's hover or focus, its glyph 16).
+     * An app never passes it: it takes `RowMore` or a `ListRow` / `Section kind="list"` row `menu`. `field-action` is an action inside a
      * field's end slot (an Input's reveal eye, its copy): the link look, the hit area on the field's own edge, muted at rest and the foreground on
      * hover or press, no ground in any state, only the keyboard focus ring. An app never passes it either: it sets `revealLabel` or `isCopyable` on `Input`.
      */

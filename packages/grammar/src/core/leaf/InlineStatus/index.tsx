@@ -12,8 +12,7 @@ import { MARK_STATE_ACTIVITY, TILE_ACTIVITY_LOOK } from "../IconTile/activity.js
 import { RUN_STATE_GLYPH } from "./runStateGlyph.js"
 
 /**
- * What an inline status may say: a step-mark state (`done`, `running`, `waiting`, `error`, `skipped`, `notRun`, kept for every caller written
- * before 0.64.19) or a run state of the subject tile (`TileActivity`: `inProgress`, `needsYou`, `ask`, `pending`, `expired`, `stopped`, `idle` and the shared three).
+ * What an inline status may say: a step-mark state (`done`, `running`, `waiting`, `error`, `skipped`, `notRun`) or a run state of the subject tile (`TileActivity`: `inProgress`, `needsYou`, `ask`, `pending`, `expired`, `stopped`, `idle` and the shared three).
  */
 export type InlineStatusState = MarkState | TileActivity
 
@@ -32,7 +31,7 @@ export type InlineStatusProps = NoChildren & {
 }
 
 /**
- * LEAF - `InlineStatus`: the inline status mark. A Heroicons outline glyph (0.64.19: the 1em circles read far too small):
+ * `InlineStatus`: the inline status mark. A Heroicons outline glyph (the 1em circles read far too small):
  * 16px beside its words, 20px inside a list row; never a hand-drawn dot. Glyph and words are the run state's 800 ink (`TILE_ACTIVITY_LOOK`
  * tone, the soft foreground) on NO plate: x-circle error, check-circle done, arrow-path turning while running, ellipsis-circle for a person under way, clock needs you, pause-circle
  * pending, no-symbol expired, stop-circle stopped, question-mark-circle ask, minus-circle at rest (neutral grey). For a status word in a row or a

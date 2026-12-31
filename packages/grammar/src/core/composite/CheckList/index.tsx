@@ -71,7 +71,7 @@ const BENTO_VISIBLE_ROWS = 3
 const LOADING_PLACEHOLDER_IDS = ["loading-1", "loading-2", "loading-3"] as const
 
 /**
- * COMPOSITE - `CheckList`: a semantic `<ul>`/`<li>` check-bullet list with a required round mark disc per item.
+ * `CheckList`: a semantic `<ul>`/`<li>` check-bullet list with a required round mark disc per item.
  * Uses Heroicons outline `HeroCheck` (for `included`) and `HeroMinus` (for `excluded`) through `Icon` — never Unicode glyphs; an included item
  * may state its own glyph (`icon`, A21: the icon bullet list), drawn on the same toned disc in place of the check.
  * Reads `SurfaceHostContext` (`useSurfaceHost`): tightens its item gap automatically when seated inside a `SurfaceCard`.

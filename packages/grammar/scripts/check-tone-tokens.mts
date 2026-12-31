@@ -6,7 +6,7 @@ import postcss from "postcss"
 /**
  * Contract check (app-added tones): no Core or Common rule reads a tone token that is not HeroUI's. A tone x has
  * four tokens, `--x`, `--x-foreground`, `--x-soft`, `--x-soft-foreground`; Core and Common may read them for HeroUI's tones (accent,
- * default, success, warning, danger) and Grammar's own built-in `info` (common/tones-info.css, 0.55.0) and for the one optional app alias `--informative*`. Any other tone name (for instance `--info`) is an
+ * default, success, warning, danger) and Grammar's own built-in `info` (common/tones-info.css) and for the one optional app alias `--informative*`. Any other tone name (for instance `--info`) is an
  * app's to declare: it reaches the Grammar only through `customToneProps`, as `--grammar-tone*`. Offset Pop and the other families are free
  * to choose their own palette and are not scanned.
  */

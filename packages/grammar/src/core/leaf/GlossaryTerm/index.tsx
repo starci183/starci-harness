@@ -16,7 +16,7 @@ export type GlossaryTermProps = {
 const OPEN_DELAY_MS = 250
 
 /**
- * LEAF - `GlossaryTerm`: a term in running text that carries its one-line definition (a lesson's vocabulary). The
+ * `GlossaryTerm`: a term in running text that carries its one-line definition (a lesson's vocabulary). The
  * term keeps the words around it (size, weight, colour) with a dotted underline. Its definition is HeroUI's Tooltip: a small bubble above the term with an arrow pointing at it, shown after a short rest of the
  * pointer, on keyboard focus and on a tap (a phone has no hover; a tap again, Escape or leaving closes it). The bubble is a portal
  * overlay, so it never covers the line below or pushes the text. The trigger is an inline span with the button role, so the term

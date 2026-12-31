@@ -5,7 +5,7 @@ import * as G from '../common/index.js';
 import { BellGlyph, BookGlyph, ChartGlyph, GroupGlyph, HomeGlyph, SettingsGlyph, UserGlyph } from './fixtures.js';
 
 /**
- * THE "MORE" ITEM OF A SIDEBAR (0.64.49). A few main destinations stay in the rail; the rest stand behind one item after a separator. The item
+ * THE "MORE" ITEM OF A SIDEBAR. A few main destinations stay in the rail; the rest stand behind one item after a separator. The item
  * carries the SUM of the counts inside it; while the current page is one of them, the item is current, its label is that page's name and its count is that
  * page's own (none when it has none), so the name and the count never speak of two things. Pressing it
  * opens a menu of the destinations in their groups, every row on the nav item box, each keeping its own count.
@@ -70,7 +70,7 @@ export const CurrentInsideWithCount: Story = {
 /** The icon rail: the glyph with the sum as its count. */
 export const IconRail: Story = { render: () => <SidebarPreview isCollapsed start="overview" /> };
 
-/** The phone's header (0.64.52): the menu trigger leads the bar with the summed count and opens a left drawer of the same groups. */
+/** The phone's header: the menu trigger leads the bar with the summed count and opens a left drawer of the same groups. */
 export const PhoneHeaderDrawer: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' } },
   render: () => {

@@ -28,7 +28,7 @@ export type ClauseProps = NoChildren & {
 }
 
 /**
- * COMPOSITE - `Clause`: a numbered clause or passage of an editorial or legal document, pairing its identifier with its body.
+ * `Clause`: a numbered clause or passage of an editorial or legal document, pairing its identifier with its body.
  */
 const ClauseInner = ({ number, body, heading, id, kind = "paragraph", isLoading = false }: ClauseProps) => {
     if (isLoading) {
@@ -85,6 +85,6 @@ const ClauseInner = ({ number, body, heading, id, kind = "paragraph", isLoading 
 /**
  * Use when a numbered legal clause or passage is cited and read; not when the steps are followed: `StepSequence`.
  *
- * COMPOSITE - `Clause`: a numbered clause or passage of an editorial or legal document, pairing its identifier with its body.
+ * `Clause`: a numbered clause or passage of an editorial or legal document, pairing its identifier with its body.
  */
 export const Clause = withRegionLoading(ClauseInner)

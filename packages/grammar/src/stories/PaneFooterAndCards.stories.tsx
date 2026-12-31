@@ -82,7 +82,7 @@ export const NarrowMeasure: Story = {
 const LONG = Array.from({ length: 60 }, (_, index) => `Dòng ${index + 1}: một ghi chú dài phải cuộn trong vùng của nó, giữa hàng tab và chân pane.`);
 
 /**
- * 0.64.49: a pane with a fixed tab row, a `grow` section that scrolls and a footer. The long text scrolls INSIDE the growing section (its scroll height is over its
+ * A pane with a fixed tab row, a `grow` section that scrolls and a footer. The long text scrolls INSIDE the growing section (its scroll height is over its
  * height and the wheel moves it); the tab row and the footer stay, and the page does not scroll.
  */
 export const GrowScrollLong: Story = {

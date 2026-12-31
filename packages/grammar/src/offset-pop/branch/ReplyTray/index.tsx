@@ -229,7 +229,7 @@ const ReplyTrayInner = (props: ReplyTrayProps) => {
 }
 
 /**
- * BRANCH - `ReplyTray` (Offset Pop): where the reader answers, at the foot of a `ChatFrame`, under the thumb, instead of keys or rows in the thread that
+ * `ReplyTray` (Offset Pop): where the reader answers, at the foot of a `ChatFrame`, under the thumb, instead of keys or rows in the thread that
  * scroll away. `replies` are ready lines sent with one press, `choices` the answers of a question (a radio group), `compose` free talk, `stop` the one way
  * out of running work.
  * Use when the reader answers inside a chat; not when there is no chat: a `Cluster` of `border` Buttons.

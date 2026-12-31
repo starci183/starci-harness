@@ -9,10 +9,10 @@ export type RowMoreProps = {
 }
 
 /**
- * The "..." of a row's menu (0.64.46): since 0.64.51 it is `IconButton variant="link"`, the
+ * The "..." of a row's menu: is `IconButton variant="link"`, the
  * Button's fourth look (no plate, muted ink, the hover tint and the focus ring, accent ink while pressed), its glyph 16. A row shows it on hover and on
  * focus inside the row, keeps it shown while its menu is open, and always shows it where nothing can hover (`(hover: none)`); hidden, it keeps its box
  * and its place in the tab order, so Tab reaches it and the focus shows it. It is a React Aria pressable: a `DropdownMenu` trigger as given. It is the
- * one control size, in a list row and inside a nav item alike (0.64.49).
+ * one control size, in a list row and inside a nav item alike.
  */
 export const RowMore = ({ label }: RowMoreProps) => <IconButton variant="link" part="row-more" source={HeroEllipsisHorizontal} label={label} />

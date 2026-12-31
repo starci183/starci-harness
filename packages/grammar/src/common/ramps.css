@@ -8,7 +8,7 @@
 @layer starci-grammar-common {
     .grammar-common-root {
         /* TYPE. Sizes in rem, named by step; the leading beside a size is the rem step of the same name or a ratio. */
-        /* No text under 12 (0.64.64, the mobile standard): the 2xs step is the 12 floor, kept as a name for the parts that read it. */
+        /* No text under 12 (the mobile standard): the 2xs step is the 12 floor, kept as a name for the parts that read it. */
         --grammar-text-2xs: 0.75rem;
         --grammar-text-xs: 0.75rem;
         /* THE FINAL TYPE SCALE: no 13 anywhere. `sm` is retired into the UI step (14) and kept as a name. */
@@ -16,11 +16,11 @@
         --grammar-text-md: 0.875rem;
         --grammar-text-lg: 1rem;
         --grammar-text-xl: 1.125rem;
-        /* THE CONSOLE SCALE (0.48.0, _TYPOGRAPHY.md): five roles, size / line / weight; Inter; only 400 and 500.
+        /* THE CONSOLE SCALE (_TYPOGRAPHY.md): five roles, size / line / weight; Inter; only 400 and 500.
            title 18 / 26 / 500 (page h1, dialog and drawer titles) · heading 16 / 24 / 500 (section, empty-state and card titles) · label 16 / 24 / 400 primary (row title, key, setting name, field label)
            · body 14 / 20 / 400 (primary alone, secondary under a label) · meta 12 / 16 / 400 secondary (breadcrumbs, timestamps, chip counts, group labels, captions, table headers). */
         --grammar-leading-page-title: 1.625rem;
-        /* A section's title (0.48.0): the 16 step at the semibold weight, set apart from the 16 / 400 labels under it by weight and place. */
+        /* A section's title: the 16 step at the semibold weight, set apart from the 16 / 400 labels under it by weight and place. */
         --grammar-text-title: var(--grammar-text-lg);
         --grammar-leading-title: var(--grammar-leading-lg);
         --grammar-text-2xl: 1.25rem;
@@ -49,12 +49,12 @@
         --grammar-leading-relaxed: 1.65;
         --grammar-weight-regular: 400;
         --grammar-weight-medium: 500;
-        /* The console has two weights, 400 and 500 (0.48.0, _TYPOGRAPHY.md): the heavier steps keep their names and resolve to 500, so nothing in a console is bold. */
+        /* The console has two weights, 400 and 500 (_TYPOGRAPHY.md): the heavier steps keep their names and resolve to 500, so nothing in a console is bold. */
         --grammar-weight-semibold: 500;
         --grammar-weight-bold: 500;
         --grammar-weight-extrabold: 500;
         --grammar-weight-black: 500;
-        /* THE TYPE ROLES (0.54.0): ten roles, each a size, a line height and a weight (400 or 500 only).
+        /* THE TYPE ROLES: ten roles, each a size, a line height and a weight (400 or 500 only).
            `<Text role>` and the public classes `starci-type-<role>` (styles.css) read these; a Grammar part reads the role it draws.
            title.page 22 / 28 is the one role under the 1.33x line height Vietnamese diacritics want (1.27): the owner's numbers stand. */
         --grammar-type-figure-size: 1.5rem;
@@ -89,7 +89,7 @@
         --grammar-type-code-size: 0.75rem;
         --grammar-type-code-line: 1.125rem;
         --grammar-type-code-weight: var(--grammar-weight-regular);
-        /* THE READING GROUP (0.55.1, StarCi Next lesson pages): long-form prose a learner reads, never console chrome.
+        /* THE READING GROUP: long-form prose a learner reads, never console chrome.
            reading.title (28 / 38, 500, a little tracking) is the question or the lesson's headline; reading.body (17 / 29, 400) its prose and
            steps. Both step down on a phone (at most 30rem, the @media block after this rule): 23 / 32 and 16 / 27. Lines hold the 1.33x floor. */
         --grammar-type-reading-title-size: 1.75rem;
@@ -99,9 +99,8 @@
         --grammar-type-reading-body-size: 1.0625rem;
         --grammar-type-reading-body-line: 1.8125rem;
         --grammar-type-reading-body-weight: var(--grammar-weight-regular);
-        /* THE SITE GROUP (0.55.0): five roles for the public marketing site only,
-           never the console (`starci-grammar/site-type-role`). Measured on the NIVO site (D:/starci-lanes/_display-roles/measure.md) and
-           held to the owner's ranges: hero about 40-48, section about 28-32, lead about 18. Weights 400 and 500 only; every line is at
+        /* THE SITE GROUP: five roles for the public marketing site only,
+           never the console (`starci-grammar/site-type-role`). Hero about 40-48, section about 28-32, lead about 18. Weights 400 and 500 only; every line is at
            least 1.33x its size. The values below are the 390 phone; the two @media blocks after this rule step them up from 48rem and
            64rem, so an app writes the role and never a breakpoint. The display roles carry one tracking, -0.02em. */
         --grammar-type-display-hero-size: 2.25rem;
@@ -198,16 +197,16 @@
         --grammar-brand-claude: #d97757;
         --grammar-stroke-fine: 1.5px;
         --grammar-ring-width: 2px;
-        /* The height of a vault's tab rows (NoteTabs, the SidePanel strip beside it): the touch size, 44, the head height of a shared head row that holds them (0.64.55). */
+        /* The height of a vault's tab rows (NoteTabs, the SidePanel strip beside it): the touch size, 44, the head height of a shared head row that holds them. */
         --grammar-vault-tab-row: var(--grammar-touch-size);
         /* The 1px separator edge a surface on a white surface draws, as one border value (a theme hook falls back to it). */
         /* The width of a seam between two rows of a list, a table or a stack of records; the family that draws its edges heavier re-binds it once. */
         --grammar-seam-width: var(--grammar-hairline);
         --grammar-separator-edge: var(--grammar-hairline) solid var(--separator);
-        /* The 1px border edge of an outlined part with no fill (0.52.0: the other party's message), as one border value. */
+        /* The 1px border edge of an outlined part with no fill (the other party's message), as one border value. */
         --grammar-border-edge: var(--grammar-hairline) solid var(--border);
         --grammar-shadow-lift: 0 var(--grammar-hairline) 2px 0 color-mix(in oklab, var(--foreground) 8%, transparent);
-        /* The soft shadow of a popover panel (0.48.0) and the scrim a phone sheet spreads over the page around it. */
+        /* The soft shadow of a popover panel and the scrim a phone sheet spreads over the page around it. */
         --grammar-shadow-popover: 0 4px 16px -4px color-mix(in oklab, var(--foreground) 14%, transparent), 0 var(--grammar-hairline) 2px color-mix(in oklab, var(--foreground) 6%, transparent);
         --grammar-shadow-scrim: 0 0 0 100vmax color-mix(in srgb, var(--foreground) 40%, transparent);
 
@@ -221,7 +220,7 @@
 
         /* OPACITY. A disabled part is HeroUI's `--disabled-opacity`; these are the other three steps a part uses. */
         --grammar-opacity-hover: 0.7;
-        /* The link look's content (0.64.53): clear at rest, dimmed on hover and press, faint when disabled. */
+        /* The link look's content: clear at rest, dimmed on hover and press, faint when disabled. */
         --grammar-link-dim: 0.6;
         --grammar-link-disabled: 0.3;
         --grammar-opacity-secondary: 0.8;
@@ -265,7 +264,7 @@
         --grammar-loop-echo-easing: ease-out;
 
         /*
-         * MARKETING MOTION (0.47.3). The durations, the easing and the distances of Reveal, Marquee, CountUp and StickyStory, read by name
+         * MARKETING MOTION. The durations, the easing and the distances of Reveal, Marquee, CountUp and StickyStory, read by name
          * and held in no component rule. A family overrides a step on its own root; every one is cancelled by reduced motion in the
          * rules that read it (the pieces then draw their content static and complete).
          */
@@ -282,7 +281,7 @@
         /* The seconds a Marquee takes for one full run of its content; the shorter cycle is for a phone. */
         --grammar-loop-marquee: 40s;
         --grammar-loop-marquee-compact: 28s;
-        /* A bento tile's moving parts (0.64.112): a CheckList of more than three rows shows this much of itself and slides through the rest once per loop; a Meter rises to its reading in the reveal time. */
+        /* A bento tile's moving parts: a CheckList of more than three rows shows this much of itself and slides through the rest once per loop; a Meter rises to its reading in the reveal time. */
         --grammar-loop-bento-track: 9s;
         --grammar-bento-track-view: 6.5rem;
         /* How wide the edge of a Marquee fades into the page. */
@@ -324,7 +323,7 @@
         --grammar-switch-compact-inset: calc(var(--grammar-hairline) * 2);
         /* The toggle Switch track: 72 wide at the control height (the Switch's `control` size). */
         --grammar-switch-toggle-width: 4.5rem;
-        /* The Skeleton box shapes (0.52.2): the small Button's height (the one control size), a button's default width, a bare box's default height. */
+        /* The Skeleton box shapes: the small Button's height (the one control size), a button's default width, a bare box's default height. */
         --grammar-skeleton-button-sm-height: var(--starci-core-control-min-size);
         --grammar-skeleton-button-width: 6rem;
         --grammar-skeleton-box-height: 1rem;
@@ -384,7 +383,7 @@
         --starci-core-rail-standard: 20rem;
         --starci-core-rail-wide: 24rem;
         --starci-core-rail-collapsed: 4rem;
-        /* 0.37.5: the aside track is clamp(320px, 26%, 420px) of its grid, a list pane track clamp(280px, 24%, 360px). */
+        /* The aside track is clamp(320px, 26%, 420px) of its grid, a list pane track clamp(280px, 24%, 360px). */
         --starci-core-pane-aside-track: clamp(20rem, 26%, 26.25rem);
         --starci-core-pane-list-track: clamp(17.5rem, 28%, 22.5rem);
         --starci-core-pane-list-pair-track: var(--starci-core-pane-list-track);
@@ -396,7 +395,7 @@
         --starci-core-workspace-floating-max: 22rem;
         --starci-core-workspace-leading-seam: 2rem;
         --starci-core-data-table-max-block-size: 24rem;
-        /* The intrinsic width of a Progress in a list row control (0.37.21). */
+        /* The intrinsic width of a Progress in a list row control. */
         --grammar-row-progress-width: 7rem;
         --starci-core-contained-max-height: calc(100dvh - 3rem);
         --starci-core-band-height: 0rem;
@@ -462,14 +461,14 @@
         --grammar-icon-row: 1.25rem;
         --grammar-icon-head: 1.5rem;
         --grammar-tile-row-size: 2.5rem;
-        /* The checklist line's round tile (0.64.9) and its glyph. */
+        /* The checklist line's round tile and its glyph. */
         --grammar-tile-item-size: 1.25rem;
         --grammar-icon-item: 0.75rem;
         /* Every IconTile is round, at every size: its corner is the round role (CORNERS). */
         --grammar-tile-head-size: 3rem;
         /* The gap a Stack or Cluster keeps between its children (its `gap` role sets it); 0 outside one. A rule that adds to that gap reads it. */
         --starci-core-flow-gap: 0px;
-        /* The lesson parts (0.55.1): a CodeBlock's header row (48), a GradedChoice key (32) and the least height of its plate (68, one line of
+        /* The lesson parts: a CodeBlock's header row (48), a GradedChoice key (32) and the least height of its plate (68, one line of
            reading prose in the card inset), the Sidenotes margin column (256). */
         --grammar-code-block-head-height: 3rem;
         --grammar-graded-key-size: 2rem;
@@ -492,7 +491,7 @@
         }
     }
 
-    /* The reading group's phone step (0.55.1): at most 30rem the lesson's title and prose step down. */
+    /* The reading group's phone step: at most 30rem the lesson's title and prose step down. */
     @media (max-width: 30rem) {
         .grammar-common-root {
             --grammar-type-reading-title-size: 1.4375rem;
@@ -502,7 +501,7 @@
         }
     }
 
-    /* The site group's steps (0.55.0): from 48rem the hero and the figure grow; from 64rem (the desktop) every stepped role takes its
+    /* The site group's steps: from 48rem the hero and the figure grow; from 64rem (the desktop) every stepped role takes its
        desktop size. title.card does not step. */
     @media (min-width: 48rem) {
         .grammar-common-root {

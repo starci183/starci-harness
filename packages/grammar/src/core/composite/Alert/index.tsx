@@ -54,12 +54,12 @@ export type AlertAction = AlertPress & {
     readonly kind?: "button" | "row"
 }
 
-/** The second decision of a banner that holds a form (0.46.2): a button beside `action` ("Reject" beside "Approve"), in the same tinted look. */
+/** The second decision of a banner that holds a form: a button beside `action` ("Reject" beside "Approve"), in the same tinted look. */
 export type AlertSecondaryAction = AlertPress & {
     readonly label: string
 }
 
-/** One of several equal actions of a banner (`actions`, 0.55.1): a tinted button in the banner's tone, none of them primary. */
+/** One of several equal actions of a banner (`actions`): a tinted button in the banner's tone, none of them primary. */
 export type AlertActionItem = AlertPress & {
     readonly label: string
 }
@@ -76,7 +76,7 @@ type AlertBase = {
     /** A mark in place of the tone's glyph: an `Avatar` (who asks) or an `IconTile`. */
     readonly leading?: ReactNode
     /**
-     * A named slot for the fields the banner is about (0.46.2): a few lines of the draft (a `Section kind="list" layout="keyValue"`, a short form) drawn under the description,
+     * A named slot for the fields the banner is about: a few lines of the draft (a `Section kind="list" layout="keyValue"`, a short form) drawn under the description,
      * inside the banner, above the actions. With a form the actions leave the end of the first row and stand on a row of their own under it, at the end. An Alert takes no
      * `children`; the slot is this prop. Not with an `action` of `kind: "row"` (the whole banner would be a press target around the fields).
      */
@@ -98,7 +98,7 @@ type AlertBase = {
     readonly isLoading?: boolean
 }
 
-/** One main action, with an optional second decision beside it (0.46.2; `secondaryAction` needs `action` as a `button`). */
+/** One main action, with an optional second decision beside it (`secondaryAction` needs `action` as a `button`). */
 type OneAction = {
     readonly action?: AlertAction
     readonly secondaryAction?: AlertSecondaryAction
@@ -106,7 +106,7 @@ type OneAction = {
 }
 
 /**
- * Several EQUAL actions (0.55.1): "Message Ads / Message Care / Message Social" under one notice. Each is a tinted button in the banner's
+ * Several EQUAL actions: "Message Ads / Message Care / Message Social" under one notice. Each is a tinted button in the banner's
  * tone, in the order given, and none is primary. Not with `action` or `secondaryAction`.
  */
 type EqualActions = {
@@ -131,7 +131,7 @@ export type AlertProps = NoChildren & AlertBase & (OneAction | EqualActions) & (
 const ALERT_BUILT_IN_TONES: readonly string[] = [...PRESENTATION_STATES, "accent"]
 
 /**
- * THE ALERT ACTION LOOK (0.55.1): a button inside a banner takes the BANNER'S TONE. Its fill is one step stronger than
+ * THE ALERT ACTION LOOK: a button inside a banner takes the BANNER'S TONE. Its fill is one step stronger than
  * the banner's soft background (a film of the banner's ink over it, `--_alert-action`), its label is the banner's strong text colour (the tone's
  * soft foreground) at the button label weight (500), its shape Grammar's button pill. Never a white or neutral button on a tinted banner, never a solid
  * primary: `action`, `secondaryAction` and every one of `actions` are the `border` rank painted in that tint, so none is primary. An action with
@@ -144,7 +144,7 @@ const alertActionVariant = (isDestructive: boolean, isLoading: boolean): "border
 const pressOf = (item: AlertPress): { readonly href: string } | { readonly onPress: () => void } => item.href === undefined ? { onPress: item.onAction } : { href: item.href }
 
 /**
- * COMPOSITE - `Alert`: an inline, in-flow banner about the region it sits in.
+ * `Alert`: an inline, in-flow banner about the region it sits in.
  *
  * Core: a white sheet with one thin line on white and none on grey; only the mark, a round disc, has the tone. Offset Pop: the tone's soft pair, `--<tone>-soft` under
  * `--<tone>-soft-foreground`. Tones map to the pair
@@ -154,7 +154,7 @@ const pressOf = (item: AlertPress): { readonly href: string } | { readonly onPre
  * It is not an overlay: it takes layout space and stays until resolved or dismissed. Dismissal is
  * uncontrolled (the banner removes itself) and `onDismiss` reports it. Tone is echoed on
  * `data-grammar-tone`; the vendor status supplies the default glyph, `pending` swaps it for a spinner.
- * Its buttons take the banner's tone (0.55.1): a fill one step stronger than the soft background, the tone's strong text at weight 500, Grammar's pill;
+ * Its buttons take the banner's tone: a fill one step stronger than the soft background, the tone's strong text at weight 500, Grammar's pill;
  * none is primary, `isDestructive` is `danger`. Several equal actions go in `actions`.
  * Below 30rem a `button` action goes under the text: at its own width on Core, full width on Offset Pop; a dismiss stays beside the text.
  */
@@ -250,7 +250,7 @@ const AlertInner = (props: AlertProps) => {
 /**
  * Use when something a reload would still find true (broken, unpaid, blocked, stale) or the verdict a page is opened for must be told in place; not when it only answers a press: `Toast`.
  *
- * COMPOSITE - `Alert`: an inline, in-flow banner about the region it sits in.
+ * `Alert`: an inline, in-flow banner about the region it sits in.
  *
  * Core: a white sheet with one thin line on white and none on grey; only the mark, a round disc, has the tone. Offset Pop: the tone's soft pair, `--<tone>-soft` under
  * `--<tone>-soft-foreground`. Tones map to the pair
@@ -260,7 +260,7 @@ const AlertInner = (props: AlertProps) => {
  * It is not an overlay: it takes layout space and stays until resolved or dismissed. Dismissal is
  * uncontrolled (the banner removes itself) and `onDismiss` reports it. Tone is echoed on
  * `data-grammar-tone`; the vendor status supplies the default glyph, `pending` swaps it for a spinner.
- * Its buttons take the banner's tone (0.55.1): a fill one step stronger than the soft background, the tone's strong text at weight 500, Grammar's pill;
+ * Its buttons take the banner's tone: a fill one step stronger than the soft background, the tone's strong text at weight 500, Grammar's pill;
  * none is primary, `isDestructive` is `danger`. Several equal actions go in `actions`.
  * Below 30rem a `button` action goes under the text: at its own width on Core, full width on Offset Pop; a dismiss stays beside the text.
  */

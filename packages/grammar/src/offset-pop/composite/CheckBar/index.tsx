@@ -19,7 +19,7 @@ export type CheckBarProps = NoChildren & {
 }
 
 /**
- * COMPOSITE - `CheckBar` (Offset Pop): the one place of a question screen for its main action and its verdict, stuck to the bottom of its scroller.
+ * `CheckBar` (Offset Pop): the one place of a question screen for its main action and its verdict, stuck to the bottom of its scroller.
  * The verdict is a live region.
  * Use when the reader picks an answer (a `RadioGroup` graded by its `result`, a `TokenBank`), may still change it, then asks for the verdict; not when
  * each press is judged at once and may be tried again: `GradedChoice`, with no `CheckBar`.

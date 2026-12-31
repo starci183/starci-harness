@@ -3,7 +3,7 @@ import * as G from '../common/index.js';
 import { BellGlyph, noop } from './fixtures.js';
 
 /**
- * THE POPOVER WIDTH (0.45.1). A `Popover` is 26rem wide, or the viewport less 2rem, so a panel of rows (a leading mark, the
+ * THE POPOVER WIDTH. A `Popover` is 26rem wide, or the viewport less 2rem, so a panel of rows (a leading mark, the
  * copy, an action) never collapses to one word per line and no app sets a width. A short note stands in the same panel.
  */
 const meta: Meta = { title: 'Overlays/Popover width (0.45.1)', parameters: { grammar: { minHeight: '46rem' } } };
@@ -39,7 +39,7 @@ export const Short: Story = {
 };
 
 /**
- * THE POPOVER SIZE (0.46.2). `size` is `sm` (18rem), `md` (26rem, the default) or `lg` (36rem), each capped at the viewport less 2rem: on a phone all three are the same
+ * THE POPOVER SIZE. `size` is `sm` (18rem), `md` (26rem, the default) or `lg` (36rem), each capped at the viewport less 2rem: on a phone all three are the same
  * full-width panel. A panel is never as narrow as its trigger.
  */
 export const Sizes: Story = {

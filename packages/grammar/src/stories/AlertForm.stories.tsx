@@ -3,7 +3,7 @@ import * as G from '../common/index.js';
 import { noop } from './fixtures.js';
 
 /**
- * THE ALERT FORM SLOT (0.46.2). An `Alert` that asks the reader to decide holds the fields of the draft in its `form` slot, under the description and above the decision
+ * THE ALERT FORM SLOT. An `Alert` that asks the reader to decide holds the fields of the draft in its `form` slot, under the description and above the decision
  * buttons (`action` and `secondaryAction`). An Alert takes no `children`; the slot is the prop.
  */
 const meta: Meta = { title: 'Overlays/Alert form slot (0.46.2)', parameters: { layout: 'padded' } };

@@ -42,7 +42,7 @@ export type CommandPaletteSearchProps = OverlayOpenState & {
 }
 
 /**
- * The palette that filters itself (0.64.43): a quick switcher (Ctrl O) or a command palette (Ctrl P). The app passes every entry; the
+ * The palette that filters itself: a quick switcher (Ctrl O) or a command palette (Ctrl P). The app passes every entry; the
  * palette matches what is typed (accents ignored, letters in order, best first) and calls `onSelect` with the chosen id.
  */
 export type CommandPaletteListProps = OverlayOpenState & {
@@ -121,10 +121,10 @@ const PaletteBody = ({ label, query, onQueryChange, placeholder, clearLabel, gro
 }
 
 /**
- * FRAME - `CommandPalette` (0.46.0): the one search of the whole app, a dialog over the page that takes a query and lists what matches, grouped,
+ * `CommandPalette`: the one search of the whole app, a dialog over the page that takes a query and lists what matches, grouped,
  * to go to or to run. It is a `Dialog` holding a `SearchField` and a sectioned `ListBox` joined by React Aria's autocomplete: the caret stays in the
  * field and the arrows, Home and End move through the results, Enter chooses, Escape closes (the vendor's). A result is a destination (`href`) or a command (`onAction`).
- * It draws what it is given: the app searches, orders the groups and says what an empty or failed search shows. At 390 it takes the full width at the top and is as tall as its results (0.48.0);
+ * It draws what it is given: the app searches, orders the groups and says what an empty or failed search shows. At 390 it takes the full width at the top and is as tall as its results;
  * the keys `footer` is not drawn on a touch screen, and the row the arrows are on wears the selected fill, not a focus ring.
  *
  * The app opens it with `isOpen` and registers the shortcut with `useCommandPaletteShortcut`; a `TopBar` search control (an `IconButton` or a `Button`
@@ -219,13 +219,13 @@ const ListBody = ({ label, query, onQueryChange, placeholder, clearLabel, empty,
 /**
  * Use when the app's one search reaches several kinds of things or runs commands, or a vault switches notes; not to narrow the list on this page: `SearchField`.
  *
- * FRAME - `CommandPalette` (0.46.0): the one search of the whole app, a dialog over the page that takes a query and lists what matches, grouped,
+ * `CommandPalette`: the one search of the whole app, a dialog over the page that takes a query and lists what matches, grouped,
  * to go to or to run. It is a `Dialog` holding a `SearchField` and a sectioned `ListBox` joined by React Aria's autocomplete: the caret stays in the
  * field and the arrows, Home and End move through the results, Enter chooses, Escape closes (the vendor's). A result is a destination (`href`) or a command (`onAction`).
- * It draws what it is given: the app searches, orders the groups and says what an empty or failed search shows. At 390 it takes the full width at the top and is as tall as its results (0.48.0);
+ * It draws what it is given: the app searches, orders the groups and says what an empty or failed search shows. At 390 it takes the full width at the top and is as tall as its results;
  * the keys `footer` is not drawn on a touch screen, and the row the arrows are on wears the selected fill, not a focus ring.
  *
- * Two modes (0.64.43). The search mode (`query`, `groups`, `onAction`) draws what the app found. The items mode (`items`, `onSelect`, `placeholder`)
+ * Two modes. The search mode (`query`, `groups`, `onAction`) draws what the app found. The items mode (`items`, `onSelect`, `placeholder`)
  * filters itself: the quick switcher and the command palette of a vault, where every entry is already in the page. Its match ignores accents and
  * takes the letters in order (`fuzzyScore`), best first, the first match active, so Enter opens it.
  *

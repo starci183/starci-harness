@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 
-/** A count of 0 is drawn on a section head and a card label as a muted "0", right after the label (0.37.8, owner: only PAGE tabs hide 0). A count is a trait, so it has no chip (chip.choose.repeat); only work waiting (`isAttention`) is one. */
+/** A count of 0 is drawn on a section head and a card label as a muted "0", right after the label. A count is a trait, so it has no chip (chip.choose.repeat); only work waiting (`isAttention`) is one. */
 const meta: Meta = { title: 'Surfaces/Section count zero' };
 export default meta;
 type Story = StoryObj;

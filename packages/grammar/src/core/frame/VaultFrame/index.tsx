@@ -120,7 +120,7 @@ const ResizeHandle = ({ side, label, width, onWidth, onSettle }: HandleProps) =>
 /**
  * Use when the reader writes and links many notes on one page; not for a document that is only read: `Markdown`.
  *
- * FRAME - `VaultFrame` (0.64.43): the shell of a vault page: the `ribbon` column at the far start, the `left` explorer, the `center` note
+ * `VaultFrame`: the shell of a vault page: the `ribbon` column at the far start, the `left` explorer, the `center` note
  * under its head row (`centerHead`, the `NoteTabs`, between the two pane buttons the frame draws), the `right` side panel and the `status`
  * bar at the foot. It fills the height its page gives it and never scrolls as a whole: each pane scrolls on its own.
  *

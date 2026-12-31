@@ -34,7 +34,7 @@ export type AvatarData = {
     readonly hasPlate?: boolean
     readonly kind?: AvatarKind
     readonly shape?: AvatarShape
-    /** The app's own soft pair for the initials (`ToneSlot`, 0.55.1), as on an `Avatar`. */
+    /** The app's own soft pair for the initials (`ToneSlot`), as on an `Avatar`. */
     readonly tone?: ToneSlot
     /** A brand mark instead of the initials, as on an `Avatar`: a provider whose picture is not there yet shows its logo. An `src` that loads covers it. */
     readonly mark?: AvatarMark
@@ -52,7 +52,7 @@ export type ImageData = MediaSourceRef & {
 export type ItemAction = Pick<ButtonProps, "isPending"> & {
     readonly label: string
     /**
-     * The command's look (0.55.0, the Button's three): `border` (default) the outlined pill of an item command; `danger` a destructive one (sign out,
+     * The command's look (the Button's three): `border` (default) the outlined pill of an item command; `danger` a destructive one (sign out,
      * remove; a confirming press belongs in a dialog); `primary` the region's ONE solid action (`DNA-COMMON-ONE-ACCENT-FILL` counts it with every other filled button).
      */
     readonly variant?: ButtonVariant
@@ -83,12 +83,12 @@ export type ItemLeading =
         readonly size?: "sm" | "md"; readonly avatar?: never; readonly position?: never; readonly state?: never; readonly activity?: never; readonly step?: never; readonly image?: never
     }
     /**
-     * A row among DIFFERENT things side by side (0.55.0, the status-mark rule, case 2 "which thing is which?": a run or workflow list, notification
+     * A row among DIFFERENT things side by side (the status-mark rule, case 2 "which thing is which?": a run or workflow list, notification
      * rows): the subject icon on the round 40px plate of the state's tone. The status then trails as an `InlineStatus` (the row's `value`), never a second circle.
      */
     | { readonly icon: IconSource; readonly state: MarkState; readonly size?: never; readonly avatar?: never; readonly position?: never; readonly activity?: never; readonly step?: never; readonly image?: never }
     /**
-     * A row of a subject the app runs (0.64.1, a workflow, a run of it): the subject's own icon on its ROUND tile of what it is doing (`IconTile activity`,
+     * A row of a subject the app runs (a workflow, a run of it): the subject's own icon on its ROUND tile of what it is doing (`IconTile activity`,
      * its soft pair, `TILE_ACTIVITY_LOOK`; a running tile is still), the same tile its page head wears. The status still trails as an `InlineStatus`.
      */
     | { readonly icon: IconSource; readonly activity: TileActivity; readonly size?: never; readonly avatar?: never; readonly position?: never; readonly state?: never; readonly step?: never; readonly image?: never }
@@ -99,7 +99,7 @@ export type ItemLeading =
     | { readonly image: TileImage; readonly activity?: TileActivity; readonly state?: MarkState; readonly size?: never; readonly avatar?: never; readonly icon?: never; readonly position?: never; readonly step?: never }
     | { readonly position: number; readonly format?: "ordinal" | "hash"; readonly size?: never; readonly avatar?: never; readonly icon?: never; readonly step?: never; readonly image?: never }
     /**
-     * A row whose place in an order is its number (0.64.11):
+     * A row whose place in an order is its number:
      * the number on the round 20 item tile (`IconTile step size="item"`, neutral, or `accent` for the reader's current one), even when the row is pressed.
      * The leading column keeps the 40 tile's width, so the titles of a list that mixes numbered rows with icon rows (a locked lesson's lock) stand in one column.
      */
@@ -128,12 +128,12 @@ export type RowDrag = {
 }
 
 /**
- * The tone of a row's leading edge (0.45.1): a 2px bar on the row's start edge in the theme's token of that tone (`accent`, `success`, `warning`, `danger`), the same bar a selected
+ * The tone of a row's leading edge: a 2px bar on the row's start edge in the theme's token of that tone (`accent`, `success`, `warning`, `danger`), the same bar a selected
  * table row draws. It marks a row that waits for the reader or leads a list (a pending approval, the most recent item), never a status word: the row's badge or meta carries the words.
  */
 export type RowEdgeTone = "accent" | "info" | "success" | "warning" | "danger"
 
-/** The tone of a table row's ground (0.46.2): the row takes the soft pair of the theme's token of that tone. The same four tones as the edge; see `DataTableRow.groundTone`. */
+/** The tone of a table row's ground: the row takes the soft pair of the theme's token of that tone. The same four tones as the edge; see `DataTableRow.groundTone`. */
 export type RowGroundTone = RowEdgeTone
 
 /** One row of a list. A destination links its text title; its sibling commands remain separate targets. */
@@ -141,7 +141,7 @@ export type ListRowData = {
     readonly id: string
     readonly title: string
     /**
-     * The title drawn with inline marks (0.55.1): the same words as `title` with a term that carries its note (`GlossaryTerm`, `SidenoteTerm`) or
+     * The title drawn with inline marks: the same words as `title` with a term that carries its note (`GlossaryTerm`, `SidenoteTerm`) or
      * inline `Code` among them. `title` stays the plain words that name the row. Only a row that is not itself a control (no `href`, no
      * `onPress`) draws it: an interactive term inside a link or a button would nest one control in another.
      */
@@ -168,10 +168,10 @@ export type ListRowData = {
     readonly state?: PresentationState
     /** In a collection that reports outcomes: the direction of what this row reports (its leading edge). `edgeTone` draws the same edge for any other reason and wins when both are set. */
     readonly verdict?: "success" | "danger"
-    /** The tone of the row's 2px leading edge (0.45.1), for a row that waits for the reader or leads the list; see `RowEdgeTone`. */
+    /** The tone of the row's 2px leading edge, for a row that waits for the reader or leads the list; see `RowEdgeTone`. */
     readonly edgeTone?: RowEdgeTone
     /**
-     * `unread` (0.46.0): the row has not been read. Its title takes the strong weight and an accent dot follows it, the one look of an unread row (the same fact as a
+     * `unread`: the row has not been read. Its title takes the strong weight and an accent dot follows it, the one look of an unread row (the same fact as a
      * `ListBox` item's `emphasis: "unread"`). The dot is decorative: `unreadLabel` is the word a screen reader reads before the title.
      */
     readonly emphasis?: "unread"
@@ -181,19 +181,19 @@ export type ListRowData = {
     /**
      * Where the command and the menu stand. `below` (default) stands them under the copy when the row is narrow (below 30rem of its
      * container); `end` keeps them at the END of the row, vertically centred against the copy, at every width (a two-line row whose
-     * one short command must not take a line of its own), unless a sibling row of a narrow list stacks a state over its command: then the whole list does. `foot` (0.55.1) stands them on a row of their
+     * one short command must not take a line of its own), unless a sibling row of a narrow list stacks a state over its command: then the whole list does. `foot` stands them on a row of their
      * own at the FOOT of the row, after its `detail`, on the copy's start edge, at every width: a Board card whose facts (a phone to call, a booking) are read
      * before its one command, and whose line under the name keeps the card's whole width.
      */
     readonly actionPlacement?: "below" | "end" | "foot"
     /**
-     * Whether the command and the menu show while the row is at rest (0.64.16). `shown` (default): always. `hidden`: they are the row's SECONDARY commands (a Board
+     * Whether the command and the menu show while the row is at rest. `shown` (default): always. `hidden`: they are the row's SECONDARY commands (a Board
      * card's "Take the lead" and its ⋯ menu): drawn only while the pointer is over the row or focus is inside it, and always on a touch screen (`hover: none`), where
      * nothing can hover. Their place is kept at rest, so the row never jumps; a keyboard reaches them by Tab and they show as focus arrives.
      */
     readonly actionsAtRest?: "shown" | "hidden"
     /**
-     * The command, the menu and the control are DRAWN but not pressed (0.64.80): a picture of a row, not a row someone uses (a product demo, a reel, a design board; a
+     * The command, the menu and the control are DRAWN but not pressed: a picture of a row, not a row someone uses (a product demo, a reel, a design board; a
      * disabled command is a different fact: it says the command is unavailable). They take no pointer, no focus and no place in the accessibility tree (`inert`), and a press
      * over them reaches the row beneath, so a pressable row still opens. The row's own title, `href` and `onPress` are untouched.
      */
@@ -202,9 +202,9 @@ export type ListRowData = {
     /** The one named field for custom drawing under the row's copy: a pre-rendered node, never a function. */
     readonly detail?: ReactNode
     /**
-     * The value of a key-value row (0.37.5, list `layout="keyValue"`): `title` is the key (muted, at the start) and `value` is the content (normal text, at the end; it wraps under the key
+     * The value of a key-value row (list `layout="keyValue"`): `title` is the key (muted, at the start) and `value` is the content (normal text, at the end; it wraps under the key
      * on a narrow container). In a `rows` list it is the row's fact between the copy and the end group: `value`, `badges` and an end `action` (`actionPlacement: "end"`) are
-     * one supported combination, one line, centred against the copy (the value is a grid track of its own, 0.37.36).
+     * one supported combination, one line, centred against the copy (the value is a grid track of its own).
      */
     readonly value?: ReactNode
     /**
@@ -224,20 +224,20 @@ export type ListRowData = {
      */
     readonly meta?: { readonly text: string; readonly tone?: "muted" | "danger" }
     /**
-     * A row of a version diff (0.37.28, GitHub-style; a block since 0.55.0): a rounded block (the control / nested-region corner) in the tone's soft pair (success, danger,
+     * A row of a version diff (GitHub-style; a block): a rounded block (the control / nested-region corner) in the tone's soft pair (success, danger,
      * warning) with 12 padding on every side and a small gap from the next diff block, its gutter mark (`+` added, `−` removed, `~` changed, monospace, in the tone's ink)
      * in a column of its own beside the copy, and `diffLabel` as a visible 12 label in the tone's ink over the title. A removed row's title is struck through, its label
      * is not. The meaning is never colour alone: the glyph and the label carry it.
      */
     readonly diff?: "added" | "removed" | "changed"
-    /** A changed row's change, drawn as the 12 muted line "from", the Grammar arrow icon, "to" under the title (no typed arrow, 0.55.0) (after `description`). Only with `diff: "changed"`. */
+    /** A changed row's change, drawn as the 12 muted line "from", the Grammar arrow icon, "to" under the title (no typed arrow) (after `description`). Only with `diff: "changed"`. */
     readonly change?: { readonly from: string; readonly to: string }
     /** The visible label over a diff row's title, in the app's language ("Đang dùng", "Sau khi duyệt"); read once, before the title. Default "Added", "Removed", "Changed". */
     readonly diffLabel?: string
 } & ListRowDestination
 
 /**
- * A command on the figure itself (0.64.28, NIVO's "Trạng thái" cell: pause or resume the workflow it reports), drawn as a round `IconButton`
+ * A command on the figure itself, drawn as a round `IconButton`
  * (32) at the end of the value line, the value and the button sharing one centre line. One per figure; a figure with an action has no `href`
  * (the cell is not a link when it holds a control).
  */
@@ -252,7 +252,7 @@ export type FigureAction = {
 }
 
 /**
- * A flag on a figure (0.64.72: no dot, a chip under the value): a short soft chip in the figure's foot, in the app's words, saying what to do
+ * A flag on a figure (no dot, a chip under the value): a short soft chip in the figure's foot, in the app's words, saying what to do
  * ("Cần cập nhật", "Kiểm tra ngay"). `tone` is stated (the Grammar `Badge` soft pair). The app passes it only when the figure needs the reader's attention
  * (a count above zero); the label and the value stay neutral.
  */
@@ -262,7 +262,7 @@ export type FigureFlag = {
 }
 
 /**
- * A figure's change against its last period (0.64.71): signed words such as "+12%" or "−4%" in a soft chip right after the
+ * A figure's change against its last period: signed words such as "+12%" or "−4%" in a soft chip right after the
  * value (the Grammar `Badge`, a chip of the soft pair: the only place a soft ramp paints in a figure). `tone` is stated, never inferred from the
  * sign: `success` for a good change, `danger` for a bad one (a cost that rose), `neutral` for no change or one that is neither.
  */
@@ -346,7 +346,7 @@ export type TilePoster = {
     readonly aspect?: "square" | "landscape" | "portrait"
     readonly fit?: ImageProps["fit"]
     /**
-     * Full-bleed cover (0.47.2): the poster sits flush against the card's top and both side edges (no gap between the card's edge and the picture),
+     * Full-bleed cover: the poster sits flush against the card's top and both side edges (no gap between the card's edge and the picture),
      * clipped by the card's top corners; the name, badges, facts and figure keep their padding below it. Works with every `aspect` and `fit`,
      * the absence frame and the loading skeleton. Default `false`: the poster sits inside the padding.
      */
@@ -359,7 +359,7 @@ export type TilePoster = {
     | { readonly absence: string; readonly image?: never }
 )
 
-/** A tile names itself by a mark, by a poster, or (0.47.1) by its name alone: a table of a floor plan, a product with no picture yet. */
+/** A tile names itself by a mark, by a poster, or by its name alone: a table of a floor plan, a product with no picture yet. */
 type TileIdentity =
     | { readonly mark: TileMark; readonly poster?: undefined }
     | { readonly poster: TilePoster; readonly mark?: TileMark }
@@ -380,7 +380,7 @@ type TileBadges =
 /** The tile owns its identity, media, supporting facts, one visible action and any overflow commands. */
 export type TileData = {
     readonly name: string
-    /** The tile names an AI agent (0.55.0): a small neutral "AI" Chip follows its name (`AgentName`), as on a ListRow title and a card head. */
+    /** The tile names an AI agent: a small neutral "AI" Chip follows its name (`AgentName`), as on a ListRow title and a card head. */
     readonly isAgent?: boolean
     /** The Chip's word in the app's language; "AI" when omitted. Only with `isAgent`. */
     readonly agentLabel?: string
@@ -390,12 +390,12 @@ export type TileData = {
     /** Short factual lines, separate from the name and the operational badges: one muted line each (a string is one line). */
     readonly facts?: string | readonly string[]
     /**
-     * The tile's state in words at the TOP END of its first line (0.64.47; a provider tile: "1 tài khoản · Lỗi", "Chưa kết nối"): a dot of the tone and the words, one line,
+     * The tile's state in words at the TOP END of its first line (a provider tile: "1 tài khoản · Lỗi", "Chưa kết nối"): a dot of the tone and the words, one line,
      * truncating. It is not a command and not a chip: a tile with a `wholeAction` stays one link. The tile draws no foot when the status is all it has to say.
      */
     readonly status?: { readonly label: string; readonly tone?: BadgeTone }
 } & TileIdentity & TileBadges & TileFigure & (
-    /** 0.37.8: a whole-card action may carry the `menu` (the card's ⋯): the trigger stands above the whole-card link and never follows it; `action` stays exclusive. */
+    /** A whole-card action may carry the `menu` (the card's ⋯): the trigger stands above the whole-card link and never follows it; `action` stays exclusive. */
     | { readonly wholeAction: WholeCardAction; readonly action?: undefined; readonly menu?: ItemMenu }
     | { readonly action?: ItemAction; readonly menu?: ItemMenu; readonly wholeAction?: undefined }
 )

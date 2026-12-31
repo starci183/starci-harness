@@ -82,7 +82,7 @@ export const Skeleton: Story = {
   ),
 };
 
-/** Repeated rows of one form (0.64.125): inside a row the fields stand 16 apart, so each name is nearer its own fields than the row before it. */
+/** Repeated rows of one form: inside a row the fields stand 16 apart, so each name is nearer its own fields than the row before it. */
 export const RepeatedRows: Story = {
   render: () => (
     <div style={{ maxWidth: 360 }}>

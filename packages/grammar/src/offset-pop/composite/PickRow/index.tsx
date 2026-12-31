@@ -46,7 +46,7 @@ export type PickRowProps = NoChildren & {
 const LABELS: PickRowLabels = { empty: "Not chosen", done: "Done", close: "Close" }
 
 /**
- * COMPOSITE - `PickRow` (Offset Pop, in place of `Select`): one key that shows what is chosen; pressing it opens every choice as a key in a bottom
+ * `PickRow` (Offset Pop, in place of `Select`): one key that shows what is chosen; pressing it opens every choice as a key in a bottom
  * sheet. A choice takes effect at once; the sheet stays until the reader closes it, so the arrow keys can move through the choices.
  * Use when the choices are five or more (four among other settings, or names that are nearly sentences), or are time slots; not when they fit in sight
  * or are a screen's only question: `RadioGroup`; not when they need a search: `SearchField` over a `Section kind="list"` on a screen of its own.

@@ -91,7 +91,7 @@ const StepperInner = (props: StepperProps) => {
     return <StepperMarkers {...props} />
 }
 
-/** The mark state of a step (0.55.0, the status-mark rule, case 1): complete done, error error, paused waiting, upcoming not run. The current step is the reader's own. */
+/** The mark state of a step (the status-mark rule, case 1): complete done, error error, paused waiting, upcoming not run. The current step is the reader's own. */
 export const stepperMarkState = (state: StepperStepState): MarkState | "current" => state === "running" ? "running" : state === "complete" ? "done" : state === "error" ? "error" : state === "paused" ? "waiting" : state === "upcoming" ? "notRun" : "current"
 
 /**

@@ -4,7 +4,7 @@ import * as G from "../common/index.js"
 import { noop } from "./fixtures.js"
 
 /*
- * Chat and pane-tab parts (0.31.0): a Tabs strip that ends a pane band stands on the band's one full-width line; a chat pane's head
+ * Chat and pane-tab parts: a Tabs strip that ends a pane band stands on the band's one full-width line; a chat pane's head
  * band ends in one separator above the thread; MessageBubble content="card" is an agent's rich message capped at the bubble measure; an EmptyNotice
  * inside a thread has no card surface.
  */
@@ -118,7 +118,7 @@ export const EmptyNoticeInThread: Story = {
     ),
 }
 
-/** Messenger grouping (0.32.0): a lone bubble is fully rounded; in a run the touching corners square to 4; the avatar sits beside the last bubble; outgoing mirrors on the end side. */
+/** Messenger grouping: a lone bubble is fully rounded; in a run the touching corners square to 4; the avatar sits beside the last bubble; outgoing mirrors on the end side. */
 export const BubbleGrouping: Story = {
     render: () => (
         <div style={{ display: "grid", gap: "0.25rem", maxWidth: "40rem" }}>
@@ -173,7 +173,7 @@ const replyBody = (strip: ReactNode, words: string) => (
 )
 
 /**
- * ReplyStrip (0.55.1): the message an answer replies to, one line at the top inside the answer's bubble. A person's in the neutral tone, an agent's in the app's
+ * ReplyStrip: the message an answer replies to, one line at the top inside the answer's bubble. A person's in the neutral tone, an agent's in the app's
  * tone slot, on the reader's own brand face; the long one is cut with an ellipsis. Pressing one takes the reader to the original.
  */
 export const ReplyStrips: Story = {

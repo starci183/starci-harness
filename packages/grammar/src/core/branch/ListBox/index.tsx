@@ -55,7 +55,7 @@ type ListBoxItemFields = {
 export type ListBoxItem = ListBoxItemFields & { readonly href?: never }
 
 /**
- * A row that goes to an address (0.39.4): a real anchor (`<a role="option">`) that opens `href` through the app's `GrammarRoot` router (client navigation) and in a new tab on a
+ * A row that goes to an address: a real anchor (`<a role="option">`) that opens `href` through the app's `GrammarRoot` router (client navigation) and in a new tab on a
  * modifier or middle click, with copy-link, Enter on the focused item and the focus ring; `onAction` runs alongside. A list that selects takes none: a row is chosen or it
  * leads somewhere, never both.
  */

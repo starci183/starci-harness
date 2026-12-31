@@ -48,7 +48,7 @@ export type PaneHeaderProps = NoChildren & {
     /**
      * The pane's commands at the trailing end, never shrunk: icon buttons and at most one `Button` (the primary one). Further text commands are `secondary`,
      * never a second `Button` here. Where the head is narrower than 36rem (its own width) and `actions` holds that `Button`, it stays beside a title that fits whole (a head of words and that `Button` alone), else drops to a line of its own
-     * under the title row, start-aligned (0.64.70), so the title and the description keep the whole row; icon buttons stay on the title row.
+     * under the title row, start-aligned, so the title and the description keep the whole row; icon buttons stay on the title row.
      */
     readonly actions?: ReactNode
     /**

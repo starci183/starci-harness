@@ -27,7 +27,7 @@ type IconTileShared = NoChildren & {
     /** Optional app-owned artwork replaces the fallback glyph without changing plate geometry. */
     readonly artwork?: ReactNode
     readonly ariaLabel?: string
-    /** A named tone, or a `ToneSlot` (`{ soft, ink }`, 0.55.1): the glyph on the app's own soft pair (`data-tone="slot"`); its contrast is the app's. */
+    /** A named tone, or a `ToneSlot` (`{ soft, ink }`): the glyph on the app's own soft pair (`data-tone="slot"`); its contrast is the app's. */
     readonly tone?: IconTileTone | ToneSlot
     readonly isLoading?: boolean
     /**
@@ -35,7 +35,7 @@ type IconTileShared = NoChildren & {
      * a document); `head` the 48 round tile, with a 24 glyph, leading a page head or an empty state. A status mark is the round 40, or the
      * round 20 of `item`.
      * `item`: the round 20 tile that leads ONE LINE of a checklist (what a case must hold, what a lesson teaches),
-     * with a 12 glyph or the item's number, and the 20 subject tile (`activity`) of a workflow named inside a line of text (0.64.17); never a list
+     * with a 12 glyph or the item's number, and the 20 subject tile (`activity`) of a workflow named inside a line of text; never a list
      * row's or a page's tile. A status mark at this size that has not run (`notRun`, `skipped`)
      * is the empty circle alone, no glyph inside it.
      */
@@ -93,7 +93,7 @@ export type TileActivityTone = "neutral" | "info" | "warning" | "pink" | "succes
 export type TileActivityMotion = "pulse" | "none"
 
 /**
- * (C) A subject tile (0.64.1; eight run states 0.64.17): the app's glyph of a subject (a workflow's own icon) on the round plate of what it is doing
+ * (C) A subject tile (eight run states): the app's glyph of a subject (a workflow's own icon) on the round plate of what it is doing
  * (`TILE_ACTIVITY_LOOK`), the one tile of that subject everywhere: `size="head"` (48) beside a page title, `row` (40, default) leading a list row,
  * `item` (20) riding a line of text (a workflow named inside a sentence, a chip). `tone` is the activity's, never the app's.
  */
@@ -119,7 +119,7 @@ type IconTileActivity = IconTileShared & SubjectFace & {
 }
 
 /**
- * (B) A status mark (0.55.0): the round 40px tile whose PLATE TONE is the state (`MARK_STATE_TONE`: done success, running info, waiting warning,
+ * (B) A status mark: the round 40px tile whose PLATE TONE is the state (`MARK_STATE_TONE`: done success, running info, waiting warning,
  * error danger, skipped and notRun neutral); `tone` is ignored. With a `source` it stands still while running (the inline status beside it turns).
  * - With `source` (case 2, "which thing is which?"): the glyph is the SUBJECT the app passes in (the workflow, step or channel icon); the status
  *   trails beside it as an inline status (`InlineStatus`), a small glyph plus a word.

@@ -4,7 +4,7 @@ import type { TileActivity, TileActivityTone, TileActivityMotion } from "./index
 // The run states of a tile and their looks: plain values, which a server component can read too.
 
 /**
- * What a SUBJECT tile is doing (0.64.17): the eight states of a workflow run, plus the subject at rest, one table.
+ * What a SUBJECT tile is doing: the eight states of a workflow run, plus the subject at rest, one table.
  * One look for a workflow (or a run of it, or any
  * subject the app runs) wherever it stands, a page head, a run head, a list row, a chip inside a sentence, always on the ROUND plate and always a SOFT pair (the soft tone rule: solid hue-50 ground, hue-800 glyph):
  * - `running` (Đang chạy) info, blue, still (the status beside it turns);

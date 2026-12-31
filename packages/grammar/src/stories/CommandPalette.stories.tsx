@@ -5,9 +5,9 @@ import * as G from '../common/index.js';
 import { BellGlyph, BookGlyph, GroupGlyph, HomeGlyph, PlusGlyph, SettingsGlyph, UserGlyph } from './fixtures.js';
 
 /**
- * THE COMMAND PALETTE (0.46.0). The one search of the whole app: a dialog with a field and grouped results, opened by a press or Ctrl K (Command K on a Mac) through
+ * THE COMMAND PALETTE. The one search of the whole app: a dialog with a field and grouped results, opened by a press or Ctrl K (Command K on a Mac) through
  * `useCommandPaletteShortcut`. The caret stays in the field and the arrows, Home and End move through the results, Enter chooses and Escape closes. The palette never filters:
- * the app searches and passes `groups`, `isLoading`, `error` and what an empty search shows. At 390 it takes the full width at the top and is as tall as its results (0.48.0). Evidence: NIVO console shell canvas (`01-shell-app.html`,
+ * the app searches and passes `groups`, `isLoading`, `error` and what an empty search shows. At 390 it takes the full width at the top and is as tall as its results. Evidence: NIVO console shell canvas (`01-shell-app.html`,
  * the search of the top bar and its grouped results), `GRAMMAR-GAPS.md` G1.
  */
 const meta: Meta = { title: 'Overlays/Command palette (0.46.0)', parameters: { layout: 'padded', grammar: { minHeight: '40rem' } } };
@@ -123,7 +123,7 @@ export const Failed: Story = {
   render: () => <Demo defaultOpen error={{ message: 'The search failed.', description: 'Check the connection and try again.', actionLabel: 'Try again', onAction: () => undefined }} />,
 };
 
-/** At 390 the palette takes the full width at the top (inside the page inset) and is as tall as its results, capped by the screen (0.48.0). */
+/** At 390 the palette takes the full width at the top (inside the page inset) and is as tall as its results, capped by the screen. */
 export const Phone: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' } },
   render: () => <Demo defaultOpen />,

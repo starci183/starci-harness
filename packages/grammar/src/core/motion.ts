@@ -1,5 +1,5 @@
 /**
- * The two questions every marketing motion piece asks of the browser before it moves anything (0.47.3). Both are read in an effect,
+ * The two questions every marketing motion piece asks of the browser before it moves anything. Both are read in an effect,
  * never during render, so the server and the first client render draw the same static, complete content.
  */
 

@@ -4,7 +4,7 @@ import { MermaidDiagram } from '../core/ext/graph/index.js';
 import '../core/ext/graph/styles.css';
 
 /**
- * LESSON DIAGRAMS ON THE GRAPH CANVAS (0.55.1). The author writes Mermaid; Mermaid's parser reads it and the graph ext
+ * LESSON DIAGRAMS ON THE GRAPH CANVAS. The author writes Mermaid; Mermaid's parser reads it and the graph ext
  * draws it on xyflow: the dot grid, pan and zoom (drag, pinch, the arrow keys, + and -), the zoom, fit and reset buttons, the Grammar's nodes,
  * edges, arrowheads and fonts. A flowchart and a state diagram are laid out by ELK; a sequence row by row; any other kind is Mermaid's own drawing
  * as one node of the same canvas. A step marked danger is the faulty one, success the fix, accent a part the change touches. Each story draws
@@ -592,7 +592,7 @@ const UNLINKED = `flowchart LR
   class s_orders edit`;
 
 /**
- * A frame that holds services no link touches (0.64.15, the Essentials architecture of 2026-11-29: a DNS server and a mock server beside the two that
+ * A frame that holds services no link touches (the Essentials architecture of 2026-11-29: a DNS server and a mock server beside the two that
  * call each other). ELK crashes on such a container when it carries the model order, and the drawing was the error state; `layoutElk` lays it out again
  * with the model order off in the containers, so all six nodes stand in the frame.
  */

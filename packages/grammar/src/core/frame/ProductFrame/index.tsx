@@ -35,7 +35,7 @@ const scaleFor = (measuredWidth: number, designWidth: number): number =>
 /**
  * Use when a live screen of our own product is scaled into a slot; not for another company's screen: `Fragment`.
  *
- * FRAME - `ProductFrame`: holds a product screen at its design viewport size (`width` × `height`) and scales the whole block
+ * `ProductFrame`: holds a product screen at its design viewport size (`width` × `height`) and scales the whole block
  * proportionally to fit its container via `ResizeObserver`, with Grammar's own border edge, surface corner radius, elevation
  * shadow and clipping. The framed screen runs inside its own surface nesting scope so real Grammar compositions (pages, cards,
  * boards, dialogs) render cleanly inside demos and product showcases.

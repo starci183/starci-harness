@@ -34,7 +34,7 @@ export type PageHeaderTabs = Omit<SecondaryTabsProps, "appearance" | "inset">
  * active view only supplies row 2's data. `toolbar` is the same tier for filters that are not tabs, only when there is no row 2.
  *
  * A page that shares the header but is none of its tabs (a profile page under a section's header, a detail page) gives row 1 `selectedKey: null`
- * (0.64.67): the strip stays and works, no tab is selected (no underline, no `aria-selected`), and the page body is no tab's panel.
+ *: the strip stays and works, no tab is selected (no underline, no `aria-selected`), and the page body is no tab's panel.
  */
 type PageHeaderTabRows =
     | { readonly tabs?: undefined; readonly toolbar?: ReactNode }

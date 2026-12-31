@@ -38,12 +38,12 @@ export type ImageFacts = {
     /** Which rendition the box needs at each width, as the `sizes` attribute: `(min-width: 64rem) 50vw, 100vw`. */
     readonly sizes?: string
     /**
-     * Offscreen images defer by default; above-the-fold art may be eager. An eager picture paints as soon as its bytes arrive, before the page hydrates (0.48.0):
+     * Offscreen images defer by default; above-the-fold art may be eager. An eager picture paints as soon as its bytes arrive, before the page hydrates:
      * no shimmer covers it and it is never held at opacity 0 waiting for script.
      */
     readonly loading?: "lazy" | "eager"
     /**
-     * The fetch priority hint (0.48.0), the `fetchpriority` attribute: `high` for the one picture that is the page's largest paint (a hero, a product photo), `low` for an
+     * The fetch priority hint, the `fetchpriority` attribute: `high` for the one picture that is the page's largest paint (a hero, a product photo), `low` for an
      * eager picture that can wait. Default: the browser's.
      */
     readonly fetchPriority?: "high" | "low" | "auto"

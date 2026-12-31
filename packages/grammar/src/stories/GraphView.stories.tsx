@@ -5,7 +5,7 @@ import '../core/ext/graph/styles.css';
 import { GRAPH_BOUNDS, GRAPH_EDGES, GRAPH_LABELS, GRAPH_NODES } from './vaultFixtures.js';
 
 /**
- * GRAPH VIEW (0.64.43), the core's graph ext. The graph of a vault's notes at the places the server gave: a note a neutral circle (the open
+ * GRAPH VIEW, the core's graph ext. The graph of a vault's notes at the places the server gave: a note a neutral circle (the open
  * one accent), a record a success square, a file a small square, a failed note danger; labels under the nodes; solid links stopping at the
  * edges. Wheel or pinch zooms, a drag on the ground pans, the fit button fits; pointing at a node dims the rest; dragging a node pins it (a
  * double click puts it back); a press opens it. The settings panel (top end) filters, colours groups (`path:Dịch vụ`, `tag:gia`), shows labels

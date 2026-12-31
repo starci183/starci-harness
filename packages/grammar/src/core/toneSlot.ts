@@ -10,7 +10,7 @@ export const isTokenVarRef = (value: unknown): value is TokenVarRef =>
     typeof value === "string" && TOKEN_VAR_REF.test(value.trim())
 
 /**
- * A TONE SLOT (0.55.1, tightened to token-only in A12): an app's own soft pair, handed to a mark the way an icon is, so an app keeps its own
+ * A TONE SLOT (tightened to token-only in A12): an app's own soft pair, handed to a mark the way an icon is, so an app keeps its own
  * identity palette (which colour a team, a room or an agent wears) and the Grammar owns none of it. `soft` paints the plate and `ink` the letters or
  * the glyph on it: both MUST be `var(--token-name)` references so light and dark themes follow and no raw colour literal enters TSX.
  * The contrast of the pair is the caller's: give an ink that reads on its plate (4.5:1 WCAG AA) in both themes.

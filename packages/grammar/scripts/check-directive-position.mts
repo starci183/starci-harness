@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url"
 /**
  * Contract check: a `"use client"` or `"use server"` directive only counts as the first statement of a module. One placed after an
  * import is a plain string expression to React but a hard error to Next.js Turbopack ("The "use client" directive must be placed
- * before other expressions"), so a consumer's web build fails on the published package (0.64.109, `core/leaf/Link`). Fails on any
+ * before other expressions"), so a consumer's web build fails on the published package (`core/leaf/Link`). Fails on any
  * module whose directive is not the first statement, and on a module that repeats one. `src` is always scanned; `--dist` scans the
  * built `dist` (run after `npm run build`), where a bundler or a merge could move a directive that the source kept first.
  */

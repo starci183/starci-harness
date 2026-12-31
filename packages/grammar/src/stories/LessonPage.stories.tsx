@@ -4,7 +4,7 @@ import { userEvent, within } from 'storybook/test';
 import * as G from '../common/index.js';
 
 /**
- * LESSON PAGE PARTS (0.55.1, StarCi Next lesson pages). The reading roles for a lesson's headline and prose, a standalone
+ * LESSON PAGE PARTS. The reading roles for a lesson's headline and prose, a standalone
  * CodeBlock (file, numbered excerpt, marked lines, note, fold, Copy, dark and light), a GradedChoice question, Sidenotes in the margin and
  * a sticky TableOfContents that follows the scroll.
  */
@@ -225,7 +225,7 @@ const TIMED = [
     { id: 'toc-expiry', label: 'Một key hết hạn, một lần nạp', meta: '00:00' },
 ];
 
-/** 0.58.0: sections with a time lead, and the quiet note under the list. */
+/** Sections with a time lead, and the quiet note under the list. */
 export const OutlineTimed: Story = {
   render: () => (
     <div style={{ maxInlineSize: 240 }}>
@@ -234,7 +234,7 @@ export const OutlineTimed: Story = {
   ),
 };
 
-/** 0.58.0: the phone bar names the section in view; a press opens the list, a pick jumps and closes it. */
+/** The phone bar names the section in view; a press opens the list, a pick jumps and closes it. */
 export const OutlineBar: Story = {
   render: () => (
     <div style={{ inlineSize: 360 }}>
@@ -252,7 +252,7 @@ export const OutlineBar: Story = {
   },
 };
 
-/** 0.58.0: on a phone, `narrow="inline"` opens a term's note in the paragraph, under the term; the body marks its own terms (`terms`). */
+/** On a phone, `narrow="inline"` opens a term's note in the paragraph, under the term; the body marks its own terms (`terms`). */
 export const MarginNotesInline: Story = {
   render: () => (
     <div style={{ inlineSize: 360 }}>

@@ -9,7 +9,7 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-/** A field has one look (0.40.0): the header and the page content draw the same primary field, with no vendor secondary class anywhere. */
+/** A field has one look: the header and the page content draw the same primary field, with no vendor secondary class anywhere. */
 export const ShellHeader: Story = {
   render: () => (
     <G.WorkspaceShell

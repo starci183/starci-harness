@@ -2,6 +2,9 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## Unreleased
+- The doc comments say when to take a part and what it is; version numbers, doubled lines and the tier before a name are gone from them. No code, style or look changed. App follow-up: none.
+
 ## 0.64.143 - Look, Core: Core is HeroUI. `core/theme.css` sets only the brand accent pair, the font and the Terminal tokens: every grey, status hue, shadow and field token is HeroUI's own, light and dark.
 - Fixed, both families: in a step graph laid by `layoutSteps` the road into a step that wears an edit tag is long enough for its "+" to stand clear of the tag. The boxes say it (`stepCardBox`, `stepShapeSize`, `loopNodeBox` give `hasTag` from the props they are given).
 - Added: `PlacedGraph` takes `fitWidth`: the first view fits the frame's width, so a tall flow opens at up to 1 and runs on below. Off unless asked, as the canvas is.

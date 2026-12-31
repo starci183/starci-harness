@@ -4,7 +4,7 @@ import * as G from '../common/index.js';
 import { BellGlyph, noop, placeholderImage } from './fixtures.js';
 
 /**
- * FIGURES, ROWS, BANDS AND PAGES (0.48.0). A figure that is a link shows a chevron and a hover fill at rest. On a phone a rows-list row puts its status chips
+ * FIGURES, ROWS, BANDS AND PAGES. A figure that is a link shows a chevron and a hover fill at rest. On a phone a rows-list row puts its status chips
  * and its commands under the text, always, on the title's edge; its step numeral is regular weight. A list that loads with no row to measure draws placeholder
  * rows in its layout's shape. A Button on an accent or dark band takes `ground` and keeps its contrast. An eager Image paints before hydration and takes
  * `fetchPriority`. A `Page chrome="panes"` accepts a pane grid that arrives as a lazy (client) element.

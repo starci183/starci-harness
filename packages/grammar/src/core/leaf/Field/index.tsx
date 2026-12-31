@@ -133,7 +133,7 @@ export const StaticFieldError = ({ id, children }: { readonly id: string, readon
 )
 
 /**
- * ONE field size (0.64.49): every single-line field (Input, Select, ComboBox, SearchField,
+ * ONE field size: every single-line field (Input, Select, ComboBox, SearchField,
  * NumberField) is the one control size, in a form, a toolbar, a list head or a pane head alike.
  */
 export type FieldSizeProps = {

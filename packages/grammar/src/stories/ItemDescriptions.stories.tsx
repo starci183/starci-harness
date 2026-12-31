@@ -81,7 +81,7 @@ const NEAR_ROWS = COPY_ROWS.filter((row) => !['queue', 'claim'].includes(row.id)
 
 /**
  * The description counts: a button stands beside a title and a description of three lines in all, and under the text when its room would make them longer. One list, one place:
- * when one row's button goes under its words, every row's does (0.64.119); a list whose buttons all have room keeps them beside.
+ * when one row's button goes under its words, every row's does; a list whose buttons all have room keeps them beside.
  */
 export const LongDescriptionBesideAction: Story = {
   render: () => (

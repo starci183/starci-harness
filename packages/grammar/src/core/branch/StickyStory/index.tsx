@@ -31,7 +31,7 @@ const timelineName = (index: number): string => `--grammar-story-${index}`
 const positionOf = (index: number, count: number): "first" | "mid" | "last" => index === 0 ? "first" : index === count - 1 ? "last" : "mid"
 
 /**
- * A pinned stage whose picture changes as the text beside it scrolls past (0.47.3). On a wide screen with motion allowed, the stage stays under the page's top
+ * A pinned stage whose picture changes as the text beside it scrolls past. On a wide screen with motion allowed, the stage stays under the page's top
  * edge while each step passes, and the panel of the step in the middle of the viewport is the one shown: the stylesheet drives it with one view timeline per
  * step (`animation-timeline`), and where the browser has none a small observer sets the current step. On a phone and under reduced motion there is no stage:
  * every step shows its own panel below its text, in order, so nothing is hidden, moved or lost.

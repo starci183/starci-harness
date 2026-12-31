@@ -3,7 +3,7 @@ import { useState } from 'react';
 import * as G from '../common/index.js';
 
 /**
- * OFFSET POP PARITY (0.60.1). The learning-app shapes of the Offset Pop playbook (a lesson list, a practice step, a streak and its
+ * OFFSET POP PARITY. The learning-app shapes of the Offset Pop playbook (a lesson list, a practice step, a streak and its
  * progress, a profile, a leaderboard) and the content renderers that draw their own edge (Board, the measure tracks, GradedChoice,
  * SchemaForm marks and ConflictCard, an emphasised SurfaceCard), each under `OffsetPopGrammarRoot` with the family palette, at 1440
  * and 390, light and dark. The copy on screen is Vietnamese; the English of each line is in the comment beside it.

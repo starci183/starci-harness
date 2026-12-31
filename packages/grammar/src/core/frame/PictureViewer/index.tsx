@@ -41,7 +41,7 @@ export type PictureViewerProps = NoChildren & {
 /**
  * Use when a set of pictures is looked at one by one; not when a single one only opens larger: `Image zoom`.
  *
- * FRAME - `PictureViewer`: a set of pictures looked at one by one, over the whole window. The head holds the picture's name, its place in the set, previous and next
+ * `PictureViewer`: a set of pictures looked at one by one, over the whole window. The head holds the picture's name, its place in the set, previous and next
  * and the size button; the words of the picture stand under it. The left and right arrow keys move through the set, Escape and the close return to where the set is.
  * A single picture that only opens larger is `Image zoom`.
  */

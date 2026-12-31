@@ -1,5 +1,5 @@
 /*
- * Marketing motion (0.47.3): Reveal, Marquee, CountUp and StickyStory. Structure, timing and state wiring only: every duration, easing and
+ * Marketing motion: Reveal, Marquee, CountUp and StickyStory. Structure, timing and state wiring only: every duration, easing and
  * distance is a ramp in ramps.css (`--grammar-motion-*`, `--grammar-loop-marquee*`, `--grammar-story-*`), every colour a HeroUI token.
  *
  * The rule of the sheet: the base rules draw the static, complete content (nothing hidden, nothing moving, nothing drawn twice). Motion is added
@@ -38,7 +38,7 @@
         }
 
         /*
-         * finishBy (0.64.80): the rise starts as the region's top touches the viewport's bottom edge and is done by the given distance (`--grammar-reveal-finish`, a length).
+         * finishBy: the rise starts as the region's top touches the viewport's bottom edge and is done by the given distance (`--grammar-reveal-finish`, a length).
          * A staggered piece finishes a little later, 4% of the entry range per place.
          */
         @supports (animation-timeline: view()) {

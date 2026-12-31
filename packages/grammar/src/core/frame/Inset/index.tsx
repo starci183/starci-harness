@@ -19,7 +19,7 @@ export type InsetProps = {
 /**
  * Use when a block is set apart inside a card, drawer or pane; not as a card (`SurfaceCard`) or for words from a source (`Quote`).
  *
- * FRAME - `Inset`: the quiet ground a `Quote` stands on, around anything else. A tinted box at the nested inset, one radius below
+ * `Inset`: the quiet ground a `Quote` stands on, around anything else. A tinted box at the nested inset, one radius below
  * the surface that hosts it: not a surface (no shadow, outline or action), so it stands in a pane, a card or a drawer without
  * nesting a surface in a surface. Use it to set a group of rows or a block apart inside a surface; it never replaces a card.
  */

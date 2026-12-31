@@ -4,7 +4,7 @@ import * as G from '../common/index.js';
 import { BellGlyph, BookGlyph, EllipsisGlyph, HomeGlyph, SettingsGlyph, familyScope, noop } from './fixtures.js';
 
 /*
- * The real shell (0.37.0): the app top bar, the sidebar and a layout B workspace page (list / chat / aside) in one fixed viewport, so the shared head
+ * The real shell: the app top bar, the sidebar and a layout B workspace page (list / chat / aside) in one fixed viewport, so the shared head
  * row, the one divider under it and the sticky band offset (the 64px strip class of bug) are checked where an app really stands, not in a box.
  */
 const meta: Meta = {
@@ -73,13 +73,13 @@ const Shell = ({ scope, grid }: { readonly scope: ReturnType<typeof familyScope>
 
 /**
  * The three heads share one row: the same height and top, one continuous divider under all three, no pink band in the aside. The list and aside heads are
- * white; the chat pane is a chat frame (0.37.33), so its head is the frame's --background.
+ * white; the chat pane is a chat frame, so its head is the frame's --background.
  */
 export const ThreePaneWorkspace: Story = {
   render: (_, { globals }) => <Shell scope={familyScope(globals)} />,
 };
 
-/** The two-pane workspace shape: a main pane with no head and an aside with one. No shared row, no spacer, no continuous divider: the aside head stands alone at the head height with its own bottom border, and the main pane starts at the top (0.37.3). */
+/** The two-pane workspace shape: a main pane with no head and an aside with one. No shared row, no spacer, no continuous divider: the aside head stands alone at the head height with its own bottom border, and the main pane starts at the top. */
 export const AsideHeadOnly: Story = {
   render: (_, { globals }) => <Shell scope={familyScope(globals)} grid={
     <G.PaneGrid label="Workspace" areas={['main aside']} columns={['fill', 'standard']}>
@@ -104,7 +104,7 @@ export const NoHeads: Story = {
 
 /**
  * The Chatbot inbox shape: the page's one grid holds a tab pane, which holds a grid of a main and an aside, whose main holds a list and a thread. The list and the aside have
- * heads and no conversation is open, so the thread has none: the heads are not a shared row (no spacer, no continuous divider); each stands alone at the head height with its own border (0.37.3).
+ * heads and no conversation is open, so the thread has none: the heads are not a shared row (no spacer, no continuous divider); each stands alone at the head height with its own border.
  */
 export const NestedGrids: Story = {
   render: (_, { globals }) => <Shell scope={familyScope(globals)} grid={
@@ -131,7 +131,7 @@ export const NestedGrids: Story = {
 };
 
 /**
- * THE AGENT CHAT TAB (0.37.5): the real nesting of an app tab with panes: the page band (trail, title, tabs) over an outer grid whose one flush pane hosts a grid of a chat room (head, a long
+ * THE AGENT CHAT TAB: the real nesting of an app tab with panes: the page band (trail, title, tabs) over an outer grid whose one flush pane hosts a grid of a chat room (head, a long
  * thread that scrolls, a composer) and an aside (head, a long list), in the fixed shell. Only the thread and the aside list scroll: the page, the band, the head and the composer stay put.
  */
 const longThread = Array.from({ length: 60 }, (_, index) => (
@@ -189,7 +189,7 @@ export const ChatTab: Story = {
 };
 
 /**
- * THE SIDEBAR HEADER OWNS ITS TOP INSET (0.64.66). A brand mark in `header` stood flush on the rail's top edge unless the collapse toggle was used. The slot now
+ * THE SIDEBAR HEADER OWNS ITS TOP INSET. A brand mark in `header` stood flush on the rail's top edge unless the collapse toggle was used. The slot now
  * carries the rail's 12 on top; with the toggle above it (the second rail) the toggle's own 8 stands and the two never stack, so the app that composes
  * the toggle sees no change.
  */

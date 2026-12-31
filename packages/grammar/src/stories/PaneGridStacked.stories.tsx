@@ -5,7 +5,7 @@ import * as G from '../common/index.js';
 import { HeroMegaphone } from './heroicons.js';
 
 /**
- * PANE-GRID-STACKED (0.37.14): below the stacking breakpoint (48rem of the grid's own width) the panes stop owning their scroll and grow with their content, so the page scrolls
+ * PANE-GRID-STACKED: below the stacking breakpoint (48rem of the grid's own width) the panes stop owning their scroll and grow with their content, so the page scrolls
  * once; the aside is the first block of the well (before: each pane clipped its content and the well overlapped the aside's last lines).
  */
 const meta: Meta = { title: 'Surfaces/Pane grid stacked' };

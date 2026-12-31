@@ -12,7 +12,7 @@ export { READING_TEXT_ROLES, SITE_TEXT_ROLES, TEXT_ROLES, typeRoleClassName, typ
 
 export type TextAs = "div" | "p" | "span"
 /**
- * `default` the foreground, `muted` the secondary ink; `success`, `warning` and `danger` (0.64.28) ink a STATE said in words ("Đang bật", "Hết hạn",
+ * `default` the foreground, `muted` the secondary ink; `success`, `warning` and `danger` ink a STATE said in words ("Đang bật", "Hết hạn",
  * "Lỗi") in the tone's soft foreground (hue-800), with no dot and no badge: the words carry the state, the colour repeats it. A status tone wins
  * over a muted role (a caption "Đang bật" is success, not muted); it is never decoration on a sentence that states nothing.
  */
@@ -55,7 +55,7 @@ export type TextProps = {
     /** Tabular figures (`tabular-nums`): digits of equal width, so a column or a counter does not jitter. */
     readonly tabular?: boolean
     /**
-     * The unit of a figure (`role="figure"` or `"display.figure"`, 0.64.79): the "/tháng" after a price, the "người" after a count. It
+     * The unit of a figure (`role="figure"` or `"display.figure"`): the "/tháng" after a price, the "người" after a count. It
      * stands right after the value on the value's baseline, lighter than the value: the body size and weight in the muted
      * ink, the look of a figure cell's unit in `Section kind="figures"`. It belongs to the figure's one line, so it is never a second,
      * smaller `Text` beside or inside the figure (`starci-grammar/same-line-size` refuses that, and a `unit` on any other role).

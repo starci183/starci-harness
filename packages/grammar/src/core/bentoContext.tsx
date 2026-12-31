@@ -3,7 +3,7 @@
 import { createContext, useContext } from "react"
 
 /**
- * Context provided by every `BentoCell` of a `BentoGrid` (0.64.112: every cell, featured or not).
+ * Context provided by every `BentoCell` of a `BentoGrid` (every cell, featured or not).
  *
  * `SurfaceCard` reads `isFeatured`, stamps `data-grammar-in-bento-featured="true"` on itself and owns its featured edge in its own CSS
  * section; a part that moves in a bento tile (`CheckList` with more than three rows slides them as a track, `Meter` rises to its reading)

@@ -1,5 +1,5 @@
 /*
- * Common anatomy of the vault parts (0.64.43): VaultFrame, Ribbon, FileTree, NoteTabs, SidePanel, StatusBar. Panes split by the separator hairline
+ * Common anatomy of the vault parts: VaultFrame, Ribbon, FileTree, NoteTabs, SidePanel, StatusBar. Panes split by the separator hairline
  * (a family may trade the lines for a change of ground), the glyph buttons square at the control radius, the current thing on the accent soft pair. Every value reads a
  * token or a ramp; no part paints a colour of its own.
  */
@@ -155,7 +155,7 @@
     }
 
     /*
-     * The side panel's tabs (0.64.55): an UNDERLINE tab strip like NoteTabs, never a block. No background, no frame, no radius;
+     * The side panel's tabs: an UNDERLINE tab strip like NoteTabs, never a block. No background, no frame, no radius;
      * the tabs share the strip's width evenly; each is the glyph with its count right beside it (the caption size, never a superscript badge);
      * muted at rest, the foreground on hover, the current one in the accent ink with the accent underline on the strip's line. The strip is as tall
      * as the NoteTabs row (`--grammar-vault-tab-row`, 44) and its bottom hairline is the same line as that row's.
@@ -175,7 +175,7 @@
         transition: color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
     }
 
-    /* The current tab: the link look's accent ink (styles.css THE LINK LOOK, 0.64.51); the strip's tabs are `link` icon actions. */
+    /* The current tab: the link look's accent ink (styles.css THE LINK LOOK); the strip's tabs are `link` icon actions. */
 
     .starci-core-ribbon-glyph,
     .starci-core-side-panel-glyph {
@@ -211,7 +211,7 @@
         user-select: none;
     }
 
-    /* A row is THE ONE NAV ITEM (0.64.46: `--grammar-nav-item-*`, the Sidebar's own box): the one control size tall, 8 in, 16 glyph, 14 words. */
+    /* A row is THE ONE NAV ITEM (`--grammar-nav-item-*`, the Sidebar's own box): the one control size tall, 8 in, 16 glyph, 14 words. */
     .starci-core-file-tree-row {
         display: flex;
         min-inline-size: 0;
@@ -225,7 +225,7 @@
         cursor: pointer;
     }
 
-    /* A failed node's name in the tone's text-safe hue: the bare --danger read 3.3:1 on the light pane (0.64.44). */
+    /* A failed node's name in the tone's text-safe hue: the bare --danger read 3.3:1 on the light pane. */
 
     .starci-core-file-tree-glyph {
         display: inline-flex;
@@ -286,7 +286,7 @@
         align-items: stretch;
     }
 
-    /* Outside the VaultFrame head (which draws its own line), the row ends in the hairline the side panel's strip continues (0.64.55). */
+    /* Outside the VaultFrame head (which draws its own line), the row ends in the hairline the side panel's strip continues. */
 
     .starci-core-note-tabs-list {
         display: flex;
@@ -328,7 +328,7 @@
         justify-content: center;
     }
 
-    /* An app's own glyph (an svg at 100%) fills the slot, never its pane (0.64.44). */
+    /* An app's own glyph (an svg at 100%) fills the slot, never its pane. */
     .starci-core-note-tab-icon > svg:not(.starci-core-icon),
     .starci-core-file-tree-glyph > svg:not(.starci-core-icon) {
         inline-size: 100%;
@@ -440,7 +440,7 @@
         padding: var(--grammar-inset);
     }
 
-    /* StatusBar: the caption-sized facts, a start group and an end group; plain muted words on the surface it stands on, never a ground of its own (0.64.55). Its host draws the hairline above it (VaultFrame's status row, a Pane footer). */
+    /* StatusBar: the caption-sized facts, a start group and an end group; plain muted words on the surface it stands on, never a ground of its own. Its host draws the hairline above it (VaultFrame's status row, a Pane footer). */
     .starci-core-status-bar {
         display: flex;
         min-inline-size: 0;
@@ -477,7 +477,7 @@
         cursor: pointer;
     }
 
-    /* The text-safe hue of the tone, as success: the bare --danger fell to 3.5:1 on the dark head ground (0.64.44). */
+    /* The text-safe hue of the tone, as success: the bare --danger fell to 3.5:1 on the dark head ground. */
 }
 @layer starci-grammar-lock {
     .starci-core-vault-frame {

@@ -3,7 +3,7 @@ import * as G from '../common/index.js';
 import { BellGlyph, BookGlyph, ChartGlyph, GroupGlyph, HomeGlyph, SettingsGlyph, UserGlyph } from './fixtures.js';
 
 /**
- * THE TONE OF A SIDEBAR COUNT (0.46.0). A count on a `Sidebar` item is `neutral` by default (a number to know) and takes `badgeTone` (`accent`, `success`, `warning`, `danger`) for work
+ * THE TONE OF A SIDEBAR COUNT. A count on a `Sidebar` item is `neutral` by default (a number to know) and takes `badgeTone` (`accent`, `success`, `warning`, `danger`) for work
  * waiting for the person: a tone on its tint is `x-soft` with `x-soft-foreground`, neutral is `default` with `default-foreground`, as a `Badge` of that tone. The count is always printed and
  * `badgeLabel` carries its words, so the tone is never the only signal. In the icon rail the count keeps its tone over the glyph. Evidence: NIVO console shell canvas, `GRAMMAR-GAPS.md` G2.
  */

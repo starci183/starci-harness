@@ -1,5 +1,5 @@
 /*
- * THE BRAND ACCENT (0.64.56).
+ * THE BRAND ACCENT.
  *
  * An app may let a tenant pick ONE accent colour, any colour. The Grammar alone turns that one hex into every accent token it paints with,
  * in light AND dark mode, so no app ever writes a Grammar or HeroUI variable itself. This file is the pure part: colour maths (sRGB,

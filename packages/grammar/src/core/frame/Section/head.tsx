@@ -6,8 +6,8 @@ import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 export type SectionHeadingLevel = 2 | 3 | 4 | 5 | 6
 
 /**
- * The head every `Section` draws (0.36.0): ONE row. At the start the label (14, weight 500) and an optional count (12, muted words); at the end at most ONE
- * thing: a navigation `Link variant="head"` (label then an arrow that slides on hover), an info `IconButton`, or a neutral small text `Button` (0.37.25). A `description` is the muted 12 line
+ * The head every `Section` draws: ONE row. At the start the label (14, weight 500) and an optional count (12, muted words); at the end at most ONE
+ * thing: a navigation `Link variant="head"` (label then an arrow that slides on hover), an info `IconButton`, or a neutral small text `Button`. A `description` is the muted 12 line
  * right under the label.
  */
 export type SectionHeadProps = {
@@ -20,14 +20,14 @@ export type SectionHeadProps = {
      */
     readonly description?: string
     /**
-     * How many items the section holds, drawn after the title as muted 12 words with no chip (a count is a trait, chip.choose.repeat), e.g. "Installations 3" (a 0 is drawn too, 0.37.8: only PAGE tabs hide 0)
+     * How many items the section holds, drawn after the title as muted 12 words with no chip (a count is a trait, chip.choose.repeat), e.g. "Installations 3" (a 0 is drawn too: only PAGE tabs hide 0)
      * "2". It is part of the heading's accessible name.
      */
     readonly count?: number
     /** The count is work waiting for the owner (to handle, to approve, an error): it is then a chip in the danger soft pair. */
     readonly isAttention?: boolean
     /**
-     * One short fact on the title line, right after it, drawn as the same muted 12 words as `count` (0.36.2; it was "Label \u00b7 fact" text, which is banned);
+     * One short fact on the title line, right after it, drawn as the same muted 12 words as `count` (it was "Label \u00b7 fact" text, which is banned);
      * part of the heading's accessible name and, like `count`, not drawn while the section loads. Use `count` for a number.
      */
     readonly fact?: string
@@ -35,7 +35,7 @@ export type SectionHeadProps = {
     readonly meta?: string
     /**
      * The head's one end-of-row thing: a navigation `Link variant="head"` ("Open the board" then the arrow), an info `IconButton`, or a text
-     * `<Button variant="border">` ("Add provider", 0.37.25; no icon, never the commit). Any other Button and more than one element are errors (lint
+     * `<Button variant="border">` ("Add provider"; no icon, never the commit). Any other Button and more than one element are errors (lint
      * `section-head-action`). It hugs its label at the end of the head row, on the label's line.
      */
     readonly action?: ReactNode
@@ -138,7 +138,7 @@ export const SectionHead = ({ eyebrow, title, description, connection, count, is
     )
 }
 
-/** The caption under a section's body (0.36.0): one muted 12 line, a row step below the card or list. */
+/** The caption under a section's body: one muted 12 line, a row step below the card or list. */
 export const SectionCaption = ({ line, isLoading }: { readonly line: string | undefined; readonly isLoading: boolean }) => line === undefined ? null : (
     <p className="starci-core-section-caption" {...hidden(isLoading)}>
         {isLoading ? <SkeletonPlaceholder>{line}</SkeletonPlaceholder> : line}

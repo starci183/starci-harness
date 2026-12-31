@@ -11,7 +11,7 @@ export type CodeProps = {
 }
 
 /**
- * LEAF - `Code`: inline code, a `<code>` in the monospace stack on a soft plate. A block of code is `CodeBlock`.
+ * `Code`: inline code, a `<code>` in the monospace stack on a soft plate. A block of code is `CodeBlock`.
  * Use when a literal stands inside a sentence; not for a block: `CodeBlock`.
  */
 export const Code = ({ children, isLoading = false }: CodeProps) => {

@@ -54,7 +54,7 @@ export type DrawerProps = OverlayOpenState & {
 /**
  * Use when a side task keeps the page in view or is too long for a dialog; not for a large form or a thing with its own address: a `Page`.
  *
- * FRAME - `Drawer`: a side sheet or mobile bottom sheet holding a secondary task.
+ * `Drawer`: a side sheet or mobile bottom sheet holding a secondary task.
  *
  * Same modal rules as `Dialog` (focus trap and return, Escape/outside dismiss, scroll lock, inert
  * page, scoped portal). Placement is echoed on `data-placement` so anatomy and families can shape the

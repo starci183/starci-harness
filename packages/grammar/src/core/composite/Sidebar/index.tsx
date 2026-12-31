@@ -46,11 +46,11 @@ export type SidebarItem = {
     readonly badgeLabel?: string
     readonly badgeMax?: number
     /**
-     * The tone of the count (0.46.0): `neutral` (default) for a count that is only information; `danger`, `warning`, `accent` or `success` for work waiting for the
+     * The tone of the count: `neutral` (default) for a count that is only information; `danger`, `warning`, `accent` or `success` for work waiting for the
      * person or an outcome. The words of the count stay in `badgeLabel`; the tone is never the only signal.
      */
     readonly badgeTone?: NavigationBadgeTone
-    /** A destination (0.46.0): the item is a real anchor that opens `href` through the app root's router; `onAction` runs alongside. Without it the item is a command. */
+    /** A destination: the item is a real anchor that opens `href` through the app root's router; `onAction` runs alongside. Without it the item is a command. */
     readonly href?: string
     readonly isDisabled?: boolean
 }
@@ -64,7 +64,7 @@ export type SidebarGroup = {
 }
 
 /**
- * The rest of the destinations behind ONE item (0.64.49): after the groups the rail draws a separator and this item, whose press opens a menu of
+ * The rest of the destinations behind ONE item: after the groups the rail draws a separator and this item, whose press opens a menu of
  * the destinations in their groups. The item carries the SUM of the counts inside it; while the current page is one of them, the item is drawn
  * current, its label becomes that page's name and its count becomes that page's own (none when it has none): a count belongs to the entry it
  * counts, and the menu says the others. Collapsed, it is the glyph alone with the same count.
@@ -81,7 +81,7 @@ export type SidebarMore = {
 export type SidebarProps = NoChildren & {
     readonly label: string
     readonly groups: ReadonlyArray<SidebarGroup>
-    /** The destinations behind the "more" item (0.64.49); absent, the rail has none. */
+    /** The destinations behind the "more" item; absent, the rail has none. */
     readonly more?: SidebarMore
     readonly selectedKey?: string
     readonly presentation?: "rail" | "drawer"

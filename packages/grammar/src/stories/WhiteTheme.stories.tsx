@@ -3,8 +3,8 @@ import { useState, type CSSProperties } from 'react';
 import * as G from '../common/index.js';
 
 /**
- * THE WHITE-THEME FIXES (0.41.0). One page that shows every part the white-theme reshoot named: the page head sharing the body's start edge
- *, an inline link (HeroUI's own: the foreground, no underline at rest), a list section (flat with its rows on the title's edge, the one look of 0.43.0, no
+ * THE WHITE-THEME FIXES. One page that shows every part the white-theme reshoot named: the page head sharing the body's start edge,
+ * an inline link (HeroUI's own: the foreground, no underline at rest), a list section (flat with its rows on the title's edge, the one look, no
  * hook), the catalog toolbar as a flat `Section filter` row, the measures' empty track (`--starci-core-track`) and a
  * disabled commit with its reason. `Defaults` sets no hook; `White` sets the hooks on the root, as an app's brand.css sets them on `:root`.
  */

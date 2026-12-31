@@ -147,7 +147,7 @@ export const WithDescription: Story = {
   ),
 };
 
-/** A command that carries the secret (0.64.125): the field shows the command with the token hidden, and the copy still comes from `onCopy` alone. */
+/** A command that carries the secret: the field shows the command with the token hidden, and the copy still comes from `onCopy` alone. */
 export const MaskedCommand: Story = {
   render: () => (
     <div style={{ ...column, maxWidth: 340 }}>

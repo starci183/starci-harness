@@ -1,5 +1,5 @@
 /**
- * The vault's matching (0.64.43): a quick switcher, a command palette and the graph's filters find a word the way a person types it,
+ * The vault's matching: a quick switcher, a command palette and the graph's filters find a word the way a person types it,
  * so the match ignores case and accents (a Vietnamese "bang gia" finds "Bảng giá", "d" finds "đ") and takes the letters in order with
  * gaps between them (a subsequence: "bgdv" finds "Bảng giá dịch vụ"). Pure: no React, no DOM.
  */

@@ -60,7 +60,7 @@ const clampPosition = (x: number, y: number, width: number, height: number): { r
 }
 
 /**
- * BRANCH - `CaretMenu`: a caret-anchored suggestion/command menu for rich text editors (slash commands, mentions,
+ * `CaretMenu`: a caret-anchored suggestion/command menu for rich text editors (slash commands, mentions,
  * note links, tags). Keeps editor focus intact on pointer press, scrolls the active suggestion into view, and
  * optionally portals into the nearest `.grammar-common-root` at the supplied caret `anchor`.
  */

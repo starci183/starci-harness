@@ -85,7 +85,7 @@ export const StickerSheet = ({ items, earned, label, isLoading = false, labels, 
 }
 
 /**
- * COMPOSITE - `StickerAlbum` (Offset Pop): the progress of one chapter. Each thing done is a sticker in its place; what is left is the outline of the
+ * `StickerAlbum` (Offset Pop): the progress of one chapter. Each thing done is a sticker in its place; what is left is the outline of the
  * sticker to come. The album is the measure: no points and no coins.
  * Use when a chapter has at most six things to earn; not when it is longer: `Progress` (`steps` while they are counted at a glance, else `value`).
  */

@@ -45,7 +45,7 @@ const ARTICLE = [
 ] as const
 
 /**
- * The responsive outline (0.64.112): a `rail` TableOfContents in the rail of `Grid kind="main-rail"`. At 1920 it is the rail beside the text;
+ * The responsive outline: a `rail` TableOfContents in the rail of `Grid kind="main-rail"`. At 1920 it is the rail beside the text;
  * at 390 the layout collapses and the same outline is the sticky contents bar leading the column, naming the section in view.
  */
 export const ResponsiveInMainRail: Story = {

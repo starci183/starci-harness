@@ -38,7 +38,7 @@ export type ChangelogEntryProps = NoChildren & {
 }
 
 /**
- * COMPOSITE - `ChangelogEntry`: one dated release or product changelog entry with its category, heading, summary and change list.
+ * `ChangelogEntry`: one dated release or product changelog entry with its category, heading, summary and change list.
  */
 const ChangelogEntryInner = ({
     id,
@@ -109,6 +109,6 @@ const ChangelogEntryInner = ({
 /**
  * Use when one dated release is published with what changed; not when it is an event of one record: `Timeline`.
  *
- * COMPOSITE - `ChangelogEntry`: one dated release or product changelog entry with its category, heading, summary and change list.
+ * `ChangelogEntry`: one dated release or product changelog entry with its category, heading, summary and change list.
  */
 export const ChangelogEntry = withRegionLoading(ChangelogEntryInner)

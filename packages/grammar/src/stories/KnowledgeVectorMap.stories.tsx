@@ -3,7 +3,7 @@ import { KnowledgeMap, type KnowledgeCluster, type KnowledgeItem, type Knowledge
 import '../core/ext/graph/styles.css';
 
 /**
- * KNOWLEDGE MAP BY PLACE (0.64.41). When the app gives an item a `place` (its embedding projected to two dimensions), the map is laid out by place:
+ * KNOWLEDGE MAP BY PLACE. When the app gives an item a `place` (its embedding projected to two dimensions), the map is laid out by place:
  * near meanings stand near each other, and each cluster (a topic) is a labelled REGION round its marks. A `document` is a rounded square, a `fact` a dot,
  * and a `question` (something customers asked that the knowledge does not answer) a ring in the danger tone, inside the topic it falls nearest. A topic
  * customers ask about with no document is a `danger` cluster: its region is outlined in danger and its `note` says why. A cluster's name (and its

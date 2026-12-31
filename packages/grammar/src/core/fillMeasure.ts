@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, type RefObject } from "react"
 
 /*
- * The one fill measurer (0.64.27: moved from frame/Page so a composite and the loading state may use it; the tier direction lets every
+ * The one fill measurer (moved from frame/Page so a composite and the loading state may use it; the tier direction lets every
  * tier import a module of the core root, never a frame). Page's FillBox and the page-level states (`usePageStateFill`) use it.
  */
 
@@ -102,7 +102,7 @@ export const useFillMeasure = (isState = false): RefObject<HTMLDivElement | null
 }
 
 /**
- * The fill of a page-level state (`EmptyNotice scope="page"` and the page `ErrorView`, 0.64.27): the notice's own ref, measured by the
+ * The fill of a page-level state (`EmptyNotice scope="page"` and the page `ErrorView`): the notice's own ref, measured by the
  * one measurer above, so its floor is the viewport height left below its own top, less Grammar bottom chrome and the page's bottom
  * step (components-media.css "A page-level state fills the page body"), and less whatever the page draws under the notice: that stays in view, never pushed under the fold. The notice then spans the page body from under the page header
  * to the viewport bottom and its centred stack sits in the body's middle on both axes, whatever the top bar, the header or the viewport

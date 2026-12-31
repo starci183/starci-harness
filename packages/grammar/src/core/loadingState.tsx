@@ -75,20 +75,20 @@ export type ErrorData = {
      */
     readonly isInline?: boolean
     /**
-     * The way back from a page-level failure (0.48.0): a destination ("Về danh sách") drawn as a neutral button after the retry, so a page whose record could not load
+     * The way back from a page-level failure: a destination ("Về danh sách") drawn as a neutral button after the retry, so a page whose record could not load
      * is never a dead end. A region's failure rarely needs it: the page around it is the way back.
      */
     readonly back?: { readonly label: string; readonly href: string }
     /** Which mark stands there (`ErrorReason`); `failed` when left out. */
     readonly reason?: ErrorReason
-    /** `page` (0.48.0): the failure is the whole page's (its record could not load); its buttons take the md step. Default: a region. */
+    /** `page`: the failure is the whole page's (its record could not load); its buttons take the md step. Default: a region. */
     readonly scope?: "region" | "page"
     /** The code of the failure with its copy button, the notice's last and quietest line; in a band or a row it stands under the words. */
     readonly code?: ErrorCode
 }
 
 /**
- * THE RETRY (0.48.0): "Try again" has one look everywhere a read failed, in an `ErrorView`, an `EmptyNotice isError` and a negative `Alert`: the `border`
+ * THE RETRY: "Try again" has one look everywhere a read failed, in an `ErrorView`, an `EmptyNotice isError` and a negative `Alert`: the `border`
  * (outlined) button, never the destructive red fill, since retrying destroys nothing. It is the `md` step, the one control height, at every scope (since this patch;
  * before, a region's retry took the 32px `sm` step), and so is the way back beside it.
  */
@@ -114,7 +114,7 @@ export const ErrorView = ({ error }: { readonly error: ErrorData }) => {
     const inGrowingBand = useInGrowingBand()
     const host = useSurfaceHost()
     const layout = error.isInline === true ? "row" : error.scope === "page" ? "notice" : inPane && !inGrowingBand && host !== "card" && host !== "overlay" ? "band" : "notice"
-    // A page-level failure fills the page body like the page empty state, so it sits in the body's middle too (0.64.27).
+    // A page-level failure fills the page body like the page empty state, so it sits in the body's middle too.
     const isOffline = useIsOffline()
     const reason = error.reason === undefined || error.reason === "failed" ? (isOffline ? "offline" : "failed") : error.reason
     // the centred notice is drawn at the empty notice's own sizes: the same place, another reason

@@ -1,5 +1,5 @@
 /*
- * GraphView (0.64.43): the graph of a vault's notes, from the Grammar tokens only. A note is a neutral circle (the open
+ * GraphView: the graph of a vault's notes, from the Grammar tokens only. A note is a neutral circle (the open
  * note accent), a record a success square, a file a small neutral square; links are solid hairlines that light in the accent while a node is
  * pointed at, every other node and link dimmed.
  */

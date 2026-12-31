@@ -5,7 +5,7 @@ import { noop } from './fixtures.js';
 import { CardKeyboard } from '../core/composite/CardKeyboard/index.js';
 
 /**
- * THE CARD KEYBOARD (0.64.16, `CardKeyboard`, drawn by `MessageBubble content="card"` from its `keyboard` and `replyKeyboard` data).
+ * THE CARD KEYBOARD (`CardKeyboard`, drawn by `MessageBubble content="card"` from its `keyboard` and `replyKeyboard` data).
  * A message card in the Telegram shape: a one-line title, a muted line under it, the body, then ONE bottom area: rows of 1 to 3 keys edge to edge of the
  * card (a seam above, between rows and between the keys of a row; each key 44 tall at least; the primary filled, a danger key the danger look, a plain key
  * the neutral ink), a pick list (label start, price end), an input row (the field and the send key), the settled line once answered, or nothing; and a reply

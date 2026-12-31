@@ -8,7 +8,7 @@ import type { JourneyProps } from "./types.js"
 export type { JourneyKind, JourneyLabels, JourneyProps, JourneyTone } from "./types.js"
 
 /**
- * COMPOSITE - `Journey` (Offset Pop, in place of `Stepper`): where the reader is in what comes in an order, and what to do now. `kind="road"` (the flow
+ * `Journey` (Offset Pop, in place of `Stepper`): where the reader is in what comes in an order, and what to do now. `kind="road"` (the flow
  * is what the screen is about) draws the path, the current stop holding the one action. `kind="strip"` is the same flow in a card, above a form or beside
  * other content: one tile per stop, or the count and the current name when the tiles would not fit. It takes `StepperStep`s; the state of each is
  * Stepper's (`stepStateFor`). The current stop carries `aria-current="step"`, and every state is words too.

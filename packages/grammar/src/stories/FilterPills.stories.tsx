@@ -4,8 +4,8 @@ import * as G from '../common/index.js';
 import { Matrix, State } from './fixtures.js';
 
 /**
- * FILTER PRESETS AS PILLS (0.46.2). `Tabs kind="filter" shape="pill"` draws a filter strip in the one pill look the `appearance="primary"` switch has (HeroUI's primary variant:
- * pills on a track). The underline stays the default of a filter strip; the pill is for a short row of presets that narrow a list. It keeps the count chip and, since 0.48.0, scrolls
+ * FILTER PRESETS AS PILLS. `Tabs kind="filter" shape="pill"` draws a filter strip in the one pill look the `appearance="primary"` switch has (HeroUI's primary variant:
+ * pills on a track). The underline stays the default of a filter strip; the pill is for a short row of presets that narrow a list. It keeps the count chip and scrolls
  * sideways when it is wider than its row (no "+n" menu), and draws no line.
  */
 const meta: Meta = { title: 'Navigation & Data/Filter pills (0.46.2)', parameters: { layout: 'padded' } };
@@ -25,7 +25,7 @@ const Strip = ({ shape, label }: { readonly shape: 'underline' | 'pill'; readonl
   return <G.Tabs label={label} kind="filter" shape={shape} selectedKey={selectedKey} onSelect={setSelectedKey} items={PRESETS} moreLabel={(count) => `${count} more presets`} />;
 };
 
-/** The same presets as the underline (default) and as pills; the pill strip has the track, no line, and keeps each count chip. At a narrow width the pills scroll sideways, every preset kept (0.48.0). */
+/** The same presets as the underline (default) and as pills; the pill strip has the track, no line, and keeps each count chip. At a narrow width the pills scroll sideways, every preset kept. */
 export const Presets: Story = {
   render: () => (
     <Matrix maxWidth={720}>

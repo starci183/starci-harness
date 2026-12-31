@@ -63,7 +63,7 @@ export const STARCI_CORE_DNA = Object.freeze({
             warningForeground: "oklch(0.2103 0.0059 285.89)",
             danger: "oklch(0.6532 0.2328 25.74)",
             dangerForeground: "oklch(0.9911 0 0)",
-            /** Grammar's own built-in info pair (common/tones-info.css, 0.55.0): HeroUI ships none. */
+            /** Grammar's own built-in info pair (common/tones-info.css): HeroUI ships none. */
             info: "oklch(54% 0.18 255)",
             infoForeground: "oklch(99.11% 0 0)",
             accentText: "#6a3cf2",

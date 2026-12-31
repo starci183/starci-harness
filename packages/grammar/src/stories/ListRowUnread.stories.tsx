@@ -3,7 +3,7 @@ import * as G from '../common/index.js';
 import { BellGlyph, noop } from './fixtures.js';
 
 /**
- * THE UNREAD ROW (0.46.0). A `ListRow` (a `Section kind="list"` item, a `Board` item) takes `emphasis: "unread"`: its title takes the strong weight and an accent dot follows it on the title
+ * THE UNREAD ROW. A `ListRow` (a `Section kind="list"` item, a `Board` item) takes `emphasis: "unread"`: its title takes the strong weight and an accent dot follows it on the title
  * line, so the box of the row does not change; it is the fact of a `ListBox` item's `emphasis: "unread"` and has one look. The dot is decorative; `unreadLabel` is the word a screen reader
  * reads before the title. Evidence: NIVO console shell canvas, `GRAMMAR-GAPS.md` G3 (notifications panel and list).
  */

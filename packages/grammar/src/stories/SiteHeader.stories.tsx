@@ -4,8 +4,8 @@ import * as G from '../common/index.js';
 import { BookGlyph, ChartGlyph, GroupGlyph, HomeGlyph, LanguageGlyph, SettingsGlyph, StarGlyph, UserGlyph } from './fixtures.js';
 
 /*
- * THE SITE HEADER (0.64.65, lane h-grammar-mobile-2): the header of a public marketing site, with mega menus and a phone sheet. The data
- * below is shaped like NIVO's landing header (D:/Repositories/nivoos-lite/fe/apps/landing, `SiteHeader`, `SiteMegaMenu`, `SiteMobileMenu`):
+ * THE SITE HEADER: the header of a public marketing site, with mega menus and a phone sheet. The data
+ * below is shaped like a landing page's header:
  * five entries (four open a mega menu, "Bảng giá" is a page), the language globe, "Đăng nhập" and the one primary "Bắt đầu với NIVO".
  * NIVO needs the full layout from 1280 (`wideFrom="xl"`): at 1024 its five entries and two actions ran past the window.
  * - Wide (1280): the row, then a menu opened by a press (a hover opens it after 120ms), its caret turned up, the page dimmed under it.

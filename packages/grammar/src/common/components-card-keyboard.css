@@ -1,6 +1,6 @@
 @layer starci-grammar-common {
     /*
-     * CardKeyboard (0.64.16): the bottom area of a message card, Telegram's inline keyboard. The card face (`MessageBubble content="card"`) sets
+     * CardKeyboard: the bottom area of a message card, Telegram's inline keyboard. The card face (`MessageBubble content="card"`) sets
      * `--_card-face-inset` (its own padding); the keyboard cancels it with a negative margin, so its rows run edge to edge of the card and its
      * seams are full bleed. Every seam is Common's `--grammar-seam-width` in `--separator` (a hairline in Core, the 2px ink line in Offset Pop):
      * one above the keyboard, one between rows, one between the keys of a row. A key is the Grammar Button squared into its cell: no radius, no outline, no

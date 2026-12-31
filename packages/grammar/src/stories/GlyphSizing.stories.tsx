@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 
 /**
- * Outline glyphs inside vendor slots (0.37.5): the Select chevron, the search icon and the number steppers are sized by the Icon usage box and never stretch to their
- * slot (0.37.4 shipped them with no size, and a chevron filled a whole search row). A Select, a SearchField and a NumberField stand in a section's filter row and every svg is a 16px glyph.
+ * Outline glyphs inside vendor slots: the Select chevron, the search icon and the number steppers are sized by the Icon usage box and never stretch to their
+ * slot (shipped them with no size, and a chevron filled a whole search row). A Select, a SearchField and a NumberField stand in a section's filter row and every svg is a 16px glyph.
  */
 const meta: Meta = { title: 'Surfaces/Glyph sizing' };
 export default meta;

@@ -44,7 +44,7 @@ export const TwoRows: Story = { render: () => <Demo rows={2} /> };
 export const TwoRowsDark: Story = { globals: { grammarTheme: 'dark' }, render: () => <Demo rows={2} /> };
 
 /**
- * A page outside the tab set (0.64.67): `selectedKey: null` on row 1. The page (a profile) shares the section's header and shows its tabs, but is none
+ * A page outside the tab set: `selectedKey: null` on row 1. The page (a profile) shares the section's header and shows its tabs, but is none
  * of them: no tab is selected (no underline, none `aria-selected`), the strip still works, and choosing a tab selects it.
  */
 const OutsideDemo = () => {

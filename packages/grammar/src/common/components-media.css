@@ -365,7 +365,7 @@
     .starci-core-notice-art[data-grammar-notice-art="fallback"] { inline-size: auto; }
 
     /*
-     * A page-level state fills the page body and centres its stack in it (0.64.27: the empty Lead page sat low). The body is
+     * A page-level state fills the page body and centres its stack in it (the empty Lead page sat low). The body is
      * the space under the page header down to the viewport bottom: the notice's floor is the viewport height left below its own top (measured
      * into --starci-core-fill-top by usePageStateFill, the one fill measurer), less Grammar bottom chrome (a phone's bottom navigation) and the
      * page's bottom step, so the page ends at the viewport bottom with no scroll and the stack sits in the body's middle on both axes, on every
@@ -391,7 +391,7 @@
         min-block-size: 0;
     }
 
-    /* The same floor for a notice alone in a growing band of a stacked grid (0.64.123): the pane has no middle of its own there, so the page body's is used. */
+    /* The same floor for a notice alone in a growing band of a stacked grid: the pane has no middle of its own there, so the page body's is used. */
     .starci-core-pane-grid[data-grammar-pane-stacked="grow"] .starci-core-pane-section[data-grammar-pane-section-grow="true"] > .starci-core-empty-notice:last-child:not([data-grammar-empty-mark="none"]:not(:only-child), [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
     .starci-core-pane-grid[data-grammar-pane-stacked="grow"] .starci-core-pane-section[data-grammar-pane-section-grow="true"] > .starci-core-pane-section-content > .starci-core-empty-notice:last-child:not([data-grammar-empty-mark="none"]:not(:only-child), [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]) {
         --starci-core-fill-top: 12rem;
@@ -409,7 +409,7 @@
     }
 
     /*
-     * A first-run notice with steps (0.46.2): two to five numbered steps under the copy, read from the start edge (the stack is centred, the list is not), each a 20px status tile
+     * A first-run notice with steps: two to five numbered steps under the copy, read from the start edge (the stack is centred, the list is not), each a 20px status tile
      * on the first line of the step's title (the status-mark rule: the check when done, the accent number on the first open step, the dashed circle after it) and its words. The first open step carries the one action under its words.
      */
     .starci-core-notice-steps {

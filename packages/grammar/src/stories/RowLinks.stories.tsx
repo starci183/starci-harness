@@ -3,7 +3,7 @@ import { fn, userEvent, waitFor } from 'storybook/test';
 import * as G from '../common/index.js';
 
 /**
- * ROW LINKS (0.39.4): a row (or a `ListBox` item) with an `href` is a real link in every layout. A `DataTable` row is the vendor row (one keyboard stop, Enter navigates through
+ * ROW LINKS: a row (or a `ListBox` item) with an `href` is a real link in every layout. A `DataTable` row is the vendor row (one keyboard stop, Enter navigates through
  * `GrammarRoot`'s router) with the row-header content as a real `<a>` stretched over it; at phone width (the list layout) the title is the anchor, stretched over the row;
  * a `ListBox` link item is `<a role="option">`. Each is an anchor (middle-click, copy-link, the modifier click open a new tab), a plain click or Enter navigates once through the router,
  * and the focus ring shows on keyboard focus. An item is either selectable or a link: link items belong to a `selectionMode="none"` list.
