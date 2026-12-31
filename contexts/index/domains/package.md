@@ -4,7 +4,7 @@
 
 Type: law, it binds, and goes into `strict` of a plan.
 
-Holds which library, which version, the @starci packages and the local registry. Not here: editing the Grammar (update/grammar).
+Holds which library, which version, the @starci packages and the local registry. Not here: editing the Grammar (CONTRIBUTING.md#the-grammar).
 
 ## edit: how a @starci package is born, changed and proven
 

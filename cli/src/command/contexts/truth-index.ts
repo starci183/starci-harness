@@ -1,4 +1,5 @@
 import { posix } from "node:path"
+import { isContributing } from "../../shared/contributing.js"
 import { isOpen } from "../../shared/flow-tree.js"
 import { FOLDER_TYPES, typeOf } from "../../shared/truth-tree.js"
 import type { FlowTree } from "../../shared/flow-tree.js"
@@ -137,7 +138,8 @@ const domainsOf = (tree: TruthTree): string[] => [...new Set(tree.truths.map((tr
 const mainPage = (tree: TruthTree, { flows, hooks }: FlowTree): IndexPage => {
     const link = (domain: string): string => `[${domain}](${posix.relative(posix.dirname(MAIN), pageFile(domain))})`
     const jobs = flows.map(({ name, file, when, guideline }) => {
-        const places = [...new Set(guideline.map(({ where }) => where))]
+        // a part of CONTRIBUTING.md is no domain of the index: the flow itself names it
+        const places = [...new Set(guideline.map(({ where }) => where).filter((where) => !isContributing(where)))]
         // a name the task fills in is said, so nobody reads every folder beside the one it picks
         const read = [...new Set(places.map(domainOf))].map((domain) => {
             const open = places.filter((where) => domainOf(where) === domain && isOpen(where))

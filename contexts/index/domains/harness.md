@@ -4,7 +4,7 @@
 
 Type: law, it binds, and goes into `strict` of a plan.
 
-Holds this repository itself: its CLI, where its state lies, the runs a monitor reads, how it publishes. Not here: what a change to it asks for (update), a lane (lane), a server or this computer (machine).
+Holds this repository itself: its CLI, where its state lies, the runs a monitor reads, how it publishes. Not here: what a change to it asks for (CONTRIBUTING.md), a lane (lane), a server or this computer (machine).
 
 - Which module owns each capability of the harness, and which text marks a second copy? `contexts/harness/capabilities.yaml`
 

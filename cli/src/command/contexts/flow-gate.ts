@@ -1,4 +1,5 @@
 import { join, posix } from "node:path"
+import { contributingParts, isContributing } from "../../shared/contributing.js"
 import { fits, fixedPart, isOpen } from "../../shared/flow-tree.js"
 import type { Flow, FlowTree, Step } from "../../shared/flow-tree.js"
 import { typeOf } from "../../shared/truth-tree.js"
@@ -181,13 +182,16 @@ const isCreative = (tree: TruthTree, where: string): boolean => {
 const holds = (tree: TruthTree, where: string): boolean => fixedPart(where) !== "" && tree.truths.some(({ file }) => fits(where, file))
 
 /** The needs of a flow no truth can answer or that a guide of a folder of type creative would, and the flows it names that are not there. */
-const nameFindings = (tree: TruthTree, flow: Flow, names: ReadonlySet<string>): TruthFinding[] =>
+const nameFindings = (tree: TruthTree, flow: Flow, names: ReadonlySet<string>, parts: ReadonlySet<string>): TruthFinding[] =>
     [
+        ...flow.guideline
+            .filter(({ where }) => isContributing(where) && !parts.has(where))
+            .map(({ know, where }) => `looks for "${know}" in ${where}, which is no heading of CONTRIBUTING.md`),
         ...flow.guideline
             .filter(({ where }) => isCreative(tree, where))
             .map(({ know, where }) => `looks for "${know}" in ${where}: a guideline leads to a rule, and a guide of a folder of type creative is taken by the plan of the task`),
         ...flow.guideline
-            .filter(({ where }) => !isCreative(tree, where) && !holds(tree, where))
+            .filter(({ where }) => !isContributing(where) && !isCreative(tree, where) && !holds(tree, where))
             .map(({ know, where }) =>
                 isOpen(where) && holds(tree, fixedPart(where))
                     ? `looks for "${know}" in ${where}, and nothing in ${fixedPart(where)} fits: name a folder its folders have`
@@ -209,7 +213,7 @@ export const judgeFlows = (knowledge: string, tree: TruthTree, flowTree: FlowTre
     const names = new Set(flows.map((flow) => flow.name))
     return [
         ...faults.map((fault) => finding("flow", beside(fault.file), fault.detail)),
-        ...flows.flatMap((flow) => nameFindings(tree, flow, names)),
+        ...flows.flatMap((flow) => nameFindings(tree, flow, names, contributingParts(join(knowledge, "..")))),
         ...circles(flows),
         ...[...flows, ...hooks].filter(({ lines }) => lines > MAX_LINES).map(({ file, lines }) => finding("flow", beside(file), `has ${String(lines)} lines and may have ${String(MAX_LINES)}: it is more than one job, or it holds what a truth says`)),
         ...commandFindings(knowledge, tree, flowTree, verbs),

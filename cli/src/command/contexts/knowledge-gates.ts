@@ -132,13 +132,14 @@ export const judgeContract = (knowledge: string): KnowledgeFinding[] => {
     return found.map(({ file, detail }) => ({ kind: "contract" as const, subject: `packages/grammar/contract/${file}`, detail: `packages/grammar/contract/${file}: ${detail}` }))
 }
 
-/** The files contexts/ui, contexts/grammar and contexts/update/grammar may hold; a family is a folder of contexts/grammar. */
+/** The files contexts/ui, contexts/grammar and contexts/update may hold; a family is a folder of contexts/grammar. */
 const LOOK_PLACES: readonly RegExp[] = [
     /^ui\/(?:about|lines)\.yaml$/,
     /^ui\/words\/(?:about|write)\.yaml$/,
     /^grammar\/about\.yaml$/,
     /^grammar\/[^/]+\/(?:about|dna)\.yaml$/,
-    /^update\/grammar\/(?:about|change|release)\.yaml$/,
+    /^update\/about\.yaml$/,
+    /^update\/app\//,
 ]
 /** The most lines of contexts/ui/lines.yaml, what every screen holds to. */
 const LINES_MOST = 10
@@ -148,12 +149,12 @@ const LINES_MOST = 10
  * stands beside its component or is nowhere.
  */
 export const judgeLookPlaces = (knowledge: string): KnowledgeFinding[] => {
-    const files = ["ui", "grammar", "update/grammar"].flatMap((folder) => (existsSync(join(knowledge, folder)) ? walk(join(knowledge, folder), () => true) : []))
+    const files = ["ui", "grammar", "update"].flatMap((folder) => (existsSync(join(knowledge, folder)) ? walk(join(knowledge, folder), () => true) : []))
     const stray = files
         .map((file) => relative(knowledge, file).replaceAll("\\", "/"))
         .filter((file) => !LOOK_PLACES.some((place) => place.test(file)))
         .sort((left, right) => left.localeCompare(right, "en"))
-        .map((file) => ({ kind: "look-place" as const, subject: `contexts/${file}`, detail: `contexts/${file}: how a component is used stands in its JSDoc; how a family thinks in its dna; nothing else about a look is written` }))
+        .map((file) => ({ kind: "look-place" as const, subject: `contexts/${file}`, detail: `contexts/${file}: ${file.startsWith("update/") ? "how the harness is changed stands in CONTRIBUTING.md, and contexts/update holds only about.yaml and app/" : "how a component is used stands in its JSDoc; how a family thinks in its dna; nothing else about a look is written"}` }))
     const lines = join(knowledge, "ui", "lines.yaml")
     const count = existsSync(lines) ? read(lines).trimEnd().split("\n").length : 0
     const long = count <= LINES_MOST ? [] : [{ kind: "look-long" as const, subject: "contexts/ui/lines.yaml", detail: `contexts/ui/lines.yaml has ${String(count)} lines and may have ${String(LINES_MOST)}: what every screen holds to stays short, so take a line out for the one you add` }]

@@ -4,52 +4,9 @@
 
 Type: law, it binds, and goes into `strict` of a plan.
 
-Holds what each kind of change to the harness, the Grammar or an app's version asks for, and the laws every such change keeps. Not here: the order of the steps and their commands (`flows/harness`, `flows/grammar`, `flows/package`), the rules a change follows (the domain of the rule).
+Holds what an app does to take a new version of the harness or the Grammar. Not here: changing the harness itself (`CONTRIBUTING.md`), the steps and their commands (`flows/package`).
 
 ## app: an app takes a new version
 
 - What is looked at when an app takes a new version of the Grammar? `contexts/update/app/take-grammar-version.yaml`
 - How does an app take a new version of the harness or of a `@starci` package? `contexts/update/app/take-version.yaml`
-
-## grammar: changing a component, a prop, a look, a token, a lint, and releasing it
-
-- What do I decide when I change the Grammar, that no check decides for me? `contexts/update/grammar/change.yaml`
-- What do I write when a Grammar package gets a new version? `contexts/update/grammar/release.yaml`
-
-## harness: changing a command, a rule, a setting, other code or these contexts
-
-- What do I do when I add a command or a flag to the CLI? `contexts/update/harness/add-command-or-flag.yaml`
-- What do I do when I change code of the harness, a package, infra, a chart, an image or a workflow? `contexts/update/harness/change-code.yaml`
-- What do I do when I change a rule, a check, a finding code, its message or a template? `contexts/update/harness/change-rule.yaml`
-- What do I do when I change a config key, the state database, the heavy queue, a lock or a cache? `contexts/update/harness/change-shared-state.yaml`
-- What do I do when a brief, a plan, an answer or a change went against a rule the tree holds? `contexts/update/harness/mend-miss.yaml`
-- What do I do when I remove, replace or rename something of the harness? `contexts/update/harness/remove-or-rename.yaml`
-- How do I write or change a flow or a hook? `contexts/update/harness/write-flow.yaml`
-- How do I write or change something under `contexts/`? `contexts/update/harness/write-truth.yaml`
-
-## rule: the laws of every change
-
-- Do I add this at all? `contexts/update/rule/addition.yaml`
-- May something of one app stand in the harness? `contexts/update/rule/app-business.yaml`
-- When does an app follow a change of the harness? `contexts/update/rule/apps-after.yaml`
-- When may a sentence say that something is refused or enforced? `contexts/update/rule/claim.yaml`
-- How is code of the harness written? `contexts/update/rule/code-style.yaml`
-- How do I commit in the harness? `contexts/update/rule/commit.yaml`
-- How does an app get into a new form? `contexts/update/rule/converter.yaml`
-- Where does a number or a setting of the harness live? `contexts/update/rule/data.yaml`
-- May the harness take a new dependency? `contexts/update/rule/dependency.yaml`
-- May the harness ship an example app? `contexts/update/rule/examples.yaml`
-- What becomes of feedback or a decision of the owner? `contexts/update/rule/feedback.yaml`
-- What do I do when no gate can hold a rule an app relies on? `contexts/update/rule/known-gap.yaml`
-- When does a mistake get a new check, lint rule or finding code? `contexts/update/rule/new-check.yaml`
-- What happens to the old form of something that changes? `contexts/update/rule/no-old-form.yaml`
-- Which other copies of the CLI run beside the one I change? `contexts/update/rule/older-versions.yaml`
-- How do I change something that is written in several places? `contexts/update/rule/one-change.yaml`
-- Where does a fact stand? `contexts/update/rule/one-home.yaml`
-- When do I stop and ask the owner before a change? `contexts/update/rule/owner-question.yaml`
-- In which tense is a rule written? `contexts/update/rule/present-tense.yaml`
-- What proves a change of the harness? `contexts/update/rule/proof.yaml`
-- What do I do when a rule of the harness is wrong for an app? `contexts/update/rule/repair-rule.yaml`
-- Where does a new technical mechanism of an app belong? `contexts/update/rule/runtime-capability.yaml`
-- Which tests do I run while I change the harness? `contexts/update/rule/tests-to-run.yaml`
-- Which moments do I read before a change? `contexts/update/rule/which-moment.yaml`

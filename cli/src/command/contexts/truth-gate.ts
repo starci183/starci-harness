@@ -7,6 +7,7 @@ import type { Truth, TruthTree } from "../../shared/truth-tree.js"
 import type { AnyVerb } from "../../shared/verb.js"
 import { filesUnder } from "../../shared/yaml-form.js"
 import type { FormFault } from "../../shared/yaml-form.js"
+import { contributingParts, isContributing } from "../../shared/contributing.js"
 import { judgeFlows } from "./flow-gate.js"
 
 /**
@@ -131,11 +132,11 @@ const DOMAIN_NAMES = DOMAINS.join("|")
 /** Not the folder contexts/ of the CLI's own code, `shared/contexts/` or a relative `./contexts/`. */
 const OWN = "(?<![\\w-]|[^.]/|(?<!\\.)\\./)"
 /** A path that names a truth, a folder of truths, a flow or another file of contexts/, in backticks or with `contexts/` before it. A whole name of it may be left to the task, `<family>`; `release/candidate-<version>` is a branch, and a hook is named with its `.yaml`, since `hooks/` is a folder of a front end too. */
-const NAMED = new RegExp(`\`((?:${DOMAIN_NAMES}|flows)(?:/(?:<[\\w-]+>|[\\w.-]+))+(?::[\\w-]+)?|hooks/[\\w-]+\\.yaml)\`|${OWN}contexts/([\\w./-]*[\\w-])`, "g")
+const NAMED = new RegExp(`\`((?:${DOMAIN_NAMES}|flows)(?:/(?:<[\\w-]+>|[\\w.-]+))+(?::[\\w-]+)?|hooks/[\\w-]+\\.yaml)\`|${OWN}contexts/([\\w./-]*[\\w-])|(?<![\\w/-])(?:(?:\\.\\./)+)?(CONTRIBUTING\\.md#[\\w-]+)`, "g")
 const PRINTED_NAME = /^(?:DNA(?:-[A-Z0-9]+)+|R\d+|hfs\/rule\/[\w.-]+\/[\w.-]+)$/
 
 /** Every name `NAMED` finds in a text, once. */
-const namedIn = (text: string): string[] => [...new Set([...text.matchAll(NAMED)].flatMap((match) => match[1] ?? match[2] ?? []))]
+const namedIn = (text: string): string[] => [...new Set([...text.matchAll(NAMED)].flatMap((match) => match[1] ?? match[2] ?? match[3] ?? []))]
 
 /** Says of a name whether a truth, a folder of truths, a flow, a page of the index or a file of the harness has it; one that leaves a part to the task (`grammar/<family>/look`) fits a truth. */
 const resolver = (knowledge: string, tree: TruthTree): ((name: string) => boolean) => {
@@ -150,7 +151,9 @@ const resolver = (knowledge: string, tree: TruthTree): ((name: string) => boolea
         known.add(truth.file)
         for (let at = posix.dirname(truth.file); at !== "."; at = posix.dirname(at)) known.add(at)
     }
+    const parts = contributingParts(join(knowledge, ".."))
     return (name) => {
+        if (isContributing(name)) return parts.has(name)
         const plain = name.replace(/^contexts\//, "").replace(/\/$/, "")
         if (isOpen(plain)) return tree.truths.some(({ file }) => fits(plain, file) || fits(plain, file.replace(/\.yaml$/, "/")))
         return known.has(plain) || existsSync(join(knowledge, plain)) || existsSync(join(knowledge, `${plain}.yaml`)) || ["", ".yaml"].some((end) => existsSync(join(knowledge, "..", `${name}${end}`)))
@@ -213,7 +216,7 @@ const READERS: readonly (readonly [folder: string, accept: RegExp])[] = [
     ["packages", /(?<!\.spec|\.test|\.d|CHANGELOG)\.(?:ts|mts|tsx|css|md|ya?ml|json)$/],
 ]
 const READER_FILES = ["AGENTS.md", "CONTRIBUTING.md", "README.md", "cli/README.md"]
-const CITED = new RegExp(`${OWN}contexts/[\\w./-]*[\\w-]|(?<![\\w/-])(?:(?:\\.\\./)+)?(?:flows|hooks)/[\\w-]+\\.yaml`, "g")
+const CITED = new RegExp(`${OWN}contexts/[\\w./-]*[\\w-]|(?<![\\w/-])(?:(?:\\.\\./)+)?(?:flows|hooks)/[\\w-]+\\.yaml|(?<![\\w/-])(?:(?:\\.\\./)+)?CONTRIBUTING\\.md#[\\w-]+`, "g")
 
 /** The names of contexts/, flows/ and hooks/ other files of the harness use that lead nowhere; one cut off before a `<side>` and an import are no names. */
 const readerFindings = (knowledge: string, isThere: (name: string) => boolean): TruthFinding[] => {

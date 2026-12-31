@@ -48,15 +48,15 @@ const mayHold = (file: string): boolean => {
 const placeProblem = ({ verb, file }: Command): string | undefined => {
     const [first, ...words] = verb.path
     const homes = words.length === 0 ? [`command/${first}.ts`, `command/${first}/${first}.ts`] : [`command/${first}/${words.join("-")}.ts`]
-    if (!homes.some(mayHold)) return `"${first}" is no command group. Name the command after the group it belongs to; a new group is the owner's word (contexts/harness/cli/structure-change.yaml, contexts/update/harness/add-command-or-flag.yaml)`
+    if (!homes.some(mayHold)) return `"${first}" is no command group. Name the command after the group it belongs to; a new group is the owner's word (contexts/harness/cli/structure-change.yaml, CONTRIBUTING.md#the-cli)`
     const folder = /^command\/([^/]+?)(?:\.ts$|\/)/.exec(file)?.[1]
-    return folder === undefined || folder === first ? undefined : `its file lies in command/${folder}/. Move it to command/${first}/, or give the command the name of its group (contexts/update/harness/add-command-or-flag.yaml)`
+    return folder === undefined || folder === first ? undefined : `its file lies in command/${folder}/. Move it to command/${first}/, or give the command the name of its group (CONTRIBUTING.md#the-cli)`
 }
 
 const oldNames = (command: string, verb: AnyVerb): Finding[] =>
     [[command, verb.summary] as const, ...Object.entries(verb.flags).map(([flag, spec]) => [`${command} --${flag}`, spec.summary] as const)]
         .filter(([, summary]) => OLD_NAME.test(summary))
-        .map(([subject]) => ({ rule: "contexts/harness/cli/one-name.yaml", subject, text: "its help offers an old or second spelling. Keep one name and delete the other with every use of it, in this change (contexts/update/harness/remove-or-rename.yaml)" }))
+        .map(([subject]) => ({ rule: "contexts/harness/cli/one-name.yaml", subject, text: "its help offers an old or second spelling. Keep one name and delete the other with every use of it, in this change (CONTRIBUTING.md#every-change)" }))
 
 /** `migrate` or `sync` as a word of a name, `sync-runner` included; `async` is another word. */
 const REWRITES = /(?:^|[ -])(?:migrate|sync)(?=$|[ -])/
@@ -67,7 +67,7 @@ const NOT_CODE = new Set(["db migrate"])
 const rewriteNames = (command: string, verb: AnyVerb): Finding[] =>
     [command, ...Object.keys(verb.flags).map((flag) => `${command} --${flag}`)]
         .filter((subject, index) => !NOT_CODE.has(command) && REWRITES.test(index === 0 ? subject : subject.slice(command.length + 3)))
-        .map((subject) => ({ rule: "contexts/harness/cli/app-code.yaml", subject, text: "no command migrates or syncs code. Let a check show the lines expected and found, and the agent edits the file; name a command that does something else after what it does (contexts/update/harness/change-rule.yaml)" }))
+        .map((subject) => ({ rule: "contexts/harness/cli/app-code.yaml", subject, text: "no command migrates or syncs code. Let a check show the lines expected and found, and the agent edits the file; name a command that does something else after what it does (CONTRIBUTING.md#a-rule-or-a-check)" }))
 
 /** What breaks contexts/harness/cli/group.yaml, reading.yaml, one-name.yaml and app-code.yaml in a registry. */
 const judge = (commands: readonly Command[]): Finding[] =>
@@ -80,8 +80,8 @@ const judge = (commands: readonly Command[]): Finding[] =>
             ...(place === undefined ? [] : [{ rule: "contexts/harness/cli/group.yaml", subject, text: place }]),
             ...(verb.effect !== "read" || verb.judges === true || ABOUT_ITSELF.has(subject)
                 ? []
-                : [{ rule: "contexts/harness/cli/reading.yaml", subject, text: "it only reads. Read the file, git, gh, docker or the state database directly and drop the command; if something red makes it exit 1 it is a check: say judges: true (contexts/update/harness/add-command-or-flag.yaml)" }]),
-            ...(twin === undefined ? [] : [{ rule: "contexts/harness/cli/one-name.yaml", subject, text: `it is a second name of "${spellingOf(twin.verb)}" (the same spelling, handler or json schema). Keep one and delete the other (contexts/update/harness/remove-or-rename.yaml)` }]),
+                : [{ rule: "contexts/harness/cli/reading.yaml", subject, text: "it only reads. Read the file, git, gh, docker or the state database directly and drop the command; if something red makes it exit 1 it is a check: say judges: true (CONTRIBUTING.md#the-cli)" }]),
+            ...(twin === undefined ? [] : [{ rule: "contexts/harness/cli/one-name.yaml", subject, text: `it is a second name of "${spellingOf(twin.verb)}" (the same spelling, handler or json schema). Keep one and delete the other (CONTRIBUTING.md#every-change)` }]),
             ...oldNames(subject, verb),
             ...rewriteNames(subject, verb),
         ]
