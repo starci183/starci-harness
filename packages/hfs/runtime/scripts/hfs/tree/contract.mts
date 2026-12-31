@@ -67,7 +67,7 @@ export type UnknownReason =
   | 'unresolved'
   /** The name or the member is declared nowhere the cards show. */
   | 'undeclared'
-  /** Two `export *` give one name, or a chain comes back to itself. */
+  /** Two `export *` give one name, a chain comes back to itself, or a file adds to a global name the library may declare as well. */
   | 'ambiguous';
 
 export interface Known<T> { readonly is: 'known'; readonly value: T }
@@ -239,7 +239,7 @@ export type WrittenType =
 /** What a test proves of a name where it stands: `call` is a guard called with the name on whose true side it is, `instance` the class of an `instanceof`. */
 export type Narrowing = { readonly by: 'call'; readonly call: number } | { readonly by: 'instance'; readonly class: Expr };
 
-/** An expression as far as a type can hang on it. Parentheses, `!` and `satisfies` are left out. */
+/** An expression as far as a type can hang on it. Parentheses, `!`, `satisfies` and all but the last part of a comma are left out. */
 export type Expr =
   /** `to` as in `WrittenType`: what this file declares, a parameter and a local included; without it an import or a global. */
   | { readonly is: 'name'; readonly name: string; readonly to?: number; readonly narrowed?: readonly Narrowing[] }
@@ -330,7 +330,10 @@ export interface FunctionShape extends Declared {
   readonly parameters: readonly number[];
   readonly types?: readonly number[];
   readonly result?: WrittenType;
+  /** What it returns, by `return` or as the expression of an arrow, when it has a body and no written result; empty when it returns nothing. */
+  readonly returns?: readonly Expr[];
   readonly async?: true;
+  readonly generator?: true;
   /** Set when it is a method, of a class or of an object literal, or the initializer of a class property: the name and the place of that member. */
   readonly member?: { readonly name: string | null; readonly at: Place };
 }
@@ -466,7 +469,7 @@ export type SectionVersions = () => Readonly<Record<SectionId, string>>;
 // ------------------------------------------------------------------------------------------- which files there are
 
 export interface TreeProject {
-  /** The tsconfig, and the folder it lies in (`` for the root of the app). */
+  /** The tsconfig, and the folder it lies in (empty for the root of the app). */
   readonly file: File;
   readonly folder: string;
   readonly side: Side;
@@ -478,7 +481,7 @@ export interface TreeProject {
 export interface Inventory {
   /** The root of the app, absolute and with its links followed. */
   readonly root: string;
-  /** Every source file of the sides and the root packages: tracked, new, and generated ones a project names; the absolute path of each. */
+  /** Every source file below the root Git tracks or would take in, the generated ones (`__generated__`) and what a project names; the absolute path of each. */
   readonly files: ReadonlyMap<File, string>;
   /** Every folder that holds one of them, at any depth. */
   readonly folders: ReadonlySet<string>;
@@ -613,12 +616,16 @@ export type Ending =
   | { readonly to: 'declaration'; readonly declaration: NamedDeclaration; readonly rest: readonly string[] }
   | { readonly to: 'module'; readonly file: File };
 
+/** An `unknown` of the name graph is placed at the export row it stopped at, at the first line where there is none. */
 export interface NameGraph {
   /** What a name a file exports ends at, through lists, `from`, `export *` and import bindings. */
   exported(file: File, name: string): Answer<Ending>;
   /** Every name the file exports, stars followed: own names first, in the order of the text. A star that leads into a package adds nothing here. */
   exportsOf(file: File): readonly { readonly name: string; readonly ending: Answer<Ending> }[];
-  /** What `a.b.c` written at the top of a file ends at. The caller has looked for a local `a` already (`to` in `shapes`). */
+  /**
+   * What `a.b.c` written at the top of a file ends at. The caller has looked for a local `a` already (`to` in `shapes`). A name neither the file nor another's `globals`
+   * declare is the library's (`outside`, `LIBRARY`).
+   */
   written(file: File, path: readonly string[]): Answer<Ending>;
   /** What `a.b` ends at in the module a specifier names: `import('m').a.b`. */
   through(file: File, specifier: string, path: readonly string[]): Answer<Ending>;
