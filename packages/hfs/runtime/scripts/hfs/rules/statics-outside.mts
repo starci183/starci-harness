@@ -14,6 +14,8 @@ const MEDIA = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.svg'
 const FE_PUBLIC = /^fe\/(?:[^/]+\/)*public\//u;
 const IN_SRC = /^(?:fe|be)\/(?:[^/]+\/)*src\//u;
 const BE_ASSETS = /^be\/(?:[^/]+\/)*src\/assets\//u;
+/** A package of the author SDK among the fixtures of the tests holds its own media, as a root package does. */
+const PACKAGE_FIXTURE = /^be\/src\/tests\/fixtures\/e2e\/packages\//u;
 const ROUTE_METADATA = /(?:^|\/)src\/app\/(?:[^/]+\/)*(?:icon|favicon|apple-icon|opengraph-image|twitter-image)(?:\d*)\.[a-z]+$/u;
 
 /** What `public/` (relative to it) may hold: favicon.*, apple-touch-icon*.png, android-chrome-*.png, mstile-*.png, safari-pinned-tab.svg, icon-*.png, icons/**, and logo.{png,svg,webp} or *-logo.{png,svg,webp} in public/ or public/brand/. */
@@ -25,7 +27,7 @@ export function isStaticAssetOutside(file: string): boolean {
   if (!(FE_PUBLIC.test(file) || IN_SRC.test(file))) return false;
   const inPublic = FE_PUBLIC.exec(file);
   if (inPublic && PUBLIC_ALLOWED.test(file.slice(inPublic[0].length))) return false;
-  return !(BE_ASSETS.test(file) || ROUTE_METADATA.test(file));
+  return !(BE_ASSETS.test(file) || ROUTE_METADATA.test(file) || PACKAGE_FIXTURE.test(file));
 }
 
 /** Findings of `static-asset-outside-statics` at the app root: every tracked file of both sides. */
