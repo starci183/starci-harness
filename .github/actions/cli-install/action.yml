@@ -7,10 +7,6 @@ inputs:
   from-plan:
     description: Use this run's CLI and sibling packs, building here if unavailable.
     default: "false"
-outputs:
-  built:
-    description: The package folders this action built from this commit, by a blank.
-    value: ${{ steps.install.outputs.built }}
 runs:
   using: composite
   steps:
@@ -52,10 +48,8 @@ runs:
         mkdir -p "$packs"
         # Each line is "<pack|build> packages/<dir>", siblings first; the CLI installs itself in the same order (cli/src/shared/packages/packages.ts).
         steps=$(node .github/scripts/cli-siblings.mts)
-        built=""
         while read -r step dir; do
           [ -n "$dir" ] || continue
-          built="$built $dir"
           (
             cd "$dir"
             if node -e 'const s = require("./package.json").scripts ?? {}; process.exit(s.build || s.prepack ? 0 : 1)'; then
@@ -69,7 +63,6 @@ runs:
             fi
           )
         done <<< "$steps"
-        echo "built=${built# }" >> "$GITHUB_OUTPUT"
         installed
         if compgen -G "$packs/*.tgz" > /dev/null; then
           (cd cli && npm install --no-save --ignore-scripts --no-audit --no-fund "$packs"/*.tgz)

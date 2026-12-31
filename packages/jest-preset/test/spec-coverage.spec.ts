@@ -200,7 +200,7 @@ test('the spec coverage run keeps no threshold and instruments nothing it does n
     assert.equal(config.collectCoverageFrom, undefined);
     assert.equal(config.coverageThreshold, undefined);
     assert.equal(config.reporters?.length, 2);
-    assert.match(String(config.projects[0]?.runtime), /spec-loaded-runtime\.js$/u, 'the unit project records what each spec loads');
+    assert.match(String(config.projects[0]?.runtime), /shared-runtime\.js$/u, 'the unit project records what each spec loads');
   } finally {
     delete process.env.STARCI_SPEC_COVERAGE_DIR;
     process.chdir(previous);

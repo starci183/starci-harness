@@ -8,7 +8,7 @@
 // A family is the unit: the records of a family are one verdict on its own inputs, and the verify runs each family in one job (the unit specs are not sharded there), so a
 // red test job distrusts the test family whole, never a part of it. Pure: the files and the jobs come in as text and rows.
 // A historical CI shard can name a stored family the local command cannot run. Keep the lock and run fresh in that case.
-import { APP_CHECK_FAMILIES as FAMILIES, type FamilyId } from '../cache/types.mjs';
+import { FAMILIES, type FamilyId } from '../cache/types.mjs';
 
 /** The version of the verdict file; another one is unreadable, so it distrusts every record. */
 export const CHECK_VERDICT_SCHEMA = 'hfs/check-verdict';

@@ -1,7 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { EXCEPTIONS_FILE } from "../audit/judge.mjs"
-import { CI_WORKFLOW, parityStepsFor, shellArgv } from "../cache/parity-family.mjs"
+import { CI_WORKFLOW, auditStepsFor, shellArgv } from "../cache/audit-family.mjs"
 import { formatPredictions, predict, readCodecovTargets, readSonarGate } from "../cache/quality-baselines.mjs"
 import { propertiesOf } from "../cache/sonar-scan-family.mjs"
 import type { CommandRun } from "../cache/steps.mjs"
@@ -41,7 +41,7 @@ async function audit(input: ProjectFiles): Promise<Report> {
     const { repoRoot, tracked, files, env } = input
     const isAuditInput = (file: string) => file === CI_WORKFLOW || file === EXCEPTIONS_FILE || /(?:^|\/)package(?:-lock)?\.json$/u.test(file)
     if (!files.some(isAuditInput)) return empty("No selected file changes the dependency audit inputs. No registry request.")
-    const steps = parityStepsFor(repoRoot).filter(step => step.family === "audit")
+    const steps = auditStepsFor(repoRoot)
     if (steps.length !== 1 || !steps[0]) return empty("The app has no unique production audit step.")
     const command = steps[0].run
     if (!/^npx --no-install starci app audit(?: --omit-dev)? --level=(?:info|low|moderate|high|critical)$/u.test(command)) {

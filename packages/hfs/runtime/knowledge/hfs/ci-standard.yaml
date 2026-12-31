@@ -108,7 +108,7 @@ items:
     check: ci-standard
   - id: cache-saved-always
     title: caches keyed by the lockfile and saved always
-    requires: "no actions/cache key holds the commit sha (a cache saved only on a green run never warms); the jest and build caches restore by lockfile hash (restore-keys) and save with actions/cache/save under if: always()"
+    requires: "no actions/cache key holds the commit sha (a cache saved only on a green run never warms); the Jest transform cache restores by lockfile hash (restore-keys) and saves with actions/cache/save under if: always()"
     covers: [app-ci]
     check: ci-standard
   - id: fe-build-env

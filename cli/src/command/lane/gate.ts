@@ -24,7 +24,7 @@ import { assertLaneVersions } from "./version-gate.js"
 import { UNCHECKED, fullGateReason, mayLandUnchecked, withoutHooks } from "./unchecked.js"
 import type { LaneLanded } from "./land-direct.js"
 import { diskWarningLines } from "./disk-warning.js"
-import { assertCleanAfterGate, commitCacheRecords, settleCacheRecords } from "./lane-records.js"
+import { assertCleanAfterGate, settleCacheRecords } from "./lane-records.js"
 import { findingLines } from "../../shared/release/check-steps.js"
 import { noticesOf } from "../../shared/release/grammar-proof.js"
 import { z } from "zod"
@@ -217,9 +217,6 @@ const gateHarness = async (given: { readonly root: string; readonly lane: string
     const { findings, unread } = await reportOf(root, profile.gateLabel, run)
     for (const notice of noticesOf(run.stdout)) say(`NOTICE: ${notice}`)
     const verdict = verdictOf(isOutOfMemory(run.exitCode, run.stderr), unread, findings)
-    // The records the gate wrote into .cache/ ride with the lane's code (contexts/work/lane.md), so the landing carries them to dev: committed after every finished run (a red or
-    // a check-only gate too), so the worktree is never left modified for the next gate's merge to trip on, and the last step proves the tree is clean (LANE_GATE_DIRTY_AFTER).
-    if (verdict !== "oom" && verdict !== "no-verdict") await commitCacheRecords(root, "harness", say)
     try {
         await assertCleanAfterGate(root)
     } catch (error) {
@@ -279,7 +276,7 @@ export const laneGateVerb = defineVerb({
         const quiet = withoutHooks(flags.land && (await mayLandUnchecked({ root, profile: profileName, into, full: flags.full, ref })))
         if (merging || flags.push) {
             // The check cache records an earlier gate left modified are its own output: commit them with the lane before the merge, so it never aborts on them (LANE_GATE_CACHE_DIRTY if that fails).
-            await settleCacheRecords(root, profileName, say, quiet)
+            await settleCacheRecords(root, say, quiet)
             const dirty = await trackedWorkChanges(root)
             if (dirty.length > 0) throw new Refusal("LANE_GATE_DIRTY", `${String(dirty.length)} tracked path(s) are not committed (${dirty.slice(0, 3).join(", ")}): commit first; a merge and a push need a clean tree`)
         }

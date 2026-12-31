@@ -52,7 +52,7 @@ test('tsc programs are the back end, each front-end workspace and each root work
   assert.deepEqual(programsOf(['be/tsconfig.json', 'fe/apps/web/tsconfig.json', 'fe/packages/ui/tsconfig.json', 'fe/tsconfig.json', 'fe/apps/web/src/x.ts']).map((p) => p.name), ['be', 'fe/apps/web', 'fe/packages/ui']);
   const roots = programsOf(['packages/ui-kit/tsconfig.json', 'packages/sdk/tsconfig.json', 'packages/sdk/tsconfig.build.json', 'packages/sdk/src/tsconfig.json', 'be/tsconfig.json']);
   assert.deepEqual(roots.map((p) => p.name), ['be', 'packages/sdk', 'packages/ui-kit']);
-  assert.deepEqual(roots.find((p) => p.name === 'packages/sdk'), { name: 'packages/sdk', tsconfig: 'packages/sdk/tsconfig.json', reads: ['packages'] });
+  assert.deepEqual(roots.find((p) => p.name === 'packages/sdk'), { name: 'packages/sdk', tsconfig: 'packages/sdk/tsconfig.json' });
 });
 
 test('a workspace typecheck script that names its spec tsconfig types the specs as CI does (NIVO v0.0.7: TS2345 in a package spec the gate never typed)', () => {
@@ -63,12 +63,12 @@ test('a workspace typecheck script that names its spec tsconfig types the specs 
   };
   const tracked = ['packages/provider-templates/tsconfig.json', 'packages/provider-templates/tsconfig.spec.json', 'packages/sdk/tsconfig.json', 'packages/sdk/tsconfig.build.json', 'fe/apps/web/tsconfig.json', 'fe/apps/web/tsconfig.test.json'];
   const programs = programsOf(tracked, (file) => scripts[file]);
-  assert.deepEqual(programs.map((p) => [p.name, p.tsconfig, p.reads]), [
-    ['fe/apps/web', 'fe/apps/web/tsconfig.json', ['fe/apps/web']],
-    ['fe/apps/web/tsconfig.test', 'fe/apps/web/tsconfig.test.json', ['fe/apps/web']],
-    ['packages/provider-templates', 'packages/provider-templates/tsconfig.json', ['packages']],
-    ['packages/provider-templates/tsconfig.spec', 'packages/provider-templates/tsconfig.spec.json', ['packages']],
-    ['packages/sdk', 'packages/sdk/tsconfig.json', ['packages']],
+  assert.deepEqual(programs.map((p) => [p.name, p.tsconfig]), [
+    ['fe/apps/web', 'fe/apps/web/tsconfig.json'],
+    ['fe/apps/web/tsconfig.test', 'fe/apps/web/tsconfig.test.json'],
+    ['packages/provider-templates', 'packages/provider-templates/tsconfig.json'],
+    ['packages/provider-templates/tsconfig.spec', 'packages/provider-templates/tsconfig.spec.json'],
+    ['packages/sdk', 'packages/sdk/tsconfig.json'],
   ]);
   assert.deepEqual(typecheckTsconfigs('packages/x', '{not json'), []);
   assert.deepEqual(typecheckTsconfigs('packages/x', JSON.stringify({ scripts: { typecheck: 'tsc -p src' } })), ['packages/x/src/tsconfig.json']);

@@ -235,49 +235,6 @@ export const jobGraph = (start: string, needs: ReadonlyMap<string, Pick<Needs, "
     return { order: buildOrder(start, edges, own.get(start)?.soft ?? []), edges }
 }
 
-/**
- * One CI node as the harness check cache keys it (contexts/work/lane.md): `needs` are the sibling nodes whose files can reach its
- * steps' result (every sibling it requires, installs by `file:`, reads by relative path or names by repository path, in any strength, cycles allowed:
- * the key takes the closure), `reads` the repository's top-level entries outside packages/ its own files name by a relative path that climbs to the root
- * (`../../../packages/hfs/runtime/knowledge/hfs/sops-recipients.yaml` from a package's spec), whose whole tracked tree joins its key.
- */
-export interface GraphNode {
-    readonly dir: string
-    readonly needs: readonly string[]
-    readonly reads: readonly string[]
-}
-
-/** The top-level entries the CLI reads at run time, beyond what its text names: every tree its verbs and tests open from the repository root. */
-export const CLI_READS = ["contexts", "infra", "skills", "hfs.json", "README.md", "CONTRIBUTING.md", "AGENTS.md", "CHANGELOG.md", ".github"]
-
-/**
- * The top-level entries `node`'s own files name by a path that climbs to the repository root: `<../ per depth><top>` or the segment form
- * `"..", ..., "<top>"`. packages/ is never one (its folders are nodes, named through `needs`). Pure.
- */
-export const outsideReads = (dir: string, own: readonly string[], tops: readonly string[]): string[] => {
-    const depth = dir.split("/").length
-    const climb = "../".repeat(depth)
-    const segments = Array.from({ length: depth }, () => String.raw`["']\.\.["'],\s*`).join("")
-    const reads = tops.filter((top) => {
-        if (top === "packages" || top === dir.split("/")[0]) return false
-        const named = new RegExp(`${escapeRegExp(climb + top)}(?:["'/\\s\`]|$)`, "m")
-        const parts = new RegExp(`${segments}["']${escapeRegExp(top)}["']`)
-        return own.some((text) => named.test(text) || parts.test(text))
-    })
-    return reads.toSorted((left, right) => left.localeCompare(right))
-}
-
-/**
- * Whether `dir`'s own files climb to the repository root from a folder below it: one `..` more than its depth, as a path (`../../../` from a
- * package's `src/`) or as path segments (`"..", "..", ".."`). Such a file can read any tree of the repository, which no list names. Pure.
- */
-export const climbsToRoot = (dir: string, own: readonly string[]): boolean => {
-    const depth = dir.split("/").length + 1
-    const path = "../".repeat(depth)
-    const segments = new RegExp(Array.from({ length: depth }, () => String.raw`["']\.\.["']`).join(String.raw`\s*,\s*`))
-    return own.some((text) => text.includes(path) || segments.test(text))
-}
-
 /** What a change affects: the packages CI tests (each with its build order), and whether the harness job runs. */
 export interface Affected {
     readonly base: string | null
@@ -294,8 +251,6 @@ export interface Affected {
     readonly matrix: { readonly include: readonly { readonly package: string; readonly name: string; readonly build: string }[] }
     /** The plan in two lines: what was measured, then the packages and jobs that run. */
     readonly summary: readonly string[]
-    /** Every CI node with what its key reads (the harness check cache, check-cache.ts). */
-    readonly graph: readonly GraphNode[]
 }
 
 /** The files a cli-follow commit changes (publish.yml): the CLI's manifest and lockfile, and the changelog entry of the move. */
@@ -410,17 +365,6 @@ export const affectedBy = async (cwd: string, baseFlag: string | undefined, head
     const cliBuild = buildOrder("cli", new Map([...needs].map(([dir, { hard }]) => [dir, hard])))
     const cliWaits = waitsIn(cliBuild, (dir) => [...(needs.get(dir)?.carried.hard ?? []), ...(needs.get(dir)?.carried.soft ?? [])], (dir) => (dir === "cli" ? cliBuild : copiesOf(dir)))
     const harness = hit.has("cli")
-    const tops = readdirSync(root).filter((entry) => entry !== "node_modules" && entry !== ".git" && entry !== ".cache" && entry !== ".runtime")
-    const graph: GraphNode[] = nodes.map((node) => {
-        const dir = node.pkg.relativeDir
-        const named = nodes.filter((other) => other !== node && node.own.some((text) => text.includes(`${other.pkg.relativeDir}/`))).map((other) => other.pkg.relativeDir)
-        const needed = [...new Set([...anyNeeds(needs.get(dir) ?? { hard: new Set(), soft: new Set() }), ...named])].filter((other) => other !== dir).toSorted((left, right) => left.localeCompare(right))
-        // A node whose files climb to the repository root from below its own folder can read anything there (a spec that resolves the root and joins
-        // `packages/grammar` and `cli` to judge them): its key takes every node and every top-level tree, since what it reads cannot be listed.
-        if (climbsToRoot(dir, node.own)) return { dir, needs: nodes.map((other) => other.pkg.relativeDir).filter((other) => other !== dir).toSorted((left, right) => left.localeCompare(right)), reads: tops.filter((top) => top !== "packages").toSorted((left, right) => left.localeCompare(right)) }
-        const reads = dir === "cli" ? [...new Set([...outsideReads(dir, node.own, tops), ...CLI_READS.filter((top) => tops.includes(top))])].toSorted((left, right) => left.localeCompare(right)) : outsideReads(dir, node.own, tops)
-        return { dir, needs: needed, reads }
-    })
     const summary = [
         `base ${base ?? "-"} head ${head}${full ? " (full)" : ""}${done ? " (a cli-follow commit already tested and published: nothing to run)" : ""}: ${String((changed ?? []).length)} file(s) changed`,
         `packages: ${packages.map((pkg) => pkg.dir).join(", ") || "-"}; harness: ${harness ? "yes" : "no"}`,
@@ -436,6 +380,5 @@ export const affectedBy = async (cwd: string, baseFlag: string | undefined, head
         harness,
         matrix: { include: packages.map((pkg) => ({ package: pkg.dir, name: pkg.name, build: pkg.build.join(" ") })) },
         summary,
-        graph,
     }
 }

@@ -498,19 +498,17 @@ function packagesOf(options: unknown): StarciPackagesScope {
 function packageUnitProjects(
   root: string,
   packages: StarciPackagesScope,
-  shared: { preset: string; testEnvironment: string; transformIgnorePatterns: string[] },
-  unitRuntime: { runtime?: string },
+  shared: { preset: string; transformIgnorePatterns: string[] },
 ): StarciJestProject[] {
   const every = [...new Set([...packages.folders, ...(packages.tests ?? [])])]
   const own = every.filter((folder) => existsSync(join(root, APP_ROOT, folder, "tsconfig.json")))
   const common = {
     preset: shared.preset,
-    testEnvironment: shared.testEnvironment,
     rootDir: APP_ROOT,
     transformIgnorePatterns: shared.transformIgnorePatterns,
     displayName: "unit",
     clearMocks: true,
-    ...unitRuntime,
+    ...UNIT_SHARING,
     setupFiles: [NO_EXIT],
     setupFilesAfterEnv: [require.resolve("./matchers.js")],
     testMatch: ["**/*.spec.ts"],
@@ -525,6 +523,13 @@ function packageUnitProjects(
     ...own.map((folder) => ({ ...common, roots: [`<rootDir>/${folder}/src`], transform: unitTransform(ownPackageCompilerOptions(join(root, APP_ROOT, folder, "tsconfig.json"))) } satisfies StarciJestProject)),
   ]
 }
+
+/** What lets the unit specs of one process load the libraries once (shared-environment.ts, shared-runtime.ts, spec-runner.ts). */
+const UNIT_SHARING = Object.freeze({
+  testEnvironment: require.resolve("./shared-environment.js"),
+  runtime: require.resolve("./shared-runtime.js"),
+  testRunner: require.resolve("./spec-runner.js"),
+})
 
 /** The setup file every project loads before a spec: `process.exit` and its like throw there, since one of them ends the whole run without a word (no-exit.ts). */
 const NO_EXIT: string = require.resolve("./no-exit.js")
@@ -570,11 +575,9 @@ function starciJestConfig(options: StarciJestOptions): StarciJestConfig {
   // writes istanbul JSON: the coverage job merges the shards by source location (merge.ts) and the coverage proof (`coverage-below`) enforces the per-file floor and the tiers on the merged report. The
   // all-files instrumentation of collectCoverageFrom is off there: it instruments an unloaded file with another transform (other functions and branches).
   // The check cache's unit run (STARCI_SPEC_COVERAGE_DIR=<folder>, `starci app check --gate test`) is a partial run too: it runs the specs whose key changed, writes the coverage of
-  // each spec file on its own (spec-coverage-reporter.ts) with the files it loaded (spec-loaded-runtime.ts) and leaves the threshold to the merged total of every spec's record.
+  // each spec file on its own (spec-coverage-reporter.ts) with what it read (shared-runtime.ts), which the cache keys the spec's record on, and leaves the threshold to the merged total of every spec's record.
   const specCoverageDir = process.env.STARCI_SPEC_COVERAGE_DIR
   const shard = process.env.STARCI_COVERAGE_SHARD === "1" || Boolean(specCoverageDir)
-  // The same run records what each unit spec loaded (spec-loaded-runtime.ts), which the cache keys the spec's record on.
-  const unitRuntime = specCoverageDir ? { runtime: require.resolve("./spec-loaded-runtime.js") } : {}
   return {
     coverageProvider: "v8",
     ...(specCoverageDir ? { reporters: ["default", [require.resolve("./spec-coverage-reporter.js"), { dir: specCoverageDir, include: collectCoverageFrom(coverage, packages) }]] satisfies StarciJestConfig["reporters"] } : {}),
@@ -592,7 +595,7 @@ function starciJestConfig(options: StarciJestOptions): StarciJestConfig {
         transform: unitTransform(),
         displayName: "unit",
         clearMocks: true,
-        ...unitRuntime,
+        ...UNIT_SHARING,
         // The Outcome matchers (`toBeRefused`, `toSucceedWith`) exist in the unit project only.
         setupFilesAfterEnv: [require.resolve("./matchers.js")],
         testMatch: ["**/*.spec.ts"],
@@ -600,7 +603,7 @@ function starciJestConfig(options: StarciJestOptions): StarciJestConfig {
       },
       // The root packages are unit specs too, in a second project named unit, so every `--selectProjects unit` (the test script, the CI shards, the check
       // cache) runs them. Its rootDir is the app root because jest keeps the v8 coverage of the files below a project's rootDir only.
-      ...packageUnitProjects(root, packages, shared, unitRuntime),
+      ...packageUnitProjects(root, packages, shared),
       // Jest validates every project's world hooks even under --selectProjects unit. An unfinished scaffold
       // keeps only unit; an app's present integration/contract lanes need no test world.
       ...testProjects,

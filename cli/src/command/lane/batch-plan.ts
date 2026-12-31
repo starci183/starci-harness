@@ -149,9 +149,6 @@ export interface PackageBump {
     readonly raisedPins?: readonly string[]
 }
 
-/** A changed path that never makes a package changed: the check cache records the gates write. */
-const IGNORED_CHANGE = /(?:^|\/)\.cache\//u
-
 /**
  * The bumps of a batch: each published package (PUBLISHED_DIR, not private, present at the base) that the batch changes, a file under its folder or its
  * version, gets ONE step above its base version (`oneStep`), however many lanes raised it and to what. `base` and `merged` are the packages at the land
@@ -164,7 +161,7 @@ export const planBumps = (base: readonly PackageAt[], merged: readonly PackageAt
         .flatMap((pkg) => {
             const was = before.get(pkg.dir)
             if (was?.name !== pkg.name) return []
-            const touched = was.version !== pkg.version || changed.some((path) => path.startsWith(`${pkg.dir}/`) && !IGNORED_CHANGE.test(path))
+            const touched = was.version !== pkg.version || changed.some((path) => path.startsWith(`${pkg.dir}/`))
             return touched ? [{ dir: pkg.dir, name: pkg.name, from: was.version, to: oneStep(was.version), merged: pkg.version }] : []
         })
         .toSorted((left, right) => left.dir.localeCompare(right.dir))

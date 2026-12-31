@@ -81,24 +81,14 @@ export const CATALOG = {
               "summary": "the commit measured (default HEAD)"
             },
             {
-              "name": "cache-base",
-              "type": "string",
-              "summary": "the trusted commit whose harness check cache (.cache/check) CI may reuse: a package whose every job step has a green record there that stands for this tree gets no job and is named in `reused`; the work tree's own records are checked, and a forged one fails the plan (HARNESS_CHECK_CACHE_FORGED)"
-            },
-            {
               "name": "every",
               "type": "boolean",
-              "summary": "plan a run that speaks for the whole tree, the one main is prepared with: a package the diff leaves alone gets a job too when no record of the cache base stands for one of its steps"
+              "summary": "plan a run that speaks for the whole tree, the one main is prepared with: every package gets a job, whatever the diff touches"
             },
             {
               "name": "judged",
               "type": "boolean",
-              "summary": "for a push of main: when a green dispatched ci run of dev judged this very tree, but for the check records, plan no job and name that run and its plan in `judged`"
-            },
-            {
-              "name": "built",
-              "type": "string",
-              "summary": "the folders this fresh checkout has built already, by a blank: with it the plan builds a sibling whose build moved, once, to see whether what its dependants load moved with it; without it such a dependant gets its job"
+              "summary": "for a push of main: when a green dispatched ci run of dev judged this very tree, plan no job and name that run and its plan in `judged`"
             }
           ],
           "positional": [],
@@ -127,7 +117,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "promote": {
-          "summary": "the harness release train (promote.yml runs it after a green dispatched ci of dev): dev's green tip checked with starci check --release over the records of that run, the records committed as the release record and main fast-forwarded to it by the push gate's judgements; a main dev lacks is brought back into dev first; dry until --execute",
+          "summary": "the harness release train (promote.yml runs it after a green dispatched ci of dev): dev's green tip proven by that run (else checked with starci check) and main fast-forwarded to it by the push gate's judgements; a main dev lacks is brought back into dev first; dry until --execute",
           "flags": [
             {
               "name": "remote",
@@ -142,12 +132,12 @@ export const CATALOG = {
             {
               "name": "ci-run",
               "type": "string",
-              "summary": "the id of the green dispatched ci run of dev that tested this commit: its records are taken and what it judged is not judged again (without it everything no committed record proves runs here)"
+              "summary": "the id of the green dispatched ci run of dev that tested this commit: it is proven whole and green, and the commit is not judged again (without it starci check runs here)"
             },
             {
               "name": "execute",
               "type": "boolean",
-              "summary": "check, commit the release record and push main (default: say what the train would do)"
+              "summary": "judge and push main (default: say what the train would do)"
             }
           ],
           "positional": [],
@@ -158,7 +148,7 @@ export const CATALOG = {
     "check": {
       "verbs": {
         "job": {
-          "summary": "the part of the harness gate one job of CI takes: the build order of a package or the CLI, the steps named and its spec files or a part of them; a green job writes the records of what it judged into a folder of its own",
+          "summary": "the part of the harness gate one job of CI takes: the build order of a package or the CLI, the steps named and its spec files or a part of them",
           "flags": [
             {
               "name": "steps",
@@ -169,17 +159,6 @@ export const CATALOG = {
               "name": "test",
               "type": "string",
               "summary": "the command of the spec files this job takes, run in the package; npm test for all of them, empty for none"
-            },
-            {
-              "name": "cache-base",
-              "type": "string",
-              "summary": "the trusted commit whose records may prove a step here; without it every step runs"
-            },
-            {
-              "name": "records",
-              "type": "string",
-              "summary": "the folder the records of this node are written to, laid out as the repository's own",
-              "required": true
             }
           ],
           "positional": [
@@ -228,13 +207,7 @@ export const CATALOG = {
         },
         "pins": {
           "summary": "judge the CLI's own @starci packages against cli/data/pins.yaml: every requirement of cli/package.json and every copy cli/package-lock.json resolves is at its pin; red names each CLI_PIN_SKEW with the package, where, the pin and the version found; pending (exit 0) when every skew pins a version of this repository that npm does not serve yet, which the commit's publication brings",
-          "flags": [
-            {
-              "name": "note-own-version",
-              "type": "boolean",
-              "summary": "write a skew that pins this repository's own package version as a note, not red, whether npm serves it or not: for the cache's nightly verify, which judges records and not the moment of a release"
-            }
-          ],
+          "flags": [],
           "positional": [],
           "json": "flag"
         },
@@ -333,28 +306,8 @@ export const CATALOG = {
         }
       },
       "self": {
-        "summary": "the harness's own check, one level: CI's light gates, then every package and the CLI with lint and tests, then check esm-dist; a step a committed record proves is reused",
+        "summary": "the harness's own check, one level: CI's light gates, then every package and the CLI with lint and tests, then check esm-dist",
         "flags": [
-          {
-            "name": "release",
-            "type": "boolean",
-            "summary": "the train's dev -> main merge: the committed records are trusted only as the nightly verify allows"
-          },
-          {
-            "name": "ci-run",
-            "type": "string",
-            "summary": "with --release: the id of the green dispatched ci run of dev that judged this very commit; its light gates are not run again and the records its jobs wrote stand beside the committed ones, so what runs here is what that run left unproven"
-          },
-          {
-            "name": "verdict",
-            "type": "string",
-            "summary": "write the gate's verdict (starci/check-verdict: the sha, the forged records it found, the cached steps that did not verify) to this file; the nightly cache-verify.yml uploads it so the release check can trust the records of every step a red run did verify"
-          },
-          {
-            "name": "fresh",
-            "type": "boolean",
-            "summary": "ignore the harness check cache (.cache/check): run every step, rewrite the records, and report a committed record the run contradicts as HARNESS_CHECK_CACHE_FORGED (the nightly verify runs --release --fresh)"
-          },
           {
             "name": "base",
             "type": "string",

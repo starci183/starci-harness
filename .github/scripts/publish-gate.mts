@@ -1,9 +1,9 @@
 // The gate of publish.yml's publish job (CONTRIBUTING.md): which due packages publish now, and in what order, and whether the CLI may follow.
 // Reads PLAN (`release publish --json`), EVERY (`release affected --json` with no base: every package with its build order),
 // TARBALLS (optional: the folder of tarballs the package jobs packed), JOBS (the jobs of the ci run being published, one `{name, conclusion}` per line) and TESTED (that run's plan: `affected` packages,
-// the `matrix` of those that got a job, the `parts` jobs of their further spec parts, the `reused` ones a green record of the trusted base proves, whether the `harness` job was wanted). A due package publishes when
+// the `matrix` of those that got a job, the `parts` jobs of their further spec parts, whether the `harness` job was wanted). A due package publishes when
 // every `gate (repo)` job is green and the `package` job, with every further `parts` one the plan names, of each folder of its build order (itself and the siblings it needs)
-// that the change affects is green, or the plan names it as reused; one with neither, whatever the reason, holds the package. A sibling the change does not affect is as it was at a green base.
+// that the change affects is green; one without, whatever the reason, holds the package. A sibling the change does not affect is as it was at a green base.
 // Every other due package is held. Writes `publish` (folders, a dependency before its dependent), `build` (their build orders), `held` and `cli` (every `gate (` job green and the `harness` job green, or skipped because the plan did not want it: the CLI may be published) to GITHUB_OUTPUT.
 import { appendFileSync, existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -33,12 +33,10 @@ const jobs = read("JOBS").split("\n").filter((line) => line.trim() !== "").map((
 interface Tested {
     affected: string[]
     parts: { include: { package: string; part: string }[] }
-    reused: { packages: string[]; harness: boolean }
     harness: boolean
 }
-const { affected, parts, reused, harness: harnessWanted } = JSON.parse(process.env.TESTED!) as Tested
-const unproven = new Set(affected.filter((dir) => !reused.packages.includes(dir)))
-for (const dir of reused.packages) console.log(`${dir}: proven by a record of the trusted base`)
+const { affected, parts, harness: harnessWanted } = JSON.parse(process.env.TESTED!) as Tested
+const changed = new Set(affected)
 
 // The whole run must be green (including Sonar): publish.yml only starts on a successful ci, and this repeats it for a
 // re-run or a manual dispatch, so one red job of the run holds every package and the CLI.
@@ -54,8 +52,8 @@ const buildOf = (dir: string): string[] => every.find((pkg) => pkg.dir === dir)?
 const nameOf = (dir: string): string => every.find((pkg) => pkg.dir === dir)?.name ?? rows.find((row) => row.dir === dir)?.package ?? dir
 /** The jobs that judge a folder: its own, and those of its further spec parts. */
 const jobsOf = (dir: string): string[] => [`package (${nameOf(dir)})`, ...parts.include.filter((leg) => leg.package === dir).map((leg) => `package (${nameOf(dir)}, ${leg.part})`)]
-/** The jobs of a folder the change affects and no record proves that did not pass (failed, cancelled, skipped or missing). */
-const redOf = (dir: string): string[] => (unproven.has(dir) ? jobsOf(dir).filter((name) => jobs.find((job) => job.name === name)?.conclusion !== "success") : [])
+/** The jobs of a folder the change affects that did not pass (failed, cancelled, skipped or missing). */
+const redOf = (dir: string): string[] => (changed.has(dir) ? jobsOf(dir).filter((name) => jobs.find((job) => job.name === name)?.conclusion !== "success") : [])
 
 const due = rows.filter((row) => row.action === "publish" && row.dir !== "cli")
 const reasonOf = (row: PlanRow): string | undefined => {

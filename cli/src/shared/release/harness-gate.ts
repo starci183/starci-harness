@@ -1,28 +1,17 @@
-import { mkdtempSync, rmSync } from "node:fs"
-import { tmpdir } from "node:os"
-import { join } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
 import type { PlannedStep } from "../heavy/index.js"
 import { Refusal } from "../errors.js"
 import { inOrder } from "../sequential.js"
 import type { Affected, Waits } from "./affected.js"
-import { bookOf, CACHED_STEPS, FORGED, isIn, joined, listVerifyRuns, loadPrimitives, LOADS, openJudges, openTree, readRunVerdict, readsHold, readTreeFiles, recordOf, trustOf, writeRecords } from "./check-cache.js"
-import type { Answer, AskedStep, Book, HarnessRecord, Judge, StepRef, Trust, VerifyRun } from "./check-cache.js"
-import { buildKey, keep, lookBefore, restore } from "./build-store.js"
-import type { Before } from "./build-store.js"
-import { loadReads } from "./built-packages.js"
 import { CLI_DIR, CLI_TESTS, codeOf, npmLabel, runStep, TAIL_LINES } from "./check-steps.js"
 import type { GateStep, StepRunner } from "./check-steps.js"
-import { foreignInstall } from "./foreign-install.js"
-import { ownerReads } from "./step-reads.js"
-import type { OwnerReads } from "./step-reads.js"
-import { builtSpecs, specsOf, splitTest } from "./test-script.js"
+import { splitTest } from "./test-script.js"
 
 /*
- * The harness's own gate, the harness counterpart of `app check`: one level, the same at a lane's landing, the train's dev -> main merge and the
- * nightly verify. CI's light gates run first, once the tree's CLI is built; then every package of the plan and the CLI are installed, built,
- * typechecked, linted and tested; `check esm-dist` closes it, loading every built package. A step a record proves for the tree runs nothing.
+ * The harness's own gate, the harness counterpart of `app check`: one level, the same at a lane's landing and in CI. CI's light gates run first, once the
+ * tree's CLI is built; then every package of the plan and the CLI are installed, built, typechecked, linted and tested; `check esm-dist` closes it, loading every
+ * built package. Every step runs: nothing a gate judged before is believed.
  */
 
 /** One blocking finding of the gate, in the shape `lane gate` reads (`level: error`, a path under the folder that failed). */
@@ -53,7 +42,7 @@ const gatesIn = (workflow: string): readonly { readonly gate: string; readonly s
 /** The light gates CI runs: one on each line of the `run` of a gates job. Pure. */
 export const ciLightGates = (workflow: string): LightGate[] => gatesIn(workflow).flatMap((job) => job.run.split(/\r?\n/u).map((line) => line.trim()).filter((line) => line !== "").map((line) => line.split(/\s+/u)))
 
-/** The gate CI's list does not hold, run last by every gate: it loads every back-end package from its built dist, so it needs all of them built when it runs. It has a record (`LOADS`), so an unchanged output runs nothing. */
+/** The gate CI's list does not hold, run last by every gate: it loads every back-end package from its built dist, so it needs all of them built when it runs. */
 export const ESM_DIST: LightGate = ["check", "esm-dist"]
 
 /**
@@ -83,7 +72,7 @@ export const harnessGateSteps = (
     const own = (dir: string): void => {
         const scripts = scriptsOf(dir)
         const tested = dir === CLI_DIR || scripts.test !== undefined
-        // What the package's own `npm test` runs of these is run here, once, as a step with a verdict of its own; the test step runs the rest.
+        // What the package's own `npm test` runs of these is run here, once, as a step of its own; the test step runs the rest.
         const split = tested && dir !== CLI_DIR ? splitTest(scripts) : undefined
         if (scripts.typecheck !== undefined) steps.push({ dir, kind: "typecheck" })
         if (dir !== CLI_DIR && scripts.build !== undefined) steps.push({ dir, kind: "declarations" })
@@ -123,8 +112,8 @@ export const plannedStep = (step: GateStep): PlannedStep => {
     return { id, label: id, kind: "judge" }
 }
 
-/** How one step ended: green or red, skipped behind a red build, or reused from a green record (or unneeded preparation) without running. */
-export type StepOutcome = boolean | "skipped" | "reused"
+/** How one step ended: green or red, or skipped behind a red build. */
+export type StepOutcome = boolean | "skipped"
 
 /** What one gate did. */
 export interface HarnessGate {
@@ -200,48 +189,7 @@ export const failureMessage = (step: GateStep, output: string): string => {
     return [`${head}: ${named}`, ...tail].join("\n").slice(0, FINDING_CHARS)
 }
 
-/**
- * The folders a gate must install and build for the steps that run: for every step that is not reused (`reused[i]`), the build order of its folder (a
- * package's, the CLI's), and the CLI's for the light gates, which run its build. An install or build
- * of a folder outside this set is only preparation nobody needs (its own build verdict reused), so the gate skips it. Pure.
- */
-export const neededFolders = (steps: readonly GateStep[], reused: readonly boolean[], plan: Pick<Affected, "packages" | "cliBuild">): Set<string> => {
-    const orders = new Map([...plan.packages.map((pkg) => [pkg.dir, pkg.build] as const), [CLI_DIR, plan.cliBuild] as const])
-    const orderOf = (dir: string): readonly string[] => orders.get(dir) ?? [dir]
-    const needed = new Set<string>()
-    steps.forEach((step, index) => {
-        if (step.kind === "install" || reused[index] === true) return
-        // `check esm-dist` loads every package from its built dist: all of them are built before it, whatever the cache already proves
-        const dirs = step.kind === "check" ? [...plan.cliBuild, ...(step.args?.includes("esm-dist") === true ? plan.packages.flatMap((pkg) => pkg.build) : [])] : orderOf(step.dir)
-        for (const dir of dirs) needed.add(dir)
-    })
-    return needed
-}
-
-/** What the harness check cache answers and keeps while a gate runs. */
-export interface GateCache {
-    /** Why the committed records are trusted, or not. */
-    readonly line: string
-    readonly forged: readonly GateFinding[]
-    /** Whether a green record proves a step for this tree; or which of its spec files must run; or which folders must be built before that can be said. */
-    readonly answer: (step: GateStep) => Answer
-    /** Whether the built files of a build step now lie on the disk, taken from the store of this machine (build-store.ts): the step then runs nothing. */
-    readonly restored: (step: GateStep) => Promise<boolean>
-    /** Stores what a build step that ran green wrote, once its record is taken. Answers a line to say when it could not. */
-    readonly keep: (step: GateStep) => Promise<string | undefined>
-    /** `dir` is built from this tree. */
-    readonly built: (dir: string) => void
-    /** What a step that ran came to, with the folder its processes wrote their notes to. */
-    /** `specs`: the spec files it was asked for, all of them without. The answer says why a green end is no verdict: a spec file was asked for and no process of it ran. */
-    readonly ran: (step: GateStep, ok: boolean, notes: string, specs?: readonly string[]) => string | undefined
-    /** The record of every step that ran green or stands. */
-    readonly kept: () => Promise<readonly HarnessRecord[]>
-    /** Writes the records the tree lacks, and takes away those a red step contradicts. */
-    readonly record: () => Promise<{ readonly files: readonly string[]; readonly contradicted: readonly GateFinding[] }>
-}
-
 const isPreparation = (step: GateStep): boolean => step.kind === "install" || step.kind === "build"
-const RUN_ALL: Answer = { state: "moved", units: [""] }
 
 /**
  * How many installs and builds of one gate are started at once: an install mostly waits for the registry, and a CI runner has four cores. What runs of them is still the
@@ -284,48 +232,27 @@ class GateRun {
     readonly #scriptsOf: (dir: string) => Readonly<Record<string, string>>
     readonly #run: StepRunner
     readonly #say: (line: string) => void
-    readonly #cache: GateCache | undefined
     readonly #broken = new Set<string>()
-    /** The folders whose install and build are under way or done, and those done. */
+    /** The folders whose install and build are under way or done. */
     readonly #preparing = new Map<string, Promise<void>>()
-    readonly #prepared = new Set<string>()
     readonly #slot = limited(PREPARED_AT_ONCE)
     /** The typechecks under way: each reads what its folder and the packages of its build order built before it, and writes nothing, so they run together (cli/src/shared/heavy/pool.ts bounds them). */
     readonly #pending: Promise<void>[] = []
 
-    constructor(root: string, plan: Pick<Affected, "packages" | "cliBuild">, steps: readonly GateStep[], scriptsOf: (dir: string) => Readonly<Record<string, string>>, run: StepRunner, say: (line: string) => void, cache: GateCache | undefined) {
+    constructor(root: string, plan: Pick<Affected, "packages" | "cliBuild">, steps: readonly GateStep[], scriptsOf: (dir: string) => Readonly<Record<string, string>>, run: StepRunner, say: (line: string) => void) {
         this.#root = root
         this.#plan = plan
         this.#steps = steps
         this.#scriptsOf = scriptsOf
         this.#run = run
         this.#say = say
-        this.#cache = cache
     }
 
-    async #execute(index: number, step: GateStep, specs?: readonly string[]): Promise<void> {
-        if (step.kind === "build" && (await this.#cache?.restored(step)) === true) {
-            this.#say(`build ${step.dir}: the built files of an equal build, from the store of this machine`)
-            this.outcomes[index] = { ...step, ok: "reused" }
-            this.#cache?.built(step.dir)
-            return
-        }
-        this.#say(`${step.kind} ${step.dir}${step.args === undefined ? "" : ` (${step.args.join(" ")})`}${specs === undefined ? "" : `: ${String(specs.length)} spec file(s) read something that changed`}`)
-        const notes = this.#cache !== undefined && recordOf(step) !== undefined ? mkdtempSync(join(tmpdir(), "starci-reads-")) : undefined
-        try {
-            const run = await this.#run(this.#root, step, { notes, specs, scripts: this.#scriptsOf(step.dir) })
-            const silent = notes === undefined ? undefined : this.#cache?.ran(step, run.ok, notes, specs)
-            const result = silent === undefined ? run : { ok: false, output: `${run.output}\n${silent}` }
-            this.outcomes[index] = { ...step, ok: result.ok }
-            if (!result.ok) this.failures[index] = { level: "error", code: codeOf(step), path: step.dir, message: failureMessage(step, result.output) }
-            if (step.kind === "build" && result.ok) {
-                this.#cache?.built(step.dir)
-                const unstored = await this.#cache?.keep(step)
-                if (unstored !== undefined) this.#say(unstored)
-            }
-        } finally {
-            if (notes !== undefined) rmSync(notes, { recursive: true, force: true })
-        }
+    async #execute(index: number, step: GateStep): Promise<void> {
+        this.#say(`${step.kind} ${step.dir}${step.args === undefined ? "" : ` (${step.args.join(" ")})`}`)
+        const result = await this.#run(this.#root, step, { scripts: this.#scriptsOf(step.dir) })
+        this.outcomes[index] = { ...step, ok: result.ok }
+        if (!result.ok) this.failures[index] = { level: "error", code: codeOf(step), path: step.dir, message: failureMessage(step, result.output) }
     }
 
     /** The folders the install or the build waits for: what the plan says of it, else every folder of its build order that the steps prepare before it. */
@@ -356,8 +283,6 @@ class GateRun {
                 if (this.outcomes[index]?.ok === false) this.#broken.add(folder)
             })
         })
-        this.#cache?.built(folder)
-        this.#prepared.add(folder)
     }
 
     #prepareOnce(folder: string): Promise<void> {
@@ -391,33 +316,9 @@ class GateRun {
         return orderIn(this.#plan, dir).some((each) => this.#broken.has(each))
     }
 
-    /** What the cache says of a step, after the builds it asks for. */
-    async #answer(step: GateStep): Promise<Answer> {
-        if (this.#cache === undefined || recordOf(step) === undefined) return RUN_ALL
-        let answer = this.#cache.answer(step)
-        // Each turn builds a folder that was not built before it, so it ends.
-        while (answer.state === "ask") {
-            const missing = answer.nodes.filter((node) => !this.#prepared.has(node))
-            if (missing.length === 0) return RUN_ALL
-            await Promise.all(missing.map((node) => this.prepare(node)))
-            answer = this.#cache.answer(step)
-        }
-        return answer
-    }
-
     async runStep(index: number, step: GateStep): Promise<void> {
-        if (step.kind === "install") {
-            // An install is only preparation: with a cache it waits until something needs it.
-            if (this.#cache === undefined) await this.prepare(step.dir)
-            return
-        }
-        const answer = await this.#answer(step)
-        if (step.kind === "build") {
-            if (answer.state !== "stands") await this.prepare(step.dir)
-            return
-        }
-        if (answer.state === "stands") {
-            this.outcomes[index] = { ...step, ok: "reused" }
+        if (isPreparation(step)) {
+            await this.prepare(step.dir)
             return
         }
         await inOrder(step.kind === "check" ? checkFolders(step, this.#plan) : [step.dir], (dir) => this.prepare(dir))
@@ -425,9 +326,8 @@ class GateRun {
             this.outcomes[index] = { ...step, ok: "skipped" }
             return
         }
-        const specs = answer.state === "moved" && !answer.units.includes("") ? answer.units : undefined
         if (step.kind === "typecheck") this.#pending.push(this.#execute(index, step))
-        else await this.#execute(index, step, specs)
+        else await this.#execute(index, step)
     }
 
     skip(index: number, step: GateStep): void {
@@ -439,10 +339,9 @@ class GateRun {
         await Promise.allSettled([...this.#preparing.values(), ...this.#pending])
     }
 
-    /** Every step with its end: a preparation nothing asked for was not needed. */
+    /** Waits for the typechecks: one that threw throws here. */
     async finish(): Promise<void> {
         await Promise.all(this.#pending)
-        this.#steps.forEach((step, index) => { this.outcomes[index] ??= { ...step, ok: "reused" } })
     }
 }
 
@@ -463,21 +362,16 @@ const checkFolders = (step: GateStep, plan: Pick<Affected, "packages" | "cliBuil
 /**
  * Runs the steps in order. A red install or build of a folder skips every later step in that folder and in each package whose build order needs it,
  * since they would only repeat its failure; every other step still runs, so one gate names every red folder at once. A red light gate skips every
- * step after the light gates: the landing is refused already, and it is refused in seconds; with `everyStep` (the run that proves the records)
- * the rest runs all the same. With a `cache` a step a green record proves for the tree reports `reused` and runs nothing, a test step runs the
- * spec files that read something that changed, and a folder is installed and built when a step that runs needs it, or when only its built files
- * can say whether a record still holds.
+ * step after the light gates: the landing is refused already, and it is refused in seconds.
  */
-export const runHarnessGate = (root: string, plan: Affected, scriptsOf: (dir: string) => Readonly<Record<string, string>>, light: readonly LightGate[], run: StepRunner = runStep, say: (line: string) => void = () => undefined, cache?: GateCache, planned: (steps: readonly PlannedStep[]) => void = () => undefined, everyStep = false, closing: readonly LightGate[] = []): Promise<HarnessGate> =>
-    runGateSteps(root, plan, harnessGateSteps(plan, scriptsOf, light, closing), scriptsOf, run, say, cache, planned, everyStep, closing)
+export const runHarnessGate = (root: string, plan: Affected, scriptsOf: (dir: string) => Readonly<Record<string, string>>, light: readonly LightGate[], run: StepRunner = runStep, say: (line: string) => void = () => undefined, planned: (steps: readonly PlannedStep[]) => void = () => undefined, closing: readonly LightGate[] = []): Promise<HarnessGate> =>
+    runGateSteps(root, plan, harnessGateSteps(plan, scriptsOf, light, closing), scriptsOf, run, say, planned, closing)
 
 /** Runs the steps given, as `runHarnessGate` runs all of them: the whole gate, or the part of it one job of CI takes (`check job`). */
-export const runGateSteps = async (root: string, plan: Affected, steps: readonly GateStep[], scriptsOf: (dir: string) => Readonly<Record<string, string>>, run: StepRunner = runStep, say: (line: string) => void = () => undefined, cache?: GateCache, planned: (steps: readonly PlannedStep[]) => void = () => undefined, everyStep = false, closing: readonly LightGate[] = []): Promise<HarnessGate> => {
-    // The gate's log names what is to run before the first of it starts: a proven step, and the preparation only such steps need, are not in it.
-    const proven = steps.map((step) => cache !== undefined && recordOf(step) !== undefined && cache.answer(step).state === "stands")
-    const needed = neededFolders(steps, proven, plan)
-    planned(steps.filter((step, index) => (isPreparation(step) ? needed.has(step.dir) : proven[index] !== true)).map(plannedStep))
-    const gate = new GateRun(root, plan, steps, scriptsOf, run, say, cache)
+export const runGateSteps = async (root: string, plan: Affected, steps: readonly GateStep[], scriptsOf: (dir: string) => Readonly<Record<string, string>>, run: StepRunner = runStep, say: (line: string) => void = () => undefined, planned: (steps: readonly PlannedStep[]) => void = () => undefined, closing: readonly LightGate[] = []): Promise<HarnessGate> => {
+    // The gate's log names what is to run before the first of it starts.
+    planned(steps.map(plannedStep))
+    const gate = new GateRun(root, plan, steps, scriptsOf, run, say)
     let refusedEarly = false
     try {
         await inOrder(batchesOf(steps), async (batch) => {
@@ -494,7 +388,7 @@ export const runGateSteps = async (root: string, plan: Affected, steps: readonly
                 return
             }
             await gate.runStep(index, step)
-            if (!everyStep && step.kind === "check" && gate.outcomes[index]?.ok === false) refusedEarly = true
+            if (step.kind === "check" && gate.outcomes[index]?.ok === false) refusedEarly = true
         })
     } finally {
         await gate.settle()
@@ -502,132 +396,4 @@ export const runGateSteps = async (root: string, plan: Affected, steps: readonly
     await gate.finish()
     const findings = gate.failures.filter((each): each is GateFinding => each !== undefined)
     return { head: plan.head, summary: plan.summary, steps: gate.outcomes, findings, verdict: findings.length === 0 ? "green" : "red" }
-}
-
-/** What a step read that nothing watches: the check of the built declarations, which runs in the gate itself and reads all a build wrote to `dist`, and `check esm-dist` (built-packages.ts). */
-const declaredReads = (inputs: readonly string[]): ReadonlyMap<string, OwnerReads> => new Map([["", { inputs: new Set(inputs), unnamed: [] }]])
-
-/**
- * Why a test step that ended green gave no verdict: node ends green too when no file matches. Undefined for a step of one verdict, and for one nobody watched. A part of the
- * files (`isPart`) is judged by those that ran: what the others are is its command's to say, and each of them has no verdict. Pure.
- */
-const unjudged = (asked: AskedStep, specs: readonly string[] | undefined, reads: ReadonlyMap<string, OwnerReads>, isPart: boolean): string | undefined => {
-    if (asked.specs === undefined || asked.specs === "built" || reads.size === 0) return undefined
-    if (asked.specs.length === 0) return "not judged: no spec file matches the pattern of its test script"
-    const wanted = specs ?? asked.specs
-    if (isPart) return wanted.some((spec) => reads.has(spec)) ? undefined : "not judged: no spec file of this part ran"
-    const silent = wanted.filter((spec) => !reads.has(spec))
-    return silent.length === 0 ? undefined : `not judged: ${silent.join(", ")} did not run`
-}
-
-/** Records of another place than the work tree, which whoever hands them in has judged: what the green ci run of this very commit wrote (judged-run.ts), or, in a job of CI, those of the trusted base. */
-export interface GivenRecords {
-    /** Record files by repository path. */
-    readonly files: ReadonlyMap<string, string>
-    readonly from: string
-}
-
-/**
- * Opens the harness check cache for a gate over `root` (contexts/work/lane.md): the committed records, each checked (an edited or malformed record is a
- * HARNESS_CHECK_CACHE_FORGED finding and is never reused). A gate trusts the work tree's records, as an app's host run does; the `release` gate, whose
- * verdict goes to npm, trusts them while the nightly verify (`cache-verify.yml`) is green or has not run, and, when it is red only because
- * steps did not verify, all but those steps and their dependents (`trustOf`); `--fresh` trusts none. Every cached step that ran green writes its record, and a step that ran red while a committed record says it is green is a
- * FORGED finding, its record removed. Built files are taken from and put in the store of this machine only when the records are trusted and neither
- * `--fresh` nor `--release` asks for a verdict: such a run builds for real. `given` are records from elsewhere, checked for an edit like the others and believed beside them, but by an install that is another tree's; `isPart` says that the
- * test step takes a part of the spec files.
- */
-export const openGateCache = async (root: string, plan: Pick<Affected, "graph">, release: boolean, fresh: boolean, head: string, scriptsOf: (dir: string) => Readonly<Record<string, string>>, runs: () => Promise<VerifyRun[] | undefined> = () => listVerifyRuns(root), verdict: (run: VerifyRun) => Promise<string | undefined> = (run) => readRunVerdict(root, run), given?: GivenRecords, isPart = false): Promise<GateCache> => {
-    const p = await loadPrimitives()
-    const book = bookOf(readTreeFiles(root), p)
-    const brought = bookOf(given?.files ?? new Map(), p)
-    const everything = (reason: string): Trust => ({ trusted: true, reason, distrusted: () => false })
-    const foreign = foreignInstall(root, plan.graph.map((node) => node.dir))
-    const trust: Trust = foreign !== undefined ? { trusted: false, reason: `${foreign}: this install is another tree's, so no record is read or written and every step runs`, distrusted: () => true } : fresh ? { trusted: false, reason: "--fresh: every step runs", distrusted: () => true } : release ? await trustOf(await runs(), head, verdict) : everything("the work tree's records")
-    // What the gate may rest on; and what the records claim, to hold it against a step that runs red.
-    const believed = (each: Book): Book => ({ ...each, records: new Map([...each.records].map(([key, records]) => [key, records.filter((record) => trust.trusted && !trust.distrusted(record.path, record.step))])) })
-    const trusted = joined(believed(book), foreign === undefined ? brought : believed(brought))
-    const [judge, claims] = await openJudges(root, plan.graph, [trusted, joined(book, brought)], true)
-    if (judge === undefined || claims === undefined) throw new Error("a book without a judge")
-    const stored = trust.trusted && !fresh && !release
-    const storeKey = (dir: string): string | undefined => {
-        const read = judge.buildOf(dir)
-        return read === undefined ? undefined : buildKey(dir, read)
-    }
-    const before = new Map<string, Before>()
-    const onDisk = new Set<string>()
-    let loads: readonly string[] | undefined
-    const asked = (step: GateStep, by: Judge): AskedStep | undefined => {
-        const kept = recordOf(step)
-        if (kept === undefined) return undefined
-        if (kept === LOADS) return { ...LOADS, declared: (loads ??= loadReads(root, by.tree)) }
-        const scripts = scriptsOf(step.dir)
-        const specs = step.kind === "test" ? specsOf(step.dir, scripts, by.tree) : undefined
-        return { ...kept, specs: specs === "built" && onDisk.has(step.dir) ? builtSpecs(root, step.dir, scripts) : specs }
-    }
-    const green = new Map<string, HarnessRecord>()
-    const red: StepRef[] = []
-    const reused = new Map<string, AskedStep>()
-    const contradicted: GateFinding[] = []
-    /** What ran green, and the one record of each step that stands: a build that ran again and wrote the same files has a new record, and what rests on it names that one now. */
-    const kept = async (): Promise<readonly HarnessRecord[]> => {
-        const now = await openTree(root, plan.graph)
-        return [...green.values(), ...[...reused.values()].map((ask) => judge.renewed(ask))].filter((record) => readsHold(record, judge.tree, now))
-    }
-    return {
-        line: given === undefined ? trust.reason : `${trust.reason}; beside them the records of ${given.from}`,
-        forged: [...book.forged, ...brought.forged.map((finding) => ({ ...finding, message: `${finding.message} (${given?.from ?? ""})` }))],
-        answer: (step) => {
-            const ask = asked(step, judge)
-            if (ask === undefined) return RUN_ALL
-            const answer = judge.answer(ask)
-            if (answer.state === "stands") reused.set(`${ask.step} ${ask.dir}`, ask)
-            return answer
-        },
-        restored: async (step) => {
-            if (!stored) return false
-            const key = storeKey(step.dir)
-            if (key !== undefined && (await restore(root, step.dir, key))) return true
-            before.set(step.dir, await lookBefore(root, step.dir))
-            return false
-        },
-        keep: async (step) => {
-            const record = green.get(`${CACHED_STEPS.build} ${step.dir}`)
-            const seen = before.get(step.dir)
-            const key = record !== undefined ? storeKey(step.dir) : undefined
-            // A source edited since the gate opened may be in the built files and is not in the key: nothing is stored then.
-            if (seen === undefined || key === undefined || record === undefined || !readsHold(record, judge.tree, await openTree(root, plan.graph))) return undefined
-            return keep(root, step.dir, key, seen)
-        },
-        built: (dir) => {
-            onDisk.add(dir)
-            judge.built(dir)
-            claims.built(dir)
-        },
-        ran: (step, ok, notes, specs) => {
-            const ask = asked(step, judge)
-            if (ask === undefined) return undefined
-            const name = `${ask.step} ${ask.dir}`
-            reused.delete(name)
-            if (ok) {
-                const reads = ask.declared !== undefined ? declaredReads(ask.declared) : step.kind === "declarations" ? declaredReads([`Ot ${step.dir}/dist`]) : ownerReads(notes, { root, tree: judge.tree, dir: step.dir })
-                const silent = unjudged(ask, specs, reads, isPart)
-                if (silent !== undefined) return silent
-                const record = judge.record(ask, reads)
-                if (record === undefined) return undefined
-                judge.take(record)
-                green.set(name, record)
-                return undefined
-            }
-            if (claims.answer(ask).state !== "stands") return undefined
-            red.push({ dir: ask.dir, step: ask.step })
-            contradicted.push({ level: "error", code: FORGED, path: step.dir, message: `the committed record of ${step.dir} ${ask.step} says green for all this step reads, and the step ran red: the record was forged or the step is not deterministic` })
-            return undefined
-        },
-        kept,
-        record: async () => {
-            if (foreign !== undefined) return { files: [], contradicted }
-            const missing = (await kept()).filter((record) => [...green.values()].includes(record) || !isIn(book, record))
-            return { files: await writeRecords(root, missing, red, plan.graph), contradicted }
-        },
-    }
 }

@@ -50,7 +50,7 @@ test('a dev profile lowers lint and sonar; the default branch and every safety g
   const trunk = readBranchProfiles(doc({ ci: { github: { repository: 'o/r', defaultBranch: 'dev' } }, branches: { dev: { gates: { lint: 'report' } } } }), POLICY);
   assert.equal(trunk.defaultBranch, 'dev');
   assert.match(trunk.problems[0]?.message ?? '', /dev is the default branch/u, 'the declared default branch is never lowered either');
-  for (const gate of ['hfs', 'types', 'wiring', 'secrets', 'format', 'test']) {
+  for (const gate of ['hfs', 'types', 'oxlint', 'wiring', 'secrets', 'format', 'test']) {
     for (const mode of ['report', 'off']) {
       const unsafe = readBranchProfiles(doc({ branches: { dev: { gates: { lint: 'report', [gate]: mode } } } }), POLICY);
       assert.deepEqual(unsafe.profiles, {}, `${gate}: ${mode} refuses the whole profile`);
@@ -169,7 +169,7 @@ test('on a ui/* branch the pattern profile applies: lint and sonar report, the s
   const profile = activeProfile(app.root, {});
   assert.deepEqual([profile.branch, profile.profile], ['ui/3', 'ui/*']);
   assert.deepEqual({ lint: profile.modes.lint, sonar: profile.modes.sonar, codecov: profile.modes.codecov }, { lint: 'report', sonar: 'report', codecov: 'blocking' });
-  for (const family of ['hfs', 'types', 'wiring', 'secrets', 'format', 'test']) assert.equal(familyModes(profile)[family], 'blocking', `${family} blocks on ui/3`);
+  for (const family of ['hfs', 'types', 'oxlint', 'wiring', 'secrets', 'format', 'test']) assert.equal(familyModes(profile)[family], 'blocking', `${family} blocks on ui/3`);
   assert.match(profileNotices(profile)[0] ?? '', /^lint: report, its findings are listed but never count on branch ui\/3 \(branch profile ui\/\* \(a pattern covering ui\/3\) of/u);
   assert.equal(activeProfile(app.root, { GITHUB_REF: 'refs/heads/ui/7' }).profile, 'ui/*', 'a push to a covered branch');
   assert.equal(activeProfile(app.root, { GITHUB_BASE_REF: 'dev', GITHUB_HEAD_REF: 'ui/7' }).profile, 'ui/*', 'a pull request from it into dev');
@@ -193,7 +193,7 @@ test('the profile is chosen from the branch the run judges: the checkout, a push
   assert.deepEqual({ lint: profile.modes.lint, sonar: profile.modes.sonar, codecov: profile.modes.codecov }, { lint: 'report', sonar: 'report', codecov: 'blocking' });
   const modes = familyModes(profile);
   assert.equal(modes['sonar'], 'blocking', 'the one sonar family runs as the stricter of sonar and codecov');
-  for (const family of ['hfs', 'types', 'wiring', 'secrets', 'format', 'test']) assert.equal(modes[family], 'blocking', `${family} blocks on dev`);
+  for (const family of ['hfs', 'types', 'oxlint', 'wiring', 'secrets', 'format', 'test']) assert.equal(modes[family], 'blocking', `${family} blocks on dev`);
   const refused = scratchApp(t, 'dev', 'branches:\n  dev:\n    gates:\n      lint: report\n      types: report\n');
   assert.equal(activeProfile(refused.root, {}).profile, null, 'a refused declaration lowers nothing');
 });

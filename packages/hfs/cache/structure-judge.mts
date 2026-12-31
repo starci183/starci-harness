@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
 import { completedNode, runHeavyNode } from '../runtime/scripts/api/node/run-node.mjs';
-import { HFS_FOLDER, SECRETS_FOLDER, hasStableDeclaration, judgeStructure, rulesJudge, type JudgeInput, type PassResult, type StructureAnalyses } from './hfs-family.mjs';
+import { HFS_FOLDER, hasStableDeclaration, judgeStructure, rulesJudge, type JudgeInput, type PassResult, type StructureAnalyses } from './hfs-family.mjs';
 import { hashFile } from './hash.mjs';
 import { silentProgress } from './progress.mjs';
 import { RecordSet } from './records.mjs';
@@ -31,7 +31,6 @@ export interface StructureJob {
   /** The indexed files and the hash each had when the run began, null for one the work tree does not hold. */
   readonly index: readonly (readonly [string, string | null])[];
   readonly decisions: { readonly hfs: FamilyDecision; readonly secrets: FamilyDecision };
-  readonly secretRecords: readonly CacheRecord[];
 }
 
 /** What the judge came to, and what it asked its session to keep. */
@@ -53,7 +52,7 @@ export async function judgeJob(job: StructureJob): Promise<Judged> {
     index: { paths: job.index.map(([file]) => file), hashOf },
     progress: silentProgress,
     decide: (family) => { if (family !== 'hfs' && family !== 'secrets') throw new Error(`the structure judge does not decide for ${family}`); return job.decisions[family]; },
-    records: (folder) => { const held = replaced.get(folder) ?? ({ [HFS_FOLDER]: job.analyses.records, [SECRETS_FOLDER]: job.secretRecords })[folder]; if (held === undefined) throw new Error(`the structure judge does not read ${folder}`); return held; },
+    records: (folder) => { const held = replaced.get(folder) ?? ({ [HFS_FOLDER]: job.analyses.records })[folder]; if (held === undefined) throw new Error(`the structure judge does not read ${folder}`); return held; },
     replace: (folder, records) => void replaced.set(folder, records),
     unchanged: (paths, captured) => paths.every((file) => { const now = hashFile(path.join(job.root, file)); const taken = captured?.[file]; return taken === undefined ? now === hashOf(file) : (now ?? 'absent') === taken; }),
     report: (report) => void reports.push(report),
@@ -81,7 +80,7 @@ export async function judgeStructureApart(session: CheckSession, input: Omit<Jud
       answer, root: session.root, input: { repoRoot, harness, presets, hfs, secrets, unmade }, nativeLint: nativeLint === undefined ? null : [...nativeLint].map(([side, rules]) => [side, [...rules]] as const),
       rules: { judge: rules.judge, fileJudges: rules.fileJudges === undefined ? null : [...rules.fileJudges] },
       analyses: { ...analyses, records: analyses.records.toArray(), keys: [...analyses.keys], sides: [...analyses.sides], answers: analyses.answers.entries },
-      index: session.index.paths.map((one) => [one, session.index.hashOf(one) ?? null] as const), decisions: { hfs: session.decide('hfs'), secrets: session.decide('secrets') }, secretRecords: secrets ? session.records(SECRETS_FOLDER) : [],
+      index: session.index.paths.map((one) => [one, session.index.hashOf(one) ?? null] as const), decisions: { hfs: session.decide('hfs'), secrets: session.decide('secrets') },
     } satisfies StructureJob));
     const label = 'app check hfs rules';
     const ran = completedNode(await runHeavyNode(input.execute, { kind: 'tsc', cacheMode: 'no-cache', label, args: [WORKER, file], cwd: repoRoot, maxBuffer: 64 * 1024 * 1024 }), label);

@@ -11,7 +11,7 @@ builds nothing), which then copies the runtime's `infra/`,
 `@starci` packages its lockfile installs, so `check pins` (`shared/check/cli-pins.ts`, a CI gate) and `release publish`
 refuse a CLI whose requirement or locked copy of one differs from its pin in `cli/data/pins.yaml` (`CLI_PIN_SKEW`). `check publish-shape` (`shared/release/publish-shape.ts`, a CI and gate check) refuses a publishable package whose `dependencies`/`peerDependencies` hold a `file:`/`link:`/`workspace:` specifier or a private sibling (`RELEASE_PUBLISH_SHAPE`), and `release publish` refuses a run that leaves out a sibling it requires that npm does not serve yet (`RELEASE_SIBLING_NOT_IN_TRAIN`).
 
-`check esm-dist` (`command/check/esm-dist.ts`, a light gate of `check --release`, which builds every package first) loads each back-end `@starci` package from its built `dist` through a jest run under `@starci/jest-preset` (RELEASE_ESM_DIST): the proof that a package a back end imports is transformable, which a manifest alone cannot give.
+`check esm-dist` (`command/check/esm-dist.ts`, the closing gate of `starci check`, which builds every package first) loads each back-end `@starci` package from its built `dist` through a jest run under `@starci/jest-preset` (RELEASE_ESM_DIST): the proof that a package a back end imports is transformable, which a manifest alone cannot give.
 
 **Which CLI judges an app.** `starci app ...` runs the `@starci/hfs` of the CLI that carries it, so the templates, rules and pins it writes and demands
 are that CLI's version's. An app pins its CLI (`starci-harness` in its `package.json`), and its hooks run that copy (`npx --no-install starci`, `node node_modules/starci-harness/dist/main.js`);
@@ -384,18 +384,18 @@ commit on the remote main or the one cli-follow commit directly above its tip (`
 commit whose CLI version npm serves (`isDoneFollow`).
 
 One run judges a commit for main (`shared/release/judged-run.ts`): the dispatched `ci` of dev, planned with `release affected --every`. Its jobs call
-`check job <node>` (`command/check/job.ts`), the part of the harness gate one job takes: the gate's own steps and recorder over one package, the CLI, or `packages`
-for `check esm-dist`, with the spec files or a part of them; a green job writes the records of its node, and of the builds it stood on, to `--records`, and believes none of the commit it
-judges. `check --release --ci-run <id>` refuses a run that is not green, finished, dispatched, of this repository's dev, of HEAD and whole (`CI_RUN_SHA_MISMATCH`,
-`CI_RUN_WORKFLOW`, `CI_NOT_GREEN`, `CI_RUN_UNREADABLE`) and a work tree that differs from HEAD (`HARNESS_GATE_NOT_CLEAN`); then it leaves out the light gates, which were jobs of that run, and runs each
-step neither a committed record nor one of the run proves. `release affected --judged` is main's side: when such a run judged HEAD, or the commit below it and only
-`.cache/check` records lie between, it plans no job and names the run, whose jobs and tarballs publish.yml goes by; else it says why and plans every job.
+`check job <node>` (`command/check/job.ts`), the part of the harness gate one job takes: the gate's own steps over one package, the CLI, or `packages`
+for `check esm-dist`, with the spec files or a part of them. Nothing an earlier run judged is believed: every step the plan names runs. `release affected --judged` is main's
+side: when such a run judged HEAD, or the commit below it and HEAD changes no file, it plans no job and names the run, whose jobs and tarballs publish.yml goes by; else it
+says why and plans every job.
 
 `release promote` (`command/release/promote.ts`) is the harness's train, run by `.github/workflows/promote.yml` after a green dispatched `ci` of dev
 (`gh workflow run ci.yml --ref dev`; a push of dev starts no CI) in a checkout of that run's commit (`--sha`): a dev that moved past it releases nothing (`moved`); a main dev lacks is brought back first through
-`backMergeSettled` (`back-merged`); a dev holding nothing main lacks beyond `.cache` records releases nothing (`even`); else `check --release --ci-run <id>` on HEAD, `<id>` being that run
-(red refuses `RELEASE_PROMOTE_RED` and pushes nothing), the records it wrote committed as `check: release record for <sha>`, and `pushJudged`
-(`command/release/push.ts`, the push gate) pushes HEAD to main, never forced. HEAD must be dev's tip (`RELEASE_PROMOTE_NOT_AT_DEV`).
+`backMergeSettled` (`back-merged`); a dev holding nothing main lacks releases nothing (`even`); else the run `--ci-run <id>` names must be green, finished, dispatched, of this repository's dev, of HEAD and whole
+(`CI_RUN_SHA_MISMATCH`, `CI_RUN_WORKFLOW`, `CI_NOT_GREEN`, `CI_RUN_UNREADABLE`) and the work tree must be HEAD (`HARNESS_GATE_NOT_CLEAN`), then nothing is judged
+again; without `--ci-run`, `starci check` runs on HEAD. Red refuses `RELEASE_PROMOTE_RED` and pushes nothing. A full check that was owed is settled by an empty commit
+`check: full check settled for <sha>`, and `pushJudged` (`command/release/push.ts`, the push gate) pushes HEAD to main, never forced. HEAD must be dev's tip
+(`RELEASE_PROMOTE_NOT_AT_DEV`).
 Dry until `--execute`. `release back-merge` tries a push dev refused because it moved meanwhile again, `BACK_MERGE_TRIES` times (`backMergeSettled`), and
 publish.yml's back-merge job runs it after every publish run of main that was not cancelled.
 

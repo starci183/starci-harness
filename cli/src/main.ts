@@ -8,10 +8,8 @@ import { connectHeavy, heavyRules, lookAtHost } from "./shared/heavy/host.js"
 import type { Kind } from "./shared/heavy/types.js"
 import { readHeavyRules } from "./shared/config/runtime-config.js"
 import { assertNotRemoving } from "./shared/worktree/remove-lock.js"
-import { workerReady } from "./shared/hfs/check-daemon.js"
-import { fileEngine, prepareAppCheck } from "./shared/hfs/hfs.js"
+import { prepareAppCheck } from "./shared/hfs/hfs.js"
 import { resolve } from "node:path"
-import { setTimeout as delay } from "node:timers/promises"
 import { CommanderError } from "commander"
 import type { Command } from "commander"
 import type { verbsFor } from "./registry.js"
@@ -34,10 +32,6 @@ const coordinatorLabel = (key: string, args: readonly string[]): string => {
     const hook = key === "app check" ? ["--profile", "--staged", "--ratchet", "--build-tree", "--compute-diff", "--save-baseline", "--cache-status"].find((flag) => args.includes(flag)) : undefined
     return hook === undefined ? key : `${key} ${hook}`
 }
-
-/** How long a file check waits for its worker's reading of the host before it starts to read the host itself. */
-const PING_MS = 150
-
 /** Whether an `app check` judges the editable tree of a developer: only that one writes learned budgets into the app's own declarations. */
 const editableCheck = (args: readonly string[]): boolean => !args.some((arg, i) => ["--staged", "--release", "--push-refs", "--explain", "--dry-run"].includes(arg.split("=")[0] ?? "") || (arg === "--env" && args[i + 1] !== "local") || (arg.startsWith("--env=") && arg !== "--env=local"))
 
@@ -56,7 +50,7 @@ const connectHeavyWork = (silent: boolean): void => {
 }
 
 /** Runs one verb with its flag values: builds its context, calls the handler, prints the envelope and sets the exit code. */
-const run = async ({ verb, options, flags }: CommandLine, verbs: readonly AnyVerb[], engine?: "lint" | "hfs", registry?: () => Promise<typeof verbsFor>): Promise<void> => {
+const run = async ({ verb, options, flags }: CommandLine, verbs: readonly AnyVerb[], registry?: () => Promise<typeof verbsFor>): Promise<void> => {
     const mode = modeOf(options)
     try {
         // Only the verb the caller typed is checked; what it runs inside is part of that verb.
@@ -72,15 +66,13 @@ const run = async ({ verb, options, flags }: CommandLine, verbs: readonly AnyVer
         const profile = process.argv.includes("--help") || process.argv.includes("-h") ? undefined : profileOf(verb)
         const key = verb.path.join(" ")
         const label = coordinatorLabel(key, process.argv)
-        const ready = engine ? workerReady(cwd, engine) : undefined
         const diagnostic = profile === "check" && label === "app check --files"
-        // Admission reads the host: the reading a warm worker sends with its answer, else one of this process, started here
-        // while hooks and the memory plan are prepared. The governor still awaits or refreshes it.
-        if (diagnostic) void Promise.race([ready, delay(PING_MS, false, { ref: false })]).then(lookAtHost).catch(() => undefined)
+        // Admission reads the host: the reading is started here, while hooks and the memory plan are prepared. The governor still awaits or refreshes it.
+        if (diagnostic) void lookAtHost().catch(() => undefined)
         const primed = diagnostic ? primeCheckout(cwd).catch(() => undefined) : undefined
         const reminder = HOOKS_REMINDED.has(key) ? await hooksReminder(cwd) : undefined
         if (reminder !== undefined) process.stderr.write(`${reminder}\n`)
-        const check = profile === "check" && key === "app check" && label !== "app check --profile" ? prepareAppCheck(cwd, process.argv, (text) => { if (mode === "human") process.stdout.write(text) }, await ready) : undefined
+        const check = profile === "check" && key === "app check" && label !== "app check --profile" ? prepareAppCheck(cwd, process.argv, (text) => { if (mode === "human") process.stdout.write(text) }) : undefined
         if (check && "exitCode" in check) {
             process.exitCode = check.exitCode
             return
@@ -121,11 +113,10 @@ const main = async (): Promise<void> => {
     if (rest[0] === "app" && rest[1] === "check") {
         const { localInputOf } = await import("./command/app/check-run.js")
         if (localInputOf(rest.slice(2)) !== undefined) {
-            const engine = fileEngine(rest.slice(2))
             const { appCheckVerb } = await import("./command/app/check.js")
             const only: AnyVerb[] = [{ ...appCheckVerb, run: context => appCheckVerb.run(context, { args: rest.slice(2) }) }]
             const file = forwardedOf(argv, only)
-            if (file) return run({ verb: file.verb, options: file.options, flags: { args: file.args } }, only, engine, async () => (await import("./registry.js")).verbsFor)
+            if (file) return run({ verb: file.verb, options: file.options, flags: { args: file.args } }, only, async () => (await import("./registry.js")).verbsFor)
         }
     }
     const { program, verbs } = buildProgram(argv, (await import("./registry.js")).verbsFor)

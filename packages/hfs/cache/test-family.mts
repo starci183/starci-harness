@@ -1,6 +1,7 @@
 // test-family.mts - the `--test` family of the app check cache (contexts/work/lane.md). Each unit spec has a closure key: the sha256 of
 // the spec, every module Jest's own resolver reaches from it (with the project's moduleNameMapper, jest.mock targets and setup files), its snapshot file and its
-// project's configuration, and its record adds what the spec's run loaded (the preset's runtime records it): each installed package by its lockfile digest and
+// project's configuration. An import of a barrel leads to the files that define the names, as it does when the preset runs the spec (its straight imports), and the key
+// holds where such imports lead, not the barrels. Its record adds what the spec's run loaded (the preset's runtime records it): each installed package by its lockfile digest and
 // each app file outside the closure by its hash (package-closure.mts). A warm run runs only the specs whose key changed and keeps the records of the rest, so a
 // package bump re-runs the specs that loaded the package and no other. The coverage of each spec is stored per source as covered or not covered items (never hit
 // counts), a failed spec stores nothing, and the per-file threshold is judged on the merged total of every record, never on the partial run Jest itself saw. Each
@@ -17,7 +18,7 @@ import { canonicalJson, recordLine, sortRecords, toLazyRecord, unstampedLine } f
 import { checkedKey, indexToolReads, installOf, readsContext, readsJson, readsOfPaths, sessionReadsContext, type ToolReads } from './package-closure.mjs';
 import { localRecordsOf, replaceLocalRecords } from './records.mjs';
 import type { CacheRecord, CheckSession, FamilyReport, JsonValue } from './types.mjs';
-import { typescriptFrom } from './build-info.mjs';
+import { typescriptFrom } from './app-typescript.mjs';
 import { lockEntries, lockPackageName, packageDigests, platformOwners } from './fingerprint.mjs';
 import { withPackedFiles, contentDigestOf } from './package-content.mjs';
 import { judgeDigest } from './judge-digest.mjs';
@@ -66,6 +67,10 @@ export interface JestEnvironment {
   readonly specs: readonly string[];
   /** Every local module the spec loads, transitively, the setup files of the project included. Never a path under `node_modules`. */
   closureOf(spec: string): readonly string[];
+  /** The digest of where the straight imports of the spec and its closure lead, from what was read of the files since the last `reread`. */
+  importsOf?(spec: string): string;
+  /** The files may have changed: `importsOf` reads them again. */
+  reread?(): void;
   /** The digest of the unit project's configuration, free of host paths. */
   readonly configHash: string;
   readonly configUnchanged?: () => boolean;
@@ -127,10 +132,10 @@ export function snapshotOf(spec: string): string {
 
 /**
  * The closure key of a spec: the spec, each module of its closure and its snapshot by content hash (`absent` for one the work tree lacks, so a deleted dependency
- * changes the key), and the project configuration. The same files give the same key on every host.
+ * changes the key), where their straight imports lead, and the project configuration. The same files give the same key on every host.
  */
-export function specKey({ spec, closure, configHash, hashOf }: { spec: string; closure: readonly string[]; configHash: string; hashOf: (file: string) => string | undefined }): string {
-  const parts: Record<string, string> = { '#config': configHash };
+export function specKey({ spec, closure, configHash, imports = '', hashOf }: { spec: string; closure: readonly string[]; configHash: string; imports?: string | undefined; hashOf: (file: string) => string | undefined }): string {
+  const parts: Record<string, string> = { '#config': configHash, '#imports': imports };
   for (const file of [spec, snapshotOf(spec), ...closure]) parts[file] = hashOf(file) ?? 'absent';
   return combineHashes(parts);
 }
@@ -149,11 +154,14 @@ export function sourcesOf(record: CacheRecord): Record<string, SourceItems> {
   return out;
 }
 
-function recordOf(spec: string, key: string, sources: Readonly<Record<string, SourceItems>>, side: string, reads: ToolReads, probes: Record<string, 'dir' | 'none'>): CacheRecord {
+/** The specs of a set of records that passed only in an environment of their own (`!alone:<n>` of the preset's runtime): a library keeps what an earlier spec did. */
+const isAlone = (record: CacheRecord): boolean => typeof record.data === 'object' && record.data !== null && 'alone' in record.data;
+
+function recordOf(spec: string, key: string, sources: Readonly<Record<string, SourceItems>>, side: string, reads: ToolReads, probes: Record<string, 'dir' | 'none'>, alone: boolean): CacheRecord {
   const prefixed: Record<string, SourceItems> = {};
   // A source is relative to the Jest root; a root package's (`../packages/<name>/...`) is outside it, so the joined path is normalised to the app root.
   for (const [source, items] of Object.entries(sources)) prefixed[side === '' || side === '.' ? source : path.posix.normalize(`${side}/${source}`)] = items;
-  return { path: spec, step: SPEC_STEP, hash: key, findings: [], data: { reads: readsJson(reads), probes, sources: prefixed as unknown as JsonValue } };
+  return { path: spec, step: SPEC_STEP, hash: key, findings: [], data: { ...(alone ? { alone } : {}), reads: readsJson(reads), probes, sources: prefixed as unknown as JsonValue } };
 }
 
 /**
@@ -265,7 +273,7 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
   const hashOf = (file: string): string | undefined => session.index.hashOf(file) ?? fromDisk(file);
   const kindAt = once((file) => kindOf(path.join(session.root, file)));
   const context = withPackedFiles(session.root, sessionReadsContext(session)), owners = platformOwners(lockEntries(session.root));
-  const keys = new Map(jest.specs.map((spec) => [spec, specKey({ spec, closure: jest.closureOf(spec), configHash: jest.configHash, hashOf })]));
+  const keys = new Map(jest.specs.map((spec) => [spec, specKey({ spec, closure: jest.closureOf(spec), configHash: jest.configHash, imports: jest.importsOf?.(spec), hashOf })]));
   const stored = indexToolReads(session.records(TEST_FOLDER), SPEC_STEP);
   /** The reads of each spec's record: a kept record's from its data (parsed once), a fresh one's from its run. */
   const readsBySpec = new Map<string, ToolReads>();
@@ -320,7 +328,7 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
             if (reads === null) outcomes.set(spec, null);
             else {
               // Held as its line from here on (memory plan, streaming): a full run of a large app holds every spec's coverage until the cache is written.
-              const record = toLazyRecord(recordOf(spec, hash ?? local, file.sources, side, reads, probesOf(session.root, reads.files)));
+              const record = toLazyRecord(recordOf(spec, hash ?? local, file.sources, side, reads, probesOf(session.root, reads.files), file.loaded?.some((entry) => entry.startsWith('!alone:')) === true));
               readsBySpec.set(spec, reads);
               outcomes.set(spec, record);
               if (named === null) {
@@ -370,8 +378,9 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
   const nowOnDisk = once((file) => hashFile(path.join(session.root, file)));
   const onDisk = withPackedFiles(session.root, readsContext(session.root, nowOnDisk));
   const configStable = jest.configUnchanged?.() !== false;
+  if (toRun.length > 0) jest.reread?.();
   const records = [...kept, ...fresh].filter((record) => {
-    const local = specKey({ spec: record.path, closure: jest.closureOf(record.path), configHash: jest.configHash, hashOf: nowOnDisk });
+    const local = specKey({ spec: record.path, closure: jest.closureOf(record.path), configHash: jest.configHash, imports: jest.importsOf?.(record.path), hashOf: nowOnDisk });
     const reads = readsBySpec.get(record.path);
     if (configStable && local === keys.get(record.path) && reads !== undefined && (unkept.has(record.path) || checkedKey(local, reads, onDisk) === record.hash)) return true;
     failed.push(record.path);
@@ -394,10 +403,15 @@ export async function runTestFamily(options: TestFamilyOptions): Promise<TestFam
     if (failed.length === 0 && died === undefined) threshold = judge(lcov);
   }
   const thresholdFindings = threshold?.findings.length ?? 0;
+  const alone = records.filter(isAlone).map((record) => record.path);
+  const notes = [
+    ...(unkept.size === 0 ? [] : [`${String(unkept.size)} ${unkept.size === 1 ? 'spec leaves' : 'specs leave'} no record: ${[...reasons.keys()].sort().map((kind) => `${kind}: ${String(reasons.get(kind))}`).join(', ')}`]),
+    ...(alone.length === 0 ? [] : [`${String(alone.length)} ${alone.length === 1 ? 'spec passes' : 'specs pass'} only in an environment of ${alone.length === 1 ? 'its' : 'their'} own, a library keeps what an earlier spec did: ${alone.sort().join(', ')}`]),
+  ];
   const report: FamilyReport = {
     family: 'test',
     mode: decision.mode,
-    reason: unkept.size === 0 ? decision.reason : `${decision.reason} (${String(unkept.size)} ${unkept.size === 1 ? 'spec leaves' : 'specs leave'} no record: ${[...reasons.keys()].sort().map((kind) => `${kind}: ${String(reasons.get(kind))}`).join(', ')})`,
+    reason: notes.length === 0 ? decision.reason : `${decision.reason} (${notes.join('; ')})`,
     checked: toRun.length,
     reused: reused.length,
     newFindings: failed.length + (died === undefined ? 0 : 1) + thresholdFindings,
@@ -423,6 +437,9 @@ interface JestContextLike {
   readonly resolver: unknown;
 }
 interface RuntimeLike { createContext(config: ProjectConfigLike, options: Record<string, unknown>): Promise<JestContextLike> }
+/** What `straightImportsOf` of the preset answers for a file: its straight imports as written, the files these load and the ones it names and does not load. */
+interface Straightened { readonly imports: string; readonly targets: readonly string[]; readonly passed: readonly string[] }
+interface StraightModule { straightImportsOf(ts: typeof import('typescript'), config: ProjectConfigLike): (file: string) => Straightened }
 interface DependencyResolverLike { resolve(file: string, options?: unknown): string[] }
 interface ReadConfigsResult { readonly configs: readonly ProjectConfigLike[]; readonly globalConfig: Readonly<Record<string, unknown>> }
 
@@ -586,6 +603,13 @@ export async function createJestEnvironment({ appRoot, side, jestFrom, project =
   // (the back end's unit project and the one of the app's root packages, rooted at the app root): each keeps its own haste map and resolver.
   const previous = process.cwd();
   const projects: { config: ProjectConfigLike; resolver: DependencyResolverLike; hasteFS: JestContextLike['hasteFS'] }[] = [];
+  let straight: StraightModule;
+  try {
+    straight = fromApp('@starci/jest-preset/straight-imports') as StraightModule;
+  } catch (error) {
+    throw new Error(`@starci/jest-preset/straight-imports is not installed under ${root} (${(error as { code?: string }).code ?? (error as Error).message}); install the canon @starci/jest-preset`, { cause: error });
+  }
+  const ts = typescriptFrom(root);
   let run: Readonly<Record<string, unknown>> = {};
   try {
     process.chdir(root);
@@ -603,23 +627,30 @@ export async function createJestEnvironment({ appRoot, side, jestFrom, project =
   const tracked = (file: string): boolean => !file.split(/[\\/]/u).includes('node_modules');
   /** The project whose haste map holds `file`: a module is resolved the way the project that runs its spec resolves it. */
   const projectOf = (file: string): (typeof projects)[number] => projects.find((entry) => entry.hasteFS.exists(file)) ?? (projects[0] as (typeof projects)[number]);
+  const readStraight = (): Map<ProjectConfigLike, (file: string) => Straightened> => new Map(projects.map(({ config }) => [config, once(straight.straightImportsOf(ts, config))]));
+  const straightOf = readStraight();
+  let imports = straightOf;
+  /** A spec that puts a mock on a module loads what the source of each file says (the preset's runtime): a mock of a barrel must stand for whoever imports it. */
+  const mocks = (spec: string): boolean => {
+    try { return /\bjest\s*\.\s*(?:mock|doMock|setMock|unstable_mockModule|enableAutomock|autoMockOn)\b/u.test(fs.readFileSync(spec, 'utf8')); } catch { return false; }
+  };
   // The specs reach the same modules again and again: what a module imports is resolved once a run, against its project's haste map, which is as old as the run.
-  const edges = new Map<DependencyResolverLike, Map<string, readonly string[]>>()
-  const dependencies = (resolver: DependencyResolverLike, file: string): readonly string[] => {
-      let known = edges.get(resolver)
-      if (!known) edges.set(resolver, known = new Map())
-      let children = known.get(file)
-      if (!children) known.set(file, children = [...resolver.resolve(file)].filter(tracked))
-      return children
-  }
-  const closureFrom = (roots: readonly string[], owner: (typeof projects)[number]): string[] => {
+  const written = new Map(projects.map((entry) => [entry, once((file: string) => [...entry.resolver.resolve(file)].filter(tracked))]));
+  const followed = new Map(projects.map((entry) => [entry, once((file: string): readonly string[] => {
+    const named = written.get(entry)?.(file) ?? [];
+    const straightened = straightOf.get(entry.config)?.(file);
+    if (straightened === undefined || straightened.passed.length === 0) return named;
+    return [...new Set([...named.filter((target) => !straightened.passed.includes(target)), ...straightened.targets])];
+  })]));
+  const closureFrom = (roots: readonly string[], owner: (typeof projects)[number], asWritten = false): string[] => {
+    const dependencies = (asWritten ? written : followed).get(owner) ?? (() => []);
     const seen = new Set<string>();
     const queue = roots.filter(tracked);
     while (queue.length > 0) {
       const file = queue.pop();
       if (file === undefined || seen.has(file)) continue;
       seen.add(file);
-      for (const next of dependencies(owner.resolver, file)) if (!seen.has(next)) queue.push(next);
+      for (const next of dependencies(file)) if (!seen.has(next)) queue.push(next);
     }
     return [...seen];
   };
@@ -636,20 +667,31 @@ export async function createJestEnvironment({ appRoot, side, jestFrom, project =
   }
   const specs = discovered.map((line) => relative(path.resolve(line))).sort();
   const closures = new Map<string, readonly string[]>();
+  const closureOf = (spec: string): readonly string[] => {
+    const cached = closures.get(spec);
+    if (cached !== undefined) return cached;
+    const file = path.resolve(appRoot, spec);
+    const owner = projectOf(file);
+    const own = closureFrom([file], owner, mocks(file)).map(relative).filter((entry) => entry !== spec);
+    const closure = [...new Set([...own, ...(setupClosures.get(owner) ?? [])])].sort();
+    closures.set(spec, closure);
+    return closure;
+  };
 
   return {
     specs,
     configHash: diagnosticsOnly ? '' : jestSettingsHash(projects.map((entry) => entry.config), run, appRoot),
     configUnchanged: diagnosticsOnly ? () => false : configUnchanged,
-    closureOf(spec) {
-      const cached = closures.get(spec);
-      if (cached !== undefined) return cached;
-      const file = path.resolve(appRoot, spec);
-      const owner = projectOf(file);
-      const own = closureFrom([file], owner).map(relative).filter((entry) => entry !== spec);
-      const closure = [...new Set([...own, ...(setupClosures.get(owner) ?? [])])].sort();
-      closures.set(spec, closure);
-      return closure;
+    closureOf,
+    importsOf(spec) {
+      const own = imports.get(projectOf(path.resolve(appRoot, spec)).config);
+      return combineHashes(Object.fromEntries([spec, ...closureOf(spec)].flatMap((file) => {
+        const read = own?.(path.resolve(appRoot, file));
+        return read === undefined || read.passed.length === 0 ? [] : [[file, read.imports] as const];
+      })));
+    },
+    reread() {
+      imports = readStraight();
     },
     async run(toRun, coverageDir) {
       const base = [jestBin, '--selectProjects', project, '--coverage', '--ci'];

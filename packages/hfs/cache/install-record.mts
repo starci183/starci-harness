@@ -20,24 +20,12 @@ const sameRecord = (wanted: Place, held: Place): boolean => wanted.link === true
   ? wanted.link === held.link && wanted.resolved === held.resolved
   : same(wanted, held) && (wanted.integrity === undefined || held.integrity === undefined || wanted.integrity === held.integrity);
 
-export type InstalledManifests = Map<string, { stamp: string; manifest: Place }>;
-
 /** npm can update both lock files before replacing the package the tools will actually load. */
-function installedManifest(root: string, place: string, cache?: InstalledManifests): Place | undefined {
+function installedManifest(root: string, place: string): Place | undefined {
   if (path.isAbsolute(place) || place.split(/[\\/]/u).includes('..')) return undefined;
   try {
-    const file = path.join(root, place, 'package.json');
-    let stamp: string | undefined;
-    if (cache) {
-      const stat = fs.statSync(file, { bigint: true });
-      stamp = [stat.dev, stat.ino, stat.size, stat.ctimeNs, stat.mtimeNs].join('/');
-      const previous = cache.get(file);
-      if (previous?.stamp === stamp) return previous.manifest;
-    }
-    const manifest = JSON.parse(fs.readFileSync(file, 'utf8')) as Place | null;
-    if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) return undefined;
-    if (cache && stamp && typeof manifest.version === 'string') cache.set(file, { stamp, manifest: { version: manifest.version } });
-    return manifest;
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, place, 'package.json'), 'utf8')) as Place | null;
+    return !manifest || typeof manifest !== 'object' || Array.isArray(manifest) ? undefined : manifest;
   } catch { return undefined; }
 }
 
@@ -51,7 +39,7 @@ const versionOf = (place: Place): string => place.version ?? place.resolved ?? '
  * file to hold the install to. What differs is what a package holds (its version and the digest of its content), never where it came from; an optional package the
  * platform leaves out and a workspace link are no difference; a package the lock file no longer names is one.
  */
-export function installDifference(root: string, cache?: InstalledManifests): string | null {
+export function installDifference(root: string): string | null {
   const lock = path.join(root, 'package-lock.json');
   if (!fs.existsSync(lock)) return null;
   const wanted = places(lock);
@@ -66,7 +54,7 @@ export function installDifference(root: string, cache?: InstalledManifests): str
       if (entry.optional !== true && entry.devOptional !== true) differences.push(`${place} ${versionOf(entry)} is not installed`);
     } else if (!sameRecord(entry, found)) differences.push(`${place} is installed at ${versionOf(found)}, the lock file names ${versionOf(entry)}`);
     else if (entry.link !== true) {
-      const manifest = installedManifest(root, place, cache);
+      const manifest = installedManifest(root, place);
       if (manifest === undefined) differences.push(`${place}/package.json cannot be read`);
       else if (!same(entry, manifest)) differences.push(`${place} is installed at ${versionOf(manifest)}, the lock file names ${versionOf(entry)}`);
     }

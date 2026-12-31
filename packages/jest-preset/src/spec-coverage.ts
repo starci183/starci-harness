@@ -42,7 +42,7 @@ export interface SpecCoverageFile {
   /** Per measured source (path relative to the project root, posix), sorted by path. */
   readonly sources: Readonly<Record<string, SourceCoverage>>
   /**
-   * What the spec read while it ran (spec-loaded-runtime.ts), reduced by `loadedOf` and relative to the project root, posix.
+   * What the spec read while it ran (shared-runtime.ts), reduced by `loadedOf` and relative to the project root, posix.
    * Null when the runtime wrote nothing for the spec (it did not run).
    */
   readonly loaded: readonly string[] | null

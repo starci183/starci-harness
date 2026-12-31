@@ -7,10 +7,7 @@ declare module "@starci/hfs" {
     export type HeavyCommandRun = (request: { readonly kind: "install" | "build" | "test"; readonly label: string; readonly cwd: string; readonly argv: readonly string[]; readonly env: NodeJS.ProcessEnv }) => Promise<{ readonly status: number | null; readonly stdout: string; readonly stderr: string; readonly error?: Error }>
 
     /** What `main` reads, writes to and where it runs; the rest of its seams are test doubles the CLI never passes. */
-    export function residentInstall(root: string): string | null
-    export function residentCheck(root: string, gate: string, files: string[], tracked: string[]): Promise<{ checked: number; findings: unknown[]; expanded: string[]; reasons: string[] }>
     interface HfsIo {
-        readonly resident?: ((gate: string, files: string[], tracked: string[]) => Promise<Awaited<ReturnType<typeof residentCheck>> | undefined>) | undefined
         readonly cwd: string
         /** The CLI that runs @starci/hfs: its version is the starci-harness an app is judged and scaffolded at. */
         readonly harness: { readonly version: string }

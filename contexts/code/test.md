@@ -6,6 +6,7 @@ Specs are the back end's only. A front end is proven by looking at it and walkin
 
 1. A fault: the spec first, seen red for exactly that cause. A rule changed: change what the existing case expects only when the promise changed.
 2. `starci npm exec -- jest --selectProjects unit --findRelatedTests <files>` in `be/`, never the whole suite; CI runs that.
+   `JEST_PRESET_SHARED_STATE` beside a spec: it is green only alone, a library keeps what an earlier spec did; mend the spec that leaves it. `STARCI_SPEC_ALONE=1` before the command finds the spec that is green only after others.
 3. Integration, e2e and contract run only on request, never in a hook, the gate or CI: `starci test integration|e2e|contract --spec <file>`, a real provider by `starci test live <spec>`, never by jest or npm (the keys come from custody).
 4. For many runs, `starci test world up` first and `down` after (`status` says whether it stands). It refuses while another run holds it: leave it.
 

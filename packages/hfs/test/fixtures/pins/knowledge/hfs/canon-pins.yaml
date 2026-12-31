@@ -150,6 +150,18 @@ pins:
     version: 5.9.3
     group: tooling
     side: both
+  '@typescript/native':
+    version: npm:typescript@7.1.2
+    group: tooling
+    side: both
+  oxlint:
+    version: 1.100.0
+    group: tooling
+    side: both
+  oxlint-tsgolint:
+    version: 7.1.2000
+    group: tooling
+    side: both
   turbo:
     version: 2.11.6
     group: tooling

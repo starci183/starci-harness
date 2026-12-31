@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { type InstalledManifests, installDifference, installElsewhere, installRemedy } from './install-record.mjs';
+import { installDifference, installElsewhere, installRemedy } from './install-record.mjs';
 
 type Places = Record<string, object>;
 
@@ -26,25 +26,6 @@ function app(t: { after(fn: () => void): void }, lock: Places, record?: Places):
 
 const left = { version: '1.0.0', integrity: 'sha512-a' };
 const linked = { resolved: 'packages/ui', link: true };
-
-test('resident install checks reuse unchanged manifests and catch a same-size replacement and lock edits', t => {
-  const deps = { 'node_modules/left': left };
-  const root = app(t, deps, deps);
-  const cache: InstalledManifests = new Map();
-  const read = () => installDifference(root, cache);
-  assert.equal(read(), null);
-  assert.ok(cache.size > 0);
-  const manifest = path.join(root, 'node_modules/left/package.json');
-  const snapshot = fs.statSync(manifest);
-  assert.equal(read(), null);
-  fs.writeFileSync(manifest, JSON.stringify({ ...left, version: '2.0.0' }));
-  fs.utimesSync(manifest, snapshot.atime, snapshot.mtime);
-  assert.match(read() ?? '', /2\.0\.0/u);
-  fs.writeFileSync(manifest, JSON.stringify(left));
-  assert.equal(read(), null);
-  fs.writeFileSync(path.join(root, 'node_modules/.package-lock.json'), '{}');
-  assert.match(read() ?? '', /not installed/u);
-});
 
 test('matching npm records can still describe a newer package than the manifest on disk', (t) => {
   const place = 'be/node_modules/@demo/left';

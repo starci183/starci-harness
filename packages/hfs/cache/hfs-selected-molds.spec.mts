@@ -7,7 +7,8 @@ import path from "node:path"
 import { execFileSync } from "node:child_process"
 import { archFixture, runArch, writeFiles, type FileMap } from "../test/helpers/hfs-arch-fixture.mjs"
 import { nativeOrchestrate } from "../test/fixtures/orchestrate.mts"
-import { residentCheck, main } from "../src/main.mjs"
+import { main } from "../src/main.mjs"
+import { namedFindings } from "../test/fixtures/named-files.mts"
 
 const BAD = "src/features/jobs/send/transport/queue/send.processor.ts"
 const GOOD = "src/features/jobs/mail/transport/queue/mail.processor.ts"
@@ -29,34 +30,32 @@ function app(t: Parameters<typeof archFixture>[0]) {
     "node_modules/typescript/index.js": `module.exports = require(${JSON.stringify(compiler)});\n`,
   })
   execFileSync("git", ["add", "-A"], { cwd: root })
-  const tracked = execFileSync("git", ["ls-files"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean)
-  return { side, root, tracked }
+  return { side, root }
 }
 
 const shapes = (items: readonly CheckFinding[]) =>
   items.filter(item => item.code === "BE_JOB_SHAPE").map(({ code, path, line, column, message }) => ({ code, path, line, column, message }))
 
-test("the molds judge a named file, cold and resident, as the whole gate does", async t => {
-  const { side, root, tracked } = app(t)
+test("the molds judge a named file, as the whole gate does", async t => {
+  const { side, root } = app(t)
   const whole = runArch(side).violations.filter(item => item.ruleId === "BE_JOB_SHAPE" && item.path === BAD)
     .map(item => ({ code: item.ruleId, path: "be/" + item.path, line: item.line, column: item.column, message: item.message }))
   assert.equal(whole.length, 1)
 
-  const resident = async (file: string) => shapes((await residentCheck(root, "hfs", [file], tracked)).findings)
-  assert.deepEqual(await resident("be/" + BAD), whole)
-  assert.deepEqual(await resident("be/" + BAD), whole)
-  assert.deepEqual(await resident("be/" + GOOD), [])
+  const named = async (file: string) => shapes(await namedFindings(root, [file]))
+  assert.deepEqual(await named("be/" + BAD), whole)
+  assert.deepEqual(await named("be/" + GOOD), [])
 
   let out = ""
   await main(["check", "--gate", "hfs", "--files", "be/" + BAD, "--json"], { cwd: root, orchestrate: nativeOrchestrate, env: { STARCI_CACHE_HOME: path.join(root, ".scratch") }, stdout: text => { out += text }, stderr: text => { out += text } })
   assert.match(out, /does not extend `FencedProcessor`/u)
   assert.doesNotMatch(out, /PushProcessor/u)
 
-  // An edit reaches the kept program: the base is gone, then back.
+  // An edit reaches the next request: the base is gone, then back.
   writeFiles(side, { "src/modules/platform/jobs/index.ts": "export abstract class Other {}\n" })
-  assert.equal((await resident("be/" + GOOD)).length, 1)
+  assert.equal((await named("be/" + GOOD)).length, 1)
   writeFiles(side, { "src/modules/platform/jobs/index.ts": String(files["src/modules/platform/jobs/index.ts"]) })
-  assert.deepEqual(await resident("be/" + GOOD), [])
+  assert.deepEqual(await named("be/" + GOOD), [])
 })
 
 test("a named file is judged with what the rest of the side declares, and only it is judged", async t => {
@@ -77,8 +76,7 @@ test("a named file is judged with what the rest of the side declares, and only i
     "node_modules/typescript/index.js": `module.exports = require(${JSON.stringify(compiler)});\n`,
   })
   execFileSync("git", ["add", "-A"], { cwd: root })
-  const tracked = execFileSync("git", ["ls-files"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean)
-  const named = async (file: string) => (await residentCheck(root, "hfs", ["be/" + file], tracked)).findings
+  const named = async (file: string) => (await namedFindings(root, ["be/" + file]))
     .filter(item => item.code === "BE_JOB_NEXT_DECLARED").map(item => item.path)
   assert.equal(runArch(side).violations.filter(item => item.ruleId === "BE_JOB_NEXT_DECLARED").length, 2)
   assert.deepEqual(await named(first![0]), [])

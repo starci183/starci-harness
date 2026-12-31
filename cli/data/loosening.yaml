@@ -13,6 +13,7 @@ ask: Which marks of a loosened check are banned, and which line may keep one?
 data:
   banned:
     - eslint-disable
+    - oxlint-disable
     - stylelint-disable
     - ts-ignore
     - ts-nocheck
@@ -41,7 +42,7 @@ data:
   # the list to it; a project's overlay may narrow it, never widen it.
   optionalGates:
     cites: contexts/work/lane.md#land-it
-    gates: [lint, format, sonar, codecov, test, coverage, types, build, audit, wiring, checks, deps]
+    gates: [lint, format, sonar, codecov, test, coverage, types, oxlint, build, audit, wiring, checks, deps]
     reason: "an app whose product model is not settled may defer its quality and test investment; the gates that are the harness's own rules (hfs and secrets) are never switchable, and a declared-off gate is reported off (declared) and never counted as passed"
   # A code marker reads code, never the text of a string, template or comment; a directive marker reads comments, so a
   # comment that spells a directive is a finding wherever it stands, a rule's doc comment included.

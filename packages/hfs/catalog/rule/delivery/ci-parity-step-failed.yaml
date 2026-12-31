@@ -4,5 +4,5 @@ data:
   code: "CI_PARITY_STEP_FAILED"
   failureCodes: ["CI_PARITY_STEP_FAILED"]
   enforcers:
-    - {kind: hfs, id: ci-parity, at: packages/hfs/cache/parity-family.mjs}
+    - {kind: hfs, id: ci-parity, at: packages/hfs/cache/audit-family.mjs}
   covers: repo/ci-parity-step-failed
