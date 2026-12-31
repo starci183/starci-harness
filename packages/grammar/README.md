@@ -66,10 +66,13 @@ export const ProductSurface = () => (
 )
 ```
 
+Core is HeroUI as it comes: an app on Core sets the accent (in `theme.css`, or `<BrandTheme accent>` for a tenant's colour)
+and no other colour token of HeroUI. The app also loads the Inter file behind `--font-sans`; without it the system face stands in.
+
 `STARCI_CORE_DNA` exposes the immutable design values. `STARCI_CORE_SPACING_SCALE` exposes the
 4px spacing steps. `STARCI_CORE_TOKEN_NAMES` lists the CSS variables, and
 `STARCI_CORE_TOKEN_DEFAULTS` / `STARCI_CORE_DARK_TOKEN_DEFAULTS` hold their exact packaged values.
-Core's DNA declares a shadow without a border at top surface depth, and a border without a shadow
+Core's DNA declares a shadow without a border at top surface depth, and a soft fill with neither
 at nested depth.
 
 ### Offset Pop
@@ -86,6 +89,12 @@ export const App = () => (
   </OffsetPopGrammarRoot>
 )
 ```
+
+## One root, one mode, one theme
+
+An app mounts one family root around itself and imports that family's stylesheet once. Light or dark is the app's: the class
+`.dark` on `html`, which `useSystemColorScheme` writes for an app that follows the system. What an app may set is the closed
+list `GRAMMAR_THEME_CONTRACT`; `--starci-core-*`, `--grammar-*` and `--offset-pop-*` are the package's own.
 
 ## Client-side navigation
 
@@ -138,21 +147,23 @@ follow for apps:
 
 ## Optional peers of the extensions
 
-A heavy library is an optional peer of one extension. Install it only when the app imports that entry.
+A heavy library is an optional peer of one extension. Install it only when the app imports that entry. An extension's job
+is never drawn by hand and its library never imported by the app; an app builds its own rich text editor or PDF viewer from
+public Grammar parts, and no animation library is used anywhere.
 
-| Entry | Stylesheet | Install |
-| --- | --- | --- |
-| `@starci/grammar/core/ext/graph` | `core/ext/graph.css` | `@xyflow/react`, `elkjs`, `d3-force`, `beautiful-mermaid` |
-| `@starci/grammar/core/ext/markdown` | `core/ext/markdown.css` | `unified`, `remark-parse`, `remark-gfm`, `remark-directive`, `mdast-util-directive`, `shiki` |
-| `@starci/grammar/core/ext/recharts` | | `recharts` |
-| `@starci/grammar/core/ext/dropzone` | | `react-dropzone` |
-| `@starci/grammar/core/ext/chat` | `core/ext/chat.css` | `@assistant-ui/react` |
-| `@starci/grammar/core/ext/demo` | `core/ext/demo.css` | nothing |
-| `@starci/grammar/core/ext/remotion` | `core/ext/remotion.css` | `@remotion/player`, `remotion` |
+| Entry | Its job | Stylesheet | Install |
+| --- | --- | --- | --- |
+| `@starci/grammar/core/ext/graph` | a structure the reader follows: a run's flow, a data map, a knowledge map, Mermaid source | `core/ext/graph.css` | `@xyflow/react`, `elkjs`, `d3-force`, `beautiful-mermaid` |
+| `@starci/grammar/core/ext/markdown` | a long authored document | `core/ext/markdown.css` | `unified`, `remark-parse`, `remark-gfm`, `remark-directive`, `mdast-util-directive`, `shiki` |
+| `@starci/grammar/core/ext/recharts` | charts, sparklines, donuts | | `recharts` |
+| `@starci/grammar/core/ext/dropzone` | files and folders from the reader (one picture is `FileDropzone`) | | `react-dropzone` |
+| `@starci/grammar/core/ext/chat` | a chat between one reader and an assistant | `core/ext/chat.css` | `@assistant-ui/react` |
+| `@starci/grammar/core/ext/demo` | a choreographed product walkthrough | `core/ext/demo.css` | nothing |
+| `@starci/grammar/core/ext/remotion` | a moving picture drawn by code | `core/ext/remotion.css` | `@remotion/player`, `remotion` |
 
 ## Package checks
 
-`npm test` runs these; the package has no spec, test or screenshot (the rule is in the harness's `contexts/ui/judge/grammar-no-tests.yaml`).
+`npm test` runs these; the package has no spec, test or screenshot.
 
 | Command | Refuses |
 | --- | --- |
@@ -173,4 +184,5 @@ A heavy library is an optional peer of one extension. Install it only when the a
 ## Changes
 
 [CHANGELOG.md](CHANGELOG.md) says what each version changes and what an app does to take it. What each component is, and when to
-use it, is the harness's knowledge: its `contexts/index/main.md` leads there.
+use it, stands in its JSDoc beside its types. Who changes the package reads
+[MAINTAINING.md](MAINTAINING.md).

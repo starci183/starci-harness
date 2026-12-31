@@ -1,3 +1,0 @@
-ask: What stands at the ends of a line in a graph?
-answer: One open arrowhead whose point touches the target's border, and on the border it leaves one hollow dot, whole and in front of the step, ringed in
-  the line's colour. On an `editable` graph every port has that dot, in the quiet line colour where no line leaves, and an arrowhead ends at its outer edge.

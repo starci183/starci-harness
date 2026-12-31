@@ -13,7 +13,7 @@ import { Text } from "./leaf/Text/index.js"
 import { Stand } from "./standingContext.js"
 
 /**
- * The four states of a region, and who owns them (contexts/ui/state/read-states.yaml).
+ * The four states of a region, and who owns them.
  *
  * - **loading**: a first read with no data. The component draws its ready structure as geometry. A refresh that already has
  *   data is not loading: the content stays still.
@@ -96,7 +96,7 @@ export const RETRY_VARIANT = "border" as const
 
 /**
  * How many placeholder rows a list draws when it was given no row to measure. The Grammar's choice; an app never passes a
- * count. A block that gives same-shape placeholder rows (contexts/ui/state/placeholder.yaml) sets both the count and the shape of the skeleton.
+ * count. A block that gives same-shape placeholder rows sets both the count and the shape of the skeleton.
  */
 export const LOADING_ROWS = 3
 
