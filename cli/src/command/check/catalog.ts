@@ -24,6 +24,7 @@ export const checkCatalogVerb = defineVerb({
     runtimeOnly: true,
     summary: "judge the HFS catalog, the capability owners and the Grammar contract: every slot's rule code and every enforcer of a rule resolve, one condition has one rule, one capability one owner (a gap exits 1)",
     effect: "read",
+    judges: true,
     roles: EVERYONE,
     schema: "starci/check-catalog",
     flags: {},

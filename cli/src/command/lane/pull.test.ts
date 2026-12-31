@@ -159,7 +159,7 @@ void test("an edit beside the overlay's pins in the same package.json is refused
     const overlay = { ...(JSON.parse(pinned.replace("0.52.3", "0.52.4-local.1")) as Record<string, unknown>), description: "somebody's edit" }
     writeFileSync(file, JSON.stringify(overlay))
     const edited = readFileSync(file, "utf8")
-    await assert.rejects(devSync(request(checkout, { execute: true })), { code: "LANE_PULL_DIRTY", message: /package\.json in .* holds an edit beside the pins of the local overlay .*move-edit\.yaml$/u })
+    await assert.rejects(devSync(request(checkout, { execute: true })), { code: "LANE_PULL_DIRTY", message: /package\.json in .* holds an edit beside the pins of the local overlay .*contexts\/work\/lane\.md$/u })
     assert.equal(readFileSync(file, "utf8"), edited)
     assert.ok(existsSync(installRecordFile(checkout)))
 })

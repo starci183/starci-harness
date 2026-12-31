@@ -81,7 +81,7 @@ void test("a batch bumping hfs and the Grammar leaves pins.yaml, hfs's canon-pin
     git(root, "add", "-A")
     git(root, "commit", "-q", "-m", "lanes")
     return bumpOnce(root, base, "h-batch-1", ["h-a", "h-b"]).then((bumps) => {
-        assert.deepEqual(bumps.map((bump) => `${bump.name} ${bump.to}`), ["@starci/gallery 0.1.35", "@starci/grammar 0.64.82", "@starci/hfs 6.18.11"], "hfs steps once, though its canon-pins moved too")
+        assert.deepEqual(bumps.map((bump) => `${bump.name} ${bump.to}`), ["starci-harness 1.1.0-alpha.2", "@starci/gallery 0.1.35", "@starci/grammar 0.64.82", "@starci/hfs 6.18.11"], "hfs steps once, though its canon-pins moved too; the CLI ships the pins")
         const json = (path: string) => JSON.parse(readFileSync(join(root, path), "utf8")) as { version: string; dependencies?: Record<string, string> }
         assert.equal(json("packages/gallery/package.json").dependencies?.["@starci/grammar"], "0.64.82")
         assert.equal(json("cli/package.json").dependencies?.["@starci/hfs"], "6.18.9", "the CLI's npm pin waits for npm")

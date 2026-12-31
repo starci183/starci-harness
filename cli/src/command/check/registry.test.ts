@@ -90,7 +90,7 @@ const judge = (commands: readonly Command[]): Finding[] =>
 const exceptionsSchema = z.strictObject({
     until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     owner: z.string().min(1),
-    exceptions: z.array(z.strictObject({ rule: z.string().regex(/^contexts\/harness\/cli\/[a-z-]+\.yaml$/), why: z.string().min(10), commands: z.array(z.string().min(1)).min(1) })),
+    exceptions: z.array(z.strictObject({ rule: z.string().regex(/^CONTRIBUTING\.md$/), why: z.string().min(10), commands: z.array(z.string().min(1)).min(1) })),
 })
 
 type Exceptions = z.infer<typeof exceptionsSchema>
@@ -125,7 +125,7 @@ const registered = async (): Promise<Command[]> => {
     })
 }
 
-const readExceptions = (): Exceptions => dataFile(exceptionsSchema).parse(parse(readFileSync(join(ROOT, "contexts", "harness", "cli", "structure-exceptions.yaml"), "utf8")))
+const readExceptions = (): Exceptions => dataFile(exceptionsSchema).parse(parse(readFileSync(join(ROOT, "cli", "data", "structure-exceptions.yaml"), "utf8")))
 
 void test("the registry holds the structure, outside the exceptions cli/data/structure-exceptions.yaml names", async () => {
     assert.deepEqual(outcome(await registered(), readExceptions(), new Date().toISOString().slice(0, 10)), [])
@@ -144,32 +144,32 @@ const red = (commands: readonly Command[], listed: Exceptions = none, today = "2
 
 void test("CONTRIBUTING.md: a command sits in the folder of its first word, and that word is a group", () => {
     assert.deepEqual(red([at("command/npm/ci.ts", verbOf(["npm", "ci"])), at("command/check/check.ts", verbOf(["check"])), at("command/version.ts", verbOf(["version"]))]), [])
-    assert.match(red([at("command/npm/ci.ts", verbOf(["docker", "build"]))]).join(), /^contexts\/harness\/cli\/group\.yaml: starci docker build: its file lies in command\/npm\/\. Move it to command\/docker\//)
-    assert.match(red([at("command/deps/check.ts", verbOf(["deps", "check"]))]).join(), /^contexts\/harness\/cli\/group\.yaml: starci deps check: "deps" is no command group/)
-    assert.match(red([at("command/lint.ts", verbOf(["lint"]))]).join(), /^contexts\/harness\/cli\/group\.yaml: starci lint: "lint" is no command group/)
+    assert.match(red([at("command/npm/ci.ts", verbOf(["docker", "build"]))]).join(), /^CONTRIBUTING\.md: starci docker build: its file lies in command\/npm\/\. Move it to command\/docker\//)
+    assert.match(red([at("command/deps/check.ts", verbOf(["deps", "check"]))]).join(), /^CONTRIBUTING\.md: starci deps check: "deps" is no command group/)
+    assert.match(red([at("command/lint.ts", verbOf(["lint"]))]).join(), /^CONTRIBUTING\.md: starci lint: "lint" is no command group/)
 })
 
 void test("CONTRIBUTING.md: a command that only reads is red; a check, a change and the CLI's word about itself are not", () => {
-    assert.match(red([at("command/host/status.ts", verbOf(["host", "status"], { effect: "read" }))]).join(), /^contexts\/harness\/cli\/reading\.yaml: starci host status: it only reads\. Read the file, git, gh, docker/)
+    assert.match(red([at("command/host/status.ts", verbOf(["host", "status"], { effect: "read" }))]).join(), /^CONTRIBUTING\.md: starci host status: it only reads\. Read the file, git, gh, docker/)
     assert.deepEqual(red([at("command/check/pins.ts", verbOf(["check", "pins"], { effect: "read", judges: true })), at("command/version.ts", verbOf(["version"], { effect: "read" })), at("command/host/up.ts", verbOf(["host", "up"], { effect: "host" }))]), [])
 })
 
 void test("CONTRIBUTING.md: a second name of a command and a help text that offers an old one are red", () => {
     const check = verbOf(["check"])
     const twin = at("command/release/gate.ts", { ...check, path: ["release", "gate"] })
-    assert.match(red([at("command/check/check.ts", check), twin]).join(), /^contexts\/harness\/cli\/one-name\.yaml: starci release gate: it is a second name of "check"/)
+    assert.match(red([at("command/check/check.ts", check), twin]).join(), /^CONTRIBUTING\.md: starci release gate: it is a second name of "check"/)
     const flag = verbOf(["check"], { flags: { release: { kind: "boolean", summary: "the same as --full" }, base: { kind: "string", summary: "the commit to compare with" } } })
-    assert.match(red([at("command/check/check.ts", flag)]).join(), /^contexts\/harness\/cli\/one-name\.yaml: starci check --release: its help offers an old or second spelling/)
-    assert.match(red([at("command/npm/ci.ts", verbOf(["npm", "ci"], { summary: "alias of npm install" }))]).join(), /^contexts\/harness\/cli\/one-name\.yaml: starci npm ci: /)
+    assert.match(red([at("command/check/check.ts", flag)]).join(), /^CONTRIBUTING\.md: starci check --release: its help offers an old or second spelling/)
+    assert.match(red([at("command/npm/ci.ts", verbOf(["npm", "ci"], { summary: "alias of npm install" }))]).join(), /^CONTRIBUTING\.md: starci npm ci: /)
     assert.deepEqual(red([at("command/host/guard.ts", verbOf(["host", "guard"], { summary: "refuse npm ci, install and their aliases before they run" }))]), [])
 })
 
 void test("CONTRIBUTING.md: a command or a flag named migrate or sync is red; the migrations of a database are not", () => {
-    assert.match(red([at("command/app/sync.ts", verbOf(["app", "sync"]))]).join(), /contexts\/harness\/cli\/app-code\.yaml: starci app sync: no command migrates or syncs code\. Let a check show the lines expected and found/)
-    assert.match(red([at("command/lane/sync-runner.ts", verbOf(["lane", "sync-runner"]))]).join(), /contexts\/harness\/cli\/app-code\.yaml: starci lane sync-runner: /)
+    assert.match(red([at("command/app/sync.ts", verbOf(["app", "sync"]))]).join(), /CONTRIBUTING\.md: starci app sync: no command migrates or syncs code\. Let a check show the lines expected and found/)
+    assert.match(red([at("command/lane/sync-runner.ts", verbOf(["lane", "sync-runner"]))]).join(), /CONTRIBUTING\.md: starci lane sync-runner: /)
     const flag = verbOf(["check"], { flags: { migrate: { kind: "boolean", summary: "write the new form" }, async: { kind: "boolean", summary: "return at once" } } })
     assert.deepEqual(red([at("command/check/check.ts", flag)]).map((line) => line.split(" --migrate:")[0]), ["CONTRIBUTING.md: starci check"])
-    assert.ok(!red([at("command/db/migrate.ts", verbOf(["db", "migrate"]))]).join().includes("CONTRIBUTING.md"))
+    assert.ok(!red([at("command/db/migrate.ts", verbOf(["db", "migrate"]))]).join().includes("migrates or syncs"))
 })
 
 void test("the exceptions only shrink: one that breaks nothing, one past its date and one named twice are red", () => {
@@ -177,7 +177,7 @@ void test("the exceptions only shrink: one that breaks nothing, one past its dat
     const listed: Exceptions = { ...none, exceptions: [{ rule: "CONTRIBUTING.md", why: "goes with the move", commands: ["host status"] }] }
     assert.deepEqual(red([reads], listed), [])
     assert.deepEqual(red([], listed), ["CONTRIBUTING.md host status is no exception any more: delete it from cli/data/structure-exceptions.yaml"])
-    assert.match(red([reads], { ...listed, until: "2026-12-23" }).join(), /^the exceptions of contexts\/harness\/cli\/structure-exceptions\.yaml ran out on 2026-12-23/)
+    assert.match(red([reads], { ...listed, until: "2026-12-23" }).join(), /^the exceptions of cli\/data\/structure-exceptions\.yaml ran out on 2026-12-23/)
     assert.deepEqual(red([reads], { ...listed, exceptions: [...listed.exceptions, ...listed.exceptions] }), ["CONTRIBUTING.md host status is named twice in cli/data/structure-exceptions.yaml"])
 })
 

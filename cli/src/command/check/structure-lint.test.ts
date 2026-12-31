@@ -44,8 +44,8 @@ void test("CONTRIBUTING.md: a group never names another group's file, whatever c
         'type Ci = typeof import("../npm/ci.js")',
         'import { npmCi } from "./../npm/ci.js"',
         'import { npmCi } from "../../command/npm/ci.js"',
-    ]) await one("command/docker/build.ts", text, /^contexts\/harness\/cli\/imports\.yaml: the group docker never imports a file of the group npm .*Call the command as a step through shared\/orchestrate/)
-    await one("command/version.ts", 'import { npmCi } from "./npm/ci.js"', /^contexts\/harness\/cli\/imports\.yaml: the group version never imports a file of the group npm/)
+    ]) await one("command/docker/build.ts", text, /^CONTRIBUTING\.md: the group docker never imports a file of the group npm .*Call the command as a step through shared\/orchestrate/)
+    await one("command/version.ts", 'import { npmCi } from "./npm/ci.js"', /^CONTRIBUTING\.md: the group version never imports a file of the group npm/)
 })
 
 void test("CONTRIBUTING.md: a command imports shared/, its own files and packages", async () => {
@@ -53,7 +53,7 @@ void test("CONTRIBUTING.md: a command imports shared/, its own files and package
 })
 
 void test("CONTRIBUTING.md: a command takes the registry from its context; a spec may read it", async () => {
-    await one("command/host/up.ts", 'import { ALL_VERBS } from "../../registry.js"', /^contexts\/harness\/cli\/imports\.yaml: a command never imports registry\.js\. The verbs of this build are context\.verbs/)
+    await one("command/host/up.ts", 'import { ALL_VERBS } from "../../registry.js"', /^CONTRIBUTING\.md: a command never imports registry\.js\. The verbs of this build are context\.verbs/)
     assert.deepEqual(await lint("command/check/registry.test.ts", 'import { ALL_VERBS } from "../../registry.js"'), [])
 })
 
@@ -64,7 +64,7 @@ void test("CONTRIBUTING.md: shared/ never imports command/, the registry or main
         ['await import("../registry.js")', "registry"],
         ['import "../main.js"', "main"],
     ] as const) await one("shared/exec.ts", text, new RegExp(`^CONTRIBUTING.md: shared/ never imports ${other} .*move the shared part into shared/`))
-    await one("shared/heavy/index.ts", 'import { gateLines } from "../../command/lane/gate.js"', /^contexts\/harness\/cli\/imports\.yaml: shared\/ never imports command/)
+    await one("shared/heavy/index.ts", 'import { gateLines } from "../../command/lane/gate.js"', /^CONTRIBUTING\.md: shared\/ never imports command/)
     assert.deepEqual(await lint("shared/heavy/index.ts", 'import { runTool } from "../exec.js"\nimport { open } from "./ledger.js"'), [])
 })
 
@@ -105,8 +105,8 @@ void test("CONTRIBUTING.md: every way to start a process or to write is caught, 
         assert.equal(messages.length, 1, `${head}\n${messages.join("\n")}`)
         assert.ok(messages[0]?.startsWith(`CONTRIBUTING.md: an orchestrator starts no process and writes no file, and this one ${what}. Name the command that does it as a step`), messages[0])
     }
-    await one("command/app/check.ts", orchestrator("", 'async () => (await import("node:child_process")).spawn("tsc")'), /^contexts\/harness\/cli\/tool-or-orchestrator\.yaml: .* loads node:child_process/)
-    await one("command/app/check.ts", orchestrator("", 'async () => (await import("node:fs")).writeFileSync("a", "b")'), /^contexts\/harness\/cli\/tool-or-orchestrator\.yaml: .* loads node:fs/)
+    await one("command/app/check.ts", orchestrator("", 'async () => (await import("node:child_process")).spawn("tsc")'), /^CONTRIBUTING\.md: .* loads node:child_process/)
+    await one("command/app/check.ts", orchestrator("", 'async () => (await import("node:fs")).writeFileSync("a", "b")'), /^CONTRIBUTING\.md: .* loads node:fs/)
 })
 
 void test("CONTRIBUTING.md: a helper of the same folder that does the work is caught at the import that leads to it", async () => {
@@ -129,11 +129,11 @@ void test("CONTRIBUTING.md: a helper of the same folder that does the work is ca
 void test("CONTRIBUTING.md: a tool may spawn and write; a command that calls steps must say it is an orchestrator", async () => {
     const tool = (head: string): string => `import { defineVerb } from "../../shared/verb.js"\n${head}\nexport const buildVerb = defineVerb({ path: ["docker", "build"], run: async () => Promise.resolve() })\n`
     assert.deepEqual(await lint("command/docker/build.ts", tool('import { writeFileSync } from "node:fs"\nimport { run } from "../../shared/heavy/index.js"')), [])
-    await one("command/docker/build.ts", tool('import { orchestrate } from "../../shared/orchestrate/index.js"'), /^contexts\/harness\/cli\/tool-or-orchestrator\.yaml: this command calls steps through shared\/orchestrate, so it is an orchestrator\. Say so in its definition: orchestrator: true/)
+    await one("command/docker/build.ts", tool('import { orchestrate } from "../../shared/orchestrate/index.js"'), /^CONTRIBUTING\.md: this command calls steps through shared\/orchestrate, so it is an orchestrator\. Say so in its definition: orchestrator: true/)
 })
 
 void test("CONTRIBUTING.md: main.ts gives no command a second name", async () => {
-    await one("main.ts", 'program.command("check").alias("gate")', /^contexts\/harness\/cli\/one-name\.yaml: a command has one name/)
+    await one("main.ts", 'program.command("check").alias("gate")', /^CONTRIBUTING\.md: a command has one name/)
     assert.deepEqual(await lint("main.ts", 'program.command("check").description("alias")'), [])
 })
 
@@ -187,7 +187,7 @@ void test("CONTRIBUTING.md: a function that takes more than the value is not pas
         "steps.map(Named)",
     ])
     for (const [line, messages] of Object.entries(found)) assert.equal(messages.length, 1, line)
-    assert.match(found["steps.filter(comes)"]?.[0] ?? "", /^contexts\/harness\/cli\/array-callback\.yaml: filter hands comes the index and the array as well.*\.filter\(\(one\) => comes\(one\)\)$/)
+    assert.match(found["steps.filter(comes)"]?.[0] ?? "", /^CONTRIBUTING\.md: filter hands comes the index and the array as well.*\.filter\(\(one\) => comes\(one\)\)$/)
 })
 
 void test("CONTRIBUTING.md: a function that takes the value alone passes by its name, and so does one written in the call", async () => {

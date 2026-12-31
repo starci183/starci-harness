@@ -35,17 +35,17 @@ const caught = (file: string, slot: string, code: string, text: RegExp): void =>
 }
 
 void test("CONTRIBUTING.md: cli/src holds command/, shared/, main.ts and registry.ts", () => {
-    for (const file of ["cli/src/helpers.ts", "cli/src/lib/text.ts", "cli/src/commands/npm/ci.ts"]) caught(file, "never.cli-elsewhere", "SHAPE_FORBIDDEN", /a command goes to command\/<group>\/ and what several groups use to shared\/ .*harness\/cli\/top-folders/)
+    for (const file of ["cli/src/helpers.ts", "cli/src/lib/text.ts", "cli/src/commands/npm/ci.ts"]) caught(file, "never.cli-elsewhere", "SHAPE_FORBIDDEN", /a command goes to command\/<group>\/ and what several groups use to shared\/ .*CONTRIBUTING\.md/)
     for (const file of ["cli/src/main.ts", "cli/src/registry.ts", "cli/src/shared/exec.ts", "cli/src/shared/heavy/index.ts"]) assert.equal(findingOf(file), undefined, file)
 })
 
 void test("CONTRIBUTING.md: a folder of command/ is one of the groups, one level deep", () => {
-    for (const file of ["cli/src/command/deps/check.ts", "cli/src/command/lint.ts", "cli/src/command/lane/steps/merge.ts"]) caught(file, "never.cli-group", "SHAPE_FORBIDDEN", /put the command in the group its first word names.*harness\/cli\/group/)
+    for (const file of ["cli/src/command/deps/check.ts", "cli/src/command/lint.ts", "cli/src/command/lane/steps/merge.ts"]) caught(file, "never.cli-group", "SHAPE_FORBIDDEN", /put the command in the group its first word names.*CONTRIBUTING\.md/)
     for (const file of ["cli/src/command/npm/ci.ts", "cli/src/command/lane/gate.test.ts", "cli/src/command/contexts/pick-index.ts", "cli/src/command/version.ts"]) assert.equal(findingOf(file), undefined, file)
 })
 
 void test("cli/src/core is gone: a file there is red like any other place outside the structure", () => {
-    for (const file of ["cli/src/core/app/check.ts", "cli/src/core/one.ts"]) caught(file, "never.cli-elsewhere", "SHAPE_FORBIDDEN", /a command goes to command\/<group>\/ .*harness\/cli\/top-folders/)
+    for (const file of ["cli/src/core/app/check.ts", "cli/src/core/one.ts"]) caught(file, "never.cli-elsewhere", "SHAPE_FORBIDDEN", /a command goes to command\/<group>\/ .*CONTRIBUTING\.md/)
 })
 
 void test("a dated exception covers the files it names, is stale once they are gone and red past its date", () => {

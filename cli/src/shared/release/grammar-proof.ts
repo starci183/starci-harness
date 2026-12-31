@@ -4,14 +4,14 @@ import { join } from "node:path"
 /**
  * The Grammar takes no tests and no shots: a change to a component is proven by what the lane
  * writes beside it, read in review (CONTRIBUTING.md#the-grammar): a story under src/stories/ that names the
- * component, and the component's records: its role, law, token or vendor file of packages/grammar/contract, or its family's page under contexts/ui/screen.md. This reads the files a lane changed and names each component whose records did not move with it. It is a notice for
+ * component, and the component's records: its role, law, token or vendor file of packages/grammar/contract, or its family's page, contexts/grammar/<family>.md. This reads the files a lane changed and names each component whose records did not move with it. It is a notice for
  * the reviewer, never a finding: a rename or a comment fix moves no contract, and only a reader can tell. Pure but for reading the
  * changed stories from the tree.
  */
 
 const GRAMMAR_SRC = "packages/grammar/src/"
 const STORIES = `${GRAMMAR_SRC}stories/`
-/** The records every grammar shares: its contract; a family adds its own folder of contexts/ui/screen.md. */
+/** The records every grammar shares: its contract; a family adds its page of contexts/grammar/. */
 const SHARED = /^packages\/grammar\/contract\//
 const FAMILIES = ["common", "core", "offset-pop"] as const
 const TIERS = new Set(["leaf", "branch", "composite", "frame", "ext"])
@@ -57,8 +57,8 @@ export const grammarProofNotices = (changed: readonly string[], read: (file: str
     for (const unit of units.values()) {
         const story = unit.named ? stories.some((text) => new RegExp(`\\b${unit.name}\\b`).test(text)) : stories.length > 0
         if (!story) notices.push(`grammar-proof: ${unit.family}/${unit.name} changed without ${unit.named ? `a changed story under ${STORIES} that names ${unit.name}` : `a changed story under ${STORIES}`}`)
-        const own = `contexts/ui/screen.md${unit.family}/`
-        if (!shared && !changed.some((file) => file.startsWith(own))) {
+        const own = `contexts/grammar/${unit.family}.md`
+        if (!shared && !changed.includes(own)) {
             notices.push(`grammar-proof: ${unit.family}/${unit.name} changed without a change to its role, law, token or vendor file under packages/grammar/contract/${unit.family === "common" ? "" : ` or to ${own}`}`)
         }
     }
