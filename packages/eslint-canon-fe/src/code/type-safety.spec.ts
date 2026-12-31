@@ -28,6 +28,8 @@ test("every inline object type takes a named type across all FE files including 
   const AMBIENT = at("apps/web/src/types/env.d.ts")
   assert.doesNotThrow(() => tester.run("no-inline-object-type", noInlineObjectType, {
     valid: [
+      // the type of an exported component's parameter is `public-component-signature`'s one finding
+      { filename: at("apps/web/src/components/leaves/Amount/index.tsx"), code: "export const Amount = (props: { value: string }) => <span>{props.value}</span>" },
       // a filter picks a member of a union and describes no value
       'const picked = (event: Extract<Event, { kind: "a" }>) => event',
       { filename: SOURCE, code: "export const load = (input: LoadParams): Promise<LoadResult> => run(input)" },

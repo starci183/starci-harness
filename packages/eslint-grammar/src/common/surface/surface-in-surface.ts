@@ -5,17 +5,18 @@ import { elementNameOf, grammarName, nameOf, renderedChildren, stringProp } from
 import { defineRule } from "../../lib/rule-contract.ts"
 import type { Context } from "../../lib/types.ts"
 import { leavesFragments } from "../../lib/leaves-fragments.ts"
+import { cardFindingOf } from "./card-is-object.ts"
 /**
  * The row list law (SURFACE-IN-SURFACE; LIST-ONE-LOOK): rows divided by lines that stand
  * inside a surface are the Grammar list, `Section kind="list"`, the same flat rows divided by hairlines wherever it stands (a card
  * body, a drawer, a dialog, a pane band or a rail). The bare form an app can still reach is a hand-made row list.
  *
- * WHAT IT READS. A `Stack` (Grammar), `ul`, `ol` or `div` whose rendered children (looked through fragments,
+ * WHAT IT READS. A `Stack` (Grammar) or a `div` whose rendered children (looked through fragments,
  * `cond && <x/>` and `.map`) include a Grammar `Divider` between other children, inside a `SurfaceCard`, `Drawer`,
  * `Dialog`, `PaneSection`, or the `rail` of a `Grid kind="main-rail"`. Only the list element is reported.
  *
- * WHAT IT LEAVES ALONE. A card inside a card is `no-raised-surface-in-surface` (`fe-raised-surface-in-surface`) and a `Divider` directly in a
- * `body` SurfaceCard is not read here. A list outside a surface, a
+ * WHAT IT LEAVES ALONE. A card inside a card (the Grammar throws it), a raw `ul` or `ol` (`no-raw-structural-element`), a list in a card
+ * `card-is-object` reports, a `Divider` directly in a `body` SurfaceCard. A list outside a surface, a
  * Divider that separates nothing (the only child), and a list in an overlay `trigger` are not judged.
  *
  * WHERE IT APPLIES. Product source (`isProductSource`).
@@ -23,10 +24,10 @@ import { leavesFragments } from "../../lib/leaves-fragments.ts"
 
 /** The surfaces a hand-made row list does not stand in bare. */
 const HOSTS = new Set(["SurfaceCard", "Drawer", "Dialog", "PaneSection"])
-/** The plain elements a hand-made list is written with. */
-const PLAIN_LISTS = new Set(["ul", "ol", "div"])
+/** The plain elements a hand-made list is written with that no other rule refuses. */
+const PLAIN_LISTS = new Set(["div"])
 
-/** True when the element is a row list candidate: a Grammar `Stack`, or a plain `ul`, `ol` or `div`. */
+/** True when the element is a row list candidate: a Grammar `Stack`, or a plain `div`. */
 const isListElement = (context: Context, element: TSESTree.JSXElement): boolean => {
   const opening = element.openingElement
   if (opening.name.type === "JSXIdentifier" && PLAIN_LISTS.has(opening.name.name)) return true
@@ -49,6 +50,7 @@ const enclosingSurface = (context: Context, node: TSESTree.Node): string | null 
       return isRail ? "the rail of a `Grid kind=\"main-rail\"`" : null
     }
     if (current.type !== "JSXElement") continue
+    if (cardFindingOf(context, current) !== null) return null
     const name = grammarName(context, current.openingElement)
     if (name !== null && HOSTS.has(name)) return `a \`${name}\``
   }

@@ -4,7 +4,7 @@
  * A brand package declares a token prefix in its `package.json` (`"starci": { "brand": { "prefix": "--nivo-" } }`, lib/brand-palette.ts) and
  * publishes its palette under it in `modules/brand/brand.css` (`theme-layer-shape`). Any other stylesheet that declares a custom property under that
  * prefix, or registers one with `@property`, defines what the brand package owns: a second source for the same token. Every stylesheet may READ the palette
- * with `var()` (`token-only` knows the names); none may write it. The brand file of a package that did not declare the prefix is refused too.
+ * with `var()` (`raw-brand-value` knows the names); none may write it. The brand file of a package that did not declare the prefix is refused too.
  *
  * Grammar and HeroUI tokens are `no-token-redefinition`'s: a palette prefix that would swallow one is refused where the package declares it.
  */

@@ -5,32 +5,20 @@ import { defineRule } from "../../lib/rule-contract.ts"
 import type { SourceView } from "../../lib/types.ts"
 import { attributeOf, descendants, elementOf, grammarBindings } from "../../lib/row-context.ts"
 import { leavesFragments } from "../../lib/leaves-fragments.ts"
+import { literalTexts, NOT_TEXT_ATTRIBUTE, TYPED_ARROW } from "../../shared/typed-marks.ts"
 
 /**
  * The button arrow law (`FE_BUTTON_ARROW`): a Button that leads somewhere ends with `endArrow`; a Button that does something
  * starts with a `startGlyph`. The arrow of a destination is the Grammar's own (it slides toward the reading end on hover and is
  * mirrored in RTL); a typed `→` or a passed-in arrow icon does neither.
  *
- * WHAT IT READS. A `Button` bound to `@starci/grammar`:
- *   - a label (children) that states `›` or `»` (a typed arrow anywhere is `no-typed-arrow`, below);
+ * WHAT IT READS. A `Button` bound to `@starci/grammar` (a typed arrow or `›` in a label is `no-typed-arrow`, below; `endArrow` with a start icon is refused
+ * by the Button's type):
  *   - an `endContent` that is an arrow: an element named `Arrow*` or `ChevronRight*`, or any element whose `source` / `glyph` / `name`
- *     is such an identifier or a string that names `arrow`, `chevron-right` or `chevron-end`;
- *   - `endArrow` together with `startGlyph` or `startContent` (the Button type refuses it as well).
+ *     is such an identifier or a string that names `arrow`, `chevron-right` or `chevron-end`.
  * `Button` takes the label as its children only, so no string label prop exists to read. `IconButton` has no label to type an arrow
  * in and no `endArrow`; `TextAction` takes `endContent` but not `endArrow`, so neither is judged.
  */
-
-/** A Button label's pointing quote marks: `›` and `»` (a typed arrow character is `no-typed-arrow`, for every element). */
-const LABEL_ARROW = /[›»]/u
-
-/**
- * A typed arrow or mark (no arrow or check characters in ANY rendered text): the Unicode Arrows block U+2190-U+21FF, the dingbat check and cross
- * marks U+2713-U+2718 (✓ ✔ ✕ ✖ ✗ ✘), the dingbat arrows U+2794-U+27BF, the long arrows U+27F0-U+27FF, and the ASCII `->`.
- */
-export const TYPED_ARROW = /[\u2190-\u21FF\u2713-\u2718\u2794-\u27BF\u27F0-\u27FF]|->/u
-
-/** JSX attributes whose string value is never rendered text: a class, a URL, an id, a key, a role, a data or style hook, a handler. */
-const NOT_TEXT_ATTRIBUTE = /^(?:className|class|href|src|srcSet|id|key|htmlFor|role|type|name|value|style|target|rel|data-.*|on[A-Z].*)$/u
 
 /** A glyph or icon name that is an arrow or an end-pointing chevron, whatever its case and separators. */
 const isArrowName = (name: string): boolean => {
@@ -57,7 +45,7 @@ const valueNamesArrow = (value: TSESTree.JSXAttribute["value"]): boolean => {
 }
 
 /** Whether an `endContent` expression holds an arrow element. */
-const endContentIsArrow = (container: TSESTree.JSXExpressionContainer, source: SourceView): boolean => {
+export const endContentIsArrow = (container: TSESTree.JSXExpressionContainer, source: SourceView): boolean => {
   for (const node of descendants(container, source)) {
     if (node.type !== "JSXOpeningElement") continue
     const name = nameOfElement(node)
@@ -69,46 +57,15 @@ const endContentIsArrow = (container: TSESTree.JSXExpressionContainer, source: S
   return false
 }
 
-/** The literal text a child states: JSX text, a string, a template without expressions, and the branches of a conditional. */
-function* literalTexts(node: TSESTree.Node | null | undefined): Generator<{ readonly node: TSESTree.Node; readonly text: string }> {
-  if (!node) return
-  switch (node.type) {
-    case "JSXText":
-      yield { node, text: node.value }
-      return
-    case "JSXExpressionContainer":
-      yield* literalTexts(node.expression)
-      return
-    case "Literal":
-      if (typeof node.value === "string") yield { node, text: node.value }
-      return
-    case "TemplateLiteral":
-      for (const quasi of node.quasis) yield { node: quasi, text: quasi.value.cooked ?? "" }
-      return
-    case "ConditionalExpression":
-      yield* literalTexts(node.consequent)
-      yield* literalTexts(node.alternate)
-      return
-    case "LogicalExpression":
-      yield* literalTexts(node.right)
-      return
-    default:
-  }
-}
-
-/** A Button leads somewhere with `endArrow` and does something with `startGlyph`; no typed arrow, no arrow icon, never both. */
+/** A Button that leads somewhere ends with `endArrow`, never with an arrow icon of its own. */
 export const buttonArrow: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
     docs: { description: "FE_BUTTON_ARROW: a Button that leads somewhere ends with `endArrow`; one that does something starts with `startGlyph`." },
     schema: [],
     messages: {
-      label:
-        "The Button label types a pointing mark (`{{text}}`). A Button that leads somewhere takes `endArrow`: the Grammar arrow slides toward the reading end on hover and is mirrored in RTL. Remove the character from the label and add `endArrow`; keep the start side (`startGlyph`) for what the action does and the end side for where it goes.",
       endContent:
         "The Button passes an arrow icon as `endContent`. A Button that leads somewhere takes `endArrow` (the Grammar arrow that slides on hover and is mirrored in RTL). Replace the `endContent` arrow with `endArrow`.",
-      both:
-        "The Button sets `endArrow` and `{{start}}`. A Button either leads somewhere (`endArrow`) or does something (`startGlyph`), never both. Keep the one that says what the Button is.",
     },
   },
   create(context) {
@@ -121,22 +78,9 @@ export const buttonArrow: Rule.RuleModule = defineRule({
       JSXElement(element: TSESTree.JSXElement) {
         const opening = element.openingElement
         if (elementOf(opening, bound).grammar !== "Button") return
-        for (const child of element.children) {
-          for (const { node, text } of literalTexts(child)) {
-            const found = LABEL_ARROW.exec(text)
-            if (found) context.report({ node, messageId: "label", data: { text: found[0] } })
-          }
-        }
         const endContent = attributeOf(opening, "endContent")
         if (endContent?.value?.type === "JSXExpressionContainer" && endContentIsArrow(endContent.value, context.sourceCode)) {
           context.report({ node: endContent, messageId: "endContent" })
-        }
-        const endArrow = attributeOf(opening, "endArrow")
-        if (endArrow === null) return
-        const isOff = endArrow.value?.type === "JSXExpressionContainer" && endArrow.value.expression.type === "Literal" && endArrow.value.expression.value === false
-        if (isOff) return
-        for (const start of ["startGlyph", "startContent"]) {
-          if (attributeOf(opening, start) !== null) context.report({ node: opening, messageId: "both", data: { start } })
         }
       },
     }

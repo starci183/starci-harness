@@ -2,12 +2,11 @@
 
 HeroUI, white sheets on a grey desk.
 
-- **Black, white and grey carry the page; colour is a small spot that tells you something.** Who: a person's or an agent's disc, a maker's logo. What state: a count, a short chip, a thin progress line. And the one main button in the accent. Never a surface: no tinted panel, no dark block. Nothing is set above 24.
-- **A control follows its ground:** on the white a field is white with one thin line, a button that line alone; on the grey both are grey, without a line. The accent button stands on the white only.
+- **Black, white and grey carry the page; colour is a small spot that tells you something.** Who: a person's or an agent's disc, a maker's logo. What state: a count, a short chip, a thin progress line. And the one main button in the accent. Never a surface: no tinted panel, no dark block.
+- The accent button stands on the white only.
 - **A page is drawn inside its frame, never alone:** menu and top bar on the grey, one white pane for the work, reaching the bottom of the window, and beside it on the grey what is running and what is only read. The regions share one height.
 - **Little content: the white pane keeps its full size on every page; what is in it gets narrow and stands in the middle.** Few rows, or settings: one column of about 560. Nothing yet: one sentence and its action, centred both ways. Before one is inside (sign-in, a confirmation) there is no frame: a card of about 420 in the middle of the grey, never a window all white.
-- A row of a list of people, agents or jobs: a 40 disc, a bold line, a grey line, then its state and its action at the right edge, every row the same. On the white a line parts rows with a button of their own; a row that is itself pressed has none.
-- On a phone a white sheet runs from edge to edge with square corners, and what is in it stands 16 in.
+- A row of a list of people, agents or jobs: a 40 disc, a bold line, a grey line, then its state and its action at the right edge, every row the same.
 - One heading a page, the name of what is open in the white pane. The list beside the pane starts with its search or its first group, and repeats no name.
 - What is only read (key figures, headings, the list beside) lies bare on the grey. A card is for what is worked on.
 - A white sheet serves one job of the reader, and the most urgent job comes first: what is broken now, then everything that is connected. Two jobs never share a sheet, and one action never stands in two.

@@ -1,180 +1,42 @@
-/** Failure-code guidance for the selected Grammar family contract. */
-/** One failure code with its explanation and the way to fix it. */
+/**
+ * The failure code of each rule. What a finding says, and how to mend it, is the rule's own `messages`: the one text.
+ */
+/** One rule's failure code. */
 export interface WhyEntry {
   readonly code: string
-  readonly en: string
-  readonly fix: string
 }
 
 export const why: Record<string, WhyEntry> = {
-  "no-spacing-utility": {
-    code: "FE_SPACING_UTILITY",
-    en: "`<file>` writes a padding, margin, gap or space utility (`<what>`): a distance the Grammar owns.",
-    fix: "Name the relation instead: a Stack or Cluster gap role, a Grid kind, or the inset of the Grammar box that holds the content.",
-  },
-  "no-hand-skeleton": {
-    code: "FE_HAND_SKELETON",
-    en: "`<file>` draws a skeleton by hand.",
-    fix: "Pass isLoading to the Grammar component and let it draw its loading structure; the block hands it the same-shape placeholder (contexts/code/fe.md).",
-  },
-  "no-placeholder-as-data": {
-    code: "FE_PLACEHOLDER_AS_DATA",
-    en: "`<file>` prints a placeholder as if it were data while its region loads.",
-    fix: "Pass the region's isLoading to that Text or Heading, or give the value to a component that hides it (DescriptionList, a list row, a figure).",
-  },
-  "no-raw-brand-value": {
-    code: "FE_STYLE_TOKEN_ONLY",
-    en: "`<file>` writes a look beside the grammar: a `style`, a raw colour or a pixel length (`<what>`).",
-    fix: "Use a prop, a token class or a token of the grammar; a colour value stands in `modules/brand/brand.css` alone. A drawing in a `<Fragment>` takes its look from its `*.fragment.css`, moved by `data-*` attributes.",
-  },
-  "tabs-switch-zone": {
-    code: "FE_TABS_SWITCH_ZONE",
-    en: "A pill (`Tabs appearance=\"primary\"`) is written in JSX in `<file>`, outside the `action` of a `Section` and not the value of a row `control`.",
-    fix: "A mode or period switch of one block is the `action` of its Section: `<Section title action={<Tabs appearance=\"primary\" label items selectedKey onSelect />} />` with two to four short options. A row-level mode choice goes in the row's `control`. Views of a page are page tabs (`Page header.tabs`); views or filters inside a region are underline `Tabs`.",
-  },
-  "tabs-depth": {
-    code: "FE_TABS_DEPTH",
-    en: "Underline `Tabs` in `<file>` stack past two layers.",
-    fix: "A page has the page tabs (`Page header.tabs`) and at most one region set in a tab's panel. Fold a third level into a pill in a `Section action`, a `Section filter` row, a list, or a drawer.",
-  },
-  "tabs-in-well": {
-    code: "FE_TABS_IN_WELL",
-    en: "An underline `Tabs` in `<file>` is written in the body of a `Page`, `Pane` or `PaneSection`: loose in the page body or in a pane.",
-    fix: "The second tab layer sits in the white header band under the page tabs: `Page header={{ tabs, subTabs }}`, on its own full-width separator and flush with the band's left inset. Or, to narrow a list or a region, pass `Tabs kind=\"filter\"` in the `filter` row of its `Section`.",
-  },
-  "rows-in-card": {
-    code: "FE_ROWS_IN_CARD",
-    en: "A `DescriptionList` in `<file>` stands with no `Section` or `SurfaceCard` around it.",
-    fix: "Key-value and disclosure rows stand flat in a `Section` (`<Section title ...><DescriptionList isDivided items={...} /></Section>`) or, as the facts of ONE object, in the body of that object's `SurfaceCard`; a plain list of rows is `Section kind=\"list\"`, flat.",
-  },
-  "no-card-lead-description": {
-    code: "FE_NO_CARD_LEAD_DESCRIPTION",
-    en: "A muted `Text` in `<file>` stands directly above a `SurfaceCard` as its description, or a labelled card has a `description`.",
-    fix: "A card has no description. Put the line in the row subtitle (a `ListRow` subtitle of a `Section kind=\"list\"`, or an option `description` of a `RadioGroup`), or, when it explains the card's data (a legend, a source, a period), in the card `note`.",
-  },
-  "avatar-row-uses-group": {
-    code: "FE_AVATAR_ROW_USES_GROUP",
-    en: "`<file>` draws two or more `Avatar` elements side by side, or returns an `Avatar` from `.map()`, with no `AvatarGroup` around them.",
-    fix: "Avatars in a row or from a list are ONE `AvatarGroup`: `<AvatarGroup label items={[{ id, name, seed }, { id, name, mark }]} max overflowLabel />`. It overlaps the items, shows `max - 1` and a \"+N\" tile, rings a broken account (`tone: \"danger\"`) and names every member on hover; a person is `name` and `seed`, a provider or channel is a `mark`. Never hand-place or map `Avatar`.",
-  },
-  "no-nested-label": {
-    code: "FE_NO_NESTED_LABEL",
-    en: "A `Section` or `SurfaceCard` in `<file>` has its own Label inside a labelled `Section` or `SurfaceCard`.",
-    fix: "A section has ONE Label. A group inside it is named by a Sublabel: use `sublabel=\"...\"` instead of `title` / `label` (Grammar draws it 12 / 500 muted, 8px above the card, groups 32px apart).",
-  },
-  "fold-shape": {
-    code: "FE_FOLD_SHAPE",
-    en: "A negative or cautionary `Alert` in `<file>` is folded away, so a fault is hidden.",
-    fix: "Stand the alert open with its one action.",
-  },
-  "section-head-action": {
-    code: "FE_SECTION_HEAD_ACTION",
-    en: "The `Section` head `action` in `<file>` holds a Button that is not a border small text Button, or more than one command.",
-    fix: "A section's head is one row: the label and an optional count chip at the start, at most ONE thing at the end: a `Link variant=\"head\"` (the label then an arrow that slides on hover), an info `IconButton`, or a text `Button` in the border look (no icon, never the primary), at the one control size.",
-  },
-  "link-placement": {
-    code: "FE_LINK_PLACEMENT",
-    en: "A Grammar `Button` or `IconButton` in `<file>` takes `variant=\"link\"` in an open spot (a page header's actions, a dialog or drawer footer).",
-    fix: "`link` chỉ dùng ở chỗ chật: an action repeated per row or cell, a narrow frame head, inside another control, one of several same-kind icon actions. A page header action or a footer button is `border` (or the view's one `primary`).",
-  },
-  "one-control-size": {
-    code: "FE_ONE_CONTROL_SIZE",
-    en: "A `Button` or `IconButton` in `<file>` asks for `size=\"lg\"` outside the hero of a landing page.",
-    fix: "Drop `size`: every control has one height, 40 on a desk and 44 on a phone. `lg` is for the call to action of a landing hero.",
-  },
-  "no-button-view-switch": {
-    code: "FE_GROUPED_CHOICE_CONTROL",
-    en: "Buttons carrying `aria-pressed`, `isSelected` or `isActive` stand side by side in `<file>`: joined buttons or pills acting as tabs.",
-    fix: "Switching between views or periods of one block is `Tabs` (the primary underline) in the `filter` row of the block's `Section`, or a pill (`Tabs appearance=\"primary\"`) in its `action`; choosing a form value is a `Select` or a `RadioGroup`; a `Button` holds a command, never a selection state.",
-  },
-  "field-label": {
-    code: "FE_FIELD_LABEL",
-    en: "A Text, Label, label or span in `<file>` stands right before a Grammar form control that has no `label` prop: a hand-made field label.",
-    fix: "Give the control its `label` prop. The Field contract spaces label to control 8 and control to help 4; field to field 24 is set by the Form or the field stack.",
-  },
-  "gap-proximity": {
-    code: "FE_GAP_PROXIMITY",
-    en: "A Grammar layout element in `<file>` (Stack, Cluster, PaneSection, Section, Grid, Form, Fieldset) stands directly inside another whose gap role is not wider: the child's gap is not at least one step closer than its container's.",
-    fix: "Step the child down one role (region -> section -> row -> inline -> identity), or step the parent up. Section is always row and Grid and Form fix their own role: do not nest them where the parent is as close. A field stack of controls inside a Form or Fieldset is exempt, and so is a pair, sections or featured Grid in a PaneSection of gap section.",
-  },
-  "no-raw-structural-element": {
-    code: "FE_NATIVE_FORM_CONTROL",
-    en: "Raw `<tag>` in `<file>`: structure, text, media and controls are grammar components, and a route of the app is a locale-aware `Link`.",
-    fix: "Use the component the message names; if the grammar has none, add it to the grammar or the ui package instead of drawing it in place.",
-  },
-  "pane-grid-children": {
-    code: "FE_PANE_GRID_CHILD_NOT_PANE",
-    en: "A child of `PaneGrid` in `<file>` is not a `Pane` element (a wrapper component, a fragment or a variable), so its cell renders blank.",
-    fix: "Write `<Pane area=\"...\">` as the child (directly, or from `cond ? <Pane/> : null`, `cond && <Pane/>` or a `.map`), and move the wrapper's content into the Pane's PaneSections.",
-  },
-  "pane-grid-page": {
-    code: "FE_PANE_GRID_FRAME",
-    en: "A `PaneGrid` in `<file>` is drawn in a card or a page chrome other than `panes`, or a `Page chrome=\"panes\"` there holds something other than one written `PaneGrid` element (a wrapper, a component that renders the grid, a fragment, a variable).",
-    fix: "Write the `<PaneGrid>` element as the one child of `<Page chrome=\"panes\">` (or as the one child of a `Pane`, nested), pass the panes into it, and drop the card or wrapper around it.",
-  },
-  "no-text-heading": {
-    code: "FE_TEXT_HEADING",
-    en: "A strong `Text` in `<file>` only titles the blocks that follow it.",
-    fix: "Give the group a Section title, a card label or Heading; they own the level and the spacing.",
-  },
-  "one-highlight-per-render": {
-    code: "FE_ONE_HIGHLIGHT",
-    en: "A second `isHighlight` in one render of `<file>`.",
-    fix: "Keep the highlight on the one thing that matters now and give the other its plain state.",
-  },
-  "no-raised-surface-in-surface": {
-    code: "FE_RAISED_SURFACE_IN_SURFACE",
-    en: "A `SurfaceCard` in `<file>` stands inside another SurfaceCard: a card never stands inside a card (a Pane surface, Dialog, Drawer or Popover hosts cards, bordered).",
-    fix: "Give the content to the outer card's own body; a list, a table or figures inside it stand flat in a `Section` (`Section kind=\"list\"`, `Section kind=\"figures\"`).",
-  },
-  "surface-in-surface": {
-    code: "FE_SURFACE_IN_SURFACE",
-    en: "A hand-made row list (a Stack, ul, ol or div whose rows are divided by `Divider`) in `<file>` stands inside a SurfaceCard, Drawer, Dialog, PaneSection or main-rail rail.",
-    fix: "Use `<Section kind=\"list\">` with `ListRow` rows: the Grammar draws one list wherever it stands, flat rows divided by hairlines and aligned with the title (a card around a lone list is refused by `card-is-object`).",
-  },
-  "card-is-object": {
-    code: "FE_CARD_IS_OBJECT",
-    en: "A `SurfaceCard` in `<file>` holds only a collection, a form or a placeholder (a `DataTable`, a `Section`, a `DescriptionList`, an `Accordion`, a `Form` or a lone field, an `EmptyNotice`, `Markdown`, a chart), or more than one of them: a card is one object.",
-    fix: "Drop the card and stand the content flat: a table is `<Section title ...><DataTable .../></Section>`, a list `Section kind=\"list\"`, facts `<Section title ...><DescriptionList isDivided items={...} /></Section>`, disclosures `<Section title ...><Accordion items={...} /></Section>`, a form or field `<Section title ...><Form .../></Section>`, an empty state an `EmptyNotice` on its own, markdown or a chart a `Section`. A card keeps an object's name and facts beside a control; a sign-in form with no page around it keeps `measure=\"formCompact\"`; on the public site a request form that sends (a `Form` holding a `Button type=\"submit\"`, a contact or sign-up request) may keep its card.",
-  },
-  "no-typed-arrow": {
-    code: "FE_NO_TYPED_ARROW",
-    en: "Rendered text in `<file>` types an arrow or a mark character (→ ← ↑ ↓ ⇒ ➜ ➔ ✓ ✗, the Unicode arrow blocks, the dingbat checks and crosses, or `->`).",
-    fix: "Không dùng ký tự mũi tên hay dấu tick gõ tay; hướng đi và dấu là icon của Grammar: `Button endArrow`, `Link`'s own arrow, the Grammar arrow or chevron icon, the Heroicons check or x. Remove the character.",
-  },
-  "button-arrow": {
-    code: "FE_BUTTON_ARROW",
-    en: "A Button in `<file>` types a pointing mark (› ») in its label, passes an arrow icon as `endContent`, or sets `endArrow` together with `startGlyph` or `startContent`.",
-    fix: "A Button that leads somewhere takes `endArrow` (the Grammar arrow slides on hover and is mirrored in RTL); one that does something takes `startGlyph`; never both.",
-  },
-  "no-raw-scroll": {
-    code: "FE_NO_RAW_SCROLL",
-    en: "An element in `<file>` makes its own scroll area with an `overflow-auto`, `overflow-y-auto` or `overflow-scroll` class.",
-    fix: "Grammar never shows scrollbars. Use the Grammar scroller (`VerticalScrollRegion`, `HorizontalScrollRegion`) or `PaneSection scroll`: they fade the edge where content continues, hide the bar and keep wheel and keyboard scrolling.",
-  },
-  "no-raw-type-size": {
-    code: "FE_RAW_TYPE_SIZE",
-    en: "`<file>` sets type of its own: a size, weight, leading, tracking or case utility (`text-sm`, `font-bold`), a `fontSize`, a CSS `font-size` or a face by name.",
-    fix: "Type is a Grammar role: `<Text role=\"label.item\">`, or the class of the role, `starci-type-<role>` with dots as dashes (`starci-type-label-item`). The roles: figure, title.page, title.section, label.item, body, label.field, label.group, caption, badge, code; on the public site also display.hero, display.section, display.figure, lead and title.card.",
-  },
-  "type-nesting": {
-    code: "FE_TYPE_NESTING",
-    en: "`<file>` draws a reading or lead role (`reading.body`, `reading.title`, `lead`) inside a Section, SurfaceCard, Accordion or Disclosure, or a block that heads no deeper than the block around it.",
-    fix: "Inside a block the copy is `body` (a `Text` with no role); keep the reading roles for narration standing directly on the page. A block inside another heads one level deeper (`headingLevel` of the outer block plus one).",
-  },
-  "site-type-role": {
-    code: "FE_SITE_TYPE_ROLE",
-    en: "`<file>` is not the public site, and it draws a role of the site group: `display.hero`, `display.section`, `display.figure`, `lead` or `title.card` (`<Text role>` or `starci-type-<role>`).",
-    fix: "The site group is the public marketing site's alone. A console draws with the ten roles: title.page for a page heading, title.section for a section or card title, figure for a value, body for copy. A file of the site is a `Site…` or `Marketing…` owner, a route under `(site)`, or `modules/site…`.",
-  },
-  "table-cell-type": {
-    code: "FE_TABLE_CELL_TYPE",
-    en: "A DataTable cell or ListRow title/description in `<file>` draws a Text above 14 (`size=\"lg\"`, `\"xl\"`, `\"figure\"`), a Heading, a Label or an h1-h6.",
-    fix: "The primary of a row or cell is 14 / 500 (`<Text isStrong>`), the secondary the same 14 muted (`<Text tone=\"muted\">`), and a small name (meta, count, timestamp) is 12 (`<Text size=\"xs\" tone=\"muted\">`).",
-  },
-  "same-line-size": {
-    code: "FE_SAME_LINE_SIZE",
-    en: "The Text children of one Cluster line in `<file>` have different sizes.",
-    fix: "One line, one size: give every Text of the line the same step: 14 (md, sm), 12 (xs) or display (figure); sm and md are the same 14. A Badge or chip may stay as it is. A figure's lighter unit (a price's \"/tháng\") is the figure's own `unit` (`<Text role=\"figure\" unit=\"/tháng\">490.000đ</Text>`), and `unit` is for a figure role only.",
-  },
+  "no-inline-svg-outside-brand-mark-leaf": { code: "FE_ICON_INLINE_SVG" },
+  "no-spacing-utility": { code: "FE_SPACING_UTILITY" },
+  "no-hand-skeleton": { code: "FE_HAND_SKELETON" },
+  "no-raw-brand-value": { code: "FE_STYLE_TOKEN_ONLY" },
+  "tabs-switch-zone": { code: "FE_TABS_SWITCH_ZONE" },
+  "tabs-depth": { code: "FE_TABS_DEPTH" },
+  "tabs-in-well": { code: "FE_TABS_IN_WELL" },
+  "rows-in-card": { code: "FE_ROWS_IN_CARD" },
+  "no-card-lead-description": { code: "FE_NO_CARD_LEAD_DESCRIPTION" },
+  "avatar-row-uses-group": { code: "FE_AVATAR_ROW_USES_GROUP" },
+  "no-nested-label": { code: "FE_NO_NESTED_LABEL" },
+  "fold-shape": { code: "FE_FOLD_SHAPE" },
+  "section-head-action": { code: "FE_SECTION_HEAD_ACTION" },
+  "link-placement": { code: "FE_LINK_PLACEMENT" },
+  "one-control-size": { code: "FE_ONE_CONTROL_SIZE" },
+  "no-button-view-switch": { code: "FE_GROUPED_CHOICE_CONTROL" },
+  "field-label": { code: "FE_FIELD_LABEL" },
+  "gap-proximity": { code: "FE_GAP_PROXIMITY" },
+  "no-raw-structural-element": { code: "FE_NATIVE_FORM_CONTROL" },
+  "pane-grid-page": { code: "FE_PANE_GRID_FRAME" },
+  "no-text-heading": { code: "FE_TEXT_HEADING" },
+  "one-highlight-per-render": { code: "FE_ONE_HIGHLIGHT" },
+  "surface-in-surface": { code: "FE_SURFACE_IN_SURFACE" },
+  "card-is-object": { code: "FE_CARD_IS_OBJECT" },
+  "no-typed-arrow": { code: "FE_NO_TYPED_ARROW" },
+  "button-arrow": { code: "FE_BUTTON_ARROW" },
+  "no-raw-scroll": { code: "FE_NO_RAW_SCROLL" },
+  "no-raw-type-size": { code: "FE_RAW_TYPE_SIZE" },
+  "type-nesting": { code: "FE_TYPE_NESTING" },
+  "site-type-role": { code: "FE_SITE_TYPE_ROLE" },
+  "table-cell-type": { code: "FE_TABLE_CELL_TYPE" },
+  "same-line-size": { code: "FE_SAME_LINE_SIZE" },
 }

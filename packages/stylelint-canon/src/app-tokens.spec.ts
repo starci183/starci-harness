@@ -27,7 +27,7 @@ test("the app tokens are the custom properties the globals.css of every app and 
     "packages/kit-ui/src/styles/globals.css": ":root { --kit-edge: var(--grammar-edge); }\n",
   })
   assert.deepEqual(loadAppTokens(url), ["--admin-gap", "--kit-edge", "--page-ink", "--page-x"])
-  assert.deepEqual(starciStylelintConfig({ appTokens: loadAppTokens(url) }).rules["starci/token-only"][1].appTokens, ["--admin-gap", "--kit-edge", "--page-ink", "--page-x"])
+  assert.deepEqual(starciStylelintConfig({ appTokens: loadAppTokens(url) }).rules["starci/raw-brand-value"][1].appTokens, ["--admin-gap", "--kit-edge", "--page-ink", "--page-x"])
 })
 
 test("a custom property of another stylesheet, a comment, a var() reference and a build folder are not app tokens", () => {
@@ -63,13 +63,13 @@ test("a package with no declaration, or a bad one, contributes no palette", () =
   assert.deepEqual(loadAppTokens(repo({ "packages/brand/package.json": "not json", "packages/brand/src/modules/brand/brand.css": brand })), [])
 })
 
-test("the palette tokens are known to token-only, so a var() of one resolves and a mistyped name does not", async () => {
+test("the palette tokens are known to raw-brand-value, so a var() of one resolves and a mistyped name does not", async () => {
   const url = repo({
     "packages/brand/package.json": JSON.stringify({ starci: { brand: { prefix: "--nivo-" } } }),
     "packages/brand/src/modules/brand/brand.css": ":root { --nivo-agent-blue-soft: oklch(95% 0.03 255); }\n",
   })
   const appTokens = loadAppTokens(url)
   const { lintRule } = await import("./testing.ts")
-  assert.deepEqual(await lintRule("token-only", "[data-a] { background-color: var(--nivo-agent-blue-soft); }", "apps/web/src/components/a.css", { appTokens }), [])
-  assert.equal((await lintRule("token-only", "[data-a] { background-color: var(--nivo-agent-blue-sofft); }", "apps/web/src/components/a.css", { appTokens })).length, 1)
+  assert.deepEqual(await lintRule("raw-brand-value", "[data-a] { background-color: var(--nivo-agent-blue-soft); }", "apps/web/src/components/a.css", { appTokens }), [])
+  assert.equal((await lintRule("raw-brand-value", "[data-a] { background-color: var(--nivo-agent-blue-sofft); }", "apps/web/src/components/a.css", { appTokens })).length, 1)
 })

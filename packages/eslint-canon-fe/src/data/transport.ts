@@ -15,158 +15,14 @@
  * WHAT THESE RULES CANNOT SEE. They read one file at a time, so they cannot tell that a client's
  * timeout is long enough or that a `refused` outcome is routed to the sign-in page - the module's
  * spec proves that. They hold the shapes that make it provable: the HTTP libraries and `fetch` only in the API layer, an
- * abort signal on every `fetch`, no shared mutable state, a 401/403 branch where a raw `fetch` is answered, and no null
+ * no shared mutable state, a 401/403 branch where a raw `fetch` is answered, and no null
  * standing in for a status.
  */
 
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
-import { stringOf } from "../lib/ast.ts"
-import { absentValue, valueOfExpression } from "../lib/bindings.ts"
-import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "../lib/rule.ts"
-import { globalReferences, isApiLayer } from "../lib/scope.ts"
+import { defineRule, type Node, type Recommended, type Rules } from "../lib/rule.ts"
+import { isApiLayer } from "../lib/scope.ts"
 
-/** The global objects that carry the same globals as the bare names. */
-const GLOBAL_OBJECTS = new Set(["globalThis", "window", "self", "global"])
-
-/** The bare globals that open a connection. */
-const TRANSPORT_GLOBALS = new Set(["fetch", "Request", "EventSource", "WebSocket", "XMLHttpRequest", "navigator"])
-
-/** The static name of a member's property, else null. */
-const propertyName = (member: TSESTree.MemberExpression): string | null => {
-  if (!member.computed) return member.property.type === "Identifier" ? member.property.name : null
-  return member.property.type === "Literal" && typeof member.property.value === "string" ? member.property.value : null
-}
-
-/** The call of a value used directly as a callee, else null. */
-const calledBy = (node: Node): TSESTree.CallExpression | null => (node.parent?.type === "CallExpression" && node.parent.callee === node ? node.parent : null)
-
-/** True when a value is used directly as a constructor. */
-const constructedBy = (node: Node): boolean => node.parent?.type === "NewExpression" && node.parent.callee === node
-
-/** One use of a global transport; `call` is the call of `fetch` when it is called there. */
-interface TransportUse {
-  readonly node: Node
-  readonly kind: "fetch" | "channel" | "websocket" | "xhr"
-  readonly name: string
-  readonly call: TSESTree.CallExpression | null
-}
-
-/** A use of one global transport, or null when the value does not open a connection. */
-const transportUse = (node: Node, name: unknown): TransportUse | null => {
-  if (name === "fetch") return { node, kind: "fetch", name, call: calledBy(node) }
-  // A reference may save the constructor for a later call. Native realtime has no FE owner, even in the API layer.
-  if (name === "WebSocket") return { node, kind: "websocket", name, call: null }
-  if ((name === "Request" || name === "EventSource") && constructedBy(node)) return { node, kind: "channel", name, call: null }
-  if (name === "XMLHttpRequest" && constructedBy(node)) return { node, kind: "xhr", name, call: null }
-  if (name !== "navigator") return null
-  const parent = node.parent
-  if (parent?.type !== "MemberExpression" || parent.object !== node || propertyName(parent) !== "sendBeacon") return null
-  return { node: parent, kind: "channel", name: "navigator.sendBeacon", call: calledBy(parent) }
-}
-
-/** References obtained by destructuring a global object; aliasing keeps the same transport ownership. */
-const destructuredTransports = (pattern: TSESTree.ObjectPattern): TransportUse[] => {
-  const uses: TransportUse[] = []
-  for (const property of pattern.properties) {
-    if (property.type !== "Property") continue
-    let name: unknown = null
-    if (!property.computed && property.key.type === "Identifier") name = property.key.name
-    else if (property.key.type === "Literal") name = property.key.value
-    if (name !== "fetch" && name !== "WebSocket") continue
-    if (name === "fetch" && (property.computed || property.key.type !== "Identifier")) continue
-    // `fetch` and `WebSocket` always name a use.
-    const use = transportUse(property, name)
-    if (use) uses.push(use)
-  }
-  return uses
-}
-
-/** References reached through a global object, including static element access and destructuring. */
-const globalObjectTransports = (id: TSESTree.Identifier | TSESTree.JSXIdentifier): TransportUse[] => {
-  const parent = id.parent
-  if (parent?.type === "MemberExpression" && parent.object === id) {
-    const use = transportUse(parent, propertyName(parent))
-    return use ? [use] : []
-  }
-  if (parent?.type === "VariableDeclarator" && parent.init === id && parent.id.type === "ObjectPattern") {
-    return destructuredTransports(parent.id)
-  }
-  return []
-}
-
-/**
- * Every use of a global transport in the file, found by scope resolution (an imported, declared or parameter `fetch` is not
- * one): `fetch` however it is reached (`fetch(...)`, `globalThis.fetch`, `window.fetch`, `const f = fetch`,
- * `const { fetch } = globalThis`), `new Request`, `new EventSource`, `navigator.sendBeacon`, `new XMLHttpRequest`,
- * and a native `WebSocket` constructor reached directly or saved under another name.
- *
- * @param context - The ESLint rule context.
- * @returns The uses; `call` is the call of `fetch` when it is called there.
- */
-const transportUses = (context: AnyContext): TransportUse[] => {
-  const uses: TransportUse[] = []
-  for (const id of globalReferences(context, new Set([...TRANSPORT_GLOBALS, ...GLOBAL_OBJECTS]))) {
-    // `typeof fetch` names the type of the function; it does not call it.
-    if (id.parent?.type === "TSTypeQuery") continue
-    if (GLOBAL_OBJECTS.has(id.name)) uses.push(...globalObjectTransports(id))
-    else {
-      const use = transportUse(id, id.name)
-      if (use) uses.push(use)
-    }
-  }
-  return uses
-}
-
-/** Read writes in order. Forwarded options may carry a signal until a later explicit value overrides it. */
-const signalWrite = (context: AnyContext, input: Node, seen = new Set<Node>()): boolean | undefined => {
-    const options = valueOfExpression(context, input)
-    if (absentValue(context, options) || seen.has(options)) return undefined
-    if (options.type !== "ObjectExpression") return true
-    seen.add(options)
-    let carries: boolean | undefined
-    for (const property of options.properties) {
-        if (property.type === "SpreadElement") {
-            carries = signalWrite(context, property.argument, seen) ?? carries
-        } else {
-            const name = !property.computed && property.key.type === "Identifier" ? property.key.name : stringOf(property.key)
-            if (name === "signal") carries = !absentValue(context, property.value)
-        }
-    }
-    seen.delete(options)
-    return carries
-}
-
-/** Every `fetch` of the API layer (a custom fetch handed to the Apollo http link, a raw call) carries an abort signal, so a hung backend cannot hang a reader. */
-export const clientFetchHasSignal = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "Every `fetch` in the API layer (`modules/api`) passes an AbortSignal (timeout or caller)." },
-    schema: [],
-    messages: {
-      signal:
-        "This `fetch` carries no `signal`. A request with no abort signal waits as long as the backend does, and the reader waits with it. Pass `signal` (an `AbortSignal.timeout(...)` combined with the caller's).",
-    },
-  },
-  create(context) {
-    if (!isApiLayer(context)) return {}
-    return {
-      "Program:exit"() {
-        // The global `fetch` however it is reached; a request built as `new Request(url, init)` carries its signal in `init`.
-        for (const { call } of transportUses(context)) {
-          if (!call) continue
-          const options = call.arguments[1]
-          if (!options || !signalWrite(context, options)) context.report({ node: call, messageId: "signal" })
-        }
-      },
-    }
-  },
-})
-
-/**
- * True when an expression is the HTTP status of a fetch response: `response.status` where the object's type is a Response, or a
- * local bound to one (`const status = response.status`, `const { status } = response`). A parameter that is only typed `number` is
- * not: the rule does not guess what a bare number means.
- */
 /** The operand under an `await` or a non-null assertion. */
 const awaitedOperand = (node: TSESTree.AwaitExpression | TSESTree.TSNonNullExpression): Node =>
   node.type === "AwaitExpression" ? node.argument : node.expression
@@ -277,7 +133,6 @@ export const noHandTypedWire = defineRule({
 
 /** The rules this law contributes to the plugin. */
 export const rules: Rules = {
-  "client-fetch-has-signal": clientFetchHasSignal,
   "no-hand-typed-wire": noHandTypedWire,
 }
 

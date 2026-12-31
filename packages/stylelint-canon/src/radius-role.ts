@@ -12,6 +12,8 @@
  */
 import valueParser from "postcss-value-parser"
 import { makeRule } from "./lib/make-rule.ts"
+import { fileKind, fileOf } from "./lib/scope.ts"
+import { isPrivateToken } from "./lib/vocabulary.ts"
 
 /** The corner tokens the six roles replaced (`@starci/grammar` 0.64.69). */
 export const DELETED_RADIUS_TOKENS: readonly string[] = [
@@ -24,6 +26,9 @@ const RADIUS_PROPERTY = /^border(?:-(?:top|bottom|start|end)-(?:left|right|start
 const LENGTH = /^-?(?:\d+\.?\d*|\.\d+)(?:px|rem|em|%)$/i
 const ZERO = /^-?0*\.?0+(?:px|rem|em|%)?$/i
 
+/** True for a property that sets a corner: its length is this rule's. */
+export const isCornerProperty = (prop: string): boolean => RADIUS_PROPERTY.test(prop.toLowerCase())
+
 export const radiusRole = makeRule(
   "radius-role",
   {
@@ -34,9 +39,11 @@ export const radiusRole = makeRule(
     deleted: (name: string) => `\`${name}\` is a corner token the Grammar's six roles replaced. Set \`--radius\` and let the role draw the corner.`,
   },
   ({ root, report }) => {
+    const kind = fileKind(fileOf(root))
     root.walkDecls((decl) => {
       const prop = decl.prop.toLowerCase()
-      if (prop.startsWith("--") && prop.includes("radius") && prop !== "--radius") report(decl, "knob", [decl.prop], { word: decl.prop })
+      // brand.css and globals.css are judged whole by their shape rules, a private token by `no-grammar-private-token`
+      if (kind !== "brand" && kind !== "globals" && !isPrivateToken(prop) && prop.startsWith("--") && prop.includes("radius") && prop !== "--radius") report(decl, "knob", [decl.prop], { word: decl.prop })
       valueParser(decl.value).walk((node) => {
         if (node.type === "function" && node.value.toLowerCase() === "var") {
           const name = node.nodes[0]?.value ?? ""

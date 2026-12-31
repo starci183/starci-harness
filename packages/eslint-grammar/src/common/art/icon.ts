@@ -18,8 +18,8 @@ import type { FunctionNode, Node, ReaderContext, SourceView } from "../../lib/ty
 import { attribute, staticText, tagName } from "../../shared/ast.ts"
 import { hfsOf } from "../../shared/hfs.ts"
 import { fileOf, isComponentFile, isProductSource, kindOfFile, roleOfFile } from "../../shared/scope.ts"
-import { why } from "../../lib/why.ts"
 import { leavesFragments } from "../../lib/leaves-fragments.ts"
+import { underLookalike } from "../boundary/no-hand-built-lookalike.ts"
 
 /** The one module allowed to name a glyph from a library: the entry of the leaf owner named `Icon`. */
 const ICON_LEAF = { kind: "leaves", owner: "Icon" }
@@ -38,7 +38,7 @@ const isEntryOf = (context: ReaderContext, { kind, owner }: { readonly kind: str
 const isIconLeafFile = (context: ReaderContext): boolean => isEntryOf(context, ICON_LEAF)
 
 /** A size utility on the class of a glyph: `size-5`, `w-4`, `h-6`, `min-w-4`. */
-const SIZE_UTILITY = /(?:^|\s)(?:size|w|h|min-w|min-h|max-w|max-h)-\S+/
+export const SIZE_UTILITY = /(?:^|\s)(?:size|w|h|min-w|min-h|max-w|max-h)-\S+/
 
 /** The icon's size is its usage's: the call site passes the glyph and never a size class. */
 export const noIconSizeClass: Rule.RuleModule = defineRule({
@@ -58,7 +58,7 @@ export const noIconSizeClass: Rule.RuleModule = defineRule({
         const name = tagName(node)
         if (name === null || !/Icon$/.test(name)) return
         const hit = SIZE_UTILITY.exec(staticText(attribute(node, "className")?.value) ?? "")
-        if (hit) context.report({ node, messageId: "size", data: { cls: hit[0].trim() } })
+        if (hit && !underLookalike(context, node as never)) context.report({ node, messageId: "size", data: { cls: hit[0].trim() } })
       },
     }
   },
@@ -117,15 +117,6 @@ export const noInlineSvgOutsideBrandMarkLeaf: Rule.RuleModule = defineRule({
         context.report({ node, messageId: "inlineSvg" })
       },
     }
-  },
-})
-
-/** The finding code for the copy-and-glyph law's inline SVG enforcer. */
-Object.assign(why, {
-  "no-inline-svg-outside-brand-mark-leaf": {
-    code: "FE_ICON_INLINE_SVG",
-    en: "`<file>` draws an inline SVG outside an exported leaf entry component declared as a brand mark.",
-    fix: "Use the Icon leaf for product glyphs; declare an original brand mark with @brand-mark JSDoc on its exported leaf entry component.",
   },
 })
 

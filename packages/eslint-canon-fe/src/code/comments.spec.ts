@@ -50,6 +50,8 @@ test("contexts/code/be.md: no emoji in source", () => {
   tester.run("no-non-ascii-source", noNonAsciiSource, {
     valid: [
       { filename: SRC, code: "// a plain comment\nconst x = 1" },
+      // a typed mark in rendered text is `starci-grammar/no-typed-arrow`'s one finding
+      { filename: at("apps/web/src/components/leaves/Text/index.tsx"), code: "const E = () => <span>✔</span>" },
     ],
     invalid: [
       { filename: SRC, code: "// shipped 🎉\nconst x = 1", errors: [{ messageId: "emoji" }] },
@@ -73,6 +75,8 @@ test("contexts/code/be.md: no Vietnamese in source, test titles included; a spec
   assert.notEqual(VI_NFC, VI_NFD)
   tester.run("no-non-ascii-source", noNonAsciiSource, {
     valid: [
+      // copy written into a component is `no-hardcoded-copy`'s one finding
+      { filename: SRC, code: `const E = () => <p>${VI_NFC}</p>` },
       { filename: SRC, code: "// a plain English comment\nconst deadline = \"passed\"" },
       // a loanword with no Vietnamese letter is not a hit (structural detection, not a word list)
       { filename: SRC, code: "const naive = \"facade Muller\"" },
@@ -87,7 +91,6 @@ test("contexts/code/be.md: no Vietnamese in source, test titles included; a spec
       { filename: SRC, code: `const message = \`${VI_NFC} \${x}\``, errors: [{ messageId: "vietnamese" }] },
       { filename: SRC, code: `// ${VI_NFC}\nconst x = 1`, errors: [{ messageId: "vietnamese" }] },
       { filename: SRC, code: `const ${"h\u1ea1n"} = 1`, errors: [{ messageId: "vietnamese" }] },
-      { filename: SRC, code: `const E = () => <p>${VI_NFC}</p>`, errors: [{ messageId: "vietnamese" }] },
       // a spec is authoring: its test titles are English too
       { filename: SPEC, code: `it("${VI_NFC}", () => {})`, errors: [{ messageId: "vietnamese" }] },
       { filename: SPEC, code: `describe.each([1])("${VI_NFC}", () => {})`, errors: [{ messageId: "vietnamese" }] },

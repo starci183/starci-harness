@@ -21,7 +21,6 @@ import plugin, {
 import { hfsFromDeclaration } from "./lib/hfs.ts"
 import { PACKAGE_ROOT, RUNTIME_ROOT } from "./lib/package-root.ts"
 import { declaredHfsView } from "@starci/hfs/runtime/scripts/hfs/slot/view.mjs"
-import { hasSecondLanguage } from "@starci/hfs/runtime/scripts/lib/language.mjs"
 import { appDeclaration } from "../../eslint-canon-be/fixtures/app.ts"
 
 const ROOT = join(PACKAGE_ROOT, "fixtures")
@@ -66,7 +65,7 @@ const settingsHfsOf = (block: Linter.Config | undefined): unknown => {
 }
 
 /** The why of each rule, read by any name. */
-const whyOf: Readonly<Record<string, { readonly code: string; readonly en?: string; readonly fix?: string } | undefined>> = why
+const whyOf: Readonly<Record<string, { readonly code: string } | undefined>> = why
 const FE = appDeclaration("fe", { apps: [{ name: "web", kind: "next" }], optionalSlots: ["repo.packages", "fe.package.ui"] })
 const hfs = hfsFromDeclaration(FE, ROOT)
 const config = starciFeConfig({ hfs })
@@ -161,15 +160,12 @@ test("the factory's config lints a real file: a hardcoded copy string is an erro
 
 // -- the why map -----------------------------------------------------------------------------------
 
-test("every why has a code, an English headline and an English next step", () => {
+test("every why is a failure code: the finding's text is the rule's own messages", () => {
   for (const name of Object.keys(why)) {
     const entry = whyOf[name]
     assert.ok(entry, `${name} has no why`)
+    assert.deepEqual(Object.keys(entry), ["code"], `${name}: a why holds the code alone`)
     assert.match(entry.code, /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$/, `${name}: code is not UPPER_SNAKE`)
-    assert.ok((entry.en?.length ?? 0) > 0, `${name}: en is empty`)
-    assert.ok(!hasSecondLanguage(entry.en), `${name}: en is not English`)
-    assert.ok((entry.fix?.length ?? 0) > 0, `${name}: fix is empty`)
-    assert.ok(!hasSecondLanguage(entry.fix), `${name}: fix is not English`)
   }
 })
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { lintRule, textAt } from "./testing.ts"
+import { FILES, lint, lintRule, textAt } from "./testing.ts"
 import { BREAKPOINTS } from "./lib/vocabulary.generated.ts"
 
 const rule = (query: string) => lintRule("breakpoint-scale", `@media ${query} { [data-a] { color: var(--accent); } }`, "apps/web/src/app/x.css")
@@ -32,3 +32,9 @@ test("does not judge features that are not widths", async () => {
   assert.deepEqual(await rule("(prefers-reduced-motion: reduce)"), [])
   assert.deepEqual(await rule("(pointer: coarse), (forced-colors: active)"), [])
 })
+
+test("the message names the scale the rule checks, from its one list", async () => {
+  const [warning] = await lint("@media (min-width: 500px) { [data-a] { color: var(--accent); } }", FILES.css)
+  assert.ok(warning?.text.includes(`(${BREAKPOINTS.join(", ")})`), warning?.text)
+})
+

@@ -24,13 +24,13 @@ test("the config runs every rule of the canon at error and ignores inline disabl
 
 test("appTokens reach the two rules that read them, and no other", () => {
   const config = starciStylelintConfig({ appTokens: ["--page-ink"] })
-  assert.deepEqual(config.rules["starci/token-only"], [true, { appTokens: ["--page-ink"] }])
+  assert.deepEqual(config.rules["starci/raw-brand-value"], [true, { appTokens: ["--page-ink"] }])
   assert.deepEqual(config.rules["starci/no-apply-raw"], [true, { appTokens: ["--page-ink"] }])
-  assert.equal(config.rules["starci/no-important"], true)
+  assert.equal(config.rules["declaration-no-important"], true)
 })
 
 test("the factory has no switch: any option but appTokens throws", () => {
-  assert.throws(() => starciStylelintConfig({ rules: { "starci/no-important": null } }), /no switch to turn a rule off/)
+  assert.throws(() => starciStylelintConfig({ rules: { "starci/no-class-selector": null } }), /no switch to turn a rule off/)
   assert.throws(() => starciStylelintConfig({ severity: "warning" }), /unknown option severity/)
   assert.throws(() => starciStylelintConfig({ ignoreFiles: ["**/*.css"] }), /unknown option ignoreFiles/)
 })
@@ -48,18 +48,18 @@ test("assertEveryRuleOn refuses a rule that is off, downgraded, missing or hidde
     mutate(config)
     return config
   }
-  assert.throws(() => assertEveryRuleOn(off((config) => (config.rules["starci/no-important"] = null))), /no-important is off/)
-  assert.throws(() => assertEveryRuleOn(off((config) => (config.rules["starci/token-only"] = false))), /token-only is off/)
+  assert.throws(() => assertEveryRuleOn(off((config) => (config.rules["declaration-no-important"] = null))), /declaration-no-important is off/)
+  assert.throws(() => assertEveryRuleOn(off((config) => (config.rules["starci/raw-brand-value"] = false))), /raw-brand-value is off/)
   assert.throws(
     () => assertEveryRuleOn(off((config) => (config.rules["starci/globals-shape"] = [true, { severity: "warning" }]))),
     /globals-shape is off or downgraded/,
   )
-  assert.throws(() => assertEveryRuleOn(off((config) => delete config.rules["starci/raw-brand-value"])), /raw-brand-value is missing/)
+  assert.throws(() => assertEveryRuleOn(off((config) => delete config.rules["starci/palette-owner"])), /palette-owner is missing/)
   assert.throws(() => assertEveryRuleOn(off((config) => (config.defaultSeverity = "warning"))), /defaultSeverity/)
   assert.throws(() => assertEveryRuleOn(off((config) => (config.ignoreDisables = false))), /ignoreDisables/)
   assert.throws(() => assertEveryRuleOn(off((config) => (config.ignoreFiles = ["a.css"]))), /ignoreFiles/)
   assert.throws(
-    () => assertEveryRuleOn(off((config) => (config.overrides = [{ files: ["**/*.module.css"], rules: { "starci/no-important": null } }]))),
+    () => assertEveryRuleOn(off((config) => (config.overrides = [{ files: ["**/*.module.css"], rules: { "starci/no-class-selector": null } }]))),
     /off or downgraded in overrides\[0\]/,
   )
   assert.doesNotThrow(() => assertEveryRuleOn(good()))
@@ -77,8 +77,8 @@ test("every rule fires through the factory config on a stylesheet that breaks it
     [".a { color: white; }", undefined],
     [".a { width: 4px; }", undefined],
     [".a { @apply w-[4px]; }", undefined],
-    [".a { color: var(--accent) !important; }", undefined],
-    [":root { --field-radius: 0.75rem; }", "repo/src/modules/brand/brand.css"],
+    [".a { @apply !p-4; }", undefined],
+    [".a { border-radius: 8px; }", undefined],
     [":root { --accent: var(--accent); }", undefined],
     [".a { color: var(--accent); }", "repo/src/app/globals.css"],
     [".a { --accent: var(--muted); }", undefined],
@@ -94,25 +94,14 @@ test("every rule fires through the factory config on a stylesheet that breaks it
   ]
   for (const [code, file] of cases) for (const warning of await lint(code, file)) fired.add(warning.rule)
   assert.deepEqual([...fired].sort(), [...ruleNames].sort())
+  assert.deepEqual((await lint(".a { color: var(--accent) !important; }")).map((warning) => warning.rule), ["declaration-no-important"])
 })
 
-test("every rule has a why with a code, an English headline and an English next step", () => {
-  const secondLanguage = /[\u00e0-\u00e3\u00e8-\u00ea\u00ec\u00ed\u00f2-\u00f5\u00f9\u00fa\u00fd\u0103\u0111\u0129\u0169\u01a1\u01b0\u1ea0-\u1ef9]/i
-  for (const name of Object.keys(rules)) {
-    const entry = why[name]
-    assert.ok(entry, `${name} has no why`)
-    assert.match(entry.code, /^[A-Z][A-Z0-9_]+$/, `${name} code`)
-    assert.doesNotMatch(entry.en, secondLanguage, `${name} en is not English`)
-    assert.match(entry.en, /<file>/, `${name} en names no <file>`)
-    assert.doesNotMatch(entry.fix, secondLanguage, `${name} fix is not English`)
-  }
-})
-
-const CODES: Record<string, string> = { "spacing-scale": "FE_SPACING_OFF_SCALE" }
-
-test("no why names a rule that does not exist, and the rules share the `fe-style-token-only` code except the spacing scale", () => {
+test("each rule has its own finding code, and the why map holds nothing else", () => {
   assert.deepEqual(Object.keys(why).sort(), Object.keys(rules).sort())
-  for (const name of Object.keys(rules)) {
-    assert.equal(why[name]?.code, CODES[name] ?? "FE_STYLE_TOKEN_ONLY", name)
+  for (const [name, entry] of Object.entries(why)) {
+    assert.deepEqual(Object.keys(entry), ["code"], name)
+    assert.match(entry.code, /^FE_[A-Z][A-Z_]+$/, `${name} code`)
   }
+  assert.equal(new Set(Object.values(why).map((entry) => entry.code)).size, Object.keys(why).length)
 })

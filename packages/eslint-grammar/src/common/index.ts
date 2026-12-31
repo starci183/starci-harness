@@ -30,7 +30,6 @@ import { rules as foldShapeRules } from "./surface/fold-shape.ts"
 import { rules as handSkeletonRules } from "./surface/hand-skeleton.ts"
 import { rules as noCardLeadDescriptionRules } from "./surface/no-card-lead-description.ts"
 import { rules as paneRules } from "./surface/pane.ts"
-import { rules as surfaceDepthRules } from "./surface/surface-depth.ts"
 import { rules as surfaceInSurfaceRules } from "./surface/surface-in-surface.ts"
 import { rules as noRawTypeSizeRules } from "./type/no-raw-type-size.ts"
 import { rules as siteTypeRoleRules } from "./type/site-type-role.ts"
@@ -70,7 +69,6 @@ export const common: readonly Law[] = [
   { law: "hand-skeleton", rules: handSkeletonRules },
   { law: "no-card-lead-description", rules: noCardLeadDescriptionRules },
   { law: "pane", rules: paneRules },
-  { law: "surface-depth", rules: surfaceDepthRules },
   { law: "surface-in-surface", rules: surfaceInSurfaceRules },
   { law: "no-raw-type-size", rules: noRawTypeSizeRules },
   { law: "site-type-role", rules: siteTypeRoleRules },

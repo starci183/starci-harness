@@ -47,8 +47,8 @@ export const rules: Readonly<Record<string, Rule.RuleModule>> = Object.fromEntri
 /** Every family rule runs at error, with no consumer override surface. */
 export const recommended: Readonly<Record<string, "error">> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))
 
-/** The failure-code guidance of every rule. */
-export const why: Readonly<Record<string, { readonly code: string; readonly en: string; readonly fix: string }>> = familyWhy
+/** The failure code of each rule; the finding's text is the rule's own `messages`. */
+export const why: Readonly<Record<string, { readonly code: string }>> = familyWhy
 
 /** The linter options of the universal canon: no inline configuration, no unused disable directive. */
 export const linterOptions: Readonly<Linter.LinterOptions> = canonLinterOptions

@@ -8,6 +8,17 @@ Earlier release notes are in Git at `85624cbbe`.
 - Joined: `no-emoji-in-source` and `no-vietnamese-in-source` are `no-non-ascii-source`; `no-copy-in-call` is in `no-hardcoded-copy`; `api-client-attaches-the-locale` in `locale-header-belongs-to-the-link`; `no-resting-branch-at-call-site` and `no-placeholder-object` in `no-placeholder-prop`; `no-data-status-prop` and `starci-grammar/slot-status-through-slotview` in `region-reads-through-slot`; `no-inline-parameter-type` in `no-inline-object-type`.
 - Removed: `no-inline-literal-prop-in-list`, `function-line-budget`, `component-line-budget` and `unit-hook-budget`.
 - Changed: `explicit-export-surface` is said once for each declaration, and `no-inline-object-type` once, of the outermost type.
+- Removed: `no-copy-resolution-below-block`; hfs holds what reaches the world below a block. App follow-up: delete the rule name from any config or comment.
+- Removed: `no-inline-lint-config`; `noInlineConfig` of the factory stays and hfs reports the markers. App follow-up: delete the rule name.
+- Removed: `no-hardcoded-endpoint-fallback`; the environment is read in `modules/config` alone (`browser-global-owner`). App follow-up: delete the rule name.
+- Removed: `no-direct-const-alias` and `client-fetch-has-signal`, rules that named no second way. App follow-up: delete the rule names.
+- Removed: `no-view-data-status`; `region-reads-through-slot` refuses the string union (message `viewStatus`). App follow-up: delete the rule name.
+- Changed: `no-data-status-shape` leaves a flag member to `region-reads-through-slot`; `no-placeholder-prop` leaves a branch on a flag to it. App follow-up: none.
+- Changed: `branch-intrinsic-state` leaves reads, navigation, words and the session to hfs; a branch effect that fetches and a leaf with state are still red. App follow-up: none.
+- Changed: `renderer-presentation-only` leaves `fetch`, `localStorage` and `sessionStorage` to `browser-global-owner`. App follow-up: none.
+- Changed: `no-inline-object-type` and `explicit-export-surface` leave the parameter of an exported component to `public-component-signature`, which no longer judges a `function` export (`prefer-arrow-export` does). App follow-up: none.
+- Changed: `no-non-ascii-source` leaves copy to `no-hardcoded-copy` and a typed mark to `starci-grammar/no-typed-arrow`. App follow-up: none.
+- Changed: `why` holds the failure code alone; the text of a finding is the rule's `messages`. App follow-up: none.
 
 ## 9.23.0 - 2027-01-01
 

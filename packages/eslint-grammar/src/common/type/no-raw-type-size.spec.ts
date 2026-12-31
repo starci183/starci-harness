@@ -21,6 +21,8 @@ test("the law publishes one rule at error", () => {
 test("TYPE-ROLES: a text-size utility, a fontSize or a CSS font-size in app source is reported", () => {
   plainTester().run("no-raw-type-size", noRawTypeSize, {
     valid: [
+      // a `style` is `no-raw-brand-value`'s one finding
+      { filename: BLOCK, code: code("<div style={{ fontSize: 12 }} />") },
       { filename: BLOCK, code: code("<span className=\"starci-type-label-item text-muted\" />") },
       { filename: BLOCK, code: code("<span className=\"text-[var(--accent)] text-success-soft-foreground\" />") },
       { filename: BLOCK, code: code("<span className=\"text-smart\" />") },
@@ -46,7 +48,6 @@ test("TYPE-ROLES: a text-size utility, a fontSize or a CSS font-size in app sour
       { filename: BLOCK, code: code("<span className=\"text-[13px]\" />"), errors: [{ messageId: "utility" }] },
       { filename: BLOCK, code: code("<span className={`p-2 text-xs`} />"), errors: [{ messageId: "utility" }] },
       { filename: BLOCK, code: "const LABEL = \"text-lg text-muted\"; export const A = () => <span className={LABEL} />", errors: [{ messageId: "utility" }] },
-      { filename: BLOCK, code: code("<div style={{ fontSize: 12 }} />"), errors: [{ messageId: "fontSize" }] },
       { filename: BLOCK, code: code("<text fontSize={12} />"), errors: [{ messageId: "fontSize" }] },
       { filename: BLOCK, code: "const css = `.note { font-size: 12px; }`; export const A = () => <style>{css}</style>", errors: [{ messageId: "css" }] },
     ],

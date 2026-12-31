@@ -13,27 +13,20 @@ import type { TSESTree } from "@typescript-eslint/utils"
 import type { Rule as EslintRule } from "eslint"
 import { eslintRules } from "../../shared/eslint-boundary.ts"
 import { inFragment } from "../../shared/fragment.ts"
+import { COLOR_FUNCTION, HEX_COLOR, NAMED_COLORS, PIXEL_LENGTH } from "../../shared/brand-value.ts"
+import { isProductSource } from "../../shared/scope.ts"
+import { underLookalike } from "../boundary/no-hand-built-lookalike.ts"
+import { inRefusedStyle } from "../../shared/refused-style.ts"
+import { CSS_FONT_SIZE_DECLARATION, isTokenFile } from "../type/no-raw-type-size.ts"
 import { isGlobalName, keyText, memberName, unwrapped } from "../../shared/names.ts"
 import { defineRule, type Node } from "../../shared/rule.ts"
 import { isContentFile } from "../../shared/scope.ts"
-
-/** A hex colour: 3, 4, 6 or 8 digits, not a longer word and not part of an identifier or a path. */
-const HEX_COLOR = /(?<![\w&/])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])/
-
-/** A functional colour notation. */
-const COLOR_FUNCTION = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\(/i
-
-/** The CSS named colours (not `transparent`, `currentcolor` or a system colour, which carry no brand value). */
-const NAMED_COLORS = "aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|black|blanchedalmond|blue|blueviolet|brown|burlywood|cadetblue|chartreuse|chocolate|coral|cornflowerblue|cornsilk|crimson|cyan|darkblue|darkcyan|darkgoldenrod|darkgray|darkgreen|darkgrey|darkkhaki|darkmagenta|darkolivegreen|darkorange|darkorchid|darkred|darksalmon|darkseagreen|darkslateblue|darkslategray|darkslategrey|darkturquoise|darkviolet|deeppink|deepskyblue|dimgray|dimgrey|dodgerblue|firebrick|floralwhite|forestgreen|fuchsia|gainsboro|ghostwhite|gold|goldenrod|gray|green|greenyellow|grey|honeydew|hotpink|indianred|indigo|ivory|khaki|lavender|lavenderblush|lawngreen|lemonchiffon|lightblue|lightcoral|lightcyan|lightgoldenrodyellow|lightgray|lightgreen|lightgrey|lightpink|lightsalmon|lightseagreen|lightskyblue|lightslategray|lightslategrey|lightsteelblue|lightyellow|lime|limegreen|linen|magenta|maroon|mediumaquamarine|mediumblue|mediumorchid|mediumpurple|mediumseagreen|mediumslateblue|mediumspringgreen|mediumturquoise|mediumvioletred|midnightblue|mintcream|mistyrose|moccasin|navajowhite|navy|oldlace|olive|olivedrab|orange|orangered|orchid|palegoldenrod|palegreen|paleturquoise|palevioletred|papayawhip|peachpuff|peru|pink|plum|powderblue|purple|rebeccapurple|red|rosybrown|royalblue|saddlebrown|salmon|sandybrown|seagreen|seashell|sienna|silver|skyblue|slateblue|slategray|slategrey|snow|springgreen|steelblue|tan|teal|thistle|tomato|turquoise|violet|wheat|white|whitesmoke|yellow|yellowgreen"
 
 /** A Tailwind arbitrary value that is a named colour: `bg-[red]`, `text-[color:navy]`. A `var(--token)` or a length is not one. */
 const ARBITRARY_NAMED_COLOR = new RegExp(String.raw`-\[(?:color:)?(?:${NAMED_COLORS})\](?![\w-])`, "i")
 
 /** A Tailwind default-palette class (`bg-red-500`, `text-slate-900`): a raw colour that skipped the brand tokens. */
 const PALETTE_CLASS = /(?<![\w-])(?:bg|text|border|border-[xytrblse]|ring|ring-offset|outline|fill|stroke|from|via|to|divide|decoration|accent|caret|shadow|placeholder)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-(?:50|100|200|300|400|500|600|700|800|900|950)(?![\w-])/
-
-/** A pixel length, not inside an arbitrary-value bracket and not part of a longer number or word. */
-const PIXEL_LENGTH = /(?<![\w.#[-])-?(?:\d+\.?\d*|\.\d+)px\b/
 
 /** Attributes whose value is a fragment or an id, where a `#abc` is not a colour. */
 const NON_COLOR_ATTRS: ReadonlySet<string | null> = new Set(["href", "id", "htmlFor", "to", "name", "aria-controls", "aria-labelledby", "aria-describedby"])
@@ -63,6 +56,10 @@ const isModuleSpecifier = ({ parent }: Node): boolean =>
 /** `<node>.style`. */
 const isStyleMember = (node: Node): boolean => memberName(unwrapped(node)) === "style"
 
+/** Whether a class list holds a raw colour or pixel length this rule reports. */
+export const holdsRawBrandValue = (text: string): boolean =>
+  HEX_COLOR.test(text) || COLOR_FUNCTION.test(text) || ARBITRARY_NAMED_COLOR.test(text) || PALETTE_CLASS.test(text) || PIXEL_LENGTH.test(text)
+
 /** A look comes from the Grammar: no style, no raw colour, no pixel length. */
 export const noRawBrandValue = defineRule({
   meta: {
@@ -83,11 +80,15 @@ export const noRawBrandValue = defineRule({
   create(context) {
     if (isContentFile(context)) return {}
     const scan = (node: Node, text: string | null | undefined): void => {
+      // a `style` is one finding, and an element drawn by hand is `no-hand-built-lookalike`'s
+      if (inRefusedStyle(node) || underLookalike(context, node)) return
       if (!text || text.startsWith("data:") || /^https?:\/\//i.test(text) || isModuleSpecifier(node) || NON_COLOR_ATTRS.has(attributeOfText(node))) return
       const outside = !inFragment(context, node)
       const color = HEX_COLOR.exec(text) ?? COLOR_FUNCTION.exec(text) ?? (outside ? ARBITRARY_NAMED_COLOR.exec(text) ?? PALETTE_CLASS.exec(text) : null)
       if (color !== null) return context.report({ node, messageId: "color", data: { value: color[0].replace(/\($/, "(...)").replace(/^-/, "") } })
-      const length = outside ? PIXEL_LENGTH.exec(text) : null
+      // a length of a `font-size` in a CSS text is `no-raw-type-size`'s
+      const sized = outside && isProductSource(context) && !isTokenFile(context) ? text.replace(CSS_FONT_SIZE_DECLARATION, "") : text
+      const length = outside ? PIXEL_LENGTH.exec(sized) : null
       if (length !== null) context.report({ node, messageId: "length", data: { value: length[0] } })
     }
     const domStyle = (node: Node, what: string): void => context.report({ node, messageId: "domStyle", data: { what } })

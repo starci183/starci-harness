@@ -5,10 +5,12 @@ import { attributeOf, grammarName } from "../../lib/grammar-jsx.ts"
 import { defineRule } from "../../lib/rule-contract.ts"
 import type { Context } from "../../lib/types.ts"
 import { leavesFragments } from "../../lib/leaves-fragments.ts"
+import { READING_TEXT_ROLES } from "../../shared/grammar-scale.generated.ts"
+import { isSiteFile } from "../../lib/site-scope.ts"
+import { SITE_ROLES } from "./site-type-role.ts"
 
 /**
- * THE TYPE NESTING LAW (TYPE-NESTING; DNA-COMMON-TYPE-NESTED-NOT-LARGER and
- * DNA-COMMON-TYPE-LEAD-PAGE-ONLY). Type steps down, or stays equal, as blocks nest: text inside a block is never larger than the
+ * THE TYPE NESTING LAW (TYPE-NESTING; DNA-COMMON-TYPE-NESTED-NOT-LARGER). Type steps down, or stays equal, as blocks nest: text inside a block is never larger than the
  * block's own heading, and the reading and lead sizes are the page's own narration, never a nested block's.
  *
  * WHAT IT READS, in product source, the part a file states statically:
@@ -22,7 +24,7 @@ import { leavesFragments } from "../../lib/leaves-fragments.ts"
  */
 
 /** The roles of long reading and of the site's lead line: larger than body, the page's own narration only. */
-export const READING_ROLES: readonly string[] = Object.freeze(["reading.body", "reading.title", "lead"])
+export const READING_ROLES: readonly string[] = Object.freeze([...READING_TEXT_ROLES, "lead"])
 
 /** The Grammar blocks that own a heading, and so a type rank their content must not exceed. */
 export const HEADED_BLOCKS: ReadonlySet<string> = new Set(["Section", "SurfaceCard", "Accordion", "Disclosure"])
@@ -40,7 +42,7 @@ const literalOf = (attribute: TSESTree.JSXAttribute | undefined): string | numbe
 }
 
 /** The headed Grammar blocks around a node, nearest first. */
-const enclosingBlocks = (context: Context, node: TSESTree.Node): TSESTree.JSXOpeningElement[] => {
+export const enclosingBlocks = (context: Context, node: TSESTree.Node): TSESTree.JSXOpeningElement[] => {
   const found: TSESTree.JSXOpeningElement[] = []
   for (let at: TSESTree.Node | null | undefined = node.parent; at !== undefined && at !== null; at = at.parent) {
     if (at.type !== "JSXElement" || at.openingElement === node) continue
@@ -70,6 +72,8 @@ export const typeNesting: Rule.RuleModule = defineRule({
         if (name === "Text") {
           const role = literalOf(attributeOf(node, "role"))
           if (typeof role !== "string" || !READING_ROLES.includes(role)) return
+          // a site role in a console is `site-type-role`'s: one role, one report
+          if (SITE_ROLES.includes(role) && !isSiteFile(context, context.filename)) return
           const [nearest] = enclosingBlocks(context, node)
           if (nearest !== undefined) context.report({ node: node as never, messageId: "lead", data: { role, block: grammarName(context, nearest) ?? "block" } })
           return

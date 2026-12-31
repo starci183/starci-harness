@@ -12,7 +12,8 @@ import type { ReaderContext } from "../../lib/types.ts"
  * Which tags are refused is decided by the package: a tag is in the list only when `@starci/grammar` exports a component that
  * renders it (`GRAMMAR_OWNERS` below, each entry verified against the package source by the twin test). A tag the grammar has no
  * component for (`div`, `br`, `aside`, `article`) is not refused: there is nothing to compose instead, and refusing it would
- * demand a workaround. When the grammar gains a component for one, the tag joins the list. An `<a>` is refused for a route of the app alone.
+ * demand a workaround. When the grammar gains a component for one, the tag joins the list. An `<a>` is left alone for an address that leaves the app or
+ * the page. An element `no-hand-built-lookalike` names is that rule's finding, and the `<li>` of a refused list are not reported beside their list.
  *
  * WHERE IT APPLIES. App source that composes the grammar (slots `fe.feature`, `fe.components`, `fe.route`, `fe.hooks`) and any
  * workspace package except the `<family>-ui` package (`fe.package.ui`), whose components are the renderers and are the one place
@@ -23,6 +24,8 @@ import type { ReaderContext } from "../../lib/types.ts"
 import { attribute, attributeValue, stringOf } from "../../shared/ast.ts"
 import { hfsOf } from "../../shared/hfs.ts"
 import { leavesFragments } from "../../lib/leaves-fragments.ts"
+import { underLookalike } from "./no-hand-built-lookalike.ts"
+import type { TSESTree } from "@typescript-eslint/types"
 
 /**
  * The intrinsic elements of page structure and text, each with the grammar components that render it.
@@ -45,6 +48,7 @@ export const GRAMMAR_OWNERS: Readonly<Record<string, string>> = Object.freeze({
   main: "WorkspaceShell",
   figure: "Image, Illustration or Video", figcaption: "Image, Illustration or Video",
   img: "Image or Illustration", picture: "Image or Illustration", video: "Video",
+  a: "Link",
   button: "Button or IconButton", input: "Input, Switch or Checkbox", select: "Select", textarea: "Textarea",
 })
 
@@ -68,6 +72,15 @@ export const composesGrammar = (context: ReaderContext, file: string): boolean =
   return APP_SLOTS.has(slot) || hfs.tierOf(file) === "package"
 }
 
+/** Whether an `<li>` stands in a `<ul>` or `<ol>`, which is the finding. */
+const inRefusedList = (opening: TSESTree.JSXOpeningElement): boolean => {
+  for (let current: TSESTree.Node | undefined = opening.parent.parent; current; current = current.parent) {
+    if (current.type !== "JSXElement" || current.openingElement.name.type !== "JSXIdentifier") continue
+    return current.openingElement.name.name === "ul" || current.openingElement.name.name === "ol"
+  }
+  return false
+}
+
 /** No raw structural or text element in app source or in a package that composes the grammar. */
 export const noRawStructuralElement: Rule.RuleModule = defineRule({
   meta: {
@@ -77,8 +90,6 @@ export const noRawStructuralElement: Rule.RuleModule = defineRule({
     messages: {
       raw:
         "A raw `<{{tag}}>`. Structure, text, media and controls are composed from the grammar (`@starci/grammar`, or the repository's `<family>-ui` package): use {{owner}}. A raw tag brings none of the design system's density, landmark, focus and state contract, and the class names written to make up for it start a second visual language. If the grammar cannot express this structure, add the component to the grammar or the ui package rather than drawing it here.",
-      internal:
-        "`<a href=\"{{href}}\">` for a route of this app reloads the page, skips prefetch and drops the locale. Use the locale-aware `Link`, with an address built by `modules/routes`.",
     },
   },
   create(context) {
@@ -87,13 +98,15 @@ export const noRawStructuralElement: Rule.RuleModule = defineRule({
     return {
       JSXOpeningElement(node) {
         if (node.name.type !== "JSXIdentifier") return
-        if (node.name.name === "a") {
+        const tag = node.name.name
+        if (tag === "a") {
           const href = stringOf(attributeValue(attribute(node, "href")))
-          if (href !== null && href !== "" && !LEAVES_THE_APP.test(href)) context.report({ node, messageId: "internal", data: { href } })
-          return
+          if (href !== null && LEAVES_THE_APP.test(href)) return
         }
-        const owner = Object.hasOwn(GRAMMAR_OWNERS, node.name.name) ? GRAMMAR_OWNERS[node.name.name] ?? null : null
-        if (owner !== null) context.report({ node, messageId: "raw", data: { tag: node.name.name, owner: `\`${owner}\`` } })
+        const owner = Object.hasOwn(GRAMMAR_OWNERS, tag) ? GRAMMAR_OWNERS[tag] ?? null : null
+        if (owner === null || underLookalike(context, node as never) || (tag === "li" && inRefusedList(node as never))) return
+        const use = tag === "ul" || tag === "ol" ? "`Section kind=\"list\"` with `ListRow` rows (else `SurfaceCard`)" : `\`${owner}\``
+        context.report({ node, messageId: "raw", data: { tag, owner: use } })
       },
     }
   },

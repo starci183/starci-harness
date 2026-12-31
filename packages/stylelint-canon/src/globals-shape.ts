@@ -4,7 +4,7 @@
  *
  * Allowed at the top level: `@import`, `@source`, and a `:root`, `.dark` or `[data-theme]` block (or a Tailwind
  * `@theme` block) that holds custom-property declarations and nothing else. A token declared here is an alias of
- * grammar tokens (`--page-x: var(--grammar-page-inset)`): its value is made of `var()` references only, because
+ * tokens of the theme (`--page-x: var(--spacing)`): its value is made of `var()` references only, because
  * a written value belongs in `brand.css`. Everything else - an element or class rule, `@apply`, `@layer`,
  * `@media`, a plain declaration - is component CSS in the one file every route loads.
  */
@@ -12,6 +12,7 @@ import type { AtRule, Rule } from "postcss"
 import { makeRule } from "./lib/make-rule.ts"
 import { fileKind, fileOf } from "./lib/scope.ts"
 import { isAliasValue } from "./lib/values.ts"
+import { isPrivateToken } from "./lib/vocabulary.ts"
 
 /** Selectors a token block may use. */
 const TOKEN_SELECTOR = /^(?::root|html|\.dark|\.light|\[data-theme=["']?(?:dark|light)["']?\]|:root\[data-theme=["']?(?:dark|light)["']?\]|:root\.(?:dark|light))$/
@@ -43,7 +44,7 @@ export const globalsShape = makeRule(
     notToken: (prop: string) =>
       `\`${prop}\` in globals.css is not a token: only custom properties (\`--name\`) are declared here.`,
     notAlias: (prop: string, value: string) =>
-      `\`${prop}: ${value}\` writes a value. A token in globals.css aliases grammar tokens with \`var(--...)\`; values are written in \`modules/brand/brand.css\`.`,
+      `\`${prop}: ${value}\` writes a value. A token in globals.css aliases a token of the theme with \`var(--...)\`; values are written in \`modules/brand/brand.css\`.`,
     missingLayers: () =>
       `globals.css must \`@import "@starci/grammar/layers.css";\` as its first import (before \`@import "tailwindcss";\`) so \`@layer starci-grammar-lock\` precedes Tailwind utilities.`,
     layersNotFirst: () =>
@@ -58,6 +59,7 @@ export const globalsShape = makeRule(
         if (child.type === "comment") return
         if (child.type !== "decl") return report(child, "notToken", [child.type === "rule" ? child.selector : `@${child.name}`])
         if (!child.prop.startsWith("--")) return report(child, "notToken", [child.prop], { word: child.prop })
+        if (isPrivateToken(child.prop)) return
         if (!isAliasValue(child.value)) report(child, "notAlias", [child.prop, child.value], { word: child.value })
       })
     }

@@ -2,7 +2,7 @@
  * `starci/fragment-scope` (HFS `fe-style-token-only` `FE_STYLE_TOKEN_ONLY`): a Fragment stylesheet styles its own region and nothing else.
  *
  * A Fragment region (`<Fragment reason>` of `@starci/grammar`) is the app's own place, so its CSS is the app's own: the look rules
- * (`token-only`, `raw-brand-value`, `no-class-selector`, `spacing-scale`, `radius-role`, `breakpoint-scale`, `no-apply-raw`) do not run on it. The
+ * (`raw-brand-value`, `no-class-selector`, `spacing-scale`, `radius-role`, `breakpoint-scale`, `no-apply-raw`) do not run on it. The
  * integrity rules still do, and this rule keeps the CSS inside the region by name.
  *
  * A Fragment stylesheet is `<kebab-name>.fragment.css`, beside the block's TSX; the one shared by several regions is `src/app/site.fragment.css`
@@ -19,6 +19,7 @@ import type { Rule } from "postcss"
 import { GRAMMAR_CLASS_NAMESPACES, GRAMMAR_STAMP_ATTRIBUTES } from "@starci/eslint-grammar/families"
 import { makeRule } from "./lib/make-rule.ts"
 import { fileKind, fileOf, regionNameOf } from "./lib/scope.ts"
+import { isPrivateToken } from "./lib/vocabulary.ts"
 
 /** A kebab word: lowercase letters and digits joined by single hyphens. */
 const KEBAB = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
@@ -96,7 +97,7 @@ export const fragmentScope = makeRule(
       if (name.startsWith("--") && !within(name.slice(2), prefix)) report(rule, "property", [name, prefix], { word: name })
     })
     root.walkDecls((decl) => {
-      if (decl.prop.startsWith("--") && !within(decl.prop.slice(2), prefix)) report(decl, "property", [decl.prop, prefix], { word: decl.prop })
+      if (decl.prop.startsWith("--") && !isPrivateToken(decl.prop) && !within(decl.prop.slice(2), prefix)) report(decl, "property", [decl.prop, prefix], { word: decl.prop })
     })
   },
 )

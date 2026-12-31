@@ -1,4 +1,5 @@
 import type { Rule } from "eslint"
+import { GAP_ROLES, SPACING_PX } from "../../shared/grammar-scale.generated.ts"
 import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "../../shared/scope.ts"
 import { FORM_CONTROLS, attributeOf, elementNameOf, grammarName, isFragmentElement, renderedChildren, stringProp } from "../../lib/grammar-jsx.ts"
@@ -44,7 +45,7 @@ import { leavesFragments } from "../../lib/leaves-fragments.ts"
 /** The gap roles, narrowest first. */
 const ROLES = ["identity", "inline", "row", "section", "region"] as const
 type RoleName = (typeof ROLES)[number]
-const PIXELS: Readonly<Record<RoleName, number>> = { identity: 4, inline: 8, row: 16, section: 32, region: 48 }
+const PIXELS: Readonly<Record<RoleName, number>> = Object.fromEntries(ROLES.map((role) => [role, SPACING_PX[GAP_ROLES[role]]])) as Record<RoleName, number>
 
 /** The layout elements whose gap is a role. */
 const LAYOUTS = new Set(["Stack", "Cluster", "PaneSection", "Section", "Grid", "Form", "Fieldset"])

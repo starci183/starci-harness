@@ -151,7 +151,7 @@ export const tierProps: Rule.RuleModule = {
  * animation library is imported anywhere. The graph and markdown libraries are imported ONLY inside Grammar's core ext, each in its
  * own ext (`src/core/ext/graph`, `src/core/ext/markdown`), and declared only as optional peers: an app that never imports an ext
  * entry installs none of them. The same lists are read by `scripts/check-libraries.mts`, which also judges the stories and the
- * manifest; apps never import these libraries themselves (they import `@starci/grammar/core/ext/graph` or `/markdown`).
+ * manifest (it is the one check of these imports); apps never import these libraries themselves (they import `@starci/grammar/core/ext/graph` or `/markdown`).
  */
 export const MOTION_LIBRARIES: readonly RegExp[] = [
     /^(?:motion|framer-motion)(?:\/|$)/u,
@@ -187,32 +187,6 @@ export const libraryProblem = (file: string, specifier: string): string | null =
     const owner = Object.entries(EXT_LIBRARIES).find(([, patterns]) => patterns.some((pattern) => pattern.test(specifier)))?.[0]
     if (owner === undefined || extOf(file) === owner) return null
     return `\`${specifier}\` is a library of the core's ${owner} ext: only src/core/ext/${owner} imports it (an app draws through @starci/grammar/core/ext/${owner}).`
-}
-
-/** True for a module specifier no file of the Grammar outside its ext may import. */
-export const isBannedLibrary = (specifier: string): boolean => libraryProblem("src/core/index.ts", specifier) !== null
-
-/** The Grammar imports no animation library, and a graph or markdown library only inside its own ext (static, re-export, dynamic or `require`). */
-export const noGraphOrAnimationLibrary: Rule.RuleModule = {
-    meta: { type: "problem", schema: [], docs: { description: "No animation library; a graph or markdown library only inside its own core ext." } },
-    create(context) {
-        const file = context.filename
-        const judge = (node: Rule.Node, specifier: unknown): void => {
-            if (typeof specifier !== "string") return
-            const problem = libraryProblem(file, specifier)
-            if (problem !== null) context.report({ node, message: problem })
-        }
-        return {
-            ImportDeclaration(node) { judge(node, node.source.value) },
-            ExportAllDeclaration(node) { judge(node, node.source.value) },
-            ExportNamedDeclaration(node) { if (node.source) judge(node, node.source.value) },
-            ImportExpression(node) { if (node.source.type === "Literal") judge(node, node.source.value) },
-            CallExpression(node) {
-                const argument = node.arguments[0]
-                if (nameOf(node.callee) === "require" && argument !== undefined && argument.type === "Literal") judge(node, argument.value)
-            },
-        }
-    },
 }
 
 /**
@@ -260,4 +234,4 @@ export const extBoundary: Rule.RuleModule = {
     },
 }
 
-export default { rules: { "ext-boundary": extBoundary, "no-graph-or-animation-library": noGraphOrAnimationLibrary, "no-literal-look": noLiteralLook, "tier-props": tierProps } }
+export default { rules: { "ext-boundary": extBoundary, "no-literal-look": noLiteralLook, "tier-props": tierProps } }

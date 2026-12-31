@@ -22,6 +22,8 @@ test("the law publishes one rule and it is an error", () => {
 test("SURFACE-IN-SURFACE: a hand-made divided row list inside a surface is refused", () => {
   plainTester().run("surface-in-surface", surfaceInSurface, {
     valid: [
+      // a raw `ul` is `no-raw-structural-element`'s one finding
+      { filename: BLOCK, code: code(`<SurfaceCard label="Runs"><ul>${ROWS}</ul></SurfaceCard>`) },
       // the Grammar list
       { filename: BLOCK, code: code("<SurfaceCard label=\"Runs\"><Section kind=\"list\" items={rows} /></SurfaceCard>") },
       // a divided list outside any surface
@@ -44,7 +46,6 @@ test("SURFACE-IN-SURFACE: a hand-made divided row list inside a surface is refus
       { filename: BLOCK, code: code(`<Drawer title="Edit"><Stack gap="row">${ROWS}</Stack></Drawer>`), errors: [handMade] },
       { filename: BLOCK, code: code(`<Dialog title="Pick"><G.Stack gap="row">${ROWS}</G.Stack></Dialog>`), errors: [handMade] },
       { filename: BLOCK, code: code(`<PaneSection><div>${ROWS}</div></PaneSection>`), errors: [handMade] },
-      { filename: BLOCK, code: code(`<SurfaceCard label="Runs"><ul>${ROWS}</ul></SurfaceCard>`), errors: [handMade] },
       // a rail of a main-rail grid
       { filename: BLOCK, code: code(`<Grid kind="main-rail" rail={<Stack gap="row">${ROWS}</Stack>}><Text>Main</Text></Grid>`), errors: [handMade] },
       // rows mapped, each followed by a Divider

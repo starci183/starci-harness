@@ -9,17 +9,24 @@ import { lintRule, textAt } from "./testing.ts"
 
 const rule = (declarations: string) => lintRule("spacing-scale", `[data-a] { ${declarations} }`, "apps/web/src/app/x.css")
 
-test("accepts every step of the scale, in rem or px, either sign, in a fallback or a calc term", async () => {
-  assert.deepEqual(await rule("padding: 0.75rem; gap: 0.25rem 0.5rem; margin-block: 1.5rem 2rem; padding-block: 1rem 3rem;"), [])
-  assert.deepEqual(await rule("padding-inline: 12px 24px; row-gap: 32px; column-gap: 4px; margin: 16px 48px;"), [])
-  assert.deepEqual(await rule("margin-inline: calc(-1 * var(--grammar-inset, 0.75rem)); padding: var(--grammar-row-gap, 0.75rem);"), [])
+test("accepts every step of the scale where a step is carried: a custom property and brand.css", async () => {
+  assert.deepEqual(await rule("--card-gap: 0.25rem; --card-inset: 3rem; --row-padding: 24px;"), [])
+  assert.deepEqual(await lintRule("spacing-scale", ":root { padding: 1rem; --card-inset: 0.75rem; }", "apps/web/src/modules/brand/brand.css"), [])
   assert.deepEqual(await rule("margin: -1px; gap: 1px; padding: 2px; padding-block: 0;"), [])
 })
 
+test("refuses a step written as a length where content is placed, a fallback included", async () => {
+  for (const declaration of ["padding: 1rem;", "gap: 12px;", "margin-inline: calc(-1 * var(--card-inset, 0.75rem));", "top: 1rem;", "inset-block-start: 0.5rem;"]) {
+    const warnings = await rule(declaration)
+    assert.equal(warnings.length, 1, declaration)
+    assert.match(textAt(warnings, 0), /is a distance written in place/, declaration)
+  }
+})
+
 test("judges a custom property that carries a gap or an inset by the same steps", async () => {
-  assert.deepEqual(await rule("--grammar-inset-card: 1rem; --grammar-region-gap: 3rem;"), [])
-  assert.equal((await rule("--grammar-inset-card: 1.25rem;")).length, 1)
-  assert.equal((await rule("--grammar-region-gap: 40px;")).length, 1)
+  assert.deepEqual(await rule("--card-inset: 1rem; --region-gap: 3rem;"), [])
+  assert.equal((await rule("--card-inset: 1.25rem;")).length, 1)
+  assert.equal((await rule("--region-gap: 40px;")).length, 1)
 })
 
 test("refuses a length between the steps or above the last, wherever it is written", async () => {
@@ -31,7 +38,7 @@ test("refuses a length between the steps or above the last, wherever it is writt
   assert.equal((await rule("margin: -3px; padding: 3px;")).length, 2)
   assert.equal((await rule("padding: var(--grammar-inset, 1.25rem);")).length, 1)
   assert.equal((await rule("gap: calc(4rem + 2px);")).length, 1)
-  assert.equal((await rule("--grammar-pane-inset-inline: 2.5rem;")).length, 1)
+  assert.equal((await rule("--pane-inset-inline: 2.5rem;")).length, 1)
 })
 
 test("refuses a fluid spacing value", async () => {
@@ -41,7 +48,7 @@ test("refuses a fluid spacing value", async () => {
 })
 
 test("does not judge widths, positions, font-relative or proportional lengths", async () => {
-  assert.deepEqual(await rule("width: 1rem; inset-block-start: 1rem; padding: 0.125em 0.375em; margin-inline: 5%;"), [])
+  assert.deepEqual(await rule("width: 1rem; padding: 0.125em 0.375em; margin-inline: 5%; top: 4px;"), [])
 })
 
 // The Grammar keeps no spec suite (contexts/ui/screen.md), so its stylesheets are judged here, read from the
@@ -55,7 +62,8 @@ test("every Grammar stylesheet keeps its spacing on the scale", async () => {
   const found: string[] = []
   for (const file of sheets) {
     const result = await stylelint.lint({ code: fs.readFileSync(file, "utf8"), codeFilename: file, config: { plugins: [spacingScale.plugin], rules: { [spacingScale.ruleName]: true } } })
-    for (const warning of result.results[0]?.warnings ?? []) found.push(`${path.relative(grammarSrc, file)}:${String(warning.line)} ${warning.text}`)
+    // the Grammar writes the scale itself; an app names it, so only a step off the scale is a fault here
+    for (const warning of (result.results[0]?.warnings ?? []).filter((entry) => !entry.text.includes("written in place"))) found.push(`${path.relative(grammarSrc, file)}:${String(warning.line)} ${warning.text}`)
   }
   assert.deepEqual(found, [])
 })

@@ -60,8 +60,7 @@ test("FE-GRAMMAR-1: page structure and text are grammar components, not raw tags
       // the document shell belongs to the layout
       { filename: at("apps/web/src/app/[locale]/layout.tsx"), code: "export default () => <html lang={locale}><body>{children}</body></html>" },
       // an address outside the app, an anchor of this page and an address the file cannot show
-      ...["https://example.test", "mailto:a@example.test", "//example.test", "#top", ""].map((href) => ({ filename: FEATURE, code: `export const A = () => <a href="${href}">x</a>` })),
-      { filename: FEATURE, code: "export const A = () => <a href={href}>x</a>" },
+      ...["https://example.test", "mailto:a@example.test", "//example.test", "#top"].map((href) => ({ filename: FEATURE, code: `export const A = () => <a href="${href}">x</a>` })),
       // the grammar has no component for sound
       { filename: FEATURE, code: "export const A = () => <audio src={src} />" },
       // a member component is not an intrinsic element
@@ -75,6 +74,10 @@ test("FE-GRAMMAR-1: page structure and text are grammar components, not raw tags
       { filename: at("scripts/render.tsx"), code: raw("p") },
     ],
     invalid: [
+      { filename: FEATURE, code: 'export const A = () => <a href="">x</a>', errors: [{ messageId: "raw" }] },
+      // a route of the app is judged like any raw tag: the address itself is `starci-fe/no-hardcoded-route`'s
+      { filename: FEATURE, code: 'export const A = () => <a href="/orders">x</a>', errors: [{ messageId: "raw" }] },
+      { filename: FEATURE, code: "export const A = () => <a href={href}>x</a>", errors: [{ messageId: "raw" }] },
       { filename: FEATURE, code: raw("p"), errors: [{ messageId: "raw" }] },
       { filename: FEATURE, code: raw("span"), errors: [{ messageId: "raw" }] },
       { filename: FEATURE, code: raw("h2"), errors: [{ messageId: "raw" }] },
@@ -90,7 +93,6 @@ test("FE-GRAMMAR-1: page structure and text are grammar components, not raw tags
       { filename: FEATURE, code: raw("fieldset"), errors: [{ messageId: "raw" }] },
       { filename: FEATURE, code: raw("figure"), errors: [{ messageId: "raw" }] },
       ...["button", "input", "select", "textarea", "img", "picture", "video"].map((tag) => ({ filename: FEATURE, code: `export const A = () => <${tag} />`, errors: [{ messageId: "raw" }] })),
-      { filename: FEATURE, code: 'export const A = () => <a href="/orders">x</a>', errors: [{ messageId: "internal" }] },
       { filename: FEATURE, code: "export const A = () => <hr />", errors: [{ messageId: "raw" }] },
       { filename: FEATURE, code: "export const A = () => <dl><dt>a</dt><dd>b</dd></dl>", errors: [{ messageId: "raw" }, { messageId: "raw" }, { messageId: "raw" }] },
       { filename: FEATURE, code: "export const A = () => <table><thead><tr><th>a</th></tr></thead><tbody><tr><td>b</td></tr></tbody></table>", errors: Array(7).fill({ messageId: "raw" }) },

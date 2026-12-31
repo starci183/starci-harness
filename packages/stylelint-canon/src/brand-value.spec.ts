@@ -1,34 +1,7 @@
-/**
- * The notion of a raw brand value is shared with `@starci/eslint-grammar` `no-raw-brand-value`. This twin test reads
- * that rule's source and fails when any of the three patterns differs from ours, so the two cannot drift.
- */
+/** What `findRawBrandValue` takes for a raw brand value; the patterns are `@starci/eslint-grammar`'s. */
 import assert from "node:assert/strict"
-import fs from "node:fs"
-import path from "node:path"
 import test from "node:test"
-import { fileURLToPath } from "node:url"
-import { COLOR_FUNCTION, HEX_COLOR, NAMED_COLORS, PIXEL_LENGTH, findRawBrandValue } from "./lib/brand-value.ts"
-
-const here = path.dirname(fileURLToPath(import.meta.url))
-/** The rule of the TypeScript half, in the package beside this one. */
-const ESLINT_RULE = path.resolve(here, "..", "..", "eslint-grammar", "src", "common", "surface", "brand-values.ts")
-
-test("HEX_COLOR, COLOR_FUNCTION and PIXEL_LENGTH equal eslint-grammar's",
-  () => {
-    const source = fs.readFileSync(ESLINT_RULE, "utf8")
-    const literal = (name: string): string => {
-      const match = new RegExp(`^(?:export )?const ${name}(?::\\s*RegExp)? = (/.*/[a-z]*)$`, "m").exec(source)
-      assert.ok(match, `${name} not found in brand-values`)
-      return match[1] ?? ""
-    }
-    assert.equal(String(HEX_COLOR), literal("HEX_COLOR"))
-    assert.equal(String(COLOR_FUNCTION), literal("COLOR_FUNCTION"))
-    assert.equal(String(PIXEL_LENGTH), literal("PIXEL_LENGTH"))
-    const names = new RegExp("^(?:export )?const NAMED_COLORS = \"([a-z|]+)\"$", "m").exec(source)
-    assert.ok(names, "NAMED_COLORS not found in brand-values")
-    assert.equal(NAMED_COLORS, names[1])
-  },
-)
+import { findRawBrandValue } from "./lib/brand-value.ts"
 
 test("findRawBrandValue classifies the same samples the TypeScript rule reports or leaves alone", () => {
   assert.deepEqual(findRawBrandValue("#ff0000"), { kind: "color", value: "#ff0000" })

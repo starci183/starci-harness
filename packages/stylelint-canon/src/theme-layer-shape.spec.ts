@@ -66,10 +66,16 @@ test("a compound selector with one selector that is no theme scope is still refu
 })
 
 test("accepts every HeroUI token an app may set, the scrollbar and the information tone included", async () => {
-  const tokens = ["--scrollbar", "--scrollbar-thumb", "--disabled-opacity", "--surface-shadow", "--segment", "--backdrop", "--radius", "--field-radius", "--tooltip-delay"]
+  const tokens = ["--scrollbar", "--scrollbar-thumb", "--disabled-opacity", "--surface-shadow", "--segment", "--backdrop", "--radius", "--tooltip-delay"]
   const tones = ["success", "warning", "danger", "info"].flatMap((tone) => [`--${tone}-soft`, `--${tone}-soft-foreground`, `--${tone}-soft-hover`])
   const block = [...tokens, ...tones].map((name) => `${name}: #eee;`).join(" ")
   assert.deepEqual(await rule(`:root { ${block} } .dark { ${block} }`), [])
+})
+
+test("refuses a corner beside the one knob", async () => {
+  const warnings = await rule(":root { --field-radius: 0.75rem; }")
+  assert.equal(warnings.length, 1)
+  assert.match(textAt(warnings, 0), /--field-radius.*one knob/)
 })
 
 test("accepts the four app brand tokens of the intent informative, and no other informative name", async () => {
@@ -95,14 +101,10 @@ test("no rule of the canon refuses a brand layer that sets HeroUI's tokens, what
   assert.deepEqual((await lint(code, FILES.brand)).map((warning) => `${warning.rule}: ${warning.text}`), [])
 })
 
-test("refuses retired --starci-core-*, --grammar-* and --offset-pop-* private tokens in both brand.css and src/app/theme.css", async () => {
+test("leaves a private token in brand.css and src/app/theme.css to `no-grammar-private-token`, the one finding", async () => {
   for (const file of [FILES.brand, FILES.theme, "fe/apps/web/src/app/theme.css"]) {
-    const warnings = await rule(
-      ":root { --starci-core-tabs-indicator: var(--foreground); --grammar-choice-ring: var(--muted); --offset-pop-shadow: none; }",
-      file,
-    )
-    assert.equal(warnings.length, 3, file)
-    assert.match(textAt(warnings, 0), /--starci-core-tabs-indicator.*not a token HeroUI or the grammar publishes/)
+    const warnings = await lint(":root { --starci-core-tabs-indicator: var(--foreground); --grammar-choice-ring: var(--muted); --offset-pop-shadow: none; }", file)
+    assert.deepEqual(warnings.map((warning) => warning.rule), ["starci/no-grammar-private-token", "starci/no-grammar-private-token", "starci/no-grammar-private-token"], file)
   }
 })
 

@@ -4,7 +4,7 @@
  * A `.sign-in-card { ... }` rule is a component defined in a stylesheet: it bypasses the grammar's anatomy and
  * every check that reads components. App CSS has no component vocabulary of its own; styling goes through grammar
  * components and tokens. This reads plain stylesheets; `globals.css` and `brand.css` have their own shape rules and
- * a CSS module is refused whole by `no-css-module`.
+ * a CSS module is refused whole by hfs.
  */
 import { makeRule } from "./lib/make-rule.ts"
 import { fileKind, fileOf } from "./lib/scope.ts"

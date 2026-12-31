@@ -9,7 +9,7 @@
  *
  * The prefix is a lowercase kebab custom-property prefix that ends in `-` and names nothing HeroUI or the grammar publishes. Three rules read it:
  * `theme-layer-shape` lets that package's brand.css define tokens under the prefix, with colour values; `palette-owner` refuses the same tokens in any other
- * stylesheet; and `loadAppTokens` hands the declared names to `token-only` and `no-apply-raw`, so a `var()` of one resolves and a typo does not.
+ * stylesheet; and `loadAppTokens` hands the declared names to `raw-brand-value` and `no-apply-raw`, so a `var()` of one resolves and a typo does not.
  */
 import { readdirSync, readFileSync } from "node:fs"
 import { join, resolve } from "node:path"

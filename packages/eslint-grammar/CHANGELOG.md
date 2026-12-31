@@ -8,6 +8,11 @@ Earlier release notes are in Git at `85624cbbe`.
 - Changed: `no-raw-brand-value` judges a `style`, a hex and a colour function inside a `<Fragment>` too; `no-arbitrary-value` judges sizes only.
 - Removed: the folder `docs/` and the citations in `meta.docs`; the message of a rule and `why` say it. App follow-up: none.
 - Removed: `image-has-size`, `illustration-asset-slot-required`, `link-look`, `no-raw-spacing-style`; the exports `fragmentInventory`, `fragmentUsesOf`, `formatFragmentInventory`, `isFragmentStylesheet`.
+- Removed: `no-raised-surface-in-surface` (the Grammar throws it), `pane-grid-children` and the child half of `pane-grid-page` (the Grammar throws them), `no-placeholder-as-data`. App follow-up: delete the three rule names from any config or comment.
+- Changed: one fact, one finding. A rule is silent where another rule names the same line: `button-arrow`, `section-head-action`, `no-nested-label`, `surface-in-surface`, `table-cell-type`, `type-nesting`, `no-inline-class-name`, `cn-arguments-are-single-tokens`, `no-raw-type-size`, `no-raw-brand-value`, `no-grammar-internals`, `no-arbitrary-value`, `no-hand-skeleton`. App follow-up: none.
+- Changed: `no-raw-structural-element` judges an `<a>` like any raw tag, whatever its `href`, but an address that leaves the app; `no-raw-scroll` also reads class constants. App follow-up: write `Link`, and move an `overflow-*` class of a `classNames.ts` to a Grammar scroller.
+- Changed: the spacing scale and the type roles are read from the Grammar; `no-spacing-utility` now names the role of the step (`gap-4` is `row`, `gap-8` is `section`). App follow-up: none.
+- Changed: `why` holds the failure code alone. App follow-up: none.
 
 ## 0.65.0 - 2027-01-01
 

@@ -5,6 +5,7 @@ import { isProductSource } from "../../shared/scope.ts"
 import { defineRule } from "../../lib/rule-contract.ts"
 import { isSiteFile } from "../../lib/site-scope.ts"
 import { leavesFragments } from "../../lib/leaves-fragments.ts"
+import { SITE_TEXT_ROLES } from "../../shared/grammar-scale.generated.ts"
 
 /**
  * THE SITE GROUP (SITE-TYPE-ROLES). The Grammar has five type roles for the public
@@ -20,7 +21,7 @@ import { leavesFragments } from "../../lib/leaves-fragments.ts"
  */
 
 /** The site group's roles and their public classes (dots as dashes). */
-export const SITE_ROLES: readonly string[] = Object.freeze(["display.hero", "display.section", "display.figure", "lead", "title.card"])
+export const SITE_ROLES: readonly string[] = SITE_TEXT_ROLES
 const SITE_CLASSES: ReadonlySet<string> = new Set(SITE_ROLES.map((role) => `starci-type-${role.replace(".", "-")}`))
 const SITE_CLASS = new RegExp(`(?<![\\w-])(${[...SITE_CLASSES].join("|")})(?![\\w-])`)
 

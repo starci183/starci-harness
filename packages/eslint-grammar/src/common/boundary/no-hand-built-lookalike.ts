@@ -402,6 +402,121 @@ const checkClassNamesConstant = (context: Context, node: Node, constName: string
   }
 }
 
+/** Report the element when it re-draws a Grammar component. */
+const judgeElement = (context: Context, element: TSESTree.JSXElement, bindings: ReadonlyMap<string, string>): void => {
+  const opening = element.openingElement
+  const tag = nameOf(opening.name)
+  if (tag === null) return
+
+  // Skip Grammar components themselves.
+  if (grammarName(context, opening) !== null) return
+
+  const { tokens } = classOfElement(opening, bindings)
+
+  // 1. Avatar — round image crop on `<img>` or non-Grammar `<Image>`
+  if (isRawImageElement(context, element)) {
+    if (hasRoundedFull(tokens)) {
+      context.report({ node: opening, messageId: "avatar" })
+    }
+    return
+  }
+
+  // Only inspect plain HTML tags beyond this point.
+  if (!/^[a-z]/.test(tag)) return
+
+  const children = renderedChildren(element.children)
+
+  // 2. Avatar — round overflow-hidden wrapper around `<img>`
+  if (BOX_TAGS.has(tag) && hasRoundedFull(tokens) && hasOverflowHidden(tokens) && children.length === 1 && children[0] !== undefined && isRawImageElement(context, children[0])) {
+    context.report({ node: opening, messageId: "avatar" })
+    return
+  }
+
+  // 3. IconTile — box with tinted bg + radius + fixed size + 1 icon child
+  if (BOX_TAGS.has(tag) && hasBg(tokens) && hasRadius(tokens) && hasFixedSize(tokens) && children.length === 1 && children[0] !== undefined && isIconElement(context, children[0])) {
+    context.report({ node: opening, messageId: "iconTile" })
+    return
+  }
+
+  // 4. Avatar — circular initials box (or rounded fixed-size initials tile)
+  if (BOX_TAGS.has(tag) && hasFixedSize(tokens) && hasCentering(tokens) && (hasBg(tokens) || hasBorder(tokens)) && children.length === 1 && children[0] !== undefined && !isIconElement(context, children[0])) {
+    const single = children[0]
+    if (hasRoundedFull(tokens) && (isInitialsExpression(single) || single.type === "JSXText")) {
+      const textOk = single.type !== "JSXText" || SHORT_INITIALS_TEXT.test(single.value.trim())
+      if (textOk) {
+        context.report({ node: opening, messageId: "avatar" })
+        return
+      }
+    }
+    if (hasRadius(tokens) && hasBg(tokens) && isInitialsExpression(single)) {
+      context.report({ node: opening, messageId: "avatar" })
+      return
+    }
+  }
+
+  // 5. Badge — span (or inline box) with `rounded-full` + padding + small text + bg or border
+  if ((BADGE_TAGS.has(tag) || (tag === "div" && hasInlineBox(tokens))) && hasRoundedFull(tokens) && hasHorizontalPadding(tokens) && hasSmallText(tokens) && (hasBg(tokens) || hasBorder(tokens))) {
+    context.report({ node: opening, messageId: "badge" })
+    return
+  }
+
+  // 6. Tabs — role="tablist" with raw buttons, or row of raw buttons with role="tab"/aria-selected or active underline/fill
+  if (TAB_CONTAINER_TAGS.has(tag)) {
+    const buttons = element.children.flatMap((c) => rawButtonsOf(c))
+    const hasMultipleOrMapped = buttons.length >= 2 || buttons.some((b) => b.inMap)
+    const isTablist = stringProp(opening, "role") === "tablist"
+    if (isTablist && buttons.length >= 1) {
+      context.report({ node: opening, messageId: "tabs" })
+      return
+    }
+    if (hasMultipleOrMapped) {
+      const hasTabRoleOrSelected = buttons.some(
+        (b) => stringProp(b.element.openingElement, "role") === "tab" || attributeOf(b.element.openingElement, "aria-selected") !== undefined,
+      )
+      if (hasTabRoleOrSelected || hasActiveTabStyling(buttons, bindings)) {
+        context.report({ node: opening, messageId: "tabs" })
+        return
+      }
+    }
+  }
+
+  // 7. SurfaceCard — bordered or shadowed surface + padding + heading
+  if (CARD_TAGS.has(tag) && (hasBorder(tokens) || hasShadow(tokens)) && hasPadding(tokens) && (hasRadius(tokens) || hasBg(tokens)) && hasHeadingChild(context, element, bindings)) {
+    context.report({ node: opening, messageId: "surfaceCard" })
+  }
+}
+
+/** Whether this rule reports what `judge` looks at. */
+const reports = (context: Context, judge: (listening: Context) => void): boolean => {
+  let reported = false
+  judge(Object.create(context, { report: { value: () => { reported = true } } }) as Context)
+  return reported
+}
+
+/**
+ * Whether a node stands on something this rule names: the element whose attribute (or opening tag) it is, or the constant of a `classNames.ts`. The rules that
+ * judge one class or one raw tag of it ask here: the element goes as a whole, so it is one finding.
+ */
+export const underLookalike = (context: unknown, node: TSESTree.Node): boolean => {
+  const reader = context as Context
+  if (!isProductSource(reader)) return false
+  const isClassNamesFile = baseName(reader.filename) === "classNames.ts"
+  for (let current: TSESTree.Node | undefined = node; current; current = current.parent) {
+    if (isClassNamesFile && current.type === "VariableDeclarator") {
+      const { id } = current
+      if (id.type !== "Identifier") return false
+      const text = collectLocalClassBindings(reader.sourceCode.ast as unknown as TSESTree.Program).get(id.name)
+      return text !== undefined && reports(reader, (listening) => checkClassNamesConstant(listening, current as never, id.name, text))
+    }
+    if (current.type === "JSXOpeningElement") {
+      const element = current.parent as TSESTree.JSXElement
+      return !isClassNamesFile && reports(reader, (listening) => judgeElement(listening, element, collectLocalClassBindings(reader.sourceCode.ast as unknown as TSESTree.Program)))
+    }
+    if (current.type === "JSXElement") return false
+  }
+  return false
+}
+
 /** Block hand-built lookalikes of Grammar components (`IconTile`, `Badge`, `Avatar`, `SurfaceCard`, `Tabs`) in TSX and `classNames.ts`. */
 export const noHandBuiltLookalike: Rule.RuleModule = defineRule({
   meta: {
@@ -440,86 +555,7 @@ export const noHandBuiltLookalike: Rule.RuleModule = defineRule({
 
     return {
       JSXElement(element: TSESTree.JSXElement) {
-        const opening = element.openingElement
-        const tag = nameOf(opening.name)
-        if (tag === null) return
-
-        // Skip Grammar components themselves.
-        if (grammarName(context, opening) !== null) return
-
-        const { tokens } = classOfElement(opening, bindings)
-
-        // 1. Avatar — round image crop on `<img>` or non-Grammar `<Image>`
-        if (isRawImageElement(context, element)) {
-          if (hasRoundedFull(tokens)) {
-            context.report({ node: opening, messageId: "avatar" })
-          }
-          return
-        }
-
-        // Only inspect plain HTML tags beyond this point.
-        if (!/^[a-z]/.test(tag)) return
-
-        const children = renderedChildren(element.children)
-
-        // 2. Avatar — round overflow-hidden wrapper around `<img>`
-        if (BOX_TAGS.has(tag) && hasRoundedFull(tokens) && hasOverflowHidden(tokens) && children.length === 1 && children[0] !== undefined && isRawImageElement(context, children[0])) {
-          context.report({ node: opening, messageId: "avatar" })
-          return
-        }
-
-        // 3. IconTile — box with tinted bg + radius + fixed size + 1 icon child
-        if (BOX_TAGS.has(tag) && hasBg(tokens) && hasRadius(tokens) && hasFixedSize(tokens) && children.length === 1 && children[0] !== undefined && isIconElement(context, children[0])) {
-          context.report({ node: opening, messageId: "iconTile" })
-          return
-        }
-
-        // 4. Avatar — circular initials box (or rounded fixed-size initials tile)
-        if (BOX_TAGS.has(tag) && hasFixedSize(tokens) && hasCentering(tokens) && (hasBg(tokens) || hasBorder(tokens)) && children.length === 1 && children[0] !== undefined && !isIconElement(context, children[0])) {
-          const single = children[0]
-          if (hasRoundedFull(tokens) && (isInitialsExpression(single) || single.type === "JSXText")) {
-            const textOk = single.type !== "JSXText" || SHORT_INITIALS_TEXT.test(single.value.trim())
-            if (textOk) {
-              context.report({ node: opening, messageId: "avatar" })
-              return
-            }
-          }
-          if (hasRadius(tokens) && hasBg(tokens) && isInitialsExpression(single)) {
-            context.report({ node: opening, messageId: "avatar" })
-            return
-          }
-        }
-
-        // 5. Badge — span (or inline box) with `rounded-full` + padding + small text + bg or border
-        if ((BADGE_TAGS.has(tag) || (tag === "div" && hasInlineBox(tokens))) && hasRoundedFull(tokens) && hasHorizontalPadding(tokens) && hasSmallText(tokens) && (hasBg(tokens) || hasBorder(tokens))) {
-          context.report({ node: opening, messageId: "badge" })
-          return
-        }
-
-        // 6. Tabs — role="tablist" with raw buttons, or row of raw buttons with role="tab"/aria-selected or active underline/fill
-        if (TAB_CONTAINER_TAGS.has(tag)) {
-          const buttons = element.children.flatMap((c) => rawButtonsOf(c))
-          const hasMultipleOrMapped = buttons.length >= 2 || buttons.some((b) => b.inMap)
-          const isTablist = stringProp(opening, "role") === "tablist"
-          if (isTablist && buttons.length >= 1) {
-            context.report({ node: opening, messageId: "tabs" })
-            return
-          }
-          if (hasMultipleOrMapped) {
-            const hasTabRoleOrSelected = buttons.some(
-              (b) => stringProp(b.element.openingElement, "role") === "tab" || attributeOf(b.element.openingElement, "aria-selected") !== undefined,
-            )
-            if (hasTabRoleOrSelected || hasActiveTabStyling(buttons, bindings)) {
-              context.report({ node: opening, messageId: "tabs" })
-              return
-            }
-          }
-        }
-
-        // 7. SurfaceCard — bordered or shadowed surface + padding + heading
-        if (CARD_TAGS.has(tag) && (hasBorder(tokens) || hasShadow(tokens)) && hasPadding(tokens) && (hasRadius(tokens) || hasBg(tokens)) && hasHeadingChild(context, element, bindings)) {
-          context.report({ node: opening, messageId: "surfaceCard" })
-        }
+        judgeElement(context, element, bindings)
       },
     }
   },
