@@ -42,7 +42,7 @@ const SAMPLE_NODES: readonly PlacedGraphNode[] = [
     render: () => (
       <div>
         <StepPort port={{ id: 'in', side: 'NORTH' }} />
-        <StepCard kind="action" kindLabel="Action" title="Receive order" subtitle="Webhook · Shop API" status={{ state: 'done', label: 'Done · 120ms' }} />
+        <div {...stepCardFrame({ state: 'done', label: 'Done · 120ms' })}><StepCard kind="action" title="Receive order" subtitle="Webhook · Shop API" status={{ state: 'done', label: 'Done · 120ms' }} /></div>
         <StepPort port={{ id: 'out', side: 'SOUTH' }} />
       </div>
     ),
@@ -56,7 +56,7 @@ const SAMPLE_NODES: readonly PlacedGraphNode[] = [
     render: () => (
       <div>
         <StepPort port={{ id: 'in', side: 'NORTH' }} />
-        <StepCard kind="ai" kindLabel="AI" title="Route shipment" subtitle="Carrier scoring" status={{ state: 'running', label: 'Running' }} />
+        <div {...stepCardFrame({ state: 'running', label: 'Running' })}><StepCard kind="ai" title="Route shipment" subtitle="Carrier scoring" status={{ state: 'running', label: 'Running' }} /></div>
         <StepPort port={{ id: 'out', side: 'SOUTH' }} />
       </div>
     ),
@@ -73,8 +73,8 @@ const SAMPLE_EDGES: readonly PlacedGraphEdge[] = [
     render: () => (
       <StepWire
         points={[
-          { x: 140, y: 128 },
-          { x: 140, y: 192 },
+          { x: 140, y: 110 },
+          { x: 140, y: 210 },
         ]}
         run="taken"
       />
@@ -184,9 +184,9 @@ const factNode = (
     width: STEP_CARD.width,
     height,
     render: () => (
-      <div {...stepCardFrame(undefined, false, facts)} style={{ display: 'flex', boxSizing: 'border-box', inlineSize: STEP_CARD.width, blockSize: height, borderRadius: 12, background: 'var(--surface)' }}>
+      <div {...stepCardFrame(undefined, false, facts)} style={{ display: 'flex', boxSizing: 'border-box', inlineSize: STEP_CARD.width, blockSize: height }}>
         <StepPort port={{ id: 'in', side: 'NORTH' }} />
-        <StepCard kind="action" kindLabel="Hành động" {...text} />
+        <StepCard kind="action" {...text} />
         <StepPort port={{ id: 'out', side: 'SOUTH' }} />
       </div>
     ),
@@ -206,8 +206,8 @@ const FACT_NODES: readonly PlacedGraphNode[] = [
 ];
 
 const FACT_EDGES: readonly PlacedGraphEdge[] = [
-  { id: 'receive-check', source: 'receive', target: 'check', sourcePort: 'out', targetPort: 'in', render: () => <StepWire points={[{ x: 140, y: 118 }, { x: 140, y: 162 }]} run="taken" /> },
-  { id: 'check-pick', source: 'check', target: 'pick', sourcePort: 'out', targetPort: 'in', render: () => <StepWire points={[{ x: 140, y: 258 }, { x: 140, y: 302 }]} /> },
+  { id: 'receive-check', source: 'receive', target: 'check', sourcePort: 'out', targetPort: 'in', render: () => <StepWire points={[{ x: 140, y: 100 }, { x: 140, y: 180 }]} run="taken" /> },
+  { id: 'check-pick', source: 'check', target: 'pick', sourcePort: 'out', targetPort: 'in', render: () => <StepWire points={[{ x: 140, y: 240 }, { x: 140, y: 320 }]} /> },
 ];
 
 /** Look at: the selected step has the accent line and ring; the dimmed one fades; the placeholder is dashed; the last carries two ghost action buttons before its footer edge. The reader list (visually hidden) names every step, keyed, the selected one current. */
@@ -276,7 +276,7 @@ const flowOf = (count: number) => {
     render: () => (
       <div>
         <StepPort port={{ id: 'in', side: 'NORTH' }} />
-        <StepCard kind="action" kindLabel="Action" title={`Step ${index + 1}`} subtitle="Webhook · Shop API" />
+        <div {...stepCardFrame()}><StepCard kind="action" title={`Step ${index + 1}`} subtitle="Webhook · Shop API" /></div>
         <StepPort port={{ id: 'out', side: 'SOUTH' }} />
       </div>
     ),

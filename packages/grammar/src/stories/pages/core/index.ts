@@ -1,9 +1,13 @@
-export { AppFrame } from './frame.js';
+export { AppFrame, BenchFrame } from './frame.js';
 export { OverviewPage } from './overview.js';
-export { ListPage } from './list.js';
+export { PeoplePage } from './people.js';
 export { DetailPage } from './detail.js';
 export { InboxPage } from './inbox.js';
+export { OfficePage } from './office.js';
 export { SettingsPage } from './settings.js';
+export { LogPage } from './log.js';
+export { ConnectPage } from './connect.js';
+export { AppSettingsPage } from './app-settings.js';
 export { BrokenPage } from './broken.js';
 export { FormPage } from './form.js';
 export { EmptyPage } from './empty.js';

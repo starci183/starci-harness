@@ -26,7 +26,7 @@ export type TimelineItem = {
     /**
      * The step's status (0.64.64, the step-progress design): ONE round 20 tile per step, never a ring inside a tile. `done` the
      * success soft plate with a small check; `running` a small dot with a thin arc turning round it in the running tone (info) (still under reduced
-     * motion); `waiting`, `skipped` and `notRun` a small grey dot only, no plate and no ring, the title muted; `error` the danger soft plate with a
+     * motion); `waiting` the step that comes next, an empty dashed circle in Core; `skipped` and `notRun` a small grey dot only, no plate and no ring, the title muted; `error` the danger soft plate with a
      * small x. The `title` names the step; the meta line under it (time, duration or detail) never repeats the status in words.
      */
     readonly status?: MarkState
@@ -37,6 +37,8 @@ export type TimelineItem = {
      * the marker. The tone follows `state` (negative danger, affirmative success, informative accent, otherwise warning).
      */
     readonly isAttention?: boolean
+    /** The whole entry opens what it tells (a run, a step's result): its title is the one control and names it, so it takes no link or button in `title`. */
+    readonly onPress?: () => void
 }
 
 export type TimelineProps = NoChildren & {
@@ -131,7 +133,7 @@ export const Timeline = ({ label, items, isLoading: ownLoading, error }: Timelin
                         </MarkerContext.Provider>
                     </span>
                     <div className="starci-core-timeline-copy">
-                        <p className="starci-core-timeline-title">{item.title}</p>
+                        <p className="starci-core-timeline-title">{item.onPress === undefined ? item.title : <button type="button" className="starci-core-timeline-press" onClick={item.onPress}>{item.title}</button>}</p>
                         {item.timeLabel === undefined && item.description === undefined ? null : (
                             <div className="starci-core-timeline-meta" data-grammar-timeline-meta="true" data-grammar-timeline-stacked={isStacked ? "true" : undefined}>
                                 {item.timeLabel === undefined ? null : (

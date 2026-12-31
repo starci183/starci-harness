@@ -71,6 +71,7 @@ function jobOf(shape: Shape, draw: ShapeDraw, context: JobContext): Job {
         layouts: route.layouts,
         now: typeof sample.now === "string" ? sample.now : null,
         guest: sample.guest === true,
+        storage: isRecord(sample.storage) ? sample.storage : {},
         waitFor: typeof sample.waitFor === "string" ? sample.waitFor : null,
         actions: Array.isArray(sample.actions) ? (sample.actions as Job["actions"]) : [],
         rest: Array.isArray(sample.rest) ? (sample.rest as Job["rest"]) : [],

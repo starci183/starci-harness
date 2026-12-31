@@ -1,56 +1,42 @@
 import type { LayoutPort } from "./layout.js"
 import type { StepCardProps } from "./StepCard.js"
-import { hasTopChip } from "./steps/slots.js"
+import { hasModeBadge } from "./steps/stateRules.js"
 
-// How large a step card is and where its ports stand, as plain functions: no "use client", because a layout computed on the server calls them.
+// How large a step's row is and where its ports stand, as plain functions: no "use client", because a layout computed on the server calls them.
 
-/** Whether a card draws its triggers pill: only when automatic triggers point at the step and the app gives the pill its words. */
-export const hasTriggersPill = (text: { readonly triggers?: number; readonly triggerLabel?: (count: number) => string } | undefined): boolean =>
+/** Whether a step says its automatic triggers: only when some point at it and the app gives the count its words. */
+export const hasTriggers = (text: { readonly triggers?: number; readonly triggerLabel?: (count: number) => string } | undefined): boolean =>
     text?.triggers !== undefined && text.triggers > 0 && text.triggerLabel !== undefined
 
 /**
- * The geometry of the card, in graph units (px at zoom 1), for the canvas's layout (196 by 96; the room between cards
- * is `LAYERED_STEP_SPACING`'s): every card is `width` wide, the start node too, and never under `height`; a control step is its 56px head (`head`) plus
- * one `row` per way out, each row the 8px block padding, a 16px line and its 0.5px seam (a switch of three is 152 tall).
+ * The geometry of a step's card, in graph units (px at zoom 1): one row, never under `height`. The layout chooses the width (`layoutSteps`): `width` on a
+ * straight run, `joined` on a run after the branches of one meet again, `branch` in one of two branches, `narrow` in one of three or more and never under
+ * `least`. A control step that lists its ways out adds one `row` per way under its `height`.
  */
-export const STEP_CARD = { width: 196, height: 96, head: 56, row: 32 } as const
+export const STEP_CARD = { width: 432, joined: 320, branch: 238, narrow: 212, least: 148, height: 60, row: 32 } as const
 
-/**
- * The pills seated on a card's edges (final): each 18 tall (a 16px caption line and its 1px border), centred on the edge, so `below`
- * (9) stands outside the frame. A status pill moves the head down by `statusDrop` (the tile keeps 4px clear of the pill); a triggers pill reserves `doorRoom`
- * inside the frame's bottom, and the card's way out leaves below it (`stepCardPorts`).
- */
-export const STEP_PILL = { height: 18, below: 9, statusDrop: 6, triggersRoom: 12 } as const
+/** A pill seated on a step's edge: `height` tall and centred on it, so `below` stands outside (the state on the top edge, a shape's triggers on the bottom). */
+export const STEP_PILL = { height: 22, below: 11 } as const
 
-/**
- * The text a card's height depends on (`StepCardProps`' own fields, so a canvas passes the props it draws the card with): the kind line, the name (up to
- * two lines), the description (`subtitle`, up to two lines) and the mode badge, which stands on a line of its own under the description.
- */
-export type StepCardText = Pick<StepCardProps, "title" | "subtitle" | "kindLabel" | "mode" | "modeLabels" | "status" | "tags" | "tagLabels" | "triggers" | "triggerLabel" | "actions">
+/** What a card's size depends on, `StepCardProps`' own fields: a canvas passes the props it draws the card with, its `width` among them. */
+export type StepCardText = Pick<StepCardProps, "title" | "subtitle" | "state" | "people" | "mode" | "modeLabels" | "triggers" | "triggerLabel" | "actions"> & Partial<Pick<StepCardProps, "width">>
 
-/** The lines a plain card draws: its kind line (0 or 1), its name (1 or 2), its description (0 to 2) and whether its mode badge takes a line. */
-export interface StepCardLines {
-    readonly kind: 0 | 1
-    readonly title: 1 | 2
-    readonly description: 0 | 1 | 2
-    readonly badge: boolean
-}
-
-/**
- * The type the card's words are set in, read by the measure (`src/common/ramps.css`): the name in `label.item` (14/20, medium), the kind line in
- * `caption` (12/16), the description 12/17 in the secondary ink, and the room each has across: the name and the description share the column beside the
- * 40 tile (196 less the 12px insets, the tile, the 8px gap and the 1px border each side). The mode badge stands on a footer row of its own, 8px under.
- */
-const STEP_CARD_TYPE = {
-    title: { size: 14, weight: 500, line: 20, across: 122 },
-    description: { size: 12, weight: 400, line: 17, across: 122 },
-    kind: { line: 16 },
-    badge: { line: 16, gap: 8 },
-    /** The footer row under actions: the 40px ghost icon button. */
-    actions: { line: 32 },
-    gap: 4,
-    inset: 8,
+/** The parts of a row and the type its words are set in: the 40 tile, the name 14/18 in the medium weight, the line 12/16 and what stands at its end. */
+export const STEP_ROW = {
+    start: 10,
+    end: 14,
+    gap: 12,
+    pad: 10,
     tile: 40,
+    title: { size: 14, weight: 500, line: 18 },
+    line: { size: 12, weight: 400, line: 16, gap: 1 },
+    /** At the row's end: the space between two things, a chip's insets, a face and what each next one adds. */
+    chip: { gap: 8, inset: 20, size: 12, weight: 500, glyph: 20 },
+    face: { size: 24, step: 21, most: 3 },
+    /** The least room the words keep beside the row's end; with less, or a name of more than two lines there, the end stands on the tile's row and the words under it. */
+    words: 72,
+    under: 8,
+    actions: 40,
 } as const
 
 /** The width of a run of words in px: the page's own font through a canvas, or about 0.55em a character where there is no canvas (a server, jsdom). */
@@ -88,57 +74,65 @@ export const linesOf = (text: string, across: number, size: number, weight: numb
     return Math.min(lines, most)
 }
 
-/** The lines a plain card's words take (measured in the page's font when there is a page), so its height is the real one. */
-export const stepCardLines = (text: StepCardText, width: TextWidth = stepTextWidth): StepCardLines => {
-    const { title, description } = STEP_CARD_TYPE
-    const badge = text.mode !== undefined && text.mode !== "auto" && text.modeLabels !== undefined
+/** The room of what stands at a row's end: its state, how it runs, its triggers and its people, a space between each two (0 with none). */
+const endWidth = (text: StepCardText, width: TextWidth): number => {
+    const { chip, face } = STEP_ROW
+    const words = (label: string): number => Math.ceil(width(label, chip.size, chip.weight))
+    const parts: number[] = []
+    if (text.state !== undefined) parts.push(words(text.state.label) + (text.state.tone === undefined ? 0 : chip.inset))
+    if (text.mode !== undefined && text.mode !== "auto" && text.modeLabels !== undefined && hasModeBadge(text)) parts.push(words(text.modeLabels[text.mode]) + chip.inset)
+    if (text.triggers !== undefined && text.triggerLabel !== undefined && hasTriggers(text)) parts.push(words(text.triggerLabel(text.triggers)) + chip.inset + chip.glyph)
+    if (text.people !== undefined) {
+        const count = "placeholder" in text.people ? 1 : text.people.length
+        if (count > 0) parts.push(face.size + (Math.min(count, face.most + 1) - 1) * face.step)
+    }
+    return parts.length === 0 ? 0 : parts.reduce((sum, part) => sum + part, 0) + (parts.length - 1) * chip.gap
+}
+
+/** How a row lays itself out at its width: the lines its name and its line take, and whether its words stand under the tile (`isStacked`). */
+export interface StepRowLines {
+    readonly title: 1 | 2
+    readonly line: 0 | 1 | 2
+    readonly isStacked: boolean
+}
+
+/** The lines a step's words take at its width (`text.width`, else a straight run's), measured in the page's font when there is a page. */
+export const stepRowLines = (text: StepCardText, width: TextWidth = stepTextWidth): StepRowLines => {
+    const { start, end, gap, tile, title, line, words } = STEP_ROW
+    const across = text.width ?? STEP_CARD.width
+    const atEnd = endWidth(text, width)
+    const beside = across - start - tile - gap - end - (atEnd === 0 ? 0 : atEnd + gap)
+    const isStacked = atEnd > 0 && (beside < words || linesOf(text.title, beside, title.size, title.weight, 3, width) > 2)
+    const room = isStacked ? across - 2 * end : beside
     return {
-        kind: text.kindLabel === undefined || text.kindLabel === "" ? 0 : 1,
-        title: linesOf(text.title, title.across, title.size, title.weight, 2, width) >= 2 ? 2 : 1,
-        description: text.subtitle === undefined ? 0 : (linesOf(text.subtitle, description.across, description.size, description.weight, 2, width) as 0 | 1 | 2),
-        badge,
+        title: linesOf(text.title, room, title.size, title.weight, 2, width) >= 2 ? 2 : 1,
+        line: text.subtitle === undefined ? 0 : (linesOf(text.subtitle, room, line.size, line.weight, 2, width) as 0 | 1 | 2),
+        isStacked,
     }
 }
 
-/**
- * The height a card's frame draws at, never less than 96 (`STEP_CARD.height`):
- * - a plain card: 8px (14 under a top chip, the status or the edit tag, `STEP_PILL.statusDrop`), then the taller of the 40 tile and its column (the kind line, the name's one or
- *   two lines, and after 4px the description's one or two 17px lines), then the footer row of the mode badge (8px under, 16 tall) when it has one, then
- *   8px (20 over a triggers pill, `STEP_PILL.triggersRoom`, drawn only when `triggers` > 0);
- * - a control step: its 56px head plus one 32px row per way out (6px more under a top chip), then its mode badge's footer row (32) when it has one.
- * Pass the card's `text` (its props) so the real line counts are measured; left out, one line each (96 tall).
- */
-export const stepCardHeight = (rows: number, text?: StepCardText): number => {
-    const drop = hasTopChip(text) ? STEP_PILL.statusDrop : 0
-    const pillRoom = hasTriggersPill(text) ? STEP_PILL.triggersRoom : 0
-    const hasBadge = text?.mode !== undefined && text.mode !== "auto" && text.modeLabels !== undefined
-    const hasActions = text?.actions !== undefined && text.actions.length > 0
-    // The footer row is as tall as what it holds: the 32 action buttons, else the 16 mode badge.
-    const footLine = hasActions ? STEP_CARD_TYPE.actions.line : hasBadge ? STEP_CARD_TYPE.badge.line : 0
-    // A control step's footer row stands under its rows (8px over and under its line), never in a corner (rule 3).
-    if (rows > 0) return Math.max(STEP_CARD.height, STEP_CARD.head + drop + rows * STEP_CARD.row + (footLine > 0 ? STEP_CARD_TYPE.badge.gap * 2 + footLine : 0) + pillRoom)
-    if (text === undefined) return STEP_CARD.height
-    const lines = stepCardLines(text)
-    const { inset, gap, kind, title, description, badge, tile } = STEP_CARD_TYPE
-    const column = lines.kind * kind.line + lines.title * title.line + (lines.description === 0 ? 0 : gap + lines.description * description.line)
-    const foot = footLine > 0 ? badge.gap + footLine : 0
-    return Math.max(STEP_CARD.height, inset + drop + Math.max(tile, column) + foot + inset + pillRoom)
+/** The height of a step's row: its words beside the tile, never under `STEP_CARD.height`, or, with no room beside its end, under the tile. */
+export const stepRowHeight = (text: StepCardText, width: TextWidth = stepTextWidth): number => {
+    const lines = stepRowLines(text, width)
+    const { pad, tile, title, line, under } = STEP_ROW
+    const words = lines.title * title.line + (lines.line === 0 ? 0 : line.gap + lines.line * line.line)
+    return Math.max(STEP_CARD.height, 2 * pad + (lines.isStacked ? tile + under + words : Math.max(tile, words)))
 }
 
 /**
- * The layout box of a card: its frame (`stepCardHeight`) and, under a triggers pill, the pill's half that stands below the frame (`STEP_PILL.below`), so the
- * next step keeps clear of it. Lay the node out at this box and draw the frame at `stepCardHeight` at its top.
+ * The height a card's frame draws at: its row (`stepRowHeight`), one `STEP_CARD.row` per way out of a control step, and the row of its commands (`actions`).
+ * Pass the card's `text` (its props) so the real lines are measured; left out, one line each.
  */
+export const stepCardHeight = (rows: number, text?: StepCardText): number =>
+    (text === undefined ? STEP_CARD.height : stepRowHeight(text)) + rows * STEP_CARD.row + (text?.actions !== undefined && text.actions.length > 0 ? STEP_ROW.actions : 0)
+
+/** The layout box of a card: the width it is given (`text.width`, else a straight run's) by its height (`stepCardHeight`). */
 export const stepCardBox = (rows: number, text?: StepCardText): { readonly width: number; readonly height: number } => ({
-    width: STEP_CARD.width,
-    height: stepCardHeight(rows, text) + (hasTriggersPill(text) ? STEP_PILL.below : 0),
+    width: text?.width ?? STEP_CARD.width,
+    height: stepCardHeight(rows, text),
 })
 
-/**
- * The ports of a plain card in a top-down step graph (rules 1, 2 and 4: one in, one out): `in` at the top-mid; `out` at the bottom-mid of
- * its box, which under a triggers pill is the pill's bottom (the pill is centred on the bottom border and half of it stands below the frame), so the wire
- * starts at the pill's bottom, never beside or through it; with no pill it is the middle of the bottom border, where `StepWire` draws its hollow start dot.
- */
+/** The ports of a card in a top-down step graph, one in and one out: `in` at the top-mid and `out` at the bottom-mid of its box. */
 export const stepCardPorts = (rows: number, text?: StepCardText): readonly LayoutPort[] => {
     const { width, height } = stepCardBox(rows, text)
     return [

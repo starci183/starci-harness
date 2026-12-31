@@ -1,7 +1,7 @@
 // The selector words of a sample's actions.
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { fixedDate, forced } from "./quiet.ts"
+import { fixedDate, forced, memoryOf } from "./quiet.ts"
 import { pseudoOf, roleOf, splitTop, withNth } from "./selector.ts"
 import { masksPage, withMargin } from "./box.ts"
 
@@ -25,6 +25,14 @@ test("a frame's clock stands at the instant its data names, and it asks for ligh
     assert.equal(Fixed.now(), 1000)
     assert.equal(new Fixed(5).getTime(), 5)
     assert.deepEqual([forced("(prefers-reduced-motion: reduce)"), forced("(prefers-color-scheme: dark)"), forced("(min-width: 1px)")], [true, false, null])
+})
+
+test("a frame starts with what its data says the browser remembers", () => {
+    const memory = memoryOf({ words: "vi", chosen: { id: "p-an" } })
+    assert.deepEqual([memory.getItem("words"), memory.getItem("chosen"), memory.getItem("other"), memory.length], ["vi", '{"id":"p-an"}', null, 2])
+    memory.removeItem("words")
+    memory.setItem("other", "1")
+    assert.deepEqual([memory.key(0), memory.key(1), memory.getItem("words")], ["chosen", "other", null])
 })
 
 test("a shape that takes the whole window masks its page, a block keeps a margin inside the window", () => {

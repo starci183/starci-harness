@@ -1,6 +1,5 @@
 import { type StepRunStatus } from "./steps/state.js"
 import { stepStateTone } from "./steps/stateRules.js"
-import type { IconTileTone } from "../../leaf/IconTile/index.js"
 import type { IconSource } from "../../index.js"
 import {
     HeroArrowPath,
@@ -20,9 +19,8 @@ import type { StepCardFrameFacts, StepCardKind, StepCardRowTone } from "./StepCa
 
 /**
  * What a step of a workflow is, which picks the glyph of its tile (`STEP_CARD_KINDS`; the tile itself is neutral, one colour).
- * A trigger is NO step (final): every step is a door a run may enter with its input; the automatic triggers that point at a step are
- * its `triggers` pill, never a card or a shape of
- * their own.
+ * A trigger is NO step: every step is a door a run may enter with its input; the automatic triggers that point at a step are its `triggers`, never a card or a
+ * shape of their own.
  * - `action` does a step; `ai` asks a model; `wait` waits for an event or a time; `approval` waits for a person;
  *   `code` runs the workspace's own code; `end` closes a path.
  * - The control steps draw their ways out as rows (`rows`): `branch` (an if with exactly two rows, or a switch with three or more, the last one the
@@ -41,11 +39,10 @@ export const STEP_CARD_KINDS = ["action", "ai", "wait", "branch", "approval", "c
 export const STEP_CARD_ROW_TONES = ["main", "warning", "else", "back", "stop", "branch"] as const
 
 /**
- * The one line colour of a step graph's wire, the secondary text colour (`--muted`, final: "solid 2px, the secondary text colour"),
- * for a canvas that strokes its own edges. `StepWire` never sets it inline: its stylesheet draws the same colour and turns a taken wire green, so the
- * run's state always wins.
+ * The one line colour of a step graph's road, a soft grey, for a canvas that strokes its own edges. `StepWire` never sets it inline: its stylesheet draws the same
+ * colour and turns a taken road green, so the run's state always wins.
  */
-export const STEP_CARD_LINE = "var(--muted)"
+export const STEP_CARD_LINE = "color-mix(in oklab, var(--foreground) 24%, var(--surface))"
 
 /**
  * The look of the edge that leaves a row's port, for a canvas that strokes its own edges: ONE solid line for every tone (final). A
@@ -62,23 +59,6 @@ export const STEP_CARD_EDGE: Readonly<Record<StepCardRowTone, { readonly stroke:
 
 /** The dashes of a road the run did not take, the one dashed line of a step graph (a `stroke-dasharray`). */
 export const STEP_CARD_DASH = "6 4"
-
-/**
- * The tile tone of each kind on a definition graph: neutral (the gray soft pair) for EVERY kind. A kind is told
- * by its glyph (`STEP_CARD_GLYPHS`) and its kind line, never by a colour; a colour on the tile only ever says where a run is (`StepCardProps.activity`).
- */
-export const STEP_CARD_KIND_TONE: Readonly<Record<StepCardKind, IconTileTone>> = {
-    action: "neutral",
-    ai: "neutral",
-    wait: "neutral",
-    branch: "neutral",
-    approval: "neutral",
-    code: "neutral",
-    end: "neutral",
-    loop: "neutral",
-    parallel: "neutral",
-    join: "neutral",
-}
 
 /** The glyph of each kind, used when the app gives the step no icon of its own. */
 export const STEP_CARD_GLYPHS: Readonly<Record<StepCardKind, IconSource>> = {

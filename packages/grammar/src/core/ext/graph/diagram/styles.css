@@ -65,10 +65,6 @@
         z-index: 5;
     }
 
-    .starci-graph-diagram-controls .starci-graph-zoom {
-        flex-direction: row;
-    }
-
     /* The one-line caption under the canvas: the caption role, muted. */
 
     /* ---------------------------------------------------------------- nodes */

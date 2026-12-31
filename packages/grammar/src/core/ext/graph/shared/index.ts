@@ -4,7 +4,7 @@
  */
 export { GraphCanvas, floorView, measureLabel, type CanvasInput, type Placement } from "./canvas.js"
 export { LEAST_FIT, openView, type OpenFit, type OpenView, type ViewInsets, type ViewRect } from "./view.js"
-export { FlowZoom, ZoomBar, ZoomButtons, zoomWords, type ZoomBarProps, type ZoomButtonsProps, type ZoomWords } from "./zoom.js"
+export { FlowZoom, ZoomButtons, zoomWords, type ZoomButtonsProps, type ZoomWords } from "./zoom.js"
 export { StepWire, WireLegend, type StepWireProps, type WireLegendItem, type WireLegendProps } from "./wire.js"
 export { WIRE } from "./wireSize.js"
 export { FlowLegend, type FlowLegendProps } from "./legend.js"

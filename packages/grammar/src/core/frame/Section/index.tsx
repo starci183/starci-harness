@@ -16,7 +16,7 @@ import type { NoChildren } from "../../tier.js"
 import { SectionCaption, SectionHead, type SectionHeadProps } from "./head.js"
 import { Stand } from "../../standingContext.js"
 
-export type { SectionHeadingLevel, SectionHeadProps } from "./head.js"
+export type { SectionConnection, SectionConnectionEnd, SectionHeadingLevel, SectionHeadProps } from "./head.js"
 
 /** One row of a list section: the `ListRowData` a Board item has too, drawn by the same `ListRow`. */
 export type SectionRow = ListRowData
@@ -56,8 +56,8 @@ type ListSection = {
     /**
      * `rows` (default): title (16) with a supporting line (14), indented under the section title with p-4 at the list's edge and p-3 at a divider (0.48.0).
      * `settings` (0.48.0): the same rows flush with the section title (no indent), each a 16 title, its 14 hint and its `control` at the end (a Switch, a Select).
-     * `keyValue`: each row is a key (`title`, 16, primary) and its `value` (14, secondary, at the end), so the hierarchy reads key then value. `suggestions`: the replies a message card offers, one row per reply, its plain text (14,
-     * regular, wrapping, never truncated) with a trailing chevron; give every row `onPress` (it sends that text) and nothing else.
+     * `keyValue`: each row is a key (`title`, 16, primary) and its `value` (14, secondary, at the end), so the hierarchy reads key then value. `suggestions`: what one may say, one row each, its plain text (14,
+     * regular, wrapping, never truncated): a reply a message card offers takes `onPress` (it sends that text) and ends in a chevron; words to take along take a `control` that copies them.
      */
     readonly layout?: "rows" | "keyValue" | "suggestions" | "settings"
     /**
@@ -118,7 +118,7 @@ type SectionCaption = {
     /**
      * One muted 12 line under the section's body: what a lone table, list or chart shows, its source or its period. The table, list
      * or chart is the surface and the section is its head and caption, never a card around it (lint `card-is-object`).
-     * A caption is read after the body, so an instruction is never one: it stands above what it explains (a first `Text`, a field's description).
+     * A caption is read after the body, so an instruction is never one: it is the `description`, under the title (or a field's own description).
      */
     readonly caption?: string
 }
@@ -221,7 +221,7 @@ const ListBody = ({ list, isLoading, error }: { readonly list: ListSection; read
  * A table is never a card either: a `Section` (its head, its `filter`) over a flat `DataTable` whose `footer` holds the pager.
  */
 export const Section = (props: SectionProps) => {
-    const { eyebrow, title, description, count, isAttention, fact, meta, action, headingLevel = 2, id, error, sectionRole } = props
+    const { eyebrow, title, description, count, isAttention, fact, meta, action, connection, headingLevel = 2, id, error, sectionRole } = props
     const isLoading = useIsLoading(props.isLoading)
     const pageChrome = usePageChrome()
     const failed = !isLoading && error !== undefined
@@ -241,6 +241,8 @@ export const Section = (props: SectionProps) => {
                 headingId={headingId}
                 level={headingLevel}
                 title={title}
+                description={description}
+                connection={connection}
                 count={failed ? undefined : count}
                 isAttention={isAttention}
                 fact={failed ? undefined : fact}
@@ -251,7 +253,7 @@ export const Section = (props: SectionProps) => {
             <SectionDepthScope>
                 <PaneHostContext.Provider value="section">{body}</PaneHostContext.Provider>
             </SectionDepthScope>
-            {failed ? null : <SectionCaption lines={[description, props.caption]} isLoading={isLoading} />}
+            {failed ? null : <SectionCaption line={props.caption} isLoading={isLoading} />}
         </>
     )
     return (

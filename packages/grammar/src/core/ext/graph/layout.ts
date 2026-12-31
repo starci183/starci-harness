@@ -8,7 +8,7 @@ export const NODE_WIDTH = 280
 /** The fixed width of a schema entity box. */
 export const ENTITY_WIDTH = 248
 /** The height of a flow node. */
-export const FLOW_NODE_HEIGHT = 64
+export const FLOW_NODE_HEIGHT = 60
 /** The head of a schema entity (label, description, count) and each field row under it. */
 export const ENTITY_HEAD_HEIGHT = 56
 export const ENTITY_ROW_HEIGHT = 24
@@ -45,23 +45,6 @@ export interface SizedNode {
     readonly ports?: readonly LayoutPort[]
     /** The room a container keeps round its children (its header on top, its note at the bottom). */
     readonly insets?: Insets
-    /**
-     * Room `layoutLayered` keeps beside one side of the node (`side`: `EAST` the right, the default; `WEST` the left), centred on its mid-height: an ELK
-     * outside node label, so ELK reserves it in the node's margin, the node keeps its place and its ports, and no other node, edge or label enters it; the
-     * layout gives it back where ELK put it in `FlowLayout.asides`. A step graph's jumps stand there (`layoutSteps`).
-     */
-    readonly aside?: Box & { readonly side?: "EAST" | "WEST" }
-    /**
-     * How far a mark on the node's top-mid stands above its top edge (a step's status chip: `STEP_CHIP_RISE`). A step graph's wire into the top ends there,
-     * so its arrow touches the chip (`layoutSteps`). Left out, 0.
-     */
-    readonly rise?: number
-    /**
-     * The part of the box that is drawn, when it is narrower than the box (node frame, top-left 0,0): an end's 32px ring at the top-mid of a box as wide as
-     * its caption (`stepShapeBody`). A step graph's wire into or out of the node's left or right meets this body's side, at its mid-height, never the
-     * box's empty edge (`layoutSteps`). Left out, the whole box.
-     */
-    readonly body?: { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
 }
 
 export interface LinkEnds {
@@ -104,8 +87,8 @@ export interface Bar {
     /** A merge bar's arrow: from the bar at `stemX` down to the target's top at `stemTo`. */
     readonly stemX?: number
     readonly stemTo?: number
-    /** `solid` (a parallel fork, a join, a merge) or `hollow` (a switch's split bar: an outline only). Default solid. */
-    readonly look?: "solid" | "hollow"
+    /** `solid` (a parallel fork, a join, a merge) or `split` (what the roads of a switch part on, as thin as they are). Default solid. */
+    readonly look?: "solid" | "split"
 }
 
 /** The size of a label's box, from its words. */
@@ -129,19 +112,12 @@ export interface FlowLayout {
     readonly ports: Readonly<Record<string, GraphPosition>>
     /** The fork and merge bars (the spine layout). */
     readonly bars?: readonly Bar[]
-    /** The room each node with an `aside` kept beside its right side, in the canvas frame (`layoutLayered`). */
-    readonly asides?: Readonly<Record<string, GraphPosition & Box>>
 }
 
 export const portKey = (node: string, port: string): string => `${node}::port::${port}`
 
 export interface LayoutSettings {
     readonly direction?: GraphDirection
-    /**
-     * How `layoutLayered` breaks cycles: `DEPTH_FIRST` (default) turns an edge only where it closes a cycle; `MODEL_ORDER` turns every edge into a node
-     * given before its source (the nodes' order), the first run of `layoutSteps`.
-     */
-    readonly cycles?: "MODEL_ORDER" | "DEPTH_FIRST"
     /** `wrap` (default): islands side by side in rows up to `width`; `stack`: one column. */
     readonly islands?: "wrap" | "stack"
     readonly width?: number

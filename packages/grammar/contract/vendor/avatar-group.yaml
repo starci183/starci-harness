@@ -4,7 +4,9 @@ data:
   keep:
     - 'the members and their count'
   mayChange:
-    - 'the ring'
+    - 'the seam between two members and how far they overlap: at 24 an eighth of a face behind 1.5px, so two initials stay whole'
+    - 'the inset of a covered fallback, as the initials shift into the part that shows'
+    - 'the type size of the count at 24, which fits its disc'
   wrappers:
     - file: core/composite/AvatarGroup/index.tsx
       wraps: [ AvatarGroup ]

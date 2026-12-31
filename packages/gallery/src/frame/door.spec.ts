@@ -5,7 +5,7 @@ import { install } from "./door.ts"
 import type { Job } from "./job.ts"
 
 const job = (more: Partial<Job> = {}): Job => ({
-    id: "x", kind: "page", component: "X", select: null, route: { pathname: "/", search: "", params: {}, segments: [] }, page: "page.tsx", layouts: [], now: null, guest: false, waitFor: null, actions: [], rest: [], mock: {}, user: { id: "u", email: "u@example.com", name: "U" }, assets: ["/data"], ...more,
+    id: "x", kind: "page", component: "X", select: null, route: { pathname: "/", search: "", params: {}, segments: [] }, page: "page.tsx", layouts: [], now: null, guest: false, storage: {}, waitFor: null, actions: [], rest: [], mock: {}, user: { id: "u", email: "u@example.com", name: "U" }, assets: ["/data"], ...more,
 })
 
 function frame(mock: Job["mock"], defaults: Record<string, unknown> = {}, more: Partial<Job> = {}) {

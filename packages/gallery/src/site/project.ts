@@ -126,7 +126,7 @@ export const aliasesOf = (project: Project, app: string): Alias[] => [...pathAli
 /** What `process.env` reads of in a frame: every public value answers nothing unless the config sets it, and no `.env` is read. */
 export function definesOf(sources: readonly string[], config: GalleryConfig): Record<string, string> {
     const names = new Set(sources.join("\n").match(/NEXT_PUBLIC_[A-Z0-9_]+/gu) ?? [])
-    const value = (name: string): string => JSON.stringify(config.env?.[name] ?? "http://api.invalid")
+    const value = (name: string): string => JSON.stringify(config.env?.[name] ?? (name === "NEXT_PUBLIC_STATICS_URL" ? "/statics" : "http://api.invalid"))
     return {
         ...Object.fromEntries([...names, ...Object.keys(config.env ?? {})].map((name) => [`process.env.${name}`, value(name)])),
         "process.env.NODE_ENV": '"production"',
@@ -140,10 +140,19 @@ const named = (project: Project, app: string, file: string): string => slash(pat
 export interface AppFiles {
     readonly dir: string
     readonly css: string | null
+    /** The other stylesheets the root layout imports, in its order: a frame does not run that layout. */
+    readonly sheets: readonly string[]
     /** The messages of the gallery's language. */
     readonly words: string
     /** The provider stack, null when the app has none. */
     readonly providers: string | null
+}
+
+/** The plain stylesheets the root layouts import beside `globals.css`. */
+function sheetsOf(dir: string): string[] {
+    const layouts = [`${dir}/src/app/layout.tsx`, `${dir}/src/app/[locale]/layout.tsx`].filter((file) => fs.existsSync(file))
+    const named = layouts.flatMap((file) => [...fs.readFileSync(file, "utf8").matchAll(/^import "(\.[^"]+\.css)"/gmu)].map((found) => slash(path.resolve(path.dirname(file), found[1] ?? ""))))
+    return [...new Set(named)].filter((file) => !file.endsWith("/globals.css") && fs.existsSync(file))
 }
 
 export function appFiles(project: Project, app: string, config: GalleryConfig): AppFiles {
@@ -152,5 +161,5 @@ export function appFiles(project: Project, app: string, config: GalleryConfig): 
     const words = own?.words === undefined ? `${dir}/src/modules/i18n/messages/${config.locale}.json` : named(project, app, own.words)
     if (!fs.existsSync(words)) throw new Error(`no words for ${app}: ${words} (set apps.${app}.words in gallery.config.ts)`)
     const providers = own?.providers === undefined ? firstOf([`${dir}/src/app/[locale]/providers.tsx`, `${dir}/src/app/providers.tsx`]) : named(project, app, own.providers)
-    return { dir, css: firstOf([`${dir}/src/app/globals.css`, `${dir}/src/app/[locale]/globals.css`]), words, providers }
+    return { dir, css: firstOf([`${dir}/src/app/globals.css`, `${dir}/src/app/[locale]/globals.css`]), sheets: sheetsOf(dir), words, providers }
 }

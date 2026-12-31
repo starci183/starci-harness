@@ -26,11 +26,11 @@ export const SPINE = {
     rowGap: 72,
     /** Two horizontal runs in one gap, and two loop lanes side by side, stand this far apart. */
     edgeSpacing: 14,
-    /** How far a loop's lane stands left of the nodes it passes. */
+    /** How far a loop's lane stands left of the nodes it passes; further when its words, centred on it, need the room. */
     laneLead: 32,
     /** A side road that cannot run straight across first steps this far out of its source's right side. */
     sideStep: 16,
-    /** The words of an edge keep this far from its line. */
+    /** The words of an edge stand on its line and keep this far from its ends, a node or another line. */
     labelGap: 6,
     /** The least half width of a merge bar. */
     barReach: 24,
@@ -66,7 +66,7 @@ interface Leg {
     readonly to: string
     readonly main: boolean
     readonly parallel: boolean
-    /** A case of a switch: its fork bar is a hollow split bar, its default stands rightmost. */
+    /** A case of a switch: its fork bar is a thin split bar, its default stands rightmost. */
     readonly split: boolean
     readonly isDefault: boolean
     /** A loop's edge, or an edge the layout breaks a cycle at. */
@@ -301,6 +301,11 @@ const layoutIsland = (tree: Tree, members: ReadonlyMap<string, readonly string[]
         place(chain, target === undefined ? Math.max(0, ...lane.values()) + 1 : freeRight(lane.get(target) ?? 0, chain, false))
         sweep()
     }
+    /** Moves a node to a column, and each node of its row that stood there one column further the same way. */
+    const moveOut = (id: string, to: number, step: 1 | -1, frame: ReadonlySet<string>): void => {
+        lane.set(id, to)
+        for (const other of leaves) if (other !== id && !frame.has(other) && at(other) === at(id) && columnOverlaps(lane.get(other) ?? Infinity, to)) moveOut(other, to + step, step, frame)
+    }
     // A node outside a frame never stands inside the frame's columns: it moves past the frame's last column.
     for (const container of [...containers].reverse()) {
         const set = memberSet.get(container)
@@ -312,7 +317,9 @@ const layoutIsland = (tree: Tree, members: ReadonlyMap<string, readonly string[]
         for (const id of leaves) {
             if (set.has(id) || at(id) < top || at(id) > bottom) continue
             const value = lane.get(id) ?? 0
-            if (value > lo - 1 && value < hi + 1) lane.set(id, value >= (lo + hi) / 2 ? hi + 1 : lo - 1)
+            if (value <= lo - 1 || value >= hi + 1) continue
+            if (value >= (lo + hi) / 2) moveOut(id, hi + 1, 1, set)
+            else moveOut(id, lo - 1, -1, set)
         }
     }
     const cx = (id: string): number => (lane.get(id) ?? 0) * COLUMN_PITCH
@@ -471,7 +478,7 @@ const layoutIsland = (tree: Tree, members: ReadonlyMap<string, readonly string[]
 
     // 9. The loops and the frames, innermost first: a frame holds its members, the frames inside it, and the lanes and words of the loops inside it.
     const routes = new Map<string, { points: Point[]; label?: Rect; end: "arrow" | "join" | "bar" }>()
-    const lanes: { readonly x: number; readonly t: number; readonly b: number }[] = []
+    const lanes: { readonly x: number; readonly t: number; readonly b: number; readonly half: number }[] = []
     const extras = new Map<string, Rect[]>()
     const backLinks = links.filter((link) => legOf.get(link.id)?.back === true)
     const holderOf = (link: Link): string | undefined => commonParent(tree, link.source, link.target)
@@ -501,20 +508,24 @@ const layoutIsland = (tree: Tree, members: ReadonlyMap<string, readonly string[]
                 if (members.has(id) && [...ends].some((end) => end === id || isAncestor(tree, id, end))) continue
                 obstacles.push(rect)
             }
-            let x = Math.min(into.l, ...group.map((end) => end.from.l)) - SPINE.laneLead
+            // Half of the widest words on this lane: they stand centred on it, clear of the nodes and of the lanes beside it.
+            const half = Math.max(0, ...group.map(({ link }) => (link.label === undefined || link.label === "" ? 0 : measure(link.label).width / 2)))
+            const lead = Math.max(SPINE.laneLead, half + SPINE.labelGap)
+            const apart = (other: { readonly half: number }): number => Math.max(SPINE.edgeSpacing, Math.max(half, other.half) + SPINE.labelGap)
+            let x = Math.min(into.l, ...group.map((end) => end.from.l)) - lead
             for (let round = 0; round < 64; round += 1) {
                 const crossing = obstacles.find((rect) => {
                     const vertical = rect.t < hi + 4 && rect.b > lo - 4 && rect.l - 12 < x && rect.r + 12 > x
                     const across = [ty, ...ys].some((y) => rect.t < y && rect.b > y && rect.r > x && rect.l < Math.max(into.l, ...group.map((end) => end.from.l)))
                     return vertical || across
                 })
-                const neighbour = lanes.find((other) => Math.abs(other.x - x) < SPINE.edgeSpacing && other.t < hi && other.b > lo)
-                if (crossing !== undefined) x = Math.min(x - 1, crossing.l - SPINE.laneLead)
-                else if (neighbour !== undefined) x = neighbour.x - SPINE.edgeSpacing
+                const neighbour = lanes.find((other) => Math.abs(other.x - x) < apart(other) && other.t < hi && other.b > lo)
+                if (crossing !== undefined) x = Math.min(x - 1, crossing.l - lead)
+                else if (neighbour !== undefined) x = neighbour.x - apart(neighbour)
                 else break
             }
             x = Math.round(x)
-            lanes.push({ x, t: lo, b: hi })
+            lanes.push({ x, t: lo, b: hi, half })
             const carrier = group.reduce((far, end) => (Math.abs((end.from.t + end.from.b) / 2 - ty) > Math.abs((far.from.t + far.from.b) / 2 - ty) ? end : far))
             const kept = extras.get(holder ?? "") ?? []
             kept.push({ l: x, t: lo, r: x, b: hi })
@@ -526,7 +537,7 @@ const layoutIsland = (tree: Tree, members: ReadonlyMap<string, readonly string[]
                 const joins = group.filter((other) => other !== carrier).map((other) => Math.round((other.from.t + other.from.b) / 2))
                 const nearest = joins.length === 0 ? undefined : joins.reduce((a, b) => (Math.abs(a - ty) < Math.abs(b - ty) ? a : b))
                 const middle = end === carrier ? (nearest === undefined ? (lo + hi) / 2 : (ty + nearest) / 2) : sy
-                const label = words === undefined ? undefined : { l: Math.round(x - SPINE.labelGap - words.width), t: Math.round(middle - words.height / 2), r: Math.round(x - SPINE.labelGap), b: Math.round(middle + words.height / 2) }
+                const label = words === undefined ? undefined : { l: Math.round(x - words.width / 2), t: Math.round(middle - words.height / 2), r: Math.round(x + words.width / 2), b: Math.round(middle + words.height / 2) }
                 if (label !== undefined) kept.push(label)
                 routes.set(end.link.id, { points: tidy(points), ...(label === undefined ? {} : { label }), end: end === carrier ? "arrow" : "join" })
             }
@@ -619,13 +630,13 @@ const layoutIsland = (tree: Tree, members: ReadonlyMap<string, readonly string[]
             routes.set(link.id, { points: tidy([out, [out[0], y], [into[0], y], into]), end: "arrow" })
         }
         const l = Math.min(out[0], ...xs)
-        // A switch's cases leave a thin hollow split bar; a parallel step's branches a solid fork bar.
+        // A switch's cases leave a thin split bar; a parallel step's branches a solid fork bar.
         const split = list.some((link) => legOf.get(link.id)?.split === true)
-        bars.push({ id: `${BAR_PREFIX}fork:${source}`, x: l, y, width: Math.max(out[0], ...xs) - l, look: split ? "hollow" : "solid" })
+        bars.push({ id: `${BAR_PREFIX}fork:${source}`, x: l, y, width: Math.max(out[0], ...xs) - l, look: split ? "split" : "solid" })
     }
 
-    // 11. The words of a forward edge stand beside its first segment, never on a bend: right of a line that leaves downwards, above one that leaves sideways
-    //     (after the drop of a sibling that shares the run). A first segment too short for them (a side step out to a free column) hands them to the next.
+    // 11. The words of a forward edge stand on its first segment, never on a bend: under the port of a line that leaves downwards, after the port of one that leaves
+    //     sideways (after the drop of a sibling that shares the run). A first segment too short for them (a side step out to a free column) hands them to the next.
     for (const link of forwardLinks) {
         const route = routes.get(link.id)
         if (route === undefined || link.label === undefined || link.label === "") continue
@@ -639,7 +650,7 @@ const layoutIsland = (tree: Tree, members: ReadonlyMap<string, readonly string[]
         if (a === undefined || b === undefined) continue
         if (a[0] === b[0]) {
             const top = Math.min(a[1], b[1]) + 4
-            route.label = { l: a[0] + SPINE.labelGap, t: top, r: a[0] + SPINE.labelGap + words.width, b: top + words.height }
+            route.label = { l: a[0] - words.width / 2, t: top, r: a[0] + words.width / 2, b: top + words.height }
             continue
         }
         const siblings = forwardLinks
@@ -647,7 +658,7 @@ const layoutIsland = (tree: Tree, members: ReadonlyMap<string, readonly string[]
             .map((other) => routes.get(other.id)?.points[1]?.[0] ?? Infinity)
             .filter((x) => x > a[0] && x < b[0])
         const start = Math.max(Math.min(a[0], b[0]), ...siblings) + SPINE.labelGap
-        route.label = { l: start, t: a[1] - 4 - words.height, r: start + words.width, b: a[1] - 4 }
+        route.label = { l: start, t: a[1] - words.height / 2, r: start + words.width, b: a[1] + words.height / 2 }
     }
     return { rects, routes, bars }
 }
