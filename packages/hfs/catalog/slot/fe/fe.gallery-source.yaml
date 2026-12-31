@@ -2,8 +2,9 @@ ask: What does slot fe.gallery-source hold?
 data:
   order: 1985
   profiles: [fe]
-  # What the app writes of its site: the config, how the running stack is looked at and the data several components use.
-  path: "gallery/{gallery.config.ts,look.json,shared/*.json}"
+  # What the app writes of its site: the config, the modules the config names for an app (`apps.<app>.words` and `.providers` of @starci/gallery;
+  # one file, or one for each app), how the running stack is looked at and the data several components use.
+  path: "gallery/{gallery.config.ts,words.ts,words-*.ts,providers.tsx,providers-*.tsx,look.json,shared/*.json}"
   presence: optional
   tracked: tracked
   tier: none
