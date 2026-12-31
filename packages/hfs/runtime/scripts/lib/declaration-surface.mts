@@ -21,14 +21,6 @@ export interface SurfaceProblem {
   reason: string;
 }
 
-/** The declaration emit of one file: its text (the digest of the type surface) and the exports it could not write explicitly. */
-export interface DeclarationSurface {
-  outputText: string;
-  /** Whether an export has the type a helper's declaration gives it for the options type of its call: explicit to a reader, though the emit says nothing of that type. */
-  stated: boolean;
-  problems: SurfaceProblem[];
-}
-
 /** A script file (`.js`, `.mjs`, `.cjs`, `.jsx`): it has no declaration emit and stands for its content. */
 export const SCRIPT = /\.(?:[cm]?jsx?)$/;
 /** A declaration file: it is its own surface. */
@@ -99,9 +91,9 @@ function statedHelperNames(ts: TypeScript, source: SourceFile): Set<string> {
  * each name has the type the helper's declaration gives it, written there, so the file states its surface by naming the helper and the options
  * type, exactly as `export const A: Host["A"] = built.A` states it through `Host`.
  */
-function statesSurfaceThroughHelper(ts: TypeScript, source: SourceFile, start: number): string | null {
+function statesSurfaceThroughHelper(ts: TypeScript, source: SourceFile, start: number): boolean {
   const helpers = statedHelperNames(ts, source);
-  if (helpers.size === 0) return null;
+  if (helpers.size === 0) return false;
   let innermost: Node = source;
   const descend = (node: Node): void => {
     if (start < node.getFullStart() || start >= node.end) return;
@@ -112,11 +104,10 @@ function statesSurfaceThroughHelper(ts: TypeScript, source: SourceFile, start: n
   for (let node: Node | undefined = innermost; node !== undefined && node !== source; node = node.parent) {
     if (!ts.isVariableDeclaration(node)) continue;
     const call = node.initializer;
-    const stated = ts.isObjectBindingPattern(node.name) && call !== undefined && ts.isCallExpression(call) && ts.isIdentifier(call.expression) && helpers.has(call.expression.text)
+    return ts.isObjectBindingPattern(node.name) && call !== undefined && ts.isCallExpression(call) && ts.isIdentifier(call.expression) && helpers.has(call.expression.text)
       && (call.typeArguments?.length ?? 0) > 0 && node.name.elements.every((element) => ts.isIdentifier(element.name) && element.dotDotDotToken === undefined);
-    return stated && call !== undefined ? call.getText(source) : null;
   }
-  return null;
+  return false;
 }
 
 /** What to annotate for each isolated-declaration diagnostic code; any other code asks for the exported value's type. */
@@ -156,26 +147,23 @@ function isTypedByCall(ts: TypeScript, declaration: Node): boolean {
 }
 
 /**
- * The declaration emit of one TypeScript source and the exports it could not write explicitly (a type inferred from bodies and other files), or null
+ * The exports of one TypeScript source its declaration emit cannot write explicitly (a type inferred from bodies and other files), or null
  * when the compiler has no `transpileDeclaration` (before TypeScript 5.5). A declaration whose only diagnostics are components returning JSX has the
  * surface its emit shows. `module` is the side's `module` compiler option, which the emit reads. A throw from the compiler propagates: the caller
  * decides what an unreadable file means.
  */
-export function declarationSurface(ts: TypeScript, file: string, text: string, module?: number): DeclarationSurface | null {
+export function declarationSurface(ts: TypeScript, file: string, text: string, module?: number): SurfaceProblem[] | null {
   const emit = (ts as { transpileDeclaration?: (input: string, options: { compilerOptions?: object; fileName?: string; reportDiagnostics?: boolean }) => { outputText: string; diagnostics?: readonly unknown[] } }).transpileDeclaration;
   if (emit === undefined) return null;
   const declared = emit.call(ts, text, { compilerOptions: { jsx: ts.JsxEmit.Preserve, target: ts.ScriptTarget.Latest, ...(module === undefined ? {} : { module }) }, fileName: file, reportDiagnostics: true });
   const diagnostics = (declared.diagnostics ?? []) as readonly Diagnostic[];
-  if (diagnostics.length === 0) return { outputText: declared.outputText, stated: false, problems: [] };
+  if (diagnostics.length === 0) return [];
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const problems: SurfaceProblem[] = [];
   // One declaration is one finding: a type written at its head answers every part of it.
   const reported = new Set<Node>();
-  // The emit writes `any` for a destructured export; the call that states its type joins the digest, and `stated` tells the cache to follow every import of the file, the options type among them.
-  const stated = new Set<string>();
   for (const diagnostic of diagnostics) {
-    const call = diagnostic.code === 9019 && diagnostic.start !== undefined ? statesSurfaceThroughHelper(ts, source, diagnostic.start) : null;
-    if (call !== null) { stated.add(call); continue; }
+    if (diagnostic.code === 9019 && diagnostic.start !== undefined && statesSurfaceThroughHelper(ts, source, diagnostic.start)) continue;
     const exempt = (diagnostic.code === 9007 || diagnostic.code === 9008) && diagnostic.start !== undefined && returnsOnlyJsx(ts, source, diagnostic.start);
     if (exempt) continue;
     const start = diagnostic.start ?? 0;
@@ -187,6 +175,5 @@ export function declarationSurface(ts: TypeScript, file: string, text: string, m
       reason: ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n').split('\n')[0] ?? '',
     });
   }
-  const outputText = stated.size === 0 ? declared.outputText : `${declared.outputText}${[...stated].sort().map((call) => `// stated by ${call}\n`).join('')}`;
-  return { outputText, stated: stated.size > 0, problems };
+  return problems;
 }

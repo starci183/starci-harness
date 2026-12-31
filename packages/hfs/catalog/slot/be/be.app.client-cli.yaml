@@ -16,5 +16,4 @@ data:
   allows: [main.ts, app.module.ts, "<app>.env.ts", "<app>.options.ts", "compose/<area>.ts"]
   tests: none
   coverage: none
-  budget: {app.module.ts: 250, main.ts: 80, "<app>.env.ts": 150, "<app>.options.ts": 200, "compose/<area>.ts": 120}
   rules: [BE_CLI_CLIENT, BE_CLI_CLIENT_BOUNDARY, BE_CLI_OWNER, BE_APP_OPTIONS_COMPOSITION, BE_APP_ENV_REQUIRED]

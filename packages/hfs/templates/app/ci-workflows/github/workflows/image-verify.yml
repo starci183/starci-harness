@@ -18,7 +18,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+{{#imageVerifyJob}}
 {{imageVerifyJob}}
+
+{{/imageVerifyJob}}
   # The daily question to each registry for every pinned image (`starci app images verify`); asked every night because a registry may drop one at any time.
   image-pins:
     timeout-minutes: 15

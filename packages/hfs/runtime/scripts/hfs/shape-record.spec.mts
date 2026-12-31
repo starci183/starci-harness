@@ -1,5 +1,5 @@
 // What a shape record may say beside its parts and shapes (contexts/app/brand.md): the thinking written before the code, what every record says of it (what it is
-// for, what draws each part and why), and the one look at it (contexts/app/brand.md) with the command that hands it out. Nothing compares a record with its code.
+// for, what draws each part and why), and the form of the one look at it. Nothing compares a record with its code.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,8 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { galleryParams } from './gallery.mjs';
 import { shapeFindings } from './rules/gallery-shapes.mjs';
-import { recordOf, recordProblems, reviewState } from './shape-yaml.mjs';
-import { shapeMain } from '../../../uiaudit/shape-cli.mjs';
+import { recordOf, recordProblems } from './shape-yaml.mjs';
 
 const BLOCK = 'fe/apps/web/src/components/blocks/Use';
 const FILE = `${BLOCK}/shape.yaml`;
@@ -30,7 +29,6 @@ const APP: Record<string, string> = {
   [`${BLOCK}/index.tsx`]: 'import { Select } from "@starci/grammar/core"\nexport const Use = () => <Select label="Tool" options={[{ id: "a", label: "A" }, { id: "b", label: "B" }]} value="a" />\n',
   [FILE]: YAML,
 };
-const MODEL = ['--by', 'claude-sonnet-5-6'];
 const ANY = { exists: () => true, shared: () => ({ value: {} }) };
 
 function repo(t: TestContext, files: Record<string, string> = {}): string {
@@ -42,11 +40,6 @@ function repo(t: TestContext, files: Record<string, string> = {}): string {
   }
   return root;
 }
-const run = (root: string, ...argv: string[]): { code: number; out: string; err: string } => {
-  let [out, err] = ['', ''];
-  const code = shapeMain(argv, { cwd: root, stdout: (text) => { out += text; }, stderr: (text) => { err += text; } });
-  return { code, out, err };
-};
 const problems = (yaml: string): string => recordProblems(recordOf(yaml) as Record<string, unknown>, 'block', ANY).join('; ');
 
 test('every record says what it is for, and every drawn part what draws it', () => {
@@ -113,16 +106,11 @@ const HOURS = 'fe/apps/app/src/app/branch/hours';
 const invalid = (root: string): string => shapeFindings(root, galleryParams()).filter(({ code }) => code === 'HFS_APP_GALLERY_SHAPE_INVALID').map(({ message }) => message).join();
 const looked = (more: string): string => `review: {by: claude-sonnet-5-6, at: "2026-12-30T03:00:00.000Z", ${more}}`;
 const reviewed = (more: string): string => YAML.replace('review: null', looked(more));
-const state = (yaml: string): string => { const { state: is, detail } = reviewState(recordOf(yaml) as Record<string, unknown>); return `${is}: ${detail}`; };
-const reviewOf = (root: string): { by: string; seen: string[]; findings: unknown } => recordOf(fs.readFileSync(path.join(root, FILE), 'utf8'))?.['review'] as never;
 
-test('a record written before its code is valid and planned; once it was looked at, what it names must be there', (t) => {
+test('a record written before its code is valid; once it was looked at, what it names must be there', (t) => {
   const planned = PLANNED.replace('at: /branch', 'with: [fe/apps/app/src/components/blocks/Week]\nat: /branch');
   const root = repo(t, { [`${HOURS}/shape.yaml`]: planned });
   assert.equal(invalid(root), '');
-  const all = run(root, 'review', '--all', ...MODEL);
-  assert.deepEqual([all.code, all.out.includes(HOURS), /1 in the brief.*0 not ready, 1 planned/u.test(all.err)], [0, false, true], all.err);
-  assert.match(run(root, 'review', 'hours', ...MODEL).err, /written before its code/u);
   const seen = planned.replace('review: null', looked('seen: [quiet, holiday-near], findings: []'));
   assert.match(invalid(repo(t, { [`${HOURS}/shape.yaml`]: seen })), /with names fe\/apps\/app\/src\/components\/blocks\/Week, which does not exist/u);
 });
@@ -155,69 +143,4 @@ test('the review is one flat block: who looked, when, the shapes seen and what w
   ] as const) assert.match(problems(reviewed(more)), said, more);
   assert.equal(problems(reviewed('seen: [main], findings: [{shape: gone, says: x, verdict: fixed}]')), '', 'a mend may take the shape away');
   assert.match(problems(YAML.replace('review: null', 'review: {by: a, at: yesterday, seen: [main], findings: []}')), /review\.at is not an ISO timestamp/u);
-});
-
-test('where the one look stands', () => {
-  const finding = (verdict: string): string => `seen: [main], findings: [{shape: main, says: x, verdict: ${verdict}, why: y}]`;
-  assert.equal(state(YAML), 'none: nobody has looked yet');
-  assert.equal(state(reviewed('seen: [main], findings: null')), 'waiting: the findings are not written yet');
-  assert.equal(state(reviewed(`${finding('open')}, ask: Which?`)), 'needs-owner: the reviewer asks the owner');
-  assert.equal(state(reviewed(finding('open'))), 'open: 1 open');
-  assert.equal(state(reviewed(finding('fixed'))), 'ok: looked at by claude-sonnet-5-6');
-  assert.equal(state(reviewed(finding('kept'))), 'ok: looked at by claude-sonnet-5-6');
-  assert.equal(state(reviewed('seen: [old], findings: []')), 'stale: never looked at main');
-});
-
-test('a record gets one look: the brief names the sheet and the records, and no part and no reason', (t) => {
-  const root = repo(t);
-  assert.match(run(root, 'review', 'Use').err, /needs --by <model>/u);
-  assert.equal(reviewOf(root), null);
-  const first = run(root, 'review', 'Use', ...MODEL);
-  assert.equal(first.code, 0, first.err);
-  assert.match(first.out, /contexts\/app\/brand\.md[\s\S]*Sheet: \/#\/sheet\?things=Use\n[\s\S]*- fe\/apps\/web\/src\/components\/blocks\/Use\/shape\.yaml: main/u);
-  assert.doesNotMatch(first.out, /select\.choose|Công cụ|Lời dẫn/u);
-  assert.deepEqual([reviewOf(root).by, reviewOf(root).seen, reviewOf(root).findings], ['claude-sonnet-5-6', ['main'], null]);
-  assert.equal(run(root, 'review', BLOCK).code, 0, 'a look nobody wrote is handed out again');
-  const file = path.join(root, FILE);
-  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('findings: null', 'findings: []'));
-  assert.match(run(root, 'review', 'Use').err, /gets no second look.*--again/u);
-  const again = run(root, 'review', 'Use', '--again', '--out', 'brief.md');
-  assert.equal(again.code, 0, again.err);
-  assert.equal(reviewOf(root).findings, null);
-  assert.match(fs.readFileSync(path.join(root, 'brief.md'), 'utf8'), /# One quick look at 1 record\n/u);
-});
-
-test('only the shape nobody saw is looked at', (t) => {
-  const two = YAML.replace('shapes:\n', 'shapes:\n  bare: {title: Trơ, has: [tool]}\n').replace('review: null', looked('seen: [main], findings: []'));
-  const root = repo(t, { [FILE]: two });
-  const out = run(root, 'review', 'Use');
-  assert.equal(out.code, 0, out.err);
-  assert.match(out.out, /shape\.yaml: bare\n/u);
-  assert.deepEqual(reviewOf(root).seen, ['main', 'bare']);
-});
-
-test('--all writes one brief for every record that is due, and says what stands in the way of the others', (t) => {
-  const other = 'fe/apps/web/src/features/overlays/Cancel';
-  const open = 'fe/apps/web/src/components/blocks/Open';
-  const bad = 'fe/apps/web/src/components/blocks/Bad';
-  const root = repo(t, {
-    [`${other}/shape.yaml`]: YAML, [`${other}/index.tsx`]: '', [`${open}/index.tsx`]: '', [`${bad}/index.tsx`]: '',
-    [`${open}/shape.yaml`]: reviewed('seen: [main], findings: [{shape: main, says: x, verdict: open}]'),
-    [`${bad}/shape.yaml`]: YAML.replace('area: harness\n', ''),
-    '.starcistacks/application-stacks.yaml': 'environments:\n  dev/app:\n    runtime: docker-compose\n    local: {basePort: 4000}\n',
-  });
-  const all = run(root, 'review', '--all', '--out', 'brief.md', ...MODEL);
-  assert.equal(all.code, 1);
-  assert.match(all.out, /open +apps\/web\/src\/components\/blocks\/Open +1 open[\s\S]*4 record\(s\): 2 in the brief brief\.md, 0 already looked at, 1 waiting for the builder or the owner, 1 not ready/u);
-  assert.match(all.out, /not ready +apps\/web\/src\/components\/blocks\/Bad .*needs area/u);
-  assert.match(fs.readFileSync(path.join(root, 'brief.md'), 'utf8'), /# One quick look at 2 records[\s\S]*Sheet: http:\/\/localhost:\d+\/#\/sheet\?things=Use,Cancel\n/u);
-});
-
-test('a last name two folders have is named whole', (t) => {
-  const root = repo(t, { 'fe/apps/web/src/features/pages/Use/shape.yaml': YAML, 'fe/apps/web/src/features/pages/Use/index.tsx': '' });
-  assert.match(run(root, 'review', 'Use', ...MODEL).err, /Use names 2 records/u);
-  const out = run(root, 'review', 'fe/apps/web/src/components/blocks/Use/shape.yaml', ...MODEL);
-  assert.equal(out.code, 0, out.err);
-  assert.match(out.out, /things=apps\/web\/src\/components\/blocks\/Use\n/u);
-  assert.equal(run(root, 'review', 'Gone').code, 2);
 });

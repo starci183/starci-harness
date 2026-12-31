@@ -238,7 +238,7 @@ type UsageForm = ParsedVerb['forms'][number];
 /** An argument the parser refuses (an unknown flag, a missing value, a form a verb does not take): the one error `main` follows with the usage. */
 export class UsageError extends Error {}
 
-export const VERBS = Object.freeze(['scaffold', 'add', 'check', 'stack', 'world', 'desktop', 'release', 'slot', 'emit', 'secret', 'ci', 'db', 'data', 'coverage', 'audit', 'uiaudit', 'shape', 'draw', 'artifact']);
+export const VERBS = Object.freeze(['scaffold', 'add', 'check', 'stack', 'world', 'desktop', 'release', 'slot', 'emit', 'secret', 'ci', 'db', 'data', 'coverage', 'audit', 'draw', 'artifact']);
 const DATABASE_VERBS = new Map<string | undefined, (argv: string[], io: VerbIo) => Promise<number> | number>([['baseline', dbBaselineMain], ['restamp', dbRestampMain],['migrate', dbMigrateMain], ['bootstrap', dbBootstrapMain], ['post-cutover', dbPostCutoverMain], ['dump', dbDumpMain], ['size', dbSizeMain], ['restore', dbRestoreMain], ['new', dbNewMain], ['drift', dbDriftMain], ['adopt', dbAdoptMain]]);
 
 /**
@@ -328,8 +328,6 @@ const VERB_USAGE: Record<string, string[]> = {
   coverage: COVERAGE_USAGE.replace(/^usage: /, '').split(' | ').map((text) => text.replace(' [--cwd <dir>]', '')),
   audit: [AUDIT_USAGE.replace(/^usage: /, '').replace(' [--cwd <dir>]', '')],
   artifact: ARTIFACT_USAGE.replace(/^usage: /, '').split(' | ').map((text) => text.replace(' [--cwd <dir>]', '')),
-  uiaudit: ['starci test ui-audit <area>/<screen> [--builder <agent>] [--auditor <agent>] [--out <brief.md>]', 'starci test ui-audit-close <area>/<screen> --reason <why>'],
-  shape: ['starci test ui-review <record> --by <model> --out <brief.md> [--again]', 'starci test ui-review --all --by <model> --out <brief.md>'],
   draw: ['starci app draw <shot> [--execute] [--redraw] [--json]'],
 };
 // The release check is a form of `check` (release/index.mts releaseCheckMain).
@@ -1289,7 +1287,7 @@ async function worldAppMain(argv: string[], { cwd, stackMain, stdout: out, stder
   return run(argv, { cwd, out, err }) as Promise<number>;
 }
 
-const DIRECT_VERBS = new Map<string, (argv: string[], io: AppIo) => Promise<number> | number>([['ci', async (argv: string[], io: AppIo) => (await import('../ci/cli.mjs')).ciMain(argv, io)], ['secret', secretMain], ['db', databaseMain], ['data', dataMain], ['stack', stackAppMain], ['world', worldAppMain], ['desktop', (argv: string[], io: AppIo) => desktopMain(argv, io)], ['release', releaseMain], ['coverage', async (argv: string[], io: AppIo) => (await import('../coverage/cli.mjs')).coverageMain(argv, io)], ['audit', async (argv: string[], io: AppIo) => (await import('../audit/cli.mjs')).auditMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['uiaudit', async (argv: string[], io: AppIo) => (await import('../uiaudit/cli.mjs')).uiauditMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['shape', async (argv: string[], io: AppIo) => (await import('../uiaudit/shape-cli.mjs')).shapeMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['draw', async (argv: string[], io: AppIo) => (await import('../emit/brand-draw.mjs')).drawMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['artifact', async (argv: string[], io: AppIo) => (await import('../ci/artifact.mjs')).artifactMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })]]);
+const DIRECT_VERBS = new Map<string, (argv: string[], io: AppIo) => Promise<number> | number>([['ci', async (argv: string[], io: AppIo) => (await import('../ci/cli.mjs')).ciMain(argv, io)], ['secret', secretMain], ['db', databaseMain], ['data', dataMain], ['stack', stackAppMain], ['world', worldAppMain], ['desktop', (argv: string[], io: AppIo) => desktopMain(argv, io)], ['release', releaseMain], ['coverage', async (argv: string[], io: AppIo) => (await import('../coverage/cli.mjs')).coverageMain(argv, io)], ['audit', async (argv: string[], io: AppIo) => (await import('../audit/cli.mjs')).auditMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['draw', async (argv: string[], io: AppIo) => (await import('../emit/brand-draw.mjs')).drawMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })], ['artifact', async (argv: string[], io: AppIo) => (await import('../ci/artifact.mjs')).artifactMain(argv, { cwd: io.cwd, stdout: io.stdout, stderr: io.stderr })]]);
 
 /** The verbs whose `--env` names a unit of the stack declaration (`<env>/<stack>`, or a bare environment holding one stack). */
 const UNIT_VERBS: ReadonlySet<string> = new Set(['stack', 'secret', 'db', 'data', 'ci']);

@@ -90,7 +90,6 @@
     "cache/**",
     "coverage/**",
     "audit/**",
-    "uiaudit/**",
     "lint/**",
     "scaffold/**",
     "runtime/**",

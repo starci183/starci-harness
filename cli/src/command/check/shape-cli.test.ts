@@ -1,5 +1,5 @@
 // Where a file of the CLI may lie (CONTRIBUTING.md, CONTRIBUTING.md): the slots never.cli-elsewhere and never.cli-group of
-// packages/hfs/catalog/harness-slot/, read from the real manifest, and what a dated exception of a slot covers. Built with the CLI, run by `npm test`.
+// packages/hfs/catalog/harness-slot/, read from the real manifest. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { fileURLToPath } from "node:url"
 import test from "node:test"
@@ -17,7 +17,7 @@ void test("the reusable app belongs at example/ and scattered examples stay forb
 const root = fileURLToPath(new URL("../../../../", import.meta.url))
 const manifest = loadShapeManifest(root)
 
-const findingsOf = (files: readonly string[], today = "2026-12-24"): readonly ShapeFinding[] => scanShape(root, manifest, files, today).findings
+const findingsOf = (files: readonly string[]): readonly ShapeFinding[] => scanShape(root, manifest, files).findings
 const findingOf = (file: string): ShapeFinding | undefined => findingsOf([file]).find((finding) => finding.path === file)
 
 const caught = (file: string, slot: string, code: string, text: RegExp): void => {
@@ -39,15 +39,4 @@ void test("CONTRIBUTING.md: a folder of command/ is one of the groups, one level
 
 void test("cli/src/core is gone: a file there is red like any other place outside the structure", () => {
     for (const file of ["cli/src/core/app/check.ts", "cli/src/core/one.ts"]) caught(file, "never.cli-elsewhere", "SHAPE_FORBIDDEN", /a command goes to command\/<group>\/ .*CONTRIBUTING\.md/)
-})
-
-void test("a dated exception covers the files it names, is stale once they are gone and red past its date", () => {
-    const target = {
-        ...manifest,
-        slots: [{ id: "never.old", path: ["old/"], holds: "an old folder of a spec", rule: "a spec", presence: "forbidden" as const, enforce: "target" as const, exceptions: [{ path: "old/", until: "2027-01-31", owner: "a spec", why: "moves in one lane", files: ["a.ts", "b.ts"] }] }, ...manifest.slots],
-    }
-    const found = (files: readonly string[], today: string) => scanShape(root, target, files, today).findings.filter((finding) => finding.slot === "never.old").map((finding) => `${finding.code} ${finding.path}`)
-    assert.deepEqual(found(["old/a.ts", "old/b.ts"], "2026-12-24"), [])
-    assert.deepEqual(found(["old/a.ts", "old/c.ts"], "2026-12-24"), ["SHAPE_TARGET old/c.ts", "SHAPE_EXCEPTION_STALE old/b.ts"])
-    assert.ok(found(["old/a.ts", "old/b.ts"], "2027-02-01").includes("SHAPE_EXCEPTION_EXPIRED old/"))
 })

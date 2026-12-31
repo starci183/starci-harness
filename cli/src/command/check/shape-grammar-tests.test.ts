@@ -13,17 +13,15 @@ const manifest = loadShapeManifest(root)
 const SLOT = "never.grammar-tests"
 
 const findingOf = (file: string): { readonly code: string; readonly slot: string | null } | undefined => {
-    const report = scanShape(root, manifest, [file], "2026-11-26")
+    const report = scanShape(root, manifest, [file])
     return report.findings.find((finding) => finding.path === file)
 }
 
-void test("the slot is a gate slot with no exception", () => {
+void test("the slot forbids, with no exception", () => {
     const slot = manifest.slots.find((entry) => entry.id === SLOT)
     assert.ok(slot, `${SLOT} is declared`)
     assert.equal(slot.presence, "forbidden")
-    assert.equal(slot.enforce, "gate")
     assert.equal(slot.except, undefined)
-    assert.equal(slot.exceptions, undefined)
 })
 
 void test("every spec, test, snapshot, test folder and runner config in the Grammar is SHAPE_FORBIDDEN by it", () => {

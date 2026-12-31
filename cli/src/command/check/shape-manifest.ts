@@ -10,25 +10,8 @@ export const SHAPE_MANIFEST = "packages/hfs/catalog/harness-slot"
 /** What a slot says of its paths: one must exist, they may exist, or none may. */
 export const SHAPE_PRESENCE = ["required", "optional", "forbidden"] as const
 
-/** How a rule of a slot is held: `gate` is red today; `target` is red outside its dated exceptions. */
-export const SHAPE_ENFORCEMENT = ["gate", "target"] as const
-
 const pattern = z.string().min(1).refine((text) => !text.startsWith("/") && !text.split("/").includes(".."), "a pattern is relative to the repository root")
 const patterns = z.union([pattern.transform((text) => [text]), z.array(pattern).min(1)])
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "a date is YYYY-MM-DD")
-
-// An exception names one literal file or one folder (ending in /): a glob would widen the target past what was reviewed.
-// With `files` it covers only those files of the folder: a new file beside them is not covered, and a name that is gone is stale.
-const exceptionSchema = z.strictObject({
-    path: z.string().min(1).refine((path) => !/[*?[\]{}<>!]/.test(path) && !path.startsWith("/") && !path.split("/").includes(".."), "an exception names one literal file or folder"),
-    files: z.array(z.string().regex(/^[^/*?[\]{}<>!]+$/, "files names literal files of the folder")).min(1).optional(),
-    until: isoDate,
-    owner: z.string().trim().min(1),
-    why: z.string().trim().min(10, "an exception carries its reason"),
-}).refine((entry) => entry.files === undefined || (entry.path.endsWith("/") && new Set(entry.files).size === entry.files.length), "files lists each file of a folder (a path ending in /) once")
-
-/** One dated exception of a target slot: what it covers, until when, who removes it and why it exists. */
-export type ShapeException = z.infer<typeof exceptionSchema>
 
 const slotSchema = z
     .strictObject({
@@ -41,8 +24,6 @@ const slotSchema = z
         requires: z.array(pattern).min(1).optional(),
         jsonKey: z.string().min(1).optional(),
         generated: z.strictObject({ from: z.array(z.string().min(1)).min(1), how: z.string().trim().min(10) }).optional(),
-        enforce: z.enum(SHAPE_ENFORCEMENT).default("gate"),
-        exceptions: z.array(exceptionSchema).optional(),
         holds: z.string().trim().min(10),
         rule: z.string().trim().min(3),
     })
@@ -53,9 +34,6 @@ const slotSchema = z
         if (slot.presence !== "required" && (slot.requires !== undefined || slot.per !== undefined)) problem("only a required slot names per or requires")
         if (slot.exempt !== undefined && slot.per === undefined) problem("exempt names instances, so it needs per")
         if (slot.jsonKey !== undefined && slot.presence !== "forbidden") problem("jsonKey narrows a forbidden slot only")
-        if (slot.enforce === "target" && (slot.exceptions ?? []).length === 0) problem("a target slot lists its dated exceptions")
-        if (slot.enforce === "gate" && slot.exceptions !== undefined) problem("a gate slot has no exceptions; mark it target with dated exceptions")
-        if (slot.enforce === "target" && slot.presence === "optional") problem("an optional slot judges nothing, so it cannot be a target")
     })
 
 /** One slot of the harness shape. */
@@ -182,9 +160,3 @@ export const compileFolderPrefix = (source: string): CompiledPattern => {
     const body = expression(source.endsWith("/") ? source.slice(0, -1) : source, names, {})
     return { source, regex: new RegExp(`^${body}/`), names }
 }
-
-/** The paths an exception stands for, each judged stale on its own: its `files` one by one, else its path. */
-export const exceptedPaths = (exception: ShapeException): readonly string[] => exception.files?.map((file) => `${exception.path}${file}`) ?? [exception.path]
-
-/** The path of the exception that covers `file` (one of exceptedPaths: the file itself, or the folder it lies in), or undefined. */
-export const exceptionCovering = (exception: ShapeException, file: string): string | undefined => exceptedPaths(exception).find((path) => (path.endsWith("/") ? file.startsWith(path) : file === path))

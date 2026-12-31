@@ -39,7 +39,7 @@ import { DATABASES_KEY, databasesOf, type DatabaseScope } from './databases.mjs'
 import { desktopOf, type DesktopDeclaration } from './desktop-side.mjs';
 import { effectiveSlot, frozenRuleParams } from './slot-presence.mjs';
 import { fail } from './slot-errors.mjs';
-import type { DbFunction, Parsed, RuleParams, Slot, SlotManifest, SlotTracking, SqlPassThrough, DdlRenderer, ReceiptPort } from './manifest-shape.mjs';
+import type { DbFunction, Parsed, RuleParams, Slot, SlotManifest, SlotTracking, SqlPassThrough, DdlRenderer } from './manifest-shape.mjs';
 import type { ClassifiedPath, OwnerUnit, Scope } from './slot-classify.mjs';
 
 export type { Bindings } from './slot-match.mjs';
@@ -107,8 +107,6 @@ export interface RepoView {
   coverageTiers?: Readonly<Record<string, readonly string[]>>;
   /** How a person signs up with email and password (hfs.json sides.be.signUp; sign-up.mts): absent, by mail. */
   signUp?: SignUpMode;
-  /** The receipt ports of the be side (hfs.json sides.be.receiptPorts). */
-  receiptPorts?: readonly ReceiptPort[];
   grammar?: string;
   extraPackages?: readonly { name: string; reason: string }[];
   sides?: Record<Side, RepoView>;
@@ -270,7 +268,6 @@ function sideDeclaration(manifest: SlotManifest, declaration: Parsed, name: stri
     dbFunctions: Object.freeze((s.dbFunctions ?? []).map((entry: Parsed) => Object.freeze({ ...entry }))),
     sqlPassThrough: Object.freeze((s.sqlPassThrough ?? []).map((entry: Parsed) => Object.freeze({ ...entry }))),
     ddlRenderers: Object.freeze((s.ddlRenderers ?? []).map((entry: Parsed) => Object.freeze({ ...entry }))),
-    receiptPorts: Object.freeze((s.receiptPorts ?? []).map((entry: Parsed) => Object.freeze({ ...entry }))),
     ...(s.coverageTiers === undefined ? {} : { coverageTiers: Object.freeze(Object.fromEntries(Object.entries(s.coverageTiers as Record<string, string[]>).map(([tier, entries]) => [tier, Object.freeze([...entries])]))) }),
     ...(s.signUp === undefined ? {} : { signUp: s.signUp }),
     ...(s.engineOwned === undefined ? {} : { engineOwned: Object.freeze({ ...s.engineOwned, tables: Object.freeze([...s.engineOwned.tables]) }) }),
@@ -424,18 +421,16 @@ export function createSlotResolver(manifest: SlotManifest, repo: RepoView): Reso
 }
 
 /** The rule parameters with the app's declared database functions and SQL pass-through files appended to `dbFunctions` and `sqlPassThrough` (be only), the result frozen. */
-const withDeclaredLists = (params: RuleParams, repo: { dbFunctions?: readonly DbFunction[]; sqlPassThrough?: readonly SqlPassThrough[]; ddlRenderers?: readonly DdlRenderer[]; receiptPorts?: readonly ReceiptPort[] }): RuleParams => {
+const withDeclaredLists = (params: RuleParams, repo: { dbFunctions?: readonly DbFunction[]; sqlPassThrough?: readonly SqlPassThrough[]; ddlRenderers?: readonly DdlRenderer[] }): RuleParams => {
   const functions = repo.dbFunctions ?? [];
   const passThrough = repo.sqlPassThrough ?? [];
   const renderers = repo.ddlRenderers ?? [];
-  const ports = repo.receiptPorts ?? [];
-  if ((params.dbFunctions === undefined && !functions.length) && (params.sqlPassThrough === undefined && !passThrough.length) && (params.ddlRenderers === undefined && !renderers.length) && !ports.length) return params;
+  if ((params.dbFunctions === undefined && !functions.length) && (params.sqlPassThrough === undefined && !passThrough.length) && (params.ddlRenderers === undefined && !renderers.length)) return params;
   return Object.freeze({
     ...params,
     ...(params.dbFunctions === undefined && !functions.length ? {} : { dbFunctions: [...(params.dbFunctions ?? []), ...functions] }),
     ...(params.sqlPassThrough === undefined && !passThrough.length ? {} : { sqlPassThrough: [...(params.sqlPassThrough ?? []), ...passThrough] }),
     ...(params.ddlRenderers === undefined && !renderers.length ? {} : { ddlRenderers: [...(params.ddlRenderers ?? []), ...renderers] }),
-    ...(ports.length ? { receiptPorts: [...ports] } : {}),
   });
 };
 

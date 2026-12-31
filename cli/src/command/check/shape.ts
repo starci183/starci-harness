@@ -16,7 +16,7 @@ export const checkShapeVerb = defineVerb({
     run: async (context) => {
         const root = await repositoryRoot(context.cwd)
         const manifest = loadShapeManifest(root)
-        const report = scanShape(root, manifest, await treeFiles(root), new Date().toISOString().slice(0, 10))
+        const report = scanShape(root, manifest, await treeFiles(root))
         return { data: report, message: describeShape(report).join("\n"), exitCode: report.verdict === "red" ? 1 : 0 }
     },
 })

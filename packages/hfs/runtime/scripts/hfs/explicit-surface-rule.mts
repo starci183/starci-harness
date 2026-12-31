@@ -59,13 +59,13 @@ export const explicitSurfaceRule = ({ ts }: { ts: TypeScript }): SurfaceRule => 
         const { sourceCode } = context;
         const module = sourceCode.parserServices?.program?.getCompilerOptions().module;
         const whole = { start: { line: 1, column: 0 }, end: { line: 1, column: 0 } };
-        let surface: ReturnType<typeof declarationSurface>;
-        try { surface = declarationSurface(ts, file, sourceCode.text, module); } catch { surface = null; }
-        if (surface === null) {
+        let problems: ReturnType<typeof declarationSurface>;
+        try { problems = declarationSurface(ts, file, sourceCode.text, module); } catch { problems = null; }
+        if (problems === null) {
           context.report({ loc: whole, messageId: 'inferred', data: { name: 'this file', reason: 'the declaration emit could not read it', annotate: 'exported value', hint: HINTS['exported value'] as string } });
           return;
         }
-        for (const problem of surface.problems) {
+        for (const problem of problems) {
           context.report({
             loc: { start: sourceCode.getLocFromIndex(problem.start), end: sourceCode.getLocFromIndex(problem.start + problem.length) },
             messageId: 'inferred',

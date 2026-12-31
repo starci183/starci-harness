@@ -26,7 +26,7 @@ export interface SonarDocument { rules: SonarRule[]; issues: SonarIssue[] }
 /** The placement inputs: the sonar.sources roots and the tracked files. */
 interface Placing { sourceRoots?: readonly string[]; tracked?: readonly string[] }
 /** One finding of `starci app check` as the report reads it. */
-interface CheckFinding { level: string; code: string; title?: string; titleVi?: string; whyVi?: string; nextStepVi?: string; path?: string; message: string; line?: number }
+interface CheckFinding { level: string; code: string; title?: string; path?: string; message: string; line?: number }
 // reason: the json output of eslint and stylelint is parsed from a child process; the report reads only the fields it names
 type LinterResult = any;
 
@@ -93,7 +93,7 @@ function placement({ sourceRoots = [], tracked = [] }: Placing): (own: string | 
 
 /**
  * The Generic Issue Import document of a check's findings (the `findings` of checkRepository, each with the catalog's
- * `title`, `titleVi`, `whyVi` and `nextStepVi`). `sourceRoots` and `tracked` place a finding that lies outside the indexed
+ * `title`). `sourceRoots` and `tracked` place a finding that lies outside the indexed
  * sources (see placement); without them every finding keeps its own path.
  */
 export function sonarReport(findings: readonly CheckFinding[], { sourceRoots = [], tracked = [] }: Placing = {}): SonarDocument {
@@ -103,7 +103,7 @@ export function sonarReport(findings: readonly CheckFinding[], { sourceRoots = [
   for (const finding of findings) {
     if (finding.level !== 'error') continue;
     if (!rules.has(finding.code)) {
-      rules.set(finding.code, ruleOf(finding.code, HFS_ENGINE, finding.title ?? finding.code, `${finding.title ?? finding.code}. ${finding.titleVi}: ${finding.whyVi} C\u00e1ch s\u1eeda: ${finding.nextStepVi}`));
+      rules.set(finding.code, ruleOf(finding.code, HFS_ENGINE, finding.title ?? finding.code, finding.title ?? finding.code));
     }
     const primaryLocation = place(finding.path ? posix(finding.path) : null, finding.message, finding.line);
     if (primaryLocation === null) continue;

@@ -1,15 +1,15 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { SHAPE_MANIFEST, compileFolderPrefix, compilePattern, exceptedPaths, exceptionCovering } from "./shape-manifest.js"
+import { SHAPE_MANIFEST, compileFolderPrefix, compilePattern } from "./shape-manifest.js"
 import type { CompiledPattern, ShapeManifest, ShapeSlot } from "./shape-manifest.js"
 
 /** The finding codes of the shape gate; each is red. */
-export const SHAPE_CODES = ["SHAPE_UNPLACED", "SHAPE_FORBIDDEN", "SHAPE_TARGET", "SHAPE_MISSING", "SHAPE_EXCEPTION_STALE", "SHAPE_EXCEPTION_EXPIRED"] as const
+export const SHAPE_CODES = ["SHAPE_UNPLACED", "SHAPE_FORBIDDEN", "SHAPE_MISSING"] as const
 
 /** One shape finding code. */
 export type ShapeCode = (typeof SHAPE_CODES)[number]
 
-/** One red finding: its code, the path it is about (a file, a missing path or an exception's path) and the slot that judged it. */
+/** One red finding: its code, the path it is about (a file or a missing path) and the slot that judged it. */
 export interface ShapeFinding {
     /** `<code> <path>`: the finding's stable key, the same on every run over the same tree. */
     readonly key: string
@@ -19,27 +19,17 @@ export interface ShapeFinding {
     readonly detail: string
 }
 
-/** One violation of a target slot that a dated exception covers: green until the exception's date. */
-export interface ShapeExcepted {
-    readonly path: string
-    readonly slot: string
-    readonly exception: string
-    readonly until: string
-    readonly owner: string
-}
-
 /** The shape gate's report over a tree. */
 export interface ShapeReport {
     readonly root: string
     readonly manifest: string
     readonly files: number
     readonly slots: number
-    /** Files placed per slot id (a file excepted from a target slot counts under that slot). */
+    /** Files placed per slot id. */
     readonly placed: Readonly<Record<string, number>>
     /** Files placed in a slot marked generated: copies made from their owner, never edited by hand. */
     readonly generated: number
     readonly findings: readonly ShapeFinding[]
-    readonly excepted: readonly ShapeExcepted[]
     readonly verdict: "green" | "red"
 }
 
@@ -66,28 +56,6 @@ const declaresKey = (root: string, file: string, key: string): boolean => {
 }
 
 const finding = (code: ShapeCode, path: string, slot: string | null, detail: string): ShapeFinding => ({ key: `${code} ${path}`, code, path, slot, detail })
-
-const exceptionKey = (slot: string, path: string): string => `${slot}\u0000${path}`
-
-/** The bookkeeping of one scan: findings, exceptions applied and which exception covered anything. */
-interface Tally {
-    readonly findings: ShapeFinding[]
-    readonly excepted: ShapeExcepted[]
-    readonly used: Set<string>
-}
-
-// A violation of a target slot is excepted when one of its dated exceptions covers the path; otherwise it is red.
-const judgeTarget = (tally: Tally, slot: ShapeSlot, path: string, code: ShapeCode, detail: string): boolean => {
-    const exception = (slot.exceptions ?? []).find((entry) => exceptionCovering(entry, path) !== undefined)
-    const covered = exception === undefined ? undefined : exceptionCovering(exception, path)
-    if (exception === undefined || covered === undefined) {
-        tally.findings.push(finding(code, path, slot.id, detail))
-        return false
-    }
-    tally.used.add(exceptionKey(slot.id, covered))
-    tally.excepted.push({ path, slot: slot.id, exception: exception.path, until: exception.until, owner: exception.owner })
-    return true
-}
 
 // The instance folders of a per slot (`packages/<name>/` gives one per package), with the values they bind, minus the exempt ones.
 const instancesOf = (slot: ShapeSlot, files: readonly string[]): Map<string, Record<string, string>> => {
@@ -130,60 +98,37 @@ const judgeRequiredPer = (slot: ShapeSlot, files: readonly string[], missing: Mi
     }
 }
 
-// A required slot: a missing file is red, or excepted for a target slot whose dated exception covers the path.
-const judgeRequired = (tally: Tally, compiled: Compiled, files: readonly string[]): void => {
+// A required slot: a missing file is red.
+const judgeRequired = (findings: ShapeFinding[], compiled: Compiled, files: readonly string[]): void => {
     const { slot } = compiled
     const missing: Missing = (path, detail) => {
-        if (slot.enforce === "target") judgeTarget(tally, slot, path, "SHAPE_MISSING", detail)
-        else tally.findings.push(finding("SHAPE_MISSING", path, slot.id, detail))
+        findings.push(finding("SHAPE_MISSING", path, slot.id, detail))
     }
     if (slot.per === undefined) judgeRequiredOnce(compiled, files, missing)
     else judgeRequiredPer(slot, files, missing)
 }
 
-// Every exception of the manifest is used by a file and within its date; a stale or expired one is a finding.
-const judgeExceptions = (tally: Tally, compiled: readonly Compiled[], today: string): void => {
-    for (const { slot } of compiled) {
-        for (const exception of slot.exceptions ?? []) {
-            for (const path of exceptedPaths(exception)) {
-                if (tally.used.has(exceptionKey(slot.id, path))) continue
-                tally.findings.push(finding("SHAPE_EXCEPTION_STALE", path, slot.id, `the exception covers nothing any more; remove it from ${SHAPE_MANIFEST}`))
-            }
-            if (exception.until < today) {
-                tally.findings.push(finding("SHAPE_EXCEPTION_EXPIRED", exception.path, slot.id, `the exception ran out on ${exception.until} (owner ${exception.owner}); finish the move or get a new ruling`))
-            }
-        }
-    }
-}
-
-// The slot a file is placed in: a forbidden target slot whose exception covers it, else the first placing slot holding it;
-// undefined when the file is a finding (forbidden, uncovered or unplaced).
-const slotOf = (root: string, ordered: readonly Compiled[], placing: readonly Compiled[], tally: Tally, file: string): ShapeSlot | undefined => {
-    const hit = ordered.find((entry) => inSlot(entry, file) && (entry.slot.jsonKey === undefined || declaresKey(root, file, entry.slot.jsonKey)))
+// The slot a file is placed in: the first placing slot holding it; undefined when the file is a finding (forbidden or unplaced).
+const slotOf = (root: string, forbidden: readonly Compiled[], placing: readonly Compiled[], findings: ShapeFinding[], file: string): ShapeSlot | undefined => {
+    const hit = forbidden.find((entry) => inSlot(entry, file) && (entry.slot.jsonKey === undefined || declaresKey(root, file, entry.slot.jsonKey)))
     if (hit !== undefined) {
-        const detail = `forbidden by ${hit.slot.id}: ${hit.slot.holds} (${hit.slot.rule})`
-        if (hit.slot.enforce === "gate") tally.findings.push(finding("SHAPE_FORBIDDEN", file, hit.slot.id, detail))
-        else if (judgeTarget(tally, hit.slot, file, "SHAPE_TARGET", detail)) return hit.slot
+        findings.push(finding("SHAPE_FORBIDDEN", file, hit.slot.id, `forbidden by ${hit.slot.id}: ${hit.slot.holds} (${hit.slot.rule})`))
         return undefined
     }
     const home = placing.find((entry) => inSlot(entry, file))
-    if (home === undefined) tally.findings.push(finding("SHAPE_UNPLACED", file, null, `no slot of ${SHAPE_MANIFEST} holds it; move it to its slot or add the slot`))
+    if (home === undefined) findings.push(finding("SHAPE_UNPLACED", file, null, `no slot of ${SHAPE_MANIFEST} holds it; move it to its slot or add the slot`))
     return home?.slot
 }
 
 /**
- * Places every file of the tree in the harness shape (packages/hfs/catalog/harness-slot). A file that matches a forbidden gate slot is
- * SHAPE_FORBIDDEN; one that matches a forbidden target slot is SHAPE_TARGET unless a dated exception covers it; one no slot
- * holds is SHAPE_UNPLACED; a required slot (or one instance of a per slot) with no file is SHAPE_MISSING. An exception that
- * covers nothing is SHAPE_EXCEPTION_STALE and one past its date SHAPE_EXCEPTION_EXPIRED, so the list only shrinks.
+ * Places every file of the tree in the harness shape (packages/hfs/catalog/harness-slot). A file that matches a forbidden slot is
+ * SHAPE_FORBIDDEN; one no slot holds is SHAPE_UNPLACED; a required slot (or one instance of a per slot) with no file is SHAPE_MISSING.
  */
-export const scanShape = (root: string, manifest: ShapeManifest, files: readonly string[], today: string): ShapeReport => {
+export const scanShape = (root: string, manifest: ShapeManifest, files: readonly string[]): ShapeReport => {
     const compiled = manifest.slots.map(compileSlot)
     const forbidden = compiled.filter((entry) => entry.slot.presence === "forbidden")
-    // Gate slots judge first: a file a gate forbids is red even where a target's exception would cover it.
-    const ordered = [...forbidden.filter((entry) => entry.slot.enforce === "gate"), ...forbidden.filter((entry) => entry.slot.enforce === "target")]
     const placing = compiled.filter((entry) => entry.slot.presence !== "forbidden")
-    const tally: Tally = { findings: [], excepted: [], used: new Set() }
+    const findings: ShapeFinding[] = []
     const placed: Record<string, number> = {}
     let generated = 0
     const place = (slot: ShapeSlot): void => {
@@ -191,11 +136,10 @@ export const scanShape = (root: string, manifest: ShapeManifest, files: readonly
         if (slot.generated !== undefined) generated += 1
     }
     for (const file of files) {
-        const slot = slotOf(root, ordered, placing, tally, file)
+        const slot = slotOf(root, forbidden, placing, findings, file)
         if (slot !== undefined) place(slot)
     }
-    for (const entry of compiled) if (entry.slot.presence === "required") judgeRequired(tally, entry, files)
-    judgeExceptions(tally, compiled, today)
+    for (const entry of compiled) if (entry.slot.presence === "required") judgeRequired(findings, entry, files)
     return {
         root,
         manifest: SHAPE_MANIFEST,
@@ -203,27 +147,16 @@ export const scanShape = (root: string, manifest: ShapeManifest, files: readonly
         slots: manifest.slots.length,
         placed,
         generated,
-        findings: tally.findings,
-        excepted: tally.excepted,
-        verdict: tally.findings.length === 0 ? "green" : "red",
+        findings,
+        verdict: findings.length === 0 ? "green" : "red",
     }
 }
 
-/** The human lines of a shape report: the verdict, one `CODE path (slot): detail` per finding, and the exceptions applied, grouped. */
-export const describeShape = (report: ShapeReport): string[] => {
-    const byException = new Map<string, { readonly entry: ShapeExcepted; count: number }>()
-    for (const entry of report.excepted) {
-        const key = `${entry.slot} ${entry.exception}`
-        const known = byException.get(key)
-        if (known === undefined) byException.set(key, { entry, count: 1 })
-        else known.count += 1
-    }
-    return [
-        `shape: ${report.verdict}; ${String(report.files)} file(s) in ${String(report.slots)} slot(s) of ${report.manifest}, ${String(report.findings.length)} finding(s), ${String(report.excepted.length)} excepted, ${String(report.generated)} generated`,
-        ...report.findings.map((finding) => {
-            const slot = finding.slot === null ? "" : " (" + finding.slot + ")"
-            return `${finding.code} ${finding.path}${slot}: ${finding.detail}`
-        }),
-        ...[...byException.values()].map(({ entry, count }) => `excepted until ${entry.until} (${entry.owner}): ${entry.slot} ${entry.exception} covers ${String(count)}`),
-    ]
-}
+/** The human lines of a shape report: the verdict, then one `CODE path (slot): detail` per finding. */
+export const describeShape = (report: ShapeReport): string[] => [
+    `shape: ${report.verdict}; ${String(report.files)} file(s) in ${String(report.slots)} slot(s) of ${report.manifest}, ${String(report.findings.length)} finding(s), ${String(report.generated)} generated`,
+    ...report.findings.map((finding) => {
+        const slot = finding.slot === null ? "" : " (" + finding.slot + ")"
+        return `${finding.code} ${finding.path}${slot}: ${finding.detail}`
+    }),
+]

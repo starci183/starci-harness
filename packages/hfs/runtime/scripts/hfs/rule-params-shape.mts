@@ -3,13 +3,12 @@
 // problems out. scripts/hfs/slots.mts (loadSlotManifest) is the reader.
 import type { Parsed } from './manifest-shape.mjs';
 import { isPlainObject } from '../../engine/plain-object.mjs';
-import { paramNamesOk } from './param-names.mjs';
 import { kindParamProblems, scenarioProblem } from './declaration-slots.mjs';
 import { NAME, namedMapValid, PACKAGE_NAME, roleListProblems, unitRolesProblems } from './manifest-shape.mjs';
 import { byCodeUnit, nonemptyUniqueList } from '../lib/list.mjs';
 
 const PROFILES = ['be', 'fe'];
-const BE_OWN = ['infraOwners', 'packageUse', 'eventBus', 'specDoubles', 'paramNames', 'suffixes', 'bannedSuffixes', 'unitRoles', 'logicRoles', 'thinRoles', 'patternScenarios', 'kindPatterns', 'addKinds', 'backing'];
+const BE_OWN = ['infraOwners', 'packageUse', 'eventBus', 'specDoubles', 'suffixes', 'bannedSuffixes', 'unitRoles', 'logicRoles', 'thinRoles', 'patternScenarios', 'kindPatterns', 'addKinds', 'backing'];
 const backingEntryOk = (entry: Parsed) => isPlainObject(entry) && Object.keys(entry).every((key: Parsed) => ['clients', 'images', 'patterns'].includes(key))
   && nonemptyUniqueList(entry.clients, (name: Parsed) => PACKAGE_NAME.test(String(name)))
   && Array.isArray(entry.patterns) && entry.patterns.every((name: Parsed) => NAME.test(String(name))) && new Set(entry.patterns).size === entry.patterns.length
@@ -54,7 +53,6 @@ function beSpecificProblems(be: Parsed, manifest: Parsed): string[] {
     && (entry.patterns === undefined || nonemptyUniqueList(entry.patterns, (pattern: Parsed) => NAME.test(String(pattern)))))) bad.push('ruleParams.be.packageUse needs StarCi packages with drivers and optional module, patterns or contracts');
   const eventBus = be.eventBus;
   if (!isPlainObject(eventBus) || Object.keys(eventBus).sort(byCodeUnit).join() !== 'classes,imports' || !memberMap(eventBus.imports, true) || !memberMap(eventBus.classes, false)) bad.push('ruleParams.be.eventBus must be {imports: {<module>: [unique PascalCase members]}, classes: {<module>: [non-empty unique PascalCase classes]}}');
-  if (!paramNamesOk(be.paramNames)) bad.push('ruleParams.be.paramNames must be a non-empty list of unique {type | typeSuffix, names, nameSuffix?} entries');
   if (!namedMapValid(be.backing, backingEntryOk)) bad.push('ruleParams.be.backing must map a backing service name to {clients: [unique package names], patterns: [unique pattern names], images: [unique image repositories], editions?: [unique known editions]}');
   if (!roleList(be.suffixes)) bad.push('ruleParams.be.suffixes must be a non-empty list of unique kebab-case role suffixes');
   if (!roleList(be.bannedSuffixes)) bad.push('ruleParams.be.bannedSuffixes must be a non-empty list of unique kebab-case suffixes');
@@ -72,20 +70,6 @@ const dbFunctionNameOk = (name: Parsed, bare: Parsed) => typeof name === 'string
  * a bare name, which only the canon's list (ruleParams.be.dbFunctions) uses, for the pg built-ins its helpers call.
  */
 export const dbFunctionsOk = (list: Parsed, { bare = false }: { bare?: boolean } = {}) => list === undefined || (Array.isArray(list) && list.every((entry: Parsed) => isPlainObject(entry) && Object.keys(entry).sort().join() === 'name,reason' && dbFunctionNameOk(entry.name, bare) && typeof entry.reason === 'string' && entry.reason.trim().length > 0) && new Set(list.map((entry: Parsed) => entry.name)).size === list.length);
-
-/**
- * True for an absent list or a list of receipt ports (`be-webhook-scope`), each `{class, method, repeat, reason}` or `{class, method, many: true, reason}`:
- * `class` a class of the app, `method` its method that records a delivery once, `repeat` the answer it gives a repeated delivery (`false`, like
- * the Inbox port's `claim`, or `undefined`, like its `claimRow`); `many: true` instead for a delivery that carries several events, whose method
- * answers the list of the new events only (a repeat answers the empty list, so no `repeat` is given). Each class and method once, and the reason
- * says what the method writes and what makes a delivery a repeat.
- */
-export const receiptPortsOk = (list: Parsed) => list === undefined || (Array.isArray(list) && list.length > 0 && list.every((entry: Parsed) => isPlainObject(entry)
-  && (Object.keys(entry).sort().join() === 'class,method,reason,repeat' && (entry.repeat === 'false' || entry.repeat === 'undefined')
-    || Object.keys(entry).sort().join() === 'class,many,method,reason' && entry.many === true)
-  && typeof entry.class === 'string' && /^[A-Z][A-Za-z0-9]*$/.test(entry.class) && typeof entry.method === 'string' && /^[a-z][A-Za-z0-9]*$/.test(entry.method)
-  && typeof entry.reason === 'string' && entry.reason.trim().length >= 12)
-  && new Set(list.map((entry: Parsed) => `${String(entry.class)}.${String(entry.method)}`)).size === list.length);
 
 /**
  * True for an absent list or a list of {path, reason} DDL renderers (`be-schema-authority`): `path` is a forward-slash path below `packages/` of the app root

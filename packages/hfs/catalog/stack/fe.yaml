@@ -145,7 +145,7 @@ data:
       packages: [framer-motion]
       home: [fe.components]
       forbids: [react-spring, '@react-spring/web', gsap]
-      why: motion beyond the grammar's CSS transitions, imported only inside a Fragment region (`starci-grammar/fragment-only-library`), honouring reduced motion.
+      why: motion beyond the grammar's CSS transitions, imported only inside a Fragment region, honouring reduced motion.
     - id: dates
       tier: core
       packages: [dayjs]

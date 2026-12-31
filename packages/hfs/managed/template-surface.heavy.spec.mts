@@ -80,9 +80,9 @@ test('the templates are found', () => {
 test('`explicit-export-surface`: no template exports a type the declaration emit cannot write', () => {
   const findings: string[] = [];
   for (const { relative, text, kind } of judged()) {
-    const surface = declarationSurface(ts, kind, text);
-    assert.ok(surface, 'the compiler has transpileDeclaration');
-    for (const problem of surface.problems) findings.push(`${relative}:${text.slice(0, problem.start).split('\n').length} ${problem.name} (${problem.annotate}: ${problem.reason})`);
+    const problems = declarationSurface(ts, kind, text);
+    assert.ok(problems, 'the compiler has transpileDeclaration');
+    for (const problem of problems) findings.push(`${relative}:${text.slice(0, problem.start).split('\n').length} ${problem.name} (${problem.annotate}: ${problem.reason})`);
   }
   assert.deepEqual(findings, []);
 });

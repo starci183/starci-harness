@@ -1059,7 +1059,7 @@ function imageWorkflowVariables(stack: DeclaredStack, project: string, apps: rea
     ciImageSecrets: (remote && jobs.length > 0) || sealedPlans.length > 0 || pushLogin ? block(['secrets: inherit'], '    ') : '',
     imagesCollected: collect ? 'true' : '',
     // The nightly proof of the keys (image-verify.yml).
-    imageVerifyJob: jobs.length > 0 ? ((job) => (job ? `\n${job}\n` : ''))(imageVerifyJob(built, options)) : '',
+    imageVerifyJob: jobs.length > 0 ? imageVerifyJob(built, options) : '',
   };
 }
 

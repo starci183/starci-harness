@@ -1,6 +1,5 @@
 // proves: HFS_APP_GALLERY_SCREEN_INVALID
-// The UI audit of a screen (uiaudit/cli.mts, screen-yaml.mts; contexts/app/brand.md): `test ui-audit` prepares the next round and records the baseline, `test ui-audit-close`
-// opens the next cycle. It runs when somebody asks for it: no screen owes a record or an audit. A malformed audit block of a written screen.yaml is HFS_APP_GALLERY_SCREEN_INVALID.
+// The audit block of a screen.yaml (screen-yaml.mts; contexts/app/brand.md): no screen owes a record or an audit; a malformed block of a written one is HFS_APP_GALLERY_SCREEN_INVALID.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,8 +10,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { starterDeclaration } from '../../../../scaffold/app.mjs';
 import { appGalleryFindings } from './gallery.mjs';
-import { CONTENT_LENSES, CORE_LENSES, isoInstant, LENS_MEANING, LENSES, parseScreen, stringifyYaml } from '../screen-yaml.mjs';
-import { uiauditMain } from '../../../../uiaudit/cli.mjs';
+import { CONTENT_LENSES, CORE_LENSES, isoInstant, LENSES, parseScreen } from '../screen-yaml.mjs';
+import { stringifyYaml } from '../../../engine/yaml.mjs';
 
 const PAGE = 'fe/apps/web/src/app/[locale]/(console)/customers/page.tsx';
 const FEATURE = 'fe/apps/web/src/features/pages/CustomersPage/index.tsx';
@@ -54,7 +53,6 @@ function app(t: TestContext, yaml: string | null): { root: string } {
   git(root, 'commit', '-q', '-m', 'one');
   return { root };
 }
-const io = (cwd: string) => { const out: string[] = []; const err: string[] = []; return { out, err, io: { cwd, stdout: (text: string) => out.push(text), stderr: (text: string) => err.push(text) } }; };
 
 test(`the audit block is part of the screen.yaml schema; what the rounds found is not a schema problem`, () => {
   const doc = (audit: unknown) => parseScreen(screen({ audit }), 'customers/list');
@@ -71,7 +69,6 @@ test(`the audit block is part of the screen.yaml schema; what the rounds found i
 test(`the three content lenses (business, hand-composed, tech-leak): a round carries all ten; a round from before them carries the seven core ones`, () => {
   assert.deepEqual([...CONTENT_LENSES], ['business', 'hand-composed', 'tech-leak']);
   assert.equal(LENSES.length, CORE_LENSES.length + CONTENT_LENSES.length);
-  for (const lens of ['business', 'tech-leak'] as const) assert.match(LENS_MEANING[lens], /contexts\/ui\/words\.md/);
   const doc = (rounds: unknown[]) => parseScreen(screen({ audit: { builder: { agent: 'Lane-A' }, auditor: { agent: 'lane-b' }, rounds, escalate: null } }), 'customers/list').audit;
   const legacy = (n: number) => ({ n, at: '2026-11-19T12:00:00Z', lenses: Object.fromEntries(Object.entries(round(n).lenses).filter(([lens]) => !(CONTENT_LENSES as readonly string[]).includes(lens))) });
   assert.deepEqual(doc([legacy(1), legacy(2)]), [], 'a round from before the content lenses stays valid');
@@ -88,7 +85,7 @@ test(`screen.yaml questions (contexts/ui/words.md): optional, and when present t
   assert.match(doc('Một câu'), /questions is the 2 or 3/);
 });
 
-test(`a timestamp PyYAML rewrote (space, microseconds, +00:00) is still an instant with its zone, and ui-audit writes it back as ISO`, (t) => {
+test(`a timestamp PyYAML rewrote (space, microseconds, +00:00) is still an instant with its zone`, () => {
   const pyyaml = '2026-11-19 12:00:00.425000+00:00';
   const doc = (at: string) => parseScreen(screen({ audit: { builder: { agent: 'lane-a' }, auditor: { agent: 'lane-b' }, rounds: [{ ...round(1), at }, round(2)], escalate: null, baseline: { at, rounds: 2 } } }), 'customers/list').audit;
   assert.deepEqual(doc(pyyaml), []);
@@ -97,17 +94,6 @@ test(`a timestamp PyYAML rewrote (space, microseconds, +00:00) is still an insta
   assert.equal(isoInstant(pyyaml), '2026-11-19T12:00:00.425Z');
   assert.equal(isoInstant('2026-11-19T19:00:00.4+07:00'), '2026-11-19T12:00:00.400Z');
   assert.equal(isoInstant('2026-13-40 12:00:00Z'), null);
-  const { root } = app(t, screen({ audit: { builder: { agent: 'lane-a' }, auditor: { agent: 'lane-b' }, rounds: [{ ...round(1, { order: 'fixed' }), at: pyyaml }, { ...round(2), at: pyyaml }], escalate: null, baseline: { at: pyyaml, rounds: 2 } } }).replaceAll(`'${pyyaml}'`, pyyaml).replaceAll(`"${pyyaml}"`, pyyaml));
-  const file = path.join(root, FOLDER, 'screen.yaml');
-  assert.match(fs.readFileSync(file, 'utf8'), /at: 2026-11-19 12:00:00\.425000\+00:00/, 'the fixture is the unquoted form PyYAML dumps');
-  write(root, `${FOLDER}/1440.png`, 'x');
-  write(root, `${FOLDER}/390.png`, 'y');
-  const run = io(root);
-  assert.equal(uiauditMain(['run', 'customers/list'], run.io), 0, run.err.join(''));
-  const written = fs.readFileSync(file, 'utf8');
-  assert.doesNotMatch(written, /\.425000\+00:00/);
-  assert.equal(written.match(/2026-11-19T12:00:00\.425Z/gu)?.length, 3, 'both rounds and the baseline are rewritten as ISO');
-  assert.deepEqual(parseScreen(written, 'customers/list').audit, []);
 });
 
 test(`a malformed audit block is HFS_APP_GALLERY_SCREEN_INVALID; open lenses are not`, (t) => {
@@ -119,50 +105,6 @@ test(`a malformed audit block is HFS_APP_GALLERY_SCREEN_INVALID; open lenses are
   assert.ok(!codesOf(open.root).includes('HFS_APP_GALLERY_SCREEN_INVALID'), codesOf(open.root).join(','));
 });
 
-test(`ui-audit records nothing after a cycle's round 4; ui-audit-close closes it into considered and ui-audit opens round 1`, (t) => {
-  const four = [round(1, { layout: 'open' }), round(2, { layout: 'open' }), round(3, { layout: 'open' }), round(4, { layout: 'open' })];
-  const { root } = app(t, screen({ audit: { builder: { agent: 'lane-a' }, auditor: { agent: 'lane-b' }, rounds: four, escalate: 'needs owner: layout' } }));
-  write(root, `${FOLDER}/1440.png`, 'new-wide');
-  write(root, `${FOLDER}/390.png`, 'new-narrow');
-  const file = path.join(root, FOLDER, 'screen.yaml');
-  const before = fs.readFileSync(file, 'utf8');
-  const capped = io(root);
-  assert.equal(uiauditMain(['run', 'customers/list'], capped.io), 0, capped.err.join(''));
-  assert.equal(fs.readFileSync(file, 'utf8'), before, 'a closed cycle keeps the shots its last round judged');
-  assert.match(capped.err.join(''), /starci test ui-audit-close/);
-  const usage = io(root);
-  assert.equal(uiauditMain(['cycle', 'customers/list'], usage.io), 2, 'cycle needs a reason');
-  const cycled = io(root);
-  assert.equal(uiauditMain(['cycle', 'customers/list', '--reason', 'layout fixed after round 4'], cycled.io), 0, cycled.err.join(''));
-  const reopened = fs.readFileSync(file, 'utf8');
-  assert.match(reopened, /layout fixed after round 4/);
-  assert.match(reopened, /ran 4 rounds/);
-  assert.match(reopened, /layout open/);
-  assert.match(reopened, /rounds: \[\]/);
-  assert.doesNotMatch(reopened, /baseline:/, 'a first cycle that never passed leaves no baseline: the new cycle is still the first to pass');
-  const next = io(root);
-  assert.equal(uiauditMain(['run', 'customers/list'], next.io), 0, next.err.join(''));
-  const opened = fs.readFileSync(file, 'utf8');
-  assert.match(opened, new RegExp(sha('new-wide')));
-  assert.match(opened, /n: 1/);
-  const none = app(t, screen({ audit: null }));
-  const nothing = io(none.root);
-  assert.equal(uiauditMain(['cycle', 'customers/list', '--reason', 'x'], nothing.io), 1);
-});
-
-test(`ui-audit records the baseline the first time the rounds pass, and a new cycle keeps it`, (t) => {
-  const { root } = app(t, screen());
-  write(root, `${FOLDER}/1440.png`, 'x');
-  write(root, `${FOLDER}/390.png`, 'y');
-  const file = path.join(root, FOLDER, 'screen.yaml');
-  const run = io(root);
-  assert.equal(uiauditMain(['run', 'customers/list'], run.io), 0, run.err.join(''));
-  assert.match(fs.readFileSync(file, 'utf8'), /baseline:\n\s+at: .*\n\s+rounds: 2/);
-  const cycled = io(root);
-  assert.equal(uiauditMain(['cycle', 'customers/list', '--reason', 'the owner dislikes the header'], cycled.io), 0, cycled.err.join(''));
-  assert.match(fs.readFileSync(file, 'utf8'), /baseline:\n\s+at: .*\n\s+rounds: 2/);
-});
-
 test(`\`app-gallery-invalid\` reads screen.yaml and flags an invalid one, and nothing else is owed`, (t) => {
   const { root } = app(t, screen({ title: '' }));
   const declared = JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8')) as { kind?: string };
@@ -171,20 +113,4 @@ test(`\`app-gallery-invalid\` reads screen.yaml and flags an invalid one, and no
   fs.rmSync(path.join(root, FOLDER, 'screen.yaml'));
   write(root, `${FOLDER}/1440.png`, 'x');
   assert.deepEqual(appGalleryFindings({ repoRoot: root, repo: { ...declared, kind: 'app' } as never, isRoot: true, all: [] }), [], 'a shot with no record owes nothing');
-});
-
-test(`ui-audit records the shots and writes ten open lenses`, (t) => {
-  const { root } = app(t, screen({ audit: null }));
-  write(root, `${FOLDER}/1440.png`, 'x');
-  write(root, `${FOLDER}/390.png`, 'y');
-  const first = io(root);
-  assert.equal(uiauditMain(['run', 'customers/list', '--builder', 'lane-a', '--auditor', 'lane-b'], first.io), 0, first.err.join(''));
-  assert.match(first.out.join(''), /UI audit brief: customers\/list/);
-  const written = fs.readFileSync(path.join(root, FOLDER, 'screen.yaml'), 'utf8');
-  assert.match(written, new RegExp(sha('x')));
-  for (const lens of LENSES) assert.match(written, new RegExp(`${lens}:`));
-  const noShots = io(root);
-  fs.rmSync(path.join(root, FOLDER, '390.png'));
-  assert.equal(uiauditMain(['run', 'customers/list'], noShots.io), 2);
-
 });

@@ -1,16 +1,11 @@
 // screen-yaml.mts - the one structured file of a gallery screen (contexts/app/brand.md): `gallery/pages/<area>/<screen>/screen.yaml` replaces `explain.md`
 // and `audit.json`. It holds the screen's identity (title, route, area, summary, code), the shot hashes, the sections (what each region shows and why), the options weighed
 // (`considered`) and the UI audit (`audit`: builder, auditor, rounds of the ten lenses: seven core, three content). Pure functions: the validator (HFS_APP_GALLERY_SCREEN_INVALID, the document and its
-// audit block alike), the reader that gives the older rules the explanation they already know, the skeleton and brief of `starci test ui-audit`, the new cycle of
-// `starci test ui-audit-close`.
-// The audit is evidence somebody asked for: no check judges whether a screen has one or what it found. The first pass (2+ rounds, no lens open in the last, by an auditor who is not
-// the builder) records `baseline`.
-import crypto from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
+// audit block alike) and the reader that gives the older rules the explanation they already know.
+// The audit is evidence somebody asked for: no check judges whether a screen has one or what it found.
 import { isPlainObject as plain } from '../../engine/plain-object.mjs';
-import { parseYaml, stringifyYaml } from '../../engine/yaml.mjs';
-import { EXPLAIN_FIELDS, hasOptionsSection, parseExplain, SHOT_WIDTHS, UNCLEAR_VALUE, type ExplainRegion, type Explanation } from './gallery-explain.mjs';
+import { parseYaml } from '../../engine/yaml.mjs';
+import { hasOptionsSection, parseExplain, SHOT_WIDTHS, UNCLEAR_VALUE, type ExplainRegion, type Explanation } from './gallery-explain.mjs';
 
 export const SCREEN_FILE = 'screen.yaml';
 /** The one schema of screen.yaml: every section names its place on the page. */
@@ -22,39 +17,16 @@ export type Place = (typeof PLACES)[number];
 export const MAX_OPEN = 4;
 /**
  * The seven core lenses of the UI audit, in order, then the three content lenses (t195, contexts/ui/words.md): a round has all ten. A round written before the content lenses
- * existed carries the seven alone and stays valid; a round with any content lens carries all three. `starci test ui-audit` writes all ten.
+ * existed carries the seven alone and stays valid; a round with any content lens carries all three.
  */
 export const CORE_LENSES = ['order', 'layout', 'actionable', 'live', 'words', 'states', 'truth'] as const;
 export const CONTENT_LENSES = ['business', 'hand-composed', 'tech-leak'] as const;
 export const LENSES = [...CORE_LENSES, ...CONTENT_LENSES] as const;
 export type Lens = (typeof LENSES)[number];
-export const LENS_MEANING: Readonly<Record<Lens, string>> = Object.freeze({
-  order: 'Content order: what the user needs first comes first.',
-  layout: 'Arrangement first, and in words: does each region stand where screen.yaml puts it (`place` and `why`); does the first view say what state this is, what to do now and what it is about; do words stand on the ground, a surface only round what is pressed or is an object; is a long page really two jobs? Name the weakest region and its better place, or why there is none: a pass without that reading is no verdict. Only then the Grammar rules and the control checklist below (control height, no wrapped label, overflow to the menu).',
-  actionable: 'Every value shows how to change it.',
-  live: 'Running, done, waiting and failed are visible with an icon and motion.',
-  words: 'No mixed English or raw ids; one term per concept.',
-  states: 'Empty, loading, error and no-permission states exist at 1440 and 390.',
-  truth: 'The data is real, or marked "cần API".',
-  business: 'Which of the 2-3 owner questions in screen.yaml does each region answer (results, what needs me, who), in plain Vietnamese? A summary showing run counts, trigger kinds, provider keys, raw codes or step chains fails (contexts/ui/words.md).',
-  'hand-composed': 'Is a known situation built from primitives instead of its Grammar component: a summary card from Text and Stack, a hand-drawn status circle, an avatar row with no AvatarGroup?',
-  'tech-leak': 'Per the app audience (contexts/ui/words.md): a business app shows no raw error or refusal code, English engine text, internal id or jargon outside a collapsed "Chi tiết kỹ thuật"; a technical app puts the human sentence first.',
-});
 /** The lenses a round carries: all ten, or the seven core ones for a round from before the content lenses. */
 export const lensesOf = (lenses: Readonly<Record<string, unknown>> | undefined): readonly Lens[] => (lenses !== undefined && CONTENT_LENSES.some((lens) => lens in lenses) ? LENSES : CORE_LENSES);
-/**
- * The layout lens's explicit checklist (a phone header wrapped a label and drew buttons under the control height because the audit read a scaled-down full-page shot). Each item is
- * checked on the full-resolution crops at 390 and 1440, never on the shrunk full-page shot, and answered in the layout notes.
- */
-export const LAYOUT_CHECKLIST: readonly string[] = Object.freeze([
-  'control height: every button, field and menu trigger is 40px tall at 1440 and 44px at 390 wherever it stands, a list item, a toolbar and a header included (one control size: there is no sm control)',
-  'no wrapped label: every button label, header action and link is on ONE line at 390',
-  'overflow goes to the menu: a header with more actions than fit moves them into the three-line menu (TopBar fit), it never wraps, scrolls or runs off the edge',
-]);
 export const VERDICTS = ['pass', 'fixed', 'open'] as const;
 export type Verdict = (typeof VERDICTS)[number];
-export const MIN_ROUNDS = 2;
-export const MAX_ROUNDS = 4;
 
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const SHA256 = /^[0-9a-f]{64}$/u;
@@ -76,20 +48,6 @@ export function isoInstant(value: unknown): string | null {
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
-/** A copy of the screen value whose audit timestamps (each round's `at`, `baseline.at`) are in the ISO form: what `starci test ui-audit` and `cycle` write back. */
-export function withIsoTimes(value: Record<string, unknown>): Record<string, unknown> {
-  const next = structuredClone(value);
-  const audit = next['audit'];
-  if (!plain(audit)) return next;
-  const fix = (holder: unknown): void => {
-    if (!plain(holder)) return;
-    const iso = isoInstant(holder['at']);
-    if (iso !== null) holder['at'] = iso;
-  };
-  if (Array.isArray(audit['rounds'])) for (const round of audit['rounds']) fix(round);
-  fix(audit['baseline']);
-  return next;
-}
 /** The shot a state adds beside the two widths: `<state>-<width>`, e.g. `empty-1440`. */
 const STATE_SHOT = /^[a-z0-9]+(?:-[a-z0-9]+)*-(?:1440|390)$/u;
 
@@ -274,25 +232,6 @@ export function parseScreen(source: string, id: string): ParsedScreen {
   return { value, parseError: null, doc: docProblems(value, id), audit: auditProblems(value['audit']) };
 }
 
-/** The sha256 of a file, or null when it is absent. */
-export function sha256File(file: string): string | null {
-  try { return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'); } catch { return null; }
-}
-
-const norm = (agent: unknown): string => String(agent ?? '').trim().toLowerCase();
-
-/** Whether an audit's current rounds pass: at least two, the last filled with no lens open, by an auditor who is not the builder. */
-export function auditPasses(audit: Audit): boolean {
-  const last = audit.rounds.at(-1);
-  if (last === undefined || audit.rounds.length < MIN_ROUNDS || norm(audit.builder.agent) === norm(audit.auditor.agent)) return false;
-  return lensesOf(last.lenses).every((lens) => last.lenses[lens].verdict !== 'open' && !last.lenses[lens].notes?.startsWith('auditor: fill this lens'));
-}
-
-/** Whether the screen has passed once: its audit records a baseline, or its current rounds pass (an audit that passed before `baseline` existed). */
-export function hasBaseline(audit: Audit): boolean {
-  return plain(audit.baseline) || auditPasses(audit);
-}
-
 /** The explanation the explain.md rules know, built from a screen.yaml value: front matter, one region per section (`Vì sao` = why), the options section as a flag. */
 export function explanationOfScreen(value: Record<string, unknown>): Explanation & { hasOptions: boolean } {
   const sections = Array.isArray(value['sections']) ? (value['sections'] as unknown[]).filter(plain) : [];
@@ -329,116 +268,4 @@ export function screenSource(folder: string, read: (rel: string) => string | nul
   const md = read(`${folder}/explain.md`);
   if (md === null) return null;
   return { kind: 'md', file: `${folder}/explain.md`, explanation: parseExplain(md), hasOptions: hasOptionsSection(md), value: null };
-}
-
-// ---- the skeleton and the brief of `starci test ui-audit`
-
-const emptyLenses = (): Record<Lens, LensVerdict> => Object.fromEntries(LENSES.map((lens) => [lens, { verdict: 'open', notes: 'auditor: fill this lens (pass, fixed or open) with what you found' }])) as Record<Lens, LensVerdict>;
-
-/** The screen value with the shot hashes taken now and the next round skeleton appended (or the first, with the builder named). Returns the new value and what it did. */
-export function nextRound(value: Record<string, unknown>, { disk, builder, auditor, now }: { disk: Readonly<Record<string, string>>; builder?: string | undefined; auditor?: string | undefined; now: string }): { value: Record<string, unknown>; note: string } {
-  const done = plain(value['audit']) && Array.isArray(value['audit']['rounds']) ? (value['audit']['rounds'] as Round[]) : [];
-  const lastDone = done.at(-1);
-  const waiting = lastDone !== undefined && plain(lastDone.lenses) && LENSES.some((lens) => lastDone.lenses[lens]?.notes?.startsWith('auditor: fill this lens'));
-  // a closed cycle keeps the shots its last round judged: a reshoot after it opens a new cycle (`starci test ui-audit-close`), never inherits round 4's verdicts
-  if (done.length >= MAX_ROUNDS && !waiting) return { value, note: `round ${MAX_ROUNDS} closed this cycle: nothing recorded; for a new look at the screen run \`starci test ui-audit-close <area>/<screen> --reason <why>\`` };
-  // the rewrite normalises the timestamps it read: a PyYAML-written `2026-11-21 03:20:37.425000+00:00` goes back as `2026-11-21T03:20:37.425Z`
-  const next = withIsoTimes(value);
-  const shots = (plain(next['shots']) ? next['shots'] : {}) as Record<string, ShotRecord>;
-  for (const width of SHOT_WIDTHS) shots[width] = { file: `${width}.png`, sha256: disk[width] ?? shots[width]?.sha256 ?? null };
-  next['shots'] = shots;
-  const audit = (plain(next['audit']) ? next['audit'] : { builder: { agent: builder ?? '' }, auditor: { agent: auditor ?? '' }, rounds: [], escalate: null }) as unknown as Audit;
-  if (builder !== undefined) audit.builder = { agent: builder };
-  if (auditor !== undefined) audit.auditor = { agent: auditor };
-  const last = audit.rounds.at(-1);
-  const pending = last !== undefined && lensesOf(last.lenses).some((lens) => last.lenses[lens].notes?.startsWith('auditor: fill this lens'));
-  let note: string;
-  // the first time the rounds pass, the pass is the screen's baseline: written once, kept by every later cycle
-  if (!plain(audit.baseline) && auditPasses(audit) && last !== undefined) audit.baseline = { at: last.at, rounds: audit.rounds.length };
-  if (pending) note = `round ${last?.n} is still waiting for the auditor; the shot hashes are updated`;
-  else { audit.rounds.push({ n: audit.rounds.length + 1, at: now, lenses: emptyLenses() }); note = `round ${audit.rounds.length} prepared`; }
-  next['audit'] = audit;
-  return { value: next, note };
-}
-
-/**
- * The screen value with its audit closed into the record and a new cycle opened (`starci test ui-audit-close`): the closed cycle becomes one `considered` entry (chosen, with the
- * reason, its rounds, their dates, the last verdict of each lens, builder and auditor; the rounds themselves stay in git history) and `audit` starts empty again, so the next
- * `starci test ui-audit` prepares round 1. A screen with no audit has no cycle to close.
- */
-export function nextCycle(read: Record<string, unknown>, { reason }: { reason: string }): { value: Record<string, unknown>; note: string } | { error: string } {
-  // the cycle rewrites the file too: its kept baseline and the closed rounds it names carry the ISO form
-  const value = withIsoTimes(read);
-  if (!plain(value['audit'])) return { error: 'has no audit to close: run `starci test ui-audit` for its first round' };
-  const audit = value['audit'] as unknown as Audit;
-  const rounds = Array.isArray(audit.rounds) ? audit.rounds : [];
-  if (rounds.length === 0) return { error: 'has an audit with no round: run `starci test ui-audit` instead' };
-  const last = rounds.at(-1) as Round;
-  const verdicts = lensesOf(last.lenses).map((lens) => `${lens} ${last.lenses?.[lens]?.verdict ?? '?'}`).join(', ');
-  const next = structuredClone(value);
-  const considered = Array.isArray(next['considered']) ? (next['considered'] as unknown[]) : [];
-  considered.push({
-    option: `Close the audit cycle and open a new one: ${reason}`,
-    chosen: true,
-    why: `The closed cycle ran ${rounds.length} round${rounds.length === 1 ? '' : 's'} (${rounds[0]?.at ?? '?'} to ${last.at}), builder ${audit.builder?.agent ?? '?'}, auditor ${audit.auditor?.agent ?? '?'}; its last round: ${verdicts}${audit.escalate ? `; escalated: ${audit.escalate}` : ''}. Its rounds are in git history.`,
-  });
-  next['considered'] = considered;
-  const baseline = plain(audit.baseline) ? audit.baseline : auditPasses(audit) ? { at: last.at, rounds: rounds.length } : undefined;
-  next['audit'] = { builder: { agent: audit.builder?.agent ?? '' }, auditor: { agent: audit.auditor?.agent ?? '' }, rounds: [], escalate: null, ...(baseline === undefined ? {} : { baseline }) };
-  return { value: next, note: `cycle of ${rounds.length} round${rounds.length === 1 ? '' : 's'} closed into considered; run \`starci test ui-audit\` for round 1 of the new cycle` };
-}
-
-/** One line per region with its place, for the layout lens. */
-function placeLines(value: Record<string, unknown>): string[] {
-  const sections = Array.isArray(value['sections']) ? (value['sections'] as unknown[]).filter(plain) : [];
-  return [
-    ...(['workspace', 'form'] as const).filter((key) => text(value[key])).map((key) => `- ${key}: ${String(value[key])}`),
-    ...sections.map((section) => `- ${String(section['id'])}: ${String(section['place'])}${section['urgent'] === true ? ', urgent' : ''}${text(section['answer']) ? `, the closed row shows "${section['answer']}"` : ''}${text(section['to']) ? `, at ${section['to']}` : ''}; why: ${String(section['why'])}`),
-  ];
-}
-
-/** The brief an auditor agent reads: the shots to open at full size, the screen's own words, the ten lenses and the laws. */
-export function auditBrief({ id, folder, value, shotPaths, cropPaths = [], laws }: { id: string; folder: string; value: Record<string, unknown>; shotPaths: readonly string[]; cropPaths?: readonly string[]; laws: readonly string[] }): string {
-  const audit = plain(value['audit']) ? (value['audit'] as unknown as Audit) : null;
-  return [
-    `# UI audit brief: ${id}`,
-    '',
-    'You are the AUDITOR. You are a different agent from the builder (audit.builder.agent); you do not fix the screen alone and you never mark a lens pass you did not check on the shot.',
-    '',
-    '## Read first, at full size',
-    ...(cropPaths.length === 0 ? [] : ['The CROPS first: the first viewport and the header region of each shot, cut at full resolution (never scaled). Judge the header and the first screen on these, not on the full-page shot, which a viewer shrinks to fit.', ...cropPaths.map((crop) => `- ${crop}`), 'Then the full shots:']),
-    ...shotPaths.map((shot) => `- ${shot}`),
-    `- ${folder}/${SCREEN_FILE}: the screen's identity, sections, the options considered and the audit you fill`,
-    '',
-    `## The ${LENSES.length} lenses (every round runs all of them; verdict pass | fixed | open, with notes)`,
-    ...LENSES.map((lens, index) => `${index + 1}. ${lens}: ${LENS_MEANING[lens]}`),
-    '',
-    '## The layout lens checklist (answer each item in the layout notes, on the crops)',
-    ...LAYOUT_CHECKLIST.map((item) => `- ${item}`),
-    '',
-    '## The place of each region (the layout lens reads every one)',
-    `Check on the shots that each region stands where its place says and that its why holds: what is wrong now or waiting on the reader is open, a closed row shows its answer, at most ${MAX_OPEN} regions are open unless the page is a workspace. A region on the shot that is not listed here is an open lens.`,
-    ...placeLines(value),
-    '',
-    '## The loop',
-    `Round 1 finds; the builder fixes what is open and shoots again; run \`starci test ui-audit ${id}\` for the next round. At least ${MIN_ROUNDS} rounds, at most ${MAX_ROUNDS} a cycle, until no lens is open. Still open after round ${MAX_ROUNDS}: set audit.escalate to "needs owner: <why>". The first pass is the screen's baseline; the rounds are evidence for the next fix, never a finding.`,
-    'A lens you changed code for is "fixed" (notes: what changed), one that held is "pass", one still wrong is "open" (notes: what is wrong). Then fill audit.auditor.agent with your own id and `considered` with each option weighed and why it was chosen or rejected.',
-    '',
-    '## The laws to hold the screen to',
-    ...laws.map((law) => `- ${law}`),
-    '',
-    '## The screen as its builder described it',
-    stringifyYaml({ schema: value['schema'], title: value['title'], route: value['route'], ...('app' in value ? { app: value['app'] } : {}), summary: value['summary'], ...('questions' in value ? { questions: value['questions'] } : {}), ...('workspace' in value ? { workspace: value['workspace'] } : {}), ...('form' in value ? { form: value['form'] } : {}), code: value['code'], sections: value['sections'], considered: value['considered'] }).trimEnd(),
-    '',
-    audit === null ? 'No audit yet: this run wrote the skeleton.' : `Builder: ${audit.builder.agent || '(not named)'}; rounds so far: ${audit.rounds.length}.`,
-  ].join('\n');
-}
-
-export { EXPLAIN_FIELDS, SHOT_WIDTHS, stringifyYaml };
-
-/** The screen folders' shot hashes under `repoRoot` for a screen folder (app-root relative), by width key. */
-export function shotsOnDisk(repoRoot: string, folder: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const width of SHOT_WIDTHS) { const sha = sha256File(path.join(repoRoot, ...folder.split('/'), `${width}.png`)); if (sha !== null) out[width] = sha; }
-  return out;
 }

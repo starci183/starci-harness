@@ -13,8 +13,8 @@ import { fileURLToPath } from 'node:url';
 import { starterDeclaration } from '../../../../scaffold/app.mjs';
 import { changedSince, regionLostFindings } from './gallery-coupling.mjs';
 import { appGalleryFindings } from './gallery.mjs';
-import { auditBrief, nextCycle, nextRound, parseScreen, PLACES, SCREEN_SCHEMA, stringifyYaml } from '../screen-yaml.mjs';
-import { parseYaml } from '../../../engine/yaml.mjs';
+import { parseScreen, PLACES, SCREEN_SCHEMA } from '../screen-yaml.mjs';
+import { stringifyYaml } from '../../../engine/yaml.mjs';
 import { recordTextProblems } from '../shape-yaml.mjs';
 import { kindOfFolder } from './gallery-shapes.mjs';
 import { bundledPresets } from '../../../../managed/index.mjs';
@@ -136,21 +136,6 @@ test('the starter records are valid', () => {
     const folder = `fe/${path.dirname(file).replaceAll('\\', '/')}`;
     assert.deepEqual(recordTextProblems(fs.readFileSync(path.join(skeleton, file), 'utf8'), kindOfFolder(folder, new Set()), { exists: () => true, shared: () => null }), [], file);
   }
-});
-
-test('ui-audit, ui-audit-close and the brief keep the places', () => {
-  const value = document([region('failure', 'open', { urgent: true }), region('history', 'accordion', { answer: '5 mốc', was: ['timeline'] }), region('orders', 'page', { to: '/orders' })], { workspace: 'Bảng việc', form: 'Trang điền' });
-  const round = nextRound(value, { disk: { 1440: 'a'.repeat(64), 390: 'b'.repeat(64) }, builder: 'a', auditor: 'b', now: '2026-12-22T00:00:00.000Z' }).value;
-  const cycled = nextCycle(round, { reason: 'again' });
-  assert.ok('value' in cycled);
-  for (const next of [round, cycled.value]) {
-    const written = parseYaml(stringifyYaml(next)) as Record<string, unknown>;
-    for (const key of ['schema', 'sections', 'workspace', 'form']) assert.deepEqual(written[key], value[key], key);
-    assert.deepEqual(parseScreen(stringifyYaml(next), 'leads/detail').doc, []);
-  }
-  const brief = auditBrief({ id: 'leads/detail', folder: 'f', value, shotPaths: [], laws: [] });
-  assert.match(brief, /the layout lens reads every one/u);
-  for (const line of ['- workspace: Bảng việc', '- form: Trang điền', '- failure: open, urgent;', '- history: accordion, the closed row shows "5 mốc";', '- orders: page, at /orders;']) assert.ok(brief.includes(line), line);
 });
 
 const FILE = 'gallery/pages/leads/detail/screen.yaml';

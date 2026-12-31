@@ -1,7 +1,7 @@
 // shape-yaml.mts - the one record of the gallery (contexts/app/brand.md): `shape.yaml`, beside a component in `fe/`, holds what the component is made of (`parts`, each
 // written once), its shapes (which parts each one `has`), the options weighed (`considered`), what its folder draws besides (`views`) and the one look (`review`); `shape.json`
-// beside it holds the data the shapes are drawn from. The form of the record is its schema file (shape-form.mts). Pure functions: what a schema cannot say, the state of a
-// review, the look to hand out and the brief a reviewer reads, and the parts a new version lost. The harness never calls a model, and a review never refuses anything.
+// beside it holds the data the shapes are drawn from. The form of the record is its schema file (shape-form.mts). Pure functions: what a schema cannot say, and the
+// parts a new version lost. What a review found never refuses anything.
 import { isPlainObject as plain } from '../../engine/plain-object.mjs';
 import { parseYaml } from '../../engine/yaml.mjs';
 import { isoInstant, MAX_OPEN } from './screen-yaml.mjs';
@@ -11,9 +11,6 @@ export const SHAPE_FILE = 'shape.yaml';
 export const DATA_FILE = 'shape.json';
 export const SHAPE_KINDS = Object.freeze(['block', 'page', 'layout', 'overlay'] as const);
 export type ShapeKind = (typeof SHAPE_KINDS)[number];
-
-/** The page that holds what a reviewer asks and in which order; the code repeats none of it. */
-export const AUDIT_PAGE = 'contexts/app/brand.md';
 
 const NO_SHAPE = /(?:^|-)(?:loading|skeleton|error|failed|offline|not-found)$/u;
 const text = (value: unknown): value is string => typeof value === 'string' && value.trim() !== '';
@@ -253,70 +250,4 @@ export function lostParts(base: Record<string, unknown> | null, now: Record<stri
   const kept = new Set(partsOf(now).flatMap(([id, part]) => [id, ...(texts(part['was']) ? part['was'] : [])]));
   const lost = new Map(partsOf(base).filter(([id, part]) => !kept.has(id) && part['place'] !== 'omitted').map(([id, part]) => [id, texts(part['actions']) ? part['actions'] : []]));
   return [...lost].map(([id, actions]) => ({ id, actions }));
-}
-
-export type ReviewState = 'none' | 'waiting' | 'needs-owner' | 'open' | 'stale' | 'ok';
-
-/** The first four of `items`, then how many more. */
-const some = (items: readonly string[]): string => `${items.slice(0, 4).join(', ')}${items.length > 4 ? `, and ${String(items.length - 4)} more` : ''}`;
-
-/**
- * Where the one look at a record stands: `none` (nobody has looked), `waiting` (the look is handed out and its findings are not written), `needs-owner` (the reviewer asks the
- * owner), `open` (a finding is not answered), `stale` (a shape no look saw) or `ok`. A later change of how a shape is drawn opens nothing (contexts/app/brand.md).
- */
-export function reviewState(doc: Readonly<Record<string, unknown>>): { state: ReviewState; detail: string } {
-  if (!plain(doc['review'])) return { state: 'none', detail: 'nobody has looked yet' };
-  const review = doc['review'] as Record<string, unknown>;
-  if (!Array.isArray(review['findings'])) return { state: 'waiting', detail: 'the findings are not written yet' };
-  if (text(review['ask'])) return { state: 'needs-owner', detail: 'the reviewer asks the owner' };
-  const open = review['findings'].filter((finding) => mapOf(finding)['verdict'] === 'open').length;
-  if (open > 0) return { state: 'open', detail: `${String(open)} open` };
-  const unseen = unseenShapes(doc);
-  if (unseen.length > 0) return { state: 'stale', detail: `never looked at ${some(unseen)}` };
-  return { state: 'ok', detail: `looked at by ${String(review['by'])}` };
-}
-
-/** The shapes of a record no look saw. */
-export function unseenShapes(doc: Readonly<Record<string, unknown>>): string[] {
-  const seen = mapOf(doc['review'])['seen'];
-  const held = new Set(Array.isArray(seen) ? seen : []);
-  return shapeAddresses(doc).filter((shape) => !held.has(shape));
-}
-
-/** One record with the look handed out: the shapes to look at, or why none is due. */
-export type NextReview = { value: Record<string, unknown>; shapes: string[] } | { error: string };
-
-/** Hands out the look at a record: its first, the one a new shape asks for, the one that was never written, or (`again`, on the owner's word) one more over every shape. */
-export function nextReview(doc: Readonly<Record<string, unknown>>, { by, now, again = false }: { by?: string | undefined; now: string; again?: boolean }): NextReview {
-  const before = plain(doc['review']) ? doc['review'] as unknown as Review : undefined;
-  const { state, detail } = reviewState(doc);
-  if (!again && (state === 'ok' || state === 'open' || state === 'needs-owner')) {
-    const why = state === 'ok' ? 'it was looked at, and no shape is new' : `${detail}: ${state === 'open' ? 'the builder answers each finding' : 'the owner answers, and `ask` is removed'}`;
-    return { error: `gets no second look (${why}); a new one only when the owner asks, with --again` };
-  }
-  const model = by ?? before?.by;
-  if (!text(model)) return { error: 'needs --by <model>, the model that looks' };
-  const all = shapeAddresses(doc);
-  const shapes = again || before === undefined || state === 'waiting' ? all : unseenShapes(doc);
-  const seen = again || before === undefined ? all : [...new Set([...before.seen.filter((shape) => all.includes(shape)), ...shapes])];
-  const review: Review = { by: model, at: now, seen, findings: null };
-  return { value: { ...doc, review }, shapes };
-}
-
-/** What a reviewer is handed: the page that holds the questions, the sheet with every shape to look at and the records to write in; no part and no reason. */
-export function reviewBrief({ sheet, records }: { sheet: string; records: readonly { file: string; shapes: readonly string[] }[] }): string {
-  return [
-    `# One quick look at ${String(records.length)} record${records.length === 1 ? '' : 's'}`,
-    '',
-    `Read \`${AUDIT_PAGE}\` first. You did not build these; you find, you do not fix.`,
-    'Look once: all shapes of a record together on the sheet, 390 beside 1440; open large only what looks doubtful or cannot be read.',
-    '',
-    `Sheet: ${sheet}`,
-    '',
-    '## Records',
-    ...records.map(({ file, shapes }) => `- ${file}: ${shapes.join(', ')}`),
-    '',
-    'In the `review` of each, write `findings`: `[]` when nothing is wrong, else one `{ shape, says, fix, verdict: open }` per fault a user would feel (wrong, hidden, unreadable, broken, against a settled law).',
-    '`ask` only for a real question to the owner. Read nothing else of the record.',
-  ].join('\n');
 }
