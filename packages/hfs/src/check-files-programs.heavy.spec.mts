@@ -4,7 +4,7 @@ import path from "node:path"
 import test, { type TestContext } from "node:test"
 import { appRepo, FILES, write } from "../test/helpers/check-cache-structure-support.mts"
 import { git } from "../cache/git.mjs"
-import { dependantsOf } from "../cache/exported-types.mjs"
+import { dependantsOf, grownNames } from "../cache/exported-types.mjs"
 import { comparable } from "../cache/source-program.mjs"
 import { nativeTestNode } from "../test/fixtures/heavy-node.mts"
 import { checkProgramFiles } from "./check-files-programs.mjs"
@@ -199,6 +199,64 @@ test("a barrel re-export passes the change to its readers", async t => {
     assert.deepEqual((await check(A)).broken, [B])
 })
 
+// What a file that only gains a name reaches. Every reader below holds a type error of its own, so a reader that is judged shows.
+const BROKEN = "export const broken: string = 1\n"
+const GROWN = `${NUMBER}export const extra = (): number => 2\n`
+
+test("a file that only gains an export judges none of those who take its other names", async t => {
+    const { cwd, check } = lane(t, { [A]: NUMBER, [B]: "import { a } from './a'\nexport const b = a()\n" + BROKEN, [D]: "import { b } from './b'\nexport const d = b\n" + BROKEN })
+    write(cwd, A, GROWN)
+    const result = await check(A)
+    assert.deepEqual(result.broken, [])
+    assert.equal(result.checked, 1)
+})
+
+test("a gained export judges who takes it, the module whole, or either through a barrel", async t => {
+    for (const taking of ["import { extra } from './a'\nexport const e = extra\n", "import * as all from './a'\nexport const e = Object.keys(all)\n",
+        "export const e = () => import('./a')\n", "import { extra } from './index'\nexport const e = extra\n", "import * as all from './index'\nexport type E = keyof typeof all\n", "export type E = import('./a').a\n"]) {
+        const { cwd, check } = lane(t, { [A]: NUMBER, [INDEX]: "export * from './a'\n", [B]: taking + BROKEN, [D]: "import { a } from './index'\nexport const d = a()\n" + BROKEN })
+        write(cwd, A, GROWN)
+        assert.deepEqual((await check(A)).broken, [B], taking)
+    }
+})
+
+test("a gained name that a barrel already had from elsewhere judges its readers", async t => {
+    const { cwd, check } = lane(t, { [A]: NUMBER, "be/src/h.ts": "export const extra = (): string => 'x'\n", [INDEX]: "export * from './a'\nexport * from './h'\n",
+        [B]: "import { extra } from './index'\nexport const b: string = extra()\n" })
+    assert.deepEqual((await check(A)).broken, [])
+    write(cwd, A, GROWN)
+    assert.deepEqual((await check(A)).broken, [B, INDEX], "two stars with one name hand out neither")
+})
+
+test("a new name that gives an old declaration another meaning counts as a moved type", async t => {
+    const { cwd, check } = lane(t, { [A]: "export declare const when: Date\n", [B]: "import { when } from './a'\nexport const b: number = when.getTime()\n" })
+    write(cwd, A, "export declare const when: Date\nexport interface Date { day: string }\n")
+    assert.deepEqual((await check(A)).broken, [B])
+})
+
+test("a gained export beside a changed one, a changed comment or a new global module counts as a moved type", async t => {
+    const augments = "export {}\ndeclare global { interface Array<T> { gone: T } }\n"
+    for (const text of [`${TEXT}export const extra = 1\n`, `/** @deprecated */\n${GROWN}`, `import './new'\n${GROWN}`, `import { n } from './new'\n${NUMBER}export const extra: typeof n = n\n`]) {
+        const { cwd, check } = lane(t, { [A]: NUMBER, [B]: `import { a } from './a'\nexport const b = a()\n${BROKEN}` })
+        write(cwd, "be/src/new.ts", `${augments}export const n = 1\n`)
+        write(cwd, A, text)
+        assert.deepEqual((await check(A)).broken, [B], text)
+    }
+})
+
+test("the names a declaration text gained, and what else is no gain", async () => {
+    const ts = await import("typescript")
+    const gained = (before: string, now: string) => { const names = grownNames(ts, before, now); return names && [...names].sort() }
+    const base = "import { T } from './t';\nexport declare const a: T;\nexport { one } from './o';\n"
+    assert.deepEqual(gained(base, base), [])
+    assert.deepEqual(gained(base, "import { T, U } from './t';\nexport declare const a: T;\nexport interface More {\n    u: U;\n}\nexport declare function f(): void;\nexport { one, two as three } from './o';\nexport {};\n"), ["More", "f", "three"])
+    for (const now of [
+        base.replace("a: T", "a: T | 1"), base.replace("{ T } from './t'", "{ T } from './u'"), base.replace("export { one }", "export { two }"), base.replace("{ one }", "{ /** @deprecated */ one }"),
+        `${base}export * from './more';\n`, `${base}export default T;\n`, `${base}declare global { interface X { y: 1 } }\n`, `${base}export declare function a(): void;\n`,
+        `${base}interface T { n: 1 }\n`, `/// <reference types="node" />\n${base}`, `${base}export declare namespace N { const n: 1; }\n`, "import { T } from './t';\nexport { one } from './o';\n",
+    ]) assert.equal(gained(base, now), null, now)
+})
+
 test("a deleted file judges those that imported it at the base", async t => {
     const { cwd, check } = lane(t, { [A]: NUMBER, [B]: USES })
     fs.unlinkSync(path.join(cwd, A))
@@ -233,7 +291,7 @@ test("a body-only change is told from the file's own declarations, and no base p
     const { cwd } = lane(t, { [A]: NUMBER, [B]: USES })
     const before = "export const a = (): number => 1\n"
     write(cwd, A, "export const a = (): number => 2\n")
-    const ts = (await import("typescript")).default
+    const ts = await import("typescript")
     const config = path.join(cwd, "be/tsconfig.json")
     const parsed = ts.getParsedCommandLineOfConfigFile(config, {}, { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => undefined })
     assert.ok(parsed)
