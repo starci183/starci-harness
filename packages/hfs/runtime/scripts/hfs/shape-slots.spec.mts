@@ -32,6 +32,12 @@ test('the gallery site is fe/gallery; no slot holds a record or a sample under a
   assert.ok(loadSlotManifest().slots.every((entry) => !String(entry.path).includes('gallery/shapes')));
 });
 
+test('the modules gallery.config.ts names for an app have a place beside it; any other module has none', () => {
+  const status = (file: string) => resolver.classifyPath(file).status;
+  for (const file of ['words.ts', 'words-shop.ts', 'providers.tsx', 'providers-shop.tsx']) assert.equal(status(`fe/gallery/${file}`), 'owned', file);
+  for (const file of ['helpers.ts', 'words.json', 'providers.ts', 'shop/words.ts']) assert.notEqual(status(`fe/gallery/${file}`), 'owned', file);
+});
+
 test('a folder that holds only its record, written before the code, is asked for no index.tsx', () => {
   const folder = 'fe/apps/web/src/components/blocks/TeamChat';
   const target = `${folder}/index.tsx`;
