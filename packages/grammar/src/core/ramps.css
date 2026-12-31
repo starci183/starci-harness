@@ -48,8 +48,8 @@
 
     /* @grammar-owner: CodeBlock */
     .grammar-common-root[data-grammar-family="core"] .starci-core-code-block-code {
-        --grammar-type-label-field-size: 0.8125rem;
-        --grammar-type-label-field-line: 1.125rem;
+        --grammar-type-label-field-size: 0.75rem;
+        --grammar-type-label-field-line: 1rem;
     }
 
     /* One white card in the middle of the ground: a centred entry's form is 424 wide. */

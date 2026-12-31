@@ -1,4 +1,5 @@
-import { createElement, type ReactNode } from "react"
+import { createElement, type ReactElement, type ReactNode } from "react"
+import { avatarInitials } from "../../leaf/Avatar/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 
 /** The outline rank of a section title: a section sits under the page's `h1`, so the first rank it takes is `2`. */
@@ -6,8 +7,8 @@ export type SectionHeadingLevel = 2 | 3 | 4 | 5 | 6
 
 /**
  * The head every `Section` draws (0.36.0): ONE row. At the start the label (14, weight 500) and an optional count (12, muted words); at the end at most ONE
- * thing: a navigation `Link variant="head"` (label then an arrow that slides on hover), an info `IconButton`, or a neutral small text `Button` (0.37.25). There is no description under the
- * label: `description` is drawn as a caption below the section's body.
+ * thing: a navigation `Link variant="head"` (label then an arrow that slides on hover), an info `IconButton`, or a neutral small text `Button` (0.37.25). A `description` is the muted 12 line
+ * right under the label.
  */
 export type SectionHeadProps = {
     /** Short kicker or category line drawn directly above the section title (Q04=B). */
@@ -15,8 +16,7 @@ export type SectionHeadProps = {
     /** The section's name. It is the heading of the region, and the region's accessible name. */
     readonly title: string
     /**
-     * One muted 12 line BELOW the section's body (0.36.0; before it stood under the label): what the card or list shows, its source or its period.
-     * The head is one row and holds no description. `caption` is the same line; a section that sets both draws both, the description first.
+     * One muted 12 line right under the title: what to do here, or what the section holds. A note on what was just read (its source, its period) is the `caption`, under the body.
      */
     readonly description?: string
     /**
@@ -39,13 +39,33 @@ export type SectionHeadProps = {
      * `section-head-action`). It hugs its label at the end of the head row, on the label's line.
      */
     readonly action?: ReactNode
+    /**
+     * Two ends and whether the way from one to the other is open (which system calls which): two small marks after the title joined by a line, whole when open, dashed when not.
+     * `label` says the same in words and is part of the heading's name.
+     */
+    readonly connection?: SectionConnection
     /** Outline rank of the title. Default `2`; pick the rank that follows the heading above it. */
     readonly headingLevel?: SectionHeadingLevel
     /** The in-page anchor a link targets. */
     readonly id?: string
 }
 
+/** One end of a `connection`: its logo, or the initials of its name. */
+export type SectionConnectionEnd = { readonly name: string; readonly logo?: ReactElement }
+
+export type SectionConnection = {
+    readonly from: SectionConnectionEnd
+    readonly to: SectionConnectionEnd
+    readonly isOpen: boolean
+    /** The state in words, for a reader who does not see the line ("Not connected"). */
+    readonly label: string
+}
+
+const ConnectionEnd = ({ name, logo }: SectionConnectionEnd) => <span className="starci-core-section-connection-end" data-grammar-connection-logo={logo === undefined ? undefined : "true"}>{logo ?? avatarInitials(name)}</span>
+
 type HeadDrawing = {
+    readonly description: string | undefined
+    readonly connection: SectionConnection | undefined
     readonly eyebrow: string | undefined
     readonly title: string
     readonly count: number | undefined
@@ -64,12 +84,19 @@ const hidden = (isLoading: boolean) => (isLoading ? { "aria-hidden": true } as c
  * The head of a section: a plain `div`, never `<header>` (outside a sectioning element a `<header>` is the page banner,
  * and the banner belongs to the application bar). The row is inline, the title and its line are identity.
  */
-export const SectionHead = ({ eyebrow, title, count, isAttention, fact, meta, action, isLoading, headingId, level }: HeadDrawing) => {
+export const SectionHead = ({ eyebrow, title, description, connection, count, isAttention, fact, meta, action, isLoading, headingId, level }: HeadDrawing) => {
     const countPart = count === undefined || isLoading ? null : (
         <span key="count" className="starci-core-section-count" data-grammar-section-count={count} {...(isAttention === true ? { "data-grammar-attention": "true" } : {})}>{count}</span>
     )
     const factPart = fact === undefined || isLoading ? null : (
         <span key="fact" className="starci-core-section-count" data-grammar-section-count={fact} data-grammar-section-fact="true">{fact}</span>
+    )
+    const connectionPart = connection === undefined || isLoading ? null : (
+        <span key="connection" role="img" aria-label={connection.label} className="starci-core-section-connection" data-grammar-connection-open={connection.isOpen ? "true" : "false"}>
+            <ConnectionEnd {...connection.from} />
+            <span className="starci-core-section-connection-line" />
+            <ConnectionEnd {...connection.to} />
+        </span>
     )
     return (
         <div
@@ -89,6 +116,12 @@ export const SectionHead = ({ eyebrow, title, count, isAttention, fact, meta, ac
                     <span key="text" className="starci-core-section-title-text">{title}</span>,
                     countPart,
                     factPart,
+                    connectionPart,
+                )}
+                {description === undefined ? null : (
+                    <p className="starci-core-section-description" {...hidden(isLoading)}>
+                        {isLoading ? <SkeletonPlaceholder>{description}</SkeletonPlaceholder> : description}
+                    </p>
                 )}
             </div>
             {meta === undefined ? null : (
@@ -105,13 +138,9 @@ export const SectionHead = ({ eyebrow, title, count, isAttention, fact, meta, ac
     )
 }
 
-/** The caption under a section's body (0.36.0): `description` and `caption`, muted 12 lines, a row step below the card or list. */
-export const SectionCaption = ({ lines, isLoading }: { readonly lines: ReadonlyArray<string | undefined>; readonly isLoading: boolean }) => (
-    <>
-        {lines.map((line, index) => line === undefined ? null : (
-            <p key={index} className="starci-core-section-caption" {...hidden(isLoading)}>
-                {isLoading ? <SkeletonPlaceholder>{line}</SkeletonPlaceholder> : line}
-            </p>
-        ))}
-    </>
+/** The caption under a section's body (0.36.0): one muted 12 line, a row step below the card or list. */
+export const SectionCaption = ({ line, isLoading }: { readonly line: string | undefined; readonly isLoading: boolean }) => line === undefined ? null : (
+    <p className="starci-core-section-caption" {...hidden(isLoading)}>
+        {isLoading ? <SkeletonPlaceholder>{line}</SkeletonPlaceholder> : line}
+    </p>
 )

@@ -59,7 +59,7 @@ export type CodeBlockProps = NoChildren & CodeBlockSource & {
     readonly path?: string
     /** The number of the first line: an excerpt of a file numbers its lines as the file does. Default 1. */
     readonly start?: number
-    /** Number every line in a gutter the reader cannot select or copy. Default true. */
+    /** Number every line in a gutter the reader cannot select or copy. Default true. Numbered code keeps its lines and scrolls sideways; code without numbers (a command, what was sent) wraps, so it is read whole. */
     readonly lineNumbers?: boolean
     /** The lines to mark (a step, the fix), by their numbers (counted from `start`): the code palette's highlight-line tint and edge across the block (never the brand). */
     readonly highlightLines?: readonly CodeLineRange[]
@@ -199,6 +199,7 @@ export const CodeBlock = ({
             tabIndex={0}
             role="region"
             aria-label={name}
+            {...(rows === undefined && !lineNumbers ? { "data-grammar-code-wrap": "true" } : {})}
             {...(maxLines === undefined ? {} : { "data-grammar-code-bounded": "true", style: { "--starci-code-max-lines": maxLines } as CSSProperties })}
         >
             {rows === undefined

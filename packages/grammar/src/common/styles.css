@@ -435,6 +435,20 @@
         /* 0.54.0: the section title is the title.section role (16 / 24 / 500) with the count chip beside it. */
     }
 
+    .starci-core-section-description { margin: 0; }
+
+    /* The two ends of a connection are marks of the title's line: 20 each, 28 of line between them. */
+    .starci-core-section-connection {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--grammar-identity-gap);
+        margin-inline-start: var(--grammar-inset);
+        vertical-align: middle;
+    }
+    .starci-core-section-connection-end { display: inline-grid; flex: none; place-items: center; inline-size: var(--grammar-tile-item-size); block-size: var(--grammar-tile-item-size); }
+    .starci-core-section-connection-end > * { max-inline-size: 100%; max-block-size: 100%; }
+    .starci-core-section-connection-line { inline-size: 1.75rem; }
+
     .starci-core-section-title > .starci-core-section-count[data-grammar-section-count] {
         display: inline;
         margin-inline-start: var(--grammar-inline-gap);
@@ -4836,6 +4850,11 @@
             order: 1;
         }
 
+        /* The views of what the head names are the width of a phone: they take the line under it whole. */
+        .starci-core-pane-header-actions:has(> .starci-core-pane-header-primary > .starci-core-tabs-frame:only-child) { display: contents; }
+        .starci-core-pane-header-primary:has(> .starci-core-tabs-frame:only-child) { flex: 1 1 100%; order: 1; }
+        .starci-core-pane-header-primary > .starci-core-tabs-frame:only-child { flex: 1 1 100%; inline-size: 100%; }
+
         /* Two commands or more on that line stand at both ends of it: the first at the start, the others at the end; one alone starts it. */
         .starci-core-pane-header-primary:has([data-component="Button"]) > .starci-core-cluster:only-child { flex: 1 1 auto; }
         .starci-core-pane-header-primary:has([data-component="Button"]) > :first-child:not(:only-child),
@@ -4851,9 +4870,9 @@
 
         /* One Button beside the "...": both stand on the title's row, in the order of a wide head, while 9rem are left for the title; else they go under it together. */
         .starci-core-pane-header-lead:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary:not(:only-child):has([data-component="Button"]):not(:has([data-component="Button"] ~ [data-component="Button"]))) { flex-basis: 9rem; }
-        .starci-core-pane-header-actions:has(> .starci-core-pane-header-primary:not(:only-child) [data-component="Button"]):not(:has([data-component="Button"] ~ [data-component="Button"])) { display: inline-flex; }
+        .starci-core-pane-header-actions:has(> .starci-core-pane-header-primary:not(:only-child) [data-component="Button"]):not(:has(> .starci-core-pane-header-primary [data-component="Button"] ~ [data-component="Button"])) { display: inline-flex; }
         .starci-core-pane-header-actions > .starci-core-pane-header-primary:not(:only-child):has([data-component="Button"]):not(:has([data-component="Button"] ~ [data-component="Button"])) { flex: none; order: 0; }
-        .starci-core-pane-header-actions:has(> .starci-core-pane-header-primary:not(:only-child) [data-component="Button"]):not(:has([data-component="Button"] ~ [data-component="Button"])) > .starci-core-pane-header-secondary { order: 1; }
+        .starci-core-pane-header-actions:has(> .starci-core-pane-header-primary:not(:only-child) [data-component="Button"]):not(:has(> .starci-core-pane-header-primary [data-component="Button"] ~ [data-component="Button"])) > .starci-core-pane-header-secondary { order: 1; }
         /* Words with no box have no start edge to line up with the title, so on either row they end the head. */
         .starci-core-pane-header-primary:has(> .starci-core-button[data-grammar-variant="link"]:only-child) { justify-content: flex-end; }
     }
@@ -5934,6 +5953,9 @@
             grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
             align-items: center;
         }
+
+        /* Two portions that each open with a title begin on one line. */
+        .starci-core-grid-relations[data-grammar-grid-kind="pair"][data-grammar-grid-relation="narrative-media"] > .starci-core-grid-regions:has(> :first-child .starci-core-section-header):has(> :last-child .starci-core-section-header) { align-items: start; }
     }
 
     /* The focus stays between equal support tracks; an intermediate two-track row would break that relation. */
@@ -8173,7 +8195,7 @@
         color: inherit !important;
     }
 
-    .starci-core-section:is([data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) :is(.starci-core-section-caption, .starci-core-section-count){
+    .starci-core-section:is([data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) :is(.starci-core-section-caption, .starci-core-section-description, .starci-core-section-count){
         color: color-mix(in oklab, currentColor 76%, transparent) !important;
     }
 
@@ -8210,6 +8232,24 @@
         line-height: var(--grammar-leading-md) !important;
     }
 
+    /* A name with no logo is its initials on a quiet disc: it is the reader's own side, never a coloured brand. */
+    .starci-core-section-connection-end:not([data-grammar-connection-logo="true"]) {
+        border-radius: var(--grammar-radius-round) !important;
+        background: var(--default) !important;
+        color: var(--foreground) !important;
+        font-size: var(--grammar-text-xs) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-leading-xs) !important;
+    }
+    .starci-core-section-connection-line { border-block-start: var(--grammar-ring-width) solid var(--_quiet-mark, color-mix(in oklab, var(--muted) 70%, var(--border))) !important; }
+    .starci-core-section-connection[data-grammar-connection-open="false"] > .starci-core-section-connection-line { border-block-start-style: dashed !important; }
+
+    .starci-core-section-description {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-xs) !important;
+        line-height: var(--grammar-leading-xs) !important;
+        overflow-wrap: anywhere !important;
+    }
     .starci-core-section-caption{
         color: var(--muted) !important;
         font-size: var(--grammar-text-xs) !important;

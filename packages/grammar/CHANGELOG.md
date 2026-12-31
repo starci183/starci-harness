@@ -37,6 +37,18 @@ Earlier release notes are in Git at `85624cbbe`.
 - Look, both families: a `ListRow` with `actionsAtRest: "hidden"` keeps no room for its commands; they stand over the title's end on hover or focus. A touch screen shows them as before.
 - Look, Core: `Tabs` that head a side pane stand 12 from its top and 24 over the first section. A neutral count on tabs has no pill of its own.
 - Look, both families: the words of a labelled `Divider` (the day in a talk) are 12. In a `ListBox` the count under the time stands 4 from the last message.
+- CodeBlock: without line numbers it wraps, so a command is read whole. In Core it is one grey block with Copy inside it, no edge, no line under its head.
+- Section: `description` stands under the title, before the body. A note on where the content comes from is `caption`, under the body: move it there.
+- Section: `connection` draws the two ends of a connection beside the title and the line between them, whole when open, dashed when not. In Core the one filter ends the line of the title.
+- Section `layout="suggestions"`: a row may carry a `control`; on a ground each row is a grey block (Core).
+- Grid `kind="form"`: `labels="beside"` puts the names in one column and their controls in the next, also for a field inside a Stack.
+- Timeline: `waiting` is a dashed empty circle with its title in full ink (Core), and the line between two steps is pale.
+- IconTile: an `artwork` in the 40 size stands on the grey disc (Core); give a logo of 20.
+- Accordion: rows 56 high, a line over the first one under other content of a pane (Core); draw no Divider beside it.
+- PaneHeader: tabs in `actions` take a line of their own on a phone, and one Button stays before the "..." however many commands that holds.
+- PaneGrid: the panes beside a white one hold bare lists also where a phone shows them alone.
+- ListRow: the line between rows with buttons also shows when they have a menu (Core).
+- Cluster: `wrap={false}` holds for a search field too.
 - 2026-12-31
 - Look, Core, every width, light and dark: the console has four type sizes (24, 18, 14, 12) and two weights (400, 500). `title.page` is 18 / 26 (was 22) and `label.field` 12 (was 13): table heads, graph card subtitles and counts, Markdown labels, the code block's path. `title.section` is 14 / 500 (was 16) where it heads a group: `Section`, `SurfaceCard` label, `Label`, `Heading` 2 and 3, a side pane's `PaneHeader`, `Wizard` step, `Board` column, `PlaceholderSlot`, an empty state in a section or card; in the white pane a `PaneHeader`, an opening `Heading` and an empty state are 18. The title of `Dialog`, `AlertDialog` and `Drawer` is 18 (was 16), of `PageHeader` 18 (was 24; `titleScale="title"` stays 24). The `amounts` `RadioGroup` label and a `FunnelChart` step count are 14 (were 16), the letters of a large `Avatar` 18. The current name of `BottomNav` is 500 (was 600). `Footer`, articles, code, the reading and site roles and Offset Pop are unchanged.
 - Look, Core: the white pane keeps its full size however little it holds, and reaches the foot of the window, on a phone too and with no `Page` round the grid.

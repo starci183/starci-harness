@@ -168,4 +168,75 @@
         background-color: transparent !important;
         color: var(--muted) !important;
     }
+
+    /* @grammar-owner: CodeBlock */
+    /* One grey block on whatever it stands on: no edge, no line under its head, and Copy inside it a step darker. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-code-block {
+        border-color: transparent !important;
+        background: linear-gradient(var(--fill) 0 0), var(--_code-ground, transparent) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-code-block .starci-core-code-block-head { border-block-end-color: transparent !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-code-block :is(.starci-core-code-block-code, .starci-core-code-block-bare) { background: transparent !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-code-block .starci-core-code-block-code code { line-height: var(--grammar-leading-md) !important; }
+
+    /* @grammar-owner: Timeline */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-timeline-item:not(:last-child, [data-grammar-mark-state="done"])::before { background: var(--separator) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-timeline-item[data-grammar-mark-state="waiting"]:not([data-grammar-timeline-plain="true"], [data-grammar-attention="true"]) .starci-core-timeline-title { color: var(--foreground) !important; font-weight: var(--grammar-type-label-item-weight) !important; }
+
+    /* @grammar-owner: IconTile */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"][data-grammar-mark-subject="false"][data-artwork="false"][data-grammar-mark-state="waiting"] { border: var(--_timeline-ring, 0) !important; }
+    /* A logo stands small on the same grey disc as an icon, so a list of brands keeps one column of marks; on a filled row the disc is white. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-icon-tile[data-artwork="true"][data-size="row"]:not([data-grammar-in-marker], [data-grammar-in-diagram]) { background: var(--_logo-disc, var(--default)) !important; }
+
+    /* @grammar-owner: ListRow */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-list-row:is([data-grammar-list-layout="suggestions"] > *):not(.starci-core-surface *, .starci-core-message-bubble *, [data-grammar-overlay-surface] *) {
+        padding: calc(var(--grammar-inline-gap) + var(--grammar-hairline)) var(--grammar-inline-gap) calc(var(--grammar-inline-gap) + var(--grammar-hairline)) var(--grammar-inset-card) !important;
+        border-radius: var(--grammar-radius-item) !important;
+        background: var(--default) !important;
+    }
+
+    /* @grammar-owner: Accordion */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-generic-accordion-summary { font-size: var(--grammar-type-caption-size) !important; line-height: var(--grammar-type-caption-line) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-pane:where(:not([data-grammar-pane-ground="page"])) :is(.starci-core-pane-section, .starci-core-pane-section-content, .starci-core-stack) > .starci-core-generic-accordion:not(:first-child) { border-block-start: var(--grammar-hairline) solid var(--separator) !important; }
+}
+
+@layer starci-grammar-core {
+    /* @grammar-owner: CodeBlock */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-code-block {
+        --starci-core-control-face: color-mix(in oklab, var(--default), var(--foreground) 3%); --starci-core-control-line: transparent;
+        --grammar-code-block-head-height: calc(var(--starci-core-control-min-size) + 2 * var(--grammar-inline-gap));
+    }
+    /* Set in a theme of its own it brings that theme's ground. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-code-block[data-theme] { --_code-ground: var(--surface); }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-code-block-head + .starci-core-code-block-body .starci-core-code-block-code { padding-block-start: 0; }
+    /* Copy is centred beside a command, and under it where the command has less than 20rem. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-code-block-bare { flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-code-block-bare > :first-child { flex-basis: 20rem; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-code-block-action { padding: var(--grammar-inline-gap); }
+
+    /* @grammar-owner: Timeline */
+    /* What comes next is read as a whole step: an empty dashed circle, its title in full ink. The line between two steps is pale, so the marks lead. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-timeline-item:not([data-grammar-attention="true"]) { padding-block-end: calc(var(--grammar-inset-card) + var(--grammar-identity-gap)); }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-timeline-item:last-child:not([data-grammar-attention="true"]) { padding-block-end: 0; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-timeline-copy { gap: 0; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-timeline-item[data-grammar-mark-state="waiting"]:not([data-grammar-timeline-plain="true"], [data-grammar-attention="true"]) { --_timeline-mark: transparent; --_timeline-ring: var(--grammar-hairline) dashed var(--muted); }
+
+    /* @grammar-owner: ListBox */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-list-box-item[data-selected="true"] { --_logo-disc: var(--surface); }
+
+    /* @grammar-owner: Section */
+    /* The one filter of a section ends the line of its title while both are whole there. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-section:not(:has(> .starci-core-section-header > .starci-core-section-action)):has(> .starci-core-section-header + .starci-core-section-filter > .starci-core-tabs-frame[data-grammar-tabs-kind="filter"]:only-child) { flex-flow: row wrap; align-items: flex-start; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-section:not(:has(> .starci-core-section-header > .starci-core-section-action)):has(> .starci-core-section-header + .starci-core-section-filter > .starci-core-tabs-frame[data-grammar-tabs-kind="filter"]:only-child) > * { flex: 1 1 100%; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-section:not(:has(> .starci-core-section-header > .starci-core-section-action)):has(> .starci-core-section-header + .starci-core-section-filter > .starci-core-tabs-frame[data-grammar-tabs-kind="filter"]:only-child) > .starci-core-section-header { flex: 1 1 auto; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-section:not(:has(> .starci-core-section-header > .starci-core-section-action)):has(> .starci-core-section-header + .starci-core-section-filter > .starci-core-tabs-frame[data-grammar-tabs-kind="filter"]:only-child) > .starci-core-section-filter { container-type: normal; flex: 0 1 auto; margin-block-start: calc((var(--grammar-type-title-section-line) - var(--starci-core-control-min-size)) / 2); }
+
+    /* @grammar-owner: Section, ListRow */
+    /* What one may say, offered on a ground: each a grey block that wraps, its command at the end, no line between. In a message card they stay rows of that card. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-section-list[data-grammar-list-layout="suggestions"]:not(.starci-core-surface *, .starci-core-message-bubble *, [data-grammar-overlay-surface] *) { gap: var(--grammar-inline-gap); margin-block-start: var(--grammar-identity-gap); }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-section-list[data-grammar-list-layout="suggestions"]:not(.starci-core-surface *, .starci-core-message-bubble *, [data-grammar-overlay-surface] *) > .starci-core-list-row > .starci-core-list-row-actions { margin-block: calc((var(--grammar-leading-md) - var(--starci-core-control-min-size)) / 2); }
+
+    /* @grammar-owner: Accordion */
+    /* A stack of folds is rows 56 high. Under other content in a pane a line parts it from them too; under a title the title does. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-generic-accordion-trigger { min-block-size: calc(var(--starci-core-control-min-size) + var(--grammar-inset-card)); }
 }

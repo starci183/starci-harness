@@ -141,11 +141,11 @@
      * A search beside other controls in a row takes what they leave, from 12 to 20rem (a named `measure` keeps its own limit); where that does not
      * fit the row wraps, and on a phone the search has a line of its own.
      */
-    .starci-core-cluster:has(> [data-component="SearchField"]:not(:only-child)) { flex-wrap: wrap; }
+    .starci-core-cluster:not([data-grammar-wrap="false"]):has(> [data-component="SearchField"]:not(:only-child)) { flex-wrap: wrap; }
     .starci-core-cluster > [data-component="SearchField"]:not(:only-child) { flex: 1 1 12rem; }
-    .starci-core-cluster > [data-component="SearchField"]:not(:only-child, [data-grammar-search-measure="compact"], [data-grammar-search-measure="toolbar"]) { max-inline-size: 20rem; }
+    .starci-core-cluster:not([data-grammar-wrap="false"]) > [data-component="SearchField"]:not(:only-child, [data-grammar-search-measure="compact"], [data-grammar-search-measure="toolbar"]) { max-inline-size: 20rem; }
     @media (max-width: 40rem) {
-        .starci-core-cluster > [data-component="SearchField"]:not(:only-child) { flex-basis: 100%; }
+        .starci-core-cluster:not([data-grammar-wrap="false"]) > [data-component="SearchField"]:not(:only-child) { flex-basis: 100%; }
         .starci-core-cluster > [data-component="SearchField"]:not(:only-child, [data-grammar-search-measure="compact"], [data-grammar-search-measure="toolbar"]) { max-inline-size: none; }
     }
 
@@ -481,6 +481,31 @@
     :is(.starci-core-form-grid-row > [data-component], .starci-core-form-grid-row > .starci-core-field-skeleton-scope > [data-component]) > :is(.starci-core-field-error, [data-slot="error-message"], [data-slot="field-error"]) {
         grid-row: 4;
         margin-block-start: var(--grammar-identity-gap);
+    }
+
+    /*
+     * `labels="beside"`: names in one column and their values in the next, so a list of keys is read across. It holds for every field in the grid, also one an app sets beside a command of its own;
+     * what a field says under its control stays under the control. The name stands on the middle of a one-line control.
+     */
+    .starci-core-form-grid[data-grammar-form-grid-labels="beside"] {
+        --_form-grid-gap: var(--grammar-inline-gap);
+        --_form-grid-label: 7rem;
+    }
+    .starci-core-form-grid[data-grammar-form-grid-labels="beside"] :is(.starci-core-field, .starci-core-input, .starci-core-select) {
+        display: grid !important;
+        grid-template-columns: var(--_form-grid-label) minmax(0, 1fr);
+    }
+    .starci-core-form-grid[data-grammar-form-grid-labels="beside"] :is(.starci-core-field, .starci-core-input, .starci-core-select) > * { grid-column: 2; }
+    .starci-core-form-grid[data-grammar-form-grid-labels="beside"] :is(.starci-core-field, .starci-core-input, .starci-core-select) > [data-grammar-field-label]:not(.starci-core-form-label--screen-reader) {
+        grid-area: 1 / 1;
+        align-self: start;
+        margin-block-end: 0;
+        padding-block: calc((var(--starci-core-control-min-size) - 1lh) / 2);
+        padding-inline-end: var(--grammar-inline-gap);
+    }
+    .starci-core-form-grid[data-grammar-form-grid-labels="beside"] :is(.starci-core-field, .starci-core-input, .starci-core-select) > :is([data-grammar-field-control="true"], [data-grammar-input-control="true"], .starci-core-textarea-anchor) { grid-row: 1; }
+    @container (min-width: 31rem) {
+        .starci-core-form-grid[data-grammar-form-grid-labels="beside"] > .starci-core-form-grid-row { --_form-grid-label: 11rem; }
     }
 
     /* Two columns from a 31rem container (496px): the form measure is 30rem, so a plain `Stack measure="form"` stays one column, while a form in a reading measure inside a card (511px) holds two. */
@@ -1455,6 +1480,9 @@
     .starci-core-select-trigger {
         border-radius: var(--grammar-radius-field) !important;
     }
+    /* @grammar-owner: FormGrid */
+    .starci-core-form-grid[data-grammar-form-grid-labels="beside"] :is(.starci-core-field, .starci-core-input, .starci-core-select) > [data-grammar-field-label] { color: var(--muted) !important; }
+    /* @grammar-owner: CopyField */
     .starci-core-copy-field-value {
         font-family: var(--font-mono) !important;
         font-size: var(--grammar-text-md) !important;
