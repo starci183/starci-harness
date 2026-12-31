@@ -95,10 +95,10 @@ const useFollowNewest = (scrollRef: Ref<HTMLDivElement> | undefined, isEmpty: bo
 /**
  * Use when people talk together, on a pane (`Pane content="chat"`), a `Drawer` body or a section with a height; not when one reader talks with an assistant: `AiChatThread`.
  *
- * The one chat frame, on any host (a `Pane content="chat"` of a PaneGrid, a `Drawer` body, a page `Section`): the header zone (who the reader talks to), one 1px
- * full-width line, the thread (the only scroller, on the one white ground, opening at the newest message and following new ones while the reader is at the foot), one
- * 1px full-width line, then the footer zone (omitted with its line when neither `footer` nor `decision` is given). Nothing else in the frame draws a divider. The frame fills the
- * height its host gives it.
+ * The one chat frame, on any host (a `Pane content="chat"` of a PaneGrid, a `Drawer` body, a page `Section`): the header zone (who the reader talks to), the
+ * thread (the only scroller, opening at the newest message, following new ones while the reader is at the foot, fading out at both edges), then the
+ * footer zone (omitted when neither `footer` nor `decision` is given). No line divides them. The frame takes its host's ground (standing alone it is
+ * the white sheet) and fills the height its host gives it.
  */
 export const ChatFrame = ({ label, header, children: messages, empty, footer, decision, scrollRef, isLoading: ownLoading, error, column }: ChatFrameProps) => {
     useRegisterDrawerChat()

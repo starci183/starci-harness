@@ -17,7 +17,7 @@ const Card = ({ label }: { readonly label: string }) => (
   <G.SurfaceCard label={label}><G.Text>Cards of a report stack in one vertical column.</G.Text></G.SurfaceCard>
 );
 
-/** A: the report page. One white ground (0.64.18), one column of cards 24 apart (16 on a phone), page inset 32 / 24 / 16, content width at most 1280. */
+/** A: the report page. One column of cards 24 apart (16 on a phone), page inset 32 / 24 / 16, content width at most 1280. */
 export const ReportPage: Story = {
   render: () => (
     <G.Page layout="report" header={{ title: 'Overview' }}>
@@ -50,9 +50,7 @@ const stages: ReadonlyArray<G.BoardColumn> = [
 ];
 
 /**
- * Full white (0.64.18): every region stands on ONE white ground, in light and in dark. The rail, the main pane and its cards, the board's
- * columns and the aside are told apart by the dividers and the spacing only; no pane states `surface`, no column is tinted. Cards keep their
- * 1px edge; the neutral fill appears only as a hover or pressed state and on small marks (the count chips).
+ * Regions are told apart by the change of ground: the desk under the page, the white sheet of the main pane and of a card.
  */
 export const FullWhite: Story = {
   render: () => (

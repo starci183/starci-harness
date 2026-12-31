@@ -36,9 +36,8 @@ export type PageMinHeight = "none" | "sm" | "md" | "lg"
 export type { PageChrome } from "../../pageChromeContext.js"
 
 /**
- * The page's frame type, declared once (the layout law). `report`: card surfaces in one vertical column on the one white ground, `chrome="standard"`.
- * `workspace`: a grid of panes split by dividers (`chrome="panes"`) or a full-height chat or editor (`chrome="bleed"`). `document`: a scrolling
- * document of full-width sections (`chrome="document"`). Omitted, it follows `chrome`; given, it must agree with it (`PAGE_LAYOUT_CHROME_MISMATCH`).
+ * The page's frame type. `report`: one scrolling column (`chrome="standard"`). `workspace`: a grid of panes (`chrome="panes"`) or a full-height chat or
+ * editor (`chrome="bleed"`). `document`: a scrolling document of full-width sections (`chrome="document"`). Omitted, it follows `chrome`.
  */
 export type PageLayout = "report" | "workspace" | "document"
 
@@ -149,11 +148,7 @@ const isPaneGridElement = (child: ReactNode): boolean => {
  * edge, under the trail alone or under a band. `chrome="document"` is the scrolling document (a public site page): the body is as tall as its content and
  * never clips, with no gutter and no block padding, and a page with no header draws no box of its own, so it lays out as the same children with no Page.
  *
- * THE LAYOUT LAW. `layout` (`report` | `workspace`) declares the frame type, which `chrome` carries (`standard` is a report; `panes` and `bleed` are workspaces), so a page has one frame type. A REPORT page is `chrome="standard"`:
- * cards on the page, arranged as the page needs. A WORKSPACE page is `chrome="panes"` (a grid of panes split by dividers; side panes run at full height,
- * never cards; the main pane may hold cards) or `chrome="bleed"` (a full-height chat or editor). Every page, pane, rail and
- * well stands on ONE white ground (full white, 0.64.18): regions are told apart by hairline dividers and spacing, never by a tinted ground. Ask:
- * is there a persistent selection column or a full-height chat/editor? Then a workspace, else a report.
+ * The page is the desk (`--background`); what stands on it as a sheet (a card, the main pane) is `--surface`, and that change of ground tells regions apart.
  */
 export const Page = (props: PageProps) => {
     const { chrome = "standard", header, children: content, measure = "product", isLoading = false, isContentLoading = false } = props

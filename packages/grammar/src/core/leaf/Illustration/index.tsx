@@ -35,7 +35,7 @@ export type IllustrationProps = NoChildren & AssetSlotProps & MediaSourceRef & {
 /**
  * A decorative image region for hero, marketing, character/mascot art and page-level empty states: art that says nothing the words beside it do
  * not. The box claims its ratio, a shimmer stands in it until the art decodes, and a failed file leaves the box empty with no
- * mark (the art is never the only way to read the page); a host that has a mark of its own hears of it (`IllustrationFailureContext`). The box paints no plate in any fit (full white, 0.64.18): a transparent file (such as
+ * mark (the art is never the only way to read the page); a host that has a mark of its own hears of it (`IllustrationFailureContext`). The box paints no plate in any fit: a transparent file (such as
  * brand character art with `fit="contain"`) stands directly on the ground under it. Below 48rem a `compact` file and ratio may replace the wide crop
  * (art direction), so a banner crop does not shrink to a smudge on a phone. Decorative unless `alt` names it; carries `AssetSlotProps`
  * tying generated artwork to its asset-workflow slot.

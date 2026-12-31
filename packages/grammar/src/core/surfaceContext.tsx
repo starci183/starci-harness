@@ -8,11 +8,10 @@ import { StandingReset } from "./standingContext.js"
  * What stands around the current content.
  *
  * - `card` is a painted surface a `SurfaceCard` never stands inside (a card in a card is refused).
- * - `overlay` (a `Dialog`, `Drawer` or `Popover`) is a ground a `SurfaceCard` may stand on, as the page and every pane are (full white, 0.64.18:
- *   one white ground); the card draws the same 1px `--border` edge and no shadow there as everywhere. `pane` is kept in the type
- *   for apps that supply it; no Grammar component supplies it since 0.64.18 (the `Pane surface` it stood for paints nothing).
+ * - `overlay` (a `Dialog`, `Drawer` or `Popover`) is a ground a `SurfaceCard` may stand on; there the card is a soft fill with no shadow. `pane` is
+ *   kept in the type for apps that supply it; no Grammar component supplies it.
  * - `chrome` is a bar or a rail; it paints no surface a card could collide with.
- * - `chat` is a chat frame (`Pane content="chat"`) on the one white ground.
+ * - `chat` is a chat frame (`Pane content="chat"`).
  *
  * A field reads no host here: Core's one difference, the grey fill and no shadow on a white host, is CSS (`core/look-fields.css`).
  */

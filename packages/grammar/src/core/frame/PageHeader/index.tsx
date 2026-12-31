@@ -97,17 +97,10 @@ const slot = (content: ReactNode, isLoading: boolean, shape: "text" | "block" = 
  * Use when a `Page` draws it from `header`; not placed by an app.
  *
  * The page header band: the trail, the page heading with its mark, status and summary, the page's commands, the level-1 page tabs and the toolbar
- * tier, on a surface band across the primary region.
+ * tier, on a band across the primary region.
  *
- * THE BAND IS FIXED, THE BODY SCROLLS. The band is sticky under the app bar on the solid surface; everything in it (trail, title,
- * description, actions, tabs, toolbar) stays while the page body scrolls under it. Its rhythm is the header's own: 16 above the trail, 16 from the
- * description to the tabs, the tabs flush on the line (0), 8 to the toolbar and 8 under it. The lines:
- * - row 1 alone: the band's bottom border IS the tab baseline, one line edge to edge of the region (the strip is hosted and draws none; the tab
- *   text keeps the content edge), always drawn;
- * - row 2 or a `toolbar`: row 1 stands on the tab row's own full-width edge; the toolbar tier follows, its compact tabs drawing no line of their
- *   own, and the band's bottom edge under it is its ONE closing hairline, always drawn;
- * - no tabs and no toolbar: the band's bottom border is the divider between the header and the content, always drawn, edge to edge of the
- *   region.
+ * THE BAND IS FIXED, THE BODY SCROLLS. The band is sticky under the app bar and opaque; everything in it (trail, title, description, actions, tabs,
+ * toolbar) stays while the page body scrolls under it.
  *
  * The band's content sits in a `PageContainer` of the page's measure, so its edges are the content's edges by construction. Place the header first in
  * the primary region, outside the page's `PageContainer`; it is a plain `div`, never `<header>`, because the page banner belongs to the app bar.

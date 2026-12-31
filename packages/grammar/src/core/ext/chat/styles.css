@@ -1,6 +1,6 @@
 /*
  * @starci/grammar/core/ext/chat draws every message, card, status and the composer with Grammar core components and their CSS; this sheet holds
- * only the frame Grammar has no part for: the chat frame (head, the one scrolling thread, the composer foot, all --background, hairlines
+ * only the frame Grammar has no part for: the chat frame (head, the one scrolling thread, the composer foot, on the host's ground, no line
  * between them), the centred reading column, an assistant turn's actions row, a tool call's 1px edge, the jump-to-latest control pinned to the
  * foot of the thread, and the line breaks of a long value. Every value is a Grammar token. Import it after the Grammar's styles.
  */

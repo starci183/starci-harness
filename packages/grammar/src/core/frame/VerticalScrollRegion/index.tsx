@@ -10,8 +10,7 @@ import { ScrollShadow } from "@heroui/react"
 export type VerticalScrollRegionOverflow = "always" | "needed"
 
 /**
- * @deprecated Since 0.64.18 (full white) the region never paints a tone: it shows the one white ground it stands on, and `background` is
- * accepted and draws exactly like `surface`. Drop the prop.
+ * @deprecated The region paints no ground in either value: it shows what it stands on. Drop the prop.
  */
 export type VerticalScrollRegionTone = "surface" | "background"
 
@@ -42,7 +41,7 @@ export type VerticalScrollRegionProps = AriaAttributes & {
     readonly hideScrollBar?: boolean
     /** The region's own overflow answer; the stamp and the render both follow it. */
     readonly overflow?: VerticalScrollRegionOverflow
-    /** @deprecated Since 0.64.18 it paints nothing in either value (full white); kept so no app breaks. */
+    /** @deprecated It paints nothing in either value; kept so no app breaks. */
     readonly tone?: VerticalScrollRegionTone
 }
 
