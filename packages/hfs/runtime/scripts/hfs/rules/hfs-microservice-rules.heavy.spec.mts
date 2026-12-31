@@ -140,8 +140,13 @@ ${compensates === undefined ? '' : `  static readonly compensates = "${compensat
 const PLACED = eventClass({ className: 'OrderPlacedEvent', name: 'order.placed' });
 const REJECTED = eventClass({ className: 'InvoiceRejectedEvent', name: 'billing.invoice-rejected', compensates: 'order.placed', fields: 'readonly orderId: string; readonly reason: string' });
 
+/** Emitted once per set of classes: the text depends on nothing else. */
+const snapshotsBuilt = new Map<string, string>();
 /** What `starci app emit` writes for the event classes of `service`, in a scratch app that holds only those files. */
 const emitted = (service: string, classes: Record<string, string>) => {
+  const key = JSON.stringify([service, classes]);
+  const kept = snapshotsBuilt.get(key);
+  if (kept !== undefined) return kept;
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-events-'));
   made.push(temp);
   put(temp, 'package.json', '{}\n');
@@ -149,7 +154,9 @@ const emitted = (service: string, classes: Record<string, string>) => {
   for (const [file, text] of Object.entries(classes)) put(temp, file.replace(/^be\//, 'be/'), text);
   const out = path.join(temp, 'out');
   emitContracts({ repoRoot: path.join(temp, 'be'), declaration: { apps: [] }, outDir: out });
-  return fs.readFileSync(path.join(out, 'contracts', service, 'events.json'), 'utf8');
+  const text = fs.readFileSync(path.join(out, 'contracts', service, 'events.json'), 'utf8');
+  snapshotsBuilt.set(key, text);
+  return text;
 };
 /** The provider `core` (order.placed) and `billing` (invoice-rejected, compensating order.placed), their snapshots as emitted. */
 const withEvents = ({ classes = { [PLACED_PATH]: PLACED, [REJECTED_PATH]: REJECTED }, snapshots = true }: { classes?: Record<string, string>; snapshots?: boolean } = {}) => (dir: string) => {
