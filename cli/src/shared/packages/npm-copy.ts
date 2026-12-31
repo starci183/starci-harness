@@ -4,7 +4,7 @@ import { join } from "node:path"
 import { z } from "zod"
 import { Refusal } from "../errors.js"
 import { captureNpm } from "../exec.js"
-import { NPMJS_FLAGS } from "../local-refs.js"
+import { NPMJS_FLAGS, NPMJS_REGISTRY } from "../local-refs.js"
 import { CONTENT_FIELD, SOURCE_FIELD } from "./pack-stamped.js"
 
 /** What npm serves of one version: the integrity of its tarball and, when it was packed by this harness, the source digest its manifest carries. */
@@ -36,11 +36,31 @@ export const assertRegistryAnswers = async (cwd: string): Promise<void> => {
 
 const copySchema = z.union([z.string(), z.looseObject({ "dist.integrity": z.string().optional(), [SOURCE_FIELD]: z.string().optional(), [CONTENT_FIELD]: z.string().optional() })])
 
+const servedSchema = z.looseObject({ version: z.string(), dist: z.looseObject({ integrity: z.string() }), [SOURCE_FIELD]: z.string().optional(), [CONTENT_FIELD]: z.string().optional() })
+
+/**
+ * The manifest `registry` serves of exactly `name@version`, read without starting npm; undefined for every other answer (not there, not allowed, behind a proxy, no network):
+ * that is no answer yet, and npm is asked.
+ */
+export const registryCopy = async (name: string, version: string, registry: string = NPMJS_REGISTRY): Promise<NpmCopy | undefined> => {
+    try {
+        const response = await fetch(`${registry}${name.replace("/", "%2f")}/${encodeURIComponent(version)}`, { signal: AbortSignal.timeout(5000), cache: "no-store" })
+        if (response.status !== 200) return undefined
+        const manifest = servedSchema.parse(await response.json())
+        return manifest.version === version ? { integrity: manifest.dist.integrity, source: manifest[SOURCE_FIELD], content: manifest[CONTENT_FIELD] } : undefined
+    } catch {
+        return undefined
+    }
+}
+
 /**
  * The copy npm serves of `name@version`, asked of the public registry whatever the caller's npm configuration says; undefined when
- * npm does not serve that version. DEPS_REGISTRY_UNREACHABLE when npm cannot say, since an unknown is never a no.
+ * npm does not serve that version. DEPS_REGISTRY_UNREACHABLE when npm cannot say, since an unknown is never a no. The registry is read first (`direct`): npm takes
+ * a second to start, and only its answer says that a version is not there.
  */
-export const npmCopy = async (cwd: string, name: string, version: string): Promise<NpmCopy | undefined> => {
+export const npmCopy = async (cwd: string, name: string, version: string, direct: typeof registryCopy = registryCopy): Promise<NpmCopy | undefined> => {
+    const read = await direct(name, version)
+    if (read !== undefined) return read
     const run = await captureNpm(["view", `${name}@${version}`, "dist.integrity", SOURCE_FIELD, CONTENT_FIELD, "--json", ...NPMJS_FLAGS], cwd)
     if (run.exitCode !== 0) {
         if (/E404|ETARGET|No match found/.test(`${run.stdout}\n${run.stderr}`)) return undefined
