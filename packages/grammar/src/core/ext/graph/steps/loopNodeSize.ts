@@ -1,5 +1,5 @@
 import type { LayoutPort } from "../layout.js"
-import { STEP_CARD, stepRowHeight, stepRowLines, type StepCardText, type StepRowBox } from "../stepCardSize.js"
+import { STEP_CARD, hasEditTag, stepRowHeight, stepRowLines, type StepCardText, type StepRowBox } from "../stepCardSize.js"
 import type { IconSource } from "../../../index.js"
 import { STEP_CARD_GLYPHS } from "../stepCardLook.js"
 import { HeroListCheck } from "../../../leaf/Icon/heroicons.js"
@@ -27,6 +27,7 @@ export const loopNodeBox = (text?: LoopNodeText): StepRowBox => ({
     width: text?.width ?? LOOP_NODE.width,
     height: (text === undefined ? LOOP_NODE.height : stepRowHeight(cardOf(text))) + LOOP_NODE.behind,
     ...(text === undefined ? {} : { isStacked: stepRowLines(cardOf(text)).isStacked }),
+    ...(hasEditTag(text) ? { hasTag: true } : {}),
 })
 
 /** The ports of a loop node: `in` at its top-mid, `next` at its bottom-mid and, for an `until` whose tries may run out, `exhausted` at its right-mid. */

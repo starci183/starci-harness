@@ -4,6 +4,7 @@ Earlier release notes are in Git at `85624cbbe`.
 
 ## 0.1.92 - 2026-12-31
 
+- Fixed: the live server bundles its parts again when an installed `@starci` package changes; it showed new styles with old scripts.
 - Added: `storage` in shape.json, what the browser remembers when the app starts. A frame reads no other frame's memory.
 - Fixed: a picture of a dialog keeps its dimmed ground, it is no more black.
 - Fixed: a frame gets the media of `statics/` and the sheets of the root layout, holds one React, and reads code marked `server-only`.

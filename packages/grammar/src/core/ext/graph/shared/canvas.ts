@@ -73,7 +73,7 @@ export interface CanvasInput extends GraphCanvasProps {
     readonly routed?: boolean
     /**
      * The least zoom the first view and the fit button go down to, so a long graph keeps readable nodes and the person pans the rest (default 0.15 for the fit
-     * button, `LEAST_FIT` for the first view); `fitWidth` fits the frame's width only, never the height of a tall graph.
+     * button, `LEAST_FIT` for the first view); `fitWidth` (off unless asked) makes the first view fit the frame's width only, never the height of a tall graph.
      */
     readonly leastZoom?: number
     readonly fitWidth?: boolean

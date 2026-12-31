@@ -143,3 +143,18 @@ export const ListInOpenFold: Story = {
 };
 
 ListInOpenFold.parameters = { ...{ grammar: { bleed: false } }, ...ListInOpenFold.parameters };
+
+/** On a phone the summary of a row with a mark stands under its title, in the text column. */
+export const MarkedSummaries: Story = {
+  render: () => (
+    <div style={{ maxWidth: '22rem' }}>
+      <G.Accordion
+        label="Setup"
+        items={[
+          { id: 'mail', title: 'Connect the mailbox', summary: 'Connected as team@example.com', leading: { state: 'done', position: 1 }, content: <G.Text>Mailbox</G.Text> },
+          { id: 'people', title: 'Choose who answers', summary: 'Two people', leading: { state: 'todo', position: 2 }, content: <G.Text>People</G.Text> },
+        ]}
+      />
+    </div>
+  ),
+};

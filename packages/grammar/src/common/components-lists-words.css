@@ -89,8 +89,8 @@
     /* The head of a dialog with tools: its title takes what they leave; on a phone they stand on their own line under it, the close still at the title's end. */
     .starci-core-overlay-header:has(> .starci-core-overlay-tools) > .starci-core-overlay-heading-group { flex: 1 1 0; }
     @media (max-width: 47.999rem) {
-        .starci-core-overlay-header:has(> .starci-core-overlay-tools) { flex-wrap: wrap !important; }
-        .starci-core-overlay-header > .starci-core-overlay-tools { order: 1; flex: 1 0 100%; flex-wrap: wrap; justify-content: flex-start; margin-block-start: var(--grammar-inline-gap); }
+        .starci-core-dialog .starci-core-overlay-header:has(> .starci-core-overlay-tools) { flex-wrap: wrap !important; }
+        .starci-core-dialog .starci-core-overlay-header > .starci-core-overlay-tools { order: 1; flex: 1 0 100%; flex-wrap: wrap; justify-content: flex-start; margin-block-start: var(--grammar-inline-gap); }
     }
 
     /* `size="full"` is the whole window: nothing of the page shows round it. */

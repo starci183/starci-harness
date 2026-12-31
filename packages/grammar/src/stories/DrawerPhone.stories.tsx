@@ -24,3 +24,12 @@ export const Loading: Story = {
     </G.Drawer>
   ),
 };
+
+/** The head's own control stands on the title's line, before the close and as tall as it, on a phone too. */
+export const HeadTools: Story = {
+  render: () => (
+    <G.Drawer title="December price list" closeLabel="Close" placement="right" isOpen onOpenChange={() => undefined} tools={<G.IconButton variant="border" glyph="more" label="More" onPress={() => undefined} />}>
+      <G.Text>Drawer content.</G.Text>
+    </G.Drawer>
+  ),
+};

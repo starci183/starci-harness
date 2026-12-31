@@ -1,4 +1,4 @@
-import { type StepCardText, type StepRowBox, type TextWidth, STEP_CARD, STEP_PILL, linesOf, stepRowHeight, stepRowLines, stepTextWidth } from "../stepCardSize.js"
+import { type StepCardText, type StepRowBox, type TextWidth, STEP_CARD, STEP_PILL, hasEditTag, linesOf, stepRowHeight, stepRowLines, stepTextWidth } from "../stepCardSize.js"
 import { triggersWords } from "./triggersWords.js"
 import { hasModeBadge } from "./stateRules.js"
 import type { StepShapeKind, StepShapeText, StepShapePort } from "./StepShape.js"
@@ -62,7 +62,8 @@ export const stepShapeFrame = (shape: StepShapeKind, text?: StepShapeText, measu
 /** The layout box of a shape: its frame and, under a triggers pill, the pill's half that stands below it, so the way out starts at the pill's foot. */
 export const stepShapeSize = (shape: StepShapeKind, text?: StepShapeText, measure: TextWidth = stepTextWidth): StepRowBox => {
     const frame = stepShapeFrame(shape, text, measure)
-    return shapeHasPill(shape, text) ? { width: frame.width, height: frame.height + STEP_PILL.below } : frame
+    const box = shapeHasPill(shape, text) ? { ...frame, height: frame.height + STEP_PILL.below } : frame
+    return hasEditTag(text) ? { ...box, hasTag: true } : box
 }
 
 /** The ports of a shape: `in` (a road enters), `out` (its main way, or its one way into a bar), `side` (the other way of an if, a wait's time running out). */
