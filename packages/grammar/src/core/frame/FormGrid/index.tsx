@@ -16,6 +16,11 @@ export type FormGridProps = {
      * name (each scene of a video, each line of a price list), so the name stands nearer its own fields than the row before it.
      */
     readonly gap?: FormGridGap
+    /**
+     * `above` (default). `beside`: names in one column, their controls in the next, 8 apart, for a short list of keys or facts a reader copies or corrects; one field per row. Every field in the grid
+     * obeys, also one that stands beside a command of its own.
+     */
+    readonly labels?: "above" | "beside"
 }
 
 /**
@@ -26,7 +31,8 @@ export type FormGridProps = {
  * carries a description, an error or a two-line label. The columns come from a container query on the grid itself, never
  * from the viewport, so a form in a narrow owner (drawer, rail, dialog) stays one column.
  */
-export const FormGrid = ({ children, columns = 2, gap = "section" }: FormGridProps) => {
+export const FormGrid = ({ children, columns: asked = 2, gap = "section", labels = "above" }: FormGridProps) => {
+    const columns = labels === "beside" ? 1 : asked
     const fields = Children.toArray(children)
     const rows: ReactNode[][] = []
     const isFull = (field: ReactNode) => isValidElement<{ readonly span?: string }>(field) && field.props.span === "full"
@@ -51,6 +57,7 @@ export const FormGrid = ({ children, columns = 2, gap = "section" }: FormGridPro
             data-component="FormGrid"
             data-grammar-form-grid-columns={String(columns)}
             data-grammar-form-grid-gap={gap}
+            {...(labels === "beside" ? { "data-grammar-form-grid-labels": "beside" } : {})}
             className="starci-core-form-grid"
         >
             {rows.map((row) => (

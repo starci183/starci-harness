@@ -8,7 +8,7 @@ import { bookVite } from "./book.ts"
 import { framesOf } from "./bundle.ts"
 import type { Frames } from "./bundle.ts"
 import { cacheOf, configOf } from "./build.ts"
-import { brokenOf, contentOf, publicNames } from "./content.ts"
+import { brokenOf, contentOf, isPublicFile, publicNames } from "./content.ts"
 import type { Content } from "./content.ts"
 import { projectOf } from "./project.ts"
 import { isAllowed, send } from "./serve.ts"
@@ -28,7 +28,7 @@ export async function live(gallery: string, port: number, say: (line: string) =>
     const site = `${cache}/live`
     fs.rmSync(site, { recursive: true, force: true })
     fs.mkdirSync(site, { recursive: true })
-    for (const [name, file] of publicNames(project)) fs.cpSync(file, `${site}/${name}`, { recursive: true })
+    for (const [name, file] of publicNames(project)) fs.cpSync(file, `${site}/${name}`, { recursive: true, filter: isPublicFile })
 
     let content: Content = contentOf(project, config)
     for (const line of brokenOf(content)) say(line)

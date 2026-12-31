@@ -39,6 +39,8 @@ type GridFormProps = {
     readonly columns?: FormGridColumns
     /** `section` (default, 32) between the fields of a form; `row` (16) between the fields of one repeated row under its own name. */
     readonly gap?: FormGridGap
+    /** `beside`: names in one column and their controls in the next, 8 apart, one field per row (a list of keys). Default `above`. */
+    readonly labels?: "above" | "beside"
 }
 
 type GridMainRailProps = Omit<PrimaryRailLayoutProps, "className"> & {

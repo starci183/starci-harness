@@ -3,13 +3,13 @@ import type { StepRunStatus } from "./state.js"
 // Which chip a step's top slot shows, as plain rules: no "use client", because a layout computed on the server asks them.
 
 /**
- * An edit tag of the editor (rule 7): `problem` ("Có lỗi"), `changed` ("Đã đổi") or `new` ("Mới"), the app's words through
+ * An edit tag of the editor (rule 7): `problem` ("Problem"), `changed` ("Changed") or `new` ("New"), the app's words through
  * `tagLabels`. A step shows ONE: the first of `STEP_EDIT_TAGS` it carries.
  */
 export const STEP_EDIT_TAGS = ["problem", "changed", "new"] as const
 export type StepEditTag = (typeof STEP_EDIT_TAGS)[number]
 
-/** The words of each edit tag, in the app's language ("Có lỗi", "Đã đổi", "Mới"). */
+/** The words of each edit tag, in the app's language ("Problem", "Changed", "New"). */
 export type StepEditTagLabels = Readonly<Record<StepEditTag, string>>
 
 /**

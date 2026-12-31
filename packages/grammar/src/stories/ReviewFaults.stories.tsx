@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode, SVGProps } from 'react';
 import { LoopNode, STEP_CARD, StepBar, StepCanvas, StepCard, StepJump, StepPort, StepShape, StepWire, loopNodeBox, loopNodePorts, stepBarPorts, stepBarSize, stepShapePorts, stepShapeSize, type LayoutPort, type StepCanvasNode, type StepCanvasWire } from '../core/ext/graph/index.js';
 import { stepCardFrame } from '../core/ext/graph/stepCardLook.js';
-import { stepJumpPorts } from '../core/ext/graph/steps/jumps.js';
+import { STEP_JUMP, stepJumpPorts } from '../core/ext/graph/steps/jumps.js';
 import '../core/ext/graph/styles.css';
 import * as G from '../common/index.js';
 import { noop } from './fixtures.js';
@@ -220,18 +220,18 @@ type Form = { readonly id: string; readonly width: number; readonly height: numb
 
 const FORMS: readonly Form[] = [
   {
-    id: 'card', width: STEP_CARD.width, height: 120, ports: [{ id: 'in', side: 'NORTH', at: { x: 98, y: 0 } }, { id: 'out', side: 'SOUTH', at: { x: 98, y: 120 } }],
+    id: 'card', width: STEP_CARD.width, height: 124, ports: [{ id: 'in', side: 'NORTH', at: { x: STEP_CARD.width / 2, y: 0 } }, { id: 'out', side: 'SOUTH', at: { x: STEP_CARD.width / 2, y: 124 } }],
     draw: (port) => (
-      <div {...stepCardFrame(undefined, false)} style={{ position: 'relative', display: 'flex', inlineSize: STEP_CARD.width, blockSize: 120, boxSizing: 'border-box', borderRadius: 12 }}>
-        <StepCard kind="branch" kindLabel="Branch" title="By kind" rows={[{ id: 'a', label: 'New', tone: 'main' }, { id: 'b', label: 'Known', tone: 'main' }]} renderPort={(row) => port({ id: `row:${row.id}`, side: 'EAST' })} />
-        {(['in', 'out'] as const).map((id) => <span key={id} className="starci-step-shape-port" style={{ insetInlineStart: 98, insetBlockStart: id === 'in' ? 0 : 120 }}>{port({ id, side: id === 'in' ? 'NORTH' : 'SOUTH' })}</span>)}
+      <div {...stepCardFrame(undefined, false)} style={{ position: 'relative', display: 'flex', inlineSize: STEP_CARD.width, blockSize: 124, boxSizing: 'border-box' }}>
+        <StepCard kind="branch" title="By kind" rows={[{ id: 'a', label: 'New', tone: 'main' }, { id: 'b', label: 'Known', tone: 'main' }]} renderPort={(row) => port({ id: `row:${row.id}`, side: 'EAST' })} />
+        {(['in', 'out'] as const).map((id) => <span key={id} className="starci-step-shape-port" style={{ insetInlineStart: STEP_CARD.width / 2, insetBlockStart: id === 'in' ? 0 : 124 }}>{port({ id, side: id === 'in' ? 'NORTH' : 'SOUTH' })}</span>)}
       </div>
     ),
   },
   { id: 'if', ...stepShapeSize('if'), ports: stepShapePorts('if'), draw: (port) => <StepShape shape="if" title="In stock?" renderPort={port} /> },
-  { id: 'bar', ...stepBarSize('split', 2), ports: stepBarPorts('split', 2), draw: (port) => <StepBar look="split" count={2} label="At once" renderPort={port} /> },
+  { id: 'bar', ...stepBarSize(2), ports: stepBarPorts('fork', 2), draw: (port) => <StepBar look="fork" count={2} renderPort={port} /> },
   { id: 'loop', ...loopNodeBox(), ports: loopNodePorts('until'), draw: (port) => <LoopNode stepId="loop" variant="until" title="Ask again" line="Until answered" openLabel="Open" renderPort={port} /> },
-  { id: 'jump', width: 132, height: 72, ports: stepJumpPorts('WEST'), draw: (port) => <StepJump targetId="card" title="By kind" backLabel="Back" side="WEST" renderPort={port} /> },
+  { id: 'jump', width: STEP_JUMP.width, height: STEP_JUMP.height, ports: stepJumpPorts(), draw: (port) => <StepJump targetId="card" label="Back to: By kind" renderPort={port} /> },
 ];
 
 const Mark = ({ port }: { readonly port: LayoutPort }) => <div style={{ position: 'relative', inlineSize: 8, blockSize: 8 }}><StepPort port={port} /></div>;

@@ -30,16 +30,17 @@ export type FlowRfNode = Node<FlowNodeData, "flow" | "diamond" | "container">
 /** A fork or merge bar of the spine layout, drawn as a node of its own (never pressed, never focused). */
 export interface BarNodeData extends Record<string, unknown> {
     width: number
-    /** A merge bar's arrow: where along the bar it leaves, and how far below the bar the target's top stands. */
+    /** A merge bar's way out: where along the bar it leaves, and how far below the bar the target's top stands. */
     stem: { readonly x: number; readonly length: number } | undefined
-    look: "solid" | "hollow"
-    /** How thick it is drawn: a solid bar `BAR_THICKNESS`, a hollow split bar twice that, so its outline reads. */
+    look: "solid" | "split"
+    /** How thick it is drawn: a solid bar `BAR_THICKNESS`, a split bar as thick as the roads that leave it. */
     thickness: number
 }
 export type BarRfNode = Node<BarNodeData, "bar">
 
 /** The thickness of a bar; its node is that tall, centred on the bar's line. */
-export const BAR_THICKNESS = 4
+export const BAR_THICKNESS = 6
+const ROAD_THICKNESS = 2
 
 export interface EntityNodeData extends Record<string, unknown> {
     label: string
@@ -67,9 +68,9 @@ export interface StepEdgeData extends Record<string, unknown> {
     joinStart?: boolean
     /** The route ends on another edge's line, which carries the one arrowhead: a junction dot there and no arrowhead. */
     joinEnd?: boolean
-    /** The tone of the pill's words when the edge has one of its own (a diagram edge's tone, a flow edge's kind); else the pill takes the tone of its style. */
+    /** The tone of a diagram edge's pill when the edge has one of its own; else the pill takes the tone of its style. */
     pillTone?: BadgeTone
-    /** The route ends on a merge bar: no arrowhead and no dot, the bar carries the one arrow. */
+    /** The route ends on a merge bar. */
     bareEnd?: boolean
     /** What a flow edge means (its look). */
     kind?: GraphEdgeKind
@@ -78,11 +79,8 @@ export interface StepEdgeData extends Record<string, unknown> {
      * triangle (an HTTP call), `small` a smaller open V (a service reaching its own store).
      */
     head?: "open" | "filled" | "small"
-    /**
-     * A step graph's edge (every node a card, `density: "steps"`, decision 3): its words are a small bordered pill CENTRED on its line
-     * (at the route point nearest the label box ELK reserved), never beside it.
-     */
-    onLine?: boolean
+    /** The edge of a schema or a diagram: it draws the dot it leaves by, the arrowhead at its target and its words as a pill. A flow's edge is the line and its words. */
+    hasEnds?: boolean
 }
 
 const SIDES: Readonly<Record<GraphDirection, { readonly source: Position; readonly target: Position }>> = {
@@ -166,7 +164,7 @@ export const buildFlowNodes = (
                 width,
                 height,
             },
-            ...(isContainer ? { width, height, style: { width, height }, zIndex: 0 } : { initialWidth: width, initialHeight: height, zIndex: 1 }),
+            ...(isContainer ? { width, height, style: { width, height }, zIndex: 0 } : { initialWidth: width, initialHeight: height, zIndex: 2 }),
             ...(parentId === undefined ? {} : { parentId, extent: "parent" as const }),
             sourcePosition: side.source,
             targetPosition: side.target,
@@ -180,21 +178,16 @@ export const buildFlowNodes = (
 
 /**
  * The xyflow edges of a flow, each drawn from its style: it flows while its source runs, waits (amber, still) while its source waits, `taken` is solid
- * success, `fallback` dashed, `skipped` faded and dotted (an untaken branch of a decision also carries `skippedLabel`), `back` dashed and curved.
- * A label on a branch's port stays on the port; any other label is a pill on the line.
+ * success, `fallback` dashed, `skipped` faded and dotted (an untaken branch of a decision also carries `skippedLabel`), `back` round the outside.
+ * A label on a branch's port stays on the port; any other stands on the line.
  */
 export const buildFlowEdges = (model: FlowModel, nodes: readonly FlowNode[], layout: FlowLayoutMode = "layered"): Edge[] => {
     const dimmed = new Set(nodes.filter((node) => node.dimmed === true).map((node) => node.id))
-    // A graph of step cards only is laid out as a step graph (FlowGraph's `STEPS_LAYOUT`): its edge words sit on the line.
-    const onLine = layout === "layered" && nodes.length > 0 && nodes.every((node) => node.card !== undefined)
     return model.edges.map((item): Edge => {
         const { edge, style, port, kind } = item
         const danger = port?.tone === "danger"
         const classes = [edgeClassName(style), edgeKindClassName(kind), edge.placeholder === true ? "starci-graph-edge--placeholder" : "", danger ? "starci-graph-edge--danger" : "", dimmed.has(edge.target) ? "starci-graph-edge--dimmed" : ""].filter((part) => part !== "").join(" ")
-        // The words of an edge the run has not reached (or will not take) stay quiet; otherwise they speak in the tone of the edge's kind.
-        const quiet = style === "skipped" || style === "pending" || style === "running" || style === "wait"
-        const tone = quiet ? undefined : KIND_PILL_TONE[kind]
-        const data: StepEdgeData = { style, pill: item.pill, ...(item.mark === undefined ? {} : { mark: item.mark }), dangerPort: danger, dimmed: dimmed.has(edge.target), kind, ...(tone === undefined ? {} : { pillTone: tone }), ...(onLine ? { onLine } : {}) }
+        const data: StepEdgeData = { style, pill: item.pill, ...(item.mark === undefined ? {} : { mark: item.mark }), dangerPort: danger, dimmed: dimmed.has(edge.target), kind }
         // The spine layout's four midpoint handles: in at the top (a loop at the left), out at the bottom (a side road at the right, a loop at the left).
         const spine = layout === "spine"
         const sourceHandle = spine ? (kind === "loop" ? "loop-out" : MAIN_KINDS.has(kind) ? "out" : "side") : port === undefined ? "out" : `port:${port.id}`
@@ -207,7 +200,7 @@ export const buildFlowEdges = (model: FlowModel, nodes: readonly FlowNode[], lay
             targetHandle: spine && kind === "loop" ? "loop-in" : "in",
             animated: isEdgeAnimated(model.statuses.get(edge.target) ?? "todo") && style === "running",
             className: classes,
-            zIndex: 2,
+            zIndex: 1,
             data,
             selectable: false,
             focusable: false,
@@ -215,13 +208,10 @@ export const buildFlowEdges = (model: FlowModel, nodes: readonly FlowNode[], lay
     })
 }
 
-/** The Badge tone of a flow edge's words by its kind; `ok` and `parallel` take the tone of their run style. */
-const KIND_PILL_TONE: Readonly<Record<GraphEdgeKind, BadgeTone | undefined>> = { ok: undefined, parallel: undefined, yes: "success", no: "neutral", loop: "accent", timeout: "warning", refused: "danger", declined: "danger", case: undefined, default: "neutral" }
-
 /** The xyflow nodes of the fork and merge bars: each a thin node on its line, under no step and never pressed. */
 export const buildBarNodes = (bars: readonly Bar[]): BarRfNode[] =>
     bars.map((bar) => {
-        const thickness = bar.look === "hollow" ? 2 * BAR_THICKNESS : BAR_THICKNESS
+        const thickness = bar.look === "split" ? ROAD_THICKNESS : BAR_THICKNESS
         return {
         id: bar.id,
         type: "bar" as const,
@@ -267,7 +257,7 @@ export const buildSchemaEdges = (known: ReadonlySet<string>, edges: readonly Gra
         const base = edge.id ?? `${edge.source}->${edge.target}`
         const count = taken.get(base) ?? 0
         taken.set(base, count + 1)
-        const data: StepEdgeData = { style: "plain", pill: edge.label, dangerPort: false, dimmed: false }
+        const data: StepEdgeData = { style: "plain", pill: edge.label, dangerPort: false, dimmed: false, hasEnds: true }
         built.push({
             id: count === 0 ? base : `${base}#${String(count)}`,
             source: edge.source,

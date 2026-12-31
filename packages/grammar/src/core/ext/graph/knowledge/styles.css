@@ -249,11 +249,6 @@
         margin: 0.5rem 0 0 0.5rem;
     }
 
-    .starci-knowledge-zoom .starci-graph-zoom {
-        flex-direction: row;
-        gap: 0;
-    }
-
     /* The legend swatches. */
     .starci-knowledge-swatch {
         flex: none;

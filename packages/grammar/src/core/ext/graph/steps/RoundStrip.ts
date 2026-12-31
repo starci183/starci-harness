@@ -6,7 +6,7 @@ import { type MarkState } from "../../../statusMark.js"
 import { MARK_STATES } from "../../../markStates.js"
 import { roundStripItems } from "./roundStripItems.js"
 
-/** One round of a loop: its number (from 1), its state and an optional word of the app's (a `forEach` round's item, "Gội đầu"; an `until` round's check, "chưa cọc"). */
+/** One round of a loop: its number (from 1), its state and an optional word of the app's (a `forEach` round's item, "Wash"; an `until` round's check, "not paid"). */
 export interface LoopRound {
     readonly index: number
     readonly state: MarkState
@@ -17,9 +17,9 @@ export interface LoopRound {
 export interface RoundStripWords {
     /** The strip's name for assistive technology ("Các vòng của Báo giá từng dịch vụ"). */
     readonly label: string
-    /** A round's name ("Vòng 3", "Lần 3"). */
+    /** A round's name ("Round 3", "Try 3"). */
     readonly round: (index: number) => string
-    /** A count of rounds in one state ("Xong 30", "Lỗi 1"). */
+    /** A count of rounds in one state ("Done 30", "Error 1"). */
     readonly count: (state: MarkState, n: number) => string
     /** The jump to the next failed round ("Tới vòng lỗi"); drawn only when a round failed. */
     readonly jumpToError?: string
@@ -37,7 +37,7 @@ export interface RoundStripProps {
     readonly onSelect: (index: number) => void
     readonly stateLabels: Readonly<Record<MarkState, string>>
     readonly words: RoundStripWords
-    /** A muted tail after the last round, the app's words: what an `until` may still run ("còn tối đa 2 lần"). */
+    /** A muted tail after the last round, the app's words: what an `until` may still run ("2 more at most"). */
     readonly tail?: string
 }
 
@@ -47,8 +47,8 @@ export type Item = { readonly kind: "round"; readonly round: LoopRound } | { rea
  * The rounds of a loop, the strip the app puts above the loop's body subgraph: one round 20 status tile per round (identity-mark (B)
  * at the item size: done, running, waiting, error, skipped, not run), numbered under it; the selected round outlined, a press selects a round
  * (`onSelect`). A long loop never draws every round: past `ROUND_STRIP_MAX` it shows the first three, "…", the current and the selected, "…", the last.
- * After the rounds, the counts by state ("Xong 30 · Lỗi 1") and, when a round failed, the jump to the next failed one; under them the selected round's
- * name and word as an inline status ("Vòng 3 · chưa cọc").
+ * After the rounds, the counts by state ("Done 30 · Error 1") and, when a round failed, the jump to the next failed one; under them the selected round's
+ * name and word as an inline status ("Round 3 · not paid").
  */
 export const RoundStrip = ({ rounds, current, selected, onSelect, stateLabels, words, tail }: RoundStripProps): ReactElement => {
     const items = roundStripItems(rounds, [current, selected])

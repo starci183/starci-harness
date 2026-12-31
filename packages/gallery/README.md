@@ -64,7 +64,8 @@ export default defineGallery({ title: "Shop", locale: "vi", timeZone: "Europe/Pa
 
 **What a frame answers.** `fe/gallery/shared/answers.json` (`{ "<operation or /path>": <answer> }`) lies under every shape; the record's `shared`, the shape's
 `mock` and then its `patch` lie over it. Nothing is taken from another record. An answer nobody gives is a warning on the shape; an event stream stays open and
-silent; no request leaves the frame. A path key is `/<path>` or `<METHOD> /<path>`, a regular expression over the whole path.
+silent; no request leaves the frame. `storage` (`{ "<key>": <value> }`) is what the browser remembers when the app starts; a frame reads no other's memory, and an
+action never reloads the page. A path key is `/<path>` or `<METHOD> /<path>`, a regular expression over the whole path.
 
 **What a shape holds.** A page is what the page itself draws; a layout is the window with a striped place for its page; a block is itself with a small margin; an
 overlay is itself alone.

@@ -38,14 +38,19 @@ export type ListOption = {
     readonly isDisabled?: boolean
 }
 
-/** One choice of a `Select`: a `ListOption` that may carry a logo. */
-export type SelectOption = ListOption & {
+/** One choice of a `Select`: a `ListOption` that may carry the mark of what it names, a logo of the Grammar or a drawing of the app's (a bank). */
+export type SelectOption = ListOption & ({
     /**
      * The logo of what the option names, by a core logo's name (`claude`) or another logo's constant (`redisLogo`): the plain mark before the label, in the list and in the trigger once chosen.
      * Decorative: the label says the name.
      */
     readonly logo?: LogoSource
-}
+    readonly icon?: never
+} | {
+    /** A mark the app draws, for what the Grammar has no logo of; same place, same size, as decorative. */
+    readonly icon: IconSource
+    readonly logo?: never
+})
 
 export type SelectProps = NoChildren & FieldControlProps & FieldSizeProps & {
     readonly options: ReadonlyArray<SelectOption>
@@ -96,7 +101,7 @@ export const ListOptions = ({ options }: { readonly options: ReadonlyArray<Selec
                 className="starci-core-list-option"
                 data-grammar-option="true"
             >
-                {option.logo === undefined ? null : <span className="starci-core-option-logo" aria-hidden="true"><BrandMark name={option.logo} /></span>}
+                {option.logo === undefined && option.icon === undefined ? null : <span className="starci-core-option-logo" aria-hidden="true">{option.icon === undefined ? <BrandMark name={option.logo as LogoSource} /> : <Icon source={option.icon} usage="control" />}</span>}
                 {option.description == null ? <HeroLabel>{option.label}</HeroLabel> : (
                     <div data-grammar-option-copy="true">
                         <HeroLabel>{option.label}</HeroLabel>

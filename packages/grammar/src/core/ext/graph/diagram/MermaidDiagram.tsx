@@ -571,7 +571,7 @@ const graphElements = (
         const data: StepEdgeData = {
             style,
             pill: edge.label,
-            dangerPort: false,
+            dangerPort: false, hasEnds: true,
             dimmed,
             route: route === undefined || drawn === undefined ? route : { ...route, points: drawn.points },
             joinStart: false,

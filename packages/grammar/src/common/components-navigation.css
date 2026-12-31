@@ -2834,6 +2834,13 @@
         margin: 0;
     }
 
+    /* A pressed entry: its title is the control and reaches over the whole entry, 8 past it at each side, short of the next one. */
+    .starci-core-timeline-press { min-width: 0; cursor: pointer; }
+    .starci-core-timeline-press::after { position: absolute; inset: calc(-1 * var(--grammar-inline-gap)) calc(-1 * var(--grammar-inline-gap)) var(--grammar-inline-gap); content: ""; }
+    .starci-core-timeline-item:last-child .starci-core-timeline-press::after { inset-block-end: calc(-1 * var(--grammar-inline-gap)); }
+    /* What a described entry holds of its own (a link, a button) stays over that reach. */
+    .starci-core-timeline-meta[data-grammar-timeline-stacked="true"] :is(a, button) { position: relative; z-index: 1; }
+
     /* A step not reached yet: the title in the muted ink at the regular weight. */
 
     /*
@@ -3939,6 +3946,18 @@
         font-weight: var(--grammar-type-label-item-weight) !important;
         line-height: var(--grammar-type-label-item-line) !important;
     }
+    .starci-core-timeline-press {
+        padding: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        color: inherit !important;
+        font: inherit !important;
+        text-align: start !important;
+        outline: none !important;
+    }
+    .starci-core-timeline-press::after { border-radius: var(--grammar-radius-item) !important; }
+    .starci-core-timeline-press:hover::after { background: color-mix(in oklab, var(--foreground) 5%, transparent) !important; }
+    .starci-core-timeline-press:focus-visible::after { outline: var(--grammar-ring-width) solid var(--focus) !important; }
     .starci-core-timeline-item:is([data-grammar-mark-state="waiting"], [data-grammar-mark-state="skipped"], [data-grammar-mark-state="notRun"]):not([data-grammar-timeline-plain="true"], [data-grammar-attention="true"]) .starci-core-timeline-title {
         color: var(--muted) !important;
         font-weight: var(--grammar-weight-regular) !important;

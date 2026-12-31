@@ -4,7 +4,6 @@ import { PortDot } from "./PortDot.js"
 import { BaseEdge, EdgeLabelRenderer, getSmoothStepPath, Position, type Edge, type EdgeProps } from "@xyflow/react"
 import { createElement as h, type ReactElement } from "react"
 import { Badge, Icon, type BadgeTone } from "../../../index.js"
-import { EdgeSlotContext } from "../../../edgeSlotContext.js"
 import { HeroArrowPath, HeroCheck } from "../../../leaf/Icon/heroicons.js"
 import type { StepEdgeData } from "../build.js"
 
@@ -40,8 +39,8 @@ const BACK_LEAVE = 16
 
 type Point = readonly [number, number]
 
-/** A path through the points with every corner rounded by `radius` (less when a run is short). */
-export const roundedPath = (given: readonly Point[], radius: number): string => {
+/** A path through the points with every corner rounded by `radius` (less when a run is short); the first corner is square after a run no longer than `trunk`, which other roads share. */
+export const roundedPath = (given: readonly Point[], radius: number, trunk = 0): string => {
     // A repeated point has no direction: it is dropped.
     const points = given.filter((point, index) => index === 0 || point[0] !== given[index - 1]?.[0] || point[1] !== given[index - 1]?.[1])
     const first = points[0]
@@ -55,7 +54,7 @@ export const roundedPath = (given: readonly Point[], radius: number): string => 
         if (before === undefined || corner === undefined || after === undefined) continue
         const into = Math.hypot(corner[0] - before[0], corner[1] - before[1])
         const out = Math.hypot(after[0] - corner[0], after[1] - corner[1])
-        const r = Math.min(radius, into / 2, out / 2)
+        const r = index === 1 && into <= trunk ? 0 : Math.min(radius, into / 2, out / 2)
         const from: Point = [corner[0] - ((corner[0] - before[0]) / into) * r, corner[1] - ((corner[1] - before[1]) / into) * r]
         const to: Point = [corner[0] + ((after[0] - corner[0]) / out) * r, corner[1] + ((after[1] - corner[1]) / out) * r]
         path += `L${String(from[0])} ${String(from[1])}Q${String(corner[0])} ${String(corner[1])} ${String(to[0])} ${String(to[1])}`
@@ -104,9 +103,9 @@ export const backRoute = (sx: number, sy: number, tx: number, ty: number, vertic
 }
 
 /**
- * The one edge of the graphs: an orthogonal line with rounded corners (a `back` edge runs round the outside of both its ends), a dot where it leaves
- * its source, the arrowhead at its target and, when it has words, a pill: in the box the layout placed beside the line, or, in a step graph
- * (`data.onLine`), a small bordered pill centred ON the line at the route point nearest that box. It has no wider invisible hit area: an edge is not pressed.
+ * The one edge of the graphs: an orthogonal line with rounded corners (a `back` edge runs round the outside of both its ends). A flow's is the line alone, from
+ * border to border, its words ON it at the route point nearest the box the layout kept for them. A schema's or a diagram's (`data.hasEnds`), read by the
+ * direction of its links, adds the dot it leaves by, the arrowhead at its target and its words as a pill. It has no wider invisible hit area: an edge is not pressed.
  */
 export const StepEdge = ({ id, source, target, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data }: EdgeProps<Edge<StepEdgeData>>): ReactElement => {
     const given = data?.route
@@ -125,10 +124,11 @@ export const StepEdge = ({ id, source, target, sourceX, sourceY, targetX, target
                     : [0, -1]
             : [Math.sign(end[0] - before[0]), Math.sign(end[1] - before[1])]
     const start = given?.points[0] ?? [sourceX, sourceY]
+    const hasEnds = data?.hasEnds === true
     const joinEnd = given !== undefined && data?.joinEnd === true
     // An edge that ends on a merge bar draws nothing at its end: the bar carries the one arrow into the target.
     const bareEnd = given !== undefined && data?.bareEnd === true
-    const shortened = given === undefined ? undefined : joinEnd || bareEnd ? given.points : [...given.points.slice(0, -1), [end[0] - dir[0] * ARROW_INSET, end[1] - dir[1] * ARROW_INSET] as const]
+    const shortened = given === undefined ? undefined : joinEnd || bareEnd || !hasEnds ? given.points : [...given.points.slice(0, -1), [end[0] - dir[0] * ARROW_INSET, end[1] - dir[1] * ARROW_INSET] as const]
     const [path, labelX, labelY] =
         given !== undefined && shortened !== undefined
             ? [roundedPath(shortened, CORNER), 0, 0]
@@ -137,8 +137,8 @@ export const StepEdge = ({ id, source, target, sourceX, sourceY, targetX, target
               : [roundedPath(back.points, CORNER), back.middle[0], back.middle[1]]
     const box = given?.label
     const pill = data?.pill
-    // A step graph's words sit ON the line: centred on the route point nearest the box ELK reserved, sized by their own words.
-    const onLine = data?.onLine === true && given !== undefined && box !== undefined
+    // A flow's words sit ON the line: centred on the route point nearest the box ELK reserved, sized by their own words.
+    const onLine = !hasEnds && given !== undefined && box !== undefined
     const centre = onLine ? nearestOnRoute(given.points, [box.x + box.width / 2, box.y + box.height / 2]) : undefined
     const place =
         centre !== undefined
@@ -150,29 +150,31 @@ export const StepEdge = ({ id, source, target, sourceX, sourceY, targetX, target
         "g",
         { "data-edge-source": source, "data-edge-target": target },
         h(BaseEdge, { path, interactionWidth: 0 }),
-        h(PortDot, { line: {}, dot: { className: "starci-graph-edge-dot", cx: start[0], cy: start[1], r: DOT } }),
+        !hasEnds ? null : h(PortDot, { line: {}, dot: { className: "starci-graph-edge-dot", cx: start[0], cy: start[1], r: DOT } }),
         // One arrowhead per target: an edge that ends on another edge's line draws a junction dot there instead.
-        bareEnd
+        bareEnd || !hasEnds
             ? null
             : joinEnd
             ? h("circle", { className: "starci-graph-edge-join", cx: end[0], cy: end[1], r: JOIN })
             : // The V's frame turns with the edge, so the stylesheet's step back (half the stroke) runs along it.
               h("g", { transform: `translate(${String(end[0])} ${String(end[1])}) rotate(${String((Math.atan2(dir[1], dir[0]) * 180) / Math.PI)})` }, h("path", { className: "starci-graph-edge-arrow", "data-head": data?.head, d: arrowPath(data?.head) })),
-        given !== undefined && data?.joinStart === true ? h("circle", { className: "starci-graph-edge-join", cx: start[0], cy: start[1], r: JOIN }) : null,
+        hasEnds && given !== undefined && data?.joinStart === true ? h("circle", { className: "starci-graph-edge-join", cx: start[0], cy: start[1], r: JOIN }) : null,
         pill === undefined
             ? null
             : h(
                   EdgeLabelRenderer,
                   null,
-                  // The words of an edge are the core's Badge; when sitting on a line, EdgeSlotContext lets Badge own its surface mask and border.
                   h(
                       "span",
-                      { className: "starci-graph-edge-pill", "data-on-line": onLine ? "true" : undefined, "data-style": data?.style, "data-edge": id, "data-dimmed": data?.dimmed === true ? "true" : undefined, style: place },
-                      h(
-                          EdgeSlotContext.Provider,
-                          { value: onLine },
-                          h(Badge, { tone: data?.pillTone ?? PILL_TONE[data?.style ?? "default"] ?? "neutral", ...(data?.mark === undefined ? {} : { startContent: h(Icon, { source: data.mark === "loop" ? HeroArrowPath : HeroCheck, usage: "text" }) }) }, pill),
-                      ),
+                      { className: "starci-graph-edge-pill", "data-on-line": hasEnds ? undefined : "true", "data-style": data?.style, "data-edge": id, "data-dimmed": data?.dimmed === true ? "true" : undefined, style: place },
+                      hasEnds
+                          ? h(Badge, { tone: data.pillTone ?? PILL_TONE[data.style] ?? "neutral" }, pill)
+                          : h(
+                                "span",
+                                { className: "starci-graph-edge-words starci-type-caption" },
+                                data?.mark === undefined ? null : h(Icon, { source: data.mark === "loop" ? HeroArrowPath : HeroCheck, usage: "text" }),
+                                pill,
+                            ),
                   ),
               ),
     )

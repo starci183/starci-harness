@@ -3,8 +3,7 @@
  * inside the insets (the zoom buttons' room), at 100% or less, never enlarged. Only a graph that would need less than the least zoom is shown at that zoom: at its start
  * while its focus (the running step, the heaviest bubble or the app's `focusId`) stands in view there, else centred on that focus, its start never further in than the inset.
  *
- * A phone screen is the exception (canvas.ts): words nobody can read say nothing, so it never opens under 85%, opens on the focus and is panned, and its zoom
- * buttons stand along the top; the fit button still shows the whole graph.
+ * A phone screen is the exception (canvas.ts): words nobody can read say nothing, so it never opens under 85%, opens on the focus and is panned; the fit button still shows the whole graph.
  */
 
 /** The least zoom the first view fits to (xyflow's own least zoom of the graphs). */
@@ -18,7 +17,7 @@ export interface ViewRect {
     readonly height: number
 }
 
-/** The room kept round the graph at the first view: on the left the zoom buttons. */
+/** The room kept round the graph at the first view: at the foot the zoom buttons. */
 export interface ViewInsets {
     readonly top: number
     readonly right: number

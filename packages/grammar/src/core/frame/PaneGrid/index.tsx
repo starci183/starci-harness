@@ -35,6 +35,7 @@ import {
     buildResponsivePaneGridModels,
     paneBreakpoints,
     parseAreas,
+    columnsToCss,
     trackToCss,
     type PaneBreakpoint,
     type PaneEdges,
@@ -369,7 +370,7 @@ const gridVars = (models: Models, hasTrigger: (breakpoint: PaneBreakpoint) => bo
     for (const breakpoint of paneBreakpoints) {
         const model = models[breakpoint]
         vars[`--starci-core-pane-grid-areas-${breakpoint}`] = model.areas.map((row) => `"${row}"`).join(" ")
-        vars[`--starci-core-pane-grid-columns-${breakpoint}`] = model.columns.map(trackToCss).join(" ")
+        vars[`--starci-core-pane-grid-columns-${breakpoint}`] = columnsToCss(model.columns)
         vars[`--starci-core-pane-grid-rows-${breakpoint}`] = model.rows.map(trackToCss).join(" ")
         vars[`--starci-core-pane-grid-triggers-${breakpoint}`] = hasTrigger(breakpoint) ? "flex" : "none"
     }
@@ -550,14 +551,12 @@ const useStackedMode = () => {
             // Stacked, the last row takes the height the page has left (never the first ones), and its panes say they stand at the grid's foot, so the bar under them knows their ground (`host`: the pane holds a grid of its own, whose foot panes say it).
             tracks.style.setProperty("--_pane-stacked-rows", `${"auto ".repeat(Math.max(0, rowCount - 1))}minmax(auto, 1fr)`)
             const footAreas = (areaRows.at(-1) ?? "").slice(1, -1).split(" ")
-            // A pane without a surface stands on the page ground, so its lists stand as a page's do, at every width; only in an arrangement that shows a pane with a surface, beside it or under it, are they bare.
-            const shownRows = areaRows.map((row) => new Set(row.slice(1, -1).split(" ")))
-            const surfaceAreas = new Set([...tracks.children].filter(showsSurface).map(areaOf))
+            // In a grid without a surface a pane stands on the page ground, so its lists stand as a page's do. Beside a surface they are bare, also at the widths that show the one pane without the other.
+            const shownAreas = new Set(areaRows.flatMap((row) => row.slice(1, -1).split(" ")))
+            const hasSurface = [...tracks.children].some(showsSurface)
             for (const pane of tracks.children) {
                 const area = areaOf(pane)
-                const ownRows = shownRows.filter((row) => row.has(area))
-                const isBesideSurface = shownRows.some((row) => [...row].some((other) => other !== area && surfaceAreas.has(other)))
-                if (ownRows.length > 0 && !isSurface(pane) && !isBesideSurface) pane.setAttribute("data-grammar-pane-ground", "page")
+                if (!hasSurface && shownAreas.has(area)) pane.setAttribute("data-grammar-pane-ground", "page")
                 else pane.removeAttribute("data-grammar-pane-ground")
                 if (footAreas.includes(area)) pane.setAttribute("data-grammar-pane-foot", pane.querySelector(".starci-core-pane-grid") === null ? "true" : "host")
                 else pane.removeAttribute("data-grammar-pane-foot")

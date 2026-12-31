@@ -8,7 +8,7 @@ import type { FlowNode, GraphEdge } from "./types.js"
  * pill unfolds that road.
  */
 export interface FlowCollapse {
-    /** The words of a pill that stands for `count` folded steps ("+N bước"). */
+    /** The words of a pill that stands for `count` folded steps ("+N steps"). */
     readonly label: (count: number) => string
     /** Fold only when the flow has more steps than this. Default 20. */
     readonly above?: number

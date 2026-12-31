@@ -49,6 +49,10 @@ export default (load, options = {}) => {
     return (props) => createElement(Suspense, { fallback: options.loading ? createElement(options.loading) : null }, createElement(Lazy, props))
 }
 `,
+    "server-only": `export {}
+`,
+    "client-only": `export {}
+`,
     "next/headers": `export const headers = async () => new Headers()
 export const cookies = async () => ({ get: () => undefined, getAll: () => [], has: () => false })
 `,
