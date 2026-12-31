@@ -16,6 +16,9 @@ Earlier release notes are in Git at `85624cbbe`.
 - Removed: `sides.be.receiptPorts` of `hfs.json` and the rule parameter `paramNames`; no rule read them. App follow-up: delete `receiptPorts` from `hfs.json`; a declaration that names it is refused as an unknown key.
 - Changed: the description of a finding in the Sonar report is its English title. App follow-up: none.
 - Fixed: `image-verify.yml` of an app with images is rendered without a doubled blank line, so it passes the app's own format check. App follow-up: `starci app sync`.
+- Changed: the gate `oxlint` holds 29 rules, the same for both sides; `react/rules-of-hooks` judges the front end alone. A component handed over as a prop and a `switch` with a `default` pass. App follow-up: none.
+- Removed from the gate `oxlint`: what the compiler already refuses (`no-unused-vars`), taste, and what refused right code: `require-await`, `no-await-in-loop`, `no-empty-function`, `no-unnecessary-type-parameters` and `jest/expect-expect`.
+- Changed: `explicit-export-surface` is said once for each declaration. Removed: `runtime/scripts/hfs/function-budget.mjs`.
 
 ## 6.19.0 - 2027-01-01
 
