@@ -9,7 +9,6 @@
 - Which level does a heading take? `contexts/ui/structure/type/heading-level.yaml`
 - Which size does text take in a table cell or a list row? `contexts/ui/structure/type/in-list.yaml`
 - May one type role have two sizes? `contexts/ui/structure/type/one-size.yaml`
-- Which type role does each rank of information take? `contexts/ui/structure/type/rank.yaml`
 - May words on one line differ in size? `contexts/ui/structure/type/same-line.yaml`
 - Which files of an app count as its public site? `contexts/ui/structure/type/site-file.yaml`
 - Which tone does a line of text take? `contexts/ui/structure/type/tone.yaml`

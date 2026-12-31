@@ -9,7 +9,6 @@ Holds how to create what a task leaves to you: whether a choice is created or ma
 - How do I think up a rule of the business that the owner leaves to me? `contexts/creative/business.yaml`
 - How do I choose the way a thing is built in code? `contexts/creative/code-approach.yaml`
 - Is this choice created, or made up? `contexts/creative/made-up.yaml`
-- How do I choose a component when the row of a choice does not fit? `contexts/creative/other-component.yaml`
-- How do I design the layout of a page? `contexts/creative/page-layout.yaml`
+- How do I make a page beautiful and its own? `contexts/creative/page.yaml`
 - How do I think up a picture? `contexts/creative/picture.yaml`
 - How do I write words a reader meets? `contexts/creative/wording.yaml`

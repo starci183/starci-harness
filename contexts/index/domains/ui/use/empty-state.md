@@ -13,7 +13,6 @@
 - How does a first visit show its steps? `contexts/ui/use/empty-state/first-run.yaml`
 - Does an empty state have a frame? `contexts/ui/use/empty-state/frame.yaml`
 - What does a notice of nothing do for the reader? `contexts/ui/use/empty-state/job.yaml`
-- How many kinds of empty does one page show? `contexts/ui/use/empty-state/one-reason.yaml`
 - How does the app know why a read failed? `contexts/ui/use/empty-state/reason.yaml`
 - How are the 404, the 500 and the last failure of an app drawn? `contexts/ui/use/empty-state/system-pages.yaml`
 - How does a failed read give a way back? `contexts/ui/use/empty-state/way-back.yaml`

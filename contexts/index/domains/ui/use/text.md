@@ -6,5 +6,4 @@
 - What is a `Text`? `contexts/ui/use/text/job.yaml`
 - Which `variant` does a `Link` take? `contexts/ui/use/text/link.yaml`
 - What size and tone does a `Text` take? `contexts/ui/use/text/size-and-tone.yaml`
-- What names a group above a card inside a section? `contexts/ui/use/text/sublabel.yaml`
 - What may stand inside a `Text`? `contexts/ui/use/text/text.choose.content.yaml`

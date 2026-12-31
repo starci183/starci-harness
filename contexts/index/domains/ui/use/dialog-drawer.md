@@ -6,7 +6,6 @@
 - Which buttons has an `AlertDialog`? `contexts/ui/use/dialog-drawer/confirm.yaml`
 - Which size does a `Popover` take? `contexts/ui/use/dialog-drawer/dialog-drawer.choose.popover.yaml`
 - How does the body of a `Drawer` run to its edges? `contexts/ui/use/dialog-drawer/edge-to-edge.yaml`
-- How many fields may an overlay hold? `contexts/ui/use/dialog-drawer/fields.yaml`
 - What stands in the footer of an overlay? `contexts/ui/use/dialog-drawer/footer.yaml`
 - What is the view while an overlay is open? `contexts/ui/use/dialog-drawer/job.yaml`
 - Which layer is on top when one opens over another? `contexts/ui/use/dialog-drawer/layer-on-layer.yaml`

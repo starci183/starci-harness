@@ -6,14 +6,17 @@ Type: law, it binds, and goes into `strict` of a plan.
 
 Holds how each component looks and behaves, colours and sizes, and what each family of the Grammar does. Not here: which component a screen needs (ui).
 
+- [core](grammar/core.md) (law): the core family
 - [core/look](grammar/core/look.md) (law): how one thing looks in the family; every family has the same files
 - [core/look/material](grammar/core/look/material.md) (law): what everything in the family is made of: ground, edge, corner, type, motion
 - [core/pick](grammar/core/pick.md) (law): its answers to the choices of ui/pick, and the choices only it has
 - [core/why](grammar/core/why.md) (law): why the family looks as it does: material, departures, what exists only here
+- [core/kit](grammar/core/kit.md) (model): a blank window in the paint of the family, for a drawing that is thrown away
 - [core/models](grammar/core/models.md) (model): the model pages to begin from, each a whole page with its picture and its code
-- [core/creative](grammar/core/creative.md) (creative): how a page of a Core app is made where the laws leave it free
+- [core/taste](grammar/core/taste.md) (model): pictures the owner said yes or no to, in their words; at most twelve, a new one replaces the one that said the same
 - [law](grammar/law.md): one measured law, with the measurement a DNA gate performs on a render
 - [law/stage](grammar/law/stage.md): demo stages, players, step sequences and drawn graphs
+- [offset-pop](grammar/offset-pop.md) (law): the offset-pop family
 - [offset-pop/look](grammar/offset-pop/look.md) (law): how one thing looks in the family; every family has the same files
 - [offset-pop/look/material](grammar/offset-pop/look/material.md) (law): what everything in the family is made of: ground, edge, corner, type, motion
 - [offset-pop/part](grammar/offset-pop/part.md) (law): how one part only this family has is drawn and used
@@ -45,7 +48,6 @@ Holds how each component looks and behaves, colours and sizes, and what each fam
 - [rule/recognise](grammar/rule/recognise.md): avatars, logos, illustrations
 - [rule/root](grammar/rule/root.md): roots, mode, overlays, toasts
 - [rule/scan](grammar/rule/scan.md): cards, rows, tables
-- [rule/shape](grammar/rule/shape.md): whole kinds of screen
 - [rule/size](grammar/rule/size.md): avatar, list box, icon tile
 - [rule/space](grammar/rule/space.md): gaps, insets, dividers
 - [rule/state](grammar/rule/state.md): badges, notices, empty, failed, steps

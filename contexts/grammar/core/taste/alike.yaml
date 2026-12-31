@@ -1,0 +1,6 @@
+ask: What did the owner say of this picture?
+data:
+  picture: alike.webp
+  verdict: "no"
+  words: before and after look the same
+  reason: a page redrawn by rule is the old page tidied

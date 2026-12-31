@@ -12,9 +12,7 @@
 - What does a picture need to lead somewhere? `contexts/ui/use/button/image-destination.yaml`
 - What does one button carry? `contexts/ui/use/button/job.yaml`
 - How does a button stand on a band that is not the page's ground? `contexts/ui/use/button/on-band.yaml`
-- What if a region has a second candidate for the primary? `contexts/ui/use/button/second-primary.yaml`
 - Which block sends a link to other services? `contexts/ui/use/button/share.yaml`
 - Which block signs a person in with an identity provider? `contexts/ui/use/button/sign-in-provider.yaml`
 - How do suggestions stand? `contexts/ui/use/button/suggestions.yaml`
 - What does the `tone` of a button say? `contexts/ui/use/button/tone.yaml`
-- How does a button wait or refuse? `contexts/ui/use/button/waiting.yaml`

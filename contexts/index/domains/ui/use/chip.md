@@ -8,8 +8,6 @@
 - What is a `Badge isDot` for? `contexts/ui/use/chip/dotted.yaml`
 - Which pill does a fact take? `contexts/ui/use/chip/job.yaml`
 - May an app put a dot before the words of a chip? `contexts/ui/use/chip/no-own-dot.yaml`
-- What does one chip say? `contexts/ui/use/chip/one-thing.yaml`
-- Which chip does the head of a page carry? `contexts/ui/use/chip/page-head.yaml`
 - Is a person who is halfway through something `running`? `contexts/ui/use/chip/running.yaml`
 - Which size does a pill take? `contexts/ui/use/chip/size.yaml`
 - What are the words of a status? `contexts/ui/use/chip/words.yaml`

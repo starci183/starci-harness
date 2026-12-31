@@ -1,0 +1,1 @@
+i0.woff2 and i1.woff2 are subsets of Inter, Copyright the Inter Project Authors (https://github.com/rsms/inter), under the SIL Open Font License 1.1.

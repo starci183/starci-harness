@@ -5,7 +5,6 @@
 - What does an app do while the Grammar lacks something? `contexts/grammar/rule/change/app.gap.yaml`
 - What does the app own and what does the Grammar own? `contexts/grammar/rule/change/app.owns.yaml`
 - What do I add when the Grammar cannot say something yet? `contexts/grammar/rule/change/component.choose.step.yaml`
-- Does a new component enter the Grammar? `contexts/grammar/rule/change/component.need.yaml`
 - How many components may carry one job? `contexts/grammar/rule/change/component.one-job.yaml`
 - What ships with a new component? `contexts/grammar/rule/change/component.parts.yaml`
 - In which order does a component take what it shows? `contexts/grammar/rule/change/component.sources.yaml`
@@ -16,7 +15,6 @@
 - Where is the look of a component written? `contexts/grammar/rule/change/look.home.yaml`
 - How many props may a component have? `contexts/grammar/rule/change/prop.budget.yaml`
 - Does a value become a prop, a context or nothing? `contexts/grammar/rule/change/prop.choose.source.yaml`
-- What does a prop say, a fact or a look? `contexts/grammar/rule/change/prop.fact.yaml`
 - How is a prop that names a look said as a fact? `contexts/grammar/rule/change/prop.look.yaml`
 - Where does a rule about the Grammar live? `contexts/grammar/rule/change/rule.choose.home.yaml`
 - Which tier does a component belong to? `contexts/grammar/rule/change/tier.choose.component.yaml`

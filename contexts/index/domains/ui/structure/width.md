@@ -12,7 +12,6 @@
 - How do the controls of a page stand on a phone? `contexts/ui/structure/width/phone-controls.yaml`
 - What happens to a header that is too wide for a phone? `contexts/ui/structure/width/phone-header.yaml`
 - How large is the area a finger or a pointer can press? `contexts/ui/structure/width/press-target.yaml`
-- What decides that a layout changes with the width? `contexts/ui/structure/width/query-owner.yaml`
 - What decides the width and the height of a region? `contexts/ui/structure/width/region-size.yaml`
 - Which size does a button or another control take? `contexts/ui/structure/width/scale.choose.step.yaml`
 - What does a reader see of a scroll area? `contexts/ui/structure/width/scrollbar.yaml`

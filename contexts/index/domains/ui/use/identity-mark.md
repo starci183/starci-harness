@@ -11,7 +11,6 @@
 - What is a mark beside a name for? `contexts/ui/use/identity-mark/job.yaml`
 - How is a logo asked for? `contexts/ui/use/identity-mark/logo-names.yaml`
 - What shows numbered stages the reader only reads? `contexts/ui/use/identity-mark/numbered-stages.yaml`
-- When does a product carry its logo? `contexts/ui/use/identity-mark/product-logo.yaml`
 - What keeps a person's avatar colour and picture stable? `contexts/ui/use/identity-mark/seed.yaml`
 - Which of the two status marks says a state? `contexts/ui/use/identity-mark/status-marks.yaml`
 - What does the tile that leads a row carry? `contexts/ui/use/identity-mark/status-tile.yaml`

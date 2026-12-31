@@ -4,10 +4,7 @@
 
 - What does a page that repairs a connection hold? `contexts/grammar/core/models/broken.yaml`
 - What does a page to choose and pay hold? `contexts/grammar/core/models/checkout.yaml`
-- What does a page that decides about one person hold? `contexts/grammar/core/models/detail.yaml`
 - What does a page with nothing on it yet hold? `contexts/grammar/core/models/empty.yaml`
-- What does a page show for what could not be read? `contexts/grammar/core/models/failed.yaml`
-- What does a page to fill in hold? `contexts/grammar/core/models/form.yaml`
 - What stands round every page of a Core app? `contexts/grammar/core/models/frame.yaml`
 - What does a page that works through many conversations hold? `contexts/grammar/core/models/inbox.yaml`
 - What does a landing page hold? `contexts/grammar/core/models/landing.yaml`
@@ -15,5 +12,4 @@
 - What does a page that finds one of many hold? `contexts/grammar/core/models/list.yaml`
 - What does a page show while it is still reading? `contexts/grammar/core/models/loading.yaml`
 - What does a page that opens the day hold? `contexts/grammar/core/models/overview.yaml`
-- What does a page of settings hold? `contexts/grammar/core/models/settings.yaml`
 - What does the sign-in page hold? `contexts/grammar/core/models/sign-in.yaml`

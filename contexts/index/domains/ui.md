@@ -6,6 +6,9 @@ Type: law, it binds, and goes into `strict` of a plan.
 
 Holds what a screen holds, how it is arranged, which component does which job, how a component is used, its words, its states, and how it is judged. Not here: how a component looks and behaves (grammar), how a front end is coded (code/fe), how a screen is recorded, shot and reviewed (media).
 
+- How do I pick between drawings I did not make? `contexts/ui/first-look.yaml`
+- What must hold on every screen, however it looks? `contexts/ui/lines.yaml`
+
 - [judge](ui/judge.md): how the picture of a screen is judged, and what counts as proof
 - [pick](ui/pick.md): which component does a job on a screen, by what the reader does there; the first row that is true answers
 - [state](ui/state.md): what a region shows while it loads, when it failed, when it is empty and after an action
@@ -20,8 +23,7 @@ Holds what a screen holds, how it is arranged, which component does which job, h
 - [structure/surface](ui/structure/surface.md): what stands bare and what in a surface, faces, lines and corners
 - [structure/type](ui/structure/type.md): which type role and tone a line of text takes, and how text wraps and is cut
 - [structure/width](ui/structure/width.md): how a page and its regions take width, overflow, and what changes on a phone
-- [think](ui/think.md): what to ask before a screen is drawn: its reader, their questions, the parts, and who decides what
-- [use/action-group](ui/use/action-group.md): several buttons together: a decision, peer commands, an approval
+- [think](ui/think.md): what a choice promises, how a record names it, and what to do when the Grammar lacks it
 - [use/ai-chat](ui/use/ai-chat.md): a chat with an assistant
 - [use/bottom-nav](ui/use/bottom-nav.md): the bar of daily places on a phone
 - [use/button](ui/use/button.md): buttons, links in text, sign-in providers and share targets

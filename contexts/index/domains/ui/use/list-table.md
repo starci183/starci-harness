@@ -18,7 +18,6 @@
 - What stands as the control at a list row's end? `contexts/ui/use/list-table/row-control.yaml`
 - Which prop of a row says each fact about it? `contexts/ui/use/list-table/row-facts.yaml`
 - How is a row that opens something pressed? `contexts/ui/use/list-table/row-opens.yaml`
-- How is a row title worded? `contexts/ui/use/list-table/row-title.yaml`
 - What may stand at the end of a section head? `contexts/ui/use/list-table/section-head.yaml`
 - What does each list shape ask of the app? `contexts/ui/use/list-table/shapes.yaml`
 - What does the app give a table for each behaviour? `contexts/ui/use/list-table/table-behaviour.yaml`
