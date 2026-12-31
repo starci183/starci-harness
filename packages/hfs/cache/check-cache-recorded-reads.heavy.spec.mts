@@ -61,7 +61,8 @@ test('what cannot be followed leaves the run without reads', async (t) => {
     ["import cp from 'node:child_process'; cp.spawnSync(process.execPath, ['--version'], { env: {} });", /^a node child without its reads/u],
     ["import { spawnSync } from 'node:child_process'; spawnSync('git', ['--version']);", /^git /u],
     ["import { Worker } from 'node:worker_threads'; new Worker('', { eval: true });", /^a worker thread/u],
-    ["import fs from 'node:fs'; fs.globSync('*.txt');", /^fs\.globSync/u],
+    ["import fs from 'node:fs'; fs.readdir('.', { recursive: true }, () => undefined);", /^a whole tree listed/u],
+    ["import fs from 'node:fs'; fs.opendir('.', { recursive: true }, (_, folder) => folder.close(() => undefined));", /^a whole tree listed/u],
     ["import net from 'node:net'; net.connect(1, '127.0.0.1').on('error', () => undefined);", /^the network/u],
   ] as const) assert.match(untraced((await readsOf(t, `${program}\n`)).reads), why, program);
   const outside = path.resolve('..', '..', 'AGENTS.md');
@@ -419,4 +420,83 @@ test('a kept entry that names a module the checker no longer has is a miss, not 
   const session = createFakeSession({ root, files }), kept = ['code\thfs\truntime/scripts/lib/gone.mjs'];
   assert.equal(keyOfMarks(session, 'base', kept), keyOfMarks(session, 'base', kept), 'the key stands still');
   assert.notEqual(keyOfMarks(session, 'base', kept), keyOfMarks(session, 'base', ['code\thfs\tcache/recorded-reads.mjs']));
+});
+
+/** Every way to walk a tree that the preload follows, as a program that does it for `tree`. */
+const WALKS = [
+  "fs.readdirSync('tree', { recursive: true });",
+  "await fs.promises.readdir('tree', { recursive: true });",
+  "fs.opendirSync('tree', { recursive: true }).closeSync();",
+  "await (await fs.promises.opendir('tree', { recursive: true })).close();",
+  "fs.globSync('tree/**/*.sql');",
+  "await new Promise((done) => fs.glob('tree/**/*.sql', done));",
+  "for await (const _ of fs.promises.glob('tree/**/*.sql'));",
+  "fs.globSync('tree/a/*/*.sql');",
+] as const;
+const TREE = { 'tree/top.sql': '1', 'tree/a/b/deep.sql': '2' };
+
+test('a recursive listing and each glob form list every folder they walk: a nested file that is new, deleted or renamed moves the key', async (t) => {
+  for (const walk of WALKS) {
+    const program = `import fs from 'node:fs'; ${walk}\n`;
+    for (const strict of [false, true]) {
+      const { reads, root } = await readsOf(t, program, TREE, { strict });
+      const marks = marksOf(reads);
+      assert.ok(marks.includes('names\ttree/a/b'), `${walk} ${marks.join(' ')}`);
+      assert.equal(marks.includes('new\ttree/a/b'), strict, walk);
+      if (!strict) assert.ok(!marks.some((mark) => mark.startsWith('new\t')), walk);
+      else assert.equal(spawnSync('git', ['init', '-q'], { cwd: root }).status, 0);
+      // without `new`, the names count tracked files and untracked sources: a .json stands for those
+      const added = strict ? 'tree/a/b/more.sql' : 'tree/a/b/more.json';
+      const key = (): string => keyOfMarks(createFakeSession({ root, files: { 'run.mjs': program, ...TREE } }), 'base', marks);
+      const before = key();
+      write(root, { [added]: '3' });
+      assert.notEqual(key(), before, `new: ${walk}`);
+      const withAdded = key();
+      fs.renameSync(path.join(root, added), path.join(root, added.replace('more', 'other')));
+      assert.notEqual(key(), withAdded, `renamed: ${walk}`);
+      if (!strict) continue;
+      fs.rmSync(path.join(root, added.replace('more', 'other')));
+      assert.equal(key(), before, walk);
+      fs.rmSync(path.join(root, 'tree/a/b/deep.sql'));
+      assert.notEqual(key(), before, `deleted: ${walk}`);
+    }
+  }
+});
+
+test('a strict listing of what is not a folder, or is gone since, still has a key', async (t) => {
+  const { reads, root } = await readsOf(t, "import fs from 'node:fs'; for (const at of ['gone', 'run.mjs']) try { fs.readdirSync(at); } catch { /* not a folder */ }\n", {}, { strict: true });
+  assert.equal(spawnSync('git', ['init', '-q'], { cwd: root }).status, 0);
+  assert.ok(marksOf(reads).includes('new\tgone'));
+  const key = (): string => keyOfMarks(createFakeSession({ root, files: {} }), 'base', marksOf(reads));
+  const before = key();
+  write(root, { 'gone/x.sql': '' });
+  assert.notEqual(key(), before);
+});
+
+test('a run that was not followed still says what was seen of it', async (t) => {
+  const { reads } = await readsOf(t, "import fs from 'node:fs'; import cp from 'node:child_process'; fs.readFileSync('in.txt'); cp.execSync('node --version');\n", { 'in.txt': '' });
+  assert.match(untraced(reads), /^a shell/u);
+  assert.ok('seen' in reads && reads.seen?.includes('file\tin.txt'), JSON.stringify(reads));
+  assert.ok(!('unstable' in reads));
+});
+
+test('a strict run that opened a connection is never kept', async (t) => {
+  const program = "import cp from 'node:child_process'; import net from 'node:net'; cp.execSync('node --version'); net.connect(1, '127.0.0.1').on('error', () => undefined);\n";
+  const strict = (await readsOf(t, program, {}, { strict: true })).reads;
+  assert.equal(untraced(strict), 'the network');
+  assert.ok('unstable' in strict);
+  assert.ok(!('unstable' in (await readsOf(t, program)).reads));
+});
+
+test('a glob node loaded before the preload stays unfollowed: no patch reaches its calls', async (t) => {
+  const root = mkdtemp(t, 'starci-reads-');
+  write(root, { 'run.mjs': "import fs from 'node:fs'; fs.globSync('*.txt');\n" });
+  const early = "import fs from 'node:fs'; fs.globSync('*.txt');";
+  await withRecording(async (recording) => {
+    const env = recording.env(process.env, path.join(root, 'run.mjs'));
+    env['NODE_OPTIONS'] = `--import=data:text/javascript,${encodeURIComponent(early)} ${env['NODE_OPTIONS'] ?? ''}`;
+    const ran = spawnSync(process.execPath, ['run.mjs'], { cwd: root, env, encoding: 'utf8' });
+    assert.equal(ran.status, 0, ran.stderr);
+    assert.match(untraced(recording.reads(createFakeSession({ root, files: {} }), {})), /^fs\.globSync/u);
+  });
 });
