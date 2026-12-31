@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { HeroDocumentText, HeroPlus } from '../../../core/leaf/Icon/heroicons.js';
 import { HeroPencilSquare, HeroRobot } from '../../heroicons.js';
-import { Avatar, AvatarGroup, Badge, Button, ChatFrame, Cluster, Divider, Icon, IconButton, IconTile, ListBox, MessageBubble, Page, Pane, PaneGrid, PaneHeader, PaneSection, Progress, SearchField, Section, Stack, Tabs, Text, Textarea, type ListBoxItem } from '../../../common/index.js';
+import { Alert, Avatar, AvatarGroup, Badge, Button, ChatFrame, Cluster, Divider, IconButton, IconTile, ListBox, MessageBubble, Page, Pane, PaneGrid, PaneHeader, PaneSection, Progress, SearchField, Section, Stack, Tabs, Text, Textarea, type ListBoxItem } from '../../../common/index.js';
 
 const noop = (): void => undefined;
 const care = { soft: 'var(--grammar-pink-soft)', ink: 'var(--grammar-pink-soft-foreground)' } as const;
@@ -42,7 +42,7 @@ export const OfficePage = ({ startsIn = 'room' }: { readonly startsIn?: 'room' |
             <Divider label="Hôm nay" />
             <MessageBubble author="Hà Phạm" avatar={<Avatar name="Hà Phạm" />} meta="08:58" body="Chị Thu Trang vừa hỏi gói chăm sóc da 10 buổi, chị ấy muốn có giá trong sáng nay." messageActions={actions} />
             <MessageBubble side="outgoing" measure="wide" meta="09:03 · Đã xem" body="@Sales soạn báo giá gói 10 buổi cho chị Trang, giữ giá đến hết 31/12 nhé." />
-            <MessageBubble author="Sales" avatar={<IconTile source={HeroRobot} tone="success" />} meta="09:06" body={<Stack gap="inline"><Text>Em soạn xong rồi: 8.640.000 đ, đã gồm 2 buổi tặng. Em chưa gửi, đang chờ duyệt.</Text><Button startContent={<Icon source={HeroDocumentText} usage="row" />} endContent={<Badge tone="warning">Chờ duyệt</Badge>} onPress={noop}>Báo giá chị Thu Trang</Button></Stack>} />
+            <MessageBubble author="Sales" avatar={<IconTile source={HeroRobot} tone="success" />} meta="09:06" body={<Stack gap="inline"><Text>Em soạn xong rồi: 8.640.000 đ, đã gồm 2 buổi tặng. Em chưa gửi, đang chờ duyệt.</Text><Alert kind="callout" leading={<IconTile source={HeroDocumentText} />} title="Báo giá chị Thu Trang" description="8.640.000 đ, còn 2 giờ" action={{ label: 'Xem', onAction: noop }} /></Stack>} />
           </ChatFrame>
         </Pane>
         <Pane area="tasks" content="full" label="Việc của phòng">
