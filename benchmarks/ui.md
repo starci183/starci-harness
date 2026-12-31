@@ -12,4 +12,6 @@
 | Keyboard, contrast, larger text | axe, a walk by keyboard |
 | Reads as one family with the pages beside it | the judge |
 
+The judge gets the four questions of `ui/screen`, the pictures shuffled, two judges a page in two orders. It also gives a figure: 5 is ordinary admin software, 8 is work one would show in a portfolio, 10 the best of its kind it knows. The figure only compares versions shown together; the owner's word outweighs it.
+
 **Fails at once**: something made up, or a function lost.

@@ -23,4 +23,11 @@ You compose it from the Grammar. How it is arranged, what is large and what beco
 4. A value the screen shows is computed, filtered or sorted in a `.ts` file, not in the component: then [code/fe](../code/fe.md) is yours too.
 5. A `shape.yaml` that stands for what you change is changed with it.
 6. `starci npm exec -- eslint <files>` and `-- tsc --noEmit -p apps/<app>` in `fe/`, `starci check shape-pick` in the root where shapes stand. Only what you touched; the gate does the rest.
-7. After the landing see each route and state it reaches: `starci test look --env <dev unit> --paths <route,...>`. The owner's word on what dev shows ends it.
+7. **A new or redrawn page is judged by fresh eyes, not yours.** Give an agent that knows nothing of the work only the pictures, before and after without saying which, at 1440 and 390, and ask:
+   - What does the eye land on first, and is it what the reader came for?
+   - Which one is better, and by how much?
+   - What does one of them lack that the other has?
+   - What is the one worst thing of the better one?
+
+   The first answer is wrong, or the new page does not win clearly: arrange it anew, at most twice. Small points it lists are advice; mend the true faults and leave the rest.
+8. After the landing see each route and state it reaches: `starci test look --env <dev unit> --paths <route,...>`. The owner's word on what dev shows ends it.
