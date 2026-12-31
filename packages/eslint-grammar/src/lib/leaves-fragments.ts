@@ -4,21 +4,11 @@
  * A law that judges the `<Fragment>` element, the stylesheet a region loads, or Grammar lookalikes inside a region publishes its rules as they are.
  */
 import type { Rule } from "eslint"
-import { fragmentContext } from "../shared/fragment.ts"
-
-/** The rules already wrapped: a rule is wrapped once, whichever law gathers it. */
-const wrapped = new WeakSet<Rule.RuleModule>()
-
-/** Whether a rule leaves the regions alone. */
-export const isLeavingFragments = (rule: Rule.RuleModule): boolean => wrapped.has(rule)
+import { exemptFragmentRules } from "../shared/fragment.ts"
+import type { Rule as CanonRule } from "../shared/rule.ts"
 
 /** The rules of a law, each changed in place so that the object the module defines and the one it publishes stay one object. */
 export const leavesFragments = <R extends Readonly<Record<string, Rule.RuleModule>>>(rules: R): R => {
-  for (const rule of Object.values(rules)) {
-    if (wrapped.has(rule)) continue
-    wrapped.add(rule)
-    const create = rule.create
-    rule.create = (context) => create.call(rule, fragmentContext(context))
-  }
+  exemptFragmentRules(rules as unknown as Readonly<Record<string, CanonRule<string, readonly unknown[]>>>)
   return rules
 }

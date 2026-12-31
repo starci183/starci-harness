@@ -7,18 +7,12 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import tsParser from "@typescript-eslint/parser"
 import { Linter } from "eslint"
-import { at, fixtureHfs, slotTester, typedTester } from "../../fixtures/typed/tester.ts"
+import { at, fixtureHfs, plainTester } from "../../fixtures/tester.ts"
 import { eslintPlugin } from "../lib/eslint-boundary.ts"
 import type { HfsView } from "../lib/hfs.ts"
-import {
-  componentLineBudget,
-  noAppRelativeClock,
-  noHandRolledPolling,
-  rules,
-  unitHookBudget,
-} from "./size-and-state-budget.ts"
+import { componentLineBudget, noAppRelativeClock, rules, unitHookBudget } from "./size-and-state-budget.ts"
 
-const tester = slotTester()
+const tester = plainTester()
 
 const BLOCK = at("apps/web/src/components/blocks/Feed/index.tsx")
 const DRAWING = at("apps/web/src/components/blocks/Feed/component.tsx")
@@ -165,41 +159,13 @@ test("packages/hfs/catalog/rule/fe/fe-size-and-state-budget.yaml: a unit holds a
   }))
 })
 
-test("contexts/code/fe.md: no hand-rolled polling loop", () => {
-  assert.doesNotThrow(() => typedTester().run("no-hand-rolled-polling", noHandRolledPolling, {
-    valid: [
-      { filename: BLOCK, code: "declare const useQueryFeedSwr: (o: object) => unknown\nconst E = () => { const d = useQueryFeedSwr({ refreshInterval: 5000 }); return d }" },
-      // a one-shot delay is not a loop
-      { filename: BLOCK, code: "import { useEffect } from \"react\"\ndeclare const setOpen: (v: boolean) => void\nconst E = () => { useEffect(() => { const t = setTimeout(() => setOpen(false), 300); return () => clearTimeout(t) }, []) }" },
-      // a shared clock ticking the time for labels reads no data (apps/app/src/hooks/time/useNow.ts)
-      {
-        filename: at("apps/web/src/hooks/time/useNow.ts"),
-        code: "import { useSyncExternalStore } from \"react\"\nconst listeners = new Set<() => void>()\nlet instant: number | null = null\nlet timer: ReturnType<typeof setInterval> | undefined\nconst tick = () => {\n  instant = Date.now()\n  for (const listener of listeners) listener()\n}\nconst subscribe = (listener: () => void): (() => void) => {\n  listeners.add(listener)\n  if (timer === undefined) timer = setInterval(tick, 60_000)\n  return () => { listeners.delete(listener); if (listeners.size === 0 && timer !== undefined) { clearInterval(timer); timer = undefined } }\n}\nexport const useNow = (): number | null => useSyncExternalStore(subscribe, () => instant ?? Date.now())",
-      },
-      // a countdown that only sets state
-      { filename: HOOK, code: "import { useEffect, useState } from \"react\"\nexport const useCountdown = () => { const [n, setN] = useState(10); useEffect(() => { const t = setInterval(() => setN((v) => v - 1), 1000); return () => clearInterval(t) }, []); return n }" },
-      // a self-scheduling animation step that reads no data
-      { filename: HOOK, code: "declare const step: () => void\nfunction frame() { setTimeout(() => { step(); frame() }, 16) }" },
-    ],
-    invalid: [
-      // the callback fetches, directly or through a same-file function
-      { filename: BLOCK, code: "import { useEffect } from \"react\"\nconst load = async () => { await fetch(\"/feed\") }\nconst E = () => { useEffect(() => { const t = setInterval(load, 5000); return () => clearInterval(t) }, []) }", errors: [{ messageId: "interval" }] },
-      { filename: BLOCK, code: "declare const load: () => Promise<void>\nconst t = window.setInterval(() => { void load() }, 5000)", errors: [{ messageId: "interval" }] },
-      // SWR's mutate is a revalidation: a timer that calls it is a second refresh mechanism
-      { filename: HOOK, code: "import useSWR from \"swr\"\nexport const useFeed = () => { const { mutate } = useSWR(\"/feed\"); setInterval(() => { void mutate() }, 4000) }", errors: [{ messageId: "interval" }] },
-      { filename: HOOK, code: "declare const load: () => Promise<void>\nfunction poll() { setTimeout(() => { void load(); poll() }, 3000) }", errors: [{ messageId: "timeout" }] },
-      { filename: HOOK, code: "const poll = async () => { await fetch(\"/x\"); setTimeout(function () { poll() }, 3000) }", errors: [{ messageId: "timeout" }] },
-    ],
-  }))
-})
-
 test("live time and countdowns use the Grammar clock while non-clock timers remain available", () => {
   const FEATURE = at("apps/web/src/features/pages/home/component.tsx")
   const LEAF = at("apps/web/src/components/leaves/UpdatedAt/index.tsx")
   const HOOK = at("apps/web/src/hooks/time/useNow.ts")
   const MODULE = at("apps/web/src/modules/time/index.ts")
   const clock = [{ messageId: "clock" }]
-  assert.doesNotThrow(() => slotTester().run("no-app-relative-clock", noAppRelativeClock, {
+  assert.doesNotThrow(() => plainTester().run("no-app-relative-clock", noAppRelativeClock, {
     valid: [
       { filename: FEATURE, code: 'import { RelativeTime } from "@starci/grammar/common"; export const A = () => <RelativeTime dateTime="2026-10-25T13:00:00Z" locale="en" mode="countdown" format="digital" template="Offer ends in {time}" expiredLabel="Offer expired" fallback="Loading" />' },
       { filename: FEATURE, code: 'import { DropdownMenu, RelativeTime, WorkspaceShell } from "@starci/grammar/core"; const entries = [{ id: "workspace", label: "Workspace", mark: <Logo /> }]; export const A = () => <WorkspaceShell navigation={<Nav />} navigationLabel="Navigation" primaryLabel="Workspace" navigationDrawer={{ defaultOpen: false, title: "Navigation", openLabel: "Open navigation", closeLabel: "Close navigation", source: MenuGlyph, content: <Nav /> }} primary={<><DropdownMenu entries={entries} trigger={<Trigger />} /><RelativeTime dateTime="2026-10-25T12:00:00Z" locale="en" mode="relative" /><RelativeTime dateTime="2026-10-25T13:00:00Z" locale="en" mode="countdown" fallback="Pending" size="sm" tone="muted" /></>} />' },

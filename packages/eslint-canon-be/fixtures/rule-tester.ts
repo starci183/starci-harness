@@ -4,7 +4,7 @@
  * the one place a spec builds an untyped-parser RuleTester, so the casts below state that contract once.
  */
 import { RuleTester, type Linter } from "eslint"
-import type { CanonRule, CanonRuleTester } from "./typed/tester.ts"
+import type { CanonRule, CanonRuleTester } from "./tester.ts"
 
 /** A RuleTester over `config` (languageOptions, settings), as `new RuleTester(config)` builds it. */
 export const canonRuleTester = (config?: Linter.Config): CanonRuleTester => new RuleTester(config) as unknown as CanonRuleTester

@@ -12,7 +12,7 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { Linter } from "eslint"
 import { starciFePackagesConfig, recommended } from "./index.ts"
-import { PACKAGE_IGNORED, PACKAGE_SOURCE_FILES, PACKAGE_SPEC_FILES, TEST_SCOPE_BLOCK } from "./lib/config.ts"
+import { PACKAGE_IGNORED, PACKAGE_SOURCE_FILES } from "./lib/config.ts"
 import { packagesHfsFromDeclaration } from "./lib/hfs.ts"
 
 const TSCONFIG = JSON.stringify({
@@ -63,13 +63,12 @@ test("the config knows no folder of a package: undeclared, it holds every .tsx f
     const config = starciFePackagesConfig({ hfs: app.hfs })
     assert.deepEqual(config[0], { ignores: [...PACKAGE_IGNORED] })
     const scoped = config.slice(1)
-    assert.ok(scoped.length >= 2, "the rule block and the Sonar way block")
-    for (const block of scoped) assert.deepEqual(block.files, [...(block.name === TEST_SCOPE_BLOCK ? PACKAGE_SPEC_FILES : PACKAGE_SOURCE_FILES)])
+    assert.equal(scoped.length, 1, "the rule block")
+    for (const block of scoped) assert.deepEqual(block.files, [...PACKAGE_SOURCE_FILES])
     assert.deepEqual(PACKAGE_SOURCE_FILES, ["packages/*/src/**/*.tsx"])
     const rules = scoped.find((block) => block.rules !== undefined && "starci-fe/explicit-export-surface" in block.rules)?.rules ?? {}
     assert.equal(rules["starci-fe/explicit-export-surface"], "error")
-    assert.equal("starci-fe/duplicate-code" in rules, false, "the project-graph rules judge the side folders, not the packages")
-    assert.ok(Object.keys(recommended).filter((name) => name in rules).length > 100, "the rest of the canon is on")
+    assert.deepEqual(Object.keys(recommended).filter((name) => !(name in rules)), [], "the rest of the canon is on")
   } finally { app.cleanup() }
 })
 
@@ -123,24 +122,6 @@ test("a package view is the fe profile over the paths of the app root and carrie
     assert.equal(app.hfs.tierOf("packages/ui-kit/src/face/page.ts"), "package")
     assert.equal(app.hfs.tierOf("fe/apps/web/src/app/page.tsx"), null)
   } finally { app.cleanup() }
-})
-
-test("a package's views declare the one result union its manifest names (starci.outcome); an ad-hoc union beside it is refused (`fe-http-status-collapse`)", () => {
-  const union = (name: string) => `/** A result. */\nexport type ${name} = { readonly ok: true; readonly value: string } | { readonly ok: false; readonly reason: string }\n`
-  const declared = `${union("AgentResult")}${union("StepResult")}`
-  const elsewhere = union("AgentResult")
-  const app = appWith({ "src/views/outcome.ts": declared, "src/views/view.ts": elsewhere }, { outcome: { name: "AgentResult", file: "src/views/outcome.ts" } })
-  const bare = appWith({ "src/views/outcome.ts": elsewhere })
-  try {
-    const unions = (root: string, hfs: ReturnType<typeof packagesHfsFromDeclaration>, file: string, text: string) =>
-      lint(root, hfs, file, text).filter((message) => message.ruleId === "starci-fe/one-outcome-union").map((message) => message.message.split("`")[1])
-    assert.deepEqual(unions(app.root, app.hfs, "packages/sdk/src/views/outcome.ts", declared), ["StepResult"], "the declared name in the declared file passes, a second union there does not")
-    assert.deepEqual(unions(app.root, app.hfs, "packages/sdk/src/views/view.ts", elsewhere), ["AgentResult"], "the declared name in another file is a second union")
-    assert.deepEqual(unions(bare.root, bare.hfs, "packages/sdk/src/views/outcome.ts", elsewhere), ["AgentResult"], "without a declaration a package has no outcome home")
-  } finally {
-    app.cleanup()
-    bare.cleanup()
-  }
 })
 
 test("a .tsx file of a package outside every declared front-end slot (src/panels/) is linted by the front-end rules, a plain .ts file there is not", () => {

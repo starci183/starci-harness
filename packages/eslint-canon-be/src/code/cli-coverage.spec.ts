@@ -10,13 +10,13 @@ import test from 'node:test';
 import { cliBootstrap } from './cli.ts';
 import { hfsFromDeclaration } from '../lib/hfs.ts';
 import { appDeclaration } from '../../fixtures/app.ts';
-import { at, BE_DECLARATION, ruleTester, TYPED_ROOT } from '../../fixtures/typed/tester.ts';
+import { at, BE_DECLARATION, ruleTester, PLAIN_ROOT } from '../../fixtures/tester.ts';
 
 const BOOT = 'import { CommandFactory } from "nest-commander"; import { AppModule } from "./app.module"; void CommandFactory.run(AppModule);';
 
 const declaration = { ...appDeclaration('be', { ...BE_DECLARATION, apps: [...(BE_DECLARATION.apps ?? []), { name: 'relay-cli', kind: 'client-cli', package: '@acme/relay', bin: 'relay' }] }) };
-  const hfs = hfsFromDeclaration(declaration, TYPED_ROOT);
-  const tester = ruleTester({ root: TYPED_ROOT, hfs });
+  const hfs = hfsFromDeclaration(declaration, PLAIN_ROOT);
+  const tester = ruleTester({ hfs });
 
   test(`valid CLI bootstrap passes and missing bootstrap or a server is invalid`, () => {
       tester.run('cli-bootstrap', cliBootstrap, {

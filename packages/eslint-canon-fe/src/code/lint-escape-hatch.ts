@@ -4,7 +4,7 @@
  * NO LOCAL EXCEPTION, OF ANY SPELLING. A rule that a comment can switch off is a convention, and a
  * codebase learns which conventions are real by which ones it can suppress. The spellings this law
  * refuses are the ones an author actually reaches for, and the three patterns below own them:
- * ESLINT_DIRECTIVE (an ESLint switch or inline rule configuration), TS_DIRECTIVE (a TypeScript
+ * ESLINT_DIRECTIVE (an ESLint or oxlint switch, or inline rule configuration), TS_DIRECTIVE (a TypeScript
  * suppression) and TOOL_DIRECTIVE (Sonar's own switches, a line taken out of the coverage the gate
  * reads, a region taken out of the formatter, a stylelint switch that reached a TS file).
  *
@@ -30,7 +30,7 @@ const isGoverned = (context: AnyContext): boolean => isProductSource(context)
  * was to stop writing the explanation, which is the opposite of what this law wants. Under-catching
  * is not the trade: a directive ESLint would obey always sits at the start.
  */
-const ESLINT_DIRECTIVE = /^\s*eslint-(?:disable(?:-next-line|-line)?|enable|env)\b|^\s*eslint\s+[@\w/-]+\s*:/
+const ESLINT_DIRECTIVE = /^\s*(?:eslint|oxlint)-(?:disable(?:-next-line|-line)?|enable|env)\b|^\s*eslint\s+[@\w/-]+\s*:/
 
 /** A TypeScript directive that turns the compiler's check off for the next line or the file. */
 const TS_DIRECTIVE = /^\s*(?:\/\s*)?@ts-(?:ignore|expect-error|nocheck)\b/

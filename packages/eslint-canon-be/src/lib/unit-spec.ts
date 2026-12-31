@@ -112,32 +112,3 @@ export const unitRoleOfSpec = (hfs: HfsView, filename: string): SpecRole | null 
     return split === undefined ? null : { ...split, split: true }
 }
 
-/** Whether a file is the spec of a value role (`ruleParams.be.valueRoles`: a zod schema): its subject is a declared value, so the spec parses it and builds no testing module. */
-export const isValueRoleSpec = (hfs: HfsView, filename: string): boolean => {
-    const role = unitRoleOfSpec(hfs, filename)?.role
-    return role !== undefined && (hfs.ruleParams.valueRoles ?? []).includes(role)
-}
-
-/**
- * The unit-tested role whose subject a file is (`<name>.<role>.ts`, in the role's slot, outside the test tree), or null.
- *
- * @param {object} hfs - The HFS view.
- * @param {string} filename - The linted file.
- * @returns {object | null} The role entry.
- */
-export const unitRoleOfSubject = (hfs: HfsView, filename: string): HfsUnitRole | null => {
-    const name = baseOf(filename)
-    const slot = hfs.slotOf(filename)
-    if (!slot || slot.startsWith("be.tests.")) return null
-    return unitRoles(hfs).find((role) => name.endsWith(`.${role.role}.ts`) && !name.endsWith(`.${role.spec}.ts`) && inRoleSlot(hfs, role, filename)) ?? null
-}
-
-/** The slots of the feature kinds whose door carries its own unit spec beside it. */
-const DOOR_SPEC_SLOTS = new Set(["be.feature.webhooks.http", "be.feature.realtime.graphql", "be.feature.realtime.websocket", "be.feature.realtime.sse"])
-
-/** The door a `<name>.<role>.spec.ts` of a feature kind tests, or null: `payment.webhook.spec.ts` gives `payment.webhook.ts`. */
-export const doorOfSpec = (hfs: HfsView, filename: string): string | null => {
-    if (!isUnitSpecFile(hfs, filename) || !DOOR_SPEC_SLOTS.has(hfs.slotOf(filename) ?? "")) return null
-    const match = /^(.+.(?:webhook|gateway|subscription|controller)).spec.ts$/.exec(baseOf(filename))
-    return match ? `${match[1]}.ts` : null
-}

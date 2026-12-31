@@ -14,7 +14,7 @@
 
 import type { TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "../lib/rule.ts"
-import { classOf, isComponentFile } from "../lib/scope.ts"
+import { isComponentFile } from "../lib/scope.ts"
 import { exemptFragmentRules } from "../lib/fragment.ts"
 
 /** Product component source these rules govern: a component owner's file, and not a spec (a placeholder in a test fixture is a fixture, not a second tree). */
@@ -37,30 +37,6 @@ const jsxElementName = (opening: TSESTree.JSXOpeningElement | null | undefined):
   }
   return null
 }
-
-/** No component exists whose job is to mirror another component's shape. */
-export const noRestingTwinComponent = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "No component whose whole job is to mirror another one's shape." },
-    schema: [],
-    messages: {
-      twin:
-        "`{{name}}` is a hand-mirrored twin: a second description of a shape that already has one. It cannot be kept in step - it can only be noticed after it has already drifted, and a resting shape has no assertion to fail, so nothing will report the drift. Give the component it mirrors a resting state and let it rest as ITSELF.",
-    },
-  },
-  create(context) {
-    if (!isGoverned(context)) return {}
-    const owner = classOf(context)
-    const twin = owner.bindings?.name ?? ""
-    if (owner.role !== "entry" || !TWIN_NAME.test(twin)) return {}
-    return {
-      Program(node) {
-        context.report({ node, messageId: "twin", data: { name: twin } })
-      },
-    }
-  },
-})
 
 // -- the loading shape, handed in from outside --------------------------------------------------------------
 
@@ -142,7 +118,6 @@ export const noRestingBranchAtCallSite = defineRule({
 
 /** The rules this law contributes to the plugin. */
 export const rules = exemptFragmentRules({
-  "no-resting-twin-component": noRestingTwinComponent,
   "no-placeholder-prop": noPlaceholderProp,
   "no-resting-branch-at-call-site": noRestingBranchAtCallSite,
 } satisfies Rules)

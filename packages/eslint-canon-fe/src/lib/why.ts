@@ -19,36 +19,6 @@
 
 /** @type {Record<string, Why>} */
 export const why = {
-  "no-grammar-internal-selector": {
-    code: "FE_GRAMMAR_LAYOUT_ONLY",
-    en: "`<file>` targets a Grammar internal class from application styles.",
-    fix: "Use the Grammar public props and slots; keep internal selectors inside Grammar.",
-  },
-  "no-spacing-utility": {
-    code: "FE_SPACING_UTILITY",
-    en: "`<file>` writes a padding, margin, gap or space utility (`<what>`): a distance the Grammar owns.",
-    fix: "Name the relation instead: a Stack or Cluster gap role, a Grid kind, or the inset of the Grammar box that holds the content.",
-  },
-  "control-height": {
-    code: "FE_CONTROL_HEIGHT",
-    en: "`<file>` picks a larger control size or mixes control sizes in one row.",
-    fix: "Omit size so Grammar draws the one control height, 40 on a desk and 44 on a phone; use lg only for a landing hero call to action.",
-  },
-  "no-grammar-shim": {
-    code: "FE_GRAMMAR_SHIM",
-    en: "`<file>` re-exports a Grammar component under the app's own name.",
-    fix: "Delete the shim and import the component from the Grammar where it is rendered; report the Grammar defect the shim worked around (the op files blocked) so the Grammar fixes it.",
-  },
-  "no-swr-default-array": {
-    code: "FE_SWR_DEFAULT_ARRAY",
-    en: "`<file>` folds a read to an empty array and never returns whether that read is loading.",
-    fix: "Return the read's isLoading and error with the list, so the view draws a skeleton while loading and an error when it fails, never an empty state.",
-  },
-  "no-foreign-slot-status": {
-    code: "FE_FOREIGN_SLOT_STATUS",
-    en: "`<file>` builds a slot from another slot's loading or error.",
-    fix: "Build the slot from every read it draws with the one slotOfReads helper, so a key change reloads only the region keyed by it.",
-  },
   "no-validating-as-loading": {
     code: "FE_VALIDATING_AS_LOADING",
     en: "`<file>` lets a background refresh (isValidating) drive a loading flag or a status.",
@@ -59,130 +29,35 @@ export const why = {
     en: "`<file>` holds a placeholder object that is the ready data with its lists emptied.",
     fix: "Delete the placeholder; pass a loading flag and let the Grammar component derive the skeleton from the structure it draws.",
   },
-  "no-hand-skeleton": {
-    code: "FE_HAND_SKELETON",
-    en: "`<file>` draws a skeleton by hand.",
-    fix: "Pass isLoading to the Grammar component and let it draw its loading structure; the block hands it the same-shape placeholder (contexts/code/fe.md).",
-  },
-  "no-placeholder-as-data": {
-    code: "FE_PLACEHOLDER_AS_DATA",
-    en: "`<file>` prints a placeholder as if it were data while its region loads.",
-    fix: "Pass the region's isLoading to that Text or Heading, or give the value to a component that hides it (DescriptionList, a list row, a figure).",
-  },
   "renderer-presentation-only": {
     code: "FE_RENDERER_LOGIC",
     en: "`<file>` is a client renderer of a root package that holds `<what>`.",
     fix: "Move the data computation, aggregation, date math, domain comparison or mutation into a measured .ts module (rules/ or a hook beside it) that the renderer calls; the renderer maps, chooses what to show and formats, and runs only declared actions.",
-  },
-  "directive-first": {
-    code: "FE_DIRECTIVE_FIRST",
-    en: "`<file>` has a `<what>` directive below another statement.",
-    fix: "Put the directive on the first line of the module, above every import; Next.js reads it only there.",
-  },
-  "imports-first": {
-    code: "HFS_IMPORTS_FIRST",
-    en: "`<file>` has an import below `<what>`.",
-    fix: "Move every import above the first other statement of the module; the lint fix moves the imports up and leaves the code where it is.",
   },
   "explicit-export-surface": {
     code: "HFS_EXPLICIT_EXPORT_SURFACE",
     en: "`<file>` exports `<what>` with a type left to inference.",
     fix: "Write the type where it is exported: the return type after the parameter list, the type of the exported variable, or the type of the parameter.",
   },
-  "single-commit-per-render": {
-    code: "FE_SINGLE_COMMIT_PER_RENDER",
-    en: "`<file>` renders more than one variant=\"primary\" Button in the same active view.",
-    fix: "Keep the main action of each view primary. A modal trigger counts in the view that opens it.",
-  },
-  "no-commit-in-collection-item": {
-    code: "FE_NO_COMMIT_IN_COLLECTION_ITEM",
-    en: "`<file>` repeats a variant=\"primary\" Button inside a collection item render.",
-    fix: "An item's command is border (the default); keep the enclosing view's one primary unique. One lead item of a .map may hold it when its guard picks one item: the item's key or the callback index equal to a value chosen outside the items (`path.number === lead`, `index === 1`), never a flag every item may carry.",
-  },
-  "no-app-surface-paint": {
-    code: "FE_GRAMMAR_LAYOUT_ONLY",
-    en: "`<file>` sets paint or typography in app CSS instead of composing Grammar's published components and props.",
-    fix: "Keep app CSS layout-only and compose a painted Grammar surface such as SurfaceCard.",
-  },
-  "no-env-outside-config": {
-    code: "FE_ENV_OWNER",
-    en: "`<file>` reads an environment variable. Only `modules/config` may read env.",
-    fix: "Read the value from a typed export of `modules/config` instead of `process.env`.",
-  },
   "no-hardcoded-endpoint-fallback": {
     code: "FE_ENV_OWNER",
     en: "`<file>` carries a hardcoded fallback for an address or a secret (`?? \"http://localhost…\"`). A variable missing in production must throw at config load, not silently point at a dev machine.",
     fix: "Delete the fallback; let `modules/config` throw when a variable is missing in production.",
-  },
-  "fetch-only-in-api-client": {
-    code: "FE_TRANSPORT_OWNER",
-    en: "`<file>` reaches the back end outside the API layer: `fetch` (or `Request`, `EventSource`, `sendBeacon`, another HTTP library) outside `modules/api`, or Apollo, axios or socket.io-client outside its home (`modules/api`, `modules/api/rest`, `hooks/socketio`).",
-    fix: "Call an operation of `modules/api` (Apollo GraphQL, or axios in `modules/api/rest`) through its SWR hook in `hooks/swr`; listen to realtime through `hooks/socketio`.",
   },
   "client-fetch-has-signal": {
     code: "FE_TRANSPORT_OWNER",
     en: "`fetch` in `<file>` has no `signal`. Every request of the API layer must carry a timeout and an `AbortSignal`.",
     fix: "Pass `signal` (`AbortSignal.timeout(...)` combined with the caller's signal).",
   },
-  "no-shared-transport-state": {
-    code: "FE_TRANSPORT_OWNER",
-    en: "`<file>` holds shared state as `let`/`var` in the API layer. Token and locale must not sit in a singleton.",
-    fix: "Pass credential and locale as parameters or through context.",
-  },
-  "client-maps-auth-to-refused": {
-    code: "FE_HTTP_STATUS_COLLAPSE",
-    en: "The client in `<file>` has no branch comparing `response.status` with 401 and 403 and returning `{ kind: \"refused\" }`, so the \"sign-in required\" state is never reached.",
-    fix: "Add a `response.status === 401 || response.status === 403` branch returning `{ ok: false, kind: \"refused\" }` right inside the client.",
-  },
-  "no-failure-collapse": {
-    code: "FE_HTTP_STATUS_COLLAPSE",
-    en: "`<file>` merges every failure (an error HTTP response or a failed `Outcome`) into one branch or one empty value, so the reason is lost.",
-    fix: "Keep the reason: for an `Outcome` branch on the reason code; for an HTTP response turn the status code into an `Outcome` (`refused` for 401/403, `not-found`, `invalid`, `unavailable`). Do not use the server's raw error as the reason.",
-  },
   "no-hand-typed-wire": {
     code: "FE_WIRE_GENERATED",
     en: "`<file>` hand-types a wire type, casts a response, or writes a GraphQL document outside the API layer. Use the types generated from `be/contracts/`.",
     fix: "Run codegen from the be contract snapshot (`be/contracts/`) and import the generated types; write each GraphQL document in its operation file under `modules/api/graphql/queries` or `modules/api/graphql/mutations`.",
   },
-  "use-client-only-at-boundary": {
-    code: "FE_CLIENT_BOUNDARY",
-    en: "`\"use client\"` in `<file>` (`<slot>` may not be a client component).",
-    fix: "Put `\"use client\"` on the `index.tsx` of an interactive block, a leaf, or `error.tsx`/`global-error.tsx`; keep layout and page as server components.",
-  },
-  "hooks-folder-holds-hooks-only": {
-    code: "FE_HOOKS_ARE_HOOKS",
-    en: "`<file>` inside `hooks/` is not a React hook, or is not a file its hooks family names. A call to the back end goes to `modules/api`, a helper to `<domain>.shared.ts`.",
-    fix: "One hook per `use*.ts` file under the name its family gives it (`hooks/swr/api/graphql/queries/useQuery<X>Swr.ts`, `hooks/rhf/use<X>Form.ts`, ...); a shared helper goes in `<domain>.shared.ts`; a back-end call is an operation of `modules/api`.",
-  },
-  "no-second-i18n-stack": {
-    code: "FE_I18N_PLACEMENT",
-    en: "`<file>` imports a second i18n library. The app uses only `next-intl` through `modules/i18n`.",
-    fix: "Switch to `next-intl`; delete the other library.",
-  },
-  "html-lang-from-locale": {
-    code: "FE_I18N_LITERAL",
-    en: "`<html lang>` in `<file>` is a hardcoded string. The `lang` attribute must come from the `[locale]` segment.",
-    fix: "Use `lang={locale}` from the parameter of the `[locale]` layout.",
-  },
   "no-hardcoded-copy": {
     code: "FE_I18N_LITERAL",
     en: "The text `\"<text>\"` in `<file>:<line>` does not go through `t()`.",
     fix: "Move the sentence into `modules/i18n/messages/<locale>.json` and read it with `t(\"key\")`; no exceptions.",
-  },
-  "next-font-owner": {
-    code: "FE_FONT_LOAD",
-    en: "`<file>` imports `next/font` outside the app's one brand font module.",
-    fix: "Load the face in `modules/brand/font.ts` alone and let `<body>` carry its class; everything else inherits it.",
-  },
-  "no-raw-brand-value": {
-    code: "FE_STYLE_TOKEN_ONLY",
-    en: "`<file>` uses a raw colour/length value (`<what>`). Colour and spacing come only from grammar tokens; brand colour lives only in `brand.css`.",
-    fix: "Use a grammar token class or variable; a colour value is declared only in `modules/brand/brand.css`.",
-  },
-  "no-native-form-control": {
-    code: "FE_NATIVE_FORM_CONTROL",
-    en: "Raw `<tag>` in `<file>`. Use the grammar renderer.",
-    fix: "Replace it with the grammar component; if none exists yet, add it to grammar instead of drawing it in place.",
   },
   "component-line-budget": {
     code: "FE_SIZE_AND_STATE_BUDGET",
@@ -194,174 +69,49 @@ export const why = {
     en: "`<unit>` has `<n>` data hooks / `<m>` useState, over the budget of 6.",
     fix: "Fold state that changes together into a reducer or a dedicated hook; split each data area into its own connection block.",
   },
-  "no-hand-rolled-polling": {
-    code: "FE_SIZE_AND_STATE_BUDGET",
-    en: "`<unit>` hand-writes a poll loop (`setInterval` or a self-rescheduling `setTimeout`).",
-    fix: "Refresh through a data hook (`refreshInterval`) or a socket, one mechanism per resource.",
-  },
   "no-inline-lint-config": {
     code: "HFS_INLINE_SUPPRESSION",
     en: "A comment disabling a rule sits at `<file>:<line>`. HFS does not allow in-place suppression - fix the code, or propose a rule change.",
     fix: "Remove `eslint-disable`, `@ts-ignore` or `@ts-expect-error` and fix the cause.",
-  },
-  "no-double-cast": {
-    code: "FE_TYPE_ESCAPE",
-    en: "`<file>` casts through `unknown` (`as unknown as T`): the compiler forgets everything it knows right where the data enters.",
-    fix: "Narrow from `unknown` with a type guard or a parser; do not cast.",
-  },
-  "no-type-assertion": {
-    code: "FE_TYPE_ESCAPE",
-    en: "`<file>` uses `as T` or `<T>x`: an assertion the compiler cannot check. If it is wrong, the error lands in the user's browser.",
-    fix: "Narrow with a type guard, `in`, a discriminant or a parser where the data enters; use `satisfies` when you only mean to check a literal.",
-  },
-  "no-non-null-assertion": {
-    code: "FE_TYPE_ESCAPE",
-    en: "`<file>` uses `x!`: asserting a value is present without proving it.",
-    fix: "Handle the absent branch (`if`, `??`, an early return) or fix the type so the value cannot be absent.",
-  },
-  "no-explicit-any": {
-    code: "FE_TYPE_ESCAPE",
-    en: "`<file>` uses `any`: it switches off type checking for that value and for everything inferred from it.",
-    fix: "Use a real type, a generic, or `unknown` narrowed at the use site.",
   },
   "no-inline-object-type": {
     code: "FE_TYPE_ESCAPE",
     en: "`<file>` writes an inline object type instead of a named type.",
     fix: "Move the object shape into a named `interface` or top-level `type` alias and reference that name.",
   },
-  "list-item-has-key": {
-    code: "FE_LIST_KEY",
-    en: "An element returned from `.map` in `<file>` has no `key`, so React identifies the row by position and the row loses state on delete or reorder.",
-    fix: "Add a `key` taken from the data's id; for a fragment use `<Fragment key={...}>`.",
-  },
-  "no-index-key": {
-    code: "FE_LIST_KEY",
-    en: "A `key` in `<file>` comes from the `.map` index or a randomly generated value; an index is a position, not an identity.",
-    fix: "Use the id the data carries (`key={row.id}`); never the index, `Math.random`, `Date.now`.",
-  },
   "no-inline-literal-prop-in-list": {
     code: "FE_LIST_KEY",
     en: "A component in a `.map` in `<file>` receives an object or array literal as a prop: every row gets a new value every render, so memo never hits.",
     fix: "Hoist the constant outside the component or build it once before `.map`.",
-  },
-  "effect-subscription-needs-cleanup": {
-    code: "FE_EFFECT_CLEANUP",
-    en: "`<what>` in `<file>` (timer, frame, listener, observer, socket or subscription) is started by an effect or `subscribe` but the returned cleanup does not release that same handle/target/listener.",
-    fix: "Keep the handle and return a cleanup calling `clearTimeout(id)`, `cancelAnimationFrame(id)`, `removeEventListener` with the same type and listener, `.disconnect()`, `.close()` or `.unsubscribe()` on the right object.",
-  },
-  "no-data-fetch-in-effect": {
-    code: "FE_EFFECT_FETCH",
-    en: "`useEffect` in `<file>` starts a promise (`await`, `fetch`, `.then`, `void load()`, `mutate()`/`refresh()` called directly): no cache, no request merging, no loading/error state, no abort. Freshness of data comes from the SWR key, not from an effect.",
-    fix: "Read with an SWR hook of `hooks/swr` over an operation of `modules/api`, keyed by what changes; call `mutate()` from the event that changes the data (handler, socket message).",
-  },
-  "no-empty-catch": {
-    code: "FE_SWALLOWED_ERROR",
-    en: "A `catch` or `.catch` in `<file>` does nothing: the error vanishes, no notice, no trace.",
-    fix: "Return a typed outcome carrying the cause, show an error state, or rethrow.",
-  },
-  "no-console": {
-    code: "FE_CONSOLE_CALL",
-    en: "`console.<method>` in `<file>`: it reaches no log pipeline and leaks internal detail to the user.",
-    fix: "Return a typed outcome, show an error state, or let the error reach `error.tsx`.",
-  },
-  "page-exports-metadata": {
-    code: "FE_PAGE_METADATA_MISSING",
-    en: "`<file>` is `page.tsx` but exports no `metadata` or `generateMetadata`; every page in the branch carries the same title.",
-    fix: "Export `metadata` (or `generateMetadata` when the title comes from data) with a title and description taken from the message catalog.",
   },
   "no-null-suspense-fallback": {
     code: "FE_SUSPENSE_NULL_FALLBACK",
     en: "`<Suspense>` in `<file>` has an empty `fallback`: the user sees a blank instead of a loading state.",
     fix: "Pass the skeleton (loading state) of the very thing loading as the `fallback`.",
   },
-  "navigation-from-intl": {
-    code: "FE_I18N_NAVIGATION",
-    en: "`<file>` imports `Link`, `useRouter`, `usePathname` or `redirect` from Next, which does not know the locale: the path loses the `[locale]` prefix.",
-    fix: "Import from the locale-aware public routes entry or shared i18n package, built from the one routing configuration.",
-  },
-  "no-native-anchor": {
-    code: "FE_I18N_NAVIGATION",
-    en: "`<a>` in `<file>` points at an internal route (reloads the whole page, loses the locale, loses prefetch) or opens a new tab without `rel`.",
-    fix: "Use the locale-aware Link with an href built by modules/routes; a _blank link adds rel=\"noopener noreferrer\".",
-  },
-  "use-intl-formatter": {
-    code: "FE_I18N_FORMATTER",
-    en: "`<file>` formats a number, money or a date with `toLocale*String`, `new Intl.*`, `toFixed`, a currency sign pasted into a template or a date library, instead of the next-intl formatter.",
-    fix: "Use `useFormatter()` (or `getFormatter()` on the server): `number(...)`, `dateTime(...)`, `relativeTime(...)`.",
-  },
   "no-hardcoded-route": {
     code: "FE_ROUTE_HARDCODED",
     en: "`<file>` writes a route path inline at the call site; when the route moves, the copy points at a 404.",
     fix: "Build the href with a function of `modules/routes` and use that same function everywhere.",
-  },
-  "client-no-server-import": {
-    code: "FE_CLIENT_SERVER_IMPORT",
-    en: "A client component in `<file>` imports code that exists only on the server (`server-only`, `next/headers`, a Node module, a server-only module).",
-    fix: "Read the data through an SWR hook of `hooks/swr` over an operation of `modules/api`; keep request-scoped server APIs in server components.",
-  },
-  "server-module-marks-server-only": {
-    code: "FE_SERVER_ONLY_MARK",
-    en: "Module `<file>` imports a server-only API (`next/headers`, `next/server`, `next-intl/server`, a Node module or an already server-only module) but does not open with `import \"server-only\"`.",
-    fix: "Make `import \"server-only\"` the file's first statement; route files (`page`, `layout`, `route`, `proxy`) are server components already and need none.",
   },
   "no-server-action": {
     code: "FE_SERVER_ACTION_FORBIDDEN",
     en: "`<file>` carries a `\"use server\"` directive: a Server Action, an endpoint the front end serves. The front end serves no API.",
     fix: "Write it as a GraphQL mutation of the back end and call it through its operation in `modules/api` and its SWR hook in `hooks/swr`.",
   },
-  "web-storage-only-in-modules": {
-    code: "FE_STORAGE_OUTSIDE_MODULES",
-    en: "`<file>` uses `localStorage`/`sessionStorage` outside `modules/`; storage does not exist on the server and throws when over quota.",
-    fix: "Put the read/write behind a hook or a module in `modules/` with a guard (`typeof window`, try/catch) and call it from the block.",
-  },
   "no-dangerous-html": {
     code: "FE_DANGEROUS_HTML",
     en: "`dangerouslySetInnerHTML` on `<tag>` in `<file>`: any string becomes runnable HTML.",
     fix: "Render content as elements; only a `<script>` carrying JSON-LD or theme code from an app constant may use it.",
-  },
-  "response-cookie-attributes": {
-    code: "FE_COOKIE_ATTRIBUTES",
-    en: "`<file>` writes a cookie through the Next response cookie without stating fixed `httpOnly`, missing `secure` or a `sameSite` that is not `lax`/`strict`.",
-    fix: "Pass one `as const` options constant of the module owning the cookie: `httpOnly: true` (`false` only for a cookie an optional script must read), `secure` from `modules/config`, `sameSite: \"lax\"` or `\"strict\"`.",
   },
   "props-fields-readonly": {
     code: "FE_PROPS_MUTABLE",
     en: "A props type of a component in `<file>` has a field or collection that is not `readonly`, so the component could write into what it is passed.",
     fix: "Mark every field and index signature `readonly`, and write collections as `readonly T[]`, `readonly [A, B]` or `ReadonlyArray<T>`.",
   },
-  "image-has-size": {
-    code: "FE_NATIVE_IMAGE",
-    en: "`Image` in `<file>` lacks `width` and `height` (or has `fill` without `sizes`): the browser cannot hold the space.",
-    fix: "Give both `width` and `height`, or `fill` inside a sized frame with `sizes`.",
-  },
-  "outcome-kinds-exhaustive": {
-    code: "FE_OUTCOME_KIND_UNHANDLED",
-    en: "A `switch` on `kind` in `<file>` has an `ok` branch but misses one of refused, invalid, not-found, unavailable.",
-    fix: "Write all five branches of `Outcome<T>`, one screen each; do not lean on `default`.",
-  },
-  "one-outcome-union": {
-    code: "FE_HTTP_STATUS_COLLAPSE",
-    en: "`<file>` declares another result union (`success`, `ok` or `kind`) outside `modules/api/graphql/types.ts`. A repo has only one result vocabulary, `GraphQLResponse<T>`.",
-    fix: "Use `GraphQLResponse<T>` of `modules/api/graphql/types.ts` (or the shared api package); put the business detail in its `data` instead of declaring a new union.",
-  },
-  "i18n-stack-in-one-module": {
-    code: "FE_I18N_PLACEMENT",
-    en: "`<file>` builds a layer of the next-intl stack itself (`defineRouting`, `createNavigation`, `getRequestConfig`, `createMiddleware`). The stack is written once, in `@starci/next-i18n`.",
-    fix: "Describe the languages with `defineI18n` and call `createProxy`, `createI18nNavigation`, `createRequestConfig` and `createReadLocaleSegment` of `@starci/next-i18n`; the proxy imports no navigation.",
-  },
   "no-app-relative-clock": {
     code: "FE_SIZE_AND_STATE_BUDGET",
     en: "`<file>` starts a recurring timer that reads the wall clock for live time labels.",
     fix: "Render Grammar RelativeTime with the target dateTime, locale and mode; its shared ticker owns live relative time and countdown updates.",
-  },
-  "fe-stack-import": {
-    code: "FE_STACK_FORBIDDEN",
-    en: "`<file>` imports `<what>`, a package or scoped package family the front-end stack forbids.",
-    fix: "Use the concern's canonical library from `knowledge/hfs/fe-stack.yaml` (the message names it). For @dicebear/*, pass the identity id as seed on Grammar Avatar, AvatarButton or AvatarGroup members.",
-  },
-  "file-size-growth": {
-    code: "HFS_SIZE_GROWTH",
-    en: "`<file>` exceeds the line budget: a new file already too long, or an existing file longer than at the parent commit. Every file must be small enough for one person to read through and one test to cover.",
-    fix: "Split the new part into its own file by responsibility; a file already over budget may only stay or shrink.",
   },
 }

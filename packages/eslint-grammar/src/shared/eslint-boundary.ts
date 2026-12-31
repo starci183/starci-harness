@@ -25,3 +25,6 @@ export const eslintPlugin = (plugin: { readonly meta: { readonly name: string };
 
 /** The independently parsed source object at the same ESLint/typescript-eslint boundary. */
 export const sourceCodeView = (sourceCode: EslintSourceCode): SourceCode => sourceCode as unknown as SourceCode
+
+/** A law's rules at ESLint's rule type: the same objects. */
+export const eslintRules = (rules: Rules): Readonly<Record<string, EslintRule.RuleModule>> => rules as unknown as Readonly<Record<string, EslintRule.RuleModule>>

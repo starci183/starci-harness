@@ -25,6 +25,7 @@ test("no comment switches a check off at the place it is written", () => {
             { filename: FILE, code: "// eslint-disable-next-line no-console\nconsole.log(1)", errors: [NOTICE, { messageId: "eslint" }] },
             { filename: FILE, code: "console.log(1) // eslint-disable-line", errors: [NOTICE, { messageId: "eslint" }] },
             { filename: FILE, code: "/* eslint-disable */\nconst a = 1", errors: [NOTICE, { messageId: "eslint" }] },
+            { filename: FILE, code: "// oxlint-disable-next-line no-empty\nconst a = 1", errors: [{ messageId: "eslint" }] },
             { filename: FILE, code: "/* eslint-disable starci-be/error-home */\nconst a = 1", errors: [NOTICE, { messageId: "eslint" }] },
             { filename: FILE, code: "const a = 1\n/* eslint-enable */", errors: [NOTICE, { messageId: "eslint" }] },
             { filename: FILE, code: "/* eslint no-console: off */\nconst a = 1", errors: [NOTICE, { messageId: "eslint" }] },

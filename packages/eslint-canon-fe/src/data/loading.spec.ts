@@ -9,41 +9,17 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../fixtures/typed/tester.ts"
-import { noPlaceholderProp, noRestingBranchAtCallSite, noRestingTwinComponent, rules } from "./loading.ts"
+import { at, plainTester } from "../../fixtures/tester.ts"
+import { noPlaceholderProp, noRestingBranchAtCallSite, rules } from "./loading.ts"
 
-const tester = slotTester()
+const tester = plainTester()
 
 const BLOCK = at("apps/web/src/components/blocks/SummaryCard/component.tsx")
-const TWIN = at("apps/web/src/components/blocks/SummaryCardSkeleton/index.tsx")
-const HOOK = at("apps/web/src/hooks/swr/useX.ts")
 
 test("every rule this law declares is exported under its published name", () => {
   for (const [name, rule] of Object.entries(rules)) {
     assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
   }
-})
-
-test("contexts/ui/screen.md: no component exists to mirror another one's shape", () => {
-  assert.doesNotThrow(() => {
-  tester.run("no-resting-twin-component", noRestingTwinComponent, {
-    valid: [
-      { filename: BLOCK, code: "export const X = () => null" },
-      // outside the component tree there is no shape to mirror
-      { filename: HOOK, code: "export const X = () => null" },
-      // a folder named components inside a module is no component owner, whatever it is called
-      { filename: at("apps/web/src/modules/components/SummaryCardSkeleton/index.tsx"), code: "export const X = () => null" },
-      // a package layer folder is not an owner of its own in the slot (the owner is the package): not judged by name
-      { filename: at("packages/app-ui/src/leaves/SummaryCardSkeleton/index.tsx"), code: "export const SummaryCardSkeleton = () => null" },
-      // only the owner's entry is the twin; its styling file is not a second twin
-      { filename: at("apps/web/src/components/blocks/SummaryCardSkeleton/classNames.ts"), code: "export const x = 1" },
-    ],
-    invalid: [
-      { filename: TWIN, code: "export const SummaryCardSkeleton = () => null", errors: [{ messageId: "twin" }] },
-    ],
-  })
-
-  })
 })
 
 test("contexts/ui/screen.md: a ready-made resting shape is not handed", () => {

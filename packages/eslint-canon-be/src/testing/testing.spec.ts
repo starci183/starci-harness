@@ -11,8 +11,8 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import tsParser from "@typescript-eslint/parser"
-import { at, fixtureHfs, typedTester } from "../../fixtures/typed/tester.ts"
-import { e2eAssertsPersistedState, noCallOnlySpec, rules } from "./testing.ts"
+import { at, fixtureHfs } from "../../fixtures/tester.ts"
+import { noCallOnlySpec, rules } from "./testing.ts"
 import { canonRuleTester } from "../../fixtures/rule-tester.ts"
 
 /** Rules that need only slots: the parser is untyped, so any number of virtual files may be linted. */
@@ -20,8 +20,6 @@ const tester = canonRuleTester({
   languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" },
   settings: { starci: { hfs: fixtureHfs() } },
 })
-/** The one rule that reads types: the default project holds at most eight virtual files, so it has its own tester. */
-const typed = typedTester()
 
 const UNIT = at("src/features/api/checkout/application/add-to-cart.handler.spec.ts")
 const SRC = at("src/features/api/checkout/application/add-to-cart.handler.ts")
@@ -63,37 +61,6 @@ test("contexts/code/test.md: a spec whose every assertion is a call restates the
         code: "it('a', () => { expect(a.b).toHaveBeenCalled() }); it('c', () => { expect(d.e).not.toHaveBeenCalled() })",
         errors: [{ messageId: "callOnly" }],
       },
-    ],
-  }) })
-})
-
-test("contexts/code/test.md: an e2e that never reads state back only proves the server replied", () => {
-  const READER = "import { EntityManager, DataSource, QueryRunner } from 'typeorm'\n"
-  const WORLD = "import { useTestWorld } from '../../world/test-world.contracts'\n"
-  assert.doesNotThrow(() => { typed.run("e2e-asserts-persisted-state", e2eAssertsPersistedState, {
-    valid: [
-      // the flow reads a row back through the entity manager, whatever it calls it
-      { filename: E2E, code: READER + "declare const store: EntityManager\nit('x', async () => { expect(await store.query('select 1')).toBe(1) })" },
-      { filename: E2E, code: READER + "declare const source: DataSource\nit('x', async () => { expect(await source.manager.query('select 1')).toBe(1) })" },
-      { filename: E2E, code: READER + "declare const runner: QueryRunner\nit('x', async () => { expect(await runner.query('select 1')).toBe(1) })" },
-      // the manager is handed to a fixture reader
-      { filename: E2E, code: READER + "declare const em: EntityManager\ndeclare const orderRows: (manager: EntityManager) => Promise<number>\nit('x', async () => { expect(await orderRows(em)).toBe(1) })" },
-      // the world's own state reads: a connection's entity manager and a sibling service's API
-      { filename: E2E, code: WORLD + "const world = useTestWorld()\nit('x', async () => { expect(await world.db.core.find()).toEqual([]) })" },
-      { filename: E2E, code: WORLD + "const w = useTestWorld()\nit('x', async () => { expect(await w.services.billing.api.balance()).toBe(0) })" },
-      // a unit spec is a different lane
-      { filename: UNIT, code: "it('x', () => { expect(a).toBe(1) })" },
-    ],
-    invalid: [
-      { filename: E2E, code: "it('x', async () => { expect(response.status).toBe(200) })", errors: [{ messageId: "noState" }] },
-      // a world that only waits and calls reads nothing back
-      { filename: E2E, code: WORLD + "const world = useTestWorld()\nit('x', async () => { expect(await world.waitFor('x', async () => 1)).toBe(1) })", errors: [{ messageId: "noState" }] },
-      // `db` on a value that is not the world proves nothing
-      { filename: E2E, code: WORLD + "const world = useTestWorld()\nit('x', () => { expect(world.other.db.find()).toBe(1) })", errors: [{ messageId: "noState" }] },
-      // the name entityManager on a value that is not one proves nothing
-      { filename: E2E, code: "declare const entityManager: { find(): number }\nit('x', () => { expect(entityManager.find()).toBe(1) })", errors: [{ messageId: "noState" }] },
-      // importing the type is not reading state
-      { filename: E2E, code: READER + "it('x', async () => { expect(response.status).toBe(200) })", errors: [{ messageId: "noState" }] },
     ],
   }) })
 })

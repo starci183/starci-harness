@@ -4,7 +4,7 @@ import test from "node:test"
 import { Linter, RuleTester } from "eslint"
 import tsParser from "@typescript-eslint/parser"
 import { linterOptions } from "../lib/config.ts"
-import { at, canonTester, fixtureHfs } from "../../fixtures/typed/tester.ts"
+import { at, canonTester, fixtureHfs } from "../../fixtures/tester.ts"
 import { eslintPlugin } from "../lib/eslint-boundary.ts"
 import { noInlineLintConfig, rules } from "./lint-escape-hatch.ts"
 
@@ -78,6 +78,11 @@ test("contexts/code/be.md: product source cannot change its own lint policy", ()
         filename: SOURCE,
         code: "/* eslint no-console: \"off\" */\nconst value = 1",
         errors: [{ message: /has no effect/ }, { messageId: "directive" }],
+      },
+      {
+        filename: SOURCE,
+        code: "// oxlint-disable-next-line no-empty\nconst value = 1",
+        errors: [{ messageId: "directive" }],
       },
       {
         filename: SOURCE,

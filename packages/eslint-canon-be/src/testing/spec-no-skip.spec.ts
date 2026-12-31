@@ -5,10 +5,10 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, typedTester } from "../../fixtures/typed/tester.ts"
+import { at, plainTester } from "../../fixtures/tester.ts"
 import { rules, specNoSkip } from "./spec-no-skip.ts"
 
-const tester = typedTester()
+const tester = plainTester()
 const UNIT = at("src/modules/domain/order/order.service.spec.ts")
 const INTEGRATION = at("src/tests/integration/order/place-order.integration-spec.ts")
 const E2E = at("src/tests/e2e/checkout/place-order.e2e-spec.ts")
@@ -36,7 +36,6 @@ test("`be-spec-quality`: no spec skips, focuses, marks todo or selects its runne
             { filename: UNIT, code: `${RUNNERS}describe.skip("x", () => {})`, errors: [{ messageId: "skip" }] },
             { filename: UNIT, code: `${RUNNERS}test.skip("x", () => {})`, errors: [{ messageId: "skip" }] },
             { filename: UNIT, code: `${RUNNERS}it.todo("x")`, errors: [{ messageId: "skip" }] },
-            { filename: UNIT, code: `${RUNNERS}it.only("x", () => {})`, errors: [{ messageId: "skip" }] },
             { filename: INTEGRATION, code: `${RUNNERS}it["skip"]("x", () => {})`, errors: [{ messageId: "skip" }] },
             { filename: UNIT, code: `${RUNNERS}declare const skipIf: boolean\nit.skipIf(skipIf)("x", () => {})`, errors: [{ messageId: "skip" }] },
             { filename: E2E, code: "xit('x', () => {})", errors: [{ messageId: "skip" }] },

@@ -8,13 +8,13 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { slotTester } from "../../fixtures/typed/tester.ts"
+import { plainTester } from "../../fixtures/tester.ts"
 import {
   noRuntimeNamespace,
   rules,
 } from "./file-layout.ts"
 
-const tester = slotTester()
+const tester = plainTester()
 
 test("every rule this law declares is exported under its published name", () => {
   for (const [name, rule] of Object.entries(rules)) {

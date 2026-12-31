@@ -1,24 +1,9 @@
 /**
- * The rules that hold the type-safety law (catalog `be-type-escape` `BE_TYPE_ESCAPE` and the type-shape rows).
- *
- * WHAT THE FACTORY BORROWS, SO THIS FILE DOES NOT REIMPLEMENT IT. `starciBeConfig` turns on, at `error`, in every file
- * of the repository and with no lane of exemption (a spec, a fixture and an e2e setup file get the same law):
- * `@typescript-eslint/consistent-type-assertions` with `assertionStyle: "never"` (no `x as T`, no `<T>x`, hence no
- * `as never`, no `as unknown as T`, no cast out of an `unknown` value; only `as const` stays),
- * `@typescript-eslint/no-non-null-assertion` (no `x!`) and `@typescript-eslint/no-explicit-any`. One obligation, one
- * rule: this canon writes no second copy of any of them, so the four house rules that once restated them
- * (`no-never-cast`, `no-non-null-assertion`, `no-double-cast`, `no-unguarded-unknown-cast`) are deleted.
- *
- * What is house-written is what the borrowed set does not cover: `Function` as a type and `eval` (`be-type-escape`), the inline
- * parameter type and the inline object type in every other position (contexts/code/be.md), the const enum (contexts/code/be.md) and the
- * handler return type (`be-return-type`).
- *
- * The boolean-flag product is NOT among them, and that absence was tested rather than assumed: a rule was
- * written, measured against the reference backend and withdrawn because both of its real firings were wrong. It stays
- * a reader's job.
+ * How a type is written: a parameter and an object shape have a named type, and a handler names what it returns. What a cast, `any` or `x!`
+ * hides is oxlint's to say.
  */
-import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
-import type { Context, Node, Recommended, RuleModule, Rules } from "../lib/rule.ts"
+import type { TSESTree } from "@typescript-eslint/utils"
+import type { Node, Recommended, RuleModule, Rules } from "../lib/rule.ts"
 
 /** A parameter property (`private readonly x: T`) wraps the parameter it declares. */
 const unwrapParam = (param: TSESTree.Parameter): TSESTree.AssignmentPattern | TSESTree.BindingName | TSESTree.RestElement => (param.type === "TSParameterProperty" ? param.parameter : param)
@@ -207,74 +192,6 @@ export const noInlineObjectType: RuleModule = {
 
 // -- contexts/code/be.md -------------------------------------------------------------
 
-/** An enum keeps its runtime object. */
-export const noConstEnum: RuleModule = {
-  meta: {
-    type: "problem",
-    docs: { description: "Enums are declared plain, never `const enum`." },
-    schema: [],
-    messages: {
-      constEnum:
-        "`const enum {{name}}` is inlined at compile time and has no runtime object: it cannot be iterated, cannot be reverse-mapped, and cannot cross the isolated-modules boundary this repository compiles under. It saves a few bytes and costs a family of things that simply do not work. Declare a plain `enum`.",
-    },
-  },
-  create(context) {
-    return {
-      TSEnumDeclaration(node) {
-        if (!node.const) return
-        context.report({ node, messageId: "constEnum", data: { name: node.id.name } })
-      },
-    }
-  },
-}
-
-// -- `be-type-escape` -------------------------------------------------------------------------------------------
-
-/** A global name (`Function`, `eval`) that no declaration of this file shadows. */
-const isGlobalName = (context: Context, node: Node, name: string): boolean => {
-  let scope: TSESLint.Scope.Scope | null = context.sourceCode.getScope(node)
-  while (scope) {
-    const variable = scope.set.get(name)
-    if (variable) return variable.defs.length === 0
-    scope = scope.upper
-  }
-  return true
-}
-
-/** `Function` as a type, `eval` and `new Function` run or accept code the compiler cannot see. */
-export const noFunctionOrEval: RuleModule = {
-  meta: {
-    type: "problem",
-    docs: { description: "No `Function` type, no `eval`, no `new Function` (the type escapes the borrowed assertion rules do not cover)." },
-    schema: [],
-    messages: {
-      functionType:
-        "The `Function` type accepts any callable and returns `any`, so the compiler stops checking every call through it. Write the signature: `(input: Input) => Result`.",
-      evaluated:
-        "`{{name}}` builds code from a string, which the compiler cannot type and a reader cannot follow. Call a real function, or map a key to a function in a typed record.",
-    },
-  },
-  create(context) {
-    return {
-      TSTypeReference(node) {
-        if (node.typeName.type === "Identifier" && node.typeName.name === "Function" && isGlobalName(context, node, "Function")) {
-          context.report({ node, messageId: "functionType" })
-        }
-      },
-      CallExpression(node) {
-        const callee = node.callee
-        if (callee.type !== "Identifier" || (callee.name !== "eval" && callee.name !== "Function")) return
-        if (isGlobalName(context, node, callee.name)) context.report({ node, messageId: "evaluated", data: { name: callee.name } })
-      },
-      NewExpression(node) {
-        if (node.callee.type === "Identifier" && node.callee.name === "Function" && isGlobalName(context, node, "Function")) {
-          context.report({ node, messageId: "evaluated", data: { name: "new Function" } })
-        }
-      },
-    }
-  },
-}
-
 // -- `be-return-type` -------------------------------------------------------------------------------------------
 
 const HANDLER_DECORATORS = new Set<string | null>(["Query", "Mutation", "Subscription", "ResolveField", "Get", "Post", "Put", "Patch", "Delete", "MessagePattern", "EventPattern", "Cron", "Interval"])
@@ -340,23 +257,16 @@ export const explicitHandlerReturnType: RuleModule = {
 
 /** The rules this law contributes to the plugin. */
 export const rules = {
-  "no-function-or-eval": noFunctionOrEval,
   "no-inline-param-type": noInlineParamType,
   "no-inline-object-type": noInlineObjectType,
-  "no-const-enum": noConstEnum,
   "explicit-handler-return-type": explicitHandlerReturnType,
 } satisfies Rules
 
 /**
  * The level this law asks for: every rule at `error`, in every file, specs included.
- *
- * The borrowed type-escape rules (`consistent-type-assertions` never, `no-non-null-assertion`, `no-explicit-any`)
- * are added by the factory (`lib/config.mjs`), not listed here. The array spelling rule stays with this law.
  */
 export const recommended: Recommended = {
-  "starci-be/no-function-or-eval": "error",
   "starci-be/no-inline-param-type": "error",
   "starci-be/no-inline-object-type": "error",
-  "starci-be/no-const-enum": "error",
   "starci-be/explicit-handler-return-type": "error",
 }

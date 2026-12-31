@@ -1,141 +1,73 @@
 /**
- * The persistence law (catalog `be-persistence-no-raw-sql` `BE_PERSISTENCE_NO_RAW_SQL`; contexts/code/data.md):
- * TypeScript holds no SQL text outside the test world. A table is read and written through its TypeORM entity on an
- * EntityManager (`find`, `save`, `update`, `delete`, `upsert`, a pessimistic `lock` option, `createQueryBuilder(Entity, "alias")`
- * with named parameters); anything else is a database function called through `callDbFunction` of `platform/database`.
+ * `no-raw-sql`: the database is reached through the entities on the `EntityManager`, and a function of it through `callDbFunction`; no SQL text stands
+ * in an app, and no repository beside the manager. The other right way, SQL written by hand, is not ours.
  *
- *   - `query`: a `.query(` call is refused everywhere except (1) the test world `src/tests/world`; (2) `platform/database/database.client.ts`,
- *     the one composer, whose statements are the templates `be-sql-interpolated` checks; (3) a file `ruleParams.be.sqlPassThrough` or hfs.json
- *     `sides.be.sqlPassThrough` lists with a reason, while its first argument is not a template literal or a `+` expression;
- *     (4) the `*.spec.ts` beside such a file. `platform/database` has no blanket exemption.
- *     The nivoos SDK's typed object read is not SQL: `reach.objects(Type).query({ where, sort, limit })` is a call on the result of an
- *     `.objects(...)` call in a file that imports `@starci/nivoos-sdk`, or whose `objects` the SDK declares (its own cells import it by a
- *     relative path); it passes, and any other `.query(` in that file is still refused.
- *   - `template`: a `sql` tagged template outside the world. Which files may hold SQL text (`*.sql.ts`) and import the tag's
- *     names is HFS's (`sql-text-files`).
- *   - `worldCallHelper`, `worldTableWrite`: a `sql` template inside the world that only calls a listed function (it is
- *     `callDbFunction`), or writes an application table (`public.` or `be_access.`: it goes through the entity or a builder).
- *     The world keeps raw SQL for probes: privileges, row-level security, catalogs, cron, pgmq queue tables, locks, failures.
- *   - `unlisted`: a literal function name handed to `callDbFunction` must be one `ruleParams.be.dbFunctions` lists (the canon's
- *     pg built-ins, bare, plus every other function schema-qualified, including hfs.json `sides.be.dbFunctions`).
- *   - `builder`: a query builder names its entity (`createQueryBuilder(Entity, "alias")`); a builder over a table-name string, a
- *     builder with no entity, and a `getRepository(...)` are refused (the world excepted).
+ * Three places hold SQL text: the test world (`src/tests/world`), the one composer `platform/database/database.client.ts`, and a file the hfs.json
+ * lists in `sqlPassThrough` with its reason, its spec included.
  *
- * Schema authority stays `db/migrations/*.sql`; whether the entities match it is `BE_ENTITY_SCHEMA_DRIFT` of `starci app db drift`.
+ * WHAT IT LETS THROUGH: `.query(text)` where this file writes neither the type of the receiver nor the text, and a `callDbFunction` whose name is
+ * no literal. Which file may import the `sql` tag and who may inject a repository is asked by hfs.
  */
 import { staticText } from "../lib/ast.ts"
 import { hfsOf } from "../lib/hfs.ts"
-import { hasSdkMembers } from "../lib/nivoos-sdk.ts"
-import { baseNameOf, inDatabaseCapability } from "../lib/persistence.ts"
+import { connectionOf } from "../lib/transactions.ts"
+import { memberName, unwrapped } from "../lib/names.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
-import type { RuleModule, Recommended, Rules } from "../lib/rule.ts"
+import type { Context, Recommended, RuleModule, Rules } from "../lib/rule.ts"
 
-/** The test world, the only place that may hold raw SQL text, by side-relative folder. */
 const WORLD = "src/tests/world/"
-/** The helper of platform/database whose second argument names the function it calls. */
+const COMPOSER = "src/modules/platform/database/database.client.ts"
 const CALL_HELPER = "callDbFunction"
-/** The one composer of SQL text in platform/database. */
-const COMPOSER_FILE = "database.client.ts"
-/** The package of the nivoos SDK, whose `reach.objects(Type).query(...)` is a typed object read and runs no SQL. */
-const NIVOOS_SDK = "@starci/nivoos-sdk"
-/** The SDK door that hands out a typed object handle. */
-const OBJECTS_DOOR = "objects"
-/** The suffix of a spec file. */
-const SPEC_SUFFIX = ".spec.ts"
 
-/** A statement that writes an application table: it goes through the entity or the area's builder. */
-const TABLE_WRITE = /^\s*(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM)\s+(?:public|be_access)\./i
+/** Whether the first argument is text written in place. */
+const isText = (argument: TSESTree.CallExpressionArgument | undefined): boolean => argument !== undefined
+    && (argument.type === "TemplateLiteral" || argument.type === "BinaryExpression" || staticText(argument) !== null)
 
-/** True when a builder's first argument can be an entity class: neither absent nor a string. */
-const namesEntity = (argument: TSESTree.CallExpressionArgument | undefined): boolean =>
-    argument !== undefined && argument.type !== "TemplateLiteral" && !(argument.type === "Literal" && typeof argument.value === "string")
+/** Whether a call runs SQL: `query` of a database handle, or of anything handed a text. */
+const runsSql = (context: Context, node: TSESTree.CallExpression, callee: TSESTree.MemberExpression): boolean =>
+    memberName(callee) === "query" && (connectionOf(context, callee.object) !== null || isText(node.arguments[0]))
 
-/** The `<reach>` of a `.query(` receiver `<reach>.objects(Type)`, the form of the SDK's typed object handle, or null for any other receiver. */
-const reachOf = (receiver: TSESTree.Expression): TSESTree.Expression | null =>
-    receiver.type === "CallExpression" && receiver.callee.type === "MemberExpression" && !receiver.callee.computed &&
-    receiver.callee.property.type === "Identifier" && receiver.callee.property.name === OBJECTS_DOOR ? receiver.callee.object : null
-
-/** The text of a template literal, each substitution standing as `?`. */
-const templateText = (template: TSESTree.TemplateLiteral): string =>
-    template.quasis.map((quasi) => quasi.value.cooked ?? quasi.value.raw).join("?")
-
-/** The pattern of a statement that is only a call of one listed function: `SELECT [* FROM] <fn>(...) [AS x]`. */
-const callPattern = (names: readonly string[]): RegExp | null => {
-    if (names.length === 0) return null
-    const alternatives = names.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")
-    return new RegExp(`^\\s*SELECT\\s+(?:\\*\\s+FROM\\s+)?(?:${alternatives})\\s*\\([\\s\\S]*\\)\\s*(?:AS\\s+\\w+)?\\s*;?\\s*$`, "i")
-}
-
-/** TypeScript holds no SQL text outside the test world: entities, or a function through `callDbFunction`. */
+/** The database is reached through the entities on the EntityManager. */
 export const noRawSql: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "TypeScript holds no SQL text outside the test world: tables go through entities on an EntityManager, functions through callDbFunction of a listed name." },
+        docs: { description: "The database is reached through the entities on the EntityManager, a function of it through callDbFunction." },
         schema: [],
         messages: {
-            query: "`.query(` runs SQL text outside the test world. Read and write through the entity on the EntityManager (`find`, `save`, `update`, `upsert`, a `lock` option, `createQueryBuilder(Entity, \"alias\")` with named parameters; a spec, builder or fixture on `world.db.<connection>`), and call a database function through `callDbFunction(manager, name, args)` (`advisoryXactLock` and `notify` do). Only `platform/database/database.client.ts` composes SQL text; a file whose text is not the app's own (the tracked seed, a customer data source, an outside session) is listed in hfs.json `sides.be.sqlPassThrough` with a reason and passes a plain string, never a template or a `+`.",
-            template: "A `sql` template outside the test world. TypeScript holds no SQL text: build the query with the EntityManager or `createQueryBuilder(Entity, \"alias\")`, or call a database function through `callDbFunction`. Raw SQL for a privilege, row-level-security, catalog, cron or pgmq probe lives in `src/tests/world`.",
-            worldCallHelper: "This world statement only calls a listed database function. Call it through `callDbFunction(world.db.<connection>, name, args)`; the world keeps raw SQL for what neither an entity nor a listed function expresses.",
-            worldTableWrite: "This world statement writes an application table. Write it through the entity on `world.db.<connection>` (`save`, `update`, `delete`, `upsert`), or seed it with the area's builder (`be-test-builder-home`); the world keeps raw SQL for probes.",
-            builder: "A query builder must name its entity: `manager.createQueryBuilder(Entity, \"alias\")` on the injected EntityManager. A table-name string, a builder with no entity and a Repository bypass the entity mapping.",
-            unlisted: "`{{name}}` is not a listed database function. Name a function of a migration schema-qualified (`public.job_claim`) and add it to hfs.json `sides.be.dbFunctions` with the reason TypeORM cannot express it; a pg built-in is named bare only when the canon lists it; or map the work with an entity.",
+            query: "This call runs SQL text. Use the entity on the EntityManager (`find`, `save`, `update`, `upsert`, a `lock` option, `createQueryBuilder(Entity, \"alias\")` with named parameters), or `callDbFunction` for a function of the database.",
+            template: "SQL text stands in the test world only. Use the entity on the EntityManager, or `callDbFunction` for a function of the database.",
+            builder: "Name the entity on the injected manager: `manager.createQueryBuilder(Entity, \"alias\")`. A table name or a repository goes round it.",
+            unlisted: "`{{name}}` is not a listed function of the database. Write its schema (`public.job_claim`) and add it to `sides.be.dbFunctions` of hfs.json with its reason.",
         },
     },
     create(context) {
         const hfs = hfsOf(context)
-        const relative = hfs.relative(context.filename)
-        const inWorld = relative.startsWith(WORLD)
-        const base = baseNameOf(relative)
-        const inDatabase = inDatabaseCapability(hfs, context.filename)
-        const isComposer = base === COMPOSER_FILE && inDatabase
+        const file = hfs.relative(context.filename)
+        const holdsSql = [COMPOSER, ...(hfs.ruleParams.sqlPassThrough ?? []).map((entry) => entry.file)].includes(file.replace(/\.spec\.ts$/, ".ts"))
+        if (file.startsWith(WORLD) || holdsSql) return {}
         const listed = new Set((hfs.ruleParams.dbFunctions ?? []).map((entry) => entry.name))
-        const passThrough = new Set((hfs.ruleParams.sqlPassThrough ?? []).map((entry) => entry.file))
-        const passThroughSpec = relative.endsWith(SPEC_SUFFIX) && passThrough.has(`${relative.slice(0, -SPEC_SUFFIX.length)}.ts`)
-        const callOnly = callPattern([...listed])
-        let importsSdk = false
         return {
-            ImportDeclaration(node) {
-                if (node.source.value === NIVOOS_SDK || node.source.value.startsWith(`${NIVOOS_SDK}/`)) importsSdk = true
-            },
             CallExpression(node) {
-                const callee = node.callee
+                const callee = unwrapped(node.callee)
                 if (callee.type === "Identifier" && callee.name === CALL_HELPER) {
                     const name = node.arguments[1] === undefined ? null : staticText(node.arguments[1])
                     if (name !== null && !listed.has(name)) context.report({ node, messageId: "unlisted", data: { name } })
-                    return
                 }
-                if (callee.type !== "MemberExpression" || callee.computed || callee.property.type !== "Identifier") return
-                const method = callee.property.name
-                if (method === "query") {
-                    if (inWorld || passThroughSpec) return
-                    const reach = reachOf(callee.object)
-                    if (reach !== null && (importsSdk || hasSdkMembers(context, reach, OBJECTS_DOOR))) return
-                    const first = node.arguments[0]
-                    if (isComposer && first?.type === "TemplateLiteral") return
-                    const built = first?.type === "TemplateLiteral" || (first?.type === "BinaryExpression" && first.operator === "+")
-                    if (passThrough.has(relative) && !built) return
-                    context.report({ node, messageId: "query" })
-                    return
+                if (callee.type !== "MemberExpression") return
+                const method = memberName(callee)
+                if (runsSql(context, node, callee)) context.report({ node, messageId: "query" })
+                else if (method === "getRepository" || (method === "createQueryBuilder" && (node.arguments[0] === undefined || isText(node.arguments[0])))) {
+                    context.report({ node, messageId: "builder" })
                 }
-                if (inWorld) return
-                if (method === "getRepository") context.report({ node, messageId: "builder" })
-                else if (method === "createQueryBuilder" && !namesEntity(node.arguments[0])) context.report({ node, messageId: "builder" })
             },
             TaggedTemplateExpression(node) {
-                if (node.tag.type !== "Identifier" || node.tag.name !== "sql") return
-                if (!inWorld) {
-                    context.report({ node, messageId: "template" })
-                    return
-                }
-                const text = templateText(node.quasi)
-                if (callOnly?.test(text) === true) context.report({ node, messageId: "worldCallHelper" })
-                else if (TABLE_WRITE.test(text)) context.report({ node, messageId: "worldTableWrite" })
+                if (node.tag.type === "Identifier" && node.tag.name === "sql") context.report({ node, messageId: "template" })
             },
         }
     },
 }
 
-/** The rule of the persistence law, by name. */
+/** The rule of this file, by name. */
 export const rules = { "no-raw-sql": noRawSql } satisfies Rules
 /** On at error. */
 export const recommended: Recommended = { "starci-be/no-raw-sql": "error" }

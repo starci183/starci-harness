@@ -19,7 +19,6 @@
   },
   "include": [
     "src",
-    "fixtures/overlay-host-files.ts",
-    "fixtures/typed/tester.ts"
+    "fixtures/tester.ts"
   ]
 }

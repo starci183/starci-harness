@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { Linter, RuleTester } from "eslint"
 import tsParser from "@typescript-eslint/parser"
-import { canonTester, fixtureHfs as declaredHfs } from "../../fixtures/typed/tester.ts"
+import { canonTester, fixtureHfs as declaredHfs } from "../../fixtures/tester.ts"
 import { functionLineBudget, recommended, rules } from "./function-budget.ts"
 import { eslintPlugin } from "../lib/eslint-boundary.ts"
 

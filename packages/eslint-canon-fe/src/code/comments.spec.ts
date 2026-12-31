@@ -8,12 +8,14 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, contextAt, fixtureHfs, slotTester } from "../../fixtures/typed/tester.ts"
-import { isContentFile, noEmojiInSource, noVietnameseInSource, requireExportJsdoc, rules } from "./comments.ts"
+import { at, contextAt, fixtureHfs, plainTester } from "../../fixtures/tester.ts"
+import { isContentFile } from "../lib/scope.ts"
+import { noEmojiInSource, noVietnameseInSource, requireExportJsdoc, rules } from "./comments.ts"
 
-const tester = slotTester()
+const tester = plainTester()
 
 const SRC = at("apps/web/src/components/leaves/Text/index.tsx")
+const SPEC = at("apps/web/src/components/leaves/Text/index.spec.tsx")
 
 test("every rule this law declares is exported under its published name", () => {
   for (const [name, rule] of Object.entries(rules)) {
@@ -67,13 +69,16 @@ const VI_NFC = "h\u1ea1n cu\u1ed1i \u0111\u00e3 qua"
 /** The same text decomposed (NFD): base letters followed by combining marks. */
 const VI_NFD = VI_NFC.normalize("NFD")
 
-test("contexts/code/be.md: no Vietnamese anywhere in source, specs and test titles included", () => {
+test("contexts/code/be.md: no Vietnamese in source, test titles included; a spec may quote what a customer reads", () => {
   assert.notEqual(VI_NFC, VI_NFD)
   tester.run("no-vietnamese-in-source", noVietnameseInSource, {
     valid: [
       { filename: SRC, code: "// a plain English comment\nconst deadline = \"passed\"" },
       // a loanword with no Vietnamese letter is not a hit (structural detection, not a word list)
       { filename: SRC, code: "const naive = \"facade Muller\"" },
+      // a spec proves the very sentence a customer reads
+      { filename: SPEC, code: `it("shows it", () => { expect(screen.getByText("${VI_NFC}")).toBeVisible() })` },
+      { filename: SPEC, code: `it("shows it", () => { expect(text).toMatch(/${VI_NFC}/u); expect(text).toBe(\`${VI_NFC}\`) })` },
     ],
     invalid: [
       { filename: SRC, code: `const message = "${VI_NFC}"`, errors: [{ messageId: "vietnamese" }] },
@@ -84,7 +89,11 @@ test("contexts/code/be.md: no Vietnamese anywhere in source, specs and test titl
       { filename: SRC, code: `const ${"h\u1ea1n"} = 1`, errors: [{ messageId: "vietnamese" }] },
       { filename: SRC, code: `const E = () => <p>${VI_NFC}</p>`, errors: [{ messageId: "vietnamese" }] },
       // a spec is authoring: its test titles are English too
-      { filename: at("apps/web/src/components/leaves/Text/index.spec.tsx"), code: `it("${VI_NFC}", () => {})`, errors: [{ messageId: "vietnamese" }] },
+      { filename: SPEC, code: `it("${VI_NFC}", () => {})`, errors: [{ messageId: "vietnamese" }] },
+      { filename: SPEC, code: `describe.each([1])("${VI_NFC}", () => {})`, errors: [{ messageId: "vietnamese" }] },
+      // its comments and names too
+      { filename: SPEC, code: `// ${VI_NFC}\nconst x = 1`, errors: [{ messageId: "vietnamese" }] },
+      { filename: SPEC, code: `const ${"h\u1ea1n"} = 1`, errors: [{ messageId: "vietnamese" }] },
       // a fixtures folder outside the i18n slot is not exempt
       { filename: at("e2e/fixtures/copy.ts"), code: `export const SAMPLE = "${VI_NFC}"`, errors: [{ messageId: "vietnamese" }] },
       // a pragma excuses nothing

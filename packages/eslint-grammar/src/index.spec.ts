@@ -10,10 +10,10 @@ import { Linter } from "eslint"
 import type { Rule } from "eslint"
 import { parseYaml } from "@starci/hfs/runtime/engine/yaml.mjs"
 import { gatheredPluginSpec, SUPPORT } from "../../eslint-canon-be/fixtures/gathered-plugin.ts"
-import { FE_DECLARATION, fixtureHfs } from "../../eslint-canon-fe/fixtures/typed/tester.ts"
+import { FE_DECLARATION, fixtureHfs } from "../../eslint-canon-fe/fixtures/tester.ts"
 import { rules as universal } from "../../eslint-canon-fe/src/index.ts"
-import plugin, { lawOwners, recommended, ruleDeclarations, ruleOwners, rules, grammarConfig, why } from "./index.ts"
-import { isLeavingFragments } from "./lib/leaves-fragments.ts"
+import plugin, { familyParts, lawOwners, lawsOf, recommended, ruleDeclarations, ruleOwners, rules, grammarConfig, why } from "./index.ts"
+import { isLeavingFragments } from "./shared/fragment.ts"
 import { RULE_OWNERSHIP } from "./lib/rule-contract.ts"
 
 /**
@@ -39,7 +39,7 @@ gatheredPluginSpec({ side: "grammar", dir: lawFolder, plugin: { ...plugin, rules
 test("every law's rules are registered under its file name, owned once, at error", async () => {
   const files = readdirSync(SOURCE_DIR, { recursive: true, encoding: "utf8" })
     .map((file) => file.replaceAll("\\", "/"))
-    .filter((file) => !SUPPORT.has(file.split("/")[0] ?? "") && file.endsWith(".ts") && !/\.spec\.ts$|\.d\.ts$/.test(file) && file !== "index.ts" && file !== "families.ts")
+    .filter((file) => !SUPPORT.has(file.split("/")[0] ?? "") && file.endsWith(".ts") && !/\.spec\.ts$|\.d\.ts$/.test(file) && basename(file) !== "index.ts" && file !== "families.ts")
   assert.ok(files.length > 0)
   for (const file of files) {
     const law = basename(file, ".ts")
@@ -57,7 +57,7 @@ test("every law's rules are registered under its file name, owned once, at error
 })
 
 /** The rules that judge the region itself (the element, the sheet it loads, what is built inside it), so they read its code. */
-const JUDGE_THE_REGION = ["brand-theme-props", "fragment-css-import", "fragment-has-reason", "fragment-reason-form", "no-component-reach", "no-grammar-internals", "no-hand-built-lookalike"]
+const JUDGE_THE_REGION = ["brand-theme-props", "fragment-css-import", "fragment-has-reason", "fragment-reason-form", "no-app-inline-style", "no-grammar-internals", "no-hand-built-lookalike"]
 
 test("every published rule leaves a Fragment region alone, except those that judge the region itself", () => {
   const judging = Object.entries(rules).filter(([, rule]) => !isLeavingFragments(rule)).map(([name]) => name)
@@ -170,4 +170,18 @@ test("only core and offset-pop are families; any other id, starci and starci-cor
 test("every published Grammar rule runs at error - no counting cohort or warn rule remains", () => {
   const loose = Object.entries(recommended).filter(([, level]) => level !== "error").map(([name]) => name)
   assert.deepEqual(loose, [])
+})
+
+test("each rule stands in one part, and a family runs the common rules and its own", () => {
+  const namesOf = (laws: readonly { readonly rules: Readonly<Record<string, unknown>> }[]): string[] => laws.flatMap((law) => Object.keys(law.rules))
+  const all = ruleDeclarations.map(({ name }) => name)
+  assert.equal(new Set(all).size, all.length)
+  for (const family of ["core", "offset-pop"] as const) {
+    const own = namesOf(familyParts[family])
+    const others = Object.entries(familyParts).filter(([id]) => id !== family).flatMap(([, laws]) => namesOf(laws))
+    assert.deepEqual(namesOf(lawsOf(family)), all.filter((name) => !others.includes(name)), `${family} runs common and its own`)
+    assert.deepEqual(own.filter((name) => others.includes(name)), [])
+    const block = only(grammarConfig({ hfs: fixtureHfs({ ...FE_DECLARATION, grammar: family }) }))
+    assert.deepEqual(Object.keys(block.rules ?? {}).sort(), namesOf(lawsOf(family)).map((name) => `starci-grammar/${name}`).sort())
+  }
 })

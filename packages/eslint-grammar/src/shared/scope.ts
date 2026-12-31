@@ -8,8 +8,7 @@
 
 import { dirname, join, resolve } from "node:path"
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
-import ts from "typescript"
-import { hfsOf, requiredRoot, requiredSlot } from "./hfs.ts"
+import { hfsOf, requiredSlot } from "./hfs.ts"
 import type { HfsClassification } from "./hfs-view.ts"
 import { normalizePath } from "./path.ts"
 import type { AnyContext } from "./rule.ts"
@@ -58,55 +57,11 @@ export const isProductSource = (context: AnyContext): boolean => PRODUCT_TIERS.h
 /** A file of a component tier: slot `fe.components` or `fe.package.ui`, inside one of its layer folders (blocks, frames, composites, branches, leaves). */
 export const isComponentFile = (context: AnyContext): boolean => inSlot(context, "fe.components", "fe.package.ui") && kindOfFile(context) !== null
 
-/** True when the given file (an absolute or repo-relative name, e.g. where an import resolves to) sits in a component layer of slot `fe.components` or `fe.package.ui`. */
-export const isComponentPath = (context: AnyContext, file: string): boolean => {
-  const found = hfsOf(context).classify(file)
-  return (found.slot === "fe.components" || found.slot === "fe.package.ui") && found.kind !== undefined
-}
-
-/** The one place that may read the environment: slot `fe.modules.config`. */
-export const isConfigModule = (context: AnyContext): boolean => inSlot(context, "fe.modules.config")
-
-/**
- * The transport owner: the folder of the auth and no-auth Apollo clients and their link chain, slot `fe.transport.client`
- * (`modules/api/graphql/clients/`, one-app repository) or `fe.package.api.client` (`src/graphql/clients/` of the shared api package).
- */
-export const isApiClient = (context: AnyContext): boolean => inSlot(context, "fe.transport.client", "fe.package.api.client")
-
 /** The slots of the API layer: the app's `modules/api` (with its clients folder, its stream reader and its GraphQLResponse file) and the shared api package. */
 const API_LAYER_SLOTS = Object.freeze(["fe.modules.api", "fe.transport.client", "fe.transport.stream", "fe.transport.outcome", "fe.package.api", "fe.package.api.client", "fe.package.api.outcome"])
 
 /** True when the linted file sits in the API layer: the only place that talks to the back end (Apollo, axios, `fetch`). */
 export const isApiLayer = (context: AnyContext): boolean => inSlot(context, ...API_LAYER_SLOTS)
-
-/**
- * True when the linted file is a REST call of the API layer: `modules/api/rest/**` of an app (slot `fe.modules.api`) or
- * `src/rest/**` of the shared api package (slot `fe.package.api`), the one home of axios.
- */
-export const isApiRest = (context: AnyContext): boolean => {
-  if (!inSlot(context, "fe.modules.api", "fe.package.api")) return false
-  const hfs = hfsOf(context)
-  const file = fileOf(context)
-  const below = hfs.relative(file).slice(requiredRoot(hfs.classify(file)).length + 1).split("/")
-  return (below[0] === "src" ? below[1] : below[0]) === "rest"
-}
-
-/** The file that may declare the one result vocabulary (`GraphQLResponse`): the file of the slot the manifest marks `outcomeHome`. */
-export const isOutcomeModule = (context: AnyContext): boolean => {
-  const hfs = hfsOf(context)
-  const slot = slotOfFile(context)
-  return slot !== null && hfs.slot(slot)?.outcomeHome === true
-}
-
-/**
- * The one result union a root workspace package declares for itself (`starci.outcome` of its manifest: a package cannot import the app's
- * `GraphQLResponse<T>`) when the linted file is its declared file, or null: only the alias of that name in that file is its outcome home.
- */
-export const packageOutcomeOf = (context: AnyContext): string | null => {
-  const hfs = hfsOf(context)
-  const outcome = hfs.packageContract?.(context.filename)?.outcome
-  return outcome !== undefined && hfs.relative(context.filename) === outcome.file ? outcome.name : null
-}
 
 /** The basename of a path without directories. */
 export const baseName = (filename: string): string => normalizePath(filename).split("/").pop() ?? ""
@@ -158,27 +113,16 @@ export const resolveImport = (context: AnyContext, specifier: string): string | 
 }
 
 /**
- * The classification of an existing module file, resolving explicit files before extension and directory-index candidates.
- * Virtual rule inputs with no existing candidate retain the path-only slot classification.
+ * Files whose second-language text or emoji is CONTENT rather than authoring, decided by what the file IS.
  *
- * @param {object} context - The ESLint rule context.
- * @param {string} specifier - The module specifier.
- * @returns {object | null} The resolved file's owned slot classification, or the virtual-input classification when no file exists.
+ * One kind only: the locale dictionaries (a `.json` file of an i18n slot, `fe.modules.i18n` or `fe.package.i18n`),
+ * which are the product's other language. There is no "copy module": a `resources/` folder of strings is copy that
+ * skipped the catalogue.
+ *
+ * @param context - The ESLint rule context.
+ * @returns True when the linted file holds content rather than authoring.
  */
-export const classifyImport = (context: AnyContext, specifier: string): HfsClassification | null => {
-  const target = resolveImport(context, specifier)
-  if (target === null) return null
-  const hfs = hfsOf(context)
-  const candidates = [`${target}.ts`, `${target}.tsx`, `${target}/index.ts`, `${target}/index.tsx`, target]
-  // Match the owner helper's on-disk module order; a nonexistent auth.ts must not shadow auth/index.ts.
-  const existing = [target, ...candidates].find((candidate) => ts.sys.fileExists(candidate))
-  if (existing !== undefined) {
-    const found = hfs.classify(existing)
-    return found.slot && found.status === "owned" ? found : null
-  }
-  // RuleTester deliberately accepts virtual source paths; preserve its existing slot/role inference only without a real target.
-  const owned = candidates
-    .map((candidate) => hfs.classify(candidate))
-    .filter((found) => found.slot && found.status === "owned")
-  return owned.find((found) => found.role) ?? owned[0] ?? null
+export const isContentFile = (context: AnyContext): boolean => {
+  const file = fileOf(context)
+  return inSlot(context, "fe.modules.i18n", "fe.package.i18n") && file.endsWith(".json")
 }

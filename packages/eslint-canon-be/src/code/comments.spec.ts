@@ -11,15 +11,8 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import tsParser from "@typescript-eslint/parser"
-import { at, fixtureHfs } from "../../fixtures/typed/tester.ts"
-import {
-  noNonAsciiSource,
-  noRestatedNameJsdoc,
-  requireEnumMemberJsdoc,
-  requireExportJsdoc,
-  requirePublicMemberJsdoc,
-  rules,
-} from "./comments.ts"
+import { at, fixtureHfs } from "../../fixtures/tester.ts"
+import { noNonAsciiSource, requireEnumMemberJsdoc, requireExportJsdoc, requirePublicMemberJsdoc, rules } from "./comments.ts"
 import { canonRuleTester } from "../../fixtures/rule-tester.ts"
 
 const tester = canonRuleTester({
@@ -122,14 +115,32 @@ test("contexts/code/be.md: every member of an exported enum carries its own doc"
 const VI_TEXT = "kh\u00E1ch v\u1EEBa chuy\u1EC3n kho\u1EA3n"
 const I18N_FIXTURE = at("src/tests/fixtures/i18n/customer.rows.ts")
 
-test("contexts/code/be.md: a spec or fixture gets no exemption: Vietnamese is refused wherever it is not a message catalog", () => {
+test("contexts/code/be.md: Vietnamese is refused outside a message catalog, but for what a spec quotes and never in its titles", () => {
   assert.doesNotThrow(() => {
     const SPEC = at("src/features/api/plan/application/place-order.handler.spec.ts")
     const FIXTURE = at("src/tests/fixtures/database.ts")
     tester.run("no-non-ascii-source", noNonAsciiSource, {
-      valid: [],
+      valid: [
+        // a spec proves the very sentence a customer reads: a string, a template and a regular expression may hold it
+        { filename: SPEC, code: `const reply = { from: "${VI_TEXT}" }` },
+        { filename: SPEC, code: `it("answers", () => { expect(text).toBe(\`${VI_TEXT}\n\${x} ${VI_TEXT}\`) })` },
+        { filename: SPEC, code: `it("answers", () => { expect(text).toMatch(/${VI_TEXT}/u) })` },
+        { filename: at("src/tests/e2e/order.e2e-spec.ts"), code: `const reply = "${VI_TEXT}"` },
+        { filename: SPEC, code: `it.each([["${VI_TEXT}"]])("reads %s", () => {})` },
+        // stated loss: a title held in a variable
+        { filename: SPEC, code: `const title = "${VI_TEXT}"\nit(title, () => {})` },
+      ],
       invalid: [
-        { filename: SPEC, code: `const reply = { from: "${VI_TEXT}" }`, errors: [{ messageId: "nonAscii" }] },
+        // comments and names of a spec stay English, beside a quoted text too
+        { filename: SPEC, code: `const reply = "${VI_TEXT}" // ${VI_TEXT}`, errors: [{ messageId: "nonAscii" }] },
+        { filename: SPEC, code: `const ${"h\u1EA1n"}Cuoi = "x"`, errors: [{ messageId: "nonAscii" }] },
+        // an emoji or an ornament is refused in a quoted text as well
+        { filename: SPEC, code: `const reply = "done \u2705"`, errors: [{ messageId: "nonAscii" }] },
+        // every form of a title: a template, a concatenation, only, each with its table
+        { filename: SPEC, code: `it(\`${VI_TEXT}\`, () => {})`, errors: [{ messageId: "nonAscii" }] },
+        { filename: SPEC, code: `it("x " + "${VI_TEXT}", () => {})`, errors: [{ messageId: "nonAscii" }] },
+        { filename: SPEC, code: `it.only("${VI_TEXT}", () => {})`, errors: [{ messageId: "nonAscii" }] },
+        { filename: SPEC, code: `it.each([1])("${VI_TEXT}", () => {})`, errors: [{ messageId: "nonAscii" }] },
         { filename: FIXTURE, code: `// ${VI_TEXT}\nconst x = 1`, errors: [{ messageId: "nonAscii" }] },
         { filename: SRC, code: `const reply = "${VI_TEXT}"`, errors: [{ messageId: "nonAscii" }] },
         // a Vietnamese test name is a finding, in a service spec too
@@ -201,6 +212,8 @@ test("contexts/code/be.md: a letter written as an escape is refused like the let
       valid: [
         // control and whitespace escapes decode to non-letters
         { filename: SRC, code: String.raw`const a = "line\nnext\ttab\r\0"` },
+        // a spec may quote the letter in either spelling
+        { filename: at("src/features/api/plan/application/place-order.handler.spec.ts"), code: String.raw`const text = "kh\u00e1ch"` },
         // a no-break space and the zero-width characters are not letters
         { filename: SRC, code: String.raw`const a = "a\u00a0b\u200bc\u200dd\u2060e\ufeff"` },
         { filename: SRC, code: String.raw`const a = "a\u{a0}b\u{200b}c"` },
@@ -240,40 +253,14 @@ test("contexts/code/be.md: a letter written as an escape is refused like the let
         // an emoji written as an escape
         { filename: SRC, code: String.raw`const label = "done \u2705"`, errors: [escaped] },
         { filename: SRC, code: String.raw`const label = "\u{1F600}"`, errors: [escaped] },
-        // a test title, a spec and a fixture outside the i18n slot get no exemption
+        // a test title and a fixture outside the i18n slot get no exemption, and an emoji none in a spec
+        { filename: at("src/features/api/plan/application/place-order.handler.spec.ts"), code: String.raw`const text = "\u{1F600}"`, errors: [escaped] },
         { filename: at("src/features/api/plan/application/place-order.handler.spec.ts"), code: String.raw`it("kh\u00e1ch", () => {})`, errors: [escaped] },
         { filename: at("src/tests/fixtures/customer.rows.ts"), code: String.raw`export const ROW = "kh\u00e1ch"`, errors: [escaped] },
         // a letter beside a harmless escape is still refused
         { filename: SRC, code: String.raw`const label = "a\n\u00e1"`, errors: [escaped] },
         // two literals, two findings
         { filename: SRC, code: String.raw`const a = ["\u00e1", "\u1ebf"]`, errors: [escaped, escaped] },
-      ],
-    })
-  })
-})
-
-test("contexts/code/be.md: a doc block that only re-spells the declared name is a doc in shape only", () => {
-  assert.doesNotThrow(() => {
-    tester.run("no-restated-name-jsdoc", noRestatedNameJsdoc, {
-      valid: [
-        // says what it is FOR, in words the name itself does not carry
-        "/** Reads a member. */\nexport const readUser = () => null",
-        // real consequence, not the member's own name re-spelled
-        "/** x */\nexport enum Verdict {\n  /** Nothing settled, so nothing is granted. */\n  Pending,\n}",
-        // no doc block at all is require-export-jsdoc's concern, not this rule's
-        "export const readUser = () => null",
-      ],
-      invalid: [
-        // "the" and "function" are filler; what is left is exactly "read user" - the name re-spelled
-        {
-          code: "/** The read user function. */\nexport const readUser = () => null",
-          errors: [{ messageId: "restated" }],
-        },
-        // the law's own anchor example: "the pending state" teaches nothing "Pending" did not already say
-        {
-          code: "/** x */\nexport enum Verdict {\n  /** The pending state. */\n  Pending,\n}",
-          errors: [{ messageId: "restated" }],
-        },
       ],
     })
   })
@@ -327,15 +314,6 @@ test("enum member tags cannot substitute for a consequence description", () => {
     tester.run("require-enum-member-jsdoc", requireEnumMemberJsdoc, {
       valid: ["export enum Verdict { /** No grant may be made until settlement. */ Pending }"],
       invalid: ["/** */", "/** @type {string} */", "/** ... */", "/** @file Values module. */"].map((doc) => ({ code: "export enum Verdict { " + doc + " Pending }", errors: [{ messageId: "jsdoc" }] })),
-    })
-  })
-})
-
-test("parameter tags cannot conceal an export description that only restates its name", () => {
-  assert.doesNotThrow(() => {
-    tester.run("no-restated-name-jsdoc", noRestatedNameJsdoc, {
-      valid: ["/** Reads an authorized member.\n * @param id - Stable account id.\n */\nexport const readUser = (id: string) => id"],
-      invalid: [{ code: "/** The read user function.\n * @param id - Stable account id.\n */\nexport const readUser = (id: string) => id", errors: [{ messageId: "restated" }] }],
     })
   })
 })

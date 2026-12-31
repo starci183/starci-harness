@@ -3,7 +3,7 @@
 import test from "node:test"
 import { RuleTester } from "eslint"
 import tsParser from "@typescript-eslint/parser"
-import { at, fixtureHfs, canonTester } from "../../fixtures/typed/tester.ts"
+import { at, fixtureHfs, canonTester } from "../../fixtures/tester.ts"
 import { propsFieldsReadonly } from "./props-and-slots.ts"
 
 const COMPONENT = at("apps/web/src/components/branches/Card/index.tsx")

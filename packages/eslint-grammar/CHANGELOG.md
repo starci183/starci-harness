@@ -5,6 +5,10 @@ Earlier release notes are in Git at `85624cbbe`.
 ## 0.64.29 - 2026-12-31
 
 - Changed: the specs share one reading of the Grammar's sources; no rule changed. App follow-up: none.
+## 0.64.29 - 2027-01-01
+
+- Fixed: `gap-proximity` accepts a `Grid` of kind `pair`, `sections` or `featured` directly in a `PaneSection gap="section"`: its portions are sections of the pane. Its message asks only for a gap the component's type takes, and names the scale as it is (4, 8, 16, 32, 48).
+  App follow-up: none.
 
 ## 0.64.28 - 2026-12-31
 

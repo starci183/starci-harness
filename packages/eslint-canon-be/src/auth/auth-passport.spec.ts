@@ -8,7 +8,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import tsParser from "@typescript-eslint/parser"
 import { canonRuleTester } from "../../fixtures/rule-tester.ts"
-import { at, fixtureHfs } from "../../fixtures/typed/tester.ts"
+import { at, fixtureHfs } from "../../fixtures/tester.ts"
 import { refreshTokenCookieOnly, rules } from "./auth-passport.ts"
 
 const tester = canonRuleTester({

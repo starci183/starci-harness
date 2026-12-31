@@ -3,13 +3,13 @@
 import test from 'node:test';
 import { explicitHandlerReturnType } from './type-safety.ts';
 import { appDeclaration } from '../../fixtures/app.ts';
-import { BE_DECLARATION, TYPED_ROOT, at, ruleTester } from '../../fixtures/typed/tester.ts';
+import { BE_DECLARATION, PLAIN_ROOT, at, ruleTester } from '../../fixtures/tester.ts';
 import { hfsFromDeclaration } from '../lib/hfs.ts';
 
 test(`Handler return types valid and invalid cases`, () => {
-  const hfs = hfsFromDeclaration({ ...appDeclaration('be', BE_DECLARATION) }, TYPED_ROOT);
+  const hfs = hfsFromDeclaration({ ...appDeclaration('be', BE_DECLARATION) }, PLAIN_ROOT);
   const filename = at('src/modules/domain/plan/plan.service.ts');
-  ruleTester({ root: TYPED_ROOT, hfs }).run('explicit-handler-return-type', explicitHandlerReturnType, {
+  ruleTester({ hfs }).run('explicit-handler-return-type', explicitHandlerReturnType, {
     valid: [
       { filename, code: 'export class PlanResolver { @Query() plan(): string { return "ready"; } }' },
       { filename, code: '@Injectable() export class PlanService { load(): number { return 1; } private helper() { return 1; } }' },

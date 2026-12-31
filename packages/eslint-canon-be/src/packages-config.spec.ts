@@ -9,11 +9,10 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { TSESLint } from "@typescript-eslint/utils"
-import { starciBeConfig, starciBePackagesConfig, recommended } from "./index.ts"
+import { starciBePackagesConfig, recommended } from "./index.ts"
 import { PACKAGE_IGNORED, PACKAGE_SOURCE_FILES } from "./lib/config.ts"
 import { packagesHfsFromDeclaration } from "./lib/hfs.ts"
 import { appDeclaration } from "../fixtures/app.ts"
-import { fixtureHfs } from "../fixtures/typed/tester.ts"
 
 const TSCONFIG = JSON.stringify({
     compilerOptions: { target: "ES2022", module: "ESNext", moduleResolution: "Bundler", strict: true, noEmit: true, skipLibCheck: true, jsx: "preserve" },
@@ -64,29 +63,24 @@ const appWith = (files: Readonly<Record<string, string>>, starci?: unknown, ext?
 /** The messages of linting the text of a package file at its place under the app root (typed: the package's own tsconfig finds it). */
 const lint = async (root: string, hfs: ReturnType<typeof packagesHfsFromDeclaration>, file: string, text: string) => {
     const linter = new TSESLint.Linter({ cwd: root })
-    return linter.verify(text, await starciBePackagesConfig({ hfs }), { filename: join(root, file) })
+    return linter.verify(text, starciBePackagesConfig({ hfs }), { filename: join(root, file) })
 }
 
 test("the config narrows the files to the package source and knows no folder of a package: an undeclared package is back end whole", async () => {
     const app = appWith({})
     try {
-        const config = await starciBePackagesConfig({ hfs: app.hfs })
+        const config = starciBePackagesConfig({ hfs: app.hfs })
         assert.deepEqual(config[0], { ignores: [...PACKAGE_IGNORED] })
         const scoped = config.slice(1).filter((block) => block.files !== undefined)
-        assert.ok(scoped.length >= 2, "the rule block and the Sonar way block over the source")
+        assert.equal(scoped.length, 1, "the rule block over the source")
         const ruleBlocks = scoped.filter((block) => block.rules !== undefined && "starci-be/explicit-export-surface" in block.rules)
         assert.deepEqual(ruleBlocks.map((block) => block.files), [[...PACKAGE_SOURCE_FILES]])
         // every .tsx file of a package source is the front-end canon's (contexts/code/fe.md), never the back-end canon's
         assert.ok(PACKAGE_SOURCE_FILES.every((glob) => !glob.includes("tsx")))
         assert.deepEqual((ruleBlocks[0]?.ignores ?? []).filter((glob) => glob.startsWith("packages/")), [], "no front-end folder is assumed")
         const rules = ruleBlocks[0]?.rules ?? {}
-        for (const on of ["starci-be/explicit-export-surface", "starci-be/throw-domain-error", "starci-be/function-line-budget"]) assert.equal(rules[on], "error", on)
-        for (const off of [
-            "starci-be/duplicate-code",
-            "starci-be/dead-exports",
-            "starci-be/tier-direction",
-        ]) assert.equal(off in rules, false, `${off} is excluded from package tier`)
-        assert.ok(Object.keys(recommended).filter((name) => name in rules).length > 100, "the rest of the canon is on")
+        for (const on of ["starci-be/explicit-export-surface", "starci-be/no-non-ascii-source", "starci-be/function-line-budget"]) assert.equal(rules[on], "error", on)
+        assert.deepEqual(Object.keys(recommended).filter((name) => !(name in rules)), [], "the rest of the canon is on")
     } finally { app.cleanup() }
 })
 
@@ -99,27 +93,10 @@ test("the slots the project declares `lint: fe` are left to the front-end canon,
             be: [{ files: "packages/sdk/src/views/contract/**", ignores: [] }],
             nivoos: [],
         })
-        const config = await starciBePackagesConfig({ hfs: app.hfs })
+        const config = starciBePackagesConfig({ hfs: app.hfs })
         const ruleBlocks = config.filter((block) => block.rules !== undefined && "starci-be/explicit-export-surface" in block.rules)
         assert.deepEqual(ruleBlocks.map((block) => block.files), [[...PACKAGE_SOURCE_FILES], [["packages/sdk/src/views/contract/**", "**/*.{ts,mts,cts,js,mjs,cjs}"]]])
         assert.deepEqual((ruleBlocks[0]?.ignores ?? []).filter((glob) => glob.startsWith("packages/")), ["packages/sdk/src/views/**", "packages/sdk/src/face/**"])
-    } finally { app.cleanup() }
-})
-
-test("starciBePackagesConfig excludes the 5 BE-side-only capability-ownership rules while starciBeConfig keeps all 5 at error", async () => {
-    const excluded = [
-    ] as const
-    const app = appWith({})
-    try {
-        const pkgConfig = await starciBePackagesConfig({ hfs: app.hfs })
-        const pkgRuleBlocks = pkgConfig.filter((block) => block.rules !== undefined && "starci-be/explicit-export-surface" in block.rules)
-        assert.ok(pkgRuleBlocks.length >= 1)
-        for (const block of pkgRuleBlocks) {
-            for (const rule of excluded) assert.equal(rule in (block.rules ?? {}), false, `${rule} must be excluded on tier === "package"`)
-        }
-        const beConfig = await starciBeConfig({ hfs: fixtureHfs() })
-        const beRules = beConfig[1]?.rules ?? {}
-        for (const rule of excluded) assert.equal(beRules[rule], "error", `${rule} must stay at "error" on starciBeConfig (be/)`)
     } finally { app.cleanup() }
 })
 
@@ -138,10 +115,6 @@ test("the code of a package is linted by the be rules (`explicit-export-surface`
         const messages = await lint(app.root, app.hfs, "packages/sdk/src/node/total.ts", text)
         const found = messages.map((message) => message.ruleId).sort()
         assert.ok(found.includes("starci-be/explicit-export-surface"), `\`explicit-export-surface\` judges the package: ${found.join(", ")}`)
-        for (const excluded of [
-        ]) {
-            assert.equal(found.includes(excluded), false, `${excluded} must not fire on a root package: ${found.join(", ")}`)
-        }
     } finally { app.cleanup() }
 })
 
@@ -185,52 +158,6 @@ test("a package view is the be profile over the paths of the app root: the tier 
         assert.ok(app.hfs.ruleParams?.infraOwners, "the infrastructure owners of the be side judge what a package imports")
     } finally { app.cleanup() }
 })
-
-const BASE_TEXT = [
-    'import { DomainError } from "@starci/common"',
-    "",
-    "/** The codes of the SDK. */",
-    'export type SdkCode = "SDK_REFUSED"',
-    "",
-    "/** The error every refusal of the SDK derives from. */",
-    "export class SdkError extends DomainError<SdkCode> {}",
-    "",
-].join("\n")
-const BARE_TEXT = "/** The error every refusal of the SDK derives from. */\nexport class SdkError extends Error {}\n"
-
-/** The findings of the error rules (`be-error-home`) on a package file. */
-const errorFindings = async (root: string, hfs: ReturnType<typeof packagesHfsFromDeclaration>, file: string, text: string) =>
-    (await lint(root, hfs, file, text)).filter((message) => ["starci-be/throw-domain-error",].includes(message.ruleId ?? "")).map((message) => message.ruleId)
-
-test("a root package throws errors that derive from DomainError of @starci/common, and a raw Error is still refused (`be-error-home`)", async () => {
-    const own = [
-        'import { SdkError } from "../errors"',
-        "",
-        "/** A refusal of the SDK. */",
-        "export class StepRefused extends SdkError {}",
-        "",
-        "/** Refuses a step. */",
-        "export const refuse = (): never => {",
-        '    throw new StepRefused({ code: "SDK_REFUSED" })',
-        "}",
-        "",
-    ].join("\n")
-    const raw = '/** Refuses a step. */\nexport const refuse = (): never => {\n    throw new Error("no")\n}\n'
-    const app = appWith({ "src/errors.ts": BASE_TEXT, "src/node/refuse.ts": own, "src/node/raw.ts": raw })
-    try {
-        assert.deepEqual(await errorFindings(app.root, app.hfs, "packages/sdk/src/errors.ts", BASE_TEXT), [], "a package error family is declared anywhere in the package")
-        assert.deepEqual(await errorFindings(app.root, app.hfs, "packages/sdk/src/node/refuse.ts", own), [], "a subclass of the package error is declared and thrown anywhere in the package")
-        assert.deepEqual(await errorFindings(app.root, app.hfs, "packages/sdk/src/node/raw.ts", raw), ["starci-be/throw-domain-error"])
-    } finally { app.cleanup() }
-})
-
-test("a package's own bare Error class is refused, and errorBase is no declaration any more (`be-error-home`)", async () => {
-    const app = appWith({ "src/errors.ts": BARE_TEXT })
-    try {
-        assert.deepEqual(await errorFindings(app.root, app.hfs, "packages/sdk/src/errors.ts", BARE_TEXT), [])
-    } finally { app.cleanup() }
-})
-
 test("a package declaration that is not { name, file } stops the lint instead of being guessed", () => {
     for (const starci of [true, { errorBase: { name: "SdkError", file: "src/errors.ts" } }, { outcome: { name: "Result", file: "../outside.ts" } }, { errorBase: "SdkError" }, { runtime: { name: "processRuntime", file: "../outside.ts" } }, { runtime: "src/plugin/runtime.ts" }]) {
         const app = appWith({}, starci)

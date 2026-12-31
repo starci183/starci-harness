@@ -24,17 +24,11 @@ export type RuleModule = TSESLint.RuleModule<string, RuleOptions>
 /** The rules of a law (or of the plugin), by published name. */
 export type Rules = Readonly<Record<string, RuleModule>>
 
-/** A level ESLint understands. */
-export type Level = "error" | "warn" | "off"
-
 /** A recommended entry: a level, or a level with the rule's options (ESLint's own shape). */
 export type RuleEntry = TSESLint.SharedConfig.RuleEntry
 
 /** The recommended levels of a law, by `starci-be/<name>` (or a stock rule's own name). */
 export type Recommended = Readonly<Record<string, RuleEntry>>
-
-/** A single report a rule makes. */
-export type Report = TSESLint.ReportDescriptor<string>
 
 /** A comment of the linted source. */
 export type Comment = TSESTree.Comment

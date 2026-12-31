@@ -46,7 +46,7 @@ test("the family config for packages is the family config narrowed to the front-
     assert.equal(scoped.length, whole.length)
     for (const block of scoped) {
       assert.deepEqual(block.files, [...PACKAGE_SOURCE_FILES])
-      assert.deepEqual(block.rules, { ...recommended }, "every family rule is on, at error")
+      assert.deepEqual(block.rules, recommended, "every family rule is on, at error")
       assert.equal(block.settings?.["starci"] && typeof block.settings["starci"] === "object" && "hfs" in block.settings["starci"] ? block.settings["starci"].hfs : null, app.hfs)
     }
     assert.ok(PACKAGE_IGNORED.length > 0)

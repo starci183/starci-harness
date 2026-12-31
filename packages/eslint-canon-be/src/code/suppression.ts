@@ -4,7 +4,7 @@
  * `no-inline-suppression` reports every comment that switches a check off, or declares an exemption, at the place it
  * is written:
  *
- *   - ESLint: `eslint-disable` / `eslint-enable` in every form, an `eslint <rule>: off` configuration comment,
+ *   - ESLint and oxlint: `eslint-disable`, `oxlint-disable` / `eslint-enable` in every form, an `eslint <rule>: off` configuration comment,
  *     `eslint-env`, and a `/* global x *\/` declaration;
  *   - TypeScript: `@ts-ignore`, `@ts-expect-error` and `@ts-nocheck`, wherever they sit in a comment;
  *   - coverage: `istanbul ignore`, `c8 ignore`, `v8 ignore`;
@@ -17,7 +17,7 @@
  */
 import type { Comment, Recommended, RuleModule, Rules } from "../lib/rule.ts"
 
-const ESLINT_DIRECTIVE = /^\s*eslint-(?:disable|enable|env)(?:-next-line|-line)?(?:\s|$)/
+const ESLINT_DIRECTIVE = /^\s*(?:eslint|oxlint)-(?:disable|enable|env)(?:-next-line|-line)?(?:\s|$)/
 const ESLINT_CONFIG = /^\s*eslint\s+[@\w/-]+\s*:\s*(?:0|1|2|off|warn|error|\[)/
 const GLOBAL_DECLARATION = /^\s*globals?\s+[\w$]/
 const TS_DIRECTIVE = /@ts-(?:ignore|expect-error|nocheck)\b/
@@ -44,7 +44,7 @@ export const noInlineSuppression: RuleModule = {
         docs: { description: "No eslint, TypeScript, coverage, Sonar or Prettier suppression comment." },
         schema: [],
         messages: {
-            eslint: "An `eslint-disable`/`eslint-enable`, `eslint-env`, `/* global */` or rule-configuration comment. HFS does not switch a rule off or declare a global in place: fix the code, or propose a change to the rule in the canon.",
+            eslint: "An `eslint-disable`, `oxlint-disable`, `eslint-env`, `/* global */` or rule-configuration comment. HFS does not switch a rule off or declare a global in place: fix the code, or propose a change to the rule in the canon.",
             typescript: "A `@ts-` directive silences the compiler at one place. Fix the type, or narrow it with a guard.",
             coverage: "An `istanbul`/`c8`/`v8 ignore` comment hides code from coverage. Write the test that covers it, or delete the code that nothing reaches.",
             sonar: "A `NOSONAR` or `sonar-disable` comment hides a finding from Sonar. Fix the finding.",

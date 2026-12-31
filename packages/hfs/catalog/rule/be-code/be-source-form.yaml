@@ -1,5 +1,5 @@
 ask: What does BE_SOURCE_FORM require?
-answer: Back-end files use the role-suffix vocabulary `ruleParams.be.suffixes`, named exports with English JSDoc, English-only text outside catalogs and fixtures (a string or template that decodes to a non-ASCII letter through a `\u`, `\u{...}` or `\x` escape counts as the letter itself; control, whitespace and zero-width escapes do not), named public contracts and no test doubles in production source.
+answer: Back-end files use the role-suffix vocabulary `ruleParams.be.suffixes`, named exports with English JSDoc, English-only text outside catalogs, the i18n fixtures and what a spec quotes in a string, template or regular expression, its titles excepted (a string or template that decodes to a non-ASCII letter through a `\u`, `\u{...}` or `\x` escape counts as the letter itself; control, whitespace and zero-width escapes do not), named public contracts and no test doubles in production source.
 data:
   code: "BE_SOURCE_FORM"
   failureCodes: ["BE_SOURCE_FORM", "BE_PUBLIC_CONTRACT_FORM"]

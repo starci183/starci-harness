@@ -4,11 +4,11 @@
  *   node --test src/testing/test-world.spec.ts
  */
 import test from "node:test"
-import { at, typedTester } from "../../fixtures/typed/tester.ts"
+import { at, plainTester } from "../../fixtures/tester.ts"
 import { rules, testsNoOverride } from "./test-world.ts"
 import assert from "node:assert/strict"
 
-const tester = typedTester()
+const tester = plainTester()
 const E2E = at("src/tests/e2e/checkout/place-order.e2e-spec.ts")
 const INTEGRATION = at("src/tests/integration/order/place-order.integration-spec.ts")
 const FIXTURE = at("src/tests/fixtures/order.builders.ts")

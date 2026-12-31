@@ -1,23 +1,14 @@
 /**
- * The rule that holds `contexts/code/fe.md`.
+ * `connected-block-has-presentational-twin`: a block that reads is two files. `index.tsx` reads and renders `XBase` alone; `component.tsx` holds `XBase`
+ * and draws from its props. The other right way, one component that reads and draws, is not ours.
  *
- * ONE RULE, AND IT WATCHES ONE HALF. The drawing half's purity is checkable: a file that fetches,
- * reads a store or resolves a word is visible in what it calls. The connected half's discipline is
- * not - a file that draws badly, or settles the wrong situation, looks exactly like one that does
- * neither. So this rule guards the boundary from the side where a machine can see it, and the other
- * side stays a matter for review.
- *
- * The scope is the slot. The role `drawing` of a component owner is the drawing half in every tier
- * that splits, so the slot does the scoping and the rule needs no configuration.
+ * That the drawing half reads nothing is asked by hfs, by what the file imports.
  */
 
 import type { TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type AnyContext, type Rules, type Recommended } from "../lib/rule.ts"
 import { hfsOf } from "../lib/hfs.ts"
 import { fileOf, inSlot, kindOfFile, roleOfFile } from "../lib/scope.ts"
-
-/** The drawing half: the file the slot gives the role `drawing` (`component.tsx` of a component, feature or shared-package owner). */
-const isDrawingHalf = (context: AnyContext): boolean => roleOfFile(context) === "drawing"
 
 /** A connected block entrypoint (the `entry` of a block owner) and the public name its folder fixes. */
 const connectedBlock = (context: AnyContext): string | null => {
@@ -39,38 +30,6 @@ const REACHES_FOR_THE_WORLD =
   /^(?:useSWR|useSWRMutation|useSWRConfig|use[A-Za-z0-9]*Swr|useQuery|useLazyQuery|useMutation|useSubscription|useApolloClient|useForm|useFormContext|useController|useWatch|use[A-Za-z0-9]*Form|useAppSelector|useAppDispatch|useSelector|useDispatch|use[A-Za-z0-9]*Store|use[A-Za-z0-9]*SocketIo|use[A-Za-z0-9]*WithToast|useTranslations|useLocale|useFormatter|query[A-Z][A-Za-z0-9]*|mutation[A-Z][A-Za-z0-9]*)$/
 
 // -- contexts/code/fe.md -----------------------------------------------------
-
-/** The drawing half receives everything and asks for nothing. */
-export const presentationalPurity = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "The drawing half takes resolved props: no request, no store, no translation, no import (type or value) from `@/hooks`." },
-    schema: [],
-    messages: {
-      reaches:
-        "`{{name}}(...)` reaches for the world from the drawing half. This file must be renderable from a fixture - that is what makes it testable without standing the world up first, and it is the whole reason the split exists. Move the call to `index.tsx` and pass the result down as a settled situation.",
-      hookType:
-        "`{{source}}` lends the drawing half a type derived from a hook. The pure half declares its own atom view types (strings, numbers, booleans, plain objects, a DataSlot per read); a hook-derived type ties it to the world it must be renderable without.",
-    },
-  },
-  create(context) {
-    if (!isDrawingHalf(context)) return {}
-    return {
-      ImportDeclaration(node) {
-        const source = node.source.value
-        if (source === "@/hooks" || source.startsWith("@/hooks/")) context.report({ node, messageId: "hookType", data: { source } })
-      },
-      CallExpression(node) {
-        const callee = node.callee
-        if (!callee || callee.type !== "Identifier") return
-        if (!REACHES_FOR_THE_WORLD.test(callee.name)) return
-        context.report({ node, messageId: "reaches", data: { name: callee.name } })
-      },
-    }
-  },
-})
-
-// -- contexts/code/fe.md -------------------------------------------------
 
 /** A connected block delegates every render path to its exact pure twin. */
 export const connectedBlockHasPresentationalTwin = defineRule({
@@ -149,7 +108,6 @@ export const connectedBlockHasPresentationalTwin = defineRule({
 
 /** The rules this law contributes to the plugin. */
 export const rules: Rules = {
-  "presentational-purity": presentationalPurity,
   "connected-block-has-presentational-twin": connectedBlockHasPresentationalTwin,
 }
 

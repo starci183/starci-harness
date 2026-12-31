@@ -214,6 +214,9 @@ export const fragmentContext = <C extends object>(context: C): C => {
 /** The rules already wrapped by `exemptFragment`: a rule is wrapped once, whichever law gathers it. */
 const wrapped = new WeakSet<object>()
 
+/** Whether a published rule leaves the code of a `<Fragment>` region alone. */
+export const isLeavingFragments = (rule: object): boolean => wrapped.has(rule)
+
 /**
  * A canon rule that leaves the code of a Fragment region alone. The wrapping is done on the rule itself (its `create`), so the rule a law
  * module exports, the rule a plugin publishes and the rule a spec runs are one object and all of them leave the region alone.

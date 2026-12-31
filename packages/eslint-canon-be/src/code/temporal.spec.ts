@@ -1,8 +1,8 @@
 import test from "node:test"
-import { at, typedTester } from "../../fixtures/typed/tester.ts"
+import { at, plainTester } from "../../fixtures/tester.ts"
 import { noAmbientClock } from "./temporal.ts"
 
-const tester = typedTester()
+const tester = plainTester()
 const CLOCK = at("src/modules/platform/clock/system-clock.service.ts")
 const CLOCK_SPEC = at("src/modules/platform/clock/system-clock.service.spec.ts")
 const SERVICE = at("src/modules/domain/order/order.service.ts")

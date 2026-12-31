@@ -1,28 +1,13 @@
 /** Focused tests for named React props and component-owned styling. */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester, typedTester } from "../../fixtures/typed/tester.ts"
-import {
-  noCssDoorTypeLaundering,
-  noInlineParameterType,
-  noPerPartClassNameProp,
-  noPublicClassNameProp,
-  noPublicFrameCssProps,
-  propsFieldsReadonly,
-  publicComponentSignature,
-  rules,
-  tierChildren,
-} from "./props-and-slots.ts"
+import { at, plainTester } from "../../fixtures/tester.ts"
+import { noInlineParameterType, propsFieldsReadonly, publicComponentSignature, rules } from "./props-and-slots.ts"
 
-const tester = slotTester()
-const typed = typedTester()
+const tester = plainTester()
 const COMPONENT = at("apps/web/src/components/branches/SurfaceCard/index.tsx")
 const PACKAGE_BRANCH = at("packages/app-ui/src/branches/SurfaceCard/index.tsx")
 const NOT_A_COMPONENT = at("apps/web/src/modules/components/SurfaceCard.tsx")
-const FEED = at("apps/web/src/components/blocks/Feed/index.tsx")
-const FRAME = at("apps/web/src/components/frames/Card/index.tsx")
-const LEAF = at("apps/web/src/components/leaves/Tag/index.tsx")
-const COMPOSITE = at("apps/web/src/components/composites/Row/index.tsx")
 
 test("every exported rule has the ESLint rule shape", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule?.meta && rule.create, `${name} is not a rule`)
@@ -58,61 +43,6 @@ test("exported React components use one props parameter with the matching type",
       { filename: PACKAGE_BRANCH, code: "export const SurfaceCard = (props: SurfaceCardProps, extra: number) => <div />", errors: [{ messageId: "parameter" }] },
       { filename: COMPONENT, code: "export function SurfaceCard(props: SurfaceCardProps) { return <div>{props.children}</div> }", errors: [{ messageId: "parameter" }] },
     ],
-  }))
-})
-
-test("only a frame takes children", () => {
-  assert.doesNotThrow(() => tester.run("tier-children", tierChildren, {
-    valid: [
-      { filename: FRAME, code: "type CardProps = { readonly children: ReactNode }" },
-      { filename: LEAF, code: "type TagProps = { readonly children: string }" },
-      { filename: LEAF, code: "type TagProps = { readonly children?: never }" },
-      { filename: COMPOSITE, code: "type RowProps = { readonly children?: never; readonly body: ReactNode }" },
-      { filename: COMPOSITE, code: "type RowProps = { readonly body: ReactNode }" },
-      { filename: NOT_A_COMPONENT, code: "type RowProps = { readonly children: ReactNode }" },
-    ],
-    invalid: [
-      { filename: COMPOSITE, code: "type RowProps = { readonly children: ReactNode }", errors: [{ messageId: "none" }] },
-      { filename: COMPONENT, code: "type CardProps = { readonly children?: ReactNode }", errors: [{ messageId: "none" }] },
-      { filename: FEED, code: "type FeedProps = { readonly children: ReactNode }", errors: [{ messageId: "none" }] },
-      { filename: LEAF, code: "type TagProps = { readonly children: ReactNode }", errors: [{ messageId: "leaf" }] },
-      { filename: COMPOSITE, code: "type RowProps = PropsWithChildren<{ readonly label: string }>", errors: [{ messageId: "withChildren" }] },
-    ],
-  }))
-})
-
-test("styling ownership rules keep internal CSS doors closed", () => {
-  assert.doesNotThrow(() => tester.run("no-per-part-classname-prop", noPerPartClassNameProp, {
-    valid: [{ filename: COMPONENT, code: "type Props = { tone: 'quiet' | 'loud' }" }, { filename: NOT_A_COMPONENT, code: "type Props = { titleClassName?: string }" }],
-    invalid: [{ filename: PACKAGE_BRANCH, code: "type Props = { titleClassName?: string }", errors: [{ messageId: "perPart" }] }, { filename: COMPONENT, code: "type Props = { titleClassName?: string }", errors: [{ messageId: "perPart" }] }],
-  }))
-  assert.doesNotThrow(() => typed.run("no-public-classname-prop", noPublicClassNameProp, {
-    valid: [
-      { filename: COMPONENT, code: "type Props = { tone: 'quiet' | 'loud' }" },
-      { filename: NOT_A_COMPONENT, code: "type Props = { className?: string }" },
-      // a widget of a module is not a house component: its owner is no component layer
-      { filename: FEED, code: "import { Widget } from \"../../../modules/widgets/Widget\"\nexport const C = () => <Widget className=\"x\" />" },
-      { filename: FEED, code: "import { Badge } from \"../../leaves/Badge\"\nexport const C = () => <Badge>x</Badge>" },
-    ],
-    invalid: [
-      { filename: COMPONENT, code: "type Props = { className?: string }", errors: [{ messageId: "declaration" }] },
-      { filename: PACKAGE_BRANCH, code: "type Props = { classNames?: string }", errors: [{ messageId: "declaration" }] },
-      { filename: FEED, code: "import { Badge } from \"../../leaves/Badge\"\nexport const C = () => <Badge className=\"x\" />", errors: [{ messageId: "usage" }] },
-    ],
-  }))
-  assert.doesNotThrow(() => tester.run("no-public-frame-css-props", noPublicFrameCssProps, {
-    valid: [
-      { filename: at("apps/web/src/components/leaves/Stack/index.tsx"), code: "type Props = { gap?: string }" },
-      { filename: at("packages/app-ui/src/leaves/Stack/index.tsx"), code: "type Props = { gap?: string }" },
-      { filename: NOT_A_COMPONENT, code: "type Props = { gap?: string }" },
-    ],
-    invalid: [{ filename: PACKAGE_BRANCH, code: "type Props = { gap?: string }", errors: [{ messageId: "css" }] }, { filename: COMPONENT, code: "type Props = { gap?: string }", errors: [{ messageId: "css" }] }],
-  }))
-  assert.doesNotThrow(() => tester.run("no-css-door-type-laundering", noCssDoorTypeLaundering, {
-    valid: [
-      { filename: COMPONENT, code: "type Props = Pick<Base, 'tone'>" },
-    ],
-    invalid: [{ filename: at("apps/web/src/hooks/item/useItem.ts"), code: "type Props = Omit<Base, 'style'>", errors: [{ messageId: "utility" }] }, { filename: COMPONENT, code: "type Props = Omit<Base, 'className'>", errors: [{ messageId: "utility" }] }],
   }))
 })
 

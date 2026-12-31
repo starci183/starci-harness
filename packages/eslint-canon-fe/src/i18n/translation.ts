@@ -27,9 +27,9 @@
 
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "../lib/rule.ts"
-import { isContentFile } from "../code/comments.ts"
+import { isContentFile } from "../lib/scope.ts"
 import { variableOf } from "../lib/bindings.ts"
-import { globalReferences, isComponentFile, kindOfFile } from "../lib/scope.ts"
+import { isComponentFile, kindOfFile } from "../lib/scope.ts"
 import { why } from "../lib/why.ts"
 
 /** True when a file sits in a component layer that must not resolve copy: every layer but `blocks` receives every word it renders, so it can know no domain and no sentence. */
@@ -346,44 +346,12 @@ export const noCopyInCall = defineRule({
   },
 })
 
-/** Browser alerts bypass the application's translated toast feedback. */
-export const noAlert = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "FE_NO_ALERT: feedback uses the toast module rather than browser alert()." },
-    schema: [],
-    messages: {
-      alert: "FE_NO_ALERT: browser alert() bypasses the application feedback surface. Use the toast module with a translated message.",
-    },
-  },
-  create(context) {
-    const calls: TSESTree.CallExpression[] = []
-    return {
-      CallExpression(node) { calls.push(node) },
-      "Program:exit"() {
-        const globals = new Set(globalReferences(context, new Set(["alert", "window", "globalThis", "self"])))
-        for (const node of calls) {
-          const callee = node.callee
-          const direct = callee.type === "Identifier" && callee.name === "alert" && globals.has(callee)
-          const member = callee.type === "MemberExpression" && memberName(callee) === "alert" && callee.object.type === "Identifier" && globals.has(callee.object)
-          if (direct || member) context.report({ node, messageId: "alert" })
-        }
-      },
-    }
-  },
-})
-
 // Subcodes remain available to catalog validation when this module is imported independently.
 Object.assign(why, {
   "no-copy-in-call": {
     code: "FE_COPY_IN_CALL",
     en: "`<file>` passes literal copy to a toast or a Zod validation message.",
     fix: "Resolve feedback and validation messages from the next-intl catalogue with t().",
-  },
-  "no-alert": {
-    code: "FE_NO_ALERT",
-    en: "`<file>` calls browser alert(), bypassing the application's feedback surface.",
-    fix: "Use the toast module with a translated message.",
   },
 })
 
@@ -392,7 +360,6 @@ export const rules = {
   "no-copy-resolution-below-block": noCopyResolutionBelowBlock,
   "no-hardcoded-copy": noHardcodedCopy,
   "no-copy-in-call": noCopyInCall,
-  "no-alert": noAlert,
 } satisfies Rules
 
 /**

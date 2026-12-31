@@ -2,7 +2,7 @@
 // proves: BE_SERVICE_ISOLATION
 import test from "node:test"
 import { appDeclaration } from "../../fixtures/app.ts"
-import { at, TYPED_ROOT, ruleTester } from "../../fixtures/typed/tester.ts"
+import { at, PLAIN_ROOT, ruleTester } from "../../fixtures/tester.ts"
 import { hfsFromDeclaration } from "../lib/hfs.ts"
 import { builderArrangesOnly } from "./builders.ts"
 
@@ -11,8 +11,8 @@ const service = at("apps/order/src/app.module.ts")
 
 const hfs = hfsFromDeclaration({ ...appDeclaration("be", {
       apps: [{ name: "order", kind: "api" }, { name: "billing", kind: "worker" }],
-  }) }, TYPED_ROOT)
-  const tester = ruleTester({ root: TYPED_ROOT, hfs })
+  }) }, PLAIN_ROOT)
+  const tester = ruleTester({ hfs })
 
   test(`\`be-test-builder-arranges\`: valid deterministic builders pass and invalid assertion imports fail`, () => {
       tester.run("builder-arranges-only", builderArrangesOnly, {

@@ -20,8 +20,8 @@ import { isSpecFile } from "../lib/path.ts"
 import type { Recommended, RuleModule, Rules } from "../lib/rule.ts"
 
 const RUNNERS = new Set(["describe", "it", "test"])
-const MARKED = new Set(["xit", "xtest", "xdescribe", "fit", "ftest", "fdescribe"])
-const BLOCKING_MEMBERS = new Set(["skip", "skipIf", "runIf", "todo", "only"])
+const MARKED = new Set(["xit", "xtest", "xdescribe"])
+const BLOCKING_MEMBERS = new Set(["skip", "skipIf", "runIf", "todo"])
 const RUNNER_PACKAGES = new Set(["@jest/globals", "vitest"])
 
 /** The variable a name resolves to from a scope, or null for an unresolved (global) name. */
@@ -43,7 +43,7 @@ const importedFrom = (def: TSESLint.Scope.Definition): unknown => {
 export const specNoSkip: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "No spec or test-tree file skips, focuses, marks todo or selects its runner conditionally; a contract spec's missing sandbox is a failing test of the test-world library's `sandbox.describe`, never a skip." },
+        docs: { description: "No spec or test-tree file skips, marks todo or selects its runner conditionally; a contract spec's missing sandbox is a failing test of the test-world library's `sandbox.describe`, never a skip." },
         schema: [],
         messages: {
             skip: "`{{what}}` keeps a test from running. A spec runs every test it declares: delete it or write it. Nothing skips: a contract spec calls `useSandbox(...)` of `@starci/test-world` and writes `sandbox.describe(...)`, which fails naming the missing keys when the sandbox is not configured.",

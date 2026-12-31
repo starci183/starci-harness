@@ -5,10 +5,10 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, BE_DECLARATION, typedTester } from "../../fixtures/typed/tester.ts"
+import { at, BE_DECLARATION, plainTester } from "../../fixtures/tester.ts"
 import { workerStallLimit } from "./queue-worker.ts"
 
-const tester = typedTester({ declaration: { ...BE_DECLARATION, patterns: ["queue"] } })
+const tester = plainTester({ declaration: { ...BE_DECLARATION, patterns: ["queue"] } })
 
 const CLIENT = at("src/modules/platform/queue/bullmq-queue-transport.client.ts")
 const MODULE = at("src/modules/platform/queue/queue.module.ts")

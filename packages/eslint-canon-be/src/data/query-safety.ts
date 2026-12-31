@@ -1,209 +1,61 @@
 /**
- * The rules that keep a database call safe to run in production (`be-sql-interpolated`, `be-query-unbounded`, `be-query-in-loop`).
+ * `query-needs-limit`: a list read on the `EntityManager` states its bound: `take` stands in its options. The other right way, small tables read whole,
+ * is not ours, since no table says that it stays small.
  *
- * SQL text is a `SqlText` constant built with the `sql` tag in the test world; a dynamic identifier is a
- * `SqlIdent` from `ident()`; a value is a numbered parameter. Every receiver is identified by its TypeScript type
- * (`EntityManager`, `QueryRunner`, `DataSource` from `typeorm`), never by its name, and every path question goes to the
- * HFS slot view. No rule here parses SQL text: what a statement reads and writes is judged by the architecture
- * machine (`be-sql-table-owner`).
+ * The manager is known by the type this file writes for it (lib/transactions.ts).
  *
- * - `no-interpolated-sql` (`be-sql-interpolated` `BE_SQL_INTERPOLATED`) - a substitution inside the `sql` tag is a `SqlIdent`; a `.query(`
- *   string built by template or concatenation is refused. One file is the owner `be-persistence-no-raw-sql` names for the call and LISTEN statements,
- *   `platform/database/database.client.ts` of an app: there a `.query(` template may substitute only the checked parts its own
- *   validator brands (`DbFunctionPart`, `DbParameterList` declared in that file); any other substitution, a `+` and the same
- *   template in any other file stay refused.
- * - `query-needs-limit` (`be-query-unbounded` `BE_QUERY_UNBOUNDED`) - `find`, `findBy` and `findAndCount` on an `EntityManager` carry `take`.
- * - `no-query-in-loop` (`be-query-in-loop` `BE_QUERY_IN_LOOP`) - an `EntityManager` read does not run once per element of a loop.
+ * WHAT IT LETS THROUGH: options that come whole from another place (`find(Order, options)`, `{ ...page }` of a parameter), since this file does not say
+ * what they hold; and a manager this file writes no type for.
  */
-import ts from "typescript"
-import { hfsOf } from "../lib/hfs.ts"
-import { baseNameOf, inDatabaseCapability, infraTypeOf } from "../lib/persistence.ts"
-import { isPackageType, typed, typeOrigins } from "../lib/types.ts"
+import { keyText, memberName, unwrapped, variableOf } from "../lib/names.ts"
+import { connectionOf } from "../lib/transactions.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "../lib/rule.ts"
-import type { HfsView } from "../lib/hfs.ts"
-import type { TypeOrigin } from "../lib/types.ts"
 
-/** The property a call goes through: `manager.query(...)` gives `query`. */
-const calleeProperty = (node: TSESTree.CallExpression): string | null =>
-    node.callee.type === "MemberExpression" && !node.callee.computed && node.callee.property.type === "Identifier"
-        ? node.callee.property.name
-        : null
+const LIST_READS = new Set(["find", "findBy", "findAndCount", "findAndCountBy"])
 
-/** Whether a type origin is declared by the platform database capability (where `SqlText`, `SqlIdent` and `sql` live). */
-const fromDatabaseCapability = (hfs: HfsView, origin: TypeOrigin): boolean => {
-    const found = hfs.classify(origin.file)
-    return found.slot === "be.platform" && found.bindings?.capability === "database"
+/** The object an expression stands for: written in place, or a `const` of this file. */
+const writtenObject = (context: Context, node: Node): TSESTree.ObjectExpression | null => {
+    const value = unwrapped(node)
+    if (value.type === "ObjectExpression") return value
+    if (value.type !== "Identifier") return null
+    const definition = variableOf(context, value)?.defs[0]
+    return definition?.type === "Variable" && definition.node.init !== null && definition.node.id.type === "Identifier" ? writtenObject(context, definition.node.init) : null
 }
 
-/** Whether the value at `node` has the branded type `name` exported by the platform database capability. */
-const hasBrand = (context: Context, hfs: HfsView, node: Node, name: string): boolean => typeOrigins(context, node).some((origin) => origin.name === name && fromDatabaseCapability(hfs, origin))
-
-/** Whether a call goes through `.query` on a manager, runner or data source. */
-const isQueryCall = (context: Context, node: TSESTree.CallExpression): boolean => calleeProperty(node) === "query" && node.callee.type === "MemberExpression" && infraTypeOf(context, node.callee.object) !== null
-
-// -- R36 -----------------------------------------------------------------------------------------------
-
-/** The one file `be-persistence-no-raw-sql` names as the composer of a function-call statement: `platform/database/database.client.ts`. */
-const CALL_STATEMENT_FILE = "database.client.ts"
-
-/** The brands the call-statement file gives the checked parts it splices: a function-name part and a numbered parameter list. */
-const CALL_STATEMENT_BRANDS = ["DbFunctionPart", "DbParameterList"]
-
-/** Whether a file is the call-statement owner of the platform database capability. */
-const isCallStatementFile = (hfs: HfsView, filename: string): boolean =>
-    baseNameOf(filename) === CALL_STATEMENT_FILE && inDatabaseCapability(hfs, filename)
-
-/** Whether a substitution has a brand the call-statement file itself declares for the parts it checked. */
-const isCheckedCallPart = (context: Context, hfs: HfsView, node: Node): boolean =>
-    typeOrigins(context, node).some((origin) => CALL_STATEMENT_BRANDS.includes(origin.name) && isCallStatementFile(hfs, origin.file))
-
-/** A statement is text plus parameters; a value never becomes part of the text. */
-export const noInterpolatedSql: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "Inside the `sql` tag every substitution is a `SqlIdent`; a `.query(...)` string is never built by template or concatenation." },
-        schema: [],
-        messages: {
-            substitution:
-                "This substitution (`{{expression}}`) is not a `SqlIdent`. A value spliced into a statement is an injection hole and defeats the plan cache. Pass a value as a numbered parameter (`$1`) in the array argument; a dynamic identifier goes through `ident(name, allowed)`, which checks it against a fixed list and is the only substitution the `sql` tag accepts.",
-            built:
-                "This SQL text is built with a template or a `+`. A value spliced into a statement is an injection hole. Use the entity manager or callDbFunction. For a test-world probe, use the sql tag with numbered parameters ($1) and pass values in the argument array.",
-        },
-    },
-    create(context) {
-        const hfs = hfsOf(context)
-        const sourceCode = context.sourceCode
-        const filename = context.filename
-        const callStatementFile = isCallStatementFile(hfs, filename)
-        /** A `.query(` template is built text, unless every substitution is a part the call-statement file checked (`be-persistence-no-raw-sql`). */
-        const builtTemplate = (template: TSESTree.TemplateLiteral): boolean =>
-            template.expressions.length > 0 && !(callStatementFile && template.expressions.every((expression) => isCheckedCallPart(context, hfs, expression)))
-        return {
-            TaggedTemplateExpression(node) {
-                if (!typeOrigins(context, node.tag).some((origin) => origin.name === "sql" && fromDatabaseCapability(hfs, origin))) return
-                for (const expression of node.quasi.expressions) {
-                    if (!hasBrand(context, hfs, expression, "SqlIdent")) {
-                        context.report({ node: expression, messageId: "substitution", data: { expression: sourceCode.getText(expression).slice(0, 60) } })
-                    }
-                }
-            },
-            CallExpression(node) {
-                if (!isQueryCall(context, node)) return
-                const first = node.arguments[0]
-                if (first?.type === "TemplateLiteral" && builtTemplate(first)) context.report({ node: first, messageId: "built" })
-                else if (first?.type === "BinaryExpression" && first.operator === "+") context.report({ node: first, messageId: "built" })
-            },
-        }
-    },
+/** Whether the options state a bound, or hold something this file does not show. */
+const mayBeBounded = (context: Context, node: Node): boolean => {
+    const options = writtenObject(context, node)
+    if (options === null) return true
+    return options.properties.some((property) => property.type === "SpreadElement" ? mayBeBounded(context, property.argument) : keyText(property.key) === "take")
 }
-
-// -- `be-query-unbounded` -----------------------------------------------------------------------------------------------
-
-/** The effective options type includes spreads in write order. Every possible options object needs a numeric bound. */
-const hasTake = (context: Context, options: TSESTree.CallExpressionArgument): boolean => {
-    const { checker, toTs } = typed(context)
-    const at = toTs(options)
-    const bounded = (type: ts.Type): boolean => {
-        if (type.isUnion()) return type.types.every(bounded)
-        const take = checker.getPropertyOfType(type, "take")
-        if (!take || (take.flags & ts.SymbolFlags.Optional) !== 0) return false
-        const value = checker.getTypeOfSymbolAtLocation(take, at)
-        return (value.flags & (ts.TypeFlags.Any | ts.TypeFlags.Never)) === 0 && checker.isTypeAssignableTo(value, checker.getNumberType())
-    }
-    return bounded(checker.getTypeAtLocation(at))
-}
-
-const BOUNDED_READS = new Set(["find", "findBy", "findAndCount", "findAndCountBy"])
 
 /** A list read states its bound. */
 export const queryNeedsLimit: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "`find`, `findBy` and `findAndCount` on an `EntityManager` state `take`." },
+        docs: { description: "A list read on the EntityManager carries `take`." },
         schema: [],
         messages: {
-            find:
-                "`.{{method}}(...)` reads every matching row and states no `take` in its options object. Pass `take` with a named bound (`manager.find(Entity, { where, take: LIST_ROWS_MAX })`), or page by keyset.",
-            findBy:
-                "`.{{method}}(...)` cannot take a bound, so it reads every matching row. Use `manager.find(Entity, { where, take })` with a named bound, or page by keyset.",
+            limit: "`{{method}}` reads every row there will ever be. Read a page: `find(Entity, { where, order, take })`, with a cursor for the next one.",
         },
     },
     create(context) {
         return {
             CallExpression(node) {
-                const method = calleeProperty(node)
-                if (!method || !BOUNDED_READS.has(method) || node.callee.type !== "MemberExpression" || !isPackageType(context, node.callee.object, "EntityManager", "typeorm")) return
-                if (method === "findBy" || method === "findAndCountBy") {
-                    context.report({ node: node.callee.property, messageId: "findBy", data: { method } })
-                    return
-                }
-                const options = node.arguments[1]
-                if (!options || !hasTake(context, options)) context.report({ node: node.callee.property, messageId: "find", data: { method } })
+                const callee = unwrapped(node.callee)
+                if (callee.type !== "MemberExpression") return
+                const method = memberName(callee)
+                if (method === null || !LIST_READS.has(method) || connectionOf(context, callee.object) !== "EntityManager") return
+                // `findBy` takes a filter alone, so it can state no bound
+                const options = method.endsWith("By") ? undefined : node.arguments[1]
+                if (options === undefined || !mayBeBounded(context, options)) context.report({ node, messageId: "limit", data: { method } })
             },
         }
     },
 }
 
-// -- `be-query-in-loop` -----------------------------------------------------------------------------------------------
-
-const LOOP_READS = new Set(["find", "findBy", "findOne", "findOneBy", "findOneOrFail", "findOneByOrFail", "findAndCount", "findAndCountBy", "count", "countBy", "exists", "existsBy"])
-const ITERATION_METHODS = new Set(["map", "forEach", "flatMap", "filter", "reduce", "some", "every"])
-const LOOP_STATEMENTS = new Set(["ForStatement", "ForOfStatement", "ForInStatement"])
-
-/** Whether `node` runs once per element: inside a `for` loop, or inside a callback of an array iteration method. */
-const insideIteration = (node: Node): boolean => {
-    let current: Node | undefined = node.parent
-    while (current) {
-        if (LOOP_STATEMENTS.has(current.type)) return true
-        if (current.type === "FunctionDeclaration" || current.type === "FunctionExpression" || current.type === "ArrowFunctionExpression") {
-            const call = current.parent
-            return (
-                call?.type === "CallExpression"
-                && call.callee.type === "MemberExpression"
-                && !call.callee.computed
-                && call.callee.property.type === "Identifier"
-                && ITERATION_METHODS.has(call.callee.property.name)
-                && call.arguments.some((argument) => argument === current)
-            )
-        }
-        current = current.parent
-    }
-    return false
-}
-
-/** A read inside an iteration is N+1: one round trip per element. */
-export const noQueryInLoop: RuleModule = {
-    meta: {
-        type: "problem",
-        docs: { description: "An `EntityManager` read does not run once per element of a loop." },
-        schema: [],
-        messages: {
-            inLoop:
-                "`.{{method}}(...)` runs once per element, so the number of round trips grows with the input (N+1) and one large request holds a connection for as long as it takes. Read the rows once before the loop with `find(Entity, { where: { <key>: In(keys) }, take })` or a `SqlText` with `WHERE <key> = ANY($1)`, index them in a `Map`, and look up inside the loop. A polling `while` loop is not this rule's business.",
-        },
-    },
-    create(context) {
-        return {
-            CallExpression(node) {
-                const method = calleeProperty(node)
-                if (!method || !LOOP_READS.has(method) || !insideIteration(node)) return
-                if (node.callee.type === "MemberExpression" && infraTypeOf(context, node.callee.object) === "EntityManager") context.report({ node: node.callee.property, messageId: "inLoop", data: { method } })
-            },
-        }
-    },
-}
-
-/** The rules this law contributes to the plugin. */
-export const rules = {
-    "no-interpolated-sql": noInterpolatedSql,
-    "query-needs-limit": queryNeedsLimit,
-    "no-query-in-loop": noQueryInLoop,
-} satisfies Rules
-
-/** Every rule of this law ships at `error`; no baseline exists. */
-export const recommended: Recommended = {
-    "starci-be/no-interpolated-sql": "error",
-    "starci-be/query-needs-limit": "error",
-    "starci-be/no-query-in-loop": "error",
-}
+/** The rules of this file, by name. */
+export const rules = { "query-needs-limit": queryNeedsLimit } satisfies Rules
+/** On at error. */
+export const recommended: Recommended = { "starci-be/query-needs-limit": "error" }

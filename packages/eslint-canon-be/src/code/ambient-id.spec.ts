@@ -6,7 +6,7 @@
  *   node --test src/code/ambient-id.spec.ts
  */
 import test from "node:test"
-import { at, ruleTester, TYPED_ROOT, BE_DECLARATION } from "../../fixtures/typed/tester.ts"
+import { at, ruleTester, PLAIN_ROOT, BE_DECLARATION } from "../../fixtures/tester.ts"
 import { appDeclaration } from "../../fixtures/app.ts"
 import { hfsFromDeclaration } from "../lib/hfs.ts"
 import { noAmbientId } from "./ambient-id.ts"
@@ -18,7 +18,7 @@ const SPEC = at("src/modules/domain/order/order.service.spec.ts")
 const LOOKALIKE = at("src/modules/platform/idsworks/ids.service.ts")
 
 const declaration = { ...appDeclaration("be", BE_DECLARATION) }
-  const tester = ruleTester({ root: TYPED_ROOT, hfs: hfsFromDeclaration(declaration, TYPED_ROOT) })
+  const tester = ruleTester({ hfs: hfsFromDeclaration(declaration, PLAIN_ROOT) })
   test(`accepts owned and injected ids and rejects ambient id sources outside platform/ids, in specs and the test world too`, () => {
       tester.run("no-ambient-id", noAmbientId, {
           valid: [

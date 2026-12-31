@@ -5,55 +5,13 @@
  */
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, slotTester } from "../../fixtures/typed/tester.ts"
-import {
-  htmlLangFromLocale,
-  noHardcodedRoute,
-  noNativeAnchor,
-  noNullSuspenseFallback,
-  noSecondI18nStack,
-  rules,
-} from "./next-conventions.ts"
+import { at, plainTester } from "../../fixtures/tester.ts"
+import { noHardcodedRoute, noNullSuspenseFallback, rules } from "./next-conventions.ts"
 
-const tester = slotTester()
+const tester = plainTester()
 
 test("every rule this law declares is a rule", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule && rule.meta && rule.create, `${name} is not a rule`)
-})
-
-test("contexts/code/fe.md: next-intl is the only i18n stack", () => {
-  assert.doesNotThrow(() => tester.run("no-second-i18n-stack", noSecondI18nStack, {
-    valid: [
-      { code: "import { useTranslations } from \"next-intl\"" },
-      { code: "import { getTranslations } from \"next-intl/server\"" },
-      { code: "import { useState } from \"react\"" },
-      // an i18n stack the fe-stack catalog forbids by name is fe-stack-import's finding, judged once there
-      { code: "import { useTranslation } from \"react-i18next\"" },
-      { code: "import i18n from \"i18next\"" },
-      { code: "import { useIntl } from \"react-intl\"" },
-    ],
-    invalid: [
-      { code: "import { t } from \"@lingui/core\"", errors: [{ messageId: "stack" }] },
-      { code: "import useTranslation from \"next-translate/useTranslation\"", errors: [{ messageId: "stack" }] },
-      { code: "import { createI18n } from \"typesafe-i18n\"", errors: [{ messageId: "stack" }] },
-    ],
-  }))
-})
-
-test("contexts/code/fe.md: html lang comes from the locale", () => {
-  assert.doesNotThrow(() => tester.run("html-lang-from-locale", htmlLangFromLocale, {
-    valid: [
-      { code: "const L = ({ locale }) => <html lang={locale}><body /></html>" },
-      { code: "const L = () => <html><body /></html>" },
-      // a lang attribute on another element is a content-language marker, not the document's
-      { code: "const L = () => <span lang=\"en\">hello</span>" },
-    ],
-    invalid: [
-      { code: "const L = () => <html lang=\"en\"><body /></html>", errors: [{ messageId: "lang" }] },
-      { code: "const L = () => <html lang={\"vi\"}><body /></html>", errors: [{ messageId: "lang" }] },
-      { code: "const L = () => <html lang={`vi`}><body /></html>", errors: [{ messageId: "lang" }] },
-    ],
-  }))
 })
 
 test("contexts/code/fe.md: a Suspense boundary has a fallback that renders something", () => {
@@ -68,25 +26,6 @@ test("contexts/code/fe.md: a Suspense boundary has a fallback that renders somet
       { code: "const A = () => <Suspense><B /></Suspense>", errors: [{ messageId: "nullFallback" }] },
       { code: "const A = () => <Suspense fallback={undefined}><B /></Suspense>", errors: [{ messageId: "nullFallback" }] },
       { code: "const A = () => <React.Suspense fallback={null}><B /></React.Suspense>", errors: [{ messageId: "nullFallback" }] },
-    ],
-  }))
-})
-
-test("contexts/code/fe.md: no hand-drawn anchor for an internal route", () => {
-  assert.doesNotThrow(() => tester.run("no-native-anchor", noNativeAnchor, {
-    valid: [
-      { code: 'const A = () => <a href="https://example.com" target="_blank" rel="noopener noreferrer">x</a>' },
-      { code: 'const A = () => <a href="mailto:help@example.com">x</a>' },
-      { code: 'const A = () => <a href="tel:+84900000000">x</a>' },
-      { code: 'const A = () => <a href="#main">skip</a>' },
-      { code: "const A = () => <a href={url}>x</a>" },
-      { code: 'const A = () => <Link href="/projects">x</Link>' },
-    ],
-    invalid: [
-      { code: 'const A = () => <a href="/projects">x</a>', errors: [{ messageId: "internal" }] },
-      { code: "const A = () => <a href={`/projects`}>x</a>", errors: [{ messageId: "internal" }] },
-      { code: 'const A = () => <a href="https://example.com" target="_blank">x</a>', errors: [{ messageId: "rel" }] },
-      { code: 'const A = () => <a href="/x" target="_blank">x</a>', errors: [{ messageId: "internal" }, { messageId: "rel" }] },
     ],
   }))
 })

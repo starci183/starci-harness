@@ -16,7 +16,7 @@
 // proves: FE_TRANSPORT_OWNER
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, fixtureHfs, WEB_FE_DECLARATION, slotTester } from "../../fixtures/typed/tester.ts"
+import { at, fixtureHfs, WEB_FE_DECLARATION, plainTester } from "../../fixtures/tester.ts"
 import { LOCALE_HEADER, rules } from "./served-locale.ts"
 import type { Rule, Rules } from "../lib/rule.ts"
 
@@ -27,7 +27,7 @@ const named = (published: Rules, rule: string): Rule => {
   return found
 }
 
-const tester = slotTester()
+const tester = plainTester()
 
 const API = "apps/web/src/modules/api/graphql/clients"
 const CLIENT = at(`${API}/create-apollo-client.ts`)

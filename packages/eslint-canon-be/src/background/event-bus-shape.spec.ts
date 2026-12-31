@@ -9,13 +9,13 @@ import test from "node:test"
 import tsParser from "@typescript-eslint/parser"
 import { canonRuleTester } from "../../fixtures/rule-tester.ts"
 import { appDeclaration } from "../../fixtures/app.ts"
-import { at, BE_DECLARATION, TYPED_ROOT } from "../../fixtures/typed/tester.ts"
+import { at, BE_DECLARATION, PLAIN_ROOT } from "../../fixtures/tester.ts"
 import { hfsFromDeclaration } from "../lib/hfs.ts"
 import { eventSubscriptionStatic, rules } from "./event-bus-shape.ts"
 
 const tester = canonRuleTester({
     languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" },
-    settings: { starci: { hfs: hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT) } },
+    settings: { starci: { hfs: hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, PLAIN_ROOT) } },
 })
 const REACTOR = at("src/features/reactors/mailer/transport/message/order-paid.consumer.ts")
 

@@ -23,9 +23,6 @@ type TransparentNode =
   | TSESTree.TSTypeAssertion
   | TSESTree.ChainExpression
 
-/** The globals that all name the browser's global object. */
-const GLOBAL_OBJECT = new Set(["window", "globalThis", "self"])
-
 /** Wrappers that change a node's type, not its identity. */
 const TRANSPARENT = new Set(["TSAsExpression", "TSNonNullExpression", "TSSatisfiesExpression", "TSTypeAssertion", "ChainExpression", "ParenthesizedExpression"])
 
@@ -44,18 +41,6 @@ export function unwrap(node: Node | null | undefined): Node | null | undefined {
   let current = node
   while (current && isTransparent(current)) current = current.expression
   return current
-}
-
-/**
- * The node's parent with the type-only wrappers skipped upward.
- *
- * @param node - An ESTree node.
- * @returns The first parent that is not a type-only wrapper.
- */
-export const parentOf = (node: Node): Node | null => {
-  let current = node.parent
-  while (current && TRANSPARENT.has(current.type)) current = current.parent
-  return current ?? null
 }
 
 /** True for a function expression, an arrow function or a function declaration. */
@@ -150,59 +135,3 @@ export const functionOf = (context: AnyContext, node: Node | null | undefined): 
   return null
 }
 
-/** A stable numeric id per scope-manager variable, so keys compare by binding and not by spelling. */
-const VARIABLE_IDS = new WeakMap<Variable, number>()
-let nextVariableId = 1
-const idOf = (variable: Variable): number => {
-  const known = VARIABLE_IDS.get(variable)
-  if (known !== undefined) return known
-  const id = nextVariableId++
-  VARIABLE_IDS.set(variable, id)
-  return id
-}
-
-/**
- * The key of an expression that names a place: `v12` for a variable, `v12.current` for a member path, `this.timer` for
- * a member of `this`, `g:window` for the browser's global object under any of its names. Anything else has no key.
- *
- * @param context - The ESLint rule context.
- * @param node - An ESTree expression.
- * @returns The key.
- */
-export const keyOf = (context: AnyContext, node: Node | null | undefined): string | null => {
-  const inner = unwrap(node)
-  if (!inner) return null
-  if (inner.type === "Identifier") {
-    const variable = variableOf(context, inner)
-    if (variable && variable.defs.length > 0) return `v${idOf(variable)}`
-    return GLOBAL_OBJECT.has(inner.name) ? "g:window" : `g:${inner.name}`
-  }
-  if (inner.type === "ThisExpression") return "this"
-  if (inner.type === "MemberExpression") {
-    const head = keyOf(context, inner.object)
-    if (head === null) return null
-    if (!inner.computed && inner.property.type === "Identifier") return `${head}.${inner.property.name}`
-    if (inner.computed && inner.property.type === "Literal") return `${head}[${String(inner.property.value)}]`
-    return null
-  }
-  return null
-}
-
-/** The receiver and the member name of a call written as `receiver.name(...)`, or the bare name of `name(...)`. */
-export interface CalleeParts {
-  readonly receiver: TSESTree.Expression | null
-  readonly name: string
-}
-
-/**
- * The receiver and the member name of a call written as `receiver.name(...)`, or the bare name of `name(...)`.
- *
- * @param call - An ESTree call expression.
- * @returns The parts, or null for a computed or exotic callee.
- */
-export const calleeParts = (call: TSESTree.CallExpression | TSESTree.NewExpression): CalleeParts | null => {
-  const callee = unwrap(call.callee)
-  if (callee.type === "Identifier") return { receiver: null, name: callee.name }
-  if (callee.type === "MemberExpression" && !callee.computed && callee.property.type === "Identifier") return { receiver: callee.object, name: callee.property.name }
-  return null
-}

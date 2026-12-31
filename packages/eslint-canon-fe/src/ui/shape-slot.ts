@@ -11,8 +11,7 @@
  * union this file declares.
  */
 import type { TSESTree } from "@typescript-eslint/utils"
-import ts from "typescript"
-import { inSplitTier, pureHalf } from "../lib/drawing-scope.ts"
+import { inSplitTier } from "../lib/drawing-scope.ts"
 import { hfsOf } from "../lib/hfs.ts"
 import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "../lib/rule.ts"
 import { fileOf, inSlot, kindOfFile, roleOfFile } from "../lib/scope.ts"
@@ -31,130 +30,6 @@ const calleeNameOf = (call: TSESTree.CallExpression): string | undefined => {
   if (callee.type === "MemberExpression" && !callee.computed && callee.property.type === "Identifier") return callee.property.name
   return undefined
 }
-
-// -- contexts/code/fe.md --------------------------------------------------
-
-/** The name of a pure half's shape union. */
-const SHAPE_NAME = /^[A-Z][A-Za-z0-9]*Shape$/
-
-/** The string members of a union of string literals, or null when the type is not one. */
-const literalMembers = (node: TSESTree.TypeNode): string[] | null => {
-  const parts = node.type === "TSUnionType" ? node.types : [node]
-  const members: string[] = []
-  for (const part of parts) {
-    if (part.type !== "TSLiteralType" || !("value" in part.literal) || typeof part.literal.value !== "string") return null
-    members.push(part.literal.value)
-  }
-  return members
-}
-
-/** The string literal members of a checker type, or null when it is not a union of string literals only. */
-const typedMembers = (type: ts.Type): string[] | null => {
-  const parts = type.isUnion() ? type.types : [type]
-  const members: string[] = []
-  for (const part of parts) {
-    if ((part.flags & ts.TypeFlags.Undefined) !== 0) continue
-    if (!part.isStringLiteral()) return null
-    members.push(part.value)
-  }
-  return members.length > 0 ? members : null
-}
-
-/** True for `props.shape` (any receiver named `props`) or a bare `shape`. */
-const isShapeRead = (node: Node): boolean =>
-  (node.type === "Identifier" && node.name === "shape") ||
-  (node.type === "MemberExpression" && !node.computed && node.property.type === "Identifier" && node.property.name === "shape" &&
-    node.object.type === "Identifier" && node.object.name === "props")
-
-/** The literal a `shape === "x"` test compares against, or undefined. */
-const testedMember = (test: Node): string | undefined => {
-  if (test.type !== "BinaryExpression" || (test.operator !== "===" && test.operator !== "==")) return undefined
-  const [read, literal] = isShapeRead(test.left) ? [test.left, test.right] : [test.right, test.left]
-  if (!isShapeRead(read) || literal.type !== "Literal" || typeof literal.value !== "string") return undefined
-  return literal.value
-}
-
-/** A pure half that branches on its shape covers every member of its `XShape` union, with no default that hides one. */
-export const exhaustiveShapeSwitch = defineRule({
-  meta: {
-    type: "problem",
-    docs: { description: "A pure half that branches on `props.shape` / `shape` covers every member of its `XShape` union; a default branch never stands in for a missing member." },
-    schema: [],
-    messages: {
-      missing:
-        "The branch on `{{read}}` never draws {{members}}. Every member of the shape union is a drawing the owner approved: give each its own case.",
-      hidden:
-        "The branch on `{{read}}` lets a default stand in for {{members}}. A default hides the member the next shape adds: name every member as its own case and drop the default.",
-    },
-  },
-  create(context) {
-    if (!pureHalf(context)) return {}
-    const local = new Map<string, string[]>()
-    const services = context.sourceCode.parserServices
-    const program = services?.program ?? null
-    const map = services?.esTreeNodeToTSNodeMap
-
-    /** The members of the shape a read names: its checker type, else the one local `XShape` union. */
-    const membersOf = (read: Node): string[] | null => {
-      if (program && map) {
-        const tsNode = map.get(read)
-        const members = tsNode ? typedMembers(program.getTypeChecker().getTypeAtLocation(tsNode)) : null
-        if (members) return members
-      }
-      return local.size === 1 ? [...local.values()][0] ?? null : null
-    }
-
-    /**
-     * Report the members a branch leaves undrawn. `fallback` is how many members a trailing default may stand for: none
-     * for a switch with no default, one for the last alternate of a conditional chain, any for a switch default.
-     */
-    const judge = (node: Node, read: Node, covered: ReadonlySet<string>, fallback: "none" | "one" | "default"): void => {
-      const members = membersOf(read)
-      if (!members) return
-      const missing = members.filter((member) => !covered.has(member))
-      const hidden = fallback === "default" ? missing.length > 0 : fallback === "one" && missing.length > 1
-      if (!hidden && (fallback !== "none" || missing.length === 0)) return
-      const data = { read: context.sourceCode.getText(read), members: missing.map((member) => `"${member}"`).join(", ") }
-      context.report({ node, messageId: hidden ? "hidden" : "missing", data })
-    }
-
-    return {
-      Program(node) {
-        for (const statement of node.body) {
-          const declaration = statement.type === "ExportNamedDeclaration" ? statement.declaration : statement
-          if (declaration?.type !== "TSTypeAliasDeclaration" || !SHAPE_NAME.test(declaration.id.name)) continue
-          const members = literalMembers(declaration.typeAnnotation)
-          if (members) local.set(declaration.id.name, members)
-        }
-      },
-      SwitchStatement(node) {
-        if (!isShapeRead(node.discriminant)) return
-        const covered = new Set<string>()
-        let hasDefault = false
-        for (const branch of node.cases) {
-          if (branch.test === null) hasDefault = true
-          else if (branch.test.type === "Literal" && typeof branch.test.value === "string") covered.add(branch.test.value)
-        }
-        judge(node, node.discriminant, covered, hasDefault ? "default" : "none")
-      },
-      ConditionalExpression(node) {
-        // Judge a chain once, from its head: `a ? X : b ? Y : Z`, whose last alternate stands for one member.
-        if (node.parent.type === "ConditionalExpression" && node.parent.alternate === node) return
-        const covered = new Set<string>()
-        let read: Node | undefined
-        let current: Node = node
-        while (current.type === "ConditionalExpression") {
-          const member = testedMember(current.test)
-          if (member === undefined) return
-          if (current.test.type === "BinaryExpression") read ??= isShapeRead(current.test.left) ? current.test.left : current.test.right
-          covered.add(member)
-          current = current.alternate
-        }
-        if (read !== undefined) judge(node, read, covered, "one")
-      },
-    }
-  },
-})
 
 // -- contexts/code/fe.md ------------------------------------------------------
 
@@ -277,11 +152,9 @@ const fetchesIn = (root: Node, sourceCode: AnyContext["sourceCode"]): boolean =>
 export const branchIntrinsicState = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "A branch keeps only interaction state (no data hook, no `@/hooks` import, no fetching effect); a leaf calls no hook." },
+    docs: { description: "A branch keeps only interaction state (no data hook, no fetching effect); a leaf calls no hook." },
     schema: [],
     messages: {
-      hooks:
-        "A branch imports `{{source}}`. A branch keeps only its own interaction state; product state and reads live in the connected block above it, which passes them down as atoms.",
       data:
         "A branch reads data through `{{name}}(...)`. Reads live in the connected block: fold them into a DataSlot there and pass the branch atoms.",
       fetch:
@@ -303,10 +176,6 @@ export const branchIntrinsicState = defineRule({
     }
     if (kind !== "branches") return {}
     return {
-      ImportDeclaration(node) {
-        const source = node.source.value
-        if (source === "@/hooks" || source.startsWith("@/hooks/")) context.report({ node, messageId: "hooks", data: { source } })
-      },
       CallExpression(node) {
         const name = calleeNameOf(node)
         if (name === undefined) return
@@ -323,7 +192,6 @@ export const branchIntrinsicState = defineRule({
 
 /** The rules this law contributes to the plugin. */
 export const rules = {
-  "exhaustive-shape-switch": exhaustiveShapeSwitch,
   "no-data-status-prop": noDataStatusProp,
   "region-reads-through-slot": regionReadsThroughSlot,
   "branch-intrinsic-state": branchIntrinsicState,

@@ -1,10 +1,10 @@
 // proves: BE_PUBLIC_REASON_CLOSED
 import assert from "node:assert/strict"
 import test from "node:test"
-import { at, typedTester } from "../../fixtures/typed/tester.ts"
+import { at, plainTester } from "../../fixtures/tester.ts"
 import { noUntypedBody } from "./default-deny.ts"
 
-const tester = typedTester()
+const tester = plainTester()
 const CONTROLLER = at("src/features/api/plan/transport/http/create-plan.controller.ts")
 const RESOLVER = at("src/features/api/plan/transport/graphql/create-plan.resolver.ts")
 

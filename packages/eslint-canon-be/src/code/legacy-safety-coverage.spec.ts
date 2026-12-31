@@ -4,63 +4,15 @@
 // proves: BE_ERROR_CAUSE_DROPPED
 // proves: BE_MEMBER_DOC_MISSING
 // proves: BE_MEMBER_DOC_MISSING
-import assert from "node:assert/strict"
 import test from "node:test"
-import { BE_DECLARATION, TYPED_ROOT, at, ruleTester } from "../../fixtures/typed/tester.ts"
+import { BE_DECLARATION, PLAIN_ROOT, at, ruleTester } from "../../fixtures/tester.ts"
 import { appDeclaration } from "../../fixtures/app.ts"
 import { hfsFromDeclaration } from "../lib/hfs.ts"
-import { testsKeepConstraints } from "../testing/builders.ts"
-import { replacementThrowCarriesCause } from "../api/error-handling.ts"
 import { requirePublicMemberJsdoc } from "./comments.ts"
-
-const BUILDER = at("src/tests/fixtures/builders/order.builder.ts")
-const SQL = at("src/tests/fixtures/builders/order.sql.ts")
 const SERVICE = at("src/modules/domain/order/order.service.ts")
-const RUNNER = "import type { QueryRunner } from 'typeorm'\ndeclare const runner: QueryRunner\n"
-const ERROR = "declare function load(): void\ndeclare const pending: Promise<void>\ndeclare class OrderError extends Error { constructor(input: { code: string; cause?: unknown }) }\n"
 
-const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
-  const tester = ruleTester({ root: TYPED_ROOT, hfs })
-
-  test(`\`be-test-constraints-on\` accepts intact constraints and rejects disabled constraints`, () => {
-      assert.equal(hfs.slotOf(BUILDER), "be.tests.fixtures.builders")
-      tester.run("tests-keep-constraints", testsKeepConstraints, {
-          valid: [
-              { filename: BUILDER, code: RUNNER + 'runner.query("INSERT INTO orders (id) VALUES (1)")' },
-              { filename: BUILDER, code: RUNNER + 'runner.query("SELECT id FROM orders")' },
-              { filename: SQL, code: 'export const ROW = sql`SELECT id FROM orders`' },
-              { filename: BUILDER, code: 'declare const log: { query(sql: string): void }; log.query("SET CONSTRAINTS ALL DEFERRED")' },
-          ],
-          invalid: [
-              { filename: BUILDER, code: RUNNER + 'runner.query("SET session_replication_role = replica")', errors: [{ messageId: "sql" }] },
-              { filename: BUILDER, code: RUNNER + 'runner.query("SET CONSTRAINTS ALL DEFERRED")', errors: [{ messageId: "sql" }] },
-              { filename: BUILDER, code: RUNNER + 'runner.query("ALTER TABLE orders DISABLE TRIGGER ALL")', errors: [{ messageId: "sql" }] },
-              { filename: BUILDER, code: RUNNER + 'runner.query("ALTER TABLE orders DROP CONSTRAINT fk_order_user")', errors: [{ messageId: "sql" }] },
-              { filename: SQL, code: 'export const OFF = sql`SET CONSTRAINTS ALL DEFERRED`', errors: [{ messageId: "sql" }] },
-              { filename: BUILDER, code: RUNNER + 'runner.dropForeignKey("orders", "fk_order_user")', errors: [{ messageId: "method" }] },
-              { filename: BUILDER, code: RUNNER + 'runner.dropCheckConstraints("orders", [])', errors: [{ messageId: "method" }] },
-              { filename: BUILDER, code: RUNNER + 'runner.dropUniqueConstraint("orders", "uq_order")', errors: [{ messageId: "method" }] },
-          ],
-      })
-  })
-
-  test(`\`be-error-cause-dropped\` accepts preserved causes and rejects replacement throws that drop them`, () => {
-      tester.run("replacement-throw-carries-cause", replacementThrowCarriesCause, {
-          valid: [
-              { filename: SERVICE, code: ERROR + "try { load() } catch (error) { throw error }" },
-              { filename: SERVICE, code: ERROR + 'try { load() } catch (error) { throw new OrderError({ code: "ORDER_FAILED", cause: error }) }' },
-              { filename: SERVICE, code: ERROR + 'pending.catch((error) => { throw new OrderError({ code: "ORDER_FAILED", cause: error }) })' },
-              { filename: SERVICE, code: ERROR + 'try { load() } catch (error) { const next = new OrderError({ code: "ORDER_FAILED", cause: error }); throw next }' },
-              { filename: SERVICE, code: ERROR + "try { load() } catch { return null }" },
-          ],
-          invalid: [
-              { filename: SERVICE, code: ERROR + 'try { load() } catch (error) { throw new OrderError({ code: "ORDER_FAILED" }) }', errors: [{ messageId: "dropped" }] },
-              { filename: SERVICE, code: ERROR + 'try { load() } catch { throw new OrderError({ code: "ORDER_FAILED" }) }', errors: [{ messageId: "unbound" }] },
-              { filename: SERVICE, code: ERROR + 'pending.catch((error) => { throw new OrderError({ code: "ORDER_FAILED" }) })', errors: [{ messageId: "dropped" }] },
-              { filename: SERVICE, code: ERROR + 'pending.catch(() => { throw new OrderError({ code: "ORDER_FAILED" }) })', errors: [{ messageId: "unbound" }] },
-          ],
-      })
-  })
+const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, PLAIN_ROOT)
+  const tester = ruleTester({ hfs })
 
   test(`\`be-member-doc-missing\` accepts documented public members and rejects missing descriptions`, () => {
       tester.run("require-public-member-jsdoc", requirePublicMemberJsdoc, {

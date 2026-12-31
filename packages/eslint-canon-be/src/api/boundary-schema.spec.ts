@@ -13,7 +13,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { appDeclaration } from "../../fixtures/app.ts"
-import { at, BE_DECLARATION, ruleTester, TYPED_ROOT } from "../../fixtures/typed/tester.ts"
+import { at, BE_DECLARATION, ruleTester, PLAIN_ROOT } from "../../fixtures/tester.ts"
 import { hfsFromDeclaration } from "../lib/hfs.ts"
 import { recommended, rules, schemaBounded } from "./boundary-schema.ts"
 
@@ -31,8 +31,8 @@ test("every rule this law declares is exported under its published name, at erro
     assert.deepEqual(Object.keys(rules).sort(), ["schema-bounded",])
 })
 
-const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
-  const tester = ruleTester({ root: TYPED_ROOT, hfs })
+const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, PLAIN_ROOT)
+  const tester = ruleTester({ hfs })
 
   test(`\`be-schema-bounded\`: accepts bounded strings and collections and rejects unbounded schemas`, () => {
     assert.doesNotThrow(() => {
