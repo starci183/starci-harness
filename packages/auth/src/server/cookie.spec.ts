@@ -27,21 +27,20 @@ const recorder = () => {
 }
 
 describe("RefreshCookie flags", () => {
-    it("writes httpOnly, Secure, SameSite=Lax on the root path with the lifetime of the session, and clears the legacy path first", () => {
+    it("writes httpOnly, Secure, SameSite=Lax on the root path with the lifetime of the session", () => {
         const { calls, response } = recorder()
         new RefreshCookie({ name: "app_refresh" }).issue(response, tokens, from("api.example.test"))
         assert.deepEqual(calls, [
-            { kind: "clear", name: "app_refresh", options: { httpOnly: true, secure: true, sameSite: "lax", path: "/auth" } },
             { kind: "set", name: "app_refresh", value: "refresh-value", options: { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 100_000 } },
         ])
     })
 
-    it("carries the configured path, legacy paths and SameSite on every write and clear, the live copy on the configured domain", () => {
+    it("carries the configured path and SameSite on every write and clear, the live copy on the configured domain", () => {
         const { calls, response } = recorder()
-        const cookie = new RefreshCookie({ name: "r", domain: "example.test", path: "/auth/refresh", legacyPaths: ["/", "/old"], sameSite: "strict" })
+        const cookie = new RefreshCookie({ name: "r", domain: "example.test", path: "/auth/refresh", sameSite: "strict" })
         cookie.issue(response, tokens, from("api.example.test"))
         cookie.clear(response, from("api.example.test"))
-        assert.equal(calls.length, 5 + 1 + 6)
+        assert.equal(calls.length, 1 + 1 + 2)
         for (const call of calls) {
             assert.equal(call.options.httpOnly, true)
             assert.equal(call.options.secure, true)
@@ -51,10 +50,10 @@ describe("RefreshCookie flags", () => {
         assert.deepEqual(set.map((call) => [call.options.path, call.options.domain]), [["/auth/refresh", "example.test"]])
     })
 
-    it("clears the root path and the legacy path", () => {
+    it("clears the path it writes", () => {
         const { calls, response } = recorder()
         new RefreshCookie({ name: "r" }).clear(response, from())
-        assert.deepEqual(calls.map((call) => call.options.path), ["/", "/auth"])
+        assert.deepEqual(calls.map((call) => call.options.path), ["/"])
     })
 })
 
@@ -89,27 +88,23 @@ describe("RefreshCookie domain by request host", () => {
 describe("RefreshCookie stale copies", () => {
     const variant = (call: { options: Partial<CookieWrite> }) => `${call.options.domain ?? "host-only"} ${call.options.path ?? "-"}`
 
-    it("clears every other copy a host may keep before it sets the live one, so a copy from an earlier deployment never shadows it", () => {
+    it("clears every other copy a host may keep before it sets the live one, so a copy on another domain never shadows it", () => {
         const { calls, response } = recorder()
         new RefreshCookie({ name: "r", domain: "example.test" }).issue(response, tokens, from("api.example.test"))
         assert.deepEqual(
             calls.map((call) => `${call.kind} ${variant(call)}`),
-            ["clear example.test /auth", "clear host-only /", "clear host-only /auth", "set example.test /"],
+            ["clear host-only /", "set example.test /"],
         )
     })
 
-    it("clears every copy on sign-out or a refused cookie: each domain the host may hold it on, each path", () => {
+    it("clears every copy on sign-out or a refused cookie: each domain the host may hold it on", () => {
         const { calls, response } = recorder()
         new RefreshCookie({ name: "r", domains: ["starci.org", "local.starci.org"], domain: "fallback.test" }).clear(response, from("api.local.starci.org"))
         assert.deepEqual(calls.map(variant), [
             "local.starci.org /",
-            "local.starci.org /auth",
             "host-only /",
-            "host-only /auth",
             "fallback.test /",
-            "fallback.test /auth",
             "starci.org /",
-            "starci.org /auth",
         ])
     })
 })

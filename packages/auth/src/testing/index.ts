@@ -181,7 +181,6 @@ export const testAuthOptions = (overrides: Partial<Omit<AuthOptions, "clock" | "
         refreshTtlSeconds: 2_592_000,
         bcryptCost: 4,
         returnOrigin: "https://app.example.test",
-        google: null,
         cookie: { name: "auth_refresh" },
         budget: { loginAttempts: 3, resetAttempts: 2, windowMs: 900_000 },
         rate: new MemoryRateCounter(clock),

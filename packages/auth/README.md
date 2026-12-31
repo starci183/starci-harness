@@ -44,7 +44,7 @@ AuthModule.registerAsync({
 })
 ```
 
-The package reads no environment. The app parses its settings and passes typed options; secrets are passed as `{ reveal(): string }` holders or text. The app implements `SessionStore` over the tables of `migrations/identity-sessions.sql` (an app whose baseline holds the 0.2.0 tables adds `migrations/identity-refresh-raced-successors.sql`), `AccountDirectory` over its account doors (in a StarCi app, the managed `persistence/account-doors.port.ts` over the SECURITY DEFINER `be_auth_*` functions of the baseline), `RateCounter` over its shared counter, and `AuthAuthenticator` (the password and provider decisions) using `AuthPasswords` and `SignInBudget.counted` from the module.
+The package reads no environment. The app parses its settings and passes typed options; secrets are passed as `{ reveal(): string }` holders or text. The app implements `SessionStore` over the tables of `migrations/identity-sessions.sql`, `AccountDirectory` over its account doors (in a StarCi app, the managed `persistence/account-doors.port.ts` over the SECURITY DEFINER `be_auth_*` functions of the baseline), `RateCounter` over its shared counter, and `AuthAuthenticator` (the password and provider decisions) using `AuthPasswords` and `SignInBudget.counted` from the module.
 
 Key rotation: list the new key first with its private key, keep the old key with its public key only, deploy, and drop the old key once its access tokens have expired. Every listed key verifies and is published by `AuthSessions.jwks()`.
 
@@ -53,12 +53,12 @@ Key rotation: list the new key first with its private key, keep the old key with
 ```ts
 import { github, google } from "@starci/auth/server"
 
-AuthModule.register({ ...options, google: null, providers: [google({ clientId, clientSecret, callbackUrl }), github({ clientId, clientSecret, callbackUrl })] })
+AuthModule.register({ ...options, providers: [google({ clientId, clientSecret, callbackUrl }), github({ clientId, clientSecret, callbackUrl })] })
 ```
 
 Each provider is served at `/auth/<id>` (`AuthDoors.beginProvider(id, exchange)`) and `/auth/<id>/callback` (`completeProvider`), with
 `state` and PKCE (S256) kept in a signed, httpOnly cookie `auth_<id>_state` sent only to `/auth/<id>`, and a same-site landing path.
-Google keeps its doors (`beginGoogle`, `completeGoogle`), its cookie (`auth_google_state`, the same signed `{ w, u, r, e, p: "google" }`
+Google has its own doors (`beginGoogle`, `completeGoogle`), its cookie (`auth_google_state`, the same signed `{ w, u, r, e, p: "google" }`
 value) and its codes (`PASSPORT_GOOGLE_*`). Google calls `AuthAuthenticator.signInWithGoogle(profile)`; every other provider calls
 `signInWithProvider(profile)` with a `ProviderProfile` (`provider`, `subject`, `email`, `emailVerified`, `name`, `picture`).
 

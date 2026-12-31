@@ -37,15 +37,15 @@ export class RefreshCookie {
 
     /**
      * Sets the cookie to the refresh token of a session, first clearing every other copy of the same name the browser may still keep for
-     * this host: the paths older sessions used and the other domains (host-only, the configured one, every listed one the host falls
-     * under). A browser sends every copy and the first one in its header is read, so a stale copy left from an earlier deployment would
+     * this host on another domain (host-only, the configured one, every listed one the host falls
+     * under). A browser sends every copy and the first one in its header is read, so a stale copy on another domain would
      * shadow the session just started. Tokens with `cookieToken: null` write nothing.
      */
     issue(response: HttpResponse, tokens: RefreshedTokens, request: HttpRequest): void {
         if (tokens.cookieToken === null) return
         const domain = this.#domainOf(request)
         for (const variant of this.#variants(request)) {
-            if (variant.domain === domain && variant.path === this.#path()) continue
+            if (variant.domain === domain) continue
             response.clearCookie(this.#name, this.#flags(variant.path, variant.domain))
         }
         response.cookie(this.#name, tokens.cookieToken, {
@@ -54,22 +54,21 @@ export class RefreshCookie {
         })
     }
 
-    /** Clears every copy of the cookie this host may hold: its path and the legacy paths, on each domain the cookie was or is set on. */
+    /** Clears every copy of the cookie this host may hold: its path on each domain the cookie may be set on. */
     clear(response: HttpResponse, request: HttpRequest): void {
         for (const variant of this.#variants(request)) response.clearCookie(this.#name, this.#flags(variant.path, variant.domain))
     }
 
     /**
-     * Every (domain, path) the cookie may live under for a request: the live domain first, then host-only, the configured domain and each
-     * listed domain the host falls under; each on the live path and the legacy paths.
+     * Every domain the cookie may live on for a request: the live domain first, then host-only, the configured domain and each
+     * listed domain the host falls under.
      */
     #variants(request: HttpRequest): readonly { readonly domain: string | undefined; readonly path: string }[] {
         const host = this.#hostOf(request)
         const domains: (string | undefined)[] = [this.#domainOf(request), undefined, this.#options.domain]
         for (const listed of this.#options.domains ?? []) if (host === listed || host.endsWith(`.${listed}`)) domains.push(listed)
         const unique = domains.filter((domain, index) => domains.indexOf(domain) === index)
-        const paths = [this.#path(), ...this.#legacyPaths()]
-        return unique.flatMap((domain) => paths.map((path) => ({ domain, path })))
+        return unique.map((domain) => ({ domain, path: this.#path() }))
     }
 
     #hostOf(request: HttpRequest): string {
@@ -86,10 +85,6 @@ export class RefreshCookie {
 
     #path(): string {
         return this.#options.path ?? "/"
-    }
-
-    #legacyPaths(): readonly string[] {
-        return (this.#options.legacyPaths ?? ["/auth"]).filter((path) => path !== this.#path())
     }
 
     #flags(path: string, domain: string | undefined): {
