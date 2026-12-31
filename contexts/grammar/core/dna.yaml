@@ -1,12 +1,9 @@
-ask: How does Core think?
-answer: "A white sheet on a grey desk, painted by HeroUI as it comes: no token of it is set but the accent. You decide what lies where, what leads and what has colour. Answer every row."
+ask: What does Core do that I would not guess?
+answer: "White sheets on a grey desk, painted by HeroUI as it comes. Only what is easily chosen wrong stands here; the components hold the rest by themselves."
 rows:
-  - { when: "it is worked on", then: "raised, on the sheet: one white pane, or a few equal cards. Never a sheet on a sheet; inside, room and hairlines part things" }
-  - { when: "it shows the way, or is only read", then: "sunken, bare on the desk: bar, sidebar, the list beside, headings, key figures" }
-  - { when: "it takes words, is pressed, or is current", then: "sunken, HeroUI's own quiet variants, the same on sheet and desk; the component picks them, never a class or a token" }
-  - { when: "it leads", then: "one fact or picture a page, what the reader came for, never the page's name. It leads by place, room and by being the only one: first, with air round it, or drawn large as a picture; its words stay within the largest size there is. What supports it is quieter. How large a thing is comes from that, within the steps its component has; a box gives no rank" }
-  - { when: "it has a colour", then: "accent: the one act, a chosen value, a measure, the focus. Status: what waits, runs, failed or destroys. All else: ink, grey, pictures" }
-  - { when: "phone, dark", then: "phone: the sheet fills the screen. Dark: the same, each step lighter" }
-  - { when: "anything else", then: "yours: the order, the room, what becomes a picture" }
+  - { when: "it is worked on", then: "one white sheet, or a few equal cards. Never a card on a card: inside, room and hairlines part things" }
+  - { when: "it shows the way, or is only read", then: "bare on the grey, in no card: bar, sidebar, headings, key figures" }
+  - { when: "it has a colour", then: "accent: the one main act, a chosen value, a measure, the focus. Status colours: what waits, runs, failed or destroys. All else ink and grey" }
+  - { when: "anything else", then: "yours" }
 held: [DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE, DNA-COMMON-ONE-PRIMARY-PER-REGION, DNA-COMMON-ONE-ACCENT-FILL, review]
-see: [creative/page, grammar/core/models]
+see: [ui/lines, grammar/core/models]

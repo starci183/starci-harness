@@ -5,7 +5,7 @@ answer: >-
 rows:
   - { when: "a page", then: "drawn inside the app's own shell (top bar, menu, pane) and really laid out at 390, never a shrunk 1440" }
 never:
-  - "this draft, the one handed to code, drawn by hand in HTML or CSS or on the canvas (`media/canvas/purpose`); a throwaway drawing of `creative/page` may be"
+  - "this draft, the one handed to code, drawn by hand in HTML or CSS or on the canvas (`media/canvas/purpose`); a throwaway drawing for yourself may be"
   - a copy of a component of the Grammar, or a substitute built in the app
 held: [review]
 see: [media/shape/draft-source, media/shape/draft-module, media/shape/draft-look]
