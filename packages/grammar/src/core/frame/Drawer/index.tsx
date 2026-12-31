@@ -106,7 +106,7 @@ export const Drawer = ({
                 >
                     {({ close }) => (
                         <>
-                        <LoadingScope isLoading={false}><SurfaceNesting host="overlay"><Stand {...(chatCount > 0 ? {} : { isOnHost: true, isInOverlay: true })} isRaised>
+                        <LoadingScope isLoading={false}><SurfaceNesting host="overlay"><Stand {...(chatCount > 0 ? {} : { isInOverlay: true })} isRaised>
                             {hasHandle ? <HeroDrawer.Handle data-grammar-drawer-handle="true" className="starci-core-drawer-handle" /> : null}
                             <HeroDrawer.Header className="starci-core-overlay-header">
                                 {leading === undefined ? null : <span className="starci-core-overlay-leading" data-grammar-overlay-leading="true">{leading}</span>}

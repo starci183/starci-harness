@@ -163,7 +163,7 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
     const headingLevel = props.headingLevel ?? DEFAULT_SURFACE_HEADING_LEVEL
     const measure: SurfaceCardMeasure = props.measure ?? "content"
     const featured = useIsFeaturedSurface()
-    const { isOnHost, isInOverlay } = useStanding()
+    const { isInOverlay } = useStanding()
     const isFeatured = !isTile && featured
     const wholeAction = isTile ? props.wholeAction : body?.wholeAction
     const actions = body?.actions
@@ -217,7 +217,7 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
             data-grammar-surface-split={spotlightMedia === undefined ? undefined : "true"}
             data-grammar-surface-bleed={props.kind === "tile" && props.poster?.bleed === true ? "true" : undefined}
         >
-            <Stand isOnHost isRaised>
+            <Stand isRaised>
             {spotlightMedia === undefined || failure !== undefined ? null : (
                 <div className="starci-core-surface-media" data-grammar-surface-media="true">
                     <LoadingScope isLoading={isLoading}>{spotlightMedia}</LoadingScope>

@@ -119,7 +119,7 @@ export const Dialog = ({
                     {...(description === undefined ? {} : { "aria-describedby": descriptionId })}
                     className="starci-core-dialog"
                 >
-                    <LoadingScope isLoading={false}><SurfaceNesting host="overlay"><Stand isOnHost isInOverlay isRaised>
+                    <LoadingScope isLoading={false}><SurfaceNesting host="overlay"><Stand isInOverlay isRaised>
                         <header className="starci-core-overlay-header">
                             <div className="starci-core-overlay-heading-group">
                                 {badgeNode === null ? <h2 id={titleId} className="starci-core-overlay-title">{title}</h2> : <div className="starci-core-overlay-title-line"><h2 id={titleId} className="starci-core-overlay-title">{title}</h2>{badgeNode}</div>}
@@ -174,7 +174,7 @@ export const Dialog = ({
                 >
                     {({ close }) => (
                         <>
-                        <LoadingScope isLoading={false}><SurfaceNesting host="overlay"><Stand isOnHost isInOverlay isRaised>
+                        <LoadingScope isLoading={false}><SurfaceNesting host="overlay"><Stand isInOverlay isRaised>
                             <HeroModal.Header className="starci-core-overlay-header">
                                 <div className="starci-core-overlay-heading-group">
                                     {badgeNode === null ? <HeroModal.Heading className="starci-core-overlay-title">{title}</HeroModal.Heading> : <div className="starci-core-overlay-title-line"><HeroModal.Heading className="starci-core-overlay-title">{title}</HeroModal.Heading>{badgeNode}</div>}
