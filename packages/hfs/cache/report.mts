@@ -3,7 +3,6 @@ import { RECORDLESS, type Finding, type FamilyReport, type FamilyId, type RunMod
 
 /** Why a step that reads the cache judges again, in the words of its key. The lint counts its files in its own reason. */
 const JUDGED_AGAIN: Partial<Record<FamilyId, string>> = {
-  types: 'a file of the side moved or a project holds no record',
   test: 'an input of the spec moved or it holds no record',
 };
 

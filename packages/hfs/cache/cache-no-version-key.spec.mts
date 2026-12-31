@@ -40,7 +40,6 @@ const ALLOWED: Readonly<Record<string, string>> = {
   'fingerprint.mts computeFingerprint x2': 'only for a package of ours that carries no digest of its content; every published one does',
   'fingerprint.mts packageDigests x1': 'a package from elsewhere, whose version npm never changes the content of; one of ours stands by its content digest',
   'image-inputs.mts versionlessId x2': 'it takes the version OUT of a manifest',
-  'install-record.mts installedManifest x2': 'holds the installed version for comparison with the lockfile. The in-memory lookup key is the path and file stamp',
   'install-record.mts same x2': 'compares installs with the lockfile and groups duplicate installs by equality, keeping the numbers out of keys',
   'install-record.mts versionOf x1': 'a message',
   'installed-state.mts said x1': 'what npm installed, beside its integrity',
@@ -51,7 +50,6 @@ const ALLOWED: Readonly<Record<string, string>> = {
   'recorded-reads.mts printerOf x1': 'the compiler that prints a module without its comments, in the machine-local record of what it printed: another one prints again and judges nothing',
   'rule-digest.mts outsideDigest x1': 'a package from elsewhere a rule reaches',
   'rule-digest.mts portable x1': 'a plugin object of the lint config, by the name and version it gives itself',
-  'sonar-scan-family.mts runSonarScan x1': 'the version of the Sonar server that judges',
   'structure-memo.mts createStructureMemo x1': 'the installed TypeScript',
 };
 

@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { createFakeSession } from './fake-session.mjs';
 import { BACK_END_RULES, FRONT_END_RULES, NOT_IN_SPECS, OXLINT_CONFIG, createOxlintRun, oxlintBin, oxlintFiles, oxlintScopes, ruleOf, runOxlintForApp, type OxlintScope } from './oxlint-family.mjs';
@@ -64,7 +65,13 @@ test('a spec is not held to the rules of plain style, and is held to the others'
 
 test('a run that broke, judged no file or printed no verdict is an error, never clean', async () => {
   for (const [stdout, code] of [['', 0], ['Failed to find tsgolint', 1], [printed([], 0), 0], [printed([]), 1], [printed([diagnostic()]), 2], ['{"diagnostics":[]}', 0]] as const) await assert.rejects(runOf(stdout, code).run(BE), /oxlint gave no verdict for be/u, `${String(code)} ${stdout}`);
-  assert.throws(() => oxlintBin(path.join(ROOT, 'missing')), /oxlint and oxlint-tsgolint are not installed/u);
+  // A folder outside this repository: under it, the package's own install would be found.
+  const bare = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-no-oxlint-'));
+  try {
+    assert.throws(() => oxlintBin(bare), /oxlint and oxlint-tsgolint are not installed/u);
+  } finally {
+    fs.rmSync(bare, { recursive: true, force: true });
+  }
 });
 
 test('the step judges every side on every run, reports what it judged and keeps nothing', async () => {

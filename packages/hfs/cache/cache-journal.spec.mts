@@ -43,7 +43,7 @@ const bare = (records: readonly CacheRecord[]) => records.map(({ under: _under, 
 
 test('only the exact current journal header is read', (t) => {
   const { journal } = world(t);
-  const dir = path.join(journal, 'check', 'types');
+  const dir = path.join(journal, 'check', 'lint');
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, 'run1-inc.jsonl');
   const line = recordLine(rec('a.ts', 'x'));
@@ -56,7 +56,7 @@ test('only the exact current journal header is read', (t) => {
 
 test('a torn last line, a foreign fingerprint and a damaged header are never read; the lines before the tear stand', (t) => {
   const { journal } = world(t);
-  const dir = path.join(journal, 'check', 'types');
+  const dir = path.join(journal, 'check', 'lint');
   const sink = createSink(path.join(dir, 'run1-inc.jsonl'), { kind: 'rec', fp: 'fp1', ctx: '' });
   const [one, two] = [rec('a.ts', 'x\n'), rec('b.ts', 'y\n')];
   sink.append([recordLine(one)]);
@@ -75,7 +75,7 @@ test('a torn last line, a foreign fingerprint and a damaged header are never rea
 
 test('parallel writers append to files of their own, and the reader serves both, later after earlier', (t) => {
   const { journal } = world(t);
-  const dir = path.join(journal, 'check', 'types');
+  const dir = path.join(journal, 'check', 'lint');
   const first = createSink(path.join(dir, 'run1-inc.jsonl'), { kind: 'rec', fp: 'fp', ctx: '' });
   const second = createSink(path.join(dir, 'run2-inc.jsonl'), { kind: 'rec', fp: 'fp', ctx: '' });
   for (let at = 0; at < 20; at += 1) {
@@ -131,7 +131,7 @@ test('entries journaled under other fingerprint parts are not served, and a comm
   assert.deepEqual(bare(rescued.records('check/lint')), [rec('a.ts', 'x\n')], 'only the entries computed under the parts now: the committed record is of the old parts');
   const stale = open({ fingerprint: fingerprint('p3') });
   assert.equal(stale.decide('lint').mode, 'full', 'a third set of parts reads neither');
-  assert.ok(fs.existsSync(path.join(root, '.starcistacks/cache/check/types')));
+  assert.ok(fs.existsSync(path.join(root, '.starcistacks/cache/check/lint')));
 });
 
 test('at the end of a run the journal is compacted into the committed files, byte for byte what a run without one writes, and removed', (t) => {
@@ -156,7 +156,7 @@ test('at the end of a run the journal is compacted into the committed files, byt
 
 test('the files of the cache are written by a temp file and a rename: a kill between them leaves the old file, and the next flush sweeps the temp', (t) => {
   const { root, open } = world(t);
-  const target = path.join(root, '.starcistacks/cache/check/types/root.jsonl');
+  const target = path.join(root, '.starcistacks/cache/check/lint/root.jsonl');
   writeAtomic(target, 'one\n');
   assert.equal(fs.readFileSync(target, 'utf8'), 'one\n');
   fs.writeFileSync(`${target}.tmp-4242`, 'half');

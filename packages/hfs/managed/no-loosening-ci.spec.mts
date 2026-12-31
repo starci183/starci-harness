@@ -123,8 +123,8 @@ test('the local gate has a row for every npm script step of the managed CI', () 
   const scriptSteps = Object.entries(doc.jobs).filter(([id]) => id !== 'sonar')
     .flatMap(([, job]) => (job as { steps?: { run?: unknown }[] }).steps ?? []).map((step) => step.run).filter((run): run is string => typeof run === 'string')
     .map((run) => /^npm run ([a-z:]+)/u.exec(run)?.[1]).filter(Boolean);
-  assert.ok(scriptSteps.length >= 4, 'the CI runs npm scripts');
-  for (const script of new Set(scriptSteps.filter((name) => name !== 'codegen' && name !== 'lint:fix'))) assert.ok(rows.has(`npm run ${script}`), `the gate has a row for npm run ${script}`);
+  assert.deepEqual([...new Set(scriptSteps)].sort(), ['build:be', 'build:fe', 'typecheck'], 'the npm scripts the CI runs');
+  for (const script of new Set(scriptSteps)) assert.ok(rows.has(`npm run ${script}`), `the gate has a row for npm run ${script}`);
 });
 
 test('no app has a test world row in its default gate: integration, e2e and contract run on request only (`e2e-in-automatic-gate`)', () => {
