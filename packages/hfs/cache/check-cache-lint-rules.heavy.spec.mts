@@ -21,8 +21,24 @@ const tableOf = (installed: Installed): RuleTable => ({
   graph: installed.graph ?? [], program: installed.program ?? [], deep: installed.deep ?? [], noted: installed.noted ?? [], disk: installed.disk ?? [], scripts: installed.scripts ?? [], declaration: installed.declaration ?? [], untyped: installed.untyped ?? [], unfollowed: [],
 });
 
+/** TypeScript's own declarations are the same files for every program of this spec: each is read and parsed once. */
+const LIBRARY = path.dirname(ts.getDefaultLibFilePath({}));
+const libraries = new Map<string, ts.SourceFile>();
+function hostOf(options: ts.CompilerOptions): ts.CompilerHost {
+  const host = ts.createCompilerHost(options), read = host.getSourceFile.bind(host);
+  host.getSourceFile = (file, language, onError, fresh) => {
+    if (path.dirname(file) !== LIBRARY) return read(file, language, onError, fresh);
+    const key = `${file}\0${JSON.stringify(language)}`, held = libraries.get(key) ?? read(file, language, onError, fresh);
+    if (held !== undefined) libraries.set(key, held);
+    return held;
+  };
+  return host;
+}
+
 class World {
   readonly root: string;
+  /** The program of the side as the tree is in this run, built once for every file a typed rule judges. */
+  program: ts.Program | undefined;
   /** Per call of the linter: the files it was given and the groups that owe some rules only. */
   readonly calls: { files: readonly string[] | null; only: readonly RuleGroup[] }[] = [];
   /** A file whose narrowed run answers with a message that names no rule. */
@@ -65,6 +81,7 @@ class World {
     const session = createFakeSession({ files: Object.fromEntries(this.paths.map((file) => [file, this.text(file)])), records: { 'lint/be': records }, root: this.root });
     const byFile = (): Record<string, GraphFinding[]> => Object.fromEntries(this.scope.flatMap((file) => { const found = (installed.graph ?? []).flatMap((rule) => (installed.rules[rule]?.judge(file, this) ?? []).map(({ line }) => ({ rule, code: 'G', line, column: 1, message: 'graph' }))); return found.length === 0 ? [] : [[file, found]]; }));
     const first = this.calls.length;
+    this.program = undefined;
     const outcome = await lintSide({
       session, side: 'be', sideRoot: path.join(this.root, 'be'), scope: this.scope, stylesheets: [], styleCanon: null, stylelint: null,
       canons: [{ name: 'canon', crossFileInputs: installed.declared ?? [], graphRules: true, projectGraph: () => ({ byFile: byFile() }) }],
@@ -390,10 +407,17 @@ test('the stamp names the table by its content', () => {
   assert.notEqual(stampOf(one), stampOf(two));
 });
 
+function typedProgram(side: string): ts.Program {
+  const config = ts.parseJsonConfigFileContent(ts.readConfigFile(path.join(side, 'tsconfig.json'), (name) => fs.readFileSync(name, 'utf8')).config, ts.sys, side, {}, path.join(side, 'tsconfig.json'));
+  const options = { ...config.options, noEmit: true, skipLibCheck: true };
+  return ts.createProgram(config.fileNames, options, hostOf(options));
+}
+
 /** A typed rule as one that reports a promise nobody waits for: it asks the compiler what `close` gives back in each file. */
 const floating: Rule = (file, at) => {
-  const side = path.join(at.root, 'be'), config = ts.parseJsonConfigFileContent(ts.readConfigFile(path.join(side, 'tsconfig.json'), (name) => fs.readFileSync(name, 'utf8')).config, ts.sys, side, {}, path.join(side, 'tsconfig.json'));
-  const program = ts.createProgram(config.fileNames, { ...config.options, noEmit: true, skipLibCheck: true }), checker = program.getTypeChecker(), found: { line: number; message: string }[] = [];
+  const side = path.join(at.root, 'be');
+  at.program ??= typedProgram(side);
+  const program = at.program, checker = program.getTypeChecker(), found: { line: number; message: string }[] = [];
   const visit = (node: ts.Node): void => { if (ts.isExpressionStatement(node) && /Promise/u.test(checker.typeToString(checker.getTypeAtLocation(node.expression)))) found.push({ line: 1, message: 'nobody waits for it' }); ts.forEachChild(node, visit); };
   const source = program.getSourceFile(path.join(side, file));
   if (source !== undefined) visit(source);
