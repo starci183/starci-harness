@@ -34,4 +34,4 @@ Pictures and video live in `statics/`, not beside code; code holds keys, never U
 2. `starci test shoot -- node <shooter> --draft <module> --out <folder>` from the app root; the shooter is in `@starci/gallery`.
 3. Open every picture, 390 before 1440; then have an agent that did not draw it name the three weakest spots, from the pictures alone. Mend and shoot again.
 
-A redrawn page is not a copy of its present layout. An old canvas drawing of it is removed with its brief and `design.json` row. No app has to keep a gallery.
+A redrawn page is not a copy of its present layout. A canvas drawing the new page made untrue is named in the report; removing it is asked. No app has to keep a gallery.
