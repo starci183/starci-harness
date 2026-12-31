@@ -18,7 +18,8 @@ export const ROOT_ROLE = "root"
 const words = z.string().trim().min(1)
 const wordList = z.array(words).min(1)
 
-const row = z.strictObject({ when: words, then: words })
+/** A row of a table: what each of its cells says, by the cell's name. */
+const row = z.record(words, words)
 
 /** The form of every file of the contract. */
 const form = z.strictObject({
