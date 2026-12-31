@@ -26,7 +26,11 @@ void test("an app check writes what earlier runs measured before it judges the t
     const demand = demandFor({ cwd: app, kind: "eslint", label: "lint", fallback: 8192 }, { factor: 2, peers: 3, jobs: 20 })
     assert.ok(demand)
     withCore((db) => { recordDemand(db, demand, { peakMb: 1000, success: true, oom: false, heapMb: 8192 }, 1.2, 5) })
-    const ran = spawnSync(process.execPath, [CLI, "--json", "app", "check", "--gate", "format"], { cwd: app, env: { ...process.env, STARCI_LANE: "budget" }, encoding: "utf8", timeout: 120_000 })
+    const check = (...args: readonly string[]) => spawnSync(process.execPath, [CLI, "--json", "app", "check", ...args], { cwd: app, env: { ...process.env, STARCI_LANE: "budget" }, encoding: "utf8", timeout: 120_000 })
+    const before = readFileSync(file, "utf8")
+    check("--help")
+    assert.equal(readFileSync(file, "utf8"), before, "asking for the help judges nothing and writes nothing")
+    const ran = check("--gate", "format")
     assert.notEqual(ran.status, 0, "the check of this folder reaches no verdict")
     const written = parseDocument(readFileSync(file, "utf8")).toJS() as { readonly heavyMemoryMiB?: Record<string, unknown> }
     assert.deepEqual(Object.keys(written.heavyMemoryMiB ?? {}), ["eslint"], ran.stderr)
