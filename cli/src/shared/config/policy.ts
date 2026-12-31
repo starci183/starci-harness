@@ -142,9 +142,6 @@ export type LooseningPolicy = z.infer<typeof looseningSchema>
 
 const securityException = z.object({ ...exceptionFields, rule: z.string().min(1) })
 
-/** One declared secret-scan exception. */
-export type SecurityException = z.infer<typeof securityException>
-
 const envelopeMode = z.enum(["allowed", "refused"])
 
 const securitySchema = z.object({

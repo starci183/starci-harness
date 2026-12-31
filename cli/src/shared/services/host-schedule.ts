@@ -114,10 +114,6 @@ const schedulerOf = (platform: string = process.platform): Scheduler => {
 /** The job of a placement as a host service with a schedule; its id is the service's, dashed. */
 export const jobOf = (id: string, placement: SchedulePlacement): HostService => ({ id: id.replaceAll(".", "-"), summary: placement.schedule.name, platform: "any", install: placement.schedule, requires: [] })
 
-/** The names of the jobs the catalog registers, so the report of the host knows them as the harness's own. */
-export const scheduleNames = (catalog: HostRoles): string[] =>
-    Object.values(catalog.roles).flatMap((role) => Object.values(role.services).flatMap((service) => (service.on.local?.via === "host-schedule" ? [service.on.local.schedule.name] : [])))
-
 /** Reads where a job stands; changes nothing. */
 export const jobState = async (id: string, placement: SchedulePlacement, cwd: string): Promise<JobState> => {
     try {

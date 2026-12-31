@@ -117,28 +117,6 @@ export const parseCommand = (text: string, bot: string): ParseResult => {
     }
 }
 
-/** The text a command is written back as (a button's callback carries it, and it is parsed again when pressed). */
-export const commandText = (command: Command): string => {
-    switch (command.name) {
-        case "cpu":
-        case "ram":
-            return `/${command.name} ${command.range}`
-        case "logs":
-            return `/logs ${command.service} ${command.range}`
-        case "silence":
-            return `/silence ${command.target} ${String(Math.round(command.seconds / 60))}m`
-        case "chart":
-            return `/chart ${command.metric} ${command.range}`
-        case "status":
-        case "disk":
-        case "svc":
-        case "alerts":
-        case "deploys":
-        case "help":
-            return `/${command.name}`
-    }
-}
-
 /** The /help reply. */
 export const helpText = (): string =>
     ["<b>Lệnh giám sát</b>", ...Object.values(COMMANDS).map((command) => `<code>${command.usage.replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</code> — ${command.summary}`)].join("\n")

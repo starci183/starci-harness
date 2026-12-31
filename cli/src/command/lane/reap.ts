@@ -2,7 +2,7 @@ import { Refusal } from "../../shared/errors.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { liveReapProbe, reapLines, reapRuns } from "../../shared/state/runs.js"
 import { loadLaneRules, lanesRoot } from "../../shared/config/lanes.js"
-import { parseTempMinutes, reapTemp, tempReapLines } from "./temp-reap.js"
+import { reapTemp, tempReapLines } from "./temp-reap.js"
 
 /**
  * `starci lane reap [--execute] [--temp]`: the orphan reaper (shared/state/runs.ts) over the runs the harness recorded in `<lanes>/_runs/`: a run whose
@@ -18,12 +18,9 @@ export const laneReapVerb = defineVerb({
     flags: {
         dir: { kind: "string", summary: "the lanes folder (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)" },
         execute: { kind: "boolean", summary: "stop the orphans past their grace (default: a dry run that says what it would stop)" },
-        temp: { kind: "boolean", summary: "also reap stale harness/test scratch entries in the OS temp folder older than --temp-minutes (links/junctions unlinked first, never traversed)" },
-        "temp-minutes": { kind: "string", summary: "minimum age in minutes for --temp (default 60)" },
-        "temp-dir": { kind: "string", summary: "override the temp directory for --temp (default: os.tmpdir())" },
+        temp: { kind: "boolean", summary: "also reap stale harness/test scratch entries in the OS temp folder older than an hour (links/junctions unlinked first, never traversed)" },
     },
     run: async (_context, flags) => {
-        const tempMinutes = flags.temp || flags["temp-minutes"] !== undefined ? parseTempMinutes(flags["temp-minutes"]) : undefined
         const rules = loadLaneRules()
         const root = lanesRoot(flags.dir, rules)
         const probe = await liveReapProbe()
@@ -32,8 +29,6 @@ export const laneReapVerb = defineVerb({
         const report = reapRuns(root, probe, grace, flags.execute)
         const tempReport = flags.temp
             ? reapTemp({
-                  tempDir: flags["temp-dir"],
-                  ageMinutes: tempMinutes,
                   lanesRoot: root,
                   execute: flags.execute,
               })

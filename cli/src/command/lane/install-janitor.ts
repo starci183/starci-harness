@@ -176,9 +176,6 @@ export const commitsAfter = (worktree: string, landed: string): number => {
     return run.exitCode === 0 ? Number(run.stdout.trim()) || 0 : 0
 }
 
-/** The sha a lane landed with (the lane's own sha its status file records), or undefined. */
-export const landedShaOf = (root: string, lane: string): string | undefined => readStatuses(root).find((status) => status.lane === lane)?.laneSha
-
 /**
  * Why the processes keep a worktree: each one (not this process or its ancestors) whose working folder or command line lies inside it, such as a
  * detached CI watcher running a script of its install, or the one reason that the process table could not be read, so nothing proves it idle.
@@ -318,35 +315,6 @@ export const emptyTrash = (root: string): number => {
         }
     }
     return count
-}
-
-/** The lane worktree of `lane` under the lanes folder, if it has one the janitor may take. */
-export const laneTreeOf = (root: string, lane: string): LaneTree | undefined => laneTrees(root).find((tree) => tree.lane === lane || basename(tree.path) === lane)
-
-/**
- * The land step of the janitor: prunes the install of a landed lane's worktree unless it is live (`liveReasons`), saying what it did or why
- * not. It never fails the landing.
- */
-export const pruneLanded = async (root: string, rules: LaneRules, lane: string, say: (line: string) => void): Promise<PrunedTree | undefined> => {
-    try {
-        const janitor = rules.janitor
-        if (janitor === undefined) return undefined
-        const tree = laneTreeOf(root, lane)
-        if (tree === undefined) return undefined
-        const reasons = liveReasons(tree, await liveContext(root, rules), landedShaOf(root, lane))
-        if (reasons.length > 0) {
-            say(`janitor: kept the install of landed lane ${lane} (${tree.path}): ${reasons.join("; ")}; starci lane prune-installs takes it once idle`)
-            return undefined
-        }
-        const targets = installTargets(tree.path, janitor.dirs)
-        if (targets.length === 0) return undefined
-        const pruned = pruneTree(tree, targets, root)
-        say(`janitor: ${pruneLine(pruned)}`)
-        return pruned
-    } catch (error) {
-        say(`janitor: could not prune the install of ${lane}: ${error instanceof Error ? error.message : String(error)}`)
-        return undefined
-    }
 }
 
 /** One line of a pruned worktree. Pure. */

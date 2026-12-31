@@ -124,7 +124,6 @@ export const releaseBackMergeVerb = defineVerb({
     roles: ["owner", "release", "coordinator", "lead"],
     schema: "starci/release-back-merge",
     flags: {
-        remote: { kind: "string", summary: "the remote holding main and dev (default origin)" },
         dir: { kind: "string", summary: "the lanes folder whose dev lock the push holds (default: STARCI_LANES_DIR, else lanes.root; none configured: no lock)" },
         execute: { kind: "boolean", summary: "merge and push dev (default: report how dev stands to main only)" },
     },
@@ -134,7 +133,7 @@ export const releaseBackMergeVerb = defineVerb({
         const lock = flags.execute && dir !== undefined && dir !== "" ? landPaths(dir, lockScope(profileNameFor(root, undefined))).devLock : undefined
         if (lock !== undefined && !takeLiveLock(lock, holderLine(), context.progress)) throw new Refusal("RELEASE_BACKMERGE_LOCKED", `${lock} is held (a landing is pushing dev): run it again in a moment`)
         try {
-            const data = await backMergeSettled({ root, remote: flags.remote, execute: flags.execute, say: context.progress })
+            const data = await backMergeSettled({ root, execute: flags.execute, say: context.progress })
             const what = data.kind === "in-sync" ? "dev already holds main: nothing to merge" : `${String(data.missing.length)} commit(s) on main that dev lacks (${data.kind})`
             const done = data.pushed === undefined ? (data.kind === "in-sync" ? "" : " (dry run; add --execute)") : `; pushed dev ${data.pushed.slice(0, 10)}`
             return { data, message: [`${what}${done}`, ...data.missing.slice(0, 10).map((line) => `  ${line}`)].join("\n") }

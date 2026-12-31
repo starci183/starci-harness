@@ -130,9 +130,6 @@ const fileSchema = z.strictObject({
     land: landSchema.optional(),
 })
 
-/** The `host` block of settings.yaml. */
-export type HostSettingsBlock = z.infer<typeof hostSettingsSchema>
-
 /** The dev flow settings of this machine. */
 export type DevSyncSettings = z.infer<typeof devSyncSchema>
 

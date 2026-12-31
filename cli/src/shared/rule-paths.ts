@@ -14,14 +14,4 @@ export const underPaths = (file: string, prefixes: readonly string[]): boolean =
         return normal === "." || target === normal || target.startsWith(`${normal}/`)
     })
 }
-export const byCodeUnit = (left: string, right: string): number => {
-    if (left < right) return -1
-    return left > right ? 1 : 0
-}
 const RULE_ID = /^(?=.*[A-Za-z])(?=.*[\d-])[A-Za-z0-9][A-Za-z0-9._-]*[A-Za-z0-9]$/
-
-/** True when `id` has the shape of a rule or record id. */
-export const isRuleId = (id: string): boolean => RULE_ID.test(id)
-
-/** The rule ids a yaml file of contexts/ gives: the value of each `id:` entry. */
-export const ruleIdsIn = (text: string): Set<string> => new Set(Array.from(text.matchAll(/^\s*(?:-\s+)?id:\s*["']?([^"'\s#[]+)/gm), ([, id = ""]) => id))

@@ -29,14 +29,3 @@ export const logEvent = (db: DatabaseSync, event: SlotEvent): void => {
         event.evidence,
     )
 }
-
-/** Appends one event on its own; never fails the caller (the log is a record, the slot change already stands). */
-export const recordEvent = (event: SlotEvent): void => {
-    try {
-        withCore((db) => {
-            logEvent(db, event)
-        })
-    } catch {
-        // a busy or unreadable store loses one log line, never a release
-    }
-}

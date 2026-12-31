@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url"
 import { registerMachine } from "../../shared/services/machine-settings.js"
 import { machineScope } from "../../shared/infra/host-machine.js"
 import type { MachineScope, ServiceState } from "../../shared/infra/host-machine.js"
-import { bytesLabel, composeLimits, containersScript, judgeRestart, limitsLine, lineDiff, readContainers, restartTarget, sizeBytes } from "./restart.js"
+import { bytesLabel, composeLimits, containersScript, judgeRestart, limitsLine, lineDiff, readContainers, restartTarget } from "./restart.js"
 import { buildkitImage, loadBuildkit, renderBuildkit } from "../../shared/infra/buildkit.js"
 
 const infraDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "infra")
@@ -79,7 +79,6 @@ void test("the dry run reads the 8G to 32G change: the changed compose lines, th
     assert.equal(bytesLabel(8 * 1024 ** 3), "8G")
     assert.equal(bytesLabel(512 * 1024 ** 2), "512M")
     assert.equal(bytesLabel(0), "none")
-    assert.equal(sizeBytes("32G"), 32 * 1024 ** 3)
     const running = readContainers(`noise\nctr /buildkit-buildkitd-1 ${String(8 * 1024 ** 3)} ${String(8 * 1024 ** 3)} running\n`)
     assert.deepEqual(running, [{ name: "buildkit-buildkitd-1", memory: 8 * 1024 ** 3, swap: 8 * 1024 ** 3, status: "running" }])
     const [first] = running

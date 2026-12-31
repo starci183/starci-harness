@@ -1,6 +1,5 @@
 /// <reference types="vite/client" />
 import type { Decorator, Preview } from '@storybook/react-vite';
-import { Button, Chip } from '@heroui/react';
 import React, { type CSSProperties, type ReactNode } from 'react';
 import '../src/common/layers.css';
 import '../node_modules/@heroui/styles/dist/heroui.min.css';
@@ -33,8 +32,7 @@ const FAMILIES: Record<Family, { readonly css: string; readonly Root: (props: Gr
 
 /**
  * The family's own default palette (`@starci/grammar/<family>/theme.css`), which an app imports or replaces with its own tokens. The stories draw on HeroUI's neutral
- * tokens (the neutral look every story is shot in), so the palette is opt-in: `globals=grammarPalette:family`. The DNA gate asks for it, because laws such as ink on pink and the
- * Offset Pop sticker are about the family's palette, not the vendor's blue.
+ * tokens (the neutral look every story is shot in), so the palette is opt-in: `globals=grammarPalette:family`.
  */
 const PALETTES: Record<Family, string | undefined> = { common: undefined, core: coreThemeCss, 'offset-pop': offsetPopThemeCss };
 
@@ -52,27 +50,6 @@ type GrammarParameters = {
   /** The story is a catalog of variants side by side (every size, every placement), not one view: `DNA-COMMON-ONE-ACCENT-FILL` counts the commit fill per view and does not count a catalog. */
   readonly catalog?: boolean;
 };
-
-/**
- * The vendor components the DNA gate compares a wrapper with (`value: { vendor: { component, props, metric } }` in
- * a law of packages/grammar/contract/law/): HeroUI's own Button and soft Chip at every step, rendered inside the root so they resolve the
- * same tokens, hidden and inert. `starci check dna` finds them by `data-dna-vendor` and `data-dna-props` and never measures them.
- */
-const VENDOR_STEPS = ['sm', 'md', 'lg'] as const;
-const VendorReferences = () => (
-  <div data-dna-reference="vendor" aria-hidden="true" inert style={{ position: 'absolute', left: 0, top: 0, visibility: 'hidden', pointerEvents: 'none' }}>
-    {VENDOR_STEPS.map((size) => (
-      <Button key={`button-${size}`} size={size} data-dna-vendor="Button" data-dna-props={JSON.stringify({ size })}>
-        Reference
-      </Button>
-    ))}
-    {VENDOR_STEPS.map((size) => (
-      <Chip key={`chip-${size}`} variant="soft" size={size} data-dna-vendor="Chip" data-dna-props={JSON.stringify({ variant: 'soft', size })}>
-        Reference
-      </Chip>
-    ))}
-  </div>
-);
 
 const withGrammarRoot: Decorator = (Story, context) => {
   const family = isFamily(context.globals.grammarFamily) ? context.globals.grammarFamily : 'core';
@@ -98,7 +75,6 @@ const withGrammarRoot: Decorator = (Story, context) => {
           ...grammar.rootStyle,
         }}
       >
-        {isDocs ? null : <VendorReferences />}
         {/* Catalog stories sit in a main landmark like app content; page stories bring their own. */}
         {grammar.bleed === true ? <Story /> : <main aria-label="Story canvas"><Story /></main>}
       </Root>

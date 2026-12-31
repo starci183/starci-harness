@@ -115,8 +115,6 @@ export type HostRole = z.infer<typeof roleSchema>
 export type RoleService = z.infer<typeof serviceSchema>
 /** How a service runs on one kind of machine. */
 export type Placement = z.infer<typeof placementSchema>
-/** The real call `host doctor` makes for a placement. */
-export type PlacementProbe = z.infer<typeof probeSchema>
 /** A pinned model a service serves. */
 export type ServedModel = z.infer<typeof modelSchema>
 

@@ -129,7 +129,6 @@ export const releasePromoteVerb = defineVerb({
     roles: ["owner", "release", "coordinator", "lead", "debug"],
     schema: "starci/release-promote",
     flags: {
-        remote: { kind: "string", summary: "the remote holding main and dev (default origin)" },
         sha: { kind: "string", summary: "the dev commit the green ci run tested; a dev that moved past it releases nothing (its newer run does)" },
         "ci-run": { kind: "string", summary: "the id of the green dispatched ci run of dev that tested this commit: it is proven whole and green, and the commit is not judged again (without it starci check runs here)" },
         execute: { kind: "boolean", summary: "judge and push main (default: say what the train would do)" },
@@ -137,7 +136,7 @@ export const releasePromoteVerb = defineVerb({
     run: async (context, flags) => {
         const root = await repositoryRoot(context.cwd)
         if (!isHarnessCheckout(root)) throw new Refusal("RELEASE_PROMOTE_NOT_HARNESS", `${root} is not the harness checkout; an app releases with starci app release push`)
-        const data = await promote({ root, remote: flags.remote, sha: flags.sha, run: flags["ci-run"], execute: flags.execute, say: context.progress }, realPromoteDeps(context))
+        const data = await promote({ root, sha: flags.sha, run: flags["ci-run"], execute: flags.execute, say: context.progress }, realPromoteDeps(context))
         return { data, message: data.lines.join("\n") }
     },
 })

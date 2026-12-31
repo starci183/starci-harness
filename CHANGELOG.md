@@ -2,6 +2,13 @@
 
 Earlier release notes are in Git at `85624cbbe`.
 
+## Unreleased
+
+- Changed: the pages name one way for each job; what a check holds, a plain fault and how to think left them. The CLI's README says how the CLI is written and no longer retells the code.
+- Removed: `starci check dna`, `starci test ui-audit`, `starci test ui-audit-close` and `starci test ui-review`. Nothing called them; the Storybook of the Grammar and the pictures of `starci test look` show the look.
+- Removed: flags nobody passes: `check --base` and `--level`; `lane remove --keep-branch`; `lane reap --temp-minutes` and `--temp-dir`; `lane prune-installs --idle-hours`; `lane ci-watch --minutes`; `lane hotfix --health-url` with `healthWaitSeconds`; `lane gate --skip-merge`; `lane batch --prefix`; `release promote --remote` and `release back-merge --remote`; `test look --settle`.
+- Removed: the exports of the CLI's source that nothing imported.
+
 ## 2.1.0 - 2027-01-01
 
 - Changed: one way for the whole harness (CONTRIBUTING.md). Where several ways are right it names one and holds to it; what is plainly wrong it does not speak of.

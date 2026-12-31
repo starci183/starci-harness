@@ -76,7 +76,7 @@ const scratch = (t: { after: (fn: () => void) => void }, given: { readonly branc
     const said: string[] = []
     const context = { cwd: root, progress: (line: string) => said.push(line) } as unknown as VerbContext
     const gate = async (flags: { readonly full?: boolean; readonly profile?: "app" | "harness" } = {}) =>
-        laneGateVerb.run(context, { lane: "alpha", ref: undefined, into: undefined, "skip-merge": false, install: false, push: true, land: true, full: false, keep: true, wait: undefined, dir: join(base, "lanes"), profile: "app", ...flags })
+        laneGateVerb.run(context, { lane: "alpha", ref: undefined, into: undefined, install: false, push: true, land: true, full: false, keep: true, wait: undefined, dir: join(base, "lanes"), profile: "app", ...flags })
     const runs = (): string[] => (existsSync(join(root, "node_modules", "runs.log")) ? readFileSync(join(root, "node_modules", "runs.log"), "utf8").trim().split("\n") : [])
     return { base, origin, root, said, gate, runs }
 }

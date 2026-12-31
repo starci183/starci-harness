@@ -103,9 +103,6 @@ export type HostService = HostConfig["services"][number]
 /** A platform a service or an install targets. */
 export type HostPlatform = HostService["platform"]
 
-/** A service's schedule, when it registers one. */
-export type HostSchedule = z.infer<typeof scheduleSchema>
-
 /** Loads and validates infra/host/services.yaml from infra/ (STARCI_INFRA_DIR honoured). */
 export const loadHost = (dir: string = locateInfra()): HostConfig => {
     const file = join(dir, "host", "services.yaml")

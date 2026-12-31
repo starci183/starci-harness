@@ -204,6 +204,3 @@ export const textViews = (text: string, syntax: TextSyntax): TextViews => {
     const classes = CLASSIFIERS[syntax](text)
     return { raw: text, comments: blank(text, classes, [STRING]), strings: blank(text, classes, [COMMENT]), code: blank(text, classes, [STRING, COMMENT]) }
 }
-
-/** The text with comments blanked and trailing commas removed, so JSON.parse reads a tsconfig-style JSONC file. */
-export const jsoncToJson = (text: string): string => textViews(text, "script").strings.replace(/,(\s*[}\]])/g, "$1")

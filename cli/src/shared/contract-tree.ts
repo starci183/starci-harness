@@ -43,7 +43,6 @@ const DATA = {
         states: wordList.optional(),
         grammarMayChange: wordList.optional(),
     }),
-    // the measure is the DNA gate's (command/check/dna-rules.ts), which reads its fields
     law: z.strictObject({ role: z.union([words, wordList]), measure: z.record(z.string(), z.unknown()), followUp: words.optional() }),
     token: z.strictObject({ setBy: z.enum(["app", "family", "common"]).optional(), tokens: wordList }),
     vendor: z.strictObject({ component: words.optional(), ships: words.optional(), keep: wordList.optional(), mayChange: wordList.optional(), wrappers: z.array(wrapper).min(1).optional() }),
@@ -52,11 +51,7 @@ const DATA = {
 /** The kinds code cannot do without: a token or a vendor file may also say something in words. */
 const MUST_HAVE_DATA: ReadonlySet<ContractKind> = new Set(["role", "law"])
 
-export type RoleData = z.infer<(typeof DATA)["role"]>
 export type LawData = z.infer<(typeof DATA)["law"]>
-export type TokenData = z.infer<(typeof DATA)["token"]>
-export type VendorData = z.infer<(typeof DATA)["vendor"]>
-
 /** One file of the contract: its kind, its id, its path from the contract folder and what it says. */
 export interface ContractEntry {
     readonly kind: ContractKind
@@ -74,14 +69,12 @@ export interface ContractFault {
 /** The folder of the Grammar's contract in a harness checkout or a packaged CLI at `root`. */
 export const contractDir = (root: string): string => join(root, "packages", "grammar", "contract")
 
-/** The families of the Grammar: each has its page `contexts/grammar/<family>.md`; none where `root` has no such folder. */
-export const grammarFamilies = (root: string): readonly string[] => {
-    const pages = join(root, "contexts", "grammar")
-    if (!existsSync(pages)) return []
-    return readdirSync(pages)
-        .filter((file) => file.endsWith(".md"))
-        .map((file) => basename(file, ".md"))
-        .sort((left, right) => left.localeCompare(right, "en"))
+/** The laws of `entries` that name a role the contract has no file for; `root` is every grammar's. */
+export const unknownRoles = (entries: readonly ContractEntry[]): { readonly file: string; readonly role: string }[] => {
+    const roles = new Set([ROOT_ROLE, ...entries.filter((source) => source.kind === "role").map((source) => source.id)])
+    return entries
+        .filter((source) => source.kind === "law")
+        .flatMap(({ file, doc }) => [(doc.data as LawData).role].flat().filter((role) => !roles.has(role)).map((role) => ({ file, role })))
 }
 
 /** The one file of the contract that is no law, role, token group or vendor component. */

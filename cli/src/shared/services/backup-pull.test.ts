@@ -16,7 +16,7 @@ import type { BackupSettings } from "./backup-pull.js"
 import { planUp, removeStep, runUpPlan } from "../infra/host-machine.js"
 import type { MachineScope } from "../infra/host-machine.js"
 import { applyRoles, loadHostRoles, machineServices, placementOf, serviceSettings } from "../infra/host-roles.js"
-import { jobOf, planTimer, requireRoad, scheduleNames } from "./host-schedule.js"
+import { jobOf, planTimer, requireRoad } from "./host-schedule.js"
 import { planSchedule } from "./host.js"
 
 const catalog = loadHostRoles(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "infra"))
@@ -204,7 +204,6 @@ void test("the job runs this Node and main.js by full path, carries no password,
         assert.doesNotMatch(text, /starci\.cmd|\.starci[\\/]bin|password/iu)
     }
     assert.match(units[1] ?? "", /OnCalendar=hourly\nPersistent=true/u)
-    assert.deepEqual(scheduleNames(catalog), ["StarCi Backup Pull"])
     const main = folder(t)
     const lane = folder(t)
     mkdirSync(join(main, "cli"))

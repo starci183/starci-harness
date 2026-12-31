@@ -51,7 +51,6 @@ const LIGHT: Readonly<Record<string, string>> = {
     "shared/services/host.ts argv": "a service of infra/host/services.yaml that outlives the CLI, so no run could end with it",
     "shared/services/host.ts schtasksPath()": "reads the task scheduler",
     "command/host/run-script.ts prepared.command": "a command of the owner's on a host of the owner's, never a build of a repository",
-    "command/check/dna-browser.ts binary": "a browser driven over its socket while it lives, which a run that only ends cannot be; one per verb, ended with it, and 673 MiB for its whole tree after 60 openings of a page of 1000 cards (2026-12-24)",
     "command/lane/gate.ts command.file": "a lane's gate: a process of this CLI, which queues its heavy work itself",
     "command/lane/gate.ts pushCommand.file": "git, or a process of this CLI",
     "command/lane/batch.ts process.execPath": "a lane's gate: a process of this CLI, which queues its heavy work itself",

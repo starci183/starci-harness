@@ -1,7 +1,6 @@
 import { lstatSync, readdirSync, realpathSync, rmdirSync, unlinkSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
-import { UsageError } from "../../shared/errors.js"
 import { readRuns } from "../../shared/state/runs.js"
 
 /** Default minimum age in minutes before a temp scratch entry is eligible for reaping. */
@@ -55,13 +54,6 @@ export interface TempReapReport {
     readonly removed: readonly string[]
     readonly skippedLocked: number
     readonly skippedActive: number
-}
-
-/** Validates `--temp-minutes` (whole non-negative integer, default 60). */
-export const parseTempMinutes = (raw: string | undefined): number => {
-    if (raw === undefined) return DEFAULT_TEMP_REAP_MINUTES
-    if (!/^\d+$/.test(raw)) throw new UsageError("--temp-minutes takes a whole number of minutes (0 or greater)")
-    return Number(raw)
 }
 
 /** True when `name` (case-insensitive) starts with a known harness/test scratch prefix. */

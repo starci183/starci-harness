@@ -10,8 +10,6 @@ import { appCheckVerb } from "./command/app/check.js"
 import { appArtifactVerb } from "./command/app/artifact.js"
 import { appCiVerb } from "./command/app/ci.js"
 import { appAuditVerb } from "./command/app/audit.js"
-import { testUiAuditCloseVerb, testUiAuditVerb } from "./command/test/ui-audit.js"
-import { testUiReviewVerb } from "./command/test/ui-review.js"
 import { appDrawVerb } from "./command/app/draw.js"
 import { appCoverageVerb } from "./command/app/coverage.js"
 import { appDataVerb } from "./command/app/data.js"
@@ -65,7 +63,6 @@ import { vpsRestartVerb } from "./command/vps/restart.js"
 import { vpsBuildKeyVerb } from "./command/vps/build-key.js"
 import { vpsDeployKeyVerb, vpsSealVerb } from "./command/vps/seal.js"
 import { hostConfigSetVerb } from "./command/host/config-set.js"
-import { checkDnaVerb } from "./command/check/dna.js"
 import { dockerBuildVerb } from "./command/docker/build.js"
 import { dockerDownVerb } from "./command/docker/down.js"
 import { dockerUpVerb } from "./command/docker/up.js"
@@ -114,9 +111,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     appCiVerb,
     appCoverageVerb,
     appAuditVerb,
-    testUiAuditVerb,
-    testUiAuditCloseVerb,
-    testUiReviewVerb,
     appDrawVerb,
     appDataVerb,
     appDataStandardVerb,
@@ -173,7 +167,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     vpsDomainVerb,
     vpsCloudflareVerb,
     hostConfigSetVerb,
-    checkDnaVerb,
     npmInstallLocalVerb,
     npmPublishLocalVerb,
     npmPublishDevVerb,

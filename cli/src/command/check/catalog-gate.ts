@@ -5,9 +5,8 @@ import { z } from "zod"
 import { slugOf } from "../../shared/contributing.js"
 import { Refusal } from "../../shared/errors.js"
 import { readHfsRules, readHfsSlots } from "../../shared/hfs-source.js"
-import { contractDir, readContractTree } from "../../shared/contract-tree.js"
+import { contractDir, readContractTree, unknownRoles } from "../../shared/contract-tree.js"
 import { capabilityGaps } from "./capability-owners.js"
-import { unknownRoles } from "./dna-rules.js"
 
 /** The finding code of each gap. */
 export const GAP_CODES = {

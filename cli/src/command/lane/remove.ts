@@ -38,7 +38,6 @@ export const laneRemoveVerb = defineVerb({
     schema: "starci/lane-remove",
     flags: {
         worktree: { kind: "string", summary: "the worktree folder to remove (a registered git worktree, not the main checkout)", required: true, positional: true },
-        "keep-branch": { kind: "boolean", summary: "keep the lane's branch (the default and the only mode: the branch is never deleted)" },
         discard: { kind: "boolean", summary: "remove although tracked changes stand, throwing them away" },
         lane: { kind: "string", summary: "the lane named in the removal lock (default: STARCI_LANE, else the worktree's lane/<lane> branch)" },
         dir: { kind: "string", summary: "the lanes folder, where a land cleanup leaves its marker (default: STARCI_LANES_DIR, else lanes.root of .config/lanes.yaml, else <harness state>/lanes)" },

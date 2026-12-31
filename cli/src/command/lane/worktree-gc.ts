@@ -233,9 +233,6 @@ const stateCheckouts = (root: string, listed: readonly Listed[]): GcEntry[] => {
         .map(({ path }) => ({ path, kind: "orphan", owner: null, due: true, reason: "its project is retired", preserved: null, removed: false, detail: "" }))
 }
 
-export const retireWorktrees = async (root: string): Promise<GcEntry[]> =>
-    inOrder(stateCheckouts(root, await listWorktrees(root)), async (entry) => collect(root, entry, {}, false))
-
 /** An explicit selection is exclusive. Automatic collection is limited to the state checkouts of a retired project and to remnants. */
 export const worktreeGc = async (root: string, dryRun: boolean, now = false, selection: GcSelection = {}): Promise<GcEntry[]> => {
     const listed = await listWorktrees(root)

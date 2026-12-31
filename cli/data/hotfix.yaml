@@ -4,10 +4,8 @@
 # are all allowed inside them (the restart then runs the full sync steps).
 # maxFiles: the most files one hotfix changes (added, edited, deleted or renamed, each one counts).
 # maxLines: the most lines it changes (added plus deleted; a binary file counts as over the limit).
-# healthWaitSeconds: how long the landing waits for the health url it was given to answer 200 after the restart.
 # Read by cli/src/shared/config/hotfix-rules.ts.
-ask: How large may a hotfix be, and how long is its health waited for?
+ask: How large may a hotfix be?
 data:
   maxFiles: 5
   maxLines: 200
-  healthWaitSeconds: 120

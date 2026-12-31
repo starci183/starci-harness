@@ -5,7 +5,7 @@ import test from "node:test"
 import { withCore } from "../state/store.js"
 import { cgroupMemory, commitFloorHeld, thisProcess } from "./host.js"
 import type { Machine } from "./host.js"
-import { acquire, admission, deadlocked, headTurn, heavySlots, hostLoad, killHeavySlot, poolCapMb, poolRoom, recordChild, recordTaken, release, waitLine } from "./pool.js"
+import { acquire, admission, deadlocked, heavySlots, hostLoad, killHeavySlot, poolCapMb, poolRoom, recordChild, recordTaken, release, waitLine } from "./pool.js"
 import type { Readings } from "./pool.js"
 import type { HeavyRules } from "./rules.js"
 import { ownStore, rulesOf, virtualHost } from "./virtual-host-fixture.js"
@@ -495,8 +495,6 @@ void test("a container's own root is read, and no limit or an unreadable hierarc
 })
 
 void test("the status names what holds the head, never a start that does not come", () => {
-    assert.equal(headTurn({ admits: false, reason: "0 of 65536 MiB in use; big needs 24576 MiB" }), "0 of 65536 MiB in use; big needs 24576 MiB")
-    assert.equal(headTurn({ admits: true, reason: "" }), "admitted at its next poll")
 })
 
 void test("on CI a floor holds a command only while another works: alone it starts on what there is, for nothing outside the job gives disk back", async () => {

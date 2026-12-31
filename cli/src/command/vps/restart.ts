@@ -92,9 +92,6 @@ export const bytesLabel = (bytes: number): string => {
     return `${String(bytes)} bytes`
 }
 
-/** A compose size (`32G`) in bytes, for comparing with what a container runs with. */
-export const sizeBytes = (size: string): number => megabytes(size) * 1024 ** 2
-
 /** A running container of the project, read from `docker inspect` (memory and swap in bytes, 0 for none). */
 export interface RunningContainer {
     readonly name: string

@@ -61,8 +61,6 @@ const secret = z.union([
     z.strictObject({ host: z.string().regex(/^\/[A-Za-z0-9._/-]+$/), keys: z.record(z.string(), z.string()).optional() }),
     z.strictObject({ copy: z.string().regex(ID), key: z.string().min(1) }),
 ])
-export type CatalogSecret = z.infer<typeof secret>
-
 const install = z.discriminatedUnion("by", [
     /** A swarm stack `<addon>` of the entry's services, deployed whole and judged by its render label. */
     z.strictObject({ by: z.literal("stack"), services: z.record(z.string().regex(ID), service) }),
@@ -81,8 +79,6 @@ const install = z.discriminatedUnion("by", [
     /** Served by another entry the host uses (gitea's package registry). */
     z.strictObject({ by: z.literal("part-of"), use: z.string().regex(ID), port: z.number().int().min(1).max(65535) }),
 ])
-export type CatalogInstall = z.infer<typeof install>
-
 /** How a tool with a UI signs people in when its host picks Keycloak as the auth tool (`categories.auth.active: keycloak`):
  * `oidc` its own OIDC login against a client of its own in the realm `ops` (`callback`: the redirect path on its
  * host), `proxy` no login of its own, so an oauth2-proxy of its own client guards it at the edge (`group`: the components of one addon that share
@@ -94,8 +90,6 @@ const sso = z.discriminatedUnion("mode", [
     z.strictObject({ mode: z.literal("own"), why: z.string().min(1) }),
     z.strictObject({ mode: z.literal("self") }),
 ])
-export type CatalogSso = z.infer<typeof sso>
-
 const entry = z.strictObject({
     title: z.string().min(1),
     why: z.string().min(1),
